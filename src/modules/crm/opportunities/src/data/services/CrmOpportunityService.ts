@@ -14,6 +14,8 @@ import type {
   PagedOpportunitiesResult,
   DealContactRole,
   AddDealContactRoleInput,
+  CrmOpportunityApprovalDecision,
+  RecordOpportunityApprovalInput,
 } from "../../domain/entities/OpportunityEntity";
 import { CRM_OPPORTUNITY_ENDPOINTS } from "./crm-opportunity.endpoints";
 import { normalizeDealContactRoleDto, type ApiSuccessResponse } from "./crmOpportunityMappers";
@@ -246,5 +248,40 @@ export class CrmOpportunityService implements ICrmOpportunityService {
   async removeContactRole(opportunityId: string, roleId: string): Promise<boolean> {
     await this.api.delete(CRM_OPPORTUNITY_ENDPOINTS.CONTACT_ROLE_BY_ID(opportunityId, roleId));
     return true;
+  }
+
+  /** Fetches persisted commercial approval decisions for an Opportunity. */
+  async getApprovals(opportunityId: string): Promise<CrmOpportunityApprovalDecision[]> {
+    const response = await this.api.get<
+      ApiSuccessResponse<CrmOpportunityApprovalDecision[]> | CrmOpportunityApprovalDecision[]
+    >(CRM_OPPORTUNITY_ENDPOINTS.APPROVALS(opportunityId));
+    if (response && typeof response === "object" && "data" in response && Array.isArray(response.data)) {
+      return response.data;
+    }
+    return Array.isArray(response) ? response : [];
+  }
+
+  /** Records an explicit commercial approval or rejection decision for a stage transition. */
+  async recordApproval(
+    input: RecordOpportunityApprovalInput,
+  ): Promise<CrmOpportunityApprovalDecision> {
+    const payload = {
+      toStageKey: input.toStageKey,
+      roleKey: input.roleKey,
+      status: input.status ?? "Approved",
+      transitionId: input.transitionId,
+      decisionNotes: input.decisionNotes
+        ? stripHtmlTags(input.decisionNotes).trim()
+        : input.decisionNotes,
+    };
+    const response = await this.api.post<
+      ApiSuccessResponse<CrmOpportunityApprovalDecision> | CrmOpportunityApprovalDecision
+    >(
+      CRM_OPPORTUNITY_ENDPOINTS.APPROVALS(input.opportunityId),
+      payload,
+      undefined,
+      this.withIdempotency("crm-opp-apr", input.idempotencyKey),
+    );
+    return this.unwrap(response);
   }
 }

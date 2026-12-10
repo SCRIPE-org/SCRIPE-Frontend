@@ -11,6 +11,8 @@ import type {
   PagedOpportunitiesResult,
   DealContactRole,
   AddDealContactRoleInput,
+  CrmOpportunityApprovalDecision,
+  RecordOpportunityApprovalInput,
 } from "../entities/OpportunityEntity";
 
 /**
@@ -28,4 +30,6 @@ export interface ICrmOpportunityService {
   getContactRoles?(opportunityId: string): Promise<DealContactRole[]>;
   addContactRole?(input: AddDealContactRoleInput): Promise<DealContactRole>;
   removeContactRole?(opportunityId: string, roleId: string): Promise<boolean>;
+  getApprovals?(opportunityId: string): Promise<CrmOpportunityApprovalDecision[]>;
+  recordApproval?(input: RecordOpportunityApprovalInput): Promise<CrmOpportunityApprovalDecision>;
 }

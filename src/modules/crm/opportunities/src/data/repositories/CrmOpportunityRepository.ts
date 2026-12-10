@@ -13,6 +13,8 @@ import type {
   PagedOpportunitiesResult,
   DealContactRole,
   AddDealContactRoleInput,
+  CrmOpportunityApprovalDecision,
+  RecordOpportunityApprovalInput,
 } from "../../domain/entities/OpportunityEntity";
 import type { CrmOpportunityDto } from "../models/OpportunityModel";
 import { CrmOpportunityMapper } from "../mappers/CrmOpportunityMapper";
@@ -101,5 +103,22 @@ export class CrmOpportunityRepository implements ICrmOpportunityRepository {
     return this.service.removeContactRole
       ? this.service.removeContactRole(opportunityId, roleId)
       : Promise.resolve(true);
+  }
+
+  /** Retrieves persisted commercial approval decisions for an Opportunity. */
+  getApprovals(opportunityId: string): Promise<CrmOpportunityApprovalDecision[]> {
+    return this.service.getApprovals
+      ? this.service.getApprovals(opportunityId)
+      : Promise.resolve([]);
+  }
+
+  /** Records an explicit commercial approval or rejection decision for a stage transition. */
+  recordApproval(
+    input: RecordOpportunityApprovalInput,
+  ): Promise<CrmOpportunityApprovalDecision> {
+    if (!this.service.recordApproval) {
+      return Promise.reject(new Error("Opportunity approvals service not configured"));
+    }
+    return this.service.recordApproval(input);
   }
 }

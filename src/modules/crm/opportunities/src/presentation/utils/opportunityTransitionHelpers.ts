@@ -1,8 +1,14 @@
 "use client";
 
-import { useCrmWorkflowsStore, type CrmWorkflowTransitionSubmitPayload } from "@modules/crm";
+import {
+  useCrmWorkflowsStore,
+  buildCrmWorkflowActorContext,
+  type CrmWorkflowTransitionSubmitPayload,
+} from "@modules/crm";
+import type { CrmScopedRoleDefinition } from "@modules/crm/shared";
 import type {
   CrmOpportunity,
+  CrmOpportunityApprovalDecision,
   MoveOpportunityStageInput,
   OpportunityStatus,
   PipelineStageConfig,
@@ -13,6 +19,10 @@ export function evaluateDealStageTransition(
   opp: CrmOpportunity,
   targetStageKey: string,
   isRtl: boolean,
+  actorOptions?: {
+    crmRoles?: readonly CrmScopedRoleDefinition[];
+    approvals?: readonly CrmOpportunityApprovalDecision[];
+  },
 ) {
   const oppExtras = opp as unknown as {
     customFields?: Record<string, unknown>;
@@ -29,7 +39,18 @@ export function evaluateDealStageTransition(
           oppExtras.customFields?.hasActiveQuote === true ||
           oppExtras.customFields?.hasActiveQuote === "true",
         );
+  const actorCtx = buildCrmWorkflowActorContext({
+    crmRoles: actorOptions?.crmRoles,
+    approvals: actorOptions?.approvals,
+    ownerUserId: opp.ownerUserId,
+    fromStageKey: opp.stageKey,
+    toStageKey: targetStageKey,
+    estimatedAmount: opp.estimatedAmount,
+    currencyCode: opp.currencyCode,
+    locale: isRtl ? "ar" : "en",
+  });
   return useCrmWorkflowsStore.getState().evaluateTransition("deal", opp.stageKey, targetStageKey, {
+    ...actorCtx,
     hasVerifiedParty: Boolean(opp.partyId || opp.accountId),
     partyId: opp.partyId || opp.accountId || null,
     accountId: opp.accountId ?? null,

@@ -14,4 +14,5 @@ export const CRM_OPPORTUNITY_ENDPOINTS = {
   CONTACT_ROLES: (id: string) => `${V1}/crm/opportunities/${id}/contact-roles`,
   CONTACT_ROLE_BY_ID: (id: string, roleId: string) =>
     `${V1}/crm/opportunities/${id}/contact-roles/${roleId}`,
+  APPROVALS: (id: string) => `${V1}/crm/opportunities/${id}/approvals`,
 } as const;

@@ -234,3 +234,35 @@ export interface PagedOpportunitiesResult {
   page?: number;
   pageSize?: number;
 }
+
+/** Commercial stage-transition approval decision status. */
+export type CrmApprovalDecisionStatus = "Approved" | "Rejected";
+
+/** Persisted CRM commercial approval decision bound to an opportunity transition snapshot. */
+export interface CrmOpportunityApprovalDecision {
+  id: string;
+  opportunityId: string;
+  pipelineId?: string | null;
+  transitionId?: string | null;
+  fromStageKey: string;
+  toStageKey: string;
+  roleKey: string;
+  approverUserId: string;
+  status: string;
+  amountSnapshot: number;
+  currencyCode: string;
+  decisionNotes?: string | null;
+  payloadHash?: string | null;
+  decidedAtUtc: string;
+}
+
+/** Input payload to record an explicit approval or rejection decision on an opportunity transition. */
+export interface RecordOpportunityApprovalInput {
+  opportunityId: string;
+  toStageKey: string;
+  roleKey: string;
+  status?: CrmApprovalDecisionStatus;
+  transitionId?: string;
+  decisionNotes?: string;
+  idempotencyKey?: string;
+}
