@@ -98,7 +98,13 @@ export function useClickToBookViewModel({
   const [reservationId, setReservationId] = useState<string | null>(null);
   const [reservationNumber, setReservationNumber] = useState<string>("");
 
-  const [defaultStartUtc] = useState(() => getNextSlotInstantUtc(30));
+  const defaultStartUtc = getNextSlotInstantUtc(
+    slotPolicy?.startIncrementMinutes ??
+      selectedResource?.slotPolicy?.startIncrementMinutes ??
+      selectedResource?.slotPolicy?.slotDurationMinutes ??
+      30,
+    selectedResource?.timeZoneId || timeZoneId || "UTC",
+  );
   const pendingBookingContextRef = useRef<PendingBookingContext | null>(null);
 
   const startUtc = selectedInstantUtc || defaultStartUtc;
@@ -157,7 +163,10 @@ export function useClickToBookViewModel({
       const targetResource = pending?.resource ?? initialResource ?? (resources[0] || null);
       setSelectedResource(targetResource);
       const defaultStart = getNextSlotInstantUtc(
-        targetResource?.slotPolicy?.startIncrementMinutes ?? 30,
+        targetResource?.slotPolicy?.startIncrementMinutes ??
+          targetResource?.slotPolicy?.slotDurationMinutes ??
+          30,
+        targetResource?.timeZoneId || timeZoneId || "UTC",
       );
       setSelectedInstantUtc(pending?.instantUtc ?? initialInstantUtc ?? defaultStart);
       setDuration(pending?.durationMinutes ?? initialDurationMinutes);
@@ -190,7 +199,52 @@ export function useClickToBookViewModel({
     setHoldExpiresAtUtc,
     setHoldCountdown,
     setHoldExpired,
+    timeZoneId,
   ]);
+
+  useEffect(() => {
+    if (!open || !selectedResource || !slotPolicy || !selectedInstantUtc) return;
+    const aligned = getNextSlotInstantUtc(
+      slotPolicy.startIncrementMinutes ?? slotPolicy.slotDurationMinutes,
+      selectedResource.timeZoneId || timeZoneId || "UTC",
+      selectedInstantUtc,
+    );
+    if (aligned !== selectedInstantUtc) {
+      setSelectedInstantUtc(aligned);
+      setStep0Error(null);
+      setError(null);
+    }
+  }, [open, selectedInstantUtc, selectedResource, slotPolicy, timeZoneId]);
+
+  const selectResource = useCallback(
+    (resource: CalendarResource) => {
+      setSelectedResource(resource);
+      setSelectedInstantUtc(
+        getNextSlotInstantUtc(
+          resource.slotPolicy?.startIncrementMinutes ??
+            resource.slotPolicy?.slotDurationMinutes ??
+            30,
+          resource.timeZoneId || timeZoneId || "UTC",
+        ),
+      );
+      setDuration(resource.slotPolicy?.slotDurationMinutes ?? initialDurationMinutes);
+      setStep0Error(null);
+      setError(null);
+    },
+    [initialDurationMinutes, timeZoneId],
+  );
+
+  const changeStartInstant = useCallback((instantUtc: string) => {
+    setSelectedInstantUtc(instantUtc);
+    setStep0Error(null);
+    setError(null);
+  }, []);
+
+  const changeDuration = useCallback((minutes: number) => {
+    setDuration(minutes);
+    setStep0Error(null);
+    setError(null);
+  }, []);
 
   useEffect(() => {
     if (open && selectedResource && selectedCustomer && step === 2) {
@@ -253,13 +307,13 @@ export function useClickToBookViewModel({
     canRecordPayment,
     canOverridePrice,
     selectedResource,
-    setSelectedResource,
+    setSelectedResource: selectResource,
     selectedInstantUtc,
-    setSelectedInstantUtc,
+    setSelectedInstantUtc: changeStartInstant,
     slotPolicy,
     allowedDurations,
     duration,
-    setDuration,
+    setDuration: changeDuration,
     isContextual,
     step,
     setStep,

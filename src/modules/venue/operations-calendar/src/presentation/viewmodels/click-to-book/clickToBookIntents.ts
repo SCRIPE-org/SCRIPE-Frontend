@@ -1,3 +1,5 @@
+import { localPrefillForInstant, localToUtcInstant } from "../useCalendarLayout";
+
 export type IntentKeyRef = {
   current: { fingerprint: string; key: string } | null;
 };
@@ -43,10 +45,27 @@ export function getQuoteIntent(
 /**
  * Computes the next rounded slot instant UTC string using the specified increment.
  */
-export function getNextSlotInstantUtc(incrementMinutes: number = 30): string {
-  const d = new Date();
-  const ms = 1000 * 60 * incrementMinutes;
-  return new Date(Math.ceil(d.getTime() / ms) * ms).toISOString();
+export function getNextSlotInstantUtc(
+  incrementMinutes: number = 30,
+  timeZoneId: string = "UTC",
+  fromUtc: string = new Date().toISOString(),
+): string {
+  const increment = Math.max(1, Math.trunc(incrementMinutes));
+  const local = localPrefillForInstant(fromUtc, timeZoneId || "UTC");
+  const [hours, minutes] = local.startTime.split(":").map(Number);
+  const localMinute = hours * 60 + minutes;
+  const source = new Date(fromUtc);
+  const partialMinute = source.getUTCSeconds() > 0 || source.getUTCMilliseconds() > 0 ? 0.5 : 0;
+  const roundedMinute = Math.ceil((localMinute + partialMinute) / increment) * increment;
+  const dayOffset = Math.floor(roundedMinute / (24 * 60));
+  const minuteOfDay = roundedMinute % (24 * 60);
+  const localDate = new Date(`${local.date}T00:00:00.000Z`);
+  localDate.setUTCDate(localDate.getUTCDate() + dayOffset);
+  const alignedDate = localDate.toISOString().slice(0, 10);
+  const alignedTime = `${String(Math.floor(minuteOfDay / 60)).padStart(2, "0")}:${String(
+    minuteOfDay % 60,
+  ).padStart(2, "0")}`;
+  return localToUtcInstant(alignedDate, alignedTime, timeZoneId || "UTC");
 }
 
 /**

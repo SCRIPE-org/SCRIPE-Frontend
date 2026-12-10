@@ -598,7 +598,7 @@ export function useResourcesWorkspaceViewModel() {
       } catch (err) {
         const safe = mapVenueError(err);
         setError(safe.message);
-        return false;
+        throw err;
       } finally {
         setWizardSubmitting(false);
       }

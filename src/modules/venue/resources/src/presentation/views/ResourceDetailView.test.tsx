@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ResourceDetailView, resolveResourceDetailTab } from "./ResourceDetailView";
 import { useResourceDetailViewModel } from "../viewmodels/useResourceDetailViewModel";
@@ -262,6 +262,58 @@ describe("ResourceDetailView", () => {
     fireEvent.click(deleteBtn);
 
     expect(screen.getByText(/Are you sure you want to delete this court/i)).toBeInTheDocument();
+  });
+
+  it("keeps the delete dialog open and shows the protected-dependency reason", async () => {
+    const mockDelete = vi
+      .fn()
+      .mockRejectedValue({
+        response: { status: 409, data: { message: "schedulableResource.hasReservations" } },
+      });
+    vi.mocked(useResourceDetailViewModel).mockReturnValue({
+      loading: false,
+      saving: false,
+      error: null,
+      feedback: null,
+      resource: mockResource as never,
+      profile: mockProfile as never,
+      facility: mockFacility as never,
+      calendar: null,
+      priceConfig: { unitPrice: 800, currencyCode: "EGP" } as never,
+      taxCategories: [],
+      maintenanceBlocks: [],
+      blackoutBlocks: [],
+      isCalendar247: true,
+      courtPhotos: [],
+      activePhoto: "/images/venue/padel-court-indoor.svg",
+      setActivePhoto: vi.fn(),
+      uploadingPhoto: false,
+      uploadCourtPhoto: vi.fn(),
+      updateGeneral: vi.fn(),
+      updateWorkingHours: vi.fn(),
+      updateBookingRules: vi.fn(),
+      updatePricing: vi.fn(),
+      publishCourt: vi.fn(),
+      addClosure: vi.fn(),
+      deleteClosure: vi.fn(),
+      checklist: null,
+      checklistLoading: false,
+      loadChecklist: vi.fn(),
+      availableParentResources: [],
+      updateAdvanced: vi.fn(),
+      deleteCourt: mockDelete,
+      refresh: vi.fn(),
+    });
+
+    render(<ResourceDetailView resourceId="res-1" />);
+    fireEvent.click(screen.getByRole("button", { name: /Delete Court/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^Delete$/i }));
+
+    await waitFor(() => {
+      expect(mockDelete).toHaveBeenCalledTimes(1);
+      expect(screen.getByText(/booking history/i)).toBeInTheDocument();
+      expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    });
   });
 
   describe("resolveResourceDetailTab", () => {

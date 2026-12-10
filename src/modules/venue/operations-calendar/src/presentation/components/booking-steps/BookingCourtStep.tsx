@@ -5,11 +5,13 @@ import { Input } from "@core/ui/input";
 import { GenericSelect } from "@core/crud/components/generic-select";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import type { CalendarResource } from "../../../domain/entities/OperationsCalendar";
+import type { ClickToBookSlotPolicy } from "../../viewmodels/click-to-book/clickToBookFormatters";
 import { localPrefillForInstant, localToUtcInstant } from "../../viewmodels/useCalendarLayout";
 
 interface BookingCourtStepProps {
   resources: CalendarResource[];
   selectedResource: CalendarResource | null;
+  slotPolicy: ClickToBookSlotPolicy | null;
   onSelectResource: (resource: CalendarResource) => void;
   startUtc: string;
   onStartTimeChange: (utcIso: string) => void;
@@ -22,12 +24,24 @@ interface BookingCourtStepProps {
   courtLabel: string;
 }
 
+export function buildStartTimeOptions(startIncrementMinutes: number): string[] {
+  const increment = Math.max(1, Math.trunc(startIncrementMinutes));
+  const options: string[] = [];
+  for (let minute = 0; minute < 24 * 60; minute += increment) {
+    const hours = String(Math.floor(minute / 60)).padStart(2, "0");
+    const minutes = String(minute % 60).padStart(2, "0");
+    options.push(`${hours}:${minutes}`);
+  }
+  return options;
+}
+
 /**
  * Step 0 court, date, start time, and slot duration selector for Click-to-Book.
  */
 export function BookingCourtStep({
   resources,
   selectedResource,
+  slotPolicy,
   onSelectResource,
   startUtc,
   onStartTimeChange,
@@ -41,18 +55,13 @@ export function BookingCourtStep({
 }: BookingCourtStepProps) {
   const effectiveTz = selectedResource?.timeZoneId || timeZoneId || "UTC";
   const prefill = localPrefillForInstant(startUtc, effectiveTz);
-  const startIncrementMinutes = selectedResource?.slotPolicy?.startIncrementMinutes ?? 30;
-
-  const timeOptions: string[] = [];
-  for (let m = 0; m < 24 * 60; m += startIncrementMinutes) {
-    const hh = String(Math.floor(m / 60)).padStart(2, "0");
-    const mm = String(m % 60).padStart(2, "0");
-    timeOptions.push(`${hh}:${mm}`);
-  }
-  if (prefill.startTime && !timeOptions.includes(prefill.startTime)) {
-    timeOptions.push(prefill.startTime);
-    timeOptions.sort();
-  }
+  const startIncrementMinutes =
+    slotPolicy?.startIncrementMinutes ??
+    selectedResource?.slotPolicy?.startIncrementMinutes ??
+    slotPolicy?.slotDurationMinutes ??
+    selectedResource?.slotPolicy?.slotDurationMinutes ??
+    30;
+  const timeOptions = buildStartTimeOptions(startIncrementMinutes);
 
   return (
     <div className="space-y-3 py-1">

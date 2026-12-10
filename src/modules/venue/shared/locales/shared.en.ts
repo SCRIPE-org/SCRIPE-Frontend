@@ -38,6 +38,10 @@ export const en = {
       upgradePlan: "Upgrade Plan",
       courtNotReady:
         "This court or space is not ready for bookings. Please complete configuration first.",
+      resourceHasReservations:
+        "This court still has booking history and cannot be archived. Cancel or complete active bookings, then contact an administrator if historical retention still applies.",
+      resourceHasChildren:
+        "This space still contains child resources. Archive the child resources before archiving this space.",
       completeSetup: "Complete Setup",
       setupContextMissing:
         "Could not complete action because branch profile configuration is incomplete.",

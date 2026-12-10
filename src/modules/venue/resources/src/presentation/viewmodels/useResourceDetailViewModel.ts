@@ -27,6 +27,7 @@ import {
   getDisplayCourtPhotos,
   packCourtPhotoMetadata,
 } from "../../domain/court-photos";
+import { mapVenueError } from "@modules/venue";
 
 const WEEK_DAYS: WeekDay[] = [
   "Sunday",
@@ -564,8 +565,9 @@ export function useResourceDetailViewModel(resourceId: string) {
       }
       return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete court");
-      return false;
+      const safe = mapVenueError(err);
+      setError(safe.message);
+      throw err;
     } finally {
       setSaving(false);
     }

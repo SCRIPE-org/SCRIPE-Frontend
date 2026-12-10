@@ -45,4 +45,17 @@ describe("mapVenueError", () => {
     const mapped = mapVenueError(error, "en");
     expect(mapped.code).toBe("NETWORK_ERROR");
   });
+
+  it("maps protected resource deletion reasons before the generic setup-context rule", () => {
+    const reservations = mapVenueError(
+      { response: { status: 409, data: { message: "schedulableResource.hasReservations" } } },
+      "en",
+    );
+    expect(reservations.code).toBe("RESOURCE_HAS_RESERVATIONS");
+    expect(reservations.message).toContain("booking history");
+
+    const childrenAr = mapVenueError("schedulableResource.hasChildren", "ar");
+    expect(childrenAr.code).toBe("RESOURCE_HAS_CHILDREN");
+    expect(childrenAr.message).toContain("موارد فرعية");
+  });
 });

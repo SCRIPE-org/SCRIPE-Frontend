@@ -120,6 +120,7 @@ export function ClickToBookModal(props: ClickToBookModalProps) {
               <BookingCourtStep
                 resources={resources}
                 selectedResource={vm.selectedResource}
+                slotPolicy={vm.slotPolicy}
                 onSelectResource={vm.setSelectedResource}
                 startUtc={vm.startUtc}
                 onStartTimeChange={vm.setSelectedInstantUtc}

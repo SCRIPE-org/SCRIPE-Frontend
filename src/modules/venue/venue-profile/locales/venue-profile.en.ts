@@ -24,6 +24,11 @@ export const en = {
       name: "e.g. Main Campus",
       description: "Optional description",
     },
+    validation: {
+      siteRequired: "Select the site where this venue operates.",
+      codeRequired: "Enter a venue code.",
+      nameRequired: "Enter a venue name.",
+    },
     descriptions: {
       siteId: "The OrganizationCore site this venue operates at.",
       enableGuestExperience: "Allow customers to view bookings via secure no-app guest links.",
