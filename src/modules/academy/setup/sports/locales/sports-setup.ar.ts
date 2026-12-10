@@ -9,7 +9,7 @@ export const ar = {
         current: "إعدادات الرياضات",
       },
       actions: {
-        syncRegistry: "مزامنة الكتالوج",
+        syncRegistry: "تحديث الكتالوج",
         addSport: "إضافة رياضة",
         enableSport: "تفعيل الرياضة",
         disableSport: "تعطيل الرياضة",
@@ -22,12 +22,15 @@ export const ar = {
         linkedPrograms: "البرامج المرتبطة بالرياضات",
         catalogParity: "حالة الكتالوج",
         verified: "معتمد",
+        unavailable: "غير متاح",
       },
       registry: {
         title: "سجل الرياضات المعتمد",
         sportsCount: "{count} رياضة",
         searchPlaceholder: "بحث في الرياضات أو التخصصات...",
         emptySearch: "لا توجد رياضات مطابقة لبحثك.",
+        canonicalUnavailable:
+          "سجل SportsCore المركزي فارغ. اطلب من المسؤول تشغيل بذرة SportsCore الإنتاجية المعتمدة قبل إعداد رياضات الأكاديمية.",
         disciplinesAndPrograms: "{disciplines} تخصص · {programs} برنامج",
       },
       config: {
@@ -63,6 +66,9 @@ export const ar = {
         searchPlaceholder: "بحث في الرياضات المعتمدة...",
         availableTitle: "الرياضات المتاحة للتفعيل ({count})",
         allEnabled: "جميع الرياضات المطابقة مفعلة بالفعل.",
+        noMatches: "لا توجد رياضات معتمدة مطابقة لهذا البحث.",
+        canonicalUnavailable:
+          "لا توجد رياضات معتمدة متاحة. التحديث لا ينشئ التصنيف المركزي؛ يجب على المسؤول تشغيل بذرة SportsCore المعتمدة.",
         alreadyEnabledTitle: "الرياضات المفعلة مسبقاً ({count})",
         codeLabel: "الرمز: {code}",
       },

@@ -14,6 +14,10 @@ export const en = {
     createFailed: "Failed to create external training location.",
     createSuccessTitle: "Location added",
     createSuccessDesc: "The external training location has been saved.",
+    tenantWidePermissionRequired:
+      "Tenant-wide locations require the branch scope override permission. Select an authorized branch or ask an administrator to grant the approved scope.",
+    branchNotAuthorized:
+      "You are not authorized to create locations in this branch. Select a branch in your operational scope or contact an administrator.",
     loading: "Loading locations...",
     kpiTotal: "Total External Locations",
     kpiActive: "Active Venues",
@@ -62,6 +66,10 @@ export const en = {
       contactLabel: "Contact Person",
       phoneLabel: "Contact Phone",
       notesLabel: "Operational Notes",
+    },
+    validation: {
+      nameEnRequired: "Enter the location name in English.",
+      nameArRequired: "Enter the location name in Arabic.",
     },
   },
 };

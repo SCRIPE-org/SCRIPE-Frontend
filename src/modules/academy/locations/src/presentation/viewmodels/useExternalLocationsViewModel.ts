@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { usePermission } from "@core/hooks/use-permission";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
+import { parseApiValidationError } from "@core/common/api-validation-error";
 import { ACADEMY_PERMISSIONS, useAcademyScope } from "@modules/academy/shared";
 import { useAcademyServiceLocator } from "@modules/academy/di";
 import type { IExternalLocationsRepository } from "../../domain/interfaces/IExternalLocationsRepository";
@@ -25,6 +26,17 @@ export interface ExternalLocationsViewModelState {
   isCreateOpen: boolean;
   submitting: boolean;
   errorMessage: string | null;
+}
+
+function academyLocationCreateError(error: unknown, t: (key: string) => string): string {
+  const raw = parseApiValidationError(error, ["nameEn", "nameAr", "branchId"]).summaryMessage || "";
+  if (raw.includes("branches.scope-override")) {
+    return t("academyLocations.tenantWidePermissionRequired");
+  }
+  if (raw.toLowerCase().includes("branch") && raw.toLowerCase().includes("not authorized")) {
+    return t("academyLocations.branchNotAuthorized");
+  }
+  return raw || t("academyLocations.createFailed");
 }
 
 export function useExternalLocationsViewModel(
@@ -125,7 +137,7 @@ export function useExternalLocationsViewModel(
         });
         return true;
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : t("academyLocations.createFailed");
+        const msg = academyLocationCreateError(err, t);
         setState((prev) => ({ ...prev, submitting: false, errorMessage: msg }));
         toast.error({
           title: t("academyLocations.createFailed"),

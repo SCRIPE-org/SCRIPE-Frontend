@@ -24,6 +24,11 @@ export const ar = {
       name: "مثال: الحرم الرئيسي",
       description: "وصف اختياري",
     },
+    validation: {
+      siteRequired: "اختر الموقع الذي تعمل فيه هذه المنشأة.",
+      codeRequired: "أدخل رمز المنشأة.",
+      nameRequired: "أدخل اسم المنشأة.",
+    },
     descriptions: {
       siteId: "الموقع في نظام OrganizationCore الذي تعمل عليه هذه المنشأة.",
       enableGuestExperience: "السماح للعملاء بعرض الحجوزات عبر روابط الضيوف الآمنة بدون تطبيق.",

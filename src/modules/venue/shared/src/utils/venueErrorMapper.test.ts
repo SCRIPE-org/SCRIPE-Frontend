@@ -45,4 +45,34 @@ describe("mapVenueError", () => {
     const mapped = mapVenueError(error, "en");
     expect(mapped.code).toBe("NETWORK_ERROR");
   });
+
+  it("maps protected resource deletion reasons before the generic setup-context rule", () => {
+    const reservations = mapVenueError(
+      { response: { status: 409, data: { message: "schedulableResource.hasReservations" } } },
+      "en",
+    );
+    expect(reservations.code).toBe("RESOURCE_HAS_RESERVATIONS");
+    expect(reservations.message).toContain("booking history");
+
+    const childrenAr = mapVenueError("schedulableResource.hasChildren", "ar");
+    expect(childrenAr.code).toBe("RESOURCE_HAS_CHILDREN");
+    expect(childrenAr.message).toContain("موارد فرعية");
+  });
+
+  it("maps facility deletion conflict reasons in English and Arabic", () => {
+    const busyEn = mapVenueError(
+      { response: { status: 409, data: { code: "facility.deleteBusy" } } },
+      "en",
+    );
+    expect(busyEn.code).toBe("FACILITY_DELETE_BUSY");
+    expect(busyEn.message).toContain("currently busy");
+
+    const busyAr = mapVenueError("facility.deleteBusy", "ar");
+    expect(busyAr.code).toBe("FACILITY_DELETE_BUSY");
+    expect(busyAr.message).toContain("مشغولة حالياً");
+
+    const profilesEn = mapVenueError("facility.hasResourceProfiles", "en");
+    expect(profilesEn.code).toBe("FACILITY_HAS_RESOURCE_PROFILES");
+    expect(profilesEn.message).toContain("sport configurations or courts");
+  });
 });

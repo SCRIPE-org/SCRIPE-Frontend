@@ -86,13 +86,13 @@ export function VenueProfileQuickCreateDialog({
     const newErrors: { siteId?: string; code?: string; name?: string } = {};
 
     if (!siteId.trim()) {
-      newErrors.siteId = t("validation.required") || "Site is required";
+      newErrors.siteId = t("venueProfile.validation.siteRequired");
     }
     if (!code.trim()) {
-      newErrors.code = t("validation.required") || "Code is required";
+      newErrors.code = t("venueProfile.validation.codeRequired");
     }
     if (!name.trim()) {
-      newErrors.name = t("validation.required") || "Name is required";
+      newErrors.name = t("venueProfile.validation.nameRequired");
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -136,7 +136,7 @@ export function VenueProfileQuickCreateDialog({
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[540px]">
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form noValidate onSubmit={handleSubmit} className="space-y-4">
             <DialogHeader>
               <DialogTitle>{t("venueProfile.addNew") || "New Venue Profile"}</DialogTitle>
               <DialogDescription>
@@ -181,8 +181,14 @@ export function VenueProfileQuickCreateDialog({
                   placeholder={
                     loadingSites ? t("common.loading") : t("venueProfile.placeholders.siteId")
                   }
+                  aria-invalid={Boolean(errors.siteId) || undefined}
+                  aria-describedby={errors.siteId ? "venue-site-error" : undefined}
                 />
-                {errors.siteId && <p className="text-xs text-destructive">{errors.siteId}</p>}
+                {errors.siteId && (
+                  <p id="venue-site-error" className="text-xs text-destructive" role="alert">
+                    {errors.siteId}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-1.5">
@@ -200,8 +206,13 @@ export function VenueProfileQuickCreateDialog({
                   required
                   maxLength={50}
                   aria-invalid={!!errors.code || undefined}
+                  aria-describedby={errors.code ? "venue-code-error" : undefined}
                 />
-                {errors.code && <p className="text-xs text-destructive">{errors.code}</p>}
+                {errors.code && (
+                  <p id="venue-code-error" className="text-xs text-destructive" role="alert">
+                    {errors.code}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-1.5">
@@ -219,8 +230,13 @@ export function VenueProfileQuickCreateDialog({
                   required
                   maxLength={200}
                   aria-invalid={!!errors.name || undefined}
+                  aria-describedby={errors.name ? "venue-name-error" : undefined}
                 />
-                {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
+                {errors.name && (
+                  <p id="venue-name-error" className="text-xs text-destructive" role="alert">
+                    {errors.name}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-1.5">
@@ -248,7 +264,7 @@ export function VenueProfileQuickCreateDialog({
               </Button>
               <Button
                 type="submit"
-                disabled={!name.trim() || !code.trim() || !siteId.trim() || saving}
+                disabled={saving}
               >
                 {saving ? t("common.saving") : t("common.save")}
               </Button>

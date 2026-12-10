@@ -65,6 +65,37 @@ function seasonStatusVariant(status: SeasonStatus | string): "default" | "second
   }
 }
 
+export interface CreateSeasonValidationInput {
+  nameEn: string;
+  nameAr: string;
+  startDate: string;
+  endDate: string;
+}
+
+export function validateCreateSeason(
+  input: CreateSeasonValidationInput,
+  translate: (key: string) => string,
+): { nameEn?: string; nameAr?: string; startDate?: string; endDate?: string } {
+  const errors = {
+    ...(!input.nameEn.trim()
+      ? { nameEn: translate("academySeasons.validation.nameEnRequired") }
+      : {}),
+    ...(!input.nameAr.trim()
+      ? { nameAr: translate("academySeasons.validation.nameArRequired") }
+      : {}),
+    ...(!input.startDate
+      ? { startDate: translate("academySeasons.validation.startDateRequired") }
+      : {}),
+    ...(!input.endDate
+      ? { endDate: translate("academySeasons.validation.endDateRequired") }
+      : {}),
+  };
+  if (input.startDate && input.endDate && input.endDate <= input.startDate) {
+    errors.endDate = translate("academySeasons.validation.endAfterStart");
+  }
+  return errors;
+}
+
 export function AcademySeasonsView() {
   useModuleLocales(() => import("../../../locales"), "academy.seasons");
   const { t, language, direction } = useI18n();
@@ -107,6 +138,16 @@ export function AcademySeasonsView() {
   const [createNameAr, setCreateNameAr] = useState("");
   const [createStartDate, setCreateStartDate] = useState("");
   const [createEndDate, setCreateEndDate] = useState("");
+  const [createErrors, setCreateErrors] = useState<{
+    nameEn?: string;
+    nameAr?: string;
+    startDate?: string;
+    endDate?: string;
+  }>({});
+
+  useEffect(() => {
+    if (!state.isCreateOpen) setCreateErrors({});
+  }, [state.isCreateOpen]);
 
   const selectedSeason = useMemo(() => {
     if (!state.seasons.length) return null;
@@ -303,7 +344,20 @@ export function AcademySeasonsView() {
 
   const handleCreateSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!createNameEn.trim() || !createNameAr.trim() || !createStartDate || !createEndDate) return;
+    const nextErrors = validateCreateSeason(
+      {
+        nameEn: createNameEn,
+        nameAr: createNameAr,
+        startDate: createStartDate,
+        endDate: createEndDate,
+      },
+      t,
+    );
+    if (Object.keys(nextErrors).length > 0) {
+      setCreateErrors(nextErrors);
+      return;
+    }
+    setCreateErrors({});
 
     const ok = await createSeason({
       nameEn: createNameEn.trim(),
@@ -1041,7 +1095,7 @@ export function AcademySeasonsView() {
                 <DialogDescription>{t("academySeasons.dialog.description")}</DialogDescription>
               </DialogHeader>
 
-              <form onSubmit={handleCreateSubmit} className="space-y-3 text-xs">
+              <form noValidate onSubmit={handleCreateSubmit} className="space-y-3 text-xs">
                 <div className="space-y-1.5">
                   <Label htmlFor="season-create-en">
                     {t("academySeasons.settings.nameEnLabel")}
@@ -1050,9 +1104,21 @@ export function AcademySeasonsView() {
                     id="season-create-en"
                     required
                     value={createNameEn}
-                    onChange={(e) => setCreateNameEn(e.target.value)}
+                    onChange={(e) => {
+                      setCreateNameEn(e.target.value);
+                      if (createErrors.nameEn) {
+                        setCreateErrors((current) => ({ ...current, nameEn: undefined }));
+                      }
+                    }}
                     placeholder={t("academySeasons.dialog.nameEnPlaceholder")}
+                    aria-invalid={Boolean(createErrors.nameEn) || undefined}
+                    aria-describedby={createErrors.nameEn ? "season-create-en-error" : undefined}
                   />
+                  {createErrors.nameEn && (
+                    <p id="season-create-en-error" className="text-xs text-destructive" role="alert">
+                      {createErrors.nameEn}
+                    </p>
+                  )}
                 </div>
 
                 <div className="space-y-1.5">
@@ -1064,9 +1130,21 @@ export function AcademySeasonsView() {
                     required
                     dir="rtl"
                     value={createNameAr}
-                    onChange={(e) => setCreateNameAr(e.target.value)}
+                    onChange={(e) => {
+                      setCreateNameAr(e.target.value);
+                      if (createErrors.nameAr) {
+                        setCreateErrors((current) => ({ ...current, nameAr: undefined }));
+                      }
+                    }}
                     placeholder={t("academySeasons.dialog.nameArPlaceholder")}
+                    aria-invalid={Boolean(createErrors.nameAr) || undefined}
+                    aria-describedby={createErrors.nameAr ? "season-create-ar-error" : undefined}
                   />
+                  {createErrors.nameAr && (
+                    <p id="season-create-ar-error" className="text-xs text-destructive" role="alert">
+                      {createErrors.nameAr}
+                    </p>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -1079,8 +1157,30 @@ export function AcademySeasonsView() {
                       type="date"
                       required
                       value={createStartDate}
-                      onChange={(e) => setCreateStartDate(e.target.value)}
+                      onChange={(e) => {
+                        setCreateStartDate(e.target.value);
+                        if (createErrors.startDate || createErrors.endDate) {
+                          setCreateErrors((current) => ({
+                            ...current,
+                            startDate: undefined,
+                            endDate: undefined,
+                          }));
+                        }
+                      }}
+                      aria-invalid={Boolean(createErrors.startDate) || undefined}
+                      aria-describedby={
+                        createErrors.startDate ? "season-create-start-error" : undefined
+                      }
                     />
+                    {createErrors.startDate && (
+                      <p
+                        id="season-create-start-error"
+                        className="text-xs text-destructive"
+                        role="alert"
+                      >
+                        {createErrors.startDate}
+                      </p>
+                    )}
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="season-create-end">
@@ -1091,10 +1191,35 @@ export function AcademySeasonsView() {
                       type="date"
                       required
                       value={createEndDate}
-                      onChange={(e) => setCreateEndDate(e.target.value)}
+                      onChange={(e) => {
+                        setCreateEndDate(e.target.value);
+                        if (createErrors.endDate) {
+                          setCreateErrors((current) => ({ ...current, endDate: undefined }));
+                        }
+                      }}
+                      aria-invalid={Boolean(createErrors.endDate) || undefined}
+                      aria-describedby={
+                        createErrors.endDate ? "season-create-end-error" : undefined
+                      }
                     />
+                    {createErrors.endDate && (
+                      <p
+                        id="season-create-end-error"
+                        className="text-xs text-destructive"
+                        role="alert"
+                      >
+                        {createErrors.endDate}
+                      </p>
+                    )}
                   </div>
                 </div>
+
+                {state.errorMessage && (
+                  <Alert variant="destructive">
+                    <AlertCircle className="size-4" aria-hidden="true" />
+                    <AlertDescription>{state.errorMessage}</AlertDescription>
+                  </Alert>
+                )}
 
                 <DialogFooter className="pt-3">
                   <Button type="button" variant="outline" onClick={closeCreateDialog}>
@@ -1102,7 +1227,7 @@ export function AcademySeasonsView() {
                   </Button>
                   <Button
                     type="submit"
-                    disabled={state.submitting || !createNameEn.trim() || !createNameAr.trim()}
+                    disabled={state.submitting}
                   >
                     {state.submitting
                       ? t("academySeasons.creating")

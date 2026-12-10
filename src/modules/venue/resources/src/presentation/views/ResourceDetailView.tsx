@@ -24,6 +24,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
+import { mapVenueError } from "@modules/venue";
 import { evaluateCourtReadiness } from "../../domain/entities/ResourceWorkspaceItem";
 import { useResourceDetailViewModel } from "../viewmodels/useResourceDetailViewModel";
 import { ResourceGeneralTab } from "../components/ResourceGeneralTab";
@@ -65,7 +66,7 @@ export function resolveResourceDetailTab(raw: string | null): string {
 
 export function ResourceDetailView({ resourceId }: Props) {
   useModuleLocales(() => import("../../../locales"), "venue.resources");
-  const { t, direction } = useI18n();
+  const { t, direction, language } = useI18n();
   const searchParams = useSearchParams();
   const router = useRouter();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -345,6 +346,7 @@ export function ResourceDetailView({ resourceId }: Props) {
         onOpenChange={setDeleteDialogOpen}
         variant="destructive"
         isLoading={isDeleting}
+        preventAutoClose
         title={t("resources.card.deleteConfirmTitle", {
           defaultValue: "Delete Court",
         })}
@@ -372,14 +374,7 @@ export function ResourceDetailView({ resourceId }: Props) {
               );
             }
           } catch (err) {
-            setDeleteError(
-              err instanceof Error
-                ? err.message
-                : t("resources.card.deleteError", {
-                    defaultValue:
-                      "Failed to delete court. Please verify no active reservations exist.",
-                  }),
-            );
+            setDeleteError(mapVenueError(err, language).message);
           } finally {
             setIsDeleting(false);
           }
