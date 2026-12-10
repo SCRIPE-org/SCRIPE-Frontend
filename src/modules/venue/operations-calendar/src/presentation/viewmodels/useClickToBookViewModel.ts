@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { useNavigationFeatureEnabled } from "@core/navigation";
@@ -129,12 +129,22 @@ export function useClickToBookViewModel({
   const [reservationId, setReservationId] = useState<string | null>(null);
   const [reservationNumber, setReservationNumber] = useState<string>("");
 
-  const defaultStartUtc = getNextSlotInstantUtc(
-    slotPolicy?.startIncrementMinutes ??
-      selectedResource?.slotPolicy?.startIncrementMinutes ??
-      selectedResource?.slotPolicy?.slotDurationMinutes ??
-      30,
-    selectedResource?.timeZoneId || timeZoneId || "UTC",
+  const defaultStartUtc = useMemo(
+    () =>
+      getNextSlotInstantUtc(
+        slotPolicy?.startIncrementMinutes ??
+          selectedResource?.slotPolicy?.startIncrementMinutes ??
+          selectedResource?.slotPolicy?.slotDurationMinutes ??
+          30,
+        selectedResource?.timeZoneId || timeZoneId || "UTC",
+      ),
+    [
+      selectedResource?.slotPolicy?.slotDurationMinutes,
+      selectedResource?.slotPolicy?.startIncrementMinutes,
+      selectedResource?.timeZoneId,
+      slotPolicy?.startIncrementMinutes,
+      timeZoneId,
+    ],
   );
   const pendingBookingContextRef = useRef<PendingBookingContext | null>(null);
 

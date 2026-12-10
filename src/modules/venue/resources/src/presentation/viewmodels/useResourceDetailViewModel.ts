@@ -2,6 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useI18n } from "@core/providers/i18n-provider";
 import { getVenueContainer } from "@modules/venue/di";
 import type { Facility } from "@modules/venue";
 import type { FacilityResourceProfile } from "@modules/venue";
@@ -43,6 +44,7 @@ const WEEK_DAYS: WeekDay[] = [
  * Documentation for module export
  */
 export function useResourceDetailViewModel(resourceId: string) {
+  const { language } = useI18n();
   const {
     facilityRepository,
     facilityResourceProfileRepository,
@@ -565,13 +567,13 @@ export function useResourceDetailViewModel(resourceId: string) {
       }
       return true;
     } catch (err) {
-      const safe = mapVenueError(err);
+      const safe = mapVenueError(err, language);
       setError(safe.message);
       throw err;
     } finally {
       setSaving(false);
     }
-  }, [resource, schedulableResourceRepository]);
+  }, [language, resource, schedulableResourceRepository]);
 
   return {
     loading,

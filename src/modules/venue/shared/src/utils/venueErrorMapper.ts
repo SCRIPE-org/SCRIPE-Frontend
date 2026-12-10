@@ -61,6 +61,23 @@ export function mapVenueError(error: unknown, language = "en"): VenueMappedError
     };
   }
 
+  if (code === "facility.deleteBusy" || rawMessage.includes("facility.deleteBusy")) {
+    return {
+      code: "FACILITY_DELETE_BUSY",
+      message: errorsDict.facilityDeleteBusy,
+    };
+  }
+
+  if (
+    code === "facility.hasResourceProfiles" ||
+    rawMessage.includes("facility.hasResourceProfiles")
+  ) {
+    return {
+      code: "FACILITY_HAS_RESOURCE_PROFILES",
+      message: errorsDict.facilityHasResourceProfiles,
+    };
+  }
+
   // 1. Quota Exceeded (e.g. Branch limit reached on Starter)
   if (
     code.toLowerCase().includes("quota") ||
@@ -177,6 +194,20 @@ function mapCodeOrMessage(text: string, language: string): VenueMappedError {
     return {
       code: "RESOURCE_HAS_CHILDREN",
       message: errorsDict.resourceHasChildren,
+    };
+  }
+
+  if (text.includes("facility.deleteBusy")) {
+    return {
+      code: "FACILITY_DELETE_BUSY",
+      message: errorsDict.facilityDeleteBusy,
+    };
+  }
+
+  if (text.includes("facility.hasResourceProfiles")) {
+    return {
+      code: "FACILITY_HAS_RESOURCE_PROFILES",
+      message: errorsDict.facilityHasResourceProfiles,
     };
   }
 

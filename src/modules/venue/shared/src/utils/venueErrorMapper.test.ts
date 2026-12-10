@@ -58,4 +58,21 @@ describe("mapVenueError", () => {
     expect(childrenAr.code).toBe("RESOURCE_HAS_CHILDREN");
     expect(childrenAr.message).toContain("موارد فرعية");
   });
+
+  it("maps facility deletion conflict reasons in English and Arabic", () => {
+    const busyEn = mapVenueError(
+      { response: { status: 409, data: { code: "facility.deleteBusy" } } },
+      "en",
+    );
+    expect(busyEn.code).toBe("FACILITY_DELETE_BUSY");
+    expect(busyEn.message).toContain("currently busy");
+
+    const busyAr = mapVenueError("facility.deleteBusy", "ar");
+    expect(busyAr.code).toBe("FACILITY_DELETE_BUSY");
+    expect(busyAr.message).toContain("مشغولة حالياً");
+
+    const profilesEn = mapVenueError("facility.hasResourceProfiles", "en");
+    expect(profilesEn.code).toBe("FACILITY_HAS_RESOURCE_PROFILES");
+    expect(profilesEn.message).toContain("sport configurations or courts");
+  });
 });
