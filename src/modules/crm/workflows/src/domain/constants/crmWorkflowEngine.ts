@@ -391,8 +391,9 @@ export function evaluateWorkflowTransition(
     matched.rules.promptForComment ||
     catalogRules.some((r) => r.ruleTypeKey === "input.require_reason_and_note"),
   );
+  const isTerminalTarget = toStage?.category === "done" || toStage?.category === "lost";
   const requiresCloseNotesFlag = Boolean(
-    hasPromptCommentRule ||
+    (isTerminalTarget && hasPromptCommentRule) ||
     rawRequiredFields.includes("closeNotes") ||
     (matched.rules.promptFields ?? []).includes("closeNotes") ||
     dynamicPromptedFields.includes("closeNotes"),

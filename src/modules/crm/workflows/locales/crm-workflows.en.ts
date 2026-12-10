@@ -69,6 +69,7 @@ export const en = {
       reopenReasonPlaceholder: "Document the new opportunity or reactivation rationale...",
       reasonLabel: "Transition Rationale",
       reasonPlaceholder: "Explain the reason for this stage move...",
+      reasonMinLengthError: "Please provide a transition comment of at least 5 characters.",
       auditNoteLabel: "Audit & Compliance Note",
       auditNotePlaceholder: "Optional compliance or verification note...",
       convertDealTitleLabel: "New Deal Title",
@@ -645,6 +646,14 @@ export const en = {
       recordRelativePrincipalsGroup: "Dynamic Record-Relative Principals (ABAC)",
       requiredPriorStagesLabel: "Required Prior Workflow Stages",
       requiredBuyingCommitteeLabel: "Required Buying Committee Stakeholder Roles",
+      roleAction: {
+        targetRoleLabel: "Target Workflow Role or Record Principal",
+        actionTitleLabel: "Stage Handoff Action Title",
+        dueInDaysLabel: "SLA Due (Days)",
+        reassignOwnerLabel: "Transfer record ownership to resolved role member",
+        reassignOwnerHint:
+          "Governed handoff: reassigns record owner, records an audit entry, and alerts the displaced owner.",
+      },
       noConfigurationRequired: "This rule requires no configuration.",
       stagePlaybookAutoTasksTitle: "Stage Playbook Auto-Tasks",
       addPlaybookTaskPlaceholder: "Add stage playbook task...",

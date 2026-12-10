@@ -67,6 +67,7 @@ export const ar = {
       reopenReasonPlaceholder: "توثيق الفرصة الجديدة أو أسباب إعادة التنشيط...",
       reasonLabel: "مبرر الانتقال",
       reasonPlaceholder: "اشرح سبب الانتقال إلى هذه المرحلة...",
+      reasonMinLengthError: "يرجى إدخال تعليق انتقال لا يقل عن 5 أحرف.",
       auditNoteLabel: "ملاحظة التدقيق والامتثال",
       auditNotePlaceholder: "ملاحظة امتثال أو تحقق اختيارية...",
       convertDealTitleLabel: "عنوان الصفقة الجديدة",
@@ -632,6 +633,14 @@ export const ar = {
       recordRelativePrincipalsGroup: "المسؤولون النسبيون للسجل (ABAC)",
       requiredPriorStagesLabel: "المراحل السابقة المطلوب المرور بها",
       requiredBuyingCommitteeLabel: "أدوار لجنة الشراء المطلوبة",
+      roleAction: {
+        targetRoleLabel: "الدور المستهدف في مسار العمل أو المسؤول النسبي",
+        actionTitleLabel: "عنوان مهمة تسليم المرحلة",
+        dueInDaysLabel: "مهلة التنفيذ (أيام)",
+        reassignOwnerLabel: "نقل ملكية السجل تلقائياً إلى عضو الدور المستهدف",
+        reassignOwnerHint:
+          "تسليم خاضع للحوكمة: ينقل ملكية السجل ويسجّل قيد تدقيق ويُشعر المالك السابق.",
+      },
       noConfigurationRequired: "لا تتطلب هذه القاعدة أي إعدادات إضافية.",
       stagePlaybookAutoTasksTitle: "مهام دليل المرحلة التلقائية (Stage Playbook)",
       addPlaybookTaskPlaceholder: "إضافة مهمة تلقائية للمرحلة...",
