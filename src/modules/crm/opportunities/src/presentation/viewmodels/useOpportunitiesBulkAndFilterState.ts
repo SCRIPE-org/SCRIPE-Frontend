@@ -132,11 +132,16 @@ export function useOpportunitiesBulkAndFilterState(params: {
   }, [onStageFilterChange, onStatusFilterChange]);
 
   const handleBulkAssignSubmit = useCallback(
-    async (ownerUserId: string, ownerTeamId?: string): Promise<boolean> => {
+    async (
+      ownerUserId: string,
+      ownerTeamId?: string,
+      assignmentReason?: string,
+    ): Promise<boolean> => {
       if (!bulkAssignIds || bulkAssignIds.length === 0) return false;
       setIsBulkSubmitting(true);
       const repo = getCrmContainer().opportunityRepository;
       let successCount = 0;
+      let failedCount = 0;
       for (const id of bulkAssignIds) {
         const opp = items.find((o) => o.id === id);
         try {
@@ -144,11 +149,12 @@ export function useOpportunitiesBulkAndFilterState(params: {
             opportunityId: id,
             ownerUserId,
             ownerTeamId,
+            assignmentReason: assignmentReason?.trim() || undefined,
             expectedRowVersion: opp?.rowVersion,
           });
           successCount += 1;
         } catch {
-          // Continue applying remaining items cleanly
+          failedCount += 1;
         }
       }
       setIsBulkSubmitting(false);
@@ -159,6 +165,13 @@ export function useOpportunitiesBulkAndFilterState(params: {
             defaultValue: `Updated owner on ${successCount} opportunities.`,
           }),
         );
+        if (failedCount > 0) {
+          toast.error(
+            t("crmOpportunities.bulk.partialError", {
+              defaultValue: "Some selected opportunities could not be updated.",
+            }),
+          );
+        }
         setSelectedItems([]);
         await refresh();
       } else {
@@ -168,7 +181,7 @@ export function useOpportunitiesBulkAndFilterState(params: {
           }),
         );
       }
-      return successCount > 0;
+      return successCount > 0 && failedCount === 0;
     },
     [bulkAssignIds, items, refresh, setSelectedItems, t, toast],
   );

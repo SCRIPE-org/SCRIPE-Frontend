@@ -111,6 +111,7 @@ describe("LeadsView Component", () => {
   let mockQualifyLead: ReturnType<typeof vi.fn>;
   let mockLinkParty: ReturnType<typeof vi.fn>;
   let mockConvertLead: ReturnType<typeof vi.fn>;
+  let mockClaimLead: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -150,6 +151,11 @@ describe("LeadsView Component", () => {
       contactId: "cnt-123",
       redirectUrl: "/crm/opportunities/opp-123",
     });
+    mockClaimLead = vi.fn().mockResolvedValue({
+      ...mockLeads[0],
+      id: "lead-unassigned-1",
+      ownerUserId: "user-current",
+    });
 
     const mockContainer: CrmContainer = {
       overviewService: {} as any,
@@ -168,6 +174,7 @@ describe("LeadsView Component", () => {
         getLeadById: vi.fn(),
         createLead: mockCreateLead as any,
         updateLead: vi.fn().mockResolvedValue({ id: "lead-002", status: "New" }),
+        claimLead: mockClaimLead as any,
         qualifyLead: mockQualifyLead as any,
         linkParty: mockLinkParty as any,
         convertLead: mockConvertLead as any,
@@ -579,6 +586,38 @@ describe("LeadsView Component", () => {
     expect(screen.getAllByText("crmLeads.status.working")[0]).toBeDefined();
 
     // Reset back to Table
+    useCrmClientPrefsStore.getState().setDefaultDealViewMode("Table");
+  });
+
+  it("renders 1-click Claim button for unassigned leads and invokes claimLead", async () => {
+    const { useCrmClientPrefsStore } = await import("@modules/crm");
+    useCrmClientPrefsStore.getState().setDefaultDealViewMode("Kanban");
+
+    mockGetLeads.mockResolvedValue({
+      items: [
+        {
+          ...mockLeads[0],
+          id: "lead-unassigned-1",
+          ownerUserId: undefined,
+          status: "New",
+          stageKey: "lead.new",
+        },
+      ],
+      totalCount: 1,
+      page: 1,
+      pageSize: 20,
+      totalPages: 1,
+    } as PagedLeadsResult);
+
+    render(<LeadsView />);
+
+    const claimBtn = await waitFor(() => screen.getByTestId("lead-claim-btn-lead-unassigned-1"));
+    fireEvent.click(claimBtn);
+
+    await waitFor(() => {
+      expect(mockClaimLead).toHaveBeenCalledWith("lead-unassigned-1", undefined);
+    });
+
     useCrmClientPrefsStore.getState().setDefaultDealViewMode("Table");
   });
 });

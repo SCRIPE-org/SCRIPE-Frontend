@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback, useTransition } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useI18n } from "@core/providers/i18n-provider";
+import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { qk } from "@core/common/query-keys";
 import { getCrmContainer } from "@modules/crm/di";
 import {
@@ -21,6 +23,7 @@ import type {
 import { buildLeadsPagination } from "../utils/leadTransitionHelpers";
 import {
   executeAssignLeadOwnerMutation,
+  executeClaimLeadMutation,
   executeCreateLeadMutation,
   executeLeadTransitionMutation,
   executeLinkLeadPartyMutation,
@@ -40,6 +43,8 @@ export interface LeadsState {
 
 /** Primary ViewModel hook for CRM Leads workspace powered by TanStack Query v5. */
 export function useLeadsViewModel(initialSearch?: string) {
+  const { t } = useI18n();
+  const toast = useEnhancedToast();
   const safeQueryClient = useSafeQueryClient();
   const { tenantId } = useCrmTenantScope();
   const [page, setPage] = useState(1);
@@ -261,6 +266,24 @@ export function useLeadsViewModel(initialSearch?: string) {
     [runMutation, setIsAssignOwnerOpen, wfActions],
   );
 
+  const handleClaimLead = useCallback(
+    (lead: CrmLead) =>
+      runMutation(
+        async () => {
+          await executeClaimLeadMutation(getCrmContainer().leadRepository, lead);
+        },
+        "Failed to claim lead",
+        () => {
+          toast.success(
+            t("crmLeads.actions.claimSuccessToast", {
+              defaultValue: "Lead claimed and assigned to you.",
+            }),
+          );
+        },
+      ),
+    [runMutation, t, toast],
+  );
+
   const linkPartyBeforeConvert = useCallback(
     async (input: LinkPartyToLeadInput): Promise<CrmLead | null> => {
       setIsSubmitting(true);
@@ -316,6 +339,7 @@ export function useLeadsViewModel(initialSearch?: string) {
     handleLinkParty: wfActions.handleLinkParty,
     handleConvertLead: wfActions.handleConvertLead,
     handleAssignLeadOwner,
+    handleClaimLead,
     linkPartyBeforeConvert,
     openQualifyDialog: wfActions.openQualifyDialog,
     openLinkPartyDialog: wfActions.openLinkPartyDialog,

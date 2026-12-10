@@ -47,6 +47,7 @@ export function LeadsView() {
   const isRtl = language === "ar";
   const canCreateLead = usePermission(CRM_PERMISSIONS.LEADS_CREATE);
   const canAssignOwner = usePermission(CRM_PERMISSIONS.RECORDS_ASSIGN);
+  const canTriageUnassigned = usePermission(CRM_PERMISSIONS.LEADS_TRIAGE_UNASSIGNED);
   const { scopeSummary } = useCrmAccessScope("lead");
   const {
     baseCurrency,
@@ -91,6 +92,7 @@ export function LeadsView() {
     handleLinkParty,
     handleConvertLead,
     handleAssignLeadOwner,
+    handleClaimLead,
     linkPartyBeforeConvert,
     openQualifyDialog,
     openLinkPartyDialog,
@@ -221,6 +223,8 @@ export function LeadsView() {
     openConvertDialog,
     openAssignOwnerDialog,
     canAssignOwner,
+    onClaimLead: handleClaimLead,
+    canTriageUnassigned,
     setIsCreateOpen,
     onRefresh: refresh,
   });

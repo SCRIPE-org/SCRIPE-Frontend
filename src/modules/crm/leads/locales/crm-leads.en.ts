@@ -16,6 +16,8 @@ export const en = {
       disqualify: "Disqualify",
       linkParty: "Link Organization / Contact",
       assignOwner: "Assign Owner",
+      claimLead: "Claim Lead",
+      claimSuccessToast: "Lead claimed and assigned to you.",
       editLead: "Edit lead",
       callPhone: "Call",
       sendEmail: "Email",

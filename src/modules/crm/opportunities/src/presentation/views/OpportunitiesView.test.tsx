@@ -413,4 +413,39 @@ describe("OpportunitiesView Component", () => {
     expect(en.crmOpportunities.actions.searchPlaceholder).toBe("Search deals...");
     expect(ar.crmOpportunities.actions.searchPlaceholder.length).toBeLessThanOrEqual(45);
   });
+
+  it("normalizes server-hydrated dealViewMode case-insensitively and forwards active backendPipelineId to getOpportunities", async () => {
+    const { CrmSettingsMapper } = await import("@modules/crm/settings");
+    const mapped = CrmSettingsMapper.toEntity({
+      tenantSettings: { defaultDealViewMode: "kanban" },
+      userPreferences: { defaultDealViewMode: "table" },
+      effectiveDealViewMode: "KANBAN",
+    } as any);
+    expect(mapped.effectiveDealViewMode).toBe("Kanban");
+
+    const { useCrmWorkflowsStore } = await import("@modules/crm");
+    useCrmWorkflowsStore.getState().resetDefaults();
+    useCrmWorkflowsStore.setState({
+      workflows: [
+        {
+          ...useCrmWorkflowsStore.getState().workflows[0],
+          id: "wf-deal-vip",
+          backendPipelineId: "backend-pipe-vip-99",
+        },
+      ],
+      activeDealWorkflowId: "wf-deal-vip",
+    });
+
+    render(<OpportunitiesView />);
+
+    await waitFor(() => {
+      expect(mockRepo.getOpportunities).toHaveBeenCalledWith(
+        expect.objectContaining({
+          pipelineId: "backend-pipe-vip-99",
+        }),
+      );
+    });
+
+    useCrmWorkflowsStore.getState().resetDefaults();
+  });
 });

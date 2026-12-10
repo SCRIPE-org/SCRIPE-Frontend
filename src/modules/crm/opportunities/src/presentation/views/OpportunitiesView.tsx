@@ -74,13 +74,7 @@ export function OpportunitiesView() {
       setActiveWorkflow("deal", match.id);
     }
     setAppliedDefaultPipeline(true);
-  }, [
-    appliedDefaultPipeline,
-    effectivePipelineCode,
-    dealWorkflows,
-    activeDealWorkflowId,
-    setActiveWorkflow,
-  ]);
+  }, [appliedDefaultPipeline, effectivePipelineCode, dealWorkflows, activeDealWorkflowId, setActiveWorkflow]);
 
   const [isBoardSettingsOpen, setIsBoardSettingsOpen] = useState(false);
   const [createInitialStageKey, setCreateInitialStageKey] = useState<string | undefined>(undefined);
@@ -90,7 +84,8 @@ export function OpportunitiesView() {
     wipLimits: {},
   };
 
-  const viewModel = useOpportunitiesViewModel();
+  const activeDealWorkflow = dealWorkflows.find((w) => w.id === activeDealWorkflowId);
+  const viewModel = useOpportunitiesViewModel(undefined, activeDealWorkflow?.backendPipelineId);
   const {
     state,
     search,
@@ -365,11 +360,7 @@ export function OpportunitiesView() {
         {state.stage === "failed" && state.items.length === 0 ? (
           <Alert variant="destructive">
             <AlertCircle className="size-4" />
-            <AlertTitle>
-              {t("crmOpportunities.overview.errorTitle", {
-                defaultValue: "Error Loading Opportunities",
-              })}
-            </AlertTitle>
+            <AlertTitle>{t("crmOpportunities.overview.errorTitle", { defaultValue: "Error Loading Opportunities" })}</AlertTitle>
             <AlertDescription className="flex items-center justify-between">
               <span>{state.error}</span>
               <Button type="button" variant="outline" size="sm" onClick={refresh} className="ms-4">
@@ -416,10 +407,7 @@ export function OpportunitiesView() {
         />
         <CreateOpportunityDialog
           open={isCreateOpen}
-          onOpenChange={(next) => {
-            if (!next) setCreateInitialStageKey(undefined);
-            setIsCreateOpen(next);
-          }}
+          onOpenChange={(next) => { if (!next) setCreateInitialStageKey(undefined); setIsCreateOpen(next); }}
           onSubmit={handleCreateOpportunity}
           initialAccountId={queryAccountId || undefined}
           initialPartyId={queryPartyId || undefined}

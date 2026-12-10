@@ -243,33 +243,56 @@ export function AccountsView() {
           </Alert>
         )}
 
-        <GenericCrudView<CrmAccount>
-          config={crudConfig}
-          columns={columns}
-          viewModel={viewModel}
-          pagination={viewModel.pagination}
-          emptyState={
-            <EmptyState
-              icon={Building2}
-              title={t("crmAccounts.empty.title")}
-              description={t("crmAccounts.empty.description")}
-              action={
-                canCreateAccount ? (
-                  <Button
-                    type="button"
-                    variant="default"
-                    size="sm"
-                    onClick={() => setIsCreateOpen(true)}
-                    className="h-8 px-3 text-xs font-semibold gap-1.5"
-                  >
-                    <Plus className="size-3.5" />
-                    <span>{t("crmAccounts.actions.create")}</span>
-                  </Button>
-                ) : undefined
-              }
-            />
-          }
-        />
+        {state.stage === "failed" ? (
+          <Alert
+            variant="destructive"
+            data-testid="accounts-load-error-alert"
+            className="border-destructive/20 bg-destructive/10"
+          >
+            <AlertCircle className="size-4" />
+            <AlertTitle>{t("crm.errors.loadFailed")}</AlertTitle>
+            <AlertDescription className="mt-2 flex items-center justify-between gap-2 text-xs">
+              <span>{state.error}</span>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => void refresh()}
+                className="h-7 text-xs shrink-0"
+              >
+                {t("crm.errors.retry")}
+              </Button>
+            </AlertDescription>
+          </Alert>
+        ) : (
+          <GenericCrudView<CrmAccount>
+            config={crudConfig}
+            columns={columns}
+            viewModel={viewModel}
+            pagination={viewModel.pagination}
+            emptyState={
+              <EmptyState
+                icon={Building2}
+                title={t("crmAccounts.empty.title")}
+                description={t("crmAccounts.empty.description")}
+                action={
+                  canCreateAccount ? (
+                    <Button
+                      type="button"
+                      variant="default"
+                      size="sm"
+                      onClick={() => setIsCreateOpen(true)}
+                      className="h-8 px-3 text-xs font-semibold gap-1.5"
+                    >
+                      <Plus className="size-3.5" />
+                      <span>{t("crmAccounts.actions.create")}</span>
+                    </Button>
+                  ) : undefined
+                }
+              />
+            }
+          />
+        )}
 
         <CreateAccountDialog
           open={isCreateOpen}

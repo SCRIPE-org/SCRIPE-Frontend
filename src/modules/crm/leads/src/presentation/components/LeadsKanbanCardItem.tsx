@@ -11,6 +11,7 @@ import {
   ChevronRight,
   ArrowUpRight,
   UserCheck,
+  UserPlus,
 } from "lucide-react";
 import { cn } from "@core/common/utils";
 import type { CrmWorkflowDefinition } from "@modules/crm";
@@ -39,6 +40,7 @@ interface LeadsKanbanCardItemProps {
   onOpenLinkParty: (lead: CrmLead) => void;
   onOpenConvert: (lead: CrmLead) => void;
   onOpenAssignOwner?: (lead: CrmLead) => void;
+  onClaimLead?: (lead: CrmLead) => void;
   onUpdateLeadStatus: (lead: CrmLead, targetStatus: string) => void;
 }
 
@@ -56,6 +58,7 @@ export function LeadsKanbanCardItem({
   onOpenLinkParty,
   onOpenConvert,
   onOpenAssignOwner,
+  onClaimLead,
   onUpdateLeadStatus,
 }: LeadsKanbanCardItemProps) {
   const router = useRouter();
@@ -165,6 +168,27 @@ export function LeadsKanbanCardItem({
           className="flex flex-wrap items-center gap-1"
           onPointerDown={(e) => e.stopPropagation()}
         >
+          {onClaimLead &&
+            !lead.ownerUserId &&
+            lead.status !== "Converted" &&
+            lead.status !== "Disqualified" && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                data-testid={`lead-claim-btn-${lead.id}`}
+                className="h-6 px-1.5 text-[10px] border-nx-accent bg-nx-surface text-nx-accent hover:bg-nx-raised gap-1 font-semibold"
+                title={t("crmLeads.actions.claimLead", { defaultValue: "Claim Lead" })}
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onClaimLead(lead);
+                }}
+              >
+                <UserPlus className="size-2.5" />
+                <span>{t("crmLeads.actions.claimLead", { defaultValue: "Claim Lead" })}</span>
+              </Button>
+            )}
           {onOpenAssignOwner && lead.status !== "Converted" && lead.status !== "Disqualified" && (
             <Button
               type="button"

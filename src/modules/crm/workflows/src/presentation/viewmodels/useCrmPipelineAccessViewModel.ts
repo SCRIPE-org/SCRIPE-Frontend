@@ -66,16 +66,17 @@ export function useCrmPipelineAccessViewModel(
     queryClient,
   );
 
+  const assigneeCandidates = assigneesLookupQuery.data;
   const lookupLabelById = useMemo(() => {
     const map = new Map<string, string>();
-    for (const item of assigneesLookupQuery.data ?? []) {
+    for (const item of assigneeCandidates ?? []) {
       const name = isAr && item.displayNameAr ? item.displayNameAr : item.displayName;
       if (item.id && name) {
         map.set(item.id, name);
       }
     }
     return map;
-  }, [assigneesLookupQuery.data, isAr]);
+  }, [assigneeCandidates, isAr]);
 
   const grantMutation = useMutation(
     {

@@ -3,6 +3,7 @@
 import { ShieldCheck, Lock } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
+import { Button } from "@core/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 import { cn } from "@core/common/utils";
 
@@ -84,11 +85,13 @@ export function AccessScopeBadge({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           data-testid="access-scope-badge"
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+            "h-7 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
             "focus-visible:outline-none focus-visible:shadow-nx-focus",
             isBroadScope
               ? "border-nx-accent bg-nx-surface text-nx-ink hover:bg-nx-raised"
@@ -104,7 +107,7 @@ export function AccessScopeBadge({
           {hasRestrictedPipelines && (
             <Lock className="size-3 shrink-0 text-nx-warning-strong" aria-hidden="true" />
           )}
-        </button>
+        </Button>
       </PopoverTrigger>
       <PopoverContent
         align={isRtl ? "start" : "end"}

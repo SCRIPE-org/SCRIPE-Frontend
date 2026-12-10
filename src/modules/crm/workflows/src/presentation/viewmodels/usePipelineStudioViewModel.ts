@@ -137,7 +137,7 @@ export function usePipelineStudioViewModel(defaultOpenStudio = false) {
         code: bp.code || bp.key || bp.id || "",
         entityType,
         nameEn: bp.nameEn || bp.name || bp.code || "Template",
-        nameAr: bp.nameAr || bp.nameEn || bp.code || "قالب",
+        nameAr: bp.nameAr || bp.nameEn || bp.code || "",
         descriptionEn: "",
         descriptionAr: "",
         isActive: false,
