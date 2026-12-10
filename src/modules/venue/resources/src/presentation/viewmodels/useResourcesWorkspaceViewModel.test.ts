@@ -4,6 +4,9 @@ import { getVenueContainer } from "@modules/venue/di";
 import { useResourcesWorkspaceViewModel } from "./useResourcesWorkspaceViewModel";
 
 vi.mock("@modules/venue/di", () => ({ getVenueContainer: vi.fn() }));
+vi.mock("@core/providers/i18n-provider", () => ({
+  useI18n: () => ({ language: "en", direction: "ltr", t: (key: string) => key }),
+}));
 
 const mockFacility = {
   id: "fac-1",

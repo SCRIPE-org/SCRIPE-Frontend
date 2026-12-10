@@ -2,6 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useI18n } from "@core/providers/i18n-provider";
 import { getVenueContainer } from "@modules/venue/di";
 import type {
   Facility,
@@ -25,6 +26,7 @@ const PAGE_SIZE = 100;
  * Documentation for module export
  */
 export function useResourcesWorkspaceViewModel() {
+  const { language } = useI18n();
   const {
     facilityRepository,
     facilityResourceProfileRepository,
@@ -596,9 +598,9 @@ export function useResourcesWorkspaceViewModel() {
 
         return true;
       } catch (err) {
-        const safe = mapVenueError(err);
+        const safe = mapVenueError(err, language);
         setError(safe.message);
-        return false;
+        throw err;
       } finally {
         setWizardSubmitting(false);
       }
@@ -609,6 +611,7 @@ export function useResourcesWorkspaceViewModel() {
       facilities,
       facilityRepository,
       facilityResourceProfileRepository,
+      language,
       loadData,
       profiles,
       schedulableResourceRepository,
@@ -630,14 +633,14 @@ export function useResourcesWorkspaceViewModel() {
         await loadData();
         return true;
       } catch (err) {
-        const safe = mapVenueError(err);
+        const safe = mapVenueError(err, language);
         setError(safe.message);
         return false;
       } finally {
         setLoading(false);
       }
     },
-    [loadData, schedulableResourceRepository],
+    [language, loadData, schedulableResourceRepository],
   );
 
   return {

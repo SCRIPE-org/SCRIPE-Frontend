@@ -215,4 +215,18 @@ export class CrmLeadService implements ICrmLeadService {
     );
     return normalizeCrmLeadDto(this.unwrap(response));
   }
+
+  /** Claims an unassigned CRM Lead for the current operator (1-click intake triage). */
+  async claimLead(id: string, expectedRowVersion?: string): Promise<CrmLead> {
+    const url = buildUrl(CRM_LEAD_ENDPOINTS.CLAIM(id), {
+      expectedRowVersion: expectedRowVersion || undefined,
+    });
+    const response = await this.api.post<LeadApiSuccessResponse<CrmLead> | CrmLead>(
+      url,
+      {},
+      undefined,
+      this.withIdempotency("crm-lead-claim"),
+    );
+    return normalizeCrmLeadDto(this.unwrap(response));
+  }
 }

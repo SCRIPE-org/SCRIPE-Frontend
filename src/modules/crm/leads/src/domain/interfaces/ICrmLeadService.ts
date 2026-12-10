@@ -19,6 +19,7 @@ export interface ICrmLeadService {
   createLead(input: CreateLeadInput): Promise<CrmLead>;
   updateLead(input: UpdateLeadInput): Promise<CrmLead>;
   assignOwner?(input: AssignLeadOwnerInput): Promise<CrmLead>;
+  claimLead?(id: string, expectedRowVersion?: string): Promise<CrmLead>;
   qualifyLead(input: QualifyLeadInput): Promise<CrmLead>;
   linkParty(input: LinkPartyToLeadInput): Promise<CrmLead>;
   convertLead(input: ConvertLeadInput): Promise<ConvertLeadResult>;

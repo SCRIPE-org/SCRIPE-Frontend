@@ -26,8 +26,9 @@ import {
 export type { ParsedGovernanceConfig };
 
 function normalizeViewMode(mode?: string): "Kanban" | "Table" | "SplitPane" {
-  if (mode === "Table") return "Table";
-  if (mode === "SplitPane") return "SplitPane";
+  const normalized = mode?.trim().toLowerCase().replace(/[\s_-]+/g, "");
+  if (normalized === "table") return "Table";
+  if (normalized === "splitpane") return "SplitPane";
   return "Kanban";
 }
 
@@ -91,6 +92,12 @@ export class CrmSettingsMapper {
         autoSyncPartyKernelOnConvert: Boolean(tenant.autoSyncPartyKernelOnConvert ?? true),
         customFieldsConfigJson: tenant.customFieldsConfigJson ?? null,
         workflowCanvasConfigJson: tenant.workflowCanvasConfigJson ?? null,
+        leadVisibilityDefault: tenant.leadVisibilityDefault || "own",
+        opportunityVisibilityDefault: tenant.opportunityVisibilityDefault || "own",
+        accountVisibilityDefault: tenant.accountVisibilityDefault || "tenant_all",
+        contactVisibilityDefault: tenant.contactVisibilityDefault || "tenant_all",
+        activityVisibilityDefault: tenant.activityVisibilityDefault || "parent_inherited",
+        defaultInboundTeamId: tenant.defaultInboundTeamId ?? null,
         rowVersion: tenant.rowVersion,
       },
       userPreferences: {
@@ -116,9 +123,9 @@ export class CrmSettingsMapper {
           QAR: 3.64,
         },
       lastRateUpdatedAtUtc: raw.lastRateUpdatedAtUtc ?? raw.ratesLastUpdatedUtc ?? null,
-      effectiveDealViewMode: raw.effectiveDealViewMode
-        ? normalizeViewMode(raw.effectiveDealViewMode)
-        : undefined,
+      effectiveDealViewMode: normalizeViewMode(
+        raw.effectiveDealViewMode ?? user.defaultDealViewMode,
+      ),
       effectivePipelineCode: raw.effectivePipelineCode,
       effectiveCardDensity: raw.effectiveCardDensity
         ? normalizeDensity(raw.effectiveCardDensity)

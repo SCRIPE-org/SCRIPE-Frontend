@@ -2,6 +2,7 @@
 
 import {
   ShieldCheck,
+  Eye,
   Clock,
   Lock,
   Database,
@@ -25,6 +26,11 @@ const SETTINGS_NAV_GROUPS: Array<{
   {
     groupKey: "crm.settings.sidebar.group1",
     items: [
+      {
+        key: "visibility-defaults",
+        labelKey: "crm.settings.sidebar.tabVisibilityDefaults",
+        icon: Eye,
+      },
       {
         key: "pipeline-roles",
         labelKey: "crm.settings.sidebar.tabPipelineRoles",

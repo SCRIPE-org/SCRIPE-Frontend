@@ -27,7 +27,11 @@ export interface OpportunitiesOverlaysProps {
   onResetFilters: () => void;
   bulkAssignIds: string[] | null;
   onClearBulkAssign: () => void;
-  onBulkAssignConfirm: (ownerUserId: string, ownerTeamId?: string) => Promise<boolean>;
+  onBulkAssignConfirm: (
+    ownerUserId: string,
+    ownerTeamId?: string,
+    assignmentReason?: string,
+  ) => Promise<boolean>;
   bulkStageIds: string[] | null;
   onClearBulkStage: () => void;
   onBulkStageConfirm: (targetStageKey: string) => Promise<boolean>;

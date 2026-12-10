@@ -77,7 +77,7 @@ export function CrmWorkspaceScopeBar({
         />
 
         {showNarrowingControls && (
-          <div className="inline-flex flex-wrap items-center gap-1 rounded-nx-sm border border-nx-line bg-nx-ground p-0.5">
+          <div className="inline-flex flex-wrap items-center gap-1 rounded-full border border-nx-line bg-nx-ground p-0.5">
             {tabs
               .filter((tab) => tab.visible)
               .map((tab) => (
@@ -88,7 +88,7 @@ export function CrmWorkspaceScopeBar({
                   variant={scopeFilter === tab.key ? "default" : "ghost"}
                   onClick={() => onScopeFilterChange(tab.key)}
                   data-testid={`crm-scope-tab-${tab.key}`}
-                  className="h-7 px-2.5 text-xs font-medium"
+                  className="h-7 rounded-full px-3 text-xs font-medium"
                 >
                   {tab.label}
                 </Button>

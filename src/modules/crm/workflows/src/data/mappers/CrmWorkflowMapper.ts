@@ -80,10 +80,12 @@ export class CrmWorkflowMapper {
       pipelineId: dto.pipelineId,
       principalKind,
       principalId: dto.principalId,
+      principalDisplayName: dto.principalDisplayName ?? null,
+      principalSubtitle: dto.principalSubtitle ?? null,
       accessLevel,
       grantedByUserId: dto.grantedByUserId,
       expiresAtUtc: dto.expiresAtUtc ?? null,
-      createdAtUtc: dto.createdAtUtc,
+      createdAtUtc: dto.createdAtUtc ?? dto.grantedAtUtc ?? "",
     };
   }
 }

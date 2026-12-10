@@ -19,12 +19,15 @@ export function buildNewWorkflowDef(
     descriptionAr?: string;
     templateId?: string;
     cloneFromId?: string;
+    sourceWorkflow?: CrmWorkflowDefinition;
   },
 ): CrmWorkflowDefinition {
   const resolvedTemplateId = input.templateId || input.cloneFromId;
-  const template = resolvedTemplateId
-    ? existingWorkflows.find((w) => w.id === resolvedTemplateId)
-    : undefined;
+  const template =
+    input.sourceWorkflow ??
+    (resolvedTemplateId
+      ? existingWorkflows.find((w) => w.id === resolvedTemplateId || w.code === resolvedTemplateId)
+      : undefined);
   const id = `wf-${input.entityType}-${Date.now()}`;
   const defaultStages: CrmWorkflowStage[] = template
     ? template.stages.map((s) => ({ ...s, requiredExitFields: [...s.requiredExitFields] }))

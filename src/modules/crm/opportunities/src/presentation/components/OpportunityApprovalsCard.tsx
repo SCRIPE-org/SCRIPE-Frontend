@@ -66,10 +66,25 @@ export function OpportunityApprovalsCard({
   const { stageKey: oppStageKey, estimatedAmount: oppEstimatedAmount, currencyCode: oppCurrencyCode } = opp;
   const workflowStages = activeDealWorkflow?.stages;
 
+  const roleLabelByKey = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const r of crmRoles) {
+      const label = isRtl && r.nameAr ? r.nameAr : r.nameEn;
+      map.set(r.key.toLowerCase(), label);
+    }
+    return map;
+  }, [crmRoles, isRtl]);
+
+  const formatRoleLabel = (key: string): string => {
+    const resolved = roleLabelByKey.get(key.toLowerCase());
+    return resolved ? `${resolved} (${key})` : key;
+  };
+
   const outboundApprovalGates = useMemo<ApprovalGateSummary[]>(() => {
     if (!activeDealWorkflow) return [];
     const currentNorm = oppStageKey.trim().toLowerCase();
     const gates: ApprovalGateSummary[] = [];
+    const fallbackRole = crmRoles[0]?.key ?? "";
 
     for (const tr of activeDealWorkflow.transitions) {
       const fromKeys = [tr.fromStageKey, ...(tr.fromStageKeys ?? [])].map((k) =>
@@ -91,21 +106,25 @@ export function OpportunityApprovalsCard({
         const t2Min = Number(matrixRule.config?.tier2MinAmount ?? 500000);
         const amt = oppEstimatedAmount ?? 0;
         if (amt >= t2Min) {
-          roles = (
-            matrixRule.config?.tier2Roles || "role:commercial_director,role:finance_controller"
-          )
+          roles = (matrixRule.config?.tier2Roles || "")
             .split(",")
             .map((s) => s.trim())
             .filter(Boolean);
           quorum = matrixRule.config?.quorum === "any" ? "any" : "all";
-          tierLabel = `Tier 2 (>= ${t2Min.toLocaleString()})`;
+          tierLabel = t("crmOpportunities.approvals.tier2Label", {
+            amount: t2Min.toLocaleString(),
+            defaultValue: `Tier 2 (>= ${t2Min.toLocaleString()})`,
+          });
         } else if (amt >= t1Min) {
-          roles = (matrixRule.config?.tier1Roles || "role:sales_manager")
+          roles = (matrixRule.config?.tier1Roles || fallbackRole)
             .split(",")
             .map((s) => s.trim())
             .filter(Boolean);
           quorum = "any";
-          tierLabel = `Tier 1 (>= ${t1Min.toLocaleString()})`;
+          tierLabel = t("crmOpportunities.approvals.tier1Label", {
+            amount: t1Min.toLocaleString(),
+            defaultValue: `Tier 1 (>= ${t1Min.toLocaleString()})`,
+          });
         }
       }
 
@@ -113,7 +132,7 @@ export function OpportunityApprovalsCard({
         roles = (
           approvalRule.config?.principals ||
           approvalRule.config?.approverRole ||
-          "role:sales_manager"
+          fallbackRole
         )
           .split(",")
           .map((s) => s.trim())
@@ -158,7 +177,7 @@ export function OpportunityApprovalsCard({
     }
 
     return gates;
-  }, [activeDealWorkflow, approvals, isRtl, oppCurrencyCode, oppEstimatedAmount, oppStageKey]);
+  }, [activeDealWorkflow, approvals, crmRoles, isRtl, oppCurrencyCode, oppEstimatedAmount, oppStageKey, t]);
 
   const stageOptions = useMemo(() => {
     if (outboundApprovalGates.length > 0) {
@@ -273,8 +292,9 @@ export function OpportunityApprovalsCard({
                       : t("crmOpportunities.approvals.pendingBadge")}
                   </Badge>
                 </div>
-                <p className="font-mono text-[11px]">
-                  {t("crmOpportunities.approvals.requiredRolesLabel")}: {gate.roles.join(", ")}
+                <p className="text-[11px]">
+                  {t("crmOpportunities.approvals.requiredRolesLabel")}:{" "}
+                  {gate.roles.map(formatRoleLabel).join(", ")}
                 </p>
               </AlertDescription>
             </Alert>
@@ -302,7 +322,7 @@ export function OpportunityApprovalsCard({
                     ) : (
                       <XCircle className="size-3.5 text-destructive shrink-0" />
                     )}
-                    <span className="font-mono font-semibold text-nx-ink">{apr.roleKey}</span>
+                    <span className="font-semibold text-nx-ink">{formatRoleLabel(apr.roleKey)}</span>
                     <span className="text-nx-ink-3">→ {apr.toStageKey}</span>
                     {apr.decisionNotes && (
                       <span className="text-nx-ink-2 truncate max-w-xs">— {apr.decisionNotes}</span>
@@ -316,7 +336,9 @@ export function OpportunityApprovalsCard({
                       variant={isApproved ? "outline" : "destructive"}
                       className="text-[10px]"
                     >
-                      {apr.status}
+                      {isApproved
+                        ? t("crmOpportunities.approvals.statusApproved")
+                        : t("crmOpportunities.approvals.statusRejected")}
                     </Badge>
                   </div>
                 </div>

@@ -97,6 +97,7 @@ export interface CrmWorkflowDefinition {
   isTemplate?: boolean;
   industryCategory?: string;
   version: number;
+  rowVersion?: string;
   stages: CrmWorkflowStage[];
   transitions: CrmWorkflowTransition[];
   properties?: Record<string, string>;

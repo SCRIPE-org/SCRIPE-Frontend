@@ -9,4 +9,5 @@ export const CRM_LEAD_ENDPOINTS = {
   LINK_PARTY: (id: string) => `${V1}/crm/leads/${id}/link-party`,
   CONVERT: (id: string) => `${V1}/crm/leads/${id}/convert`,
   MOVE_STAGE: (id: string) => `${V1}/crm/leads/${id}/move-stage`,
+  CLAIM: (id: string) => `${V1}/crm/leads/${id}/claim`,
 } as const;

@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { usePermission } from "@core/hooks/use-permission";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
+import { parseApiValidationError } from "@core/common/api-validation-error";
 import {
   ACADEMY_PERMISSIONS,
   useAcademyScope,
@@ -294,7 +295,9 @@ export function useAcademySeasonsViewModel(
         });
         return true;
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : t("academySeasons.createFailed");
+        const msg =
+          parseApiValidationError(err, ["nameEn", "nameAr", "startDate", "endDate"])
+            .summaryMessage || t("academySeasons.createFailed");
         setState((prev) => ({ ...prev, submitting: false, errorMessage: msg }));
         toast.error({
           title: t("academySeasons.createFailed"),
@@ -323,7 +326,9 @@ export function useAcademySeasonsViewModel(
         });
         return true;
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : t("academySeasons.updateFailed");
+        const msg =
+          parseApiValidationError(err, ["nameEn", "nameAr", "startDate", "endDate", "status"])
+            .summaryMessage || t("academySeasons.updateFailed");
         setState((prev) => ({ ...prev, submitting: false, errorMessage: msg }));
         toast.error({
           title: t("academySeasons.updateFailed"),

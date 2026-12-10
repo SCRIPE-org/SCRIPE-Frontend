@@ -103,5 +103,12 @@ export const ar = {
       nameEnPlaceholder: "مثال: 2026/2027 Main Season",
       nameArPlaceholder: "مثال: الموسم الرئيسي 2026 / 2027",
     },
+    validation: {
+      nameEnRequired: "أدخل اسم الموسم باللغة الإنجليزية.",
+      nameArRequired: "أدخل اسم الموسم باللغة العربية.",
+      startDateRequired: "حدد تاريخ البدء.",
+      endDateRequired: "حدد تاريخ الانتهاء.",
+      endAfterStart: "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء.",
+    },
   },
 };

@@ -18,6 +18,7 @@ interface UsePipelineStudioModalsArgs {
   activeEntity: CrmWorkflowEntityType;
   stages: CrmWorkflowStageNode[];
   transitions: CrmWorkflowTransition[];
+  availableTemplates?: CrmWorkflowDefinition[];
   selectedStageKey: string | null;
   setSelectedStageKey: (k: string | null) => void;
   setSelectedTransitionId: (id: string | null) => void;
@@ -29,6 +30,8 @@ interface UsePipelineStudioModalsArgs {
     nameAr?: string;
     descriptionEn?: string;
     descriptionAr?: string;
+    templateId?: string;
+    sourceWorkflow?: CrmWorkflowDefinition;
   }) => CrmWorkflowDefinition;
   openStudioForWorkflow: (id: string) => void;
 }
@@ -38,6 +41,7 @@ export function usePipelineStudioModals({
   activeEntity,
   stages,
   transitions,
+  availableTemplates = [],
   selectedStageKey,
   setSelectedStageKey,
   setSelectedTransitionId,
@@ -67,6 +71,7 @@ export function usePipelineStudioModals({
 
   const [createWorkflowModalOpen, setCreateWorkflowModalOpen] = useState(false);
   const [newWfEntityType, setNewWfEntityType] = useState<CrmWorkflowEntityType>("deal");
+  const [newWfTemplateId, setNewWfTemplateId] = useState<string>("none");
   const [newWfNameEn, setNewWfNameEn] = useState("");
   const [newWfNameAr, setNewWfNameAr] = useState("");
   const [newWfDescEn, setNewWfDescEn] = useState("");
@@ -195,14 +200,21 @@ export function usePipelineStudioModals({
 
   const handleCreateWorkflowSubmit = () => {
     if (!newWfNameEn.trim()) return;
+    const selectedTpl =
+      newWfTemplateId !== "none"
+        ? availableTemplates.find((tpl) => tpl.id === newWfTemplateId || tpl.code === newWfTemplateId)
+        : undefined;
     const c = createWorkflow({
       entityType: newWfEntityType,
       nameEn: newWfNameEn.trim(),
       nameAr: newWfNameAr.trim() || newWfNameEn.trim(),
       descriptionEn: newWfDescEn.trim(),
       descriptionAr: newWfDescAr.trim(),
+      templateId: selectedTpl ? selectedTpl.id : undefined,
+      sourceWorkflow: selectedTpl,
     });
     setCreateWorkflowModalOpen(false);
+    setNewWfTemplateId("none");
     setNewWfNameEn("");
     setNewWfNameAr("");
     setNewWfDescEn("");
@@ -244,7 +256,13 @@ export function usePipelineStudioModals({
     createWorkflowModalOpen,
     setCreateWorkflowModalOpen,
     newWfEntityType,
-    setNewWfEntityType,
+    setNewWfEntityType: (entity: CrmWorkflowEntityType) => {
+      setNewWfEntityType(entity);
+      setNewWfTemplateId("none");
+    },
+    newWfTemplateId,
+    setNewWfTemplateId,
+    availableTemplates,
     newWfNameEn,
     setNewWfNameEn,
     newWfNameAr,

@@ -104,5 +104,12 @@ export const en = {
       nameEnPlaceholder: "e.g. 2026/2027 Main Season",
       nameArPlaceholder: "e.g. Main Season 2026 / 2027 (AR)",
     },
+    validation: {
+      nameEnRequired: "Enter the season name in English.",
+      nameArRequired: "Enter the season name in Arabic.",
+      startDateRequired: "Select a start date.",
+      endDateRequired: "Select an end date.",
+      endAfterStart: "The end date must be after the start date.",
+    },
   },
 };

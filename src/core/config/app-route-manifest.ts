@@ -751,6 +751,12 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
     menuRouteKey: "/organization/departments",
     requiresTenantContext: true,
   },
+  {
+    pattern: "/organization/teams",
+    binding: "menu_bound",
+    menuRouteKey: "/organization/teams",
+    requiresTenantContext: true,
+  },
   { pattern: "/work-items", binding: "menu_bound", menuRouteKey: "/work-items" },
 
   // Integrations

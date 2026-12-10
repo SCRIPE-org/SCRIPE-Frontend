@@ -16,6 +16,8 @@ export const ar = {
       disqualify: "استبعاد",
       linkParty: "ربط بالمنظمة / جهة الاتصال",
       assignOwner: "تعيين المسؤول",
+      claimLead: "استلام العميل المحتمل",
+      claimSuccessToast: "تم استلام العميل المحتمل وتعيينك مسؤولاً عنه.",
       editLead: "تعديل العميل المحتمل",
       callPhone: "اتصال",
       sendEmail: "بريد إلكتروني",

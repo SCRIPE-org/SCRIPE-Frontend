@@ -14,6 +14,10 @@ export const ar = {
     createFailed: "تعذر إنشاء موقع التدريب الخارجي.",
     createSuccessTitle: "تمت إضافة الموقع",
     createSuccessDesc: "تم حفظ موقع التدريب الخارجي بنجاح.",
+    tenantWidePermissionRequired:
+      "تتطلب المواقع العامة للمستأجر صلاحية تجاوز نطاق الفروع. اختر فرعاً مصرحاً به أو اطلب من المسؤول منح النطاق المعتمد.",
+    branchNotAuthorized:
+      "ليس لديك تصريح بإنشاء مواقع في هذا الفرع. اختر فرعاً ضمن نطاقك التشغيلي أو تواصل مع المسؤول.",
     loading: "جارٍ تحميل المواقع...",
     kpiTotal: "إجمالي المواقع الخارجية",
     kpiActive: "المواقع النشطة",
@@ -61,6 +65,10 @@ export const ar = {
       contactLabel: "مسؤول الموقع",
       phoneLabel: "رقم الهاتف",
       notesLabel: "ملاحظات تشغيلية",
+    },
+    validation: {
+      nameEnRequired: "أدخل اسم الموقع باللغة الإنجليزية.",
+      nameArRequired: "أدخل اسم الموقع باللغة العربية.",
     },
   },
 };

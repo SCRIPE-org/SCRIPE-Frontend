@@ -10,7 +10,7 @@ export const en = {
         current: "Sports Setup",
       },
       actions: {
-        syncRegistry: "Sync Registry",
+        syncRegistry: "Refresh Registry",
         addSport: "Add Sport",
         enableSport: "Enable Sport",
         disableSport: "Disable Sport",
@@ -23,12 +23,15 @@ export const en = {
         linkedPrograms: "Sport-linked Programs",
         catalogParity: "Catalog Status",
         verified: "Canonical",
+        unavailable: "Unavailable",
       },
       registry: {
         title: "Sport Registry",
         sportsCount: "{count} sports",
         searchPlaceholder: "Search sport or discipline...",
         emptySearch: "No sports match your search.",
+        canonicalUnavailable:
+          "The canonical SportsCore registry is empty. Ask an administrator to run the approved SportsCore production seed before configuring Academy sports.",
         disciplinesAndPrograms: "{disciplines} disciplines · {programs} programs",
       },
       config: {
@@ -64,6 +67,9 @@ export const en = {
         searchPlaceholder: "Search canonical sports...",
         availableTitle: "Available to Enable ({count})",
         allEnabled: "All matching canonical sports are already enabled.",
+        noMatches: "No canonical sports match this search.",
+        canonicalUnavailable:
+          "No canonical sports are available. Refreshing cannot create global taxonomy; an administrator must run the approved SportsCore seed.",
         alreadyEnabledTitle: "Already Enabled ({count})",
         codeLabel: "Code: {code}",
       },

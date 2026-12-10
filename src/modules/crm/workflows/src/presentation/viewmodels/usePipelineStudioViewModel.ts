@@ -10,6 +10,7 @@ import {
   useSafeQueryClient,
   type CrmWorkflowEntityType,
 } from "@modules/crm/shared";
+import type { CrmWorkflowDefinition } from "../../domain/constants/crmWorkflowDefaults";
 import { useCrmWorkflowsStore } from "../stores/useCrmWorkflowsStore";
 import { hasAuthenticatedCrmSession } from "../utils/crmWorkflowsAuthAndConfigHelpers";
 import type {
@@ -100,6 +101,64 @@ export function usePipelineStudioViewModel(defaultOpenStudio = false) {
   const [openRuleCatalogSignal, setOpenRuleCatalogSignal] = useState(0);
   const [hasChanges, setHasChanges] = useState(false);
   const [validationBanner, setValidationBanner] = useState<string | null>(null);
+  const [isConcurrencyConflict, setIsConcurrencyConflict] = useState(false);
+
+  const templatesQuery = useQuery(
+    {
+      queryKey: ["crm", "pipeline-templates", tenantId],
+      queryFn: async () => {
+        const repo = getCrmContainer().workflowRepository;
+        return typeof repo?.getPipelineTemplates === "function" ? repo.getPipelineTemplates() : [];
+      },
+      enabled: canQueryServer,
+      staleTime: 300_000,
+    },
+    safeQueryClient,
+  );
+
+  const availableTemplates = (templatesQuery.data ?? [])
+    .filter((bp) => Array.isArray(bp.stages) && bp.stages.length >= 2)
+    .map((bp) => {
+      const entityType: CrmWorkflowEntityType =
+        bp.entityType === "lead" || String(bp.code || bp.key || "").includes("lead")
+          ? "lead"
+          : "deal";
+      let transitions: CrmWorkflowDefinition["transitions"] = [];
+      if (bp.transitionsJson) {
+        try {
+          const parsed = JSON.parse(bp.transitionsJson);
+          if (Array.isArray(parsed)) transitions = parsed;
+        } catch {
+          /* ignore */
+        }
+      }
+      return {
+        id: `tpl-${bp.code || bp.key || bp.id}`,
+        code: bp.code || bp.key || bp.id || "",
+        entityType,
+        nameEn: bp.nameEn || bp.name || bp.code || "Template",
+        nameAr: bp.nameAr || bp.nameEn || bp.code || "",
+        descriptionEn: "",
+        descriptionAr: "",
+        isActive: false,
+        isTemplate: true,
+        version: bp.version ?? 1,
+        stages: bp.stages.map((s, idx) => ({
+          stageKey: s.stageKey,
+          labelEn: s.labelEn,
+          labelAr: s.labelAr || s.labelEn,
+          sortOrder: s.sortOrder || idx + 1,
+          category: (s.statusCategory || (idx === 0 ? "todo" : "in_progress")) as "todo" | "in_progress" | "done" | "lost",
+          winProbabilityPercent: s.winProbabilityPercent ?? s.probabilityPercent ?? 50,
+          slaDays: s.slaDays ?? s.slaTargetDays ?? undefined,
+          requiredExitFields: s.requiredExitFields ? [...s.requiredExitFields] : [],
+          triggerDealConversion: Boolean(s.triggerDealConversion),
+          triggersDealConversion: Boolean(s.triggerDealConversion),
+        })),
+        transitions,
+        updatedAtUtc: new Date().toISOString(),
+      };
+    });
 
   const historyStack = useWorkflowHistoryStack((snapshot) => {
     setStages(snapshot.stages);
@@ -316,11 +375,28 @@ export function usePipelineStudioViewModel(defaultOpenStudio = false) {
   };
   const handleSave = async () => {
     if (!selectedWorkflow) return;
-    await saveWorkflowAndSync(
-      serializeStudioDraftToWorkflow(selectedWorkflow, stages, transitions),
-    );
+    setIsConcurrencyConflict(false);
+    try {
+      await saveWorkflowAndSync(
+        serializeStudioDraftToWorkflow(selectedWorkflow, stages, transitions),
+      );
+      setHasChanges(false);
+      void safeQueryClient.invalidateQueries({ queryKey: qk.crm.pipelines(tenantId) });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "";
+      if (msg.includes("409") || msg.toLowerCase().includes("conflict")) {
+        setIsConcurrencyConflict(true);
+      }
+    }
+  };
+  const handleReloadLatestPipeline = async () => {
+    setIsConcurrencyConflict(false);
+    clearSyncError();
+    const res = await pipelinesQuery.refetch();
+    if (Array.isArray(res.data) && res.data.length > 0) {
+      hydrateFromBackendPipelines(res.data);
+    }
     setHasChanges(false);
-    void safeQueryClient.invalidateQueries({ queryKey: qk.crm.pipelines(tenantId) });
   };
   const handleDeleteTransition = (id: string) => {
     commitTransitions((prev) => prev.filter((t) => t.id !== id));
@@ -363,6 +439,7 @@ export function usePipelineStudioViewModel(defaultOpenStudio = false) {
     activeEntity,
     stages,
     transitions,
+    availableTemplates,
     selectedStageKey,
     setSelectedStageKey,
     setSelectedTransitionId,
@@ -396,6 +473,8 @@ export function usePipelineStudioViewModel(defaultOpenStudio = false) {
   return {
     isHydrating: isGovernanceHydrating || (canQueryServer && pipelinesQuery.isLoading),
     syncError: syncError || governanceSyncError,
+    isConcurrencyConflict,
+    handleReloadLatestPipeline,
     clearSyncError,
     workflows,
     activeDealWorkflowId,

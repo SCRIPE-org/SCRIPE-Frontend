@@ -78,3 +78,26 @@ export function scopeLabel(t: (key: string) => string, scope?: string | null): s
       return t("role.scopeDefault");
   }
 }
+
+/**
+ * Format the combined effective scope pill/tooltip label combining explicit RecordScope
+ * (Axis 2) and non-default Tenant Boundary (Axis 1) so RecordScope is never hidden under "Default".
+ */
+export function effectiveScopeBadgeLabel(
+  t: (key: string) => string,
+  scopeOverride?: string | null,
+  recordScope?: string | null,
+): string {
+  const normalizedRecord = recordScope?.trim().toLowerCase() ?? "";
+  const normalizedBoundary = scopeOverride?.trim().toLowerCase() ?? "";
+
+  if (normalizedRecord && EXPLICIT_RECORD_SCOPES.has(normalizedRecord)) {
+    const recLabel = recordScopeLabel(t, normalizedRecord);
+    if (normalizedBoundary === "hierarchy" || normalizedBoundary === "all_tenants") {
+      return `${recLabel} · ${scopeLabel(t, scopeOverride)}`;
+    }
+    return recLabel;
+  }
+
+  return scopeLabel(t, scopeOverride);
+}

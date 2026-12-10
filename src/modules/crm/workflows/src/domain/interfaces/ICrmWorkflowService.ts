@@ -13,6 +13,7 @@ export interface ICrmWorkflowService {
   getDefaultPipeline(): Promise<RawPipelineDefinitionDto>;
   updateDefaultPipeline(input: UpdateDefaultPipelineInput): Promise<RawPipelineDefinitionDto>;
   getPipelines(entityType?: string): Promise<RawPipelineDefinitionDto[]>;
+  getPipelineTemplates(): Promise<RawPipelineDefinitionDto[]>;
   savePipeline(
     pipelineId: string,
     input: UpdateDefaultPipelineInput & { entityType?: string; isActive?: boolean },

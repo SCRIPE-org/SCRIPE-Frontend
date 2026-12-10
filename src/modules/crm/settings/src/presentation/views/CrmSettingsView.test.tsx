@@ -285,9 +285,11 @@ describe("CrmSettingsView & Multi-Currency FX Engine", () => {
         <CrmSettingsView />
       </QueryClientProvider>,
     );
-    await waitFor(() =>
-      expect(screen.getAllByTestId("crm-settings-save-btn").length).toBeGreaterThan(0),
-    );
+    await waitFor(() => {
+      const btns = screen.getAllByTestId("crm-settings-save-btn") as HTMLButtonElement[];
+      expect(btns.length).toBeGreaterThan(0);
+      expect(btns[btns.length - 1].disabled).toBe(false);
+    });
     const saveBtns = screen.getAllByTestId("crm-settings-save-btn");
     fireEvent.click(saveBtns[saveBtns.length - 1]);
     await waitFor(() => {
@@ -330,5 +332,30 @@ describe("CrmSettingsView & Multi-Currency FX Engine", () => {
     expect(ar.crm.settings.domains.currency).not.toMatch(/^1\./);
     expect(en.crm.settings.rolesCard.section1Title).not.toMatch(/^1\./);
     expect(ar.crm.settings.rolesCard.section1Title).not.toMatch(/^1\./);
+  });
+
+  it("blocks Save/Reset and shows Retry banner when initial settings load fails, and exposes Visibility Defaults OWD tab", async () => {
+    mockGetSettings.mockRejectedValueOnce(new Error("Network 503 fetching settings"));
+    renderWithQuery(<CrmSettingsView />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("crm-settings-load-error-banner")).toBeDefined();
+    });
+    const saveBtn = screen.getByTestId("crm-settings-save-btn") as HTMLButtonElement;
+    const resetBtn = screen.getByTestId("crm-settings-reset-btn") as HTMLButtonElement;
+    expect(saveBtn.disabled).toBe(true);
+    expect(resetBtn.disabled).toBe(true);
+
+    fireEvent.click(saveBtn);
+    expect(mockUpdateTenantSettings).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId("crm-settings-retry-btn"));
+    await waitFor(() => {
+      expect(screen.queryByTestId("crm-settings-load-error-banner")).toBeNull();
+      expect((screen.getByTestId("crm-settings-save-btn") as HTMLButtonElement).disabled).toBe(
+        false,
+      );
+    });
+    expect(screen.getByTestId("crm-entity-visibility-defaults-card")).toBeDefined();
   });
 });

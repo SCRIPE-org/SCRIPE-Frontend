@@ -39,6 +39,45 @@ export function mapVenueError(error: unknown, language = "en"): VenueMappedError
   const code = (data.code ?? data.errorCode ?? errObj.code ?? "").toString();
   const rawMessage = (data.message ?? data.title ?? data.detail ?? errObj.message ?? "").toString();
 
+  if (
+    code === "schedulableResource.hasReservations" ||
+    rawMessage.includes("schedulableResource.hasReservations") ||
+    rawMessage.toLowerCase().includes("bookings recorded against it")
+  ) {
+    return {
+      code: "RESOURCE_HAS_RESERVATIONS",
+      message: errorsDict.resourceHasReservations,
+    };
+  }
+
+  if (
+    code === "schedulableResource.hasChildren" ||
+    rawMessage.includes("schedulableResource.hasChildren") ||
+    rawMessage.toLowerCase().includes("child resources registered under it")
+  ) {
+    return {
+      code: "RESOURCE_HAS_CHILDREN",
+      message: errorsDict.resourceHasChildren,
+    };
+  }
+
+  if (code === "facility.deleteBusy" || rawMessage.includes("facility.deleteBusy")) {
+    return {
+      code: "FACILITY_DELETE_BUSY",
+      message: errorsDict.facilityDeleteBusy,
+    };
+  }
+
+  if (
+    code === "facility.hasResourceProfiles" ||
+    rawMessage.includes("facility.hasResourceProfiles")
+  ) {
+    return {
+      code: "FACILITY_HAS_RESOURCE_PROFILES",
+      message: errorsDict.facilityHasResourceProfiles,
+    };
+  }
+
   // 1. Quota Exceeded (e.g. Branch limit reached on Starter)
   if (
     code.toLowerCase().includes("quota") ||
@@ -143,6 +182,34 @@ export function mapVenueError(error: unknown, language = "en"): VenueMappedError
 
 function mapCodeOrMessage(text: string, language: string): VenueMappedError {
   const errorsDict = (language === "ar" ? sharedAr : sharedEn).venueShared.errors;
+
+  if (text.includes("schedulableResource.hasReservations")) {
+    return {
+      code: "RESOURCE_HAS_RESERVATIONS",
+      message: errorsDict.resourceHasReservations,
+    };
+  }
+
+  if (text.includes("schedulableResource.hasChildren")) {
+    return {
+      code: "RESOURCE_HAS_CHILDREN",
+      message: errorsDict.resourceHasChildren,
+    };
+  }
+
+  if (text.includes("facility.deleteBusy")) {
+    return {
+      code: "FACILITY_DELETE_BUSY",
+      message: errorsDict.facilityDeleteBusy,
+    };
+  }
+
+  if (text.includes("facility.hasResourceProfiles")) {
+    return {
+      code: "FACILITY_HAS_RESOURCE_PROFILES",
+      message: errorsDict.facilityHasResourceProfiles,
+    };
+  }
 
   if (text.includes("quota") || text.includes("facility.quotaExceeded")) {
     return {

@@ -16,7 +16,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { cn } from "@core/common/utils";
 import type { Permission } from "@modules/identity/permissions";
 import { PermissionConfigDialog } from "./PermissionConfigDialog";
-import { scopeLabel } from "./scope-label";
+import { effectiveScopeBadgeLabel } from "./scope-label";
 import { isCustomConfig } from "./MatrixCell";
 import { TriStateCheckbox } from "./TriStateCheckbox";
 import type { PermissionAssignmentJson } from "../../domain/types/PermissionTypes";
@@ -177,7 +177,12 @@ export function FlatPermRow({
     t("role.scopeOverride") !== "role.scopeOverride"
       ? t("role.scopeOverride")
       : t("roles.scopeOverride");
-  const scopeButtonLabel = `${permission.getLocalizedName(language)} — ${scopeOverrideText}`;
+  const currentScopeText = effectiveScopeBadgeLabel(
+    t,
+    assignment?.scopeOverride,
+    assignment?.recordScope,
+  );
+  const scopeButtonLabel = `${permission.getLocalizedName(language)} — ${scopeOverrideText}: ${currentScopeText}`;
 
   return (
     <div
@@ -231,7 +236,7 @@ export function FlatPermRow({
                   {hasRestrictions && (
                     <span className="inline-block h-1.5 w-1.5 rounded-full bg-nx-accent" />
                   )}
-                  <span>{scopeLabel(t, assignment?.scopeOverride)}</span>
+                  <span>{currentScopeText}</span>
                   {hasRestrictions && (
                     <Badge
                       variant="default"

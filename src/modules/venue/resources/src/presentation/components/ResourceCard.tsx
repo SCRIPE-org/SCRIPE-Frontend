@@ -28,6 +28,7 @@ import {
 } from "@core/ui/dropdown-menu";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { useI18n } from "@core/providers/i18n-provider";
+import { mapVenueError } from "@modules/venue";
 
 import {
   type ResourceWorkspaceItem,
@@ -59,7 +60,7 @@ function getCourtImage(sportType?: string, name?: string): string {
 }
 
 export function ResourceCard({ item, onDelete, onDeleted }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -394,6 +395,7 @@ export function ResourceCard({ item, onDelete, onDeleted }: Props) {
         onOpenChange={setDeleteDialogOpen}
         variant="destructive"
         isLoading={isDeleting}
+        preventAutoClose
         title={t("resources.card.deleteConfirmTitle", {
           defaultValue: "Delete Court",
         })}
@@ -413,14 +415,7 @@ export function ResourceCard({ item, onDelete, onDeleted }: Props) {
             setDeleteDialogOpen(false);
             onDeleted?.();
           } catch (err) {
-            setDeleteError(
-              err instanceof Error
-                ? err.message
-                : t("resources.card.deleteError", {
-                    defaultValue:
-                      "Failed to delete court. Please verify no active reservations exist.",
-                  }),
-            );
+            setDeleteError(mapVenueError(err, language).message);
           } finally {
             setIsDeleting(false);
           }
