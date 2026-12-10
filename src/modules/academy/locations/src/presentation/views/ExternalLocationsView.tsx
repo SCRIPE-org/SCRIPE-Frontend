@@ -601,7 +601,7 @@ export function ExternalLocationsView() {
                 <DialogDescription>{t("academyLocations.dialog.description")}</DialogDescription>
               </DialogHeader>
 
-              <form onSubmit={handleSubmit} className="space-y-3">
+              <form noValidate onSubmit={handleSubmit} className="space-y-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="location-name-en">
                     {t("academyLocations.dialog.nameEnLabel")}

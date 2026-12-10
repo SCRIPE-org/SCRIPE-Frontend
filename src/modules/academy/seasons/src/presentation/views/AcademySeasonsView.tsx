@@ -1095,7 +1095,7 @@ export function AcademySeasonsView() {
                 <DialogDescription>{t("academySeasons.dialog.description")}</DialogDescription>
               </DialogHeader>
 
-              <form onSubmit={handleCreateSubmit} className="space-y-3 text-xs">
+              <form noValidate onSubmit={handleCreateSubmit} className="space-y-3 text-xs">
                 <div className="space-y-1.5">
                   <Label htmlFor="season-create-en">
                     {t("academySeasons.settings.nameEnLabel")}
@@ -1115,7 +1115,7 @@ export function AcademySeasonsView() {
                     aria-describedby={createErrors.nameEn ? "season-create-en-error" : undefined}
                   />
                   {createErrors.nameEn && (
-                    <p id="season-create-en-error" className="text-destructive" role="alert">
+                    <p id="season-create-en-error" className="text-xs text-destructive" role="alert">
                       {createErrors.nameEn}
                     </p>
                   )}
@@ -1141,7 +1141,7 @@ export function AcademySeasonsView() {
                     aria-describedby={createErrors.nameAr ? "season-create-ar-error" : undefined}
                   />
                   {createErrors.nameAr && (
-                    <p id="season-create-ar-error" className="text-destructive" role="alert">
+                    <p id="season-create-ar-error" className="text-xs text-destructive" role="alert">
                       {createErrors.nameAr}
                     </p>
                   )}
@@ -1173,7 +1173,11 @@ export function AcademySeasonsView() {
                       }
                     />
                     {createErrors.startDate && (
-                      <p id="season-create-start-error" className="text-destructive" role="alert">
+                      <p
+                        id="season-create-start-error"
+                        className="text-xs text-destructive"
+                        role="alert"
+                      >
                         {createErrors.startDate}
                       </p>
                     )}
@@ -1199,7 +1203,11 @@ export function AcademySeasonsView() {
                       }
                     />
                     {createErrors.endDate && (
-                      <p id="season-create-end-error" className="text-destructive" role="alert">
+                      <p
+                        id="season-create-end-error"
+                        className="text-xs text-destructive"
+                        role="alert"
+                      >
                         {createErrors.endDate}
                       </p>
                     )}
