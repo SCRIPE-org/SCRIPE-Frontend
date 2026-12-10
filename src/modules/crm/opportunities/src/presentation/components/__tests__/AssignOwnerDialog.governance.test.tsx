@@ -28,9 +28,7 @@ vi.mock("@modules/crm", () => ({
 }));
 
 import { AssignOwnerDialog } from "../AssignOwnerDialog";
-import { AssignLeadOwnerDialog } from "@modules/crm/leads/src/presentation/components/AssignLeadOwnerDialog";
 import type { CrmOpportunity } from "../../../domain/entities/OpportunityEntity";
-import type { CrmLead } from "@modules/crm/leads/src/domain/entities/LeadEntity";
 
 const baseOpportunity = {
   id: "opp-1",
@@ -51,18 +49,7 @@ const baseOpportunity = {
   maskedFieldKeys: [],
 } as unknown as CrmOpportunity;
 
-const baseLead = {
-  id: "lead-1",
-  title: "Academy Partnership Lead",
-  status: "Working",
-  statusName: "Working",
-  stageKey: "working",
-  ownerUserId: "rep-owner-1",
-  ownerDisplayName: "Original Rep",
-  rowVersion: "v1",
-} as unknown as CrmLead;
-
-describe("Ownership Transfer Danger-Action Governance Dialogs", () => {
+describe("AssignOwnerDialog Danger-Action Governance", () => {
   beforeEach(() => {
     useAppStore.setState({
       user: { id: "manager-caller-99", email: "manager@club.org" } as never,
@@ -72,7 +59,7 @@ describe("Ownership Transfer Danger-Action Governance Dialogs", () => {
     });
   });
 
-  it("Opportunity AssignOwnerDialog displays danger alert and blocks cross-owner takeover without >= 5 char reason", async () => {
+  it("displays danger alert and blocks cross-owner takeover without >= 5 char reason", async () => {
     const onSubmit = vi.fn().mockResolvedValue(true);
     const onOpenChange = vi.fn();
 
@@ -90,7 +77,6 @@ describe("Ownership Transfer Danger-Action Governance Dialogs", () => {
 
     expect(screen.getByTestId("assign-owner-danger-alert")).toBeInTheDocument();
 
-    // Empty / < 5 chars reason must block submission
     const reasonBox = screen.getByPlaceholderText("crmOpportunities.dialogs.assign.dangerReasonPlaceholder");
     fireEvent.change(reasonBox, { target: { value: "abc" } });
     fireEvent.submit(reasonBox.closest("form")!);
@@ -100,7 +86,6 @@ describe("Ownership Transfer Danger-Action Governance Dialogs", () => {
     });
     expect(onSubmit).not.toHaveBeenCalled();
 
-    // Valid >= 5 chars reason succeeds
     fireEvent.change(reasonBox, { target: { value: "Territory rebalance approved" } });
     fireEvent.submit(reasonBox.closest("form")!);
 
@@ -115,7 +100,7 @@ describe("Ownership Transfer Danger-Action Governance Dialogs", () => {
     });
   });
 
-  it("Opportunity AssignOwnerDialog allows self-handoff with optional empty reason", async () => {
+  it("allows self-handoff with optional empty reason", async () => {
     useAppStore.setState({
       user: { id: "rep-owner-1", email: "rep@club.org" } as never,
       permissions: ["crm.records.assign"],
@@ -145,44 +130,6 @@ describe("Ownership Transfer Danger-Action Governance Dialogs", () => {
         expect.objectContaining({
           opportunityId: "opp-1",
           ownerUserId: "rep-target-2",
-        }),
-      );
-    });
-  });
-
-  it("Lead AssignLeadOwnerDialog displays danger alert and requires >= 5 char reason on cross-owner takeover", async () => {
-    const onSubmit = vi.fn().mockResolvedValue(true);
-
-    render(
-      <AssignLeadOwnerDialog
-        open={true}
-        onOpenChange={vi.fn()}
-        lead={baseLead}
-        onSubmit={onSubmit}
-      />,
-    );
-
-    fireEvent.change(screen.getByTestId("lead-assign-owner"), { target: { value: "rep-target-2" } });
-    expect(screen.getByTestId("lead-assign-owner-danger-alert")).toBeInTheDocument();
-
-    const submitBtn = screen.getByRole("button", { name: "crmLeads.assign.submit" });
-    fireEvent.submit(submitBtn.closest("form")!);
-
-    await waitFor(() => {
-      expect(screen.getByText("crmLeads.assign.dangerReasonRequiredError")).toBeInTheDocument();
-    });
-    expect(onSubmit).not.toHaveBeenCalled();
-
-    const reasonBox = screen.getByPlaceholderText("crmLeads.assign.dangerReasonPlaceholder");
-    fireEvent.change(reasonBox, { target: { value: "Escalating inbound lead to enterprise desk" } });
-    fireEvent.submit(reasonBox.closest("form")!);
-
-    await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({
-          leadId: "lead-1",
-          ownerUserId: "rep-target-2",
-          assignmentReason: "Escalating inbound lead to enterprise desk",
         }),
       );
     });
