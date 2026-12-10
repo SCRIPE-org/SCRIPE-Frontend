@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { container } from "@modules/profile/di";
 import { useI18n } from "@core/providers/i18n-provider";
 import { sanitizeHttpUrl } from "@core/common/sanitize";
@@ -33,6 +34,7 @@ export function useExternalLoginsViewModel() {
   const repo = container.profileRepository;
   const { t } = useI18n();
   const queryClient = useQueryClient();
+  const tenantScope = useActiveTenantScopeKey();
   const requireMfaEnrollment = useAppStore((s) => s.requireMfaEnrollment);
   const isSudoActive = useSudoStore((s) => s.isActive);
   const { security, isLoadingSecurity } = useAccountSecuritySliceViewModel();
@@ -44,7 +46,7 @@ export function useExternalLoginsViewModel() {
     error: loginsError,
     refetch,
   } = useQuery({
-    queryKey: externalLoginKeys.all,
+    queryKey: [...externalLoginKeys.all, tenantScope],
     queryFn: () => repo.getExternalLogins(),
     enabled: !requireMfaEnrollment,
   });

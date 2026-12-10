@@ -8,6 +8,7 @@
  */
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { container } from "@modules/profile/di";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { UpdateProfileRequest } from "../../domain/interfaces/IProfileRepository";
@@ -21,9 +22,18 @@ import {
  */
 export const profileKeys = {
   all: ["profile"] as const,
-  me: () => [...profileKeys.all, "me"] as const,
-  sessions: () => [...profileKeys.all, "sessions"] as const,
-  securityLog: (page: number) => [...profileKeys.all, "security-log", page] as const,
+  me: (tenantScope?: string | null) =>
+    tenantScope !== undefined
+      ? ([...profileKeys.all, "me", tenantScope ?? "platform"] as const)
+      : ([...profileKeys.all, "me"] as const),
+  sessions: (tenantScope?: string | null) =>
+    tenantScope !== undefined
+      ? ([...profileKeys.all, "sessions", tenantScope ?? "platform"] as const)
+      : ([...profileKeys.all, "sessions"] as const),
+  securityLog: (page: number, tenantScope?: string | null) =>
+    tenantScope !== undefined
+      ? ([...profileKeys.all, "security-log", page, tenantScope ?? "platform"] as const)
+      : ([...profileKeys.all, "security-log", page] as const),
 };
 
 /**
@@ -33,6 +43,7 @@ export const profileKeys = {
 export function useProfilePageViewModel() {
   const repo = container.profileRepository;
   const queryClient = useQueryClient();
+  const tenantScope = useActiveTenantScopeKey();
   const { t } = useI18n();
   const [profileSuccess, setProfileSuccess] = useState(false);
 
@@ -43,7 +54,7 @@ export function useProfilePageViewModel() {
     error,
     refetch,
   } = useQuery({
-    queryKey: profileKeys.me(),
+    queryKey: profileKeys.me(tenantScope),
     queryFn: () => repo.getProfile(),
     staleTime: 2 * 60 * 1000,
   });
@@ -56,12 +67,12 @@ export function useProfilePageViewModel() {
         rowVersion: data.rowVersion ?? profile?.rowVersion,
       }),
     onSuccess: (updatedProfile) => {
-      queryClient.setQueryData(profileKeys.me(), updatedProfile);
+      queryClient.setQueryData(profileKeys.me(tenantScope), updatedProfile);
       setProfileSuccess(true);
       setTimeout(() => setProfileSuccess(false), 3000);
     },
     onError: (err) => {
-      invalidateOnConcurrencyConflict(queryClient, profileKeys.me(), err);
+      invalidateOnConcurrencyConflict(queryClient, profileKeys.me(tenantScope), err);
     },
   });
 

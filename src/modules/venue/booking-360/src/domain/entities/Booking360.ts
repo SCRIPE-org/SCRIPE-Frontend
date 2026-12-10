@@ -1,4 +1,20 @@
 /**
+ * Settlement mode mirroring Venue reservation commercial settlement modes.
+ */
+export type Booking360SettlementMode =
+  | "NativeFinance"
+  | "ExternalSettlement"
+  | "FreeNonCommercial";
+
+/**
+ * External settlement verification state mirroring Venue booking records.
+ */
+export type Booking360ExternalSettlementStatus =
+  | "NotApplicable"
+  | "PendingExternalReference"
+  | "ExternallyConfirmed";
+
+/**
  * Documentation for =
  */
 export type Booking360Status =
@@ -45,6 +61,10 @@ export interface Booking360Reservation {
   asOfUtc: string;
   activeHold: { id: string; expiresAtUtc: string } | null;
   history: Booking360HistoryItem[];
+  settlementMode?: Booking360SettlementMode;
+  externalSettlementStatus?: Booking360ExternalSettlementStatus;
+  externalSettlementReference?: string | null;
+  externalSettlementConfirmedAtUtc?: string | null;
 }
 
 /**
@@ -89,6 +109,7 @@ export interface Booking360FacilityContext {
  */
 export type Booking360OperationalAction =
   | "confirm"
+  | "confirmExternalSettlement"
   | "checkIn"
   | "complete"
   | "noShow"

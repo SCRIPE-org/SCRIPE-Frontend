@@ -10,30 +10,50 @@
 import { useState, useTransition } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { container } from "@modules/profile/di";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { useAppStore } from "@core/store/useAppStore";
 import { useI18n } from "@core/providers/i18n-provider";
 import { toast } from "@core/ui/sileo-toast";
+import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { SovereignAccountContext } from "../../domain/entities/SovereignAccountEntities";
 import type { UpdateProfileRequest } from "../../domain/interfaces/IProfileRepository";
 import {
   invalidateOnConcurrencyConflict,
+  isConcurrencyConflictError,
   resolveProfileSaveErrorMessage,
 } from "../utils/concurrency";
+import {
+  applyBranchSelectionToContext,
+  applyBranchSelectionToProfile,
+  mergeUpdatedProfileWithPrincipal,
+  resolveAuthorizedBranches,
+} from "../utils/branchSelection";
+import { sovereignAccountKeys } from "../utils/sovereignAccountKeys";
 import { isSudoCancelledError } from "../utils/sudoElevation";
 
 /** React Query key factory for executive profile dossier queries. */
 export const dossierKeys = {
   all: ["profile"] as const,
-  profile: () => ["profile", "me"] as const,
+  profile: (tenantScope?: string | null) =>
+    tenantScope !== undefined
+      ? (["profile", "me", tenantScope ?? "platform"] as const)
+      : (["profile", "me"] as const),
 };
 
-/** ViewModel managing executive profile details, avatars, availability, and academy switching. */
+/** ViewModel managing executive profile details, avatars, availability, and branch switching. */
 export function useProfileDossierViewModel() {
   const profileRepo = container.profileRepository;
   const queryClient = useQueryClient();
   const { t } = useI18n();
+  const tenantScope = useActiveTenantScopeKey();
+  const profileQueryKey = dossierKeys.profile(tenantScope);
+  const contextQueryKey = sovereignAccountKeys.context(tenantScope);
   const requireMfaEnrollment = useAppStore((s) => s.requireMfaEnrollment);
   const [profileSuccess, setProfileSuccess] = useState(false);
-  const [selectedAcademyId, setSelectedAcademyId] = useState<string>("default-hq");
+  const [branchSelection, setBranchSelection] = useState<{
+    tenantScope: string;
+    branchId: string;
+  } | null>(null);
   const [, startTransition] = useTransition();
 
   // Fetch admin profile (single shared query across ProfileLayout and all child views)
@@ -43,7 +63,7 @@ export function useProfileDossierViewModel() {
     error,
     refetch,
   } = useQuery({
-    queryKey: dossierKeys.profile(),
+    queryKey: profileQueryKey,
     queryFn: async () => {
       const data = await profileRepo.getProfile();
       if (!data.staffCode) {
@@ -84,10 +104,9 @@ export function useProfileDossierViewModel() {
         rowVersion: data.rowVersion ?? profile?.rowVersion,
       }),
     onSuccess: (updated) => {
-      queryClient.setQueryData(dossierKeys.profile(), (prev: any) => ({
-        ...prev,
-        ...updated,
-      }));
+      queryClient.setQueryData(profileQueryKey, (prev: AdminProfile | undefined) =>
+        mergeUpdatedProfileWithPrincipal(prev, updated),
+      );
       // Synchronize updated name/avatar with Zustand auth store
       const currentUser = useAppStore.getState().user;
       if (currentUser && updated) {
@@ -108,7 +127,7 @@ export function useProfileDossierViewModel() {
       setTimeout(() => setProfileSuccess(false), 3000);
     },
     onError: (err) => {
-      if (invalidateOnConcurrencyConflict(queryClient, dossierKeys.profile(), err)) {
+      if (invalidateOnConcurrencyConflict(queryClient, profileQueryKey, err)) {
         toast.warning(resolveProfileSaveErrorMessage(err, t));
       }
     },
@@ -118,10 +137,9 @@ export function useProfileDossierViewModel() {
   const avatarMutation = useMutation({
     mutationFn: (file: File) => profileRepo.uploadAvatar(file),
     onSuccess: (res) => {
-      queryClient.setQueryData(dossierKeys.profile(), (prev: any) => ({
-        ...prev,
-        profileImageUrl: res.profileImageUrl,
-      }));
+      queryClient.setQueryData(profileQueryKey, (prev: AdminProfile | undefined) =>
+        prev ? { ...prev, profileImageUrl: res.profileImageUrl } : prev,
+      );
     },
   });
 
@@ -129,21 +147,19 @@ export function useProfileDossierViewModel() {
   const removeAvatarMutation = useMutation({
     mutationFn: () => profileRepo.removeAvatar(),
     onSuccess: () => {
-      queryClient.setQueryData(dossierKeys.profile(), (prev: any) => ({
-        ...prev,
-        profileImageUrl: null,
-      }));
+      queryClient.setQueryData(profileQueryKey, (prev: AdminProfile | undefined) =>
+        prev ? { ...prev, profileImageUrl: null } : prev,
+      );
     },
   });
 
   // Toggle operational availability & persist to DB
   const toggleAvailability = (available: boolean) => {
-    const previous = queryClient.getQueryData<any>(dossierKeys.profile());
+    const previous = queryClient.getQueryData<AdminProfile>(profileQueryKey);
     const current = previous ?? profile;
-    queryClient.setQueryData(dossierKeys.profile(), (prev: any) => {
-      if (!prev) return prev;
-      return { ...prev, isAvailableForOperations: available };
-    });
+    queryClient.setQueryData(profileQueryKey, (prev: AdminProfile | undefined) =>
+      prev ? { ...prev, isAvailableForOperations: available } : prev,
+    );
     if (current) {
       updateMutation.mutate(
         {
@@ -151,6 +167,7 @@ export function useProfileDossierViewModel() {
           lastName: current.lastName || "",
           phoneNumber: current.phoneNumber || "",
           bio: current.bio,
+          activeBranchId: current.activeBranchId ?? undefined,
           activeBranchName: current.activeBranchName,
           isAvailableForOperations: available,
           rowVersion: current.rowVersion,
@@ -158,9 +175,9 @@ export function useProfileDossierViewModel() {
         {
           onError: () => {
             if (previous !== undefined) {
-              queryClient.setQueryData(dossierKeys.profile(), previous);
+              queryClient.setQueryData(profileQueryKey, previous);
             } else {
-              void queryClient.invalidateQueries({ queryKey: dossierKeys.profile() });
+              void queryClient.invalidateQueries({ queryKey: profileQueryKey });
             }
           },
         },
@@ -168,56 +185,86 @@ export function useProfileDossierViewModel() {
     }
   };
 
-  // Switch active branch/workspace & persist to DB
-  const switchAcademy = (academyId: string) => {
-    const previous = queryClient.getQueryData<any>(dossierKeys.profile());
-    const previousAcademyId = selectedAcademyId;
+  // Switch active operational branch & persist canonical branchId to DB
+  const switchAcademy = (branchId: string) => {
+    const previous = queryClient.getQueryData<AdminProfile>(profileQueryKey);
+    const previousContext = queryClient.getQueryData<SovereignAccountContext>(contextQueryKey);
+    const previousSelection = branchSelection;
     const current = previous ?? profile;
-    const academies = (current?.availableAcademies || []).map((a: any) => ({
-      ...a,
-      isCurrent: a.id === academyId,
+    const resolvedOptions = resolveAuthorizedBranches(current);
+    const selected = resolvedOptions.find((b) => b.id === branchId);
+    if (!current || !selected || !selected.id || !selected.name) {
+      return;
+    }
+
+    const updatedAcademies = resolvedOptions.map((b) => ({
+      ...b,
+      isCurrent: b.id === selected.id,
     }));
-    const selected = academies.find((a: any) => a.id === academyId);
-    const nextBranchName = selected ? selected.name : current?.activeBranchName;
 
     startTransition(() => {
-      setSelectedAcademyId(academyId);
-      queryClient.setQueryData(dossierKeys.profile(), (prev: any) => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          availableAcademies: academies,
-          activeBranchName: nextBranchName,
-        };
-      });
+      setBranchSelection({ tenantScope, branchId: selected.id });
+      queryClient.setQueryData(profileQueryKey, (prev: AdminProfile | undefined) =>
+        applyBranchSelectionToProfile(prev, selected, updatedAcademies),
+      );
+      queryClient.setQueryData(contextQueryKey, (prevCtx: SovereignAccountContext | undefined) =>
+        applyBranchSelectionToContext(prevCtx, selected),
+      );
     });
 
-    if (current && nextBranchName) {
-      updateMutation.mutate(
-        {
-          firstName: current.firstName || "",
-          lastName: current.lastName || "",
-          phoneNumber: current.phoneNumber || "",
-          bio: current.bio,
-          activeBranchName: nextBranchName,
-          isAvailableForOperations: current.isAvailableForOperations,
-          rowVersion: current.rowVersion,
+    updateMutation.mutate(
+      {
+        firstName: current.firstName || "",
+        lastName: current.lastName || "",
+        phoneNumber: current.phoneNumber || "",
+        bio: current.bio,
+        activeBranchId: selected.id,
+        activeBranchName: selected.name,
+        isAvailableForOperations: current.isAvailableForOperations,
+        rowVersion: current.rowVersion,
+      },
+      {
+        onSuccess: () => {
+          setBranchSelection(null);
+          void queryClient.invalidateQueries({ queryKey: contextQueryKey });
+          void queryClient.invalidateQueries({
+            queryKey: sovereignAccountKeys.dossier(tenantScope),
+          });
+          void queryClient.invalidateQueries({
+            queryKey: sovereignAccountKeys.governance(tenantScope),
+          });
         },
-        {
-          onError: () => {
-            startTransition(() => {
-              setSelectedAcademyId(previousAcademyId);
-              if (previous !== undefined) {
-                queryClient.setQueryData(dossierKeys.profile(), previous);
-              } else {
-                void queryClient.invalidateQueries({ queryKey: dossierKeys.profile() });
-              }
-            });
-          },
+        onError: (err) => {
+          startTransition(() => {
+            setBranchSelection(previousSelection);
+            if (previous !== undefined) {
+              queryClient.setQueryData(profileQueryKey, previous);
+            } else {
+              void queryClient.invalidateQueries({ queryKey: profileQueryKey });
+            }
+            if (previousContext !== undefined) {
+              queryClient.setQueryData(contextQueryKey, previousContext);
+            } else {
+              void queryClient.invalidateQueries({ queryKey: contextQueryKey });
+            }
+          });
+          if (!isConcurrencyConflictError(err) && !isSudoCancelledError(err)) {
+            toast.error(resolveProfileSaveErrorMessage(err, t));
+          }
         },
-      );
-    }
+      },
+    );
   };
+
+  const selectedAcademyId =
+    (branchSelection && branchSelection.tenantScope === tenantScope
+      ? branchSelection.branchId
+      : "") ||
+    profile?.principalContext?.activeBranchId ||
+    profile?.activeBranchId ||
+    profile?.principalContext?.availableBranches.find((b) => b.isCurrent)?.branchId ||
+    profile?.availableAcademies?.find((a) => a.isCurrent)?.id ||
+    "";
 
   return {
     profile,

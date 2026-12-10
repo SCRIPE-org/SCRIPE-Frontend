@@ -11,6 +11,8 @@ import {
   CRM_PERMISSIONS,
   CrmShell,
   CrmSectionHeader,
+  CrmWorkspaceScopeBar,
+  useCrmAccessScope,
   CRM_TAB_ROUTES,
   useHiddenCustomFieldColumns,
 } from "@modules/crm";
@@ -39,17 +41,24 @@ export function ContactsView() {
   const { t, language } = useI18n();
   const isRtl = language === "ar";
   const canCreateContact = usePermission(CRM_PERMISSIONS.CONTACTS_CREATE);
+  const { scopeSummary } = useCrmAccessScope("contact");
   const viewModel = useContactsViewModel();
   const {
     state,
     search,
     accountId,
+    scopeFilter,
+    ownerUserIdFilter,
+    ownerTeamIdFilter,
     accountsList,
     isCreateOpen,
     isSubmitting,
     submitError,
     setIsCreateOpen,
     handleAccountFilterChange,
+    handleScopeFilterChange,
+    handleOwnerUserIdFilterChange,
+    handleOwnerTeamIdFilterChange,
     handleCreateContact,
     refresh,
   } = viewModel;
@@ -224,6 +233,16 @@ export function ContactsView() {
           </div>
           <span className="text-xs text-nx-ink-3">{t("crmContacts.header.directoryHint")}</span>
         </div>
+
+        <CrmWorkspaceScopeBar
+          scopeSummary={scopeSummary}
+          scopeFilter={scopeFilter}
+          onScopeFilterChange={handleScopeFilterChange}
+          ownerUserId={ownerUserIdFilter}
+          onOwnerUserIdChange={handleOwnerUserIdFilterChange}
+          ownerTeamId={ownerTeamIdFilter}
+          onOwnerTeamIdChange={handleOwnerTeamIdFilterChange}
+        />
 
         {state.stage === "failed" ? (
           <Alert variant="destructive" className="border-destructive/20 bg-destructive/10">

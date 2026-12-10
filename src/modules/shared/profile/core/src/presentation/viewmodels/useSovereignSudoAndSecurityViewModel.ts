@@ -6,6 +6,7 @@
  */
 import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { useAppStore } from "@core/store/useAppStore";
 import { useSudoStore } from "@core/store/useSudoStore";
 import { assertPasskey } from "@core/services/webauthn.service";
@@ -104,8 +105,9 @@ export function useSudoViewModel() {
 /** Queries security posture and mutates CIDR allowlists with optimistic concurrency checks. */
 export function useSovereignSecuritySlice() {
   const qc = useQueryClient();
+  const tenantScope = useActiveTenantScopeKey();
   const query = useQuery({
-    queryKey: sovereignAccountKeys.security(),
+    queryKey: sovereignAccountKeys.security(tenantScope),
     queryFn: () => container.sovereignAccountRepository.getSecurity(),
   });
   const updateMutation = useMutation({
@@ -114,7 +116,7 @@ export function useSovereignSecuritySlice() {
     ) => container.sovereignAccountRepository.updateSecurityPosture(data),
     onSuccess: () => qc.invalidateQueries({ queryKey: sovereignAccountKeys.security() }),
     onError: (err) => {
-      invalidateOnConcurrencyConflict(qc, sovereignAccountKeys.security(), err);
+      invalidateOnConcurrencyConflict(qc, sovereignAccountKeys.security(tenantScope), err);
     },
   });
   return { ...query, updateMutation };
@@ -162,9 +164,10 @@ export function useAccountSecuritySliceViewModel() {
 
 /** Queries active account sessions and exposes session RTT latency ping mutations. */
 export function useSovereignSessionsSlice() {
+  const tenantScope = useActiveTenantScopeKey();
   const requireMfaEnrollment = useAppStore((s) => s.requireMfaEnrollment);
   const query = useQuery({
-    queryKey: sovereignAccountKeys.sessions(),
+    queryKey: sovereignAccountKeys.sessions(tenantScope),
     queryFn: () => container.sovereignAccountRepository.getSessions(),
     enabled: !requireMfaEnrollment,
   });

@@ -62,11 +62,16 @@ import {
   Link,
   Plug,
   Receipt,
+  ReceiptText,
+  Banknote,
   Scale,
   ShieldAlert,
   Workflow,
   Wallet,
+  WalletCards,
   Landmark,
+  Tag,
+  Calculator,
   type LucideIcon,
 } from "lucide-react";
 
@@ -152,9 +157,14 @@ export const iconMap: Record<string, LucideIcon> = {
   // ── Phase 5: Developer ──
   Code: Code,
   Receipt: Receipt,
+  ReceiptText: ReceiptText,
+  Banknote: Banknote,
   // ── Self-service / Billing ──
   Wallet: Wallet,
+  WalletCards: WalletCards,
   Landmark: Landmark,
+  Tag: Tag,
+  Calculator: Calculator,
 };
 
 /**

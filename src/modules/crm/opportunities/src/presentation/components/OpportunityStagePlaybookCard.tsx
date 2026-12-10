@@ -8,6 +8,8 @@ import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { Checkbox } from "@core/ui/checkbox";
 import { Label } from "@core/ui/label";
+import { useNavigationFeatureEnabled } from "@core/navigation/presentation/hooks/useNavigationFeatureEnabled";
+import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useCrmWorkflowsStore } from "@modules/crm";
 import { useCrmTenantScope } from "@modules/crm/shared";
 import type { CrmOpportunity } from "../../domain/entities/OpportunityEntity";
@@ -20,6 +22,7 @@ interface PlaybookStepItem {
 interface OpportunityStagePlaybookCardProps {
   opp: CrmOpportunity;
   isRtl: boolean;
+  isSportsCoreAvailable?: boolean;
   venueHoldStatus: "idle" | "reserved";
   academyCohortStatus: "idle" | "provisioned";
   onVenueHold: () => void;
@@ -40,6 +43,7 @@ function readStoredPlaybookIds(storageKey: string): Record<string, boolean> {
 export function OpportunityStagePlaybookCard({
   opp,
   isRtl,
+  isSportsCoreAvailable = true,
   venueHoldStatus,
   academyCohortStatus,
   onVenueHold,
@@ -47,6 +51,21 @@ export function OpportunityStagePlaybookCard({
 }: OpportunityStagePlaybookCardProps) {
   const { t } = useI18n();
   const { tenantId, userId } = useCrmTenantScope();
+  const routesLoaded = useNavigationStore((state) => state.routesLoaded);
+  const navVenueEnabled = useNavigationFeatureEnabled({
+    workspaceKey: "venue",
+    featureFlag: "Venue.Enabled",
+    routePrefixes: ["/venue"],
+    fallbackWhenUnloadedAndUnauthenticated: true,
+  });
+  const navAcademyEnabled = useNavigationFeatureEnabled({
+    workspaceKey: "academy",
+    featureFlag: "Academy.Enabled",
+    routePrefixes: ["/academy"],
+    fallbackWhenUnloadedAndUnauthenticated: true,
+  });
+  const showVenueHandoff = isSportsCoreAvailable && (routesLoaded ? navVenueEnabled : true);
+  const showAcademyHandoff = isSportsCoreAvailable && (routesLoaded ? navAcademyEnabled : true);
   const activeDealWorkflow = useCrmWorkflowsStore((s) => s.getActiveWorkflow("deal"));
   const activeStage = activeDealWorkflow?.stages.find((s) => s.stageKey === opp.stageKey);
   const canPersistPlaybook = Boolean(userId && userId !== "anon");
@@ -174,43 +193,49 @@ export function OpportunityStagePlaybookCard({
         </div>
       </Card>
 
-      <Card
-        className="p-4 border-nx-line bg-nx-surface flex flex-wrap items-center justify-between gap-3"
-        data-testid="deal-sports-os-handoff-card"
-      >
-        <div className="flex items-center gap-2 text-xs">
-          <Trophy className="size-4 text-nx-accent" />
-          <span className="font-bold text-nx-ink">
-            {t("crmOpportunities.commercialSuite.sportsOsHandoffLabel")}
-          </span>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-7 text-xs"
-            onClick={onVenueHold}
-            data-testid="venue-block-booking-hold-btn"
-          >
-            <Building2 className="size-3.5 me-1.5 text-info" />
-            {venueHoldStatus === "reserved"
-              ? t("crmOpportunities.commercialSuite.venueHoldActive")
-              : t("crmOpportunities.commercialSuite.venueHoldAction")}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-7 text-xs"
-            onClick={onAcademyCohort}
-            data-testid="academy-b2b-sponsorship-btn"
-          >
-            <Trophy className="size-3.5 me-1.5 text-success" />
-            {academyCohortStatus === "provisioned"
-              ? t("crmOpportunities.commercialSuite.academyProvisioned")
-              : t("crmOpportunities.commercialSuite.academyProvisionAction")}
-          </Button>
-        </div>
-      </Card>
+      {(showVenueHandoff || showAcademyHandoff) && (
+        <Card
+          className="p-4 border-nx-line bg-nx-surface flex flex-wrap items-center justify-between gap-3"
+          data-testid="deal-sports-os-handoff-card"
+        >
+          <div className="flex items-center gap-2 text-xs">
+            <Trophy className="size-4 text-nx-accent" />
+            <span className="font-bold text-nx-ink">
+              {t("crmOpportunities.commercialSuite.sportsOsHandoffLabel")}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {showVenueHandoff && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs"
+                onClick={onVenueHold}
+                data-testid="venue-block-booking-hold-btn"
+              >
+                <Building2 className="size-3.5 me-1.5 text-info" />
+                {venueHoldStatus === "reserved"
+                  ? t("crmOpportunities.commercialSuite.venueHoldActive")
+                  : t("crmOpportunities.commercialSuite.venueHoldAction")}
+              </Button>
+            )}
+            {showAcademyHandoff && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs"
+                onClick={onAcademyCohort}
+                data-testid="academy-b2b-sponsorship-btn"
+              >
+                <Trophy className="size-3.5 me-1.5 text-success" />
+                {academyCohortStatus === "provisioned"
+                  ? t("crmOpportunities.commercialSuite.academyProvisioned")
+                  : t("crmOpportunities.commercialSuite.academyProvisionAction")}
+              </Button>
+            )}
+          </div>
+        </Card>
+      )}
     </>
   );
 }

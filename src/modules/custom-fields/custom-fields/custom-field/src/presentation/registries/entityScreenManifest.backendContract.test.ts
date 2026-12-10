@@ -130,17 +130,27 @@ interface BackendRegistration {
 }
 
 /**
- * `registry.Register("key", "Module", "En", "Ar", "resource"[, hasFrontendScreen: false])`.
+ * `registry.Register(<"key" | constIdent>, "Module", "En", "Ar", "resource"[, hasFrontendScreen: false])`.
  *
- * The trailing boolean is optional because it defaults to `true` in
- * `IEntityTypeRegistry.Register`, and the majority of call sites rely on that
- * default. It is accepted both named (`hasFrontendScreen: false`, every
- * current site) and positional (`, false`), so a future site written the
- * other way is parsed rather than dropped — and `parsedMatchesRawCallCount`
- * below fails loudly if some third spelling appears that neither form covers.
+ * Arg 1 accepts either an inline string literal or a same-file `const string <Name> = "<value>"`
+ * identifier (used by `CatalogPricingEntityTypeCatalog` and `FinanceEntityTypeCatalog`).
+ * Unresolved identifiers are omitted from `registrations` so `parsedMatchesRawCallCount`
+ * fails loudly rather than silently dropping sites.
  */
+const CONST_STRING_DECL = /\bconst\s+string\s+([A-Za-z_]\w*)\s*=\s*"([^"]+)"\s*;/g;
+
 const REGISTER_CALL =
-  /registry\.Register\(\s*"([^"]+)"\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"\s*(?:,\s*(?:hasFrontendScreen\s*:\s*)?(true|false)\s*)?\)/g;
+  /registry\.Register\(\s*(?:"([^"]+)"|([A-Za-z_]\w*))\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"\s*(?:,\s*(?:hasFrontendScreen\s*:\s*)?(true|false)\s*)?\)/g;
+
+function extractConstStrings(source: string): Map<string, string> {
+  const consts = new Map<string, string>();
+  CONST_STRING_DECL.lastIndex = 0;
+  let decl: RegExpExecArray | null;
+  while ((decl = CONST_STRING_DECL.exec(source)) !== null) {
+    consts.set(decl[1], decl[2]);
+  }
+  return consts;
+}
 
 function parseRegistrations(files: string[]): {
   registrations: BackendRegistration[];
@@ -150,16 +160,19 @@ function parseRegistrations(files: string[]): {
   let rawCallCount = 0;
   for (const file of files) {
     const source = fs.readFileSync(file, "utf8");
+    const constStrings = extractConstStrings(source);
     const relative = path.relative(BACKEND_ROOT, file).split(path.sep).join("/");
     rawCallCount += (source.match(/registry\.Register\(/g) ?? []).length;
     REGISTER_CALL.lastIndex = 0;
     let match: RegExpExecArray | null;
     while ((match = REGISTER_CALL.exec(source)) !== null) {
+      const key = match[1] ?? (match[2] ? constStrings.get(match[2]) : undefined);
+      if (!key) continue;
       const line = source.slice(0, match.index).split(/\r?\n/).length;
       registrations.push({
-        key: match[1],
-        owningModule: match[2],
-        hasFrontendScreen: match[6] === undefined ? true : match[6] === "true",
+        key,
+        owningModule: match[3],
+        hasFrontendScreen: match[7] === undefined ? true : match[7] === "true",
         where: `${relative}:${line}`,
       });
     }
@@ -273,6 +286,11 @@ suite(suiteName, () => {
     expect({ frontendKeysMissingFromRegistry }).toEqual({
       frontendKeysMissingFromRegistry: [],
     });
+  });
+
+  it("resolved same-file const string keys for CatalogPricing and Finance catalogs", () => {
+    expect(byKey.get("catalog-pricing.offering")?.hasFrontendScreen).toBe(false);
+    expect(byKey.get("finance.customer-invoice")?.hasFrontendScreen).toBe(false);
   });
 
   // ── The set equality the three directions add up to ────────────────

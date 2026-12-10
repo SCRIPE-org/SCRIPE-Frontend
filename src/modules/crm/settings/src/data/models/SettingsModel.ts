@@ -57,6 +57,7 @@ export interface CrmSettingsResponseRawDto {
   effectiveDealViewMode?: string;
   effectivePipelineCode?: string;
   effectiveCardDensity?: string;
+  isSportsCoreAvailable?: boolean;
 }
 
 /** Raw governance catalog DTO from `GET /api/v1/crm/settings/governance-catalog`. */

@@ -2,7 +2,9 @@ import type {
   BookingHoldResult,
   BookingBusinessIntent,
   ChangeReservationResourceInput,
+  ConfirmBookingOptions,
   ConfirmBookingResult,
+  ConfirmExternalSettlementInput,
   CreateBookingDraftInput,
   ReservationDetails,
   ReservationLifecycleResult,
@@ -47,8 +49,12 @@ export interface IBookingService {
   confirm(
     reservationId: string,
     idempotencyKey: string,
-    priceQuoteId: string,
+    priceQuoteIdOrOptions?: string | ConfirmBookingOptions,
   ): Promise<ConfirmBookingResult>;
+  confirmExternalSettlement(
+    reservationId: string,
+    input: ConfirmExternalSettlementInput,
+  ): Promise<ReservationDetails>;
   checkIn(reservationId: string, idempotencyKey: string): Promise<ReservationLifecycleResult>;
   complete(reservationId: string, idempotencyKey: string): Promise<ReservationLifecycleResult>;
   markNoShow(

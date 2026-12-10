@@ -1,6 +1,7 @@
 "use client";
 
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { getVenueContainer } from "../../../../di";
 import type { Site } from "../../domain/entities/Site";
 
@@ -14,9 +15,10 @@ import type { Site } from "../../domain/entities/Site";
  */
 export function useSiteViewModel() {
   const { siteRepository } = getVenueContainer();
+  const tenantScope = useActiveTenantScopeKey("no-tenant");
 
   const vm = useCrudViewModel<Site>(
-    ["sites"],
+    ["sites", tenantScope],
     {
       getAll: async (params) => {
         const res = await siteRepository.getAll({
@@ -36,14 +38,24 @@ export function useSiteViewModel() {
       },
       create: async (data) => {
         const id = await siteRepository.create(
-          data as unknown as { name: string; address?: string; timeZone?: string },
+          data as unknown as {
+            name: string;
+            branchId?: string;
+            address?: string;
+            timeZone?: string;
+          },
         );
         return { id } as unknown as Site;
       },
       update: async (id, data) => {
         await siteRepository.update(
           id,
-          data as unknown as { name: string; address?: string; timeZone?: string },
+          data as unknown as {
+            name: string;
+            branchId?: string;
+            address?: string;
+            timeZone?: string;
+          },
         );
         return { id } as unknown as Site;
       },

@@ -10,6 +10,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { identityContainer } from "@modules/identity/di";
 import { userGroupKeys } from "./useUserGroupsViewModel";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { useSessionAuthorizationSync } from "@core/hooks/use-session-authorization-sync";
 import { useI18n } from "@core/providers/i18n-provider";
 import { isSudoCancelledError } from "@core/store/useSudoStore";
@@ -21,6 +22,7 @@ import { isSudoCancelledError } from "@core/store/useSudoStore";
 export function useUserGroupDetailViewModel(groupId: string) {
   const repo = identityContainer.userGroupRepository;
   const queryClient = useQueryClient();
+  const tenantScope = useActiveTenantScopeKey();
   const syncSessionAuthorization = useSessionAuthorizationSync();
   // `success`/`toastError`/`info` are used directly (not the operationSuccess/
   // operationError wrapper) so every word in the toast — including the
@@ -60,7 +62,7 @@ export function useUserGroupDetailViewModel(groupId: string) {
     error,
     refetch,
   } = useQuery({
-    queryKey: userGroupKeys.detail(groupId),
+    queryKey: userGroupKeys.detail(groupId, tenantScope),
     queryFn: () => repo.getById(groupId),
     enabled: !!groupId,
   });

@@ -20,6 +20,7 @@ export interface UpdateProfileRequest {
   staffCode?: string;
   clubAffiliation?: string;
   isAvailableForOperations?: boolean;
+  activeBranchId?: string;
   activeBranchName?: string;
   customFields?: Record<string, unknown>;
   rowVersion?: string;

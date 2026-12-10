@@ -150,4 +150,52 @@ describe("GuestBookingPortalView", () => {
       ).toBeInTheDocument();
     });
   });
+
+  it.each([
+    [
+      "Unavailable",
+      "Billing Unavailable",
+      "Billing details are managed separately because Finance is not enabled for this workspace.",
+    ],
+    [
+      "PendingExternalReference",
+      "External Settlement Pending",
+      "External settlement is awaiting operator reference confirmation.",
+    ],
+    [
+      "ExternallyConfirmed",
+      "Externally Confirmed",
+      "Settled outside native billing.",
+    ],
+  ])(
+    "never renders fake Paid badge for %s guest financial status",
+    async (status, expectedStatusText, expectedNoticeText) => {
+      window.location.hash = `#token-${status}`;
+      vi.spyOn(window.history, "replaceState").mockImplementation(() => {});
+
+      guestPortalServiceMock.exchangeSession.mockResolvedValueOnce({
+        guestSessionToken: "session-token-ext",
+        expiresAtUtc: "2026-10-11T10:00:00Z",
+        reservation: {
+          ...mockBooking,
+          financialSummary: {
+            invoiceNumber: status === "Unavailable" ? null : "EXT-REF-2026",
+            currencyCode: "SAR",
+            totalAmount: 0,
+            paidAmount: 0,
+            outstandingAmount: 0,
+            status,
+          },
+        },
+      });
+
+      render(<GuestBookingPortalView />);
+
+      await waitFor(() => {
+        expect(screen.getByTestId("guest-finance-status")).toHaveTextContent(expectedStatusText);
+      });
+      expect(screen.queryByText("Paid in Full")).not.toBeInTheDocument();
+      expect(screen.getByText(expectedNoticeText)).toBeInTheDocument();
+    },
+  );
 });

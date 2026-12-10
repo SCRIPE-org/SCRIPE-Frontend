@@ -4,7 +4,11 @@ import { useState, useCallback, useEffect, useTransition } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { qk } from "@core/common/query-keys";
 import { getCrmContainer } from "@modules/crm/di";
-import { useCrmTenantScope, useSafeQueryClient } from "@modules/crm/shared";
+import {
+  useCrmTenantScope,
+  useSafeQueryClient,
+  type CrmWorkspaceScopeFilter,
+} from "@modules/crm/shared";
 import { useCrmWorkflowsStore } from "@modules/crm";
 import type {
   CrmOpportunity,
@@ -41,6 +45,9 @@ export function useOpportunitiesViewModel(initialSearch?: string) {
   const [search, setSearch] = useState<string>(initialSearch ?? "");
   const [stageFilter, setStageFilter] = useState<string | undefined>(undefined);
   const [statusFilter, setStatusFilter] = useState<OpportunityStatus | undefined>(undefined);
+  const [scopeFilter, setScopeFilter] = useState<CrmWorkspaceScopeFilter>("all");
+  const [ownerUserIdFilter, setOwnerUserIdFilter] = useState<string>("");
+  const [ownerTeamIdFilter, setOwnerTeamIdFilter] = useState<string>("");
   const [sortBy, setSortBy] = useState<string | undefined>(undefined);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc" | undefined>(undefined);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -60,6 +67,9 @@ export function useOpportunitiesViewModel(initialSearch?: string) {
     search: search.trim() || undefined,
     stageKey: stageFilter || undefined,
     status: statusFilter || undefined,
+    scope: scopeFilter !== "all" ? scopeFilter : undefined,
+    ownerUserId: ownerUserIdFilter || undefined,
+    ownerTeamId: ownerTeamIdFilter || undefined,
     ...(sortBy ? { sortBy, sortDirection: sortDirection ?? ("asc" as const) } : {}),
   };
   const oppQueryKey = qk.crm.opportunities(tenantId, queryParams);
@@ -128,6 +138,27 @@ export function useOpportunitiesViewModel(initialSearch?: string) {
     });
   }, []);
 
+  const handleScopeFilterChange = useCallback((next: CrmWorkspaceScopeFilter) => {
+    setScopeFilter(next);
+    startTransition(() => {
+      setPage(1);
+    });
+  }, []);
+
+  const handleOwnerUserIdFilterChange = useCallback((next: string) => {
+    setOwnerUserIdFilter(next);
+    startTransition(() => {
+      setPage(1);
+    });
+  }, []);
+
+  const handleOwnerTeamIdFilterChange = useCallback((next: string) => {
+    setOwnerTeamIdFilter(next);
+    startTransition(() => {
+      setPage(1);
+    });
+  }, []);
+
   const handlePageChange = useCallback((newPage: number) => setPage(newPage), []);
   const handlePageSizeChange = useCallback((newSize: number) => {
     setPageSize(newSize);
@@ -191,9 +222,15 @@ export function useOpportunitiesViewModel(initialSearch?: string) {
     search,
     stageFilter,
     statusFilter,
+    scopeFilter,
+    ownerUserIdFilter,
+    ownerTeamIdFilter,
     sortBy,
     sortDirection,
     handleSortChange,
+    handleScopeFilterChange,
+    handleOwnerUserIdFilterChange,
+    handleOwnerTeamIdFilterChange,
     pipeline: pipelinesQuery.data?.[0] ?? lifecycle.pipeline,
     pipelineStages: effectivePipelineStages,
     isCreateOpen,

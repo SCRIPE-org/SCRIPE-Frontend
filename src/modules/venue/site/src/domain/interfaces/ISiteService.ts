@@ -29,6 +29,14 @@ export interface UpdateSitePayload {
   timeZone?: string;
 }
 
+/** Raw branch item returned by OrganizationCore `GET /api/v1/branches`. */
+export interface SiteBranchOptionDto {
+  id: string;
+  name?: string | null;
+  nameEn?: string | null;
+  code?: string | null;
+}
+
 /**
  * Documentation for module export
  */
@@ -38,4 +46,5 @@ export interface ISiteService {
   create(payload: CreateSitePayload): Promise<{ id: string }>;
   update(id: string, payload: UpdateSitePayload): Promise<void>;
   delete(id: string): Promise<void>;
+  listBranches?(): Promise<SiteBranchOptionDto[]>;
 }

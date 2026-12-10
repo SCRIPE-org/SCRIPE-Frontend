@@ -2,10 +2,11 @@
 
 import { Label } from "@core/ui/label";
 import { Input } from "@core/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { RadioGroup, RadioGroupItem } from "@core/ui/radio-group";
 import { GenericSelect } from "@core/crud/components/generic-select";
 import type { CalendarResource } from "../../../domain/entities/OperationsCalendar";
-import type { CustomerSummary, PriceQuote } from "@modules/venue";
+import type { CommercialSettlementMode, CustomerSummary, PriceQuote } from "@modules/venue";
 import type { ClickToBookPaymentMethod } from "../../viewmodels/click-to-book/useClickToBookPayment";
 import { BookingConflictStage } from "./BookingConflictStage";
 import { BookingConfirmedStage } from "./BookingConfirmedStage";
@@ -26,6 +27,12 @@ interface BookingPaymentStepProps {
   amountPaid: number;
   remainingBalance: number;
   canRecordPayment: boolean;
+  financeEnabled?: boolean;
+  catalogPricingEnabled?: boolean;
+  settlementMode?: CommercialSettlementMode;
+  externalSettlementReference?: string;
+  onSettlementModeChange?: (mode: CommercialSettlementMode) => void;
+  onExternalSettlementReferenceChange?: (ref: string) => void;
   recordingPaymentManual: boolean;
   onManualRecordPayment: () => void;
   reservationId: string | null;
@@ -70,6 +77,9 @@ export function BookingPaymentStep(props: BookingPaymentStepProps) {
         amountPaid={props.amountPaid}
         remainingBalance={props.remainingBalance}
         canRecordPayment={props.canRecordPayment}
+        financeEnabled={props.financeEnabled}
+        settlementMode={props.settlementMode}
+        externalSettlementReference={props.externalSettlementReference}
         recordingPaymentManual={props.recordingPaymentManual}
         onManualRecordPayment={props.onManualRecordPayment}
         reservationId={props.reservationId}
@@ -81,12 +91,68 @@ export function BookingPaymentStep(props: BookingPaymentStepProps) {
   const currency =
     props.quote?.currencyCode || t("operationsCalendar.clickToBook.pricing.currency");
 
+  const financeEnabled = props.financeEnabled ?? true;
+  const catalogPricingEnabled = props.catalogPricingEnabled ?? true;
+  const settlementMode = props.settlementMode ?? "NativeFinance";
+
   return (
     <div className="space-y-2 pt-1">
       <Label className="text-xs font-bold text-nx-ink">
         {t("operationsCalendar.clickToBook.payment.title")}
       </Label>
 
+      {(!financeEnabled || !catalogPricingEnabled) && props.onSettlementModeChange && (
+        <div className="space-y-2 rounded-nx-lg border border-nx-line bg-nx-raised p-3">
+          <div className="space-y-1">
+            <Label htmlFor="c2b-settlement-mode" className="text-[11px] font-semibold">
+              {t("operationsCalendar.clickToBook.payment.settlementMode")}
+            </Label>
+            <Select
+              value={settlementMode}
+              onValueChange={(v) => props.onSettlementModeChange?.(v as CommercialSettlementMode)}
+            >
+              <SelectTrigger id="c2b-settlement-mode" className="h-8 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {financeEnabled && (
+                  <SelectItem value="NativeFinance">
+                    {t("operationsCalendar.clickToBook.payment.nativeFinance")}
+                  </SelectItem>
+                )}
+                {!financeEnabled && (
+                  <SelectItem value="ExternalSettlement">
+                    {t("operationsCalendar.clickToBook.payment.externalSettlement")}
+                  </SelectItem>
+                )}
+                {!catalogPricingEnabled && (
+                  <SelectItem value="FreeNonCommercial">
+                    {t("operationsCalendar.clickToBook.payment.freeNonCommercial")}
+                  </SelectItem>
+                )}
+              </SelectContent>
+            </Select>
+          </div>
+          {settlementMode === "ExternalSettlement" && props.onExternalSettlementReferenceChange && (
+            <Input
+              className="h-8 bg-nx-surface text-xs"
+              maxLength={200}
+              value={props.externalSettlementReference ?? ""}
+              placeholder={t(
+                "operationsCalendar.clickToBook.payment.externalReferencePlaceholder",
+              )}
+              onChange={(e) => props.onExternalSettlementReferenceChange?.(e.target.value)}
+            />
+          )}
+          {!financeEnabled && (
+            <p className="text-[11px] text-nx-ink-2">
+              {t("operationsCalendar.clickToBook.payment.financeDisabledNotice")}
+            </p>
+          )}
+        </div>
+      )}
+
+      {financeEnabled && settlementMode === "NativeFinance" && (
       <RadioGroup
         aria-label={t("operationsCalendar.clickToBook.payment.title")}
         value={props.paymentChoice}
@@ -176,6 +242,7 @@ export function BookingPaymentStep(props: BookingPaymentStepProps) {
           </div>
         )}
       </RadioGroup>
+      )}
     </div>
   );
 }

@@ -48,6 +48,12 @@ export interface CrmSettingsDraftState {
   autoCreateWorkItemsOnStageMove: boolean;
   defaultCommunicationChannel: "email" | "whatsapp" | "in_app";
   autoSyncPartyKernelOnConvert: boolean;
+  leadVisibilityDefault: string;
+  opportunityVisibilityDefault: string;
+  accountVisibilityDefault: string;
+  contactVisibilityDefault: string;
+  activityVisibilityDefault: string;
+  defaultInboundTeamId: string | null;
   defaultDealViewMode: "Kanban" | "Table" | "SplitPane";
   defaultPipelineCode: string;
   cardDensity: "Comfortable" | "Compact";
@@ -59,6 +65,7 @@ export interface CrmSettingsDraftState {
   buyingCommitteeRoles: CrmBuyingCommitteeRoleOption[];
   configuredLossReasons: CrmConfigurableOptionItem[];
   configuredActivityTypes: CrmConfigurableOptionItem[];
+  isSportsCoreAvailable?: boolean;
   tenantRowVersion?: number | string;
   userRowVersion?: number | string;
 }
@@ -86,6 +93,12 @@ export const DEFAULT_CRM_SETTINGS_DRAFT: CrmSettingsDraftState = {
   autoCreateWorkItemsOnStageMove: true,
   defaultCommunicationChannel: "email",
   autoSyncPartyKernelOnConvert: true,
+  leadVisibilityDefault: "own",
+  opportunityVisibilityDefault: "own",
+  accountVisibilityDefault: "tenant_all",
+  contactVisibilityDefault: "tenant_all",
+  activityVisibilityDefault: "parent_inherited",
+  defaultInboundTeamId: null,
   defaultDealViewMode: "Table",
   defaultPipelineCode: "default",
   cardDensity: "Comfortable",
@@ -97,6 +110,7 @@ export const DEFAULT_CRM_SETTINGS_DRAFT: CrmSettingsDraftState = {
   buyingCommitteeRoles: DEFAULT_SETTINGS_BUYING_COMMITTEE_ROLES,
   configuredLossReasons: DEFAULT_CONFIGURED_LOSS_REASONS,
   configuredActivityTypes: DEFAULT_CONFIGURED_ACTIVITY_TYPES,
+  isSportsCoreAvailable: true,
 };
 
 /** Composite domain response fallback matching `CrmSettingsResponseData`. */
@@ -124,6 +138,12 @@ export const DEFAULT_SETTINGS_ENTITY_DATA: CrmSettingsResponseData = {
     autoCreateWorkItemsOnStageMove: true,
     defaultCommunicationChannel: "email",
     autoSyncPartyKernelOnConvert: true,
+    leadVisibilityDefault: "own",
+    opportunityVisibilityDefault: "own",
+    accountVisibilityDefault: "tenant_all",
+    contactVisibilityDefault: "tenant_all",
+    activityVisibilityDefault: "parent_inherited",
+    defaultInboundTeamId: null,
     customFieldsConfigJson: null,
     workflowCanvasConfigJson: null,
   },
@@ -138,4 +158,5 @@ export const DEFAULT_SETTINGS_ENTITY_DATA: CrmSettingsResponseData = {
     stageMoveNotificationsEnabled: true,
   },
   exchangeRatesUsdBase: {},
+  isSportsCoreAvailable: true,
 };

@@ -108,6 +108,7 @@ export interface RecordTransitionContext {
   disqualificationReason?: string | null;
   hasOpenSubtasks?: boolean;
   hasManagerApproval?: boolean;
+  approvedByRoles?: string[];
   hasActiveQuote?: boolean;
   quoteId?: string | null;
   actorUserId?: string;

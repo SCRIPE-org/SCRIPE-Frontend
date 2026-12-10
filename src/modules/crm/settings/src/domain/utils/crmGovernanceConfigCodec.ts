@@ -50,6 +50,12 @@ export function mapSettingsResponseToDraftState(
     autoCreateWorkItemsOnStageMove: t.autoCreateWorkItemsOnStageMove,
     defaultCommunicationChannel: t.defaultCommunicationChannel,
     autoSyncPartyKernelOnConvert: t.autoSyncPartyKernelOnConvert,
+    leadVisibilityDefault: t.leadVisibilityDefault || "own",
+    opportunityVisibilityDefault: t.opportunityVisibilityDefault || "own",
+    accountVisibilityDefault: t.accountVisibilityDefault || "tenant_all",
+    contactVisibilityDefault: t.contactVisibilityDefault || "tenant_all",
+    activityVisibilityDefault: t.activityVisibilityDefault || "parent_inherited",
+    defaultInboundTeamId: t.defaultInboundTeamId ?? null,
     defaultDealViewMode: u.defaultDealViewMode,
     defaultPipelineCode: u.defaultPipelineCode,
     cardDensity: u.cardDensity,
@@ -61,6 +67,8 @@ export function mapSettingsResponseToDraftState(
     buyingCommitteeRoles: parsed.buyingCommitteeRoles,
     configuredLossReasons: parsed.configuredLossReasons,
     configuredActivityTypes: parsed.configuredActivityTypes,
+    isSportsCoreAvailable:
+      typeof entity.isSportsCoreAvailable === "boolean" ? entity.isSportsCoreAvailable : true,
     tenantRowVersion: t.rowVersion,
     userRowVersion: u.rowVersion,
   };

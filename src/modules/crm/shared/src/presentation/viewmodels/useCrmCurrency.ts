@@ -37,6 +37,9 @@ export function useCrmCurrency() {
   const showDualPref = useCrmClientPrefsStore((s) => s.showOriginalCurrencyOnConverted);
   const customRateOverrides = useCrmClientPrefsStore((s) => s.customRateOverrides);
   const defaultDealViewMode = useCrmClientPrefsStore((s) => s.defaultDealViewMode);
+  const boardSettingsPref = useCrmClientPrefsStore((s) => s.boardSettings);
+  const setDefaultDealViewMode = useCrmClientPrefsStore((s) => s.setDefaultDealViewMode);
+  const setBoardSettings = useCrmClientPrefsStore((s) => s.setBoardSettings);
   const setDisplayCurrencyPrefs = useCrmClientPrefsStore((s) => s.setDisplayCurrencyPrefs);
   const syncScopeContext = useCrmClientPrefsStore((s) => s.syncScopeContext);
 
@@ -69,6 +72,59 @@ export function useCrmCurrency() {
   const serverDefaultDeal = serverData?.tenantSettings?.defaultDealCurrencyCode;
   const serverAutoConvert = serverData?.effectiveAutoConvertToBase;
   const serverShowDual = serverData?.effectiveShowDualCurrencyBadges;
+  const serverEffectiveDealViewMode =
+    serverData?.effectiveDealViewMode ??
+    serverData?.userPreferences?.defaultDealViewMode ??
+    serverData?.tenantSettings?.defaultDealViewMode;
+  const serverEffectivePipelineCode =
+    serverData?.effectivePipelineCode ??
+    serverData?.userPreferences?.defaultPipelineCode ??
+    serverData?.tenantSettings?.defaultPipelineCode ??
+    "default";
+  const serverEffectiveCardDensity =
+    serverData?.effectiveCardDensity ??
+    serverData?.userPreferences?.cardDensity ??
+    serverData?.tenantSettings?.cardDensity ??
+    "Comfortable";
+  const defaultLeadSource = serverData?.tenantSettings?.defaultLeadSource ?? "Inbound";
+
+  const effectiveDealViewMode: "Kanban" | "Table" | "SplitPane" =
+    serverEffectiveDealViewMode === "Table" ||
+    serverEffectiveDealViewMode === "SplitPane" ||
+    serverEffectiveDealViewMode === "Kanban"
+      ? serverEffectiveDealViewMode
+      : defaultDealViewMode;
+
+  useEffect(() => {
+    if (!serverData) return;
+    if (
+      serverEffectiveDealViewMode === "Kanban" ||
+      serverEffectiveDealViewMode === "Table" ||
+      serverEffectiveDealViewMode === "SplitPane"
+    ) {
+      if (defaultDealViewMode !== serverEffectiveDealViewMode) {
+        setDefaultDealViewMode(serverEffectiveDealViewMode);
+      }
+    }
+    const mappedBoardDensity = serverEffectiveCardDensity === "Compact" ? "Compact" : "Standard";
+    if (
+      boardSettingsPref.cardDensity !== mappedBoardDensity &&
+      boardSettingsPref.cardDensity !== "Executive"
+    ) {
+      setBoardSettings({
+        ...boardSettingsPref,
+        cardDensity: mappedBoardDensity,
+      });
+    }
+  }, [
+    serverData,
+    serverEffectiveDealViewMode,
+    serverEffectiveCardDensity,
+    defaultDealViewMode,
+    boardSettingsPref,
+    setDefaultDealViewMode,
+    setBoardSettings,
+  ]);
 
   const baseCurrency = (serverBase || baseCurrencyPref || "SAR").toUpperCase();
   const defaultDealCurrency = (
@@ -78,6 +134,10 @@ export function useCrmCurrency() {
   ).toUpperCase();
   const autoConvertToBase = serverAutoConvert ?? autoConvertPref;
   const showOriginalCurrencyOnConverted = serverShowDual ?? showDualPref;
+  const isSportsCoreAvailable =
+    typeof serverData?.isSportsCoreAvailable === "boolean"
+      ? serverData.isSportsCoreAvailable
+      : true;
 
   const effectiveRates: Record<string, number> = {
     ...CRM_FALLBACK_USD_RATES,
@@ -229,6 +289,13 @@ export function useCrmCurrency() {
     autoConvertToBase,
     showOriginalCurrencyOnConverted,
     showOriginalCurrencyBadge: showOriginalCurrencyOnConverted,
+    isSportsCoreAvailable,
+    effectiveDealViewMode,
+    effectivePipelineCode: serverEffectivePipelineCode,
+    effectiveCardDensity: serverEffectiveCardDensity,
+    defaultLeadSource,
+    tenantSettings: serverData?.tenantSettings ?? null,
+    userPreferences: serverData?.userPreferences ?? null,
     rates: effectiveRates,
     ratesFetchedAt: lastRatesUpdate,
     setBaseCurrency,

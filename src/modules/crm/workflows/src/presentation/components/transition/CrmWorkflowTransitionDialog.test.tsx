@@ -164,4 +164,50 @@ describe("CrmWorkflowTransitionDialog", () => {
     });
     expect(onSubmit).not.toHaveBeenCalled();
   });
+
+  it("enforces min 5-char comment and forwards reason + auditNote on non-terminal promptForComment moves", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(true);
+    render(
+      <CrmWorkflowTransitionDialog
+        open
+        onOpenChange={vi.fn()}
+        entityType="deal"
+        record={{ id: "deal-10", title: "Deal 10", estimatedAmount: 25000, currencyCode: "SAR" }}
+        fromStageKey="default.negotiation"
+        toStageKey="default.proposal"
+        evalResult={makeEvalResult({
+          requiresFinancialForecast: false,
+          requiredFields: [],
+          missingFields: [],
+          promptForComment: true,
+          requiresCloseNotes: false,
+        })}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    const reasonBox = document.querySelector("#stage-reason") as HTMLTextAreaElement;
+    expect(reasonBox).not.toBeNull();
+    fireEvent.change(reasonBox, { target: { value: "ok" } });
+    fireEvent.submit(reasonBox.closest("form")!);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Please provide a transition comment of at least 5 characters."),
+      ).toBeInTheDocument();
+    });
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    fireEvent.change(reasonBox, { target: { value: "Approved discount by commercial lead" } });
+    fireEvent.submit(reasonBox.closest("form")!);
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          reason: "Approved discount by commercial lead",
+          auditNote: "Approved discount by commercial lead",
+        }),
+      );
+    });
+  });
 });

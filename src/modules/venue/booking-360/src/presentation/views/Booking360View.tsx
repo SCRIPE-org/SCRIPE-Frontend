@@ -22,8 +22,10 @@ import { EmptyState } from "@core/ui/empty-state";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { usePermission } from "@core/hooks/use-permission";
+import { useNavigationFeatureEnabled } from "@core/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
+import { BookingExternalSettlementCard } from "../components/BookingExternalSettlementCard";
 import { BookingHoldState } from "../components/BookingHoldState";
 import { BookingLifecycleTimeline } from "../components/BookingLifecycleTimeline";
 import { BookingOperationalActions } from "../components/BookingOperationalActions";
@@ -89,7 +91,25 @@ export const Booking360View = React.memo(function Booking360View({
     canViewProfile,
     canViewFacility,
   );
-  const finance = useBookingFinanceSummary(reservationId, canViewReservation && canViewReceivables);
+  const financeEnabled = useNavigationFeatureEnabled({
+    workspaceKey: "finance",
+    featureFlag: "Finance.Enabled",
+    routePrefixes: ["/venue/money", "/finance"],
+    fallbackWhenUnloadedAndUnauthenticated: true,
+  });
+  const catalogPricingEnabled = useNavigationFeatureEnabled({
+    workspaceKey: "catalog-pricing",
+    featureFlag: "CatalogPricing.Enabled",
+    routePrefixes: ["/venue/pricing", "/catalog-pricing"],
+    fallbackWhenUnloadedAndUnauthenticated: true,
+  });
+  const settlementMode = vm.state.reservation?.settlementMode ?? "NativeFinance";
+  const shouldLoadFinance =
+    canViewReservation &&
+    canViewReceivables &&
+    financeEnabled &&
+    settlementMode === "NativeFinance";
+  const finance = useBookingFinanceSummary(reservationId, shouldLoadFinance);
   const headingRef = React.useRef<HTMLHeadingElement>(null);
   const focusedReservationId = React.useRef<string | null>(null);
 
@@ -161,9 +181,12 @@ export const Booking360View = React.memo(function Booking360View({
     reservation.status === "Held" &&
     reservation.activeHold &&
     canConfirm &&
-    canViewCommercials &&
-    canCalculateQuote;
-  const canReprice = !reservation.priceSnapshotId || (canViewCommercials && canCalculateQuote);
+    ((canViewCommercials && canCalculateQuote) ||
+      (!catalogPricingEnabled && !reservation.priceSnapshotId));
+  const canReprice =
+    !reservation.priceSnapshotId ||
+    (!catalogPricingEnabled && !reservation.priceSnapshotId) ||
+    (canViewCommercials && canCalculateQuote);
 
   const calendarDate = reservation?.requestedStartUtc
     ? getLocalDateString(reservation.requestedStartUtc, timeZoneId)
@@ -179,7 +202,24 @@ export const Booking360View = React.memo(function Booking360View({
     return q ? `/venue/calendar?${q}` : "/venue/calendar";
   })();
 
-  const paymentStatus: "Paid" | "Partial" | "Unpaid" | "PendingSync" = (() => {
+  type EffectivePaymentBadge =
+    | "Paid"
+    | "Partial"
+    | "Unpaid"
+    | "PendingSync"
+    | "FreeNonCommercial"
+    | "PendingExternalReference"
+    | "ExternallyConfirmed"
+    | "FinanceUnavailable";
+
+  const paymentStatus: EffectivePaymentBadge = (() => {
+    if (settlementMode === "FreeNonCommercial") return "FreeNonCommercial";
+    if (settlementMode === "ExternalSettlement") {
+      return reservation.externalSettlementStatus === "ExternallyConfirmed"
+        ? "ExternallyConfirmed"
+        : "PendingExternalReference";
+    }
+    if (!financeEnabled) return "FinanceUnavailable";
     if (!finance.summary) return "Unpaid";
     if (
       finance.summary.allocationState === "PendingSynchronization" ||
@@ -274,13 +314,16 @@ export const Booking360View = React.memo(function Booking360View({
                     finance.summary.refundedAmount >= finance.summary.paidAmount
                     ? "border border-nx-line bg-nx-raised text-nx-ink-2 font-semibold"
                     : "border border-destructive/30 bg-destructive/10 text-destructive font-semibold"
-                  : paymentStatus === "Paid"
+                  : paymentStatus === "Paid" || paymentStatus === "ExternallyConfirmed"
                     ? "border border-success/30 bg-success/10 text-success font-semibold"
-                    : paymentStatus === "Partial"
+                    : paymentStatus === "Partial" || paymentStatus === "PendingExternalReference"
                       ? "border border-warning/30 bg-warning/10 text-warning font-semibold"
                       : paymentStatus === "PendingSync"
                         ? "border border-info/30 bg-info/10 text-info font-semibold"
-                        : "border border-destructive/30 bg-destructive/10 text-destructive font-semibold"
+                        : paymentStatus === "FreeNonCommercial" ||
+                            paymentStatus === "FinanceUnavailable"
+                          ? "border border-nx-line bg-nx-raised text-nx-ink-2 font-semibold"
+                          : "border border-destructive/30 bg-destructive/10 text-destructive font-semibold"
               }
             >
               {reservation.status === "Cancelled" &&
@@ -309,7 +352,9 @@ export const Booking360View = React.memo(function Booking360View({
       </header>
 
       {/* Authoritative Financial Advisory when Cancelled but Money was Recorded */}
-      {reservation.status === "Cancelled" &&
+      {financeEnabled &&
+        settlementMode === "NativeFinance" &&
+        reservation.status === "Cancelled" &&
         finance.summary &&
         finance.summary.paidAmount > 0 &&
         finance.summary.refundedAmount < finance.summary.paidAmount && (
@@ -508,7 +553,16 @@ export const Booking360View = React.memo(function Booking360View({
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              {!canViewReceivables ? (
+              {settlementMode !== "NativeFinance" || !financeEnabled ? (
+                <BookingExternalSettlementCard
+                  reservation={reservation}
+                  financeEnabled={financeEnabled}
+                  canConfirm={canConfirm}
+                  submitting={vm.state.activeAction === "confirmExternalSettlement"}
+                  onConfirmExternalSettlement={vm.confirmExternalSettlement}
+                  t={t}
+                />
+              ) : !canViewReceivables ? (
                 <Alert variant="info">
                   <AlertDescription>{t("booking360.commercial.restricted")}</AlertDescription>
                 </Alert>

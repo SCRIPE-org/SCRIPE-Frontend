@@ -3,6 +3,7 @@ import type { IAcademyEnrollmentsService } from "../../domain/interfaces/IAcadem
 import type {
   AcademyEnrollment,
   ActivateEnrollmentPayload,
+  ConfirmEnrollmentExternalSettlementPayload,
   CreateEnrollmentPayload,
   FinanceHandoffPayload,
   WithdrawEnrollmentPayload,
@@ -62,6 +63,17 @@ export class AcademyEnrollmentsService implements IAcademyEnrollmentsService {
   ): Promise<AcademyEnrollment> {
     const url = ACADEMY_ENROLLMENTS_ENDPOINTS.FINANCE_HANDOFF(enrollmentId);
     return await this.api.post<AcademyEnrollment>(url, payload || {}, undefined, {
+      idempotencyKey: nextIdempotencyKey(idempotencyKey),
+    });
+  }
+
+  async confirmExternalSettlement(
+    enrollmentId: string,
+    payload: ConfirmEnrollmentExternalSettlementPayload,
+    idempotencyKey?: string,
+  ): Promise<AcademyEnrollment> {
+    const url = ACADEMY_ENROLLMENTS_ENDPOINTS.CONFIRM_EXTERNAL_SETTLEMENT(enrollmentId);
+    return await this.api.post<AcademyEnrollment>(url, payload, undefined, {
       idempotencyKey: nextIdempotencyKey(idempotencyKey),
     });
   }

@@ -31,6 +31,7 @@ import { WORK_MANAGEMENT_PERMISSIONS } from "@modules/work-management/permission
 import { CUSTOM_FIELDS_PERMISSIONS } from "@modules/custom-fields/permission-constants";
 import { ANALYTICS_EVENTS_PERMISSIONS } from "@modules/analytics/permission-constants";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
+import { FINANCE_PERMISSIONS } from "@modules/finance/permission-constants";
 import { ACADEMY_PERMISSIONS } from "@modules/academy/shared/permission-constants";
 import { CRM_PERMISSIONS } from "@modules/crm/shared/src/constants/permission-constants";
 
@@ -54,6 +55,7 @@ export {
   CUSTOM_FIELDS_PERMISSIONS,
   ANALYTICS_EVENTS_PERMISSIONS,
   VENUE_PERMISSIONS,
+  FINANCE_PERMISSIONS,
   ACADEMY_PERMISSIONS,
   CRM_PERMISSIONS,
 };
@@ -323,6 +325,7 @@ export const SYSTEM_PERMISSIONS = {
   ...CUSTOM_FIELDS_PERMISSIONS,
   ...ANALYTICS_EVENTS_PERMISSIONS,
   ...VENUE_PERMISSIONS,
+  ...FINANCE_PERMISSIONS,
   VENUE_REPORTS_VIEW: "venue-reports.view",
   ...ACADEMY_PERMISSIONS,
   ...CRM_PERMISSIONS,
@@ -583,6 +586,16 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
 
   // Attention Center — individual signals are additionally filtered by their source permissions.
   "/venue/attention": [SYSTEM_PERMISSIONS.VENUE_ATTENTION_VIEW],
+
+  // Sovereign CatalogPricing Module (aligned 1:1 with CatalogPricingMenuProvider)
+  "/catalog-pricing": [SYSTEM_PERMISSIONS.CATALOG_PRICING_VIEW_COMMERCIALS],
+  "/catalog-pricing/offerings": [SYSTEM_PERMISSIONS.CATALOG_PRICING_VIEW_COMMERCIALS],
+  "/catalog-pricing/quotes": [SYSTEM_PERMISSIONS.CATALOG_PRICING_CALCULATE_QUOTE],
+
+  // Sovereign Finance Module (aligned 1:1 with FinanceMenuProvider)
+  "/finance": [SYSTEM_PERMISSIONS.FINANCE_RECEIVABLES_VIEW],
+  "/finance/receivables": [SYSTEM_PERMISSIONS.FINANCE_RECEIVABLES_VIEW],
+  "/finance/payments": [SYSTEM_PERMISSIONS.FINANCE_PAYMENTS_VIEW],
 
   // Venue commercial and money surfaces remain independently server-enforced.
   "/venue/pricing": [SYSTEM_PERMISSIONS.CATALOG_PRICING_VIEW_COMMERCIALS],

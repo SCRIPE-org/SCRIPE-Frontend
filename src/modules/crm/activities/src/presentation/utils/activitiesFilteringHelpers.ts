@@ -55,6 +55,9 @@ export async function fetchScopedAccountActivities(
     pageSize: number;
     sortBy?: string;
     sortDirection?: "asc" | "desc";
+    scope?: string;
+    ownerUserId?: string;
+    ownerTeamId?: string;
   }) => Promise<{
     items?: readonly CrmActivity[];
     totalCount?: number;
@@ -68,12 +71,16 @@ export async function fetchScopedAccountActivities(
   sizeToLoad: number,
   sortBy?: string,
   sortDirection?: "asc" | "desc",
+  scopeNarrowing?: { scope?: string; ownerUserId?: string; ownerTeamId?: string },
 ) {
   const res = await getActivities({
     accountId,
     activityKind,
     page: pageToLoad,
     pageSize: sizeToLoad,
+    scope: scopeNarrowing?.scope,
+    ownerUserId: scopeNarrowing?.ownerUserId,
+    ownerTeamId: scopeNarrowing?.ownerTeamId,
     ...(sortBy ? { sortBy, sortDirection: sortDirection ?? ("asc" as const) } : {}),
   });
   let items = [...(res.items ?? [])];

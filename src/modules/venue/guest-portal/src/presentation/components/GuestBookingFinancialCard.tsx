@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
-import { CreditCard, CheckCircle2, Clock } from "lucide-react";
+import { AlertCircle, CreditCard, CheckCircle2, Clock } from "lucide-react";
 import type { GuestFinancialSummary } from "../../domain/entities/GuestBooking";
 
 interface GuestBookingFinancialCardProps {
@@ -28,7 +28,17 @@ export function GuestBookingFinancialCard({
     }
   };
 
-  const isFullyPaid = financialSummary.outstandingAmount <= 0;
+  const status = financialSummary.status;
+  const isUnavailable = status === "Unavailable";
+  const isPendingExternal = status === "PendingExternalReference";
+  const isExternallyConfirmed = status === "ExternallyConfirmed";
+  const isExternalSettlement = isPendingExternal || isExternallyConfirmed;
+  const isFullyPaid =
+    status === "Paid" ||
+    (!isUnavailable &&
+      !isExternalSettlement &&
+      financialSummary.paidAmount > 0 &&
+      financialSummary.outstandingAmount <= 0);
 
   return (
     <Card className="border-nx-line overflow-hidden border bg-nx-surface shadow-sm">
@@ -38,11 +48,26 @@ export function GuestBookingFinancialCard({
           {t("guestPortal.finance.title")}
         </CardTitle>
 
-        <div className="flex items-center gap-1.5 text-xs">
+        <div className="flex items-center gap-1.5 text-xs" data-testid="guest-finance-status">
           {isFullyPaid ? (
             <span className="inline-flex items-center gap-1 font-medium text-success">
               <CheckCircle2 className="size-3.5" aria-hidden="true" />
               {t("guestPortal.finance.status.Paid")}
+            </span>
+          ) : isExternallyConfirmed ? (
+            <span className="inline-flex items-center gap-1 font-medium text-nx-accent">
+              <CheckCircle2 className="size-3.5" aria-hidden="true" />
+              {t("guestPortal.finance.status.ExternallyConfirmed")}
+            </span>
+          ) : isPendingExternal ? (
+            <span className="inline-flex items-center gap-1 font-medium text-warning">
+              <Clock className="size-3.5" aria-hidden="true" />
+              {t("guestPortal.finance.status.PendingExternalReference")}
+            </span>
+          ) : isUnavailable ? (
+            <span className="inline-flex items-center gap-1 font-medium text-nx-ink-2">
+              <AlertCircle className="size-3.5" aria-hidden="true" />
+              {t("guestPortal.finance.status.Unavailable")}
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 font-medium text-warning">
@@ -56,13 +81,28 @@ export function GuestBookingFinancialCard({
       <CardContent className="space-y-4 p-4 sm:p-6">
         {financialSummary.invoiceNumber && (
           <div className="border-nx-line flex items-center justify-between border-b pb-2 text-xs text-nx-ink-2">
-            <span>{t("guestPortal.finance.invoiceNumber")}</span>
+            <span>
+              {isExternalSettlement
+                ? t("guestPortal.finance.externalReference")
+                : t("guestPortal.finance.invoiceNumber")}
+            </span>
             <span className="font-mono font-medium text-nx-ink" dir="ltr">
               {financialSummary.invoiceNumber}
             </span>
           </div>
         )}
 
+        {isUnavailable ? (
+          <p className="rounded-nx-md border border-nx-line bg-nx-surface-subtle p-3 text-xs text-nx-ink-2">
+            {t("guestPortal.finance.unavailableNotice")}
+          </p>
+        ) : isExternalSettlement ? (
+          <p className="rounded-nx-md border border-nx-line bg-nx-surface-subtle p-3 text-xs text-nx-ink-2">
+            {isExternallyConfirmed
+              ? t("guestPortal.finance.externalConfirmedNotice")
+              : t("guestPortal.finance.externalPendingNotice")}
+          </p>
+        ) : (
         <div className="grid grid-cols-3 gap-2 text-center sm:gap-4">
           <div className="bg-nx-surface-subtle border-nx-line rounded-nx-md border p-2.5 sm:p-3">
             <span className="block text-[11px] font-semibold uppercase tracking-wider text-nx-ink-3">
@@ -105,6 +145,7 @@ export function GuestBookingFinancialCard({
             </span>
           </div>
         </div>
+        )}
       </CardContent>
     </Card>
   );

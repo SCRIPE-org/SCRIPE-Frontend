@@ -279,6 +279,12 @@ export const ar = {
         ownerRequiredError: "اختيار الممثل التجاري مطلوب.",
         reasonLabel: "سبب إعادة التعيين (اختياري)",
         reasonPlaceholder: "ملاحظات حول نقل المسؤولية...",
+        dangerTakeoverWarning:
+          "إجراء خاضع للحوكمة: نقل ملكية صفقة مالك آخر يسجّل قيد تدقيق ثابتاً ويُشعر المالك السابق فوراً.",
+        dangerReasonLabel: "سبب التدقيق (مطلوب، 5 أحرف على الأقل)",
+        dangerReasonPlaceholder: "اذكر سبب نقل الصفقة من مالكها الحالي...",
+        dangerReasonRequiredError:
+          "مطلوب إدخال سبب تدقيق لا يقل عن 5 أحرف عند نقل ملكية صفقة مستخدم آخر.",
         submit: "تحديث المسؤول",
         reps: {
           rep1: "أحمد الشناوي — المدير التجاري",
@@ -380,6 +386,25 @@ export const ar = {
       handoffLoggedBtn: "تم تسجيل التسليم في الخط الزمني",
       dispatchingBtn: "جارٍ الإرسال...",
       requestHqHandoffBtn: "طلب تسليم التنفيذ للمقر الرئيسي",
+    },
+    approvals: {
+      title: "اعتمادات مسار العمل التجاري",
+      recordsCount: "{{count}} قرارات",
+      gateSummary: "يتطلب الانتقال إلى {{stage}} موافقة بنصاب {{quorum}}",
+      satisfiedBadge: "تم الاعتماد",
+      pendingBadge: "بانتظار الاعتماد",
+      requiredRolesLabel: "الأدوار المطلوبة",
+      historyTitle: "سجل قرارات الاعتماد المسجلة",
+      recordTitle: "تسجيل قرار اعتماد",
+      targetStageLabel: "المرحلة المستهدفة",
+      roleLabel: "دور المعتمد",
+      notesLabel: "ملاحظات القرار (اختياري)",
+      notesPlaceholder: "المبرر التجاري أو تفاصيل الخصم أو ملاحظات الاعتماد...",
+      approveBtn: "اعتماد الانتقال",
+      rejectBtn: "رفض",
+      approvedToast: "تم تسجيل الاعتماد بنجاح.",
+      rejectedToast: "تم تسجيل رفض الانتقال.",
+      decisionErrorToast: "تعذر تسجيل قرار الاعتماد.",
     },
     tabs: {
       overview: "نظرة عامة ودليل المرحلة",

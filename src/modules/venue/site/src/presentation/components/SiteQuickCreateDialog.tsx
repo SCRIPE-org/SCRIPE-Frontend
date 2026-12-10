@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -15,6 +15,8 @@ import { Label } from "@core/ui/label";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useVenueServiceLocatorStatic } from "@modules/venue";
+import { useSiteFormViewModel } from "../viewmodels/useSiteFormViewModel";
+import { SiteBranchField } from "./SiteBranchField";
 import { SiteLocationFields, type SiteLocationState } from "./SiteLocationFields";
 import { getDefaultTimeZoneForCountry } from "@core/constants/countries";
 
@@ -46,12 +48,28 @@ export function SiteQuickCreateDialog({
   const { t } = useI18n();
   const { success, error: toastError } = useEnhancedToast();
   const [name, setName] = useState("");
+  const [branchId, setBranchId] = useState("");
   const [location, setLocation] = useState<SiteLocationState>(() => ({
     ...DEFAULT_LOCATION,
     timeZone: getDefaultTimeZoneForCountry("SA"),
   }));
   const [saving, setSaving] = useState(false);
   const [nameError, setNameError] = useState("");
+  const branchTouchedRef = useRef(false);
+  const { branches } = useSiteFormViewModel(open);
+
+  useEffect(() => {
+    if (!open || branchTouchedRef.current || branches.length !== 1) {
+      return;
+    }
+    void Promise.resolve().then(() => {
+      if (!branchTouchedRef.current) {
+        setBranchId(branches[0].id);
+      }
+    });
+  }, [open, branches]);
+
+  const effectiveBranchId = branchId.trim() || undefined;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,12 +85,15 @@ export function SiteQuickCreateDialog({
 
       const siteId = await useVenueServiceLocatorStatic.siteRepository.create({
         name: name.trim(),
+        branchId: effectiveBranchId,
         address: finalAddress,
         timeZone: finalTz,
       });
 
       success(t("site.createdSuccess") || "Site created successfully");
       setName("");
+      setBranchId("");
+      branchTouchedRef.current = false;
       setLocation({
         ...DEFAULT_LOCATION,
         timeZone: getDefaultTimeZoneForCountry("SA"),
@@ -117,6 +138,17 @@ export function SiteQuickCreateDialog({
               />
               {nameError && <p className="text-xs text-destructive">{nameError}</p>}
             </div>
+
+            <SiteBranchField
+              id="site-quick-branch"
+              value={branchId}
+              onChange={(next) => {
+                branchTouchedRef.current = true;
+                setBranchId(next);
+              }}
+              branches={branches}
+              disabled={saving}
+            />
 
             <SiteLocationFields location={location} onChange={setLocation} />
           </div>

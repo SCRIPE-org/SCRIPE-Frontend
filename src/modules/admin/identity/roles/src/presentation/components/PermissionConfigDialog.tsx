@@ -39,6 +39,7 @@ import { useAppStore } from "@core/store/useAppStore";
 import { useRestrictableCustomFieldKeys } from "@core/hooks/use-restrictable-custom-field-keys";
 import {
   PermissionScopes,
+  RecordScopes,
   type PermissionAssignmentJson,
 } from "../../domain/types/PermissionTypes";
 import {
@@ -72,6 +73,18 @@ function resolveInitialScope(currentAssignment?: PermissionAssignmentJson): stri
   return !rawScope || lowerScope === "default" || lowerScope === "tenant"
     ? PermissionScopes.Default
     : rawScope;
+}
+
+function resolveInitialRecordScope(currentAssignment?: PermissionAssignmentJson): string {
+  const rawRecordScope = currentAssignment?.recordScope?.trim().toLowerCase();
+  if (rawRecordScope && rawRecordScope !== "default") {
+    return rawRecordScope;
+  }
+  const legacyScope = currentAssignment?.scopeOverride?.trim().toLowerCase();
+  if (legacyScope === "own") {
+    return RecordScopes.Own;
+  }
+  return RecordScopes.Default;
 }
 
 /**
@@ -109,6 +122,9 @@ export function PermissionConfigDialog({
   });
 
   const [scope, setScope] = useState<string>(() => resolveInitialScope(currentAssignment));
+  const [recordScope, setRecordScope] = useState<string>(() =>
+    resolveInitialRecordScope(currentAssignment),
+  );
   const [restrictedFields, setRestrictedFields] = useState<string[]>(
     () => currentAssignment?.restrictedFields ?? [],
   );
@@ -122,6 +138,7 @@ export function PermissionConfigDialog({
     setPrevCurrentAssignment(currentAssignment);
     if (open) {
       setScope(resolveInitialScope(currentAssignment));
+      setRecordScope(resolveInitialRecordScope(currentAssignment));
       setRestrictedFields(currentAssignment?.restrictedFields ?? []);
       setNewField("");
     }
@@ -166,16 +183,32 @@ export function PermissionConfigDialog({
     const assignment: PermissionAssignmentJson = {
       permissionId: permission.id,
       scopeOverride: scope === PermissionScopes.Default ? undefined : scope,
+      recordScope: recordScope === RecordScopes.Default ? undefined : recordScope,
       restrictedFields: finalFields.length > 0 ? finalFields : undefined,
     };
     onSave(assignment);
     onOpenChange(false);
   };
 
-  // Scope Options - matching backend DataScope constants
+  // Intra-tenant Record Access Scope options (Bound Grant Axis 2)
+  const recordScopeOptions = [
+    { value: RecordScopes.Default, label: t("role.recordScopeDefault") },
+    { value: RecordScopes.Own, label: t("role.recordScopeOwn") },
+    { value: RecordScopes.Unassigned, label: t("role.recordScopeUnassigned") },
+    { value: RecordScopes.Team, label: t("role.recordScopeTeam") },
+    { value: RecordScopes.ManagedTeams, label: t("role.recordScopeManagedTeams") },
+    { value: RecordScopes.DirectReports, label: t("role.recordScopeDirectReports") },
+    { value: RecordScopes.ReportingTree, label: t("role.recordScopeReportingTree") },
+    { value: RecordScopes.Branch, label: t("role.recordScopeBranch") },
+    { value: RecordScopes.Department, label: t("role.recordScopeDepartment") },
+    { value: RecordScopes.OperationalUnit, label: t("role.recordScopeOperationalUnit") },
+    { value: RecordScopes.PipelineAll, label: t("role.recordScopePipelineAll") },
+    { value: RecordScopes.TenantAll, label: t("role.recordScopeTenantAll") },
+  ];
+
+  // Organization / Tenant Boundary options (Bound Grant Axis 1)
   const scopeOptions = [
     { value: PermissionScopes.Default, label: t("role.scopeDefault") },
-    { value: PermissionScopes.Own, label: t("role.scopeOwn") },
     { value: PermissionScopes.OwnTenant, label: t("role.scopeOwnTenant") },
     { value: PermissionScopes.Hierarchy, label: t("role.scopeHierarchy") },
     ...(canUseAllTenants
@@ -215,12 +248,10 @@ export function PermissionConfigDialog({
         </DialogHeader>
 
         <div className="grid gap-5 py-2">
-          {/* ── Scope override — the one authoritative scope field ── */}
+          {/* ── Intra-Tenant Record Access Scope (Bound Grant Axis 2) ── */}
           <div className="space-y-1.5">
-            {/* No htmlFor: GenericSelect's trigger is a role="combobox" div, not
-                a labelable control — a for/id pair here would be a lie. */}
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Label id="permission-scope-label">{t("role.scopeOverride")}</Label>
+              <Label id="permission-record-scope-label">{t("role.recordScopeLabel")}</Label>
               <Badge
                 variant="outline"
                 data-testid="permission-config-resource-badge"
@@ -229,6 +260,23 @@ export function PermissionConfigDialog({
                 <bdi dir="ltr">{permissionResource}</bdi>
               </Badge>
             </div>
+            <GenericSelect
+              type="single"
+              options={recordScopeOptions}
+              value={recordScope}
+              onValueChange={(val: string | string[]) => setRecordScope(val as string)}
+              placeholder={t("role.recordScopeDefault")}
+              disabled={isReadOnly}
+              aria-labelledby="permission-record-scope-label"
+            />
+            <p className="text-xs text-nx-ink-3">{t("role.recordScopeHint")}</p>
+          </div>
+
+          {/* ── Organization / Tenant Boundary (Bound Grant Axis 1) ── */}
+          <div className="space-y-1.5">
+            {/* No htmlFor: GenericSelect's trigger is a role="combobox" div, not
+                a labelable control — a for/id pair here would be a lie. */}
+            <Label id="permission-scope-label">{t("role.tenantBoundaryLabel")}</Label>
             <GenericSelect
               type="single"
               options={scopeOptions}
@@ -243,7 +291,7 @@ export function PermissionConfigDialog({
                 {t("role.scopeAllTenantsRestricted")}
               </p>
             ) : (
-              <p className="text-xs text-nx-ink-3">{t("role.scopeHint")}</p>
+              <p className="text-xs text-nx-ink-3">{t("role.tenantBoundaryHint")}</p>
             )}
           </div>
 

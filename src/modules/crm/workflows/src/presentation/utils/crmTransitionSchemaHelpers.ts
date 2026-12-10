@@ -88,7 +88,12 @@ export function buildTransitionSchema(
         ? z.string().min(1, t("crm.transitionDialog.reopenReasonLabel"))
         : z.string().optional(),
       reason: flags.requiresReasonPrompt
-        ? z.string().min(1, t("crm.transitionDialog.reasonLabel"))
+        ? z.string().trim().min(
+            5,
+            t("crm.transitionDialog.reasonMinLengthError", {
+              defaultValue: "Please provide a transition comment of at least 5 characters.",
+            }),
+          )
         : z.string().optional(),
       auditNote: z.string().optional(),
       convertDealTitle: flags.isLeadConvert
@@ -220,8 +225,8 @@ export function buildTransitionSubmitPayload(args: {
     competitorName: data.competitorName || undefined,
     disqualificationReasonCode: data.disqualificationReasonCode || undefined,
     reopenReason: data.reopenReason || undefined,
-    reason: data.reason || data.reopenReason || undefined,
-    auditNote: data.auditNote || undefined,
+    reason: data.reason?.trim() || data.reopenReason?.trim() || data.closeNotes?.trim() || undefined,
+    auditNote: data.auditNote?.trim() || data.reason?.trim() || data.closeNotes?.trim() || undefined,
     convertDealTitle: data.convertDealTitle || undefined,
     solutionFitConfirmed: flags.needsSolutionFit ? Boolean(data.solutionFitConfirmed) : undefined,
     primaryContactRole:

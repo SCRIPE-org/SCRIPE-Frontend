@@ -13,6 +13,7 @@ export const CRM_PERMISSIONS = {
   LEADS_CREATE: "crm.leads.create",
   LEADS_UPDATE: "crm.leads.update",
   LEADS_QUALIFY: "crm.leads.qualify",
+  LEADS_TRIAGE_UNASSIGNED: "crm.leads.triage_unassigned",
   LEADS_VIEW: "crm.leads.view",
   LEADS_IMPORT: "crm.leads.import",
   LEADS_EXPORT: "crm.leads.export",
@@ -59,14 +60,17 @@ export const CRM_PERMISSIONS = {
   // ── Communications (1) ─────────────────────────────────────────
   COMMUNICATIONS_SEND: "crm.communications.send",
 
-  // ── Pipelines (2) ──────────────────────────────────────────────
+  // ── Pipelines (3) ──────────────────────────────────────────────
   PIPELINES_READ: "crm.pipelines.read",
   PIPELINES_MANAGE: "crm.pipelines.manage",
+  PIPELINES_RESTRICTED_OVERRIDE: "crm.pipelines.restricted.override",
 
-  // ── Settings & Decoupled Pipeline/Workflow Roles (3) ───────────
+  // ── Settings, Grants, Approvals & Decoupled Pipeline Roles ─────
   SETTINGS_MANAGE: "crm.settings.manage",
   WORKFLOW_ROLES_MANAGE: "crm.workflow_roles.manage",
-  ROLES_MANAGE_SCOPED: "crm.roles.manage_scoped",
+  GRANTS_MANAGE: "crm.grants.manage",
+  APPROVALS_DECIDE: "crm.approvals.decide",
+  FULFILLMENT_REQUEST: "crm.fulfillment.request",
 
   // ── Reports (2) ────────────────────────────────────────────────
   REPORTS_READ: "crm.reports.read",

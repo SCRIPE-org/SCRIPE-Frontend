@@ -136,7 +136,7 @@ export function useTenantContextSwitcher(options?: UseTenantContextSwitcherOptio
   const { activeTenantId, activeTenantName, isImpersonating } = useAdminContext();
   const isAuthenticated = useAppStore((s) => s.isAuthenticated);
   const hasHydrated = useAppStore((s) => s._hasHydrated);
-  const userId = useAppStore((s) => s.user?.id ?? s.user?.username ?? "");
+  const principalCacheKey = useAppStore((s) => s.user?.username || s.user?.id || "");
   const pathname = usePathname();
   const queryClient = useQueryClient();
 
@@ -151,7 +151,7 @@ export function useTenantContextSwitcher(options?: UseTenantContextSwitcherOptio
   const queriesEnabled = Boolean(isAuthenticated && hasHydrated && enabled && canSwitchContext);
 
   const switchableQuery = useQuery<SwitchableTenantCandidate[]>({
-    queryKey: ["tenant-context", "switchable", userId],
+    queryKey: ["tenant-context", "switchable", principalCacheKey],
     enabled: queriesEnabled && canDrillDown,
     retry: false,
     staleTime: 60_000,
@@ -196,7 +196,7 @@ export function useTenantContextSwitcher(options?: UseTenantContextSwitcherOptio
   });
 
   const membershipsQuery = useQuery<SwitchableTenantCandidate[]>({
-    queryKey: ["tenant-context", "memberships", userId],
+    queryKey: ["tenant-context", "memberships", principalCacheKey],
     enabled: queriesEnabled && canSwitchMembership,
     retry: false,
     staleTime: 60_000,

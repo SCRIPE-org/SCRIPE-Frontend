@@ -188,6 +188,9 @@ export interface LeadsFilterParams {
   pageSize?: number;
   search?: string;
   status?: LeadStatus;
+  scope?: string;
+  ownerUserId?: string;
+  ownerTeamId?: string;
   sortBy?: string;
   sortDirection?: "asc" | "desc";
 }

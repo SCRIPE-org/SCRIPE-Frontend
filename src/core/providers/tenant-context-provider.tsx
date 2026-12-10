@@ -19,6 +19,7 @@ import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useAppStore } from "@core/store/useAppStore";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { broadcastTenantContext } from "@core/services/api-factory";
+import { subscribeTenantContextRejected } from "@core/services/tenant-context-reset";
 import { clearAllDataExchangeCaches } from "@core/data-exchange/data/repositories/DataExchangeRepository";
 import { useDataExchangeJobsStore } from "@core/data-exchange/presentation/store/useDataExchangeJobsStore";
 import {
@@ -267,6 +268,27 @@ export function TenantContextProvider({ children }: TenantContextProviderProps) 
     apiService.setTenantContext(currentTenantId);
     broadcastTenantContext(currentTenantId);
   }, [currentTenantId, apiService]);
+
+  // React to 403 TENANT_CONTEXT_* / TENANT_ISOLATION_VIOLATION rejections from any API client
+  useEffect(() => {
+    return subscribeTenantContextRejected(() => {
+      apiService.setTenantContext(null);
+      broadcastTenantContext(null);
+      clearNavigationCaches();
+      useNavigationStore.getState().reset();
+      clearAllDataExchangeCaches();
+      useDataExchangeJobsStore.getState().reset();
+      invalidateAuthorizationCaches(queryClient, {
+        tenantId: null,
+        purgeSensitiveCaches: true,
+      });
+      queryClient.invalidateQueries();
+      queueMicrotask(() => {
+        setCurrentTenant(null);
+        setBreadcrumbs([]);
+      });
+    });
+  }, [apiService, queryClient]);
 
   const applyTenantState = useCallback(
     (

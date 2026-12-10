@@ -2,7 +2,9 @@ import type {
   BookingHoldResult,
   BookingBusinessIntent,
   ChangeReservationResourceInput,
+  ConfirmBookingOptions,
   ConfirmBookingResult,
+  ConfirmExternalSettlementInput,
   CreateBookingDraftInput,
   ReservationDetails,
   ReservationLifecycleResult,
@@ -70,9 +72,19 @@ export class BookingRepository implements IBookingRepository {
   confirm(
     reservationId: string,
     idempotencyKey: string,
-    priceQuoteId: string,
+    priceQuoteIdOrOptions?: string | ConfirmBookingOptions,
   ): Promise<ConfirmBookingResult> {
-    return this.service.confirm(reservationId, idempotencyKey, priceQuoteId);
+    return this.service.confirm(reservationId, idempotencyKey, priceQuoteIdOrOptions);
+  }
+
+  /**
+   * Explicitly confirms external settlement for an externally settled reservation.
+   */
+  confirmExternalSettlement(
+    reservationId: string,
+    input: ConfirmExternalSettlementInput,
+  ): Promise<ReservationDetails> {
+    return this.service.confirmExternalSettlement(reservationId, input);
   }
 
   /**

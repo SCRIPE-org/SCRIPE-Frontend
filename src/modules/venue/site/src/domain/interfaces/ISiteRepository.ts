@@ -10,6 +10,13 @@ export interface PagedSiteResult {
   totalPages: number;
 }
 
+/** Normalized branch option shown in Venue Site assignment selectors. */
+export interface SiteBranchOption {
+  id: string;
+  name: string;
+  code?: string | null;
+}
+
 /**
  * Documentation for module export
  */
@@ -19,4 +26,5 @@ export interface ISiteRepository {
   create(payload: CreateSitePayload): Promise<string>;
   update(id: string, payload: UpdateSitePayload): Promise<void>;
   delete(id: string): Promise<void>;
+  listBranches?(): Promise<SiteBranchOption[]>;
 }

@@ -9,7 +9,26 @@ export type EnrollmentStatus =
   | "Cancelled"
   | "Withdrawn";
 
-export type BillingStatus = "Unbilled" | "Invoiced" | "Paid" | "Overdue" | "Waived";
+export type BillingStatus =
+  | "Unbilled"
+  | "Invoiced"
+  | "Paid"
+  | "Overdue"
+  | "Waived"
+  | "FinanceUnavailable"
+  | "PendingExternalReference"
+  | "ExternallyConfirmed"
+  | "FreeNonCommercial";
+
+export type EnrollmentSettlementMode =
+  | "NativeFinance"
+  | "ExternalSettlement"
+  | "FreeNonCommercial";
+
+export type EnrollmentExternalSettlementStatus =
+  | "NotApplicable"
+  | "PendingExternalReference"
+  | "ExternallyConfirmed";
 
 export interface AcademyEnrollment {
   id: string;
@@ -33,6 +52,10 @@ export interface AcademyEnrollment {
   athleteExactAge?: number | null;
   athleteCompetitionAge?: number | null;
   isAgeOverride?: boolean;
+  settlementMode?: EnrollmentSettlementMode;
+  externalSettlementStatus?: EnrollmentExternalSettlementStatus;
+  externalSettlementReference?: string | null;
+  externalSettlementConfirmedAtUtc?: string | null;
 }
 
 export interface CreateEnrollmentPayload {
@@ -44,10 +67,17 @@ export interface CreateEnrollmentPayload {
   priceCurrency?: string;
   notes?: string | null;
   ageOverrideJustification?: string | null;
+  settlementMode?: EnrollmentSettlementMode | null;
+  externalSettlementReference?: string | null;
 }
 
 export interface FinanceHandoffPayload {
   payerPartyId?: string | null;
+  notes?: string | null;
+}
+
+export interface ConfirmEnrollmentExternalSettlementPayload {
+  externalSettlementReference: string;
   notes?: string | null;
 }
 

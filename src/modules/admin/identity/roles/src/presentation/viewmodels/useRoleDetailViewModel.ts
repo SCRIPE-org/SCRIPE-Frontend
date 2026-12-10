@@ -20,6 +20,7 @@ import { appLogger } from "@core/common/logger";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermission } from "@core/hooks/use-permission";
+import { useActiveTenantIdSafe } from "@core/hooks/use-active-tenant-scope";
 import { useAppStore } from "@core/store/useAppStore";
 import { isSudoCancelledError } from "@core/store/useSudoStore";
 import { useOptionalNavigation } from "@core/providers/navigation-provider";
@@ -40,6 +41,7 @@ import type { RoleWorkspaceStartPagesCardProps } from "../components/RoleWorkspa
 import { useRoleWorkspaceEntriesViewModel } from "./useRoleWorkspaceEntriesViewModel";
 import {
   extractRolePermissionAssignment,
+  normalizeRolePermissionRecordScope,
   normalizeRolePermissionScope,
 } from "../../domain/utils/permission-assignment-utils";
 
@@ -118,7 +120,8 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
   const { roleRepository } = identityContainer;
 
   const user = useAppStore((s) => s.user);
-  const userTenantId = user?.tenantId ?? null;
+  const userTenantId = useActiveTenantIdSafe();
+  const scopeKey = userTenantId ?? "platform";
   const isPlatformSuperAdmin = isPlatformSuperAdminUser(user);
   const canViewTenants = usePermission(SYSTEM_PERMISSIONS.TENANTS_VIEW);
   const canManagePermissions = usePermission(SYSTEM_PERMISSIONS.ROLES_MANAGE_PERMISSIONS);
@@ -150,7 +153,7 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
 
   // === QUERIES ===
   const { data: role, isLoading: roleLoading } = useQuery<Role>({
-    queryKey: ["role", roleId],
+    queryKey: ["role", roleId, scopeKey],
     queryFn: () => roleRepository.getById(roleId),
     enabled: !!roleId,
     staleTime: 0,
@@ -164,7 +167,7 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
     isError: rolePermissionsError,
     dataUpdatedAt: rolePermissionsUpdatedAt,
   } = useQuery<any[]>({
-    queryKey: ["rolePermissions", roleId],
+    queryKey: ["rolePermissions", roleId, scopeKey],
     queryFn: () => roleRepository.getRolePermissions(roleId),
     enabled: !!roleId,
     staleTime: 0,
@@ -260,7 +263,7 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
 
   // ── Blast Radius: Count of Admins holding this role ──
   const { data: adminCount = 0 } = useQuery({
-    queryKey: ["role-admin-count", roleId],
+    queryKey: ["role-admin-count", roleId, scopeKey],
     queryFn: () => (roleId ? roleRepository.getAdminCount(roleId) : 0),
     enabled: !!roleId,
   });
@@ -356,6 +359,7 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
         const permissionsPayload: Array<{
           permissionId: string;
           scopeOverride: string | null;
+          recordScope: string | null;
           restrictedFields: string[];
         }> = [];
 
@@ -367,9 +371,12 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
           }
           const normalizedScope =
             normalizeRolePermissionScope(assignment.scopeOverride, allowAllTenants) ?? null;
+          const normalizedRecordScope =
+            normalizeRolePermissionRecordScope(assignment.recordScope) ?? null;
           permissionsPayload.push({
             permissionId: id,
             scopeOverride: normalizedScope,
+            recordScope: normalizedRecordScope,
             restrictedFields: assignment.restrictedFields ?? [],
           });
         }
@@ -503,6 +510,7 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
         next.set(code, {
           ...assignment,
           scopeOverride: normalizeRolePermissionScope(assignment.scopeOverride, allowAllTenants),
+          recordScope: normalizeRolePermissionRecordScope(assignment.recordScope),
         });
         return next;
       });

@@ -8,6 +8,7 @@ import { mapPasswordPolicyDto } from "@core/common/password-policy";
 import type {
   AccountPrincipalContext,
   AvailableSsoProvider,
+  ClubMembershipSummary,
   SecurityPostureCheckItem,
   SovereignAccountContext,
   SovereignAccountFeatureFlags,
@@ -17,6 +18,18 @@ import type {
 } from "../../domain/entities/SovereignAccountEntities";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+
+interface RawAccountMembershipDto {
+  tenantId?: string | null;
+  tenantName?: string | null;
+  clubName?: string | null;
+  editionName?: string | null;
+  branchName?: string | null;
+  roleTitle?: string | null;
+  roleName?: string | null;
+  status?: string | null;
+  isPrimary?: boolean | null;
+}
 
 function mapFeatureFlags(raw: any): SovereignAccountFeatureFlags {
   const flags = raw && typeof raw === "object" ? raw : {};
@@ -82,7 +95,12 @@ export function mapAccountContext(raw: any): SovereignAccountContext {
       raw.fullName ?? (`${p.firstName ?? ""} ${p.lastName ?? ""}`.trim() || p.username || ""),
     email: p.email ?? raw.email ?? null,
     staffCode: p.staffCode ?? raw.staffCode ?? "",
-    clubAffiliation: p.clubAffiliation ?? raw.clubAffiliation ?? "",
+    clubAffiliation:
+      p.organizationAffiliation ??
+      p.clubAffiliation ??
+      raw.organizationAffiliation ??
+      raw.clubAffiliation ??
+      "",
     activeBranchName: hud.activeBranchName ?? p.activeBranchName ?? raw.activeBranchName ?? "",
     editionName: hud.activeEditionName ?? raw.editionName ?? p.editionName ?? "",
     isAvailableForOperations:
@@ -107,6 +125,11 @@ export function mapAccountContext(raw: any): SovereignAccountContext {
  * Maps `/v1/account/dossier` payload into `SovereignDossierSlice`.
  */
 export function mapDossierSlice(raw: any): SovereignDossierSlice {
+  const rawMemberships: RawAccountMembershipDto[] = Array.isArray(raw.organizationMemberships)
+    ? raw.organizationMemberships
+    : Array.isArray(raw.clubMemberships)
+      ? raw.clubMemberships
+      : [];
   return {
     id: String(raw.adminId ?? raw.id ?? ""),
     username: raw.username ?? "",
@@ -118,19 +141,21 @@ export function mapDossierSlice(raw: any): SovereignDossierSlice {
     profileImageUrl: raw.profileImageUrl ?? null,
     staffCode: raw.staffCode ?? null,
     bio: raw.bio ?? null,
-    clubAffiliation: raw.clubAffiliation ?? null,
+    clubAffiliation: raw.organizationAffiliation ?? raw.clubAffiliation ?? null,
     activeBranchName: raw.activeBranchName ?? null,
     editionName: raw.editionName ?? null,
     isAvailableForOperations: Boolean(raw.isAvailableForOperations ?? true),
     securityScore: Number(raw.securityScore ?? 0),
-    clubMemberships: (raw.clubMemberships ?? []).map((m: any) => ({
-      tenantId: String(m.tenantId ?? ""),
-      clubName: m.tenantName ?? m.clubName ?? "",
-      branchName: m.editionName ?? m.branchName ?? "",
-      roleTitle: m.roleTitle ?? m.roleName ?? "",
-      status: m.status ?? "Active",
-      isPrimary: Boolean(m.isPrimary),
-    })),
+    clubMemberships: rawMemberships.map(
+      (m: RawAccountMembershipDto): ClubMembershipSummary => ({
+        tenantId: String(m.tenantId ?? ""),
+        clubName: m.tenantName ?? m.clubName ?? "",
+        branchName: m.editionName ?? m.branchName ?? "",
+        roleTitle: m.roleTitle ?? m.roleName ?? "",
+        status: m.status ?? "Active",
+        isPrimary: Boolean(m.isPrimary),
+      }),
+    ),
     customFields: (raw.customFields ?? []).map((cf: any) => ({
       key: cf.key ?? "",
       labelEn: cf.labelEn ?? cf.key ?? "",

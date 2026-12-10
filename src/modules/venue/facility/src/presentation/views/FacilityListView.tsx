@@ -170,7 +170,7 @@ export const FacilityListView = React.memo(function FacilityListView() {
     deleteService: (id: string) => vm.deleteItem(id),
     getActions: (_vmInstance, tFn, handleDeleteFn): CrudAction<Facility>[] => [
       {
-        label: tFn("facility.actions.viewCourts", { defaultValue: "Courts & Spaces" }),
+        label: tFn("facility.actions.viewCourts", { defaultValue: "Resources & Spaces" }),
         onClick: (item: Facility) =>
           router.push(`/venue/resources?facilityId=${encodeURIComponent(item.id)}`),
         variant: "ghost" as const,

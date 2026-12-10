@@ -46,9 +46,13 @@ export type CrmSettingsTabKey =
   | "quotes-approvals"
   | "numbering-handoffs";
 
-/** Stage option metadata passed to `CrmCustomFieldsStudioCard`. */
+/** Stage and pipeline metadata passed to CRM Settings domain cards. */
 export interface CrmCustomFieldWorkflowSummary {
   id: string;
+  code?: string;
+  name?: string;
+  nameEn?: string;
+  nameAr?: string | null;
   entityType?: "deal" | "lead";
   stages?: Array<{ stageKey: string; labelEn: string; labelAr?: string | null; category?: string }>;
 }
@@ -224,10 +228,15 @@ export function useCrmSettingsViewModel() {
         setSaveBanner(null);
         const rawMsg = err instanceof Error ? err.message : "";
         const isConflict = rawMsg.includes("409") || rawMsg.toLowerCase().includes("conflict");
+        const isSportsDisabled =
+          rawMsg.includes("crm.sportsCapabilityDisabled") ||
+          rawMsg.toLowerCase().includes("sportscore");
         setErrorBanner(
           isConflict
             ? t("crm.settings.saveConflictMessage")
-            : rawMsg || t("crm.settings.saveFailedTitle"),
+            : isSportsDisabled
+              ? t("crm.settings.sportsCapabilityDisabledError")
+              : rawMsg || t("crm.settings.saveFailedTitle"),
         );
       },
     },

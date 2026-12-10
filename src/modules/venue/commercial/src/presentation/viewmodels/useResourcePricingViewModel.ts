@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigationFeatureEnabled } from "@core/navigation";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { getVenueContainer } from "@modules/venue/di";
 import type { SchedulableResource } from "@modules/venue";
 import type {
@@ -38,10 +40,20 @@ export interface ResourcePricingViewModelMessages {
  */
 export function useResourcePricingViewModel({
   messages,
+  venueEnabled: venueEnabledOverride,
 }: {
   messages: ResourcePricingViewModelMessages;
+  venueEnabled?: boolean;
 }) {
   const { schedulableResourceRepository, commercialPricingRepository } = getVenueContainer();
+  const currentTenantId = useCurrentTenantId();
+  const navVenueEnabled = useNavigationFeatureEnabled({
+    workspaceKey: "venue",
+    featureFlag: "Venue.Enabled",
+    routePrefixes: ["/venue/resources"],
+    fallbackWhenUnloadedAndUnauthenticated: true,
+  });
+  const venueEnabled = venueEnabledOverride ?? navVenueEnabled;
   const [resources, setResources] = useState<SchedulableResource[]>([]);
   const [taxCategories, setTaxCategories] = useState<TaxCategory[]>([]);
   const [selectedResourceId, setSelectedResourceId] = useState("");
@@ -72,6 +84,15 @@ export function useResourcePricingViewModel({
     setLoading(true);
     setError(null);
     try {
+      if (!venueEnabled) {
+        const taxes = await commercialPricingRepository.getTaxCategories();
+        setResources([]);
+        setSelectedResourceId("");
+        setConfiguration(null);
+        setTaxCategories(taxes);
+        return;
+      }
+
       const [page, taxes] = await Promise.all([
         schedulableResourceRepository.getAll({ page: 1, pageSize: 100 }),
         commercialPricingRepository.getTaxCategories(),
@@ -87,7 +108,7 @@ export function useResourcePricingViewModel({
     } finally {
       setLoading(false);
     }
-  }, [commercialPricingRepository, messages.fallbackError, schedulableResourceRepository]);
+  }, [commercialPricingRepository, messages.fallbackError, schedulableResourceRepository, venueEnabled]);
 
   const loadConfiguration = useCallback(
     async (resourceId: string) => {
@@ -121,7 +142,7 @@ export function useResourcePricingViewModel({
     void Promise.resolve().then(() => {
       void loadResources();
     });
-  }, [loadResources]);
+  }, [loadResources, currentTenantId]);
   useEffect(() => {
     void Promise.resolve().then(() => {
       void loadConfiguration(selectedResourceId);
@@ -261,6 +282,7 @@ export function useResourcePricingViewModel({
   }, [commercialPricingRepository, messages, newTaxCode, newTaxInclusive, newTaxName, newTaxRate]);
 
   return {
+    venueEnabled,
     resources,
     resourceOptions,
     taxCategories,

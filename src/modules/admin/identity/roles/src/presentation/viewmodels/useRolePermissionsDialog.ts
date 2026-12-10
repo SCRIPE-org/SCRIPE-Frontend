@@ -23,6 +23,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
+import { useActiveTenantIdSafe } from "@core/hooks/use-active-tenant-scope";
 import { useAppStore } from "@core/store/useAppStore";
 import { isSudoCancelledError } from "@core/store/useSudoStore";
 import { useOptionalNavigation } from "@core/providers/navigation-provider";
@@ -37,6 +38,7 @@ import { qk } from "@core/common/query-keys";
 import {
   diffPermissionAssignmentSnapshots,
   extractRolePermissionAssignment,
+  normalizeRolePermissionRecordScope,
   normalizeRolePermissionScope,
   snapshotPermissionAssignments,
   type PermissionAssignmentSnapshot,
@@ -123,7 +125,7 @@ export function useRolePermissionsDialog({
   const queryClient = useQueryClient();
   const nav = useOptionalNavigation();
   const user = useAppStore((s) => s.user);
-  const userTenantId = user?.tenantId ?? null;
+  const userTenantId = useActiveTenantIdSafe();
   const isPlatformSuperAdmin = isPlatformSuperAdminUser(user);
   const canViewTenants = usePermission(SYSTEM_PERMISSIONS.TENANTS_VIEW);
   const canManagePermissions = usePermission(SYSTEM_PERMISSIONS.ROLES_MANAGE_PERMISSIONS);
@@ -168,6 +170,7 @@ export function useRolePermissionsDialog({
   // ── Effective Tenant Scope Resolution ──
   // If tenantId was explicitly passed, use it; otherwise fall back to role's tenantId.
   const effectiveTenantId = tenantId || roleTenantId || null;
+  const dialogScopeKey = effectiveTenantId || userTenantId || "platform";
   const isTenantRole = Boolean(effectiveTenantId || userTenantId);
   const allowAllTenants = !isTenantRole;
   const useCrossTenantEndpoint = Boolean(
@@ -218,7 +221,7 @@ export function useRolePermissionsDialog({
 
   // ── Fetch role's current permissions ──
   const { data: rolePermissions = [], isLoading: loadingRole } = useQuery({
-    queryKey: ["role-permissions", roleId],
+    queryKey: ["role-permissions", roleId, dialogScopeKey],
     queryFn: async () => {
       if (!roleId) return [];
       return identityContainer.roleRepository.getRolePermissions(roleId);
@@ -228,7 +231,7 @@ export function useRolePermissionsDialog({
 
   // ── Blast Radius: Count of Admins holding this role ──
   const { data: adminCount = 0 } = useQuery({
-    queryKey: ["role-admin-count", roleId],
+    queryKey: ["role-admin-count", roleId, dialogScopeKey],
     queryFn: () => (roleId ? identityContainer.roleRepository.getAdminCount(roleId) : 0),
     enabled: open && !!roleId,
   });
@@ -298,6 +301,7 @@ export function useRolePermissionsDialog({
       const permissions: Array<{
         permissionId: string;
         scopeOverride: string | null;
+        recordScope: string | null;
         restrictedFields: string[];
       }> = [];
 
@@ -310,6 +314,7 @@ export function useRolePermissionsDialog({
         permissions.push({
           permissionId: permId,
           scopeOverride: normalizeRolePermissionScope(a.scopeOverride, allowAllTenants) ?? null,
+          recordScope: normalizeRolePermissionRecordScope(a.recordScope) ?? null,
           restrictedFields: a.restrictedFields ?? [],
         });
       }
@@ -386,6 +391,7 @@ export function useRolePermissionsDialog({
       next.set(code, {
         ...assignment,
         scopeOverride: normalizeRolePermissionScope(assignment.scopeOverride, allowAllTenants),
+        recordScope: normalizeRolePermissionRecordScope(assignment.recordScope),
       });
       return next;
     });

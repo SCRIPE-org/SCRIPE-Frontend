@@ -225,6 +225,46 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
     menuRouteKey: "/communication/templates",
   },
 
+  // Catalog & Pricing (Sovereign Commercial Workspace — Tenant Context Required)
+  {
+    pattern: "/catalog-pricing",
+    binding: "menu_bound",
+    menuRouteKey: "/catalog-pricing",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/catalog-pricing/offerings",
+    binding: "menu_bound",
+    menuRouteKey: "/catalog-pricing/offerings",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/catalog-pricing/quotes",
+    binding: "menu_bound",
+    menuRouteKey: "/catalog-pricing/quotes",
+    requiresTenantContext: true,
+  },
+
+  // Finance (Sovereign Finance Workspace — Tenant Context Required)
+  {
+    pattern: "/finance",
+    binding: "menu_bound",
+    menuRouteKey: "/finance",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/finance/receivables",
+    binding: "menu_bound",
+    menuRouteKey: "/finance/receivables",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/finance/payments",
+    binding: "menu_bound",
+    menuRouteKey: "/finance/payments",
+    requiresTenantContext: true,
+  },
+
   // Compliance
   { pattern: "/compliance", binding: "menu_bound", menuRouteKey: "/compliance" },
   { pattern: "/compliance/consent", binding: "menu_bound", menuRouteKey: "/compliance/consent" },
@@ -253,19 +293,84 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
   },
 
   // CRM
-  { pattern: "/crm", binding: "menu_bound", menuRouteKey: "/crm" },
-  { pattern: "/crm/accounts", binding: "menu_bound", menuRouteKey: "/crm/accounts" },
-  { pattern: "/crm/accounts/[id]", binding: "menu_bound", menuRouteKey: "/crm/accounts" },
-  { pattern: "/crm/activities", binding: "menu_bound", menuRouteKey: "/crm/activities" },
-  { pattern: "/crm/contacts", binding: "menu_bound", menuRouteKey: "/crm/contacts" },
-  { pattern: "/crm/contacts/[id]", binding: "menu_bound", menuRouteKey: "/crm/contacts" },
-  { pattern: "/crm/leads", binding: "menu_bound", menuRouteKey: "/crm/leads" },
-  { pattern: "/crm/leads/[id]", binding: "menu_bound", menuRouteKey: "/crm/leads" },
-  { pattern: "/crm/opportunities", binding: "menu_bound", menuRouteKey: "/crm/opportunities" },
-  { pattern: "/crm/opportunities/[id]", binding: "menu_bound", menuRouteKey: "/crm/opportunities" },
-  { pattern: "/crm/pipelines", binding: "menu_bound", menuRouteKey: "/crm/pipelines" },
-  { pattern: "/crm/reports", binding: "menu_bound", menuRouteKey: "/crm/reports" },
-  { pattern: "/crm/settings", binding: "menu_bound", menuRouteKey: "/crm/settings" },
+  {
+    pattern: "/crm",
+    binding: "menu_bound",
+    menuRouteKey: "/crm",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/crm/accounts",
+    binding: "menu_bound",
+    menuRouteKey: "/crm/accounts",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/crm/accounts/[id]",
+    binding: "menu_bound",
+    menuRouteKey: "/crm/accounts",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/crm/activities",
+    binding: "menu_bound",
+    menuRouteKey: "/crm/activities",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/crm/contacts",
+    binding: "menu_bound",
+    menuRouteKey: "/crm/contacts",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/crm/contacts/[id]",
+    binding: "menu_bound",
+    menuRouteKey: "/crm/contacts",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/crm/leads",
+    binding: "menu_bound",
+    menuRouteKey: "/crm/leads",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/crm/leads/[id]",
+    binding: "menu_bound",
+    menuRouteKey: "/crm/leads",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/crm/opportunities",
+    binding: "menu_bound",
+    menuRouteKey: "/crm/opportunities",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/crm/opportunities/[id]",
+    binding: "menu_bound",
+    menuRouteKey: "/crm/opportunities",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/crm/pipelines",
+    binding: "menu_bound",
+    menuRouteKey: "/crm/pipelines",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/crm/reports",
+    binding: "menu_bound",
+    menuRouteKey: "/crm/reports",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/crm/settings",
+    binding: "menu_bound",
+    menuRouteKey: "/crm/settings",
+    requiresTenantContext: true,
+  },
 
   // Custom Fields
   { pattern: "/custom-fields", binding: "menu_bound", menuRouteKey: "/custom-fields" },
@@ -781,33 +886,96 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
   },
 
   // Venue Operations
-  { pattern: "/venue", binding: "menu_bound", menuRouteKey: "/venue" },
-  { pattern: "/venue/attention", binding: "menu_bound", menuRouteKey: "/venue/attention" },
-  { pattern: "/venue/bookings/new", binding: "menu_bound", menuRouteKey: "/venue/bookings/new" },
+  {
+    pattern: "/venue",
+    binding: "menu_bound",
+    menuRouteKey: "/venue",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/venue/attention",
+    binding: "menu_bound",
+    menuRouteKey: "/venue/attention",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/venue/bookings/new",
+    binding: "menu_bound",
+    menuRouteKey: "/venue/bookings/new",
+    requiresTenantContext: true,
+  },
   {
     pattern: "/venue/bookings/[reservationId]",
     binding: "menu_bound",
     menuRouteKey: "/venue/calendar",
+    requiresTenantContext: true,
   },
-  { pattern: "/venue/calendar", binding: "menu_bound", menuRouteKey: "/venue/calendar" },
-  { pattern: "/venue/customers", binding: "menu_bound", menuRouteKey: "/venue/customers" },
-  { pattern: "/venue/facilities", binding: "menu_bound", menuRouteKey: "/venue/facilities" },
-  { pattern: "/venue/money", binding: "menu_bound", menuRouteKey: "/venue/money" },
+  {
+    pattern: "/venue/calendar",
+    binding: "menu_bound",
+    menuRouteKey: "/venue/calendar",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/venue/customers",
+    binding: "menu_bound",
+    menuRouteKey: "/venue/customers",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/venue/facilities",
+    binding: "menu_bound",
+    menuRouteKey: "/venue/facilities",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/venue/money",
+    binding: "menu_bound",
+    menuRouteKey: "/venue/money",
+    requiresTenantContext: true,
+  },
   {
     pattern: "/venue/money/payments",
     binding: "menu_bound",
     menuRouteKey: "/venue/money/payments",
+    requiresTenantContext: true,
   },
   {
     pattern: "/venue/money/receivables",
     binding: "menu_bound",
     menuRouteKey: "/venue/money/receivables",
+    requiresTenantContext: true,
   },
-  { pattern: "/venue/pricing", binding: "menu_bound", menuRouteKey: "/venue/pricing" },
-  { pattern: "/venue/reports", binding: "menu_bound", menuRouteKey: "/venue/reports" },
-  { pattern: "/venue/resources", binding: "menu_bound", menuRouteKey: "/venue/resources" },
-  { pattern: "/venue/resources/[id]", binding: "menu_bound", menuRouteKey: "/venue/resources" },
-  { pattern: "/venue/settings", binding: "menu_bound", menuRouteKey: "/venue/settings" },
+  {
+    pattern: "/venue/pricing",
+    binding: "menu_bound",
+    menuRouteKey: "/venue/pricing",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/venue/reports",
+    binding: "menu_bound",
+    menuRouteKey: "/venue/reports",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/venue/resources",
+    binding: "menu_bound",
+    menuRouteKey: "/venue/resources",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/venue/resources/[id]",
+    binding: "menu_bound",
+    menuRouteKey: "/venue/resources",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/venue/settings",
+    binding: "menu_bound",
+    menuRouteKey: "/venue/settings",
+    requiresTenantContext: true,
+  },
   // Academy Operations
   {
     pattern: "/academy",

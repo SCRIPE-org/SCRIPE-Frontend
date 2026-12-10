@@ -162,6 +162,25 @@ describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with src/app/**/page.tsx"
     expect(matchAppRoute("/completely-unknown-route-404")).toBeNull();
   });
 
+  it("requires explicit tenant context on every CRM and Venue menu-bound route (ORG-NART-14)", () => {
+    const tenantOnlyEntries = APP_ROUTE_MANIFEST.filter(
+      (entry) =>
+        entry.binding === "menu_bound" &&
+        (entry.pattern === "/crm" ||
+          entry.pattern.startsWith("/crm/") ||
+          entry.pattern === "/venue" ||
+          entry.pattern.startsWith("/venue/")),
+    );
+
+    expect(tenantOnlyEntries.length).toBeGreaterThanOrEqual(25);
+    for (const entry of tenantOnlyEntries) {
+      expect(
+        entry.requiresTenantContext,
+        `Expected requiresTenantContext=true on ${entry.pattern}`,
+      ).toBe(true);
+    }
+  });
+
   it("maintains route and PBAC parity against backend IModuleMenuProvider definitions", () => {
     const backendModulesDir = path.resolve(process.cwd(), "../SCRIPE-Backend/src/Modules");
     if (!fs.existsSync(backendModulesDir)) return;
@@ -197,13 +216,15 @@ describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with src/app/**/page.tsx"
       ).toBe(true);
     }
 
-    // 2. Strict PBAC Resource parity for Venue, HRMS, WorkManagement, CRM, and Academy
+    // 2. Strict PBAC Resource parity for Venue, HRMS, WorkManagement, CRM, Academy, CatalogPricing, and Finance
     const parityCheckedProviders = new Set([
       "VenueMenuProvider.cs",
       "HrmsMenuProvider.cs",
       "WorkManagementMenuProvider.cs",
       "CRMMenuProvider.cs",
       "AcademyMenuProvider.cs",
+      "CatalogPricingMenuProvider.cs",
+      "FinanceMenuProvider.cs",
     ]);
 
     for (const entry of allBackendEntries) {

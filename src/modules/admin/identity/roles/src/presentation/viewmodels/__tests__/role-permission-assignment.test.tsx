@@ -345,11 +345,13 @@ describe("Role permission assignment ViewModels", () => {
           {
             permissionId: "perm-read",
             scopeOverride: "own_tenant",
+            recordScope: null,
             restrictedFields: ["estimatedAmount"],
           },
           {
             permissionId: "perm-create",
             scopeOverride: "own_tenant",
+            recordScope: null,
             restrictedFields: [],
           },
         ],
@@ -493,11 +495,13 @@ describe("Role permission assignment ViewModels", () => {
           {
             permissionId: "perm-create",
             scopeOverride: "own",
+            recordScope: null,
             restrictedFields: ["secretNote"],
           },
           {
             permissionId: "perm-read",
             scopeOverride: null,
+            recordScope: null,
             restrictedFields: [],
           },
         ],

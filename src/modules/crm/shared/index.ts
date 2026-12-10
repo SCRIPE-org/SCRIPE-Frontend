@@ -53,6 +53,12 @@ export {
   type UseCrmEntitySearchViewModelOptions,
 } from "./src/presentation/viewmodels/useCrmEntitySearchViewModel";
 export { useCrmCurrency } from "./src/presentation/viewmodels/useCrmCurrency";
+export { useCrmAccessScope } from "./src/presentation/viewmodels/useCrmAccessScope";
+export {
+  CrmWorkspaceScopeBar,
+  type CrmWorkspaceScopeBarProps,
+  type CrmWorkspaceScopeFilter,
+} from "./src/presentation/components/CrmWorkspaceScopeBar";
 export { useHiddenCustomFieldColumns } from "./src/presentation/utils/useHiddenCustomFieldColumns";
 export { CrmShell, type CrmShellProps } from "./src/presentation/components/CrmShell";
 export { CrmWorkspaceMenuButton } from "./src/presentation/components/CrmWorkspaceMenuButton";
@@ -114,6 +120,7 @@ export type {
   CrmUserPreferencePayload,
   CrmSettingsResponseData,
   CrmGovernanceCatalogData,
+  CrmAccessScopeSummaryData,
   CrmAssigneeLookupItem,
   ICrmSettingsRepository,
 } from "./src/types/crmSharedTypes";

@@ -6,6 +6,7 @@
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { authBroadcast } from "@core/common/broadcast-auth";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useAppStore } from "@core/store/useAppStore";
 import { useSudoStore } from "@core/store/useSudoStore";
@@ -18,9 +19,10 @@ import { ensureSudoElevation } from "../utils/sudoElevation";
 export function useSovereignDossierSlice() {
   const qc = useQueryClient();
   const router = useRouter();
+  const tenantScope = useActiveTenantScopeKey();
   const requireMfaEnrollment = useAppStore((s) => s.requireMfaEnrollment);
   const query = useQuery({
-    queryKey: sovereignAccountKeys.dossier(),
+    queryKey: sovereignAccountKeys.dossier(tenantScope),
     queryFn: () => container.sovereignAccountRepository.getDossier(),
     enabled: !requireMfaEnrollment,
   });
@@ -74,9 +76,10 @@ export function useSovereignDossierSlice() {
 
 /** Queries the shared telemetry HUD and principal context slice. */
 export function useSovereignAccountContextSlice() {
+  const tenantScope = useActiveTenantScopeKey();
   const requireMfaEnrollment = useAppStore((s) => s.requireMfaEnrollment);
   return useQuery({
-    queryKey: sovereignAccountKeys.context(),
+    queryKey: sovereignAccountKeys.context(tenantScope),
     queryFn: () => container.sovereignAccountRepository.getContext(),
     enabled: !requireMfaEnrollment,
   });

@@ -8,12 +8,16 @@ const BILLING_STATUS_VARIANTS: Record<string, BadgeVariant> = {
   CreditBalance: "success",
   PartiallyPaid: "warning",
   PendingFinanceSync: "warning",
+  FinanceUnavailable: "warning",
+  PendingExternalReference: "warning",
+  ExternallyConfirmed: "info",
   Overdue: "destructive",
   Invoiced: "info",
   Issued: "info",
   Unbilled: "outline",
   Draft: "outline",
   Waived: "secondary",
+  FreeNonCommercial: "secondary",
   Voided: "secondary",
 };
 
@@ -28,6 +32,10 @@ const BILLING_STATUS_KEYS: Record<string, string> = {
   Overdue: "academy.feesReceivables.status.overdue",
   Waived: "academy.feesReceivables.status.waived",
   PendingFinanceSync: "academy.feesReceivables.status.pendingFinanceSync",
+  FinanceUnavailable: "academy.feesReceivables.status.financeUnavailable",
+  FreeNonCommercial: "academy.feesReceivables.status.freeNonCommercial",
+  PendingExternalReference: "academy.feesReceivables.status.pendingExternalReference",
+  ExternallyConfirmed: "academy.feesReceivables.status.externallyConfirmed",
   Voided: "academy.feesReceivables.status.voided",
 };
 

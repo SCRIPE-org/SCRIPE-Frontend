@@ -1,22 +1,12 @@
 "use client";
 
 import { ArrowRight, Timer } from "lucide-react";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@core/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@core/ui/sheet";
 import { Button } from "@core/ui/button";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { useI18n } from "@core/providers/i18n-provider";
 import { cn } from "@core/common/utils";
-import {
-  useClickToBookViewModel,
-  type UseClickToBookProps,
-} from "../viewmodels/useClickToBookViewModel";
+import { useClickToBookViewModel, type UseClickToBookProps } from "../viewmodels/useClickToBookViewModel";
 import { BookingStepperHeader } from "./booking-steps/BookingStepperHeader";
 import { BookingContextSummary } from "./booking-steps/BookingContextSummary";
 import { BookingCourtStep } from "./booking-steps/BookingCourtStep";
@@ -56,6 +46,12 @@ export function ClickToBookModal(props: ClickToBookModalProps) {
     amountPaid: vm.amountPaid,
     remainingBalance: vm.remainingBalance,
     canRecordPayment: vm.canRecordPayment,
+    financeEnabled: vm.financeEnabled,
+    catalogPricingEnabled: vm.catalogPricingEnabled,
+    settlementMode: vm.settlementMode,
+    externalSettlementReference: vm.externalSettlementReference,
+    onSettlementModeChange: vm.setSettlementMode,
+    onExternalSettlementReferenceChange: vm.setExternalSettlementReference,
     recordingPaymentManual: vm.recordingPaymentManual,
     onManualRecordPayment: vm.handleManualRecordPayment,
     reservationId: vm.reservationId,
@@ -178,6 +174,7 @@ export function ClickToBookModal(props: ClickToBookModalProps) {
                   quote={vm.quote}
                   quoteLoading={vm.quoteLoading}
                   quoteError={vm.quoteError}
+                  catalogPricingEnabled={vm.catalogPricingEnabled}
                   onRetryQuote={vm.fetchAuthoritativeQuote}
                   canOverridePrice={vm.canOverridePrice}
                   overrideOpen={vm.overrideOpen}
@@ -220,13 +217,9 @@ export function ClickToBookModal(props: ClickToBookModalProps) {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => {
-                  if (vm.step > (vm.isContextual ? 1 : 0)) {
-                    vm.setStep(vm.step - 1);
-                  } else {
-                    onOpenChange(false);
-                  }
-                }}
+                onClick={() =>
+                  vm.step > (vm.isContextual ? 1 : 0) ? vm.setStep(vm.step - 1) : onOpenChange(false)
+                }
                 className="text-xs font-semibold"
               >
                 {vm.step > (vm.isContextual ? 1 : 0)
@@ -239,13 +232,7 @@ export function ClickToBookModal(props: ClickToBookModalProps) {
                   type="button"
                   variant="default"
                   size="sm"
-                  onClick={() => {
-                    if (vm.step === 0) {
-                      void vm.handleStep0Next();
-                    } else {
-                      vm.setStep(vm.step + 1);
-                    }
-                  }}
+                  onClick={() => (vm.step === 0 ? void vm.handleStep0Next() : vm.setStep(vm.step + 1))}
                   loading={vm.step === 0 && vm.step0Checking}
                   disabled={
                     (vm.step === 0 && (vm.step0Checking || !vm.selectedResource)) ||
@@ -272,18 +259,16 @@ export function ClickToBookModal(props: ClickToBookModalProps) {
                   disabled={
                     vm.submitting ||
                     vm.quoteLoading ||
-                    !vm.quote ||
+                    (vm.catalogPricingEnabled && !vm.quote) ||
                     vm.holdExpired ||
                     Boolean(vm.priceChangeNotice) ||
                     !vm.canCreateBooking
                   }
                   className="text-xs font-bold"
                 >
-                  {vm.submitting ? (
-                    <span>{t("operationsCalendar.clickToBook.courtStep.confirming")}</span>
-                  ) : (
-                    t("operationsCalendar.clickToBook.confirm.action")
-                  )}
+                  {vm.submitting
+                    ? t("operationsCalendar.clickToBook.courtStep.confirming")
+                    : t("operationsCalendar.clickToBook.confirm.action")}
                 </Button>
               )}
             </div>

@@ -21,7 +21,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
         "resources.tabs.bookingRules": "Booking Rules",
         "resources.tabs.pricing": "Pricing",
         "resources.tabs.closures": "Closures",
-        "resources.detail.back": "Back to Courts & Spaces",
+        "resources.detail.back": "Back to Resources & Spaces",
         "resources.workingHours.open247": "Open 24 Hours (24/7)",
         "resources.bookingRules.slotDuration": "Slot Duration",
         "resources.pricing.pricePerSlot": "Price per Slot",

@@ -269,7 +269,20 @@ export const ar = {
           "التسعير المعتمد لهذا الملعب قيد التفعيل حالياً. لا يمكن قبول الحجوزات حتى اكتمال التفعيل.",
       },
       payment: {
-        title: "الدفع",
+        title: "الدفع والتسوية",
+        settlementMode: "نمط التسوية",
+        nativeFinance: "المالية الأصلية",
+        externalSettlement: "تسوية خارجية (نقطة بيع / تحويل / نظام خارجي)",
+        freeNonCommercial: "مجاني / غير تجاري",
+        externalReference: "مرجع التسوية الخارجية (اختياري)",
+        externalReferencePlaceholder: "مثال: POS-1042 أو BANK-REF",
+        externalPendingBadge: "بانتظار تأكيد التسوية الخارجية",
+        externalConfirmedBadge: "تمت التسوية خارجياً",
+        freeBadge: "مجاني / غير تجاري",
+        nonQuotedNotice:
+          "كتالوج التسعير معطّل. يمكن التأكيد بنمط مجاني غير تجاري أو تسوية خارجية.",
+        financeDisabledNotice:
+          "وحدة المالية معطّلة لمساحة العمل هذه. تتم التسوية خارج المالية.",
         recordNow: "تسجيل الدفعة الآن",
         payLater: "الدفع لاحقاً",
         payLaterDescription: "سيدفع العميل في مكتب المنشأة قبل موعد الحجز.",

@@ -1,14 +1,21 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ShieldAlert } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { Card } from "@core/ui/card";
-import { CrmShell, CRM_PERMISSIONS, CRM_TAB_ROUTES, type CrmTabId } from "@modules/crm";
+import {
+  CrmShell,
+  CRM_PERMISSIONS,
+  CRM_TAB_ROUTES,
+  type CrmTabId,
+  type CrmWorkflowDefinition,
+} from "@modules/crm";
 import { usePipelineStudioViewModel } from "../viewmodels/usePipelineStudioViewModel";
+import { CrmPipelineAccessDialog } from "../components/studio/CrmPipelineAccessDialog";
 import { CrmWorkflowsDirectorySection } from "../components/studio/CrmWorkflowsDirectorySection";
 import { CrmWorkflowFullscreenStudio } from "../components/studio/CrmWorkflowFullscreenStudio";
 import { CrmWorkflowStudioDialogs } from "../components/studio/CrmWorkflowStudioDialogs";
@@ -31,6 +38,9 @@ export function PipelineManagementView({
   const canReadPipelines = usePermission(CRM_PERMISSIONS.PIPELINES_READ);
   const canManagePipelines = usePermission(CRM_PERMISSIONS.PIPELINES_MANAGE);
   const vm = usePipelineStudioViewModel(defaultOpenStudio);
+  const [accessDialogWorkflowId, setAccessDialogWorkflowId] = useState<string | null>(null);
+  const accessDialogWorkflow: CrmWorkflowDefinition | null =
+    vm.workflows.find((w) => w.id === accessDialogWorkflowId) ?? null;
 
   const handleTabChange = (tab: CrmTabId) => {
     const route = CRM_TAB_ROUTES[tab];
@@ -97,6 +107,7 @@ export function PipelineManagementView({
             onCloneWorkflow={vm.handleCloneWorkflow}
             onActivateWorkflow={vm.handleActivateWorkflow}
             onDeleteWorkflow={vm.handleDeleteWorkflow}
+            onManageAccess={(wf) => setAccessDialogWorkflowId(wf.id)}
           />
         </CrmShell>
       ) : (
@@ -203,6 +214,14 @@ export function PipelineManagementView({
         newWfDescAr={vm.newWfDescAr}
         setNewWfDescAr={vm.setNewWfDescAr}
         onCreateWorkflowSubmit={vm.handleCreateWorkflowSubmit}
+      />
+
+      <CrmPipelineAccessDialog
+        workflow={accessDialogWorkflow}
+        open={Boolean(accessDialogWorkflow)}
+        onOpenChange={(open) => {
+          if (!open) setAccessDialogWorkflowId(null);
+        }}
       />
     </div>
   );

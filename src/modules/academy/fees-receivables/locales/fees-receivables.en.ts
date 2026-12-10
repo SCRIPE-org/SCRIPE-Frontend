@@ -51,6 +51,10 @@ export const en = {
         overdue: "Overdue",
         waived: "Waived",
         pendingFinanceSync: "Pending Finance Sync",
+        financeUnavailable: "Finance Unavailable",
+        freeNonCommercial: "Free / Non-Commercial",
+        pendingExternalReference: "Pending External Ref",
+        externallyConfirmed: "Externally Confirmed",
         voided: "Voided",
       },
       summary: {
@@ -84,6 +88,14 @@ export const en = {
       details: {
         title: "Financial Reconciliation Details",
         invoiceReference: "Finance Invoice Reference",
+        externalSettlementRef: "External Settlement Reference",
+        settlementMode: "Settlement Mode",
+        financeUnavailableNotice:
+          "Native Finance billing is unavailable for this tenant. Balances shown do not represent an active Finance invoice or payment.",
+        externalConfirmedNotice:
+          "Tracked under External Settlement mode. Settlement verification is recorded externally without Finance invoice reconciliation.",
+        freeNonCommercialNotice:
+          "Classified as Free / Non-Commercial. No Finance invoice is required or expected.",
         issuedAt: "Issued Date (UTC)",
         dueAt: "Due Date (UTC)",
         overdueAlert: "This invoice is overdue by {days} days.",

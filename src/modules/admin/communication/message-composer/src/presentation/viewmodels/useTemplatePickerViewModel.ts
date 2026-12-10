@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import type { IEmailRepository } from "../../domain/interfaces/IEmailRepository";
 
 /**
@@ -13,8 +14,9 @@ export interface UseTemplatePickerViewModelParams {
  * Manages TanStack Query hooks, query cache keys, and repository fetch requests.
  */
 export function useTemplatePickerViewModel({ repository }: UseTemplatePickerViewModelParams) {
+  const tenantScope = useActiveTenantScopeKey();
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["email-templates-list"],
+    queryKey: ["email-templates-list", tenantScope],
     queryFn: async () => {
       const result = await repository.getEmailTemplates({ page: 1, pageSize: 100 });
       return result.items.filter((tpl) => tpl.isActive);

@@ -5,6 +5,7 @@
  * edition entitlements/quotas, and SSO/PAT integrations.
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { container } from "@modules/profile/di";
 import { useAppStore } from "@core/store/useAppStore";
 import type {
@@ -17,9 +18,10 @@ import { sovereignAccountKeys } from "../utils/sovereignAccountKeys";
 /** Queries and updates workstation visual and ergonomics preferences. */
 export function useSovereignPreferencesSlice() {
   const qc = useQueryClient();
+  const tenantScope = useActiveTenantScopeKey();
   const requireMfaEnrollment = useAppStore((s) => s.requireMfaEnrollment);
   const query = useQuery({
-    queryKey: sovereignAccountKeys.preferences(),
+    queryKey: sovereignAccountKeys.preferences(tenantScope),
     queryFn: () => container.sovereignAccountRepository.getPreferences(),
     enabled: !requireMfaEnrollment,
   });
@@ -27,10 +29,10 @@ export function useSovereignPreferencesSlice() {
     mutationFn: (data: Partial<SovereignPreferencesSlice>) =>
       container.sovereignAccountRepository.updatePreferences(data),
     onSuccess: (updated) => {
-      qc.setQueryData(sovereignAccountKeys.preferences(), updated);
+      qc.setQueryData(sovereignAccountKeys.preferences(tenantScope), updated);
     },
     onError: (err) => {
-      invalidateOnConcurrencyConflict(qc, sovereignAccountKeys.preferences(), err);
+      invalidateOnConcurrencyConflict(qc, sovereignAccountKeys.preferences(tenantScope), err);
     },
   });
   return { ...query, updateMutation };
@@ -59,9 +61,10 @@ export function useAccountPreferencesSliceViewModel() {
 /** Queries notification routing rules and exposes read/test/delete alert mutations. */
 export function useSovereignNotificationsSlice() {
   const qc = useQueryClient();
+  const tenantScope = useActiveTenantScopeKey();
   const requireMfaEnrollment = useAppStore((s) => s.requireMfaEnrollment);
   const query = useQuery({
-    queryKey: sovereignAccountKeys.notifications(),
+    queryKey: sovereignAccountKeys.notifications(tenantScope),
     queryFn: () => container.sovereignAccountRepository.getNotifications(),
     enabled: !requireMfaEnrollment,
   });
@@ -70,7 +73,7 @@ export function useSovereignNotificationsSlice() {
       container.sovereignAccountRepository.updateNotifications(data),
     onSuccess: () => qc.invalidateQueries({ queryKey: sovereignAccountKeys.notifications() }),
     onError: (err) => {
-      invalidateOnConcurrencyConflict(qc, sovereignAccountKeys.notifications(), err);
+      invalidateOnConcurrencyConflict(qc, sovereignAccountKeys.notifications(tenantScope), err);
     },
   });
   const sendTestMutation = useMutation({
@@ -139,9 +142,10 @@ export function useAccountNotificationsSliceViewModel() {
 /** Queries tenant edition entitlements and submits upgrade or role-access requests. */
 export function useSovereignPlanSlice(options?: { enabled?: boolean }) {
   const qc = useQueryClient();
+  const tenantScope = useActiveTenantScopeKey();
   const requireMfaEnrollment = useAppStore((s) => s.requireMfaEnrollment);
   const query = useQuery({
-    queryKey: sovereignAccountKeys.plan(),
+    queryKey: sovereignAccountKeys.plan(tenantScope),
     queryFn: () => container.sovereignAccountRepository.getPlan(),
     enabled: !requireMfaEnrollment && (options?.enabled ?? true),
   });
@@ -172,9 +176,10 @@ export function useAccountPlanSliceViewModel(options?: { enabled?: boolean }) {
 /** Queries linked SSO providers and personal access tokens with CRUD mutations. */
 export function useSovereignIntegrationsSlice() {
   const qc = useQueryClient();
+  const tenantScope = useActiveTenantScopeKey();
   const requireMfaEnrollment = useAppStore((s) => s.requireMfaEnrollment);
   const query = useQuery({
-    queryKey: sovereignAccountKeys.integrations(),
+    queryKey: sovereignAccountKeys.integrations(tenantScope),
     queryFn: () => container.sovereignAccountRepository.getIntegrations(),
     enabled: !requireMfaEnrollment,
   });
