@@ -108,6 +108,7 @@ export function OpportunityDetailDialogs({
         evalResult={transitionEvalResult}
         onSubmit={handleTransitionSubmit}
         isSubmitting={isSubmitting}
+        submitError={submitError}
       />
     </>
   );

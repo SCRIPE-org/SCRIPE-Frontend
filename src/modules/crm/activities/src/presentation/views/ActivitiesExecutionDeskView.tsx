@@ -20,9 +20,18 @@ import {
   type CrudAction,
   type StatGridItem,
 } from "@core/crud/components/generic-crud-view";
+import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { EmptyState } from "@core/ui/empty-state";
-import { Plus, Activity, CalendarClock, Eye, CheckCircle2, Building2 } from "lucide-react";
+import {
+  AlertCircle,
+  Plus,
+  Activity,
+  CalendarClock,
+  Eye,
+  CheckCircle2,
+  Building2,
+} from "lucide-react";
 import { useActivitiesExecutionDeskViewModel } from "../viewmodels/useActivitiesExecutionDeskViewModel";
 import { useActivitiesCrudColumns } from "../viewmodels/useActivitiesCrudColumns";
 import { ActivitiesToolbar } from "../components/ActivitiesToolbar";
@@ -266,33 +275,56 @@ export function ActivitiesExecutionDeskView() {
           onOwnerTeamIdChange={handleOwnerTeamIdFilterChange}
         />
 
-        <GenericCrudView<CrmActivity>
-          config={crudConfig}
-          columns={columns}
-          viewModel={viewModel}
-          pagination={viewModel.pagination}
-          emptyState={
-            <EmptyState
-              icon={Activity}
-              title={t("crmActivities.empty.title")}
-              description={t("crmActivities.empty.description")}
-              action={
-                canCreateActivity ? (
-                  <Button
-                    type="button"
-                    variant="default"
-                    size="sm"
-                    onClick={() => setIsCreateOpen(true)}
-                    className="h-8 px-3 text-xs font-semibold gap-1.5"
-                  >
-                    <Plus className="size-3.5" />
-                    <span>{t("crmActivities.actions.logActivity")}</span>
-                  </Button>
-                ) : undefined
-              }
-            />
-          }
-        />
+        {activitiesState.stage === "failed" ? (
+          <Alert
+            variant="destructive"
+            data-testid="activities-load-error-alert"
+            className="border-destructive/20 bg-destructive/10"
+          >
+            <AlertCircle className="size-4" />
+            <AlertTitle>{t("crm.errors.loadFailed")}</AlertTitle>
+            <AlertDescription className="mt-2 flex items-center justify-between gap-2 text-xs">
+              <span>{activitiesState.error}</span>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => void refresh()}
+                className="h-7 text-xs shrink-0"
+              >
+                {t("crm.errors.retry")}
+              </Button>
+            </AlertDescription>
+          </Alert>
+        ) : (
+          <GenericCrudView<CrmActivity>
+            config={crudConfig}
+            columns={columns}
+            viewModel={viewModel}
+            pagination={viewModel.pagination}
+            emptyState={
+              <EmptyState
+                icon={Activity}
+                title={t("crmActivities.empty.title")}
+                description={t("crmActivities.empty.description")}
+                action={
+                  canCreateActivity ? (
+                    <Button
+                      type="button"
+                      variant="default"
+                      size="sm"
+                      onClick={() => setIsCreateOpen(true)}
+                      className="h-8 px-3 text-xs font-semibold gap-1.5"
+                    >
+                      <Plus className="size-3.5" />
+                      <span>{t("crmActivities.actions.logActivity")}</span>
+                    </Button>
+                  ) : undefined
+                }
+              />
+            }
+          />
+        )}
 
         <CreateActivityModal
           isOpen={isCreateOpen}

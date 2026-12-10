@@ -58,6 +58,8 @@ export function CrmSettingsView() {
     );
   }
 
+  const showVisibilityCard =
+    vm.selectedSection === "all" || vm.selectedSection === "visibility-defaults";
   const showRolesCard =
     vm.selectedSection === "all" ||
     vm.selectedSection === "pipeline-roles" ||
@@ -107,7 +109,7 @@ export function CrmSettingsView() {
                 size="sm"
                 data-testid="crm-settings-reset-btn"
                 onClick={vm.resetAndPersistDefaults}
-                disabled={vm.isSaving}
+                disabled={vm.isSaving || !vm.isHydrated}
                 className="h-8 text-xs gap-1.5 border-nx-line bg-nx-surface text-nx-ink-2 hover:text-nx-ink"
               >
                 <RotateCcw className="size-3.5" />
@@ -117,7 +119,7 @@ export function CrmSettingsView() {
                 type="button"
                 variant="default"
                 size="sm"
-                disabled={vm.isSaving}
+                disabled={vm.isSaving || !vm.isHydrated}
                 data-testid="crm-settings-save-btn"
                 onClick={() => vm.persistTenantAndUserSettings(t("crm.settings.savedToast"))}
                 className="h-8 text-xs font-bold gap-1.5"
@@ -130,6 +132,33 @@ export function CrmSettingsView() {
             </div>
           }
         />
+
+        {vm.isLoadError && (
+          <Alert
+            variant="destructive"
+            className="border-destructive/40 bg-destructive/10 py-3"
+            data-testid="crm-settings-load-error-banner"
+          >
+            <AlertTriangle className="size-4" />
+            <AlertTitle className="text-xs font-bold">
+              {t("crm.settings.loadFailedTitle")}
+            </AlertTitle>
+            <AlertDescription className="text-xs font-medium flex flex-wrap items-center justify-between gap-2 mt-1">
+              <span>{vm.loadErrorMessage || t("crm.settings.loadFailedMessage")}</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void vm.refetchSettings()}
+                data-testid="crm-settings-retry-btn"
+                className="h-7 text-xs shrink-0"
+              >
+                <RotateCcw className="size-3 me-1.5" />
+                {t("crm.settings.loadFailedRetry")}
+              </Button>
+            </AlertDescription>
+          </Alert>
+        )}
 
         {vm.errorBanner && (
           <Alert
@@ -191,6 +220,9 @@ export function CrmSettingsView() {
               <CrmSettingsSkeleton />
             ) : (
               <>
+                {showVisibilityCard && (
+                  <CrmEntityVisibilityDefaultsCard settings={vm.settings} />
+                )}
                 {showRolesCard && (
                   <CrmRolesAndPrincipalsSettingsCard
                     settings={vm.settings}
@@ -209,10 +241,7 @@ export function CrmSettingsView() {
                   />
                 )}
                 {showGovernanceCard && (
-                  <>
-                    <CrmEntityVisibilityDefaultsCard settings={vm.settings} />
-                    <CrmGovernanceSettingsCard settings={vm.settings} workflows={vm.workflows} />
-                  </>
+                  <CrmGovernanceSettingsCard settings={vm.settings} workflows={vm.workflows} />
                 )}
                 {showCustomFieldsCard && (
                   <CrmCustomFieldsStudioCard

@@ -53,11 +53,13 @@ export function CrmWorkflowTransitionDialog({
   evalResult,
   onSubmit,
   isSubmitting = false,
+  submitError = null,
 }: CrmWorkflowTransitionDialogProps) {
   const { t, language } = useI18n();
   const dir = language === "ar" ? "rtl" : "ltr";
   const { crmCustomFields: storeCustomFields } = useCrmWorkflowGovernanceQuery();
   const { baseCurrency, defaultDealCurrency, autoConvertToBase, convertAmount } = useCrmCurrency();
+  const [localSubmitError, setLocalSubmitError] = useState<string | null>(null);
 
   const availableTransitions = useMemo(
     () =>
@@ -120,11 +122,13 @@ export function CrmWorkflowTransitionDialog({
   useEffect(() => {
     if (!open) {
       lastResetKeyRef.current = "";
+      setLocalSubmitError(null);
       return;
     }
     const nextKey = `${recordId}::${toStageKey}`;
     if (lastResetKeyRef.current !== nextKey) {
       lastResetKeyRef.current = nextKey;
+      setLocalSubmitError(null);
       reset(defaultValues);
     }
   }, [open, recordId, toStageKey, defaultValues, reset]);
@@ -167,6 +171,7 @@ export function CrmWorkflowTransitionDialog({
 
   const handleFormSubmit = async (data: CrmWorkflowTransitionFormData) => {
     if (!record) return;
+    setLocalSubmitError(null);
     const payload = buildTransitionSubmitPayload({
       record,
       toStageKey,
@@ -175,9 +180,16 @@ export function CrmWorkflowTransitionDialog({
       data,
       hasCustomFields: activeCustomFields.length > 0,
     });
-    const success = await onSubmit(payload);
-    if (success !== false) onOpenChange(false);
+    try {
+      const success = await onSubmit(payload);
+      if (success !== false) onOpenChange(false);
+    } catch (err: unknown) {
+      setLocalSubmitError(
+        err instanceof Error ? err.message : t("crm.transitionDialog.submitFailedFallback", { defaultValue: "Stage transition could not be completed." }),
+      );
+    }
   };
+  const visibleSubmitError = localSubmitError || submitError;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -222,6 +234,18 @@ export function CrmWorkflowTransitionDialog({
           noValidate
           className="space-y-4 px-6 pb-6 pt-2 max-h-[75vh] overflow-y-auto"
         >
+          {visibleSubmitError && (
+            <Alert
+              variant="destructive"
+              className="border-destructive/40 bg-destructive/10 py-2.5"
+              data-testid="crm-transition-submit-error"
+            >
+              <AlertCircle className="size-3.5 shrink-0" />
+              <AlertDescription className="text-xs font-medium">
+                {visibleSubmitError}
+              </AlertDescription>
+            </Alert>
+          )}
           <Alert variant="default" className="border-nx-line bg-nx-raised py-2.5">
             <AlertCircle className="size-3.5 text-nx-accent shrink-0" />
             <AlertDescription className="text-[11px] text-nx-ink-2">

@@ -237,9 +237,9 @@ export const en = {
     alwaysUse: "Always use selected currency",
     resetToNative: "Reset to native",
     convertedFrom: "Converted from {{from}}",
-    approximateDisclaimer: "‰ˆ Approximate rates for preview only",
-    liveRates: "œ“ Live rates from server",
-    fallbackRates: "š  Using cached rates (offline)",
+    approximateDisclaimer: "≈ Approximate rates for preview only",
+    liveRates: "✓ Live rates from server",
+    fallbackRates: "⚠ Using cached rates (offline)",
     refreshRates: "Refresh rates",
   },
   role: {
@@ -264,6 +264,8 @@ export const en = {
     recordScopeOperationalUnit: "Assigned Operational Scope",
     recordScopePipelineAll: "Assigned Pipelines Only",
     recordScopeTenantAll: "All Organization Records",
+    recordScopeNotApplicable:
+      "Record-level scope does not apply to this capability; organization boundary controls access.",
     bulkScope: "Apply to All Permissions",
     applyToAll: "Select to apply to all permissions",
     name: "Name",

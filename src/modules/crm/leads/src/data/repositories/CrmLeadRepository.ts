@@ -46,12 +46,21 @@ export class CrmLeadRepository implements ICrmLeadRepository {
     return CrmLeadMapper.toEntity(item).toDto();
   }
 
-  /** Reassigns ownership of a CRM Lead to the specified user or team. */
+  /** Assigns an owner user and optional team to a CRM Lead. */
   async assignOwner(input: AssignLeadOwnerInput): Promise<CrmLead> {
     if (!this.service.assignOwner) {
       return Promise.reject(new Error("Lead owner assignment service not configured"));
     }
     const item = await this.service.assignOwner(input);
+    return CrmLeadMapper.toEntity(item).toDto();
+  }
+
+  /** Claims an unassigned CRM Lead for the authenticated operator. */
+  async claimLead(id: string, expectedRowVersion?: string): Promise<CrmLead> {
+    if (!this.service.claimLead) {
+      return Promise.reject(new Error("Lead claim service not configured"));
+    }
+    const item = await this.service.claimLead(id, expectedRowVersion);
     return CrmLeadMapper.toEntity(item).toDto();
   }
 

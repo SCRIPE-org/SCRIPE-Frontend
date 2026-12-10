@@ -245,10 +245,25 @@ export function ContactsView() {
         />
 
         {state.stage === "failed" ? (
-          <Alert variant="destructive" className="border-destructive/20 bg-destructive/10">
+          <Alert
+            variant="destructive"
+            data-testid="contacts-load-error-alert"
+            className="border-destructive/20 bg-destructive/10"
+          >
             <AlertCircle className="size-4" />
             <AlertTitle>{t("crmContacts.actions.error")}</AlertTitle>
-            <AlertDescription className="text-xs">{state.error}</AlertDescription>
+            <AlertDescription className="mt-2 flex items-center justify-between gap-2 text-xs">
+              <span>{state.error}</span>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => void refresh()}
+                className="h-7 text-xs shrink-0"
+              >
+                {t("crm.errors.retry")}
+              </Button>
+            </AlertDescription>
           </Alert>
         ) : (
           <GenericCrudView<CrmContact>

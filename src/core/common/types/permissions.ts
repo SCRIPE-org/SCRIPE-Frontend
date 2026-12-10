@@ -574,6 +574,7 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
 
   // Site Feature (OrganizationCore cross-module under Venue workspace)
   "/organization/departments": [SYSTEM_PERMISSIONS.DEPARTMENT_VIEW],
+  "/organization/teams": [SYSTEM_PERMISSIONS.TEAM_VIEW],
 
   // Facility Feature
   "/venue/facilities": [SYSTEM_PERMISSIONS.FACILITY_VIEW],

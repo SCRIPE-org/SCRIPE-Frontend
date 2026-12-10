@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { CrmEntitySearchSelect } from "@modules/crm";
 import {
@@ -13,8 +13,9 @@ import {
 } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
 import { Label } from "@core/ui/label";
+import { Textarea } from "@core/ui/textarea";
 import { Alert, AlertDescription } from "@core/ui/alert";
-import { AlertCircle, UserCheck } from "lucide-react";
+import { AlertCircle, ShieldAlert, UserCheck } from "lucide-react";
 
 /** Props for `OpportunitiesBulkAssignDialog`. */
 export interface OpportunitiesBulkAssignDialogProps {
@@ -22,7 +23,11 @@ export interface OpportunitiesBulkAssignDialogProps {
   onOpenChange: (open: boolean) => void;
   selectedCount: number;
   isSubmitting: boolean;
-  onConfirm: (ownerUserId: string, ownerTeamId?: string) => Promise<boolean>;
+  onConfirm: (
+    ownerUserId: string,
+    ownerTeamId?: string,
+    assignmentReason?: string,
+  ) => Promise<boolean>;
 }
 
 /** Modal dialog to reassign a commercial owner across multiple selected Opportunities. */
@@ -37,7 +42,15 @@ export function OpportunitiesBulkAssignDialog({
   const isRtl = language === "ar";
   const [ownerUserId, setOwnerUserId] = useState("");
   const [ownerTeamId, setOwnerTeamId] = useState("");
+  const [assignmentReason, setAssignmentReason] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) {
+      setAssignmentReason("");
+      setValidationError(null);
+    }
+  }, [open]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,10 +59,19 @@ export function OpportunitiesBulkAssignDialog({
       setValidationError(t("crmOpportunities.dialogs.assign.ownerRequiredError"));
       return;
     }
-    const ok = await onConfirm(ownerUserId.trim(), ownerTeamId.trim() || undefined);
+    if (assignmentReason.trim().length < 5) {
+      setValidationError(t("crmOpportunities.dialogs.assign.dangerReasonRequiredError"));
+      return;
+    }
+    const ok = await onConfirm(
+      ownerUserId.trim(),
+      ownerTeamId.trim() || undefined,
+      assignmentReason.trim(),
+    );
     if (ok) {
       setOwnerUserId("");
       setOwnerTeamId("");
+      setAssignmentReason("");
       onOpenChange(false);
     }
   };
@@ -81,11 +103,18 @@ export function OpportunitiesBulkAssignDialog({
               <AlertDescription className="text-xs">{validationError}</AlertDescription>
             </Alert>
           )}
+          <Alert variant="destructive" data-testid="bulk-assign-danger-alert">
+            <ShieldAlert className="size-4" />
+            <AlertDescription className="text-xs">
+              {t("crmOpportunities.dialogs.assign.dangerTakeoverWarning")}
+            </AlertDescription>
+          </Alert>
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold">
+            <Label htmlFor="bulk-assign-owner-id" className="text-xs font-semibold">
               {t("crmOpportunities.dialogs.assign.ownerLabel")}
             </Label>
             <CrmEntitySearchSelect
+              id="bulk-assign-owner-id"
               entityKind="user"
               value={ownerUserId}
               onChange={setOwnerUserId}
@@ -94,15 +123,34 @@ export function OpportunitiesBulkAssignDialog({
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold">
+            <Label htmlFor="bulk-assign-team-id" className="text-xs font-semibold">
               {t("crmOpportunities.dialogs.assign.teamLabel")}
             </Label>
             <CrmEntitySearchSelect
+              id="bulk-assign-team-id"
               entityKind="team"
               value={ownerTeamId}
               onChange={setOwnerTeamId}
               placeholder={t("crmOpportunities.dialogs.assign.teamPlaceholder")}
               allowClear
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="bulk-assign-reason" className="text-xs font-semibold">
+              {t("crmOpportunities.dialogs.assign.dangerReasonLabel")}{" "}
+              <span className="text-destructive">*</span>
+            </Label>
+            <Textarea
+              id="bulk-assign-reason"
+              data-testid="bulk-assign-reason-input"
+              rows={3}
+              value={assignmentReason}
+              onChange={(e) => {
+                setAssignmentReason(e.target.value);
+                if (validationError) setValidationError(null);
+              }}
+              placeholder={t("crmOpportunities.dialogs.assign.dangerReasonPlaceholder")}
+              required
             />
           </div>
           <DialogFooter className="gap-2">

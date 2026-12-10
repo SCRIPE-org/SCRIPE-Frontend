@@ -150,7 +150,7 @@ export function evaluateWorkflowTransition(
       return block(formatEngineText(wfDict.apiOnlyRestricted, { transition: trName }));
     }
     if (cRule.ruleTypeKey === "restrict.approval_required") {
-      const roles = (cRule.config?.principals || cRule.config?.approverRole || "role:sales_manager")
+      const roles = (cRule.config?.principals || cRule.config?.approverRole || "pipe_role:deal_desk")
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean);
@@ -172,13 +172,13 @@ export function evaluateWorkflowTransition(
     }
     if (cRule.ruleTypeKey === "restrict.approval_matrix") {
       const t1Min = Number(cRule.config?.tier1MinAmount ?? 100000);
-      const t1Roles = (cRule.config?.tier1Roles || "role:sales_manager")
+      const t1Roles = (cRule.config?.tier1Roles || "pipe_role:deal_desk")
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean);
       const t2Min = Number(cRule.config?.tier2MinAmount ?? 500000);
       const t2Roles = (
-        cRule.config?.tier2Roles || "role:commercial_director,role:finance_controller"
+        cRule.config?.tier2Roles || "pipe_role:commercial_director,pipe_role:finance_gatekeeper"
       )
         .split(",")
         .map((s) => s.trim())

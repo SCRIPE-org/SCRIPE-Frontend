@@ -83,6 +83,15 @@ export async function executeAssignLeadOwnerMutation(
   await repo.assignOwner(input);
 }
 
+/** Claims an unassigned CRM lead for the current operator. */
+export async function executeClaimLeadMutation(
+  repo: ICrmLeadRepository,
+  lead: CrmLead,
+): Promise<CrmLead> {
+  if (!repo.claimLead) throw new Error("Lead claim unavailable");
+  return repo.claimLead(lead.id, lead.rowVersion);
+}
+
 /** Links an organization or person party to an existing lead. */
 export async function executeLinkLeadPartyMutation(
   repo: ICrmLeadRepository,

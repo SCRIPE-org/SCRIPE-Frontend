@@ -37,6 +37,8 @@ export interface CrmPipelineAccessEntry {
   pipelineId: string;
   principalKind: CrmPipelineAccessPrincipalKind;
   principalId: string;
+  principalDisplayName?: string | null;
+  principalSubtitle?: string | null;
   accessLevel: CrmPipelineAccessLevel;
   grantedByUserId: string;
   expiresAtUtc?: string | null;

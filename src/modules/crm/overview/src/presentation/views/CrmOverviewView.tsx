@@ -5,10 +5,12 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { AlertCircle, RefreshCw } from "lucide-react";
+import { AccessScopeBadge } from "@core/components/authorization/AccessScopeBadge";
 import {
   CrmSectionHeader,
   CrmShell,
   PipelineSelector,
+  useCrmAccessScope,
   useCrmShellViewModel,
 } from "@modules/crm/shared";
 import { CrmKpiStrip } from "../components/CrmKpiStrip";
@@ -25,6 +27,7 @@ export function CrmOverviewView() {
   const router = useRouter();
   const { t, language } = useI18n();
   const isRtl = language === "ar";
+  const { scopeSummary } = useCrmAccessScope("opportunity");
 
   const { activeTab, searchQuery, handleTabChange, handleSearchChange } =
     useCrmShellViewModel("overview");
@@ -61,7 +64,12 @@ export function CrmOverviewView() {
             : undefined
         }
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <AccessScopeBadge
+              effectiveScope={scopeSummary.effectiveScope}
+              provenanceLabel={scopeSummary.provenanceLabel}
+              hasRestrictedPipelines={scopeSummary.hasRestrictedPipelines}
+            />
             <PipelineSelector
               pipelines={dealWorkflows}
               entityType="deal"

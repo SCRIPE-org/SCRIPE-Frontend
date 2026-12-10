@@ -85,4 +85,22 @@ describe("CreateRoleFromTemplateDialog", () => {
     });
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it("keeps empty draft value when operator clears input with Backspace without snapping back", () => {
+    render(
+      <CreateRoleFromTemplateDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        templates={templates}
+        tenantId="tenant-1"
+        onCreateFromTemplate={vi.fn()}
+      />,
+    );
+
+    const nameEnInput = screen.getByLabelText("roles.nameEn") as HTMLInputElement;
+    expect(nameEnInput.value).toBe("CRM Sales Manager");
+
+    fireEvent.change(nameEnInput, { target: { value: "" } });
+    expect(nameEnInput.value).toBe("");
+  });
 });

@@ -24,14 +24,19 @@ export const en = {
       saveFailedTitle: "Failed to Persist Settings",
       saveConflictMessage:
         "Settings were modified by another administrator. Please refresh and retry.",
+      loadFailedTitle: "Failed to Load CRM Settings",
+      loadFailedRetry: "Retry Loading",
+      loadFailedMessage:
+        "Unable to fetch current tenant CRM settings from the server. Saving and resetting are disabled to prevent overwriting live configuration with defaults.",
       sidebar: {
         controlCenterTitle: "CRM Control Center",
-        modulesBadge: "8 Modules",
+        modulesBadge: "9 Modules",
         searchPlaceholder: "Filter settings domains...",
         allOverviewBtn: "All Settings Overview",
         group1: "1. Workflow & Governance",
         group2: "2. Data & Schemas",
         group3: "3. Commercial & Finance",
+        tabVisibilityDefaults: "Record Visibility (OWD)",
         tabPipelineRoles: "Pipeline & Workflow Roles",
         tabSlaEscalation: "Stage SLA & Escalation",
         tabFieldLocking: "Field-Locking & Playbooks",

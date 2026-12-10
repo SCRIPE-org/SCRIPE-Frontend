@@ -92,6 +92,15 @@ export class CrmWorkflowService implements ICrmWorkflowService {
     return Array.isArray(list) ? list : [];
   }
 
+  /** Fetches canonical bilingual CRM pipeline templates from the backend catalog. */
+  async getPipelineTemplates(): Promise<RawPipelineDefinitionDto[]> {
+    const res = await this.api.get<
+      RawWorkflowApiEnvelope<RawPipelineDefinitionDto[]> | RawPipelineDefinitionDto[]
+    >(CRM_WORKFLOW_ENDPOINTS.PIPELINE_TEMPLATES);
+    const list = unwrap(res);
+    return Array.isArray(list) ? list : [];
+  }
+
   /** Persists a full CRM pipeline studio definition (stages, layout, and transitions) via PUT. */
   async savePipeline(
     pipelineId: string,

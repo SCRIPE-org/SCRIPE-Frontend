@@ -37,7 +37,7 @@ export interface OpportunitiesState {
  * ViewModel hook driving CRM Opportunities list, Kanban, CardGrid, and SplitPane views
  * using TanStack Query v5 and unified workflow stage actions.
  */
-export function useOpportunitiesViewModel(initialSearch?: string) {
+export function useOpportunitiesViewModel(initialSearch?: string, pipelineId?: string) {
   const safeQueryClient = useSafeQueryClient();
   const { tenantId } = useCrmTenantScope();
   const [page, setPage] = useState(1);
@@ -61,9 +61,14 @@ export function useOpportunitiesViewModel(initialSearch?: string) {
   const [editingItem, setEditingItem] = useState<CrmOpportunity | null>(null);
   const [viewItem, setViewItem] = useState<CrmOpportunity | null>(null);
 
+  useEffect(() => {
+    setPage(1);
+  }, [pipelineId]);
+
   const queryParams = {
     page,
     pageSize,
+    pipelineId: pipelineId || undefined,
     search: search.trim() || undefined,
     stageKey: stageFilter || undefined,
     status: statusFilter || undefined,

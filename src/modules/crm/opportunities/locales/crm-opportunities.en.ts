@@ -422,6 +422,10 @@ export const en = {
       approvedToast: "Approval recorded successfully.",
       rejectedToast: "Transition rejection recorded.",
       decisionErrorToast: "Unable to record approval decision.",
+      tier1Label: "Tier 1 (>= {{amount}})",
+      tier2Label: "Tier 2 (>= {{amount}})",
+      statusApproved: "Approved",
+      statusRejected: "Rejected",
     },
     tabs: {
       overview: "Overview & Playbook",

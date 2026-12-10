@@ -49,19 +49,23 @@ export function CreateRoleFromTemplateDialog({
   const isRtl = language === "ar";
 
   const [selectedKey, setSelectedKey] = useState<string>("");
-  const [nameEn, setNameEn] = useState("");
-  const [nameAr, setNameAr] = useState("");
-  const [code, setCode] = useState("");
+  const [nameEnDraft, setNameEnDraft] = useState<string | null>(null);
+  const [nameArDraft, setNameArDraft] = useState<string | null>(null);
+  const [codeDraft, setCodeDraft] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
 
   const activeTemplate =
     templates.find((tpl) => tpl.key === selectedKey) ?? templates[0] ?? null;
 
+  const nameEnValue = nameEnDraft ?? activeTemplate?.nameEn ?? "";
+  const nameArValue = nameArDraft ?? activeTemplate?.nameAr ?? "";
+  const codeValue = codeDraft ?? activeTemplate?.defaultCode ?? "";
+
   const handleSelectTemplate = (tpl: RoleTemplate) => {
     setSelectedKey(tpl.key);
-    setNameEn(tpl.nameEn);
-    setNameAr(tpl.nameAr);
-    setCode(tpl.defaultCode);
+    setNameEnDraft(null);
+    setNameArDraft(null);
+    setCodeDraft(null);
     setLocalError(null);
   };
 
@@ -69,6 +73,9 @@ export function CreateRoleFromTemplateDialog({
     if (!nextOpen && useSudoStore.getState().modalOpen) return;
     if (!nextOpen) {
       setLocalError(null);
+      setNameEnDraft(null);
+      setNameArDraft(null);
+      setCodeDraft(null);
     }
     onOpenChange(nextOpen);
   };
@@ -80,15 +87,15 @@ export function CreateRoleFromTemplateDialog({
     try {
       await onCreateFromTemplate({
         templateKey: activeTemplate.key,
-        nameEn: nameEn.trim() || undefined,
-        nameAr: nameAr.trim() || undefined,
-        code: code.trim() || undefined,
+        nameEn: nameEnValue.trim() || undefined,
+        nameAr: nameArValue.trim() || undefined,
+        code: codeValue.trim() || undefined,
         tenantId,
       });
       setSelectedKey("");
-      setNameEn("");
-      setNameAr("");
-      setCode("");
+      setNameEnDraft(null);
+      setNameArDraft(null);
+      setCodeDraft(null);
       onOpenChange(false);
     } catch (err: unknown) {
       setLocalError(
@@ -170,8 +177,8 @@ export function CreateRoleFromTemplateDialog({
                 </Label>
                 <Input
                   id="tpl-role-name-en"
-                  value={nameEn || activeTemplate.nameEn}
-                  onChange={(e) => setNameEn(e.target.value)}
+                  value={nameEnValue}
+                  onChange={(e) => setNameEnDraft(e.target.value)}
                   placeholder={activeTemplate.nameEn}
                 />
               </div>
@@ -181,8 +188,8 @@ export function CreateRoleFromTemplateDialog({
                 </Label>
                 <Input
                   id="tpl-role-name-ar"
-                  value={nameAr || activeTemplate.nameAr}
-                  onChange={(e) => setNameAr(e.target.value)}
+                  value={nameArValue}
+                  onChange={(e) => setNameArDraft(e.target.value)}
                   placeholder={activeTemplate.nameAr}
                 />
               </div>
@@ -192,8 +199,8 @@ export function CreateRoleFromTemplateDialog({
                 </Label>
                 <Input
                   id="tpl-role-code"
-                  value={code || activeTemplate.defaultCode}
-                  onChange={(e) => setCode(e.target.value)}
+                  value={codeValue}
+                  onChange={(e) => setCodeDraft(e.target.value)}
                   placeholder={activeTemplate.defaultCode}
                 />
               </div>

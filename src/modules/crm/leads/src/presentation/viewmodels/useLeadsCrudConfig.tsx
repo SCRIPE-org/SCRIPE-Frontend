@@ -9,6 +9,7 @@ import {
   ArrowUpRight,
   XCircle,
   UserCheck,
+  UserPlus,
   Pencil,
 } from "lucide-react";
 import {
@@ -69,6 +70,8 @@ export interface UseLeadsCrudConfigParams {
   openConvertDialog: (lead: CrmLead) => void;
   openAssignOwnerDialog?: (lead: CrmLead) => void;
   canAssignOwner?: boolean;
+  onClaimLead?: (lead: CrmLead) => Promise<boolean> | void;
+  canTriageUnassigned?: boolean;
   setIsCreateOpen: (open: boolean) => void;
   onRefresh?: () => void;
 }
@@ -100,6 +103,8 @@ export function useLeadsCrudConfig(params: UseLeadsCrudConfigParams) {
     openConvertDialog,
     openAssignOwnerDialog,
     canAssignOwner,
+    onClaimLead,
+    canTriageUnassigned,
     setIsCreateOpen,
     onRefresh,
   } = params;
@@ -315,6 +320,13 @@ export function useLeadsCrudConfig(params: UseLeadsCrudConfigParams) {
             onOpenLinkParty={openLinkPartyDialog}
             onOpenConvert={openConvertDialog}
             onOpenAssignOwner={canAssignOwner ? openAssignOwnerDialog : undefined}
+            onClaimLead={
+              canTriageUnassigned && onClaimLead && !lead.ownerUserId
+                ? (ld) => {
+                    void onClaimLead(ld);
+                  }
+                : undefined
+            }
             onUpdateLeadStatus={(ld, target) => {
               void handleLeadStageTransition(ld, target);
             }}
@@ -363,6 +375,21 @@ export function useLeadsCrudConfig(params: UseLeadsCrudConfigParams) {
             void handleLeadStageTransition(lead, "lead.disqualified");
           },
           show: (lead: CrmLead) => lead.status !== "Converted" && lead.status !== "Disqualified",
+        },
+        {
+          label: t("crmLeads.actions.claimLead", { defaultValue: "Claim Lead" }),
+          icon: <UserPlus className="size-3.5" />,
+          onClick: (lead: CrmLead) => {
+            void onClaimLead?.(lead);
+          },
+          show: (lead: CrmLead) =>
+            Boolean(
+              canTriageUnassigned &&
+              onClaimLead &&
+              !lead.ownerUserId &&
+              lead.status !== "Converted" &&
+              lead.status !== "Disqualified",
+            ),
         },
         {
           label: t("crmLeads.actions.assignOwner"),
@@ -429,6 +456,8 @@ export function useLeadsCrudConfig(params: UseLeadsCrudConfigParams) {
     openConvertDialog,
     openAssignOwnerDialog,
     canAssignOwner,
+    onClaimLead,
+    canTriageUnassigned,
     setIsCreateOpen,
     onRefresh,
     columns,

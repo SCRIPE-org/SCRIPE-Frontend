@@ -74,7 +74,6 @@ export function BulkScopeMenu({
 
   const scopeOptions = [
     { value: PermissionScopes.OwnTenant, label: t("role.scopeOwnTenant") },
-    { value: PermissionScopes.Own, label: t("role.scopeOwn") },
     { value: PermissionScopes.Hierarchy, label: t("role.scopeHierarchy") },
     ...(canUseAllTenants
       ? [{ value: PermissionScopes.AllTenants, label: t("role.scopeAllTenants") }]

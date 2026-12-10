@@ -6,6 +6,7 @@ const CRM_V1 = `${V1}/crm`;
 export const CRM_WORKFLOW_ENDPOINTS = {
   DEFAULT_PIPELINE: `${CRM_V1}/pipelines/default`,
   PIPELINES: `${CRM_V1}/pipelines`,
+  PIPELINE_TEMPLATES: `${CRM_V1}/pipelines/templates`,
   PIPELINE_BY_ID: (id: string) => `${CRM_V1}/pipelines/${encodeURIComponent(id)}`,
   ACTIVATE_PIPELINE: (id: string) => `${CRM_V1}/pipelines/${encodeURIComponent(id)}/activate`,
   REPLACE_STAGE: (id: string, stageKey: string) =>
