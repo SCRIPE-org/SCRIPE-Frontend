@@ -1,3 +1,4 @@
+import type { BlobDownloadResult } from "@core/interfaces/api.interface";
 import type { PagedResult } from "@core/interfaces/common.interface";
 import type { Invoice, InvoiceListItem, PaymentTransaction } from "../entities/Invoice";
 import type {
@@ -59,6 +60,7 @@ export interface IBillingRepository {
 
   // PDF
   downloadInvoicePdf(invoiceId: string): Promise<Blob>;
+  downloadInvoicePdfWithMeta?(invoiceId: string): Promise<BlobDownloadResult>;
 
   // Email
   sendInvoiceEmail(invoiceId: string): Promise<void>;

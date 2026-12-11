@@ -4,6 +4,7 @@
  * All API calls go through the Service layer.
  * Repository orchestrates Service + Mapper and returns domain entities.
  */
+import type { BlobDownloadResult } from "@core/interfaces/api.interface";
 import type { IBillingRepository } from "../../domain/interfaces/IBillingRepository";
 import type { PagedResult } from "@core/interfaces/common.interface";
 import type { Invoice, InvoiceListItem, PaymentTransaction } from "../../domain/entities/Invoice";
@@ -123,6 +124,14 @@ export class BillingRepository implements IBillingRepository {
 
   async downloadInvoicePdf(invoiceId: string): Promise<Blob> {
     return this.service.downloadInvoicePdf(invoiceId);
+  }
+
+  async downloadInvoicePdfWithMeta(invoiceId: string): Promise<BlobDownloadResult> {
+    if (typeof this.service.downloadInvoicePdfWithMeta === "function") {
+      return this.service.downloadInvoicePdfWithMeta(invoiceId);
+    }
+    const blob = await this.service.downloadInvoicePdf(invoiceId);
+    return { blob };
   }
 
   // ── Email ──
