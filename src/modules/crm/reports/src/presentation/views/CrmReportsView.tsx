@@ -81,13 +81,16 @@ export function CrmReportsView() {
 
   const report = state.report;
   const pipelineId = report?.pipelineId;
+  const effectiveScope = scopeSummary.effectiveScope;
+  const scopeProvenanceLabel = scopeSummary.provenanceLabel;
+  const activeCurrencyCode = activeCurrencyBreakdown?.currencyCode;
 
   const scopeLabel = useMemo(() => {
-    const baseLabel = t(resolveRecordScopeLabelKey(scopeSummary.effectiveScope));
-    return scopeSummary.provenanceLabel
-      ? `${baseLabel} (${scopeSummary.provenanceLabel})`
+    const baseLabel = t(resolveRecordScopeLabelKey(effectiveScope));
+    return scopeProvenanceLabel
+      ? `${baseLabel} (${scopeProvenanceLabel})`
       : baseLabel;
-  }, [scopeSummary.effectiveScope, scopeSummary.provenanceLabel, t]);
+  }, [effectiveScope, scopeProvenanceLabel, t]);
 
   const exportFilters = useMemo(() => {
     const payload: Record<string, unknown> = {};
@@ -104,9 +107,9 @@ export function CrmReportsView() {
     if (selectedCurrency === "CONVERTED") {
       return `${t("crm.reports.allConverted")} (${baseCurrency})`;
     }
-    const activeCode = activeCurrencyBreakdown?.currencyCode || selectedCurrency;
+    const activeCode = activeCurrencyCode || selectedCurrency;
     return `${t("crm.reports.isolatedBucketSummary")} (${activeCode})`;
-  }, [activeCurrencyBreakdown?.currencyCode, baseCurrency, selectedCurrency, t]);
+  }, [activeCurrencyCode, baseCurrency, selectedCurrency, t]);
 
   return (
     <CrmShell activeTab="reports" onTabChange={handleTabChange}>
