@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
 import { qk } from "@core/common/query-keys";
@@ -11,10 +11,7 @@ import type {
   CrmPipelineReport,
   CrmStageReportBucket,
 } from "../../domain/entities/CrmReportEntity";
-import { downloadCrmReportCsv, formatSafeCsvCell } from "../utils/crmReportsCsvExport";
 
-/** Re-exported CSV formula-injection sanitizer helper for report exports. */
-export { formatSafeCsvCell };
 /** Re-exported pipeline report types for CRM commercial reporting views. */
 export type { CrmCurrencyPipelineBreakdown, CrmPipelineReport as CrmCommercialReport };
 
@@ -27,24 +24,16 @@ export interface CrmReportsState {
 
 /**
  * ViewModel hook for CRM Reports powered by TanStack Query v5, currency-isolated buckets,
- * live FX conversion, and localized RFC4180 CSV export.
- * @returns Report state, currency bucket controls, conversion utilities, and CSV export handler.
+ * and live FX conversion.
+ * @returns Report state, currency bucket controls, conversion utilities, and refresh handler.
  */
 export function useCrmReportsViewModel() {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
   const safeQueryClient = useSafeQueryClient();
   const { tenantId } = useCrmTenantScope();
   const { baseCurrency, convertAmount, getRate } = useCrmCurrency();
 
   const [selectedCurrency, setSelectedCurrency] = useState<string>("SAR");
-  const [csvExportedNotice, setCsvExportedNotice] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
 
   const reportQuery = useQuery(
     {
@@ -163,14 +152,6 @@ export function useCrmReportsViewModel() {
     await reportQuery.refetch();
   }, [reportQuery]);
 
-  const exportCsvSummary = useCallback(() => {
-    if (!report) return;
-    downloadCrmReportCsv(report, activeCurrencyBreakdown, t, language);
-    setCsvExportedNotice(true);
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => setCsvExportedNotice(false), 3500);
-  }, [report, activeCurrencyBreakdown, t, language]);
-
   return {
     state,
     selectedCurrency: effectiveSelectedCurrency,
@@ -182,8 +163,6 @@ export function useCrmReportsViewModel() {
     convertAmount,
     getRate,
     isPending: reportQuery.isFetching,
-    csvExportedNotice,
     refresh,
-    exportCsvSummary,
   };
 }

@@ -1,11 +1,86 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import "@testing-library/jest-dom/vitest";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { PAGE_PERMISSIONS } from "@core/common/types/permissions";
-import { CRM_PERMISSIONS } from "@modules/crm";
-import { setCrmContainer, type CrmContainer } from "@modules/crm/di";
+import { CRM_PERMISSIONS } from "@modules/crm/shared";
 import { CrmReportEntity } from "../../domain/entities/CrmReportEntity";
-import { CrmReportsView } from "./CrmReportsView";
+
+const {
+  mockPostBlobWithMeta,
+  mockGetBlobWithMeta,
+  mockGet,
+  mockPost,
+  mockDownloadBlobFile,
+  mockToastSuccess,
+  mockToastError,
+  mockToastInfo,
+  mockGetPipelineReport,
+  mockGetSettings,
+  mockGetAccessScope,
+} = vi.hoisted(() => ({
+  mockPostBlobWithMeta: vi.fn(),
+  mockGetBlobWithMeta: vi.fn(),
+  mockGet: vi.fn(),
+  mockPost: vi.fn(),
+  mockDownloadBlobFile: vi.fn(),
+  mockToastSuccess: vi.fn(),
+  mockToastError: vi.fn(),
+  mockToastInfo: vi.fn(),
+  mockGetPipelineReport: vi.fn(),
+  mockGetSettings: vi.fn(),
+  mockGetAccessScope: vi.fn(),
+}));
+
+vi.mock("react-phone-number-input", () => ({
+  default: () => null,
+  isValidPhoneNumber: () => true,
+}));
+vi.mock("react-phone-number-input/flags", () => ({ default: {} }));
+vi.mock("react-phone-number-input/locale/en.json", () => ({ default: {} }));
+vi.mock("react-phone-number-input/locale/ar.json", () => ({ default: {} }));
+
+vi.mock("@modules/crm/di", () => ({
+  getCrmContainer: () => ({
+    reportsRepository: {
+      getPipelineReport: mockGetPipelineReport,
+    },
+    settingsRepository: {
+      getSettings: mockGetSettings,
+      getAccessScope: mockGetAccessScope,
+    },
+  }),
+}));
+
+vi.mock("@core/di", () => ({
+  getCoreContainer: () => ({
+    apiService: {
+      postBlobWithMeta: mockPostBlobWithMeta,
+      getBlobWithMeta: mockGetBlobWithMeta,
+      get: mockGet,
+      post: mockPost,
+    },
+  }),
+}));
+
+vi.mock("@core/common/file-download", () => ({
+  downloadBlobFile: mockDownloadBlobFile,
+}));
+
+vi.mock("@core/hooks/use-enhanced-toast", () => ({
+  useEnhancedToast: () => ({
+    success: mockToastSuccess,
+    error: mockToastError,
+    info: mockToastInfo,
+  }),
+}));
+
+vi.mock("@core/store/useAppStore", () => {
+  const state = { isAuthenticated: true, user: { id: "user-1", activeTenantId: "tenant-1" } };
+  const useAppStore = (selector: (s: typeof state) => unknown) => selector(state);
+  useAppStore.getState = () => state;
+  return { useAppStore };
+});
 
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({
@@ -14,6 +89,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
       return key;
     },
     language: "en",
+    direction: "ltr",
   }),
 }));
 
@@ -30,6 +106,8 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/crm/reports",
 }));
 
+import { CrmReportsView } from "./CrmReportsView";
+
 function renderWithQuery(ui: React.ReactElement) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -37,11 +115,25 @@ function renderWithQuery(ui: React.ReactElement) {
   return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
 }
 
-describe("CrmReportsView Component (SCRIPE-745)", () => {
-  const mockGetPipelineReport = vi.fn();
-
+describe("CrmReportsView Component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetSettings.mockResolvedValue({
+      effectiveBaseCurrencyCode: "SAR",
+      effectiveAutoConvertToBase: true,
+      effectiveShowDualCurrencyBadges: true,
+      tenantSettings: { baseCurrencyCode: "SAR" },
+      userPreferences: {},
+      exchangeRatesUsdBase: {},
+    });
+    mockGetAccessScope.mockResolvedValue({
+      effectiveScope: "managed_teams",
+      provenanceLabel: "Sales Director Grant",
+      hasRestrictedPipelines: false,
+      canFilterByOwner: true,
+      canFilterByTeam: true,
+      canViewUnassigned: false,
+    });
     mockGetPipelineReport.mockResolvedValue(
       new CrmReportEntity({
         generatedAtUtc: "2026-11-04T09:00:00Z",
@@ -134,42 +226,6 @@ describe("CrmReportsView Component (SCRIPE-745)", () => {
         },
       }),
     );
-
-    const container: CrmContainer = {
-      overviewService: {} as never,
-      overviewRepository: {} as never,
-
-      workflowService: {} as never,
-
-      workflowRepository: {} as never,
-      reportsService: {} as never,
-      reportsRepository: {
-        getPipelineReport: mockGetPipelineReport,
-      } as never,
-      settingsService: {} as never,
-      settingsRepository: {
-        getSettings: vi.fn().mockResolvedValue({
-          effectiveBaseCurrencyCode: "SAR",
-          effectiveAutoConvertToBase: true,
-          effectiveShowDualCurrencyBadges: true,
-          tenantSettings: { baseCurrencyCode: "SAR" },
-          userPreferences: {},
-          exchangeRatesUsdBase: {},
-        }),
-      } as never,
-      leadService: {} as never,
-      leadRepository: {} as never,
-      opportunityService: {} as never,
-      opportunityRepository: {} as never,
-      accountService: {} as never,
-      accountRepository: {} as never,
-      contactService: {} as never,
-      contactRepository: {} as never,
-      activityService: {} as never,
-      activityRepository: {} as never,
-      entityLookup: {} as never,
-    };
-    setCrmContainer(container);
   });
 
   it("renders currency-isolated pipeline breakdowns, lead funnel, and switches currency buckets without mixing totals", async () => {
@@ -192,6 +248,56 @@ describe("CrmReportsView Component (SCRIPE-745)", () => {
         expect(screen.getAllByText("USD 400,000")[0]).toBeDefined();
       },
       { timeout: 10000 },
+    );
+  });
+
+  it("opens ReportExportDialog for crm.commercial-pipeline with active security scope and PDF/XLSX/CSV support", async () => {
+    const pdfBlob = new Blob(["%PDF-1.4"], { type: "application/pdf" });
+    mockPostBlobWithMeta.mockResolvedValueOnce({
+      blob: pdfBlob,
+      filename: "crm-commercial-pipeline.pdf",
+      contentType: "application/pdf",
+    });
+
+    renderWithQuery(<CrmReportsView />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("currency-bucket-btn-CONVERTED")).toBeDefined();
+      expect(screen.getByTestId("export-reports-btn")).toBeDefined();
+    });
+
+    fireEvent.click(screen.getByTestId("currency-bucket-btn-CONVERTED"));
+    fireEvent.click(screen.getByTestId("export-reports-btn"));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("report-security-scope")).toBeInTheDocument();
+      expect(screen.getByTestId("report-format-pdf")).toBeInTheDocument();
+      expect(screen.getByTestId("report-format-xlsx")).toBeInTheDocument();
+      expect(screen.getByTestId("report-format-csv")).toBeInTheDocument();
+    });
+
+    expect(screen.getByTestId("report-security-scope")).toHaveTextContent(
+      "role.recordScopeManagedTeams (Sales Director Grant)",
+    );
+
+    fireEvent.click(screen.getByTestId("report-generate-button"));
+
+    await waitFor(() => {
+      expect(mockDownloadBlobFile).toHaveBeenCalledWith(pdfBlob, "crm-commercial-pipeline.pdf");
+    });
+
+    expect(mockPostBlobWithMeta).toHaveBeenCalledWith(
+      "/v1/reports/generate",
+      expect.objectContaining({
+        reportKey: "crm.commercial-pipeline",
+        format: "pdf",
+        locale: "en",
+        filters: {
+          pipelineId: "pipe-default",
+          currency: "SAR",
+        },
+      }),
+      expect.any(Object),
     );
   });
 
