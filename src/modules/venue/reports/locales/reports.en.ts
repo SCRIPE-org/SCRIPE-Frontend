@@ -52,8 +52,8 @@ export const en = {
     },
     ui: {
       exportReport: "Export Report",
-      xlsWorkbook: "Excel Workbook (.xls)",
-      csvUtf8: "CSV File (UTF-8 BOM)",
+      exportDialogDesc:
+        "Generate an executive PDF, styled Excel workbook, or UTF-8 CSV venue utilization report from the backend.",
       financialReport: "Financial Report",
       bookingOperations: "Booking Operations",
       courtPerformance: "Court Performance",
