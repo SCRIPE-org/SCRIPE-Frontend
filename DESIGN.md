@@ -76,15 +76,17 @@ The vector source is the source of truth. 3D is a treatment of that geometry, ne
 | Token             |     Value | Duty                                         |
 | ----------------- | --------: | -------------------------------------------- |
 | Signal Lime       | `#C6FF00` | primary brand signal, live/active/CTA fill   |
-| Ink               | `#0D0D0E` | primary dark identity and accent foreground  |
-| Void              | `#050506` | deepest background                           |
-| Carbon            | `#151719` | raised dark surface                          |
-| Graphite          | `#3F4347` | structural neutral                           |
-| Mineral Silver    | `#D7D8D6` | premium neutral / metallic reference         |
+| Ink / Void        | `#0B0D10` | primary dark ground, accent foreground (on Lime fill) |
+| Carbon            | `#15181C` | primary dark card surface                    |
+| Raised Carbon     | `#1F242B` | elevated dark surface (nested cards/headers) |
+| Graphite          | `#30363D` | structural dark hairline (`--scripe-border`) |
+| Mineral Silver    | `#CFD4CD` | light hairline & metallic neutral reference  |
 | White             | `#FFFFFF` | light surface and high-contrast ink          |
 | Light Canvas      | `#F7F8F5` | default light background                     |
 | Light Subtle      | `#EEF0EB` | light nested surface                         |
 | Accent Text Light | `#4C6200` | accessible brand-text duty on light surfaces |
+
+> **Reconciliation note (`globals.css` live tokens):** Earlier draft values (`#050506` void, `#0D0D0E` ink, `#151719` carbon, `#1D2022` subtle, `#2C3033` / `#D5D9D3` borders) were evolved in `src/app/globals.css` to cure `#050506` black crush while preserving `>= 4.5:1` / `>= 3.0:1` WCAG AA/AAA contrast across all 4 surface tiers. `#0B0D10` / `#15181C` / `#1F242B` / `#CFD4CD` are the canonical live values.
 
 ### The Signal Lime rule
 
@@ -117,32 +119,38 @@ Both dark and light themes ship.
 
 ## Dark
 
-- canvas: `#050506`
-- surface: `#0D0D0E`
-- raised: `#151719`
-- subtle: `#1D2022`
-- edge: `#2C3033`
-- strong edge: `#3F4347`
-- text: `#F7F8F5`
-- muted: `#B9BDB8`
-- faint: `#8C918D`
-- accent: `#C6FF00`
-- accent foreground: `#0D0D0E`
+- canvas (`--scripe-bg` / `--nx-ground`): `#0B0D10` *(replaces retired `#050506` to eliminate OLED black crush)*
+- surface (`--scripe-surface` / `--nx-surface`): `#15181C`
+- raised (`--scripe-surface-raised` / `--nx-raised`): `#1F242B`
+- subtle (`--scripe-surface-subtle` / `--nx-raised-2`): `#272D36`
+- edge (`--scripe-border` / `--nx-line`): `#30363D`
+- strong edge (`--scripe-border-strong` / `--nx-line-hi`): `#6E7681`
+- text (`--scripe-text` / `--nx-ink`): `#F7F8F5`
+- muted (`--scripe-text-muted` / `--nx-ink-2`): `#B9BDB8`
+- faint (`--scripe-text-faint` / `--nx-ink-3`): `#909691`
+- accent (`--scripe-accent` / `--nx-accent`): `#C6FF00`
+- accent foreground (`--scripe-accent-fg` / `--nx-on-fill`): `#0B0D10`
 
 ## Light
 
-- canvas: `#F7F8F5`
-- surface: `#FFFFFF`
-- raised: `#FFFFFF`
-- subtle: `#EEF0EB`
-- edge: `#D5D9D3`
-- strong edge: `#AEB4AD`
-- text: `#0D0D0E`
-- muted: `#4B504C`
-- faint: `#6F756F`
-- accent fill: `#C6FF00`
-- accent foreground: `#0D0D0E`
-- accent-as-text: `#4C6200`
+- canvas (`--scripe-bg` / `--nx-ground`): `#F7F8F5`
+- surface (`--scripe-surface` / `--nx-surface`): `#FFFFFF`
+- raised (`--scripe-surface-raised` / `--nx-raised`): `#EEF0EB`
+- subtle (`--scripe-surface-subtle` / `--nx-raised-2`): `#E6E8E3`
+- edge (`--scripe-border` / `--nx-line`): `#CFD4CD`
+- strong edge (`--scripe-border-strong` / `--nx-line-hi`): `#767C75`
+- text (`--scripe-text` / `--nx-ink`): `#0D0D0E`
+- muted (`--scripe-text-muted` / `--nx-ink-2`): `#4B504C`
+- faint (`--scripe-text-faint` / `--nx-ink-3`): `#5E635E`
+- accent fill (`--scripe-accent` / `--nx-accent-fill`): `#C6FF00`
+- accent foreground (`--scripe-accent-fg` / `--nx-on-fill`): `#0B0D10`
+- accent-as-text (`--scripe-accent-text` / `--nx-accent`): `#4C6200`
+
+### Print & Report Document Reconciliation (`@media print` & `NexusDocumentPalette`)
+
+- In `@media print`, `globals.css` reconciles both `--scripe-*` and `--nx-*` onto `#0B0D10` ink over `#FFFFFF` paper regardless of active screen polarity.
+- Backend report/transactional document renderers (`Core.Application.Documents.NexusDocumentPalette`) synchronize with these exact hexes (`#0B0D10`, `#15181C`, `#1F242B`, `#C6FF00`, `#4C6200`, `#F7F8F5`, `#CFD4CD`, `#B4232A`) and share the CVD-safe chart palette (`--chart-1..--chart-5` light: `#2A78D6`, `#1BAF7A`, `#EB6834`, `#4A3AA7`, `#E34948`; dark: `#3987E5`, `#199E70`, `#D95926`, `#9085E9`, `#E66767`).
+- **Platform Static `BrandingSettings` vs. Runtime Tenant Document Branding:** `SCRIPE-Backend` `Core.Application.Settings.BrandingSettings` (`appsettings.json` `"Branding"` section) holds static platform-level deployment identifiers (`PlatformName`, `ServiceName`, `CookiePrefix`, `CacheInstanceName`, `EnvironmentPrefix`, `MetricsPrefix`, `WebhookUserAgent`, `OAuthClientPrefix`, `ContactUrl`). Per-tenant visual report/document branding is resolved separately at runtime by `DocumentBrandContextResolver` using `Tenancy.Logo.Enabled` / `Tenancy.Branding.Enabled` (`DocumentBrandingMode`: `ScripeDefault`, `CoBranded`, `TenantWhiteLabel`) with WCAG `>= 4.5:1` contrast enforcement.
 
 Do not implement theme differences with scattered `isDark ? "#hex" : "#hex"` ternaries.
 Theme is resolved through tokens.
@@ -336,11 +344,11 @@ Dark references:
 - info `#7DD3FC`
 - destructive `#FF6B6B`
 
-Light references:
+Light references (reconciled with `globals.css`):
 
-- success `#16784A`
+- success `#126E43` *(evolved from `#16784A`)*
 - warning `#765700`
-- warning-strong `#9A4F00`
+- warning-strong `#943B00` *(evolved from `#9A4F00`)*
 - info `#0B5D85`
 - destructive `#B4232A`
 
