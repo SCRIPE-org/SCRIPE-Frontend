@@ -7,7 +7,13 @@ import axios, {
   AxiosRequestConfig,
   InternalAxiosRequestConfig,
 } from "axios";
-import type { IApiService, MutationRequestOptions } from "../interfaces/api.interface";
+import type {
+  BlobDownloadResult,
+  BlobRequestConfig,
+  IApiService,
+  MutationRequestOptions,
+} from "../interfaces/api.interface";
+import { parseContentDispositionFilename } from "@core/common/file-download";
 import { appLogger } from "@core/common/logger";
 import { ERROR_CODES } from "@core/common/error-handler";
 import { secureTokenService } from "@core/common/secure-token-service";
@@ -416,7 +422,10 @@ export class ApiService implements IApiService {
             appLogger.warn(
               "Tenant isolation violation (TENANT_ISOLATION_VIOLATION) — clearing stale tenant context if present",
             );
-            if (typeof window !== "undefined" && sessionStorage.getItem(STORAGE_KEYS.tenant_context)) {
+            if (
+              typeof window !== "undefined" &&
+              sessionStorage.getItem(STORAGE_KEYS.tenant_context)
+            ) {
               this.setTenantContext(null);
               notifyTenantContextRejected();
             } else if (this.tenantContextId) {
@@ -896,35 +905,89 @@ export class ApiService implements IApiService {
     return this.unwrap<T>(response.data);
   }
 
-  async getBlob(endpoint: string, signal?: AbortSignal): Promise<Blob> {
+  private extractHeaderValue(headers: unknown, name: string): string | undefined {
+    if (!headers || typeof headers !== "object") return undefined;
+    const record = headers as Record<string, unknown> & { get?: (key: string) => unknown };
+    if (typeof record.get === "function") {
+      const viaGetter = record.get(name);
+      if (typeof viaGetter === "string" && viaGetter.trim()) {
+        return viaGetter;
+      }
+    }
+    const target = name.toLowerCase();
+    for (const [key, value] of Object.entries(record)) {
+      if (key.toLowerCase() === target && typeof value === "string" && value.trim()) {
+        return value;
+      }
+    }
+    return undefined;
+  }
+
+  private buildBlobDownloadResult(blob: Blob, headers: unknown): BlobDownloadResult {
+    const disposition = this.extractHeaderValue(headers, "content-disposition");
+    const parsedFilename = disposition ? parseContentDispositionFilename(disposition, "") : "";
+    const contentType =
+      this.extractHeaderValue(headers, "content-type")?.trim() || blob?.type || undefined;
+
+    return {
+      blob,
+      filename: parsedFilename || undefined,
+      contentType,
+    };
+  }
+
+  private buildBlobAxiosConfig(config?: BlobRequestConfig): AxiosRequestConfig {
+    const axiosConfig = this.buildConfig(config?.signal, config?.params, {
+      headers: config?.headers,
+      idempotencyKey: config?.idempotencyKey,
+    });
+    axiosConfig.responseType = "blob";
+    return axiosConfig;
+  }
+
+  async getBlobWithMeta(endpoint: string, config?: BlobRequestConfig): Promise<BlobDownloadResult> {
     try {
-      const config: AxiosRequestConfig = { responseType: "blob" };
-      if (signal) config.signal = signal;
-      const response = await this.axiosInstance.get(endpoint, config);
-      return response.data as Blob;
+      const response = await this.axiosInstance.get(endpoint, this.buildBlobAxiosConfig(config));
+      return this.buildBlobDownloadResult(response.data as Blob, response.headers);
     } catch (error) {
       // Global detection: if the download was intercepted by an external
       // download manager (IDM, FDM, etc.), throw a typed error so callers
       // can treat it as success instead of failure.
-      if (!signal?.aborted && isExternalAbort(error)) {
+      if (!config?.signal?.aborted && isExternalAbort(error)) {
         throw new DownloadInterceptedError();
       }
       throw await this.normalizeBlobRejection(error);
     }
   }
 
-  async postBlob(endpoint: string, data?: unknown, signal?: AbortSignal): Promise<Blob> {
+  async postBlobWithMeta(
+    endpoint: string,
+    data?: unknown,
+    config?: BlobRequestConfig,
+  ): Promise<BlobDownloadResult> {
     try {
-      const config: AxiosRequestConfig = { responseType: "blob" };
-      if (signal) config.signal = signal;
-      const response = await this.axiosInstance.post(endpoint, data, config);
-      return response.data as Blob;
+      const response = await this.axiosInstance.post(
+        endpoint,
+        data,
+        this.buildBlobAxiosConfig(config),
+      );
+      return this.buildBlobDownloadResult(response.data as Blob, response.headers);
     } catch (error) {
-      if (!signal?.aborted && isExternalAbort(error)) {
+      if (!config?.signal?.aborted && isExternalAbort(error)) {
         throw new DownloadInterceptedError();
       }
       throw await this.normalizeBlobRejection(error);
     }
+  }
+
+  async getBlob(endpoint: string, signal?: AbortSignal): Promise<Blob> {
+    const result = await this.getBlobWithMeta(endpoint, signal ? { signal } : undefined);
+    return result.blob;
+  }
+
+  async postBlob(endpoint: string, data?: unknown, signal?: AbortSignal): Promise<Blob> {
+    const result = await this.postBlobWithMeta(endpoint, data, signal ? { signal } : undefined);
+    return result.blob;
   }
 
   async post<T>(
