@@ -39,7 +39,6 @@ import { overlayFooterClasses } from "@core/ui/dialog";
 import { usePermission } from "@core/hooks/use-permission";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { useAppStore } from "@/core/store/useAppStore";
-import { sanitizeHttpUrl } from "@core/common/sanitize";
 import { formatUtc } from "@core/common/utils";
 
 // ── Report type metadata ───────────────────────────────────────────────────────
@@ -179,7 +178,15 @@ function GenerateReportDialog({
 
 // ── Report Card ────────────────────────────────────────────────────────────────
 
-function ReportCard({ report }: { report: ComplianceReport }) {
+function ReportCard({
+  report,
+  onDownload,
+  isDownloading,
+}: {
+  report: ComplianceReport;
+  onDownload: (report: ComplianceReport) => Promise<void>;
+  isDownloading: boolean;
+}) {
   const { t } = useI18n();
   const router = useRouter();
   const meta = STATUS_META[report.status] ?? STATUS_META.Pending;
@@ -261,12 +268,13 @@ function ReportCard({ report }: { report: ComplianceReport }) {
                 id={`report-download-${report.id}`}
                 variant="outline"
                 size="sm"
-                onClick={() => {
-                  const safeUrl = sanitizeHttpUrl(report.downloadUrl, { allowRelative: true });
-                  if (safeUrl) window.open(safeUrl, "_blank", "noopener,noreferrer");
-                }}
+                loading={isDownloading}
+                disabled={isDownloading}
+                onClick={() => void onDownload(report)}
               >
-                <Download className="me-1.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {!isDownloading && (
+                  <Download className="me-1.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                )}
                 {t("compliance.downloadReport")}
               </Button>
             )}
@@ -295,8 +303,17 @@ export function ReportsView() {
   const canGenerate = usePermission(SYSTEM_PERMISSIONS.COMPLIANCE_REPORTS_GENERATE) && !!tenantCode;
 
   const [generateOpen, setGenerateOpen] = useState(false);
-  const { reports, totalCount, isLoading, isError, refetch, generateReport, isGenerating } =
-    useReportViewModel();
+  const {
+    reports,
+    totalCount,
+    isLoading,
+    isError,
+    refetch,
+    generateReport,
+    isGenerating,
+    downloadReport,
+    downloadingReportId,
+  } = useReportViewModel();
 
   const readyCount = reports.filter((r) => r.isReady).length;
   const pendingCount = reports.filter((r) => r.isPending).length;
@@ -379,7 +396,12 @@ export function ReportsView() {
       ) : (
         <div className="space-y-3">
           {reports.map((report: ComplianceReport) => (
-            <ReportCard key={report.id} report={report} />
+            <ReportCard
+              key={report.id}
+              report={report}
+              onDownload={downloadReport}
+              isDownloading={downloadingReportId === report.id}
+            />
           ))}
         </div>
       )}

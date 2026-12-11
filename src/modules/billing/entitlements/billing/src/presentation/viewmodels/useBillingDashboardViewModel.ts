@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { entitlementsContainer } from "@modules/entitlements/di";
+import { downloadBlobFile } from "@core/common/file-download";
 import type { BillingDashboard } from "../../domain/entities/BillingDashboard";
 import { appLogger } from "@/core/common/logger";
 
@@ -22,15 +23,14 @@ export function useBillingDashboardViewModel() {
 
   const downloadInvoicePdf = async (invoiceId: string, invoiceNumber: string) => {
     try {
-      const blob = await billingRepository.downloadInvoicePdf(invoiceId);
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `invoice-${invoiceNumber}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.URL.revokeObjectURL(url);
+      const fallbackFilename = `invoice-${invoiceNumber}.pdf`;
+      if (typeof billingRepository.downloadInvoicePdfWithMeta === "function") {
+        const { blob, filename } = await billingRepository.downloadInvoicePdfWithMeta(invoiceId);
+        downloadBlobFile(blob, filename ?? fallbackFilename);
+      } else {
+        const blob = await billingRepository.downloadInvoicePdf(invoiceId);
+        downloadBlobFile(blob, fallbackFilename);
+      }
     } catch (error) {
       appLogger.error("Failed to download invoice PDF:", error);
     }

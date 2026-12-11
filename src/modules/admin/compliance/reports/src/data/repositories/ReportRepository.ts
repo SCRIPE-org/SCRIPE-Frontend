@@ -2,6 +2,7 @@
  * Report Repository — calls service, maps models → domain entities.
  * Implements IReportRepository.
  */
+import type { BlobDownloadResult } from "@core/interfaces/api.interface";
 import type { IReportRepository } from "../../domain/interfaces/IReportRepository";
 import type { IReportService, ReportParams } from "../../domain/interfaces/IReportService";
 import type { ComplianceReport } from "../../domain/entities/ComplianceReport";
@@ -36,5 +37,13 @@ export class ReportRepository implements IReportRepository {
 
   download(id: string, format?: string): Promise<Blob> {
     return this.service.download(id, format);
+  }
+
+  downloadWithMeta(id: string, format?: string, signal?: AbortSignal): Promise<BlobDownloadResult> {
+    return this.service.downloadWithMeta(id, format, signal);
+  }
+
+  downloadByUrl(url: string, signal?: AbortSignal): Promise<BlobDownloadResult> {
+    return this.service.downloadByUrl(url, signal);
   }
 }

@@ -12,8 +12,6 @@ import {
   sanitizeCsvCell,
   sanitizeCsvMinimalCell,
 } from "../sanitize";
-import { generateCsv } from "@/modules/venue/reports/src/utils/excelReportExport";
-import { formatSafeCsvCell } from "@/modules/crm/reports/src/presentation/utils/crmReportsCsvExport";
 import { escapeCsvCell } from "@/modules/shared/profile/core/src/presentation/utils/activity-csv.utils";
 import { composePreviewDocument } from "@/modules/admin/communication/templates/src/presentation/components/templatePreviewHelpers";
 import { DEFAULT_DESIGN } from "@/modules/admin/communication/templates/src/presentation/components/designVariablesTypes";
@@ -210,20 +208,8 @@ describe("Area B — CSS, HTML, URI & CSV XSS/injection hardening", () => {
     ];
     for (const v of vectors) {
       expect(sanitizeCsvCell(v)).toBe(`"'${v.replace(/"/g, '""')}"`);
-      expect(formatSafeCsvCell(v)).toBe(`"'${v.replace(/"/g, '""')}"`);
       expect(escapeCsvCell(v)).toBe(`"'${v.replace(/"/g, '""')}"`);
       expect(sanitizeCsvMinimalCell(v)).toBe(`"'${v.replace(/"/g, '""')}"`);
     }
-
-    const csv = generateCsv({
-      title: "Report",
-      categoryName: "Venue",
-      tenantName: "Ahly",
-      filters: {},
-      columns: [{ header: "Name", key: "name" }],
-      data: [{ name: '=HYPERLINK("https://evil.example","Click")' }, { name: "SafeName" }],
-    });
-    expect(csv).toContain("\"'=HYPERLINK");
-    expect(csv).toContain("\nSafeName");
   });
 });

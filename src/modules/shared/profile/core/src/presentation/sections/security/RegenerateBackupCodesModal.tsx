@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { downloadBlobFile } from "@core/common/file-download";
 import { Button } from "@core/ui/button";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { Input } from "@core/ui/input";
@@ -83,12 +84,7 @@ export function RegenerateBackupCodesModal({
   const handleDownloadBackupCodes = () => {
     if (!generatedCodes || generatedCodes.length === 0) return;
     const blob = new Blob([generatedCodes.join("\n")], { type: "text/plain" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "scripe-backup-codes.txt";
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadBlobFile(blob, "scripe-backup-codes.txt");
   };
 
   const visibleError = localError || submitError;

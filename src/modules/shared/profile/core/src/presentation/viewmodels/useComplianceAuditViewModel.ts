@@ -10,8 +10,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
+import { buildCsvBlobWithBom, downloadBlobFile } from "@core/common/file-download";
 import { container } from "@modules/profile/di";
-import { sanitizeCsvCell } from "@core/common/sanitize";
 import type { SecurityAuditEntry } from "../../domain/entities/SecurityAuditEntry";
 
 /** React Query key factory for compliance audit trail queries. */
@@ -94,30 +94,22 @@ export function useComplianceAuditViewModel() {
       "User Agent",
       "Details",
       "Impersonated By",
-    ].map(sanitizeCsvCell);
-    const rows = filteredEntries.map((e) =>
-      [
-        e.id,
-        e.timestamp.toISOString(),
-        e.eventType,
-        e.isSuccess ? "Success" : "Failure",
-        e.ipAddress,
-        e.userAgent || "",
-        e.details || "",
-        e.impersonatedBy || "None",
-      ].map(sanitizeCsvCell),
-    );
+    ];
+    const rows = filteredEntries.map((e) => [
+      e.id,
+      e.timestamp.toISOString(),
+      e.eventType,
+      e.isSuccess ? "Success" : "Failure",
+      e.ipAddress,
+      e.userAgent || "",
+      e.details || "",
+      e.impersonatedBy || "None",
+    ]);
 
-    const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", `scripe_audit_log_${new Date().toISOString().split("T")[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    downloadBlobFile(
+      buildCsvBlobWithBom(headers, rows),
+      `scripe_audit_log_${new Date().toISOString().split("T")[0]}.csv`,
+    );
   };
 
   return {

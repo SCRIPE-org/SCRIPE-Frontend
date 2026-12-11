@@ -11,6 +11,8 @@
 import { useState, useCallback } from "react";
 import { getCoreContainer } from "@core/di";
 import { buildUrl } from "@core/config/api-endpoints";
+import { downloadBlobFile } from "@core/common/file-download";
+import { DownloadInterceptedError } from "@core/errors/download-intercepted";
 
 export type ExportFormat = "csv" | "excel" | "pdf";
 
@@ -31,6 +33,10 @@ interface UseExportReportResult {
   error: string | null;
 }
 
+/**
+ * Coordinates authenticated binary report exports via `IApiService.getBlobWithMeta`
+ * and triggers browser file downloads with sanitized server-provided filenames.
+ */
 export function useExportReport(): UseExportReportResult {
   const [isExporting, setIsExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,46 +47,19 @@ export function useExportReport(): UseExportReportResult {
       setError(null);
 
       try {
-        const token = getCoreContainer().apiService.getAuthToken();
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "";
-
         const url = buildUrl(endpoint, {
           format,
           dateFrom: dateFrom || undefined,
           dateTo: dateTo || undefined,
         });
 
-        const response = await fetch(`${apiUrl}${url}`, {
-          method: "GET",
-          headers: {
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-        });
-
-        if (!response.ok) {
-          const errorBody = await response.text();
-          throw new Error(errorBody || `Export failed (${response.status})`);
-        }
-
-        // Extract filename from Content-Disposition header
-        const disposition = response.headers.get("content-disposition");
-        let filename = `report-export.${format === "excel" ? "xlsx" : format}`;
-        if (disposition) {
-          const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
-          if (match?.[1]) filename = match[1].replace(/['"']*/g, "");
-        }
-
-        // Download blob
-        const blob = await response.blob();
-        const blobUrl = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = blobUrl;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(blobUrl);
+        const fallbackFilename = `report-export.${format === "excel" ? "xlsx" : format}`;
+        const { blob, filename } = await getCoreContainer().apiService.getBlobWithMeta(url);
+        downloadBlobFile(blob, filename ?? fallbackFilename);
       } catch (err) {
+        if (err instanceof DownloadInterceptedError) {
+          return;
+        }
         const message = err instanceof Error ? err.message : "Export failed";
         setError(message);
         throw err;

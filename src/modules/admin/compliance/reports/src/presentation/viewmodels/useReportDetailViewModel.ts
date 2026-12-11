@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { complianceContainer } from "@modules/compliance/di";
+import { downloadBlobFile } from "@core/common/file-download";
 import { useI18n } from "@core/providers/i18n-provider";
 import { toast } from "@core/hooks/use-enhanced-toast";
 import type { ComplianceReport } from "../../domain/entities/ComplianceReport";
@@ -39,15 +40,16 @@ export function useReportDetailViewModel(id: string) {
   });
 
   const downloadMutation = useMutation({
-    mutationFn: (format: ExportFormat) => reportRepository.download(id, format),
-    onSuccess: (blob, format) => {
+    mutationFn: async (format: ExportFormat) => {
+      if (typeof reportRepository.downloadWithMeta === "function") {
+        return reportRepository.downloadWithMeta(id, format);
+      }
+      const blob = await reportRepository.download(id, format);
+      return { blob };
+    },
+    onSuccess: (result, format) => {
       const ext = FORMAT_EXTENSIONS[format];
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `compliance-report-${id}${ext}`;
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadBlobFile(result.blob, result.filename ?? `compliance-report-${id}${ext}`);
       toast({ title: t("common.success"), variant: "default" });
     },
     onError: () => toast({ title: t("common.error"), variant: "destructive" }),

@@ -9,6 +9,7 @@
  * SOLID: Single responsibility — export logic only.
  */
 import { useState, useCallback } from "react";
+import { downloadBlobFile } from "@core/common/file-download";
 import { monitoringContainer } from "@modules/monitoring/di";
 import type { AuditFilterState } from "./useAuditViewModel";
 
@@ -54,18 +55,9 @@ export function useExportAudit(): UseExportAuditResult {
         isSuccess: filters.isSuccess,
       });
 
-      // Build filename
+      // Build filename and trigger canonical download
       const filename = `audit-export.${format === "excel" ? "xlsx" : format}`;
-
-      // Download blob
-      const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(blobUrl);
+      downloadBlobFile(blob, filename);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Export failed";
       setError(message);

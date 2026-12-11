@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { complianceContainer } from "@modules/compliance/di";
+import { downloadBlobFile } from "@core/common/file-download";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useAppStore } from "@/core/store/useAppStore";
 import { toast } from "@core/hooks/use-enhanced-toast";
@@ -44,12 +45,7 @@ export function useDsrDetailViewModel(id: string) {
   const downloadMutation = useMutation({
     mutationFn: () => dsrRepository.downloadExport(id),
     onSuccess: (blob) => {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `dsr-export-${id}.zip`;
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadBlobFile(blob, `dsr-export-${id}.zip`);
       toast({ title: t("common.success"), variant: "default" });
     },
     onError: () => toast({ title: t("common.error"), variant: "destructive" }),

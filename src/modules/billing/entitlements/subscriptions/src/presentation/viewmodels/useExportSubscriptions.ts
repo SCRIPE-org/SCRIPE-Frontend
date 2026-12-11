@@ -11,6 +11,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { downloadBlobFile } from "@core/common/file-download";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import type { ExportFormat, ExportParams } from "../../domain/entities/SubscriptionExport";
 
@@ -65,14 +66,7 @@ export function useExportSubscriptions(): UseExportSubscriptionsResult {
         await entitlementsContainer.subscriptionRepository.exportSubscriptions(exportParams);
 
       // ── Trigger browser download (pure UI concern) ──
-      const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(blobUrl);
+      downloadBlobFile(blob, filename);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Export failed";
       setError(message);

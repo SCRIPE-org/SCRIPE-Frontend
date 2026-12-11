@@ -44,6 +44,12 @@ function createWrapper() {
 
 describe("useCatalogPriceQuotesViewModel", () => {
   it("calculates generic non-Venue offering quote across branch/department scopes with null resourceId", async () => {
+    const baseMs = Date.now();
+    const toLocalDateTimeInput = (offsetHours: number) =>
+      new Date(baseMs + offsetHours * 3600_000).toISOString().slice(0, 16);
+    const toUtcIso = (offsetHours: number) =>
+      new Date(baseMs + offsetHours * 3600_000).toISOString();
+
     const mockQuote = {
       id: "q-new",
       quoteNumber: "Q-2026-0001",
@@ -51,8 +57,8 @@ describe("useCatalogPriceQuotesViewModel", () => {
       schedulableResourceId: null,
       partyId: "party-1",
       quantity: 2,
-      requestedStartUtc: "2026-12-10T10:00:00.000Z",
-      requestedEndUtc: "2026-12-10T12:00:00.000Z",
+      requestedStartUtc: toUtcIso(2),
+      requestedEndUtc: toUtcIso(4),
       currencyCode: "USD",
       subtotalAmount: 200,
       discountAmount: 0,
@@ -60,7 +66,7 @@ describe("useCatalogPriceQuotesViewModel", () => {
       roundingAdjustment: 0,
       grandTotal: 220,
       status: "Active",
-      expiresAtUtc: "2026-12-11T10:00:00.000Z",
+      expiresAtUtc: toUtcIso(48),
       lines: [],
       trace: [],
       wasIdempotentReplay: false,
@@ -108,7 +114,9 @@ describe("useCatalogPriceQuotesViewModel", () => {
         getQuoteById: vi.fn().mockResolvedValue(mockQuote),
       },
       scopeLookupRepository: {
-        listBranches: vi.fn().mockResolvedValue([{ id: "br-1", name: "Cairo Branch", code: "CAI" }]),
+        listBranches: vi
+          .fn()
+          .mockResolvedValue([{ id: "br-1", name: "Cairo Branch", code: "CAI" }]),
         listSites: vi.fn().mockResolvedValue([]),
         listDepartments: vi
           .fn()
@@ -135,9 +143,9 @@ describe("useCatalogPriceQuotesViewModel", () => {
       result.current.setQuantity("2");
       result.current.setBranchId("br-1");
       result.current.setDepartmentId("dept-1");
-      result.current.setRequestedStartUtc("2026-12-10T10:00");
-      result.current.setRequestedEndUtc("2026-12-10T12:00");
-      result.current.setExpiresAtUtc("2026-12-11T10:00");
+      result.current.setRequestedStartUtc(toLocalDateTimeInput(2));
+      result.current.setRequestedEndUtc(toLocalDateTimeInput(4));
+      result.current.setExpiresAtUtc(toLocalDateTimeInput(48));
     });
 
     await act(async () => {

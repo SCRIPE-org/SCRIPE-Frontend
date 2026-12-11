@@ -19,6 +19,7 @@ describe("OperationalReportsModal CWE-1236 CSV neutralization", () => {
   let lastBlobText = "";
 
   beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     lastBlobText = "";
     const OriginalBlob = globalThis.Blob;
     vi.spyOn(globalThis, "Blob").mockImplementation(function (
@@ -102,6 +103,8 @@ describe("OperationalReportsModal CWE-1236 CSV neutralization", () => {
     expect(lastBlobText).toContain('"\'-2+3"');
     expect(lastBlobText).toContain('"\'@HYPERLINK(""http://evil"")"');
     expect(lastBlobText).toContain('"Alice ""Cmd"", +cmd|calc"');
+    vi.advanceTimersByTime(1000);
     expect(globalThis.URL.revokeObjectURL).toHaveBeenCalledWith("blob:mock-csv");
+    vi.useRealTimers();
   });
 });

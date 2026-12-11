@@ -8,8 +8,7 @@ import { Badge } from "@core/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { CellStatusDot, TanStackCrudTable, type DataGridColumn } from "@core/crud";
 import { FileText, Users, Search, ChevronLeft, ChevronRight, Download } from "lucide-react";
-import { sanitizeCsvCell } from "@core/common/sanitize-csv";
-import { sanitizeFilename } from "@core/common/sanitize";
+import { buildCsvBlobWithBom, downloadBlobFile } from "@core/common/file-download";
 import {
   WorkforceCensusItem,
   ExpiringContractItem,
@@ -216,21 +215,6 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
     [],
   );
 
-  const downloadCsv = (filename: string, content: string) => {
-    const blob = new Blob(["\uFEFF" + content], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    try {
-      const link = document.createElement("a");
-      link.setAttribute("href", url);
-      link.setAttribute("download", sanitizeFilename(filename));
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  };
-
   const handleExportCensus = () => {
     if (!censusData || !censusData.items.length) return;
     const headers = [
@@ -242,19 +226,21 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
       "Department",
       "Hire Date",
       "Status",
-    ].map(sanitizeCsvCell);
+    ];
     const rows = censusData.items.map((i) => [
-      sanitizeCsvCell(i.employeeCode),
-      sanitizeCsvCell(i.fullName),
-      sanitizeCsvCell(i.jobTitle || ""),
-      sanitizeCsvCell(i.jobGradeName || ""),
-      sanitizeCsvCell(i.homeBranchName || ""),
-      sanitizeCsvCell(resolveCensusDeptName(i)),
-      sanitizeCsvCell(i.hireDate || ""),
-      sanitizeCsvCell(i.status),
+      i.employeeCode,
+      i.fullName,
+      i.jobTitle || "",
+      i.jobGradeName || "",
+      i.homeBranchName || "",
+      resolveCensusDeptName(i),
+      i.hireDate || "",
+      i.status,
     ]);
-    const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
-    downloadCsv(`workforce-census-${new Date().toISOString().split("T")[0]}.csv`, csv);
+    downloadBlobFile(
+      buildCsvBlobWithBom(headers, rows),
+      `workforce-census-${new Date().toISOString().split("T")[0]}.csv`,
+    );
   };
 
   const handleExportContracts = () => {
@@ -266,17 +252,19 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
       "End Date",
       "Days Remaining",
       "Status",
-    ].map(sanitizeCsvCell);
+    ];
     const rows = contractsData.items.map((i) => [
-      sanitizeCsvCell(i.contractNumber),
-      sanitizeCsvCell(i.staffName),
-      sanitizeCsvCell(i.contractType),
-      sanitizeCsvCell(i.endDate || ""),
-      sanitizeCsvCell(i.daysRemaining),
-      sanitizeCsvCell(i.status),
+      i.contractNumber,
+      i.staffName,
+      i.contractType,
+      i.endDate || "",
+      i.daysRemaining,
+      i.status,
     ]);
-    const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
-    downloadCsv(`expiring-contracts-${new Date().toISOString().split("T")[0]}.csv`, csv);
+    downloadBlobFile(
+      buildCsvBlobWithBom(headers, rows),
+      `expiring-contracts-${new Date().toISOString().split("T")[0]}.csv`,
+    );
   };
 
   return (

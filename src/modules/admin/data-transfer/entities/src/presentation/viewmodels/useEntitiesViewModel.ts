@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { downloadBlobFile } from "@core/common/file-download";
 import { toast } from "@core/ui/sileo-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useAdminContext } from "@core/hooks/useAdminContext";
@@ -116,14 +117,7 @@ export function useEntitiesViewModel() {
           format: "xlsx",
           locale: language,
         });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `${entity.entityKey}-template.xlsx`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        downloadBlobFile(blob, `${entity.entityKey}-template.xlsx`);
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") {
           return;

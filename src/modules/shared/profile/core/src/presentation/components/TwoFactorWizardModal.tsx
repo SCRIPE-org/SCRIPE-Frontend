@@ -6,6 +6,7 @@
  * Modernized 3-step TOTP 2FA Activation Wizard (QR Scan -> OTP Verify -> Emergency Backup Codes).
  */
 import { useState } from "react";
+import { downloadBlobFile } from "@core/common/file-download";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Dialog, DialogContent } from "@core/ui/dialog";
 import {
@@ -72,14 +73,7 @@ export function TwoFactorWizardModal({
     if (!setupData?.backupCodes) return;
     const content = `SCRIPE Sports Operations — 2FA Emergency Backup Codes\nGenerated: ${new Date().toISOString()}\n\nEach code can only be used once:\n\n${setupData.backupCodes.join("\n")}\n\nKeep these codes in a secure, encrypted vault.`;
     const blob = new Blob([content], { type: "text/plain;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `scripe_2fa_backup_codes_${Date.now()}.txt`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    downloadBlobFile(blob, `scripe_2fa_backup_codes_${Date.now()}.txt`);
   };
 
   const handleVerify = async () => {

@@ -35,6 +35,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
+import { downloadBlobFile } from "@core/common/file-download";
 import { toast } from "@core/hooks/use-enhanced-toast";
 import { DownloadInterceptedError } from "@core/errors/download-intercepted";
 import { getCustomFieldsContainer } from "../../../../di";
@@ -67,15 +68,7 @@ export const ALL_ENTITY_TYPES_VALUE = "";
  *     a rounding error.
  */
 export function downloadDefinitionExport(exported: DefinitionExport): void {
-  const url = URL.createObjectURL(exported.blob);
-
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = exported.fileName;
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  URL.revokeObjectURL(url);
+  downloadBlobFile(exported.blob, exported.fileName);
 }
 
 /**

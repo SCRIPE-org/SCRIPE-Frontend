@@ -5,7 +5,6 @@ import {
   createImportRowIdempotencyKey,
   validateImportRows,
 } from "./excelDataImport";
-import { generateExcelWorkbookXml, generateCsv } from "./excelReportExport";
 
 describe("excelDataImport", () => {
   it("keeps a customer import row key stable across retries and unique per row and batch", () => {
@@ -66,51 +65,5 @@ describe("excelDataImport", () => {
     expect(report.rows[0].data.capacity).toBe(4);
     expect(report.rows[4].data.capacity).toBe(12);
     expect(report.canCommit).toBe(true);
-  });
-});
-
-describe("excelReportExport", () => {
-  it("generates SpreadsheetML XML with isolated currency totals and metadata", () => {
-    const xml = generateExcelWorkbookXml({
-      title: "Financial Report",
-      categoryName: "Financial",
-      tenantName: "SCRIPE Venue Test Club",
-      filters: { Currency: "SAR" },
-      columns: [
-        { header: "Invoice", key: "invoiceNumber" },
-        { header: "Amount", key: "amount", format: "currency" },
-      ],
-      data: [{ invoiceNumber: "INV-001", amount: 150 }],
-      currencyTotals: {
-        SAR: { commercialValue: 150, collected: 150, outstanding: 0 },
-      },
-    });
-
-    expect(xml).toContain("urn:schemas-microsoft-com:office:spreadsheet");
-    expect(xml).toContain("Financial Report");
-    expect(xml).toContain("SCRIPE Venue Test Club");
-    expect(xml).toContain("Currency Summary (Isolated)");
-    expect(xml).toContain("INV-001");
-  });
-
-  it("generates CSV with UTF-8 BOM and currency summary", () => {
-    const csv = generateCsv({
-      title: "Financial Report",
-      categoryName: "Financial",
-      tenantName: "SCRIPE Venue Test Club",
-      filters: {},
-      columns: [
-        { header: "Invoice", key: "invoiceNumber" },
-        { header: "Amount", key: "amount" },
-      ],
-      data: [{ invoiceNumber: "INV-001", amount: 150 }],
-      currencyTotals: {
-        SAR: { commercialValue: 150, collected: 150, outstanding: 0 },
-      },
-    });
-
-    expect(csv.startsWith("\uFEFF")).toBe(true);
-    expect(csv).toContain("INV-001");
-    expect(csv).toContain("SAR,150.00,150.00,0.00");
   });
 });

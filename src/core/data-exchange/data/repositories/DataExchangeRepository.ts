@@ -1,4 +1,5 @@
 import type { PagedResult } from "@core/interfaces/common.interface";
+import { downloadBlobFile } from "@core/common/file-download";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useAppStore } from "@core/store/useAppStore";
 import {
@@ -23,22 +24,6 @@ import type {
   DownloadTemplateParams,
   SaveMappingPresetRequestDto,
 } from "../../domain/types";
-
-function triggerBrowserDownload(blob: Blob, fileName: string): void {
-  if (typeof window === "undefined" || typeof document === "undefined") {
-    return;
-  }
-
-  const objectUrl = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = objectUrl;
-  anchor.download = fileName;
-  anchor.style.display = "none";
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-}
 
 function extractHttpStatus(error: unknown): number | undefined {
   if (!error || typeof error !== "object") return undefined;
@@ -207,7 +192,7 @@ export class DataExchangeRepository implements IDataExchangeRepository {
     const ext = params.format ?? "xlsx";
     const safeKey = (params.entityKey || "template").replace(/[^a-zA-Z0-9._-]+/g, "_");
     const prefix = params.multiSheet ? `${safeKey}-migration-template` : `${safeKey}-template`;
-    triggerBrowserDownload(blob, `${prefix}.${ext}`);
+    downloadBlobFile(blob, `${prefix}.${ext}`);
   }
 
   async inspectUpload(
@@ -250,7 +235,7 @@ export class DataExchangeRepository implements IDataExchangeRepository {
     const blob = await this.service.executeExport(request, signal);
     const safeKey = request.entityKey.replace(/[^a-zA-Z0-9._-]+/g, "_");
     const stamp = new Date().toISOString().slice(0, 10);
-    triggerBrowserDownload(blob, `${safeKey}-export-${stamp}.${request.format}`);
+    downloadBlobFile(blob, `${safeKey}-export-${stamp}.${request.format}`);
   }
 
   async enqueueExport(
@@ -305,6 +290,6 @@ export class DataExchangeRepository implements IDataExchangeRepository {
     const ext = resolveArtifactExtension(blob, artifactKind);
     const fallbackName =
       suggestedName ?? `data-exchange-${artifactKind}-${jobId.slice(0, 8)}.${ext}`;
-    triggerBrowserDownload(blob, fallbackName);
+    downloadBlobFile(blob, fallbackName);
   }
 }

@@ -126,6 +126,7 @@ let createElementSpy: ReturnType<typeof vi.spyOn> | null = null;
 let lastBlob: Blob | null = null;
 
 beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
   vi.clearAllMocks();
   lastAnchor = null;
   lastBlob = null;
@@ -153,6 +154,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   createElementSpy?.mockRestore();
 });
 
@@ -174,7 +176,8 @@ describe("useDefinitionExportViewModel — the happy path", () => {
     // right SHAPE, because freezing time around a react-query mutation trades one flake for another.
     expect(lastAnchor?.download).toMatch(/^custom-field-definitions-\d{8}-\d{6}\.xlsx$/);
     expect(anchorClick).toHaveBeenCalledTimes(1);
-    // Released immediately: a blob URL held open pins the whole workbook in memory.
+    // Released after the canonical 1000ms downloadBlobFile grace timer.
+    vi.advanceTimersByTime(1000);
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:definitions");
     expect(toastSuccess).toHaveBeenCalledWith("definitionExport.toast.exported");
     expect(result.current.isError).toBe(false);
