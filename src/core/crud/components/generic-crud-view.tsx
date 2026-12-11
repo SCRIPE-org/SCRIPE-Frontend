@@ -21,7 +21,7 @@ import * as NextNavigation from "next/navigation";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { Input } from "@core/ui/input";
-import { sanitizeCsvCell } from "@core/common/sanitize";
+import { buildCsvBlobWithBom, downloadBlobFile } from "@core/common/file-download";
 import { Card } from "@core/ui/card";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { DetailSheet, DetailSheetHeader, DetailSheetBody } from "@core/ui/detail-sheet";
@@ -1581,18 +1581,9 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   const resourceName = config?.resource;
   const handleCsvExport = useCallback(() => {
     const items: any[] = viewModel.items || [];
-    const headerRow = columns.map((c) => sanitizeCsvCell(c.label)).join(",");
-    const dataRows = items.map((row) =>
-      columns.map((c) => sanitizeCsvCell(row?.[c.key])).join(","),
-    );
-    const csvContent = [headerRow, ...dataRows].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${resourceName || "records"}-export.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    const headers = columns.map((c) => c.label);
+    const rows = items.map((row) => columns.map((c) => row?.[c.key]));
+    downloadBlobFile(buildCsvBlobWithBom(headers, rows), `${resourceName || "records"}-export.csv`);
   }, [viewModel.items, columns, resourceName]);
 
   const parseCsvLine = useCallback((line: string): string[] => {
