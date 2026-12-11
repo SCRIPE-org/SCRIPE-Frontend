@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useCallback } from "react";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { buildCsvBlobWithBom, downloadBlobFile } from "@core/common/file-download";
 import { getCrmContainer } from "@modules/crm/di";
 import type { CrmOpportunity } from "../../domain/entities/OpportunityEntity";
 import {
@@ -9,12 +10,6 @@ import {
   filterOpportunitiesLocally,
   type OpportunityDrawerFilters,
 } from "../utils/opportunityShowcaseHelpers";
-
-function escapeCsvCell(raw: unknown): string {
-  const str = String(raw ?? "");
-  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
-  return `"${safe.replace(/"/g, '""')}"`;
-}
 
 function exportOpportunitiesCsv(
   items: readonly CrmOpportunity[],
@@ -35,23 +30,17 @@ function exportOpportunitiesCsv(
     "Source",
   ];
   const rows = selected.map((o) => [
-    escapeCsvCell(o.title),
-    escapeCsvCell(o.stageLabelEnSnapshot || o.stageKey),
-    escapeCsvCell(o.status),
-    escapeCsvCell(o.estimatedAmount),
-    escapeCsvCell(o.currencyCode),
-    escapeCsvCell(o.targetCloseDate ?? ""),
-    escapeCsvCell(o.ownerDisplayName ?? ""),
-    escapeCsvCell(o.directCreateSource ?? ""),
+    o.title,
+    o.stageLabelEnSnapshot || o.stageKey,
+    o.status,
+    o.estimatedAmount,
+    o.currencyCode,
+    o.targetCloseDate ?? "",
+    o.ownerDisplayName ?? "",
+    o.directCreateSource ?? "",
   ]);
-  const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `crm-opportunities-selected-${selected.length}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  const blob = buildCsvBlobWithBom(headers, rows);
+  downloadBlobFile(blob, `crm-opportunities-selected-${selected.length}.csv`);
 }
 
 const DEFAULT_SOURCES = [

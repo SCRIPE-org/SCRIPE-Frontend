@@ -1,3 +1,4 @@
+import type { BlobDownloadResult } from "@core/interfaces/api.interface";
 import type { ReportModel } from "../../data/models/ReportModels";
 import type { PagedResult } from "@core/interfaces/common.interface";
 import type { GenerateReportRequest } from "../entities/ComplianceReport";
@@ -19,4 +20,6 @@ export interface IReportService {
   generate(data: GenerateReportRequest): Promise<{ id: string }>;
   getById(id: string): Promise<ReportModel>;
   download(id: string, format?: string): Promise<Blob>;
+  downloadWithMeta(id: string, format?: string, signal?: AbortSignal): Promise<BlobDownloadResult>;
+  downloadByUrl(url: string, signal?: AbortSignal): Promise<BlobDownloadResult>;
 }
