@@ -8,6 +8,7 @@
  */
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useCallback } from "react";
+import { downloadBlobFile } from "@core/common/file-download";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import type { UpdateReportPreferenceRequest } from "../../domain/entities/AnalyticsEntities";
 
@@ -142,7 +143,7 @@ export function useAnalyticsViewModel() {
         includeForecast: true,
       }),
     onSuccess: (blob, format) => {
-      downloadBlob(
+      downloadBlobFile(
         blob,
         `analytics-export.${format === "xlsx" ? "xlsx" : format === "pdf" ? "pdf" : "csv"}`,
       );
@@ -152,7 +153,7 @@ export function useAnalyticsViewModel() {
   const generateReportMutation = useMutation({
     mutationFn: () => analyticsRepository.generateReport({ currency: "USD" }),
     onSuccess: (blob) => {
-      downloadBlob(blob, `analytics-report-${new Date().toISOString().slice(0, 10)}.pdf`);
+      downloadBlobFile(blob, `analytics-report-${new Date().toISOString().slice(0, 10)}.pdf`);
     },
   });
 
@@ -245,16 +246,4 @@ export function useAnalyticsViewModel() {
     handleHealthPageChange,
     handleHealthSortChange,
   };
-}
-
-/** Trigger a browser file download from a Blob. */
-function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
 }

@@ -147,23 +147,20 @@ describe("useDsrDetailViewModel", () => {
   });
 
   it("should trigger downloadExport mutation successfully", () => {
+    vi.useFakeTimers();
     // Mock URL.createObjectURL and URL.revokeObjectURL
     const mockCreateObjectURL = vi.fn(() => "blob:url");
     const mockRevokeObjectURL = vi.fn();
     global.URL.createObjectURL = mockCreateObjectURL;
     global.URL.revokeObjectURL = mockRevokeObjectURL;
 
-    // Mock document click trigger
-    const mockClick = vi.fn();
-    const mockAnchor = {
-      href: "",
-      download: "",
-      click: mockClick,
-    };
+    // Mock document click trigger on a real anchor element
     const originalCreateElement = document.createElement.bind(document);
+    const realAnchor = originalCreateElement("a");
+    const mockClick = vi.spyOn(realAnchor, "click").mockImplementation(() => {});
     vi.spyOn(document, "createElement").mockImplementation((tagName, options) => {
       if (tagName === "a") {
-        return mockAnchor as any;
+        return realAnchor;
       }
       return originalCreateElement(tagName, options);
     });
@@ -178,5 +175,10 @@ describe("useDsrDetailViewModel", () => {
     });
 
     expect(mockDownloadExport).toHaveBeenCalledWith("test-dsr-id");
+    expect(mockClick).toHaveBeenCalledTimes(1);
+    expect(realAnchor.download).toBe("dsr-export-test-dsr-id.zip");
+    vi.advanceTimersByTime(1000);
+    expect(mockRevokeObjectURL).toHaveBeenCalledWith("blob:url");
+    vi.useRealTimers();
   });
 });

@@ -18,6 +18,7 @@ import {
   Tag,
   Info,
 } from "lucide-react";
+import { downloadBlobFile } from "@core/common/file-download";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Switch } from "@core/ui/switch";
@@ -286,12 +287,7 @@ export function AdvancedPanel({ draft, updateDraft }: AdvancedPanelProps) {
             onClick={() => {
               const json = JSON.stringify(draft, null, 2);
               const blob = new Blob([json], { type: "application/json" });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement("a");
-              a.href = url;
-              a.download = `studio-config-${new Date().toISOString().slice(0, 10)}.json`;
-              a.click();
-              URL.revokeObjectURL(url);
+              downloadBlobFile(blob, `studio-config-${new Date().toISOString().slice(0, 10)}.json`);
             }}
             className="h-auto flex-1 rounded-nx-control border border-nx-line px-3 py-1.5 text-[11px] font-medium text-nx-ink transition-colors duration-nx-micro ease-nx-enter hover:bg-nx-hover focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none"
           >

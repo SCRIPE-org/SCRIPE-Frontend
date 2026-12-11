@@ -49,6 +49,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
+import { downloadBlobFile } from "@core/common/file-download";
 import { usePermissions } from "@core/hooks/use-permission";
 import { toast } from "@core/hooks/use-enhanced-toast";
 import { DownloadInterceptedError } from "@core/errors/download-intercepted";
@@ -264,13 +265,5 @@ export function useValueExportViewModel() {
  *  2. **The blob URL is released immediately.**
  */
 export function downloadValueExport(exported: ValueExport): void {
-  const url = URL.createObjectURL(exported.blob);
-
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = exported.fileName;
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  URL.revokeObjectURL(url);
+  downloadBlobFile(exported.blob, exported.fileName);
 }

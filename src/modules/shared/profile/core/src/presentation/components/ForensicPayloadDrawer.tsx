@@ -7,6 +7,7 @@
  * cryptographic request signatures, actor metadata, and 1-click copy/download.
  */
 import { useState } from "react";
+import { downloadBlobFile } from "@core/common/file-download";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@core/ui/sheet";
 import { Button } from "@core/ui/button";
@@ -65,14 +66,7 @@ export function ForensicPayloadDrawer({ isOpen, onClose, entry }: ForensicPayloa
 
   const handleDownload = () => {
     const blob = new Blob([formattedJson], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `scripe_audit_${entry.id}_${Date.now()}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    downloadBlobFile(blob, `scripe_audit_${entry.id}_${Date.now()}.json`);
   };
 
   return (

@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
-import { sanitizeFilename } from "@core/common/sanitize";
+import { downloadBlobFile } from "@core/common/file-download";
 import { hrmsContainer } from "../../../../di";
 import type { StaffMember } from "../../domain/entities/StaffMember";
 import type { EmploymentLifecycleChange } from "../../domain/entities/EmploymentLifecycleChange";
@@ -1213,18 +1213,7 @@ export function useEmployeeProfileViewModel(id: string) {
       }
 
       const blob = await documentRepo.downloadBlob(doc.id);
-      const objectUrl = URL.createObjectURL(blob);
-      try {
-        const link = document.createElement("a");
-        link.href = objectUrl;
-        link.download = sanitizeFilename(doc.fileName || doc.title || "staff-document");
-        link.rel = "noopener noreferrer";
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      } finally {
-        URL.revokeObjectURL(objectUrl);
-      }
+      downloadBlobFile(blob, doc.fileName || doc.title || "staff-document");
     } catch {
       toastError(t("staffMember.documents.downloadFailed"));
     }

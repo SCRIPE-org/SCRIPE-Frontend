@@ -21,6 +21,7 @@
 import { useCallback, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
+import { downloadBlobFile } from "@core/common/file-download";
 import { toast } from "@core/hooks/use-enhanced-toast";
 import { getCustomFieldsContainer } from "../../../../di";
 import { getSchemaExportContainer } from "../../../di";
@@ -51,18 +52,7 @@ export const ALL_ENTITY_TYPES_VALUE = "";
 export function downloadSchemaBundle(bundle: SchemaBundle): void {
   const json = `${JSON.stringify(bundle.toJson(), null, 2)}\n`;
   const blob = new Blob([json], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = bundle.suggestedFileName();
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  // Released immediately. A blob URL held open pins the whole serialized bundle in memory for the
-  // lifetime of the document, and a schema export can be several megabytes at the handler's
-  // ten-thousand-definition ceiling.
-  URL.revokeObjectURL(url);
+  downloadBlobFile(blob, bundle.suggestedFileName());
 }
 
 /**

@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { downloadBlobFile } from "@core/common/file-download";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { hrmsContainer } from "../../../../di";
 import type {
@@ -181,16 +182,7 @@ export function useCandidateProfileViewModel(candidateId: string) {
     try {
       const doc = candidateQuery.data?.documents.find((d) => d.id === documentId);
       const blob = await recruitmentRepo.downloadDocumentBlob(candidateId, documentId);
-      if (typeof window !== "undefined") {
-        const blobUrl = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = blobUrl;
-        link.download = doc?.fileName || "candidate-document";
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(blobUrl);
-      }
+      downloadBlobFile(blob, doc?.fileName || "candidate-document");
     } catch (err: unknown) {
       setActionError(err instanceof Error ? err.message : "Failed to download document.");
     }
