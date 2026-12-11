@@ -16,6 +16,21 @@ export interface MutationRequestOptions {
   headers?: Record<string, string>;
 }
 
+/** Optional configuration for binary Blob download requests. */
+export interface BlobRequestConfig {
+  params?: Record<string, unknown>;
+  signal?: AbortSignal;
+  headers?: Record<string, string>;
+  idempotencyKey?: string;
+}
+
+/** Binary Blob payload paired with parsed response metadata headers. */
+export interface BlobDownloadResult {
+  blob: Blob;
+  filename?: string;
+  contentType?: string;
+}
+
 export interface IApiService {
   /**
    * GET request (authenticated)
@@ -34,6 +49,14 @@ export interface IApiService {
   getBlob(endpoint: string, signal?: AbortSignal): Promise<Blob>;
 
   /**
+   * GET request that returns binary data as Blob along with parsed
+   * `Content-Disposition` filename and `Content-Type` metadata (authenticated).
+   * @param endpoint - API endpoint
+   * @param config - Optional query params, headers, or AbortSignal
+   */
+  getBlobWithMeta(endpoint: string, config?: BlobRequestConfig): Promise<BlobDownloadResult>;
+
+  /**
    * POST request that returns binary data as Blob (authenticated)
    * Use for file exports/report generation (PDF, XLSX, CSV)
    * @param endpoint - API endpoint
@@ -41,6 +64,19 @@ export interface IApiService {
    * @param signal - AbortSignal for cancellation
    */
   postBlob(endpoint: string, data?: unknown, signal?: AbortSignal): Promise<Blob>;
+
+  /**
+   * POST request that returns binary data as Blob along with parsed
+   * `Content-Disposition` filename and `Content-Type` metadata (authenticated).
+   * @param endpoint - API endpoint
+   * @param data - Request body
+   * @param config - Optional query params, headers, idempotencyKey, or AbortSignal
+   */
+  postBlobWithMeta(
+    endpoint: string,
+    data?: unknown,
+    config?: BlobRequestConfig,
+  ): Promise<BlobDownloadResult>;
 
   /**
    * GET request (public - no auth token)
