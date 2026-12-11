@@ -534,7 +534,9 @@ html[data-reduced-motion="true"] {
    migration's job), but the source of truth for "what colour is SCRIPE" lives
    here. No new component may introduce a fresh --scripe-* consumer without
    going through --nx-* or --sx-*; this block exists to be READ BY those two
-   layers, not to compete with them.
+   layers, not to compete with them. For print and PDF/report output,
+   @media print reconciles both --scripe-* and --nx-* onto crisp #0B0D10
+   ink over #FFFFFF paper regardless of active Light/Dark screen mode.
 
    Palette: Signal Lime is the one committed brand signal — primary action,
    current step/nav, live state, one deliberate cinematic auth moment. It is
@@ -6480,4 +6482,169 @@ a.bg-nx-accent-fill:not([aria-disabled="true"]),
 
 [data-scripe-grid-surface][data-density="comfortable"] table tbody tr {
   min-height: 2.75rem;
+}
+
+/* ============================================================================
+   PRINT STYLESHEET — HIGH-CONTRAST LIGHT PAPER & CHROME SUPPRESSION
+   ----------------------------------------------------------------------------
+   Forces crisp #0B0D10 ink on #FFFFFF paper across Light/Dark themes, strips
+   authenticated shell chrome and [data-print-hide] controls, unlocks 100dvh
+   scroll containers for multi-page pagination, preserves RTL directionality,
+   and prevents awkward page breaks inside tables, rows, and cards.
+   ============================================================================ */
+@page {
+  margin: 14mm 12mm;
+}
+
+@media print {
+  :root,
+  html,
+  body,
+  .dark {
+    --scripe-bg: #ffffff;
+    --scripe-surface: #ffffff;
+    --scripe-surface-raised: #f7f8f5;
+    --scripe-surface-subtle: #eef0eb;
+    --scripe-border: #cfd4cd;
+    --scripe-border-strong: #767c75;
+    --scripe-text: #0b0d10;
+    --scripe-text-muted: #30363d;
+    --scripe-text-faint: #4b504c;
+    --scripe-accent-text: #4c6200;
+
+    --nx-ground: #ffffff;
+    --nx-surface: #ffffff;
+    --nx-raised: #f7f8f5;
+    --nx-raised-2: #eef0eb;
+    --nx-ink: #0b0d10;
+    --nx-ink-2: #30363d;
+    --nx-ink-3: #4b504c;
+    --nx-line: #cfd4cd;
+    --nx-line-hi: #767c75;
+    --nx-accent: #4c6200;
+    --nx-accent-fill: #c6ff00;
+    --nx-on-fill: #0b0d10;
+
+    --background: 0 0% 100%;
+    --foreground: 216 19% 5%;
+    --card: 0 0% 100%;
+    --card-foreground: 216 19% 5%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 216 19% 5%;
+    --muted: 84 14% 93%;
+    --muted-foreground: 213 12% 21%;
+    --border: 103 8% 82%;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #0b0d10 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  [dir="rtl"],
+  .rtl {
+    direction: rtl;
+    unicode-bidi: isolate;
+  }
+
+  [dir="ltr"],
+  .ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  [data-print-hide],
+  .print\:hidden,
+  [data-nexus-topbar],
+  [data-nexus-mobile-drawer],
+  #nexus-workspace-loader,
+  a[href="#nexus-content"],
+  aside:not(main aside),
+  nav:not(main nav),
+  footer:not(main footer),
+  [role="dialog"],
+  [data-sileo-viewport] {
+    display: none !important;
+  }
+
+  div:has(main#nexus-content) {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  main#nexus-content {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 1 !important;
+    background: #ffffff !important;
+    color: #0b0d10 !important;
+  }
+
+  main#nexus-content,
+  main#nexus-content * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: #0b0d10 !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  [data-print-avoid-break],
+  [data-slot="card"],
+  .card,
+  table tr,
+  thead {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    background: #ffffff !important;
+    color: #0b0d10 !important;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tfoot {
+    display: table-footer-group;
+  }
+
+  th,
+  td {
+    border-color: #cfd4cd !important;
+    background: transparent !important;
+    color: #0b0d10 !important;
+  }
+
+  [data-print-page-break] {
+    break-before: page;
+    page-break-before: always;
+  }
 }
