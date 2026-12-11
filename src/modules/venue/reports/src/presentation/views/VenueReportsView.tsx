@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import {
   BarChart3,
   CircleDollarSign,
@@ -11,7 +11,6 @@ import {
   Layers,
   Receipt,
   AlertCircle,
-  FileSpreadsheet,
 } from "lucide-react";
 import { resolveIntlLocale } from "@core/common/utils";
 import {
@@ -29,12 +28,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core
 import { PageHeader } from "@core/ui/page-header";
 import { Badge } from "@core/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@core/ui/tabs";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@core/ui/dropdown-menu";
+import { ReportExportDialog } from "@core/ui/data-exchange";
 import type {
   MoneyInvoice,
   MoneyPayment,
@@ -108,7 +102,6 @@ export function VenueReportsView() {
     courtPerformance,
     payments,
     currencyTotals,
-    handleExport,
     isImportOpen,
     setIsImportOpen,
     importStep,
@@ -130,11 +123,38 @@ export function VenueReportsView() {
     isRtl,
   } = vm;
   const intlLocale = resolveIntlLocale(language);
+  const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
 
   const resourceNameById = useMemo(
     () => new Map(resources.map((r) => [r.id, r.name])),
     [resources],
   );
+
+  const categoryLabel = useMemo(() => {
+    const labels: Record<ReportCategory, string> = {
+      financial: t("venueReports.categories.financial"),
+      bookings: t("venueReports.categories.bookings"),
+      "court-performance": t("venueReports.categories.utilization"),
+      collections: t("venueReports.categories.payments"),
+    };
+    return labels[category];
+  }, [category, t]);
+
+  const exportFilters = useMemo(() => {
+    const payload: Record<string, unknown> = { category };
+    if (category === "bookings" && filters.resourceId) {
+      payload.resourceId = filters.resourceId;
+    }
+    return payload;
+  }, [category, filters.resourceId]);
+
+  const activeFiltersSummary = useMemo(() => {
+    if (category === "bookings" && filters.resourceId) {
+      const resourceName = resourceNameById.get(filters.resourceId) || filters.resourceId;
+      return `${categoryLabel} · ${resourceName}`;
+    }
+    return categoryLabel;
+  }, [category, categoryLabel, filters.resourceId, resourceNameById]);
 
   const financialColumns = useMemo<DataGridColumn<MoneyInvoice>[]>(
     () => [
@@ -583,37 +603,17 @@ export function VenueReportsView() {
             <span>{t("venueReports.importAction")}</span>
           </Button>
 
-          {/* Export to Excel Dropdown (A11) */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                size="sm"
-                className="hover:bg-nx-accent hover:opacity-90 text-nx-on-fill h-9 gap-1.5 bg-nx-accent text-xs font-semibold"
-              >
-                <Download className="size-3.5" />
-                <span>{t("venueReports.ui.exportReport")}</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align={isRtl ? "start" : "end"}
-              className="w-48 border-nx-line bg-nx-surface text-xs"
-            >
-              <DropdownMenuItem
-                onClick={() => handleExport("xls")}
-                className="cursor-pointer gap-2"
-              >
-                <FileSpreadsheet className="size-4 text-success" />
-                <span>{t("venueReports.ui.xlsWorkbook")}</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => handleExport("csv")}
-                className="cursor-pointer gap-2"
-              >
-                <Download className="size-4 text-nx-accent" />
-                <span>{t("venueReports.ui.csvUtf8")}</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {/* Canonical Backend Report Export Trigger */}
+          <Button
+            type="button"
+            size="sm"
+            data-testid="export-reports-btn"
+            onClick={() => setIsExportDialogOpen(true)}
+            className="hover:bg-nx-accent hover:opacity-90 text-nx-on-fill h-9 gap-1.5 bg-nx-accent text-xs font-semibold"
+          >
+            <Download className="size-3.5" />
+            <span>{t("venueReports.ui.exportReport")}</span>
+          </Button>
         </div>
       </PageHeader>
 
@@ -903,6 +903,19 @@ export function VenueReportsView() {
         onRetryFailedCustomers={() => commitImport(true)}
         onReset={resetImport}
         isRtl={isRtl}
+      />
+
+      <ReportExportDialog
+        open={isExportDialogOpen}
+        onOpenChange={setIsExportDialogOpen}
+        reportKey="venue.utilization"
+        title={t("venueReports.title")}
+        description={t("venueReports.ui.exportDialogDesc")}
+        supportedFormats={["pdf", "xlsx", "csv"]}
+        activeFiltersSummary={activeFiltersSummary}
+        filters={exportFilters}
+        showIntervalSelect={true}
+        filenamePrefix="scripe-venue-utilization"
       />
     </div>
   );

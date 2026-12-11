@@ -3,10 +3,8 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { getVenueContainer } from "@modules/venue/di";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useTenantContext } from "@core/providers/tenant-context-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import type { BookingReportItem } from "../../domain/entities/VenueReports";
-import { downloadReportSpreadsheet, ExportColumn } from "../../utils/excelReportExport";
 import {
   ImportType,
   ParsedTableData,
@@ -34,7 +32,6 @@ export type { BookingReportItem } from "../../domain/entities/VenueReports";
 export function useVenueReportsViewModel() {
   const { t, language } = useI18n();
   const isRtl = language === "ar";
-  const { currentTenant } = useTenantContext();
   const { success: toastSuccess, error: toastError } = useEnhancedToast();
 
   const [category, setCategory] = useState<ReportCategory>("financial");
@@ -232,175 +229,6 @@ export function useVenueReportsViewModel() {
     return totals;
   }, [category, summary, courtPerformance, payments]);
 
-  // Export the data currently loaded by the report query; query limits vary by report.
-  const handleExport = useCallback(
-    (format: "xls" | "xlsx" | "csv" = "xls") => {
-      const tenantName = currentTenant?.name || t("venueReports.ui.tenantUnavailable");
-      const categoryLabel = {
-        financial: t("venueReports.categories.financial"),
-        bookings: t("venueReports.categories.bookings"),
-        "court-performance": t("venueReports.categories.utilization"),
-        collections: t("venueReports.categories.payments"),
-      }[category];
-      const filterSummary: Record<string, string> = {
-        [t("venueReports.ui.category")]: categoryLabel,
-        [t("venueReports.ui.exportScope")]: t("venueReports.ui.exportCurrentLoadedData"),
-      };
-      if (category === "bookings" && filters.resourceId) {
-        const rName =
-          resources.find((r) => r.id === filters.resourceId)?.name || filters.resourceId;
-        filterSummary[t("venueReports.ui.court")] = rName;
-      }
-
-      if (category === "financial") {
-        const columns: ExportColumn<MoneyInvoice>[] = [
-          { header: "Invoice Number", key: "invoiceNumber" },
-          {
-            header: "Customer / Payer",
-            key: "payerDisplayName",
-            getValue: (i) =>
-              i.payerDisplayName?.trim() ||
-              customerLookup.get(i.payerPartyId) ||
-              t("venueReports.ui.payerUnavailable"),
-          },
-          { header: "Booking Reference", key: "reservationId" },
-          { header: "Status", key: "status" },
-          {
-            header: "Issued Date",
-            key: "issuedAtUtc",
-            getValue: (i) => i.issuedAtUtc.slice(0, 10),
-          },
-          { header: "Currency", key: "currencyCode" },
-          { header: "Total Amount", key: "totalAmount", format: "currency" },
-          { header: "Paid Amount", key: "paidAmount", format: "currency" },
-          { header: "Outstanding Amount", key: "outstandingAmount", format: "currency" },
-        ];
-
-        downloadReportSpreadsheet<MoneyInvoice>(
-          {
-            title: "SCRIPE Venue — Financial Report",
-            categoryName: "Financial",
-            tenantName,
-            filters: filterSummary,
-            columns,
-            data: invoices,
-            currencyTotals,
-          },
-          format,
-        );
-      } else if (category === "bookings") {
-        const columns: ExportColumn<BookingReportItem>[] = [
-          { header: "Reservation Reference", key: "reservationNumber" },
-          { header: "Status", key: "status" },
-          { header: "Court / Space", key: "resourceName" },
-          { header: "Requested Start", key: "requestedStartUtc" },
-          { header: "Requested End", key: "requestedEndUtc" },
-          { header: "Quantity / Slots", key: "quantity", format: "number" },
-          { header: "Created Date", key: "createdAt", getValue: (b) => b.createdAt.slice(0, 10) },
-        ];
-
-        downloadReportSpreadsheet<BookingReportItem>(
-          {
-            title: "SCRIPE Venue — Booking Operations Report",
-            categoryName: "Bookings",
-            tenantName,
-            filters: filterSummary,
-            columns,
-            data: bookings,
-          },
-          format,
-        );
-      } else if (category === "court-performance") {
-        const resMap = new Map(resources.map((r) => [r.id, r.name]));
-        const columns: ExportColumn<MoneyResourcePerformance>[] = [
-          {
-            header: "Court / Space",
-            key: "resourceId",
-            getValue: (r) => resMap.get(r.resourceId) || r.resourceId,
-          },
-          { header: "Currency", key: "currencyCode" },
-          { header: "Commercial Value", key: "commercialValue", format: "currency" },
-          { header: "Collected", key: "collected", format: "currency" },
-          { header: "Outstanding", key: "outstanding", format: "currency" },
-          { header: "Invoices Count", key: "invoiceCount", format: "number" },
-          { header: "Payments Count", key: "paymentCount", format: "number" },
-        ];
-
-        downloadReportSpreadsheet<MoneyResourcePerformance>(
-          {
-            title: "SCRIPE Venue — Court Performance Report",
-            categoryName: "CourtPerformance",
-            tenantName,
-            filters: filterSummary,
-            columns,
-            data: courtPerformance,
-            currencyTotals,
-          },
-          format,
-        );
-      } else if (category === "collections") {
-        const columns: ExportColumn<MoneyPayment>[] = [
-          { header: "Payment Number", key: "paymentNumber" },
-          {
-            header: "Payer",
-            key: "payerDisplayName",
-            getValue: (p) =>
-              p.payerDisplayName?.trim() ||
-              customerLookup.get(p.payerPartyId) ||
-              t("venueReports.ui.payerUnavailable"),
-          },
-          { header: "Payment Method", key: "method" },
-          { header: "Status", key: "status" },
-          { header: "Currency", key: "currencyCode" },
-          { header: "Amount", key: "amount", format: "currency" },
-          { header: "Allocated", key: "allocatedAmount", format: "currency" },
-          { header: "Unallocated", key: "unallocatedAmount", format: "currency" },
-          {
-            header: "Recorded Date",
-            key: "recordedAtUtc",
-            getValue: (p) => p.recordedAtUtc.slice(0, 10),
-          },
-          {
-            header: "Reference",
-            key: "externalReference",
-            getValue: (p) => p.externalReference || "-",
-          },
-        ];
-
-        downloadReportSpreadsheet<MoneyPayment>(
-          {
-            title: "SCRIPE Venue — Payments & Collections Report",
-            categoryName: "Collections",
-            tenantName,
-            filters: filterSummary,
-            columns,
-            data: payments,
-            currencyTotals,
-          },
-          format,
-        );
-      }
-
-      toastSuccess({
-        title: t("venueReports.exportSuccess"),
-      });
-    },
-    [
-      category,
-      filters,
-      currentTenant,
-      invoices,
-      bookings,
-      courtPerformance,
-      payments,
-      customerLookup,
-      resources,
-      currencyTotals,
-      toastSuccess,
-      t,
-    ],
-  );
-
   // Import Staged Actions (A12-A14)
   const handleFileSelect = (rawContent: string) => {
     try {
@@ -581,7 +409,6 @@ export function useVenueReportsViewModel() {
     courtPerformance,
     payments,
     currencyTotals,
-    handleExport,
     // Import state & actions
     isImportOpen,
     setIsImportOpen,

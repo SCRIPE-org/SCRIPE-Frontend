@@ -151,6 +151,7 @@ let createElementSpy: ReturnType<typeof vi.spyOn> | null = null;
 let lastBlob: Blob | null = null;
 
 beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
   vi.clearAllMocks();
   lastAnchor = null;
   lastBlob = null;
@@ -178,6 +179,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   createElementSpy?.mockRestore();
 });
 
@@ -196,7 +198,8 @@ describe("useSchemaExportViewModel — the happy path", () => {
     expect(lastBlob?.type).toBe("application/json");
     expect(lastAnchor?.download).toBe("custom-field-schema.party.person.v1.json");
     expect(anchorClick).toHaveBeenCalledTimes(1);
-    // Released immediately: a blob URL held open pins the whole serialized bundle in memory.
+    // Released after the canonical 1000ms downloadBlobFile grace timer.
+    vi.advanceTimersByTime(1000);
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:schema");
     expect(toastSuccess).toHaveBeenCalledWith("schemaExport.toast.exported");
   });

@@ -1,11 +1,13 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
-import { RefreshCw, Download, CheckCircle2, Coins } from "lucide-react";
+import { ReportExportDialog } from "@core/ui/data-exchange";
+import { RefreshCw, Download, Coins } from "lucide-react";
 import { cn } from "@core/common/utils";
 import { AccessScopeBadge } from "@core/components/authorization/AccessScopeBadge";
 import {
@@ -21,9 +23,36 @@ import { CrmReportsKpiGrid } from "../components/CrmReportsKpiGrid";
 import { CrmReportsSkeleton } from "../components/CrmReportsSkeleton";
 import { useCrmReportsViewModel } from "../viewmodels/useCrmReportsViewModel";
 
+function resolveRecordScopeLabelKey(scope: string): string {
+  switch ((scope || "own").toLowerCase()) {
+    case "tenant_all":
+      return "role.recordScopeTenantAll";
+    case "managed_teams":
+      return "role.recordScopeManagedTeams";
+    case "team":
+      return "role.recordScopeTeam";
+    case "direct_reports":
+      return "role.recordScopeDirectReports";
+    case "reporting_tree":
+      return "role.recordScopeReportingTree";
+    case "branch":
+      return "role.recordScopeBranch";
+    case "department":
+      return "role.recordScopeDepartment";
+    case "operational_unit":
+      return "role.recordScopeOperationalUnit";
+    case "pipeline_all":
+      return "role.recordScopePipelineAll";
+    case "unassigned":
+      return "role.recordScopeUnassigned";
+    default:
+      return "role.recordScopeOwn";
+  }
+}
+
 /**
  * CRM Reports view providing multi-currency analytics, pipeline stage breakdown,
- * win/loss metrics, lead conversion funnel, and CSV exports.
+ * win/loss metrics, lead conversion funnel, and canonical PDF/XLSX/CSV reporting exports.
  */
 export function CrmReportsView() {
   const router = useRouter();
@@ -31,6 +60,7 @@ export function CrmReportsView() {
   const isRtl = language === "ar";
   const canExport = usePermission(CRM_PERMISSIONS.REPORTS_EXPORT);
   const { scopeSummary } = useCrmAccessScope("report");
+  const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
 
   const handleTabChange = (tab: CrmTabId) => {
     const route = CRM_TAB_ROUTES[tab];
@@ -46,12 +76,40 @@ export function CrmReportsView() {
     maxStageVal,
     baseCurrency,
     convertAmount,
-    csvExportedNotice,
     refresh,
-    exportCsvSummary,
   } = useCrmReportsViewModel();
 
   const report = state.report;
+  const pipelineId = report?.pipelineId;
+  const effectiveScope = scopeSummary.effectiveScope;
+  const scopeProvenanceLabel = scopeSummary.provenanceLabel;
+  const activeCurrencyCode = activeCurrencyBreakdown?.currencyCode;
+
+  const scopeLabel = useMemo(() => {
+    const baseLabel = t(resolveRecordScopeLabelKey(effectiveScope));
+    return scopeProvenanceLabel
+      ? `${baseLabel} (${scopeProvenanceLabel})`
+      : baseLabel;
+  }, [effectiveScope, scopeProvenanceLabel, t]);
+
+  const exportFilters = useMemo(() => {
+    const payload: Record<string, unknown> = {};
+    if (pipelineId) {
+      payload.pipelineId = pipelineId;
+    }
+    if (selectedCurrency === "CONVERTED") {
+      payload.currency = baseCurrency;
+    }
+    return Object.keys(payload).length > 0 ? payload : undefined;
+  }, [baseCurrency, pipelineId, selectedCurrency]);
+
+  const activeFiltersSummary = useMemo(() => {
+    if (selectedCurrency === "CONVERTED") {
+      return `${t("crm.reports.allConverted")} (${baseCurrency})`;
+    }
+    const activeCode = activeCurrencyCode || selectedCurrency;
+    return `${t("crm.reports.isolatedBucketSummary")} (${activeCode})`;
+  }, [activeCurrencyCode, baseCurrency, selectedCurrency, t]);
 
   return (
     <CrmShell activeTab="reports" onTabChange={handleTabChange}>
@@ -144,12 +202,12 @@ export function CrmReportsView() {
                   type="button"
                   variant="default"
                   size="sm"
-                  data-testid="export-reports-csv-btn"
-                  onClick={exportCsvSummary}
+                  data-testid="export-reports-btn"
+                  onClick={() => setIsExportDialogOpen(true)}
                   className="h-8 gap-1.5 text-xs font-bold"
                 >
                   <Download className="size-3.5" />
-                  <span>{t("crm.reports.exportCsvBtn")}</span>
+                  <span>{t("crm.reports.exportReportBtn")}</span>
                 </Button>
               )}
             </div>
@@ -163,23 +221,6 @@ export function CrmReportsView() {
             hasRestrictedPipelines={scopeSummary.hasRestrictedPipelines}
           />
         </div>
-
-        {csvExportedNotice && (
-          <Alert
-            className="border-success/40 bg-success/10 text-nx-ink"
-            data-testid="csv-export-alert"
-          >
-            <CheckCircle2 className="size-4 text-success" />
-            <AlertTitle className="text-xs font-bold text-success">
-              {t("crm.reports.csvAlertTitle")} (
-              {activeCurrencyBreakdown?.currencyCode || selectedCurrency})
-            </AlertTitle>
-            <AlertDescription className="text-xs text-nx-ink-2">
-              {t("crm.reports.csvAlertDesc")}{" "}
-              {activeCurrencyBreakdown?.currencyCode || selectedCurrency}.
-            </AlertDescription>
-          </Alert>
-        )}
 
         {state.stage === "loading" && <CrmReportsSkeleton />}
 
@@ -211,6 +252,20 @@ export function CrmReportsView() {
             />
           </>
         )}
+
+        <ReportExportDialog
+          open={isExportDialogOpen}
+          onOpenChange={setIsExportDialogOpen}
+          reportKey="crm.commercial-pipeline"
+          title={t("crm.reports.title")}
+          description={t("crm.reports.exportDialogDesc")}
+          supportedFormats={["pdf", "xlsx", "csv"]}
+          scopeBadgeLabel={scopeLabel}
+          activeFiltersSummary={activeFiltersSummary}
+          filters={exportFilters}
+          showIntervalSelect={true}
+          filenamePrefix="scripe-crm-commercial-pipeline"
+        />
       </div>
     </CrmShell>
   );

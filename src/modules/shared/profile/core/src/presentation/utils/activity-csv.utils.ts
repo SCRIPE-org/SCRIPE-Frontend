@@ -4,7 +4,7 @@
  * Pure RFC-4180 escaping, CSV document builder, and browser download helper
  * for the SOC2 Account Activity Console.
  */
-import { sanitizeCsvCell } from "@core/common/sanitize";
+import { downloadBlobFile, sanitizeCsvCell } from "@core/common/file-download";
 import type { SovereignAuditEntry } from "../../domain/entities/SovereignAccountEntities";
 
 /**
@@ -81,10 +81,5 @@ export function exportActivityCsv(
   }
   const csv = buildActivityCsv(entries, labels);
   const blob = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = `scripe-account-activity-p${page}.csv`;
-  anchor.click();
-  URL.revokeObjectURL(url);
+  downloadBlobFile(blob, `scripe-account-activity-p${page}.csv`);
 }

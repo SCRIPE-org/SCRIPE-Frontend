@@ -129,6 +129,7 @@ let createElementSpy: ReturnType<typeof vi.spyOn> | null = null;
 let lastBlob: Blob | null = null;
 
 beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
   vi.clearAllMocks();
   lastAnchor = null;
   lastBlob = null;
@@ -155,6 +156,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   createElementSpy?.mockRestore();
   useAppStore.setState({ permissions: [] as never });
 });
@@ -219,6 +221,7 @@ describe("useValueExportViewModel — the happy path", () => {
     expect(createObjectURL).toHaveBeenCalledTimes(1);
     expect(lastAnchor?.download).toMatch(/^custom-field-values-party\.person-\d{8}-\d{6}\.xlsx$/);
     expect(anchorClick).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1000);
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:values");
     expect(toastSuccess).toHaveBeenCalledWith("valueExport.toast.exported");
     expect(result.current.isError).toBe(false);

@@ -4,6 +4,7 @@
  * Defines the contract for billing/invoice API operations.
  * Implemented by BillingService in the data layer.
  */
+import type { BlobDownloadResult } from "@core/interfaces/api.interface";
 import type {
   InvoiceResponseModel,
   InvoiceListResponseModel,
@@ -63,6 +64,7 @@ export interface IBillingService {
 
   // ── PDF ──
   downloadInvoicePdf(invoiceId: string): Promise<Blob>;
+  downloadInvoicePdfWithMeta?(invoiceId: string): Promise<BlobDownloadResult>;
 
   // ── Email ──
   sendInvoiceEmail(invoiceId: string): Promise<void>;

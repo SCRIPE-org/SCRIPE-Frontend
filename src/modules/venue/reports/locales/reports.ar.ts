@@ -51,8 +51,8 @@ export const ar = {
     },
     ui: {
       exportReport: "تصدير التقرير",
-      xlsWorkbook: "ملف Excel Workbook (.xls)",
-      csvUtf8: "ملف CSV مرمز (UTF-8 BOM)",
+      exportDialogDesc:
+        "إنشاء تقرير إشغال المنشأة بصيغة PDF أو مصنف Excel أو CSV بترميز UTF-8 مباشرة من الخادم.",
       financialReport: "التقرير المالي العام",
       bookingOperations: "تقرير الحجوزات والتشغيل",
       courtPerformance: "أداء الملاعب والمساحات",

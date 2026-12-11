@@ -16,6 +16,7 @@ import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Copy, Eye, Pencil, Trash2, Download, Upload, BarChart3 } from "lucide-react";
+import { downloadBlobFile } from "@core/common/file-download";
 import { formatUtc } from "@core/common/utils";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 
@@ -72,12 +73,7 @@ export function MessageTemplatesView() {
         version: item.version,
       };
       const blob = new Blob([JSON.stringify(exported, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `template-${item.key}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadBlobFile(blob, `template-${item.key}.json`);
       success({ title: t("messaging.templates.exportSuccess") });
     },
     [success, t],

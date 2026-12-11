@@ -1,3 +1,4 @@
+import { downloadBlobFile } from "@core/common/file-download";
 import type {
   DataTransferArtifactKind,
   DataTransferJob,
@@ -11,9 +12,6 @@ export function triggerJobArtifactDownload(
   job: DataTransferJob,
   kind: DataTransferArtifactKind,
 ): void {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
   const normalizedFormat = job.fileFormat?.toLowerCase();
   const ext =
     kind === "rejected"
@@ -21,9 +19,8 @@ export function triggerJobArtifactDownload(
       : normalizedFormat === "csv" || normalizedFormat === "tsv"
         ? normalizedFormat
         : "xlsx";
-  anchor.download = `${job.entityKey}-${job.kind.toLowerCase()}-${kind.toLowerCase()}-${job.jobId.slice(0, 8)}.${ext}`;
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadBlobFile(
+    blob,
+    `${job.entityKey}-${job.kind.toLowerCase()}-${kind.toLowerCase()}-${job.jobId.slice(0, 8)}.${ext}`,
+  );
 }

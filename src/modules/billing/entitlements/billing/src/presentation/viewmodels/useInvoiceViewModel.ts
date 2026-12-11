@@ -1,12 +1,15 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { downloadBlobFile } from "@core/common/file-download";
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import { DownloadInterceptedError } from "@core/errors/download-intercepted";
 import type { InvoiceListItem } from "../../domain/entities/Invoice";
+
+const BULK_PDF_DOWNLOAD_CONCURRENCY = 3;
 
 /**
  * Invoice ViewModel — uses useCrudViewModel for pagination, search, and state.
@@ -41,6 +44,20 @@ export function useInvoiceViewModel() {
     // Read-only — no create, update, delete
   });
 
+  const fetchAndTriggerInvoicePdf = useCallback(
+    async (item: InvoiceListItem) => {
+      const fallbackFilename = `invoice-${item.invoiceNumber}.pdf`;
+      if (typeof billingRepository.downloadInvoicePdfWithMeta === "function") {
+        const { blob, filename } = await billingRepository.downloadInvoicePdfWithMeta(item.id);
+        downloadBlobFile(blob, filename ?? fallbackFilename);
+        return;
+      }
+      const blob = await billingRepository.downloadInvoicePdf(item.id);
+      downloadBlobFile(blob, fallbackFilename);
+    },
+    [billingRepository],
+  );
+
   // ── Download PDF ──
   const handleDownloadPdf = useCallback(
     async (item: InvoiceListItem) => {
@@ -55,15 +72,7 @@ export function useInvoiceViewModel() {
       });
 
       try {
-        const blob = await billingRepository.downloadInvoicePdf(item.id);
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `invoice-${item.invoiceNumber}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        await fetchAndTriggerInvoicePdf(item);
 
         processingToast.dismiss();
         success({
@@ -90,7 +99,7 @@ export function useInvoiceViewModel() {
         setLoadingAction((prev) => ({ ...prev, [key]: false }));
       }
     },
-    [t, toast, success, toastError, billingRepository],
+    [t, toast, success, toastError, fetchAndTriggerInvoicePdf],
   );
 
   // ── Send Email ──
@@ -145,26 +154,28 @@ export function useInvoiceViewModel() {
 
     let downloaded = 0;
     let failed = 0;
+    let nextIndex = 0;
+    const workerCount = Math.min(BULK_PDF_DOWNLOAD_CONCURRENCY, items.length);
 
-    for (const item of items) {
-      try {
-        const blob = await billingRepository.downloadInvoicePdf(item.id);
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `invoice-${item.invoiceNumber}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        downloaded++;
-      } catch {
-        failed++;
+    const workers = Array.from({ length: workerCount }, async () => {
+      while (nextIndex < items.length) {
+        const currentIndex = nextIndex;
+        nextIndex += 1;
+        const item = items[currentIndex];
+        try {
+          await fetchAndTriggerInvoicePdf(item);
+          downloaded += 1;
+        } catch (err: unknown) {
+          if (err instanceof DownloadInterceptedError) {
+            downloaded += 1;
+          } else {
+            failed += 1;
+          }
+        }
       }
+    });
 
-      // Small delay to avoid overwhelming the browser download queue
-      await new Promise((r) => setTimeout(r, 300));
-    }
+    await Promise.all(workers);
 
     if (failed === 0) {
       success({
@@ -179,7 +190,7 @@ export function useInvoiceViewModel() {
     }
 
     setLoadingAction((prev) => ({ ...prev, [bulkKey]: false }));
-  }, [vmItems, t, toast, success, toastError, billingRepository]);
+  }, [vmItems, t, toast, success, toastError, fetchAndTriggerInvoicePdf]);
 
   return {
     ...vm,

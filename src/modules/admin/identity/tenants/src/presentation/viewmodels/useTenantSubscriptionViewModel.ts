@@ -3,6 +3,7 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { downloadBlobFile } from "@core/common/file-download";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import { identityContainer } from "@modules/identity/di";
@@ -407,14 +408,7 @@ export function useTenantSubscriptionViewModel(
       // `@modules/entitlements` barrel having been imported, which no route does, so this
       // mutation always threw "Download receipt service not available".
       const { blob, filename } = await downloadSubscriptionReceipt(tenantId);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      downloadBlobFile(blob, filename);
     },
     onSuccess: () => {
       successToast(t("tenant.receiptDownloaded"));

@@ -1,7 +1,7 @@
 /**
  * Billing Service — API calls only, no business logic.
  */
-import type { IApiService } from "@core/interfaces/api.interface";
+import type { BlobDownloadResult, IApiService } from "@core/interfaces/api.interface";
 import { buildUrl } from "@/core/config/api-endpoints/_shared";
 import type {
   IBillingService,
@@ -116,6 +116,10 @@ export class BillingService implements IBillingService {
 
   async downloadInvoicePdf(invoiceId: string): Promise<Blob> {
     return this.api.getBlob(BILLING_ENDPOINTS.INVOICES.PDF(invoiceId));
+  }
+
+  async downloadInvoicePdfWithMeta(invoiceId: string): Promise<BlobDownloadResult> {
+    return this.api.getBlobWithMeta(BILLING_ENDPOINTS.INVOICES.PDF(invoiceId));
   }
 
   // ── Email ──

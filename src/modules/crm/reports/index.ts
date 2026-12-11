@@ -17,7 +17,6 @@ export { CrmReportsMapper } from "./src/data/mappers/CrmReportsMapper";
 export { CRM_REPORTS_ENDPOINTS } from "./src/data/services/crm-reports.endpoints";
 export {
   useCrmReportsViewModel,
-  formatSafeCsvCell,
   type CrmReportsState,
 } from "./src/presentation/viewmodels/useCrmReportsViewModel";
 export { CrmReportsView } from "./src/presentation/views/CrmReportsView";

@@ -32,6 +32,7 @@ import {
   ShieldAlert,
   Upload,
 } from "lucide-react";
+import { downloadBlobFile } from "@core/common/file-download";
 import { cn } from "@core/common/utils";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
@@ -165,14 +166,7 @@ export function SettingsView() {
   const handleExportSettings = () => {
     const settingsJson = settings.exportSettings();
     const blob = new Blob([settingsJson], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = t("settings.exportFileName");
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
-    URL.revokeObjectURL(url);
+    downloadBlobFile(blob, t("settings.exportFileName"));
     toast({ title: t("settings.exportSuccess"), description: t("settings.exportSuccessDesc") });
   };
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { downloadBlobFile } from "@core/common/file-download";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
 import { Button } from "@core/ui/button";
@@ -81,14 +82,7 @@ export function AccountLifecycleCard({
       };
 
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `scripe-account-dossier-${profile.username || "admin"}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      downloadBlobFile(blob, `scripe-account-dossier-${profile.username || "admin"}.json`);
       setExportStatus("done");
     } catch {
       setExportStatus("done");
