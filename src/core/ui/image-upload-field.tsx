@@ -16,14 +16,13 @@ import { useRef, useState, useCallback } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { cn, resolveFileUrl } from "@core/common/utils";
 import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
+import { useMediaUpload } from "@core/hooks/use-media-upload";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
 import { Upload, Link2, Trash2, ImageIcon, Check, X } from "lucide-react";
-import { SYSTEM_ENDPOINTS } from "@core/config/api-endpoints";
-import { getCoreContainer } from "@core/di";
 import Image from "next/image";
 
 // ─── Props ──────────────────────────────────────────────────────
@@ -60,6 +59,7 @@ export function ImageUploadField({
   disabled = false,
 }: ImageUploadFieldProps) {
   const { t, direction } = useI18n();
+  const { uploadImage } = useMediaUpload();
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -104,10 +104,7 @@ export function ImageUploadField({
       setIsUploading(true);
       setError(null);
       try {
-        const formData = new FormData();
-        formData.append("file", file);
-        const api = getCoreContainer().apiService;
-        const result = await api.post<{ url: string }>(SYSTEM_ENDPOINTS.UPLOADS.IMAGE, formData);
+        const result = await uploadImage(file);
         // Append cache-buster so browser fetches the new image (not a stale cached one)
         const resolved = resolveFileUrl(result.url);
         const cacheBusted = resolved.includes("?")
@@ -122,7 +119,7 @@ export function ImageUploadField({
         setIsUploading(false);
       }
     },
-    [onChange, t],
+    [onChange, t, uploadImage],
   );
 
   const handleFile = useCallback(

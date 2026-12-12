@@ -3,11 +3,20 @@ import { PublicApiService } from "./services/public-api.service";
 import { NavigationRepository } from "./navigation";
 import { DataExchangeService } from "./data-exchange/data/services/DataExchangeService";
 import { DataExchangeRepository } from "./data-exchange/data/repositories/DataExchangeRepository";
+import { ReportExportService } from "./reporting/data/services/ReportExportService";
+import { ReportExportRepository } from "./reporting/data/repositories/ReportExportRepository";
+import { MediaUploadService } from "./media/data/services/MediaUploadService";
+import { MediaUploadRepository } from "./media/data/repositories/MediaUploadRepository";
+import { CurrencyRatesService } from "./currency/data/services/CurrencyRatesService";
+import { CurrencyRatesRepository } from "./currency/data/repositories/CurrencyRatesRepository";
 import { useAppStore } from "./store/useAppStore";
 import type { IApiService } from "./interfaces/api.interface";
 import type { IPublicApiService } from "./interfaces/public-api.interface";
 import type { INavigationRepository } from "./navigation";
 import type { IDataExchangeRepository } from "./data-exchange/domain/interfaces/IDataExchangeRepository";
+import type { IReportExportRepository } from "./reporting/domain/interfaces/IReportExportRepository";
+import type { IMediaUploadRepository } from "./media/domain/interfaces/IMediaUploadRepository";
+import type { ICurrencyRatesRepository } from "./currency/domain/interfaces/ICurrencyRatesRepository";
 import { getBaseApiService } from "./services/api-factory";
 
 /**
@@ -28,6 +37,12 @@ export interface CoreContainer {
   navigationRepository: INavigationRepository;
   /** Universal metadata-driven Data Exchange Studio repository */
   dataExchangeRepository: IDataExchangeRepository;
+  /** Canonical synchronous and async 202 report export repository */
+  reportExportRepository: IReportExportRepository;
+  /** Core shared media upload repository */
+  mediaUploadRepository: IMediaUploadRepository;
+  /** Core shared currency exchange rates repository */
+  currencyRatesRepository: ICurrencyRatesRepository;
 }
 
 // Singleton instance
@@ -56,12 +71,19 @@ function initContainer(): CoreContainer {
     return `${tenant}:${user}`;
   });
 
+  const reportExportRepository = new ReportExportRepository(new ReportExportService(apiService));
+  const mediaUploadRepository = new MediaUploadRepository(new MediaUploadService(apiService));
+  const currencyRatesRepository = new CurrencyRatesRepository(new CurrencyRatesService(apiService));
+
   return {
     apiService,
     publicApiService,
     notificationService,
     navigationRepository,
     dataExchangeRepository,
+    reportExportRepository,
+    mediaUploadRepository,
+    currencyRatesRepository,
   };
 }
 

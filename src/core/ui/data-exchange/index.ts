@@ -1,9 +1,5 @@
 export { ReportExportDialog, type ReportExportDialogProps } from "./ReportExportDialog";
 export {
-  EntityDataTransferTrigger,
-  type EntityDataTransferTriggerProps,
-} from "./EntityDataTransferTrigger";
-export {
   useReportExport,
   type UseReportExportOptions,
   type UseReportExportReturn,

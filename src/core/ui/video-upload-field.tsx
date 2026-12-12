@@ -14,14 +14,13 @@ import { useRef, useState, useCallback } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { cn, resolveFileUrl } from "@core/common/utils";
 import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
+import { useMediaUpload } from "@core/hooks/use-media-upload";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
 import { Upload, Link2, Video, Check, X } from "lucide-react";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
-import { SYSTEM_ENDPOINTS } from "@core/config/api-endpoints";
-import { getCoreContainer } from "@core/di";
 
 // ─── Props ──────────────────────────────────────────────────────
 interface VideoUploadFieldProps {
@@ -51,6 +50,7 @@ export function VideoUploadField({
   disabled = false,
 }: VideoUploadFieldProps) {
   const { t } = useI18n();
+  const { uploadVideo } = useMediaUpload();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragOver, setIsDragOver] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -84,13 +84,7 @@ export function VideoUploadField({
 
       setIsUploading(true);
       try {
-        const apiService = getCoreContainer().apiService;
-        const formData = new FormData();
-        formData.append("file", file);
-        const response = await apiService.post<{ url: string }>(
-          SYSTEM_ENDPOINTS.UPLOADS.VIDEO,
-          formData,
-        );
+        const response = await uploadVideo(file);
         // Resolve relative path to full backend URL + cache-buster (same as ImageUploadField)
         const resolved = resolveFileUrl(response.url);
         const cacheBusted = resolved.includes("?")
