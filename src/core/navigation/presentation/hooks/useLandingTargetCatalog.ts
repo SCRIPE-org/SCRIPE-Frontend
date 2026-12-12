@@ -3,6 +3,7 @@
 import * as React from "react";
 import { QueryClient, QueryClientContext, useQuery } from "@tanstack/react-query";
 import { qk } from "@core/common/query-keys";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import type {
   LandingTargetCatalog,
   LandingTargetScopeMode,
@@ -28,6 +29,8 @@ export function useLandingTargetCatalog({
   enabled = true,
 }: UseLandingTargetCatalogArgs) {
   const queryClient = React.useContext(QueryClientContext);
+  const tenantId = useCurrentTenantId();
+  const effectiveContextKey = tenantId ? `${contextKey}::tenant=${tenantId}` : contextKey;
   const [fallbackClient] = React.useState(() => new QueryClient());
   const resolvedClient = queryClient ?? fallbackClient;
   const canFetch =
@@ -38,7 +41,7 @@ export function useLandingTargetCatalog({
 
   const query = useQuery<LandingTargetCatalog>(
     {
-      queryKey: qk.navigation.landingTargets(contextKey, scopeMode),
+      queryKey: qk.navigation.landingTargets(effectiveContextKey, scopeMode),
       queryFn: () => repository!.fetchLandingTargetCatalog(scopeMode),
       enabled: canFetch,
       staleTime: 60_000,

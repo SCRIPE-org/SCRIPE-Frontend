@@ -73,6 +73,7 @@ if (typeof Element.prototype.scrollIntoView !== "function") {
   Element.prototype.scrollIntoView = () => {};
 }
 
+import { CustomFieldsSection } from "@/modules/custom-fields/custom-fields/custom-field";
 import { TemplateFormView } from "./TemplateFormView";
 
 function renderWithQueryClient(ui: ReactNode) {
@@ -90,6 +91,7 @@ function registerFakeCustomFieldsExtension(
     saveValues: vi.fn().mockResolvedValue(undefined),
     getBulkColumnValues: vi.fn().mockResolvedValue({ columns: [], valuesByOwnerId: {} }),
     InlineAddTrigger: () => null,
+    Section: CustomFieldsSection,
     ...overrides,
   };
   registerCustomFieldsExtension(fake);

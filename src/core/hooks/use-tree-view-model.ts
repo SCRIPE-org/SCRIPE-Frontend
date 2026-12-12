@@ -19,6 +19,7 @@ import type { PaginationInfo } from "@core/common/pagination";
 import { useEnhancedDelete } from "@core/hooks/use-enhanced-delete";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 
 export interface TreeNode {
   id: string;
@@ -147,6 +148,7 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
   const { toast } = useEnhancedToast();
   const { t } = useI18n();
   const deleteHook = useEnhancedDelete();
+  const tenantId = useCurrentTenantId();
 
   // Build query key
   const effectiveQueryKey = config.queryKey ?? ["tree"];
@@ -172,7 +174,7 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
     isFetching,
     refetch,
   } = useQuery({
-    queryKey: [...effectiveQueryKey, queryParams],
+    queryKey: [...effectiveQueryKey, "__tenant", tenantId ?? "host", queryParams],
     queryFn: () => service?.getWithChildren(queryParams),
     enabled: !!service && !config.staticData && config.autoLoad !== false,
     placeholderData: keepPreviousData,

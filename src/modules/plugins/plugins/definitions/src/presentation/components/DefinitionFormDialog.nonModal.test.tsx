@@ -18,6 +18,7 @@ import {
   registerCustomFieldsExtension,
   type CustomFieldsExtensionApi,
 } from "@core/crud/customFieldsExtension";
+import { CustomFieldsSection } from "@/modules/custom-fields/custom-fields/custom-field";
 import { DefinitionFormDialog } from "./DefinitionFormDialog";
 
 vi.mock("@core/providers/i18n-provider", () => ({
@@ -30,6 +31,7 @@ function registerFakeCustomFieldsExtension(): CustomFieldsExtensionApi {
     saveValues: vi.fn().mockResolvedValue(undefined),
     getBulkColumnValues: vi.fn().mockResolvedValue({ columns: [], valuesByOwnerId: {} }),
     InlineAddTrigger: () => null,
+    Section: CustomFieldsSection,
   };
   registerCustomFieldsExtension(fake);
   return fake;

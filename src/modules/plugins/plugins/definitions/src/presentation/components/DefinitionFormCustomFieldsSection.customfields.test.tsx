@@ -63,6 +63,7 @@ if (typeof Element.prototype.scrollIntoView !== "function") {
   Element.prototype.scrollIntoView = () => {};
 }
 
+import { CustomFieldsSection } from "@/modules/custom-fields/custom-fields/custom-field";
 import { DefinitionsView } from "../views/DefinitionsView";
 import { DEFINITION_ENTITY_TYPE_KEY } from "../viewmodels/useDefinitionsViewModel";
 
@@ -81,6 +82,7 @@ function registerFakeCustomFieldsExtension(
     saveValues: vi.fn().mockResolvedValue(undefined),
     getBulkColumnValues: vi.fn().mockResolvedValue({ columns: [], valuesByOwnerId: {} }),
     InlineAddTrigger: () => null,
+    Section: CustomFieldsSection,
     ...overrides,
   };
   registerCustomFieldsExtension(fake);

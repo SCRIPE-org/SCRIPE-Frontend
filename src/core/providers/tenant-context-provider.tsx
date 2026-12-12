@@ -241,6 +241,9 @@ export function TenantContextProvider({ children }: TenantContextProviderProps) 
         tenantId: null,
         purgeSensitiveCaches: true,
       });
+      queryClient.removeQueries({
+        predicate: (q) => !Array.isArray(q.queryKey) || q.queryKey[0] !== "tenant-context",
+      });
       queryClient.invalidateQueries();
 
       let cancelled = false;
@@ -281,6 +284,9 @@ export function TenantContextProvider({ children }: TenantContextProviderProps) 
       invalidateAuthorizationCaches(queryClient, {
         tenantId: null,
         purgeSensitiveCaches: true,
+      });
+      queryClient.removeQueries({
+        predicate: (q) => !Array.isArray(q.queryKey) || q.queryKey[0] !== "tenant-context",
       });
       queryClient.invalidateQueries();
       queueMicrotask(() => {
@@ -323,6 +329,9 @@ export function TenantContextProvider({ children }: TenantContextProviderProps) 
       invalidateAuthorizationCaches(queryClient, {
         tenantId: nextId,
         purgeSensitiveCaches: true,
+      });
+      queryClient.removeQueries({
+        predicate: (q) => !Array.isArray(q.queryKey) || q.queryKey[0] !== "tenant-context",
       });
       queryClient.invalidateQueries();
 
