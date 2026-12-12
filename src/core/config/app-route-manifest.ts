@@ -95,7 +95,7 @@ export function matchesManifestPattern(pathname: string, pattern: string): boole
 }
 
 /**
- * Complete inventory of all 213 App Router `page.tsx` routes.
+ * Complete inventory of all 233 App Router `page.tsx` routes.
  */
 export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
   // ── Public Routes (18) ────────────────────────────────────────────────────
@@ -676,7 +676,7 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
   {
     pattern: "/hrms/jobs",
     binding: "menu_bound",
-    menuRouteKey: "/hrms/jobs",
+    menuRouteKey: "/hrms/job-positions",
     requiresTenantContext: true,
   },
   {
@@ -736,7 +736,7 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
   {
     pattern: "/hrms/staff-members",
     binding: "menu_bound",
-    menuRouteKey: "/hrms/staff-members",
+    menuRouteKey: "/hrms/employees",
     requiresTenantContext: true,
   },
   {

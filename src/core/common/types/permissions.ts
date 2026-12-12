@@ -31,6 +31,7 @@ import { WORK_MANAGEMENT_PERMISSIONS } from "@modules/work-management/permission
 import { CUSTOM_FIELDS_PERMISSIONS } from "@modules/custom-fields/permission-constants";
 import { ANALYTICS_EVENTS_PERMISSIONS } from "@modules/analytics/permission-constants";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
+import { CATALOG_PRICING_PERMISSIONS } from "@modules/catalog-pricing/permission-constants";
 import { FINANCE_PERMISSIONS } from "@modules/finance/permission-constants";
 import { ACADEMY_PERMISSIONS } from "@modules/academy/shared/permission-constants";
 import { CRM_PERMISSIONS } from "@modules/crm/shared/src/constants/permission-constants";
@@ -55,6 +56,7 @@ export {
   CUSTOM_FIELDS_PERMISSIONS,
   ANALYTICS_EVENTS_PERMISSIONS,
   VENUE_PERMISSIONS,
+  CATALOG_PRICING_PERMISSIONS,
   FINANCE_PERMISSIONS,
   ACADEMY_PERMISSIONS,
   CRM_PERMISSIONS,
@@ -303,6 +305,7 @@ export const DATA_TRANSFER_PERMISSIONS = {
 
 export const SPORTS_CORE_PERMISSIONS = {
   SPORTS_CORE_SPORTS_VIEW: "sports-core.sports.view",
+  SPORTS_CORE_SPORTS_MANAGE: "sports-core.sports.manage",
 } as const;
 
 export const SYSTEM_PERMISSIONS = {
@@ -325,6 +328,7 @@ export const SYSTEM_PERMISSIONS = {
   ...CUSTOM_FIELDS_PERMISSIONS,
   ...ANALYTICS_EVENTS_PERMISSIONS,
   ...VENUE_PERMISSIONS,
+  ...CATALOG_PRICING_PERMISSIONS,
   ...FINANCE_PERMISSIONS,
   VENUE_REPORTS_VIEW: "venue-reports.view",
   ...ACADEMY_PERMISSIONS,

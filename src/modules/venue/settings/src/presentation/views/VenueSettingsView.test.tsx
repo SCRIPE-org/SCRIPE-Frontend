@@ -34,7 +34,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
 
 vi.mock("@core/hooks/use-permission", () => ({
   usePermission: vi.fn().mockImplementation((perm) => {
-    if (perm === VENUE_PERMISSIONS.TEAM_VIEW) return true;
+    if (perm === VENUE_PERMISSIONS.VENUE_TEAM_VIEW) return true;
     if (perm === VENUE_PERMISSIONS.FACILITY_VIEW) return true;
     return false;
   }),

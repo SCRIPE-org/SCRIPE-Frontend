@@ -16,7 +16,7 @@ import { PageHeader } from "@core/ui/page-header";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { usePermission } from "@core/hooks/use-permission";
 import { useI18n } from "@core/providers/i18n-provider";
-import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
+import { CATALOG_PRICING_PERMISSIONS } from "@modules/catalog-pricing/permission-constants";
 import { useResourcePricingViewModel } from "../viewmodels/useResourcePricingViewModel";
 
 /**
@@ -25,15 +25,15 @@ import { useResourcePricingViewModel } from "../viewmodels/useResourcePricingVie
 export function ResourcePricingView() {
   useModuleLocales(() => import("../../../locales"), "venue.pricing");
   const { t, direction } = useI18n();
-  const canView = usePermission(VENUE_PERMISSIONS.CATALOG_PRICING_VIEW_COMMERCIALS);
-  const canCreateItem = usePermission(VENUE_PERMISSIONS.CATALOG_PRICING_CREATE_CATALOG_ITEM);
-  const canPublishOffering = usePermission(VENUE_PERMISSIONS.CATALOG_PRICING_PUBLISH_OFFERING);
+  const canView = usePermission(CATALOG_PRICING_PERMISSIONS.VIEW_COMMERCIALS);
+  const canCreateItem = usePermission(CATALOG_PRICING_PERMISSIONS.CREATE_CATALOG_ITEM);
+  const canPublishOffering = usePermission(CATALOG_PRICING_PERMISSIONS.PUBLISH_OFFERING);
   const canCreatePriceBook = usePermission(
-    VENUE_PERMISSIONS.CATALOG_PRICING_CREATE_PRICE_BOOK_VERSION,
+    CATALOG_PRICING_PERMISSIONS.CREATE_PRICE_BOOK_VERSION,
   );
   const canConfigure = canCreateItem && canPublishOffering && canCreatePriceBook;
-  const canCalculateQuote = usePermission(VENUE_PERMISSIONS.CATALOG_PRICING_CALCULATE_QUOTE);
-  const canManageTax = usePermission(VENUE_PERMISSIONS.CATALOG_PRICING_APPLY_DISCOUNT_TAX);
+  const canCalculateQuote = usePermission(CATALOG_PRICING_PERMISSIONS.CALCULATE_QUOTE);
+  const canManageTax = usePermission(CATALOG_PRICING_PERMISSIONS.APPLY_DISCOUNT_TAX);
   const model = useResourcePricingViewModel({
     messages: {
       fallbackError: t("pricing.error.description"),

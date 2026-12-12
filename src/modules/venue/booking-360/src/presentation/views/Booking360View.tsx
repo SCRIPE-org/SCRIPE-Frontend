@@ -25,6 +25,7 @@ import { usePermission } from "@core/hooks/use-permission";
 import { useNavigationFeatureEnabled } from "@core/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
+import { CATALOG_PRICING_PERMISSIONS } from "@modules/catalog-pricing/permission-constants";
 import { BookingExternalSettlementCard } from "../components/BookingExternalSettlementCard";
 import { BookingHoldState } from "../components/BookingHoldState";
 import { BookingLifecycleTimeline } from "../components/BookingLifecycleTimeline";
@@ -78,8 +79,8 @@ export const Booking360View = React.memo(function Booking360View({
   const canViewResource = usePermission(VENUE_PERMISSIONS.SCHEDULABLE_RESOURCE_VIEW);
   const canViewProfile = usePermission(VENUE_PERMISSIONS.FACILITY_RESOURCE_PROFILE_VIEW);
   const canViewFacility = usePermission(VENUE_PERMISSIONS.FACILITY_VIEW);
-  const canViewCommercials = usePermission(VENUE_PERMISSIONS.CATALOG_PRICING_VIEW_COMMERCIALS);
-  const canCalculateQuote = usePermission(VENUE_PERMISSIONS.CATALOG_PRICING_CALCULATE_QUOTE);
+  const canViewCommercials = usePermission(CATALOG_PRICING_PERMISSIONS.VIEW_COMMERCIALS);
+  const canCalculateQuote = usePermission(CATALOG_PRICING_PERMISSIONS.CALCULATE_QUOTE);
   const canViewReceivables = usePermission(VENUE_PERMISSIONS.FINANCE_RECEIVABLES_VIEW);
   const canRecordPayment = usePermission(VENUE_PERMISSIONS.FINANCE_PAYMENTS_CREATE);
   const canRefund = usePermission(VENUE_PERMISSIONS.FINANCE_REFUNDS_APPROVE);

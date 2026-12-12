@@ -37,7 +37,7 @@ export function VenueSettingsView() {
   const user = useAppStore((s) => s.user);
 
   // Authoritative permissions
-  const canViewTeam = usePermission(VENUE_PERMISSIONS.TEAM_VIEW);
+  const canViewTeam = usePermission(VENUE_PERMISSIONS.VENUE_TEAM_VIEW);
   const canViewSettings = usePermission(VENUE_PERMISSIONS.FACILITY_VIEW);
 
   const searchParams = useSearchParams();

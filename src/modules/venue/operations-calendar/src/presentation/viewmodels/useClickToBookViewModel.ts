@@ -6,6 +6,7 @@ import { usePermission } from "@core/hooks/use-permission";
 import { useNavigationFeatureEnabled } from "@core/navigation";
 import type { CommercialSettlementMode } from "@modules/venue";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
+import { CATALOG_PRICING_PERMISSIONS } from "@modules/catalog-pricing/permission-constants";
 import { getVenueContainer } from "@modules/venue/di";
 import type { CalendarResource } from "../../domain/entities/OperationsCalendar";
 import { getNextSlotInstantUtc } from "./click-to-book/clickToBookIntents";
@@ -74,7 +75,7 @@ export function useClickToBookViewModel({
   const canCreateBooking = usePermission(VENUE_PERMISSIONS.RESERVATION_CREATE);
   const canCreateHold = usePermission(VENUE_PERMISSIONS.BOOKING_HOLD_CREATE);
   const rawCanRecordPayment = usePermission(VENUE_PERMISSIONS.FINANCE_PAYMENTS_CREATE);
-  const canOverridePrice = usePermission(VENUE_PERMISSIONS.CATALOG_PRICING_OVERRIDE_PRICE);
+  const canOverridePrice = usePermission(CATALOG_PRICING_PERMISSIONS.OVERRIDE_PRICE);
   const financeEnabled = useNavigationFeatureEnabled({
     workspaceKey: "finance",
     featureFlag: "Finance.Enabled",
