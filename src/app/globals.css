@@ -2418,8 +2418,30 @@ html[data-bg-mode="gradient"] body > div > div > div.min-h-screen {
 }
 
 html[lang="ar"],
-[lang="ar"] {
+[lang="ar"],
+:lang(ar) {
   --font-sans: var(--font-cairo), system-ui, sans-serif !important;
+  letter-spacing: 0;
+}
+
+/* Preserve cursive Arabic ligature joining against Tailwind tracking-* utilities
+   and Sileo's negative title tracking while keeping embedded LTR technical spans crisp. */
+:is(html[lang="ar"], [lang="ar"], :lang(ar))
+  :not(
+    code,
+    code *,
+    pre,
+    pre *,
+    kbd,
+    kbd *,
+    samp,
+    samp *,
+    [dir="ltr"],
+    [dir="ltr"] *,
+    .font-mono,
+    .font-mono *
+  ) {
+  letter-spacing: 0 !important;
 }
 
 /* ========================================
