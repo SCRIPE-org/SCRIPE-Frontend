@@ -158,13 +158,40 @@ test.describe("Finance — Journal Entries E2E Acceptance", () => {
     await dialog.getByRole("button", { name: /Save draft|حفظ المسودة/i }).click();
     await expect(row).toContainText("Updated cash receipt", { timeout: 15_000 });
 
-    // Arabic RTL + responsive check before cleanup delete
+    // Approve -> Post -> Immutability check
+    await row.getByRole("button", { name: /Actions|إجراءات/i }).click();
+    await page.getByRole("menuitem", { name: /Approve|اعتماد/i }).click();
+    await expect(row).toContainText(/Approved|معتمد/i, { timeout: 15_000 });
+
+    await row.getByRole("button", { name: /Actions|إجراءات/i }).click();
+    await page.getByRole("menuitem", { name: /Post|ترحيل/i }).click();
+    await expect(row).toContainText(/Posted|مرحل/i, { timeout: 15_000 });
+
+    await row.getByRole("button", { name: /Actions|إجراءات/i }).click();
+    await expect(page.getByRole("menuitem", { name: /Edit draft|تعديل المسودة/i })).toHaveCount(0);
+    await expect(page.getByRole("menuitem", { name: /Delete draft|حذف المسودة/i })).toHaveCount(0);
+    await expect(page.getByRole("menuitem", { name: /Reverse|عكس القيد/i })).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    // Arabic RTL + Reverse workflow + responsive check
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.getByRole("button", { name: /Change language|تغيير اللغة/i }).click();
     await page.getByRole("menuitemradio", { name: /العربية/i }).click();
     await page.keyboard.press("Escape");
     await waitForAppSettled(page);
     await expect(page.locator("[dir='rtl']").first()).toBeVisible({ timeout: 15_000 });
+
+    await row.getByRole("button", { name: /Actions|إجراءات/i }).click();
+    await page.getByRole("menuitem", { name: /عكس القيد/i }).click();
+    const revDialog = page.getByRole("dialog");
+    await expect(revDialog).toBeVisible();
+    await revDialog.locator("#je-rev-reason").fill("تصحيح قيد الاختبار");
+    await revDialog.getByRole("button", { name: /تأكيد العكس/i }).click();
+    const origRow = page.locator("tbody tr").filter({ hasText: "Updated cash receipt" }).first();
+    await expect(origRow).toContainText(/معكوس/i, { timeout: 15_000 });
+    const revRow = page.locator("tbody tr").filter({ hasText: `${jeNumber}-REV` }).first();
+    await expect(revRow).toContainText(/مرحل/i, { timeout: 15_000 });
+
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "02-journals-ar-rtl-1440.png"), fullPage: true });
 
     for (const width of [390, 320]) {
@@ -177,12 +204,6 @@ test.describe("Finance — Journal Entries E2E Acceptance", () => {
       expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth + 4);
       await page.screenshot({ path: path.join(SCREENSHOT_DIR, `03-journals-ar-rtl-${width}.png`), fullPage: true });
     }
-
-    // Return to desktop to delete temporary synthetic draft cleanly
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await row.getByRole("button", { name: /Actions|إجراءات/i }).click();
-    await page.getByRole("menuitem", { name: /Delete draft|حذف المسودة/i }).click();
-    await expect(page.locator("tbody tr").filter({ hasText: jeNumber })).toHaveCount(0, { timeout: 10_000 });
 
     expect(pageErrors).toEqual([]);
     expect(serverErrors).toEqual([]);

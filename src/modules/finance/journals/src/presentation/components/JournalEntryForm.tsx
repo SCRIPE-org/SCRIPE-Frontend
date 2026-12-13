@@ -11,13 +11,20 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useI18n } from "@core/providers/i18n-provider";
 import type { AccountingAccount } from "../../../../accounts/src/domain/entities/AccountingAccount";
 import { ACCOUNTING_PERIOD_STATUS, type AccountingPeriod } from "../../../../periods/src/domain/entities/AccountingPeriod";
-import type { JournalEntryDetail, JournalEntryInput, JournalEntryLineInput } from "../../domain/entities/JournalEntry";
+import type {
+  JournalEntryDetail,
+  JournalEntryInput,
+  JournalEntryLineInput,
+  OrganizationDimensionOption,
+} from "../../domain/entities/JournalEntry";
 
 interface LineDraft {
   accountingAccountId: string;
   description: string;
   debitAmount: string;
   creditAmount: string;
+  branchId: string;
+  departmentId: string;
 }
 
 interface Props {
@@ -25,15 +32,34 @@ interface Props {
   entry?: JournalEntryDetail;
   periods: AccountingPeriod[];
   accounts: AccountingAccount[];
+  branches?: OrganizationDimensionOption[];
+  departments?: OrganizationDimensionOption[];
   onSubmit: (input: JournalEntryInput) => Promise<void>;
   onCancel: () => void;
   isLoading?: boolean;
 }
 
-const emptyLine = (): LineDraft => ({ accountingAccountId: "", description: "", debitAmount: "0", creditAmount: "0" });
+const emptyLine = (): LineDraft => ({
+  accountingAccountId: "",
+  description: "",
+  debitAmount: "0",
+  creditAmount: "0",
+  branchId: "",
+  departmentId: "",
+});
 
-/** Multi-line balanced double-entry journal draft editor. */
-export function JournalEntryForm({ legalEntityId, entry, periods, accounts, onSubmit, onCancel, isLoading }: Props) {
+/** Multi-line balanced double-entry journal draft editor with optional org dimensions. */
+export function JournalEntryForm({
+  legalEntityId,
+  entry,
+  periods,
+  accounts,
+  branches = [],
+  departments = [],
+  onSubmit,
+  onCancel,
+  isLoading,
+}: Props) {
   const { t, language } = useI18n();
   const openPeriods = periods.filter((p) => p.status === ACCOUNTING_PERIOD_STATUS.Open);
   const initialPeriod = entry?.accountingPeriodId ?? openPeriods[0]?.id ?? "";
@@ -43,6 +69,8 @@ export function JournalEntryForm({ legalEntityId, entry, periods, accounts, onSu
   const [currencyCode, setCurrencyCode] = useState(entry?.currencyCode ?? "EGP");
   const [description, setDescription] = useState(entry?.description ?? "");
   const [reference, setReference] = useState(entry?.reference ?? "");
+  const [sourceModule, setSourceModule] = useState(entry?.sourceModule ?? "");
+  const [sourceReference, setSourceReference] = useState(entry?.sourceReference ?? "");
   const [lines, setLines] = useState<LineDraft[]>(
     entry?.lines?.length
       ? entry.lines.map((l) => ({
@@ -50,6 +78,8 @@ export function JournalEntryForm({ legalEntityId, entry, periods, accounts, onSu
           description: l.description ?? "",
           debitAmount: String(l.debitAmount),
           creditAmount: String(l.creditAmount),
+          branchId: l.branchId ?? "",
+          departmentId: l.departmentId ?? "",
         }))
       : [emptyLine(), emptyLine()],
   );
@@ -58,6 +88,8 @@ export function JournalEntryForm({ legalEntityId, entry, periods, accounts, onSu
   const totalDebit = lines.reduce((sum, l) => sum + (Number(l.debitAmount) || 0), 0);
   const totalCredit = lines.reduce((sum, l) => sum + (Number(l.creditAmount) || 0), 0);
   const isBalanced = totalDebit > 0 && Math.abs(totalDebit - totalCredit) < 0.0001;
+  const labelFor = (item: OrganizationDimensionOption) =>
+    (language === "ar" ? item.nameAr : item.nameEn) || item.name || item.code || item.id;
 
   const updateLine = (idx: number, patch: Partial<LineDraft>) =>
     setLines((prev) => prev.map((line, i) => (i === idx ? { ...line, ...patch } : line)));
@@ -91,7 +123,14 @@ export function JournalEntryForm({ legalEntityId, entry, periods, accounts, onSu
         setFormError(t("financeJournals.lineAmountError"));
         return;
       }
-      parsedLines.push({ accountingAccountId: l.accountingAccountId, description: l.description.trim() || null, debitAmount: debit, creditAmount: credit });
+      parsedLines.push({
+        accountingAccountId: l.accountingAccountId,
+        description: l.description.trim() || null,
+        debitAmount: debit,
+        creditAmount: credit,
+        branchId: l.branchId || null,
+        departmentId: l.departmentId || null,
+      });
     }
     if (!isBalanced) {
       setFormError(t("financeJournals.balanceError"));
@@ -106,6 +145,8 @@ export function JournalEntryForm({ legalEntityId, entry, periods, accounts, onSu
         description: description.trim(),
         currencyCode: currencyCode.trim().toUpperCase(),
         reference: reference.trim() || null,
+        sourceModule: sourceModule.trim() || null,
+        sourceReference: sourceReference.trim() || null,
         lines: parsedLines,
         rowVersion: entry?.rowVersion ?? 0,
       });
@@ -141,9 +182,19 @@ export function JournalEntryForm({ legalEntityId, entry, periods, accounts, onSu
           <Label htmlFor="je-desc">{t("financeJournals.description")}</Label>
           <Input id="je-desc" maxLength={500} required value={description} onChange={(e) => setDescription(e.target.value)} />
         </div>
-        <div className="space-y-1 sm:col-span-2">
+        <div className="space-y-1">
           <Label htmlFor="je-ref">{t("financeJournals.reference")}</Label>
           <Input id="je-ref" dir="ltr" maxLength={120} value={reference} onChange={(e) => setReference(e.target.value)} />
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <div className="space-y-1">
+            <Label htmlFor="je-src-mod">{t("financeJournals.sourceModule")}</Label>
+            <Input id="je-src-mod" dir="ltr" maxLength={50} value={sourceModule} onChange={(e) => setSourceModule(e.target.value)} />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="je-src-ref">{t("financeJournals.sourceReference")}</Label>
+            <Input id="je-src-ref" dir="ltr" maxLength={120} value={sourceReference} onChange={(e) => setSourceReference(e.target.value)} />
+          </div>
         </div>
       </div>
 
@@ -156,19 +207,43 @@ export function JournalEntryForm({ legalEntityId, entry, periods, accounts, onSu
           </div>
         </div>
         {lines.map((line, index) => (
-          <div key={index} className="grid grid-cols-1 gap-2 border-t border-nx-line pt-2 sm:grid-cols-12">
-            <div className="sm:col-span-5">
-              <Select value={line.accountingAccountId} onValueChange={(v) => updateLine(index, { accountingAccountId: v })}>
-                <SelectTrigger aria-label={`${t("financeJournals.account")} ${index + 1}`}><SelectValue placeholder={t("financeJournals.chooseAccount")} /></SelectTrigger>
-                <SelectContent>{accounts.map((a) => <SelectItem key={a.id} value={a.id}><bdi dir="ltr">{a.code}</bdi> · {language === "ar" ? a.nameAr : a.nameEn}</SelectItem>)}</SelectContent>
-              </Select>
+          <div key={index} className="space-y-2 border-t border-nx-line pt-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
+              <div className="sm:col-span-5">
+                <Select value={line.accountingAccountId} onValueChange={(v) => updateLine(index, { accountingAccountId: v })}>
+                  <SelectTrigger aria-label={`${t("financeJournals.account")} ${index + 1}`}><SelectValue placeholder={t("financeJournals.chooseAccount")} /></SelectTrigger>
+                  <SelectContent>{accounts.map((a) => <SelectItem key={a.id} value={a.id}><bdi dir="ltr">{a.code}</bdi> · {language === "ar" ? a.nameAr : a.nameEn}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+              <Input className="sm:col-span-3" aria-label={`${t("financeJournals.lineDescription")} ${index + 1}`} placeholder={t("financeJournals.lineDescription")} value={line.description} onChange={(e) => updateLine(index, { description: e.target.value })} />
+              <Input className="sm:col-span-2" type="number" step="0.01" min="0" dir="ltr" aria-label={`${t("financeJournals.debit")} ${index + 1}`} value={line.debitAmount} onChange={(e) => updateLine(index, { debitAmount: e.target.value })} />
+              <div className="flex items-center gap-1 sm:col-span-2">
+                <Input type="number" step="0.01" min="0" dir="ltr" aria-label={`${t("financeJournals.credit")} ${index + 1}`} value={line.creditAmount} onChange={(e) => updateLine(index, { creditAmount: e.target.value })} />
+                {lines.length > 2 && <Button type="button" size="icon" variant="ghost" aria-label={t("financeJournals.removeLine")} onClick={() => setLines((prev) => prev.filter((_, i) => i !== index))}><Trash2 className="h-4 w-4" /></Button>}
+              </div>
             </div>
-            <Input className="sm:col-span-3" aria-label={`${t("financeJournals.lineDescription")} ${index + 1}`} placeholder={t("financeJournals.lineDescription")} value={line.description} onChange={(e) => updateLine(index, { description: e.target.value })} />
-            <Input className="sm:col-span-2" type="number" step="0.01" min="0" dir="ltr" aria-label={`${t("financeJournals.debit")} ${index + 1}`} value={line.debitAmount} onChange={(e) => updateLine(index, { debitAmount: e.target.value })} />
-            <div className="flex items-center gap-1 sm:col-span-2">
-              <Input type="number" step="0.01" min="0" dir="ltr" aria-label={`${t("financeJournals.credit")} ${index + 1}`} value={line.creditAmount} onChange={(e) => updateLine(index, { creditAmount: e.target.value })} />
-              {lines.length > 2 && <Button type="button" size="icon" variant="ghost" aria-label={t("financeJournals.removeLine")} onClick={() => setLines((prev) => prev.filter((_, i) => i !== index))}><Trash2 className="h-4 w-4" /></Button>}
-            </div>
+            {(branches.length > 0 || departments.length > 0) && (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {branches.length > 0 && (
+                  <Select value={line.branchId || "__none__"} onValueChange={(v) => updateLine(index, { branchId: v === "__none__" ? "" : v })}>
+                    <SelectTrigger aria-label={`${t("financeJournals.branch")} ${index + 1}`}><SelectValue placeholder={t("financeJournals.branch")} /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__none__">{t("financeJournals.branch")}: {t("financeJournals.none")}</SelectItem>
+                      {branches.map((b) => <SelectItem key={b.id} value={b.id}>{labelFor(b)}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                )}
+                {departments.length > 0 && (
+                  <Select value={line.departmentId || "__none__"} onValueChange={(v) => updateLine(index, { departmentId: v === "__none__" ? "" : v })}>
+                    <SelectTrigger aria-label={`${t("financeJournals.department")} ${index + 1}`}><SelectValue placeholder={t("financeJournals.department")} /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__none__">{t("financeJournals.department")}: {t("financeJournals.none")}</SelectItem>
+                      {departments.map((d) => <SelectItem key={d.id} value={d.id}>{labelFor(d)}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                )}
+              </div>
+            )}
           </div>
         ))}
         <Button type="button" variant="outline" size="sm" onClick={() => setLines((prev) => [...prev, emptyLine()])}><Plus className="me-1 h-4 w-4" />{t("financeJournals.addLine")}</Button>

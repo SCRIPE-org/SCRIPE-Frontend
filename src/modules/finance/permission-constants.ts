@@ -16,6 +16,7 @@ export const FINANCE_PERMISSIONS = {
   JOURNALS_VIEW: "finance.journals.view",
   JOURNALS_CREATE: "finance.journals.create",
   JOURNALS_UPDATE: "finance.journals.update",
+  JOURNALS_APPROVE: "finance.journals.approve",
   JOURNALS_POST: "finance.journals.post",
   JOURNALS_REVERSE: "finance.journals.reverse",
   JOURNALS_DELETE: "finance.journals.delete",

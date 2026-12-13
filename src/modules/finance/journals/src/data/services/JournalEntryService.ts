@@ -1,11 +1,17 @@
 import type { IApiService } from "@core/interfaces/api.interface";
 import { V1 } from "@/core/config/api-endpoints/_shared";
-import type { JournalEntryFilters, JournalEntryInput } from "../../domain/entities/JournalEntry";
+import type {
+  JournalEntryFilters,
+  JournalEntryInput,
+  JournalEntryLifecyclePayload,
+  OrganizationDimensionOption,
+  ReverseJournalEntryInput,
+} from "../../domain/entities/JournalEntry";
 import type { JournalEntryDetailDto, JournalEntryPageDto } from "../models/JournalEntryDto";
 
 const journalsEndpoint = `${V1}/finance/journals`;
 
-/** HTTP transport for tenant-scoped double-entry journal entries. */
+/** HTTP transport for tenant-scoped double-entry journal entries and lifecycle transitions. */
 export class JournalEntryService {
   constructor(
     private readonly api: IApiService,
@@ -17,6 +23,27 @@ export class JournalEntryService {
     search?: string,
   ): Promise<{ items: { id: string; name: string }[]; totalCount: number }> {
     return this.organizationApi.get(`${V1}/legal-entities`, { page, pageSize: 50, search });
+  }
+
+  listBranches(
+    page = 1,
+    search?: string,
+  ): Promise<{ items: OrganizationDimensionOption[]; totalCount?: number }> {
+    return this.organizationApi.get(`${V1}/branches`, { page, pageSize: 100, search });
+  }
+
+  listDepartments(
+    page = 1,
+    branchId?: string,
+    search?: string,
+  ): Promise<{ items: OrganizationDimensionOption[]; totalCount?: number }> {
+    return this.organizationApi.get(`${V1}/departments`, {
+      page,
+      pageSize: 100,
+      branchId,
+      search,
+      isActive: true,
+    });
   }
 
   list(
@@ -45,6 +72,18 @@ export class JournalEntryService {
 
   update(id: string, input: JournalEntryInput): Promise<void> {
     return this.api.put(`${journalsEndpoint}/${encodeURIComponent(id)}`, input);
+  }
+
+  approve(id: string, payload?: JournalEntryLifecyclePayload): Promise<void> {
+    return this.api.post(`${journalsEndpoint}/${encodeURIComponent(id)}/approve`, payload ?? {});
+  }
+
+  post(id: string, payload?: JournalEntryLifecyclePayload): Promise<void> {
+    return this.api.post(`${journalsEndpoint}/${encodeURIComponent(id)}/post`, payload ?? {});
+  }
+
+  reverse(id: string, input: ReverseJournalEntryInput): Promise<{ id: string }> {
+    return this.api.post(`${journalsEndpoint}/${encodeURIComponent(id)}/reverse`, input);
   }
 
   remove(id: string): Promise<void> {

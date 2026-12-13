@@ -2,7 +2,10 @@ import type {
   JournalEntryDetail,
   JournalEntryFilters,
   JournalEntryInput,
+  JournalEntryLifecyclePayload,
   JournalEntryPage,
+  OrganizationDimensionOption,
+  ReverseJournalEntryInput,
 } from "../../domain/entities/JournalEntry";
 import type { IJournalEntryRepository } from "../../domain/interfaces/IJournalEntryRepository";
 import { JournalEntryService } from "../services/JournalEntryService";
@@ -13,6 +16,21 @@ export class JournalEntryRepository implements IJournalEntryRepository {
 
   listLegalEntities(page: number, search?: string) {
     return this.service.listLegalEntities(page, search);
+  }
+
+  listBranches(
+    page = 1,
+    search?: string,
+  ): Promise<{ items: OrganizationDimensionOption[]; totalCount?: number }> {
+    return this.service.listBranches(page, search);
+  }
+
+  listDepartments(
+    page = 1,
+    branchId?: string,
+    search?: string,
+  ): Promise<{ items: OrganizationDimensionOption[]; totalCount?: number }> {
+    return this.service.listDepartments(page, branchId, search);
   }
 
   list(
@@ -35,6 +53,18 @@ export class JournalEntryRepository implements IJournalEntryRepository {
 
   update(id: string, input: JournalEntryInput): Promise<void> {
     return this.service.update(id, input);
+  }
+
+  approve(id: string, payload?: JournalEntryLifecyclePayload): Promise<void> {
+    return this.service.approve(id, payload);
+  }
+
+  post(id: string, payload?: JournalEntryLifecyclePayload): Promise<void> {
+    return this.service.post(id, payload);
+  }
+
+  reverse(id: string, input: ReverseJournalEntryInput): Promise<{ id: string }> {
+    return this.service.reverse(id, input);
   }
 
   remove(id: string): Promise<void> {
