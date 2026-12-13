@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { sileo as baseSileo, type SileoOptions as RawSileoOptions } from "sileo";
-import { twMerge } from "tailwind-merge";
+import { cn } from "@core/common/utils";
 import { translateCore } from "@core/common/i18n-outside-react";
 import {
   NEXUS_SILEO_STYLES,
@@ -263,26 +263,26 @@ function normalizeOptions(
   const toasterStyles = toasterDefaults?.styles;
 
   const mergedStyles = {
-    title: twMerge(
+    title: cn(
       NEXUS_SILEO_STYLES.title,
       toasterStyles?.title,
       base.styles?.title,
       extraOptions?.styles?.title,
     ),
-    description: twMerge(
+    description: cn(
       NEXUS_SILEO_STYLES.description,
       toasterStyles?.description,
       base.styles?.description,
       extraOptions?.styles?.description,
     ),
-    button: twMerge(
+    button: cn(
       NEXUS_SILEO_STYLES.button,
       toasterStyles?.button,
       base.styles?.button,
       extraOptions?.styles?.button,
       button?.className,
     ),
-    badge: twMerge(
+    badge: cn(
       NEXUS_SILEO_STYLES.badge,
       toasterStyles?.badge,
       base.styles?.badge,
