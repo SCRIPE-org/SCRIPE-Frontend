@@ -76,11 +76,8 @@ export interface BookingHoldResult {
   expiresAtUtc: string;
 }
 
-/** Authoritative settlement mode selected for a tenant reservation. */
-export type CommercialSettlementMode =
-  | "NativeFinance"
-  | "ExternalSettlement"
-  | "FreeNonCommercial";
+import type { CommercialSettlementMode } from "@modules/venue/shared";
+export type { CommercialSettlementMode };
 
 /** Lifecycle status for an externally settled reservation. */
 export type ExternalSettlementStatus =

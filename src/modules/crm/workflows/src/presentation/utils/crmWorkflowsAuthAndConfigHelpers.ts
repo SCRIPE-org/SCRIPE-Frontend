@@ -13,7 +13,7 @@ import {
   DEFAULT_CONFIGURED_LOSS_REASONS,
   DEFAULT_SETTINGS_BUYING_COMMITTEE_ROLES,
   DEFAULT_SETTINGS_SCOPED_ROLES,
-} from "@modules/crm/settings";
+} from "@modules/crm/shared";
 import {
   type CrmWorkflowDefinition,
   type CrmWorkflowStage,

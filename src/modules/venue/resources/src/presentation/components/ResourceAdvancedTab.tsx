@@ -12,7 +12,7 @@ import { Badge } from "@core/ui/badge";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
 import { useI18n } from "@core/providers/i18n-provider";
-import type { ResourceAllocationMode } from "@modules/venue/schedulable-resource";
+import type { ResourceAllocationMode } from "@modules/venue/types";
 import type { useResourceDetailViewModel } from "../viewmodels/useResourceDetailViewModel";
 
 interface Props {

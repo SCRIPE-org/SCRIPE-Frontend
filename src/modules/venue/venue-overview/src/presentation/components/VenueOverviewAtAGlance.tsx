@@ -2,7 +2,7 @@
 
 import { Badge } from "@core/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
-import type { Booking360Status } from "@modules/venue/booking-360";
+import type { Booking360Status } from "@modules/venue/types";
 import type { VenueOverviewAtAGlanceItem } from "../../domain/entities/VenueOverview";
 
 interface Props {

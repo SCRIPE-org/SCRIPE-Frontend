@@ -14,8 +14,8 @@ import { resolveIntlLocale } from "@core/common/utils";
 import { Pencil, Trash2, Plus, Building2, MapPin, CalendarDays, GitFork } from "lucide-react";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
 import { VenueResourceNav } from "@modules/venue/shared";
-import { VenueProfileQuickCreateDialog } from "@modules/venue/venue-profile";
-import { SiteListView } from "@modules/venue/site";
+import { VenueProfileQuickCreateDialog } from "@modules/venue/shared";
+import { SiteListView } from "@modules/venue/shared";
 import { Tabs, TabsList, TabsTrigger } from "@core/ui/tabs";
 
 /**

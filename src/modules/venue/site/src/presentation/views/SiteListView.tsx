@@ -11,7 +11,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { resolveIntlLocale } from "@core/common/utils";
 import { Pencil, Trash2 } from "lucide-react";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
-import { VenueResourceNav } from "@modules/venue/shared";
+import { VenueResourceNav } from "@modules/venue/shared/src/presentation/components/VenueResourceNav";
 import { SiteFormDialog } from "../components/SiteFormDialog";
 
 /**

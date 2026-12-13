@@ -1,14 +1,10 @@
 import type { IApiService } from "@core/interfaces/api.interface";
 import { VENUE_OVERVIEW_ENDPOINTS } from "./venue-overview.endpoints";
-import type { Booking360Status } from "@modules/venue/booking-360";
-import type {
-  CalendarResource,
-  IOperationsCalendarRepository,
-  OperationsCalendarDay,
-} from "@modules/venue/operations-calendar";
-import type { ISchedulableResourceRepository } from "@modules/venue/schedulable-resource";
-import type { IFacilityResourceProfileRepository } from "@modules/venue/facility-resource-profile";
-import type { IFacilityRepository } from "@modules/venue/facility";
+import type { Booking360Status } from "@modules/venue/types";
+import type { CalendarResource, IOperationsCalendarRepository, OperationsCalendarDay } from "@modules/venue/types";
+import type { ISchedulableResourceRepository } from "@modules/venue/types";
+import type { IFacilityResourceProfileRepository } from "@modules/venue/types";
+import type { IFacilityRepository } from "@modules/venue/types";
 import type { IVenueOverviewService } from "../../domain/interfaces/IVenueOverviewService";
 import type {
   VenueOverviewAtAGlanceItem,

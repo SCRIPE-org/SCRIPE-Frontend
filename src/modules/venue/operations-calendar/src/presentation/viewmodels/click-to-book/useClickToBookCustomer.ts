@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MutableRefObject } from "react";
-import type { CustomerSummary } from "@modules/venue/booking";
+import type { CustomerSummary } from "@modules/venue/shared";
 import type { getVenueContainer } from "@modules/venue/di";
 import { getIntentKey } from "./clickToBookIntents";
 

@@ -17,7 +17,7 @@ import {
   Edit2,
 } from "lucide-react";
 import { CRM_PERMISSIONS, CrmShell, useCrmCurrency, CRM_TAB_ROUTES } from "@modules/crm/shared";
-import { ActivityTimeline } from "@modules/crm/activities";
+import { ActivityTimeline } from "@modules/crm/types";
 import type { CrmTabId } from "@modules/crm/shared";
 import { AccountDetailSkeleton } from "../components/AccountDetailSkeleton";
 import { AccountDetailProfileCard } from "../components/AccountDetailProfileCard";

@@ -13,7 +13,7 @@ import {
   Pencil,
 } from "lucide-react";
 import { CRM_PERMISSIONS, STAGE_COLOR_PALETTE, resolveDefaultStageColor, useHiddenCustomFieldColumns } from "@modules/crm/shared";
-import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
+import type { CrmWorkflowDefinition } from "@modules/crm/types";
 import type {
   CrudConfig,
   CrudAction,

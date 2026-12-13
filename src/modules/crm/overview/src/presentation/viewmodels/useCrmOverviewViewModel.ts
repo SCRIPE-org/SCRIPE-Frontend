@@ -5,14 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { qk } from "@core/common/query-keys";
 import { getCrmContainer } from "@modules/crm/di";
 import { useCrmCurrency, useCrmTenantScope, useSafeQueryClient } from "@modules/crm/shared";
-import {
-  OverviewEntity,
-  type CrmOverviewData,
-  type CrmStageKey,
-  type CrmPipelineOverview,
-  type CrmStageSummary,
-} from "../../domain/entities/OverviewEntity";
-import { useCrmWorkflowsStore } from "@modules/crm/workflows";
+import { OverviewEntity, type CrmOverviewData, type CrmStageKey, type CrmPipelineOverview, type CrmStageSummary, } from "../../domain/entities/OverviewEntity";
+import { useCrmWorkflowsStore } from "@modules/crm/types";
 
 /**
  * State contract for the top-level CRM overview dashboard.

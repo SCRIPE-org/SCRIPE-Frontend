@@ -4,20 +4,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { getVenueContainer } from "@modules/venue/di";
-import type { Facility } from "@modules/venue/facility";
-import type { FacilityResourceProfile } from "@modules/venue/facility-resource-profile";
-import type { SchedulableResource, PublicationChecklistReport, ResourceAllocationMode } from "@modules/venue/schedulable-resource";
-import type {
-  AvailabilityCalendar,
-  AvailabilityWindow,
-  ResourceBlock,
-  ResourceBlockKind,
-  WeekDay,
-} from "@modules/venue/availability";
-import type {
-  ResourceRentalPriceConfiguration,
-  TaxCategory,
-} from "@modules/venue/commercial";
+import type { Facility } from "@modules/venue/types";
+import type { FacilityResourceProfile } from "@modules/venue/types";
+import type { SchedulableResource, PublicationChecklistReport, ResourceAllocationMode } from "@modules/venue/types";
+import type { AvailabilityCalendar, AvailabilityWindow, ResourceBlock, ResourceBlockKind, WeekDay } from "@modules/venue/types";
+import type { ResourceRentalPriceConfiguration, TaxCategory } from "@modules/venue/types";
 import {
   extractCourtPhotos,
   extractCourtBio,

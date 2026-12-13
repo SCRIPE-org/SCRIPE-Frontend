@@ -8,7 +8,7 @@ import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { AlertCircle, Plus, SlidersHorizontal } from "lucide-react";
 import { CRM_PERMISSIONS, CrmShell, CrmSectionHeader, CrmWorkspaceScopeBar, useCrmAccessScope, useCrmClientPrefsStore, useCrmCurrency } from "@modules/crm/shared";
-import { useCrmWorkflowGovernanceQuery, useCrmWorkflowsStore, CrmWorkflowTransitionDialog, type CrmWorkflowTransitionSubmitPayload, type EvaluatedWorkflowTransition } from "@modules/crm/workflows";
+import { useCrmWorkflowGovernanceQuery, useCrmWorkflowsStore, CrmWorkflowTransitionDialog, type CrmWorkflowTransitionSubmitPayload, type EvaluatedWorkflowTransition } from "@modules/crm/types";
 import {
   GenericCrudView,
   type DropEvaluationResult,

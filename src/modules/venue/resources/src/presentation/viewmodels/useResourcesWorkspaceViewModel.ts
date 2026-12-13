@@ -4,10 +4,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { getVenueContainer } from "@modules/venue/di";
-import type { Facility } from "@modules/venue/facility";
-import type { FacilityResourceProfile } from "@modules/venue/facility-resource-profile";
-import type { SchedulableResource } from "@modules/venue/schedulable-resource";
-import type { AvailabilityCalendar } from "@modules/venue/availability";
+import type { Facility } from "@modules/venue/types";
+import type { FacilityResourceProfile } from "@modules/venue/types";
+import type { SchedulableResource } from "@modules/venue/types";
+import type { AvailabilityCalendar } from "@modules/venue/types";
 import {
   evaluateCourtReadiness,
   type CourtCreationResult,

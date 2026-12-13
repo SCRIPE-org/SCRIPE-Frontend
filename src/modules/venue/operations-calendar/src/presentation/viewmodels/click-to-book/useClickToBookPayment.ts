@@ -2,9 +2,9 @@
 
 import { useCallback, useRef, useState } from "react";
 import type { MutableRefObject } from "react";
-import type { CustomerSummary } from "@modules/venue/booking";
-import type { ISchedulableResourceRepository } from "@modules/venue/schedulable-resource";
-import type { PriceQuote } from "@modules/venue/commercial";
+import type { CustomerSummary } from "@modules/venue/shared";
+import type { ISchedulableResourceRepository } from "@modules/venue/types";
+import type { PriceQuote } from "@modules/venue/types";
 import type { getVenueContainer } from "@modules/venue/di";
 import type { CalendarResource } from "../../../domain/entities/OperationsCalendar";
 import { extractApiErrorMessage, getIntentKey } from "./clickToBookIntents";

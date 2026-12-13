@@ -1,25 +1,10 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import {
-  BarChart3,
-  CircleDollarSign,
-  CalendarDays,
-  Download,
-  Upload,
-  RefreshCw,
-  Layers,
-  Receipt,
-  AlertCircle,
-} from "lucide-react";
+import { BarChart3, CircleDollarSign, CalendarDays, Download, Upload, RefreshCw, Layers, Receipt, AlertCircle, } from "lucide-react";
 import { resolveIntlLocale } from "@core/common/utils";
 import {
-  CellDate,
-  CellIdentity,
-  CellNumeric,
-  CellStatusDot,
-  type CellStatusDotTone,
-} from "@core/crud/cells";
+  CellDate, CellIdentity, CellNumeric, CellStatusDot, type CellStatusDotTone, } from "@core/crud/cells";
 import { TanStackCrudTable, type DataGridColumn } from "@core/crud/table";
 import { Button } from "@core/ui/button";
 import { Label } from "@core/ui/label";
@@ -30,10 +15,7 @@ import { Badge } from "@core/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@core/ui/tabs";
 import { ReportExportDialog } from "@core/ui/data-exchange";
 import type {
-  MoneyInvoice,
-  MoneyPayment,
-  MoneyResourcePerformance,
-} from "@modules/venue/money";
+  MoneyInvoice, MoneyPayment, MoneyResourcePerformance } from "@modules/venue/types";
 import {
   useVenueReportsViewModel,
   ReportCategory,

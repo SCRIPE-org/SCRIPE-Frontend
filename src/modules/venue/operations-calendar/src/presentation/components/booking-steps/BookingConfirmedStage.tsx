@@ -5,8 +5,8 @@ import { AlertCircle, CheckCircle2, CreditCard, ExternalLink } from "lucide-reac
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
-import type { CommercialSettlementMode, CustomerSummary } from "@modules/venue/booking";
-import type { PriceQuote } from "@modules/venue/commercial";
+import type { CommercialSettlementMode, CustomerSummary } from "@modules/venue/shared";
+import type { PriceQuote } from "@modules/venue/types";
 import type { CalendarResource } from "../../../domain/entities/OperationsCalendar";
 
 interface BookingConfirmedStageProps {

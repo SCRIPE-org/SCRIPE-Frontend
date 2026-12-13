@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { qk } from "@core/common/query-keys";
 import { getCrmContainer } from "@modules/crm/di";
 import { useCrmTenantScope, useSafeQueryClient } from "@modules/crm/shared";
-import type { CrmWorkflowTransitionSubmitPayload } from "@modules/crm/workflows";
+import type { CrmWorkflowTransitionSubmitPayload } from "@modules/crm/types";
 import type {
   CrmLead,
   UpdateLeadInput,

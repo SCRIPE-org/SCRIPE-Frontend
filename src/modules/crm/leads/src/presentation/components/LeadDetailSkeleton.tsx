@@ -2,7 +2,7 @@
 
 import { Card } from "@core/ui/card";
 import { Skeleton } from "@core/ui/skeleton";
-import { ActivityTimelineSkeleton } from "@modules/crm/activities";
+import { ActivityTimelineSkeleton } from "@modules/crm/types";
 
 /** Loading skeleton placeholder for the CRM Lead detail workspace. */
 export function LeadDetailSkeleton() {

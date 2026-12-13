@@ -19,7 +19,7 @@ import { VenueResourceNav } from "@modules/venue/shared";
 import type { FacilityResourceProfile } from "../../domain/entities/FacilityResourceProfile";
 import { useFacilityResourceProfilesViewModel } from "../viewmodels/useFacilityResourceProfilesViewModel";
 import { FacilityResourceProfileDialog } from "../dialogs/FacilityResourceProfileDialog";
-import { FacilityQuickCreateDialog } from "@modules/venue/facility";
+import { FacilityQuickCreateDialog } from "@modules/venue/core";
 
 /**
  * Documentation for module export

@@ -19,7 +19,7 @@ import {
   Activity,
 } from "lucide-react";
 import { CRM_PERMISSIONS, CrmShell, CRM_TAB_ROUTES } from "@modules/crm/shared";
-import { ActivityTimeline } from "@modules/crm/activities";
+import { ActivityTimeline } from "@modules/crm/types";
 import type { CrmTabId } from "@modules/crm/shared";
 import { ContactDetailSkeleton } from "../components/ContactDetailSkeleton";
 import { ContactDetailProfileCard } from "../components/ContactDetailProfileCard";

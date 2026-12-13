@@ -2,8 +2,8 @@
 
 import { Card } from "@core/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
-import { ActivityTimeline } from "@modules/crm/activities";
-import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
+import { ActivityTimeline } from "@modules/crm/types";
+import type { CrmWorkflowDefinition } from "@modules/crm/types";
 import type { CrmScopedRoleDefinition } from "@modules/crm/shared";
 import type {
   CrmOpportunity,

@@ -13,8 +13,8 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { resolveIntlLocale } from "@core/common/utils";
 import { Building2, Pencil, Plus, Trash2 } from "lucide-react";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
-import { VenueResourceNav } from "@modules/venue/shared";
-import { SiteQuickCreateDialog } from "@modules/venue/site";
+import { VenueResourceNav } from "@modules/venue/shared/src/presentation/components/VenueResourceNav";
+import { SiteQuickCreateDialog } from "@modules/venue/types";
 
 /**
  * Documentation for module export

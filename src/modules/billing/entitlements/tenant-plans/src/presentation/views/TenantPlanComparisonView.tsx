@@ -31,7 +31,7 @@ import {
   ComparisonColumnHeader,
   CategorySectionHeader,
   comparisonHighlightClasses,
-} from "@modules/entitlements/editions";
+} from "@modules/entitlements/types";
 
 /**
  * A TableRow that is handed a className opts out of the primitive's built-in

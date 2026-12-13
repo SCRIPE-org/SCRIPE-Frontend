@@ -9,7 +9,7 @@ import {
   useSafeQueryClient,
   type CrmWorkspaceScopeFilter,
 } from "@modules/crm/shared";
-import { useCrmWorkflowsStore } from "@modules/crm/workflows";
+import { useCrmWorkflowsStore } from "@modules/crm/types";
 import type {
   CrmOpportunity,
   OpportunityStatus,

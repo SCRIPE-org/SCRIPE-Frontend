@@ -10,7 +10,7 @@ import { Building2, Calendar, CheckCircle2, ChevronLeft, ChevronRight, Flame } f
 import { cn, resolveIntlLocale } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useCrmCurrency } from "@modules/crm/shared";
-import { useCrmWorkflowsStore } from "@modules/crm/workflows";
+import { useCrmWorkflowsStore } from "@modules/crm/types";
 import type { CrmOpportunity } from "../../../domain/entities/OpportunityEntity";
 
 /** Props for `KanbanCard`. */

@@ -5,7 +5,7 @@ import { cn } from "@core/common/utils";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { resolveDefaultStageColor, STAGE_COLOR_PALETTE, buildCustomHexHarmonicStyles } from "@modules/crm/shared";
-import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
+import type { CrmWorkflowDefinition } from "@modules/crm/types";
 import { LeadStatusBadge } from "./LeadStatusBadge";
 import { stageToLeadStatusValue } from "./LeadsKanbanCardItem";
 import type { CrmLead } from "../../domain/entities/LeadEntity";

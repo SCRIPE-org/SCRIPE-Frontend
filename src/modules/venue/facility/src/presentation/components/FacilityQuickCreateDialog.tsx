@@ -19,9 +19,9 @@ import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useVenueServiceLocatorStatic } from "@modules/venue/shared/src/presentation/viewmodels/useVenueServiceLocator";
 import { usePermission } from "@core/hooks/use-permission";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
-import { VenueProfileQuickCreateDialog } from "@modules/venue/venue-profile";
+import { VenueProfileQuickCreateDialog } from "@modules/venue/shared";
 import { Plus } from "lucide-react";
-import type { VenueProfile } from "@modules/venue/venue-profile";
+import type { VenueProfile } from "@modules/venue/types";
 import { mapVenueError } from "@modules/venue/shared";
 
 interface FacilityQuickCreateDialogProps {

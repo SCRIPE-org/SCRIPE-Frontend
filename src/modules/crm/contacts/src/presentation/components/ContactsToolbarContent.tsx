@@ -5,7 +5,7 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 import { cn } from "@core/common/utils";
-import type { CrmAccount } from "@modules/crm/accounts";
+import type { CrmAccount } from "@modules/crm/types";
 import { Filter, Search } from "lucide-react";
 
 /** Props for `ContactsToolbarContent`. */

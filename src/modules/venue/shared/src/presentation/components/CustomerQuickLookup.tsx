@@ -6,7 +6,7 @@ import { Input } from "@core/ui/input";
 import { Button } from "@core/ui/button";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
 import { cn } from "@core/common/utils";
-import type { CustomerSummary } from "@modules/venue/booking";
+import type { CustomerSummary } from "../../types/venueCustomerTypes";
 
 interface CustomerQuickLookupProps {
   searchQuery: string;

@@ -6,7 +6,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 import { cn } from "@core/common/utils";
 import { Filter, Search, X } from "lucide-react";
 import { PipelineSelector } from "@modules/crm/shared";
-import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
+import type { CrmWorkflowDefinition } from "@modules/crm/types";
 import type { LeadStatus } from "../../domain/entities/LeadEntity";
 
 interface LeadsToolbarContentProps {

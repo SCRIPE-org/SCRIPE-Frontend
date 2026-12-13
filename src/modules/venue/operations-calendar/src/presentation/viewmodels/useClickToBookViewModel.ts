@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { useNavigationFeatureEnabled } from "@core/navigation";
-import type { CommercialSettlementMode } from "@modules/venue/booking";
+import type { CommercialSettlementMode } from "@modules/venue/shared";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
 import { CATALOG_PRICING_PERMISSIONS } from "@core/common/types/permissions";
 import { getVenueContainer } from "@modules/venue/di";

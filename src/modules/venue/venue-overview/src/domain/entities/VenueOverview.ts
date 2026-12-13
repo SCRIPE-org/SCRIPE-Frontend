@@ -1,8 +1,5 @@
-import type { Booking360Status } from "@modules/venue/booking-360";
-import type {
-  CalendarResource,
-  OperationsCalendarDay,
-} from "@modules/venue/operations-calendar";
+import type { Booking360Status } from "@modules/venue/types";
+import type { CalendarResource, OperationsCalendarDay } from "@modules/venue/types";
 
 /**
  * Documentation for module export

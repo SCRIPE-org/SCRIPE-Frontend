@@ -33,7 +33,7 @@ import type { PermissionModuleGroupJson, PermissionJson } from "@modules/identit
 import type {
   TenantSettingsModel,
   UpdateTenantSettingsRequest,
-} from "@modules/customization/tenant-settings/src/data/models/TenantSettingsModel";
+} from "@core/common/types/tenant-settings.types";
 import type {
   SubscriptionModel,
   PagedEditionResult,

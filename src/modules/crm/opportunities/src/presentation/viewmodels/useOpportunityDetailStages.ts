@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { resolveDefaultStageColor, type CrmStageColorToken } from "@modules/crm/shared";
-import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
+import type { CrmWorkflowDefinition } from "@modules/crm/types";
 import type { PipelineDefinition } from "../../domain/entities/OpportunityEntity";
 
 /** Normalized opportunity stage descriptor for detail stepper rendering. */

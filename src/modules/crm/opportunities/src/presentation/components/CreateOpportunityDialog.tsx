@@ -14,7 +14,7 @@ import { Button } from "@core/ui/button";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { AlertCircle } from "lucide-react";
 import { useCrmCurrency, type CrmEntitySearchItem } from "@modules/crm/shared";
-import { useCrmWorkflowsStore } from "@modules/crm/workflows";
+import { useCrmWorkflowsStore } from "@modules/crm/types";
 import type { CreateOpportunityInput } from "../../domain/entities/OpportunityEntity";
 import {
   CreateOpportunityPartyStageFields,

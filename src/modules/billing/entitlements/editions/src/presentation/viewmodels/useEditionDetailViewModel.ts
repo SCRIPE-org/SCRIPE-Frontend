@@ -12,7 +12,7 @@ import type { Edition } from "../../domain/entities/Edition";
 import {
   Feature,
   type FeatureModuleGroup,
-} from "@modules/entitlements/features";
+} from "@modules/entitlements/types";
 
 // ── Disabled defaults ──
 function getDisabledDefault(valueType: string): string {

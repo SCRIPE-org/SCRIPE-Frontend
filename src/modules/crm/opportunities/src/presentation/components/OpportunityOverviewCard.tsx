@@ -7,7 +7,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { OpportunityStatusBadge } from "./OpportunityStatusBadge";
 import { OpportunityStageBadge } from "./OpportunityStageBadge";
 import { useCrmCurrency } from "@modules/crm/shared";
-import { useCrmWorkflowsStore } from "@modules/crm/workflows";
+import { useCrmWorkflowsStore } from "@modules/crm/types";
 import type { CrmOpportunity } from "../../domain/entities/OpportunityEntity";
 
 /**

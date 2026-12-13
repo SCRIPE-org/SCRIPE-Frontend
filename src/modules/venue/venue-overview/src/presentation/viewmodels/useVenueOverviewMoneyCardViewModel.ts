@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { usePermission } from "@core/hooks/use-permission";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
 import { getVenueContainer } from "@modules/venue/di";
-import type { MoneySummaryItem } from "@modules/venue/money";
+import type { MoneySummaryItem } from "@modules/venue/types";
 
 export interface VenueOverviewMoneyCardViewModel {
   summary: MoneySummaryItem | null;

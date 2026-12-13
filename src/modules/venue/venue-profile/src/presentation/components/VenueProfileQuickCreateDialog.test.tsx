@@ -44,7 +44,7 @@ vi.mock("@modules/venue/shared/src/presentation/viewmodels/useVenueServiceLocato
     venueProfileRepository: repository,
   },
 }));
-vi.mock("@modules/venue/site", () => ({
+vi.mock("@modules/venue/types", () => ({
   SiteQuickCreateDialog: () => null,
 }));
 

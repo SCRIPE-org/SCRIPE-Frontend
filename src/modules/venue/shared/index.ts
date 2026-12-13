@@ -6,3 +6,6 @@ export * from "./src/types/venueCustomerTypes";
 export * from "./src/utils/venueErrorMapper";
 export * from "./src/presentation/utils/sportIcons";
 export * from "./src/presentation/utils/venueFacilityPersistence";
+export { SiteListView } from "../site/src/presentation/views/SiteListView";
+export { VenueProfileListView } from "../venue-profile/src/presentation/views/VenueProfileListView";
+export { VenueProfileQuickCreateDialog } from "../venue-profile/src/presentation/components/VenueProfileQuickCreateDialog";
