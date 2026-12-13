@@ -14,7 +14,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { cn } from "@core/common/utils";
-import type { CrmWorkflowDefinition } from "@modules/crm";
+import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
 import { LeadStatusBadge } from "./LeadStatusBadge";
 import type { CrmLead, LeadStatus } from "../../domain/entities/LeadEntity";
 

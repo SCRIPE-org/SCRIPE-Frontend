@@ -5,7 +5,7 @@ import { useAppStore } from "@core/store/useAppStore";
 import { usePermissions } from "@core/hooks/use-permission";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { useTenantContext } from "@core/providers/tenant-context-provider";
-import { identityContainer } from "@modules/identity/di";
+import { getPermissionRepository } from "@core/services/module-bridges";
 
 export interface PermissionCatalogItem {
   id: string;
@@ -41,7 +41,7 @@ export function usePermissionCatalog() {
       useCrossTenantEndpoint,
     ],
     queryFn: async () => {
-      const { permissionRepository } = identityContainer;
+      const permissionRepository = await getPermissionRepository();
       const items =
         !useCrossTenantEndpoint || !effectiveTenantId
           ? ((await permissionRepository.getAll()) as unknown as PermissionCatalogItem[])

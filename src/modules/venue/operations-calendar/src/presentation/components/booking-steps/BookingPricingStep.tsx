@@ -6,7 +6,8 @@ import { Input } from "@core/ui/input";
 import { Button } from "@core/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
-import type { CustomerSummary, PriceQuote } from "@modules/venue";
+import type { CustomerSummary } from "@modules/venue/booking";
+import type { PriceQuote } from "@modules/venue/commercial";
 
 interface BookingPricingStepProps {
   t: (key: string, values?: Record<string, string | number>) => string;

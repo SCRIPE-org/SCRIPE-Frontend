@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { PAGE_PERMISSIONS } from "@core/common/types/permissions";
-import { CRM_PERMISSIONS } from "@modules/crm";
+import { CRM_PERMISSIONS } from "@modules/crm/shared";
 import { setCrmContainer, type CrmContainer } from "@modules/crm/di";
 import { OverviewEntity } from "../../domain/entities/OverviewEntity";
 import { CrmOverviewView } from "./CrmOverviewView";

@@ -25,11 +25,9 @@ import type {
 import type {
   CompensationComponentsSummary,
   CreateCompensationComponentRequestDto,
-} from "../../domain/entities/CompensationComponent";
-import type {
   UpdateCompensationComponentRequestDto,
   ReviseCompensationComponentRequestDto,
-} from "../../data/models/CompensationComponentModels";
+} from "../../domain/entities/CompensationComponent";
 import {
   validateHrmsPhone,
   validateHrmsNationalId,

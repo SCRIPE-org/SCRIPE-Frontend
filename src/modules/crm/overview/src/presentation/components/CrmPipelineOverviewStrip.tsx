@@ -7,7 +7,7 @@ import { Card } from "@core/ui/card";
 import { cn } from "@core/common/utils";
 import type { CrmPipelineOverview, CrmStageKey } from "../../domain/entities/OverviewEntity";
 import { STAGE_COLOR_PALETTE, resolveDefaultStageColor, useCrmCurrency } from "@modules/crm/shared";
-import { useCrmWorkflowsStore } from "@modules/crm";
+import { useCrmWorkflowsStore } from "@modules/crm/workflows";
 
 /** Props for `CrmPipelineOverviewStrip`. */
 export interface CrmPipelineOverviewStripProps {

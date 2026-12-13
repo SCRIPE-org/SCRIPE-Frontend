@@ -9,7 +9,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
   }),
 }));
 
-vi.mock("@modules/crm", () => ({
+vi.mock("@modules/crm/shared", () => ({
   CrmEntitySearchSelect: ({
     id,
     value,

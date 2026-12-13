@@ -9,15 +9,10 @@ import { Checkbox } from "@core/ui/checkbox";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import {
-  CRM_RECORD_RELATIVE_PRINCIPALS,
-  CRM_SCOPED_PERMISSION_OPTIONS,
-  CRM_WORKFLOW_SYSTEM_FIELDS,
-  STAGE_COLOR_PALETTE,
-  resolveDefaultStageColor,
-  type CrmCustomFieldDefinition,
-  type CrmWorkflowRuleCatalogTemplate as CrmRuleCatalogDefinition,
-} from "@modules/crm";
+import { CRM_RECORD_RELATIVE_PRINCIPALS } from "../../../domain/constants/crmWorkflowGovernanceCatalog";
+import { CRM_SCOPED_PERMISSION_OPTIONS, CRM_WORKFLOW_SYSTEM_FIELDS } from "../../../domain/constants/crmWorkflowFieldAndPermissionCatalog";
+import type { CrmWorkflowRuleCatalogTemplate as CrmRuleCatalogDefinition } from "../../../domain/constants/crmWorkflowDefaults";
+import { STAGE_COLOR_PALETTE, resolveDefaultStageColor, type CrmCustomFieldDefinition } from "@modules/crm/shared";
 import type { CrmWorkflowStageNode } from "./CrmWorkflowCanvas2D";
 import { CrmInlineScopedRoleCreator } from "./CrmInlineScopedRoleCreator";
 import { CrmWorkflowFieldAndMultiConditionSection } from "./CrmWorkflowFieldAndMultiConditionSection";

@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { qk } from "@core/common/query-keys";
 import { useI18n } from "@core/providers/i18n-provider";
 import { getCrmContainer } from "@modules/crm/di";
-import { useCrmWorkflowGovernanceQuery } from "@modules/crm";
+import { useCrmWorkflowGovernanceQuery } from "@modules/crm/workflows";
 import { useCrmTenantScope, useSafeQueryClient } from "@modules/crm/shared";
 import {
   getCustomFieldsExtension,

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { CrmEntitySearchSelect } from "@modules/crm";
+import { CrmEntitySearchSelect } from "@modules/crm/shared";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Textarea } from "@core/ui/textarea";

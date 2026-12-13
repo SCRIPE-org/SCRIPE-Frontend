@@ -8,14 +8,8 @@ import { Alert, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
-import {
-  CRM_PERMISSIONS,
-  CrmShell,
-  useCrmWorkflowGovernanceQuery,
-  useCrmWorkflowsStore,
-  type CrmWorkflowTransitionSubmitPayload,
-  type EvaluatedWorkflowTransition,
-} from "@modules/crm";
+import { CRM_PERMISSIONS, CrmShell } from "@modules/crm/shared";
+import { useCrmWorkflowGovernanceQuery, useCrmWorkflowsStore, type CrmWorkflowTransitionSubmitPayload, type EvaluatedWorkflowTransition } from "@modules/crm/workflows";
 import { OpportunityOverviewCard } from "../components/OpportunityOverviewCard";
 import {
   evaluateDealStageTransition,

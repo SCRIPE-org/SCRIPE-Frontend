@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
-import { hrmsContainer } from "@/modules/hrms/hrms/di";
+import { hrmsContainer } from "@modules/hrms/di";
 import type {
   PayrollPeriod,
   PayrollRun,

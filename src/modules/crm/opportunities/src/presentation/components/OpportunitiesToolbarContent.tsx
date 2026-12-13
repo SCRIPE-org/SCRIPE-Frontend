@@ -5,7 +5,8 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { Filter, Search, X } from "lucide-react";
-import { PipelineSelector, type CrmWorkflowDefinition } from "@modules/crm";
+import { PipelineSelector } from "@modules/crm/shared";
+import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
 import type { OpportunityStatus } from "../../domain/entities/OpportunityEntity";
 
 /** Props for `OpportunitiesToolbarContent`. */

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { setCrmContainer, type CrmContainer } from "@modules/crm/di";
-import { useCrmWorkflowsStore } from "@modules/crm";
+import { useCrmWorkflowsStore } from "@modules/crm/workflows";
 import type { CrmOpportunity } from "../../domain/entities/OpportunityEntity";
 import { evaluateOptimisticDealStageMove } from "../utils/opportunityViewModelHelpers";
 import { useOpportunityStageActions } from "./useOpportunityStageActions";

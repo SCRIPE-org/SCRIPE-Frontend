@@ -10,7 +10,7 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { usePermission } from "@core/hooks/use-permission";
 import { useI18n } from "@core/providers/i18n-provider";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
-import { VenueMoneyNav } from "@modules/venue";
+import { VenueMoneyNav } from "@modules/venue/shared";
 import { usePaymentsViewModel } from "../viewmodels/usePaymentsViewModel";
 import { PaymentRecordCard } from "../components/PaymentRecordCard";
 import { PaymentRefundCard } from "../components/PaymentRefundCard";

@@ -13,7 +13,8 @@ import {
 import { Button } from "@core/ui/button";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { AlertCircle, ArrowRightCircle } from "lucide-react";
-import { useCrmCurrency, useCrmWorkflowsStore, type CrmEntitySearchItem } from "@modules/crm";
+import { useCrmCurrency, type CrmEntitySearchItem } from "@modules/crm/shared";
+import { useCrmWorkflowsStore } from "@modules/crm/workflows";
 import type {
   CrmLead,
   ConvertLeadInput,

@@ -22,7 +22,7 @@
 import { cn, resolveBilingualLabel, resolveIntlLocale } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Check, Infinity as InfinityIcon } from "lucide-react";
-import { RecommendationBadge } from "@modules/entitlements/core";
+import { RecommendationBadge } from "../../../../editions/src/presentation/components/comparison/RecommendationBadge";
 import type { TenantPlan } from "../../domain/entities/TenantPlan";
 
 interface PricingCardHighlight {

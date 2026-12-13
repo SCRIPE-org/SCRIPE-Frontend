@@ -19,7 +19,7 @@ import {
 } from "@core/ui/dialog";
 import { AlertCircle, Building2, PlusCircle } from "lucide-react";
 import { CustomFieldsSection } from "@core/crud/customFieldsExtension";
-import { CRM_CURRENCY_OPTIONS, CrmEntitySearchSelect } from "@modules/crm";
+import { CRM_CURRENCY_OPTIONS, CrmEntitySearchSelect } from "@modules/crm/shared";
 import type {
   CreateAccountInput,
   CrmCandidatePartyLookup,

@@ -6,9 +6,9 @@ import { CellAvatar, CellStatusDot, type CellStatusDotTone } from "@core/crud/ce
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
-import type { Booking360Status } from "@modules/venue";
+import type { Booking360Status } from "@modules/venue/booking-360";
 import type { VenueOverviewUpNextItem } from "../../domain/entities/VenueOverview";
-import { resolveSportIcon } from "@modules/venue";
+import { resolveSportIcon } from "@modules/venue/shared/src/presentation/utils/sportIcons";
 
 interface Props {
   items: VenueOverviewUpNextItem[];

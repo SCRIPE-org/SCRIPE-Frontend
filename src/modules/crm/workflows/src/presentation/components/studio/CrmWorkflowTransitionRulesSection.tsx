@@ -5,11 +5,8 @@ import { ChevronDown, ChevronRight, Plus, ShieldCheck, X } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Checkbox } from "@core/ui/checkbox";
 import { Label } from "@core/ui/label";
-import type {
-  CrmCustomFieldDefinition,
-  CrmWorkflowCatalogRule,
-  CrmWorkflowRuleCategory,
-} from "@modules/crm";
+import type { CrmCustomFieldDefinition } from "@modules/crm/shared";
+import type { CrmWorkflowCatalogRule, CrmWorkflowRuleCategory } from "@modules/crm/workflows";
 import type { CrmWorkflowTransition } from "./CrmWorkflowCanvas2D";
 import { formatExitFieldLabel } from "./CrmWorkflowCanvasSubViews";
 import { CORE_EXIT_FIELD_KEYS } from "../../viewmodels/useTransitionInspectorViewModel";

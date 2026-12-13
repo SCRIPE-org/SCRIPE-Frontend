@@ -5,9 +5,17 @@ import {
   CompensationComponentDto,
   CompensationComponentsSummaryDto,
   CreateCompensationComponentRequestDto,
+  UpdateCompensationComponentRequestDto,
+  ReviseCompensationComponentRequestDto,
 } from "../../data/models/CompensationComponentModels";
 
-export type { CreateCompensationComponentRequestDto };
+export type {
+  CompensationComponentCategory,
+  CompensationComponentFrequency,
+  CreateCompensationComponentRequestDto,
+  UpdateCompensationComponentRequestDto,
+  ReviseCompensationComponentRequestDto,
+};
 
 export class CompensationComponent {
   constructor(public readonly data: CompensationComponentDto) {}

@@ -16,12 +16,7 @@ import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { useI18n } from "@core/providers/i18n-provider";
-import {
-  STAGE_COLOR_PALETTE,
-  buildCustomHexHarmonicStyles,
-  resolveDefaultStageColor,
-  type CrmCustomFieldDefinition,
-} from "@modules/crm";
+import { STAGE_COLOR_PALETTE, buildCustomHexHarmonicStyles, resolveDefaultStageColor, type CrmCustomFieldDefinition } from "@modules/crm/shared";
 import type { CrmWorkflowStageNode, CrmWorkflowTransition } from "./CrmWorkflowCanvas2D";
 import { formatExitFieldLabel } from "./CrmWorkflowCanvasSubViews";
 import { CrmStageFlowHandles, type StagePortId } from "./CrmStageFlowHandles";

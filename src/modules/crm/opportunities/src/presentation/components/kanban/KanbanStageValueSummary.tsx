@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useCrmCurrency } from "@modules/crm";
+import { useCrmCurrency } from "@modules/crm/shared";
 import type { CrmOpportunity } from "../../../domain/entities/OpportunityEntity";
 
 interface KanbanStageValueSummaryProps {

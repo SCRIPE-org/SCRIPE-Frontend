@@ -6,7 +6,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { RadioGroup, RadioGroupItem } from "@core/ui/radio-group";
 import { GenericSelect } from "@core/crud/components/generic-select";
 import type { CalendarResource } from "../../../domain/entities/OperationsCalendar";
-import type { CommercialSettlementMode, CustomerSummary, PriceQuote } from "@modules/venue";
+import type { CommercialSettlementMode, CustomerSummary } from "@modules/venue/booking";
+import type { PriceQuote } from "@modules/venue/commercial";
 import type { ClickToBookPaymentMethod } from "../../viewmodels/click-to-book/useClickToBookPayment";
 import { BookingConflictStage } from "./BookingConflictStage";
 import { BookingConfirmedStage } from "./BookingConfirmedStage";

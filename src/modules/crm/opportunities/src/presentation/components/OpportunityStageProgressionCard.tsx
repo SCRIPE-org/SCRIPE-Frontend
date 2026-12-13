@@ -4,11 +4,7 @@ import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { Clock, Lock, ShieldCheck } from "lucide-react";
 import { cn } from "@core/common/utils";
-import {
-  STAGE_COLOR_PALETTE,
-  buildCustomHexHarmonicStyles,
-  type CrmStageColorToken,
-} from "@modules/crm";
+import { STAGE_COLOR_PALETTE, buildCustomHexHarmonicStyles, type CrmStageColorToken } from "@modules/crm/shared";
 import type { CrmOpportunity } from "../../domain/entities/OpportunityEntity";
 
 /** Stepper item descriptor for the Opportunity stage progression header. */

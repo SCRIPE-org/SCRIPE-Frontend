@@ -5,7 +5,8 @@ import { Checkbox } from "@core/ui/checkbox";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import { PipelineSelector, type CrmWorkflowDefinition } from "@modules/crm";
+import { PipelineSelector } from "@modules/crm/shared";
+import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
 import type { OpportunityDrawerFilters } from "../utils/opportunityShowcaseHelpers";
 
 /** Props for `OpportunitiesFiltersFields`. */

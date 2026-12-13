@@ -1,4 +1,4 @@
-import type { CrmStageColorToken, CrmWorkflowStageCategory } from "@modules/crm";
+import type { CrmStageColorToken, CrmWorkflowStageCategory } from "@modules/crm/shared";
 
 /** Definition of a canonical opportunity Kanban pipeline stage column. */
 export interface KanbanStageDef {

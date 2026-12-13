@@ -12,7 +12,7 @@ import { buildCsvBlobWithBom, downloadBlobFile } from "@core/common/file-downloa
 import {
   WorkforceCensusItem,
   ExpiringContractItem,
-  type PagedResultDto,
+  type HrmsPagedResult,
 } from "../../domain/entities/HrmsOverview";
 import { useI18n } from "@core/providers/i18n-provider";
 
@@ -26,7 +26,7 @@ interface OperationalReportsModalProps {
   onTabChange: (tab: "workforce" | "contracts") => void;
 
   // Census Report
-  censusData: PagedResultDto<WorkforceCensusItem> | null;
+  censusData: HrmsPagedResult<WorkforceCensusItem> | null;
   isLoadingCensus: boolean;
   censusPage: number;
   censusSearch: string;
@@ -36,7 +36,7 @@ interface OperationalReportsModalProps {
   onCensusPageChange: (page: number) => void;
 
   // Contracts Report
-  contractsData: PagedResultDto<ExpiringContractItem> | null;
+  contractsData: HrmsPagedResult<ExpiringContractItem> | null;
   isLoadingContracts: boolean;
   contractsPage: number;
   contractsDaysAhead: number;

@@ -19,11 +19,9 @@ import {
   CompensationComponent,
   CompensationComponentsSummary,
   type CreateCompensationComponentRequestDto,
+  type UpdateCompensationComponentRequestDto,
+  type ReviseCompensationComponentRequestDto,
 } from "../../domain/entities/CompensationComponent";
-import type {
-  UpdateCompensationComponentRequestDto,
-  ReviseCompensationComponentRequestDto,
-} from "../../data/models/CompensationComponentModels";
 import { RegisterCompensationModal } from "./RegisterCompensationModal";
 import {
   CreateCompensationComponentModal,

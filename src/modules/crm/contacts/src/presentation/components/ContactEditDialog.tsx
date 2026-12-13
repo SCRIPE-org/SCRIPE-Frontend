@@ -13,7 +13,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@core/ui/dialog";
-import { CrmEntitySearchSelect } from "@modules/crm";
+import { CrmEntitySearchSelect } from "@modules/crm/shared";
 import { AlertCircle } from "lucide-react";
 
 interface ContactEditDialogProps {

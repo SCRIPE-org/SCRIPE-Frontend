@@ -15,13 +15,8 @@ import {
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import {
-  CRM_STAGE_COLOR_TOKENS,
-  STAGE_COLOR_PALETTE,
-  type CrmStageColorToken,
-  type CrmWorkflowDefinition,
-  type CrmWorkflowEntityType,
-} from "@modules/crm";
+import { CRM_STAGE_COLOR_TOKENS, STAGE_COLOR_PALETTE, type CrmStageColorToken, type CrmWorkflowEntityType } from "@modules/crm/shared";
+import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
 import { CANONICAL_TERMINAL_LABELS, DEFAULT_CUSTOM_STAGE_HEX_FALLBACK } from "@modules/crm/shared";
 import type { CrmWorkflowStageNode } from "./CrmWorkflowCanvas2D";
 

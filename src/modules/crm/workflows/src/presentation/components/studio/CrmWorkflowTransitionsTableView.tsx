@@ -6,9 +6,9 @@ import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { CellStatusDot } from "@core/crud/cells";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
-import type { CrmCustomFieldDefinition } from "@modules/crm";
+import type { CrmCustomFieldDefinition } from "@modules/crm/shared";
 import type { CrmWorkflowStageNode, CrmWorkflowTransition } from "./CrmWorkflowCanvas2D";
-import { countTransitionRules, formatExitFieldLabel } from "./CrmWorkflowCanvasSubViews";
+import { countTransitionRules, formatExitFieldLabel } from "./crmWorkflowTransitionFormatters";
 
 /** Props for `CrmWorkflowTransitionsTableView`. */
 export interface CrmWorkflowTransitionsTableViewProps {

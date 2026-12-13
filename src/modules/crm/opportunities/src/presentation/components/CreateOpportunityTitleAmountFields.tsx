@@ -3,7 +3,7 @@
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import { CRM_CURRENCY_OPTIONS } from "@modules/crm";
+import { CRM_CURRENCY_OPTIONS } from "@modules/crm/shared";
 import type { CreateOpportunityInput } from "../../domain/entities/OpportunityEntity";
 
 interface CreateOpportunityTitleAmountFieldsProps {

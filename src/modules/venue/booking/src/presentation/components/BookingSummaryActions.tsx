@@ -9,7 +9,7 @@ import { Button } from "@core/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
-import type { PriceQuote } from "@modules/venue";
+import type { PriceQuote } from "@modules/venue/commercial";
 import type {
   AvailabilityCandidate,
   BookingWorkspaceState,

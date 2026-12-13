@@ -13,7 +13,7 @@ import {
   type OnReconnect,
 } from "@xyflow/react";
 import { toPng } from "html-to-image";
-import type { CrmCustomFieldDefinition } from "@modules/crm";
+import type { CrmCustomFieldDefinition } from "@modules/crm/shared";
 import type {
   CrmWorkflowStageNode,
   CrmWorkflowTransition,

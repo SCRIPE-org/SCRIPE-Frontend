@@ -26,13 +26,13 @@ import {
 } from "lucide-react";
 import { resolveTenantScopedStorageKey } from "@core/common/session-cleanup-registry";
 import { useI18n } from "@core/providers/i18n-provider";
-import type { Facility } from "@modules/venue";
+import type { Facility } from "@modules/venue/facility";
 import type {
   CourtCreationResult,
   CourtSetupItem,
   FirstTimeSetupInput,
 } from "../../domain/entities/ResourceWorkspaceItem";
-import { mapVenueError } from "@modules/venue";
+import { mapVenueError } from "@modules/venue/shared";
 
 interface Props {
   open: boolean;

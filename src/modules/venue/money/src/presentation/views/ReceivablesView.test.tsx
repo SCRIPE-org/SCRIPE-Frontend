@@ -55,7 +55,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
   }),
 }));
 
-vi.mock("@modules/venue", () => ({
+vi.mock("@modules/venue/shared", () => ({
   VenueMoneyNav: () => <nav data-testid="venue-money-nav" />,
 }));
 

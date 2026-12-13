@@ -7,7 +7,7 @@ import { Checkbox } from "@core/ui/checkbox";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import { CRM_RECORD_RELATIVE_PRINCIPALS } from "@modules/crm";
+import { CRM_RECORD_RELATIVE_PRINCIPALS } from "../../../domain/constants/crmWorkflowGovernanceCatalog";
 import type { CrmScopedRoleDefinition } from "@modules/crm/shared";
 
 /** Props for `CrmWorkflowRoleActionConfigSection`. */

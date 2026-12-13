@@ -16,13 +16,13 @@ import { Label } from "@core/ui/label";
 import { GenericSelect } from "@core/crud/components/generic-select";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
-import { useVenueServiceLocatorStatic } from "@modules/venue";
+import { useVenueServiceLocatorStatic } from "@modules/venue/shared/src/presentation/viewmodels/useVenueServiceLocator";
 import { usePermission } from "@core/hooks/use-permission";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
-import { VenueProfileQuickCreateDialog } from "@modules/venue";
+import { VenueProfileQuickCreateDialog } from "@modules/venue/venue-profile";
 import { Plus } from "lucide-react";
-import type { VenueProfile } from "@modules/venue";
-import { mapVenueError } from "@modules/venue";
+import type { VenueProfile } from "@modules/venue/venue-profile";
+import { mapVenueError } from "@modules/venue/shared";
 
 interface FacilityQuickCreateDialogProps {
   open: boolean;

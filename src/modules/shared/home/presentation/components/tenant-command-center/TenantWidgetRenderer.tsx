@@ -7,19 +7,17 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { appLogger } from "@core/common/logger";
 import type { TenantOverviewWidgetItem } from "./tenantCustomizationTypes";
 import type { TenantOverviewData, TenantLoginActivityItem } from "./tenantTypes";
-import {
-  TenantHeroBanner,
-  TenantKpiCards,
-  TenantGetStartedSteps,
-  TenantProductsSection,
-  TenantUsageGrid,
-  TenantActivityCharts,
-  TenantNeedsAttention,
-  TenantQuickActions,
-  TenantRecentActivityFeed,
-  TenantSystemNotices,
-  TenantSuccessPartnerCard,
-} from "./index";
+import { TenantHeroBanner } from "./TenantHeroBanner";
+import { TenantKpiCards } from "./TenantKpiCards";
+import { TenantGetStartedSteps } from "./TenantGetStartedSteps";
+import { TenantProductsSection } from "./TenantProductsSection";
+import { TenantUsageGrid } from "./TenantUsageGrid";
+import { TenantActivityCharts } from "./TenantActivityCharts";
+import { TenantNeedsAttention } from "./TenantNeedsAttention";
+import { TenantQuickActions } from "./TenantQuickActions";
+import { TenantRecentActivityFeed } from "./TenantRecentActivityFeed";
+import { TenantSystemNotices } from "./TenantSystemNotices";
+import { TenantSuccessPartnerCard } from "./TenantSuccessPartnerCard";
 
 /**
  * Isolated Widget Error Boundary

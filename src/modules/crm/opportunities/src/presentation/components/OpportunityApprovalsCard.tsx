@@ -18,10 +18,7 @@ import {
 import { Textarea } from "@core/ui/textarea";
 import { CheckCircle2, Clock, ShieldCheck, XCircle } from "lucide-react";
 import { cn } from "@core/common/utils";
-import {
-  resolveValidApprovedRoles,
-  type CrmWorkflowDefinition,
-} from "@modules/crm";
+import { resolveValidApprovedRoles, type CrmWorkflowDefinition } from "@modules/crm/workflows";
 import { CRM_PERMISSIONS, type CrmScopedRoleDefinition } from "@modules/crm/shared";
 import type {
   CrmApprovalDecisionStatus,

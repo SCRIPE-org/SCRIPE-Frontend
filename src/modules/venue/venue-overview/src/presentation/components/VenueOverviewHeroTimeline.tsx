@@ -20,8 +20,8 @@ import {
   localPrefillForInstant,
   placeBlocksOnTracks,
 } from "@modules/venue/operations-calendar/src/presentation/viewmodels/useCalendarLayout";
-import { resolveSportIcon } from "@modules/venue";
-import { VenueCourtMotif } from "@modules/venue";
+import { resolveSportIcon } from "@modules/venue/shared/src/presentation/utils/sportIcons";
+import { VenueCourtMotif } from "@modules/venue/shared";
 
 const SLOT_WIDTH = 72;
 const BLOCK_HEIGHT = 42;

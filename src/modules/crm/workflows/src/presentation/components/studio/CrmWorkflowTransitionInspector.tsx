@@ -8,7 +8,7 @@ import { Checkbox } from "@core/ui/checkbox";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import type { CrmCustomFieldDefinition } from "@modules/crm";
+import type { CrmCustomFieldDefinition } from "@modules/crm/shared";
 import type { CrmWorkflowStageNode, CrmWorkflowTransition } from "./CrmWorkflowCanvas2D";
 import { CrmWorkflowRuleCatalogModal } from "./CrmWorkflowRuleCatalogModal";
 import { CrmWorkflowPropertiesSection } from "./CrmWorkflowPropertiesSection";

@@ -195,7 +195,7 @@ describe("LeadsView Component", () => {
 
   afterEach(async () => {
     try {
-      const { useCrmClientPrefsStore } = await import("@modules/crm");
+      const { useCrmClientPrefsStore } = await import("@modules/crm/shared");
       useCrmClientPrefsStore.getState().setDefaultDealViewMode("Table");
     } catch {
       /* noop */

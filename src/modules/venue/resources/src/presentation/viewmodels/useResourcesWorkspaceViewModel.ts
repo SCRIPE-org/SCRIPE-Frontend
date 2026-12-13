@@ -4,12 +4,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { getVenueContainer } from "@modules/venue/di";
-import type {
-  Facility,
-  FacilityResourceProfile,
-  SchedulableResource,
-  AvailabilityCalendar,
-} from "@modules/venue";
+import type { Facility } from "@modules/venue/facility";
+import type { FacilityResourceProfile } from "@modules/venue/facility-resource-profile";
+import type { SchedulableResource } from "@modules/venue/schedulable-resource";
+import type { AvailabilityCalendar } from "@modules/venue/availability";
 import {
   evaluateCourtReadiness,
   type CourtCreationResult,
@@ -17,7 +15,7 @@ import {
   type FirstTimeSetupInput,
   type ResourceWorkspaceItem,
 } from "../../domain/entities/ResourceWorkspaceItem";
-import { mapVenueError, getSavedFacilityId, saveFacilityId } from "@modules/venue";
+import { mapVenueError, getSavedFacilityId, saveFacilityId } from "@modules/venue/shared";
 import { extractCourtPhotos } from "../../domain/court-photos";
 
 const PAGE_SIZE = 100;

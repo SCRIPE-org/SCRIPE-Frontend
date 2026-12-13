@@ -19,7 +19,19 @@ import {
   type CrmWorkflowStage,
   type CrmWorkflowTransition,
 } from "../../domain/constants/crmWorkflowDefaults";
-import { CANONICAL_DEFAULT_STAGE_META } from "./crmWorkflowsStoreHelpers";
+
+/** Default win-probability and SLA-days metadata for canonical commercial pipeline stages. */
+export const CANONICAL_DEFAULT_STAGE_META: Record<string, { prob: number; sla: number }> = {
+  "default.discovery": { prob: 10, sla: 7 },
+  "default.qualification": { prob: 25, sla: 10 },
+  "default.solution_fit": { prob: 50, sla: 14 },
+  "default.proposal": { prob: 75, sla: 14 },
+  "default.negotiation": { prob: 90, sla: 21 },
+  "default.closed_won": { prob: 100, sla: 0 },
+  "terminal-won": { prob: 100, sla: 0 },
+  "default.closed_lost": { prob: 0, sla: 0 },
+  "terminal-lost": { prob: 0, sla: 0 },
+};
 
 /** Envelope stored inside CrmTenantSettings.CustomFieldsConfigJson to persist custom fields & scoped roles. */
 export interface CrmTenantCustomConfigEnvelope {

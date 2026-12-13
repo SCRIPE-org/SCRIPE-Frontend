@@ -1,5 +1,6 @@
-import { V1, buildUrl } from "./_shared";
+import { V1, buildUrl } from "@core/config/api-endpoints/_shared";
 
+/** Canonical navigation & workspace start-page HTTP endpoint builders. */
 export const NAVIGATION_ENDPOINTS = {
   MENUS: {
     /** GET /menus/navigation — single-pass navigation bootstrap (optionally passing Tier 1 ?redirect=) */

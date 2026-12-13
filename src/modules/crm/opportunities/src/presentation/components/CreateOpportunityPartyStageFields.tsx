@@ -7,7 +7,7 @@ import { Textarea } from "@core/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { AlertTriangle, Building2 } from "lucide-react";
 import { CustomFieldsSection } from "@core/crud/customFieldsExtension";
-import { CrmEntitySearchSelect, type CrmEntitySearchItem } from "@modules/crm";
+import { CrmEntitySearchSelect, type CrmEntitySearchItem } from "@modules/crm/shared";
 import type { CreateOpportunityInput, DealKind } from "../../domain/entities/OpportunityEntity";
 
 /** Lookup option representing a PartyKernel organization/account for an Opportunity. */

@@ -6,7 +6,7 @@ import { clearOpportunityCommercialPackageCache } from "../viewmodels/useOpportu
 import { setCrmContainer, type CrmContainer } from "@modules/crm/di";
 import { queryClient } from "@core/query-client";
 import { useAppStore } from "@core/store/useAppStore";
-import { useCrmClientPrefsStore } from "@modules/crm";
+import { useCrmClientPrefsStore } from "@modules/crm/shared";
 import {
   type OpportunityDetailResult,
   OpportunityStageTransitionKind,

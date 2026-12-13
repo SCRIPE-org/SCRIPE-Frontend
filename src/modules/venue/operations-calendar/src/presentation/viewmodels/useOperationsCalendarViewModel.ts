@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { saveFacilityId } from "@modules/venue";
+import { saveFacilityId } from "@modules/venue/shared";
 import { getVenueContainer } from "@modules/venue/di";
 import { isClosureBlock } from "../../domain/entities/OperationsCalendar";
 import type {

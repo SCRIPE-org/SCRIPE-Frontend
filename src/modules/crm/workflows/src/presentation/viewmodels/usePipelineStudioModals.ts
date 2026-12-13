@@ -2,11 +2,8 @@
 
 import { useState } from "react";
 import { CANONICAL_TERMINAL_LABELS } from "@modules/crm/shared";
-import type {
-  CrmStageColorToken,
-  CrmWorkflowDefinition,
-  CrmWorkflowEntityType,
-} from "@modules/crm";
+import type { CrmStageColorToken, CrmWorkflowEntityType } from "@modules/crm/shared";
+import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
 import type {
   CrmWorkflowStageNode,
   CrmWorkflowTransition,

@@ -18,8 +18,9 @@ import {
   ArrowUpRight,
   Activity,
 } from "lucide-react";
-import { CRM_PERMISSIONS, CrmShell, ActivityTimeline, CRM_TAB_ROUTES } from "@modules/crm";
-import type { CrmTabId } from "@modules/crm";
+import { CRM_PERMISSIONS, CrmShell, CRM_TAB_ROUTES } from "@modules/crm/shared";
+import { ActivityTimeline } from "@modules/crm/activities";
+import type { CrmTabId } from "@modules/crm/shared";
 import { ContactDetailSkeleton } from "../components/ContactDetailSkeleton";
 import { ContactDetailProfileCard } from "../components/ContactDetailProfileCard";
 import { ContactEditDialog } from "../components/ContactEditDialog";

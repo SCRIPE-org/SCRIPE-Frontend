@@ -16,7 +16,7 @@ import { Label } from "@core/ui/label";
 import { GenericSelect } from "@core/crud/components/generic-select";
 import type { GenericSelectOption } from "@core/crud/components/generic-select";
 import { COUNTRIES } from "@core/constants/countries";
-import { TimezonePicker } from "@/modules/custom-fields/custom-fields/custom-field/src/presentation/controls/DateTime/TimezonePicker";
+import { TimezonePicker } from "@core/ui/timezone-picker";
 import { CountryFlag } from "@core/ui/country-flag";
 import { CreatableCombobox } from "@core/ui/creatable-combobox";
 import { getGeoTerritory } from "@core/constants/geo-territories";

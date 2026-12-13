@@ -38,11 +38,13 @@ vi.mock("@core/crud/components/generic-select", () => ({
     <div role="combobox" aria-label={String(props["aria-label"])} />
   ),
 }));
-vi.mock("@modules/venue", () => ({
+vi.mock("@modules/venue/shared/src/presentation/viewmodels/useVenueServiceLocator", () => ({
   useVenueServiceLocatorStatic: {
     siteRepository: repository,
     venueProfileRepository: repository,
   },
+}));
+vi.mock("@modules/venue/site", () => ({
   SiteQuickCreateDialog: () => null,
 }));
 

@@ -28,7 +28,7 @@ import {
 } from "@core/ui/dropdown-menu";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { useI18n } from "@core/providers/i18n-provider";
-import { mapVenueError } from "@modules/venue";
+import { mapVenueError } from "@modules/venue/shared";
 
 import {
   type ResourceWorkspaceItem,

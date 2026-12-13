@@ -4,13 +4,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { getVenueContainer } from "@modules/venue/di";
-import type { Facility } from "@modules/venue";
-import type { FacilityResourceProfile } from "@modules/venue";
-import type {
-  SchedulableResource,
-  PublicationChecklistReport,
-  ResourceAllocationMode,
-} from "@modules/venue";
+import type { Facility } from "@modules/venue/facility";
+import type { FacilityResourceProfile } from "@modules/venue/facility-resource-profile";
+import type { SchedulableResource, PublicationChecklistReport, ResourceAllocationMode } from "@modules/venue/schedulable-resource";
 import type {
   AvailabilityCalendar,
   AvailabilityWindow,
@@ -28,7 +24,7 @@ import {
   getDisplayCourtPhotos,
   packCourtPhotoMetadata,
 } from "../../domain/court-photos";
-import { mapVenueError } from "@modules/venue";
+import { mapVenueError } from "@modules/venue/shared";
 
 const WEEK_DAYS: WeekDay[] = [
   "Sunday",

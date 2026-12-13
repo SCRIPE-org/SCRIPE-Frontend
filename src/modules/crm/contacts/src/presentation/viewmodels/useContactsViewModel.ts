@@ -9,7 +9,7 @@ import {
   useSafeQueryClient,
   type CrmWorkspaceScopeFilter,
 } from "@modules/crm/shared";
-import type { CrmAccount } from "@modules/crm";
+import type { CrmAccount } from "@modules/crm/accounts";
 import type {
   CrmContact,
   CreateContactInput,

@@ -12,7 +12,7 @@ import {
   type CrmPipelineOverview,
   type CrmStageSummary,
 } from "../../domain/entities/OverviewEntity";
-import { useCrmWorkflowsStore } from "@modules/crm";
+import { useCrmWorkflowsStore } from "@modules/crm/workflows";
 
 /**
  * State contract for the top-level CRM overview dashboard.

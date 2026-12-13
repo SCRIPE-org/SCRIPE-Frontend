@@ -1,11 +1,11 @@
 import { renderHook } from "@testing-library/react";
 import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { describe, it, expect, vi } from "vitest";
-import { CRM_PERMISSIONS } from "@modules/crm";
+import { CRM_PERMISSIONS } from "@modules/crm/shared";
 import { useOpportunitiesCrudConfig } from "./useOpportunitiesCrudConfig";
 
-vi.mock("@modules/crm", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@modules/crm")>();
+vi.mock("@modules/crm/shared", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@modules/crm/shared")>();
   return {
     ...actual,
     useCrmCurrency: () => ({

@@ -2,7 +2,7 @@ import React from "react";
 import { act, render, renderHook } from "@testing-library/react";
 import { ReactFlow, ReactFlowProvider } from "@xyflow/react";
 import { describe, expect, it, vi } from "vitest";
-import type { CrmWorkflowDefinition } from "@modules/crm";
+import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
 import { CrmStageFlowHandles } from "./CrmStageFlowHandles";
 import { STAGE_PORTS } from "../../utils/crmWorkflowEdgeRouting";
 import {

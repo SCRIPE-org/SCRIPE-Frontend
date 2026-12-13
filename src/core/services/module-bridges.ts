@@ -30,6 +30,7 @@
  */
 
 import type { ITenantRepository } from "@modules/identity/tenants/src/domain/interfaces/ITenantRepository";
+import type { IPermissionRepository } from "@modules/identity/permissions/src/domain/interfaces/IPermissionRepository";
 
 /**
  * Resolves the identity module's tenant repository.
@@ -40,6 +41,15 @@ import type { ITenantRepository } from "@modules/identity/tenants/src/domain/int
 export async function getTenantRepository(): Promise<ITenantRepository> {
   const { identityContainer } = await import("@modules/identity/di");
   return identityContainer.tenantRepository;
+}
+
+/**
+ * Resolves the identity module's permission repository lazily so shared hooks in `@core`
+ * never hold static value imports on `@modules/identity/di` (`FE-039`).
+ */
+export async function getPermissionRepository(): Promise<IPermissionRepository> {
+  const { identityContainer } = await import("@modules/identity/di");
+  return identityContainer.permissionRepository;
 }
 
 /**
@@ -80,4 +90,21 @@ export async function getAuthRepository(): Promise<
   } catch {
     return null;
   }
+}
+
+/**
+ * Refreshes the active session access token lazily through `@modules/auth/di`,
+ * clearing client tokens if refresh fails. Keeps business module DI containers
+ * free of static cross-module imports (`FE-018`).
+ */
+export async function refreshSessionAccessToken(): Promise<string | null> {
+  const { authContainer } = await import("@modules/auth/di");
+  const authRepository = authContainer?.authRepository;
+  if (!authRepository) return null;
+  const result = await authRepository.refreshToken();
+  if (result.kind === "err") {
+    authRepository.clearTokens();
+    return null;
+  }
+  return result.value.accessToken;
 }

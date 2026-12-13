@@ -9,7 +9,7 @@ import type {
 } from "../../domain/models/crm-opportunity.types";
 import { PAGE_PERMISSIONS } from "@core/common/types/permissions";
 import { queryClient } from "@core/query-client";
-import { CRM_PERMISSIONS } from "@modules/crm";
+import { CRM_PERMISSIONS } from "@modules/crm/shared";
 
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({
@@ -186,7 +186,7 @@ describe("OpportunitiesView Component", () => {
 
   afterEach(async () => {
     try {
-      const { useCrmClientPrefsStore } = await import("@modules/crm");
+      const { useCrmClientPrefsStore } = await import("@modules/crm/shared");
       useCrmClientPrefsStore.getState().setDefaultDealViewMode("Table");
     } catch {
       /* noop */

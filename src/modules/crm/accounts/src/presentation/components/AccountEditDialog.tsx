@@ -15,7 +15,7 @@ import {
 } from "@core/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { AlertCircle } from "lucide-react";
-import { CRM_CURRENCY_OPTIONS } from "@modules/crm";
+import { CRM_CURRENCY_OPTIONS } from "@modules/crm/shared";
 
 interface AccountEditDialogProps {
   readonly isOpen: boolean;

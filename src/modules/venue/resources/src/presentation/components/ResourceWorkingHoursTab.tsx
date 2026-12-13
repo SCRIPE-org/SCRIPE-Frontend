@@ -10,7 +10,7 @@ import { Checkbox } from "@core/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@core/ui/radio-group";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
 import { useI18n } from "@core/providers/i18n-provider";
-import type { WeekDay, AvailabilityWindow } from "@modules/venue";
+import type { WeekDay, AvailabilityWindow } from "@modules/venue/availability";
 import type { useResourceDetailViewModel } from "../viewmodels/useResourceDetailViewModel";
 
 interface Props {

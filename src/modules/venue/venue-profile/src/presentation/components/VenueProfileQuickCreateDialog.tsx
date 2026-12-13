@@ -18,10 +18,10 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermission } from "@core/hooks/use-permission";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
-import { useVenueServiceLocatorStatic } from "@modules/venue";
-import { SiteQuickCreateDialog } from "@modules/venue";
+import { useVenueServiceLocatorStatic } from "@modules/venue/shared/src/presentation/viewmodels/useVenueServiceLocator";
+import { SiteQuickCreateDialog } from "@modules/venue/site";
 import { Plus } from "lucide-react";
-import type { Site } from "@modules/venue";
+import type { Site } from "@modules/venue/site";
 
 interface VenueProfileQuickCreateDialogProps {
   open: boolean;

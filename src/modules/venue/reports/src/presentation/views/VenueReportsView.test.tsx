@@ -23,16 +23,30 @@ const {
   mockToastInfo: vi.fn(),
 }));
 
-vi.mock("@core/di", () => ({
-  getCoreContainer: () => ({
-    apiService: {
-      postBlobWithMeta: mockPostBlobWithMeta,
-      getBlobWithMeta: mockGetBlobWithMeta,
-      get: mockGet,
-      post: mockPost,
-    },
-  }),
-}));
+vi.mock("@core/di", () => {
+  const apiService = {
+    postBlobWithMeta: mockPostBlobWithMeta,
+    getBlobWithMeta: mockGetBlobWithMeta,
+    get: mockGet,
+    post: mockPost,
+  };
+  return {
+    getCoreContainer: () => ({
+      apiService,
+      reportExportRepository: {
+        generateReport: (payload: Record<string, unknown>, options: { signal?: AbortSignal; idempotencyKey?: string }) =>
+          mockPostBlobWithMeta("/v1/reports/generate", payload, options),
+        getJobStatus: (jobId: string, signal?: AbortSignal) =>
+          mockGet(`/v1/data-transfer/jobs/${encodeURIComponent(jobId)}`, undefined, signal),
+        cancelJob: async (jobId: string) => {
+          await mockPost(`/v1/data-transfer/jobs/${encodeURIComponent(jobId)}/cancel`, {});
+        },
+        downloadJobArtifact: (jobId: string, signal?: AbortSignal) =>
+          mockGetBlobWithMeta(`/v1/reports/jobs/${encodeURIComponent(jobId)}/download`, { signal }),
+      },
+    }),
+  };
+});
 
 vi.mock("@core/common/file-download", () => ({
   downloadBlobFile: mockDownloadBlobFile,

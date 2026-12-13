@@ -4,10 +4,10 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useNavigationFeatureEnabled } from "@core/navigation";
 import { getVenueContainer } from "@modules/venue/di";
-import type { Facility } from "@modules/venue";
-import type { FacilityResourceProfile } from "@modules/venue";
-import type { SchedulableResource } from "@modules/venue";
-import type { PriceQuote } from "@modules/venue";
+import type { Facility } from "@modules/venue/facility";
+import type { FacilityResourceProfile } from "@modules/venue/facility-resource-profile";
+import type { SchedulableResource } from "@modules/venue/schedulable-resource";
+import type { PriceQuote } from "@modules/venue/commercial";
 import type {
   AvailabilityCandidate,
   BookingRequestCriteria,

@@ -17,7 +17,16 @@ import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import "@testing-library/jest-dom";
+import {
+  registerCustomFieldsExtension,
+  type CustomFieldsExtensionApi,
+} from "@core/crud/customFieldsExtension";
+import { CustomFieldsSection as CustomFieldsSectionImpl } from "@/modules/custom-fields/custom-fields/custom-field/src/presentation/components/CustomFieldsSection";
 import { TenantPlanStepCustomFields } from "./TenantPlanStepCustomFields";
+
+registerCustomFieldsExtension({
+  Section: CustomFieldsSectionImpl,
+} as unknown as CustomFieldsExtensionApi);
 
 vi.mock("@core/providers/settings-provider", () => ({
   useSettings: () => ({ switchStyle: "default", fontSize: "default", inputStyle: "default" }),

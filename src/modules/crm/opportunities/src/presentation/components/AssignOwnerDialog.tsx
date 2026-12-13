@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useAppStore } from "@core/store/useAppStore";
-import { CrmEntitySearchSelect } from "@modules/crm";
+import { CrmEntitySearchSelect } from "@modules/crm/shared";
 import {
   Dialog,
   DialogContent,

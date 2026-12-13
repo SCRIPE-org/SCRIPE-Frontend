@@ -25,9 +25,15 @@ vi.mock("@core/crud/components/generic-crud-view", () => ({
   GenericCrudView: () => <div data-testid="generic-crud-view" />,
 }));
 
-vi.mock("@modules/venue", () => ({
+vi.mock("@modules/venue/shared", () => ({
   VenueResourceNav: () => <nav data-testid="venue-resource-nav" />,
+}));
+
+vi.mock("@modules/venue/venue-profile", () => ({
   VenueProfileQuickCreateDialog: () => null,
+}));
+
+vi.mock("@modules/venue/site", () => ({
   SiteListView: () => <div data-testid="site-list-view" />,
 }));
 

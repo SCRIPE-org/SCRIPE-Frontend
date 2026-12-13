@@ -18,7 +18,7 @@ import {
 } from "@core/ui/dialog";
 import { AlertCircle, User, PlusCircle, Building2 } from "lucide-react";
 import { CustomFieldsSection } from "@core/crud/customFieldsExtension";
-import { CrmEntitySearchSelect } from "@modules/crm";
+import { CrmEntitySearchSelect } from "@modules/crm/shared";
 import type { CreateContactInput } from "../../domain/entities/ContactEntity";
 
 /** Lookup projection for candidate PartyKernel person records when creating a contact. */

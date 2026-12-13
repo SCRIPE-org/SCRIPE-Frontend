@@ -6,7 +6,7 @@
  */
 
 import type { IApiService } from "@core/interfaces/api.interface";
-import { NAVIGATION_ENDPOINTS } from "@core/config/api-endpoints";
+import { NAVIGATION_ENDPOINTS } from "./navigation.endpoints";
 import type { LandingTargetScopeMode } from "../../domain/entities/LandingTargetCatalog";
 import type { SetAdminWorkspaceEntryRequestDto } from "../models/WorkspaceEntryPreferenceDto";
 

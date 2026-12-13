@@ -6,7 +6,7 @@
  */
 
 import { getModuleApiService } from "@/core/services/api-factory";
-import { getAuthContainer } from "@modules/auth/di";
+import { refreshSessionAccessToken } from "@core/services/module-bridges";
 import type { IApiService } from "@core/interfaces/api.interface";
 import { queryClient } from "@core/query-client";
 import { useAppStore } from "@core/store/useAppStore";
@@ -29,15 +29,7 @@ function wireModuleApiLifecycle(api: IApiService): void {
   wiredLifecycleApis.add(api);
 
   if (typeof api.setRefreshHandler === "function") {
-    api.setRefreshHandler(async () => {
-      const { authRepository } = getAuthContainer();
-      const result = await authRepository.refreshToken();
-      if (result.kind === "err") {
-        authRepository.clearTokens();
-        return null;
-      }
-      return result.value.accessToken;
-    });
+    api.setRefreshHandler(refreshSessionAccessToken);
   }
 
   if (typeof api.setLogoutHandler === "function") {

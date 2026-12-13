@@ -18,8 +18,8 @@ import {
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
-import { useVenueServiceLocator } from "@modules/venue";
-import type { AvailabilitySearchResult } from "@modules/venue";
+import { useVenueServiceLocator } from "@modules/venue/shared/src/presentation/viewmodels/useVenueServiceLocator";
+import type { AvailabilitySearchResult } from "@modules/venue/availability";
 
 interface Props {
   open: boolean;

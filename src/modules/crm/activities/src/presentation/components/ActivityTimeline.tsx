@@ -7,7 +7,7 @@ import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { Card } from "@core/ui/card";
 import { Plus, Clock, Send } from "lucide-react";
-import { CRM_PERMISSIONS } from "@modules/crm";
+import { CRM_PERMISSIONS } from "@modules/crm/shared";
 import { useCrmActivitiesViewModel } from "../viewmodels/useCrmActivitiesViewModel";
 import { CreateActivityModal } from "./CreateActivityModal";
 import { CreateFollowUpModal } from "./CreateFollowUpModal";

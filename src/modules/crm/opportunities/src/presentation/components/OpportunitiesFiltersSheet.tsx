@@ -11,7 +11,7 @@ import {
   SheetTitle,
 } from "@core/ui/sheet";
 import { Check } from "lucide-react";
-import type { CrmWorkflowDefinition } from "@modules/crm";
+import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
 import type { OpportunityDrawerFilters } from "../utils/opportunityShowcaseHelpers";
 import { OpportunitiesFiltersFields } from "./OpportunitiesFiltersFields";
 

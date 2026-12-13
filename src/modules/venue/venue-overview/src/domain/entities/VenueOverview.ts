@@ -1,4 +1,4 @@
-import type { Booking360Status } from "@modules/venue";
+import type { Booking360Status } from "@modules/venue/booking-360";
 import type {
   CalendarResource,
   OperationsCalendarDay,

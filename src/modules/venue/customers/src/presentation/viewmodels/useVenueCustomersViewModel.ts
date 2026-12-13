@@ -4,9 +4,11 @@ import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { getVenueContainer } from "@modules/venue/di";
-import type { CustomerSummary } from "@modules/venue";
-import type { CustomerReservationSummary } from "@/modules/venue/booking/src/domain/interfaces/IBookingService";
-import { mapVenueError } from "@modules/venue";
+import {
+  mapVenueError,
+  type CustomerReservationSummary,
+  type CustomerSummary,
+} from "@modules/venue/shared";
 
 export function useVenueCustomersViewModel() {
   const { t, language, direction } = useI18n();

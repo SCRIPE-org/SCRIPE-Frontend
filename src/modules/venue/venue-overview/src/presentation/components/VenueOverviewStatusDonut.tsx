@@ -3,7 +3,7 @@
 import React from "react";
 import { PieChart } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
-import type { Booking360Status } from "@modules/venue";
+import type { Booking360Status } from "@modules/venue/booking-360";
 import type { VenueOverviewAtAGlanceItem } from "../../domain/entities/VenueOverview";
 
 interface Props {

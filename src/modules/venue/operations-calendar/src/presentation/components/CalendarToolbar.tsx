@@ -15,7 +15,7 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { GenericSelect } from "@core/crud/components/generic-select";
-import type { Facility } from "@modules/venue";
+import type { Facility } from "@modules/venue/facility";
 import type { CalendarResource } from "../../domain/entities/OperationsCalendar";
 
 interface CalendarToolbarProps {

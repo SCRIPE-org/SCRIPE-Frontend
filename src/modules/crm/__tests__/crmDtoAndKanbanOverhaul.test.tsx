@@ -2,7 +2,7 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import type { IApiService } from "@/core/interfaces/api.interface";
-import { useCrmClientPrefsStore } from "@modules/crm";
+import { useCrmClientPrefsStore } from "@modules/crm/shared";
 import { CrmOpportunityService } from "../opportunities/src/data/services/CrmOpportunityService";
 import { CrmLeadService } from "../leads/src/data/services/CrmLeadService";
 import { CrmActivityService } from "../activities/src/data/services/CrmActivityService";
