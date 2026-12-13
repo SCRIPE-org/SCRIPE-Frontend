@@ -84,6 +84,8 @@ vi.mock("@core/hooks/useAdminContext", () => ({
 
 vi.mock("@core/providers/tenant-context-provider", () => ({
   useOptionalTenantContext: () => mockState.tenantContext,
+  useCurrentTenantId: () =>
+    mockState.isPlatform ? null : "944caec0-1111-2222-3333-444455556666",
 }));
 
 vi.mock("@core/providers/workspace-provider", () => ({

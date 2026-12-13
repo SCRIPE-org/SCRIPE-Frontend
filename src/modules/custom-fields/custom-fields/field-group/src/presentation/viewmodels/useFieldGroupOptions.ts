@@ -31,6 +31,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { getCustomFieldsContainer } from "../../../../di";
 import { fieldGroupsQueryKey } from "./useFieldGroupViewModel";
 
@@ -65,13 +66,14 @@ export function useFieldGroupOptions(
 ) {
   const { fieldGroupRepository } = getCustomFieldsContainer();
   const { t, language } = useI18n();
+  const tenantId = useCurrentTenantId();
 
   const {
     data: groups = [],
     isLoading,
     isError,
   } = useQuery({
-    queryKey: fieldGroupsQueryKey(entityTypeKey),
+    queryKey: fieldGroupsQueryKey(entityTypeKey, tenantId),
     queryFn: () => fieldGroupRepository.getByEntityType(entityTypeKey),
     enabled: enabled && entityTypeKey.length > 0,
   });

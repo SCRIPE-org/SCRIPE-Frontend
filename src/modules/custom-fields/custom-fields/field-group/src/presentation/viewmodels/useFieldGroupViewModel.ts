@@ -25,8 +25,10 @@ export { REORDER_MAX_ITEMS };
 /**
  * Query key for one entity type's groups. Shared between field group views and pickers.
  */
-export function fieldGroupsQueryKey(entityTypeKey: string) {
-  return ["customFields", "fieldGroups", entityTypeKey] as const;
+export function fieldGroupsQueryKey(entityTypeKey: string, tenantId?: string | null) {
+  return tenantId !== undefined
+    ? (["customFields", "fieldGroups", entityTypeKey, tenantId ?? "host"] as const)
+    : (["customFields", "fieldGroups", entityTypeKey] as const);
 }
 
 /**
@@ -37,7 +39,8 @@ export function useFieldGroupViewModel(entityTypeKey: string) {
   const { t } = useI18n();
   const queryClient = useQueryClient();
   const { isSuperAdmin } = usePermissions();
-  const { isInTenantWorld } = useTenantContext();
+  const { isInTenantWorld, currentTenant } = useTenantContext();
+  const tenantId = currentTenant?.id ?? null;
 
   /**
    * Super Admins operating outside a tenant scope act in platform context.
@@ -60,7 +63,7 @@ export function useFieldGroupViewModel(entityTypeKey: string) {
     isError: isEntityTypesError,
     refetch: refetchEntityTypes,
   } = useQuery({
-    queryKey: ["customFields", "entityTypes"],
+    queryKey: ["customFields", "entityTypes", tenantId ?? "host"],
     queryFn: () => customFieldRepository.getEntityTypes(),
     staleTime: 1000 * 60 * 60,
   });
@@ -71,7 +74,7 @@ export function useFieldGroupViewModel(entityTypeKey: string) {
     isError: isGroupsError,
     refetch: refetchGroups,
   } = useQuery({
-    queryKey: fieldGroupsQueryKey(entityTypeKey),
+    queryKey: fieldGroupsQueryKey(entityTypeKey, tenantId),
     queryFn: () => fieldGroupRepository.getByEntityType(entityTypeKey),
     enabled: entityTypeKey.length > 0,
   });

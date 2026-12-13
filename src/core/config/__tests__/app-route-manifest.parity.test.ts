@@ -272,6 +272,13 @@ describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with src/app/**/page.tsx"
       path.join(srcRoot, "app/(modules)/(workspace-hrms)/hrms/page.tsx"),
       "utf8",
     );
+    const hrmsEntryViewSrc = fs.readFileSync(
+      path.join(
+        srcRoot,
+        "modules/hrms/hrms/overview/src/presentation/viewmodels/useHrmsWorkspaceEntryViewModel.ts",
+      ),
+      "utf8",
+    );
 
     expect(buildSearchIndexSrc).not.toContain('"/overview"');
     expect(primaryRailSrc).not.toContain("findAny");
@@ -281,7 +288,7 @@ describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with src/app/**/page.tsx"
     expect(secondaryRailSrc).not.toContain('t("chrome.goToHome")');
     expect(topbarPartsSrc).toContain("effectiveHomeRoute");
     expect(topbarSrc).toContain("resolveWorkspaceStartTarget");
-    expect(hrmsPageSrc).toContain("effectiveHomeRoute");
-    expect(hrmsPageSrc).not.toMatch(/redirect\(["']\/hrms\/staff-members["']\)/);
+    expect(`${hrmsPageSrc}\n${hrmsEntryViewSrc}`).toContain("effectiveHomeRoute");
+    expect(`${hrmsPageSrc}\n${hrmsEntryViewSrc}`).not.toMatch(/redirect\(["']\/hrms\/staff-members["']\)/);
   });
 });

@@ -52,7 +52,7 @@ export function useCustomFieldDetailDialogViewModel({
   });
 
   const { data: fieldGroups = [] } = useQuery({
-    queryKey: ["customFields", "fieldGroups", tenantId ?? "host", field?.entityTypeKey],
+    queryKey: ["customFields", "fieldGroups", field?.entityTypeKey, tenantId ?? "host"],
     queryFn: () => fieldGroupRepository.getByEntityType(field!.entityTypeKey),
     enabled: Boolean(open && field?.entityTypeKey && field?.fieldGroupId),
     staleTime: 1000 * 60 * 5,

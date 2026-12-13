@@ -4,6 +4,7 @@ import { useState, useRef } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { getPartyKernelContainer } from "../../../../di";
 import type { CreateOrganizationParams } from "../../domain/interfaces/IPartyRepository";
+import { retryAttachPartyContacts } from "./retryAttachPartyContacts";
 
 export interface OrgPartialSaveState {
   partyId: string;
@@ -71,46 +72,7 @@ export function useCreateOrganizationDialogViewModel({
     try {
       setIsRetrying(true);
       setRetryError(null);
-      const { partyRepository, contactPointRepository } = getPartyKernelContainer();
-
-      let existingContacts: { value: string; type: string }[] = [];
-      try {
-        if (contactPointRepository) {
-          const res = await contactPointRepository.getAll({ page: 1, pageSize: 50 });
-          existingContacts = res.items.filter((c) => c.partyId === partialSaveState.partyId);
-        }
-      } catch {
-        // Fall back to safe write
-      }
-
-      if (
-        partialSaveState.failedPhone &&
-        !existingContacts.some((c) => c.value === partialSaveState.failedPhone)
-      ) {
-        await partyRepository.addContactPoint({
-          partyId: partialSaveState.partyId,
-          type: "Phone",
-          value: partialSaveState.failedPhone,
-          isPrimary: true,
-          idempotencyKey: partialSaveState.idempotencyKey
-            ? `${partialSaveState.idempotencyKey}:phone`
-            : undefined,
-        });
-      }
-      if (
-        partialSaveState.failedEmail &&
-        !existingContacts.some((c) => c.value === partialSaveState.failedEmail)
-      ) {
-        await partyRepository.addContactPoint({
-          partyId: partialSaveState.partyId,
-          type: "Email",
-          value: partialSaveState.failedEmail,
-          isPrimary: true,
-          idempotencyKey: partialSaveState.idempotencyKey
-            ? `${partialSaveState.idempotencyKey}:email`
-            : undefined,
-        });
-      }
+      await retryAttachPartyContacts(partialSaveState);
 
       const partyId = partialSaveState.partyId;
       handleClose();
