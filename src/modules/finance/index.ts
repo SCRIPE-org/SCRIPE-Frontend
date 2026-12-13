@@ -7,3 +7,4 @@ export * from "./src/presentation/views/FinancePaymentsView";
 export * from "./src/presentation/components/FinanceNav";
 export * from "./accounts/src/presentation/views/AccountingAccountsView";
 export * from "./periods/src/presentation/views/AccountingPeriodsView";
+export * from "./journals/src/presentation/views/JournalEntriesView";

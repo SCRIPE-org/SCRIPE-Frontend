@@ -598,6 +598,7 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   "/finance/payments": [SYSTEM_PERMISSIONS.FINANCE_PAYMENTS_VIEW],
   "/finance/accounts": [FINANCE_PERMISSIONS.ACCOUNTS_VIEW],
   "/finance/periods": [FINANCE_PERMISSIONS.PERIODS_VIEW],
+  "/finance/journals": [FINANCE_PERMISSIONS.JOURNALS_VIEW],
 
   // Venue commercial and money surfaces remain independently server-enforced.
   "/venue/pricing": [SYSTEM_PERMISSIONS.CATALOG_PRICING_VIEW_COMMERCIALS],
