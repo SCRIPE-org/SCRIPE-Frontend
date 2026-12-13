@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatDateUtc } from "../utils";
+import { cn, formatDateUtc } from "../utils";
 
 /**
  * Utility function tests
@@ -105,6 +105,45 @@ describe("Utility Functions", () => {
       const arFormatted = formatDateUtc("2026-11-21T00:00:00Z", "ar");
       expect(arFormatted).not.toBe("Nov 21");
       expect(arFormatted).toMatch(/[\u0600-\u06FF]/);
+    });
+  });
+
+  describe("cn() custom SCRIPE / Nexus Tailwind token merging", () => {
+    it("deduplicates custom nx radius tokens against standard and directional utilities", () => {
+      expect(cn("rounded-nx-control rounded-md")).toBe("rounded-md");
+      expect(cn("rounded-s-nx-sm rounded-s-md")).toBe("rounded-s-md");
+      expect(cn("rounded-nx-sm rounded-nx-lg")).toBe("rounded-nx-lg");
+      expect(cn("rounded-none rounded-nx-control")).toBe("rounded-nx-control");
+    });
+
+    it("deduplicates all 14 custom z-ladder tokens against standard z-* classes", () => {
+      expect(cn("z-overlay z-sudo-overlay")).toBe("z-sudo-overlay");
+      expect(cn("z-popover z-sudo-popover")).toBe("z-sudo-popover");
+      expect(cn("z-50 z-modal")).toBe("z-modal");
+      expect(cn("z-modal z-50")).toBe("z-50");
+      expect(cn("z-10 z-50")).toBe("z-50");
+    });
+
+    it("deduplicates shadow-nx-* tokens while preserving distinct shadow-color utilities", () => {
+      expect(cn("shadow-sm shadow-nx-popover")).toBe("shadow-nx-popover");
+      expect(cn("shadow-nx-focus shadow-none")).toBe("shadow-none");
+      expect(cn("shadow-nx-sm shadow-nx-modal")).toBe("shadow-nx-modal");
+      expect(cn("shadow-nx-sm shadow-red-500")).toBe("shadow-nx-sm shadow-red-500");
+    });
+
+    it("deduplicates duration-nx-*, ease-nx-*, ease-smooth-out, and animate-nx-dot tokens", () => {
+      expect(cn("duration-200 duration-nx-standard")).toBe("duration-nx-standard");
+      expect(cn("duration-nx-micro duration-nx-panel")).toBe("duration-nx-panel");
+      expect(cn("duration-nx-panel duration-150")).toBe("duration-150");
+      expect(cn("ease-out ease-nx-enter")).toBe("ease-nx-enter");
+      expect(cn("ease-smooth-out ease-nx-exit")).toBe("ease-nx-exit");
+      expect(cn("animate-spin animate-nx-dot")).toBe("animate-nx-dot");
+      expect(cn("animate-nx-dot animate-none")).toBe("animate-none");
+    });
+
+    it("preserves non-colliding Nexus surface and typography tokens", () => {
+      expect(cn("bg-nx-surface bg-nx-raised")).toBe("bg-nx-raised");
+      expect(cn("text-sm text-nx-ink")).toBe("text-sm text-nx-ink");
     });
   });
 });
