@@ -16,7 +16,7 @@ import { PageHeader } from "@core/ui/page-header";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { usePermission } from "@core/hooks/use-permission";
 import { useI18n } from "@core/providers/i18n-provider";
-import { CATALOG_PRICING_PERMISSIONS } from "@modules/catalog-pricing/permission-constants";
+import { CATALOG_PRICING_PERMISSIONS } from "@core/common/types/permissions";
 import { useResourcePricingViewModel } from "../viewmodels/useResourcePricingViewModel";
 
 /**

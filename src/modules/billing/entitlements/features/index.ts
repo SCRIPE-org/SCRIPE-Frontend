@@ -3,7 +3,7 @@
  */
 export { FeaturesView } from "./src/presentation/views/FeaturesView";
 export { Feature } from "./src/domain/entities/Feature";
-export type { FeatureData, FeatureValueType } from "./src/domain/entities/Feature";
+export type { FeatureData, FeatureValueType, FeatureModuleGroup } from "./src/domain/entities/Feature";
 export type {
   CreateFeatureRequest,
   UpdateFeatureRequest,

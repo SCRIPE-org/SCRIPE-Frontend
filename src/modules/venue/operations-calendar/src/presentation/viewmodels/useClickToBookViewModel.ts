@@ -6,7 +6,7 @@ import { usePermission } from "@core/hooks/use-permission";
 import { useNavigationFeatureEnabled } from "@core/navigation";
 import type { CommercialSettlementMode } from "@modules/venue/booking";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
-import { CATALOG_PRICING_PERMISSIONS } from "@modules/catalog-pricing/permission-constants";
+import { CATALOG_PRICING_PERMISSIONS } from "@core/common/types/permissions";
 import { getVenueContainer } from "@modules/venue/di";
 import type { CalendarResource } from "../../domain/entities/OperationsCalendar";
 import { getNextSlotInstantUtc } from "./click-to-book/clickToBookIntents";

@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+﻿/* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * Tenant Settings ViewModel
  *
@@ -16,7 +16,7 @@ import { identityContainer } from "@modules/identity/di";
 import type {
   TenantSettingsModel,
   UpdateTenantSettingsRequest,
-} from "@modules/customization/tenant-settings/src/domain/types/SettingsTypes";
+} from "@core/common/types/tenant-settings.types";
 import { useState } from "react";
 
 /**

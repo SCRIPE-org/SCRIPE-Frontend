@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+﻿/* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * StudioSidebar -- 11-tab sidebar for the Ultimate Customizer Studio
  * All labels localized via t()
@@ -33,7 +33,7 @@ import type {
 import type {
   LoginSlotId,
   ContentBlock,
-} from "@modules/auth/core/domain/entities/LoginBrandingTypes";
+} from "@core/common/types/login-branding.types";
 import { StylePanel } from "./StylePanel";
 import { AdvancedPanel } from "./AdvancedPanel";
 import { AccessibilityPanel } from "./AccessibilityPanel";

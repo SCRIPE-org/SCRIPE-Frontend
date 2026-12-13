@@ -18,12 +18,15 @@ import { useCustomFieldViewModel } from "./useCustomFieldViewModel";
 
 const { mockUseQuery } = vi.hoisted(() => ({ mockUseQuery: vi.fn() }));
 
-vi.mock("@tanstack/react-query", () => ({
-  useQuery: mockUseQuery,
-  useMutation: vi.fn(() => ({ mutateAsync: vi.fn(), isPending: false })),
-  useQueryClient: vi.fn(() => ({ invalidateQueries: vi.fn() })),
-  keepPreviousData: undefined,
-}));
+vi.mock("@tanstack/react-query", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@tanstack/react-query")>();
+  return {
+    ...actual,
+    useQuery: mockUseQuery,
+    useMutation: vi.fn(() => ({ mutateAsync: vi.fn(), isPending: false })),
+    useQueryClient: vi.fn(() => ({ invalidateQueries: vi.fn() })),
+  };
+});
 
 vi.mock("@core/hooks/use-enhanced-toast", () => ({
   useEnhancedToast: () => ({ operationSuccess: vi.fn(), operationError: vi.fn() }),

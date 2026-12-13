@@ -19,7 +19,7 @@ import type {
   MoneyPayment,
   MoneyResourcePerformance,
   MoneySummaryResponse,
-} from "@modules/venue/money/src/domain/entities/Money";
+} from "@modules/venue/money";
 
 export type ReportCategory = "financial" | "bookings" | "court-performance" | "collections";
 

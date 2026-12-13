@@ -13,14 +13,12 @@ import { useAppStore } from "@core/store/useAppStore";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import type { CrudConfig } from "@core/crud/components/generic-crud-view";
 import {
+  assertSelectCustomFieldValuesValid,
+  CustomFieldValidationError,
   useCustomFieldsFormFields,
   getCustomFieldsExtension,
   decodeCustomFieldName,
 } from "@core/crud/customFieldsExtension";
-import {
-  assertSelectCustomFieldValuesValid,
-  CustomFieldValidationError,
-} from "@modules/custom-fields/custom-field";
 import type {
   DataSubjectRequest,
   DsrStatus,

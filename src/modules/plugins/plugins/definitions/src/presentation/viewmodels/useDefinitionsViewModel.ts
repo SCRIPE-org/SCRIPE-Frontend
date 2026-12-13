@@ -11,14 +11,12 @@ import type {
   UpdateDefinitionRequest,
 } from "../../domain/interfaces/IDefinitionsRepository";
 import {
+  assertSelectCustomFieldValuesValid,
+  CustomFieldValidationError,
   useCustomFieldsFormFields,
   getCustomFieldsExtension,
   decodeCustomFieldName,
 } from "@core/crud/customFieldsExtension";
-import {
-  assertSelectCustomFieldValuesValid,
-  CustomFieldValidationError,
-} from "@modules/custom-fields/custom-field";
 
 const QUERY_KEY = ["plugins", "definitions"];
 

@@ -29,7 +29,7 @@ import {
   MAX_IMPORT_ITEMS,
   looksLikeSchemaBundlePayload,
   type SchemaImportBundlePayload,
-} from "../../data/models/SchemaImportModel";
+} from "../../domain/entities/SchemaImportBundle";
 import { SchemaImportError } from "../../domain/entities/SchemaImportError";
 
 /**

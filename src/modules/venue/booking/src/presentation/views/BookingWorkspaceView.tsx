@@ -12,7 +12,7 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { usePermission } from "@core/hooks/use-permission";
 import { useI18n } from "@core/providers/i18n-provider";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
-import { CATALOG_PRICING_PERMISSIONS } from "@modules/catalog-pricing/permission-constants";
+import { CATALOG_PRICING_PERMISSIONS } from "@core/common/types/permissions";
 import type { BookingWorkspacePrefill } from "../../domain/entities/Booking";
 import { AvailabilityCandidates } from "../components/AvailabilityCandidates";
 import { BookingSummaryActions } from "../components/BookingSummaryActions";

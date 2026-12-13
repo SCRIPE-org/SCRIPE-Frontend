@@ -7,6 +7,11 @@ export { EditionComparisonView } from "./src/presentation/views/EditionCompariso
 export { EditionWizardView } from "./src/presentation/views/EditionWizardView";
 export { EditionEditWizardView } from "./src/presentation/views/EditionEditWizardView";
 export { EditionOverviewView } from "./src/presentation/views/EditionOverviewView";
+export {
+  ComparisonColumnHeader,
+  CategorySectionHeader,
+  comparisonHighlightClasses,
+} from "./src/presentation/components/comparison";
 export { Edition } from "./src/domain/entities/Edition";
 export type {
   EditionData,

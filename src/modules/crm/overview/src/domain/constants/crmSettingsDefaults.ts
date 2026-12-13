@@ -3,7 +3,7 @@ import type { CrmBuyingCommitteeRoleOption, CrmScopedRoleDefinition } from "@mod
 import {
   DEFAULT_CRM_SCOPED_ROLES,
   DEFAULT_BUYING_COMMITTEE_ROLES,
-} from "@modules/crm/workflows/src/domain/constants/crmWorkflowGovernanceCatalog";
+} from "@modules/crm/workflows";
 
 /** Baseline USD exchange rates matching SCRIPE-Backend CurrencyExchangeService fallback table. */
 export const CRM_FALLBACK_USD_RATES: Record<string, number> = {

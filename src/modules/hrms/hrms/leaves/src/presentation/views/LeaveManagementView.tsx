@@ -17,7 +17,7 @@ import type { LeaveRequest } from "../../domain/entities/LeaveRequest";
 import type {
   LeaveBalanceSummaryItem,
   UpcomingApprovedLeaveItem,
-} from "../../data/models/LeaveReportModels";
+} from "../../domain/entities/LeaveReports";
 import { useLeaveManagementViewModel } from "../viewmodels/useLeaveManagementViewModel";
 import { AdjustBalanceModal } from "../components/AdjustBalanceModal";
 import { OpeningBalanceModal } from "../components/OpeningBalanceModal";

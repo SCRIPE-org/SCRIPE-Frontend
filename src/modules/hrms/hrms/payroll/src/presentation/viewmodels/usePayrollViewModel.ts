@@ -10,12 +10,10 @@ import type {
   PayrollRun,
   PayrollEmployeeDetail,
   EmployeePayslip,
-} from "../../domain/entities/PayrollEntities";
-import type {
   CreatePayrollPeriodRequest,
   GenerateDraftPayrollRunRequest,
   RecalculateDraftPayrollRunRequest,
-} from "../../data/models/PayrollModels";
+} from "../../domain/entities/PayrollEntities";
 
 export interface UsePayrollViewModelReturn {
   // Periods

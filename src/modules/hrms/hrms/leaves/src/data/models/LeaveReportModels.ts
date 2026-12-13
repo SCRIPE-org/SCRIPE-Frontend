@@ -1,3 +1,10 @@
+import type {
+  LeaveBalanceSummaryItem,
+  UpcomingApprovedLeaveItem,
+} from "../../domain/entities/LeaveReports";
+
+export type { LeaveBalanceSummaryItem, UpcomingApprovedLeaveItem };
+
 export interface WorkingDayBreakdownItem {
   date: string;
   dayOfWeek: string;
@@ -81,20 +88,6 @@ export interface RecordLeaveSettlementResponse {
   recordedAt: string;
 }
 
-export interface LeaveBalanceSummaryItem {
-  staffMemberId: string;
-  employeeCode: string;
-  fullName: string;
-  departmentName?: string | null;
-  branchName?: string | null;
-  entitledDays: number;
-  carriedOverDays: number;
-  usedDays: number;
-  remainingDays: number;
-  utilizationRate: number;
-  requiresReview: boolean;
-}
-
 export interface LeaveBalancesSummaryReportResponse {
   year: number;
   branchId?: string | null;
@@ -106,19 +99,4 @@ export interface LeaveBalancesSummaryReportResponse {
   balancesRequiringReviewCount: number;
   staffWithLowBalanceCount: number;
   items: LeaveBalanceSummaryItem[];
-}
-
-export interface UpcomingApprovedLeaveItem {
-  leaveRequestId: string;
-  staffMemberId: string;
-  employeeCode: string;
-  fullName: string;
-  departmentName?: string | null;
-  branchName?: string | null;
-  leaveTypeNameEn: string;
-  leaveTypeNameAr: string;
-  startDate: string;
-  endDate: string;
-  totalDays: number;
-  reason: string;
 }

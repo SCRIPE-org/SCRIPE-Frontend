@@ -1,4 +1,4 @@
-// FILE-EXCEPTION: file length
+﻿// FILE-EXCEPTION: file length
 /**
  * Tenant Service
  *
@@ -167,7 +167,7 @@ export class TenantService implements ITenantService {
     return jsonList.map((json) => PermissionModel.fromJson(json));
   }
 
-  /** GET /Tenants/{id}/permissions/grouped — backend groups by Module → Category */
+  /** GET /Tenants/{id}/permissions/grouped â€” backend groups by Module â†’ Category */
   async getTenantPermissionsGrouped(
     tenantId: string,
     search?: string,
@@ -425,7 +425,7 @@ export class TenantService implements ITenantService {
     );
   }
 
-  // ── Domain Management ─────────────────────────────────────
+  // â”€â”€ Domain Management â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   async getDomains(
     tenantId: string,
@@ -470,7 +470,7 @@ export class TenantService implements ITenantService {
     await this.api.delete(TENANTS_ENDPOINTS.DOMAIN_BY_ID(tenantId, domainId));
   }
 
-  // ── Platform-Admin Tenant-Scoped Identity Providers ───────
+  // â”€â”€ Platform-Admin Tenant-Scoped Identity Providers â”€â”€â”€â”€â”€â”€â”€
 
   async getIdentityProviders(
     tenantId: string,

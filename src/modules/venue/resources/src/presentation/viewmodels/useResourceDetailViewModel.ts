@@ -13,11 +13,11 @@ import type {
   ResourceBlock,
   ResourceBlockKind,
   WeekDay,
-} from "@modules/venue/availability/src/domain/entities/Availability";
+} from "@modules/venue/availability";
 import type {
   ResourceRentalPriceConfiguration,
   TaxCategory,
-} from "@modules/venue/commercial/src/domain/entities/CommercialPricing";
+} from "@modules/venue/commercial";
 import {
   extractCourtPhotos,
   extractCourtBio,

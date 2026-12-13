@@ -7,14 +7,12 @@ import { entitlementsContainer } from "@modules/entitlements/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import {
+  assertSelectCustomFieldValuesValid,
+  CustomFieldValidationError,
   useCustomFieldsFormFields,
   getCustomFieldsExtension,
   decodeCustomFieldName,
 } from "@core/crud/customFieldsExtension";
-import {
-  assertSelectCustomFieldValuesValid,
-  CustomFieldValidationError,
-} from "@modules/custom-fields/custom-field";
 import { TENANT_PLAN_ENTITY_TYPE_KEY } from "./useTenantPlanCreateViewModel";
 import type { UpdateTenantPlanRequest } from "../../domain/entities/TenantPlanRequests";
 

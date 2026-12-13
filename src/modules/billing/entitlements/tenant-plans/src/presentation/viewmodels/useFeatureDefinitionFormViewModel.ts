@@ -13,14 +13,12 @@ import { entitlementsContainer } from "@modules/entitlements/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+  assertSelectCustomFieldValuesValid,
+  CustomFieldValidationError,
   useCustomFieldsFormFields,
   getCustomFieldsExtension,
   decodeCustomFieldName,
 } from "@core/crud/customFieldsExtension";
-import {
-  assertSelectCustomFieldValuesValid,
-  CustomFieldValidationError,
-} from "@modules/custom-fields/custom-field";
 import type {
   CreateFeatureDefinitionRequest,
   UpdateFeatureDefinitionRequest,

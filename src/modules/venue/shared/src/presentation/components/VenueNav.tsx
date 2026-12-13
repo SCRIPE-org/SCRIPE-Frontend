@@ -26,7 +26,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { useNavigationFeatureEnabled } from "@core/navigation";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
-import { CATALOG_PRICING_PERMISSIONS } from "@modules/catalog-pricing/permission-constants";
+import { CATALOG_PRICING_PERMISSIONS } from "@core/common/types/permissions";
 
 interface Props {
   attentionCount?: number;

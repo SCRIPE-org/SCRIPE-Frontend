@@ -1,6 +1,6 @@
-// FILE-EXCEPTION: file length
+﻿// FILE-EXCEPTION: file length
 /**
- * BlockPanel — Full-featured slot/block editor (21 block types)
+ * BlockPanel â€” Full-featured slot/block editor (21 block types)
  * HTML5 drag-drop reorder, inline editing, slot-layout filtering,
  * maxItems enforcement, block duplication. Labels localized via t()
  */
@@ -45,7 +45,7 @@ import type {
   LoginLayout,
   ContentBlock,
   BlockType,
-} from "@modules/auth/core/domain/entities/LoginBrandingTypes";
+} from "@core/common/types/login-branding.types";
 import { InlineEditor } from "./BlockEditors";
 import { useI18n } from "@core/providers/i18n-provider";
 

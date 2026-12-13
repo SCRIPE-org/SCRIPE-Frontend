@@ -33,7 +33,7 @@ import type {
   MoneyInvoice,
   MoneyPayment,
   MoneyResourcePerformance,
-} from "@modules/venue/money/src/domain/entities/Money";
+} from "@modules/venue/money";
 import {
   useVenueReportsViewModel,
   ReportCategory,

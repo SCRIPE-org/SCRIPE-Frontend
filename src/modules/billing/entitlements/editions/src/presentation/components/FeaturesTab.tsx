@@ -37,7 +37,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import type {
   Feature,
   FeatureModuleGroup,
-} from "@modules/entitlements/features/src/domain/entities/Feature";
+} from "@modules/entitlements/features";
 import type { Edition } from "../../domain/entities/Edition";
 
 /** Formats PascalCase backend module group identifiers into readable labels. */

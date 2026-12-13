@@ -1,5 +1,5 @@
-/**
- * TenantSettingsSecurityFields — Security & Identity Provider Mode fields for {@link TenantSettingsEditDialog}.
+﻿/**
+ * TenantSettingsSecurityFields â€” Security & Identity Provider Mode fields for {@link TenantSettingsEditDialog}.
  *
  * @module tenants/presentation/components
  */
@@ -14,7 +14,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import {
   normalizeTenantAuthenticationMode,
   type TenantAuthenticationMode,
-} from "@modules/customization/tenant-settings/src/domain/types/SettingsTypes";
+} from "@core/common/types/tenant-settings.types";
 import { AlertTriangle } from "lucide-react";
 
 /** Security & SSO governance subset edited in the Security tab. */
