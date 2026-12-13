@@ -21,6 +21,7 @@ export const FINANCE_PERMISSIONS = {
   JOURNALS_REVERSE: "finance.journals.reverse",
   JOURNALS_DELETE: "finance.journals.delete",
   LEDGER_VIEW: "finance.ledger.view",
+  TRIAL_BALANCE_VIEW: "finance.trial-balance.view",
   RECEIVABLES_VIEW: "finance.receivables.view",
   RECEIVABLES_CREATE: "finance.receivables.create",
   PAYMENTS_VIEW: "finance.payments.view",

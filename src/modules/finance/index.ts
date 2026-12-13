@@ -9,3 +9,4 @@ export * from "./accounts/src/presentation/views/AccountingAccountsView";
 export * from "./periods/src/presentation/views/AccountingPeriodsView";
 export * from "./journals/src/presentation/views/JournalEntriesView";
 export * from "./ledger/src/presentation/views/GeneralLedgerView";
+export * from "./trial-balance/src/presentation/views/TrialBalanceView";
