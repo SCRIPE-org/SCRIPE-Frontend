@@ -5,6 +5,7 @@ export const ar = {
       overview: "نظرة عامة",
       receivables: "المستحقات",
       payments: "المدفوعات",
+      accounts: "دليل الحسابات",
       catalogPricing: "الكتالوج والتسعير",
       venueMoney: "مالية المنشآت",
     },

@@ -5,6 +5,7 @@ export const en = {
       overview: "Overview",
       receivables: "Receivables",
       payments: "Payments",
+      accounts: "Chart of Accounts",
       catalogPricing: "Catalog & Pricing",
       venueMoney: "Venue Money",
     },

@@ -17,6 +17,9 @@ import { FinanceRepository } from "./src/data/repositories/FinanceRepository";
 import { FinanceScopeLookupRepository } from "./src/data/repositories/FinanceScopeLookupRepository";
 import type { IFinanceRepository } from "./src/domain/interfaces/IFinanceRepository";
 import type { IFinanceService } from "./src/domain/interfaces/IFinanceService";
+import { AccountingAccountService } from "./accounts/src/data/services/AccountingAccountService";
+import { AccountingAccountRepository } from "./accounts/src/data/repositories/AccountingAccountRepository";
+import type { IAccountingAccountRepository } from "./accounts/src/domain/interfaces/IAccountingAccountRepository";
 import type {
   IFinanceScopeLookupRepository,
   IFinanceScopeLookupService,
@@ -52,6 +55,7 @@ function wireModuleApiLifecycle(api: IApiService): void {
  * Dependency graph exposed by the sovereign Finance container.
  */
 export interface FinanceContainer {
+  accountingAccountRepository: IAccountingAccountRepository;
   financeRepository: IFinanceRepository;
   scopeLookupRepository: IFinanceScopeLookupRepository;
 }
@@ -75,6 +79,7 @@ export function getFinanceContainer(): FinanceContainer {
   const scopeService: IFinanceScopeLookupService = new FinanceScopeLookupService(orgApi, partyApi);
 
   cachedContainer = {
+    accountingAccountRepository: new AccountingAccountRepository(new AccountingAccountService(financeApi, orgApi)),
     financeRepository: new FinanceRepository(financeService),
     scopeLookupRepository: new FinanceScopeLookupRepository(scopeService),
   };

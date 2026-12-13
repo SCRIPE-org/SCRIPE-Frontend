@@ -3,6 +3,10 @@
  * Aligned 1:1 with FinancePermissionProvider in SCRIPE-Backend.
  */
 export const FINANCE_PERMISSIONS = {
+  ACCOUNTS_VIEW: "finance.accounts.view",
+  ACCOUNTS_CREATE: "finance.accounts.create",
+  ACCOUNTS_UPDATE: "finance.accounts.update",
+  ACCOUNTS_DELETE: "finance.accounts.delete",
   RECEIVABLES_VIEW: "finance.receivables.view",
   RECEIVABLES_CREATE: "finance.receivables.create",
   PAYMENTS_VIEW: "finance.payments.view",
@@ -12,6 +16,10 @@ export const FINANCE_PERMISSIONS = {
   REFUNDS_APPROVE: "finance.refunds.approve",
 
   // Compatibility aliases matching VENUE_PERMISSIONS names
+  FINANCE_ACCOUNTS_VIEW: "finance.accounts.view",
+  FINANCE_ACCOUNTS_CREATE: "finance.accounts.create",
+  FINANCE_ACCOUNTS_UPDATE: "finance.accounts.update",
+  FINANCE_ACCOUNTS_DELETE: "finance.accounts.delete",
   FINANCE_RECEIVABLES_VIEW: "finance.receivables.view",
   FINANCE_RECEIVABLES_CREATE: "finance.receivables.create",
   FINANCE_PAYMENTS_VIEW: "finance.payments.view",

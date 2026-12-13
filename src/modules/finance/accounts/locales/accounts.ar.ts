@@ -1,0 +1,21 @@
+export const ar = {
+  financeAccounts: {
+    title: "دليل الحسابات", subtitle: "إدارة حسابات الكيان القانوني.",
+    code: "كود الحساب", accountName: "اسم الحساب", nameEn: "الاسم بالإنجليزية", nameAr: "الاسم بالعربية", type: "نوع الحساب",
+    parent: "الحساب الأب", normalBalance: "الطبيعة المحاسبية", postable: "متاح للترحيل",
+    active: "نشط", asset: "أصول", liability: "التزامات", equity: "حقوق ملكية", revenue: "إيرادات",
+    expense: "مصروفات", debit: "مدين", credit: "دائن", parentSearch: "البحث عن حساب أب",
+    legalEntity: "الكيان القانوني", legalSearch: "البحث عن كيان قانوني", chooseLegal: "اختر كيانًا قانونيًا",
+    chooseLegalHint: "اختر كيانًا قانونيًا أعلاه لعرض دليل حساباته وإدارته.",
+    noLegalEntities: "لا توجد كيانات قانونية متاحة لهذا المستأجر.",
+    previous: "السابق", next: "التالي", root: "الحسابات الرئيسية", allAccounts: "كل الحسابات",
+    children: "عرض الحسابات الفرعية", addChild: "إضافة حساب فرعي", edit: "تعديل",
+    activate: "تفعيل", deactivate: "إيقاف",
+    savedSuccess: "تم حفظ الحساب.", activatedSuccess: "تم تفعيل الحساب.",
+    deactivatedSuccess: "تم إيقاف الحساب.", actionError: "تعذر تحديث الحساب.",
+    create: "حساب جديد", status: "الحالة", all: "الكل", inactive: "غير نشط", error: "تعذر تحميل الحسابات.",
+    loading: "جارٍ تحميل الحسابات…", permission: "ليس لديك صلاحية لعرض الحسابات.",
+    legalPermission: "تحتاج إلى صلاحية عرض الكيانات القانونية.", search: "البحث عن حسابات",
+    postableYes: "قابل للترحيل", postableNo: "حساب تجميعي", details: "تفاصيل الحساب",
+  },
+};

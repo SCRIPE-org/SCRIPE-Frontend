@@ -1,0 +1,21 @@
+export const en = {
+  financeAccounts: {
+    title: "Chart of accounts", subtitle: "Manage accounts for a legal entity.",
+    code: "Account code", accountName: "Account name", nameEn: "English name", nameAr: "Arabic name", type: "Account type",
+    parent: "Parent account", normalBalance: "Normal balance", postable: "Available for posting",
+    active: "Active", asset: "Asset", liability: "Liability", equity: "Equity", revenue: "Revenue",
+    expense: "Expense", debit: "Debit", credit: "Credit", parentSearch: "Search parent accounts",
+    legalEntity: "Legal entity", legalSearch: "Search legal entities", chooseLegal: "Choose a legal entity",
+    chooseLegalHint: "Select a legal entity above to view and manage its chart of accounts.",
+    noLegalEntities: "No legal entities are available for this tenant.",
+    previous: "Previous", next: "Next", root: "Root accounts", allAccounts: "All accounts",
+    children: "View children", addChild: "Add child", edit: "Edit",
+    activate: "Activate", deactivate: "Deactivate",
+    savedSuccess: "Account saved.", activatedSuccess: "Account activated.",
+    deactivatedSuccess: "Account deactivated.", actionError: "Could not update account.",
+    create: "New account", status: "Status", all: "All", inactive: "Inactive", error: "Could not load accounts.",
+    loading: "Loading accounts…", permission: "You do not have permission to view accounts.",
+    legalPermission: "Permission to view legal entities is required.", search: "Search accounts",
+    postableYes: "Postable", postableNo: "Grouping account", details: "Account details",
+  },
+};

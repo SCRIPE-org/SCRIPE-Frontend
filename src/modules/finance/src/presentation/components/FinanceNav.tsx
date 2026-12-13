@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Banknote, LayoutDashboard, ReceiptText, Tag, WalletCards } from "lucide-react";
+import { Banknote, Landmark, LayoutDashboard, ReceiptText, Tag, WalletCards } from "lucide-react";
 import { cn } from "@core/common/utils";
 import { usePermission } from "@core/hooks/use-permission";
 import { useNavigationFeatureEnabled } from "@core/navigation";
@@ -19,6 +19,7 @@ export function FinanceNav() {
   const { t } = useI18n();
   const canViewReceivables = usePermission(FINANCE_PERMISSIONS.RECEIVABLES_VIEW);
   const canViewPayments = usePermission(FINANCE_PERMISSIONS.PAYMENTS_VIEW);
+  const canViewAccounts = usePermission(FINANCE_PERMISSIONS.ACCOUNTS_VIEW);
   const canViewPricing = usePermission(SYSTEM_PERMISSIONS.CATALOG_PRICING_VIEW_COMMERCIALS);
 
   const catalogPricingEnabled = useNavigationFeatureEnabled({
@@ -62,6 +63,17 @@ export function FinanceNav() {
             label: t("finance.nav.payments"),
             icon: Banknote,
             active: pathname.startsWith("/finance/payments"),
+          },
+        ]
+      : []),
+    ...(canViewAccounts
+      ? [
+          {
+            id: "accounts",
+            href: "/finance/accounts",
+            label: t("finance.nav.accounts"),
+            icon: Landmark,
+            active: pathname.startsWith("/finance/accounts"),
           },
         ]
       : []),
