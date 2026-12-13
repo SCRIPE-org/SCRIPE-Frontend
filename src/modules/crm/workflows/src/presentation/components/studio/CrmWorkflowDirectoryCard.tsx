@@ -5,7 +5,8 @@ import { CheckCircle2, Copy, GitBranch, Layers, Lock, Maximize2, Shield, Trash2 
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
-import type { CrmWorkflowDefinition, CrmWorkflowEntityType } from "@modules/crm";
+import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
+import type { CrmWorkflowEntityType } from "@modules/crm/shared";
 
 /** Props for `CrmWorkflowDirectoryCard`. */
 export interface CrmWorkflowDirectoryCardProps {

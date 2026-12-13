@@ -1,8 +1,8 @@
 import {
   parseCustomGovernanceConfigJson,
-  type CrmSettingsResponseData,
   type ParsedGovernanceConfig,
-} from "@modules/crm/shared";
+} from "@modules/crm/shared/src/constants/crmGovernanceDefaults";
+import type { CrmSettingsResponseData } from "@modules/crm/shared/src/types/crmSettingsSharedTypes";
 import type { CrmSettingsDraftState } from "../constants/crmSettingsDefaults";
 
 /** Governance config JSON parser and parsed payload type re-exports. */

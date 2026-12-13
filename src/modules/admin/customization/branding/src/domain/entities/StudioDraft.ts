@@ -1,16 +1,16 @@
-// FILE-EXCEPTION: file length
+﻿// FILE-EXCEPTION: file length
 /**
  * StudioDraft Entity
  *
  * Domain entity representing the draft state of the login customizer.
- * Pure business logic — no API/JSON concerns.
+ * Pure business logic â€” no API/JSON concerns.
  *
  * @module customization/domain
  */
 import type {
   LoginLayout,
   SlotConfig,
-} from "@modules/auth/core/domain/entities/LoginBrandingTypes";
+} from "@core/common/types/login-branding.types";
 import type {
   CanvasComponent,
   CanvasMode,
@@ -24,13 +24,13 @@ import {
   DEFAULT_POSITION_MODE,
 } from "./CanvasComponent";
 
-// Dashboard settings type — full 61 settings matching SettingsProvider schema
+// Dashboard settings type â€” full 61 settings matching SettingsProvider schema
 /**
  * Domain model representing a Dashboard Theme Settings structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
  */
 export interface DashboardThemeSettings {
-  // ── Section 1: Layout & Structure ──
+  // â”€â”€ Section 1: Layout & Structure â”€â”€
   layoutTemplate: string;
   sidebarPosition: "left" | "right";
   sidebarStyle: string;
@@ -38,7 +38,7 @@ export interface DashboardThemeSettings {
   collapsibleSidebar: boolean;
   showBreadcrumbs: boolean;
 
-  // ── Section 2: Colors & Theme ──
+  // â”€â”€ Section 2: Colors & Theme â”€â”€
   colorTheme: string;
   colorThemeCustomized: boolean;
   secondaryColorTheme: string;
@@ -57,13 +57,13 @@ export interface DashboardThemeSettings {
   customDarkBgColor: string;
   activePalette: string;
 
-  // ── Section 3: Typography & Spacing ──
+  // â”€â”€ Section 3: Typography & Spacing â”€â”€
   fontSize: string;
   borderRadius: string;
   spacingSize: string;
   compactMode: boolean;
 
-  // ── Section 4: Component Styles ──
+  // â”€â”€ Section 4: Component Styles â”€â”€
   buttonStyle: string;
   inputStyle: string;
   tableStyle: string;
@@ -79,25 +79,25 @@ export interface DashboardThemeSettings {
   selectStyle: string;
   switchStyle: string;
 
-  // ── Section 5: Checkbox & Radio ──
+  // â”€â”€ Section 5: Checkbox & Radio â”€â”€
   checkboxStyle: string;
   radioStyle: string;
 
-  // ── Section 6: Card, Animation & Hover ──
+  // â”€â”€ Section 6: Card, Animation & Hover â”€â”€
   cardStyle: string;
   animationLevel: string;
   hoverEffectType: string;
   hoverEffectIntensity: string;
   reducedMotion: boolean;
 
-  // ── Section 7: Logo & Branding ──
+  // â”€â”€ Section 7: Logo & Branding â”€â”€
   logoType: string;
   logoAnimation: string;
   logoSize: string;
   logoText: string;
   showLogo: boolean;
 
-  // ── Section 8: Navigation & UX ──
+  // â”€â”€ Section 8: Navigation & UX â”€â”€
   navigationStyle: string;
   showUserAvatar: boolean;
   showNotifications: boolean;
@@ -108,7 +108,7 @@ export interface DashboardThemeSettings {
   highContrast: boolean;
   showDetailPanel: boolean;
 
-  // ── Section 9: Toast ──
+  // â”€â”€ Section 9: Toast â”€â”€
   toastStyle: string;
   showToastIcons: boolean;
   toastDuration: number;
@@ -205,7 +205,7 @@ export const DEFAULT_DASHBOARD_SETTINGS: DashboardThemeSettings = {
   toastDuration: 5000,
 };
 
-// ── Auth Page Identifiers ─────────────────────────────
+// â”€â”€ Auth Page Identifiers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 /**
  * Domain model representing a Auth Page Id structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
@@ -222,7 +222,7 @@ export const AUTH_PAGES: { id: AuthPageId; labelKey: string; icon: string }[] = 
   { id: "reset-password", labelKey: "studio.page.resetPassword", icon: "RotateCcw" },
 ];
 
-// ── Per-Page Override — each page can customize layout + content + background ──
+// â”€â”€ Per-Page Override â€” each page can customize layout + content + background â”€â”€
 /**
  * Domain model representing a Auth Page Override structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
@@ -231,7 +231,7 @@ export interface AuthPageOverride {
   layout: LoginLayout;
   headline: string;
   subtitle: string;
-  // Per-page background — when inheritBackground is false, this page uses its own bg
+  // Per-page background â€” when inheritBackground is false, this page uses its own bg
   inheritBackground: boolean;
   bgType?: "solid" | "gradient" | "image";
   bgColor?: string;
@@ -247,7 +247,7 @@ export interface AuthPageOverride {
   bgBlur?: number;
   // Per-page custom CSS
   customCss?: string;
-  // Builder canvas per page (optional — falls back to login page's canvas)
+  // Builder canvas per page (optional â€” falls back to login page's canvas)
   canvasMode?: CanvasMode;
   canvasComponents?: CanvasComponent[];
   canvasGridRows?: number;
@@ -272,7 +272,7 @@ export const DEFAULT_PAGE_OVERRIDES: Record<AuthPageId, AuthPageOverride> = {
   "reset-password": { layout: "centered", headline: "", subtitle: "", inheritBackground: true },
 };
 
-// ── Draft Shape ───────────────────────────────────────
+// â”€â”€ Draft Shape â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 /**
  * Domain model representing a Studio Draft Props structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
@@ -353,7 +353,7 @@ export interface StudioDraftProps {
 
   // Split layout panel backgrounds
   splitBgMode: "unified" | "independent";
-  // Branding panel — LIGHT
+  // Branding panel â€” LIGHT
   panelBgType: "solid" | "gradient" | "image";
   panelBgColor: string;
   panelBgGradientDirection: string;
@@ -366,7 +366,7 @@ export interface StudioDraftProps {
   panelBgOverlayColor: string;
   panelBgOverlayOpacity: number;
   panelBgBlur: number;
-  // Branding panel — DARK
+  // Branding panel â€” DARK
   darkPanelBgType: "solid" | "gradient" | "image";
   darkPanelBgColor: string;
   darkPanelBgGradientDirection: string;
@@ -396,7 +396,7 @@ export interface StudioDraftProps {
   customCss: string;
   safeMode: boolean;
 
-  // ── Accessibility Settings ─────────────────────────
+  // â”€â”€ Accessibility Settings â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // Focus & Keyboard
   a11yFocusRingEnabled: boolean;
   a11yFocusRingColor: string;
@@ -438,26 +438,26 @@ export interface StudioDraftProps {
   a11yLargeTargets: boolean;
   a11yForcedColorsSupport: boolean;
 
-  // ── Multi-Page Branding ─────────────────────────────
+  // â”€â”€ Multi-Page Branding â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   pageOverrides: AuthPageOverrides;
 
-  // ── Page Builder (M10) ─────────────────────────────
+  // â”€â”€ Page Builder (M10) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   /** 'layout' = 22 preset layouts, 'builder' = drag-and-drop canvas */
   canvasMode: CanvasMode;
   /** Components placed on the builder canvas */
   canvasComponents: CanvasComponent[];
   /** Number of rows in the builder grid */
   canvasGridRows: number;
-  /** Canvas background — defaults to inheriting from studio tokens */
+  /** Canvas background â€” defaults to inheriting from studio tokens */
   canvasBackground: CanvasBackground;
   /** Position mode: 'grid' = CSS Grid, 'absolute' = free-form x/y */
   canvasPositionMode: PositionMode;
 
-  // ── Dashboard Theme Settings ────────────────────────
+  // â”€â”€ Dashboard Theme Settings â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   dashboardSettings: DashboardThemeSettings;
 }
 
-// ── Default Draft ─────────────────────────────────────
+// â”€â”€ Default Draft â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 /**
  * Domain model representing a D E F A U L T_ D R A F T structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
@@ -555,7 +555,7 @@ export const DEFAULT_DRAFT: StudioDraftProps = {
   slotConfig: { _schemaVersion: 1, slots: {} },
   customCss: "",
   safeMode: false,
-  // ── Accessibility defaults (WCAG AA best practices out-of-the-box) ──
+  // â”€â”€ Accessibility defaults (WCAG AA best practices out-of-the-box) â”€â”€
   // Focus & Keyboard
   a11yFocusRingEnabled: true,
   a11yFocusRingColor: "",
@@ -608,7 +608,7 @@ export const DEFAULT_DRAFT: StudioDraftProps = {
   dashboardSettings: DEFAULT_DASHBOARD_SETTINGS,
 };
 
-// ── Device Sizes ──────────────────────────────────────
+// â”€â”€ Device Sizes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 /**
  * Domain model representing a Device Size structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
@@ -625,7 +625,7 @@ export const DEVICE_DIMENSIONS: Record<DeviceSize, { width: number; height: numb
   mobile: { width: 375, height: 812 },
 };
 
-// ── Panel Identifiers ─────────────────────────────────
+// â”€â”€ Panel Identifiers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 /**
  * Domain model representing a Studio Panel structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
@@ -643,7 +643,7 @@ export type StudioPanel =
   | "builder"
   | "dashboard";
 
-// ── All 22 Layouts ─────────────────────────────────────
+// â”€â”€ All 22 Layouts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 /**
  * Domain model representing a A L L_ L A Y O U T S structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
@@ -658,137 +658,137 @@ export const ALL_LAYOUTS: {
     id: "split-right",
     labelKey: "studio.layout.splitRight",
     descKey: "studio.layout.splitRightDesc",
-    thumbnail: "◧",
+    thumbnail: "â—§",
   },
   {
     id: "split-left",
     labelKey: "studio.layout.splitLeft",
     descKey: "studio.layout.splitLeftDesc",
-    thumbnail: "◨",
+    thumbnail: "â—¨",
   },
   {
     id: "centered",
     labelKey: "studio.layout.centered",
     descKey: "studio.layout.centeredDesc",
-    thumbnail: "◉",
+    thumbnail: "â—‰",
   },
   {
     id: "branded-full",
     labelKey: "studio.layout.brandedFull",
     descKey: "studio.layout.brandedFullDesc",
-    thumbnail: "▣",
+    thumbnail: "â–£",
   },
   {
     id: "minimal",
     labelKey: "studio.layout.minimal",
     descKey: "studio.layout.minimalDesc",
-    thumbnail: "▭",
+    thumbnail: "â–­",
   },
   {
     id: "overlay",
     labelKey: "studio.layout.overlay",
     descKey: "studio.layout.overlayDesc",
-    thumbnail: "◫",
+    thumbnail: "â—«",
   },
   {
     id: "magazine",
     labelKey: "studio.layout.magazine",
     descKey: "studio.layout.magazineDesc",
-    thumbnail: "▤",
+    thumbnail: "â–¤",
   },
   {
     id: "stacked",
     labelKey: "studio.layout.stacked",
     descKey: "studio.layout.stackedDesc",
-    thumbnail: "▥",
+    thumbnail: "â–¥",
   },
   {
     id: "sidebar-compact",
     labelKey: "studio.layout.sidebarCompact",
     descKey: "studio.layout.sidebarCompactDesc",
-    thumbnail: "▮",
+    thumbnail: "â–®",
   },
   {
     id: "asymmetric",
     labelKey: "studio.layout.asymmetric",
     descKey: "studio.layout.asymmetricDesc",
-    thumbnail: "◰",
+    thumbnail: "â—°",
   },
   {
     id: "floating",
     labelKey: "studio.layout.floating",
     descKey: "studio.layout.floatingDesc",
-    thumbnail: "◻",
+    thumbnail: "â—»",
   },
   {
     id: "immersive",
     labelKey: "studio.layout.immersive",
     descKey: "studio.layout.immersiveDesc",
-    thumbnail: "◼",
+    thumbnail: "â—¼",
   },
   {
     id: "split-diagonal",
     labelKey: "studio.layout.splitDiagonal",
     descKey: "studio.layout.splitDiagonalDesc",
-    thumbnail: "◸",
+    thumbnail: "â—¸",
   },
   {
     id: "carousel",
     labelKey: "studio.layout.carousel",
     descKey: "studio.layout.carouselDesc",
-    thumbnail: "⟳",
+    thumbnail: "âŸ³",
   },
   {
     id: "glass-morphism",
     labelKey: "studio.layout.glassMorphism",
     descKey: "studio.layout.glassMorphismDesc",
-    thumbnail: "◇",
+    thumbnail: "â—‡",
   },
   {
     id: "gradient-wave",
     labelKey: "studio.layout.gradientWave",
     descKey: "studio.layout.gradientWaveDesc",
-    thumbnail: "∿",
+    thumbnail: "âˆ¿",
   },
   {
     id: "spotlight",
     labelKey: "studio.layout.spotlight",
     descKey: "studio.layout.spotlightDesc",
-    thumbnail: "◎",
+    thumbnail: "â—Ž",
   },
   {
     id: "dual-panel",
     labelKey: "studio.layout.dualPanel",
     descKey: "studio.layout.dualPanelDesc",
-    thumbnail: "▦",
+    thumbnail: "â–¦",
   },
   {
     id: "corner-card",
     labelKey: "studio.layout.cornerCard",
     descKey: "studio.layout.cornerCardDesc",
-    thumbnail: "◳",
+    thumbnail: "â—³",
   },
   {
     id: "vertical-split",
     labelKey: "studio.layout.verticalSplit",
     descKey: "studio.layout.verticalSplitDesc",
-    thumbnail: "⬒",
+    thumbnail: "â¬’",
   },
   {
     id: "fullscreen-form",
     labelKey: "studio.layout.fullscreenForm",
     descKey: "studio.layout.fullscreenFormDesc",
-    thumbnail: "▢",
+    thumbnail: "â–¢",
   },
   {
     id: "mosaic",
     labelKey: "studio.layout.mosaic",
     descKey: "studio.layout.mosaicDesc",
-    thumbnail: "▩",
+    thumbnail: "â–©",
   },
 ];
 
-// ── Font Options (English) ─────────────────────────────
+// â”€â”€ Font Options (English) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 /**
  * Domain model representing a F O N T_ O P T I O N S_ E N structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
@@ -816,7 +816,7 @@ export const FONT_OPTIONS_EN = [
   "system-ui",
 ];
 
-// ── Font Options (Arabic) ──────────────────────────────
+// â”€â”€ Font Options (Arabic) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 /**
  * Domain model representing a F O N T_ O P T I O N S_ A R structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
@@ -836,7 +836,7 @@ export const FONT_OPTIONS_AR = [
   "system-ui",
 ];
 
-// ── Color Presets ──────────────────────────────────────
+// â”€â”€ Color Presets â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 /**
  * Domain model representing a C O L O R_ P R E S E T S structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.

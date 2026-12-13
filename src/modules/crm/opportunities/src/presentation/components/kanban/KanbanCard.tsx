@@ -9,7 +9,8 @@ import { CellAvatar, CellDate } from "@core/crud/cells";
 import { Building2, Calendar, CheckCircle2, ChevronLeft, ChevronRight, Flame } from "lucide-react";
 import { cn, resolveIntlLocale } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useCrmCurrency, useCrmWorkflowsStore } from "@modules/crm";
+import { useCrmCurrency } from "@modules/crm/shared";
+import { useCrmWorkflowsStore } from "@modules/crm/types";
 import type { CrmOpportunity } from "../../../domain/entities/OpportunityEntity";
 
 /** Props for `KanbanCard`. */

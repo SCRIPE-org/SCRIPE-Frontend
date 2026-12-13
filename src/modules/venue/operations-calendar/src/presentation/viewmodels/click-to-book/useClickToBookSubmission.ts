@@ -2,7 +2,8 @@
 
 import { useCallback } from "react";
 import type { MutableRefObject } from "react";
-import type { CommercialSettlementMode, CustomerSummary, PriceQuote } from "@modules/venue";
+import type { CommercialSettlementMode, CustomerSummary } from "@modules/venue/shared";
+import type { PriceQuote } from "@modules/venue/types";
 import type { getVenueContainer } from "@modules/venue/di";
 import type { CalendarResource } from "../../../domain/entities/OperationsCalendar";
 import { isConflictError } from "./clickToBookIntents";

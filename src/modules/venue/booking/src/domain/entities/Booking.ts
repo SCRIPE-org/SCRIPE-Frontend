@@ -1,14 +1,5 @@
-/**
- * Documentation for module export
- */
-export interface CustomerSummary {
-  id: string;
-  type: string;
-  displayName: string;
-  name?: string;
-  phone?: string;
-  email?: string;
-}
+/** Re-exported from shared Venue types so sibling sub-modules avoid cross-submodule imports. */
+export type { CustomerSummary } from "@modules/venue/shared";
 
 /**
  * Documentation for module export
@@ -85,11 +76,8 @@ export interface BookingHoldResult {
   expiresAtUtc: string;
 }
 
-/** Authoritative settlement mode selected for a tenant reservation. */
-export type CommercialSettlementMode =
-  | "NativeFinance"
-  | "ExternalSettlement"
-  | "FreeNonCommercial";
+import type { CommercialSettlementMode } from "@modules/venue/shared";
+export type { CommercialSettlementMode };
 
 /** Lifecycle status for an externally settled reservation. */
 export type ExternalSettlementStatus =

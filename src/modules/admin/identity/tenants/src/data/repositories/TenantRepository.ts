@@ -1,16 +1,16 @@
-// FILE-EXCEPTION: file length
+﻿// FILE-EXCEPTION: file length
 /**
  * Tenant Repository Implementation
  *
  * Implements ITenantRepository using TenantService.
- * Uses TenantMapper to convert Models → Entities.
+ * Uses TenantMapper to convert Models â†’ Entities.
  *
  * @module tenants/data
  */
 import type {
   TenantSettingsModel,
   UpdateTenantSettingsRequest,
-} from "@modules/customization/tenant-settings/src/domain/types/SettingsTypes";
+} from "@core/common/types/tenant-settings.types";
 import type {
   ITenantRepository,
   TenantListParams,
@@ -318,7 +318,7 @@ export class TenantRepository implements ITenantRepository {
     return this.service.previewPrice(editionId, currency, type);
   }
 
-  // ── Domain Management ─────────────────────────────────────
+  // â”€â”€ Domain Management â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   async getDomains(tenantId: string): Promise<TenantDomainsConfig> {
     const raw = await this.service.getDomains(tenantId);
@@ -356,7 +356,7 @@ export class TenantRepository implements ITenantRepository {
     await this.service.removeDomain(tenantId, domainId);
   }
 
-  // ── Platform-Admin Tenant-Scoped Identity Providers ───────
+  // â”€â”€ Platform-Admin Tenant-Scoped Identity Providers â”€â”€â”€â”€â”€â”€â”€
 
   async getIdentityProviders(
     tenantId: string,

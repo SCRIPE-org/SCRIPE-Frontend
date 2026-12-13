@@ -1,6 +1,6 @@
 "use client";
 
-import type { CrmWorkflowTransitionSubmitPayload } from "@modules/crm";
+import type { CrmWorkflowTransitionSubmitPayload } from "@modules/crm/types";
 import type { ICrmLeadRepository } from "../../domain/interfaces/ICrmLeadRepository";
 import type {
   AssignLeadOwnerInput,

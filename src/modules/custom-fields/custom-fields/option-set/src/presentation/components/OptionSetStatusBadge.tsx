@@ -39,11 +39,11 @@
 import { Badge, type BadgeProps } from "@core/ui/badge";
 import { cn } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
+import type { FieldVersionStatus } from "../../domain/entities/OptionSetVersion";
 import type {
   FieldOptionStatus,
-  FieldVersionStatus,
   OptionSetItemWritableStatus,
-} from "../../data/models/OptionSetModel";
+} from "../../domain/entities/OptionSetItem";
 
 /** The badge tones this file is allowed to reach for, narrowed from the primitive's full list. */
 type StatusTone = NonNullable<BadgeProps["variant"]>;

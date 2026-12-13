@@ -6,7 +6,8 @@ import { Lock, ShieldCheck, ShieldAlert } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { OpportunityStatusBadge } from "./OpportunityStatusBadge";
 import { OpportunityStageBadge } from "./OpportunityStageBadge";
-import { useCrmCurrency, useCrmWorkflowsStore } from "@modules/crm";
+import { useCrmCurrency } from "@modules/crm/shared";
+import { useCrmWorkflowsStore } from "@modules/crm/types";
 import type { CrmOpportunity } from "../../domain/entities/OpportunityEntity";
 
 /**

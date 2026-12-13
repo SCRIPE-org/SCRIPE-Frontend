@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { CrmEntitySearchSelect, type CrmEntitySearchItem } from "@modules/crm";
+import { CrmEntitySearchSelect, type CrmEntitySearchItem } from "@modules/crm/shared";
 import {
   Dialog,
   DialogContent,

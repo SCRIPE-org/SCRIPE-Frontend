@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Tenant Service Interface
  *
  * Defines the contract for tenant API operations.
@@ -9,7 +9,7 @@
 import type {
   TenantSettingsModel,
   UpdateTenantSettingsRequest,
-} from "@modules/customization/tenant-settings/src/domain/types/SettingsTypes";
+} from "@core/common/types/tenant-settings.types";
 import type { TenantModel, TenantTreeNodeModel } from "../types/TenantModelTypes";
 import type {
   CreateTenantJson,
@@ -87,8 +87,8 @@ export interface ITenantService {
    */
   getTenantPermissions(tenantId: string, search?: string): Promise<PermissionModel[]>;
   /**
-   * Get permissions available to a specific tenant, grouped by Module → Category.
-   * Backend-pre-grouped — no client-side reduce needed.
+   * Get permissions available to a specific tenant, grouped by Module â†’ Category.
+   * Backend-pre-grouped â€” no client-side reduce needed.
    */
   getTenantPermissionsGrouped(
     tenantId: string,
@@ -256,7 +256,7 @@ export interface ITenantService {
   getDowngradeImpact(tenantId: string, targetEditionId: string): Promise<DowngradeImpactReport>;
   /** Preview resolved price for an edition + currency + type combo */
   previewPrice(editionId: string, currency: string, type: string): Promise<number>;
-  // ── Domain Management ─────────────────────────────────────
+  // â”€â”€ Domain Management â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   /** Get all domains for a tenant */
   getDomains(tenantId: string): Promise<TenantDomainsResponse>;
   /** Add a custom domain to a tenant with optional redirect settings */
@@ -280,7 +280,7 @@ export interface ITenantService {
   /** Remove a custom domain */
   removeDomain(tenantId: string, domainId: string): Promise<void>;
 
-  // ── Platform-Admin Tenant-Scoped Identity Providers ───────
+  // â”€â”€ Platform-Admin Tenant-Scoped Identity Providers â”€â”€â”€â”€â”€â”€â”€
   getIdentityProviders(
     tenantId: string,
     params?: TenantIdentityProviderListParams,

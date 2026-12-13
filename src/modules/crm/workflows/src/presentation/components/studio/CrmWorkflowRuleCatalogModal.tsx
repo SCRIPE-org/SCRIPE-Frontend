@@ -15,11 +15,8 @@ import {
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import type {
-  CrmCustomFieldDefinition,
-  CrmWorkflowRuleCatalogTemplate as CrmRuleCatalogDefinition,
-  CrmWorkflowRuleCategory,
-} from "@modules/crm";
+import type { CrmCustomFieldDefinition } from "@modules/crm/shared";
+import type { CrmWorkflowRuleCatalogTemplate as CrmRuleCatalogDefinition, CrmWorkflowRuleCategory } from "@modules/crm/workflows";
 import type { CrmWorkflowStageNode } from "./CrmWorkflowCanvas2D";
 import { CrmWorkflowRuleStep2Configurator } from "./CrmWorkflowRuleStep2Configurator";
 

@@ -11,7 +11,7 @@
  * - ViewModels use Repositories
  */
 import { getModuleApiService } from "@/core/services/api-factory";
-import { getAuthContainer } from "@modules/auth/di";
+import { refreshSessionAccessToken } from "@core/services/module-bridges";
 import { useAppStore } from "@core/store/useAppStore";
 import { queryClient } from "@core/query-client";
 import type { IApiService } from "@core/interfaces/api.interface";
@@ -142,15 +142,7 @@ export interface VenueContainer {
  * it just fails silently, unlike every other authenticated request in the app.
  */
 function wireModuleApiLifecycle(api: IApiService): void {
-  api.setRefreshHandler(async () => {
-    const { authRepository } = getAuthContainer();
-    const result = await authRepository.refreshToken();
-    if (result.kind === "err") {
-      authRepository.clearTokens();
-      return null;
-    }
-    return result.value.accessToken;
-  });
+  api.setRefreshHandler(refreshSessionAccessToken);
 
   api.setLogoutHandler(() => {
     useAppStore.getState().logout();

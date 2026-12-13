@@ -11,7 +11,10 @@ import {
   isPlatformSuperAdminUser,
   CUSTOM_FIELDS_PERMISSIONS,
 } from "@core/common/types/permissions";
-import { getCustomFieldsExtension, type CustomFieldValueTypeName } from "../customFieldsExtension";
+import {
+  getCustomFieldsExtension,
+  type CustomFieldValueTypeName,
+} from "../customFieldsExtensionRegistry";
 
 export interface MaskedCustomFieldCellProps {
   entityTypeKey?: string;

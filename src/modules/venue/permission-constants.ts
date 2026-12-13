@@ -67,20 +67,6 @@ export const VENUE_PERMISSIONS = {
   VENUE_ATTENTION_VIEW: "venue-attention.view",
   VENUE_SCOPE_OVERRIDE: "venue.scope.override",
 
-  // ── Commercial pricing ───────────────────────────────────
-  CATALOG_PRICING_VIEW_COMMERCIALS: "catalog-pricing.view-commercials.view",
-  CATALOG_PRICING_CALCULATE_QUOTE: "catalog-pricing.calculate-quote.view",
-  CATALOG_PRICING_VALIDATE_ELIGIBILITY: "catalog-pricing.validate-eligibility.view",
-  CATALOG_PRICING_CREATE_CATALOG_ITEM: "catalog-pricing.create-catalog-item.manage",
-  CATALOG_PRICING_PUBLISH_OFFERING: "catalog-pricing.publish-offering.manage",
-  CATALOG_PRICING_RETIRE_OFFERING: "catalog-pricing.retire-offering.manage",
-  CATALOG_PRICING_CREATE_PRICE_BOOK_VERSION: "catalog-pricing.create-price-book-version.manage",
-  CATALOG_PRICING_APPLY_DISCOUNT_TAX: "catalog-pricing.apply-discount-tax.manage",
-  CATALOG_PRICING_APPLY_CONTRACT_RATE: "catalog-pricing.apply-contract-rate.manage",
-  CATALOG_PRICING_SET_PRICE_RULE: "catalog-pricing.set-price-rule.manage",
-  CATALOG_PRICING_SNAPSHOT_PRICE: "catalog-pricing.snapshot-price.manage",
-  CATALOG_PRICING_OVERRIDE_PRICE: "catalog-pricing.override-price.manage",
-
   // ── Finance (Finance owns all money truth) ───────────────
   FINANCE_RECEIVABLES_VIEW: "finance.receivables.view",
   FINANCE_RECEIVABLES_CREATE: "finance.receivables.create",
@@ -111,5 +97,6 @@ export const VENUE_PERMISSIONS = {
   CUSTOMER_PARTY_VIEW: "parties.view",
 
   // Cross-module read consumed by the Venue composition layer for Team management
-  TEAM_VIEW: "admins.view",
+  // Prefixed to avoid colliding with ORGANIZATION_CORE_PERMISSIONS.TEAM_VIEW ("teams.view")
+  VENUE_TEAM_VIEW: "admins.view",
 } as const;

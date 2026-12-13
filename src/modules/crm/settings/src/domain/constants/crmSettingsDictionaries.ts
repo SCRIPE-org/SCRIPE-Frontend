@@ -6,4 +6,4 @@ export {
   DEFAULT_SETTINGS_SCOPED_ROLES,
   DEFAULT_RECORD_PRINCIPALS,
   DEFAULT_SETTINGS_BUYING_COMMITTEE_ROLES,
-} from "@modules/crm/shared";
+} from "@modules/crm/shared/src/constants/crmGovernanceDefaults";

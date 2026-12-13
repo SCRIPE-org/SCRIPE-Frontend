@@ -6,8 +6,8 @@ import { CalendarCheck2, Clock, LogIn, ShieldAlert, Activity } from "lucide-reac
 import { cn } from "@core/common/utils";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
 import type { VenueOverviewUpNextItem } from "../../domain/entities/VenueOverview";
-import type { VenueAttentionSignal } from "@modules/venue";
-import type { OperationsCalendarBlock } from "@modules/venue";
+import type { VenueAttentionSignal } from "@modules/venue/types";
+import type { OperationsCalendarBlock } from "@modules/venue/types";
 
 interface FeedEvent {
   id: string;

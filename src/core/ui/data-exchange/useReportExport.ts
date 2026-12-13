@@ -2,19 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getCoreContainer } from "@core/di";
-import type { IApiService } from "@core/interfaces/api.interface";
+import type { IReportExportRepository } from "@core/reporting/domain/interfaces/IReportExportRepository";
 import { downloadBlobFile } from "@core/common/file-download";
 import { DownloadInterceptedError } from "@core/errors/download-intercepted";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { DataTransferJobDto, DataTransferJobStatus } from "@core/data-exchange/domain/types";
-import {
-  REPORT_ENDPOINTS,
-  type CanonicalReportFormat,
-  type ReportExportPhase,
-  type ReportExportProgress,
-  type ReportExportRequest,
-} from "./types";
+import type {
+  CanonicalReportFormat,
+  ReportExportPhase,
+  ReportExportProgress,
+  ReportExportRequest,
+} from "@core/reporting/domain/types";
 
 const DEFAULT_POLL_INTERVAL_MS = 1000;
 const MAX_TRANSIENT_POLL_ERRORS = 4;
@@ -51,8 +50,8 @@ export interface UseReportExportReturn {
   lastFilename: string | null;
 }
 
-function getApiService(): IApiService {
-  return getCoreContainer().apiService;
+function getReportExportRepository(): IReportExportRepository {
+  return getCoreContainer().reportExportRepository;
 }
 
 function createIdempotencyKey(): string {
@@ -257,12 +256,7 @@ export function useReportExport(options: UseReportExportOptions = {}): UseReport
     }
 
     if (jobIdToCancel) {
-      const apiService = getApiService();
-      if (typeof apiService.post === "function") {
-        await apiService
-          .post(REPORT_ENDPOINTS.JOB_CANCEL(jobIdToCancel), {})
-          .catch(() => undefined);
-      }
+      await getReportExportRepository().cancelJob(jobIdToCancel);
     }
 
     if (mountedRef.current) {
@@ -287,7 +281,7 @@ export function useReportExport(options: UseReportExportOptions = {}): UseReport
         setProgress(null);
       }
 
-      const apiService = getApiService();
+      const repository = getReportExportRepository();
       const fallbackFilename = buildFallbackFilename(
         request.reportKey,
         request.format,
@@ -310,7 +304,7 @@ export function useReportExport(options: UseReportExportOptions = {}): UseReport
       }
 
       try {
-        const result = await apiService.postBlobWithMeta(REPORT_ENDPOINTS.GENERATE, payload, {
+        const result = await repository.generateReport(payload, {
           signal: controller.signal,
           idempotencyKey: createIdempotencyKey(),
         });
@@ -372,11 +366,7 @@ export function useReportExport(options: UseReportExportOptions = {}): UseReport
 
           let job: DataTransferJobDto;
           try {
-            job = await apiService.get<DataTransferJobDto>(
-              REPORT_ENDPOINTS.JOB_STATUS(jobId),
-              undefined,
-              controller.signal,
-            );
+            job = await repository.getJobStatus(jobId, controller.signal);
             transientErrors = 0;
           } catch (pollErr) {
             if (controller.signal.aborted || isAbortLikeError(pollErr)) {
@@ -409,9 +399,9 @@ export function useReportExport(options: UseReportExportOptions = {}): UseReport
 
           if (job.status === "Completed" || job.status === "CompletedWithErrors") {
             setPhase("downloading");
-            const downloadResult = await apiService.getBlobWithMeta(
-              REPORT_ENDPOINTS.JOB_DOWNLOAD(jobId),
-              { signal: controller.signal },
+            const downloadResult = await repository.downloadJobArtifact(
+              jobId,
+              controller.signal,
             );
             if (controller.signal.aborted || !mountedRef.current) return;
 

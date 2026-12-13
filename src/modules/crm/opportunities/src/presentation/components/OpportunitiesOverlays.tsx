@@ -1,6 +1,6 @@
 "use client";
 
-import type { CrmWorkflowDefinition } from "@modules/crm";
+import type { CrmWorkflowDefinition } from "@modules/crm/types";
 import type { PipelineStageConfig } from "../../domain/entities/OpportunityEntity";
 import type { OpportunityDrawerFilters } from "../utils/opportunityShowcaseHelpers";
 import { BoardSettingsDialog, type BoardSettingsConfig } from "./BoardSettingsDialog";

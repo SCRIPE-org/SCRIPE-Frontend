@@ -78,7 +78,7 @@ vi.mock("@modules/venue/di", () => ({
   },
 }));
 
-vi.mock("@modules/venue", () => ({
+vi.mock("@modules/venue/shared/src/presentation/viewmodels/useVenueServiceLocator", () => ({
   useVenueServiceLocatorStatic: {
     siteRepository: repoMocks,
   },

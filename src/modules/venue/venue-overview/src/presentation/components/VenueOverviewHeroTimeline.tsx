@@ -9,19 +9,9 @@ import { cn } from "@core/common/utils";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
 import { Button } from "@core/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
-import type {
-  CalendarResource,
-  OperationsCalendarBlock,
-  OperationsCalendarDay,
-} from "@modules/venue/operations-calendar/src/domain/entities/OperationsCalendar";
 import {
-  blockPosition,
-  buildTimeSlots,
-  localPrefillForInstant,
-  placeBlocksOnTracks,
-} from "@modules/venue/operations-calendar/src/presentation/viewmodels/useCalendarLayout";
-import { resolveSportIcon } from "@modules/venue";
-import { VenueCourtMotif } from "@modules/venue";
+  blockPosition, buildTimeSlots, localPrefillForInstant, placeBlocksOnTracks, type CalendarResource, type OperationsCalendarBlock, type OperationsCalendarDay } from "@modules/venue/types";
+import { resolveSportIcon, VenueCourtMotif } from "@modules/venue/shared";
 
 const SLOT_WIDTH = 72;
 const BLOCK_HEIGHT = 42;

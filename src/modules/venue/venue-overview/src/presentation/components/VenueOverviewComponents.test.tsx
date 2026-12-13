@@ -6,7 +6,7 @@ import { VenueOverviewDemandChart } from "./VenueOverviewDemandChart";
 import { VenueOverviewStatusDonut } from "./VenueOverviewStatusDonut";
 import { VenueOverviewResourcePulse } from "./VenueOverviewResourcePulse";
 import { VenueOverviewKpiStrip } from "./VenueOverviewKpiStrip";
-import { VenueNav } from "@modules/venue";
+import { VenueNav } from "@modules/venue/shared";
 
 vi.mock("next/navigation", () => ({
   usePathname: vi.fn().mockReturnValue("/venue"),

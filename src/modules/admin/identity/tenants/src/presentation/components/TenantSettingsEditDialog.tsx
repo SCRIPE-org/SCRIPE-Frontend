@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import {
@@ -20,7 +20,7 @@ import {
   normalizeTenantAuthenticationMode,
   type TenantSettingsModel,
   type UpdateTenantSettingsRequest,
-} from "@modules/customization/tenant-settings/src/domain/types/SettingsTypes";
+} from "@core/common/types/tenant-settings.types";
 import { TenantSettingsSecurityFields } from "./TenantSettingsSecurityFields";
 import { TenantSettingsBrandingFields } from "./TenantSettingsBrandingFields";
 

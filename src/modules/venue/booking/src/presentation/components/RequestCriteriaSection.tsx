@@ -9,9 +9,9 @@ import { Label } from "@core/ui/label";
 import { GenericSelect } from "@core/crud/components/generic-select";
 import { usePermission } from "@core/hooks/use-permission";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
-import type { Facility } from "@modules/venue";
-import { FacilityQuickCreateDialog } from "@modules/venue";
-import type { SchedulableResource } from "@modules/venue";
+import type { Facility } from "@modules/venue/types";
+import { FacilityQuickCreateDialog } from "@modules/venue/core";
+import type { SchedulableResource } from "@modules/venue/types";
 import type { BookingRequestCriteria } from "../../domain/entities/Booking";
 
 interface RequestCriteriaSectionProps {

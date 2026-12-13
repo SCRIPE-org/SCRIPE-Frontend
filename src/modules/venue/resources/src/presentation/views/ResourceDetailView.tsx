@@ -24,7 +24,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
-import { mapVenueError } from "@modules/venue";
+import { mapVenueError } from "@modules/venue/shared";
 import { evaluateCourtReadiness } from "../../domain/entities/ResourceWorkspaceItem";
 import { useResourceDetailViewModel } from "../viewmodels/useResourceDetailViewModel";
 import { ResourceGeneralTab } from "../components/ResourceGeneralTab";

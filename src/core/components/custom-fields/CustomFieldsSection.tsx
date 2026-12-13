@@ -5,7 +5,6 @@ import {
   getCustomFieldsExtension,
   type CustomFieldsSectionProps,
 } from "@core/crud/customFieldsExtension";
-import { CustomFieldsSection as DefaultSection } from "@/modules/custom-fields/custom-fields/custom-field/src/presentation/components/CustomFieldsSection";
 
 export type { CustomFieldsSectionProps };
 
@@ -13,7 +12,7 @@ export const CustomFieldsSection = React.memo(function CustomFieldsSection(
   props: CustomFieldsSectionProps,
 ) {
   const api = getCustomFieldsExtension();
-  const Section = api?.Section ?? DefaultSection;
+  const Section = api?.Section;
 
   if (!Section) {
     if (props.configs.length === 0 && !props.isLoading && props.emptyMessage) {

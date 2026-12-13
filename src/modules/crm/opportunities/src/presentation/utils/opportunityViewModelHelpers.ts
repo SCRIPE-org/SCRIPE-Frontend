@@ -1,6 +1,6 @@
 "use client";
 
-import { useCrmWorkflowsStore, buildCrmWorkflowActorContext } from "@modules/crm";
+import { useCrmWorkflowsStore, buildCrmWorkflowActorContext } from "@modules/crm/types";
 import type { CrmScopedRoleDefinition } from "@modules/crm/shared";
 import type {
   CrmOpportunity,

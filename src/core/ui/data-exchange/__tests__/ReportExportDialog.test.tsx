@@ -4,6 +4,9 @@ import "@testing-library/jest-dom/vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "@core/locales/en";
 import { ar } from "@core/locales/ar";
+import type { IApiService } from "@core/interfaces/api.interface";
+import { ReportExportRepository } from "@core/reporting/data/repositories/ReportExportRepository";
+import { ReportExportService } from "@core/reporting/data/services/ReportExportService";
 
 let mockLanguage: "en" | "ar" = "en";
 let mockDirection: "ltr" | "rtl" = "ltr";
@@ -28,14 +31,21 @@ const {
   mockToastInfo: vi.fn(),
 }));
 
+const mockApiService = {
+  postBlobWithMeta: mockPostBlobWithMeta,
+  getBlobWithMeta: mockGetBlobWithMeta,
+  get: mockGet,
+  post: mockPost,
+} as unknown as IApiService;
+
+const mockReportExportRepository = new ReportExportRepository(
+  new ReportExportService(mockApiService),
+);
+
 vi.mock("@core/di", () => ({
   getCoreContainer: () => ({
-    apiService: {
-      postBlobWithMeta: mockPostBlobWithMeta,
-      getBlobWithMeta: mockGetBlobWithMeta,
-      get: mockGet,
-      post: mockPost,
-    },
+    apiService: mockApiService,
+    reportExportRepository: mockReportExportRepository,
   }),
 }));
 

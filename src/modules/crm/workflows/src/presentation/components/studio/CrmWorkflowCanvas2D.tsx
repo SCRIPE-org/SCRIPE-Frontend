@@ -16,14 +16,8 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useI18n } from "@core/providers/i18n-provider";
-import {
-  buildCustomHexHarmonicStyles,
-  resolveDefaultStageColor,
-  type CrmCustomFieldDefinition,
-  type CrmStageColorToken,
-  type CrmWorkflowCatalogRule,
-  type CrmWorkflowStageCategory,
-} from "@modules/crm";
+import { buildCustomHexHarmonicStyles, resolveDefaultStageColor, type CrmCustomFieldDefinition, type CrmStageColorToken, type CrmWorkflowStageCategory } from "@modules/crm/shared";
+import type { CrmWorkflowCatalogRule } from "@modules/crm/workflows";
 import {
   CrmWorkflowClassicFlowView,
   CrmWorkflowTransitionsTableView,

@@ -16,6 +16,7 @@ export const ORGANIZATION_CORE_PERMISSIONS = {
   BRANCH_CREATE: "branches.create",
   BRANCH_UPDATE: "branches.update",
   BRANCH_DELETE: "branches.delete",
+  BRANCH_SCOPE_OVERRIDE: "branches.scope-override",
   DEPARTMENT_VIEW: "departments.view",
   DEPARTMENT_CREATE: "departments.create",
   DEPARTMENT_UPDATE: "departments.update",

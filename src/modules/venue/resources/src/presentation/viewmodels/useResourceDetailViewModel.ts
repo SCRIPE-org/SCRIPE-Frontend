@@ -4,31 +4,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { getVenueContainer } from "@modules/venue/di";
-import type { Facility } from "@modules/venue";
-import type { FacilityResourceProfile } from "@modules/venue";
-import type {
-  SchedulableResource,
-  PublicationChecklistReport,
-  ResourceAllocationMode,
-} from "@modules/venue";
-import type {
-  AvailabilityCalendar,
-  AvailabilityWindow,
-  ResourceBlock,
-  ResourceBlockKind,
-  WeekDay,
-} from "@modules/venue/availability/src/domain/entities/Availability";
-import type {
-  ResourceRentalPriceConfiguration,
-  TaxCategory,
-} from "@modules/venue/commercial/src/domain/entities/CommercialPricing";
+import type { Facility } from "@modules/venue/types";
+import type { FacilityResourceProfile } from "@modules/venue/types";
+import type { SchedulableResource, PublicationChecklistReport, ResourceAllocationMode } from "@modules/venue/types";
+import type { AvailabilityCalendar, AvailabilityWindow, ResourceBlock, ResourceBlockKind, WeekDay } from "@modules/venue/types";
+import type { ResourceRentalPriceConfiguration, TaxCategory } from "@modules/venue/types";
 import {
   extractCourtPhotos,
   extractCourtBio,
   getDisplayCourtPhotos,
   packCourtPhotoMetadata,
 } from "../../domain/court-photos";
-import { mapVenueError } from "@modules/venue";
+import { mapVenueError } from "@modules/venue/shared";
 
 const WEEK_DAYS: WeekDay[] = [
   "Sunday",

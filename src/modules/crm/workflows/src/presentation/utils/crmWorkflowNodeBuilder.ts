@@ -1,7 +1,7 @@
 "use client";
 
 import type { Node } from "@xyflow/react";
-import type { CrmCustomFieldDefinition } from "@modules/crm";
+import type { CrmCustomFieldDefinition } from "@modules/crm/shared";
 import type {
   CrmWorkflowStageNode,
   CrmWorkflowTransition,

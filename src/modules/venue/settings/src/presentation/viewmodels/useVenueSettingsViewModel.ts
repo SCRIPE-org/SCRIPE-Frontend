@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { getVenueContainer } from "@modules/venue/di";
-import type { Facility } from "@modules/venue";
-import { getSavedFacilityId } from "@modules/venue";
+import type { Facility } from "@modules/venue/types";
+import { getSavedFacilityId } from "@modules/venue/shared";
 
 interface UseVenueSettingsViewModelOptions {
   tenantId?: string;

@@ -14,7 +14,7 @@ import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
-import { useVenueServiceLocatorStatic } from "@modules/venue";
+import { useVenueServiceLocatorStatic } from "@modules/venue/shared/src/presentation/viewmodels/useVenueServiceLocator";
 import type { Site } from "../../domain/entities/Site";
 import { useSiteFormViewModel } from "../viewmodels/useSiteFormViewModel";
 import { SiteBranchField } from "./SiteBranchField";

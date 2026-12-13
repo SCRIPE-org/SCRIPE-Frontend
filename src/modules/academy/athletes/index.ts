@@ -7,3 +7,4 @@ export * from "./src/data/repositories/AcademyAthletesRepository";
 export * from "./src/presentation/viewmodels/useAcademyAthletesViewModel";
 export * from "./src/presentation/viewmodels/usePublicAthleteCardViewModel";
 export * from "./src/presentation/views/AcademyAthletesView";
+export * from "./src/presentation/views/PublicAthleteCardView";

@@ -8,14 +8,14 @@ import { Label } from "@core/ui/label";
 import { Checkbox } from "@core/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
-import {
+import type {
+  CompensationComponent,
   CompensationComponentCategory,
   CompensationComponentFrequency,
   CreateCompensationComponentRequestDto,
   UpdateCompensationComponentRequestDto,
   ReviseCompensationComponentRequestDto,
-} from "../../data/models/CompensationComponentModels";
-import type { CompensationComponent } from "../../domain/entities/CompensationComponent";
+} from "../../domain/entities/CompensationComponent";
 import {
   validatePositiveMonetaryAmount,
   getValidationErrorText,

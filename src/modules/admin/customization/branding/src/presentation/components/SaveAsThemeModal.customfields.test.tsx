@@ -45,6 +45,8 @@ if (typeof Element.prototype.scrollIntoView !== "function") {
   Element.prototype.scrollIntoView = () => {};
 }
 
+import { CustomFieldsSection } from "@/modules/custom-fields/custom-fields/custom-field";
+
 function registerFakeCustomFieldsExtension(
   overrides: Partial<CustomFieldsExtensionApi> = {},
 ): CustomFieldsExtensionApi {
@@ -53,6 +55,7 @@ function registerFakeCustomFieldsExtension(
     saveValues: vi.fn().mockResolvedValue(undefined),
     getBulkColumnValues: vi.fn().mockResolvedValue({ columns: [], valuesByOwnerId: {} }),
     InlineAddTrigger: () => null,
+    Section: CustomFieldsSection,
     ...overrides,
   };
   registerCustomFieldsExtension(fake);

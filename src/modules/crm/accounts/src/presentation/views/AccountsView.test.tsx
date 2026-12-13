@@ -6,7 +6,7 @@ import type { CrmContainer } from "@modules/crm/di";
 import type { CrmAccount, PagedAccountsResult } from "../../domain/models/crm-account.types";
 import { PAGE_PERMISSIONS } from "@core/common/types/permissions";
 import { queryClient } from "@core/query-client";
-import { CRM_PERMISSIONS } from "@modules/crm";
+import { CRM_PERMISSIONS } from "@modules/crm/shared";
 
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({

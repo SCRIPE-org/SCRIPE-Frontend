@@ -7,7 +7,7 @@ import {
   HrmsOverview,
   WorkforceCensusItem,
   ExpiringContractItem,
-  type PagedResultDto,
+  type HrmsPagedResult,
 } from "../../domain/entities/HrmsOverview";
 
 export function useHrmsOverviewViewModel() {
@@ -32,7 +32,7 @@ export function useHrmsOverviewViewModel() {
 
   // Workforce Census Report
   const [workforceCensus, setWorkforceCensus] =
-    useState<PagedResultDto<WorkforceCensusItem> | null>(null);
+    useState<HrmsPagedResult<WorkforceCensusItem> | null>(null);
   const [isLoadingCensus, setIsLoadingCensus] = useState(false);
   const [censusPage, setCensusPage] = useState(1);
   const [censusSearch, setCensusSearch] = useState("");
@@ -40,7 +40,7 @@ export function useHrmsOverviewViewModel() {
 
   // Expiring Contracts Report
   const [expiringContracts, setExpiringContracts] =
-    useState<PagedResultDto<ExpiringContractItem> | null>(null);
+    useState<HrmsPagedResult<ExpiringContractItem> | null>(null);
   const [isLoadingContracts, setIsLoadingContracts] = useState(false);
   const [contractsPage, setContractsPage] = useState(1);
   const [contractsDaysAhead, setContractsDaysAhead] = useState(60);

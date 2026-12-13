@@ -6,7 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Badge } from "@core/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
 import type { VenueOverviewResourceActivityItem } from "../../domain/entities/VenueOverview";
-import { resolveSportIcon } from "@modules/venue";
+import { resolveSportIcon } from "@modules/venue/shared/src/presentation/utils/sportIcons";
 
 interface Props {
   items: VenueOverviewResourceActivityItem[];

@@ -11,7 +11,7 @@ import {
   useSafeQueryClient,
   type CrmWorkspaceScopeFilter,
 } from "@modules/crm/shared";
-import { useCrmWorkflowsStore, type CrmWorkflowTransitionSubmitPayload } from "@modules/crm";
+import { useCrmWorkflowsStore, type CrmWorkflowTransitionSubmitPayload } from "@modules/crm/types";
 import type {
   CrmLead,
   CreateLeadInput,

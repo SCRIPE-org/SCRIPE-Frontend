@@ -19,7 +19,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { entitlementsContainer } from "@modules/entitlements/di";
+import { getUserSubscriptionFetcher } from "@core/hooks/user-feature-bridge";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 
 interface UserFeatureMap {
   [featureKey: string]: {
@@ -52,11 +53,13 @@ interface UseUserFeatureResult {
  * Call at the top level of components that need feature gating.
  */
 export function useUserFeatures(): UseUserFeatureResult {
-  const { userSubscriptionRepository } = entitlementsContainer;
+  const tenantId = useCurrentTenantId();
+  const fetcher = getUserSubscriptionFetcher();
 
   const { data: subscription, isLoading } = useQuery({
-    queryKey: ["user-subscription", "me"],
-    queryFn: () => userSubscriptionRepository.getCurrentSubscription(),
+    queryKey: ["user-subscription", "me", tenantId ?? "host"],
+    queryFn: () => (fetcher ? fetcher() : Promise.resolve(null)),
+    enabled: Boolean(fetcher),
     staleTime: 5 * 60 * 1000, // 5 minutes — features rarely change mid-session
     retry: 1,
   });

@@ -1,4 +1,4 @@
-// FILE-EXCEPTION: file length
+﻿// FILE-EXCEPTION: file length
 /**
  * Tenant Repository Interface
  *
@@ -7,7 +7,7 @@
 import type {
   TenantSettingsModel,
   UpdateTenantSettingsRequest,
-} from "@modules/customization/tenant-settings/src/domain/types/SettingsTypes";
+} from "@core/common/types/tenant-settings.types";
 import type { Tenant, TenantTreeNode } from "../entities/Tenant";
 import type { TenantDomain, TenantDomainsConfig } from "../entities/TenantDomain";
 import type {
@@ -160,8 +160,8 @@ export interface ITenantRepository {
   updateTenantPermissions(tenantId: string, permissionIds: string[]): Promise<void>;
 
   /**
-   * Get permissions for a tenant, pre-grouped by Module → Category.
-   * Backend returns the hierarchy — no client-side grouping needed.
+   * Get permissions for a tenant, pre-grouped by Module â†’ Category.
+   * Backend returns the hierarchy â€” no client-side grouping needed.
    */
   getTenantPermissionsGrouped(tenantId: string, search?: string): Promise<PermissionModuleGroup[]>;
 
@@ -302,7 +302,7 @@ export interface ITenantRepository {
   /** Preview resolved price for an edition + currency + type combo */
   previewPrice(editionId: string, currency: string, type: string): Promise<number>;
 
-  // ── Domain Management ─────────────────────────────────────
+  // â”€â”€ Domain Management â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   /**
    * Get all domain configurations and platform DNS target records for a tenant.
@@ -335,7 +335,7 @@ export interface ITenantRepository {
   /** Remove a custom domain */
   removeDomain(tenantId: string, domainId: string): Promise<void>;
 
-  // ── Platform-Admin Tenant-Scoped Identity Providers ───────
+  // â”€â”€ Platform-Admin Tenant-Scoped Identity Providers â”€â”€â”€â”€â”€â”€â”€
 
   /** List identity providers owned by a specific tenant */
   getIdentityProviders(

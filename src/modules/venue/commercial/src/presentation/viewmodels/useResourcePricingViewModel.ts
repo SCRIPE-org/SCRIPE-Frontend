@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigationFeatureEnabled } from "@core/navigation";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { getVenueContainer } from "@modules/venue/di";
-import type { SchedulableResource } from "@modules/venue";
+import type { SchedulableResource } from "@modules/venue/types";
 import type {
   ResourceRentalPriceConfiguration,
   TaxCategory,

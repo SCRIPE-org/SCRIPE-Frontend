@@ -15,11 +15,11 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { usePermission } from "@core/hooks/use-permission";
 import { useI18n } from "@core/providers/i18n-provider";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
-import { VenueResourceNav } from "@modules/venue";
+import { VenueResourceNav } from "@modules/venue/shared";
 import type { FacilityResourceProfile } from "../../domain/entities/FacilityResourceProfile";
 import { useFacilityResourceProfilesViewModel } from "../viewmodels/useFacilityResourceProfilesViewModel";
 import { FacilityResourceProfileDialog } from "../dialogs/FacilityResourceProfileDialog";
-import { FacilityQuickCreateDialog } from "@modules/venue";
+import { FacilityQuickCreateDialog } from "@modules/venue/core";
 
 /**
  * Documentation for module export

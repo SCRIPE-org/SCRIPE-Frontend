@@ -22,12 +22,8 @@ import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import {
-  CrmSmartGuideModal,
-  type CrmCustomFieldDefinition,
-  type CrmWorkflowDefinition,
-  type CrmWorkflowEntityType,
-} from "@modules/crm";
+import { CrmSmartGuideModal, type CrmCustomFieldDefinition, type CrmWorkflowEntityType } from "@modules/crm/shared";
+import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
 import type { StudioViewMode } from "../../viewmodels/usePipelineStudioViewModel";
 import {
   CrmWorkflowCanvas2D,

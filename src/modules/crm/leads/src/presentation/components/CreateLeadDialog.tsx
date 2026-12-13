@@ -19,7 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { AlertCircle } from "lucide-react";
 import { CustomFieldsSection } from "@core/crud/customFieldsExtension";
-import { useCrmCurrency, CRM_CURRENCY_OPTIONS } from "@modules/crm";
+import { useCrmCurrency, CRM_CURRENCY_OPTIONS } from "@modules/crm/shared";
 import type { CreateLeadInput } from "../../domain/entities/LeadEntity";
 
 interface CreateLeadDialogProps {

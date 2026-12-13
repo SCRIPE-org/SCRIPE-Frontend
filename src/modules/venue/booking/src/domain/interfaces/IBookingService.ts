@@ -11,24 +11,11 @@ import type {
   RescheduleReservationInput,
 } from "../entities/Booking";
 
-export interface CustomerReservationSummary {
-  id: string;
-  reservationNumber: string;
-  status: string;
-  resourceId: string;
-  requestedStartUtc: string;
-  requestedEndUtc: string;
-  quantity: number;
-  createdAt: string;
-}
-
-export interface PagedCustomerReservations {
-  items: CustomerReservationSummary[];
-  totalCount: number;
-  pageNumber: number;
-  pageSize: number;
-  totalPages: number;
-}
+import type {
+  CustomerReservationSummary,
+  PagedCustomerReservations,
+} from "@modules/venue/shared";
+export type { CustomerReservationSummary, PagedCustomerReservations };
 
 /**
  * Documentation for module export

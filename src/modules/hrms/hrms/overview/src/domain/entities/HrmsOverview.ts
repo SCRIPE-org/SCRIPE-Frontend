@@ -12,7 +12,7 @@ import {
   PagedResultDto,
 } from "../../data/models/HrmsOverviewModels";
 
-export type { PagedResultDto };
+export type { PagedResultDto, PagedResultDto as HrmsPagedResult };
 
 export class WorkforcePulse {
   constructor(public readonly data: WorkforcePulseDto) {}

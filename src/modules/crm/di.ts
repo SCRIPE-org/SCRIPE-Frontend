@@ -6,16 +6,14 @@
  */
 
 import { getModuleApiService } from "@/core/services/api-factory";
-import { getAuthContainer } from "@modules/auth/di";
+import { refreshSessionAccessToken } from "@core/services/module-bridges";
 import { useAppStore } from "@core/store/useAppStore";
 import { queryClient } from "@core/query-client";
 import type { IApiService } from "@core/interfaces/api.interface";
 
-import {
-  useCrmClientPrefsStore,
-  type ICrmEntityLookupProvider,
-  type ICrmSettingsRepository,
-} from "./shared";
+import { useCrmClientPrefsStore } from "./shared/src/presentation/stores/useCrmClientPrefsStore";
+import type { ICrmEntityLookupProvider } from "./shared/src/types/crmSharedTypes";
+import type { ICrmSettingsRepository } from "./settings/src/domain/interfaces/ICrmSettingsRepository";
 import { buildCrmEntityLookupProvider } from "./shared/src/utils/crmEntityLookupFactory";
 
 import { CrmOverviewService } from "./overview/src/data/services/CrmOverviewService";
@@ -68,15 +66,7 @@ function wireModuleApiLifecycle(api: IApiService): void {
   if (isLifecycleWired) return;
   isLifecycleWired = true;
   if (typeof api.setRefreshHandler === "function") {
-    api.setRefreshHandler(async () => {
-      const { authRepository } = getAuthContainer();
-      const result = await authRepository.refreshToken();
-      if (result.kind === "err") {
-        authRepository.clearTokens();
-        return null;
-      }
-      return result.value.accessToken;
-    });
+    api.setRefreshHandler(refreshSessionAccessToken);
   }
   if (typeof api.setLogoutHandler === "function") {
     api.setLogoutHandler(() => {

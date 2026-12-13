@@ -17,7 +17,7 @@ import {
   DialogFooter,
 } from "@core/ui/dialog";
 import { AlertCircle, FileText, Phone, Users, ShieldAlert } from "lucide-react";
-import { CrmEntitySearchSelect } from "@modules/crm";
+import { CrmEntitySearchSelect } from "@modules/crm/shared";
 import type { SalesActivityKind } from "../../domain/entities/CrmActivityEntity";
 
 interface CreateActivityModalProps {

@@ -11,12 +11,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
 import { AlertCircle, ChevronLeft, ChevronRight } from "lucide-react";
 import { useCustomFieldsFormFields } from "@core/crud/customFieldsExtension";
 import { CRM_PERMISSIONS, CrmShell, useCrmCurrency } from "@modules/crm/shared";
-import {
-  ActivityTimeline,
-  useCrmWorkflowsStore,
-  CrmWorkflowTransitionDialog,
-  type EvaluatedWorkflowTransition,
-} from "@modules/crm";
+import { ActivityTimeline } from "@modules/crm/types";
+import { useCrmWorkflowsStore, CrmWorkflowTransitionDialog, type EvaluatedWorkflowTransition } from "@modules/crm/types";
 import { QualifyLeadDialog } from "../components/QualifyLeadDialog";
 import { LinkPartyDialog } from "../components/LinkPartyDialog";
 import { ConvertLeadDialog } from "../components/ConvertLeadDialog";

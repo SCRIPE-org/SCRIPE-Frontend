@@ -11,28 +11,16 @@ import { GenericSelect } from "@core/crud/components/generic-select";
 import { RadioGroup, RadioGroupItem } from "@core/ui/radio-group";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import {
-  Building2,
-  CalendarDays,
-  CheckCircle2,
-  Clock,
-  Plus,
-  Trash2,
-  Sparkles,
-  User,
-  Users,
-  AlertCircle,
-  FileCheck,
-  RotateCcw,
-} from "lucide-react";
+  Building2, CalendarDays, CheckCircle2, Clock, Plus, Trash2, Sparkles, User, Users, AlertCircle, FileCheck, RotateCcw, } from "lucide-react";
 import { resolveTenantScopedStorageKey } from "@core/common/session-cleanup-registry";
 import { useI18n } from "@core/providers/i18n-provider";
-import type { Facility } from "@modules/venue";
+import type { Facility } from "@modules/venue/types";
 import type {
   CourtCreationResult,
   CourtSetupItem,
   FirstTimeSetupInput,
 } from "../../domain/entities/ResourceWorkspaceItem";
-import { mapVenueError } from "@modules/venue";
+import { mapVenueError } from "@modules/venue/shared";
 
 interface Props {
   open: boolean;

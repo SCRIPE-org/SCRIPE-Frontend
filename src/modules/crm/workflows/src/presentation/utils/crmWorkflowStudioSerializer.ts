@@ -1,6 +1,7 @@
 "use client";
 
-import { resolveDefaultStageColor, type CrmWorkflowDefinition } from "@modules/crm";
+import { resolveDefaultStageColor } from "@modules/crm/shared";
+import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
 import type {
   CrmWorkflowStageNode,
   CrmWorkflowTransition,

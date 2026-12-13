@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { CrmCustomFieldDefinition } from "@modules/crm";
+import type { CrmCustomFieldDefinition } from "@modules/crm/shared";
 import type {
   CrmWorkflowStageNode,
   CrmWorkflowTransition,

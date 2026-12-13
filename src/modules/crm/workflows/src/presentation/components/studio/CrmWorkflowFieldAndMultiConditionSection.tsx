@@ -8,7 +8,8 @@ import { Checkbox } from "@core/ui/checkbox";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import { CRM_RULE_OPERATORS, type CrmCustomFieldDefinition } from "@modules/crm";
+import { CRM_RULE_OPERATORS } from "../../../domain/constants/crmWorkflowFieldAndPermissionCatalog";
+import type { CrmCustomFieldDefinition } from "@modules/crm/shared";
 
 /** Single field comparison condition row inside multi-condition workflow rules. */
 export interface WorkflowConditionRow {

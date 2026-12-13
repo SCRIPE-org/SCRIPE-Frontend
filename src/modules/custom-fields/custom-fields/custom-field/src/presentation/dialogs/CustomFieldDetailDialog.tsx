@@ -1,29 +1,20 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React from "react";
 import { Pencil } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Dialog, DialogContent, DialogFooter } from "@core/ui/dialog";
 import { Skeleton } from "@core/ui/skeleton";
 import { ScrollArea } from "@core/ui/scroll-area";
 import { ErrorMessage } from "@core/ui/error-message";
-import { useI18n } from "@core/providers/i18n-provider";
-import { useQuery } from "@tanstack/react-query";
-import { getCustomFieldsContainer } from "../../../../di";
-import { parseBilingualOptions } from "@core/ui/forms/bilingual-options-editor";
-import { VALUE_TYPE_CATALOG, type CustomFieldValueTypeName } from "../registries/valueTypeRegistry";
-import {
-  VALIDATOR_KIND_CATALOG,
-  type ValidatorKindName,
-} from "../registries/validatorKindRegistry";
 import type { CustomField } from "../../domain/entities/CustomField";
+import { useCustomFieldDetailDialogViewModel } from "../viewmodels/useCustomFieldDetailDialogViewModel";
 import { DetailHeader } from "./detail/DetailHeader";
 import { DetailGeneralSection } from "./detail/DetailGeneralSection";
 import { DetailValidationSection } from "./detail/DetailValidationSection";
 import { DetailOptionsSection } from "./detail/DetailOptionsSection";
 import { DetailGovernanceSection } from "./detail/DetailGovernanceSection";
 import { DetailAuditSection } from "./detail/DetailAuditSection";
-import { SENSITIVITY_BADGE_VARIANTS, formatDetailDate } from "./detail/detailHelpers";
 
 /**
  * Documentation for module export
@@ -53,120 +44,27 @@ export function CustomFieldDetailDialog({
   onEdit,
   canEdit = false,
 }: CustomFieldDetailDialogProps): React.ReactElement {
-  const { t, language, direction } = useI18n();
-  const { customFieldRepository, fieldGroupRepository } = getCustomFieldsContainer();
-
-  // Fetch full detail of the targeted custom field
   const {
-    data: field,
-    isLoading: isFieldLoading,
-    isError: isFieldError,
-    refetch: refetchField,
-  } = useQuery({
-    queryKey: ["customFields", "detail", fieldId],
-    queryFn: () => customFieldRepository.getById(fieldId!),
-    enabled: Boolean(open && fieldId),
-    staleTime: 30_000,
-  });
-
-  // Fetch entity types for human-friendly entity name resolution
-  const { data: entityTypes = [] } = useQuery({
-    queryKey: ["customFields", "entityTypes"],
-    queryFn: () => customFieldRepository.getEntityTypes(),
-    staleTime: 1000 * 60 * 60,
-  });
-
-  // Fetch field groups if the targeted field has a field group assigned
-  const { data: fieldGroups = [] } = useQuery({
-    queryKey: ["customFields", "fieldGroups", field?.entityTypeKey],
-    queryFn: () => fieldGroupRepository.getByEntityType(field!.entityTypeKey),
-    enabled: Boolean(open && field?.entityTypeKey && field?.fieldGroupId),
-    staleTime: 1000 * 60 * 5,
-  });
-
-  const entityTypeInfo = field?.entityTypeKey
-    ? (entityTypes.find((e) => e.key === field.entityTypeKey) ?? null)
-    : null;
-
-  const entityTypeDisplayName = entityTypeInfo
-    ? language === "ar"
-      ? entityTypeInfo.displayNameAr || entityTypeInfo.displayNameEn
-      : entityTypeInfo.displayNameEn
-    : (field?.entityTypeKey ?? "—");
-
-  const referenceTargetInfo = field?.referenceTargetEntityTypeKey
-    ? (entityTypes.find((e) => e.key === field.referenceTargetEntityTypeKey) ?? null)
-    : null;
-
-  const referenceTargetDisplayName = (() => {
-    if (!field?.referenceTargetEntityTypeKey) {
-      return t("customField.details.fields.unpinnedReference");
-    }
-    if (!referenceTargetInfo) return field.referenceTargetEntityTypeKey;
-    const localizedName =
-      language === "ar"
-        ? referenceTargetInfo.displayNameAr || referenceTargetInfo.displayNameEn
-        : referenceTargetInfo.displayNameEn;
-    return `${localizedName} (${field.referenceTargetEntityTypeKey})`;
-  })();
-
-  const fieldGroupName = (() => {
-    if (!field?.fieldGroupId) return t("customField.details.fields.noGroup");
-    const group = fieldGroups.find((g) => g.id === field.fieldGroupId);
-    if (!group) return t("customField.details.fields.noGroup");
-    const en = group.labelEn || (group as unknown as { nameEn?: string }).nameEn || "";
-    const ar = group.labelAr || (group as unknown as { nameAr?: string }).nameAr || "";
-    return language === "ar" ? ar || en : en || t("customField.details.fields.noGroup");
-  })();
-
-  const optionsList = useMemo(() => {
-    if (!field || (!field.options && !field.optionsAr)) return [];
-    return parseBilingualOptions(field.options ?? "", field.optionsAr ?? "");
-  }, [field]);
-
-  const valueTypeMeta = field
-    ? VALUE_TYPE_CATALOG[field.valueType as CustomFieldValueTypeName]
-    : null;
-  const valueTypeDisplayName = (() => {
-    if (!field) return "";
-    if (valueTypeMeta?.labelKey) {
-      const translated = t(valueTypeMeta.labelKey);
-      if (translated && !translated.startsWith("customField.valueTypes.")) {
-        return translated;
-      }
-    }
-    return field.valueType;
-  })();
-
-  const validatorMeta = field?.validatorKind
-    ? VALIDATOR_KIND_CATALOG[field.validatorKind as ValidatorKindName]
-    : null;
-  const validatorDisplayName = (() => {
-    if (!field?.validatorKind) return t("customField.details.fields.noValidator");
-    if (validatorMeta?.labelKey) {
-      const translated = t(validatorMeta.labelKey);
-      if (translated && !translated.startsWith("customField.validatorKinds.")) {
-        return translated;
-      }
-    }
-    return field.validatorKind;
-  })();
-
-  const sensitivityLevel = field?.sensitivity ?? "None";
-  const sensitivityBadgeVariant = SENSITIVITY_BADGE_VARIANTS[sensitivityLevel] ?? "outline";
-  const sensitivityDisplayName = (() => {
-    const key = `customField.sensitivity.${sensitivityLevel.toLowerCase()}`;
-    const translated = t(key);
-    return translated && !translated.startsWith("customField.sensitivity.")
-      ? translated
-      : sensitivityLevel;
-  })();
-
-  const formatDate = (iso?: string | null) => formatDetailDate(iso, language);
-
-  const hasOptions = valueTypeMeta?.hasOptions ?? false;
-  const hasPlaceholder = valueTypeMeta?.hasPlaceholder ?? true;
-  const isReferenceType = field?.valueType === "EntityReference";
+    t,
+    direction,
+    field,
+    isFieldLoading,
+    isFieldError,
+    refetchField,
+    entityTypeDisplayName,
+    fieldGroupName,
+    optionsList,
+    valueTypeMeta,
+    valueTypeDisplayName,
+    validatorDisplayName,
+    sensitivityBadgeVariant,
+    sensitivityDisplayName,
+    formatDate,
+    hasOptions,
+    hasPlaceholder,
+    isReferenceType,
+    referenceTargetDisplayName,
+  } = useCustomFieldDetailDialogViewModel({ open, fieldId });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

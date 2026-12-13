@@ -8,13 +8,8 @@ import { usePermission } from "@core/hooks/use-permission";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
-import {
-  CrmShell,
-  CRM_PERMISSIONS,
-  CRM_TAB_ROUTES,
-  type CrmTabId,
-  type CrmWorkflowDefinition,
-} from "@modules/crm";
+import { CrmShell, CRM_PERMISSIONS, CRM_TAB_ROUTES, type CrmTabId } from "@modules/crm/shared";
+import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
 import { usePipelineStudioViewModel } from "../viewmodels/usePipelineStudioViewModel";
 import { CrmPipelineAccessDialog } from "../components/studio/CrmPipelineAccessDialog";
 import { CrmWorkflowsDirectorySection } from "../components/studio/CrmWorkflowsDirectorySection";

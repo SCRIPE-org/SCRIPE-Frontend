@@ -1,6 +1,9 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DownloadInterceptedError } from "@core/errors/download-intercepted";
+import type { IApiService } from "@core/interfaces/api.interface";
+import { ReportExportRepository } from "@core/reporting/data/repositories/ReportExportRepository";
+import { ReportExportService } from "@core/reporting/data/services/ReportExportService";
 
 const {
   mockPostBlobWithMeta,
@@ -22,14 +25,21 @@ const {
   mockToastInfo: vi.fn(),
 }));
 
+const mockApiService = {
+  postBlobWithMeta: mockPostBlobWithMeta,
+  getBlobWithMeta: mockGetBlobWithMeta,
+  get: mockGet,
+  post: mockPost,
+} as unknown as IApiService;
+
+const mockReportExportRepository = new ReportExportRepository(
+  new ReportExportService(mockApiService),
+);
+
 vi.mock("@core/di", () => ({
   getCoreContainer: () => ({
-    apiService: {
-      postBlobWithMeta: mockPostBlobWithMeta,
-      getBlobWithMeta: mockGetBlobWithMeta,
-      get: mockGet,
-      post: mockPost,
-    },
+    apiService: mockApiService,
+    reportExportRepository: mockReportExportRepository,
   }),
 }));
 

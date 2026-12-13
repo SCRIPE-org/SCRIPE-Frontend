@@ -19,7 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { AlertCircle } from "lucide-react";
 import { CustomFieldsSection } from "@core/crud/customFieldsExtension";
 import type { FieldConfig } from "@core/ui/forms/generic-form";
-import { CRM_CURRENCY_OPTIONS } from "@modules/crm";
+import { CRM_CURRENCY_OPTIONS } from "@modules/crm/shared";
 import type { CrmLead, UpdateLeadInput } from "../../domain/entities/LeadEntity";
 
 /** Props for `EditLeadDetailDialog`. */

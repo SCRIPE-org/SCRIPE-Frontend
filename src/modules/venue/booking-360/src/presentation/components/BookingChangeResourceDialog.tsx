@@ -16,8 +16,8 @@ import {
   DialogTrigger,
 } from "@core/ui/dialog";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
-import { useVenueServiceLocator } from "@modules/venue";
-import type { AvailabilitySearchResult } from "@modules/venue";
+import { useVenueServiceLocator } from "@modules/venue/shared/src/presentation/viewmodels/useVenueServiceLocator";
+import type { AvailabilitySearchResult } from "@modules/venue/types";
 
 interface Props {
   open: boolean;

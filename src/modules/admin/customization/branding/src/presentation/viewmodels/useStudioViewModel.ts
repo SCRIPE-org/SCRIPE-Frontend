@@ -1,13 +1,13 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/exhaustive-deps */
+﻿/* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/exhaustive-deps */
 // FILE-EXCEPTION: file length
 /**
- * useStudioViewModel — Complete state management for the Ultimate Customizer Studio
+ * useStudioViewModel â€” Complete state management for the Ultimate Customizer Studio
  *
- * Clean Architecture: ViewModel → Repository (domain interface) → Service → API
+ * Clean Architecture: ViewModel â†’ Repository (domain interface) â†’ Service â†’ API
  *
  * - All changes are DRAFT only (no live mutation)
  * - Auto-saves draft to DraftBrandingJson every 5s
- * - Publish: copies draft → live, increments version
+ * - Publish: copies draft â†’ live, increments version
  * - Discard: clears draft, reverts to live
  *
  * Security: origin-validated postMessage, XSS-safe JSON, CTA URL validation
@@ -23,18 +23,16 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { type TenantBrandingData } from "@core/providers/tenant-branding-provider";
 import { customizationContainer } from "@modules/customization/di";
 import {
+  assertSelectCustomFieldValuesValid,
+  CustomFieldValidationError,
   useCustomFieldsFormFields,
   getCustomFieldsExtension,
   decodeCustomFieldName,
 } from "@core/crud/customFieldsExtension";
-import {
-  assertSelectCustomFieldValuesValid,
-  CustomFieldValidationError,
-} from "@modules/custom-fields/custom-field";
 import type {
   LoginSlotId,
   ContentBlock,
-} from "@modules/auth/core/domain/entities/LoginBrandingTypes";
+} from "@core/common/types/login-branding.types";
 import {
   DEFAULT_CANVAS_COMPONENTS,
   DEFAULT_CANVAS_GRID_ROWS,
@@ -52,7 +50,7 @@ import {
 
 // NOTE: Domain types are imported directly from ../../domain/entities/StudioDraft by all components.
 
-// ── Hook ───────────────────────────────────────────────
+// â”€â”€ Hook â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 /**
  * Interface defining property specifications, keys types, and structural contract rules for studio view model options.
  */
@@ -85,7 +83,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
 
   const targetTenantId = options?.targetTenantId;
 
-  // ── Fetch raw branding data via Repository ──
+  // â”€â”€ Fetch raw branding data via Repository â”€â”€
   const brandingQuery = useQuery<TenantBrandingData | null>({
     queryKey: ["studio-branding", targetTenantId ?? "self"],
     queryFn: async () => {
@@ -114,7 +112,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
       ? "system"
       : "my";
 
-  // ── State ──
+  // â”€â”€ State â”€â”€
   const [draft, setDraft] = useState<StudioDraft>(DEFAULT_DRAFT);
   const [isDirty, setIsDirty] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
@@ -124,7 +122,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
   const [activeAuthPage, setActiveAuthPage] = useState<AuthPageId>("login");
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  // ── Build draft from branding data (reused by init + discard) ──
+  // â”€â”€ Build draft from branding data (reused by init + discard) â”€â”€
   const buildDraftFromBranding = useCallback(
     (brandingData: TenantBrandingData, useDraft = true): StudioDraft => {
       const live = brandingData.loginBrandingJson ? JSON.parse(brandingData.loginBrandingJson) : {};
@@ -212,7 +210,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
         darkBgOverlayOpacity:
           parseFloat(tokens["dark.overlay.opacity"] || "") || DEFAULT_DRAFT.darkBgOverlayOpacity,
         darkBgBlur: parseInt(source.darkBgBlur || "") || DEFAULT_DRAFT.darkBgBlur,
-        // Split panel bg — LIGHT
+        // Split panel bg â€” LIGHT
         splitBgMode: source.splitBgMode || DEFAULT_DRAFT.splitBgMode,
         panelBgType: source.panelBgType || DEFAULT_DRAFT.panelBgType,
         panelBgColor:
@@ -229,7 +227,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
         panelBgOverlayOpacity:
           parseFloat(source.panelBgOverlayOpacity || "") || DEFAULT_DRAFT.panelBgOverlayOpacity,
         panelBgBlur: parseInt(source.panelBgBlur || "") || DEFAULT_DRAFT.panelBgBlur,
-        // Split panel bg — DARK
+        // Split panel bg â€” DARK
         darkPanelBgType: source.darkPanelBgType || DEFAULT_DRAFT.darkPanelBgType,
         darkPanelBgColor:
           tokens["dark.panel.color.background"] ||
@@ -348,7 +346,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
         a11yLargeTargets: source.a11yLargeTargets ?? tokens["a11y.largeTargets"] === "true",
         a11yForcedColorsSupport:
           source.a11yForcedColorsSupport ?? tokens["a11y.forcedColors"] !== "false",
-        // Dashboard — loaded from separate dashboardThemeJson field (not inside login branding)
+        // Dashboard â€” loaded from separate dashboardThemeJson field (not inside login branding)
         dashboardSettings:
           dashboardTheme || source.dashboardSettings || DEFAULT_DRAFT.dashboardSettings,
       };
@@ -356,7 +354,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
     [],
   );
 
-  // ─── Initialize draft from live settings (render-time state-based) ───
+  // â”€â”€â”€ Initialize draft from live settings (render-time state-based) â”€â”€â”€
   const [prevBranding, setPrevBranding] = useState(branding);
   if (branding !== prevBranding) {
     setPrevBranding(branding);
@@ -367,12 +365,12 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
         // NOTE: Do NOT setIsDirty here. The draft is already persisted server-side.
         // Auto-save should only fire when the USER actually makes changes.
       } catch {
-        /* invalid JSON — use defaults */
+        /* invalid JSON â€” use defaults */
       }
     }
   }
 
-  // ── Update any draft field ──
+  // â”€â”€ Update any draft field â”€â”€
   const updateDraft = useCallback(
     <K extends keyof StudioDraft>(field: K, value: StudioDraft[K]) => {
       setDraft((prev) => ({ ...prev, [field]: value }));
@@ -381,13 +379,13 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
     [],
   );
 
-  // ── Batch update (for color presets) ──
+  // â”€â”€ Batch update (for color presets) â”€â”€
   const batchUpdateDraft = useCallback((updates: Partial<StudioDraft>) => {
     setDraft((prev) => ({ ...prev, ...updates }));
     setIsDirty(true);
   }, []);
 
-  // ── Per-page override helpers ──
+  // â”€â”€ Per-page override helpers â”€â”€
   const getPageOverride = useCallback(
     (pageId: AuthPageId): AuthPageOverride => {
       const override = draft.pageOverrides[pageId];
@@ -443,7 +441,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
     [],
   );
 
-  // ── Slot management ──
+  // â”€â”€ Slot management â”€â”€
   const addBlock = useCallback((slotId: LoginSlotId, block: ContentBlock) => {
     setDraft((prev) => {
       const newSlots = { ...prev.slotConfig.slots };
@@ -492,7 +490,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
     setIsDirty(true);
   }, []);
 
-  // ── Build LoginBrandingJson from draft ──
+  // â”€â”€ Build LoginBrandingJson from draft â”€â”€
   const buildDraftJson = useCallback((): string => {
     return JSON.stringify({
       _schemaVersion: 1,
@@ -540,7 +538,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
       customCss: draft.customCss,
       safeMode: draft.safeMode,
       themeMode: draft.themeMode,
-      // Multi-page branding — per-page layout/headline/subtitle
+      // Multi-page branding â€” per-page layout/headline/subtitle
       pages: Object.keys(draft.pageOverrides).length > 0 ? draft.pageOverrides : undefined,
       tokens: {
         "color.primary": draft.primaryColor,
@@ -552,7 +550,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
         "color.border": draft.borderColor,
         "color.error": draft.errorColor,
         "color.success": draft.successColor,
-        // Dark tokens — always emitted (both palettes always available)
+        // Dark tokens â€” always emitted (both palettes always available)
         "dark.color.primary": draft.darkPrimaryColor,
         "dark.color.secondary": draft.darkSecondaryColor,
         "dark.color.background": draft.darkBgColor,
@@ -562,7 +560,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
         "dark.color.border": draft.darkBorderColor,
         "dark.color.error": draft.darkErrorColor,
         "dark.color.success": draft.darkSuccessColor,
-        // Dark background tokens — fully independent (no inherit from light)
+        // Dark background tokens â€” fully independent (no inherit from light)
         "dark.bg.image": draft.darkBgImageUrl,
         "dark.bg.image.fit":
           (
@@ -582,7 +580,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
         "dark.overlay.opacity": draft.darkBgOverlayEnabled ? `${draft.darkBgOverlayOpacity}` : "0",
         "dark.overlay.color": draft.darkBgOverlayColor || "rgba(0,0,0,0.5)",
         "dark.overlay.blur": draft.darkBgOverlayEnabled ? `${draft.darkBgBlur}px` : "0px",
-        // Panel tokens — LIGHT (for split layouts with independent panel bg)
+        // Panel tokens â€” LIGHT (for split layouts with independent panel bg)
         ...(draft.splitBgMode === "independent"
           ? {
               "panel.color.background": draft.panelBgColor,
@@ -607,7 +605,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
                 : "0",
               "panel.overlay.color": draft.panelBgOverlayColor || "rgba(0,0,0,0.5)",
               "panel.overlay.blur": draft.panelBgOverlayEnabled ? `${draft.panelBgBlur}px` : "0px",
-              // Panel tokens — DARK (fully independent, no inherit from light panel)
+              // Panel tokens â€” DARK (fully independent, no inherit from light panel)
               "dark.panel.color.background": draft.darkPanelBgColor,
               "dark.panel.bg.image": draft.darkPanelBgImageUrl,
               "dark.panel.bg.image.fit":
@@ -670,7 +668,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
           draft.bgType === "gradient"
             ? `linear-gradient(${draft.bgGradientDirection}, ${draft.bgGradientFrom}, ${draft.bgGradientTo})`
             : "",
-        // ── Accessibility tokens ──
+        // â”€â”€ Accessibility tokens â”€â”€
         // Focus & Keyboard
         "a11y.focusRing.enabled": `${draft.a11yFocusRingEnabled}`,
         "a11y.focusRing.color": draft.a11yFocusRingColor || draft.primaryColor,
@@ -716,12 +714,12 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
   }, [draft]);
 
   const slotConfig = draft.slotConfig;
-  // ── Build SlotConfigJson ──
+  // â”€â”€ Build SlotConfigJson â”€â”€
   const buildSlotConfigJson = useCallback((): string => {
     return JSON.stringify(slotConfig);
   }, [slotConfig]);
 
-  // ── Auto-save draft every 5s ──
+  // â”€â”€ Auto-save draft every 5s â”€â”€
   useEffect(() => {
     if (!isDirty || !branding) return; // Guard: skip if no tenant context
 
@@ -745,7 +743,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
         }
         setLastSavedAt(new Date());
       } catch {
-        // Silent fail — draft save is non-critical
+        // Silent fail â€” draft save is non-critical
       }
     }, 5000);
 
@@ -754,7 +752,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
     };
   }, [isDirty, draft, branding, buildDraftJson, repository]);
 
-  // ── Publish ──
+  // â”€â”€ Publish â”€â”€
   const publishMutation = useMutation({
     mutationFn: async () => {
       const draftJson = buildDraftJson();
@@ -769,7 +767,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
           draftDashboardThemeJson: null, // Clear draft
         });
       } else {
-        // My tenant via repository — save draft dashboard, then publish (backend promotes draft→live)
+        // My tenant via repository â€” save draft dashboard, then publish (backend promotes draftâ†’live)
         await repository.updateMySettings({
           draftBrandingJson: draftJson,
           draftDashboardThemeJson,
@@ -795,7 +793,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
     },
   });
 
-  // ── Explicit Save Draft ──
+  // â”€â”€ Explicit Save Draft â”€â”€
   const saveDraftMutation = useMutation({
     mutationFn: async () => {
       const draftJson = buildDraftJson();
@@ -824,7 +822,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
     },
   });
 
-  // ── Save Theme: Custom Fields ──
+  // â”€â”€ Save Theme: Custom Fields â”€â”€
   const themeCustomFieldsQuery = useCustomFieldsFormFields(THEME_ENTITY_TYPE_KEY, undefined);
 
   const [themeCustomFieldValues, setThemeCustomFieldValues] = useState<Record<string, unknown>>({});
@@ -863,7 +861,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
     [themeFieldConfigs, themeCustomFieldValues, t],
   );
 
-  // ── Save Theme ──
+  // â”€â”€ Save Theme â”€â”€
   // No onSuccess here -- success side effects (toast) only fire from
   // saveTheme below once saveThemeCustomFieldValues has also settled, so a
   // custom-field save failure can never be masked by an immediate "saved"
@@ -948,7 +946,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
     [saveThemeMutation, saveThemeCustomFieldValues, toastError, toastSuccess, t],
   );
 
-  // ── Discard (with confirmation) ──
+  // â”€â”€ Discard (with confirmation) â”€â”€
   const discardMutation = useMutation({
     mutationFn: () => repository.discardDraft(),
     onSuccess: () => {
@@ -984,7 +982,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
   const cancelDiscard = useCallback(() => setShowDiscardConfirm(false), []);
   const confirmDiscard = useCallback(() => discardMutation.mutate(), [discardMutation]);
 
-  // ── Theme Preview (Preview any theme without applying it) ──
+  // â”€â”€ Theme Preview (Preview any theme without applying it) â”€â”€
   const savedDraftRef = useRef<StudioDraft | null>(null);
   const [isPreviewingTheme, setIsPreviewingTheme] = useState(false);
 
@@ -1019,10 +1017,10 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
           faviconUrl: parsed.faviconUrl || draft.faviconUrl,
           copyrightText: parsed.copyrightText || draft.copyrightText,
 
-          // ── Theme Mode ──
+          // â”€â”€ Theme Mode â”€â”€
           themeMode: parsed.themeMode || DEFAULT_DRAFT.themeMode,
 
-          // ── Light Palette — tokens first, then seeder colors, then defaults ──
+          // â”€â”€ Light Palette â€” tokens first, then seeder colors, then defaults â”€â”€
           primaryColor: tokens["color.primary"] || colors.primary || DEFAULT_DRAFT.primaryColor,
           secondaryColor:
             tokens["color.secondary"] || colors.secondary || DEFAULT_DRAFT.secondaryColor,
@@ -1034,7 +1032,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
           errorColor: tokens["color.error"] || colors.error || DEFAULT_DRAFT.errorColor,
           successColor: tokens["color.success"] || colors.success || DEFAULT_DRAFT.successColor,
 
-          // ── Dark Palette ──
+          // â”€â”€ Dark Palette â”€â”€
           darkPrimaryColor: tokens["dark.color.primary"] || DEFAULT_DRAFT.darkPrimaryColor,
           darkSecondaryColor: tokens["dark.color.secondary"] || DEFAULT_DRAFT.darkSecondaryColor,
           darkBgColor: tokens["dark.color.background"] || DEFAULT_DRAFT.darkBgColor,
@@ -1045,7 +1043,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
           darkErrorColor: tokens["dark.color.error"] || DEFAULT_DRAFT.darkErrorColor,
           darkSuccessColor: tokens["dark.color.success"] || DEFAULT_DRAFT.darkSuccessColor,
 
-          // ── Typography — tokens first, then seeder typography object ──
+          // â”€â”€ Typography â€” tokens first, then seeder typography object â”€â”€
           fontFamily: tokens["font.body"] || typography.fontFamily || DEFAULT_DRAFT.fontFamily,
           fontFamilyAr: tokens["font.bodyAr"] || DEFAULT_DRAFT.fontFamilyAr,
           headingFont: tokens["font.heading"] || typography.headingFont || "",
@@ -1059,7 +1057,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
           lineHeight: tFloat("font.lineHeight", DEFAULT_DRAFT.lineHeight),
           letterSpacing: tFloat("font.letterSpacing", DEFAULT_DRAFT.letterSpacing),
 
-          // ── Spacing — tokens first, then seeder spacing object ──
+          // â”€â”€ Spacing â€” tokens first, then seeder spacing object â”€â”€
           borderRadius: tInt("radius.card", spacing.borderRadius || DEFAULT_DRAFT.borderRadius),
           btnRadius: tInt("radius.button", spacing.btnRadius || DEFAULT_DRAFT.btnRadius),
           formWidth: tInt("spacing.formWidth", spacing.formWidth || DEFAULT_DRAFT.formWidth),
@@ -1071,7 +1069,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
           inputHeight: tInt("spacing.inputHeight", DEFAULT_DRAFT.inputHeight),
           btnSize: parsed.btnSize || DEFAULT_DRAFT.btnSize,
 
-          // ── Background ──
+          // â”€â”€ Background â”€â”€
           bgType: parsed.bgType || DEFAULT_DRAFT.bgType,
           bgGradientDirection: parsed.bgGradientDirection || DEFAULT_DRAFT.bgGradientDirection,
           bgGradientFrom: parsed.bgGradientFrom || DEFAULT_DRAFT.bgGradientFrom,
@@ -1082,7 +1080,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
           bgOverlayOpacity: tFloat("overlay.opacity", DEFAULT_DRAFT.bgOverlayOpacity),
           bgBlur: typeof parsed.bgBlur === "number" ? parsed.bgBlur : DEFAULT_DRAFT.bgBlur,
 
-          // ── Dark Background ──
+          // â”€â”€ Dark Background â”€â”€
           darkBgType: parsed.darkBgType || DEFAULT_DRAFT.darkBgType,
           darkBgGradientDirection:
             parsed.darkBgGradientDirection || DEFAULT_DRAFT.darkBgGradientDirection,
@@ -1095,10 +1093,10 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
           darkBgBlur:
             typeof parsed.darkBgBlur === "number" ? parsed.darkBgBlur : DEFAULT_DRAFT.darkBgBlur,
 
-          // ── Custom CSS ──
+          // â”€â”€ Custom CSS â”€â”€
           customCss: parsed.customCss || "",
 
-          // ── Keep current slots, safe mode & builder state ──
+          // â”€â”€ Keep current slots, safe mode & builder state â”€â”€
           slotConfig: draft.slotConfig,
           safeMode: draft.safeMode,
           canvasMode: draft.canvasMode,
@@ -1107,7 +1105,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
           canvasBackground: draft.canvasBackground,
           dashboardSettings: draft.dashboardSettings,
 
-          // ── Import per-page overrides from theme (if present) ──
+          // â”€â”€ Import per-page overrides from theme (if present) â”€â”€
           pageOverrides: (() => {
             const themePages = parsed.pages as Record<string, any> | undefined;
             if (!themePages) return draft.pageOverrides;
@@ -1141,7 +1139,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
     setIsPreviewingTheme(false);
   }, []);
 
-  // ── Reset Branding ──
+  // â”€â”€ Reset Branding â”€â”€
   const resetMutation = useMutation({
     mutationFn: async (resetType: "Published" | "GlobalDefault" | "FactoryDefault") => {
       await repository.resetBranding(resetType);
@@ -1159,7 +1157,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
     },
   });
 
-  // ── Refresh draft from server ──
+  // â”€â”€ Refresh draft from server â”€â”€
   const refreshDraft = useCallback(async () => {
     await queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
     setIsPreviewingTheme(false);

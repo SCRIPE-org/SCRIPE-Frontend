@@ -4,17 +4,9 @@ import { useRouter } from "next/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import {
-  Mail,
-  Phone,
-  Link as LinkIcon,
-  ChevronLeft,
-  ChevronRight,
-  ArrowUpRight,
-  UserCheck,
-  UserPlus,
-} from "lucide-react";
+  Mail, Phone, Link as LinkIcon, ChevronLeft, ChevronRight, ArrowUpRight, UserCheck, UserPlus, } from "lucide-react";
 import { cn } from "@core/common/utils";
-import type { CrmWorkflowDefinition } from "@modules/crm";
+import type { CrmWorkflowDefinition } from "@modules/crm/types";
 import { LeadStatusBadge } from "./LeadStatusBadge";
 import type { CrmLead, LeadStatus } from "../../domain/entities/LeadEntity";
 

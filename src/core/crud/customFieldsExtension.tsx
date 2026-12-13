@@ -21,326 +21,42 @@ import { useI18n } from "@core/providers/i18n-provider";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  CustomFieldValidationError,
+  getCustomFieldsExtension,
+  registerCustomFieldsExtension,
+  type BulkColumnValuesResult,
+  type CustomFieldColumnDefinition,
+  type CustomFieldFormControlProps,
+  type CustomFieldsExtensionApi,
+  type CustomFieldsSectionProps,
+  type CustomFieldValueTypeName,
+  type HostCustomFieldsSectionProps,
+  type RestrictableCustomFieldKey,
+  type UseRestrictableCustomFieldKeysArgs,
+  type UseRestrictableCustomFieldKeysHook,
+  type UseRestrictableCustomFieldKeysResult,
+} from "./customFieldsExtensionRegistry";
+import {
   MaskedCustomFieldCell,
   type MaskedCustomFieldCellProps,
 } from "./components/MaskedCustomFieldCell";
 
-/**
- * Custom validation error thrown when a custom field value violates validation constraints.
- * Allows save workflows to distinguish validation errors from API failure states.
- */
-export class CustomFieldValidationError extends Error {}
-
-/**
- * Mirrors CustomFields.Domain.Enums.CustomFieldValueType's wire names (the
- * API's global JsonStringEnumConverter serializes every enum as its member
- * name, never its numeric ordinal — see the CustomFields module's own
- * CustomFieldValueModel.ts, which this duplicates rather than imports, for
- * the same "core never imports from modules" reason FieldConfig[] is the
- * boundary type for getFormFields below). Wave 3.1 Task 10 added
- * LongText/DateTime/MultiSelect to both declarations of this union in
- * lockstep — this file's own header comment documents why there are exactly
- * two, not one. Wave 3.2 Batch 3 adds Email/Url/Phone/Percent/Rating the
- * same way (verified against the real backend enum: Email=8, Url=9,
- * Phone=10, Percent=11, Rating=12). Wave 3.3 Batch C adds
- * Currency/Duration/Time/Color the same way (Currency=13, Duration=14,
- * Time=15, Color=16). Wave 4 adds EntityReference=17/UserReference=18 the
- * same way, read off the real backend enum. Wave 3.4 adds
- * File=19/Image=20/RichText=21, likewise. That lockstep is not optional
- * here: `BulkColumnValuesResult.columns` is typed against THIS union while
- * the module's `getBulkColumnValues` returns columns typed against ITS
- * union, so a member present there and missing here is an outright build
- * error, not a silently narrower type.
- *
- * The build error is worth naming, because it is the whole safety mechanism and
- * it reads as unrelated when you hit it: adding a member to the module's union
- * alone fails at
- * `customFieldsCrudIntegration.tsx`'s `getBulkColumnValues` return with
- * "Type 'CustomFieldColumnData[]' is not assignable to
- * 'CustomFieldColumnDefinition[]'". That is this union being narrower, not a
- * data-layer fault, and the fix is here.
- */
-export type CustomFieldValueTypeName =
-  | "Text"
-  | "Number"
-  | "Boolean"
-  | "Date"
-  | "Select"
-  | "LongText"
-  | "DateTime"
-  | "MultiSelect"
-  | "Email"
-  | "Url"
-  | "Phone"
-  | "Percent"
-  | "Rating"
-  | "Currency"
-  | "Duration"
-  | "Time"
-  | "Color"
-  | "EntityReference"
-  | "UserReference"
-  | "File"
-  | "Image"
-  | "RichText";
-
-/**
- * One active custom-field definition shaped as a table-column header — thinner
- * than a form field: no isRequired, no per-row value, since those don't vary
- * per column, only per cell (see valuesByOwnerId below).
- */
-export interface CustomFieldColumnDefinition {
-  key: string;
-  labelEn: string;
-  labelAr: string | null;
-  valueType: CustomFieldValueTypeName;
-  options: string[] | null;
-  sortOrder: number;
-  sensitivity?: number;
-}
-
-export interface BulkColumnValuesResult {
-  columns: CustomFieldColumnDefinition[];
-  /** Keyed by the exact (encrypted) owner id string the caller requested, then by each column's `key`. An id the server couldn't verify is simply absent — render that row's cells empty, not an error. */
-  valuesByOwnerId: Record<string, Record<string, unknown>>;
-  /**
-   * Wave 5 row 5.3. Per owner, the field keys a visibility rule hides for THAT record.
-   *
-   * A parallel channel, because visibility varies per ROW while a column exists once per result set —
-   * so this can never be expressed by dropping a column, and expressing it as a missing key inside
-   * `valuesByOwnerId` would overload an absence that already means two other things.
-   *
-   * Optional: a server predating row 5.3 omits it, and the server has already nulled the value
-   * regardless, so a client ignoring this renders an empty cell — correct, just without knowing why.
-   */
-  hiddenKeysByOwnerId?: Record<string, string[]> | null;
-}
-
-/**
- * Everything a host form hands a custom-field control that `core` itself
- * cannot draw. Consumed by `CustomFieldsExtensionApi.FieldControl` below.
- *
- * WHY THIS SHAPE, AND WHY NOTHING MORE. The five props are exactly the facts
- * the host owns and the control cannot derive:
- *   - `field` carries everything definition-shaped (name/label/placeholder/
- *     required/options/`referenceTargetEntityTypeKey`). It is passed whole
- *     rather than as unpacked scalars precisely so the NEXT type admitted here
- *     needs no new prop: a type whose control reads `options` or `min`/`max`
- *     already has them.
- *   - `value` + `onChange` are the controlled-input contract, `unknown` in both
- *     directions because the whole point of this member is types whose form
- *     value is not a scalar. The host merges the reported value into its own
- *     form state; it never interprets it.
- *   - `invalid` / `describedBy` / `disabled` are the three host-owned facts a
- *     control cannot see for itself: whether the host's own validation pass
- *     rejected this field, which node the host rendered the hint or error into,
- *     and whether the whole form is read-only. Without them the control cannot
- *     honour the same `aria-invalid`/`aria-describedby` contract the host's own
- *     branches provide, which is the difference between an accessible field and
- *     one that merely looks right.
- *
- * Deliberately ABSENT: `required` (already on `field`), `id`/`label`/
- * `placeholder` (already on `field`), and anything reference-specific. A member
- * only one value type can ever use would have to be replaced the first time a
- * second object-valued type needs drawing; this one just gets a second arm in
- * the implementation's own dispatch.
- */
-export interface CustomFieldFormControlProps {
-  /** The already-namespaced FieldConfig this extension itself produced (see getFormFields). */
-  field: FieldConfig;
-  /** Current form value for `field.name`, exactly as the host holds it — never coerced on the way in. */
-  value: unknown;
-  /** Report a new value. The host merges it into its own form state verbatim. */
-  onChange: (next: unknown) => void;
-  /** The host's read-only/disabled state for this field (a view dialog, or `field.disabled`). */
-  disabled?: boolean;
-  /** True when the host's own validation pass rejected this field — drives `aria-invalid`. */
-  invalid?: boolean;
-  /** Id of the hint or error node the host renders below the control, for `aria-describedby`. */
-  describedBy?: string;
-  /** Validation error message for the field when invalid. */
-  error?: string;
-}
-
-export interface CustomFieldsExtensionApi {
-  /** Active definitions for entityTypeKey, merged with ownerId's stored values when given, mapped to already-namespaced FieldConfig[]. */
-  getFormFields: (entityTypeKey: string, ownerId?: string) => Promise<FieldConfig[]>;
-  /** Full-replace save of one owner record's custom-field values, keyed by the plain (decoded) custom-field key. */
-  saveValues: (
-    entityTypeKey: string,
-    ownerId: string,
-    valuesByCustomFieldKey: Record<string, unknown>,
-  ) => Promise<void>;
-  /**
-   * Active definitions for entityTypeKey (as table columns) plus every
-   * requested owner's stored values, in one round trip — backs a table's
-   * dynamic custom-field columns for a page of rows instead of fetching per
-   * row. `ownerIds` is capped at 100 server-side (mirrors the page-size cap
-   * GenericTable's own pagination already offers, so a single page can never
-   * legitimately exceed it).
-   */
-  getBulkColumnValues: (
-    entityTypeKey: string,
-    ownerIds: string[],
-  ) => Promise<BulkColumnValuesResult>;
-  assertValuesValid?: (
-    fieldConfigs: FieldConfig[],
-    values: Record<string, unknown>,
-    t: any,
-  ) => void;
-  /** Decrypts and reveals a sensitive custom field value for an authorized user. */
-  revealValue?: (entityTypeKey: string, ownerId: string, fieldKey: string) => Promise<unknown>;
-  /**
-   * Self-contained trigger + dialog; internally gates on the custom-fields.create
-   * permission via its own usePermission call. `entityDisplayName` is the host
-   * screen's already-translated title (e.g. "Party People") shown in the dialog
-   * in place of the raw entityTypeKey ("party.person") — optional so a caller
-   * with no ready display name (or a test) still gets a working dialog.
-   */
-  InlineAddTrigger: React.ComponentType<{
-    entityTypeKey: string;
-    entityDisplayName?: string;
-    onCreated: () => void;
-  }>;
-  /**
-   * Draws the whole field — label, control, and any hint the control owns — for
-   * one FieldConfig whose `type` `core` declares for typing but cannot render
-   * itself. The EDIT-side counterpart of `formatValueForDisplay` below, and the
-   * component-valued sibling of `InlineAddTrigger` above.
-   *
-   * WHY THIS MEMBER EXISTS AT ALL. `getFormFields` hands `core` a
-   * `FieldConfig[]` that GenericCrudView concatenates straight into
-   * `<GenericForm fields={...}>`, so those fields genuinely reach GenericForm's
-   * render switch — and a type with no arm there fell through to the plain
-   * `<Input type={field.type} value={formData[field.name] ?? ""}>` default.
-   * For an object-valued type that renders as `[object Object]` in a text box
-   * the operator can type over, replacing the object with a string the server
-   * refuses. That is 30 CrudConfig sites declaring `entityTypeKey:` against 8
-   * that call the module's own dispatcher directly.
-   *
-   * The fix could NOT be an import: the control needs the CustomFields module
-   * (its entity-lookup hooks reach that module's DI container) and `core` must
-   * not import from `src/modules/*` — docs/architecture/01-modularity.md's
-   * Dependency Rule, the same constraint that makes this whole file a registry.
-   * A direct import would additionally close a runtime cycle (generic-form →
-   * control → module DI → valueTypeRegistry → generic-form) and pull the entire
-   * CustomFields data layer into every form in the product. So the control
-   * arrives the way every other module capability here does: core states the
-   * contract, the module registers the implementation.
-   *
-   * Deliberately OPTIONAL, for exactly the reason `formatValueForDisplay`
-   * below is: making it required would force every hand-built
-   * `CustomFieldsExtensionApi` test double across this codebase's other suites
-   * (leads/webhooks/dsr/templates/generic-crud-view) to add a throwaway
-   * component just to keep compiling. What must NOT happen when it is absent is
-   * the silent text-box fallthrough — GenericForm renders an explicit, inert,
-   * explanatory field instead. See `CustomFieldExtensionControl` in
-   * generic-form.tsx.
-   */
-  FieldControl?: React.ComponentType<CustomFieldFormControlProps>;
-  /**
-   * Read-side per-type cell formatter for buildCustomFieldColumn's dynamic
-   * table columns below — the read counterpart of getFormFields (which
-   * produces the EDIT-side FieldConfig per type). Wave 2 Step 2.2 Task 5:
-   * moves buildCustomFieldColumn's own inline Number/Boolean/Date/
-   * Text-and-Select-fallthrough switch out of `core` and into the
-   * CustomFields module (formatCustomFieldValue.tsx), the same
-   * "core defines the contract, the module implements it" shape already used
-   * for every other member of this interface, rather than adding a second,
-   * differently-keyed dispatch table that lives directly in `core`.
-   *
-   * Deliberately OPTIONAL, unlike the members above: making it required would
-   * force every hand-built `CustomFieldsExtensionApi` test double across this
-   * codebase's other suites (leads/webhooks/dsr/templates/generic-crud-view,
-   * none of which render a Number/Boolean/Date custom-field column today) to
-   * add a throwaway implementation just to keep compiling — churn with no
-   * connection to this task. buildCustomFieldColumn falls back to a plain
-   * `String(raw)` when this is absent, matching this switch's own pre-Task-5
-   * Text/Select default branch; the one real implementation
-   * (customFieldsCrudIntegration.tsx) always supplies it, so that fallback is
-   * only ever exercised by a test double that doesn't care about formatting.
-   */
-  formatValueForDisplay?: (
-    valueType: CustomFieldValueTypeName,
-    value: unknown,
-    language: string,
-    t: (key: string, params?: Record<string, string | number>) => string,
-  ) => React.ReactNode;
-  /**
-   * Reusable section component for rendering custom fields inside any host form
-   * (e.g. Webhook Form, Lead Form, Template Form, Theme Modal, etc.).
-   */
-  Section?: React.ComponentType<CustomFieldsSectionProps>;
-  /**
-   * Lists the custom-field keys an admin could restrict for one permission resource.
-   */
-  useRestrictableCustomFieldKeys?: UseRestrictableCustomFieldKeysHook;
-}
-
-export interface RestrictableCustomFieldKey {
-  key: string;
-  labelEn: string;
-  isRequired: boolean;
-}
-
-export interface UseRestrictableCustomFieldKeysArgs {
-  enabled?: boolean;
-}
-
-export interface UseRestrictableCustomFieldKeysResult {
-  keys: RestrictableCustomFieldKey[];
-  isLoading: boolean;
-  isError: boolean;
-  isTruncated: boolean;
-  isAvailable: boolean;
-}
-
-export type UseRestrictableCustomFieldKeysHook = (
-  permissionResource: string | undefined,
-  args?: UseRestrictableCustomFieldKeysArgs,
-) => UseRestrictableCustomFieldKeysResult;
-
-export interface CustomFieldsSectionProps {
-  /** The field configuration schemas (from useEntityCustomFields or ViewModel). */
-  configs: readonly FieldConfig[];
-  /** Current custom field values dictionary. */
-  values: Record<string, unknown>;
-  /** Callback fired whenever any custom field value changes. */
-  onChange: (key: string, value: unknown) => void;
-  /** Whether custom field definitions are currently loading. */
-  isLoading?: boolean;
-  /** Message displayed when no custom fields are defined for this entity type. */
-  emptyMessage?: string;
-  /** Entity type key (e.g. 'integrations.webhook-subscription') for inline creation. */
-  entityTypeKey?: string;
-  /** Localized entity display name for the inline creation modal title. */
-  entityDisplayName?: string;
-  /** Callback to refetch custom fields when an inline field is created. */
-  onFieldCreated?: () => void;
-  /** Whether the controls are in read-only / view mode. */
-  isViewMode?: boolean;
-  /** Optional validation errors dictionary keyed by field name. */
-  errors?: Record<string, string>;
-  /** Whether the parent form or step has been touched. */
-  touched?: boolean;
-  /** Optional container CSS class name. */
-  className?: string;
-}
-
-export type HostCustomFieldsSectionProps = Omit<CustomFieldsSectionProps, "configs"> & {
-  configs?: readonly FieldConfig[];
-  disabled?: boolean;
+export {
+  CustomFieldValidationError,
+  getCustomFieldsExtension,
+  registerCustomFieldsExtension,
+  type BulkColumnValuesResult,
+  type CustomFieldColumnDefinition,
+  type CustomFieldFormControlProps,
+  type CustomFieldsExtensionApi,
+  type CustomFieldsSectionProps,
+  type CustomFieldValueTypeName,
+  type HostCustomFieldsSectionProps,
+  type RestrictableCustomFieldKey,
+  type UseRestrictableCustomFieldKeysArgs,
+  type UseRestrictableCustomFieldKeysHook,
+  type UseRestrictableCustomFieldKeysResult,
 };
-
-let registeredApi: CustomFieldsExtensionApi | null = null;
-
-export function registerCustomFieldsExtension(api: CustomFieldsExtensionApi): void {
-  registeredApi = api;
-}
-
-export function getCustomFieldsExtension(): CustomFieldsExtensionApi | null {
-  return registeredApi;
-}
 
 export function CustomFieldsSection(props: HostCustomFieldsSectionProps) {
   const { fieldConfigs, isLoading, refetch } = useCustomFieldsFormFields(

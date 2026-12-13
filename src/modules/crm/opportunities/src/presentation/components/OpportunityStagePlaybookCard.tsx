@@ -10,7 +10,7 @@ import { Checkbox } from "@core/ui/checkbox";
 import { Label } from "@core/ui/label";
 import { useNavigationFeatureEnabled } from "@core/navigation/presentation/hooks/useNavigationFeatureEnabled";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
-import { useCrmWorkflowsStore } from "@modules/crm";
+import { useCrmWorkflowsStore } from "@modules/crm/types";
 import { useCrmTenantScope } from "@modules/crm/shared";
 import type { CrmOpportunity } from "../../domain/entities/OpportunityEntity";
 

@@ -26,6 +26,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { useNavigationFeatureEnabled } from "@core/navigation";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
+import { CATALOG_PRICING_PERMISSIONS } from "@core/common/types/permissions";
 
 interface Props {
   attentionCount?: number;
@@ -61,7 +62,7 @@ export function VenueNav({ attentionCount = 0, className = "", hidePrimaryBar = 
   const canViewCustomers = usePermission(VENUE_PERMISSIONS.CUSTOMER_PARTY_VIEW);
   const canViewFacilities = usePermission(VENUE_PERMISSIONS.FACILITY_VIEW);
   const canViewResources = usePermission(VENUE_PERMISSIONS.SCHEDULABLE_RESOURCE_VIEW);
-  const hasPricingPermission = usePermission(VENUE_PERMISSIONS.CATALOG_PRICING_VIEW_COMMERCIALS);
+  const hasPricingPermission = usePermission(CATALOG_PRICING_PERMISSIONS.VIEW_COMMERCIALS);
   const canViewPricing = catalogPricingEnabled && hasPricingPermission;
   const showCommercialPill = canViewMoney || canViewPricing;
 

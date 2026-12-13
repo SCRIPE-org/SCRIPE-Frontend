@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { getVenueContainer } from "@modules/venue/di";
-import type { ResourceBlockKind } from "@modules/venue";
+import type { ResourceBlockKind } from "@modules/venue/types";
 import type { CalendarResource } from "../../domain/entities/OperationsCalendar";
 import { localPrefillForInstant } from "./useCalendarLayout";
 

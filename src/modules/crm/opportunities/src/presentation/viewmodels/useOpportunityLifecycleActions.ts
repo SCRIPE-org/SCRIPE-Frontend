@@ -3,7 +3,8 @@
 import { useState, useCallback } from "react";
 import { getCrmContainer } from "@modules/crm/di";
 import { qk } from "@core/common/query-keys";
-import { useCrmTenantScope, useSafeQueryClient, useCrmWorkflowsStore } from "@modules/crm";
+import { useCrmTenantScope, useSafeQueryClient } from "@modules/crm/shared";
+import { useCrmWorkflowsStore } from "@modules/crm/types";
 import type {
   CrmOpportunity,
   AssignOpportunityOwnerInput,

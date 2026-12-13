@@ -32,6 +32,18 @@
  * object for a non-blob request.
  */
 
+import {
+  MAX_IMPORT_ITEMS,
+  looksLikeSchemaBundlePayload,
+  type SchemaImportBundlePayload,
+} from "../../domain/entities/SchemaImportBundle";
+
+export {
+  MAX_IMPORT_ITEMS,
+  looksLikeSchemaBundlePayload,
+  type SchemaImportBundlePayload,
+};
+
 /** `ImportedGroupOutcome` on the wire — the C# enum's own member names (global `JsonStringEnumConverter`). */
 export type ImportedGroupOutcomeJson = "Created" | "Skipped" | "Failed";
 
@@ -67,43 +79,11 @@ export interface ImportSchemaBundleFailureJson {
   errors: string[] | null;
 }
 
-/**
- * `ImportSchemaBundleCommandHandler.MaxItems` — the combined groups-plus-definitions ceiling.
- * Mirrored only so the refusal message can name the cap; this client never enforces it.
- */
-export const MAX_IMPORT_ITEMS = 10_000;
-
 /** `ErrorCodes.Range` — returned when the bundle is REFUSED for exceeding `MaxItems`. */
 export const TOO_MANY_ROWS_ERROR_CODE = "VALIDATION_RANGE";
 
 /** The code used when a failure carried no `ErrorResponse` body at all — see `fromUnknown`. */
 export const UNKNOWN_ERROR_CODE = "UNKNOWN";
-
-/**
- * The exact JSON forwarded as the request body — see this file's header for why it is not
- * `SchemaBundleJson`.
- */
-export type SchemaImportBundlePayload = Record<string, unknown>;
-
-/**
- * True for a value shaped enough like a schema bundle to be worth POSTing at all.
- *
- * DELIBERATELY MINIMAL. This is not a validator: it exists only to catch "picked an unrelated JSON
- * file" locally, with no network round trip, and give a friendly message instead of a raw 422 whose
- * text was written for a hand-edited EXPORT file, not for whatever else someone might have chosen in
- * a file picker. Every real structural rule (format version, natural-key grammar, label lengths,
- * duplicate keys) is the server's `ValidateShape` to enforce, and it already does -- duplicating any
- * of it here would be a second copy of that logic that can drift from the one that actually decides.
- */
-export function looksLikeSchemaBundlePayload(value: unknown): value is SchemaImportBundlePayload {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
-  const candidate = value as Record<string, unknown>;
-  return (
-    typeof candidate.formatVersion === "number" &&
-    Array.isArray(candidate.groups) &&
-    Array.isArray(candidate.definitions)
-  );
-}
 
 /** One group outcome, with `fromJson`. Read-only response data, so there is no `toJson`. */
 export class ImportedGroupResultModel {

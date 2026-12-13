@@ -8,15 +8,7 @@ import { Checkbox } from "@core/ui/checkbox";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import {
-  CRM_STAGE_COLOR_TOKENS,
-  DEFAULT_CUSTOM_STAGE_HEX_FALLBACK,
-  STAGE_COLOR_PALETTE,
-  resolveDefaultStageColor,
-  type CrmCustomFieldDefinition,
-  type CrmStageColorToken,
-  type CrmWorkflowStageCategory,
-} from "@modules/crm";
+import { CRM_STAGE_COLOR_TOKENS, DEFAULT_CUSTOM_STAGE_HEX_FALLBACK, STAGE_COLOR_PALETTE, resolveDefaultStageColor, type CrmCustomFieldDefinition, type CrmStageColorToken, type CrmWorkflowStageCategory } from "@modules/crm/shared";
 import type { CrmWorkflowStageNode, CrmWorkflowTransition } from "./CrmWorkflowCanvas2D";
 import { CrmWorkflowTransitionInspector } from "./CrmWorkflowTransitionInspector";
 import { CrmWorkflowReplaceStageModal } from "./CrmWorkflowReplaceStageModal";

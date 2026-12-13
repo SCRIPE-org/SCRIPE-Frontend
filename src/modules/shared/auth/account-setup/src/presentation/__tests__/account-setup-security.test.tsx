@@ -5,7 +5,6 @@ import "@testing-library/jest-dom";
 import { AccountSetupMapper } from "../../data/mappers/AccountSetupMapper";
 import { AccountSetupService } from "../../data/services/AccountSetupService";
 import { ACCOUNT_SETUP_ENDPOINTS } from "../../data/services/account-setup.endpoints";
-import { AUTH_ENDPOINTS } from "@core/config/api-endpoints/auth.endpoints";
 import type { IPublicApiService } from "@core/interfaces/public-api.interface";
 import { LaunchCelebrationCard } from "../components/LaunchCelebrationCard";
 import { SetupAccountView } from "../views/SetupAccountView";
@@ -200,7 +199,6 @@ describe("Account setup security, mapper policy & URL hygiene", () => {
       { headers: { "X-Setup-Token": "hdr-secret-tok" } },
     );
     expect(ACCOUNT_SETUP_ENDPOINTS.VALIDATE_TOKEN).not.toContain("token=");
-    expect(AUTH_ENDPOINTS.ACCOUNT_SETUP.VALIDATE_TOKEN).not.toContain("token=");
 
     await service.getCustomFields("hdr-secret-tok");
     expect(publicApi.get).toHaveBeenNthCalledWith(

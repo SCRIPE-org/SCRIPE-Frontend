@@ -12,6 +12,7 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { usePermission } from "@core/hooks/use-permission";
 import { useI18n } from "@core/providers/i18n-provider";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
+import { CATALOG_PRICING_PERMISSIONS } from "@core/common/types/permissions";
 import type { BookingWorkspacePrefill } from "../../domain/entities/Booking";
 import { AvailabilityCandidates } from "../components/AvailabilityCandidates";
 import { BookingSummaryActions } from "../components/BookingSummaryActions";
@@ -61,9 +62,9 @@ export const BookingWorkspaceView = React.memo(function BookingWorkspaceView({
   const canCreateReservation = usePermission(VENUE_PERMISSIONS.RESERVATION_CREATE);
   const canCreateHold = usePermission(VENUE_PERMISSIONS.BOOKING_HOLD_CREATE);
   const canConfirm = usePermission(VENUE_PERMISSIONS.RESERVATION_CONFIRM);
-  const canViewCommercials = usePermission(VENUE_PERMISSIONS.CATALOG_PRICING_VIEW_COMMERCIALS);
-  const canCalculateQuote = usePermission(VENUE_PERMISSIONS.CATALOG_PRICING_CALCULATE_QUOTE);
-  const canOverridePrice = usePermission(VENUE_PERMISSIONS.CATALOG_PRICING_OVERRIDE_PRICE);
+  const canViewCommercials = usePermission(CATALOG_PRICING_PERMISSIONS.VIEW_COMMERCIALS);
+  const canCalculateQuote = usePermission(CATALOG_PRICING_PERMISSIONS.CALCULATE_QUOTE);
+  const canOverridePrice = usePermission(CATALOG_PRICING_PERMISSIONS.OVERRIDE_PRICE);
 
   const canUseCoreFlow =
     canViewCustomers &&

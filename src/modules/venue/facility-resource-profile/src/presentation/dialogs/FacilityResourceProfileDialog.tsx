@@ -22,8 +22,8 @@ import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermission } from "@core/hooks/use-permission";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
 import { GenericSelect } from "@core/crud/components/generic-select";
-import { FacilityQuickCreateDialog } from "@modules/venue";
-import type { Facility } from "@modules/venue";
+import { FacilityQuickCreateDialog } from "@modules/venue/core";
+import type { Facility } from "@modules/venue/types";
 import type {
   FacilityResourceProfile,
   FacilityResourceProfileWrite,

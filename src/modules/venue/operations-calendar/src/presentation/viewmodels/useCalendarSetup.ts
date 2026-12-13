@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { getSavedFacilityId, type Facility } from "@modules/venue";
+import { getSavedFacilityId } from "@modules/venue/shared";
+import type { Facility } from "@modules/venue/types";
 import type { getVenueContainer } from "@modules/venue/di";
 import type {
   CalendarResource,

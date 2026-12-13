@@ -9,19 +9,11 @@ import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { Label } from "@core/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue, } from "@core/ui/select";
 import { Textarea } from "@core/ui/textarea";
 import { CheckCircle2, Clock, ShieldCheck, XCircle } from "lucide-react";
 import { cn } from "@core/common/utils";
-import {
-  resolveValidApprovedRoles,
-  type CrmWorkflowDefinition,
-} from "@modules/crm";
+import { resolveValidApprovedRoles, type CrmWorkflowDefinition } from "@modules/crm/types";
 import { CRM_PERMISSIONS, type CrmScopedRoleDefinition } from "@modules/crm/shared";
 import type {
   CrmApprovalDecisionStatus,

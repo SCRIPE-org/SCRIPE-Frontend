@@ -12,7 +12,8 @@ import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { Input } from "@core/ui/input";
-import type { CrmWorkflowDefinition, CrmWorkflowEntityType } from "@modules/crm";
+import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
+import type { CrmWorkflowEntityType } from "@modules/crm/shared";
 import { CrmWorkflowDirectoryCard } from "./CrmWorkflowDirectoryCard";
 
 /** Props for `CrmWorkflowsDirectorySection`. */
