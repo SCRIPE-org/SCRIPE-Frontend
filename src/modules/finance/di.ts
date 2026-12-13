@@ -20,6 +20,9 @@ import type { IFinanceService } from "./src/domain/interfaces/IFinanceService";
 import { AccountingAccountService } from "./accounts/src/data/services/AccountingAccountService";
 import { AccountingAccountRepository } from "./accounts/src/data/repositories/AccountingAccountRepository";
 import type { IAccountingAccountRepository } from "./accounts/src/domain/interfaces/IAccountingAccountRepository";
+import { AccountingPeriodService } from "./periods/src/data/services/AccountingPeriodService";
+import { AccountingPeriodRepository } from "./periods/src/data/repositories/AccountingPeriodRepository";
+import type { IAccountingPeriodRepository } from "./periods/src/domain/interfaces/IAccountingPeriodRepository";
 import type {
   IFinanceScopeLookupRepository,
   IFinanceScopeLookupService,
@@ -56,6 +59,7 @@ function wireModuleApiLifecycle(api: IApiService): void {
  */
 export interface FinanceContainer {
   accountingAccountRepository: IAccountingAccountRepository;
+  accountingPeriodRepository: IAccountingPeriodRepository;
   financeRepository: IFinanceRepository;
   scopeLookupRepository: IFinanceScopeLookupRepository;
 }
@@ -80,6 +84,7 @@ export function getFinanceContainer(): FinanceContainer {
 
   cachedContainer = {
     accountingAccountRepository: new AccountingAccountRepository(new AccountingAccountService(financeApi, orgApi)),
+    accountingPeriodRepository: new AccountingPeriodRepository(new AccountingPeriodService(financeApi, orgApi)),
     financeRepository: new FinanceRepository(financeService),
     scopeLookupRepository: new FinanceScopeLookupRepository(scopeService),
   };

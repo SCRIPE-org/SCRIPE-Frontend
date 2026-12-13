@@ -270,6 +270,12 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
     menuRouteKey: "/finance/accounts",
     requiresTenantContext: true,
   },
+  {
+    pattern: "/finance/periods",
+    binding: "menu_bound",
+    menuRouteKey: "/finance/periods",
+    requiresTenantContext: true,
+  },
 
   // Compliance
   { pattern: "/compliance", binding: "menu_bound", menuRouteKey: "/compliance" },
