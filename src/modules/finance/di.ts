@@ -26,6 +26,9 @@ import type { IAccountingPeriodRepository } from "./periods/src/domain/interface
 import { JournalEntryService } from "./journals/src/data/services/JournalEntryService";
 import { JournalEntryRepository } from "./journals/src/data/repositories/JournalEntryRepository";
 import type { IJournalEntryRepository } from "./journals/src/domain/interfaces/IJournalEntryRepository";
+import { GeneralLedgerService } from "./ledger/src/data/services/GeneralLedgerService";
+import { GeneralLedgerRepository } from "./ledger/src/data/repositories/GeneralLedgerRepository";
+import type { IGeneralLedgerRepository } from "./ledger/src/domain/interfaces/IGeneralLedgerRepository";
 import type {
   IFinanceScopeLookupRepository,
   IFinanceScopeLookupService,
@@ -64,6 +67,7 @@ export interface FinanceContainer {
   accountingAccountRepository: IAccountingAccountRepository;
   accountingPeriodRepository: IAccountingPeriodRepository;
   journalEntryRepository: IJournalEntryRepository;
+  generalLedgerRepository: IGeneralLedgerRepository;
   financeRepository: IFinanceRepository;
   scopeLookupRepository: IFinanceScopeLookupRepository;
 }
@@ -90,6 +94,7 @@ export function getFinanceContainer(): FinanceContainer {
     accountingAccountRepository: new AccountingAccountRepository(new AccountingAccountService(financeApi, orgApi)),
     accountingPeriodRepository: new AccountingPeriodRepository(new AccountingPeriodService(financeApi, orgApi)),
     journalEntryRepository: new JournalEntryRepository(new JournalEntryService(financeApi, orgApi)),
+    generalLedgerRepository: new GeneralLedgerRepository(new GeneralLedgerService(financeApi)),
     financeRepository: new FinanceRepository(financeService),
     scopeLookupRepository: new FinanceScopeLookupRepository(scopeService),
   };

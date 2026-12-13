@@ -8,6 +8,7 @@ export const ar = {
       accounts: "دليل الحسابات",
       periods: "الفترات المحاسبية",
       journals: "القيود المحاسبية",
+      ledger: "دفتر الأستاذ العام",
       catalogPricing: "الكتالوج والتسعير",
       venueMoney: "مالية المنشآت",
     },

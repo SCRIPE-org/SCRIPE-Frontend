@@ -8,6 +8,7 @@ export const en = {
       accounts: "Chart of Accounts",
       periods: "Accounting Periods",
       journals: "Journal Entries",
+      ledger: "General Ledger",
       catalogPricing: "Catalog & Pricing",
       venueMoney: "Venue Money",
     },

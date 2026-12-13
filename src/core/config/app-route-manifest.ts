@@ -282,6 +282,12 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
     menuRouteKey: "/finance/journals",
     requiresTenantContext: true,
   },
+  {
+    pattern: "/finance/ledger",
+    binding: "menu_bound",
+    menuRouteKey: "/finance/ledger",
+    requiresTenantContext: true,
+  },
 
   // Compliance
   { pattern: "/compliance", binding: "menu_bound", menuRouteKey: "/compliance" },

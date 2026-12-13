@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Banknote, CalendarRange, FileSpreadsheet, Landmark, LayoutDashboard, ReceiptText, Tag, WalletCards } from "lucide-react";
+import { Banknote, BookOpen, CalendarRange, FileSpreadsheet, Landmark, LayoutDashboard, ReceiptText, Tag, WalletCards } from "lucide-react";
 import { cn } from "@core/common/utils";
 import { usePermission } from "@core/hooks/use-permission";
 import { useNavigationFeatureEnabled } from "@core/navigation";
@@ -22,6 +22,7 @@ export function FinanceNav() {
   const canViewAccounts = usePermission(FINANCE_PERMISSIONS.ACCOUNTS_VIEW);
   const canViewPeriods = usePermission(FINANCE_PERMISSIONS.PERIODS_VIEW);
   const canViewJournals = usePermission(FINANCE_PERMISSIONS.JOURNALS_VIEW);
+  const canViewLedger = usePermission(FINANCE_PERMISSIONS.LEDGER_VIEW);
   const canViewPricing = usePermission(SYSTEM_PERMISSIONS.CATALOG_PRICING_VIEW_COMMERCIALS);
 
   const catalogPricingEnabled = useNavigationFeatureEnabled({
@@ -98,6 +99,17 @@ export function FinanceNav() {
             label: t("finance.nav.journals"),
             icon: FileSpreadsheet,
             active: pathname.startsWith("/finance/journals"),
+          },
+        ]
+      : []),
+    ...(canViewLedger
+      ? [
+          {
+            id: "ledger",
+            href: "/finance/ledger",
+            label: t("finance.nav.ledger"),
+            icon: BookOpen,
+            active: pathname.startsWith("/finance/ledger"),
           },
         ]
       : []),
