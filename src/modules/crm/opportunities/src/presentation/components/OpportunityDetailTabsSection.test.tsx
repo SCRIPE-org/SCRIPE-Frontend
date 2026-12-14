@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -8,7 +9,9 @@ import {
 import { OpportunityDetailTabsSection } from "./OpportunityDetailTabsSection";
 
 const activityTimelineMountSpy = vi.fn();
+const activityTimelineUnmountSpy = vi.fn();
 const commercialCommitteeMountSpy = vi.fn();
+const commercialCommitteeUnmountSpy = vi.fn();
 const playbookMountSpy = vi.fn();
 
 vi.mock("@core/providers/i18n-provider", () => ({
@@ -17,14 +20,19 @@ vi.mock("@core/providers/i18n-provider", () => ({
 
 vi.mock("@modules/crm/types", () => ({
   ActivityTimeline: ({ opportunityId }: { opportunityId?: string }) => {
-    activityTimelineMountSpy(opportunityId);
+    useEffect(() => {
+      activityTimelineMountSpy(opportunityId);
+      return () => activityTimelineUnmountSpy(opportunityId);
+    }, [opportunityId]);
     return <div data-testid="mock-activity-timeline">{opportunityId}</div>;
   },
 }));
 
 vi.mock("./OpportunityCommercialQuoteAndPlaybookSection", () => ({
   OpportunityCommercialQuoteAndPlaybookSection: () => {
-    playbookMountSpy();
+    useEffect(() => {
+      playbookMountSpy();
+    }, []);
     return <div data-testid="mock-playbook-section" />;
   },
 }));
@@ -39,7 +47,10 @@ vi.mock("./OpportunityHqFulfillmentHandoffCard", () => ({
 
 vi.mock("./OpportunityCommercialAndCommitteeSection", () => ({
   OpportunityCommercialAndCommitteeSection: () => {
-    commercialCommitteeMountSpy();
+    useEffect(() => {
+      commercialCommitteeMountSpy();
+      return () => commercialCommitteeUnmountSpy();
+    }, []);
     return <div data-testid="mock-commercial-committee-section" />;
   },
 }));
@@ -109,11 +120,20 @@ describe("OpportunityDetailTabsSection lazy tab mounting", () => {
     expect(screen.getByTestId("mock-commercial-committee-section")).toBeDefined();
     expect(screen.queryByTestId("mock-activity-timeline")).toBeNull();
 
-    // Activating activity lazily mounts ActivityTimeline and audit history
+    // Activating activity lazily mounts ActivityTimeline and preserves previously visited commercial panel
     fireEvent.mouseDown(screen.getByRole("tab", { name: "crmOpportunities.tabs.activity" }));
     expect(activityTimelineMountSpy).toHaveBeenCalledTimes(1);
     expect(activityTimelineMountSpy).toHaveBeenCalledWith("opp-1");
     expect(screen.getByTestId("mock-activity-timeline")).toBeDefined();
     expect(screen.getByTestId("mock-audit-timeline")).toBeDefined();
+    expect(screen.getByTestId("mock-commercial-committee-section")).toBeDefined();
+
+    // Switching back to commercial and activity does not unmount or remount visited tabs
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "crmOpportunities.tabs.commercial" }));
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "crmOpportunities.tabs.activity" }));
+    expect(commercialCommitteeMountSpy).toHaveBeenCalledTimes(1);
+    expect(commercialCommitteeUnmountSpy).not.toHaveBeenCalled();
+    expect(activityTimelineMountSpy).toHaveBeenCalledTimes(1);
+    expect(activityTimelineUnmountSpy).not.toHaveBeenCalled();
   });
 });
