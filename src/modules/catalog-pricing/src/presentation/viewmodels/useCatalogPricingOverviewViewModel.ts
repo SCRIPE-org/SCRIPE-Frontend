@@ -80,16 +80,14 @@ export function useCatalogPricingOverviewViewModel() {
     quotes: quotesQuery.data?.items ?? [],
     totalQuotesCount: quotesQuery.data?.totalCount ?? 0,
     activeQuotesCount: activeQuotesQuery.data?.totalCount ?? null,
+    activeQuotesLoading: canCalculateQuotes && activeQuotesQuery.isLoading,
+    activeQuotesError: activeQuotesQuery.error ?? null,
+    refetchActiveQuotes: () => activeQuotesQuery.refetch(),
     taxCategories: taxesQuery.data ?? [],
     loading:
       (canViewCommercials && (offeringsQuery.isLoading || taxesQuery.isLoading)) ||
-      (canCalculateQuotes && (quotesQuery.isLoading || activeQuotesQuery.isLoading)),
-    error:
-      offeringsQuery.error ??
-      quotesQuery.error ??
-      taxesQuery.error ??
-      activeQuotesQuery.error ??
-      null,
+      (canCalculateQuotes && quotesQuery.isLoading),
+    error: offeringsQuery.error ?? quotesQuery.error ?? taxesQuery.error ?? null,
     refetchAll,
   };
 }

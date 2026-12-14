@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getCatalogPricingContainer } from "../../../di";
 import { en as catalogEn } from "../../../locales";
@@ -222,5 +222,64 @@ describe("Sovereign CatalogPricing views", () => {
     expect(listQuotes).toHaveBeenCalledWith({ status: "Active", page: 1, pageSize: 1 });
     expect(screen.queryByText("12")).toBeNull();
     expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("isolates activeQuotes failures to the Active Quotes KPI card when other overview queries succeed", async () => {
+    mockPermissions.add("catalog-pricing.view-commercials.view");
+    mockPermissions.add("catalog-pricing.calculate-quote.view");
+
+    const listQuotes = vi.fn().mockImplementation(async (params: { status?: string }) => {
+      if (params?.status === "Active") {
+        throw new Error("Active quotes telemetry timeout");
+      }
+      return {
+        items: [],
+        totalCount: 0,
+        pageNumber: 1,
+        pageSize: 5,
+        totalPages: 0,
+      };
+    });
+
+    vi.mocked(getCatalogPricingContainer).mockReturnValue({
+      catalogPricingRepository: {
+        listOfferings: vi.fn().mockResolvedValue({
+          items: [],
+          totalCount: 0,
+          pageNumber: 1,
+          pageSize: 5,
+          totalPages: 0,
+        }),
+        listQuotes,
+        getTaxCategories: vi.fn().mockResolvedValue([
+          { id: "tax-1", name: "VAT", code: "VAT", ratePercent: 14, isInclusive: false },
+          { id: "tax-2", name: "Zero", code: "ZERO", ratePercent: 0, isInclusive: false },
+        ]),
+      },
+      scopeLookupRepository: {
+        listBranches: vi.fn(),
+        listSites: vi.fn(),
+        listDepartments: vi.fn(),
+        searchParties: vi.fn(),
+      },
+    } as never);
+
+    renderWithQuery(<CatalogPricingOverviewView />);
+
+    await waitFor(() => expect(screen.getByTestId("catalog-pricing-overview")).toBeTruthy());
+    expect(screen.getByText("Catalog & Pricing Overview")).toBeTruthy();
+    expect(screen.getByText("2")).toBeTruthy();
+    expect(screen.getByText("Unable to load commercial data")).toBeTruthy();
+
+    listQuotes.mockResolvedValueOnce({
+      items: [],
+      totalCount: 4,
+      pageNumber: 1,
+      pageSize: 1,
+      totalPages: 1,
+    });
+    const retryBtn = screen.getByRole("button", { name: /Active Quotes/i });
+    fireEvent.click(retryBtn);
+    await waitFor(() => expect(screen.getByText("4")).toBeTruthy());
   });
 });

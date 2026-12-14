@@ -119,12 +119,21 @@ export function CatalogPricingOverviewView() {
             id: "quotes",
             label: t("catalogPricing.overview.activeQuotes"),
             value:
-              model.canCalculateQuotes && model.activeQuotesCount !== null
+              model.canCalculateQuotes &&
+              !model.activeQuotesError &&
+              model.activeQuotesCount !== null
                 ? model.activeQuotesCount
                 : "—",
-            icon: Calculator,
-            tone: "success",
-            href: model.canCalculateQuotes ? "/catalog-pricing/quotes" : undefined,
+            subtitle: model.activeQuotesError ? t("catalogPricing.common.errorTitle") : undefined,
+            tooltip: model.activeQuotesError ? t("catalogPricing.common.retry") : undefined,
+            icon: model.activeQuotesError ? AlertCircle : Calculator,
+            tone: model.activeQuotesError ? "warning" : "success",
+            isLoading: model.activeQuotesLoading,
+            onClick: model.activeQuotesError ? () => void model.refetchActiveQuotes() : undefined,
+            href:
+              model.canCalculateQuotes && !model.activeQuotesError
+                ? "/catalog-pricing/quotes"
+                : undefined,
           },
           {
             id: "taxes",
