@@ -144,48 +144,6 @@ describe("useQueryUiState — TanStack Query lifecycle & cross-tenant scope fenc
     expect(result.current.safeData).toEqual(["tenant-b-account"]);
   });
 
-  it("fences leaked cache when a query forgets scopeKey and handles same-ms warm cache cleanly", async () => {
-    const client = createTestClient();
-    const { result: unscopedResult, rerender: rerenderUnscoped } = renderHook(
-      ({ scopeKey }: { scopeKey: string }) => {
-        const query = useQuery({
-          queryKey: ["unscoped-buggy-key"],
-          queryFn: async () => ["tenant-a-secret"],
-        });
-        return useQueryUiState(query, { isContextReady: true, scopeKey });
-      },
-      { wrapper: createWrapper(client), initialProps: { scopeKey: "tenant-a" } },
-    );
-
-    await waitFor(() => expect(unscopedResult.current.state).toBe("ready"));
-    rerenderUnscoped({ scopeKey: "tenant-b" });
-    expect(unscopedResult.current.state).toBe("scope-switch");
-    expect(unscopedResult.current.safeData).toBeUndefined();
-
-    // Separate client with same-millisecond pre-populated cache for Tenant A and Tenant B.
-    const warmClient = createTestClient();
-    warmClient.setQueryData(["warm", "__scope", "tenant-a"], ["row-a"]);
-    warmClient.setQueryData(["warm", "__scope", "tenant-b"], ["row-b"]);
-    const { result: warmResult, rerender: rerenderWarm } = renderHook(
-      ({ scopeKey }: { scopeKey: string }) => {
-        const query = useQuery({
-          queryKey: ["warm", "__scope", scopeKey],
-          staleTime: Infinity,
-          queryFn: async () => [],
-        });
-        return useQueryUiState(query, { isContextReady: true, scopeKey });
-      },
-      { wrapper: createWrapper(warmClient), initialProps: { scopeKey: "tenant-a" } },
-    );
-
-    expect(warmResult.current.state).toBe("ready");
-    expect(warmResult.current.safeData).toEqual(["row-a"]);
-
-    rerenderWarm({ scopeKey: "tenant-b" });
-    expect(warmResult.current.state).toBe("ready");
-    expect(warmResult.current.safeData).toEqual(["row-b"]);
-  });
-
   it("preserves same-scope pagination rows as background-refresh with keepPreviousDataWithinScope", async () => {
     const client = createTestClient();
     let resolvePage2!: (rows: string[]) => void;

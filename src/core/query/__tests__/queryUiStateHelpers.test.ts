@@ -24,7 +24,9 @@ describe("queryUiStateHelpers — forbidden classification, emptiness & scoped p
     expect(defaultIsQueryPayloadEmpty(undefined)).toBe(true);
     expect(defaultIsQueryPayloadEmpty(null)).toBe(true);
     expect(defaultIsQueryPayloadEmpty([])).toBe(true);
+    expect(defaultIsQueryPayloadEmpty(new Map())).toBe(true);
     expect(defaultIsQueryPayloadEmpty(new Set())).toBe(true);
+    expect(defaultIsQueryPayloadEmpty("   ")).toBe(true);
     expect(defaultIsQueryPayloadEmpty({ items: [], totalCount: 0 })).toBe(true);
     expect(defaultIsQueryPayloadEmpty({ items: ["item-1"] })).toBe(false);
     expect(defaultIsQueryPayloadEmpty({ id: "inv-1", total: 20, status: "paid", items: [] })).toBe(

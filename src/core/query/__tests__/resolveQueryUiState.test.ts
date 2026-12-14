@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   SEMANTIC_QUERY_UI_STATES,
-  defaultIsQueryPayloadEmpty,
   resolveQueryUiState,
   type ResolveQueryUiStateInput,
 } from "../resolveQueryUiState";
@@ -88,22 +87,39 @@ describe("resolveQueryUiState — UX-DEC-02 10-state truth table", () => {
     }
   });
 
-  it("enforces waiting-context before loading, empty, or leaked data", () => {
+  it("enforces waiting-context before loading, isDenied, 403 error, empty, or leaked data", () => {
+    const stale403 = Object.assign(new Error("stale-403"), { status: 403 });
     const res = resolveQueryUiState(
       baseInput({
         isContextReady: false,
+        enabled: false,
+        isDenied: true,
         status: "success",
         data: ["pre-hydration-leak"],
-        error: new Error("stale-error"),
+        error: stale403,
       }),
     );
 
     expect(res.state).toBe("waiting-context");
     expect(res.isWaitingContext).toBe(true);
+    expect(res.isDenied).toBe(false);
     expect(res.safeData).toBeUndefined();
     expect(res.error).toBeNull();
     expect(res.isInitialLoading).toBe(false);
     expect(res.isConfirmedEmpty).toBe(false);
+
+    // Once context IS ready, explicit RBAC denial beats `!enabled`, while `!enabled` beats stale 403 error.
+    const postHydrationDenied = resolveQueryUiState(
+      baseInput({ isContextReady: true, enabled: false, isDenied: true, data: ["row"] }),
+    );
+    expect(postHydrationDenied.state).toBe("denied");
+    expect(postHydrationDenied.safeData).toBeUndefined();
+
+    const disabledWithStale403 = resolveQueryUiState(
+      baseInput({ isContextReady: true, enabled: false, isDenied: false, error: stale403 }),
+    );
+    expect(disabledWithStale403.state).toBe("idle-disabled");
+    expect(disabledWithStale403.error).toBeNull();
   });
 
   it("keeps disabled queries in idle-disabled even when TanStack status is pending (FE-044)", () => {
@@ -175,8 +191,6 @@ describe("resolveQueryUiState — UX-DEC-02 10-state truth table", () => {
     );
     expect(detailEntity.state).toBe("ready");
     expect(detailEntity.isEmpty).toBe(false);
-    expect(defaultIsQueryPayloadEmpty(new Map())).toBe(true);
-    expect(defaultIsQueryPayloadEmpty("   ")).toBe(true);
   });
 
   it("strips cross-scope data on scope mismatch and strips protected data on 403 denial", () => {
@@ -214,7 +228,7 @@ describe("resolveQueryUiState — UX-DEC-02 10-state truth table", () => {
     expect(genericError.isDenied).toBe(false);
   });
 
-  it("surfaces hasStaleError while preserving valid same-scope data on background failure", () => {
+  it("surfaces hasStaleError with isRefetching: false while preserving valid same-scope data on idle failure", () => {
     const netErr = new Error("503 upstream unavailable");
     const staleReady = resolveQueryUiState(
       baseInput({
@@ -225,11 +239,15 @@ describe("resolveQueryUiState — UX-DEC-02 10-state truth table", () => {
         isPlaceholderData: false,
       }),
     );
-    expect(staleReady.state).toBe("ready");
-    expect(staleReady.hasStaleError).toBe(true);
-    expect(staleReady.isStale).toBe(true);
-    expect(staleReady.safeData).toEqual(["safe-row-1"]);
-    expect(staleReady.error).toBe(netErr);
+    expect(staleReady).toMatchObject({
+      state: "ready",
+      hasStaleError: true,
+      isStale: true,
+      isRefetching: false,
+      isFetching: false,
+      safeData: ["safe-row-1"],
+      error: netErr,
+    });
 
     const stalePlaceholder = resolveQueryUiState(
       baseInput({
