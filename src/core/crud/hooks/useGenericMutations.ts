@@ -1,10 +1,37 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffectiveQueryScope } from "@core/cache";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { QueryKey } from "@core/common/query-keys";
 import { isSudoCancelledError } from "@core/store/useSudoStore";
+
+function matchesQueryScope(
+  queryKey: readonly unknown[],
+  baseKey: readonly unknown[],
+  scopeKey: string,
+  tenantSegment: string,
+  isScopeReady: boolean,
+): boolean {
+  if (queryKey.length < baseKey.length) return false;
+  for (let i = 0; i < baseKey.length; i += 1) {
+    if (queryKey[i] !== baseKey[i]) return false;
+  }
+  if (!isScopeReady) {
+    return queryKey.length === baseKey.length;
+  }
+  if (queryKey.length === baseKey.length) return true;
+  const scopeIdx = queryKey.indexOf("__scope", baseKey.length);
+  if (scopeIdx !== -1) {
+    return queryKey[scopeIdx + 1] === scopeKey;
+  }
+  const tenantIdx = queryKey.indexOf("__tenant", baseKey.length);
+  if (tenantIdx !== -1) {
+    return queryKey[tenantIdx + 1] === tenantSegment;
+  }
+  return false;
+}
 
 interface MutationOptions<T> {
   /** Additional query keys to invalidate on any success */
@@ -65,6 +92,7 @@ export function useGenericMutations<T extends { id: string }, TCreate = unknown,
   options?: MutationOptions<T>,
 ) {
   const queryClient = useQueryClient();
+  const scopeState = useEffectiveQueryScope();
   const { operationSuccess, operationError } = useEnhancedToast();
   const { t } = useI18n();
 
@@ -121,35 +149,46 @@ export function useGenericMutations<T extends { id: string }, TCreate = unknown,
 
   // ── Delete ──────────────────────────────────────────────────────────────────
   const deleteMutation = useMutation({
-    // mutationKey prevents double-deletion race conditions
-    mutationKey: [...(baseKey as unknown[]), "delete"],
+    // mutationKey prevents double-deletion race conditions while isolating across active scopes
+    mutationKey: [...(baseKey as unknown[]), scopeState.scopeKey, "delete"],
     mutationFn: async (id: string) => {
       if (!services.delete) throw new Error("Delete service not implemented");
       return services.delete(id);
     },
     onMutate: options?.optimisticDelete
       ? async (id: string) => {
-          await queryClient.cancelQueries({ queryKey: baseKey as readonly unknown[] });
-          const previous = queryClient.getQueryData(baseKey as readonly unknown[]);
-          // Optimistically remove from list cache
-          queryClient.setQueryData(baseKey as readonly unknown[], (old: unknown) => {
-            if (!old || typeof old !== "object") return old;
-            const data = old as { items?: T[]; data?: T[] };
-            const items = data.items ?? data.data ?? [];
-            const filtered = items.filter((item: T) => item.id !== id);
-            if (data.items) return { ...data, items: filtered };
-            if (data.data) return { ...data, data: filtered };
-            // Handle plain array responses
-            if (Array.isArray(old)) return (old as T[]).filter((item: T) => item.id !== id);
-            return old;
-          });
-          return { previous };
+          const basePrefix = baseKey as readonly unknown[];
+          const predicate = (query: { queryKey: readonly unknown[] }) =>
+            matchesQueryScope(
+              query.queryKey,
+              basePrefix,
+              scopeState.scopeKey,
+              scopeState.tenantSegment,
+              scopeState.isReady,
+            );
+          await queryClient.cancelQueries({ queryKey: basePrefix, predicate });
+          const previousEntries = queryClient.getQueriesData({ queryKey: basePrefix, predicate });
+          for (const [entryKey] of previousEntries) {
+            queryClient.setQueryData(entryKey, (old: unknown) => {
+              if (!old || typeof old !== "object") return old;
+              if (Array.isArray(old)) return (old as T[]).filter((item: T) => item.id !== id);
+              const data = old as { items?: T[]; data?: T[] };
+              const items = data.items ?? data.data ?? [];
+              const filtered = items.filter((item: T) => item.id !== id);
+              if (data.items) return { ...data, items: filtered };
+              if (data.data) return { ...data, data: filtered };
+              return old;
+            });
+          }
+          return { previousEntries };
         }
       : undefined,
     onError: options?.optimisticDelete
-      ? (error: Error, __, context?: { previous: unknown }) => {
-          if (context?.previous !== undefined) {
-            queryClient.setQueryData(baseKey as readonly unknown[], context.previous);
+      ? (error: Error, __, context?: { previousEntries: [readonly unknown[], unknown][] }) => {
+          if (context?.previousEntries) {
+            for (const [entryKey, prevData] of context.previousEntries) {
+              queryClient.setQueryData(entryKey, prevData);
+            }
           }
           if (!isSudoCancelledError(error)) {
             operationError(

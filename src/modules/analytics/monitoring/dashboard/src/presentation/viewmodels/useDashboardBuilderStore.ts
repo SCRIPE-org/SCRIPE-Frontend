@@ -10,6 +10,10 @@
 "use client";
 
 import { create } from "zustand";
+import {
+  registerContextTransitionCleanupCallback,
+  registerSessionCleanupCallback,
+} from "@core/common/session-cleanup-registry";
 import type {
   DashboardWidget,
   DashboardWidgetType,
@@ -313,3 +317,20 @@ export const useDashboardBuilderStore = create<DashboardBuilderState>((set, get)
     };
   },
 }));
+
+function clearDashboardBuilderStoreForTransition(): void {
+  useDashboardBuilderStore.setState({
+    widgets: DEFAULT_DASHBOARD_WIDGETS,
+    selectedWidgetId: null,
+    gridRows: DEFAULT_BUILDER_GRID_ROWS,
+    snapToGrid: true,
+    enabled: false,
+    _past: [],
+    _future: [],
+    canUndo: false,
+    canRedo: false,
+  });
+}
+
+registerSessionCleanupCallback(clearDashboardBuilderStoreForTransition);
+registerContextTransitionCleanupCallback(clearDashboardBuilderStoreForTransition);

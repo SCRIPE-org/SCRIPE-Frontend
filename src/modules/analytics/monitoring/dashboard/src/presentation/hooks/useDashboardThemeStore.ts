@@ -8,6 +8,10 @@ import {
   type DashboardThemeConfig,
 } from "../../domain/entities/DashboardThemeConfig";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
+import {
+  registerContextTransitionCleanupCallback,
+  registerSessionCleanupCallback,
+} from "@core/common/session-cleanup-registry";
 
 interface DashboardThemeState {
   isStudioOpen: boolean;
@@ -77,3 +81,14 @@ export const useDashboardThemeStore = create<DashboardThemeState>((set, get) => 
       },
     })),
 }));
+
+function resetDashboardThemeStoreForTransition(): void {
+  useDashboardThemeStore.setState({
+    isStudioOpen: false,
+    persistedConfig: { ...DEFAULT_DASHBOARD_THEME },
+    draft: { ...DEFAULT_DASHBOARD_THEME },
+  });
+}
+
+registerSessionCleanupCallback(resetDashboardThemeStoreForTransition);
+registerContextTransitionCleanupCallback(resetDashboardThemeStoreForTransition);

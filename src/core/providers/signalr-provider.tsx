@@ -26,6 +26,9 @@ import {
   LogLevel,
 } from "@microsoft/signalr";
 import { secureTokenService } from "@core/common/secure-token-service";
+import { authBroadcast } from "@core/common/broadcast-auth";
+import { computePermissionFingerprint } from "@core/cache/effective-query-scope";
+import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useAppStore } from "@core/store/useAppStore";
 import { useActiveTenantIdSafe } from "@core/hooks/use-active-tenant-scope";
 import { HUB_PATHS } from "@core/common/constants/signalr";
@@ -75,9 +78,40 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
   // negotiation on every mount (confirmed live: noisy console errors, zero chance of
   // success) until the admin changes their password and gets a fresh, non-mcp token.
   const mustChangePassword = useAppStore((s) => s.mustChangePassword);
+  const requireMfaEnrollment = useAppStore((s) => Boolean(s.requireMfaEnrollment));
+  const actorKey = useAppStore(
+    (s) =>
+      s.user?.username?.trim() || s.user?.email?.trim() || (s.user?.id ? String(s.user.id) : ""),
+  );
+  const permissions = useAppStore((s) => s.permissions);
+  const roles = useAppStore((s) => s.roles);
+  const restrictedFields = useAppStore((s) => s.restrictedFields);
+  const authorizationEpoch = useMemo(
+    () => computePermissionFingerprint(permissions, roles, restrictedFields),
+    [permissions, roles, restrictedFields],
+  );
+  const [isImpersonating, setIsImpersonating] = useState(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return window.sessionStorage.getItem(STORAGE_KEYS.IMPERSONATING) === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    return authBroadcast.onImpersonation((eventType) => {
+      setIsImpersonating(eventType === "start");
+    });
+  }, []);
+
   const activeTenantId = useActiveTenantIdSafe();
   const pathname = usePathname();
-  const isDocsRoute = pathname?.startsWith("/docs") || pathname?.startsWith("/commercial");
+  const isNonHubRoute =
+    pathname?.startsWith("/docs") ||
+    pathname?.startsWith("/commercial") ||
+    pathname?.startsWith("/dashboard-preview") ||
+    pathname?.startsWith("/studio-preview");
 
   // Ref to track the latest connection for cleanup (avoids stale closures)
   const connectionRef = useRef<HubConnection | null>(null);
@@ -156,20 +190,25 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
 
   // Auto-connect on auth, token, or tenant context change; disconnect on switch/logout/unmount
   useEffect(() => {
-    if (isDocsRoute) return; // Skip SignalR on docs routes
+    if (isNonHubRoute) return; // Skip SignalR on docs, commercial, and isolated preview routes
 
     let connectTimer: ReturnType<typeof setTimeout> | null = null;
     let disconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
     const checkAndConnect = () => {
-      if (isAuthenticated && secureTokenService.hasToken() && !mustChangePassword) {
+      if (
+        isAuthenticated &&
+        secureTokenService.hasToken() &&
+        !mustChangePassword &&
+        !requireMfaEnrollment
+      ) {
         if (connectTimer) clearTimeout(connectTimer);
         connectTimer = setTimeout(() => {
           connectTimer = null;
           void connect();
         }, 0);
-      } else if (!isAuthenticated || mustChangePassword) {
-        // User logged out, or must change password — tear down connection
+      } else if (!isAuthenticated || mustChangePassword || requireMfaEnrollment) {
+        // User logged out, must change password, or requires MFA enrollment — tear down connection
         if (connectTimer) {
           clearTimeout(connectTimer);
           connectTimer = null;
@@ -206,7 +245,17 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
       setConnection(null);
       setConnectionState("disconnected");
     };
-  }, [isAuthenticated, mustChangePassword, isDocsRoute, activeTenantId, connect]);
+  }, [
+    isAuthenticated,
+    mustChangePassword,
+    requireMfaEnrollment,
+    isNonHubRoute,
+    activeTenantId,
+    actorKey,
+    authorizationEpoch,
+    isImpersonating,
+    connect,
+  ]);
 
   // Memoize context value to prevent unnecessary child re-renders
   const contextValue = useMemo(

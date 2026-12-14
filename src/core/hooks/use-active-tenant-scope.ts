@@ -15,7 +15,10 @@ function resolveCurrentTenantIdSafe(): string | null {
     if (Object.prototype.hasOwnProperty.call(mod, "useOptionalTenantContext")) {
       const candidate = mod["useOptionalTenantContext"];
       if (typeof candidate === "function") {
-        return (candidate as () => { currentTenant?: { id?: string | null } | null } | null)()?.currentTenant?.id ?? null;
+        return (
+          (candidate as () => { currentTenant?: { id?: string | null } | null } | null)()
+            ?.currentTenant?.id ?? null
+        );
       }
     }
   } catch {
@@ -34,10 +37,58 @@ export function useActiveTenantIdSafe(): string | null {
   return contextTenantId ?? userTenantId;
 }
 
+const UNRESOLVED_TENANT_SCOPE = "__unresolved__";
+
+function readTenantLoadingStateSafe(): {
+  hasOptionalHook: boolean;
+  isLoading: boolean;
+  isPlatform: boolean;
+} {
+  try {
+    const mod = TenantContextModule as Record<string, unknown>;
+    const candidate = mod["useOptionalTenantContext"];
+    if (typeof candidate === "function") {
+      const ctx = (
+        candidate as () => {
+          isLoading?: boolean;
+          isPlatform?: boolean;
+          contextType?: string | null;
+        } | null
+      )();
+      return {
+        hasOptionalHook: Boolean(ctx),
+        isLoading: Boolean(ctx?.isLoading),
+        isPlatform: Boolean(ctx?.isPlatform || ctx?.contextType === "platform"),
+      };
+    }
+  } catch {
+    /* ignore mocked module lookup failures in isolated unit tests */
+  }
+  return { hasOptionalHook: false, isLoading: false, isPlatform: false };
+}
+
 /**
  * Stable TanStack Query key segment distinguishing platform scope from active tenant contexts.
+ * Returns `"__unresolved__"` when an authenticated or loading context has not yet settled.
  */
 export function useActiveTenantScopeKey(fallback: string = "platform"): string {
   const activeTenantId = useActiveTenantIdSafe();
-  return activeTenantId || fallback;
+  const isAuthenticated = useAppStore((s) => s.isAuthenticated);
+  const hasHydrated = useAppStore((s) => s._hasHydrated);
+  const isAuthTransitioning = useAppStore((s) => s.isAuthTransitioning);
+  const tenantState = readTenantLoadingStateSafe();
+
+  if (activeTenantId) {
+    return activeTenantId;
+  }
+  if (isAuthTransitioning || tenantState.isLoading) {
+    return UNRESOLVED_TENANT_SCOPE;
+  }
+  if (
+    isAuthenticated &&
+    (!hasHydrated || (tenantState.hasOptionalHook && !tenantState.isPlatform))
+  ) {
+    return UNRESOLVED_TENANT_SCOPE;
+  }
+  return fallback;
 }

@@ -39,6 +39,7 @@ import type React from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { authBroadcast } from "@core/common/broadcast-auth";
+import { computePermissionFingerprint } from "@core/cache/effective-query-scope";
 import { useAppStore } from "@core/store/useAppStore";
 import { useServices } from "@core/providers/service-provider";
 import { useAdminContext } from "@core/hooks/useAdminContext";
@@ -50,7 +51,7 @@ import { normalizeRoutePath } from "@core/config/app-route-manifest";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import type { NavigationData } from "@core/navigation/domain/entities/NavigationData";
 import type { MenuItemActions } from "@core/navigation/domain/entities/MenuItem";
-import { CACHE_EXPIRY } from "@core/config/storage-keys";
+import { CACHE_EXPIRY, STORAGE_KEYS } from "@core/config/storage-keys";
 
 // ── Query Keys ──────────────────────────────────────────────────────────────
 export const NAV_QUERY_KEYS = {
@@ -169,7 +170,23 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
   // username is stable and unique per admin; tenantId is the raw JWT claim,
   // not encrypted, so it doesn't have this problem.
   const userId = useAppStore((s) => s.user?.username ?? "");
+  const permissions = useAppStore((s) => s.permissions);
+  const roles = useAppStore((s) => s.roles);
+  const restrictedFields = useAppStore((s) => s.restrictedFields);
+  const permDigest = useMemo(
+    () => computePermissionFingerprint(permissions, roles, restrictedFields),
+    [permissions, roles, restrictedFields],
+  );
+  const [isImpersonating, setIsImpersonating] = useState(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return window.sessionStorage.getItem(STORAGE_KEYS.IMPERSONATING) === "true";
+    } catch {
+      return false;
+    }
+  });
   const contextKey = `${tenantId ?? "platform"}:${userId}`;
+  const queryContextKey = `${contextKey}:p${permDigest}:i${isImpersonating ? "1" : "0"}`;
 
   // Track token availability to coordinate with silent refresh
   const isAuthTransitioning = useAppStore((s) => s.isAuthTransitioning ?? false);
@@ -215,7 +232,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
 
   // ── Single-Pass Bootstrap Query (routes + descriptors + groups + target tree + landing) ──
   useQuery({
-    queryKey: NAV_QUERY_KEYS.bootstrap(contextKey),
+    queryKey: NAV_QUERY_KEYS.bootstrap(queryContextKey),
     queryFn: async () => {
       if (!isSessionActiveForNavFetch()) {
         throw new Error("Navigation fetch skipped: session inactive");
@@ -263,7 +280,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
         const data = await navigationRepository.fetchWorkspaceMenu(workspaceKey);
         useNavigationStore.getState().setWorkspaceData(workspaceKey, data);
         // Seed TanStack Query cache too — so it knows this is fresh
-        queryClient.setQueryData(NAV_QUERY_KEYS.workspace(workspaceKey, contextKey), data);
+        queryClient.setQueryData(NAV_QUERY_KEYS.workspace(workspaceKey, queryContextKey), data);
         return data;
       } finally {
         useNavigationStore.getState().setIsWorkspaceSwitching(false);
@@ -284,7 +301,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [contextKey],
+    [queryContextKey],
   );
 
   const refreshNavigation = useCallback(async () => {
@@ -301,8 +318,9 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
 
   // ── Impersonation listener ─────────────────────────────────────────────────
   useEffect(() => {
-    return authBroadcast.onImpersonation(() => {
+    return authBroadcast.onImpersonation((type) => {
       appLogger.auth("[NavigationProvider] Impersonation event — resetting navigation");
+      setIsImpersonating(type === "start");
       useNavigationStore.getState().clearRouteData();
       useNavigationStore.getState().reset();
       autoFetchDone.current = false; // Allow auto-fetch for impersonated user
@@ -326,25 +344,25 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
     wasReadyRef.current = isReady;
   }, [isReady, queryClient]);
 
-  // When tenant context OR authenticated user changes, clear and refetch cleanly
+  // When tenant context, actor, permissions, or impersonation changes, clear and refetch cleanly
   useEffect(() => {
     if (!isReady || !isSessionActiveForNavFetch()) return;
     if (prevContextRef.current === "__initial__") {
-      prevContextRef.current = contextKey;
+      prevContextRef.current = queryContextKey;
       return;
     }
-    if (prevContextRef.current !== contextKey) {
+    if (prevContextRef.current !== queryContextKey) {
       const previousContext = prevContextRef.current;
-      prevContextRef.current = contextKey;
+      prevContextRef.current = queryContextKey;
       appLogger.auth(
-        `[NavigationProvider] Context changed (${previousContext} → ${contextKey}) — resetting navigation`,
+        `[NavigationProvider] Context changed (${previousContext} → ${queryContextKey}) — resetting navigation`,
       );
       useNavigationStore.getState().clearRouteData();
       useNavigationStore.getState().reset();
       autoFetchDone.current = false; // Allow auto-fetch for the new context
       queryClient.invalidateQueries({ queryKey: ["navigation"] });
     }
-  }, [isReady, contextKey, queryClient]);
+  }, [isReady, queryContextKey, queryClient]);
 
   // ── Auto-fetch active workspace on boot (Gap 1 + Gap 5 fix) ───────────────
   // After page refresh, activeWorkspaceKey is restored from localStorage while
