@@ -756,6 +756,11 @@ export function RouteGuard({ children }: RouteGuardProps) {
   const redirectReason = resolution.kind === "redirect" ? resolution.reason : null;
   const asyncIsAuthPage = resolution.kind === "async_refresh_token" ? resolution.isAuthPage : false;
   const menuRouteKey = manifestEntry?.menuRouteKey;
+  const activeTransientFailure =
+    transientSessionFailure && transientSessionFailure.targetKey === targetKey && !asyncIsAuthPage
+      ? transientSessionFailure
+      : null;
+  const hasTransientFailure = Boolean(activeTransientFailure);
 
   useEffect(() => {
     if (!isMounted || authLoading) return;
@@ -766,6 +771,12 @@ export function RouteGuard({ children }: RouteGuardProps) {
     }
 
     if (resolutionKind === "settled") return;
+    if (
+      hasTransientFailure &&
+      (resolutionKind === "async_refresh_token" || resolutionKind === "async_restore_principal")
+    ) {
+      return;
+    }
 
     let cancelled = false;
     const {
@@ -858,9 +869,11 @@ export function RouteGuard({ children }: RouteGuardProps) {
         appLogger.debug("[RouteGuard] No token, store=authenticated → silent refresh");
 
         let failureError: unknown = null;
+        let ownRefreshSucceeded = false;
         try {
           const result = await authRepo.refreshToken();
           if (result.kind === "ok") {
+            ownRefreshSucceeded = true;
             appLogger.debug("[RouteGuard] Silent refresh succeeded");
             const refreshData = result.value;
             commitSubInfo(
@@ -891,6 +904,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
               }
               return;
             }
+            failureError = new Error("Empty principal returned after session refresh");
           } else {
             failureError = "error" in result ? result.error : new Error("Token refresh failed");
           }
@@ -899,7 +913,11 @@ export function RouteGuard({ children }: RouteGuardProps) {
           appLogger.error("[RouteGuard] Silent refresh failed:", error);
         }
 
-        if (secureTokenService.hasToken() && useAppStore.getState().isAuthenticated) {
+        if (
+          !ownRefreshSucceeded &&
+          secureTokenService.hasToken() &&
+          useAppStore.getState().isAuthenticated
+        ) {
           appLogger.debug(
             "[RouteGuard] Own refresh failed but cross-tab refresh succeeded — recovering",
           );
@@ -1008,17 +1026,13 @@ export function RouteGuard({ children }: RouteGuardProps) {
     asyncIsAuthPage,
     normalizedPath,
     menuRouteKey,
+    hasTransientFailure,
   ]);
 
   const handleRetryNavigation = () => {
     setCheckTrigger((prev) => prev + 1);
     refreshNavigation();
   };
-
-  const activeTransientFailure =
-    transientSessionFailure && transientSessionFailure.targetKey === targetKey && !asyncIsAuthPage
-      ? transientSessionFailure
-      : null;
 
   const handleRetrySession = useCallback(() => {
     setTransientSessionFailure(null);
@@ -1035,17 +1049,15 @@ export function RouteGuard({ children }: RouteGuardProps) {
     }
   }, [setTransientSessionFailure, normalizedPath, queryClient, router]);
 
-  const isTransientOffline = Boolean(activeTransientFailure?.classification.isOffline);
-
   useEffect(() => {
-    if (!isTransientOffline || typeof window === "undefined") {
+    if (!hasTransientFailure || typeof window === "undefined") {
       return;
     }
     window.addEventListener("online", handleRetrySession);
     return () => {
       window.removeEventListener("online", handleRetrySession);
     };
-  }, [isTransientOffline, handleRetrySession]);
+  }, [hasTransientFailure, handleRetrySession]);
 
   // SSR & client pre-mount gate: NEVER render protected routes before hydration/check settles
   if (!isMounted || authLoading) {
