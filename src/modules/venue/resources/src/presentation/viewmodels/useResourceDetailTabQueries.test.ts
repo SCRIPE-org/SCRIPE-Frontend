@@ -279,4 +279,45 @@ describe("useResourceDetailViewModel parallel core & lazy tab queries", () => {
       { id: "blk-fresh-maintenance", reason: "Post-Mutation Block" },
     ]);
   });
+
+  it("does not bleed previous resource profileId into advanced sibling fetch on resourceId switch", async () => {
+    getByIdMock.mockImplementation((id: string) =>
+      Promise.resolve({
+        id,
+        facilityResourceProfileId: id === "res-1" ? "prof-1" : "prof-2",
+        name: id === "res-1" ? "Court 1" : "Court 2",
+        isComposite: false,
+        isPublished: true,
+      }),
+    );
+
+    const { result, rerender } = renderHook(
+      ({ resourceId }: { resourceId: string }) =>
+        useResourceDetailViewModel(resourceId, "advanced"),
+      { initialProps: { resourceId: "res-1" } },
+    );
+
+    await waitFor(() =>
+      expect(getAllMock).toHaveBeenCalledWith({
+        facilityResourceProfileIds: ["prof-1"],
+        page: 1,
+        pageSize: 100,
+      }),
+    );
+
+    getAllMock.mockClear();
+    rerender({ resourceId: "res-2" });
+
+    await waitFor(() => expect(result.current.resource?.id).toBe("res-2"));
+    await waitFor(() =>
+      expect(getAllMock).toHaveBeenCalledWith({
+        facilityResourceProfileIds: ["prof-2"],
+        page: 1,
+        pageSize: 100,
+      }),
+    );
+    expect(getAllMock).not.toHaveBeenCalledWith(
+      expect.objectContaining({ facilityResourceProfileIds: ["prof-1"] }),
+    );
+  });
 });
