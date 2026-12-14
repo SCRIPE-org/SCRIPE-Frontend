@@ -399,10 +399,7 @@ export function useReportExport(options: UseReportExportOptions = {}): UseReport
 
           if (job.status === "Completed" || job.status === "CompletedWithErrors") {
             setPhase("downloading");
-            const downloadResult = await repository.downloadJobArtifact(
-              jobId,
-              controller.signal,
-            );
+            const downloadResult = await repository.downloadJobArtifact(jobId, controller.signal);
             if (controller.signal.aborted || !mountedRef.current) return;
 
             const resolvedName = downloadResult.filename ?? fallbackFilename;

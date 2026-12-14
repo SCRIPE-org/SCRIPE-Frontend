@@ -16,7 +16,7 @@ import {
   CommandList,
 } from "@core/ui/command";
 import { startRoutingProgress } from "@core/ui/routing-progress-bar";
-import { useRailStartPageToggle } from "./use-rail-start-page-toggle";
+import { useRailStartPageToggle } from "@core/navigation/presentation/hooks/useRailStartPageToggle";
 
 interface NexusSearchPaletteProps {
   open: boolean;
