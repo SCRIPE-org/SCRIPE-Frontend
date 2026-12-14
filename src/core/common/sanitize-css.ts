@@ -188,13 +188,35 @@ export function sanitizeCssDeclarationValue(raw: unknown): string {
   const trimmed = stripAsciiControlChars(raw).trim();
   if (!trimmed) return "";
   if (
-    /[;{}<>\\]|\/\*|\*\/|@import|@charset|expression\s*\(|behavior\s*:|-moz-binding\s*:|javascript\s*:|vbscript\s*:|data\s*:\s*text\/html|url\s*\(/i.test(
+    /[;{}<>\\]|\/\*|\*\/|@import|@charset|@namespace|expression\s*\(|behavior\s*:|-moz-binding\s*:|javascript\s*:|vbscript\s*:|data\s*:\s*(?:text\/html|image\/svg\+xml)|(?:(?:-webkit-)?image-set|cross-fade|url)\s*\(/i.test(
       trimmed,
     )
   ) {
     return "";
   }
   return trimmed;
+}
+
+function stripDangerousCssFunctionCalls(css: string): string {
+  const callRegex = /(?:-webkit-image-set|image-set|cross-fade)\s*\(/gi;
+  let output = "";
+  let cursor = 0;
+  for (let match = callRegex.exec(css); match !== null; match = callRegex.exec(css)) {
+    output += css.slice(cursor, match.index);
+    let depth = 1;
+    let index = callRegex.lastIndex;
+    while (index < css.length && depth > 0) {
+      const ch = css[index];
+      if (ch === "(") depth += 1;
+      else if (ch === ")") depth -= 1;
+      index += 1;
+    }
+    output += "none";
+    cursor = index;
+    callRegex.lastIndex = index;
+  }
+  output += css.slice(cursor);
+  return output;
 }
 
 /**
@@ -212,33 +234,41 @@ export function sanitizeCss(input: string): string {
     prev = current;
     current = stripAsciiControlChars(current)
       .replace(/\/\*[\s\S]*?\*\//g, "")
-      .replace(/\\([0-9a-fA-F]{1,6})\s?/g, (_match, hex: string) => {
+      .replace(/\\([0-9a-fA-F]{1,6})[ \t\r\n\f]?/g, (_match, hex: string) => {
         const cp = Number.parseInt(hex, 16);
-        return cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : "";
+        return cp >= 0x20 && cp <= 0x10ffff ? String.fromCodePoint(cp) : "";
       })
       .replace(/\\([^\r\n\f0-9a-fA-F])/g, "$1")
-      .replace(/\\/g, "");
-
-    current = stripAsciiControlChars(current)
-      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/\\/g, "")
+      .replace(/<\s*\/?\s*style\b[^>]*>?/gi, "")
       .replace(/[<>]/g, "")
-      .replace(/@import[^;]*;?/gi, "")
-      .replace(/@charset[^;]*;?/gi, "")
-      .replace(/@namespace[^;]*;?/gi, "")
+      .replace(/@import[^;{}\r\n]*;?/gi, "")
+      .replace(/@charset[^;{}\r\n]*;?/gi, "")
+      .replace(/@namespace[^;{}\r\n]*;?/gi, "")
       .replace(/expression\s*\(/gi, "")
       .replace(/behavior\s*:/gi, "")
       .replace(/-moz-binding\s*:/gi, "")
       .replace(/javascript\s*:/gi, "")
       .replace(/vbscript\s*:/gi, "")
-      .replace(/data\s*:\s*text\/html/gi, "");
+      .replace(/data\s*:\s*(?:text\/html|image\/svg\+xml)/gi, "");
   }
 
-  return current
-    .replace(/(?:-webkit-)?image-set\s*\([^)]*\)/gi, "none")
-    .replace(/url\(\s*(['"]?)([\s\S]*?)\1\s*\)/gi, (_m, _q, rawUrl: string) => {
+  return stripDangerousCssFunctionCalls(current).replace(
+    /url\(\s*(['"]?)([\s\S]*?)\1\s*\)/gi,
+    (_m, _q, rawUrl: string) => {
       const safeUrl = sanitizeCssAssetUrl(rawUrl);
       return safeUrl ? `url('${safeUrl}')` : "none";
-    });
+    },
+  );
+}
+
+/**
+ * Sanitize tenant/studio branding CSS fragments by stripping `@import`, `javascript:`,
+ * `expression()`, `</style>`, `behavior:`, CSS escapes, and untrusted `url(...)` calls.
+ */
+export function sanitizeBrandingCss(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  return sanitizeCss(raw).trim();
 }
 
 /**

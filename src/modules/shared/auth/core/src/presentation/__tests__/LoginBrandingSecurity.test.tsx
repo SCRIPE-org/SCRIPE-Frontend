@@ -98,10 +98,14 @@ describe("Login branding URL, CSS injection, and contrast security regressions",
     expect(bridgeCss).toContain("--primary-foreground: 216 19% 5%;");
   });
 
-  it("sanitizes author-supplied customCss before injecting <style data-studio-custom-css>", () => {
+  it("never injects raw author customCss <style> elements or external Google Fonts links", () => {
     renderHook(() =>
       useLoginBrandingTokens({
         loginBrandingJson: JSON.stringify({
+          tokens: {
+            "font.heading": "Evil External Font",
+            "font.body": "Cairo",
+          },
           customCss:
             '@import url("https://evil.com/x.css"); </style><script>alert(1)</script> .login-card { border-radius: 12px; background: expression(alert(1)); }',
         }),
@@ -110,13 +114,7 @@ describe("Login branding URL, CSS injection, and contrast security regressions",
       }),
     );
 
-    const customStyle = document.querySelector("[data-studio-custom-css]");
-    expect(customStyle).not.toBeNull();
-    const cssText = customStyle?.textContent ?? "";
-    expect(cssText).not.toContain("</style>");
-    expect(cssText).not.toContain("<script>");
-    expect(cssText).not.toContain("@import");
-    expect(cssText).not.toContain("expression(");
-    expect(cssText).toContain(".login-card");
+    expect(document.querySelector("[data-studio-custom-css]")).toBeNull();
+    expect(document.querySelector('link[href*="fonts.googleapis.com"]')).toBeNull();
   });
 });

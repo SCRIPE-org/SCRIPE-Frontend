@@ -127,6 +127,7 @@ export {
   sanitizeEmailHref,
   sanitizeCssAssetUrl,
   sanitizeCssDeclarationValue,
+  sanitizeBrandingCss,
   sanitizeCss,
   buildSafePerPageBgCss,
 } from "./sanitize-css";
