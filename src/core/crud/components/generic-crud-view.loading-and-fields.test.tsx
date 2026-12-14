@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { GenericCrudView } from "./generic-crud-view";
 import {
@@ -156,5 +156,151 @@ describe("GenericCrudView loading containment, lazy custom fields, and row label
     const checkboxes = screen.getAllByRole("checkbox", { name: "Select row Ada Lovelace" });
     expect(checkboxes.length).toBeGreaterThan(0);
     expect(screen.queryByRole("checkbox", { name: "Select row enc_id_9a8f" })).toBeNull();
+  });
+
+  it("blocks Create submission while custom-field discovery is pending/failed and recovers on retry", async () => {
+    let rejectFirst!: (err: Error) => void;
+    const getFormFields = vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise((_, rej) => {
+            rejectFirst = rej;
+          }),
+      )
+      .mockResolvedValue([
+        {
+          name: "__cf__licenseCode",
+          label: "License Code",
+          type: "text",
+          required: true,
+          section: "Custom Fields",
+        },
+      ]);
+    const saveValues = vi.fn().mockResolvedValue(undefined);
+    registerCustomFieldsExtension({
+      getFormFields,
+      saveValues,
+      getBulkColumnValues: vi.fn().mockResolvedValue({ columns: [], valuesByOwnerId: {} }),
+      InlineAddTrigger: () => null,
+    });
+
+    const createItem = vi.fn().mockResolvedValue({ id: "lead-new-1" });
+    const vm = makeViewModel({ isCreateModalOpen: true, createItem });
+
+    render(
+      <GenericCrudView
+        viewModel={vm}
+        config={{
+          titleKey: "Leads",
+          subtitleKey: "Leads Subtitle",
+          entityTypeKey: "crm.lead",
+          columns: [{ key: "name", label: "Name" }],
+          createFields: [{ name: "name", label: "Name", type: "text" }],
+        }}
+      />,
+    );
+
+    // Pending initial discovery: Save cannot fire before required custom fields arrive
+    expect(screen.queryByText("common.save")).toBeNull();
+    expect(createItem).not.toHaveBeenCalled();
+
+    // Failed discovery: shows recoverable Retry UI and still blocks creation
+    rejectFirst(new Error("Custom field definitions offline"));
+    await waitFor(() =>
+      expect(screen.getByText("Custom field definitions offline")).toBeInTheDocument(),
+    );
+    expect(screen.queryByText("common.save")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /retry/i }));
+    const licenseInput = await screen.findByLabelText(/License Code/i);
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Club Alpha" } });
+    fireEvent.change(licenseInput, { target: { value: "LIC-99" } });
+    fireEvent.click(screen.getByText("common.save"));
+
+    await waitFor(() => expect(createItem).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(saveValues).toHaveBeenCalledWith("crm.lead", "lead-new-1", { licenseCode: "LIC-99" }),
+    );
+  });
+
+  it("clears previous Edit record custom-field defaults before initializing next edited record", async () => {
+    const getFormFields = vi.fn(async (_entityKey: string, ownerId?: string) => [
+      {
+        name: "__cf__badgeCode",
+        label: "Badge Code",
+        type: "text" as const,
+        defaultValue: ownerId === "rec-a" ? "Alpha" : "Beta",
+        section: "Custom Fields",
+      },
+    ]);
+    const saveValues = vi.fn().mockResolvedValue(undefined);
+    registerCustomFieldsExtension({
+      getFormFields,
+      saveValues,
+      getBulkColumnValues: vi.fn().mockResolvedValue({ columns: [], valuesByOwnerId: {} }),
+      InlineAddTrigger: () => null,
+    });
+
+    const updateItem = vi.fn().mockResolvedValue({});
+    const config = {
+      titleKey: "Leads",
+      subtitleKey: "Leads Subtitle",
+      entityTypeKey: "crm.lead",
+      columns: [{ key: "name", label: "Name" }],
+      createFields: [{ name: "name", label: "Name", type: "text" as const }],
+    };
+
+    const { rerender } = render(
+      <GenericCrudView
+        viewModel={makeViewModel({
+          isEditModalOpen: true,
+          editingItem: { id: "rec-a", name: "Record A" },
+          updateItem,
+        })}
+        config={config}
+      />,
+    );
+
+    const badgeInputA = (await screen.findByLabelText("Badge Code")) as HTMLInputElement;
+    expect(badgeInputA.value).toBe("Alpha");
+
+    // Close Edit modal
+    rerender(
+      <GenericCrudView
+        viewModel={makeViewModel({
+          isEditModalOpen: false,
+          editingItem: null,
+          updateItem,
+        })}
+        config={config}
+      />,
+    );
+
+    // Open Edit modal on Record B
+    rerender(
+      <GenericCrudView
+        viewModel={makeViewModel({
+          isEditModalOpen: true,
+          editingItem: { id: "rec-b", name: "Record B" },
+          updateItem,
+        })}
+        config={config}
+      />,
+    );
+
+    const badgeInputB = (await screen.findByLabelText("Badge Code")) as HTMLInputElement;
+    expect(badgeInputB.value).toBe("Beta");
+
+    fireEvent.click(screen.getByText("common.save"));
+    await waitFor(() =>
+      expect(updateItem).toHaveBeenCalledWith(
+        "rec-b",
+        expect.objectContaining({ name: "Record B" }),
+      ),
+    );
+    await waitFor(() =>
+      expect(saveValues).toHaveBeenCalledWith("crm.lead", "rec-b", { badgeCode: "Beta" }),
+    );
   });
 });

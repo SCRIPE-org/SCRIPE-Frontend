@@ -89,6 +89,58 @@ describe("useCustomFieldsFormFields", () => {
     // unhandled rejection.
     await expect(result.current.refetch()).resolves.toBeUndefined();
   });
+
+  it("clears previous owner fieldConfigs synchronously on key/owner change and fences slow out-of-order responses", async () => {
+    let resolveOwnerA!: (fields: FieldConfig[]) => void;
+    let resolveOwnerB!: (fields: FieldConfig[]) => void;
+    const getFormFields = vi.fn((_key: string, ownerId?: string) => {
+      if (ownerId === "owner-a") {
+        return new Promise<FieldConfig[]>((res) => {
+          resolveOwnerA = res;
+        });
+      }
+      return new Promise<FieldConfig[]>((res) => {
+        resolveOwnerB = res;
+      });
+    });
+
+    registerCustomFieldsExtension(makeApi({ getFormFields }));
+
+    const { result, rerender } = renderHook(
+      ({ entityKey, ownerId }: { entityKey: string | undefined; ownerId: string | undefined }) =>
+        useCustomFieldsFormFields(entityKey, ownerId),
+      {
+        initialProps: {
+          entityKey: "crm.lead" as string | undefined,
+          ownerId: "owner-a" as string | undefined,
+        },
+      },
+    );
+
+    expect(result.current.isLoading).toBe(true);
+    expect(result.current.hasSettled).toBe(false);
+
+    // Switch to owner-b before owner-a resolves
+    rerender({ entityKey: "crm.lead", ownerId: "owner-b" });
+    expect(result.current.fieldConfigs).toEqual([]);
+    expect(result.current.hasSettled).toBe(false);
+
+    // Stale owner-a resolves late -> must be discarded
+    resolveOwnerA([{ name: "__cf__code", label: "Code", type: "text", defaultValue: "Alpha" }]);
+    await Promise.resolve();
+    expect(result.current.fieldConfigs).toEqual([]);
+    expect(result.current.hasSettled).toBe(false);
+
+    // owner-b resolves -> becomes active cleanly
+    resolveOwnerB([{ name: "__cf__code", label: "Code", type: "text", defaultValue: "Beta" }]);
+    await waitFor(() => expect(result.current.hasSettled).toBe(true));
+    expect(result.current.fieldConfigs[0]?.defaultValue).toBe("Beta");
+
+    // Closing modal (entityKey -> undefined) immediately drops owner-b configs
+    rerender({ entityKey: undefined, ownerId: undefined });
+    expect(result.current.fieldConfigs).toEqual([]);
+    expect(result.current.isLoading).toBe(false);
+  });
 });
 
 describe("useCustomFieldColumns", () => {

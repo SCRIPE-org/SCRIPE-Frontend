@@ -19,7 +19,7 @@ import type { CrudColumn } from "./components/generic-crud-view";
 import type { FieldConfig } from "@core/ui/forms/generic-form";
 import { useI18n } from "@core/providers/i18n-provider";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CustomFieldValidationError,
   getCustomFieldsExtension,
@@ -151,66 +151,138 @@ export function useCustomFieldsFormFields(
 ): {
   fieldConfigs: FieldConfig[];
   isLoading: boolean;
+  hasSettled: boolean;
+  isReady: boolean;
   error: Error | null;
   refetch: () => Promise<void>;
 } {
-  const [state, setState] = useState({
-    fieldConfigs: [] as FieldConfig[],
-    isLoading: !!entityTypeKey, // Only start true if we're actually going to fetch
-    error: null as Error | null,
-    reqEntity: entityTypeKey,
-    reqOwner: ownerId,
+  const activeFetchSeqRef = useRef(0);
+  const [state, setState] = useState(() => {
+    const hasExtension = Boolean(entityTypeKey && getCustomFieldsExtension());
+    return {
+      fieldConfigs: [] as FieldConfig[],
+      isLoading: hasExtension,
+      error: null as Error | null,
+      reqEntity: entityTypeKey,
+      reqOwner: ownerId,
+      resolvedEntity: undefined as string | undefined,
+      resolvedOwner: undefined as string | undefined,
+      hasResolved: !hasExtension,
+    };
   });
 
   if (entityTypeKey !== state.reqEntity || ownerId !== state.reqOwner) {
-    setState((s) => ({
-      ...s,
-      isLoading: !!entityTypeKey,
+    const hasExtension = Boolean(entityTypeKey && getCustomFieldsExtension());
+    setState({
+      fieldConfigs: [],
+      isLoading: hasExtension,
       error: null,
       reqEntity: entityTypeKey,
       reqOwner: ownerId,
-    }));
+      resolvedEntity: undefined,
+      resolvedOwner: undefined,
+      hasResolved: !hasExtension,
+    });
   }
 
   const fetchFields = useCallback(
-    async (isRefetch = false) => {
+    async (isRefetch = false, seq?: number, isCancelled?: () => boolean) => {
       const api = getCustomFieldsExtension();
+      const targetSeq = seq ?? activeFetchSeqRef.current;
       if (!entityTypeKey || !api) {
-        if (isRefetch) {
-          setState((s) => ({ ...s, fieldConfigs: [], isLoading: false, error: null }));
-        }
+        if (isCancelled?.() || targetSeq !== activeFetchSeqRef.current) return;
+        setState((s) =>
+          s.reqEntity === entityTypeKey && s.reqOwner === ownerId
+            ? {
+                ...s,
+                fieldConfigs: [],
+                isLoading: false,
+                error: null,
+                resolvedEntity: entityTypeKey,
+                resolvedOwner: ownerId,
+                hasResolved: true,
+              }
+            : s,
+        );
         return;
       }
 
       if (isRefetch) {
-        setState((s) => ({ ...s, isLoading: true, error: null }));
+        setState((s) =>
+          s.reqEntity === entityTypeKey && s.reqOwner === ownerId
+            ? { ...s, isLoading: true, error: null }
+            : s,
+        );
       }
 
       try {
-        const configs = await api.getFormFields(entityTypeKey, ownerId);
-        setState((s) => ({ ...s, fieldConfigs: configs, isLoading: false }));
+        const rawConfigs = await api.getFormFields(entityTypeKey, ownerId);
+        const configs = Array.isArray(rawConfigs) ? rawConfigs : [];
+        if (isCancelled?.() || targetSeq !== activeFetchSeqRef.current) return;
+        setState((s) =>
+          s.reqEntity === entityTypeKey && s.reqOwner === ownerId
+            ? {
+                ...s,
+                fieldConfigs: configs,
+                isLoading: false,
+                error: null,
+                resolvedEntity: entityTypeKey,
+                resolvedOwner: ownerId,
+                hasResolved: true,
+              }
+            : s,
+        );
       } catch (err) {
-        setState((s) => ({
-          ...s,
-          error: err instanceof Error ? err : new Error(String(err)),
-          isLoading: false,
-        }));
+        if (isCancelled?.() || targetSeq !== activeFetchSeqRef.current) return;
+        setState((s) =>
+          s.reqEntity === entityTypeKey && s.reqOwner === ownerId
+            ? {
+                ...s,
+                fieldConfigs: isRefetch ? s.fieldConfigs : [],
+                error: err instanceof Error ? err : new Error(String(err)),
+                isLoading: false,
+                resolvedEntity: isRefetch ? s.resolvedEntity : undefined,
+                resolvedOwner: isRefetch ? s.resolvedOwner : undefined,
+                hasResolved: isRefetch ? s.hasResolved : false,
+              }
+            : s,
+        );
       }
     },
     [entityTypeKey, ownerId],
   );
 
   useEffect(() => {
-    // Initial fetch for a given key/owner pair. State is already marked loading during render.
-    // We pass false to fetchFields so it doesn't synchronously set state again inside the effect.
-    void fetchFields(false);
+    let cancelled = false;
+    const seq = ++activeFetchSeqRef.current;
+    void fetchFields(false, seq, () => cancelled);
+    return () => {
+      cancelled = true;
+      if (activeFetchSeqRef.current === seq) {
+        activeFetchSeqRef.current += 1;
+      }
+    };
   }, [fetchFields]);
 
+  const refetch = useCallback(() => {
+    const seq = ++activeFetchSeqRef.current;
+    return fetchFields(true, seq);
+  }, [fetchFields]);
+
+  const hasTargetExtension = Boolean(entityTypeKey && getCustomFieldsExtension());
+  const matchesTarget =
+    !hasTargetExtension ||
+    (state.hasResolved &&
+      state.resolvedEntity === entityTypeKey &&
+      state.resolvedOwner === ownerId);
+
   return {
-    fieldConfigs: state.fieldConfigs,
-    isLoading: state.isLoading,
-    error: state.error,
-    refetch: () => fetchFields(true),
+    fieldConfigs: entityTypeKey && matchesTarget ? state.fieldConfigs : [],
+    isLoading: hasTargetExtension && (state.isLoading || (!matchesTarget && state.error === null)),
+    hasSettled: matchesTarget,
+    isReady: matchesTarget && !state.isLoading && state.error === null,
+    error: state.reqEntity === entityTypeKey && state.reqOwner === ownerId ? state.error : null,
+    refetch,
   };
 }
 
