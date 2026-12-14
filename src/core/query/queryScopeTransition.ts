@@ -24,6 +24,8 @@ export interface ScopeTransitionTracker {
   settledErrorUpdatedAt: number | undefined;
   /** True if an unsettled (`pending`) render occurred since entering `activeScopeKey`. */
   sawUnsettledInActiveScope: boolean;
+  /** True if context readiness dropped since the last settled non-placeholder outcome. */
+  sawContextResetSinceSettle?: boolean;
   /** Most recent foreign `dataScopeKey` observed with a payload/error while fenced or disabled. */
   foreignOwnerScopeKey?: string | null | undefined;
   /** Payload reference captured when `foreignOwnerScopeKey` was observed. */
@@ -47,6 +49,7 @@ export const INITIAL_SCOPE_TRACKER: ScopeTransitionTracker = {
   settledDataUpdatedAt: undefined,
   settledErrorUpdatedAt: undefined,
   sawUnsettledInActiveScope: false,
+  sawContextResetSinceSettle: false,
 };
 
 /**
@@ -204,6 +207,7 @@ function buildSettledEvaluation(
           ? errorTs
           : (errorTs ?? (preservePrevTimestamps ? prev.settledErrorUpdatedAt : undefined)),
       sawUnsettledInActiveScope: false,
+      sawContextResetSinceSettle: false,
       foreignOwnerScopeKey: undefined,
       foreignOwnerData: undefined,
       foreignOwnerError: undefined,
@@ -226,6 +230,7 @@ export function hasScopeTrackerChanged(
     next.settledDataUpdatedAt !== prev.settledDataUpdatedAt ||
     next.settledErrorUpdatedAt !== prev.settledErrorUpdatedAt ||
     next.sawUnsettledInActiveScope !== prev.sawUnsettledInActiveScope ||
+    next.sawContextResetSinceSettle !== prev.sawContextResetSinceSettle ||
     next.foreignOwnerScopeKey !== prev.foreignOwnerScopeKey ||
     next.foreignOwnerDataUpdatedAt !== prev.foreignOwnerDataUpdatedAt ||
     next.foreignOwnerErrorUpdatedAt !== prev.foreignOwnerErrorUpdatedAt
@@ -238,9 +243,14 @@ export function computeNextScopeTracker(
   snap: ScopeTrackerSnapshot,
 ): ScopeTrackerEvaluation {
   if (!snap.isContextReady) {
-    // Retain prior settled & foreign ownership across context resets so surviving cache stays fenced.
+    // Retain prior settled & foreign ownership across context resets while invalidating inherited placeholder trust.
     return {
-      nextTracker: { ...prev, activeScopeKey: undefined, sawUnsettledInActiveScope: false },
+      nextTracker: {
+        ...prev,
+        activeScopeKey: undefined,
+        sawUnsettledInActiveScope: false,
+        sawContextResetSinceSettle: true,
+      },
       switching: false,
       dataScopeKey: undefined,
     };
@@ -292,6 +302,7 @@ export function computeNextScopeTracker(
           settledDataUpdatedAt: snap.status === "success" ? dataTs : undefined,
           settledErrorUpdatedAt: snap.status === "error" ? errorTs : undefined,
           sawUnsettledInActiveScope: false,
+          sawContextResetSinceSettle: false,
         },
         switching: true,
         dataScopeKey: snap.explicitDataScopeKey,
@@ -332,20 +343,24 @@ export function computeNextScopeTracker(
     if (hasSettledOutcome) {
       return buildSettledEvaluation(prev, snap, dataTs, errorTs, true);
     }
-    const isUnverifiedPlaceholder =
-      !hasPriorSettledScope &&
+    if (!snap.enabled) {
+      return buildDisabledEvaluation(prev, snap.scopeKey);
+    }
+    const isVerifiedPlaceholder =
       snap.isPlaceholderData &&
       snap.data !== undefined &&
-      snap.explicitDataScopeKey !== snap.scopeKey;
+      (snap.explicitDataScopeKey === snap.scopeKey ||
+        (scopeMatchesSettled &&
+          !prev.sawContextResetSinceSettle &&
+          prev.settledData !== undefined &&
+          Object.is(snap.data, prev.settledData)));
+    const isUnverifiedPlaceholder =
+      snap.isPlaceholderData && snap.data !== undefined && !isVerifiedPlaceholder;
     return buildPendingEvaluation(
       prev,
       snap,
       isUnverifiedPlaceholder,
-      snap.isPlaceholderData
-        ? isUnverifiedPlaceholder
-          ? undefined
-          : prev.settledScopeKey
-        : snap.scopeKey,
+      snap.isPlaceholderData ? (isVerifiedPlaceholder ? snap.scopeKey : undefined) : snap.scopeKey,
       activeScopeChanged,
       true,
     );
