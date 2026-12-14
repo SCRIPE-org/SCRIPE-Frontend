@@ -292,4 +292,61 @@ describe("Customizer Studio Builder flush and unsolicited auto-PUT containment",
     });
     expect(mockCustomizationRepository.publishBranding).toHaveBeenLastCalledWith(5);
   });
+
+  it("reports explicit refreshDraft failures, preserves local draft and preview state, and allows retry", async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(() => useStudioViewModel(), {
+      wrapper: createQueryWrapper(queryClient),
+    });
+
+    await waitFor(() => {
+      expect(result.current.draft.companyName).toBe("SCRIPE Club");
+    });
+
+    // Enter dirty draft + preview mode first
+    act(() => {
+      result.current.updateDraft("primaryColor", "#223344");
+      result.current.previewTheme(JSON.stringify({ colors: { primary: "#778899" } }));
+    });
+    expect(result.current.isDirty).toBe(true);
+    expect(result.current.isPreviewingTheme).toBe(true);
+
+    // Failed explicit refresh (GET returns null / rejects) must preserve state and report error
+    mockCustomizationRepository.getMyBranding.mockRejectedValueOnce(new Error("Network error"));
+    let ok = true;
+    await act(async () => {
+      ok = await result.current.refreshDraft();
+    });
+    expect(ok).toBe(false);
+    expect(result.current.draftRefreshError).toBe("studio.refreshFailed");
+    expect(mockToastError).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "studio.refreshFailed" }),
+    );
+    expect(result.current.isPreviewingTheme).toBe(true);
+    expect(result.current.isDirty).toBe(true);
+
+    // Retrying explicit refresh once branding GET succeeds replaces draft and clears preview + error
+    const appliedV6 = {
+      companyName: "Recovered Theme Co",
+      primaryColor: "#00BB99",
+      loginBrandingJson: JSON.stringify({ layout: "centered", headline: "Recovered" }),
+      draftBrandingJson: null,
+      dashboardThemeJson: null,
+      slotConfigJson: null,
+      settingsVersion: 6,
+      isSafeMode: false,
+    };
+    mockCustomizationRepository.getMyBranding.mockResolvedValueOnce({
+      ...appliedV6,
+      toProps: () => appliedV6,
+    });
+    await act(async () => {
+      ok = await result.current.refreshDraft();
+    });
+    expect(ok).toBe(true);
+    expect(result.current.draftRefreshError).toBeNull();
+    expect(result.current.isPreviewingTheme).toBe(false);
+    expect(result.current.isDirty).toBe(false);
+    expect(result.current.draft.primaryColor).toBe("#00BB99");
+  });
 });
