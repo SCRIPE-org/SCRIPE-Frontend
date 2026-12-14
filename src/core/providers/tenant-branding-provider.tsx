@@ -98,6 +98,13 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
   const { setLanguage } = useI18n();
   const [branding, setBranding] = useState<TenantBrandingData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [refreshNonce, setRefreshNonce] = useState(0);
+
+  useEffect(() => {
+    const handleRefresh = () => setRefreshNonce((n) => n + 1);
+    window.addEventListener("tenant-branding-refresh", handleRefresh);
+    return () => window.removeEventListener("tenant-branding-refresh", handleRefresh);
+  }, []);
 
   const [hasToken, setHasToken] = useState(() => secureTokenService.hasToken());
 
@@ -157,7 +164,7 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
     // refresh instead of settling (same bug as navigation-provider.tsx's
     // contextKey). Drill-down tenant switches are unaffected: enterTenantWorld
     // already forces a full page reload, which remounts this provider anyway.
-  }, [isAuthenticated, username, hasToken]);
+  }, [isAuthenticated, username, hasToken, refreshNonce]);
 
   // Build the context value with fallbacks.
   // Hooks run unconditionally regardless of `branding` — each already

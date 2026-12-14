@@ -4,27 +4,30 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import "@testing-library/jest-dom";
 
-const { mockCustomizationRepository, mockThemeMarketplaceRepository } = vi.hoisted(() => ({
-  mockCustomizationRepository: {
-    getMyBranding: vi.fn(),
-    getTenantSettingsById: vi.fn(),
-    updateMySettings: vi.fn(),
-    updateTenantSettingsById: vi.fn(),
-    publishBranding: vi.fn(),
-    discardDraft: vi.fn(),
-    resetBranding: vi.fn(),
-  },
-  mockThemeMarketplaceRepository: {
-    create: vi.fn(),
-  },
-}));
+const { mockCustomizationRepository, mockThemeMarketplaceRepository, mockToastError } = vi.hoisted(
+  () => ({
+    mockCustomizationRepository: {
+      getMyBranding: vi.fn(),
+      getTenantSettingsById: vi.fn(),
+      updateMySettings: vi.fn(),
+      updateTenantSettingsById: vi.fn(),
+      publishBranding: vi.fn(),
+      discardDraft: vi.fn(),
+      resetBranding: vi.fn(),
+    },
+    mockThemeMarketplaceRepository: {
+      create: vi.fn(),
+    },
+    mockToastError: vi.fn(),
+  }),
+);
 
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({ t: (key: string) => key, language: "en" }),
 }));
 
 vi.mock("@core/hooks/use-enhanced-toast", () => ({
-  useEnhancedToast: () => ({ success: vi.fn(), error: vi.fn() }),
+  useEnhancedToast: () => ({ success: vi.fn(), error: mockToastError }),
 }));
 
 vi.mock("@core/crud/customFieldsExtension", () => ({
@@ -199,5 +202,94 @@ describe("Customizer Studio Builder flush and unsolicited auto-PUT containment",
     await waitFor(() => {
       expect(mockCustomizationRepository.updateMySettings).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it("sends draft base settingsVersion on publish after a dirty refetch, retains draft on 409 conflict, and replaces dirty draft on explicit refreshDraft", async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(() => useStudioViewModel(), {
+      wrapper: createQueryWrapper(queryClient),
+    });
+
+    await waitFor(() => {
+      expect(result.current.draft.companyName).toBe("SCRIPE Club");
+    });
+
+    // Edit draft locally (built on settingsVersion=3)
+    act(() => {
+      result.current.updateDraft("primaryColor", "#445566");
+    });
+    expect(result.current.isDirty).toBe(true);
+
+    // Background refetch brings settingsVersion=4, which dirty guard preserves local draft against
+    const remotePropsV4 = {
+      companyName: "Remote V4",
+      primaryColor: "#999999",
+      loginBrandingJson: JSON.stringify({ layout: "split", headline: "Remote V4" }),
+      draftBrandingJson: null,
+      dashboardThemeJson: null,
+      slotConfigJson: null,
+      settingsVersion: 4,
+      isSafeMode: false,
+    };
+    mockCustomizationRepository.getMyBranding.mockResolvedValueOnce({
+      ...remotePropsV4,
+      toProps: () => remotePropsV4,
+    });
+    await act(async () => {
+      await queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
+    });
+    await waitFor(() => {
+      expect(mockCustomizationRepository.getMyBranding).toHaveBeenCalledTimes(2);
+    });
+    expect(result.current.draft.primaryColor).toBe("#445566");
+
+    // Publish must send the draft's base version (3), not the newer background version (4)
+    mockCustomizationRepository.publishBranding.mockRejectedValueOnce(
+      Object.assign(new Error("Version conflict"), { status: 409 }),
+    );
+    await act(async () => {
+      result.current.publish();
+    });
+    await waitFor(() => {
+      expect(mockCustomizationRepository.publishBranding).toHaveBeenCalledTimes(1);
+    });
+    expect(mockCustomizationRepository.publishBranding).toHaveBeenCalledWith(3);
+    expect(mockToastError).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "studio.versionConflict" }),
+    );
+    expect(result.current.draft.primaryColor).toBe("#445566");
+    expect(result.current.isDirty).toBe(true);
+
+    // Explicit marketplace theme apply calls refreshDraft(), which replaces the dirty draft and resets isDirty
+    const appliedThemePropsV5 = {
+      companyName: "Marketplace Theme Co",
+      primaryColor: "#FF00AA",
+      loginBrandingJson: JSON.stringify({ layout: "minimal", headline: "Applied Theme" }),
+      draftBrandingJson: null,
+      dashboardThemeJson: null,
+      slotConfigJson: null,
+      settingsVersion: 5,
+      isSafeMode: false,
+    };
+    mockCustomizationRepository.getMyBranding.mockResolvedValueOnce({
+      ...appliedThemePropsV5,
+      toProps: () => appliedThemePropsV5,
+    });
+    await act(async () => {
+      await result.current.refreshDraft();
+    });
+    expect(result.current.draft.companyName).toBe("Marketplace Theme Co");
+    expect(result.current.draft.primaryColor).toBe("#FF00AA");
+    expect(result.current.isDirty).toBe(false);
+
+    // Subsequent publish uses the newly applied theme's base version (5)
+    mockCustomizationRepository.publishBranding.mockResolvedValueOnce(undefined);
+    await act(async () => {
+      result.current.publish();
+    });
+    await waitFor(() => {
+      expect(mockCustomizationRepository.publishBranding).toHaveBeenCalledTimes(2);
+    });
+    expect(mockCustomizationRepository.publishBranding).toHaveBeenLastCalledWith(5);
   });
 });

@@ -80,23 +80,25 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
 
   const targetTenantId = options?.targetTenantId;
 
+  const fetchStudioBranding = useCallback(async (): Promise<TenantBrandingData | null> => {
+    try {
+      if (targetTenantId) {
+        // Drilldown mode: fetch via repository
+        const entity = await repository.getTenantBrandingById(targetTenantId);
+        return entity.toProps() as unknown as TenantBrandingData;
+      }
+      // My tenant mode via repository
+      const entity = await repository.getMyBranding();
+      return entity.toProps() as unknown as TenantBrandingData;
+    } catch {
+      return null;
+    }
+  }, [repository, targetTenantId]);
+
   // â”€â”€ Fetch raw branding data via Repository â”€â”€
   const brandingQuery = useQuery<TenantBrandingData | null>({
     queryKey: ["studio-branding", targetTenantId ?? "self"],
-    queryFn: async () => {
-      try {
-        if (targetTenantId) {
-          // Drilldown mode: fetch via repository
-          const entity = await repository.getTenantBrandingById(targetTenantId);
-          return entity.toProps() as unknown as TenantBrandingData;
-        }
-        // My tenant mode via repository
-        const entity = await repository.getMyBranding();
-        return entity.toProps() as unknown as TenantBrandingData;
-      } catch {
-        return null;
-      }
-    },
+    queryFn: fetchStudioBranding,
     staleTime: 30_000,
   });
 
@@ -111,6 +113,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
 
   // â”€â”€ State â”€â”€
   const [draft, setDraft] = useState<StudioDraft>(DEFAULT_DRAFT);
+  const [draftBaseVersion, setDraftBaseVersion] = useState<number | null>(null);
   const [isDirty, setIsDirty] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const [deviceSize, setDeviceSize] = useState<DeviceSize>("desktop");
@@ -354,11 +357,12 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
   const [prevBranding, setPrevBranding] = useState(branding);
   if (branding !== prevBranding) {
     setPrevBranding(branding);
-    // Do not overwrite unsaved Studio edits on a background/reconnect refetch
+    // Do not overwrite unsaved Studio edits or their base version on a background/reconnect refetch
     if (branding && !isDirty) {
       try {
         const newDraft = buildDraftFromBranding(branding, true);
         setDraft(newDraft);
+        setDraftBaseVersion((branding as { settingsVersion?: number }).settingsVersion ?? 0);
         // NOTE: Do NOT setIsDirty here. The draft is already persisted server-side.
         // Auto-save should only fire when the USER actually makes changes.
       } catch {
@@ -739,20 +743,27 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
           draftBrandingJson: draftJson,
           draftDashboardThemeJson,
         });
-        const currentVersion = (branding as any)?.settingsVersion ?? 0;
-        await repository.publishBranding(currentVersion);
+        const expectedVersion = draftBaseVersion ?? (branding as any)?.settingsVersion ?? 0;
+        await repository.publishBranding(expectedVersion);
       }
     },
     onSuccess: () => {
       toastSuccess({ title: t("studio.publishSuccess") });
       setIsDirty(false);
+      setDraftBaseVersion((prev) => (prev !== null ? prev + 1 : null));
       setLastSavedAt(new Date());
+      queryClient.removeQueries({ queryKey: ["tenantSettings"], type: "inactive" });
       queryClient.invalidateQueries({ queryKey: ["tenantSettings"] });
       queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
       queryClient.invalidateQueries({ queryKey: ["customization"] });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("tenant-branding-refresh"));
+      }
     },
     onError: (error: Error) => {
-      const isConflict = error.message?.includes("409") || error.message?.includes("conflict");
+      const status = (error as { status?: number })?.status;
+      const isConflict =
+        status === 409 || error.message?.includes("409") || /conflict/i.test(error.message ?? "");
       toastError({
         title: isConflict ? t("studio.versionConflict") : t("studio.publishFailed"),
         description: error.message,
@@ -925,15 +936,20 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
         try {
           const restored = buildDraftFromBranding(branding, false); // false = use live only, skip draft
           setDraft(restored);
+          setDraftBaseVersion((branding as { settingsVersion?: number }).settingsVersion ?? 0);
         } catch {
           setDraft(DEFAULT_DRAFT);
         }
       } else {
         setDraft(DEFAULT_DRAFT);
       }
+      queryClient.removeQueries({ queryKey: ["tenantSettings"], type: "inactive" });
       queryClient.invalidateQueries({ queryKey: ["tenantSettings"] });
       queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
       queryClient.invalidateQueries({ queryKey: ["customization"] });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("tenant-branding-refresh"));
+      }
     },
     onError: (error: Error) => {
       setShowDiscardConfirm(false);
@@ -1116,20 +1132,51 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
       setIsDirty(false);
       setIsPreviewingTheme(false);
       savedDraftRef.current = null;
+      queryClient.removeQueries({ queryKey: ["tenantSettings"], type: "inactive" });
+      queryClient.invalidateQueries({ queryKey: ["tenantSettings"] });
       queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
       queryClient.invalidateQueries({ queryKey: ["customization"] });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("tenant-branding-refresh"));
+      }
     },
     onError: (error: Error) => {
       toastError({ title: t("studio.resetFailed"), description: error.message });
     },
   });
 
-  // â”€â”€ Refresh draft from server â”€â”€
+  // â”€â”€ Refresh draft from server (explicit replacement on Apply Theme) â”€â”€
   const refreshDraft = useCallback(async () => {
+    const queryKey = ["studio-branding", targetTenantId ?? "self"] as const;
     await queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
+    const state = queryClient.getQueryState(queryKey);
+    const fresh =
+      state && !state.isInvalidated
+        ? queryClient.getQueryData<TenantBrandingData | null>(queryKey)
+        : await queryClient.fetchQuery<TenantBrandingData | null>({
+            queryKey,
+            queryFn: fetchStudioBranding,
+            staleTime: 0,
+          });
+    if (fresh) {
+      try {
+        const nextDraft = buildDraftFromBranding(fresh, true);
+        setDraft(nextDraft);
+        setDraftBaseVersion((fresh as { settingsVersion?: number }).settingsVersion ?? 0);
+        setIsDirty(false);
+        setPrevBranding(fresh);
+      } catch {
+        /* invalid JSON — keep current draft */
+      }
+    }
+    queryClient.removeQueries({ queryKey: ["tenantSettings"], type: "inactive" });
+    await queryClient.invalidateQueries({ queryKey: ["tenantSettings"] });
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("tenant-branding-refresh"));
+    }
     setIsPreviewingTheme(false);
     savedDraftRef.current = null;
-  }, [queryClient]);
+  }, [queryClient, targetTenantId, fetchStudioBranding, buildDraftFromBranding]);
 
   return {
     t,
