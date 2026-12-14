@@ -1016,4 +1016,177 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     expect(result.current.unverifiedGeneralSave).toBe(false);
     expect(result.current.hasChanges).toBe(false);
   });
+
+  it("raises a security conflict during verifyAndReconcileSettings when another admin changed policy concurrently, keeps live draft conflict diffs synced, and resets confirmation", async () => {
+    const serverV1 = {
+      ...DEFAULT_TENANT_SETTINGS,
+      companyName: "Initial Co",
+      passwordMinLength: 8,
+      rowVersion: "v1",
+    };
+    const serverV2 = {
+      ...serverV1,
+      companyName: "Updated Brand",
+      passwordMinLength: 16,
+      rowVersion: "v2",
+    };
+
+    mockTenantSettingsRepo.getMySettings
+      .mockResolvedValueOnce({ kind: "ok", value: serverV1 })
+      .mockRejectedValueOnce(new Error("Verify timeout"))
+      .mockResolvedValueOnce({ kind: "ok", value: serverV2 });
+    mockTenantSettingsRepo.updateMySettings.mockRejectedValueOnce(new Error("Socket hangup"));
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(() => useTenantSettingsViewModel(), {
+      wrapper: createQueryWrapper(client),
+    });
+
+    await waitFor(() => {
+      expect(result.current.settings.passwordMinLength).toBe(8);
+    });
+
+    act(() => {
+      result.current.updateField("companyName", "Updated Brand");
+      result.current.updateField("passwordMinLength", 10);
+    });
+
+    await act(async () => {
+      result.current.saveSettings();
+    });
+    await waitFor(() => {
+      expect(result.current.unverifiedGeneralSave).toBe(true);
+    });
+
+    await act(async () => {
+      await result.current.verifyAndReconcileSettings();
+    });
+
+    // Verify must clear the unverified banner AND surface the concurrent policy conflict instead of rebasing silently
+    expect(result.current.unverifiedGeneralSave).toBe(false);
+    expect(result.current.securityConflict).not.toBeNull();
+    expect(result.current.securityConflict?.divergedKeys).toContain("passwordMinLength");
+    expect(result.current.securityConflict?.diffs[0]).toMatchObject({
+      field: "passwordMinLength",
+      previousValue: 8,
+      serverValue: 16,
+      draftValue: 10,
+    });
+
+    const renderConflictAlert = () => (
+      <SecurityPolicyConflictAlert
+        key={`${result.current.securityConflict!.serverRowVersion ?? ""}:${result.current.securityConflict!.divergedKeys.join(",")}:${result.current.securityConflict!.diffs.map((d) => `${d.field}=${String(d.draftValue)}`).join("|")}`}
+        conflict={result.current.securityConflict!}
+        onReload={() => void result.current.reloadFromServer()}
+        onUseServerField={result.current.useServerSecurityField}
+        onAcknowledge={result.current.acknowledgeSecurityConflict}
+        t={(k) => k}
+      />
+    );
+
+    const { rerender, getByRole, getByText } = render(renderConflictAlert());
+    expect(getByText("10")).toBeInTheDocument();
+    act(() => {
+      getByRole("checkbox").click();
+    });
+    expect(getByRole("button", { name: "tenantSettings.reconcileKeepMine" })).toBeEnabled();
+
+    // Updating the conflicted policy field afterward MUST update the displayed "Your draft" value AND reset confirmation
+    act(() => {
+      result.current.updateField("passwordMinLength", 12);
+    });
+    rerender(renderConflictAlert());
+    expect(result.current.securityConflict?.diffs[0]?.draftValue).toBe(12);
+    expect(getByText("12")).toBeInTheDocument();
+    expect(getByRole("button", { name: "tenantSettings.reconcileKeepMine" })).toBeDisabled();
+  });
+
+  it("preserves explicit mid-save reversions back to pinned base values and fetches authoritative server state on reloadFromServer", async () => {
+    const serverV1 = {
+      ...DEFAULT_TENANT_SETTINGS,
+      companyName: "Initial Co",
+      passwordMinLength: 8,
+      rowVersion: "v1",
+    };
+    const committedGeneral = {
+      ...serverV1,
+      companyName: "Submitted Co",
+      rowVersion: "v2",
+    };
+
+    let resolveGeneralPut: (val: { kind: "ok"; value: undefined }) => void = () => {};
+    mockTenantSettingsRepo.getMySettings
+      .mockResolvedValueOnce({ kind: "ok", value: serverV1 })
+      .mockResolvedValueOnce({ kind: "ok", value: committedGeneral })
+      .mockResolvedValueOnce({ kind: "ok", value: committedGeneral });
+    mockTenantSettingsRepo.updateMySettings.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveGeneralPut = resolve;
+        }),
+    );
+    mockTenantSettingsRepo.updateSecurityPolicy.mockResolvedValue({
+      kind: "err",
+      error: new Error("Sudo elevation cancelled"),
+    });
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(() => useTenantSettingsViewModel(), {
+      wrapper: createQueryWrapper(client),
+    });
+
+    await waitFor(() => {
+      expect(result.current.settings.companyName).toBe("Initial Co");
+    });
+
+    act(() => {
+      result.current.updateField("companyName", "Submitted Co");
+      result.current.updateField("passwordMinLength", 10);
+    });
+    act(() => {
+      result.current.saveSettings();
+    });
+    await waitFor(() => {
+      expect(mockTenantSettingsRepo.updateMySettings).toHaveBeenCalledTimes(1);
+    });
+
+    // While general PUT waits, revert companyName back to Initial Co (same as pinned base!)
+    act(() => {
+      result.current.updateField("companyName", "Initial Co");
+    });
+
+    await act(async () => {
+      resolveGeneralPut({ kind: "ok", value: undefined });
+    });
+    await waitFor(() => {
+      expect(mockTenantSettingsRepo.updateSecurityPolicy).toHaveBeenCalledTimes(1);
+    });
+
+    // Explicit reversion back to "Initial Co" MUST NOT be overwritten by committed "Submitted Co"
+    expect(result.current.settings.companyName).toBe("Initial Co");
+
+    // Verify reloadFromServer fetches server before clearing unverifiedGeneralSave
+    mockTenantSettingsRepo.updateMySettings.mockRejectedValueOnce(new Error("Dropped"));
+    mockTenantSettingsRepo.getMySettings
+      .mockRejectedValueOnce(new Error("Verify failed"))
+      .mockResolvedValueOnce({
+        kind: "ok",
+        value: { ...committedGeneral, companyName: "Server Reloaded Co", rowVersion: "v3" },
+      });
+
+    await act(async () => {
+      result.current.saveSettings();
+    });
+    await waitFor(() => {
+      expect(result.current.unverifiedGeneralSave).toBe(true);
+    });
+
+    let reloaded = false;
+    await act(async () => {
+      reloaded = await result.current.reloadFromServer();
+    });
+    expect(reloaded).toBe(true);
+    expect(result.current.unverifiedGeneralSave).toBe(false);
+    expect(result.current.settings.companyName).toBe("Server Reloaded Co");
+  });
 });
