@@ -132,7 +132,12 @@ export function TenantSettingsView() {
               >
                 {vm.t("tenantSettings.verifyServerSettings")}
               </Button>
-              <Button type="button" variant="secondary" size="sm" onClick={vm.resetForm}>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => void vm.reloadFromServer()}
+              >
                 {vm.t("tenantSettings.reconcileReloadServer")}
               </Button>
             </div>
@@ -141,9 +146,9 @@ export function TenantSettingsView() {
       )}
       {vm.securityConflict && (
         <SecurityPolicyConflictAlert
-          key={`${vm.securityConflict.serverRowVersion ?? ""}:${vm.securityConflict.divergedKeys.join(",")}`}
+          key={`${vm.securityConflict.serverRowVersion ?? ""}:${vm.securityConflict.divergedKeys.join(",")}:${vm.securityConflict.diffs.map((d) => `${d.field}=${String(d.draftValue)}`).join("|")}`}
           conflict={vm.securityConflict}
-          onReload={vm.resetForm}
+          onReload={() => void vm.reloadFromServer()}
           onUseServerField={vm.useServerSecurityField}
           onAcknowledge={vm.acknowledgeSecurityConflict}
           t={vm.t}
