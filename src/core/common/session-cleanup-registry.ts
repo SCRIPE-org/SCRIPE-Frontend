@@ -9,7 +9,7 @@
  *    `expireAuthStateHintCookie()`.
  */
 
-import { STORAGE_KEYS } from "@core/config/storage-keys";
+import { CONTEXT_PREFERENCE_STORAGE_KEYS, STORAGE_KEYS } from "@core/config/storage-keys";
 
 const ALLOWED_STATIC_SW_CACHE = "scripe-v3-static-only-static";
 
@@ -35,6 +35,7 @@ const SESSION_PREFIXES_TO_PURGE: readonly string[] = [
 ];
 
 const sessionCleanupCallbacks = new Set<() => void>();
+const contextTransitionCleanupCallbacks = new Set<() => void>();
 
 /**
  * Registers an in-memory module cache resetter to execute on logout, login-mount, or identity swap.
@@ -49,6 +50,32 @@ export function registerSessionCleanupCallback(callback: () => void): () => void
 }
 
 /**
+ * Registers an in-memory store/cache resetter to execute on any context boundary transition
+ * (tenant switch, org/branch change, role downgrade, or impersonation toggle) without emitting
+ * a full auth logout event.
+ */
+export function registerContextTransitionCleanupCallback(callback: () => void): () => void {
+  contextTransitionCleanupCallbacks.add(callback);
+  return () => {
+    contextTransitionCleanupCallbacks.delete(callback);
+  };
+}
+
+/**
+ * Executes all registered context-transition store/cache cleanup callbacks safely.
+ */
+export function runContextTransitionCleanupCallbacks(): void {
+  for (const callback of contextTransitionCleanupCallbacks) {
+    try {
+      callback();
+    } catch {
+      // Never allow an individual cleanup error to block security context switching
+    }
+  }
+  sweepScopedPreferenceStorage();
+}
+
+/**
  * Executes all registered module in-memory session cleanup callbacks safely.
  */
 export function runSessionCleanupCallbacks(): void {
@@ -59,12 +86,42 @@ export function runSessionCleanupCallbacks(): void {
       // Never allow an individual module cleanup error to block auth teardown
     }
   }
+  runContextTransitionCleanupCallbacks();
   if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
     try {
       window.dispatchEvent(new Event("scripe:auth-logout"));
     } catch {
       // Ignore synthetic event errors in restricted environments
     }
+  }
+}
+
+/**
+ * Clears unscoped context preference and dashboard keys (`F-SEC-006`) across both
+ * `localStorage` and `sessionStorage` while preserving public pre-auth Stripe signup keys.
+ */
+export function sweepScopedPreferenceStorage(): void {
+  if (typeof window === "undefined") return;
+
+  try {
+    for (const storage of [window.localStorage, window.sessionStorage]) {
+      if (!storage) continue;
+      for (const key of CONTEXT_PREFERENCE_STORAGE_KEYS) {
+        storage.removeItem(key);
+      }
+      const dynamicPrefKeys: string[] = [];
+      for (let i = 0; i < storage.length; i += 1) {
+        const key = storage.key(i);
+        if (key && (key.startsWith("scr_pref_") || key.startsWith("scr_dash_"))) {
+          dynamicPrefKeys.push(key);
+        }
+      }
+      for (const key of dynamicPrefKeys) {
+        storage.removeItem(key);
+      }
+    }
+  } catch {
+    // Ignore storage access errors in locked-down/sandboxed contexts
   }
 }
 
@@ -91,6 +148,7 @@ export function sweepScopedSessionStorageOnLogout(): void {
     for (const key of prefixedMatches) {
       window.sessionStorage.removeItem(key);
     }
+    sweepScopedPreferenceStorage();
   } catch {
     // Ignore storage access errors in locked-down/sandboxed contexts
   }
