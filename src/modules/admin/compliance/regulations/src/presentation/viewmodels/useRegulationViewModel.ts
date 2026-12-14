@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { complianceContainer } from "@modules/compliance/di";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
@@ -20,14 +21,16 @@ import type {
 export function useRegulationViewModel() {
   const { regulationRepository } = complianceContainer;
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { t } = useI18n();
   const { success, error } = useEnhancedToast();
 
-  const queryKey = ["compliance", "regulations"];
+  const queryKey = ["compliance", "regulations", tenantScope] as const;
 
   const query = useQuery({
     queryKey,
     queryFn: () => regulationRepository.getAll(),
+    enabled: isScopeReady,
     staleTime: 5 * 60_000,
   });
 

@@ -7,6 +7,7 @@
  * Overview, MRR Movement, Cohort, LTV, Forecast, and Health Scores.
  */
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { useState, useCallback } from "react";
 import { downloadBlobFile } from "@core/common/file-download";
 import { entitlementsContainer } from "@modules/entitlements/di";
@@ -48,6 +49,7 @@ export type AnalyticsTab =
 export function useAnalyticsViewModel() {
   const { analyticsRepository } = entitlementsContainer;
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   // ── Tab & filter state ──
   const [activeTab, setActiveTab] = useState<AnalyticsTab>("overview");
@@ -60,52 +62,50 @@ export function useAnalyticsViewModel() {
 
   // ── Overview ──
   const overviewQuery = useQuery({
-    queryKey: QUERY_KEYS.overview(months),
+    queryKey: [...QUERY_KEYS.overview(months), tenantScope],
     queryFn: () => analyticsRepository.getOverview(months),
-    enabled: activeTab === "overview",
+    enabled: isScopeReady && activeTab === "overview",
     staleTime: 5 * 60 * 1000, // 5 min
   });
 
   // ── MRR Movement ──
   const mrrQuery = useQuery({
-    queryKey: QUERY_KEYS.mrrMovement(months),
+    queryKey: [...QUERY_KEYS.mrrMovement(months), tenantScope],
     queryFn: () => analyticsRepository.getMrrMovement(months),
-    enabled: activeTab === "revenue",
+    enabled: isScopeReady && activeTab === "revenue",
     staleTime: 5 * 60 * 1000,
   });
 
   // ── Cohort Analysis ──
   const cohortQuery = useQuery({
-    queryKey: QUERY_KEYS.cohort(months),
+    queryKey: [...QUERY_KEYS.cohort(months), tenantScope],
     queryFn: () => analyticsRepository.getCohortAnalysis(months),
-    enabled: activeTab === "retention",
+    enabled: isScopeReady && activeTab === "retention",
     staleTime: 10 * 60 * 1000, // 10 min — heavy computation
   });
 
   // ── LTV by Edition ──
   const ltvQuery = useQuery({
-    queryKey: QUERY_KEYS.ltv(),
+    queryKey: [...QUERY_KEYS.ltv(), tenantScope],
     queryFn: () => analyticsRepository.getLtvByEdition(),
-    enabled: activeTab === "ltv",
+    enabled: isScopeReady && activeTab === "ltv",
     staleTime: 10 * 60 * 1000,
   });
 
   // ── Revenue Forecast ──
   const forecastQuery = useQuery({
-    queryKey: QUERY_KEYS.forecast(forecastMonths),
+    queryKey: [...QUERY_KEYS.forecast(forecastMonths), tenantScope],
     queryFn: () => analyticsRepository.getForecast(forecastMonths),
-    enabled: activeTab === "forecast",
+    enabled: isScopeReady && activeTab === "forecast",
     staleTime: 15 * 60 * 1000, // 15 min — expensive
   });
 
   // ── Health Scores ──
   const healthQuery = useQuery({
-    queryKey: QUERY_KEYS.healthScores(
-      healthPage,
-      healthPageSize,
-      healthSortBy,
-      healthSortDirection,
-    ),
+    queryKey: [
+      ...QUERY_KEYS.healthScores(healthPage, healthPageSize, healthSortBy, healthSortDirection),
+      tenantScope,
+    ],
     queryFn: () =>
       analyticsRepository.getHealthScores(
         healthPage,
@@ -113,14 +113,15 @@ export function useAnalyticsViewModel() {
         healthSortBy,
         healthSortBy ? healthSortDirection === "desc" : undefined,
       ),
-    enabled: activeTab === "health",
+    enabled: isScopeReady && activeTab === "health",
     staleTime: 5 * 60 * 1000,
   });
 
   // ── Report Preferences ──
   const preferencesQuery = useQuery({
-    queryKey: QUERY_KEYS.reportPreferences(),
+    queryKey: [...QUERY_KEYS.reportPreferences(), tenantScope],
     queryFn: () => analyticsRepository.getReportPreferences(),
+    enabled: isScopeReady,
     staleTime: 30 * 60 * 1000, // 30 min — rarely changes
   });
 

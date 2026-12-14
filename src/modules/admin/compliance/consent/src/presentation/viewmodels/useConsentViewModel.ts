@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { complianceContainer } from "@modules/compliance/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -12,13 +13,15 @@ import type { RecordConsentRequest } from "../../domain/entities/ConsentStatus";
  */
 export function useConsentViewModel() {
   const { consentRepository } = complianceContainer;
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const queryClient = useQueryClient();
   const { success, error: showError } = useEnhancedToast();
   const { t } = useI18n();
 
   const query = useQuery({
-    queryKey: ["compliance", "consent", "me"],
+    queryKey: ["compliance", "consent", "me", tenantScope],
     queryFn: () => consentRepository.getMyConsent(),
+    enabled: isScopeReady,
     staleTime: 60_000,
   });
 
@@ -45,8 +48,9 @@ export function useConsentViewModel() {
   });
 
   const analyticsQuery = useQuery({
-    queryKey: ["compliance", "consent", "analytics"],
+    queryKey: ["compliance", "consent", "analytics", tenantScope],
     queryFn: () => consentRepository.getAnalytics(),
+    enabled: isScopeReady,
     staleTime: 5 * 60_000,
   });
 

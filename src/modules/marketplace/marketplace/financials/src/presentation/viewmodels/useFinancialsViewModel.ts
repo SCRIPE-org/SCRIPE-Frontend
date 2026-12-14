@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { marketplaceContainer } from "@modules/marketplace/di";
 
 /**
@@ -10,6 +11,7 @@ import { marketplaceContainer } from "@modules/marketplace/di";
  */
 export function useFinancialsViewModel() {
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { financialsRepository, developersRepository } = marketplaceContainer;
   const [purchasesPage, setPurchasesPage] = useState(1);
   const [payoutsPage, setPayoutsPage] = useState(1);
@@ -19,8 +21,9 @@ export function useFinancialsViewModel() {
     queryClient.invalidateQueries({ queryKey: ["marketplace", "payouts"] });
 
   const purchasesQuery = useQuery({
-    queryKey: ["marketplace", "purchases", purchasesPage],
+    queryKey: ["marketplace", "purchases", purchasesPage, tenantScope],
     queryFn: () => financialsRepository.getPurchases({ page: purchasesPage, pageSize: 20 }),
+    enabled: isScopeReady,
   });
 
   // Payouts are scoped to a single developer profile (backend requires it —
@@ -28,15 +31,16 @@ export function useFinancialsViewModel() {
   // list below feeds the developer-picker so admins can select which
   // developer's payouts to view; without a selection the query stays disabled.
   const developersQuery = useQuery({
-    queryKey: ["marketplace", "payouts-developer-options"],
+    queryKey: ["marketplace", "payouts-developer-options", tenantScope],
     queryFn: () => developersRepository.getAll({ page: 1, pageSize: 100 }),
+    enabled: isScopeReady,
   });
 
   const payoutsQuery = useQuery({
-    queryKey: ["marketplace", "payouts", developerProfileId, payoutsPage],
+    queryKey: ["marketplace", "payouts", developerProfileId, payoutsPage, tenantScope],
     queryFn: () =>
       financialsRepository.getPayouts({ developerProfileId, page: payoutsPage, pageSize: 20 }),
-    enabled: !!developerProfileId,
+    enabled: isScopeReady && !!developerProfileId,
   });
 
   const processPayoutMutation = useMutation({

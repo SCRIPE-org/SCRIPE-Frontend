@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermissions } from "@core/providers/permission-provider";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
@@ -26,6 +27,7 @@ export function useTenantDeleteViewModel({
 }: UseTenantDeleteViewModelProps) {
   const { t } = useI18n();
   const { hasPermission } = usePermissions();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const [cascadeChildren, setCascadeChildren] = useState(false);
 
   const canCascadeDelete = hasPermission(SYSTEM_PERMISSIONS.TENANTS_CASCADE_DELETE);
@@ -41,12 +43,12 @@ export function useTenantDeleteViewModel({
 
   // Fetch descendant count when dialog opens
   const { data: descendantCount = 0, isLoading } = useQuery({
-    queryKey: ["tenant-descendant-count", tenant?.id],
+    queryKey: ["tenant-descendant-count", tenant?.id, tenantScope],
     queryFn: async () => {
       if (!tenant?.id) return 0;
       return identityContainer.tenantRepository.getDescendantCount(tenant.id);
     },
-    enabled: open && !!tenant?.id,
+    enabled: isScopeReady && open && !!tenant?.id,
   });
 
   const hasDescendants = descendantCount > 0;

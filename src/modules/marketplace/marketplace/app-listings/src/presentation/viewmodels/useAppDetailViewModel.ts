@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { marketplaceContainer } from "@modules/marketplace/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -18,6 +19,7 @@ import { useI18n } from "@core/providers/i18n-provider";
  */
 export function useAppDetailViewModel(id: string) {
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { appListingsRepository, reviewsRepository } = marketplaceContainer;
   const { success, error: showError } = useEnhancedToast();
   const { t } = useI18n();
@@ -25,17 +27,17 @@ export function useAppDetailViewModel(id: string) {
 
   // ── App listing detail ──────────────────────────────────────────────────
   const listingQuery = useQuery({
-    queryKey: ["marketplace", "listings", id],
+    queryKey: ["marketplace", "listings", id, tenantScope],
     queryFn: () => appListingsRepository.getById(id),
-    enabled: !!id,
+    enabled: isScopeReady && !!id,
     staleTime: 5 * 60_000,
   });
 
   // ── Reviews for this listing ────────────────────────────────────────────
   const reviewsQuery = useQuery({
-    queryKey: ["marketplace", "reviews", id],
+    queryKey: ["marketplace", "reviews", id, tenantScope],
     queryFn: () => reviewsRepository.getAll({ page: 1, pageSize: 10, appListingId: id }),
-    enabled: !!id,
+    enabled: isScopeReady && !!id,
     staleTime: 2 * 60_000,
   });
 

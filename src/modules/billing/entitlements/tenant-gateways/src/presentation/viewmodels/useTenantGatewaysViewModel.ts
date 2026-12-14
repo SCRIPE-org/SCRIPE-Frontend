@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import type { ConfigureGatewayRequest } from "../../domain/interfaces/ITenantGatewayRepository";
 import type { TenantGateway } from "../../domain/entities/TenantGateway";
@@ -74,6 +75,7 @@ export const AVAILABLE_GATEWAYS = [
 export function useTenantGatewaysViewModel() {
   const { tenantGatewayRepository } = entitlementsContainer;
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   // ── Form dialog state ──
   const [formState, setFormState] = useState<GatewayFormState>({
@@ -92,8 +94,9 @@ export function useTenantGatewaysViewModel() {
     isLoading,
     error,
   } = useQuery({
-    queryKey: QUERY_KEY,
+    queryKey: [...QUERY_KEY, tenantScope],
     queryFn: () => tenantGatewayRepository.getMyGateways(),
+    enabled: isScopeReady,
     staleTime: 60_000,
   });
 

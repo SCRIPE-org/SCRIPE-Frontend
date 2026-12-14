@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { pluginsContainer } from "@modules/plugins/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -36,6 +37,7 @@ export function useDefinitionsViewModel() {
   const { definitionsRepository } = pluginsContainer;
   const { success, error } = useEnhancedToast();
   const { t } = useI18n();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   // ── Form State ──────────────────────────────────────────────────────────────
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -119,8 +121,11 @@ export function useDefinitionsViewModel() {
     isError,
     refetch,
   } = useQuery({
-    queryKey: sortBy ? [...QUERY_KEY, sortBy, sortDirection] : QUERY_KEY,
+    queryKey: sortBy
+      ? [...QUERY_KEY, sortBy, sortDirection, tenantScope]
+      : [...QUERY_KEY, tenantScope],
     queryFn: () => definitionsRepository.getAll(sortBy ? { sortBy, sortDirection } : undefined),
+    enabled: isScopeReady,
     staleTime: 2 * 60_000,
   });
 

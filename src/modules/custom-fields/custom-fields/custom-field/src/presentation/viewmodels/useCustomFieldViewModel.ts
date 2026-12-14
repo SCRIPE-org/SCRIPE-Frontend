@@ -8,6 +8,7 @@
 
 import { useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
 import { useI18n } from "@core/providers/i18n-provider";
 import { toast } from "@core/hooks/use-enhanced-toast";
@@ -46,10 +47,12 @@ export function normalizeValidatorFields(data: Record<string, unknown>): Record<
  */
 export function useCustomFieldViewModel() {
   const { customFieldRepository } = getCustomFieldsContainer();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   const { data: keyStatus } = useQuery({
-    queryKey: ["customFields", "encryption", "status"],
+    queryKey: ["customFields", "encryption", "status", tenantScope],
     queryFn: () => getCustomFieldsContainer().keyManagementRepository.getStatus(),
+    enabled: isScopeReady,
   });
 
   const { t } = useI18n();
@@ -60,8 +63,9 @@ export function useCustomFieldViewModel() {
     isError: isEntityTypesError,
     refetch: refetchEntityTypes,
   } = useQuery({
-    queryKey: ["customFields", "entityTypes"],
+    queryKey: ["customFields", "entityTypes", tenantScope],
     queryFn: () => customFieldRepository.getEntityTypes(),
+    enabled: isScopeReady,
     staleTime: 1000 * 60 * 60, // Cache entity types for 1 hour
   });
 

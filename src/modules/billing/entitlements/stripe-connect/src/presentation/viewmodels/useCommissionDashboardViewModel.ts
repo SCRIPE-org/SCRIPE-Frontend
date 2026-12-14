@@ -6,6 +6,7 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { entitlementsContainer } from "@modules/entitlements/di";
 
 /**
@@ -19,6 +20,7 @@ export type TrendPeriod = 30 | 90 | 365;
  */
 export function useCommissionDashboardViewModel() {
   const { connectRepository } = entitlementsContainer;
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   // ── Period filter ─────────────────────────────────────────────────────────
   const [trendDays, setTrendDays] = useState<TrendPeriod>(30);
@@ -26,24 +28,27 @@ export function useCommissionDashboardViewModel() {
 
   // ── Dashboard KPIs ────────────────────────────────────────────────────────
   const dashboardQuery = useQuery({
-    queryKey: ["entitlements", "commissions", "dashboard"],
+    queryKey: ["entitlements", "commissions", "dashboard", tenantScope],
     queryFn: () => connectRepository.getDashboard(),
+    enabled: isScopeReady,
     staleTime: 60_000,
     refetchOnWindowFocus: false,
   });
 
   // ── Trend chart data ──────────────────────────────────────────────────────
   const trendsQuery = useQuery({
-    queryKey: ["entitlements", "commissions", "trends", trendDays],
+    queryKey: ["entitlements", "commissions", "trends", trendDays, tenantScope],
     queryFn: () => connectRepository.getTrends(trendDays),
+    enabled: isScopeReady,
     staleTime: 60_000,
     refetchOnWindowFocus: false,
   });
 
   // ── Top tenants ───────────────────────────────────────────────────────────
   const topTenantsQuery = useQuery({
-    queryKey: ["entitlements", "commissions", "top-tenants", topN],
+    queryKey: ["entitlements", "commissions", "top-tenants", topN, tenantScope],
     queryFn: () => connectRepository.getTopTenants(topN),
+    enabled: isScopeReady,
     staleTime: 60_000,
     refetchOnWindowFocus: false,
   });

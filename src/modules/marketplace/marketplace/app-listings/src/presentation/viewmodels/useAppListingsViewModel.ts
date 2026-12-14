@@ -3,6 +3,7 @@
 
 import { useMemo, useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { marketplaceContainer } from "@modules/marketplace/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -22,6 +23,7 @@ import type { SortByOption, PricingModelFilter } from "../components/AppListings
  */
 export function useAppListingsViewModel() {
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { appListingsRepository } = marketplaceContainer;
   const { success, error: showError } = useEnhancedToast();
   const { t } = useI18n();
@@ -47,6 +49,7 @@ export function useAppListingsViewModel() {
       publishedFilter,
       sortBy,
       pricingModel,
+      tenantScope,
     ],
     queryFn: () =>
       appListingsRepository.getAll({
@@ -58,11 +61,13 @@ export function useAppListingsViewModel() {
         sortBy,
         pricingModel,
       }),
+    enabled: isScopeReady,
   });
 
   const featuredQuery = useQuery({
-    queryKey: ["marketplace", "listings", "featured"],
+    queryKey: ["marketplace", "listings", "featured", tenantScope],
     queryFn: () => appListingsRepository.getFeatured(),
+    enabled: isScopeReady,
     staleTime: 5 * 60 * 1000, // Featured listings are stable — 5 min cache
   });
 

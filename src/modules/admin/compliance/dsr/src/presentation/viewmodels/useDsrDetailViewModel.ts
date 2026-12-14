@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { complianceContainer } from "@modules/compliance/di";
 import { downloadBlobFile } from "@core/common/file-download";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -16,6 +17,7 @@ import type { DataSubjectRequest } from "../../domain/entities/DataSubjectReques
 export function useDsrDetailViewModel(id: string) {
   const { t } = useI18n();
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { tenantCode } = useAppStore();
   const { dsrRepository } = complianceContainer;
 
@@ -23,8 +25,9 @@ export function useDsrDetailViewModel(id: string) {
   const [erasureInput, setErasureInput] = useState("");
 
   const query = useQuery({
-    queryKey: ["compliance", "dsr", id],
+    queryKey: ["compliance", "dsr", id, tenantScope],
     queryFn: () => dsrRepository.getById(id),
+    enabled: isScopeReady && Boolean(id),
     refetchInterval: (q) => {
       const r = q.state.data as DataSubjectRequest | undefined;
       return r && (r.status === "Processing" || r.status === "InReview") ? 5_000 : false;
@@ -34,7 +37,7 @@ export function useDsrDetailViewModel(id: string) {
   const confirmErasureMutation = useMutation({
     mutationFn: () => dsrRepository.confirmErasure(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["compliance", "dsr", id] });
+      queryClient.invalidateQueries({ queryKey: ["compliance", "dsr", id, tenantScope] });
       setIsConfirmingErasure(false);
       setErasureInput("");
       toast({ title: t("compliance.erasureConfirmed"), variant: "default" });

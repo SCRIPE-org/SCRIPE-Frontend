@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { marketplaceContainer } from "@modules/marketplace/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -16,6 +17,7 @@ const QUERY_KEY = ["marketplace", "categories"];
  */
 export function useCategoriesViewModel() {
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { categoriesRepository } = marketplaceContainer;
   const { success, error: showError } = useEnhancedToast();
   const { t } = useI18n();
@@ -43,8 +45,9 @@ export function useCategoriesViewModel() {
 
   // ── Query ───────────────────────────────────────────────────────────────────
   const categoriesQuery = useQuery({
-    queryKey: QUERY_KEY,
+    queryKey: [...QUERY_KEY, tenantScope],
     queryFn: () => categoriesRepository.getAll(),
+    enabled: isScopeReady,
     staleTime: 10 * 60 * 1000,
   });
 

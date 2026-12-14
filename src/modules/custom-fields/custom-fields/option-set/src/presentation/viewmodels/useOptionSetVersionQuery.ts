@@ -31,6 +31,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { getCustomFieldsContainer } from "../../../../di";
 import { optionSetVersionQueryKey } from "./useOptionSetViewModel";
 
@@ -46,11 +47,12 @@ import { optionSetVersionQueryKey } from "./useOptionSetViewModel";
  */
 export function useOptionSetVersionQuery(versionId: string | null) {
   const { optionSetRepository } = getCustomFieldsContainer();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   return useQuery({
-    queryKey: optionSetVersionQueryKey(versionId ?? ""),
+    queryKey: [...optionSetVersionQueryKey(versionId ?? ""), tenantScope],
     // Safe cast: `enabled` below keeps the function from running while the id is null.
     queryFn: () => optionSetRepository.getVersion(versionId as string),
-    enabled: versionId !== null,
+    enabled: isScopeReady && versionId !== null,
   });
 }

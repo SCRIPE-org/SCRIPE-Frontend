@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { getPartyKernelContainer } from "../../../../di";
 import type {
   CreatePersonParams,
@@ -26,9 +27,10 @@ export function usePartyPickerViewModel({
   isOpen,
 }: UsePartyPickerViewModelParams) {
   const { partyRepository } = getPartyKernelContainer();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   const lookupQuery = useQuery({
-    queryKey: ["party-picker-lookup", debouncedSearch, typeFilter],
+    queryKey: ["party-picker-lookup", debouncedSearch, typeFilter, tenantScope],
     queryFn: () =>
       partyRepository.lookupContacts({
         search: debouncedSearch.trim() || undefined,
@@ -36,7 +38,7 @@ export function usePartyPickerViewModel({
         page: 1,
         pageSize: 20,
       }),
-    enabled: isOpen,
+    enabled: isScopeReady && isOpen,
     staleTime: 10_000,
   });
 

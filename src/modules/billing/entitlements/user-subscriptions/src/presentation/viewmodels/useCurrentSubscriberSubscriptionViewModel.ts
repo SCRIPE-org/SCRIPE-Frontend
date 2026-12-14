@@ -6,6 +6,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -20,6 +21,7 @@ export function useCurrentSubscriberSubscriptionViewModel() {
   const { t } = useI18n();
   const { success, error: toastError } = useEnhancedToast();
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   const {
     data: subscription,
@@ -27,8 +29,9 @@ export function useCurrentSubscriberSubscriptionViewModel() {
     error,
     refetch,
   } = useQuery({
-    queryKey: QUERY_KEY,
+    queryKey: [...QUERY_KEY, tenantScope],
     queryFn: () => userSubscriptionRepository.getCurrentSubscription(),
+    enabled: isScopeReady,
     staleTime: 5 * 60 * 1000,
     retry: 1,
   });

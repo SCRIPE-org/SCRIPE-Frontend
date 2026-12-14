@@ -8,6 +8,7 @@
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import type { TenantPlanPromotion } from "../../domain/entities/TenantPlan";
 import type {
@@ -26,6 +27,7 @@ export function useTenantPlanPromotionsViewModel(planId: string) {
   const { tenantPlanRepository } = entitlementsContainer;
   const { t } = useI18n();
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   const [page, setPage] = useState(1);
   const [pageSize] = useState(20);
@@ -38,13 +40,22 @@ export function useTenantPlanPromotionsViewModel(planId: string) {
   // never busies/disables the delete button on other rows.
   const [pendingDeleteIds, setPendingDeleteIds] = useState<Set<string>>(new Set());
 
-  const queryKey = ["entitlements", "tenant-plan-promotions", planId, page, pageSize, search];
+  const queryKey = [
+    "entitlements",
+    "tenant-plan-promotions",
+    planId,
+    page,
+    pageSize,
+    search,
+    tenantScope,
+  ];
 
   // ── List ──
   const { data, isLoading, error } = useQuery({
     queryKey,
     queryFn: () =>
       tenantPlanRepository.getPromotions({ page, pageSize, search: search || undefined, planId }),
+    enabled: isScopeReady && Boolean(planId),
     staleTime: 30_000,
   });
 

@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { identityContainer } from "@modules/identity/di";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { oauthAppKeys } from "./useOAuthAppsViewModel";
 
@@ -89,6 +90,7 @@ export function useOAuthAppDetailViewModel(appId?: string) {
   const { t } = useI18n();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { success, error: toastError } = useEnhancedToast();
 
   const isCreateMode = !appId;
@@ -110,9 +112,9 @@ export function useOAuthAppDetailViewModel(appId?: string) {
     isLoading,
     error: fetchError,
   } = useQuery({
-    queryKey: oauthAppKeys.detail(appId ?? ""),
+    queryKey: [...oauthAppKeys.detail(appId ?? ""), tenantScope],
     queryFn: () => oauthAppRepository.getById(appId!),
-    enabled: !!appId,
+    enabled: Boolean(appId) && isScopeReady,
   });
 
   // Populate form when app data arrives (render-time state-sync)

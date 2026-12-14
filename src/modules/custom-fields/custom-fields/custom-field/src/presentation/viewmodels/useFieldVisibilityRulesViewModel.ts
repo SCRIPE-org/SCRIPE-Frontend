@@ -9,6 +9,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { toast } from "@core/hooks/use-enhanced-toast";
@@ -111,6 +112,7 @@ export function useFieldVisibilityRulesViewModel() {
   const canCreate = usePermission(CUSTOM_FIELDS_PERMISSIONS.VISIBILITY_RULE_CREATE);
   const canUpdate = usePermission(CUSTOM_FIELDS_PERMISSIONS.VISIBILITY_RULE_UPDATE);
   const canDelete = usePermission(CUSTOM_FIELDS_PERMISSIONS.VISIBILITY_RULE_DELETE);
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   const openRules = useCallback((field: CustomField) => {
     setTarget({
@@ -128,9 +130,9 @@ export function useFieldVisibilityRulesViewModel() {
 
   // Fetch visibility rules for the targeted field
   const rulesQuery = useQuery({
-    queryKey: fieldVisibilityRulesQueryKey(target?.fieldId ?? ""),
+    queryKey: [...fieldVisibilityRulesQueryKey(target?.fieldId ?? ""), tenantScope],
     queryFn: () => customFieldRepository.getVisibilityRules(target!.fieldId),
-    enabled: target !== null && canView,
+    enabled: isScopeReady && target !== null && canView,
     staleTime: 0,
     gcTime: 0,
     retry: false,
@@ -138,7 +140,7 @@ export function useFieldVisibilityRulesViewModel() {
 
   // Fetch sibling custom fields for the same entity type (to populate operand dropdown)
   const siblingFieldsQuery = useQuery({
-    queryKey: siblingFieldsQueryKey(target?.entityTypeKey ?? ""),
+    queryKey: [...siblingFieldsQueryKey(target?.entityTypeKey ?? ""), tenantScope],
     queryFn: async () => {
       const res = await customFieldRepository.getAll({
         page: 1,
@@ -147,7 +149,7 @@ export function useFieldVisibilityRulesViewModel() {
       });
       return res.items;
     },
-    enabled: target !== null,
+    enabled: isScopeReady && target !== null,
     staleTime: 1000 * 60 * 5,
   });
 

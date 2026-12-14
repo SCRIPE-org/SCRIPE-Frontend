@@ -9,6 +9,7 @@
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -79,6 +80,7 @@ const GATEWAY_META: Record<
 export function usePaymentGatewaysViewModel() {
   const { billingRepository } = entitlementsContainer;
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { success, error: showError } = useEnhancedToast();
   const { t } = useI18n();
 
@@ -88,10 +90,11 @@ export function usePaymentGatewaysViewModel() {
   const [pendingToggleGateways, setPendingToggleGateways] = useState<Set<string>>(new Set());
 
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ["payment-gateways"],
+    queryKey: ["payment-gateways", tenantScope],
     queryFn: async () => {
       return billingRepository.getGateways();
     },
+    enabled: isScopeReady,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 

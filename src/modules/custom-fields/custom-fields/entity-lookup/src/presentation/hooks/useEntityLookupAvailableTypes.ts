@@ -55,8 +55,8 @@
 
 import { useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { usePermissions } from "@core/providers/permission-provider";
-import { useTenantContext } from "@core/providers/tenant-context-provider";
 import { getCustomFieldsContainer } from "../../../../di";
 import type { EntityLookupType } from "../../data/models/EntityLookupModel";
 
@@ -129,10 +129,10 @@ export function useEntityLookupAvailableTypes({
 }: UseEntityLookupAvailableTypesArgs = {}): UseEntityLookupAvailableTypesResult {
   const { entityLookupRepository } = getCustomFieldsContainer();
   const { permissions } = usePermissions();
-  const { currentTenant } = useTenantContext();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const queryKey = [
     ...ENTITY_LOOKUP_AVAILABLE_TYPES_QUERY_KEY,
-    currentTenant?.id ?? "platform",
+    tenantScope,
     [...permissions].sort(),
   ] as const;
 
@@ -145,14 +145,14 @@ export function useEntityLookupAvailableTypes({
   } = useQuery({
     queryKey,
     queryFn: () => entityLookupRepository.getAvailableTypes(),
-    enabled,
+    enabled: enabled && isScopeReady,
     staleTime: AVAILABLE_TYPES_STALE_TIME_MS,
   });
 
   // `isPending && enabled`, not `isPending` alone: a disabled query is permanently pending in
   // react-query v5, and reporting that as "loading" would leave a caller showing a spinner forever
   // for a request that was never going to be made.
-  const isLoading = enabled && isPending;
+  const isLoading = enabled && isScopeReady && isPending;
 
   // Derived, and gated on `isSuccess` rather than on `!isLoading`: the distinction this hook exists to
   // preserve is between "the server told us there is nothing" and "we do not know yet / we failed to

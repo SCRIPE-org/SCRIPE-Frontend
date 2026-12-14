@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { pluginsContainer } from "@modules/plugins/di";
 
 const PAGE_SIZE = 20;
@@ -12,6 +13,7 @@ const PAGE_SIZE = 20;
  */
 export function useLogsViewModel(installationId: string) {
   const { logsRepository } = pluginsContainer;
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const [page, setPage] = useState(1);
   const [sortBy, setSortBy] = useState<string | undefined>(undefined);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
@@ -23,7 +25,7 @@ export function useLogsViewModel(installationId: string) {
   }, []);
 
   const logs = useQuery({
-    queryKey: ["plugins", "logs", installationId, page, sortBy ?? "", sortDirection],
+    queryKey: ["plugins", "logs", installationId, page, sortBy ?? "", sortDirection, tenantScope],
     queryFn: () =>
       logsRepository.getLogs(
         installationId,
@@ -32,7 +34,7 @@ export function useLogsViewModel(installationId: string) {
         sortBy,
         sortBy ? sortDirection : undefined,
       ),
-    enabled: !!installationId,
+    enabled: isScopeReady && !!installationId,
     staleTime: 30_000,
   });
 

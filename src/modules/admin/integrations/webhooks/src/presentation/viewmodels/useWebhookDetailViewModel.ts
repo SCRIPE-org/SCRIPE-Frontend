@@ -12,6 +12,7 @@ import { useState, useCallback } from "react";
 import { integrationsContainer } from "@modules/integrations/di";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useRouter } from "next/navigation";
 import { webhookKeys } from "./useWebhooksViewModel";
@@ -26,6 +27,7 @@ export function useWebhookDetailViewModel(webhookId: string) {
   const { webhookRepository } = integrationsContainer;
   const { t } = useI18n();
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { success, error: toastError } = useEnhancedToast();
   const router = useRouter();
 
@@ -56,14 +58,14 @@ export function useWebhookDetailViewModel(webhookId: string) {
     isLoading,
     error,
   } = useQuery({
-    queryKey: webhookKeys.detail(webhookId),
+    queryKey: [...webhookKeys.detail(webhookId), tenantScope],
     queryFn: () => webhookRepository.getById(webhookId),
-    enabled: !!webhookId,
+    enabled: isScopeReady && !!webhookId,
   });
 
   // Delivery logs (only when on delivery tab or always for count)
   const { data: deliveryLogsData, isLoading: isLoadingDeliveries } = useQuery({
-    queryKey: [...webhookKeys.deliveries(webhookId), deliveryPage, deliveryFilter],
+    queryKey: [...webhookKeys.deliveries(webhookId), deliveryPage, deliveryFilter, tenantScope],
     queryFn: () =>
       webhookRepository.getDeliveryLogs({
         subscriptionId: webhookId,
@@ -71,26 +73,26 @@ export function useWebhookDetailViewModel(webhookId: string) {
         pageSize: deliveryPageSize,
         isSuccess: deliveryFilter === "all" ? undefined : deliveryFilter === "success",
       }),
-    enabled: !!webhookId,
+    enabled: isScopeReady && !!webhookId,
   });
 
   // Analytics (lazy, fetched when analytics tab is active)
   const { data: analytics, isLoading: isLoadingAnalytics } = useQuery({
-    queryKey: [...webhookKeys.detail(webhookId), "analytics"],
+    queryKey: [...webhookKeys.detail(webhookId), "analytics", tenantScope],
     queryFn: () => webhookRepository.getAnalytics(webhookId, 30),
-    enabled: !!webhookId && activeTab === "analytics",
+    enabled: isScopeReady && !!webhookId && activeTab === "analytics",
   });
 
   // Dead letters (lazy, fetched when DLQ tab is active)
   const { data: deadLettersData, isLoading: isLoadingDeadLetters } = useQuery({
-    queryKey: [...webhookKeys.detail(webhookId), "dead-letters", dlqPage],
+    queryKey: [...webhookKeys.detail(webhookId), "dead-letters", dlqPage, tenantScope],
     queryFn: () =>
       webhookRepository.getDeadLetters({
         subscriptionId: webhookId,
         page: dlqPage,
         pageSize: dlqPageSize,
       }),
-    enabled: !!webhookId && activeTab === "dead-letters",
+    enabled: isScopeReady && !!webhookId && activeTab === "dead-letters",
   });
 
   // ============ Mutations ============

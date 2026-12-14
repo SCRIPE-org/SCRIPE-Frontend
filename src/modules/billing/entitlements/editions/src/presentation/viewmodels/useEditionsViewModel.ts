@@ -5,6 +5,7 @@
 
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
 import { useQuery } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import type { Edition } from "../../domain/entities/Edition";
 import type {
@@ -24,12 +25,14 @@ export function useEditionsViewModel() {
   const { editionRepository } = entitlementsContainer;
   const router = useRouter();
   const { t } = useI18n();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   // M-10: Fetch ALL editions for dropdown selects (fallback, assign, etc.)
   // This ensures the dropdown is not limited to the current paginated page.
   const { data: allEditionsData, error: allEditionsQueryError } = useQuery({
-    queryKey: ["entitlements", "editions", "all-for-select"],
+    queryKey: ["entitlements", "editions", "all-for-select", tenantScope],
     queryFn: () => editionRepository.getAll({ page: 1, pageSize: 100 }),
+    enabled: isScopeReady,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
   const allEditionsForSelect = allEditionsData?.items ?? [];
