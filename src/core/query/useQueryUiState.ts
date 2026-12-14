@@ -15,6 +15,7 @@ import {
   hasScopeTrackerChanged,
   type ScopeTransitionTracker,
 } from "./queryScopeTransition";
+import { doesQueryKeyIdentifyScope } from "./queryUiStateHelpers";
 import type {
   QueryUiStateSource,
   ResolvedQueryUiState,
@@ -64,6 +65,7 @@ export function useQueryUiState<TData = unknown, TError = unknown>(
     isStale,
     dataUpdatedAt,
     errorUpdatedAt,
+    queryKey: sourceQueryKey,
   } = query;
 
   const {
@@ -71,6 +73,8 @@ export function useQueryUiState<TData = unknown, TError = unknown>(
     isContextReady = true,
     scopeKey,
     dataScopeKey,
+    queryKey: optionQueryKey,
+    extractScopeKey,
     isScopeSwitching,
     isDenied,
     isEmpty,
@@ -84,6 +88,11 @@ export function useQueryUiState<TData = unknown, TError = unknown>(
     getServerOnlineSnapshot,
   );
   const resolvedOffline = explicitOffline ?? !isOnline;
+  const resolvedQueryKey = optionQueryKey ?? sourceQueryKey;
+  const isQueryKeyScopeBound =
+    resolvedQueryKey !== undefined && scopeKey !== undefined
+      ? doesQueryKeyIdentifyScope(resolvedQueryKey, scopeKey, extractScopeKey)
+      : undefined;
 
   const [tracker, setTracker] = useState<ScopeTransitionTracker>(INITIAL_SCOPE_TRACKER);
 
@@ -101,6 +110,8 @@ export function useQueryUiState<TData = unknown, TError = unknown>(
     isPlaceholderData: Boolean(isPlaceholderData),
     dataUpdatedAt,
     errorUpdatedAt,
+    isQueryKeyScopeBound,
+    explicitDataScopeKey: dataScopeKey,
   });
 
   if (hasScopeTrackerChanged(tracker, nextTracker)) {
@@ -108,7 +119,9 @@ export function useQueryUiState<TData = unknown, TError = unknown>(
   }
 
   const effectiveScopeSwitching = Boolean(isScopeSwitching) || trackerSwitching;
-  const effectiveDataScopeKey = dataScopeKey ?? inferredDataScopeKey;
+  // Unscoped/mismatched cache keys cannot be unlocked via a caller-asserted `dataScopeKey`.
+  const effectiveDataScopeKey =
+    isQueryKeyScopeBound === false ? inferredDataScopeKey : (dataScopeKey ?? inferredDataScopeKey);
 
   return useMemo(
     () =>

@@ -6,6 +6,8 @@
  * without infinite re-renders or single-frame stale leaks.
  */
 
+import { areQueryValuesEquivalent } from "./queryUiStateHelpers";
+
 /**
  * Persisted transition snapshot across renders for active security-scope fencing.
  */
@@ -61,6 +63,15 @@ export interface ScopeTrackerSnapshot {
   dataUpdatedAt: number | undefined;
   /** Positive epoch timestamp when `error` resolved. */
   errorUpdatedAt: number | undefined;
+  /**
+   * Optional cache-key provenance classification:
+   * - `true` when the cache key explicitly identifies `scopeKey`
+   * - `false` when the cache key is present and does NOT identify `scopeKey`
+   * - `undefined` when no cache key was provided by the caller
+   */
+  isQueryKeyScopeBound?: boolean;
+  /** Optional caller-asserted owner scope (`dataScopeKey`), ignored when cache key is unbound. */
+  explicitDataScopeKey?: string | null;
 }
 
 /**
@@ -79,33 +90,107 @@ function normalizePositiveTimestamp(value: number | undefined): number | undefin
   return typeof value === "number" && value > 0 ? value : undefined;
 }
 
+function resolveActivePendingFlag(
+  prev: ScopeTransitionTracker,
+  snap: ScopeTrackerSnapshot,
+  activeScopeChanged: boolean,
+  requireEnabled = false,
+): boolean {
+  const isPending = snap.status === "pending" && (!requireEnabled || snap.enabled);
+  return activeScopeChanged ? isPending : prev.sawUnsettledInActiveScope || isPending;
+}
+
+function buildDisabledEvaluation(
+  prev: ScopeTransitionTracker,
+  scopeKey: string | null,
+): ScopeTrackerEvaluation {
+  return {
+    nextTracker: {
+      ...prev,
+      activeScopeKey: scopeKey,
+      sawUnsettledInActiveScope: false,
+    },
+    switching: false,
+    dataScopeKey: undefined,
+  };
+}
+
+function buildSettledEvaluation(
+  prev: ScopeTransitionTracker,
+  snap: ScopeTrackerSnapshot,
+  dataTs: number | undefined,
+  errorTs: number | undefined,
+  preservePrevTimestamps: boolean,
+): ScopeTrackerEvaluation {
+  return {
+    nextTracker: {
+      activeScopeKey: snap.scopeKey,
+      settledScopeKey: snap.scopeKey,
+      settledData: snap.data,
+      settledError: snap.error,
+      settledDataUpdatedAt:
+        snap.status === "success"
+          ? dataTs
+          : (dataTs ?? (preservePrevTimestamps ? prev.settledDataUpdatedAt : undefined)),
+      settledErrorUpdatedAt:
+        snap.status === "error"
+          ? errorTs
+          : (errorTs ?? (preservePrevTimestamps ? prev.settledErrorUpdatedAt : undefined)),
+      sawUnsettledInActiveScope: false,
+    },
+    switching: false,
+    dataScopeKey: snap.scopeKey,
+  };
+}
+
 /**
- * Compares primitive scope-transition fields while excluding object identities so
- * un-memoized inline mock payloads can never trigger infinite re-render loops.
+ * Compares scope-transition fields and same-scope settled values cleanly while ignoring
+ * pure reference churn on structurally identical unstable inline mock payloads.
  */
 export function hasScopeTrackerChanged(
   prev: ScopeTransitionTracker,
   next: ScopeTransitionTracker,
 ): boolean {
-  return (
+  if (
     next.activeScopeKey !== prev.activeScopeKey ||
     next.settledScopeKey !== prev.settledScopeKey ||
     next.settledDataUpdatedAt !== prev.settledDataUpdatedAt ||
     next.settledErrorUpdatedAt !== prev.settledErrorUpdatedAt ||
     next.sawUnsettledInActiveScope !== prev.sawUnsettledInActiveScope
-  );
+  ) {
+    return true;
+  }
+
+  if (next.settledScopeKey !== undefined) {
+    return (
+      !areQueryValuesEquivalent(prev.settledData, next.settledData) ||
+      !areQueryValuesEquivalent(prev.settledError, next.settledError)
+    );
+  }
+
+  return false;
 }
 
 /**
  * Evaluates scope transitions cleanly during render and fences leaked cache snapshots
- * from a previous settled scope until the newly selected scope settles cleanly.
+ * from a previous settled scope until the newly selected scope settles with verified ownership.
  */
 export function computeNextScopeTracker(
   prev: ScopeTransitionTracker,
   snap: ScopeTrackerSnapshot,
 ): ScopeTrackerEvaluation {
   if (!snap.isContextReady) {
-    return { nextTracker: INITIAL_SCOPE_TRACKER, switching: false, dataScopeKey: undefined };
+    // Preserve prior settled ownership across context-readiness resets so surviving cache
+    // cannot be falsely attributed to a different scope when readiness returns.
+    return {
+      nextTracker: {
+        ...prev,
+        activeScopeKey: undefined,
+        sawUnsettledInActiveScope: false,
+      },
+      switching: false,
+      dataScopeKey: undefined,
+    };
   }
 
   if (snap.scopeKey === undefined) {
@@ -118,33 +203,33 @@ export function computeNextScopeTracker(
     (snap.status === "success" || snap.status === "error") && !snap.isPlaceholderData;
   const hasPriorSettledScope = prev.settledScopeKey !== undefined;
   const scopeMatchesSettled = hasPriorSettledScope && prev.settledScopeKey === snap.scopeKey;
+  const activeScopeChanged = snap.scopeKey !== prev.activeScopeKey;
+
+  // Provably unscoped or mismatching cache keys must never be promoted or unlocked via `dataScopeKey`.
+  if (snap.isQueryKeyScopeBound === false) {
+    if (!snap.enabled) {
+      return buildDisabledEvaluation(prev, snap.scopeKey);
+    }
+    return {
+      nextTracker: {
+        ...prev,
+        activeScopeKey: snap.scopeKey,
+        sawUnsettledInActiveScope: resolveActivePendingFlag(prev, snap, activeScopeChanged),
+      },
+      switching: true,
+      dataScopeKey: prev.settledScopeKey,
+    };
+  }
 
   if (!hasPriorSettledScope || scopeMatchesSettled) {
     if (hasSettledOutcome) {
-      return {
-        nextTracker: {
-          activeScopeKey: snap.scopeKey,
-          settledScopeKey: snap.scopeKey,
-          settledData: snap.data,
-          settledError: snap.error,
-          settledDataUpdatedAt: dataTs ?? prev.settledDataUpdatedAt,
-          settledErrorUpdatedAt: errorTs ?? prev.settledErrorUpdatedAt,
-          sawUnsettledInActiveScope: false,
-        },
-        switching: false,
-        dataScopeKey: snap.scopeKey,
-      };
+      return buildSettledEvaluation(prev, snap, dataTs, errorTs, true);
     }
-
     return {
       nextTracker: {
+        ...prev,
         activeScopeKey: snap.scopeKey,
-        settledScopeKey: prev.settledScopeKey,
-        settledData: prev.settledData,
-        settledError: prev.settledError,
-        settledDataUpdatedAt: prev.settledDataUpdatedAt,
-        settledErrorUpdatedAt: prev.settledErrorUpdatedAt,
-        sawUnsettledInActiveScope: prev.sawUnsettledInActiveScope || snap.status === "pending",
+        sawUnsettledInActiveScope: resolveActivePendingFlag(prev, snap, activeScopeChanged, true),
       },
       switching: false,
       dataScopeKey: snap.isPlaceholderData ? prev.settledScopeKey : snap.scopeKey,
@@ -153,56 +238,58 @@ export function computeNextScopeTracker(
 
   // Scope changed away from a previously settled scope (`prev.settledScopeKey !== snap.scopeKey`).
   if (!snap.enabled) {
+    return buildDisabledEvaluation(prev, snap.scopeKey);
+  }
+
+  if (snap.isQueryKeyScopeBound === true) {
+    if (hasSettledOutcome) {
+      return buildSettledEvaluation(prev, snap, dataTs, errorTs, false);
+    }
     return {
       nextTracker: {
         ...prev,
         activeScopeKey: snap.scopeKey,
-        sawUnsettledInActiveScope: false,
+        sawUnsettledInActiveScope: resolveActivePendingFlag(prev, snap, activeScopeChanged),
       },
-      switching: false,
-      dataScopeKey: undefined,
+      switching: true,
+      dataScopeKey: snap.isPlaceholderData ? prev.settledScopeKey : undefined,
     };
   }
 
-  const activeScopeChanged = snap.scopeKey !== prev.activeScopeKey;
-  const sameDataRefAndTimestamp =
+  const allowExplicitEmptyWithoutKey =
+    snap.status === "success" &&
+    !snap.isPlaceholderData &&
+    snap.data === null &&
+    snap.explicitDataScopeKey === snap.scopeKey;
+  const sameDataRefOrEquiv =
     snap.data !== undefined &&
-    Object.is(snap.data, prev.settledData) &&
-    dataTs === prev.settledDataUpdatedAt;
-  const sameErrorRefAndTimestamp =
+    !allowExplicitEmptyWithoutKey &&
+    dataTs === prev.settledDataUpdatedAt &&
+    (Object.is(snap.data, prev.settledData) ||
+      (dataTs === undefined &&
+        prev.settledDataUpdatedAt === undefined &&
+        areQueryValuesEquivalent(snap.data, prev.settledData)));
+  const sameErrorRefOrEquiv =
     snap.status === "error" &&
     snap.error !== null &&
-    Object.is(snap.error, prev.settledError) &&
-    errorTs === prev.settledErrorUpdatedAt;
+    errorTs === prev.settledErrorUpdatedAt &&
+    (Object.is(snap.error, prev.settledError) ||
+      (errorTs === undefined &&
+        prev.settledErrorUpdatedAt === undefined &&
+        areQueryValuesEquivalent(snap.error, prev.settledError)));
   const observedPendingInNewScope = !activeScopeChanged && prev.sawUnsettledInActiveScope;
   const looksLikeLeakedPreviousCache =
-    !observedPendingInNewScope && (sameDataRefAndTimestamp || sameErrorRefAndTimestamp);
+    !observedPendingInNewScope && (sameDataRefOrEquiv || sameErrorRefOrEquiv);
 
   if (hasSettledOutcome && !looksLikeLeakedPreviousCache) {
-    return {
-      nextTracker: {
-        activeScopeKey: snap.scopeKey,
-        settledScopeKey: snap.scopeKey,
-        settledData: snap.data,
-        settledError: snap.error,
-        settledDataUpdatedAt: dataTs,
-        settledErrorUpdatedAt: errorTs,
-        sawUnsettledInActiveScope: false,
-      },
-      switching: false,
-      dataScopeKey: snap.scopeKey,
-    };
+    return buildSettledEvaluation(prev, snap, dataTs, errorTs, false);
   }
 
   return {
     nextTracker: {
+      ...prev,
       activeScopeKey: snap.scopeKey,
-      settledScopeKey: prev.settledScopeKey,
-      settledData: prev.settledData,
-      settledError: prev.settledError,
-      settledDataUpdatedAt: prev.settledDataUpdatedAt,
-      settledErrorUpdatedAt: prev.settledErrorUpdatedAt,
-      sawUnsettledInActiveScope: prev.sawUnsettledInActiveScope || snap.status === "pending",
+      sawUnsettledInActiveScope: resolveActivePendingFlag(prev, snap, activeScopeChanged),
     },
     switching: true,
     dataScopeKey:
