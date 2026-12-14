@@ -312,13 +312,19 @@ export function useAdminSettingsSync() {
     const handleSettingsChanged = (e: Event) => {
       const customEvent = e as CustomEvent<{
         changedField?: string | null;
+        changedFields?: string[];
         source?: string;
       }>;
-      const changedField = customEvent.detail?.changedField;
+      const changedFields =
+        customEvent.detail?.changedFields && customEvent.detail.changedFields.length > 0
+          ? customEvent.detail.changedFields
+          : customEvent.detail?.changedField
+            ? [customEvent.detail.changedField]
+            : [];
       const source = customEvent.detail?.source;
 
       // Ignore synthetic/non-user or fieldless hydration events
-      if (!changedField || (source !== undefined && source !== "user")) return;
+      if (changedFields.length === 0 || (source !== undefined && source !== "user")) return;
 
       // Never overwrite user/admin settings server-side during an active impersonation session
       if (typeof window !== "undefined") {
@@ -331,8 +337,10 @@ export function useAdminSettingsSync() {
         }
       }
 
-      // Track which field changed (for 409 field-level merge)
-      changedFieldsSinceLastSync.current.add(changedField);
+      // Track all changed setting keys (including reset/import operations) for 409 merge
+      for (const field of changedFields) {
+        changedFieldsSinceLastSync.current.add(field);
+      }
 
       // Read the latest settings from localStorage (written by SettingsProvider)
       const currentSettings = localStorage.getItem(STORAGE_KEYS.DASHBOARD_SETTINGS);

@@ -85,10 +85,19 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   // Mount hydration, reload, logout, and external server-sync events NEVER
   // increment this counter, eliminating race conditions where queueMicrotask
   // cleared isMergingRef before React 19 committed effects.
+  function isAllowedSettingPath(key: string, allowedPaths: string[] | null | undefined): boolean {
+    if (!allowedPaths || allowedPaths.length === 0) return true;
+    if (allowedPaths.includes(key)) return true;
+    // Mirror merge-engine.ts:290 satellite-field exception so selecting a preset
+    // when only colorTheme is whitelisted also permits colorThemeCustomized.
+    return key === "colorThemeCustomized" && allowedPaths.includes("colorTheme");
+  }
+
   const [userMutation, setUserMutation] = useState<{
     seq: number;
     changedField: string | null;
-  }>({ seq: 0, changedField: null });
+    changedFields: string[];
+  }>({ seq: 0, changedField: null, changedFields: [] });
   const lastPersistedSeqRef = useRef(0);
   const wasAuthenticatedRef = useRef(isAuthenticated);
 
@@ -163,7 +172,11 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     // M11: Include which specific field changed — used by useAdminSettingsSync for 409 merge
     window.dispatchEvent(
       new CustomEvent("settings-changed", {
-        detail: { changedField: userMutation.changedField, source: "user" },
+        detail: {
+          changedField: userMutation.changedField,
+          changedFields: userMutation.changedFields,
+          source: "user",
+        },
       }),
     );
   }, [userMutation, settings, isHydrated, isAuthenticated, autoSave]);
@@ -180,11 +193,16 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     <K extends keyof Settings>(key: K, value: Settings[K]) => {
       const { allowAdminOverride, allowedPaths } = overrideControl;
       if (!allowAdminOverride) return;
-      if (allowedPaths && allowedPaths.length > 0 && !allowedPaths.includes(key as string)) {
+      const fieldKey = String(key);
+      if (!isAllowedSettingPath(fieldKey, allowedPaths)) {
         return;
       }
       setSettings((prev) => ({ ...prev, [key]: value }));
-      setUserMutation((prev) => ({ seq: prev.seq + 1, changedField: String(key) }));
+      setUserMutation((prev) => ({
+        seq: prev.seq + 1,
+        changedField: fieldKey,
+        changedFields: [fieldKey],
+      }));
     },
     [overrideControl],
   );
@@ -194,20 +212,27 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const resetSettings = useCallback(() => {
     const { allowAdminOverride, allowedPaths } = overrideControl;
     if (!allowAdminOverride) return;
+    const resetKeys = Object.keys(defaultSettings).filter((key) =>
+      isAllowedSettingPath(key, allowedPaths),
+    );
+    if (resetKeys.length === 0) return;
     setSettings((prev) => {
-      const reset = { ...defaultSettings };
       if (allowedPaths && allowedPaths.length > 0) {
         const result = { ...prev };
-        for (const path of allowedPaths) {
-          if (path in reset) {
-            (result as Record<string, unknown>)[path] = (reset as Record<string, unknown>)[path];
-          }
+        for (const path of resetKeys) {
+          (result as unknown as Record<string, unknown>)[path] = (
+            defaultSettings as unknown as Record<string, unknown>
+          )[path];
         }
         return result;
       }
-      return reset;
+      return { ...defaultSettings };
     });
-    setUserMutation((prev) => ({ seq: prev.seq + 1, changedField: "reset" }));
+    setUserMutation((prev) => ({
+      seq: prev.seq + 1,
+      changedField: resetKeys[0] ?? null,
+      changedFields: resetKeys,
+    }));
   }, [overrideControl]);
 
   const exportSettings = useCallback(() => {
@@ -221,14 +246,24 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return false;
         const { allowAdminOverride, allowedPaths } = overrideControl;
         if (!allowAdminOverride) return false;
+        const permittedDefaultEntries = Object.entries(defaultSettings).filter(([k]) =>
+          isAllowedSettingPath(k, allowedPaths),
+        );
         const safeEntries = Object.entries(parsed).filter(
-          ([k]) =>
-            k in defaultSettings &&
-            (!allowedPaths || allowedPaths.length === 0 || allowedPaths.includes(k)),
+          ([k]) => k in defaultSettings && isAllowedSettingPath(k, allowedPaths),
         );
         const filtered = Object.fromEntries(safeEntries);
-        setSettings((prev) => ({ ...prev, ...defaultSettings, ...filtered }));
-        setUserMutation((prev) => ({ seq: prev.seq + 1, changedField: "import" }));
+        const permittedKeys = permittedDefaultEntries.map(([k]) => k);
+        setSettings((prev) => ({
+          ...prev,
+          ...Object.fromEntries(permittedDefaultEntries),
+          ...filtered,
+        }));
+        setUserMutation((prev) => ({
+          seq: prev.seq + 1,
+          changedField: safeEntries[0]?.[0] ?? permittedKeys[0] ?? null,
+          changedFields: permittedKeys,
+        }));
         return true;
       } catch {
         return false;

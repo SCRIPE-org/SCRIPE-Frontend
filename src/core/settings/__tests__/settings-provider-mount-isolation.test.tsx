@@ -122,8 +122,8 @@ describe("SettingsProvider mount, hydration, and reload PUT isolation", () => {
     window.removeEventListener("settings-changed", settingsChangedSpy);
   });
 
-  it("persists and emits settings-changed strictly on explicit user mutations when unlocked", async () => {
-    const events: Array<{ changedField?: string; source?: string }> = [];
+  it("persists and emits real changed settings keys on explicit update, import, and reset when unlocked", async () => {
+    const events: Array<{ changedField?: string; changedFields?: string[]; source?: string }> = [];
     const listener = (e: Event) => {
       events.push((e as CustomEvent).detail);
     };
@@ -144,23 +144,78 @@ describe("SettingsProvider mount, hydration, and reload PUT isolation", () => {
       getByText("set-dark").click();
     });
     expect(getByTestId("theme")).toHaveTextContent("rose");
-    expect(events).toEqual([{ changedField: "colorTheme", source: "user" }]);
+    expect(events).toEqual([
+      { changedField: "colorTheme", changedFields: ["colorTheme"], source: "user" },
+    ]);
 
     await act(async () => {
       getByText("import-light").click();
     });
-    expect(events).toEqual([
-      { changedField: "colorTheme", source: "user" },
-      { changedField: "import", source: "user" },
-    ]);
+    expect(events[1]?.changedField).toBe("colorTheme");
+    expect(events[1]?.changedFields).toContain("colorTheme");
+    expect(events[1]?.changedFields).not.toContain("import");
+    expect(events[1]?.source).toBe("user");
 
     await act(async () => {
       getByText("reset").click();
     });
+    expect(events[2]?.changedFields).toContain("colorTheme");
+    expect(events[2]?.changedFields).not.toContain("reset");
+    expect(events[2]?.source).toBe("user");
+
+    window.removeEventListener("settings-changed", listener);
+  });
+
+  it("allows satellite colorThemeCustomized when only colorTheme is in _allowedAdminPaths", async () => {
+    storageBacking.set(
+      STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
+      JSON.stringify({
+        _allowAdminOverride: true,
+        _allowedAdminPaths: ["colorTheme"],
+        colorTheme: "lime",
+        colorThemeCustomized: false,
+      }),
+    );
+    const events: Array<{ changedField?: string; changedFields?: string[]; source?: string }> = [];
+    const listener = (e: Event) => {
+      events.push((e as CustomEvent).detail);
+    };
+    window.addEventListener("settings-changed", listener);
+
+    function SatelliteHarness() {
+      const { colorThemeCustomized, setColorThemeCustomized, _hasHydrated } =
+        useSettings() as ReturnType<typeof useSettings> & { _hasHydrated?: boolean };
+      return (
+        <div>
+          <span data-testid="hydrated">{String(_hasHydrated ?? true)}</span>
+          <span data-testid="customized">{String(colorThemeCustomized)}</span>
+          <button type="button" onClick={() => setColorThemeCustomized(true)}>
+            mark-customized
+          </button>
+        </div>
+      );
+    }
+
+    const { getByTestId, getByText } = render(
+      <SettingsProvider>
+        <SatelliteHarness />
+      </SettingsProvider>,
+    );
+
+    await waitFor(() => {
+      expect(getByTestId("hydrated")).toHaveTextContent("true");
+    });
+
+    await act(async () => {
+      getByText("mark-customized").click();
+    });
+    expect(getByTestId("customized")).toHaveTextContent("true");
     expect(events).toEqual([
-      { changedField: "colorTheme", source: "user" },
-      { changedField: "import", source: "user" },
-      { changedField: "reset", source: "user" },
+      {
+        changedField: "colorThemeCustomized",
+        changedFields: ["colorThemeCustomized"],
+        source: "user",
+      },
     ]);
 
     window.removeEventListener("settings-changed", listener);
