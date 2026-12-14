@@ -15,25 +15,59 @@ import {
   getRegisteredAuthServices,
   type CoreAuthServices,
 } from "@core/services/auth-container-registry";
+import type { IAuthRepository } from "@modules/auth/core/domain/interfaces/IAuthRepository";
+import type { IAuthService } from "@modules/auth/core/domain/interfaces/IAuthService";
+import type {
+  IAccountSetupRepository,
+  IPasswordResetRepository,
+  ISsoRepository,
+  ITenantResolutionRepository,
+} from "@modules/auth/core/domain/interfaces";
 
 let deferredAuthServicesPromise: Promise<CoreAuthServices> | null = null;
 
 function loadAuthServicesAsync(): Promise<CoreAuthServices> {
   if (!deferredAuthServicesPromise) {
-    deferredAuthServicesPromise = import("@modules/auth/di").then((m) => m.getAuthContainer());
+    deferredAuthServicesPromise = import("@modules/auth/di")
+      .then((m) => m.getAuthContainer())
+      .catch((err: unknown) => {
+        deferredAuthServicesPromise = null;
+        throw err;
+      });
   }
   return deferredAuthServicesPromise;
 }
 
+const SYNC_FALSE_AUTH_METHODS = new Set<PropertyKey>(["hasToken", "isAuthenticated"]);
+const SYNC_VOID_AUTH_METHODS = new Set<PropertyKey>([
+  "clearTokens",
+  "clearSessionOnLoginMount",
+  "clearNavigationCaches",
+]);
+
 function createDeferredAuthProxy<T extends object>(key: keyof CoreAuthServices): T {
   return new Proxy({} as T, {
     get(_target, prop) {
+      if (typeof prop === "symbol" || prop === "then" || prop === "catch" || prop === "finally") {
+        return undefined;
+      }
+
       const registered = getRegisteredAuthServices();
       if (registered) {
         const service = registered[key] as unknown as Record<PropertyKey, unknown>;
         const value = service[prop];
         return typeof value === "function" ? value.bind(service) : value;
       }
+
+      if (key === "authRepository") {
+        if (SYNC_FALSE_AUTH_METHODS.has(prop)) {
+          return () => false;
+        }
+        if (SYNC_VOID_AUTH_METHODS.has(prop)) {
+          return () => undefined;
+        }
+      }
+
       return (...args: unknown[]) =>
         loadAuthServicesAsync().then((loaded) => {
           const service = loaded[key] as unknown as Record<
@@ -49,7 +83,7 @@ function createDeferredAuthProxy<T extends object>(key: keyof CoreAuthServices):
 function getAuthContainer(): CoreAuthServices {
   const registered = getRegisteredAuthServices();
   if (registered) return registered;
-  void loadAuthServicesAsync();
+  void loadAuthServicesAsync().catch(() => undefined);
   return {
     authService: createDeferredAuthProxy("authService"),
     authRepository: createDeferredAuthProxy("authRepository"),
@@ -59,14 +93,6 @@ function getAuthContainer(): CoreAuthServices {
     accountSetupRepository: createDeferredAuthProxy("accountSetupRepository"),
   };
 }
-import type { IAuthRepository } from "@modules/auth/core/domain/interfaces/IAuthRepository";
-import type { IAuthService } from "@modules/auth/core/domain/interfaces/IAuthService";
-import type {
-  IAccountSetupRepository,
-  IPasswordResetRepository,
-  ISsoRepository,
-  ITenantResolutionRepository,
-} from "@modules/auth/core/domain/interfaces";
 
 /**
  * Services Interface
