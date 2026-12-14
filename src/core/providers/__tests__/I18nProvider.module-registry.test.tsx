@@ -6,6 +6,8 @@ import { I18nProvider, useI18n } from "../i18n-provider";
 import { allModulesEn, allModulesAr } from "@core/locales/module-registry";
 import { en as teamsEn, ar as teamsAr } from "@modules/organization-core/teams/locales";
 
+const RUNTIME_TEAMS_TITLE_KEY = ["runtimeTeamsTest", "title"].join(".");
+
 function ReactiveMemoConsumer({
   onReady,
 }: {
@@ -14,7 +16,7 @@ function ReactiveMemoConsumer({
   const { t, registerBothLanguages } = useI18n();
   onReady(registerBothLanguages);
 
-  const columnsLabel = useMemo(() => t("runtimeTeamsTest.title"), [t]);
+  const columnsLabel = useMemo(() => t(RUNTIME_TEAMS_TITLE_KEY), [t]);
   return <span data-testid="reactive-label">{columnsLabel}</span>;
 }
 
@@ -47,7 +49,7 @@ describe("I18nProvider dictVersion reactivity & module-registry organization/tea
       </I18nProvider>,
     );
 
-    expect(screen.getByTestId("reactive-label")).toHaveTextContent("runtimeTeamsTest.title");
+    expect(screen.getByTestId("reactive-label")).toHaveTextContent(RUNTIME_TEAMS_TITLE_KEY);
 
     act(() => {
       registerFn(
