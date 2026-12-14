@@ -2,11 +2,11 @@
 
 import { Badge } from "@core/ui/badge";
 import { cn } from "@core/common/utils";
-import styles from "../styles/skeleton-bakeoff.module.css";
 import {
   useSkeletonBakeoffViewModel,
   type BakeoffInitialParams,
 } from "../viewmodels/useSkeletonBakeoffViewModel";
+import { getPreviewPortalThemeClassName } from "../components/BakeoffSkeletonAdapters";
 import { BakeoffComparisonMatrix } from "../components/BakeoffComparisonMatrix";
 import { BakeoffControlToolbar } from "../components/BakeoffControlToolbar";
 import { SurfaceCrmKanbanBoard } from "../components/SurfaceCrmKanbanBoard";
@@ -39,10 +39,7 @@ export function SkeletonBakeoffView({ initial }: SkeletonBakeoffViewProps) {
       data-poc-reduced-motion={vm.reducedMotion ? "true" : "false"}
       className={cn(
         "min-h-screen bg-nx-ground px-4 py-6 text-nx-ink sm:px-8",
-        styles.harnessRoot,
-        vm.contender === "b" && styles.candBScope,
-        vm.themeOverride === "light" && styles.pocThemeLight,
-        vm.themeOverride === "dark" && cn("dark", styles.pocThemeDark),
+        getPreviewPortalThemeClassName(vm.themeOverride, vm.contender),
       )}
     >
       <div className="mx-auto min-w-0 max-w-[1440px] space-y-5">
@@ -71,6 +68,7 @@ export function SkeletonBakeoffView({ initial }: SkeletonBakeoffViewProps) {
           density={vm.density}
           onDensityChange={vm.setDensity}
           activeTheme={vm.activeTheme}
+          themeOverride={vm.themeOverride}
           onToggleTheme={vm.handleToggleTheme}
           direction={vm.direction}
           onToggleDirection={vm.handleToggleDirection}
@@ -141,6 +139,7 @@ export function SkeletonBakeoffView({ initial }: SkeletonBakeoffViewProps) {
               direction={vm.direction}
               language={vm.language}
               reducedMotion={vm.reducedMotion}
+              themeOverride={vm.themeOverride}
               onRetry={vm.simulateLoadTransition}
               tb={vm.tb}
             />

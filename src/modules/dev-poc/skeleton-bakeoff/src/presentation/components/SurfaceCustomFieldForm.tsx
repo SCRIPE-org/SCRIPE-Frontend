@@ -9,7 +9,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@core/ui/switch";
 import { Textarea } from "@core/ui/textarea";
 import { pickFixtureText } from "../fixtures/deterministic-fixtures";
-import { BakeoffSkeleton, BakeoffStateFrame, LoadingRegion } from "./BakeoffSkeletonAdapters";
+import {
+  BakeoffSkeleton,
+  BakeoffStateFrame,
+  LoadingRegion,
+  getPreviewPortalThemeClassName,
+} from "./BakeoffSkeletonAdapters";
 import type { BakeoffContenderId, BakeoffLifecycleState } from "../types/bakeoff-types";
 
 /** Props for Surface 5 (Custom-Field Dynamic Form). */
@@ -19,6 +24,7 @@ export interface SurfaceCustomFieldFormProps {
   direction: "ltr" | "rtl";
   language: Language;
   reducedMotion: boolean;
+  themeOverride?: "light" | "dark" | null;
   onRetry: () => void;
   tb: (key: string) => string;
 }
@@ -33,6 +39,7 @@ export function SurfaceCustomFieldForm({
   direction,
   language,
   reducedMotion,
+  themeOverride = null,
   onRetry,
   tb,
 }: SurfaceCustomFieldFormProps) {
@@ -111,7 +118,7 @@ export function SurfaceCustomFieldForm({
                       <SelectTrigger id="poc-package-tier">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className={getPreviewPortalThemeClassName(themeOverride)}>
                         <SelectItem value="enterprise">
                           {pickFixtureText("Sports Enterprise", "باقة المؤسسات", language)}
                         </SelectItem>

@@ -3,11 +3,27 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cn } from "@core/common/utils";
+import { Button } from "@core/ui/button";
 import { EmptyState } from "@core/ui/empty-state";
-import { ErrorMessage } from "@core/ui/error-message";
-import { Inbox } from "lucide-react";
+import { AlertCircle, Inbox, RefreshCw } from "lucide-react";
 import styles from "../styles/skeleton-bakeoff.module.css";
 import type { BakeoffContenderId, BakeoffLifecycleState } from "../types/bakeoff-types";
+
+/**
+ * Returns preview-scoped theme and contender CSS module classes so Radix portals
+ * (SelectContent / SheetContent) follow PoC Light/Dark overrides without global provider mutations.
+ */
+export function getPreviewPortalThemeClassName(
+  themeOverride?: "light" | "dark" | null,
+  contender?: BakeoffContenderId,
+): string {
+  return cn(
+    styles.harnessRoot,
+    contender === "b" && styles.candBScope,
+    themeOverride === "light" && styles.pocThemeLight,
+    themeOverride === "dark" && cn("dark", styles.pocThemeDark),
+  );
+}
 
 const SHAPE_CLASSES = {
   block: "rounded-nx-md",
@@ -251,7 +267,24 @@ export function BakeoffStateFrame({
   if (state === "error") {
     return (
       <div className="py-6" data-retry-label={retryLabel}>
-        <ErrorMessage size="sm" message={errorTitle} onRetry={onRetry} />
+        <div
+          role="alert"
+          className="flex flex-col items-center justify-center px-6 py-6 text-center"
+        >
+          <div
+            className="grid h-9 w-9 place-items-center rounded-nx-md border border-destructive/30 bg-destructive/10 text-destructive"
+            aria-hidden="true"
+          >
+            <AlertCircle className="h-4 w-4" />
+          </div>
+          <p className="mt-2.5 max-w-[46ch] text-pretty text-sm font-medium leading-snug text-nx-ink">
+            {errorTitle}
+          </p>
+          <Button onClick={onRetry} variant="outline" size="sm" className="mt-3">
+            <RefreshCw className="me-2 h-4 w-4 shrink-0" aria-hidden="true" />
+            {retryLabel}
+          </Button>
+        </div>
       </div>
     );
   }

@@ -161,14 +161,18 @@ describe("Skeleton Bakeoff 7-Surface Harness", () => {
     const drawerCustomTab = within(dialog).getByRole("tab", { name: "Custom Fields" });
     fireEvent.mouseDown(drawerCustomTab);
     fireEvent.click(drawerCustomTab);
-    expect(dialog.textContent).not.toContain("SA-FED-2026-884");
-    expect(dialog.querySelectorAll("[data-poc-skeleton]").length).toBeGreaterThan(0);
+    expect(drawerCustomTab).toHaveAttribute("aria-selected", "true");
+    const customPanel = within(dialog).getByRole("tabpanel", { name: "Custom Fields" });
+    expect(customPanel.textContent).not.toContain("SA-FED-2026-884");
+    expect(customPanel.querySelectorAll("[data-poc-skeleton]").length).toBeGreaterThan(0);
 
     const drawerTimelineTab = within(dialog).getByRole("tab", { name: "Activity Timeline" });
     fireEvent.mouseDown(drawerTimelineTab);
     fireEvent.click(drawerTimelineTab);
-    expect(dialog.textContent).not.toContain("Enterprise SLA verified");
-    expect(dialog.querySelectorAll("[data-poc-skeleton]").length).toBeGreaterThan(0);
+    expect(drawerTimelineTab).toHaveAttribute("aria-selected", "true");
+    const timelinePanel = within(dialog).getByRole("tabpanel", { name: "Activity Timeline" });
+    expect(timelinePanel.textContent).not.toContain("Enterprise SLA verified");
+    expect(timelinePanel.querySelectorAll("[data-poc-skeleton]").length).toBeGreaterThan(0);
 
     // Closing the live drawer returns focus to the external opener button
     fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
@@ -177,7 +181,7 @@ describe("Skeleton Bakeoff 7-Surface Harness", () => {
     });
     expect(openDrawerBtn).toHaveFocus();
 
-    // Switching theme and direction stays isolated inside PoC state without mutating global providers
+    // Switching theme and direction stays isolated inside PoC state & portals without mutating global providers
     fireEvent.click(screen.getByTestId("toggle-theme-btn"));
     fireEvent.click(screen.getByTestId("toggle-dir-btn"));
     rerender(
@@ -191,6 +195,24 @@ describe("Skeleton Bakeoff 7-Surface Harness", () => {
     expect(screen.getByTestId("surface-fls-table").textContent).toContain("جدول العقود");
     expect(mockSetTheme).not.toHaveBeenCalled();
     expect(mockSetLanguage).not.toHaveBeenCalled();
+
+    // Portaled SelectContent inherits preview dark override while opened
+    const surfaceSelect = screen.getByTestId("surface-select");
+    fireEvent.keyDown(surfaceSelect, { key: "ArrowDown" });
+    const listbox = await screen.findByRole("listbox");
+    expect(listbox.closest(".dark")).toBeInTheDocument();
+    fireEvent.keyDown(listbox, { key: "Escape" });
+
+    // Portaled SheetContent follows preview RTL direction (side="end" resolves to left-0)
+    fireEvent.click(screen.getByTestId("open-detail-sheet-btn"));
+    const rtlDialog = await screen.findByRole("dialog");
+    expect(rtlDialog).toHaveAttribute("dir", "rtl");
+    expect(rtlDialog.className).toContain("left-0");
+    expect(rtlDialog.className).not.toContain("right-0");
+    fireEvent.click(within(rtlDialog).getByRole("button", { name: "إغلاق" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
   });
 
   it("exposes accessible labels, propagates drawer empty/error states, cancels pending simulation, and counts nested DOM telemetry", async () => {
@@ -246,6 +268,30 @@ describe("Skeleton Bakeoff 7-Surface Harness", () => {
         expect(screen.getByRole("dialog").textContent).toContain("Failed to load detail drawer");
       });
       errorDrawer.unmount();
+
+      // Error retry label follows preview-local Arabic toggle instead of global i18n
+      const arErrorRender = render(
+        <SkeletonBakeoffView initial={{ contender: "a", surface: "fls-table", state: "error" }} />,
+      );
+      fireEvent.click(screen.getByTestId("toggle-dir-btn"));
+      expect(screen.getByRole("button", { name: "إعادة المحاولة" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument();
+      arErrorRender.unmount();
+
+      // Switching inline detail tabs recounts skeleton DOM nodes via stage observer
+      const tabTelemetryRender = render(
+        <SkeletonBakeoffView
+          initial={{ contender: "a", surface: "detail-sheet", state: "initial_loading" }}
+        />,
+      );
+      expect(screen.getByTestId("telemetry-dom").textContent).toContain("10");
+      const inlineCustomTab = screen.getByRole("tab", { name: "Custom Fields" });
+      fireEvent.mouseDown(inlineCustomTab);
+      fireEvent.click(inlineCustomTab);
+      await waitFor(() => {
+        expect(screen.getByTestId("telemetry-dom").textContent).toContain("6");
+      });
+      tabTelemetryRender.unmount();
     } finally {
       rafSpy.mockRestore();
       cancelRafSpy.mockRestore();

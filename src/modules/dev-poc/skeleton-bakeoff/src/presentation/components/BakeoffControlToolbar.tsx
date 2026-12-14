@@ -4,6 +4,7 @@ import { Button } from "@core/ui/button";
 import { Card, CardContent } from "@core/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { cn } from "@core/common/utils";
+import { getPreviewPortalThemeClassName } from "./BakeoffSkeletonAdapters";
 import type {
   BakeoffContenderId,
   BakeoffDensity,
@@ -22,6 +23,7 @@ export interface BakeoffControlToolbarProps {
   density: BakeoffDensity;
   onDensityChange: (next: BakeoffDensity) => void;
   activeTheme: "light" | "dark";
+  themeOverride?: "light" | "dark" | null;
   onToggleTheme: () => void;
   direction: "ltr" | "rtl";
   onToggleDirection: () => void;
@@ -65,6 +67,7 @@ export function BakeoffControlToolbar({
   density,
   onDensityChange,
   activeTheme,
+  themeOverride = null,
   onToggleTheme,
   direction,
   onToggleDirection,
@@ -73,6 +76,7 @@ export function BakeoffControlToolbar({
   onSimulateLoad,
   tb,
 }: BakeoffControlToolbarProps) {
+  const portalThemeClass = getPreviewPortalThemeClassName(themeOverride);
   return (
     <Card className="border-nx-line bg-nx-surface">
       <CardContent className="space-y-3 p-4">
@@ -159,7 +163,7 @@ export function BakeoffControlToolbar({
               <SelectTrigger data-testid="surface-select" aria-labelledby="poc-surface-label">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className={portalThemeClass}>
                 {SURFACES.map((item) => (
                   <SelectItem key={item.id} value={item.id}>
                     {tb(item.key)}
@@ -181,7 +185,7 @@ export function BakeoffControlToolbar({
               <SelectTrigger data-testid="state-select" aria-labelledby="poc-state-label">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className={portalThemeClass}>
                 {STATES.map((st) => (
                   <SelectItem key={st} value={st}>
                     {tb(`skeletonBakeoff.states.${st}`)}
@@ -203,7 +207,7 @@ export function BakeoffControlToolbar({
               <SelectTrigger data-testid="density-select" aria-labelledby="poc-density-label">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className={portalThemeClass}>
                 {DENSITIES.map((d) => (
                   <SelectItem key={d} value={d}>
                     {tb(

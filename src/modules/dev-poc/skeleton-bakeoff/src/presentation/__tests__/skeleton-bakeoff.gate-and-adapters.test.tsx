@@ -146,8 +146,22 @@ describe("Skeleton Bakeoff Prod-404 Gate & Adapter Primitives", () => {
       ),
       "utf8",
     );
-    expect(cssSource).toMatch(
-      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.candBSkeleton\s*\{[\s\S]*?animation:\s*none\s*!important/,
-    );
+    const reducedMotionBlocks: string[] = [];
+    const mediaRe = /@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)\s*\{/g;
+    for (let m = mediaRe.exec(cssSource); m !== null; m = mediaRe.exec(cssSource)) {
+      let depth = 1;
+      let cursor = mediaRe.lastIndex;
+      while (cursor < cssSource.length && depth > 0) {
+        if (cssSource[cursor] === "{") depth += 1;
+        else if (cssSource[cursor] === "}") depth -= 1;
+        cursor += 1;
+      }
+      reducedMotionBlocks.push(cssSource.slice(m.index, cursor));
+    }
+    expect(
+      reducedMotionBlocks.some((block) =>
+        /\.candBSkeleton\s*\{[^}]*animation:\s*none\s*!important/.test(block),
+      ),
+    ).toBe(true);
   });
 });

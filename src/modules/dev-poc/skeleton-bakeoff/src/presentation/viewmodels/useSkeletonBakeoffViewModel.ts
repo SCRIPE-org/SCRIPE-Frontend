@@ -122,20 +122,50 @@ export function useSkeletonBakeoffViewModel(initial: BakeoffInitialParams = {}) 
   const refreshTelemetry = useCallback(() => {
     const root = surfaceStageRef.current;
     if (!root) return;
-    setTelemetry({
+    const next: BakeoffTelemetrySnapshot = {
       domNodes: countSkeletonDomNodes(root),
       ariaBusyCount: root.querySelectorAll('[aria-busy="true"]').length,
       ariaLiveCount: root.querySelectorAll("[aria-live]").length,
       ariaHiddenCount: root.querySelectorAll('[aria-hidden="true"]').length,
       inertCount: root.querySelectorAll("[inert]").length,
-    });
+    };
+    setTelemetry((prev) =>
+      prev.domNodes === next.domNodes &&
+      prev.ariaBusyCount === next.ariaBusyCount &&
+      prev.ariaLiveCount === next.ariaLiveCount &&
+      prev.ariaHiddenCount === next.ariaHiddenCount &&
+      prev.inertCount === next.inertCount
+        ? prev
+        : next,
+    );
   }, []);
 
   useEffect(() => {
-    const raf = window.requestAnimationFrame(() => {
+    let raf = window.requestAnimationFrame(() => {
       refreshTelemetry();
     });
-    return () => window.cancelAnimationFrame(raf);
+    const stageNode = surfaceStageRef.current;
+    let observer: MutationObserver | null = null;
+
+    if (stageNode && typeof MutationObserver !== "undefined") {
+      observer = new MutationObserver(() => {
+        window.cancelAnimationFrame(raf);
+        raf = window.requestAnimationFrame(() => {
+          refreshTelemetry();
+        });
+      });
+      observer.observe(stageNode, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["data-poc-skeleton", "aria-busy", "aria-live", "aria-hidden", "inert"],
+      });
+    }
+
+    return () => {
+      observer?.disconnect();
+      window.cancelAnimationFrame(raf);
+    };
   }, [contender, surface, lifecycleState, density, reducedMotion, language, refreshTelemetry]);
 
   const handleLifecycleStateChange = useCallback(
