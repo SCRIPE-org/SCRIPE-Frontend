@@ -82,7 +82,11 @@ export function useResourceDetailViewModel(
     tabErrors,
     retryTab,
     refreshLoadedTabs,
-  } = useResourceDetailTabQueries(resourceId, resource?.facilityResourceProfileId, activeTab);
+  } = useResourceDetailTabQueries(
+    resourceId,
+    resource?.id === resourceId ? resource.facilityResourceProfileId : undefined,
+    activeTab,
+  );
   const refreshLoadedTabsRef = useRef(refreshLoadedTabs);
   const activeResourceIdRef = useRef(resourceId);
   const loadEpochRef = useRef(0);
@@ -171,7 +175,9 @@ export function useResourceDetailViewModel(
         if (isLoadStale()) return;
         setFacility(fac);
 
-        await refreshLoadedTabsRef.current(undefined, includeInFlightTabs);
+        if (includeInFlightTabs) {
+          await refreshLoadedTabsRef.current(undefined, true);
+        }
       } catch (err) {
         if (!isLoadStale()) {
           setError(err instanceof Error ? err.message : "Failed to load resource details");

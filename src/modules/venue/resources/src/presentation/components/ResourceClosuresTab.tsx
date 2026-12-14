@@ -95,15 +95,11 @@ export function ResourceClosuresTab({ vm }: Props) {
       </CardHeader>
       <CardContent>
         {vm.tabLoading?.closures ? (
-          <output
-            aria-busy="true"
-            aria-label={t("common.loading", { defaultValue: "Loading" })}
-            className="block space-y-3 py-2"
-            data-testid="closures-tab-loading"
-          >
+          <div aria-busy="true" className="space-y-3 py-2" data-testid="closures-tab-loading">
+            <output className="sr-only">{t("common.loading", { defaultValue: "Loading" })}</output>
             <Skeleton shape="control" className="w-full" />
             <Skeleton shape="text" lines={3} />
-          </output>
+          </div>
         ) : vm.tabErrors?.closures ? (
           <Alert
             variant="destructive"
