@@ -5,7 +5,13 @@ import { useQuery } from "@tanstack/react-query";
 import { qk } from "@core/common/query-keys";
 import { getCrmContainer } from "@modules/crm/di";
 import { useCrmCurrency, useCrmTenantScope, useSafeQueryClient } from "@modules/crm/shared";
-import { OverviewEntity, type CrmOverviewData, type CrmStageKey, type CrmPipelineOverview, type CrmStageSummary, } from "../../domain/entities/OverviewEntity";
+import {
+  OverviewEntity,
+  type CrmOverviewData,
+  type CrmStageKey,
+  type CrmPipelineOverview,
+  type CrmStageSummary,
+} from "../../domain/entities/OverviewEntity";
 import { useCrmWorkflowsStore } from "@modules/crm/types";
 
 /**
@@ -33,7 +39,8 @@ export function useCrmOverviewViewModel(
   isRtl: boolean = false,
 ) {
   const safeQueryClient = useSafeQueryClient();
-  const { tenantId } = useCrmTenantScope();
+  const { tenantId, cacheScope: crmCacheScope, isScopeReady = true } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
   const [selectedPipelineId, setSelectedPipelineId] = useState<string>(initialPipelineId);
   const [selectedStage, setSelectedStage] = useState<CrmStageKey | undefined>(undefined);
 
@@ -43,8 +50,9 @@ export function useCrmOverviewViewModel(
 
   const overviewQuery = useQuery(
     {
-      queryKey: qk.crm.overview(tenantId, searchQuery),
+      queryKey: qk.crm.overview(cacheScope, searchQuery),
       queryFn: () => getCrmContainer().overviewRepository.getOverview(searchQuery),
+      enabled: isScopeReady,
     },
     safeQueryClient,
   );

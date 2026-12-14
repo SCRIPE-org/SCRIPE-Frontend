@@ -69,10 +69,11 @@ function writeScopedPackage(
  */
 export function useOpportunityCommercialPackage(opportunityId: string) {
   const safeQueryClient = useSafeQueryClient();
-  const { tenantId, userId } = useCrmTenantScope();
+  const { tenantId, userId, cacheScope: crmCacheScope } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
   const queryKey = [
     "crm",
-    tenantId,
+    cacheScope,
     userId,
     "opportunity-commercial-package",
     opportunityId,

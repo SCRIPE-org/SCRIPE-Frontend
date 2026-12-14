@@ -28,7 +28,8 @@ import {
 /** Detail ViewModel hook for Deal 360 powered by TanStack Query v5. */
 export function useOpportunityDetailViewModel(opportunityId: string, enabled = true) {
   const safeQueryClient = useSafeQueryClient();
-  const { tenantId } = useCrmTenantScope();
+  const { tenantId, cacheScope: crmCacheScope, isScopeReady = true } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
   const [isAssignOwnerOpen, setIsAssignOwnerOpen] = useState(false);
   const [fulfillmentOverride, setFulfillmentOverride] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -37,24 +38,23 @@ export function useOpportunityDetailViewModel(opportunityId: string, enabled = t
 
   const detailQuery = useQuery<OpportunityDetailResult>(
     {
-      queryKey: qk.crm.opportunityDetail(tenantId, opportunityId),
+      queryKey: qk.crm.opportunityDetail(cacheScope, opportunityId),
       queryFn: () => getCrmContainer().opportunityRepository.getOpportunityById(opportunityId),
-      enabled: enabled && Boolean(opportunityId),
+      enabled: enabled && isScopeReady && Boolean(opportunityId),
       staleTime: 30_000,
     },
     safeQueryClient,
   );
 
-  const pipelineQuery = useQuery<PipelineDefinition | null>(
+  const pipelineQuery = useQuery<PipelineDefinition[], Error, PipelineDefinition | null>(
     {
-      queryKey: qk.crm.pipelines(tenantId),
+      queryKey: qk.crm.pipelines(cacheScope, "deal"),
       queryFn: async () => {
         const wfRepo = getCrmContainer().workflowRepository;
-        if (typeof wfRepo?.getPipelines !== "function") return null;
-        const pipes = await wfRepo.getPipelines("deal");
-        return pipes.find((p) => p.isDefault) ?? pipes[0] ?? null;
+        return typeof wfRepo?.getPipelines === "function" ? wfRepo.getPipelines("deal") : [];
       },
-      enabled,
+      select: (pipes) => pipes.find((p) => p.isDefault) ?? pipes[0] ?? null,
+      enabled: enabled && isScopeReady,
       staleTime: 60_000,
     },
     safeQueryClient,
@@ -62,14 +62,14 @@ export function useOpportunityDetailViewModel(opportunityId: string, enabled = t
 
   const rolesQuery = useQuery<DealContactRole[]>(
     {
-      queryKey: [...qk.crm.opportunityDetail(tenantId, opportunityId), "roles"],
+      queryKey: [...qk.crm.opportunityDetail(cacheScope, opportunityId), "roles"],
       queryFn: async () => {
         const repo = getCrmContainer().opportunityRepository;
         return typeof repo?.getContactRoles === "function"
           ? repo.getContactRoles(opportunityId)
           : [];
       },
-      enabled: enabled && Boolean(opportunityId),
+      enabled: enabled && isScopeReady && Boolean(opportunityId),
       staleTime: 30_000,
     },
     safeQueryClient,
@@ -77,12 +77,12 @@ export function useOpportunityDetailViewModel(opportunityId: string, enabled = t
 
   const approvalsQuery = useQuery<CrmOpportunityApprovalDecision[]>(
     {
-      queryKey: [...qk.crm.opportunityDetail(tenantId, opportunityId), "approvals"],
+      queryKey: [...qk.crm.opportunityDetail(cacheScope, opportunityId), "approvals"],
       queryFn: async () => {
         const repo = getCrmContainer().opportunityRepository;
         return typeof repo?.getApprovals === "function" ? repo.getApprovals(opportunityId) : [];
       },
-      enabled: enabled && Boolean(opportunityId),
+      enabled: enabled && isScopeReady && Boolean(opportunityId),
       staleTime: 15_000,
     },
     safeQueryClient,
@@ -90,7 +90,7 @@ export function useOpportunityDetailViewModel(opportunityId: string, enabled = t
 
   const fulfillmentQuery = useQuery<boolean>(
     {
-      queryKey: qk.crm.activities(tenantId, {
+      queryKey: qk.crm.activities(cacheScope, {
         opportunityId,
         activityKind: "FulfillmentRequested",
       }),
@@ -107,7 +107,7 @@ export function useOpportunityDetailViewModel(opportunityId: string, enabled = t
           (res.items && res.items.length > 0) || (res.totalCount && res.totalCount > 0),
         );
       },
-      enabled: enabled && Boolean(opportunityId),
+      enabled: enabled && isScopeReady && Boolean(opportunityId),
       staleTime: 30_000,
     },
     safeQueryClient,
@@ -115,11 +115,11 @@ export function useOpportunityDetailViewModel(opportunityId: string, enabled = t
 
   const invalidateDetail = useCallback(async () => {
     await safeQueryClient.invalidateQueries({
-      queryKey: qk.crm.opportunityDetail(tenantId, opportunityId),
+      queryKey: qk.crm.opportunityDetail(cacheScope, opportunityId),
     });
-    await safeQueryClient.invalidateQueries({ queryKey: ["crm", "activities", tenantId] });
-    await safeQueryClient.invalidateQueries({ queryKey: qk.crm.opportunities(tenantId) });
-  }, [opportunityId, safeQueryClient, tenantId]);
+    await safeQueryClient.invalidateQueries({ queryKey: qk.crm.activities(cacheScope) });
+    await safeQueryClient.invalidateQueries({ queryKey: qk.crm.opportunities(cacheScope) });
+  }, [cacheScope, opportunityId, safeQueryClient]);
 
   const runDetailMutation = useCallback(
     async (op: () => Promise<void>, fallbackError: string) => {

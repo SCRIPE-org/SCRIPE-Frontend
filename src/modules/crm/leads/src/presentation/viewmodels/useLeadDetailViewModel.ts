@@ -35,7 +35,8 @@ export interface LeadDetailState {
  */
 export function useLeadDetailViewModel(leadId: string) {
   const safeQueryClient = useSafeQueryClient();
-  const { tenantId } = useCrmTenantScope();
+  const { tenantId, cacheScope: crmCacheScope, isScopeReady = true } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isQualifyOpen, setIsQualifyOpen] = useState(false);
   const [qualifyDefaultDecision, setQualifyDefaultDecision] =
@@ -48,9 +49,9 @@ export function useLeadDetailViewModel(leadId: string) {
 
   const detailQuery = useQuery<CrmLead>(
     {
-      queryKey: qk.crm.leadDetail(tenantId, leadId),
+      queryKey: qk.crm.leadDetail(cacheScope, leadId),
       queryFn: () => getCrmContainer().leadRepository.getLeadById(leadId),
-      enabled: Boolean(leadId),
+      enabled: isScopeReady && Boolean(leadId),
       staleTime: 30_000,
     },
     safeQueryClient,
@@ -70,9 +71,11 @@ export function useLeadDetailViewModel(leadId: string) {
       setSubmitError(null);
       try {
         const updated = await op();
-        safeQueryClient.setQueryData(qk.crm.leadDetail(tenantId, leadId), updated);
-        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.leadDetail(tenantId, leadId) });
-        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.leads(tenantId) });
+        safeQueryClient.setQueryData(qk.crm.leadDetail(cacheScope, leadId), updated);
+        await safeQueryClient.invalidateQueries({
+          queryKey: qk.crm.leadDetail(cacheScope, leadId),
+        });
+        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.leads(cacheScope) });
         setIsSubmitting(false);
         onSuccess?.();
         return updated;
@@ -82,7 +85,7 @@ export function useLeadDetailViewModel(leadId: string) {
         return null;
       }
     },
-    [leadId, safeQueryClient, tenantId],
+    [cacheScope, leadId, safeQueryClient],
   );
 
   const handleUpdateLead = useCallback(
@@ -215,8 +218,10 @@ export function useLeadDetailViewModel(leadId: string) {
         const result = await getCrmContainer().leadRepository.convertLead(input);
         setIsSubmitting(false);
         setIsConvertOpen(false);
-        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.leadDetail(tenantId, leadId) });
-        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.leads(tenantId) });
+        await safeQueryClient.invalidateQueries({
+          queryKey: qk.crm.leadDetail(cacheScope, leadId),
+        });
+        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.leads(cacheScope) });
         return result;
       } catch (err) {
         setIsSubmitting(false);
@@ -224,7 +229,7 @@ export function useLeadDetailViewModel(leadId: string) {
         return null;
       }
     },
-    [leadId, safeQueryClient, tenantId],
+    [cacheScope, leadId, safeQueryClient],
   );
 
   const lookupCandidateParties = useCallback(

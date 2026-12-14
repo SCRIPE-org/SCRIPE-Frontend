@@ -31,7 +31,8 @@ export interface AccountsState {
  */
 export function useAccountsViewModel(initialSearch?: string) {
   const safeQueryClient = useSafeQueryClient();
-  const { tenantId } = useCrmTenantScope();
+  const { tenantId, cacheScope: crmCacheScope, isScopeReady = true } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [search, setSearch] = useState<string>(initialSearch ?? "");
@@ -65,8 +66,9 @@ export function useAccountsViewModel(initialSearch?: string) {
 
   const accountsQuery = useQuery<PagedAccountsResult>(
     {
-      queryKey: qk.crm.accounts(tenantId, queryParams),
+      queryKey: qk.crm.accounts(cacheScope, queryParams),
       queryFn: () => getCrmContainer().accountRepository.getAccounts(queryParams),
+      enabled: isScopeReady,
       staleTime: 30_000,
     },
     safeQueryClient,
@@ -151,7 +153,7 @@ export function useAccountsViewModel(initialSearch?: string) {
         }
         setIsCreateOpen(false);
         setPage(1);
-        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.accounts(tenantId) });
+        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.accounts(cacheScope) });
         return true;
       } catch (err: unknown) {
         setSubmitError(err instanceof Error ? err.message : "Failed to create commercial account");
@@ -160,7 +162,7 @@ export function useAccountsViewModel(initialSearch?: string) {
         setIsSubmitting(false);
       }
     },
-    [safeQueryClient, tenantId],
+    [cacheScope, safeQueryClient],
   );
 
   const refresh = useCallback(() => accountsQuery.refetch().then(() => undefined), [accountsQuery]);

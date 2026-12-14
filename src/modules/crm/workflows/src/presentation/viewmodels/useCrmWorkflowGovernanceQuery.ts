@@ -25,14 +25,15 @@ import { hasAuthenticatedCrmSession } from "../utils/crmWorkflowsAuthAndConfigHe
  */
 export function useCrmWorkflowGovernanceQuery() {
   const safeQueryClient = useSafeQueryClient();
-  const { tenantId, userId } = useCrmTenantScope();
+  const { tenantId, userId, cacheScope: crmCacheScope, isScopeReady = true } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
   const canQueryServer = hasAuthenticatedCrmSession();
 
   const settingsQuery = useQuery(
     {
-      queryKey: qk.crm.settings(tenantId, userId),
+      queryKey: qk.crm.settings(cacheScope, userId),
       queryFn: () => getCrmContainer().settingsRepository.getSettings(),
-      enabled: canQueryServer,
+      enabled: canQueryServer && isScopeReady,
       staleTime: 60_000,
     },
     safeQueryClient,
@@ -120,7 +121,7 @@ export function useCrmWorkflowGovernanceQuery() {
       onSuccess: () => {
         setGovernanceSyncError(null);
         void safeQueryClient.invalidateQueries({
-          queryKey: qk.crm.settings(tenantId, userId),
+          queryKey: qk.crm.settings(cacheScope, userId),
         });
       },
       onError: (err: unknown) => {

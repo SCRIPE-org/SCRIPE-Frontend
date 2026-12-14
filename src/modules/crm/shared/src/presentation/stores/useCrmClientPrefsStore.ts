@@ -3,6 +3,10 @@
 import { create } from "zustand";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
+import {
+  registerContextTransitionCleanupCallback,
+  registerSessionCleanupCallback,
+} from "@core/common/session-cleanup-registry";
 import { useAppStore } from "@core/store/useAppStore";
 import type { CrmPersistedBoardSettings } from "../../types/crmSharedTypes";
 
@@ -27,7 +31,7 @@ export function getCrmClientScopeKey(): string {
     }
   }
   const tenant = contextTenantId || state?.user?.tenantId || state?.tenantCode || "platform";
-  const user = state?.user?.id || "anon";
+  const user = state?.user?.username || state?.user?.email || state?.user?.id || "anon";
   return `${tenant}:${user}`;
 }
 
@@ -221,3 +225,28 @@ export const useCrmClientPrefsStore = create<CrmClientPrefsState>()(
     },
   ),
 );
+
+function purgeCrmClientPrefsOnSessionEnd(): void {
+  useCrmClientPrefsStore.getState().resetClientPrefs();
+  if (typeof window !== "undefined") {
+    try {
+      const toRemove: string[] = [];
+      for (let i = 0; i < window.localStorage.length; i += 1) {
+        const key = window.localStorage.key(i);
+        if (key && key.startsWith(`${CLIENT_PREFS_STORAGE_PREFIX}:`)) {
+          toRemove.push(key);
+        }
+      }
+      for (const key of toRemove) {
+        window.localStorage.removeItem(key);
+      }
+    } catch {
+      // Ignore storage access errors in restricted environments
+    }
+  }
+}
+
+registerSessionCleanupCallback(purgeCrmClientPrefsOnSessionEnd);
+registerContextTransitionCleanupCallback(() => {
+  useCrmClientPrefsStore.getState().syncScopeContext(getCrmClientScopeKey());
+});

@@ -23,7 +23,8 @@ export function useCrmPipelineAccessViewModel(
 ) {
   const { t, language } = useI18n();
   const isAr = language === "ar";
-  const { tenantId } = useCrmTenantScope();
+  const { tenantId, cacheScope: crmCacheScope, isScopeReady = true } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
   const queryClient = useSafeQueryClient();
   const { success: showSuccess, error: showError } = useEnhancedToast();
   const saveWorkflowAndSync = useCrmWorkflowsStore((s) => s.saveWorkflowAndSync);
@@ -40,13 +41,13 @@ export function useCrmPipelineAccessViewModel(
   const [confirmRestrictedOpen, setConfirmRestrictedOpen] = useState(false);
 
   const pipelineId = workflow?.backendPipelineId || workflow?.id || "";
-  const aclQueryKey = ["crm", "pipeline-access", tenantId, pipelineId] as const;
+  const aclQueryKey = ["crm", "pipeline-access", cacheScope, pipelineId] as const;
 
   const accessQuery = useQuery(
     {
       queryKey: aclQueryKey,
       queryFn: () => getCrmContainer().workflowRepository.getPipelineAccess(pipelineId),
-      enabled: Boolean(open && pipelineId),
+      enabled: Boolean(open && pipelineId && isScopeReady),
       staleTime: 30_000,
     },
     queryClient,
@@ -54,13 +55,13 @@ export function useCrmPipelineAccessViewModel(
 
   const assigneesLookupQuery = useQuery(
     {
-      queryKey: ["crm", "pipeline-access-principals", tenantId],
+      queryKey: ["crm", "pipeline-access-principals", cacheScope],
       queryFn: async () => {
         const repo = getCrmContainer().settingsRepository;
         if (typeof repo?.lookupAssignees !== "function") return [];
         return repo.lookupAssignees("", "all", 100);
       },
-      enabled: Boolean(open && pipelineId),
+      enabled: Boolean(open && pipelineId && isScopeReady),
       staleTime: 60_000,
     },
     queryClient,
@@ -139,7 +140,7 @@ export function useCrmPipelineAccessViewModel(
         ...workflow,
         accessMode: nextMode,
       });
-      await queryClient.invalidateQueries({ queryKey: qk.crm.pipelines(tenantId) });
+      await queryClient.invalidateQueries({ queryKey: qk.crm.pipelines(cacheScope) });
       showSuccess(t("crmWorkflows.pipelinesPage.accessControl.modeUpdatedToast"));
     } catch (err: unknown) {
       setAccessMode(workflow.accessMode ?? "Standard");

@@ -21,12 +21,13 @@ const DEFAULT_SCOPE_SUMMARY: CrmAccessScopeSummaryData = {
  */
 export function useCrmAccessScope(entityType?: string) {
   const safeQueryClient = useSafeQueryClient();
-  const { tenantId, userId } = useCrmTenantScope();
+  const { tenantId, userId, cacheScope: crmCacheScope, isScopeReady = true } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
   const isAuthenticated = useAppStore((s) => Boolean(s.isAuthenticated && s.user));
 
   const query = useQuery<CrmAccessScopeSummaryData>(
     {
-      queryKey: ["crm", "access-scope", tenantId, userId, entityType ?? "all"],
+      queryKey: ["crm", "access-scope", cacheScope, userId, entityType ?? "all"],
       queryFn: async () => {
         const repo = getCrmContainer().settingsRepository;
         if (typeof repo?.getAccessScope === "function") {
@@ -34,7 +35,7 @@ export function useCrmAccessScope(entityType?: string) {
         }
         return DEFAULT_SCOPE_SUMMARY;
       },
-      enabled: isAuthenticated,
+      enabled: isAuthenticated && isScopeReady,
       staleTime: 60_000,
     },
     safeQueryClient,

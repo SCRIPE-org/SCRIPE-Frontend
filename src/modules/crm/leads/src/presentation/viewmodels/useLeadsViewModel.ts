@@ -46,7 +46,8 @@ export function useLeadsViewModel(initialSearch?: string) {
   const { t } = useI18n();
   const toast = useEnhancedToast();
   const safeQueryClient = useSafeQueryClient();
-  const { tenantId } = useCrmTenantScope();
+  const { tenantId, cacheScope: crmCacheScope, isScopeReady = true } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [search, setSearch] = useState<string>(initialSearch ?? "");
@@ -75,8 +76,9 @@ export function useLeadsViewModel(initialSearch?: string) {
   };
   const leadsQuery = useQuery<PagedLeadsResult>(
     {
-      queryKey: qk.crm.leads(tenantId, queryParams),
+      queryKey: qk.crm.leads(cacheScope, queryParams),
       queryFn: () => getCrmContainer().leadRepository.getLeads(queryParams),
+      enabled: isScopeReady,
       staleTime: 30_000,
     },
     safeQueryClient,
@@ -84,11 +86,12 @@ export function useLeadsViewModel(initialSearch?: string) {
 
   const pipelinesQuery = useQuery(
     {
-      queryKey: qk.crm.pipelines(tenantId),
+      queryKey: qk.crm.pipelines(cacheScope, "lead"),
       queryFn: async () => {
         const wfRepo = getCrmContainer().workflowRepository;
         return typeof wfRepo?.getPipelines === "function" ? wfRepo.getPipelines("lead") : [];
       },
+      enabled: isScopeReady,
       staleTime: 60_000,
     },
     safeQueryClient,
@@ -120,9 +123,9 @@ export function useLeadsViewModel(initialSearch?: string) {
     async (pageToLoad?: number, _search?: string, _status?: LeadStatus, _size?: number) => {
       setOptimisticItems(null);
       if (typeof pageToLoad === "number" && pageToLoad !== page) setPage(pageToLoad);
-      await safeQueryClient.invalidateQueries({ queryKey: qk.crm.leads(tenantId) });
+      await safeQueryClient.invalidateQueries({ queryKey: qk.crm.leads(cacheScope) });
     },
-    [page, safeQueryClient, tenantId],
+    [cacheScope, page, safeQueryClient],
   );
 
   const refresh = useCallback(() => {
