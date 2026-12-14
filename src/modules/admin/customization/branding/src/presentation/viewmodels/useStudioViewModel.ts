@@ -16,7 +16,7 @@
  */
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useRef } from "react";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -120,7 +120,6 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
   const [activePanel, setActivePanel] = useState<StudioPanel>("layout");
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
   const [activeAuthPage, setActiveAuthPage] = useState<AuthPageId>("login");
-  const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // â”€â”€ Build draft from branding data (reused by init + discard) â”€â”€
   const buildDraftFromBranding = useCallback(
@@ -719,38 +718,8 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
     return JSON.stringify(slotConfig);
   }, [slotConfig]);
 
-  // â”€â”€ Auto-save draft every 5s â”€â”€
-  useEffect(() => {
-    if (!isDirty || !branding) return; // Guard: skip if no tenant context
-
-    if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
-    autoSaveTimerRef.current = setTimeout(async () => {
-      try {
-        const draftJson = buildDraftJson();
-        const draftDashboardThemeJson = JSON.stringify(draft.dashboardSettings);
-        if (targetTenantId) {
-          // Drilldown: save draft to specific tenant via repository
-          await repository.updateTenantSettingsById(targetTenantId, {
-            draftBrandingJson: draftJson,
-            draftDashboardThemeJson,
-          });
-        } else {
-          // My tenant via repository
-          await repository.updateMySettings({
-            draftBrandingJson: draftJson,
-            draftDashboardThemeJson,
-          });
-        }
-        setLastSavedAt(new Date());
-      } catch {
-        // Silent fail â€” draft save is non-critical
-      }
-    }, 5000);
-
-    return () => {
-      if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
-    };
-  }, [isDirty, draft, branding, buildDraftJson, repository]);
+  // Unsolicited 5-second background auto-PUT is disabled (SCRIPE-805 / F-STU-002):
+  // draft edits stay in memory until the admin explicitly clicks Save Draft or Publish.
 
   // â”€â”€ Publish â”€â”€
   const publishMutation = useMutation({

@@ -146,6 +146,8 @@ export function CustomizerStudioView() {
   const storeCanvasGridRows = builderStore.canvasGridRows;
   const storeCanvasBackground = builderStore.canvasBackground;
   const storePositionMode = builderStore.positionMode;
+  const storeHasUserEdited = builderStore.hasUserEdited;
+  const markBuilderSynced = builderStore.markSynced;
   const pageOverrides = draft?.pageOverrides;
 
   // Helper: flush current builder state to the correct draft location
@@ -188,10 +190,13 @@ export function CustomizerStudioView() {
   ]);
 
   useEffect(() => {
-    // Detect builder → non-builder transition: flush state so preview gets latest
+    // Detect builder -> non-builder transition: flush ONLY when the user actually edited Canvas state
     if (wasBuilderMode.current && !isBuilderMode) {
       wasBuilderMode.current = false;
-      flushBuilderToDraft();
+      if (storeHasUserEdited) {
+        flushBuilderToDraft();
+        markBuilderSynced();
+      }
       return;
     }
     wasBuilderMode.current = isBuilderMode;
@@ -209,13 +214,18 @@ export function CustomizerStudioView() {
       return;
     }
 
+    if (!storeHasUserEdited) return;
+
     flushBuilderToDraft();
+    markBuilderSynced();
   }, [
     isBuilderMode,
     storeComponents,
     storeCanvasGridRows,
     storeCanvasBackground,
     storePositionMode,
+    storeHasUserEdited,
+    markBuilderSynced,
     activeAuthPage,
     flushBuilderToDraft,
   ]);

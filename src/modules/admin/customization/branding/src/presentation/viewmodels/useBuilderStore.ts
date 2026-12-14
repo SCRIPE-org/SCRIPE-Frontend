@@ -76,7 +76,13 @@ interface BuilderState {
   _isDragging: boolean;
   _preInteractionSnapshot: CanvasSnapshot | null;
 
+  /** Tracks whether the user actually modified canvas state since init, page switch, or sync */
+  hasUserEdited: boolean;
+
   // ── Actions ──
+  /** Clear the user-edited flag after Studio draft sync */
+  markSynced: () => void;
+
   /** Initialize builder from draft data */
   initialize: (
     components: CanvasComponent[],
@@ -232,9 +238,12 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
   canRedo: false,
   _isDragging: false,
   _preInteractionSnapshot: null,
+  hasUserEdited: false,
 
   // Saved templates
   savedTemplates: [],
+
+  markSynced: () => set({ hasUserEdited: false }),
 
   // ── Initialize from draft ──
   initialize: (components, gridRows, background, pageComps) => {
@@ -264,6 +273,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       _future: [],
       canUndo: false,
       canRedo: false,
+      hasUserEdited: false,
     });
   },
 
@@ -305,6 +315,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       _future: [],
       canUndo: false,
       canRedo: false,
+      hasUserEdited: false,
     });
   },
 
@@ -349,6 +360,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       components: [...state.components, newComponent],
       selectedComponentId: newComponent.id,
       canvasGridRows: newGridRows,
+      hasUserEdited: true,
     });
 
     return newComponent;
@@ -369,6 +381,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       ...history,
       components: state.components.filter((c) => c.id !== id),
       selectedComponentId: state.selectedComponentId === id ? null : state.selectedComponentId,
+      hasUserEdited: true,
     });
     return true;
   },
@@ -384,6 +397,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
           ? { ...c, ...updates, props: updates.props ? { ...c.props, ...updates.props } : c.props }
           : c,
       ),
+      hasUserEdited: true,
     });
   },
 
@@ -394,6 +408,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
     set({
       ...history,
       components: state.components.map((c) => (c.id === id ? { ...c, gridColumn, gridRow } : c)),
+      hasUserEdited: true,
     });
   },
 
@@ -411,6 +426,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       components: state.components.map((c) =>
         c.id === id ? { ...c, x: Math.max(0, finalX), y: Math.max(0, finalY) } : c,
       ),
+      hasUserEdited: true,
     });
   },
 
@@ -435,6 +451,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
             }
           : c,
       ),
+      hasUserEdited: true,
     });
   },
 
@@ -459,6 +476,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
         _future: [],
         canUndo: true,
         canRedo: false,
+        hasUserEdited: true,
       });
     } else {
       set({ _isDragging: false });
@@ -470,6 +488,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
     const state = get();
     set({
       components: state.components.map((c) => (c.id === id ? { ...c, locked: true } : c)),
+      hasUserEdited: true,
     });
   },
 
@@ -477,6 +496,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
     const state = get();
     set({
       components: state.components.map((c) => (c.id === id ? { ...c, locked: false } : c)),
+      hasUserEdited: true,
     });
   },
 
@@ -498,6 +518,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       components: state.components.map((c) =>
         c.id === id ? { ...c, zIndex: Math.max(0, c.zIndex + delta) } : c,
       ),
+      hasUserEdited: true,
     });
   },
 
@@ -536,6 +557,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
     set({
       ...history,
       components: reIndexed,
+      hasUserEdited: true,
     });
   },
 
@@ -569,6 +591,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       components: [...state.components, newComp],
       selectedComponentId: newComp.id,
       canvasGridRows: newGridRows,
+      hasUserEdited: true,
     });
   },
 
@@ -579,6 +602,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
     set({
       ...history,
       components: state.components.map((c) => (c.id === id ? { ...c, visible: !c.visible } : c)),
+      hasUserEdited: true,
     });
   },
 
@@ -586,13 +610,13 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
   setCanvasGridRows: (rows) => {
     const state = get();
     const history = pushHistory(state);
-    set({ ...history, canvasGridRows: Math.max(4, Math.min(20, rows)) });
+    set({ ...history, canvasGridRows: Math.max(4, Math.min(20, rows)), hasUserEdited: true });
   },
 
   setCanvasBackground: (bg) => {
     const state = get();
     const history = pushHistory(state);
-    set({ ...history, canvasBackground: bg });
+    set({ ...history, canvasBackground: bg, hasUserEdited: true });
   },
 
   setSnapToGrid: (snap) => {
@@ -600,7 +624,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
   },
 
   setPositionMode: (mode) => {
-    set({ positionMode: mode });
+    set({ positionMode: mode, hasUserEdited: true });
   },
 
   setZoom: (zoom) => {
@@ -637,6 +661,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       _future: [currentSnapshot, ...state._future].slice(0, MAX_HISTORY),
       canUndo: state._past.length > 1,
       canRedo: true,
+      hasUserEdited: true,
     });
   },
 
@@ -656,6 +681,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       _future: state._future.slice(1),
       canUndo: true,
       canRedo: state._future.length > 1,
+      hasUserEdited: true,
     });
   },
 
@@ -671,6 +697,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       positionMode: DEFAULT_POSITION_MODE,
       zoom: 100,
       selectedComponentId: null,
+      hasUserEdited: true,
     });
   },
 
@@ -687,6 +714,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       canvasBackground: background || DEFAULT_CANVAS_BACKGROUND,
       selectedComponentId: null,
       zoom: 100,
+      hasUserEdited: true,
     });
   },
 
