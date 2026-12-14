@@ -14,6 +14,7 @@ import {
   writeSafeStorageItem,
 } from "@core/common/dashboard-theme-prefs";
 import { customizationContainer } from "@modules/customization/di";
+import { tenantSettingsKeys } from "./useTenantSettingsViewModel";
 import type { AuditLogPagedResultJson as AuditLogPagedResult } from "@core/domain/entities";
 import type { SystemSettingsJson as SystemSettingsResponse } from "@core/domain/entities";
 
@@ -192,10 +193,9 @@ export function useCustomizationViewModel() {
   // ─── Save Tenant Display Prefs (Partial-Update Merge into DashboardThemeJson) ──
   const saveDisplayPrefsMutation = useMutation({
     mutationFn: async (prefs: PrefsForm) => {
-      const cachedSettings = queryClient.getQueryData<{ dashboardThemeJson?: string | null }>([
-        "tenantSettings",
-        "current",
-      ]);
+      const cachedSettings = queryClient.getQueryData<{ dashboardThemeJson?: string | null }>(
+        tenantSettingsKeys.my(),
+      );
       const { json } = mergeDashboardThemePrefsJson(
         STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
         {
@@ -208,22 +208,25 @@ export function useCustomizationViewModel() {
       await customizationService.saveTenantDisplayPrefs(json);
       return json;
     },
-    onSuccess: (mergedJson) => {
+    onSuccess: (mergedJson, savedPrefs) => {
       toastSuccess({ title: t("tenantSettings.customization.prefsSaved") });
 
       // 1. Write scr_pref_* keys (tenant fallback defaults) without wiping DashboardThemeJson
-      writeSafeStorageItem(STORAGE_KEYS.PREF_THEME, prefsForm.theme);
-      writeSafeStorageItem(STORAGE_KEYS.PREF_LANG, prefsForm.language);
-      writeSafeStorageItem(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED, String(prefsForm.sidebarCollapsed));
+      writeSafeStorageItem(STORAGE_KEYS.PREF_THEME, savedPrefs.theme);
+      writeSafeStorageItem(STORAGE_KEYS.PREF_LANG, savedPrefs.language);
+      writeSafeStorageItem(
+        STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED,
+        String(savedPrefs.sidebarCollapsed),
+      );
       writeSafeStorageItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, mergedJson);
 
       // 2. Apply immediately to UI
-      setTheme(prefsForm.theme);
-      setSidebarOpen(!prefsForm.sidebarCollapsed);
-      setLanguage(prefsForm.language as "en" | "ar");
+      setTheme(savedPrefs.theme);
+      setSidebarOpen(!savedPrefs.sidebarCollapsed);
+      setLanguage(savedPrefs.language as "en" | "ar");
 
       // 3. Invalidate branding cache so TenantBrandingProvider re-fetches
-      queryClient.invalidateQueries({ queryKey: ["tenantSettings"] });
+      queryClient.invalidateQueries({ queryKey: tenantSettingsKeys.all });
 
       // 4. Show success animation
       setIsSaveSuccess(true);

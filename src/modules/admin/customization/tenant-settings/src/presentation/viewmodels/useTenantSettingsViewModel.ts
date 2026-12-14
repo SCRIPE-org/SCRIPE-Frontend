@@ -61,8 +61,11 @@ export function useTenantSettingsViewModel() {
   const mode: "my" | "system" | "tenant" =
     settings?.mode === "system" ? "system" : settings?.mode === "tenant" ? "tenant" : "my";
 
-  // Update field helper
+  // Update field helper — refuses security-policy mutations without permission
   const updateField = <K extends keyof TenantSettings>(field: K, value: TenantSettings[K]) => {
+    if (!canUpdateSecurityPolicy && TENANT_SECURITY_POLICY_KEYS.has(String(field))) {
+      return;
+    }
     setFormData((prev) => ({
       ...(prev ?? baselineSettings),
       [field]: value,
@@ -166,7 +169,7 @@ export function useTenantSettingsViewModel() {
     }
 
     let securityPayload: Partial<TenantSettings> | null = null;
-    if (securityDirtyKeys.length > 0) {
+    if (securityDirtyKeys.length > 0 && canUpdateSecurityPolicy) {
       const nextSecurity: Partial<TenantSettings> = {
         rowVersion: formData.rowVersion ?? settings?.rowVersion,
       };
@@ -178,7 +181,16 @@ export function useTenantSettingsViewModel() {
 
     if (!generalPayload && !securityPayload) return;
     saveMutation.mutate({ generalPayload, securityPayload });
-  }, [formData, dirtyKeyCount, generalDirtyKeys, securityDirtyKeys, mode, settings, saveMutation]);
+  }, [
+    formData,
+    dirtyKeyCount,
+    generalDirtyKeys,
+    securityDirtyKeys,
+    canUpdateSecurityPolicy,
+    mode,
+    settings,
+    saveMutation,
+  ]);
 
   // Reset form
   const resetForm = () => {

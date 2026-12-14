@@ -67,7 +67,10 @@ vi.mock("@modules/customization/di", () => ({
 }));
 
 import { useCustomizationViewModel } from "../viewmodels/useCustomizationViewModel";
-import { useTenantSettingsViewModel } from "../viewmodels/useTenantSettingsViewModel";
+import {
+  tenantSettingsKeys,
+  useTenantSettingsViewModel,
+} from "../viewmodels/useTenantSettingsViewModel";
 import { TenantSettingsMapper } from "../../data/mappers/TenantSettingsMapper";
 import { SecuritySection } from "../components/SecuritySection";
 import { TenantService } from "@modules/identity/tenants/src/data/services/TenantService";
@@ -309,5 +312,92 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     );
     const fieldset = container.querySelector("fieldset");
     expect(fieldset).toHaveAttribute("disabled");
+  });
+
+  it("merges server DashboardThemeJson from tenantSettingsKeys.my() when localStorage is empty on fresh session", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(tenantSettingsKeys.my(), {
+      ...DEFAULT_TENANT_SETTINGS,
+      dashboardThemeJson: JSON.stringify({
+        layoutTemplate: "split",
+        headerStyle: "sticky",
+        overviewLayout: ["alerts", "kpis"],
+        theme: "light",
+        language: "en",
+        sidebarCollapsed: false,
+      }),
+    });
+
+    const { result } = renderHook(() => useCustomizationViewModel(), {
+      wrapper: createQueryWrapper(client),
+    });
+
+    act(() => {
+      result.current.updatePrefsField("theme", "dark");
+    });
+
+    await act(async () => {
+      result.current.saveAdminPrefs();
+    });
+
+    await waitFor(() => {
+      expect(mockCustomizationService.saveTenantDisplayPrefs).toHaveBeenCalledTimes(1);
+    });
+
+    const sentObj = JSON.parse(
+      mockCustomizationService.saveTenantDisplayPrefs.mock.calls[0]?.[0] as string,
+    ) as Record<string, unknown>;
+    expect(sentObj).toMatchObject({
+      layoutTemplate: "split",
+      headerStyle: "sticky",
+      overviewLayout: ["alerts", "kpis"],
+      theme: "dark",
+      language: "en",
+      sidebarCollapsed: false,
+    });
+    expect(
+      JSON.parse(storageBacking.get(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS) || "{}"),
+    ).toMatchObject({
+      layoutTemplate: "split",
+      theme: "dark",
+    });
+  });
+
+  it("ignores programmatic security field mutations when tenant_security_policy.update permission is absent", async () => {
+    mockHasSecurityPerm.value = false;
+    const serverSettings = {
+      ...DEFAULT_TENANT_SETTINGS,
+      companyName: "Initial Co",
+      require2FA: false,
+      rowVersion: "AQIDBA==",
+    };
+    mockTenantSettingsRepo.getMySettings.mockResolvedValue({
+      kind: "ok",
+      value: serverSettings,
+    });
+    mockTenantSettingsRepo.updateMySettings.mockResolvedValue({ kind: "ok", value: undefined });
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(() => useTenantSettingsViewModel(), {
+      wrapper: createQueryWrapper(client),
+    });
+
+    await waitFor(() => {
+      expect(result.current.settings.companyName).toBe("Initial Co");
+    });
+
+    act(() => {
+      result.current.updateField("require2FA", true);
+      result.current.updateField("companyName", "Brand Only Co");
+    });
+
+    await act(async () => {
+      result.current.saveSettings();
+    });
+
+    await waitFor(() => {
+      expect(mockTenantSettingsRepo.updateMySettings).toHaveBeenCalledTimes(1);
+    });
+    expect(mockTenantSettingsRepo.updateSecurityPolicy).not.toHaveBeenCalled();
   });
 });
