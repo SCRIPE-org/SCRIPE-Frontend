@@ -2,7 +2,11 @@ import React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ContextScopeStaleError, advanceContextCacheEpoch } from "@core/cache";
+import {
+  ContextScopeStaleError,
+  advanceContextCacheEpoch,
+  performUnifiedContextPurge,
+} from "@core/cache";
 import { useGenericMutations } from "@core/crud/hooks/useGenericMutations";
 import { useGenericQuery } from "@core/crud/hooks/useGenericQuery";
 import type { PaginatedResult } from "@core/crud/types";
@@ -22,33 +26,18 @@ vi.mock("@core/providers/tenant-context-provider", () => ({
       ? { id: mockTenantState.currentTenantId, name: "Tenant" }
       : null,
     isInTenantWorld: Boolean(mockTenantState.currentTenantId),
-    breadcrumbs: [],
     isLoading: mockTenantState.isLoading,
     isPlatform: mockTenantState.isPlatform,
     contextType: mockTenantState.isPlatform ? "platform" : null,
-    enterTenantWorld: vi.fn(),
-    exitTenantWorld: vi.fn(),
-    navigateToBreadcrumb: vi.fn(),
-    canEnterTenantWorld: true,
-    canSwitchMembership: true,
-    canSwitchContext: true,
   }),
 }));
 
 vi.mock("@core/hooks/use-enhanced-toast", () => ({
-  useEnhancedToast: () => ({
-    operationSuccess: vi.fn(),
-    operationError: vi.fn(),
-    success: vi.fn(),
-    error: vi.fn(),
-  }),
+  useEnhancedToast: () => ({ operationSuccess: vi.fn(), operationError: vi.fn() }),
 }));
 
 vi.mock("@core/providers/i18n-provider", () => ({
-  useI18n: () => ({
-    t: (key: string) => key,
-    locale: "en",
-  }),
+  useI18n: () => ({ t: (key: string) => key, locale: "en" }),
 }));
 
 interface LeadRow {
@@ -74,17 +63,52 @@ function buildUser(id: string, username: string, tenantId: string | null): User 
   });
 }
 
+function makePaged(items: LeadRow[] = [], page = 1): PaginatedResult<LeadRow> {
+  return { items, pagination: { itemsCount: items.length, pageSize: 10, page, pagesCount: 1 } };
+}
+
+function makeScopeKey(tenant: string, scope: string) {
+  return ["crm", "leads", "__tenant", tenant, "__scope", scope, { page: 1 }] as const;
+}
+
+async function seedScopedLeadsKey(queryClient: QueryClient): Promise<readonly unknown[]> {
+  const probe = renderHook(
+    () => useGenericQuery<LeadRow>(["crm", "leads"], async () => makePaged(), { page: 1 }),
+    { wrapper: makeWrapper(queryClient) },
+  );
+  await waitFor(() => expect(probe.result.current.isSuccess).toBe(true));
+  const key = queryClient
+    .getQueryCache()
+    .findAll({ predicate: (q) => q.queryKey.includes("tenant-alpha") })[0].queryKey;
+  probe.unmount();
+  return key;
+}
+
+function mountDeferredDelete(queryClient: QueryClient) {
+  let rejectDelete: ((err: Error) => void) | null = null;
+  const hook = renderHook(
+    () =>
+      useGenericMutations<LeadRow>(
+        ["crm", "leads"],
+        {
+          delete: () =>
+            new Promise<void>((_res, rej) => {
+              rejectDelete = rej;
+            }),
+        },
+        { optimisticDelete: true },
+      ),
+    { wrapper: makeWrapper(queryClient) },
+  );
+  return { hook, getReject: () => rejectDelete };
+}
+
 describe("useGenericQuery & useGenericMutations 5-plane cache fencing", () => {
   let queryClient: QueryClient;
 
   beforeEach(() => {
     window.sessionStorage.clear();
-    queryClient = new QueryClient({
-      defaultOptions: {
-        queries: { retry: false },
-        mutations: { retry: false },
-      },
-    });
+    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     mockTenantState.currentTenantId = "tenant-alpha";
     mockTenantState.isLoading = false;
     mockTenantState.isPlatform = false;
@@ -115,10 +139,7 @@ describe("useGenericQuery & useGenericMutations 5-plane cache fencing", () => {
       _hasHydrated: true,
     });
 
-    const fetcher = vi.fn(async (): Promise<PaginatedResult<LeadRow>> => ({
-      items: [{ id: "bad", name: "Host Leak" }],
-      pagination: { itemsCount: 1, pageSize: 10, page: 1, pagesCount: 1 },
-    }));
+    const fetcher = vi.fn(async () => makePaged([{ id: "bad", name: "Host Leak" }]));
 
     const { result } = renderHook(
       () => useGenericQuery<LeadRow>(["crm", "leads"], fetcher, { page: 1, pageSize: 10 }),
@@ -145,12 +166,8 @@ describe("useGenericQuery & useGenericMutations 5-plane cache fencing", () => {
     let callIndex = 0;
     const fetcher = vi.fn((): Promise<PaginatedResult<LeadRow>> => {
       callIndex += 1;
-      if (callIndex === 1) {
-        return Promise.resolve({
-          items: [{ id: "a-1", name: "Alpha Initial" }],
-          pagination: { itemsCount: 1, pageSize: 10, page: 1, pagesCount: 1 },
-        });
-      }
+      if (callIndex === 1)
+        return Promise.resolve(makePaged([{ id: "a-1", name: "Alpha Initial" }]));
       if (callIndex === 2)
         return new Promise((resolve) => {
           resolveAlphaLate = resolve;
@@ -169,12 +186,7 @@ describe("useGenericQuery & useGenericMutations 5-plane cache fencing", () => {
     rerender({ page: 2 });
     await waitFor(() => expect(resolveAlphaLate).not.toBeNull());
     act(() => advanceContextCacheEpoch());
-    act(() =>
-      resolveAlphaLate?.({
-        items: [{ id: "a-stale", name: "Stale Alpha Leak" }],
-        pagination: { itemsCount: 1, pageSize: 10, page: 2, pagesCount: 2 },
-      }),
-    );
+    act(() => resolveAlphaLate?.(makePaged([{ id: "a-stale", name: "Stale Alpha Leak" }], 2)));
     await waitFor(() => expect(result.current.error).toBeInstanceOf(ContextScopeStaleError));
 
     const alphaPage2 = queryClient
@@ -202,43 +214,9 @@ describe("useGenericQuery & useGenericMutations 5-plane cache fencing", () => {
   });
 
   it("scopes optimisticDelete and rollback to active 5-plane entries only", async () => {
-    const scopeAlphaKey = [
-      "crm",
-      "leads",
-      "__tenant",
-      "tenant-alpha",
-      "__scope",
-      "t:tenant-alpha|a:alice|o:-|p:permA|i:0",
-      { page: 1 },
-    ];
-    const scopeBetaKey = [
-      "crm",
-      "leads",
-      "__tenant",
-      "tenant-beta",
-      "__scope",
-      "t:tenant-beta|a:bob|o:-|p:permB|i:0",
-      { page: 1 },
-    ];
-
-    // Align mock hook scope with the actual scope resolved by renderHook
-    const probe = renderHook(
-      () =>
-        useGenericQuery<LeadRow>(
-          ["crm", "leads"],
-          async () => ({
-            items: [],
-            pagination: { itemsCount: 0, pageSize: 10, page: 1, pagesCount: 0 },
-          }),
-          { page: 1 },
-        ),
-      { wrapper: makeWrapper(queryClient) },
-    );
-    await waitFor(() => expect(probe.result.current.isSuccess).toBe(true));
-    const liveAlphaQueryKey = queryClient
-      .getQueryCache()
-      .findAll({ predicate: (q) => q.queryKey.includes("tenant-alpha") })[0].queryKey;
-    probe.unmount();
+    const scopeAlphaKey = makeScopeKey("tenant-alpha", "t:tenant-alpha|a:alice|o:-|p:permA|i:0");
+    const scopeBetaKey = makeScopeKey("tenant-beta", "t:tenant-beta|a:bob|o:-|p:permB|i:0");
+    const liveAlphaQueryKey = await seedScopedLeadsKey(queryClient);
 
     queryClient.setQueryData(liveAlphaQueryKey, {
       items: [
@@ -249,34 +227,16 @@ describe("useGenericQuery & useGenericMutations 5-plane cache fencing", () => {
     queryClient.setQueryData(scopeBetaKey, {
       items: [{ id: "row-1", name: "Beta Identical ID Must Stay Untouched" }],
     });
-    // Also place a stale unscoped key under same prefix to confirm matchesQueryScope ignores it
     queryClient.setQueryData(scopeAlphaKey, {
       items: [{ id: "row-1", name: "Foreign Scope Entry" }],
     });
 
-    let rejectDelete: ((err: Error) => void) | null = null;
-    const { result } = renderHook(
-      () =>
-        useGenericMutations<LeadRow>(
-          ["crm", "leads"],
-          {
-            delete: () =>
-              new Promise<void>((_resolve, reject) => {
-                rejectDelete = reject;
-              }),
-          },
-          { optimisticDelete: true },
-        ),
-      { wrapper: makeWrapper(queryClient) },
-    );
-
-    act(() => {
-      void result.current.remove("row-1").catch(() => undefined);
-    });
-
+    const { hook, getReject } = mountDeferredDelete(queryClient);
+    act(() => void hook.result.current.remove("row-1").catch(() => undefined));
     await waitFor(() => {
-      const alphaAfterMutate = queryClient.getQueryData<{ items: LeadRow[] }>(liveAlphaQueryKey);
-      expect(alphaAfterMutate?.items.map((r) => r.id)).toEqual(["row-2"]);
+      expect(
+        queryClient.getQueryData<{ items: LeadRow[] }>(liveAlphaQueryKey)?.items.map((r) => r.id),
+      ).toEqual(["row-2"]);
     });
 
     // Foreign Tenant B and mismatched __scope key MUST NOT be touched by Tenant A's optimisticDelete
@@ -284,13 +244,36 @@ describe("useGenericQuery & useGenericMutations 5-plane cache fencing", () => {
     expect(queryClient.getQueryData<{ items: LeadRow[] }>(scopeAlphaKey)?.items).toHaveLength(1);
 
     await act(async () => {
-      rejectDelete?.(new Error("Simulated 500"));
+      getReject()?.(new Error("Simulated 500"));
+      await Promise.resolve();
+    });
+    await waitFor(() => {
+      expect(
+        queryClient.getQueryData<{ items: LeadRow[] }>(liveAlphaQueryKey)?.items.map((r) => r.id),
+      ).toEqual(["row-1", "row-2"]);
+    });
+  });
+
+  it("blocks optimisticDelete rollback resurrection and stale invalidation after context purge", async () => {
+    const liveAlphaKey = await seedScopedLeadsKey(queryClient);
+    queryClient.setQueryData(liveAlphaKey, { items: [{ id: "row-1", name: "Tenant A Secret" }] });
+    const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
+    const { hook, getReject } = mountDeferredDelete(queryClient);
+
+    act(() => void hook.result.current.remove("row-1").catch(() => undefined));
+    await waitFor(() => expect(getReject()).not.toBeNull());
+
+    await act(async () => {
+      performUnifiedContextPurge(queryClient, "logout", {
+        clearStoresAndPreferences: false,
+        preservePublicQueries: false,
+      });
+      getReject()?.(new Error("Post-purge delete failure"));
       await Promise.resolve();
     });
 
-    await waitFor(() => {
-      const alphaRolledBack = queryClient.getQueryData<{ items: LeadRow[] }>(liveAlphaQueryKey);
-      expect(alphaRolledBack?.items.map((r) => r.id)).toEqual(["row-1", "row-2"]);
-    });
+    expect(queryClient.getQueryCache().findAll({ queryKey: ["crm", "leads"] })).toHaveLength(0);
+    expect(queryClient.getQueryData(liveAlphaKey)).toBeUndefined();
+    expect(invalidateSpy).not.toHaveBeenCalled();
   });
 });

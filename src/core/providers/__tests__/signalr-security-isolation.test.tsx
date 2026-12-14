@@ -203,6 +203,22 @@ describe("SEC-FE-05 SignalR & NotificationHub actor, authorization, MFA & previe
       expect(hubReadout.latestNotification).toBeNull();
     });
 
+    // Late frames arriving after teardown on stale connection MUST NOT repopulate state
+    act(() => {
+      initialNotif.emit("UnreadCountUpdated", 99);
+      initialNotif.emit("ReceiveNotification", {
+        id: "n-stale",
+        title: "Stale Teardown Leak",
+        body: "Should be fenced",
+        type: "warning",
+        category: "crm",
+        actionUrl: null,
+        createdAt: "2026-01-01T00:00:00Z",
+      });
+    });
+    expect(hubReadout.unreadCount).toBe(0);
+    expect(hubReadout.latestNotification).toBeNull();
+
     const countBefore = signalRState.connections.length;
     act(() => {
       useAppStore.setState({ requireMfaEnrollment: false, user: mkUser("u-2", "bob") });

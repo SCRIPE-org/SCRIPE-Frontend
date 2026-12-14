@@ -15,37 +15,42 @@ import {
 } from "@core/cache";
 import { qk } from "@core/common/query-keys";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { useAppStore } from "@core/store/useAppStore";
 import { User } from "@modules/auth/core/domain/entities/User";
 
-const mockTenantContextState = {
+const mockTenantCtx = {
   hasContext: true,
   currentTenantId: null as string | null,
   isLoading: false,
   isPlatform: false,
+  realContractOnly: false,
 };
 
 vi.mock("@core/providers/tenant-context-provider", () => ({
-  useCurrentTenantId: () => mockTenantContextState.currentTenantId,
-  useOptionalTenantContext: () =>
-    mockTenantContextState.hasContext
-      ? {
-          currentTenant: mockTenantContextState.currentTenantId
-            ? { id: mockTenantContextState.currentTenantId, name: "Tenant" }
-            : null,
-          isInTenantWorld: Boolean(mockTenantContextState.currentTenantId),
-          breadcrumbs: [],
-          isLoading: mockTenantContextState.isLoading,
-          isPlatform: mockTenantContextState.isPlatform,
-          contextType: mockTenantContextState.isPlatform ? "platform" : null,
-          enterTenantWorld: vi.fn(),
-          exitTenantWorld: vi.fn(),
-          navigateToBreadcrumb: vi.fn(),
-          canEnterTenantWorld: true,
-          canSwitchMembership: true,
-          canSwitchContext: true,
-        }
-      : null,
+  useCurrentTenantId: () => mockTenantCtx.currentTenantId,
+  useOptionalTenantContext: () => {
+    if (!mockTenantCtx.hasContext) return null;
+    const base = {
+      currentTenant: mockTenantCtx.currentTenantId
+        ? { id: mockTenantCtx.currentTenantId, name: "Tenant" }
+        : null,
+      isInTenantWorld: Boolean(mockTenantCtx.currentTenantId),
+      breadcrumbs: [],
+      enterTenantWorld: vi.fn(),
+      exitTenantWorld: vi.fn(),
+      navigateToBreadcrumb: vi.fn(),
+      canEnterTenantWorld: true,
+    };
+    return mockTenantCtx.realContractOnly
+      ? base
+      : {
+          ...base,
+          isLoading: mockTenantCtx.isLoading,
+          isPlatform: mockTenantCtx.isPlatform,
+          contextType: mockTenantCtx.isPlatform ? "platform" : null,
+        };
+  },
 }));
 
 function buildUser(overrides: Partial<ConstructorParameters<typeof User>[0]> = {}): User {
@@ -65,10 +70,13 @@ function buildUser(overrides: Partial<ConstructorParameters<typeof User>[0]> = {
 describe("UX-DEC-04 5-plane effective query scope & collision isolation", () => {
   beforeEach(() => {
     window.sessionStorage.clear();
-    mockTenantContextState.hasContext = true;
-    mockTenantContextState.currentTenantId = "tenant-alpha";
-    mockTenantContextState.isLoading = false;
-    mockTenantContextState.isPlatform = false;
+    Object.assign(mockTenantCtx, {
+      hasContext: true,
+      currentTenantId: "tenant-alpha",
+      isLoading: false,
+      isPlatform: false,
+      realContractOnly: false,
+    });
     useAppStore.setState({
       user: buildUser(),
       isAuthenticated: true,
@@ -88,12 +96,9 @@ describe("UX-DEC-04 5-plane effective query scope & collision isolation", () => 
   });
 
   it("blocks unresolved, loading, or transitioning authenticated sessions without host/platform fallback", () => {
-    mockTenantContextState.currentTenantId = null;
-    mockTenantContextState.isPlatform = false;
-    useAppStore.setState({
-      user: buildUser({ tenantId: null }),
-      _hasHydrated: false,
-    });
+    mockTenantCtx.currentTenantId = null;
+    mockTenantCtx.isPlatform = false;
+    useAppStore.setState({ user: buildUser({ tenantId: null }), _hasHydrated: false });
 
     const unhydrated = resolveEffectiveQueryScope({
       activeTenantId: null,
@@ -106,9 +111,10 @@ describe("UX-DEC-04 5-plane effective query scope & collision isolation", () => 
       actorId: "alice",
       permissionFingerprint: "0",
     });
-
-    expect(unhydrated.isReady).toBe(false);
-    expect(unhydrated.tenantSegment).toBe(UNRESOLVED_SCOPE_SEGMENT);
+    expect([unhydrated.isReady, unhydrated.tenantSegment]).toEqual([
+      false,
+      UNRESOLVED_SCOPE_SEGMENT,
+    ]);
     expect(unhydrated.scopeKey).toContain(UNRESOLVED_SCOPE_SEGMENT);
     expect(unhydrated.scopeKey).not.toContain("host");
     expect(unhydrated.scopeKey).not.toContain("platform");
@@ -118,7 +124,7 @@ describe("UX-DEC-04 5-plane effective query scope & collision isolation", () => 
     expect(result.current.tenantScope).toBe(UNRESOLVED_SCOPE_SEGMENT);
 
     useAppStore.setState({ _hasHydrated: true, isAuthTransitioning: true });
-    mockTenantContextState.currentTenantId = "tenant-alpha";
+    mockTenantCtx.currentTenantId = "tenant-alpha";
     const { result: transitioning } = renderHook(() => useModuleQueryScope());
     expect(transitioning.current.isScopeReady).toBe(false);
     expect(transitioning.current.tenantScope).toBe(UNRESOLVED_SCOPE_SEGMENT);
@@ -139,7 +145,7 @@ describe("UX-DEC-04 5-plane effective query scope & collision isolation", () => 
 
     // Plane 1: Tenant switch
     act(() => {
-      mockTenantContextState.currentTenantId = "tenant-beta";
+      mockTenantCtx.currentTenantId = "tenant-beta";
     });
     rerender({ orgScope: "branch-north" });
     const tenantBKey = result.current.scopeKey;
@@ -148,7 +154,7 @@ describe("UX-DEC-04 5-plane effective query scope & collision isolation", () => 
 
     // Plane 2: Actor switch within same tenant
     act(() => {
-      mockTenantContextState.currentTenantId = "tenant-alpha";
+      mockTenantCtx.currentTenantId = "tenant-alpha";
       useAppStore.setState({
         user: buildUser({ id: "u-2", username: "bob", email: "bob@scripe.test" }),
       });
@@ -208,39 +214,36 @@ describe("UX-DEC-04 5-plane effective query scope & collision isolation", () => 
     const alphaPreviousQuery = {
       queryKey: ["crm", "leads", "__tenant", "tenant-alpha", "__scope", alphaScope, { page: 1 }],
     } as never;
-
-    const keepSameScope = keepPreviousDataWithinScope<{ items: string[] }>(alphaScope);
-    expect(keepSameScope({ items: ["a1"] }, alphaPreviousQuery)).toEqual({ items: ["a1"] });
-
-    const blockSwitch = keepPreviousDataWithinScope<{ items: string[] }>(
-      "t:tenant-beta|a:alice|o:-|p:1|i:0",
-    );
-    expect(blockSwitch({ items: ["a1"] }, alphaPreviousQuery)).toBeUndefined();
-
-    const blockUnresolved = keepPreviousDataWithinScope<{ items: string[] }>(
-      UNRESOLVED_SCOPE_SEGMENT,
-    );
-    expect(blockUnresolved({ items: ["a1"] }, alphaPreviousQuery)).toBeUndefined();
-
-    const initialEpoch = getContextCacheEpoch();
-    const controller = new AbortController();
+    expect(
+      keepPreviousDataWithinScope<{ items: string[] }>(alphaScope)(
+        { items: ["a1"] },
+        alphaPreviousQuery,
+      ),
+    ).toEqual({ items: ["a1"] });
+    expect(
+      keepPreviousDataWithinScope<{ items: string[] }>("t:tenant-beta|a:alice|o:-|p:1|i:0")(
+        { items: ["a1"] },
+        alphaPreviousQuery,
+      ),
+    ).toBeUndefined();
+    expect(
+      keepPreviousDataWithinScope<{ items: string[] }>(UNRESOLVED_SCOPE_SEGMENT)(
+        { items: ["a1"] },
+        alphaPreviousQuery,
+      ),
+    ).toBeUndefined();
 
     const slowFetch = runWithContextEpochFence(
-      initialEpoch,
+      getContextCacheEpoch(),
       () =>
-        new Promise<{ items: string[] }>((resolve) => {
-          setTimeout(() => resolve({ items: ["stale-tenant-a-row"] }), 60);
-        }),
-      controller.signal,
+        new Promise<{ items: string[] }>((resolve) =>
+          setTimeout(() => resolve({ items: ["stale-tenant-a-row"] }), 60),
+        ),
+      new AbortController().signal,
     );
-
-    setTimeout(() => {
-      advanceContextCacheEpoch();
-    }, 10);
-
+    setTimeout(() => advanceContextCacheEpoch(), 10);
     await expect(slowFetch).rejects.toBeInstanceOf(ContextScopeStaleError);
 
-    // Pre-aborted AbortSignal also fails fenced regardless of epoch
     const abortedController = new AbortController();
     abortedController.abort();
     await expect(
@@ -262,8 +265,7 @@ describe("UX-DEC-04 5-plane effective query scope & collision isolation", () => 
       qk.crm.pipelines(scope, "studio"),
       qk.crm.pipelineDetail(scope, "pipe-1"),
     ];
-    const serializedPipelines = new Set(pipelineVariants.map((k) => JSON.stringify(k)));
-    expect(serializedPipelines.size).toBe(6);
+    expect(new Set(pipelineVariants.map((k) => JSON.stringify(k))).size).toBe(6);
 
     const accountKeys = [
       qk.crm.accounts(scope, { page: 1 }),
@@ -272,10 +274,27 @@ describe("UX-DEC-04 5-plane effective query scope & collision isolation", () => 
       qk.crm.accountLookup(scope, "activities-desk", { pageSize: 200 }),
       qk.crm.accountDetail(scope, "acc-1"),
     ];
-    const serializedAccounts = new Set(accountKeys.map((k) => JSON.stringify(k)));
-    expect(serializedAccounts.size).toBe(5);
-    for (const key of accountKeys) {
-      expect(key.slice(0, 3)).toEqual(qk.crm.accounts(scope));
-    }
+    expect(new Set(accountKeys.map((k) => JSON.stringify(k))).size).toBe(5);
+    for (const key of accountKeys) expect(key.slice(0, 3)).toEqual(qk.crm.accounts(scope));
+  });
+
+  it("resolves t:platform scope under real TenantContextType without fake isPlatform/contextType/isLoading fields", () => {
+    mockTenantCtx.realContractOnly = true;
+    mockTenantCtx.currentTenantId = null;
+    useAppStore.setState({
+      user: buildUser({ tenantId: null }),
+      isAuthenticated: true,
+      _hasHydrated: true,
+    });
+
+    const { result, rerender } = renderHook(() => useEffectiveQueryScope());
+    expect([result.current.isReady, result.current.tenantSegment]).toEqual([true, "platform"]);
+    expect(result.current.scopeKey).toContain("t:platform|a:alice");
+    expect(renderHook(() => useActiveTenantScopeKey()).result.current).toBe("platform");
+
+    act(() => useAppStore.setState({ _hasHydrated: false }));
+    rerender();
+    expect(result.current.isReady).toBe(false);
+    expect(result.current.scopeKey).toContain(UNRESOLVED_SCOPE_SEGMENT);
   });
 });
