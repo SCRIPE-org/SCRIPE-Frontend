@@ -1,4 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { runSessionCleanupCallbacks } from "@core/common/session-cleanup-registry";
+import { useAppStore } from "@core/store/useAppStore";
+import { resolveDataExchangeContextKey } from "../data-exchange-cache.helpers";
 import { DataExchangeRepository, clearAllDataExchangeCaches } from "../DataExchangeRepository";
 import type { IDataExchangeService } from "../../../domain/interfaces/IDataExchangeService";
 import type {
@@ -188,5 +191,56 @@ describe("DataExchangeRepository in-flight coalescing & includeQuotas caching", 
     // Warm q=1 cache satisfies subsequent slim request with zero extra transport calls
     await expect(repo.listEntities(undefined, { includeQuotas: false })).resolves.toEqual(fullRows);
     expect(service.listEntities).toHaveBeenCalledTimes(2);
+  });
+
+  it("evicts expired q=1 negative cache entries on q=0 lookup, purges on session cleanup, and partitions permission changes", async () => {
+    vi.useFakeTimers();
+    try {
+      const err403 = Object.assign(new Error("Forbidden"), { status: 403 });
+      const okRows = [makeEntity("crm.lead")];
+      vi.mocked(service.listEntities).mockRejectedValueOnce(err403).mockResolvedValueOnce(okRows);
+
+      await expect(repo.listEntities()).rejects.toThrow("Forbidden");
+      // Within 30s TTL, slim lookup reuses q=1 error cache without hitting transport
+      await expect(repo.listEntities(undefined, { includeQuotas: false })).rejects.toThrow(
+        "Forbidden",
+      );
+      expect(service.listEntities).toHaveBeenCalledTimes(1);
+
+      // Past 30s TTL, slim lookup evicts the expired q=1 entry and refetches cleanly
+      vi.advanceTimersByTime(31_000);
+      await expect(repo.listEntities(undefined, { includeQuotas: false })).resolves.toEqual(okRows);
+      expect(service.listEntities).toHaveBeenCalledTimes(2);
+
+      // Session cleanup registry automatically clears cached repository state
+      await repo.listEntities(undefined, { includeQuotas: false });
+      expect(service.listEntities).toHaveBeenCalledTimes(2);
+      runSessionCleanupCallbacks();
+      vi.mocked(service.listEntities).mockResolvedValueOnce(okRows);
+      await repo.listEntities(undefined, { includeQuotas: false });
+      expect(service.listEntities).toHaveBeenCalledTimes(3);
+
+      // Authenticated permission / FLS changes alter resolveDataExchangeContextKey partition
+      useAppStore.setState({
+        isAuthenticated: true,
+        user: { id: "user-1", tenantId: "tenant-alpha" } as never,
+        permissions: ["crm.leads.view"] as never,
+        restrictedFields: {},
+      });
+      const beforeKey = resolveDataExchangeContextKey();
+      useAppStore.setState({
+        permissions: ["crm.leads.view", "datatransfer.jobs.manage"] as never,
+      });
+      const afterKey = resolveDataExchangeContextKey();
+      expect(beforeKey).not.toEqual(afterKey);
+    } finally {
+      useAppStore.setState({
+        isAuthenticated: false,
+        user: null,
+        permissions: [] as never,
+        restrictedFields: {},
+      });
+      vi.useRealTimers();
+    }
   });
 });
