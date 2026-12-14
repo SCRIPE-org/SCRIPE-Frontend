@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   SEMANTIC_QUERY_UI_STATES,
   resolveQueryUiState,
@@ -501,5 +501,45 @@ describe("resolveQueryUiState — UX-DEC-02 10-state truth table", () => {
     expect(disabledForeign.state).toBe("idle-disabled");
     expect(disabledForeign.safeData).toBeUndefined();
     expect(disabledForeign.error).toBeNull();
+  });
+
+  it("never invokes custom isEmpty predicate when safeData is withheld behind gating states", () => {
+    const isEmpty = vi.fn((rows: string[]) => rows.length === 0);
+    const hiddenCases: Array<ResolveQueryUiStateInput<string[], Error>> = [
+      baseInput({ isContextReady: false, status: "success", data: ["unhydrated"], isEmpty }),
+      baseInput({ isDenied: true, status: "success", data: ["denied"], isEmpty }),
+      baseInput({
+        status: "success",
+        data: ["foreign"],
+        scopeKey: "tenant-b",
+        queryKey: ["records", "__scope", "tenant-a"],
+        isEmpty,
+      }),
+      baseInput({ enabled: false, status: "success", data: ["disabled"], isEmpty }),
+      baseInput({
+        status: "error",
+        data: ["forbidden-cached"],
+        error: Object.assign(new Error("Forbidden"), { status: 403 }),
+        isEmpty,
+      }),
+      baseInput({
+        isOffline: true,
+        allowOfflineCache: false,
+        status: "success",
+        data: ["offline-unconsented"],
+        isEmpty,
+      }),
+    ];
+
+    for (const hiddenInput of hiddenCases) {
+      const resolved = resolveQueryUiState(hiddenInput);
+      expect(resolved.safeData).toBeUndefined();
+    }
+    expect(isEmpty).not.toHaveBeenCalled();
+
+    const ready = resolveQueryUiState(baseInput({ status: "success", data: ["allowed"], isEmpty }));
+    expect(ready.state).toBe("ready");
+    expect(isEmpty).toHaveBeenCalledTimes(1);
+    expect(isEmpty).toHaveBeenCalledWith(["allowed"]);
   });
 });
