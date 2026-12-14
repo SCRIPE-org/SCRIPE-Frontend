@@ -14,6 +14,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
+import {
+  mergeDashboardThemePrefsJson,
+  writeSafeStorageItem,
+} from "@core/common/dashboard-theme-prefs";
 import { saveTenantDisplayPrefs } from "@core/services/module-bridges";
 import { useDashboardThemeStore } from "./useDashboardThemeStore";
 import {
@@ -117,19 +121,21 @@ export function useDashboardTheme() {
   // ── Save mutation ──
   const saveMutation = useMutation({
     mutationFn: async (configToSave: DashboardThemeConfig) => {
-      // Merge with existing prefs to keep backward compat
-      const json = JSON.stringify(configToSave);
-      // Persisted through the core bridge. The old registry lookup resolved to `undefined`
-      // (nothing imports the `@modules/customization` barrel), so this line threw on every save.
+      // Merge with existing prefs so unrelated display/overview keys are never wiped
+      const { json } = mergeDashboardThemePrefsJson(
+        STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
+        configToSave as unknown as Record<string, unknown>,
+      );
       await saveTenantDisplayPrefs(json);
+      return json;
     },
-    onSuccess: () => {
+    onSuccess: (mergedJson) => {
       toastSuccess({
         title: t("dashboard.studio.saveSuccess"),
       });
 
-      // Write to localStorage for immediate apply
-      localStorage.setItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, JSON.stringify(draft));
+      // Write merged payload to localStorage for immediate apply
+      writeSafeStorageItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, mergedJson);
 
       // Update the shared Zustand store's persistedConfig so it doesn't revert
       setPersistedConfig(draft);

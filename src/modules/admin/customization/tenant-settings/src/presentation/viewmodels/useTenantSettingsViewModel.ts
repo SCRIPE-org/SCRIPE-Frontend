@@ -1,7 +1,10 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useCallback } from "react";
+import { TENANT_SECURITY_POLICY_KEYS } from "@core/common/types/tenant-settings.types";
+import { IDENTITY_PERMISSIONS } from "@core/common/types/permissions";
+import { usePermission } from "@core/hooks/use-permission";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import { customizationContainer } from "@modules/customization/di";
@@ -48,8 +51,11 @@ export function useTenantSettingsViewModel() {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
+  const canUpdateSecurityPolicy = usePermission(IDENTITY_PERMISSIONS.TENANT_SECURITY_POLICY_UPDATE);
+
   // Initialize form when data loads
-  const effectiveSettings = formData ?? settings ?? DEFAULT_TENANT_SETTINGS;
+  const baselineSettings = settings ?? DEFAULT_TENANT_SETTINGS;
+  const effectiveSettings = formData ?? baselineSettings;
 
   // Mode is backend-driven: "my" | "system" | "tenant"
   const mode: "my" | "system" | "tenant" =
@@ -58,17 +64,54 @@ export function useTenantSettingsViewModel() {
   // Update field helper
   const updateField = <K extends keyof TenantSettings>(field: K, value: TenantSettings[K]) => {
     setFormData((prev) => ({
-      ...(prev ?? settings ?? DEFAULT_TENANT_SETTINGS),
+      ...(prev ?? baselineSettings),
       [field]: value,
     }));
   };
 
-  // Save mutation via repository
+  // Determine dirty fields partitioned across general customization vs security policy
+  const dirtyKeys = formData
+    ? (Object.keys(formData) as Array<keyof TenantSettings>).filter(
+        (key) =>
+          key !== "rowVersion" &&
+          key !== "settingsVersion" &&
+          formData[key] !== baselineSettings[key],
+      )
+    : [];
+  const securityDirtyKeys = dirtyKeys.filter((key) => TENANT_SECURITY_POLICY_KEYS.has(String(key)));
+  const generalDirtyKeys = dirtyKeys.filter((key) => !TENANT_SECURITY_POLICY_KEYS.has(String(key)));
+
+  // Save mutation via repository (routes customization vs security policy separately)
   const saveMutation = useMutation({
-    mutationFn: async (data: Partial<TenantSettings>) => {
-      const result = await tenantSettingsRepository.updateMySettings(data);
-      if (result.kind === "err") {
-        throw result.error;
+    mutationFn: async ({
+      generalPayload,
+      securityPayload,
+    }: {
+      generalPayload: Partial<TenantSettings> | null;
+      securityPayload: Partial<TenantSettings> | null;
+    }) => {
+      if (generalPayload) {
+        const result = await tenantSettingsRepository.updateMySettings(generalPayload);
+        if (result.kind === "err") {
+          throw result.error;
+        }
+      }
+
+      if (securityPayload) {
+        let nextRowVersion = securityPayload.rowVersion;
+        if (generalPayload) {
+          const refreshed = await tenantSettingsRepository.getMySettings();
+          if (refreshed.kind === "ok") {
+            nextRowVersion = refreshed.value.rowVersion ?? nextRowVersion;
+          }
+        }
+        const secResult = await tenantSettingsRepository.updateSecurityPolicy({
+          ...securityPayload,
+          rowVersion: nextRowVersion,
+        });
+        if (secResult.kind === "err") {
+          throw secResult.error;
+        }
       }
     },
     onSuccess: () => {
@@ -77,6 +120,7 @@ export function useTenantSettingsViewModel() {
         variant: "default",
       });
       queryClient.invalidateQueries({ queryKey: tenantSettingsKeys.my() });
+      queryClient.invalidateQueries({ queryKey: ["tenant-branding"] });
       setFormData(null); // Reset to server state
     },
     onError: (error: Error) => {
@@ -89,25 +133,52 @@ export function useTenantSettingsViewModel() {
   });
 
   // Check if there are unsaved changes
-  const hasChanges = formData !== null;
+  const dirtyKeyCount = dirtyKeys.length;
+  const hasChanges = dirtyKeyCount > 0;
 
-  // Save handler — SEC-07: strip platform-managed quota/audit fields when a tenant admin edits own settings
-  const saveSettings = () => {
-    if (!formData) return;
+  // Save handler — strictly isolates branding/customization saves from security policies
+  // and protects platform-managed quota/audit fields in self-service ("my") mode.
+  const saveSettings = useCallback(() => {
+    if (!formData || dirtyKeyCount === 0) return;
 
-    if (mode === "my") {
-      const payload: Partial<TenantSettings> = { ...formData };
-      delete payload.maxAdmins;
-      delete payload.maxRoles;
-      delete payload.maxSubTenants;
-      delete payload.auditEnabled;
-      delete payload.auditRetentionDays;
-      saveMutation.mutate(payload);
-      return;
+    const platformManagedFields = new Set<string>([
+      "maxAdmins",
+      "maxRoles",
+      "maxSubTenants",
+      "auditEnabled",
+      "auditRetentionDays",
+    ]);
+
+    let generalPayload: Partial<TenantSettings> | null = null;
+    const allowedGeneralKeys =
+      mode === "my"
+        ? generalDirtyKeys.filter((key) => !platformManagedFields.has(String(key)))
+        : generalDirtyKeys;
+
+    if (allowedGeneralKeys.length > 0) {
+      const nextGeneral: Partial<TenantSettings> = {
+        rowVersion: formData.rowVersion ?? settings?.rowVersion,
+      };
+      for (const key of allowedGeneralKeys) {
+        (nextGeneral as Record<string, unknown>)[String(key)] = formData[key];
+      }
+      generalPayload = nextGeneral;
     }
 
-    saveMutation.mutate(formData);
-  };
+    let securityPayload: Partial<TenantSettings> | null = null;
+    if (securityDirtyKeys.length > 0) {
+      const nextSecurity: Partial<TenantSettings> = {
+        rowVersion: formData.rowVersion ?? settings?.rowVersion,
+      };
+      for (const key of securityDirtyKeys) {
+        (nextSecurity as Record<string, unknown>)[String(key)] = formData[key];
+      }
+      securityPayload = nextSecurity;
+    }
+
+    if (!generalPayload && !securityPayload) return;
+    saveMutation.mutate({ generalPayload, securityPayload });
+  }, [formData, dirtyKeyCount, generalDirtyKeys, securityDirtyKeys, mode, settings, saveMutation]);
 
   // Reset form
   const resetForm = () => {
@@ -121,6 +192,7 @@ export function useTenantSettingsViewModel() {
     isError,
     error,
     mode,
+    canUpdateSecurityPolicy,
 
     // Form state
     hasChanges,

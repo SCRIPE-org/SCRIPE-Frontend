@@ -6,7 +6,11 @@
  *
  * @module tenant-settings/domain
  */
-import type { TenantSettingsModel, UpdateTenantSettingsRequest } from "../types/SettingsTypes";
+import type {
+  TenantSettingsModel,
+  UpdateTenantSecurityPolicyRequest,
+  UpdateTenantSettingsRequest,
+} from "../types/SettingsTypes";
 
 export interface ITenantSettingsService {
   /**
@@ -15,7 +19,12 @@ export interface ITenantSettingsService {
   getMySettings(): Promise<TenantSettingsModel>;
 
   /**
-   * Update the current user's tenant settings
+   * Update the current user's general/branding tenant settings
    */
   updateMySettings(request: UpdateTenantSettingsRequest): Promise<void>;
+
+  /**
+   * Update the current user's tenant security policies
+   */
+  updateSecurityPolicy(request: UpdateTenantSecurityPolicyRequest): Promise<void>;
 }

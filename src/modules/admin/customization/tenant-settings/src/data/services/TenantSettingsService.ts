@@ -1,6 +1,7 @@
 import type { IApiService } from "@core/interfaces/api.interface";
 import type {
   TenantSettingsModel,
+  UpdateTenantSecurityPolicyRequest,
   UpdateTenantSettingsRequest,
 } from "../models/TenantSettingsModel";
 import type { ITenantSettingsService } from "../../domain/interfaces/ITenantSettingsService";
@@ -21,9 +22,16 @@ export class TenantSettingsService implements ITenantSettingsService {
   }
 
   /**
-   * Update the current user's tenant settings
+   * Update general/branding tenant settings (never sends security-policy fields)
    */
   async updateMySettings(request: UpdateTenantSettingsRequest): Promise<void> {
     await this.apiService.put(TENANT_SETTINGS_ENDPOINTS.CURRENT_SETTINGS, request);
+  }
+
+  /**
+   * Update tenant security policies via dedicated sudo-protected endpoint
+   */
+  async updateSecurityPolicy(request: UpdateTenantSecurityPolicyRequest): Promise<void> {
+    await this.apiService.put(TENANT_SETTINGS_ENDPOINTS.SECURITY_POLICY, request);
   }
 }

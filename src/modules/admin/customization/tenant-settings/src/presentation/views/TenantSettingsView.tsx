@@ -83,7 +83,11 @@ export function TenantSettingsView() {
             updateField={vm.updateField}
             readOnly={vm.mode === "my"}
           />
-          <SecuritySection settings={vm.settings} updateField={vm.updateField} />
+          <SecuritySection
+            settings={vm.settings}
+            updateField={vm.updateField}
+            canUpdate={vm.canUpdateSecurityPolicy}
+          />
           <Card className="border-nx-line bg-nx-surface p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">

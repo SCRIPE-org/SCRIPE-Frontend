@@ -76,6 +76,7 @@ export const IDENTITY_PERMISSIONS = {
   // ── Tenant Settings ─────────────────────────────────────
   TENANT_SETTINGS_VIEW: "tenant_settings.view",
   TENANT_SETTINGS_UPDATE: "tenant_settings.update",
+  TENANT_SECURITY_POLICY_UPDATE: "tenant_security_policy.update",
 
   // ── Identity Providers ──────────────────────────────────
   IDENTITY_PROVIDERS_VIEW: "identity_providers.view",

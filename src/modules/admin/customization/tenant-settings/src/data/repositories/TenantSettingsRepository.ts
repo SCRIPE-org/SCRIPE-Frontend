@@ -24,8 +24,18 @@ export class TenantSettingsRepository implements ITenantSettingsRepository {
 
   async updateMySettings(settings: Partial<TenantSettings>): Promise<Result<void, Error>> {
     try {
-      const request = TenantSettingsMapper.toRequest(settings);
+      const request = TenantSettingsMapper.toCustomizationRequest(settings);
       await this.service.updateMySettings(request);
+      return R.ok(undefined);
+    } catch (error) {
+      return R.err(error instanceof Error ? error : new Error(String(error)));
+    }
+  }
+
+  async updateSecurityPolicy(settings: Partial<TenantSettings>): Promise<Result<void, Error>> {
+    try {
+      const request = TenantSettingsMapper.toSecurityPolicyRequest(settings);
+      await this.service.updateSecurityPolicy(request);
       return R.ok(undefined);
     } catch (error) {
       return R.err(error instanceof Error ? error : new Error(String(error)));

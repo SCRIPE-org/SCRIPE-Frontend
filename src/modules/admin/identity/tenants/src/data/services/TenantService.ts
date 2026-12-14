@@ -30,9 +30,11 @@ import type {
 import type { TenantStats } from "../../domain/interfaces/ITenantRepository";
 import { PermissionModel } from "@modules/identity/core";
 import type { PermissionModuleGroupJson, PermissionJson } from "@modules/identity/core";
-import type {
-  TenantSettingsModel,
-  UpdateTenantSettingsRequest,
+import {
+  TENANT_SECURITY_POLICY_KEYS,
+  type TenantSettingsModel,
+  type UpdateTenantSecurityPolicyRequest,
+  type UpdateTenantSettingsRequest,
 } from "@core/common/types/tenant-settings.types";
 import type {
   SubscriptionModel,
@@ -206,7 +208,45 @@ export class TenantService implements ITenantService {
   }
 
   async updateSettings(tenantId: string, request: UpdateTenantSettingsRequest): Promise<void> {
-    await this.api.put(TENANTS_ENDPOINTS.SETTINGS(tenantId), request);
+    const record = request as Record<string, unknown>;
+    const securityPayload: UpdateTenantSecurityPolicyRequest = {};
+    const customizationPayload: Record<string, unknown> = {};
+
+    for (const [key, value] of Object.entries(record)) {
+      if (value === undefined || key === "rowVersion" || key === "stepUpToken") continue;
+      if (TENANT_SECURITY_POLICY_KEYS.has(key)) {
+        (securityPayload as Record<string, unknown>)[key] = value;
+      } else {
+        customizationPayload[key] = value;
+      }
+    }
+
+    const hasSecurityFields = Object.keys(securityPayload).length > 0;
+    const hasCustomizationFields = Object.keys(customizationPayload).length > 0;
+
+    if (!hasSecurityFields && !hasCustomizationFields) {
+      await this.api.put(TENANTS_ENDPOINTS.SETTINGS(tenantId), request);
+      return;
+    }
+
+    if (hasCustomizationFields) {
+      if (request.rowVersion !== undefined) {
+        customizationPayload.rowVersion = request.rowVersion;
+      }
+      await this.api.put(TENANTS_ENDPOINTS.SETTINGS(tenantId), customizationPayload);
+    }
+
+    if (hasSecurityFields) {
+      let rowVersion = request.rowVersion;
+      if (hasCustomizationFields) {
+        const refreshed = await this.getSettings(tenantId);
+        rowVersion = refreshed.rowVersion ?? rowVersion;
+      }
+      if (rowVersion !== undefined) {
+        securityPayload.rowVersion = rowVersion;
+      }
+      await this.api.put(TENANTS_ENDPOINTS.SECURITY_POLICY(tenantId), securityPayload);
+    }
   }
 
   async uploadLogo(tenantId: string, file: File): Promise<{ url: string }> {
