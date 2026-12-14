@@ -29,10 +29,7 @@ import {
   getCustomFieldsExtension,
   decodeCustomFieldName,
 } from "@core/crud/customFieldsExtension";
-import type {
-  LoginSlotId,
-  ContentBlock,
-} from "@core/common/types/login-branding.types";
+import type { LoginSlotId, ContentBlock } from "@core/common/types/login-branding.types";
 import {
   DEFAULT_CANVAS_COMPONENTS,
   DEFAULT_CANVAS_GRID_ROWS,
@@ -357,7 +354,8 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
   const [prevBranding, setPrevBranding] = useState(branding);
   if (branding !== prevBranding) {
     setPrevBranding(branding);
-    if (branding) {
+    // Do not overwrite unsaved Studio edits on a background/reconnect refetch
+    if (branding && !isDirty) {
       try {
         const newDraft = buildDraftFromBranding(branding, true);
         setDraft(newDraft);

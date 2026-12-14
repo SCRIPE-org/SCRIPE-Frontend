@@ -50,8 +50,9 @@ import {
   DEFAULT_CANVAS_GRID_ROWS,
 } from "../../../domain/entities/CanvasComponent";
 
-function createQueryWrapper() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+function createQueryWrapper(
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
   return function Wrapper({ children }: { children: React.ReactNode }) {
     return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
   };
@@ -60,7 +61,7 @@ function createQueryWrapper() {
 describe("Customizer Studio Builder flush and unsolicited auto-PUT containment", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockCustomizationRepository.getMyBranding.mockResolvedValue({
+    const brandingProps = {
       companyName: "SCRIPE Club",
       primaryColor: "#C6FF00",
       loginBrandingJson: JSON.stringify({ layout: "centered", headline: "Welcome" }),
@@ -69,6 +70,10 @@ describe("Customizer Studio Builder flush and unsolicited auto-PUT containment",
       slotConfigJson: null,
       settingsVersion: 3,
       isSafeMode: false,
+    };
+    mockCustomizationRepository.getMyBranding.mockResolvedValue({
+      ...brandingProps,
+      toProps: () => brandingProps,
     });
     mockCustomizationRepository.updateMySettings.mockResolvedValue(undefined);
     mockCustomizationRepository.updateTenantSettingsById.mockResolvedValue(undefined);
@@ -96,7 +101,8 @@ describe("Customizer Studio Builder flush and unsolicited auto-PUT containment",
     expect(useBuilderStore.getState().hasUserEdited).toBe(false);
 
     // Actual component addition marks hasUserEdited=true and markSynced clears it cleanly
-    const editableWidget = COMPONENT_CATALOG.find((item) => !item.singleton) ?? COMPONENT_CATALOG[0];
+    const editableWidget =
+      COMPONENT_CATALOG.find((item) => !item.singleton) ?? COMPONENT_CATALOG[0];
     expect(editableWidget).toBeDefined();
     act(() => {
       useBuilderStore.getState().addComponent(editableWidget.type);
@@ -115,14 +121,20 @@ describe("Customizer Studio Builder flush and unsolicited auto-PUT containment",
     expect(useBuilderStore.getState().hasUserEdited).toBe(false);
   });
 
-  it("never triggers unsolicited 5s background PUTs on panel/tab navigation or dirty draft state unless explicitly saved", async () => {
+  it("never triggers unsolicited 5s background PUTs on panel/tab navigation or dirty draft state unless explicitly saved, and preserves dirty edits across refetches", async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const { result } = renderHook(() => useStudioViewModel(), {
-      wrapper: createQueryWrapper(),
+      wrapper: createQueryWrapper(queryClient),
     });
 
     await waitFor(() => {
       expect(mockCustomizationRepository.getMyBranding).toHaveBeenCalledTimes(1);
     });
+    await waitFor(() => {
+      expect(result.current.draft.companyName).toBe("SCRIPE Club");
+    });
+    expect(result.current.draft.primaryColor).toBe("#C6FF00");
+    expect(result.current.draft.headline).toBe("Welcome");
 
     expect(result.current.isDirty).toBe(false);
     expect(mockCustomizationRepository.updateMySettings).not.toHaveBeenCalled();
@@ -155,8 +167,32 @@ describe("Customizer Studio Builder flush and unsolicited auto-PUT containment",
     });
     expect(mockCustomizationRepository.updateMySettings).not.toHaveBeenCalled();
 
-    // Explicit Save Draft triggers exactly one PUT
+    // Background branding refetch must NOT discard dirty local edits
     vi.useRealTimers();
+    const refetchedProps = {
+      companyName: "Remote Co",
+      primaryColor: "#999999",
+      loginBrandingJson: JSON.stringify({ layout: "split", headline: "Remote" }),
+      draftBrandingJson: null,
+      dashboardThemeJson: null,
+      slotConfigJson: null,
+      settingsVersion: 4,
+      isSafeMode: false,
+    };
+    mockCustomizationRepository.getMyBranding.mockResolvedValueOnce({
+      ...refetchedProps,
+      toProps: () => refetchedProps,
+    });
+    await act(async () => {
+      await queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
+    });
+    await waitFor(() => {
+      expect(mockCustomizationRepository.getMyBranding).toHaveBeenCalledTimes(2);
+    });
+    expect(result.current.draft.primaryColor).toBe("#112233");
+    expect(result.current.isDirty).toBe(true);
+
+    // Explicit Save Draft triggers exactly one PUT
     await act(async () => {
       result.current.saveDraft();
     });

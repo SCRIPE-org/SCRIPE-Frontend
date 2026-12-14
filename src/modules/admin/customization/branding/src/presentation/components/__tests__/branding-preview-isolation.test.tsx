@@ -324,15 +324,66 @@ describe("Preview iframe sandbox and AppProvider route containment", () => {
 
     const sent = postToPreviewParent({ type: "SCRIPE_PREVIEW_READY" });
     expect(sent).toBe(true);
-    expect(postSpy).toHaveBeenCalledWith(
-      { type: "SCRIPE_PREVIEW_READY" },
-      window.location.origin,
-    );
+    expect(postSpy).toHaveBeenCalledWith({ type: "SCRIPE_PREVIEW_READY" }, window.location.origin);
     expect(postSpy.mock.calls[0]?.[1]).not.toBe("*");
 
     Object.defineProperty(window, "parent", {
       value: originalParent,
       configurable: true,
     });
+  });
+
+  it("re-hydrates replacement MessageChannel ports across StrictMode READY replays in DashboardLayoutPreview", async () => {
+    const { container } = render(
+      <DashboardLayoutPreview
+        settings={{ ...DEFAULT_DRAFT.dashboardSettings, layoutTemplate: "minimal" }}
+      />,
+    );
+    const iframe = container.querySelector("iframe") as HTMLIFrameElement;
+    expect(iframe).not.toBeNull();
+    const mockChildWindow = {} as Window;
+    Object.defineProperty(iframe, "contentWindow", {
+      value: mockChildWindow,
+      configurable: true,
+    });
+
+    const channel1 = new MessageChannel();
+    const received1: unknown[] = [];
+    channel1.port1.onmessage = (ev) => received1.push(ev.data);
+
+    const channel2 = new MessageChannel();
+    const received2: unknown[] = [];
+    channel2.port1.onmessage = (ev) => received2.push(ev.data);
+
+    // Simulate child first READY -> port 1 closed on replay -> second READY on port 2
+    act(() => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          origin: "null",
+          source: mockChildWindow,
+          data: { type: "DASHBOARD_PREVIEW_READY" },
+          ports: [channel1.port2],
+        }),
+      );
+    });
+    channel1.port1.close();
+
+    act(() => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          origin: "null",
+          source: mockChildWindow,
+          data: { type: "DASHBOARD_PREVIEW_READY" },
+          ports: [channel2.port2],
+        }),
+      );
+    });
+
+    await vi.waitFor(() => {
+      expect(
+        received2.some((m) => (m as { type?: string })?.type === "DASHBOARD_SETTINGS_UPDATE"),
+      ).toBe(true);
+    });
+    channel2.port1.close();
   });
 });

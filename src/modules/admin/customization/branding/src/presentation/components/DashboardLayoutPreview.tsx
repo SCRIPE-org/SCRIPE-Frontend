@@ -83,13 +83,12 @@ export function DashboardLayoutPreview({ settings }: Props) {
           incomingPort.start?.();
         }
         setIsReady(true);
-        // Flush any pending settings
+        // Keep the latest settings snapshot so StrictMode / replacement ports stay hydrated
         if (pendingSettings.current) {
           postToDashboardPreview({
             type: "DASHBOARD_SETTINGS_UPDATE",
             settings: pendingSettings.current,
           });
-          pendingSettings.current = null;
         }
       }
     };
@@ -104,14 +103,13 @@ export function DashboardLayoutPreview({ settings }: Props) {
   // ── Push settings to iframe on every change ──
   useEffect(() => {
     const mapped = mapToSettingsKeys(settings);
+    pendingSettings.current = mapped;
 
     if (isReady) {
       postToDashboardPreview({
         type: "DASHBOARD_SETTINGS_UPDATE",
         settings: mapped,
       });
-    } else {
-      pendingSettings.current = mapped;
     }
   }, [settings, isReady, postToDashboardPreview]);
 
