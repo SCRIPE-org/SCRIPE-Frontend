@@ -172,12 +172,15 @@ describe("useQueryUiState — cross-scope containment & hydration fences", () =>
           staleTime: Infinity,
           queryFn: async () => ["late-tenant-a-update"],
         });
-        return useQueryUiState(query, {
-          isContextReady,
-          scopeKey,
-          dataScopeKey: scopeKey,
-          queryKey: ["unscoped-shared"],
-        });
+        return {
+          ...useQueryUiState(query, {
+            isContextReady,
+            scopeKey,
+            dataScopeKey: scopeKey,
+            queryKey: ["unscoped-shared"],
+          }),
+          observedData: query.data,
+        };
       },
       {
         wrapper: createWrapper(unscopedClient),
@@ -196,7 +199,10 @@ describe("useQueryUiState — cross-scope containment & hydration fences", () =>
 
     // Even a late cache mutation on the unscoped shared key stays fenced under tenant-b.
     unscopedClient.setQueryData(["unscoped-shared"], ["late-tenant-a-update"]);
-    await waitFor(() => expect(mount1.result.current.state).toBe("scope-switch"));
+    await waitFor(() =>
+      expect(mount1.result.current.observedData).toEqual(["late-tenant-a-update"]),
+    );
+    expect(mount1.result.current.state).toBe("scope-switch");
     expect(mount1.result.current.safeData).toBeUndefined();
 
     // Unmount and remount under tenant-b with surviving unscoped cache still stays fenced.
@@ -283,5 +289,97 @@ describe("useQueryUiState — cross-scope containment & hydration fences", () =>
     expect(result.current.state).toBe("denied");
     expect(result.current.safeData).toBeUndefined();
     expect(result.current.error).toBeNull();
+  });
+
+  it("enforces observer-vs-option queryKey conflicts, preserves explicit null owner, records A1->A2 updates without timestamps, and suppresses disabled denied mismatch errors", () => {
+    // 1. Conflicting `sourceQueryKey` (tenant-a) vs `optionQueryKey` (tenant-b) must reject.
+    const conflictHook = renderHook(() =>
+      useQueryUiState(
+        {
+          status: "success",
+          fetchStatus: "idle",
+          data: ["tenant-a-rows"],
+          error: null,
+          queryKey: ["records", "__scope", "tenant-a"],
+        },
+        {
+          isContextReady: true,
+          scopeKey: "tenant-b",
+          queryKey: ["records", "__scope", "tenant-b"],
+        },
+      ),
+    );
+    expect(conflictHook.result.current.state).toBe("scope-switch");
+    expect(conflictHook.result.current.safeData).toBeUndefined();
+
+    // 2. Explicitly supplied `dataScopeKey: null` must be preserved (never coerced to inferred scopeKey).
+    const explicitNullHook = renderHook(() =>
+      useQueryUiState(
+        { status: "success", fetchStatus: "idle", data: ["unknown-owner-rows"], error: null },
+        { isContextReady: true, scopeKey: "tenant-b", dataScopeKey: null },
+      ),
+    );
+    expect(explicitNullHook.result.current.state).toBe("scope-switch");
+    expect(explicitNullHook.result.current.safeData).toBeUndefined();
+
+    // 3. Same-scope A1 -> A2 updates without timestamps are recorded at commit and fenced on switch to B.
+    const a1 = ["tenant-a-1"];
+    const a2 = ["tenant-a-2"];
+    const noTsUpdateHook = renderHook(
+      ({ scopeKey, data }: { scopeKey: string; data: string[] }) =>
+        useQueryUiState(
+          { status: "success", fetchStatus: "idle", data, error: null },
+          { isContextReady: true, scopeKey },
+        ),
+      { initialProps: { scopeKey: "tenant-a", data: a1 } },
+    );
+    expect(noTsUpdateHook.result.current.state).toBe("ready");
+    noTsUpdateHook.rerender({ scopeKey: "tenant-a", data: a2 });
+    expect(noTsUpdateHook.result.current.safeData).toBe(a2);
+    noTsUpdateHook.rerender({ scopeKey: "tenant-b", data: a2 });
+    expect(noTsUpdateHook.result.current.state).toBe("scope-switch");
+    expect(noTsUpdateHook.result.current.safeData).toBeUndefined();
+
+    // 4. Disabled + denied with mismatching queryKey must suppress raw cross-scope error.
+    const tenantAErr = Object.assign(new Error("Tenant A leaked response"), { status: 500 });
+    const disabledDeniedHook = renderHook(() =>
+      useQueryUiState(
+        { status: "error", fetchStatus: "idle", data: undefined, error: tenantAErr },
+        {
+          isContextReady: true,
+          enabled: false,
+          isDenied: true,
+          scopeKey: "tenant-b",
+          queryKey: ["records", "__scope", "tenant-a"],
+        },
+      ),
+    );
+    expect(disabledDeniedHook.result.current.state).toBe("denied");
+    expect(disabledDeniedHook.result.current.safeData).toBeUndefined();
+    expect(disabledDeniedHook.result.current.error).toBeNull();
+
+    // 5. `requireScopeProvenance: true` fences keyless observers and allows verified scope-bound queryKeys.
+    const strictKeylessHook = renderHook(() =>
+      useQueryUiState(
+        { status: "success", fetchStatus: "idle", data: ["unverified-rows"], error: null },
+        { isContextReady: true, scopeKey: "tenant-b", requireScopeProvenance: true },
+      ),
+    );
+    expect(strictKeylessHook.result.current.state).toBe("scope-switch");
+    expect(strictKeylessHook.result.current.safeData).toBeUndefined();
+
+    const strictKeyedHook = renderHook(() =>
+      useQueryUiState(
+        { status: "success", fetchStatus: "idle", data: ["verified-b-rows"], error: null },
+        {
+          isContextReady: true,
+          scopeKey: "tenant-b",
+          queryKey: ["records", "__scope", "tenant-b"],
+          requireScopeProvenance: true,
+        },
+      ),
+    );
+    expect(strictKeyedHook.result.current.state).toBe("ready");
+    expect(strictKeyedHook.result.current.safeData).toEqual(["verified-b-rows"]);
   });
 });

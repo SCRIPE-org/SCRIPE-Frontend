@@ -246,6 +246,21 @@ describe("useQueryUiState — TanStack Query lifecycle & cross-tenant scope fenc
       rerenderInlineError({ tick: 1 });
       expect(inlineErrorHook.current.state).toBe("error");
       expect(inlineErrorHook.current.error?.message).toBe("inline-stable-error");
+
+      // Deeply nested (16 levels) fresh inline objects without timestamps must not trigger render loops.
+      const makeDeepObject = (depth: number): Record<string, unknown> =>
+        depth === 0 ? { leaf: "ok" } : { nested: makeDeepObject(depth - 1) };
+      const { result: deepHook, rerender: rerenderDeep } = renderHook(
+        ({ tick }: { tick: number }) =>
+          useQueryUiState(
+            { status: "success", fetchStatus: "idle", data: makeDeepObject(16), error: null },
+            { isContextReady: true, scopeKey: "tenant-a", allowOfflineCache: tick >= 0 },
+          ),
+        { initialProps: { tick: 0 } },
+      );
+      rerenderDeep({ tick: 1 });
+      rerenderDeep({ tick: 2 });
+      expect(deepHook.current.state).toBe("offline-cache");
     } finally {
       Object.defineProperty(window.navigator, "onLine", {
         configurable: true,

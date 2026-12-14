@@ -148,8 +148,8 @@ describe("resolveQueryUiState — UX-DEC-02 10-state truth table", () => {
 
     const placeholderEmpty = resolveQueryUiState(
       baseInput({
-        status: "pending",
-        fetchStatus: "fetching",
+        status: "success",
+        fetchStatus: "idle",
         isPlaceholderData: true,
         data: [],
       }),
@@ -182,7 +182,7 @@ describe("resolveQueryUiState — UX-DEC-02 10-state truth table", () => {
     const nullEmpty = resolveQueryUiState(baseInput<null>({ status: "success", data: null }));
     expect(nullEmpty.state).toBe("confirmed-empty");
 
-    // Detail entity carrying an empty nested sub-array (even 2-key `{ id, items }`) must stay `ready`.
+    // Detail entity carrying an empty nested sub-array (even with pagination) must stay `ready`.
     const compactDetailEntity = resolveQueryUiState(
       baseInput({
         status: "success",
@@ -192,6 +192,15 @@ describe("resolveQueryUiState — UX-DEC-02 10-state truth table", () => {
     expect(compactDetailEntity.state).toBe("ready");
     expect(compactDetailEntity.isConfirmedEmpty).toBe(false);
     expect(compactDetailEntity.isEmpty).toBe(false);
+
+    const paginatedDetailEntity = resolveQueryUiState(
+      baseInput({
+        status: "success",
+        data: { id: "order-1", items: [], pagination: { page: 1 } },
+      }),
+    );
+    expect(paginatedDetailEntity.state).toBe("ready");
+    expect(paginatedDetailEntity.isConfirmedEmpty).toBe(false);
 
     const detailEntity = resolveQueryUiState(
       baseInput({
@@ -270,6 +279,30 @@ describe("resolveQueryUiState — UX-DEC-02 10-state truth table", () => {
     );
     expect(stalePlaceholder.state).toBe("error");
     expect(stalePlaceholder.safeData).toBeUndefined();
+
+    // Idle same-scope placeholder data must preserve `isPlaceholderData: true` while actual results report `false`.
+    const idlePlaceholderReady = resolveQueryUiState(
+      baseInput({
+        status: "success",
+        fetchStatus: "idle",
+        data: ["placeholder-row"],
+        isPlaceholderData: true,
+      }),
+    );
+    expect(idlePlaceholderReady.state).toBe("ready");
+    expect(idlePlaceholderReady.isPlaceholderData).toBe(true);
+    expect(idlePlaceholderReady.isStale).toBe(true);
+
+    const idleSettledReady = resolveQueryUiState(
+      baseInput({
+        status: "success",
+        fetchStatus: "idle",
+        data: ["settled-row"],
+        isPlaceholderData: false,
+      }),
+    );
+    expect(idleSettledReady.state).toBe("ready");
+    expect(idleSettledReady.isPlaceholderData).toBe(false);
   });
 
   it("enforces fail-closed offline handling unless allowOfflineCache is explicitly opted in", () => {
@@ -393,5 +426,35 @@ describe("resolveQueryUiState — UX-DEC-02 10-state truth table", () => {
     expect(inScopeDenied.state).toBe("denied");
     expect(inScopeDenied.safeData).toBeUndefined();
     expect(inScopeDenied.error).toBe(tenantAApiError);
+  });
+
+  it("enforces queryKey scope provenance directly in resolveQueryUiState and when disabled + denied", () => {
+    const mismatchQueryKey = resolveQueryUiState(
+      baseInput({
+        status: "success",
+        fetchStatus: "idle",
+        data: ["tenant-a-secret"],
+        scopeKey: "tenant-b",
+        dataScopeKey: "tenant-b",
+        queryKey: ["records", "__scope", "tenant-a"],
+      }),
+    );
+    expect(mismatchQueryKey.state).toBe("scope-switch");
+    expect(mismatchQueryKey.safeData).toBeUndefined();
+
+    const tenantAError = Object.assign(new Error("Tenant A private detail"), { status: 500 });
+    const disabledDeniedMismatch = resolveQueryUiState(
+      baseInput({
+        enabled: false,
+        isDenied: true,
+        status: "error",
+        scopeKey: "tenant-b",
+        queryKey: ["records", "__scope", "tenant-a"],
+        error: tenantAError,
+      }),
+    );
+    expect(disabledDeniedMismatch.state).toBe("denied");
+    expect(disabledDeniedMismatch.safeData).toBeUndefined();
+    expect(disabledDeniedMismatch.error).toBeNull();
   });
 });

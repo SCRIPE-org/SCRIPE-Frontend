@@ -31,15 +31,18 @@ describe("queryUiStateHelpers — forbidden classification, emptiness & scoped p
     expect(defaultIsQueryPayloadEmpty({ items: [], totalCount: 0 })).toBe(true);
     expect(defaultIsQueryPayloadEmpty({ items: [], page: 1, pagesCount: 0 })).toBe(true);
     expect(defaultIsQueryPayloadEmpty({ items: ["item-1"] })).toBe(false);
-    // Detail entities carrying nested `items: []` (2 keys or more, without pagination envelope) must stay ready.
+    // Detail entities carrying nested `items: []` (even with pagination metadata) must stay ready.
     expect(defaultIsQueryPayloadEmpty({ id: "detail-a", items: [] })).toBe(false);
+    expect(defaultIsQueryPayloadEmpty({ id: "order-1", items: [], pagination: { page: 1 } })).toBe(
+      false,
+    );
     expect(defaultIsQueryPayloadEmpty({ title: "Folder", items: [] })).toBe(false);
     expect(defaultIsQueryPayloadEmpty({ id: "inv-1", total: 20, status: "paid", items: [] })).toBe(
       false,
     );
   });
 
-  it("identifies scope provenance across marker, param, and extractor query keys", () => {
+  it("identifies scope provenance via markers, metadata, and extractors without coincidental positional matches", () => {
     expect(doesQueryKeyIdentifyScope(["crm", "leads", "__scope", "tenant-a"], "tenant-a")).toBe(
       true,
     );
@@ -47,11 +50,29 @@ describe("queryUiStateHelpers — forbidden classification, emptiness & scoped p
       false,
     );
     expect(doesQueryKeyIdentifyScope(["crm", "leads", "__tenant", "tenant-a"], null)).toBe(false);
-    expect(doesQueryKeyIdentifyScope(["crm", "leads", "tenant-a", { page: 1 }], "tenant-a")).toBe(
-      true,
-    );
     expect(
       doesQueryKeyIdentifyScope(["admins", "list", { tenantId: "tenant-a", page: 1 }], "tenant-a"),
+    ).toBe(true);
+    // Conflicting metadata must reject even when a positional segment happens to match `scopeKey` (`list`).
+    expect(doesQueryKeyIdentifyScope(["records", "list", { tenantId: "tenant-a" }], "list")).toBe(
+      false,
+    );
+    expect(
+      doesQueryKeyIdentifyScope(
+        ["records", { tenantId: "tenant-a", scopeKey: "tenant-b" }],
+        "tenant-a",
+      ),
+    ).toBe(false);
+    // Bare positional segments without extractor/markers/metadata must NOT match coincidentally.
+    expect(doesQueryKeyIdentifyScope(["crm", "leads", "tenant-a", { page: 1 }], "tenant-a")).toBe(
+      false,
+    );
+    expect(
+      doesQueryKeyIdentifyScope(
+        ["crm", "leads", "tenant-a", { page: 1 }],
+        "tenant-a",
+        (key) => key[2],
+      ),
     ).toBe(true);
     expect(doesQueryKeyIdentifyScope(["crm", "leads"], "crm")).toBe(false);
     expect(doesQueryKeyIdentifyScope(["unscoped-buggy-key"], "tenant-a")).toBe(false);

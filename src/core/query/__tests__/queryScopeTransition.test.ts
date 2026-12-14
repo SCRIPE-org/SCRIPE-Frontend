@@ -109,7 +109,7 @@ describe("queryScopeTransition — cross-scope isolation & edge transitions", ()
     expect(switchErrStep.dataScopeKey).toBe("tenant-a");
   });
 
-  it("updates settled references on same-scope outcomes without timestamps while staying stable on equivalent inline clones", () => {
+  it("captures updated settled snapshots without triggering render-phase changes and preserves foreign explicit owners across omitted dataScopeKey renders", () => {
     const a1 = ["tenant-a-v1"];
     const step1 = computeNextScopeTracker(INITIAL_SCOPE_TRACKER, {
       isContextReady: true,
@@ -124,22 +124,8 @@ describe("queryScopeTransition — cross-scope isolation & edge transitions", ()
     });
     let tracker = step1.nextTracker;
 
-    // Fresh inline structurally equivalent clone must NOT signal a tracker change (prevents render loops).
-    const a1Clone = ["tenant-a-v1"];
-    const step1Clone = computeNextScopeTracker(tracker, {
-      isContextReady: true,
-      enabled: true,
-      scopeKey: "tenant-a",
-      status: "success",
-      data: a1Clone,
-      error: null,
-      isPlaceholderData: false,
-      dataUpdatedAt: undefined,
-      errorUpdatedAt: undefined,
-    });
-    expect(hasScopeTrackerChanged(tracker, step1Clone.nextTracker)).toBe(false);
-
-    // Distinct same-scope payload WITHOUT timestamp MUST update tracker so A2 cannot leak into tenant-b.
+    // Same-scope settled payload update stores the new reference while keeping primitive tracker
+    // change detection false (so deeply nested or fresh inline objects cannot cause render loops).
     const a2 = ["tenant-a-v2"];
     const step2 = computeNextScopeTracker(tracker, {
       isContextReady: true,
@@ -152,7 +138,7 @@ describe("queryScopeTransition — cross-scope isolation & edge transitions", ()
       dataUpdatedAt: undefined,
       errorUpdatedAt: undefined,
     });
-    expect(hasScopeTrackerChanged(tracker, step2.nextTracker)).toBe(true);
+    expect(hasScopeTrackerChanged(tracker, step2.nextTracker)).toBe(false);
     tracker = step2.nextTracker;
     expect(tracker.settledData).toBe(a2);
 
@@ -170,63 +156,65 @@ describe("queryScopeTransition — cross-scope isolation & edge transitions", ()
     expect(step3.switching).toBe(true);
     expect(step3.dataScopeKey).toBe("tenant-a");
 
-    // Distinct same-scope errors WITHOUT timestamp must likewise update settledError.
-    const err1 = new Error("tenant-a-err-1");
-    const err2 = new Error("tenant-a-err-2");
-    const errStep1 = computeNextScopeTracker(INITIAL_SCOPE_TRACKER, {
-      isContextReady: true,
-      enabled: true,
-      scopeKey: "tenant-a",
-      status: "error",
-      data: undefined,
-      error: err1,
-      isPlaceholderData: false,
-      dataUpdatedAt: undefined,
-      errorUpdatedAt: undefined,
-    });
-    expect(
-      hasScopeTrackerChanged(
-        errStep1.nextTracker,
-        computeNextScopeTracker(errStep1.nextTracker, {
-          isContextReady: true,
-          enabled: true,
-          scopeKey: "tenant-a",
-          status: "error",
-          data: undefined,
-          error: new Error("tenant-a-err-1"),
-          isPlaceholderData: false,
-          dataUpdatedAt: undefined,
-          errorUpdatedAt: undefined,
-        }).nextTracker,
-      ),
-    ).toBe(false);
-
-    const errStep2 = computeNextScopeTracker(errStep1.nextTracker, {
-      isContextReady: true,
-      enabled: true,
-      scopeKey: "tenant-a",
-      status: "error",
-      data: undefined,
-      error: err2,
-      isPlaceholderData: false,
-      dataUpdatedAt: undefined,
-      errorUpdatedAt: undefined,
-    });
-    expect(hasScopeTrackerChanged(errStep1.nextTracker, errStep2.nextTracker)).toBe(true);
-
-    const errSwitchB = computeNextScopeTracker(errStep2.nextTracker, {
+    // Known foreign explicit owner (`dataScopeKey: "tenant-a"` or `null` under `scopeKey: "tenant-b"`)
+    // must NOT be promoted into `"tenant-b"` even when subsequent renders omit `dataScopeKey`.
+    const foreignRows = ["tenant-a-rows"];
+    const foreignMount = computeNextScopeTracker(INITIAL_SCOPE_TRACKER, {
       isContextReady: true,
       enabled: true,
       scopeKey: "tenant-b",
-      status: "error",
+      status: "success",
+      data: foreignRows,
+      error: null,
+      isPlaceholderData: false,
+      dataUpdatedAt: 1000,
+      errorUpdatedAt: undefined,
+      explicitDataScopeKey: "tenant-a",
+    });
+    expect(foreignMount.switching).toBe(true);
+    expect(foreignMount.dataScopeKey).toBe("tenant-a");
+    expect(foreignMount.nextTracker.settledScopeKey).toBe("tenant-a");
+
+    const omittedFollowup = computeNextScopeTracker(foreignMount.nextTracker, {
+      isContextReady: true,
+      enabled: true,
+      scopeKey: "tenant-b",
+      status: "success",
+      data: foreignRows,
+      error: null,
+      isPlaceholderData: false,
+      dataUpdatedAt: 1000,
+      errorUpdatedAt: undefined,
+      explicitDataScopeKey: undefined,
+    });
+    expect(omittedFollowup.switching).toBe(true);
+    expect(omittedFollowup.dataScopeKey).toBe("tenant-a");
+
+    // Reappearing stale A snapshot after a pending step in B must still stay fenced.
+    const stepBPending = computeNextScopeTracker(step1.nextTracker, {
+      isContextReady: true,
+      enabled: true,
+      scopeKey: "tenant-b",
+      status: "pending",
       data: undefined,
-      error: err2,
+      error: null,
       isPlaceholderData: false,
       dataUpdatedAt: undefined,
       errorUpdatedAt: undefined,
     });
-    expect(errSwitchB.switching).toBe(true);
-    expect(errSwitchB.dataScopeKey).toBe("tenant-a");
+    const staleReappear = computeNextScopeTracker(stepBPending.nextTracker, {
+      isContextReady: true,
+      enabled: true,
+      scopeKey: "tenant-b",
+      status: "success",
+      data: a1,
+      error: null,
+      isPlaceholderData: false,
+      dataUpdatedAt: undefined,
+      errorUpdatedAt: undefined,
+    });
+    expect(staleReappear.switching).toBe(true);
+    expect(staleReappear.dataScopeKey).toBe("tenant-a");
   });
 
   it("resets sawUnsettledInActiveScope when active scope changes so scope-B pending never unblocks A->C cache", () => {
