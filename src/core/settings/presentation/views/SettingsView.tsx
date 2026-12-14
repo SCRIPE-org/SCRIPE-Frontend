@@ -139,18 +139,7 @@ export function SettingsView() {
     };
   }, [markedRowId]);
 
-  // Cmd/Ctrl+K puts the caret in search — the "I know what I want" entry point.
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        searchRef.current?.focus();
-        searchRef.current?.select();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  // Global Cmd/Ctrl+K belongs to the Nexus search palette (CONTRA-06); do not hijack window Ctrl+K here.
 
   const handleSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter" && results[0]) {
@@ -296,11 +285,8 @@ export function SettingsView() {
             onKeyDown={handleSearchKeyDown}
             placeholder={t("common.search")}
             aria-label={t("common.search")}
-            className="pe-14 ps-9"
+            className="ps-9"
           />
-          <kbd className="pointer-events-none absolute inset-y-0 my-auto hidden h-5 items-center rounded-nx-sm border border-nx-line px-1.5 font-mono text-[0.625rem] text-nx-ink-3 [inset-inline-end:0.5rem] sm:flex">
-            ⌘K
-          </kbd>
         </div>
 
         {/* StageHost is keyed on the group so switching groups resets the aim
@@ -320,11 +306,11 @@ export function SettingsView() {
             {/* The Stage sits second in the DOM so that on narrow screens it
                 lands above the controls and stays in view while you choose;
                 on xl it is placed into the trailing column. */}
-            <aside className="sticky top-0 z-sticky xl:top-6 xl:z-base xl:col-start-3 xl:row-start-1">
+            <aside className="xl:sticky xl:top-6 xl:z-base xl:col-start-3 xl:row-start-1">
               <Stage />
             </aside>
 
-            <main className="min-w-0 xl:col-start-2 xl:row-start-1">
+            <div className="min-w-0 xl:col-start-2 xl:row-start-1">
               {searching ? (
                 <SearchResults results={results} query={query} onPick={jumpToRow} t={t} />
               ) : (
@@ -339,7 +325,7 @@ export function SettingsView() {
                   <GroupPanelComponent />
                 </div>
               )}
-            </main>
+            </div>
           </div>
         </StageHost>
       </div>

@@ -6,6 +6,7 @@ import * as LucideIcons from "lucide-react";
 import { buildSearchIndex, type SearchableItem } from "@core/navigation/search";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useI18n } from "@core/providers/i18n-provider";
+import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
 import { useWorkspace } from "@core/providers/workspace-provider";
 import {
   CommandDialog,
@@ -73,7 +74,7 @@ export function NexusSearchPalette({ open, onOpenChange }: NexusSearchPalettePro
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
+      if (isCommandSearchShortcut(e)) {
         e.preventDefault();
         onOpenChange(!open);
       }

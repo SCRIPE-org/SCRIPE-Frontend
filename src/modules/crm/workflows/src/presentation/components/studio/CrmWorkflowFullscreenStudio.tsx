@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { z } from "zod";
 import {
@@ -22,7 +22,11 @@ import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import { CrmSmartGuideModal, type CrmCustomFieldDefinition, type CrmWorkflowEntityType } from "@modules/crm/shared";
+import {
+  CrmSmartGuideModal,
+  type CrmCustomFieldDefinition,
+  type CrmWorkflowEntityType,
+} from "@modules/crm/shared";
 import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
 import type { StudioViewMode } from "../../viewmodels/usePipelineStudioViewModel";
 import {
@@ -190,10 +194,79 @@ export function CrmWorkflowFullscreenStudio(props: CrmWorkflowFullscreenStudioPr
     }
   };
 
+  const studioRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const previousActive =
+      typeof document !== "undefined" ? (document.activeElement as HTMLElement | null) : null;
+    const container = studioRef.current;
+    container?.focus();
+
+    const getFocusableElements = (): HTMLElement[] => {
+      if (!container) return [];
+      const selector =
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+      return Array.from(container.querySelectorAll<HTMLElement>(selector)).filter(
+        (el) => !el.hasAttribute("disabled") && el.getAttribute("aria-hidden") !== "true",
+      );
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const openNestedOverlay = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          '[role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]',
+        ),
+      ).some((el) => el !== container);
+
+      if (event.key === "Escape" && !event.defaultPrevented && !openNestedOverlay) {
+        event.preventDefault();
+        event.stopPropagation();
+        onBackToList();
+        return;
+      }
+
+      if (event.key === "Tab" && container && !openNestedOverlay) {
+        const focusables = getFocusableElements();
+        if (focusables.length === 0) {
+          event.preventDefault();
+          container.focus();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+
+        if (!active || !container.contains(active)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        } else if (event.shiftKey && (active === first || active === container)) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && active === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      if (previousActive && previousActive.isConnected) {
+        previousActive.focus();
+      }
+    };
+  }, [onBackToList]);
+
   const studioElement = (
     <div
+      ref={studioRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={(isAr ? selectedWorkflow?.nameAr : selectedWorkflow?.nameEn) || "Workflow Studio"}
+      tabIndex={-1}
       dir={isAr ? "rtl" : "ltr"}
-      className="fixed inset-0 z-[900] bg-nx-ground flex flex-col w-screen h-screen overflow-hidden"
+      className="fixed inset-0 z-[900] bg-nx-ground flex flex-col w-screen h-screen overflow-hidden outline-none"
       data-testid="crm-workflow-fullscreen-studio"
     >
       <header className="h-12 px-2 border-b border-nx-line bg-nx-surface flex items-center justify-between gap-1 shrink-0">
@@ -205,7 +278,7 @@ export function CrmWorkflowFullscreenStudio(props: CrmWorkflowFullscreenStudioPr
             data-testid="studio-back-to-list-btn"
             className="h-7 px-1.5 text-[10px] shrink-0"
           >
-            <ArrowLeft className="w-3 h-3 me-0.5" />
+            <ArrowLeft className="w-3 h-3 me-0.5 rtl:rotate-180" aria-hidden="true" />
             {t("crmWorkflows.pipelinesPage.backToWorkflowsListBtn")}
           </Button>
           <div className="inline-flex items-center rounded-md border border-nx-line bg-nx-raised p-0.5 gap-0.5 shrink-0">

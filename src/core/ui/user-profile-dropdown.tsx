@@ -106,7 +106,7 @@ export function UserProfileDropdown({
   // Hooks must run unconditionally — called before the early return below.
   const resolvedAvatarUrl = useResolvedFileUrl(user?.profileImageUrl);
 
-  if (!user || !settings.showUserAvatar) return null;
+  if (!user) return null;
 
   const avatarUrl = resolvedAvatarUrl || undefined;
 
@@ -142,9 +142,9 @@ export function UserProfileDropdown({
   };
 
   const handleSignOut = async () => {
+    setIsOpen(false);
     try {
       await logout();
-      setIsOpen(false);
     } catch (error) {
       appLogger.error("Logout failed:", error);
     }
@@ -201,15 +201,19 @@ export function UserProfileDropdown({
             className,
           )}
         >
-          <Avatar className={cn(getAvatarSize(), "shadow-nx-sm")}>
-            {avatarUrl && <AvatarImage src={avatarUrl} alt={displayName} />}
-            <AvatarFallback
-              style={{ background: AVATAR_MARK }}
-              className="text-sm font-semibold text-nx-on-fill"
-            >
-              {getInitials()}
-            </AvatarFallback>
-          </Avatar>
+          {settings.showUserAvatar ? (
+            <Avatar className={cn(getAvatarSize(), "shadow-nx-sm")}>
+              {avatarUrl && <AvatarImage src={avatarUrl} alt={displayName} />}
+              <AvatarFallback
+                style={{ background: AVATAR_MARK }}
+                className="text-sm font-semibold text-nx-on-fill"
+              >
+                {getInitials()}
+              </AvatarFallback>
+            </Avatar>
+          ) : (
+            !showName && <User className="h-4 w-4 shrink-0 text-nx-ink-2" aria-hidden="true" />
+          )}
 
           {showName && (
             <div className="flex min-w-0 items-center gap-2">
@@ -243,22 +247,24 @@ export function UserProfileDropdown({
             (dark #0C0B12 under #1B1926, light #F7F6FB under #FFFFFF), so the
             header reads as its own plane without a per-theme branch. */}
         <div className="mb-1 flex items-center gap-3 rounded-nx-control border border-nx-line bg-nx-ground p-2.5">
-          <Avatar className="h-10 w-10 shrink-0 shadow-nx-sm">
-            {avatarUrl && <AvatarImage src={avatarUrl} alt={displayName} />}
-            <AvatarFallback
-              style={{ background: AVATAR_MARK }}
-              className="text-sm font-semibold text-nx-on-fill"
-            >
-              {getInitials()}
-            </AvatarFallback>
-          </Avatar>
+          {settings.showUserAvatar && (
+            <Avatar className="h-10 w-10 shrink-0 shadow-nx-sm">
+              {avatarUrl && <AvatarImage src={avatarUrl} alt={displayName} />}
+              <AvatarFallback
+                style={{ background: AVATAR_MARK }}
+                className="text-sm font-semibold text-nx-on-fill"
+              >
+                {getInitials()}
+              </AvatarFallback>
+            </Avatar>
+          )}
           <div className="min-w-0 flex-1 text-start">
             <p className="truncate text-sm font-semibold leading-tight text-nx-ink">
               {displayName}
             </p>
             {showEmailLine && (
               <p className="mt-0.5 truncate text-xs leading-tight text-nx-ink-2" title={emailLine}>
-                {emailLine}
+                <bdi dir="ltr">{emailLine}</bdi>
               </p>
             )}
             <span className="mt-1.5 inline-flex max-w-full truncate rounded-nx-sm border border-nx-line bg-nx-surface px-1.5 py-0.5 text-[10px] font-medium leading-4 text-nx-ink-2">
@@ -294,7 +300,9 @@ export function UserProfileDropdown({
 
         {/* ── Destructive: sign out ────────────────────────────────────── */}
         <DropdownMenuItem
-          onClick={handleSignOut}
+          onSelect={() => {
+            void handleSignOut();
+          }}
           className={cn(
             ROW_BASE,
             "text-destructive focus:bg-destructive/10 focus:text-destructive data-[highlighted]:before:bg-destructive",
