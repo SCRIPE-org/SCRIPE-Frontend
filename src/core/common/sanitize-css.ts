@@ -202,6 +202,7 @@ export function sanitizeCssDeclarationValue(raw: unknown): string {
 }
 
 const DANGEROUS_CSS_FUNCTION_PREFIX_RE = /^(?:-webkit-image-set|image-set|cross-fade)\s*\(/i;
+const CSS_URL_FUNCTION_PREFIX_RE = /^url\s*\(/i;
 
 function consumeCssQuotedString(css: string, startIndex: number): number {
   const quote = css[startIndex];
@@ -218,6 +219,86 @@ function consumeCssQuotedString(css: string, startIndex: number): number {
     index += 1;
   }
   return css.length;
+}
+
+function consumeBalancedParens(css: string, startIndex: number, respectQuotes: boolean): number {
+  let scan = startIndex;
+  let depth = 1;
+  while (scan < css.length && depth > 0) {
+    const inner = css[scan];
+    if (respectQuotes && (inner === '"' || inner === "'")) {
+      scan = consumeCssQuotedString(css, scan);
+      continue;
+    }
+    if (inner === "(") depth += 1;
+    else if (inner === ")") depth -= 1;
+    scan += 1;
+  }
+  return scan;
+}
+
+function sanitizeCssUrlTokens(css: string): string {
+  let output = "";
+  let index = 0;
+
+  while (index < css.length) {
+    const ch = css[index];
+    if (ch === '"' || ch === "'") {
+      const end = consumeCssQuotedString(css, index);
+      output += css.slice(index, end);
+      index = end;
+      continue;
+    }
+
+    const prevChar = index > 0 ? css[index - 1] : "";
+    const isBoundary = !/[a-zA-Z0-9_-]/.test(prevChar);
+    const urlMatch = isBoundary ? CSS_URL_FUNCTION_PREFIX_RE.exec(css.slice(index)) : null;
+    if (urlMatch) {
+      let scan = index + urlMatch[0].length;
+      while (scan < css.length && /\s/.test(css[scan])) {
+        scan += 1;
+      }
+
+      const firstChar = css[scan];
+      if (firstChar === '"' || firstChar === "'") {
+        const strEnd = consumeCssQuotedString(css, scan);
+        let afterWs = strEnd;
+        while (afterWs < css.length && /\s/.test(css[afterWs])) {
+          afterWs += 1;
+        }
+
+        if (css[strEnd - 1] === firstChar && css[afterWs] === ")") {
+          const rawUrl = css.slice(scan + 1, strEnd - 1);
+          const safeUrl = sanitizeCssAssetUrl(rawUrl);
+          output += safeUrl ? `url('${safeUrl}')` : "none";
+          index = afterWs + 1;
+          continue;
+        }
+
+        // Malformed quoted url(...) token (e.g. unclosed quote or trailing tokens):
+        // consume balanced parens respecting quotes and drop safely.
+        const malformedEnd = consumeBalancedParens(css, strEnd, true);
+        output += "none";
+        index = malformedEnd;
+        continue;
+      }
+
+      // Unquoted CSS <url-token>: quotes inside unquoted url(...) are invalid characters
+      // rather than string delimiters, so never switch into string-literal mode here.
+      const unquotedEnd = consumeBalancedParens(css, scan, false);
+      const hasClosingParen = unquotedEnd > scan && css[unquotedEnd - 1] === ")";
+      const rawUrl = hasClosingParen ? css.slice(scan, unquotedEnd - 1) : css.slice(scan);
+      const safeUrl = hasClosingParen ? sanitizeCssAssetUrl(rawUrl) : null;
+      output += safeUrl ? `url('${safeUrl}')` : "none";
+      index = unquotedEnd;
+      continue;
+    }
+
+    output += ch;
+    index += 1;
+  }
+
+  return output;
 }
 
 function stripDangerousCssFunctionCalls(css: string): string {
@@ -237,18 +318,7 @@ function stripDangerousCssFunctionCalls(css: string): string {
     const isBoundary = !/[a-zA-Z0-9_-]/.test(prevChar);
     const prefixMatch = isBoundary ? DANGEROUS_CSS_FUNCTION_PREFIX_RE.exec(css.slice(index)) : null;
     if (prefixMatch) {
-      let scan = index + prefixMatch[0].length;
-      let depth = 1;
-      while (scan < css.length && depth > 0) {
-        const inner = css[scan];
-        if (inner === '"' || inner === "'") {
-          scan = consumeCssQuotedString(css, scan);
-          continue;
-        }
-        if (inner === "(") depth += 1;
-        else if (inner === ")") depth -= 1;
-        scan += 1;
-      }
+      const scan = consumeBalancedParens(css, index + prefixMatch[0].length, true);
       output += "none";
       index = scan;
       continue;
@@ -295,13 +365,7 @@ export function sanitizeCss(input: string): string {
       .replace(/data\s*:\s*(?:text\/html|image\/svg\+xml)/gi, "");
   }
 
-  return stripDangerousCssFunctionCalls(current).replace(
-    /url\(\s*(['"]?)([\s\S]*?)\1\s*\)/gi,
-    (_m, _q, rawUrl: string) => {
-      const safeUrl = sanitizeCssAssetUrl(rawUrl);
-      return safeUrl ? `url('${safeUrl}')` : "none";
-    },
-  );
+  return stripDangerousCssFunctionCalls(sanitizeCssUrlTokens(current));
 }
 
 /**
