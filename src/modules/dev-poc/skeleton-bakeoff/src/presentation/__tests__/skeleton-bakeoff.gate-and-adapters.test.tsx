@@ -1,4 +1,6 @@
 import React from "react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
@@ -31,8 +33,8 @@ vi.mock("next/dynamic", () => ({
   },
 }));
 
-import SkeletonPocLayout from "@/app/(dev-poc)/skeleton-poc/layout";
-import SkeletonPocPage from "@/app/(dev-poc)/skeleton-poc/page";
+import SkeletonPocLayout, { dynamic as layoutDynamic } from "@/app/(dev-poc)/skeleton-poc/layout";
+import SkeletonPocPage, { dynamic as pageDynamic } from "@/app/(dev-poc)/skeleton-poc/page";
 import { BakeoffSkeleton, LoadingRegion } from "@modules/dev-poc/skeleton-bakeoff";
 
 describe("Skeleton Bakeoff Prod-404 Gate & Adapter Primitives", () => {
@@ -46,6 +48,8 @@ describe("Skeleton Bakeoff Prod-404 Gate & Adapter Primitives", () => {
   });
 
   it("blocks /skeleton-poc via notFound() in production for both layout and page", async () => {
+    expect(layoutDynamic).toBe("force-dynamic");
+    expect(pageDynamic).toBe("force-dynamic");
     vi.stubEnv("NODE_ENV", "production");
 
     expect(() =>
@@ -121,6 +125,29 @@ describe("Skeleton Bakeoff Prod-404 Gate & Adapter Primitives", () => {
     expect(rootC).toHaveAttribute("aria-live", "polite");
     // Captures upstream react-loading-skeleton bug: aria-busy drops to "false" when animation is disabled
     expect(rootC).toHaveAttribute("aria-busy", "false");
+    expect(rootC).not.toHaveClass("h-full");
     expect(containerC.querySelectorAll("br").length).toBe(3);
+
+    // Candidate C propagates definite h-full height to c-root for proportional chart bars (#4907510248)
+    const { container: barC } = render(
+      <div style={{ height: "64%" }}>
+        <BakeoffSkeleton contender="c" shape="block" className="h-full w-full rounded-t-nx-sm" />
+      </div>,
+    );
+    const barRootC = barC.querySelector('[data-poc-skeleton="c-root"]');
+    expect(barRootC).toHaveClass("h-full", "block");
+    expect(barRootC?.querySelector("span")).toHaveClass("h-full", "w-full");
+
+    // Candidate B explicitly shuts off its !important pulse under OS prefers-reduced-motion (#4907510259)
+    const cssSource = readFileSync(
+      resolve(
+        process.cwd(),
+        "src/modules/dev-poc/skeleton-bakeoff/src/presentation/styles/skeleton-bakeoff.module.css",
+      ),
+      "utf8",
+    );
+    expect(cssSource).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.candBSkeleton\s*\{[\s\S]*?animation:\s*none\s*!important/,
+    );
   });
 });

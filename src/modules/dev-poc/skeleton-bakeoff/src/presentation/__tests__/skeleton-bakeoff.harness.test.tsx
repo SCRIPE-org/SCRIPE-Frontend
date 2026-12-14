@@ -1,6 +1,6 @@
 import React from "react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, waitFor, within, act } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import "@testing-library/jest-dom/vitest";
 
@@ -91,6 +91,10 @@ describe("Skeleton Bakeoff 7-Surface Harness", () => {
     themeState.resolvedTheme = "light";
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("renders SSR markup cleanly across all contenders without runtime errors", () => {
     const contenders: BakeoffContenderId[] = ["a", "b", "c"];
     for (const contender of contenders) {
@@ -144,22 +148,138 @@ describe("Skeleton Bakeoff 7-Surface Harness", () => {
     fireEvent.click(customTab);
     expect(customTab).toHaveAttribute("aria-selected", "true");
 
-    // Live DetailSheet portal opens during loading without crashing context
-    fireEvent.click(screen.getByTestId("open-detail-sheet-btn"));
+    // Live DetailSheet portal opens during loading, isolates reduced motion, and skeletonizes all tabs
+    const openDrawerBtn = screen.getByTestId("open-detail-sheet-btn");
+    fireEvent.click(openDrawerBtn);
     await waitFor(() => {
       expect(screen.getByRole("dialog")).toBeInTheDocument();
     });
-    expect(screen.getByRole("dialog")).toHaveAttribute("dir", "ltr");
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveAttribute("dir", "ltr");
+    expect(dialog.querySelector('[data-poc-reduced-motion="true"]')).toBeInTheDocument();
 
-    // Switching to Arabic updates RTL direction and localized chrome without raw keys
+    const drawerCustomTab = within(dialog).getByRole("tab", { name: "Custom Fields" });
+    fireEvent.mouseDown(drawerCustomTab);
+    fireEvent.click(drawerCustomTab);
+    expect(dialog.textContent).not.toContain("SA-FED-2026-884");
+    expect(dialog.querySelectorAll("[data-poc-skeleton]").length).toBeGreaterThan(0);
+
+    const drawerTimelineTab = within(dialog).getByRole("tab", { name: "Activity Timeline" });
+    fireEvent.mouseDown(drawerTimelineTab);
+    fireEvent.click(drawerTimelineTab);
+    expect(dialog.textContent).not.toContain("Enterprise SLA verified");
+    expect(dialog.querySelectorAll("[data-poc-skeleton]").length).toBeGreaterThan(0);
+
+    // Closing the live drawer returns focus to the external opener button
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(openDrawerBtn).toHaveFocus();
+
+    // Switching theme and direction stays isolated inside PoC state without mutating global providers
+    fireEvent.click(screen.getByTestId("toggle-theme-btn"));
     fireEvent.click(screen.getByTestId("toggle-dir-btn"));
     rerender(
       <SkeletonBakeoffView
         initial={{ contender: "a", surface: "all", state: "initial_loading", reducedMotion: true }}
       />,
     );
-    expect(container.querySelector("#skeleton-bakeoff-harness")).toHaveAttribute("dir", "rtl");
+    const updatedHarness = container.querySelector("#skeleton-bakeoff-harness");
+    expect(updatedHarness).toHaveAttribute("dir", "rtl");
+    expect(updatedHarness).toHaveAttribute("data-poc-theme", "dark");
     expect(screen.getByTestId("surface-fls-table").textContent).toContain("جدول العقود");
+    expect(mockSetTheme).not.toHaveBeenCalled();
+    expect(mockSetLanguage).not.toHaveBeenCalled();
+  });
+
+  it("exposes accessible labels, propagates drawer empty/error states, cancels pending simulation, and counts nested DOM telemetry", async () => {
+    const rafSpy = vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      cb(0);
+      return 1;
+    });
+    const cancelRafSpy = vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+
+    try {
+      const { unmount } = render(
+        <SkeletonBakeoffView initial={{ contender: "a", surface: "all", state: "ready" }} />,
+      );
+      expect(screen.getByRole("combobox", { name: "Surface" })).toBeInTheDocument();
+      expect(screen.getByRole("combobox", { name: "UI State" })).toBeInTheDocument();
+      expect(screen.getByRole("combobox", { name: "Density" })).toBeInTheDocument();
+      expect(screen.getByRole("combobox", { name: "Package Tier" })).toBeInTheDocument();
+      unmount();
+
+      // DOM node count includes element descendants (e.g. Candidate C spans and <br> elements)
+      const cRender = render(
+        <SkeletonBakeoffView
+          initial={{ contender: "c", surface: "detail-sheet", state: "initial_loading" }}
+        />,
+      );
+      const skeletonRootCount = cRender.container.querySelectorAll("[data-poc-skeleton]").length;
+      const domTelemetryText = screen.getByTestId("telemetry-dom").textContent ?? "";
+      const domCountMatch = domTelemetryText.match(/(\d+)/);
+      expect(domCountMatch).toBeTruthy();
+      expect(Number(domCountMatch?.[1])).toBeGreaterThan(skeletonRootCount);
+      cRender.unmount();
+
+      // Live DetailSheet renders confirmed_empty and error states instead of ready content
+      const emptyDrawer = render(
+        <SkeletonBakeoffView
+          initial={{ contender: "a", surface: "detail-sheet", state: "confirmed_empty" }}
+        />,
+      );
+      fireEvent.click(screen.getByTestId("open-detail-sheet-btn"));
+      await waitFor(() => {
+        expect(screen.getByRole("dialog").textContent).toContain("Record details unavailable");
+      });
+      expect(screen.getByRole("dialog").textContent).not.toContain("CTR-2026-101");
+      emptyDrawer.unmount();
+
+      const errorDrawer = render(
+        <SkeletonBakeoffView
+          initial={{ contender: "a", surface: "detail-sheet", state: "error" }}
+        />,
+      );
+      fireEvent.click(screen.getByTestId("open-detail-sheet-btn"));
+      await waitFor(() => {
+        expect(screen.getByRole("dialog").textContent).toContain("Failed to load detail drawer");
+      });
+      errorDrawer.unmount();
+    } finally {
+      rafSpy.mockRestore();
+      cancelRafSpy.mockRestore();
+    }
+
+    // Manual lifecycle selection cancels a pending 600ms load simulation timer
+    vi.useFakeTimers();
+    try {
+      const simRender = render(
+        <SkeletonBakeoffView initial={{ contender: "a", surface: "fls-table", state: "ready" }} />,
+      );
+      fireEvent.click(screen.getByTestId("simulate-load-btn"));
+      expect(screen.getByTestId("fls-table-region")).toHaveAttribute("aria-busy", "true");
+
+      const stateSelect = screen.getByTestId("state-select");
+      fireEvent.keyDown(stateSelect, { key: "ArrowDown" });
+      const errorOption = screen.getByRole("option", { name: "Error State" });
+      fireEvent.click(errorOption);
+
+      expect(screen.getByTestId("surface-fls-table").textContent).toContain(
+        "Unable to load contracts",
+      );
+
+      act(() => {
+        vi.advanceTimersByTime(700);
+      });
+      expect(screen.getByTestId("surface-fls-table").textContent).toContain(
+        "Unable to load contracts",
+      );
+      expect(simRender.container.querySelectorAll("[data-poc-skeleton]").length).toBe(0);
+      simRender.unmount();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("handles ready, background_refresh, confirmed_empty, and error lifecycle states distinctly", () => {
