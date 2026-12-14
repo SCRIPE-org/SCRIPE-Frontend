@@ -72,6 +72,7 @@ import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { isSudoCancelledError } from "@core/store/useSudoStore";
 import { useSettings } from "@core/providers/settings-provider";
 import { cn, resolveIntlLocale } from "@core/common/utils";
+import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
 import type { PaginationInfo } from "@core/common/pagination";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { useCallback, useMemo, memo, useEffect, useState, useRef, isValidElement } from "react";
@@ -1026,9 +1027,12 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   // already guarded with `|| []`; keep it typed honestly so a future spread
   // (like createFieldsWithCustom below) can't skip that guard again.
   const createFields = config?.createFields || propCreateFields;
-  const customFieldsForCreate = useCustomFieldsFormFields(config?.entityTypeKey, undefined);
+  const customFieldsForCreate = useCustomFieldsFormFields(
+    viewModel.isCreateModalOpen ? config?.entityTypeKey : undefined,
+    undefined,
+  );
   const customFieldsForEdit = useCustomFieldsFormFields(
-    config?.entityTypeKey,
+    viewModel.isEditModalOpen ? config?.entityTypeKey : undefined,
     viewModel.editingItem?.id,
   );
   // The read-only View dialog is a separate open/item pair from Edit
@@ -1036,7 +1040,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   // values off editingItem here left View always empty unless a record
   // happened to also be the current edit target.
   const customFieldsForView = useCustomFieldsFormFields(
-    config?.entityTypeKey,
+    viewModel.viewModalOpen ? config?.entityTypeKey : undefined,
     viewModel.viewItem?.id,
   );
 
@@ -1513,8 +1517,8 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (isTypingTarget(e.target) || anyDialogOpen()) return;
 
-      // Focus search input: Cmd/Ctrl + K
-      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+      // Focus search input: Cmd/Ctrl + K (layout-invariant physical KeyK)
+      if (isCommandSearchShortcut(e)) {
         e.preventDefault();
         activeSearchInputRef.current?.focus();
         return;
@@ -1720,6 +1724,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     viewModel.loading &&
     viewModel.items.length === 0 &&
     !anyModalOpen &&
+    !config?.customHeaderContent &&
     !config?.toolbarContent &&
     !config?.kpiCards &&
     !effectiveSummaryContent &&
@@ -2977,6 +2982,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
               {...(customTableProps || {})}
               tableId={customTableProps?.tableId ?? resolvedTableId}
               getRowHref={resolvedGetRowHref ? (row) => resolvedGetRowHref(row as T) : undefined}
+              getItemDisplayName={config?.getItemDisplayName as ((item: any) => string) | undefined}
               selectedRowId={resolvedSelectedRowId}
               onRowClick={mergedOnRowClick}
               sortColumn={resolvedSortColumn}
