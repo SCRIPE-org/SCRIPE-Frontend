@@ -369,7 +369,7 @@ export function TopbarBreadcrumbs({
     <nav aria-label={t("nav.breadcrumb")} className="min-w-0 flex-1 overflow-hidden">
       <ol className="flex min-w-0 items-center gap-1 text-[13px] sm:gap-1.5">
         {/* ── Level 1: Workspace ── */}
-        <li className="flex min-w-0 max-w-[112px] sm:max-w-[155px] xl:max-w-[175px] shrink-0 items-center gap-0.5">
+        <li className="flex min-w-0 max-w-[112px] shrink overflow-hidden sm:max-w-[155px] sm:shrink-0 xl:max-w-[175px] items-center gap-0.5">
           {(() => {
             const level1Button = (
               <Button
@@ -786,10 +786,9 @@ export function TopbarSearchButton({ onOpenSearch, placeholder }: TopbarSearchBu
             fontSize: "10px",
             fontWeight: 600,
             padding: "2px 6px",
-            letterSpacing: "0.3px",
           }}
         >
-          ⌘K
+          <bdi dir="ltr">⌘K</bdi>
         </span>
       </Button>
     </>

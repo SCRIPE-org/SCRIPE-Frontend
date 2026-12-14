@@ -72,6 +72,11 @@ export function proxy(request: NextRequest) {
     return finalize(NextResponse.next({ request: { headers: requestHeaders } }));
   }
 
+  // Dev-only routes (e.g. /sileo-playground) must return 404 in production regardless of auth state
+  if (entry.devOnly && process.env.NODE_ENV === "production") {
+    return finalize(new NextResponse(null, { status: 404 }));
+  }
+
   // Public routes (respecting devOnly production gating)
   if (isManifestPublicRoute(pathname)) {
     return finalize(NextResponse.next({ request: { headers: requestHeaders } }));

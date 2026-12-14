@@ -183,7 +183,7 @@ export function NavItem({
             aria-hidden="true"
             className={cn(
               "shrink-0 transition-transform duration-nx-standard ease-nx-enter motion-reduce:transition-none",
-              isExpanded || hasActiveChild ? "rotate-90 rtl:-rotate-90" : "rtl:rotate-180",
+              isExpanded || hasActiveChild ? "rotate-90" : "rtl:rotate-180",
             )}
             style={{
               color: "var(--nx-ink-3, hsl(var(--muted-foreground)))",
