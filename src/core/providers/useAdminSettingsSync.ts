@@ -189,7 +189,7 @@ export function useAdminSettingsSync() {
         setIsTransitioning(false);
       }
     }
-  }, [isAuthenticated, mustChangePassword, requireMfaEnrollment]);
+  }, [isAuthenticated, hasToken, mustChangePassword, requireMfaEnrollment]);
 
   // ── Save settings to server (debounced) ──
   const saveToServer = useCallback(
@@ -310,13 +310,29 @@ export function useAdminSettingsSync() {
     if (!isAuthenticated) return;
 
     const handleSettingsChanged = (e: Event) => {
-      const customEvent = e as CustomEvent<{ changedField: string | null }>;
+      const customEvent = e as CustomEvent<{
+        changedField?: string | null;
+        source?: string;
+      }>;
       const changedField = customEvent.detail?.changedField;
+      const source = customEvent.detail?.source;
+
+      // Ignore synthetic/non-user or fieldless hydration events
+      if (!changedField || (source !== undefined && source !== "user")) return;
+
+      // Never overwrite user/admin settings server-side during an active impersonation session
+      if (typeof window !== "undefined") {
+        try {
+          if (window.sessionStorage.getItem(STORAGE_KEYS.IMPERSONATING) === "true") {
+            return;
+          }
+        } catch {
+          /* ignore restricted storage */
+        }
+      }
 
       // Track which field changed (for 409 field-level merge)
-      if (changedField) {
-        changedFieldsSinceLastSync.current.add(changedField);
-      }
+      changedFieldsSinceLastSync.current.add(changedField);
 
       // Read the latest settings from localStorage (written by SettingsProvider)
       const currentSettings = localStorage.getItem(STORAGE_KEYS.DASHBOARD_SETTINGS);
