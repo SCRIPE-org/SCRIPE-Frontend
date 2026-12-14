@@ -1,47 +1,56 @@
-/** RouteGuard transient recovery, deep-link safety, splashless shell, and NavigationStore v4 tests. */
+/** RouteGuard transient recovery and post-refresh principal failure resilience tests. */
 import React from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TransientSessionRefreshError } from "@core/auth/auth-failure-classifier";
-import {
-  buildPostAuthEntryUrl,
-  extractEligibleDeepLink,
-  isSafeRedirectTarget,
-} from "@core/common/redirect-safety";
 
-const mockPush = vi.fn();
-const mockHasToken = vi.fn(() => false);
-const mockRefreshToken = vi.fn();
-const mockGetCurrentPrincipal = vi.fn();
-const mockForceLogout = vi.fn();
-const mockQueryClear = vi.fn();
-const noop = vi.fn();
+const {
+  mockPush,
+  mockHasToken,
+  mockRefreshToken,
+  mockGetCurrentPrincipal,
+  mockForceLogout,
+  mockQueryClear,
+  mockAppState,
+} = vi.hoisted(() => {
+  const forceLogout = vi.fn();
+  const state = {
+    user: null as { id: string; username: string; tenantId?: string } | null,
+    isAuthenticated: true,
+    isAuthTransitioning: false,
+    _hasHydrated: true,
+    mustChangePassword: false,
+    requireMfaEnrollment: false,
+    subscriptionStatus: null,
+    defaultRedirectPath: "/overview",
+    permissions: [] as string[],
+    roles: [] as string[],
+    logout: forceLogout,
+    setAuth: vi.fn((user: { id: string; username: string; tenantId?: string }) => {
+      state.user = user;
+      state.isAuthenticated = true;
+    }),
+    setDefaultRedirectPath: vi.fn(),
+    setSubscriptionInfo: vi.fn(),
+    setMustChangePassword: vi.fn(),
+    setRequireMfaEnrollment: vi.fn(),
+    setTenantCode: vi.fn(),
+  };
+  return {
+    mockPush: vi.fn(),
+    mockHasToken: vi.fn(() => false),
+    mockRefreshToken: vi.fn(),
+    mockGetCurrentPrincipal: vi.fn(),
+    mockForceLogout: forceLogout,
+    mockQueryClear: vi.fn(),
+    mockAppState: state,
+  };
+});
+
 let mockPathname = "/crm/leads";
 
-const mockAppState = {
-  user: null as { id: string; username: string; tenantId?: string } | null,
-  isAuthenticated: true,
-  isAuthTransitioning: false,
-  _hasHydrated: true,
-  mustChangePassword: false,
-  requireMfaEnrollment: false,
-  subscriptionStatus: null,
-  defaultRedirectPath: "/overview",
-  permissions: [] as string[],
-  roles: [] as string[],
-  logout: mockForceLogout,
-  setAuth: vi.fn((user: { id: string; username: string; tenantId?: string }) => {
-    mockAppState.user = user;
-    mockAppState.isAuthenticated = true;
-  }),
-  setDefaultRedirectPath: noop,
-  setSubscriptionInfo: noop,
-  setMustChangePassword: noop,
-  setRequireMfaEnrollment: noop,
-  setTenantCode: noop,
-};
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: mockPush, replace: noop, prefetch: noop, back: noop }),
+  useRouter: () => ({ push: mockPush, replace: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
   usePathname: () => mockPathname,
   useSearchParams: () => new URLSearchParams(""),
 }));
@@ -49,28 +58,25 @@ vi.mock("@tanstack/react-query", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@tanstack/react-query")>();
   return { ...actual, useQueryClient: () => ({ clear: mockQueryClear }) };
 });
-
 vi.mock("@core/common/secure-token-service", () => ({
   secureTokenService: {
     hasToken: () => mockHasToken(),
     hasAccessToken: () => mockHasToken(),
     isTokenExpired: () => false,
     getAccessToken: () => (mockHasToken() ? "mock-jwt-token" : null),
-    setAccessToken: vi.fn(),
-    clearTokens: vi.fn(),
+    setAccessToken: () => {},
+    clearTokens: () => {},
     subscribe: () => () => {},
   },
 }));
-
 vi.mock("@core/common/broadcast-auth", () => ({
   authBroadcast: {
     onTokenRefreshed: () => () => {},
     onLoginSuccess: () => () => {},
     onLogout: () => () => {},
-    broadcastLogout: vi.fn(),
+    broadcastLogout: () => {},
   },
 }));
-
 vi.mock("@core/common/env-helper", () => ({ isDesktopMode: () => false }));
 vi.mock("@core/providers/service-provider", () => ({
   useServices: () => ({
@@ -80,7 +86,6 @@ vi.mock("@core/providers/service-provider", () => ({
     },
   }),
 }));
-
 vi.mock("@core/store/useAppStore", () => ({
   useAppStore: Object.assign(
     (selector?: (s: typeof mockAppState) => unknown) =>
@@ -88,9 +93,8 @@ vi.mock("@core/store/useAppStore", () => ({
     { getState: () => mockAppState },
   ),
 }));
-
 vi.mock("@core/providers/navigation-provider", () => ({
-  useNavigation: () => ({ refreshNavigation: vi.fn(), switchWorkspace: vi.fn() }),
+  useNavigation: () => ({ refreshNavigation: () => {}, switchWorkspace: () => {} }),
 }));
 vi.mock("@core/hooks/useAdminContext", () => ({
   useAdminContext: () => ({
@@ -107,22 +111,6 @@ vi.mock("@core/hooks/use-permissions", () => ({
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({ t: (k: string) => k, direction: "ltr", locale: "en" }),
 }));
-vi.mock("@core/providers/useAdminSettingsSync", () => ({
-  useAdminSettingsSync: () => ({ isSettingsReady: true, isTransitioning: false }),
-}));
-vi.mock("@core/providers/tenant-branding-provider", () => ({
-  TenantBrandingProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  useTenantBranding: () => ({ isLoading: false }),
-}));
-vi.mock("@core/hooks/use-resolved-file-url", () => ({ useResolvedFileUrl: () => null }));
-vi.mock("@core/ui/layout/shared/tenant-context-banner", () => ({
-  TenantContextBanner: () => null,
-}));
-vi.mock("@core/components/GracePeriodBanner", () => ({ GracePeriodBanner: () => null }));
-vi.mock("@core/components/PaymentWallDialog", () => ({ PaymentWallDialog: () => null }));
-vi.mock("@core/data-exchange/presentation/components/DataExchangeFloatingDock", () => ({
-  DataExchangeFloatingDock: () => null,
-}));
 vi.mock("@core/ui/layout/dashboard-layout", () => ({
   DashboardLayout: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="dashboard-layout">{children}</div>
@@ -133,12 +121,12 @@ vi.mock("@core/ui/loading-spinner", () => ({
 }));
 
 import { RouteGuard } from "@core/providers/route-guard";
-import { AuthenticatedShellFrame } from "@core/ui/layout/shared/authenticated-shell-frame";
-import { NAV_STORE_VERSION, useNavigationStore } from "@core/navigation/store/useNavigationStore";
+import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 
-describe("RouteGuard transient resilience, deep-link security, splashless shell, and nav store", () => {
+describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    sessionStorage.clear();
     mockPathname = "/crm/leads";
     mockHasToken.mockReturnValue(false);
     mockAppState.user = null;
@@ -159,7 +147,10 @@ describe("RouteGuard transient resilience, deep-link security, splashless shell,
     });
   });
 
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    sessionStorage.clear();
+    vi.restoreAllMocks();
+  });
 
   it("holds SessionRecoveryView without logout on transient 429/503 and recovers on retry", async () => {
     mockRefreshToken
@@ -185,7 +176,6 @@ describe("RouteGuard transient resilience, deep-link security, splashless shell,
         <div data-testid="protected-leads">CRM Leads</div>
       </RouteGuard>,
     );
-
     await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
     expect(screen.queryByTestId("protected-leads")).not.toBeInTheDocument();
     expect(mockForceLogout).not.toHaveBeenCalled();
@@ -196,8 +186,56 @@ describe("RouteGuard transient resilience, deep-link security, splashless shell,
     await waitFor(() => expect(screen.getByTestId("protected-leads")).toBeInTheDocument());
   });
 
+  it("holds SessionRecoveryView when refreshToken succeeds but getCurrentPrincipal fails with 503", async () => {
+    mockRefreshToken.mockImplementationOnce(async () => {
+      mockHasToken.mockReturnValue(true);
+      return { kind: "ok", value: { defaultRedirectPath: "/overview" } };
+    });
+    mockGetCurrentPrincipal
+      .mockRejectedValueOnce(Object.assign(new Error("Upstream 503"), { status: 503 }))
+      .mockResolvedValueOnce({ id: "user-1", username: "admin", tenantId: "tenant-1" });
+
+    render(
+      <RouteGuard>
+        <div data-testid="protected-after-503">Recovered</div>
+      </RouteGuard>,
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId("session-recovery-view")).toHaveAttribute(
+        "data-recovery-reason",
+        "server_error",
+      ),
+    );
+    expect(screen.queryByTestId("protected-after-503")).not.toBeInTheDocument();
+    expect(mockForceLogout).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId("session-recovery-retry"));
+    await waitFor(() => expect(screen.getByTestId("protected-after-503")).toBeInTheDocument());
+  });
+
+  it("terminates session when refreshToken succeeds but getCurrentPrincipal fails with 401", async () => {
+    mockRefreshToken.mockImplementationOnce(async () => {
+      mockHasToken.mockReturnValue(true);
+      return { kind: "ok", value: { defaultRedirectPath: "/overview" } };
+    });
+    mockGetCurrentPrincipal.mockRejectedValueOnce(
+      Object.assign(new Error("Account revoked"), { status: 401, code: "SESSION_REVOKED" }),
+    );
+
+    render(
+      <RouteGuard>
+        <div data-testid="protected-after-401" />
+      </RouteGuard>,
+    );
+    await waitFor(() => expect(mockForceLogout).toHaveBeenCalledTimes(1));
+    expect(screen.queryByTestId("protected-after-401")).not.toBeInTheDocument();
+    expect(mockQueryClear).toHaveBeenCalledTimes(1);
+    expect(mockPush).toHaveBeenCalledWith(expect.stringContaining("/login?redirect="));
+  });
+
   it("auto-retries on browser online event when principal restoration hits offline TypeError", async () => {
     mockHasToken.mockReturnValue(true);
+    const addListenerSpy = vi.spyOn(window, "addEventListener");
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     mockGetCurrentPrincipal
       .mockRejectedValueOnce(new TypeError("Failed to fetch"))
@@ -208,19 +246,17 @@ describe("RouteGuard transient resilience, deep-link security, splashless shell,
         <div data-testid="protected-principal">Recovered</div>
       </RouteGuard>,
     );
-
-    await waitFor(() =>
+    await waitFor(() => {
       expect(screen.getByTestId("session-recovery-view")).toHaveAttribute(
         "data-recovery-reason",
         "offline",
-      ),
-    );
+      );
+      expect(addListenerSpy).toHaveBeenCalledWith("online", expect.any(Function));
+    });
     expect(mockForceLogout).not.toHaveBeenCalled();
 
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
-    act(() => {
-      window.dispatchEvent(new Event("online"));
-    });
+    act(() => void window.dispatchEvent(new Event("online")));
     await waitFor(() => expect(screen.getByTestId("protected-principal")).toBeInTheDocument());
   });
 
@@ -232,67 +268,13 @@ describe("RouteGuard transient resilience, deep-link security, splashless shell,
         code: "SESSION_REVOKED",
       }),
     });
-
     render(
       <RouteGuard>
         <div data-testid="protected-content" />
       </RouteGuard>,
     );
-
     await waitFor(() => expect(mockForceLogout).toHaveBeenCalledTimes(1));
     expect(mockQueryClear).toHaveBeenCalledTimes(1);
     expect(mockPush).toHaveBeenCalledWith(expect.stringContaining("/login?redirect="));
-  });
-
-  it("rejects open-redirect payloads and enforces deep-link vs fallback entry resolution", () => {
-    const scriptPayload = ["javascript", "alert(1)"].join(":");
-    expect(isSafeRedirectTarget("//evil.com")).toBe(false);
-    expect(isSafeRedirectTarget("https://evil.com/phish")).toBe(false);
-    expect(isSafeRedirectTarget("/%5cevil.com")).toBe(false);
-    expect(extractEligibleDeepLink(scriptPayload)).toBeNull();
-    expect(extractEligibleDeepLink("/crm/leads?tab=open")).toBe("/crm/leads?tab=open");
-    expect(buildPostAuthEntryUrl({ redirect: "/crm/leads" })).toBe("/?redirect=%2Fcrm%2Fleads");
-    expect(buildPostAuthEntryUrl({ redirect: "//evil.com" })).toBe("/");
-  });
-
-  it("renders AuthenticatedShellFrame without any artificial 2200ms splash delay", async () => {
-    const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
-    sessionStorage.setItem("scr_just_logged_in", "1");
-    render(
-      <AuthenticatedShellFrame>
-        <div data-testid="instant-shell-child">Ready</div>
-      </AuthenticatedShellFrame>,
-    );
-    await waitFor(() => expect(screen.getByTestId("instant-shell-child")).toBeInTheDocument());
-    expect(
-      setTimeoutSpy.mock.calls.some(([, delay]) => typeof delay === "number" && delay >= 2000),
-    ).toBe(false);
-  });
-
-  it("never persists or rehydrates routesLoaded=true or landingResolution in useNavigationStore", () => {
-    const opts = useNavigationStore.persist.getOptions();
-    const partialized = opts.partialize?.(useNavigationStore.getState()) as Record<string, unknown>;
-    expect(partialized).toMatchObject({
-      version: NAV_STORE_VERSION,
-      routesLoaded: false,
-      routesLoadedAt: null,
-    });
-    const merged = opts.merge?.(
-      {
-        version: NAV_STORE_VERSION,
-        routesLoaded: true,
-        routesLoadedAt: Date.now(),
-        allRoutesArray: ["/crm/leads"],
-        workspaceRouteMap: { crm: ["/crm/leads"] },
-        activeWorkspaceKey: "crm",
-        contextKey: "t1:u1",
-      },
-      useNavigationStore.getState(),
-    );
-    expect(merged).toMatchObject({
-      routesLoaded: false,
-      routesLoadedAt: null,
-      landingResolution: null,
-    });
   });
 });

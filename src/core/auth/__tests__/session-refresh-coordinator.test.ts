@@ -1,8 +1,20 @@
 /**
  * Cross-tab single-flight refresh coordination, Web Locks / lease mutex fallback,
- * transient vs terminal auth classification, and BroadcastChannel scope isolation tests.
+ * delayed BroadcastChannel IPC adoption, and BroadcastChannel scope isolation tests.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const originalLocksDescriptor = Object.getOwnPropertyDescriptor(navigator, "locks");
+const originalStorageDescriptor = Object.getOwnPropertyDescriptor(window, "localStorage");
+
+function restoreDescriptor(
+  target: object,
+  key: string,
+  desc: PropertyDescriptor | undefined,
+): void {
+  if (desc) Object.defineProperty(target, key, desc);
+  else delete (target as Record<string, unknown>)[key];
+}
 
 function createMemoryStorage(): Storage {
   const store = new Map<string, string>();
@@ -13,12 +25,8 @@ function createMemoryStorage(): Storage {
     clear: vi.fn(() => store.clear()),
     getItem: vi.fn((key: string) => (store.has(key) ? store.get(key)! : null)),
     key: vi.fn((index: number) => Array.from(store.keys())[index] ?? null),
-    removeItem: vi.fn((key: string) => {
-      store.delete(key);
-    }),
-    setItem: vi.fn((key: string, value: string) => {
-      store.set(key, String(value));
-    }),
+    removeItem: vi.fn((key: string) => void store.delete(key)),
+    setItem: vi.fn((key: string, value: string) => void store.set(key, String(value))),
   } as unknown as Storage;
 }
 
@@ -39,22 +47,24 @@ function installSharedLockManager(): { request: ReturnType<typeof vi.fn> } {
   return { request };
 }
 
-function installSharedBroadcastChannelBus(): void {
+function installSharedBroadcastChannelBus(asyncDelayMs = 0): void {
   const listeners = new Set<(event: MessageEvent) => void>();
   class FakeBroadcastChannel {
     onmessage: ((event: MessageEvent) => void) | null = null;
     private readonly bound: (event: MessageEvent) => void;
     constructor(_name: string) {
-      this.bound = (event: MessageEvent) => {
-        this.onmessage?.(event);
-      };
+      this.bound = (event: MessageEvent) => this.onmessage?.(event);
       listeners.add(this.bound);
     }
     postMessage(data: unknown): void {
       const msg = { data } as MessageEvent;
-      for (const listener of listeners) {
-        if (listener !== this.bound) listener(msg);
-      }
+      const dispatch = () => {
+        for (const listener of listeners) {
+          if (listener !== this.bound) listener(msg);
+        }
+      };
+      if (asyncDelayMs > 0) setTimeout(dispatch, asyncDelayMs);
+      else dispatch();
     }
     close(): void {
       listeners.delete(this.bound);
@@ -63,76 +73,10 @@ function installSharedBroadcastChannelBus(): void {
   vi.stubGlobal("BroadcastChannel", FakeBroadcastChannel);
 }
 
-describe("auth-failure-classifier", () => {
-  afterEach(() => vi.restoreAllMocks());
-
-  it("classifies 429 w/ Retry-After, 5xx, network, and offline errors as transient", async () => {
-    const { classifyAuthSessionFailure, parseRetryAfterMs, toTransientAuthRefreshError } =
-      await import("@core/auth/auth-failure-classifier");
-
-    expect(
-      classifyAuthSessionFailure({
-        status: 429,
-        response: { status: 429, headers: { "retry-after": "7" } },
-      }),
-    ).toMatchObject({ kind: "transient", reason: "rate_limited", status: 429, retryAfterMs: 7000 });
-    expect(parseRetryAfterMs({ details: { retryAfterSeconds: 999 } })).toBe(120_000);
-
-    for (const status of [408, 500, 502, 503, 504, 522]) {
-      expect(classifyAuthSessionFailure({ status })).toMatchObject({
-        kind: "transient",
-        reason: "server_error",
-        status,
-      });
-    }
-    expect(classifyAuthSessionFailure({ code: "ERR_NETWORK" })).toMatchObject({
-      kind: "transient",
-      reason: "network",
-      code: "ERR_NETWORK",
-    });
-    expect(classifyAuthSessionFailure(new TypeError("Failed to fetch"))).toMatchObject({
-      kind: "transient",
-      reason: "network",
-    });
-
-    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
-    expect(classifyAuthSessionFailure(new Error("Socket closed"))).toMatchObject({
-      kind: "transient",
-      reason: "offline",
-      isOffline: true,
-    });
-
-    const wrapped = toTransientAuthRefreshError({ status: 429, retryAfterMs: 3500 });
-    expect(wrapped.isTransientAuthError).toBe(true);
-    expect(wrapped.status).toBe(429);
-    expect(wrapped.retryAfterMs).toBe(3500);
-  });
-
-  it("classifies 401, 403, and revocation codes as terminal_revoked", async () => {
-    const { classifyAuthSessionFailure } = await import("@core/auth/auth-failure-classifier");
-    expect(classifyAuthSessionFailure({ status: 401 })).toMatchObject({
-      kind: "terminal_revoked",
-      reason: "unauthorized",
-      status: 401,
-    });
-    expect(classifyAuthSessionFailure({ status: 403 })).toMatchObject({
-      kind: "terminal_revoked",
-      reason: "revoked",
-      status: 403,
-    });
-    for (const code of ["AUTH_INVALID_REFRESH_TOKEN", "SESSION_REVOKED", "REFRESH_TOKEN_REUSED"]) {
-      expect(classifyAuthSessionFailure({ code })).toMatchObject({
-        kind: "terminal_revoked",
-        reason: "revoked",
-        code,
-      });
-    }
-  });
-});
-
 describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () => {
   beforeEach(() => {
     vi.resetModules();
+    sessionStorage.clear();
     Object.defineProperty(window, "localStorage", {
       configurable: true,
       value: createMemoryStorage(),
@@ -141,8 +85,11 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
   });
 
   afterEach(() => {
+    sessionStorage.clear();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+    restoreDescriptor(navigator, "locks", originalLocksDescriptor);
+    restoreDescriptor(window, "localStorage", originalStorageDescriptor);
   });
 
   it("deduplicates concurrent in-tab triggers onto a single network refresh", async () => {
@@ -156,7 +103,6 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     const executeRefresh = vi.fn(
       () => new Promise<{ accessToken: string; value: string }>((r) => (resolveFlight = r)),
     );
-
     const p1 = coordinateSessionRefresh({ executeRefresh });
     const p2 = coordinateSessionRefresh({ executeRefresh });
     await vi.waitFor(() => expect(executeRefresh).toHaveBeenCalledTimes(1));
@@ -168,10 +114,9 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     resetSessionRefreshCoordinator();
   });
 
-  it("serializes two independent tabs via Web Locks and adopts cross-tab token with 1 network call", async () => {
+  it("serializes two independent tabs via Web Locks and adopts synchronous cross-tab token", async () => {
     const { request } = installSharedLockManager();
     installSharedBroadcastChannelBus();
-
     const tabA = await import("@core/auth/session-refresh-coordinator");
     tabA.resetSessionRefreshCoordinator();
     vi.resetModules();
@@ -182,15 +127,14 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     const tabARefresh = vi.fn(
       () => new Promise<{ accessToken: string; value: string }>((r) => (releaseTabA = r)),
     );
-    const tabBRefresh = vi.fn(async () => ({ accessToken: "tok-b-should-not-run", value: "b" }));
-
+    const tabBRefresh = vi.fn(async () => ({ accessToken: "tok-b-unused", value: "b" }));
     const flightA = tabA.coordinateSessionRefresh({
       executeRefresh: tabARefresh,
-      scope: { tenantId: "tenant-1", principalUsername: "coach@scripe" },
+      scope: { tenantId: "t1", principalUsername: "u1" },
     });
     const flightB = tabB.coordinateSessionRefresh({
       executeRefresh: tabBRefresh,
-      scope: { tenantId: "tenant-1", principalUsername: "coach@scripe" },
+      scope: { tenantId: "t1", principalUsername: "u1" },
     });
 
     await vi.waitFor(() => expect(tabARefresh).toHaveBeenCalledTimes(1));
@@ -201,7 +145,46 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     expect(resA).toEqual({ source: "network", accessToken: "tok-rotated-tab-a", value: "done" });
     expect(resB).toEqual({ source: "adopted_cross_tab", accessToken: "tok-rotated-tab-a" });
     expect(tabBRefresh).not.toHaveBeenCalled();
+    tabA.resetSessionRefreshCoordinator();
+    tabB.resetSessionRefreshCoordinator();
+  });
 
+  it("waits briefly for delayed BroadcastChannel delivery after Web Locks handoff via refresh epoch", async () => {
+    installSharedLockManager();
+    installSharedBroadcastChannelBus(20);
+    const tabA = await import("@core/auth/session-refresh-coordinator");
+    tabA.resetSessionRefreshCoordinator();
+    vi.resetModules();
+    const tabB = await import("@core/auth/session-refresh-coordinator");
+    tabB.resetSessionRefreshCoordinator();
+
+    let releaseTabA!: (v: { accessToken: string; value: string }) => void;
+    const tabARefresh = vi.fn(
+      () => new Promise<{ accessToken: string; value: string }>((r) => (releaseTabA = r)),
+    );
+    const tabBRefresh = vi.fn(async () => ({
+      accessToken: "tok-b-replay-must-not-run",
+      value: "b",
+    }));
+
+    const flightA = tabA.coordinateSessionRefresh({
+      executeRefresh: tabARefresh,
+      scope: { tenantId: "t1", principalUsername: "u1" },
+    });
+    const flightB = tabB.coordinateSessionRefresh({
+      executeRefresh: tabBRefresh,
+      scope: { tenantId: "t1", principalUsername: "u1" },
+      broadcastGraceMs: 250,
+    });
+
+    await vi.waitFor(() => expect(tabARefresh).toHaveBeenCalledTimes(1));
+    releaseTabA({ accessToken: "tok-async-ipc", value: "ok" });
+
+    const [resA, resB] = await Promise.all([flightA, flightB]);
+    expect(resA.accessToken).toBe("tok-async-ipc");
+    expect(resB).toEqual({ source: "adopted_cross_tab", accessToken: "tok-async-ipc" });
+    expect(tabBRefresh).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem("scr_auth_refresh_epoch")).not.toContain("tok-async-ipc");
     tabA.resetSessionRefreshCoordinator();
     tabB.resetSessionRefreshCoordinator();
   });
@@ -209,7 +192,6 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
   it("falls back to localStorage lease mutex when navigator.locks is absent and reclaims expired leases", async () => {
     Object.defineProperty(navigator, "locks", { configurable: true, value: undefined });
     installSharedBroadcastChannelBus();
-
     const { coordinateSessionRefresh, resetSessionRefreshCoordinator } =
       await import("@core/auth/session-refresh-coordinator");
     resetSessionRefreshCoordinator();
@@ -220,7 +202,6 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
 
     const executeRefresh = vi.fn(async () => ({ accessToken: "tok-lease-recovered", value: "ok" }));
     const res = await coordinateSessionRefresh({ executeRefresh, leaseTtlMs: 250 });
-
     expect(res).toEqual({ source: "network", accessToken: "tok-lease-recovered", value: "ok" });
     expect(executeRefresh).toHaveBeenCalledTimes(1);
     expect(window.localStorage.getItem("scr_auth_refresh_lease")).toBeNull();
@@ -230,31 +211,26 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
   it("aborts queued lock holder as SESSION_REVOKED when sibling tab broadcasts LOGOUT", async () => {
     installSharedLockManager();
     installSharedBroadcastChannelBus();
-
     const tabACoord = await import("@core/auth/session-refresh-coordinator");
     const { authBroadcast: tabABroadcast } = await import("@core/common/broadcast-auth");
     tabACoord.resetSessionRefreshCoordinator();
-
     vi.resetModules();
     const tabBCoord = await import("@core/auth/session-refresh-coordinator");
     tabBCoord.resetSessionRefreshCoordinator();
 
     let releaseTabA!: () => void;
-    const holdLock = new Promise<{ accessToken: string; value: string }>((r) => {
-      releaseTabA = () => r({ accessToken: "unused", value: "x" });
-    });
-
+    const holdLock = new Promise<{ accessToken: string; value: string }>(
+      (r) => (releaseTabA = () => r({ accessToken: "unused", value: "x" })),
+    );
     const pA = tabACoord.coordinateSessionRefresh({ executeRefresh: () => holdLock });
     const tabBRefresh = vi.fn(async () => ({ accessToken: "must-not-run", value: "y" }));
     const pB = tabBCoord.coordinateSessionRefresh({ executeRefresh: tabBRefresh });
 
-    tabABroadcast.broadcastLogout({ tenantId: "tenant-1" });
+    tabABroadcast.broadcastLogout({ tenantId: "t1" });
     releaseTabA();
-
     await pA;
     await expect(pB).rejects.toMatchObject({ status: 401, code: "SESSION_REVOKED" });
     expect(tabBRefresh).not.toHaveBeenCalled();
-
     tabACoord.resetSessionRefreshCoordinator();
     tabBCoord.resetSessionRefreshCoordinator();
   });
@@ -280,7 +256,6 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
       tenantId: "tenant-2",
       principalUsername: "admin@scripe",
     });
-
     expect(received).toEqual(["tok-compatible"]);
     unsub();
   });

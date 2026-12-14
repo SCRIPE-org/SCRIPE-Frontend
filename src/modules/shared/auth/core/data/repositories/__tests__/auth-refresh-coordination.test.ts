@@ -21,6 +21,8 @@ import type { IAuthService } from "../../../domain/interfaces/IAuthService";
 const VALID_ROTATED_JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1LTEiLCJleHAiOjQxMDI0NDQ4MDB9.sig";
 const VALID_INITIAL_JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1LTEiLCJleHAiOjE5MDAwMDAwMDB9.old";
 
+const originalStorageDescriptor = Object.getOwnPropertyDescriptor(window, "localStorage");
+
 function installMemoryLocalStorage(): Map<string, string> {
   const store = new Map<string, string>();
   Object.defineProperty(window, "localStorage", {
@@ -60,6 +62,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
+    sessionStorage.clear();
     storageMap = installMemoryLocalStorage();
     resetSessionRefreshCoordinator();
     secureTokenService.clearTokens();
@@ -80,6 +83,9 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     resetSessionRefreshCoordinator();
     secureTokenService.clearTokens();
     vi.restoreAllMocks();
+    if (originalStorageDescriptor) {
+      Object.defineProperty(window, "localStorage", originalStorageDescriptor);
+    }
   });
 
   it("coalesces concurrent RouteGuard AuthRepository + ApiService 401 refresh calls into one network flight", async () => {
