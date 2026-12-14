@@ -26,7 +26,10 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { mapVenueError } from "@modules/venue/shared";
 import { evaluateCourtReadiness } from "../../domain/entities/ResourceWorkspaceItem";
-import { useResourceDetailViewModel } from "../viewmodels/useResourceDetailViewModel";
+import {
+  useResourceDetailViewModel,
+  type ResourceDetailTab,
+} from "../viewmodels/useResourceDetailViewModel";
 import { ResourceGeneralTab } from "../components/ResourceGeneralTab";
 import { ResourceWorkingHoursTab } from "../components/ResourceWorkingHoursTab";
 import { ResourceBookingRulesTab } from "../components/ResourceBookingRulesTab";
@@ -38,7 +41,7 @@ interface Props {
   resourceId: string;
 }
 
-export function resolveResourceDetailTab(raw: string | null): string {
+export function resolveResourceDetailTab(raw: string | null): ResourceDetailTab {
   if (!raw) return "general";
   const lower = raw.toLowerCase().trim();
   if (lower === "workinghours" || lower === "hours" || lower === "schedule" || lower === "time") {
@@ -72,10 +75,10 @@ export function ResourceDetailView({ resourceId }: Props) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const vm = useResourceDetailViewModel(resourceId);
-  const [activeTab, setActiveTab] = useState(() =>
+  const [activeTab, setActiveTab] = useState<ResourceDetailTab>(() =>
     resolveResourceDetailTab(searchParams.get("tab")),
   );
+  const vm = useResourceDetailViewModel(resourceId, activeTab);
 
   useEffect(() => {
     const tabParam = searchParams.get("tab");
@@ -108,7 +111,9 @@ export function ResourceDetailView({ resourceId }: Props) {
           <Button asChild variant="outline" size="sm">
             <Link href="/venue/resources">
               <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
-              <span>{t("resources.detail.back", { defaultValue: "Back to Resources & Spaces" })}</span>
+              <span>
+                {t("resources.detail.back", { defaultValue: "Back to Resources & Spaces" })}
+              </span>
             </Link>
           </Button>
         </div>
@@ -149,7 +154,9 @@ export function ResourceDetailView({ resourceId }: Props) {
         <Button variant="ghost" size="sm" asChild className="gap-1.5 text-xs text-nx-ink-2">
           <Link href="/venue/resources">
             <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
-            <span>{t("resources.detail.back", { defaultValue: "Back to Resources & Spaces" })}</span>
+            <span>
+              {t("resources.detail.back", { defaultValue: "Back to Resources & Spaces" })}
+            </span>
           </Link>
         </Button>
       </div>
@@ -289,7 +296,11 @@ export function ResourceDetailView({ resourceId }: Props) {
       )}
 
       {/* 5 Simplified Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+      <Tabs
+        value={activeTab}
+        onValueChange={(nextTab) => setActiveTab(resolveResourceDetailTab(nextTab))}
+        className="space-y-6"
+      >
         <TabsList className="border border-nx-line bg-nx-surface p-1">
           <TabsTrigger value="general" className="gap-1.5 text-xs">
             <Layers className="size-3.5" aria-hidden="true" />

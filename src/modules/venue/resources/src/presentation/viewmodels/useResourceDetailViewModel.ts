@@ -6,9 +6,19 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { getVenueContainer } from "@modules/venue/di";
 import type { Facility } from "@modules/venue/types";
 import type { FacilityResourceProfile } from "@modules/venue/types";
-import type { SchedulableResource, PublicationChecklistReport, ResourceAllocationMode } from "@modules/venue/types";
-import type { AvailabilityCalendar, AvailabilityWindow, ResourceBlock, ResourceBlockKind, WeekDay } from "@modules/venue/types";
-import type { ResourceRentalPriceConfiguration, TaxCategory } from "@modules/venue/types";
+import type {
+  SchedulableResource,
+  PublicationChecklistReport,
+  ResourceAllocationMode,
+} from "@modules/venue/types";
+import type {
+  AvailabilityCalendar,
+  AvailabilityWindow,
+  ResourceBlock,
+  ResourceBlockKind,
+  WeekDay,
+} from "@modules/venue/types";
+import type { ResourceRentalPriceConfiguration } from "@modules/venue/types";
 import {
   extractCourtPhotos,
   extractCourtBio,
@@ -16,6 +26,7 @@ import {
   packCourtPhotoMetadata,
 } from "../../domain/court-photos";
 import { mapVenueError } from "@modules/venue/shared";
+import { useResourceDetailTabQueries, type ResourceDetailTab } from "./useResourceDetailTabQueries";
 
 const WEEK_DAYS: WeekDay[] = [
   "Sunday",
@@ -27,10 +38,15 @@ const WEEK_DAYS: WeekDay[] = [
   "Saturday",
 ];
 
+export type { ResourceDetailTab } from "./useResourceDetailTabQueries";
+
 /**
  * Documentation for module export
  */
-export function useResourceDetailViewModel(resourceId: string) {
+export function useResourceDetailViewModel(
+  resourceId: string,
+  activeTab: ResourceDetailTab = "general",
+) {
   const { language } = useI18n();
   const {
     facilityRepository,
@@ -51,17 +67,18 @@ export function useResourceDetailViewModel(resourceId: string) {
   const [facility, setFacility] = useState<Facility | null>(null);
   const [calendar, setCalendar] = useState<AvailabilityCalendar | null>(null);
   const [priceConfig, setPriceConfig] = useState<ResourceRentalPriceConfiguration | null>(null);
-  const [taxCategories, setTaxCategories] = useState<TaxCategory[]>([]);
-  const [maintenanceBlocks, setMaintenanceBlocks] = useState<ResourceBlock[]>([]);
-  const [blackoutBlocks, setBlackoutBlocks] = useState<ResourceBlock[]>([]);
   const [courtPhotos, setCourtPhotos] = useState<string[]>([]);
   const [activePhoto, setActivePhoto] = useState<string>("/images/venue/padel-court-indoor.svg");
   const [uploadingPhoto, setUploadingPhoto] = useState<boolean>(false);
   const [checklist, setChecklist] = useState<PublicationChecklistReport | null>(null);
   const [checklistLoading, setChecklistLoading] = useState<boolean>(false);
-  const [availableParentResources, setAvailableParentResources] = useState<
-    Array<{ id: string; name: string }>
-  >([]);
+  const {
+    taxCategories,
+    maintenanceBlocks,
+    blackoutBlocks,
+    availableParentResources,
+    refreshLoadedTabs,
+  } = useResourceDetailTabQueries(resourceId, resource?.facilityResourceProfileId, activeTab);
   const pricingIntentRef = useRef<{
     fingerprint: string;
     key: string;
@@ -73,8 +90,16 @@ export function useResourceDetailViewModel(resourceId: string) {
     setLoading(true);
     setError(null);
     try {
-      const res = await schedulableResourceRepository.getById(resourceId);
+      // Parallelize independent core fetches (resource + readiness-critical calendar/pricing)
+      const [res, cal, pConfig] = await Promise.all([
+        schedulableResourceRepository.getById(resourceId),
+        availabilityRepository.getCurrentCalendar(resourceId).catch(() => null),
+        commercialPricingRepository.getResourceConfiguration(resourceId).catch(() => null),
+      ]);
       setResource(res);
+      setCalendar(cal);
+      setPriceConfig(pConfig);
+
       const initialPhotos = getDisplayCourtPhotos(res.photoMetadata, res.description);
       setCourtPhotos(initialPhotos);
       setActivePhoto((prev) =>
@@ -83,48 +108,17 @@ export function useResourceDetailViewModel(resourceId: string) {
           : res.imageUrl || initialPhotos[0] || "/images/venue/padel-court-indoor.svg",
       );
 
-      const [prof, cal, taxes, maint, black] = await Promise.all([
-        facilityResourceProfileRepository.getById(res.facilityResourceProfileId).catch(() => null),
-        availabilityRepository.getCurrentCalendar(resourceId).catch(() => null),
-        commercialPricingRepository.getTaxCategories().catch(() => []),
-        availabilityRepository.getBlocks("maintenance", resourceId).catch(() => []),
-        availabilityRepository.getBlocks("blackout", resourceId).catch(() => []),
-      ]);
-
+      const prof = await facilityResourceProfileRepository
+        .getById(res.facilityResourceProfileId)
+        .catch(() => null);
       setProfile(prof);
-      setCalendar(cal);
-      setTaxCategories(taxes);
-      setMaintenanceBlocks(maint);
-      setBlackoutBlocks(black);
 
-      if (prof?.facilityId) {
-        const fac = await facilityRepository.getById(prof.facilityId).catch(() => null);
-        setFacility(fac);
-      }
+      const fac = prof?.facilityId
+        ? await facilityRepository.getById(prof.facilityId).catch(() => null)
+        : null;
+      setFacility(fac);
 
-      try {
-        const pConfig = await commercialPricingRepository.getResourceConfiguration(resourceId);
-        setPriceConfig(pConfig);
-      } catch {
-        setPriceConfig(null);
-      }
-
-      try {
-        const siblings = await schedulableResourceRepository.getAll({
-          facilityResourceProfileIds: [res.facilityResourceProfileId],
-          page: 1,
-          pageSize: 100,
-        });
-        if (siblings?.items) {
-          setAvailableParentResources(
-            siblings.items
-              .filter((item) => item.id !== resourceId)
-              .map((item) => ({ id: item.id, name: item.name })),
-          );
-        }
-      } catch {
-        setAvailableParentResources([]);
-      }
+      await refreshLoadedTabs();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load resource details");
     } finally {
@@ -135,6 +129,7 @@ export function useResourceDetailViewModel(resourceId: string) {
     commercialPricingRepository,
     facilityRepository,
     facilityResourceProfileRepository,
+    refreshLoadedTabs,
     resourceId,
     schedulableResourceRepository,
   ]);
