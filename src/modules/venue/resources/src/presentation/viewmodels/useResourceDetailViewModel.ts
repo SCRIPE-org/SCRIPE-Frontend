@@ -26,7 +26,11 @@ import {
   packCourtPhotoMetadata,
 } from "../../domain/court-photos";
 import { mapVenueError } from "@modules/venue/shared";
-import { useResourceDetailTabQueries, type ResourceDetailTab } from "./useResourceDetailTabQueries";
+import {
+  useResourceDetailTabQueries,
+  type LazyTabKey,
+  type ResourceDetailTab,
+} from "./useResourceDetailTabQueries";
 
 const WEEK_DAYS: WeekDay[] = [
   "Sunday",
@@ -90,6 +94,7 @@ export function useResourceDetailViewModel(
   const refreshLoadedTabsRef = useRef(refreshLoadedTabs);
   const activeResourceIdRef = useRef(resourceId);
   const loadEpochRef = useRef(0);
+  const checklistEpochRef = useRef(0);
   const isMountedRef = useRef(true);
   const prevLoadedResourceIdRef = useRef(resourceId);
   const pricingIntentRef = useRef<{
@@ -108,6 +113,7 @@ export function useResourceDetailViewModel(
     return () => {
       isMountedRef.current = false;
       loadEpochRef.current += 1;
+      checklistEpochRef.current += 1;
     };
   }, []);
 
@@ -115,6 +121,7 @@ export function useResourceDetailViewModel(
     if (prevLoadedResourceIdRef.current === resourceId) return;
     prevLoadedResourceIdRef.current = resourceId;
     loadEpochRef.current += 1;
+    checklistEpochRef.current += 1;
     void Promise.resolve().then(() => {
       if (!isMountedRef.current || activeResourceIdRef.current !== resourceId) return;
       setResource(null);
@@ -123,14 +130,17 @@ export function useResourceDetailViewModel(
       setCalendar(null);
       setPriceConfig(null);
       setChecklist(null);
+      setChecklistLoading(false);
       setError(null);
       setFeedback(null);
     });
   }, [resourceId]);
 
   const loadData = useCallback(
-    async (includeInFlightTabs = false) => {
-      if (!resourceId) return;
+    async (includeInFlightTabs = false, explicitTab?: LazyTabKey) => {
+      if (!resourceId || !isMountedRef.current || activeResourceIdRef.current !== resourceId) {
+        return;
+      }
       const capturedResourceId = resourceId;
       const capturedEpoch = (loadEpochRef.current += 1);
       const isLoadStale = () =>
@@ -176,7 +186,9 @@ export function useResourceDetailViewModel(
         setFacility(fac);
 
         if (includeInFlightTabs) {
-          await refreshLoadedTabsRef.current(undefined, true);
+          await refreshLoadedTabsRef.current(explicitTab, true);
+        } else if (explicitTab) {
+          await refreshLoadedTabsRef.current(explicitTab, false);
         }
       } catch (err) {
         if (!isLoadStale()) {
@@ -442,7 +454,7 @@ export function useResourceDetailViewModel(
 
         if (pricingIntentRef.current?.key === intent.key) pricingIntentRef.current = null;
         setFeedback("pricing.saved");
-        await loadData(true);
+        await loadData(true, "pricing");
         return true;
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to update pricing");
@@ -475,7 +487,7 @@ export function useResourceDetailViewModel(
           reason: input.reason.trim(),
         });
 
-        await loadData(true);
+        await loadData(true, "closures");
         return true;
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to add closure");
@@ -493,7 +505,7 @@ export function useResourceDetailViewModel(
       setError(null);
       try {
         await availabilityRepository.deleteBlock(kind, block);
-        await loadData(true);
+        await loadData(true, "closures");
         return true;
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to delete closure");
@@ -534,24 +546,30 @@ export function useResourceDetailViewModel(
   }, [loadData, resource, schedulableResourceRepository]);
 
   const loadChecklist = useCallback(async () => {
-    if (!resourceId) return null;
+    if (!resourceId || !isMountedRef.current || activeResourceIdRef.current !== resourceId) {
+      return null;
+    }
     const capturedResourceId = resourceId;
+    const capturedEpoch = (checklistEpochRef.current += 1);
+    const isChecklistStale = () =>
+      !isMountedRef.current ||
+      activeResourceIdRef.current !== capturedResourceId ||
+      checklistEpochRef.current !== capturedEpoch;
+
     setChecklistLoading(true);
     try {
       const report =
         await schedulableResourceRepository.getPublicationChecklist(capturedResourceId);
-      if (!isMountedRef.current || activeResourceIdRef.current !== capturedResourceId) {
-        return null;
-      }
+      if (isChecklistStale()) return null;
       setChecklist(report);
       return report;
     } catch (err) {
-      if (isMountedRef.current && activeResourceIdRef.current === capturedResourceId) {
+      if (!isChecklistStale()) {
         setError(err instanceof Error ? err.message : "Failed to load publication checklist");
       }
       return null;
     } finally {
-      if (isMountedRef.current && activeResourceIdRef.current === capturedResourceId) {
+      if (!isChecklistStale()) {
         setChecklistLoading(false);
       }
     }
@@ -591,7 +609,7 @@ export function useResourceDetailViewModel(
             : null,
         });
         setFeedback("advanced.saved");
-        await loadData(true);
+        await loadData(true, "advanced");
         return true;
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to update advanced settings");

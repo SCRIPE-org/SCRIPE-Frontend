@@ -97,8 +97,10 @@ export function useResourceDetailTabQueries(
 
   const fetchTab = useCallback(
     async (tab: LazyTabKey, force = false) => {
+      if (!resourceId || !isMountedRef.current || activeResourceIdRef.current !== resourceId) {
+        return;
+      }
       const currentProfileId = profileIdRef.current;
-      if (!resourceId) return;
       if (tab === "advanced" && !currentProfileId) return;
       if (loadedKeyRef.current.resourceId !== resourceId) {
         loadedKeyRef.current = { resourceId, tabs: new Set() };
@@ -205,11 +207,10 @@ export function useResourceDetailTabQueries(
 
   const refreshLoadedTabs = useCallback(
     async (explicitTab?: LazyTabKey, includeInFlight = false) => {
-      if (explicitTab) {
-        await fetchTab(explicitTab, true);
-        return;
-      }
       const tabsToRefresh = new Set<LazyTabKey>(loadedKeyRef.current.tabs);
+      if (explicitTab && (explicitTab !== "advanced" || profileIdRef.current)) {
+        tabsToRefresh.add(explicitTab);
+      }
       if (includeInFlight) {
         for (const key of ["pricing", "closures", "advanced"] as const) {
           if (inFlightLockRef.current[key] !== null) {
