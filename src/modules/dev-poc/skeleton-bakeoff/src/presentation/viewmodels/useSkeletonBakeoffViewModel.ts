@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "next-themes";
+import type { Language } from "@core/providers/i18n-provider";
+import { ar as bakeoffAr, en as bakeoffEn } from "../../../locales";
 import { useBakeoffLocale } from "../hooks/useBakeoffLocale";
 import type {
   BakeoffContenderId,
@@ -20,13 +22,44 @@ export interface BakeoffInitialParams {
   reducedMotion?: boolean;
 }
 
+type NestedDict = Record<string, unknown>;
+
+function lookupNestedKey(dict: NestedDict, key: string): string | null {
+  const segments = key.split(".");
+  let current: unknown = dict;
+  for (const seg of segments) {
+    if (
+      current !== null &&
+      typeof current === "object" &&
+      Object.prototype.hasOwnProperty.call(current, seg)
+    ) {
+      current = (current as NestedDict)[seg];
+    } else {
+      return null;
+    }
+  }
+  return typeof current === "string" ? current : null;
+}
+
+function countSkeletonDomNodes(root: Element): number {
+  const skeletonRoots = root.querySelectorAll("[data-poc-skeleton]");
+  const counted = new Set<Element>();
+  for (const skeletonRoot of skeletonRoots) {
+    counted.add(skeletonRoot);
+    for (const descendant of skeletonRoot.querySelectorAll("*")) {
+      counted.add(descendant);
+    }
+  }
+  return counted.size;
+}
+
 /**
  * MVVM ViewModel managing contender selection, lifecycle state transitions,
- * theme/direction/reduced-motion toggles, and live DOM accessibility telemetry.
+ * preview-scoped theme/direction/reduced-motion toggles, and live DOM accessibility telemetry.
  */
 export function useSkeletonBakeoffViewModel(initial: BakeoffInitialParams = {}) {
-  const { resolvedTheme, setTheme } = useTheme();
-  const { language, direction, setLanguage, tb, pickLabel } = useBakeoffLocale();
+  const { resolvedTheme } = useTheme();
+  const { language: appLanguage, tb: appTb } = useBakeoffLocale();
 
   const [contender, setContender] = useState<BakeoffContenderId>(initial.contender ?? "a");
   const [surface, setSurface] = useState<BakeoffSurfaceId>(initial.surface ?? "all");
@@ -35,6 +68,8 @@ export function useSkeletonBakeoffViewModel(initial: BakeoffInitialParams = {}) 
   );
   const [density, setDensity] = useState<BakeoffDensity>(initial.density ?? "standard");
   const [reducedMotion, setReducedMotion] = useState<boolean>(initial.reducedMotion ?? false);
+  const [themeOverride, setThemeOverride] = useState<"light" | "dark" | null>(null);
+  const [languageOverride, setLanguageOverride] = useState<Language | null>(null);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
   const [telemetry, setTelemetry] = useState<BakeoffTelemetrySnapshot>({
     domNodes: 0,
@@ -44,20 +79,51 @@ export function useSkeletonBakeoffViewModel(initial: BakeoffInitialParams = {}) 
     inertCount: 0,
   });
 
+  const activeTheme: "light" | "dark" =
+    themeOverride ?? (resolvedTheme === "dark" ? "dark" : "light");
+  const language: Language = languageOverride ?? appLanguage;
+  const direction: "ltr" | "rtl" = language === "ar" ? "rtl" : "ltr";
+
+  const tb = useMemo(() => {
+    const activeDict = (language === "ar" ? bakeoffAr : bakeoffEn) as unknown as NestedDict;
+    return (key: string): string => {
+      const resolved = lookupNestedKey(activeDict, key);
+      if (resolved !== null) return resolved;
+      const fallback = lookupNestedKey(bakeoffEn as unknown as NestedDict, key);
+      if (fallback !== null) return fallback;
+      return appTb(key);
+    };
+  }, [language, appTb]);
+
+  const pickLabel = useCallback(
+    (enText: string, arText: string, overrideLang?: Language): string => {
+      const lang = overrideLang ?? language;
+      return lang === "ar" ? arText : enText;
+    },
+    [language],
+  );
+
   const surfaceStageRef = useRef<HTMLDivElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const cancelPendingSimulation = useCallback(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
   useEffect(() => {
     return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
+      cancelPendingSimulation();
     };
-  }, []);
+  }, [cancelPendingSimulation]);
 
   const refreshTelemetry = useCallback(() => {
     const root = surfaceStageRef.current;
     if (!root) return;
     setTelemetry({
-      domNodes: root.querySelectorAll("[data-poc-skeleton]").length,
+      domNodes: countSkeletonDomNodes(root),
       ariaBusyCount: root.querySelectorAll('[aria-busy="true"]').length,
       ariaLiveCount: root.querySelectorAll("[aria-live]").length,
       ariaHiddenCount: root.querySelectorAll('[aria-hidden="true"]').length,
@@ -72,29 +138,42 @@ export function useSkeletonBakeoffViewModel(initial: BakeoffInitialParams = {}) 
     return () => window.cancelAnimationFrame(raf);
   }, [contender, surface, lifecycleState, density, reducedMotion, language, refreshTelemetry]);
 
+  const handleLifecycleStateChange = useCallback(
+    (next: BakeoffLifecycleState) => {
+      cancelPendingSimulation();
+      setLifecycleState(next);
+    },
+    [cancelPendingSimulation],
+  );
+
   const simulateLoadTransition = useCallback(() => {
-    if (timerRef.current) clearTimeout(timerRef.current);
+    cancelPendingSimulation();
     setLifecycleState("initial_loading");
     timerRef.current = setTimeout(() => {
+      timerRef.current = null;
       setLifecycleState("ready");
     }, 600);
-  }, []);
+  }, [cancelPendingSimulation]);
 
   const handleToggleTheme = useCallback(() => {
-    const isDark = resolvedTheme === "dark";
-    setTheme(isDark ? "light" : "dark");
-  }, [resolvedTheme, setTheme]);
+    setThemeOverride((prev) => {
+      const current = prev ?? (resolvedTheme === "dark" ? "dark" : "light");
+      return current === "dark" ? "light" : "dark";
+    });
+  }, [resolvedTheme]);
 
   const handleToggleDirection = useCallback(() => {
-    setLanguage(direction === "rtl" ? "en" : "ar");
-  }, [direction, setLanguage]);
+    setLanguageOverride((prev) => {
+      const current = prev ?? appLanguage;
+      return current === "ar" ? "en" : "ar";
+    });
+  }, [appLanguage]);
 
   const handleToggleReducedMotion = useCallback(() => {
     setReducedMotion((prev) => !prev);
   }, []);
 
   const isLoading = lifecycleState === "initial_loading";
-  const activeTheme: "light" | "dark" = resolvedTheme === "dark" ? "dark" : "light";
 
   return {
     contender,
@@ -102,7 +181,8 @@ export function useSkeletonBakeoffViewModel(initial: BakeoffInitialParams = {}) 
     surface,
     setSurface,
     lifecycleState,
-    setLifecycleState,
+    setLifecycleState: handleLifecycleStateChange,
+    handleLifecycleStateChange,
     density,
     setDensity,
     reducedMotion,
@@ -116,6 +196,7 @@ export function useSkeletonBakeoffViewModel(initial: BakeoffInitialParams = {}) 
     handleToggleDirection,
     isLoading,
     activeTheme,
+    themeOverride,
     language,
     direction,
     tb,

@@ -33,12 +33,16 @@ export function SkeletonBakeoffView({ initial }: SkeletonBakeoffViewProps) {
     <main
       id="skeleton-bakeoff-harness"
       dir={vm.direction}
+      lang={vm.language}
       data-poc-contender={vm.contender}
+      data-poc-theme={vm.activeTheme}
       data-poc-reduced-motion={vm.reducedMotion ? "true" : "false"}
       className={cn(
         "min-h-screen bg-nx-ground px-4 py-6 text-nx-ink sm:px-8",
         styles.harnessRoot,
         vm.contender === "b" && styles.candBScope,
+        vm.themeOverride === "light" && styles.pocThemeLight,
+        vm.themeOverride === "dark" && cn("dark", styles.pocThemeDark),
       )}
     >
       <div className="mx-auto min-w-0 max-w-[1440px] space-y-5">
@@ -63,7 +67,7 @@ export function SkeletonBakeoffView({ initial }: SkeletonBakeoffViewProps) {
           surface={vm.surface}
           onSurfaceChange={vm.setSurface}
           lifecycleState={vm.lifecycleState}
-          onLifecycleStateChange={vm.setLifecycleState}
+          onLifecycleStateChange={vm.handleLifecycleStateChange}
           density={vm.density}
           onDensityChange={vm.setDensity}
           activeTheme={vm.activeTheme}

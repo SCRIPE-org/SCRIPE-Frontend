@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
+import nextDynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import type {
   BakeoffContenderId,
@@ -8,7 +8,9 @@ import type {
   BakeoffSurfaceId,
 } from "@modules/dev-poc/skeleton-bakeoff";
 
-const SkeletonBakeoffView = dynamic(() =>
+export const dynamic = "force-dynamic";
+
+const SkeletonBakeoffView = nextDynamic(() =>
   import("@modules/dev-poc/skeleton-bakeoff").then((mod) => ({
     default: mod.SkeletonBakeoffView,
   })),
