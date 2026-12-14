@@ -638,6 +638,149 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     expect(result.current.settings.companyName).toBe("Second Brand");
     expect(result.current.settings.passwordMinLength).toBe(16);
     expect(result.current.settings.require2FA).toBe(true);
+    expect(result.current.securityConflict?.divergedKeys).toContain("passwordMinLength");
+
+    // Immediate blind retry MUST still be blocked until the administrator explicitly reconciles
+    await act(async () => {
+      result.current.saveSettings();
+    });
+    expect(mockTenantSettingsRepo.updateSecurityPolicy).not.toHaveBeenCalled();
+
+    // After explicit reconciliation, retry proceeds against the reviewed v3 baseline
+    act(() => {
+      result.current.acknowledgeSecurityConflict();
+    });
+    expect(result.current.securityConflict).toBeNull();
+    await act(async () => {
+      result.current.saveSettings();
+    });
+    await waitFor(() => {
+      expect(mockTenantSettingsRepo.updateSecurityPolicy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("preserves general and security edits typed while mixed save is pending when security PUT fails", async () => {
+    const initialServer = {
+      ...DEFAULT_TENANT_SETTINGS,
+      companyName: "Initial Co",
+      passwordMinLength: 8,
+      require2FA: false,
+      rowVersion: "v1",
+    };
+    const committedGeneral = {
+      ...initialServer,
+      companyName: "Submitted Co",
+      rowVersion: "v2",
+    };
+
+    let resolveGeneralPut: (val: { kind: "ok"; value: undefined }) => void = () => {};
+    mockTenantSettingsRepo.getMySettings
+      .mockResolvedValueOnce({ kind: "ok", value: initialServer })
+      .mockResolvedValue({ kind: "ok", value: committedGeneral });
+    mockTenantSettingsRepo.updateMySettings.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveGeneralPut = resolve;
+        }),
+    );
+    mockTenantSettingsRepo.updateSecurityPolicy.mockResolvedValue({
+      kind: "err",
+      error: new Error("Security validation failed"),
+    });
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(() => useTenantSettingsViewModel(), {
+      wrapper: createQueryWrapper(client),
+    });
+
+    await waitFor(() => {
+      expect(result.current.settings.companyName).toBe("Initial Co");
+    });
+
+    act(() => {
+      result.current.updateField("companyName", "Submitted Co");
+      result.current.updateField("passwordMinLength", 10);
+    });
+
+    act(() => {
+      result.current.saveSettings();
+    });
+
+    await waitFor(() => {
+      expect(mockTenantSettingsRepo.updateMySettings).toHaveBeenCalledTimes(1);
+    });
+
+    // While updateMySettings is still awaiting, user edits both security and general fields again
+    act(() => {
+      result.current.updateField("passwordMinLength", 12);
+      result.current.updateField("companyName", "InFlight Co");
+    });
+
+    await act(async () => {
+      resolveGeneralPut({ kind: "ok", value: undefined });
+    });
+
+    await waitFor(() => {
+      expect(mockTenantSettingsRepo.updateSecurityPolicy).toHaveBeenCalledTimes(1);
+    });
+
+    // Newer in-flight edits must survive recovery instead of reverting to submitted snapshot
+    expect(result.current.settings.passwordMinLength).toBe(12);
+    expect(result.current.settings.companyName).toBe("InFlight Co");
+  });
+
+  it("reconciles server-committed general changes when updateMySettings HTTP response is lost", async () => {
+    const initialServer = {
+      ...DEFAULT_TENANT_SETTINGS,
+      companyName: "Initial Co",
+      require2FA: false,
+      rowVersion: "v1",
+    };
+    const committedOnServerAfterDroppedResponse = {
+      ...initialServer,
+      companyName: "Committed Despite Timeout",
+      rowVersion: "v2",
+    };
+
+    mockTenantSettingsRepo.getMySettings
+      .mockResolvedValueOnce({ kind: "ok", value: initialServer })
+      .mockResolvedValue({ kind: "ok", value: committedOnServerAfterDroppedResponse });
+    mockTenantSettingsRepo.updateMySettings.mockRejectedValueOnce(new Error("Network timeout"));
+    mockTenantSettingsRepo.updateSecurityPolicy.mockResolvedValue({ kind: "ok", value: undefined });
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(() => useTenantSettingsViewModel(), {
+      wrapper: createQueryWrapper(client),
+    });
+
+    await waitFor(() => {
+      expect(result.current.settings.companyName).toBe("Initial Co");
+    });
+
+    act(() => {
+      result.current.updateField("companyName", "Committed Despite Timeout");
+      result.current.updateField("require2FA", true);
+    });
+
+    await act(async () => {
+      result.current.saveSettings();
+    });
+
+    await waitFor(() => {
+      expect(result.current.settings.rowVersion).toBe("v2");
+    });
+    expect(result.current.settings.companyName).toBe("Committed Despite Timeout");
+    expect(result.current.settings.require2FA).toBe(true);
+    expect(mockTenantSettingsRepo.updateSecurityPolicy).not.toHaveBeenCalled();
+
+    // Retry now sends ONLY the pending security update with the refreshed v2 rowVersion
+    await act(async () => {
+      result.current.saveSettings();
+    });
+    await waitFor(() => {
+      expect(mockTenantSettingsRepo.updateSecurityPolicy).toHaveBeenCalledTimes(1);
+    });
+    expect(mockTenantSettingsRepo.updateMySettings).toHaveBeenCalledTimes(1);
   });
 
   it("blocks blind RowVersion rebasing in TenantService.updateSettings when another editor changes security policy mid-flight", async () => {

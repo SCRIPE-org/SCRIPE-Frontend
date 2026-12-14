@@ -92,6 +92,9 @@ export const en = {
     saveError: "Failed to save settings",
     securityPolicyConflict:
       "Security policies changed in another session while saving branding. General settings were saved; please review security settings before retrying.",
+    securityPolicyConflictTitle: "Concurrent Security Policy Conflict",
+    reconcileReloadServer: "Reload Server Settings",
+    reconcileKeepMine: "Acknowledge & Keep My Security Edits",
     loadError: "Failed to load settings",
     systemAdminMessage:
       "System administrators do not have tenant settings. Please use the tenant management page to configure specific tenant settings.",

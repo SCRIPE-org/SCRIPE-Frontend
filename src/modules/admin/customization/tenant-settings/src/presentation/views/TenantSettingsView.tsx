@@ -111,6 +111,28 @@ export function TenantSettingsView() {
       )}
       <BrandingSection settings={vm.settings} updateField={vm.updateField} />
       <CustomizationSection settings={vm.settings} />
+      {vm.securityConflict && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" aria-hidden="true" />
+          <AlertTitle>{vm.t("tenantSettings.securityPolicyConflictTitle")}</AlertTitle>
+          <AlertDescription className="space-y-3">
+            <p>{vm.t("tenantSettings.securityPolicyConflict")}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" size="sm" onClick={vm.resetForm}>
+                {vm.t("tenantSettings.reconcileReloadServer")}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={vm.acknowledgeSecurityConflict}
+              >
+                {vm.t("tenantSettings.reconcileKeepMine")}
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
+      )}
       <SaveActions vm={vm} />
     </div>
   );
@@ -128,6 +150,7 @@ function SettingsPageHeader({ mode }: { mode: "my" | "system" | "tenant" }) {
 }
 
 function SaveActions({ vm }: { vm: ReturnType<typeof useTenantSettingsViewModel> }) {
+  const saveBlockedByConflict = Boolean(vm.securityConflict) && vm.hasSecurityChanges;
   return (
     <div className="flex justify-end gap-4">
       {vm.hasChanges && (
@@ -135,7 +158,11 @@ function SaveActions({ vm }: { vm: ReturnType<typeof useTenantSettingsViewModel>
           {vm.t("common.cancel")}
         </Button>
       )}
-      <Button onClick={vm.saveSettings} disabled={!vm.hasChanges} loading={vm.isSaving}>
+      <Button
+        onClick={vm.saveSettings}
+        disabled={!vm.hasChanges || saveBlockedByConflict}
+        loading={vm.isSaving}
+      >
         {!vm.isSaving && <Save className="me-2 h-4 w-4" aria-hidden="true" />}
         {vm.isSaving ? vm.t("tenantSettings.saving") : vm.t("tenantSettings.saveSettings")}
       </Button>
