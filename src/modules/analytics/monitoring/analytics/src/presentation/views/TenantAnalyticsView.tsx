@@ -21,8 +21,11 @@ import { TenantFeatureAdoption } from "../components/TenantFeatureAdoption";
 import { TenantStatusDistribution } from "../components/TenantStatusDistribution";
 import { TenantTableSection } from "../components/TenantTableSection";
 
-const ReportExportDialog = dynamic(
-  () => import("@core/ui/report-export-dialog").then((m) => ({ default: m.ReportExportDialog })),
+const MonitoringExportDialog = dynamic(
+  () =>
+    import("@modules/monitoring/core").then((m) => ({
+      default: m.MonitoringExportDialog,
+    })),
   { ssr: false },
 );
 
@@ -109,7 +112,7 @@ export function TenantAnalyticsView() {
       />
 
       {/* Export Dialog */}
-      <ReportExportDialog
+      <MonitoringExportDialog
         open={exportOpen}
         onClose={() => setExportOpen(false)}
         endpoint={vm.exportEndpoint}
