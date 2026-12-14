@@ -86,7 +86,7 @@ export function OpportunityDetailTabsSection({
         </TabsTrigger>
       </TabsList>
 
-      <TabsContent value="overview" forceMount className="space-y-4 data-[state=inactive]:hidden">
+      <TabsContent value="overview" className="space-y-4">
         <OpportunityCommercialQuoteAndPlaybookSection opp={opp} isRtl={isRtl} mode="playbook" />
         <OpportunityApprovalsCard
           t={t}
@@ -107,7 +107,7 @@ export function OpportunityDetailTabsSection({
         />
       </TabsContent>
 
-      <TabsContent value="commercial" forceMount className="space-y-4 data-[state=inactive]:hidden">
+      <TabsContent value="commercial" className="space-y-4">
         <OpportunityCommercialAndCommitteeSection
           opp={opp}
           isRtl={isRtl}
@@ -119,7 +119,7 @@ export function OpportunityDetailTabsSection({
         />
       </TabsContent>
 
-      <TabsContent value="activity" forceMount className="space-y-4 data-[state=inactive]:hidden">
+      <TabsContent value="activity" className="space-y-4">
         <Card className="p-5 border-nx-line bg-nx-surface">
           <ActivityTimeline
             key={`${opp.id}-${opp.rowVersion || ""}`}
