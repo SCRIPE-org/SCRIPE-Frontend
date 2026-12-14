@@ -1,0 +1,104 @@
+import { STORAGE_KEYS } from "@core/config/storage-keys";
+import { useAppStore } from "@core/store/useAppStore";
+import type { DataExchangeArtifactKind, DataExchangeEntitySummaryDto } from "../../domain/types";
+
+export const POSITIVE_CACHE_TTL_MS = 30_000;
+export const NEGATIVE_CACHE_TTL_MS = 30_000;
+
+/**
+ * Extracts an HTTP numeric status code from common API/Axios/Fetch error envelopes.
+ */
+export function extractHttpStatus(error: unknown): number | undefined {
+  if (!error || typeof error !== "object") return undefined;
+  const err = error as Record<string, unknown>;
+  if (typeof err.status === "number") return err.status;
+  if (typeof err.statusCode === "number") return err.statusCode;
+  const response = err.response as Record<string, unknown> | undefined;
+  if (response && typeof response.status === "number") return response.status;
+  const details = err.details as Record<string, unknown> | undefined;
+  if (details && typeof details.statusCode === "number") return details.statusCode;
+  if (details && typeof details.status === "number") return details.status;
+  return undefined;
+}
+
+/**
+ * Resolves the file extension for downloaded Data Exchange artifact blobs.
+ */
+export function resolveArtifactExtension(
+  blob: Blob,
+  artifactKind: DataExchangeArtifactKind,
+): string {
+  if (artifactKind === "rejected") return "xlsx";
+  const mime = (blob?.type || "").toLowerCase();
+  if (mime.includes("tab-separated-values") || mime.includes("tsv")) return "tsv";
+  if (mime.includes("csv")) return "csv";
+  return "xlsx";
+}
+
+/**
+ * Resolves the tenant + actor cache partition key for Data Exchange repository caching.
+ */
+export function resolveDataExchangeContextKey(contextKeyProvider?: () => string): string {
+  if (contextKeyProvider) {
+    try {
+      const key = contextKeyProvider();
+      if (key) return key;
+    } catch {
+      // Fall back cleanly
+    }
+  }
+  try {
+    const state = useAppStore?.getState?.();
+    let sessionTenant: string | null = null;
+    if (typeof window !== "undefined") {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_KEYS.tenant_context);
+        if (raw) {
+          const parsed = JSON.parse(raw) as { id?: unknown } | null;
+          if (typeof parsed?.id === "string" && parsed.id.trim().length > 0) {
+            sessionTenant = parsed.id;
+          }
+        }
+      } catch {
+        sessionTenant = null;
+      }
+    }
+    const tenant =
+      sessionTenant ??
+      state?.user?.tenantId ??
+      (state?.user === undefined ? state?.tenantCode : null) ??
+      "platform";
+    return `${tenant}:${state?.user?.id ?? "anon"}`;
+  } catch {
+    return "default";
+  }
+}
+
+/**
+ * Checks warm full/slim entity caches and negative 403/400 error caches.
+ */
+export function lookupEntitiesCacheOrThrow(
+  entitiesCache: Map<string, { data: DataExchangeEntitySummaryDto[]; expiresAt: number }>,
+  entitiesErrorCache: Map<string, { error: unknown; expiresAt: number }>,
+  fullKey: string,
+  effectiveKey: string,
+  includeQuotas: boolean,
+): DataExchangeEntitySummaryDto[] | null {
+  const now = Date.now();
+  if (!includeQuotas) {
+    const warmFull = entitiesCache.get(fullKey);
+    if (warmFull && warmFull.expiresAt > now) return warmFull.data;
+  }
+  const cached = entitiesCache.get(effectiveKey);
+  if (cached && cached.expiresAt > now) return cached.data;
+  const cachedError =
+    entitiesErrorCache.get(effectiveKey) ??
+    (!includeQuotas ? entitiesErrorCache.get(fullKey) : undefined);
+  if (cachedError && cachedError.expiresAt > now) {
+    throw cachedError.error;
+  }
+  if (cachedError) {
+    entitiesErrorCache.delete(effectiveKey);
+  }
+  return null;
+}
