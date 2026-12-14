@@ -87,25 +87,21 @@ export function writeDashboardThemeStorageMirror(storageKey: string, cleanJson: 
 }
 
 /**
- * Merges `patch` into authoritative tenant dashboard theme JSON (or falls back to the
- * sanitized browser snapshot when no authoritative server JSON has been loaded yet),
- * stripping client enforcement metadata so updating display prefs or dashboard theme
- * never reintroduces stale mirror keys or leaks `_allowAdminOverride` into server writes.
+ * Merges `patch` into the live server `DashboardThemeJson` document (or `{}` when no
+ * server document exists yet), stripping client-only enforcement metadata.
+ *
+ * Tenant-wide writes MUST NEVER use the browser `localStorage` mirror as a merge base,
+ * preventing stale local mirror state from resurrecting deleted or older tenant settings.
  */
 export function mergeDashboardThemePrefsJson(
-  storageKey: string,
+  serverExistingRaw: string | null | undefined,
   patch: Record<string, unknown>,
-  serverExistingRaw?: string | null,
 ): { json: string; merged: Record<string, unknown> } {
   const parsedServer = parsePlainJsonObjectOrNull(serverExistingRaw);
-  const cleanServer = parsedServer ? stripDashboardThemeClientMetadata(parsedServer) : null;
-  const cleanStorage = stripDashboardThemeClientMetadata(
-    parsePlainJsonObject(readSafeStorageItem(storageKey)),
-  );
+  const cleanServer = parsedServer ? stripDashboardThemeClientMetadata(parsedServer) : {};
   const cleanPatch = stripDashboardThemeClientMetadata(patch);
-  const base = cleanServer ?? cleanStorage;
   const merged = {
-    ...base,
+    ...cleanServer,
     ...cleanPatch,
   };
   return {

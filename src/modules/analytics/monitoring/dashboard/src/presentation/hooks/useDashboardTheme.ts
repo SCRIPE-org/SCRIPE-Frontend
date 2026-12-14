@@ -19,8 +19,7 @@ import {
   mergeDashboardThemePrefsJson,
   writeDashboardThemeStorageMirror,
 } from "@core/common/dashboard-theme-prefs";
-import { useTenantBranding } from "@core/providers/tenant-branding-provider";
-import { saveTenantDisplayPrefs } from "@core/services/module-bridges";
+import { getMyTenantSettingsSnapshot, saveTenantDisplayPrefs } from "@core/services/module-bridges";
 import { useDashboardThemeStore } from "./useDashboardThemeStore";
 import {
   type DashboardThemeConfig,
@@ -81,7 +80,6 @@ export function useDashboardTheme() {
   const { t } = useI18n();
   const { success: toastSuccess, error: toastError } = useEnhancedToast();
   const queryClient = useQueryClient();
-  const { dashboardThemeJson: brandingDashboardThemeJson } = useTenantBranding();
 
   const {
     isStudioOpen,
@@ -124,18 +122,13 @@ export function useDashboardTheme() {
   // ── Save mutation ──
   const saveMutation = useMutation({
     mutationFn: async (configToSave: DashboardThemeConfig) => {
-      const cachedSettings = queryClient.getQueryData<{ dashboardThemeJson?: string | null }>(
-        TENANT_SETTINGS_MY_QUERY_KEY,
-      );
-      const authoritativeServerJson =
-        cachedSettings?.dashboardThemeJson ?? brandingDashboardThemeJson ?? undefined;
-      // Merge with authoritative server prefs (or storage fallback) without sending client metadata
+      const liveSettings = await getMyTenantSettingsSnapshot();
+      // Merge strictly against live authoritative server prefs without client metadata or browser mirror fallback
       const { json } = mergeDashboardThemePrefsJson(
-        STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
+        liveSettings.dashboardThemeJson,
         configToSave as unknown as Record<string, unknown>,
-        authoritativeServerJson,
       );
-      await saveTenantDisplayPrefs(json);
+      await saveTenantDisplayPrefs(json, liveSettings.rowVersion);
       return json;
     },
     onSuccess: (mergedJson) => {
@@ -153,9 +146,14 @@ export function useDashboardTheme() {
       // Update the shared Zustand store's persistedConfig so it doesn't revert
       setPersistedConfig(draft);
 
-      // Invalidate branding cache
+      // Refresh branding & settings caches
+      queryClient.removeQueries({ queryKey: ["tenantSettings"], type: "inactive" });
       queryClient.invalidateQueries({ queryKey: ["tenantSettings"] });
+      queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
       queryClient.invalidateQueries({ queryKey: ["tenant-branding"] });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("tenant-branding-refresh"));
+      }
 
       setIsStudioOpen(false);
     },

@@ -66,13 +66,40 @@ export async function downloadSubscriptionReceipt(
 }
 
 /**
+ * Fetches the authenticated tenant's live `DashboardThemeJson` and concurrency `rowVersion`
+ * directly from the customization settings endpoint so tenant-wide theme writes never rely on
+ * an invalidated cache entry or local browser mirror.
+ */
+export async function getMyTenantSettingsSnapshot(): Promise<{
+  dashboardThemeJson: string | null;
+  rowVersion: string | null;
+}> {
+  const { customizationContainer } = await import("@modules/customization/di");
+  const result = await customizationContainer.tenantSettingsRepository.getMySettings();
+  if (result.kind === "err") {
+    throw result.error;
+  }
+  return {
+    dashboardThemeJson: result.value.dashboardThemeJson ?? null,
+    rowVersion: result.value.rowVersion ?? null,
+  };
+}
+
+/**
  * Persists the tenant display preferences JSON through the customization module.
  *
  * @param preferencesJson The serialized display-preferences payload.
+ * @param rowVersion Optional optimistic concurrency token from live settings.
  */
-export async function saveTenantDisplayPrefs(preferencesJson: string): Promise<void> {
+export async function saveTenantDisplayPrefs(
+  preferencesJson: string,
+  rowVersion?: string | null,
+): Promise<void> {
   const { customizationContainer } = await import("@modules/customization/di");
-  await customizationContainer.customizationService.saveTenantDisplayPrefs(preferencesJson);
+  await customizationContainer.customizationService.saveTenantDisplayPrefs(
+    preferencesJson,
+    rowVersion,
+  );
 }
 
 /**

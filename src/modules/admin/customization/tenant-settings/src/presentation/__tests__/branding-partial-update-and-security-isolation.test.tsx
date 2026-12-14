@@ -56,7 +56,18 @@ vi.mock("@core/store/useAppStore", () => ({
 }));
 
 vi.mock("@core/services/module-bridges", () => ({
-  saveTenantDisplayPrefs: (json: string) => mockSaveTenantDisplayPrefsBridge(json),
+  getMyTenantSettingsSnapshot: async () => {
+    const result = await mockTenantSettingsRepo.getMySettings();
+    if (!result || result.kind === "err") {
+      throw result?.error ?? new Error("Failed to fetch settings");
+    }
+    return {
+      dashboardThemeJson: result.value.dashboardThemeJson ?? null,
+      rowVersion: result.value.rowVersion ?? null,
+    };
+  },
+  saveTenantDisplayPrefs: (json: string, rowVersion?: string | null) =>
+    mockSaveTenantDisplayPrefsBridge(json, rowVersion),
 }));
 
 vi.mock("@modules/customization/di", () => ({
@@ -103,7 +114,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     vi.restoreAllMocks();
   });
 
-  it("preserves unrelated DashboardThemeJson keys instead of performing a 3-key wipe in saveAdminPrefs", async () => {
+  it("preserves unrelated server DashboardThemeJson keys instead of performing a 3-key wipe in saveAdminPrefs", async () => {
     const richDashboardTheme = {
       layoutTemplate: "minimal",
       headerStyle: "floating",
@@ -114,7 +125,14 @@ describe("Branding partial-update preservation and security-policy endpoint isol
       language: "en",
       sidebarCollapsed: false,
     };
-    storageBacking.set(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, JSON.stringify(richDashboardTheme));
+    mockTenantSettingsRepo.getMySettings.mockResolvedValue({
+      kind: "ok",
+      value: {
+        ...DEFAULT_TENANT_SETTINGS,
+        dashboardThemeJson: JSON.stringify(richDashboardTheme),
+        rowVersion: "rv-1",
+      },
+    });
     storageBacking.set(STORAGE_KEYS.PREF_THEME, "light");
     storageBacking.set(STORAGE_KEYS.PREF_LANG, "en");
 
@@ -136,6 +154,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     });
 
     const sentJson = mockCustomizationService.saveTenantDisplayPrefs.mock.calls[0]?.[0] as string;
+    expect(mockCustomizationService.saveTenantDisplayPrefs.mock.calls[0]?.[1]).toBe("rv-1");
     const sentObj = JSON.parse(sentJson) as Record<string, unknown>;
     expect(sentObj).toMatchObject({
       layoutTemplate: "minimal",
@@ -154,16 +173,20 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     expect(persisted.theme).toBe("dark");
   });
 
-  it("preserves sibling display/overview keys when saving from useDashboardTheme", async () => {
-    storageBacking.set(
-      STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
-      JSON.stringify({
-        theme: "dark",
-        language: "ar",
-        sidebarCollapsed: true,
-        overviewLayout: ["activity"],
-      }),
-    );
+  it("preserves live server sibling display/overview keys when saving from useDashboardTheme", async () => {
+    mockTenantSettingsRepo.getMySettings.mockResolvedValue({
+      kind: "ok",
+      value: {
+        ...DEFAULT_TENANT_SETTINGS,
+        dashboardThemeJson: JSON.stringify({
+          theme: "dark",
+          language: "ar",
+          sidebarCollapsed: true,
+          overviewLayout: ["activity"],
+        }),
+        rowVersion: "rv-dash-1",
+      },
+    });
 
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const { result } = renderHook(() => useDashboardTheme(), {
@@ -179,6 +202,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     });
 
     const sent = JSON.parse(mockSaveTenantDisplayPrefsBridge.mock.calls[0]?.[0] as string);
+    expect(mockSaveTenantDisplayPrefsBridge.mock.calls[0]?.[1]).toBe("rv-dash-1");
     expect(sent.theme).toBe("dark");
     expect(sent.language).toBe("ar");
     expect(sent.sidebarCollapsed).toBe(true);
@@ -314,18 +338,22 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     expect(fieldset).toHaveAttribute("disabled");
   });
 
-  it("merges server DashboardThemeJson from tenantSettingsKeys.my() when localStorage is empty on fresh session", async () => {
+  it("fetches live DashboardThemeJson when localStorage is empty on fresh session", async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    client.setQueryData(tenantSettingsKeys.my(), {
-      ...DEFAULT_TENANT_SETTINGS,
-      dashboardThemeJson: JSON.stringify({
-        layoutTemplate: "split",
-        headerStyle: "sticky",
-        overviewLayout: ["alerts", "kpis"],
-        theme: "light",
-        language: "en",
-        sidebarCollapsed: false,
-      }),
+    mockTenantSettingsRepo.getMySettings.mockResolvedValue({
+      kind: "ok",
+      value: {
+        ...DEFAULT_TENANT_SETTINGS,
+        dashboardThemeJson: JSON.stringify({
+          layoutTemplate: "split",
+          headerStyle: "sticky",
+          overviewLayout: ["alerts", "kpis"],
+          theme: "light",
+          language: "en",
+          sidebarCollapsed: false,
+        }),
+        rowVersion: "rv-fresh",
+      },
     });
 
     const { result } = renderHook(() => useCustomizationViewModel(), {
@@ -417,15 +445,31 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     );
 
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    // Even if an inactive settings cache holds an invalidated older snapshot ("split"/"blue"),
+    // live getMySettings ("minimal"/"green") wins and strips client enforcement metadata.
     client.setQueryData(tenantSettingsKeys.my(), {
       ...DEFAULT_TENANT_SETTINGS,
       dashboardThemeJson: JSON.stringify({
-        layoutTemplate: "minimal",
-        overviewLayout: ["kpis"],
-        theme: "light",
-        language: "en",
-        sidebarCollapsed: false,
+        layoutTemplate: "split",
+        colorTheme: "blue",
       }),
+    });
+    await client.invalidateQueries({ queryKey: tenantSettingsKeys.my() });
+
+    mockTenantSettingsRepo.getMySettings.mockResolvedValue({
+      kind: "ok",
+      value: {
+        ...DEFAULT_TENANT_SETTINGS,
+        dashboardThemeJson: JSON.stringify({
+          layoutTemplate: "minimal",
+          colorTheme: "green",
+          overviewLayout: ["kpis"],
+          theme: "light",
+          language: "en",
+          sidebarCollapsed: false,
+        }),
+        rowVersion: "rv-live-2",
+      },
     });
 
     const { result: custResult } = renderHook(() => useCustomizationViewModel(), {
@@ -446,6 +490,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
       mockCustomizationService.saveTenantDisplayPrefs.mock.calls[0]?.[0] as string,
     ) as Record<string, unknown>;
     expect(custSent.layoutTemplate).toBe("minimal");
+    expect(custSent.colorTheme).toBe("green");
     expect(custSent.theme).toBe("dark");
     expect(custSent.staleRemovedKey).toBeUndefined();
     expect(custSent._allowAdminOverride).toBeUndefined();
@@ -459,7 +504,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     expect(localMirror._allowAdminOverride).toBe(false);
     expect(localMirror._allowedAdminPaths).toEqual(["colorTheme"]);
 
-    // Dashboard theme hook also reads authoritative query cache and never leaks _allow* metadata
+    // Dashboard theme hook fetches authoritative live settings (never invalidated "blue") and never leaks _allow* metadata
     const { result: dashResult } = renderHook(() => useDashboardTheme(), {
       wrapper: createQueryWrapper(client),
     });
@@ -472,11 +517,38 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     const dashSent = JSON.parse(
       mockSaveTenantDisplayPrefsBridge.mock.calls[0]?.[0] as string,
     ) as Record<string, unknown>;
+    expect(mockSaveTenantDisplayPrefsBridge.mock.calls[0]?.[1]).toBe("rv-live-2");
     expect(dashSent.layoutTemplate).toBe("minimal");
+    expect(dashSent.colorTheme).toBe("green");
     expect(dashSent.theme).toBe("dark");
     expect(dashSent._allowAdminOverride).toBeUndefined();
     expect(dashSent._allowedAdminPaths).toBeUndefined();
     expect(dashSent._settingsVersion).toBeUndefined();
+
+    // When server DashboardThemeJson is null, stale localStorage keys MUST NOT resurface into tenant-wide writes
+    mockSaveTenantDisplayPrefsBridge.mockClear();
+    storageBacking.set(
+      STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
+      JSON.stringify({ staleMirrorOnly: "must-not-leak" }),
+    );
+    mockTenantSettingsRepo.getMySettings.mockResolvedValueOnce({
+      kind: "ok",
+      value: {
+        ...DEFAULT_TENANT_SETTINGS,
+        dashboardThemeJson: null,
+        rowVersion: "rv-empty",
+      },
+    });
+    await act(async () => {
+      dashResult.current.saveDraft();
+    });
+    await waitFor(() => {
+      expect(mockSaveTenantDisplayPrefsBridge).toHaveBeenCalledTimes(1);
+    });
+    const cleanEmptySent = JSON.parse(
+      mockSaveTenantDisplayPrefsBridge.mock.calls[0]?.[0] as string,
+    ) as Record<string, unknown>;
+    expect(cleanEmptySent.staleMirrorOnly).toBeUndefined();
   });
 
   it("reconciles committed general updates when security save fails, prevents duplicate general writes on retry, and blocks stale RowVersion rebasing", async () => {

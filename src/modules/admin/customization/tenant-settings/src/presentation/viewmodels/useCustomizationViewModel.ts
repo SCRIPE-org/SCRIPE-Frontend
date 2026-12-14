@@ -14,7 +14,6 @@ import {
   writeDashboardThemeStorageMirror,
   writeSafeStorageItem,
 } from "@core/common/dashboard-theme-prefs";
-import { useTenantBranding } from "@core/providers/tenant-branding-provider";
 import { customizationContainer } from "@modules/customization/di";
 import { tenantSettingsKeys } from "./useTenantSettingsViewModel";
 import type { AuditLogPagedResultJson as AuditLogPagedResult } from "@core/domain/entities";
@@ -78,7 +77,6 @@ export function useCustomizationViewModel() {
   const { setTheme } = useTheme();
   const setSidebarOpen = useAppStore((s) => s.setSidebarOpen);
   const customizationService = customizationContainer.customizationService;
-  const { dashboardThemeJson: brandingDashboardThemeJson } = useTenantBranding();
 
   const [auditPage, setAuditPage] = useState(1);
   const [prefsForm, setPrefsForm] = useState<PrefsForm>(DEFAULT_PREFS);
@@ -146,8 +144,13 @@ export function useCustomizationViewModel() {
       toastSuccess({
         title: t("tenantSettings.customization.publishSuccess"),
       });
+      queryClient.removeQueries({ queryKey: ["tenantSettings"], type: "inactive" });
       queryClient.invalidateQueries({ queryKey: ["tenantSettings"] });
+      queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
       queryClient.invalidateQueries({ queryKey: customizationKeys.all });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("tenant-branding-refresh"));
+      }
     },
     onError: (error: Error) => {
       toastError({
@@ -164,8 +167,13 @@ export function useCustomizationViewModel() {
       toastSuccess({
         title: t("tenantSettings.customization.discardSuccess"),
       });
+      queryClient.removeQueries({ queryKey: ["tenantSettings"], type: "inactive" });
       queryClient.invalidateQueries({ queryKey: ["tenantSettings"] });
+      queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
       queryClient.invalidateQueries({ queryKey: customizationKeys.all });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("tenant-branding-refresh"));
+      }
     },
     onError: (error: Error) => {
       toastError({
@@ -182,8 +190,13 @@ export function useCustomizationViewModel() {
       toastSuccess({
         title: t("tenantSettings.customization.rollbackSuccess"),
       });
+      queryClient.removeQueries({ queryKey: ["tenantSettings"], type: "inactive" });
       queryClient.invalidateQueries({ queryKey: ["tenantSettings"] });
+      queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
       queryClient.invalidateQueries({ queryKey: customizationKeys.all });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("tenant-branding-refresh"));
+      }
     },
     onError: (error: Error) => {
       toastError({
@@ -193,24 +206,22 @@ export function useCustomizationViewModel() {
     },
   });
 
-  // ─── Save Tenant Display Prefs (Partial-Update Merge into DashboardThemeJson) ──
+  // ─── Save Tenant Display Prefs (Partial-Update Merge into Live Server DashboardThemeJson) ──
   const saveDisplayPrefsMutation = useMutation({
     mutationFn: async (prefs: PrefsForm) => {
-      const cachedSettings = queryClient.getQueryData<{ dashboardThemeJson?: string | null }>(
-        tenantSettingsKeys.my(),
-      );
-      const authoritativeServerJson =
-        cachedSettings?.dashboardThemeJson ?? brandingDashboardThemeJson ?? undefined;
-      const { json } = mergeDashboardThemePrefsJson(
-        STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
-        {
-          theme: prefs.theme,
-          language: prefs.language,
-          sidebarCollapsed: prefs.sidebarCollapsed,
-        },
-        authoritativeServerJson,
-      );
-      await customizationService.saveTenantDisplayPrefs(json);
+      const liveResult = await customizationContainer.tenantSettingsRepository.getMySettings();
+      if (liveResult.kind === "err") {
+        throw liveResult.error;
+      }
+      const liveSettings = liveResult.value;
+      queryClient.setQueryData(tenantSettingsKeys.my(), liveSettings);
+
+      const { json } = mergeDashboardThemePrefsJson(liveSettings.dashboardThemeJson, {
+        theme: prefs.theme,
+        language: prefs.language,
+        sidebarCollapsed: prefs.sidebarCollapsed,
+      });
+      await customizationService.saveTenantDisplayPrefs(json, liveSettings.rowVersion);
       return json;
     },
     onSuccess: (mergedJson, savedPrefs) => {
@@ -234,8 +245,13 @@ export function useCustomizationViewModel() {
       setSidebarOpen(!savedPrefs.sidebarCollapsed);
       setLanguage(savedPrefs.language as "en" | "ar");
 
-      // 3. Invalidate branding cache so TenantBrandingProvider re-fetches
+      // 3. Invalidate branding/settings caches and refresh TenantBrandingProvider
       queryClient.invalidateQueries({ queryKey: tenantSettingsKeys.all });
+      queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
+      queryClient.invalidateQueries({ queryKey: ["tenant-branding"] });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("tenant-branding-refresh"));
+      }
 
       // 4. Show success animation
       setIsSaveSuccess(true);

@@ -49,9 +49,13 @@ export class CustomizationService implements ICustomizationService {
 
   // ── Tenant Display Prefs (DashboardThemeJson) ──
 
-  async saveTenantDisplayPrefs(dashboardThemeJson: string): Promise<void> {
+  async saveTenantDisplayPrefs(
+    dashboardThemeJson: string,
+    rowVersion?: string | null,
+  ): Promise<void> {
     await this.apiService.put(BRANDING_ENDPOINTS.TENANTS.CURRENT_SETTINGS, {
       dashboardThemeJson,
+      ...(rowVersion ? { rowVersion } : {}),
     });
   }
 
