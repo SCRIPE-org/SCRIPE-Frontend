@@ -110,4 +110,29 @@ describe("queryUiStateHelpers — forbidden classification, emptiness & scoped p
     ]);
     expect(customScopeKeep(["org-1-row"], { queryKey: ["leads", "org-1", 1] })).toBeUndefined();
   });
+
+  it("rejects conflicting built-in markers and metadata combinations in both helpers", () => {
+    const duplicateScopeMarkers = ["records", "__scope", "tenant-a", "__scope", "tenant-b"];
+    const mixedMarkers = ["records", "__scope", "tenant-a", "__tenant", "tenant-b"];
+    const markerVsMetadata = ["records", "__scope", "tenant-a", { tenantId: "tenant-b" }];
+    const alignedMarkerAndMeta = ["records", "__scope", "tenant-a", { tenantId: "tenant-a" }];
+
+    for (const key of [duplicateScopeMarkers, mixedMarkers, markerVsMetadata]) {
+      expect(doesQueryKeyIdentifyScope(key, "tenant-a")).toBe(false);
+      expect(doesQueryKeyIdentifyScope(key, "tenant-b")).toBe(false);
+      expect(
+        keepPreviousDataWithinScope<string[]>("tenant-a")(["row"], { queryKey: key }),
+      ).toBeUndefined();
+      expect(
+        keepPreviousDataWithinScope<string[]>("tenant-b")(["row"], { queryKey: key }),
+      ).toBeUndefined();
+    }
+
+    expect(doesQueryKeyIdentifyScope(alignedMarkerAndMeta, "tenant-a")).toBe(true);
+    expect(
+      keepPreviousDataWithinScope<string[]>("tenant-a")(["row"], {
+        queryKey: alignedMarkerAndMeta,
+      }),
+    ).toEqual(["row"]);
+  });
 });

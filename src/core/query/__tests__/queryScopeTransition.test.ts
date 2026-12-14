@@ -331,4 +331,164 @@ describe("queryScopeTransition — cross-scope isolation & edge transitions", ()
     expect(returnedTenantA.switching).toBe(false);
     expect(returnedTenantA.dataScopeKey).toBe("tenant-a");
   });
+
+  it("preserves foreign owner provenance across disabled and placeholder transitions when dataScopeKey is later omitted", () => {
+    const tenantAData = ["tenant-a-secret"];
+
+    const whileDisabled = computeNextScopeTracker(INITIAL_SCOPE_TRACKER, {
+      isContextReady: true,
+      enabled: false,
+      scopeKey: "tenant-b",
+      status: "success",
+      data: tenantAData,
+      error: null,
+      isPlaceholderData: false,
+      dataUpdatedAt: 1000,
+      errorUpdatedAt: undefined,
+      explicitDataScopeKey: "tenant-a",
+    });
+    expect(whileDisabled.switching).toBe(false);
+    expect(whileDisabled.dataScopeKey).toBeUndefined();
+
+    const enabledOmittingOwner = computeNextScopeTracker(whileDisabled.nextTracker, {
+      isContextReady: true,
+      enabled: true,
+      scopeKey: "tenant-b",
+      status: "success",
+      data: tenantAData,
+      error: null,
+      isPlaceholderData: false,
+      dataUpdatedAt: 1000,
+      errorUpdatedAt: undefined,
+      isQueryKeyScopeBound: true,
+    });
+    expect(enabledOmittingOwner.switching).toBe(true);
+    expect(enabledOmittingOwner.dataScopeKey).toBe("tenant-a");
+
+    const foreignPlaceholder = computeNextScopeTracker(INITIAL_SCOPE_TRACKER, {
+      isContextReady: true,
+      enabled: true,
+      scopeKey: "tenant-b",
+      status: "pending",
+      data: tenantAData,
+      error: null,
+      isPlaceholderData: true,
+      dataUpdatedAt: 1000,
+      errorUpdatedAt: undefined,
+      isQueryKeyScopeBound: true,
+      explicitDataScopeKey: "tenant-a",
+    });
+    expect(foreignPlaceholder.switching).toBe(true);
+    expect(foreignPlaceholder.dataScopeKey).toBe("tenant-a");
+
+    const laterOmittingOwner = computeNextScopeTracker(foreignPlaceholder.nextTracker, {
+      isContextReady: true,
+      enabled: true,
+      scopeKey: "tenant-b",
+      status: "success",
+      data: tenantAData,
+      error: null,
+      isPlaceholderData: false,
+      dataUpdatedAt: 1000,
+      errorUpdatedAt: undefined,
+      isQueryKeyScopeBound: true,
+    });
+    expect(laterOmittingOwner.switching).toBe(true);
+    expect(laterOmittingOwner.dataScopeKey).toBe("tenant-a");
+  });
+
+  it("retains foreign payload and error provenance on scope-bound keys until fresh outcome replaces them", () => {
+    const tenantAData = ["tenant-a-row"];
+    const tenantAErr = new Error("tenant-a-forbidden");
+
+    const foreignData = computeNextScopeTracker(INITIAL_SCOPE_TRACKER, {
+      isContextReady: true,
+      enabled: true,
+      scopeKey: "tenant-b",
+      status: "success",
+      data: tenantAData,
+      error: null,
+      isPlaceholderData: false,
+      dataUpdatedAt: 1000,
+      errorUpdatedAt: undefined,
+      isQueryKeyScopeBound: true,
+      explicitDataScopeKey: "tenant-a",
+    });
+    expect(foreignData.switching).toBe(true);
+
+    const omittedData = computeNextScopeTracker(foreignData.nextTracker, {
+      isContextReady: true,
+      enabled: true,
+      scopeKey: "tenant-b",
+      status: "success",
+      data: tenantAData,
+      error: null,
+      isPlaceholderData: false,
+      dataUpdatedAt: 1000,
+      errorUpdatedAt: undefined,
+      isQueryKeyScopeBound: true,
+    });
+    expect(omittedData.switching).toBe(true);
+    expect(omittedData.dataScopeKey).toBe("tenant-a");
+
+    const freshTenantB = computeNextScopeTracker(omittedData.nextTracker, {
+      isContextReady: true,
+      enabled: true,
+      scopeKey: "tenant-b",
+      status: "success",
+      data: ["tenant-b-row"],
+      error: null,
+      isPlaceholderData: false,
+      dataUpdatedAt: 2000,
+      errorUpdatedAt: undefined,
+      isQueryKeyScopeBound: true,
+    });
+    expect(freshTenantB.switching).toBe(false);
+    expect(freshTenantB.dataScopeKey).toBe("tenant-b");
+
+    const foreignErr = computeNextScopeTracker(INITIAL_SCOPE_TRACKER, {
+      isContextReady: true,
+      enabled: true,
+      scopeKey: "tenant-b",
+      status: "error",
+      data: undefined,
+      error: tenantAErr,
+      isPlaceholderData: false,
+      dataUpdatedAt: undefined,
+      errorUpdatedAt: 1500,
+      isQueryKeyScopeBound: true,
+      explicitDataScopeKey: "tenant-a",
+    });
+    const omittedErr = computeNextScopeTracker(foreignErr.nextTracker, {
+      isContextReady: true,
+      enabled: true,
+      scopeKey: "tenant-b",
+      status: "error",
+      data: undefined,
+      error: tenantAErr,
+      isPlaceholderData: false,
+      dataUpdatedAt: undefined,
+      errorUpdatedAt: 1500,
+      isQueryKeyScopeBound: true,
+    });
+    expect(omittedErr.switching).toBe(true);
+    expect(omittedErr.dataScopeKey).toBe("tenant-a");
+  });
+
+  it("fences unverified placeholder data prior to settling in the active scope", () => {
+    const initialPlaceholder = computeNextScopeTracker(INITIAL_SCOPE_TRACKER, {
+      isContextReady: true,
+      enabled: true,
+      scopeKey: "tenant-b",
+      status: "pending",
+      data: ["unverified-placeholder"],
+      error: null,
+      isPlaceholderData: true,
+      dataUpdatedAt: 1000,
+      errorUpdatedAt: undefined,
+      isQueryKeyScopeBound: true,
+    });
+    expect(initialPlaceholder.switching).toBe(true);
+    expect(initialPlaceholder.dataScopeKey).toBeUndefined();
+  });
 });

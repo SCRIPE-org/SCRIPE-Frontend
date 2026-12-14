@@ -457,4 +457,49 @@ describe("resolveQueryUiState — UX-DEC-02 10-state truth table", () => {
     expect(disabledDeniedMismatch.safeData).toBeUndefined();
     expect(disabledDeniedMismatch.error).toBeNull();
   });
+
+  it("fences unverified legacy placeholder data and preserves idle-disabled on disabled foreign payloads", () => {
+    const unverifiedPlaceholder = resolveQueryUiState(
+      baseInput({
+        status: "pending",
+        fetchStatus: "fetching",
+        data: ["legacy-tenant-a-row"],
+        isPlaceholderData: true,
+        scopeKey: "tenant-b",
+        queryKey: ["records", "__scope", "tenant-b"],
+        requireScopeProvenance: true,
+      }),
+    );
+    expect(unverifiedPlaceholder.state).toBe("scope-switch");
+    expect(unverifiedPlaceholder.safeData).toBeUndefined();
+
+    const verifiedPlaceholder = resolveQueryUiState(
+      baseInput({
+        status: "pending",
+        fetchStatus: "fetching",
+        data: ["tenant-b-page-1"],
+        isPlaceholderData: true,
+        scopeKey: "tenant-b",
+        dataScopeKey: "tenant-b",
+        queryKey: ["records", "__scope", "tenant-b"],
+        requireScopeProvenance: true,
+      }),
+    );
+    expect(verifiedPlaceholder.state).toBe("background-refresh");
+    expect(verifiedPlaceholder.safeData).toEqual(["tenant-b-page-1"]);
+
+    const disabledForeign = resolveQueryUiState(
+      baseInput({
+        enabled: false,
+        status: "success",
+        fetchStatus: "idle",
+        data: ["tenant-a-row"],
+        scopeKey: "tenant-b",
+        dataScopeKey: "tenant-a",
+      }),
+    );
+    expect(disabledForeign.state).toBe("idle-disabled");
+    expect(disabledForeign.safeData).toBeUndefined();
+    expect(disabledForeign.error).toBeNull();
+  });
 });

@@ -381,5 +381,134 @@ describe("useQueryUiState — cross-scope containment & hydration fences", () =>
     );
     expect(strictKeyedHook.result.current.state).toBe("ready");
     expect(strictKeyedHook.result.current.safeData).toEqual(["verified-b-rows"]);
+
+    // 6. Disabled foreign explicit ownership (even without timestamps) fences cache once re-enabled.
+    const foreignPayload = ["tenant-a-private"];
+    const disabledToEnabledHook = renderHook(
+      ({ enabled, dataScopeKey }: { enabled: boolean; dataScopeKey?: string }) =>
+        useQueryUiState(
+          { status: "success", fetchStatus: "idle", data: foreignPayload, error: null },
+          {
+            isContextReady: true,
+            enabled,
+            scopeKey: "tenant-b",
+            queryKey: ["records", "__scope", "tenant-b"],
+            dataScopeKey,
+          },
+        ),
+      { initialProps: { enabled: false, dataScopeKey: "tenant-a" as string | undefined } },
+    );
+    expect(disabledToEnabledHook.result.current.state).toBe("idle-disabled");
+    expect(disabledToEnabledHook.result.current.safeData).toBeUndefined();
+    disabledToEnabledHook.rerender({ enabled: true, dataScopeKey: undefined });
+    expect(disabledToEnabledHook.result.current.state).toBe("scope-switch");
+    expect(disabledToEnabledHook.result.current.safeData).toBeUndefined();
+
+    // 7. Foreign payload on a scope-bound key stays fenced after omitting `dataScopeKey` until new data arrives.
+    const boundKeyForeignHook = renderHook(
+      ({
+        data,
+        dataScopeKey,
+        dataUpdatedAt,
+      }: {
+        data: string[];
+        dataScopeKey?: string;
+        dataUpdatedAt: number;
+      }) =>
+        useQueryUiState(
+          { status: "success", fetchStatus: "idle", data, error: null, dataUpdatedAt },
+          {
+            isContextReady: true,
+            scopeKey: "tenant-b",
+            queryKey: ["records", "__scope", "tenant-b"],
+            dataScopeKey,
+          },
+        ),
+      {
+        initialProps: {
+          data: foreignPayload,
+          dataScopeKey: "tenant-a" as string | undefined,
+          dataUpdatedAt: 100,
+        },
+      },
+    );
+    expect(boundKeyForeignHook.result.current.state).toBe("scope-switch");
+    boundKeyForeignHook.rerender({
+      data: foreignPayload,
+      dataScopeKey: undefined,
+      dataUpdatedAt: 100,
+    });
+    expect(boundKeyForeignHook.result.current.state).toBe("scope-switch");
+    expect(boundKeyForeignHook.result.current.safeData).toBeUndefined();
+    boundKeyForeignHook.rerender({
+      data: ["tenant-b-fresh"],
+      dataScopeKey: undefined,
+      dataUpdatedAt: 200,
+    });
+    expect(boundKeyForeignHook.result.current.state).toBe("ready");
+    expect(boundKeyForeignHook.result.current.safeData).toEqual(["tenant-b-fresh"]);
+
+    // 8. Legacy unverified placeholder data after context readiness recovery stays fenced behind `scope-switch`.
+    const placeholderTransitionHook = renderHook(
+      ({
+        isContextReady,
+        scopeKey,
+        status,
+        fetchStatus,
+        isPlaceholderData,
+        data,
+      }: {
+        isContextReady: boolean;
+        scopeKey: string | null;
+        status: "pending" | "success";
+        fetchStatus: "fetching" | "idle";
+        isPlaceholderData: boolean;
+        data: string[] | undefined;
+      }) =>
+        useQueryUiState(
+          { status, fetchStatus, data, error: null, isPlaceholderData },
+          {
+            isContextReady,
+            scopeKey,
+            queryKey: scopeKey ? ["records", "__scope", scopeKey] : undefined,
+            requireScopeProvenance: true,
+          },
+        ),
+      {
+        initialProps: {
+          isContextReady: false,
+          scopeKey: null as string | null,
+          status: "success" as "pending" | "success",
+          fetchStatus: "idle" as "fetching" | "idle",
+          isPlaceholderData: false,
+          data: foreignPayload as string[] | undefined,
+        },
+      },
+    );
+    expect(placeholderTransitionHook.result.current.state).toBe("waiting-context");
+    placeholderTransitionHook.rerender({
+      isContextReady: true,
+      scopeKey: "tenant-b",
+      status: "pending",
+      fetchStatus: "fetching",
+      isPlaceholderData: true,
+      data: foreignPayload,
+    });
+    expect(placeholderTransitionHook.result.current.state).toBe("scope-switch");
+    expect(placeholderTransitionHook.result.current.safeData).toBeUndefined();
+
+    // 9. Conflicting scope declarations within the same queryKey stay fenced.
+    const conflictingKeyHook = renderHook(() =>
+      useQueryUiState(
+        { status: "success", fetchStatus: "idle", data: ["tenant-a-rows"], error: null },
+        {
+          isContextReady: true,
+          scopeKey: "tenant-b",
+          queryKey: ["records", "__scope", "tenant-b", { tenantId: "tenant-a" }],
+        },
+      ),
+    );
+    expect(conflictingKeyHook.result.current.state).toBe("scope-switch");
+    expect(conflictingKeyHook.result.current.safeData).toBeUndefined();
   });
 });
