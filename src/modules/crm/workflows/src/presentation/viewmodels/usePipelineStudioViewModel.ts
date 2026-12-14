@@ -149,11 +149,10 @@ export function usePipelineStudioViewModel(defaultOpenStudio = false) {
           labelEn: s.labelEn,
           labelAr: s.labelAr || s.labelEn,
           sortOrder: s.sortOrder || idx + 1,
-          category: (s.statusCategory || (idx === 0 ? "todo" : "in_progress")) as
-            | "todo"
-            | "in_progress"
-            | "done"
-            | "lost",
+          category: (s.statusCategory ||
+            (idx === 0
+              ? "todo"
+              : "in_progress")) as CrmWorkflowDefinition["stages"][number]["category"],
           winProbabilityPercent: s.winProbabilityPercent ?? s.probabilityPercent ?? 50,
           slaDays: s.slaDays ?? s.slaTargetDays ?? undefined,
           requiredExitFields: s.requiredExitFields ? [...s.requiredExitFields] : [],

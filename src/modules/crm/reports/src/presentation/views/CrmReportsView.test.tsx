@@ -63,8 +63,10 @@ vi.mock("@core/di", () => {
     getCoreContainer: () => ({
       apiService,
       reportExportRepository: {
-        generateReport: (payload: Record<string, unknown>, options: { signal?: AbortSignal; idempotencyKey?: string }) =>
-          mockPostBlobWithMeta("/v1/reports/generate", payload, options),
+        generateReport: (
+          payload: Record<string, unknown>,
+          options: { signal?: AbortSignal; idempotencyKey?: string },
+        ) => mockPostBlobWithMeta("/v1/reports/generate", payload, options),
         getJobStatus: (jobId: string, signal?: AbortSignal) =>
           mockGet(`/v1/data-transfer/jobs/${encodeURIComponent(jobId)}`, undefined, signal),
         cancelJob: async (jobId: string) => {
@@ -90,7 +92,11 @@ vi.mock("@core/hooks/use-enhanced-toast", () => ({
 }));
 
 vi.mock("@core/store/useAppStore", () => {
-  const state = { isAuthenticated: true, user: { id: "user-1", activeTenantId: "tenant-1" } };
+  const state = {
+    isAuthenticated: true,
+    _hasHydrated: true,
+    user: { id: "user-1", tenantId: "tenant-1", activeTenantId: "tenant-1" },
+  };
   const useAppStore = (selector: (s: typeof state) => unknown) => selector(state);
   useAppStore.getState = () => state;
   return { useAppStore };
