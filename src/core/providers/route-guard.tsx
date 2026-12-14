@@ -63,6 +63,12 @@ import {
 import { appLogger } from "@core/common/logger";
 import { authBroadcast, type AuthBroadcastScope } from "@core/common/broadcast-auth";
 import { isSafeRedirectTarget, buildPostAuthEntryUrl } from "@core/common/redirect-safety";
+import {
+  classifyAuthSessionFailure,
+  type AuthFailureClassification,
+} from "@core/auth/auth-failure-classifier";
+import { resetSessionRefreshCoordinator } from "@core/auth/session-refresh-coordinator";
+import { SessionRecoveryView } from "@core/auth/SessionRecoveryView";
 
 interface RouteGuardProps {
   children: React.ReactNode;
@@ -131,6 +137,7 @@ const ALL_AUTH_PAGES = new Set([
 ]);
 
 function forceLogout() {
+  resetSessionRefreshCoordinator();
   secureTokenService.clearTokens();
   useNavigationStore.getState().reset();
   useSudoStore.getState().reset();
@@ -564,6 +571,11 @@ export function RouteGuard({ children }: RouteGuardProps) {
   );
   const [checkTrigger, setCheckTrigger] = useState(0);
   const [failedAuthPageRefreshKey, setFailedAuthPageRefreshKey] = useState<string | null>(null);
+  const [transientSessionFailure, setTransientSessionFailure] = useState<{
+    targetKey: string;
+    classification: AuthFailureClassification;
+    message: string;
+  } | null>(null);
 
   const targetKey = [
     normalizedPath,
@@ -845,6 +857,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
         isRefreshing.current = true;
         appLogger.debug("[RouteGuard] No token, store=authenticated → silent refresh");
 
+        let failureError: unknown = null;
         try {
           const result = await authRepo.refreshToken();
           if (result.kind === "ok") {
@@ -873,12 +886,16 @@ export function RouteGuard({ children }: RouteGuardProps) {
               commitAuth(user, resolvedPermissions, resolvedRoles);
               isRefreshing.current = false;
               if (!cancelled) {
+                setTransientSessionFailure(null);
                 setCheckTrigger((prev) => prev + 1);
               }
               return;
             }
+          } else {
+            failureError = "error" in result ? result.error : new Error("Token refresh failed");
           }
         } catch (error) {
+          failureError = error;
           appLogger.error("[RouteGuard] Silent refresh failed:", error);
         }
 
@@ -888,12 +905,28 @@ export function RouteGuard({ children }: RouteGuardProps) {
           );
           isRefreshing.current = false;
           if (!cancelled) {
+            setTransientSessionFailure(null);
             setCheckTrigger((prev) => prev + 1);
           }
           return;
         }
 
         isRefreshing.current = false;
+        const classification = classifyAuthSessionFailure(failureError);
+        if (classification.kind === "transient" && !asyncIsAuthPage) {
+          appLogger.warn(
+            "[RouteGuard] Transient refresh failure (429/5xx/offline) — preserving session for recovery",
+          );
+          if (!cancelled) {
+            setTransientSessionFailure({
+              targetKey,
+              classification,
+              message: failureError instanceof Error ? failureError.message : "",
+            });
+          }
+          return;
+        }
+
         appLogger.debug("[RouteGuard] Session expired → /login");
 
         forceLogout();
@@ -910,6 +943,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
 
       if (resolutionKind === "async_restore_principal") {
         appLogger.debug("[RouteGuard] Token exists, store empty → restoring session");
+        let restoreError: unknown = null;
         try {
           const user = await authRepo.getCurrentPrincipal();
           if (user && user.id) {
@@ -925,12 +959,29 @@ export function RouteGuard({ children }: RouteGuardProps) {
             const resolvedRoles = user.roles ?? [];
             commitAuth(user, resolvedPermissions, resolvedRoles);
             if (!cancelled) {
+              setTransientSessionFailure(null);
               setCheckTrigger((prev) => prev + 1);
             }
             return;
           }
         } catch (error) {
+          restoreError = error;
           appLogger.error("[RouteGuard] Session restore failed:", error);
+        }
+
+        const classification = restoreError ? classifyAuthSessionFailure(restoreError) : null;
+        if (classification?.kind === "transient") {
+          appLogger.warn(
+            "[RouteGuard] Transient principal restore failure — holding recovery gate without logout",
+          );
+          if (!cancelled) {
+            setTransientSessionFailure({
+              targetKey,
+              classification,
+              message: restoreError instanceof Error ? restoreError.message : "",
+            });
+          }
+          return;
         }
 
         if (!hasRedirected.current) {
@@ -964,12 +1015,55 @@ export function RouteGuard({ children }: RouteGuardProps) {
     refreshNavigation();
   };
 
+  const activeTransientFailure =
+    transientSessionFailure && transientSessionFailure.targetKey === targetKey && !asyncIsAuthPage
+      ? transientSessionFailure
+      : null;
+
+  const handleRetrySession = useCallback(() => {
+    setTransientSessionFailure(null);
+    setCheckTrigger((prev) => prev + 1);
+  }, [setTransientSessionFailure, setCheckTrigger]);
+
+  const handleRecoverySignOut = useCallback(() => {
+    setTransientSessionFailure(null);
+    if (!hasRedirected.current) {
+      hasRedirected.current = true;
+      forceLogout();
+      queryClient.clear();
+      router.push(buildLoginRedirectUrl(normalizedPath));
+    }
+  }, [setTransientSessionFailure, normalizedPath, queryClient, router]);
+
+  const isTransientOffline = Boolean(activeTransientFailure?.classification.isOffline);
+
+  useEffect(() => {
+    if (!isTransientOffline || typeof window === "undefined") {
+      return;
+    }
+    window.addEventListener("online", handleRetrySession);
+    return () => {
+      window.removeEventListener("online", handleRetrySession);
+    };
+  }, [isTransientOffline, handleRetrySession]);
+
   // SSR & client pre-mount gate: NEVER render protected routes before hydration/check settles
   if (!isMounted || authLoading) {
     if (isPublicRoute || isUnknownRoute) {
       return <>{children}</>;
     }
     return renderLoadingScreen();
+  }
+
+  if (activeTransientFailure) {
+    return (
+      <SessionRecoveryView
+        reason={activeTransientFailure.classification.reason}
+        errorMessage={activeTransientFailure.message || null}
+        onRetry={handleRetrySession}
+        onSignOut={handleRecoverySignOut}
+      />
+    );
   }
 
   const effectiveOutcome: GuardOutcome =
