@@ -269,7 +269,9 @@ describe("Sovereign CatalogPricing views", () => {
     await waitFor(() => expect(screen.getByTestId("catalog-pricing-overview")).toBeTruthy());
     expect(screen.getByText("Catalog & Pricing Overview")).toBeTruthy();
     expect(screen.getByText("2")).toBeTruthy();
-    expect(screen.getByText("Unable to load commercial data")).toBeTruthy();
+    expect(screen.getByText(/Unable to load commercial data/i)).toBeTruthy();
+    expect(screen.getByText(/Retry/i)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^retry$/i })).toBeNull();
 
     listQuotes.mockResolvedValueOnce({
       items: [],

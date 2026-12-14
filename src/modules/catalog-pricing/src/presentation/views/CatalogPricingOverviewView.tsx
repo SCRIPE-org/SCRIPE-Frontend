@@ -124,8 +124,9 @@ export function CatalogPricingOverviewView() {
               model.activeQuotesCount !== null
                 ? model.activeQuotesCount
                 : "—",
-            subtitle: model.activeQuotesError ? t("catalogPricing.common.errorTitle") : undefined,
-            tooltip: model.activeQuotesError ? t("catalogPricing.common.retry") : undefined,
+            subtitle: model.activeQuotesError
+              ? `${t("catalogPricing.common.errorTitle")} — ${t("catalogPricing.common.retry")}`
+              : undefined,
             icon: model.activeQuotesError ? AlertCircle : Calculator,
             tone: model.activeQuotesError ? "warning" : "success",
             isLoading: model.activeQuotesLoading,
