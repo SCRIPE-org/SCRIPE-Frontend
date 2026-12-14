@@ -4,9 +4,11 @@ import { useState } from "react";
 import { Plus, Trash2, Clock, Wrench, Ban } from "lucide-react";
 import { resolveIntlLocale } from "@core/common/utils";
 import { CellStatusDot } from "@core/crud/cells";
+import { Alert, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
+import { Skeleton } from "@core/ui/skeleton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
@@ -92,7 +94,38 @@ export function ResourceClosuresTab({ vm }: Props) {
         </Button>
       </CardHeader>
       <CardContent>
-        {allClosures.length === 0 ? (
+        {vm.tabLoading?.closures ? (
+          <output
+            aria-busy="true"
+            aria-label={t("common.loading", { defaultValue: "Loading" })}
+            className="block space-y-3 py-2"
+            data-testid="closures-tab-loading"
+          >
+            <Skeleton shape="control" className="w-full" />
+            <Skeleton shape="text" lines={3} />
+          </output>
+        ) : vm.tabErrors?.closures ? (
+          <Alert
+            variant="destructive"
+            className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+            data-testid="closures-tab-error"
+          >
+            <AlertDescription className="text-xs">
+              {t("resources.closures.loadError", {
+                defaultValue: "Failed to load closures. Please try again.",
+              })}
+            </AlertDescription>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => void vm.retryTab?.("closures")}
+              className="shrink-0 text-xs"
+            >
+              {t("common.retry", { defaultValue: "Try Again" })}
+            </Button>
+          </Alert>
+        ) : allClosures.length === 0 ? (
           <div className="rounded-nx-md border border-dashed border-nx-line py-8 text-center text-xs text-nx-ink-2">
             <Clock className="mx-auto mb-2 size-6 text-nx-ink-3" aria-hidden="true" />
             <p>

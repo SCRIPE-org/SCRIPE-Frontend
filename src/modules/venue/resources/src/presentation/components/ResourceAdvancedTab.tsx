@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@core/ui/badge";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { Skeleton } from "@core/ui/skeleton";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { ResourceAllocationMode } from "@modules/venue/types";
 import type { useResourceDetailViewModel } from "../viewmodels/useResourceDetailViewModel";
@@ -290,26 +291,59 @@ export function ResourceAdvancedTab({ vm }: Props) {
                 <Label htmlFor="adv-parent" className="text-xs font-bold text-nx-ink">
                   {t("resources.advanced.parentCourt", { defaultValue: "Parent Court / Space" })}
                 </Label>
-                <Select
-                  value={parentId || "__none__"}
-                  onValueChange={(value) => setParentId(value === "__none__" ? "" : value)}
-                >
-                  <SelectTrigger id="adv-parent" className="h-9 w-full text-xs">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="__none__">
-                      {t("resources.advanced.parentCourtNone", {
-                        defaultValue: "None (Top-Level Court)",
-                      })}
-                    </SelectItem>
-                    {vm.availableParentResources.map((p) => (
-                      <SelectItem key={p.id} value={p.id}>
-                        {p.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {vm.tabLoading?.advanced ? (
+                  <Skeleton
+                    shape="control"
+                    className="h-9 w-full"
+                    data-testid="advanced-parents-loading"
+                  />
+                ) : (
+                  <>
+                    {vm.tabErrors?.advanced && (
+                      <Alert
+                        variant="destructive"
+                        className="flex items-center justify-between gap-2 py-2"
+                        data-testid="advanced-tab-error"
+                      >
+                        <AlertDescription className="text-xs">
+                          {t("resources.advanced.loadParentCourtsError", {
+                            defaultValue:
+                              "Failed to load parent courts list. Retry to choose a parent resource.",
+                          })}
+                        </AlertDescription>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => void vm.retryTab?.("advanced")}
+                          className="h-7 shrink-0 text-xs"
+                        >
+                          {t("common.retry", { defaultValue: "Try Again" })}
+                        </Button>
+                      </Alert>
+                    )}
+                    <Select
+                      value={parentId || "__none__"}
+                      onValueChange={(value) => setParentId(value === "__none__" ? "" : value)}
+                    >
+                      <SelectTrigger id="adv-parent" className="h-9 w-full text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="__none__">
+                          {t("resources.advanced.parentCourtNone", {
+                            defaultValue: "None (Top-Level Court)",
+                          })}
+                        </SelectItem>
+                        {vm.availableParentResources.map((p) => (
+                          <SelectItem key={p.id} value={p.id}>
+                            {p.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </>
+                )}
               </div>
             </div>
 

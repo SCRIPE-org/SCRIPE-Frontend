@@ -13,7 +13,17 @@ export type ResourceDetailTab =
   | "closures"
   | "advanced";
 
-type LazyTabKey = "pricing" | "closures" | "advanced";
+/** Lazy-loaded detail tabs that fetch data on tab activation or deep-link. */
+export type LazyTabKey = "pricing" | "closures" | "advanced";
+
+/** Per-tab loading flags for lazy detail queries. */
+export type LazyTabLoadingState = Record<LazyTabKey, boolean>;
+
+/** Per-tab error messages for lazy detail queries. */
+export type LazyTabErrorState = Record<LazyTabKey, string | null>;
+
+const INITIAL_LOADING: LazyTabLoadingState = { pricing: false, closures: false, advanced: false };
+const INITIAL_ERRORS: LazyTabErrorState = { pricing: null, closures: null, advanced: null };
 
 /**
  * Lazy per-tab loader for `useResourceDetailViewModel`.
@@ -34,96 +44,180 @@ export function useResourceDetailTabQueries(
   const [availableParentResources, setAvailableParentResources] = useState<
     Array<{ id: string; name: string }>
   >([]);
+  const [tabLoading, setTabLoading] = useState<LazyTabLoadingState>(INITIAL_LOADING);
+  const [tabErrors, setTabErrors] = useState<LazyTabErrorState>(INITIAL_ERRORS);
 
+  const activeResourceIdRef = useRef(resourceId);
+  const profileIdRef = useRef(profileId);
+  const isMountedRef = useRef(true);
   const loadedKeyRef = useRef<{ resourceId: string; tabs: Set<LazyTabKey> }>({
     resourceId: "",
     tabs: new Set(),
   });
-  const inFlightRef = useRef<Set<string>>(new Set());
+  const requestEpochRef = useRef<Record<LazyTabKey, number>>({
+    pricing: 0,
+    closures: 0,
+    advanced: 0,
+  });
+  const inFlightLockRef = useRef<Record<LazyTabKey, number | null>>({
+    pricing: null,
+    closures: null,
+    advanced: null,
+  });
+
+  useEffect(() => {
+    activeResourceIdRef.current = resourceId;
+    profileIdRef.current = profileId;
+  }, [resourceId, profileId]);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (loadedKeyRef.current.resourceId === resourceId) return;
     loadedKeyRef.current = { resourceId, tabs: new Set() };
-    inFlightRef.current.clear();
+    requestEpochRef.current.pricing += 1;
+    requestEpochRef.current.closures += 1;
+    requestEpochRef.current.advanced += 1;
+    inFlightLockRef.current = { pricing: null, closures: null, advanced: null };
     void Promise.resolve().then(() => {
+      if (!isMountedRef.current || activeResourceIdRef.current !== resourceId) return;
       setTaxCategories([]);
       setMaintenanceBlocks([]);
       setBlackoutBlocks([]);
       setAvailableParentResources([]);
+      setTabLoading(INITIAL_LOADING);
+      setTabErrors(INITIAL_ERRORS);
     });
   }, [resourceId]);
 
   const fetchTab = useCallback(
     async (tab: LazyTabKey, force = false) => {
+      const currentProfileId = profileIdRef.current;
       if (!resourceId) return;
-      if (tab === "advanced" && !profileId) return;
-      const store = loadedKeyRef.current;
-      if (store.resourceId !== resourceId) {
+      if (tab === "advanced" && !currentProfileId) return;
+      if (loadedKeyRef.current.resourceId !== resourceId) {
         loadedKeyRef.current = { resourceId, tabs: new Set() };
       }
       if (!force && loadedKeyRef.current.tabs.has(tab)) return;
-      const lockKey = `${resourceId}:${tab}`;
-      if (inFlightRef.current.has(lockKey)) return;
+      if (!force && inFlightLockRef.current[tab] !== null) return;
 
-      inFlightRef.current.add(lockKey);
+      const capturedResourceId = resourceId;
+      const capturedEpoch = (requestEpochRef.current[tab] += 1);
+      inFlightLockRef.current[tab] = capturedEpoch;
+      const isStale = () =>
+        !isMountedRef.current ||
+        activeResourceIdRef.current !== capturedResourceId ||
+        requestEpochRef.current[tab] !== capturedEpoch;
+
+      setTabErrors((prev) => ({ ...prev, [tab]: null }));
+      setTabLoading((prev) => ({ ...prev, [tab]: true }));
+
       try {
         if (tab === "pricing") {
-          const taxes = await commercialPricingRepository.getTaxCategories().catch(() => []);
+          const taxes = await commercialPricingRepository.getTaxCategories();
+          if (isStale()) return;
           loadedKeyRef.current.tabs.add("pricing");
           setTaxCategories(taxes);
         } else if (tab === "closures") {
           const [maint, black] = await Promise.all([
-            availabilityRepository.getBlocks("maintenance", resourceId).catch(() => []),
-            availabilityRepository.getBlocks("blackout", resourceId).catch(() => []),
+            availabilityRepository.getBlocks("maintenance", capturedResourceId),
+            availabilityRepository.getBlocks("blackout", capturedResourceId),
           ]);
+          if (isStale()) return;
           loadedKeyRef.current.tabs.add("closures");
           setMaintenanceBlocks(maint);
           setBlackoutBlocks(black);
-        } else if (tab === "advanced" && profileId) {
-          const siblings = await schedulableResourceRepository
-            .getAll({
-              facilityResourceProfileIds: [profileId],
-              page: 1,
-              pageSize: 100,
-            })
-            .catch(() => null);
+        } else if (tab === "advanced" && currentProfileId) {
+          const siblings = await schedulableResourceRepository.getAll?.({
+            facilityResourceProfileIds: [currentProfileId],
+            page: 1,
+            pageSize: 100,
+          });
+          if (isStale()) return;
           loadedKeyRef.current.tabs.add("advanced");
           setAvailableParentResources(
             siblings?.items
               ? siblings.items
-                  .filter((item) => item.id !== resourceId)
+                  .filter((item) => item.id !== capturedResourceId)
                   .map((item) => ({ id: item.id, name: item.name }))
               : [],
           );
         }
+      } catch (err) {
+        if (isStale()) return;
+        loadedKeyRef.current.tabs.delete(tab);
+        const message = err instanceof Error && err.message ? err.message : `Failed to load ${tab}`;
+        setTabErrors((prev) => ({ ...prev, [tab]: message }));
       } finally {
-        inFlightRef.current.delete(lockKey);
+        if (inFlightLockRef.current[tab] === capturedEpoch) {
+          inFlightLockRef.current[tab] = null;
+        }
+        if (!isStale()) {
+          setTabLoading((prev) => ({ ...prev, [tab]: false }));
+        }
       }
     },
     [
       availabilityRepository,
       commercialPricingRepository,
-      profileId,
       resourceId,
       schedulableResourceRepository,
     ],
   );
 
   useEffect(() => {
-    if (activeTab === "pricing" || activeTab === "closures" || activeTab === "advanced") {
-      void Promise.resolve().then(() => {
-        void fetchTab(activeTab);
-      });
+    if (activeTab !== "pricing" && activeTab !== "closures") {
+      return;
     }
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (!cancelled) void fetchTab(activeTab);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [activeTab, fetchTab]);
 
+  useEffect(() => {
+    if (activeTab !== "advanced" || !profileId) {
+      return;
+    }
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (!cancelled) void fetchTab("advanced");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, profileId, fetchTab]);
+
+  const retryTab = useCallback(
+    async (tab: LazyTabKey) => {
+      await fetchTab(tab, true);
+    },
+    [fetchTab],
+  );
+
   const refreshLoadedTabs = useCallback(
-    async (explicitTab?: LazyTabKey) => {
+    async (explicitTab?: LazyTabKey, includeInFlight = false) => {
       if (explicitTab) {
         await fetchTab(explicitTab, true);
         return;
       }
-      const activeLoaded = Array.from(loadedKeyRef.current.tabs);
+      const tabsToRefresh = new Set<LazyTabKey>(loadedKeyRef.current.tabs);
+      if (includeInFlight) {
+        for (const key of ["pricing", "closures", "advanced"] as const) {
+          if (inFlightLockRef.current[key] !== null) {
+            tabsToRefresh.add(key);
+          }
+        }
+      }
+      const activeLoaded = Array.from(tabsToRefresh);
       if (activeLoaded.length > 0) {
         await Promise.all(activeLoaded.map((t) => fetchTab(t, true)));
       }
@@ -136,6 +230,9 @@ export function useResourceDetailTabQueries(
     maintenanceBlocks,
     blackoutBlocks,
     availableParentResources,
+    tabLoading,
+    tabErrors,
+    retryTab,
     refreshLoadedTabs,
   };
 }

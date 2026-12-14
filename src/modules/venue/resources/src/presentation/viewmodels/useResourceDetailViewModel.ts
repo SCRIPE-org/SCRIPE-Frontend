@@ -78,67 +78,130 @@ export function useResourceDetailViewModel(
     maintenanceBlocks,
     blackoutBlocks,
     availableParentResources,
+    tabLoading,
+    tabErrors,
+    retryTab,
     refreshLoadedTabs,
   } = useResourceDetailTabQueries(resourceId, resource?.facilityResourceProfileId, activeTab);
+  const refreshLoadedTabsRef = useRef(refreshLoadedTabs);
+  const activeResourceIdRef = useRef(resourceId);
+  const loadEpochRef = useRef(0);
+  const isMountedRef = useRef(true);
+  const prevLoadedResourceIdRef = useRef(resourceId);
   const pricingIntentRef = useRef<{
     fingerprint: string;
     key: string;
     effectiveFromUtc: string;
   } | null>(null);
 
-  const loadData = useCallback(async () => {
-    if (!resourceId) return;
-    setLoading(true);
-    setError(null);
-    try {
-      // Parallelize independent core fetches (resource + readiness-critical calendar/pricing)
-      const [res, cal, pConfig] = await Promise.all([
-        schedulableResourceRepository.getById(resourceId),
-        availabilityRepository.getCurrentCalendar(resourceId).catch(() => null),
-        commercialPricingRepository.getResourceConfiguration(resourceId).catch(() => null),
-      ]);
-      setResource(res);
-      setCalendar(cal);
-      setPriceConfig(pConfig);
-
-      const initialPhotos = getDisplayCourtPhotos(res.photoMetadata, res.description);
-      setCourtPhotos(initialPhotos);
-      setActivePhoto((prev) =>
-        initialPhotos.includes(prev)
-          ? prev
-          : res.imageUrl || initialPhotos[0] || "/images/venue/padel-court-indoor.svg",
-      );
-
-      const prof = await facilityResourceProfileRepository
-        .getById(res.facilityResourceProfileId)
-        .catch(() => null);
-      setProfile(prof);
-
-      const fac = prof?.facilityId
-        ? await facilityRepository.getById(prof.facilityId).catch(() => null)
-        : null;
-      setFacility(fac);
-
-      await refreshLoadedTabs();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load resource details");
-    } finally {
-      setLoading(false);
-    }
-  }, [
-    availabilityRepository,
-    commercialPricingRepository,
-    facilityRepository,
-    facilityResourceProfileRepository,
-    refreshLoadedTabs,
-    resourceId,
-    schedulableResourceRepository,
-  ]);
+  useEffect(() => {
+    refreshLoadedTabsRef.current = refreshLoadedTabs;
+    activeResourceIdRef.current = resourceId;
+  }, [refreshLoadedTabs, resourceId]);
 
   useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      loadEpochRef.current += 1;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (prevLoadedResourceIdRef.current === resourceId) return;
+    prevLoadedResourceIdRef.current = resourceId;
+    loadEpochRef.current += 1;
     void Promise.resolve().then(() => {
-      void loadData();
+      if (!isMountedRef.current || activeResourceIdRef.current !== resourceId) return;
+      setResource(null);
+      setProfile(null);
+      setFacility(null);
+      setCalendar(null);
+      setPriceConfig(null);
+      setChecklist(null);
+      setError(null);
+      setFeedback(null);
     });
+  }, [resourceId]);
+
+  const loadData = useCallback(
+    async (includeInFlightTabs = false) => {
+      if (!resourceId) return;
+      const capturedResourceId = resourceId;
+      const capturedEpoch = (loadEpochRef.current += 1);
+      const isLoadStale = () =>
+        !isMountedRef.current ||
+        activeResourceIdRef.current !== capturedResourceId ||
+        loadEpochRef.current !== capturedEpoch;
+
+      setLoading(true);
+      setError(null);
+      try {
+        // Parallelize independent core fetches (resource + readiness-critical calendar/pricing)
+        const [res, cal, pConfig] = await Promise.all([
+          schedulableResourceRepository.getById(capturedResourceId),
+          availabilityRepository.getCurrentCalendar(capturedResourceId).catch(() => null),
+          commercialPricingRepository
+            .getResourceConfiguration(capturedResourceId)
+            .catch(() => null),
+        ]);
+        if (isLoadStale()) return;
+
+        setResource(res);
+        setCalendar(cal);
+        setPriceConfig(pConfig);
+
+        const initialPhotos = getDisplayCourtPhotos(res.photoMetadata, res.description);
+        setCourtPhotos(initialPhotos);
+        setActivePhoto((prev) =>
+          initialPhotos.includes(prev)
+            ? prev
+            : res.imageUrl || initialPhotos[0] || "/images/venue/padel-court-indoor.svg",
+        );
+
+        const prof = await facilityResourceProfileRepository
+          .getById(res.facilityResourceProfileId)
+          .catch(() => null);
+        if (isLoadStale()) return;
+        setProfile(prof);
+
+        const fac = prof?.facilityId
+          ? await facilityRepository.getById(prof.facilityId).catch(() => null)
+          : null;
+        if (isLoadStale()) return;
+        setFacility(fac);
+
+        await refreshLoadedTabsRef.current(undefined, includeInFlightTabs);
+      } catch (err) {
+        if (!isLoadStale()) {
+          setError(err instanceof Error ? err.message : "Failed to load resource details");
+        }
+      } finally {
+        if (!isLoadStale()) {
+          setLoading(false);
+        }
+      }
+    },
+    [
+      availabilityRepository,
+      commercialPricingRepository,
+      facilityRepository,
+      facilityResourceProfileRepository,
+      resourceId,
+      schedulableResourceRepository,
+    ],
+  );
+
+  const refresh = useCallback(() => loadData(true), [loadData]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (!cancelled) void loadData(false);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [loadData]);
 
   const updateGeneral = useCallback(
@@ -175,7 +238,7 @@ export function useResourceDetailViewModel(
             : null,
         });
         setFeedback("general.saved");
-        await loadData();
+        await loadData(true);
         return true;
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to update general details");
@@ -231,7 +294,7 @@ export function useResourceDetailViewModel(
         setCourtPhotos(displayPhotos);
         setActivePhoto(uploadedUrl);
         setFeedback("photo.uploaded");
-        await loadData();
+        await loadData(true);
         return uploadedUrl;
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to upload photo");
@@ -278,7 +341,7 @@ export function useResourceDetailViewModel(
         });
 
         setFeedback("workingHours.saved");
-        await loadData();
+        await loadData(true);
         return true;
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to update working hours");
@@ -320,7 +383,7 @@ export function useResourceDetailViewModel(
         });
 
         setFeedback("bookingRules.saved");
-        await loadData();
+        await loadData(true);
         return true;
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to update booking rules");
@@ -373,7 +436,7 @@ export function useResourceDetailViewModel(
 
         if (pricingIntentRef.current?.key === intent.key) pricingIntentRef.current = null;
         setFeedback("pricing.saved");
-        await loadData();
+        await loadData(true);
         return true;
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to update pricing");
@@ -406,7 +469,7 @@ export function useResourceDetailViewModel(
           reason: input.reason.trim(),
         });
 
-        await loadData();
+        await loadData(true);
         return true;
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to add closure");
@@ -424,7 +487,7 @@ export function useResourceDetailViewModel(
       setError(null);
       try {
         await availabilityRepository.deleteBlock(kind, block);
-        await loadData();
+        await loadData(true);
         return true;
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to delete closure");
@@ -444,7 +507,7 @@ export function useResourceDetailViewModel(
     try {
       await schedulableResourceRepository.publish(resource.id);
       setFeedback("courtPublished");
-      await loadData();
+      await loadData(true);
       return true;
     } catch (err) {
       try {
@@ -466,16 +529,25 @@ export function useResourceDetailViewModel(
 
   const loadChecklist = useCallback(async () => {
     if (!resourceId) return null;
+    const capturedResourceId = resourceId;
     setChecklistLoading(true);
     try {
-      const report = await schedulableResourceRepository.getPublicationChecklist(resourceId);
+      const report =
+        await schedulableResourceRepository.getPublicationChecklist(capturedResourceId);
+      if (!isMountedRef.current || activeResourceIdRef.current !== capturedResourceId) {
+        return null;
+      }
       setChecklist(report);
       return report;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load publication checklist");
+      if (isMountedRef.current && activeResourceIdRef.current === capturedResourceId) {
+        setError(err instanceof Error ? err.message : "Failed to load publication checklist");
+      }
       return null;
     } finally {
-      setChecklistLoading(false);
+      if (isMountedRef.current && activeResourceIdRef.current === capturedResourceId) {
+        setChecklistLoading(false);
+      }
     }
   }, [resourceId, schedulableResourceRepository]);
 
@@ -513,7 +585,7 @@ export function useResourceDetailViewModel(
             : null,
         });
         setFeedback("advanced.saved");
-        await loadData();
+        await loadData(true);
         return true;
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to update advanced settings");
@@ -588,8 +660,11 @@ export function useResourceDetailViewModel(
     checklistLoading,
     loadChecklist,
     availableParentResources,
+    tabLoading,
+    tabErrors,
+    retryTab,
     updateAdvanced,
     deleteCourt,
-    refresh: loadData,
+    refresh,
   };
 }
