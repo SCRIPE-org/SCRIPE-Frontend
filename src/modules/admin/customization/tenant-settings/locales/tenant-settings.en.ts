@@ -93,6 +93,16 @@ export const en = {
     securityPolicyConflict:
       "Security policies changed in another session while saving branding. General settings were saved; please review security settings before retrying.",
     securityPolicyConflictTitle: "Concurrent Security Policy Conflict",
+    securityPolicyConflictServer: "Server",
+    securityPolicyConflictYours: "Your draft",
+    securityPolicyConflictPrevious: "Previous",
+    securityPolicyConflictConfirmLabel:
+      "I have reviewed the server changes vs. my draft values above",
+    securityPolicyConflictUseServer: "Use server value",
+    unverifiedGeneralSaveTitle: "Save Status Unverified",
+    unverifiedGeneralSaveDesc:
+      "Could not verify whether your branding update reached the server. Verify current server settings before retrying.",
+    verifyServerSettings: "Verify Server Settings",
     reconcileReloadServer: "Reload Server Settings",
     reconcileKeepMine: "Acknowledge & Keep My Security Edits",
     loadError: "Failed to load settings",

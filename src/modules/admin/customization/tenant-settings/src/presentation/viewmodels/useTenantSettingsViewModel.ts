@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { TENANT_SETTINGS_MY_QUERY_KEY } from "@core/common/dashboard-theme-prefs";
 import { TENANT_SECURITY_POLICY_KEYS } from "@core/common/types/tenant-settings.types";
 import { IDENTITY_PERMISSIONS } from "@core/common/types/permissions";
@@ -21,10 +21,19 @@ export const tenantSettingsKeys = {
   my: () => TENANT_SETTINGS_MY_QUERY_KEY,
 };
 
+export interface SecurityPolicyConflictDiff {
+  field: string;
+  previousValue: unknown;
+  serverValue: unknown;
+  draftValue: unknown;
+}
+
 export interface SecurityPolicyConflictState {
   divergedKeys: string[];
+  diffs: SecurityPolicyConflictDiff[];
   serverRowVersion: string | null;
   serverValues: Record<string, unknown>;
+  serverBaseline: TenantSettings;
 }
 
 function pickSecurityPolicySnapshot(source: TenantSettings): Record<string, unknown> {
@@ -50,6 +59,33 @@ function getDivergedSecurityKeys(
   return diverged;
 }
 
+function buildSecurityConflictState(
+  divergedKeys: string[],
+  baselineSecuritySnapshot: Record<string, unknown>,
+  committedBaseline: TenantSettings,
+  currentSecurityEdits: Partial<TenantSettings>,
+): SecurityPolicyConflictState {
+  const serverRecord = committedBaseline as unknown as Record<string, unknown>;
+  const editsRecord = currentSecurityEdits as Record<string, unknown>;
+  const fields = Array.from(new Set([...divergedKeys, ...Object.keys(editsRecord)]));
+  const diffs: SecurityPolicyConflictDiff[] = fields.map((field) => ({
+    field,
+    previousValue: baselineSecuritySnapshot[field],
+    serverValue: serverRecord[field],
+    draftValue: Object.prototype.hasOwnProperty.call(editsRecord, field)
+      ? editsRecord[field]
+      : serverRecord[field],
+  }));
+
+  return {
+    divergedKeys,
+    diffs,
+    serverRowVersion: committedBaseline.rowVersion ?? null,
+    serverValues: pickSecurityPolicySnapshot(committedBaseline),
+    serverBaseline: committedBaseline,
+  };
+}
+
 function didGeneralPayloadCommit(
   generalPayload: Partial<TenantSettings>,
   serverSettings: TenantSettings,
@@ -68,72 +104,41 @@ function isConflictError(error: unknown): boolean {
   return message.includes("409") || /conflict/i.test(message);
 }
 
-function reconcileDraftAfterRecovery(params: {
-  currentDraft: TenantSettings | null;
-  preSubmitBaseline: TenantSettings;
-  committedBaseline: TenantSettings;
+function reconcileSparseEditsAfterRecovery(params: {
+  currentEdits: Partial<TenantSettings>;
   generalSubmittedSnapshot: Partial<TenantSettings> | null;
-  baselineSecuritySnapshot: Record<string, unknown>;
-  unsavedSecurityValues: Partial<TenantSettings>;
   generalCommitted: boolean;
-}): TenantSettings {
-  const {
-    currentDraft,
-    preSubmitBaseline,
-    committedBaseline,
-    generalSubmittedSnapshot,
-    baselineSecuritySnapshot,
-    unsavedSecurityValues,
-    generalCommitted,
-  } = params;
-  const preSubmitRecord = preSubmitBaseline as unknown as Record<string, unknown>;
-  const latestRecord = committedBaseline as unknown as Record<string, unknown>;
-  const currentRecord = (currentDraft ?? {}) as Record<string, unknown>;
-  const reconciled: Record<string, unknown> = { ...latestRecord };
+  committedBaseline: TenantSettings;
+}): Partial<TenantSettings> {
+  const { currentEdits, generalSubmittedSnapshot, generalCommitted, committedBaseline } = params;
+  const next: Record<string, unknown> = {};
+  const committedRecord = committedBaseline as unknown as Record<string, unknown>;
 
-  for (const key of Object.keys(currentRecord)) {
-    if (TENANT_SECURITY_POLICY_KEYS.has(key) || key === "rowVersion" || key === "settingsVersion") {
+  for (const [key, value] of Object.entries(currentEdits as Record<string, unknown>)) {
+    if (key === "rowVersion" || key === "settingsVersion") continue;
+    if (TENANT_SECURITY_POLICY_KEYS.has(key)) {
+      next[key] = value;
       continue;
     }
-    const liveVal = currentRecord[key];
-    if (liveVal === undefined) continue;
+
     const wasInSubmitted =
       generalSubmittedSnapshot !== null &&
       Object.prototype.hasOwnProperty.call(generalSubmittedSnapshot, key);
     const submittedVal = wasInSubmitted
       ? (generalSubmittedSnapshot as Record<string, unknown>)[key]
       : undefined;
-    const baselineVal = preSubmitRecord[key];
-    const editedDuringSave = wasInSubmitted ? liveVal !== submittedVal : liveVal !== baselineVal;
+    const editedDuringSave = wasInSubmitted ? value !== submittedVal : true;
 
     if (generalCommitted) {
-      if (editedDuringSave) {
-        reconciled[key] = liveVal;
+      if (editedDuringSave && value !== committedRecord[key]) {
+        next[key] = value;
       }
-    } else if (wasInSubmitted || editedDuringSave) {
-      reconciled[key] = liveVal;
+    } else if (value !== committedRecord[key]) {
+      next[key] = value;
     }
   }
 
-  for (const secKey of TENANT_SECURITY_POLICY_KEYS) {
-    const liveVal = currentRecord[secKey];
-    const wasSubmitted = Object.prototype.hasOwnProperty.call(unsavedSecurityValues, secKey);
-    const submittedOrBaselineVal = wasSubmitted
-      ? (unsavedSecurityValues as Record<string, unknown>)[secKey]
-      : baselineSecuritySnapshot[secKey];
-    const editedDuringSave =
-      currentDraft !== null && liveVal !== undefined && liveVal !== submittedOrBaselineVal;
-
-    if (editedDuringSave) {
-      reconciled[secKey] = liveVal;
-    } else if (wasSubmitted) {
-      reconciled[secKey] = (unsavedSecurityValues as Record<string, unknown>)[secKey];
-    } else {
-      reconciled[secKey] = latestRecord[secKey];
-    }
-  }
-
-  return reconciled as unknown as TenantSettings;
+  return next as Partial<TenantSettings>;
 }
 
 /**
@@ -144,10 +149,15 @@ export function useTenantSettingsViewModel() {
   const { t } = useI18n();
   const { toast } = useEnhancedToast();
   const queryClient = useQueryClient();
-  const [formData, setFormData] = useState<TenantSettings | null>(null);
+  // Track ONLY explicit user edits plus the pinned baseline snapshot the open form started from,
+  // preventing background cache refreshes from converting untouched policy fields into fake edits.
+  const [draftEdits, setDraftEdits] = useState<Partial<TenantSettings>>({});
+  const [draftBaseSettings, setDraftBaseSettings] = useState<TenantSettings | null>(null);
   const [securityConflict, setSecurityConflict] = useState<SecurityPolicyConflictState | null>(
     null,
   );
+  const [unverifiedGeneralSave, setUnverifiedGeneralSave] = useState(false);
+  const draftGenerationRef = useRef(0);
 
   // Get repository from system DI container
   const tenantSettingsRepository = customizationContainer.tenantSettingsRepository;
@@ -172,36 +182,52 @@ export function useTenantSettingsViewModel() {
 
   const canUpdateSecurityPolicy = usePermission(IDENTITY_PERMISSIONS.TENANT_SECURITY_POLICY_UPDATE);
 
-  // Initialize form when data loads
+  // Live server settings for rendering unedited fields; pinned baseline for dirty diff & preflight version
   const baselineSettings = settings ?? DEFAULT_TENANT_SETTINGS;
-  const effectiveSettings = formData ?? baselineSettings;
+  const comparisonBaseline = draftBaseSettings ?? baselineSettings;
+  const hasExplicitEdits = Object.keys(draftEdits).length > 0;
+  const effectiveSettings: TenantSettings = hasExplicitEdits
+    ? { ...baselineSettings, ...draftEdits }
+    : baselineSettings;
 
   // Mode is backend-driven: "my" | "system" | "tenant"
   const mode: "my" | "system" | "tenant" =
     settings?.mode === "system" ? "system" : settings?.mode === "tenant" ? "tenant" : "my";
 
   // Update field helper — refuses security-policy mutations without permission
-  const updateField = <K extends keyof TenantSettings>(field: K, value: TenantSettings[K]) => {
-    if (!canUpdateSecurityPolicy && TENANT_SECURITY_POLICY_KEYS.has(String(field))) {
-      return;
-    }
-    setFormData((prev) => ({
-      ...(prev ?? baselineSettings),
-      [field]: value,
-    }));
-  };
+  const updateField = useCallback(
+    <K extends keyof TenantSettings>(field: K, value: TenantSettings[K]) => {
+      if (!canUpdateSecurityPolicy && TENANT_SECURITY_POLICY_KEYS.has(String(field))) {
+        return;
+      }
+      setDraftBaseSettings((prevBase) => prevBase ?? baselineSettings);
+      setDraftEdits((prev) => {
+        const pinnedBase = draftBaseSettings ?? baselineSettings;
+        if (value === pinnedBase[field]) {
+          const next = { ...prev };
+          delete next[field];
+          return next;
+        }
+        return { ...prev, [field]: value };
+      });
+    },
+    [canUpdateSecurityPolicy, baselineSettings, draftBaseSettings],
+  );
 
-  // Determine dirty fields partitioned across general customization vs security policy
-  const dirtyKeys = formData
-    ? (Object.keys(formData) as Array<keyof TenantSettings>).filter(
-        (key) =>
-          key !== "rowVersion" &&
-          key !== "settingsVersion" &&
-          formData[key] !== baselineSettings[key],
-      )
-    : [];
+  // Determine dirty fields strictly from explicit user edits vs the pinned form baseline
+  const dirtyKeys = (Object.keys(draftEdits) as Array<keyof TenantSettings>).filter(
+    (key) =>
+      key !== "rowVersion" &&
+      key !== "settingsVersion" &&
+      draftEdits[key] !== comparisonBaseline[key],
+  );
   const securityDirtyKeys = dirtyKeys.filter((key) => TENANT_SECURITY_POLICY_KEYS.has(String(key)));
   const generalDirtyKeys = dirtyKeys.filter((key) => !TENANT_SECURITY_POLICY_KEYS.has(String(key)));
+
+  const conflictMessage = t("tenantSettings.securityPolicyConflict", {
+    defaultValue:
+      "Security policies changed in another session while saving branding. General settings were saved; please review security settings before retrying.",
+  });
 
   // Save mutation via repository (routes customization vs security policy separately)
   const saveMutation = useMutation({
@@ -211,18 +237,15 @@ export function useTenantSettingsViewModel() {
       preSubmitBaseline,
       baselineSecuritySnapshot,
       unsavedSecurityValues,
+      submitGeneration,
     }: {
       generalPayload: Partial<TenantSettings> | null;
       securityPayload: Partial<TenantSettings> | null;
       preSubmitBaseline: TenantSettings;
       baselineSecuritySnapshot: Record<string, unknown>;
       unsavedSecurityValues: Partial<TenantSettings>;
+      submitGeneration: number;
     }) => {
-      const conflictMessage = t("tenantSettings.securityPolicyConflict", {
-        defaultValue:
-          "Security policies changed in another session while saving branding. General settings were saved; please review security settings before retrying.",
-      });
-
       const applyServerBaselineAndReconcile = (
         committedBaseline: TenantSettings,
         generalCommitted: boolean,
@@ -231,23 +254,47 @@ export function useTenantSettingsViewModel() {
         queryClient.setQueryData(tenantSettingsKeys.my(), committedBaseline);
         queryClient.invalidateQueries({ queryKey: ["tenant-branding"] });
         queryClient.invalidateQueries({ queryKey: tenantSettingsKeys.my() });
-        setFormData((currentDraft) =>
-          reconcileDraftAfterRecovery({
-            currentDraft,
-            preSubmitBaseline,
-            committedBaseline,
+
+        // Do not resurrect canceled edits if the user reset/canceled while requests were in-flight
+        if (draftGenerationRef.current !== submitGeneration) {
+          return;
+        }
+
+        let nextSecurityEdits: Partial<TenantSettings> = unsavedSecurityValues;
+        setDraftEdits((currentEdits) => {
+          if (draftGenerationRef.current !== submitGeneration) {
+            return currentEdits;
+          }
+          const reconciled = reconcileSparseEditsAfterRecovery({
+            currentEdits,
             generalSubmittedSnapshot: generalPayload,
-            baselineSecuritySnapshot,
-            unsavedSecurityValues,
             generalCommitted,
-          }),
-        );
-        if (divergedKeys.length > 0) {
-          setSecurityConflict({
-            divergedKeys,
-            serverRowVersion: committedBaseline.rowVersion ?? null,
-            serverValues: pickSecurityPolicySnapshot(committedBaseline),
+            committedBaseline,
           });
+          const secEdits: Partial<TenantSettings> = {};
+          for (const key of TENANT_SECURITY_POLICY_KEYS) {
+            const k = key as keyof TenantSettings;
+            if (Object.prototype.hasOwnProperty.call(reconciled, k)) {
+              (secEdits as Record<string, unknown>)[key] = reconciled[k];
+            }
+          }
+          nextSecurityEdits = secEdits;
+          return reconciled;
+        });
+
+        setDraftBaseSettings((prev) =>
+          draftGenerationRef.current !== submitGeneration ? prev : committedBaseline,
+        );
+
+        if (divergedKeys.length > 0 && draftGenerationRef.current === submitGeneration) {
+          setSecurityConflict(
+            buildSecurityConflictState(
+              divergedKeys,
+              baselineSecuritySnapshot,
+              committedBaseline,
+              nextSecurityEdits,
+            ),
+          );
         }
       };
 
@@ -274,6 +321,8 @@ export function useTenantSettingsViewModel() {
               ? getDivergedSecurityKeys(baselineSecuritySnapshot, verifyResult.value)
               : [];
             applyServerBaselineAndReconcile(verifyResult.value, committedOnServer, divergedKeys);
+          } else if (draftGenerationRef.current === submitGeneration) {
+            setUnverifiedGeneralSave(true);
           }
           throw generalError;
         }
@@ -318,7 +367,7 @@ export function useTenantSettingsViewModel() {
               committedBaseline,
               generalCommitted,
               conflictDetected && divergedKeys.length === 0 && latestResult?.kind === "ok"
-                ? securityDirtyKeys.map(String)
+                ? Object.keys(unsavedSecurityValues)
                 : divergedKeys,
             );
           }
@@ -326,15 +375,46 @@ export function useTenantSettingsViewModel() {
         }
       }
     },
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       toast({
         title: t("tenantSettings.saveSuccess"),
         variant: "default",
       });
+      setUnverifiedGeneralSave(false);
       setSecurityConflict(null);
       queryClient.invalidateQueries({ queryKey: tenantSettingsKeys.my() });
       queryClient.invalidateQueries({ queryKey: ["tenant-branding"] });
-      setFormData(null); // Reset to server state
+
+      if (draftGenerationRef.current !== variables.submitGeneration) {
+        return;
+      }
+
+      let hasRemainingInFlightEdits = false;
+      setDraftEdits((currentEdits) => {
+        const remaining: Record<string, unknown> = {};
+        const genSubmitted = (variables.generalPayload ?? {}) as Record<string, unknown>;
+        const secSubmitted = (variables.unsavedSecurityValues ?? {}) as Record<string, unknown>;
+        for (const [key, val] of Object.entries(currentEdits as Record<string, unknown>)) {
+          const submittedVal = TENANT_SECURITY_POLICY_KEYS.has(key)
+            ? Object.prototype.hasOwnProperty.call(secSubmitted, key)
+              ? secSubmitted[key]
+              : undefined
+            : Object.prototype.hasOwnProperty.call(genSubmitted, key)
+              ? genSubmitted[key]
+              : undefined;
+          const hadSubmitted = TENANT_SECURITY_POLICY_KEYS.has(key)
+            ? Object.prototype.hasOwnProperty.call(secSubmitted, key)
+            : Object.prototype.hasOwnProperty.call(genSubmitted, key);
+          if (!hadSubmitted || val !== submittedVal) {
+            remaining[key] = val;
+          }
+        }
+        hasRemainingInFlightEdits = Object.keys(remaining).length > 0;
+        return remaining as Partial<TenantSettings>;
+      });
+      if (!hasRemainingInFlightEdits) {
+        setDraftBaseSettings(null);
+      }
     },
     onError: (error: Error) => {
       toast({
@@ -353,15 +433,21 @@ export function useTenantSettingsViewModel() {
   // Save handler — strictly isolates branding/customization saves from security policies
   // and preserves unresolved policy conflicts until the administrator explicitly reconciles.
   const saveSettings = useCallback(() => {
-    if (!formData || dirtyKeyCount === 0) return;
+    if (dirtyKeyCount === 0) return;
+
+    if (unverifiedGeneralSave) {
+      toast({
+        title: t("tenantSettings.unverifiedGeneralSaveTitle"),
+        description: t("tenantSettings.unverifiedGeneralSaveDesc"),
+        variant: "destructive",
+      });
+      return;
+    }
 
     if (securityConflict && securityDirtyKeys.length > 0 && canUpdateSecurityPolicy) {
       toast({
         title: t("tenantSettings.saveError"),
-        description: t("tenantSettings.securityPolicyConflict", {
-          defaultValue:
-            "Security policies changed in another session while saving branding. General settings were saved; please review security settings before retrying.",
-        }),
+        description: conflictMessage,
         variant: "destructive",
       });
       return;
@@ -383,10 +469,10 @@ export function useTenantSettingsViewModel() {
 
     if (allowedGeneralKeys.length > 0) {
       const nextGeneral: Partial<TenantSettings> = {
-        rowVersion: formData.rowVersion ?? settings?.rowVersion,
+        rowVersion: comparisonBaseline.rowVersion ?? settings?.rowVersion,
       };
       for (const key of allowedGeneralKeys) {
-        (nextGeneral as Record<string, unknown>)[String(key)] = formData[key];
+        (nextGeneral as Record<string, unknown>)[String(key)] = draftEdits[key];
       }
       generalPayload = nextGeneral;
     }
@@ -395,10 +481,10 @@ export function useTenantSettingsViewModel() {
     const unsavedSecurityValues: Partial<TenantSettings> = {};
     if (securityDirtyKeys.length > 0 && canUpdateSecurityPolicy) {
       const nextSecurity: Partial<TenantSettings> = {
-        rowVersion: formData.rowVersion ?? settings?.rowVersion,
+        rowVersion: comparisonBaseline.rowVersion ?? settings?.rowVersion,
       };
       for (const key of securityDirtyKeys) {
-        const value = formData[key];
+        const value = draftEdits[key];
         (nextSecurity as Record<string, unknown>)[String(key)] = value;
         (unsavedSecurityValues as Record<string, unknown>)[String(key)] = value;
       }
@@ -409,35 +495,93 @@ export function useTenantSettingsViewModel() {
     saveMutation.mutate({
       generalPayload,
       securityPayload,
-      preSubmitBaseline: baselineSettings,
-      baselineSecuritySnapshot: pickSecurityPolicySnapshot(baselineSettings),
+      preSubmitBaseline: comparisonBaseline,
+      baselineSecuritySnapshot: pickSecurityPolicySnapshot(comparisonBaseline),
       unsavedSecurityValues,
+      submitGeneration: draftGenerationRef.current,
     });
   }, [
-    formData,
     dirtyKeyCount,
+    unverifiedGeneralSave,
     securityConflict,
     generalDirtyKeys,
     securityDirtyKeys,
     canUpdateSecurityPolicy,
     mode,
+    comparisonBaseline,
     settings,
-    baselineSettings,
+    draftEdits,
     saveMutation,
     toast,
     t,
+    conflictMessage,
   ]);
 
-  // Reset form (discards local edits and clears any pending policy conflict)
+  // Verify current server settings after an interrupted save whose verification read also failed
+  const verifyAndReconcileSettings = useCallback(async (): Promise<boolean> => {
+    const result = await tenantSettingsRepository.getMySettings().catch(() => null);
+    if (result?.kind !== "ok") {
+      return false;
+    }
+    const serverLatest = result.value;
+    queryClient.setQueryData(tenantSettingsKeys.my(), serverLatest);
+    queryClient.invalidateQueries({ queryKey: ["tenant-branding"] });
+    queryClient.invalidateQueries({ queryKey: tenantSettingsKeys.my() });
+
+    setDraftEdits((currentEdits) => {
+      const next: Record<string, unknown> = {};
+      const serverRecord = serverLatest as unknown as Record<string, unknown>;
+      for (const [k, v] of Object.entries(currentEdits as Record<string, unknown>)) {
+        if (v !== serverRecord[k]) {
+          next[k] = v;
+        }
+      }
+      return next as Partial<TenantSettings>;
+    });
+    setDraftBaseSettings(serverLatest);
+    setUnverifiedGeneralSave(false);
+    return true;
+  }, [tenantSettingsRepository, queryClient]);
+
+  // Reset form (discards local edits, clears conflicts, and prevents in-flight recovery from resurrecting canceled values)
   const resetForm = useCallback(() => {
-    setFormData(null);
+    draftGenerationRef.current += 1;
+    setDraftEdits({});
+    setDraftBaseSettings(null);
     setSecurityConflict(null);
+    setUnverifiedGeneralSave(false);
+  }, []);
+
+  // Adopt the server's intervening value for a single security field during conflict reconciliation
+  const useServerSecurityField = useCallback((field: string) => {
+    setDraftEdits((prev) => {
+      const next = { ...prev };
+      delete next[field as keyof TenantSettings];
+      return next;
+    });
+    setSecurityConflict((prev) => {
+      if (!prev) return null;
+      const remainingDiverged = prev.divergedKeys.filter((k) => k !== field);
+      const remainingDiffs = prev.diffs.filter((d) => d.field !== field);
+      if (remainingDiffs.length === 0 && remainingDiverged.length === 0) {
+        setDraftBaseSettings(prev.serverBaseline);
+        return null;
+      }
+      return {
+        ...prev,
+        divergedKeys: remainingDiverged,
+        diffs: remainingDiffs,
+      };
+    });
   }, []);
 
   // Explicitly mark the concurrent policy conflict as reviewed against current server state
   const acknowledgeSecurityConflict = useCallback(() => {
+    if (securityConflict?.serverBaseline) {
+      setDraftBaseSettings(securityConflict.serverBaseline);
+    }
     setSecurityConflict(null);
-  }, []);
+  }, [securityConflict]);
 
   return {
     // State
@@ -448,6 +592,7 @@ export function useTenantSettingsViewModel() {
     mode,
     canUpdateSecurityPolicy,
     securityConflict,
+    unverifiedGeneralSave,
 
     // Form state
     hasChanges,
@@ -455,6 +600,8 @@ export function useTenantSettingsViewModel() {
     updateField,
     resetForm,
     acknowledgeSecurityConflict,
+    useServerSecurityField,
+    verifyAndReconcileSettings,
 
     // Actions
     saveSettings,

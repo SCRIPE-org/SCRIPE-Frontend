@@ -84,6 +84,7 @@ import {
 } from "../viewmodels/useTenantSettingsViewModel";
 import { TenantSettingsMapper } from "../../data/mappers/TenantSettingsMapper";
 import { SecuritySection } from "../components/SecuritySection";
+import { SecurityPolicyConflictAlert } from "../views/TenantSettingsView";
 import { TenantService } from "@modules/identity/tenants/src/data/services/TenantService";
 import { useDashboardTheme } from "@/modules/analytics/monitoring/dashboard/src/presentation/hooks/useDashboardTheme";
 
@@ -816,5 +817,203 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     // Only the general settings PUT occurred; security-policy PUT was blocked before rebasing v3
     expect(put).toHaveBeenCalledTimes(1);
     expect(put.mock.calls[0]?.[0]).toMatch(/\/tenants\/enc-tenant-1\/settings/i);
+  });
+
+  it("does not restore canceled edits when resetForm runs while a mixed save is pending", async () => {
+    const initialServer = {
+      ...DEFAULT_TENANT_SETTINGS,
+      companyName: "Initial Co",
+      require2FA: false,
+      rowVersion: "v1",
+    };
+    const committedGeneral = {
+      ...initialServer,
+      companyName: "Committed While Canceled",
+      rowVersion: "v2",
+    };
+
+    let resolveGeneralPut: (val: { kind: "ok"; value: undefined }) => void = () => {};
+    mockTenantSettingsRepo.getMySettings
+      .mockResolvedValueOnce({ kind: "ok", value: initialServer })
+      .mockResolvedValue({ kind: "ok", value: committedGeneral });
+    mockTenantSettingsRepo.updateMySettings.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveGeneralPut = resolve;
+        }),
+    );
+    mockTenantSettingsRepo.updateSecurityPolicy.mockResolvedValue({
+      kind: "err",
+      error: new Error("Security failure after cancel"),
+    });
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(() => useTenantSettingsViewModel(), {
+      wrapper: createQueryWrapper(client),
+    });
+
+    await waitFor(() => {
+      expect(result.current.settings.companyName).toBe("Initial Co");
+    });
+
+    act(() => {
+      result.current.updateField("companyName", "Committed While Canceled");
+      result.current.updateField("require2FA", true);
+    });
+    act(() => {
+      result.current.saveSettings();
+    });
+    await waitFor(() => {
+      expect(mockTenantSettingsRepo.updateMySettings).toHaveBeenCalledTimes(1);
+    });
+
+    // User clicks Cancel before general PUT / security PUT completes
+    act(() => {
+      result.current.resetForm();
+    });
+    expect(result.current.hasChanges).toBe(false);
+
+    await act(async () => {
+      resolveGeneralPut({ kind: "ok", value: undefined });
+    });
+    await waitFor(() => {
+      expect(mockTenantSettingsRepo.updateSecurityPolicy).toHaveBeenCalledTimes(1);
+    });
+
+    // Server cache updates to committed general baseline, but canceled require2FA=true MUST NOT come back
+    expect(result.current.settings.companyName).toBe("Committed While Canceled");
+    expect(result.current.settings.require2FA).toBe(false);
+    expect(result.current.hasChanges).toBe(false);
+  });
+
+  it("pins the open form baseline against background query refreshes so untouched policy fields never leak as edits", async () => {
+    const serverV1 = {
+      ...DEFAULT_TENANT_SETTINGS,
+      companyName: "Acme",
+      passwordMinLength: 8,
+      require2FA: false,
+      rowVersion: "v1",
+    };
+    const serverV2 = {
+      ...serverV1,
+      require2FA: true,
+      rowVersion: "v2",
+    };
+
+    mockTenantSettingsRepo.getMySettings
+      .mockResolvedValueOnce({ kind: "ok", value: serverV1 })
+      .mockResolvedValue({ kind: "ok", value: serverV2 });
+    mockTenantSettingsRepo.updateSecurityPolicy.mockResolvedValue({ kind: "ok", value: undefined });
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(() => useTenantSettingsViewModel(), {
+      wrapper: createQueryWrapper(client),
+    });
+
+    await waitFor(() => {
+      expect(result.current.settings.passwordMinLength).toBe(8);
+    });
+
+    // At v1, edit ONLY passwordMinLength (require2FA remains untouched)
+    act(() => {
+      result.current.updateField("passwordMinLength", 12);
+    });
+
+    // Background save/refresh writes v2 (with remote require2FA=true) into the shared query cache
+    act(() => {
+      client.setQueryData(tenantSettingsKeys.my(), serverV2);
+    });
+
+    // Save must use pinned v1 baseline: detects require2FA changed on server and refuses silent v2 overwrite
+    await act(async () => {
+      result.current.saveSettings();
+    });
+    await waitFor(() => {
+      expect(result.current.securityConflict).not.toBeNull();
+    });
+    expect(mockTenantSettingsRepo.updateSecurityPolicy).not.toHaveBeenCalled();
+    expect(result.current.securityConflict?.divergedKeys).toContain("require2FA");
+
+    // Inspect SecurityPolicyConflictAlert: displays server vs draft values & requires review checkbox before acknowledge
+    const onReload = vi.fn();
+    const onUseServer = vi.fn();
+    const onAck = vi.fn();
+    const { getByText, getByRole } = render(
+      <SecurityPolicyConflictAlert
+        conflict={result.current.securityConflict!}
+        onReload={onReload}
+        onUseServerField={onUseServer}
+        onAcknowledge={onAck}
+        t={(k) => k}
+      />,
+    );
+    expect(getByText("tenantSettings.require2FA")).toBeInTheDocument();
+    expect(getByText("tenantSettings.passwordMinLength")).toBeInTheDocument();
+    const ackBtn = getByRole("button", { name: "tenantSettings.reconcileKeepMine" });
+    expect(ackBtn).toBeDisabled();
+
+    act(() => {
+      getByRole("checkbox").click();
+    });
+    expect(ackBtn).toBeEnabled();
+    act(() => {
+      ackBtn.click();
+    });
+    expect(onAck).toHaveBeenCalledTimes(1);
+  });
+
+  it("blocks blind retries when general PUT and verification GET both fail until explicit reconciliation completes", async () => {
+    const serverV1 = {
+      ...DEFAULT_TENANT_SETTINGS,
+      companyName: "Initial Co",
+      rowVersion: "v1",
+    };
+    const serverAfterReconnect = {
+      ...serverV1,
+      companyName: "Already Saved",
+      rowVersion: "v2",
+    };
+
+    mockTenantSettingsRepo.getMySettings
+      .mockResolvedValueOnce({ kind: "ok", value: serverV1 })
+      .mockRejectedValueOnce(new Error("Offline"))
+      .mockResolvedValueOnce({ kind: "ok", value: serverAfterReconnect });
+    mockTenantSettingsRepo.updateMySettings.mockRejectedValueOnce(new Error("Connection reset"));
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(() => useTenantSettingsViewModel(), {
+      wrapper: createQueryWrapper(client),
+    });
+
+    await waitFor(() => {
+      expect(result.current.settings.companyName).toBe("Initial Co");
+    });
+
+    act(() => {
+      result.current.updateField("companyName", "Already Saved");
+    });
+
+    await act(async () => {
+      result.current.saveSettings();
+    });
+
+    await waitFor(() => {
+      expect(result.current.unverifiedGeneralSave).toBe(true);
+    });
+
+    // Blind retry MUST NOT resend updateMySettings while outcome is unverified
+    act(() => {
+      result.current.saveSettings();
+    });
+    expect(mockTenantSettingsRepo.updateMySettings).toHaveBeenCalledTimes(1);
+
+    // Explicit verify reconciles server state and drops already-committed draft keys
+    let verified = false;
+    await act(async () => {
+      verified = await result.current.verifyAndReconcileSettings();
+    });
+    expect(verified).toBe(true);
+    expect(result.current.unverifiedGeneralSave).toBe(false);
+    expect(result.current.hasChanges).toBe(false);
   });
 });

@@ -1,12 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useTenantSettingsViewModel } from "../viewmodels/useTenantSettingsViewModel";
+import {
+  useTenantSettingsViewModel,
+  type SecurityPolicyConflictState,
+} from "../viewmodels/useTenantSettingsViewModel";
 import { QuotasSection } from "../components/QuotasSection";
 import { SecuritySection } from "../components/SecuritySection";
 import { BrandingSection } from "../components/BrandingSection";
 import { CustomizationSection } from "../components/CustomizationSection";
 import { Button } from "@core/ui/button";
+import { Checkbox } from "@core/ui/checkbox";
+import { Label } from "@core/ui/label";
 import { Skeleton } from "@core/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { PageHeader } from "@core/ui/page-header";
@@ -111,30 +117,142 @@ export function TenantSettingsView() {
       )}
       <BrandingSection settings={vm.settings} updateField={vm.updateField} />
       <CustomizationSection settings={vm.settings} />
-      {vm.securityConflict && (
+      {vm.unverifiedGeneralSave && (
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" aria-hidden="true" />
-          <AlertTitle>{vm.t("tenantSettings.securityPolicyConflictTitle")}</AlertTitle>
+          <AlertTitle>{vm.t("tenantSettings.unverifiedGeneralSaveTitle")}</AlertTitle>
           <AlertDescription className="space-y-3">
-            <p>{vm.t("tenantSettings.securityPolicyConflict")}</p>
+            <p>{vm.t("tenantSettings.unverifiedGeneralSaveDesc")}</p>
             <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" size="sm" onClick={vm.resetForm}>
-                {vm.t("tenantSettings.reconcileReloadServer")}
-              </Button>
               <Button
                 type="button"
-                variant="secondary"
+                variant="outline"
                 size="sm"
-                onClick={vm.acknowledgeSecurityConflict}
+                onClick={() => void vm.verifyAndReconcileSettings()}
               >
-                {vm.t("tenantSettings.reconcileKeepMine")}
+                {vm.t("tenantSettings.verifyServerSettings")}
+              </Button>
+              <Button type="button" variant="secondary" size="sm" onClick={vm.resetForm}>
+                {vm.t("tenantSettings.reconcileReloadServer")}
               </Button>
             </div>
           </AlertDescription>
         </Alert>
       )}
+      {vm.securityConflict && (
+        <SecurityPolicyConflictAlert
+          key={`${vm.securityConflict.serverRowVersion ?? ""}:${vm.securityConflict.divergedKeys.join(",")}`}
+          conflict={vm.securityConflict}
+          onReload={vm.resetForm}
+          onUseServerField={vm.useServerSecurityField}
+          onAcknowledge={vm.acknowledgeSecurityConflict}
+          t={vm.t}
+        />
+      )}
       <SaveActions vm={vm} />
     </div>
+  );
+}
+
+const SECURITY_POLICY_LABEL_KEYS: Record<string, string> = {
+  passwordMinLength: "tenantSettings.passwordMinLength",
+  passwordRequireUppercase: "tenantSettings.passwordRequireUppercase",
+  passwordRequireLowercase: "tenantSettings.passwordRequireLowercase",
+  passwordRequireNumber: "tenantSettings.passwordRequireNumber",
+  passwordRequireSpecial: "tenantSettings.passwordRequireSpecial",
+  passwordHistoryCount: "tenantSettings.passwordHistoryCount",
+  checkBreachedPasswords: "tenantSettings.checkBreachedPasswords",
+  passwordExpiryDays: "tenantSettings.passwordExpiryDays",
+  loginLockoutThreshold: "tenantSettings.loginLockoutThreshold",
+  loginLockoutMinutes: "tenantSettings.loginLockoutMinutes",
+  require2FA: "tenantSettings.require2FA",
+  identityProviderMode: "tenantSettings.identityProviderMode",
+  authenticationMode: "tenantSettings.authenticationMode",
+  allowOwnerBreakGlassLocalLogin: "tenantSettings.allowOwnerBreakGlassLocalLogin",
+};
+
+export function SecurityPolicyConflictAlert({
+  conflict,
+  onReload,
+  onUseServerField,
+  onAcknowledge,
+  t,
+}: {
+  conflict: SecurityPolicyConflictState;
+  onReload: () => void;
+  onUseServerField: (field: string) => void;
+  onAcknowledge: () => void;
+  t: (key: string, params?: Record<string, string | number>) => string;
+}) {
+  const [reviewed, setReviewed] = useState(false);
+
+  return (
+    <Alert variant="destructive">
+      <AlertCircle className="h-4 w-4" aria-hidden="true" />
+      <AlertTitle>{t("tenantSettings.securityPolicyConflictTitle")}</AlertTitle>
+      <AlertDescription className="space-y-3">
+        <p>{t("tenantSettings.securityPolicyConflict")}</p>
+        {conflict.diffs.length > 0 && (
+          <ul className="space-y-2 rounded-nx-md border border-nx-line bg-nx-surface p-3 text-xs text-nx-ink">
+            {conflict.diffs.map((diff) => {
+              const labelKey = SECURITY_POLICY_LABEL_KEYS[diff.field];
+              return (
+                <li
+                  key={diff.field}
+                  className="flex flex-wrap items-center justify-between gap-2 border-b border-nx-line pb-2 last:border-b-0 last:pb-0"
+                >
+                  <div className="space-y-0.5">
+                    <div className="font-medium">{labelKey ? t(labelKey) : diff.field}</div>
+                    <div className="text-nx-ink-2">
+                      {t("tenantSettings.securityPolicyConflictPrevious")}:{" "}
+                      <code>{String(diff.previousValue ?? "—")}</code> ·{" "}
+                      {t("tenantSettings.securityPolicyConflictServer")}:{" "}
+                      <code>{String(diff.serverValue ?? "—")}</code> ·{" "}
+                      {t("tenantSettings.securityPolicyConflictYours")}:{" "}
+                      <code>{String(diff.draftValue ?? "—")}</code>
+                    </div>
+                  </div>
+                  {diff.draftValue !== diff.serverValue && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onUseServerField(diff.field)}
+                    >
+                      {t("tenantSettings.securityPolicyConflictUseServer")}
+                    </Button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id="confirm-security-conflict-review"
+            checked={reviewed}
+            onCheckedChange={(checked) => setReviewed(checked === true)}
+          />
+          <Label htmlFor="confirm-security-conflict-review" className="text-xs font-medium">
+            {t("tenantSettings.securityPolicyConflictConfirmLabel")}
+          </Label>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={onReload}>
+            {t("tenantSettings.reconcileReloadServer")}
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={!reviewed}
+            onClick={onAcknowledge}
+          >
+            {t("tenantSettings.reconcileKeepMine")}
+          </Button>
+        </div>
+      </AlertDescription>
+    </Alert>
   );
 }
 
@@ -150,7 +268,8 @@ function SettingsPageHeader({ mode }: { mode: "my" | "system" | "tenant" }) {
 }
 
 function SaveActions({ vm }: { vm: ReturnType<typeof useTenantSettingsViewModel> }) {
-  const saveBlockedByConflict = Boolean(vm.securityConflict) && vm.hasSecurityChanges;
+  const saveBlockedByConflict =
+    vm.unverifiedGeneralSave || (Boolean(vm.securityConflict) && vm.hasSecurityChanges);
   return (
     <div className="flex justify-end gap-4">
       {vm.hasChanges && (
