@@ -24,6 +24,7 @@ export interface AuthBroadcastScope {
   tenantId?: string | null;
   tenantCode?: string | null;
   principalId?: string | null;
+  principalUsername?: string | null;
   principalType?: "admin" | "user" | string | null;
   logoutScope?: "app" | "central";
 }
@@ -115,7 +116,15 @@ class AuthBroadcastService {
       return false;
     }
 
-    if (scope.principalId && currentPrincipalId && scope.principalId !== currentPrincipalId) {
+    if (scope.principalUsername && appState.user?.username) {
+      if (scope.principalUsername.toLowerCase() !== appState.user.username.toLowerCase()) {
+        return false;
+      }
+    } else if (
+      scope.principalId &&
+      currentPrincipalId &&
+      scope.principalId !== currentPrincipalId
+    ) {
       return false;
     }
 
