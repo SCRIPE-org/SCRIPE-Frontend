@@ -228,40 +228,58 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
   //   Layer 4: Admin overrides (localStorage dashboard-settings)
   // ══════════════════════════════════════════════════════════
   const dashboardThemeJson = branding?.dashboardThemeJson;
+  const allowAdminThemeOverride = branding?.allowAdminThemeOverride;
+  const allowedAdminSettingsJson = branding?.allowedAdminSettingsJson;
+  const settingsVersion = branding?.settingsVersion;
   useEffect(() => {
-    if (typeof window === "undefined" || !dashboardThemeJson) return;
+    if (typeof window === "undefined" || !branding) return;
 
     try {
-      const prefs = JSON.parse(dashboardThemeJson);
+      let prefs: Record<string, unknown> = {};
+      if (dashboardThemeJson) {
+        const parsed: unknown = JSON.parse(dashboardThemeJson);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          prefs = parsed as Record<string, unknown>;
+        }
+      }
 
-      // 1. Write basic pref keys (backward compat for theme/i18n/sidebar providers)
-      if (prefs.theme) localStorage.setItem(STORAGE_KEYS.PREF_THEME, prefs.theme);
-      if (prefs.language) localStorage.setItem(STORAGE_KEYS.PREF_LANG, prefs.language);
-      if (prefs.sidebarCollapsed !== undefined)
+      // 1. Write basic pref keys (or clear stale tenant keys when refreshed JSON is null)
+      if (typeof prefs.theme === "string" && prefs.theme) {
+        localStorage.setItem(STORAGE_KEYS.PREF_THEME, prefs.theme);
+      } else if (!dashboardThemeJson) {
+        localStorage.removeItem(STORAGE_KEYS.PREF_THEME);
+      }
+      if (typeof prefs.language === "string" && prefs.language) {
+        localStorage.setItem(STORAGE_KEYS.PREF_LANG, prefs.language);
+      } else if (!dashboardThemeJson) {
+        localStorage.removeItem(STORAGE_KEYS.PREF_LANG);
+      }
+      if (prefs.sidebarCollapsed !== undefined) {
         localStorage.setItem(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED, String(prefs.sidebarCollapsed));
+      } else if (!dashboardThemeJson) {
+        localStorage.removeItem(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED);
+      }
 
-      // 2. Write the FULL DashboardThemeJson + override control as tenant defaults for settings-provider (Layer 3)
+      // 2. Write the FULL DashboardThemeJson (or empty defaults when null) + override control
       // M11: Enrich with AllowAdminThemeOverride + AllowedAdminSettingsJson so SettingsProvider
       // can enforce path-level access control during the 4-layer merge.
       const enrichedDefaults = {
         ...prefs,
-        _allowAdminOverride: branding.allowAdminThemeOverride ?? true,
-        _allowedAdminPaths: branding.allowedAdminSettingsJson
-          ? JSON.parse(branding.allowedAdminSettingsJson)
-          : null,
+        _allowAdminOverride: allowAdminThemeOverride ?? true,
+        _allowedAdminPaths: allowedAdminSettingsJson ? JSON.parse(allowedAdminSettingsJson) : null,
         // Gap #10: Include version so SettingsProvider can detect stale admin caches
-        _settingsVersion: branding.settingsVersion ?? 0,
+        _settingsVersion: settingsVersion ?? 0,
       };
       localStorage.setItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, JSON.stringify(enrichedDefaults));
 
       // 3. Apply basic prefs as defaults ONLY when no manual override exists
       const currentTheme = localStorage.getItem("theme");
-      if (!currentTheme && prefs.theme) {
+      if (!currentTheme && typeof prefs.theme === "string" && prefs.theme) {
         setTheme(prefs.theme);
       }
 
       const currentLang = localStorage.getItem(STORAGE_KEYS.LANGUAGE);
-      if (!currentLang && prefs.language) {
+      if (!currentLang && typeof prefs.language === "string" && prefs.language) {
         setLanguage(prefs.language as "en" | "ar");
       }
 
@@ -275,13 +293,21 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
         /* ignore */
       }
 
-      // 4. Signal SettingsProvider to re-merge with the now-populated tenant defaults
-      // This eliminates FOUC — SettingsProvider listens for this event and re-applies the 4-layer merge
+      // 4. Signal SettingsProvider to re-merge with the now-populated tenant defaults & lock metadata
       window.dispatchEvent(new Event("tenant-branding-loaded"));
     } catch {
       /* invalid JSON — skip */
     }
-  }, [dashboardThemeJson, setTheme, setLanguage, setSidebarOpen]);
+  }, [
+    branding,
+    dashboardThemeJson,
+    allowAdminThemeOverride,
+    allowedAdminSettingsJson,
+    settingsVersion,
+    setTheme,
+    setLanguage,
+    setSidebarOpen,
+  ]);
 
   const value: TenantBrandingContextValue = {
     appName,

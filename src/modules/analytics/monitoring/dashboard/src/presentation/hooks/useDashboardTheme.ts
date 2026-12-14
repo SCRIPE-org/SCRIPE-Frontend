@@ -22,6 +22,7 @@ import {
 import { getMyTenantSettingsSnapshot, saveTenantDisplayPrefs } from "@core/services/module-bridges";
 import { useDashboardThemeStore } from "./useDashboardThemeStore";
 import {
+  parseDashboardThemeJson,
   type DashboardThemeConfig,
   type CardRadius,
   type ShadowLevel,
@@ -123,10 +124,17 @@ export function useDashboardTheme() {
   const saveMutation = useMutation({
     mutationFn: async (configToSave: DashboardThemeConfig) => {
       const liveSettings = await getMyTenantSettingsSnapshot();
-      // Merge strictly against live authoritative server prefs without client metadata or browser mirror fallback
+      // Restrict Dashboard Theme writes strictly to visual/layout fields owned by Dashboard Studio
+      // so Branding's theme/language/sidebarCollapsed server values are never clobbered.
+      const {
+        theme: _omitTheme,
+        language: _omitLanguage,
+        sidebarCollapsed: _omitSidebarCollapsed,
+        ...dashboardOwnedPatch
+      } = configToSave;
       const { json } = mergeDashboardThemePrefsJson(
         liveSettings.dashboardThemeJson,
-        configToSave as unknown as Record<string, unknown>,
+        dashboardOwnedPatch as Record<string, unknown>,
       );
       await saveTenantDisplayPrefs(json, liveSettings.rowVersion);
       return json;
@@ -143,8 +151,8 @@ export function useDashboardTheme() {
         (prev) => (prev ? { ...prev, dashboardThemeJson: mergedJson } : prev),
       );
 
-      // Update the shared Zustand store's persistedConfig so it doesn't revert
-      setPersistedConfig(draft);
+      // Update the shared Zustand store's persistedConfig from the merged server result
+      setPersistedConfig(parseDashboardThemeJson(mergedJson));
 
       // Refresh branding & settings caches
       queryClient.removeQueries({ queryKey: ["tenantSettings"], type: "inactive" });

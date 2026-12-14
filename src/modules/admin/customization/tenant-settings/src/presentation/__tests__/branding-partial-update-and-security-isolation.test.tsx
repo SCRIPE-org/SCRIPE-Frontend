@@ -173,7 +173,15 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     expect(persisted.theme).toBe("dark");
   });
 
-  it("preserves live server sibling display/overview keys when saving from useDashboardTheme", async () => {
+  it("preserves live server sibling display/overview keys and Branding prefs when saving from useDashboardTheme", async () => {
+    storageBacking.set(
+      STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
+      JSON.stringify({
+        theme: "light",
+        language: "en",
+        sidebarCollapsed: false,
+      }),
+    );
     mockTenantSettingsRepo.getMySettings.mockResolvedValue({
       kind: "ok",
       value: {
@@ -193,6 +201,10 @@ describe("Branding partial-update preservation and security-policy endpoint isol
       wrapper: createQueryWrapper(client),
     });
 
+    act(() => {
+      result.current.updateNested("layout", "density", "compact");
+    });
+
     await act(async () => {
       result.current.saveDraft();
     });
@@ -207,6 +219,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     expect(sent.language).toBe("ar");
     expect(sent.sidebarCollapsed).toBe(true);
     expect(sent.overviewLayout).toEqual(["activity"]);
+    expect(sent.layout.density).toBe("compact");
   });
 
   it("omits all security-policy fields from branding saves and routes security changes to security-policy endpoint with RowVersion refresh", async () => {
@@ -520,7 +533,8 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     expect(mockSaveTenantDisplayPrefsBridge.mock.calls[0]?.[1]).toBe("rv-live-2");
     expect(dashSent.layoutTemplate).toBe("minimal");
     expect(dashSent.colorTheme).toBe("green");
-    expect(dashSent.theme).toBe("dark");
+    // Dashboard Theme never overwrites live server Branding theme ("light") from localStorage ("dark")
+    expect(dashSent.theme).toBe("light");
     expect(dashSent._allowAdminOverride).toBeUndefined();
     expect(dashSent._allowedAdminPaths).toBeUndefined();
     expect(dashSent._settingsVersion).toBeUndefined();
