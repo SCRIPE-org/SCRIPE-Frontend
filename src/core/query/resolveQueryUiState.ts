@@ -99,14 +99,33 @@ export function resolveQueryUiState<TData = unknown, TError = unknown>(
     input.scopeKey !== undefined &&
     input.dataScopeKey !== undefined &&
     input.scopeKey !== input.dataScopeKey;
-  const isScopeSwitching = Boolean(input.isScopeSwitching || hasExplicitScopeMismatch);
+  const isQueryKeyMismatch =
+    input.queryKey !== undefined &&
+    input.scopeKey !== undefined &&
+    !doesQueryKeyIdentifyScope(input.queryKey, input.scopeKey, input.extractScopeKey);
+  const hasMissingProvenance = Boolean(
+    input.requireScopeProvenance &&
+    input.scopeKey !== undefined &&
+    (input.queryKey === undefined || isQueryKeyMismatch),
+  );
+  const hasScopeMismatch = Boolean(
+    input.isScopeSwitching ||
+    hasExplicitScopeMismatch ||
+    isQueryKeyMismatch ||
+    hasMissingProvenance,
+  );
+  // Keep disabled queries in `idle-disabled` unless a data-level scope switch is active,
+  // while still suppressing out-of-scope errors on `denied` when `queryKey` mismatches.
+  const isScopeSwitching = enabled
+    ? hasScopeMismatch
+    : Boolean(input.isScopeSwitching || hasExplicitScopeMismatch);
   const hasPayload = input.data !== undefined;
   const isEmptyPayload = hasPayload
     ? (input.isEmpty ?? defaultIsQueryPayloadEmpty)(input.data as TData)
     : false;
   const { scopeKey } = input;
   // Suppress observer errors known to belong to another/transitioning scope regardless of precedence.
-  const scopedError = isScopeSwitching ? null : input.error;
+  const scopedError = hasScopeMismatch ? null : input.error;
 
   if (!isContextReady) {
     return buildResolvedState<TData, TError>({
@@ -190,7 +209,7 @@ export function resolveQueryUiState<TData = unknown, TError = unknown>(
     return buildResolvedState<TData, TError>({
       state: "error",
       safeData: undefined,
-      error: input.error,
+      error: scopedError,
       isFetching,
       isOffline,
       scopeKey,
@@ -230,7 +249,7 @@ export function resolveQueryUiState<TData = unknown, TError = unknown>(
       return buildResolvedState<TData, TError>({
         state: "background-refresh",
         safeData: input.data,
-        error: input.error,
+        error: scopedError,
         hasStaleError: input.status === "error",
         isFetching: true,
         isRefetching: true,
@@ -245,11 +264,12 @@ export function resolveQueryUiState<TData = unknown, TError = unknown>(
       return buildResolvedState<TData, TError>({
         state: "ready",
         safeData: input.data,
-        error: input.error,
+        error: scopedError,
         hasStaleError: input.status === "error",
         isRefetching: false,
-        isStale: Boolean(input.isStale) || input.status === "error",
+        isStale: Boolean(input.isStale) || input.status === "error" || isPlaceholderData,
         isOffline,
+        isPlaceholderData,
         scopeKey,
       });
     }

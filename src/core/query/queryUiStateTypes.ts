@@ -63,14 +63,20 @@ export interface UseQueryUiStateOptions<TData = unknown> {
   /** Scope identifier that owns the current `data` payload, when known. */
   dataScopeKey?: string | null;
   /**
-   * Optional TanStack `queryKey` for cache-key provenance checks. When present alongside
-   * `scopeKey`, keys that do not identify `scopeKey` cannot be trusted or unlocked via `dataScopeKey`.
+   * Optional TanStack `queryKey` for cache-key provenance checks. Forward the actual query key
+   * (with a `__scope`/`__tenant` marker, `{ tenantId | scopeKey | tenantScope }` metadata, or
+   * `extractScopeKey`) whenever queries share cache entries across remounts or late writes.
    */
   queryKey?: readonly unknown[];
   /**
    * Optional custom scope extractor paired with `queryKey` (matching `keepPreviousDataWithinScope`).
    */
   extractScopeKey?: (queryKey: readonly unknown[]) => unknown;
+  /**
+   * When `true` alongside a non-`undefined` `scopeKey`, requires `queryKey` provenance to positively
+   * verify scope binding (fencing keyless or unverified observers as `"scope-switch"`).
+   */
+  requireScopeProvenance?: boolean;
   /** Explicit override indicating an active transition between security scopes. */
   isScopeSwitching?: boolean;
   /** Explicit permission/authorization refusal override for the current scope. */

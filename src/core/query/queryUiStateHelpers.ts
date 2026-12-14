@@ -78,18 +78,18 @@ function isCollectionEnvelopeRecord(record: Record<string, unknown>): boolean {
     return false;
   }
 
+  // Detail entities carry an entity `id` or non-envelope domain fields alongside an optional `items` list
+  // (even when carrying nested pagination metadata) and must remain `ready` rather than `confirmed-empty`.
+  if ("id" in record) {
+    return false;
+  }
+
   if (
     "pagination" in record &&
     typeof record.pagination === "object" &&
     record.pagination !== null
   ) {
     return true;
-  }
-
-  // Detail entities carry an entity `id` or non-envelope domain fields alongside an optional `items` list
-  // and must remain `ready` rather than being misclassified as `confirmed-empty`.
-  if ("id" in record) {
-    return false;
   }
 
   const keys = Object.keys(record);
@@ -127,10 +127,13 @@ function findMarkerQueryScope(
   return { found: false };
 }
 
+const SCOPE_METADATA_FIELDS = ["scopeKey", "tenantScope", "tenantId"] as const;
+
 /**
- * Checks whether a TanStack `queryKey` identifies the active security `scopeKey`
- * via explicit markers (`__scope` / `__tenant`), a custom extractor, or non-domain
- * key segments / parameter objects (`scopeKey`, `tenantScope`, `tenantId`).
+ * Checks whether a TanStack `queryKey` explicitly identifies `scopeKey` via a custom
+ * extractor, explicit `__scope` / `__tenant` markers, or parameter-object scope metadata
+ * (`scopeKey`, `tenantScope`, `tenantId`) with zero conflicting scope declarations.
+ * Rejects coincidental bare positional strings to prevent shared resource/filter collisions.
  */
 export function doesQueryKeyIdentifyScope(
   queryKey: readonly unknown[],
@@ -150,27 +153,22 @@ export function doesQueryKeyIdentifyScope(
     return Object.is(marker.value, scopeKey);
   }
 
-  if (scopeKey === null) {
-    return false;
-  }
-
-  return queryKey.some((segment, index) => {
-    if (index === 0) {
-      return false;
-    }
-    if (Object.is(segment, scopeKey)) {
-      return true;
-    }
+  let matchedMetadata = false;
+  for (const segment of queryKey) {
     if (typeof segment === "object" && segment !== null && !Array.isArray(segment)) {
       const rec = segment as Record<string, unknown>;
-      return (
-        Object.is(rec.scopeKey, scopeKey) ||
-        Object.is(rec.tenantScope, scopeKey) ||
-        Object.is(rec.tenantId, scopeKey)
-      );
+      for (const field of SCOPE_METADATA_FIELDS) {
+        if (field in rec && rec[field] !== undefined) {
+          if (!Object.is(rec[field], scopeKey)) {
+            return false;
+          }
+          matchedMetadata = true;
+        }
+      }
     }
-    return false;
-  });
+  }
+
+  return matchedMetadata;
 }
 
 /**
@@ -208,103 +206,4 @@ export function keepPreviousDataWithinScope<TData, TScope = string | null>(
 
     return Object.is(previousScope, currentScopeKey) ? previousData : undefined;
   };
-}
-
-const MAX_EQUIVALENCE_DEPTH = 12;
-
-function areSetsEquivalent(
-  left: Set<unknown>,
-  right: Set<unknown>,
-  depth: number,
-  seen: WeakMap<object, WeakSet<object>>,
-): boolean {
-  if (left.size !== right.size) return false;
-  const remaining = Array.from(right);
-  for (const item of left) {
-    const idx = remaining.findIndex((c) => areQueryValuesEquivalent(item, c, depth + 1, seen));
-    if (idx === -1) return false;
-    remaining.splice(idx, 1);
-  }
-  return true;
-}
-
-function areMapsEquivalent(
-  left: Map<unknown, unknown>,
-  right: Map<unknown, unknown>,
-  depth: number,
-  seen: WeakMap<object, WeakSet<object>>,
-): boolean {
-  if (left.size !== right.size) return false;
-  for (const [key, val] of left.entries()) {
-    if (!right.has(key) || !areQueryValuesEquivalent(val, right.get(key), depth + 1, seen)) {
-      return false;
-    }
-  }
-  return true;
-}
-
-/**
- * Bounded, cycle-safe equivalence check distinguishing genuine same-scope payload changes
- * from freshly allocated inline mock literals (preventing render loops when timestamps are absent).
- */
-export function areQueryValuesEquivalent(
-  left: unknown,
-  right: unknown,
-  depth = 0,
-  seen: WeakMap<object, WeakSet<object>> = new WeakMap(),
-): boolean {
-  if (Object.is(left, right)) return true;
-  if (left === null || right === null || typeof left !== "object" || typeof right !== "object") {
-    return false;
-  }
-  if (depth >= MAX_EQUIVALENCE_DEPTH) return false;
-
-  let visitedRight = seen.get(left);
-  if (visitedRight?.has(right)) return true;
-  if (!visitedRight) {
-    visitedRight = new WeakSet<object>();
-    seen.set(left, visitedRight);
-  }
-  visitedRight.add(right);
-
-  if (left instanceof Date || right instanceof Date) {
-    return (
-      left instanceof Date && right instanceof Date && Object.is(left.getTime(), right.getTime())
-    );
-  }
-  if (Array.isArray(left) || Array.isArray(right)) {
-    return (
-      Array.isArray(left) &&
-      Array.isArray(right) &&
-      left.length === right.length &&
-      left.every((item, idx) => areQueryValuesEquivalent(item, right[idx], depth + 1, seen))
-    );
-  }
-  if (left instanceof Map || right instanceof Map) {
-    return (
-      left instanceof Map && right instanceof Map && areMapsEquivalent(left, right, depth, seen)
-    );
-  }
-  if (left instanceof Set || right instanceof Set) {
-    return (
-      left instanceof Set && right instanceof Set && areSetsEquivalent(left, right, depth, seen)
-    );
-  }
-  if (left instanceof Error || right instanceof Error) {
-    if (!(left instanceof Error) || !(right instanceof Error)) return false;
-    if (left.name !== right.name || left.message !== right.message) return false;
-  }
-
-  const leftRec = left as Record<string, unknown>;
-  const rightRec = right as Record<string, unknown>;
-  const leftKeys = Object.keys(leftRec);
-  const rightKeys = Object.keys(rightRec);
-  return (
-    leftKeys.length === rightKeys.length &&
-    leftKeys.every(
-      (key) =>
-        Object.prototype.hasOwnProperty.call(rightRec, key) &&
-        areQueryValuesEquivalent(leftRec[key], rightRec[key], depth + 1, seen),
-    )
-  );
 }
