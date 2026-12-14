@@ -83,14 +83,17 @@ export function useDataExchangeToolbarViewModel({
 
     async function loadDescriptor() {
       try {
-        // Consult cached tenant entity catalog first to eliminate catalog-unbacked 404s
-        const entities = await repo.listEntities(controller.signal);
+        // Consult cached tenant entity catalog first (quota counts omitted until Studio/Export opens)
+        const entities = await repo.listEntities(controller.signal, { includeQuotas: false });
         if (cancelled) return;
 
-        const exists = (entities ?? []).some(
+        const matchedEntry = (entities ?? []).find(
           (e) => e.entityKey.toLowerCase() === requestedEntityKey.toLowerCase(),
         );
-        if (!exists) {
+        if (
+          !matchedEntry ||
+          (matchedEntry.canImport === false && matchedEntry.canExport === false)
+        ) {
           setDescriptorEntry(null);
           return;
         }
