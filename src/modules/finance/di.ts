@@ -32,6 +32,9 @@ import type { IGeneralLedgerRepository } from "./ledger/src/domain/interfaces/IG
 import { TrialBalanceService } from "./trial-balance/src/data/services/TrialBalanceService";
 import { TrialBalanceRepository } from "./trial-balance/src/data/repositories/TrialBalanceRepository";
 import type { ITrialBalanceRepository } from "./trial-balance/src/domain/interfaces/ITrialBalanceRepository";
+import { ExpenseService } from "./expenses/src/data/services/ExpenseService";
+import { ExpenseRepository } from "./expenses/src/data/repositories/ExpenseRepository";
+import type { IExpenseRepository } from "./expenses/src/domain/interfaces/IExpenseRepository";
 import type {
   IFinanceScopeLookupRepository,
   IFinanceScopeLookupService,
@@ -72,6 +75,7 @@ export interface FinanceContainer {
   journalEntryRepository: IJournalEntryRepository;
   generalLedgerRepository: IGeneralLedgerRepository;
   trialBalanceRepository: ITrialBalanceRepository;
+  expenseRepository: IExpenseRepository;
   financeRepository: IFinanceRepository;
   scopeLookupRepository: IFinanceScopeLookupRepository;
 }
@@ -100,6 +104,7 @@ export function getFinanceContainer(): FinanceContainer {
     journalEntryRepository: new JournalEntryRepository(new JournalEntryService(financeApi, orgApi)),
     generalLedgerRepository: new GeneralLedgerRepository(new GeneralLedgerService(financeApi)),
     trialBalanceRepository: new TrialBalanceRepository(new TrialBalanceService(financeApi)),
+    expenseRepository: new ExpenseRepository(new ExpenseService(financeApi, orgApi)),
     financeRepository: new FinanceRepository(financeService),
     scopeLookupRepository: new FinanceScopeLookupRepository(scopeService),
   };

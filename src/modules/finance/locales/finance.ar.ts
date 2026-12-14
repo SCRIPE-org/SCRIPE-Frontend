@@ -10,6 +10,7 @@ export const ar = {
       journals: "القيود المحاسبية",
       ledger: "دفتر الأستاذ العام",
       trialBalance: "ميزان المراجعة",
+      expenses: "المصروفات",
       catalogPricing: "الكتالوج والتسعير",
       venueMoney: "مالية المنشآت",
     },

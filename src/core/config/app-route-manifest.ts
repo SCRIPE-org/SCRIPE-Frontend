@@ -294,6 +294,48 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
     menuRouteKey: "/finance/trial-balance",
     requiresTenantContext: true,
   },
+  {
+    pattern: "/finance/expenses",
+    binding: "menu_bound",
+    menuRouteKey: "/finance/expenses",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/finance/expenses/directory",
+    binding: "menu_bound",
+    menuRouteKey: "/finance/expenses",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/finance/expenses/new",
+    binding: "menu_bound",
+    menuRouteKey: "/finance/expenses",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/finance/expenses/categories",
+    binding: "menu_bound",
+    menuRouteKey: "/finance/expenses",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/finance/expenses/reports",
+    binding: "menu_bound",
+    menuRouteKey: "/finance/expenses",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/finance/expenses/[id]",
+    binding: "menu_bound",
+    menuRouteKey: "/finance/expenses",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/finance/expenses/[id]/edit",
+    binding: "menu_bound",
+    menuRouteKey: "/finance/expenses",
+    requiresTenantContext: true,
+  },
 
   // Compliance
   { pattern: "/compliance", binding: "menu_bound", menuRouteKey: "/compliance" },
