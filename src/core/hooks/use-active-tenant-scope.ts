@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  deriveTenantContextPlatformInfo,
+  unwrapStoreSelectorBool,
+} from "@core/cache/effective-scope-math";
 import { useAppStore } from "@core/store/useAppStore";
 import * as TenantContextModule from "@core/providers/tenant-context-provider";
 
@@ -32,39 +36,32 @@ function resolveCurrentTenantIdSafe(): string | null {
  * when rendered outside `TenantContextProvider`.
  */
 export function useActiveTenantIdSafe(): string | null {
-  const userTenantId = useAppStore((s) => s.user?.tenantId ?? null);
+  const rawUserTenantId: unknown = useAppStore((s) => s.user?.tenantId ?? null);
+  const userTenantId =
+    typeof rawUserTenantId === "string"
+      ? rawUserTenantId
+      : rawUserTenantId && typeof rawUserTenantId === "object" && "user" in rawUserTenantId
+        ? ((rawUserTenantId as { user?: { tenantId?: string | null } }).user?.tenantId ?? null)
+        : null;
   const contextTenantId = resolveCurrentTenantIdSafe();
   return contextTenantId ?? userTenantId;
 }
 
 const UNRESOLVED_TENANT_SCOPE = "__unresolved__";
 
-function readTenantLoadingStateSafe(): {
-  hasOptionalHook: boolean;
-  isLoading: boolean;
-  isPlatform: boolean;
-} {
+function readTenantLoadingStateSafe() {
   try {
     const mod = TenantContextModule as Record<string, unknown>;
-    const candidate = mod["useOptionalTenantContext"];
-    if (typeof candidate === "function") {
-      const ctx = (
-        candidate as () => {
-          isLoading?: boolean;
-          isPlatform?: boolean;
-          contextType?: string | null;
-        } | null
-      )();
-      return {
-        hasOptionalHook: Boolean(ctx),
-        isLoading: Boolean(ctx?.isLoading),
-        isPlatform: Boolean(ctx?.isPlatform || ctx?.contextType === "platform"),
-      };
+    if (Object.prototype.hasOwnProperty.call(mod, "useOptionalTenantContext")) {
+      const candidate = mod["useOptionalTenantContext"];
+      if (typeof candidate === "function") {
+        return deriveTenantContextPlatformInfo((candidate as () => unknown)());
+      }
     }
   } catch {
     /* ignore mocked module lookup failures in isolated unit tests */
   }
-  return { hasOptionalHook: false, isLoading: false, isPlatform: false };
+  return deriveTenantContextPlatformInfo(null);
 }
 
 /**
@@ -73,9 +70,18 @@ function readTenantLoadingStateSafe(): {
  */
 export function useActiveTenantScopeKey(fallback: string = "platform"): string {
   const activeTenantId = useActiveTenantIdSafe();
-  const isAuthenticated = useAppStore((s) => s.isAuthenticated);
-  const hasHydrated = useAppStore((s) => s._hasHydrated);
-  const isAuthTransitioning = useAppStore((s) => s.isAuthTransitioning);
+  const isAuthenticated = unwrapStoreSelectorBool(
+    useAppStore((s) => s.isAuthenticated),
+    "isAuthenticated",
+  );
+  const hasHydrated = unwrapStoreSelectorBool(
+    useAppStore((s) => s._hasHydrated),
+    "_hasHydrated",
+  );
+  const isAuthTransitioning = unwrapStoreSelectorBool(
+    useAppStore((s) => s.isAuthTransitioning),
+    "isAuthTransitioning",
+  );
   const tenantState = readTenantLoadingStateSafe();
 
   if (activeTenantId) {

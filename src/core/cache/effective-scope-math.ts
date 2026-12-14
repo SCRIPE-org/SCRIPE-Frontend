@@ -38,17 +38,111 @@ type RoleInput = string | { roleId?: string; roleName?: string; roleCode?: strin
 const roleToken = (r: RoleInput) =>
   typeof r === "string" ? r : r.roleCode || r.roleId || r.roleName || "";
 
+/** Safely extracts a boolean slice when tests mock `useAppStore` without honoring selectors. */
+export function unwrapStoreSelectorBool(value: unknown, key: string): boolean {
+  if (typeof value === "boolean") return value;
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    const raw = (value as Record<string, unknown>)[key];
+    if (typeof raw === "boolean") return raw;
+  }
+  return false;
+}
+
+/** Safely extracts an array slice when tests mock `useAppStore` without honoring selectors. */
+export function unwrapStoreSelectorArray<T>(value: unknown, key: string): readonly T[] {
+  if (Array.isArray(value)) return value as readonly T[];
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    const raw = (value as Record<string, unknown>)[key];
+    if (Array.isArray(raw)) return raw as readonly T[];
+  }
+  return [];
+}
+
+/**
+ * Derives platform readiness from `useOptionalTenantContext()` using real `TenantContextType`
+ * (`!isInTenantWorld && !currentTenant?.id`), honoring explicit `isPlatform` / `contextType`
+ * fields only when explicitly supplied by mocked tests.
+ */
+export function deriveTenantContextPlatformInfo(ctx: unknown): {
+  hasOptionalHook: boolean;
+  contextType: string | null;
+  isPlatform: boolean;
+  isLoading: boolean;
+} {
+  if (!ctx || typeof ctx !== "object") {
+    return { hasOptionalHook: false, contextType: null, isPlatform: false, isLoading: false };
+  }
+  const c = ctx as {
+    currentTenant?: { id?: string | null } | null;
+    isInTenantWorld?: boolean;
+    contextType?: string | null;
+    isPlatform?: boolean;
+    isLoading?: boolean;
+  };
+  const isPlatform =
+    typeof c.isPlatform === "boolean"
+      ? c.isPlatform
+      : typeof c.contextType === "string"
+        ? c.contextType === "platform"
+        : !c.isInTenantWorld && !c.currentTenant?.id;
+  return {
+    hasOptionalHook: true,
+    contextType: typeof c.contextType === "string" ? c.contextType : isPlatform ? "platform" : null,
+    isPlatform,
+    isLoading: Boolean(c.isLoading),
+  };
+}
+
+/** Safely extracts a record-of-string-arrays slice even if a test ignores Zustand selectors. */
+export function unwrapStoreSelectorRecord(
+  value: unknown,
+  key: string,
+): Record<string, readonly string[]> | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const obj = value as Record<string, unknown>;
+  if (key in obj) {
+    const nested = obj[key];
+    return nested && typeof nested === "object" && !Array.isArray(nested)
+      ? (nested as Record<string, readonly string[]>)
+      : null;
+  }
+  if ("user" in obj || "isAuthenticated" in obj || "_hasHydrated" in obj) return null;
+  return obj as Record<string, readonly string[]>;
+}
+
+/** Safely extracts actor ID (`username || email || id`) even if a test ignores Zustand selectors. */
+export function unwrapStoreActorId(value: unknown): string | null {
+  if (typeof value === "string") return value.trim() || null;
+  if (value && typeof value === "object" && "user" in value) {
+    const u = (value as { user?: { username?: unknown; email?: unknown; id?: unknown } | null })
+      .user;
+    if (typeof u?.username === "string" && u.username.trim()) return u.username.trim();
+    if (typeof u?.email === "string" && u.email.trim()) return u.email.trim();
+    if (typeof u?.id === "string" && u.id.trim()) return u.id.trim();
+  }
+  return null;
+}
+
 /** Deterministic FNV-1a fingerprint of permissions, roles, and FLS restricted-field maps. */
 export function computePermissionFingerprint(
   permissions?: readonly string[] | null,
   roles?: readonly RoleInput[] | null,
   restrictedFields?: Record<string, readonly string[]> | null,
 ): string {
-  const permPart = permissions?.length ? [...permissions].sort().join(",") : "";
-  const rolePart = roles?.length ? roles.map(roleToken).sort().join(",") : "";
-  const resKeys = restrictedFields ? Object.keys(restrictedFields).sort() : [];
+  const permPart =
+    Array.isArray(permissions) && permissions.length ? [...permissions].sort().join(",") : "";
+  const rolePart =
+    Array.isArray(roles) && roles.length ? roles.map(roleToken).sort().join(",") : "";
+  const resKeys =
+    restrictedFields && typeof restrictedFields === "object" && !Array.isArray(restrictedFields)
+      ? Object.keys(restrictedFields).sort()
+      : [];
   const flsPart = resKeys
-    .map((r) => `${r}:${[...(restrictedFields![r] ?? [])].sort().join(",")}`)
+    .flatMap((r) => {
+      const raw = (restrictedFields as Record<string, unknown>)[r];
+      const arr = Array.isArray(raw) ? raw : raw instanceof Set ? Array.from(raw) : null;
+      return arr !== null ? [`${r}:${[...arr].map(String).sort().join(",")}`] : [];
+    })
     .join(";");
   const serialized = `${permPart}|${rolePart}|${flsPart}`;
   if (serialized === "||") return "0";

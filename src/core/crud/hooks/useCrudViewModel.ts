@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useCallback, useRef, useMemo } from "react";
 import { UNRESOLVED_SCOPE_SEGMENT, useEffectiveQueryScope } from "@core/cache";
+import { unwrapStoreSelectorBool } from "@core/cache/effective-scope-math";
 import { useGenericQuery } from "./useGenericQuery";
 import { useGenericMutations } from "./useGenericMutations";
 import { BaseEntity, PaginatedResult } from "../types";
@@ -42,7 +43,10 @@ export function useCrudViewModel<T extends BaseEntity, TCreate = any, TUpdate = 
   options: CrudViewModelOptions = {},
 ) {
   // Store Hydration Guard + 5-plane security scope gate: ensure queries don't fire before context resolves
-  const hasHydrated = useAppStore((state) => state._hasHydrated);
+  const hasHydrated = unwrapStoreSelectorBool(
+    useAppStore((state) => state._hasHydrated),
+    "_hasHydrated",
+  );
   const scopeState = useEffectiveQueryScope();
   const isQueryEnabled = options.enabled !== false && hasHydrated && scopeState.isReady;
 

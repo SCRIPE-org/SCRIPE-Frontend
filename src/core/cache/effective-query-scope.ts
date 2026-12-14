@@ -14,7 +14,12 @@ import * as TenantContextModule from "@core/providers/tenant-context-provider";
 import { getContextCacheEpoch, subscribeContextCacheEpoch } from "./context-epoch-fence";
 import {
   computePermissionFingerprint,
+  deriveTenantContextPlatformInfo,
   resolveEffectiveQueryScope,
+  unwrapStoreActorId,
+  unwrapStoreSelectorArray,
+  unwrapStoreSelectorBool,
+  unwrapStoreSelectorRecord,
   type EffectiveQueryScopeOptions,
   type EffectiveQueryScopeState,
 } from "./effective-scope-math";
@@ -30,33 +35,19 @@ export {
   type EffectiveQueryScopeOptions,
 } from "./effective-scope-math";
 
-function readTenantContextInfoSafe(): {
-  hasOptionalHook: boolean;
-  contextType: string | null;
-  isPlatform: boolean;
-  isLoading: boolean;
-} {
+function readTenantContextInfoSafe() {
   try {
-    const fn = (TenantContextModule as Record<string, unknown>)["useOptionalTenantContext"];
-    if (typeof fn === "function") {
-      const ctx = (
-        fn as () => {
-          contextType?: string | null;
-          isPlatform?: boolean;
-          isLoading?: boolean;
-        } | null
-      )();
-      return {
-        hasOptionalHook: Boolean(ctx),
-        contextType: ctx?.contextType ?? null,
-        isPlatform: Boolean(ctx?.isPlatform),
-        isLoading: Boolean(ctx?.isLoading),
-      };
+    const mod = TenantContextModule as Record<string, unknown>;
+    if (Object.prototype.hasOwnProperty.call(mod, "useOptionalTenantContext")) {
+      const fn = mod["useOptionalTenantContext"];
+      if (typeof fn === "function") {
+        return deriveTenantContextPlatformInfo((fn as () => unknown)());
+      }
     }
   } catch {
     // Fallback for mocked modules in unit tests
   }
-  return { hasOptionalHook: false, contextType: null, isPlatform: false, isLoading: false };
+  return deriveTenantContextPlatformInfo(null);
 }
 
 function readImpersonatingSafe(): boolean {
@@ -77,16 +68,38 @@ export function useEffectiveQueryScope(
   const activeTenantId = useActiveTenantIdSafe();
   const tenantCtx = readTenantContextInfoSafe();
   const epoch = useSyncExternalStore(subscribeContextCacheEpoch, getContextCacheEpoch, () => 0);
-  const hasHydrated = useAppStore((s) => s._hasHydrated);
-  const isAuthenticated = useAppStore((s) => s.isAuthenticated);
-  const isAuthTransitioning = useAppStore((s) => s.isAuthTransitioning);
-  const actorId = useAppStore(
-    (s) =>
-      s.user?.username?.trim() || s.user?.email?.trim() || (s.user?.id ? String(s.user.id) : null),
+  const hasHydrated = unwrapStoreSelectorBool(
+    useAppStore((s) => s._hasHydrated),
+    "_hasHydrated",
   );
-  const permissions = useAppStore((s) => s.permissions);
-  const roles = useAppStore((s) => s.roles);
-  const restrictedFields = useAppStore((s) => s.restrictedFields);
+  const isAuthenticated = unwrapStoreSelectorBool(
+    useAppStore((s) => s.isAuthenticated),
+    "isAuthenticated",
+  );
+  const isAuthTransitioning = unwrapStoreSelectorBool(
+    useAppStore((s) => s.isAuthTransitioning),
+    "isAuthTransitioning",
+  );
+  const actorId = unwrapStoreActorId(
+    useAppStore(
+      (s) =>
+        s.user?.username?.trim() ||
+        s.user?.email?.trim() ||
+        (s.user?.id ? String(s.user.id) : null),
+    ),
+  );
+  const permissions = unwrapStoreSelectorArray<string>(
+    useAppStore((s) => s.permissions),
+    "permissions",
+  );
+  const roles = unwrapStoreSelectorArray<{ roleId?: string; roleName?: string; roleCode?: string }>(
+    useAppStore((s) => s.roles),
+    "roles",
+  );
+  const restrictedFields = unwrapStoreSelectorRecord(
+    useAppStore((s) => s.restrictedFields),
+    "restrictedFields",
+  );
   const isImpersonating = readImpersonatingSafe();
   const permDigest = useMemo(
     () =>

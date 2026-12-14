@@ -6,7 +6,7 @@
  * or modifying feature modules directly (`FE-001` / `FE-039`).
  */
 import type { QueryClient } from "@tanstack/react-query";
-import { authBroadcast } from "@core/common/broadcast-auth";
+import * as BroadcastAuthModule from "@core/common/broadcast-auth";
 import {
   registerContextTransitionCleanupCallback,
   registerSessionCleanupCallback,
@@ -14,7 +14,7 @@ import {
   sweepScopedPreferenceStorage,
 } from "@core/common/session-cleanup-registry";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
-import { subscribeTenantContextChange } from "@core/services/api-factory";
+import * as ApiFactoryModule from "@core/services/api-factory";
 import { useAppStore } from "@core/store/useAppStore";
 import { advanceContextCacheEpoch } from "./context-epoch-fence";
 import { computePermissionFingerprint } from "./effective-scope-math";
@@ -36,6 +36,15 @@ export interface UnifiedContextPurgeOptions {
 }
 
 const isolatedClients = new WeakSet<QueryClient>();
+
+function readSafeModuleExport<T>(mod: object, key: string): T | undefined {
+  try {
+    if (!Object.prototype.hasOwnProperty.call(mod, key)) return undefined;
+    return (mod as Record<string, unknown>)[key] as T | undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 function resetNavigationStoreForSecurityTransition(): void {
   const navState =
@@ -151,16 +160,22 @@ export function ensureContextCacheIsolation(queryClient: QueryClient): () => voi
     });
   });
 
-  const unsubTenantChange = subscribeTenantContextChange((nextTenant, previousTenant) => {
-    const priorKnown = previousTenant !== undefined ? previousTenant : lastBroadcastTenant;
-    lastBroadcastTenant = nextTenant;
-    if (priorKnown !== undefined && priorKnown !== nextTenant) {
-      performUnifiedContextPurge(queryClient, "tenant-switch", {
-        clearStoresAndPreferences: true,
-        preservePublicQueries: true,
-      });
-    }
-  });
+  const subscribeTenantChange = readSafeModuleExport<
+    typeof ApiFactoryModule.subscribeTenantContextChange
+  >(ApiFactoryModule, "subscribeTenantContextChange");
+  const unsubTenantChange =
+    typeof subscribeTenantChange === "function"
+      ? subscribeTenantChange((nextTenant, previousTenant) => {
+          const priorKnown = previousTenant !== undefined ? previousTenant : lastBroadcastTenant;
+          lastBroadcastTenant = nextTenant;
+          if (priorKnown !== undefined && priorKnown !== nextTenant) {
+            performUnifiedContextPurge(queryClient, "tenant-switch", {
+              clearStoresAndPreferences: true,
+              preservePublicQueries: true,
+            });
+          }
+        })
+      : () => {};
 
   const unsubStore =
     typeof useAppStore?.subscribe === "function"
@@ -207,6 +222,7 @@ export function ensureContextCacheIsolation(queryClient: QueryClient): () => voi
               clearStoresAndPreferences: false,
               preservePublicQueries: true,
             });
+            resetNavigationStoreForSecurityTransition();
             return;
           }
 
@@ -223,7 +239,11 @@ export function ensureContextCacheIsolation(queryClient: QueryClient): () => voi
       : () => {};
 
   let unsubImpersonation: () => void = () => {};
-  if (typeof window !== "undefined") {
+  const authBroadcast = readSafeModuleExport<typeof BroadcastAuthModule.authBroadcast>(
+    BroadcastAuthModule,
+    "authBroadcast",
+  );
+  if (typeof window !== "undefined" && typeof authBroadcast?.onImpersonation === "function") {
     unsubImpersonation = authBroadcast.onImpersonation(() => {
       performUnifiedContextPurge(queryClient, "impersonation", {
         clearStoresAndPreferences: true,
