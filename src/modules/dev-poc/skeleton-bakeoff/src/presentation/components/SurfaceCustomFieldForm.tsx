@@ -95,7 +95,9 @@ export function SurfaceCustomFieldForm({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label>{pickFixtureText("Package Tier", "فئة الباقة", language)}</Label>
+                  <Label htmlFor="poc-package-tier">
+                    {pickFixtureText("Package Tier", "فئة الباقة", language)}
+                  </Label>
                   {isLoading ? (
                     <BakeoffSkeleton
                       contender={contender}
@@ -105,8 +107,8 @@ export function SurfaceCustomFieldForm({
                       className="w-full"
                     />
                   ) : (
-                    <Select defaultValue="enterprise">
-                      <SelectTrigger>
+                    <Select dir={direction} defaultValue="enterprise">
+                      <SelectTrigger id="poc-package-tier">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

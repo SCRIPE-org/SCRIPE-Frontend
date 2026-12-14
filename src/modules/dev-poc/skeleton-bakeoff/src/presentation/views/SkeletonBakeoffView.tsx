@@ -155,6 +155,7 @@ export function SkeletonBakeoffView({ initial }: SkeletonBakeoffViewProps) {
               reducedMotion={vm.reducedMotion}
               drawerOpen={vm.drawerOpen}
               onDrawerOpenChange={vm.setDrawerOpen}
+              themeOverride={vm.themeOverride}
               onRetry={vm.simulateLoadTransition}
               tb={vm.tb}
             />

@@ -22,6 +22,7 @@ export interface SurfaceDetailSheetPanelProps {
   reducedMotion: boolean;
   drawerOpen: boolean;
   onDrawerOpenChange: (open: boolean) => void;
+  themeOverride?: "light" | "dark" | null;
   onRetry: () => void;
   tb: (key: string) => string;
 }
@@ -38,11 +39,13 @@ export function SurfaceDetailSheetPanel({
   reducedMotion,
   drawerOpen,
   onDrawerOpenChange,
+  themeOverride = null,
   onRetry,
   tb,
 }: SurfaceDetailSheetPanelProps) {
   const isLoading = state === "initial_loading";
   const [activeTab, setActiveTab] = React.useState("overview");
+  const openDrawerButtonRef = React.useRef<HTMLButtonElement | null>(null);
 
   const timelineItems: readonly LifecycleTimelineItem[] = [
     {
@@ -217,6 +220,7 @@ export function SurfaceDetailSheetPanel({
           </p>
         </div>
         <Button
+          ref={openDrawerButtonRef}
           type="button"
           size="sm"
           variant="outline"
@@ -251,13 +255,16 @@ export function SurfaceDetailSheetPanel({
       <DetailSheetDrawerPreview
         open={drawerOpen}
         onOpenChange={onDrawerOpenChange}
+        openerRef={openDrawerButtonRef}
         activeTab={activeTab}
         onActiveTabChange={setActiveTab}
         contender={contender}
-        isLoading={isLoading}
+        state={state}
         direction={direction}
         language={language}
         reducedMotion={reducedMotion}
+        themeOverride={themeOverride}
+        onRetry={onRetry}
         timelineItems={timelineItems}
         tb={tb}
       />

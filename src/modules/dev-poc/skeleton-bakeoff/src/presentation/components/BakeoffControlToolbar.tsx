@@ -148,11 +148,15 @@ export function BakeoffControlToolbar({
 
         <div className="grid grid-cols-1 gap-3 border-t border-nx-line pt-3 sm:grid-cols-3">
           <div className="space-y-1">
-            <span className="text-xs font-medium text-nx-ink-2">
+            <span id="poc-surface-label" className="text-xs font-medium text-nx-ink-2">
               {tb("skeletonBakeoff.controls.surfaceLabel")}
             </span>
-            <Select value={surface} onValueChange={(v) => onSurfaceChange(v as BakeoffSurfaceId)}>
-              <SelectTrigger data-testid="surface-select">
+            <Select
+              dir={direction}
+              value={surface}
+              onValueChange={(v) => onSurfaceChange(v as BakeoffSurfaceId)}
+            >
+              <SelectTrigger data-testid="surface-select" aria-labelledby="poc-surface-label">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -166,14 +170,15 @@ export function BakeoffControlToolbar({
           </div>
 
           <div className="space-y-1">
-            <span className="text-xs font-medium text-nx-ink-2">
+            <span id="poc-state-label" className="text-xs font-medium text-nx-ink-2">
               {tb("skeletonBakeoff.controls.stateLabel")}
             </span>
             <Select
+              dir={direction}
               value={lifecycleState}
               onValueChange={(v) => onLifecycleStateChange(v as BakeoffLifecycleState)}
             >
-              <SelectTrigger data-testid="state-select">
+              <SelectTrigger data-testid="state-select" aria-labelledby="poc-state-label">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -187,11 +192,15 @@ export function BakeoffControlToolbar({
           </div>
 
           <div className="space-y-1">
-            <span className="text-xs font-medium text-nx-ink-2">
+            <span id="poc-density-label" className="text-xs font-medium text-nx-ink-2">
               {tb("skeletonBakeoff.controls.densityLabel")}
             </span>
-            <Select value={density} onValueChange={(v) => onDensityChange(v as BakeoffDensity)}>
-              <SelectTrigger data-testid="density-select">
+            <Select
+              dir={direction}
+              value={density}
+              onValueChange={(v) => onDensityChange(v as BakeoffDensity)}
+            >
+              <SelectTrigger data-testid="density-select" aria-labelledby="poc-density-label">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

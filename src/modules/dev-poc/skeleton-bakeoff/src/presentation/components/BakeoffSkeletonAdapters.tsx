@@ -189,12 +189,17 @@ export function BakeoffSkeleton({
 
   // Candidate C: react-loading-skeleton@3.5.0 faithful pattern (aria-live per span + <br> line stacks)
   const countCeil = Math.max(1, shape === "text" ? lines : 1);
+  const hasFullHeight = countCeil === 1 && /\bh-full\b/.test(className ?? "");
   return (
     <span
       data-poc-skeleton="c-root"
       aria-live="polite"
       aria-busy={reducedMotion ? false : true}
-      className={cn("inline-block w-full", shape === "circle" && "w-auto")}
+      className={cn(
+        "inline-block w-full",
+        shape === "circle" && "w-auto",
+        hasFullHeight && "block h-full",
+      )}
     >
       {Array.from({ length: countCeil }, (_, index) => {
         const isLast = countCeil > 1 && index === countCeil - 1;
