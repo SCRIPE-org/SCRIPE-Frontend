@@ -157,7 +157,7 @@ export function computeNextScopeTracker(
       nextTracker: {
         ...prev,
         activeScopeKey: snap.scopeKey,
-        sawUnsettledInActiveScope: true,
+        sawUnsettledInActiveScope: false,
       },
       switching: false,
       dataScopeKey: undefined,
@@ -168,13 +168,11 @@ export function computeNextScopeTracker(
   const sameDataRefAndTimestamp =
     snap.data !== undefined &&
     Object.is(snap.data, prev.settledData) &&
-    dataTs !== undefined &&
     dataTs === prev.settledDataUpdatedAt;
   const sameErrorRefAndTimestamp =
     snap.status === "error" &&
     snap.error !== null &&
     Object.is(snap.error, prev.settledError) &&
-    errorTs !== undefined &&
     errorTs === prev.settledErrorUpdatedAt;
   const observedPendingInNewScope = !activeScopeChanged && prev.sawUnsettledInActiveScope;
   const looksLikeLeakedPreviousCache =

@@ -117,7 +117,7 @@ export interface ResolvedQueryUiState<TData = unknown, TError = unknown> {
   readonly isEmpty: boolean;
   /** True when an underlying network fetch is actively in progress. */
   readonly isFetching: boolean;
-  /** True when background refreshing or holding stale data during a refresh error. */
+  /** True when previously settled same-scope data is visible while a refetch is actively in progress. */
   readonly isRefetching: boolean;
   /** True when data is stale, cached offline, or backed by a refresh error. */
   readonly isStale: boolean;

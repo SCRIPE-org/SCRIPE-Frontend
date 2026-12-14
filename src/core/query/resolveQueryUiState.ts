@@ -100,22 +100,22 @@ export function resolveQueryUiState<TData = unknown, TError = unknown>(
     : false;
   const { scopeKey } = input;
 
-  if (input.isDenied || (!isScopeSwitching && isQueryForbiddenError(input.error))) {
-    return buildResolvedState<TData, TError>({
-      state: "denied",
-      safeData: undefined,
-      error: input.error,
-      isFetching,
-      isOffline,
-      scopeKey,
-    });
-  }
-
   if (!isContextReady) {
     return buildResolvedState<TData, TError>({
       state: "waiting-context",
       safeData: undefined,
       error: null,
+      isOffline,
+      scopeKey,
+    });
+  }
+
+  if (input.isDenied) {
+    return buildResolvedState<TData, TError>({
+      state: "denied",
+      safeData: undefined,
+      error: input.error,
+      isFetching,
       isOffline,
       scopeKey,
     });
@@ -137,6 +137,17 @@ export function resolveQueryUiState<TData = unknown, TError = unknown>(
       state: "idle-disabled",
       safeData: undefined,
       error: null,
+      isOffline,
+      scopeKey,
+    });
+  }
+
+  if (isQueryForbiddenError(input.error)) {
+    return buildResolvedState<TData, TError>({
+      state: "denied",
+      safeData: undefined,
+      error: input.error,
+      isFetching,
       isOffline,
       scopeKey,
     });
@@ -228,7 +239,7 @@ export function resolveQueryUiState<TData = unknown, TError = unknown>(
         safeData: input.data,
         error: input.error,
         hasStaleError: input.status === "error",
-        isRefetching: input.status === "error",
+        isRefetching: false,
         isStale: Boolean(input.isStale) || input.status === "error",
         isOffline,
         scopeKey,
