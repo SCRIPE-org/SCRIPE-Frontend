@@ -31,18 +31,13 @@ export interface LoadingRegionProps {
 }
 
 /**
- * Single ARIA owner boundary (`role="status"`, `aria-busy="true"`) around a loading surface.
+ * Single ARIA owner boundary keeping a persistent `<output>` status live region child
+ * while toggling `aria-busy={loading || undefined}` on the outer wrapper (`F-A11Y-006`).
  */
 export function LoadingRegion({ loading, label, children, className, testId }: LoadingRegionProps) {
   return (
-    <div
-      data-testid={testId}
-      role={loading ? "status" : undefined}
-      aria-busy={loading ? true : undefined}
-      aria-label={loading ? label : undefined}
-      className={className}
-    >
-      {loading && <span className="sr-only">{label}</span>}
+    <div data-testid={testId} aria-busy={loading || undefined} className={className}>
+      <output className="sr-only">{loading ? label : ""}</output>
       {children}
     </div>
   );
@@ -267,13 +262,9 @@ export function BakeoffStateFrame({
   return (
     <div className="relative">
       {state === "background_refresh" && (
-        <output
-          data-testid="background-refresh-hairline"
-          aria-label={refreshingLabel}
-          className="mb-2 block space-y-1"
-        >
-          <div className={styles.refreshHairline} />
-          <p className="text-xs text-nx-ink-3">{refreshingLabel}</p>
+        <output data-testid="background-refresh-hairline" className="mb-2 block space-y-1">
+          <span className={cn("block", styles.refreshHairline)} aria-hidden="true" />
+          <span className="block text-xs text-nx-ink-3">{refreshingLabel}</span>
         </output>
       )}
       {children}

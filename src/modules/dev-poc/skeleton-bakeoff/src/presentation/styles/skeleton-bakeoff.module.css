@@ -180,3 +180,9 @@
     width: 100%;
   }
 }
+
+:global(html[data-reduced-motion="true"]) .refreshHairline::after,
+[data-poc-reduced-motion="true"] .refreshHairline::after {
+  animation: none;
+  width: 100%;
+}

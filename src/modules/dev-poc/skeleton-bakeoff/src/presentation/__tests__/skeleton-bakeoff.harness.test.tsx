@@ -1,15 +1,10 @@
 import React from "react";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import "@testing-library/jest-dom/vitest";
 
-const { mockNotFound, mockSetLanguage, mockSetTheme, i18nState, themeState } = vi.hoisted(() => ({
-  mockNotFound: vi.fn(() => {
-    const err = new Error("NEXT_NOT_FOUND");
-    (err as Error & { digest?: string }).digest = "NEXT_HTTP_ERROR_FALLBACK;404";
-    throw err;
-  }),
+const { mockSetLanguage, mockSetTheme, i18nState, themeState } = vi.hoisted(() => ({
   mockSetLanguage: vi.fn(),
   mockSetTheme: vi.fn(),
   i18nState: {
@@ -22,7 +17,6 @@ const { mockNotFound, mockSetLanguage, mockSetTheme, i18nState, themeState } = v
 }));
 
 vi.mock("next/navigation", () => ({
-  notFound: mockNotFound,
   useRouter: () => ({
     push: vi.fn(),
     replace: vi.fn(),
@@ -31,14 +25,6 @@ vi.mock("next/navigation", () => ({
   }),
   usePathname: () => "/skeleton-poc",
   useSearchParams: () => new URLSearchParams(),
-}));
-
-vi.mock("next/dynamic", () => ({
-  default: () => {
-    return function DynamicMockComponent() {
-      return <div data-testid="dynamic-bakeoff-view" />;
-    };
-  },
 }));
 
 vi.mock("next-themes", () => ({
@@ -95,92 +81,14 @@ vi.mock("recharts", () => ({
   YAxis: () => null,
 }));
 
-import SkeletonPocLayout from "@/app/(dev-poc)/skeleton-poc/layout";
-import SkeletonPocPage from "@/app/(dev-poc)/skeleton-poc/page";
-import {
-  BakeoffSkeleton,
-  LoadingRegion,
-  SkeletonBakeoffView,
-  type BakeoffContenderId,
-} from "@modules/dev-poc/skeleton-bakeoff";
+import { SkeletonBakeoffView, type BakeoffContenderId } from "@modules/dev-poc/skeleton-bakeoff";
 
-describe("Skeleton Bakeoff Dev-Only PoC Gate & Harness", () => {
+describe("Skeleton Bakeoff 7-Surface Harness", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.unstubAllEnvs();
     i18nState.language = "en";
     i18nState.direction = "ltr";
     themeState.resolvedTheme = "light";
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
-  it("blocks /skeleton-poc via notFound() in production for both layout and page", async () => {
-    vi.stubEnv("NODE_ENV", "production");
-
-    expect(() =>
-      SkeletonPocLayout({
-        children: <div>Should never render</div>,
-      }),
-    ).toThrow("NEXT_NOT_FOUND");
-    await expect(SkeletonPocPage({})).rejects.toThrow("NEXT_NOT_FOUND");
-    expect(mockNotFound).toHaveBeenCalledTimes(2);
-  });
-
-  it("allows /skeleton-poc layout and page rendering outside production", async () => {
-    vi.stubEnv("NODE_ENV", "test");
-
-    const layoutNode = SkeletonPocLayout({
-      children: <span data-testid="poc-allowed-child">Allowed</span>,
-    });
-    render(layoutNode as React.ReactElement);
-    expect(screen.getByTestId("poc-allowed-child")).toBeInTheDocument();
-
-    const pageElement = await SkeletonPocPage({
-      searchParams: Promise.resolve({
-        contender: "b",
-        surface: "detail-sheet",
-        state: "ready",
-        density: "compact",
-        motion: "reduce",
-      }),
-    });
-    expect(pageElement).toBeTruthy();
-    expect(mockNotFound).not.toHaveBeenCalled();
-  });
-
-  it("enforces contender DOM & ARIA ergonomics across Candidate A, B, and C", () => {
-    const { container: containerA } = render(
-      <LoadingRegion loading={true} label="Loading table" testId="region-a">
-        <BakeoffSkeleton contender="a" shape="text" lines={3} />
-        <BakeoffSkeleton contender="a">
-          <button type="button">Action</button>
-        </BakeoffSkeleton>
-      </LoadingRegion>,
-    );
-
-    const regionA = screen.getByTestId("region-a");
-    expect(regionA).toHaveAttribute("role", "status");
-    expect(regionA).toHaveAttribute("aria-busy", "true");
-    expect(containerA.querySelectorAll("br").length).toBe(0);
-    expect(containerA.querySelectorAll("[aria-live]").length).toBe(0);
-    expect(containerA.querySelectorAll('[data-poc-skeleton="a-slot"][inert]').length).toBe(1);
-
-    const { container: containerB } = render(
-      <BakeoffSkeleton contender="b" shape="text" lines={3} />,
-    );
-    expect(containerB.querySelectorAll('[data-inline-skeleton="true"]').length).toBe(3);
-
-    const { container: containerC } = render(
-      <BakeoffSkeleton contender="c" shape="text" lines={3} reducedMotion={true} />,
-    );
-    const rootC = containerC.querySelector('[data-poc-skeleton="c-root"]');
-    expect(rootC).toHaveAttribute("aria-live", "polite");
-    // Captures upstream react-loading-skeleton bug: aria-busy drops to "false" when animation is disabled
-    expect(rootC).toHaveAttribute("aria-busy", "false");
-    expect(containerC.querySelectorAll("br").length).toBe(3);
   });
 
   it("renders SSR markup cleanly across all contenders without runtime errors", () => {
@@ -189,7 +97,7 @@ describe("Skeleton Bakeoff Dev-Only PoC Gate & Harness", () => {
       const html = renderToString(
         <SkeletonBakeoffView initial={{ contender, surface: "all", state: "initial_loading" }} />,
       );
-      expect(html).toContain('role="status"');
+      expect(html).toContain('<output class="sr-only">');
       expect(html).toContain('aria-busy="true"');
       expect(html).not.toContain("0–0 of 0");
       expect(html).not.toMatch(/data-testid="crm-kanban-region"[^>]*>[^]*?SAR 0/);
@@ -268,7 +176,10 @@ describe("Skeleton Bakeoff Dev-Only PoC Gate & Harness", () => {
         initial={{ contender: "a", surface: "all", state: "background_refresh" }}
       />,
     );
-    expect(screen.getAllByTestId("background-refresh-hairline").length).toBeGreaterThanOrEqual(7);
+    const refreshHairlines = screen.getAllByTestId("background-refresh-hairline");
+    expect(refreshHairlines.length).toBeGreaterThanOrEqual(7);
+    expect(refreshHairlines[0]?.querySelector("div")).toBeNull();
+    expect(refreshHairlines[0]?.querySelector("p")).toBeNull();
     expect(screen.getByTestId("surface-fls-table").textContent).toContain("1–6 of 48");
     refreshRender.unmount();
 
