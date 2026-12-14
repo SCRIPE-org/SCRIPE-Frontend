@@ -38,6 +38,7 @@ const WEEK_DAYS: WeekDay[] = [
   "Saturday",
 ];
 
+/** Tab identifier union for lazy per-tab Venue resource queries. */
 export type { ResourceDetailTab } from "./useResourceDetailTabQueries";
 
 /**

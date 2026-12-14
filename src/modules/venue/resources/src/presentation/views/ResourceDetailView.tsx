@@ -41,6 +41,7 @@ interface Props {
   resourceId: string;
 }
 
+/** Maps a `?tab=` query-string alias onto a canonical Venue resource detail tab. */
 export function resolveResourceDetailTab(raw: string | null): ResourceDetailTab {
   if (!raw) return "general";
   const lower = raw.toLowerCase().trim();
@@ -67,6 +68,7 @@ export function resolveResourceDetailTab(raw: string | null): ResourceDetailTab 
   return "general";
 }
 
+/** Court and schedulable resource detail configuration workspace with lazy tab queries. */
 export function ResourceDetailView({ resourceId }: Props) {
   useModuleLocales(() => import("../../../locales"), "venue.resources");
   const { t, direction, language } = useI18n();
