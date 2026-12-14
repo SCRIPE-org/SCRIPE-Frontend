@@ -187,6 +187,7 @@ export function useInventoryViewModel() {
         },
       ],
       permissions: {
+        canView: hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DATA_INVENTORY_VIEW),
         canCreate:
           !!tenantCode && hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DATA_INVENTORY_MANAGE),
         canUpdate:

@@ -12,7 +12,7 @@ export class HubPersonalFeedService implements IHubPersonalFeedService {
 
   getNotifications(): Promise<HubAccountNotificationsModel> {
     return this.api.get<HubAccountNotificationsModel>(HOME_FEED_ENDPOINTS.NOTIFICATIONS, {
-      params: { pageSize: 5 },
+      pageSize: 5,
     });
   }
 
@@ -26,7 +26,7 @@ export class HubPersonalFeedService implements IHubPersonalFeedService {
 
   getSignInActivity(pageSize = 5): Promise<HubAccountActivityModel> {
     return this.api.get<HubAccountActivityModel>(HOME_FEED_ENDPOINTS.ACTIVITY, {
-      params: { pageSize },
+      pageSize,
     });
   }
 }
