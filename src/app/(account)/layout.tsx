@@ -178,9 +178,9 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
     router.push(dashboardBackRoute);
   };
 
-  const displayName = user
-    ? `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || user.username || ""
-    : "";
+  const fullDisplayName = user ? `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() : "";
+
+  const displayName = fullDisplayName || user?.username || "";
 
   const userInitials = user
     ? `${(user.firstName?.[0] ?? "").toUpperCase()}${(user.lastName?.[0] ?? "").toUpperCase()}` ||
@@ -333,7 +333,8 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
                     <div className="flex flex-col space-y-1">
                       {user ? (
                         <p className="text-sm font-semibold leading-none text-nx-ink truncate">
-                          {displayName || <bdi dir="ltr">{`@${user.username}`}</bdi>}
+                          {fullDisplayName ||
+                            (user.username ? <bdi dir="ltr">{user.username}</bdi> : "")}
                         </p>
                       ) : (
                         <Skeleton shape="text" className="h-3.5 w-28" />

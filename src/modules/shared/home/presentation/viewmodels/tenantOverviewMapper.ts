@@ -41,7 +41,7 @@ export function buildTenantOverviewLiveData({
   const hasAdminCount = summary?.totalAdmins != null || stats?.adminsCount != null;
   const totalAdmins = summary?.totalAdmins ?? stats?.adminsCount ?? 0;
   // Subtenants represent independent child tenant organizations, NOT branches or physical sites.
-  // Physical locations (OrganizationCore.Site) are managed at /venue/sites.
+  // Physical locations (OrganizationCore.Site) are managed at /venue/facilities?tab=sites.
   // Authoritative hierarchy: OrganizationCore.Branch -> OrganizationCore.Site -> VenueProfile -> Facility.
   // Site usage is not present in the tenant overview contracts yet. Keep its
   // numeric KPI neutral and render the quota as unavailable instead of
@@ -101,7 +101,7 @@ export function buildTenantOverviewLiveData({
       description: t("tenantCommandCenter.getStarted.steps.branches.desc"),
       status: "current",
       actionLabel: t("tenantCommandCenter.getStarted.setUp"),
-      href: "/venue/sites",
+      href: "/venue/facilities?tab=sites",
     },
     {
       id: 3,
