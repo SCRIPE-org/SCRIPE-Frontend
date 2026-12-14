@@ -10,8 +10,55 @@ import type { IApiService } from "@core/interfaces/api.interface";
 import type { IPublicApiService } from "@core/interfaces/public-api.interface";
 import type { INavigationRepository } from "@core/navigation";
 
-// Auth DI
-import { getAuthContainer } from "@modules/auth/di";
+// Auth DI (inverted via @core/services/auth-container-registry to avoid FE-039 static module import)
+import {
+  getRegisteredAuthServices,
+  type CoreAuthServices,
+} from "@core/services/auth-container-registry";
+
+let deferredAuthServicesPromise: Promise<CoreAuthServices> | null = null;
+
+function loadAuthServicesAsync(): Promise<CoreAuthServices> {
+  if (!deferredAuthServicesPromise) {
+    deferredAuthServicesPromise = import("@modules/auth/di").then((m) => m.getAuthContainer());
+  }
+  return deferredAuthServicesPromise;
+}
+
+function createDeferredAuthProxy<T extends object>(key: keyof CoreAuthServices): T {
+  return new Proxy({} as T, {
+    get(_target, prop) {
+      const registered = getRegisteredAuthServices();
+      if (registered) {
+        const service = registered[key] as unknown as Record<PropertyKey, unknown>;
+        const value = service[prop];
+        return typeof value === "function" ? value.bind(service) : value;
+      }
+      return (...args: unknown[]) =>
+        loadAuthServicesAsync().then((loaded) => {
+          const service = loaded[key] as unknown as Record<
+            PropertyKey,
+            (...methodArgs: unknown[]) => unknown
+          >;
+          return service[prop](...args);
+        });
+    },
+  });
+}
+
+function getAuthContainer(): CoreAuthServices {
+  const registered = getRegisteredAuthServices();
+  if (registered) return registered;
+  void loadAuthServicesAsync();
+  return {
+    authService: createDeferredAuthProxy("authService"),
+    authRepository: createDeferredAuthProxy("authRepository"),
+    tenantResolutionRepository: createDeferredAuthProxy("tenantResolutionRepository"),
+    ssoRepository: createDeferredAuthProxy("ssoRepository"),
+    passwordResetRepository: createDeferredAuthProxy("passwordResetRepository"),
+    accountSetupRepository: createDeferredAuthProxy("accountSetupRepository"),
+  };
+}
 import type { IAuthRepository } from "@modules/auth/core/domain/interfaces/IAuthRepository";
 import type { IAuthService } from "@modules/auth/core/domain/interfaces/IAuthService";
 import type {

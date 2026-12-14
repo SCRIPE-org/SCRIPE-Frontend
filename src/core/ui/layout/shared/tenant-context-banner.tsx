@@ -4,7 +4,7 @@ import { useRef, useEffect } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useTenantContext } from "@core/providers/tenant-context-provider";
 import { useAdminContext } from "@core/hooks/useAdminContext";
-import { useImpersonation } from "@modules/auth/core/src/presentation/viewmodels/useImpersonation";
+import { useCoreImpersonation } from "@core/hooks/use-auth-bridge";
 import { UserCheck, Building2, X } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { cn } from "@core/common/utils";
@@ -35,11 +35,23 @@ const BANNER_SHELL =
 /** 32px keeps the control on the hit-target floor inside a 2-unit-tall strip. */
 const BANNER_ACTION = "h-8 text-xs";
 
-export function TenantContextBanner() {
+export interface TenantContextBannerProps {
+  /** Optional dependency-inverted override for impersonation state & exit action. */
+  impersonation?: {
+    isImpersonating: boolean;
+    stopImpersonation: () => Promise<void> | void;
+  };
+}
+
+/**
+ * Displays active admin impersonation or tenant context switch banners above the app chrome.
+ */
+export function TenantContextBanner({ impersonation }: TenantContextBannerProps = {}) {
   const { t } = useI18n();
   const { currentTenant, exitTenantWorld } = useTenantContext();
   const { activeTenantId, activeTenantName, isImpersonating: isTenantOverride } = useAdminContext();
-  const { isImpersonating, stopImpersonation } = useImpersonation();
+  const bridgeImpersonation = useCoreImpersonation();
+  const { isImpersonating, stopImpersonation } = impersonation ?? bridgeImpersonation;
   const bannerRef = useRef<HTMLDivElement>(null);
 
   const hasDrilldownBanner = Boolean(activeTenantId && currentTenant && isTenantOverride);
