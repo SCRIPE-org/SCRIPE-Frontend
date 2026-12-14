@@ -39,7 +39,14 @@ import type React from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { authBroadcast } from "@core/common/broadcast-auth";
+import {
+  ContextScopeStaleError,
+  getContextCacheEpoch,
+  isContextEpochStale,
+  runWithContextEpochFence,
+} from "@core/cache/context-epoch-fence";
 import { computePermissionFingerprint } from "@core/cache/effective-query-scope";
+import { unwrapStoreSelectorBool } from "@core/cache/effective-scope-math";
 import { useAppStore } from "@core/store/useAppStore";
 import { useServices } from "@core/providers/service-provider";
 import { useAdminContext } from "@core/hooks/useAdminContext";
@@ -75,6 +82,7 @@ const BOOTSTRAP_REDIRECT_PATHNAMES = new Set([
  * that is safe to retry. Never retries 401/403 authorization or 429 rate-limit failures.
  */
 export function isTransientHttpError(err: unknown): boolean {
+  if (err instanceof ContextScopeStaleError) return false;
   if (!err || typeof err !== "object") return true;
   const record = err as Record<string, unknown>;
   const details =
@@ -106,9 +114,9 @@ function hasLiveAccessToken(): boolean {
 }
 
 function isSessionActiveForNavFetch(): boolean {
-  const appState = useAppStore.getState();
+  const appState = typeof useAppStore?.getState === "function" ? useAppStore.getState() : null;
   return Boolean(
-    appState.isAuthenticated &&
+    appState?.isAuthenticated &&
     !appState.isAuthTransitioning &&
     !appState.mustChangePassword &&
     !appState.requireMfaEnrollment &&
@@ -142,10 +150,22 @@ const NavigationContext = createContext<NavigationContextType | undefined>(undef
 // ── Provider ────────────────────────────────────────────────────────────────
 export function NavigationProvider({ children }: { children: React.ReactNode }) {
   const { navigationRepository } = useServices();
-  const isAuthenticated = useAppStore((s) => s.isAuthenticated);
-  const mustChangePassword = useAppStore((s) => s.mustChangePassword);
-  const requireMfaEnrollment = useAppStore((s) => s.requireMfaEnrollment);
-  const hasHydrated = useAppStore((s) => s._hasHydrated);
+  const isAuthenticated = unwrapStoreSelectorBool(
+    useAppStore((s) => s.isAuthenticated),
+    "isAuthenticated",
+  );
+  const mustChangePassword = unwrapStoreSelectorBool(
+    useAppStore((s) => s.mustChangePassword),
+    "mustChangePassword",
+  );
+  const requireMfaEnrollment = unwrapStoreSelectorBool(
+    useAppStore((s) => s.requireMfaEnrollment),
+    "requireMfaEnrollment",
+  );
+  const hasHydrated = unwrapStoreSelectorBool(
+    useAppStore((s) => s._hasHydrated),
+    "_hasHydrated",
+  );
   const { activeTenantId } = useAdminContext();
   const tenantId = activeTenantId;
   const queryClient = useQueryClient();
@@ -189,7 +209,10 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
   const queryContextKey = `${contextKey}:p${permDigest}:i${isImpersonating ? "1" : "0"}`;
 
   // Track token availability to coordinate with silent refresh
-  const isAuthTransitioning = useAppStore((s) => s.isAuthTransitioning ?? false);
+  const isAuthTransitioning = unwrapStoreSelectorBool(
+    useAppStore((s) => s.isAuthTransitioning ?? false),
+    "isAuthTransitioning",
+  );
   const [hasToken, setHasToken] = useState(() => hasLiveAccessToken());
 
   useEffect(() => {
@@ -233,7 +256,8 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
   // ── Single-Pass Bootstrap Query (routes + descriptors + groups + target tree + landing) ──
   useQuery({
     queryKey: NAV_QUERY_KEYS.bootstrap(queryContextKey),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
+      const capturedEpoch = getContextCacheEpoch();
       if (!isSessionActiveForNavFetch()) {
         throw new Error("Navigation fetch skipped: session inactive");
       }
@@ -246,11 +270,22 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
           typeof window !== "undefined" && BOOTSTRAP_REDIRECT_PATHNAMES.has(pathname)
             ? extractEligibleDeepLink(new URLSearchParams(window.location.search).get("redirect"))
             : null;
-        const result = await navigationRepository.fetchNavigationBootstrap(redirectParam);
+        const result = await runWithContextEpochFence(
+          capturedEpoch,
+          () => navigationRepository.fetchNavigationBootstrap(redirectParam),
+          signal,
+        );
+        if (isContextEpochStale(capturedEpoch, signal) || !isSessionActiveForNavFetch()) {
+          throw new ContextScopeStaleError();
+        }
         useNavigationStore.getState().initializeBootstrap(result, contextKey);
         return result;
       } catch (err) {
-        if (!isSessionActiveForNavFetch()) {
+        if (
+          err instanceof ContextScopeStaleError ||
+          isContextEpochStale(capturedEpoch, signal) ||
+          !isSessionActiveForNavFetch()
+        ) {
           throw err;
         }
         const message = err instanceof Error ? err.message : "Failed to load navigation";
@@ -268,6 +303,10 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
   // ── Mutation: JIT workspace fetch ─────────────────────────────────────────
   const workspaceMutation = useMutation({
     mutationFn: async (workspaceKey: string) => {
+      const capturedEpoch = getContextCacheEpoch();
+      if (!isSessionActiveForNavFetch()) {
+        throw new ContextScopeStaleError();
+      }
       // Always read from live state to avoid stale closure cache hits
       const s = useNavigationStore.getState();
       // Return cached data from store if already loaded
@@ -277,13 +316,20 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
 
       useNavigationStore.getState().setIsWorkspaceSwitching(true);
       try {
-        const data = await navigationRepository.fetchWorkspaceMenu(workspaceKey);
+        const data = await runWithContextEpochFence(capturedEpoch, () =>
+          navigationRepository.fetchWorkspaceMenu(workspaceKey),
+        );
+        if (isContextEpochStale(capturedEpoch) || !isSessionActiveForNavFetch()) {
+          throw new ContextScopeStaleError();
+        }
         useNavigationStore.getState().setWorkspaceData(workspaceKey, data);
         // Seed TanStack Query cache too — so it knows this is fresh
         queryClient.setQueryData(NAV_QUERY_KEYS.workspace(workspaceKey, queryContextKey), data);
         return data;
       } finally {
-        useNavigationStore.getState().setIsWorkspaceSwitching(false);
+        if (!isContextEpochStale(capturedEpoch)) {
+          useNavigationStore.getState().setIsWorkspaceSwitching(false);
+        }
       }
     },
   });
@@ -296,7 +342,9 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
       try {
         return await workspaceMutation.mutateAsync(workspaceKey);
       } catch (err) {
-        appLogger.error("[NavigationProvider] JIT workspace fetch failed:", err);
+        if (!(err instanceof ContextScopeStaleError)) {
+          appLogger.error("[NavigationProvider] JIT workspace fetch failed:", err);
+        }
         return null;
       }
     },

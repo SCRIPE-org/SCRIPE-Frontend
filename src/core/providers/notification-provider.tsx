@@ -175,20 +175,24 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
 
       // Register event handlers BEFORE start()
       conn.on(HUB_EVENTS.UNREAD_COUNT_UPDATED, (count: number) => {
+        if (epoch !== connectEpochRef.current) return;
         appLogger.debug("[NotifHub] ⚡ UnreadCountUpdated →", count);
         setUnreadCount(count);
       });
 
       conn.on(HUB_EVENTS.RECEIVE_NOTIFICATION, (dto: NotificationPushPayload) => {
+        if (epoch !== connectEpochRef.current) return;
         appLogger.debug("[NotifHub] 📬 ReceiveNotification →", dto.title);
         setLatestNotification(dto);
       });
 
       conn.onreconnecting(() => {
+        if (epoch !== connectEpochRef.current) return;
         appLogger.debug("[NotifHub] 🔄 Reconnecting...");
         setConnectionState("reconnecting");
       });
       conn.onreconnected(() => {
+        if (epoch !== connectEpochRef.current) return;
         appLogger.debug("[NotifHub] ✅ Reconnected");
         setConnectionState("connected");
       });

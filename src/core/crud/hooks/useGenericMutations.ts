@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffectiveQueryScope } from "@core/cache";
+import { getContextCacheEpoch, isContextEpochStale, useEffectiveQueryScope } from "@core/cache";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { QueryKey } from "@core/common/query-keys";
@@ -109,7 +109,9 @@ export function useGenericMutations<T extends { id: string }, TCreate = unknown,
       if (!services.create) throw new Error("Create service not implemented");
       return services.create(data);
     },
-    onSuccess: (data) => {
+    onMutate: () => ({ capturedEpoch: getContextCacheEpoch() }),
+    onSuccess: (data, _variables, context) => {
+      if (context && isContextEpochStale(context.capturedEpoch)) return;
       invalidate();
       if (!options?.deferSuccessToast) {
         operationSuccess(options?.successMessages?.create ?? t("common.messages.created"));
@@ -117,7 +119,8 @@ export function useGenericMutations<T extends { id: string }, TCreate = unknown,
       options?.onCreateSuccess?.(data);
       options?.onSuccess?.(data);
     },
-    onError: (error: Error) => {
+    onError: (error: Error, _variables, context) => {
+      if (context && isContextEpochStale(context.capturedEpoch)) return;
       if (!isSudoCancelledError(error)) {
         operationError("Create", undefined, error.message || t("common.messages.createFailed"));
       }
@@ -131,7 +134,9 @@ export function useGenericMutations<T extends { id: string }, TCreate = unknown,
       if (!services.update) throw new Error("Update service not implemented");
       return services.update(id, data);
     },
-    onSuccess: (data) => {
+    onMutate: () => ({ capturedEpoch: getContextCacheEpoch() }),
+    onSuccess: (data, _variables, context) => {
+      if (context && isContextEpochStale(context.capturedEpoch)) return;
       invalidate();
       if (!options?.deferSuccessToast) {
         operationSuccess(options?.successMessages?.update ?? t("common.messages.updated"));
@@ -139,7 +144,8 @@ export function useGenericMutations<T extends { id: string }, TCreate = unknown,
       options?.onUpdateSuccess?.(data);
       options?.onSuccess?.(data);
     },
-    onError: (error: Error) => {
+    onError: (error: Error, _variables, context) => {
+      if (context && isContextEpochStale(context.capturedEpoch)) return;
       if (!isSudoCancelledError(error)) {
         operationError("Update", undefined, error.message || t("common.messages.updateFailed"));
       }
@@ -155,60 +161,61 @@ export function useGenericMutations<T extends { id: string }, TCreate = unknown,
       if (!services.delete) throw new Error("Delete service not implemented");
       return services.delete(id);
     },
-    onMutate: options?.optimisticDelete
-      ? async (id: string) => {
-          const basePrefix = baseKey as readonly unknown[];
-          const predicate = (query: { queryKey: readonly unknown[] }) =>
-            matchesQueryScope(
-              query.queryKey,
-              basePrefix,
-              scopeState.scopeKey,
-              scopeState.tenantSegment,
-              scopeState.isReady,
-            );
-          await queryClient.cancelQueries({ queryKey: basePrefix, predicate });
-          const previousEntries = queryClient.getQueriesData({ queryKey: basePrefix, predicate });
-          for (const [entryKey] of previousEntries) {
-            queryClient.setQueryData(entryKey, (old: unknown) => {
-              if (!old || typeof old !== "object") return old;
-              if (Array.isArray(old)) return (old as T[]).filter((item: T) => item.id !== id);
-              const data = old as { items?: T[]; data?: T[] };
-              const items = data.items ?? data.data ?? [];
-              const filtered = items.filter((item: T) => item.id !== id);
-              if (data.items) return { ...data, items: filtered };
-              if (data.data) return { ...data, data: filtered };
-              return old;
-            });
-          }
-          return { previousEntries };
+    onMutate: async (id: string) => {
+      const capturedEpoch = getContextCacheEpoch();
+      if (!options?.optimisticDelete) {
+        return { capturedEpoch, previousEntries: undefined };
+      }
+      const basePrefix = baseKey as readonly unknown[];
+      const predicate = (query: { queryKey: readonly unknown[] }) =>
+        matchesQueryScope(
+          query.queryKey,
+          basePrefix,
+          scopeState.scopeKey,
+          scopeState.tenantSegment,
+          scopeState.isReady,
+        );
+      await queryClient.cancelQueries({ queryKey: basePrefix, predicate });
+      if (isContextEpochStale(capturedEpoch)) {
+        return { capturedEpoch, previousEntries: undefined };
+      }
+      const previousEntries = queryClient.getQueriesData({ queryKey: basePrefix, predicate });
+      for (const [entryKey] of previousEntries) {
+        queryClient.setQueryData(entryKey, (old: unknown) => {
+          if (!old || typeof old !== "object") return old;
+          if (Array.isArray(old)) return (old as T[]).filter((item: T) => item.id !== id);
+          const data = old as { items?: T[]; data?: T[] };
+          const items = data.items ?? data.data ?? [];
+          const filtered = items.filter((item: T) => item.id !== id);
+          if (data.items) return { ...data, items: filtered };
+          if (data.data) return { ...data, data: filtered };
+          return old;
+        });
+      }
+      return { capturedEpoch, previousEntries };
+    },
+    onError: (
+      error: Error,
+      __,
+      context?: { capturedEpoch: number; previousEntries?: [readonly unknown[], unknown][] },
+    ) => {
+      if (context && isContextEpochStale(context.capturedEpoch)) return;
+      if (options?.optimisticDelete && context?.previousEntries) {
+        for (const [entryKey, prevData] of context.previousEntries) {
+          queryClient.setQueryData(entryKey, prevData);
         }
-      : undefined,
-    onError: options?.optimisticDelete
-      ? (error: Error, __, context?: { previousEntries: [readonly unknown[], unknown][] }) => {
-          if (context?.previousEntries) {
-            for (const [entryKey, prevData] of context.previousEntries) {
-              queryClient.setQueryData(entryKey, prevData);
-            }
-          }
-          if (!isSudoCancelledError(error)) {
-            operationError(
-              "Delete",
-              undefined,
-              error?.message || t("common.messages.deleteFailed"),
-            );
-          }
-          options?.onError?.(error);
-        }
-      : (error: Error) => {
-          if (!isSudoCancelledError(error)) {
-            operationError("Delete", undefined, error.message || t("common.messages.deleteFailed"));
-          }
-          options?.onError?.(error);
-        },
-    onSuccess: () => {
+      }
+      if (!isSudoCancelledError(error)) {
+        operationError("Delete", undefined, error?.message || t("common.messages.deleteFailed"));
+      }
+      options?.onError?.(error);
+    },
+    onSuccess: (_data, _variables, context) => {
+      if (context && isContextEpochStale(context.capturedEpoch)) return;
       operationSuccess(options?.successMessages?.delete ?? t("common.messages.deleted"));
     },
-    onSettled: () => {
+    onSettled: (_data, _error, _variables, context) => {
+      if (context && isContextEpochStale(context.capturedEpoch)) return;
       // Always re-sync after delete regardless of optimistic result
       invalidate();
     },

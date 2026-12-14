@@ -156,8 +156,14 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
         .build();
 
       // Lifecycle handlers
-      conn.onreconnecting(() => setConnectionState("reconnecting"));
-      conn.onreconnected(() => setConnectionState("connected"));
+      conn.onreconnecting(() => {
+        if (epoch !== connectEpochRef.current) return;
+        setConnectionState("reconnecting");
+      });
+      conn.onreconnected(() => {
+        if (epoch !== connectEpochRef.current) return;
+        setConnectionState("connected");
+      });
       conn.onclose(() => {
         if (connectionRef.current === conn) {
           setConnectionState("disconnected");
