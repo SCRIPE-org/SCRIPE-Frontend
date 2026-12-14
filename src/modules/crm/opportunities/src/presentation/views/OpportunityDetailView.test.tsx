@@ -209,9 +209,18 @@ describe("OpportunityDetailView Component", () => {
       expect(screen.getByText("Verified Account / Contact Linked")).toBeDefined();
     });
 
-    const partySelect = screen.getByTestId("committee-party-select");
+    expect(screen.queryByTestId("committee-party-select")).toBeNull();
+    expect(
+      screen.queryByText("Pre-approved solution architecture via previous contract renewal"),
+    ).toBeNull();
+
+    // Activate lazy Commercial tab before asserting Buying Committee controls
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Commercial & Committee" }));
+    const partySelect = await screen.findByTestId("committee-party-select");
     expect(partySelect.textContent).toContain("Select Contact / Stakeholder...");
 
+    // Activate lazy Activity tab before asserting stage audit timeline
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Sales Timeline & History" }));
     await waitFor(() => {
       expect(
         screen.getByText("Pre-approved solution architecture via previous contract renewal"),
@@ -233,7 +242,9 @@ describe("OpportunityDetailView Component", () => {
 
     fireEvent.click(screen.getByTestId("venue-block-booking-hold-btn"));
     fireEvent.click(screen.getByTestId("academy-b2b-sponsorship-btn"));
-    fireEvent.change(screen.getByTestId("quote-item-name-input"), {
+
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Commercial & Committee" }));
+    fireEvent.change(await screen.findByTestId("quote-item-name-input"), {
       target: { value: "VIP Hospitality Suite Add-On" },
     });
     fireEvent.change(screen.getByTestId("quote-item-discount-input"), { target: { value: "10" } });
