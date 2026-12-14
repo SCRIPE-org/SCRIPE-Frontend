@@ -62,6 +62,12 @@ const mockFacility = {
   name: "Nasr City Club",
 };
 
+const baseLazyTabMock = {
+  tabLoading: { pricing: false, closures: false, advanced: false },
+  tabErrors: { pricing: null, closures: null, advanced: null },
+  retryTab: vi.fn(),
+};
+
 describe("ResourceDetailView", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -98,6 +104,7 @@ describe("ResourceDetailView", () => {
       checklistLoading: false,
       loadChecklist: vi.fn(),
       availableParentResources: [],
+      ...baseLazyTabMock,
       updateAdvanced: vi.fn(),
       deleteCourt: vi.fn(),
       refresh: vi.fn(),
@@ -151,6 +158,7 @@ describe("ResourceDetailView", () => {
       checklistLoading: false,
       loadChecklist: vi.fn(),
       availableParentResources: [],
+      ...baseLazyTabMock,
       updateAdvanced: vi.fn(),
       deleteCourt: vi.fn(),
       refresh: vi.fn(),
@@ -206,6 +214,7 @@ describe("ResourceDetailView", () => {
       checklistLoading: false,
       loadChecklist: vi.fn(),
       availableParentResources: [],
+      ...baseLazyTabMock,
       updateAdvanced: vi.fn(),
       deleteCourt: vi.fn(),
       refresh: vi.fn(),
@@ -250,6 +259,7 @@ describe("ResourceDetailView", () => {
       checklistLoading: false,
       loadChecklist: vi.fn(),
       availableParentResources: [],
+      ...baseLazyTabMock,
       updateAdvanced: vi.fn(),
       deleteCourt: mockDelete,
       refresh: vi.fn(),
@@ -298,6 +308,7 @@ describe("ResourceDetailView", () => {
       checklistLoading: false,
       loadChecklist: vi.fn(),
       availableParentResources: [],
+      ...baseLazyTabMock,
       updateAdvanced: vi.fn(),
       deleteCourt: mockDelete,
       refresh: vi.fn(),
@@ -362,6 +373,7 @@ describe("ResourceDetailView", () => {
         checklistLoading: false,
         loadChecklist: vi.fn(),
         availableParentResources: [],
+        ...baseLazyTabMock,
         updateAdvanced: vi.fn(),
         deleteCourt: vi.fn(),
         refresh: vi.fn(),
