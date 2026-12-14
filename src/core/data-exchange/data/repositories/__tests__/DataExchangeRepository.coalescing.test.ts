@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { runSessionCleanupCallbacks } from "@core/common/session-cleanup-registry";
 import { useAppStore } from "@core/store/useAppStore";
 import { resolveDataExchangeContextKey } from "../data-exchange-cache.helpers";
@@ -220,20 +221,31 @@ describe("DataExchangeRepository in-flight coalescing & includeQuotas caching", 
       await repo.listEntities(undefined, { includeQuotas: false });
       expect(service.listEntities).toHaveBeenCalledTimes(3);
 
-      // Authenticated permission / FLS changes alter resolveDataExchangeContextKey partition
+      // Authenticated permission / FLS / sessionStorage impersonation alter keys even with contextKeyProvider
+      const staticProvider = () => "tenant-alpha:user-1";
       useAppStore.setState({
         isAuthenticated: true,
         user: { id: "user-1", tenantId: "tenant-alpha" } as never,
         permissions: ["crm.leads.view"] as never,
         restrictedFields: {},
       });
-      const beforeKey = resolveDataExchangeContextKey();
+      const beforeKey = resolveDataExchangeContextKey(staticProvider);
       useAppStore.setState({
         permissions: ["crm.leads.view", "datatransfer.jobs.manage"] as never,
       });
-      const afterKey = resolveDataExchangeContextKey();
-      expect(beforeKey).not.toEqual(afterKey);
+      const afterPermKey = resolveDataExchangeContextKey(staticProvider);
+      expect(beforeKey).not.toEqual(afterPermKey);
+
+      useAppStore.setState({ restrictedFields: { "crm.lead": ["email"] } });
+      const afterFlsKey = resolveDataExchangeContextKey(staticProvider);
+      expect(afterFlsKey).not.toEqual(afterPermKey);
+
+      sessionStorage.setItem(STORAGE_KEYS.IMPERSONATING, "true");
+      const impersonatingKey = resolveDataExchangeContextKey(staticProvider);
+      expect(impersonatingKey).not.toEqual(afterFlsKey);
+      expect(impersonatingKey).toContain(":imp1:");
     } finally {
+      sessionStorage.removeItem(STORAGE_KEYS.IMPERSONATING);
       useAppStore.setState({
         isAuthenticated: false,
         user: null,
