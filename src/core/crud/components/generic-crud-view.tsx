@@ -2982,7 +2982,11 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
               {...(customTableProps || {})}
               tableId={customTableProps?.tableId ?? resolvedTableId}
               getRowHref={resolvedGetRowHref ? (row) => resolvedGetRowHref(row as T) : undefined}
-              getItemDisplayName={config?.getItemDisplayName as ((item: any) => string) | undefined}
+              getItemDisplayName={
+                (customTableProps?.getItemDisplayName ?? config?.getItemDisplayName) as
+                  | ((item: any) => string)
+                  | undefined
+              }
               selectedRowId={resolvedSelectedRowId}
               onRowClick={mergedOnRowClick}
               sortColumn={resolvedSortColumn}
@@ -3104,9 +3108,13 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
           if (hasCreateDiscoveryPending) {
             return (
               <div className="space-y-4 py-6">
-                <div className="flex justify-center">
+                <output
+                  aria-live="polite"
+                  className="flex flex-col items-center justify-center gap-2 py-2"
+                >
                   <LoadingSpinner size="inline" showText={false} />
-                </div>
+                  <span className="text-sm text-nx-ink-2">{t("common.loading")}</span>
+                </output>
                 <div className="flex justify-end">
                   <Button
                     type="button"
@@ -3282,9 +3290,13 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
           if (hasEditDiscoveryPending) {
             return (
               <div className="space-y-4 py-6">
-                <div className="flex justify-center">
+                <output
+                  aria-live="polite"
+                  className="flex flex-col items-center justify-center gap-2 py-2"
+                >
                   <LoadingSpinner size="inline" showText={false} />
-                </div>
+                  <span className="text-sm text-nx-ink-2">{t("common.loading")}</span>
+                </output>
                 <div className="flex justify-end">
                   <Button
                     type="button"
@@ -3419,17 +3431,49 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
               })}
             </DialogDescription>
           </DialogHeader>
-          <GenericForm
-            fields={viewFieldsWithCustom || createFieldsWithCustom || []}
-            initialValues={
-              config?.editInitialValues && viewModel.viewItem
-                ? config.editInitialValues(viewModel.viewItem)
-                : viewModel.viewItem || {}
-            }
-            onSubmit={async () => {}} // No-op for read-only
-            onCancel={viewModel.closeViewModal}
-            readOnly={true}
-          />
+          {(() => {
+            const hasViewCustomFieldsGate = Boolean(
+              config?.entityTypeKey && viewModel.viewModalOpen && viewModel.viewItem?.id,
+            );
+            const hasViewDiscoveryPending = Boolean(
+              hasViewCustomFieldsGate &&
+              !customFieldsForView.hasSettled &&
+              !customFieldsForView.error,
+            );
+            const viewDiscoveryError = hasViewCustomFieldsGate ? customFieldsForView.error : null;
+
+            return (
+              <div className="space-y-4">
+                {hasViewDiscoveryPending && (
+                  <output
+                    aria-live="polite"
+                    className="flex items-center gap-2 text-sm text-nx-ink-2"
+                  >
+                    <LoadingSpinner size="inline" showText={false} />
+                    <span>{t("common.loading")}</span>
+                  </output>
+                )}
+                {viewDiscoveryError && !customFieldsForView.hasSettled && (
+                  <ErrorMessage
+                    message={viewDiscoveryError.message}
+                    size="sm"
+                    onRetry={() => void customFieldsForView.refetch()}
+                  />
+                )}
+                <GenericForm
+                  fields={viewFieldsWithCustom || createFieldsWithCustom || []}
+                  initialValues={
+                    config?.editInitialValues && viewModel.viewItem
+                      ? config.editInitialValues(viewModel.viewItem)
+                      : viewModel.viewItem || {}
+                  }
+                  onSubmit={async () => {}} // No-op for read-only
+                  onCancel={viewModel.closeViewModal}
+                  readOnly={true}
+                />
+              </div>
+            );
+          })()}
         </DialogContent>
       </Dialog>
 

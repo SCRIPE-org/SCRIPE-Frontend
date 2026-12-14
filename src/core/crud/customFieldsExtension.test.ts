@@ -141,6 +141,42 @@ describe("useCustomFieldsFormFields", () => {
     expect(result.current.fieldConfigs).toEqual([]);
     expect(result.current.isLoading).toBe(false);
   });
+
+  it("ignores a stale refetch callback captured before switching to another owner", async () => {
+    let resolveOwnerB!: (
+      configs: Array<{ name: string; label: string; type: "text"; defaultValue: string }>,
+    ) => void;
+    const getFormFields = vi
+      .fn()
+      .mockResolvedValueOnce([
+        { name: "__cf__code", label: "Code", type: "text", defaultValue: "Alpha" },
+      ])
+      .mockImplementationOnce(
+        () =>
+          new Promise((res) => {
+            resolveOwnerB = res;
+          }),
+      );
+    registerCustomFieldsExtension(makeApi({ getFormFields }));
+
+    const { result, rerender } = renderHook(
+      ({ ownerId }: { ownerId?: string }) => useCustomFieldsFormFields("crm.lead", ownerId),
+      { initialProps: { ownerId: "owner-a" as string | undefined } },
+    );
+    await waitFor(() => expect(result.current.hasSettled).toBe(true));
+
+    const staleRefetchOwnerA = result.current.refetch;
+    rerender({ ownerId: "owner-b" });
+    expect(getFormFields).toHaveBeenCalledTimes(2);
+
+    // Firing Edit A's old refetch after Edit B opened must neither call getFormFields nor invalidate Edit B.
+    await staleRefetchOwnerA();
+    expect(getFormFields).toHaveBeenCalledTimes(2);
+
+    resolveOwnerB([{ name: "__cf__code", label: "Code", type: "text", defaultValue: "Beta" }]);
+    await waitFor(() => expect(result.current.hasSettled).toBe(true));
+    expect(result.current.fieldConfigs[0]?.defaultValue).toBe("Beta");
+  });
 });
 
 describe("useCustomFieldColumns", () => {

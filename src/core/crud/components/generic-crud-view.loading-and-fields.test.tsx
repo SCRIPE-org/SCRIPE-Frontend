@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { GenericCrudView } from "./generic-crud-view";
 import {
@@ -201,7 +201,8 @@ describe("GenericCrudView loading containment, lazy custom fields, and row label
       />,
     );
 
-    // Pending initial discovery: Save cannot fire before required custom fields arrive
+    // Pending initial discovery: Save cannot fire before required custom fields arrive and exposes role=status
+    expect(within(screen.getByRole("dialog")).getByRole("status")).toHaveTextContent("Loading...");
     expect(screen.queryByText("common.save")).toBeNull();
     expect(createItem).not.toHaveBeenCalled();
 
@@ -302,5 +303,82 @@ describe("GenericCrudView loading containment, lazy custom fields, and row label
     await waitFor(() =>
       expect(saveValues).toHaveBeenCalledWith("crm.lead", "rec-b", { badgeCode: "Beta" }),
     );
+  });
+
+  it("keeps View base record visible during custom-field discovery pending/error, recovers on retry, and hides status on empty success", async () => {
+    let rejectFirst!: (err: Error) => void;
+    const getFormFields = vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise((_, rej) => {
+            rejectFirst = rej;
+          }),
+      )
+      .mockResolvedValueOnce([]);
+    registerCustomFieldsExtension({
+      getFormFields,
+      saveValues: vi.fn().mockResolvedValue(undefined),
+      getBulkColumnValues: vi.fn().mockResolvedValue({ columns: [], valuesByOwnerId: {} }),
+      InlineAddTrigger: () => null,
+    });
+
+    const vm = makeViewModel({
+      viewModalOpen: true,
+      viewItem: { id: "rec-view-1", name: "Club Horizon" },
+    });
+
+    render(
+      <GenericCrudView
+        viewModel={vm}
+        config={{
+          titleKey: "Leads",
+          subtitleKey: "Leads Subtitle",
+          entityTypeKey: "crm.lead",
+          columns: [{ key: "name", label: "Name" }],
+          createFields: [{ name: "name", label: "Name", type: "text" }],
+        }}
+      />,
+    );
+
+    // Base record remains visible with accessible status while custom fields load
+    expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("Club Horizon");
+    expect(within(screen.getByRole("dialog")).getByRole("status")).toHaveTextContent("Loading...");
+
+    // Failed discovery surfaces recoverable Retry without hiding base record fields
+    rejectFirst(new Error("View fields unavailable"));
+    await waitFor(() => expect(screen.getByText("View fields unavailable")).toBeInTheDocument());
+    expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("Club Horizon");
+
+    // Retry resolves with empty custom fields -> both loading and error vanish cleanly
+    fireEvent.click(screen.getByRole("button", { name: /retry/i }));
+    await waitFor(() => expect(screen.queryByText("View fields unavailable")).toBeNull());
+    expect(within(screen.getByRole("dialog")).queryByRole("status")).toBeNull();
+    expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("Club Horizon");
+  });
+
+  it("preserves customTableProps.getItemDisplayName when config.getItemDisplayName is omitted", () => {
+    const vm = makeViewModel({
+      items: [{ id: "enc_id_77c", customLabel: "Al Ahly Club" }],
+    });
+
+    render(
+      <GenericCrudView
+        viewModel={vm}
+        config={{
+          titleKey: "Teams",
+          subtitleKey: "Teams Subtitle",
+          enableBulkActions: true,
+          columns: [{ key: "customLabel", label: "Team" }],
+          customTableProps: {
+            getItemDisplayName: (item: any) => item.customLabel,
+          },
+        }}
+      />,
+    );
+
+    const checkboxes = screen.getAllByRole("checkbox", { name: "Select row Al Ahly Club" });
+    expect(checkboxes.length).toBeGreaterThan(0);
+    expect(screen.queryByRole("checkbox", { name: "Select row enc_id_77c" })).toBeNull();
   });
 });

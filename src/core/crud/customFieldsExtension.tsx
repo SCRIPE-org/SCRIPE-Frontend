@@ -157,6 +157,8 @@ export function useCustomFieldsFormFields(
   refetch: () => Promise<void>;
 } {
   const activeFetchSeqRef = useRef(0);
+  const activeLifecycleRef = useRef<object | null>(null);
+  const lifecycleInstance = useMemo(() => ({ entityTypeKey, ownerId }), [entityTypeKey, ownerId]);
   const [state, setState] = useState(() => {
     const hasExtension = Boolean(entityTypeKey && getCustomFieldsExtension());
     return {
@@ -254,20 +256,27 @@ export function useCustomFieldsFormFields(
 
   useEffect(() => {
     let cancelled = false;
+    activeLifecycleRef.current = lifecycleInstance;
     const seq = ++activeFetchSeqRef.current;
     void fetchFields(false, seq, () => cancelled);
     return () => {
       cancelled = true;
+      if (activeLifecycleRef.current === lifecycleInstance) {
+        activeLifecycleRef.current = null;
+      }
       if (activeFetchSeqRef.current === seq) {
         activeFetchSeqRef.current += 1;
       }
     };
-  }, [fetchFields]);
+  }, [fetchFields, lifecycleInstance]);
 
   const refetch = useCallback(() => {
+    if (activeLifecycleRef.current !== lifecycleInstance) {
+      return Promise.resolve();
+    }
     const seq = ++activeFetchSeqRef.current;
-    return fetchFields(true, seq);
-  }, [fetchFields]);
+    return fetchFields(true, seq, () => activeLifecycleRef.current !== lifecycleInstance);
+  }, [fetchFields, lifecycleInstance]);
 
   const hasTargetExtension = Boolean(entityTypeKey && getCustomFieldsExtension());
   const matchesTarget =
