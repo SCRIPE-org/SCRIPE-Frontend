@@ -38,8 +38,14 @@ export function resolveArtifactExtension(
 function computeAuthScopeSuffix(
   state: ReturnType<typeof useAppStore.getState> | undefined,
 ): string {
-  const isImpersonating =
-    typeof window !== "undefined" && localStorage.getItem(STORAGE_KEYS.IMPERSONATING) === "true";
+  let isImpersonating = false;
+  if (typeof window !== "undefined") {
+    try {
+      isImpersonating = sessionStorage.getItem(STORAGE_KEYS.IMPERSONATING) === "true";
+    } catch {
+      isImpersonating = false;
+    }
+  }
   if (!state?.isAuthenticated && !isImpersonating) return "";
 
   const perms = Array.isArray(state?.permissions) ? [...state.permissions].sort().join(",") : "";
@@ -63,39 +69,52 @@ function computeAuthScopeSuffix(
  * Resolves the tenant + actor + auth-capability cache partition key for Data Exchange repository caching.
  */
 export function resolveDataExchangeContextKey(contextKeyProvider?: () => string): string {
+  let state: ReturnType<typeof useAppStore.getState> | undefined;
+  try {
+    state = useAppStore?.getState?.();
+  } catch {
+    state = undefined;
+  }
+  const authSuffix = computeAuthScopeSuffix(state);
+
+  let baseKey: string | null = null;
   if (contextKeyProvider) {
     try {
-      const key = contextKeyProvider();
-      if (key) return key;
+      const provided = contextKeyProvider();
+      if (provided) baseKey = provided;
     } catch {
       // Fall back cleanly
     }
   }
-  try {
-    const state = useAppStore?.getState?.();
-    let sessionTenant: string | null = null;
-    if (typeof window !== "undefined") {
-      try {
-        const raw = sessionStorage.getItem(STORAGE_KEYS.tenant_context);
-        if (raw) {
-          const parsed = JSON.parse(raw) as { id?: unknown } | null;
-          if (typeof parsed?.id === "string" && parsed.id.trim().length > 0) {
-            sessionTenant = parsed.id;
+
+  if (!baseKey) {
+    try {
+      let sessionTenant: string | null = null;
+      if (typeof window !== "undefined") {
+        try {
+          const raw = sessionStorage.getItem(STORAGE_KEYS.tenant_context);
+          if (raw) {
+            const parsed = JSON.parse(raw) as { id?: unknown } | null;
+            if (typeof parsed?.id === "string" && parsed.id.trim().length > 0) {
+              sessionTenant = parsed.id;
+            }
           }
+        } catch {
+          sessionTenant = null;
         }
-      } catch {
-        sessionTenant = null;
       }
+      const tenant =
+        sessionTenant ??
+        state?.user?.tenantId ??
+        (state?.user === undefined ? state?.tenantCode : null) ??
+        "platform";
+      baseKey = `${tenant}:${state?.user?.id ?? "anon"}`;
+    } catch {
+      return `default${authSuffix}`;
     }
-    const tenant =
-      sessionTenant ??
-      state?.user?.tenantId ??
-      (state?.user === undefined ? state?.tenantCode : null) ??
-      "platform";
-    return `${tenant}:${state?.user?.id ?? "anon"}${computeAuthScopeSuffix(state)}`;
-  } catch {
-    return "default";
   }
+
+  return `${baseKey}${authSuffix}`;
 }
 
 /**
