@@ -1,0 +1,182 @@
+.harnessRoot {
+  --poc-skel-base: var(--nx-raised-2, #e6e8e3);
+  --poc-skel-highlight: var(--nx-raised, #eef0eb);
+  --poc-rad-gray-a3: rgba(120, 125, 130, 0.16);
+  --poc-rad-gray-a4: rgba(120, 125, 130, 0.28);
+}
+
+/* Candidate A: Shadcn + Radix Slot + CSS var calm opacity pulse */
+@keyframes pocCalmPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.52;
+  }
+}
+
+.candASkeleton {
+  background-color: var(--poc-skel-base, var(--nx-raised-2, #e6e8e3));
+  user-select: none;
+  pointer-events: none;
+}
+
+.candASlotHidden > *,
+.candASlotHidden::before,
+.candASlotHidden::after {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .candASkeletonAnimated {
+    animation: pocCalmPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candASkeletonAnimated {
+    animation: none;
+  }
+}
+
+:global(html[data-reduced-motion="true"]) .candASkeletonAnimated,
+[data-poc-reduced-motion="true"] .candASkeletonAnimated {
+  animation: none !important;
+}
+
+/* Candidate B: @radix-ui/themes@3.3.0 faithful pattern (scoped Theme + !important rules) */
+@keyframes pocRadixPulse {
+  from {
+    background-color: var(--poc-rad-gray-a3, rgba(120, 125, 130, 0.16));
+  }
+  to {
+    background-color: var(--poc-rad-gray-a4, rgba(120, 125, 130, 0.28));
+  }
+}
+
+.candBScope {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+}
+
+.candBSkeleton {
+  border-radius: 4px;
+  animation: pocRadixPulse 1000ms infinite alternate-reverse !important;
+  background-image: none !important;
+  background-clip: border-box !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: transparent !important;
+  outline: none !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  cursor: default !important;
+}
+
+.candBSkeletonInline {
+  line-height: 0;
+  font-family: Arial, sans-serif !important;
+}
+
+.candBSkeleton > *,
+.candBSkeleton::before,
+.candBSkeleton::after {
+  visibility: hidden !important;
+}
+
+[data-poc-reduced-motion="true"] .candBSkeleton {
+  animation: none !important;
+  background-color: var(--poc-rad-gray-a3, rgba(120, 125, 130, 0.16)) !important;
+}
+
+/* Candidate C: react-loading-skeleton@3.5.0 faithful pattern (::after shimmer + <br>) */
+@keyframes pocShimmerSweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.candCSkeleton {
+  --poc-c-duration: 1.5s;
+  --poc-c-direction: normal;
+  --poc-c-after-display: block;
+  background-color: var(--poc-skel-base, var(--nx-raised-2, #e6e8e3));
+  width: 100%;
+  border-radius: 0.25rem;
+  display: inline-flex;
+  line-height: 1;
+  position: relative;
+  user-select: none;
+  overflow: hidden;
+}
+
+.candCSkeleton[data-rtl="true"] {
+  --poc-c-direction: reverse;
+}
+
+.candCSkeleton::after {
+  content: " ";
+  display: var(--poc-c-after-display);
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-image: linear-gradient(
+    90deg,
+    var(--poc-skel-base, var(--nx-raised-2, #e6e8e3)) 0%,
+    var(--poc-skel-highlight, var(--nx-raised, #eef0eb)) 50%,
+    var(--poc-skel-base, var(--nx-raised-2, #e6e8e3)) 100%
+  );
+  transform: translateX(-100%);
+  animation-name: pocShimmerSweep;
+  animation-direction: var(--poc-c-direction);
+  animation-duration: var(--poc-c-duration);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candCSkeleton {
+    --poc-c-after-display: none;
+  }
+}
+
+:global(html[data-reduced-motion="true"]) .candCSkeleton,
+[data-poc-reduced-motion="true"] .candCSkeleton {
+  --poc-c-after-display: none;
+}
+
+/* Subtle background refresh progress hairline */
+@keyframes pocRefreshSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.refreshHairline {
+  position: relative;
+  overflow: hidden;
+  height: 2px;
+  width: 100%;
+  background-color: var(--nx-line);
+}
+
+.refreshHairline::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 40%;
+  background-color: var(--nx-accent);
+  animation: pocRefreshSweep 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .refreshHairline::after {
+    animation: none;
+    width: 100%;
+  }
+}
