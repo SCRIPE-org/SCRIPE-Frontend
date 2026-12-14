@@ -1,5 +1,6 @@
 import type { PagedResult } from "@core/interfaces/common.interface";
 import { downloadBlobFile } from "@core/common/file-download";
+import { registerSessionCleanupCallback } from "@core/common/session-cleanup-registry";
 import {
   clearEntityDisplayNameCache,
   registerEntityDisplayName,
@@ -46,6 +47,8 @@ export function clearAllDataExchangeCaches(): void {
   }
   clearEntityDisplayNameCache();
 }
+
+registerSessionCleanupCallback(clearAllDataExchangeCaches);
 
 /**
  * Repository implementation of {@link IDataExchangeRepository} coordinating DataExchangeService calls

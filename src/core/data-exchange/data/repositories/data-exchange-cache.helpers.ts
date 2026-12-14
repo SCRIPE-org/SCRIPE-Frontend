@@ -35,8 +35,32 @@ export function resolveArtifactExtension(
   return "xlsx";
 }
 
+function computeAuthScopeSuffix(
+  state: ReturnType<typeof useAppStore.getState> | undefined,
+): string {
+  const isImpersonating =
+    typeof window !== "undefined" && localStorage.getItem(STORAGE_KEYS.IMPERSONATING) === "true";
+  if (!state?.isAuthenticated && !isImpersonating) return "";
+
+  const perms = Array.isArray(state?.permissions) ? [...state.permissions].sort().join(",") : "";
+  const fls =
+    state?.restrictedFields && typeof state.restrictedFields === "object"
+      ? Object.entries(state.restrictedFields)
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([k, v]) => `${k}=${Array.isArray(v) ? [...v].sort().join("|") : ""}`)
+          .join(";")
+      : "";
+  const payload = `${perms}#${fls}`;
+  let hash = 2166136261;
+  for (let i = 0; i < payload.length; i += 1) {
+    hash ^= payload.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `:${isImpersonating ? "imp1" : "imp0"}:${(hash >>> 0).toString(36)}`;
+}
+
 /**
- * Resolves the tenant + actor cache partition key for Data Exchange repository caching.
+ * Resolves the tenant + actor + auth-capability cache partition key for Data Exchange repository caching.
  */
 export function resolveDataExchangeContextKey(contextKeyProvider?: () => string): string {
   if (contextKeyProvider) {
@@ -68,7 +92,7 @@ export function resolveDataExchangeContextKey(contextKeyProvider?: () => string)
       state?.user?.tenantId ??
       (state?.user === undefined ? state?.tenantCode : null) ??
       "platform";
-    return `${tenant}:${state?.user?.id ?? "anon"}`;
+    return `${tenant}:${state?.user?.id ?? "anon"}${computeAuthScopeSuffix(state)}`;
   } catch {
     return "default";
   }
@@ -91,14 +115,18 @@ export function lookupEntitiesCacheOrThrow(
   }
   const cached = entitiesCache.get(effectiveKey);
   if (cached && cached.expiresAt > now) return cached.data;
-  const cachedError =
-    entitiesErrorCache.get(effectiveKey) ??
-    (!includeQuotas ? entitiesErrorCache.get(fullKey) : undefined);
+  const directError = entitiesErrorCache.get(effectiveKey);
+  const fallbackError =
+    !directError && !includeQuotas ? entitiesErrorCache.get(fullKey) : undefined;
+  const cachedError = directError ?? fallbackError;
   if (cachedError && cachedError.expiresAt > now) {
     throw cachedError.error;
   }
-  if (cachedError) {
+  if (directError) {
     entitiesErrorCache.delete(effectiveKey);
+  }
+  if (fallbackError) {
+    entitiesErrorCache.delete(fullKey);
   }
   return null;
 }
