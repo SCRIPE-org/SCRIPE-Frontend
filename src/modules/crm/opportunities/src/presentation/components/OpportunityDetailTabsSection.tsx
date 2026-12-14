@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Card } from "@core/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
 import { ActivityTimeline } from "@modules/crm/types";
@@ -44,6 +45,8 @@ export interface OpportunityDetailTabsSectionProps {
   readonly onRemoveContactRole: (roleId: string) => Promise<void>;
 }
 
+type OpportunityDetailTab = "overview" | "commercial" | "activity";
+
 /** Tabbed workspace inside Deal 360 uniting Playbook, Commercial Quote & Committee, and Activity Audit. */
 export function OpportunityDetailTabsSection({
   t,
@@ -63,8 +66,32 @@ export function OpportunityDetailTabsSection({
   onAddContactRole,
   onRemoveContactRole,
 }: OpportunityDetailTabsSectionProps) {
+  const [trackedOppId, setTrackedOppId] = useState(opp.id);
+  const [activeTab, setActiveTab] = useState<OpportunityDetailTab>("overview");
+  const [visitedTabs, setVisitedTabs] = useState<Set<OpportunityDetailTab>>(
+    () => new Set<OpportunityDetailTab>(["overview"]),
+  );
+
+  if (opp.id !== trackedOppId) {
+    setTrackedOppId(opp.id);
+    setActiveTab("overview");
+    setVisitedTabs(new Set<OpportunityDetailTab>(["overview"]));
+  }
+
+  const handleTabChange = (nextTab: string) => {
+    const resolved: OpportunityDetailTab =
+      nextTab === "commercial" || nextTab === "activity" ? nextTab : "overview";
+    setActiveTab(resolved);
+    setVisitedTabs((prev) => {
+      if (prev.has(resolved)) return prev;
+      const next = new Set(prev);
+      next.add(resolved);
+      return next;
+    });
+  };
+
   return (
-    <Tabs defaultValue="overview" className="space-y-4">
+    <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
       <TabsList className="bg-nx-surface border border-nx-line p-1">
         <TabsTrigger
           value="overview"
@@ -86,7 +113,11 @@ export function OpportunityDetailTabsSection({
         </TabsTrigger>
       </TabsList>
 
-      <TabsContent value="overview" className="space-y-4">
+      <TabsContent
+        value="overview"
+        forceMount={visitedTabs.has("overview") ? true : undefined}
+        className="space-y-4 data-[state=inactive]:hidden"
+      >
         <OpportunityCommercialQuoteAndPlaybookSection opp={opp} isRtl={isRtl} mode="playbook" />
         <OpportunityApprovalsCard
           t={t}
@@ -107,7 +138,11 @@ export function OpportunityDetailTabsSection({
         />
       </TabsContent>
 
-      <TabsContent value="commercial" className="space-y-4">
+      <TabsContent
+        value="commercial"
+        forceMount={visitedTabs.has("commercial") ? true : undefined}
+        className="space-y-4 data-[state=inactive]:hidden"
+      >
         <OpportunityCommercialAndCommitteeSection
           opp={opp}
           isRtl={isRtl}
@@ -119,7 +154,11 @@ export function OpportunityDetailTabsSection({
         />
       </TabsContent>
 
-      <TabsContent value="activity" className="space-y-4">
+      <TabsContent
+        value="activity"
+        forceMount={visitedTabs.has("activity") ? true : undefined}
+        className="space-y-4 data-[state=inactive]:hidden"
+      >
         <Card className="p-5 border-nx-line bg-nx-surface">
           <ActivityTimeline
             key={`${opp.id}-${opp.rowVersion || ""}`}
