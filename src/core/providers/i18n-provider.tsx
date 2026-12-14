@@ -54,10 +54,14 @@ const warnedMissingKeys = new Set<string>();
 // client effect below has to correct it after mount.
 function persistLanguageCookie(lang: Language) {
   if (typeof document === "undefined") return;
-  const safeLang: Language = lang === "ar" ? "ar" : "en";
-  const isHttps = typeof window !== "undefined" && window.location?.protocol === "https:";
-  const secureAttr = isHttps ? "; Secure" : "";
-  document.cookie = `${STORAGE_KEYS.LANGUAGE}=${safeLang}; path=/; max-age=31536000; samesite=lax${secureAttr}`;
+  try {
+    const safeLang: Language = lang === "ar" ? "ar" : "en";
+    const isHttps = typeof window !== "undefined" && window.location?.protocol === "https:";
+    const secureAttr = isHttps ? "; Secure" : "";
+    document.cookie = `${STORAGE_KEYS.LANGUAGE}=${safeLang}; path=/; max-age=31536000; samesite=lax${secureAttr}`;
+  } catch {
+    // Sandboxed opaque-origin frames disallow document.cookie writes.
+  }
 }
 
 function reportMissingKey(key: string, language: Language): string {
@@ -98,9 +102,11 @@ function interpolateParams(template: string, params?: Record<string, any>): stri
 export function I18nProvider({
   children,
   initialLanguage = "en",
+  isolatedPreview = false,
 }: {
   children: React.ReactNode;
   initialLanguage?: Language;
+  isolatedPreview?: boolean;
 }) {
   // ─── EAGER REGISTRY — All translations available on first render ────
   const registryRef = useRef<Record<Language, TranslationDict>>({
@@ -176,22 +182,31 @@ export function I18nProvider({
   );
 
   // ─── LANGUAGE SWITCH ──────────────────────────────────────
-  const handleSetLanguage = useCallback((lang: Language) => {
-    setLanguage(lang);
-    localStorage.setItem(STORAGE_KEYS.LANGUAGE, lang);
-    persistLanguageCookie(lang);
-    document.documentElement.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
-    document.documentElement.setAttribute("lang", lang);
+  const handleSetLanguage = useCallback(
+    (lang: Language) => {
+      setLanguage(lang);
+      if (!isolatedPreview) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.LANGUAGE, lang);
+        } catch {
+          // Ignore storage access failures in sandboxed/restricted contexts
+        }
+        persistLanguageCookie(lang);
+      }
+      document.documentElement.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+      document.documentElement.setAttribute("lang", lang);
 
-    // Update body class for font
-    if (lang === "ar") {
-      document.body.classList.add("font-arabic");
-      document.body.classList.remove("font-english");
-    } else {
-      document.body.classList.add("font-english");
-      document.body.classList.remove("font-arabic");
-    }
-  }, []);
+      // Update body class for font
+      if (lang === "ar") {
+        document.body.classList.add("font-arabic");
+        document.body.classList.remove("font-english");
+      } else {
+        document.body.classList.add("font-english");
+        document.body.classList.remove("font-arabic");
+      }
+    },
+    [isolatedPreview],
+  );
 
   // ─── HYDRATION: Apply saved language's DOM side-effects on mount ──
   // R8 — this <html> can carry writes from up to three sources: the server
@@ -202,6 +217,7 @@ export function I18nProvider({
   // produces zero writes instead of an unconditional (and possibly redundant)
   // one.
   useEffect(() => {
+    if (isolatedPreview) return;
     let cancelled = false;
     let targetLang: Language = initialLanguage;
     try {

@@ -47,6 +47,78 @@ export function isTrustedSameOriginIframeMessage(
 }
 
 /**
+ * Verify a message came from our specific child `iframe.contentWindow` — allowing
+ * same-origin OR opaque `"null"` origin ONLY when the `<iframe>` carries `sandbox`.
+ * Rejects any cross-origin external frame or mismatched `event.source`.
+ */
+export function isTrustedPreviewIframeMessage(
+  event: MessageEvent,
+  iframe: HTMLIFrameElement | null,
+): boolean {
+  if (typeof window === "undefined" || !iframe?.contentWindow) return false;
+  if (event.source !== iframe.contentWindow) return false;
+  return (
+    event.origin === window.location.origin ||
+    (event.origin === "null" && iframe.hasAttribute("sandbox"))
+  );
+}
+
+/**
+ * Resolve the trusted `http:`/`https:` parent origin for an isolated/sandboxed preview frame.
+ * Never returns `"*"` or opaque `"null"`.
+ */
+export function resolveTrustedPreviewParentOrigin(): string | null {
+  if (typeof window === "undefined") return null;
+  const ancestorOrigin =
+    typeof window.location.ancestorOrigins !== "undefined" &&
+    window.location.ancestorOrigins.length > 0
+      ? window.location.ancestorOrigins[0]
+      : null;
+  const referrerOrigin = (() => {
+    if (typeof document === "undefined" || !document.referrer) return null;
+    try {
+      return new URL(document.referrer).origin;
+    } catch {
+      return null;
+    }
+  })();
+  const candidates = [
+    ancestorOrigin,
+    referrerOrigin,
+    window.location.origin !== "null" ? window.location.origin : null,
+  ];
+  for (const candidate of candidates) {
+    if (!candidate || candidate === "null") continue;
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        return parsed.origin;
+      }
+    } catch {
+      /* ignore invalid candidate */
+    }
+  }
+  return null;
+}
+
+/**
+ * Post a message (optionally transferring a `MessageChannel` port) to `window.parent`
+ * strictly targeting the resolved `http:`/`https:` parent origin (never `"*"`).
+ */
+export function postToPreviewParent(payload: unknown, transfer?: Transferable[]): boolean {
+  if (typeof window === "undefined") return false;
+  if (!window.parent || window.parent === window) return false;
+  const targetOrigin = resolveTrustedPreviewParentOrigin();
+  if (!targetOrigin) return false;
+  if (transfer && transfer.length > 0) {
+    window.parent.postMessage(payload, targetOrigin, transfer);
+  } else {
+    window.parent.postMessage(payload, targetOrigin);
+  }
+  return true;
+}
+
+/**
  * Post a message to `window.parent` strictly when running inside a framed context (`window.parent !== window`).
  */
 export function postToSameOriginParent(payload: unknown): void {

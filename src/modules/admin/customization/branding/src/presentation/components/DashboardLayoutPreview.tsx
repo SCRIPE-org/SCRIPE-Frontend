@@ -17,7 +17,7 @@ import { useEffect, useRef, useCallback, useState } from "react";
 import { LayoutDashboard, Monitor, Tablet, Smartphone, RefreshCw } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { cn } from "@/core/common/utils";
-import { isTrustedSameOriginIframeMessage } from "@core/common/postmessage-security";
+import { isTrustedPreviewIframeMessage } from "@core/common/postmessage-security";
 import { Button } from "@core/ui/button";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
 import type { DashboardThemeSettings } from "../../domain/entities/StudioDraft";
@@ -52,52 +52,73 @@ const DEVICE_DIMS: Record<DeviceSize, { w: string; labelKey: string }> = {
 export function DashboardLayoutPreview({ settings }: Props) {
   const { t } = useI18n();
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const previewPortRef = useRef<MessagePort | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [device, setDevice] = useState<DeviceSize>("desktop");
   const pendingSettings = useRef<Record<string, unknown> | null>(null);
 
-  // ── Listen for DASHBOARD_PREVIEW_READY from iframe ──
+  const postToDashboardPreview = useCallback((message: unknown) => {
+    if (previewPortRef.current) {
+      previewPortRef.current.postMessage(message);
+      return;
+    }
+    if (
+      iframeRef.current?.contentWindow &&
+      typeof window !== "undefined" &&
+      window.location.origin !== "null"
+    ) {
+      iframeRef.current.contentWindow.postMessage(message, window.location.origin);
+    }
+  }, []);
+
+  // ── Listen for DASHBOARD_PREVIEW_READY from iframe (supporting sandboxed MessageChannel port) ──
   useEffect(() => {
     const handler = (event: MessageEvent) => {
-      if (!isTrustedSameOriginIframeMessage(event, iframeRef.current)) return;
+      if (!isTrustedPreviewIframeMessage(event, iframeRef.current)) return;
       if (event.data?.type === "DASHBOARD_PREVIEW_READY") {
+        const incomingPort = event.ports?.[0] ?? null;
+        if (incomingPort) {
+          previewPortRef.current?.close();
+          previewPortRef.current = incomingPort;
+          incomingPort.start?.();
+        }
         setIsReady(true);
         // Flush any pending settings
-        if (pendingSettings.current && iframeRef.current?.contentWindow) {
-          iframeRef.current.contentWindow.postMessage(
-            {
-              type: "DASHBOARD_SETTINGS_UPDATE",
-              settings: pendingSettings.current,
-            },
-            window.location.origin,
-          );
+        if (pendingSettings.current) {
+          postToDashboardPreview({
+            type: "DASHBOARD_SETTINGS_UPDATE",
+            settings: pendingSettings.current,
+          });
           pendingSettings.current = null;
         }
       }
     };
     window.addEventListener("message", handler);
-    return () => window.removeEventListener("message", handler);
-  }, []);
+    return () => {
+      window.removeEventListener("message", handler);
+      previewPortRef.current?.close();
+      previewPortRef.current = null;
+    };
+  }, [postToDashboardPreview]);
 
   // ── Push settings to iframe on every change ──
   useEffect(() => {
     const mapped = mapToSettingsKeys(settings);
 
-    if (isReady && iframeRef.current?.contentWindow) {
-      iframeRef.current.contentWindow.postMessage(
-        {
-          type: "DASHBOARD_SETTINGS_UPDATE",
-          settings: mapped,
-        },
-        window.location.origin,
-      );
+    if (isReady) {
+      postToDashboardPreview({
+        type: "DASHBOARD_SETTINGS_UPDATE",
+        settings: mapped,
+      });
     } else {
       pendingSettings.current = mapped;
     }
-  }, [settings, isReady]);
+  }, [settings, isReady, postToDashboardPreview]);
 
   const handleRefresh = useCallback(() => {
     setIsReady(false);
+    previewPortRef.current?.close();
+    previewPortRef.current = null;
     if (iframeRef.current) {
       iframeRef.current.src = iframeRef.current.src;
     }
@@ -187,6 +208,7 @@ export function DashboardLayoutPreview({ settings }: Props) {
           <iframe
             ref={iframeRef}
             src="/dashboard-preview"
+            sandbox="allow-scripts"
             className="h-full w-full border-none"
             title={t("studio.dashboard.previewIframeTitle")}
           />

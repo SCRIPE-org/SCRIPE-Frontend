@@ -97,6 +97,7 @@ export function StudioPreview({
         <iframe
           ref={iframeRef}
           src={iframeSrc}
+          sandbox="allow-scripts"
           className="h-full w-full border-0"
           title={t("studio.preview.iframeTitle")}
           onLoad={onIframeLoad}

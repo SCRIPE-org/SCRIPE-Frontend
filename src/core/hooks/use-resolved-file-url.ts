@@ -18,22 +18,30 @@
  * cloud-storage/CDN URLs) pass through unchanged, synchronously.
  */
 import { useEffect, useState } from "react";
+import { useIsIsolatedPreview } from "@core/providers/isolated-preview-context";
 import { getSessionDownloadUrl } from "@core/services/media-session.service";
 
-function isAbsoluteUrl(value: string): boolean {
-  return /^https?:\/\//i.test(value);
+function isDirectAssetUrl(value: string): boolean {
+  return (
+    /^https?:\/\//i.test(value) ||
+    value.startsWith("/brand/") ||
+    /^data:image\/(?:png|jpeg|jpg|webp|gif|avif|x-icon|vnd\.microsoft\.icon);base64,[A-Za-z0-9+/=]+$/i.test(
+      value,
+    )
+  );
 }
 
 export function useResolvedFileUrl(value: string | null | undefined): string {
+  const isIsolatedPreview = useIsIsolatedPreview();
   // Which relative `value` `resolvedUrl` belongs to, so a stale URL from the
   // previous value can be detected and hidden without an effect-driven "clear"
-  // setState (the `!value`/absolute-URL cases are synchronously derivable below,
+  // setState (the `!value`/direct-asset cases are synchronously derivable below,
   // so only the genuine async lookup needs an effect at all).
   const [resolvedFor, setResolvedFor] = useState<string | null | undefined>(undefined);
   const [resolvedUrl, setResolvedUrl] = useState<string>("");
 
   useEffect(() => {
-    if (!value || isAbsoluteUrl(value)) return;
+    if (isIsolatedPreview || !value || isDirectAssetUrl(value)) return;
 
     let cancelled = false;
 
@@ -47,9 +55,10 @@ export function useResolvedFileUrl(value: string | null | undefined): string {
     return () => {
       cancelled = true;
     };
-  }, [value]);
+  }, [isIsolatedPreview, value]);
 
   if (!value) return "";
-  if (isAbsoluteUrl(value)) return value;
+  if (isDirectAssetUrl(value)) return value;
+  if (isIsolatedPreview) return "";
   return resolvedFor === value ? resolvedUrl : "";
 }
