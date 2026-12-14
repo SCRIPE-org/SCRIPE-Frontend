@@ -120,7 +120,11 @@ const APPROVED_CSS_ASSET_ORIGINS = new Set([
 
 function getApprovedCssAssetOrigins(): Set<string> {
   const origins = new Set(APPROVED_CSS_ASSET_ORIGINS);
-  for (const candidate of [process.env.NEXT_PUBLIC_API_URL, process.env.NEXT_PUBLIC_MEDIA_URL]) {
+  for (const candidate of [
+    process.env.NEXT_PUBLIC_API_URL,
+    process.env.NEXT_PUBLIC_MEDIA_URL,
+    process.env.NEXT_PUBLIC_File_URL,
+  ]) {
     if (!candidate) continue;
     try {
       const parsed = new URL(candidate.trim());
@@ -197,25 +201,63 @@ export function sanitizeCssDeclarationValue(raw: unknown): string {
   return trimmed;
 }
 
-function stripDangerousCssFunctionCalls(css: string): string {
-  const callRegex = /(?:-webkit-image-set|image-set|cross-fade)\s*\(/gi;
-  let output = "";
-  let cursor = 0;
-  for (let match = callRegex.exec(css); match !== null; match = callRegex.exec(css)) {
-    output += css.slice(cursor, match.index);
-    let depth = 1;
-    let index = callRegex.lastIndex;
-    while (index < css.length && depth > 0) {
-      const ch = css[index];
-      if (ch === "(") depth += 1;
-      else if (ch === ")") depth -= 1;
-      index += 1;
+const DANGEROUS_CSS_FUNCTION_PREFIX_RE = /^(?:-webkit-image-set|image-set|cross-fade)\s*\(/i;
+
+function consumeCssQuotedString(css: string, startIndex: number): number {
+  const quote = css[startIndex];
+  let index = startIndex + 1;
+  while (index < css.length) {
+    const ch = css[index];
+    if (ch === "\\") {
+      index += 2;
+      continue;
     }
-    output += "none";
-    cursor = index;
-    callRegex.lastIndex = index;
+    if (ch === quote) {
+      return index + 1;
+    }
+    index += 1;
   }
-  output += css.slice(cursor);
+  return css.length;
+}
+
+function stripDangerousCssFunctionCalls(css: string): string {
+  let output = "";
+  let index = 0;
+
+  while (index < css.length) {
+    const ch = css[index];
+    if (ch === '"' || ch === "'") {
+      const end = consumeCssQuotedString(css, index);
+      output += css.slice(index, end);
+      index = end;
+      continue;
+    }
+
+    const prevChar = index > 0 ? css[index - 1] : "";
+    const isBoundary = !/[a-zA-Z0-9_-]/.test(prevChar);
+    const prefixMatch = isBoundary ? DANGEROUS_CSS_FUNCTION_PREFIX_RE.exec(css.slice(index)) : null;
+    if (prefixMatch) {
+      let scan = index + prefixMatch[0].length;
+      let depth = 1;
+      while (scan < css.length && depth > 0) {
+        const inner = css[scan];
+        if (inner === '"' || inner === "'") {
+          scan = consumeCssQuotedString(css, scan);
+          continue;
+        }
+        if (inner === "(") depth += 1;
+        else if (inner === ")") depth -= 1;
+        scan += 1;
+      }
+      output += "none";
+      index = scan;
+      continue;
+    }
+
+    output += ch;
+    index += 1;
+  }
+
   return output;
 }
 

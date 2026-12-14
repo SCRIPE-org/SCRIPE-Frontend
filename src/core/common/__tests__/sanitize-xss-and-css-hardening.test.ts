@@ -65,6 +65,9 @@ describe("Area B — CSS, HTML, URI & CSV XSS/injection hardening", () => {
 
     const arbitraryPathCss = "body { background-image: url('/arbitrary/track.png'); }";
     expect(sanitizeCss(arbitraryPathCss)).toContain("background-image: none");
+
+    const quotedFunctionText = '.x::after { content: "cross-fade("; } .y { color: red; }';
+    expect(sanitizeCss(quotedFunctionText)).toBe(quotedFunctionText);
   });
 
   it("sanitizes rich & email HTML fail-closed with safe URIs and mandatory rel=noopener noreferrer", () => {

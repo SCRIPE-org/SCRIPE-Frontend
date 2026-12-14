@@ -84,4 +84,21 @@ describe("CSS and branding sanitization containment", () => {
     expect(sanitizeCssValue("cross-fade(url('/brand/a.png'), #000, 50%)")).toBe("");
     expect(sanitizeCssValue("url(https://evil.com/pixel.png)")).toBe("");
   });
+
+  it("permits HTTPS upload URLs matching NEXT_PUBLIC_File_URL while blocking other external hosts", () => {
+    const prev = process.env.NEXT_PUBLIC_File_URL;
+    process.env.NEXT_PUBLIC_File_URL = "https://uploads.club.example/files";
+    try {
+      expect(sanitizeCssUrl("https://uploads.club.example/uploads/tenant-bg.webp")).toBe(
+        "https://uploads.club.example/uploads/tenant-bg.webp",
+      );
+      expect(sanitizeCssUrl("https://evil.example/uploads/tenant-bg.webp")).toBeNull();
+    } finally {
+      if (prev === undefined) {
+        delete process.env.NEXT_PUBLIC_File_URL;
+      } else {
+        process.env.NEXT_PUBLIC_File_URL = prev;
+      }
+    }
+  });
 });
