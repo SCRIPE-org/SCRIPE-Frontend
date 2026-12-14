@@ -95,9 +95,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
   const [userMutation, setUserMutation] = useState<{
     seq: number;
-    changedField: string | null;
-    changedFields: string[];
-  }>({ seq: 0, changedField: null, changedFields: [] });
+    entries: Array<{ seq: number; field: string | null; fields: string[] }>;
+  }>({ seq: 0, entries: [] });
   const lastPersistedSeqRef = useRef(0);
   const wasAuthenticatedRef = useRef(isAuthenticated);
 
@@ -151,11 +150,12 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     const wasAuth = wasAuthenticatedRef.current;
     wasAuthenticatedRef.current = isAuthenticated;
     if (wasAuth && !isAuthenticated && isHydrated) {
+      lastPersistedSeqRef.current = userMutation.seq;
       queueMicrotask(() => {
         setSettings(defaultSettings);
       });
     }
-  }, [isAuthenticated, isHydrated]);
+  }, [isAuthenticated, isHydrated, userMutation.seq]);
 
   // ── Persist & broadcast strictly on genuine user mutations ──────────────
 
@@ -165,16 +165,20 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     if (!isHydrated) return;
+    const pendingEntries = userMutation.entries.filter((e) => e.seq > lastPersistedSeqRef.current);
     lastPersistedSeqRef.current = userMutation.seq;
-    if (!isAuthenticated || !autoSave) return;
+    if (!isAuthenticated || !autoSave || pendingEntries.length === 0) return;
+
+    const changedFields = Array.from(new Set(pendingEntries.flatMap((e) => e.fields)));
+    const changedField = pendingEntries[pendingEntries.length - 1]?.field ?? null;
 
     writeAdminOverrides(settings);
-    // M11: Include which specific field changed — used by useAdminSettingsSync for 409 merge
+    // M11: Include which specific field(s) changed — used by useAdminSettingsSync for 409 merge
     window.dispatchEvent(
       new CustomEvent("settings-changed", {
         detail: {
-          changedField: userMutation.changedField,
-          changedFields: userMutation.changedFields,
+          changedField,
+          changedFields,
           source: "user",
         },
       }),
@@ -198,11 +202,13 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       setSettings((prev) => ({ ...prev, [key]: value }));
-      setUserMutation((prev) => ({
-        seq: prev.seq + 1,
-        changedField: fieldKey,
-        changedFields: [fieldKey],
-      }));
+      setUserMutation((prev) => {
+        const seq = prev.seq + 1;
+        return {
+          seq,
+          entries: [...prev.entries.slice(-63), { seq, field: fieldKey, fields: [fieldKey] }],
+        };
+      });
     },
     [overrideControl],
   );
@@ -228,11 +234,14 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       }
       return { ...defaultSettings };
     });
-    setUserMutation((prev) => ({
-      seq: prev.seq + 1,
-      changedField: resetKeys[0] ?? null,
-      changedFields: resetKeys,
-    }));
+    setUserMutation((prev) => {
+      const seq = prev.seq + 1;
+      const field = resetKeys[0] ?? null;
+      return {
+        seq,
+        entries: [...prev.entries.slice(-63), { seq, field, fields: resetKeys }],
+      };
+    });
   }, [overrideControl]);
 
   const exportSettings = useCallback(() => {
@@ -259,11 +268,14 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
           ...Object.fromEntries(permittedDefaultEntries),
           ...filtered,
         }));
-        setUserMutation((prev) => ({
-          seq: prev.seq + 1,
-          changedField: safeEntries[0]?.[0] ?? permittedKeys[0] ?? null,
-          changedFields: permittedKeys,
-        }));
+        setUserMutation((prev) => {
+          const seq = prev.seq + 1;
+          const field = safeEntries[0]?.[0] ?? permittedKeys[0] ?? null;
+          return {
+            seq,
+            entries: [...prev.entries.slice(-63), { seq, field, fields: permittedKeys }],
+          };
+        });
         return true;
       } catch {
         return false;

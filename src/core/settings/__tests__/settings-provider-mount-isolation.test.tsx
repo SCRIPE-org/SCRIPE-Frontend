@@ -254,4 +254,75 @@ describe("SettingsProvider mount, hydration, and reload PUT isolation", () => {
 
     window.removeEventListener("settings-changed", settingsChangedSpy);
   });
+
+  it("accumulates all batched changedFields from a single swatch action until flushed", async () => {
+    storageBacking.set(
+      STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
+      JSON.stringify({
+        _allowAdminOverride: true,
+        _allowedAdminPaths: ["colorTheme"],
+        colorTheme: "lime",
+        colorThemeCustomized: false,
+      }),
+    );
+    const events: Array<{ changedField?: string; changedFields?: string[]; source?: string }> = [];
+    const listener = (e: Event) => {
+      events.push((e as CustomEvent).detail);
+    };
+    window.addEventListener("settings-changed", listener);
+
+    function BatchedSwatchHarness() {
+      const { colorTheme, colorThemeCustomized, setColorTheme, setColorThemeCustomized } =
+        useSettings();
+      return (
+        <div>
+          <span data-testid="swatch-theme">{colorTheme}</span>
+          <span data-testid="swatch-customized">{String(colorThemeCustomized)}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setColorTheme("rose");
+              setColorThemeCustomized(true);
+            }}
+          >
+            pick-swatch
+          </button>
+          <button type="button" onClick={() => setColorTheme("amber")}>
+            pick-theme-only
+          </button>
+        </div>
+      );
+    }
+
+    const { getByTestId, getByText } = render(
+      <SettingsProvider>
+        <BatchedSwatchHarness />
+      </SettingsProvider>,
+    );
+
+    await waitFor(() => {
+      expect(getByTestId("swatch-theme")).toHaveTextContent("lime");
+    });
+
+    await act(async () => {
+      getByText("pick-swatch").click();
+    });
+
+    expect(getByTestId("swatch-theme")).toHaveTextContent("rose");
+    expect(getByTestId("swatch-customized")).toHaveTextContent("true");
+    expect(events).toHaveLength(1);
+    expect(events[0]?.changedFields).toEqual(
+      expect.arrayContaining(["colorTheme", "colorThemeCustomized"]),
+    );
+    expect(events[0]?.changedFields).toHaveLength(2);
+
+    // Subsequent single update emits only the new field, confirming pending keys were cleared
+    await act(async () => {
+      getByText("pick-theme-only").click();
+    });
+    expect(events).toHaveLength(2);
+    expect(events[1]?.changedFields).toEqual(["colorTheme"]);
+
+    window.removeEventListener("settings-changed", listener);
+  });
 });
