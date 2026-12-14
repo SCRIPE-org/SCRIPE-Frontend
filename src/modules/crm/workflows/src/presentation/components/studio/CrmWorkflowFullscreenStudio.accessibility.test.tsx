@@ -14,7 +14,15 @@ vi.mock("./CrmWorkflowCanvas2D", () => ({
 }));
 
 vi.mock("./CrmWorkflowInspectorPanel", () => ({
-  CrmWorkflowInspectorPanel: () => <div data-testid="mock-workflow-inspector" />,
+  CrmWorkflowInspectorPanel: ({ onStageChange }: { onStageChange?: (s: unknown) => void }) => (
+    <div data-testid="mock-workflow-inspector">
+      <input
+        aria-label="Stage Label Input"
+        defaultValue="Stage A"
+        onChange={() => onStageChange?.({ stageKey: "s1", labelEn: "Stage B" })}
+      />
+    </div>
+  ),
 }));
 
 function makeProps(
@@ -137,5 +145,30 @@ describe("CrmWorkflowFullscreenStudio Escape, dialog semantics, focus trap & RTL
     expect(onBackToList).not.toHaveBeenCalled();
 
     nested.remove();
+  });
+
+  it("retains inspector input focus when onBackToList reference changes on label edits and calls latest Escape callback", () => {
+    const firstBack = vi.fn();
+    const secondBack = vi.fn();
+    const { rerender } = render(
+      <CrmWorkflowFullscreenStudio {...makeProps({ onBackToList: firstBack })} />,
+    );
+
+    const input = screen.getByLabelText("Stage Label Input") as HTMLInputElement;
+    input.focus();
+    expect(document.activeElement).toBe(input);
+
+    fireEvent.change(input, { target: { value: "Stage B" } });
+    rerender(
+      <CrmWorkflowFullscreenStudio
+        {...makeProps({ onBackToList: secondBack, hasChanges: true })}
+      />,
+    );
+
+    expect(document.activeElement).toBe(input);
+
+    fireEvent.keyDown(document, { key: "Escape", code: "Escape" });
+    expect(firstBack).not.toHaveBeenCalled();
+    expect(secondBack).toHaveBeenCalledTimes(1);
   });
 });
