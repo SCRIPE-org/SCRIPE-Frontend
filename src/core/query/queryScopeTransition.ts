@@ -6,8 +6,6 @@
  * without infinite re-renders or single-frame stale leaks.
  */
 
-import { areQueryValuesEquivalent } from "./queryUiStateHelpers";
-
 /**
  * Persisted transition snapshot across renders for active security-scope fencing.
  */
@@ -115,6 +113,30 @@ function buildDisabledEvaluation(
   };
 }
 
+function buildPendingEvaluation(
+  prev: ScopeTransitionTracker,
+  snap: ScopeTrackerSnapshot,
+  switching: boolean,
+  dataScopeKey: string | null | undefined,
+  activeScopeChanged: boolean,
+  requireEnabled = false,
+): ScopeTrackerEvaluation {
+  return {
+    nextTracker: {
+      ...prev,
+      activeScopeKey: snap.scopeKey,
+      sawUnsettledInActiveScope: resolveActivePendingFlag(
+        prev,
+        snap,
+        activeScopeChanged,
+        requireEnabled,
+      ),
+    },
+    switching,
+    dataScopeKey,
+  };
+}
+
 function buildSettledEvaluation(
   prev: ScopeTransitionTracker,
   snap: ScopeTrackerSnapshot,
@@ -144,31 +166,20 @@ function buildSettledEvaluation(
 }
 
 /**
- * Compares scope-transition fields and same-scope settled values cleanly while ignoring
- * pure reference churn on structurally identical unstable inline mock payloads.
+ * Compares primitive scope-transition metadata so unstable inline mock objects or deeply nested
+ * payloads never trigger render-phase state loops (same-scope snapshot changes are recorded on commit).
  */
 export function hasScopeTrackerChanged(
   prev: ScopeTransitionTracker,
   next: ScopeTransitionTracker,
 ): boolean {
-  if (
+  return (
     next.activeScopeKey !== prev.activeScopeKey ||
     next.settledScopeKey !== prev.settledScopeKey ||
     next.settledDataUpdatedAt !== prev.settledDataUpdatedAt ||
     next.settledErrorUpdatedAt !== prev.settledErrorUpdatedAt ||
     next.sawUnsettledInActiveScope !== prev.sawUnsettledInActiveScope
-  ) {
-    return true;
-  }
-
-  if (next.settledScopeKey !== undefined) {
-    return (
-      !areQueryValuesEquivalent(prev.settledData, next.settledData) ||
-      !areQueryValuesEquivalent(prev.settledError, next.settledError)
-    );
-  }
-
-  return false;
+  );
 }
 
 /**
@@ -204,36 +215,51 @@ export function computeNextScopeTracker(
   const hasPriorSettledScope = prev.settledScopeKey !== undefined;
   const scopeMatchesSettled = hasPriorSettledScope && prev.settledScopeKey === snap.scopeKey;
   const activeScopeChanged = snap.scopeKey !== prev.activeScopeKey;
+  const hasForeignExplicitOwner =
+    snap.explicitDataScopeKey !== undefined && snap.explicitDataScopeKey !== snap.scopeKey;
 
   // Provably unscoped or mismatching cache keys must never be promoted or unlocked via `dataScopeKey`.
   if (snap.isQueryKeyScopeBound === false) {
+    return snap.enabled
+      ? buildPendingEvaluation(prev, snap, true, prev.settledScopeKey, activeScopeChanged)
+      : buildDisabledEvaluation(prev, snap.scopeKey);
+  }
+
+  // Known foreign explicit ownership (`dataScopeKey !== scopeKey`, including explicit `null`)
+  // must never settle under `snap.scopeKey`; retain the foreign owner across future omits.
+  if (hasForeignExplicitOwner) {
     if (!snap.enabled) {
       return buildDisabledEvaluation(prev, snap.scopeKey);
     }
-    return {
-      nextTracker: {
-        ...prev,
-        activeScopeKey: snap.scopeKey,
-        sawUnsettledInActiveScope: resolveActivePendingFlag(prev, snap, activeScopeChanged),
-      },
-      switching: true,
-      dataScopeKey: prev.settledScopeKey,
-    };
+    return hasSettledOutcome
+      ? {
+          nextTracker: {
+            activeScopeKey: snap.scopeKey,
+            settledScopeKey: snap.explicitDataScopeKey,
+            settledData: snap.data,
+            settledError: snap.error,
+            settledDataUpdatedAt: snap.status === "success" ? dataTs : undefined,
+            settledErrorUpdatedAt: snap.status === "error" ? errorTs : undefined,
+            sawUnsettledInActiveScope: false,
+          },
+          switching: true,
+          dataScopeKey: snap.explicitDataScopeKey,
+        }
+      : buildPendingEvaluation(prev, snap, true, snap.explicitDataScopeKey, activeScopeChanged);
   }
 
   if (!hasPriorSettledScope || scopeMatchesSettled) {
     if (hasSettledOutcome) {
       return buildSettledEvaluation(prev, snap, dataTs, errorTs, true);
     }
-    return {
-      nextTracker: {
-        ...prev,
-        activeScopeKey: snap.scopeKey,
-        sawUnsettledInActiveScope: resolveActivePendingFlag(prev, snap, activeScopeChanged, true),
-      },
-      switching: false,
-      dataScopeKey: snap.isPlaceholderData ? prev.settledScopeKey : snap.scopeKey,
-    };
+    return buildPendingEvaluation(
+      prev,
+      snap,
+      false,
+      snap.isPlaceholderData ? prev.settledScopeKey : snap.scopeKey,
+      activeScopeChanged,
+      true,
+    );
   }
 
   // Scope changed away from a previously settled scope (`prev.settledScopeKey !== snap.scopeKey`).
@@ -245,15 +271,13 @@ export function computeNextScopeTracker(
     if (hasSettledOutcome) {
       return buildSettledEvaluation(prev, snap, dataTs, errorTs, false);
     }
-    return {
-      nextTracker: {
-        ...prev,
-        activeScopeKey: snap.scopeKey,
-        sawUnsettledInActiveScope: resolveActivePendingFlag(prev, snap, activeScopeChanged),
-      },
-      switching: true,
-      dataScopeKey: snap.isPlaceholderData ? prev.settledScopeKey : undefined,
-    };
+    return buildPendingEvaluation(
+      prev,
+      snap,
+      true,
+      snap.isPlaceholderData ? prev.settledScopeKey : undefined,
+      activeScopeChanged,
+    );
   }
 
   const allowExplicitEmptyWithoutKey =
@@ -261,38 +285,27 @@ export function computeNextScopeTracker(
     !snap.isPlaceholderData &&
     snap.data === null &&
     snap.explicitDataScopeKey === snap.scopeKey;
-  const sameDataRefOrEquiv =
+  const sameDataRefAndTimestamp =
     snap.data !== undefined &&
     !allowExplicitEmptyWithoutKey &&
-    dataTs === prev.settledDataUpdatedAt &&
-    (Object.is(snap.data, prev.settledData) ||
-      (dataTs === undefined &&
-        prev.settledDataUpdatedAt === undefined &&
-        areQueryValuesEquivalent(snap.data, prev.settledData)));
-  const sameErrorRefOrEquiv =
+    Object.is(snap.data, prev.settledData) &&
+    dataTs === prev.settledDataUpdatedAt;
+  const sameErrorRefAndTimestamp =
     snap.status === "error" &&
     snap.error !== null &&
-    errorTs === prev.settledErrorUpdatedAt &&
-    (Object.is(snap.error, prev.settledError) ||
-      (errorTs === undefined &&
-        prev.settledErrorUpdatedAt === undefined &&
-        areQueryValuesEquivalent(snap.error, prev.settledError)));
-  const observedPendingInNewScope = !activeScopeChanged && prev.sawUnsettledInActiveScope;
-  const looksLikeLeakedPreviousCache =
-    !observedPendingInNewScope && (sameDataRefOrEquiv || sameErrorRefOrEquiv);
+    Object.is(snap.error, prev.settledError) &&
+    errorTs === prev.settledErrorUpdatedAt;
+  const looksLikeLeakedPreviousCache = sameDataRefAndTimestamp || sameErrorRefAndTimestamp;
 
   if (hasSettledOutcome && !looksLikeLeakedPreviousCache) {
     return buildSettledEvaluation(prev, snap, dataTs, errorTs, false);
   }
 
-  return {
-    nextTracker: {
-      ...prev,
-      activeScopeKey: snap.scopeKey,
-      sawUnsettledInActiveScope: resolveActivePendingFlag(prev, snap, activeScopeChanged),
-    },
-    switching: true,
-    dataScopeKey:
-      snap.isPlaceholderData || looksLikeLeakedPreviousCache ? prev.settledScopeKey : undefined,
-  };
+  return buildPendingEvaluation(
+    prev,
+    snap,
+    true,
+    snap.isPlaceholderData || looksLikeLeakedPreviousCache ? prev.settledScopeKey : undefined,
+    activeScopeChanged,
+  );
 }

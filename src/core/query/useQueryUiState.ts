@@ -8,7 +8,7 @@
  */
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   INITIAL_SCOPE_TRACKER,
   computeNextScopeTracker,
@@ -25,6 +25,18 @@ import { resolveQueryUiState } from "./resolveQueryUiState";
 
 /** Re-exported hook option contract for direct hook imports. */
 export type { UseQueryUiStateOptions } from "./queryUiStateTypes";
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+interface SettledScopeSnapshot {
+  readonly settledScopeKey: string | null | undefined;
+  readonly settledData: unknown;
+  readonly settledError: unknown;
+}
+
+// WeakMap keyed by a frozen per-hook token stores post-commit same-scope settled payloads
+// without calling `setState` (preventing deep-object loops) and auto-releases on unmount.
+const COMMITTED_SETTLED_SNAPSHOTS = new WeakMap<object, SettledScopeSnapshot>();
 
 function subscribeOnlineStatus(onStoreChange: () => void): () => void {
   if (typeof window === "undefined") {
@@ -75,6 +87,7 @@ export function useQueryUiState<TData = unknown, TError = unknown>(
     dataScopeKey,
     queryKey: optionQueryKey,
     extractScopeKey,
+    requireScopeProvenance = false,
     isScopeSwitching,
     isDenied,
     isEmpty,
@@ -88,19 +101,46 @@ export function useQueryUiState<TData = unknown, TError = unknown>(
     getServerOnlineSnapshot,
   );
   const resolvedOffline = explicitOffline ?? !isOnline;
-  const resolvedQueryKey = optionQueryKey ?? sourceQueryKey;
-  const isQueryKeyScopeBound =
-    resolvedQueryKey !== undefined && scopeKey !== undefined
-      ? doesQueryKeyIdentifyScope(resolvedQueryKey, scopeKey, extractScopeKey)
-      : undefined;
+
+  let resolvedQueryKey: readonly unknown[] | undefined;
+  let isQueryKeyScopeBound: boolean | undefined;
+
+  if (scopeKey !== undefined && (optionQueryKey !== undefined || sourceQueryKey !== undefined)) {
+    const optionMatches =
+      optionQueryKey === undefined ||
+      doesQueryKeyIdentifyScope(optionQueryKey, scopeKey, extractScopeKey);
+    const sourceMatches =
+      sourceQueryKey === undefined ||
+      doesQueryKeyIdentifyScope(sourceQueryKey, scopeKey, extractScopeKey);
+    isQueryKeyScopeBound = optionMatches && sourceMatches;
+    // Prefer any mismatching key so downstream resolution enforces its fence cleanly.
+    resolvedQueryKey = !sourceMatches ? sourceQueryKey : (optionQueryKey ?? sourceQueryKey);
+  } else {
+    resolvedQueryKey = optionQueryKey ?? sourceQueryKey;
+  }
+
+  const provenanceMissing =
+    requireScopeProvenance && scopeKey !== undefined && isQueryKeyScopeBound !== true;
+  const effectiveKeyScopeBound = provenanceMissing ? false : isQueryKeyScopeBound;
 
   const [tracker, setTracker] = useState<ScopeTransitionTracker>(INITIAL_SCOPE_TRACKER);
+  const [snapshotToken] = useState<object>(() => Object.freeze({}));
+  const committedSettled = COMMITTED_SETTLED_SNAPSHOTS.get(snapshotToken);
+
+  const prevTrackerWithLatest =
+    committedSettled && committedSettled.settledScopeKey === tracker.settledScopeKey
+      ? {
+          ...tracker,
+          settledData: committedSettled.settledData,
+          settledError: committedSettled.settledError,
+        }
+      : tracker;
 
   const {
     nextTracker,
     switching: trackerSwitching,
     dataScopeKey: inferredDataScopeKey,
-  } = computeNextScopeTracker(tracker, {
+  } = computeNextScopeTracker(prevTrackerWithLatest, {
     isContextReady,
     enabled,
     scopeKey,
@@ -110,7 +150,7 @@ export function useQueryUiState<TData = unknown, TError = unknown>(
     isPlaceholderData: Boolean(isPlaceholderData),
     dataUpdatedAt,
     errorUpdatedAt,
-    isQueryKeyScopeBound,
+    isQueryKeyScopeBound: effectiveKeyScopeBound,
     explicitDataScopeKey: dataScopeKey,
   });
 
@@ -118,10 +158,26 @@ export function useQueryUiState<TData = unknown, TError = unknown>(
     setTracker(nextTracker);
   }
 
+  useIsomorphicLayoutEffect(() => {
+    if (nextTracker.settledScopeKey !== undefined) {
+      COMMITTED_SETTLED_SNAPSHOTS.set(snapshotToken, {
+        settledScopeKey: nextTracker.settledScopeKey,
+        settledData: nextTracker.settledData,
+        settledError: nextTracker.settledError,
+      });
+    }
+  });
+
+  useEffect(
+    () => () => {
+      COMMITTED_SETTLED_SNAPSHOTS.delete(snapshotToken);
+    },
+    [snapshotToken],
+  );
+
   const effectiveScopeSwitching = Boolean(isScopeSwitching) || trackerSwitching;
-  // Unscoped/mismatched cache keys cannot be unlocked via a caller-asserted `dataScopeKey`.
-  const effectiveDataScopeKey =
-    isQueryKeyScopeBound === false ? inferredDataScopeKey : (dataScopeKey ?? inferredDataScopeKey);
+  // Preserve explicit `dataScopeKey` (including `null`); fall back to inferred owner only when omitted.
+  const effectiveDataScopeKey = dataScopeKey !== undefined ? dataScopeKey : inferredDataScopeKey;
 
   return useMemo(
     () =>
@@ -139,6 +195,9 @@ export function useQueryUiState<TData = unknown, TError = unknown>(
         isContextReady,
         scopeKey,
         dataScopeKey: effectiveDataScopeKey,
+        queryKey: resolvedQueryKey,
+        extractScopeKey,
+        requireScopeProvenance,
         isScopeSwitching: effectiveScopeSwitching,
         isDenied,
         isEmpty,
@@ -159,6 +218,9 @@ export function useQueryUiState<TData = unknown, TError = unknown>(
       isContextReady,
       scopeKey,
       effectiveDataScopeKey,
+      resolvedQueryKey,
+      extractScopeKey,
+      requireScopeProvenance,
       effectiveScopeSwitching,
       isDenied,
       isEmpty,
