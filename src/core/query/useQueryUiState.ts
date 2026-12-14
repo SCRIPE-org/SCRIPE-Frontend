@@ -32,6 +32,11 @@ interface SettledScopeSnapshot {
   readonly settledScopeKey: string | null | undefined;
   readonly settledData: unknown;
   readonly settledError: unknown;
+  readonly foreignOwnerScopeKey: string | null | undefined;
+  readonly foreignOwnerData: unknown;
+  readonly foreignOwnerError: unknown;
+  readonly foreignOwnerDataUpdatedAt: number | undefined;
+  readonly foreignOwnerErrorUpdatedAt: number | undefined;
 }
 
 // WeakMap keyed by a frozen per-hook token stores post-commit same-scope settled payloads
@@ -127,14 +132,25 @@ export function useQueryUiState<TData = unknown, TError = unknown>(
   const [snapshotToken] = useState<object>(() => Object.freeze({}));
   const committedSettled = COMMITTED_SETTLED_SNAPSHOTS.get(snapshotToken);
 
-  const prevTrackerWithLatest =
-    committedSettled && committedSettled.settledScopeKey === tracker.settledScopeKey
-      ? {
-          ...tracker,
-          settledData: committedSettled.settledData,
-          settledError: committedSettled.settledError,
-        }
-      : tracker;
+  const prevTrackerWithLatest = committedSettled
+    ? {
+        ...tracker,
+        ...(committedSettled.settledScopeKey === tracker.settledScopeKey
+          ? {
+              settledData: committedSettled.settledData,
+              settledError: committedSettled.settledError,
+            }
+          : {}),
+        ...(committedSettled.foreignOwnerScopeKey === tracker.foreignOwnerScopeKey
+          ? {
+              foreignOwnerData: committedSettled.foreignOwnerData,
+              foreignOwnerError: committedSettled.foreignOwnerError,
+              foreignOwnerDataUpdatedAt: committedSettled.foreignOwnerDataUpdatedAt,
+              foreignOwnerErrorUpdatedAt: committedSettled.foreignOwnerErrorUpdatedAt,
+            }
+          : {}),
+      }
+    : tracker;
 
   const {
     nextTracker,
@@ -159,12 +175,22 @@ export function useQueryUiState<TData = unknown, TError = unknown>(
   }
 
   useIsomorphicLayoutEffect(() => {
-    if (nextTracker.settledScopeKey !== undefined) {
+    if (
+      nextTracker.settledScopeKey !== undefined ||
+      nextTracker.foreignOwnerScopeKey !== undefined
+    ) {
       COMMITTED_SETTLED_SNAPSHOTS.set(snapshotToken, {
         settledScopeKey: nextTracker.settledScopeKey,
         settledData: nextTracker.settledData,
         settledError: nextTracker.settledError,
+        foreignOwnerScopeKey: nextTracker.foreignOwnerScopeKey,
+        foreignOwnerData: nextTracker.foreignOwnerData,
+        foreignOwnerError: nextTracker.foreignOwnerError,
+        foreignOwnerDataUpdatedAt: nextTracker.foreignOwnerDataUpdatedAt,
+        foreignOwnerErrorUpdatedAt: nextTracker.foreignOwnerErrorUpdatedAt,
       });
+    } else {
+      COMMITTED_SETTLED_SNAPSHOTS.delete(snapshotToken);
     }
   });
 

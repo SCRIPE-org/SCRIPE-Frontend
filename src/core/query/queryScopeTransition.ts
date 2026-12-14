@@ -24,6 +24,16 @@ export interface ScopeTransitionTracker {
   settledErrorUpdatedAt: number | undefined;
   /** True if an unsettled (`pending`) render occurred since entering `activeScopeKey`. */
   sawUnsettledInActiveScope: boolean;
+  /** Most recent foreign `dataScopeKey` observed with a payload/error while fenced or disabled. */
+  foreignOwnerScopeKey?: string | null | undefined;
+  /** Payload reference captured when `foreignOwnerScopeKey` was observed. */
+  foreignOwnerData?: unknown;
+  /** Error reference captured when `foreignOwnerScopeKey` was observed. */
+  foreignOwnerError?: unknown;
+  /** Positive `dataUpdatedAt` captured alongside `foreignOwnerData`. */
+  foreignOwnerDataUpdatedAt?: number | undefined;
+  /** Positive `errorUpdatedAt` captured alongside `foreignOwnerError`. */
+  foreignOwnerErrorUpdatedAt?: number | undefined;
 }
 
 /**
@@ -137,6 +147,41 @@ function buildPendingEvaluation(
   };
 }
 
+function captureForeignProvenance(
+  prev: ScopeTransitionTracker,
+  snap: ScopeTrackerSnapshot,
+  dataTs: number | undefined,
+  errorTs: number | undefined,
+): ScopeTransitionTracker {
+  if (snap.data === undefined && !(snap.status === "error" && snap.error !== null)) {
+    return prev;
+  }
+  return {
+    ...prev,
+    foreignOwnerScopeKey: snap.explicitDataScopeKey,
+    foreignOwnerData: snap.data,
+    foreignOwnerError: snap.error,
+    foreignOwnerDataUpdatedAt: snap.data !== undefined ? dataTs : undefined,
+    foreignOwnerErrorUpdatedAt: snap.error !== null ? errorTs : undefined,
+  };
+}
+
+function isSameSnapshot(
+  currentValue: unknown,
+  recordedValue: unknown,
+  currentTs: number | undefined,
+  recordedTs: number | undefined,
+  allowNull = true,
+): boolean {
+  if (currentValue === undefined || recordedValue === undefined) {
+    return false;
+  }
+  if (!allowNull && (currentValue === null || recordedValue === null)) {
+    return false;
+  }
+  return Object.is(currentValue, recordedValue) && currentTs === recordedTs;
+}
+
 function buildSettledEvaluation(
   prev: ScopeTransitionTracker,
   snap: ScopeTrackerSnapshot,
@@ -159,16 +204,18 @@ function buildSettledEvaluation(
           ? errorTs
           : (errorTs ?? (preservePrevTimestamps ? prev.settledErrorUpdatedAt : undefined)),
       sawUnsettledInActiveScope: false,
+      foreignOwnerScopeKey: undefined,
+      foreignOwnerData: undefined,
+      foreignOwnerError: undefined,
+      foreignOwnerDataUpdatedAt: undefined,
+      foreignOwnerErrorUpdatedAt: undefined,
     },
     switching: false,
     dataScopeKey: snap.scopeKey,
   };
 }
 
-/**
- * Compares primitive scope-transition metadata so unstable inline mock objects or deeply nested
- * payloads never trigger render-phase state loops (same-scope snapshot changes are recorded on commit).
- */
+/** Compares primitive transition and foreign-owner metadata without triggering deep payload loops. */
 export function hasScopeTrackerChanged(
   prev: ScopeTransitionTracker,
   next: ScopeTransitionTracker,
@@ -178,27 +225,22 @@ export function hasScopeTrackerChanged(
     next.settledScopeKey !== prev.settledScopeKey ||
     next.settledDataUpdatedAt !== prev.settledDataUpdatedAt ||
     next.settledErrorUpdatedAt !== prev.settledErrorUpdatedAt ||
-    next.sawUnsettledInActiveScope !== prev.sawUnsettledInActiveScope
+    next.sawUnsettledInActiveScope !== prev.sawUnsettledInActiveScope ||
+    next.foreignOwnerScopeKey !== prev.foreignOwnerScopeKey ||
+    next.foreignOwnerDataUpdatedAt !== prev.foreignOwnerDataUpdatedAt ||
+    next.foreignOwnerErrorUpdatedAt !== prev.foreignOwnerErrorUpdatedAt
   );
 }
 
-/**
- * Evaluates scope transitions cleanly during render and fences leaked cache snapshots
- * from a previous settled scope until the newly selected scope settles with verified ownership.
- */
+/** Evaluates scope transitions during render and fences foreign or stale cache snapshots. */
 export function computeNextScopeTracker(
   prev: ScopeTransitionTracker,
   snap: ScopeTrackerSnapshot,
 ): ScopeTrackerEvaluation {
   if (!snap.isContextReady) {
-    // Preserve prior settled ownership across context-readiness resets so surviving cache
-    // cannot be falsely attributed to a different scope when readiness returns.
+    // Retain prior settled & foreign ownership across context resets so surviving cache stays fenced.
     return {
-      nextTracker: {
-        ...prev,
-        activeScopeKey: undefined,
-        sawUnsettledInActiveScope: false,
-      },
+      nextTracker: { ...prev, activeScopeKey: undefined, sawUnsettledInActiveScope: false },
       switching: false,
       dataScopeKey: undefined,
     };
@@ -217,46 +259,93 @@ export function computeNextScopeTracker(
   const activeScopeChanged = snap.scopeKey !== prev.activeScopeKey;
   const hasForeignExplicitOwner =
     snap.explicitDataScopeKey !== undefined && snap.explicitDataScopeKey !== snap.scopeKey;
+  const baseWithForeign = hasForeignExplicitOwner
+    ? captureForeignProvenance(prev, snap, dataTs, errorTs)
+    : prev;
 
   // Provably unscoped or mismatching cache keys must never be promoted or unlocked via `dataScopeKey`.
   if (snap.isQueryKeyScopeBound === false) {
     return snap.enabled
-      ? buildPendingEvaluation(prev, snap, true, prev.settledScopeKey, activeScopeChanged)
-      : buildDisabledEvaluation(prev, snap.scopeKey);
+      ? buildPendingEvaluation(
+          baseWithForeign,
+          snap,
+          true,
+          baseWithForeign.settledScopeKey,
+          activeScopeChanged,
+        )
+      : buildDisabledEvaluation(baseWithForeign, snap.scopeKey);
   }
 
-  // Known foreign explicit ownership (`dataScopeKey !== scopeKey`, including explicit `null`)
-  // must never settle under `snap.scopeKey`; retain the foreign owner across future omits.
+  // Known foreign explicit ownership must stay recorded across disabled/placeholder/key-bound renders.
   if (hasForeignExplicitOwner) {
     if (!snap.enabled) {
-      return buildDisabledEvaluation(prev, snap.scopeKey);
+      return buildDisabledEvaluation(baseWithForeign, snap.scopeKey);
     }
-    return hasSettledOutcome
-      ? {
-          nextTracker: {
-            activeScopeKey: snap.scopeKey,
-            settledScopeKey: snap.explicitDataScopeKey,
-            settledData: snap.data,
-            settledError: snap.error,
-            settledDataUpdatedAt: snap.status === "success" ? dataTs : undefined,
-            settledErrorUpdatedAt: snap.status === "error" ? errorTs : undefined,
-            sawUnsettledInActiveScope: false,
-          },
-          switching: true,
-          dataScopeKey: snap.explicitDataScopeKey,
-        }
-      : buildPendingEvaluation(prev, snap, true, snap.explicitDataScopeKey, activeScopeChanged);
+    if (hasSettledOutcome) {
+      return {
+        nextTracker: {
+          ...baseWithForeign,
+          activeScopeKey: snap.scopeKey,
+          settledScopeKey: snap.explicitDataScopeKey,
+          settledData: snap.data,
+          settledError: snap.error,
+          settledDataUpdatedAt: snap.status === "success" ? dataTs : undefined,
+          settledErrorUpdatedAt: snap.status === "error" ? errorTs : undefined,
+          sawUnsettledInActiveScope: false,
+        },
+        switching: true,
+        dataScopeKey: snap.explicitDataScopeKey,
+      };
+    }
+    return buildPendingEvaluation(
+      baseWithForeign,
+      snap,
+      true,
+      snap.explicitDataScopeKey,
+      activeScopeChanged,
+    );
+  }
+
+  // Fence surviving foreign snapshots even if a later render omits `dataScopeKey` or binds `queryKey`.
+  const hasRecordedForeignOwner =
+    prev.foreignOwnerScopeKey !== undefined && prev.foreignOwnerScopeKey !== snap.scopeKey;
+  const matchesRecordedForeignProvenance =
+    hasRecordedForeignOwner &&
+    snap.explicitDataScopeKey !== snap.scopeKey &&
+    (isSameSnapshot(snap.data, prev.foreignOwnerData, dataTs, prev.foreignOwnerDataUpdatedAt) ||
+      (snap.status === "error" &&
+        isSameSnapshot(
+          snap.error,
+          prev.foreignOwnerError,
+          errorTs,
+          prev.foreignOwnerErrorUpdatedAt,
+          false,
+        )));
+
+  if (matchesRecordedForeignProvenance) {
+    return snap.enabled
+      ? buildPendingEvaluation(prev, snap, true, prev.foreignOwnerScopeKey, activeScopeChanged)
+      : buildDisabledEvaluation(prev, snap.scopeKey);
   }
 
   if (!hasPriorSettledScope || scopeMatchesSettled) {
     if (hasSettledOutcome) {
       return buildSettledEvaluation(prev, snap, dataTs, errorTs, true);
     }
+    const isUnverifiedPlaceholder =
+      !hasPriorSettledScope &&
+      snap.isPlaceholderData &&
+      snap.data !== undefined &&
+      snap.explicitDataScopeKey !== snap.scopeKey;
     return buildPendingEvaluation(
       prev,
       snap,
-      false,
-      snap.isPlaceholderData ? prev.settledScopeKey : snap.scopeKey,
+      isUnverifiedPlaceholder,
+      snap.isPlaceholderData
+        ? isUnverifiedPlaceholder
+          ? undefined
+          : prev.settledScopeKey
+        : snap.scopeKey,
       activeScopeChanged,
       true,
     );
@@ -286,15 +375,11 @@ export function computeNextScopeTracker(
     snap.data === null &&
     snap.explicitDataScopeKey === snap.scopeKey;
   const sameDataRefAndTimestamp =
-    snap.data !== undefined &&
     !allowExplicitEmptyWithoutKey &&
-    Object.is(snap.data, prev.settledData) &&
-    dataTs === prev.settledDataUpdatedAt;
+    isSameSnapshot(snap.data, prev.settledData, dataTs, prev.settledDataUpdatedAt);
   const sameErrorRefAndTimestamp =
     snap.status === "error" &&
-    snap.error !== null &&
-    Object.is(snap.error, prev.settledError) &&
-    errorTs === prev.settledErrorUpdatedAt;
+    isSameSnapshot(snap.error, prev.settledError, errorTs, prev.settledErrorUpdatedAt, false);
   const looksLikeLeakedPreviousCache = sameDataRefAndTimestamp || sameErrorRefAndTimestamp;
 
   if (hasSettledOutcome && !looksLikeLeakedPreviousCache) {

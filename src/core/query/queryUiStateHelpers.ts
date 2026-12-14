@@ -115,19 +115,52 @@ export function defaultIsQueryPayloadEmpty(data: unknown): boolean {
   return false;
 }
 
-function findMarkerQueryScope(
-  queryKey: readonly unknown[],
-): { found: true; value: unknown } | { found: false } {
-  for (let i = 0; i < queryKey.length - 1; i++) {
+const SCOPE_METADATA_FIELDS = ["scopeKey", "tenantScope", "tenantId"] as const;
+
+type ExtractedBuiltInScope =
+  | { readonly status: "found"; readonly value: unknown }
+  | { readonly status: "conflict" }
+  | { readonly status: "none" };
+
+function extractBuiltInQueryScope(queryKey: readonly unknown[]): ExtractedBuiltInScope {
+  let hasScope = false;
+  let resolvedScope: unknown;
+
+  const recordScope = (candidate: unknown): boolean => {
+    if (!hasScope) {
+      hasScope = true;
+      resolvedScope = candidate;
+      return true;
+    }
+    return Object.is(resolvedScope, candidate);
+  };
+
+  for (let i = 0; i < queryKey.length; i++) {
     const segment = queryKey[i];
     if (segment === "__scope" || segment === "__tenant") {
-      return { found: true, value: queryKey[i + 1] };
+      if (i < queryKey.length - 1) {
+        if (!recordScope(queryKey[i + 1])) {
+          return { status: "conflict" };
+        }
+        i += 1;
+      }
+      continue;
+    }
+
+    if (typeof segment === "object" && segment !== null && !Array.isArray(segment)) {
+      const rec = segment as Record<string, unknown>;
+      for (const field of SCOPE_METADATA_FIELDS) {
+        if (field in rec && rec[field] !== undefined) {
+          if (!recordScope(rec[field])) {
+            return { status: "conflict" };
+          }
+        }
+      }
     }
   }
-  return { found: false };
-}
 
-const SCOPE_METADATA_FIELDS = ["scopeKey", "tenantScope", "tenantId"] as const;
+  return hasScope ? { status: "found", value: resolvedScope } : { status: "none" };
+}
 
 /**
  * Checks whether a TanStack `queryKey` explicitly identifies `scopeKey` via a custom
@@ -148,33 +181,14 @@ export function doesQueryKeyIdentifyScope(
     return Object.is(extractScopeKey(queryKey), scopeKey);
   }
 
-  const marker = findMarkerQueryScope(queryKey);
-  if (marker.found) {
-    return Object.is(marker.value, scopeKey);
-  }
-
-  let matchedMetadata = false;
-  for (const segment of queryKey) {
-    if (typeof segment === "object" && segment !== null && !Array.isArray(segment)) {
-      const rec = segment as Record<string, unknown>;
-      for (const field of SCOPE_METADATA_FIELDS) {
-        if (field in rec && rec[field] !== undefined) {
-          if (!Object.is(rec[field], scopeKey)) {
-            return false;
-          }
-          matchedMetadata = true;
-        }
-      }
-    }
-  }
-
-  return matchedMetadata;
+  const extracted = extractBuiltInQueryScope(queryKey);
+  return extracted.status === "found" && Object.is(extracted.value, scopeKey);
 }
 
 /**
  * Scope-safe replacement for TanStack Query's unconditional `keepPreviousData`.
  * Retains `previousData` strictly when the previous query's extracted security scope
- * matches `currentScopeKey`; otherwise fails closed and returns `undefined`.
+ * carries zero conflicting declarations and matches `currentScopeKey`; otherwise returns `undefined`.
  */
 export function keepPreviousDataWithinScope<TData, TScope = string | null>(
   currentScopeKey: TScope,
@@ -193,12 +207,16 @@ export function keepPreviousDataWithinScope<TData, TScope = string | null>(
       return undefined;
     }
 
-    const marker = extractScopeKey ? undefined : findMarkerQueryScope(previousQuery.queryKey);
-    const previousScope = extractScopeKey
-      ? extractScopeKey(previousQuery.queryKey)
-      : marker?.found
-        ? marker.value
-        : undefined;
+    let previousScope: unknown;
+    if (extractScopeKey) {
+      previousScope = extractScopeKey(previousQuery.queryKey);
+    } else {
+      const extracted = extractBuiltInQueryScope(previousQuery.queryKey);
+      if (extracted.status !== "found") {
+        return undefined;
+      }
+      previousScope = extracted.value;
+    }
 
     if (previousScope === null || previousScope === undefined) {
       return undefined;

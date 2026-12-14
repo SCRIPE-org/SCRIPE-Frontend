@@ -94,6 +94,7 @@ export function resolveQueryUiState<TData = unknown, TError = unknown>(
   const isFetching = input.fetchStatus === "fetching" || Boolean(input.isFetching);
   const isOffline = Boolean(input.isOffline) || input.fetchStatus === "paused";
   const isPlaceholderData = Boolean(input.isPlaceholderData);
+  const hasPayload = input.data !== undefined;
   const isSuccess = input.status === "success";
   const hasExplicitScopeMismatch =
     input.scopeKey !== undefined &&
@@ -108,18 +109,22 @@ export function resolveQueryUiState<TData = unknown, TError = unknown>(
     input.scopeKey !== undefined &&
     (input.queryKey === undefined || isQueryKeyMismatch),
   );
+  const hasUnverifiedPlaceholder = Boolean(
+    input.scopeKey !== undefined &&
+    isPlaceholderData &&
+    hasPayload &&
+    input.dataScopeKey !== input.scopeKey,
+  );
   const hasScopeMismatch = Boolean(
     input.isScopeSwitching ||
     hasExplicitScopeMismatch ||
     isQueryKeyMismatch ||
-    hasMissingProvenance,
+    hasMissingProvenance ||
+    hasUnverifiedPlaceholder,
   );
-  // Keep disabled queries in `idle-disabled` unless a data-level scope switch is active,
-  // while still suppressing out-of-scope errors on `denied` when `queryKey` mismatches.
-  const isScopeSwitching = enabled
-    ? hasScopeMismatch
-    : Boolean(input.isScopeSwitching || hasExplicitScopeMismatch);
-  const hasPayload = input.data !== undefined;
+  // Keep disabled queries in `idle-disabled` unless explicitly flagged `isScopeSwitching`,
+  // while suppressing out-of-scope errors via `hasScopeMismatch` on `denied`.
+  const isScopeSwitching = enabled ? hasScopeMismatch : Boolean(input.isScopeSwitching);
   const isEmptyPayload = hasPayload
     ? (input.isEmpty ?? defaultIsQueryPayloadEmpty)(input.data as TData)
     : false;
