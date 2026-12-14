@@ -43,8 +43,8 @@ vi.mock("@core/hooks/useAdminContext", () => ({
   }),
 }));
 
-vi.mock("@modules/auth/core/src/presentation/viewmodels/useImpersonation", () => ({
-  useImpersonation: () => ({
+vi.mock("@core/hooks/use-auth-bridge", () => ({
+  useCoreImpersonation: () => ({
     isImpersonating: mockBannerState.isImpersonating,
     stopImpersonation: mockStopImpersonation,
   }),
