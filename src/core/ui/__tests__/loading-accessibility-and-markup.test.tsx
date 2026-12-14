@@ -44,6 +44,8 @@ describe("Loading accessibility & inline HTML5 phrasing validity", () => {
 
     const decorativeDots = container.querySelector('[aria-hidden="true"]');
     expect(decorativeDots).not.toBeNull();
+    expect(decorativeDots?.tagName).toBe("SPAN");
+    expect(status.querySelector("div")).toBeNull();
   });
 
   it.each(["spinner", "dots", "pulse"] as const)(

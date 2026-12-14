@@ -17,7 +17,7 @@ export default function AuthLoading() {
       className="scripe-auth-stage flex min-h-[100dvh] w-full items-center justify-center"
     >
       <span className="sr-only">{loadingLabel}</span>
-      <div className="flex gap-1.5" aria-hidden="true">
+      <span className="flex gap-1.5" aria-hidden="true">
         <span
           className="h-2 w-2 animate-pulse motion-reduce:animate-none rounded-full"
           style={{ background: "var(--scripe-signal, #C6FF00)", animationDelay: "0ms" }}
@@ -30,7 +30,7 @@ export default function AuthLoading() {
           className="h-2 w-2 animate-pulse motion-reduce:animate-none rounded-full"
           style={{ background: "var(--scripe-signal, #C6FF00)", animationDelay: "300ms" }}
         />
-      </div>
+      </span>
     </output>
   );
 }
