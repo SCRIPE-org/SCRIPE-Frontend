@@ -23,7 +23,7 @@ vi.mock("@modules/entitlements/di", () => ({
   entitlementsContainer: {
     connectRepository: {
       getTenantStatus: vi.fn(),
-      getTenantTransactions: vi.fn(),
+      getMyTransactions: vi.fn(),
       tenantOnboard: vi.fn(),
       refreshTenantLink: vi.fn(),
       getTenantDashboard: vi.fn(),
@@ -36,6 +36,9 @@ describe("useTenantConnectViewModel 404 normalization and tenant cache isolation
   beforeEach(() => {
     mockTenantId = "tenant-alpha";
     vi.clearAllMocks();
+    vi.mocked(entitlementsContainer.connectRepository.getMyTransactions).mockResolvedValue({
+      transactions: { items: [], totalCount: 0, page: 1, pageSize: 10, totalPages: 1 },
+    } as never);
   });
 
   it("treats top-level ApiError { status: 404 } as un-onboarded null state", async () => {
@@ -77,5 +80,51 @@ describe("useTenantConnectViewModel 404 normalization and tenant cache isolation
     rerender();
 
     await waitFor(() => expect(result.current.account?.tenantId).toBe("tenant-beta"));
+  });
+
+  it("loads and isolates getMyTransactions caches across onboarded tenants", async () => {
+    vi.mocked(entitlementsContainer.connectRepository.getTenantStatus)
+      .mockResolvedValueOnce({ tenantId: "tenant-alpha", isFullyOnboarded: true } as never)
+      .mockResolvedValueOnce({ tenantId: "tenant-beta", isFullyOnboarded: true } as never);
+
+    vi.mocked(entitlementsContainer.connectRepository.getMyTransactions)
+      .mockResolvedValueOnce({
+        transactions: {
+          items: [{ id: "txn-alpha-1", type: "charge", grossAmount: 100, status: "succeeded" }],
+          totalCount: 1,
+          page: 1,
+          pageSize: 10,
+          totalPages: 1,
+        },
+      } as never)
+      .mockResolvedValueOnce({
+        transactions: {
+          items: [{ id: "txn-beta-1", type: "charge", grossAmount: 250, status: "succeeded" }],
+          totalCount: 1,
+          page: 1,
+          pageSize: 10,
+          totalPages: 1,
+        },
+      } as never);
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+
+    const { result, rerender } = renderHook(() => useTenantConnectViewModel(), { wrapper });
+    await waitFor(() =>
+      expect(result.current.transactions?.transactions.items[0]?.id).toBe("txn-alpha-1"),
+    );
+
+    mockTenantId = "tenant-beta";
+    rerender();
+
+    await waitFor(() =>
+      expect(result.current.transactions?.transactions.items[0]?.id).toBe("txn-beta-1"),
+    );
+    expect(entitlementsContainer.connectRepository.getMyTransactions).toHaveBeenCalledTimes(2);
   });
 });
