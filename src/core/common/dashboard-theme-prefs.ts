@@ -3,8 +3,29 @@
  * payloads without wiping sibling customization keys (overview layout, typography, cards, etc.).
  */
 
-function parsePlainJsonObject(raw: string | null | undefined): Record<string, unknown> {
-  if (!raw || typeof raw !== "string") return {};
+/**
+ * Shared React Query key for the authenticated tenant's own settings record (`GET /tenants/my/settings`).
+ * Placed in `@core/common` so both `customization` and `dashboard` can consult the authoritative
+ * `dashboardThemeJson` cache without violating cross-module `FE-018` boundaries.
+ */
+export const TENANT_SETTINGS_MY_QUERY_KEY = ["tenantSettings", "my"] as const;
+
+/**
+ * Client-side override/cache metadata injected into `PREF_DASHBOARD_SETTINGS` by
+ * `TenantBrandingProvider` for `SettingsProvider` — MUST NEVER be persisted into server `DashboardThemeJson`.
+ */
+const CLIENT_ENFORCEMENT_METADATA_KEYS = [
+  "_allowAdminOverride",
+  "_allowedAdminPaths",
+  "_settingsVersion",
+] as const;
+
+const CLIENT_ENFORCEMENT_METADATA_SET = new Set<string>(CLIENT_ENFORCEMENT_METADATA_KEYS);
+
+function parsePlainJsonObjectOrNull(
+  raw: string | null | undefined,
+): Record<string, unknown> | null {
+  if (!raw || typeof raw !== "string") return null;
   try {
     const parsed: unknown = JSON.parse(raw);
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
@@ -13,7 +34,23 @@ function parsePlainJsonObject(raw: string | null | undefined): Record<string, un
   } catch {
     /* ignore malformed JSON */
   }
-  return {};
+  return null;
+}
+
+function parsePlainJsonObject(raw: string | null | undefined): Record<string, unknown> {
+  return parsePlainJsonObjectOrNull(raw) ?? {};
+}
+
+export function stripDashboardThemeClientMetadata(
+  record: Record<string, unknown>,
+): Record<string, unknown> {
+  const cleaned: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(record)) {
+    if (!CLIENT_ENFORCEMENT_METADATA_SET.has(key)) {
+      cleaned[key] = value;
+    }
+  }
+  return cleaned;
 }
 
 export function readSafeStorageItem(key: string): string | null {
@@ -35,21 +72,41 @@ export function writeSafeStorageItem(key: string, value: string): void {
 }
 
 /**
- * Merges `patch` into existing dashboard theme JSON (combining persisted fallback
- * + current storage state) so updating 3 display prefs or Studio theme settings never
- * destroys unrelated keys stored in `DashboardThemeJson`.
+ * Persists a clean server `DashboardThemeJson` payload to the browser mirror while
+ * keeping any existing local client-enforcement flags intact for `SettingsProvider`.
+ */
+export function writeDashboardThemeStorageMirror(storageKey: string, cleanJson: string): void {
+  const existing = parsePlainJsonObject(readSafeStorageItem(storageKey));
+  const next = parsePlainJsonObject(cleanJson);
+  for (const metaKey of CLIENT_ENFORCEMENT_METADATA_KEYS) {
+    if (metaKey in existing) {
+      next[metaKey] = existing[metaKey];
+    }
+  }
+  writeSafeStorageItem(storageKey, JSON.stringify(next));
+}
+
+/**
+ * Merges `patch` into authoritative tenant dashboard theme JSON (or falls back to the
+ * sanitized browser snapshot when no authoritative server JSON has been loaded yet),
+ * stripping client enforcement metadata so updating display prefs or dashboard theme
+ * never reintroduces stale mirror keys or leaks `_allowAdminOverride` into server writes.
  */
 export function mergeDashboardThemePrefsJson(
   storageKey: string,
   patch: Record<string, unknown>,
   serverExistingRaw?: string | null,
 ): { json: string; merged: Record<string, unknown> } {
-  const fromServer = parsePlainJsonObject(serverExistingRaw);
-  const fromStorage = parsePlainJsonObject(readSafeStorageItem(storageKey));
+  const parsedServer = parsePlainJsonObjectOrNull(serverExistingRaw);
+  const cleanServer = parsedServer ? stripDashboardThemeClientMetadata(parsedServer) : null;
+  const cleanStorage = stripDashboardThemeClientMetadata(
+    parsePlainJsonObject(readSafeStorageItem(storageKey)),
+  );
+  const cleanPatch = stripDashboardThemeClientMetadata(patch);
+  const base = cleanServer ?? cleanStorage;
   const merged = {
-    ...fromServer,
-    ...fromStorage,
-    ...patch,
+    ...base,
+    ...cleanPatch,
   };
   return {
     json: JSON.stringify(merged),

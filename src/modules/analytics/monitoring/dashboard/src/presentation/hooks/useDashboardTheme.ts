@@ -15,9 +15,11 @@ import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import {
+  TENANT_SETTINGS_MY_QUERY_KEY,
   mergeDashboardThemePrefsJson,
-  writeSafeStorageItem,
+  writeDashboardThemeStorageMirror,
 } from "@core/common/dashboard-theme-prefs";
+import { useTenantBranding } from "@core/providers/tenant-branding-provider";
 import { saveTenantDisplayPrefs } from "@core/services/module-bridges";
 import { useDashboardThemeStore } from "./useDashboardThemeStore";
 import {
@@ -79,6 +81,7 @@ export function useDashboardTheme() {
   const { t } = useI18n();
   const { success: toastSuccess, error: toastError } = useEnhancedToast();
   const queryClient = useQueryClient();
+  const { dashboardThemeJson: brandingDashboardThemeJson } = useTenantBranding();
 
   const {
     isStudioOpen,
@@ -121,10 +124,16 @@ export function useDashboardTheme() {
   // ── Save mutation ──
   const saveMutation = useMutation({
     mutationFn: async (configToSave: DashboardThemeConfig) => {
-      // Merge with existing prefs so unrelated display/overview keys are never wiped
+      const cachedSettings = queryClient.getQueryData<{ dashboardThemeJson?: string | null }>(
+        TENANT_SETTINGS_MY_QUERY_KEY,
+      );
+      const authoritativeServerJson =
+        cachedSettings?.dashboardThemeJson ?? brandingDashboardThemeJson ?? undefined;
+      // Merge with authoritative server prefs (or storage fallback) without sending client metadata
       const { json } = mergeDashboardThemePrefsJson(
         STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
         configToSave as unknown as Record<string, unknown>,
+        authoritativeServerJson,
       );
       await saveTenantDisplayPrefs(json);
       return json;
@@ -134,8 +143,12 @@ export function useDashboardTheme() {
         title: t("dashboard.studio.saveSuccess"),
       });
 
-      // Write merged payload to localStorage for immediate apply
-      writeSafeStorageItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, mergedJson);
+      // Write merged payload to localStorage mirror while retaining client enforcement metadata locally
+      writeDashboardThemeStorageMirror(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, mergedJson);
+      queryClient.setQueryData<Record<string, unknown> | undefined>(
+        TENANT_SETTINGS_MY_QUERY_KEY,
+        (prev) => (prev ? { ...prev, dashboardThemeJson: mergedJson } : prev),
+      );
 
       // Update the shared Zustand store's persistedConfig so it doesn't revert
       setPersistedConfig(draft);

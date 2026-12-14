@@ -11,8 +11,10 @@ import { STORAGE_KEYS } from "@core/config/storage-keys";
 import {
   mergeDashboardThemePrefsJson,
   readSafeStorageItem,
+  writeDashboardThemeStorageMirror,
   writeSafeStorageItem,
 } from "@core/common/dashboard-theme-prefs";
+import { useTenantBranding } from "@core/providers/tenant-branding-provider";
 import { customizationContainer } from "@modules/customization/di";
 import { tenantSettingsKeys } from "./useTenantSettingsViewModel";
 import type { AuditLogPagedResultJson as AuditLogPagedResult } from "@core/domain/entities";
@@ -76,6 +78,7 @@ export function useCustomizationViewModel() {
   const { setTheme } = useTheme();
   const setSidebarOpen = useAppStore((s) => s.setSidebarOpen);
   const customizationService = customizationContainer.customizationService;
+  const { dashboardThemeJson: brandingDashboardThemeJson } = useTenantBranding();
 
   const [auditPage, setAuditPage] = useState(1);
   const [prefsForm, setPrefsForm] = useState<PrefsForm>(DEFAULT_PREFS);
@@ -196,6 +199,8 @@ export function useCustomizationViewModel() {
       const cachedSettings = queryClient.getQueryData<{ dashboardThemeJson?: string | null }>(
         tenantSettingsKeys.my(),
       );
+      const authoritativeServerJson =
+        cachedSettings?.dashboardThemeJson ?? brandingDashboardThemeJson ?? undefined;
       const { json } = mergeDashboardThemePrefsJson(
         STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
         {
@@ -203,7 +208,7 @@ export function useCustomizationViewModel() {
           language: prefs.language,
           sidebarCollapsed: prefs.sidebarCollapsed,
         },
-        cachedSettings?.dashboardThemeJson,
+        authoritativeServerJson,
       );
       await customizationService.saveTenantDisplayPrefs(json);
       return json;
@@ -218,7 +223,11 @@ export function useCustomizationViewModel() {
         STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED,
         String(savedPrefs.sidebarCollapsed),
       );
-      writeSafeStorageItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, mergedJson);
+      writeDashboardThemeStorageMirror(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, mergedJson);
+      queryClient.setQueryData<Record<string, unknown> | undefined>(
+        tenantSettingsKeys.my(),
+        (prev) => (prev ? { ...prev, dashboardThemeJson: mergedJson } : prev),
+      );
 
       // 2. Apply immediately to UI
       setTheme(savedPrefs.theme);

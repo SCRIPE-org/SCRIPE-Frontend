@@ -61,6 +61,8 @@ export interface TenantBrandingContextValue {
   isLoading: boolean;
   /** Whether user is on a tenant (vs system admin) */
   isTenantContext: boolean;
+  /** Raw DashboardThemeJson fetched from server branding endpoint */
+  dashboardThemeJson?: string | null;
 }
 
 // ─── Context ──────────────────────────────────────────────
@@ -73,6 +75,7 @@ const TenantBrandingContext = createContext<TenantBrandingContextValue>({
   primaryColor: null,
   isLoading: true,
   isTenantContext: false,
+  dashboardThemeJson: null,
 });
 
 // ─── Hook ─────────────────────────────────────────────────
@@ -281,6 +284,7 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
     primaryColor,
     isLoading,
     isTenantContext,
+    dashboardThemeJson: dashboardThemeJson ?? null,
   };
 
   return <TenantBrandingContext.Provider value={value}>{children}</TenantBrandingContext.Provider>;
