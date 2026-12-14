@@ -130,4 +130,158 @@ describe("useQueryUiState — cross-scope containment & hydration fences", () =>
     expect(result.current.state).toBe("scope-switch");
     expect(result.current.safeData).toBeUndefined();
   });
+
+  it("handles scope-bound null payloads without sticking while rejecting unscoped queryKeys regardless of dataScopeKey, late updates, or remounts", async () => {
+    // 1. Scope-bound queryKey returning `null` with omitted timestamps resolves to confirmed-empty on A -> B.
+    const scopedNullHook = renderHook(
+      ({ scopeKey }: { scopeKey: string }) =>
+        useQueryUiState(
+          { status: "success", fetchStatus: "idle", data: null, error: null },
+          { isContextReady: true, scopeKey, queryKey: ["warm", "__scope", scopeKey] },
+        ),
+      { initialProps: { scopeKey: "tenant-a" } },
+    );
+    expect(scopedNullHook.result.current.state).toBe("confirmed-empty");
+
+    scopedNullHook.rerender({ scopeKey: "tenant-b" });
+    expect(scopedNullHook.result.current.state).toBe("confirmed-empty");
+    expect(scopedNullHook.result.current.safeData).toBeNull();
+
+    // 2. Source omitting timestamps and queryKey, with explicit dataScopeKey matching scopeKey on `null`, settles cleanly.
+    const explicitEmptyHook = renderHook(
+      ({ scopeKey }: { scopeKey: string }) =>
+        useQueryUiState(
+          { status: "success", fetchStatus: "idle", data: null, error: null },
+          { isContextReady: true, scopeKey, dataScopeKey: scopeKey },
+        ),
+      { initialProps: { scopeKey: "tenant-a" } },
+    );
+    expect(explicitEmptyHook.result.current.state).toBe("confirmed-empty");
+
+    explicitEmptyHook.rerender({ scopeKey: "tenant-b" });
+    expect(explicitEmptyHook.result.current.state).toBe("confirmed-empty");
+    expect(explicitEmptyHook.result.current.safeData).toBeNull();
+
+    // 3. Unscoped queryKey CANNOT be unlocked by explicit `dataScopeKey`, late updates, readiness resets, or remounts.
+    const unscopedClient = createTestClient();
+    unscopedClient.setQueryData(["unscoped-shared"], ["tenant-a-row"]);
+    const mount1 = renderHook(
+      ({ scopeKey, isContextReady }: { scopeKey: string; isContextReady: boolean }) => {
+        const query = useQuery({
+          queryKey: ["unscoped-shared"],
+          staleTime: Infinity,
+          queryFn: async () => ["late-tenant-a-update"],
+        });
+        return useQueryUiState(query, {
+          isContextReady,
+          scopeKey,
+          dataScopeKey: scopeKey,
+          queryKey: ["unscoped-shared"],
+        });
+      },
+      {
+        wrapper: createWrapper(unscopedClient),
+        initialProps: { scopeKey: "tenant-a", isContextReady: true },
+      },
+    );
+    expect(mount1.result.current.state).toBe("scope-switch");
+    expect(mount1.result.current.safeData).toBeUndefined();
+
+    mount1.rerender({ scopeKey: "tenant-b", isContextReady: false });
+    expect(mount1.result.current.state).toBe("waiting-context");
+
+    mount1.rerender({ scopeKey: "tenant-b", isContextReady: true });
+    expect(mount1.result.current.state).toBe("scope-switch");
+    expect(mount1.result.current.safeData).toBeUndefined();
+
+    // Even a late cache mutation on the unscoped shared key stays fenced under tenant-b.
+    unscopedClient.setQueryData(["unscoped-shared"], ["late-tenant-a-update"]);
+    await waitFor(() => expect(mount1.result.current.state).toBe("scope-switch"));
+    expect(mount1.result.current.safeData).toBeUndefined();
+
+    // Unmount and remount under tenant-b with surviving unscoped cache still stays fenced.
+    mount1.unmount();
+    const mount2 = renderHook(
+      () => {
+        const query = useQuery({
+          queryKey: ["unscoped-shared"],
+          staleTime: Infinity,
+          queryFn: async () => ["late-tenant-a-update"],
+        });
+        return useQueryUiState(query, {
+          isContextReady: true,
+          scopeKey: "tenant-b",
+          dataScopeKey: "tenant-b",
+          queryKey: ["unscoped-shared"],
+        });
+      },
+      { wrapper: createWrapper(unscopedClient) },
+    );
+    expect(mount2.result.current.state).toBe("scope-switch");
+    expect(mount2.result.current.safeData).toBeUndefined();
+
+    // 4. Even without queryKey, non-null identical cached payload cannot be unlocked by `dataScopeKey` alone.
+    const sameRefPayload = ["tenant-a-secret"];
+    const nonNullFallbackHook = renderHook(
+      ({ scopeKey }: { scopeKey: string }) =>
+        useQueryUiState(
+          { status: "success", fetchStatus: "idle", data: sameRefPayload, error: null },
+          { isContextReady: true, scopeKey, dataScopeKey: scopeKey },
+        ),
+      { initialProps: { scopeKey: "tenant-a" } },
+    );
+    expect(nonNullFallbackHook.result.current.state).toBe("ready");
+    nonNullFallbackHook.rerender({ scopeKey: "tenant-b" });
+    expect(nonNullFallbackHook.result.current.state).toBe("scope-switch");
+    expect(nonNullFallbackHook.result.current.safeData).toBeUndefined();
+  });
+
+  it("suppresses out-of-scope errors on denied scope transitions in the React hook", () => {
+    const tenantAApiError = Object.assign(new Error("Tenant A leaked response"), {
+      status: 500,
+    });
+
+    const { result, rerender } = renderHook(
+      (props: {
+        scopeKey: string;
+        isDenied: boolean;
+        status: "success" | "error";
+        error: Error | null;
+      }) =>
+        useQueryUiState(
+          {
+            status: props.status,
+            fetchStatus: "idle",
+            data: undefined,
+            error: props.error,
+            errorUpdatedAt: props.error ? 1000 : 0,
+          },
+          {
+            isContextReady: true,
+            scopeKey: props.scopeKey,
+            isDenied: props.isDenied,
+          },
+        ),
+      {
+        initialProps: {
+          scopeKey: "tenant-a",
+          isDenied: false,
+          status: "error" as "success" | "error",
+          error: tenantAApiError as Error | null,
+        },
+      },
+    );
+    expect(result.current.state).toBe("error");
+    expect(result.current.error).toBe(tenantAApiError);
+
+    rerender({
+      scopeKey: "tenant-b",
+      isDenied: true,
+      status: "error",
+      error: tenantAApiError,
+    });
+    expect(result.current.state).toBe("denied");
+    expect(result.current.safeData).toBeUndefined();
+    expect(result.current.error).toBeNull();
+  });
 });

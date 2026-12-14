@@ -182,7 +182,17 @@ describe("resolveQueryUiState — UX-DEC-02 10-state truth table", () => {
     const nullEmpty = resolveQueryUiState(baseInput<null>({ status: "success", data: null }));
     expect(nullEmpty.state).toBe("confirmed-empty");
 
-    // Detail entity carrying an empty nested sub-array must stay `ready`, not `confirmed-empty`.
+    // Detail entity carrying an empty nested sub-array (even 2-key `{ id, items }`) must stay `ready`.
+    const compactDetailEntity = resolveQueryUiState(
+      baseInput({
+        status: "success",
+        data: { id: "detail-a", items: [] },
+      }),
+    );
+    expect(compactDetailEntity.state).toBe("ready");
+    expect(compactDetailEntity.isConfirmedEmpty).toBe(false);
+    expect(compactDetailEntity.isEmpty).toBe(false);
+
     const detailEntity = resolveQueryUiState(
       baseInput({
         status: "success",
@@ -296,5 +306,92 @@ describe("resolveQueryUiState — UX-DEC-02 10-state truth table", () => {
     );
     expect(switchedWhileOffline.state).toBe("scope-switch");
     expect(switchedWhileOffline.safeData).toBeUndefined();
+
+    // Settled cached data while offline MUST be withheld unless `allowOfflineCache: true` is opted in.
+    const unconsentedOfflineSuccess = resolveQueryUiState(
+      baseInput({
+        status: "success",
+        fetchStatus: "idle",
+        data: ["cached-row"],
+        isOffline: true,
+      }),
+    );
+    expect(unconsentedOfflineSuccess.state).toBe("error");
+    expect(unconsentedOfflineSuccess.isOffline).toBe(true);
+    expect(unconsentedOfflineSuccess.safeData).toBeUndefined();
+
+    const unconsentedOfflineEmpty = resolveQueryUiState(
+      baseInput({
+        status: "success",
+        fetchStatus: "paused",
+        data: [],
+        allowOfflineCache: false,
+        isOffline: true,
+      }),
+    );
+    expect(unconsentedOfflineEmpty.state).toBe("error");
+    expect(unconsentedOfflineEmpty.isConfirmedEmpty).toBe(false);
+    expect(unconsentedOfflineEmpty.safeData).toBeUndefined();
+
+    const offlinePlaceholderBlocked = resolveQueryUiState(
+      baseInput({
+        status: "success",
+        fetchStatus: "paused",
+        data: ["placeholder-row"],
+        isPlaceholderData: true,
+        allowOfflineCache: true,
+        isOffline: true,
+      }),
+    );
+    expect(offlinePlaceholderBlocked.state).toBe("error");
+    expect(offlinePlaceholderBlocked.safeData).toBeUndefined();
+  });
+
+  it("suppresses out-of-scope errors even when denied takes state precedence", () => {
+    const tenantAApiError = Object.assign(new Error("Tenant A private detail"), {
+      status: 500,
+      details: { tenant: "tenant-a", entity: "secret" },
+    });
+
+    const deniedOnScopeMismatch = resolveQueryUiState(
+      baseInput({
+        isDenied: true,
+        status: "error",
+        scopeKey: "tenant-b",
+        dataScopeKey: "tenant-a",
+        data: ["tenant-a-secret"],
+        error: tenantAApiError,
+      }),
+    );
+    expect(deniedOnScopeMismatch.state).toBe("denied");
+    expect(deniedOnScopeMismatch.isDenied).toBe(true);
+    expect(deniedOnScopeMismatch.safeData).toBeUndefined();
+    expect(deniedOnScopeMismatch.error).toBeNull();
+
+    const deniedOnSwitching = resolveQueryUiState(
+      baseInput({
+        isDenied: true,
+        isScopeSwitching: true,
+        status: "error",
+        scopeKey: "tenant-b",
+        error: tenantAApiError,
+      }),
+    );
+    expect(deniedOnSwitching.state).toBe("denied");
+    expect(deniedOnSwitching.safeData).toBeUndefined();
+    expect(deniedOnSwitching.error).toBeNull();
+
+    const inScopeDenied = resolveQueryUiState(
+      baseInput({
+        isDenied: true,
+        status: "error",
+        scopeKey: "tenant-b",
+        dataScopeKey: "tenant-b",
+        error: tenantAApiError,
+      }),
+    );
+    expect(inScopeDenied.state).toBe("denied");
+    expect(inScopeDenied.safeData).toBeUndefined();
+    expect(inScopeDenied.error).toBe(tenantAApiError);
   });
 });

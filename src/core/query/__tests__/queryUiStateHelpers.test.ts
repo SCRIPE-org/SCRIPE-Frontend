@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ERROR_CODES } from "@core/common/error-handler";
 import {
   defaultIsQueryPayloadEmpty,
+  doesQueryKeyIdentifyScope,
   isQueryForbiddenError,
   keepPreviousDataWithinScope,
 } from "../queryUiStateHelpers";
@@ -28,10 +29,34 @@ describe("queryUiStateHelpers — forbidden classification, emptiness & scoped p
     expect(defaultIsQueryPayloadEmpty(new Set())).toBe(true);
     expect(defaultIsQueryPayloadEmpty("   ")).toBe(true);
     expect(defaultIsQueryPayloadEmpty({ items: [], totalCount: 0 })).toBe(true);
+    expect(defaultIsQueryPayloadEmpty({ items: [], page: 1, pagesCount: 0 })).toBe(true);
     expect(defaultIsQueryPayloadEmpty({ items: ["item-1"] })).toBe(false);
+    // Detail entities carrying nested `items: []` (2 keys or more, without pagination envelope) must stay ready.
+    expect(defaultIsQueryPayloadEmpty({ id: "detail-a", items: [] })).toBe(false);
+    expect(defaultIsQueryPayloadEmpty({ title: "Folder", items: [] })).toBe(false);
     expect(defaultIsQueryPayloadEmpty({ id: "inv-1", total: 20, status: "paid", items: [] })).toBe(
       false,
     );
+  });
+
+  it("identifies scope provenance across marker, param, and extractor query keys", () => {
+    expect(doesQueryKeyIdentifyScope(["crm", "leads", "__scope", "tenant-a"], "tenant-a")).toBe(
+      true,
+    );
+    expect(doesQueryKeyIdentifyScope(["crm", "leads", "__scope", "tenant-a"], "tenant-b")).toBe(
+      false,
+    );
+    expect(doesQueryKeyIdentifyScope(["crm", "leads", "__tenant", "tenant-a"], null)).toBe(false);
+    expect(doesQueryKeyIdentifyScope(["crm", "leads", "tenant-a", { page: 1 }], "tenant-a")).toBe(
+      true,
+    );
+    expect(
+      doesQueryKeyIdentifyScope(["admins", "list", { tenantId: "tenant-a", page: 1 }], "tenant-a"),
+    ).toBe(true);
+    expect(doesQueryKeyIdentifyScope(["crm", "leads"], "crm")).toBe(false);
+    expect(doesQueryKeyIdentifyScope(["unscoped-buggy-key"], "tenant-a")).toBe(false);
+    expect(doesQueryKeyIdentifyScope(["leads", "org-2", 1], "org-2", (key) => key[1])).toBe(true);
+    expect(doesQueryKeyIdentifyScope(["leads", "org-1", 1], "org-2", (key) => key[1])).toBe(false);
   });
 
   it("retains placeholderData strictly within the same security scope", () => {

@@ -218,6 +218,34 @@ describe("useQueryUiState — TanStack Query lifecycle & cross-tenant scope fenc
       );
       expect(offlineResult.current.state).toBe("offline-cache");
       expect(offlineResult.current.safeData).toEqual({ label: "inline" });
+
+      // Without `allowOfflineCache: true`, offline hook renders MUST withhold cached rows as `error`.
+      const { result: unconsentedOffline } = renderHook(() =>
+        useQueryUiState(
+          { status: "success", fetchStatus: "idle", data: ["secret-offline-row"], error: null },
+          { isContextReady: true, scopeKey: "tenant-a" },
+        ),
+      );
+      expect(unconsentedOffline.current.state).toBe("error");
+      expect(unconsentedOffline.current.safeData).toBeUndefined();
+
+      // Repeated inline Error literals without errorUpdatedAt must not trigger render loops.
+      const { result: inlineErrorHook, rerender: rerenderInlineError } = renderHook(
+        ({ tick }: { tick: number }) =>
+          useQueryUiState(
+            {
+              status: "error",
+              fetchStatus: "idle",
+              data: undefined,
+              error: new Error("inline-stable-error"),
+            },
+            { isContextReady: true, scopeKey: tick >= 0 ? "tenant-a" : "tenant-a" },
+          ),
+        { initialProps: { tick: 0 } },
+      );
+      rerenderInlineError({ tick: 1 });
+      expect(inlineErrorHook.current.state).toBe("error");
+      expect(inlineErrorHook.current.error?.message).toBe("inline-stable-error");
     } finally {
       Object.defineProperty(window.navigator, "onLine", {
         configurable: true,
