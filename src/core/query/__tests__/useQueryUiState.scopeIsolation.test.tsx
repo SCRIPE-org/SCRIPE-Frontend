@@ -510,5 +510,86 @@ describe("useQueryUiState — cross-scope containment & hydration fences", () =>
     );
     expect(conflictingKeyHook.result.current.state).toBe("scope-switch");
     expect(conflictingKeyHook.result.current.safeData).toBeUndefined();
+
+    // 10. Prior B settlement must NOT vouch for unowned foreign placeholder rows after readiness resets.
+    const tenantBRows = ["tenant-b-settled"];
+    const postResetSettledBHook = renderHook(
+      ({
+        isContextReady,
+        status,
+        fetchStatus,
+        isPlaceholderData,
+        data,
+        enabled,
+      }: {
+        isContextReady: boolean;
+        status: "pending" | "success";
+        fetchStatus: "fetching" | "idle";
+        isPlaceholderData: boolean;
+        data: string[] | undefined;
+        enabled: boolean;
+      }) =>
+        useQueryUiState(
+          { status, fetchStatus, data, error: null, isPlaceholderData },
+          {
+            isContextReady,
+            enabled,
+            scopeKey: "tenant-b",
+            queryKey: ["records", "__scope", "tenant-b"],
+            requireScopeProvenance: true,
+          },
+        ),
+      {
+        initialProps: {
+          isContextReady: true,
+          status: "success" as "pending" | "success",
+          fetchStatus: "idle" as "fetching" | "idle",
+          isPlaceholderData: false,
+          data: tenantBRows as string[] | undefined,
+          enabled: true,
+        },
+      },
+    );
+    expect(postResetSettledBHook.result.current.state).toBe("ready");
+    postResetSettledBHook.rerender({
+      isContextReady: false,
+      status: "success",
+      fetchStatus: "idle",
+      isPlaceholderData: false,
+      data: foreignPayload,
+      enabled: true,
+    });
+    expect(postResetSettledBHook.result.current.state).toBe("waiting-context");
+    postResetSettledBHook.rerender({
+      isContextReady: true,
+      status: "success",
+      fetchStatus: "fetching",
+      isPlaceholderData: true,
+      data: foreignPayload,
+      enabled: true,
+    });
+    expect(postResetSettledBHook.result.current.state).toBe("scope-switch");
+    expect(postResetSettledBHook.result.current.safeData).toBeUndefined();
+
+    // 11. Disabled unverified placeholders stay `idle-disabled` rather than surfacing `scope-switch`.
+    const disabledPlaceholderHook = renderHook(() =>
+      useQueryUiState(
+        {
+          status: "pending",
+          fetchStatus: "idle",
+          data: foreignPayload,
+          error: null,
+          isPlaceholderData: true,
+        },
+        {
+          isContextReady: true,
+          enabled: false,
+          scopeKey: "tenant-b",
+          queryKey: ["records", "__scope", "tenant-b"],
+        },
+      ),
+    );
+    expect(disabledPlaceholderHook.result.current.state).toBe("idle-disabled");
+    expect(disabledPlaceholderHook.result.current.safeData).toBeUndefined();
   });
 });

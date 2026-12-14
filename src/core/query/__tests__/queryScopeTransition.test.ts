@@ -490,5 +490,83 @@ describe("queryScopeTransition — cross-scope isolation & edge transitions", ()
     });
     expect(initialPlaceholder.switching).toBe(true);
     expect(initialPlaceholder.dataScopeKey).toBeUndefined();
+
+    // Disabled unverified placeholder must stay idle-disabled rather than flagging scope-switch.
+    const disabledPlaceholder = computeNextScopeTracker(INITIAL_SCOPE_TRACKER, {
+      isContextReady: true,
+      enabled: false,
+      scopeKey: "tenant-b",
+      status: "pending",
+      data: ["unverified-placeholder"],
+      error: null,
+      isPlaceholderData: true,
+      dataUpdatedAt: 1000,
+      errorUpdatedAt: undefined,
+      isQueryKeyScopeBound: true,
+    });
+    expect(disabledPlaceholder.switching).toBe(false);
+    expect(disabledPlaceholder.dataScopeKey).toBeUndefined();
+  });
+
+  it("does not let a prior destination settlement vouch for foreign or post-reset placeholders", () => {
+    const tenantBData = ["tenant-b-page-1"];
+    const tenantAData = ["tenant-a-leaked"];
+
+    const settledB = computeNextScopeTracker(INITIAL_SCOPE_TRACKER, {
+      isContextReady: true,
+      enabled: true,
+      scopeKey: "tenant-b",
+      status: "success",
+      data: tenantBData,
+      error: null,
+      isPlaceholderData: false,
+      dataUpdatedAt: 1000,
+      errorUpdatedAt: undefined,
+      isQueryKeyScopeBound: true,
+    });
+    expect(settledB.switching).toBe(false);
+
+    // Same-scope pagination reusing the settled reference stays non-switching.
+    const sameScopePagination = computeNextScopeTracker(settledB.nextTracker, {
+      isContextReady: true,
+      enabled: true,
+      scopeKey: "tenant-b",
+      status: "success",
+      data: tenantBData,
+      error: null,
+      isPlaceholderData: true,
+      dataUpdatedAt: undefined,
+      errorUpdatedAt: undefined,
+      isQueryKeyScopeBound: true,
+    });
+    expect(sameScopePagination.switching).toBe(false);
+    expect(sameScopePagination.dataScopeKey).toBe("tenant-b");
+
+    // Resetting readiness and returning with an unowned foreign placeholder must fence behind switch.
+    const contextLost = computeNextScopeTracker(settledB.nextTracker, {
+      isContextReady: false,
+      enabled: true,
+      scopeKey: "tenant-b",
+      status: "success",
+      data: tenantAData,
+      error: null,
+      isPlaceholderData: false,
+      dataUpdatedAt: 1500,
+      errorUpdatedAt: undefined,
+    });
+    const postResetForeignPlaceholder = computeNextScopeTracker(contextLost.nextTracker, {
+      isContextReady: true,
+      enabled: true,
+      scopeKey: "tenant-b",
+      status: "success",
+      data: tenantAData,
+      error: null,
+      isPlaceholderData: true,
+      dataUpdatedAt: undefined,
+      errorUpdatedAt: undefined,
+      isQueryKeyScopeBound: true,
+    });
+    expect(postResetForeignPlaceholder.switching).toBe(true);
+    expect(postResetForeignPlaceholder.dataScopeKey).toBeUndefined();
   });
 });
