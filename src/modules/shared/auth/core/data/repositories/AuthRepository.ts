@@ -50,6 +50,17 @@ import {
   clearNavigationCaches,
 } from "../utils/auth-storage-cleanup";
 import { ImpersonationRepository } from "./ImpersonationRepository";
+import {
+  classifyAuthSessionFailure,
+  toTransientAuthRefreshError,
+} from "@core/auth/auth-failure-classifier";
+import {
+  coordinateSessionRefresh,
+  isLastRefreshFailureTransient,
+  recordRefreshFailure,
+  recordRefreshSuccess,
+  resetSessionRefreshCoordinator,
+} from "@core/auth/session-refresh-coordinator";
 
 /**
  * Import from domain layer + re-export for backward compatibility.
@@ -119,6 +130,7 @@ export class AuthRepository implements IAuthRepository {
 
     if (responseModel.accessToken) {
       secureTokenService.setAccessToken(responseModel.accessToken);
+      recordRefreshSuccess();
 
       let user: User;
       const mappedUser = AuthMapper.userFromUnknown(responseModel.userProfile);
@@ -189,6 +201,7 @@ export class AuthRepository implements IAuthRepository {
 
     if (responseModel.accessToken) {
       secureTokenService.setAccessToken(responseModel.accessToken);
+      recordRefreshSuccess();
 
       let user: User;
       const mappedUser = AuthMapper.userFromUnknown(responseModel.userProfile);
@@ -226,6 +239,7 @@ export class AuthRepository implements IAuthRepository {
     } catch (error) {
       appLogger.warn("Logout API call failed, clearing tokens locally:", error);
     } finally {
+      resetSessionRefreshCoordinator();
       clearActivePrincipalKey();
       clearAllLocalStorage();
       authBroadcast.broadcastLogout(scope);
@@ -246,53 +260,71 @@ export class AuthRepository implements IAuthRepository {
     return secureTokenService.hasToken();
   }
 
-  private refreshPromise: Promise<Result<LoginResponse, Error>> | null = null;
-
   /**
    * Refresh the access token via the backend.
    * The refresh token is sent automatically as an httpOnly cookie
    * (via withCredentials) — the backend CookieAuthMiddleware reads it.
    *
-   * Single-flight deduplication: if a refresh is already in progress
-   * (e.g. RouteGuard and ApiService 401 interceptor racing on page reload),
-   * return the active promise so we never send concurrent refresh requests
-   * that invalidate the backend's single-use rotating refresh cookie.
+   * Single-flight & cross-tab deduplication (`REC-011`): coordinates concurrent
+   * callers across tabs via Web Locks (`navigator.locks`) + `localStorage` lease
+   * fallback + same-origin `BroadcastChannel` token adoption so rotating refresh
+   * cookies are never replayed. Transient errors (`429`/`5xx`/offline) preserve
+   * session storage so users are not falsely logged out.
    */
   async refreshToken(): Promise<Result<LoginResponse, Error>> {
-    if (this.refreshPromise) {
-      appLogger.auth("[AuthRepository] Joining existing in-flight refreshToken request");
-      return this.refreshPromise;
-    }
+    try {
+      const appState = useAppStore.getState();
+      const coordinated = await coordinateSessionRefresh({
+        scope: {
+          origin: typeof window !== "undefined" ? window.location.origin : undefined,
+          tenantId: appState.user?.tenantId ?? null,
+          tenantCode: appState.tenantCode ?? null,
+          principalId: appState.user?.id ? String(appState.user.id) : null,
+          principalUsername: appState.user?.username ?? null,
+          principalType: "admin",
+        },
+        executeRefresh: async () => {
+          const responseModel = await this.service.refreshToken();
+          if (!responseModel.isSuccessful || !responseModel.accessToken) {
+            const rejected = new Error("Refresh failed") as Error & {
+              isTerminalAuthFailure?: boolean;
+            };
+            rejected.isTerminalAuthFailure = true;
+            throw rejected;
+          }
+          return { accessToken: responseModel.accessToken, value: responseModel };
+        },
+      });
 
-    this.refreshPromise = (async () => {
-      try {
-        const responseModel = await this.service.refreshToken();
-
-        if (responseModel.isSuccessful) {
-          secureTokenService.setAccessToken(responseModel.accessToken);
-          const appState = useAppStore.getState();
-          authBroadcast.broadcastTokenRefreshed(responseModel.accessToken, undefined, {
-            origin: typeof window !== "undefined" ? window.location.origin : undefined,
-            tenantId: appState.user?.tenantId ?? null,
-            tenantCode: appState.tenantCode ?? null,
-            principalId: appState.user?.id ? String(appState.user.id) : null,
-            principalType: "admin",
-          });
-          const loginResponse = AuthMapper.loginResponseFromModel(responseModel);
-          return Result.ok(loginResponse);
-        }
-        return Result.err(new Error("Refresh failed"));
-      } catch (error) {
-        if (!secureTokenService.hasToken()) {
-          clearAllLocalStorage();
-        }
-        return Result.err(error instanceof Error ? error : new Error("Unknown error"));
-      } finally {
-        this.refreshPromise = null;
+      if (coordinated.source === "adopted_cross_tab") {
+        const adoptedLogin = new LoginResponse({
+          success: true,
+          accessToken: coordinated.accessToken,
+          mustChangePassword: appState.mustChangePassword,
+          requireMfaEnrollment: appState.requireMfaEnrollment,
+          subscriptionStatus: appState.subscriptionStatus,
+          gracePhase: appState.gracePhase,
+          editionName: appState.editionName,
+          defaultRedirectPath: appState.defaultRedirectPath ?? "/",
+        });
+        return Result.ok(adoptedLogin);
       }
-    })();
 
-    return this.refreshPromise;
+      const loginResponse = AuthMapper.loginResponseFromModel(coordinated.value);
+      return Result.ok(loginResponse);
+    } catch (error) {
+      const classification = classifyAuthSessionFailure(error);
+      recordRefreshFailure(classification, error);
+
+      if (classification.kind === "transient") {
+        return Result.err(toTransientAuthRefreshError(error));
+      }
+
+      if (!secureTokenService.hasToken()) {
+        clearAllLocalStorage();
+      }
+      return Result.err(error instanceof Error ? error : new Error("Unknown error"));
+    }
   }
 
   isAuthenticated(): boolean {
@@ -323,6 +355,10 @@ export class AuthRepository implements IAuthRepository {
   }
 
   clearTokens(): void {
+    if (isLastRefreshFailureTransient()) {
+      secureTokenService.clearTokens();
+      return;
+    }
     clearAllLocalStorage();
     if (typeof window !== "undefined") {
       sessionStorage.removeItem(STORAGE_KEYS.IMPERSONATING);
@@ -515,6 +551,7 @@ export class AuthRepository implements IAuthRepository {
 
     if (responseModel.accessToken) {
       secureTokenService.setAccessToken(responseModel.accessToken);
+      recordRefreshSuccess();
 
       let user: User;
       const mappedUser = AuthMapper.userFromUnknown(responseModel.userProfile);

@@ -24,6 +24,15 @@ import { translateCore } from "@core/common/i18n-outside-react";
 import { isExternalCustomDomain } from "@core/common/origin-routing";
 import { useSudoStore } from "@core/store/useSudoStore";
 import { notifyTenantContextRejected } from "./tenant-context-reset";
+import {
+  isTransientAuthFailure,
+  parseRetryAfterMs,
+  toTransientAuthRefreshError,
+} from "@core/auth/auth-failure-classifier";
+import {
+  isLastRefreshFailureTransient,
+  resetSessionRefreshCoordinator,
+} from "@core/auth/session-refresh-coordinator";
 
 /**
  * Generate a UUID v4 string.
@@ -358,12 +367,55 @@ export class ApiService implements IApiService {
               return this.axiosInstance(originalRequest);
             }
 
-            // Refresh failed
+            // A sibling tab may have published a rotated access token via BroadcastChannel while waiting.
+            const siblingToken = secureTokenService.getAccessToken();
+            if (siblingToken && siblingToken !== sentToken) {
+              appLogger.auth(
+                "Retrying with fresh sibling-tab token after refresh handler returned null",
+              );
+              this.failedQueue.forEach(({ resolve }) => resolve(siblingToken));
+              this.failedQueue = [];
+              if (originalRequest.headers) {
+                originalRequest.headers.Authorization = `Bearer ${siblingToken}`;
+              }
+              return this.axiosInstance(originalRequest);
+            }
+
+            if (isLastRefreshFailureTransient()) {
+              const transientErr = toTransientAuthRefreshError(error);
+              appLogger.warn(
+                "Token refresh failed transiently (429/5xx/offline); preserving active session",
+              );
+              this.failedQueue.forEach(({ reject }) => reject(transientErr));
+              this.failedQueue = [];
+              return Promise.reject(transientErr);
+            }
+
+            // Authoritative terminal refresh failure
             this.failedQueue.forEach(({ reject }) => reject(new Error("Token refresh failed")));
             this.failedQueue = [];
             this.handleUnauthorized();
             return Promise.reject(error);
           } catch (refreshError) {
+            const siblingToken = secureTokenService.getAccessToken();
+            if (siblingToken && siblingToken !== sentToken) {
+              appLogger.auth("Retrying with fresh sibling-tab token after refresh rejection");
+              this.failedQueue.forEach(({ resolve }) => resolve(siblingToken));
+              this.failedQueue = [];
+              if (originalRequest.headers) {
+                originalRequest.headers.Authorization = `Bearer ${siblingToken}`;
+              }
+              return this.axiosInstance(originalRequest);
+            }
+
+            if (isTransientAuthFailure(refreshError) || isLastRefreshFailureTransient()) {
+              const transientErr = toTransientAuthRefreshError(refreshError);
+              appLogger.warn("Token refresh transiently failed; preserving active session");
+              this.failedQueue.forEach(({ reject }) => reject(transientErr));
+              this.failedQueue = [];
+              return Promise.reject(transientErr);
+            }
+
             appLogger.auth("Token refresh failed:", refreshError);
             this.failedQueue.forEach(({ reject }) => reject(refreshError as Error));
             this.failedQueue = [];
@@ -539,6 +591,10 @@ export class ApiService implements IApiService {
         errObj.details = error.response?.data;
         errObj.status = error.response?.status;
         errObj.code = error.code;
+        const retryAfterMs = parseRetryAfterMs(error);
+        if (retryAfterMs !== null) {
+          errObj.retryAfterMs = retryAfterMs;
+        }
         return Promise.reject(errObj);
       },
     );
@@ -595,6 +651,11 @@ export class ApiService implements IApiService {
         const errObj = new Error(message) as any;
         errObj.details = error.response?.data;
         errObj.status = error.response?.status;
+        errObj.code = error.code;
+        const retryAfterMs = parseRetryAfterMs(error);
+        if (retryAfterMs !== null) {
+          errObj.retryAfterMs = retryAfterMs;
+        }
         return Promise.reject(errObj);
       },
     );
@@ -859,6 +920,7 @@ export class ApiService implements IApiService {
   private handleUnauthorized(): void {
     if (typeof window !== "undefined" && window.location.pathname !== "/login") {
       appLogger.warn("Unauthorized - clearing tokens and triggering store logout");
+      resetSessionRefreshCoordinator();
       this.clearTokens();
       // Broadcast to other tabs so they also log out
       authBroadcast.broadcastLogout();

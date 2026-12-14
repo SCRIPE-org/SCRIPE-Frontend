@@ -214,9 +214,20 @@ export async function postCustomDomainSessionRelay<T>(
     }
 
     appLogger.warn(`Session relay error on ${relayEndpoint}: ${message}`);
-    const err = new Error(message) as Error & { status?: number; details?: unknown };
+    const err = new Error(message) as Error & {
+      status?: number;
+      details?: unknown;
+      retryAfterMs?: number;
+    };
     err.status = response.status;
     err.details = parsed;
+    const retryAfter = response.headers.get("retry-after");
+    if (retryAfter) {
+      const seconds = Number(retryAfter);
+      if (Number.isFinite(seconds) && seconds >= 0) {
+        err.retryAfterMs = Math.min(seconds * 1000, 120_000);
+      }
+    }
     throw err;
   }
 
