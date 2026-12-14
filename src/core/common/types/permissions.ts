@@ -730,6 +730,7 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   "/signup/complete": [],
   "/signup/finalize": [],
   "/sileo-playground": [],
+  "/skeleton-poc": [],
   "/sso/callback": [],
   "/sso/continue": [],
   "/sso/saml/callback": [],
