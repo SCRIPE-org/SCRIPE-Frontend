@@ -1,0 +1,167 @@
+import React from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import "@testing-library/jest-dom";
+
+const { mockCustomizationRepository, mockThemeMarketplaceRepository } = vi.hoisted(() => ({
+  mockCustomizationRepository: {
+    getMyBranding: vi.fn(),
+    getTenantSettingsById: vi.fn(),
+    updateMySettings: vi.fn(),
+    updateTenantSettingsById: vi.fn(),
+    publishBranding: vi.fn(),
+    discardDraft: vi.fn(),
+    resetBranding: vi.fn(),
+  },
+  mockThemeMarketplaceRepository: {
+    create: vi.fn(),
+  },
+}));
+
+vi.mock("@core/providers/i18n-provider", () => ({
+  useI18n: () => ({ t: (key: string) => key, language: "en" }),
+}));
+
+vi.mock("@core/hooks/use-enhanced-toast", () => ({
+  useEnhancedToast: () => ({ success: vi.fn(), error: vi.fn() }),
+}));
+
+vi.mock("@core/crud/customFieldsExtension", () => ({
+  assertSelectCustomFieldValuesValid: vi.fn(),
+  CustomFieldValidationError: class extends Error {},
+  useCustomFieldsFormFields: () => ({ fieldConfigs: [], isLoading: false, refetch: vi.fn() }),
+  getCustomFieldsExtension: () => null,
+  decodeCustomFieldName: (name: string) => name,
+}));
+
+vi.mock("@modules/customization/di", () => ({
+  customizationContainer: {
+    customizationRepository: mockCustomizationRepository,
+    themeMarketplaceRepository: mockThemeMarketplaceRepository,
+  },
+}));
+
+import { useBuilderStore } from "../useBuilderStore";
+import { useStudioViewModel } from "../useStudioViewModel";
+import {
+  COMPONENT_CATALOG,
+  DEFAULT_CANVAS_BACKGROUND,
+  DEFAULT_CANVAS_GRID_ROWS,
+} from "../../../domain/entities/CanvasComponent";
+
+function createQueryWrapper() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return function Wrapper({ children }: { children: React.ReactNode }) {
+    return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  };
+}
+
+describe("Customizer Studio Builder flush and unsolicited auto-PUT containment", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockCustomizationRepository.getMyBranding.mockResolvedValue({
+      companyName: "SCRIPE Club",
+      primaryColor: "#C6FF00",
+      loginBrandingJson: JSON.stringify({ layout: "centered", headline: "Welcome" }),
+      draftBrandingJson: null,
+      dashboardThemeJson: null,
+      slotConfigJson: null,
+      settingsVersion: 3,
+      isSafeMode: false,
+    });
+    mockCustomizationRepository.updateMySettings.mockResolvedValue(undefined);
+    mockCustomizationRepository.updateTenantSettingsById.mockResolvedValue(undefined);
+    useBuilderStore.getState().initialize([], DEFAULT_CANVAS_GRID_ROWS, DEFAULT_CANVAS_BACKGROUND);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it("keeps hasUserEdited=false across initialize, setActivePage tab switches, zoom, and selection", () => {
+    const store = useBuilderStore.getState();
+    expect(store.hasUserEdited).toBe(false);
+
+    // Tab switching between login / forgotPassword / resetPassword is read-only
+    act(() => {
+      useBuilderStore.getState().setActivePage("forgotPassword");
+      useBuilderStore.getState().setActivePage("resetPassword");
+      useBuilderStore.getState().setActivePage("login");
+      useBuilderStore.getState().selectComponent(null);
+      useBuilderStore.getState().setZoom(125);
+      useBuilderStore.getState().setSnapToGrid(false);
+    });
+    expect(useBuilderStore.getState().hasUserEdited).toBe(false);
+
+    // Actual component addition marks hasUserEdited=true and markSynced clears it cleanly
+    const editableWidget = COMPONENT_CATALOG.find((item) => !item.singleton) ?? COMPONENT_CATALOG[0];
+    expect(editableWidget).toBeDefined();
+    act(() => {
+      useBuilderStore.getState().addComponent(editableWidget.type);
+    });
+    expect(useBuilderStore.getState().hasUserEdited).toBe(true);
+
+    act(() => {
+      useBuilderStore.getState().markSynced();
+    });
+    expect(useBuilderStore.getState().hasUserEdited).toBe(false);
+
+    // Switching page AFTER markSynced stays clean
+    act(() => {
+      useBuilderStore.getState().setActivePage("forgotPassword");
+    });
+    expect(useBuilderStore.getState().hasUserEdited).toBe(false);
+  });
+
+  it("never triggers unsolicited 5s background PUTs on panel/tab navigation or dirty draft state unless explicitly saved", async () => {
+    const { result } = renderHook(() => useStudioViewModel(), {
+      wrapper: createQueryWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(mockCustomizationRepository.getMyBranding).toHaveBeenCalledTimes(1);
+    });
+
+    expect(result.current.isDirty).toBe(false);
+    expect(mockCustomizationRepository.updateMySettings).not.toHaveBeenCalled();
+
+    // Switching panels/tabs or device previews leaves isDirty=false and executes zero PUTs
+    vi.useFakeTimers();
+    act(() => {
+      result.current.setActivePanel("builder");
+      result.current.setActiveAuthPage("forgot-password");
+      result.current.setDeviceSize("tablet");
+      result.current.setActivePanel("layout");
+      result.current.setActiveAuthPage("login");
+    });
+    expect(result.current.isDirty).toBe(false);
+
+    await act(async () => {
+      vi.advanceTimersByTime(10000);
+    });
+    expect(mockCustomizationRepository.updateMySettings).not.toHaveBeenCalled();
+    expect(mockCustomizationRepository.updateTenantSettingsById).not.toHaveBeenCalled();
+
+    // Even when draft becomes dirty via explicit edit, background 5s timer MUST NOT auto-PUT
+    act(() => {
+      result.current.updateDraft("primaryColor", "#112233");
+    });
+    expect(result.current.isDirty).toBe(true);
+
+    await act(async () => {
+      vi.advanceTimersByTime(10000);
+    });
+    expect(mockCustomizationRepository.updateMySettings).not.toHaveBeenCalled();
+
+    // Explicit Save Draft triggers exactly one PUT
+    vi.useRealTimers();
+    await act(async () => {
+      result.current.saveDraft();
+    });
+    await waitFor(() => {
+      expect(mockCustomizationRepository.updateMySettings).toHaveBeenCalledTimes(1);
+    });
+  });
+});
