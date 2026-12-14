@@ -20,6 +20,7 @@ export type {
 /** Re-exported pure query state resolver, forbidden error detector, and scope helpers. */
 export {
   defaultIsQueryPayloadEmpty,
+  doesQueryKeyIdentifyScope,
   isQueryForbiddenError,
   keepPreviousDataWithinScope,
   resolveQueryUiState,

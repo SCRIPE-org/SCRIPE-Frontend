@@ -9,6 +9,7 @@
 
 import {
   defaultIsQueryPayloadEmpty,
+  doesQueryKeyIdentifyScope,
   isQueryForbiddenError,
   keepPreviousDataWithinScope,
 } from "./queryUiStateHelpers";
@@ -23,7 +24,12 @@ import {
 export { SEMANTIC_QUERY_UI_STATES };
 
 /** Re-exported helper utilities for direct resolver imports. */
-export { defaultIsQueryPayloadEmpty, isQueryForbiddenError, keepPreviousDataWithinScope };
+export {
+  defaultIsQueryPayloadEmpty,
+  doesQueryKeyIdentifyScope,
+  isQueryForbiddenError,
+  keepPreviousDataWithinScope,
+};
 
 /** Re-exported resolver input and output contracts for direct imports. */
 export type {
@@ -99,6 +105,8 @@ export function resolveQueryUiState<TData = unknown, TError = unknown>(
     ? (input.isEmpty ?? defaultIsQueryPayloadEmpty)(input.data as TData)
     : false;
   const { scopeKey } = input;
+  // Suppress observer errors known to belong to another/transitioning scope regardless of precedence.
+  const scopedError = isScopeSwitching ? null : input.error;
 
   if (!isContextReady) {
     return buildResolvedState<TData, TError>({
@@ -114,7 +122,7 @@ export function resolveQueryUiState<TData = unknown, TError = unknown>(
     return buildResolvedState<TData, TError>({
       state: "denied",
       safeData: undefined,
-      error: input.error,
+      error: scopedError,
       isFetching,
       isOffline,
       scopeKey,
@@ -142,36 +150,36 @@ export function resolveQueryUiState<TData = unknown, TError = unknown>(
     });
   }
 
-  if (isQueryForbiddenError(input.error)) {
+  if (isQueryForbiddenError(scopedError)) {
     return buildResolvedState<TData, TError>({
       state: "denied",
       safeData: undefined,
-      error: input.error,
+      error: scopedError,
       isFetching,
       isOffline,
       scopeKey,
     });
   }
 
-  if (input.allowOfflineCache && hasPayload && !isPlaceholderData && isOffline) {
-    return buildResolvedState<TData, TError>({
-      state: "offline-cache",
-      safeData: input.data,
-      error: input.error,
-      hasStaleError: input.status === "error",
-      isEmpty: isEmptyPayload,
-      isFetching,
-      isStale: true,
-      isOffline: true,
-      scopeKey,
-    });
-  }
+  if (isOffline) {
+    if (input.allowOfflineCache && hasPayload && !isPlaceholderData) {
+      return buildResolvedState<TData, TError>({
+        state: "offline-cache",
+        safeData: input.data,
+        error: scopedError,
+        hasStaleError: input.status === "error",
+        isEmpty: isEmptyPayload,
+        isFetching,
+        isStale: true,
+        isOffline: true,
+        scopeKey,
+      });
+    }
 
-  if ((!hasPayload || isPlaceholderData) && isOffline && input.status !== "success") {
     return buildResolvedState<TData, TError>({
       state: "error",
       safeData: undefined,
-      error: input.error,
+      error: scopedError,
       isFetching,
       isOffline: true,
       scopeKey,

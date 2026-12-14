@@ -46,6 +46,8 @@ export interface QueryUiStateSource<TData = unknown, TError = unknown> {
   dataUpdatedAt?: number;
   /** Epoch timestamp (ms) when `error` was last updated (`0` when never errored). */
   errorUpdatedAt?: number;
+  /** Optional cache key associated with this query observer for provenance checks. */
+  queryKey?: readonly unknown[];
 }
 
 /**
@@ -60,6 +62,15 @@ export interface UseQueryUiStateOptions<TData = unknown> {
   scopeKey?: string | null;
   /** Scope identifier that owns the current `data` payload, when known. */
   dataScopeKey?: string | null;
+  /**
+   * Optional TanStack `queryKey` for cache-key provenance checks. When present alongside
+   * `scopeKey`, keys that do not identify `scopeKey` cannot be trusted or unlocked via `dataScopeKey`.
+   */
+  queryKey?: readonly unknown[];
+  /**
+   * Optional custom scope extractor paired with `queryKey` (matching `keepPreviousDataWithinScope`).
+   */
+  extractScopeKey?: (queryKey: readonly unknown[]) => unknown;
   /** Explicit override indicating an active transition between security scopes. */
   isScopeSwitching?: boolean;
   /** Explicit permission/authorization refusal override for the current scope. */
