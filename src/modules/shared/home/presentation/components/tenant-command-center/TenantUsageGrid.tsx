@@ -90,7 +90,9 @@ export function TenantUsageGrid({ quotas }: TenantUsageGridProps) {
                             ? "bg-nx-accent-fill"
                             : "bg-warning"
                     }`}
-                    style={{ width: `${Math.min(100, Math.max(0, quota.percent))}%` }}
+                    style={{
+                      width: `${quota.percent === null ? 0 : Math.min(100, Math.max(0, quota.percent))}%`,
+                    }}
                   />
                 </div>
                 <div className="mt-1.5 flex min-w-0 items-center justify-between text-[9px] text-nx-ink-3">

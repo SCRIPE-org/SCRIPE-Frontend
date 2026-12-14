@@ -45,6 +45,16 @@ export function useCatalogPricingOverviewViewModel() {
     enabled: Boolean(tenantScope) && canCalculateQuotes,
   });
 
+  const activeQuotesQuery = useQuery({
+    queryKey: catalogPricingKeys.quotes(tenantScope ?? "none", {
+      status: "Active",
+      page: 1,
+      pageSize: 1,
+    }),
+    queryFn: () => catalogPricingRepository.listQuotes({ status: "Active", page: 1, pageSize: 1 }),
+    enabled: Boolean(tenantScope) && canCalculateQuotes,
+  });
+
   const taxesQuery = useQuery({
     queryKey: catalogPricingKeys.taxes(tenantScope ?? "none"),
     queryFn: () => catalogPricingRepository.getTaxCategories(),
@@ -56,6 +66,7 @@ export function useCatalogPricingOverviewViewModel() {
       canViewCommercials ? offeringsQuery.refetch() : Promise.resolve(),
       canViewCommercials ? taxesQuery.refetch() : Promise.resolve(),
       canCalculateQuotes ? quotesQuery.refetch() : Promise.resolve(),
+      canCalculateQuotes ? activeQuotesQuery.refetch() : Promise.resolve(),
     ]);
   };
 
@@ -65,14 +76,20 @@ export function useCatalogPricingOverviewViewModel() {
     venueEnabled,
     scopeOptions,
     offerings: offeringsQuery.data?.items ?? [],
-    totalOfferingsCount: offeringsQuery.data?.totalCount ?? 0,
+    totalOfferingsCount: offeringsQuery.data?.totalCount ?? null,
     quotes: quotesQuery.data?.items ?? [],
     totalQuotesCount: quotesQuery.data?.totalCount ?? 0,
+    activeQuotesCount: activeQuotesQuery.data?.totalCount ?? null,
     taxCategories: taxesQuery.data ?? [],
     loading:
       (canViewCommercials && (offeringsQuery.isLoading || taxesQuery.isLoading)) ||
-      (canCalculateQuotes && quotesQuery.isLoading),
-    error: offeringsQuery.error ?? quotesQuery.error ?? taxesQuery.error ?? null,
+      (canCalculateQuotes && (quotesQuery.isLoading || activeQuotesQuery.isLoading)),
+    error:
+      offeringsQuery.error ??
+      quotesQuery.error ??
+      taxesQuery.error ??
+      activeQuotesQuery.error ??
+      null,
     refetchAll,
   };
 }

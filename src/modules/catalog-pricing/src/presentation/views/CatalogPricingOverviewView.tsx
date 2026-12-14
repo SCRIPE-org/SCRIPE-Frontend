@@ -107,7 +107,10 @@ export function CatalogPricingOverviewView() {
           {
             id: "offerings",
             label: t("catalogPricing.overview.publishedOfferings"),
-            value: model.totalOfferingsCount,
+            value:
+              model.canViewCommercials && model.totalOfferingsCount !== null
+                ? model.totalOfferingsCount
+                : "—",
             icon: Package,
             tone: "info",
             href: model.canViewCommercials ? "/catalog-pricing/offerings" : undefined,
@@ -115,7 +118,10 @@ export function CatalogPricingOverviewView() {
           {
             id: "quotes",
             label: t("catalogPricing.overview.activeQuotes"),
-            value: model.totalQuotesCount,
+            value:
+              model.canCalculateQuotes && model.activeQuotesCount !== null
+                ? model.activeQuotesCount
+                : "—",
             icon: Calculator,
             tone: "success",
             href: model.canCalculateQuotes ? "/catalog-pricing/quotes" : undefined,
@@ -123,7 +129,7 @@ export function CatalogPricingOverviewView() {
           {
             id: "taxes",
             label: t("catalogPricing.overview.taxCategories"),
-            value: model.taxCategories.length,
+            value: model.canViewCommercials ? model.taxCategories.length : "—",
             icon: Percent,
             tone: "neutral",
           },

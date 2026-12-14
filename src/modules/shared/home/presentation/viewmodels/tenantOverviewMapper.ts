@@ -46,9 +46,9 @@ export function buildTenantOverviewLiveData({
   // Site usage is not present in the tenant overview contracts yet. Keep its
   // numeric KPI neutral and render the quota as unavailable instead of
   // presenting a fabricated site count or plan capacity.
-  const activeSitesCount = 0;
-  const sitesCapacity = 0;
-  const sitePercent = 0;
+  const activeSitesCount: number | null = null;
+  const sitesCapacity: number | null = null;
+  const sitePercent: number | null = null;
 
   const completedCount = [true, details != null, hasAdminCount && totalAdmins > 1].filter(
     Boolean,
@@ -101,7 +101,7 @@ export function buildTenantOverviewLiveData({
       description: t("tenantCommandCenter.getStarted.steps.branches.desc"),
       status: "current",
       actionLabel: t("tenantCommandCenter.getStarted.setUp"),
-      href: "/venue/facilities?tab=sites",
+      href: "/venue/sites",
     },
     {
       id: 3,
@@ -113,7 +113,7 @@ export function buildTenantOverviewLiveData({
     },
   ];
 
-  const staffPct = 0;
+  const staffPct: number | null = null;
   const quotas: TenantQuotaItem[] = [
     {
       id: "staff",
@@ -130,7 +130,7 @@ export function buildTenantOverviewLiveData({
       label: t("tenantCommandCenter.usage.sites"),
       current: "—",
       total: "—",
-      percent: 0,
+      percent: null,
       subLeft: "—",
       subRight: "—",
       color: "blue",
@@ -140,7 +140,7 @@ export function buildTenantOverviewLiveData({
       label: t("tenantCommandCenter.usage.storage"),
       current: "—",
       total: "—",
-      percent: 0,
+      percent: null,
       subLeft: "—",
       subRight: "—",
       color: "violet",
@@ -150,7 +150,7 @@ export function buildTenantOverviewLiveData({
       label: t("tenantCommandCenter.usage.api"),
       current: "—",
       total: "—",
-      percent: 0,
+      percent: null,
       subLeft: "—",
       subRight: "—",
       color: "amber",
@@ -208,8 +208,8 @@ export function buildTenantOverviewLiveData({
         trend: "—",
       },
       enabledProducts: {
-        active: 0,
-        total: 0,
+        active: null,
+        total: null,
         sub: "—",
         trend: t("tenantCommandCenter.kpis.explore"),
       },

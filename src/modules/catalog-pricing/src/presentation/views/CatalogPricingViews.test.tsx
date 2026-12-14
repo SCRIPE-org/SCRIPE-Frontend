@@ -190,4 +190,37 @@ describe("Sovereign CatalogPricing views", () => {
 
     expect(screen.getByText("Quote access required")).toBeTruthy();
   });
+
+  it("queries status=Active for the activeQuotes KPI card and neutralizes unauthorized KPIs", async () => {
+    mockPermissions.add("catalog-pricing.calculate-quote.view");
+
+    const listQuotes = vi.fn().mockImplementation(async (params: { status?: string }) => ({
+      items: [],
+      totalCount: params?.status === "Active" ? 3 : 12,
+      pageNumber: 1,
+      pageSize: params?.status === "Active" ? 1 : 5,
+      totalPages: 1,
+    }));
+
+    vi.mocked(getCatalogPricingContainer).mockReturnValue({
+      catalogPricingRepository: {
+        listOfferings: vi.fn(),
+        listQuotes,
+        getTaxCategories: vi.fn(),
+      },
+      scopeLookupRepository: {
+        listBranches: vi.fn(),
+        listSites: vi.fn(),
+        listDepartments: vi.fn(),
+        searchParties: vi.fn(),
+      },
+    } as never);
+
+    renderWithQuery(<CatalogPricingOverviewView />);
+
+    await waitFor(() => expect(screen.getByText("3")).toBeTruthy());
+    expect(listQuotes).toHaveBeenCalledWith({ status: "Active", page: 1, pageSize: 1 });
+    expect(screen.queryByText("12")).toBeNull();
+    expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(2);
+  });
 });
