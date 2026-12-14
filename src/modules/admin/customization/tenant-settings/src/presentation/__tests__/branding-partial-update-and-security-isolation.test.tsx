@@ -400,4 +400,192 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     });
     expect(mockTenantSettingsRepo.updateSecurityPolicy).not.toHaveBeenCalled();
   });
+
+  it("prioritizes server DashboardThemeJson over stale storage and strips client enforcement metadata in both save paths", async () => {
+    storageBacking.set(
+      STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
+      JSON.stringify({
+        layoutTemplate: "split",
+        staleRemovedKey: "should-not-resurface",
+        _allowAdminOverride: false,
+        _allowedAdminPaths: ["colorTheme"],
+        _settingsVersion: 9,
+        theme: "light",
+        language: "en",
+        sidebarCollapsed: false,
+      }),
+    );
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(tenantSettingsKeys.my(), {
+      ...DEFAULT_TENANT_SETTINGS,
+      dashboardThemeJson: JSON.stringify({
+        layoutTemplate: "minimal",
+        overviewLayout: ["kpis"],
+        theme: "light",
+        language: "en",
+        sidebarCollapsed: false,
+      }),
+    });
+
+    const { result: custResult } = renderHook(() => useCustomizationViewModel(), {
+      wrapper: createQueryWrapper(client),
+    });
+
+    act(() => {
+      custResult.current.updatePrefsField("theme", "dark");
+    });
+    await act(async () => {
+      custResult.current.saveAdminPrefs();
+    });
+    await waitFor(() => {
+      expect(mockCustomizationService.saveTenantDisplayPrefs).toHaveBeenCalledTimes(1);
+    });
+
+    const custSent = JSON.parse(
+      mockCustomizationService.saveTenantDisplayPrefs.mock.calls[0]?.[0] as string,
+    ) as Record<string, unknown>;
+    expect(custSent.layoutTemplate).toBe("minimal");
+    expect(custSent.theme).toBe("dark");
+    expect(custSent.staleRemovedKey).toBeUndefined();
+    expect(custSent._allowAdminOverride).toBeUndefined();
+    expect(custSent._allowedAdminPaths).toBeUndefined();
+    expect(custSent._settingsVersion).toBeUndefined();
+
+    // Local browser mirror keeps client enforcement flags intact for SettingsProvider
+    const localMirror = JSON.parse(
+      storageBacking.get(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS) || "{}",
+    );
+    expect(localMirror._allowAdminOverride).toBe(false);
+    expect(localMirror._allowedAdminPaths).toEqual(["colorTheme"]);
+
+    // Dashboard theme hook also reads authoritative query cache and never leaks _allow* metadata
+    const { result: dashResult } = renderHook(() => useDashboardTheme(), {
+      wrapper: createQueryWrapper(client),
+    });
+    await act(async () => {
+      dashResult.current.saveDraft();
+    });
+    await waitFor(() => {
+      expect(mockSaveTenantDisplayPrefsBridge).toHaveBeenCalledTimes(1);
+    });
+    const dashSent = JSON.parse(
+      mockSaveTenantDisplayPrefsBridge.mock.calls[0]?.[0] as string,
+    ) as Record<string, unknown>;
+    expect(dashSent.layoutTemplate).toBe("minimal");
+    expect(dashSent.theme).toBe("dark");
+    expect(dashSent._allowAdminOverride).toBeUndefined();
+    expect(dashSent._allowedAdminPaths).toBeUndefined();
+    expect(dashSent._settingsVersion).toBeUndefined();
+  });
+
+  it("reconciles committed general updates when security save fails, prevents duplicate general writes on retry, and blocks stale RowVersion rebasing", async () => {
+    const initialServer = {
+      ...DEFAULT_TENANT_SETTINGS,
+      companyName: "Initial Co",
+      require2FA: false,
+      passwordMinLength: 8,
+      rowVersion: "v1",
+    };
+    const committedGeneralServer = {
+      ...initialServer,
+      companyName: "Committed Brand",
+      rowVersion: "v2",
+    };
+
+    mockTenantSettingsRepo.getMySettings
+      .mockResolvedValueOnce({ kind: "ok", value: initialServer })
+      .mockResolvedValue({ kind: "ok", value: committedGeneralServer });
+    mockTenantSettingsRepo.updateMySettings.mockResolvedValue({ kind: "ok", value: undefined });
+    mockTenantSettingsRepo.updateSecurityPolicy
+      .mockResolvedValueOnce({ kind: "err", error: new Error("Sudo elevation cancelled") })
+      .mockResolvedValueOnce({ kind: "ok", value: undefined });
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(() => useTenantSettingsViewModel(), {
+      wrapper: createQueryWrapper(client),
+    });
+
+    await waitFor(() => {
+      expect(result.current.settings.companyName).toBe("Initial Co");
+    });
+
+    act(() => {
+      result.current.updateField("companyName", "Committed Brand");
+      result.current.updateField("require2FA", true);
+    });
+
+    await act(async () => {
+      result.current.saveSettings();
+    });
+
+    await waitFor(() => {
+      expect(mockTenantSettingsRepo.updateSecurityPolicy).toHaveBeenCalledTimes(1);
+    });
+
+    // Committed branding must now stay visible and unsaved security edit must survive
+    expect(result.current.settings.companyName).toBe("Committed Brand");
+    expect(result.current.settings.require2FA).toBe(true);
+    expect(result.current.settings.rowVersion).toBe("v2");
+
+    // Retry must ONLY submit securityPolicy (general write is no longer dirty)
+    await act(async () => {
+      result.current.saveSettings();
+    });
+    await waitFor(() => {
+      expect(mockTenantSettingsRepo.updateSecurityPolicy).toHaveBeenCalledTimes(2);
+    });
+    expect(mockTenantSettingsRepo.updateMySettings).toHaveBeenCalledTimes(1);
+
+    // Intervening second-editor security change must abort blind RowVersion rebasing
+    mockTenantSettingsRepo.updateMySettings.mockClear();
+    mockTenantSettingsRepo.updateSecurityPolicy.mockClear();
+    mockTenantSettingsRepo.getMySettings.mockResolvedValue({
+      kind: "ok",
+      value: {
+        ...committedGeneralServer,
+        companyName: "Second Brand",
+        passwordMinLength: 16,
+        rowVersion: "v3",
+      },
+    });
+    await act(async () => {
+      result.current.resetForm();
+    });
+    act(() => {
+      result.current.updateField("companyName", "Second Brand");
+      result.current.updateField("require2FA", true);
+    });
+    await act(async () => {
+      result.current.saveSettings();
+    });
+    await waitFor(() => {
+      expect(mockTenantSettingsRepo.updateMySettings).toHaveBeenCalledTimes(1);
+    });
+    expect(mockTenantSettingsRepo.updateSecurityPolicy).not.toHaveBeenCalled();
+    expect(result.current.settings.companyName).toBe("Second Brand");
+    expect(result.current.settings.passwordMinLength).toBe(16);
+    expect(result.current.settings.require2FA).toBe(true);
+  });
+
+  it("blocks blind RowVersion rebasing in TenantService.updateSettings when another editor changes security policy mid-flight", async () => {
+    const put = vi.fn().mockResolvedValue(undefined);
+    const get = vi
+      .fn()
+      .mockResolvedValueOnce({ rowVersion: "v1", passwordMinLength: 8, require2FA: false })
+      .mockResolvedValueOnce({ rowVersion: "v3", passwordMinLength: 16, require2FA: false });
+    const service = new TenantService({ put, get } as never);
+
+    await expect(
+      service.updateSettings("enc-tenant-1", {
+        companyName: "Updated Co",
+        require2FA: true,
+        rowVersion: "v1",
+      }),
+    ).rejects.toThrow(/changed concurrently/i);
+
+    // Only the general settings PUT occurred; security-policy PUT was blocked before rebasing v3
+    expect(put).toHaveBeenCalledTimes(1);
+    expect(put.mock.calls[0]?.[0]).toMatch(/\/tenants\/enc-tenant-1\/settings/i);
+  });
 });

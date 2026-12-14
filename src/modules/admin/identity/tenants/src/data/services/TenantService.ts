@@ -229,6 +229,25 @@ export class TenantService implements ITenantService {
       return;
     }
 
+    let baselineSecuritySnapshot: Record<string, unknown> | null = null;
+    if (hasCustomizationFields && hasSecurityFields) {
+      const preflight = await this.getSettings(tenantId);
+      if (
+        request.rowVersion !== undefined &&
+        preflight?.rowVersion &&
+        preflight.rowVersion !== request.rowVersion
+      ) {
+        throw new Error(
+          "Tenant settings version conflict detected before applying mixed customization and security policy changes.",
+        );
+      }
+      baselineSecuritySnapshot = {};
+      const preRecord = (preflight ?? {}) as unknown as Record<string, unknown>;
+      for (const secKey of TENANT_SECURITY_POLICY_KEYS) {
+        baselineSecuritySnapshot[secKey] = preRecord[secKey];
+      }
+    }
+
     if (hasCustomizationFields) {
       if (request.rowVersion !== undefined) {
         customizationPayload.rowVersion = request.rowVersion;
@@ -240,6 +259,16 @@ export class TenantService implements ITenantService {
       let rowVersion = request.rowVersion;
       if (hasCustomizationFields) {
         const refreshed = await this.getSettings(tenantId);
+        if (baselineSecuritySnapshot && refreshed) {
+          const refRecord = refreshed as unknown as Record<string, unknown>;
+          for (const secKey of TENANT_SECURITY_POLICY_KEYS) {
+            if (baselineSecuritySnapshot[secKey] !== refRecord[secKey]) {
+              throw new Error(
+                "Security policy settings changed concurrently; customization changes were saved. Reload and review security settings before retrying.",
+              );
+            }
+          }
+        }
         rowVersion = refreshed.rowVersion ?? rowVersion;
       }
       if (rowVersion !== undefined) {
