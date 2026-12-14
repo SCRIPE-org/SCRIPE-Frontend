@@ -125,9 +125,6 @@ export function resolveQueryUiState<TData = unknown, TError = unknown>(
   // Keep disabled queries in `idle-disabled` unless explicitly flagged `isScopeSwitching`,
   // while suppressing out-of-scope errors via `hasScopeMismatch` on `denied`.
   const isScopeSwitching = enabled ? hasScopeMismatch : Boolean(input.isScopeSwitching);
-  const isEmptyPayload = hasPayload
-    ? (input.isEmpty ?? defaultIsQueryPayloadEmpty)(input.data as TData)
-    : false;
   const { scopeKey } = input;
   // Suppress observer errors known to belong to another/transitioning scope regardless of precedence.
   const scopedError = hasScopeMismatch ? null : input.error;
@@ -185,26 +182,31 @@ export function resolveQueryUiState<TData = unknown, TError = unknown>(
     });
   }
 
-  if (isOffline) {
-    if (input.allowOfflineCache && hasPayload && !isPlaceholderData) {
-      return buildResolvedState<TData, TError>({
-        state: "offline-cache",
-        safeData: input.data,
-        error: scopedError,
-        hasStaleError: input.status === "error",
-        isEmpty: isEmptyPayload,
-        isFetching,
-        isStale: true,
-        isOffline: true,
-        scopeKey,
-      });
-    }
-
+  if (isOffline && (!input.allowOfflineCache || !hasPayload || isPlaceholderData)) {
     return buildResolvedState<TData, TError>({
       state: "error",
       safeData: undefined,
       error: scopedError,
       isFetching,
+      isOffline: true,
+      scopeKey,
+    });
+  }
+
+  // Evaluate payload emptiness only after all withholding gates confirm safe context/scope access.
+  const isEmptyPayload = hasPayload
+    ? (input.isEmpty ?? defaultIsQueryPayloadEmpty)(input.data as TData)
+    : false;
+
+  if (isOffline && hasPayload) {
+    return buildResolvedState<TData, TError>({
+      state: "offline-cache",
+      safeData: input.data,
+      error: scopedError,
+      hasStaleError: input.status === "error",
+      isEmpty: isEmptyPayload,
+      isFetching,
+      isStale: true,
       isOffline: true,
       scopeKey,
     });
