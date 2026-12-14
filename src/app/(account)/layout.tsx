@@ -333,14 +333,14 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
                     <div className="flex flex-col space-y-1">
                       {user ? (
                         <p className="text-sm font-semibold leading-none text-nx-ink truncate">
-                          {displayName || `@${user.username}`}
+                          {displayName || <bdi dir="ltr">{`@${user.username}`}</bdi>}
                         </p>
                       ) : (
                         <Skeleton shape="text" className="h-3.5 w-28" />
                       )}
                       {user?.username && (
                         <p className="text-xs leading-none text-nx-ink-3 font-mono truncate">
-                          @{user.username}
+                          <bdi dir="ltr">{`@${user.username}`}</bdi>
                         </p>
                       )}
                     </div>

@@ -218,7 +218,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
           render: (_val: unknown, admin: Admin) =>
             admin.email ? (
               <a href={`mailto:${admin.email}`} className="text-sm text-nx-accent hover:underline">
-                {admin.email}
+                <bdi dir="ltr">{admin.email}</bdi>
               </a>
             ) : (
               <span className="text-nx-ink-2">-</span>
