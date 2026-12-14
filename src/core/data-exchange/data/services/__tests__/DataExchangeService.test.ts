@@ -54,6 +54,23 @@ describe("DataExchangeService", () => {
       undefined,
       controller.signal,
     );
+
+    vi.mocked(apiService.get).mockResolvedValueOnce([]).mockResolvedValueOnce([]);
+    await service.listEntities(controller.signal, { includeQuotas: false });
+    expect(apiService.get).toHaveBeenNthCalledWith(
+      3,
+      `${DATA_EXCHANGE_ENDPOINTS.ENTITIES}?includeQuotas=false`,
+      undefined,
+      controller.signal,
+    );
+
+    await service.listEntities(controller.signal, { includeQuotas: true });
+    expect(apiService.get).toHaveBeenNthCalledWith(
+      4,
+      DATA_EXCHANGE_ENDPOINTS.ENTITIES,
+      undefined,
+      controller.signal,
+    );
   });
 
   it("builds template URL with defaults and multi-sheet entityKeys", async () => {
