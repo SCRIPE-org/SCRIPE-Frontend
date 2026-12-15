@@ -791,5 +791,26 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     expect(secureTokenService.getAccessToken()).toBe(VALID_INITIAL_JWT);
     expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(true);
     foreignLogoutBroadcast.mockRestore();
+
+    // 9. When the initiating tab already knows its non-null sessionInstanceId ("1.old") and origin storage
+    //    already holds a newer sibling session ("2.new"), app logout refuses to dispatch upstream /logout.
+    resetSessionRefreshCoordinator();
+    authBroadcast.setSessionInstanceId("1.old");
+    storageMap.set("scr_auth_session_instance", "2.new");
+    storageMap.set(
+      STORAGE_KEYS.APP_STORE,
+      JSON.stringify({ state: { isAuthenticated: true, user: { id: "u-1", tenantId: "t-1" } } }),
+    );
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    const supersededServiceLogout = vi.fn();
+    const supersededRepo = new AuthRepository({
+      refreshToken: vi.fn(),
+      logout: supersededServiceLogout,
+    } as unknown as IAuthService);
+    await supersededRepo.logout("app");
+    expect(supersededServiceLogout).not.toHaveBeenCalled();
+    expect(secureTokenService.getAccessToken()).toBe(VALID_INITIAL_JWT);
+    expect(storageMap.get("scr_auth_session_instance")).toBe("2.new");
+    authBroadcast.setSessionInstanceId(null);
   });
 });

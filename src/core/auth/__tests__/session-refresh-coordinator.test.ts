@@ -687,8 +687,8 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     resolveInFlightOld({ accessToken: "tok-old-5beta", value: "stale" });
     await expect(oldInFlight).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" });
 
-    // Initial origin hydration (null -> originId) for matching persisted principal does NOT count as a replacement login,
-    // whereas an actual instance transition ("5.b" -> "6.d") DOES advance sessionLoginGeneration.
+    // Initial origin hydration (null -> originId) adopts without incrementing sessionLoginGeneration,
+    // never overwrites an existing active instance ("5.b"), and explicit replacement ("6.d") advances sessionLoginGeneration.
     authBroadcast.setSessionInstanceId(null);
     useAppStore.setState({
       isAuthenticated: true,
@@ -706,6 +706,12 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
 
     window.localStorage.setItem("scr_auth_session_instance", "6.d");
     authBroadcast.syncInstanceIdFromOriginIfCompatible();
+    expect(authBroadcast.getSessionInstanceId()).toBe("5.b");
+    expect(coord.getSessionLoginGeneration()).toBe(loginGenBeforeHydration);
+
+    expect(authBroadcast.reconcileSessionInstanceId("6.d", { invalidateActiveFlights: true })).toBe(
+      true,
+    );
     expect(authBroadcast.getSessionInstanceId()).toBe("6.d");
     expect(coord.getSessionLoginGeneration()).toBe(loginGenBeforeHydration + 1);
 

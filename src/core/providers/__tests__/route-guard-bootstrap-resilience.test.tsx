@@ -13,6 +13,10 @@ const {
   mockForceLogout,
   mockBroadcastLogout,
   mockSyncInstance,
+  mockReadOriginInstance,
+  mockGetSessionInstance,
+  mockReconcileInstance,
+  mockSetSessionInstance,
   mockOnTokenRefreshedRef,
   mockOnLoginSuccessRef,
   mockQueryClear,
@@ -51,6 +55,10 @@ const {
     mockForceLogout: forceLogout,
     mockBroadcastLogout: vi.fn(),
     mockSyncInstance: vi.fn(),
+    mockReadOriginInstance: vi.fn<() => string | null>(() => null),
+    mockGetSessionInstance: vi.fn<() => string | null>(() => null),
+    mockReconcileInstance: vi.fn(() => true),
+    mockSetSessionInstance: vi.fn(),
     mockOnTokenRefreshedRef: { current: null as (() => void) | null },
     mockOnLoginSuccessRef: { current: null as ((scope?: unknown) => void) | null },
     mockQueryClear: vi.fn(),
@@ -97,9 +105,10 @@ vi.mock("@core/common/broadcast-auth", () => ({
     onLogout: () => () => {},
     broadcastLogout: mockBroadcastLogout,
     syncInstanceIdFromOriginIfCompatible: mockSyncInstance,
-    readOriginSessionInstanceId: () => null,
-    getSessionInstanceId: () => null,
-    setSessionInstanceId: () => {},
+    readOriginSessionInstanceId: mockReadOriginInstance,
+    getSessionInstanceId: mockGetSessionInstance,
+    reconcileSessionInstanceId: mockReconcileInstance,
+    setSessionInstanceId: mockSetSessionInstance,
   },
 }));
 vi.mock("@core/common/env-helper", () => ({ isDesktopMode: () => false }));
@@ -170,6 +179,9 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     sessionStorage.clear();
     mockPathname = "/crm/leads";
     mockHasToken.mockReturnValue(false);
+    mockReadOriginInstance.mockReturnValue(null);
+    mockGetSessionInstance.mockReturnValue(null);
+    mockReconcileInstance.mockReturnValue(true);
     mockAppState.user = null;
     mockAppState.tenantCode = null;
     mockAppState.isAuthenticated = true;
@@ -428,6 +440,9 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
       mockLogout.mockImplementationOnce(() => new Promise(() => {}));
       mockForceLogout.mockImplementationOnce(() => {
         mockHasToken.mockReturnValue(false);
+        mockReadOriginInstance.mockReturnValue(null);
+        mockGetSessionInstance.mockReturnValue(null);
+        mockReconcileInstance.mockReturnValue(true);
         mockAppState.isAuthenticated = false;
         mockAppState.user = null;
       });
@@ -510,6 +525,9 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
 
     // 3. Recovery Sign Out skips shared forceLogout / redirect if a sibling session writes app-storage during wait.
     mockHasToken.mockReturnValue(false);
+    mockReadOriginInstance.mockReturnValue(null);
+    mockGetSessionInstance.mockReturnValue(null);
+    mockReconcileInstance.mockReturnValue(true);
     mockAppState.user = { id: "user-b", username: "bob", tenantId: "tenant-1" };
     mockRefreshToken.mockRejectedValueOnce(
       new TransientSessionRefreshError("Gateway 503", { status: 503 }),
@@ -578,7 +596,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     });
     fireEvent.click(screen.getByTestId("session-recovery-signout"));
     await waitFor(() => expect(mockForceLogout).toHaveBeenCalled());
-    expect(mockSyncInstance).toHaveBeenCalledTimes(1);
+    expect(mockSyncInstance).toHaveBeenCalled();
     expect(mockQueryClear).toHaveBeenCalledTimes(1);
     expect(mockPush).toHaveBeenCalledWith(expect.stringContaining("/login"));
     expect(mockBroadcastLogout).not.toHaveBeenCalled();
@@ -614,5 +632,82 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     await waitFor(() => expect(screen.getByTestId("protected-session")).toBeInTheDocument());
     expect(mockForceLogout).not.toHaveBeenCalled();
     expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it("skips upstream logout on Recovery Sign Out when a sibling already installed a same-account or foreign session cookie", async () => {
+    // 1. Same-account sibling replacement ("1.old" -> "2.new") skips upstream /logout and preserves cookie.
+    mockAppState.user = { id: "user-b", username: "bob", tenantId: "tenant-1" };
+    mockGetSessionInstance.mockReturnValue("1.old");
+    mockReadOriginInstance.mockReturnValue("2.new");
+    mockRefreshToken.mockRejectedValueOnce(
+      new TransientSessionRefreshError("Gateway 503", { status: 503 }),
+    );
+    const { rerender } = render(
+      <RouteGuard>
+        <div data-testid="protected-session">Protected</div>
+      </RouteGuard>,
+    );
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+
+    mockRefreshToken.mockImplementationOnce(async () => {
+      mockHasToken.mockReturnValue(true);
+      return { kind: "ok", value: { defaultRedirectPath: "/overview" } };
+    });
+    mockGetCurrentPrincipal.mockResolvedValueOnce({
+      id: "user-b",
+      username: "bob",
+      tenantId: "tenant-1",
+    });
+    fireEvent.click(screen.getByTestId("session-recovery-signout"));
+    await waitFor(() =>
+      expect(mockReconcileInstance).toHaveBeenCalledWith("2.new", {
+        invalidateActiveFlights: true,
+      }),
+    );
+    await waitFor(() => expect(screen.getByTestId("protected-session")).toBeInTheDocument());
+    expect(mockLogout).not.toHaveBeenCalled();
+    expect(mockForceLogout).not.toHaveBeenCalled();
+    expect(mockBroadcastLogout).not.toHaveBeenCalled();
+    expect(mockPush).not.toHaveBeenCalled();
+
+    // 2. Foreign-account sibling replacement ("user-c" in app-storage) skips upstream /logout and leaves user-c storage intact.
+    vi.clearAllMocks();
+    mockHasToken.mockReturnValue(false);
+    mockGetSessionInstance.mockReturnValue(null);
+    mockReadOriginInstance.mockReturnValue("3.charlie");
+    mockAppState.isAuthenticated = true;
+    mockAppState.user = { id: "user-b", username: "bob", tenantId: "tenant-1" };
+    const charlieStorage = JSON.stringify({
+      state: { isAuthenticated: true, user: { id: "user-c", tenantId: "tenant-1" } },
+    });
+    localStorageMap.set("app-storage", charlieStorage);
+    mockRefreshToken.mockRejectedValueOnce(
+      new TransientSessionRefreshError("Gateway 503", { status: 503 }),
+    );
+    rerender(
+      <RouteGuard>
+        <div data-testid="protected-session">Protected</div>
+      </RouteGuard>,
+    );
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+
+    mockRefreshToken.mockImplementationOnce(async () => {
+      mockHasToken.mockReturnValue(true);
+      return { kind: "ok", value: { defaultRedirectPath: "/overview" } };
+    });
+    mockGetCurrentPrincipal.mockResolvedValueOnce({
+      id: "user-c",
+      username: "charlie",
+      tenantId: "tenant-1",
+    });
+    fireEvent.click(screen.getByTestId("session-recovery-signout"));
+    await waitFor(() => expect(mockQueryClear).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByTestId("protected-session")).toBeInTheDocument());
+    expect(mockLogout).not.toHaveBeenCalled();
+    expect(mockForceLogout).not.toHaveBeenCalled();
+    expect(mockBroadcastLogout).not.toHaveBeenCalled();
+    expect(localStorageMap.get("app-storage")).toBe(charlieStorage);
+    expect(sessionStorage.getItem("scr_active_principal_key")).toBe("admin:tenant-1:user-c");
+    expect(mockSetSessionInstance).toHaveBeenCalledWith("3.charlie");
   });
 });
