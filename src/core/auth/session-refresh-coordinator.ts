@@ -65,6 +65,25 @@ function readJwtClaim(
   return null;
 }
 
+const UUID_CLAIM_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function claimsDiffer(
+  jwtClaim: string | null,
+  baseline: string | null | undefined,
+  requireSameIdentifierSpace = false,
+): boolean {
+  if (!jwtClaim || !baseline) return false;
+  const trimmedBaseline = baseline.trim();
+  if (!trimmedBaseline) return false;
+  const claimIsUuid = UUID_CLAIM_RE.test(jwtClaim);
+  const baselineIsUuid = UUID_CLAIM_RE.test(trimmedBaseline);
+  // Backend AdminResponse ids are AES-GCM ciphertext while JWT claims carry raw GUIDs; skip cross-format comparison.
+  if (requireSameIdentifierSpace && claimIsUuid !== baselineIsUuid) return false;
+  return claimIsUuid && baselineIsUuid
+    ? jwtClaim.toLowerCase() !== trimmedBaseline.toLowerCase()
+    : jwtClaim !== trimmedBaseline;
+}
+
 /** Recorded outcome of the latest refresh attempt for downstream 401/DI guards. */
 export interface SessionRefreshOutcomeSnapshot {
   readonly kind: "ok" | "transient" | "terminal_revoked";
@@ -189,7 +208,7 @@ function createSessionRevokedError(): Error & { status: number; code: string } {
   return err;
 }
 
-function createSessionSupersededError(): Error & {
+export function createSessionSupersededError(): Error & {
   status: number;
   code: string;
   isSupersededAuthFlight: boolean;
@@ -320,8 +339,10 @@ async function waitForPendingCrossTabBroadcast(
 }
 
 /**
- * Coordinates a refresh cycle across in-tab callers and same-origin tabs so at most
- * one network refresh runs per rotation epoch under strict zero-grace rules.
+ * Coordinates a refresh cycle across in-tab callers and same-origin tabs via
+ * Web Locks / localStorage lease mutual exclusion and bounded broadcast grace so
+ * concurrent tabs normally adopt a sibling rotation while preserving liveness if
+ * a sibling tab stalls or drops its broadcast.
  */
 export async function coordinateSessionRefresh<TResult>(
   deps: CoordinateRefreshDeps<TResult>,
@@ -439,9 +460,10 @@ export async function coordinateSessionRefresh<TResult>(
       const nextTid = readJwtClaim(nextClaims, JWT_TID_CLAIMS);
       const prevTid = readJwtClaim(prevClaims, JWT_TID_CLAIMS);
       if (
-        (nextSub && prevSub && nextSub !== prevSub) ||
-        (nextTid && prevTid && nextTid !== prevTid) ||
-        (nextTid && deps.scope?.tenantId && nextTid !== deps.scope.tenantId)
+        claimsDiffer(nextSub, prevSub) ||
+        claimsDiffer(nextSub, deps.scope?.principalId, true) ||
+        claimsDiffer(nextTid, prevTid) ||
+        claimsDiffer(nextTid, deps.scope?.tenantId, true)
       ) {
         throw createSessionSupersededError();
       }
@@ -510,6 +532,11 @@ export function recordRefreshFailure(
   classification: AuthFailureClassification,
   error: unknown,
 ): void {
+  if (classification.kind === "terminal_revoked") {
+    lastCoordinatedRefreshToken = null;
+    lastCoordinatedRefreshScope = undefined;
+    lastBroadcastToken = null;
+  }
   lastOutcome = { kind: classification.kind, classification, error, timestamp: Date.now() };
 }
 

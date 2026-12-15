@@ -56,6 +56,7 @@ import {
 } from "@core/auth/auth-failure-classifier";
 import {
   coordinateSessionRefresh,
+  createSessionSupersededError,
   getLastRefreshOutcome,
   getSessionAuthGeneration,
   isSupersededAuthFlightError,
@@ -342,6 +343,7 @@ export class AuthRepository implements IAuthRepository {
    * session storage so users are not falsely logged out.
    */
   async refreshToken(): Promise<Result<LoginResponse, Error>> {
+    let adoptedTokenUnderVerification: string | null = null;
     try {
       authBroadcast.syncInstanceIdFromOriginIfCompatible?.();
       const appState = useAppStore.getState();
@@ -403,9 +405,30 @@ export class AuthRepository implements IAuthRepository {
             requireMfaEnrollment = jwtRequireMfa;
           }
           if (typeof this.service.getCurrentPrincipal === "function") {
-            const authoritativeProfile = await this.service.getCurrentPrincipal<
-              UserProfileJson & { requireMfaEnrollment?: boolean }
-            >();
+            const genBeforePolicyFetch = getSessionAuthGeneration();
+            adoptedTokenUnderVerification = coordinated.accessToken;
+            let authoritativeProfile:
+              | (UserProfileJson & { requireMfaEnrollment?: boolean })
+              | undefined;
+            try {
+              authoritativeProfile = await this.service.getCurrentPrincipal<
+                UserProfileJson & { requireMfaEnrollment?: boolean }
+              >({
+                skipAuthRefresh: true,
+                accessToken: coordinated.accessToken,
+              });
+            } catch (policyError) {
+              if (getSessionAuthGeneration() !== genBeforePolicyFetch) {
+                adoptedTokenUnderVerification = null;
+                throw createSessionSupersededError();
+              }
+              throw policyError;
+            }
+            if (getSessionAuthGeneration() !== genBeforePolicyFetch) {
+              adoptedTokenUnderVerification = null;
+              throw createSessionSupersededError();
+            }
+            adoptedTokenUnderVerification = null;
             if (typeof authoritativeProfile?.mustChangePassword === "boolean") {
               mustChangePassword = authoritativeProfile.mustChangePassword;
             }
@@ -456,6 +479,12 @@ export class AuthRepository implements IAuthRepository {
       }
 
       this.nonDestructiveRefreshCleanupQueue = [];
+      if (
+        adoptedTokenUnderVerification !== null &&
+        secureTokenService.getAccessToken() === adoptedTokenUnderVerification
+      ) {
+        secureTokenService.clearTokens();
+      }
       if (!secureTokenService.hasToken()) {
         clearAllLocalStorage();
       }

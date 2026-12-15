@@ -93,7 +93,20 @@ export class AuthService implements IAuthService {
     return LoginResponseModel.fromJson(json);
   }
 
-  async getCurrentPrincipal<T>(): Promise<T> {
+  async getCurrentPrincipal<T>(options?: {
+    skipAuthRefresh?: boolean;
+    accessToken?: string;
+  }): Promise<T> {
+    if (options?.skipAuthRefresh && typeof this.api.getPublic === "function") {
+      const token = options.accessToken ?? secureTokenService.getAccessToken();
+      const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
+      return this.api.getPublic<T>(
+        AUTH_CORE_ENDPOINTS.PRINCIPAL,
+        undefined,
+        undefined,
+        headers ? { headers } : undefined,
+      );
+    }
     return this.api.get<T>(AUTH_CORE_ENDPOINTS.PRINCIPAL);
   }
 
