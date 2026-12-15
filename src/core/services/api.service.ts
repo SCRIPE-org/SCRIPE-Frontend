@@ -330,11 +330,18 @@ export class ApiService implements IApiService {
         if (error.response?.status === 401 && !originalRequest._retry) {
           originalRequest._retry = true;
 
+          const hasPrincipalBeenReplaced = (
+            expectedPrincipal: string | null | undefined,
+          ): boolean => {
+            if (expectedPrincipal == null) return false;
+            const currentPrincipal = getActivePrincipalKey();
+            return currentPrincipal !== null && currentPrincipal !== expectedPrincipal;
+          };
+
           const hasSessionChanged = (): boolean =>
             (originalRequest._authSessionGen !== undefined &&
               getSessionAuthGeneration() !== originalRequest._authSessionGen) ||
-            (originalRequest._authPrincipalKey != null &&
-              getActivePrincipalKey() !== originalRequest._authPrincipalKey);
+            hasPrincipalBeenReplaced(originalRequest._authPrincipalKey);
 
           if (hasSessionChanged()) {
             appLogger.auth(
@@ -390,7 +397,7 @@ export class ApiService implements IApiService {
           const didRefreshSessionChange = (): boolean =>
             hasSessionChanged() ||
             getSessionAuthGeneration() !== refreshStartGen ||
-            (refreshStartPrincipal != null && getActivePrincipalKey() !== refreshStartPrincipal);
+            hasPrincipalBeenReplaced(refreshStartPrincipal);
 
           try {
             this.refreshPromise = this.refreshHandler();
@@ -676,7 +683,7 @@ export class ApiService implements IApiService {
     this.axiosPublic.interceptors.request.use((config: InternalAxiosRequestConfig) => {
       config.withCredentials = this.resolveRequestWithCredentials(config.url);
       if (
-        config.timeout === undefined &&
+        (!config.timeout || config.timeout <= 0) &&
         /\/auth\/(?:admin|user)\/refresh(?:\?|$)/i.test(config.url ?? "")
       ) {
         config.timeout = 15_000;
@@ -973,7 +980,7 @@ export class ApiService implements IApiService {
 
         if (this.isRetryableError(error) && attempt < retries) {
           ensureInitiatingSessionActive();
-          const delay = this.getRetryDelay(attempt);
+          const delay = Math.max(this.getRetryDelay(attempt), parseRetryAfterMs(error) ?? 0);
           appLogger.warn(
             `Request failed, retrying in ${Math.round(delay)}ms (attempt ${attempt + 1}/${retries})`,
           );

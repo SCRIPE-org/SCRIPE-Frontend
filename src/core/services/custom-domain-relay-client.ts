@@ -4,7 +4,10 @@ import { appLogger } from "@core/common/logger";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useSudoStore } from "@core/store/useSudoStore";
-import { TransientSessionRefreshError } from "@core/auth/auth-failure-classifier";
+import {
+  parseRetryAfterMs,
+  TransientSessionRefreshError,
+} from "@core/auth/auth-failure-classifier";
 
 const DEFAULT_RELAY_REFRESH_TIMEOUT_MS = 12_000;
 const DEFAULT_RELAY_REQUEST_TIMEOUT_MS = 15_000;
@@ -186,10 +189,6 @@ export async function postCustomDomainSessionRelay<T>(
     headers["X-Sudo-Token"] = effectiveSudo;
   }
 
-  if (relayEndpoint === "/api/auth/session/establish") {
-    abortPendingRelayLogouts();
-  }
-
   const timeoutMs =
     options.timeoutMs ??
     (relayEndpoint === "/api/auth/session/refresh"
@@ -217,6 +216,7 @@ export async function postCustomDomainSessionRelay<T>(
   }
 
   let response: Response;
+  let text: string;
   try {
     response = await fetch(relayEndpoint, {
       method: "POST",
@@ -225,6 +225,7 @@ export async function postCustomDomainSessionRelay<T>(
       body: JSON.stringify(body),
       signal: controller.signal,
     });
+    text = await response.text();
   } catch (error) {
     if (didTimeout || (externalSignal?.aborted && relayEndpoint === "/api/auth/session/refresh")) {
       throw new TransientSessionRefreshError("Session relay request timed out", {
@@ -240,8 +241,6 @@ export async function postCustomDomainSessionRelay<T>(
       activeLogoutRelayControllers.delete(controller);
     }
   }
-
-  const text = await response.text();
   let parsed: unknown = {};
   if (text) {
     try {
@@ -292,15 +291,33 @@ export async function postCustomDomainSessionRelay<T>(
     };
     err.status = response.status;
     err.details = parsed;
-    const retryAfter = response.headers.get("retry-after");
-    if (retryAfter) {
-      const seconds = Number(retryAfter);
-      if (Number.isFinite(seconds) && seconds >= 0) {
-        err.retryAfterMs = Math.min(seconds * 1000, 120_000);
-      }
+    const retryAfterHeader = response.headers.get("retry-after");
+    const retryAfterMs = parseRetryAfterMs({
+      ...(retryAfterHeader ? { retryAfter: retryAfterHeader } : {}),
+      details: parsed,
+    });
+    if (retryAfterMs !== null) {
+      err.retryAfterMs = retryAfterMs;
     }
     throw err;
   }
 
-  return unwrapRelayPayload<T>(parsed);
+  const unwrapped = unwrapRelayPayload<T>(parsed);
+  if (relayEndpoint === "/api/auth/session/establish" && !AUTHENTICATED_ESTABLISH_MODES.has(mode)) {
+    const payloadObj =
+      unwrapped && typeof unwrapped === "object" && !Array.isArray(unwrapped)
+        ? (unwrapped as Record<string, unknown>)
+        : null;
+    const isPendingContinuation =
+      Boolean(payloadObj?.requires2FA) ||
+      Boolean(payloadObj?.requiresWorkspaceSelection) ||
+      (mode === "qr-status" && payloadObj?.status !== "approved");
+    const hasAccessToken =
+      typeof payloadObj?.accessToken === "string" && payloadObj.accessToken.trim().length > 0;
+    if (hasAccessToken && !isPendingContinuation) {
+      abortPendingRelayLogouts();
+    }
+  }
+
+  return unwrapped;
 }
