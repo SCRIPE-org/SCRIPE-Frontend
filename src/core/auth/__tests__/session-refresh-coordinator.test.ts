@@ -644,8 +644,50 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     });
     expect(logoutObserved).toHaveBeenCalledTimes(1);
     unsubLogout();
-    authBroadcast.setSessionInstanceId(null);
 
+    // Concurrent equal-sequence instances converge deterministically on higher lexical ID ("5.beta" > "5.alpha").
+    authBroadcast.setSessionInstanceId("5.alpha");
+    expect(authBroadcast.reconcileSessionInstanceId("5.beta")).toBe(true);
+    expect(authBroadcast.getSessionInstanceId()).toBe("5.beta");
+    expect(authBroadcast.reconcileSessionInstanceId("5.alpha")).toBe(false);
+    expect(authBroadcast.getSessionInstanceId()).toBe("5.beta");
+
+    // Reconciling a different login instance invalidates an in-flight old refresh as SESSION_SUPERSEDED,
+    // whereas same-instance TOKEN_REFRESHED preserves active refreshes.
+    let resolveInFlightOld!: (v: { accessToken: string; value: string }) => void;
+    const oldInFlight = coord.coordinateSessionRefresh({
+      scope: { tenantId: "t-1", principalId: "u-1", sessionInstanceId: "5.beta" },
+      executeRefresh: () =>
+        new Promise<{ accessToken: string; value: string }>((r) => (resolveInFlightOld = r)),
+    });
+    await vi.waitFor(() => expect(resolveInFlightOld).toBeTypeOf("function"));
+
+    // Same-instance TOKEN_REFRESHED must NOT invalidate current flight.
+    handleMsg({
+      type: "TOKEN_REFRESHED",
+      accessToken: "tok-same-inst",
+      scope: {
+        origin: window.location.origin,
+        tenantId: "t-1",
+        principalId: "u-1",
+        sessionInstanceId: "5.beta",
+      },
+    });
+    // Newer LOGIN_SUCCESS instance ("6.gamma") MUST invalidate the in-flight "5.beta" refresh.
+    handleMsg({
+      type: "LOGIN_SUCCESS",
+      scope: {
+        origin: window.location.origin,
+        tenantId: "t-1",
+        principalId: "u-1",
+        principalUsername: "alice",
+        sessionInstanceId: "6.gamma",
+      },
+    });
+    resolveInFlightOld({ accessToken: "tok-old-5beta", value: "stale" });
+    await expect(oldInFlight).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" });
+
+    authBroadcast.setSessionInstanceId(null);
     coord.resetSessionRefreshCoordinator();
   });
 });

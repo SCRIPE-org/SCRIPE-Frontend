@@ -547,4 +547,65 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
       vi.useRealTimers();
     }
   });
+
+  it("completes forceLogout when AuthRepository.logout resets coordinator generation without a successor, and skips cleanup when recordRefreshSuccess runs", async () => {
+    const coord = await import("@core/auth/session-refresh-coordinator");
+    coord.resetSessionRefreshCoordinator();
+    mockAppState.user = { id: "user-b", username: "bob", tenantId: "tenant-1" };
+    mockRefreshToken.mockRejectedValueOnce(
+      new TransientSessionRefreshError("Gateway 503", { status: 503 }),
+    );
+    const { rerender } = render(
+      <RouteGuard>
+        <div data-testid="protected-session">Protected</div>
+      </RouteGuard>,
+    );
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+
+    // 1. Real resetSessionRefreshCoordinator() inside AuthRepository.logout must NOT look like a successor.
+    mockLogout.mockImplementationOnce(async () => {
+      coord.resetSessionRefreshCoordinator();
+    });
+    mockForceLogout.mockImplementationOnce(() => {
+      mockAppState.isAuthenticated = false;
+      mockAppState.user = null;
+    });
+    fireEvent.click(screen.getByTestId("session-recovery-signout"));
+    await waitFor(() => expect(mockForceLogout).toHaveBeenCalled());
+    expect(mockQueryClear).toHaveBeenCalledTimes(1);
+    expect(mockPush).toHaveBeenCalledWith(expect.stringContaining("/login"));
+    expect(mockBroadcastLogout).not.toHaveBeenCalled();
+
+    // 2. Genuine recordRefreshSuccess() (replacement login generation) during logout DOES preserve successor.
+    vi.clearAllMocks();
+    mockAppState.isAuthenticated = true;
+    mockAppState.user = { id: "user-b", username: "bob", tenantId: "tenant-1" };
+    mockRefreshToken.mockRejectedValueOnce(
+      new TransientSessionRefreshError("Gateway 503", { status: 503 }),
+    );
+    rerender(
+      <RouteGuard>
+        <div data-testid="protected-session">Protected</div>
+      </RouteGuard>,
+    );
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+
+    mockLogout.mockImplementationOnce(async () => {
+      coord.recordRefreshSuccess();
+    });
+    mockRefreshToken.mockImplementationOnce(async () => {
+      mockHasToken.mockReturnValue(true);
+      return { kind: "ok", value: { defaultRedirectPath: "/overview" } };
+    });
+    mockGetCurrentPrincipal.mockResolvedValueOnce({
+      id: "user-b",
+      username: "bob",
+      tenantId: "tenant-1",
+    });
+    fireEvent.click(screen.getByTestId("session-recovery-signout"));
+    await waitFor(() => expect(mockLogout).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByTestId("protected-session")).toBeInTheDocument());
+    expect(mockForceLogout).not.toHaveBeenCalled();
+    expect(mockPush).not.toHaveBeenCalled();
+  });
 });

@@ -478,14 +478,29 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(true);
 
     // 5. Custom-domain relay bounds header/body streaming, parses HTTP-date Retry-After,
-    //    only aborts pending logout on completed login establishment, and ApiService honors Retry-After + null-cleared terminal logout.
+    //    serializes login establish behind pending logout without canceling logout, and keeps revoke-other-sessions independent.
     const { postCustomDomainSessionRelay } =
       await import("@core/services/custom-domain-relay-client");
+    const callOrder: string[] = [];
+    let resolveLogoutFetch!: (res: Response) => void;
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
       const url = String(input);
       const signal = init?.signal;
+      if (url === "/api/auth/session/logout") {
+        callOrder.push("logout:start");
+        return new Promise<Response>((resolve, reject) => {
+          resolveLogoutFetch = (res) => {
+            callOrder.push("logout:settled");
+            resolve(res);
+          };
+          signal?.addEventListener("abort", () => {
+            reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+          });
+        });
+      }
       if (url === "/api/auth/session/establish") {
         const parsedBody = init?.body ? (JSON.parse(String(init.body)) as { mode?: string }) : {};
+        callOrder.push(`establish:${parsedBody.mode ?? "unknown"}`);
         if (parsedBody.mode === "admin-login-pending-2fa") {
           return Promise.resolve(
             new Response(
@@ -552,20 +567,34 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       logoutSignal = logoutCall?.[1]?.signal ?? undefined;
       expect(logoutSignal).toBeDefined();
     });
-    // Authenticated profile mode & pending 2FA challenge must NOT abort pending logout.
+    // Authenticated profile mode runs independently without waiting on or aborting pending logout.
     await postCustomDomainSessionRelay("/api/auth/session/establish", {
       mode: "revoke-other-sessions",
     });
     expect(logoutSignal?.aborted).toBe(false);
-    await postCustomDomainSessionRelay("/api/auth/session/establish", {
-      mode: "admin-login-pending-2fa",
+    expect(callOrder).toEqual(["logout:start", "establish:revoke-other-sessions"]);
+
+    // Login establish serializes cleanly until pending logout settles (zero cookie clobbering, zero aborted revocation).
+    let establishCompleted = false;
+    const establishFlight = postCustomDomainSessionRelay("/api/auth/session/establish", {
+      mode: "admin-login",
+    }).then(() => {
+      establishCompleted = true;
     });
+    await new Promise((r) => setTimeout(r, 15));
+    expect(establishCompleted).toBe(false);
     expect(logoutSignal?.aborted).toBe(false);
 
-    // Completed login with issued accessToken aborts stalled logout relay.
-    await postCustomDomainSessionRelay("/api/auth/session/establish", { mode: "admin-login" });
-    expect(logoutSignal?.aborted).toBe(true);
-    await expect(pendingLogoutRelay).rejects.toThrow();
+    resolveLogoutFetch(new Response(JSON.stringify({ success: true }), { status: 200 }));
+    await pendingLogoutRelay;
+    await establishFlight;
+    expect(logoutSignal?.aborted).toBe(false);
+    expect(callOrder).toEqual([
+      "logout:start",
+      "establish:revoke-other-sessions",
+      "logout:settled",
+      "establish:admin-login",
+    ]);
     fetchSpy.mockRestore();
 
     // 6. Terminal refresh clearing activePrincipalKey to null must still run handleUnauthorized,
@@ -682,5 +711,37 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     } finally {
       vi.useRealTimers();
     }
+
+    // 7. AuthRepository.clearSessionOnLoginMount invalidates older in-flight API requests so null-principal does not admit stale 401 refresh.
+    resetSessionRefreshCoordinator();
+    setActivePrincipalKey("admin:t-1:u-1");
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    const staleMountApi = new ApiService("/api");
+    const staleMountRefresh = vi.fn(async () => VALID_ROTATED_JWT);
+    staleMountApi.setRefreshHandler(staleMountRefresh);
+    const staleMountInst = (staleMountApi as unknown as { axiosInstance: AxiosInstance })
+      .axiosInstance;
+    let trigger401Response!: () => void;
+    staleMountInst.defaults.adapter = (cfg) =>
+      new Promise((_resolve, reject) => {
+        trigger401Response = () =>
+          reject(
+            new AxiosError("Unauthorized", "ERR_BAD_REQUEST", cfg as never, undefined, {
+              status: 401,
+              statusText: "Unauthorized",
+              headers: {},
+              config: cfg as never,
+              data: {},
+            }),
+          );
+      });
+    const staleCall = staleMountApi.get("/v1/stale-before-login-mount");
+    await vi.waitFor(() => expect(trigger401Response).toBeTypeOf("function"));
+
+    const mountRepo = new AuthRepository(makeAuthService(vi.fn()));
+    mountRepo.clearSessionOnLoginMount();
+    trigger401Response();
+    await expect(staleCall).rejects.toBeDefined();
+    expect(staleMountRefresh).not.toHaveBeenCalled();
   });
 });
