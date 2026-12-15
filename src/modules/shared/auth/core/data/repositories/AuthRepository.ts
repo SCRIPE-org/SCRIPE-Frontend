@@ -236,6 +236,16 @@ export class AuthRepository implements IAuthRepository {
     authBroadcast.syncInstanceIdFromOriginIfCompatible?.();
     const logoutStartGeneration = getSessionAuthGeneration();
     const originInstanceAtStart = authBroadcast.readOriginSessionInstanceId?.() ?? null;
+    const activeSessionInstanceId = authBroadcast.getSessionInstanceId?.() ?? null;
+    if (
+      logoutScope === "app" &&
+      originInstanceAtStart !== null &&
+      activeSessionInstanceId !== null &&
+      originInstanceAtStart !== activeSessionInstanceId
+    ) {
+      // Another same-origin tab already replaced the browser's shared cookie slot; do not revoke it upstream.
+      return;
+    }
     const appState = useAppStore.getState();
     const scope = {
       origin: typeof window !== "undefined" ? window.location.origin : undefined,
@@ -294,6 +304,7 @@ export class AuthRepository implements IAuthRepository {
    */
   async refreshToken(): Promise<Result<LoginResponse, Error>> {
     try {
+      authBroadcast.syncInstanceIdFromOriginIfCompatible?.();
       const appState = useAppStore.getState();
       const coordinated = await coordinateSessionRefresh({
         scope: {

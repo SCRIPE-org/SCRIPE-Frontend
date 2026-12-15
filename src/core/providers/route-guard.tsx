@@ -56,6 +56,7 @@ import {
 import { secureTokenService } from "@core/common/secure-token-service";
 import {
   detectPrincipalDivergence,
+  formatActivePrincipalKey,
   getActivePrincipalKey,
   readPersistedAppPrincipalKey,
   setActivePrincipalKey,
@@ -651,28 +652,8 @@ export function RouteGuard({ children }: RouteGuardProps) {
     hasRedirected.current = false;
   }, [normalizedPath, contextKey]);
 
-  // Cross-tab token refresh, login isolation, and in-memory token store coordination
-  useEffect(() => {
-    const handlePrincipalDivergence = (incomingScope?: AuthBroadcastScope) => {
-      const { diverged, persistedKey } = detectPrincipalDivergence({
-        storeUser: useAppStore.getState().user,
-        incoming: incomingScope,
-      });
-      if (!diverged) {
-        const latestInstanceId =
-          incomingScope?.sessionInstanceId ?? authBroadcast.readOriginSessionInstanceId?.() ?? null;
-        if (latestInstanceId) {
-          authBroadcast.reconcileSessionInstanceId?.(latestInstanceId, {
-            invalidateActiveFlights: Boolean(incomingScope?.sessionInstanceId),
-          });
-        }
-        if (incomingScope?.sessionInstanceId && hasTransientFailureRef.current) {
-          setTransientSessionFailure(null);
-          setCheckTrigger((prev) => prev + 1);
-        }
-        return;
-      }
-
+  const synchronizeDivergedSession = useCallback(
+    (persistedKey: string | null, incomingScope?: AuthBroadcastScope) => {
       appLogger.warn("[RouteGuard] Cross-tab principal divergence detected — re-synchronizing tab");
       setPendingPrincipalVerification(false);
       setTransientSessionFailure(null);
@@ -698,6 +679,35 @@ export function RouteGuard({ children }: RouteGuardProps) {
         forceLogout();
       }
       setCheckTrigger((prev) => prev + 1);
+    },
+    [setPendingPrincipalVerification, setTransientSessionFailure, setCheckTrigger],
+  );
+
+  // Cross-tab token refresh, login isolation, and in-memory token store coordination
+  useEffect(() => {
+    authBroadcast.syncInstanceIdFromOriginIfCompatible?.();
+
+    const handlePrincipalDivergence = (incomingScope?: AuthBroadcastScope) => {
+      const { diverged, persistedKey } = detectPrincipalDivergence({
+        storeUser: useAppStore.getState().user,
+        incoming: incomingScope,
+      });
+      if (!diverged) {
+        const latestInstanceId =
+          incomingScope?.sessionInstanceId ?? authBroadcast.readOriginSessionInstanceId?.() ?? null;
+        if (latestInstanceId) {
+          authBroadcast.reconcileSessionInstanceId?.(latestInstanceId, {
+            invalidateActiveFlights: Boolean(incomingScope?.sessionInstanceId),
+          });
+        }
+        if (incomingScope?.sessionInstanceId && hasTransientFailureRef.current) {
+          setTransientSessionFailure(null);
+          setCheckTrigger((prev) => prev + 1);
+        }
+        return;
+      }
+
+      synchronizeDivergedSession(persistedKey, incomingScope);
     };
 
     const unsubTokenRefresh =
@@ -770,7 +780,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
         document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
       }
     };
-  }, []);
+  }, [synchronizeDivergedSession]);
 
   const tokenExpired =
     isMounted &&
@@ -1164,7 +1174,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
     // Keep protected routes gated behind the loading shell until local logout cleanup finishes.
     setIsSigningOut(true);
 
-    // Hydrate matching origin session instance before snapshotting ownership fields for Sign Out.
+    // Only perform initial null -> originId hydration; never overwrite an existing tab session instance.
     authBroadcast.syncInstanceIdFromOriginIfCompatible?.();
     const appState = useAppStore.getState();
     const capturedScopeKey = latestTargetRef.current.sessionRecoveryScopeKey;
@@ -1172,6 +1182,54 @@ export function RouteGuard({ children }: RouteGuardProps) {
     const capturedPersistedPrincipal = readPersistedAppPrincipalKey();
     const capturedSessionInstanceId = authBroadcast.getSessionInstanceId?.() ?? null;
     const capturedOriginInstanceId = authBroadcast.readOriginSessionInstanceId?.() ?? null;
+
+    // Fence BEFORE dispatching upstream /logout if a sibling tab currently holds a live session cookie.
+    const { diverged: preSignOutDiverged, persistedKey: preSignOutPersistedKey } =
+      detectPrincipalDivergence({ storeUser: appState.user });
+    const tabOwnerKey =
+      getActivePrincipalKey() ??
+      (appState.user?.id
+        ? formatActivePrincipalKey({
+            principalType: "admin",
+            tenantId: appState.user.tenantId ?? null,
+            principalId: String(appState.user.id),
+          })
+        : null);
+    const foreignPersistedPrincipal = Boolean(
+      capturedPersistedPrincipal && tabOwnerKey && capturedPersistedPrincipal !== tabOwnerKey,
+    );
+    const siblingActivePrincipal =
+      (preSignOutDiverged && preSignOutPersistedKey !== null) || foreignPersistedPrincipal;
+    const preSignOutInstanceSuperseded = Boolean(
+      capturedOriginInstanceId !== null &&
+      capturedSessionInstanceId !== null &&
+      capturedOriginInstanceId !== capturedSessionInstanceId,
+    );
+
+    if (siblingActivePrincipal) {
+      setIsSigningOut(false);
+      hasRedirected.current = false;
+      synchronizeDivergedSession(
+        preSignOutPersistedKey ?? capturedPersistedPrincipal,
+        capturedOriginInstanceId ? { sessionInstanceId: capturedOriginInstanceId } : undefined,
+      );
+      return;
+    }
+
+    if (preSignOutInstanceSuperseded) {
+      if (capturedOriginInstanceId) {
+        authBroadcast.reconcileSessionInstanceId?.(capturedOriginInstanceId, {
+          invalidateActiveFlights: true,
+        });
+      }
+      setTransientSessionFailure(null);
+      setPendingPrincipalVerification(true);
+      setIsSigningOut(false);
+      hasRedirected.current = false;
+      setCheckTrigger((prev) => prev + 1);
+      return;
+    }
+
     const scopedLogoutScope: AuthBroadcastScope = {
       origin: typeof window !== "undefined" ? window.location.origin : undefined,
       tenantId: appState.user?.tenantId ?? null,
@@ -1219,7 +1277,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
         router.push(buildLoginRedirectUrl(latestTargetRef.current.normalizedPath));
       }
     }
-  }, [authRepository, queryClient, router]);
+  }, [authRepository, queryClient, router, synchronizeDivergedSession]);
 
   useEffect(() => {
     if (!hasTransientFailure || typeof window === "undefined") {

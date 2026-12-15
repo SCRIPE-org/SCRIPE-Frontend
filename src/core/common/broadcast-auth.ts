@@ -467,14 +467,15 @@ class AuthBroadcastService {
   }
 
   syncInstanceIdFromOriginIfCompatible(): void {
+    // Only perform initial null -> originId hydration; never overwrite an existing tab session instance.
+    if (this.activeSessionInstanceId !== null) return;
     const originInstanceId = this.readOriginSessionInstanceId();
-    if (!originInstanceId || originInstanceId === this.activeSessionInstanceId) return;
+    if (!originInstanceId) return;
     const currentPrincipal = this.getCurrentPrincipalKeyFromState();
     const persistedPrincipal = readPersistedAppPrincipalKey();
     if (currentPrincipal && persistedPrincipal && currentPrincipal === persistedPrincipal) {
-      // Initial null -> originId adoption is local hydration, not a replacement sign-in.
       this.reconcileSessionInstanceId(originInstanceId, {
-        invalidateActiveFlights: Boolean(this.activeSessionInstanceId),
+        invalidateActiveFlights: false,
       });
     }
   }
