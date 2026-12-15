@@ -135,6 +135,7 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
+      this.supersededAtGeneration = null;
       authBroadcast.rotateSessionInstanceId?.();
       recordRefreshSuccess();
       secureTokenService.setAccessToken(responseModel.accessToken);
@@ -208,6 +209,7 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
+      this.supersededAtGeneration = null;
       authBroadcast.rotateSessionInstanceId?.();
       recordRefreshSuccess();
       secureTokenService.setAccessToken(responseModel.accessToken);
@@ -299,8 +301,8 @@ export class AuthRepository implements IAuthRepository {
           principalType: "admin",
           sessionInstanceId: authBroadcast.getSessionInstanceId?.() ?? null,
         },
-        executeRefresh: async () => {
-          const responseModel = await this.service.refreshToken();
+        executeRefresh: async (signal) => {
+          const responseModel = await this.service.refreshToken(signal);
           if (!responseModel.isSuccessful || !responseModel.accessToken) {
             const rejected = new Error("Refresh failed") as Error & {
               isTerminalAuthFailure?: boolean;
@@ -403,7 +405,8 @@ export class AuthRepository implements IAuthRepository {
       this.supersededAtGeneration === getSessionAuthGeneration() &&
       getLastRefreshOutcome()?.kind !== "terminal_revoked"
     ) {
-      // Adapter fallback runs on any Result.err(); ignore SESSION_SUPERSEDED so a replacement login survives.
+      // Adapter fallback runs on any Result.err(); suppress one-shot SESSION_SUPERSEDED cleanup so a replacement login survives.
+      this.supersededAtGeneration = null;
       return;
     }
     this.supersededAtGeneration = null;
@@ -599,6 +602,7 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
+      this.supersededAtGeneration = null;
       authBroadcast.rotateSessionInstanceId?.();
       recordRefreshSuccess();
       secureTokenService.setAccessToken(responseModel.accessToken);

@@ -711,6 +711,16 @@ export class ApiService implements IApiService {
       },
       async (error: AxiosError) => {
         if (axios.isCancel(error) || error.config?.signal?.aborted) {
+          if (
+            error.config?.signal?.aborted &&
+            /\/auth\/(?:admin|user)\/refresh(?:\?|$)/i.test(error.config?.url ?? "")
+          ) {
+            const reason = (error.config.signal as { reason?: unknown }).reason;
+            if (reason instanceof Error) {
+              return Promise.reject(reason);
+            }
+            return Promise.reject(toTransientAuthRefreshError(error));
+          }
           return Promise.reject(error);
         }
 

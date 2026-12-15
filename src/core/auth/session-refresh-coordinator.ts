@@ -13,6 +13,7 @@ import {
 } from "@core/common/broadcast-auth";
 import { appLogger } from "@core/common/logger";
 import { secureTokenService } from "@core/common/secure-token-service";
+import { registerSessionCleanupCallback } from "@core/common/session-cleanup-registry";
 import type { AuthFailureClassification } from "./auth-failure-classifier";
 import {
   acquireExclusiveRefreshLock,
@@ -448,4 +449,13 @@ export function resetSessionRefreshCoordinator(): void {
   unsubLogoutListener?.();
   unsubLogoutListener = null;
   clearRefreshLockAndEpochStorage(tabInstanceId);
+}
+
+if (typeof registerSessionCleanupCallback === "function") {
+  // Clear cached adoption tokens on store/storage cleanup without bumping sessionGeneration mid-401 or unsubscribing logout listeners.
+  registerSessionCleanupCallback(() => {
+    lastBroadcastToken = null;
+    lastCoordinatedRefreshToken = null;
+    lastCoordinatedRefreshScope = undefined;
+  });
 }

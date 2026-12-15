@@ -82,10 +82,14 @@ export class AuthService implements IAuthService {
    * Refresh — reads same-site httpOnly cookie directly, or relays via first-party
    * `__Host-scripe_refresh_token` on verified external custom domains.
    */
-  async refreshToken(): Promise<LoginResponseModel> {
+  async refreshToken(signal?: AbortSignal): Promise<LoginResponseModel> {
     const json = isExternalCustomDomain()
-      ? await postCustomDomainSessionRelay<LoginResponseJson>("/api/auth/session/refresh", {})
-      : await this.api.postPublic<LoginResponseJson>(AUTH_CORE_ENDPOINTS.REFRESH, {});
+      ? await postCustomDomainSessionRelay<LoginResponseJson>(
+          "/api/auth/session/refresh",
+          {},
+          signal ? { signal } : {},
+        )
+      : await this.api.postPublic<LoginResponseJson>(AUTH_CORE_ENDPOINTS.REFRESH, {}, signal);
     return LoginResponseModel.fromJson(json);
   }
 

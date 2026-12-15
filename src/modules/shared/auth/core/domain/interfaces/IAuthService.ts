@@ -21,7 +21,7 @@ export interface IAuthService {
   login(request: LoginRequestModel): Promise<LoginResponseModel>;
   verify2FA(request: Verify2FARequestModel): Promise<Verify2FAResponseModel>;
   logout(logoutScope?: "app" | "central"): Promise<void>;
-  refreshToken(): Promise<LoginResponseModel>;
+  refreshToken(signal?: AbortSignal): Promise<LoginResponseModel>;
   getCurrentPrincipal<T>(): Promise<T>;
   discoverWorkspaces(email: string): Promise<DiscoverWorkspacesResponseDto>;
   impersonate(adminId: string): Promise<LoginResponseModel>;
