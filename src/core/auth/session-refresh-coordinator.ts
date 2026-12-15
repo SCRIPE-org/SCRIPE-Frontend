@@ -362,8 +362,11 @@ export async function coordinateSessionRefresh<TResult>(
         assertActiveGeneration();
         throw error;
       }
-      // Abort commit and cross-tab broadcast if logout or a new login superseded this flight.
+      // Abort commit and cross-tab broadcast if logout, a new login, or execution deadline superseded this flight.
       assertActiveGeneration();
+      if (execController.signal.aborted) {
+        throw execController.signal.reason;
+      }
 
       const completedAt = Date.now();
       secureTokenService.setAccessToken(executed.accessToken);

@@ -90,7 +90,6 @@ export class AuthRepository implements IAuthRepository {
   }
 
   async login(credentials: LoginRequest): Promise<LoginResult> {
-    abortPendingRelayLogouts();
     const requestModel = new LoginRequestModel(
       credentials.identifier,
       credentials.password,
@@ -135,6 +134,7 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
+      abortPendingRelayLogouts();
       this.supersededAtGeneration = null;
       authBroadcast.rotateSessionInstanceId?.();
       recordRefreshSuccess();
@@ -174,7 +174,6 @@ export class AuthRepository implements IAuthRepository {
     staySignedIn: boolean = false,
     options?: Verify2FAOptions,
   ): Promise<LoginResult> {
-    abortPendingRelayLogouts();
     const requestModel = new Verify2FARequestModel(
       identifier,
       twoFactorPendingToken ? null : password,
@@ -209,6 +208,7 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
+      abortPendingRelayLogouts();
       this.supersededAtGeneration = null;
       authBroadcast.rotateSessionInstanceId?.();
       recordRefreshSuccess();
@@ -236,6 +236,7 @@ export class AuthRepository implements IAuthRepository {
   }
 
   async logout(logoutScope: "app" | "central" = "app"): Promise<void> {
+    authBroadcast.syncInstanceIdFromOriginIfCompatible?.();
     const logoutStartGeneration = getSessionAuthGeneration();
     const appState = useAppStore.getState();
     const scope = {
@@ -252,8 +253,11 @@ export class AuthRepository implements IAuthRepository {
     } catch (error) {
       appLogger.warn("Logout API call failed, clearing tokens locally:", error);
     } finally {
+      const originInstanceNow = authBroadcast.readOriginSessionInstanceId?.() ?? null;
+      const supersededByOriginInstance =
+        originInstanceNow !== null && originInstanceNow !== scope.sessionInstanceId;
       // Do not clear tokens/storage or broadcast logout if timeout recovery or a successor login already moved on.
-      if (getSessionAuthGeneration() === logoutStartGeneration) {
+      if (getSessionAuthGeneration() === logoutStartGeneration && !supersededByOriginInstance) {
         resetSessionRefreshCoordinator();
         clearActivePrincipalKey();
         clearAllLocalStorage();
@@ -560,7 +564,6 @@ export class AuthRepository implements IAuthRepository {
     staySignedIn: boolean = false,
     isPlatformAdmin: boolean = false,
   ) {
-    abortPendingRelayLogouts();
     const responseModel = await this.service.verifyMagicLink(
       token,
       tenantId,
@@ -602,6 +605,7 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
+      abortPendingRelayLogouts();
       this.supersededAtGeneration = null;
       authBroadcast.rotateSessionInstanceId?.();
       recordRefreshSuccess();
