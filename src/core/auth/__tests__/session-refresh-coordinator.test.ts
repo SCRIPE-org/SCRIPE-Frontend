@@ -393,4 +393,103 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     tabA.resetSessionRefreshCoordinator();
     tabB.resetSessionRefreshCoordinator();
   });
+
+  it("fences rejected refreshes after replacement login, bounds hung execution with AbortSignal, and enforces scope on fallback adoption", async () => {
+    installSharedLockManager();
+    installSharedBroadcastChannelBus();
+    const coord = await import("@core/auth/session-refresh-coordinator");
+    coord.resetSessionRefreshCoordinator();
+
+    // 1. Rejected refresh (503) after replacement login must throw SESSION_SUPERSEDED without overwriting ok state.
+    let rejectStale!: (err: unknown) => void;
+    const staleRejectFlight = coord.coordinateSessionRefresh({
+      executeRefresh: () => new Promise((_, reject) => (rejectStale = reject)),
+    });
+    await vi.waitFor(() => expect(rejectStale).toBeTypeOf("function"));
+    coord.recordRefreshSuccess();
+    rejectStale(Object.assign(new Error("Upstream 503"), { status: 503 }));
+    await expect(staleRejectFlight).rejects.toMatchObject({
+      status: 401,
+      code: "SESSION_SUPERSEDED",
+      isSupersededAuthFlight: true,
+    });
+    expect(coord.getLastRefreshOutcome()?.kind).toBe("ok");
+
+    // 2. Rejected refresh in same generation preserves the original error.
+    await expect(
+      coord.coordinateSessionRefresh({
+        executeRefresh: async () => {
+          throw Object.assign(new Error("Gateway 503"), { status: 503 });
+        },
+      }),
+    ).rejects.toMatchObject({ status: 503, message: "Gateway 503" });
+
+    // 3. Hung execution triggers AbortSignal and fails transiently without wedging later retries.
+    let observedSignal: AbortSignal | undefined;
+    await expect(
+      coord.coordinateSessionRefresh({
+        executionTimeoutMs: 40,
+        executeRefresh: (signal) => {
+          observedSignal = signal;
+          return new Promise(() => {});
+        },
+      }),
+    ).rejects.toMatchObject({ isTransientAuthError: true, code: "ECONNABORTED" });
+    expect(observedSignal?.aborted).toBe(true);
+
+    // 4. Scope mismatch does not fall back to a cross-tenant token via lastCoordinatedRefreshToken.
+    const nextRes = await coord.coordinateSessionRefresh({
+      scope: { tenantId: "tenant-a", principalUsername: "alice" },
+      executeRefresh: async () => ({ accessToken: "tok-tenant-a", value: "ok" }),
+    });
+    expect(nextRes.accessToken).toBe("tok-tenant-a");
+
+    const tenantBRefresh = vi.fn(async () => ({ accessToken: "tok-tenant-b", value: "ok" }));
+    const tenantBRes = await coord.coordinateSessionRefresh({
+      scope: { tenantId: "tenant-b", principalUsername: "bob" },
+      executeRefresh: tenantBRefresh,
+    });
+    expect(tenantBRefresh).toHaveBeenCalledTimes(1);
+    expect(tenantBRes).toMatchObject({ source: "network", accessToken: "tok-tenant-b" });
+
+    // 5. Same-ms incoming sibling LOGOUT advances sessionGeneration without poisoning subsequent refresh calls,
+    //    sessionInstanceId mismatches ignore foreign login policies, and reset preserves active local leases until finally.
+    const genBeforeLogout = coord.getSessionAuthGeneration();
+    const { authBroadcast } = await import("@core/common/broadcast-auth");
+    (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
+      type: "LOGOUT",
+      scope: { tenantId: "tenant-b" },
+    });
+    expect(coord.getSessionAuthGeneration()).toBeGreaterThan(genBeforeLogout);
+
+    // Differing sessionInstanceId does not pollute receiver with another login instance's policy.
+    const { useAppStore } = await import("@core/store/useAppStore");
+    useAppStore.setState({ isAuthenticated: true, requireMfaEnrollment: false });
+    authBroadcast.setSessionInstanceId("sess-2");
+    (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
+      type: "TOKEN_REFRESHED",
+      accessToken: "tok-old-instance",
+      scope: { sessionInstanceId: "sess-1" },
+      sessionPolicy: { requireMfaEnrollment: true },
+    });
+    expect(useAppStore.getState().requireMfaEnrollment).toBe(false);
+    authBroadcast.setSessionInstanceId(null);
+
+    Object.defineProperty(navigator, "locks", { configurable: true, value: undefined });
+    let releaseLocal!: (v: { accessToken: string; value: string }) => void;
+    const activeLocalFlight = coord.coordinateSessionRefresh({
+      leaseTtlMs: 250,
+      executeRefresh: () =>
+        new Promise<{ accessToken: string; value: string }>((r) => (releaseLocal = r)),
+    });
+    await vi.waitFor(() => expect(releaseLocal).toBeTypeOf("function"));
+    coord.resetSessionRefreshCoordinator();
+    // Active local lease stays locked until finally releases it.
+    expect(window.localStorage.getItem("scr_auth_refresh_lease")).not.toBeNull();
+    releaseLocal({ accessToken: "tok-superseded", value: "ok" });
+    await expect(activeLocalFlight).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" });
+    expect(window.localStorage.getItem("scr_auth_refresh_lease")).toBeNull();
+
+    coord.resetSessionRefreshCoordinator();
+  });
 });

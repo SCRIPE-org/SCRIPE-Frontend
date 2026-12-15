@@ -339,4 +339,144 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     expect(logoutSpy).not.toHaveBeenCalled();
     expect(secureTokenService.getAccessToken()).toContain(".new");
   });
+
+  it("preserves replacement login on SESSION_SUPERSEDED adapter clearTokens(), applies idle broadcast policy, blocks stale retries, and fences delayed logout", async () => {
+    const { recordRefreshSuccess, resetSessionRefreshCoordinator } =
+      await import("@core/auth/session-refresh-coordinator");
+
+    // 1. Adapter clearTokens() after SESSION_SUPERSEDED must keep replacement login tokens and storage.
+    let resolveSlowOldRefresh!: (m: LoginResponseModel) => void;
+    const oldRepo = new AuthRepository(
+      makeAuthService(
+        vi.fn(
+          () => new Promise<LoginResponseModel>((resolve) => (resolveSlowOldRefresh = resolve)),
+        ),
+      ),
+    );
+    const oldRefreshPromise = oldRepo.refreshToken();
+    await vi.waitFor(() => expect(resolveSlowOldRefresh).toBeTypeOf("function"));
+
+    recordRefreshSuccess();
+    const freshToken = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1LTIiLCJleHAiOjQxMDI0NDQ4MDB9.fresh";
+    secureTokenService.setAccessToken(freshToken);
+    storageMap.set(STORAGE_KEYS.APP_STORE, JSON.stringify({ state: { isAuthenticated: true } }));
+
+    resolveSlowOldRefresh(
+      LoginResponseModel.fromJson({ success: true, accessToken: VALID_INITIAL_JWT }),
+    );
+    const oldRes = await oldRefreshPromise;
+    expect(oldRes.kind).toBe("err");
+    // Simulate di.ts:94 calling clearTokens() unconditionally on Result.err
+    oldRepo.clearTokens();
+    expect(secureTokenService.getAccessToken()).toBe(freshToken);
+    expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(true);
+
+    // 2. Idle receiver tab applies sessionPolicy synchronously before firing onTokenRefreshed callbacks.
+    useAppStore.setState({
+      isAuthenticated: true,
+      requireMfaEnrollment: false,
+      mustChangePassword: false,
+      user: { id: "u-2", tenantId: "t-1", username: "bob" } as never,
+    });
+    let policySeenInCallback = false;
+    const unsubIdle = authBroadcast.onTokenRefreshed(() => {
+      policySeenInCallback = useAppStore.getState().requireMfaEnrollment;
+    });
+    (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
+      type: "TOKEN_REFRESHED",
+      accessToken: VALID_ROTATED_JWT,
+      scope: { tenantId: "t-1", principalUsername: "bob" },
+      sessionPolicy: { requireMfaEnrollment: true, mustChangePassword: true },
+    });
+    expect(policySeenInCallback).toBe(true);
+    expect(useAppStore.getState().mustChangePassword).toBe(true);
+    unsubIdle();
+
+    // 3. ApiService postWithRetry aborts retries without re-dispatching if session changes during backoff.
+    resetSessionRefreshCoordinator();
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    const api = new ApiService("/api");
+    api.setRefreshHandler(async () => {
+      throw new TransientSessionRefreshError("Gateway 503", { status: 503 });
+    });
+    const instance = (api as unknown as { axiosInstance: AxiosInstance }).axiosInstance;
+    let dispatchCount = 0;
+    instance.defaults.adapter = async (cfg) => {
+      dispatchCount += 1;
+      throw new AxiosError("Unauthorized", "ERR_BAD_REQUEST", cfg as never, undefined, {
+        status: 401,
+        statusText: "Unauthorized",
+        headers: {},
+        config: cfg as never,
+        data: {},
+      });
+    };
+    const retryCall = api.postWithRetry("/v1/bookings", { ok: true }, undefined, {
+      idempotencyKey: "booking-intent-1",
+    });
+    await vi.waitFor(() => expect(dispatchCount).toBe(1));
+    recordRefreshSuccess();
+    secureTokenService.setAccessToken(freshToken);
+    await expect(retryCall).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" });
+    expect(dispatchCount).toBe(1);
+
+    // 4. Delayed AuthRepository.logout settling after timeout+new login must NOT wipe successor credentials.
+    let resolveDelayedLogout!: () => void;
+    const logoutSpy = vi.fn(() => new Promise<void>((resolve) => (resolveDelayedLogout = resolve)));
+    const logoutRepo = new AuthRepository({
+      refreshToken: vi.fn(),
+      logout: logoutSpy,
+    } as unknown as IAuthService);
+    const logoutFlight = logoutRepo.logout("app");
+    await vi.waitFor(() => expect(logoutSpy).toHaveBeenCalledTimes(1));
+
+    // Simulate timeout cleanup + replacement login bumping generation and installing fresh session.
+    resetSessionRefreshCoordinator();
+    recordRefreshSuccess();
+    secureTokenService.setAccessToken(freshToken);
+    storageMap.set(STORAGE_KEYS.APP_STORE, JSON.stringify({ state: { isAuthenticated: true } }));
+
+    resolveDelayedLogout();
+    await logoutFlight;
+    expect(secureTokenService.getAccessToken()).toBe(freshToken);
+    expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(true);
+
+    // 5. Custom-domain relay refresh bounds hung fetch with TransientSessionRefreshError and aborts pending logout on establish.
+    const { postCustomDomainSessionRelay } =
+      await import("@core/services/custom-domain-relay-client");
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = String(input);
+      const signal = init?.signal;
+      return new Promise((_resolve, reject) => {
+        signal?.addEventListener("abort", () => {
+          reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+        });
+        if (url === "/api/auth/session/establish") {
+          return Promise.resolve(
+            new Response(JSON.stringify({ accessToken: freshToken }), { status: 200 }),
+          ).then(_resolve);
+        }
+      });
+    });
+
+    await expect(
+      postCustomDomainSessionRelay("/api/auth/session/refresh", {}, { timeoutMs: 25 }),
+    ).rejects.toMatchObject({ isTransientAuthError: true, code: "ECONNABORTED" });
+
+    let logoutSignal: AbortSignal | undefined;
+    const pendingLogoutRelay = postCustomDomainSessionRelay(
+      "/api/auth/session/logout",
+      { logoutScope: "app" },
+      { timeoutMs: 5_000 },
+    );
+    await vi.waitFor(() => {
+      const logoutCall = fetchSpy.mock.calls.find(([u]) => u === "/api/auth/session/logout");
+      logoutSignal = logoutCall?.[1]?.signal ?? undefined;
+      expect(logoutSignal).toBeDefined();
+    });
+    await postCustomDomainSessionRelay("/api/auth/session/establish", { mode: "login" });
+    expect(logoutSignal?.aborted).toBe(true);
+    await expect(pendingLogoutRelay).rejects.toThrow();
+    fetchSpy.mockRestore();
+  });
 });

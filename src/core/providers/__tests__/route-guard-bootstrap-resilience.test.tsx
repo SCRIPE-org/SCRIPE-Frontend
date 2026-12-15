@@ -11,6 +11,7 @@ const {
   mockGetCurrentPrincipal,
   mockLogout,
   mockForceLogout,
+  mockBroadcastLogout,
   mockQueryClear,
   mockAppState,
 } = vi.hoisted(() => {
@@ -23,6 +24,7 @@ const {
     mustChangePassword: false,
     requireMfaEnrollment: false,
     subscriptionStatus: null,
+    tenantCode: null as string | null,
     defaultRedirectPath: "/overview",
     permissions: [] as string[],
     roles: [] as string[],
@@ -44,6 +46,7 @@ const {
     mockGetCurrentPrincipal: vi.fn(),
     mockLogout: vi.fn().mockResolvedValue(undefined),
     mockForceLogout: forceLogout,
+    mockBroadcastLogout: vi.fn(),
     mockQueryClear: vi.fn(),
     mockAppState: state,
   };
@@ -76,7 +79,7 @@ vi.mock("@core/common/broadcast-auth", () => ({
     onTokenRefreshed: () => () => {},
     onLoginSuccess: () => () => {},
     onLogout: () => () => {},
-    broadcastLogout: () => {},
+    broadcastLogout: mockBroadcastLogout,
   },
 }));
 vi.mock("@core/common/env-helper", () => ({ isDesktopMode: () => false }));
@@ -133,6 +136,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     mockPathname = "/crm/leads";
     mockHasToken.mockReturnValue(false);
     mockAppState.user = null;
+    mockAppState.tenantCode = null;
     mockAppState.isAuthenticated = true;
     mockAppState._hasHydrated = true;
     window.history.replaceState({}, "", "/crm/leads?tab=open");
@@ -336,5 +340,77 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     fireEvent.click(screen.getByTestId("session-recovery-retry"));
     await waitFor(() => expect(screen.getByTestId("protected-hub")).toBeInTheDocument());
     expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(2);
+  });
+
+  it("ignores stale principal 503 failure after a sibling session takes over", async () => {
+    // Token present with user=null triggers async_restore_principal for session A ("tenant-1::1").
+    mockHasToken.mockReturnValue(true);
+    mockAppState.user = null;
+    let rejectSessionA!: (err: unknown) => void;
+    mockGetCurrentPrincipal.mockImplementationOnce(
+      () => new Promise((_, reject) => (rejectSessionA = reject)),
+    );
+
+    const { rerender } = render(
+      <RouteGuard>
+        <div data-testid="protected-session">Protected</div>
+      </RouteGuard>,
+    );
+    await waitFor(() => expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(1));
+
+    // Sibling login updates store user to Bob while session A's principal restore was in flight.
+    mockAppState.user = { id: "user-b", username: "bob", tenantId: "tenant-1" };
+    rerender(
+      <RouteGuard>
+        <div data-testid="protected-session">Protected</div>
+      </RouteGuard>,
+    );
+
+    await act(async () => {
+      rejectSessionA(Object.assign(new Error("Upstream 503"), { status: 503 }));
+    });
+
+    await waitFor(() => expect(screen.getByTestId("protected-session")).toBeInTheDocument());
+    expect(screen.queryByTestId("session-recovery-view")).not.toBeInTheDocument();
+  });
+
+  it("keeps protected UI gated while recovery sign-out is pending and scopes fallback broadcast on 1.5s timeout", async () => {
+    mockAppState.user = { id: "user-b", username: "bob", tenantId: "tenant-1" };
+    mockAppState.tenantCode = "T1";
+    mockRefreshToken.mockRejectedValueOnce(
+      new TransientSessionRefreshError("Gateway 503", { status: 503 }),
+    );
+
+    render(
+      <RouteGuard>
+        <div data-testid="protected-session">Protected</div>
+      </RouteGuard>,
+    );
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+
+    vi.useFakeTimers();
+    try {
+      mockLogout.mockImplementationOnce(() => new Promise(() => {}));
+      fireEvent.click(screen.getByTestId("session-recovery-signout"));
+      // Protected content must remain strictly hidden while logout request is still pending.
+      expect(screen.queryByTestId("protected-session")).not.toBeInTheDocument();
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1_600);
+      });
+
+      expect(mockForceLogout).toHaveBeenCalled();
+      expect(mockBroadcastLogout).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tenantId: "tenant-1",
+          tenantCode: "T1",
+          principalId: "user-b",
+          logoutScope: "app",
+        }),
+      );
+      expect(screen.queryByTestId("protected-session")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
