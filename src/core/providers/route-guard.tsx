@@ -67,7 +67,10 @@ import {
   classifyAuthSessionFailure,
   type AuthFailureClassification,
 } from "@core/auth/auth-failure-classifier";
-import { resetSessionRefreshCoordinator } from "@core/auth/session-refresh-coordinator";
+import {
+  getSessionAuthGeneration,
+  resetSessionRefreshCoordinator,
+} from "@core/auth/session-refresh-coordinator";
 import { SessionRecoveryView } from "@core/auth/SessionRecoveryView";
 
 interface RouteGuardProps {
@@ -574,6 +577,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
   const [checkTrigger, setCheckTrigger] = useState(0);
   const [failedAuthPageRefreshKey, setFailedAuthPageRefreshKey] = useState<string | null>(null);
   const [pendingPrincipalVerification, setPendingPrincipalVerification] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const [transientSessionFailure, setTransientSessionFailure] = useState<{
     sessionScopeKey: string;
     classification: AuthFailureClassification;
@@ -902,12 +906,24 @@ export function RouteGuard({ children }: RouteGuardProps) {
       if (resolutionKind === "async_refresh_token") {
         if (isRefreshing.current) return;
         isRefreshing.current = true;
+        const initiatedSessionScopeKey = sessionRecoveryScopeKey;
+        const initiatedAuthGeneration = getSessionAuthGeneration();
+        const hasSessionChanged = (): boolean =>
+          latestTargetRef.current.sessionRecoveryScopeKey !== initiatedSessionScopeKey ||
+          getSessionAuthGeneration() !== initiatedAuthGeneration;
         appLogger.debug("[RouteGuard] No token, store=authenticated → silent refresh");
 
         let failureError: unknown = null;
         let ownRefreshSucceeded = false;
         try {
           const result = await authRepo.refreshToken();
+          if (!isMountedRef.current || hasSessionChanged()) {
+            isRefreshing.current = false;
+            if (isMountedRef.current && hasSessionChanged()) {
+              setCheckTrigger((prev) => prev + 1);
+            }
+            return;
+          }
           if (result.kind === "ok") {
             ownRefreshSucceeded = true;
             appLogger.debug("[RouteGuard] Silent refresh succeeded");
@@ -922,6 +938,13 @@ export function RouteGuard({ children }: RouteGuardProps) {
             appStoreState.setRequireMfaEnrollment?.(refreshData.requireMfaEnrollment ?? false);
 
             const user = await authRepo.getCurrentPrincipal();
+            if (!isMountedRef.current || hasSessionChanged()) {
+              isRefreshing.current = false;
+              if (isMountedRef.current && hasSessionChanged()) {
+                setCheckTrigger((prev) => prev + 1);
+              }
+              return;
+            }
             if (user && user.id) {
               if (!getActivePrincipalKey()) {
                 syncActivePrincipalKey({
@@ -934,11 +957,9 @@ export function RouteGuard({ children }: RouteGuardProps) {
               const resolvedRoles = user.roles ?? [];
               commitAuth(user, resolvedPermissions, resolvedRoles);
               isRefreshing.current = false;
-              if (isMountedRef.current) {
-                setPendingPrincipalVerification(false);
-                setTransientSessionFailure(null);
-                setCheckTrigger((prev) => prev + 1);
-              }
+              setPendingPrincipalVerification(false);
+              setTransientSessionFailure(null);
+              setCheckTrigger((prev) => prev + 1);
               return;
             }
             failureError = new Error("Empty principal returned after session refresh");
@@ -950,6 +971,13 @@ export function RouteGuard({ children }: RouteGuardProps) {
           appLogger.error("[RouteGuard] Silent refresh failed:", error);
         }
 
+        isRefreshing.current = false;
+        if (!isMountedRef.current) return;
+        if (hasSessionChanged()) {
+          setCheckTrigger((prev) => prev + 1);
+          return;
+        }
+
         if (
           !ownRefreshSucceeded &&
           secureTokenService.hasToken() &&
@@ -958,47 +986,39 @@ export function RouteGuard({ children }: RouteGuardProps) {
           appLogger.debug(
             "[RouteGuard] Own refresh failed but cross-tab refresh succeeded — recovering",
           );
-          isRefreshing.current = false;
-          if (isMountedRef.current) {
-            setPendingPrincipalVerification(true);
-            setTransientSessionFailure(null);
-            setCheckTrigger((prev) => prev + 1);
-          }
+          setPendingPrincipalVerification(true);
+          setTransientSessionFailure(null);
+          setCheckTrigger((prev) => prev + 1);
           return;
         }
 
-        isRefreshing.current = false;
         const currentTarget = latestTargetRef.current;
         const classification = classifyAuthSessionFailure(failureError);
         if (classification.kind === "transient" && !currentTarget.asyncIsAuthPage) {
           appLogger.warn(
             "[RouteGuard] Transient refresh failure (429/5xx/offline) — preserving session for recovery",
           );
-          if (isMountedRef.current) {
-            if (ownRefreshSucceeded) {
-              setPendingPrincipalVerification(true);
-            }
-            setTransientSessionFailure({
-              sessionScopeKey: currentTarget.sessionRecoveryScopeKey,
-              classification,
-              message: failureError instanceof Error ? failureError.message : "",
-            });
+          if (ownRefreshSucceeded) {
+            setPendingPrincipalVerification(true);
           }
+          setTransientSessionFailure({
+            sessionScopeKey: initiatedSessionScopeKey,
+            classification,
+            message: failureError instanceof Error ? failureError.message : "",
+          });
           return;
         }
 
         appLogger.debug("[RouteGuard] Session expired → /login");
 
-        if (isMountedRef.current) {
-          setPendingPrincipalVerification(false);
-        }
+        setPendingPrincipalVerification(false);
         forceLogout();
         qClient.clear();
 
         if (!currentTarget.asyncIsAuthPage && !hasRedirected.current) {
           hasRedirected.current = true;
           navRouter.push(buildLoginRedirectUrl(currentTarget.normalizedPath));
-        } else if (isMountedRef.current && currentTarget.asyncIsAuthPage) {
+        } else if (currentTarget.asyncIsAuthPage) {
           setFailedAuthPageRefreshKey(currentTarget.targetKey);
         }
         return;
@@ -1007,10 +1027,22 @@ export function RouteGuard({ children }: RouteGuardProps) {
       if (resolutionKind === "async_restore_principal") {
         if (isRestoringPrincipal.current) return;
         isRestoringPrincipal.current = true;
+        const initiatedSessionScopeKey = sessionRecoveryScopeKey;
+        const initiatedAuthGeneration = getSessionAuthGeneration();
+        const hasSessionChanged = (): boolean =>
+          latestTargetRef.current.sessionRecoveryScopeKey !== initiatedSessionScopeKey ||
+          getSessionAuthGeneration() !== initiatedAuthGeneration;
         appLogger.debug("[RouteGuard] Token exists → restoring/verifying principal");
         let restoreError: unknown = null;
         try {
           const user = await authRepo.getCurrentPrincipal();
+          if (!isMountedRef.current || hasSessionChanged()) {
+            isRestoringPrincipal.current = false;
+            if (isMountedRef.current && hasSessionChanged()) {
+              setCheckTrigger((prev) => prev + 1);
+            }
+            return;
+          }
           if (user && user.id) {
             appLogger.debug("[RouteGuard] Session restored");
             if (!getActivePrincipalKey()) {
@@ -1024,11 +1056,9 @@ export function RouteGuard({ children }: RouteGuardProps) {
             const resolvedRoles = user.roles ?? [];
             commitAuth(user, resolvedPermissions, resolvedRoles);
             isRestoringPrincipal.current = false;
-            if (isMountedRef.current) {
-              setPendingPrincipalVerification(false);
-              setTransientSessionFailure(null);
-              setCheckTrigger((prev) => prev + 1);
-            }
+            setPendingPrincipalVerification(false);
+            setTransientSessionFailure(null);
+            setCheckTrigger((prev) => prev + 1);
             return;
           }
           restoreError = new Error("Empty principal returned during session restore");
@@ -1038,26 +1068,27 @@ export function RouteGuard({ children }: RouteGuardProps) {
         }
 
         isRestoringPrincipal.current = false;
+        if (!isMountedRef.current) return;
+        if (hasSessionChanged()) {
+          setCheckTrigger((prev) => prev + 1);
+          return;
+        }
         const currentTarget = latestTargetRef.current;
         const classification = restoreError ? classifyAuthSessionFailure(restoreError) : null;
         if (classification?.kind === "transient") {
           appLogger.warn(
             "[RouteGuard] Transient principal restore failure — holding recovery gate without logout",
           );
-          if (isMountedRef.current) {
-            setPendingPrincipalVerification(true);
-            setTransientSessionFailure({
-              sessionScopeKey: currentTarget.sessionRecoveryScopeKey,
-              classification,
-              message: restoreError instanceof Error ? restoreError.message : "",
-            });
-          }
+          setPendingPrincipalVerification(true);
+          setTransientSessionFailure({
+            sessionScopeKey: initiatedSessionScopeKey,
+            classification,
+            message: restoreError instanceof Error ? restoreError.message : "",
+          });
           return;
         }
 
-        if (isMountedRef.current) {
-          setPendingPrincipalVerification(false);
-        }
+        setPendingPrincipalVerification(false);
         if (!hasRedirected.current) {
           hasRedirected.current = true;
           forceLogout();
@@ -1073,6 +1104,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
     authLoading,
     tokenExpired,
     targetKey,
+    sessionRecoveryScopeKey,
     resolutionKind,
     redirectReason,
     asyncIsAuthPage,
@@ -1092,10 +1124,22 @@ export function RouteGuard({ children }: RouteGuardProps) {
   }, [setTransientSessionFailure, setCheckTrigger]);
 
   const handleRecoverySignOut = useCallback(async () => {
-    setTransientSessionFailure(null);
-    setPendingPrincipalVerification(false);
     if (hasRedirected.current) return;
     hasRedirected.current = true;
+    // Keep protected routes gated behind the loading shell until local logout cleanup finishes.
+    setIsSigningOut(true);
+
+    const appState = useAppStore.getState();
+    const scopedLogoutScope: AuthBroadcastScope = {
+      origin: typeof window !== "undefined" ? window.location.origin : undefined,
+      tenantId: appState.user?.tenantId ?? null,
+      tenantCode: appState.tenantCode ?? null,
+      principalId: appState.user?.id ? String(appState.user.id) : null,
+      principalType: "admin",
+      sessionInstanceId: authBroadcast.getSessionInstanceId?.() ?? null,
+      logoutScope: "app",
+    };
+
     let loggedOutViaRepository = false;
     try {
       if (typeof authRepository?.logout === "function") {
@@ -1107,13 +1151,17 @@ export function RouteGuard({ children }: RouteGuardProps) {
         ]);
       }
     } catch {
-      // Fall through to guaranteed local cleanup & sibling-tab broadcast.
+      // Fall through to guaranteed local cleanup & scoped sibling-tab broadcast.
     } finally {
       forceLogout();
       if (!loggedOutViaRepository) {
-        authBroadcast.broadcastLogout?.();
+        authBroadcast.broadcastLogout?.(scopedLogoutScope);
       }
+      authBroadcast.setSessionInstanceId?.(null);
       queryClient.clear();
+      setTransientSessionFailure(null);
+      setPendingPrincipalVerification(false);
+      setIsSigningOut(false);
       router.push(buildLoginRedirectUrl(latestTargetRef.current.normalizedPath));
     }
   }, [authRepository, queryClient, router]);
@@ -1129,7 +1177,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
   }, [hasTransientFailure, handleRetrySession]);
 
   // SSR & client pre-mount gate: NEVER render protected routes before hydration/check settles
-  if (!isMounted || authLoading) {
+  if (!isMounted || authLoading || (isSigningOut && !isPublicRoute)) {
     if (isPublicRoute || isUnknownRoute) {
       return <>{children}</>;
     }

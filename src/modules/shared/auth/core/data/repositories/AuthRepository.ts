@@ -56,12 +56,15 @@ import {
 } from "@core/auth/auth-failure-classifier";
 import {
   coordinateSessionRefresh,
+  getLastRefreshOutcome,
+  getSessionAuthGeneration,
   isLastRefreshFailureTransient,
   isSupersededAuthFlightError,
   recordRefreshFailure,
   recordRefreshSuccess,
   resetSessionRefreshCoordinator,
 } from "@core/auth/session-refresh-coordinator";
+import { abortPendingRelayLogouts } from "@core/services/custom-domain-relay-client";
 
 /**
  * Import from domain layer + re-export for backward compatibility.
@@ -80,12 +83,14 @@ export { TwoFactorRequiredError, WorkspaceSelectionRequiredError };
  */
 export class AuthRepository implements IAuthRepository {
   private readonly impersonation: ImpersonationRepository;
+  private supersededAtGeneration: number | null = null;
 
   constructor(private readonly service: IAuthService) {
     this.impersonation = new ImpersonationRepository(service);
   }
 
   async login(credentials: LoginRequest): Promise<LoginResult> {
+    abortPendingRelayLogouts();
     const requestModel = new LoginRequestModel(
       credentials.identifier,
       credentials.password,
@@ -130,6 +135,7 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
+      authBroadcast.rotateSessionInstanceId?.();
       recordRefreshSuccess();
       secureTokenService.setAccessToken(responseModel.accessToken);
 
@@ -167,6 +173,7 @@ export class AuthRepository implements IAuthRepository {
     staySignedIn: boolean = false,
     options?: Verify2FAOptions,
   ): Promise<LoginResult> {
+    abortPendingRelayLogouts();
     const requestModel = new Verify2FARequestModel(
       identifier,
       twoFactorPendingToken ? null : password,
@@ -201,6 +208,7 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
+      authBroadcast.rotateSessionInstanceId?.();
       recordRefreshSuccess();
       secureTokenService.setAccessToken(responseModel.accessToken);
 
@@ -226,6 +234,7 @@ export class AuthRepository implements IAuthRepository {
   }
 
   async logout(logoutScope: "app" | "central" = "app"): Promise<void> {
+    const logoutStartGeneration = getSessionAuthGeneration();
     const appState = useAppStore.getState();
     const scope = {
       origin: typeof window !== "undefined" ? window.location.origin : undefined,
@@ -233,6 +242,7 @@ export class AuthRepository implements IAuthRepository {
       tenantCode: appState.tenantCode ?? null,
       principalId: appState.user?.id ? String(appState.user.id) : null,
       principalType: "admin" as const,
+      sessionInstanceId: authBroadcast.getSessionInstanceId?.() ?? null,
       logoutScope,
     };
     try {
@@ -240,10 +250,14 @@ export class AuthRepository implements IAuthRepository {
     } catch (error) {
       appLogger.warn("Logout API call failed, clearing tokens locally:", error);
     } finally {
-      resetSessionRefreshCoordinator();
-      clearActivePrincipalKey();
-      clearAllLocalStorage();
-      authBroadcast.broadcastLogout(scope);
+      // Do not clear tokens/storage or broadcast logout if timeout recovery or a successor login already moved on.
+      if (getSessionAuthGeneration() === logoutStartGeneration) {
+        resetSessionRefreshCoordinator();
+        clearActivePrincipalKey();
+        clearAllLocalStorage();
+        authBroadcast.broadcastLogout(scope);
+        authBroadcast.setSessionInstanceId?.(null);
+      }
     }
   }
 
@@ -283,6 +297,7 @@ export class AuthRepository implements IAuthRepository {
           principalId: appState.user?.id ? String(appState.user.id) : null,
           principalUsername: appState.user?.username ?? null,
           principalType: "admin",
+          sessionInstanceId: authBroadcast.getSessionInstanceId?.() ?? null,
         },
         executeRefresh: async () => {
           const responseModel = await this.service.refreshToken();
@@ -309,6 +324,7 @@ export class AuthRepository implements IAuthRepository {
       });
 
       if (coordinated.source === "adopted_cross_tab") {
+        this.supersededAtGeneration = null;
         const policy = coordinated.sessionPolicy;
         const adoptedLogin = new LoginResponse({
           success: true,
@@ -326,13 +342,16 @@ export class AuthRepository implements IAuthRepository {
         return Result.ok(adoptedLogin);
       }
 
+      this.supersededAtGeneration = null;
       const loginResponse = AuthMapper.loginResponseFromModel(coordinated.value);
       return Result.ok(loginResponse);
     } catch (error) {
       if (isSupersededAuthFlightError(error)) {
+        this.supersededAtGeneration = getSessionAuthGeneration();
         return Result.err(error instanceof Error ? error : new Error("Session refresh superseded"));
       }
 
+      this.supersededAtGeneration = null;
       const classification = classifyAuthSessionFailure(error);
       recordRefreshFailure(classification, error);
 
@@ -379,6 +398,15 @@ export class AuthRepository implements IAuthRepository {
       // Preserve both persisted session state and in-memory token during transient failures.
       return;
     }
+    if (
+      this.supersededAtGeneration !== null &&
+      this.supersededAtGeneration === getSessionAuthGeneration() &&
+      getLastRefreshOutcome()?.kind !== "terminal_revoked"
+    ) {
+      // Adapter fallback runs on any Result.err(); ignore SESSION_SUPERSEDED so a replacement login survives.
+      return;
+    }
+    this.supersededAtGeneration = null;
     clearAllLocalStorage();
     if (typeof window !== "undefined") {
       sessionStorage.removeItem(STORAGE_KEYS.IMPERSONATING);
@@ -529,6 +557,7 @@ export class AuthRepository implements IAuthRepository {
     staySignedIn: boolean = false,
     isPlatformAdmin: boolean = false,
   ) {
+    abortPendingRelayLogouts();
     const responseModel = await this.service.verifyMagicLink(
       token,
       tenantId,
@@ -570,6 +599,7 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
+      authBroadcast.rotateSessionInstanceId?.();
       recordRefreshSuccess();
       secureTokenService.setAccessToken(responseModel.accessToken);
 

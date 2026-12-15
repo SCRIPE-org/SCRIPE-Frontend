@@ -675,6 +675,12 @@ export class ApiService implements IApiService {
     // Public instance - log requests and add Accept-Language
     this.axiosPublic.interceptors.request.use((config: InternalAxiosRequestConfig) => {
       config.withCredentials = this.resolveRequestWithCredentials(config.url);
+      if (
+        config.timeout === undefined &&
+        /\/auth\/(?:admin|user)\/refresh(?:\?|$)/i.test(config.url ?? "")
+      ) {
+        config.timeout = 15_000;
+      }
 
       // Defensive URL normalization: prevent double /api prefix when baseURL already ends with /api
       if (config.url?.startsWith("/api/")) {
@@ -924,23 +930,46 @@ export class ApiService implements IApiService {
     requestFn: () => Promise<T>,
     retries: number = this.maxRetries,
   ): Promise<T> {
+    const capturedGeneration = getSessionAuthGeneration();
+    const capturedPrincipalKey = getActivePrincipalKey();
+    const ensureInitiatingSessionActive = () => {
+      if (
+        getSessionAuthGeneration() !== capturedGeneration ||
+        getActivePrincipalKey() !== capturedPrincipalKey
+      ) {
+        const supersededErr = new Error(
+          "Request retry aborted because active auth session changed",
+        ) as Error & {
+          status: number;
+          code: string;
+          isSupersededAuthFlight: boolean;
+        };
+        supersededErr.status = 401;
+        supersededErr.code = "SESSION_SUPERSEDED";
+        supersededErr.isSupersededAuthFlight = true;
+        throw supersededErr;
+      }
+    };
     let lastError: Error | null = null;
 
     for (let attempt = 0; attempt <= retries; attempt++) {
+      if (attempt > 0) {
+        ensureInitiatingSessionActive();
+      }
       try {
         return await requestFn();
       } catch (error) {
         lastError = error as Error;
 
-        if (this.isRetryableError(error)) {
-          if (attempt < retries) {
-            const delay = this.getRetryDelay(attempt);
-            appLogger.warn(
-              `Request failed, retrying in ${Math.round(delay)}ms (attempt ${attempt + 1}/${retries})`,
-            );
-            await this.sleep(delay);
-            continue;
-          }
+        if (this.isRetryableError(error) && attempt < retries) {
+          ensureInitiatingSessionActive();
+          const delay = this.getRetryDelay(attempt);
+          appLogger.warn(
+            `Request failed, retrying in ${Math.round(delay)}ms (attempt ${attempt + 1}/${retries})`,
+          );
+          await this.sleep(delay);
+          ensureInitiatingSessionActive();
+          continue;
         }
 
         // Non-retryable error or max retries reached
