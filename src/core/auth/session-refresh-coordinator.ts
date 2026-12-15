@@ -472,12 +472,8 @@ export async function coordinateSessionRefresh<TResult>(
       secureTokenService.setAccessToken(executed.accessToken);
       lastCoordinatedRefreshToken = executed.accessToken;
       lastCoordinatedRefreshScope = deps.scope;
-      lastBroadcastToken = {
-        accessToken: executed.accessToken,
-        receivedAt: completedAt,
-        scope: deps.scope,
-        sessionPolicy: executed.sessionPolicy,
-      };
+      // Only sibling BroadcastChannel deliveries populate lastBroadcastToken so local clearTokens()
+      // followed immediately in the same ms cannot re-adopt an invalidated local token.
       lastOutcome = { kind: "ok", timestamp: completedAt };
       writeRefreshEpoch(completedAt, tabInstanceId);
       authBroadcast?.broadcastTokenRefreshed?.(

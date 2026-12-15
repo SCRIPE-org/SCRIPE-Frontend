@@ -22,7 +22,11 @@ export interface IAuthService {
   verify2FA(request: Verify2FARequestModel): Promise<Verify2FAResponseModel>;
   logout(logoutScope?: "app" | "central"): Promise<void>;
   refreshToken(signal?: AbortSignal): Promise<LoginResponseModel>;
-  getCurrentPrincipal<T>(options?: { skipAuthRefresh?: boolean; accessToken?: string }): Promise<T>;
+  getCurrentPrincipal<T>(options?: {
+    skipAuthRefresh?: boolean;
+    accessToken?: string;
+    signal?: AbortSignal;
+  }): Promise<T>;
   discoverWorkspaces(email: string): Promise<DiscoverWorkspacesResponseDto>;
   impersonate(adminId: string): Promise<LoginResponseModel>;
   stopImpersonation(): Promise<LoginResponseModel>;

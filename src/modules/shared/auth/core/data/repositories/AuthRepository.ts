@@ -101,6 +101,25 @@ function readAdoptedJwtBooleanClaim(token: string, keys: readonly string[]): boo
   }
 }
 
+const PRINCIPAL_POLICY_TIMEOUT_MS = 15_000;
+
+function parseAuthoritativePrincipalProfile(
+  raw: unknown,
+): (UserProfileJson & { requireMfaEnrollment?: boolean }) | null {
+  let candidate: unknown = raw;
+  if (typeof candidate === "string") {
+    try {
+      candidate = JSON.parse(candidate) as unknown;
+    } catch {
+      return null;
+    }
+  }
+  if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
+    return null;
+  }
+  return candidate as UserProfileJson & { requireMfaEnrollment?: boolean };
+}
+
 export class AuthRepository implements IAuthRepository {
   private readonly impersonation: ImpersonationRepository;
   private nonDestructiveRefreshCleanupQueue: Array<{
@@ -407,28 +426,50 @@ export class AuthRepository implements IAuthRepository {
           if (typeof this.service.getCurrentPrincipal === "function") {
             const genBeforePolicyFetch = getSessionAuthGeneration();
             adoptedTokenUnderVerification = coordinated.accessToken;
-            let authoritativeProfile:
-              | (UserProfileJson & { requireMfaEnrollment?: boolean })
-              | undefined;
+            const policyController =
+              typeof AbortController !== "undefined" ? new AbortController() : null;
+            let policyTimer: ReturnType<typeof setTimeout> | null = null;
+            let rawAuthoritativeProfile: UserProfileJson | string | undefined;
             try {
-              authoritativeProfile = await this.service.getCurrentPrincipal<
-                UserProfileJson & { requireMfaEnrollment?: boolean }
-              >({
-                skipAuthRefresh: true,
-                accessToken: coordinated.accessToken,
+              const policyFetchPromise = this.service.getCurrentPrincipal<UserProfileJson | string>(
+                {
+                  skipAuthRefresh: true,
+                  accessToken: coordinated.accessToken,
+                  signal: policyController?.signal,
+                },
+              );
+              void policyFetchPromise.catch(() => undefined);
+              const policyTimeoutPromise = new Promise<never>((_, reject) => {
+                policyTimer = setTimeout(() => {
+                  const timeoutErr = toTransientAuthRefreshError(
+                    new Error("Principal policy check timed out"),
+                  );
+                  policyController?.abort(timeoutErr);
+                  reject(timeoutErr);
+                }, PRINCIPAL_POLICY_TIMEOUT_MS);
               });
+              rawAuthoritativeProfile = await Promise.race([
+                policyFetchPromise,
+                policyTimeoutPromise,
+              ]);
             } catch (policyError) {
               if (getSessionAuthGeneration() !== genBeforePolicyFetch) {
                 adoptedTokenUnderVerification = null;
                 throw createSessionSupersededError();
               }
               throw policyError;
+            } finally {
+              if (policyTimer !== null) {
+                clearTimeout(policyTimer);
+              }
             }
             if (getSessionAuthGeneration() !== genBeforePolicyFetch) {
               adoptedTokenUnderVerification = null;
               throw createSessionSupersededError();
             }
             adoptedTokenUnderVerification = null;
+            const authoritativeProfile =
+              parseAuthoritativePrincipalProfile(rawAuthoritativeProfile);
             if (typeof authoritativeProfile?.mustChangePassword === "boolean") {
               mustChangePassword = authoritativeProfile.mustChangePassword;
             }

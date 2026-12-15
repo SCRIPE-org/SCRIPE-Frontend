@@ -699,7 +699,7 @@ export class ApiService implements IApiService {
       config.withCredentials = this.resolveRequestWithCredentials(config.url);
       if (
         (!config.timeout || config.timeout <= 0) &&
-        /\/auth\/(?:admin|user)\/refresh(?:\?|$)/i.test(config.url ?? "")
+        /\/auth\/(?:admin|user)\/(?:refresh|principal)(?:\?|$)/i.test(config.url ?? "")
       ) {
         config.timeout = 15_000;
       }
@@ -735,7 +735,7 @@ export class ApiService implements IApiService {
         if (axios.isCancel(error) || error.config?.signal?.aborted) {
           if (
             error.config?.signal?.aborted &&
-            /\/auth\/(?:admin|user)\/refresh(?:\?|$)/i.test(error.config?.url ?? "")
+            /\/auth\/(?:admin|user)\/(?:refresh|principal)(?:\?|$)/i.test(error.config?.url ?? "")
           ) {
             const reason = (error.config.signal as { reason?: unknown }).reason;
             if (reason instanceof Error) {
