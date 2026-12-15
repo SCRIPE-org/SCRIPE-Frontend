@@ -170,12 +170,14 @@ export class ApiService implements IApiService {
   private axiosPublic: AxiosInstance;
 
   private refreshHandler: (() => Promise<string | null>) | null = null;
-  private isRefreshing = false;
-  private refreshPromise: Promise<string | null> | null = null;
-  private failedQueue: Array<{
-    resolve: (token: string | null) => void;
-    reject: (error: Error) => void;
-  }> = [];
+  private activeRefresh: {
+    authGen: number;
+    principalKey: string | null;
+    queue: Array<{
+      resolve: (token: string | null) => void;
+      reject: (error: Error) => void;
+    }>;
+  } | null = null;
 
   // Retry configuration
   private readonly maxRetries = 3;
@@ -376,10 +378,15 @@ export class ApiService implements IApiService {
             return Promise.reject(error);
           }
 
-          if (this.isRefreshing) {
-            // Queue this request until refresh completes
+          const active = this.activeRefresh;
+          const activeMatchesSession =
+            active !== null &&
+            active.authGen === getSessionAuthGeneration() &&
+            !hasPrincipalBeenReplaced(active.principalKey);
+          if (active && activeMatchesSession) {
+            // Queue this request onto the current session's active refresh flight
             return new Promise((resolve, reject) => {
-              this.failedQueue.push({ resolve, reject });
+              active.queue.push({ resolve, reject });
             }).then((token) => {
               if (hasSessionChanged()) {
                 return Promise.reject(error);
@@ -391,30 +398,44 @@ export class ApiService implements IApiService {
             });
           }
 
-          this.isRefreshing = true;
           const refreshStartGen = getSessionAuthGeneration();
           const refreshStartPrincipal = getActivePrincipalKey();
+          const flight = {
+            authGen: refreshStartGen,
+            principalKey: refreshStartPrincipal,
+            queue: [] as Array<{
+              resolve: (token: string | null) => void;
+              reject: (error: Error) => void;
+            }>,
+          };
+          this.activeRefresh = flight;
+
+          const resolveFlightQueue = (token: string | null) => {
+            const waiters = flight.queue.splice(0);
+            waiters.forEach(({ resolve }) => resolve(token));
+          };
+          const rejectFlightQueue = (err: Error) => {
+            const waiters = flight.queue.splice(0);
+            waiters.forEach(({ reject }) => reject(err));
+          };
           const didRefreshSessionChange = (): boolean =>
             hasSessionChanged() ||
             getSessionAuthGeneration() !== refreshStartGen ||
             hasPrincipalBeenReplaced(refreshStartPrincipal);
 
           try {
-            this.refreshPromise = this.refreshHandler();
-            const newToken = await this.refreshPromise;
+            const newToken = await this.refreshHandler();
 
             if (didRefreshSessionChange()) {
               appLogger.auth("Session superseded while refresh was in flight — aborting replay");
-              this.failedQueue.forEach(({ reject }) => reject(error));
-              this.failedQueue = [];
+              rejectFlightQueue(error);
               return Promise.reject(error);
             }
 
             if (newToken) {
               appLogger.auth("Token refreshed successfully");
               // Retry queued requests
-              this.failedQueue.forEach(({ resolve }) => resolve(newToken));
-              this.failedQueue = [];
+              resolveFlightQueue(newToken);
 
               if (originalRequest.headers) {
                 originalRequest.headers.Authorization = `Bearer ${newToken}`;
@@ -432,8 +453,7 @@ export class ApiService implements IApiService {
               appLogger.auth(
                 "Retrying with verified sibling-tab refresh token after handler returned null",
               );
-              this.failedQueue.forEach(({ resolve }) => resolve(siblingToken));
-              this.failedQueue = [];
+              resolveFlightQueue(siblingToken);
               if (originalRequest.headers) {
                 originalRequest.headers.Authorization = `Bearer ${siblingToken}`;
               }
@@ -450,20 +470,17 @@ export class ApiService implements IApiService {
               appLogger.warn(
                 "Token refresh failed transiently (429/5xx/offline); preserving active session",
               );
-              this.failedQueue.forEach(({ reject }) => reject(transientErr));
-              this.failedQueue = [];
+              rejectFlightQueue(transientErr);
               return Promise.reject(transientErr);
             }
 
             // Authoritative terminal refresh failure
-            this.failedQueue.forEach(({ reject }) => reject(new Error("Token refresh failed")));
-            this.failedQueue = [];
+            rejectFlightQueue(new Error("Token refresh failed"));
             this.handleUnauthorized();
             return Promise.reject(error);
           } catch (refreshError) {
             if (isSupersededAuthFlightError(refreshError) || didRefreshSessionChange()) {
-              this.failedQueue.forEach(({ reject }) => reject(refreshError as Error));
-              this.failedQueue = [];
+              rejectFlightQueue(refreshError as Error);
               return Promise.reject(refreshError);
             }
 
@@ -474,8 +491,7 @@ export class ApiService implements IApiService {
               siblingToken === getLastCoordinatedRefreshToken()
             ) {
               appLogger.auth("Retrying with verified sibling-tab refresh token after rejection");
-              this.failedQueue.forEach(({ resolve }) => resolve(siblingToken));
-              this.failedQueue = [];
+              resolveFlightQueue(siblingToken);
               if (originalRequest.headers) {
                 originalRequest.headers.Authorization = `Bearer ${siblingToken}`;
               }
@@ -491,19 +507,18 @@ export class ApiService implements IApiService {
                   : refreshError;
               const transientErr = toTransientAuthRefreshError(transientSource);
               appLogger.warn("Token refresh transiently failed; preserving active session");
-              this.failedQueue.forEach(({ reject }) => reject(transientErr));
-              this.failedQueue = [];
+              rejectFlightQueue(transientErr);
               return Promise.reject(transientErr);
             }
 
             appLogger.auth("Token refresh failed:", refreshError);
-            this.failedQueue.forEach(({ reject }) => reject(refreshError as Error));
-            this.failedQueue = [];
+            rejectFlightQueue(refreshError as Error);
             this.handleUnauthorized();
             return Promise.reject(refreshError);
           } finally {
-            this.isRefreshing = false;
-            this.refreshPromise = null;
+            if (this.activeRefresh === flight) {
+              this.activeRefresh = null;
+            }
           }
         }
 
