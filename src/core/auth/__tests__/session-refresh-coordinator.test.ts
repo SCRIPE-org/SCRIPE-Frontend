@@ -715,6 +715,50 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     expect(authBroadcast.getSessionInstanceId()).toBe("6.d");
     expect(coord.getSessionLoginGeneration()).toBe(loginGenBeforeHydration + 1);
 
+    // 8. Origin instance replacement BEFORE dispatch aborts without hitting executeRefresh,
+    //    returned JWT sub mismatch aborts without committing/broadcasting,
+    //    and coordinator reset during execution/timeout fences stale outcomes.
+    coord.resetSessionRefreshCoordinator();
+    authBroadcast.setSessionInstanceId("1.old");
+    window.localStorage.setItem("scr_auth_session_instance", "2.new");
+    const preDispatchSpy = vi.fn(async () => ({ accessToken: "tok-must-not-run", value: "ok" }));
+    await expect(
+      coord.coordinateSessionRefresh({
+        scope: { tenantId: "t-1", principalId: "u-1", sessionInstanceId: "1.old" },
+        executeRefresh: preDispatchSpy,
+      }),
+    ).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" });
+    expect(preDispatchSpy).not.toHaveBeenCalled();
+
+    authBroadcast.setSessionInstanceId("2.new");
+    secureTokenService.setAccessToken("eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1LTEifQ.sigA");
+    const broadcastMismatchSpy = vi.spyOn(authBroadcast, "broadcastTokenRefreshed");
+    await expect(
+      coord.coordinateSessionRefresh({
+        scope: { tenantId: "t-1", principalId: "u-1", sessionInstanceId: "2.new" },
+        executeRefresh: async () => ({
+          accessToken: "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1LW90aGVyIn0.sigB",
+          value: "ok",
+        }),
+      }),
+    ).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" });
+    expect(secureTokenService.getAccessToken()).toBe(
+      "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1LTEifQ.sigA",
+    );
+    expect(broadcastMismatchSpy).not.toHaveBeenCalled();
+    broadcastMismatchSpy.mockRestore();
+
+    let rejectStaleTimeout!: (err: unknown) => void;
+    const staleTimeoutFlight = coord.coordinateSessionRefresh({
+      executeRefresh: () => new Promise((_, reject) => (rejectStaleTimeout = reject)),
+    });
+    await vi.waitFor(() => expect(rejectStaleTimeout).toBeTypeOf("function"));
+    coord.resetSessionRefreshCoordinator();
+    rejectStaleTimeout(
+      Object.assign(new Error("Timed out"), { isTransientAuthError: true, code: "ECONNABORTED" }),
+    );
+    await expect(staleTimeoutFlight).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" });
+
     authBroadcast.setSessionInstanceId(null);
     coord.resetSessionRefreshCoordinator();
   });

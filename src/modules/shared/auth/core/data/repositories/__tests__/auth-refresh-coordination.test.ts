@@ -365,6 +365,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       ),
     );
     const oldRefreshPromise = oldRepo.refreshToken();
+    const oldRefreshPromiseB = oldRepo.refreshToken();
     await vi.waitFor(() => expect(resolveSlowOldRefresh).toBeTypeOf("function"));
     expect(forwardedSignal).toBeInstanceOf(AbortSignal);
 
@@ -376,18 +377,20 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     resolveSlowOldRefresh(
       LoginResponseModel.fromJson({ success: true, accessToken: VALID_INITIAL_JWT }),
     );
-    const oldRes = await oldRefreshPromise;
+    const [oldRes, oldResB] = await Promise.all([oldRefreshPromise, oldRefreshPromiseB]);
     expect(oldRes.kind).toBe("err");
-    // Simulate di.ts:94 calling clearTokens() unconditionally on Result.err
+    expect(oldResB.kind).toBe("err");
+    // Simulate di.ts and module-bridges.ts adapters BOTH calling clearTokens() on Result.err
+    oldRepo.clearTokens();
     oldRepo.clearTokens();
     expect(secureTokenService.getAccessToken()).toBe(freshToken);
     expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(true);
 
-    // One-shot suppression must NOT swallow a subsequent explicit clearTokens() later in the same replacement generation.
+    // Explicit clearTokens() after joined adapter calls consumes nothing further and performs normal cleanup.
     oldRepo.clearTokens();
     expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(false);
     expect(secureTokenService.getAccessToken()).toBeNull();
-    secureTokenService.setAccessToken(freshToken);
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
 
     // clearAllLocalStorage() sweeps coordinator token-adoption caches via cleanup registry without breaking active 401 logout sequences.
     const cacheRepo = new AuthRepository(
@@ -875,5 +878,66 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       { ok: "g2-recovered" },
     ]);
     expect(refreshCall).toBe(2);
+
+    // 11. Explicit clearTokens() after transient refresh failure STILL cleans up once the adapter's paired cleanup call runs.
+    resetSessionRefreshCoordinator();
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    storageMap.set(STORAGE_KEYS.APP_STORE, JSON.stringify({ state: { isAuthenticated: true } }));
+    const transientErr = Object.assign(new Error("Gateway 503"), { status: 503 });
+    const transientRepo = new AuthRepository(
+      makeAuthService(vi.fn().mockRejectedValue(transientErr)),
+    );
+    const tRes = await transientRepo.refreshToken();
+    expect(tRes.kind).toBe("err");
+    expect(isLastRefreshFailureTransient()).toBe(true);
+    // Paired adapter cleanup suppresses wipe:
+    transientRepo.clearTokens();
+    expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(true);
+    expect(secureTokenService.getAccessToken()).toBe(VALID_INITIAL_JWT);
+    // Subsequent explicit cleanup succeeds even while last outcome was transient:
+    transientRepo.clearTokens();
+    expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(false);
+    expect(secureTokenService.getAccessToken()).toBeNull();
+
+    // 12. Legacy base-revision TOKEN_REFRESHED omitting sessionPolicy fetches authoritative policy via getCurrentPrincipal().
+    resetSessionRefreshCoordinator();
+    useAppStore.setState({
+      isAuthenticated: true,
+      requireMfaEnrollment: true,
+      mustChangePassword: false,
+      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+    });
+    storageMap.set(
+      "scr_auth_refresh_lease",
+      JSON.stringify({ owner: "legacy-tab", expiresAt: Date.now() + 5_000 }),
+    );
+    const getPrincipalMock = vi.fn().mockResolvedValue({
+      id: "u-1",
+      username: "admin",
+      isTwoFactorEnabled: true,
+      mustChangePassword: true,
+    });
+    const legacyPolicyRepo = new AuthRepository({
+      refreshToken: vi.fn(),
+      getCurrentPrincipal: getPrincipalMock,
+    } as unknown as IAuthService);
+    const legacyRefreshPromise = legacyPolicyRepo.refreshToken();
+    setTimeout(() => {
+      storageMap.delete("scr_auth_refresh_lease");
+      (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
+        type: "TOKEN_REFRESHED",
+        accessToken: VALID_ROTATED_JWT,
+        scope: { tenantId: "t-1", principalUsername: "admin" },
+      });
+    }, 10);
+    const legacyAdopted = await legacyRefreshPromise;
+    expect(getPrincipalMock).toHaveBeenCalledTimes(1);
+    expect(legacyAdopted.kind).toBe("ok");
+    if (legacyAdopted.kind === "ok") {
+      expect(legacyAdopted.value.mustChangePassword).toBe(true);
+      expect(legacyAdopted.value.requireMfaEnrollment).toBe(false);
+    }
+    expect(useAppStore.getState().mustChangePassword).toBe(true);
+    expect(useAppStore.getState().requireMfaEnrollment).toBe(false);
   });
 });
