@@ -70,6 +70,7 @@ interface RecordedBroadcastToken {
 }
 
 let sessionGeneration = 0;
+let sessionLoginGeneration = 0;
 let inFlightPromise: Promise<CoordinatedRefreshResult<unknown>> | null = null;
 let inFlightGeneration: number | null = null;
 let lastOutcome: SessionRefreshOutcomeSnapshot | null = null;
@@ -409,6 +410,7 @@ export async function coordinateSessionRefresh<TResult>(
 /** Marks a new authenticated session/login and supersedes any older in-flight refresh work. */
 export function recordRefreshSuccess(): void {
   sessionGeneration += 1;
+  sessionLoginGeneration += 1;
   inFlightPromise = null;
   inFlightGeneration = null;
   lastBroadcastToken = null;
@@ -416,6 +418,11 @@ export function recordRefreshSuccess(): void {
   lastCoordinatedRefreshScope = undefined;
   lastOutcome = { kind: "ok", timestamp: Date.now() };
   notifyPendingWakeups();
+}
+
+/** Monotonic login-only epoch counter incremented strictly on replacement sign-ins, never on logout reset. */
+export function getSessionLoginGeneration(): number {
+  return sessionLoginGeneration;
 }
 
 /** Records a failed refresh disposition so downstream interceptors avoid transient logouts. */
@@ -452,6 +459,13 @@ export function resetSessionRefreshCoordinator(): void {
   unsubLogoutListener?.();
   unsubLogoutListener = null;
   clearRefreshLockAndEpochStorage(tabInstanceId);
+}
+
+if (typeof authBroadcast?.onSessionInstanceReconciled === "function") {
+  // Keep login-instance reconciliation armed across resets so pre-coordinator API flights fence cleanly.
+  authBroadcast.onSessionInstanceReconciled(() => {
+    recordRefreshSuccess();
+  });
 }
 
 if (typeof registerSessionCleanupCallback === "function") {

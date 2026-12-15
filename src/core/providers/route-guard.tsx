@@ -70,6 +70,8 @@ import {
 } from "@core/auth/auth-failure-classifier";
 import {
   getSessionAuthGeneration,
+  getSessionLoginGeneration,
+  recordRefreshSuccess,
   resetSessionRefreshCoordinator,
 } from "@core/auth/session-refresh-coordinator";
 import { SessionRecoveryView } from "@core/auth/SessionRecoveryView";
@@ -660,7 +662,9 @@ export function RouteGuard({ children }: RouteGuardProps) {
         const latestInstanceId =
           incomingScope?.sessionInstanceId ?? authBroadcast.readOriginSessionInstanceId?.() ?? null;
         if (latestInstanceId) {
-          authBroadcast.reconcileSessionInstanceId?.(latestInstanceId);
+          authBroadcast.reconcileSessionInstanceId?.(latestInstanceId, {
+            invalidateActiveFlights: Boolean(incomingScope?.sessionInstanceId),
+          });
         }
         if (incomingScope?.sessionInstanceId && hasTransientFailureRef.current) {
           setTransientSessionFailure(null);
@@ -679,6 +683,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
       latestDepsRef.current.queryClient.clear();
 
       if (persistedKey) {
+        recordRefreshSuccess();
         setActivePrincipalKey(persistedKey);
         authBroadcast.setSessionInstanceId?.(
           incomingScope?.sessionInstanceId ?? authBroadcast.readOriginSessionInstanceId?.() ?? null,
@@ -1161,7 +1166,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
 
     const appState = useAppStore.getState();
     const capturedScopeKey = latestTargetRef.current.sessionRecoveryScopeKey;
-    const capturedAuthGeneration = getSessionAuthGeneration();
+    const capturedLoginGeneration = getSessionLoginGeneration();
     const capturedPersistedPrincipal = readPersistedAppPrincipalKey();
     const capturedSessionInstanceId = authBroadcast.getSessionInstanceId?.() ?? null;
     const capturedOriginInstanceId = authBroadcast.readOriginSessionInstanceId?.() ?? null;
@@ -1191,7 +1196,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
       const persistedPrincipalNow = readPersistedAppPrincipalKey();
       const originInstanceNow = authBroadcast.readOriginSessionInstanceId?.() ?? null;
       const hasSuccessorSession =
-        getSessionAuthGeneration() !== capturedAuthGeneration ||
+        getSessionLoginGeneration() !== capturedLoginGeneration ||
         latestTargetRef.current.sessionRecoveryScopeKey !== capturedScopeKey ||
         (persistedPrincipalNow !== null && persistedPrincipalNow !== capturedPersistedPrincipal) ||
         (originInstanceNow !== null && originInstanceNow !== capturedOriginInstanceId);

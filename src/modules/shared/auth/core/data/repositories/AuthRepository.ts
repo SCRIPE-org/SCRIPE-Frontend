@@ -64,7 +64,6 @@ import {
   recordRefreshSuccess,
   resetSessionRefreshCoordinator,
 } from "@core/auth/session-refresh-coordinator";
-import { abortPendingRelayLogouts } from "@core/services/custom-domain-relay-client";
 
 /**
  * Import from domain layer + re-export for backward compatibility.
@@ -134,7 +133,6 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
-      abortPendingRelayLogouts();
       this.supersededAtGeneration = null;
       authBroadcast.rotateSessionInstanceId?.();
       recordRefreshSuccess();
@@ -208,7 +206,6 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
-      abortPendingRelayLogouts();
       this.supersededAtGeneration = null;
       authBroadcast.rotateSessionInstanceId?.();
       recordRefreshSuccess();
@@ -605,7 +602,6 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
-      abortPendingRelayLogouts();
       this.supersededAtGeneration = null;
       authBroadcast.rotateSessionInstanceId?.();
       recordRefreshSuccess();
@@ -639,6 +635,8 @@ export class AuthRepository implements IAuthRepository {
   }
 
   clearSessionOnLoginMount(): void {
+    resetSessionRefreshCoordinator();
+    authBroadcast.setSessionInstanceId?.(null);
     clearSessionOnLoginMount();
   }
 

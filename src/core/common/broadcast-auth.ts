@@ -34,6 +34,14 @@ function parseSessionInstanceSeq(id?: string | null): number | null {
   return Number.isInteger(seq) && seq > 0 ? seq : null;
 }
 
+function compareSessionInstanceIds(a: string, b: string): number | null {
+  const seqA = parseSessionInstanceSeq(a);
+  const seqB = parseSessionInstanceSeq(b);
+  if (seqA === null || seqB === null) return null;
+  if (seqA !== seqB) return seqA - seqB;
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 export interface AuthBroadcastScope {
   origin?: string;
   tenantId?: string | null;
@@ -77,6 +85,9 @@ class AuthBroadcastService {
     (token: string, sessionPolicy?: AuthSessionPolicySnapshot, scope?: AuthBroadcastScope) => void
   >();
   private onImpersonationCallbacks = new Set<(type: "start" | "stop") => void>();
+  private onSessionInstanceReconciledCallbacks = new Set<
+    (nextId: string, prevId: string | null) => void
+  >();
   private activeSessionInstanceId: string | null = null;
   private lastAllocatedSeq = 0;
   private supersededSessionInstanceIds = new Set<string>();
@@ -188,11 +199,13 @@ class AuthBroadcastService {
         this.activeSessionInstanceId &&
         scope.sessionInstanceId !== this.activeSessionInstanceId
       ) {
-        const incomingSeq = parseSessionInstanceSeq(scope.sessionInstanceId);
-        const activeSeq = parseSessionInstanceSeq(this.activeSessionInstanceId);
-        if (incomingSeq !== null && activeSeq !== null) {
-          // Reject older superseded login instances while accepting strictly newer logins of the same account.
-          if (incomingSeq < activeSeq) {
+        const cmp = compareSessionInstanceIds(
+          scope.sessionInstanceId,
+          this.activeSessionInstanceId,
+        );
+        if (cmp !== null) {
+          // Reject lower total-order instances (including equal-seq tie-breaks) while accepting newer logins.
+          if (cmp < 0) {
             return false;
           }
         } else {
@@ -250,7 +263,9 @@ class AuthBroadcastService {
           event.scope?.sessionInstanceId &&
           this.isCompatibleTenantAndPrincipal(event.scope, false, { ignoreSessionInstance: true })
         ) {
-          this.reconcileSessionInstanceId(event.scope.sessionInstanceId);
+          this.reconcileSessionInstanceId(event.scope.sessionInstanceId, {
+            invalidateActiveFlights: true,
+          });
         }
         for (const cb of this.onLoginSuccessCallbacks) {
           cb(event.scope);
@@ -267,7 +282,9 @@ class AuthBroadcastService {
           event.scope?.sessionInstanceId &&
           event.scope.sessionInstanceId !== this.activeSessionInstanceId
         ) {
-          this.reconcileSessionInstanceId(event.scope.sessionInstanceId);
+          this.reconcileSessionInstanceId(event.scope.sessionInstanceId, {
+            invalidateActiveFlights: Boolean(this.activeSessionInstanceId),
+          });
         }
         secureTokenService.setAccessToken(event.accessToken);
         if (event.expiresAt) {
@@ -367,6 +384,15 @@ class AuthBroadcastService {
     };
   }
 
+  onSessionInstanceReconciled(
+    callback: (nextId: string, prevId: string | null) => void,
+  ): () => void {
+    this.onSessionInstanceReconciledCallbacks.add(callback);
+    return () => {
+      this.onSessionInstanceReconciledCallbacks.delete(callback);
+    };
+  }
+
   getSessionInstanceId(): string | null {
     return this.activeSessionInstanceId;
   }
@@ -398,16 +424,22 @@ class AuthBroadcastService {
     }
   }
 
-  reconcileSessionInstanceId(nextId: string | null | undefined): boolean {
+  reconcileSessionInstanceId(
+    nextId: string | null | undefined,
+    options?: { invalidateActiveFlights?: boolean },
+  ): boolean {
     if (!nextId) return false;
     if (nextId === this.activeSessionInstanceId) return true;
     if (this.supersededSessionInstanceIds.has(nextId)) return false;
-    const nextSeq = parseSessionInstanceSeq(nextId);
-    const activeSeq = parseSessionInstanceSeq(this.activeSessionInstanceId);
-    if (nextSeq !== null && activeSeq !== null && nextSeq < activeSeq) {
-      return false;
+    const previousId = this.activeSessionInstanceId;
+    if (previousId) {
+      const cmp = compareSessionInstanceIds(nextId, previousId);
+      if (cmp !== null && cmp < 0) {
+        return false;
+      }
     }
-    this.addSupersededSessionInstanceId(this.activeSessionInstanceId);
+    const nextSeq = parseSessionInstanceSeq(nextId);
+    this.addSupersededSessionInstanceId(previousId);
     this.activeSessionInstanceId = nextId;
     if (nextSeq !== null && nextSeq > this.lastAllocatedSeq) {
       this.lastAllocatedSeq = nextSeq;
@@ -426,6 +458,11 @@ class AuthBroadcastService {
         // Ignore storage errors in restricted browsing contexts
       }
     }
+    if (options?.invalidateActiveFlights) {
+      for (const cb of this.onSessionInstanceReconciledCallbacks) {
+        cb(nextId, previousId);
+      }
+    }
     return true;
   }
 
@@ -435,7 +472,7 @@ class AuthBroadcastService {
     const currentPrincipal = this.getCurrentPrincipalKeyFromState();
     const persistedPrincipal = readPersistedAppPrincipalKey();
     if (currentPrincipal && persistedPrincipal && currentPrincipal === persistedPrincipal) {
-      this.reconcileSessionInstanceId(originInstanceId);
+      this.reconcileSessionInstanceId(originInstanceId, { invalidateActiveFlights: true });
     }
   }
 

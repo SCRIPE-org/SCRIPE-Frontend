@@ -11,20 +11,27 @@ import {
 
 const DEFAULT_RELAY_REFRESH_TIMEOUT_MS = 12_000;
 const DEFAULT_RELAY_REQUEST_TIMEOUT_MS = 15_000;
-const activeLogoutRelayControllers = new Set<AbortController>();
+const activeLogoutRelayPromises = new Set<Promise<void>>();
 
-/** Aborts any stalled `/api/auth/session/logout` fetch so delayed Set-Cookie eviction cannot hit a newer login. */
-export function abortPendingRelayLogouts(): void {
-  for (const controller of activeLogoutRelayControllers) {
-    try {
-      controller.abort(
-        new DOMException("Superseded by newer authentication session", "AbortError"),
-      );
-    } catch {
-      // Ignore abort errors on already-settled controllers
-    }
+/** Serializes login session establishment behind any in-flight `/api/auth/session/logout` fetch so old Set-Cookie clears cannot clobber new sessions. */
+async function waitForPendingRelayLogouts(signal?: AbortSignal): Promise<void> {
+  if (activeLogoutRelayPromises.size === 0) return;
+  const pending = Promise.allSettled(Array.from(activeLogoutRelayPromises));
+  if (!signal) {
+    await pending;
+    return;
   }
-  activeLogoutRelayControllers.clear();
+  if (signal.aborted) {
+    throw signal.reason ?? new DOMException("Aborted", "AbortError");
+  }
+  await new Promise<void>((resolve, reject) => {
+    const onAbort = () => reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+    signal.addEventListener("abort", onAbort, { once: true });
+    void pending.finally(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    });
+  });
 }
 
 /** Optional authentication, cancellation, & step-up sudo headers for custom-domain session relay calls. */
@@ -194,6 +201,10 @@ export async function postCustomDomainSessionRelay<T>(
     (relayEndpoint === "/api/auth/session/refresh"
       ? DEFAULT_RELAY_REFRESH_TIMEOUT_MS
       : DEFAULT_RELAY_REQUEST_TIMEOUT_MS);
+  if (relayEndpoint === "/api/auth/session/establish" && !AUTHENTICATED_ESTABLISH_MODES.has(mode)) {
+    await waitForPendingRelayLogouts(options.signal);
+  }
+
   const controller = new AbortController();
   let didTimeout = false;
   const externalSignal = options.signal;
@@ -211,8 +222,12 @@ export async function postCustomDomainSessionRelay<T>(
   }, timeoutMs);
   (timeoutId as { unref?: () => void }).unref?.();
 
+  const logoutRef: { settle?: () => void; promise?: Promise<void> } = {};
   if (relayEndpoint === "/api/auth/session/logout") {
-    activeLogoutRelayControllers.add(controller);
+    logoutRef.promise = new Promise<void>((resolve) => {
+      logoutRef.settle = resolve;
+    });
+    activeLogoutRelayPromises.add(logoutRef.promise);
   }
 
   let response: Response;
@@ -237,8 +252,9 @@ export async function postCustomDomainSessionRelay<T>(
   } finally {
     clearTimeout(timeoutId);
     externalSignal?.removeEventListener("abort", handleExternalAbort);
-    if (relayEndpoint === "/api/auth/session/logout") {
-      activeLogoutRelayControllers.delete(controller);
+    if (logoutRef.promise) {
+      activeLogoutRelayPromises.delete(logoutRef.promise);
+      logoutRef.settle?.();
     }
   }
   let parsed: unknown = {};
@@ -302,22 +318,5 @@ export async function postCustomDomainSessionRelay<T>(
     throw err;
   }
 
-  const unwrapped = unwrapRelayPayload<T>(parsed);
-  if (relayEndpoint === "/api/auth/session/establish" && !AUTHENTICATED_ESTABLISH_MODES.has(mode)) {
-    const payloadObj =
-      unwrapped && typeof unwrapped === "object" && !Array.isArray(unwrapped)
-        ? (unwrapped as Record<string, unknown>)
-        : null;
-    const isPendingContinuation =
-      Boolean(payloadObj?.requires2FA) ||
-      Boolean(payloadObj?.requiresWorkspaceSelection) ||
-      (mode === "qr-status" && payloadObj?.status !== "approved");
-    const hasAccessToken =
-      typeof payloadObj?.accessToken === "string" && payloadObj.accessToken.trim().length > 0;
-    if (hasAccessToken && !isPendingContinuation) {
-      abortPendingRelayLogouts();
-    }
-  }
-
-  return unwrapped;
+  return unwrapRelayPayload<T>(parsed);
 }
