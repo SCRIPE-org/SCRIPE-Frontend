@@ -437,20 +437,78 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     ).rejects.toMatchObject({ isTransientAuthError: true, code: "ECONNABORTED" });
     expect(observedSignal?.aborted).toBe(true);
 
-    // 4. Scope mismatch does not fall back to a cross-tenant token via lastCoordinatedRefreshToken.
-    const nextRes = await coord.coordinateSessionRefresh({
+    // 4. Active-token fallback enforces scope when waiting at lock acquisition (lastBroadcastToken stale/ineligible).
+    installSharedLockManager();
+    const { secureTokenService } = await import("@core/common/secure-token-service");
+    const dateNowSpy = vi.spyOn(Date, "now");
+
+    // Seed Tenant A's coordinated token at t=1500 so its lastBroadcastToken has receivedAt=1500.
+    dateNowSpy.mockReturnValue(1_500);
+    const tenantARes = await coord.coordinateSessionRefresh({
       scope: { tenantId: "tenant-a", principalUsername: "alice" },
       executeRefresh: async () => ({ accessToken: "tok-tenant-a", value: "ok" }),
     });
-    expect(nextRes.accessToken).toBe("tok-tenant-a");
+    expect(tenantARes.accessToken).toBe("tok-tenant-a");
 
+    // Differing scope (Tenant B) waits at lock acquisition with tokenBeforeWait="tok-initial" and waitStartedAt=2000;
+    // active token is updated to "tok-tenant-a" while locked so ONLY active-token fallback is eligible.
+    let releaseLockA!: () => void;
+    void navigator.locks.request(
+      "scr_auth_refresh_mutex",
+      () => new Promise<void>((r) => (releaseLockA = r)),
+    );
+    await vi.waitFor(() => expect(releaseLockA).toBeTypeOf("function"));
+
+    secureTokenService.setAccessToken("tok-initial");
+    dateNowSpy.mockReturnValue(2_000);
     const tenantBRefresh = vi.fn(async () => ({ accessToken: "tok-tenant-b", value: "ok" }));
-    const tenantBRes = await coord.coordinateSessionRefresh({
+    const tenantBFlight = coord.coordinateSessionRefresh({
       scope: { tenantId: "tenant-b", principalUsername: "bob" },
       executeRefresh: tenantBRefresh,
     });
+    secureTokenService.setAccessToken("tok-tenant-a");
+    dateNowSpy.mockReturnValue(2_001);
+    releaseLockA();
+
+    const tenantBRes = await tenantBFlight;
     expect(tenantBRefresh).toHaveBeenCalledTimes(1);
     expect(tenantBRes).toMatchObject({ source: "network", accessToken: "tok-tenant-b" });
+
+    // Re-seed Tenant A at t=3000 and prove a MATCHING scope under the exact same active-token-only fallback adopts it.
+    dateNowSpy.mockReturnValue(3_000);
+    await coord.coordinateSessionRefresh({
+      scope: { tenantId: "tenant-a", principalUsername: "alice" },
+      executeRefresh: async () => ({ accessToken: "tok-tenant-a-2", value: "ok" }),
+    });
+
+    let releaseLockB!: () => void;
+    void navigator.locks.request(
+      "scr_auth_refresh_mutex",
+      () => new Promise<void>((r) => (releaseLockB = r)),
+    );
+    await vi.waitFor(() => expect(releaseLockB).toBeTypeOf("function"));
+
+    secureTokenService.setAccessToken("tok-initial");
+    dateNowSpy.mockReturnValue(4_000);
+    const tenantA2Refresh = vi.fn(async () => ({
+      accessToken: "tok-tenant-a-unused",
+      value: "ok",
+    }));
+    const tenantA2Flight = coord.coordinateSessionRefresh({
+      scope: { tenantId: "tenant-a", principalUsername: "alice" },
+      executeRefresh: tenantA2Refresh,
+    });
+    secureTokenService.setAccessToken("tok-tenant-a-2");
+    dateNowSpy.mockReturnValue(4_001);
+    releaseLockB();
+
+    const tenantA2Res = await tenantA2Flight;
+    expect(tenantA2Refresh).not.toHaveBeenCalled();
+    expect(tenantA2Res).toMatchObject({
+      source: "adopted_cross_tab",
+      accessToken: "tok-tenant-a-2",
+    });
+    dateNowSpy.mockRestore();
 
     // 5. Same-ms incoming sibling LOGOUT advances sessionGeneration without poisoning subsequent refresh calls,
     //    sessionInstanceId mismatches ignore foreign login policies, and reset preserves active local leases until finally.
@@ -489,6 +547,104 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     releaseLocal({ accessToken: "tok-superseded", value: "ok" });
     await expect(activeLocalFlight).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" });
     expect(window.localStorage.getItem("scr_auth_refresh_lease")).toBeNull();
+
+    coord.resetSessionRefreshCoordinator();
+
+    // 6. Late-resolving timed-out execution must NOT commit or overwrite a newer flight's token.
+    installSharedLockManager();
+    coord.resetSessionRefreshCoordinator();
+    let resolveTimedOutExec!: (v: { accessToken: string; value: string }) => void;
+    const timedOutBroadcastSpy = vi.spyOn(authBroadcast, "broadcastTokenRefreshed");
+    const timedOutFlight = coord.coordinateSessionRefresh({
+      executionTimeoutMs: 25,
+      executeRefresh: () =>
+        new Promise<{ accessToken: string; value: string }>((r) => (resolveTimedOutExec = r)),
+    });
+    await expect(timedOutFlight).rejects.toMatchObject({
+      isTransientAuthError: true,
+      code: "ECONNABORTED",
+    });
+
+    const replacementRes = await coord.coordinateSessionRefresh({
+      executeRefresh: async () => ({ accessToken: "tok-newer-valid", value: "ok" }),
+    });
+    expect(replacementRes.accessToken).toBe("tok-newer-valid");
+    const callsAfterReplacement = timedOutBroadcastSpy.mock.calls.length;
+
+    resolveTimedOutExec({ accessToken: "tok-late-expired", value: "stale" });
+    await new Promise((r) => setTimeout(r, 15));
+    expect(secureTokenService.getAccessToken()).toBe("tok-newer-valid");
+    expect(timedOutBroadcastSpy.mock.calls.length).toBe(callsAfterReplacement);
+    timedOutBroadcastSpy.mockRestore();
+
+    // 7. Same-principal LOGIN_SUCCESS reconciles sessionInstanceId while superseded instance stays blocked,
+    //    and separate monotonic rotateSessionInstanceId logins accept newer same-account LOGOUT.
+    useAppStore.setState({
+      isAuthenticated: true,
+      requireMfaEnrollment: false,
+      user: { id: "u-1", tenantId: "t-1", username: "alice" } as never,
+    });
+    authBroadcast.setSessionInstanceId("sess-alpha");
+    const handleMsg = (
+      authBroadcast as unknown as { handleMessage: (e: unknown) => void }
+    ).handleMessage.bind(authBroadcast);
+    handleMsg({
+      type: "LOGIN_SUCCESS",
+      scope: {
+        origin: window.location.origin,
+        tenantId: "t-1",
+        principalId: "u-1",
+        principalUsername: "alice",
+        sessionInstanceId: "sess-beta",
+      },
+    });
+    expect(authBroadcast.getSessionInstanceId()).toBe("sess-beta");
+
+    // Replacement session TOKEN_REFRESHED is accepted...
+    handleMsg({
+      type: "TOKEN_REFRESHED",
+      accessToken: "tok-beta-refresh",
+      scope: {
+        origin: window.location.origin,
+        tenantId: "t-1",
+        principalId: "u-1",
+        sessionInstanceId: "sess-beta",
+      },
+    });
+    expect(secureTokenService.getAccessToken()).toBe("tok-beta-refresh");
+
+    // ...while old superseded instance remains rejected.
+    handleMsg({
+      type: "TOKEN_REFRESHED",
+      accessToken: "tok-alpha-stale",
+      scope: {
+        origin: window.location.origin,
+        tenantId: "t-1",
+        principalId: "u-1",
+        sessionInstanceId: "sess-alpha",
+      },
+    });
+    expect(secureTokenService.getAccessToken()).toBe("tok-beta-refresh");
+
+    // Monotonic logins: newer tab's app-scoped LOGOUT clears older same-account sibling tab.
+    const inst1 = authBroadcast.rotateSessionInstanceId();
+    const inst2 = authBroadcast.rotateSessionInstanceId();
+    authBroadcast.setSessionInstanceId(inst1);
+    const logoutObserved = vi.fn();
+    const unsubLogout = authBroadcast.onLogout(logoutObserved);
+    handleMsg({
+      type: "LOGOUT",
+      scope: {
+        origin: window.location.origin,
+        tenantId: "t-1",
+        principalId: "u-1",
+        sessionInstanceId: inst2,
+        logoutScope: "app",
+      },
+    });
+    expect(logoutObserved).toHaveBeenCalledTimes(1);
+    unsubLogout();
+    authBroadcast.setSessionInstanceId(null);
 
     coord.resetSessionRefreshCoordinator();
   });

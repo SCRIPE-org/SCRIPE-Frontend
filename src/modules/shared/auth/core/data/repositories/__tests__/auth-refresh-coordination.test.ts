@@ -390,6 +390,17 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     secureTokenService.setAccessToken(freshToken);
 
     // clearAllLocalStorage() sweeps coordinator token-adoption caches via cleanup registry without breaking active 401 logout sequences.
+    const cacheRepo = new AuthRepository(
+      makeAuthService(
+        vi.fn(async () =>
+          LoginResponseModel.fromJson({ success: true, accessToken: VALID_ROTATED_JWT }),
+        ),
+      ),
+    );
+    const cacheRefreshRes = await cacheRepo.refreshToken();
+    expect(cacheRefreshRes.kind).toBe("ok");
+    expect(getLastCoordinatedRefreshToken()).toBe(VALID_ROTATED_JWT);
+
     const genBeforeClearStorage = getSessionAuthGeneration();
     clearAllLocalStorage();
     expect(getSessionAuthGeneration()).toBe(genBeforeClearStorage);
@@ -466,27 +477,69 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     expect(secureTokenService.getAccessToken()).toBe(freshToken);
     expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(true);
 
-    // 5. Custom-domain relay refresh bounds hung fetch with TransientSessionRefreshError and aborts pending logout on establish.
+    // 5. Custom-domain relay bounds header/body streaming, parses HTTP-date Retry-After,
+    //    only aborts pending logout on completed login establishment, and ApiService honors Retry-After + null-cleared terminal logout.
     const { postCustomDomainSessionRelay } =
       await import("@core/services/custom-domain-relay-client");
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
       const url = String(input);
       const signal = init?.signal;
+      if (url === "/api/auth/session/establish") {
+        const parsedBody = init?.body ? (JSON.parse(String(init.body)) as { mode?: string }) : {};
+        if (parsedBody.mode === "admin-login-pending-2fa") {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({ requires2FA: true, twoFactorPendingToken: "mfa-pending" }),
+              { status: 200 },
+            ),
+          );
+        }
+        return Promise.resolve(
+          new Response(JSON.stringify({ accessToken: freshToken }), { status: 200 }),
+        );
+      }
+      if (url === "/api/auth/session/refresh" && init?.body === '{"mode":"stream-hang"}') {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          headers: new Headers(),
+          text: () =>
+            new Promise<string>((_resolve, reject) => {
+              signal?.addEventListener("abort", () => {
+                reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+              });
+            }),
+        } as unknown as Response);
+      }
+      if (url === "/api/auth/session/refresh" && init?.body === '{"mode":"http-date-429"}') {
+        const futureDate = new Date(Date.now() + 8_000).toUTCString();
+        return Promise.resolve(
+          new Response(JSON.stringify({ message: "Slow down" }), {
+            status: 429,
+            headers: { "Retry-After": futureDate },
+          }),
+        );
+      }
       return new Promise((_resolve, reject) => {
         signal?.addEventListener("abort", () => {
           reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
         });
-        if (url === "/api/auth/session/establish") {
-          return Promise.resolve(
-            new Response(JSON.stringify({ accessToken: freshToken }), { status: 200 }),
-          ).then(_resolve);
-        }
       });
     });
 
     await expect(
       postCustomDomainSessionRelay("/api/auth/session/refresh", {}, { timeoutMs: 25 }),
     ).rejects.toMatchObject({ isTransientAuthError: true, code: "ECONNABORTED" });
+    await expect(
+      postCustomDomainSessionRelay(
+        "/api/auth/session/refresh",
+        { mode: "stream-hang" },
+        { timeoutMs: 25 },
+      ),
+    ).rejects.toMatchObject({ isTransientAuthError: true, code: "ECONNABORTED" });
+    await expect(
+      postCustomDomainSessionRelay("/api/auth/session/refresh", { mode: "http-date-429" }),
+    ).rejects.toMatchObject({ status: 429, retryAfterMs: expect.any(Number) });
 
     let logoutSignal: AbortSignal | undefined;
     const pendingLogoutRelay = postCustomDomainSessionRelay(
@@ -499,9 +552,135 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       logoutSignal = logoutCall?.[1]?.signal ?? undefined;
       expect(logoutSignal).toBeDefined();
     });
-    await postCustomDomainSessionRelay("/api/auth/session/establish", { mode: "login" });
+    // Authenticated profile mode & pending 2FA challenge must NOT abort pending logout.
+    await postCustomDomainSessionRelay("/api/auth/session/establish", {
+      mode: "revoke-other-sessions",
+    });
+    expect(logoutSignal?.aborted).toBe(false);
+    await postCustomDomainSessionRelay("/api/auth/session/establish", {
+      mode: "admin-login-pending-2fa",
+    });
+    expect(logoutSignal?.aborted).toBe(false);
+
+    // Completed login with issued accessToken aborts stalled logout relay.
+    await postCustomDomainSessionRelay("/api/auth/session/establish", { mode: "admin-login" });
     expect(logoutSignal?.aborted).toBe(true);
     await expect(pendingLogoutRelay).rejects.toThrow();
     fetchSpy.mockRestore();
+
+    // 6. Terminal refresh clearing activePrincipalKey to null must still run handleUnauthorized,
+    //    axiosPublic applies 15s refresh timeout when Axios defaults timeout=0, and getWithRetry honors Retry-After.
+    resetSessionRefreshCoordinator();
+    const { setActivePrincipalKey } = await import("@core/common/active-principal");
+    setActivePrincipalKey("admin:t-1:u-1");
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    const termApi = new ApiService("/api");
+    const termLogoutSpy = vi.fn();
+    termApi.setLogoutHandler(termLogoutSpy);
+    const termRepo = new AuthRepository(
+      makeAuthService(
+        vi.fn(async () =>
+          LoginResponseModel.fromJson({
+            success: false,
+            accessToken: "",
+          }),
+        ),
+      ),
+    );
+    termApi.setRefreshHandler(async () => {
+      const res = await termRepo.refreshToken();
+      if (res.kind === "err") {
+        termRepo.clearTokens();
+        return null;
+      }
+      return res.value.accessToken;
+    });
+    const termInst = (termApi as unknown as { axiosInstance: AxiosInstance }).axiosInstance;
+    termInst.defaults.adapter = async (cfg) => {
+      throw new AxiosError("Unauthorized", "ERR_BAD_REQUEST", cfg as never, undefined, {
+        status: 401,
+        statusText: "Unauthorized",
+        headers: {},
+        config: cfg as never,
+        data: {},
+      });
+    };
+    await expect(termApi.get("/v1/secure-item")).rejects.toBeDefined();
+    expect(termLogoutSpy).toHaveBeenCalledTimes(1);
+
+    const publicInst = (termApi as unknown as { axiosPublic: AxiosInstance }).axiosPublic;
+    let seenDefaultTimeout: number | undefined;
+    let seenOverrideTimeout: number | undefined;
+    publicInst.defaults.adapter = async (cfg) => {
+      if (cfg.headers?.["X-Test"] === "override") {
+        seenOverrideTimeout = cfg.timeout;
+      } else {
+        seenDefaultTimeout = cfg.timeout;
+      }
+      return { status: 200, statusText: "OK", headers: {}, config: cfg, data: {} } as never;
+    };
+    await publicInst.post("/auth/admin/refresh", {}, { timeout: 0 });
+    await publicInst.post(
+      "/auth/admin/refresh",
+      {},
+      { timeout: 4_321, headers: { "X-Test": "override" } },
+    );
+    expect(seenDefaultTimeout).toBe(15_000);
+    expect(seenOverrideTimeout).toBe(4_321);
+
+    // getWithRetry honors preserved retryAfterMs (e.g. 5000ms) after 401 -> 503 refresh error.
+    resetSessionRefreshCoordinator();
+    setActivePrincipalKey("admin:t-1:u-1");
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    const retryAfterApi = new ApiService("/api");
+    let refreshAttempt = 0;
+    retryAfterApi.setRefreshHandler(async () => {
+      refreshAttempt += 1;
+      if (refreshAttempt === 1) {
+        throw new TransientSessionRefreshError("Rate limited", {
+          status: 503,
+          retryAfterMs: 5_000,
+        });
+      }
+      secureTokenService.setAccessToken(VALID_ROTATED_JWT);
+      return VALID_ROTATED_JWT;
+    });
+    const retryAfterInst = (retryAfterApi as unknown as { axiosInstance: AxiosInstance })
+      .axiosInstance;
+    let retryReqAttempt = 0;
+    retryAfterInst.defaults.adapter = async (cfg) => {
+      retryReqAttempt += 1;
+      if (retryReqAttempt === 1) {
+        throw new AxiosError("Unauthorized", "ERR_BAD_REQUEST", cfg as never, undefined, {
+          status: 401,
+          statusText: "Unauthorized",
+          headers: {},
+          config: cfg as never,
+          data: {},
+        });
+      }
+      return {
+        status: 200,
+        statusText: "OK",
+        headers: {},
+        config: cfg,
+        data: { ok: true },
+      } as never;
+    };
+    vi.useFakeTimers();
+    try {
+      const retryAfterPromise = retryAfterApi.getWithRetry<{ ok: boolean }>("/v1/leads");
+      let settledEarly = false;
+      void retryAfterPromise.then(() => {
+        settledEarly = true;
+      });
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(settledEarly).toBe(false);
+      await vi.advanceTimersByTimeAsync(3_100);
+      await expect(retryAfterPromise).resolves.toEqual({ ok: true });
+      expect(retryReqAttempt).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

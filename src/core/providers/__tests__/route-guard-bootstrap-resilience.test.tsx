@@ -12,6 +12,8 @@ const {
   mockLogout,
   mockForceLogout,
   mockBroadcastLogout,
+  mockOnTokenRefreshedRef,
+  mockOnLoginSuccessRef,
   mockQueryClear,
   mockAppState,
 } = vi.hoisted(() => {
@@ -47,6 +49,8 @@ const {
     mockLogout: vi.fn().mockResolvedValue(undefined),
     mockForceLogout: forceLogout,
     mockBroadcastLogout: vi.fn(),
+    mockOnTokenRefreshedRef: { current: null as (() => void) | null },
+    mockOnLoginSuccessRef: { current: null as ((scope?: unknown) => void) | null },
     mockQueryClear: vi.fn(),
     mockAppState: state,
   };
@@ -76,8 +80,18 @@ vi.mock("@core/common/secure-token-service", () => ({
 }));
 vi.mock("@core/common/broadcast-auth", () => ({
   authBroadcast: {
-    onTokenRefreshed: () => () => {},
-    onLoginSuccess: () => () => {},
+    onTokenRefreshed: (cb: () => void) => {
+      mockOnTokenRefreshedRef.current = cb;
+      return () => {
+        if (mockOnTokenRefreshedRef.current === cb) mockOnTokenRefreshedRef.current = null;
+      };
+    },
+    onLoginSuccess: (cb: (scope?: unknown) => void) => {
+      mockOnLoginSuccessRef.current = cb;
+      return () => {
+        if (mockOnLoginSuccessRef.current === cb) mockOnLoginSuccessRef.current = null;
+      };
+    },
     onLogout: () => () => {},
     broadcastLogout: mockBroadcastLogout,
   },
@@ -130,8 +144,23 @@ import { RouteGuard } from "@core/providers/route-guard";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 
 describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
+  let localStorageMap: Map<string, string>;
+
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorageMap = new Map<string, string>();
+    vi.spyOn(window.localStorage, "getItem").mockImplementation((key: string) =>
+      localStorageMap.has(key) ? localStorageMap.get(key)! : null,
+    );
+    vi.spyOn(window.localStorage, "setItem").mockImplementation((key: string, val: string) => {
+      localStorageMap.set(key, String(val));
+    });
+    vi.spyOn(window.localStorage, "removeItem").mockImplementation((key: string) => {
+      localStorageMap.delete(key);
+    });
+    vi.spyOn(window.localStorage, "clear").mockImplementation(() => {
+      localStorageMap.clear();
+    });
     sessionStorage.clear();
     mockPathname = "/crm/leads";
     mockHasToken.mockReturnValue(false);
@@ -391,8 +420,19 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     vi.useFakeTimers();
     try {
       mockLogout.mockImplementationOnce(() => new Promise(() => {}));
+      mockForceLogout.mockImplementationOnce(() => {
+        mockHasToken.mockReturnValue(false);
+        mockAppState.isAuthenticated = false;
+        mockAppState.user = null;
+      });
       fireEvent.click(screen.getByTestId("session-recovery-signout"));
-      // Protected content must remain strictly hidden while logout request is still pending.
+      // Supply a valid token and dispatch online to clear recovery while logout stays pending,
+      // proving isSigningOut independently keeps protected routes hidden.
+      mockHasToken.mockReturnValue(true);
+      await act(async () => {
+        window.dispatchEvent(new Event("online"));
+      });
+      expect(screen.queryByTestId("session-recovery-view")).not.toBeInTheDocument();
       expect(screen.queryByTestId("protected-session")).not.toBeInTheDocument();
 
       await act(async () => {
@@ -409,6 +449,100 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
         }),
       );
       expect(screen.queryByTestId("protected-session")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("lets unknown routes reach children while preserving recovery on protected routes, recovers on sibling TOKEN_REFRESHED, and skips stale Sign Out cleanup on successor login", async () => {
+    // 1. Unknown route bypasses SessionRecoveryView; protected route keeps it active.
+    mockRefreshToken.mockRejectedValueOnce(
+      new TransientSessionRefreshError("Gateway 503", { status: 503 }),
+    );
+    const { rerender } = render(
+      <RouteGuard>
+        <div data-testid="protected-session">Protected</div>
+      </RouteGuard>,
+    );
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+
+    mockPathname = "/not-a-real-route-404";
+    rerender(
+      <RouteGuard>
+        <div data-testid="not-found-content">404 Content</div>
+      </RouteGuard>,
+    );
+    expect(screen.getByTestId("not-found-content")).toBeInTheDocument();
+    expect(screen.queryByTestId("session-recovery-view")).not.toBeInTheDocument();
+
+    mockPathname = "/crm/leads";
+    rerender(
+      <RouteGuard>
+        <div data-testid="protected-session">Protected</div>
+      </RouteGuard>,
+    );
+    expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument();
+
+    // 2. Sibling TOKEN_REFRESHED clears recovery and triggers principal verification,
+    //    whereas an idle TOKEN_REFRESHED outside recovery does NOT force a principal fetch.
+    mockHasToken.mockReturnValue(true);
+    mockGetCurrentPrincipal.mockResolvedValueOnce({
+      id: "user-1",
+      username: "admin",
+      tenantId: "tenant-1",
+    });
+    await act(async () => {
+      mockOnTokenRefreshedRef.current?.();
+    });
+    await waitFor(() => expect(screen.getByTestId("protected-session")).toBeInTheDocument());
+    expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      mockOnTokenRefreshedRef.current?.();
+    });
+    expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(1);
+
+    // 3. Recovery Sign Out skips shared forceLogout / redirect if a sibling session writes app-storage during wait.
+    mockHasToken.mockReturnValue(false);
+    mockAppState.user = { id: "user-b", username: "bob", tenantId: "tenant-1" };
+    mockRefreshToken.mockRejectedValueOnce(
+      new TransientSessionRefreshError("Gateway 503", { status: 503 }),
+    );
+    rerender(
+      <RouteGuard>
+        <div data-testid="protected-session">Protected</div>
+      </RouteGuard>,
+    );
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+
+    vi.useFakeTimers();
+    try {
+      mockLogout.mockImplementationOnce(() => new Promise(() => {}));
+      fireEvent.click(screen.getByTestId("session-recovery-signout"));
+      window.localStorage.setItem(
+        "app-storage",
+        JSON.stringify({
+          state: {
+            isAuthenticated: true,
+            user: { id: "user-successor", tenantId: "tenant-2" },
+          },
+        }),
+      );
+      mockRefreshToken.mockImplementationOnce(async () => {
+        mockHasToken.mockReturnValue(true);
+        return { kind: "ok", value: { defaultRedirectPath: "/overview" } };
+      });
+      mockGetCurrentPrincipal.mockResolvedValueOnce({
+        id: "user-successor",
+        username: "successor",
+        tenantId: "tenant-2",
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1_600);
+      });
+      expect(mockForceLogout).not.toHaveBeenCalled();
+      expect(mockBroadcastLogout).not.toHaveBeenCalled();
+      expect(mockPush).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();
     }
