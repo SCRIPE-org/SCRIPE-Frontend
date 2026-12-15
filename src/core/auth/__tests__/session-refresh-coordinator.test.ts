@@ -259,4 +259,138 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     expect(received).toEqual(["tok-compatible"]);
     unsub();
   });
+
+  it("does not steal another tab's live lease on reset, never retries fn() on rejection/timeout, and renews heartbeat during slow refreshes", async () => {
+    Object.defineProperty(navigator, "locks", { configurable: true, value: undefined });
+    installSharedBroadcastChannelBus();
+
+    const tabA = await import("@core/auth/session-refresh-coordinator");
+    tabA.resetSessionRefreshCoordinator();
+    vi.resetModules();
+    const tabB = await import("@core/auth/session-refresh-coordinator");
+    tabB.resetSessionRefreshCoordinator();
+
+    let releaseTabA!: (v: { accessToken: string; value: string }) => void;
+    const tabARefresh = vi.fn(
+      () => new Promise<{ accessToken: string; value: string }>((r) => (releaseTabA = r)),
+    );
+    const flightA = tabA.coordinateSessionRefresh({
+      executeRefresh: tabARefresh,
+      leaseTtlMs: 90,
+      broadcastGraceMs: 25,
+    });
+    await vi.waitFor(() => expect(tabARefresh).toHaveBeenCalledTimes(1));
+
+    // Resetting Tab B must NOT wipe Tab A's active cross-tab lease.
+    tabB.resetSessionRefreshCoordinator();
+    expect(window.localStorage.getItem("scr_auth_refresh_lease")).not.toBeNull();
+
+    // Wait longer than leaseTtlMs (90ms) while Tab A is still executing: heartbeat must keep Tab B out.
+    const tabBRefresh = vi.fn(async () => ({ accessToken: "must-not-execute", value: "b" }));
+    await expect(
+      tabB.coordinateSessionRefresh({ executeRefresh: tabBRefresh, leaseTtlMs: 110 }),
+    ).rejects.toMatchObject({ isTransientAuthError: true });
+    expect(tabBRefresh).not.toHaveBeenCalled();
+
+    releaseTabA({ accessToken: "tok-slow-live-refresh", value: "ok" });
+    await expect(flightA).resolves.toMatchObject({ accessToken: "tok-slow-live-refresh" });
+
+    // Rejection from executeRefresh in storage-lease fallback must NOT invoke executeRefresh twice.
+    const failingRefresh = vi
+      .fn()
+      .mockRejectedValue(Object.assign(new Error("429"), { status: 429 }));
+    await expect(
+      tabB.coordinateSessionRefresh({ executeRefresh: failingRefresh, leaseTtlMs: 100 }),
+    ).rejects.toMatchObject({ status: 429 });
+    expect(failingRefresh).toHaveBeenCalledTimes(1);
+
+    tabA.resetSessionRefreshCoordinator();
+    tabB.resetSessionRefreshCoordinator();
+  });
+
+  it("aborts hung Web Lock acquisition with transient failure instead of executing unlocked", async () => {
+    installSharedBroadcastChannelBus();
+    const request = vi.fn(
+      (_name: string, options: { signal?: AbortSignal }) =>
+        new Promise((_, reject) => {
+          options.signal?.addEventListener("abort", () => {
+            reject(options.signal?.reason ?? new DOMException("Aborted", "AbortError"));
+          });
+        }),
+    );
+    Object.defineProperty(navigator, "locks", { configurable: true, value: { request } });
+
+    const { coordinateSessionRefresh, resetSessionRefreshCoordinator } =
+      await import("@core/auth/session-refresh-coordinator");
+    resetSessionRefreshCoordinator();
+
+    const executeRefresh = vi.fn(async () => ({ accessToken: "must-not-run", value: "ok" }));
+    await expect(
+      coordinateSessionRefresh({ executeRefresh, leaseTtlMs: 40 }),
+    ).rejects.toMatchObject({ isTransientAuthError: true });
+    expect(executeRefresh).not.toHaveBeenCalled();
+    resetSessionRefreshCoordinator();
+  });
+
+  it("supersedes in-flight refreshes on reset or new login without writing tokens or broadcasting, and propagates sessionPolicy", async () => {
+    installSharedLockManager();
+    installSharedBroadcastChannelBus();
+    const tabA = await import("@core/auth/session-refresh-coordinator");
+    const { secureTokenService } = await import("@core/common/secure-token-service");
+    const { authBroadcast } = await import("@core/common/broadcast-auth");
+    tabA.resetSessionRefreshCoordinator();
+    secureTokenService.clearTokens();
+
+    let resolveSlowRefresh!: (v: { accessToken: string; value: string }) => void;
+    const slowRefresh = vi.fn(
+      () => new Promise<{ accessToken: string; value: string }>((r) => (resolveSlowRefresh = r)),
+    );
+    const broadcastSpy = vi.spyOn(authBroadcast, "broadcastTokenRefreshed");
+
+    const staleFlight = tabA.coordinateSessionRefresh({ executeRefresh: slowRefresh });
+    await vi.waitFor(() => expect(slowRefresh).toHaveBeenCalledTimes(1));
+
+    // Simulate new login/reset superseding the in-flight refresh.
+    tabA.recordRefreshSuccess();
+    secureTokenService.setAccessToken("tok-fresh-login");
+    resolveSlowRefresh({ accessToken: "tok-stale-old-session", value: "stale" });
+
+    await expect(staleFlight).rejects.toMatchObject({
+      status: 401,
+      code: "SESSION_SUPERSEDED",
+      isSupersededAuthFlight: true,
+    });
+    expect(secureTokenService.getAccessToken()).toBe("tok-fresh-login");
+    expect(broadcastSpy).not.toHaveBeenCalled();
+
+    // Propagates winning sessionPolicy metadata across cross-tab adoption.
+    vi.resetModules();
+    const tabB = await import("@core/auth/session-refresh-coordinator");
+    tabB.resetSessionRefreshCoordinator();
+    const { authBroadcast: tabABroadcast } = await import("@core/common/broadcast-auth");
+    vi.spyOn(tabABroadcast, "broadcastTokenRefreshed");
+
+    const resAdopted = await Promise.all([
+      tabA.coordinateSessionRefresh({
+        scope: { tenantId: "t1", principalUsername: "u1" },
+        executeRefresh: async () => ({
+          accessToken: "tok-policy-win",
+          value: "ok",
+          sessionPolicy: { requireMfaEnrollment: true, mustChangePassword: false },
+        }),
+      }),
+      tabB.coordinateSessionRefresh({
+        scope: { tenantId: "t1", principalUsername: "u1" },
+        executeRefresh: async () => ({ accessToken: "unused", value: "unused" }),
+      }),
+    ]);
+    expect(resAdopted[1]).toEqual({
+      source: "adopted_cross_tab",
+      accessToken: "tok-policy-win",
+      sessionPolicy: { requireMfaEnrollment: true, mustChangePassword: false },
+    });
+
+    tabA.resetSessionRefreshCoordinator();
+    tabB.resetSessionRefreshCoordinator();
+  });
 });

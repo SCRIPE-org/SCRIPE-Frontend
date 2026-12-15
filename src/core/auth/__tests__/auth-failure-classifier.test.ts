@@ -21,7 +21,7 @@ describe("auth-failure-classifier", () => {
     ).toMatchObject({ kind: "transient", reason: "rate_limited", status: 429, retryAfterMs: 7000 });
     expect(parseRetryAfterMs({ details: { retryAfterSeconds: 999 } })).toBe(120_000);
 
-    for (const status of [408, 500, 502, 503, 504, 522]) {
+    for (const status of [408, 500, 501, 502, 503, 504, 507, 508, 511, 522, 599]) {
       expect(classifyAuthSessionFailure({ status })).toMatchObject({
         kind: "transient",
         reason: "server_error",

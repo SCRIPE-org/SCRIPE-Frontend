@@ -9,6 +9,7 @@ const {
   mockHasToken,
   mockRefreshToken,
   mockGetCurrentPrincipal,
+  mockLogout,
   mockForceLogout,
   mockQueryClear,
   mockAppState,
@@ -41,6 +42,7 @@ const {
     mockHasToken: vi.fn(() => false),
     mockRefreshToken: vi.fn(),
     mockGetCurrentPrincipal: vi.fn(),
+    mockLogout: vi.fn().mockResolvedValue(undefined),
     mockForceLogout: forceLogout,
     mockQueryClear: vi.fn(),
     mockAppState: state,
@@ -83,6 +85,7 @@ vi.mock("@core/providers/service-provider", () => ({
     authRepository: {
       refreshToken: mockRefreshToken,
       getCurrentPrincipal: mockGetCurrentPrincipal,
+      logout: mockLogout,
     },
   }),
 }));
@@ -276,5 +279,62 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     await waitFor(() => expect(mockForceLogout).toHaveBeenCalledTimes(1));
     expect(mockQueryClear).toHaveBeenCalledTimes(1);
     expect(mockPush).toHaveBeenCalledWith(expect.stringContaining("/login?redirect="));
+  });
+
+  it("shows SessionRecoveryView on the current target even when route changes mid-refresh, requires principal verification on Retry despite cached user, and invokes authRepository.logout on Sign out", async () => {
+    // 1. Mid-refresh route switch must NOT strand the destination route in Loading.
+    let rejectRefresh!: (err: unknown) => void;
+    mockRefreshToken.mockImplementationOnce(
+      () => new Promise((_, reject) => (rejectRefresh = reject)),
+    );
+
+    const { rerender } = render(
+      <RouteGuard>
+        <div data-testid="protected-content">OK</div>
+      </RouteGuard>,
+    );
+
+    mockPathname = "/hub";
+    rerender(
+      <RouteGuard>
+        <div data-testid="protected-content">OK</div>
+      </RouteGuard>,
+    );
+
+    await act(async () => {
+      rejectRefresh(new TransientSessionRefreshError("Gateway 503", { status: 503 }));
+    });
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+
+    // Clicking Sign Out invokes authRepository.logout alongside cleanup & login redirect.
+    fireEvent.click(screen.getByTestId("session-recovery-signout"));
+    await waitFor(() => expect(mockLogout).toHaveBeenCalledWith("app"));
+    expect(mockForceLogout).toHaveBeenCalledTimes(1);
+    expect(mockQueryClear).toHaveBeenCalledTimes(1);
+    expect(mockPush).toHaveBeenCalledWith(expect.stringContaining("/login"));
+  });
+
+  it("does not allow a cached persisted user to bypass getCurrentPrincipal after transient principal failure on Retry", async () => {
+    mockAppState.user = { id: "cached-1", username: "admin", tenantId: "tenant-1" };
+    mockRefreshToken.mockImplementationOnce(async () => {
+      mockHasToken.mockReturnValue(true);
+      return { kind: "ok", value: { defaultRedirectPath: "/hub" } };
+    });
+    mockGetCurrentPrincipal
+      .mockRejectedValueOnce(Object.assign(new Error("Upstream 503"), { status: 503 }))
+      .mockResolvedValueOnce({ id: "cached-1", username: "admin", tenantId: "tenant-1" });
+
+    render(
+      <RouteGuard>
+        <div data-testid="protected-hub">Hub</div>
+      </RouteGuard>,
+    );
+
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+    expect(screen.queryByTestId("protected-hub")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("session-recovery-retry"));
+    await waitFor(() => expect(screen.getByTestId("protected-hub")).toBeInTheDocument());
+    expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(2);
   });
 });

@@ -164,10 +164,11 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(true);
       expect(storageMap.has(STORAGE_KEYS.NAV_STORE)).toBe(true);
 
-      // Model untouchable di.ts:94 catch-path calling repo.clearTokens()
+      // Model untouchable di.ts:94 catch-path calling repo.clearTokens(): preserves storage AND token
       repo.clearTokens();
       expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(true);
       expect(storageMap.has(STORAGE_KEYS.NAV_STORE)).toBe(true);
+      expect(secureTokenService.getAccessToken()).toBe(VALID_INITIAL_JWT);
 
       const api = new ApiService("/api");
       const logoutSpy = vi.fn();
@@ -191,7 +192,14 @@ describe("AuthRepository & ApiService refresh coordination", () => {
         });
       });
 
-      await expect(api.get("/v1/ping")).rejects.toThrow();
+      const errPromise = api.get("/v1/ping");
+      await expect(errPromise).rejects.toMatchObject({
+        isTransientAuthError: true,
+        status: (rawError as { status?: number }).status,
+        ...(rawError && "status" in rawError && rawError.status === 429
+          ? { retryAfterMs: 5000 }
+          : {}),
+      });
       expect(logoutSpy).not.toHaveBeenCalled();
       expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(true);
     }
@@ -231,5 +239,104 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     expect(logoutSpy).toHaveBeenCalledTimes(1);
     expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(false);
     expect(storageMap.has(STORAGE_KEYS.NAV_STORE)).toBe(false);
+  });
+
+  it("adopts winning refresh sessionPolicy on cross-tab sync and never replays stale 401 with a replacement login token", async () => {
+    const { recordRefreshSuccess } = await import("@core/auth/session-refresh-coordinator");
+    const { BRAND } = await import("@core/config/branding");
+    useAppStore.setState({
+      isAuthenticated: true,
+      requireMfaEnrollment: false,
+      mustChangePassword: false,
+      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+    });
+
+    // Simulate a sibling tab holding the lease while completing refresh and broadcasting sessionPolicy.
+    storageMap.set(
+      "scr_auth_refresh_lease",
+      JSON.stringify({ owner: "sibling-tab-1", expiresAt: Date.now() + 5_000 }),
+    );
+    const serviceRefreshSpy = vi.fn();
+    const repo = new AuthRepository(makeAuthService(serviceRefreshSpy));
+    const refreshPromise = repo.refreshToken();
+
+    const siblingChannel =
+      typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(BRAND.authChannel) : null;
+    const unsubObserved = authBroadcast.onTokenRefreshed(() => {
+      unsubObserved();
+      siblingChannel?.close();
+      storageMap.delete("scr_auth_refresh_lease");
+    });
+
+    setTimeout(() => {
+      const eventPayload = {
+        type: "TOKEN_REFRESHED" as const,
+        accessToken: VALID_ROTATED_JWT,
+        scope: { tenantId: "t-1", principalUsername: "admin" },
+        sessionPolicy: {
+          requireMfaEnrollment: true,
+          mustChangePassword: true,
+          defaultRedirectPath: "/hub",
+        },
+      };
+      if (siblingChannel) {
+        siblingChannel.postMessage(eventPayload);
+      } else {
+        (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage(
+          eventPayload,
+        );
+      }
+    }, 10);
+
+    const adoptedRes = await refreshPromise;
+    expect(serviceRefreshSpy).not.toHaveBeenCalled();
+    expect(adoptedRes.kind).toBe("ok");
+    if (adoptedRes.kind === "ok") {
+      expect(adoptedRes.value.requireMfaEnrollment).toBe(true);
+      expect(adoptedRes.value.mustChangePassword).toBe(true);
+    }
+
+    // Replacement login while an older request's 401 refresh is pending must neither replay under new token nor log out.
+    resetSessionRefreshCoordinator();
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    const api = new ApiService("/api");
+    const logoutSpy = vi.fn();
+    let resolveSlowRefresh!: () => void;
+    api.setLogoutHandler(logoutSpy);
+    api.setRefreshHandler(
+      () =>
+        new Promise<string | null>((resolve) => {
+          resolveSlowRefresh = () => resolve(null);
+        }),
+    );
+
+    const requestHeadersSeen: string[] = [];
+    const instance = (api as unknown as { axiosInstance: AxiosInstance }).axiosInstance;
+    instance.defaults.adapter = make401Adapter(async (_attempt, headers) => {
+      requestHeadersSeen.push(String((headers as Record<string, unknown>)?.Authorization ?? ""));
+      const cfg = { url: "/v1/old-session-call", headers: new AxiosHeaders() };
+      throw new AxiosError("Unauthorized", "ERR_BAD_REQUEST", cfg as never, undefined, {
+        status: 401,
+        statusText: "Unauthorized",
+        headers: {},
+        config: cfg as never,
+        data: {},
+      });
+    });
+
+    const staleCall = api.get("/v1/old-session-call");
+    await vi.waitFor(() => expect(requestHeadersSeen).toHaveLength(1));
+
+    // Replacement login increments session generation and installs a new bearer token.
+    recordRefreshSuccess();
+    secureTokenService.setAccessToken(
+      "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1LTIiLCJleHAiOjQxMDI0NDQ4MDB9.new",
+    );
+    resolveSlowRefresh();
+
+    await expect(staleCall).rejects.toThrow();
+    expect(requestHeadersSeen).toHaveLength(1);
+    expect(logoutSpy).not.toHaveBeenCalled();
+    expect(secureTokenService.getAccessToken()).toContain(".new");
   });
 });
