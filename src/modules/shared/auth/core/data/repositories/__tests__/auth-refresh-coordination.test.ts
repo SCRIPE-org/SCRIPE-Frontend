@@ -743,5 +743,53 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     trigger401Response();
     await expect(staleCall).rejects.toBeDefined();
     expect(staleMountRefresh).not.toHaveBeenCalled();
+
+    // 8. Pre-existing foreign sibling origin instance before logout() must NOT skip local cleanup even on network failure,
+    //    while a new successor instance written DURING logout() still fences cleanup.
+    resetSessionRefreshCoordinator();
+    storageMap.set("scr_auth_session_instance", "8.foreign");
+    storageMap.set(
+      STORAGE_KEYS.APP_STORE,
+      JSON.stringify({
+        state: { isAuthenticated: true, user: { id: "u-other", tenantId: "t-1" } },
+      }),
+    );
+    useAppStore.setState({
+      isAuthenticated: true,
+      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+    });
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    const foreignLogoutBroadcast = vi.spyOn(authBroadcast, "broadcastLogout");
+    const failingLogoutRepo = new AuthRepository({
+      refreshToken: vi.fn(),
+      logout: vi.fn().mockRejectedValue(new Error("Network down")),
+    } as unknown as IAuthService);
+    await failingLogoutRepo.logout("app");
+    expect(secureTokenService.getAccessToken()).toBeNull();
+    expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(false);
+    expect(storageMap.get("scr_auth_session_instance")).toBe("8.foreign");
+    expect(foreignLogoutBroadcast).toHaveBeenCalledTimes(1);
+
+    // Conversely, if another tab signs in with a brand-new origin instance DURING logout(), local cleanup stays fenced.
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    storageMap.set(
+      STORAGE_KEYS.APP_STORE,
+      JSON.stringify({
+        state: { isAuthenticated: true, user: { id: "u-other", tenantId: "t-1" } },
+      }),
+    );
+    let resolveInFlightLogout!: () => void;
+    const midFlightRepo = new AuthRepository({
+      refreshToken: vi.fn(),
+      logout: vi.fn(() => new Promise<void>((r) => (resolveInFlightLogout = r))),
+    } as unknown as IAuthService);
+    const midFlightPromise = midFlightRepo.logout("app");
+    await vi.waitFor(() => expect(resolveInFlightLogout).toBeTypeOf("function"));
+    storageMap.set("scr_auth_session_instance", "9.successor");
+    resolveInFlightLogout();
+    await midFlightPromise;
+    expect(secureTokenService.getAccessToken()).toBe(VALID_INITIAL_JWT);
+    expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(true);
+    foreignLogoutBroadcast.mockRestore();
   });
 });

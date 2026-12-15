@@ -687,6 +687,28 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     resolveInFlightOld({ accessToken: "tok-old-5beta", value: "stale" });
     await expect(oldInFlight).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" });
 
+    // Initial origin hydration (null -> originId) for matching persisted principal does NOT count as a replacement login,
+    // whereas an actual instance transition ("5.b" -> "6.d") DOES advance sessionLoginGeneration.
+    authBroadcast.setSessionInstanceId(null);
+    useAppStore.setState({
+      isAuthenticated: true,
+      user: { id: "u-1", tenantId: "t-1", username: "alice" } as never,
+    });
+    window.localStorage.setItem("scr_auth_session_instance", "5.b");
+    window.localStorage.setItem(
+      "app-storage",
+      JSON.stringify({ state: { isAuthenticated: true, user: { id: "u-1", tenantId: "t-1" } } }),
+    );
+    const loginGenBeforeHydration = coord.getSessionLoginGeneration();
+    authBroadcast.syncInstanceIdFromOriginIfCompatible();
+    expect(authBroadcast.getSessionInstanceId()).toBe("5.b");
+    expect(coord.getSessionLoginGeneration()).toBe(loginGenBeforeHydration);
+
+    window.localStorage.setItem("scr_auth_session_instance", "6.d");
+    authBroadcast.syncInstanceIdFromOriginIfCompatible();
+    expect(authBroadcast.getSessionInstanceId()).toBe("6.d");
+    expect(coord.getSessionLoginGeneration()).toBe(loginGenBeforeHydration + 1);
+
     authBroadcast.setSessionInstanceId(null);
     coord.resetSessionRefreshCoordinator();
   });

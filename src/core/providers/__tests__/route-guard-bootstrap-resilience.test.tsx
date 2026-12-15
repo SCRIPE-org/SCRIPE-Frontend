@@ -12,6 +12,7 @@ const {
   mockLogout,
   mockForceLogout,
   mockBroadcastLogout,
+  mockSyncInstance,
   mockOnTokenRefreshedRef,
   mockOnLoginSuccessRef,
   mockQueryClear,
@@ -49,6 +50,7 @@ const {
     mockLogout: vi.fn().mockResolvedValue(undefined),
     mockForceLogout: forceLogout,
     mockBroadcastLogout: vi.fn(),
+    mockSyncInstance: vi.fn(),
     mockOnTokenRefreshedRef: { current: null as (() => void) | null },
     mockOnLoginSuccessRef: { current: null as ((scope?: unknown) => void) | null },
     mockQueryClear: vi.fn(),
@@ -94,6 +96,10 @@ vi.mock("@core/common/broadcast-auth", () => ({
     },
     onLogout: () => () => {},
     broadcastLogout: mockBroadcastLogout,
+    syncInstanceIdFromOriginIfCompatible: mockSyncInstance,
+    readOriginSessionInstanceId: () => null,
+    getSessionInstanceId: () => null,
+    setSessionInstanceId: () => {},
   },
 }));
 vi.mock("@core/common/env-helper", () => ({ isDesktopMode: () => false }));
@@ -572,6 +578,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     });
     fireEvent.click(screen.getByTestId("session-recovery-signout"));
     await waitFor(() => expect(mockForceLogout).toHaveBeenCalled());
+    expect(mockSyncInstance).toHaveBeenCalledTimes(1);
     expect(mockQueryClear).toHaveBeenCalledTimes(1);
     expect(mockPush).toHaveBeenCalledWith(expect.stringContaining("/login"));
     expect(mockBroadcastLogout).not.toHaveBeenCalled();
