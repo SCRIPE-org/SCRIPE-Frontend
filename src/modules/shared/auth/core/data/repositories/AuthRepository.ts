@@ -235,6 +235,7 @@ export class AuthRepository implements IAuthRepository {
   async logout(logoutScope: "app" | "central" = "app"): Promise<void> {
     authBroadcast.syncInstanceIdFromOriginIfCompatible?.();
     const logoutStartGeneration = getSessionAuthGeneration();
+    const originInstanceAtStart = authBroadcast.readOriginSessionInstanceId?.() ?? null;
     const appState = useAppStore.getState();
     const scope = {
       origin: typeof window !== "undefined" ? window.location.origin : undefined,
@@ -252,7 +253,9 @@ export class AuthRepository implements IAuthRepository {
     } finally {
       const originInstanceNow = authBroadcast.readOriginSessionInstanceId?.() ?? null;
       const supersededByOriginInstance =
-        originInstanceNow !== null && originInstanceNow !== scope.sessionInstanceId;
+        originInstanceNow !== null &&
+        originInstanceNow !== scope.sessionInstanceId &&
+        originInstanceNow !== originInstanceAtStart;
       // Do not clear tokens/storage or broadcast logout if timeout recovery or a successor login already moved on.
       if (getSessionAuthGeneration() === logoutStartGeneration && !supersededByOriginInstance) {
         resetSessionRefreshCoordinator();

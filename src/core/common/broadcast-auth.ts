@@ -472,7 +472,10 @@ class AuthBroadcastService {
     const currentPrincipal = this.getCurrentPrincipalKeyFromState();
     const persistedPrincipal = readPersistedAppPrincipalKey();
     if (currentPrincipal && persistedPrincipal && currentPrincipal === persistedPrincipal) {
-      this.reconcileSessionInstanceId(originInstanceId, { invalidateActiveFlights: true });
+      // Initial null -> originId adoption is local hydration, not a replacement sign-in.
+      this.reconcileSessionInstanceId(originInstanceId, {
+        invalidateActiveFlights: Boolean(this.activeSessionInstanceId),
+      });
     }
   }
 

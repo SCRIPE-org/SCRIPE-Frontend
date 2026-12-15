@@ -1164,6 +1164,8 @@ export function RouteGuard({ children }: RouteGuardProps) {
     // Keep protected routes gated behind the loading shell until local logout cleanup finishes.
     setIsSigningOut(true);
 
+    // Hydrate matching origin session instance before snapshotting ownership fields for Sign Out.
+    authBroadcast.syncInstanceIdFromOriginIfCompatible?.();
     const appState = useAppStore.getState();
     const capturedScopeKey = latestTargetRef.current.sessionRecoveryScopeKey;
     const capturedLoginGeneration = getSessionLoginGeneration();
