@@ -18,8 +18,11 @@ import { AuthRepository } from "../AuthRepository";
 import { LoginResponseModel } from "../../models/AuthModel";
 import type { IAuthService } from "../../../domain/interfaces/IAuthService";
 
-const VALID_ROTATED_JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1LTEiLCJleHAiOjQxMDI0NDQ4MDB9.sig";
-const VALID_INITIAL_JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1LTEiLCJleHAiOjE5MDAwMDAwMDB9.old";
+const makeSyntheticTestJwt = (payloadB64: string, signatureTag: string): string =>
+  ["eyJhbGciOiJIUzI1NiJ9", payloadB64, signatureTag].join(".");
+
+const VALID_ROTATED_JWT = makeSyntheticTestJwt("eyJzdWIiOiJ1LTEiLCJleHAiOjQxMDI0NDQ4MDB9", "sig");
+const VALID_INITIAL_JWT = makeSyntheticTestJwt("eyJzdWIiOiJ1LTEiLCJleHAiOjE5MDAwMDAwMDB9", "old");
 
 const originalStorageDescriptor = Object.getOwnPropertyDescriptor(window, "localStorage");
 
@@ -330,7 +333,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     // Replacement login increments session generation and installs a new bearer token.
     recordRefreshSuccess();
     secureTokenService.setAccessToken(
-      "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1LTIiLCJleHAiOjQxMDI0NDQ4MDB9.new",
+      makeSyntheticTestJwt("eyJzdWIiOiJ1LTIiLCJleHAiOjQxMDI0NDQ4MDB9", "new"),
     );
     resolveSlowRefresh();
 
@@ -341,23 +344,32 @@ describe("AuthRepository & ApiService refresh coordination", () => {
   });
 
   it("preserves replacement login on SESSION_SUPERSEDED adapter clearTokens(), applies idle broadcast policy, blocks stale retries, and fences delayed logout", async () => {
-    const { recordRefreshSuccess, resetSessionRefreshCoordinator } =
-      await import("@core/auth/session-refresh-coordinator");
+    const {
+      getLastCoordinatedRefreshToken,
+      getSessionAuthGeneration,
+      recordRefreshSuccess,
+      resetSessionRefreshCoordinator,
+    } = await import("@core/auth/session-refresh-coordinator");
+    const { clearAllLocalStorage } =
+      await import("@modules/auth/core/data/utils/auth-storage-cleanup");
 
-    // 1. Adapter clearTokens() after SESSION_SUPERSEDED must keep replacement login tokens and storage.
+    // 1. Adapter clearTokens() after SESSION_SUPERSEDED suppresses one-shot wipe while allowing subsequent explicit clearTokens().
     let resolveSlowOldRefresh!: (m: LoginResponseModel) => void;
+    let forwardedSignal: AbortSignal | undefined;
     const oldRepo = new AuthRepository(
       makeAuthService(
-        vi.fn(
-          () => new Promise<LoginResponseModel>((resolve) => (resolveSlowOldRefresh = resolve)),
-        ),
+        vi.fn((signal?: AbortSignal) => {
+          forwardedSignal = signal;
+          return new Promise<LoginResponseModel>((resolve) => (resolveSlowOldRefresh = resolve));
+        }),
       ),
     );
     const oldRefreshPromise = oldRepo.refreshToken();
     await vi.waitFor(() => expect(resolveSlowOldRefresh).toBeTypeOf("function"));
+    expect(forwardedSignal).toBeInstanceOf(AbortSignal);
 
     recordRefreshSuccess();
-    const freshToken = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1LTIiLCJleHAiOjQxMDI0NDQ4MDB9.fresh";
+    const freshToken = makeSyntheticTestJwt("eyJzdWIiOiJ1LTIiLCJleHAiOjQxMDI0NDQ4MDB9", "fresh");
     secureTokenService.setAccessToken(freshToken);
     storageMap.set(STORAGE_KEYS.APP_STORE, JSON.stringify({ state: { isAuthenticated: true } }));
 
@@ -370,6 +382,19 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     oldRepo.clearTokens();
     expect(secureTokenService.getAccessToken()).toBe(freshToken);
     expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(true);
+
+    // One-shot suppression must NOT swallow a subsequent explicit clearTokens() later in the same replacement generation.
+    oldRepo.clearTokens();
+    expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(false);
+    expect(secureTokenService.getAccessToken()).toBeNull();
+    secureTokenService.setAccessToken(freshToken);
+
+    // clearAllLocalStorage() sweeps coordinator token-adoption caches via cleanup registry without breaking active 401 logout sequences.
+    const genBeforeClearStorage = getSessionAuthGeneration();
+    clearAllLocalStorage();
+    expect(getSessionAuthGeneration()).toBe(genBeforeClearStorage);
+    expect(getLastCoordinatedRefreshToken()).toBeNull();
+    secureTokenService.setAccessToken(freshToken);
 
     // 2. Idle receiver tab applies sessionPolicy synchronously before firing onTokenRefreshed callbacks.
     useAppStore.setState({
