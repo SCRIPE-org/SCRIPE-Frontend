@@ -1072,5 +1072,125 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       expect(useAppStore.getState().requireMfaEnrollment).toBe(false);
       expect(getLastRefreshOutcome()).toBeNull();
     }
+
+    // 15. Double-serialized string principal payloads are JSON-parsed cleanly when reading policy flags.
+    resetSessionRefreshCoordinator();
+    storageMap.clear();
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    useAppStore.setState({
+      isAuthenticated: true,
+      requireMfaEnrollment: true,
+      mustChangePassword: false,
+      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+    });
+    const stringProfileRepo = new AuthRepository({
+      refreshToken: vi.fn(),
+      getCurrentPrincipal: vi.fn().mockResolvedValue(
+        JSON.stringify({
+          id: "u-1",
+          username: "admin",
+          isTwoFactorEnabled: true,
+          mustChangePassword: true,
+        }),
+      ),
+    } as unknown as IAuthService);
+    storageMap.set(
+      "scr_auth_refresh_lease",
+      JSON.stringify({ owner: "legacy-tab", expiresAt: Date.now() + 5_000 }),
+    );
+    const stringPolicyPromise = stringProfileRepo.refreshToken();
+    setTimeout(() => {
+      storageMap.delete("scr_auth_refresh_lease");
+      (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
+        type: "TOKEN_REFRESHED",
+        accessToken: VALID_ROTATED_JWT,
+        scope: { tenantId: "t-1", principalUsername: "admin" },
+      });
+    }, 10);
+    const stringPolicyRes = await stringPolicyPromise;
+    expect(stringPolicyRes.kind).toBe("ok");
+    if (stringPolicyRes.kind === "ok") {
+      expect(stringPolicyRes.value.mustChangePassword).toBe(true);
+      expect(stringPolicyRes.value.requireMfaEnrollment).toBe(false);
+    }
+    expect(useAppStore.getState().mustChangePassword).toBe(true);
+    expect(useAppStore.getState().requireMfaEnrollment).toBe(false);
+
+    // 16. Stalled policy-less getCurrentPrincipal() aborts after 15_000ms as TransientSessionRefreshError
+    //     preserving credentials, and AuthService applies a 15_000ms timeout + signal on axiosPublic.
+    resetSessionRefreshCoordinator();
+    storageMap.clear();
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    storageMap.set(STORAGE_KEYS.APP_STORE, JSON.stringify({ state: { isAuthenticated: true } }));
+    useAppStore.setState({
+      isAuthenticated: true,
+      requireMfaEnrollment: false,
+      mustChangePassword: false,
+      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+    });
+    let capturedPolicySignal: AbortSignal | undefined;
+    const hungPrincipalMock = vi.fn((opts?: { signal?: AbortSignal }) => {
+      capturedPolicySignal = opts?.signal;
+      return new Promise(() => {});
+    });
+    const hungPolicyRepo = new AuthRepository({
+      refreshToken: vi.fn(),
+      getCurrentPrincipal: hungPrincipalMock,
+    } as unknown as IAuthService);
+    storageMap.set(
+      "scr_auth_refresh_lease",
+      JSON.stringify({ owner: "legacy-tab", expiresAt: Date.now() + 5_000 }),
+    );
+    vi.useFakeTimers();
+    try {
+      const hungPromise = hungPolicyRepo.refreshToken();
+      setTimeout(() => {
+        storageMap.delete("scr_auth_refresh_lease");
+        (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
+          type: "TOKEN_REFRESHED",
+          accessToken: VALID_ROTATED_JWT,
+          scope: { tenantId: "t-1", principalUsername: "admin" },
+        });
+      }, 10);
+      await vi.advanceTimersByTimeAsync(150);
+      expect(hungPrincipalMock).toHaveBeenCalledTimes(1);
+      expect(capturedPolicySignal?.aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(15_050);
+      const hungOutcome = await hungPromise;
+      expect(capturedPolicySignal?.aborted).toBe(true);
+      expect(hungOutcome.kind).toBe("err");
+      if (hungOutcome.kind === "err") {
+        expect(hungOutcome.error).toBeInstanceOf(TransientSessionRefreshError);
+      }
+      expect(isLastRefreshFailureTransient()).toBe(true);
+      expect(secureTokenService.getAccessToken()).toBe(VALID_ROTATED_JWT);
+      expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+
+    const boundedApi = new ApiService("/api");
+    const boundedAuthService = new AuthService(boundedApi);
+    const boundedPublicInst = (boundedApi as unknown as { axiosPublic: AxiosInstance }).axiosPublic;
+    let seenPrincipalTimeout: number | undefined;
+    let seenPrincipalSignal = false;
+    boundedPublicInst.defaults.adapter = async (cfg) => {
+      seenPrincipalTimeout = cfg.timeout;
+      seenPrincipalSignal = Boolean(cfg.signal);
+      return {
+        status: 200,
+        statusText: "OK",
+        headers: {},
+        config: cfg,
+        data: { id: "u-1", mustChangePassword: false },
+      } as never;
+    };
+    const directPrincipal = await boundedAuthService.getCurrentPrincipal({
+      skipAuthRefresh: true,
+      accessToken: VALID_ROTATED_JWT,
+    });
+    expect(directPrincipal).toEqual({ id: "u-1", mustChangePassword: false });
+    expect(seenPrincipalTimeout).toBe(15_000);
+    expect(seenPrincipalSignal).toBe(true);
   });
 });

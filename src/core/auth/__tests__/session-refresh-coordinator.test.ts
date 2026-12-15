@@ -803,8 +803,29 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     ).resolves.toMatchObject({ source: "network", accessToken: encryptedAdminScopeToken });
     expect(secureTokenService.getAccessToken()).toBe(encryptedAdminScopeToken);
     secureTokenService.clearTokens();
+    // Clearing local tokens immediately in the same millisecond must never re-adopt the wiped self-token.
+    const postClearRefresh = vi.fn(async () => ({
+      accessToken: "tok-fresh-after-clear",
+      value: "ok",
+    }));
+    const postClearRes = await coord.coordinateSessionRefresh({
+      scope: {
+        tenantId: "enc_tenant_ciphertext_01",
+        principalId: "enc_admin_ciphertext_01",
+        sessionInstanceId: "2.new",
+      },
+      executeRefresh: postClearRefresh,
+    });
+    expect(postClearRefresh).toHaveBeenCalledTimes(1);
+    expect(postClearRes).toMatchObject({
+      source: "network",
+      accessToken: "tok-fresh-after-clear",
+    });
+    secureTokenService.clearTokens();
     clearActivePrincipalKey();
     window.localStorage.removeItem("app-storage");
+    authBroadcast.setSessionInstanceId(null);
+    coord.resetSessionRefreshCoordinator();
 
     let rejectStaleTimeout!: (err: unknown) => void;
     const staleTimeoutFlight = coord.coordinateSessionRefresh({
