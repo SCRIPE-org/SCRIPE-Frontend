@@ -58,7 +58,6 @@ import {
   coordinateSessionRefresh,
   getLastRefreshOutcome,
   getSessionAuthGeneration,
-  isLastRefreshFailureTransient,
   isSupersededAuthFlightError,
   recordRefreshFailure,
   recordRefreshSuccess,
@@ -80,9 +79,48 @@ export { TwoFactorRequiredError, WorkspaceSelectionRequiredError };
  * Uses AuthService for API calls (SOLID compliant).
  * Delegates impersonation operations to ImpersonationRepository.
  */
+function readAdoptedJwtBooleanClaim(token: string, keys: readonly string[]): boolean | undefined {
+  const parts = token.split(".");
+  if (parts.length !== 3 || !parts[1]) return undefined;
+  try {
+    const normalized = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = normalized.padEnd(normalized.length + ((4 - (normalized.length % 4)) % 4), "=");
+    const json =
+      typeof atob === "function" ? atob(padded) : Buffer.from(padded, "base64").toString("utf8");
+    const parsed = JSON.parse(json) as Record<string, unknown>;
+    for (const key of keys) {
+      const value = parsed?.[key];
+      if (typeof value === "boolean") return value;
+      if (value === "true") return true;
+      if (value === "false") return false;
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export class AuthRepository implements IAuthRepository {
   private readonly impersonation: ImpersonationRepository;
-  private supersededAtGeneration: number | null = null;
+  private nonDestructiveRefreshCleanupQueue: Array<{
+    authGen: number;
+    kind: "superseded" | "transient";
+  }> = [];
+
+  private enqueueNonDestructiveCleanup(kind: "superseded" | "transient"): void {
+    const authGen = getSessionAuthGeneration();
+    this.nonDestructiveRefreshCleanupQueue = this.nonDestructiveRefreshCleanupQueue.filter(
+      (entry) => entry.authGen === authGen,
+    );
+    this.nonDestructiveRefreshCleanupQueue.push({ authGen, kind });
+  }
+
+  private clearTransientCleanupMarkers(): void {
+    const authGen = getSessionAuthGeneration();
+    this.nonDestructiveRefreshCleanupQueue = this.nonDestructiveRefreshCleanupQueue.filter(
+      (entry) => entry.authGen === authGen && entry.kind === "superseded",
+    );
+  }
 
   constructor(private readonly service: IAuthService) {
     this.impersonation = new ImpersonationRepository(service);
@@ -133,7 +171,7 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
-      this.supersededAtGeneration = null;
+      this.nonDestructiveRefreshCleanupQueue = [];
       authBroadcast.rotateSessionInstanceId?.();
       recordRefreshSuccess();
       secureTokenService.setAccessToken(responseModel.accessToken);
@@ -206,7 +244,7 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
-      this.supersededAtGeneration = null;
+      this.nonDestructiveRefreshCleanupQueue = [];
       authBroadcast.rotateSessionInstanceId?.();
       recordRefreshSuccess();
       secureTokenService.setAccessToken(responseModel.accessToken);
@@ -268,6 +306,7 @@ export class AuthRepository implements IAuthRepository {
         originInstanceNow !== originInstanceAtStart;
       // Do not clear tokens/storage or broadcast logout if timeout recovery or a successor login already moved on.
       if (getSessionAuthGeneration() === logoutStartGeneration && !supersededByOriginInstance) {
+        this.nonDestructiveRefreshCleanupQueue = [];
         resetSessionRefreshCoordinator();
         clearActivePrincipalKey();
         clearAllLocalStorage();
@@ -341,13 +380,53 @@ export class AuthRepository implements IAuthRepository {
       });
 
       if (coordinated.source === "adopted_cross_tab") {
-        this.supersededAtGeneration = null;
+        this.clearTransientCleanupMarkers();
         const policy = coordinated.sessionPolicy;
+        let mustChangePassword = policy?.mustChangePassword ?? appState.mustChangePassword;
+        let requireMfaEnrollment = policy?.requireMfaEnrollment ?? appState.requireMfaEnrollment;
+
+        if (policy === undefined) {
+          const jwtMustChange = readAdoptedJwtBooleanClaim(coordinated.accessToken, [
+            "mustChangePassword",
+            "must_change_password",
+            "pwd_change",
+          ]);
+          const jwtRequireMfa = readAdoptedJwtBooleanClaim(coordinated.accessToken, [
+            "requireMfaEnrollment",
+            "require_mfa_enrollment",
+            "mfa_enroll",
+          ]);
+          if (typeof jwtMustChange === "boolean") {
+            mustChangePassword = jwtMustChange;
+          }
+          if (typeof jwtRequireMfa === "boolean") {
+            requireMfaEnrollment = jwtRequireMfa;
+          }
+          if (typeof this.service.getCurrentPrincipal === "function") {
+            const authoritativeProfile = await this.service.getCurrentPrincipal<
+              UserProfileJson & { requireMfaEnrollment?: boolean }
+            >();
+            if (typeof authoritativeProfile?.mustChangePassword === "boolean") {
+              mustChangePassword = authoritativeProfile.mustChangePassword;
+            }
+            if (typeof authoritativeProfile?.requireMfaEnrollment === "boolean") {
+              requireMfaEnrollment = authoritativeProfile.requireMfaEnrollment;
+            } else if (
+              typeof jwtRequireMfa !== "boolean" &&
+              authoritativeProfile?.isTwoFactorEnabled === true
+            ) {
+              requireMfaEnrollment = false;
+            }
+          }
+          useAppStore.getState().setMustChangePassword(mustChangePassword);
+          useAppStore.getState().setRequireMfaEnrollment?.(requireMfaEnrollment);
+        }
+
         const adoptedLogin = new LoginResponse({
           success: true,
           accessToken: coordinated.accessToken,
-          mustChangePassword: policy?.mustChangePassword ?? appState.mustChangePassword,
-          requireMfaEnrollment: policy?.requireMfaEnrollment ?? appState.requireMfaEnrollment,
+          mustChangePassword,
+          requireMfaEnrollment,
           subscriptionStatus:
             policy !== undefined
               ? (policy.subscriptionStatus ?? null)
@@ -359,23 +438,24 @@ export class AuthRepository implements IAuthRepository {
         return Result.ok(adoptedLogin);
       }
 
-      this.supersededAtGeneration = null;
+      this.clearTransientCleanupMarkers();
       const loginResponse = AuthMapper.loginResponseFromModel(coordinated.value);
       return Result.ok(loginResponse);
     } catch (error) {
       if (isSupersededAuthFlightError(error)) {
-        this.supersededAtGeneration = getSessionAuthGeneration();
+        this.enqueueNonDestructiveCleanup("superseded");
         return Result.err(error instanceof Error ? error : new Error("Session refresh superseded"));
       }
 
-      this.supersededAtGeneration = null;
       const classification = classifyAuthSessionFailure(error);
       recordRefreshFailure(classification, error);
 
       if (classification.kind === "transient") {
+        this.enqueueNonDestructiveCleanup("transient");
         return Result.err(toTransientAuthRefreshError(error));
       }
 
+      this.nonDestructiveRefreshCleanupQueue = [];
       if (!secureTokenService.hasToken()) {
         clearAllLocalStorage();
       }
@@ -411,20 +491,20 @@ export class AuthRepository implements IAuthRepository {
   }
 
   clearTokens(): void {
-    if (isLastRefreshFailureTransient()) {
-      // Preserve both persisted session state and in-memory token during transient failures.
-      return;
-    }
+    const currentAuthGen = getSessionAuthGeneration();
+    this.nonDestructiveRefreshCleanupQueue = this.nonDestructiveRefreshCleanupQueue.filter(
+      (entry) => entry.authGen === currentAuthGen,
+    );
     if (
-      this.supersededAtGeneration !== null &&
-      this.supersededAtGeneration === getSessionAuthGeneration() &&
+      this.nonDestructiveRefreshCleanupQueue.length > 0 &&
       getLastRefreshOutcome()?.kind !== "terminal_revoked"
     ) {
-      // Adapter fallback runs on any Result.err(); suppress one-shot SESSION_SUPERSEDED cleanup so a replacement login survives.
-      this.supersededAtGeneration = null;
+      // Adapter fallback runs per failed refreshToken() call; suppress only matched superseded/transient calls
+      // so concurrent callers stay safe without blocking explicit clearTokens() invocations.
+      this.nonDestructiveRefreshCleanupQueue.shift();
       return;
     }
-    this.supersededAtGeneration = null;
+    this.nonDestructiveRefreshCleanupQueue = [];
     clearAllLocalStorage();
     if (typeof window !== "undefined") {
       sessionStorage.removeItem(STORAGE_KEYS.IMPERSONATING);
@@ -616,7 +696,7 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
-      this.supersededAtGeneration = null;
+      this.nonDestructiveRefreshCleanupQueue = [];
       authBroadcast.rotateSessionInstanceId?.();
       recordRefreshSuccess();
       secureTokenService.setAccessToken(responseModel.accessToken);
@@ -649,6 +729,7 @@ export class AuthRepository implements IAuthRepository {
   }
 
   clearSessionOnLoginMount(): void {
+    this.nonDestructiveRefreshCleanupQueue = [];
     resetSessionRefreshCoordinator();
     authBroadcast.setSessionInstanceId?.(null);
     clearSessionOnLoginMount();

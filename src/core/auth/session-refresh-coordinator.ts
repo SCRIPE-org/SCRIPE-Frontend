@@ -7,6 +7,11 @@
  */
 
 import {
+  formatActivePrincipalKey,
+  getActivePrincipalKey,
+  readPersistedAppPrincipalKey,
+} from "@core/common/active-principal";
+import {
   authBroadcast,
   type AuthBroadcastScope,
   type AuthSessionPolicySnapshot,
@@ -25,6 +30,40 @@ import {
 const REFRESH_LOCK_NAME = "scripe:auth:refresh";
 const DEFAULT_LEASE_TTL_MS = 12_000;
 const CROSS_TAB_BROADCAST_GRACE_MS = 250;
+const JWT_SUB_CLAIMS = [
+  "sub",
+  "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier",
+  "nameid",
+] as const;
+const JWT_TID_CLAIMS = ["tenant_id", "tid", "tenantId"] as const;
+
+function decodeJwtClaims(token: string | null | undefined): Record<string, unknown> | null {
+  if (!token) return null;
+  const parts = token.split(".");
+  if (parts.length !== 3 || !parts[1]) return null;
+  try {
+    const normalized = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = normalized.padEnd(normalized.length + ((4 - (normalized.length % 4)) % 4), "=");
+    const json =
+      typeof atob === "function" ? atob(padded) : Buffer.from(padded, "base64").toString("utf8");
+    const parsed = JSON.parse(json);
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+function readJwtClaim(
+  claims: Record<string, unknown> | null,
+  keys: readonly string[],
+): string | null {
+  if (!claims) return null;
+  for (const key of keys) {
+    const val = claims[key];
+    if (typeof val === "string" && val.trim()) return val.trim();
+  }
+  return null;
+}
 
 /** Recorded outcome of the latest refresh attempt for downstream 401/DI guards. */
 export interface SessionRefreshOutcomeSnapshot {
@@ -304,6 +343,29 @@ export async function coordinateSessionRefresh<TResult>(
   const assertActiveGeneration = (): void => {
     if (broadcastLogoutSeq !== capturedLogoutSeq) throw createSessionRevokedError();
     if (sessionGeneration !== capturedGeneration) throw createSessionSupersededError();
+    if (deps.scope?.sessionInstanceId) {
+      const originInstanceNow = authBroadcast?.readOriginSessionInstanceId?.() ?? null;
+      if (originInstanceNow && originInstanceNow !== deps.scope.sessionInstanceId) {
+        throw createSessionSupersededError();
+      }
+    }
+    const persistedPrincipalNow = readPersistedAppPrincipalKey();
+    if (persistedPrincipalNow) {
+      const tabPrincipalNow = getActivePrincipalKey();
+      const expectedScopeKey = deps.scope?.principalId
+        ? formatActivePrincipalKey({
+            principalType: deps.scope.principalType ?? "admin",
+            tenantId: deps.scope.tenantId ?? null,
+            principalId: deps.scope.principalId,
+          })
+        : null;
+      if (
+        (tabPrincipalNow && persistedPrincipalNow !== tabPrincipalNow) ||
+        (expectedScopeKey && persistedPrincipalNow !== expectedScopeKey)
+      ) {
+        throw createSessionSupersededError();
+      }
+    }
   };
 
   const execController = new AbortController();
@@ -321,6 +383,7 @@ export async function coordinateSessionRefresh<TResult>(
         deps.scope,
       );
       if (adopted) {
+        assertActiveGeneration();
         appLogger.auth("[SessionRefreshCoordinator] Adopted fresh cross-tab token inside lock");
         lastOutcome = { kind: "ok", timestamp: Date.now() };
         return { source: "adopted_cross_tab", ...adopted };
@@ -338,6 +401,7 @@ export async function coordinateSessionRefresh<TResult>(
         if (waited.status === "logout") throw createSessionRevokedError();
         if (waited.status === "superseded") throw createSessionSupersededError();
         if (waited.status === "adopted") {
+          assertActiveGeneration();
           appLogger.auth(
             "[SessionRefreshCoordinator] Adopted delayed cross-tab broadcast via epoch guard",
           );
@@ -367,6 +431,19 @@ export async function coordinateSessionRefresh<TResult>(
       assertActiveGeneration();
       if (execController.signal.aborted) {
         throw execController.signal.reason;
+      }
+      const nextClaims = decodeJwtClaims(executed.accessToken);
+      const prevClaims = decodeJwtClaims(tokenBeforeWait);
+      const nextSub = readJwtClaim(nextClaims, JWT_SUB_CLAIMS);
+      const prevSub = readJwtClaim(prevClaims, JWT_SUB_CLAIMS);
+      const nextTid = readJwtClaim(nextClaims, JWT_TID_CLAIMS);
+      const prevTid = readJwtClaim(prevClaims, JWT_TID_CLAIMS);
+      if (
+        (nextSub && prevSub && nextSub !== prevSub) ||
+        (nextTid && prevTid && nextTid !== prevTid) ||
+        (nextTid && deps.scope?.tenantId && nextTid !== deps.scope.tenantId)
+      ) {
+        throw createSessionSupersededError();
       }
 
       const completedAt = Date.now();
@@ -399,6 +476,9 @@ export async function coordinateSessionRefresh<TResult>(
   inFlightGeneration = capturedGeneration;
   try {
     return await flight;
+  } catch (error) {
+    assertActiveGeneration();
+    throw error;
   } finally {
     if (inFlightPromise === flight) {
       inFlightPromise = null;
