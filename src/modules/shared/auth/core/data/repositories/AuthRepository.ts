@@ -57,6 +57,7 @@ import {
 import {
   coordinateSessionRefresh,
   isLastRefreshFailureTransient,
+  isSupersededAuthFlightError,
   recordRefreshFailure,
   recordRefreshSuccess,
   resetSessionRefreshCoordinator,
@@ -129,8 +130,8 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
-      secureTokenService.setAccessToken(responseModel.accessToken);
       recordRefreshSuccess();
+      secureTokenService.setAccessToken(responseModel.accessToken);
 
       let user: User;
       const mappedUser = AuthMapper.userFromUnknown(responseModel.userProfile);
@@ -200,8 +201,8 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
-      secureTokenService.setAccessToken(responseModel.accessToken);
       recordRefreshSuccess();
+      secureTokenService.setAccessToken(responseModel.accessToken);
 
       let user: User;
       const mappedUser = AuthMapper.userFromUnknown(responseModel.userProfile);
@@ -292,20 +293,35 @@ export class AuthRepository implements IAuthRepository {
             rejected.isTerminalAuthFailure = true;
             throw rejected;
           }
-          return { accessToken: responseModel.accessToken, value: responseModel };
+          return {
+            accessToken: responseModel.accessToken,
+            value: responseModel,
+            sessionPolicy: {
+              mustChangePassword: responseModel.mustChangePassword ?? false,
+              requireMfaEnrollment: responseModel.requireMfaEnrollment ?? false,
+              subscriptionStatus: responseModel.subscriptionStatus ?? null,
+              gracePhase: responseModel.gracePhase ?? null,
+              editionName: responseModel.editionName ?? null,
+              defaultRedirectPath: responseModel.defaultRedirectPath ?? "/",
+            },
+          };
         },
       });
 
       if (coordinated.source === "adopted_cross_tab") {
+        const policy = coordinated.sessionPolicy;
         const adoptedLogin = new LoginResponse({
           success: true,
           accessToken: coordinated.accessToken,
-          mustChangePassword: appState.mustChangePassword,
-          requireMfaEnrollment: appState.requireMfaEnrollment,
-          subscriptionStatus: appState.subscriptionStatus,
-          gracePhase: appState.gracePhase,
-          editionName: appState.editionName,
-          defaultRedirectPath: appState.defaultRedirectPath ?? "/",
+          mustChangePassword: policy?.mustChangePassword ?? appState.mustChangePassword,
+          requireMfaEnrollment: policy?.requireMfaEnrollment ?? appState.requireMfaEnrollment,
+          subscriptionStatus:
+            policy !== undefined
+              ? (policy.subscriptionStatus ?? null)
+              : appState.subscriptionStatus,
+          gracePhase: policy !== undefined ? (policy.gracePhase ?? null) : appState.gracePhase,
+          editionName: policy !== undefined ? (policy.editionName ?? null) : appState.editionName,
+          defaultRedirectPath: policy?.defaultRedirectPath ?? appState.defaultRedirectPath ?? "/",
         });
         return Result.ok(adoptedLogin);
       }
@@ -313,6 +329,10 @@ export class AuthRepository implements IAuthRepository {
       const loginResponse = AuthMapper.loginResponseFromModel(coordinated.value);
       return Result.ok(loginResponse);
     } catch (error) {
+      if (isSupersededAuthFlightError(error)) {
+        return Result.err(error instanceof Error ? error : new Error("Session refresh superseded"));
+      }
+
       const classification = classifyAuthSessionFailure(error);
       recordRefreshFailure(classification, error);
 
@@ -356,7 +376,7 @@ export class AuthRepository implements IAuthRepository {
 
   clearTokens(): void {
     if (isLastRefreshFailureTransient()) {
-      secureTokenService.clearTokens();
+      // Preserve both persisted session state and in-memory token during transient failures.
       return;
     }
     clearAllLocalStorage();
@@ -550,8 +570,8 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
-      secureTokenService.setAccessToken(responseModel.accessToken);
       recordRefreshSuccess();
+      secureTokenService.setAccessToken(responseModel.accessToken);
 
       let user: User;
       const mappedUser = AuthMapper.userFromUnknown(responseModel.userProfile);
