@@ -26,6 +26,7 @@ export interface AuthBroadcastScope {
   principalId?: string | null;
   principalUsername?: string | null;
   principalType?: "admin" | "user" | string | null;
+  sessionInstanceId?: string | null;
   logoutScope?: "app" | "central";
 }
 
@@ -61,6 +62,7 @@ class AuthBroadcastService {
     (token: string, sessionPolicy?: AuthSessionPolicySnapshot, scope?: AuthBroadcastScope) => void
   >();
   private onImpersonationCallbacks = new Set<(type: "start" | "stop") => void>();
+  private activeSessionInstanceId: string | null = null;
 
   constructor() {
     if (typeof window !== "undefined" && typeof BroadcastChannel !== "undefined") {
@@ -146,14 +148,24 @@ class AuthBroadcastService {
       return false;
     }
 
+    if (
+      scope.sessionInstanceId &&
+      this.activeSessionInstanceId &&
+      scope.sessionInstanceId !== this.activeSessionInstanceId
+    ) {
+      return false;
+    }
+
     return true;
   }
 
   private resolveOutgoingScope(scope?: AuthBroadcastScope): AuthBroadcastScope | undefined {
     const currentOrigin = typeof window !== "undefined" ? window.location.origin : undefined;
-    if (!scope && !currentOrigin) return undefined;
+    const sessionInstanceId = scope?.sessionInstanceId ?? this.activeSessionInstanceId ?? undefined;
+    if (!scope && !currentOrigin && !sessionInstanceId) return undefined;
     return {
       origin: currentOrigin,
+      ...(sessionInstanceId ? { sessionInstanceId } : {}),
       ...scope,
     };
   }
@@ -203,6 +215,32 @@ class AuthBroadcastService {
         secureTokenService.setAccessToken(event.accessToken);
         if (event.expiresAt) {
           secureTokenService.setTokenExpiry(event.expiresAt);
+        }
+        if (event.sessionPolicy && useAppStore.getState().isAuthenticated) {
+          const policy = event.sessionPolicy;
+          const store = useAppStore.getState();
+          if (typeof policy.mustChangePassword === "boolean") {
+            store.setMustChangePassword(policy.mustChangePassword);
+          }
+          if (typeof policy.requireMfaEnrollment === "boolean") {
+            store.setRequireMfaEnrollment(policy.requireMfaEnrollment);
+          }
+          if (
+            policy.subscriptionStatus !== undefined ||
+            policy.gracePhase !== undefined ||
+            policy.editionName !== undefined
+          ) {
+            store.setSubscriptionInfo(
+              policy.subscriptionStatus !== undefined
+                ? policy.subscriptionStatus
+                : store.subscriptionStatus,
+              policy.gracePhase !== undefined ? policy.gracePhase : store.gracePhase,
+              policy.editionName !== undefined ? policy.editionName : store.editionName,
+            );
+          }
+          if (typeof policy.defaultRedirectPath === "string" && policy.defaultRedirectPath.trim()) {
+            store.setDefaultRedirectPath(policy.defaultRedirectPath);
+          }
         }
         for (const cb of this.onTokenRefreshedCallbacks) {
           cb(event.accessToken, event.sessionPolicy, event.scope);
@@ -270,6 +308,23 @@ class AuthBroadcastService {
     return () => {
       this.onImpersonationCallbacks.delete(callback);
     };
+  }
+
+  getSessionInstanceId(): string | null {
+    return this.activeSessionInstanceId;
+  }
+
+  setSessionInstanceId(id: string | null): void {
+    this.activeSessionInstanceId = id;
+  }
+
+  rotateSessionInstanceId(): string {
+    const nextId =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `sess-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    this.activeSessionInstanceId = nextId;
+    return nextId;
   }
 
   // ─── Broadcast Events ────────────────────────────────────────

@@ -44,7 +44,7 @@ export type CoordinatedRefreshResult<TResult> =
 
 /** Dependency overrides exposed primarily for deterministic cross-tab unit testing. */
 export interface CoordinateRefreshDeps<TResult> {
-  executeRefresh: () => Promise<{
+  executeRefresh: (signal?: AbortSignal) => Promise<{
     accessToken: string;
     value: TResult;
     sessionPolicy?: AuthSessionPolicySnapshot;
@@ -53,6 +53,7 @@ export interface CoordinateRefreshDeps<TResult> {
   lockName?: string;
   leaseTtlMs?: number;
   broadcastGraceMs?: number;
+  executionTimeoutMs?: number;
 }
 
 const tabInstanceId =
@@ -73,7 +74,8 @@ let inFlightGeneration: number | null = null;
 let lastOutcome: SessionRefreshOutcomeSnapshot | null = null;
 let lastBroadcastToken: RecordedBroadcastToken | null = null;
 let lastCoordinatedRefreshToken: string | null = null;
-let lastBroadcastLogoutAt = 0;
+let lastCoordinatedRefreshScope: AuthBroadcastScope | undefined;
+let broadcastLogoutSeq = 0;
 let unsubTokenRefreshListener: (() => void) | null = null;
 let unsubLogoutListener: (() => void) | null = null;
 const pendingWakeups = new Set<() => void>();
@@ -105,6 +107,9 @@ function areScopesCompatible(a?: AuthBroadcastScope, b?: AuthBroadcastScope): bo
   ) {
     return false;
   }
+  if (a.sessionInstanceId && b.sessionInstanceId && a.sessionInstanceId !== b.sessionInstanceId) {
+    return false;
+  }
   return true;
 }
 
@@ -115,6 +120,7 @@ function ensureBroadcastListeners(): void {
       if (token) {
         lastBroadcastToken = { accessToken: token, receivedAt: Date.now(), scope, sessionPolicy };
         lastCoordinatedRefreshToken = token;
+        lastCoordinatedRefreshScope = scope;
         lastOutcome = { kind: "ok", timestamp: Date.now() };
         notifyPendingWakeups();
       }
@@ -123,9 +129,10 @@ function ensureBroadcastListeners(): void {
   if (typeof authBroadcast?.onLogout === "function") {
     unsubLogoutListener = authBroadcast.onLogout(() => {
       sessionGeneration += 1;
-      lastBroadcastLogoutAt = Date.now();
+      broadcastLogoutSeq += 1;
       lastBroadcastToken = null;
       lastCoordinatedRefreshToken = null;
+      lastCoordinatedRefreshScope = undefined;
       notifyPendingWakeups();
     });
   }
@@ -179,9 +186,10 @@ export function getLastCoordinatedRefreshToken(): string | null {
 function tryAdoptCrossTabToken(
   tokenBeforeWait: string | null,
   waitStartedAt: number,
+  capturedLogoutSeq: number,
   expectedScope?: AuthBroadcastScope,
 ): { accessToken: string; sessionPolicy?: AuthSessionPolicySnapshot } | null {
-  if (lastBroadcastLogoutAt >= waitStartedAt) return null;
+  if (broadcastLogoutSeq !== capturedLogoutSeq) return null;
   if (
     lastBroadcastToken &&
     lastBroadcastToken.receivedAt >= waitStartedAt &&
@@ -200,7 +208,8 @@ function tryAdoptCrossTabToken(
   if (
     activeToken &&
     activeToken !== tokenBeforeWait &&
-    activeToken === lastCoordinatedRefreshToken
+    activeToken === lastCoordinatedRefreshToken &&
+    areScopesCompatible(lastCoordinatedRefreshScope, expectedScope)
   ) {
     return { accessToken: activeToken };
   }
@@ -212,6 +221,7 @@ async function waitForPendingCrossTabBroadcast(
   waitStartedAt: number,
   graceMs: number,
   capturedGeneration: number,
+  capturedLogoutSeq: number,
   expectedScope?: AuthBroadcastScope,
 ): Promise<
   | { status: "adopted"; accessToken: string; sessionPolicy?: AuthSessionPolicySnapshot }
@@ -219,9 +229,14 @@ async function waitForPendingCrossTabBroadcast(
   | { status: "superseded" }
   | { status: "timeout" }
 > {
-  if (lastBroadcastLogoutAt >= waitStartedAt) return { status: "logout" };
+  if (broadcastLogoutSeq !== capturedLogoutSeq) return { status: "logout" };
   if (sessionGeneration !== capturedGeneration) return { status: "superseded" };
-  const immediate = tryAdoptCrossTabToken(tokenBeforeWait, waitStartedAt, expectedScope);
+  const immediate = tryAdoptCrossTabToken(
+    tokenBeforeWait,
+    waitStartedAt,
+    capturedLogoutSeq,
+    expectedScope,
+  );
   if (immediate) return { status: "adopted", ...immediate };
   if (graceMs <= 0) return { status: "timeout" };
 
@@ -241,7 +256,7 @@ async function waitForPendingCrossTabBroadcast(
       resolve(outcome);
     };
     const check = () => {
-      if (lastBroadcastLogoutAt >= waitStartedAt) {
+      if (broadcastLogoutSeq !== capturedLogoutSeq) {
         finish({ status: "logout" });
         return;
       }
@@ -249,7 +264,12 @@ async function waitForPendingCrossTabBroadcast(
         finish({ status: "superseded" });
         return;
       }
-      const adopted = tryAdoptCrossTabToken(tokenBeforeWait, waitStartedAt, expectedScope);
+      const adopted = tryAdoptCrossTabToken(
+        tokenBeforeWait,
+        waitStartedAt,
+        capturedLogoutSeq,
+        expectedScope,
+      );
       if (adopted) finish({ status: "adopted", ...adopted });
     };
     const timer = setTimeout(() => finish({ status: "timeout" }), graceMs);
@@ -272,6 +292,7 @@ export async function coordinateSessionRefresh<TResult>(
   }
 
   const capturedGeneration = sessionGeneration;
+  const capturedLogoutSeq = broadcastLogoutSeq;
   const lockName = deps.lockName ?? REFRESH_LOCK_NAME;
   const leaseTtlMs = deps.leaseTtlMs ?? DEFAULT_LEASE_TTL_MS;
   const graceMs = deps.broadcastGraceMs ?? CROSS_TAB_BROADCAST_GRACE_MS;
@@ -279,10 +300,11 @@ export async function coordinateSessionRefresh<TResult>(
   const waitStartedAt = Date.now();
 
   const assertActiveGeneration = (): void => {
-    if (lastBroadcastLogoutAt >= waitStartedAt) throw createSessionRevokedError();
+    if (broadcastLogoutSeq !== capturedLogoutSeq) throw createSessionRevokedError();
     if (sessionGeneration !== capturedGeneration) throw createSessionSupersededError();
   };
 
+  const execController = new AbortController();
   const flight = acquireExclusiveRefreshLock<CoordinatedRefreshResult<TResult>>(
     lockName,
     tabInstanceId,
@@ -290,7 +312,12 @@ export async function coordinateSessionRefresh<TResult>(
     async () => {
       assertActiveGeneration();
 
-      const adopted = tryAdoptCrossTabToken(tokenBeforeWait, waitStartedAt, deps.scope);
+      const adopted = tryAdoptCrossTabToken(
+        tokenBeforeWait,
+        waitStartedAt,
+        capturedLogoutSeq,
+        deps.scope,
+      );
       if (adopted) {
         appLogger.auth("[SessionRefreshCoordinator] Adopted fresh cross-tab token inside lock");
         lastOutcome = { kind: "ok", timestamp: Date.now() };
@@ -303,6 +330,7 @@ export async function coordinateSessionRefresh<TResult>(
           waitStartedAt,
           graceMs,
           capturedGeneration,
+          capturedLogoutSeq,
           deps.scope,
         );
         if (waited.status === "logout") throw createSessionRevokedError();
@@ -321,13 +349,25 @@ export async function coordinateSessionRefresh<TResult>(
       }
 
       assertActiveGeneration();
-      const executed = await deps.executeRefresh();
+      let executed: {
+        accessToken: string;
+        value: TResult;
+        sessionPolicy?: AuthSessionPolicySnapshot;
+      };
+      try {
+        executed = await deps.executeRefresh(execController.signal);
+      } catch (error) {
+        // Fence rejected flights too so obsolete 503/network errors never overwrite a newer login's ok state.
+        assertActiveGeneration();
+        throw error;
+      }
       // Abort commit and cross-tab broadcast if logout or a new login superseded this flight.
       assertActiveGeneration();
 
       const completedAt = Date.now();
       secureTokenService.setAccessToken(executed.accessToken);
       lastCoordinatedRefreshToken = executed.accessToken;
+      lastCoordinatedRefreshScope = deps.scope;
       lastBroadcastToken = {
         accessToken: executed.accessToken,
         receivedAt: completedAt,
@@ -343,6 +383,10 @@ export async function coordinateSessionRefresh<TResult>(
         executed.sessionPolicy,
       );
       return { source: "network", accessToken: executed.accessToken, value: executed.value };
+    },
+    {
+      executionTimeoutMs: deps.executionTimeoutMs,
+      onExecutionTimeout: (timeoutErr) => execController.abort(timeoutErr),
     },
   );
 
@@ -365,6 +409,7 @@ export function recordRefreshSuccess(): void {
   inFlightGeneration = null;
   lastBroadcastToken = null;
   lastCoordinatedRefreshToken = null;
+  lastCoordinatedRefreshScope = undefined;
   lastOutcome = { kind: "ok", timestamp: Date.now() };
   notifyPendingWakeups();
 }
@@ -395,7 +440,7 @@ export function resetSessionRefreshCoordinator(): void {
   lastOutcome = null;
   lastBroadcastToken = null;
   lastCoordinatedRefreshToken = null;
-  lastBroadcastLogoutAt = 0;
+  lastCoordinatedRefreshScope = undefined;
   notifyPendingWakeups();
   pendingWakeups.clear();
   unsubTokenRefreshListener?.();
