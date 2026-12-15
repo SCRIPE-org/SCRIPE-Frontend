@@ -812,5 +812,68 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     expect(secureTokenService.getAccessToken()).toBe(VALID_INITIAL_JWT);
     expect(storageMap.get("scr_auth_session_instance")).toBe("2.new");
     authBroadcast.setSessionInstanceId(null);
+
+    // 10. Successor-session 401 while an older generation refresh is still pending gets its own refresh flight
+    //     rather than queueing onto the old session's failedQueue and being dropped when the old flight finishes.
+    resetSessionRefreshCoordinator();
+    setActivePrincipalKey("admin:t-1:u-1");
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    const queuedOverlapApi = new ApiService("/api");
+    let resolveG1Refresh!: (token: string | null) => void;
+    let resolveG2Refresh!: (token: string | null) => void;
+    let refreshCall = 0;
+    queuedOverlapApi.setRefreshHandler(async () => {
+      refreshCall += 1;
+      if (refreshCall === 1) {
+        return new Promise<string | null>((r) => (resolveG1Refresh = r));
+      }
+      return new Promise<string | null>((r) => (resolveG2Refresh = r));
+    });
+    const overlapInst = (queuedOverlapApi as unknown as { axiosInstance: AxiosInstance })
+      .axiosInstance;
+    overlapInst.defaults.adapter = async (cfg) => {
+      if (
+        cfg.url === "/v1/g2-item" &&
+        cfg.headers?.Authorization === `Bearer ${VALID_ROTATED_JWT}`
+      ) {
+        return {
+          status: 200,
+          statusText: "OK",
+          headers: {},
+          config: cfg,
+          data: { ok: "g2-recovered" },
+        } as never;
+      }
+      throw new AxiosError("Unauthorized", "ERR_BAD_REQUEST", cfg as never, undefined, {
+        status: 401,
+        statusText: "Unauthorized",
+        headers: {},
+        config: cfg as never,
+        data: {},
+      });
+    };
+
+    const g1Request = queuedOverlapApi.get("/v1/g1-stale");
+    await vi.waitFor(() => expect(resolveG1Refresh).toBeTypeOf("function"));
+
+    // Replacement session G2 arrives and fires two concurrent G2 requests while G1 refresh is still pending.
+    recordRefreshSuccess();
+    setActivePrincipalKey("admin:t-1:u-2");
+    secureTokenService.setAccessToken(freshToken);
+    const g2RequestA = queuedOverlapApi.get<{ ok: string }>("/v1/g2-item");
+    const g2RequestB = queuedOverlapApi.get<{ ok: string }>("/v1/g2-item");
+    await vi.waitFor(() => expect(resolveG2Refresh).toBeTypeOf("function"));
+
+    // G1 settling MUST reject only G1 without dropping or clearing G2's active flight/queue.
+    resolveG1Refresh("tok-old-g1");
+    await expect(g1Request).rejects.toBeDefined();
+
+    secureTokenService.setAccessToken(VALID_ROTATED_JWT);
+    resolveG2Refresh(VALID_ROTATED_JWT);
+    await expect(Promise.all([g2RequestA, g2RequestB])).resolves.toEqual([
+      { ok: "g2-recovered" },
+      { ok: "g2-recovered" },
+    ]);
+    expect(refreshCall).toBe(2);
   });
 });
