@@ -6,7 +6,9 @@ import { AxiosError, AxiosHeaders, type AxiosAdapter, type AxiosInstance } from 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TransientSessionRefreshError } from "@core/auth/auth-failure-classifier";
 import {
+  getLastRefreshOutcome,
   isLastRefreshFailureTransient,
+  isSupersededAuthFlightError,
   resetSessionRefreshCoordinator,
 } from "@core/auth/session-refresh-coordinator";
 import { authBroadcast } from "@core/common/broadcast-auth";
@@ -15,6 +17,7 @@ import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { ApiService } from "@core/services/api.service";
 import { useAppStore } from "@core/store/useAppStore";
 import { AuthRepository } from "../AuthRepository";
+import { AuthService } from "../../services/AuthService";
 import { LoginResponseModel } from "../../models/AuthModel";
 import type { IAuthService } from "../../../domain/interfaces/IAuthService";
 
@@ -939,5 +942,135 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     }
     expect(useAppStore.getState().mustChangePassword).toBe(true);
     expect(useAppStore.getState().requireMfaEnrollment).toBe(false);
+
+    // 13. Real ApiService + AuthService + AuthRepository does not self-deadlock when policy-less
+    //     cross-tab adoption's getCurrentPrincipal() returns 401 while activeRefresh is in flight.
+    resetSessionRefreshCoordinator();
+    storageMap.clear();
+    useAppStore.setState({
+      isAuthenticated: true,
+      requireMfaEnrollment: false,
+      mustChangePassword: false,
+      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+    });
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    const deadlockFreeApi = new ApiService("/api");
+    const deadlockAuthService = new AuthService(deadlockFreeApi);
+    const deadlockAuthRepo = new AuthRepository(deadlockAuthService);
+    const deadlockLogoutSpy = vi.fn();
+    deadlockFreeApi.setLogoutHandler(deadlockLogoutSpy);
+    const apiInternals = deadlockFreeApi as unknown as {
+      axiosInstance: AxiosInstance;
+      axiosPublic: AxiosInstance;
+    };
+    let seenPrincipalAuthHeader: unknown = null;
+    let protectedCallCount = 0;
+    apiInternals.axiosInstance.defaults.adapter = async (cfg) => {
+      protectedCallCount += 1;
+      throw new AxiosError("Unauthorized", "ERR_BAD_REQUEST", cfg as never, undefined, {
+        status: 401,
+        statusText: "Unauthorized",
+        headers: {},
+        config: cfg as never,
+        data: {},
+      });
+    };
+    apiInternals.axiosPublic.defaults.adapter = async (cfg) => {
+      seenPrincipalAuthHeader =
+        (cfg.headers as { get?: (k: string) => unknown; Authorization?: unknown })?.get?.(
+          "Authorization",
+        ) ?? (cfg.headers as { Authorization?: unknown })?.Authorization;
+      throw new AxiosError("Principal Unauthorized", "ERR_BAD_REQUEST", cfg as never, undefined, {
+        status: 401,
+        statusText: "Unauthorized",
+        headers: {},
+        config: cfg as never,
+        data: {},
+      });
+    };
+    deadlockFreeApi.setRefreshHandler(async () => {
+      const res = await deadlockAuthRepo.refreshToken();
+      if (res.kind === "ok") return res.value.accessToken;
+      deadlockAuthRepo.clearTokens();
+      return null;
+    });
+    storageMap.set(
+      "scr_auth_refresh_lease",
+      JSON.stringify({ owner: "legacy-tab", expiresAt: Date.now() + 5_000 }),
+    );
+    setTimeout(() => {
+      storageMap.delete("scr_auth_refresh_lease");
+      (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
+        type: "TOKEN_REFRESHED",
+        accessToken: VALID_ROTATED_JWT,
+        scope: { tenantId: "t-1", principalUsername: "admin" },
+      });
+    }, 10);
+    await expect(deadlockFreeApi.get("/v1/crm/leads")).rejects.toThrow();
+    expect(seenPrincipalAuthHeader).toBe(`Bearer ${VALID_ROTATED_JWT}`);
+    expect(protectedCallCount).toBe(1);
+    expect(deadlockLogoutSpy).toHaveBeenCalledTimes(1);
+    expect(secureTokenService.getAccessToken()).toBeNull();
+
+    // 14. Superseded generation while awaiting policy-less getCurrentPrincipal() neither
+    //     overwrites replacement session flags nor records failure outcomes on resolve or reject.
+    for (const mode of ["resolve", "reject"] as const) {
+      resetSessionRefreshCoordinator();
+      storageMap.clear();
+      useAppStore.setState({
+        isAuthenticated: true,
+        requireMfaEnrollment: false,
+        mustChangePassword: false,
+        user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+      });
+      secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+      let resolvePolicy!: (val: unknown) => void;
+      let rejectPolicy!: (err: unknown) => void;
+      const gatedPrincipalMock = vi.fn(
+        () =>
+          new Promise((resolve, reject) => {
+            resolvePolicy = resolve;
+            rejectPolicy = reject;
+          }),
+      );
+      const fencedRepo = new AuthRepository({
+        refreshToken: vi.fn(),
+        getCurrentPrincipal: gatedPrincipalMock,
+      } as unknown as IAuthService);
+      storageMap.set(
+        "scr_auth_refresh_lease",
+        JSON.stringify({ owner: "legacy-tab", expiresAt: Date.now() + 5_000 }),
+      );
+      const fencedPromise = fencedRepo.refreshToken();
+      setTimeout(() => {
+        storageMap.delete("scr_auth_refresh_lease");
+        (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
+          type: "TOKEN_REFRESHED",
+          accessToken: VALID_ROTATED_JWT,
+          scope: { tenantId: "t-1", principalUsername: "admin" },
+        });
+      }, 10);
+      await vi.waitFor(() => expect(gatedPrincipalMock).toHaveBeenCalledTimes(1));
+      // Simulate replacement login / logout superseding active generation while fetch is in flight.
+      resetSessionRefreshCoordinator();
+      if (mode === "resolve") {
+        resolvePolicy({
+          id: "u-1",
+          username: "admin",
+          mustChangePassword: true,
+          isTwoFactorEnabled: false,
+        });
+      } else {
+        rejectPolicy(Object.assign(new Error("Service unavailable"), { status: 503 }));
+      }
+      const fencedOutcome = await fencedPromise;
+      expect(fencedOutcome.kind).toBe("err");
+      if (fencedOutcome.kind === "err") {
+        expect(isSupersededAuthFlightError(fencedOutcome.error)).toBe(true);
+      }
+      expect(useAppStore.getState().mustChangePassword).toBe(false);
+      expect(useAppStore.getState().requireMfaEnrollment).toBe(false);
+      expect(getLastRefreshOutcome()).toBeNull();
+    }
   });
 });

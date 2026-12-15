@@ -730,23 +730,81 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     ).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" });
     expect(preDispatchSpy).not.toHaveBeenCalled();
 
+    const toB64Url = (obj: Record<string, unknown>): string =>
+      btoa(JSON.stringify(obj)).replace(/=+$/u, "").replace(/\+/gu, "-").replace(/\//gu, "_");
+    const tokU1 = [toB64Url({ alg: "HS256" }), toB64Url({ sub: "u-1" }), "sigA"].join(".");
+    const tokOther = [toB64Url({ alg: "HS256" }), toB64Url({ sub: "u-other" }), "sigB"].join(".");
     authBroadcast.setSessionInstanceId("2.new");
-    secureTokenService.setAccessToken("eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1LTEifQ.sigA");
+    secureTokenService.setAccessToken(tokU1);
     const broadcastMismatchSpy = vi.spyOn(authBroadcast, "broadcastTokenRefreshed");
     await expect(
       coord.coordinateSessionRefresh({
         scope: { tenantId: "t-1", principalId: "u-1", sessionInstanceId: "2.new" },
         executeRefresh: async () => ({
-          accessToken: "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1LW90aGVyIn0.sigB",
+          accessToken: tokOther,
           value: "ok",
         }),
       }),
     ).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" });
-    expect(secureTokenService.getAccessToken()).toBe(
-      "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1LTEifQ.sigA",
-    );
+    expect(secureTokenService.getAccessToken()).toBe(tokU1);
     expect(broadcastMismatchSpy).not.toHaveBeenCalled();
     broadcastMismatchSpy.mockRestore();
+
+    // Bootstrap (tokenBeforeWait === null) still detects same-space scope sub mismatch,
+    // while allowing raw-UUID JWT claims alongside AES-GCM encrypted AdminResponse scope ids.
+    secureTokenService.clearTokens();
+    const bootstrapMismatchBroadcast = vi.spyOn(authBroadcast, "broadcastTokenRefreshed");
+    await expect(
+      coord.coordinateSessionRefresh({
+        scope: { tenantId: "t-1", principalId: "u-1", sessionInstanceId: "2.new" },
+        executeRefresh: async () => ({
+          accessToken: tokOther,
+          value: "ok",
+        }),
+      }),
+    ).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" });
+    expect(secureTokenService.getAccessToken()).toBeNull();
+    expect(bootstrapMismatchBroadcast).not.toHaveBeenCalled();
+    bootstrapMismatchBroadcast.mockRestore();
+
+    const { clearActivePrincipalKey, setActivePrincipalKey } =
+      await import("@core/common/active-principal");
+    window.localStorage.setItem(
+      "app-storage",
+      JSON.stringify({
+        state: {
+          isAuthenticated: true,
+          user: { id: "enc_admin_ciphertext_01", tenantId: "enc_tenant_ciphertext_01" },
+        },
+      }),
+    );
+    setActivePrincipalKey("admin:enc_tenant_ciphertext_01:enc_admin_ciphertext_01");
+    const encryptedAdminScopeToken = [
+      toB64Url({ alg: "HS256" }),
+      toB64Url({
+        "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier":
+          "11111111-1111-1111-1111-111111111111",
+        tenantId: "22222222-2222-2222-2222-222222222222",
+      }),
+      "sigEnc",
+    ].join(".");
+    await expect(
+      coord.coordinateSessionRefresh({
+        scope: {
+          tenantId: "enc_tenant_ciphertext_01",
+          principalId: "enc_admin_ciphertext_01",
+          sessionInstanceId: "2.new",
+        },
+        executeRefresh: async () => ({
+          accessToken: encryptedAdminScopeToken,
+          value: "ok",
+        }),
+      }),
+    ).resolves.toMatchObject({ source: "network", accessToken: encryptedAdminScopeToken });
+    expect(secureTokenService.getAccessToken()).toBe(encryptedAdminScopeToken);
+    secureTokenService.clearTokens();
+    clearActivePrincipalKey();
+    window.localStorage.removeItem("app-storage");
 
     let rejectStaleTimeout!: (err: unknown) => void;
     const staleTimeoutFlight = coord.coordinateSessionRefresh({
