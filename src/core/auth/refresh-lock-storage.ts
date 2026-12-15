@@ -8,6 +8,7 @@
  */
 
 import { appLogger } from "@core/common/logger";
+import { TransientSessionRefreshError } from "./auth-failure-classifier";
 
 const LEASE_STORAGE_KEY = "scr_auth_refresh_lease";
 const EPOCH_STORAGE_KEY = "scr_auth_refresh_epoch";
@@ -61,14 +62,72 @@ export function hasRecentSiblingEpoch(waitStartedAt: number, tabInstanceId: stri
   );
 }
 
-/** Clears local lease and epoch coordination keys during logout or test resets. */
-export function clearRefreshLockAndEpochStorage(): void {
+/** Clears lock/epoch storage strictly owned by `ownerTabId` (or all keys when omitted). */
+export function clearRefreshLockAndEpochStorage(ownerTabId?: string): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.removeItem(LEASE_STORAGE_KEY);
-    window.localStorage.removeItem(EPOCH_STORAGE_KEY);
+    if (!ownerTabId) {
+      window.localStorage.removeItem(LEASE_STORAGE_KEY);
+      window.localStorage.removeItem(EPOCH_STORAGE_KEY);
+      return;
+    }
+    const rawLease = readJsonRecord(LEASE_STORAGE_KEY);
+    if (
+      rawLease &&
+      (typeof rawLease.owner !== "string" ||
+        typeof rawLease.expiresAt !== "number" ||
+        rawLease.expiresAt <= Date.now() ||
+        rawLease.owner.startsWith(`${ownerTabId}:`))
+    ) {
+      window.localStorage.removeItem(LEASE_STORAGE_KEY);
+    }
+    const rawEpoch = readJsonRecord(EPOCH_STORAGE_KEY);
+    if (rawEpoch && rawEpoch.owner === ownerTabId) {
+      window.localStorage.removeItem(EPOCH_STORAGE_KEY);
+    }
   } catch {
     // Ignore storage access errors
+  }
+}
+
+function tryAcquireStorageLease(
+  leaseId: string,
+  leaseTtlMs: number,
+): "acquired" | "busy" | "unavailable" {
+  try {
+    if (readActiveLease()) {
+      return "busy";
+    }
+    window.localStorage.setItem(
+      LEASE_STORAGE_KEY,
+      JSON.stringify({ owner: leaseId, expiresAt: Date.now() + leaseTtlMs }),
+    );
+    return readActiveLease()?.owner === leaseId ? "acquired" : "busy";
+  } catch {
+    return "unavailable";
+  }
+}
+
+function renewOwnedStorageLease(leaseId: string, leaseTtlMs: number): void {
+  try {
+    if (readActiveLease()?.owner === leaseId) {
+      window.localStorage.setItem(
+        LEASE_STORAGE_KEY,
+        JSON.stringify({ owner: leaseId, expiresAt: Date.now() + leaseTtlMs }),
+      );
+    }
+  } catch {
+    // Ignore storage errors during lease heartbeat
+  }
+}
+
+function releaseOwnedStorageLease(leaseId: string): void {
+  try {
+    if (readActiveLease()?.owner === leaseId) {
+      window.localStorage.removeItem(LEASE_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage cleanup errors without re-executing the refresh callback
   }
 }
 
@@ -82,30 +141,30 @@ async function runWithLocalStorageLease<T>(
   const leaseId = `${tabInstanceId}:${Date.now()}:${Math.random().toString(36).slice(2, 7)}`;
 
   while (Date.now() < deadline) {
-    if (!readActiveLease()) {
+    const acquired = tryAcquireStorageLease(leaseId, leaseTtlMs);
+    if (acquired === "unavailable") {
+      return fn();
+    }
+    if (acquired === "acquired") {
+      const heartbeatMs = Math.max(50, Math.floor(leaseTtlMs / 3));
+      const heartbeat = setInterval(() => renewOwnedStorageLease(leaseId, leaseTtlMs), heartbeatMs);
+      (heartbeat as { unref?: () => void }).unref?.();
       try {
-        window.localStorage.setItem(
-          LEASE_STORAGE_KEY,
-          JSON.stringify({ owner: leaseId, expiresAt: Date.now() + leaseTtlMs }),
-        );
-        if (readActiveLease()?.owner === leaseId) {
-          try {
-            return await fn();
-          } finally {
-            if (readActiveLease()?.owner === leaseId) {
-              window.localStorage.removeItem(LEASE_STORAGE_KEY);
-            }
-          }
-        }
-      } catch {
-        return fn();
+        return await fn();
+      } finally {
+        clearInterval(heartbeat);
+        releaseOwnedStorageLease(leaseId);
       }
     }
     await new Promise<void>((resolve) => setTimeout(resolve, LEASE_POLL_INTERVAL_MS));
   }
 
-  appLogger.warn("[SessionRefreshCoordinator] Lease acquisition timed out; executing refresh");
-  return fn();
+  appLogger.warn(
+    "[SessionRefreshCoordinator] Lease acquisition timed out without running unlocked",
+  );
+  throw new TransientSessionRefreshError("Timed out waiting for cross-tab session refresh lock", {
+    code: "ECONNABORTED",
+  });
 }
 
 /** Acquires an exclusive cross-tab Web Lock or falls back to a bounded `localStorage` lease. */
@@ -120,7 +179,29 @@ export async function acquireExclusiveRefreshLock<T>(
       ? (navigator as Navigator & { locks?: LockManager }).locks
       : undefined;
   if (lockManager && typeof lockManager.request === "function") {
-    return lockManager.request(lockName, { mode: "exclusive" }, async () => fn());
+    const controller = new AbortController();
+    const timeoutError = new TransientSessionRefreshError(
+      "Timed out waiting for Web Lock session refresh",
+      { code: "ECONNABORTED" },
+    );
+    const waitTimer = setTimeout(() => controller.abort(timeoutError), leaseTtlMs);
+    (waitTimer as { unref?: () => void }).unref?.();
+    try {
+      return await lockManager.request(
+        lockName,
+        { mode: "exclusive", signal: controller.signal },
+        async () => {
+          clearTimeout(waitTimer);
+          return await fn();
+        },
+      );
+    } catch (error) {
+      clearTimeout(waitTimer);
+      if (controller.signal.aborted) {
+        throw error instanceof TransientSessionRefreshError ? error : timeoutError;
+      }
+      throw error;
+    }
   }
   return runWithLocalStorageLease(tabInstanceId, leaseTtlMs, fn);
 }

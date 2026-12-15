@@ -218,7 +218,7 @@ export function classifyAuthSessionFailure(error: unknown): AuthFailureClassific
     return makeClassification("transient", "rate_limited", 429, code, retryAfterMs, browserOffline);
   }
 
-  if (status !== null && TRANSIENT_STATUS_CODES.has(status)) {
+  if (status !== null && (TRANSIENT_STATUS_CODES.has(status) || (status >= 500 && status <= 599))) {
     return makeClassification(
       "transient",
       "server_error",

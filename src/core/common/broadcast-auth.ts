@@ -29,10 +29,26 @@ export interface AuthBroadcastScope {
   logoutScope?: "app" | "central";
 }
 
+/** Non-secret session policy metadata synchronized across same-origin refresh broadcasts. */
+export interface AuthSessionPolicySnapshot {
+  mustChangePassword?: boolean;
+  requireMfaEnrollment?: boolean;
+  subscriptionStatus?: string | null;
+  gracePhase?: string | null;
+  editionName?: string | null;
+  defaultRedirectPath?: string | null;
+}
+
 export type AuthBroadcastEvent =
   | { type: "LOGOUT"; scope?: AuthBroadcastScope }
   | { type: "LOGIN_SUCCESS"; scope?: AuthBroadcastScope }
-  | { type: "TOKEN_REFRESHED"; accessToken: string; expiresAt?: number; scope?: AuthBroadcastScope }
+  | {
+      type: "TOKEN_REFRESHED";
+      accessToken: string;
+      expiresAt?: number;
+      scope?: AuthBroadcastScope;
+      sessionPolicy?: AuthSessionPolicySnapshot;
+    }
   | { type: "IMPERSONATION_START"; scope?: AuthBroadcastScope }
   | { type: "IMPERSONATION_STOP"; scope?: AuthBroadcastScope };
 
@@ -41,7 +57,9 @@ class AuthBroadcastService {
 
   private onLogoutCallbacks = new Set<() => void>();
   private onLoginSuccessCallbacks = new Set<(scope?: AuthBroadcastScope) => void>();
-  private onTokenRefreshedCallbacks = new Set<(token: string) => void>();
+  private onTokenRefreshedCallbacks = new Set<
+    (token: string, sessionPolicy?: AuthSessionPolicySnapshot, scope?: AuthBroadcastScope) => void
+  >();
   private onImpersonationCallbacks = new Set<(type: "start" | "stop") => void>();
 
   constructor() {
@@ -187,7 +205,7 @@ class AuthBroadcastService {
           secureTokenService.setTokenExpiry(event.expiresAt);
         }
         for (const cb of this.onTokenRefreshedCallbacks) {
-          cb(event.accessToken);
+          cb(event.accessToken, event.sessionPolicy, event.scope);
         }
         break;
 
@@ -234,7 +252,13 @@ class AuthBroadcastService {
     };
   }
 
-  onTokenRefreshed(callback: (token: string) => void): () => void {
+  onTokenRefreshed(
+    callback: (
+      token: string,
+      sessionPolicy?: AuthSessionPolicySnapshot,
+      scope?: AuthBroadcastScope,
+    ) => void,
+  ): () => void {
     this.onTokenRefreshedCallbacks.add(callback);
     return () => {
       this.onTokenRefreshedCallbacks.delete(callback);
@@ -262,12 +286,14 @@ class AuthBroadcastService {
     accessToken: string,
     expiresAt?: number,
     scope?: AuthBroadcastScope,
+    sessionPolicy?: AuthSessionPolicySnapshot,
   ): void {
     this.post({
       type: "TOKEN_REFRESHED",
       accessToken,
       expiresAt,
       scope: this.resolveOutgoingScope(scope),
+      ...(sessionPolicy ? { sessionPolicy } : {}),
     });
   }
 
