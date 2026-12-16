@@ -784,4 +784,74 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
 
     coord.resetSessionRefreshCoordinator();
   });
+
+  it("preserves credentials and pending policy gate when transient policy retry occurs on /login, then enforces gate on protected navigation", async () => {
+    const coord = await import("@core/auth/session-refresh-coordinator");
+    coord.resetSessionRefreshCoordinator();
+    mockPathname = "/login";
+    mockHasToken.mockReturnValue(true);
+    mockAppState.isAuthenticated = true;
+    mockAppState.user = { id: "user-1", username: "admin", tenantId: "tenant-1" };
+    coord.markAdoptedTokenPendingPolicyVerification("mock-jwt-token");
+
+    mockRefreshToken.mockResolvedValueOnce({
+      kind: "err",
+      error: new TransientSessionRefreshError("Upstream 503", { status: 503 }),
+    });
+
+    const { rerender } = render(
+      <RouteGuard>
+        <div data-testid="login-page-child">Login</div>
+      </RouteGuard>,
+    );
+
+    await waitFor(() => expect(mockRefreshToken).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByTestId("login-page-child")).toBeInTheDocument());
+    expect(mockForceLogout).not.toHaveBeenCalled();
+    expect(mockQueryClear).not.toHaveBeenCalled();
+    expect(coord.hasPendingAdoptedPolicyVerification("mock-jwt-token")).toBe(true);
+
+    // Navigating back to a protected route re-enters policy verification instead of unlocking unverified /hub.
+    mockPathname = "/crm/leads";
+    mockRefreshToken.mockResolvedValueOnce({
+      kind: "err",
+      error: new TransientSessionRefreshError("Upstream 503", { status: 503 }),
+    });
+    rerender(
+      <RouteGuard>
+        <div data-testid="protected-after-login-retry">Protected</div>
+      </RouteGuard>,
+    );
+    await waitFor(() => expect(mockRefreshToken).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+    expect(screen.queryByTestId("protected-after-login-retry")).not.toBeInTheDocument();
+
+    // Completing network verification clears the policy gate and unlocks protected routes.
+    mockRefreshToken.mockImplementationOnce(async () => {
+      coord.clearAdoptedTokenPendingPolicyVerification("mock-jwt-token");
+      return {
+        kind: "ok",
+        value: {
+          mustChangePassword: false,
+          requireMfaEnrollment: false,
+          defaultRedirectPath: "/hub",
+        },
+      };
+    });
+    mockGetCurrentPrincipal.mockResolvedValueOnce({
+      id: "user-1",
+      username: "admin",
+      tenantId: "tenant-1",
+    });
+
+    fireEvent.click(screen.getByTestId("session-recovery-retry"));
+    await waitFor(() =>
+      expect(screen.getByTestId("protected-after-login-retry")).toBeInTheDocument(),
+    );
+    expect(mockRefreshToken).toHaveBeenCalledTimes(3);
+    expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(1);
+    expect(coord.hasPendingAdoptedPolicyVerification("mock-jwt-token")).toBe(false);
+
+    coord.resetSessionRefreshCoordinator();
+  });
 });
