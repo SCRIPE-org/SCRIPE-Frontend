@@ -1,17 +1,18 @@
 "use client";
 
 import { useCallback, useState, useSyncExternalStore } from "react";
-import { MenuItem, type WorkspaceGroup } from "@core/navigation";
+import { MenuItem, type WorkspaceGroup } from "../../domain/entities";
 import { authBroadcast } from "@core/common/broadcast-auth";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { getCoreContainer } from "@core/di";
-import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
+import { useNavigationStore } from "../../store/useNavigationStore";
 import * as NavigationProviderModule from "@core/providers/navigation-provider";
 import { usePermissions } from "@core/providers/permission-provider";
 import { resolveBilingualLabel } from "@core/common/utils";
 import { toast } from "@core/hooks/use-enhanced-toast";
-import { cleanPath } from "./_parts/secondary-rail-parts";
+import { cleanPath } from "../../utils/path-matcher";
 
+/** Possible capability/availability states for the rail start-page pin action. */
 export type RailStartPageActionKind =
   | "hidden"
   | "locked"
@@ -19,6 +20,7 @@ export type RailStartPageActionKind =
   | "current_default"
   | "settable";
 
+/** Resolved state and mutation handlers for setting or resetting a workspace start page. */
 export interface RailStartPageActionState {
   kind: RailStartPageActionKind;
   workspaceName: string;
@@ -109,6 +111,7 @@ function findLeafByPath(
   return null;
 }
 
+/** Props accepted by {@link useRailStartPageToggle}. */
 export interface UseRailStartPageToggleParams {
   activeWorkspace: WorkspaceGroup | null;
   activeRootItem: MenuItem | null;

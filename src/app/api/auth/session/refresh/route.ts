@@ -57,6 +57,10 @@ export async function POST(request: NextRequest) {
 
     const sanitized = sanitizeRelayJsonPayload(rawJson);
     const response = noStoreJson(sanitized, upstreamResponse.status);
+    const upstreamRetryAfter = upstreamResponse.headers.get("retry-after");
+    if (upstreamRetryAfter) {
+      response.headers.set("Retry-After", upstreamRetryAfter);
+    }
 
     if (upstreamResponse.status === 401 || upstreamResponse.status === 403) {
       clearRelayCookies(response, validation.ctx.isSecureTransport);

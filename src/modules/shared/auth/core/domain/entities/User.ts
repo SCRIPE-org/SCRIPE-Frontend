@@ -7,6 +7,7 @@
  */
 
 import type { AdminRole } from "@core/common/types/permissions";
+import type { CoreAuthUser } from "@core/common/types/auth-user.types";
 
 export interface UserData {
   id: string;
@@ -27,7 +28,7 @@ export interface UserData {
   restrictedFields?: Record<string, string[]> | string[];
 }
 
-export class User {
+export class User implements CoreAuthUser {
   public readonly id: string;
   public readonly username: string;
   public readonly firstName: string;

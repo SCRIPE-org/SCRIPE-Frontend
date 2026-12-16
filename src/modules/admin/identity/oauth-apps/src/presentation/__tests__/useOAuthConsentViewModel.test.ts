@@ -1,7 +1,12 @@
 import React from "react";
-import { renderHook, act } from "@testing-library/react";
+import { renderHook, act, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import {
+  createSessionSupersededError,
+  isLoginMountPreservingSiblingSession,
+  resetSessionRefreshCoordinator,
+} from "@core/auth/session-refresh-coordinator";
 import { useOAuthConsentViewModel } from "../viewmodels/useOAuthConsentViewModel";
 
 const {
@@ -10,6 +15,9 @@ const {
   mockBuildOidcConsentForm,
   mockBuildOidcLogoutUrl,
   mockApiLogout,
+  mockRefreshToken,
+  mockGetCurrentPrincipal,
+  mockSetAuth,
   mockGetAccessToken,
   mockHasToken,
   mockClearTokens,
@@ -25,6 +33,9 @@ const {
   mockBuildOidcConsentForm: vi.fn(),
   mockBuildOidcLogoutUrl: vi.fn(),
   mockApiLogout: vi.fn(),
+  mockRefreshToken: vi.fn(),
+  mockGetCurrentPrincipal: vi.fn(),
+  mockSetAuth: vi.fn(),
   mockGetAccessToken: vi.fn(),
   mockHasToken: vi.fn(),
   mockClearTokens: vi.fn(),
@@ -59,8 +70,8 @@ vi.mock("@core/providers/service-provider", () => ({
       buildOidcConsentForm: (...args: unknown[]) => mockBuildOidcConsentForm(...args),
       buildOidcLogoutUrl: (...args: unknown[]) => mockBuildOidcLogoutUrl(...args),
       logout: (...args: unknown[]) => mockApiLogout(...args),
-      refreshToken: vi.fn(),
-      getCurrentPrincipal: vi.fn(),
+      refreshToken: (...args: unknown[]) => mockRefreshToken(...args),
+      getCurrentPrincipal: (...args: unknown[]) => mockGetCurrentPrincipal(...args),
     },
   }),
 }));
@@ -68,7 +79,7 @@ vi.mock("@core/providers/service-provider", () => ({
 vi.mock("@core/store/useAppStore", () => {
   const state = {
     isAuthenticated: true,
-    setAuth: vi.fn(),
+    setAuth: mockSetAuth,
     logout: mockLogout,
     user: { displayName: "Admin User", username: "admin" },
     _hasHydrated: true,
@@ -288,5 +299,79 @@ describe("useOAuthConsentViewModel (SEC-03)", () => {
         value: originalLocation,
       });
     }
+  });
+
+  it("retries SESSION_SUPERSEDED with replacement token and preserves sibling session on transient retry failure", async () => {
+    resetSessionRefreshCoordinator();
+    mockRefreshToken.mockReset();
+    mockGetCurrentPrincipal.mockReset();
+    mockSearchParamsRef.current = new URLSearchParams(
+      "client_id=test-client&response_type=code&scope=openid&state=s2&consent_ticket=t2",
+    );
+
+    // Mount tokenless with authenticated persisted store -> starts restoreSession();
+    // while in flight, sibling installs token B -> attempt 1 returns SESSION_SUPERSEDED,
+    // retry hits transient 503 -> MUST NOT clear token B, logout, or clear query cache.
+    mockHasToken.mockReturnValueOnce(false).mockReturnValue(true);
+    mockRefreshToken
+      .mockResolvedValueOnce({ kind: "err", error: createSessionSupersededError() })
+      .mockResolvedValueOnce({
+        kind: "err",
+        error: Object.assign(new Error("Upstream 503"), { status: 503 }),
+      });
+
+    const queryClient = new QueryClient();
+    const clearSpy = vi.spyOn(queryClient, "clear");
+    const wrapper = ({ children }: { children: React.ReactNode }) =>
+      React.createElement(QueryClientProvider, { client: queryClient }, children);
+
+    const { result } = renderHook(() => useOAuthConsentViewModel(), { wrapper });
+
+    await waitFor(() => expect(mockRouterReplace).toHaveBeenCalledTimes(1));
+    expect(mockRefreshToken).toHaveBeenCalledTimes(2);
+    expect(result.current.isRestoringSession).toBe(true);
+    expect(mockClearTokens).not.toHaveBeenCalled();
+    expect(mockLogout).not.toHaveBeenCalled();
+    expect(clearSpy).not.toHaveBeenCalled();
+    expect(isLoginMountPreservingSiblingSession()).toBe(true);
+    expect(mockRouterReplace).toHaveBeenCalledWith(expect.stringContaining("/login?redirect="));
+    resetSessionRefreshCoordinator();
+  });
+
+  it("unlocks consent only after SESSION_SUPERSEDED retry verifies and restores the replacement principal", async () => {
+    resetSessionRefreshCoordinator();
+    mockRefreshToken.mockReset();
+    mockGetCurrentPrincipal.mockReset();
+    mockSearchParamsRef.current = new URLSearchParams(
+      "client_id=test-client&response_type=code&scope=openid&state=s3&consent_ticket=t3",
+    );
+
+    mockHasToken.mockReturnValueOnce(false).mockReturnValue(true);
+    mockRefreshToken
+      .mockResolvedValueOnce({ kind: "err", error: createSessionSupersededError() })
+      .mockResolvedValueOnce({ kind: "ok", value: { accessToken: "tok-B" } });
+    mockGetCurrentPrincipal.mockResolvedValueOnce({
+      id: "user-2",
+      username: "replacement-admin",
+      permissions: ["oauth.approve"],
+      roles: ["Admin"],
+    });
+
+    const { result } = renderHook(() => useOAuthConsentViewModel(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => expect(result.current.isRestoringSession).toBe(false));
+    expect(mockRefreshToken).toHaveBeenCalledTimes(2);
+    expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(1);
+    expect(mockSetAuth).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "user-2" }),
+      ["oauth.approve"],
+      ["Admin"],
+    );
+    expect(mockRouterReplace).not.toHaveBeenCalled();
+    expect(mockClearTokens).not.toHaveBeenCalled();
+    expect(mockLogout).not.toHaveBeenCalled();
+    resetSessionRefreshCoordinator();
   });
 });

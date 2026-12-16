@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * ReportExportDialog — Reusable export dialog for dashboard pages.
+ * MonitoringExportDialog — Export dialog for Monitoring pages (Overview, Analytics, Security).
  *
  * Combines interval selection (daily/weekly/monthly/yearly/custom)
  * with format selection (CSV, Excel, PDF) and download trigger.
@@ -37,7 +37,10 @@ import { LoadingSpinner } from "@core/ui/loading-spinner";
 import { cn } from "@core/common/utils";
 import { FileSpreadsheet, FileText, FileDown, Check, CheckCircle, AlertCircle } from "lucide-react";
 
-interface ReportExportDialogProps {
+/**
+ * Props controlling the Monitoring export dialog modal and report endpoint.
+ */
+export interface MonitoringExportDialogProps {
   open: boolean;
   onClose: () => void;
   /** API endpoint path for the export (e.g., '/Dashboard/export') */
@@ -63,13 +66,17 @@ const FORMAT_OPTIONS: FormatOption[] = [
 /** How long the success confirmation stays up before the dialog closes itself. */
 const SUCCESS_DISMISS_MS = 1500;
 
-export function ReportExportDialog({
+/**
+ * Renders an accessible export modal for monitoring dashboards (CSV, XLSX, PDF)
+ * backed by the synchronous GET blob export hook.
+ */
+export function MonitoringExportDialog({
   open,
   onClose,
   endpoint,
   titleKey,
   descriptionKey,
-}: ReportExportDialogProps) {
+}: MonitoringExportDialogProps) {
   const { t, direction } = useI18n();
   const { exportReport, isExporting, error } = useExportReport();
   const [selectedFormat, setSelectedFormat] = useState<ExportFormat>("excel");
