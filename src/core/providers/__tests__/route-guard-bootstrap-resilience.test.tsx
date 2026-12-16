@@ -1509,4 +1509,44 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     expect(mockQueryClear).not.toHaveBeenCalled();
     coord.resetSessionRefreshCoordinator();
   });
+
+  it("surfaces bounded recovery on tokenless /login after repeated SESSION_SUPERSEDED without revoking a sibling session", async () => {
+    const coord = await import("@core/auth/session-refresh-coordinator");
+    coord.resetSessionRefreshCoordinator();
+
+    mockPathname = "/login";
+    mockAppState.isAuthenticated = true;
+    mockAppState.user = { id: "user-1", username: "admin", tenantId: "tenant-1" };
+    mockHasToken.mockReturnValue(false);
+    mockAccessToken.mockReturnValue(null);
+    mockGetSessionInstance.mockReturnValue(null);
+    mockReadOriginInstance.mockReturnValue("inst-sibling-pending");
+    mockRefreshToken.mockResolvedValue({
+      kind: "err",
+      error: coord.createSessionSupersededError(),
+    });
+
+    render(
+      <RouteGuard>
+        <div data-testid="login-form-after-superseded">Login Form</div>
+      </RouteGuard>,
+    );
+
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+    expect(mockRefreshToken).toHaveBeenCalledTimes(2);
+    expect(mockForceLogout).not.toHaveBeenCalled();
+    expect(mockLogout).not.toHaveBeenCalled();
+    expect(mockQueryClear).not.toHaveBeenCalled();
+
+    // Clicking Sign out from recovery when a sibling instance owns the origin MUST NOT revoke
+    // the sibling's cookie or overwrite app-storage; instead it releases /login cleanly.
+    fireEvent.click(screen.getByTestId("session-recovery-signout"));
+    await waitFor(() =>
+      expect(screen.getByTestId("login-form-after-superseded")).toBeInTheDocument(),
+    );
+    expect(mockLogout).not.toHaveBeenCalled();
+    expect(mockForceLogout).not.toHaveBeenCalled();
+    expect(mockBroadcastLogout).not.toHaveBeenCalled();
+    coord.resetSessionRefreshCoordinator();
+  });
 });
