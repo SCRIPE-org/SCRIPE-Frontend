@@ -281,6 +281,7 @@ async function waitForPendingCrossTabBroadcast(
   waitStartedAt: number,
   graceMs: number,
   capturedGeneration: number,
+  capturedLoginGeneration: number,
   capturedLogoutSeq: number,
   expectedScope?: AuthBroadcastScope,
 ): Promise<
@@ -289,6 +290,7 @@ async function waitForPendingCrossTabBroadcast(
   | { status: "superseded" }
   | { status: "timeout" }
 > {
+  if (sessionLoginGeneration !== capturedLoginGeneration) return { status: "superseded" };
   if (broadcastLogoutSeq !== capturedLogoutSeq) return { status: "logout" };
   if (sessionGeneration !== capturedGeneration) return { status: "superseded" };
   const immediate = tryAdoptCrossTabToken(
@@ -316,6 +318,10 @@ async function waitForPendingCrossTabBroadcast(
       resolve(outcome);
     };
     const check = () => {
+      if (sessionLoginGeneration !== capturedLoginGeneration) {
+        finish({ status: "superseded" });
+        return;
+      }
       if (broadcastLogoutSeq !== capturedLogoutSeq) {
         finish({ status: "logout" });
         return;
@@ -354,6 +360,7 @@ export async function coordinateSessionRefresh<TResult>(
   }
 
   const capturedGeneration = sessionGeneration;
+  const capturedLoginGeneration = sessionLoginGeneration;
   const capturedLogoutSeq = broadcastLogoutSeq;
   const lockName = deps.lockName ?? REFRESH_LOCK_NAME;
   const leaseTtlMs = deps.leaseTtlMs ?? DEFAULT_LEASE_TTL_MS;
@@ -362,6 +369,7 @@ export async function coordinateSessionRefresh<TResult>(
   const waitStartedAt = Date.now();
 
   const assertActiveGeneration = (): void => {
+    if (sessionLoginGeneration !== capturedLoginGeneration) throw createSessionSupersededError();
     if (broadcastLogoutSeq !== capturedLogoutSeq) throw createSessionRevokedError();
     if (sessionGeneration !== capturedGeneration) throw createSessionSupersededError();
     if (deps.scope?.sessionInstanceId) {
@@ -416,9 +424,11 @@ export async function coordinateSessionRefresh<TResult>(
           waitStartedAt,
           graceMs,
           capturedGeneration,
+          capturedLoginGeneration,
           capturedLogoutSeq,
           deps.scope,
         );
+        assertActiveGeneration();
         if (waited.status === "logout") throw createSessionRevokedError();
         if (waited.status === "superseded") throw createSessionSupersededError();
         if (waited.status === "adopted") {

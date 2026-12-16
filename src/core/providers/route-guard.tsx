@@ -961,7 +961,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
         let failureError: unknown = null;
         let ownRefreshSucceeded = false;
         try {
-          const result = await authRepo.refreshToken();
+          const result = await authRepo.refreshToken({ skipAdapterCleanupMarker: true });
           if (!isMountedRef.current || hasSessionChanged()) {
             isRefreshing.current = false;
             if (isMountedRef.current && hasSessionChanged()) {

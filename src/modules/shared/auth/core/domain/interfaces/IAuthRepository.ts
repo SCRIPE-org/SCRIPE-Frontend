@@ -53,7 +53,9 @@ export interface IAuthRepository {
   logout(logoutScope?: "app" | "central"): Promise<void>;
   getCurrentPrincipal(): Promise<User>;
   hasToken(): boolean;
-  refreshToken(): Promise<Result<LoginResponse, Error>>;
+  refreshToken(options?: {
+    skipAdapterCleanupMarker?: boolean;
+  }): Promise<Result<LoginResponse, Error>>;
   clearTokens(): void;
   isAuthenticated(): boolean;
   discoverWorkspaces(email: string): Promise<{

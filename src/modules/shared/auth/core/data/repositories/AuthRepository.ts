@@ -125,19 +125,63 @@ export class AuthRepository implements IAuthRepository {
   private nonDestructiveRefreshCleanupQueue: Array<{
     authGen: number;
     kind: "superseded" | "transient";
+    expiryTimer?: ReturnType<typeof setTimeout>;
   }> = [];
 
-  private enqueueNonDestructiveCleanup(kind: "superseded" | "transient"): void {
+  private clearQueuedCleanupEntries(
+    predicate: (entry: {
+      authGen: number;
+      kind: "superseded" | "transient";
+      expiryTimer?: ReturnType<typeof setTimeout>;
+    }) => boolean,
+  ): void {
+    const kept: Array<{
+      authGen: number;
+      kind: "superseded" | "transient";
+      expiryTimer?: ReturnType<typeof setTimeout>;
+    }> = [];
+    for (const entry of this.nonDestructiveRefreshCleanupQueue) {
+      if (predicate(entry)) {
+        kept.push(entry);
+      } else if (entry.expiryTimer !== undefined) {
+        clearTimeout(entry.expiryTimer);
+      }
+    }
+    this.nonDestructiveRefreshCleanupQueue = kept;
+  }
+
+  private clearAllCleanupMarkers(): void {
+    this.clearQueuedCleanupEntries(() => false);
+  }
+
+  private enqueueNonDestructiveCleanup(
+    kind: "superseded" | "transient",
+    skipAdapterCleanupMarker?: boolean,
+  ): void {
+    if (skipAdapterCleanupMarker) return;
     const authGen = getSessionAuthGeneration();
-    this.nonDestructiveRefreshCleanupQueue = this.nonDestructiveRefreshCleanupQueue.filter(
-      (entry) => entry.authGen === authGen,
-    );
-    this.nonDestructiveRefreshCleanupQueue.push({ authGen, kind });
+    this.clearQueuedCleanupEntries((entry) => entry.authGen === authGen);
+    const entry: {
+      authGen: number;
+      kind: "superseded" | "transient";
+      expiryTimer?: ReturnType<typeof setTimeout>;
+    } = { authGen, kind };
+    // Expire unconsumed adapter markers at the next macrotask turn so direct callers inspecting
+    // Result.err without calling clearTokens() never strand a suppression marker.
+    const timer = setTimeout(() => {
+      const idx = this.nonDestructiveRefreshCleanupQueue.indexOf(entry);
+      if (idx !== -1) {
+        this.nonDestructiveRefreshCleanupQueue.splice(idx, 1);
+      }
+    }, 0);
+    (timer as { unref?: () => void }).unref?.();
+    entry.expiryTimer = timer;
+    this.nonDestructiveRefreshCleanupQueue.push(entry);
   }
 
   private clearTransientCleanupMarkers(): void {
     const authGen = getSessionAuthGeneration();
-    this.nonDestructiveRefreshCleanupQueue = this.nonDestructiveRefreshCleanupQueue.filter(
+    this.clearQueuedCleanupEntries(
       (entry) => entry.authGen === authGen && entry.kind === "superseded",
     );
   }
@@ -191,7 +235,7 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
-      this.nonDestructiveRefreshCleanupQueue = [];
+      this.clearAllCleanupMarkers();
       authBroadcast.rotateSessionInstanceId?.();
       recordRefreshSuccess();
       secureTokenService.setAccessToken(responseModel.accessToken);
@@ -264,7 +308,7 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
-      this.nonDestructiveRefreshCleanupQueue = [];
+      this.clearAllCleanupMarkers();
       authBroadcast.rotateSessionInstanceId?.();
       recordRefreshSuccess();
       secureTokenService.setAccessToken(responseModel.accessToken);
@@ -326,7 +370,7 @@ export class AuthRepository implements IAuthRepository {
         originInstanceNow !== originInstanceAtStart;
       // Do not clear tokens/storage or broadcast logout if timeout recovery or a successor login already moved on.
       if (getSessionAuthGeneration() === logoutStartGeneration && !supersededByOriginInstance) {
-        this.nonDestructiveRefreshCleanupQueue = [];
+        this.clearAllCleanupMarkers();
         resetSessionRefreshCoordinator();
         clearActivePrincipalKey();
         clearAllLocalStorage();
@@ -361,7 +405,9 @@ export class AuthRepository implements IAuthRepository {
    * cookies are never replayed. Transient errors (`429`/`5xx`/offline) preserve
    * session storage so users are not falsely logged out.
    */
-  async refreshToken(): Promise<Result<LoginResponse, Error>> {
+  async refreshToken(options?: {
+    skipAdapterCleanupMarker?: boolean;
+  }): Promise<Result<LoginResponse, Error>> {
     let adoptedTokenUnderVerification: string | null = null;
     try {
       authBroadcast.syncInstanceIdFromOriginIfCompatible?.();
@@ -420,8 +466,10 @@ export class AuthRepository implements IAuthRepository {
           if (typeof jwtMustChange === "boolean") {
             mustChangePassword = jwtMustChange;
           }
+          let hasAuthoritativeMfaPolicy = false;
           if (typeof jwtRequireMfa === "boolean") {
             requireMfaEnrollment = jwtRequireMfa;
+            hasAuthoritativeMfaPolicy = true;
           }
           if (typeof this.service.getCurrentPrincipal === "function") {
             const genBeforePolicyFetch = getSessionAuthGeneration();
@@ -475,12 +523,21 @@ export class AuthRepository implements IAuthRepository {
             }
             if (typeof authoritativeProfile?.requireMfaEnrollment === "boolean") {
               requireMfaEnrollment = authoritativeProfile.requireMfaEnrollment;
+              hasAuthoritativeMfaPolicy = true;
             } else if (
               typeof jwtRequireMfa !== "boolean" &&
               authoritativeProfile?.isTwoFactorEnabled === true
             ) {
               requireMfaEnrollment = false;
+              hasAuthoritativeMfaPolicy = true;
             }
+          }
+          if (!hasAuthoritativeMfaPolicy) {
+            // Fail closed when neither sessionPolicy, JWT claims, nor /me establish requireMfaEnrollment
+            // (e.g. non-MFA accounts where JwtService omits mfa_enroll and AdminResponse lacks the flag).
+            throw toTransientAuthRefreshError(
+              new Error("Adopted cross-tab session lacks authoritative MFA enrollment policy"),
+            );
           }
           useAppStore.getState().setMustChangePassword(mustChangePassword);
           useAppStore.getState().setRequireMfaEnrollment?.(requireMfaEnrollment);
@@ -507,7 +564,7 @@ export class AuthRepository implements IAuthRepository {
       return Result.ok(loginResponse);
     } catch (error) {
       if (isSupersededAuthFlightError(error)) {
-        this.enqueueNonDestructiveCleanup("superseded");
+        this.enqueueNonDestructiveCleanup("superseded", options?.skipAdapterCleanupMarker);
         return Result.err(error instanceof Error ? error : new Error("Session refresh superseded"));
       }
 
@@ -515,11 +572,11 @@ export class AuthRepository implements IAuthRepository {
       recordRefreshFailure(classification, error);
 
       if (classification.kind === "transient") {
-        this.enqueueNonDestructiveCleanup("transient");
+        this.enqueueNonDestructiveCleanup("transient", options?.skipAdapterCleanupMarker);
         return Result.err(toTransientAuthRefreshError(error));
       }
 
-      this.nonDestructiveRefreshCleanupQueue = [];
+      this.clearAllCleanupMarkers();
       if (
         adoptedTokenUnderVerification !== null &&
         secureTokenService.getAccessToken() === adoptedTokenUnderVerification
@@ -562,19 +619,20 @@ export class AuthRepository implements IAuthRepository {
 
   clearTokens(): void {
     const currentAuthGen = getSessionAuthGeneration();
-    this.nonDestructiveRefreshCleanupQueue = this.nonDestructiveRefreshCleanupQueue.filter(
-      (entry) => entry.authGen === currentAuthGen,
-    );
+    this.clearQueuedCleanupEntries((entry) => entry.authGen === currentAuthGen);
     if (
       this.nonDestructiveRefreshCleanupQueue.length > 0 &&
       getLastRefreshOutcome()?.kind !== "terminal_revoked"
     ) {
       // Adapter fallback runs per failed refreshToken() call; suppress only matched superseded/transient calls
-      // so concurrent callers stay safe without blocking explicit clearTokens() invocations.
-      this.nonDestructiveRefreshCleanupQueue.shift();
+      // within the immediate microtask turn without blocking explicit clearTokens() invocations.
+      const consumed = this.nonDestructiveRefreshCleanupQueue.shift();
+      if (consumed?.expiryTimer !== undefined) {
+        clearTimeout(consumed.expiryTimer);
+      }
       return;
     }
-    this.nonDestructiveRefreshCleanupQueue = [];
+    this.clearAllCleanupMarkers();
     clearAllLocalStorage();
     if (typeof window !== "undefined") {
       sessionStorage.removeItem(STORAGE_KEYS.IMPERSONATING);
@@ -766,7 +824,7 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
-      this.nonDestructiveRefreshCleanupQueue = [];
+      this.clearAllCleanupMarkers();
       authBroadcast.rotateSessionInstanceId?.();
       recordRefreshSuccess();
       secureTokenService.setAccessToken(responseModel.accessToken);
@@ -799,7 +857,7 @@ export class AuthRepository implements IAuthRepository {
   }
 
   clearSessionOnLoginMount(): void {
-    this.nonDestructiveRefreshCleanupQueue = [];
+    this.clearAllCleanupMarkers();
     resetSessionRefreshCoordinator();
     authBroadcast.setSessionInstanceId?.(null);
     clearSessionOnLoginMount();
