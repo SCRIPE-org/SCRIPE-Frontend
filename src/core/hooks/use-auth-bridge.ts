@@ -14,9 +14,18 @@ import { usePatOneTimeSecretStore } from "@core/store/usePatOneTimeSecretStore";
 import { appLogger } from "@core/common/logger";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { authBroadcast } from "@core/common/broadcast-auth";
+import { clearActivePrincipalKey } from "@core/common/active-principal";
+import { secureTokenService } from "@core/common/secure-token-service";
+import {
+  runSessionCleanupCallbacks,
+  sweepScopedSessionStorageOnLogout,
+  writeAuthStateHintCookie,
+} from "@core/common/session-cleanup-registry";
 import { getAuthServiceBaseUrl, isPlatformDomain } from "@core/common/origin-routing";
 import { isSafeRedirectTarget, getSafeRedirectPath } from "@core/common/redirect-safety";
 import type { IAuthRepository } from "@modules/auth/core/domain/interfaces/IAuthRepository";
+
+const AUTH_REPOSITORY_UNAVAILABLE_ERROR = "Authentication repository is unavailable";
 
 /** Logout scope distinguishing local app revocation from central SSO sign-out. */
 export type CoreLogoutScope = "app" | "central";
@@ -49,7 +58,7 @@ export function useCoreImpersonation() {
   const resolveRepo = useCallback(async (): Promise<IAuthRepository> => {
     const repo = services?.authRepository ?? (await resolveAuthBridgeRepository());
     if (!repo) {
-      throw new Error("Authentication repository is unavailable");
+      throw new Error(AUTH_REPOSITORY_UNAVAILABLE_ERROR);
     }
     return repo;
   }, [services?.authRepository]);
@@ -191,9 +200,25 @@ export function useCoreLogout() {
       usePatOneTimeSecretStore.getState().clearPendingReceipt();
 
       const repo = services?.authRepository ?? (await resolveAuthBridgeRepository());
-      if (repo) {
-        return repo.logout(scope);
+      if (!repo) {
+        const appState = useAppStore.getState();
+        clearActivePrincipalKey();
+        secureTokenService.clearTokens();
+        clearNavigationCaches();
+        runSessionCleanupCallbacks();
+        sweepScopedSessionStorageOnLogout();
+        writeAuthStateHintCookie(false);
+        authBroadcast.broadcastLogout({
+          origin: typeof window !== "undefined" ? window.location.origin : undefined,
+          tenantId: appState.user?.tenantId ?? null,
+          tenantCode: appState.tenantCode ?? null,
+          principalId: appState.user?.id ? String(appState.user.id) : null,
+          principalType: "admin",
+          logoutScope: scope,
+        });
+        throw new Error(AUTH_REPOSITORY_UNAVAILABLE_ERROR);
       }
+      return repo.logout(scope);
     },
     onSuccess: () => {
       const redirectUrl = getLogoutRedirectUrl();
