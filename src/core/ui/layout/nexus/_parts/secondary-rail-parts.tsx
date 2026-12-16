@@ -25,7 +25,7 @@ import {
 } from "@core/ui/dropdown-menu";
 import { DynamicIcon } from "@core/ui/layout/shared/dynamic-icon";
 import { useWorkspaceTransitionContext } from "../nexus-layout";
-import type { RailStartPageActionState } from "../use-rail-start-page-toggle";
+import type { RailStartPageActionState } from "@core/navigation/presentation/hooks/useRailStartPageToggle";
 
 // All colour reads the --nx- token layer — theme resolves in CSS, so these
 // parts never see isDark or a JS palette object.

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { User } from "@modules/auth/core/domain/entities/User";
+import type { CoreAuthUser } from "@core/common/types/auth-user.types";
 import { PermissionCode, AdminRole } from "@core/common/types/permissions";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { clearActivePrincipalKey, syncActivePrincipalKey } from "@core/common/active-principal";
@@ -25,15 +25,15 @@ interface AppState {
   setDensity: (density: "compact" | "comfortable" | "spacious") => void;
 
   // Auth State
-  user: User | null;
+  user: CoreAuthUser | null;
   isAuthenticated: boolean;
   isAuthTransitioning: boolean;
   permissions: PermissionCode[];
   roles: AdminRole[];
   restrictedFields: Record<string, string[]>;
-  setUser: (user: User | null) => void;
+  setUser: (user: CoreAuthUser | null) => void;
   setAuth: (
-    user: User,
+    user: CoreAuthUser,
     permissions: PermissionCode[],
     roles: AdminRole[],
     isFreshLogin?: boolean,

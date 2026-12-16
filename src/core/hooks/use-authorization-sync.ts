@@ -12,7 +12,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { useAppStore } from "@core/store/useAppStore";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { appLogger } from "@core/common/logger";
-import type { User } from "@modules/auth/core/domain/entities/User";
+import type { CoreAuthUser as User } from "@core/common/types/auth-user.types";
 
 export interface AuthorizationInvalidationOptions {
   /** Target tenant affected by the mutation, if tenant-scoped. */

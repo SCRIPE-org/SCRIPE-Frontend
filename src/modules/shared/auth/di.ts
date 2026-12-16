@@ -6,6 +6,7 @@
  * Uses NEXT_PUBLIC_IDENTITY_API_URL with fallback to NEXT_PUBLIC_API_URL.
  */
 import { configureApiAuthHandlers, getModuleApiService } from "@core/services/api-factory";
+import { registerAuthContainerProvider } from "@core/services/auth-container-registry";
 import { useAppStore } from "@core/store/useAppStore";
 import { authBroadcast } from "@core/common/broadcast-auth";
 import { queryClient } from "@core/query-client";
@@ -133,3 +134,5 @@ export const authContainer = new Proxy({} as AuthContainer, {
     return getAuthContainer()[prop];
   },
 });
+
+registerAuthContainerProvider(getAuthContainer);

@@ -7,7 +7,7 @@ Authenticated Nexus application shell (`NexusLayout`, `DashboardLayout`), shared
 ## Interface
 
 - **Shells (`./dashboard-layout.tsx`, `./nexus/nexus-layout.tsx`, `./modules-loading-skeleton.tsx`)**: `DashboardLayout`, `DashboardLayoutProps`, `NexusLayout`, `useWorkspaceTransitionContext`
-- **Nexus Parts (`./nexus/`)**: `nexus-primary-rail.tsx`, `nexus-secondary-rail.tsx`, `nexus-topbar.tsx`, `nexus-app-launcher.tsx`, `nexus-search-palette.tsx`, `nexus-transition.tsx`, `nexus-workspace-loader.tsx`, `use-rail-start-page-toggle.ts`, `use-workspace-transition.ts`
+- **Nexus Parts (`./nexus/`)**: `nexus-primary-rail.tsx`, `nexus-secondary-rail.tsx`, `nexus-topbar.tsx`, `nexus-app-launcher.tsx`, `nexus-search-palette.tsx`, `nexus-transition.tsx`, `nexus-workspace-loader.tsx`, `use-workspace-transition.ts` (`useRailStartPageToggle` lives in `@core/navigation/presentation/hooks/useRailStartPageToggle`)
 - **Shared Frame (`./shared/index.ts`)**: `AuthenticatedShellFrame`, `TopbarContextPill`, `TenantContextBanner`, `DynamicIcon`, `PanelMenuIcon`, `PanelMenuIconRTL`, `PanelCollapseIcon`, `PanelCollapseIconRTL`, `isExactMatch`, `isMatchWithFallback`, `hasActiveChild`, `hasActiveChildWithFallback`, `isItemOrDescendantActive`, `findActiveAncestry`, `computeExpandedItems`
 - **Common Controls (`./common/index.ts`)**: `language-switcher.tsx`, `theme-switcher.tsx`, `search-input.tsx`
 
