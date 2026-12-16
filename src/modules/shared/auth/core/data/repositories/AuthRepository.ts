@@ -52,6 +52,7 @@ import {
 import { ImpersonationRepository } from "./ImpersonationRepository";
 import {
   classifyAuthSessionFailure,
+  commitSessionPolicyToRestoredStore,
   toTransientAuthRefreshError,
 } from "@core/auth/auth-failure-classifier";
 import {
@@ -64,6 +65,7 @@ import {
   markAdoptedTokenPendingPolicyVerification,
   recordRefreshFailure,
   recordRefreshSuccess,
+  recordTokenSessionPolicy,
   resetSessionRefreshCoordinator,
 } from "@core/auth/session-refresh-coordinator";
 
@@ -450,31 +452,53 @@ export class AuthRepository implements IAuthRepository {
 
       if (coordinated.source === "adopted_cross_tab") {
         this.clearTransientCleanupMarkers();
+        const genAtAdoption = getSessionAuthGeneration();
+        const isAdoptedTokenStillCurrent = (): boolean => {
+          if (getSessionAuthGeneration() !== genAtAdoption) return false;
+          const activeNow =
+            typeof secureTokenService.getAccessToken === "function"
+              ? secureTokenService.getAccessToken()
+              : null;
+          return activeNow === coordinated.accessToken;
+        };
+
         const policy = coordinated.sessionPolicy;
         let mustChangePassword = policy?.mustChangePassword ?? appState.mustChangePassword;
         let requireMfaEnrollment = policy?.requireMfaEnrollment ?? appState.requireMfaEnrollment;
 
         if (policy !== undefined) {
-          const activeAfterAdoption =
-            typeof secureTokenService.getAccessToken === "function"
-              ? secureTokenService.getAccessToken()
-              : null;
-          if (!activeAfterAdoption || activeAfterAdoption === coordinated.accessToken) {
-            const store = useAppStore.getState();
-            store.setSubscriptionInfo?.(
-              policy.subscriptionStatus ?? null,
-              policy.gracePhase ?? null,
-              policy.editionName ?? null,
+          if (!isAdoptedTokenStillCurrent()) {
+            throw createSessionSupersededError();
+          }
+          const resolvedPolicySnapshot = {
+            mustChangePassword: policy.mustChangePassword,
+            requireMfaEnrollment: policy.requireMfaEnrollment,
+            subscriptionStatus: policy.subscriptionStatus ?? null,
+            gracePhase: policy.gracePhase ?? null,
+            editionName: policy.editionName ?? null,
+            defaultRedirectPath: policy.defaultRedirectPath,
+          };
+          recordTokenSessionPolicy(coordinated.accessToken, resolvedPolicySnapshot);
+          const commitRes = commitSessionPolicyToRestoredStore(
+            () => useAppStore.getState(),
+            resolvedPolicySnapshot,
+          );
+          if (commitRes.storagePersistenceError) {
+            appLogger.warn(
+              "[AuthRepository] Non-fatal persistence error applying adopted session policy",
+              commitRes.storagePersistenceError,
             );
-            if (typeof policy.mustChangePassword === "boolean") {
-              store.setMustChangePassword(policy.mustChangePassword);
-            }
-            if (typeof policy.requireMfaEnrollment === "boolean") {
-              store.setRequireMfaEnrollment?.(policy.requireMfaEnrollment);
-            }
-            if (policy.defaultRedirectPath) {
-              store.setDefaultRedirectPath?.(policy.defaultRedirectPath);
-            }
+          }
+          if (!commitRes.skippedUnauthenticated && !commitRes.memoryCommitted) {
+            markAdoptedTokenPendingPolicyVerification(coordinated.accessToken);
+            throw toTransientAuthRefreshError(
+              commitRes.storagePersistenceError instanceof Error
+                ? commitRes.storagePersistenceError
+                : new Error("Failed to commit adopted session policy in memory"),
+            );
+          }
+          if (!isAdoptedTokenStillCurrent()) {
+            throw createSessionSupersededError();
           }
           clearAdoptedTokenPendingPolicyVerification(coordinated.accessToken);
         } else {
@@ -502,7 +526,9 @@ export class AuthRepository implements IAuthRepository {
             hasAuthoritativeMfaPolicy = true;
           }
           if (typeof this.service.getCurrentPrincipal === "function") {
-            const genBeforePolicyFetch = getSessionAuthGeneration();
+            if (!isAdoptedTokenStillCurrent()) {
+              throw createSessionSupersededError();
+            }
             adoptedTokenUnderVerification = coordinated.accessToken;
             const policyController =
               typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -531,7 +557,7 @@ export class AuthRepository implements IAuthRepository {
                 policyTimeoutPromise,
               ]);
             } catch (policyError) {
-              if (getSessionAuthGeneration() !== genBeforePolicyFetch) {
+              if (!isAdoptedTokenStillCurrent()) {
                 adoptedTokenUnderVerification = null;
                 throw createSessionSupersededError();
               }
@@ -541,7 +567,7 @@ export class AuthRepository implements IAuthRepository {
                 clearTimeout(policyTimer);
               }
             }
-            if (getSessionAuthGeneration() !== genBeforePolicyFetch) {
+            if (!isAdoptedTokenStillCurrent()) {
               adoptedTokenUnderVerification = null;
               throw createSessionSupersededError();
             }
@@ -563,8 +589,24 @@ export class AuthRepository implements IAuthRepository {
               hasAuthoritativeMfaPolicy = true;
             }
           }
+          if (!isAdoptedTokenStillCurrent()) {
+            throw createSessionSupersededError();
+          }
           if (hasKnownMustChangePassword) {
-            useAppStore.getState().setMustChangePassword(mustChangePassword);
+            recordTokenSessionPolicy(
+              coordinated.accessToken,
+              { mustChangePassword },
+              { merge: true },
+            );
+            const mcpCommitRes = commitSessionPolicyToRestoredStore(() => useAppStore.getState(), {
+              mustChangePassword,
+            });
+            if (mcpCommitRes.storagePersistenceError) {
+              appLogger.warn(
+                "[AuthRepository] Non-fatal persistence error applying mustChangePassword",
+                mcpCommitRes.storagePersistenceError,
+              );
+            }
           }
           if (!hasAuthoritativeMfaPolicy) {
             // Fail closed when neither sessionPolicy, JWT claims, nor /me establish requireMfaEnrollment;
@@ -573,7 +615,31 @@ export class AuthRepository implements IAuthRepository {
               new Error("Adopted cross-tab session lacks authoritative MFA enrollment policy"),
             );
           }
-          useAppStore.getState().setRequireMfaEnrollment?.(requireMfaEnrollment);
+          const verifiedSnapshot = {
+            ...(hasKnownMustChangePassword ? { mustChangePassword } : {}),
+            requireMfaEnrollment,
+          };
+          recordTokenSessionPolicy(coordinated.accessToken, verifiedSnapshot, { merge: true });
+          const mfaCommitRes = commitSessionPolicyToRestoredStore(
+            () => useAppStore.getState(),
+            verifiedSnapshot,
+          );
+          if (mfaCommitRes.storagePersistenceError) {
+            appLogger.warn(
+              "[AuthRepository] Non-fatal persistence error applying MFA enrollment policy",
+              mfaCommitRes.storagePersistenceError,
+            );
+          }
+          if (!mfaCommitRes.skippedUnauthenticated && !mfaCommitRes.memoryCommitted) {
+            throw toTransientAuthRefreshError(
+              mfaCommitRes.storagePersistenceError instanceof Error
+                ? mfaCommitRes.storagePersistenceError
+                : new Error("Failed to commit MFA enrollment policy in memory"),
+            );
+          }
+          if (!isAdoptedTokenStillCurrent()) {
+            throw createSessionSupersededError();
+          }
           clearAdoptedTokenPendingPolicyVerification(coordinated.accessToken);
         }
 
@@ -594,25 +660,48 @@ export class AuthRepository implements IAuthRepository {
       }
 
       this.clearTransientCleanupMarkers();
+      const genAtNetworkCommit = getSessionAuthGeneration();
+      const isNetworkTokenStillCurrent = (): boolean => {
+        if (getSessionAuthGeneration() !== genAtNetworkCommit) return false;
+        const activeNow =
+          typeof secureTokenService.getAccessToken === "function"
+            ? secureTokenService.getAccessToken()
+            : null;
+        return activeNow === coordinated.accessToken;
+      };
+      if (!isNetworkTokenStillCurrent()) {
+        throw createSessionSupersededError();
+      }
       const loginResponse = AuthMapper.loginResponseFromModel(coordinated.value);
-      const activeAfterNetwork =
-        typeof secureTokenService.getAccessToken === "function"
-          ? secureTokenService.getAccessToken()
-          : null;
-      if (!activeAfterNetwork || activeAfterNetwork === coordinated.accessToken) {
-        // Apply network refresh policy synchronously to store BEFORE releasing the policy gate
-        // so DI/AuthRefreshProvider refreshes never leave stale false flags on Retry.
-        const store = useAppStore.getState();
-        store.setSubscriptionInfo?.(
-          loginResponse.subscriptionStatus ?? null,
-          loginResponse.gracePhase ?? null,
-          loginResponse.editionName ?? null,
+      const networkPolicySnapshot = {
+        subscriptionStatus: loginResponse.subscriptionStatus ?? null,
+        gracePhase: loginResponse.gracePhase ?? null,
+        editionName: loginResponse.editionName ?? null,
+        mustChangePassword: loginResponse.mustChangePassword ?? false,
+        requireMfaEnrollment: loginResponse.requireMfaEnrollment ?? false,
+        defaultRedirectPath: loginResponse.defaultRedirectPath,
+      };
+      recordTokenSessionPolicy(coordinated.accessToken, networkPolicySnapshot);
+      const networkCommitRes = commitSessionPolicyToRestoredStore(
+        () => useAppStore.getState(),
+        networkPolicySnapshot,
+      );
+      if (networkCommitRes.storagePersistenceError) {
+        appLogger.warn(
+          "[AuthRepository] Non-fatal persistence error applying network refresh policy",
+          networkCommitRes.storagePersistenceError,
         );
-        store.setMustChangePassword(loginResponse.mustChangePassword ?? false);
-        store.setRequireMfaEnrollment?.(loginResponse.requireMfaEnrollment ?? false);
-        if (loginResponse.defaultRedirectPath) {
-          store.setDefaultRedirectPath?.(loginResponse.defaultRedirectPath);
-        }
+      }
+      if (!networkCommitRes.skippedUnauthenticated && !networkCommitRes.memoryCommitted) {
+        markAdoptedTokenPendingPolicyVerification(coordinated.accessToken);
+        throw toTransientAuthRefreshError(
+          networkCommitRes.storagePersistenceError instanceof Error
+            ? networkCommitRes.storagePersistenceError
+            : new Error("Failed to commit session policy in memory"),
+        );
+      }
+      if (!isNetworkTokenStillCurrent()) {
+        throw createSessionSupersededError();
       }
       clearAdoptedTokenPendingPolicyVerification(coordinated.accessToken);
       return Result.ok(loginResponse);
@@ -677,7 +766,8 @@ export class AuthRepository implements IAuthRepository {
     if (
       !options?.force &&
       this.nonDestructiveRefreshCleanupQueue.length > 0 &&
-      getLastRefreshOutcome()?.kind !== "terminal_revoked"
+      (this.nonDestructiveRefreshCleanupQueue[0]?.kind === "superseded" ||
+        getLastRefreshOutcome()?.kind !== "terminal_revoked")
     ) {
       // Adapter fallback runs per failed refreshToken() call; suppress only matched superseded/transient calls
       // within the immediate microtask turn without blocking explicit clearTokens({ force: true }) or later turns.

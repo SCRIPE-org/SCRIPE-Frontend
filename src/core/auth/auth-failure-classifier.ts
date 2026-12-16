@@ -285,3 +285,142 @@ export function toTransientAuthRefreshError(error: unknown): TransientSessionRef
     cause: error,
   });
 }
+
+/** Partial or full session policy flags applied atomically to a restored principal store. */
+export interface SessionPolicyStoreFields {
+  mustChangePassword?: boolean;
+  requireMfaEnrollment?: boolean;
+  subscriptionStatus?: string | null;
+  gracePhase?: string | null;
+  editionName?: string | null;
+  defaultRedirectPath?: string | null;
+}
+
+/** Minimal Zustand store contract required to persist session policy safely. */
+export interface SessionPolicyStoreTarget {
+  isAuthenticated?: boolean;
+  user?: unknown;
+  mustChangePassword?: boolean;
+  requireMfaEnrollment?: boolean;
+  subscriptionStatus?: string | null;
+  gracePhase?: string | null;
+  editionName?: string | null;
+  defaultRedirectPath?: string;
+  setSubscriptionInfo?: (
+    status: string | null,
+    gracePhase: string | null,
+    editionName: string | null,
+  ) => void;
+  setMustChangePassword?: (must: boolean) => void;
+  setRequireMfaEnrollment?: (require: boolean) => void;
+  setDefaultRedirectPath?: (path: string) => void;
+}
+
+/** Outcome of attempting to commit authoritative session policy to the store. */
+export interface CommitSessionPolicyResult {
+  skippedUnauthenticated: boolean;
+  memoryCommitted: boolean;
+  storagePersistenceError: unknown;
+}
+
+/**
+ * Writes authoritative session policy flags onto the app store ONLY when the store holds a
+ * restored authenticated principal (preventing `user: null` from overwriting `app-storage`),
+ * isolating each setter so `QuotaExceededError` on `persist.setItem` never aborts later fields.
+ */
+export function commitSessionPolicyToRestoredStore(
+  getStore: () => SessionPolicyStoreTarget,
+  policy: SessionPolicyStoreFields,
+): CommitSessionPolicyResult {
+  const initialStore = getStore();
+  if (!initialStore?.isAuthenticated || !initialStore.user) {
+    return {
+      skippedUnauthenticated: true,
+      memoryCommitted: false,
+      storagePersistenceError: null,
+    };
+  }
+
+  let storagePersistenceError: unknown = null;
+  const hasSubscriptionFields =
+    policy.subscriptionStatus !== undefined ||
+    policy.gracePhase !== undefined ||
+    policy.editionName !== undefined;
+  const nextSubscriptionStatus =
+    policy.subscriptionStatus !== undefined
+      ? policy.subscriptionStatus
+      : (initialStore.subscriptionStatus ?? null);
+  const nextGracePhase =
+    policy.gracePhase !== undefined ? policy.gracePhase : (initialStore.gracePhase ?? null);
+  const nextEditionName =
+    policy.editionName !== undefined ? policy.editionName : (initialStore.editionName ?? null);
+
+  if (hasSubscriptionFields) {
+    try {
+      getStore().setSubscriptionInfo?.(nextSubscriptionStatus, nextGracePhase, nextEditionName);
+    } catch (error) {
+      storagePersistenceError ??= error;
+    }
+  }
+
+  if (typeof policy.mustChangePassword === "boolean") {
+    try {
+      getStore().setMustChangePassword?.(policy.mustChangePassword);
+    } catch (error) {
+      storagePersistenceError ??= error;
+    }
+  }
+
+  if (typeof policy.requireMfaEnrollment === "boolean") {
+    try {
+      getStore().setRequireMfaEnrollment?.(policy.requireMfaEnrollment);
+    } catch (error) {
+      storagePersistenceError ??= error;
+    }
+  }
+
+  const trimmedRedirect =
+    typeof policy.defaultRedirectPath === "string" ? policy.defaultRedirectPath.trim() : "";
+  if (trimmedRedirect.length > 0) {
+    try {
+      getStore().setDefaultRedirectPath?.(trimmedRedirect);
+    } catch (error) {
+      storagePersistenceError ??= error;
+    }
+  }
+
+  if (storagePersistenceError === null) {
+    return {
+      skippedUnauthenticated: false,
+      memoryCommitted: true,
+      storagePersistenceError: null,
+    };
+  }
+
+  const afterStore = getStore();
+  const subscriptionMatched =
+    !hasSubscriptionFields ||
+    typeof afterStore.setSubscriptionInfo !== "function" ||
+    (afterStore.subscriptionStatus === nextSubscriptionStatus &&
+      afterStore.gracePhase === nextGracePhase &&
+      afterStore.editionName === nextEditionName);
+  const mustChangeMatched =
+    typeof policy.mustChangePassword !== "boolean" ||
+    typeof afterStore.setMustChangePassword !== "function" ||
+    afterStore.mustChangePassword === policy.mustChangePassword;
+  const requireMfaMatched =
+    typeof policy.requireMfaEnrollment !== "boolean" ||
+    typeof afterStore.setRequireMfaEnrollment !== "function" ||
+    afterStore.requireMfaEnrollment === policy.requireMfaEnrollment;
+  const redirectMatched =
+    trimmedRedirect.length === 0 ||
+    typeof afterStore.setDefaultRedirectPath !== "function" ||
+    afterStore.defaultRedirectPath === trimmedRedirect;
+
+  return {
+    skippedUnauthenticated: false,
+    memoryCommitted:
+      subscriptionMatched && mustChangeMatched && requireMfaMatched && redirectMatched,
+    storagePersistenceError,
+  };
+}

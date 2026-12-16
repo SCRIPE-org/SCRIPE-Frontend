@@ -136,6 +136,10 @@ let lastBroadcastToken: RecordedBroadcastToken | null = null;
 let lastCoordinatedRefreshToken: string | null = null;
 let lastCoordinatedRefreshScope: AuthBroadcastScope | undefined;
 let pendingPolicyVerificationToken: string | null = null;
+let recordedTokenSessionPolicy: {
+  token: string;
+  policy: AuthSessionPolicySnapshot;
+} | null = null;
 let broadcastLogoutSeq = 0;
 let unsubTokenRefreshListener: (() => void) | null = null;
 let unsubLogoutListener: (() => void) | null = null;
@@ -181,8 +185,12 @@ function ensureBroadcastListeners(): void {
       if (token) {
         if (sessionPolicy !== undefined) {
           pendingPolicyVerificationToken = null;
-        } else if (pendingWakeups.size > 0) {
-          pendingPolicyVerificationToken = token;
+          recordedTokenSessionPolicy = { token, policy: { ...sessionPolicy } };
+        } else {
+          recordedTokenSessionPolicy = null;
+          if (pendingWakeups.size > 0) {
+            pendingPolicyVerificationToken = token;
+          }
         }
         lastBroadcastToken = { accessToken: token, receivedAt: Date.now(), scope, sessionPolicy };
         lastCoordinatedRefreshToken = token;
@@ -197,6 +205,7 @@ function ensureBroadcastListeners(): void {
       sessionGeneration += 1;
       broadcastLogoutSeq += 1;
       pendingPolicyVerificationToken = null;
+      recordedTokenSessionPolicy = null;
       lastBroadcastToken = null;
       lastCoordinatedRefreshToken = null;
       lastCoordinatedRefreshScope = undefined;
@@ -558,6 +567,46 @@ export function hasPendingAdoptedPolicyVerification(activeToken?: string | null)
   return activeToken === undefined ? true : pendingPolicyVerificationToken === activeToken;
 }
 
+/** Caches authoritative session policy keyed by active token in memory (never touching localStorage). */
+export function recordTokenSessionPolicy(
+  token: string,
+  policy: AuthSessionPolicySnapshot,
+  options?: { merge?: boolean },
+): void {
+  if (!token) return;
+  if (options?.merge && recordedTokenSessionPolicy?.token === token) {
+    recordedTokenSessionPolicy = {
+      token,
+      policy: {
+        ...recordedTokenSessionPolicy.policy,
+        ...policy,
+      },
+    };
+    return;
+  }
+  recordedTokenSessionPolicy = {
+    token,
+    policy: { ...policy },
+  };
+}
+
+/** Reads the in-memory authoritative session policy recorded for `token`, if any. */
+export function getRecordedTokenSessionPolicy(
+  token?: string | null,
+): AuthSessionPolicySnapshot | null {
+  if (!token || !recordedTokenSessionPolicy || recordedTokenSessionPolicy.token !== token) {
+    return null;
+  }
+  return { ...recordedTokenSessionPolicy.policy };
+}
+
+/** Clears cached in-memory policy snapshots (all or strictly for `token`). */
+export function clearRecordedTokenSessionPolicy(token?: string): void {
+  if (!token || recordedTokenSessionPolicy?.token === token) {
+    recordedTokenSessionPolicy = null;
+  }
+}
+
 /** Marks a new authenticated session/login and supersedes any older in-flight refresh work. */
 export function recordRefreshSuccess(): void {
   sessionGeneration += 1;
@@ -565,6 +614,7 @@ export function recordRefreshSuccess(): void {
   inFlightPromise = null;
   inFlightGeneration = null;
   pendingPolicyVerificationToken = null;
+  recordedTokenSessionPolicy = null;
   lastBroadcastToken = null;
   lastCoordinatedRefreshToken = null;
   lastCoordinatedRefreshScope = undefined;
@@ -583,6 +633,7 @@ export function recordRefreshFailure(
   error: unknown,
 ): void {
   if (classification.kind === "terminal_revoked") {
+    recordedTokenSessionPolicy = null;
     lastCoordinatedRefreshToken = null;
     lastCoordinatedRefreshScope = undefined;
     lastBroadcastToken = null;
@@ -607,6 +658,7 @@ export function resetSessionRefreshCoordinator(): void {
   inFlightGeneration = null;
   lastOutcome = null;
   pendingPolicyVerificationToken = null;
+  recordedTokenSessionPolicy = null;
   lastBroadcastToken = null;
   lastCoordinatedRefreshToken = null;
   lastCoordinatedRefreshScope = undefined;
@@ -630,6 +682,7 @@ if (typeof registerSessionCleanupCallback === "function") {
   // Clear cached adoption tokens on store/storage cleanup without bumping sessionGeneration mid-401 or unsubscribing logout listeners.
   registerSessionCleanupCallback(() => {
     pendingPolicyVerificationToken = null;
+    recordedTokenSessionPolicy = null;
     lastBroadcastToken = null;
     lastCoordinatedRefreshToken = null;
     lastCoordinatedRefreshScope = undefined;

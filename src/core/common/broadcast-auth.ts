@@ -20,6 +20,7 @@ import {
   getActivePrincipalKey,
   readPersistedAppPrincipalKey,
 } from "./active-principal";
+import { commitSessionPolicyToRestoredStore } from "@core/auth/auth-failure-classifier";
 
 const TENANT_BREADCRUMBS_KEY = "scr_tenant_breadcrumbs";
 const SESSION_INSTANCE_KEY = "scr_auth_session_instance";
@@ -290,30 +291,16 @@ class AuthBroadcastService {
         if (event.expiresAt) {
           secureTokenService.setTokenExpiry(event.expiresAt);
         }
-        if (event.sessionPolicy && useAppStore.getState().isAuthenticated) {
-          const policy = event.sessionPolicy;
-          const store = useAppStore.getState();
-          if (typeof policy.mustChangePassword === "boolean") {
-            store.setMustChangePassword(policy.mustChangePassword);
-          }
-          if (typeof policy.requireMfaEnrollment === "boolean") {
-            store.setRequireMfaEnrollment(policy.requireMfaEnrollment);
-          }
-          if (
-            policy.subscriptionStatus !== undefined ||
-            policy.gracePhase !== undefined ||
-            policy.editionName !== undefined
-          ) {
-            store.setSubscriptionInfo(
-              policy.subscriptionStatus !== undefined
-                ? policy.subscriptionStatus
-                : store.subscriptionStatus,
-              policy.gracePhase !== undefined ? policy.gracePhase : store.gracePhase,
-              policy.editionName !== undefined ? policy.editionName : store.editionName,
+        if (event.sessionPolicy) {
+          const policyResult = commitSessionPolicyToRestoredStore(
+            () => useAppStore.getState(),
+            event.sessionPolicy,
+          );
+          if (policyResult.storagePersistenceError) {
+            appLogger.warn(
+              "[AuthBroadcast] Failed to persist sibling session policy to storage; keeping in-memory session active",
+              policyResult.storagePersistenceError,
             );
-          }
-          if (typeof policy.defaultRedirectPath === "string" && policy.defaultRedirectPath.trim()) {
-            store.setDefaultRedirectPath(policy.defaultRedirectPath);
           }
         }
         for (const cb of this.onTokenRefreshedCallbacks) {

@@ -67,15 +67,18 @@ import { authBroadcast, type AuthBroadcastScope } from "@core/common/broadcast-a
 import { isSafeRedirectTarget, buildPostAuthEntryUrl } from "@core/common/redirect-safety";
 import {
   classifyAuthSessionFailure,
+  commitSessionPolicyToRestoredStore,
   type AuthFailureClassification,
 } from "@core/auth/auth-failure-classifier";
 import {
   clearAdoptedTokenPendingPolicyVerification,
+  getRecordedTokenSessionPolicy,
   getSessionAuthGeneration,
   getSessionLoginGeneration,
   hasPendingAdoptedPolicyVerification,
   markAdoptedTokenPendingPolicyVerification,
   recordRefreshSuccess,
+  recordTokenSessionPolicy,
   resetSessionRefreshCoordinator,
 } from "@core/auth/session-refresh-coordinator";
 import { SessionRecoveryView } from "@core/auth/SessionRecoveryView";
@@ -390,14 +393,24 @@ function resolveRouteAccessSync({
   }
 
   // 1. Authenticated user landing on standard auth pages -> safe redirect or dashboard
-  if (isStandardAuthPage && hasToken && isAuthenticated && !requirePolicyVerification) {
+  if (
+    isStandardAuthPage &&
+    hasToken &&
+    isAuthenticated &&
+    hasUser &&
+    !requirePrincipalVerification &&
+    !requirePolicyVerification
+  ) {
     return { kind: "redirect", reason: "auth_to_workspace" };
   }
 
-  // 2. Public manifest routes (always allowed without auth unless Case 2 silent refresh applies)
+  // 2. Public manifest routes (always allowed without auth unless Case 2 silent refresh or token restoration applies)
   if (isPublicRoute) {
     const needsSilentRefreshOnAuthPage =
-      isStandardAuthPage && ((!hasToken && isAuthenticated) || requirePolicyVerification);
+      isStandardAuthPage &&
+      ((!hasToken && isAuthenticated) ||
+        requirePolicyVerification ||
+        (hasToken && (!isAuthenticated || !hasUser || requirePrincipalVerification)));
     if (!needsSilentRefreshOnAuthPage) {
       return { kind: "settled", outcome: { kind: "allow" } };
     }
@@ -537,7 +550,6 @@ export function RouteGuard({ children }: RouteGuardProps) {
   const isAuthTransitioning = useAppStore((state) => state.isAuthTransitioning ?? false);
   const hasHydrated = useAppStore((state) => state._hasHydrated);
   const setAuth = useAppStore((state) => state.setAuth);
-  const setSubscriptionInfo = useAppStore((state) => state.setSubscriptionInfo);
   const subscriptionStatus = useAppStore((state) => state.subscriptionStatus);
   const mustChangePassword = useAppStore((state) => state.mustChangePassword);
   const requireMfaEnrollment = useAppStore((state) => state.requireMfaEnrollment);
@@ -639,7 +651,6 @@ export function RouteGuard({ children }: RouteGuardProps) {
     queryClient,
     authRepository,
     setAuth,
-    setSubscriptionInfo,
     hasRouteAccess,
   });
 
@@ -650,7 +661,6 @@ export function RouteGuard({ children }: RouteGuardProps) {
       queryClient,
       authRepository,
       setAuth,
-      setSubscriptionInfo,
       hasRouteAccess,
     };
   });
@@ -722,15 +732,25 @@ export function RouteGuard({ children }: RouteGuardProps) {
       typeof authBroadcast.onTokenRefreshed === "function"
         ? authBroadcast.onTokenRefreshed((token, sessionPolicy) => {
             appLogger.debug("[RouteGuard] Observed cross-tab token refresh — re-checking access");
-            if (
-              (isRefreshing.current || hasTransientFailureRef.current) &&
-              typeof token === "string" &&
-              token.length > 0 &&
-              sessionPolicy === undefined
-            ) {
-              // Legacy sibling broadcast lacks sessionPolicy: keep newly installed token behind the
-              // policy-readiness gate both while refresh/policy fetch is in flight and during recovery.
-              markAdoptedTokenPendingPolicyVerification(token);
+            const storeNow = useAppStore.getState();
+            const hasRestoredStorePrincipal = Boolean(storeNow.isAuthenticated && storeNow.user);
+            if (typeof token === "string" && token.length > 0) {
+              if (sessionPolicy !== undefined) {
+                recordTokenSessionPolicy(token, sessionPolicy);
+                if (!hasRestoredStorePrincipal) {
+                  // Authoritative policy was supplied while unauthenticated; clear any pending gate
+                  // and apply the cached snapshot synchronously alongside commitAuth on restore.
+                  clearAdoptedTokenPendingPolicyVerification(token);
+                }
+              } else if (
+                isRefreshing.current ||
+                hasTransientFailureRef.current ||
+                !hasRestoredStorePrincipal
+              ) {
+                // Legacy sibling broadcast lacks sessionPolicy: keep newly installed token behind the
+                // policy-readiness gate while refresh/policy fetch is in flight, during recovery, or unauthenticated.
+                markAdoptedTokenPendingPolicyVerification(token);
+              }
             }
             if (hasTransientFailureRef.current) {
               hasTransientFailureRef.current = false;
@@ -893,7 +913,6 @@ export function RouteGuard({ children }: RouteGuardProps) {
       queryClient: qClient,
       authRepository: authRepo,
       setAuth: commitAuth,
-      setSubscriptionInfo: commitSubInfo,
       hasRouteAccess: checkNavRoute,
     } = latestDepsRef.current;
 
@@ -1017,14 +1036,32 @@ export function RouteGuard({ children }: RouteGuardProps) {
             ownRefreshSucceeded = true;
             appLogger.debug("[RouteGuard] Silent refresh succeeded");
             const refreshData = result.value;
-            commitSubInfo(
-              refreshData.subscriptionStatus ?? null,
-              refreshData.gracePhase ?? null,
-              refreshData.editionName ?? null,
-            );
-            const appStoreState = useAppStore.getState();
-            appStoreState.setMustChangePassword(refreshData.mustChangePassword ?? false);
-            appStoreState.setRequireMfaEnrollment?.(refreshData.requireMfaEnrollment ?? false);
+            const refreshPolicy = {
+              subscriptionStatus: refreshData.subscriptionStatus ?? null,
+              gracePhase: refreshData.gracePhase ?? null,
+              editionName: refreshData.editionName ?? null,
+              mustChangePassword: refreshData.mustChangePassword ?? false,
+              requireMfaEnrollment: refreshData.requireMfaEnrollment ?? false,
+              defaultRedirectPath: refreshData.defaultRedirectPath,
+            };
+            if (verifiedAccessToken) {
+              recordTokenSessionPolicy(verifiedAccessToken, refreshPolicy);
+            }
+            // Apply immediately only when store already holds a restored principal (avoids writing user:null
+            // over shared app-storage before getCurrentPrincipal settles); otherwise apply atomically with commitAuth.
+            const storeBeforePrincipal = useAppStore.getState();
+            if (storeBeforePrincipal.isAuthenticated && storeBeforePrincipal.user) {
+              const prePrincipalCommit = commitSessionPolicyToRestoredStore(
+                () => useAppStore.getState(),
+                refreshPolicy,
+              );
+              if (prePrincipalCommit.storagePersistenceError) {
+                appLogger.warn(
+                  "[RouteGuard] Non-fatal persistence error applying refresh policy",
+                  prePrincipalCommit.storagePersistenceError,
+                );
+              }
+            }
 
             const user = await authRepo.getCurrentPrincipal();
             if (!isMountedRef.current || hasSessionChanged()) {
@@ -1035,6 +1072,15 @@ export function RouteGuard({ children }: RouteGuardProps) {
               return;
             }
             if (user && user.id) {
+              const activeTokenAtPrincipal =
+                typeof secureTokenService.getAccessToken === "function"
+                  ? secureTokenService.getAccessToken()
+                  : undefined;
+              if (hasPendingAdoptedPolicyVerification(activeTokenAtPrincipal)) {
+                isRefreshing.current = false;
+                setCheckTrigger((prev) => prev + 1);
+                return;
+              }
               if (!getActivePrincipalKey()) {
                 syncActivePrincipalKey({
                   principalType: "admin",
@@ -1044,7 +1090,21 @@ export function RouteGuard({ children }: RouteGuardProps) {
               }
               const resolvedPermissions = (user.permissions ?? []) as any[];
               const resolvedRoles = user.roles ?? [];
+              const finalPolicy =
+                (activeTokenAtPrincipal
+                  ? getRecordedTokenSessionPolicy(activeTokenAtPrincipal)
+                  : null) ?? refreshPolicy;
               commitAuth(user, resolvedPermissions, resolvedRoles);
+              const postAuthCommit = commitSessionPolicyToRestoredStore(
+                () => useAppStore.getState(),
+                finalPolicy,
+              );
+              if (postAuthCommit.storagePersistenceError) {
+                appLogger.warn(
+                  "[RouteGuard] Non-fatal persistence error applying post-auth policy",
+                  postAuthCommit.storagePersistenceError,
+                );
+              }
               isRefreshing.current = false;
               setPendingPrincipalVerification(false);
               setTransientSessionFailure(null);
@@ -1143,7 +1203,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
       }
 
       if (resolutionKind === "async_restore_principal") {
-        if (isRestoringPrincipal.current) return;
+        if (isRestoringPrincipal.current || isRefreshing.current) return;
         isRestoringPrincipal.current = true;
         const initiatedSessionScopeKey = sessionRecoveryScopeKey;
         const initiatedAuthGeneration = getSessionAuthGeneration();
@@ -1181,7 +1241,22 @@ export function RouteGuard({ children }: RouteGuardProps) {
             }
             const resolvedPermissions = (user.permissions ?? []) as any[];
             const resolvedRoles = user.roles ?? [];
+            const recordedPolicyAtRestore = activeTokenAtRestore
+              ? getRecordedTokenSessionPolicy(activeTokenAtRestore)
+              : null;
             commitAuth(user, resolvedPermissions, resolvedRoles);
+            if (recordedPolicyAtRestore) {
+              const restorePolicyCommit = commitSessionPolicyToRestoredStore(
+                () => useAppStore.getState(),
+                recordedPolicyAtRestore,
+              );
+              if (restorePolicyCommit.storagePersistenceError) {
+                appLogger.warn(
+                  "[RouteGuard] Non-fatal persistence error applying adopted sibling policy",
+                  restorePolicyCommit.storagePersistenceError,
+                );
+              }
+            }
             isRestoringPrincipal.current = false;
             setPendingPrincipalVerification(false);
             setTransientSessionFailure(null);
@@ -1211,6 +1286,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
             sessionScopeKey: initiatedSessionScopeKey,
             classification,
             message: restoreError instanceof Error ? restoreError.message : "",
+            preserveAuthRecovery: currentTarget.asyncIsAuthPage && secureTokenService.hasToken(),
           });
           return;
         }
