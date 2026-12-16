@@ -79,6 +79,7 @@ import {
   hasPendingAdoptedPolicyVerification,
   isSupersededAuthFlightError,
   markAdoptedTokenPendingPolicyVerification,
+  markLoginMountPreserveSiblingSession,
   recordRefreshSuccess,
   recordTokenSessionPolicy,
   resetSessionRefreshCoordinator,
@@ -1608,8 +1609,10 @@ export function RouteGuard({ children }: RouteGuardProps) {
       preHydrationSessionInstanceId !== preHydrationOriginInstanceId,
     );
 
-    // Only perform initial null -> originId hydration; never overwrite an existing tab session instance.
-    authBroadcast.syncInstanceIdFromOriginIfCompatible?.();
+    // Only perform initial null -> originId hydration when NOT already recovering from a sibling-instance takeover.
+    if (!supersededRecoveryWithSiblingInstance) {
+      authBroadcast.syncInstanceIdFromOriginIfCompatible?.();
+    }
     const appState = useAppStore.getState();
     const capturedScopeKey = latestTargetRef.current.sessionRecoveryScopeKey;
     const capturedLoginGeneration = getSessionLoginGeneration();
@@ -1652,11 +1655,6 @@ export function RouteGuard({ children }: RouteGuardProps) {
     }
 
     if (preSignOutInstanceSuperseded) {
-      if (capturedOriginInstanceId) {
-        authBroadcast.reconcileSessionInstanceId?.(capturedOriginInstanceId, {
-          invalidateActiveFlights: true,
-        });
-      }
       supersededRetryRef.current = {
         scopeKey: "",
         token: null,
@@ -1668,8 +1666,16 @@ export function RouteGuard({ children }: RouteGuardProps) {
       setIsSigningOut(false);
       hasRedirected.current = false;
       if (latestTargetRef.current.isAuthPage && !secureTokenService.hasToken()) {
+        // Release /login WITHOUT adopting the sibling's origin instance and arm the preserve-sibling
+        // guard so LoginView's mount cleanup never deletes scr_session_instance_id or overwrites app-storage.
+        markLoginMountPreserveSiblingSession();
         setFailedAuthPageRefreshKey(latestTargetRef.current.targetKey);
       } else {
+        if (capturedOriginInstanceId) {
+          authBroadcast.reconcileSessionInstanceId?.(capturedOriginInstanceId, {
+            invalidateActiveFlights: true,
+          });
+        }
         setPendingPrincipalVerification(true);
         setCheckTrigger((prev) => prev + 1);
       }

@@ -19,7 +19,7 @@
  * @module auth/data
  */
 import { secureTokenService } from "@core/common/secure-token-service";
-import { clearActivePrincipalKey } from "@core/common/active-principal";
+import { clearActivePrincipalKey, detectPrincipalDivergence } from "@core/common/active-principal";
 import { mapPasswordPolicyDto, type PasswordPolicyModel } from "@core/common/password-policy";
 import { authBroadcast } from "@core/common/broadcast-auth";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
@@ -57,6 +57,7 @@ import {
 } from "@core/auth/auth-failure-classifier";
 import {
   clearAdoptedTokenPendingPolicyVerification,
+  consumeLoginMountPreserveSiblingSession,
   coordinateSessionRefresh,
   createSessionSupersededError,
   getLastRefreshOutcome,
@@ -1002,8 +1003,36 @@ export class AuthRepository implements IAuthRepository {
   }
 
   clearSessionOnLoginMount(): void {
+    const preserveFromGuard = consumeLoginMountPreserveSiblingSession();
+    const originInstanceId = authBroadcast.readOriginSessionInstanceId?.() ?? null;
+    const activeInstanceId = authBroadcast.getSessionInstanceId?.() ?? null;
+    const siblingOwnsOriginInstance = Boolean(
+      activeInstanceId !== null &&
+      originInstanceId !== null &&
+      activeInstanceId !== originInstanceId,
+    );
+    const { diverged, persistedKey } = detectPrincipalDivergence({
+      storeUser: useAppStore.getState().user,
+    });
+    const siblingOwnsPersistedStore = Boolean(diverged && persistedKey !== null);
+
     this.clearAllCleanupMarkers();
     resetSessionRefreshCoordinator();
+
+    if (preserveFromGuard || siblingOwnsOriginInstance || siblingOwnsPersistedStore) {
+      // A sibling tab owns the origin session or persisted principal: clear ONLY tab-local
+      // memory/session artifacts and preserve shared localStorage["scr_session_instance_id"] and ["app-storage"].
+      secureTokenService.clearTokens();
+      clearNavigationCaches();
+      if (typeof window !== "undefined") {
+        sessionStorage.removeItem(STORAGE_KEYS.IMPERSONATING);
+        sessionStorage.removeItem(STORAGE_KEYS.admin_backup_token);
+        sessionStorage.removeItem(STORAGE_KEYS.tenant_context);
+        sessionStorage.removeItem("scr_tenant_breadcrumbs");
+      }
+      return;
+    }
+
     authBroadcast.setSessionInstanceId?.(null);
     clearSessionOnLoginMount();
   }

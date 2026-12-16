@@ -140,6 +140,7 @@ let recordedTokenSessionPolicy: {
   token: string;
   policy: AuthSessionPolicySnapshot;
 } | null = null;
+let preserveSiblingOnNextLoginMount = false;
 let broadcastLogoutSeq = 0;
 let unsubTokenRefreshListener: (() => void) | null = null;
 let unsubLogoutListener: (() => void) | null = null;
@@ -615,6 +616,18 @@ export function clearRecordedTokenSessionPolicy(token?: string): void {
   }
 }
 
+/** Marks the next login-mount cleanup as releasing a superseded tab so sibling origin storage stays intact. */
+export function markLoginMountPreserveSiblingSession(): void {
+  preserveSiblingOnNextLoginMount = true;
+}
+
+/** Consumes the one-shot marker indicating login-mount cleanup must preserve sibling origin storage. */
+export function consumeLoginMountPreserveSiblingSession(): boolean {
+  const active = preserveSiblingOnNextLoginMount;
+  preserveSiblingOnNextLoginMount = false;
+  return active;
+}
+
 /** Marks a new authenticated session/login and supersedes any older in-flight refresh work. */
 export function recordRefreshSuccess(): void {
   sessionGeneration += 1;
@@ -623,6 +636,7 @@ export function recordRefreshSuccess(): void {
   inFlightGeneration = null;
   pendingPolicyVerificationToken = null;
   recordedTokenSessionPolicy = null;
+  preserveSiblingOnNextLoginMount = false;
   lastBroadcastToken = null;
   lastCoordinatedRefreshToken = null;
   lastCoordinatedRefreshScope = undefined;
@@ -667,6 +681,7 @@ export function resetSessionRefreshCoordinator(): void {
   lastOutcome = null;
   pendingPolicyVerificationToken = null;
   recordedTokenSessionPolicy = null;
+  preserveSiblingOnNextLoginMount = false;
   lastBroadcastToken = null;
   lastCoordinatedRefreshToken = null;
   lastCoordinatedRefreshScope = undefined;
