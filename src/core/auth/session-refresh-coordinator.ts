@@ -616,16 +616,19 @@ export function clearRecordedTokenSessionPolicy(token?: string): void {
   }
 }
 
-/** Marks the next login-mount cleanup as releasing a superseded tab so sibling origin storage stays intact. */
+/** Marks login-mount cleanup as releasing a superseded tab so sibling origin storage stays intact (including across React StrictMode double-mounts). */
 export function markLoginMountPreserveSiblingSession(): void {
   preserveSiblingOnNextLoginMount = true;
 }
 
-/** Consumes the one-shot marker indicating login-mount cleanup must preserve sibling origin storage. */
-export function consumeLoginMountPreserveSiblingSession(): boolean {
-  const active = preserveSiblingOnNextLoginMount;
+/** Clears the preserve-sibling login-mount guard once a fresh login or route exit leaves the released auth view. */
+export function clearLoginMountPreserveSiblingSession(): void {
   preserveSiblingOnNextLoginMount = false;
-  return active;
+}
+
+/** Returns true when login-mount cleanup must preserve sibling origin storage. */
+export function isLoginMountPreservingSiblingSession(): boolean {
+  return preserveSiblingOnNextLoginMount;
 }
 
 /** Marks a new authenticated session/login and supersedes any older in-flight refresh work. */

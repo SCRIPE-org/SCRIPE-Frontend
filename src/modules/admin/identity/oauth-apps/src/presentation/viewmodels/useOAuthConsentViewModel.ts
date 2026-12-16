@@ -74,6 +74,8 @@ export function useOAuthConsentViewModel(): OAuthConsentViewModelResult {
   const [isDenying, setIsDenying] = useState(false);
   const [isRestoringSession, setIsRestoringSession] = useState(true);
   const hasAttemptedRefresh = useRef(false);
+  const supersededRetryCountRef = useRef(0);
+  const restoreSessionRef = useRef<() => void>(() => {});
 
   // Declarative Form State
   const formRef = useRef<HTMLFormElement | null>(null);
@@ -144,15 +146,18 @@ export function useOAuthConsentViewModel(): OAuthConsentViewModelResult {
       return me;
     },
     onSuccess: (me) => {
+      supersededRetryCountRef.current = 0;
       setAuth(me, me.permissions || [], me.roles || []);
       setIsRestoringSession(false);
     },
     onError: (err) => {
       if (isSupersededAuthFlightError(err)) {
-        // A sibling tab started or completed a replacement sign-in while this restoration waited.
-        // Never clear the successor's bearer token, query cache, or persisted app-storage.
-        if (secureTokenService.hasToken()) {
-          setIsRestoringSession(false);
+        // A sibling tab installed or rotated a replacement session while this restoration waited.
+        // Never clear the successor's bearer token, query cache, or persisted app-storage, and
+        // never unlock consent actions until verification + principal restoration succeed for it.
+        if (secureTokenService.hasToken() && supersededRetryCountRef.current < 1) {
+          supersededRetryCountRef.current += 1;
+          restoreSessionRef.current();
           return;
         }
         redirectToLogin({ preserveSession: true });
@@ -161,6 +166,10 @@ export function useOAuthConsentViewModel(): OAuthConsentViewModelResult {
       redirectToLogin();
     },
   });
+
+  useEffect(() => {
+    restoreSessionRef.current = restoreSession;
+  }, [restoreSession]);
 
   // 2. Trigger Restoration on Mount
   useEffect(() => {

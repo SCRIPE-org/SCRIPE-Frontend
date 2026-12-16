@@ -57,13 +57,14 @@ import {
 } from "@core/auth/auth-failure-classifier";
 import {
   clearAdoptedTokenPendingPolicyVerification,
-  consumeLoginMountPreserveSiblingSession,
   coordinateSessionRefresh,
   createSessionSupersededError,
   getLastRefreshOutcome,
   getSessionAuthGeneration,
+  isLoginMountPreservingSiblingSession,
   isSupersededAuthFlightError,
   markAdoptedTokenPendingPolicyVerification,
+  markLoginMountPreserveSiblingSession,
   recordRefreshFailure,
   recordRefreshSuccess,
   recordTokenSessionPolicy,
@@ -1003,7 +1004,7 @@ export class AuthRepository implements IAuthRepository {
   }
 
   clearSessionOnLoginMount(): void {
-    const preserveFromGuard = consumeLoginMountPreserveSiblingSession();
+    const preserveFromGuard = isLoginMountPreservingSiblingSession();
     const originInstanceId = authBroadcast.readOriginSessionInstanceId?.() ?? null;
     const activeInstanceId = authBroadcast.getSessionInstanceId?.() ?? null;
     const siblingOwnsOriginInstance = Boolean(
@@ -1020,8 +1021,13 @@ export class AuthRepository implements IAuthRepository {
     resetSessionRefreshCoordinator();
 
     if (preserveFromGuard || siblingOwnsOriginInstance || siblingOwnsPersistedStore) {
+      // Re-arm the guard if RouteGuard set it so React StrictMode double-mounts stay non-destructive
+      // until a fresh authentication (recordRefreshSuccess) or route change clears it.
+      if (preserveFromGuard) {
+        markLoginMountPreserveSiblingSession();
+      }
       // A sibling tab owns the origin session or persisted principal: clear ONLY tab-local
-      // memory/session artifacts and preserve shared localStorage["scr_session_instance_id"] and ["app-storage"].
+      // memory/session artifacts and preserve shared localStorage["scr_auth_session_instance"] and ["app-storage"].
       secureTokenService.clearTokens();
       clearNavigationCaches();
       if (typeof window !== "undefined") {

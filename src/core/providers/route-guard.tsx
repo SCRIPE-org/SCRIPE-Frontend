@@ -602,14 +602,65 @@ export function RouteGuard({ children }: RouteGuardProps) {
   );
   const [checkTrigger, setCheckTrigger] = useState(0);
   const [failedAuthPageRefreshKey, setFailedAuthPageRefreshKey] = useState<string | null>(null);
+  const [supersededLoginReleasedPath, setSupersededLoginReleasedPath] = useState<string | null>(
+    null,
+  );
   const [pendingPrincipalVerification, setPendingPrincipalVerification] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
-  const [transientSessionFailure, setTransientSessionFailure] = useState<{
+  const hasTransientFailureRef = useRef(false);
+  const activeTransientFailureRef = useRef<{
     sessionScopeKey: string;
     classification: AuthFailureClassification;
     message: string;
     preserveAuthRecovery?: boolean;
+    enteredSessionInstanceId?: string | null;
+    enteredOriginInstanceId?: string | null;
+    enteredFromSuperseded?: boolean;
   } | null>(null);
+  const [transientSessionFailure, setTransientSessionFailureState] = useState<{
+    sessionScopeKey: string;
+    classification: AuthFailureClassification;
+    message: string;
+    preserveAuthRecovery?: boolean;
+    enteredSessionInstanceId?: string | null;
+    enteredOriginInstanceId?: string | null;
+    enteredFromSuperseded?: boolean;
+  } | null>(null);
+  const setTransientSessionFailure = useCallback(
+    (
+      next: {
+        sessionScopeKey: string;
+        classification: AuthFailureClassification;
+        message: string;
+        preserveAuthRecovery?: boolean;
+        enteredSessionInstanceId?: string | null;
+        enteredOriginInstanceId?: string | null;
+        enteredFromSuperseded?: boolean;
+      } | null,
+    ) => {
+      if (next === null) {
+        activeTransientFailureRef.current = null;
+        hasTransientFailureRef.current = false;
+        setTransientSessionFailureState(null);
+        return;
+      }
+      const enriched = {
+        ...next,
+        enteredSessionInstanceId:
+          next.enteredSessionInstanceId !== undefined
+            ? next.enteredSessionInstanceId
+            : (authBroadcast.getSessionInstanceId?.() ?? null),
+        enteredOriginInstanceId:
+          next.enteredOriginInstanceId !== undefined
+            ? next.enteredOriginInstanceId
+            : (authBroadcast.readOriginSessionInstanceId?.() ?? null),
+      };
+      activeTransientFailureRef.current = enriched;
+      hasTransientFailureRef.current = true;
+      setTransientSessionFailureState(enriched);
+    },
+    [],
+  );
 
   const sessionRecoveryScopeKey = `${contextKey}:${isAuthenticated ? "1" : "0"}`;
   const targetKey = [
@@ -631,7 +682,6 @@ export function RouteGuard({ children }: RouteGuardProps) {
   const isRefreshing = useRef(false);
   const isRestoringPrincipal = useRef(false);
   const isMountedRef = useRef(true);
-  const hasTransientFailureRef = useRef(false);
   const supersededRetryRef = useRef<{
     scopeKey: string;
     token: string | null;
@@ -859,7 +909,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
         document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
       }
     };
-  }, [synchronizeDivergedSession]);
+  }, [synchronizeDivergedSession, setTransientSessionFailure]);
 
   const tokenExpired =
     isMounted &&
@@ -906,6 +956,12 @@ export function RouteGuard({ children }: RouteGuardProps) {
   const resolutionKind = resolution.kind;
   const redirectReason = resolution.kind === "redirect" ? resolution.reason : null;
   const isCurrentAuthPage = ALL_AUTH_PAGES.has(normalizedPath);
+  const isSupersededLoginReleased = Boolean(
+    supersededLoginReleasedPath &&
+    isCurrentAuthPage &&
+    normalizedPath === supersededLoginReleasedPath &&
+    !hasToken,
+  );
   const menuRouteKey = manifestEntry?.menuRouteKey;
   const activeTransientFailure =
     transientSessionFailure &&
@@ -916,13 +972,6 @@ export function RouteGuard({ children }: RouteGuardProps) {
       ? transientSessionFailure
       : null;
   const hasTransientFailure = Boolean(activeTransientFailure);
-
-  useEffect(() => {
-    hasTransientFailureRef.current = Boolean(
-      transientSessionFailure &&
-      transientSessionFailure.sessionScopeKey === sessionRecoveryScopeKey,
-    );
-  }, [transientSessionFailure, sessionRecoveryScopeKey]);
 
   useEffect(() => {
     latestTargetRef.current = {
@@ -943,6 +992,9 @@ export function RouteGuard({ children }: RouteGuardProps) {
     }
 
     if (resolutionKind === "settled") return;
+    if (isSupersededLoginReleased && resolutionKind === "async_refresh_token") {
+      return;
+    }
     if (
       hasTransientFailure &&
       (resolutionKind === "async_refresh_token" || resolutionKind === "async_restore_principal")
@@ -1262,12 +1314,12 @@ export function RouteGuard({ children }: RouteGuardProps) {
               ? failureError
               : new Error("Session is syncing with another tab. Retry or sign out to continue."),
           );
-          hasTransientFailureRef.current = true;
           setTransientSessionFailure({
             sessionScopeKey: effectiveFailureScopeKey,
             classification: classifyAuthSessionFailure(supersededRecoveryErr),
             message: supersededRecoveryErr.message,
             preserveAuthRecovery: currentTarget.isAuthPage,
+            enteredFromSuperseded: true,
           });
           return;
         }
@@ -1526,12 +1578,12 @@ export function RouteGuard({ children }: RouteGuardProps) {
               ? restoreError
               : new Error("Session is syncing with another tab. Retry or sign out to continue."),
           );
-          hasTransientFailureRef.current = true;
           setTransientSessionFailure({
             sessionScopeKey: effectiveRestoreScopeKey,
             classification: classifyAuthSessionFailure(supersededRecoveryErr),
             message: supersededRecoveryErr.message,
             preserveAuthRecovery: currentTarget.isAuthPage,
+            enteredFromSuperseded: true,
           });
           return;
         }
@@ -1574,6 +1626,8 @@ export function RouteGuard({ children }: RouteGuardProps) {
     normalizedPath,
     menuRouteKey,
     hasTransientFailure,
+    isSupersededLoginReleased,
+    setTransientSessionFailure,
   ]);
 
   const handleRetryNavigation = () => {
@@ -1588,7 +1642,6 @@ export function RouteGuard({ children }: RouteGuardProps) {
       originInstanceId: null,
       count: 0,
     };
-    hasTransientFailureRef.current = false;
     setTransientSessionFailure(null);
     setCheckTrigger((prev) => prev + 1);
   }, [setTransientSessionFailure, setCheckTrigger]);
@@ -1599,14 +1652,36 @@ export function RouteGuard({ children }: RouteGuardProps) {
     // Keep protected routes gated behind the loading shell until local logout cleanup finishes.
     setIsSigningOut(true);
 
-    // Capture pre-hydration tab instance BEFORE adopting any origin instance so a tokenless tab
-    // recovering from SESSION_SUPERSEDED cannot adopt a sibling's instance and revoke its cookie.
+    // Capture pre-hydration tab instance and recovery-entry ownership snapshot BEFORE adopting any
+    // origin instance so focus-reconciled or tokenless tabs recovering from an older session cannot
+    // revoke a newer sibling session's server cookie or overwrite its shared storage.
+    const recoverySnapshot = activeTransientFailureRef.current;
     const preHydrationSessionInstanceId = authBroadcast.getSessionInstanceId?.() ?? null;
     const preHydrationOriginInstanceId = authBroadcast.readOriginSessionInstanceId?.() ?? null;
-    const supersededRecoveryWithSiblingInstance = Boolean(
-      supersededRetryRef.current.count > 1 &&
+    const recoveryEnteredFromSuperseded = Boolean(
+      recoverySnapshot?.enteredFromSuperseded || supersededRetryRef.current.count > 1,
+    );
+    const recoveryOwnedInstanceId =
+      recoverySnapshot?.enteredSessionInstanceId !== undefined
+        ? recoverySnapshot.enteredSessionInstanceId
+        : preHydrationSessionInstanceId;
+    const recoveryOriginMoved = Boolean(
+      recoverySnapshot?.enteredOriginInstanceId !== undefined &&
+      recoverySnapshot.enteredOriginInstanceId !== null &&
       preHydrationOriginInstanceId !== null &&
-      preHydrationSessionInstanceId !== preHydrationOriginInstanceId,
+      recoverySnapshot.enteredOriginInstanceId !== preHydrationOriginInstanceId,
+    );
+    const recoveryOwnerMismatch = Boolean(
+      preHydrationOriginInstanceId !== null &&
+      ((recoveryOwnedInstanceId !== null &&
+        recoveryOwnedInstanceId !== preHydrationOriginInstanceId) ||
+        (recoveryEnteredFromSuperseded &&
+          recoveryOwnedInstanceId !== preHydrationOriginInstanceId)),
+    );
+    const supersededRecoveryWithSiblingInstance = Boolean(
+      recoveryOriginMoved ||
+      recoveryOwnerMismatch ||
+      (recoveryEnteredFromSuperseded && preHydrationOriginInstanceId !== null),
     );
 
     // Only perform initial null -> originId hydration when NOT already recovering from a sibling-instance takeover.
@@ -1661,14 +1736,15 @@ export function RouteGuard({ children }: RouteGuardProps) {
         originInstanceId: null,
         count: 0,
       };
-      hasTransientFailureRef.current = false;
       setTransientSessionFailure(null);
       setIsSigningOut(false);
       hasRedirected.current = false;
       if (latestTargetRef.current.isAuthPage && !secureTokenService.hasToken()) {
-        // Release /login WITHOUT adopting the sibling's origin instance and arm the preserve-sibling
-        // guard so LoginView's mount cleanup never deletes scr_session_instance_id or overwrites app-storage.
+        // Release /login WITHOUT adopting the sibling's origin instance and arm both the stable
+        // tab-local login release state (independent of checkTrigger) and preserve-sibling guard so
+        // LoginView stays open and never deletes scr_auth_session_instance or overwrites app-storage.
         markLoginMountPreserveSiblingSession();
+        setSupersededLoginReleasedPath(latestTargetRef.current.normalizedPath);
         setFailedAuthPageRefreshKey(latestTargetRef.current.targetKey);
       } else {
         if (capturedOriginInstanceId) {
@@ -1729,7 +1805,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
         router.push(buildLoginRedirectUrl(latestTargetRef.current.normalizedPath));
       }
     }
-  }, [authRepository, queryClient, router, synchronizeDivergedSession]);
+  }, [authRepository, queryClient, router, synchronizeDivergedSession, setTransientSessionFailure]);
 
   useEffect(() => {
     if (!hasTransientFailure || typeof window === "undefined") {
@@ -1765,7 +1841,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
       ? resolution.outcome
       : resolution.kind === "async_refresh_token" &&
           resolution.isAuthPage &&
-          failedAuthPageRefreshKey === targetKey
+          (failedAuthPageRefreshKey === targetKey || isSupersededLoginReleased)
         ? { kind: "allow" }
         : { kind: "loading" };
 
