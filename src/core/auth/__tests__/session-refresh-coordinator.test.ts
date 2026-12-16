@@ -788,39 +788,44 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
       }),
       "sigEnc",
     ].join(".");
-    await expect(
-      coord.coordinateSessionRefresh({
+    const postClearNowSpy = vi.spyOn(Date, "now").mockReturnValue(1_700_000_000_000);
+    try {
+      await expect(
+        coord.coordinateSessionRefresh({
+          scope: {
+            tenantId: "enc_tenant_ciphertext_01",
+            principalId: "enc_admin_ciphertext_01",
+            sessionInstanceId: "2.new",
+          },
+          executeRefresh: async () => ({
+            accessToken: encryptedAdminScopeToken,
+            value: "ok",
+          }),
+        }),
+      ).resolves.toMatchObject({ source: "network", accessToken: encryptedAdminScopeToken });
+      expect(secureTokenService.getAccessToken()).toBe(encryptedAdminScopeToken);
+      secureTokenService.clearTokens();
+      // Clearing local tokens immediately in the same millisecond must never re-adopt the wiped self-token.
+      const postClearRefresh = vi.fn(async () => ({
+        accessToken: "tok-fresh-after-clear",
+        value: "ok",
+      }));
+      const postClearRes = await coord.coordinateSessionRefresh({
         scope: {
           tenantId: "enc_tenant_ciphertext_01",
           principalId: "enc_admin_ciphertext_01",
           sessionInstanceId: "2.new",
         },
-        executeRefresh: async () => ({
-          accessToken: encryptedAdminScopeToken,
-          value: "ok",
-        }),
-      }),
-    ).resolves.toMatchObject({ source: "network", accessToken: encryptedAdminScopeToken });
-    expect(secureTokenService.getAccessToken()).toBe(encryptedAdminScopeToken);
-    secureTokenService.clearTokens();
-    // Clearing local tokens immediately in the same millisecond must never re-adopt the wiped self-token.
-    const postClearRefresh = vi.fn(async () => ({
-      accessToken: "tok-fresh-after-clear",
-      value: "ok",
-    }));
-    const postClearRes = await coord.coordinateSessionRefresh({
-      scope: {
-        tenantId: "enc_tenant_ciphertext_01",
-        principalId: "enc_admin_ciphertext_01",
-        sessionInstanceId: "2.new",
-      },
-      executeRefresh: postClearRefresh,
-    });
-    expect(postClearRefresh).toHaveBeenCalledTimes(1);
-    expect(postClearRes).toMatchObject({
-      source: "network",
-      accessToken: "tok-fresh-after-clear",
-    });
+        executeRefresh: postClearRefresh,
+      });
+      expect(postClearRefresh).toHaveBeenCalledTimes(1);
+      expect(postClearRes).toMatchObject({
+        source: "network",
+        accessToken: "tok-fresh-after-clear",
+      });
+    } finally {
+      postClearNowSpy.mockRestore();
+    }
     secureTokenService.clearTokens();
     clearActivePrincipalKey();
     window.localStorage.removeItem("app-storage");
@@ -837,6 +842,118 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
       Object.assign(new Error("Timed out"), { isTransientAuthError: true, code: "ECONNABORTED" }),
     );
     await expect(staleTimeoutFlight).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" });
+
+    // 8a. Sibling LOGOUT followed by a replacement login before settlement MUST surface SESSION_SUPERSEDED
+    //     rather than SESSION_REVOKED, both during executeRefresh and during broadcast-grace waiting.
+    window.localStorage.removeItem("scr_auth_session_instance");
+    useAppStore.setState({
+      isAuthenticated: true,
+      user: { id: "u-1", tenantId: "t-1", username: "alice" } as never,
+    });
+    coord.resetSessionRefreshCoordinator();
+    let rejectLogoutLoginFlight!: (err: unknown) => void;
+    const execLogoutLoginFlight = coord.coordinateSessionRefresh({
+      executeRefresh: () =>
+        new Promise((_, reject) => {
+          rejectLogoutLoginFlight = reject;
+        }),
+    });
+    await vi.waitFor(() => expect(rejectLogoutLoginFlight).toBeTypeOf("function"));
+    const genBeforeExecLogout = coord.getSessionAuthGeneration();
+    (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
+      type: "LOGOUT",
+      scope: { origin: window.location.origin, tenantId: "t-1" },
+    });
+    expect(coord.getSessionAuthGeneration()).toBe(genBeforeExecLogout + 1);
+    coord.recordRefreshSuccess();
+    rejectLogoutLoginFlight(new Error("Stale execution aborted"));
+    await expect(execLogoutLoginFlight).rejects.toMatchObject({
+      code: "SESSION_SUPERSEDED",
+      isSupersededAuthFlight: true,
+    });
+
+    coord.resetSessionRefreshCoordinator();
+    useAppStore.setState({
+      isAuthenticated: true,
+      user: { id: "u-1", tenantId: "t-1", username: "alice" } as never,
+    });
+    window.localStorage.setItem(
+      "scr_auth_refresh_epoch",
+      JSON.stringify({ ts: Date.now() + 1_000, owner: "sibling-tab" }),
+    );
+    const waitLogoutLoginFlight = coord.coordinateSessionRefresh({
+      broadcastGraceMs: 2_000,
+      scope: { tenantId: "t-1" },
+      executeRefresh: async () => ({ accessToken: "tok-unused", value: "unused" }),
+    });
+    await new Promise((r) => setTimeout(r, 10));
+    const genBeforeWaitLogout = coord.getSessionAuthGeneration();
+    (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
+      type: "LOGOUT",
+      scope: { origin: window.location.origin, tenantId: "t-1" },
+    });
+    expect(coord.getSessionAuthGeneration()).toBe(genBeforeWaitLogout + 1);
+    coord.recordRefreshSuccess();
+    await expect(waitLogoutLoginFlight).rejects.toMatchObject({
+      code: "SESSION_SUPERSEDED",
+      isSupersededAuthFlight: true,
+    });
+    window.localStorage.removeItem("scr_auth_refresh_epoch");
+
+    // 8b. Resetting coordinator immediately as waitForPendingCrossTabBroadcast resolves adopted rejects with SESSION_SUPERSEDED.
+    coord.resetSessionRefreshCoordinator();
+    useAppStore.setState({
+      isAuthenticated: true,
+      user: { id: "u-1", tenantId: "t-1", username: "alice" } as never,
+    });
+    window.localStorage.setItem(
+      "scr_auth_refresh_epoch",
+      JSON.stringify({ ts: Date.now() + 1_000, owner: "sibling-tab" }),
+    );
+    const raceResetFlight = coord.coordinateSessionRefresh({
+      broadcastGraceMs: 2_000,
+      scope: { tenantId: "t-1" },
+      executeRefresh: async () => ({ accessToken: "tok-unused", value: "unused" }),
+    });
+    await new Promise((r) => setTimeout(r, 10));
+    const unsubRaceReset = authBroadcast.onTokenRefreshed(() => {
+      coord.resetSessionRefreshCoordinator();
+    });
+    try {
+      (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
+        type: "TOKEN_REFRESHED",
+        accessToken: "tok-reset-race",
+        scope: { origin: window.location.origin, tenantId: "t-1" },
+      });
+      await expect(raceResetFlight).rejects.toMatchObject({
+        code: "SESSION_SUPERSEDED",
+        isSupersededAuthFlight: true,
+      });
+    } finally {
+      unsubRaceReset();
+      window.localStorage.removeItem("scr_auth_refresh_epoch");
+    }
+
+    // 8c. Resetting coordinator while lock acquisition times out surfaces SESSION_SUPERSEDED instead of TransientSessionRefreshError.
+    coord.resetSessionRefreshCoordinator();
+    Object.defineProperty(navigator, "locks", { configurable: true, value: undefined });
+    window.localStorage.setItem(
+      "scr_auth_refresh_lease",
+      JSON.stringify({ owner: "other-tab-holder", expiresAt: Date.now() + 5_000 }),
+    );
+    try {
+      const lockTimeoutResetFlight = coord.coordinateSessionRefresh({
+        leaseTtlMs: 40,
+        executeRefresh: async () => ({ accessToken: "tok-never", value: "never" }),
+      });
+      coord.resetSessionRefreshCoordinator();
+      await expect(lockTimeoutResetFlight).rejects.toMatchObject({
+        code: "SESSION_SUPERSEDED",
+        isSupersededAuthFlight: true,
+      });
+    } finally {
+      window.localStorage.removeItem("scr_auth_refresh_lease");
+    }
 
     authBroadcast.setSessionInstanceId(null);
     coord.resetSessionRefreshCoordinator();

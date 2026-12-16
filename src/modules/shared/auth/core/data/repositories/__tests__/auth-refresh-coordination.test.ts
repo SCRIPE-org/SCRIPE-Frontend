@@ -882,7 +882,8 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     ]);
     expect(refreshCall).toBe(2);
 
-    // 11. Explicit clearTokens() after transient refresh failure STILL cleans up once the adapter's paired cleanup call runs.
+    // 11. Explicit clearTokens() after transient refresh failure wipes when skipAdapterCleanupMarker is set,
+    //     or once the macrotask turn expires without an adapter cleanup call (no stranded marker).
     resetSessionRefreshCoordinator();
     secureTokenService.setAccessToken(VALID_INITIAL_JWT);
     storageMap.set(STORAGE_KEYS.APP_STORE, JSON.stringify({ state: { isAuthenticated: true } }));
@@ -893,11 +894,32 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     const tRes = await transientRepo.refreshToken();
     expect(tRes.kind).toBe("err");
     expect(isLastRefreshFailureTransient()).toBe(true);
-    // Paired adapter cleanup suppresses wipe:
+    // Immediate microtask adapter cleanup suppresses wipe:
     transientRepo.clearTokens();
     expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(true);
     expect(secureTokenService.getAccessToken()).toBe(VALID_INITIAL_JWT);
     // Subsequent explicit cleanup succeeds even while last outcome was transient:
+    transientRepo.clearTokens();
+    expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(false);
+    expect(secureTokenService.getAccessToken()).toBeNull();
+
+    // Caller passing skipAdapterCleanupMarker: true (e.g. RouteGuard) never leaves a marker, so explicit clearTokens wipes immediately.
+    resetSessionRefreshCoordinator();
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    storageMap.set(STORAGE_KEYS.APP_STORE, JSON.stringify({ state: { isAuthenticated: true } }));
+    const directRes = await transientRepo.refreshToken({ skipAdapterCleanupMarker: true });
+    expect(directRes.kind).toBe("err");
+    transientRepo.clearTokens();
+    expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(false);
+    expect(secureTokenService.getAccessToken()).toBeNull();
+
+    // Zero-arg caller that never invokes synchronous clearTokens() auto-expires its marker on the next macrotask turn.
+    resetSessionRefreshCoordinator();
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    storageMap.set(STORAGE_KEYS.APP_STORE, JSON.stringify({ state: { isAuthenticated: true } }));
+    const unconsumedRes = await transientRepo.refreshToken();
+    expect(unconsumedRes.kind).toBe("err");
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
     transientRepo.clearTokens();
     expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(false);
     expect(secureTokenService.getAccessToken()).toBeNull();
@@ -1192,5 +1214,90 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     expect(directPrincipal).toEqual({ id: "u-1", mustChangePassword: false });
     expect(seenPrincipalTimeout).toBe(15_000);
     expect(seenPrincipalSignal).toBe(true);
+
+    // 17. Legacy policy-less adoption fails closed when neither JWT mfa_enroll nor /me prove
+    //     requireMfaEnrollment (isTwoFactorEnabled=false), preserving credentials without admitting stale false;
+    //     explicit requireMfaEnrollment: true from /me succeeds and enforces MFA enrollment.
+    resetSessionRefreshCoordinator();
+    storageMap.clear();
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    storageMap.set(STORAGE_KEYS.APP_STORE, JSON.stringify({ state: { isAuthenticated: true } }));
+    useAppStore.setState({
+      isAuthenticated: true,
+      requireMfaEnrollment: false,
+      mustChangePassword: false,
+      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+    });
+    const unknownMfaRepo = new AuthRepository({
+      refreshToken: vi.fn(),
+      getCurrentPrincipal: vi.fn().mockResolvedValue({
+        id: "u-1",
+        username: "admin",
+        isTwoFactorEnabled: false,
+        mustChangePassword: false,
+      }),
+    } as unknown as IAuthService);
+    storageMap.set(
+      "scr_auth_refresh_lease",
+      JSON.stringify({ owner: "legacy-tab", expiresAt: Date.now() + 5_000 }),
+    );
+    const unknownMfaPromise = unknownMfaRepo.refreshToken({ skipAdapterCleanupMarker: true });
+    setTimeout(() => {
+      storageMap.delete("scr_auth_refresh_lease");
+      (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
+        type: "TOKEN_REFRESHED",
+        accessToken: VALID_ROTATED_JWT,
+        scope: { tenantId: "t-1", principalUsername: "admin" },
+      });
+    }, 10);
+    const unknownMfaRes = await unknownMfaPromise;
+    expect(unknownMfaRes.kind).toBe("err");
+    if (unknownMfaRes.kind === "err") {
+      expect(unknownMfaRes.error).toBeInstanceOf(TransientSessionRefreshError);
+    }
+    expect(isLastRefreshFailureTransient()).toBe(true);
+    expect(secureTokenService.getAccessToken()).toBe(VALID_ROTATED_JWT);
+    expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(true);
+
+    resetSessionRefreshCoordinator();
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    storageMap.set(STORAGE_KEYS.APP_STORE, JSON.stringify({ state: { isAuthenticated: true } }));
+    useAppStore.setState({
+      isAuthenticated: true,
+      requireMfaEnrollment: false,
+      mustChangePassword: false,
+      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+    });
+    const explicitMfaRepo = new AuthRepository({
+      refreshToken: vi.fn(),
+      getCurrentPrincipal: vi.fn().mockResolvedValue({
+        id: "u-1",
+        username: "admin",
+        isTwoFactorEnabled: false,
+        mustChangePassword: true,
+        requireMfaEnrollment: true,
+      }),
+    } as unknown as IAuthService);
+    storageMap.set(
+      "scr_auth_refresh_lease",
+      JSON.stringify({ owner: "legacy-tab", expiresAt: Date.now() + 5_000 }),
+    );
+    const explicitMfaPromise = explicitMfaRepo.refreshToken({ skipAdapterCleanupMarker: true });
+    setTimeout(() => {
+      storageMap.delete("scr_auth_refresh_lease");
+      (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
+        type: "TOKEN_REFRESHED",
+        accessToken: VALID_ROTATED_JWT,
+        scope: { tenantId: "t-1", principalUsername: "admin" },
+      });
+    }, 10);
+    const explicitMfaRes = await explicitMfaPromise;
+    expect(explicitMfaRes.kind).toBe("ok");
+    if (explicitMfaRes.kind === "ok") {
+      expect(explicitMfaRes.value.requireMfaEnrollment).toBe(true);
+      expect(explicitMfaRes.value.mustChangePassword).toBe(true);
+    }
+    expect(useAppStore.getState().requireMfaEnrollment).toBe(true);
+    expect(useAppStore.getState().mustChangePassword).toBe(true);
   });
 });
