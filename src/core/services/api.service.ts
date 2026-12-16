@@ -361,7 +361,6 @@ export class ApiService implements IApiService {
             activeToken &&
             activeToken !== sentToken &&
             activeToken === getLastCoordinatedRefreshToken() &&
-            !isLastRefreshFailureTransient() &&
             !hasPendingAdoptedPolicyVerification(activeToken)
           ) {
             appLogger.auth(
@@ -453,7 +452,6 @@ export class ApiService implements IApiService {
               siblingToken &&
               siblingToken !== sentToken &&
               siblingToken === getLastCoordinatedRefreshToken() &&
-              !isLastRefreshFailureTransient() &&
               !siblingPolicyPending
             ) {
               appLogger.auth(
@@ -498,7 +496,6 @@ export class ApiService implements IApiService {
               siblingToken &&
               siblingToken !== sentToken &&
               siblingToken === getLastCoordinatedRefreshToken() &&
-              !isLastRefreshFailureTransient() &&
               !siblingPolicyPending
             ) {
               appLogger.auth("Retrying with verified sibling-tab refresh token after rejection");
