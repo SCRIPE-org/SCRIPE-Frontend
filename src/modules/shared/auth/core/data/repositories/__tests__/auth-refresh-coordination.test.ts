@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TransientSessionRefreshError } from "@core/auth/auth-failure-classifier";
 import {
   getLastRefreshOutcome,
+  hasPendingAdoptedPolicyVerification,
   isLastRefreshFailureTransient,
   isSupersededAuthFlightError,
   resetSessionRefreshCoordinator,
@@ -1228,13 +1229,21 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       mustChangePassword: false,
       user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
     });
+    const unknownMfaServiceRefresh = vi.fn().mockResolvedValue(
+      LoginResponseModel.fromJson({
+        success: true,
+        accessToken: VALID_ROTATED_JWT,
+        mustChangePassword: true,
+        requireMfaEnrollment: false,
+      }),
+    );
     const unknownMfaRepo = new AuthRepository({
-      refreshToken: vi.fn(),
+      refreshToken: unknownMfaServiceRefresh,
       getCurrentPrincipal: vi.fn().mockResolvedValue({
         id: "u-1",
         username: "admin",
         isTwoFactorEnabled: false,
-        mustChangePassword: false,
+        mustChangePassword: true,
       }),
     } as unknown as IAuthService);
     storageMap.set(
@@ -1256,8 +1265,17 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       expect(unknownMfaRes.error).toBeInstanceOf(TransientSessionRefreshError);
     }
     expect(isLastRefreshFailureTransient()).toBe(true);
+    // Known mustChangePassword=true from /me commits monotonically while policy gate remains armed.
+    expect(useAppStore.getState().mustChangePassword).toBe(true);
+    expect(hasPendingAdoptedPolicyVerification(VALID_ROTATED_JWT)).toBe(true);
     expect(secureTokenService.getAccessToken()).toBe(VALID_ROTATED_JWT);
     expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(true);
+
+    // Authoritative network refresh on retry clears the pending policy verification gate.
+    const verifiedRetryRes = await unknownMfaRepo.refreshToken({ skipAdapterCleanupMarker: true });
+    expect(verifiedRetryRes.kind).toBe("ok");
+    expect(unknownMfaServiceRefresh).toHaveBeenCalledTimes(1);
+    expect(hasPendingAdoptedPolicyVerification(VALID_ROTATED_JWT)).toBe(false);
 
     resetSessionRefreshCoordinator();
     secureTokenService.setAccessToken(VALID_INITIAL_JWT);

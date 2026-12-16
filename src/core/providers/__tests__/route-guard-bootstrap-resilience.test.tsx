@@ -59,7 +59,9 @@ const {
     mockGetSessionInstance: vi.fn<() => string | null>(() => null),
     mockReconcileInstance: vi.fn(() => true),
     mockSetSessionInstance: vi.fn(),
-    mockOnTokenRefreshedRef: { current: null as (() => void) | null },
+    mockOnTokenRefreshedRef: {
+      current: null as ((token?: string, sessionPolicy?: unknown) => void) | null,
+    },
     mockOnLoginSuccessRef: { current: null as ((scope?: unknown) => void) | null },
     mockQueryClear: vi.fn(),
     mockAppState: state,
@@ -90,7 +92,7 @@ vi.mock("@core/common/secure-token-service", () => ({
 }));
 vi.mock("@core/common/broadcast-auth", () => ({
   authBroadcast: {
-    onTokenRefreshed: (cb: () => void) => {
+    onTokenRefreshed: (cb: (token?: string, sessionPolicy?: unknown) => void) => {
       mockOnTokenRefreshedRef.current = cb;
       return () => {
         if (mockOnTokenRefreshedRef.current === cb) mockOnTokenRefreshedRef.current = null;
@@ -709,5 +711,77 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     expect(localStorageMap.get("app-storage")).toBe(charlieStorage);
     expect(sessionStorage.getItem("scr_active_principal_key")).toBe("admin:tenant-1:user-c");
     expect(mockSetSessionInstance).toHaveBeenCalledWith("3.charlie");
+  });
+
+  it("holds incomplete adopted policy verification behind SessionRecoveryView instead of clearing via token presence or principal-only restore", async () => {
+    const coord = await import("@core/auth/session-refresh-coordinator");
+    coord.resetSessionRefreshCoordinator();
+
+    // 1. Adopted token leaves pendingPolicyVerification armed when MFA policy is incomplete:
+    //    RouteGuard keeps recovery open even though mockHasToken() is now true, without running principal-only restore.
+    mockRefreshToken.mockImplementationOnce(async () => {
+      mockHasToken.mockReturnValue(true);
+      coord.markAdoptedTokenPendingPolicyVerification("mock-jwt-token");
+      return {
+        kind: "err",
+        error: new TransientSessionRefreshError(
+          "Adopted cross-tab session lacks authoritative MFA enrollment policy",
+        ),
+      };
+    });
+
+    render(
+      <RouteGuard>
+        <div data-testid="protected-policy-gated">Protected</div>
+      </RouteGuard>,
+    );
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+    expect(screen.queryByTestId("protected-policy-gated")).not.toBeInTheDocument();
+    expect(mockGetCurrentPrincipal).not.toHaveBeenCalled();
+    expect(mockForceLogout).not.toHaveBeenCalled();
+
+    // 2. Legacy sibling TOKEN_REFRESHED without sessionPolicy routes through refreshToken (policy verification),
+    //    never bypassing via principal-only getCurrentPrincipal().
+    mockRefreshToken.mockImplementationOnce(async () => {
+      coord.markAdoptedTokenPendingPolicyVerification("mock-jwt-token");
+      return {
+        kind: "err",
+        error: new TransientSessionRefreshError(
+          "Adopted cross-tab session lacks authoritative MFA enrollment policy",
+        ),
+      };
+    });
+    await act(async () => {
+      mockOnTokenRefreshedRef.current?.("mock-jwt-token", undefined);
+    });
+    await waitFor(() => expect(mockRefreshToken).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+    expect(mockGetCurrentPrincipal).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("protected-policy-gated")).not.toBeInTheDocument();
+
+    // 3. Clicking Retry completes authoritative network policy check -> clears gate and restores principal.
+    mockRefreshToken.mockImplementationOnce(async () => {
+      coord.clearAdoptedTokenPendingPolicyVerification("mock-jwt-token");
+      return {
+        kind: "ok",
+        value: {
+          mustChangePassword: false,
+          requireMfaEnrollment: false,
+          defaultRedirectPath: "/hub",
+        },
+      };
+    });
+    mockGetCurrentPrincipal.mockResolvedValueOnce({
+      id: "user-1",
+      username: "admin",
+      tenantId: "tenant-1",
+    });
+
+    fireEvent.click(screen.getByTestId("session-recovery-retry"));
+    await waitFor(() => expect(screen.getByTestId("protected-policy-gated")).toBeInTheDocument());
+    expect(mockRefreshToken).toHaveBeenCalledTimes(3);
+    expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(1);
+
+    coord.resetSessionRefreshCoordinator();
   });
 });
