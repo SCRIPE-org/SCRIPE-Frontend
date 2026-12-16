@@ -25,8 +25,8 @@ vi.mock("@core/store/useAppStore", () => ({
     }),
 }));
 
-vi.mock("@modules/auth/core/src/presentation/viewmodels/useAuthLogout", () => ({
-  useAuthLogout: () => ({ logout: mockLogout }),
+vi.mock("@core/hooks/use-auth-bridge", () => ({
+  useCoreLogout: () => ({ logout: mockLogout }),
 }));
 
 vi.mock("@core/providers/i18n-provider", () => ({

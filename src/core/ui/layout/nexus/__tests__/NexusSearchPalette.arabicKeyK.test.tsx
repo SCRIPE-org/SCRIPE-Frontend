@@ -28,7 +28,7 @@ vi.mock("@core/providers/workspace-provider", () => ({
   }),
 }));
 
-vi.mock("../use-rail-start-page-toggle", () => ({
+vi.mock("@core/navigation/presentation/hooks/useRailStartPageToggle", () => ({
   useRailStartPageToggle: () => ({
     isCurrentStartPage: false,
     canToggleStartPage: false,
