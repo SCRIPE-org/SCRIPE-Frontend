@@ -10,6 +10,7 @@ import {
   TransientSessionRefreshError,
 } from "@core/auth/auth-failure-classifier";
 import {
+  clearLoginMountPreserveSiblingSession,
   getLastRefreshOutcome,
   getRecordedTokenSessionPolicy,
   hasPendingAdoptedPolicyVerification,
@@ -2099,13 +2100,16 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     try {
       const loginMountRepo = new AuthRepository(makeAuthService(vi.fn()));
 
-      // Case A: RouteGuard armed markLoginMountPreserveSiblingSession() on /login release.
+      // Case A: RouteGuard armed markLoginMountPreserveSiblingSession() on /login release
+      // (including React StrictMode double-mount calling clearSessionOnLoginMount twice).
       markLoginMountPreserveSiblingSession();
+      loginMountRepo.clearSessionOnLoginMount();
       loginMountRepo.clearSessionOnLoginMount();
       expect(loginMountAppStoreWrites).toBe(0);
       expect(storageMap.get("scr_auth_session_instance")).toBe("inst-sibling-live");
       expect(storageMap.get(STORAGE_KEYS.APP_STORE)).toBe(siblingPersistedPayload);
       expect(useAppStore.getState().isAuthenticated).toBe(true);
+      clearLoginMountPreserveSiblingSession();
 
       // Case B: Active tab held an older instance while sibling rotated origin to inst-sibling-live.
       authBroadcast.setSessionInstanceId("inst-older-tab");

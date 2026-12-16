@@ -1547,7 +1547,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
       return <div data-testid="login-form-after-superseded">Login Form</div>;
     }
 
-    render(
+    const { rerender } = render(
       <RouteGuard>
         <RealLoginMountAfterSuperseded />
       </RouteGuard>,
@@ -1571,11 +1571,70 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     expect(mockSyncInstance).not.toHaveBeenCalled();
     expect(mockReconcileInstance).not.toHaveBeenCalled();
     expect(mockSetSessionInstance).not.toHaveBeenCalled();
+    // Trigger focus/visibility/re-render events that increment checkTrigger/targetKey:
+    // login form MUST remain stably open with zero additional silent refresh calls.
+    await act(async () => {
+      window.dispatchEvent(new Event("focus"));
+      rerender(
+        <RouteGuard>
+          <RealLoginMountAfterSuperseded />
+        </RouteGuard>,
+      );
+    });
+    expect(screen.getByTestId("login-form-after-superseded")).toBeInTheDocument();
+    expect(mockRefreshToken).toHaveBeenCalledTimes(2);
     expect(mockLogout).not.toHaveBeenCalled();
     expect(mockForceLogout).not.toHaveBeenCalled();
     expect(mockBroadcastLogout).not.toHaveBeenCalled();
     expect(localStorageMap.get("scr_auth_session_instance")).toBe("inst-sibling-pending");
     expect(localStorageMap.get(STORAGE_KEYS.APP_STORE)).toBe(siblingAppStorage);
+    coord.resetSessionRefreshCoordinator();
+  });
+
+  it("binds recovery Sign out to the recovery-entry session instance even after focus reconciles to a newer sibling", async () => {
+    const coord = await import("@core/auth/session-refresh-coordinator");
+    coord.resetSessionRefreshCoordinator();
+
+    mockPathname = "/crm/leads";
+    mockAppState.isAuthenticated = true;
+    mockAppState.user = { id: "user-1", username: "admin", tenantId: "tenant-1" };
+    mockHasToken.mockReturnValue(false);
+    mockAccessToken.mockReturnValue(null);
+    mockGetSessionInstance.mockReturnValue("1.inst-A");
+    mockReadOriginInstance.mockReturnValue("1.inst-A");
+    mockRefreshToken
+      .mockResolvedValueOnce({
+        kind: "err",
+        error: Object.assign(new Error("Upstream 503"), { status: 503 }),
+      })
+      .mockImplementationOnce(
+        () =>
+          new Promise(() => {
+            // Keep post-reconciliation refresh pending so only Sign-out's behavior is asserted.
+          }),
+      );
+
+    render(
+      <RouteGuard>
+        <div data-testid="protected-focus-recovery">Protected</div>
+      </RouteGuard>,
+    );
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+
+    // While recovery is open, a sibling writes 2.inst-B and focus reconciles activeSessionInstanceId
+    // to 2.inst-B. Clicking Sign out MUST still respect that recovery belonged to 1.inst-A and NOT
+    // revoke 2.inst-B.
+    mockReadOriginInstance.mockReturnValue("2.inst-B");
+    mockGetSessionInstance.mockReturnValue("2.inst-B");
+    fireEvent.click(screen.getByTestId("session-recovery-signout"));
+    await waitFor(() =>
+      expect(mockReconcileInstance).toHaveBeenCalledWith("2.inst-B", {
+        invalidateActiveFlights: true,
+      }),
+    );
+    expect(mockLogout).not.toHaveBeenCalled();
+    expect(mockForceLogout).not.toHaveBeenCalled();
+    expect(mockBroadcastLogout).not.toHaveBeenCalled();
     coord.resetSessionRefreshCoordinator();
   });
 });
