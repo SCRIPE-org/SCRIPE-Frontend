@@ -727,24 +727,49 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     const coord = await import("@core/auth/session-refresh-coordinator");
     coord.resetSessionRefreshCoordinator();
 
-    // 1. Adopted token leaves pendingPolicyVerification armed when MFA policy is incomplete:
-    //    RouteGuard keeps recovery open even though mockHasToken() is now true, without running principal-only restore.
-    mockRefreshToken.mockImplementationOnce(async () => {
-      mockHasToken.mockReturnValue(true);
-      coord.markAdoptedTokenPendingPolicyVerification("mock-jwt-token");
-      return {
-        kind: "err",
-        error: new TransientSessionRefreshError(
-          "Adopted cross-tab session lacks authoritative MFA enrollment policy",
-        ),
-      };
-    });
+    // Cached user + requireMfaEnrollment=false must NOT admit protected content when a policy-less
+    // TOKEN_REFRESHED installs a token while refresh/policy verification is still in flight OR when it fails.
+    mockAppState.user = { id: "user-1", username: "admin", tenantId: "tenant-1" };
+    mockAppState.requireMfaEnrollment = false;
+    mockHasToken.mockReturnValue(false);
+
+    let resolveInFlightPolicyCheck!: (v: unknown) => void;
+    mockRefreshToken.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveInFlightPolicyCheck = resolve;
+        }),
+    );
 
     render(
       <RouteGuard>
         <div data-testid="protected-policy-gated">Protected</div>
       </RouteGuard>,
     );
+    await waitFor(() => expect(resolveInFlightPolicyCheck).toBeTypeOf("function"));
+    expect(screen.getByTestId("loading-spinner")).toBeInTheDocument();
+    expect(screen.queryByTestId("protected-policy-gated")).not.toBeInTheDocument();
+
+    // Sibling broadcasts policy-less TOKEN_REFRESHED while /me policy check is STILL pending:
+    // token is now present, yet protected content remains blocked behind LoadingSpinner (never fails open).
+    await act(async () => {
+      mockHasToken.mockReturnValue(true);
+      mockOnTokenRefreshedRef.current?.("mock-jwt-token", undefined);
+    });
+    expect(screen.getByTestId("loading-spinner")).toBeInTheDocument();
+    expect(screen.queryByTestId("protected-policy-gated")).not.toBeInTheDocument();
+    expect(mockGetCurrentPrincipal).not.toHaveBeenCalled();
+
+    // 1. Policy check settles transiently while pendingPolicyVerification remains armed:
+    //    RouteGuard transitions straight to SessionRecoveryView without running principal-only restore.
+    await act(async () => {
+      resolveInFlightPolicyCheck({
+        kind: "err",
+        error: new TransientSessionRefreshError(
+          "Adopted cross-tab session lacks authoritative MFA enrollment policy",
+        ),
+      });
+    });
     await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
     expect(screen.queryByTestId("protected-policy-gated")).not.toBeInTheDocument();
     expect(mockGetCurrentPrincipal).not.toHaveBeenCalled();

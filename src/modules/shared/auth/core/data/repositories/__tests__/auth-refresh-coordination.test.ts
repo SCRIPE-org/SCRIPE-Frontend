@@ -925,6 +925,16 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(false);
     expect(secureTokenService.getAccessToken()).toBeNull();
 
+    // Immediate 0-arg transient failure followed synchronously by explicit clearTokens({ force: true }) wipes immediately.
+    resetSessionRefreshCoordinator();
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    storageMap.set(STORAGE_KEYS.APP_STORE, JSON.stringify({ state: { isAuthenticated: true } }));
+    const immediateForceRes = await transientRepo.refreshToken();
+    expect(immediateForceRes.kind).toBe("err");
+    transientRepo.clearTokens({ force: true });
+    expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(false);
+    expect(secureTokenService.getAccessToken()).toBeNull();
+
     // 12. Legacy base-revision TOKEN_REFRESHED omitting sessionPolicy fetches authoritative policy via getCurrentPrincipal().
     resetSessionRefreshCoordinator();
     useAppStore.setState({
