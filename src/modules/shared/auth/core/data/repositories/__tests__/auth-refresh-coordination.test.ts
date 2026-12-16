@@ -1768,45 +1768,68 @@ describe("AuthRepository & ApiService refresh coordination", () => {
         return null;
       });
       let adapterAttempts = 0;
+      let rejectHeldPendingFastPath!: (err: unknown) => void;
+      let heldPendingConfig: Record<string, unknown> | null = null;
+      const seenPendingHeaders: string[] = [];
       const instance = (api as unknown as { axiosInstance: AxiosInstance }).axiosInstance;
-      instance.defaults.adapter = make401Adapter(async (attempt) => {
-        adapterAttempts = attempt;
-        const cfg = { url: "/v1/protected-resource", headers: new AxiosHeaders() };
-        throw new AxiosError("Unauthorized", "ERR_BAD_REQUEST", cfg as never, undefined, {
+      instance.defaults.adapter = async (config) => {
+        adapterAttempts += 1;
+        seenPendingHeaders.push(String(config.headers?.Authorization ?? ""));
+        if (config.url === "/v1/pending-fast-path") {
+          heldPendingConfig = config as unknown as Record<string, unknown>;
+          return new Promise((_resolve, reject) => {
+            rejectHeldPendingFastPath = reject;
+          });
+        }
+        throw new AxiosError("Unauthorized", "ERR_BAD_REQUEST", config as never, undefined, {
           status: 401,
           statusText: "Unauthorized",
           headers: new AxiosHeaders(),
-          config: cfg as never,
+          config: config as never,
           data: {},
         });
-      });
+      };
+
+      // Dispatch a request carrying VALID_INITIAL_JWT and hold it at the adapter before token rotation.
+      const heldPendingReq = api.get("/v1/pending-fast-path");
+      await vi.waitFor(() => expect(rejectHeldPendingFastPath).toBeTypeOf("function"));
 
       await expect(api.get("/v1/protected-resource")).rejects.toMatchObject({
         isTransientAuthError: true,
       });
-      expect(adapterAttempts).toBe(1);
+      expect(adapterAttempts).toBe(2);
       expect(logoutSpy).not.toHaveBeenCalled();
       expect(secureTokenService.getAccessToken()).toBe(VALID_ROTATED_JWT);
       expect(hasPendingAdoptedPolicyVerification(VALID_ROTATED_JWT)).toBe(true);
 
-      // A subsequent stale-token 401 while VALID_ROTATED_JWT is still pending policy MUST NOT
-      // short-circuit replay via the immediate coordinated-token fast path either.
-      await expect(
-        api.get("/v1/protected-resource", {
-          headers: { Authorization: `Bearer ${VALID_INITIAL_JWT}` },
+      // Now reject the held VALID_INITIAL_JWT request with its real config while VALID_ROTATED_JWT
+      // is pending policy: the immediate fast-path MUST NOT replay with VALID_ROTATED_JWT.
+      rejectHeldPendingFastPath(
+        new AxiosError("Unauthorized", "ERR_BAD_REQUEST", heldPendingConfig as never, undefined, {
+          status: 401,
+          statusText: "Unauthorized",
+          headers: new AxiosHeaders(),
+          config: heldPendingConfig as never,
+          data: {},
         }),
-      ).rejects.toMatchObject({
+      );
+      await expect(heldPendingReq).rejects.toMatchObject({
         isTransientAuthError: true,
       });
       expect(adapterAttempts).toBe(2);
+      expect(seenPendingHeaders).toEqual([
+        `Bearer ${VALID_INITIAL_JWT}`,
+        `Bearer ${VALID_INITIAL_JWT}`,
+      ]);
       expect(logoutSpy).not.toHaveBeenCalled();
     } finally {
       mfaAbortSpy.mockRestore();
     }
 
     // 24. Verified sibling broadcast arriving while our refresh is in flight MUST still replay
-    //     queued requests even when the in-flight refresh subsequently fails transiently (`503`),
-    //     setting `lastOutcome = transient` after the broadcast had set `lastOutcome = ok`.
+    //     both the flight owner and queued 401 requests even when the in-flight refresh subsequently
+    //     fails transiently (`503`), setting `lastOutcome = transient` after `lastOutcome = ok`,
+    //     AND a held stale-token request replays immediately on Branch 1 without refreshing again.
     for (const throwFromRefreshHandler of [false, true]) {
       resetSessionRefreshCoordinator();
       storageMap.clear();
@@ -1828,6 +1851,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       secureTokenService.setAccessToken(VALID_INITIAL_JWT);
 
       let rejectInFlightRefresh!: (err: unknown) => void;
+      let refreshHandlerCalls = 0;
       const inFlightRefreshRepo = new AuthRepository(
         makeAuthService(
           vi.fn(
@@ -1842,6 +1866,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       const logoutSpy = vi.fn();
       api.setLogoutHandler(logoutSpy);
       api.setRefreshHandler(async () => {
+        refreshHandlerCalls += 1;
         const res = await inFlightRefreshRepo.refreshToken();
         if (res.kind === "ok") return secureTokenService.getAccessToken();
         inFlightRefreshRepo.clearTokens();
@@ -1851,14 +1876,25 @@ describe("AuthRepository & ApiService refresh coordination", () => {
         return null;
       });
 
-      const seenAuthHeaders: string[] = [];
+      const seenRequests: Array<{ url: string; auth: string }> = [];
+      let rejectHeldFastPath!: (err: unknown) => void;
+      let heldFastPathConfig: Record<string, unknown> | null = null;
+      let heldFastPathDispatched = false;
       const instance = (api as unknown as { axiosInstance: AxiosInstance }).axiosInstance;
       instance.defaults.adapter = async (config) => {
         const authHeader = String(config.headers?.Authorization ?? "");
-        seenAuthHeaders.push(authHeader);
+        const url = String(config.url ?? "");
+        seenRequests.push({ url, auth: authHeader });
+        if (url === "/v1/fast-path-held" && !heldFastPathDispatched) {
+          heldFastPathDispatched = true;
+          heldFastPathConfig = config as unknown as Record<string, unknown>;
+          return new Promise((_resolve, reject) => {
+            rejectHeldFastPath = reject;
+          });
+        }
         if (authHeader === `Bearer ${tokenB}`) {
           return {
-            data: { ok: true },
+            data: { ok: true, url },
             status: 200,
             statusText: "OK",
             headers: new AxiosHeaders(),
@@ -1874,8 +1910,20 @@ describe("AuthRepository & ApiService refresh coordination", () => {
         });
       };
 
+      // Hold a request dispatched with VALID_INITIAL_JWT so we can prove the Branch 1 fast-path
+      // genuinely replays a stale-bearer 401 with verified tokenB without invoking refreshHandler.
+      const heldFastPathPromise = api.get("/v1/fast-path-held");
+      await vi.waitFor(() => expect(rejectHeldFastPath).toBeTypeOf("function"));
+
       const reqPromise = api.get("/v1/protected-resource");
       await vi.waitFor(() => expect(rejectInFlightRefresh).toBeTypeOf("function"));
+
+      // Queue a second 401 onto the active refresh flight before settling.
+      const queuedReqPromise = api.get("/v1/protected-resource-2");
+      await vi.waitFor(() =>
+        expect(seenRequests.some((r) => r.url === "/v1/protected-resource-2")).toBe(true),
+      );
+      expect(refreshHandlerCalls).toBe(1);
 
       // Sibling broadcasts verified tokenB (commits policy, sets lastOutcome = ok) before our
       // in-flight refresh rejects with 503 (overwriting lastOutcome = transient).
@@ -1887,24 +1935,36 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       });
       rejectInFlightRefresh(Object.assign(new Error("Upstream 503"), { status: 503 }));
 
-      const response = await reqPromise;
-      expect(response).toEqual({ ok: true });
+      const [response1, response2] = await Promise.all([reqPromise, queuedReqPromise]);
+      expect(response1).toEqual({ ok: true, url: "/v1/protected-resource" });
+      expect(response2).toEqual({ ok: true, url: "/v1/protected-resource-2" });
       expect(isLastRefreshFailureTransient()).toBe(true);
       expect(hasPendingAdoptedPolicyVerification(tokenB)).toBe(false);
-      expect(seenAuthHeaders).toEqual([`Bearer ${VALID_INITIAL_JWT}`, `Bearer ${tokenB}`]);
+      expect(refreshHandlerCalls).toBe(1);
       expect(logoutSpy).not.toHaveBeenCalled();
 
-      // Immediate fast-path replay also succeeds with verified tokenB while transient flag is set.
-      const fastPathResponse = await api.get("/v1/protected-resource", {
-        headers: { Authorization: `Bearer ${VALID_INITIAL_JWT}` },
-      });
-      expect(fastPathResponse).toEqual({ ok: true });
-      expect(seenAuthHeaders[seenAuthHeaders.length - 1]).toBe(`Bearer ${tokenB}`);
+      // Now reject the held VALID_INITIAL_JWT request with its real config: Branch 1 fast-path
+      // replays ONCE with verified tokenB without calling refreshHandler again.
+      rejectHeldFastPath(
+        new AxiosError("Unauthorized", "ERR_BAD_REQUEST", heldFastPathConfig as never, undefined, {
+          status: 401,
+          statusText: "Unauthorized",
+          headers: new AxiosHeaders(),
+          config: heldFastPathConfig as never,
+          data: {},
+        }),
+      );
+      const fastPathResponse = await heldFastPathPromise;
+      expect(fastPathResponse).toEqual({ ok: true, url: "/v1/fast-path-held" });
+      expect(refreshHandlerCalls).toBe(1);
+      expect(seenRequests.filter((r) => r.url === "/v1/fast-path-held").map((r) => r.auth)).toEqual(
+        [`Bearer ${VALID_INITIAL_JWT}`, `Bearer ${tokenB}`],
+      );
     }
 
     // 25. Policy-less sibling broadcast arriving while ApiService owns an in-flight refresh
     //     (with `pendingWakeups.size === 0` and idle RouteGuard) MUST still arm the pending-policy
-    //     gate and NEVER replay queued requests on either `null` or rejection fallbacks (nor fast-path).
+    //     gate and NEVER replay either the owner or queued 401 requests on `null` or rejection fallbacks.
     for (const throwFromRefreshHandler of [false, true]) {
       resetSessionRefreshCoordinator();
       storageMap.clear();
@@ -1926,6 +1986,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       secureTokenService.setAccessToken(VALID_INITIAL_JWT);
 
       let rejectPolicyLessFlight!: (err: unknown) => void;
+      let policyLessRefreshCalls = 0;
       const policyLessRepo = new AuthRepository(
         makeAuthService(
           vi.fn(
@@ -1940,6 +2001,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       const logoutSpy = vi.fn();
       api.setLogoutHandler(logoutSpy);
       api.setRefreshHandler(async () => {
+        policyLessRefreshCalls += 1;
         const res = await policyLessRepo.refreshToken();
         if (res.kind === "ok") return secureTokenService.getAccessToken();
         policyLessRepo.clearTokens();
@@ -1949,10 +2011,13 @@ describe("AuthRepository & ApiService refresh coordination", () => {
         return null;
       });
 
-      const seenAuthHeaders: string[] = [];
+      const seenRequests: Array<{ url: string; auth: string }> = [];
       const instance = (api as unknown as { axiosInstance: AxiosInstance }).axiosInstance;
       instance.defaults.adapter = async (config) => {
-        seenAuthHeaders.push(String(config.headers?.Authorization ?? ""));
+        seenRequests.push({
+          url: String(config.url ?? ""),
+          auth: String(config.headers?.Authorization ?? ""),
+        });
         throw new AxiosError("Unauthorized", "ERR_BAD_REQUEST", config as never, undefined, {
           status: 401,
           statusText: "Unauthorized",
@@ -1965,6 +2030,13 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       const reqPromise = api.get("/v1/protected-resource");
       await vi.waitFor(() => expect(rejectPolicyLessFlight).toBeTypeOf("function"));
 
+      // Queue a second 401 onto the same blocked refresh flight.
+      const queuedReqPromise = api.get("/v1/protected-resource-2");
+      await vi.waitFor(() =>
+        expect(seenRequests.some((r) => r.url === "/v1/protected-resource-2")).toBe(true),
+      );
+      expect(policyLessRefreshCalls).toBe(1);
+
       // Policy-less legacy sibling broadcast arrives while executeRefresh is in flight (pendingWakeups empty).
       (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
         type: "TOKEN_REFRESHED",
@@ -1975,7 +2047,11 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       rejectPolicyLessFlight(Object.assign(new Error("Upstream 503"), { status: 503 }));
 
       await expect(reqPromise).rejects.toMatchObject({ isTransientAuthError: true });
-      expect(seenAuthHeaders).toEqual([`Bearer ${VALID_INITIAL_JWT}`]);
+      await expect(queuedReqPromise).rejects.toMatchObject({ isTransientAuthError: true });
+      expect(seenRequests).toEqual([
+        { url: "/v1/protected-resource", auth: `Bearer ${VALID_INITIAL_JWT}` },
+        { url: "/v1/protected-resource-2", auth: `Bearer ${VALID_INITIAL_JWT}` },
+      ]);
       expect(hasPendingAdoptedPolicyVerification(tokenB)).toBe(true);
       expect(secureTokenService.getAccessToken()).toBe(tokenB);
       expect(logoutSpy).not.toHaveBeenCalled();

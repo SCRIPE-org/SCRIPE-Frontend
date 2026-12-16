@@ -53,7 +53,7 @@ const {
     mockPush: vi.fn(),
     mockReplace: vi.fn(),
     mockHasToken: vi.fn(() => false),
-    mockAccessToken: vi.fn(() => "mock-jwt-token"),
+    mockAccessToken: vi.fn<() => string | null>(() => "mock-jwt-token"),
     mockRefreshToken: vi.fn(),
     mockGetCurrentPrincipal: vi.fn(),
     mockLogout: vi.fn().mockResolvedValue(undefined),
@@ -200,6 +200,8 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mockRefreshToken.mockReset();
+    mockGetCurrentPrincipal.mockReset();
     localStorageMap = new Map<string, string>();
     vi.spyOn(window.localStorage, "getItem").mockImplementation((key: string) =>
       localStorageMap.has(key) ? localStorageMap.get(key)! : null,
@@ -1477,6 +1479,34 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     expect(screen.queryByTestId("protected-tenant-transition")).not.toBeInTheDocument();
     expect(mockForceLogout).not.toHaveBeenCalled();
     expect(coord.hasPendingAdoptedPolicyVerification("tok-null-to-tenant")).toBe(true);
+    coord.resetSessionRefreshCoordinator();
+  });
+
+  it("bounds repeated unchanged SESSION_SUPERSEDED refreshes into SessionRecoveryView without clearing sibling session", async () => {
+    const coord = await import("@core/auth/session-refresh-coordinator");
+    coord.resetSessionRefreshCoordinator();
+
+    mockPathname = "/crm/leads";
+    mockAppState.isAuthenticated = true;
+    mockAppState.user = { id: "user-1", username: "admin", tenantId: "tenant-1" };
+    mockHasToken.mockReturnValue(false);
+    mockAccessToken.mockReturnValue(null);
+    mockRefreshToken.mockResolvedValue({
+      kind: "err",
+      error: coord.createSessionSupersededError(),
+    });
+
+    render(
+      <RouteGuard>
+        <div data-testid="protected-superseded-loop">Blocked</div>
+      </RouteGuard>,
+    );
+
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+    expect(screen.queryByTestId("protected-superseded-loop")).not.toBeInTheDocument();
+    expect(mockRefreshToken).toHaveBeenCalledTimes(2);
+    expect(mockForceLogout).not.toHaveBeenCalled();
+    expect(mockQueryClear).not.toHaveBeenCalled();
     coord.resetSessionRefreshCoordinator();
   });
 });
