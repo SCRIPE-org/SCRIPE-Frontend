@@ -14,3 +14,9 @@
 # Synthetic unit-test PAT fixture touched during oxfmt baseline in commit 8a88b89ff
 8a88b89ff762917b919d419cb8010ddf26c4532e:src/modules/shared/profile/core/src/presentation/__tests__/PatStudioBilingualAndDetail.test.tsx:scripe-personal-access-token:171
 2538d194c0ae644bdbf8b84bf0f4c9cc3f6eec96:.gitleaksignore:scripe-personal-access-token:14
+
+# Synthetic unit-test fixture ("...fresh") replaced with dynamic token builder in follow-up commit
+c6199d724cdc8ec149c48b12085dbc596d83ee8c:src/modules/shared/auth/core/data/repositories/__tests__/auth-refresh-coordination.test.ts:generic-api-key:360
+
+# Synthetic unit-test JWT fixture ("...sigB") replaced with dynamic builder in follow-up commit
+01a581827c6d9c3909bafb7b42ef99d3ffaa8a05:src/core/auth/__tests__/session-refresh-coordinator.test.ts:generic-api-key:740

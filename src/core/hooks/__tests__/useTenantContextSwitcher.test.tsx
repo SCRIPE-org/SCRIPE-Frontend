@@ -48,9 +48,13 @@ vi.mock("@core/services/api-factory", () => ({
   broadcastTenantContext: (tenantId: string | null) => mockBroadcastTenantContext(tenantId),
 }));
 
-vi.mock("@modules/auth/core/data/utils/auth-storage-cleanup", () => ({
-  clearNavigationCaches: () => mockClearNavigationCaches(),
-}));
+vi.mock("@core/navigation", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@core/navigation")>();
+  return {
+    ...actual,
+    clearNavigationCaches: () => mockClearNavigationCaches(),
+  };
+});
 
 function createWrapper(queryClient: QueryClient) {
   return function Wrapper({ children }: { children: React.ReactNode }) {

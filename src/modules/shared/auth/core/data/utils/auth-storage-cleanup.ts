@@ -25,20 +25,14 @@ import { useSudoStore } from "@core/store/useSudoStore";
 import { usePatOneTimeSecretStore } from "@core/store/usePatOneTimeSecretStore";
 import { clearAllDataExchangeCaches } from "@core/data-exchange/data/repositories/DataExchangeRepository";
 import { useDataExchangeJobsStore } from "@core/data-exchange/presentation/store/useDataExchangeJobsStore";
+import { clearNavigationCaches } from "@core/navigation/utils/navigation-storage-cleanup";
 
 /**
  * Purge the navigation store and its localStorage cache.
  * In v2 this is just one key — the Zustand persist entry.
  * The store's internal reset() call handles clearing the in-memory state.
  */
-export function clearNavigationCaches(): void {
-  if (typeof window === "undefined") return;
-
-  // v2: only one key — the versioned Zustand persist entry
-  localStorage.removeItem(STORAGE_KEYS.NAV_STORE);
-
-  appLogger.debug("[auth-storage-cleanup] Navigation store cache cleared");
-}
+export { clearNavigationCaches };
 
 /**
  * Clear all authentication data from localStorage / sessionStorage.

@@ -3,7 +3,7 @@ export {
   useReportExport,
   type UseReportExportOptions,
   type UseReportExportReturn,
-} from "./useReportExport";
+} from "@core/reporting";
 export {
   REPORT_ENDPOINTS,
   type CanonicalReportFormat,

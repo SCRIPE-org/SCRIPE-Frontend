@@ -56,8 +56,11 @@ const RecentChangesSection = dynamic(
     import("../components/RecentChangesSection").then((m) => ({ default: m.RecentChangesSection })),
   { ssr: false },
 );
-const ReportExportDialog = dynamic(
-  () => import("@core/ui/report-export-dialog").then((m) => ({ default: m.ReportExportDialog })),
+const MonitoringExportDialog = dynamic(
+  () =>
+    import("@modules/monitoring/core").then((m) => ({
+      default: m.MonitoringExportDialog,
+    })),
   { ssr: false },
 );
 
@@ -256,7 +259,7 @@ export function DashboardView() {
       </Tabs>
 
       {/* Export Dialog */}
-      <ReportExportDialog
+      <MonitoringExportDialog
         open={exportOpen}
         onClose={() => setExportOpen(false)}
         endpoint={vm.exportEndpoint}

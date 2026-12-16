@@ -10,8 +10,11 @@ import type { IApiService } from "@core/interfaces/api.interface";
 import type { IPublicApiService } from "@core/interfaces/public-api.interface";
 import type { INavigationRepository } from "@core/navigation";
 
-// Auth DI
-import { getAuthContainer } from "@modules/auth/di";
+// Auth DI (inverted via @core/services/auth-container-registry to avoid FE-039 static module import)
+import {
+  getRegisteredAuthServices,
+  type CoreAuthServices,
+} from "@core/services/auth-container-registry";
 import type { IAuthRepository } from "@modules/auth/core/domain/interfaces/IAuthRepository";
 import type { IAuthService } from "@modules/auth/core/domain/interfaces/IAuthService";
 import type {
@@ -20,6 +23,76 @@ import type {
   ISsoRepository,
   ITenantResolutionRepository,
 } from "@modules/auth/core/domain/interfaces";
+
+let deferredAuthServicesPromise: Promise<CoreAuthServices> | null = null;
+
+function loadAuthServicesAsync(): Promise<CoreAuthServices> {
+  if (!deferredAuthServicesPromise) {
+    deferredAuthServicesPromise = import("@modules/auth/di")
+      .then((m) => m.getAuthContainer())
+      .catch((err: unknown) => {
+        deferredAuthServicesPromise = null;
+        throw err;
+      });
+  }
+  return deferredAuthServicesPromise;
+}
+
+const SYNC_FALSE_AUTH_METHODS = new Set<PropertyKey>(["hasToken", "isAuthenticated"]);
+const SYNC_VOID_AUTH_METHODS = new Set<PropertyKey>([
+  "clearTokens",
+  "clearSessionOnLoginMount",
+  "clearNavigationCaches",
+]);
+
+function createDeferredAuthProxy<T extends object>(key: keyof CoreAuthServices): T {
+  return new Proxy({} as T, {
+    get(_target, prop) {
+      if (typeof prop === "symbol" || prop === "then" || prop === "catch" || prop === "finally") {
+        return undefined;
+      }
+
+      const registered = getRegisteredAuthServices();
+      if (registered) {
+        const service = registered[key] as unknown as Record<PropertyKey, unknown>;
+        const value = service[prop];
+        return typeof value === "function" ? value.bind(service) : value;
+      }
+
+      if (key === "authRepository") {
+        if (SYNC_FALSE_AUTH_METHODS.has(prop)) {
+          return () => false;
+        }
+        if (SYNC_VOID_AUTH_METHODS.has(prop)) {
+          return () => undefined;
+        }
+      }
+
+      return (...args: unknown[]) =>
+        loadAuthServicesAsync().then((loaded) => {
+          const service = loaded[key] as unknown as Record<
+            PropertyKey,
+            (...methodArgs: unknown[]) => unknown
+          >;
+          return service[prop](...args);
+        });
+    },
+  });
+}
+
+function getAuthContainer(): CoreAuthServices {
+  const registered = getRegisteredAuthServices();
+  if (registered) return registered;
+  void loadAuthServicesAsync().catch(() => undefined);
+  return {
+    authService: createDeferredAuthProxy("authService"),
+    authRepository: createDeferredAuthProxy("authRepository"),
+    tenantResolutionRepository: createDeferredAuthProxy("tenantResolutionRepository"),
+    ssoRepository: createDeferredAuthProxy("ssoRepository"),
+    passwordResetRepository: createDeferredAuthProxy("passwordResetRepository"),
+    accountSetupRepository: createDeferredAuthProxy("accountSetupRepository"),
+  };
+}
 
 /**
  * Services Interface

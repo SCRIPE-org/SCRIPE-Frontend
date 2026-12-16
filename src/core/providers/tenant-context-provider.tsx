@@ -27,7 +27,7 @@ import {
   syncCurrentSessionAuthorization,
 } from "@core/hooks/use-authorization-sync";
 import { appLogger } from "../common/logger";
-import { clearNavigationCaches } from "@modules/auth/core/data/utils/auth-storage-cleanup";
+import { clearNavigationCaches } from "@core/navigation";
 
 const TENANT_BREADCRUMBS_STORAGE_KEY = "scr_tenant_breadcrumbs";
 const EMPTY_BREADCRUMBS: TenantBreadcrumb[] = [];

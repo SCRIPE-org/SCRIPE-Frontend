@@ -90,3 +90,4 @@ export {
   type BuildSearchIndexInput,
   type SearchableItem,
 } from "./search";
+export { clearNavigationCaches } from "./utils/navigation-storage-cleanup";

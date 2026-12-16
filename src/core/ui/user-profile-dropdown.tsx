@@ -48,7 +48,7 @@ import {
 import { ChevronDown, Settings, User, LogOut } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useAppStore } from "@core/store/useAppStore";
-import { useAuthLogout } from "@modules/auth/core/src/presentation/viewmodels/useAuthLogout";
+import { useCoreLogout } from "@core/hooks/use-auth-bridge";
 import { useI18n } from "@core/providers/i18n-provider";
 import { cn } from "@core/common/utils";
 import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
@@ -98,7 +98,7 @@ export function UserProfileDropdown({
   align = "end",
 }: UserProfileDropdownProps) {
   const user = useAppStore((state) => state.user);
-  const { logout } = useAuthLogout();
+  const { logout } = useCoreLogout();
   const { t } = useI18n();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
