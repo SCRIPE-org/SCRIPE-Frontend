@@ -1803,5 +1803,103 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     } finally {
       mfaAbortSpy.mockRestore();
     }
+
+    // 24. Verified sibling broadcast arriving while our refresh is in flight MUST still replay
+    //     queued requests even when the in-flight refresh subsequently fails transiently (`503`),
+    //     setting `lastOutcome = transient` after the broadcast had set `lastOutcome = ok`.
+    for (const throwFromRefreshHandler of [false, true]) {
+      resetSessionRefreshCoordinator();
+      storageMap.clear();
+      storageMap.set(
+        STORAGE_KEYS.APP_STORE,
+        JSON.stringify({
+          state: {
+            isAuthenticated: true,
+            user: { id: "u-1", tenantId: "t-1", username: "admin" },
+          },
+        }),
+      );
+      useAppStore.setState({
+        isAuthenticated: true,
+        user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+        mustChangePassword: false,
+        requireMfaEnrollment: false,
+      });
+      secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+
+      let rejectInFlightRefresh!: (err: unknown) => void;
+      const inFlightRefreshRepo = new AuthRepository(
+        makeAuthService(
+          vi.fn(
+            () =>
+              new Promise((_resolve, reject) => {
+                rejectInFlightRefresh = reject;
+              }),
+          ),
+        ),
+      );
+      const api = new ApiService("/api");
+      const logoutSpy = vi.fn();
+      api.setLogoutHandler(logoutSpy);
+      api.setRefreshHandler(async () => {
+        const res = await inFlightRefreshRepo.refreshToken();
+        if (res.kind === "ok") return secureTokenService.getAccessToken();
+        inFlightRefreshRepo.clearTokens();
+        if (throwFromRefreshHandler) {
+          throw res.error;
+        }
+        return null;
+      });
+
+      const seenAuthHeaders: string[] = [];
+      const instance = (api as unknown as { axiosInstance: AxiosInstance }).axiosInstance;
+      instance.defaults.adapter = async (config) => {
+        const authHeader = String(config.headers?.Authorization ?? "");
+        seenAuthHeaders.push(authHeader);
+        if (authHeader === `Bearer ${tokenB}`) {
+          return {
+            data: { ok: true },
+            status: 200,
+            statusText: "OK",
+            headers: new AxiosHeaders(),
+            config,
+          };
+        }
+        throw new AxiosError("Unauthorized", "ERR_BAD_REQUEST", config as never, undefined, {
+          status: 401,
+          statusText: "Unauthorized",
+          headers: new AxiosHeaders(),
+          config: config as never,
+          data: {},
+        });
+      };
+
+      const reqPromise = api.get("/v1/protected-resource");
+      await vi.waitFor(() => expect(rejectInFlightRefresh).toBeTypeOf("function"));
+
+      // Sibling broadcasts verified tokenB (commits policy, sets lastOutcome = ok) before our
+      // in-flight refresh rejects with 503 (overwriting lastOutcome = transient).
+      (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
+        type: "TOKEN_REFRESHED",
+        accessToken: tokenB,
+        sessionPolicy: { requireMfaEnrollment: false, mustChangePassword: false },
+        scope: { tenantId: "t-1", principalUsername: "admin" },
+      });
+      rejectInFlightRefresh(Object.assign(new Error("Upstream 503"), { status: 503 }));
+
+      const response = await reqPromise;
+      expect(response).toEqual({ ok: true });
+      expect(isLastRefreshFailureTransient()).toBe(true);
+      expect(hasPendingAdoptedPolicyVerification(tokenB)).toBe(false);
+      expect(seenAuthHeaders).toEqual([`Bearer ${VALID_INITIAL_JWT}`, `Bearer ${tokenB}`]);
+      expect(logoutSpy).not.toHaveBeenCalled();
+
+      // Immediate fast-path replay also succeeds with verified tokenB while transient flag is set.
+      const fastPathResponse = await api.get("/v1/protected-resource", {
+        headers: { Authorization: `Bearer ${VALID_INITIAL_JWT}` },
+      });
+      expect(fastPathResponse).toEqual({ ok: true });
+      expect(seenAuthHeaders[seenAuthHeaders.length - 1]).toBe(`Bearer ${tokenB}`);
+    }
   });
 });
