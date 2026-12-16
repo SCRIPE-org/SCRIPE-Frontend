@@ -10,6 +10,7 @@ import {
   hasPendingAdoptedPolicyVerification,
   isLastRefreshFailureTransient,
   isSupersededAuthFlightError,
+  markAdoptedTokenPendingPolicyVerification,
   resetSessionRefreshCoordinator,
 } from "@core/auth/session-refresh-coordinator";
 import { authBroadcast } from "@core/common/broadcast-auth";
@@ -1327,5 +1328,77 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     }
     expect(useAppStore.getState().requireMfaEnrollment).toBe(true);
     expect(useAppStore.getState().mustChangePassword).toBe(true);
+
+    // 18. Network refresh applies authoritative policy onto useAppStore BEFORE clearing pending policy gate
+    //     (so AuthRefreshProvider/DI callers never discard requireMfaEnrollment), and clearing token A never clears newer token B.
+    resetSessionRefreshCoordinator();
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    markAdoptedTokenPendingPolicyVerification(VALID_INITIAL_JWT);
+    useAppStore.setState({
+      isAuthenticated: true,
+      requireMfaEnrollment: false,
+      mustChangePassword: false,
+      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+    });
+    const networkPolicyRepo = new AuthRepository(
+      makeAuthService(
+        vi.fn().mockResolvedValue(
+          LoginResponseModel.fromJson({
+            success: true,
+            accessToken: VALID_ROTATED_JWT,
+            requireMfaEnrollment: true,
+            mustChangePassword: true,
+            defaultRedirectPath: "/account/security",
+          }),
+        ),
+      ),
+    );
+    const networkRes = await networkPolicyRepo.refreshToken({ skipAdapterCleanupMarker: true });
+    expect(networkRes.kind).toBe("ok");
+    expect(useAppStore.getState().requireMfaEnrollment).toBe(true);
+    expect(useAppStore.getState().mustChangePassword).toBe(true);
+    expect(hasPendingAdoptedPolicyVerification(VALID_ROTATED_JWT)).toBe(false);
+    expect(hasPendingAdoptedPolicyVerification(VALID_INITIAL_JWT)).toBe(false);
+
+    // Token-bound clearing preserves a newer token B's pending marker when verification for token A completes.
+    resetSessionRefreshCoordinator();
+    const tokenA = makeSyntheticTestJwt("eyJzdWIiOiJ1LTEiLCJleHAiOjQxMDI0NDQ4MTF9", "sigA");
+    const tokenB = makeSyntheticTestJwt("eyJzdWIiOiJ1LTEiLCJleHAiOjQxMDI0NDQ4MjJ9", "sigB");
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    storageMap.set(
+      "scr_auth_refresh_lease",
+      JSON.stringify({ owner: "legacy-tab", expiresAt: Date.now() + 5_000 }),
+    );
+    let resolvePrincipalA!: (val: unknown) => void;
+    const racingRepo = new AuthRepository({
+      refreshToken: vi.fn(),
+      getCurrentPrincipal: vi.fn(
+        () =>
+          new Promise((resolve) => {
+            resolvePrincipalA = resolve;
+          }),
+      ),
+    } as unknown as IAuthService);
+    const racingPromiseA = racingRepo.refreshToken({ skipAdapterCleanupMarker: true });
+    setTimeout(() => {
+      storageMap.delete("scr_auth_refresh_lease");
+      (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
+        type: "TOKEN_REFRESHED",
+        accessToken: tokenA,
+        scope: { tenantId: "t-1", principalUsername: "admin" },
+      });
+    }, 10);
+    await vi.waitFor(() => expect(resolvePrincipalA).toBeTypeOf("function"));
+    // Newer sibling broadcast installs tokenB with no sessionPolicy while tokenA's /me check is still in flight.
+    secureTokenService.setAccessToken(tokenB);
+    markAdoptedTokenPendingPolicyVerification(tokenB);
+    resolvePrincipalA({
+      id: "u-1",
+      username: "admin",
+      isTwoFactorEnabled: true,
+      mustChangePassword: false,
+    });
+    await racingPromiseA;
+    expect(hasPendingAdoptedPolicyVerification(tokenB)).toBe(true);
   });
 });

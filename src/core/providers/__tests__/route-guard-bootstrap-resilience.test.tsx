@@ -7,6 +7,7 @@ import { TransientSessionRefreshError } from "@core/auth/auth-failure-classifier
 const {
   mockPush,
   mockHasToken,
+  mockAccessToken,
   mockRefreshToken,
   mockGetCurrentPrincipal,
   mockLogout,
@@ -50,6 +51,7 @@ const {
   return {
     mockPush: vi.fn(),
     mockHasToken: vi.fn(() => false),
+    mockAccessToken: vi.fn(() => "mock-jwt-token"),
     mockRefreshToken: vi.fn(),
     mockGetCurrentPrincipal: vi.fn(),
     mockLogout: vi.fn().mockResolvedValue(undefined),
@@ -86,7 +88,7 @@ vi.mock("@core/common/secure-token-service", () => ({
     hasToken: () => mockHasToken(),
     hasAccessToken: () => mockHasToken(),
     isTokenExpired: () => false,
-    getAccessToken: () => (mockHasToken() ? "mock-jwt-token" : null),
+    getAccessToken: () => (mockHasToken() ? mockAccessToken() : null),
     setAccessToken: () => {},
     clearTokens: () => {},
     subscribe: () => () => {},
@@ -191,6 +193,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     sessionStorage.clear();
     mockPathname = "/crm/leads";
     mockHasToken.mockReturnValue(false);
+    mockAccessToken.mockReturnValue("mock-jwt-token");
     mockReadOriginInstance.mockReturnValue(null);
     mockGetSessionInstance.mockReturnValue(null);
     mockReconcileInstance.mockReturnValue(true);
@@ -909,6 +912,135 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     await waitFor(() => expect(screen.getByTestId("login-page-child")).toBeInTheDocument());
     expect(mockClearSessionOnLoginMount).toHaveBeenCalledTimes(1);
 
+    coord.resetSessionRefreshCoordinator();
+  });
+
+  it("preserves newer token B's policy gate when verification A finishes late, and routes unauthenticated policy-pending tabs via refresh instead of looping async_restore_principal", async () => {
+    const coord = await import("@core/auth/session-refresh-coordinator");
+    coord.resetSessionRefreshCoordinator();
+
+    // 1. Token B arrives mid-flight while token A's verification is resolving ok:
+    //    token A completion MUST NOT clear token B's pending marker or call getCurrentPrincipal prematurely.
+    mockHasToken.mockReturnValue(true);
+    mockAccessToken.mockReturnValue("tok-A");
+    coord.markAdoptedTokenPendingPolicyVerification("tok-A");
+
+    let resolveTokenA!: (v: unknown) => void;
+    let resolveTokenB!: (v: unknown) => void;
+    mockRefreshToken
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveTokenA = resolve;
+          }),
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveTokenB = resolve;
+          }),
+      );
+
+    render(
+      <RouteGuard>
+        <div data-testid="protected-raced-policy">Protected</div>
+      </RouteGuard>,
+    );
+    await waitFor(() => expect(resolveTokenA).toBeTypeOf("function"));
+
+    await act(async () => {
+      mockAccessToken.mockReturnValue("tok-B");
+      mockOnTokenRefreshedRef.current?.("tok-B", undefined);
+    });
+    expect(coord.hasPendingAdoptedPolicyVerification("tok-B")).toBe(true);
+
+    // Token A resolves ok after Token B took over: Token B stays gated and triggers a dedicated check.
+    await act(async () => {
+      resolveTokenA({
+        kind: "ok",
+        value: { accessToken: "tok-A", mustChangePassword: false, requireMfaEnrollment: false },
+      });
+    });
+    await waitFor(() => expect(resolveTokenB).toBeTypeOf("function"));
+    expect(coord.hasPendingAdoptedPolicyVerification("tok-B")).toBe(true);
+    expect(mockGetCurrentPrincipal).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("protected-raced-policy")).not.toBeInTheDocument();
+
+    mockGetCurrentPrincipal.mockResolvedValueOnce({
+      id: "user-1",
+      username: "admin",
+      tenantId: "tenant-1",
+    });
+    await act(async () => {
+      resolveTokenB({
+        kind: "ok",
+        value: { accessToken: "tok-B", mustChangePassword: false, requireMfaEnrollment: false },
+      });
+    });
+    await waitFor(() => expect(screen.getByTestId("protected-raced-policy")).toBeInTheDocument());
+    expect(coord.hasPendingAdoptedPolicyVerification("tok-B")).toBe(false);
+    expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(1);
+    coord.resetSessionRefreshCoordinator();
+  });
+
+  it("routes unauthenticated token-bearing tab via policy verification (not looping async_restore_principal) on legacy TOKEN_REFRESHED during recovery", async () => {
+    const coord = await import("@core/auth/session-refresh-coordinator");
+    coord.resetSessionRefreshCoordinator();
+
+    mockAppState.isAuthenticated = false;
+    mockAppState.user = null;
+    mockHasToken.mockReturnValue(true);
+    mockAccessToken.mockReturnValue("tok-legacy-unauth");
+    mockGetCurrentPrincipal.mockRejectedValueOnce(
+      Object.assign(new Error("Upstream 503"), { status: 503 }),
+    );
+
+    render(
+      <RouteGuard>
+        <div data-testid="protected-unauth-recovery">Recovered</div>
+      </RouteGuard>,
+    );
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+    expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(1);
+
+    // Policy-less sibling TOKEN_REFRESHED marks token pending and triggers policy verification (NOT principal-restore loop).
+    mockRefreshToken.mockResolvedValueOnce({
+      kind: "err",
+      error: new TransientSessionRefreshError("Still rate limited", { status: 429 }),
+    });
+    await act(async () => {
+      mockOnTokenRefreshedRef.current?.("tok-legacy-unauth", undefined);
+    });
+    await waitFor(() => expect(mockRefreshToken).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+    // Crucially getCurrentPrincipal did NOT loop after the initial 503.
+    expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(1);
+
+    // Clicking Retry resolves policy verification cleanly and restores the principal once.
+    mockRefreshToken.mockImplementationOnce(async () => {
+      coord.clearAdoptedTokenPendingPolicyVerification("tok-legacy-unauth");
+      return {
+        kind: "ok",
+        value: {
+          accessToken: "tok-legacy-unauth",
+          mustChangePassword: false,
+          requireMfaEnrollment: false,
+          defaultRedirectPath: "/crm/leads",
+        },
+      };
+    });
+    mockGetCurrentPrincipal.mockResolvedValueOnce({
+      id: "user-1",
+      username: "admin",
+      tenantId: "tenant-1",
+    });
+
+    fireEvent.click(screen.getByTestId("session-recovery-retry"));
+    await waitFor(() =>
+      expect(screen.getByTestId("protected-unauth-recovery")).toBeInTheDocument(),
+    );
+    expect(mockRefreshToken).toHaveBeenCalledTimes(2);
+    expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(2);
     coord.resetSessionRefreshCoordinator();
   });
 });
