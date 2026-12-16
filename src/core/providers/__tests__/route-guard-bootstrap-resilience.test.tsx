@@ -10,6 +10,7 @@ const {
   mockRefreshToken,
   mockGetCurrentPrincipal,
   mockLogout,
+  mockClearSessionOnLoginMount,
   mockForceLogout,
   mockBroadcastLogout,
   mockSyncInstance,
@@ -52,6 +53,7 @@ const {
     mockRefreshToken: vi.fn(),
     mockGetCurrentPrincipal: vi.fn(),
     mockLogout: vi.fn().mockResolvedValue(undefined),
+    mockClearSessionOnLoginMount: vi.fn(),
     mockForceLogout: forceLogout,
     mockBroadcastLogout: vi.fn(),
     mockSyncInstance: vi.fn(),
@@ -120,8 +122,15 @@ vi.mock("@core/providers/service-provider", () => ({
       refreshToken: mockRefreshToken,
       getCurrentPrincipal: mockGetCurrentPrincipal,
       logout: mockLogout,
+      clearSessionOnLoginMount: mockClearSessionOnLoginMount,
     },
   }),
+}));
+vi.mock("@modules/auth/core/src/presentation/viewmodels/useAuthLogin", () => ({
+  useAuthLogin: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
+vi.mock("@core/hooks/use-enhanced-toast", () => ({
+  useEnhancedToast: () => ({ operationSuccess: vi.fn(), operationError: vi.fn() }),
 }));
 vi.mock("@core/store/useAppStore", () => ({
   useAppStore: Object.assign(
@@ -159,6 +168,7 @@ vi.mock("@core/ui/loading-spinner", () => ({
 
 import { RouteGuard } from "@core/providers/route-guard";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
+import { useLoginViewModel } from "@modules/auth/signin/src/presentation/viewmodels/use-login-viewmodel";
 
 describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
   let localStorageMap: Map<string, string>;
@@ -785,7 +795,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     coord.resetSessionRefreshCoordinator();
   });
 
-  it("preserves credentials and pending policy gate when transient policy retry occurs on /login, then enforces gate on protected navigation", async () => {
+  it("holds SessionRecoveryView on /login without mounting LoginView/clearSessionOnLoginMount when transient policy retry occurs, then enforces gate on protected navigation", async () => {
     const coord = await import("@core/auth/session-refresh-coordinator");
     coord.resetSessionRefreshCoordinator();
     mockPathname = "/login";
@@ -793,6 +803,17 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     mockAppState.isAuthenticated = true;
     mockAppState.user = { id: "user-1", username: "admin", tenantId: "tenant-1" };
     coord.markAdoptedTokenPendingPolicyVerification("mock-jwt-token");
+    // Simulate real AuthRepository.clearSessionOnLoginMount() behavior if LoginView were allowed to mount.
+    mockClearSessionOnLoginMount.mockImplementation(() => {
+      coord.resetSessionRefreshCoordinator();
+      mockHasToken.mockReturnValue(false);
+      mockForceLogout();
+    });
+
+    function RealLoginMountProbe() {
+      useLoginViewModel();
+      return <div data-testid="login-page-child">Login</div>;
+    }
 
     mockRefreshToken.mockResolvedValueOnce({
       kind: "err",
@@ -801,32 +822,31 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
 
     const { rerender } = render(
       <RouteGuard>
-        <div data-testid="login-page-child">Login</div>
+        <RealLoginMountProbe />
       </RouteGuard>,
     );
 
     await waitFor(() => expect(mockRefreshToken).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(screen.getByTestId("login-page-child")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+    expect(screen.queryByTestId("login-page-child")).not.toBeInTheDocument();
+    expect(mockClearSessionOnLoginMount).not.toHaveBeenCalled();
     expect(mockForceLogout).not.toHaveBeenCalled();
     expect(mockQueryClear).not.toHaveBeenCalled();
+    expect(mockHasToken()).toBe(true);
     expect(coord.hasPendingAdoptedPolicyVerification("mock-jwt-token")).toBe(true);
 
-    // Navigating back to a protected route re-enters policy verification instead of unlocking unverified /hub.
+    // Navigating to a protected route before recovery succeeds keeps SessionRecoveryView gating /crm/leads.
     mockPathname = "/crm/leads";
-    mockRefreshToken.mockResolvedValueOnce({
-      kind: "err",
-      error: new TransientSessionRefreshError("Upstream 503", { status: 503 }),
-    });
     rerender(
       <RouteGuard>
         <div data-testid="protected-after-login-retry">Protected</div>
       </RouteGuard>,
     );
-    await waitFor(() => expect(mockRefreshToken).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
     expect(screen.queryByTestId("protected-after-login-retry")).not.toBeInTheDocument();
+    expect(mockClearSessionOnLoginMount).not.toHaveBeenCalled();
 
-    // Completing network verification clears the policy gate and unlocks protected routes.
+    // Retrying verification completes authoritative refresh -> clears policy gate and unlocks protected routes.
     mockRefreshToken.mockImplementationOnce(async () => {
       coord.clearAdoptedTokenPendingPolicyVerification("mock-jwt-token");
       return {
@@ -845,12 +865,24 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     });
 
     fireEvent.click(screen.getByTestId("session-recovery-retry"));
+    await waitFor(() => expect(mockRefreshToken).toHaveBeenCalledTimes(2));
     await waitFor(() =>
       expect(screen.getByTestId("protected-after-login-retry")).toBeInTheDocument(),
     );
-    expect(mockRefreshToken).toHaveBeenCalledTimes(3);
     expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(1);
     expect(coord.hasPendingAdoptedPolicyVerification("mock-jwt-token")).toBe(false);
+
+    // Confirm the probe authentically fires clearSessionOnLoginMount() when rendered unauthenticated on /login.
+    mockPathname = "/login";
+    mockHasToken.mockReturnValue(false);
+    mockAppState.isAuthenticated = false;
+    rerender(
+      <RouteGuard>
+        <RealLoginMountProbe />
+      </RouteGuard>,
+    );
+    await waitFor(() => expect(screen.getByTestId("login-page-child")).toBeInTheDocument());
+    expect(mockClearSessionOnLoginMount).toHaveBeenCalledTimes(1);
 
     coord.resetSessionRefreshCoordinator();
   });
