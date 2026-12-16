@@ -1901,5 +1901,84 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       expect(fastPathResponse).toEqual({ ok: true });
       expect(seenAuthHeaders[seenAuthHeaders.length - 1]).toBe(`Bearer ${tokenB}`);
     }
+
+    // 25. Policy-less sibling broadcast arriving while ApiService owns an in-flight refresh
+    //     (with `pendingWakeups.size === 0` and idle RouteGuard) MUST still arm the pending-policy
+    //     gate and NEVER replay queued requests on either `null` or rejection fallbacks (nor fast-path).
+    for (const throwFromRefreshHandler of [false, true]) {
+      resetSessionRefreshCoordinator();
+      storageMap.clear();
+      storageMap.set(
+        STORAGE_KEYS.APP_STORE,
+        JSON.stringify({
+          state: {
+            isAuthenticated: true,
+            user: { id: "u-1", tenantId: "t-1", username: "admin" },
+          },
+        }),
+      );
+      useAppStore.setState({
+        isAuthenticated: true,
+        user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+        mustChangePassword: false,
+        requireMfaEnrollment: false,
+      });
+      secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+
+      let rejectPolicyLessFlight!: (err: unknown) => void;
+      const policyLessRepo = new AuthRepository(
+        makeAuthService(
+          vi.fn(
+            () =>
+              new Promise((_resolve, reject) => {
+                rejectPolicyLessFlight = reject;
+              }),
+          ),
+        ),
+      );
+      const api = new ApiService("/api");
+      const logoutSpy = vi.fn();
+      api.setLogoutHandler(logoutSpy);
+      api.setRefreshHandler(async () => {
+        const res = await policyLessRepo.refreshToken();
+        if (res.kind === "ok") return secureTokenService.getAccessToken();
+        policyLessRepo.clearTokens();
+        if (throwFromRefreshHandler) {
+          throw res.error;
+        }
+        return null;
+      });
+
+      const seenAuthHeaders: string[] = [];
+      const instance = (api as unknown as { axiosInstance: AxiosInstance }).axiosInstance;
+      instance.defaults.adapter = async (config) => {
+        seenAuthHeaders.push(String(config.headers?.Authorization ?? ""));
+        throw new AxiosError("Unauthorized", "ERR_BAD_REQUEST", config as never, undefined, {
+          status: 401,
+          statusText: "Unauthorized",
+          headers: new AxiosHeaders(),
+          config: config as never,
+          data: {},
+        });
+      };
+
+      const reqPromise = api.get("/v1/protected-resource");
+      await vi.waitFor(() => expect(rejectPolicyLessFlight).toBeTypeOf("function"));
+
+      // Policy-less legacy sibling broadcast arrives while executeRefresh is in flight (pendingWakeups empty).
+      (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
+        type: "TOKEN_REFRESHED",
+        accessToken: tokenB,
+        scope: { tenantId: "t-1", principalUsername: "admin" },
+      });
+      expect(hasPendingAdoptedPolicyVerification(tokenB)).toBe(true);
+      rejectPolicyLessFlight(Object.assign(new Error("Upstream 503"), { status: 503 }));
+
+      await expect(reqPromise).rejects.toMatchObject({ isTransientAuthError: true });
+      expect(seenAuthHeaders).toEqual([`Bearer ${VALID_INITIAL_JWT}`]);
+      expect(hasPendingAdoptedPolicyVerification(tokenB)).toBe(true);
+      expect(secureTokenService.getAccessToken()).toBe(tokenB);
+      expect(logoutSpy).not.toHaveBeenCalled();
+    }
   });
 });
