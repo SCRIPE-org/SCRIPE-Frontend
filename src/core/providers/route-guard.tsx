@@ -631,6 +631,12 @@ export function RouteGuard({ children }: RouteGuardProps) {
   const isRestoringPrincipal = useRef(false);
   const isMountedRef = useRef(true);
   const hasTransientFailureRef = useRef(false);
+  const supersededRetryRef = useRef<{
+    scopeKey: string;
+    token: string | null;
+    originInstanceId: string | null;
+    count: number;
+  }>({ scopeKey: "", token: null, originInstanceId: null, count: 0 });
   const latestTargetRef = useRef({
     targetKey,
     sessionRecoveryScopeKey,
@@ -721,6 +727,12 @@ export function RouteGuard({ children }: RouteGuardProps) {
             invalidateActiveFlights: Boolean(incomingScope?.sessionInstanceId),
           });
         }
+        supersededRetryRef.current = {
+          scopeKey: "",
+          token: null,
+          originInstanceId: null,
+          count: 0,
+        };
         if (incomingScope?.sessionInstanceId && hasTransientFailureRef.current) {
           setTransientSessionFailure(null);
           setCheckTrigger((prev) => prev + 1);
@@ -734,6 +746,12 @@ export function RouteGuard({ children }: RouteGuardProps) {
     const unsubTokenRefresh =
       typeof authBroadcast.onTokenRefreshed === "function"
         ? authBroadcast.onTokenRefreshed((token, sessionPolicy, _scope, meta) => {
+            supersededRetryRef.current = {
+              scopeKey: "",
+              token: null,
+              originInstanceId: null,
+              count: 0,
+            };
             appLogger.debug("[RouteGuard] Observed cross-tab token refresh — re-checking access");
             const storeNow = useAppStore.getState();
             const hasRestoredStorePrincipal = Boolean(storeNow.isAuthenticated && storeNow.user);
@@ -1181,6 +1199,12 @@ export function RouteGuard({ children }: RouteGuardProps) {
                   );
                 } else {
                   isRefreshing.current = false;
+                  supersededRetryRef.current = {
+                    scopeKey: "",
+                    token: null,
+                    originInstanceId: null,
+                    count: 0,
+                  };
                   setPendingPrincipalVerification(false);
                   setTransientSessionFailure(null);
                   setCheckTrigger((prev) => prev + 1);
@@ -1205,10 +1229,45 @@ export function RouteGuard({ children }: RouteGuardProps) {
           return;
         }
         if (isSupersededAuthFlightError(failureError)) {
-          appLogger.debug(
-            "[RouteGuard] Refresh flight superseded by sibling token — re-evaluating current session",
+          const activeNow =
+            typeof secureTokenService.getAccessToken === "function"
+              ? secureTokenService.getAccessToken()
+              : null;
+          const originInstanceNow = authBroadcast.readOriginSessionInstanceId?.() ?? null;
+          const sameUnchanged =
+            supersededRetryRef.current.scopeKey === effectiveFailureScopeKey &&
+            supersededRetryRef.current.token === activeNow &&
+            supersededRetryRef.current.originInstanceId === originInstanceNow;
+          const nextCount = sameUnchanged ? supersededRetryRef.current.count + 1 : 1;
+          supersededRetryRef.current = {
+            scopeKey: effectiveFailureScopeKey,
+            token: activeNow,
+            originInstanceId: originInstanceNow,
+            count: nextCount,
+          };
+          if (nextCount <= 1) {
+            appLogger.debug(
+              "[RouteGuard] Refresh flight superseded by sibling token — re-evaluating current session",
+            );
+            setCheckTrigger((prev) => prev + 1);
+            return;
+          }
+          appLogger.warn(
+            "[RouteGuard] Repeated superseded refresh with unchanged session inputs — holding recovery view without clearing sibling session",
           );
-          setCheckTrigger((prev) => prev + 1);
+          const currentTarget = latestTargetRef.current;
+          const supersededRecoveryErr = toTransientAuthRefreshError(
+            failureError instanceof Error
+              ? failureError
+              : new Error("Session is syncing with another tab. Retry or sign out to continue."),
+          );
+          hasTransientFailureRef.current = true;
+          setTransientSessionFailure({
+            sessionScopeKey: effectiveFailureScopeKey,
+            classification: classifyAuthSessionFailure(supersededRecoveryErr),
+            message: supersededRecoveryErr.message,
+            preserveAuthRecovery: currentTarget.isAuthPage && secureTokenService.hasToken(),
+          });
           return;
         }
 
@@ -1251,6 +1310,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
           if (ownRefreshSucceeded) {
             setPendingPrincipalVerification(true);
           }
+          hasTransientFailureRef.current = true;
           setTransientSessionFailure({
             sessionScopeKey: effectiveFailureScopeKey,
             classification,
@@ -1393,6 +1453,12 @@ export function RouteGuard({ children }: RouteGuardProps) {
                   );
                 } else {
                   isRestoringPrincipal.current = false;
+                  supersededRetryRef.current = {
+                    scopeKey: "",
+                    token: null,
+                    originInstanceId: null,
+                    count: 0,
+                  };
                   setPendingPrincipalVerification(false);
                   setTransientSessionFailure(null);
                   setCheckTrigger((prev) => prev + 1);
@@ -1400,6 +1466,12 @@ export function RouteGuard({ children }: RouteGuardProps) {
                 }
               } else {
                 isRestoringPrincipal.current = false;
+                supersededRetryRef.current = {
+                  scopeKey: "",
+                  token: null,
+                  originInstanceId: null,
+                  count: 0,
+                };
                 setPendingPrincipalVerification(false);
                 setTransientSessionFailure(null);
                 setCheckTrigger((prev) => prev + 1);
@@ -1421,10 +1493,45 @@ export function RouteGuard({ children }: RouteGuardProps) {
           return;
         }
         if (isSupersededAuthFlightError(restoreError)) {
-          appLogger.debug(
-            "[RouteGuard] Principal restore superseded by sibling token — re-evaluating current session",
+          const activeNow =
+            typeof secureTokenService.getAccessToken === "function"
+              ? secureTokenService.getAccessToken()
+              : null;
+          const originInstanceNow = authBroadcast.readOriginSessionInstanceId?.() ?? null;
+          const sameUnchanged =
+            supersededRetryRef.current.scopeKey === effectiveRestoreScopeKey &&
+            supersededRetryRef.current.token === activeNow &&
+            supersededRetryRef.current.originInstanceId === originInstanceNow;
+          const nextCount = sameUnchanged ? supersededRetryRef.current.count + 1 : 1;
+          supersededRetryRef.current = {
+            scopeKey: effectiveRestoreScopeKey,
+            token: activeNow,
+            originInstanceId: originInstanceNow,
+            count: nextCount,
+          };
+          if (nextCount <= 1) {
+            appLogger.debug(
+              "[RouteGuard] Principal restore superseded by sibling token — re-evaluating current session",
+            );
+            setCheckTrigger((prev) => prev + 1);
+            return;
+          }
+          appLogger.warn(
+            "[RouteGuard] Repeated superseded principal restore with unchanged inputs — holding recovery view without clearing sibling session",
           );
-          setCheckTrigger((prev) => prev + 1);
+          const currentTarget = latestTargetRef.current;
+          const supersededRecoveryErr = toTransientAuthRefreshError(
+            restoreError instanceof Error
+              ? restoreError
+              : new Error("Session is syncing with another tab. Retry or sign out to continue."),
+          );
+          hasTransientFailureRef.current = true;
+          setTransientSessionFailure({
+            sessionScopeKey: effectiveRestoreScopeKey,
+            classification: classifyAuthSessionFailure(supersededRecoveryErr),
+            message: supersededRecoveryErr.message,
+            preserveAuthRecovery: currentTarget.isAuthPage && secureTokenService.hasToken(),
+          });
           return;
         }
         const currentTarget = latestTargetRef.current;
@@ -1434,6 +1541,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
             "[RouteGuard] Transient principal restore failure — holding recovery gate without logout",
           );
           setPendingPrincipalVerification(true);
+          hasTransientFailureRef.current = true;
           setTransientSessionFailure({
             sessionScopeKey: effectiveRestoreScopeKey,
             classification,
@@ -1473,6 +1581,13 @@ export function RouteGuard({ children }: RouteGuardProps) {
   };
 
   const handleRetrySession = useCallback(() => {
+    supersededRetryRef.current = {
+      scopeKey: "",
+      token: null,
+      originInstanceId: null,
+      count: 0,
+    };
+    hasTransientFailureRef.current = false;
     setTransientSessionFailure(null);
     setCheckTrigger((prev) => prev + 1);
   }, [setTransientSessionFailure, setCheckTrigger]);
