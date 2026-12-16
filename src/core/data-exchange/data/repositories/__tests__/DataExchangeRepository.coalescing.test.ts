@@ -255,4 +255,55 @@ describe("DataExchangeRepository in-flight coalescing & includeQuotas caching", 
       vi.useRealTimers();
     }
   });
+
+  it("starts a separate getEntityDescriptor request when permissions change while a provider-backed request is pending", async () => {
+    useAppStore.setState({
+      isAuthenticated: true,
+      user: { id: "user-1", tenantId: "tenant-alpha" } as never,
+      permissions: ["crm.leads.view"] as never,
+      restrictedFields: {},
+    });
+
+    const resolvers: Array<(v: DataExchangeDescriptorResponseDto) => void> = [];
+    vi.mocked(service.getEntityDescriptor).mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolvers.push(resolve);
+        }),
+    );
+
+    try {
+      const firstCall = repo.getEntityDescriptor("crm.lead");
+      expect(service.getEntityDescriptor).toHaveBeenCalledTimes(1);
+
+      useAppStore.setState({
+        permissions: ["crm.leads.view", "datatransfer.jobs.manage"] as never,
+      });
+
+      const secondCall = repo.getEntityDescriptor("crm.lead");
+      expect(service.getEntityDescriptor).toHaveBeenCalledTimes(2);
+
+      const firstPayload: DataExchangeDescriptorResponseDto = {
+        ...makeDescriptor("crm.lead"),
+        canImport: false,
+      };
+      const secondPayload: DataExchangeDescriptorResponseDto = {
+        ...makeDescriptor("crm.lead"),
+        canImport: true,
+      };
+
+      resolvers[0]?.(firstPayload);
+      resolvers[1]?.(secondPayload);
+
+      await expect(firstCall).resolves.toEqual(firstPayload);
+      await expect(secondCall).resolves.toEqual(secondPayload);
+    } finally {
+      useAppStore.setState({
+        isAuthenticated: false,
+        user: null,
+        permissions: [] as never,
+        restrictedFields: {},
+      });
+    }
+  });
 });
