@@ -192,9 +192,7 @@ function ensureBroadcastListeners(): void {
             recordedTokenSessionPolicy = { token, policy: { ...sessionPolicy } };
           } else {
             recordedTokenSessionPolicy = null;
-            if (pendingWakeups.size > 0) {
-              pendingPolicyVerificationToken = token;
-            }
+            pendingPolicyVerificationToken = token;
           }
           lastBroadcastToken = {
             accessToken: token,
