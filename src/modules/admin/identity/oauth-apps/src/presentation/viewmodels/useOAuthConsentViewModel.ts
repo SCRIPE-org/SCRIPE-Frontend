@@ -7,7 +7,11 @@ import { useAppStore } from "@core/store/useAppStore";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useServices } from "@core/providers/service-provider";
 import { secureTokenService } from "@core/common/secure-token-service";
-import { isSupersededAuthFlightError } from "@core/auth/session-refresh-coordinator";
+import { classifyAuthSessionFailure } from "@core/auth/auth-failure-classifier";
+import {
+  isSupersededAuthFlightError,
+  markLoginMountPreserveSiblingSession,
+} from "@core/auth/session-refresh-coordinator";
 import { sanitizeHttpUrl } from "@core/common/sanitize";
 import { isSafeRedirectTarget } from "@core/common/redirect-safety";
 import { ALLOWED_OIDC_PARAMS, OIDC_KEYS } from "@core/config/oidc-keys";
@@ -119,7 +123,9 @@ export function useOAuthConsentViewModel(): OAuthConsentViewModelResult {
           : `${baseHost}/connect/authorize`;
       }
 
-      if (!options?.preserveSession) {
+      if (options?.preserveSession) {
+        markLoginMountPreserveSiblingSession();
+      } else {
         secureTokenService.clearTokens();
         logout();
         queryClient.clear();
@@ -160,6 +166,14 @@ export function useOAuthConsentViewModel(): OAuthConsentViewModelResult {
           restoreSessionRef.current();
           return;
         }
+        redirectToLogin({ preserveSession: true });
+        return;
+      }
+      if (
+        supersededRetryCountRef.current > 0 &&
+        classifyAuthSessionFailure(err).kind === "transient"
+      ) {
+        // Preserve the replacement sibling session when verification hits a transient 429/5xx/network fault.
         redirectToLogin({ preserveSession: true });
         return;
       }
