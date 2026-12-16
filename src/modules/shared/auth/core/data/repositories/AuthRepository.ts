@@ -631,15 +631,16 @@ export class AuthRepository implements IAuthRepository {
     };
   }
 
-  clearTokens(): void {
+  clearTokens(options?: { force?: boolean }): void {
     const currentAuthGen = getSessionAuthGeneration();
     this.clearQueuedCleanupEntries((entry) => entry.authGen === currentAuthGen);
     if (
+      !options?.force &&
       this.nonDestructiveRefreshCleanupQueue.length > 0 &&
       getLastRefreshOutcome()?.kind !== "terminal_revoked"
     ) {
       // Adapter fallback runs per failed refreshToken() call; suppress only matched superseded/transient calls
-      // within the immediate microtask turn without blocking explicit clearTokens() invocations.
+      // within the immediate microtask turn without blocking explicit clearTokens({ force: true }) or later turns.
       const consumed = this.nonDestructiveRefreshCleanupQueue.shift();
       if (consumed?.expiryTimer !== undefined) {
         clearTimeout(consumed.expiryTimer);

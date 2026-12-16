@@ -70,6 +70,7 @@ import {
   type AuthFailureClassification,
 } from "@core/auth/auth-failure-classifier";
 import {
+  clearAdoptedTokenPendingPolicyVerification,
   getSessionAuthGeneration,
   getSessionLoginGeneration,
   hasPendingAdoptedPolicyVerification,
@@ -720,11 +721,17 @@ export function RouteGuard({ children }: RouteGuardProps) {
       typeof authBroadcast.onTokenRefreshed === "function"
         ? authBroadcast.onTokenRefreshed((token, sessionPolicy) => {
             appLogger.debug("[RouteGuard] Observed cross-tab token refresh — re-checking access");
+            if (
+              (isRefreshing.current || hasTransientFailureRef.current) &&
+              typeof token === "string" &&
+              token.length > 0 &&
+              sessionPolicy === undefined
+            ) {
+              // Legacy sibling broadcast lacks sessionPolicy: keep newly installed token behind the
+              // policy-readiness gate both while refresh/policy fetch is in flight and during recovery.
+              markAdoptedTokenPendingPolicyVerification(token);
+            }
             if (hasTransientFailureRef.current) {
-              if (typeof token === "string" && token.length > 0 && sessionPolicy === undefined) {
-                // Legacy sibling broadcast lacks sessionPolicy: keep recovery behind policy verification instead of principal-only restore.
-                markAdoptedTokenPendingPolicyVerification(token);
-              }
               hasTransientFailureRef.current = false;
               setTransientSessionFailure(null);
               setPendingPrincipalVerification(true);
@@ -987,6 +994,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
           }
           if (result.kind === "ok") {
             ownRefreshSucceeded = true;
+            clearAdoptedTokenPendingPolicyVerification();
             appLogger.debug("[RouteGuard] Silent refresh succeeded");
             const refreshData = result.value;
             commitSubInfo(

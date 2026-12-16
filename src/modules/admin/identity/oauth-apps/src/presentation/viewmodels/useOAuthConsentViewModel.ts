@@ -129,7 +129,7 @@ export function useOAuthConsentViewModel(): OAuthConsentViewModelResult {
   // 1. Define TanStack Query Mutations for Clean Server State
   const { mutate: restoreSession } = useMutation({
     mutationFn: async () => {
-      const result = await authRepository.refreshToken();
+      const result = await authRepository.refreshToken({ skipAdapterCleanupMarker: true });
       if (result.kind === "err") throw result.error;
 
       const me = await authRepository.getCurrentPrincipal();

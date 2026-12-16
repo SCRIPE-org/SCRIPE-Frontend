@@ -181,6 +181,8 @@ function ensureBroadcastListeners(): void {
       if (token) {
         if (sessionPolicy !== undefined) {
           pendingPolicyVerificationToken = null;
+        } else if (pendingWakeups.size > 0) {
+          pendingPolicyVerificationToken = token;
         }
         lastBroadcastToken = { accessToken: token, receivedAt: Date.now(), scope, sessionPolicy };
         lastCoordinatedRefreshToken = token;

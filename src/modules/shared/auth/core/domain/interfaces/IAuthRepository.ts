@@ -56,7 +56,7 @@ export interface IAuthRepository {
   refreshToken(options?: {
     skipAdapterCleanupMarker?: boolean;
   }): Promise<Result<LoginResponse, Error>>;
-  clearTokens(): void;
+  clearTokens(options?: { force?: boolean }): void;
   isAuthenticated(): boolean;
   discoverWorkspaces(email: string): Promise<{
     workspaces: WorkspaceInfo[];
