@@ -306,13 +306,15 @@ describe("Floating overlay trigger-origin motion & positioning invariants", () =
     expect(css).toMatch(/:root\[data-animation="moderate"\]\s*\{[^}]*--nx-t-micro:/);
     expect(css).toMatch(/:root\[data-animation="high"\]\s*\{[^}]*--nx-t-micro:/);
 
-    // Descendant stagger selectors exclude floating overlays and spin/pulse utilities
-    expect(css).toContain("[data-radix-popper-content-wrapper] *");
-    expect(css).toContain('[data-dropdown-portal="true"] *');
-    expect(css).toContain('[role="menu"] *');
-    expect(css).toContain('[role="listbox"] *');
-    expect(css).toContain('[role="tooltip"] *');
-    expect(css).toContain(".animate-spin");
-    expect(css).toContain(".animate-pulse");
+    // Blanket moderate/high descendant stagger rules and unused nx* keyframes are removed (TRAP-01)
+    expect(css).not.toMatch(
+      /:root\[data-animation="(?:moderate|high)"\]\s+(?:main|\.card|tbody|tr|h[1-6]|form|ul|ol|nav|\[role=|\[data-|\.grid|\.space-y-|\.flex)/,
+    );
+    expect(css).not.toMatch(
+      /@keyframes\s+(?:nxFadeUp|nxFadeIn|nxScaleIn|nxSlideInFromLeft|nxSlideInFromRight)\b/,
+    );
+    expect(css).not.toMatch(
+      /\b(?:nxFadeUp|nxFadeIn|nxScaleIn|nxSlideInFromLeft|nxSlideInFromRight)\b/,
+    );
   });
 });
