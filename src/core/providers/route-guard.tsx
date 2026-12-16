@@ -1266,7 +1266,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
             sessionScopeKey: effectiveFailureScopeKey,
             classification: classifyAuthSessionFailure(supersededRecoveryErr),
             message: supersededRecoveryErr.message,
-            preserveAuthRecovery: currentTarget.isAuthPage && secureTokenService.hasToken(),
+            preserveAuthRecovery: currentTarget.isAuthPage,
           });
           return;
         }
@@ -1530,7 +1530,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
             sessionScopeKey: effectiveRestoreScopeKey,
             classification: classifyAuthSessionFailure(supersededRecoveryErr),
             message: supersededRecoveryErr.message,
-            preserveAuthRecovery: currentTarget.isAuthPage && secureTokenService.hasToken(),
+            preserveAuthRecovery: currentTarget.isAuthPage,
           });
           return;
         }
@@ -1598,6 +1598,16 @@ export function RouteGuard({ children }: RouteGuardProps) {
     // Keep protected routes gated behind the loading shell until local logout cleanup finishes.
     setIsSigningOut(true);
 
+    // Capture pre-hydration tab instance BEFORE adopting any origin instance so a tokenless tab
+    // recovering from SESSION_SUPERSEDED cannot adopt a sibling's instance and revoke its cookie.
+    const preHydrationSessionInstanceId = authBroadcast.getSessionInstanceId?.() ?? null;
+    const preHydrationOriginInstanceId = authBroadcast.readOriginSessionInstanceId?.() ?? null;
+    const supersededRecoveryWithSiblingInstance = Boolean(
+      supersededRetryRef.current.count > 1 &&
+      preHydrationOriginInstanceId !== null &&
+      preHydrationSessionInstanceId !== preHydrationOriginInstanceId,
+    );
+
     // Only perform initial null -> originId hydration; never overwrite an existing tab session instance.
     authBroadcast.syncInstanceIdFromOriginIfCompatible?.();
     const appState = useAppStore.getState();
@@ -1625,9 +1635,10 @@ export function RouteGuard({ children }: RouteGuardProps) {
     const siblingActivePrincipal =
       (preSignOutDiverged && preSignOutPersistedKey !== null) || foreignPersistedPrincipal;
     const preSignOutInstanceSuperseded = Boolean(
-      capturedOriginInstanceId !== null &&
-      capturedSessionInstanceId !== null &&
-      capturedOriginInstanceId !== capturedSessionInstanceId,
+      supersededRecoveryWithSiblingInstance ||
+      (capturedOriginInstanceId !== null &&
+        capturedSessionInstanceId !== null &&
+        capturedOriginInstanceId !== capturedSessionInstanceId),
     );
 
     if (siblingActivePrincipal) {
@@ -1646,11 +1657,22 @@ export function RouteGuard({ children }: RouteGuardProps) {
           invalidateActiveFlights: true,
         });
       }
+      supersededRetryRef.current = {
+        scopeKey: "",
+        token: null,
+        originInstanceId: null,
+        count: 0,
+      };
+      hasTransientFailureRef.current = false;
       setTransientSessionFailure(null);
-      setPendingPrincipalVerification(true);
       setIsSigningOut(false);
       hasRedirected.current = false;
-      setCheckTrigger((prev) => prev + 1);
+      if (latestTargetRef.current.isAuthPage && !secureTokenService.hasToken()) {
+        setFailedAuthPageRefreshKey(latestTargetRef.current.targetKey);
+      } else {
+        setPendingPrincipalVerification(true);
+        setCheckTrigger((prev) => prev + 1);
+      }
       return;
     }
 
