@@ -61,13 +61,15 @@ describe("Globals CSS containment, reduced-motion, and Arabic RTL ligature contr
       /html\[lang="ar"\],\s*\n?\[lang="ar"\],\s*\n?:lang\(ar\)/,
     );
     expect(rootRule.body).toMatch(/--font-sans:\s*var\(--font-cairo\)/);
-    expect(rootRule.body).toMatch(/letter-spacing:\s*0\s*;/);
+    // Must NOT declare unlayered letter-spacing on the bare :lang(ar) font rule, otherwise
+    // inherited :lang(ar) overrides layered Tailwind tracking-* on exempt [dir="ltr"] / .font-mono spans.
+    expect(rootRule.body).not.toMatch(/letter-spacing\s*:/);
 
-    const descendantRule = extractRuleBlock(
+    const exemptionAwareRule = extractRuleBlock(
       css,
-      /:is\(html\[lang="ar"\],\s*\[lang="ar"\],\s*:lang\(ar\)\)\s*\n?\s*:not\(/,
+      /:is\(html\[lang="ar"\],\s*\[lang="ar"\],\s*:lang\(ar\)\):not\(/,
     );
-    expect(descendantRule.body).toMatch(/letter-spacing:\s*0\s*!important\s*;/);
+    expect(exemptionAwareRule.body).toMatch(/letter-spacing:\s*0\s*!important\s*;/);
 
     document.documentElement.setAttribute("lang", "ar");
     document.documentElement.setAttribute("dir", "rtl");
@@ -80,9 +82,10 @@ describe("Globals CSS containment, reduced-motion, and Arabic RTL ligature contr
       <samp id="ltr-samp" class="tracking-wide">200 OK</samp>
       <bdi id="ltr-bdi" dir="ltr" class="tracking-wide">⌘K <span id="ltr-bdi-child">K</span></bdi>
       <span id="mono-span" class="font-mono tracking-wider">UUID-123</span>
+      <span id="pat-curl-label" dir="ltr" class="font-mono tracking-wider">HTTP / cURL</span>
     `;
 
-    const selector = descendantRule.selector;
+    const selector = exemptionAwareRule.selector;
     expect(document.getElementById("ar-heading")?.matches(selector)).toBe(true);
     expect(document.getElementById("ar-toast")?.matches(selector)).toBe(true);
 
@@ -93,6 +96,13 @@ describe("Globals CSS containment, reduced-motion, and Arabic RTL ligature contr
     expect(document.getElementById("ltr-bdi")?.matches(selector)).toBe(false);
     expect(document.getElementById("ltr-bdi-child")?.matches(selector)).toBe(false);
     expect(document.getElementById("mono-span")?.matches(selector)).toBe(false);
+    expect(document.getElementById("pat-curl-label")?.matches(selector)).toBe(false);
+
+    // Direct lang="ar" element inside an English page also matches unless exempt.
+    document.documentElement.setAttribute("lang", "en");
+    document.documentElement.setAttribute("dir", "ltr");
+    document.body.innerHTML = `<span id="inline-ar" lang="ar" class="tracking-wider">مرحبا</span>`;
+    expect(document.getElementById("inline-ar")?.matches(selector)).toBe(true);
   });
 
   it("routes Sileo toast and toaster merging through cn() without bare twMerge imports", () => {
