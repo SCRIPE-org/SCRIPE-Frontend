@@ -455,6 +455,27 @@ export class AuthRepository implements IAuthRepository {
         let requireMfaEnrollment = policy?.requireMfaEnrollment ?? appState.requireMfaEnrollment;
 
         if (policy !== undefined) {
+          const activeAfterAdoption =
+            typeof secureTokenService.getAccessToken === "function"
+              ? secureTokenService.getAccessToken()
+              : null;
+          if (!activeAfterAdoption || activeAfterAdoption === coordinated.accessToken) {
+            const store = useAppStore.getState();
+            store.setSubscriptionInfo?.(
+              policy.subscriptionStatus ?? null,
+              policy.gracePhase ?? null,
+              policy.editionName ?? null,
+            );
+            if (typeof policy.mustChangePassword === "boolean") {
+              store.setMustChangePassword(policy.mustChangePassword);
+            }
+            if (typeof policy.requireMfaEnrollment === "boolean") {
+              store.setRequireMfaEnrollment?.(policy.requireMfaEnrollment);
+            }
+            if (policy.defaultRedirectPath) {
+              store.setDefaultRedirectPath?.(policy.defaultRedirectPath);
+            }
+          }
           clearAdoptedTokenPendingPolicyVerification(coordinated.accessToken);
         } else {
           // Hold the adopted token behind RouteGuard's policy-readiness gate until authoritative
@@ -573,8 +594,27 @@ export class AuthRepository implements IAuthRepository {
       }
 
       this.clearTransientCleanupMarkers();
-      clearAdoptedTokenPendingPolicyVerification();
       const loginResponse = AuthMapper.loginResponseFromModel(coordinated.value);
+      const activeAfterNetwork =
+        typeof secureTokenService.getAccessToken === "function"
+          ? secureTokenService.getAccessToken()
+          : null;
+      if (!activeAfterNetwork || activeAfterNetwork === coordinated.accessToken) {
+        // Apply network refresh policy synchronously to store BEFORE releasing the policy gate
+        // so DI/AuthRefreshProvider refreshes never leave stale false flags on Retry.
+        const store = useAppStore.getState();
+        store.setSubscriptionInfo?.(
+          loginResponse.subscriptionStatus ?? null,
+          loginResponse.gracePhase ?? null,
+          loginResponse.editionName ?? null,
+        );
+        store.setMustChangePassword(loginResponse.mustChangePassword ?? false);
+        store.setRequireMfaEnrollment?.(loginResponse.requireMfaEnrollment ?? false);
+        if (loginResponse.defaultRedirectPath) {
+          store.setDefaultRedirectPath?.(loginResponse.defaultRedirectPath);
+        }
+      }
+      clearAdoptedTokenPendingPolicyVerification(coordinated.accessToken);
       return Result.ok(loginResponse);
     } catch (error) {
       if (isSupersededAuthFlightError(error)) {

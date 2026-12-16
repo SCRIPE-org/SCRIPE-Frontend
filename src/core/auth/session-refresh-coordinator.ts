@@ -527,9 +527,27 @@ export function markAdoptedTokenPendingPolicyVerification(token: string): void {
   pendingPolicyVerificationToken = token;
 }
 
-/** Clears the adopted-token policy-verification gate once authoritative policy succeeds (or unconditionally when omitted). */
-export function clearAdoptedTokenPendingPolicyVerification(token?: string): void {
-  if (!token || pendingPolicyVerificationToken === token) {
+/** Clears the adopted-token policy-verification gate once authoritative policy succeeds (preserving any newer active token's pending gate). */
+export function clearAdoptedTokenPendingPolicyVerification(verifiedToken?: string): void {
+  const activeNow =
+    typeof secureTokenService.getAccessToken === "function"
+      ? secureTokenService.getAccessToken()
+      : null;
+  if (
+    pendingPolicyVerificationToken &&
+    activeNow &&
+    pendingPolicyVerificationToken === activeNow &&
+    (!verifiedToken || verifiedToken !== activeNow)
+  ) {
+    // A newer active token arrived before this verification completed; retain its pending gate.
+    return;
+  }
+  if (
+    !verifiedToken ||
+    !pendingPolicyVerificationToken ||
+    pendingPolicyVerificationToken === verifiedToken ||
+    activeNow === verifiedToken
+  ) {
     pendingPolicyVerificationToken = null;
   }
 }

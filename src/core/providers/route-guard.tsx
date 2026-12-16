@@ -397,7 +397,7 @@ function resolveRouteAccessSync({
   // 2. Public manifest routes (always allowed without auth unless Case 2 silent refresh applies)
   if (isPublicRoute) {
     const needsSilentRefreshOnAuthPage =
-      isStandardAuthPage && (!hasToken || requirePolicyVerification) && isAuthenticated;
+      isStandardAuthPage && ((!hasToken && isAuthenticated) || requirePolicyVerification);
     if (!needsSilentRefreshOnAuthPage) {
       return { kind: "settled", outcome: { kind: "allow" } };
     }
@@ -408,8 +408,9 @@ function resolveRouteAccessSync({
     return { kind: "settled", outcome: { kind: "allow" } };
   }
 
-  // 4. Case 2: No access token in memory (or adopted token awaiting authoritative policy verification), store still flagged authenticated -> silent refresh
-  if ((!hasToken || requirePolicyVerification) && isAuthenticated) {
+  // 4. Case 2: No access token in memory (with authenticated store), or adopted token awaiting
+  //    authoritative policy verification (even if store isAuthenticated is false) -> silent refresh.
+  if ((!hasToken && isAuthenticated) || requirePolicyVerification) {
     return { kind: "async_refresh_token", isAuthPage };
   }
 
@@ -993,8 +994,27 @@ export function RouteGuard({ children }: RouteGuardProps) {
             return;
           }
           if (result.kind === "ok") {
+            const verifiedAccessToken = result.value?.accessToken;
+            if (verifiedAccessToken) {
+              clearAdoptedTokenPendingPolicyVerification(verifiedAccessToken);
+            }
+            const activeTokenAfterRefresh =
+              typeof secureTokenService.getAccessToken === "function"
+                ? secureTokenService.getAccessToken()
+                : undefined;
+            if (
+              (verifiedAccessToken &&
+                activeTokenAfterRefresh &&
+                activeTokenAfterRefresh !== verifiedAccessToken) ||
+              hasPendingAdoptedPolicyVerification(activeTokenAfterRefresh)
+            ) {
+              // A newer policy-pending token superseded the one just verified; keep its gate intact
+              // and re-run verification before applying older flags or admitting routes.
+              isRefreshing.current = false;
+              setCheckTrigger((prev) => prev + 1);
+              return;
+            }
             ownRefreshSucceeded = true;
-            clearAdoptedTokenPendingPolicyVerification();
             appLogger.debug("[RouteGuard] Silent refresh succeeded");
             const refreshData = result.value;
             commitSubInfo(
