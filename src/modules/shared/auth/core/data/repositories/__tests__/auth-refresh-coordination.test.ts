@@ -1620,5 +1620,57 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       expect(useAppStore.getState().mustChangePassword).toBe(true);
       expect(storageMap.has(STORAGE_KEYS.APP_STORE)).toBe(true);
     }
+
+    // 22. Broadcast handler propagates `{ policyCommitFailed: true }` when a store setter throws
+    //     before mutating memory, keeping `pendingPolicyVerificationToken` armed instead of clearing it.
+    resetSessionRefreshCoordinator();
+    storageMap.clear();
+    useAppStore.setState({
+      isAuthenticated: true,
+      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+      mustChangePassword: false,
+      requireMfaEnrollment: false,
+    });
+    // Ensure coordinator broadcast listener is registered by priming a single refresh cycle first.
+    const primeRepo = new AuthRepository(
+      makeAuthService(
+        vi.fn().mockResolvedValue(
+          LoginResponseModel.fromJson({
+            success: true,
+            accessToken: VALID_INITIAL_JWT,
+            requireMfaEnrollment: false,
+            mustChangePassword: false,
+          }),
+        ),
+      ),
+    );
+    await primeRepo.refreshToken({ skipAdapterCleanupMarker: true });
+
+    let receivedPolicyArg: unknown = "unset";
+    let receivedMetaArg: { policyCommitFailed?: boolean } | undefined;
+    const unsubProbe = authBroadcast.onTokenRefreshed((_tok, policy, _scope, meta) => {
+      receivedPolicyArg = policy;
+      receivedMetaArg = meta;
+    });
+    const setterSpy = vi
+      .spyOn(useAppStore.getState(), "setRequireMfaEnrollment")
+      .mockImplementation(() => {
+        throw new Error("Simulated pre-mutation store failure");
+      });
+    try {
+      (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
+        type: "TOKEN_REFRESHED",
+        accessToken: tokenB,
+        sessionPolicy: { requireMfaEnrollment: true, mustChangePassword: true },
+        scope: { tenantId: "t-1", principalUsername: "admin" },
+      });
+      expect(receivedPolicyArg).toBeUndefined();
+      expect(receivedMetaArg).toEqual({ policyCommitFailed: true });
+      expect(hasPendingAdoptedPolicyVerification(tokenB)).toBe(true);
+      expect(getRecordedTokenSessionPolicy(tokenB)).toBeNull();
+    } finally {
+      setterSpy.mockRestore();
+      unsubProbe();
+    }
   });
 });

@@ -66,7 +66,14 @@ const {
     mockReconcileInstance: vi.fn(() => true),
     mockSetSessionInstance: vi.fn(),
     mockOnTokenRefreshedRef: {
-      current: null as ((token?: string, sessionPolicy?: unknown) => void) | null,
+      current: null as
+        | ((
+            token?: string,
+            sessionPolicy?: unknown,
+            scope?: unknown,
+            meta?: { policyCommitFailed?: boolean },
+          ) => void)
+        | null,
     },
     mockOnLoginSuccessRef: { current: null as ((scope?: unknown) => void) | null },
     mockQueryClear: vi.fn(),
@@ -98,7 +105,14 @@ vi.mock("@core/common/secure-token-service", () => ({
 }));
 vi.mock("@core/common/broadcast-auth", () => ({
   authBroadcast: {
-    onTokenRefreshed: (cb: (token?: string, sessionPolicy?: unknown) => void) => {
+    onTokenRefreshed: (
+      cb: (
+        token?: string,
+        sessionPolicy?: unknown,
+        scope?: unknown,
+        meta?: { policyCommitFailed?: boolean },
+      ) => void,
+    ) => {
       mockOnTokenRefreshedRef.current = cb;
       return () => {
         if (mockOnTokenRefreshedRef.current === cb) mockOnTokenRefreshedRef.current = null;
@@ -1163,6 +1177,131 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     );
     expect(mockAppState.setRequireMfaEnrollment).toHaveBeenCalledWith(true);
     expect(screen.queryByTestId("protected-mfa-check")).not.toBeInTheDocument();
+    coord.resetSessionRefreshCoordinator();
+  });
+
+  it("shows SessionRecoveryView on /login when /me fails transiently after re-render flips resolution to async_restore_principal", async () => {
+    const coord = await import("@core/auth/session-refresh-coordinator");
+    coord.resetSessionRefreshCoordinator();
+    mockPathname = "/login";
+    mockAppState.isAuthenticated = false;
+    mockAppState.user = null;
+    mockHasToken.mockReturnValue(true);
+    mockAccessToken.mockReturnValue("tok-login-me-503");
+    coord.markAdoptedTokenPendingPolicyVerification("tok-login-me-503");
+
+    function RealLoginMountProbe() {
+      useLoginViewModel();
+      return <div data-testid="login-page-child">Login</div>;
+    }
+
+    mockRefreshToken.mockImplementationOnce(async () => {
+      coord.clearAdoptedTokenPendingPolicyVerification("tok-login-me-503");
+      return {
+        kind: "ok",
+        value: {
+          accessToken: "tok-login-me-503",
+          mustChangePassword: false,
+          requireMfaEnrollment: false,
+          defaultRedirectPath: "/hub",
+        },
+      };
+    });
+
+    let rejectPrincipal!: (err: unknown) => void;
+    mockGetCurrentPrincipal.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectPrincipal = reject;
+        }),
+    );
+
+    const { rerender } = render(
+      <RouteGuard>
+        <RealLoginMountProbe />
+      </RouteGuard>,
+    );
+
+    await waitFor(() => expect(rejectPrincipal).toBeTypeOf("function"));
+    // Re-render while /me is still pending: resolution transitions to async_restore_principal.
+    rerender(
+      <RouteGuard>
+        <RealLoginMountProbe />
+      </RouteGuard>,
+    );
+    expect(screen.queryByTestId("login-page-child")).not.toBeInTheDocument();
+
+    // Transient /me failure must still set preserveAuthRecovery: true on /login and render SessionRecoveryView.
+    await act(async () => {
+      rejectPrincipal(Object.assign(new Error("Principal 503"), { status: 503 }));
+    });
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+    expect(screen.getByTestId("session-recovery-retry")).toBeInTheDocument();
+    expect(screen.getByTestId("session-recovery-signout")).toBeInTheDocument();
+    expect(screen.queryByTestId("login-page-child")).not.toBeInTheDocument();
+    expect(mockClearSessionOnLoginMount).not.toHaveBeenCalled();
+    coord.resetSessionRefreshCoordinator();
+  });
+
+  it("keeps policy gate armed and enters SessionRecoveryView when restore or broadcast policy setter throws before mutating memory", async () => {
+    const coord = await import("@core/auth/session-refresh-coordinator");
+    coord.resetSessionRefreshCoordinator();
+
+    // 1. Restore path: setRequireMfaEnrollment throws before mutating state -> gate stays armed + SessionRecoveryView.
+    mockPathname = "/crm/leads";
+    mockAppState.isAuthenticated = false;
+    mockAppState.user = null;
+    mockAppState.requireMfaEnrollment = false;
+    mockHasToken.mockReturnValue(true);
+    mockAccessToken.mockReturnValue("tok-restore-fail");
+    coord.recordTokenSessionPolicy("tok-restore-fail", {
+      requireMfaEnrollment: true,
+      mustChangePassword: false,
+      subscriptionStatus: "Active",
+    });
+    mockAppState.setRequireMfaEnrollment.mockImplementationOnce(() => {
+      throw new Error("Store write aborted before memory update");
+    });
+    mockGetCurrentPrincipal.mockResolvedValueOnce({
+      id: "user-1",
+      username: "admin",
+      tenantId: "tenant-1",
+    });
+
+    const { unmount } = render(
+      <RouteGuard>
+        <div data-testid="protected-incomplete-restore">Protected</div>
+      </RouteGuard>,
+    );
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+    expect(screen.queryByTestId("protected-incomplete-restore")).not.toBeInTheDocument();
+    expect(coord.hasPendingAdoptedPolicyVerification("tok-restore-fail")).toBe(true);
+    unmount();
+
+    // 2. Broadcast path: sibling broadcast with { policyCommitFailed: true } on an idle authenticated tab
+    //    arms pendingPolicyVerificationToken and enters SessionRecoveryView without admitting protected content.
+    coord.resetSessionRefreshCoordinator();
+    mockAppState.isAuthenticated = true;
+    mockAppState.user = { id: "user-1", username: "admin", tenantId: "tenant-1" };
+    mockAppState.requireMfaEnrollment = false;
+    mockHasToken.mockReturnValue(true);
+    mockAccessToken.mockReturnValue("tok-bcast-fail");
+
+    render(
+      <RouteGuard>
+        <div data-testid="protected-incomplete-bcast">Protected</div>
+      </RouteGuard>,
+    );
+    expect(screen.getByTestId("protected-incomplete-bcast")).toBeInTheDocument();
+
+    await act(async () => {
+      mockOnTokenRefreshedRef.current?.("tok-bcast-fail", undefined, undefined, {
+        policyCommitFailed: true,
+      });
+    });
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+    expect(screen.queryByTestId("protected-incomplete-bcast")).not.toBeInTheDocument();
+    expect(coord.hasPendingAdoptedPolicyVerification("tok-bcast-fail")).toBe(true);
     coord.resetSessionRefreshCoordinator();
   });
 });
