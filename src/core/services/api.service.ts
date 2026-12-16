@@ -34,6 +34,7 @@ import {
   getLastCoordinatedRefreshToken,
   getLastRefreshOutcome,
   getSessionAuthGeneration,
+  hasPendingAdoptedPolicyVerification,
   isLastRefreshFailureTransient,
   isSupersededAuthFlightError,
   resetSessionRefreshCoordinator,
@@ -359,7 +360,9 @@ export class ApiService implements IApiService {
           if (
             activeToken &&
             activeToken !== sentToken &&
-            activeToken === getLastCoordinatedRefreshToken()
+            activeToken === getLastCoordinatedRefreshToken() &&
+            !isLastRefreshFailureTransient() &&
+            !hasPendingAdoptedPolicyVerification(activeToken)
           ) {
             appLogger.auth(
               "Newer coordinated token present in secureTokenService — retrying request immediately",
@@ -445,10 +448,13 @@ export class ApiService implements IApiService {
 
             // A sibling tab may have published a compatible rotated token via BroadcastChannel.
             const siblingToken = secureTokenService.getAccessToken();
+            const siblingPolicyPending = hasPendingAdoptedPolicyVerification(siblingToken);
             if (
               siblingToken &&
               siblingToken !== sentToken &&
-              siblingToken === getLastCoordinatedRefreshToken()
+              siblingToken === getLastCoordinatedRefreshToken() &&
+              !isLastRefreshFailureTransient() &&
+              !siblingPolicyPending
             ) {
               appLogger.auth(
                 "Retrying with verified sibling-tab refresh token after handler returned null",
@@ -460,12 +466,14 @@ export class ApiService implements IApiService {
               return this.axiosInstance(originalRequest);
             }
 
-            if (isLastRefreshFailureTransient()) {
+            if (isLastRefreshFailureTransient() || siblingPolicyPending) {
               const outcome = getLastRefreshOutcome();
               const transientSource =
                 outcome?.kind === "transient" && outcome.error !== undefined
                   ? outcome.error
-                  : error;
+                  : siblingPolicyPending
+                    ? new Error("Session policy verification still pending")
+                    : error;
               const transientErr = toTransientAuthRefreshError(transientSource);
               appLogger.warn(
                 "Token refresh failed transiently (429/5xx/offline); preserving active session",
@@ -485,10 +493,13 @@ export class ApiService implements IApiService {
             }
 
             const siblingToken = secureTokenService.getAccessToken();
+            const siblingPolicyPending = hasPendingAdoptedPolicyVerification(siblingToken);
             if (
               siblingToken &&
               siblingToken !== sentToken &&
-              siblingToken === getLastCoordinatedRefreshToken()
+              siblingToken === getLastCoordinatedRefreshToken() &&
+              !isLastRefreshFailureTransient() &&
+              !siblingPolicyPending
             ) {
               appLogger.auth("Retrying with verified sibling-tab refresh token after rejection");
               resolveFlightQueue(siblingToken);
@@ -498,7 +509,11 @@ export class ApiService implements IApiService {
               return this.axiosInstance(originalRequest);
             }
 
-            if (isTransientAuthFailure(refreshError) || isLastRefreshFailureTransient()) {
+            if (
+              isTransientAuthFailure(refreshError) ||
+              isLastRefreshFailureTransient() ||
+              siblingPolicyPending
+            ) {
               const outcome = getLastRefreshOutcome();
               const transientSource = isTransientAuthFailure(refreshError)
                 ? refreshError

@@ -77,6 +77,7 @@ import {
   getSessionAuthGeneration,
   getSessionLoginGeneration,
   hasPendingAdoptedPolicyVerification,
+  isSupersededAuthFlightError,
   markAdoptedTokenPendingPolicyVerification,
   recordRefreshSuccess,
   recordTokenSessionPolicy,
@@ -1027,6 +1028,13 @@ export function RouteGuard({ children }: RouteGuardProps) {
         let failureError: unknown = null;
         let ownRefreshSucceeded = false;
         let effectiveFailureScopeKey = initiatedSessionScopeKey;
+        let principalRequestToken: string | null = null;
+        const hasPrincipalTokenChanged = (): boolean =>
+          Boolean(
+            principalRequestToken &&
+            typeof secureTokenService.getAccessToken === "function" &&
+            secureTokenService.getAccessToken() !== principalRequestToken,
+          );
         try {
           const result = await authRepo.refreshToken({ skipAdapterCleanupMarker: true });
           if (!isMountedRef.current || hasSessionChanged()) {
@@ -1087,10 +1095,16 @@ export function RouteGuard({ children }: RouteGuardProps) {
               }
             }
 
+            principalRequestToken =
+              activeTokenAfterRefresh ??
+              verifiedAccessToken ??
+              (typeof secureTokenService.getAccessToken === "function"
+                ? secureTokenService.getAccessToken()
+                : null);
             const user = await authRepo.getCurrentPrincipal();
-            if (!isMountedRef.current || hasSessionChanged()) {
+            if (!isMountedRef.current || hasSessionChanged() || hasPrincipalTokenChanged()) {
               isRefreshing.current = false;
-              if (isMountedRef.current && hasSessionChanged()) {
+              if (isMountedRef.current && (hasSessionChanged() || hasPrincipalTokenChanged())) {
                 setCheckTrigger((prev) => prev + 1);
               }
               return;
@@ -1118,33 +1132,60 @@ export function RouteGuard({ children }: RouteGuardProps) {
                 (activeTokenAtPrincipal
                   ? getRecordedTokenSessionPolicy(activeTokenAtPrincipal)
                   : null) ?? refreshPolicy;
-              commitAuth(user, resolvedPermissions, resolvedRoles);
-              effectiveFailureScopeKey = `${latestTargetRef.current.activeTenantId ?? "platform"}:${user.username ?? ""}:1`;
-              const postAuthCommit = commitSessionPolicyToRestoredStore(
-                () => useAppStore.getState(),
-                finalPolicy,
-              );
-              if (postAuthCommit.storagePersistenceError) {
+              let authPersistError: unknown = null;
+              try {
+                commitAuth(user, resolvedPermissions, resolvedRoles);
+              } catch (err) {
+                authPersistError = err;
                 appLogger.warn(
-                  "[RouteGuard] Non-fatal persistence error applying post-auth policy",
-                  postAuthCommit.storagePersistenceError,
+                  "[RouteGuard] Non-fatal persistence error committing refreshed principal to storage",
+                  err,
                 );
               }
-              if (!postAuthCommit.skippedUnauthenticated && !postAuthCommit.memoryCommitted) {
+              const stateAfterAuth = useAppStore.getState();
+              const principalCommittedInMemory =
+                authPersistError === null ||
+                Boolean(
+                  stateAfterAuth.isAuthenticated &&
+                  String(stateAfterAuth.user?.id ?? "") === String(user.id),
+                );
+              if (!principalCommittedInMemory) {
                 if (activeTokenAtPrincipal) {
                   markAdoptedTokenPendingPolicyVerification(activeTokenAtPrincipal);
                 }
                 failureError = toTransientAuthRefreshError(
-                  postAuthCommit.storagePersistenceError instanceof Error
-                    ? postAuthCommit.storagePersistenceError
-                    : new Error("Failed to commit post-auth session policy in memory"),
+                  authPersistError instanceof Error
+                    ? authPersistError
+                    : new Error("Failed to commit refreshed principal in memory"),
                 );
               } else {
-                isRefreshing.current = false;
-                setPendingPrincipalVerification(false);
-                setTransientSessionFailure(null);
-                setCheckTrigger((prev) => prev + 1);
-                return;
+                effectiveFailureScopeKey = `${latestTargetRef.current.activeTenantId ?? user.tenantId ?? "platform"}:${user.username ?? ""}:1`;
+                const postAuthCommit = commitSessionPolicyToRestoredStore(
+                  () => useAppStore.getState(),
+                  finalPolicy,
+                );
+                if (postAuthCommit.storagePersistenceError) {
+                  appLogger.warn(
+                    "[RouteGuard] Non-fatal persistence error applying post-auth policy",
+                    postAuthCommit.storagePersistenceError,
+                  );
+                }
+                if (!postAuthCommit.skippedUnauthenticated && !postAuthCommit.memoryCommitted) {
+                  if (activeTokenAtPrincipal) {
+                    markAdoptedTokenPendingPolicyVerification(activeTokenAtPrincipal);
+                  }
+                  failureError = toTransientAuthRefreshError(
+                    postAuthCommit.storagePersistenceError instanceof Error
+                      ? postAuthCommit.storagePersistenceError
+                      : new Error("Failed to commit post-auth session policy in memory"),
+                  );
+                } else {
+                  isRefreshing.current = false;
+                  setPendingPrincipalVerification(false);
+                  setTransientSessionFailure(null);
+                  setCheckTrigger((prev) => prev + 1);
+                  return;
+                }
               }
             } else {
               failureError = new Error("Empty principal returned after session refresh");
@@ -1159,7 +1200,14 @@ export function RouteGuard({ children }: RouteGuardProps) {
 
         isRefreshing.current = false;
         if (!isMountedRef.current) return;
-        if (hasSessionChanged()) {
+        if (hasSessionChanged() || hasPrincipalTokenChanged()) {
+          setCheckTrigger((prev) => prev + 1);
+          return;
+        }
+        if (isSupersededAuthFlightError(failureError)) {
+          appLogger.debug(
+            "[RouteGuard] Refresh flight superseded by sibling token — re-evaluating current session",
+          );
           setCheckTrigger((prev) => prev + 1);
           return;
         }
@@ -1244,17 +1292,27 @@ export function RouteGuard({ children }: RouteGuardProps) {
         isRestoringPrincipal.current = true;
         const initiatedSessionScopeKey = sessionRecoveryScopeKey;
         const initiatedAuthGeneration = getSessionAuthGeneration();
+        const initiatedRestoreToken =
+          typeof secureTokenService.getAccessToken === "function"
+            ? secureTokenService.getAccessToken()
+            : null;
         const hasSessionChanged = (): boolean =>
           latestTargetRef.current.sessionRecoveryScopeKey !== initiatedSessionScopeKey ||
           getSessionAuthGeneration() !== initiatedAuthGeneration;
+        const hasRestoreTokenChanged = (): boolean =>
+          Boolean(
+            initiatedRestoreToken &&
+            typeof secureTokenService.getAccessToken === "function" &&
+            secureTokenService.getAccessToken() !== initiatedRestoreToken,
+          );
         appLogger.debug("[RouteGuard] Token exists → restoring/verifying principal");
         let restoreError: unknown = null;
         let effectiveRestoreScopeKey = initiatedSessionScopeKey;
         try {
           const user = await authRepo.getCurrentPrincipal();
-          if (!isMountedRef.current || hasSessionChanged()) {
+          if (!isMountedRef.current || hasSessionChanged() || hasRestoreTokenChanged()) {
             isRestoringPrincipal.current = false;
-            if (isMountedRef.current && hasSessionChanged()) {
+            if (isMountedRef.current && (hasSessionChanged() || hasRestoreTokenChanged())) {
               setCheckTrigger((prev) => prev + 1);
             }
             return;
@@ -1282,31 +1340,64 @@ export function RouteGuard({ children }: RouteGuardProps) {
             const recordedPolicyAtRestore = activeTokenAtRestore
               ? getRecordedTokenSessionPolicy(activeTokenAtRestore)
               : null;
-            commitAuth(user, resolvedPermissions, resolvedRoles);
-            effectiveRestoreScopeKey = `${latestTargetRef.current.activeTenantId ?? "platform"}:${user.username ?? ""}:1`;
-            if (recordedPolicyAtRestore) {
-              const restorePolicyCommit = commitSessionPolicyToRestoredStore(
-                () => useAppStore.getState(),
-                recordedPolicyAtRestore,
+            let restoreAuthPersistError: unknown = null;
+            try {
+              commitAuth(user, resolvedPermissions, resolvedRoles);
+            } catch (err) {
+              restoreAuthPersistError = err;
+              appLogger.warn(
+                "[RouteGuard] Non-fatal persistence error committing restored principal to storage",
+                err,
               );
-              if (restorePolicyCommit.storagePersistenceError) {
-                appLogger.warn(
-                  "[RouteGuard] Non-fatal persistence error applying adopted sibling policy",
-                  restorePolicyCommit.storagePersistenceError,
-                );
+            }
+            const stateAfterRestoreAuth = useAppStore.getState();
+            const restorePrincipalCommittedInMemory =
+              restoreAuthPersistError === null ||
+              Boolean(
+                stateAfterRestoreAuth.isAuthenticated &&
+                String(stateAfterRestoreAuth.user?.id ?? "") === String(user.id),
+              );
+            if (!restorePrincipalCommittedInMemory) {
+              if (activeTokenAtRestore) {
+                markAdoptedTokenPendingPolicyVerification(activeTokenAtRestore);
               }
-              if (
-                !restorePolicyCommit.skippedUnauthenticated &&
-                !restorePolicyCommit.memoryCommitted
-              ) {
-                if (activeTokenAtRestore) {
-                  markAdoptedTokenPendingPolicyVerification(activeTokenAtRestore);
-                }
-                restoreError = toTransientAuthRefreshError(
-                  restorePolicyCommit.storagePersistenceError instanceof Error
-                    ? restorePolicyCommit.storagePersistenceError
-                    : new Error("Failed to commit adopted sibling session policy in memory"),
+              restoreError = toTransientAuthRefreshError(
+                restoreAuthPersistError instanceof Error
+                  ? restoreAuthPersistError
+                  : new Error("Failed to commit restored principal in memory"),
+              );
+            } else {
+              effectiveRestoreScopeKey = `${latestTargetRef.current.activeTenantId ?? user.tenantId ?? "platform"}:${user.username ?? ""}:1`;
+              if (recordedPolicyAtRestore) {
+                const restorePolicyCommit = commitSessionPolicyToRestoredStore(
+                  () => useAppStore.getState(),
+                  recordedPolicyAtRestore,
                 );
+                if (restorePolicyCommit.storagePersistenceError) {
+                  appLogger.warn(
+                    "[RouteGuard] Non-fatal persistence error applying adopted sibling policy",
+                    restorePolicyCommit.storagePersistenceError,
+                  );
+                }
+                if (
+                  !restorePolicyCommit.skippedUnauthenticated &&
+                  !restorePolicyCommit.memoryCommitted
+                ) {
+                  if (activeTokenAtRestore) {
+                    markAdoptedTokenPendingPolicyVerification(activeTokenAtRestore);
+                  }
+                  restoreError = toTransientAuthRefreshError(
+                    restorePolicyCommit.storagePersistenceError instanceof Error
+                      ? restorePolicyCommit.storagePersistenceError
+                      : new Error("Failed to commit adopted sibling session policy in memory"),
+                  );
+                } else {
+                  isRestoringPrincipal.current = false;
+                  setPendingPrincipalVerification(false);
+                  setTransientSessionFailure(null);
+                  setCheckTrigger((prev) => prev + 1);
+                  return;
+                }
               } else {
                 isRestoringPrincipal.current = false;
                 setPendingPrincipalVerification(false);
@@ -1314,12 +1405,6 @@ export function RouteGuard({ children }: RouteGuardProps) {
                 setCheckTrigger((prev) => prev + 1);
                 return;
               }
-            } else {
-              isRestoringPrincipal.current = false;
-              setPendingPrincipalVerification(false);
-              setTransientSessionFailure(null);
-              setCheckTrigger((prev) => prev + 1);
-              return;
             }
           } else {
             restoreError = new Error("Empty principal returned during session restore");
@@ -1331,7 +1416,14 @@ export function RouteGuard({ children }: RouteGuardProps) {
 
         isRestoringPrincipal.current = false;
         if (!isMountedRef.current) return;
-        if (hasSessionChanged()) {
+        if (hasSessionChanged() || hasRestoreTokenChanged()) {
+          setCheckTrigger((prev) => prev + 1);
+          return;
+        }
+        if (isSupersededAuthFlightError(restoreError)) {
+          appLogger.debug(
+            "[RouteGuard] Principal restore superseded by sibling token — re-evaluating current session",
+          );
           setCheckTrigger((prev) => prev + 1);
           return;
         }
