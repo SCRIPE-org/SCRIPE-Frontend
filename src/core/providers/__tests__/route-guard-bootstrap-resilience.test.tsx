@@ -93,6 +93,7 @@ vi.mock("@tanstack/react-query", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@tanstack/react-query")>();
   return { ...actual, useQueryClient: () => ({ clear: mockQueryClear }) };
 });
+const mockTokenSubscribers = new Set<() => void>();
 vi.mock("@core/common/secure-token-service", () => ({
   secureTokenService: {
     hasToken: () => mockHasToken(),
@@ -100,8 +101,15 @@ vi.mock("@core/common/secure-token-service", () => ({
     isTokenExpired: () => false,
     getAccessToken: () => (mockHasToken() ? mockAccessToken() : null),
     setAccessToken: () => {},
-    clearTokens: () => {},
-    subscribe: () => () => {},
+    clearTokens: () => {
+      for (const listener of mockTokenSubscribers) listener();
+    },
+    subscribe: (listener: () => void) => {
+      mockTokenSubscribers.add(listener);
+      return () => {
+        mockTokenSubscribers.delete(listener);
+      };
+    },
   },
 }));
 vi.mock("@core/common/broadcast-auth", () => ({
