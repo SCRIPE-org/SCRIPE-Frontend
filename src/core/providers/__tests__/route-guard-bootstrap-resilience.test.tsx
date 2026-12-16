@@ -1512,7 +1512,18 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
 
   it("surfaces bounded recovery on tokenless /login after repeated SESSION_SUPERSEDED without revoking a sibling session", async () => {
     const coord = await import("@core/auth/session-refresh-coordinator");
+    const { AuthRepository } = await import("@modules/auth/core/data/repositories/AuthRepository");
+    const { STORAGE_KEYS } = await import("@core/config/storage-keys");
     coord.resetSessionRefreshCoordinator();
+
+    const siblingAppStorage = JSON.stringify({
+      state: {
+        isAuthenticated: true,
+        user: { id: "user-1", username: "admin", tenantId: "tenant-1" },
+      },
+    });
+    localStorageMap.set("scr_auth_session_instance", "inst-sibling-pending");
+    localStorageMap.set(STORAGE_KEYS.APP_STORE, siblingAppStorage);
 
     mockPathname = "/login";
     mockAppState.isAuthenticated = true;
@@ -1526,9 +1537,19 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
       error: coord.createSessionSupersededError(),
     });
 
+    const realAuthRepo = new AuthRepository({} as never);
+    mockClearSessionOnLoginMount.mockImplementationOnce(() => {
+      realAuthRepo.clearSessionOnLoginMount();
+    });
+
+    function RealLoginMountAfterSuperseded() {
+      useLoginViewModel();
+      return <div data-testid="login-form-after-superseded">Login Form</div>;
+    }
+
     render(
       <RouteGuard>
-        <div data-testid="login-form-after-superseded">Login Form</div>
+        <RealLoginMountAfterSuperseded />
       </RouteGuard>,
     );
 
@@ -1537,16 +1558,24 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     expect(mockForceLogout).not.toHaveBeenCalled();
     expect(mockLogout).not.toHaveBeenCalled();
     expect(mockQueryClear).not.toHaveBeenCalled();
+    mockSyncInstance.mockClear();
 
-    // Clicking Sign out from recovery when a sibling instance owns the origin MUST NOT revoke
-    // the sibling's cookie or overwrite app-storage; instead it releases /login cleanly.
+    // Clicking Sign out from recovery when a sibling instance owns the origin MUST NOT adopt the
+    // sibling instance, revoke its cookie, or let LoginView's real clearSessionOnLoginMount wipe
+    // shared scr_auth_session_instance or app-storage.
     fireEvent.click(screen.getByTestId("session-recovery-signout"));
     await waitFor(() =>
       expect(screen.getByTestId("login-form-after-superseded")).toBeInTheDocument(),
     );
+    await waitFor(() => expect(mockClearSessionOnLoginMount).toHaveBeenCalledTimes(1));
+    expect(mockSyncInstance).not.toHaveBeenCalled();
+    expect(mockReconcileInstance).not.toHaveBeenCalled();
+    expect(mockSetSessionInstance).not.toHaveBeenCalled();
     expect(mockLogout).not.toHaveBeenCalled();
     expect(mockForceLogout).not.toHaveBeenCalled();
     expect(mockBroadcastLogout).not.toHaveBeenCalled();
+    expect(localStorageMap.get("scr_auth_session_instance")).toBe("inst-sibling-pending");
+    expect(localStorageMap.get(STORAGE_KEYS.APP_STORE)).toBe(siblingAppStorage);
     coord.resetSessionRefreshCoordinator();
   });
 });

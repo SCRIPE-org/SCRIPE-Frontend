@@ -16,6 +16,7 @@ import {
   isLastRefreshFailureTransient,
   isSupersededAuthFlightError,
   markAdoptedTokenPendingPolicyVerification,
+  markLoginMountPreserveSiblingSession,
   resetSessionRefreshCoordinator,
 } from "@core/auth/session-refresh-coordinator";
 import { authBroadcast } from "@core/common/broadcast-auth";
@@ -2055,6 +2056,73 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       expect(hasPendingAdoptedPolicyVerification(tokenB)).toBe(true);
       expect(secureTokenService.getAccessToken()).toBe(tokenB);
       expect(logoutSpy).not.toHaveBeenCalled();
+    }
+
+    // 26. Real AuthRepository.clearSessionOnLoginMount() MUST preserve shared
+    //     localStorage["scr_auth_session_instance"] and ["app-storage"] whenever RouteGuard armed
+    //     markLoginMountPreserveSiblingSession() OR a sibling owns a newer origin instance,
+    //     while still clearing an owned single-tab session normally.
+    resetSessionRefreshCoordinator();
+    storageMap.clear();
+    const siblingPersistedPayload = JSON.stringify({
+      state: {
+        isAuthenticated: true,
+        user: { id: "u-1", tenantId: "t-1", username: "admin" },
+      },
+    });
+    storageMap.set("scr_auth_session_instance", "inst-sibling-live");
+    storageMap.set(STORAGE_KEYS.APP_STORE, siblingPersistedPayload);
+    useAppStore.setState({
+      isAuthenticated: true,
+      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+    });
+    authBroadcast.setSessionInstanceId(null);
+
+    let loginMountAppStoreWrites = 0;
+    const origPersistStorage = useAppStore.persist.getOptions().storage;
+    const trackingStorage: Storage = {
+      get length() {
+        return storageMap.size;
+      },
+      clear: () => storageMap.clear(),
+      key: (i: number) => Array.from(storageMap.keys())[i] ?? null,
+      getItem: (key: string) => storageMap.get(key) ?? null,
+      removeItem: (key: string) => {
+        storageMap.delete(key);
+      },
+      setItem: (key: string, val: string) => {
+        if (key === STORAGE_KEYS.APP_STORE) loginMountAppStoreWrites += 1;
+        storageMap.set(key, val);
+      },
+    };
+    useAppStore.persist.setOptions({ storage: createJSONStorage(() => trackingStorage) });
+    try {
+      const loginMountRepo = new AuthRepository(makeAuthService(vi.fn()));
+
+      // Case A: RouteGuard armed markLoginMountPreserveSiblingSession() on /login release.
+      markLoginMountPreserveSiblingSession();
+      loginMountRepo.clearSessionOnLoginMount();
+      expect(loginMountAppStoreWrites).toBe(0);
+      expect(storageMap.get("scr_auth_session_instance")).toBe("inst-sibling-live");
+      expect(storageMap.get(STORAGE_KEYS.APP_STORE)).toBe(siblingPersistedPayload);
+      expect(useAppStore.getState().isAuthenticated).toBe(true);
+
+      // Case B: Active tab held an older instance while sibling rotated origin to inst-sibling-live.
+      authBroadcast.setSessionInstanceId("inst-older-tab");
+      storageMap.set("scr_auth_session_instance", "inst-sibling-live");
+      loginMountRepo.clearSessionOnLoginMount();
+      expect(loginMountAppStoreWrites).toBe(0);
+      expect(storageMap.get("scr_auth_session_instance")).toBe("inst-sibling-live");
+      expect(storageMap.get(STORAGE_KEYS.APP_STORE)).toBe(siblingPersistedPayload);
+
+      // Case C: Single-tab owned session still clears normally on /login mount.
+      authBroadcast.setSessionInstanceId("inst-owned-tab");
+      storageMap.set("scr_auth_session_instance", "inst-owned-tab");
+      loginMountRepo.clearSessionOnLoginMount();
+      expect(storageMap.has("scr_auth_session_instance")).toBe(false);
+      expect(useAppStore.getState().isAuthenticated).toBe(false);
+    } finally {
+      useAppStore.persist.setOptions({ storage: origPersistStorage });
     }
   });
 });
