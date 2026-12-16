@@ -68,6 +68,7 @@ import { isSafeRedirectTarget, buildPostAuthEntryUrl } from "@core/common/redire
 import {
   classifyAuthSessionFailure,
   commitSessionPolicyToRestoredStore,
+  toTransientAuthRefreshError,
   type AuthFailureClassification,
 } from "@core/auth/auth-failure-classifier";
 import {
@@ -633,7 +634,8 @@ export function RouteGuard({ children }: RouteGuardProps) {
     targetKey,
     sessionRecoveryScopeKey,
     normalizedPath,
-    asyncIsAuthPage: ALL_AUTH_PAGES.has(normalizedPath),
+    activeTenantId,
+    isAuthPage: ALL_AUTH_PAGES.has(normalizedPath),
   });
 
   useEffect(() => {
@@ -730,11 +732,30 @@ export function RouteGuard({ children }: RouteGuardProps) {
 
     const unsubTokenRefresh =
       typeof authBroadcast.onTokenRefreshed === "function"
-        ? authBroadcast.onTokenRefreshed((token, sessionPolicy) => {
+        ? authBroadcast.onTokenRefreshed((token, sessionPolicy, _scope, meta) => {
             appLogger.debug("[RouteGuard] Observed cross-tab token refresh — re-checking access");
             const storeNow = useAppStore.getState();
             const hasRestoredStorePrincipal = Boolean(storeNow.isAuthenticated && storeNow.user);
             if (typeof token === "string" && token.length > 0) {
+              if (meta?.policyCommitFailed) {
+                // Incomplete in-memory policy commit on sibling broadcast: hold policy gate armed
+                // and enter transient recovery instead of admitting protected routes with stale policy.
+                markAdoptedTokenPendingPolicyVerification(token);
+                const commitError = toTransientAuthRefreshError(
+                  new Error("Failed to commit sibling session policy in memory"),
+                );
+                hasTransientFailureRef.current = true;
+                setPendingPrincipalVerification(true);
+                setTransientSessionFailure({
+                  sessionScopeKey: latestTargetRef.current.sessionRecoveryScopeKey,
+                  classification: classifyAuthSessionFailure(commitError),
+                  message: commitError.message,
+                  preserveAuthRecovery:
+                    latestTargetRef.current.isAuthPage && secureTokenService.hasToken(),
+                });
+                setCheckTrigger((prev) => prev + 1);
+                return;
+              }
               if (sessionPolicy !== undefined) {
                 recordTokenSessionPolicy(token, sessionPolicy);
                 if (!hasRestoredStorePrincipal) {
@@ -864,13 +885,14 @@ export function RouteGuard({ children }: RouteGuardProps) {
 
   const resolutionKind = resolution.kind;
   const redirectReason = resolution.kind === "redirect" ? resolution.reason : null;
-  const asyncIsAuthPage = resolution.kind === "async_refresh_token" ? resolution.isAuthPage : false;
+  const isCurrentAuthPage = ALL_AUTH_PAGES.has(normalizedPath);
   const menuRouteKey = manifestEntry?.menuRouteKey;
   const activeTransientFailure =
     transientSessionFailure &&
     transientSessionFailure.sessionScopeKey === sessionRecoveryScopeKey &&
     !isUnknownRoute &&
-    ((!isPublicRoute && !asyncIsAuthPage) || Boolean(transientSessionFailure.preserveAuthRecovery))
+    ((!isPublicRoute && !isCurrentAuthPage) ||
+      Boolean(transientSessionFailure.preserveAuthRecovery))
       ? transientSessionFailure
       : null;
   const hasTransientFailure = Boolean(activeTransientFailure);
@@ -887,9 +909,10 @@ export function RouteGuard({ children }: RouteGuardProps) {
       targetKey,
       sessionRecoveryScopeKey,
       normalizedPath,
-      asyncIsAuthPage,
+      activeTenantId,
+      isAuthPage: isCurrentAuthPage,
     };
-  }, [targetKey, sessionRecoveryScopeKey, normalizedPath, asyncIsAuthPage]);
+  }, [targetKey, sessionRecoveryScopeKey, normalizedPath, activeTenantId, isCurrentAuthPage]);
 
   useEffect(() => {
     if (!isMounted || authLoading) return;
@@ -1003,6 +1026,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
 
         let failureError: unknown = null;
         let ownRefreshSucceeded = false;
+        let effectiveFailureScopeKey = initiatedSessionScopeKey;
         try {
           const result = await authRepo.refreshToken({ skipAdapterCleanupMarker: true });
           if (!isMountedRef.current || hasSessionChanged()) {
@@ -1095,6 +1119,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
                   ? getRecordedTokenSessionPolicy(activeTokenAtPrincipal)
                   : null) ?? refreshPolicy;
               commitAuth(user, resolvedPermissions, resolvedRoles);
+              effectiveFailureScopeKey = `${latestTargetRef.current.activeTenantId ?? "platform"}:${user.username ?? ""}:1`;
               const postAuthCommit = commitSessionPolicyToRestoredStore(
                 () => useAppStore.getState(),
                 finalPolicy,
@@ -1105,13 +1130,25 @@ export function RouteGuard({ children }: RouteGuardProps) {
                   postAuthCommit.storagePersistenceError,
                 );
               }
-              isRefreshing.current = false;
-              setPendingPrincipalVerification(false);
-              setTransientSessionFailure(null);
-              setCheckTrigger((prev) => prev + 1);
-              return;
+              if (!postAuthCommit.skippedUnauthenticated && !postAuthCommit.memoryCommitted) {
+                if (activeTokenAtPrincipal) {
+                  markAdoptedTokenPendingPolicyVerification(activeTokenAtPrincipal);
+                }
+                failureError = toTransientAuthRefreshError(
+                  postAuthCommit.storagePersistenceError instanceof Error
+                    ? postAuthCommit.storagePersistenceError
+                    : new Error("Failed to commit post-auth session policy in memory"),
+                );
+              } else {
+                isRefreshing.current = false;
+                setPendingPrincipalVerification(false);
+                setTransientSessionFailure(null);
+                setCheckTrigger((prev) => prev + 1);
+                return;
+              }
+            } else {
+              failureError = new Error("Empty principal returned after session refresh");
             }
-            failureError = new Error("Empty principal returned after session refresh");
           } else {
             failureError = "error" in result ? result.error : new Error("Token refresh failed");
           }
@@ -1153,12 +1190,12 @@ export function RouteGuard({ children }: RouteGuardProps) {
             ? secureTokenService.getAccessToken()
             : undefined;
         const preserveTokenBackedAuthRecovery =
-          currentTarget.asyncIsAuthPage &&
+          currentTarget.isAuthPage &&
           (secureTokenService.hasToken() ||
             hasPendingAdoptedPolicyVerification(activeTokenAtTransient));
         if (
           classification.kind === "transient" &&
-          (!currentTarget.asyncIsAuthPage || preserveTokenBackedAuthRecovery)
+          (!currentTarget.isAuthPage || preserveTokenBackedAuthRecovery)
         ) {
           appLogger.warn(
             "[RouteGuard] Transient refresh failure (429/5xx/offline) — preserving session for recovery",
@@ -1167,7 +1204,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
             setPendingPrincipalVerification(true);
           }
           setTransientSessionFailure({
-            sessionScopeKey: initiatedSessionScopeKey,
+            sessionScopeKey: effectiveFailureScopeKey,
             classification,
             message: failureError instanceof Error ? failureError.message : "",
             preserveAuthRecovery: preserveTokenBackedAuthRecovery,
@@ -1193,10 +1230,10 @@ export function RouteGuard({ children }: RouteGuardProps) {
         forceLogout();
         qClient.clear();
 
-        if (!currentTarget.asyncIsAuthPage && !hasRedirected.current) {
+        if (!currentTarget.isAuthPage && !hasRedirected.current) {
           hasRedirected.current = true;
           navRouter.push(buildLoginRedirectUrl(currentTarget.normalizedPath));
-        } else if (currentTarget.asyncIsAuthPage) {
+        } else if (currentTarget.isAuthPage) {
           setFailedAuthPageRefreshKey(currentTarget.targetKey);
         }
         return;
@@ -1212,6 +1249,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
           getSessionAuthGeneration() !== initiatedAuthGeneration;
         appLogger.debug("[RouteGuard] Token exists → restoring/verifying principal");
         let restoreError: unknown = null;
+        let effectiveRestoreScopeKey = initiatedSessionScopeKey;
         try {
           const user = await authRepo.getCurrentPrincipal();
           if (!isMountedRef.current || hasSessionChanged()) {
@@ -1245,6 +1283,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
               ? getRecordedTokenSessionPolicy(activeTokenAtRestore)
               : null;
             commitAuth(user, resolvedPermissions, resolvedRoles);
+            effectiveRestoreScopeKey = `${latestTargetRef.current.activeTenantId ?? "platform"}:${user.username ?? ""}:1`;
             if (recordedPolicyAtRestore) {
               const restorePolicyCommit = commitSessionPolicyToRestoredStore(
                 () => useAppStore.getState(),
@@ -1256,14 +1295,35 @@ export function RouteGuard({ children }: RouteGuardProps) {
                   restorePolicyCommit.storagePersistenceError,
                 );
               }
+              if (
+                !restorePolicyCommit.skippedUnauthenticated &&
+                !restorePolicyCommit.memoryCommitted
+              ) {
+                if (activeTokenAtRestore) {
+                  markAdoptedTokenPendingPolicyVerification(activeTokenAtRestore);
+                }
+                restoreError = toTransientAuthRefreshError(
+                  restorePolicyCommit.storagePersistenceError instanceof Error
+                    ? restorePolicyCommit.storagePersistenceError
+                    : new Error("Failed to commit adopted sibling session policy in memory"),
+                );
+              } else {
+                isRestoringPrincipal.current = false;
+                setPendingPrincipalVerification(false);
+                setTransientSessionFailure(null);
+                setCheckTrigger((prev) => prev + 1);
+                return;
+              }
+            } else {
+              isRestoringPrincipal.current = false;
+              setPendingPrincipalVerification(false);
+              setTransientSessionFailure(null);
+              setCheckTrigger((prev) => prev + 1);
+              return;
             }
-            isRestoringPrincipal.current = false;
-            setPendingPrincipalVerification(false);
-            setTransientSessionFailure(null);
-            setCheckTrigger((prev) => prev + 1);
-            return;
+          } else {
+            restoreError = new Error("Empty principal returned during session restore");
           }
-          restoreError = new Error("Empty principal returned during session restore");
         } catch (error) {
           restoreError = error;
           appLogger.error("[RouteGuard] Session restore failed:", error);
@@ -1283,10 +1343,10 @@ export function RouteGuard({ children }: RouteGuardProps) {
           );
           setPendingPrincipalVerification(true);
           setTransientSessionFailure({
-            sessionScopeKey: initiatedSessionScopeKey,
+            sessionScopeKey: effectiveRestoreScopeKey,
             classification,
             message: restoreError instanceof Error ? restoreError.message : "",
-            preserveAuthRecovery: currentTarget.asyncIsAuthPage && secureTokenService.hasToken(),
+            preserveAuthRecovery: currentTarget.isAuthPage && secureTokenService.hasToken(),
           });
           return;
         }
@@ -1310,7 +1370,6 @@ export function RouteGuard({ children }: RouteGuardProps) {
     sessionRecoveryScopeKey,
     resolutionKind,
     redirectReason,
-    asyncIsAuthPage,
     normalizedPath,
     menuRouteKey,
     hasTransientFailure,

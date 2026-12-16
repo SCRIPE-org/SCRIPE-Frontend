@@ -83,7 +83,12 @@ class AuthBroadcastService {
   private onLogoutCallbacks = new Set<() => void>();
   private onLoginSuccessCallbacks = new Set<(scope?: AuthBroadcastScope) => void>();
   private onTokenRefreshedCallbacks = new Set<
-    (token: string, sessionPolicy?: AuthSessionPolicySnapshot, scope?: AuthBroadcastScope) => void
+    (
+      token: string,
+      sessionPolicy?: AuthSessionPolicySnapshot,
+      scope?: AuthBroadcastScope,
+      meta?: { policyCommitFailed?: boolean },
+    ) => void
   >();
   private onImpersonationCallbacks = new Set<(type: "start" | "stop") => void>();
   private onSessionInstanceReconciledCallbacks = new Set<
@@ -291,6 +296,7 @@ class AuthBroadcastService {
         if (event.expiresAt) {
           secureTokenService.setTokenExpiry(event.expiresAt);
         }
+        let policyCommitFailed = false;
         if (event.sessionPolicy) {
           const policyResult = commitSessionPolicyToRestoredStore(
             () => useAppStore.getState(),
@@ -302,9 +308,17 @@ class AuthBroadcastService {
               policyResult.storagePersistenceError,
             );
           }
+          if (!policyResult.skippedUnauthenticated && !policyResult.memoryCommitted) {
+            policyCommitFailed = true;
+          }
         }
         for (const cb of this.onTokenRefreshedCallbacks) {
-          cb(event.accessToken, event.sessionPolicy, event.scope);
+          cb(
+            event.accessToken,
+            policyCommitFailed ? undefined : event.sessionPolicy,
+            event.scope,
+            policyCommitFailed ? { policyCommitFailed: true } : undefined,
+          );
         }
         break;
 
@@ -356,6 +370,7 @@ class AuthBroadcastService {
       token: string,
       sessionPolicy?: AuthSessionPolicySnapshot,
       scope?: AuthBroadcastScope,
+      meta?: { policyCommitFailed?: boolean },
     ) => void,
   ): () => void {
     this.onTokenRefreshedCallbacks.add(callback);

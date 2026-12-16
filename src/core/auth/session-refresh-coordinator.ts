@@ -181,24 +181,34 @@ function areScopesCompatible(a?: AuthBroadcastScope, b?: AuthBroadcastScope): bo
 function ensureBroadcastListeners(): void {
   if (unsubTokenRefreshListener || unsubLogoutListener) return;
   if (typeof authBroadcast?.onTokenRefreshed === "function") {
-    unsubTokenRefreshListener = authBroadcast.onTokenRefreshed((token, sessionPolicy, scope) => {
-      if (token) {
-        if (sessionPolicy !== undefined) {
-          pendingPolicyVerificationToken = null;
-          recordedTokenSessionPolicy = { token, policy: { ...sessionPolicy } };
-        } else {
-          recordedTokenSessionPolicy = null;
-          if (pendingWakeups.size > 0) {
+    unsubTokenRefreshListener = authBroadcast.onTokenRefreshed(
+      (token, sessionPolicy, scope, meta) => {
+        if (token) {
+          if (meta?.policyCommitFailed) {
+            recordedTokenSessionPolicy = null;
             pendingPolicyVerificationToken = token;
+          } else if (sessionPolicy !== undefined) {
+            pendingPolicyVerificationToken = null;
+            recordedTokenSessionPolicy = { token, policy: { ...sessionPolicy } };
+          } else {
+            recordedTokenSessionPolicy = null;
+            if (pendingWakeups.size > 0) {
+              pendingPolicyVerificationToken = token;
+            }
           }
+          lastBroadcastToken = {
+            accessToken: token,
+            receivedAt: Date.now(),
+            scope,
+            sessionPolicy: meta?.policyCommitFailed ? undefined : sessionPolicy,
+          };
+          lastCoordinatedRefreshToken = token;
+          lastCoordinatedRefreshScope = scope;
+          lastOutcome = { kind: "ok", timestamp: Date.now() };
+          notifyPendingWakeups();
         }
-        lastBroadcastToken = { accessToken: token, receivedAt: Date.now(), scope, sessionPolicy };
-        lastCoordinatedRefreshToken = token;
-        lastCoordinatedRefreshScope = scope;
-        lastOutcome = { kind: "ok", timestamp: Date.now() };
-        notifyPendingWakeups();
-      }
-    });
+      },
+    );
   }
   if (typeof authBroadcast?.onLogout === "function") {
     unsubLogoutListener = authBroadcast.onLogout(() => {
