@@ -148,7 +148,7 @@ export function LoadingSpinner({
   })();
 
   if (inline) {
-    return <div className={cn("inline-flex items-center", className)}>{loader}</div>;
+    return <span className={cn("inline-flex items-center", className)}>{loader}</span>;
   }
 
   return (

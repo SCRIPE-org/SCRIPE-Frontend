@@ -7,6 +7,11 @@ import { useAppStore } from "@core/store/useAppStore";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useServices } from "@core/providers/service-provider";
 import { secureTokenService } from "@core/common/secure-token-service";
+import { classifyAuthSessionFailure } from "@core/auth/auth-failure-classifier";
+import {
+  isSupersededAuthFlightError,
+  markLoginMountPreserveSiblingSession,
+} from "@core/auth/session-refresh-coordinator";
 import { sanitizeHttpUrl } from "@core/common/sanitize";
 import { isSafeRedirectTarget } from "@core/common/redirect-safety";
 import { ALLOWED_OIDC_PARAMS, OIDC_KEYS } from "@core/config/oidc-keys";
@@ -73,6 +78,8 @@ export function useOAuthConsentViewModel(): OAuthConsentViewModelResult {
   const [isDenying, setIsDenying] = useState(false);
   const [isRestoringSession, setIsRestoringSession] = useState(true);
   const hasAttemptedRefresh = useRef(false);
+  const supersededRetryCountRef = useRef(0);
+  const restoreSessionRef = useRef<() => void>(() => {});
 
   // Declarative Form State
   const formRef = useRef<HTMLFormElement | null>(null);
@@ -88,48 +95,55 @@ export function useOAuthConsentViewModel(): OAuthConsentViewModelResult {
   const requestedScopes = scope ? scope.split(" ") : ["openid", "profile"];
   const userDisplayName = user?.displayName || user?.username || null;
 
-  const redirectToLogin = useCallback(() => {
-    let connectAuthorizeUrl: string;
-    if (typeof authRepository.buildOidcAuthorizeUrl === "function") {
-      connectAuthorizeUrl = authRepository.buildOidcAuthorizeUrl(searchParams);
-    } else {
-      const backendUrl =
-        process.env.NEXT_PUBLIC_IDENTITY_API_URL ||
-        process.env.NEXT_PUBLIC_API_URL ||
-        "http://localhost:5035/api";
-      let baseHost = backendUrl.replace(/\/(?:api|identity)\/?$/, "");
-      try {
-        baseHost = new URL(backendUrl).origin;
-      } catch {
-        // Keep fallback base host
+  const redirectToLogin = useCallback(
+    (options?: { preserveSession?: boolean }) => {
+      let connectAuthorizeUrl: string;
+      if (typeof authRepository.buildOidcAuthorizeUrl === "function") {
+        connectAuthorizeUrl = authRepository.buildOidcAuthorizeUrl(searchParams);
+      } else {
+        const backendUrl =
+          process.env.NEXT_PUBLIC_IDENTITY_API_URL ||
+          process.env.NEXT_PUBLIC_API_URL ||
+          "http://localhost:5035/api";
+        let baseHost = backendUrl.replace(/\/(?:api|identity)\/?$/, "");
+        try {
+          baseHost = new URL(backendUrl).origin;
+        } catch {
+          // Keep fallback base host
+        }
+        const allowedSet = new Set<string>(ALLOWED_OIDC_PARAMS);
+        const authorizeParams = new URLSearchParams();
+        searchParams.forEach((value, key) => {
+          if (key === OIDC_KEYS.CONSENT_TICKET) return;
+          if (allowedSet.has(key)) authorizeParams.set(key, value);
+        });
+        const qs = authorizeParams.toString();
+        connectAuthorizeUrl = qs
+          ? `${baseHost}/connect/authorize?${qs}`
+          : `${baseHost}/connect/authorize`;
       }
-      const allowedSet = new Set<string>(ALLOWED_OIDC_PARAMS);
-      const authorizeParams = new URLSearchParams();
-      searchParams.forEach((value, key) => {
-        if (key === OIDC_KEYS.CONSENT_TICKET) return;
-        if (allowedSet.has(key)) authorizeParams.set(key, value);
-      });
-      const qs = authorizeParams.toString();
-      connectAuthorizeUrl = qs
-        ? `${baseHost}/connect/authorize?${qs}`
-        : `${baseHost}/connect/authorize`;
-    }
 
-    secureTokenService.clearTokens();
-    logout();
-    queryClient.clear();
+      if (options?.preserveSession) {
+        markLoginMountPreserveSiblingSession();
+      } else {
+        secureTokenService.clearTokens();
+        logout();
+        queryClient.clear();
+      }
 
-    if (isSafeRedirectTarget(connectAuthorizeUrl)) {
-      router.replace(`/login?redirect=${encodeURIComponent(connectAuthorizeUrl)}`);
-      return;
-    }
-    router.replace("/login");
-  }, [authRepository, searchParams, logout, queryClient, router]);
+      if (isSafeRedirectTarget(connectAuthorizeUrl)) {
+        router.replace(`/login?redirect=${encodeURIComponent(connectAuthorizeUrl)}`);
+        return;
+      }
+      router.replace("/login");
+    },
+    [authRepository, searchParams, logout, queryClient, router],
+  );
 
   // 1. Define TanStack Query Mutations for Clean Server State
   const { mutate: restoreSession } = useMutation({
     mutationFn: async () => {
-      const result = await authRepository.refreshToken();
+      const result = await authRepository.refreshToken({ skipAdapterCleanupMarker: true });
       if (result.kind === "err") throw result.error;
 
       const me = await authRepository.getCurrentPrincipal();
@@ -138,13 +152,38 @@ export function useOAuthConsentViewModel(): OAuthConsentViewModelResult {
       return me;
     },
     onSuccess: (me) => {
+      supersededRetryCountRef.current = 0;
       setAuth(me, me.permissions || [], me.roles || []);
       setIsRestoringSession(false);
     },
-    onError: () => {
+    onError: (err) => {
+      if (isSupersededAuthFlightError(err)) {
+        // A sibling tab installed or rotated a replacement session while this restoration waited.
+        // Never clear the successor's bearer token, query cache, or persisted app-storage, and
+        // never unlock consent actions until verification + principal restoration succeed for it.
+        if (secureTokenService.hasToken() && supersededRetryCountRef.current < 1) {
+          supersededRetryCountRef.current += 1;
+          restoreSessionRef.current();
+          return;
+        }
+        redirectToLogin({ preserveSession: true });
+        return;
+      }
+      if (
+        supersededRetryCountRef.current > 0 &&
+        classifyAuthSessionFailure(err).kind === "transient"
+      ) {
+        // Preserve the replacement sibling session when verification hits a transient 429/5xx/network fault.
+        redirectToLogin({ preserveSession: true });
+        return;
+      }
       redirectToLogin();
     },
   });
+
+  useEffect(() => {
+    restoreSessionRef.current = restoreSession;
+  }, [restoreSession]);
 
   // 2. Trigger Restoration on Mount
   useEffect(() => {

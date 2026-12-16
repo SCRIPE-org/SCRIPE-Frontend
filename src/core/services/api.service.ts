@@ -17,6 +17,7 @@ import { parseContentDispositionFilename } from "@core/common/file-download";
 import { appLogger } from "@core/common/logger";
 import { ERROR_CODES } from "@core/common/error-handler";
 import { secureTokenService } from "@core/common/secure-token-service";
+import { getActivePrincipalKey } from "@core/common/active-principal";
 import { authBroadcast } from "@core/common/broadcast-auth";
 import { STORAGE_KEYS } from "../config/storage-keys";
 import { DownloadInterceptedError, isExternalAbort } from "../errors/download-intercepted";
@@ -24,6 +25,26 @@ import { translateCore } from "@core/common/i18n-outside-react";
 import { isExternalCustomDomain } from "@core/common/origin-routing";
 import { useSudoStore } from "@core/store/useSudoStore";
 import { notifyTenantContextRejected } from "./tenant-context-reset";
+import {
+  isTransientAuthFailure,
+  parseRetryAfterMs,
+  toTransientAuthRefreshError,
+} from "@core/auth/auth-failure-classifier";
+import {
+  getLastCoordinatedRefreshToken,
+  getLastRefreshOutcome,
+  getSessionAuthGeneration,
+  hasPendingAdoptedPolicyVerification,
+  isLastRefreshFailureTransient,
+  isSupersededAuthFlightError,
+  resetSessionRefreshCoordinator,
+} from "@core/auth/session-refresh-coordinator";
+
+type TrackedAuthRequestConfig = InternalAxiosRequestConfig & {
+  _retry?: boolean;
+  _authSessionGen?: number;
+  _authPrincipalKey?: string | null;
+};
 
 /**
  * Generate a UUID v4 string.
@@ -150,12 +171,14 @@ export class ApiService implements IApiService {
   private axiosPublic: AxiosInstance;
 
   private refreshHandler: (() => Promise<string | null>) | null = null;
-  private isRefreshing = false;
-  private refreshPromise: Promise<string | null> | null = null;
-  private failedQueue: Array<{
-    resolve: (token: string | null) => void;
-    reject: (error: Error) => void;
-  }> = [];
+  private activeRefresh: {
+    authGen: number;
+    principalKey: string | null;
+    queue: Array<{
+      resolve: (token: string | null) => void;
+      reject: (error: Error) => void;
+    }>;
+  } | null = null;
 
   // Retry configuration
   private readonly maxRetries = 3;
@@ -232,6 +255,11 @@ export class ApiService implements IApiService {
     // Request interceptor - add auth token and tenant context
     this.axiosInstance.interceptors.request.use(
       (config: InternalAxiosRequestConfig) => {
+        const trackedConfig = config as TrackedAuthRequestConfig;
+        if (trackedConfig._authSessionGen === undefined) {
+          trackedConfig._authSessionGen = getSessionAuthGeneration();
+          trackedConfig._authPrincipalKey = getActivePrincipalKey();
+        }
         config.withCredentials = this.resolveRequestWithCredentials(config.url);
         const token = this.getAuthToken();
         if (token) {
@@ -299,20 +327,44 @@ export class ApiService implements IApiService {
           return Promise.reject(error);
         }
 
-        const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
+        const originalRequest = error.config as TrackedAuthRequestConfig;
 
         // Handle 401 - attempt token refresh
         if (error.response?.status === 401 && !originalRequest._retry) {
           originalRequest._retry = true;
 
-          // If a fresh token was already stored while this request was in-flight (e.g. via RouteGuard or broadcast),
-          // retry immediately with the fresh token without triggering another refresh cycle.
+          const hasPrincipalBeenReplaced = (
+            expectedPrincipal: string | null | undefined,
+          ): boolean => {
+            if (expectedPrincipal == null) return false;
+            const currentPrincipal = getActivePrincipalKey();
+            return currentPrincipal !== null && currentPrincipal !== expectedPrincipal;
+          };
+
+          const hasSessionChanged = (): boolean =>
+            (originalRequest._authSessionGen !== undefined &&
+              getSessionAuthGeneration() !== originalRequest._authSessionGen) ||
+            hasPrincipalBeenReplaced(originalRequest._authPrincipalKey);
+
+          if (hasSessionChanged()) {
+            appLogger.auth(
+              "Rejecting stale 401 without replay or logout because active session changed",
+            );
+            return Promise.reject(error);
+          }
+
+          // Retry only when the newer token originated from refresh coordination of THIS session.
           const activeToken = secureTokenService.getAccessToken();
           const sentToken =
             originalRequest.headers?.Authorization?.toString().replace(/^Bearer\s+/i, "") ?? "";
-          if (activeToken && activeToken !== sentToken) {
+          if (
+            activeToken &&
+            activeToken !== sentToken &&
+            activeToken === getLastCoordinatedRefreshToken() &&
+            !hasPendingAdoptedPolicyVerification(activeToken)
+          ) {
             appLogger.auth(
-              "Newer token already present in secureTokenService — retrying request immediately",
+              "Newer coordinated token present in secureTokenService — retrying request immediately",
             );
             if (originalRequest.headers) {
               originalRequest.headers.Authorization = `Bearer ${activeToken}`;
@@ -328,11 +380,19 @@ export class ApiService implements IApiService {
             return Promise.reject(error);
           }
 
-          if (this.isRefreshing) {
-            // Queue this request until refresh completes
+          const active = this.activeRefresh;
+          const activeMatchesSession =
+            active !== null &&
+            active.authGen === getSessionAuthGeneration() &&
+            !hasPrincipalBeenReplaced(active.principalKey);
+          if (active && activeMatchesSession) {
+            // Queue this request onto the current session's active refresh flight
             return new Promise((resolve, reject) => {
-              this.failedQueue.push({ resolve, reject });
+              active.queue.push({ resolve, reject });
             }).then((token) => {
+              if (hasSessionChanged()) {
+                return Promise.reject(error);
+              }
               if (token && originalRequest.headers) {
                 originalRequest.headers.Authorization = `Bearer ${token}`;
               }
@@ -340,17 +400,44 @@ export class ApiService implements IApiService {
             });
           }
 
-          this.isRefreshing = true;
+          const refreshStartGen = getSessionAuthGeneration();
+          const refreshStartPrincipal = getActivePrincipalKey();
+          const flight = {
+            authGen: refreshStartGen,
+            principalKey: refreshStartPrincipal,
+            queue: [] as Array<{
+              resolve: (token: string | null) => void;
+              reject: (error: Error) => void;
+            }>,
+          };
+          this.activeRefresh = flight;
+
+          const resolveFlightQueue = (token: string | null) => {
+            const waiters = flight.queue.splice(0);
+            waiters.forEach(({ resolve }) => resolve(token));
+          };
+          const rejectFlightQueue = (err: Error) => {
+            const waiters = flight.queue.splice(0);
+            waiters.forEach(({ reject }) => reject(err));
+          };
+          const didRefreshSessionChange = (): boolean =>
+            hasSessionChanged() ||
+            getSessionAuthGeneration() !== refreshStartGen ||
+            hasPrincipalBeenReplaced(refreshStartPrincipal);
 
           try {
-            this.refreshPromise = this.refreshHandler();
-            const newToken = await this.refreshPromise;
+            const newToken = await this.refreshHandler();
+
+            if (didRefreshSessionChange()) {
+              appLogger.auth("Session superseded while refresh was in flight — aborting replay");
+              rejectFlightQueue(error);
+              return Promise.reject(error);
+            }
 
             if (newToken) {
               appLogger.auth("Token refreshed successfully");
               // Retry queued requests
-              this.failedQueue.forEach(({ resolve }) => resolve(newToken));
-              this.failedQueue = [];
+              resolveFlightQueue(newToken);
 
               if (originalRequest.headers) {
                 originalRequest.headers.Authorization = `Bearer ${newToken}`;
@@ -358,20 +445,92 @@ export class ApiService implements IApiService {
               return this.axiosInstance(originalRequest);
             }
 
-            // Refresh failed
-            this.failedQueue.forEach(({ reject }) => reject(new Error("Token refresh failed")));
-            this.failedQueue = [];
+            // A sibling tab may have published a compatible rotated token via BroadcastChannel.
+            const siblingToken = secureTokenService.getAccessToken();
+            const siblingPolicyPending = hasPendingAdoptedPolicyVerification(siblingToken);
+            if (
+              siblingToken &&
+              siblingToken !== sentToken &&
+              siblingToken === getLastCoordinatedRefreshToken() &&
+              !siblingPolicyPending
+            ) {
+              appLogger.auth(
+                "Retrying with verified sibling-tab refresh token after handler returned null",
+              );
+              resolveFlightQueue(siblingToken);
+              if (originalRequest.headers) {
+                originalRequest.headers.Authorization = `Bearer ${siblingToken}`;
+              }
+              return this.axiosInstance(originalRequest);
+            }
+
+            if (isLastRefreshFailureTransient() || siblingPolicyPending) {
+              const outcome = getLastRefreshOutcome();
+              const transientSource =
+                outcome?.kind === "transient" && outcome.error !== undefined
+                  ? outcome.error
+                  : siblingPolicyPending
+                    ? new Error("Session policy verification still pending")
+                    : error;
+              const transientErr = toTransientAuthRefreshError(transientSource);
+              appLogger.warn(
+                "Token refresh failed transiently (429/5xx/offline); preserving active session",
+              );
+              rejectFlightQueue(transientErr);
+              return Promise.reject(transientErr);
+            }
+
+            // Authoritative terminal refresh failure
+            rejectFlightQueue(new Error("Token refresh failed"));
             this.handleUnauthorized();
             return Promise.reject(error);
           } catch (refreshError) {
+            if (isSupersededAuthFlightError(refreshError) || didRefreshSessionChange()) {
+              rejectFlightQueue(refreshError as Error);
+              return Promise.reject(refreshError);
+            }
+
+            const siblingToken = secureTokenService.getAccessToken();
+            const siblingPolicyPending = hasPendingAdoptedPolicyVerification(siblingToken);
+            if (
+              siblingToken &&
+              siblingToken !== sentToken &&
+              siblingToken === getLastCoordinatedRefreshToken() &&
+              !siblingPolicyPending
+            ) {
+              appLogger.auth("Retrying with verified sibling-tab refresh token after rejection");
+              resolveFlightQueue(siblingToken);
+              if (originalRequest.headers) {
+                originalRequest.headers.Authorization = `Bearer ${siblingToken}`;
+              }
+              return this.axiosInstance(originalRequest);
+            }
+
+            if (
+              isTransientAuthFailure(refreshError) ||
+              isLastRefreshFailureTransient() ||
+              siblingPolicyPending
+            ) {
+              const outcome = getLastRefreshOutcome();
+              const transientSource = isTransientAuthFailure(refreshError)
+                ? refreshError
+                : outcome?.kind === "transient" && outcome.error !== undefined
+                  ? outcome.error
+                  : refreshError;
+              const transientErr = toTransientAuthRefreshError(transientSource);
+              appLogger.warn("Token refresh transiently failed; preserving active session");
+              rejectFlightQueue(transientErr);
+              return Promise.reject(transientErr);
+            }
+
             appLogger.auth("Token refresh failed:", refreshError);
-            this.failedQueue.forEach(({ reject }) => reject(refreshError as Error));
-            this.failedQueue = [];
+            rejectFlightQueue(refreshError as Error);
             this.handleUnauthorized();
             return Promise.reject(refreshError);
           } finally {
-            this.isRefreshing = false;
-            this.refreshPromise = null;
+            if (this.activeRefresh === flight) {
+              this.activeRefresh = null;
+            }
           }
         }
 
@@ -539,6 +698,10 @@ export class ApiService implements IApiService {
         errObj.details = error.response?.data;
         errObj.status = error.response?.status;
         errObj.code = error.code;
+        const retryAfterMs = parseRetryAfterMs(error);
+        if (retryAfterMs !== null) {
+          errObj.retryAfterMs = retryAfterMs;
+        }
         return Promise.reject(errObj);
       },
     );
@@ -546,6 +709,12 @@ export class ApiService implements IApiService {
     // Public instance - log requests and add Accept-Language
     this.axiosPublic.interceptors.request.use((config: InternalAxiosRequestConfig) => {
       config.withCredentials = this.resolveRequestWithCredentials(config.url);
+      if (
+        (!config.timeout || config.timeout <= 0) &&
+        /\/auth\/(?:admin|user)\/(?:refresh|principal)(?:\?|$)/i.test(config.url ?? "")
+      ) {
+        config.timeout = 15_000;
+      }
 
       // Defensive URL normalization: prevent double /api prefix when baseURL already ends with /api
       if (config.url?.startsWith("/api/")) {
@@ -576,6 +745,16 @@ export class ApiService implements IApiService {
       },
       async (error: AxiosError) => {
         if (axios.isCancel(error) || error.config?.signal?.aborted) {
+          if (
+            error.config?.signal?.aborted &&
+            /\/auth\/(?:admin|user)\/(?:refresh|principal)(?:\?|$)/i.test(error.config?.url ?? "")
+          ) {
+            const reason = (error.config.signal as { reason?: unknown }).reason;
+            if (reason instanceof Error) {
+              return Promise.reject(reason);
+            }
+            return Promise.reject(toTransientAuthRefreshError(error));
+          }
           return Promise.reject(error);
         }
 
@@ -595,6 +774,11 @@ export class ApiService implements IApiService {
         const errObj = new Error(message) as any;
         errObj.details = error.response?.data;
         errObj.status = error.response?.status;
+        errObj.code = error.code;
+        const retryAfterMs = parseRetryAfterMs(error);
+        if (retryAfterMs !== null) {
+          errObj.retryAfterMs = retryAfterMs;
+        }
         return Promise.reject(errObj);
       },
     );
@@ -790,23 +974,46 @@ export class ApiService implements IApiService {
     requestFn: () => Promise<T>,
     retries: number = this.maxRetries,
   ): Promise<T> {
+    const capturedGeneration = getSessionAuthGeneration();
+    const capturedPrincipalKey = getActivePrincipalKey();
+    const ensureInitiatingSessionActive = () => {
+      if (
+        getSessionAuthGeneration() !== capturedGeneration ||
+        getActivePrincipalKey() !== capturedPrincipalKey
+      ) {
+        const supersededErr = new Error(
+          "Request retry aborted because active auth session changed",
+        ) as Error & {
+          status: number;
+          code: string;
+          isSupersededAuthFlight: boolean;
+        };
+        supersededErr.status = 401;
+        supersededErr.code = "SESSION_SUPERSEDED";
+        supersededErr.isSupersededAuthFlight = true;
+        throw supersededErr;
+      }
+    };
     let lastError: Error | null = null;
 
     for (let attempt = 0; attempt <= retries; attempt++) {
+      if (attempt > 0) {
+        ensureInitiatingSessionActive();
+      }
       try {
         return await requestFn();
       } catch (error) {
         lastError = error as Error;
 
-        if (this.isRetryableError(error)) {
-          if (attempt < retries) {
-            const delay = this.getRetryDelay(attempt);
-            appLogger.warn(
-              `Request failed, retrying in ${Math.round(delay)}ms (attempt ${attempt + 1}/${retries})`,
-            );
-            await this.sleep(delay);
-            continue;
-          }
+        if (this.isRetryableError(error) && attempt < retries) {
+          ensureInitiatingSessionActive();
+          const delay = Math.max(this.getRetryDelay(attempt), parseRetryAfterMs(error) ?? 0);
+          appLogger.warn(
+            `Request failed, retrying in ${Math.round(delay)}ms (attempt ${attempt + 1}/${retries})`,
+          );
+          await this.sleep(delay);
+          ensureInitiatingSessionActive();
+          continue;
         }
 
         // Non-retryable error or max retries reached
@@ -859,6 +1066,7 @@ export class ApiService implements IApiService {
   private handleUnauthorized(): void {
     if (typeof window !== "undefined" && window.location.pathname !== "/login") {
       appLogger.warn("Unauthorized - clearing tokens and triggering store logout");
+      resetSessionRefreshCoordinator();
       this.clearTokens();
       // Broadcast to other tabs so they also log out
       authBroadcast.broadcastLogout();

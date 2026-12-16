@@ -17,6 +17,7 @@ import {
 import type { IApiService } from "@core/interfaces/api.interface";
 import type { PasswordPolicyDto } from "@core/common/password-policy";
 import { secureTokenService } from "@core/common/secure-token-service";
+import { toTransientAuthRefreshError } from "@core/auth/auth-failure-classifier";
 import { isExternalCustomDomain } from "@core/common/origin-routing";
 import { postCustomDomainSessionRelay } from "@core/services/custom-domain-relay-client";
 import type { IAuthService } from "../../domain/interfaces/IAuthService";
@@ -82,14 +83,54 @@ export class AuthService implements IAuthService {
    * Refresh — reads same-site httpOnly cookie directly, or relays via first-party
    * `__Host-scripe_refresh_token` on verified external custom domains.
    */
-  async refreshToken(): Promise<LoginResponseModel> {
+  async refreshToken(signal?: AbortSignal): Promise<LoginResponseModel> {
     const json = isExternalCustomDomain()
-      ? await postCustomDomainSessionRelay<LoginResponseJson>("/api/auth/session/refresh", {})
-      : await this.api.postPublic<LoginResponseJson>(AUTH_CORE_ENDPOINTS.REFRESH, {});
+      ? await postCustomDomainSessionRelay<LoginResponseJson>(
+          "/api/auth/session/refresh",
+          {},
+          signal ? { signal } : {},
+        )
+      : await this.api.postPublic<LoginResponseJson>(AUTH_CORE_ENDPOINTS.REFRESH, {}, signal);
     return LoginResponseModel.fromJson(json);
   }
 
-  async getCurrentPrincipal<T>(): Promise<T> {
+  async getCurrentPrincipal<T>(options?: {
+    skipAuthRefresh?: boolean;
+    accessToken?: string;
+    signal?: AbortSignal;
+  }): Promise<T> {
+    if (options?.skipAuthRefresh && typeof this.api.getPublic === "function") {
+      const token = options.accessToken ?? secureTokenService.getAccessToken();
+      const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
+      const ownedController =
+        !options.signal && typeof AbortController !== "undefined" ? new AbortController() : null;
+      const effectiveSignal = options.signal ?? ownedController?.signal;
+      const timer = ownedController
+        ? setTimeout(
+            () =>
+              ownedController.abort(
+                toTransientAuthRefreshError(new Error("Principal policy check timed out")),
+              ),
+            15_000,
+          )
+        : null;
+      try {
+        return await this.api.getPublic<T>(
+          AUTH_CORE_ENDPOINTS.PRINCIPAL,
+          undefined,
+          effectiveSignal,
+          headers ? { headers } : undefined,
+        );
+      } catch (err) {
+        if (ownedController?.signal.aborted) {
+          const reason = (ownedController.signal as { reason?: unknown }).reason;
+          throw reason instanceof Error ? reason : toTransientAuthRefreshError(err);
+        }
+        throw err;
+      } finally {
+        if (timer !== null) clearTimeout(timer);
+      }
+    }
     return this.api.get<T>(AUTH_CORE_ENDPOINTS.PRINCIPAL);
   }
 
