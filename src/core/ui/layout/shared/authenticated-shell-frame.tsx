@@ -16,7 +16,6 @@ import { useAppStore } from "@core/store/useAppStore";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
-import { useIsFetching } from "@tanstack/react-query";
 import { DataExchangeFloatingDock } from "@core/data-exchange/presentation/components/DataExchangeFloatingDock";
 
 // ── Content gate fallback ───────────────────────────────────────────────────
@@ -160,44 +159,15 @@ function AuthenticatedShellFrameContent({
         ? !isSettingsCompleted || isBrandingLoading || !isSettingsMergeSettled || !isNavReady
         : false;
 
-  const isFetching = useIsFetching();
-  const [showWelcomeOverlay, setShowWelcomeOverlay] = useState(isFreshLogin);
-  const [hasMinTimePassed, setHasMinTimePassed] = useState(false);
-
   useEffect(() => {
-    if (isFreshLogin) {
-      const timer = setTimeout(() => {
-        setHasMinTimePassed(true);
-      }, 2200);
-      return () => clearTimeout(timer);
-    }
-  }, [isFreshLogin]);
-
-  useEffect(() => {
-    if (isFreshLogin && showWelcomeOverlay && !shouldBlockContent && hasMinTimePassed) {
-      if (isFetching > 0) {
-        const timeout = setTimeout(() => {
-          setShowWelcomeOverlay(false);
-        }, 3000);
-        return () => clearTimeout(timeout);
-      } else {
-        const timer = setTimeout(() => {
-          setShowWelcomeOverlay(false);
-        }, 0);
-        return () => clearTimeout(timer);
-      }
-    }
-  }, [isFreshLogin, showWelcomeOverlay, shouldBlockContent, hasMinTimePassed, isFetching]);
-
-  useEffect(() => {
-    if (isFreshLogin && !showWelcomeOverlay && typeof window !== "undefined") {
+    if (isFreshLogin && !shouldBlockContent && typeof window !== "undefined") {
       try {
         sessionStorage.removeItem(STORAGE_KEYS.JUST_LOGGED_IN);
       } catch {
         /* ignore */
       }
     }
-  }, [isFreshLogin, showWelcomeOverlay]);
+  }, [isFreshLogin, shouldBlockContent]);
 
   if (shouldBlockContent) {
     return isFreshLogin ? <LoginWelcomeLoader /> : <LayoutLoadingFallback />;
@@ -205,7 +175,6 @@ function AuthenticatedShellFrameContent({
 
   return (
     <>
-      {showWelcomeOverlay && !routesError && <LoginWelcomeLoader />}
       <PaymentWallDialog />
       <div
         style={{

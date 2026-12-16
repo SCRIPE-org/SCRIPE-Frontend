@@ -63,6 +63,7 @@ export interface UserProfileJson {
   isProtected: boolean;
   isAccountActivated: boolean;
   mustChangePassword: boolean;
+  requireMfaEnrollment?: boolean;
   isTwoFactorEnabled?: boolean;
   backupCodesRemaining?: number | null;
   isPasswordExpired?: boolean;

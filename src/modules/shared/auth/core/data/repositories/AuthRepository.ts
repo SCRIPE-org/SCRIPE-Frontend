@@ -19,7 +19,7 @@
  * @module auth/data
  */
 import { secureTokenService } from "@core/common/secure-token-service";
-import { clearActivePrincipalKey } from "@core/common/active-principal";
+import { clearActivePrincipalKey, detectPrincipalDivergence } from "@core/common/active-principal";
 import { mapPasswordPolicyDto, type PasswordPolicyModel } from "@core/common/password-policy";
 import { authBroadcast } from "@core/common/broadcast-auth";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
@@ -50,6 +50,26 @@ import {
   clearNavigationCaches,
 } from "../utils/auth-storage-cleanup";
 import { ImpersonationRepository } from "./ImpersonationRepository";
+import {
+  classifyAuthSessionFailure,
+  commitSessionPolicyToRestoredStore,
+  toTransientAuthRefreshError,
+} from "@core/auth/auth-failure-classifier";
+import {
+  clearAdoptedTokenPendingPolicyVerification,
+  coordinateSessionRefresh,
+  createSessionSupersededError,
+  getLastRefreshOutcome,
+  getSessionAuthGeneration,
+  isLoginMountPreservingSiblingSession,
+  isSupersededAuthFlightError,
+  markAdoptedTokenPendingPolicyVerification,
+  markLoginMountPreserveSiblingSession,
+  recordRefreshFailure,
+  recordRefreshSuccess,
+  recordTokenSessionPolicy,
+  resetSessionRefreshCoordinator,
+} from "@core/auth/session-refresh-coordinator";
 
 /**
  * Import from domain layer + re-export for backward compatibility.
@@ -66,8 +86,111 @@ export { TwoFactorRequiredError, WorkspaceSelectionRequiredError };
  * Uses AuthService for API calls (SOLID compliant).
  * Delegates impersonation operations to ImpersonationRepository.
  */
+function readAdoptedJwtBooleanClaim(token: string, keys: readonly string[]): boolean | undefined {
+  const parts = token.split(".");
+  if (parts.length !== 3 || !parts[1]) return undefined;
+  try {
+    const normalized = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = normalized.padEnd(normalized.length + ((4 - (normalized.length % 4)) % 4), "=");
+    const json =
+      typeof atob === "function" ? atob(padded) : Buffer.from(padded, "base64").toString("utf8");
+    const parsed = JSON.parse(json) as Record<string, unknown>;
+    for (const key of keys) {
+      const value = parsed?.[key];
+      if (typeof value === "boolean") return value;
+      if (value === "true") return true;
+      if (value === "false") return false;
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const PRINCIPAL_POLICY_TIMEOUT_MS = 15_000;
+
+function parseAuthoritativePrincipalProfile(
+  raw: unknown,
+): (UserProfileJson & { requireMfaEnrollment?: boolean }) | null {
+  let candidate: unknown = raw;
+  if (typeof candidate === "string") {
+    try {
+      candidate = JSON.parse(candidate) as unknown;
+    } catch {
+      return null;
+    }
+  }
+  if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
+    return null;
+  }
+  return candidate as UserProfileJson & { requireMfaEnrollment?: boolean };
+}
+
 export class AuthRepository implements IAuthRepository {
   private readonly impersonation: ImpersonationRepository;
+  private nonDestructiveRefreshCleanupQueue: Array<{
+    authGen: number;
+    kind: "superseded" | "transient";
+    expiryTimer?: ReturnType<typeof setTimeout>;
+  }> = [];
+
+  private clearQueuedCleanupEntries(
+    predicate: (entry: {
+      authGen: number;
+      kind: "superseded" | "transient";
+      expiryTimer?: ReturnType<typeof setTimeout>;
+    }) => boolean,
+  ): void {
+    const kept: Array<{
+      authGen: number;
+      kind: "superseded" | "transient";
+      expiryTimer?: ReturnType<typeof setTimeout>;
+    }> = [];
+    for (const entry of this.nonDestructiveRefreshCleanupQueue) {
+      if (predicate(entry)) {
+        kept.push(entry);
+      } else if (entry.expiryTimer !== undefined) {
+        clearTimeout(entry.expiryTimer);
+      }
+    }
+    this.nonDestructiveRefreshCleanupQueue = kept;
+  }
+
+  private clearAllCleanupMarkers(): void {
+    this.clearQueuedCleanupEntries(() => false);
+  }
+
+  private enqueueNonDestructiveCleanup(
+    kind: "superseded" | "transient",
+    skipAdapterCleanupMarker?: boolean,
+  ): void {
+    if (skipAdapterCleanupMarker) return;
+    const authGen = getSessionAuthGeneration();
+    this.clearQueuedCleanupEntries((entry) => entry.authGen === authGen);
+    const entry: {
+      authGen: number;
+      kind: "superseded" | "transient";
+      expiryTimer?: ReturnType<typeof setTimeout>;
+    } = { authGen, kind };
+    // Expire unconsumed adapter markers at the next macrotask turn so direct callers inspecting
+    // Result.err without calling clearTokens() never strand a suppression marker.
+    const timer = setTimeout(() => {
+      const idx = this.nonDestructiveRefreshCleanupQueue.indexOf(entry);
+      if (idx !== -1) {
+        this.nonDestructiveRefreshCleanupQueue.splice(idx, 1);
+      }
+    }, 0);
+    (timer as { unref?: () => void }).unref?.();
+    entry.expiryTimer = timer;
+    this.nonDestructiveRefreshCleanupQueue.push(entry);
+  }
+
+  private clearTransientCleanupMarkers(): void {
+    const authGen = getSessionAuthGeneration();
+    this.clearQueuedCleanupEntries(
+      (entry) => entry.authGen === authGen && entry.kind === "superseded",
+    );
+  }
 
   constructor(private readonly service: IAuthService) {
     this.impersonation = new ImpersonationRepository(service);
@@ -118,6 +241,9 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
+      this.clearAllCleanupMarkers();
+      authBroadcast.rotateSessionInstanceId?.();
+      recordRefreshSuccess();
       secureTokenService.setAccessToken(responseModel.accessToken);
 
       let user: User;
@@ -188,6 +314,9 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
+      this.clearAllCleanupMarkers();
+      authBroadcast.rotateSessionInstanceId?.();
+      recordRefreshSuccess();
       secureTokenService.setAccessToken(responseModel.accessToken);
 
       let user: User;
@@ -212,6 +341,19 @@ export class AuthRepository implements IAuthRepository {
   }
 
   async logout(logoutScope: "app" | "central" = "app"): Promise<void> {
+    authBroadcast.syncInstanceIdFromOriginIfCompatible?.();
+    const logoutStartGeneration = getSessionAuthGeneration();
+    const originInstanceAtStart = authBroadcast.readOriginSessionInstanceId?.() ?? null;
+    const activeSessionInstanceId = authBroadcast.getSessionInstanceId?.() ?? null;
+    if (
+      logoutScope === "app" &&
+      originInstanceAtStart !== null &&
+      activeSessionInstanceId !== null &&
+      originInstanceAtStart !== activeSessionInstanceId
+    ) {
+      // Another same-origin tab already replaced the browser's shared cookie slot; do not revoke it upstream.
+      return;
+    }
     const appState = useAppStore.getState();
     const scope = {
       origin: typeof window !== "undefined" ? window.location.origin : undefined,
@@ -219,6 +361,7 @@ export class AuthRepository implements IAuthRepository {
       tenantCode: appState.tenantCode ?? null,
       principalId: appState.user?.id ? String(appState.user.id) : null,
       principalType: "admin" as const,
+      sessionInstanceId: authBroadcast.getSessionInstanceId?.() ?? null,
       logoutScope,
     };
     try {
@@ -226,9 +369,20 @@ export class AuthRepository implements IAuthRepository {
     } catch (error) {
       appLogger.warn("Logout API call failed, clearing tokens locally:", error);
     } finally {
-      clearActivePrincipalKey();
-      clearAllLocalStorage();
-      authBroadcast.broadcastLogout(scope);
+      const originInstanceNow = authBroadcast.readOriginSessionInstanceId?.() ?? null;
+      const supersededByOriginInstance =
+        originInstanceNow !== null &&
+        originInstanceNow !== scope.sessionInstanceId &&
+        originInstanceNow !== originInstanceAtStart;
+      // Do not clear tokens/storage or broadcast logout if timeout recovery or a successor login already moved on.
+      if (getSessionAuthGeneration() === logoutStartGeneration && !supersededByOriginInstance) {
+        this.clearAllCleanupMarkers();
+        resetSessionRefreshCoordinator();
+        clearActivePrincipalKey();
+        clearAllLocalStorage();
+        authBroadcast.broadcastLogout(scope);
+        authBroadcast.setSessionInstanceId?.(null);
+      }
     }
   }
 
@@ -246,53 +400,339 @@ export class AuthRepository implements IAuthRepository {
     return secureTokenService.hasToken();
   }
 
-  private refreshPromise: Promise<Result<LoginResponse, Error>> | null = null;
-
   /**
    * Refresh the access token via the backend.
    * The refresh token is sent automatically as an httpOnly cookie
    * (via withCredentials) — the backend CookieAuthMiddleware reads it.
    *
-   * Single-flight deduplication: if a refresh is already in progress
-   * (e.g. RouteGuard and ApiService 401 interceptor racing on page reload),
-   * return the active promise so we never send concurrent refresh requests
-   * that invalidate the backend's single-use rotating refresh cookie.
+   * Single-flight & cross-tab deduplication (`REC-011`): coordinates concurrent
+   * callers across tabs via Web Locks (`navigator.locks`) + `localStorage` lease
+   * fallback + same-origin `BroadcastChannel` token adoption so rotating refresh
+   * cookies are never replayed. Transient errors (`429`/`5xx`/offline) preserve
+   * session storage so users are not falsely logged out.
    */
-  async refreshToken(): Promise<Result<LoginResponse, Error>> {
-    if (this.refreshPromise) {
-      appLogger.auth("[AuthRepository] Joining existing in-flight refreshToken request");
-      return this.refreshPromise;
-    }
+  async refreshToken(options?: {
+    skipAdapterCleanupMarker?: boolean;
+  }): Promise<Result<LoginResponse, Error>> {
+    let adoptedTokenUnderVerification: string | null = null;
+    try {
+      authBroadcast.syncInstanceIdFromOriginIfCompatible?.();
+      const appState = useAppStore.getState();
+      const coordinated = await coordinateSessionRefresh({
+        scope: {
+          origin: typeof window !== "undefined" ? window.location.origin : undefined,
+          tenantId: appState.user?.tenantId ?? null,
+          tenantCode: appState.tenantCode ?? null,
+          principalId: appState.user?.id ? String(appState.user.id) : null,
+          principalUsername: appState.user?.username ?? null,
+          principalType: "admin",
+          sessionInstanceId: authBroadcast.getSessionInstanceId?.() ?? null,
+        },
+        executeRefresh: async (signal) => {
+          const responseModel = await this.service.refreshToken(signal);
+          if (!responseModel.isSuccessful || !responseModel.accessToken) {
+            const rejected = new Error("Refresh failed") as Error & {
+              isTerminalAuthFailure?: boolean;
+            };
+            rejected.isTerminalAuthFailure = true;
+            throw rejected;
+          }
+          return {
+            accessToken: responseModel.accessToken,
+            value: responseModel,
+            sessionPolicy: {
+              mustChangePassword: responseModel.mustChangePassword ?? false,
+              requireMfaEnrollment: responseModel.requireMfaEnrollment ?? false,
+              subscriptionStatus: responseModel.subscriptionStatus ?? null,
+              gracePhase: responseModel.gracePhase ?? null,
+              editionName: responseModel.editionName ?? null,
+              defaultRedirectPath: responseModel.defaultRedirectPath ?? "/",
+            },
+          };
+        },
+      });
 
-    this.refreshPromise = (async () => {
-      try {
-        const responseModel = await this.service.refreshToken();
+      if (coordinated.source === "adopted_cross_tab") {
+        this.clearTransientCleanupMarkers();
+        const genAtAdoption = getSessionAuthGeneration();
+        const isAdoptedTokenStillCurrent = (): boolean => {
+          if (getSessionAuthGeneration() !== genAtAdoption) return false;
+          const activeNow =
+            typeof secureTokenService.getAccessToken === "function"
+              ? secureTokenService.getAccessToken()
+              : null;
+          return activeNow === coordinated.accessToken;
+        };
 
-        if (responseModel.isSuccessful) {
-          secureTokenService.setAccessToken(responseModel.accessToken);
-          const appState = useAppStore.getState();
-          authBroadcast.broadcastTokenRefreshed(responseModel.accessToken, undefined, {
-            origin: typeof window !== "undefined" ? window.location.origin : undefined,
-            tenantId: appState.user?.tenantId ?? null,
-            tenantCode: appState.tenantCode ?? null,
-            principalId: appState.user?.id ? String(appState.user.id) : null,
-            principalType: "admin",
-          });
-          const loginResponse = AuthMapper.loginResponseFromModel(responseModel);
-          return Result.ok(loginResponse);
+        const policy = coordinated.sessionPolicy;
+        let mustChangePassword = policy?.mustChangePassword ?? appState.mustChangePassword;
+        let requireMfaEnrollment = policy?.requireMfaEnrollment ?? appState.requireMfaEnrollment;
+
+        if (policy !== undefined) {
+          if (!isAdoptedTokenStillCurrent()) {
+            throw createSessionSupersededError();
+          }
+          const resolvedPolicySnapshot = {
+            mustChangePassword: policy.mustChangePassword,
+            requireMfaEnrollment: policy.requireMfaEnrollment,
+            subscriptionStatus: policy.subscriptionStatus ?? null,
+            gracePhase: policy.gracePhase ?? null,
+            editionName: policy.editionName ?? null,
+            defaultRedirectPath: policy.defaultRedirectPath,
+          };
+          recordTokenSessionPolicy(coordinated.accessToken, resolvedPolicySnapshot);
+          const commitRes = commitSessionPolicyToRestoredStore(
+            () => useAppStore.getState(),
+            resolvedPolicySnapshot,
+          );
+          if (commitRes.storagePersistenceError) {
+            appLogger.warn(
+              "[AuthRepository] Non-fatal persistence error applying adopted session policy",
+              commitRes.storagePersistenceError,
+            );
+          }
+          if (!commitRes.skippedUnauthenticated && !commitRes.memoryCommitted) {
+            markAdoptedTokenPendingPolicyVerification(coordinated.accessToken);
+            throw toTransientAuthRefreshError(
+              commitRes.storagePersistenceError instanceof Error
+                ? commitRes.storagePersistenceError
+                : new Error("Failed to commit adopted session policy in memory"),
+            );
+          }
+          if (!isAdoptedTokenStillCurrent()) {
+            throw createSessionSupersededError();
+          }
+          clearAdoptedTokenPendingPolicyVerification(coordinated.accessToken);
+        } else {
+          // Hold the adopted token behind RouteGuard's policy-readiness gate until authoritative
+          // policy verification completes (never bypassed by token presence or principal-only restore).
+          markAdoptedTokenPendingPolicyVerification(coordinated.accessToken);
+          const jwtMustChange = readAdoptedJwtBooleanClaim(coordinated.accessToken, [
+            "mustChangePassword",
+            "must_change_password",
+            "pwd_change",
+          ]);
+          const jwtRequireMfa = readAdoptedJwtBooleanClaim(coordinated.accessToken, [
+            "requireMfaEnrollment",
+            "require_mfa_enrollment",
+            "mfa_enroll",
+          ]);
+          let hasKnownMustChangePassword = false;
+          if (typeof jwtMustChange === "boolean") {
+            mustChangePassword = jwtMustChange;
+            hasKnownMustChangePassword = true;
+          }
+          let hasAuthoritativeMfaPolicy = false;
+          if (typeof jwtRequireMfa === "boolean") {
+            requireMfaEnrollment = jwtRequireMfa;
+            hasAuthoritativeMfaPolicy = true;
+          }
+          if (typeof this.service.getCurrentPrincipal === "function") {
+            if (!isAdoptedTokenStillCurrent()) {
+              throw createSessionSupersededError();
+            }
+            adoptedTokenUnderVerification = coordinated.accessToken;
+            const policyController =
+              typeof AbortController !== "undefined" ? new AbortController() : null;
+            let policyTimer: ReturnType<typeof setTimeout> | null = null;
+            let rawAuthoritativeProfile: UserProfileJson | string | undefined;
+            try {
+              const policyFetchPromise = this.service.getCurrentPrincipal<UserProfileJson | string>(
+                {
+                  skipAuthRefresh: true,
+                  accessToken: coordinated.accessToken,
+                  signal: policyController?.signal,
+                },
+              );
+              void policyFetchPromise.catch(() => undefined);
+              const policyTimeoutPromise = new Promise<never>((_, reject) => {
+                policyTimer = setTimeout(() => {
+                  const timeoutErr = toTransientAuthRefreshError(
+                    new Error("Principal policy check timed out"),
+                  );
+                  policyController?.abort(timeoutErr);
+                  reject(timeoutErr);
+                }, PRINCIPAL_POLICY_TIMEOUT_MS);
+              });
+              rawAuthoritativeProfile = await Promise.race([
+                policyFetchPromise,
+                policyTimeoutPromise,
+              ]);
+            } catch (policyError) {
+              if (!isAdoptedTokenStillCurrent()) {
+                adoptedTokenUnderVerification = null;
+                throw createSessionSupersededError();
+              }
+              throw policyError;
+            } finally {
+              if (policyTimer !== null) {
+                clearTimeout(policyTimer);
+              }
+            }
+            if (!isAdoptedTokenStillCurrent()) {
+              adoptedTokenUnderVerification = null;
+              throw createSessionSupersededError();
+            }
+            adoptedTokenUnderVerification = null;
+            const authoritativeProfile =
+              parseAuthoritativePrincipalProfile(rawAuthoritativeProfile);
+            if (typeof authoritativeProfile?.mustChangePassword === "boolean") {
+              mustChangePassword = authoritativeProfile.mustChangePassword;
+              hasKnownMustChangePassword = true;
+            }
+            if (typeof authoritativeProfile?.requireMfaEnrollment === "boolean") {
+              requireMfaEnrollment = authoritativeProfile.requireMfaEnrollment;
+              hasAuthoritativeMfaPolicy = true;
+            } else if (
+              typeof jwtRequireMfa !== "boolean" &&
+              authoritativeProfile?.isTwoFactorEnabled === true
+            ) {
+              requireMfaEnrollment = false;
+              hasAuthoritativeMfaPolicy = true;
+            }
+          }
+          if (!isAdoptedTokenStillCurrent()) {
+            throw createSessionSupersededError();
+          }
+          if (hasKnownMustChangePassword) {
+            recordTokenSessionPolicy(
+              coordinated.accessToken,
+              { mustChangePassword },
+              { merge: true },
+            );
+            const mcpCommitRes = commitSessionPolicyToRestoredStore(() => useAppStore.getState(), {
+              mustChangePassword,
+            });
+            if (mcpCommitRes.storagePersistenceError) {
+              appLogger.warn(
+                "[AuthRepository] Non-fatal persistence error applying mustChangePassword",
+                mcpCommitRes.storagePersistenceError,
+              );
+            }
+          }
+          if (!hasAuthoritativeMfaPolicy) {
+            // Fail closed when neither sessionPolicy, JWT claims, nor /me establish requireMfaEnrollment;
+            // pendingPolicyVerificationToken stays armed so RouteGuard holds recovery instead of admitting /hub.
+            throw toTransientAuthRefreshError(
+              new Error("Adopted cross-tab session lacks authoritative MFA enrollment policy"),
+            );
+          }
+          const verifiedSnapshot = {
+            ...(hasKnownMustChangePassword ? { mustChangePassword } : {}),
+            requireMfaEnrollment,
+          };
+          recordTokenSessionPolicy(coordinated.accessToken, verifiedSnapshot, { merge: true });
+          const mfaCommitRes = commitSessionPolicyToRestoredStore(
+            () => useAppStore.getState(),
+            verifiedSnapshot,
+          );
+          if (mfaCommitRes.storagePersistenceError) {
+            appLogger.warn(
+              "[AuthRepository] Non-fatal persistence error applying MFA enrollment policy",
+              mfaCommitRes.storagePersistenceError,
+            );
+          }
+          if (!mfaCommitRes.skippedUnauthenticated && !mfaCommitRes.memoryCommitted) {
+            throw toTransientAuthRefreshError(
+              mfaCommitRes.storagePersistenceError instanceof Error
+                ? mfaCommitRes.storagePersistenceError
+                : new Error("Failed to commit MFA enrollment policy in memory"),
+            );
+          }
+          if (!isAdoptedTokenStillCurrent()) {
+            throw createSessionSupersededError();
+          }
+          clearAdoptedTokenPendingPolicyVerification(coordinated.accessToken);
         }
-        return Result.err(new Error("Refresh failed"));
-      } catch (error) {
-        if (!secureTokenService.hasToken()) {
-          clearAllLocalStorage();
-        }
-        return Result.err(error instanceof Error ? error : new Error("Unknown error"));
-      } finally {
-        this.refreshPromise = null;
+
+        const adoptedLogin = new LoginResponse({
+          success: true,
+          accessToken: coordinated.accessToken,
+          mustChangePassword,
+          requireMfaEnrollment,
+          subscriptionStatus:
+            policy !== undefined
+              ? (policy.subscriptionStatus ?? null)
+              : appState.subscriptionStatus,
+          gracePhase: policy !== undefined ? (policy.gracePhase ?? null) : appState.gracePhase,
+          editionName: policy !== undefined ? (policy.editionName ?? null) : appState.editionName,
+          defaultRedirectPath: policy?.defaultRedirectPath ?? appState.defaultRedirectPath ?? "/",
+        });
+        return Result.ok(adoptedLogin);
       }
-    })();
 
-    return this.refreshPromise;
+      this.clearTransientCleanupMarkers();
+      const genAtNetworkCommit = getSessionAuthGeneration();
+      const isNetworkTokenStillCurrent = (): boolean => {
+        if (getSessionAuthGeneration() !== genAtNetworkCommit) return false;
+        const activeNow =
+          typeof secureTokenService.getAccessToken === "function"
+            ? secureTokenService.getAccessToken()
+            : null;
+        return activeNow === coordinated.accessToken;
+      };
+      if (!isNetworkTokenStillCurrent()) {
+        throw createSessionSupersededError();
+      }
+      const loginResponse = AuthMapper.loginResponseFromModel(coordinated.value);
+      const networkPolicySnapshot = {
+        subscriptionStatus: loginResponse.subscriptionStatus ?? null,
+        gracePhase: loginResponse.gracePhase ?? null,
+        editionName: loginResponse.editionName ?? null,
+        mustChangePassword: loginResponse.mustChangePassword ?? false,
+        requireMfaEnrollment: loginResponse.requireMfaEnrollment ?? false,
+        defaultRedirectPath: loginResponse.defaultRedirectPath,
+      };
+      recordTokenSessionPolicy(coordinated.accessToken, networkPolicySnapshot);
+      const networkCommitRes = commitSessionPolicyToRestoredStore(
+        () => useAppStore.getState(),
+        networkPolicySnapshot,
+      );
+      if (networkCommitRes.storagePersistenceError) {
+        appLogger.warn(
+          "[AuthRepository] Non-fatal persistence error applying network refresh policy",
+          networkCommitRes.storagePersistenceError,
+        );
+      }
+      if (!networkCommitRes.skippedUnauthenticated && !networkCommitRes.memoryCommitted) {
+        markAdoptedTokenPendingPolicyVerification(coordinated.accessToken);
+        throw toTransientAuthRefreshError(
+          networkCommitRes.storagePersistenceError instanceof Error
+            ? networkCommitRes.storagePersistenceError
+            : new Error("Failed to commit session policy in memory"),
+        );
+      }
+      if (!isNetworkTokenStillCurrent()) {
+        throw createSessionSupersededError();
+      }
+      clearAdoptedTokenPendingPolicyVerification(coordinated.accessToken);
+      return Result.ok(loginResponse);
+    } catch (error) {
+      if (isSupersededAuthFlightError(error)) {
+        this.enqueueNonDestructiveCleanup("superseded", options?.skipAdapterCleanupMarker);
+        return Result.err(error instanceof Error ? error : new Error("Session refresh superseded"));
+      }
+
+      const classification = classifyAuthSessionFailure(error);
+      recordRefreshFailure(classification, error);
+
+      if (classification.kind === "transient") {
+        this.enqueueNonDestructiveCleanup("transient", options?.skipAdapterCleanupMarker);
+        return Result.err(toTransientAuthRefreshError(error));
+      }
+
+      this.clearAllCleanupMarkers();
+      if (
+        adoptedTokenUnderVerification !== null &&
+        secureTokenService.getAccessToken() === adoptedTokenUnderVerification
+      ) {
+        secureTokenService.clearTokens();
+      }
+      if (!secureTokenService.hasToken()) {
+        clearAllLocalStorage();
+      }
+      return Result.err(error instanceof Error ? error : new Error("Unknown error"));
+    }
   }
 
   isAuthenticated(): boolean {
@@ -322,7 +762,24 @@ export class AuthRepository implements IAuthRepository {
     };
   }
 
-  clearTokens(): void {
+  clearTokens(options?: { force?: boolean }): void {
+    const currentAuthGen = getSessionAuthGeneration();
+    this.clearQueuedCleanupEntries((entry) => entry.authGen === currentAuthGen);
+    if (
+      !options?.force &&
+      this.nonDestructiveRefreshCleanupQueue.length > 0 &&
+      (this.nonDestructiveRefreshCleanupQueue[0]?.kind === "superseded" ||
+        getLastRefreshOutcome()?.kind !== "terminal_revoked")
+    ) {
+      // Adapter fallback runs per failed refreshToken() call; suppress only matched superseded/transient calls
+      // within the immediate microtask turn without blocking explicit clearTokens({ force: true }) or later turns.
+      const consumed = this.nonDestructiveRefreshCleanupQueue.shift();
+      if (consumed?.expiryTimer !== undefined) {
+        clearTimeout(consumed.expiryTimer);
+      }
+      return;
+    }
+    this.clearAllCleanupMarkers();
     clearAllLocalStorage();
     if (typeof window !== "undefined") {
       sessionStorage.removeItem(STORAGE_KEYS.IMPERSONATING);
@@ -514,6 +971,9 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
+      this.clearAllCleanupMarkers();
+      authBroadcast.rotateSessionInstanceId?.();
+      recordRefreshSuccess();
       secureTokenService.setAccessToken(responseModel.accessToken);
 
       let user: User;
@@ -544,6 +1004,42 @@ export class AuthRepository implements IAuthRepository {
   }
 
   clearSessionOnLoginMount(): void {
+    const preserveFromGuard = isLoginMountPreservingSiblingSession();
+    const originInstanceId = authBroadcast.readOriginSessionInstanceId?.() ?? null;
+    const activeInstanceId = authBroadcast.getSessionInstanceId?.() ?? null;
+    const siblingOwnsOriginInstance = Boolean(
+      activeInstanceId !== null &&
+      originInstanceId !== null &&
+      activeInstanceId !== originInstanceId,
+    );
+    const { diverged, persistedKey } = detectPrincipalDivergence({
+      storeUser: useAppStore.getState().user,
+    });
+    const siblingOwnsPersistedStore = Boolean(diverged && persistedKey !== null);
+
+    this.clearAllCleanupMarkers();
+    resetSessionRefreshCoordinator();
+
+    if (preserveFromGuard || siblingOwnsOriginInstance || siblingOwnsPersistedStore) {
+      // Re-arm the guard if RouteGuard set it so React StrictMode double-mounts stay non-destructive
+      // until a fresh authentication (recordRefreshSuccess) or route change clears it.
+      if (preserveFromGuard) {
+        markLoginMountPreserveSiblingSession();
+      }
+      // A sibling tab owns the origin session or persisted principal: clear ONLY tab-local
+      // memory/session artifacts and preserve shared localStorage["scr_auth_session_instance"] and ["app-storage"].
+      secureTokenService.clearTokens();
+      clearNavigationCaches();
+      if (typeof window !== "undefined") {
+        sessionStorage.removeItem(STORAGE_KEYS.IMPERSONATING);
+        sessionStorage.removeItem(STORAGE_KEYS.admin_backup_token);
+        sessionStorage.removeItem(STORAGE_KEYS.tenant_context);
+        sessionStorage.removeItem("scr_tenant_breadcrumbs");
+      }
+      return;
+    }
+
+    authBroadcast.setSessionInstanceId?.(null);
     clearSessionOnLoginMount();
   }
 

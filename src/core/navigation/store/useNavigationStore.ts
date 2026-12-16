@@ -56,10 +56,10 @@ export const useNavigationStore = create<NavigationStoreState>()(
         allRoutesArray: Array.from(state.allRoutes),
         workspaceRouteMap: state.workspaceRouteMap,
         routeDescriptorsArray: Array.from(state.routeDescriptors.entries()),
-        routesLoaded: state.routesLoaded,
+        routesLoaded: false,
         activeWorkspaceKey: state.activeWorkspaceKey,
         previousWorkspaceKey: state.previousWorkspaceKey,
-        routesLoadedAt: state.routesLoadedAt,
+        routesLoadedAt: null,
         recentWorkspaceKeysByContext: state.recentWorkspaceKeysByContext,
       }),
       merge: (persistedRaw, currentState) => {
@@ -82,10 +82,12 @@ export const useNavigationStore = create<NavigationStoreState>()(
           allRoutesSorted: [...new Set(arr)].sort((a, b) => b.length - a.length),
           workspaceRouteMap: persisted.workspaceRouteMap ?? {},
           routeDescriptors: new Map<string, AuthorizedRouteDescriptor>(descriptorEntries),
-          routesLoaded: Boolean(persisted.routesLoaded),
+          // Never rehydrate routesLoaded: true without live workspaceGroups/landingResolution;
+          // wait for NavigationProvider single-pass bootstrap so rails and "/" landing don't misfire.
+          routesLoaded: false,
           routesContextKey: persisted.routesContextKey ?? (persisted.contextKey || null),
           routesError: null,
-          routesLoadedAt: persisted.routesLoadedAt ?? null,
+          routesLoadedAt: null,
           landingResolution: null,
           recentWorkspaceKeysByContext:
             persisted.recentWorkspaceKeysByContext &&
