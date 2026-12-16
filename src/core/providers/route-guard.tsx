@@ -1060,18 +1060,30 @@ export function RouteGuard({ children }: RouteGuardProps) {
 
         const currentTarget = latestTargetRef.current;
         const classification = classifyAuthSessionFailure(failureError);
-        if (classification.kind === "transient" && !currentTarget.asyncIsAuthPage) {
+        if (classification.kind === "transient") {
+          if (!currentTarget.asyncIsAuthPage) {
+            appLogger.warn(
+              "[RouteGuard] Transient refresh failure (429/5xx/offline) — preserving session for recovery",
+            );
+            if (ownRefreshSucceeded) {
+              setPendingPrincipalVerification(true);
+            }
+            setTransientSessionFailure({
+              sessionScopeKey: initiatedSessionScopeKey,
+              classification,
+              message: failureError instanceof Error ? failureError.message : "",
+            });
+            return;
+          }
+          // Preserve tokens, store session, and pendingPolicyVerificationToken on auth routes too
+          // so subsequent navigation keeps policy verification gated without false forced logout.
           appLogger.warn(
-            "[RouteGuard] Transient refresh failure (429/5xx/offline) — preserving session for recovery",
+            "[RouteGuard] Transient refresh failure on auth route — preserving session without forced logout",
           );
           if (ownRefreshSucceeded) {
             setPendingPrincipalVerification(true);
           }
-          setTransientSessionFailure({
-            sessionScopeKey: initiatedSessionScopeKey,
-            classification,
-            message: failureError instanceof Error ? failureError.message : "",
-          });
+          setFailedAuthPageRefreshKey(currentTarget.targetKey);
           return;
         }
 
