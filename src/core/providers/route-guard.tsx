@@ -72,6 +72,8 @@ import {
 import {
   getSessionAuthGeneration,
   getSessionLoginGeneration,
+  hasPendingAdoptedPolicyVerification,
+  markAdoptedTokenPendingPolicyVerification,
   recordRefreshSuccess,
   resetSessionRefreshCoordinator,
 } from "@core/auth/session-refresh-coordinator";
@@ -119,6 +121,7 @@ interface ResolveRouteAccessParams {
   hasUser?: boolean;
   hasToken: boolean;
   requirePrincipalVerification?: boolean;
+  requirePolicyVerification?: boolean;
   subscriptionStatus: string | null;
   mustChangePassword: boolean;
   requireMfaEnrollment?: boolean;
@@ -357,6 +360,7 @@ function resolveRouteAccessSync({
   hasUser = true,
   hasToken,
   requirePrincipalVerification = false,
+  requirePolicyVerification = false,
   subscriptionStatus,
   mustChangePassword,
   requireMfaEnrollment = false,
@@ -385,13 +389,14 @@ function resolveRouteAccessSync({
   }
 
   // 1. Authenticated user landing on standard auth pages -> safe redirect or dashboard
-  if (isStandardAuthPage && hasToken && isAuthenticated) {
+  if (isStandardAuthPage && hasToken && isAuthenticated && !requirePolicyVerification) {
     return { kind: "redirect", reason: "auth_to_workspace" };
   }
 
   // 2. Public manifest routes (always allowed without auth unless Case 2 silent refresh applies)
   if (isPublicRoute) {
-    const needsSilentRefreshOnAuthPage = isStandardAuthPage && !hasToken && isAuthenticated;
+    const needsSilentRefreshOnAuthPage =
+      isStandardAuthPage && (!hasToken || requirePolicyVerification) && isAuthenticated;
     if (!needsSilentRefreshOnAuthPage) {
       return { kind: "settled", outcome: { kind: "allow" } };
     }
@@ -402,8 +407,8 @@ function resolveRouteAccessSync({
     return { kind: "settled", outcome: { kind: "allow" } };
   }
 
-  // 4. Case 2: No access token in memory, store still flagged authenticated -> silent refresh
-  if (!hasToken && isAuthenticated) {
+  // 4. Case 2: No access token in memory (or adopted token awaiting authoritative policy verification), store still flagged authenticated -> silent refresh
+  if ((!hasToken || requirePolicyVerification) && isAuthenticated) {
     return { kind: "async_refresh_token", isAuthPage };
   }
 
@@ -712,9 +717,13 @@ export function RouteGuard({ children }: RouteGuardProps) {
 
     const unsubTokenRefresh =
       typeof authBroadcast.onTokenRefreshed === "function"
-        ? authBroadcast.onTokenRefreshed(() => {
+        ? authBroadcast.onTokenRefreshed((token, sessionPolicy) => {
             appLogger.debug("[RouteGuard] Observed cross-tab token refresh — re-checking access");
             if (hasTransientFailureRef.current) {
+              if (typeof token === "string" && token.length > 0 && sessionPolicy === undefined) {
+                // Legacy sibling broadcast lacks sessionPolicy: keep recovery behind policy verification instead of principal-only restore.
+                markAdoptedTokenPendingPolicyVerification(token);
+              }
               hasTransientFailureRef.current = false;
               setTransientSessionFailure(null);
               setPendingPrincipalVerification(true);
@@ -790,6 +799,12 @@ export function RouteGuard({ children }: RouteGuardProps) {
 
   const hasToken =
     isMounted && !authLoading && !tokenExpired ? secureTokenService.hasToken() : false;
+  const activeAccessToken =
+    hasToken && typeof secureTokenService.getAccessToken === "function"
+      ? secureTokenService.getAccessToken()
+      : undefined;
+  const requirePolicyVerification =
+    hasToken && hasPendingAdoptedPolicyVerification(activeAccessToken);
 
   const resolution: RouteResolution =
     isMounted && !authLoading
@@ -806,6 +821,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
           hasUser: Boolean(username),
           hasToken,
           requirePrincipalVerification: pendingPrincipalVerification,
+          requirePolicyVerification,
           subscriptionStatus,
           mustChangePassword,
           requireMfaEnrollment,
@@ -1023,10 +1039,15 @@ export function RouteGuard({ children }: RouteGuardProps) {
           return;
         }
 
+        const activeTokenAfterFailure =
+          typeof secureTokenService.getAccessToken === "function"
+            ? secureTokenService.getAccessToken()
+            : undefined;
         if (
           !ownRefreshSucceeded &&
           secureTokenService.hasToken() &&
-          useAppStore.getState().isAuthenticated
+          useAppStore.getState().isAuthenticated &&
+          !hasPendingAdoptedPolicyVerification(activeTokenAfterFailure)
         ) {
           appLogger.debug(
             "[RouteGuard] Own refresh failed but cross-tab refresh succeeded — recovering",
@@ -1089,6 +1110,15 @@ export function RouteGuard({ children }: RouteGuardProps) {
             return;
           }
           if (user && user.id) {
+            const activeTokenAtRestore =
+              typeof secureTokenService.getAccessToken === "function"
+                ? secureTokenService.getAccessToken()
+                : undefined;
+            if (hasPendingAdoptedPolicyVerification(activeTokenAtRestore)) {
+              isRestoringPrincipal.current = false;
+              setCheckTrigger((prev) => prev + 1);
+              return;
+            }
             appLogger.debug("[RouteGuard] Session restored");
             if (!getActivePrincipalKey()) {
               syncActivePrincipalKey({

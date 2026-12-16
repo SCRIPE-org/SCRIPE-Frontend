@@ -135,6 +135,7 @@ let lastOutcome: SessionRefreshOutcomeSnapshot | null = null;
 let lastBroadcastToken: RecordedBroadcastToken | null = null;
 let lastCoordinatedRefreshToken: string | null = null;
 let lastCoordinatedRefreshScope: AuthBroadcastScope | undefined;
+let pendingPolicyVerificationToken: string | null = null;
 let broadcastLogoutSeq = 0;
 let unsubTokenRefreshListener: (() => void) | null = null;
 let unsubLogoutListener: (() => void) | null = null;
@@ -178,6 +179,9 @@ function ensureBroadcastListeners(): void {
   if (typeof authBroadcast?.onTokenRefreshed === "function") {
     unsubTokenRefreshListener = authBroadcast.onTokenRefreshed((token, sessionPolicy, scope) => {
       if (token) {
+        if (sessionPolicy !== undefined) {
+          pendingPolicyVerificationToken = null;
+        }
         lastBroadcastToken = { accessToken: token, receivedAt: Date.now(), scope, sessionPolicy };
         lastCoordinatedRefreshToken = token;
         lastCoordinatedRefreshScope = scope;
@@ -190,6 +194,7 @@ function ensureBroadcastListeners(): void {
     unsubLogoutListener = authBroadcast.onLogout(() => {
       sessionGeneration += 1;
       broadcastLogoutSeq += 1;
+      pendingPolicyVerificationToken = null;
       lastBroadcastToken = null;
       lastCoordinatedRefreshToken = null;
       lastCoordinatedRefreshScope = undefined;
@@ -515,12 +520,31 @@ export async function coordinateSessionRefresh<TResult>(
   }
 }
 
+/** Marks an adopted token whose session policy still awaits authoritative verification before route render. */
+export function markAdoptedTokenPendingPolicyVerification(token: string): void {
+  pendingPolicyVerificationToken = token;
+}
+
+/** Clears the adopted-token policy-verification gate once authoritative policy succeeds (or unconditionally when omitted). */
+export function clearAdoptedTokenPendingPolicyVerification(token?: string): void {
+  if (!token || pendingPolicyVerificationToken === token) {
+    pendingPolicyVerificationToken = null;
+  }
+}
+
+/** Returns true when an active token has not yet completed authoritative policy verification. */
+export function hasPendingAdoptedPolicyVerification(activeToken?: string | null): boolean {
+  if (!pendingPolicyVerificationToken) return false;
+  return activeToken === undefined ? true : pendingPolicyVerificationToken === activeToken;
+}
+
 /** Marks a new authenticated session/login and supersedes any older in-flight refresh work. */
 export function recordRefreshSuccess(): void {
   sessionGeneration += 1;
   sessionLoginGeneration += 1;
   inFlightPromise = null;
   inFlightGeneration = null;
+  pendingPolicyVerificationToken = null;
   lastBroadcastToken = null;
   lastCoordinatedRefreshToken = null;
   lastCoordinatedRefreshScope = undefined;
@@ -562,6 +586,7 @@ export function resetSessionRefreshCoordinator(): void {
   inFlightPromise = null;
   inFlightGeneration = null;
   lastOutcome = null;
+  pendingPolicyVerificationToken = null;
   lastBroadcastToken = null;
   lastCoordinatedRefreshToken = null;
   lastCoordinatedRefreshScope = undefined;
@@ -584,6 +609,7 @@ if (typeof authBroadcast?.onSessionInstanceReconciled === "function") {
 if (typeof registerSessionCleanupCallback === "function") {
   // Clear cached adoption tokens on store/storage cleanup without bumping sessionGeneration mid-401 or unsubscribing logout listeners.
   registerSessionCleanupCallback(() => {
+    pendingPolicyVerificationToken = null;
     lastBroadcastToken = null;
     lastCoordinatedRefreshToken = null;
     lastCoordinatedRefreshScope = undefined;

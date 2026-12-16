@@ -55,11 +55,13 @@ import {
   toTransientAuthRefreshError,
 } from "@core/auth/auth-failure-classifier";
 import {
+  clearAdoptedTokenPendingPolicyVerification,
   coordinateSessionRefresh,
   createSessionSupersededError,
   getLastRefreshOutcome,
   getSessionAuthGeneration,
   isSupersededAuthFlightError,
+  markAdoptedTokenPendingPolicyVerification,
   recordRefreshFailure,
   recordRefreshSuccess,
   resetSessionRefreshCoordinator,
@@ -452,7 +454,12 @@ export class AuthRepository implements IAuthRepository {
         let mustChangePassword = policy?.mustChangePassword ?? appState.mustChangePassword;
         let requireMfaEnrollment = policy?.requireMfaEnrollment ?? appState.requireMfaEnrollment;
 
-        if (policy === undefined) {
+        if (policy !== undefined) {
+          clearAdoptedTokenPendingPolicyVerification(coordinated.accessToken);
+        } else {
+          // Hold the adopted token behind RouteGuard's policy-readiness gate until authoritative
+          // policy verification completes (never bypassed by token presence or principal-only restore).
+          markAdoptedTokenPendingPolicyVerification(coordinated.accessToken);
           const jwtMustChange = readAdoptedJwtBooleanClaim(coordinated.accessToken, [
             "mustChangePassword",
             "must_change_password",
@@ -463,8 +470,10 @@ export class AuthRepository implements IAuthRepository {
             "require_mfa_enrollment",
             "mfa_enroll",
           ]);
+          let hasKnownMustChangePassword = false;
           if (typeof jwtMustChange === "boolean") {
             mustChangePassword = jwtMustChange;
+            hasKnownMustChangePassword = true;
           }
           let hasAuthoritativeMfaPolicy = false;
           if (typeof jwtRequireMfa === "boolean") {
@@ -520,6 +529,7 @@ export class AuthRepository implements IAuthRepository {
               parseAuthoritativePrincipalProfile(rawAuthoritativeProfile);
             if (typeof authoritativeProfile?.mustChangePassword === "boolean") {
               mustChangePassword = authoritativeProfile.mustChangePassword;
+              hasKnownMustChangePassword = true;
             }
             if (typeof authoritativeProfile?.requireMfaEnrollment === "boolean") {
               requireMfaEnrollment = authoritativeProfile.requireMfaEnrollment;
@@ -532,15 +542,18 @@ export class AuthRepository implements IAuthRepository {
               hasAuthoritativeMfaPolicy = true;
             }
           }
+          if (hasKnownMustChangePassword) {
+            useAppStore.getState().setMustChangePassword(mustChangePassword);
+          }
           if (!hasAuthoritativeMfaPolicy) {
-            // Fail closed when neither sessionPolicy, JWT claims, nor /me establish requireMfaEnrollment
-            // (e.g. non-MFA accounts where JwtService omits mfa_enroll and AdminResponse lacks the flag).
+            // Fail closed when neither sessionPolicy, JWT claims, nor /me establish requireMfaEnrollment;
+            // pendingPolicyVerificationToken stays armed so RouteGuard holds recovery instead of admitting /hub.
             throw toTransientAuthRefreshError(
               new Error("Adopted cross-tab session lacks authoritative MFA enrollment policy"),
             );
           }
-          useAppStore.getState().setMustChangePassword(mustChangePassword);
           useAppStore.getState().setRequireMfaEnrollment?.(requireMfaEnrollment);
+          clearAdoptedTokenPendingPolicyVerification(coordinated.accessToken);
         }
 
         const adoptedLogin = new LoginResponse({
@@ -560,6 +573,7 @@ export class AuthRepository implements IAuthRepository {
       }
 
       this.clearTransientCleanupMarkers();
+      clearAdoptedTokenPendingPolicyVerification();
       const loginResponse = AuthMapper.loginResponseFromModel(coordinated.value);
       return Result.ok(loginResponse);
     } catch (error) {
