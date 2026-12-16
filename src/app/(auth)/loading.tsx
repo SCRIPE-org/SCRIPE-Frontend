@@ -12,7 +12,6 @@ export default function AuthLoading() {
   return (
     <output
       aria-live="polite"
-      aria-busy="true"
       aria-label={loadingLabel}
       className="scripe-auth-stage flex min-h-[100dvh] w-full items-center justify-center"
     >

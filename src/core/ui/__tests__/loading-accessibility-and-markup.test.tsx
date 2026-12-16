@@ -35,7 +35,7 @@ describe("Loading accessibility & inline HTML5 phrasing validity", () => {
 
     const status = screen.getByRole("status", { name: "Loading..." });
     expect(status).toBeInTheDocument();
-    expect(status).toHaveAttribute("aria-busy", "true");
+    expect(status).not.toHaveAttribute("aria-busy");
     expect(status).toHaveAttribute("aria-live", "polite");
     expect(status).not.toHaveAttribute("aria-hidden", "true");
 
