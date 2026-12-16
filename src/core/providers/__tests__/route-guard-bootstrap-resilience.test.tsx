@@ -6,6 +6,7 @@ import { TransientSessionRefreshError } from "@core/auth/auth-failure-classifier
 
 const {
   mockPush,
+  mockReplace,
   mockHasToken,
   mockAccessToken,
   mockRefreshToken,
@@ -50,6 +51,7 @@ const {
   };
   return {
     mockPush: vi.fn(),
+    mockReplace: vi.fn(),
     mockHasToken: vi.fn(() => false),
     mockAccessToken: vi.fn(() => "mock-jwt-token"),
     mockRefreshToken: vi.fn(),
@@ -75,7 +77,7 @@ const {
 let mockPathname = "/crm/leads";
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: mockPush, replace: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
+  useRouter: () => ({ push: mockPush, replace: mockReplace, prefetch: vi.fn(), back: vi.fn() }),
   usePathname: () => mockPathname,
   useSearchParams: () => new URLSearchParams(""),
 }));
@@ -1041,6 +1043,126 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     );
     expect(mockRefreshToken).toHaveBeenCalledTimes(2);
     expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(2);
+    coord.resetSessionRefreshCoordinator();
+  });
+
+  it("keeps /login gated through principal restoration after policy verification clears the pending marker", async () => {
+    const coord = await import("@core/auth/session-refresh-coordinator");
+    coord.resetSessionRefreshCoordinator();
+    mockPathname = "/login";
+    mockAppState.isAuthenticated = false;
+    mockAppState.user = null;
+    mockHasToken.mockReturnValue(true);
+    mockAccessToken.mockReturnValue("tok-login-recovery");
+    coord.markAdoptedTokenPendingPolicyVerification("tok-login-recovery");
+
+    mockClearSessionOnLoginMount.mockImplementation(() => {
+      coord.resetSessionRefreshCoordinator();
+      mockHasToken.mockReturnValue(false);
+    });
+
+    function RealLoginMountProbe() {
+      useLoginViewModel();
+      return <div data-testid="login-page-child">Login</div>;
+    }
+
+    mockRefreshToken.mockImplementationOnce(async () => {
+      coord.clearAdoptedTokenPendingPolicyVerification("tok-login-recovery");
+      return {
+        kind: "ok",
+        value: {
+          accessToken: "tok-login-recovery",
+          mustChangePassword: false,
+          requireMfaEnrollment: false,
+          defaultRedirectPath: "/hub",
+        },
+      };
+    });
+
+    let resolvePrincipal!: (user: unknown) => void;
+    mockGetCurrentPrincipal.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolvePrincipal = resolve;
+        }),
+    );
+
+    const { rerender } = render(
+      <RouteGuard>
+        <RealLoginMountProbe />
+      </RouteGuard>,
+    );
+
+    await waitFor(() => expect(resolvePrincipal).toBeTypeOf("function"));
+    // Pending marker is now cleared while getCurrentPrincipal is still in flight; rerendering must keep
+    // /login behind loading spinner without mounting LoginView or clearing the recovered token.
+    expect(coord.hasPendingAdoptedPolicyVerification("tok-login-recovery")).toBe(false);
+    rerender(
+      <RouteGuard>
+        <RealLoginMountProbe />
+      </RouteGuard>,
+    );
+    expect(screen.queryByTestId("login-page-child")).not.toBeInTheDocument();
+    expect(screen.getByTestId("loading-spinner")).toBeInTheDocument();
+    expect(mockClearSessionOnLoginMount).not.toHaveBeenCalled();
+    expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolvePrincipal({ id: "user-1", username: "admin", tenantId: "tenant-1" });
+    });
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/"));
+    expect(mockClearSessionOnLoginMount).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("login-page-child")).not.toBeInTheDocument();
+    coord.resetSessionRefreshCoordinator();
+  });
+
+  it("applies sibling TOKEN_REFRESHED sessionPolicy atomically on principal restoration for an unauthenticated recovering tab", async () => {
+    const coord = await import("@core/auth/session-refresh-coordinator");
+    coord.resetSessionRefreshCoordinator();
+    mockPathname = "/crm/leads";
+    mockAppState.isAuthenticated = false;
+    mockAppState.user = null;
+    mockAppState.requireMfaEnrollment = false;
+    mockHasToken.mockReturnValue(true);
+    mockAccessToken.mockReturnValue("tok-old");
+    mockAppState.setRequireMfaEnrollment.mockImplementation((val: boolean) => {
+      mockAppState.requireMfaEnrollment = val;
+    });
+    mockAppState.setMustChangePassword.mockImplementation((val: boolean) => {
+      mockAppState.mustChangePassword = val;
+    });
+
+    mockGetCurrentPrincipal.mockRejectedValueOnce(
+      Object.assign(new Error("Upstream 503"), { status: 503 }),
+    );
+
+    render(
+      <RouteGuard>
+        <div data-testid="protected-mfa-check">Protected CRM</div>
+      </RouteGuard>,
+    );
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+
+    // Sibling broadcasts policy-bearing TOKEN_REFRESHED while this tab is still unauthenticated (`isAuthenticated: false`).
+    mockGetCurrentPrincipal.mockResolvedValueOnce({
+      id: "user-1",
+      username: "admin",
+      tenantId: "tenant-1",
+    });
+    await act(async () => {
+      mockAccessToken.mockReturnValue("tok-sibling-mfa");
+      mockOnTokenRefreshedRef.current?.("tok-sibling-mfa", {
+        requireMfaEnrollment: true,
+        mustChangePassword: false,
+        subscriptionStatus: "Active",
+      });
+    });
+
+    await waitFor(() =>
+      expect(mockReplace).toHaveBeenCalledWith("/account/security?mfa_enroll=true"),
+    );
+    expect(mockAppState.setRequireMfaEnrollment).toHaveBeenCalledWith(true);
+    expect(screen.queryByTestId("protected-mfa-check")).not.toBeInTheDocument();
     coord.resetSessionRefreshCoordinator();
   });
 });
