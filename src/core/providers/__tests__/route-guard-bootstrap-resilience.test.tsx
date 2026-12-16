@@ -82,6 +82,7 @@ const {
 });
 
 let mockPathname = "/crm/leads";
+let mockAdminContextTenantOverride: string | null | undefined = "tenant-1";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: mockPush, replace: mockReplace, prefetch: vi.fn(), back: vi.fn() }),
@@ -161,13 +162,19 @@ vi.mock("@core/providers/navigation-provider", () => ({
   useNavigation: () => ({ refreshNavigation: () => {}, switchWorkspace: () => {} }),
 }));
 vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => ({
-    activeTenantId: "tenant-1",
-    contextType: "tenant",
-    isPlatform: false,
-    isTenant: true,
-    isLoading: false,
-  }),
+  useAdminContext: () => {
+    const resolvedTenant =
+      mockAdminContextTenantOverride !== undefined
+        ? mockAdminContextTenantOverride
+        : (mockAppState.user?.tenantId ?? null);
+    return {
+      activeTenantId: resolvedTenant,
+      contextType: resolvedTenant ? "tenant" : "platform",
+      isPlatform: !resolvedTenant,
+      isTenant: Boolean(resolvedTenant),
+      isLoading: false,
+    };
+  },
 }));
 vi.mock("@core/hooks/use-permissions", () => ({
   usePermissions: () => ({ canAccessPage: () => true }),
@@ -208,6 +215,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     });
     sessionStorage.clear();
     mockPathname = "/crm/leads";
+    mockAdminContextTenantOverride = "tenant-1";
     mockHasToken.mockReturnValue(false);
     mockAccessToken.mockReturnValue("mock-jwt-token");
     mockReadOriginInstance.mockReturnValue(null);
@@ -1302,6 +1310,173 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
     expect(screen.queryByTestId("protected-incomplete-bcast")).not.toBeInTheDocument();
     expect(coord.hasPendingAdoptedPolicyVerification("tok-bcast-fail")).toBe(true);
+    coord.resetSessionRefreshCoordinator();
+  });
+
+  it("re-evaluates instead of logging out on SESSION_SUPERSEDED refresh error and discards replaced-token principal 503 on /login", async () => {
+    const coord = await import("@core/auth/session-refresh-coordinator");
+    coord.resetSessionRefreshCoordinator();
+
+    // 1. Token A's policy check returns SESSION_SUPERSEDED after same-session policy-less token B replaced it:
+    //    RouteGuard MUST NOT forceLogout() or wipe token B; it re-runs verification for token B.
+    mockPathname = "/crm/leads";
+    mockAppState.isAuthenticated = true;
+    mockAppState.user = { id: "user-1", username: "admin", tenantId: "tenant-1" };
+    mockHasToken.mockReturnValue(true);
+    mockAccessToken.mockReturnValue("tok-A");
+    coord.markAdoptedTokenPendingPolicyVerification("tok-A");
+
+    mockRefreshToken
+      .mockImplementationOnce(async () => {
+        mockAccessToken.mockReturnValue("tok-B");
+        coord.markAdoptedTokenPendingPolicyVerification("tok-B");
+        return { kind: "err", error: coord.createSessionSupersededError() };
+      })
+      .mockImplementationOnce(async () => {
+        coord.clearAdoptedTokenPendingPolicyVerification("tok-B");
+        return {
+          kind: "ok",
+          value: {
+            accessToken: "tok-B",
+            mustChangePassword: false,
+            requireMfaEnrollment: false,
+            defaultRedirectPath: "/crm/leads",
+          },
+        };
+      });
+    mockGetCurrentPrincipal.mockResolvedValueOnce({
+      id: "user-1",
+      username: "admin",
+      tenantId: "tenant-1",
+    });
+
+    const { unmount } = render(
+      <RouteGuard>
+        <div data-testid="protected-after-superseded">Verified B</div>
+      </RouteGuard>,
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId("protected-after-superseded")).toBeInTheDocument(),
+    );
+    expect(mockForceLogout).not.toHaveBeenCalled();
+    expect(mockQueryClear).not.toHaveBeenCalled();
+    expect(mockRefreshToken).toHaveBeenCalledTimes(2);
+    unmount();
+
+    // 2. On /login during async_restore_principal for token A, same-session sibling installs verified
+    //    token B while A's /me rejects 503 -> stale 503 is discarded and /me retries cleanly for B.
+    vi.clearAllMocks();
+    coord.resetSessionRefreshCoordinator();
+    mockPathname = "/login";
+    mockAppState.isAuthenticated = false;
+    mockAppState.user = null;
+    mockHasToken.mockReturnValue(true);
+    mockAccessToken.mockReturnValue("tok-login-A");
+
+    let rejectPrincipalA!: (err: unknown) => void;
+    mockGetCurrentPrincipal
+      .mockImplementationOnce(
+        () =>
+          new Promise((_resolve, reject) => {
+            rejectPrincipalA = reject;
+          }),
+      )
+      .mockResolvedValueOnce({
+        id: "user-1",
+        username: "admin",
+        tenantId: "tenant-1",
+      });
+
+    render(
+      <RouteGuard>
+        <div data-testid="login-child-unused">Login</div>
+      </RouteGuard>,
+    );
+    await waitFor(() => expect(rejectPrincipalA).toBeTypeOf("function"));
+
+    await act(async () => {
+      mockAccessToken.mockReturnValue("tok-login-B");
+      mockOnTokenRefreshedRef.current?.("tok-login-B", {
+        mustChangePassword: false,
+        requireMfaEnrollment: false,
+        subscriptionStatus: "Active",
+      });
+      rejectPrincipalA(Object.assign(new Error("Stale A 503"), { status: 503 }));
+    });
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/"));
+    expect(screen.queryByTestId("session-recovery-view")).not.toBeInTheDocument();
+    expect(mockForceLogout).not.toHaveBeenCalled();
+    expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(2);
+    coord.resetSessionRefreshCoordinator();
+  });
+
+  it("tolerates commitAuth QuotaExceededError without logout and preserves SessionRecoveryView across null->tenant restoration", async () => {
+    const coord = await import("@core/auth/session-refresh-coordinator");
+    coord.resetSessionRefreshCoordinator();
+
+    // 1. commitAuth mutates memory then throws QuotaExceededError: RouteGuard does NOT forceLogout
+    //    and completes policy application cleanly.
+    mockPathname = "/crm/leads";
+    mockAppState.isAuthenticated = false;
+    mockAppState.user = null;
+    mockHasToken.mockReturnValue(true);
+    mockAccessToken.mockReturnValue("tok-quota-auth");
+    mockAppState.setAuth.mockImplementationOnce(
+      (user: { id: string; username: string; tenantId?: string }) => {
+        mockAppState.user = user;
+        mockAppState.isAuthenticated = true;
+        throw new DOMException("Quota exceeded", "QuotaExceededError");
+      },
+    );
+    mockGetCurrentPrincipal.mockResolvedValueOnce({
+      id: "user-1",
+      username: "admin",
+      tenantId: "tenant-1",
+    });
+
+    const { unmount } = render(
+      <RouteGuard>
+        <div data-testid="protected-quota-restored">Restored</div>
+      </RouteGuard>,
+    );
+    await waitFor(() => expect(screen.getByTestId("protected-quota-restored")).toBeInTheDocument());
+    expect(mockForceLogout).not.toHaveBeenCalled();
+    unmount();
+
+    // 2. Starting with no tenant (`activeTenantId = null`) and restoring `user.tenantId = "tenant-1"`
+    //    when policy commit aborts BEFORE mutating memory keeps SessionRecoveryView visible (no scope drift).
+    vi.clearAllMocks();
+    coord.resetSessionRefreshCoordinator();
+    mockAdminContextTenantOverride = undefined;
+    mockPathname = "/crm/leads";
+    mockAppState.isAuthenticated = false;
+    mockAppState.user = null;
+    mockAppState.requireMfaEnrollment = false;
+    mockHasToken.mockReturnValue(true);
+    mockAccessToken.mockReturnValue("tok-null-to-tenant");
+    coord.recordTokenSessionPolicy("tok-null-to-tenant", {
+      requireMfaEnrollment: true,
+      mustChangePassword: false,
+      subscriptionStatus: "Active",
+    });
+    mockAppState.setRequireMfaEnrollment.mockImplementationOnce(() => {
+      throw new Error("Simulated pre-mutation policy abort");
+    });
+    mockGetCurrentPrincipal.mockResolvedValueOnce({
+      id: "user-1",
+      username: "admin",
+      tenantId: "tenant-1",
+    });
+
+    render(
+      <RouteGuard>
+        <div data-testid="protected-tenant-transition">Blocked</div>
+      </RouteGuard>,
+    );
+    await waitFor(() => expect(screen.getByTestId("session-recovery-view")).toBeInTheDocument());
+    expect(screen.queryByTestId("protected-tenant-transition")).not.toBeInTheDocument();
+    expect(mockForceLogout).not.toHaveBeenCalled();
+    expect(coord.hasPendingAdoptedPolicyVerification("tok-null-to-tenant")).toBe(true);
     coord.resetSessionRefreshCoordinator();
   });
 });

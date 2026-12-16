@@ -3,6 +3,7 @@
  * refresh coordination, non-destructive transient 429/5xx handling, and terminal 401 purge.
  */
 import { AxiosError, AxiosHeaders, type AxiosAdapter, type AxiosInstance } from "axios";
+import { createJSONStorage } from "zustand/middleware";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   commitSessionPolicyToRestoredStore,
@@ -1406,67 +1407,96 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     expect(hasPendingAdoptedPolicyVerification(tokenB)).toBe(true);
 
     // 19. Unauthenticated tab refreshes & broadcasts NEVER flush `{ user: null, isAuthenticated: false }`
-    //     over a live sibling's `app-storage`, while caching the policy snapshot in memory by token.
+    //     over a live sibling's `app-storage` (bound directly through `useAppStore.persist` storage),
+    //     while caching the policy snapshot in memory by token.
     resetSessionRefreshCoordinator();
     storageMap.clear();
+    const originalPersistStorage = useAppStore.persist.getOptions().storage;
     const siblingPersistedApp = JSON.stringify({
       state: {
         isAuthenticated: true,
         user: { id: "u-sibling", tenantId: "t-1", username: "sibling" },
       },
     });
-    storageMap.set(STORAGE_KEYS.APP_STORE, siblingPersistedApp);
-    useAppStore.setState({
-      isAuthenticated: false,
-      user: null,
-      mustChangePassword: false,
-      requireMfaEnrollment: false,
-      subscriptionStatus: null,
-    });
-    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
-    const unauthNetworkRepo = new AuthRepository(
-      makeAuthService(
-        vi.fn().mockResolvedValue(
-          LoginResponseModel.fromJson({
-            success: true,
-            accessToken: VALID_ROTATED_JWT,
-            requireMfaEnrollment: true,
-            mustChangePassword: true,
-            subscriptionStatus: "GracePeriod",
-            defaultRedirectPath: "/account/security",
-          }),
+    const boundStorageMap = new Map<string, string>();
+    let boundAppStorageWrites = 0;
+    const boundDisposableStorage: Storage = {
+      get length() {
+        return boundStorageMap.size;
+      },
+      clear: () => boundStorageMap.clear(),
+      getItem: (key: string) => (boundStorageMap.has(key) ? boundStorageMap.get(key)! : null),
+      key: (idx: number) => Array.from(boundStorageMap.keys())[idx] ?? null,
+      removeItem: (key: string) => {
+        boundStorageMap.delete(key);
+      },
+      setItem: (key: string, value: string) => {
+        if (key === STORAGE_KEYS.APP_STORE) boundAppStorageWrites += 1;
+        boundStorageMap.set(key, String(value));
+      },
+    };
+    useAppStore.persist.setOptions({ storage: createJSONStorage(() => boundDisposableStorage) });
+    try {
+      // Set unauthenticated in-memory state FIRST, then seed sibling's persisted record in bound storage.
+      useAppStore.setState({
+        isAuthenticated: false,
+        user: null,
+        mustChangePassword: false,
+        requireMfaEnrollment: false,
+        subscriptionStatus: null,
+      });
+      boundStorageMap.set(STORAGE_KEYS.APP_STORE, siblingPersistedApp);
+      boundAppStorageWrites = 0;
+      storageMap.set(STORAGE_KEYS.APP_STORE, siblingPersistedApp);
+      secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+      const unauthNetworkRepo = new AuthRepository(
+        makeAuthService(
+          vi.fn().mockResolvedValue(
+            LoginResponseModel.fromJson({
+              success: true,
+              accessToken: VALID_ROTATED_JWT,
+              requireMfaEnrollment: true,
+              mustChangePassword: true,
+              subscriptionStatus: "GracePeriod",
+              defaultRedirectPath: "/account/security",
+            }),
+          ),
         ),
-      ),
-    );
-    const unauthNetworkRes = await unauthNetworkRepo.refreshToken({
-      skipAdapterCleanupMarker: true,
-    });
-    expect(unauthNetworkRes.kind).toBe("ok");
-    expect(storageMap.get(STORAGE_KEYS.APP_STORE)).toBe(siblingPersistedApp);
-    expect(useAppStore.getState().mustChangePassword).toBe(false);
-    expect(useAppStore.getState().requireMfaEnrollment).toBe(false);
-    expect(getRecordedTokenSessionPolicy(VALID_ROTATED_JWT)).toMatchObject({
-      requireMfaEnrollment: true,
-      mustChangePassword: true,
-      subscriptionStatus: "GracePeriod",
-      defaultRedirectPath: "/account/security",
-    });
+      );
+      const unauthNetworkRes = await unauthNetworkRepo.refreshToken({
+        skipAdapterCleanupMarker: true,
+      });
+      expect(unauthNetworkRes.kind).toBe("ok");
+      expect(boundAppStorageWrites).toBe(0);
+      expect(boundStorageMap.get(STORAGE_KEYS.APP_STORE)).toBe(siblingPersistedApp);
+      expect(useAppStore.getState().mustChangePassword).toBe(false);
+      expect(useAppStore.getState().requireMfaEnrollment).toBe(false);
+      expect(getRecordedTokenSessionPolicy(VALID_ROTATED_JWT)).toMatchObject({
+        requireMfaEnrollment: true,
+        mustChangePassword: true,
+        subscriptionStatus: "GracePeriod",
+        defaultRedirectPath: "/account/security",
+      });
 
-    (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
-      type: "TOKEN_REFRESHED",
-      accessToken: tokenB,
-      sessionPolicy: { requireMfaEnrollment: true, mustChangePassword: true },
-      scope: { tenantId: "t-1" },
-    });
-    expect(storageMap.get(STORAGE_KEYS.APP_STORE)).toBe(siblingPersistedApp);
-    expect(getRecordedTokenSessionPolicy(tokenB)).toMatchObject({
-      requireMfaEnrollment: true,
-      mustChangePassword: true,
-    });
+      (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
+        type: "TOKEN_REFRESHED",
+        accessToken: tokenB,
+        sessionPolicy: { requireMfaEnrollment: true, mustChangePassword: true },
+        scope: { tenantId: "t-1" },
+      });
+      expect(boundAppStorageWrites).toBe(0);
+      expect(boundStorageMap.get(STORAGE_KEYS.APP_STORE)).toBe(siblingPersistedApp);
+      expect(getRecordedTokenSessionPolicy(tokenB)).toMatchObject({
+        requireMfaEnrollment: true,
+        mustChangePassword: true,
+      });
+    } finally {
+      useAppStore.persist.setOptions({ storage: originalPersistStorage });
+    }
 
-    // 20. Storage `QuotaExceededError` on `app-storage` `setItem` commits the complete policy to
-    //     in-memory store and returns `Result.ok` without revoking the accepted session; if a store
-    //     setter fails before mutating memory, recovery stays open without terminal clearTokens().
+    // 20. Storage `QuotaExceededError` reaching `useAppStore.persist` on `app-storage` commits the
+    //     complete policy to in-memory store and returns `Result.ok` without revoking the accepted
+    //     session; if a setter fails before mutating memory, recovery stays open without revocation.
     resetSessionRefreshCoordinator();
     storageMap.clear();
     storageMap.set(
@@ -1488,31 +1518,48 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     });
     secureTokenService.setAccessToken(VALID_INITIAL_JWT);
     markAdoptedTokenPendingPolicyVerification(VALID_INITIAL_JWT);
-    vi.spyOn(window.localStorage, "setItem").mockImplementation(() => {
-      throw new DOMException("Quota exceeded", "QuotaExceededError");
-    });
-    const quotaNetworkRepo = new AuthRepository(
-      makeAuthService(
-        vi.fn().mockResolvedValue(
-          LoginResponseModel.fromJson({
-            success: true,
-            accessToken: VALID_ROTATED_JWT,
-            requireMfaEnrollment: true,
-            mustChangePassword: true,
-            subscriptionStatus: "GracePeriod",
-            defaultRedirectPath: "/account/security",
-          }),
+    let quotaWriteAttempts = 0;
+    const quotaFailingStorage: Storage = {
+      get length() {
+        return storageMap.size;
+      },
+      clear: () => {},
+      getItem: (key: string) => (storageMap.has(key) ? storageMap.get(key)! : null),
+      key: (idx: number) => Array.from(storageMap.keys())[idx] ?? null,
+      removeItem: () => {},
+      setItem: (key: string) => {
+        if (key === STORAGE_KEYS.APP_STORE) quotaWriteAttempts += 1;
+        throw new DOMException("Quota exceeded", "QuotaExceededError");
+      },
+    };
+    useAppStore.persist.setOptions({ storage: createJSONStorage(() => quotaFailingStorage) });
+    try {
+      const quotaNetworkRepo = new AuthRepository(
+        makeAuthService(
+          vi.fn().mockResolvedValue(
+            LoginResponseModel.fromJson({
+              success: true,
+              accessToken: VALID_ROTATED_JWT,
+              requireMfaEnrollment: true,
+              mustChangePassword: true,
+              subscriptionStatus: "GracePeriod",
+              defaultRedirectPath: "/account/security",
+            }),
+          ),
         ),
-      ),
-    );
-    const quotaRes = await quotaNetworkRepo.refreshToken();
-    expect(quotaRes.kind).toBe("ok");
-    expect(useAppStore.getState().subscriptionStatus).toBe("GracePeriod");
-    expect(useAppStore.getState().mustChangePassword).toBe(true);
-    expect(useAppStore.getState().requireMfaEnrollment).toBe(true);
-    expect(useAppStore.getState().defaultRedirectPath).toBe("/account/security");
-    expect(secureTokenService.getAccessToken()).toBe(VALID_ROTATED_JWT);
-    expect(hasPendingAdoptedPolicyVerification(VALID_ROTATED_JWT)).toBe(false);
+      );
+      const quotaRes = await quotaNetworkRepo.refreshToken();
+      expect(quotaWriteAttempts).toBeGreaterThan(0);
+      expect(quotaRes.kind).toBe("ok");
+      expect(useAppStore.getState().subscriptionStatus).toBe("GracePeriod");
+      expect(useAppStore.getState().mustChangePassword).toBe(true);
+      expect(useAppStore.getState().requireMfaEnrollment).toBe(true);
+      expect(useAppStore.getState().defaultRedirectPath).toBe("/account/security");
+      expect(secureTokenService.getAccessToken()).toBe(VALID_ROTATED_JWT);
+      expect(hasPendingAdoptedPolicyVerification(VALID_ROTATED_JWT)).toBe(false);
+    } finally {
+      useAppStore.persist.setOptions({ storage: originalPersistStorage });
+    }
 
     // If a store setter throws before mutating memory, commitSessionPolicyToRestoredStore detects it
     // and AuthRepository falls back to transient recovery without revoking the token or storage.
@@ -1671,6 +1718,90 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     } finally {
       setterSpy.mockRestore();
       unsubProbe();
+    }
+
+    // 23. ApiService MUST NOT replay queued requests with a rotated token whose policy is pending
+    //     (e.g., MFA setter threw before mutating memory); preserves token and rejects transiently.
+    resetSessionRefreshCoordinator();
+    storageMap.clear();
+    storageMap.set(
+      STORAGE_KEYS.APP_STORE,
+      JSON.stringify({
+        state: {
+          isAuthenticated: true,
+          user: { id: "u-1", tenantId: "t-1", username: "admin" },
+        },
+      }),
+    );
+    useAppStore.setState({
+      isAuthenticated: true,
+      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+      mustChangePassword: false,
+      requireMfaEnrollment: false,
+    });
+    secureTokenService.setAccessToken(VALID_INITIAL_JWT);
+    const pendingPolicyRepo = new AuthRepository(
+      makeAuthService(
+        vi.fn().mockResolvedValue(
+          LoginResponseModel.fromJson({
+            success: true,
+            accessToken: VALID_ROTATED_JWT,
+            requireMfaEnrollment: true,
+            mustChangePassword: false,
+          }),
+        ),
+      ),
+    );
+    const mfaAbortSpy = vi
+      .spyOn(useAppStore.getState(), "setRequireMfaEnrollment")
+      .mockImplementation(() => {
+        throw new Error("Simulated pre-mutation MFA setter abort");
+      });
+    try {
+      const api = new ApiService("/api");
+      const logoutSpy = vi.fn();
+      api.setLogoutHandler(logoutSpy);
+      api.setRefreshHandler(async () => {
+        const res = await pendingPolicyRepo.refreshToken();
+        if (res.kind === "ok") return secureTokenService.getAccessToken();
+        pendingPolicyRepo.clearTokens();
+        return null;
+      });
+      let adapterAttempts = 0;
+      const instance = (api as unknown as { axiosInstance: AxiosInstance }).axiosInstance;
+      instance.defaults.adapter = make401Adapter(async (attempt) => {
+        adapterAttempts = attempt;
+        const cfg = { url: "/v1/protected-resource", headers: new AxiosHeaders() };
+        throw new AxiosError("Unauthorized", "ERR_BAD_REQUEST", cfg as never, undefined, {
+          status: 401,
+          statusText: "Unauthorized",
+          headers: new AxiosHeaders(),
+          config: cfg as never,
+          data: {},
+        });
+      });
+
+      await expect(api.get("/v1/protected-resource")).rejects.toMatchObject({
+        isTransientAuthError: true,
+      });
+      expect(adapterAttempts).toBe(1);
+      expect(logoutSpy).not.toHaveBeenCalled();
+      expect(secureTokenService.getAccessToken()).toBe(VALID_ROTATED_JWT);
+      expect(hasPendingAdoptedPolicyVerification(VALID_ROTATED_JWT)).toBe(true);
+
+      // A subsequent stale-token 401 while VALID_ROTATED_JWT is still pending policy MUST NOT
+      // short-circuit replay via the immediate coordinated-token fast path either.
+      await expect(
+        api.get("/v1/protected-resource", {
+          headers: { Authorization: `Bearer ${VALID_INITIAL_JWT}` },
+        }),
+      ).rejects.toMatchObject({
+        isTransientAuthError: true,
+      });
+      expect(adapterAttempts).toBe(2);
+      expect(logoutSpy).not.toHaveBeenCalled();
+    } finally {
+      mfaAbortSpy.mockRestore();
     }
   });
 });
