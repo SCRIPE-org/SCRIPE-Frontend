@@ -156,4 +156,34 @@ describe("useDataExchangeToolbarViewModel", () => {
     });
     expect(toastErrorMock).not.toHaveBeenCalled();
   });
+
+  it("passes includeQuotas=false and short-circuits descriptor only when canImport===false && canExport===false", async () => {
+    listEntitiesMock.mockResolvedValueOnce([
+      { entityKey: "crm.lead", canImport: false, canExport: false },
+    ]);
+    const { result, rerender } = renderHook(
+      ({ key }) => useDataExchangeToolbarViewModel({ entityKey: key }),
+      { initialProps: { key: "crm.lead" } },
+    );
+
+    await waitFor(() => expect(listEntitiesMock).toHaveBeenCalledTimes(1));
+    expect(listEntitiesMock).toHaveBeenCalledWith(expect.any(AbortSignal), {
+      includeQuotas: false,
+    });
+    expect(getEntityDescriptorMock).not.toHaveBeenCalled();
+    expect(result.current.isVisible).toBe(false);
+
+    // Export-only entity (canImport: false, canExport: true) must NOT skip descriptor
+    listEntitiesMock.mockResolvedValueOnce([
+      { entityKey: "crm.deal", canImport: false, canExport: true },
+    ]);
+    getEntityDescriptorMock.mockResolvedValueOnce({
+      ...makeDescriptor("crm.deal"),
+      canImport: false,
+      canExport: true,
+    });
+    rerender({ key: "crm.deal" });
+    await waitFor(() => expect(getEntityDescriptorMock).toHaveBeenCalledTimes(1));
+    expect(result.current.isVisible).toBe(true);
+  });
 });

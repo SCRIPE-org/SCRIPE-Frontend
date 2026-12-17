@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { Alert, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
+import { Skeleton } from "@core/ui/skeleton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { useResourceDetailViewModel } from "../viewmodels/useResourceDetailViewModel";
@@ -101,24 +103,57 @@ export function ResourcePricingTab({ vm }: Props) {
             <Label htmlFor="res-tax">
               {t("resources.pricing.taxCategory", { defaultValue: "Tax Category" })}
             </Label>
-            <Select
-              value={taxCategoryId || "none"}
-              onValueChange={(value) => setTaxCategoryId(value === "none" ? "" : value)}
-            >
-              <SelectTrigger id="res-tax" className="w-full text-xs font-medium">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">
-                  {t("resources.pricing.noTax", { defaultValue: "Standard (No extra tax)" })}
-                </SelectItem>
-                {vm.taxCategories.map((cat) => (
-                  <SelectItem key={cat.id} value={cat.id}>
-                    {cat.name} ({cat.ratePercentage}%)
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {vm.tabLoading?.pricing ? (
+              <Skeleton
+                shape="control"
+                className="h-9 w-full"
+                data-testid="pricing-taxes-loading"
+              />
+            ) : (
+              <>
+                {vm.tabErrors?.pricing && (
+                  <Alert
+                    variant="destructive"
+                    className="flex items-center justify-between gap-2 py-2"
+                    data-testid="pricing-tab-error"
+                  >
+                    <AlertDescription className="text-xs">
+                      {t("resources.pricing.loadTaxCategoriesError", {
+                        defaultValue:
+                          "Failed to load tax categories. You can still save pricing or retry.",
+                      })}
+                    </AlertDescription>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => void vm.retryTab?.("pricing")}
+                      className="h-7 shrink-0 text-xs"
+                    >
+                      {t("common.retry", { defaultValue: "Try Again" })}
+                    </Button>
+                  </Alert>
+                )}
+                <Select
+                  value={taxCategoryId || "none"}
+                  onValueChange={(value) => setTaxCategoryId(value === "none" ? "" : value)}
+                >
+                  <SelectTrigger id="res-tax" className="w-full text-xs font-medium">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">
+                      {t("resources.pricing.noTax", { defaultValue: "Standard (No extra tax)" })}
+                    </SelectItem>
+                    {vm.taxCategories.map((cat) => (
+                      <SelectItem key={cat.id} value={cat.id}>
+                        {cat.name} ({cat.ratePercentage}%)
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </>
+            )}
           </div>
 
           <div className="pt-2">

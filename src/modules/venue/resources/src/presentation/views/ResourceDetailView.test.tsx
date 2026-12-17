@@ -62,6 +62,12 @@ const mockFacility = {
   name: "Nasr City Club",
 };
 
+const baseLazyTabMock = {
+  tabLoading: { pricing: false, closures: false, advanced: false },
+  tabErrors: { pricing: null, closures: null, advanced: null },
+  retryTab: vi.fn(),
+};
+
 describe("ResourceDetailView", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -98,6 +104,7 @@ describe("ResourceDetailView", () => {
       checklistLoading: false,
       loadChecklist: vi.fn(),
       availableParentResources: [],
+      ...baseLazyTabMock,
       updateAdvanced: vi.fn(),
       deleteCourt: vi.fn(),
       refresh: vi.fn(),
@@ -151,6 +158,7 @@ describe("ResourceDetailView", () => {
       checklistLoading: false,
       loadChecklist: vi.fn(),
       availableParentResources: [],
+      ...baseLazyTabMock,
       updateAdvanced: vi.fn(),
       deleteCourt: vi.fn(),
       refresh: vi.fn(),
@@ -206,6 +214,7 @@ describe("ResourceDetailView", () => {
       checklistLoading: false,
       loadChecklist: vi.fn(),
       availableParentResources: [],
+      ...baseLazyTabMock,
       updateAdvanced: vi.fn(),
       deleteCourt: vi.fn(),
       refresh: vi.fn(),
@@ -250,6 +259,7 @@ describe("ResourceDetailView", () => {
       checklistLoading: false,
       loadChecklist: vi.fn(),
       availableParentResources: [],
+      ...baseLazyTabMock,
       updateAdvanced: vi.fn(),
       deleteCourt: mockDelete,
       refresh: vi.fn(),
@@ -265,11 +275,9 @@ describe("ResourceDetailView", () => {
   });
 
   it("keeps the delete dialog open and shows the protected-dependency reason", async () => {
-    const mockDelete = vi
-      .fn()
-      .mockRejectedValue({
-        response: { status: 409, data: { message: "schedulableResource.hasReservations" } },
-      });
+    const mockDelete = vi.fn().mockRejectedValue({
+      response: { status: 409, data: { message: "schedulableResource.hasReservations" } },
+    });
     vi.mocked(useResourceDetailViewModel).mockReturnValue({
       loading: false,
       saving: false,
@@ -300,6 +308,7 @@ describe("ResourceDetailView", () => {
       checklistLoading: false,
       loadChecklist: vi.fn(),
       availableParentResources: [],
+      ...baseLazyTabMock,
       updateAdvanced: vi.fn(),
       deleteCourt: mockDelete,
       refresh: vi.fn(),
@@ -331,6 +340,48 @@ describe("ResourceDetailView", () => {
       expect(resolveResourceDetailTab("price")).toBe("pricing");
       expect(resolveResourceDetailTab("closures")).toBe("closures");
       expect(resolveResourceDetailTab("maintenance")).toBe("closures");
+    });
+
+    it("forwards deep-linked ?tab=pricing cleanly to useResourceDetailViewModel", () => {
+      vi.mocked(useResourceDetailViewModel).mockReturnValue({
+        loading: false,
+        saving: false,
+        error: null,
+        feedback: null,
+        resource: mockResource as never,
+        profile: mockProfile as never,
+        facility: mockFacility as never,
+        calendar: null,
+        priceConfig: { unitPrice: 800, currencyCode: "EGP" } as never,
+        taxCategories: [],
+        maintenanceBlocks: [],
+        blackoutBlocks: [],
+        isCalendar247: true,
+        courtPhotos: [],
+        activePhoto: "/images/venue/padel-court-indoor.svg",
+        setActivePhoto: vi.fn(),
+        uploadingPhoto: false,
+        uploadCourtPhoto: vi.fn(),
+        updateGeneral: vi.fn(),
+        updateWorkingHours: vi.fn(),
+        updateBookingRules: vi.fn(),
+        updatePricing: vi.fn(),
+        publishCourt: vi.fn(),
+        addClosure: vi.fn(),
+        deleteClosure: vi.fn(),
+        checklist: null,
+        checklistLoading: false,
+        loadChecklist: vi.fn(),
+        availableParentResources: [],
+        ...baseLazyTabMock,
+        updateAdvanced: vi.fn(),
+        deleteCourt: vi.fn(),
+        refresh: vi.fn(),
+      });
+      mockSearchParams.set("tab", "pricing");
+      render(<ResourceDetailView resourceId="res-1" />);
+      expect(useResourceDetailViewModel).toHaveBeenCalledWith("res-1", "pricing");
+      mockSearchParams.delete("tab");
     });
   });
 });
