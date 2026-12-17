@@ -77,5 +77,12 @@ export interface DataExchangeColumnMapping {
   sourceColumnHeader: string;
   targetFieldKey: string;
   transform?: DataExchangeTransformRule | null;
+  /** Target field key inside the domain entity to match lookups against (e.g., Code or Email). */
   resolveByField?: string | null;
+}
+
+/** Optional catalog query flags controlling lightweight vs quota-enriched fetch responses. */
+export interface DataExchangeListEntitiesOptions {
+  /** Whether backend should evaluate per-entity quota counters (`true` by default on server). */
+  readonly includeQuotas?: boolean;
 }

@@ -24,7 +24,7 @@ import { MenuItem } from "@core/navigation";
 import { Button } from "@core/ui/button";
 import { cn } from "@core/common/utils";
 import { RailHeader, RailContent } from "./_parts/secondary-rail-parts";
-import { useRailStartPageToggle } from "./use-rail-start-page-toggle";
+import { useRailStartPageToggle } from "@core/navigation/presentation/hooks/useRailStartPageToggle";
 import { useNexusReducedMotion } from "./nexus-transition";
 import { NEXUS_PANEL_W, getSecondaryMenuItems } from "./_parts/nexus-layout-constants";
 

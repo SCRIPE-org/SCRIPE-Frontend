@@ -25,7 +25,7 @@ import {
 } from "@core/ui/dropdown-menu";
 import { DynamicIcon } from "@core/ui/layout/shared/dynamic-icon";
 import { useWorkspaceTransitionContext } from "../nexus-layout";
-import type { RailStartPageActionState } from "../use-rail-start-page-toggle";
+import type { RailStartPageActionState } from "@core/navigation/presentation/hooks/useRailStartPageToggle";
 
 // All colour reads the --nx- token layer — theme resolves in CSS, so these
 // parts never see isDark or a JS palette object.
@@ -183,7 +183,7 @@ export function NavItem({
             aria-hidden="true"
             className={cn(
               "shrink-0 transition-transform duration-nx-standard ease-nx-enter motion-reduce:transition-none",
-              isExpanded || hasActiveChild ? "rotate-90 rtl:-rotate-90" : "rtl:rotate-180",
+              isExpanded || hasActiveChild ? "rotate-90" : "rtl:rotate-180",
             )}
             style={{
               color: "var(--nx-ink-3, hsl(var(--muted-foreground)))",

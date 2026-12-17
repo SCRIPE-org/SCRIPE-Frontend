@@ -164,10 +164,14 @@ export function applyNumeralSystemDom(next: NumeralSystem): void {
   }
 }
 
-/** Toggles `<html data-reduced-motion>` attribute in the browser document. */
+/** Applies or clears `<html data-reduced-motion="true">` in the browser document. */
 export function applyReducedMotionDom(checked: boolean): void {
   if (typeof document !== "undefined") {
-    document.documentElement.toggleAttribute("data-reduced-motion", checked);
+    if (checked) {
+      document.documentElement.setAttribute("data-reduced-motion", "true");
+    } else {
+      document.documentElement.removeAttribute("data-reduced-motion");
+    }
   }
 }
 

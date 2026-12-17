@@ -33,7 +33,7 @@ import { Progress } from "@core/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@core/ui/radio-group";
 import { ToggleGroup, ToggleGroupItem } from "@core/ui/toggle-group";
 import type { CanonicalReportFormat, ReportLocale, ReportOrientation } from "./types";
-import { useReportExport } from "./useReportExport";
+import { useReportExport } from "@core/reporting";
 
 const DEFAULT_SUPPORTED_FORMATS: readonly CanonicalReportFormat[] = ["pdf", "xlsx", "csv"];
 

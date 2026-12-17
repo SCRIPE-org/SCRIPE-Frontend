@@ -119,7 +119,7 @@ export function I18nProvider({
   // client render aligns identically with <html lang dir> and <body> font.
   // Client localStorage overrides are reconciled safely post-hydration in useEffect.
   const [language, setLanguage] = useState<Language>(initialLanguage);
-  const [, forceUpdate] = useState(0);
+  const [dictVersion, setDictVersion] = useState(0);
 
   const direction: Direction = language === "ar" ? "rtl" : "ltr";
 
@@ -130,7 +130,7 @@ export function I18nProvider({
     (enTranslations: TranslationDict, arTranslations: TranslationDict) => {
       deepMerge(registryRef.current.en, enTranslations);
       deepMerge(registryRef.current.ar, arTranslations);
-      forceUpdate((n) => n + 1);
+      setDictVersion((n) => n + 1);
     },
     [],
   );
@@ -178,7 +178,7 @@ export function I18nProvider({
       }
       return key;
     },
-    [language],
+    [language, dictVersion],
   );
 
   // ─── LANGUAGE SWITCH ──────────────────────────────────────

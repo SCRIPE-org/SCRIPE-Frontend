@@ -151,11 +151,15 @@ export function CrmRolesAndPrincipalsSettingsCard({
                       {role.key.replace(/^pipe_role:/, "")}
                     </span>
                     <span className="shrink-0 text-nx-ink-2">
-                      {role.maxApprovalThresholdAmount
-                        ? role.maxApprovalThresholdAmount >= 1000
-                          ? `≤ ${baseCurrency} ${(role.maxApprovalThresholdAmount / 1000).toFixed(0)}k`
-                          : `≤ ${baseCurrency} ${role.maxApprovalThresholdAmount.toLocaleString()}`
-                        : t("crm.settings.rolesCard.unlimitedAuthority")}
+                      {role.maxApprovalThresholdAmount ? (
+                        <bdi dir="ltr">
+                          {role.maxApprovalThresholdAmount >= 1000
+                            ? `≤ ${baseCurrency} ${(role.maxApprovalThresholdAmount / 1000).toFixed(0)}k`
+                            : `≤ ${baseCurrency} ${role.maxApprovalThresholdAmount.toLocaleString()}`}
+                        </bdi>
+                      ) : (
+                        t("crm.settings.rolesCard.unlimitedAuthority")
+                      )}
                     </span>
                   </div>
                 </div>

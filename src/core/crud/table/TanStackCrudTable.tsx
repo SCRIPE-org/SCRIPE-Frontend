@@ -146,6 +146,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   selectedRowId,
   onRowClick,
   getRowHref,
+  getItemDisplayName,
   sortColumn,
   sortDirection,
   onSort,
@@ -216,6 +217,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   const scrollElementRef = useRef<HTMLElement | null>(null);
   const headerCellRefs = useRef<Record<string, HTMLTableCellElement | null>>({});
   const isResizingRef = useRef(false);
+  const rowMenuActionPendingRef = useRef(false);
 
   const [showStartShadow, setShowStartShadow] = useState(false);
   const [showEndShadow, setShowEndShadow] = useState(false);
@@ -982,13 +984,23 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
         <DropdownMenuContent
           align="end"
           className="min-w-[160px]"
-          onCloseAutoFocus={(e) => e.preventDefault()}
+          onCloseAutoFocus={(e) => {
+            const hasOpenOverlay = Boolean(
+              document.querySelector('[role="dialog"], [role="alertdialog"]'),
+            );
+            const shouldPreserveOverlayFocus = rowMenuActionPendingRef.current && hasOpenOverlay;
+            rowMenuActionPendingRef.current = false;
+            if (shouldPreserveOverlayFocus) {
+              e.preventDefault();
+            }
+          }}
         >
           {visibleRowActions.map((action, actionIndex) => (
             <DropdownMenuItem
               key={actionIndex}
               onClick={() => {
                 if (action.loading || action.disabled?.(rowItem)) return;
+                rowMenuActionPendingRef.current = true;
                 action.onClick?.(rowItem);
               }}
               disabled={action.loading || action.disabled?.(rowItem)}
@@ -1174,8 +1186,8 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                 checked={isCheckboxSelected}
                 onCheckedChange={(checked) => handleToggleOne(rowId, Boolean(checked))}
                 aria-label={t("table.selectRow", {
-                  id: rowId,
-                  defaultValue: `Select row ${rowId}`,
+                  id: getItemDisplayName?.(rowItem) || rowId,
+                  defaultValue: `Select row ${getItemDisplayName?.(rowItem) || rowId}`,
                 })}
               />
             </TableCell>
@@ -1401,6 +1413,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
           onToggleOne={handleToggleOne}
           onRowClick={onRowClick}
           getRowHref={getRowHref}
+          getItemDisplayName={getItemDisplayName}
           onNavigateRow={navigateRowHref}
           actions={actions}
           hasCustomActionRenderer={Boolean(customActionRenderer)}

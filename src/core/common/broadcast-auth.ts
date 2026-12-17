@@ -15,23 +15,65 @@ import { appLogger } from "./logger";
 import { BRAND } from "@core/config/branding";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useAppStore } from "@core/store/useAppStore";
-import { formatActivePrincipalKey, getActivePrincipalKey } from "./active-principal";
+import {
+  formatActivePrincipalKey,
+  getActivePrincipalKey,
+  readPersistedAppPrincipalKey,
+} from "./active-principal";
+import { commitSessionPolicyToRestoredStore } from "@core/auth/auth-failure-classifier";
 
 const TENANT_BREADCRUMBS_KEY = "scr_tenant_breadcrumbs";
+const SESSION_INSTANCE_KEY = "scr_auth_session_instance";
+const SESSION_INSTANCE_SEQ_KEY = "scr_auth_session_seq";
+const MAX_SUPERSEDED_INSTANCE_IDS = 32;
+
+function parseSessionInstanceSeq(id?: string | null): number | null {
+  if (!id) return null;
+  const dotIndex = id.indexOf(".");
+  if (dotIndex <= 0) return null;
+  const seq = Number(id.slice(0, dotIndex));
+  return Number.isInteger(seq) && seq > 0 ? seq : null;
+}
+
+function compareSessionInstanceIds(a: string, b: string): number | null {
+  const seqA = parseSessionInstanceSeq(a);
+  const seqB = parseSessionInstanceSeq(b);
+  if (seqA === null || seqB === null) return null;
+  if (seqA !== seqB) return seqA - seqB;
+  return a < b ? -1 : a > b ? 1 : 0;
+}
 
 export interface AuthBroadcastScope {
   origin?: string;
   tenantId?: string | null;
   tenantCode?: string | null;
   principalId?: string | null;
+  principalUsername?: string | null;
   principalType?: "admin" | "user" | string | null;
+  sessionInstanceId?: string | null;
   logoutScope?: "app" | "central";
+}
+
+/** Non-secret session policy metadata synchronized across same-origin refresh broadcasts. */
+export interface AuthSessionPolicySnapshot {
+  mustChangePassword?: boolean;
+  requireMfaEnrollment?: boolean;
+  subscriptionStatus?: string | null;
+  gracePhase?: string | null;
+  editionName?: string | null;
+  defaultRedirectPath?: string | null;
 }
 
 export type AuthBroadcastEvent =
   | { type: "LOGOUT"; scope?: AuthBroadcastScope }
   | { type: "LOGIN_SUCCESS"; scope?: AuthBroadcastScope }
-  | { type: "TOKEN_REFRESHED"; accessToken: string; expiresAt?: number; scope?: AuthBroadcastScope }
+  | {
+      type: "TOKEN_REFRESHED";
+      accessToken: string;
+      expiresAt?: number;
+      scope?: AuthBroadcastScope;
+      sessionPolicy?: AuthSessionPolicySnapshot;
+    }
   | { type: "IMPERSONATION_START"; scope?: AuthBroadcastScope }
   | { type: "IMPERSONATION_STOP"; scope?: AuthBroadcastScope };
 
@@ -40,8 +82,21 @@ class AuthBroadcastService {
 
   private onLogoutCallbacks = new Set<() => void>();
   private onLoginSuccessCallbacks = new Set<(scope?: AuthBroadcastScope) => void>();
-  private onTokenRefreshedCallbacks = new Set<(token: string) => void>();
+  private onTokenRefreshedCallbacks = new Set<
+    (
+      token: string,
+      sessionPolicy?: AuthSessionPolicySnapshot,
+      scope?: AuthBroadcastScope,
+      meta?: { policyCommitFailed?: boolean },
+    ) => void
+  >();
   private onImpersonationCallbacks = new Set<(type: "start" | "stop") => void>();
+  private onSessionInstanceReconciledCallbacks = new Set<
+    (nextId: string, prevId: string | null) => void
+  >();
+  private activeSessionInstanceId: string | null = null;
+  private lastAllocatedSeq = 0;
+  private supersededSessionInstanceIds = new Set<string>();
 
   constructor() {
     if (typeof window !== "undefined" && typeof BroadcastChannel !== "undefined") {
@@ -78,25 +133,40 @@ class AuthBroadcastService {
     return scope.origin === window.location.origin;
   }
 
-  private isCompatibleTenantAndPrincipal(
-    scope: AuthBroadcastScope | undefined,
-    allowCentralOverride = false,
-  ): boolean {
-    if (!this.isMatchingOrigin(scope)) return false;
-    if (allowCentralOverride && scope?.logoutScope === "central") return true;
-    if (!scope) return true;
+  private addSupersededSessionInstanceId(id: string | null): void {
+    if (!id) return;
+    this.supersededSessionInstanceIds.add(id);
+    while (this.supersededSessionInstanceIds.size > MAX_SUPERSEDED_INSTANCE_IDS) {
+      const oldest = this.supersededSessionInstanceIds.values().next().value;
+      if (oldest === undefined) break;
+      this.supersededSessionInstanceIds.delete(oldest);
+    }
+  }
 
+  private getCurrentPrincipalKeyFromState(): string | null {
     const appState = useAppStore.getState();
     const tabKey = getActivePrincipalKey();
-    const storePrincipalKey = appState.user?.id
+    if (tabKey) return tabKey;
+    return appState.user?.id
       ? formatActivePrincipalKey({
           principalType: "admin",
           tenantId: appState.user.tenantId ?? null,
           principalId: String(appState.user.id),
         })
       : null;
+  }
 
-    const effectiveKey = tabKey ?? storePrincipalKey;
+  private isCompatibleTenantAndPrincipal(
+    scope: AuthBroadcastScope | undefined,
+    allowCentralOverride = false,
+    options?: { ignoreSessionInstance?: boolean },
+  ): boolean {
+    if (!this.isMatchingOrigin(scope)) return false;
+    if (allowCentralOverride && scope?.logoutScope === "central") return true;
+    if (!scope) return true;
+
+    const appState = useAppStore.getState();
+    const effectiveKey = this.getCurrentPrincipalKeyFromState();
     const [, currentTenantIdRaw, currentPrincipalId] = effectiveKey
       ? effectiveKey.split(":")
       : [null, null, null];
@@ -115,8 +185,39 @@ class AuthBroadcastService {
       return false;
     }
 
-    if (scope.principalId && currentPrincipalId && scope.principalId !== currentPrincipalId) {
+    if (scope.principalUsername && appState.user?.username) {
+      if (scope.principalUsername.toLowerCase() !== appState.user.username.toLowerCase()) {
+        return false;
+      }
+    } else if (
+      scope.principalId &&
+      currentPrincipalId &&
+      scope.principalId !== currentPrincipalId
+    ) {
       return false;
+    }
+
+    if (!options?.ignoreSessionInstance && scope.sessionInstanceId) {
+      if (this.supersededSessionInstanceIds.has(scope.sessionInstanceId)) {
+        return false;
+      }
+      if (
+        this.activeSessionInstanceId &&
+        scope.sessionInstanceId !== this.activeSessionInstanceId
+      ) {
+        const cmp = compareSessionInstanceIds(
+          scope.sessionInstanceId,
+          this.activeSessionInstanceId,
+        );
+        if (cmp !== null) {
+          // Reject lower total-order instances (including equal-seq tie-breaks) while accepting newer logins.
+          if (cmp < 0) {
+            return false;
+          }
+        } else {
+          return false;
+        }
+      }
     }
 
     return true;
@@ -124,9 +225,11 @@ class AuthBroadcastService {
 
   private resolveOutgoingScope(scope?: AuthBroadcastScope): AuthBroadcastScope | undefined {
     const currentOrigin = typeof window !== "undefined" ? window.location.origin : undefined;
-    if (!scope && !currentOrigin) return undefined;
+    const sessionInstanceId = scope?.sessionInstanceId ?? this.activeSessionInstanceId ?? undefined;
+    if (!scope && !currentOrigin && !sessionInstanceId) return undefined;
     return {
       origin: currentOrigin,
+      ...(sessionInstanceId ? { sessionInstanceId } : {}),
       ...scope,
     };
   }
@@ -162,6 +265,14 @@ class AuthBroadcastService {
           return;
         }
         appLogger.debug("[AuthBroadcast] Received LOGIN_SUCCESS from another tab");
+        if (
+          event.scope?.sessionInstanceId &&
+          this.isCompatibleTenantAndPrincipal(event.scope, false, { ignoreSessionInstance: true })
+        ) {
+          this.reconcileSessionInstanceId(event.scope.sessionInstanceId, {
+            invalidateActiveFlights: true,
+          });
+        }
         for (const cb of this.onLoginSuccessCallbacks) {
           cb(event.scope);
         }
@@ -173,12 +284,41 @@ class AuthBroadcastService {
           return;
         }
         appLogger.debug("[AuthBroadcast] Received TOKEN_REFRESHED from another tab");
+        if (
+          event.scope?.sessionInstanceId &&
+          event.scope.sessionInstanceId !== this.activeSessionInstanceId
+        ) {
+          this.reconcileSessionInstanceId(event.scope.sessionInstanceId, {
+            invalidateActiveFlights: Boolean(this.activeSessionInstanceId),
+          });
+        }
         secureTokenService.setAccessToken(event.accessToken);
         if (event.expiresAt) {
           secureTokenService.setTokenExpiry(event.expiresAt);
         }
+        let policyCommitFailed = false;
+        if (event.sessionPolicy) {
+          const policyResult = commitSessionPolicyToRestoredStore(
+            () => useAppStore.getState(),
+            event.sessionPolicy,
+          );
+          if (policyResult.storagePersistenceError) {
+            appLogger.warn(
+              "[AuthBroadcast] Failed to persist sibling session policy to storage; keeping in-memory session active",
+              policyResult.storagePersistenceError,
+            );
+          }
+          if (!policyResult.skippedUnauthenticated && !policyResult.memoryCommitted) {
+            policyCommitFailed = true;
+          }
+        }
         for (const cb of this.onTokenRefreshedCallbacks) {
-          cb(event.accessToken);
+          cb(
+            event.accessToken,
+            policyCommitFailed ? undefined : event.sessionPolicy,
+            event.scope,
+            policyCommitFailed ? { policyCommitFailed: true } : undefined,
+          );
         }
         break;
 
@@ -225,7 +365,14 @@ class AuthBroadcastService {
     };
   }
 
-  onTokenRefreshed(callback: (token: string) => void): () => void {
+  onTokenRefreshed(
+    callback: (
+      token: string,
+      sessionPolicy?: AuthSessionPolicySnapshot,
+      scope?: AuthBroadcastScope,
+      meta?: { policyCommitFailed?: boolean },
+    ) => void,
+  ): () => void {
     this.onTokenRefreshedCallbacks.add(callback);
     return () => {
       this.onTokenRefreshedCallbacks.delete(callback);
@@ -239,6 +386,134 @@ class AuthBroadcastService {
     };
   }
 
+  onSessionInstanceReconciled(
+    callback: (nextId: string, prevId: string | null) => void,
+  ): () => void {
+    this.onSessionInstanceReconciledCallbacks.add(callback);
+    return () => {
+      this.onSessionInstanceReconciledCallbacks.delete(callback);
+    };
+  }
+
+  getSessionInstanceId(): string | null {
+    return this.activeSessionInstanceId;
+  }
+
+  readOriginSessionInstanceId(): string | null {
+    if (typeof window === "undefined") return null;
+    try {
+      const value = window.localStorage.getItem(SESSION_INSTANCE_KEY);
+      return value && value.trim() ? value.trim() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  setSessionInstanceId(id: string | null): void {
+    const previousId = this.activeSessionInstanceId;
+    this.activeSessionInstanceId = id;
+    if (id === null) {
+      this.supersededSessionInstanceIds.clear();
+      if (typeof window !== "undefined" && previousId) {
+        try {
+          if (window.localStorage.getItem(SESSION_INSTANCE_KEY) === previousId) {
+            window.localStorage.removeItem(SESSION_INSTANCE_KEY);
+          }
+        } catch {
+          // Ignore storage errors in restricted browsing contexts
+        }
+      }
+    }
+  }
+
+  reconcileSessionInstanceId(
+    nextId: string | null | undefined,
+    options?: { invalidateActiveFlights?: boolean },
+  ): boolean {
+    if (!nextId) return false;
+    if (nextId === this.activeSessionInstanceId) return true;
+    if (this.supersededSessionInstanceIds.has(nextId)) return false;
+    const previousId = this.activeSessionInstanceId;
+    if (previousId) {
+      const cmp = compareSessionInstanceIds(nextId, previousId);
+      if (cmp !== null && cmp < 0) {
+        return false;
+      }
+    }
+    const nextSeq = parseSessionInstanceSeq(nextId);
+    this.addSupersededSessionInstanceId(previousId);
+    this.activeSessionInstanceId = nextId;
+    if (nextSeq !== null && nextSeq > this.lastAllocatedSeq) {
+      this.lastAllocatedSeq = nextSeq;
+    }
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.setItem(SESSION_INSTANCE_KEY, nextId);
+        if (nextSeq !== null) {
+          const storedSeqRaw = Number(window.localStorage.getItem(SESSION_INSTANCE_SEQ_KEY));
+          const storedSeq = Number.isInteger(storedSeqRaw) && storedSeqRaw > 0 ? storedSeqRaw : 0;
+          if (nextSeq > storedSeq) {
+            window.localStorage.setItem(SESSION_INSTANCE_SEQ_KEY, String(nextSeq));
+          }
+        }
+      } catch {
+        // Ignore storage errors in restricted browsing contexts
+      }
+    }
+    if (options?.invalidateActiveFlights) {
+      for (const cb of this.onSessionInstanceReconciledCallbacks) {
+        cb(nextId, previousId);
+      }
+    }
+    return true;
+  }
+
+  syncInstanceIdFromOriginIfCompatible(): void {
+    // Only perform initial null -> originId hydration; never overwrite an existing tab session instance.
+    if (this.activeSessionInstanceId !== null) return;
+    const originInstanceId = this.readOriginSessionInstanceId();
+    if (!originInstanceId) return;
+    const currentPrincipal = this.getCurrentPrincipalKeyFromState();
+    const persistedPrincipal = readPersistedAppPrincipalKey();
+    if (currentPrincipal && persistedPrincipal && currentPrincipal === persistedPrincipal) {
+      this.reconcileSessionInstanceId(originInstanceId, {
+        invalidateActiveFlights: false,
+      });
+    }
+  }
+
+  rotateSessionInstanceId(): string {
+    let storedSeq = 0;
+    if (typeof window !== "undefined") {
+      try {
+        const parsed = Number(window.localStorage.getItem(SESSION_INSTANCE_SEQ_KEY));
+        if (Number.isInteger(parsed) && parsed > 0) {
+          storedSeq = parsed;
+        }
+      } catch {
+        // Ignore storage errors in restricted browsing contexts
+      }
+    }
+    const nextSeq = Math.max(storedSeq, this.lastAllocatedSeq) + 1;
+    this.lastAllocatedSeq = nextSeq;
+    const randomPart =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const nextId = `${nextSeq}.${randomPart}`;
+    this.addSupersededSessionInstanceId(this.activeSessionInstanceId);
+    this.activeSessionInstanceId = nextId;
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.setItem(SESSION_INSTANCE_SEQ_KEY, String(nextSeq));
+        window.localStorage.setItem(SESSION_INSTANCE_KEY, nextId);
+      } catch {
+        // Ignore storage errors in restricted browsing contexts
+      }
+    }
+    return nextId;
+  }
+
   // ─── Broadcast Events ────────────────────────────────────────
 
   broadcastLogout(scope?: AuthBroadcastScope): void {
@@ -246,19 +521,28 @@ class AuthBroadcastService {
   }
 
   broadcastLoginSuccess(scope?: AuthBroadcastScope): void {
-    this.post({ type: "LOGIN_SUCCESS", scope: this.resolveOutgoingScope(scope) });
+    const sessionInstanceId = scope?.sessionInstanceId ?? this.rotateSessionInstanceId();
+    this.post({
+      type: "LOGIN_SUCCESS",
+      scope: this.resolveOutgoingScope({
+        ...scope,
+        sessionInstanceId,
+      }),
+    });
   }
 
   broadcastTokenRefreshed(
     accessToken: string,
     expiresAt?: number,
     scope?: AuthBroadcastScope,
+    sessionPolicy?: AuthSessionPolicySnapshot,
   ): void {
     this.post({
       type: "TOKEN_REFRESHED",
       accessToken,
       expiresAt,
       scope: this.resolveOutgoingScope(scope),
+      ...(sessionPolicy ? { sessionPolicy } : {}),
     });
   }
 

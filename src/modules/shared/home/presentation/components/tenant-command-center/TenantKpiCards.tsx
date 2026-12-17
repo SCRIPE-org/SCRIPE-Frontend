@@ -120,12 +120,22 @@ export function TenantKpiCards({ kpis }: TenantKpiCardsProps) {
               </span>
             </div>
             <b className="mt-1 block truncate font-mono text-xl font-extrabold leading-tight tracking-tight text-nx-ink sm:text-2xl">
-              {kpis.branchesAndSites.current} / {kpis.branchesAndSites.total}
+              {kpis.branchesAndSites.current !== null && kpis.branchesAndSites.total !== null
+                ? `${kpis.branchesAndSites.current} / ${kpis.branchesAndSites.total}`
+                : kpis.branchesAndSites.current !== null
+                  ? `${kpis.branchesAndSites.current} / —`
+                  : "—"}
             </b>
             <div className="mt-2.5 h-1.5 w-full max-w-[130px] overflow-hidden rounded-full bg-nx-raised-2">
               <div
                 className="h-full rounded-full bg-nx-accent-fill"
-                style={{ width: `${Math.min(100, Math.max(0, kpis.branchesAndSites.percent))}%` }}
+                style={{
+                  width: `${
+                    kpis.branchesAndSites.percent === null
+                      ? 0
+                      : Math.min(100, Math.max(0, kpis.branchesAndSites.percent))
+                  }%`,
+                }}
               />
             </div>
             <span
@@ -163,7 +173,9 @@ export function TenantKpiCards({ kpis }: TenantKpiCardsProps) {
               </span>
             </div>
             <b className="mt-1 block truncate font-mono text-xl font-extrabold leading-tight tracking-tight text-nx-ink sm:text-2xl">
-              {kpis.enabledProducts.active} / {kpis.enabledProducts.total}
+              {kpis.enabledProducts.active !== null && kpis.enabledProducts.total !== null
+                ? `${kpis.enabledProducts.active} / ${kpis.enabledProducts.total}`
+                : "—"}
             </b>
             <span
               className="mt-3 block truncate text-[10px] text-nx-ink-3"

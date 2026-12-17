@@ -12,6 +12,7 @@ import type {
   DataExchangeExecuteImportResponseDto,
   DataExchangeExportRequestDto,
   DataExchangeInspectResponseDto,
+  DataExchangeListEntitiesOptions,
   DataExchangeSavedPresetDto,
   DataTransferJobDto,
   DownloadTemplateParams,
@@ -48,12 +49,15 @@ export class DataExchangeService implements IDataExchangeService {
     return this.apiService.post<T>(endpoint, data, signal, options);
   }
 
-  async listEntities(signal?: AbortSignal): Promise<DataExchangeEntitySummaryDto[]> {
-    return this.apiService.get<DataExchangeEntitySummaryDto[]>(
-      DATA_EXCHANGE_ENDPOINTS.ENTITIES,
-      undefined,
-      signal,
-    );
+  async listEntities(
+    signal?: AbortSignal,
+    options?: DataExchangeListEntitiesOptions,
+  ): Promise<DataExchangeEntitySummaryDto[]> {
+    const endpoint =
+      options?.includeQuotas === false
+        ? buildUrl(DATA_EXCHANGE_ENDPOINTS.ENTITIES, { includeQuotas: false })
+        : DATA_EXCHANGE_ENDPOINTS.ENTITIES;
+    return this.apiService.get<DataExchangeEntitySummaryDto[]>(endpoint, undefined, signal);
   }
 
   async getEntityDescriptor(

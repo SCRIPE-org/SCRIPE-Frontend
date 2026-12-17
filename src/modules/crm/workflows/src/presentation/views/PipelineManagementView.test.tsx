@@ -3,58 +3,6 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { PipelineManagementView } from "./PipelineManagementView";
 import { useCrmWorkflowsStore } from "@modules/crm/workflows";
 
-const mockPipeline = {
-  id: "pipe-default",
-  code: "default",
-  name: "Standard Commercial Pipeline",
-  nameEn: "Standard Commercial Pipeline",
-  nameAr: "مسار المبيعات التجاري القياسي",
-  version: 2,
-  rowVersion: "rv-1",
-  stages: [
-    {
-      stageKey: "default.discovery",
-      labelEn: "Discovery",
-      labelAr: "استكشاف",
-      sortOrder: 1,
-      winProbabilityPercent: 10,
-      requiredExitFields: [],
-    },
-    {
-      stageKey: "default.qualification",
-      labelEn: "Qualification",
-      labelAr: "تأهيل",
-      sortOrder: 2,
-      winProbabilityPercent: 25,
-      requiredExitFields: [],
-    },
-    {
-      stageKey: "default.solution_fit",
-      labelEn: "Solution Fit",
-      labelAr: "ملاءمة الحل",
-      sortOrder: 3,
-      winProbabilityPercent: 50,
-      requiredExitFields: ["solutionFitConfirmed"],
-    },
-    {
-      stageKey: "default.proposal",
-      labelEn: "Proposal",
-      labelAr: "عرض السعر",
-      sortOrder: 4,
-      winProbabilityPercent: 75,
-      requiredExitFields: ["partyId", "estimatedAmount"],
-    },
-    {
-      stageKey: "default.negotiation",
-      labelEn: "Negotiation",
-      labelAr: "تفاوض",
-      sortOrder: 5,
-      winProbabilityPercent: 90,
-      requiredExitFields: ["partyId", "targetCloseDate"],
-    },
-  ],
-};
-
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({
     t: (key: string, params?: Record<string, string | number>) => {
@@ -725,5 +673,33 @@ describe("PipelineManagementView — Pipelines Directory & Full-Screen 2D Workfl
     mockUsePermission.mockReturnValue(false);
     rerender(<PipelineManagementView />);
     expect(screen.getByTestId("pipelines-access-denied")).toBeDefined();
+  });
+
+  it("restores focus to the directory workflow trigger when returning from fullscreen studio", async () => {
+    render(<PipelineManagementView />);
+
+    const openStudioTrigger = screen.getByTestId("workflow-edit-studio-wf-deal-default");
+    openStudioTrigger.focus();
+    fireEvent.click(openStudioTrigger);
+
+    expect(screen.getByTestId("crm-workflow-fullscreen-studio")).toBeDefined();
+    expect(screen.queryByTestId("workflow-edit-studio-wf-deal-default")).toBeNull();
+
+    // Closing via Escape or Back to List remounts the directory and restores focus to the trigger.
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    await waitFor(() => {
+      const remountedTrigger = screen.getByTestId("workflow-edit-studio-wf-deal-default");
+      expect(document.activeElement).toBe(remountedTrigger);
+    });
+
+    fireEvent.click(screen.getByTestId("workflow-edit-studio-wf-lead-default"));
+    expect(screen.getByTestId("crm-workflow-fullscreen-studio")).toBeDefined();
+    fireEvent.click(screen.getByTestId("studio-back-to-list-btn"));
+
+    await waitFor(() => {
+      const remountedLeadTrigger = screen.getByTestId("workflow-edit-studio-wf-lead-default");
+      expect(document.activeElement).toBe(remountedLeadTrigger);
+    });
   });
 });

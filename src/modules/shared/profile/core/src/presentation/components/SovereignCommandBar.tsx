@@ -9,6 +9,7 @@
 import { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
+import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
 import {
   Dialog,
   DialogContent,
@@ -71,7 +72,7 @@ export function SovereignCommandBar({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      if (isCommandSearchShortcut(e)) {
         e.preventDefault();
         onOpenChange(!open);
       }

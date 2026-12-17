@@ -52,9 +52,7 @@ describe("HubPersonalFeedRepository — /account/notifications & /account/activi
     const repo = new HubPersonalFeedRepository(new HubPersonalFeedService(api));
     const feed = await repo.getNotifications();
 
-    expect(api.get).toHaveBeenCalledWith(HOME_FEED_ENDPOINTS.NOTIFICATIONS, {
-      params: { pageSize: 5 },
-    });
+    expect(api.get).toHaveBeenCalledWith(HOME_FEED_ENDPOINTS.NOTIFICATIONS, { pageSize: 5 });
     expect(feed.unreadCount).toBe(2);
     expect(feed.items.map((i) => i.id)).toEqual(["unread-unsafe", "unread-safe", "read-1"]);
     expect(feed.items[0].actionUrl).toBeNull();
@@ -91,7 +89,7 @@ describe("HubPersonalFeedRepository — /account/notifications & /account/activi
     expect(api.patch).toHaveBeenCalledWith(HOME_FEED_ENDPOINTS.NOTIFICATION_READ_ALL, {});
 
     const act = await repo.getSignInActivity(5);
-    expect(api.get).toHaveBeenCalledWith(HOME_FEED_ENDPOINTS.ACTIVITY, { params: { pageSize: 5 } });
+    expect(api.get).toHaveBeenCalledWith(HOME_FEED_ENDPOINTS.ACTIVITY, { pageSize: 5 });
     expect(act.totalCount).toBe(12);
     expect(act.entries[0].outcome).toBe("Success");
   });

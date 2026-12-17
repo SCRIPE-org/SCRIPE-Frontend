@@ -72,6 +72,7 @@ import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { isSudoCancelledError } from "@core/store/useSudoStore";
 import { useSettings } from "@core/providers/settings-provider";
 import { cn, resolveIntlLocale } from "@core/common/utils";
+import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
 import type { PaginationInfo } from "@core/common/pagination";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { useCallback, useMemo, memo, useEffect, useState, useRef, isValidElement } from "react";
@@ -1026,9 +1027,12 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   // already guarded with `|| []`; keep it typed honestly so a future spread
   // (like createFieldsWithCustom below) can't skip that guard again.
   const createFields = config?.createFields || propCreateFields;
-  const customFieldsForCreate = useCustomFieldsFormFields(config?.entityTypeKey, undefined);
+  const customFieldsForCreate = useCustomFieldsFormFields(
+    viewModel.isCreateModalOpen ? config?.entityTypeKey : undefined,
+    undefined,
+  );
   const customFieldsForEdit = useCustomFieldsFormFields(
-    config?.entityTypeKey,
+    viewModel.isEditModalOpen ? config?.entityTypeKey : undefined,
     viewModel.editingItem?.id,
   );
   // The read-only View dialog is a separate open/item pair from Edit
@@ -1036,7 +1040,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   // values off editingItem here left View always empty unless a record
   // happened to also be the current edit target.
   const customFieldsForView = useCustomFieldsFormFields(
-    config?.entityTypeKey,
+    viewModel.viewModalOpen ? config?.entityTypeKey : undefined,
     viewModel.viewItem?.id,
   );
 
@@ -1513,8 +1517,8 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (isTypingTarget(e.target) || anyDialogOpen()) return;
 
-      // Focus search input: Cmd/Ctrl + K
-      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+      // Focus search input: Cmd/Ctrl + K (layout-invariant physical KeyK)
+      if (isCommandSearchShortcut(e)) {
         e.preventDefault();
         activeSearchInputRef.current?.focus();
         return;
@@ -1720,6 +1724,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     viewModel.loading &&
     viewModel.items.length === 0 &&
     !anyModalOpen &&
+    !config?.customHeaderContent &&
     !config?.toolbarContent &&
     !config?.kpiCards &&
     !effectiveSummaryContent &&
@@ -2977,6 +2982,11 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
               {...(customTableProps || {})}
               tableId={customTableProps?.tableId ?? resolvedTableId}
               getRowHref={resolvedGetRowHref ? (row) => resolvedGetRowHref(row as T) : undefined}
+              getItemDisplayName={
+                (customTableProps?.getItemDisplayName ?? config?.getItemDisplayName) as
+                  | ((item: any) => string)
+                  | undefined
+              }
               selectedRowId={resolvedSelectedRowId}
               onRowClick={mergedOnRowClick}
               sortColumn={resolvedSortColumn}
@@ -3087,65 +3097,139 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
             </span>
           </div>
         )}
-        <GenericForm
-          fields={createFieldsWithCustom || []}
-          initialValues={config?.createInitialValues || {}}
-          onSubmit={async (data) => {
-            const { entityData, customFieldValues } = splitCustomFieldValues(data);
-            // Sanitize: never submit restricted fields or masked sentinel placeholders to the server
-            for (const key of Object.keys(entityData)) {
-              if (isFieldRestricted(key) || entityData[key] === "***") {
-                delete entityData[key];
-              }
-            }
-            for (const cfKey of Object.keys(customFieldValues)) {
-              if (isFieldRestricted(cfKey) || customFieldValues[cfKey] === "***") {
-                delete customFieldValues[cfKey];
-              }
-            }
-            const shouldSaveCustomFields = !entityData.deferCustomFieldsToSetup;
-            delete entityData.deferCustomFieldsToSetup;
-            const created = await viewModel.createItem(entityData);
-            const newId = (created as { id?: string } | undefined)?.id;
-            if (config?.entityTypeKey && shouldSaveCustomFields) {
-              if (Object.keys(customFieldValues).length > 0) {
-                if (!newId) {
-                  // The values were typed, the record was created, and there is
-                  // no id to hang them on — dropping them silently is the one
-                  // outcome the user can't detect. Throwing routes this into
-                  // GenericForm's catch → setServerError, which renders it.
-                  // Deliberately NOT calling setIsCreateModalOpen(false) below
-                  // this point: the dialog must stay mounted for that error to
-                  // be visible.
-                  throw new Error(
-                    "Custom field values could not be saved: this screen's create response did not return an id. entityTypeKey requires createItem to resolve to { id }.",
-                  );
-                }
-                // Let a save failure here propagate too — same reasoning as
-                // above, same catch → setServerError path, same "don't close"
-                // requirement.
-                await getCustomFieldsExtensionOrThrow().saveValues(
-                  config.entityTypeKey,
-                  newId,
-                  customFieldValues,
-                );
-                void customFieldsForCreate.refetch();
-              }
-            }
-            // Reaching this line means the entity creation and any custom-field
-            // save (if there was one to do and not deferred) have settled
-            // successfully — fire the success toast and close the modal.
-            // If the viewmodel opted into deferSuccessEffects (e.g. for custom fields),
-            // confirmCreateSuccess triggers the deferred toast and closes the modal.
-            // Otherwise, fall back to closing the modal directly if confirmCreateSuccess is not defined.
-            if (viewModel.confirmCreateSuccess) {
-              viewModel.confirmCreateSuccess();
-            } else {
-              viewModel.setIsCreateModalOpen(false);
-            }
-          }}
-          onCancel={() => viewModel.setIsCreateModalOpen(false)}
-        />
+        {(() => {
+          const hasCreateDiscoveryPending = Boolean(
+            config?.entityTypeKey &&
+            viewModel.isCreateModalOpen &&
+            !customFieldsForCreate.hasSettled &&
+            !customFieldsForCreate.error,
+          );
+          const createDiscoveryError = config?.entityTypeKey ? customFieldsForCreate.error : null;
+          if (hasCreateDiscoveryPending) {
+            return (
+              <div className="space-y-4 py-6">
+                <output
+                  aria-live="polite"
+                  className="flex flex-col items-center justify-center gap-2 py-2"
+                >
+                  <LoadingSpinner size="inline" showText={false} />
+                  <span className="text-sm text-nx-ink-2">{t("common.loading")}</span>
+                </output>
+                <div className="flex justify-end">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => viewModel.setIsCreateModalOpen(false)}
+                  >
+                    {t("common.cancel")}
+                  </Button>
+                </div>
+              </div>
+            );
+          }
+          if (createDiscoveryError && !customFieldsForCreate.hasSettled) {
+            return (
+              <div className="space-y-4">
+                <ErrorMessage
+                  message={createDiscoveryError.message}
+                  size="sm"
+                  onRetry={() => void customFieldsForCreate.refetch()}
+                />
+                <div className="flex justify-end">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => viewModel.setIsCreateModalOpen(false)}
+                  >
+                    {t("common.cancel")}
+                  </Button>
+                </div>
+              </div>
+            );
+          }
+          return (
+            <>
+              {createDiscoveryError && (
+                <div className="mb-4">
+                  <ErrorMessage
+                    message={createDiscoveryError.message}
+                    size="sm"
+                    onRetry={() => void customFieldsForCreate.refetch()}
+                  />
+                </div>
+              )}
+              <GenericForm
+                fields={createFieldsWithCustom || []}
+                initialValues={config?.createInitialValues || {}}
+                submitDisabled={Boolean(
+                  config?.entityTypeKey &&
+                  (!customFieldsForCreate.isReady || customFieldsForCreate.error),
+                )}
+                onSubmit={async (data) => {
+                  if (
+                    config?.entityTypeKey &&
+                    (!customFieldsForCreate.isReady || customFieldsForCreate.error)
+                  ) {
+                    return;
+                  }
+                  const { entityData, customFieldValues } = splitCustomFieldValues(data);
+                  // Sanitize: never submit restricted fields or masked sentinel placeholders to the server
+                  for (const key of Object.keys(entityData)) {
+                    if (isFieldRestricted(key) || entityData[key] === "***") {
+                      delete entityData[key];
+                    }
+                  }
+                  for (const cfKey of Object.keys(customFieldValues)) {
+                    if (isFieldRestricted(cfKey) || customFieldValues[cfKey] === "***") {
+                      delete customFieldValues[cfKey];
+                    }
+                  }
+                  const shouldSaveCustomFields = !entityData.deferCustomFieldsToSetup;
+                  delete entityData.deferCustomFieldsToSetup;
+                  const created = await viewModel.createItem(entityData);
+                  const newId = (created as { id?: string } | undefined)?.id;
+                  if (config?.entityTypeKey && shouldSaveCustomFields) {
+                    if (Object.keys(customFieldValues).length > 0) {
+                      if (!newId) {
+                        // The values were typed, the record was created, and there is
+                        // no id to hang them on — dropping them silently is the one
+                        // outcome the user can't detect. Throwing routes this into
+                        // GenericForm's catch → setServerError, which renders it.
+                        // Deliberately NOT calling setIsCreateModalOpen(false) below
+                        // this point: the dialog must stay mounted for that error to
+                        // be visible.
+                        throw new Error(
+                          "Custom field values could not be saved: this screen's create response did not return an id. entityTypeKey requires createItem to resolve to { id }.",
+                        );
+                      }
+                      // Let a save failure here propagate too — same reasoning as
+                      // above, same catch → setServerError path, same "don't close"
+                      // requirement.
+                      await getCustomFieldsExtensionOrThrow().saveValues(
+                        config.entityTypeKey,
+                        newId,
+                        customFieldValues,
+                      );
+                      void customFieldsForCreate.refetch();
+                    }
+                  }
+                  // Reaching this line means the entity creation and any custom-field
+                  // save (if there was one to do and not deferred) have settled
+                  // successfully — fire the success toast and close the modal.
+                  // If the viewmodel opted into deferSuccessEffects (e.g. for custom fields),
+                  // confirmCreateSuccess triggers the deferred toast and closes the modal.
+                  // Otherwise, fall back to closing the modal directly if confirmCreateSuccess is not defined.
+                  if (viewModel.confirmCreateSuccess) {
+                    viewModel.confirmCreateSuccess();
+                  } else {
+                    viewModel.setIsCreateModalOpen(false);
+                  }
+                }}
+                onCancel={() => viewModel.setIsCreateModalOpen(false)}
+              />
+            </>
+          );
+        })()}
         {config?.entityTypeKey && (
           <CustomFieldsExtensionTrigger
             entityTypeKey={config.entityTypeKey}
@@ -3193,53 +3277,129 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
             </span>
           </div>
         )}
-        <GenericForm
-          fields={editFieldsWithCustom || createFieldsWithCustom || []}
-          onSubmit={async (data) => {
-            if (!viewModel.editingItem) return;
-            const { entityData, customFieldValues } = splitCustomFieldValues(data);
-            // Sanitize: never submit restricted fields or masked sentinel placeholders to the server
-            for (const key of Object.keys(entityData)) {
-              if (isFieldRestricted(key) || entityData[key] === "***") {
-                delete entityData[key];
-              }
-            }
-            for (const cfKey of Object.keys(customFieldValues)) {
-              if (isFieldRestricted(cfKey) || customFieldValues[cfKey] === "***") {
-                delete customFieldValues[cfKey];
-              }
-            }
-            await viewModel.updateItem(viewModel.editingItem.id, entityData);
-            if (config?.entityTypeKey) {
-              if (Object.keys(customFieldValues).length > 0) {
-                // Let a save failure here propagate — GenericForm's catch →
-                // setServerError renders it, and (with the screen's
-                // useXViewModel opted into deferSuccessEffects) the dialog
-                // stays open and un-auto-closed to show it, same reasoning
-                // as the create path above.
-                await getCustomFieldsExtensionOrThrow().saveValues(
-                  config.entityTypeKey,
-                  viewModel.editingItem.id,
-                  customFieldValues,
-                );
-                void customFieldsForEdit.refetch();
-              }
-            }
-            // Same sequencing as the create path: fire the toast and close
-            // only after the entity update and custom-field save (if any) have settled.
-            if (viewModel.confirmUpdateSuccess) {
-              viewModel.confirmUpdateSuccess();
-            } else {
-              viewModel.closeEditModal();
-            }
-          }}
-          initialValues={
-            config?.editInitialValues && viewModel.editingItem
-              ? config.editInitialValues(viewModel.editingItem)
-              : viewModel.editingItem || {}
+        {(() => {
+          const hasEditCustomFieldsGate = Boolean(
+            config?.entityTypeKey && viewModel.isEditModalOpen && viewModel.editingItem?.id,
+          );
+          const hasEditDiscoveryPending = Boolean(
+            hasEditCustomFieldsGate &&
+            !customFieldsForEdit.hasSettled &&
+            !customFieldsForEdit.error,
+          );
+          const editDiscoveryError = hasEditCustomFieldsGate ? customFieldsForEdit.error : null;
+          if (hasEditDiscoveryPending) {
+            return (
+              <div className="space-y-4 py-6">
+                <output
+                  aria-live="polite"
+                  className="flex flex-col items-center justify-center gap-2 py-2"
+                >
+                  <LoadingSpinner size="inline" showText={false} />
+                  <span className="text-sm text-nx-ink-2">{t("common.loading")}</span>
+                </output>
+                <div className="flex justify-end">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => viewModel.closeEditModal()}
+                  >
+                    {t("common.cancel")}
+                  </Button>
+                </div>
+              </div>
+            );
           }
-          onCancel={() => viewModel.closeEditModal()}
-        />
+          if (editDiscoveryError && !customFieldsForEdit.hasSettled) {
+            return (
+              <div className="space-y-4">
+                <ErrorMessage
+                  message={editDiscoveryError.message}
+                  size="sm"
+                  onRetry={() => void customFieldsForEdit.refetch()}
+                />
+                <div className="flex justify-end">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => viewModel.closeEditModal()}
+                  >
+                    {t("common.cancel")}
+                  </Button>
+                </div>
+              </div>
+            );
+          }
+          return (
+            <>
+              {editDiscoveryError && (
+                <div className="mb-4">
+                  <ErrorMessage
+                    message={editDiscoveryError.message}
+                    size="sm"
+                    onRetry={() => void customFieldsForEdit.refetch()}
+                  />
+                </div>
+              )}
+              <GenericForm
+                fields={editFieldsWithCustom}
+                submitDisabled={Boolean(
+                  hasEditCustomFieldsGate &&
+                  (!customFieldsForEdit.isReady || customFieldsForEdit.error),
+                )}
+                onSubmit={async (data) => {
+                  if (!viewModel.editingItem) return;
+                  if (
+                    hasEditCustomFieldsGate &&
+                    (!customFieldsForEdit.isReady || customFieldsForEdit.error)
+                  ) {
+                    return;
+                  }
+                  const { entityData, customFieldValues } = splitCustomFieldValues(data);
+                  // Sanitize: never submit restricted fields or masked sentinel placeholders to the server
+                  for (const key of Object.keys(entityData)) {
+                    if (isFieldRestricted(key) || entityData[key] === "***") {
+                      delete entityData[key];
+                    }
+                  }
+                  for (const cfKey of Object.keys(customFieldValues)) {
+                    if (isFieldRestricted(cfKey) || customFieldValues[cfKey] === "***") {
+                      delete customFieldValues[cfKey];
+                    }
+                  }
+                  await viewModel.updateItem(viewModel.editingItem.id, entityData);
+                  if (config?.entityTypeKey) {
+                    if (Object.keys(customFieldValues).length > 0) {
+                      // Let a save failure here propagate — GenericForm's catch →
+                      // setServerError renders it, and (with the screen's
+                      // useXViewModel opted into deferSuccessEffects) the dialog
+                      // stays open and un-auto-closed to show it, same reasoning
+                      // as the create path above.
+                      await getCustomFieldsExtensionOrThrow().saveValues(
+                        config.entityTypeKey,
+                        viewModel.editingItem.id,
+                        customFieldValues,
+                      );
+                      void customFieldsForEdit.refetch();
+                    }
+                  }
+                  // Same sequencing as the create path: fire the toast and close
+                  // only after the entity update and custom-field save (if any) have settled.
+                  if (viewModel.confirmUpdateSuccess) {
+                    viewModel.confirmUpdateSuccess();
+                  } else {
+                    viewModel.closeEditModal();
+                  }
+                }}
+                initialValues={
+                  config?.editInitialValues && viewModel.editingItem
+                    ? config.editInitialValues(viewModel.editingItem)
+                    : viewModel.editingItem || {}
+                }
+                onCancel={() => viewModel.closeEditModal()}
+              />
+            </>
+          );
+        })()}
         {config?.entityTypeKey && (
           <CustomFieldsExtensionTrigger
             entityTypeKey={config.entityTypeKey}
@@ -3271,17 +3431,49 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
               })}
             </DialogDescription>
           </DialogHeader>
-          <GenericForm
-            fields={viewFieldsWithCustom || createFieldsWithCustom || []}
-            initialValues={
-              config?.editInitialValues && viewModel.viewItem
-                ? config.editInitialValues(viewModel.viewItem)
-                : viewModel.viewItem || {}
-            }
-            onSubmit={async () => {}} // No-op for read-only
-            onCancel={viewModel.closeViewModal}
-            readOnly={true}
-          />
+          {(() => {
+            const hasViewCustomFieldsGate = Boolean(
+              config?.entityTypeKey && viewModel.viewModalOpen && viewModel.viewItem?.id,
+            );
+            const hasViewDiscoveryPending = Boolean(
+              hasViewCustomFieldsGate &&
+              !customFieldsForView.hasSettled &&
+              !customFieldsForView.error,
+            );
+            const viewDiscoveryError = hasViewCustomFieldsGate ? customFieldsForView.error : null;
+
+            return (
+              <div className="space-y-4">
+                {hasViewDiscoveryPending && (
+                  <output
+                    aria-live="polite"
+                    className="flex items-center gap-2 text-sm text-nx-ink-2"
+                  >
+                    <LoadingSpinner size="inline" showText={false} />
+                    <span>{t("common.loading")}</span>
+                  </output>
+                )}
+                {viewDiscoveryError && !customFieldsForView.hasSettled && (
+                  <ErrorMessage
+                    message={viewDiscoveryError.message}
+                    size="sm"
+                    onRetry={() => void customFieldsForView.refetch()}
+                  />
+                )}
+                <GenericForm
+                  fields={viewFieldsWithCustom || createFieldsWithCustom || []}
+                  initialValues={
+                    config?.editInitialValues && viewModel.viewItem
+                      ? config.editInitialValues(viewModel.viewItem)
+                      : viewModel.viewItem || {}
+                  }
+                  onSubmit={async () => {}} // No-op for read-only
+                  onCancel={viewModel.closeViewModal}
+                  readOnly={true}
+                />
+              </div>
+            );
+          })()}
         </DialogContent>
       </Dialog>
 

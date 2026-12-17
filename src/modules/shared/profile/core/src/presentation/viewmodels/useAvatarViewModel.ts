@@ -36,7 +36,11 @@ export function useAvatarViewModel() {
       if (currentUser && data?.profileImageUrl) {
         useAppStore
           .getState()
-          .setUser(currentUser.update({ profileImageUrl: data.profileImageUrl }));
+          .setUser(
+            typeof currentUser.update === "function"
+              ? currentUser.update({ profileImageUrl: data.profileImageUrl })
+              : { ...currentUser, profileImageUrl: data.profileImageUrl },
+          );
       }
       success({ title: t("profile.avatar.uploaded") });
     },
@@ -54,7 +58,13 @@ export function useAvatarViewModel() {
       // Clear avatar from the app store
       const currentUser = useAppStore.getState().user;
       if (currentUser) {
-        useAppStore.getState().setUser(currentUser.update({ profileImageUrl: null }));
+        useAppStore
+          .getState()
+          .setUser(
+            typeof currentUser.update === "function"
+              ? currentUser.update({ profileImageUrl: null })
+              : { ...currentUser, profileImageUrl: null },
+          );
       }
       success({ title: t("profile.avatar.removed") });
     },

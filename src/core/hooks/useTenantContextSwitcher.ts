@@ -20,7 +20,7 @@ import {
   invalidateAuthorizationCaches,
   syncCurrentSessionAuthorization,
 } from "@core/hooks/use-authorization-sync";
-import { clearNavigationCaches } from "@modules/auth/core/data/utils/auth-storage-cleanup";
+import { clearNavigationCaches } from "@core/navigation";
 import { appLogger } from "@core/common/logger";
 
 export type SwitchCandidateSource = "drill_down" | "membership";

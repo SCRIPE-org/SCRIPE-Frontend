@@ -5,6 +5,8 @@
  */
 
 import { registerComponent } from "@core/common/component-registry";
+import { registerAuthContainerProvider } from "@core/services/auth-container-registry";
+import { getAuthContainer } from "./di";
 import { useLoginBrandingTokens } from "./signin/src/presentation/viewmodels/useLoginBrandingTokens";
 import { LoginBranding } from "./signin/src/presentation/components/LoginBranding";
 import { SlotRenderer } from "./signin/src/presentation/components/SlotRenderer";
@@ -22,6 +24,7 @@ registerComponent("SignupShell", SignupShell);
 registerComponent("useImpersonation", useImpersonation);
 registerComponent("useSsoProviders", useSsoProviders);
 registerComponent("usePasskeyManagementViewModel", usePasskeyManagementViewModel);
+registerAuthContainerProvider(getAuthContainer);
 
 // Core exports
 export * from "./core/domain/entities";
@@ -30,7 +33,8 @@ export { AuthRepository } from "./core/data/repositories/AuthRepository";
 export { TenantResolutionRepository } from "./core/data/repositories/TenantResolutionRepository";
 export { SsoRepository } from "./core/data/repositories/SsoRepository";
 export { PasswordResetRepository } from "./core/data/repositories/PasswordResetRepository";
-export { authContainer, getAuthContainer } from "./di";
+export { getAuthContainer };
+export { authContainer } from "./di";
 
 // Submodules
 export { LoginView } from "./signin";

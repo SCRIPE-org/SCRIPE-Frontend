@@ -103,7 +103,7 @@ export function TenantDetailPage({ tenantId }: TenantDetailPageProps) {
   }
 
   return (
-    <main className="min-h-screen space-y-5" dir={direction}>
+    <div className="min-h-screen space-y-5" dir={direction}>
       {/* Breadcrumbs */}
       <div className="flex items-center justify-between">
         <PageBreadcrumbs segments={breadcrumbSegments} />
@@ -128,6 +128,6 @@ export function TenantDetailPage({ tenantId }: TenantDetailPageProps) {
         parentTenantId={tenant.parentId}
         isInternal={tenant.isInternal}
       />
-    </main>
+    </div>
   );
 }

@@ -363,6 +363,7 @@ interface GenericFormProps {
   onCancel: () => void;
   readOnly?: boolean; // New prop for read-only mode
   isLoading?: boolean;
+  submitDisabled?: boolean;
   showErrorSummary?: boolean; // Optional prop to render top error summary banner (default: false)
 }
 
@@ -819,6 +820,7 @@ export function GenericForm({
   onCancel,
   readOnly = false,
   isLoading = false,
+  submitDisabled = false,
   showErrorSummary = false,
 }: GenericFormProps) {
   const settings = useSettings();
@@ -987,7 +989,7 @@ export function GenericForm({
     e.preventDefault();
     // Re-entrancy guard: the fields stay editable while a submit is in flight,
     // and Enter in any of them re-fires this handler.
-    if (loading || isLoading) return;
+    if (loading || isLoading || submitDisabled) return;
     setServerError(null);
 
     // Validate required fields for custom components (select, searchable-select, etc.)
@@ -2117,6 +2119,7 @@ export function GenericForm({
             <Button
               type="submit"
               loading={loading || isLoading}
+              disabled={submitDisabled || loading || isLoading}
               className={getInputHeight()}
               size={getButtonSize()}
             >
