@@ -14,6 +14,7 @@ import {
   useModuleQueryScope,
 } from "@core/cache";
 import { qk } from "@core/common/query-keys";
+import { secureTokenService } from "@core/common/secure-token-service";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { useAppStore } from "@core/store/useAppStore";
@@ -330,5 +331,73 @@ describe("UX-DEC-04 5-plane effective query scope & collision isolation", () => 
     rerender();
     expect(result.current.isReady).toBe(false);
     expect(result.current.scopeKey).toContain(UNRESOLVED_SCOPE_SEGMENT);
+  });
+
+  it("keeps home-tenant scope segment stable across rotating user.tenantId ciphertexts while isolating real tenant switches", () => {
+    const makeJwt = (tenantId: string) => {
+      const h = btoa(JSON.stringify({ alg: "HS256", typ: "JWT" }))
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/g, "");
+      const p = btoa(JSON.stringify({ sub: "u-1", tenantId }))
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/g, "");
+      return `${h}.${p}.sig`;
+    };
+
+    const guidA = "11111111-1111-1111-1111-111111111111";
+    const guidB = "22222222-2222-2222-2222-222222222222";
+    mockTenantCtx.currentTenantId = null;
+    secureTokenService.setAccessToken(makeJwt(guidA));
+    useAppStore.setState({
+      user: buildUser({ tenantId: "enc-ciphertext-v1" }),
+      tenantCode: "AHLY",
+      isAuthenticated: true,
+      _hasHydrated: true,
+    });
+
+    try {
+      const { result, rerender } = renderHook(() => useEffectiveQueryScope());
+      const { result: keyResult, rerender: rerenderKey } = renderHook(() =>
+        useActiveTenantScopeKey(),
+      );
+      expect(result.current.isReady).toBe(true);
+      expect(result.current.tenantSegment).toBe(guidA);
+      expect(keyResult.current).toBe(guidA);
+      const initialScopeKey = result.current.scopeKey;
+
+      // Rotating AES-GCM user.tenantId on periodic principal refresh MUST NOT churn scopeKey
+      act(() => {
+        useAppStore.setState({ user: buildUser({ tenantId: "enc-ciphertext-v2" }) });
+      });
+      rerender();
+      rerenderKey();
+      expect(result.current.tenantSegment).toBe(guidA);
+      expect(result.current.scopeKey).toBe(initialScopeKey);
+      expect(keyResult.current).toBe(guidA);
+
+      // Genuine JWT home-tenant switch updates scopeKey immediately
+      act(() => {
+        secureTokenService.setAccessToken(makeJwt(guidB));
+      });
+      rerender();
+      rerenderKey();
+      expect(result.current.tenantSegment).toBe(guidB);
+      expect(result.current.scopeKey).not.toBe(initialScopeKey);
+      expect(keyResult.current).toBe(guidB);
+
+      // Drill-down tenant selection still overrides home tenant segment
+      act(() => {
+        mockTenantCtx.currentTenantId = "child-drilldown-enc";
+      });
+      rerender();
+      rerenderKey();
+      expect(result.current.tenantSegment).toBe("child-drilldown-enc");
+      expect(keyResult.current).toBe("child-drilldown-enc");
+    } finally {
+      secureTokenService.clearTokens();
+      useAppStore.setState({ tenantCode: null });
+    }
   });
 });

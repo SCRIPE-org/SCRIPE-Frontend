@@ -18,7 +18,11 @@ import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import * as ApiFactoryModule from "@core/services/api-factory";
 import { useAppStore } from "@core/store/useAppStore";
 import { advanceContextCacheEpoch } from "./context-epoch-fence";
-import { computePermissionFingerprint } from "./effective-scope-math";
+import {
+  computePermissionFingerprint,
+  decodeJwtPayloadSafe,
+  readJwtTenantClaim,
+} from "./effective-scope-math";
 
 /** Security boundary transition reasons that invalidate active query caches. */
 export type ContextPurgeReason =
@@ -59,8 +63,6 @@ function resetNavigationStoreForSecurityTransition(): void {
 registerSessionCleanupCallback(resetNavigationStoreForSecurityTransition);
 registerContextTransitionCleanupCallback(resetNavigationStoreForSecurityTransition);
 
-const JWT_TENANT_CLAIM_KEYS = ["tenant_id", "tid", "tenantId"] as const;
-
 type RoleEntry = string | { roleId?: string; roleName?: string; roleCode?: string };
 
 interface StableHomeTenantIdentity {
@@ -80,22 +82,6 @@ interface TrackedStoreSnapshot {
   mustChangePassword: boolean;
 }
 
-function decodeJwtPayloadSafe(token: string | null | undefined): Record<string, unknown> | null {
-  if (!token) return null;
-  const parts = token.split(".");
-  if (parts.length !== 3 || !parts[1]) return null;
-  try {
-    const normalized = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-    const padded = normalized.padEnd(normalized.length + ((4 - (normalized.length % 4)) % 4), "=");
-    const json =
-      typeof atob === "function" ? atob(padded) : Buffer.from(padded, "base64").toString("utf8");
-    const parsed = JSON.parse(json);
-    return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-}
-
 /**
  * Resolves a tenant identity guaranteed not to rotate across `/auth/admin/principal` responses.
  * Uses the immutable raw GUID claim from the active in-memory JWT when available, falling back
@@ -110,13 +96,8 @@ function resolveStableHomeTenant(
       : null;
   const claims = decodeJwtPayloadSafe(token);
   if (claims) {
-    for (const key of JWT_TENANT_CLAIM_KEYS) {
-      const raw = claims[key];
-      if (typeof raw === "string" && raw.trim().length > 0) {
-        return { namespace: "jwt", value: raw.trim().toLowerCase() };
-      }
-    }
-    return { namespace: "jwt", value: "platform" };
+    const jwtTenantId = readJwtTenantClaim(token);
+    return { namespace: "jwt", value: jwtTenantId ?? "platform" };
   }
 
   if (typeof state.tenantCode === "string" && state.tenantCode.trim().length > 0) {

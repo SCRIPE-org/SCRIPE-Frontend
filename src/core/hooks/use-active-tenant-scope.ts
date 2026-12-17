@@ -1,11 +1,28 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import {
   deriveTenantContextPlatformInfo,
+  resolveStableTenantScopeSegment,
   unwrapStoreSelectorBool,
 } from "@core/cache/effective-scope-math";
+import { secureTokenService } from "@core/common/secure-token-service";
 import { useAppStore } from "@core/store/useAppStore";
 import * as TenantContextModule from "@core/providers/tenant-context-provider";
+
+function subscribeAccessTokenSafe(listener: () => void): () => void {
+  if (typeof secureTokenService?.subscribe === "function") {
+    return secureTokenService.subscribe(listener);
+  }
+  return () => {};
+}
+
+function getAccessTokenSnapshotSafe(): string | null {
+  if (typeof secureTokenService?.getAccessToken === "function") {
+    return secureTokenService.getAccessToken();
+  }
+  return null;
+}
 
 function resolveCurrentTenantIdSafe(): string | null {
   try {
@@ -47,6 +64,40 @@ export function useActiveTenantIdSafe(): string | null {
   return contextTenantId ?? userTenantId;
 }
 
+/**
+ * Resolves a stable tenant cache-scope segment (`currentTenant?.id`, else immutable JWT
+ * `tenantId` claim / `tenantCode`, else `user?.tenantId`) so periodic `/auth/admin/principal`
+ * ciphertext rotations never churn query keys or reset active CRUD dialogs.
+ */
+export function useStableTenantScopeIdSafe(): string | null {
+  const rawUserTenantId: unknown = useAppStore((s) => s.user?.tenantId ?? null);
+  const userTenantId =
+    typeof rawUserTenantId === "string"
+      ? rawUserTenantId
+      : rawUserTenantId && typeof rawUserTenantId === "object" && "user" in rawUserTenantId
+        ? ((rawUserTenantId as { user?: { tenantId?: string | null } }).user?.tenantId ?? null)
+        : null;
+  const rawTenantCode: unknown = useAppStore((s) => s.tenantCode ?? null);
+  const tenantCode =
+    typeof rawTenantCode === "string"
+      ? rawTenantCode
+      : rawTenantCode && typeof rawTenantCode === "object" && "tenantCode" in rawTenantCode
+        ? ((rawTenantCode as { tenantCode?: string | null }).tenantCode ?? null)
+        : null;
+  const contextTenantId = resolveCurrentTenantIdSafe();
+  const jwtToken = useSyncExternalStore(
+    subscribeAccessTokenSafe,
+    getAccessTokenSnapshotSafe,
+    () => null,
+  );
+  return resolveStableTenantScopeSegment({
+    contextTenantId,
+    userTenantId,
+    jwtToken,
+    tenantCode,
+  });
+}
+
 const UNRESOLVED_TENANT_SCOPE = "__unresolved__";
 
 function readTenantLoadingStateSafe() {
@@ -69,7 +120,7 @@ function readTenantLoadingStateSafe() {
  * Returns `"__unresolved__"` when an authenticated or loading context has not yet settled.
  */
 export function useActiveTenantScopeKey(fallback: string = "platform"): string {
-  const activeTenantId = useActiveTenantIdSafe();
+  const activeTenantId = useStableTenantScopeIdSafe();
   const isAuthenticated = unwrapStoreSelectorBool(
     useAppStore((s) => s.isAuthenticated),
     "isAuthenticated",

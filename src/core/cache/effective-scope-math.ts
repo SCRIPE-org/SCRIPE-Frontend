@@ -34,6 +34,67 @@ export interface EffectiveQueryScopeOptions {
 
 export const UNRESOLVED_SCOPE_SEGMENT = "__unresolved__";
 
+const JWT_TENANT_CLAIM_KEYS = ["tenant_id", "tid", "tenantId"] as const;
+
+/** Safely decodes the payload of a JWT access token without throwing on malformed input. */
+export function decodeJwtPayloadSafe(
+  token: string | null | undefined,
+): Record<string, unknown> | null {
+  if (!token) return null;
+  const parts = token.split(".");
+  if (parts.length !== 3 || !parts[1]) return null;
+  try {
+    const normalized = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = normalized.padEnd(normalized.length + ((4 - (normalized.length % 4)) % 4), "=");
+    const json =
+      typeof atob === "function" ? atob(padded) : Buffer.from(padded, "base64").toString("utf8");
+    const parsed = JSON.parse(json);
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Extracts the immutable raw tenant GUID claim (`tenant_id` / `tid` / `tenantId`) from a JWT. */
+export function readJwtTenantClaim(token: string | null | undefined): string | null {
+  const claims = decodeJwtPayloadSafe(token);
+  if (!claims) return null;
+  for (const key of JWT_TENANT_CLAIM_KEYS) {
+    const raw = claims[key];
+    if (typeof raw === "string" && raw.trim().length > 0) {
+      return raw.trim().toLowerCase();
+    }
+  }
+  return null;
+}
+
+/**
+ * Resolves a stable home-tenant cache segment that does not rotate when `/auth/admin/principal`
+ * refreshes re-encrypt `user.tenantId` with a fresh AES-GCM IV, while preserving drill-down
+ * (`contextTenantId`) and genuine tenant-switch isolation.
+ */
+export function resolveStableTenantScopeSegment(input: {
+  contextTenantId: string | null;
+  userTenantId: string | null;
+  jwtToken?: string | null;
+  tenantCode?: string | null;
+}): string | null {
+  if (input.contextTenantId) {
+    return input.contextTenantId;
+  }
+  if (!input.userTenantId) {
+    return null;
+  }
+  const jwtTenantId = readJwtTenantClaim(input.jwtToken);
+  if (jwtTenantId) {
+    return jwtTenantId;
+  }
+  if (typeof input.tenantCode === "string" && input.tenantCode.trim().length > 0) {
+    return input.tenantCode.trim().toLowerCase();
+  }
+  return input.userTenantId;
+}
+
 type RoleInput = string | { roleId?: string; roleName?: string; roleCode?: string };
 const roleToken = (r: RoleInput) =>
   typeof r === "string" ? r : r.roleCode || r.roleId || r.roleName || "";

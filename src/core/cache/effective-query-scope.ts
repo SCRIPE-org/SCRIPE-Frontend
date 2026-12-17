@@ -9,7 +9,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { useAppStore } from "@core/store/useAppStore";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
-import { useActiveTenantIdSafe } from "@core/hooks/use-active-tenant-scope";
+import * as ActiveTenantScopeModule from "@core/hooks/use-active-tenant-scope";
 import * as TenantContextModule from "@core/providers/tenant-context-provider";
 import { getContextCacheEpoch, subscribeContextCacheEpoch } from "./context-epoch-fence";
 import {
@@ -34,6 +34,17 @@ export {
   type EffectiveQueryScopeState,
   type EffectiveQueryScopeOptions,
 } from "./effective-scope-math";
+
+function useStableTenantScopeWithFallback(): string | null {
+  const mod = ActiveTenantScopeModule as Record<string, unknown>;
+  if (
+    Object.prototype.hasOwnProperty.call(mod, "useStableTenantScopeIdSafe") &&
+    typeof mod["useStableTenantScopeIdSafe"] === "function"
+  ) {
+    return (mod["useStableTenantScopeIdSafe"] as () => string | null)();
+  }
+  return ActiveTenantScopeModule.useActiveTenantIdSafe();
+}
 
 function readTenantContextInfoSafe() {
   try {
@@ -65,7 +76,7 @@ function readImpersonatingSafe(): boolean {
 export function useEffectiveQueryScope(
   options: EffectiveQueryScopeOptions = {},
 ): EffectiveQueryScopeState {
-  const activeTenantId = useActiveTenantIdSafe();
+  const activeTenantId = useStableTenantScopeWithFallback();
   const tenantCtx = readTenantContextInfoSafe();
   const epoch = useSyncExternalStore(subscribeContextCacheEpoch, getContextCacheEpoch, () => 0);
   const hasHydrated = unwrapStoreSelectorBool(
