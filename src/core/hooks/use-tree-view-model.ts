@@ -16,6 +16,7 @@
 import { useCallback, useMemo, useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+  ContextScopeStaleError,
   UNRESOLVED_SCOPE_SEGMENT,
   keepPreviousDataWithinScope,
   runWithContextEpochFence,
@@ -162,6 +163,7 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
   );
   const scopeToken = hasExtendedScope ? scopeState.scopeKey : scopeState.tenantSegment;
   const capturedEpoch = scopeState.epoch;
+  const isScopeReady = scopeState.isReady && scopeState.tenantSegment !== UNRESOLVED_SCOPE_SEGMENT;
 
   // Build query key
   const effectiveQueryKey = config.queryKey ?? ["tree"];
@@ -197,14 +199,17 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
           queryParams,
         ]
       : [...effectiveQueryKey, "__tenant", scopeState.tenantSegment, queryParams],
-    queryFn: ({ signal }) =>
-      runWithContextEpochFence(capturedEpoch, () => service!.getWithChildren(queryParams), signal),
-    enabled:
-      !!service &&
-      !config.staticData &&
-      config.autoLoad !== false &&
-      scopeState.isReady &&
-      scopeState.tenantSegment !== UNRESOLVED_SCOPE_SEGMENT,
+    queryFn: ({ signal }) => {
+      if (!isScopeReady || !service) {
+        throw new ContextScopeStaleError("Tree query blocked while security scope is unresolved");
+      }
+      return runWithContextEpochFence(
+        capturedEpoch,
+        () => service.getWithChildren(queryParams),
+        signal,
+      );
+    },
+    enabled: !!service && !config.staticData && config.autoLoad !== false && isScopeReady,
     placeholderData: keepPreviousDataWithinScope<{ data: T[]; pagination: PaginationInfo }>(
       scopeToken,
     ),
@@ -600,6 +605,13 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
     return result;
   }, [tree, config]);
 
+  const listTree = useCallback(() => {
+    if (!isScopeReady || !service || config.staticData) {
+      return Promise.resolve(undefined);
+    }
+    return refetch();
+  }, [isScopeReady, service, config.staticData, refetch]);
+
   return {
     // Tree data
     tree,
@@ -611,7 +623,7 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
     searchInputRef,
 
     // Tree operations
-    listTree: refetch,
+    listTree,
     createItem,
     updateItem,
     deleteItem,

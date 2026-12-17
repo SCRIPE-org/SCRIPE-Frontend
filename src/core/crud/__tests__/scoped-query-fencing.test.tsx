@@ -9,6 +9,7 @@ import {
 } from "@core/cache";
 import { useGenericMutations } from "@core/crud/hooks/useGenericMutations";
 import { useGenericQuery } from "@core/crud/hooks/useGenericQuery";
+import { useTreeViewModel } from "@core/hooks/use-tree-view-model";
 import type { PaginatedResult } from "@core/crud/types";
 import { useAppStore } from "@core/store/useAppStore";
 import { User } from "@modules/auth/core/domain/entities/User";
@@ -275,5 +276,83 @@ describe("useGenericQuery & useGenericMutations 5-plane cache fencing", () => {
     expect(queryClient.getQueryCache().findAll({ queryKey: ["crm", "leads"] })).toHaveLength(0);
     expect(queryClient.getQueryData(liveAlphaKey)).toBeUndefined();
     expect(invalidateSpy).not.toHaveBeenCalled();
+  });
+
+  it("blocks manual refetch while scope is unresolved and composes callable options.enabled", async () => {
+    mockTenantState.currentTenantId = null;
+    mockTenantState.isPlatform = false;
+    useAppStore.setState({
+      user: buildUser("u-1", "alice", null),
+      isAuthenticated: true,
+      _hasHydrated: true,
+    });
+
+    const fetcher = vi.fn(async () => makePaged([{ id: "row-1", name: "Should Not Fetch" }]));
+    const unresolvedHook = renderHook(
+      () => useGenericQuery<LeadRow>(["crm", "leads"], fetcher, { page: 1 }),
+      { wrapper: makeWrapper(queryClient) },
+    );
+
+    const refetchResult = await unresolvedHook.result.current.refetch();
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(refetchResult.error).toBeInstanceOf(ContextScopeStaleError);
+    unresolvedHook.unmount();
+
+    // Also verify useTreeViewModel listTree() and queryFn stay fail-closed while unresolved
+    const getWithChildren = vi.fn(async () => ({
+      data: [{ id: "node-1" }],
+      pagination: { itemsCount: 1, pageSize: 10, page: 1, pagesCount: 1 },
+    }));
+    const treeService = {
+      getWithChildren,
+      create: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
+    };
+    const treeHook = renderHook(() => useTreeViewModel(treeService, { queryKey: ["org-tree"] }), {
+      wrapper: makeWrapper(queryClient),
+    });
+    await act(async () => {
+      await treeHook.result.current.listTree();
+    });
+    expect(getWithChildren).not.toHaveBeenCalled();
+
+    // Now resolve scope and verify callable options.enabled is respected
+    mockTenantState.currentTenantId = "tenant-alpha";
+    useAppStore.setState({
+      user: buildUser("u-1", "alice", "tenant-alpha"),
+      isAuthenticated: true,
+      _hasHydrated: true,
+    });
+
+    const gateSpy = vi.fn(() => false);
+    const gatedHook = renderHook(
+      () =>
+        useGenericQuery<LeadRow>(["crm", "leads", "gated"], fetcher, { page: 1 }, true, {
+          enabled: gateSpy,
+        }),
+      { wrapper: makeWrapper(queryClient) },
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(gateSpy).toHaveBeenCalled();
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(gatedHook.result.current.fetchStatus).toBe("idle");
+
+    // Callable returning true fetches normally when scope is ready
+    const allowHook = renderHook(
+      () =>
+        useGenericQuery<LeadRow>(["crm", "leads", "allowed"], fetcher, { page: 1 }, true, {
+          enabled: () => true,
+        }),
+      { wrapper: makeWrapper(queryClient) },
+    );
+    await waitFor(() => expect(allowHook.result.current.isSuccess).toBe(true));
+    expect(fetcher).toHaveBeenCalledTimes(1);
+
+    // Tree listTree now succeeds once scope resolves
+    treeHook.rerender();
+    await waitFor(() => expect(getWithChildren).toHaveBeenCalledTimes(1));
   });
 });

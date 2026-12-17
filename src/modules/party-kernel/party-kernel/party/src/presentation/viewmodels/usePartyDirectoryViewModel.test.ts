@@ -1,5 +1,6 @@
 import { renderHook, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { useAppStore } from "@core/store/useAppStore";
 import { usePartyDirectoryViewModel } from "./usePartyDirectoryViewModel";
 import { Party } from "../../domain/entities/Party";
 import * as nextNav from "next/navigation";
@@ -29,9 +30,10 @@ vi.mock("@core/providers/i18n-provider", () => ({
   }),
 }));
 
-const { mockInvalidateQueries, mockShowError } = vi.hoisted(() => ({
+const { mockInvalidateQueries, mockShowError, mockDirectoryRefetch } = vi.hoisted(() => ({
   mockInvalidateQueries: vi.fn(),
   mockShowError: vi.fn(),
+  mockDirectoryRefetch: vi.fn(),
 }));
 
 vi.mock("@core/hooks/use-enhanced-toast", () => ({
@@ -96,7 +98,7 @@ vi.mock("@tanstack/react-query", () => {
         isFetching: false,
         isError: false,
         error: null,
-        refetch: vi.fn(),
+        refetch: mockDirectoryRefetch,
       };
     },
     useMutation: (config?: {
@@ -307,5 +309,40 @@ describe("usePartyDirectoryViewModel", () => {
     expect(result.current.sortBy).toBe("oldest");
     expect(result.current.tableSortColumn).toBe("createdAt");
     expect(result.current.tableSortDirection).toBe("asc");
+  });
+
+  it("suppresses refetch while security scope is unresolved and resumes once ready", async () => {
+    mockDirectoryRefetch.mockClear();
+    const prevState = useAppStore.getState();
+    try {
+      useAppStore.setState({
+        isAuthenticated: true,
+        isAuthTransitioning: true,
+        _hasHydrated: false,
+      });
+
+      const { result, rerender } = renderHook(() => usePartyDirectoryViewModel());
+      expect(result.current.isScopeReady).toBe(false);
+
+      await act(async () => {
+        await result.current.refetch();
+      });
+      expect(mockDirectoryRefetch).not.toHaveBeenCalled();
+
+      useAppStore.setState({
+        isAuthenticated: false,
+        isAuthTransitioning: false,
+        _hasHydrated: true,
+      });
+      rerender();
+      expect(result.current.isScopeReady).toBe(true);
+
+      await act(async () => {
+        await result.current.refetch();
+      });
+      expect(mockDirectoryRefetch).toHaveBeenCalledTimes(1);
+    } finally {
+      useAppStore.setState(prevState);
+    }
   });
 });

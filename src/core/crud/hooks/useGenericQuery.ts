@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useQuery, UseQueryOptions } from "@tanstack/react-query";
 import {
+  ContextScopeStaleError,
   UNRESOLVED_SCOPE_SEGMENT,
   keepPreviousDataWithinScope,
   runWithContextEpochFence,
@@ -28,17 +29,24 @@ export function useGenericQuery<T, TParams = any>(
     ? [...key, "__tenant", tenantScope, "__scope", scopeState.scopeKey, params]
     : [...key, "__tenant", tenantScope, params];
   const capturedEpoch = scopeState.epoch;
+  const isScopeReady = scopeState.isReady && scopeState.tenantSegment !== UNRESOLVED_SCOPE_SEGMENT;
   const { enabled: optionEnabled, ...restOptions } = options ?? {};
+  const baseEnabled = enabled && isScopeReady;
+  const resolvedEnabled: UseQueryOptions<PaginatedResult<T>>["enabled"] =
+    typeof optionEnabled === "function"
+      ? (query) => baseEnabled && Boolean(optionEnabled(query))
+      : baseEnabled && optionEnabled !== false;
 
   return useQuery({
     queryKey: scopedQueryKey,
-    queryFn: ({ signal }) => runWithContextEpochFence(capturedEpoch, () => fetcher(params), signal),
+    queryFn: ({ signal }) => {
+      if (!isScopeReady) {
+        throw new ContextScopeStaleError("Query blocked while security scope is unresolved");
+      }
+      return runWithContextEpochFence(capturedEpoch, () => fetcher(params), signal);
+    },
     placeholderData: keepPreviousDataWithinScope<PaginatedResult<T>>(scopeToken),
     ...restOptions,
-    enabled:
-      enabled &&
-      scopeState.isReady &&
-      scopeState.tenantSegment !== UNRESOLVED_SCOPE_SEGMENT &&
-      optionEnabled !== false,
+    enabled: resolvedEnabled,
   });
 }

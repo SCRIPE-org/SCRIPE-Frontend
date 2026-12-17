@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useModuleQueryScope } from "@core/cache";
+import { ContextScopeStaleError, useModuleQueryScope } from "@core/cache";
 import { getPartyKernelContainer } from "../../../../di";
 import { PARTY_KERNEL_PERMISSIONS } from "../../../../permission-constants";
 import { usePermission } from "@core/hooks/use-permission";
@@ -107,6 +107,11 @@ export function usePartyDirectoryViewModel() {
   const query = useQuery({
     queryKey: ["parties-directory", selectedType, searchTerm, page, pageSize, sortBy, tenantScope],
     queryFn: async () => {
+      if (!isScopeReady) {
+        throw new ContextScopeStaleError(
+          "Party directory query blocked while security scope is unresolved",
+        );
+      }
       return partyRepository.getAll({
         page,
         pageSize,
@@ -118,6 +123,13 @@ export function usePartyDirectoryViewModel() {
     enabled: isScopeReady,
     staleTime: 30_000,
   });
+
+  const safeRefetch = useCallback(() => {
+    if (!isScopeReady) {
+      return Promise.resolve(undefined);
+    }
+    return query.refetch();
+  }, [isScopeReady, query]);
 
   const parties = query.data?.items ?? [];
 
@@ -402,9 +414,10 @@ export function usePartyDirectoryViewModel() {
     pageSize,
     isLoading: query.isLoading,
     isFetching: query.isFetching,
+    isScopeReady,
     isError: query.isError,
     error: query.error as Error | null,
-    refetch: query.refetch,
+    refetch: safeRefetch,
 
     // Stats
     stats: {
