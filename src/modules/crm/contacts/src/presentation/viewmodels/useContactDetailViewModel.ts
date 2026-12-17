@@ -77,7 +77,7 @@ export function useContactDetailViewModel(contactId: string) {
         await safeQueryClient.invalidateQueries({
           queryKey: qk.crm.contactDetail(cacheScope, contactId),
         });
-        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.contacts(cacheScope) });
+        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.contactsList(cacheScope) });
         return true;
       } catch (err: unknown) {
         setSubmitError(err instanceof Error ? err.message : "Failed to update contact details");

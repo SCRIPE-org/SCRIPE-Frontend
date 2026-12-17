@@ -59,7 +59,7 @@ export function useAccountDetailViewModel(accountId: string) {
         await safeQueryClient.invalidateQueries({
           queryKey: qk.crm.accountDetail(cacheScope, accountId),
         });
-        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.accounts(cacheScope) });
+        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.accountsList(cacheScope) });
         return true;
       } catch (err: unknown) {
         setSubmitError(err instanceof Error ? err.message : "Failed to update account details");

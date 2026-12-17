@@ -501,13 +501,16 @@ export const qk = {
     leads: (tenantScope: string, params?: Record<string, unknown>) =>
       params !== undefined
         ? (["crm", "leads", tenantScope, "list", params] as const)
-        : (["crm", "leads", tenantScope, "list"] as const),
+        : (["crm", "leads", tenantScope] as const),
+    leadsList: (tenantScope: string) => ["crm", "leads", tenantScope, "list"] as const,
     leadDetail: (tenantScope: string, id: string) =>
       ["crm", "leads", tenantScope, "detail", id] as const,
     opportunities: (tenantScope: string, params?: Record<string, unknown>) =>
       params !== undefined
         ? (["crm", "opportunities", tenantScope, "list", params] as const)
-        : (["crm", "opportunities", tenantScope, "list"] as const),
+        : (["crm", "opportunities", tenantScope] as const),
+    opportunitiesList: (tenantScope: string) =>
+      ["crm", "opportunities", tenantScope, "list"] as const,
     opportunityDetail: (tenantScope: string, id: string) =>
       ["crm", "opportunities", tenantScope, "detail", id] as const,
     opportunityCommercialPackage: (tenantScope: string, userId: string, id: string) =>
@@ -516,6 +519,7 @@ export const qk = {
       params !== undefined
         ? (["crm", "accounts", tenantScope, "list", params] as const)
         : (["crm", "accounts", tenantScope] as const),
+    accountsList: (tenantScope: string) => ["crm", "accounts", tenantScope, "list"] as const,
     accountLookup: (
       tenantScope: string,
       variant: CrmAccountLookupVariant,
@@ -526,7 +530,8 @@ export const qk = {
     contacts: (tenantScope: string, params?: Record<string, unknown>) =>
       params !== undefined
         ? (["crm", "contacts", tenantScope, "list", params] as const)
-        : (["crm", "contacts", tenantScope, "list"] as const),
+        : (["crm", "contacts", tenantScope] as const),
+    contactsList: (tenantScope: string) => ["crm", "contacts", tenantScope, "list"] as const,
     contactDetail: (tenantScope: string, id: string) =>
       ["crm", "contacts", tenantScope, "detail", id] as const,
     activities: (tenantScope: string, params?: Record<string, unknown>) =>

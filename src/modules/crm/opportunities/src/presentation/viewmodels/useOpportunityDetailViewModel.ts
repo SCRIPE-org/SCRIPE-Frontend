@@ -118,7 +118,7 @@ export function useOpportunityDetailViewModel(opportunityId: string, enabled = t
       queryKey: qk.crm.opportunityDetail(cacheScope, opportunityId),
     });
     await safeQueryClient.invalidateQueries({ queryKey: qk.crm.activities(cacheScope) });
-    await safeQueryClient.invalidateQueries({ queryKey: qk.crm.opportunities(cacheScope) });
+    await safeQueryClient.invalidateQueries({ queryKey: qk.crm.opportunitiesList(cacheScope) });
   }, [cacheScope, opportunityId, safeQueryClient]);
 
   const runDetailMutation = useCallback(

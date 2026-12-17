@@ -276,6 +276,40 @@ describe("UX-DEC-04 5-plane effective query scope & collision isolation", () => 
     ];
     expect(new Set(accountKeys.map((k) => JSON.stringify(k))).size).toBe(5);
     for (const key of accountKeys) expect(key.slice(0, 3)).toEqual(qk.crm.accounts(scope));
+
+    // Family-wide no-arg helpers match both list & detail keys; *List helpers match only list keys
+    const families = [
+      {
+        family: qk.crm.leads(scope),
+        listOnly: qk.crm.leadsList(scope),
+        listKey: qk.crm.leads(scope, { page: 1 }),
+        detailKey: qk.crm.leadDetail(scope, "lead-1"),
+      },
+      {
+        family: qk.crm.opportunities(scope),
+        listOnly: qk.crm.opportunitiesList(scope),
+        listKey: qk.crm.opportunities(scope, { page: 1 }),
+        detailKey: qk.crm.opportunityDetail(scope, "opp-1"),
+      },
+      {
+        family: qk.crm.contacts(scope),
+        listOnly: qk.crm.contactsList(scope),
+        listKey: qk.crm.contacts(scope, { page: 1 }),
+        detailKey: qk.crm.contactDetail(scope, "contact-1"),
+      },
+      {
+        family: qk.crm.accounts(scope),
+        listOnly: qk.crm.accountsList(scope),
+        listKey: qk.crm.accounts(scope, { page: 1 }),
+        detailKey: qk.crm.accountDetail(scope, "acc-1"),
+      },
+    ];
+    for (const { family, listOnly, listKey, detailKey } of families) {
+      expect(listKey.slice(0, family.length)).toEqual(family);
+      expect(detailKey.slice(0, family.length)).toEqual(family);
+      expect(listKey.slice(0, listOnly.length)).toEqual(listOnly);
+      expect(detailKey.slice(0, listOnly.length)).not.toEqual(listOnly);
+    }
   });
 
   it("resolves t:platform scope under real TenantContextType without fake isPlatform/contextType/isLoading fields", () => {

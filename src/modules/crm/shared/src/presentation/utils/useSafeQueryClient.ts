@@ -35,14 +35,13 @@ export function useCrmTenantScope(): {
   const isAuthTransitioning = useAppStore((s) => s.isAuthTransitioning);
   const userTenantId = useAppStore((s) => s.user?.tenantId ?? null);
   const tenantCode = useAppStore((s) => s.tenantCode ?? null);
-  const fallbackActor = useAppStore(
-    (s) =>
-      s.user?.username?.trim() ||
-      s.user?.email?.trim() ||
-      (s.user?.id ? String(s.user.id) : "anon"),
+  const persistedUserId = useAppStore((s) =>
+    s.user?.id
+      ? String(s.user.id).trim()
+      : s.user?.username?.trim() || s.user?.email?.trim() || "anon",
   );
 
-  const userId = scopeState.scope?.actorId ?? fallbackActor;
+  const userId = persistedUserId || scopeState.scope?.actorId || "anon";
   const requiresStrictHydration = Boolean(isAuthenticated || isAuthTransitioning);
   const tenantId = scopeState.isReady
     ? scopeState.tenantSegment

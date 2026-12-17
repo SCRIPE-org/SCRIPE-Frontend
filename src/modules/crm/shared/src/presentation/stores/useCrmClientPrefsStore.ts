@@ -31,7 +31,7 @@ export function getCrmClientScopeKey(): string {
     }
   }
   const tenant = contextTenantId || state?.user?.tenantId || state?.tenantCode || "platform";
-  const user = state?.user?.username || state?.user?.email || state?.user?.id || "anon";
+  const user = state?.user?.id || state?.user?.username || state?.user?.email || "anon";
   return `${tenant}:${user}`;
 }
 

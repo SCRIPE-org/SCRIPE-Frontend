@@ -75,7 +75,7 @@ export function useLeadDetailViewModel(leadId: string) {
         await safeQueryClient.invalidateQueries({
           queryKey: qk.crm.leadDetail(cacheScope, leadId),
         });
-        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.leads(cacheScope) });
+        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.leadsList(cacheScope) });
         setIsSubmitting(false);
         onSuccess?.();
         return updated;
@@ -221,7 +221,7 @@ export function useLeadDetailViewModel(leadId: string) {
         await safeQueryClient.invalidateQueries({
           queryKey: qk.crm.leadDetail(cacheScope, leadId),
         });
-        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.leads(cacheScope) });
+        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.leadsList(cacheScope) });
         return result;
       } catch (err) {
         setIsSubmitting(false);
