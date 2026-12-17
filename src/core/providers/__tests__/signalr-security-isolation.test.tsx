@@ -152,7 +152,7 @@ describe("SEC-FE-05 SignalR & NotificationHub actor, authorization, MFA & previe
       return null;
     }
 
-    const { rerender } = render(
+    const { rerender, unmount } = render(
       <SignalRProvider>
         <NotificationSignalRProvider>
           <Probe />
@@ -186,8 +186,10 @@ describe("SEC-FE-05 SignalR & NotificationHub actor, authorization, MFA & previe
     expect(hubReadout.unreadCount).toBe(7);
     expect(hubReadout.latestNotification).not.toBeNull();
 
+    // 1. Permission-only transition (MFA unchanged) stops both old hubs and connects replacements
+    const countBeforePermChange = signalRState.connections.length;
     act(() => {
-      useAppStore.setState({ permissions: ["CRM.Deals.Read"], requireMfaEnrollment: true });
+      useAppStore.setState({ permissions: ["CRM.Deals.Read"] });
     });
     rerender(
       <SignalRProvider>
@@ -201,6 +203,9 @@ describe("SEC-FE-05 SignalR & NotificationHub actor, authorization, MFA & previe
       expect(initialNotif.stop).toHaveBeenCalled();
       expect(hubReadout.unreadCount).toBe(0);
       expect(hubReadout.latestNotification).toBeNull();
+      const postPermConnections = signalRState.connections.slice(countBeforePermChange);
+      expect(postPermConnections.find((c) => c.url.includes("/hubs/notifications"))?.state).toBe(2);
+      expect(postPermConnections.find((c) => c.url.includes("/hubs/audit"))?.state).toBe(2);
     });
 
     // Late frames arriving after teardown on stale connection MUST NOT repopulate state
@@ -219,26 +224,74 @@ describe("SEC-FE-05 SignalR & NotificationHub actor, authorization, MFA & previe
     expect(hubReadout.unreadCount).toBe(0);
     expect(hubReadout.latestNotification).toBeNull();
 
-    const countBefore = signalRState.connections.length;
+    // 2. Actor-only transition (MFA unchanged) stops permission-epoch hubs and connects replacements
+    const postPermConnections = signalRState.connections.slice(countBeforePermChange);
+    const permNotif = postPermConnections.find((c) => c.url.includes("/hubs/notifications"))!;
+    const permAudit = postPermConnections.find((c) => c.url.includes("/hubs/audit"))!;
+    const countBeforeActorChange = signalRState.connections.length;
     act(() => {
-      useAppStore.setState({ requireMfaEnrollment: false, user: mkUser("u-2", "bob") });
+      useAppStore.setState({ user: mkUser("u-2", "bob") });
     });
-    await waitFor(() => expect(signalRState.connections.length).toBeGreaterThan(countBefore));
-
-    signalRState.connections.length = 0;
-    for (const previewRoute of ["/dashboard-preview", "/studio-preview"]) {
-      signalRState.pathname = previewRoute;
-      render(
-        <SignalRProvider>
-          <NotificationSignalRProvider>
-            <div />
-          </NotificationSignalRProvider>
-        </SignalRProvider>,
+    rerender(
+      <SignalRProvider>
+        <NotificationSignalRProvider>
+          <Probe />
+        </NotificationSignalRProvider>
+      </SignalRProvider>,
+    );
+    await waitFor(() => {
+      expect(permAudit.stop).toHaveBeenCalled();
+      expect(permNotif.stop).toHaveBeenCalled();
+      const postActorConnections = signalRState.connections.slice(countBeforeActorChange);
+      expect(postActorConnections.find((c) => c.url.includes("/hubs/notifications"))?.state).toBe(
+        2,
       );
-    }
-    await act(async () => {
-      await Promise.resolve();
+      expect(postActorConnections.find((c) => c.url.includes("/hubs/audit"))?.state).toBe(2);
     });
-    expect(signalRState.connections).toHaveLength(0);
+
+    // 3. MFA enrollment wall tears down active actor hubs without starting replacements
+    const actorNotif = signalRState.connections
+      .slice(countBeforeActorChange)
+      .find((c) => c.url.includes("/hubs/notifications"))!;
+    const actorAudit = signalRState.connections
+      .slice(countBeforeActorChange)
+      .find((c) => c.url.includes("/hubs/audit"))!;
+    const countBeforeMfa = signalRState.connections.length;
+    act(() => {
+      useAppStore.setState({ requireMfaEnrollment: true });
+    });
+    await waitFor(() => {
+      expect(actorAudit.stop).toHaveBeenCalled();
+      expect(actorNotif.stop).toHaveBeenCalled();
+    });
+    expect(signalRState.connections).toHaveLength(countBeforeMfa);
+
+    // 4. Preview isolation: unmount original tree, restore non-MFA state, advance timers
+    unmount();
+    act(() => {
+      useAppStore.setState({ requireMfaEnrollment: false });
+    });
+    signalRState.connections.length = 0;
+
+    vi.useFakeTimers();
+    try {
+      for (const previewRoute of ["/dashboard-preview", "/studio-preview"]) {
+        signalRState.pathname = previewRoute;
+        const previewView = render(
+          <SignalRProvider>
+            <NotificationSignalRProvider>
+              <div />
+            </NotificationSignalRProvider>
+          </SignalRProvider>,
+        );
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(50);
+        });
+        expect(signalRState.connections).toHaveLength(0);
+        previewView.unmount();
+      }
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

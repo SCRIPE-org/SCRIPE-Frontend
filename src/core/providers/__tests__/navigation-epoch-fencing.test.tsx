@@ -240,13 +240,13 @@ describe("NavigationProvider stale-epoch fencing & permission-change store reset
     expect(await pendingWs).toBeNull();
     expect(useNavigationStore.getState().hasWorkspaceData("venue")).toBe(false);
 
-    // Synchronous permDigest change resets NavigationStore immediately so RouteGuard drops stale routes
+    // Synchronous permDigest change resets NavigationStore immediately before React effects flush
     act(() => {
       useAppStore.setState({ permissions: ["CRM.Leads.Read", "CRM.Deals.Write"] });
+      expect(useNavigationStore.getState().routesLoaded).toBe(false);
+      expect(useNavigationStore.getState().allRoutes.size).toBe(0);
+      expect(useNavigationStore.getState().isNavSyncedForContext("tenant-alpha:alice")).toBe(false);
     });
-    expect(useNavigationStore.getState().routesLoaded).toBe(false);
-    expect(useNavigationStore.getState().allRoutes.size).toBe(0);
-    expect(useNavigationStore.getState().isNavSyncedForContext("tenant-alpha:alice")).toBe(false);
     cleanupIsolation();
   });
 });
