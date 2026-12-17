@@ -118,6 +118,8 @@ export const en = {
       parentCourtNone: "None (Top-Level Court)",
       save: "Save Advanced Settings",
       saved: "Advanced settings updated successfully.",
+      loadParentCourtsError:
+        "Failed to load parent courts list. Retry to choose a parent resource.",
     },
     general: {
       title: "General Information",
@@ -204,12 +206,14 @@ export const en = {
       },
       save: "Save Pricing",
       saved: "Pricing updated successfully.",
+      loadTaxCategoriesError: "Failed to load tax categories. You can still save pricing or retry.",
     },
     closures: {
       title: "Closures",
       description: "Maintenance windows and unavailable periods.",
       blockTimeBtn: "+ Block Time",
       empty: "No closures scheduled. Space is operating according to working hours.",
+      loadError: "Failed to load closures. Please try again.",
       table: {
         type: "Type",
         period: "Period",

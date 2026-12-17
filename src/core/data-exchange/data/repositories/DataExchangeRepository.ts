@@ -1,7 +1,6 @@
 import type { PagedResult } from "@core/interfaces/common.interface";
 import { downloadBlobFile } from "@core/common/file-download";
-import { STORAGE_KEYS } from "@core/config/storage-keys";
-import { useAppStore } from "@core/store/useAppStore";
+import { registerSessionCleanupCallback } from "@core/common/session-cleanup-registry";
 import {
   clearEntityDisplayNameCache,
   registerEntityDisplayName,
@@ -19,49 +18,23 @@ import type {
   DataExchangeExecuteImportResponseDto,
   DataExchangeExportRequestDto,
   DataExchangeInspectResponseDto,
+  DataExchangeListEntitiesOptions,
   DataExchangeSavedPresetDto,
   DataTransferJobDto,
   DownloadTemplateParams,
   SaveMappingPresetRequestDto,
 } from "../../domain/types";
-
-function extractHttpStatus(error: unknown): number | undefined {
-  if (!error || typeof error !== "object") return undefined;
-  const err = error as Record<string, unknown>;
-  if (typeof err.status === "number") return err.status;
-  if (typeof err.statusCode === "number") return err.statusCode;
-  const response = err.response as Record<string, unknown> | undefined;
-  if (response && typeof response.status === "number") return response.status;
-  const details = err.details as Record<string, unknown> | undefined;
-  if (details && typeof details.statusCode === "number") return details.statusCode;
-  if (details && typeof details.status === "number") return details.status;
-  return undefined;
-}
-
-function resolveArtifactExtension(blob: Blob, artifactKind: DataExchangeArtifactKind): string {
-  if (artifactKind === "rejected") return "xlsx";
-  const mime = (blob?.type || "").toLowerCase();
-  if (mime.includes("tab-separated-values") || mime.includes("tsv")) return "tsv";
-  if (mime.includes("csv")) return "csv";
-  return "xlsx";
-}
-
-function readSessionTenantContextId(): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = sessionStorage.getItem(STORAGE_KEYS.tenant_context);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as { id?: unknown } | null;
-    return typeof parsed?.id === "string" && parsed.id.trim().length > 0 ? parsed.id : null;
-  } catch {
-    return null;
-  }
-}
+import {
+  NEGATIVE_CACHE_TTL_MS,
+  POSITIVE_CACHE_TTL_MS,
+  extractHttpStatus,
+  lookupEntitiesCacheOrThrow,
+  resolveArtifactExtension,
+  resolveDataExchangeContextKey,
+} from "./data-exchange-cache.helpers";
+import { coalesceInFlightRequest, type InFlightEntry } from "./in-flight-coalescer";
 
 export type ContextKeyProvider = () => string;
-
-const POSITIVE_CACHE_TTL_MS = 30_000;
-const NEGATIVE_CACHE_TTL_MS = 30_000;
 
 const repositoryRegistry = new Set<DataExchangeRepository>();
 
@@ -74,6 +47,8 @@ export function clearAllDataExchangeCaches(): void {
   }
   clearEntityDisplayNameCache();
 }
+
+registerSessionCleanupCallback(clearAllDataExchangeCaches);
 
 /**
  * Repository implementation of {@link IDataExchangeRepository} coordinating DataExchangeService calls
@@ -89,6 +64,16 @@ export class DataExchangeRepository implements IDataExchangeRepository {
     { data: DataExchangeEntitySummaryDto[]; expiresAt: number }
   >();
   private readonly entitiesErrorCache = new Map<string, { error: unknown; expiresAt: number }>();
+  private readonly entitiesInFlight = new Map<
+    string,
+    InFlightEntry<DataExchangeEntitySummaryDto[]>
+  >();
+  private readonly descriptorInFlight = new Map<
+    string,
+    InFlightEntry<DataExchangeDescriptorResponseDto>
+  >();
+  private entitiesEpoch = 0;
+  private descriptorEpoch = 0;
 
   constructor(
     private readonly service: IDataExchangeService,
@@ -97,76 +82,93 @@ export class DataExchangeRepository implements IDataExchangeRepository {
     repositoryRegistry.add(this);
   }
 
-  private getContextKey(): string {
-    if (this.contextKeyProvider) {
-      try {
-        const key = this.contextKeyProvider();
-        if (key) return key;
-      } catch {
-        // Fall back cleanly
-      }
-    }
-    try {
-      const state = useAppStore?.getState?.();
-      const sessionTenant = readSessionTenantContextId();
-      const tenant =
-        sessionTenant ??
-        state?.user?.tenantId ??
-        (state?.user === undefined ? state?.tenantCode : null) ??
-        "platform";
-      const user = state?.user?.id ?? "anon";
-      return `${tenant}:${user}`;
-    } catch {
-      return "default";
+  private clearContextEntityCache(contextKey: string): void {
+    for (const suffix of ["q0", "q1"]) {
+      const scopedKey = `${contextKey}:${suffix}`;
+      this.entitiesCache.delete(scopedKey);
+      this.entitiesErrorCache.delete(scopedKey);
+      this.entitiesInFlight.delete(scopedKey);
     }
   }
 
+  private getContextKey(): string {
+    return resolveDataExchangeContextKey(this.contextKeyProvider);
+  }
+
   clearCache(entityKey?: string): void {
+    this.entitiesEpoch += 1;
+    this.descriptorEpoch += 1;
     if (entityKey) {
       const contextKey = this.getContextKey();
       const cacheKey = `${contextKey}:${entityKey.toLowerCase()}`;
       this.descriptorCache.delete(cacheKey);
-      this.entitiesCache.delete(contextKey);
-      this.entitiesErrorCache.delete(contextKey);
+      this.descriptorInFlight.delete(cacheKey);
+      this.clearContextEntityCache(contextKey);
     } else {
       this.descriptorCache.clear();
+      this.descriptorInFlight.clear();
       this.entitiesCache.clear();
       this.entitiesErrorCache.clear();
+      this.entitiesInFlight.clear();
       clearEntityDisplayNameCache();
     }
   }
 
-  async listEntities(signal?: AbortSignal): Promise<DataExchangeEntitySummaryDto[]> {
+  async listEntities(
+    signal?: AbortSignal,
+    options?: DataExchangeListEntitiesOptions,
+  ): Promise<DataExchangeEntitySummaryDto[]> {
     const contextKey = this.getContextKey();
-    const now = Date.now();
-    const cached = this.entitiesCache.get(contextKey);
-    if (cached && cached.expiresAt > now) {
-      return cached.data;
-    }
+    const includeQuotas = options?.includeQuotas !== false;
+    const fullKey = `${contextKey}:q1`;
+    const effectiveKey = includeQuotas ? fullKey : `${contextKey}:q0`;
+    const hit = lookupEntitiesCacheOrThrow(
+      this.entitiesCache,
+      this.entitiesErrorCache,
+      fullKey,
+      effectiveKey,
+      includeQuotas,
+    );
+    if (hit) return hit;
 
-    const cachedError = this.entitiesErrorCache.get(contextKey);
-    if (cachedError && cachedError.expiresAt > now) {
-      throw cachedError.error;
-    }
-    if (cachedError) {
-      this.entitiesErrorCache.delete(contextKey);
-    }
+    const coalesceKey =
+      !includeQuotas && this.entitiesInFlight.has(fullKey) ? fullKey : effectiveKey;
+    const requestQuotas = coalesceKey === fullKey;
+    const capturedEpoch = this.entitiesEpoch;
 
-    try {
-      const data = await this.service.listEntities(signal);
-      this.entitiesCache.set(contextKey, { data, expiresAt: Date.now() + POSITIVE_CACHE_TTL_MS });
-      registerEntityDisplayNames(data);
-      return data;
-    } catch (error) {
-      const status = extractHttpStatus(error);
-      if (!signal?.aborted && (status === 403 || status === 400)) {
-        this.entitiesErrorCache.set(contextKey, {
-          error,
-          expiresAt: Date.now() + NEGATIVE_CACHE_TTL_MS,
-        });
-      }
-      throw error;
-    }
+    return coalesceInFlightRequest(
+      this.entitiesInFlight,
+      coalesceKey,
+      signal,
+      async (sharedSig) => {
+        try {
+          const data = requestQuotas
+            ? await this.service.listEntities(sharedSig)
+            : await this.service.listEntities(sharedSig, { includeQuotas: false });
+          if (this.entitiesEpoch === capturedEpoch) {
+            this.entitiesCache.set(coalesceKey, {
+              data,
+              expiresAt: Date.now() + POSITIVE_CACHE_TTL_MS,
+            });
+            registerEntityDisplayNames(data);
+          }
+          return data;
+        } catch (error) {
+          const status = extractHttpStatus(error);
+          if (
+            this.entitiesEpoch === capturedEpoch &&
+            !sharedSig.aborted &&
+            (status === 403 || status === 400)
+          ) {
+            this.entitiesErrorCache.set(coalesceKey, {
+              error,
+              expiresAt: Date.now() + NEGATIVE_CACHE_TTL_MS,
+            });
+          }
+          throw error;
+        }
+      },
+    );
   }
 
   async getEntityDescriptor(
@@ -181,10 +183,15 @@ export class DataExchangeRepository implements IDataExchangeRepository {
       return cached.data;
     }
 
-    const data = await this.service.getEntityDescriptor(entityKey, signal);
-    this.descriptorCache.set(cacheKey, { data, expiresAt: Date.now() + POSITIVE_CACHE_TTL_MS });
-    registerEntityDisplayName(data);
-    return data;
+    const capturedEpoch = this.descriptorEpoch;
+    return coalesceInFlightRequest(this.descriptorInFlight, cacheKey, signal, async (sharedSig) => {
+      const data = await this.service.getEntityDescriptor(entityKey, sharedSig);
+      if (this.descriptorEpoch === capturedEpoch) {
+        this.descriptorCache.set(cacheKey, { data, expiresAt: Date.now() + POSITIVE_CACHE_TTL_MS });
+        registerEntityDisplayName(data);
+      }
+      return data;
+    });
   }
 
   async downloadTemplateFile(params: DownloadTemplateParams, signal?: AbortSignal): Promise<void> {
@@ -217,9 +224,8 @@ export class DataExchangeRepository implements IDataExchangeRepository {
   ): Promise<DataExchangeExecuteImportResponseDto> {
     const res = await this.service.executeImport(request, signal);
     // Invalidate descriptor and entities caches so updated quota and remaining slots refresh immediately
-    const contextKey = this.getContextKey();
-    this.entitiesCache.delete(contextKey);
-    this.entitiesErrorCache.delete(contextKey);
+    this.entitiesEpoch += 1;
+    this.clearContextEntityCache(this.getContextKey());
     this.clearCache(request.entityKey);
     if (request.sheetMappings && request.sheetMappings.length > 0) {
       for (const sm of request.sheetMappings) {

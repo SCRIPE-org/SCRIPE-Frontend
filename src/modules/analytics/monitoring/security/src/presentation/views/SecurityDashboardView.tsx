@@ -25,9 +25,12 @@ import type {
   SecurityAttentionSignal,
 } from "../../domain/entities/SecurityEntities";
 
-// Lazy-load report export dialog
-const ReportExportDialog = dynamic(
-  () => import("@core/ui/report-export-dialog").then((m) => ({ default: m.ReportExportDialog })),
+// Lazy-load monitoring export dialog
+const MonitoringExportDialog = dynamic(
+  () =>
+    import("@modules/monitoring/core").then((m) => ({
+      default: m.MonitoringExportDialog,
+    })),
   { ssr: false },
 );
 
@@ -141,8 +144,8 @@ export function SecurityDashboardView() {
         onOpenChange={(open) => !open && setSelectedEvent(null)}
       />
 
-      {/* Report Export Dialog */}
-      <ReportExportDialog
+      {/* Monitoring Export Dialog */}
+      <MonitoringExportDialog
         open={exportOpen}
         onClose={() => setExportOpen(false)}
         endpoint={vm.exportEndpoint}

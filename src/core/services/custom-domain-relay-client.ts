@@ -4,13 +4,46 @@ import { appLogger } from "@core/common/logger";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useSudoStore } from "@core/store/useSudoStore";
+import {
+  parseRetryAfterMs,
+  TransientSessionRefreshError,
+} from "@core/auth/auth-failure-classifier";
 
-/** Optional authentication & step-up sudo headers for custom-domain session relay calls. */
+const DEFAULT_RELAY_REFRESH_TIMEOUT_MS = 12_000;
+const DEFAULT_RELAY_REQUEST_TIMEOUT_MS = 15_000;
+const activeLogoutRelayPromises = new Set<Promise<void>>();
+
+/** Serializes login session establishment behind any in-flight `/api/auth/session/logout` fetch so old Set-Cookie clears cannot clobber new sessions. */
+async function waitForPendingRelayLogouts(signal?: AbortSignal): Promise<void> {
+  if (activeLogoutRelayPromises.size === 0) return;
+  const pending = Promise.allSettled(Array.from(activeLogoutRelayPromises));
+  if (!signal) {
+    await pending;
+    return;
+  }
+  if (signal.aborted) {
+    throw signal.reason ?? new DOMException("Aborted", "AbortError");
+  }
+  await new Promise<void>((resolve, reject) => {
+    const onAbort = () => reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+    signal.addEventListener("abort", onAbort, { once: true });
+    void pending.finally(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    });
+  });
+}
+
+/** Optional authentication, cancellation, & step-up sudo headers for custom-domain session relay calls. */
 export interface CustomDomainRelayOptions {
   /** Forward active in-memory Bearer token (`Authorization`) on authenticated relay requests. */
   includeAuth?: boolean;
   /** Optional step-up Sudo ticket (`X-Sudo-Token`) for sudo-gated mutations. */
   sudoToken?: string | null;
+  /** Optional external abort signal for bounding relay calls. */
+  signal?: AbortSignal;
+  /** Bounded execution deadline in milliseconds (defaults to 12s for refresh, 15s otherwise). */
+  timeoutMs?: number;
   /** Internal retry guard preventing infinite step-up Sudo loops. */
   _sudoRetry?: boolean;
 }
@@ -163,14 +196,67 @@ export async function postCustomDomainSessionRelay<T>(
     headers["X-Sudo-Token"] = effectiveSudo;
   }
 
-  const response = await fetch(relayEndpoint, {
-    method: "POST",
-    credentials: "same-origin",
-    headers,
-    body: JSON.stringify(body),
-  });
+  const timeoutMs =
+    options.timeoutMs ??
+    (relayEndpoint === "/api/auth/session/refresh"
+      ? DEFAULT_RELAY_REFRESH_TIMEOUT_MS
+      : DEFAULT_RELAY_REQUEST_TIMEOUT_MS);
+  if (relayEndpoint === "/api/auth/session/establish" && !AUTHENTICATED_ESTABLISH_MODES.has(mode)) {
+    await waitForPendingRelayLogouts(options.signal);
+  }
 
-  const text = await response.text();
+  const controller = new AbortController();
+  let didTimeout = false;
+  const externalSignal = options.signal;
+  const handleExternalAbort = () => controller.abort(externalSignal?.reason);
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort(externalSignal.reason);
+    } else {
+      externalSignal.addEventListener("abort", handleExternalAbort, { once: true });
+    }
+  }
+  const timeoutId = setTimeout(() => {
+    didTimeout = true;
+    controller.abort(new DOMException("Session relay request timed out", "AbortError"));
+  }, timeoutMs);
+  (timeoutId as { unref?: () => void }).unref?.();
+
+  const logoutRef: { settle?: () => void; promise?: Promise<void> } = {};
+  if (relayEndpoint === "/api/auth/session/logout") {
+    logoutRef.promise = new Promise<void>((resolve) => {
+      logoutRef.settle = resolve;
+    });
+    activeLogoutRelayPromises.add(logoutRef.promise);
+  }
+
+  let response: Response;
+  let text: string;
+  try {
+    response = await fetch(relayEndpoint, {
+      method: "POST",
+      credentials: "same-origin",
+      headers,
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    text = await response.text();
+  } catch (error) {
+    if (didTimeout || (externalSignal?.aborted && relayEndpoint === "/api/auth/session/refresh")) {
+      throw new TransientSessionRefreshError("Session relay request timed out", {
+        code: "ECONNABORTED",
+        cause: error,
+      });
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeoutId);
+    externalSignal?.removeEventListener("abort", handleExternalAbort);
+    if (logoutRef.promise) {
+      activeLogoutRelayPromises.delete(logoutRef.promise);
+      logoutRef.settle?.();
+    }
+  }
   let parsed: unknown = {};
   if (text) {
     try {
@@ -214,9 +300,21 @@ export async function postCustomDomainSessionRelay<T>(
     }
 
     appLogger.warn(`Session relay error on ${relayEndpoint}: ${message}`);
-    const err = new Error(message) as Error & { status?: number; details?: unknown };
+    const err = new Error(message) as Error & {
+      status?: number;
+      details?: unknown;
+      retryAfterMs?: number;
+    };
     err.status = response.status;
     err.details = parsed;
+    const retryAfterHeader = response.headers.get("retry-after");
+    const retryAfterMs = parseRetryAfterMs({
+      ...(retryAfterHeader ? { retryAfter: retryAfterHeader } : {}),
+      details: parsed,
+    });
+    if (retryAfterMs !== null) {
+      err.retryAfterMs = retryAfterMs;
+    }
     throw err;
   }
 

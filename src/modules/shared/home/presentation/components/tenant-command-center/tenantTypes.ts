@@ -29,16 +29,16 @@ export interface TenantKpiCardMetric {
 }
 
 export interface TenantKpiBranchesMetric {
-  current: number;
-  total: number;
-  percent: number;
+  current: number | null;
+  total: number | null;
+  percent: number | null;
   sub: string;
   trend: string;
 }
 
 export interface TenantKpiProductsMetric {
-  active: number;
-  total: number;
+  active: number | null;
+  total: number | null;
   sub: string;
   trend: string;
 }
@@ -79,7 +79,7 @@ export interface TenantQuotaItem {
   label: string;
   current: string;
   total: string;
-  percent: number;
+  percent: number | null;
   subLeft: string;
   subRight: string;
   color: "green" | "blue" | "violet" | "amber";

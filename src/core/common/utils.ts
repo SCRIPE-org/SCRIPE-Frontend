@@ -1,11 +1,45 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, unused-imports/no-unused-vars */
 import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
 import { format } from "date-fns";
 import type { HoverEffectType, HoverEffectIntensity } from "@core/providers/settings-provider";
 
+export const customTwMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      radius: ["nx-sm", "nx-control", "nx-md", "nx-lg"],
+      shadow: ["nx-glow", "nx-sm", "nx-popover", "nx-modal", "nx-bar-top", "nx-focus"],
+      ease: ["smooth-out", "nx-enter", "nx-exit"],
+      animate: ["accordion-down", "accordion-up", "caret-blink", "nx-dot"],
+    },
+    classGroups: {
+      z: [
+        {
+          z: [
+            "base",
+            "raised",
+            "header",
+            "sticky",
+            "blur",
+            "overlay",
+            "modal",
+            "dropdown",
+            "popover",
+            "sudo-overlay",
+            "sudo-modal",
+            "sudo-popover",
+            "toast",
+            "tooltip",
+          ],
+        },
+      ],
+      duration: [{ duration: ["nx-micro", "nx-standard", "nx-panel"] }],
+    },
+  },
+});
+
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+  return customTwMerge(clsx(inputs));
 }
 
 /**

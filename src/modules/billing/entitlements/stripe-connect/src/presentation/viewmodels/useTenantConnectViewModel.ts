@@ -15,6 +15,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import type { ConnectAccount } from "../../domain/entities/ConnectAccount";
 
 const QUERY_KEY = ["entitlements", "tenant-stripe-connect", "status"];
@@ -28,7 +29,10 @@ export function useTenantConnectViewModel() {
   const { connectRepository } = entitlementsContainer;
   const { success, error } = useEnhancedToast();
   const { t } = useI18n();
+  const tenantId = useCurrentTenantId();
   const queryClient = useQueryClient();
+  const statusQueryKey = useMemo(() => [...QUERY_KEY, tenantId] as const, [tenantId]);
+  const txnBaseQueryKey = useMemo(() => [...TXN_QUERY_KEY, tenantId] as const, [tenantId]);
 
   // ── Transaction filter state ──
   const [txnPage, setTxnPage] = useState(1);
@@ -48,14 +52,15 @@ export function useTenantConnectViewModel() {
 
   // ── Status query ────────────────────────────────────────────────────────
   const statusQuery = useQuery({
-    queryKey: QUERY_KEY,
+    queryKey: statusQueryKey,
     queryFn: async () => {
       try {
         return await connectRepository.getTenantStatus();
       } catch (err: unknown) {
         // If 404, it means the tenant hasn't onboarded yet, which is a normal state.
-        const axiosErr = err as { response?: { status?: number } };
-        if (axiosErr?.response?.status === 404) {
+        const apiErr = err as { status?: number; response?: { status?: number } };
+        const httpStatus = apiErr?.status ?? apiErr?.response?.status;
+        if (httpStatus === 404) {
           return null;
         }
         throw err;
@@ -70,7 +75,7 @@ export function useTenantConnectViewModel() {
   // ── Transactions query (auto-loads when fully onboarded) ──
   const transactionsQuery = useQuery({
     queryKey: [
-      ...TXN_QUERY_KEY,
+      ...txnBaseQueryKey,
       txnPage,
       txnPageSize,
       txnStatus,
@@ -134,7 +139,7 @@ export function useTenantConnectViewModel() {
   const onboardMutation = useMutation({
     mutationFn: () => connectRepository.tenantOnboard(),
     onSuccess: (result) => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: statusQueryKey });
       if (result.onboardingUrl) {
         window.open(result.onboardingUrl, "_blank", "noopener,noreferrer");
       }
@@ -183,8 +188,8 @@ export function useTenantConnectViewModel() {
   const syncMutation = useMutation({
     mutationFn: () => connectRepository.syncMyAccount(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEY });
-      queryClient.invalidateQueries({ queryKey: TXN_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: statusQueryKey });
+      queryClient.invalidateQueries({ queryKey: txnBaseQueryKey });
       success({
         title: t("entitlements.tenantConnect.syncSuccess"),
         description: t("entitlements.tenantConnect.syncSuccessDesc"),

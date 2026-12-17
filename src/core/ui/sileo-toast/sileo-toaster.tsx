@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Toaster as SileoBaseToaster } from "sileo";
-import { twMerge } from "tailwind-merge";
+import { cn } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
 import {
   LOCKED_DARK_SILEO_STYLES,
@@ -113,26 +113,26 @@ export function SileoToaster({
 
   const inheritedTitleStyle =
     lockedStyles?.title || rawOptionStyles?.title
-      ? twMerge(lockedStyles?.title, rawOptionStyles?.title)
+      ? cn(lockedStyles?.title, rawOptionStyles?.title)
       : undefined;
   const inheritedDescriptionStyle =
     lockedStyles?.description || rawOptionStyles?.description
-      ? twMerge(lockedStyles?.description, rawOptionStyles?.description)
+      ? cn(lockedStyles?.description, rawOptionStyles?.description)
       : undefined;
   const inheritedButtonStyle =
     rawOptionButton?.className || lockedStyles?.button || rawOptionStyles?.button
-      ? twMerge(lockedStyles?.button, rawOptionStyles?.button, rawOptionButton?.className)
+      ? cn(lockedStyles?.button, rawOptionStyles?.button, rawOptionButton?.className)
       : undefined;
   const inheritedBadgeStyle =
     lockedStyles?.badge || rawOptionStyles?.badge
-      ? twMerge(lockedStyles?.badge, rawOptionStyles?.badge)
+      ? cn(lockedStyles?.badge, rawOptionStyles?.badge)
       : undefined;
 
   const mergedStyles = {
-    title: twMerge(NEXUS_SILEO_STYLES.title, inheritedTitleStyle),
-    description: twMerge(NEXUS_SILEO_STYLES.description, inheritedDescriptionStyle),
-    button: twMerge(NEXUS_SILEO_STYLES.button, inheritedButtonStyle),
-    badge: twMerge(NEXUS_SILEO_STYLES.badge, inheritedBadgeStyle),
+    title: cn(NEXUS_SILEO_STYLES.title, inheritedTitleStyle),
+    description: cn(NEXUS_SILEO_STYLES.description, inheritedDescriptionStyle),
+    button: cn(NEXUS_SILEO_STYLES.button, inheritedButtonStyle),
+    badge: cn(NEXUS_SILEO_STYLES.badge, inheritedBadgeStyle),
   };
 
   React.useEffect(() => {

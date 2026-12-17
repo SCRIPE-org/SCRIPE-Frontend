@@ -8,7 +8,7 @@ describe("tenantOverviewMapper & Command Center Entry Points", () => {
     return key;
   };
 
-  it("1. Step 2 links to canonical location route /venue/sites and never to dead /branches", () => {
+  it("1. Step 2 links to canonical location route /venue/facilities?tab=sites and never to dead /branches", () => {
     const data = buildTenantOverviewLiveData({
       t: dummyT,
       details: null,
@@ -36,9 +36,9 @@ describe("tenantOverviewMapper & Command Center Entry Points", () => {
       summary: null,
     });
 
-    // branchesAndSites must not use subtenants count as branch count
+    // branchesAndSites must not use subtenants count as branch count and stays neutral until live capacity loads
     expect(dataWithSubtenants.kpis.branchesAndSites.current).not.toBe(12);
-    expect(dataWithSubtenants.kpis.branchesAndSites.current).toBe(0);
+    expect(dataWithSubtenants.kpis.branchesAndSites.current).toBeNull();
 
     // metaPills must not contain false subtenants-as-branches pill
     const branchPill = dataWithSubtenants.metaPills.find((p) => p.icon === "🏢");
@@ -69,7 +69,7 @@ describe("tenantOverviewMapper & Command Center Entry Points", () => {
     }
   });
 
-  it("5. TENANT_MOCK_DATA quick action qa-2 targets canonical /venue/sites, not /branches", () => {
+  it("5. TENANT_MOCK_DATA quick action qa-2 targets canonical /venue/facilities?tab=sites, not /branches", () => {
     const quickAction2 = TENANT_MOCK_DATA.quickActions.find((a) => a.id === "qa-2");
     expect(quickAction2).toBeDefined();
     expect(quickAction2?.href).toBe("/venue/facilities?tab=sites");

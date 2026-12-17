@@ -96,7 +96,7 @@ export function useWorkstationPreferencesViewModel() {
   const [numeralSystem, setNumeralSystemState] = useState<NumeralSystem>(readInitialNumeralSystem);
   const [reducedMotion, setReducedMotionState] = useState<boolean>(() =>
     typeof window !== "undefined"
-      ? document.documentElement.hasAttribute("data-reduced-motion")
+      ? document.documentElement.getAttribute("data-reduced-motion") === "true"
       : false,
   );
 

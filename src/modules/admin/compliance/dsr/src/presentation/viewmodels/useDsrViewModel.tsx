@@ -370,6 +370,7 @@ export function useDsrViewModel() {
       editFields: undefined,
 
       permissions: {
+        canView: hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DSR_VIEW),
         canCreate,
         canUpdate: false,
         canDelete: false,
@@ -385,6 +386,7 @@ export function useDsrViewModel() {
       canCreate,
       canReview,
       canCancel,
+      hasPermission,
       handleCancel,
       setSubmitOpen,
     ],

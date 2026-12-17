@@ -6,6 +6,7 @@ import * as LucideIcons from "lucide-react";
 import { buildSearchIndex, type SearchableItem } from "@core/navigation/search";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useI18n } from "@core/providers/i18n-provider";
+import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
 import { useWorkspace } from "@core/providers/workspace-provider";
 import {
   CommandDialog,
@@ -16,7 +17,7 @@ import {
   CommandList,
 } from "@core/ui/command";
 import { startRoutingProgress } from "@core/ui/routing-progress-bar";
-import { useRailStartPageToggle } from "./use-rail-start-page-toggle";
+import { useRailStartPageToggle } from "@core/navigation/presentation/hooks/useRailStartPageToggle";
 
 interface NexusSearchPaletteProps {
   open: boolean;
@@ -73,7 +74,7 @@ export function NexusSearchPalette({ open, onOpenChange }: NexusSearchPalettePro
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
+      if (isCommandSearchShortcut(e)) {
         e.preventDefault();
         onOpenChange(!open);
       }

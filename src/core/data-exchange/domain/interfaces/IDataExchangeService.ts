@@ -9,6 +9,7 @@ import type {
   DataExchangeExecuteImportResponseDto,
   DataExchangeExportRequestDto,
   DataExchangeInspectResponseDto,
+  DataExchangeListEntitiesOptions,
   DataExchangeSavedPresetDto,
   DataTransferJobDto,
   DownloadTemplateParams,
@@ -20,7 +21,10 @@ import type {
  */
 export interface IDataExchangeService {
   /** Lists all entities permitted for data exchange in the current tenant. */
-  listEntities(signal?: AbortSignal): Promise<DataExchangeEntitySummaryDto[]>;
+  listEntities(
+    signal?: AbortSignal,
+    options?: DataExchangeListEntitiesOptions,
+  ): Promise<DataExchangeEntitySummaryDto[]>;
 
   /** Retrieves dynamic columns, quota telemetry, permissions, and FLS restrictions for an entity. */
   getEntityDescriptor(

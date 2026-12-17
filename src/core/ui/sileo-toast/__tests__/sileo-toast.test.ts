@@ -546,4 +546,22 @@ describe("Sileo Toast System — Core Controller", () => {
       }),
     );
   });
+
+  it("routes styles through cn() so caller overrides deduplicate custom Nexus radius and focus-shadow tokens", () => {
+    toast.action({
+      title: "Merged Nexus overrides",
+      button: {
+        title: "Reset",
+        className: "rounded-md focus-visible:shadow-none",
+        onClick: vi.fn(),
+      },
+    });
+
+    const callArg = vi.mocked(sileo.action).mock.calls.at(-1)?.[0];
+    const buttonClasses = callArg?.styles?.button ?? "";
+    expect(buttonClasses).toContain("rounded-md");
+    expect(buttonClasses).not.toContain("rounded-nx-control");
+    expect(buttonClasses).toContain("focus-visible:shadow-none");
+    expect(buttonClasses).not.toContain("focus-visible:shadow-nx-focus");
+  });
 });

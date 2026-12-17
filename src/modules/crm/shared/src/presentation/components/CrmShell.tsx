@@ -151,7 +151,7 @@ export function CrmShell({ activeTab, onTabChange, children, className }: CrmShe
         </nav>
       </div>
 
-      <main className="space-y-3">{children}</main>
+      <div className="space-y-3">{children}</div>
     </div>
   );
 }

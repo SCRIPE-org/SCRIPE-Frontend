@@ -107,7 +107,10 @@ export function CatalogPricingOverviewView() {
           {
             id: "offerings",
             label: t("catalogPricing.overview.publishedOfferings"),
-            value: model.totalOfferingsCount,
+            value:
+              model.canViewCommercials && model.totalOfferingsCount !== null
+                ? model.totalOfferingsCount
+                : "—",
             icon: Package,
             tone: "info",
             href: model.canViewCommercials ? "/catalog-pricing/offerings" : undefined,
@@ -115,15 +118,28 @@ export function CatalogPricingOverviewView() {
           {
             id: "quotes",
             label: t("catalogPricing.overview.activeQuotes"),
-            value: model.totalQuotesCount,
-            icon: Calculator,
-            tone: "success",
-            href: model.canCalculateQuotes ? "/catalog-pricing/quotes" : undefined,
+            value:
+              model.canCalculateQuotes &&
+              !model.activeQuotesError &&
+              model.activeQuotesCount !== null
+                ? model.activeQuotesCount
+                : "—",
+            subtitle: model.activeQuotesError
+              ? `${t("catalogPricing.common.errorTitle")} — ${t("catalogPricing.common.retry")}`
+              : undefined,
+            icon: model.activeQuotesError ? AlertCircle : Calculator,
+            tone: model.activeQuotesError ? "warning" : "success",
+            isLoading: model.activeQuotesLoading,
+            onClick: model.activeQuotesError ? () => void model.refetchActiveQuotes() : undefined,
+            href:
+              model.canCalculateQuotes && !model.activeQuotesError
+                ? "/catalog-pricing/quotes"
+                : undefined,
           },
           {
             id: "taxes",
             label: t("catalogPricing.overview.taxCategories"),
-            value: model.taxCategories.length,
+            value: model.canViewCommercials ? model.taxCategories.length : "—",
             icon: Percent,
             tone: "neutral",
           },

@@ -93,6 +93,22 @@ export async function getAuthRepository(): Promise<
 }
 
 /**
+ * Resolves the full `IAuthRepository` lazily through `@modules/auth/di` so `@core/hooks`
+ * can invoke session logout/impersonation outside `<ServiceProvider>` without holding a
+ * static runtime import (`FE-039`).
+ */
+export async function resolveAuthBridgeRepository(): Promise<
+  import("@modules/auth/core/domain/interfaces/IAuthRepository").IAuthRepository | null
+> {
+  try {
+    const { authContainer } = await import("@modules/auth/di");
+    return authContainer?.authRepository ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Refreshes the active session access token lazily through `@modules/auth/di`,
  * clearing client tokens if refresh fails. Keeps business module DI containers
  * free of static cross-module imports (`FE-018`).

@@ -212,6 +212,8 @@ export interface TanStackCrudTableProps<TItem = any> {
   persistPreferences?: boolean;
   /** Optional href resolver enabling safe clickable-row navigation, Ctrl/Cmd+click, and middle-click open-in-new-tab. */
   getRowHref?: (item: TItem) => string | null | undefined;
+  /** Optional display label resolver used for accessible row selection checkbox labels. */
+  getItemDisplayName?: (item: TItem) => string;
   /** Optional filter controls rendered inline on desktop and inside a bottom sheet on mobile (`< md`). */
   toolbarFilters?: React.ReactNode;
   /** Optional active filter count displayed as a Signal-Lime badge on the mobile Filter trigger. */

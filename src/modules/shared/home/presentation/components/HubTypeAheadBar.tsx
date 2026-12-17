@@ -4,6 +4,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { ChevronRight, Search, X } from "lucide-react";
 import type { SearchableItem } from "@core/navigation/search";
 import { cn } from "@core/common/utils";
+import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
@@ -65,7 +66,7 @@ export function HubTypeAheadBar({
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
 
-      if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) {
+      if (isCommandSearchShortcut(e)) {
         e.preventDefault();
         if (visible) {
           onChange("");
