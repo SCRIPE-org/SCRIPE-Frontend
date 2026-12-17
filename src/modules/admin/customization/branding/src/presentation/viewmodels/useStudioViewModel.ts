@@ -355,7 +355,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
   );
 
   // â”€â”€â”€ Initialize draft from live settings (render-time state-based) â”€â”€â”€
-  const [prevBranding, setPrevBranding] = useState(branding);
+  const [prevBranding, setPrevBranding] = useState<typeof branding>(undefined);
   if (branding !== prevBranding) {
     setPrevBranding(branding);
     // Do not overwrite unsaved Studio edits or their base version on a background/reconnect refetch

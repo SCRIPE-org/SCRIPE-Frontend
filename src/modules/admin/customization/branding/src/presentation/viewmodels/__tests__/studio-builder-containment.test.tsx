@@ -349,4 +349,63 @@ describe("Customizer Studio Builder flush and unsolicited auto-PUT containment",
     expect(result.current.isDirty).toBe(false);
     expect(result.current.draft.primaryColor).toBe("#00BB99");
   });
+
+  it("initializes draft and draftBaseVersion from cached branding on mount so a later dirty refetch cannot silently overwrite newer branding", async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const cachedPropsV3 = {
+      companyName: "Cached Club",
+      primaryColor: "#123456",
+      loginBrandingJson: JSON.stringify({ layout: "centered", headline: "Cached Welcome" }),
+      draftBrandingJson: null,
+      dashboardThemeJson: null,
+      slotConfigJson: null,
+      settingsVersion: 3,
+      isSafeMode: false,
+    };
+    // Seed the query cache BEFORE mounting useStudioViewModel
+    queryClient.setQueryData(["studio-branding", "self"], cachedPropsV3);
+
+    const { result } = renderHook(() => useStudioViewModel(), {
+      wrapper: createQueryWrapper(queryClient),
+    });
+
+    // Draft MUST hydrate immediately from cached branding instead of staying at DEFAULT_DRAFT
+    await waitFor(() => {
+      expect(result.current.draft.companyName).toBe("Cached Club");
+      expect(result.current.draft.primaryColor).toBe("#123456");
+    });
+
+    // Edit draft locally while cached v3 is active
+    act(() => {
+      result.current.updateDraft("primaryColor", "#ABCDEF");
+    });
+    expect(result.current.isDirty).toBe(true);
+
+    // Background refetch delivers v4 while draft is dirty
+    const remotePropsV4 = {
+      ...cachedPropsV3,
+      companyName: "Remote V4 Club",
+      primaryColor: "#999999",
+      settingsVersion: 4,
+    };
+    mockCustomizationRepository.getMyBranding.mockResolvedValueOnce({
+      ...remotePropsV4,
+      toProps: () => remotePropsV4,
+    });
+    await act(async () => {
+      await queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
+    });
+    await waitFor(() => {
+      expect(mockCustomizationRepository.getMyBranding).toHaveBeenCalled();
+    });
+
+    // Publish MUST send pinned cached base version 3 (not newer background version 4)
+    mockCustomizationRepository.publishBranding.mockResolvedValueOnce(undefined);
+    await act(async () => {
+      result.current.publish();
+    });
+    await waitFor(() => {
+      expect(mockCustomizationRepository.publishBranding).toHaveBeenCalledWith(3);
+    });
+  });
 });
