@@ -71,13 +71,12 @@ export function readJwtTenantClaim(token: string | null | undefined): string | n
 /**
  * Resolves a stable home-tenant cache segment that does not rotate when `/auth/admin/principal`
  * refreshes re-encrypt `user.tenantId` with a fresh AES-GCM IV, while preserving drill-down
- * (`contextTenantId`) and genuine tenant-switch isolation.
+ * (`contextTenantId`), genuine tenant-switch isolation, and non-JWT `user.tenantId` callers.
  */
 export function resolveStableTenantScopeSegment(input: {
   contextTenantId: string | null;
   userTenantId: string | null;
   jwtToken?: string | null;
-  tenantCode?: string | null;
 }): string | null {
   if (input.contextTenantId) {
     return input.contextTenantId;
@@ -88,9 +87,6 @@ export function resolveStableTenantScopeSegment(input: {
   const jwtTenantId = readJwtTenantClaim(input.jwtToken);
   if (jwtTenantId) {
     return jwtTenantId;
-  }
-  if (typeof input.tenantCode === "string" && input.tenantCode.trim().length > 0) {
-    return input.tenantCode.trim().toLowerCase();
   }
   return input.userTenantId;
 }

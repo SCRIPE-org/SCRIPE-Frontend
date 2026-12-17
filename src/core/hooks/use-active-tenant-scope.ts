@@ -66,7 +66,7 @@ export function useActiveTenantIdSafe(): string | null {
 
 /**
  * Resolves a stable tenant cache-scope segment (`currentTenant?.id`, else immutable JWT
- * `tenantId` claim / `tenantCode`, else `user?.tenantId`) so periodic `/auth/admin/principal`
+ * `tenantId` claim, else `user?.tenantId`) so periodic `/auth/admin/principal`
  * ciphertext rotations never churn query keys or reset active CRUD dialogs.
  */
 export function useStableTenantScopeIdSafe(): string | null {
@@ -76,13 +76,6 @@ export function useStableTenantScopeIdSafe(): string | null {
       ? rawUserTenantId
       : rawUserTenantId && typeof rawUserTenantId === "object" && "user" in rawUserTenantId
         ? ((rawUserTenantId as { user?: { tenantId?: string | null } }).user?.tenantId ?? null)
-        : null;
-  const rawTenantCode: unknown = useAppStore((s) => s.tenantCode ?? null);
-  const tenantCode =
-    typeof rawTenantCode === "string"
-      ? rawTenantCode
-      : rawTenantCode && typeof rawTenantCode === "object" && "tenantCode" in rawTenantCode
-        ? ((rawTenantCode as { tenantCode?: string | null }).tenantCode ?? null)
         : null;
   const contextTenantId = resolveCurrentTenantIdSafe();
   const jwtToken = useSyncExternalStore(
@@ -94,7 +87,6 @@ export function useStableTenantScopeIdSafe(): string | null {
     contextTenantId,
     userTenantId,
     jwtToken,
-    tenantCode,
   });
 }
 
