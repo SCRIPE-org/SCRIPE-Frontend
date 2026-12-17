@@ -1,0 +1,164 @@
+SCRIPE — PROPRIETARY COMMERCIAL SOFTWARE LICENSE AGREEMENT
+ALL RIGHTS RESERVED — CLOSED-SOURCE & CONFIDENTIAL
+SPDX-License-Identifier: LicenseRef-SCRIPE-Proprietary
+
+Copyright (c) 2025-2026 SCRIPE. All Rights Reserved.
+
+================================================================================
+
+IMPORTANT NOTICE — READ CAREFULLY BEFORE ACCESSING, DOWNLOADING, OR USING
+
+This repository and all software, source code, object code, architecture,
+specifications, database schemas, APIs, design systems, documentation, media,
+and related materials contained herein (collectively, the "Software") are the
+proprietary, confidential, closed-source commercial intellectual property of
+SCRIPE and its licensors ("SCRIPE" or "Licensor").
+
+THIS SOFTWARE IS NOT OPEN SOURCE. No open-source license (including MIT,
+Apache, BSD, GPL, or any OSI-approved license) applies to any part of the
+Software unless expressly stated in a separate signed written instrument.
+
+By accessing, cloning, downloading, installing, compiling, viewing, or
+otherwise using the Software, you agree to be bound by the terms of this
+Proprietary Commercial Software License Agreement ("Agreement"). If you do not
+have valid written authorization from SCRIPE and do not agree to these terms,
+you must immediately cease all access and delete all copies in your possession.
+
+================================================================================
+
+1. NO IMPLIED LICENSE & AUTHORIZED ACCESS ONLY
+
+   1.1 Mere visibility of, technical access to, or cloning of this repository
+       grants ZERO rights or licenses—express, implied, by estoppel, or
+       otherwise—to use, copy, modify, execute, or distribute the Software.
+   1.2 Access to and use of the Software is strictly limited to:
+       a) Authorized SCRIPE employees, officers, and contractors acting within
+          the scope of a valid written employment or contractor agreement with
+          SCRIPE that includes confidentiality and IP assignment obligations; or
+       b) Commercial customers and authorized licensees operating strictly
+          within the scope of an active, separately executed Commercial Master
+          Services Agreement ("MSA"), Enterprise License Agreement ("ELA"), or
+          SaaS Subscription Agreement executed with SCRIPE ("Customer Agreement")
+          and subject to full payment of all applicable fees.
+   1.3 In the event of any conflict between this Agreement and a duly executed
+       written Customer Agreement, the terms of the signed Customer Agreement
+       shall govern solely with respect to that licensee's authorized scope.
+
+2. STRICT PROHIBITIONS & RESTRICTIONS
+
+   Except as expressly authorized in writing by SCRIPE or under a valid Customer
+   Agreement, you may NOT directly or indirectly, nor permit any third party to:
+
+   a) Copy, reproduce, fork, mirror, publish, upload, or make the Software or
+      any portion thereof available on any public or external repository,
+      package registry, file-sharing service, or distribution platform;
+   b) Modify, adapt, translate, merge, or create derivative works based upon
+      the Software or its architecture;
+   c) Distribute, sublicense, lease, rent, lend, sell, assign, pledge,
+      timeshare, or otherwise transfer the Software or any rights therein;
+   d) Use the Software to operate a service bureau, hosting provider, managed
+      service, or competing product, platform, or SaaS offering;
+   e) Reverse engineer, decompile, disassemble, decrypt, or otherwise attempt
+      to derive source code, algorithms, cryptographic keys, trade secrets, or
+      underlying data structures from any compiled or obfuscated artifacts,
+      except strictly to the extent non-waivable applicable law permits;
+   f) Remove, alter, obscure, or falsify any copyright, trademark, SPDX
+      header, or proprietary notice contained in the Software;
+   g) Scrape, crawl, ingest, index, train, fine-tune, distill, prompt-inject,
+      benchmark, or evaluate any artificial intelligence, machine learning,
+      foundation, or large language model (whether commercial, open-weight, or
+      internal) using the Software, its source code, documentation, or outputs;
+   h) Publish unauthorized performance benchmarks, security test results, or
+      architectural analyses derived from non-public portions of the Software;
+   i) Use the Software in violation of applicable laws, export controls, or
+      data-protection regulations.
+
+3. EXCLUSIVE INTELLECTUAL PROPERTY & TRADE SECRETS
+
+   The Software—including all source code, binaries, multi-tenant schemas, APIs,
+   UI/UX design systems, tokens, visual assets, documentation, workflows,
+   enhancements, bug fixes, and all patents, copyrights, trade secrets,
+   trademarks, service marks, and trade names associated therewith (including
+   "SCRIPE" and all SCRIPE logos)—is and shall remain the sole and exclusive
+   property of SCRIPE. No title or ownership rights are transferred hereunder.
+   All rights not expressly granted in writing are reserved by SCRIPE.
+
+4. CONFIDENTIALITY & NON-DISCLOSURE
+
+   The Software and all non-public technical, security, architectural, and
+   commercial information herein constitute confidential information and trade
+   secrets of SCRIPE ("Confidential Information"). You shall protect all
+   Confidential Information using at least the same degree of care you use to
+   protect your own highly confidential materials (and never less than
+   reasonable care), shall not disclose it to any unauthorized third party, and
+   shall notify SCRIPE immediately at security@scripe.org upon discovering any
+   unauthorized access, exposure, or disclosure—deleting any unauthorized
+   copies immediately upon request.
+
+5. CONTRIBUTIONS & FEEDBACK (IP ASSIGNMENT)
+
+   All commits, pull requests, patches, code, documentation, designs, bug
+   reports, suggestions, and feedback ("Contributions") submitted to this
+   repository by employees, contractors, or other authorized contributors are
+   works made for hire owned exclusively by SCRIPE under their governing
+   agreements, or—to the extent not a work made for hire—are hereby
+   irrevocably assigned to SCRIPE worldwide, in perpetuity, free of royalties
+   and all third-party encumbrances, with all moral rights waived to the
+   fullest extent permitted by law.
+
+6. THIRD-PARTY OPEN-SOURCE DEPENDENCIES
+
+   Third-party libraries, frameworks, packages, and tools referenced or
+   declared in dependency manifests (such as `package.json`, `pnpm-lock.yaml`,
+   `Directory.Packages.props`, `pubspec.yaml`, or container base images) are
+   NOT part of SCRIPE's proprietary source code and remain licensed strictly
+   under their own respective open-source or commercial licenses. Nothing in
+   this Agreement limits your rights or alters your obligations under those
+   separate third-party licenses.
+
+7. WARRANTY DISCLAIMER & LIMITATION OF LIABILITY
+
+   UNLESS OTHERWISE EXPRESSLY AGREED IN A SIGNED CUSTOMER AGREEMENT:
+   7.1 THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY
+       OF ANY KIND, EXPRESS, IMPLIED, OR STATUTORY, INCLUDING WITHOUT
+       LIMITATION ANY IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+       PARTICULAR PURPOSE, TITLE, ACCURACY, QUIET ENJOYMENT, OR
+       NON-INFRINGEMENT.
+   7.2 TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL
+       SCRIPE OR ITS AFFILIATES, OFFICERS, EMPLOYEES, OR LICENSORS BE LIABLE
+       FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, OR
+       PUNITIVE DAMAGES, OR FOR ANY LOSS OF PROFITS, REVENUE, DATA, BUSINESS
+       OPPORTUNITIES, OR GOODWILL, ARISING OUT OF OR IN CONNECTION WITH THIS
+       AGREEMENT OR THE SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
+       DAMAGES. SCRIPE'S TOTAL AGGREGATE LIABILITY UNDER THIS AGREEMENT SHALL
+       NOT EXCEED THE FEES ACTUALLY PAID TO SCRIPE BY YOU FOR THE APPLICABLE
+       SOFTWARE IN THE TWELVE (12) MONTHS IMMEDIATELY PRECEDING THE EVENT
+       GIVING RISE TO THE CLAIM (OR USD $100 IF NO FEES WERE PAID).
+
+8. TERMINATION, EXPORT COMPLIANCE & GENERAL PROVISIONS
+
+   8.1 Termination: This Agreement and any authorization to access the Software
+       terminate immediately and automatically without notice upon any breach
+       of its terms. Upon termination, you must immediately cease all use of the
+       Software and permanently destroy or return all copies in your possession
+       or control. Sections 2, 3, 4, 5, 6, 7, 8, and 9 survive termination.
+   8.2 Export Control: You represent that you are not subject to applicable
+       government sanctions or export restrictions and will not export or
+       re-export the Software in violation of applicable export control laws.
+   8.3 General: This Agreement constitutes the entire license terms governing
+       repository access absent a signed Customer Agreement. If any provision
+       is held unenforceable, the remaining provisions remain in full force. No
+       failure or delay in enforcing any right constitutes a waiver. You may not
+       assign or transfer any rights hereunder without SCRIPE's prior written
+       consent.
+
+9. COMMERCIAL LICENSING & LEGAL INQUIRIES
+
+   Website:    https://scripe.org
+   Legal:      legal@scripe.org
+   Security:   security@scripe.org
+   GitHub Org: https://github.com/SCRIPE-org
+
+================================================================================
+Copyright (c) 2025-2026 SCRIPE. All Rights Reserved.
+"SCRIPE" and associated marks are proprietary trademarks of SCRIPE.
