@@ -928,7 +928,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     });
 
     await waitFor(() => {
-      expect(result.current.settings.passwordMinLength).toBe(8);
+      expect(result.current.settings.rowVersion).toBe("v1");
     });
 
     // At v1, edit ONLY passwordMinLength (require2FA remains untouched)
@@ -1263,7 +1263,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     });
 
     await waitFor(() => {
-      expect(hookA.result.current.settings.passwordMinLength).toBe(8);
+      expect(hookA.result.current.settings.rowVersion).toBe("v1");
     });
 
     act(() => {
@@ -1322,7 +1322,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     });
 
     await waitFor(() => {
-      expect(hookB.result.current.settings.passwordMinLength).toBe(8);
+      expect(hookB.result.current.settings.rowVersion).toBe("v1");
     });
 
     act(() => {
@@ -1354,5 +1354,216 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     expect(hookB.result.current.securityConflict).toBeNull();
     expect(hookB.result.current.settings.passwordMinLength).toBe(16);
     hookB.unmount();
+  });
+
+  it("dispatches tenant-branding-refresh on recovery/verify/reload, checks mid-save policy edits on branding-only saves, keeps unverified warning after Cancel, preserves mid-save/verify reversions, releases empty pin, and binds Verify to its write epoch", async () => {
+    const dispatchSpy = vi.spyOn(window, "dispatchEvent");
+    const serverV1 = {
+      ...DEFAULT_TENANT_SETTINGS,
+      companyName: "Company A",
+      passwordMinLength: 8,
+      rowVersion: "v1",
+    };
+    const serverV2 = {
+      ...serverV1,
+      companyName: "Company B",
+      passwordMinLength: 16,
+      rowVersion: "v2",
+    };
+
+    // 1. Release pinned baseline when last edit is reverted before saving
+    mockTenantSettingsRepo.getMySettings
+      .mockReset()
+      .mockResolvedValueOnce({ kind: "ok", value: serverV1 })
+      .mockResolvedValue({ kind: "ok", value: serverV2 });
+    const clientPin = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const pinHook = renderHook(() => useTenantSettingsViewModel(), {
+      wrapper: createQueryWrapper(clientPin),
+    });
+    await waitFor(() => expect(pinHook.result.current.settings.rowVersion).toBe("v1"));
+    act(() => {
+      pinHook.result.current.updateField("companyName", "Company B");
+      pinHook.result.current.updateField("companyName", "Company A");
+    });
+    expect(pinHook.result.current.hasChanges).toBe(false);
+    act(() => {
+      clientPin.setQueryData(tenantSettingsKeys.my(), serverV2);
+    });
+    await waitFor(() => expect(pinHook.result.current.settings.companyName).toBe("Company B"));
+    act(() => {
+      pinHook.result.current.updateField("companyName", "Company A");
+    });
+    expect(pinHook.result.current.hasChanges).toBe(true);
+    expect(pinHook.result.current.settings.companyName).toBe("Company A");
+    pinHook.unmount();
+
+    // 2. Mid-save reversion back to A remains actionable (hasChanges=true) after PUT of B succeeds
+    let resolveSuccessPut: (v: { kind: "ok"; value: undefined }) => void = () => {};
+    mockTenantSettingsRepo.getMySettings
+      .mockReset()
+      .mockResolvedValueOnce({ kind: "ok", value: serverV1 })
+      .mockResolvedValue({
+        kind: "ok",
+        value: { ...serverV1, companyName: "Company B", rowVersion: "v2" },
+      });
+    mockTenantSettingsRepo.updateMySettings.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveSuccessPut = resolve;
+        }),
+    );
+    const clientRev = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const revHook = renderHook(() => useTenantSettingsViewModel(), {
+      wrapper: createQueryWrapper(clientRev),
+    });
+    await waitFor(() => expect(revHook.result.current.settings.rowVersion).toBe("v1"));
+    act(() => {
+      revHook.result.current.updateField("companyName", "Company B");
+    });
+    act(() => {
+      revHook.result.current.saveSettings();
+    });
+    await waitFor(() => expect(mockTenantSettingsRepo.updateMySettings).toHaveBeenCalledTimes(1));
+    act(() => {
+      revHook.result.current.updateField("companyName", "Company A");
+    });
+    await act(async () => {
+      resolveSuccessPut({ kind: "ok", value: undefined });
+    });
+    await waitFor(() => expect(revHook.result.current.isSaving).toBe(false));
+    expect(revHook.result.current.settings.companyName).toBe("Company A");
+    expect(revHook.result.current.hasChanges).toBe(true);
+    revHook.unmount();
+
+    // 3. Branding-only save + mid-save policy edit + remote policy change raises conflict & dispatches branding refresh on recovery
+    let rejectBrandingPut: (e: Error) => void = () => {};
+    mockTenantSettingsRepo.getMySettings
+      .mockReset()
+      .mockResolvedValueOnce({ kind: "ok", value: serverV1 })
+      .mockResolvedValueOnce({ kind: "ok", value: serverV2 })
+      .mockResolvedValue({ kind: "ok", value: serverV2 });
+    mockTenantSettingsRepo.updateMySettings.mockImplementationOnce(
+      () =>
+        new Promise((_res, rej) => {
+          rejectBrandingPut = rej;
+        }),
+    );
+    const clientBrand = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const brandHook = renderHook(() => useTenantSettingsViewModel(), {
+      wrapper: createQueryWrapper(clientBrand),
+    });
+    await waitFor(() => expect(brandHook.result.current.settings.rowVersion).toBe("v1"));
+    act(() => {
+      brandHook.result.current.updateField("companyName", "Company B");
+    });
+    act(() => {
+      brandHook.result.current.saveSettings();
+    });
+    await waitFor(() => expect(mockTenantSettingsRepo.updateMySettings).toHaveBeenCalledTimes(2));
+    // Add policy edit while branding-only PUT is in-flight
+    act(() => {
+      brandHook.result.current.updateField("passwordMinLength", 12);
+    });
+    dispatchSpy.mockClear();
+    await act(async () => {
+      rejectBrandingPut(new Error("Network error"));
+    });
+    await waitFor(() => expect(brandHook.result.current.securityConflict).not.toBeNull());
+    expect(brandHook.result.current.securityConflict?.divergedKeys).toContain("passwordMinLength");
+    expect(brandHook.result.current.securityConflict?.diffs[0]?.draftValue).toBe(12);
+    expect(
+      dispatchSpy.mock.calls.some(
+        ([ev]) => ev instanceof Event && ev.type === "tenant-branding-refresh",
+      ),
+    ).toBe(true);
+    brandHook.unmount();
+
+    // 4. Cancel during failed general PUT still surfaces unverifiedGeneralSave; stale Verify cannot clear a newer failed Save; Verify retains reversion 10 -> 8
+    let rejectCancelPut: (e: Error) => void = () => {};
+    let resolveStaleVerify: (v: { kind: "ok"; value: typeof serverV2 }) => void = () => {};
+    let resolveFreshVerify: (v: { kind: "ok"; value: typeof serverV2 }) => void = () => {};
+    mockTenantSettingsRepo.getMySettings
+      .mockReset()
+      .mockResolvedValueOnce({ kind: "ok", value: serverV1 })
+      .mockRejectedValueOnce(new Error("Recovery GET failed"))
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveStaleVerify = resolve;
+          }),
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveFreshVerify = resolve;
+          }),
+      )
+      .mockResolvedValue({ kind: "ok", value: serverV2 });
+    mockTenantSettingsRepo.updateMySettings.mockImplementationOnce(
+      () =>
+        new Promise((_res, rej) => {
+          rejectCancelPut = rej;
+        }),
+    );
+    const clientVerify = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const verifyHook = renderHook(() => useTenantSettingsViewModel(), {
+      wrapper: createQueryWrapper(clientVerify),
+    });
+    await waitFor(() => expect(verifyHook.result.current.settings.rowVersion).toBe("v1"));
+    act(() => {
+      verifyHook.result.current.updateField("companyName", "Company B");
+    });
+    act(() => {
+      verifyHook.result.current.saveSettings();
+    });
+    await waitFor(() => expect(mockTenantSettingsRepo.updateMySettings).toHaveBeenCalledTimes(3));
+    // Cancel while PUT is pending -> unverifiedGeneralSave MUST still appear when PUT + recovery GET fail
+    act(() => {
+      verifyHook.result.current.resetForm();
+    });
+    await act(async () => {
+      rejectCancelPut(new Error("Dropped"));
+    });
+    await waitFor(() => expect(verifyHook.result.current.unverifiedGeneralSave).toBe(true));
+
+    // Edit passwordMinLength 8 -> 10, start first Verify (stale), then supersede with second Verify while reverting 10 -> 8
+    act(() => {
+      verifyHook.result.current.updateField("passwordMinLength", 10);
+    });
+    let staleVerifyPromise!: Promise<boolean>;
+    let freshVerifyPromise!: Promise<boolean>;
+    act(() => {
+      staleVerifyPromise = verifyHook.result.current.verifyAndReconcileSettings();
+    });
+    act(() => {
+      freshVerifyPromise = verifyHook.result.current.verifyAndReconcileSettings();
+      // Revert 10 -> 8 while Verify is pending
+      verifyHook.result.current.updateField("passwordMinLength", 8);
+    });
+    // Superseded first Verify resolves first — MUST be ignored and keep unverifiedGeneralSave=true
+    let staleOk = true;
+    await act(async () => {
+      resolveStaleVerify({ kind: "ok", value: serverV2 });
+      staleOk = await staleVerifyPromise;
+    });
+    expect(staleOk).toBe(false);
+    expect(verifyHook.result.current.unverifiedGeneralSave).toBe(true);
+
+    // Active second Verify resolves -> clears warning, preserves reverted draft 8 vs server 16, and raises conflict
+    let freshOk = false;
+    await act(async () => {
+      resolveFreshVerify({ kind: "ok", value: serverV2 });
+      freshOk = await freshVerifyPromise;
+    });
+    expect(freshOk).toBe(true);
+    expect(verifyHook.result.current.unverifiedGeneralSave).toBe(false);
+    expect(verifyHook.result.current.settings.passwordMinLength).toBe(8);
+    expect(verifyHook.result.current.securityConflict?.diffs[0]).toMatchObject({
+      field: "passwordMinLength",
+      previousValue: 8,
+      serverValue: 16,
+      draftValue: 8,
+    });
+    verifyHook.unmount();
   });
 });

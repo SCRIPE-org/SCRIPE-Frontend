@@ -143,6 +143,24 @@ function reconcileSparseEditsAfterRecovery(params: {
   return next as Partial<TenantSettings>;
 }
 
+function notifyTenantBrandingRefresh(): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("tenant-branding-refresh"));
+  }
+}
+
+function pickCommittedSettingsPatch(
+  payload: Partial<TenantSettings> | null | undefined,
+): Partial<TenantSettings> {
+  if (!payload) return {};
+  const next: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(payload as Record<string, unknown>)) {
+    if (key === "rowVersion" || key === "settingsVersion") continue;
+    next[key] = value;
+  }
+  return next as Partial<TenantSettings>;
+}
+
 /**
  * ViewModel for the My Tenant Settings page
  * Handles fetching and updating tenant settings via repository
@@ -159,8 +177,12 @@ export function useTenantSettingsViewModel() {
     null,
   );
   const [unverifiedGeneralSave, setUnverifiedGeneralSave] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
   const draftGenerationRef = useRef(0);
   const draftEditsRef = useRef<Partial<TenantSettings>>({});
+  const uncertainWriteEpochRef = useRef(0);
+  const verifyRequestIdRef = useRef(0);
+  const isVerifyingRef = useRef(false);
 
   useEffect(() => {
     draftEditsRef.current = draftEdits;
@@ -241,13 +263,28 @@ export function useTenantSettingsViewModel() {
         queryClient.setQueryData(tenantSettingsKeys.my(), committedBaseline);
         queryClient.invalidateQueries({ queryKey: ["tenant-branding"] });
         queryClient.invalidateQueries({ queryKey: tenantSettingsKeys.my() });
+        notifyTenantBrandingRefresh();
 
         // Do not resurrect canceled edits if the user reset/canceled while requests were in-flight
         if (draftGenerationRef.current !== submitGeneration) {
           return;
         }
 
-        let nextSecurityEdits: Partial<TenantSettings> = unsavedSecurityValues;
+        const reconciledNow = reconcileSparseEditsAfterRecovery({
+          currentEdits: draftEditsRef.current,
+          generalSubmittedSnapshot: generalPayload,
+          generalCommitted,
+          committedBaseline,
+        });
+        const nextSecurityEdits: Partial<TenantSettings> = {};
+        for (const key of TENANT_SECURITY_POLICY_KEYS) {
+          const k = key as keyof TenantSettings;
+          if (Object.prototype.hasOwnProperty.call(reconciledNow, k)) {
+            (nextSecurityEdits as Record<string, unknown>)[key] = reconciledNow[k];
+          }
+        }
+
+        draftEditsRef.current = reconciledNow;
         setDraftEdits((currentEdits) => {
           if (draftGenerationRef.current !== submitGeneration) {
             return currentEdits;
@@ -258,23 +295,23 @@ export function useTenantSettingsViewModel() {
             generalCommitted,
             committedBaseline,
           });
-          const secEdits: Partial<TenantSettings> = {};
-          for (const key of TENANT_SECURITY_POLICY_KEYS) {
-            const k = key as keyof TenantSettings;
-            if (Object.prototype.hasOwnProperty.call(reconciled, k)) {
-              (secEdits as Record<string, unknown>)[key] = reconciled[k];
-            }
-          }
-          nextSecurityEdits = secEdits;
           draftEditsRef.current = reconciled;
           return reconciled;
         });
 
         setDraftBaseSettings((prev) =>
-          draftGenerationRef.current !== submitGeneration ? prev : committedBaseline,
+          draftGenerationRef.current !== submitGeneration
+            ? prev
+            : Object.keys(reconciledNow).length > 0
+              ? committedBaseline
+              : null,
         );
 
-        if (divergedKeys.length > 0 && draftGenerationRef.current === submitGeneration) {
+        if (
+          divergedKeys.length > 0 &&
+          Object.keys(nextSecurityEdits).length > 0 &&
+          draftGenerationRef.current === submitGeneration
+        ) {
           setSecurityConflict(
             buildSecurityConflictState(
               divergedKeys,
@@ -305,11 +342,15 @@ export function useTenantSettingsViewModel() {
           const verifyResult = await tenantSettingsRepository.getMySettings().catch(() => null);
           if (verifyResult?.kind === "ok") {
             const committedOnServer = didGeneralPayloadCommit(generalPayload, verifyResult.value);
-            const divergedKeys = securityPayload
-              ? getDivergedSecurityKeys(baselineSecuritySnapshot, verifyResult.value)
-              : [];
+            // Always check policy divergence even for branding-only saves in case a policy edit was added mid-flight.
+            const divergedKeys = getDivergedSecurityKeys(
+              baselineSecuritySnapshot,
+              verifyResult.value,
+            );
             applyServerBaselineAndReconcile(verifyResult.value, committedOnServer, divergedKeys);
-          } else if (draftGenerationRef.current === submitGeneration) {
+          } else {
+            // Keep the unverified-write warning independent of Cancel/draftGenerationRef so a newer draft cannot skip verification.
+            uncertainWriteEpochRef.current += 1;
             setUnverifiedGeneralSave(true);
           }
           throw generalError;
@@ -372,13 +413,13 @@ export function useTenantSettingsViewModel() {
       setSecurityConflict(null);
       queryClient.invalidateQueries({ queryKey: tenantSettingsKeys.my() });
       queryClient.invalidateQueries({ queryKey: ["tenant-branding"] });
+      notifyTenantBrandingRefresh();
 
       if (draftGenerationRef.current !== variables.submitGeneration) {
         return;
       }
 
-      let hasRemainingInFlightEdits = false;
-      setDraftEdits((currentEdits) => {
+      const computeRemainingAfterSuccess = (currentEdits: Partial<TenantSettings>) => {
         const remaining: Record<string, unknown> = {};
         const genSubmitted = (variables.generalPayload ?? {}) as Record<string, unknown>;
         const secSubmitted = (variables.unsavedSecurityValues ?? {}) as Record<string, unknown>;
@@ -397,12 +438,30 @@ export function useTenantSettingsViewModel() {
             remaining[key] = val;
           }
         }
-        hasRemainingInFlightEdits = Object.keys(remaining).length > 0;
-        draftEditsRef.current = remaining as Partial<TenantSettings>;
         return remaining as Partial<TenantSettings>;
+      };
+
+      const remainingNow = computeRemainingAfterSuccess(draftEditsRef.current);
+      const hasRemainingInFlightEdits = Object.keys(remainingNow).length > 0;
+      draftEditsRef.current = remainingNow;
+      setDraftEdits((currentEdits) => {
+        const next = computeRemainingAfterSuccess(currentEdits);
+        draftEditsRef.current = next;
+        return next;
       });
       if (!hasRemainingInFlightEdits) {
         setDraftBaseSettings(null);
+      } else {
+        // Advance only the committed fields on the pinned baseline so mid-save reversions
+        // back to the pre-save value remain dirty and actionable while keeping untouched policy baselines intact.
+        const committedPatch: Partial<TenantSettings> = {
+          ...pickCommittedSettingsPatch(variables.generalPayload),
+          ...pickCommittedSettingsPatch(variables.unsavedSecurityValues),
+        };
+        setDraftBaseSettings((prev) => ({
+          ...(prev ?? variables.preSubmitBaseline),
+          ...committedPatch,
+        }));
       }
     },
     onError: (error: Error) => {
@@ -414,31 +473,43 @@ export function useTenantSettingsViewModel() {
     },
   });
 
-  // Update field helper — refuses security-policy mutations without permission and
-  // retains explicit reversions back to pinned base while a save is still in-flight.
+  // Update field helper — refuses security-policy mutations without permission,
+  // retains explicit reversions while a save/verify is in-flight, and releases the pinned baseline when empty.
   const updateField = useCallback(
     <K extends keyof TenantSettings>(field: K, value: TenantSettings[K]) => {
       if (!canUpdateSecurityPolicy && TENANT_SECURITY_POLICY_KEYS.has(String(field))) {
         return;
       }
-      setDraftBaseSettings((prevBase) => prevBase ?? baselineSettings);
       const pinnedBase = draftBaseSettings ?? baselineSettings;
+      const isInFlight = saveMutation.isPending || isVerifyingRef.current;
       const computeNext = (prev: Partial<TenantSettings>): Partial<TenantSettings> => {
-        if (value === pinnedBase[field] && !saveMutation.isPending) {
+        if (value === pinnedBase[field] && !isInFlight) {
           const next = { ...prev };
           delete next[field];
           return next;
         }
         return { ...prev, [field]: value };
       };
-      draftEditsRef.current = computeNext(draftEditsRef.current);
+      const nextDraft = computeNext(draftEditsRef.current);
+      draftEditsRef.current = nextDraft;
       setDraftEdits((prev) => {
         const next = computeNext(prev);
         draftEditsRef.current = next;
         return next;
       });
+      if (Object.keys(nextDraft).length === 0 && !isInFlight && !securityConflict) {
+        setDraftBaseSettings(null);
+      } else {
+        setDraftBaseSettings((prevBase) => prevBase ?? baselineSettings);
+      }
     },
-    [canUpdateSecurityPolicy, baselineSettings, draftBaseSettings, saveMutation.isPending],
+    [
+      canUpdateSecurityPolicy,
+      baselineSettings,
+      draftBaseSettings,
+      saveMutation.isPending,
+      securityConflict,
+    ],
   );
 
   // Check if there are unsaved changes
@@ -534,89 +605,119 @@ export function useTenantSettingsViewModel() {
   ]);
 
   // Verify current server settings after an interrupted save whose verification read also failed.
-  // Routes any intervening policy change through the explicit conflict review workflow instead of silently rebasing.
+  // Bound to the active uncertain-write epoch and verify request sequence so stale Verify reads cannot clear newer warnings.
   const verifyAndReconcileSettings = useCallback(async (): Promise<boolean> => {
+    const requestId = ++verifyRequestIdRef.current;
+    const targetWriteEpoch = uncertainWriteEpochRef.current;
     const verifyGeneration = draftGenerationRef.current;
     const pinnedBaseline = comparisonBaseline;
     const pinnedPolicySnapshot = pickSecurityPolicySnapshot(pinnedBaseline);
-    const result = await tenantSettingsRepository.getMySettings().catch(() => null);
-    if (result?.kind !== "ok") {
-      return false;
-    }
-    const serverLatest = result.value;
-    queryClient.setQueryData(tenantSettingsKeys.my(), serverLatest);
-    queryClient.invalidateQueries({ queryKey: ["tenant-branding"] });
-    queryClient.invalidateQueries({ queryKey: tenantSettingsKeys.my() });
+    isVerifyingRef.current = true;
+    setIsVerifying(true);
+    try {
+      const result = await tenantSettingsRepository.getMySettings().catch(() => null);
+      if (result?.kind !== "ok") {
+        return false;
+      }
+      // Reject stale/superseded Verify reads if a newer uncertain write or newer verify/reload occurred in-flight.
+      if (
+        uncertainWriteEpochRef.current !== targetWriteEpoch ||
+        verifyRequestIdRef.current !== requestId
+      ) {
+        return false;
+      }
 
-    // Leave draft and conflict state untouched if Cancel or Reload changed the draft generation during the GET.
-    if (draftGenerationRef.current !== verifyGeneration) {
-      setUnverifiedGeneralSave(false);
-      return true;
-    }
+      const serverLatest = result.value;
+      queryClient.setQueryData(tenantSettingsKeys.my(), serverLatest);
+      queryClient.invalidateQueries({ queryKey: ["tenant-branding"] });
+      queryClient.invalidateQueries({ queryKey: tenantSettingsKeys.my() });
+      notifyTenantBrandingRefresh();
 
-    const serverRecord = serverLatest as unknown as Record<string, unknown>;
-    const computeRemaining = (edits: Partial<TenantSettings>) => {
-      const remainingEdits: Record<string, unknown> = {};
-      const remainingSecurityEdits: Partial<TenantSettings> = {};
-      for (const [k, v] of Object.entries(edits as Record<string, unknown>)) {
-        if (v !== serverRecord[k]) {
-          remainingEdits[k] = v;
-          if (TENANT_SECURITY_POLICY_KEYS.has(k)) {
-            (remainingSecurityEdits as Record<string, unknown>)[k] = v;
+      // Leave draft and conflict state untouched if Cancel or Reload changed the draft generation during the GET.
+      if (draftGenerationRef.current !== verifyGeneration) {
+        setUnverifiedGeneralSave(false);
+        return true;
+      }
+
+      const serverRecord = serverLatest as unknown as Record<string, unknown>;
+      const computeRemaining = (edits: Partial<TenantSettings>) => {
+        const remainingEdits: Record<string, unknown> = {};
+        const remainingSecurityEdits: Partial<TenantSettings> = {};
+        for (const [k, v] of Object.entries(edits as Record<string, unknown>)) {
+          if (v !== serverRecord[k]) {
+            remainingEdits[k] = v;
+            if (TENANT_SECURITY_POLICY_KEYS.has(k)) {
+              (remainingSecurityEdits as Record<string, unknown>)[k] = v;
+            }
           }
         }
-      }
-      return {
-        remainingEdits: remainingEdits as Partial<TenantSettings>,
-        remainingSecurityEdits,
-      };
-    };
-
-    const { remainingEdits: currentRemaining, remainingSecurityEdits } = computeRemaining(
-      draftEditsRef.current,
-    );
-    const divergedKeys = getDivergedSecurityKeys(pinnedPolicySnapshot, serverLatest);
-    const hasPendingSecurityEdits = Object.keys(remainingSecurityEdits).length > 0;
-
-    setDraftEdits((currentEdits) => {
-      if (draftGenerationRef.current !== verifyGeneration) {
-        return currentEdits;
-      }
-      const { remainingEdits } = computeRemaining(currentEdits);
-      draftEditsRef.current = remainingEdits;
-      return remainingEdits;
-    });
-    setDraftBaseSettings((prev) => {
-      if (draftGenerationRef.current !== verifyGeneration) {
-        return prev;
-      }
-      return Object.keys(currentRemaining).length > 0 ? serverLatest : null;
-    });
-    setUnverifiedGeneralSave(false);
-
-    if (divergedKeys.length > 0 && hasPendingSecurityEdits) {
-      setSecurityConflict(
-        buildSecurityConflictState(
-          divergedKeys,
-          pinnedPolicySnapshot,
-          serverLatest,
+        return {
+          remainingEdits: remainingEdits as Partial<TenantSettings>,
           remainingSecurityEdits,
-        ),
+        };
+      };
+
+      const { remainingEdits: currentRemaining, remainingSecurityEdits } = computeRemaining(
+        draftEditsRef.current,
       );
+      const divergedKeys = getDivergedSecurityKeys(pinnedPolicySnapshot, serverLatest);
+      const hasPendingSecurityEdits = Object.keys(remainingSecurityEdits).length > 0;
+
+      draftEditsRef.current = currentRemaining;
+      setDraftEdits((currentEdits) => {
+        if (draftGenerationRef.current !== verifyGeneration) {
+          return currentEdits;
+        }
+        const { remainingEdits } = computeRemaining(currentEdits);
+        draftEditsRef.current = remainingEdits;
+        return remainingEdits;
+      });
+      setDraftBaseSettings((prev) => {
+        if (draftGenerationRef.current !== verifyGeneration) {
+          return prev;
+        }
+        return Object.keys(currentRemaining).length > 0 ? serverLatest : null;
+      });
+      setUnverifiedGeneralSave(false);
+
+      if (divergedKeys.length > 0 && hasPendingSecurityEdits) {
+        setSecurityConflict(
+          buildSecurityConflictState(
+            divergedKeys,
+            pinnedPolicySnapshot,
+            serverLatest,
+            remainingSecurityEdits,
+          ),
+        );
+      }
+      return true;
+    } finally {
+      if (verifyRequestIdRef.current === requestId) {
+        isVerifyingRef.current = false;
+        setIsVerifying(false);
+      }
     }
-    return true;
   }, [comparisonBaseline, tenantSettingsRepository, queryClient]);
 
   // Fetch authoritative server settings before discarding edits and clearing unverified-save warning
   const reloadFromServer = useCallback(async (): Promise<boolean> => {
+    const requestId = ++verifyRequestIdRef.current;
+    const targetWriteEpoch = uncertainWriteEpochRef.current;
     draftGenerationRef.current += 1;
     const result = await tenantSettingsRepository.getMySettings().catch(() => null);
     if (result?.kind !== "ok") {
       return false;
     }
+    if (
+      uncertainWriteEpochRef.current !== targetWriteEpoch ||
+      verifyRequestIdRef.current !== requestId
+    ) {
+      return false;
+    }
     queryClient.setQueryData(tenantSettingsKeys.my(), result.value);
     queryClient.invalidateQueries({ queryKey: ["tenant-branding"] });
     queryClient.invalidateQueries({ queryKey: tenantSettingsKeys.my() });
+    notifyTenantBrandingRefresh();
     draftEditsRef.current = {};
     setDraftEdits({});
     setDraftBaseSettings(null);
@@ -720,6 +821,7 @@ export function useTenantSettingsViewModel() {
     // Actions
     saveSettings,
     isSaving: saveMutation.isPending,
+    isVerifying,
 
     // Translations
     t,

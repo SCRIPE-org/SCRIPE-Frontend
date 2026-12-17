@@ -128,6 +128,7 @@ export function TenantSettingsView() {
                 type="button"
                 variant="outline"
                 size="sm"
+                disabled={vm.isVerifying}
                 onClick={() => void vm.verifyAndReconcileSettings()}
               >
                 {vm.t("tenantSettings.verifyServerSettings")}
