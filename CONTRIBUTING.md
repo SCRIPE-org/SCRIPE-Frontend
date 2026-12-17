@@ -1,0 +1,74 @@
+# Contributing to SCRIPE-Frontend
+
+> **Proprietary Closed-Source Repository:** `SCRIPE-Frontend` is commercial, confidential software governed by [LICENSE](./LICENSE). Contributions are restricted to authorized SCRIPE engineers and contractors.
+
+---
+
+## 1. Prerequisites & Stack
+
+- **Node.js** >= 22 · **pnpm** >= 9
+- **Next.js 16.4.6** (App Router) · **React 19.3.1** · **TypeScript 5**
+- **Tailwind CSS 4.3.5** + Nexus Design Tokens
+- **TanStack Query v5** (server state) · **Zustand v5** (client state) · **Zod v4** (validation)
+- **Quality & Testing:** `oxlint` · `oxfmt` · `Vitest` · `Playwright`
+
+---
+
+## 2. Strict 5-Layer SOLID MVVM Architecture
+
+All product features live inside isolated domain sub-modules under `src/modules/<domain>/`:
+
+```text
+View (pure UI, <= 300 lines)
+  └── ViewModel (custom hook: TanStack Query + Zustand + mutations)
+        └── IRepository (domain contract + Zod entity mapping)
+              └── Service (domain data orchestration)
+                    └── IApiService (HTTP client)
+```
+
+### Mandatory Frontend Invariants
+
+- Never call `getModuleApiService` directly inside Views or Components.
+- Always compose UI using `@core/ui/*` primitives and `TanStackCrudTable` (never legacy `GenericTable` or raw `alert()`).
+- Scope TanStack Query cache keys with `useCurrentTenantId()`.
+- Maintain 100% **English + Arabic (RTL)** locale parity (`scripe validate-locales`, zero inline `isAr ?` ternaries).
+- Never use Tailwind v3 removed utilities or non-quarter-step opacity/spacing classes (`FE-037`).
+- Follow Domain-First Naming (`FE-034`) — zero `wave*`, `phase*`, `sprint*`, `task*`, `milestone*` filenames.
+
+---
+
+## 3. Branching & Micro-Commits
+
+1. Branch from `origin/development` using `<type>/<ISSUE-KEY>-<domain-slug>` (`feat/`, `fix/`, `security/`, `refactor/`, `perf/`, `docs/`, `chore/`).
+2. Never commit directly to `main` or `development`.
+3. Commit each small compiling + tested slice immediately with Conventional Commits (`feat(crm): ...`, `test(crm): ...`).
+
+---
+
+## 4. Local Setup & Verification Gates
+
+```bash
+# Install & start dev server
+pnpm install --frozen-lockfile
+pnpm dev
+
+# Verification gates (also runnable from monorepo root via `scripe`)
+pnpm run lint                 # oxlint
+pnpm exec oxfmt --check src/  # oxfmt formatting check
+pnpm run test                 # Vitest unit/component tests
+pnpm run build                # Next.js production build
+
+# From monorepo root:
+scripe build frontend
+scripe test frontend
+scripe validate-locales
+scripe arch-check --target frontend
+```
+
+---
+
+## 5. Security, Code of Conduct & IP Assignment
+
+- Report security vulnerabilities privately via [SECURITY.md](./SECURITY.md).
+- Adhere to [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md).
+- All contributions are exclusively owned by and assigned to SCRIPE under [LICENSE](./LICENSE).
