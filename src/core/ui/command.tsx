@@ -64,6 +64,10 @@ const CommandInput = React.forwardRef<
     <Search className="h-4 w-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
     <CommandPrimitive.Input
       ref={ref}
+      aria-label={
+        props["aria-label"] ??
+        (typeof props.placeholder === "string" ? props.placeholder : "Search")
+      }
       className={cn(
         "flex h-11 w-full rounded-nx-sm bg-transparent py-3 text-sm text-nx-ink outline-none placeholder:text-nx-ink-3 disabled:cursor-not-allowed disabled:text-nx-ink-3 disabled:placeholder:text-nx-ink-3",
         className,

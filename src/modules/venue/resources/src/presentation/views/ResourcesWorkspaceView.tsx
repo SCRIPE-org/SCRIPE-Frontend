@@ -17,6 +17,8 @@ import { useResourcesWorkspaceViewModel } from "../viewmodels/useResourcesWorksp
 import { ResourceCard } from "../components/ResourceCard";
 import { FirstTimeSetupWizard } from "../components/FirstTimeSetupWizard";
 
+const ALL_CATEGORIES_VALUE = "__all_categories__";
+
 /**
  * Documentation for module export
  */
@@ -28,13 +30,13 @@ export function ResourcesWorkspaceView() {
 
   const [setupWizardOpen, setSetupWizardOpen] = useState(false);
   const allCategoriesLabel = t("resources.filters.allCategories", { defaultValue: "All Spaces" });
-  const [selectedCategory, setSelectedCategory] = useState("__all_categories__");
+  const [selectedCategory, setSelectedCategory] = useState(ALL_CATEGORIES_VALUE);
   const [selectedStatus, setSelectedStatus] = useState<"all" | "active" | "setup-required">("all");
 
   const categories = useMemo(() => {
     const sports = Array.from(new Set(vm.allItems.map((i) => i.sportType))).filter(Boolean);
     return [
-      { value: "__all_categories__", label: allCategoriesLabel },
+      { value: ALL_CATEGORIES_VALUE, label: allCategoriesLabel },
       ...sports.map((sport) => ({ value: sport, label: sport })),
     ];
   }, [vm.allItems, allCategoriesLabel]);
@@ -43,7 +45,7 @@ export function ResourcesWorkspaceView() {
     return vm.items.filter((item) => {
       // Category filter
       if (
-        selectedCategory !== "__all_categories__" &&
+        selectedCategory !== ALL_CATEGORIES_VALUE &&
         item.sportType.toLowerCase() !== selectedCategory.toLowerCase()
       ) {
         return false;
@@ -250,7 +252,7 @@ export function ResourcesWorkspaceView() {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  onClick={() => setSelectedCategory("__all_categories__")}
+                  onClick={() => setSelectedCategory(ALL_CATEGORIES_VALUE)}
                   className="h-auto w-auto p-0 hover:bg-transparent hover:opacity-75"
                   aria-label={t("resources.filters.removeCategory", {
                     defaultValue: "Remove category filter",
@@ -323,7 +325,7 @@ export function ResourcesWorkspaceView() {
               size="sm"
               type="button"
               onClick={() => {
-                setSelectedCategory("all");
+                setSelectedCategory(ALL_CATEGORIES_VALUE);
                 setSelectedStatus("all");
                 vm.setSelectedFacilityId("");
                 vm.setSearchQuery("");
@@ -381,7 +383,7 @@ export function ResourcesWorkspaceView() {
             type="button"
             onClick={() => setSetupWizardOpen(true)}
             variant="outline"
-            className="border-nx-line bg-nx-raised group flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-all hover:border-primary/60 hover:bg-nx-accent-wash"
+            className="border-nx-line bg-nx-raised group flex h-auto min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center whitespace-normal transition-all hover:border-primary/60 hover:bg-nx-accent-wash"
           >
             <div className="mb-2.5 flex size-11 items-center justify-center rounded-full bg-nx-accent-wash text-nx-ink transition-transform group-hover:scale-110 dark:text-nx-accent">
               <Plus className="size-5" />

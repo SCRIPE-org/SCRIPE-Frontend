@@ -1,28 +1,14 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { z } from "zod";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Download,
-  GitBranch,
-  HelpCircle,
-  History,
-  Layers,
-  RotateCcw,
-  Save,
-  Table2,
-  Upload,
-  Workflow,
-  X,
-} from "lucide-react";
-import { Badge } from "@core/ui/badge";
+import { GitBranch, X } from "lucide-react";
 import { Button } from "@core/ui/button";
-import { Input } from "@core/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import { CrmSmartGuideModal, type CrmCustomFieldDefinition, type CrmWorkflowEntityType } from "@modules/crm/shared";
+import {
+  CrmSmartGuideModal,
+  type CrmCustomFieldDefinition,
+  type CrmWorkflowEntityType,
+} from "@modules/crm/shared";
 import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
 import type { StudioViewMode } from "../../viewmodels/usePipelineStudioViewModel";
 import {
@@ -32,23 +18,7 @@ import {
 } from "./CrmWorkflowCanvas2D";
 import type { StagePortId } from "./CrmWorkflowCanvasSubViews";
 import { CrmWorkflowInspectorPanel } from "./CrmWorkflowInspectorPanel";
-
-const importedWorkflowSchema = z.object({
-  stages: z
-    .array(z.object({ stageKey: z.string().min(1), labelEn: z.string().min(1) }).passthrough())
-    .min(2),
-  transitions: z
-    .array(
-      z
-        .object({
-          id: z.string().min(1),
-          fromStageKey: z.string().min(1),
-          toStageKey: z.string().min(1),
-        })
-        .passthrough(),
-    )
-    .default([]),
-});
+import { CrmWorkflowStudioHeader } from "./CrmWorkflowStudioHeader";
 
 /** Props for `CrmWorkflowFullscreenStudio`. */
 export interface CrmWorkflowFullscreenStudioProps {
@@ -113,7 +83,7 @@ export interface CrmWorkflowFullscreenStudioProps {
   onRedo?: () => void;
 }
 
-/** Standalone Full-Viewport 2D Workflow Studio rendered via React Portal above app chrome (<195 lines). */
+/** Standalone Full-Viewport 2D Workflow Studio rendered via React Portal above app chrome. */
 export function CrmWorkflowFullscreenStudio(props: CrmWorkflowFullscreenStudioProps) {
   const {
     t,
@@ -166,230 +136,108 @@ export function CrmWorkflowFullscreenStudio(props: CrmWorkflowFullscreenStudioPr
     onRedo,
   } = props;
   const [guideOpen, setGuideOpen] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const studioRef = useRef<HTMLDivElement>(null);
+  const onBackToListRef = useRef(onBackToList);
 
-  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    try {
-      const parsed = importedWorkflowSchema.safeParse(JSON.parse(await file.text()));
-      if (!parsed.success) {
-        setValidationBanner(t("crmWorkflows.pipelinesPage.importedJsonError"));
+  useEffect(() => {
+    onBackToListRef.current = onBackToList;
+  }, [onBackToList]);
+
+  useEffect(() => {
+    const previousActive =
+      typeof document !== "undefined" ? (document.activeElement as HTMLElement | null) : null;
+    const container = studioRef.current;
+    container?.focus();
+
+    const getFocusableElements = (): HTMLElement[] => {
+      if (!container) return [];
+      const selector =
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+      return Array.from(container.querySelectorAll<HTMLElement>(selector)).filter(
+        (el) => !el.hasAttribute("disabled") && el.getAttribute("aria-hidden") !== "true",
+      );
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const openNestedOverlay = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          '[role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]',
+        ),
+      ).some((el) => el !== container);
+
+      if (event.key === "Escape" && !event.defaultPrevented && !openNestedOverlay) {
+        event.preventDefault();
+        event.stopPropagation();
+        onBackToListRef.current();
         return;
       }
-      onImportWorkflowJson?.(
-        parsed.data.stages as unknown as CrmWorkflowStageNode[],
-        parsed.data.transitions as unknown as CrmWorkflowTransition[],
-      );
-      setValidationBanner(
-        `${t("crmWorkflows.pipelinesPage.importedJsonBanner")} (${parsed.data.stages.length} ${t("crmWorkflows.pipelinesPage.statusesCountSuffix")})`,
-      );
-    } catch {
-      setValidationBanner(t("crmWorkflows.pipelinesPage.importedJsonError"));
-    }
-  };
+
+      if (event.key === "Tab" && container && !openNestedOverlay) {
+        const focusables = getFocusableElements();
+        if (focusables.length === 0) {
+          event.preventDefault();
+          container.focus();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+
+        if (!active || !container.contains(active)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        } else if (event.shiftKey && (active === first || active === container)) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && active === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      if (previousActive && previousActive.isConnected) {
+        previousActive.focus();
+      }
+    };
+  }, []);
 
   const studioElement = (
     <div
+      ref={studioRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={(isAr ? selectedWorkflow?.nameAr : selectedWorkflow?.nameEn) || "Workflow Studio"}
+      tabIndex={-1}
       dir={isAr ? "rtl" : "ltr"}
-      className="fixed inset-0 z-[900] bg-nx-ground flex flex-col w-screen h-screen overflow-hidden"
+      className="fixed inset-0 z-[900] bg-nx-ground flex flex-col w-screen h-screen overflow-hidden outline-none"
       data-testid="crm-workflow-fullscreen-studio"
     >
-      <header className="h-12 px-2 border-b border-nx-line bg-nx-surface flex items-center justify-between gap-1 shrink-0">
-        <div className="flex items-center gap-1 shrink-0">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={onBackToList}
-            data-testid="studio-back-to-list-btn"
-            className="h-7 px-1.5 text-[10px] shrink-0"
-          >
-            <ArrowLeft className="w-3 h-3 me-0.5" />
-            {t("crmWorkflows.pipelinesPage.backToWorkflowsListBtn")}
-          </Button>
-          <div className="inline-flex items-center rounded-md border border-nx-line bg-nx-raised p-0.5 gap-0.5 shrink-0">
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => onSwitchEntity("deal")}
-              data-testid="workflow-switch-deals"
-              className={`h-6 px-1.5 text-[10px] ${activeEntity === "deal" ? "bg-nx-surface text-nx-ink border border-nx-line-hi font-semibold" : "text-nx-ink-2"}`}
-            >
-              {t("crmWorkflows.pipelinesPage.dealsPipelineSwitch")}
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => onSwitchEntity("lead")}
-              data-testid="workflow-switch-leads"
-              className={`h-6 px-1.5 text-[10px] ${activeEntity === "lead" ? "bg-nx-surface text-nx-ink border border-nx-line-hi font-semibold" : "text-nx-ink-2"}`}
-            >
-              {t("crmWorkflows.pipelinesPage.leadsPipelineSwitch")}
-            </Button>
-          </div>
-          <Select value={selectedWorkflowId} onValueChange={onSelectWorkflow}>
-            <SelectTrigger
-              className="h-7 min-w-[140px] max-w-[170px] w-auto text-[10px] bg-nx-raised border-nx-line shrink-0 px-1.5"
-              data-testid="studio-workflow-selector"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {workflows.map((wf) => (
-                <SelectItem key={wf.id} value={wf.id} className="text-xs">
-                  {isAr ? wf.nameAr : wf.nameEn}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Badge
-            variant="outline"
-            className="text-[10px] font-mono shrink-0 whitespace-nowrap px-1"
-            data-testid="studio-dynamic-stage-count"
-          >
-            {activeStages.length} {t("crmWorkflows.pipelinesPage.statStatusesLabel")}
-          </Badge>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="h-6 px-1.5 text-[10px] font-mono shrink-0"
-            onClick={() => {
-              onResetDraft();
-              setValidationBanner(
-                `${t("crmWorkflows.pipelinesPage.restoredVersionBanner")} (v${selectedWorkflow?.version ?? 4}.0)`,
-              );
-            }}
-            title={t("crmWorkflows.pipelinesPage.restoreVersionBtn")}
-            data-testid="studio-workflow-version-badge"
-          >
-            <History className="w-2.5 h-2.5 me-0.5 text-nx-accent" />v
-            {selectedWorkflow?.version ?? 4}.0
-          </Button>
-          {selectedWorkflow?.isActive && (
-            <Badge
-              variant="success"
-              className="text-[10px] hidden 2xl:inline-flex shrink-0 whitespace-nowrap"
-            >
-              <CheckCircle2 className="w-2.5 h-2.5 me-1" />
-              {t("crmWorkflows.pipelinesPage.activeInKanbanBadge")}
-            </Badge>
-          )}
-        </div>
-
-        <div className="inline-flex items-center rounded-md border border-nx-line bg-nx-raised p-0.5 gap-0.5 shrink-0">
-          {(
-            [
-              {
-                id: "diagram",
-                icon: Workflow,
-                labelKey: "crmWorkflows.pipelinesPage.viewModeDiagram",
-              },
-              {
-                id: "classic",
-                icon: Layers,
-                labelKey: "crmWorkflows.pipelinesPage.viewModeClassic",
-              },
-              { id: "text", icon: Table2, labelKey: "crmWorkflows.pipelinesPage.viewModeText" },
-            ] as const
-          ).map((m) => {
-            const Icon = m.icon;
-            return (
-              <Button
-                key={m.id}
-                size="sm"
-                variant="ghost"
-                onClick={() => setViewMode(m.id)}
-                data-testid={`workflow-mode-${m.id}`}
-                className={`h-6 px-1.5 text-[10px] ${viewMode === m.id ? "bg-nx-surface text-nx-ink border border-nx-line-hi font-semibold" : "text-nx-ink-2"}`}
-              >
-                <Icon className="w-3 h-3 me-0.5" />
-                {t(m.labelKey)}
-              </Button>
-            );
-          })}
-        </div>
-
-        <div className="flex items-center gap-1 shrink-0">
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-7 px-1.5 text-[10px] shrink-0"
-            onClick={() => setGuideOpen(true)}
-            data-testid="studio-smart-guide-btn"
-          >
-            <HelpCircle className="w-3 h-3 me-0.5 text-nx-accent" />
-            {t("crmWorkflows.pipelinesPage.guideBtn")}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-7 px-1.5 text-[10px] hidden xl:inline-flex shrink-0"
-            onClick={() => {
-              const payload = JSON.stringify(
-                { workflow: selectedWorkflow, stages: activeStages, transitions },
-                null,
-                2,
-              );
-              if (typeof navigator !== "undefined" && navigator.clipboard?.writeText)
-                void navigator.clipboard.writeText(payload).catch(() => undefined);
-              setValidationBanner(
-                `${t("crmWorkflows.pipelinesPage.exportedJsonBanner")} (v${selectedWorkflow?.version ?? 4}.0 • ${payload.length}B)`,
-              );
-            }}
-            data-testid="workflow-export-json-btn"
-          >
-            <Download className="w-3 h-3 me-0.5" />
-            {t("crmWorkflows.pipelinesPage.exportJsonBtn")}
-          </Button>
-          {canManagePipelines && (
-            <>
-              <Input
-                ref={fileInputRef}
-                type="file"
-                accept=".json,application/json"
-                onChange={handleImportFile}
-                className="hidden"
-                data-testid="workflow-import-json-input"
-              />
-              <Button
-                size="sm"
-                variant="outline"
-                className="h-7 px-1.5 text-[10px] hidden xl:inline-flex shrink-0"
-                onClick={() => fileInputRef.current?.click()}
-                data-testid="workflow-import-json-btn"
-              >
-                <Upload className="w-3 h-3 me-0.5" />
-                {t("crmWorkflows.pipelinesPage.importJsonBtn")}
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                className="h-7 px-1.5 text-[10px] shrink-0"
-                onClick={() => {
-                  onResetDraft();
-                  onBackToList();
-                }}
-                data-testid="studio-discard-close-btn"
-              >
-                <RotateCcw className="w-3 h-3 me-0.5" />
-                {t("crmWorkflows.pipelinesPage.discardCloseBtn")}
-              </Button>
-              <Button
-                size="sm"
-                className="h-7 px-2 text-[10px] shrink-0"
-                onClick={onSave}
-                disabled={!hasChanges}
-                data-testid="save-pipeline-config-btn"
-              >
-                <Save className="w-3 h-3 me-0.5" />
-                {t("crmWorkflows.pipelinesPage.updateWorkflowBtn")}
-              </Button>
-            </>
-          )}
-        </div>
-      </header>
+      <CrmWorkflowStudioHeader
+        t={t}
+        isAr={isAr}
+        canManagePipelines={canManagePipelines}
+        workflows={workflows}
+        selectedWorkflow={selectedWorkflow}
+        selectedWorkflowId={selectedWorkflowId}
+        activeEntity={activeEntity}
+        viewMode={viewMode}
+        setViewMode={setViewMode}
+        activeStages={activeStages}
+        transitions={transitions}
+        hasChanges={hasChanges}
+        setValidationBanner={setValidationBanner}
+        onSelectWorkflow={onSelectWorkflow}
+        onSwitchEntity={onSwitchEntity}
+        onBackToList={onBackToList}
+        onResetDraft={onResetDraft}
+        onSave={onSave}
+        onImportWorkflowJson={onImportWorkflowJson}
+        onOpenGuide={() => setGuideOpen(true)}
+      />
 
       {validationBanner && (
         <div className="px-4 py-2 bg-nx-raised border-b border-nx-line flex items-center justify-between text-xs text-nx-ink">

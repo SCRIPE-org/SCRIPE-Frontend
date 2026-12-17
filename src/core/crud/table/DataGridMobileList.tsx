@@ -22,6 +22,7 @@ export interface DataGridMobileListProps<TItem extends Record<string, any>> {
   onToggleOne: (rowId: string, checked: boolean) => void;
   onRowClick?: (item: TItem) => void;
   getRowHref?: (item: TItem) => string | null | undefined;
+  getItemDisplayName?: (item: TItem) => string;
   onNavigateRow?: (href: string, openInNewTab: boolean) => void;
   actions?: CrudAction<TItem>[];
   hasCustomActionRenderer: boolean;
@@ -82,6 +83,7 @@ export function DataGridMobileList<TItem extends Record<string, any>>({
   onToggleOne,
   onRowClick,
   getRowHref,
+  getItemDisplayName,
   onNavigateRow,
   actions,
   hasCustomActionRenderer,
@@ -223,8 +225,8 @@ export function DataGridMobileList<TItem extends Record<string, any>>({
                   <div className="pt-0.5">
                     <Checkbox
                       aria-label={t("table.selectRow", {
-                        id: rowId,
-                        defaultValue: `Select row ${rowId}`,
+                        id: getItemDisplayName?.(rowItem) || rowId,
+                        defaultValue: `Select row ${getItemDisplayName?.(rowItem) || rowId}`,
                       })}
                       checked={isCheckboxSelected}
                       onCheckedChange={(checked) => onToggleOne(rowId, Boolean(checked))}

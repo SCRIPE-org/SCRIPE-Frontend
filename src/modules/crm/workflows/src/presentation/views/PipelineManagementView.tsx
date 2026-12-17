@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, RotateCcw, ShieldAlert } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -37,6 +37,44 @@ export function PipelineManagementView({
   const [accessDialogWorkflowId, setAccessDialogWorkflowId] = useState<string | null>(null);
   const accessDialogWorkflow: CrmWorkflowDefinition | null =
     vm.workflows.find((w) => w.id === accessDialogWorkflowId) ?? null;
+  const pageContainerRef = useRef<HTMLDivElement | null>(null);
+  const pendingReturnWorkflowIdRef = useRef<string | null>(null);
+  const restoreDirectoryFocusRef = useRef(false);
+
+  const handleOpenStudioForWorkflow = (workflowId: string) => {
+    pendingReturnWorkflowIdRef.current = workflowId;
+    vm.openStudioForWorkflow(workflowId);
+  };
+
+  const handleBackToList = () => {
+    restoreDirectoryFocusRef.current = true;
+    vm.setIsStudioOpen(false);
+  };
+
+  const { isStudioOpen, isHydrating, selectedWorkflowId } = vm;
+
+  useEffect(() => {
+    if (isStudioOpen || isHydrating || !restoreDirectoryFocusRef.current) return;
+    restoreDirectoryFocusRef.current = false;
+    const targetWorkflowId = pendingReturnWorkflowIdRef.current ?? selectedWorkflowId;
+    pendingReturnWorkflowIdRef.current = null;
+    const container = pageContainerRef.current;
+    if (!container) return;
+
+    const targetTestId = targetWorkflowId ? `workflow-edit-studio-${targetWorkflowId}` : null;
+    const matchingTrigger = targetTestId
+      ? Array.from(container.querySelectorAll<HTMLElement>("[data-testid]")).find(
+          (element) => element.dataset.testid === targetTestId,
+        )
+      : undefined;
+    const fallbackTarget =
+      container.querySelector<HTMLElement>('[data-testid="create-workflow-btn"]') ??
+      container.querySelector<HTMLElement>('[data-testid="workflows-directory-search-input"]') ??
+      container.querySelector<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+      );
+    (matchingTrigger ?? fallbackTarget)?.focus();
+  }, [isStudioOpen, isHydrating, selectedWorkflowId]);
 
   const handleTabChange = (tab: CrmTabId) => {
     const route = CRM_TAB_ROUTES[tab];
@@ -73,7 +111,7 @@ export function PipelineManagementView({
   }
 
   return (
-    <div className="space-y-6 pb-8" data-testid="pipeline-management-page">
+    <div ref={pageContainerRef} className="space-y-6 pb-8" data-testid="pipeline-management-page">
       {vm.isConcurrencyConflict && (
         <Alert
           variant="destructive"
@@ -123,7 +161,7 @@ export function PipelineManagementView({
               vm.setNewWfEntityType(type);
               vm.setCreateWorkflowModalOpen(true);
             }}
-            onOpenStudioForWorkflow={vm.openStudioForWorkflow}
+            onOpenStudioForWorkflow={handleOpenStudioForWorkflow}
             onCloneWorkflow={vm.handleCloneWorkflow}
             onActivateWorkflow={vm.handleActivateWorkflow}
             onDeleteWorkflow={vm.handleDeleteWorkflow}
@@ -158,7 +196,7 @@ export function PipelineManagementView({
           openRuleCatalogSignal={vm.openRuleCatalogSignal}
           onSelectWorkflow={vm.openStudioForWorkflow}
           onSwitchEntity={vm.handleSwitchEntity}
-          onBackToList={() => vm.setIsStudioOpen(false)}
+          onBackToList={handleBackToList}
           onResetDraft={vm.handleResetDraft}
           onSave={vm.handleSave}
           onValidateRules={vm.handleValidateRules}
