@@ -7,6 +7,7 @@
  */
 import type { QueryClient } from "@tanstack/react-query";
 import * as BroadcastAuthModule from "@core/common/broadcast-auth";
+import { secureTokenService } from "@core/common/secure-token-service";
 import {
   registerContextTransitionCleanupCallback,
   registerSessionCleanupCallback,
@@ -31,6 +32,8 @@ export type ContextPurgeReason =
 export interface UnifiedContextPurgeOptions {
   /** Also invoke registered Zustand / preference storage cleanup callbacks (default `true`). */
   readonly clearStoresAndPreferences?: boolean;
+  /** Invoke registered in-memory context-transition store resets without sweeping user preferences. */
+  readonly clearTransitionStores?: boolean;
   /** Keep explicitly tagged `["public", ...]` pre-auth queries on in-session transitions. */
   readonly preservePublicQueries?: boolean;
 }
@@ -56,13 +59,110 @@ function resetNavigationStoreForSecurityTransition(): void {
 registerSessionCleanupCallback(resetNavigationStoreForSecurityTransition);
 registerContextTransitionCleanupCallback(resetNavigationStoreForSecurityTransition);
 
+const JWT_TENANT_CLAIM_KEYS = ["tenant_id", "tid", "tenantId"] as const;
+
+type RoleEntry = string | { roleId?: string; roleName?: string; roleCode?: string };
+
+interface StableHomeTenantIdentity {
+  readonly namespace: "jwt" | "code";
+  readonly value: string;
+}
+
 interface TrackedStoreSnapshot {
   isAuthenticated: boolean;
   actorKey: string | null;
-  homeTenantKey: string | null;
+  homeTenant: StableHomeTenantIdentity | null;
   permDigest: string;
+  permissions: ReadonlySet<string>;
+  roles: ReadonlySet<string>;
+  restrictedFields: ReadonlyMap<string, ReadonlySet<string>>;
   requireMfaEnrollment: boolean;
   mustChangePassword: boolean;
+}
+
+function decodeJwtPayloadSafe(token: string | null | undefined): Record<string, unknown> | null {
+  if (!token) return null;
+  const parts = token.split(".");
+  if (parts.length !== 3 || !parts[1]) return null;
+  try {
+    const normalized = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = normalized.padEnd(normalized.length + ((4 - (normalized.length % 4)) % 4), "=");
+    const json =
+      typeof atob === "function" ? atob(padded) : Buffer.from(padded, "base64").toString("utf8");
+    const parsed = JSON.parse(json);
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Resolves a tenant identity guaranteed not to rotate across `/auth/admin/principal` responses.
+ * Uses the immutable raw GUID claim from the active in-memory JWT when available, falling back
+ * to `tenantCode` rather than the randomized AES-GCM `user.tenantId` ciphertext.
+ */
+function resolveStableHomeTenant(
+  state: Partial<ReturnType<typeof useAppStore.getState>>,
+): StableHomeTenantIdentity | null {
+  const token =
+    typeof secureTokenService?.getAccessToken === "function"
+      ? secureTokenService.getAccessToken()
+      : null;
+  const claims = decodeJwtPayloadSafe(token);
+  if (claims) {
+    for (const key of JWT_TENANT_CLAIM_KEYS) {
+      const raw = claims[key];
+      if (typeof raw === "string" && raw.trim().length > 0) {
+        return { namespace: "jwt", value: raw.trim().toLowerCase() };
+      }
+    }
+    return { namespace: "jwt", value: "platform" };
+  }
+
+  if (typeof state.tenantCode === "string" && state.tenantCode.trim().length > 0) {
+    return { namespace: "code", value: state.tenantCode.trim().toLowerCase() };
+  }
+  return null;
+}
+
+function normalizeRoleIdentifier(role: RoleEntry): string {
+  return typeof role === "string" ? role : role.roleCode || role.roleId || role.roleName || "";
+}
+
+function buildRestrictedFieldMap(
+  restrictedFields: Record<string, readonly string[]> | null | undefined,
+): ReadonlyMap<string, ReadonlySet<string>> {
+  const map = new Map<string, ReadonlySet<string>>();
+  if (
+    !restrictedFields ||
+    typeof restrictedFields !== "object" ||
+    Array.isArray(restrictedFields)
+  ) {
+    return map;
+  }
+  for (const [resource, raw] of Object.entries(restrictedFields)) {
+    const arr = Array.isArray(raw) ? raw : raw instanceof Set ? Array.from(raw) : null;
+    if (arr) {
+      map.set(resource, new Set(arr.map(String)));
+    }
+  }
+  return map;
+}
+
+function isPermissionDowngrade(prev: TrackedStoreSnapshot, next: TrackedStoreSnapshot): boolean {
+  for (const perm of prev.permissions) {
+    if (!next.permissions.has(perm)) return true;
+  }
+  for (const role of prev.roles) {
+    if (!next.roles.has(role)) return true;
+  }
+  for (const [resource, nextFields] of next.restrictedFields) {
+    const prevFields = prev.restrictedFields.get(resource);
+    for (const field of nextFields) {
+      if (!prevFields?.has(field)) return true;
+    }
+  }
+  return false;
 }
 
 function resolveActorKey(
@@ -85,11 +185,16 @@ function captureSnapshot(
   state: ReturnType<typeof useAppStore.getState> | undefined,
 ): TrackedStoreSnapshot {
   const safe = state ?? ({} as Partial<ReturnType<typeof useAppStore.getState>>);
+  const perms = Array.isArray(safe.permissions) ? safe.permissions : [];
+  const roles = Array.isArray(safe.roles) ? safe.roles : [];
   return {
     isAuthenticated: Boolean(safe.isAuthenticated),
     actorKey: resolveActorKey(safe.user ?? null),
-    homeTenantKey: safe.user?.tenantId ?? safe.tenantCode ?? null,
-    permDigest: computePermissionFingerprint(safe.permissions, safe.roles, safe.restrictedFields),
+    homeTenant: resolveStableHomeTenant(safe),
+    permDigest: computePermissionFingerprint(perms, roles, safe.restrictedFields),
+    permissions: new Set(perms),
+    roles: new Set(roles.map(normalizeRoleIdentifier).filter(Boolean)),
+    restrictedFields: buildRestrictedFieldMap(safe.restrictedFields),
     requireMfaEnrollment: Boolean(safe.requireMfaEnrollment),
     mustChangePassword: Boolean(safe.mustChangePassword),
   };
@@ -121,15 +226,17 @@ export function performUnifiedContextPurge(
     queryClient.getMutationCache().clear();
   }
 
-  const shouldClearStores = options.clearStoresAndPreferences !== false;
-  if (shouldClearStores && activePurgeDepth === 0) {
+  const shouldClearStoresAndPrefs = options.clearStoresAndPreferences !== false;
+  const shouldClearTransitionStores =
+    shouldClearStoresAndPrefs || options.clearTransitionStores === true;
+  if (shouldClearTransitionStores && activePurgeDepth === 0) {
     activePurgeDepth += 1;
     try {
-      runContextTransitionCleanupCallbacks();
+      runContextTransitionCleanupCallbacks({ sweepPreferences: shouldClearStoresAndPrefs });
     } finally {
       activePurgeDepth -= 1;
     }
-  } else if (shouldClearStores) {
+  } else if (shouldClearStoresAndPrefs) {
     sweepScopedPreferenceStorage();
   }
 
@@ -206,9 +313,10 @@ export function ensureContextCacheIsolation(queryClient: QueryClient): () => voi
           }
 
           if (
-            prev.homeTenantKey &&
-            nextSnapshot.homeTenantKey &&
-            prev.homeTenantKey !== nextSnapshot.homeTenantKey
+            prev.homeTenant &&
+            nextSnapshot.homeTenant &&
+            prev.homeTenant.namespace === nextSnapshot.homeTenant.namespace &&
+            prev.homeTenant.value !== nextSnapshot.homeTenant.value
           ) {
             performUnifiedContextPurge(queryClient, "tenant-switch", {
               clearStoresAndPreferences: true,
@@ -218,11 +326,15 @@ export function ensureContextCacheIsolation(queryClient: QueryClient): () => voi
           }
 
           if (prev.isAuthenticated && prev.permDigest !== nextSnapshot.permDigest) {
+            const downgraded = isPermissionDowngrade(prev, nextSnapshot);
             performUnifiedContextPurge(queryClient, "permission-change", {
               clearStoresAndPreferences: false,
+              clearTransitionStores: downgraded,
               preservePublicQueries: true,
             });
-            resetNavigationStoreForSecurityTransition();
+            if (!downgraded) {
+              resetNavigationStoreForSecurityTransition();
+            }
             return;
           }
 

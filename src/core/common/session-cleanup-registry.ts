@@ -63,8 +63,12 @@ export function registerContextTransitionCleanupCallback(callback: () => void): 
 
 /**
  * Executes all registered context-transition store/cache cleanup callbacks safely.
+ * Pass `{ sweepPreferences: false }` on role downgrades to reset in-memory module stores
+ * without discarding user preference storage.
  */
-export function runContextTransitionCleanupCallbacks(): void {
+export function runContextTransitionCleanupCallbacks(
+  options: { readonly sweepPreferences?: boolean } = {},
+): void {
   for (const callback of contextTransitionCleanupCallbacks) {
     try {
       callback();
@@ -72,7 +76,9 @@ export function runContextTransitionCleanupCallbacks(): void {
       // Never allow an individual cleanup error to block security context switching
     }
   }
-  sweepScopedPreferenceStorage();
+  if (options.sweepPreferences !== false) {
+    sweepScopedPreferenceStorage();
+  }
 }
 
 /**

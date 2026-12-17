@@ -1,13 +1,31 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { getContextCacheEpoch, performUnifiedContextPurge } from "@core/cache";
+import {
+  ensureContextCacheIsolation,
+  getContextCacheEpoch,
+  performUnifiedContextPurge,
+} from "@core/cache";
+import { secureTokenService } from "@core/common/secure-token-service";
 import { CONTEXT_PREFERENCE_STORAGE_KEYS, STORAGE_KEYS } from "@core/config/storage-keys";
 import { useAppStore } from "@core/store/useAppStore";
 import { useCurrencyPreference } from "@core/store/useCurrencyPreference";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useDashboardBuilderStore } from "@/modules/analytics/monitoring/dashboard/src/presentation/viewmodels/useDashboardBuilderStore";
 import { useDashboardThemeStore } from "@/modules/analytics/monitoring/dashboard/src/presentation/hooks/useDashboardThemeStore";
+import { useCrmWorkflowsStore } from "@modules/crm/workflows/src/presentation/stores/useCrmWorkflowsStore";
 import { User } from "@modules/auth/core/domain/entities/User";
+
+function makeJwtWithTenant(tenantId?: string | null): string {
+  const header = btoa(JSON.stringify({ alg: "HS256", typ: "JWT" }))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
+  const payload = btoa(JSON.stringify(tenantId ? { sub: "u-1", tenantId } : { sub: "u-1" }))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
+  return `${header}.${payload}.sig`;
+}
 
 function createStorageShim(): Storage {
   const map = new Map<string, string>();
@@ -130,5 +148,99 @@ describe("SEC-FE-05 unified context purge, Zustand store reset & F-SEC-006 stora
     useAppStore.getState().logout();
     expect(logoutEvents).toHaveLength(1);
     window.removeEventListener("scripe:auth-logout", onLogout);
+  });
+
+  it("ignores rotating encrypted user.tenantId ciphertexts on same-tenant refresh while purging real tenant switches", () => {
+    const queryClient = new QueryClient();
+    const tenantGuidA = "11111111-1111-1111-1111-111111111111";
+    const tenantGuidB = "22222222-2222-2222-2222-222222222222";
+    secureTokenService.setAccessToken(makeJwtWithTenant(tenantGuidA));
+    useAppStore.setState({
+      tenantCode: "AHLY",
+      user: new User({
+        id: "enc-user-1",
+        username: "alice",
+        firstName: "Alice",
+        lastName: "Admin",
+        phoneNumber: "+1000000000",
+        adminTypeName: "Admin",
+        tenantId: "enc-tenant-ciphertext-v1",
+      }),
+    });
+
+    const cleanup = ensureContextCacheIsolation(queryClient);
+    try {
+      queryClient.setQueryData(["crm", "leads", "t:a"], { items: ["keep"] });
+      window.localStorage.setItem("scr_pref_layout", "compact");
+      const epochBefore = getContextCacheEpoch();
+
+      // Periodic /auth/admin/principal refresh rotates AES-GCM ciphertext for the SAME tenant
+      useAppStore.setState({
+        user: new User({
+          id: "enc-user-2",
+          username: "alice",
+          firstName: "Alice",
+          lastName: "Admin",
+          phoneNumber: "+1000000000",
+          adminTypeName: "Admin",
+          tenantId: "enc-tenant-ciphertext-v2",
+        }),
+      });
+
+      expect(getContextCacheEpoch()).toBe(epochBefore);
+      expect(queryClient.getQueryData(["crm", "leads", "t:a"])).toEqual({ items: ["keep"] });
+      expect(window.localStorage.getItem("scr_pref_layout")).toBe("compact");
+
+      // Genuine tenant change reflected in the new JWT triggers a full tenant-switch purge
+      secureTokenService.setAccessToken(makeJwtWithTenant(tenantGuidB));
+      useAppStore.setState({
+        tenantCode: "ZAMALEK",
+        user: new User({
+          id: "enc-user-3",
+          username: "alice",
+          firstName: "Alice",
+          lastName: "Admin",
+          phoneNumber: "+1000000000",
+          adminTypeName: "Admin",
+          tenantId: "enc-tenant-ciphertext-b",
+        }),
+      });
+
+      expect(getContextCacheEpoch()).toBeGreaterThan(epochBefore);
+      expect(queryClient.getQueryData(["crm", "leads", "t:a"])).toBeUndefined();
+      expect(window.localStorage.getItem("scr_pref_layout")).toBeNull();
+    } finally {
+      cleanup();
+      secureTokenService.clearTokens();
+    }
+  });
+
+  it("resets registered transition stores (e.g., CRM workflows) on role downgrade while keeping user preferences", () => {
+    const queryClient = new QueryClient();
+    secureTokenService.clearTokens();
+    const cleanup = ensureContextCacheIsolation(queryClient);
+    try {
+      useCrmWorkflowsStore.setState({ activeDealWorkflowId: "wf-hydrated-tenant-custom" });
+      window.localStorage.setItem("scr_pref_density", "compact");
+
+      // Additive permission refresh (not a downgrade) keeps both workflow definitions and preferences
+      useAppStore.setState({
+        permissions: ["System.Audit.Read", "CRM.Deals.Export", "CRM.Deals.Write"],
+      });
+      expect(useCrmWorkflowsStore.getState().activeDealWorkflowId).toBe(
+        "wf-hydrated-tenant-custom",
+      );
+      expect(window.localStorage.getItem("scr_pref_density")).toBe("compact");
+
+      // Role / permission downgrade runs transition store resets WITHOUT sweeping preferences
+      useAppStore.setState({
+        permissions: ["System.Audit.Read"],
+      });
+      expect(useCrmWorkflowsStore.getState().activeDealWorkflowId).toBe("wf-deal-default");
+      expect(window.localStorage.getItem("scr_pref_density")).toBe("compact");
+    } finally {
+      cleanup();
+      useCrmWorkflowsStore.getState().resetWorkflows();
+    }
   });
 });
