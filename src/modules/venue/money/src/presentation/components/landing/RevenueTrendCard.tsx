@@ -3,7 +3,8 @@
 import { BarChart3 } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { Skeleton } from "@core/ui/skeleton";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { MoneyTrendBucket } from "../../../domain/entities/Money";
 import { formatMoney, formatTrendBucketLabel } from "./moneyLandingFormatters";
@@ -54,9 +55,9 @@ export function RevenueTrendCard({ trendBuckets, loading, error, onRetry }: Reve
       </CardHeader>
       <CardContent className="p-5">
         {loading ? (
-          <div className="flex h-48 items-center justify-center">
-            <LoadingSpinner showText={false} />
-          </div>
+          <LoadingRegion loading={true}>
+            <Skeleton shape="block" className="h-48 w-full" />
+          </LoadingRegion>
         ) : error ? (
           <div className="flex h-48 flex-col items-center justify-center gap-2 text-xs text-nx-ink-3">
             <p>{error}</p>

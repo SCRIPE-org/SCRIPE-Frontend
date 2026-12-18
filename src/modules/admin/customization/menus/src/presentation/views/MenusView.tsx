@@ -22,7 +22,9 @@ import { Badge } from "@core/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { ScrollArea, ScrollBar } from "@core/ui/scroll-area";
 import { PageHeader } from "@core/ui/page-header";
+import { LoadingRegion } from "@core/ui/loading-region";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { TableSkeleton } from "@core/ui/skeleton-composites";
 import { EmptyState } from "@core/ui/empty-state";
 import { ErrorMessage } from "@core/ui/error-message";
 import { SectionState } from "@core/ui/section-state";
@@ -252,7 +254,9 @@ export function MenusView() {
 
       {/* ── Menu Tree ──────────────────────────────────────────────────── */}
       {vm.isLoading ? (
-        <LoadingSpinner showText={false} />
+        <LoadingRegion loading={true}>
+          <TableSkeleton rows={6} columns={4} />
+        </LoadingRegion>
       ) : vm.isError ? (
         <ErrorMessage message={vm.error?.message || t("common.error")} onRetry={vm.refetch} />
       ) : vm.menuTree.length === 0 ? (

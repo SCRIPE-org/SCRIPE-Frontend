@@ -6,7 +6,8 @@ import { resolveIntlLocale } from "@core/common/utils";
 import { CellDate, CellNumeric, CellStatusDot } from "@core/crud/cells";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { TableSkeleton } from "@core/ui/skeleton-composites";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { MoneyPayment } from "../../../domain/entities/Money";
@@ -55,9 +56,9 @@ export function RecentPaymentsCard({
         </CardHeader>
         <CardContent className="p-0">
           {loading ? (
-            <div className="flex h-36 items-center justify-center">
-              <LoadingSpinner showText={false} />
-            </div>
+            <LoadingRegion loading={true} className="p-4">
+              <TableSkeleton rows={3} columns={3} />
+            </LoadingRegion>
           ) : error ? (
             <div className="p-6 text-center text-xs text-nx-ink-3">{error}</div>
           ) : payments.length === 0 ? (

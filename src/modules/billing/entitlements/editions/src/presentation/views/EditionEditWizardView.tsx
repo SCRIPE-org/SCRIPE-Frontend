@@ -7,7 +7,8 @@
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import { EmptyState } from "@core/ui/empty-state";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { FormSkeleton } from "@core/ui/skeleton-composites";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import {
   ChevronRight,
@@ -52,9 +53,9 @@ export function EditionEditWizardView({ editionId }: EditionEditWizardViewProps)
 
   if (vm.isLoading) {
     return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <LoadingSpinner />
-      </div>
+      <LoadingRegion loading={true}>
+        <FormSkeleton fields={4} columns={2} />
+      </LoadingRegion>
     );
   }
 

@@ -5,7 +5,8 @@ import { ArrowRight, Building2, Check, LogOut, RefreshCw, Search, ShieldAlert } 
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Badge } from "@core/ui/badge";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { Skeleton } from "@core/ui/skeleton";
 import { useI18n } from "@core/providers/i18n-provider";
 import { cn } from "@core/common/utils";
 import {
@@ -80,14 +81,31 @@ export function TenantContextSwitcherList({
     return (
       <div
         dir={direction}
-        data-testid="tenant-switcher-loading"
-        className={cn(
-          "flex flex-col items-center justify-center gap-3 rounded-nx-md border border-nx-line bg-nx-raised px-4 py-8 text-center",
-          className,
-        )}
+        className={cn("rounded-nx-md border border-nx-line bg-nx-surface p-3", className)}
       >
-        <LoadingSpinner size="sm" />
-        <p className="text-xs font-medium text-nx-ink-2">{t("contextGates.switcher.loading")}</p>
+        <LoadingRegion
+          loading={true}
+          label={t("contextGates.switcher.loading")}
+          testId="tenant-switcher-loading"
+          className="space-y-2"
+        >
+          <Skeleton shape="control" className="h-9 w-full" />
+          {[0, 1, 2].map((index) => (
+            <div
+              key={index}
+              className="flex items-center justify-between gap-3 rounded-nx-md border border-nx-line bg-nx-raised px-3.5 py-2.5"
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <Skeleton shape="block" className="h-9 w-9 shrink-0 rounded-nx-control" />
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <Skeleton shape="text" className="w-36" />
+                  <Skeleton shape="text" className="h-3 w-24" />
+                </div>
+              </div>
+              <Skeleton shape="control" className="h-8 w-20" />
+            </div>
+          ))}
+        </LoadingRegion>
       </div>
     );
   }

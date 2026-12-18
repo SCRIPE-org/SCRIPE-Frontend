@@ -15,7 +15,7 @@ After the Phase A–G migration and subsequent live QA sweeps (`#179` Round 1, `
 
 1. **`DEF-03` Disabled Primary CTA Contrast (`globals.css`):** Excluded `:disabled` and `[aria-disabled="true"]` from descendant `.bg-nx-accent-fill span/svg` color overrides so disabled primary buttons inherit accessible disabled ink (`8.20:1` Dark label / `6.33:1` arrow; `7.17:1` / `4.95:1` Light).
 2. **Instant Avatar Fallback & Matte Toast Action Pill (`user-profile-dropdown.tsx`, `AccountPreferencesView.tsx`):** Removed `delayMs={600}` so initials render on Frame 0 inside menu triggers/popovers, and locked matte `bg-nx-accent-fill text-nx-on-fill` styling without ambient shadows.
-3. **Systemic Floating Overlay Origin-Snap & Animation Scaling (`globals.css`, `src/core/ui/{tooltip,dropdown-menu,select,popover,context-menu,hover-card,menubar,creatable-combobox,date-picker}.tsx`, `NotificationBell.tsx`):** Eliminated viewport-wide slide-in glitches caused by legacy `:root[data-animation="*"] *` global duration overrides and unguarded CSS `transition-property: all` easing `transform-origin` from `50% 50%` over `140ms`. Overlays now scale (`zoom-in-95` / `fade-in-0`) directly from `var(--radix-*-content-transform-origin)` locked at Frame 0 (`coordDriftPx: 0`).
+3. **Systemic Floating Overlay Origin-Snap & Animation Scaling (`globals.css`, `src/core/ui/{tooltip,dropdown-menu,select,popover,context-menu,hover-card,menubar,creatable-combobox,date-picker}.tsx`, `NotificationBell.tsx`):** Eliminated viewport-wide slide-in glitches caused by legacy `:root[data-animation="*"] *` global duration overrides and unguarded CSS `transition-property: all` easing `transform-origin` from `50% 50%` over `140ms`. Overlays now scale (`zoom-in-95` / `fade-in-0`) directly from their Radix component transform-origin variables (such as `var(--radix-dropdown-menu-content-transform-origin)` and `var(--radix-popover-content-transform-origin)`) locked at Frame 0 (`coordDriftPx: 0`).
 
 ### `DESIGN.md §25` Definition of Done Checklist
 
@@ -51,7 +51,7 @@ After the Phase A–G migration and subsequent live QA sweeps (`#179` Round 1, `
 ### Root Cause Diagnosed
 
 1. Bare wildcard rules `:root[data-animation="minimal|moderate|high"] * { transition-duration: ... !important; }` forced every floating element and Radix Popper child into CSS transitions even when no transition was intended (`transition-property: all`).
-2. When Tailwind utilities lacked `transition-none` before `duration-nx-micro`, `transition-property: all` interpolated `transform-origin` from the default `50% 50%` toward `var(--radix-*-content-transform-origin)` over `140ms`, producing a visible slide/drift while scaling in.
+2. When Tailwind utilities lacked `transition-none` before `duration-nx-micro`, `transition-property: all` interpolated `transform-origin` from the default `50% 50%` toward its Radix content transform-origin variable (for example `var(--radix-popover-content-transform-origin)`) over `140ms`, producing a visible slide/drift while scaling in.
 3. Missing `[data-radix-popper-content-wrapper]` locks risked transitioning Radix Floating UI `transform: translate3d(...)` positioning coordinates.
 
 ### Implemented Fixes (`12` Files)
@@ -61,7 +61,7 @@ After the Phase A–G migration and subsequent live QA sweeps (`#179` Round 1, `
   - Replaced `*` wildcard `data-animation` overrides with CSS custom property token scaling (`--nx-t-micro`, `--nx-t-standard`, `--nx-t-panel`: `minimal` `80ms/120ms/180ms`, `moderate` `140ms/200ms/300ms`, `high` `220ms/320ms/450ms`), preserving `0ms`/`none` locks on `[data-animation="none"]` and `[data-reduced-motion="true"]`.
   - Removed legacy `@keyframes nxExpandIn` and unlayered menu/tooltip CSS overrides; guarded container staggers away from `[role="menu"]`, `[role="listbox"]`, `[role="tooltip"]`, `[data-radix-popper-content-wrapper]`, `[data-dropdown-portal]`.
 - **Radix Primitives (`src/core/ui/{tooltip,dropdown-menu,select,popover,context-menu,hover-card,menubar}.tsx`):**
-  - Added `transition-none` prior to `duration-nx-micro` and `className`, explicit `origin-[var(--radix-*-content-transform-origin)]`, symmetric `data-[state=open]:duration-nx-micro` & `data-[state=closed]:duration-nx-micro`, `ease-nx-enter` / `ease-nx-exit`, tight `zoom-in-95`/`fade-in-0` origin scaling, and RTL `dir={dir ?? direction}` directly on `Root`.
+  - Added `transition-none` prior to `duration-nx-micro` and `className`, explicit `origin-[var(--radix-dropdown-menu-content-transform-origin)]` (and sibling Radix primitive origin tokens), symmetric `data-[state=open]:duration-nx-micro` & `data-[state=closed]:duration-nx-micro`, `ease-nx-enter` / `ease-nx-exit`, tight `zoom-in-95`/`fade-in-0` origin scaling, and RTL `dir={dir ?? direction}` directly on `Root`.
 - **Custom Overlays & Combobox (`src/core/ui/creatable-combobox.tsx`, `src/core/ui/notification/NotificationBell.tsx`, `src/core/ui/date-picker.tsx`):**
   - Standardized `w-[var(--radix-popover-trigger-width)]` on `CreatableCombobox`.
   - Switched `NotificationBell` to `useIsomorphicLayoutEffect` pre-paint `recalcPosition()` + `data-dropdown-portal="true"` + `transition-none` + `duration-nx-micro ease-nx-enter animate-in fade-in-0 motion-safe:zoom-in-95`.

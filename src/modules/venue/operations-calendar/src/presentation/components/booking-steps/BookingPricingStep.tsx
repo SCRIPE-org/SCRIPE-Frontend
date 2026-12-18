@@ -5,7 +5,8 @@ import { Label } from "@core/ui/label";
 import { Input } from "@core/ui/input";
 import { Button } from "@core/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { Skeleton } from "@core/ui/skeleton";
 import type { CustomerSummary } from "@modules/venue/shared";
 import type { PriceQuote } from "@modules/venue/types";
 
@@ -163,7 +164,7 @@ export function BookingPricingStep({
           <h5 className="text-xs font-bold text-nx-ink">
             {t("operationsCalendar.clickToBook.pricing.title")}
           </h5>
-          {quoteLoading && <LoadingSpinner size="sm" />}
+          {quoteLoading && <Skeleton shape="chip" className="h-4 w-16" />}
         </div>
 
         {quoteError ? (
@@ -181,9 +182,17 @@ export function BookingPricingStep({
             </Button>
           </div>
         ) : quoteLoading ? (
-          <div className="py-3 text-center text-xs text-nx-ink-3">
-            {t("operationsCalendar.clickToBook.pricing.calculating")}
-          </div>
+          <LoadingRegion
+            loading={true}
+            label={t("operationsCalendar.clickToBook.pricing.calculating")}
+          >
+            <div className="space-y-2 py-1">
+              <Skeleton shape="text" lines={3} />
+              <p className="text-center text-xs text-nx-ink-3">
+                {t("operationsCalendar.clickToBook.pricing.calculating")}
+              </p>
+            </div>
+          </LoadingRegion>
         ) : quote ? (
           <div className="space-y-1 text-xs">
             <div className="flex items-center justify-between text-nx-ink-2">

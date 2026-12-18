@@ -4,7 +4,8 @@ import React, { useState } from "react";
 import { PageHeader } from "@core/ui/page-header";
 import { Button } from "@core/ui/button";
 import { EmptyState } from "@core/ui/empty-state";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { TableSkeleton } from "@core/ui/skeleton-composites";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { Boxes, Plus, Lock } from "lucide-react";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
@@ -140,7 +141,13 @@ export const ResourceBuilderView = React.memo(function ResourceBuilderView() {
     );
   }
 
-  if (loading && tree.length === 0) return <LoadingSpinner showText={false} />;
+  if (loading && tree.length === 0) {
+    return (
+      <LoadingRegion loading={true}>
+        <TableSkeleton rows={6} columns={3} />
+      </LoadingRegion>
+    );
+  }
 
   return (
     <div className="space-y-6">

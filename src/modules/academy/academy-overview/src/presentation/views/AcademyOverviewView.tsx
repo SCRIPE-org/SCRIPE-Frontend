@@ -19,7 +19,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@core/ui/dropdown-menu";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { KpiRowSkeleton, TableSkeleton } from "@core/ui/skeleton-composites";
 import { PageHeader } from "@core/ui/page-header";
 import { StatGrid } from "@core/ui/stat-card";
 import {
@@ -75,9 +76,12 @@ export function AcademyOverviewView() {
   if (state.stage === "loading") {
     return (
       <AcademyWorkspaceGate routePattern="/academy">
-        <div className="flex h-96 items-center justify-center p-8">
-          <LoadingSpinner size="lg" />
-        </div>
+        <LoadingRegion loading={true} className="p-4 sm:p-6">
+          <div className="space-y-6">
+            <KpiRowSkeleton count={4} />
+            <TableSkeleton rows={5} columns={4} />
+          </div>
+        </LoadingRegion>
       </AcademyWorkspaceGate>
     );
   }

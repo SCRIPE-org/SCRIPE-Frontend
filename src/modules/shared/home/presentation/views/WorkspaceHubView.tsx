@@ -35,6 +35,7 @@ import {
   WorkspaceLoaderOverlay as NexusWorkspaceLoader,
   useWorkspaceTransition,
 } from "@core/ui/layout/shared";
+import { LoadingRegion } from "@core/ui/loading-region";
 import { startRoutingProgress } from "@core/ui/routing-progress-bar";
 import { toast } from "@core/ui/sileo-toast";
 import { HubTopbar } from "../components/HubTopbar";
@@ -369,7 +370,17 @@ export function WorkspaceHubView() {
     ? (visibleWorkspaces.find((w) => w.workspaceKey === upgradeTarget) ?? null)
     : null;
 
-  if (isLoading) return <HubLoadingSkeleton />;
+  if (isLoading) {
+    return (
+      <LoadingRegion
+        loading={true}
+        testId="hub-loading"
+        className="flex min-h-0 flex-1 flex-col bg-nx-ground"
+      >
+        <HubLoadingSkeleton embeddedInLoadingRegion />
+      </LoadingRegion>
+    );
+  }
 
   const isDenied = isAccessDeniedError(routesError);
 

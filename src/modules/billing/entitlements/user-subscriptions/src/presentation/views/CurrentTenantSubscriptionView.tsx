@@ -21,7 +21,8 @@ import { PageHeader } from "@core/ui/page-header";
 import { DetailRow } from "@core/ui/detail-row";
 import { EmptyState } from "@core/ui/empty-state";
 import { ErrorMessage } from "@core/ui/error-message";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { DetailPageSkeleton } from "@core/ui/skeleton-composites";
 import { cn, resolveIntlLocale } from "@core/common/utils";
 import {
   Crown,
@@ -120,7 +121,11 @@ export function CurrentTenantSubscriptionView() {
   const { t, language } = useI18n();
 
   if (vm.isLoading) {
-    return <LoadingSpinner />;
+    return (
+      <LoadingRegion loading={true}>
+        <DetailPageSkeleton />
+      </LoadingRegion>
+    );
   }
 
   if (vm.error && !vm.subscription) {

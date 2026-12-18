@@ -9,7 +9,8 @@ import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card, CardContent } from "@core/ui/card";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { FormSkeleton } from "@core/ui/skeleton-composites";
 import { PrintActionButton } from "@core/ui/print-action-button";
 import { preferredName } from "@modules/academy/shared";
 import {
@@ -49,9 +50,15 @@ export function PublicAthleteCardView({ token }: PublicAthleteCardViewProps) {
 
         {vm.loading && (
           <Card className="border-nx-line bg-nx-raised">
-            <CardContent className="flex flex-col items-center justify-center py-20 space-y-4">
-              <LoadingSpinner size="lg" />
-              <p className="text-sm text-nx-ink-2">{t("academyAthletes.cardVerifying")}</p>
+            <CardContent className="p-6">
+              <LoadingRegion loading={true} label={t("academyAthletes.cardVerifying")}>
+                <div className="space-y-4">
+                  <FormSkeleton fields={3} columns={1} showActions={false} />
+                  <p className="text-center text-sm text-nx-ink-2">
+                    {t("academyAthletes.cardVerifying")}
+                  </p>
+                </div>
+              </LoadingRegion>
             </CardContent>
           </Card>
         )}

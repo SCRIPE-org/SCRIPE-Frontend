@@ -14,7 +14,8 @@ import {
   DialogTrigger,
 } from "@core/ui/dialog";
 import { Label } from "@core/ui/label";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { TableSkeleton } from "@core/ui/skeleton-composites";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { Textarea } from "@core/ui/textarea";
 import { formatSessionTime } from "@modules/academy/shared";
@@ -304,7 +305,11 @@ function HistoryContent({
             </p>
           )}
         </div>
-        {query.isPending && <LoadingSpinner size="sm" />}
+        {query.isPending && (
+          <LoadingRegion loading={true}>
+            <TableSkeleton rows={3} columns={2} />
+          </LoadingRegion>
+        )}
         {query.isError && (
           <AttendanceFailure
             message={attendanceFailure(query.error)}

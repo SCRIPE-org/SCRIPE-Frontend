@@ -1,58 +1,105 @@
-import * as React from "react";
+"use client";
 
+import * as React from "react";
+import { Slot } from "@radix-ui/react-slot";
 import { cn } from "@core/common/utils";
 
-// A skeleton is a promise about what is arriving. A grey rectangle is a promise
-// about nothing — which is all this component could make before, since its only
-// shape was `rounded-md` and every caller had to hand-roll the geometry.
-//
-// `shape` names the thing being replaced, so the placeholder inherits its
-// silhouette: text lines sit on the text height and the last line runs short,
-// like a real paragraph; a circle stays a circle; a control keeps the 40px
-// button/input box and the control radius.
-//
-// Motion: one calm 2s opacity pulse, and only while something is genuinely
-// loading — a skeleton has no idle life to pulse through. No shimmer sweep, no
-// gradient travelling across the box. Reduced motion gets a static block.
+/**
+ * Canonical Candidate A Skeleton (`SCRIPE-813` / `SCR-2` Option 1: Shadcn CSS + `@radix-ui/react-slot`).
+ *
+ * A skeleton names the silhouette of what is arriving:
+ * - `shape`: `block | text | title | circle | control | chip`
+ * - `lines`: multi-line text stacks where the trailing line settles at `w-3/5` (zero `<br>`)
+ * - `loading` / `asChild` / single-element child wrapping: wraps children through `@radix-ui/react-slot`
+ *   with `aria-hidden="true"`, `inert`, `tabIndex={-1}`, and hidden innards while loading, then renders
+ *   children verbatim once `loading={false}`
+ * - Motion & theme safety: calm `motion-safe:animate-pulse` over `bg-nx-raised-2` (stops completely
+ *   under OS `prefers-reduced-motion: reduce` and `[data-reduced-motion="true"]`)
+ */
 const SKELETON_SHAPES = {
-  /** Default — an unopinionated slab. Size comes from the caller. */
-  block: "rounded-md",
+  /** Default — an unopinionated slab sized by caller utilities. */
+  block: "rounded-nx-md",
   /** One line of body copy. */
   text: "h-4 rounded-nx-sm",
   /** A heading line: taller, and short of the measure by default. */
   title: "h-6 w-1/3 rounded-nx-sm",
-  /** Avatars and icon slots. Pair with a size (e.g. `h-10 w-10`). */
+  /** Avatars and icon slots. Pair with explicit dimensions (e.g. `h-10 w-10`). */
   circle: "aspect-square rounded-full",
-  /** A button, input or select — the 40px control box at the control radius. */
+  /** Button, input, or select control box. */
   control: "h-10 rounded-nx-control",
-  /** A badge/status chip. */
+  /** Compact badge / status pill. */
   chip: "h-5 w-16 rounded-full",
 } as const;
 
+/** Supported canonical skeleton geometry variants. */
 export type SkeletonShape = keyof typeof SKELETON_SHAPES;
 
+/** Props accepted by the canonical {@link Skeleton} primitive. */
 export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Silhouette of the content being replaced. Defaults to an unshaped block. */
+  /** Controls child-wrapping visibility (`false` renders children directly). Defaults to `true`. */
+  loading?: boolean;
+  /** Silhouette of the content being replaced. Defaults to `"block"`. */
   shape?: SkeletonShape;
-  /** Number of lines to draw for `shape="text"`. Ignored by other shapes. */
+  /** Number of lines rendered when `shape="text"`. Ignored by other shapes. */
   lines?: number;
+  /** Explicit `@radix-ui/react-slot` toggle for wrapping a single element child. Defaults to auto when a single element child is passed. */
+  asChild?: boolean;
 }
 
-function Skeleton({ className, shape = "block", lines = 1, ...props }: SkeletonProps) {
-  // Skeletons are decorative by default: the region that owns them announces
-  // the load. Callers that label the placeholder itself (section-state does)
-  // keep their announcement — we only hide what nothing else describes.
+const SKELETON_SURFACE_CLASS =
+  "motion-safe:animate-pulse [html[data-reduced-motion='true']_&]:animate-none select-none pointer-events-none bg-nx-raised-2";
+
+const SLOT_INVISIBLE_CHILDREN_CLASS =
+  "text-transparent [&>*]:invisible [&::before]:invisible [&::after]:invisible";
+
+function Skeleton({
+  className,
+  shape = "block",
+  lines = 1,
+  loading = true,
+  asChild,
+  children,
+  ...props
+}: SkeletonProps) {
+  if (!loading) {
+    return <>{children ?? null}</>;
+  }
+
+  // Skeletons are decorative by default (`<LoadingRegion>` owns screen-reader status).
+  // Preserve explicit standalone labeling when a legacy caller sets aria-label/labelledby/role.
   const isDescribed =
     props["aria-label"] !== undefined ||
     props["aria-labelledby"] !== undefined ||
     props.role !== undefined;
 
-  const base = "motion-safe:animate-pulse select-none bg-nx-raised-2";
+  const hasSingleElementChild = React.isValidElement(children) && children.type !== React.Fragment;
+  const shouldUseSlot = Boolean(asChild ?? hasSingleElementChild);
+
+  if (shouldUseSlot && hasSingleElementChild) {
+    return (
+      <Slot
+        aria-hidden={isDescribed ? undefined : true}
+        tabIndex={-1}
+        inert={true}
+        data-skeleton="slot"
+        className={cn(
+          SKELETON_SURFACE_CLASS,
+          SLOT_INVISIBLE_CHILDREN_CLASS,
+          SKELETON_SHAPES[shape],
+          className,
+        )}
+        {...props}
+      >
+        {children}
+      </Slot>
+    );
+  }
 
   if (shape === "text" && lines > 1) {
     return (
       <div
         aria-hidden={isDescribed ? undefined : true}
+        data-skeleton="lines"
         className={cn("flex w-full flex-col gap-2", className)}
         {...props}
       >
@@ -60,9 +107,8 @@ function Skeleton({ className, shape = "block", lines = 1, ...props }: SkeletonP
           <div
             key={index}
             className={cn(
-              base,
+              SKELETON_SURFACE_CLASS,
               SKELETON_SHAPES.text,
-              // A paragraph does not end flush with the measure.
               index === lines - 1 ? "w-3/5" : "w-full",
             )}
           />
@@ -74,7 +120,8 @@ function Skeleton({ className, shape = "block", lines = 1, ...props }: SkeletonP
   return (
     <div
       aria-hidden={isDescribed ? undefined : true}
-      className={cn(base, SKELETON_SHAPES[shape], className)}
+      data-skeleton="box"
+      className={cn(SKELETON_SURFACE_CLASS, SKELETON_SHAPES[shape], className)}
       {...props}
     />
   );

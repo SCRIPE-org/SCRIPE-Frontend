@@ -6,7 +6,8 @@ import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { EmptyState } from "@core/ui/empty-state";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CardGridSkeleton, KpiRowSkeleton } from "@core/ui/skeleton-composites";
 import { PageHeader } from "@core/ui/page-header";
 import { StatGrid } from "@core/ui/stat-card";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
@@ -35,7 +36,14 @@ export function CatalogPricingOverviewView() {
   }
 
   if (model.loading) {
-    return <LoadingSpinner showText={false} />;
+    return (
+      <LoadingRegion loading={true}>
+        <div className="space-y-6">
+          <KpiRowSkeleton count={4} />
+          <CardGridSkeleton count={3} />
+        </div>
+      </LoadingRegion>
+    );
   }
 
   if (model.error && model.offerings.length === 0 && model.quotes.length === 0) {

@@ -14,8 +14,9 @@ import {
 } from "@core/ui/dialog";
 import { EmptyState } from "@core/ui/empty-state";
 import { Label } from "@core/ui/label";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
+import { Skeleton } from "@core/ui/skeleton";
 import { getEntityDisplayName } from "@core/data-exchange";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { DataExchangeEntitySummaryView } from "../../../../entities/src/domain/entities/DataExchangeEntity";
@@ -111,12 +112,18 @@ function CreatePresetEntityBody({
   return (
     <>
       {isLoading ? (
-        <div className="py-6 flex flex-col items-center justify-center gap-2">
-          <LoadingSpinner showText={false} />
-          <p className="text-xs text-nx-ink-3">
-            {t("adminDataTransferPresets.studioPicker.loadingCatalog")}
-          </p>
-        </div>
+        <LoadingRegion
+          loading={true}
+          label={t("adminDataTransferPresets.studioPicker.loadingCatalog")}
+          className="py-4"
+        >
+          <div className="space-y-2">
+            <Skeleton shape="control" className="w-full" />
+            <p className="text-center text-xs text-nx-ink-3">
+              {t("adminDataTransferPresets.studioPicker.loadingCatalog")}
+            </p>
+          </div>
+        </LoadingRegion>
       ) : entities.length === 0 ? (
         <EmptyState
           bare

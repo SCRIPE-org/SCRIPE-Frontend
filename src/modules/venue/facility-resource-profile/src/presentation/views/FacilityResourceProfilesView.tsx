@@ -7,7 +7,8 @@ import { Button } from "@core/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { EmptyState } from "@core/ui/empty-state";
 import { Label } from "@core/ui/label";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CardGridSkeleton } from "@core/ui/skeleton-composites";
 import { PageHeader } from "@core/ui/page-header";
 import { GenericSelect } from "@core/crud/components/generic-select";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
@@ -52,7 +53,13 @@ export const FacilityResourceProfilesView = React.memo(function FacilityResource
     );
   }
 
-  if (vm.loading && vm.facilities.length === 0) return <LoadingSpinner showText={false} />;
+  if (vm.loading && vm.facilities.length === 0) {
+    return (
+      <LoadingRegion loading={true}>
+        <CardGridSkeleton count={6} />
+      </LoadingRegion>
+    );
+  }
 
   const beginCreate = () => {
     setEditingProfile(undefined);

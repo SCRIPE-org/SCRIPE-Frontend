@@ -9,7 +9,8 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { useTenantPlanEditViewModel } from "../viewmodels/useTenantPlanEditViewModel";
 import { Button } from "@core/ui/button";
 import { Card, CardContent } from "@core/ui/card";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { FormSkeleton } from "@core/ui/skeleton-composites";
 import {
   ArrowLeft,
   ArrowRight,
@@ -48,7 +49,11 @@ export function TenantPlanEditWizardView({ planId }: { planId: string }) {
   ];
 
   if (vm.isFetching) {
-    return <LoadingSpinner size="lg" fullHeight />;
+    return (
+      <LoadingRegion loading={true}>
+        <FormSkeleton fields={4} columns={2} />
+      </LoadingRegion>
+    );
   }
 
   return (

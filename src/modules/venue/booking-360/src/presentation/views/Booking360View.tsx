@@ -19,7 +19,8 @@ import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { EmptyState } from "@core/ui/empty-state";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { DetailPageSkeleton, FormSkeleton, KpiRowSkeleton } from "@core/ui/skeleton-composites";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { usePermission } from "@core/hooks/use-permission";
 import { useNavigationFeatureEnabled } from "@core/navigation";
@@ -136,8 +137,13 @@ export const Booking360View = React.memo(function Booking360View({
         description={t("booking360.permission.description")}
       />
     );
-  if (vm.state.stage === "loading" && !vm.state.reservation)
-    return <LoadingSpinner showText={false} />;
+  if (vm.state.stage === "loading" && !vm.state.reservation) {
+    return (
+      <LoadingRegion loading={true}>
+        <DetailPageSkeleton />
+      </LoadingRegion>
+    );
+  }
   if (vm.state.stage === "notFound")
     return (
       <EmptyState
@@ -568,7 +574,9 @@ export const Booking360View = React.memo(function Booking360View({
                   <AlertDescription>{t("booking360.commercial.restricted")}</AlertDescription>
                 </Alert>
               ) : finance.loading ? (
-                <LoadingSpinner showText={false} />
+                <LoadingRegion loading={true}>
+                  <KpiRowSkeleton count={2} />
+                </LoadingRegion>
               ) : finance.error ? (
                 <Alert variant="warning">
                   <AlertDescription>{t("booking360.commercial.unavailable")}</AlertDescription>
@@ -777,7 +785,9 @@ export const Booking360View = React.memo(function Booking360View({
             </CardHeader>
             <CardContent>
               {vm.state.enrichmentLoading && !vm.state.customer ? (
-                <LoadingSpinner showText={false} />
+                <LoadingRegion loading={true}>
+                  <FormSkeleton fields={2} columns={2} showActions={false} />
+                </LoadingRegion>
               ) : vm.state.customer ? (
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">

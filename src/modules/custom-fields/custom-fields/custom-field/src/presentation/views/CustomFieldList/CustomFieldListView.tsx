@@ -21,7 +21,8 @@ import { CUSTOM_FIELDS_PERMISSIONS } from "../../../../../permission-constants";
 import { useTenantContext } from "@core/providers/tenant-context-provider";
 import { Button } from "@core/ui/button";
 import { PageHeader } from "@core/ui/page-header";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { KpiRowSkeleton, TableSkeleton } from "@core/ui/skeleton-composites";
 import { ErrorMessage } from "@core/ui/error-message";
 import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
 import {
@@ -661,9 +662,12 @@ export const CustomFieldListView = React.memo(function CustomFieldListView() {
         <div className="space-y-6">
           <PageHeader title={t("customField.title")} description={t("customField.description")} />
           {config.customHeaderContent}
-          <div className="flex min-h-[16rem] items-center justify-center rounded-nx-lg border border-nx-line bg-nx-surface p-8">
-            <LoadingSpinner showText={true} />
-          </div>
+          <LoadingRegion loading={true} label={t("common.loading")}>
+            <div className="space-y-4">
+              <KpiRowSkeleton count={4} />
+              <TableSkeleton rows={6} columns={5} />
+            </div>
+          </LoadingRegion>
         </div>
         {dialogs}
       </>

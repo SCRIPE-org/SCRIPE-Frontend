@@ -11,17 +11,24 @@ import React from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Skeleton } from "@core/ui/skeleton";
 
-export function HubLoadingSkeleton() {
+export interface HubLoadingSkeletonProps {
+  /** When true, omits the outer ARIA live region because a parent `LoadingRegion` owns it. */
+  embeddedInLoadingRegion?: boolean;
+}
+
+export function HubLoadingSkeleton({
+  embeddedInLoadingRegion = false,
+}: HubLoadingSkeletonProps = {}) {
   const { t } = useI18n();
 
   return (
     <div
-      aria-busy="true"
-      aria-label={t("common.loading")}
+      aria-busy={embeddedInLoadingRegion ? undefined : "true"}
+      aria-label={embeddedInLoadingRegion ? undefined : t("common.loading")}
       data-testid="hub-loading-skeleton"
       className="flex min-h-0 flex-1 flex-col bg-nx-ground"
     >
-      <output className="sr-only">{t("common.loading")}</output>
+      {!embeddedInLoadingRegion && <output className="sr-only">{t("common.loading")}</output>}
       {/* Topbar skeleton */}
       <div className="flex h-14 min-h-[56px] shrink-0 items-center justify-between border-b border-nx-line px-3 sm:px-5">
         <div className="flex items-center gap-3">

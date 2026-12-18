@@ -108,8 +108,11 @@ export function NexusLayout({ children }: NexusLayoutProps) {
     return () => mq.removeEventListener("change", handleChange);
   }, [mobileMenuOpen]);
 
-  // Workspace transition (loader + navigation)
-  const { loaderState, switchWorkspace, goBackWorkspace } = useWorkspaceTransition();
+  // Workspace transition (reuses persistent ShellSwitchHost transition when hosted inside it)
+  const hostTransition = useWorkspaceTransitionContext();
+  const isHostManaged = Boolean(hostTransition.isHostManaged);
+  const localTransition = useWorkspaceTransition({ enabled: !isHostManaged });
+  const activeTransition = isHostManaged ? hostTransition : localTransition;
 
   const [isNavigating, setIsNavigating] = useState(false);
 
@@ -126,9 +129,9 @@ export function NexusLayout({ children }: NexusLayoutProps) {
     };
   }, []);
 
-  const renderShell = (copilotTrigger: React.ReactNode, copilotPanel: React.ReactNode) => (
-    <WorkspaceTransitionContext.Provider value={{ switchWorkspace, goBackWorkspace }}>
-      {/* ── Unified Nexus Layout: Dual-rail with collapsible secondary panel ── */}
+  const renderShell = (copilotTrigger: React.ReactNode, copilotPanel: React.ReactNode) => {
+    const shellBody = (
+      /* ── Unified Nexus Layout: Dual-rail with collapsible secondary panel ── */
       <div
         className={cn("bg-nx-ground text-nx-ink", direction === "rtl" ? "rtl" : "ltr")}
         style={
@@ -153,12 +156,14 @@ export function NexusLayout({ children }: NexusLayoutProps) {
           {t("nav.skipToContent")}
         </a>
         <NexusTransitionOverlay />
-        <NexusWorkspaceLoader
-          show={loaderState.show}
-          workspaceName={loaderState.workspaceName}
-          workspaceAbbr={loaderState.workspaceAbbr}
-          accentColor={loaderState.accentColor}
-        />
+        {!isHostManaged && (
+          <NexusWorkspaceLoader
+            show={localTransition.loaderState.show}
+            workspaceName={localTransition.loaderState.workspaceName}
+            workspaceAbbr={localTransition.loaderState.workspaceAbbr}
+            accentColor={localTransition.loaderState.accentColor}
+          />
+        )}
 
         {/* ── Rail + Content row ──────────────────────────────────────── */}
         <div
@@ -264,8 +269,23 @@ export function NexusLayout({ children }: NexusLayoutProps) {
         <NexusSearchPalette open={searchOpen} onOpenChange={setSearchOpen} />
         <NexusAppLauncher open={appLauncherOpen} onOpenChange={setAppLauncherOpen} />
       </div>
-    </WorkspaceTransitionContext.Provider>
-  );
+    );
+
+    if (isHostManaged) {
+      return shellBody;
+    }
+
+    return (
+      <WorkspaceTransitionContext.Provider
+        value={{
+          switchWorkspace: activeTransition.switchWorkspace,
+          goBackWorkspace: activeTransition.goBackWorkspace,
+        }}
+      >
+        {shellBody}
+      </WorkspaceTransitionContext.Provider>
+    );
+  };
 
   if (AiCopilotDemoHost) {
     return (

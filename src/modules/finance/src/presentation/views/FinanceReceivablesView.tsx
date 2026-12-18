@@ -5,7 +5,8 @@ import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { EmptyState } from "@core/ui/empty-state";
 import { Input } from "@core/ui/input";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { TableSkeleton } from "@core/ui/skeleton-composites";
 import { PageHeader } from "@core/ui/page-header";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -149,7 +150,9 @@ export function FinanceReceivablesView() {
       )}
 
       {model.loading ? (
-        <LoadingSpinner showText={false} />
+        <LoadingRegion loading={true}>
+          <TableSkeleton rows={6} columns={5} />
+        </LoadingRegion>
       ) : model.invoices.length === 0 ? (
         <EmptyState
           icon={ReceiptText}

@@ -69,8 +69,15 @@ function readCookieValue(name: string): string | null {
   return null;
 }
 
+type InMemoryPreferenceOverride =
+  | { readonly active: false }
+  | { readonly active: true; readonly value: ShellKind | null };
+
+let inMemoryPreferenceOverride: InMemoryPreferenceOverride = { active: false };
+
 /**
- * Reads the client-side runtime shell preference (`?shell=` query param > `localStorage` > cookie).
+ * Reads the client-side runtime shell preference (`?shell=` query param > in-memory write fallback
+ * > `localStorage` > cookie).
  * Returns `null` when unset or invalid so the resolver falls through to {@link DEFAULT_SHELL_KIND}.
  */
 export function readClientShellPreference(): ShellKind | null {
@@ -82,6 +89,10 @@ export function readClientShellPreference(): ShellKind | null {
     if (queryOverride) return queryOverride;
   } catch {
     // Ignore malformed query string
+  }
+
+  if (inMemoryPreferenceOverride.active) {
+    return inMemoryPreferenceOverride.value;
   }
 
   try {
@@ -97,14 +108,17 @@ export function readClientShellPreference(): ShellKind | null {
 /**
  * Persists a runtime shell preference to both `localStorage` and cookie and notifies
  * live `ShellSwitchHost` subscribers in the current tab without triggering a page reload.
+ * If `localStorage.setItem` fails while an older value remains readable, retains an in-memory
+ * override so live subscribers always observe the updated preference.
  */
 export function writeClientShellPreference(kind: ShellKind): void {
   if (typeof window === "undefined") return;
 
   try {
     window.localStorage.setItem(SHELL_MODE_STORAGE_KEY, kind);
+    inMemoryPreferenceOverride = { active: false };
   } catch {
-    // Ignore storage quota or sandbox errors
+    inMemoryPreferenceOverride = { active: true, value: kind };
   }
 
   try {
@@ -127,8 +141,9 @@ export function clearClientShellPreference(): void {
 
   try {
     window.localStorage.removeItem(SHELL_MODE_STORAGE_KEY);
+    inMemoryPreferenceOverride = { active: false };
   } catch {
-    // Ignore storage errors
+    inMemoryPreferenceOverride = { active: true, value: null };
   }
 
   try {
@@ -155,6 +170,7 @@ export function subscribeShellPreferenceChange(listener: () => void): () => void
 
   const handleStorage = (event: StorageEvent) => {
     if (event.key === null || event.key === SHELL_MODE_STORAGE_KEY) {
+      inMemoryPreferenceOverride = { active: false };
       listener();
     }
   };

@@ -6,7 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { Input } from "@core/ui/input";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { FormSkeleton } from "@core/ui/skeleton-composites";
 import {
   Link2,
   Copy,
@@ -118,9 +119,9 @@ export function BookingGuestAccessCard({
 
       <CardContent className="space-y-4 p-4 sm:p-6">
         {loading ? (
-          <div className="flex justify-center py-4">
-            <LoadingSpinner showText={false} />
-          </div>
+          <LoadingRegion loading={true}>
+            <FormSkeleton fields={2} columns={1} showActions={false} />
+          </LoadingRegion>
         ) : (
           <>
             {feedbackError && (

@@ -2,7 +2,8 @@
 
 import React, { memo } from "react";
 import { Card } from "@core/ui/card";
-import { Skeleton } from "@core/ui/skeleton";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CardGridSkeleton } from "@core/ui/skeleton-composites";
 import { EmptyState } from "@core/ui/empty-state";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { cn } from "@core/common/utils";
@@ -59,26 +60,20 @@ export const CrudCardGridSection = memo(function CrudCardGridSection<TItem = any
   const headerColumn = nonActionColumns[0];
   const bodyColumns = nonActionColumns.slice(1);
 
+  if (loading) {
+    return (
+      <LoadingRegion loading={true} testId="crud-card-grid-loading">
+        <CardGridSkeleton className={cardGridClassName} />
+      </LoadingRegion>
+    );
+  }
+
   return (
     <div
       dir={direction}
       className={cn("grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3", cardGridClassName)}
     >
-      {loading ? (
-        Array.from({ length: 6 }).map((_, idx) => (
-          <Card
-            key={`card-skeleton-${idx}`}
-            className="p-5 space-y-3 rounded-nx-lg border border-nx-line bg-nx-surface"
-          >
-            <Skeleton className="h-5 w-3/4 rounded-nx-sm" />
-            <Skeleton className="h-4 w-1/2 rounded-nx-sm" />
-            <Skeleton className="h-4 w-2/3 rounded-nx-sm" />
-            <div className="flex justify-end gap-2 border-t border-nx-line pt-3">
-              <Skeleton className="h-7 w-16 rounded-nx-md" />
-            </div>
-          </Card>
-        ))
-      ) : items.length === 0 ? (
+      {items.length === 0 ? (
         <div className="col-span-full rounded-nx-lg border border-nx-line bg-nx-surface p-8">
           {emptyState || <EmptyState bare icon={Inbox} title={resolvedEmptyLabel} />}
         </div>

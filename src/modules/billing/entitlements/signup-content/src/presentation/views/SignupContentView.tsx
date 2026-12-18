@@ -7,7 +7,8 @@ import { TrustMarksSection } from "../components/TrustMarksSection";
 import { CustomerLogosSection } from "../components/CustomerLogosSection";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { PageHeader } from "@core/ui/page-header";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { FormSkeleton } from "@core/ui/skeleton-composites";
 import { ErrorMessage } from "@core/ui/error-message";
 import { useI18n } from "@core/providers/i18n-provider";
 import { LayoutTemplate, Star } from "lucide-react";
@@ -29,7 +30,9 @@ export function SignupContentView() {
       />
 
       {vm.isLoading ? (
-        <LoadingSpinner />
+        <LoadingRegion loading={true}>
+          <FormSkeleton fields={4} columns={1} showActions={false} />
+        </LoadingRegion>
       ) : vm.error ? (
         <ErrorMessage message={t("signupContent.error.load")} onRetry={() => void vm.refetch()} />
       ) : (

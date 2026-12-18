@@ -5,7 +5,8 @@ import { useExternalLoginsViewModel } from "../viewmodels/useExternalLoginsViewM
 import Image from "next/image";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CardGridSkeleton } from "@core/ui/skeleton-composites";
 import { Link2, Unlink } from "lucide-react";
 import {
   DropdownMenu,
@@ -33,7 +34,11 @@ export function ExternalLoginsSection() {
   } = useExternalLoginsViewModel();
 
   if (isLoading) {
-    return <LoadingSpinner showText={false} />;
+    return (
+      <LoadingRegion loading={true}>
+        <CardGridSkeleton count={2} className="sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-2" />
+      </LoadingRegion>
+    );
   }
 
   const unlinkedProviders = availableSsoProviders.filter((p) => !p.isLinked);

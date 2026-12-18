@@ -11,7 +11,8 @@ import { Checkbox } from "@core/ui/checkbox";
 import { EmptyState } from "@core/ui/empty-state";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { FormSkeleton } from "@core/ui/skeleton-composites";
 import { PageHeader } from "@core/ui/page-header";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { usePermission } from "@core/hooks/use-permission";
@@ -28,9 +29,7 @@ export function ResourcePricingView() {
   const canView = usePermission(CATALOG_PRICING_PERMISSIONS.VIEW_COMMERCIALS);
   const canCreateItem = usePermission(CATALOG_PRICING_PERMISSIONS.CREATE_CATALOG_ITEM);
   const canPublishOffering = usePermission(CATALOG_PRICING_PERMISSIONS.PUBLISH_OFFERING);
-  const canCreatePriceBook = usePermission(
-    CATALOG_PRICING_PERMISSIONS.CREATE_PRICE_BOOK_VERSION,
-  );
+  const canCreatePriceBook = usePermission(CATALOG_PRICING_PERMISSIONS.CREATE_PRICE_BOOK_VERSION);
   const canConfigure = canCreateItem && canPublishOffering && canCreatePriceBook;
   const canCalculateQuote = usePermission(CATALOG_PRICING_PERMISSIONS.CALCULATE_QUOTE);
   const canManageTax = usePermission(CATALOG_PRICING_PERMISSIONS.APPLY_DISCOUNT_TAX);
@@ -49,7 +48,13 @@ export function ResourcePricingView() {
         description={t("pricing.permission.description")}
       />
     );
-  if (model.loading) return <LoadingSpinner showText={false} />;
+  if (model.loading) {
+    return (
+      <LoadingRegion loading={true}>
+        <FormSkeleton fields={4} columns={2} />
+      </LoadingRegion>
+    );
+  }
   if (!model.venueEnabled) {
     return (
       <EmptyState
@@ -126,7 +131,9 @@ export function ResourcePricingView() {
         />
       </div>
       {model.configurationLoading ? (
-        <LoadingSpinner showText={false} />
+        <LoadingRegion loading={true}>
+          <FormSkeleton fields={4} columns={2} />
+        </LoadingRegion>
       ) : (
         model.selectedResource && (
           <Card>

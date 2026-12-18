@@ -2,7 +2,8 @@
 
 import { Badge } from "@core/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { TableSkeleton } from "@core/ui/skeleton-composites";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { MoneyResourcePerformance } from "../../../domain/entities/Money";
 import { formatMoney } from "./moneyLandingFormatters";
@@ -41,9 +42,9 @@ export function ResourcePerformanceCard({
         </CardHeader>
         <CardContent className="p-4">
           {loading ? (
-            <div className="flex h-36 items-center justify-center">
-              <LoadingSpinner showText={false} />
-            </div>
+            <LoadingRegion loading={true}>
+              <TableSkeleton rows={3} columns={2} />
+            </LoadingRegion>
           ) : error ? (
             <div className="py-6 text-center text-xs text-nx-ink-3">{error}</div>
           ) : resourcePerformance.length === 0 ? (

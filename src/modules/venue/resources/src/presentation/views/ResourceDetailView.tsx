@@ -19,7 +19,8 @@ import {
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { Alert, AlertDescription } from "@core/ui/alert";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { DetailPageSkeleton } from "@core/ui/skeleton-composites";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -91,9 +92,9 @@ export function ResourceDetailView({ resourceId }: Props) {
 
   if (vm.loading && !vm.resource) {
     return (
-      <div className="flex h-96 items-center justify-center">
-        <LoadingSpinner showText={false} />
-      </div>
+      <LoadingRegion loading={true}>
+        <DetailPageSkeleton />
+      </LoadingRegion>
     );
   }
 

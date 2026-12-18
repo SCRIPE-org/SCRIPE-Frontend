@@ -6,7 +6,8 @@ import { AlertCircle, CalendarPlus, Lock } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { EmptyState } from "@core/ui/empty-state";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { DetailPageSkeleton } from "@core/ui/skeleton-composites";
 import { PageHeader } from "@core/ui/page-header";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { usePermission } from "@core/hooks/use-permission";
@@ -106,7 +107,13 @@ export const BookingWorkspaceView = React.memo(function BookingWorkspaceView({
     );
   }
 
-  if (vm.setupLoading) return <LoadingSpinner showText={false} />;
+  if (vm.setupLoading) {
+    return (
+      <LoadingRegion loading={true}>
+        <DetailPageSkeleton />
+      </LoadingRegion>
+    );
+  }
 
   if (vm.setupFeatureUnavailable || vm.state.stage === "featureUnavailable") {
     return (

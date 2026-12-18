@@ -1,7 +1,8 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CardGridSkeleton } from "@core/ui/skeleton-composites";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { MoneyPaymentMethodItem } from "../../../domain/entities/Money";
 import { formatMoney, getPaymentMethodLocaleKey } from "./moneyLandingFormatters";
@@ -36,9 +37,9 @@ export function PaymentMethodsCard({
       </CardHeader>
       <CardContent className="p-4">
         {loading ? (
-          <div className="flex h-24 items-center justify-center">
-            <LoadingSpinner showText={false} />
-          </div>
+          <LoadingRegion loading={true}>
+            <CardGridSkeleton count={3} />
+          </LoadingRegion>
         ) : error ? (
           <div className="py-4 text-center text-xs text-nx-ink-3">{error}</div>
         ) : paymentMethods.length === 0 ? (

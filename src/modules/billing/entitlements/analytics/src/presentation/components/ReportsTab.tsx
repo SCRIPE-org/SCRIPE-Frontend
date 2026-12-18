@@ -13,7 +13,8 @@ import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { Switch } from "@core/ui/switch";
 import { Input } from "@core/ui/input";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CardGridSkeleton } from "@core/ui/skeleton-composites";
 import { ErrorMessage } from "@core/ui/error-message";
 import { Calendar, Clock, Download, FileText, Mail, Save, Settings2 } from "lucide-react";
 import { cn, formatDateUtc } from "@core/common/utils";
@@ -122,7 +123,11 @@ export function ReportsTab({
   };
 
   if (isLoading) {
-    return <LoadingSpinner />;
+    return (
+      <LoadingRegion loading={true}>
+        <CardGridSkeleton count={2} className="sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-2" />
+      </LoadingRegion>
+    );
   }
 
   if (error) {

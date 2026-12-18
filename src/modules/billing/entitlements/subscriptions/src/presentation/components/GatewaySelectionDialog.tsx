@@ -3,7 +3,9 @@
 import { useCallback, useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Dialog, DialogContent, DialogTitle } from "@core/ui/dialog";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { Skeleton } from "@core/ui/skeleton";
+import { CardGridSkeleton } from "@core/ui/skeleton-composites";
 import { GatewaySelectionStep, usePaymentGatewaysViewModel } from "@modules/entitlements/core";
 
 interface GatewaySelectionDialogProps {
@@ -59,9 +61,12 @@ export function GatewaySelectionDialog({
             name at all; it previously had none. */}
         <DialogTitle className="sr-only">{t("billing.dialogs.selectGateway")}</DialogTitle>
         {isLoading ? (
-          <div className="flex h-[300px] items-center justify-center rounded-nx-lg border border-nx-line bg-nx-surface p-8">
-            <LoadingSpinner showText={false} />
-          </div>
+          <LoadingRegion
+            loading={true}
+            className="rounded-nx-lg border border-nx-line bg-nx-surface p-6"
+          >
+            <CardGridSkeleton count={2} className="sm:grid-cols-1 md:grid-cols-1 xl:grid-cols-1" />
+          </LoadingRegion>
         ) : (
           <div className="relative">
             <GatewaySelectionStep
@@ -75,7 +80,11 @@ export function GatewaySelectionDialog({
                 feedback a per-button loading state would. */}
             {isSelecting && (
               <div className="absolute inset-0 flex items-center justify-center rounded-nx-lg bg-scrim">
-                <LoadingSpinner showText={false} />
+                <LoadingRegion loading={true}>
+                  <div className="rounded-nx-md border border-nx-line bg-nx-surface px-4 py-3 shadow-nx-popover">
+                    <Skeleton shape="text" className="h-3 w-24" />
+                  </div>
+                </LoadingRegion>
               </div>
             )}
           </div>

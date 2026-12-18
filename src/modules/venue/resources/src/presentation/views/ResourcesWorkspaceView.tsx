@@ -7,7 +7,8 @@ import { GitFork, Plus, Sliders, Search, Sparkles } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { GenericSelect } from "@core/crud/components/generic-select";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CardGridSkeleton } from "@core/ui/skeleton-composites";
 import { EmptyState } from "@core/ui/empty-state";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { PageHeader } from "@core/ui/page-header";
@@ -340,9 +341,9 @@ export function ResourcesWorkspaceView() {
 
       {/* Loading state */}
       {vm.loading ? (
-        <div className="flex h-64 items-center justify-center">
-          <LoadingSpinner showText={false} />
-        </div>
+        <LoadingRegion loading={true}>
+          <CardGridSkeleton count={6} />
+        </LoadingRegion>
       ) : vm.allItems.length === 0 ? (
         /* Empty State: First-time setup onboarding */
         <EmptyState

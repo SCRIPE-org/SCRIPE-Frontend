@@ -6,7 +6,8 @@ import { Alert, AlertDescription } from "@core/ui/alert";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { DetailPageSkeleton } from "@core/ui/skeleton-composites";
 import { AcademyWorkspaceGate } from "@modules/academy/shared";
 import { SessionFormDialog } from "../components/SessionFormDialog";
 import {
@@ -53,7 +54,11 @@ export function SessionDetailView({ id }: { id: string }) {
           {session && <SessionStatusBadge status={session.status} copy={copy} />}
         </header>
         {!vm.canView && <SessionFailure error="forbidden" copy={copy} />}
-        {vm.canView && vm.query.isPending && <LoadingSpinner />}
+        {vm.canView && vm.query.isPending && (
+          <LoadingRegion loading={true}>
+            <DetailPageSkeleton />
+          </LoadingRegion>
+        )}
         {vm.canView && vm.query.isError && (
           <SessionFailure
             error={sessionErrorKey(vm.query.error, "read")}

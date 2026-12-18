@@ -45,7 +45,8 @@ import {
 import type { AuthorizedRouteDescriptor } from "@core/navigation/domain/interfaces/INavigationRepository";
 import type { WorkspaceGroup } from "@core/navigation/domain/entities/WorkspaceGroup";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { ShellBootstrapSkeleton } from "@core/ui/skeleton-composites";
 import { DashboardLayout } from "@core/ui/layout/dashboard-layout";
 import {
   TenantContextRequiredGate,
@@ -542,8 +543,10 @@ function resolveRouteAccessSync({
 
 function renderLoadingScreen() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-nx-ground">
-      <LoadingSpinner />
+    <div className="flex min-h-screen bg-nx-ground">
+      <LoadingRegion loading={true} testId="route-guard-loading" className="flex min-w-0 flex-1">
+        <ShellBootstrapSkeleton variant="app" fullViewport />
+      </LoadingRegion>
     </div>
   );
 }

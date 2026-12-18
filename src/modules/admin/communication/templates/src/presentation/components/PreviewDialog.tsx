@@ -5,7 +5,8 @@ import { sanitizeEmailHtml } from "@core/common/sanitize";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { Skeleton } from "@core/ui/skeleton";
 import { EmptyState } from "@core/ui/empty-state";
 import { cn } from "@core/common/utils";
 import { Monitor, Tablet, Smartphone, Sun, Moon } from "lucide-react";
@@ -112,7 +113,14 @@ export function PreviewDialog({
           <DialogTitle>{t("messaging.templates.preview")}</DialogTitle>
         </DialogHeader>
 
-        {isLoading && <LoadingSpinner />}
+        {isLoading && (
+          <LoadingRegion loading={true}>
+            <div className="space-y-4">
+              <Skeleton shape="title" className="w-48" />
+              <Skeleton shape="block" className="h-64 w-full" />
+            </div>
+          </LoadingRegion>
+        )}
 
         {result && !isLoading && (
           <div className="space-y-4">

@@ -17,7 +17,8 @@ import { CoreSignupShell as SignupShell } from "@core/components/auth-surfaces";
 
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { FormSkeleton } from "@core/ui/skeleton-composites";
 import { CreditCard, LogOut, ShieldAlert } from "lucide-react";
 
 /**
@@ -47,10 +48,11 @@ export default function ActivateWorkspaceView() {
 
   if (isLoadingSub) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-nx-ground">
-        <div className="text-center">
-          <LoadingSpinner showText={false} />
-          <p className="mt-4 text-nx-ink-2">{t("common.loading")}</p>
+      <div className="flex min-h-screen items-center justify-center bg-nx-ground p-6">
+        <div className="w-full max-w-xl">
+          <LoadingRegion loading={true} label={t("common.loading")}>
+            <FormSkeleton fields={3} columns={1} />
+          </LoadingRegion>
         </div>
       </div>
     );
