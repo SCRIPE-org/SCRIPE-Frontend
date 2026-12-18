@@ -226,13 +226,13 @@ export function buildAdaptiveNavTree(
       }
 
       // Check authorization ONLY for this node's own concrete destination.
-      const hasHref = isNavigableHref(item.href);
+      const ownHref = isNavigableHref(item.href) ? item.href.trim() : null;
       const ownCanView = item.actions ? item.actions.canView !== false : item.canView !== false;
       const ownRouteAuthorized =
-        hasHref &&
+        ownHref !== null &&
         ownCanView &&
-        (typeof canAccessRoute === "function" ? canAccessRoute(item.href) : true);
-      const resolvedHref = ownRouteAuthorized ? item.href.trim() : null;
+        (typeof canAccessRoute === "function" ? canAccessRoute(ownHref) : true);
+      const resolvedHref = ownRouteAuthorized ? ownHref : null;
 
       // Omit empty/unauthorized branches cleanly.
       if (!resolvedHref && adaptedChildren.length === 0) {
@@ -315,8 +315,16 @@ export function resolveAdaptiveActiveRoute(
 ): AdaptiveActiveRouteState {
   const normalizedPathname = normalizeAdaptivePath(pathname);
 
-  let exactMatch: { chain: AdaptiveNavNode[]; href: string } | null = null;
-  let prefixMatch: { chain: AdaptiveNavNode[]; href: string; normalizedLen: number } | null = null;
+  type MatchCandidate = { chain: AdaptiveNavNode[]; href: string };
+  type PrefixCandidate = MatchCandidate & { normalizedLen: number };
+
+  const matchState: {
+    exact: MatchCandidate | null;
+    prefix: PrefixCandidate | null;
+  } = {
+    exact: null,
+    prefix: null,
+  };
 
   const visit = (list: readonly AdaptiveNavNode[], trail: AdaptiveNavNode[]) => {
     for (const node of list) {
@@ -324,17 +332,17 @@ export function resolveAdaptiveActiveRoute(
       if (node.href) {
         const normalizedHref = normalizeAdaptivePath(node.href);
         if (normalizedHref === normalizedPathname) {
-          if (!exactMatch || nextTrail.length > exactMatch.chain.length) {
-            exactMatch = { chain: nextTrail, href: node.href };
+          if (!matchState.exact || nextTrail.length > matchState.exact.chain.length) {
+            matchState.exact = { chain: nextTrail, href: node.href };
           }
         } else if (isBoundaryPrefixMatch(node.href, normalizedPathname)) {
           if (
-            !prefixMatch ||
-            normalizedHref.length > prefixMatch.normalizedLen ||
-            (normalizedHref.length === prefixMatch.normalizedLen &&
-              nextTrail.length > prefixMatch.chain.length)
+            !matchState.prefix ||
+            normalizedHref.length > matchState.prefix.normalizedLen ||
+            (normalizedHref.length === matchState.prefix.normalizedLen &&
+              nextTrail.length > matchState.prefix.chain.length)
           ) {
-            prefixMatch = {
+            matchState.prefix = {
               chain: nextTrail,
               href: node.href,
               normalizedLen: normalizedHref.length,
@@ -351,7 +359,7 @@ export function resolveAdaptiveActiveRoute(
 
   visit(nodes, []);
 
-  const winning: { chain: AdaptiveNavNode[]; href: string } | null = exactMatch ?? prefixMatch;
+  const winning: MatchCandidate | null = matchState.exact ?? matchState.prefix;
   if (!winning) {
     return {
       activeNodeId: null,
