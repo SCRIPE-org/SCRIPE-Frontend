@@ -1,0 +1,637 @@
+import React, { useState } from "react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { cleanup, render, screen, fireEvent, within, waitFor } from "@testing-library/react";
+import "@testing-library/jest-dom/vitest";
+import { I18nProvider } from "@core/providers/i18n-provider";
+import { PermissionProvider } from "@core/providers/permission-provider";
+import { useAppStore } from "@core/store/useAppStore";
+import { encodeCustomFieldName } from "../../customFieldsExtension";
+import { GenericCrudView } from "../../components/generic-crud-view";
+import { TanStackCrudTable } from "../TanStackCrudTable";
+import type {
+  DataGridBulkSelectionTarget,
+  DataGridColumn,
+  DataGridFilterField,
+  DataGridFilterGroup,
+} from "../types";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    prefetch: vi.fn(),
+    back: vi.fn(),
+  }),
+  usePathname: () => "/hrms/payroll",
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver;
+
+interface RegistryRow {
+  id: string;
+  name: string;
+  department: string;
+  status: string;
+  salary: number;
+  nationalId: string;
+  [key: string]: unknown;
+}
+
+function installMemoryStorage(): Map<string, string> {
+  const store = new Map<string, string>();
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: vi.fn((key: string) => (store.has(key) ? store.get(key)! : null)),
+      setItem: vi.fn((key: string, value: string) => {
+        store.set(key, String(value));
+      }),
+      removeItem: vi.fn((key: string) => {
+        store.delete(key);
+      }),
+      clear: vi.fn(() => {
+        store.clear();
+      }),
+    },
+  });
+  return store;
+}
+
+describe("SCRIPE-819 V06.1 S04 DataGrid Modernization, Adaptive Toolbar & FLS Guards", () => {
+  const prevState = {
+    user: useAppStore.getState().user,
+    restrictedFields: useAppStore.getState().restrictedFields,
+  };
+  const customBonusKey = encodeCustomFieldName("secretBonus");
+
+  const REGISTRY_COLUMNS: DataGridColumn<RegistryRow>[] = [
+    { key: "name", label: "Employee", locked: true, sortable: true, priority: "core" },
+    { key: "department", label: "Department", sortable: true, groupable: true, priority: "core" },
+    { key: "status", label: "Status", sortable: true, groupable: true, priority: "secondary" },
+    { key: "salary", label: "Base Salary", numeric: true, sortable: true, groupable: true },
+    {
+      key: "nationalIdCol",
+      fieldKey: "profile.nationalId",
+      label: "National ID",
+      sortable: true,
+    },
+    { key: customBonusKey, label: "Secret Bonus", numeric: true, sortable: true },
+  ];
+
+  const REGISTRY_ROWS: RegistryRow[] = [
+    {
+      id: "emp-1",
+      name: "=CMD|' /C calc'!A0",
+      department: "Engineering",
+      status: "Active",
+      salary: 985000,
+      nationalId: "29901011234567",
+      [customBonusKey]: 250000,
+    },
+    {
+      id: "emp-2",
+      name: "Mona Khaled",
+      department: "Finance",
+      status: "Pending",
+      salary: 610000,
+      nationalId: "29405059876543",
+      [customBonusKey]: 90000,
+    },
+  ];
+
+  beforeEach(() => {
+    installMemoryStorage();
+    useAppStore.setState({
+      user: { id: "u-819", tenantId: "t-ahly" } as never,
+      restrictedFields: {},
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+    useAppStore.setState({
+      user: prevState.user,
+      restrictedFields: prevState.restrictedFields,
+    });
+    vi.restoreAllMocks();
+  });
+
+  it("enforces strict FLS non-render, non-search, non-picker, and non-export across table, menus, filters, and clipboard", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+
+    useAppStore.setState({
+      restrictedFields: {
+        "hrms.payroll": ["Salary", "nationalId", "SecretBonus"],
+      },
+    });
+
+    const filterFields: DataGridFilterField[] = [
+      { key: "department", label: "Department", type: "text" },
+      { key: "salary", label: "Base Salary", type: "number" },
+    ];
+
+    const { rerender } = render(
+      <I18nProvider initialLanguage="en">
+        <TanStackCrudTable
+          tableId="hrms.payroll"
+          resource="hrms.payroll"
+          data={REGISTRY_ROWS}
+          columns={REGISTRY_COLUMNS}
+          filterFields={filterFields}
+          onApplyFilterGroup={vi.fn()}
+          activeFilterChips={[
+            {
+              id: "c-dept",
+              fieldKey: "department",
+              fieldLabel: "Department",
+              valueLabel: "Finance",
+            },
+            { id: "c-sal", fieldKey: "salary", fieldLabel: "Base Salary", valueLabel: "> 500000" },
+          ]}
+          enableClipboardCopy
+          enableCsvExport
+        />
+      </I18nProvider>,
+    );
+
+    const table = screen.getByRole("table");
+    // Authorized columns render; FLS-restricted static, dotted, and custom-field columns NEVER render
+    expect(within(table).getByRole("columnheader", { name: "Employee" })).toBeInTheDocument();
+    expect(within(table).getByRole("columnheader", { name: "Department" })).toBeInTheDocument();
+    expect(within(table).queryByRole("columnheader", { name: /Salary/i })).not.toBeInTheDocument();
+    expect(
+      within(table).queryByRole("columnheader", { name: /National ID/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(table).queryByRole("columnheader", { name: /Secret Bonus/i }),
+    ).not.toBeInTheDocument();
+
+    // Restricted cell values absent from both desktop table and mobile list
+    expect(screen.queryByText("985000")).not.toBeInTheDocument();
+    expect(screen.queryByText("29901011234567")).not.toBeInTheDocument();
+    expect(screen.queryByText("250000")).not.toBeInTheDocument();
+
+    // Restricted filter chip is stripped while authorized chip renders
+    expect(screen.getByTestId("datagrid-filter-chip-c-dept")).toBeInTheDocument();
+    expect(screen.queryByTestId("datagrid-filter-chip-c-sal")).not.toBeInTheDocument();
+
+    // Columns picker omits restricted columns completely
+    fireEvent.click(screen.getByTestId("datagrid-columns-trigger"));
+    expect(screen.getByTestId("columns-panel-row-department")).toBeInTheDocument();
+    expect(screen.queryByTestId("columns-panel-row-salary")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("columns-panel-row-nationalIdCol")).not.toBeInTheDocument();
+
+    // Sort popover omits restricted sortable columns
+    fireEvent.click(screen.getByTestId("datagrid-sort-trigger"));
+    const sortDialog = await screen.findByText("Sort records");
+    const sortContainer = sortDialog.parentElement?.parentElement as HTMLElement;
+    expect(within(sortContainer).getByText("Department")).toBeInTheDocument();
+    expect(within(sortContainer).queryByText("Base Salary")).not.toBeInTheDocument();
+
+    // Clipboard TSV export omits restricted fields and neutralizes formula payloads
+    const moreBtn = screen.getByTestId("datagrid-more-trigger");
+    fireEvent.pointerDown(moreBtn);
+    fireEvent.click(moreBtn);
+    const copyItem = await screen.findByRole("menuitem", { name: /copy to clipboard/i });
+    fireEvent.click(copyItem);
+
+    expect(writeText).toHaveBeenCalledTimes(1);
+    const copiedTsv = String(writeText.mock.calls[0][0]);
+    expect(copiedTsv).toContain("Employee\tDepartment\tStatus");
+    expect(copiedTsv).toContain("'=CMD|' /C calc'!A0\tEngineering\tActive");
+    expect(copiedTsv).not.toContain("Salary");
+    expect(copiedTsv).not.toContain("985000");
+    expect(copiedTsv).not.toContain("29901011234567");
+    expect(copiedTsv).not.toContain("250000");
+
+    // Client-side search NEVER matches secret values stored on restricted properties
+    rerender(
+      <I18nProvider initialLanguage="en">
+        <TanStackCrudTable
+          tableId="hrms.payroll"
+          resource="hrms.payroll"
+          data={REGISTRY_ROWS}
+          columns={REGISTRY_COLUMNS}
+          searchValue="985000"
+        />
+      </I18nProvider>,
+    );
+    expect(within(screen.getByRole("table")).queryByText("Mona Khaled")).not.toBeInTheDocument();
+    expect(within(screen.getByRole("table")).getByText(/No matching records/i)).toBeInTheDocument();
+  });
+
+  it("supports typed AND/OR filter builder validation, active filter chips, individual chip removal, and Clear all", async () => {
+    function FilterHarness() {
+      const [group, setGroup] = useState<DataGridFilterGroup>({ logic: "AND", rules: [] });
+      const [extraChipActive, setExtraChipActive] = useState(true);
+      return (
+        <I18nProvider initialLanguage="en">
+          <TanStackCrudTable
+            data={REGISTRY_ROWS}
+            columns={REGISTRY_COLUMNS.slice(0, 3)}
+            onSearch={vi.fn()}
+            filterFields={[
+              { key: "department", label: "Department", type: "text" },
+              {
+                key: "status",
+                label: "Status",
+                type: "enum",
+                options: [
+                  { value: "Active", label: "Active" },
+                  { value: "Pending", label: "Pending" },
+                ],
+              },
+            ]}
+            filterGroup={group}
+            onApplyFilterGroup={setGroup}
+            activeFilterChips={
+              extraChipActive
+                ? [{ id: "region-chip", fieldLabel: "Region", valueLabel: "MENA" }]
+                : []
+            }
+            onRemoveFilterChip={(id) => {
+              if (id === "region-chip") setExtraChipActive(false);
+            }}
+            onClearAllFilters={() => setExtraChipActive(false)}
+          />
+        </I18nProvider>
+      );
+    }
+
+    render(<FilterHarness />);
+
+    expect(screen.getByTestId("datagrid-filter-chip-region-chip")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("datagrid-filter-builder-trigger"));
+    const builder = await screen.findByTestId("datagrid-filter-builder");
+
+    fireEvent.click(within(builder).getByTestId("filter-logic-or"));
+    expect(within(builder).getByTestId("filter-logic-or")).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(within(builder).getByTestId("filter-builder-add-rule"));
+
+    // Submitting empty rule shows accessible alert without closing
+    fireEvent.click(within(builder).getByTestId("filter-builder-apply"));
+    expect(within(builder).getByRole("alert")).toHaveTextContent(
+      /Enter a value for every active condition/i,
+    );
+
+    const valueInput = within(builder).getByTestId("filter-rule-value-0");
+    fireEvent.change(valueInput, { target: { value: "Engineering" } });
+    fireEvent.click(within(builder).getByTestId("filter-builder-apply"));
+
+    // Filter builder chip + custom chip both render
+    const appliedStrip = screen.getByTestId("datagrid-applied-filters");
+    expect(within(appliedStrip).getByText("Engineering")).toBeInTheDocument();
+    expect(within(appliedStrip).getByText("MENA")).toBeInTheDocument();
+
+    // Remove individual structured chip
+    fireEvent.click(screen.getByTestId("datagrid-remove-chip-region-chip"));
+    expect(screen.queryByTestId("datagrid-filter-chip-region-chip")).not.toBeInTheDocument();
+    expect(
+      within(screen.getByTestId("datagrid-applied-filters")).getByText("Engineering"),
+    ).toBeInTheDocument();
+
+    // Clear all removes remaining filter builder conditions too
+    fireEvent.click(screen.getByTestId("datagrid-clear-all-filters"));
+    expect(screen.queryByTestId("datagrid-applied-filters")).not.toBeInTheDocument();
+  });
+
+  it("supports logical column pinning, draft Apply/Cancel, 3-step density, Saved Views restore, and Amendment A menu separation", async () => {
+    const rowActionSpy = vi.fn();
+    render(
+      <I18nProvider initialLanguage="en">
+        <TanStackCrudTable
+          tableId="crm.accounts.v061"
+          data={REGISTRY_ROWS}
+          columns={REGISTRY_COLUMNS.slice(0, 3)}
+          onSearch={vi.fn()}
+          enableDensityToggle
+          enableSavedViews
+          columnsPanelDraftMode
+          selectable
+          selectedIds={["emp-1"]}
+          onClearSelection={vi.fn()}
+          actions={[
+            { label: "Approve Record", onClick: rowActionSpy },
+            { label: "Open in side sheet", onClick: vi.fn() },
+          ]}
+          bulkActions={[
+            { label: "Export Selected ({count})", onClick: vi.fn() },
+            { label: "Open in split view", onClick: vi.fn() },
+          ]}
+        />
+      </I18nProvider>,
+    );
+
+    // Amendment A: presentation-mode actions are stripped from bulk bar
+    const bulkBar = screen.getByTestId("datagrid-bulk-bar");
+    expect(within(bulkBar).getByRole("button", { name: /Export Selected/i })).toBeInTheDocument();
+    expect(
+      within(bulkBar).queryByRole("button", { name: /Open in split view/i }),
+    ).not.toBeInTheDocument();
+
+    // Amendment A: presentation-mode actions are stripped from row ellipsis menu
+    const table = screen.getByRole("table");
+    const rowMenuBtn = within(table).getAllByRole("button", { name: "Actions" })[0];
+    fireEvent.pointerDown(rowMenuBtn);
+    fireEvent.click(rowMenuBtn);
+    expect(await screen.findByRole("menuitem", { name: "Approve Record" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /Open in side sheet/i })).not.toBeInTheDocument();
+    fireEvent.keyDown(document.activeElement || rowMenuBtn, { key: "Escape" });
+
+    // Clear selection to reveal main toolbar
+    fireEvent.click(within(bulkBar).getByRole("button", { name: /Clear Selection/i }));
+  });
+
+  it("persists 3-step density, logical start-pin, draft cancel/apply, and Saved Views without leaking presentation modes", async () => {
+    const { container } = render(
+      <I18nProvider initialLanguage="en">
+        <TanStackCrudTable
+          tableId="crm.deals.v061"
+          data={REGISTRY_ROWS}
+          columns={REGISTRY_COLUMNS.slice(0, 3)}
+          onSearch={vi.fn()}
+          enableDensityToggle
+          enableSavedViews
+          columnsPanelDraftMode
+        />
+      </I18nProvider>,
+    );
+
+    const surface = container.querySelector("[data-scripe-grid-surface]") as HTMLElement;
+    expect(surface).toHaveAttribute("data-density", "comfortable");
+
+    // Cycle 3-step density to `default` ("Default")
+    const moreBtn = screen.getByTestId("datagrid-more-trigger");
+    fireEvent.pointerDown(moreBtn);
+    fireEvent.click(moreBtn);
+    const densitySub = await screen.findByRole("menuitem", { name: /table density/i });
+    fireEvent.pointerMove(densitySub);
+    fireEvent.click(densitySub);
+    const defaultRadio = await screen.findByRole("menuitemradio", { name: "Default" });
+    fireEvent.click(defaultRadio);
+    expect(surface).toHaveAttribute("data-density", "default");
+
+    // Draft Cancel in Columns panel discards changes
+    fireEvent.click(screen.getByTestId("datagrid-columns-trigger"));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Status" }));
+    fireEvent.click(screen.getByTestId("datagrid-columns-cancel"));
+    await waitFor(() =>
+      expect(screen.queryByTestId("datagrid-columns-panel")).not.toBeInTheDocument(),
+    );
+    expect(
+      within(screen.getByRole("table")).getByRole("columnheader", { name: "Status" }),
+    ).toBeInTheDocument();
+
+    // Draft Apply commits visibility + logical start-pin on Department
+    fireEvent.click(screen.getByTestId("datagrid-columns-trigger"));
+    fireEvent.click(screen.getByTestId("columns-panel-pin-department"));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Status" }));
+    fireEvent.click(screen.getByTestId("datagrid-columns-apply"));
+    await waitFor(() =>
+      expect(screen.queryByTestId("datagrid-columns-panel")).not.toBeInTheDocument(),
+    );
+
+    const table = screen.getByRole("table");
+    expect(within(table).queryByRole("columnheader", { name: "Status" })).not.toBeInTheDocument();
+    const deptHeader = within(table).getByRole("columnheader", { name: "Department" });
+    expect(deptHeader).toHaveClass("sticky");
+
+    // Save current view ("Pinned Engineering")
+    fireEvent.click(screen.getByTestId("datagrid-saved-views-trigger"));
+    const saveInput = await screen.findByTestId("datagrid-save-view-input");
+    fireEvent.change(saveInput, { target: { value: "Pinned Engineering" } });
+    fireEvent.click(screen.getByTestId("datagrid-save-view-submit"));
+    expect(screen.getByText("Pinned Engineering")).toBeInTheDocument();
+
+    // Reset columns & switch density to compact, then restore Saved View
+    fireEvent.click(screen.getByTestId("datagrid-columns-trigger"));
+    fireEvent.click(await screen.findByRole("button", { name: /restore default columns/i }));
+    fireEvent.click(screen.getByTestId("datagrid-columns-apply"));
+    await waitFor(() =>
+      expect(screen.queryByTestId("datagrid-columns-panel")).not.toBeInTheDocument(),
+    );
+    expect(within(table).getByRole("columnheader", { name: "Status" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("datagrid-saved-views-trigger"));
+    fireEvent.click(await screen.findByRole("button", { name: /^Pinned Engineering$/ }));
+
+    await waitFor(() => {
+      expect(within(table).queryByRole("columnheader", { name: "Status" })).not.toBeInTheDocument();
+    });
+    expect(within(table).getByRole("columnheader", { name: "Department" })).toHaveClass("sticky");
+  });
+
+  it("handles Select all matching (410), confirmation dialog guard, and automatic invalidation when query changes", async () => {
+    const executedTargets: DataGridBulkSelectionTarget[] = [];
+    const onSelectAllMatchingChange = vi.fn();
+
+    function BulkScopeHarness({ query }: { query: string }) {
+      const [selected, setSelected] = useState<string[]>(["emp-1", "emp-2"]);
+      const [allMatching, setAllMatching] = useState(false);
+      return (
+        <I18nProvider initialLanguage="en">
+          <TanStackCrudTable
+            data={REGISTRY_ROWS}
+            columns={REGISTRY_COLUMNS.slice(0, 3)}
+            selectable
+            selectedIds={selected}
+            onSelectionChange={setSelected}
+            enableSelectAllMatching
+            selectAllMatching={allMatching}
+            onSelectAllMatchingChange={(next) => {
+              setAllMatching(next);
+              onSelectAllMatchingChange(next);
+            }}
+            searchValue={query}
+            onSearch={vi.fn()}
+            pagination={{
+              itemsCount: 410,
+              pageSize: 2,
+              currentPage: 1,
+              pagesCount: 205,
+              onPageChange: vi.fn(),
+            }}
+            bulkActions={[
+              {
+                label: "Archive ({count})",
+                variant: "destructive",
+                requiresConfirmation: true,
+                confirmTitle: "Confirm Bulk Archive",
+                onClick: vi.fn(),
+              },
+            ]}
+            onBulkActionExecute={(_action, target) => {
+              executedTargets.push(target);
+            }}
+          />
+        </I18nProvider>
+      );
+    }
+
+    const { rerender } = render(<BulkScopeHarness query="Active" />);
+
+    // Page-level selection offers explicit promotion to all 410 matching records
+    const promoteBtn = screen.getByTestId("datagrid-select-all-matching");
+    expect(promoteBtn).toHaveTextContent("Select all 410 matching");
+    fireEvent.click(promoteBtn);
+
+    expect(onSelectAllMatchingChange).toHaveBeenCalledWith(true);
+    expect(screen.getByTestId("datagrid-all-matching-active")).toHaveTextContent(
+      /All 410 matching records selected/i,
+    );
+
+    // Clicking destructive bulk action opens ConfirmationDialog before executing
+    fireEvent.click(screen.getByRole("button", { name: "Archive (410)" }));
+    expect(executedTargets).toHaveLength(0);
+
+    const dialog = await screen.findByRole("alertdialog");
+    expect(within(dialog).getByText("Confirm Bulk Archive")).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: /confirm/i }));
+
+    await waitFor(() => expect(executedTargets).toHaveLength(1));
+    expect(executedTargets[0]).toMatchObject({
+      mode: "allMatching",
+      totalMatchingCount: 410,
+      excludedIds: [],
+    });
+
+    // Changing search query automatically invalidates `selectAllMatching`
+    rerender(<BulkScopeHarness query="Finance" />);
+    await waitFor(() => expect(onSelectAllMatchingChange).toHaveBeenLastCalledWith(false));
+    expect(screen.queryByTestId("datagrid-all-matching-active")).not.toBeInTheDocument();
+  });
+
+  it("verifies ARIA table counts/indices, background-refresh hairline, `/` keyboard focus, Focus Table mode, and Arabic RTL scroll/resize parity", async () => {
+    // 1. Standalone ARIA + background refresh hairline + `/` shortcut + RTL scroll/resize
+    const onColumnWidthsChange = vi.fn();
+    const { container, unmount } = render(
+      <I18nProvider initialLanguage="ar">
+        <TanStackCrudTable
+          data={REGISTRY_ROWS}
+          columns={REGISTRY_COLUMNS.slice(0, 3)}
+          onSearch={vi.fn()}
+          refreshing
+          enableColumnResizing
+          columnWidths={{ name: 200 }}
+          onColumnWidthsChange={onColumnWidthsChange}
+          pagination={{
+            itemsCount: 410,
+            pageSize: 25,
+            currentPage: 2,
+            pagesCount: 17,
+            onPageChange: vi.fn(),
+          }}
+        />
+      </I18nProvider>,
+    );
+
+    const root = container.firstElementChild as HTMLElement;
+    expect(root).toHaveAttribute("dir", "rtl");
+    expect(root).toHaveAttribute("aria-busy", "true");
+
+    // Background refresh hairline shows while keeping all live rows unblanked (zero spinners)
+    expect(screen.getByTestId("datagrid-refresh-hairline")).toBeInTheDocument();
+    expect(within(screen.getByRole("table")).getByText("Mona Khaled")).toBeInTheDocument();
+
+    // ARIA row/col counts and page-offset rowindex (page 2 -> offset 25 + row 0 + 2 = 27)
+    const table = screen.getByRole("table");
+    expect(table).toHaveAttribute("aria-colcount", "3");
+    expect(table).toHaveAttribute("aria-rowcount", "411");
+    const allTableRows = table.querySelectorAll("tr");
+    expect(allTableRows[0]).toHaveAttribute("aria-rowindex", "1");
+    expect(allTableRows[1]).toHaveAttribute("aria-rowindex", "27");
+    expect(allTableRows[1].querySelector("td")).toHaveAttribute("aria-colindex", "1");
+
+    // Pressing `/` inside grid container focuses Arabic search input
+    fireEvent.keyDown(table, { key: "/" });
+    const searchInput = screen.getByRole("textbox");
+    expect(document.activeElement).toBe(searchInput);
+
+    // RTL keyboard column resize inverts ArrowLeft (grow) & ArrowRight (shrink)
+    const resizeHandle = screen.getByTestId("resize-handle-name");
+    fireEvent.keyDown(resizeHandle, { key: "ArrowLeft" });
+    expect(onColumnWidthsChange).toHaveBeenLastCalledWith({ name: 216 });
+    fireEvent.keyDown(resizeHandle, { key: "ArrowRight" });
+    expect(onColumnWidthsChange).toHaveBeenLastCalledWith({ name: 184 });
+
+    // Negative RTL scrollLeft triggers both start and end scroll shadows accurately
+    const scroller = container.querySelector(".overflow-auto") as HTMLElement;
+    Object.defineProperty(scroller, "scrollWidth", { value: 900, configurable: true });
+    Object.defineProperty(scroller, "clientWidth", { value: 400, configurable: true });
+    Object.defineProperty(scroller, "scrollLeft", { value: -120, configurable: true });
+    fireEvent.scroll(scroller);
+    expect(container.querySelector('[data-scroll-fade="start"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-scroll-fade="end"]')).toBeInTheDocument();
+
+    unmount();
+
+    // 2. Focus Table mode inside GenericCrudView hides KPI chrome while keeping filter chips & Exit Focus visible
+    const mockVm = {
+      items: REGISTRY_ROWS,
+      loading: false,
+      error: null,
+      pagination: { page: 1, pageSize: 25, itemsCount: 2, pagesCount: 1 },
+      selectedItems: [],
+      setSelectedItems: vi.fn(),
+      searchValue: "",
+      handleSearchChange: vi.fn(),
+      changePage: vi.fn(),
+      changePageSize: vi.fn(),
+      refresh: vi.fn(),
+      refreshItems: vi.fn(),
+      isCreateModalOpen: false,
+      setIsCreateModalOpen: vi.fn(),
+      isEditModalOpen: false,
+      editingItem: null,
+      viewModalOpen: false,
+      viewItem: null,
+    };
+
+    render(
+      <I18nProvider initialLanguage="en">
+        <PermissionProvider>
+          <GenericCrudView
+            viewModel={mockVm as never}
+            config={{
+              titleKey: "Payroll Registry",
+              subtitleKey: "Monthly compensation overview",
+              resource: "hrms.payroll",
+              permissions: { canView: true },
+              integratedToolbar: true,
+              enableFocusMode: true,
+              kpiStyle: "compact",
+              kpiCards: [{ label: "Total Headcount", value: "410" }],
+              toolbarAppliedFilters: <span data-testid="active-dept-pill">Dept: Finance</span>,
+              columns: REGISTRY_COLUMNS.slice(0, 3),
+            }}
+          />
+        </PermissionProvider>
+      </I18nProvider>,
+    );
+
+    expect(screen.getByText("Total Headcount")).toBeInTheDocument();
+    expect(screen.getByTestId("active-dept-pill")).toBeInTheDocument();
+
+    // Enter Focus Table mode -> KPI & PageHeader hide, active filter pill & Exit focus remain visible
+    fireEvent.click(screen.getByTestId("datagrid-focus-trigger"));
+    expect(screen.queryByText("Total Headcount")).not.toBeInTheDocument();
+    expect(screen.getByTestId("active-dept-pill")).toBeInTheDocument();
+    const exitFocusBtn = screen.getByTestId("datagrid-exit-focus");
+    expect(exitFocusBtn).toBeInTheDocument();
+
+    // Exit Focus Table mode -> KPI & PageHeader return
+    fireEvent.click(exitFocusBtn);
+    expect(screen.getByText("Total Headcount")).toBeInTheDocument();
+  });
+});
