@@ -437,4 +437,136 @@ describe("useFormLifecycleGuard, ComposableRecordDetail & RecordDisplayPreferenc
     expect(css).toContain("prefers-reduced-motion: reduce");
     expect(css).toContain('[data-reduced-motion="true"]');
   });
+
+  it("keeps ungrouped mandatory sections visible with tabs, localizes tab labels, scopes section DOM IDs per instance, honors false preference callback, and isolates in-flight saves across scope changes and mid-save edits", async () => {
+    // 1. Ungrouped mandatory section stays visible above tabs + localized tab labels + instance-scoped DOM IDs
+    const tabbedSections: RecordSectionDescriptor[] = [
+      {
+        id: "summary",
+        title: "Identity",
+        mandatory: true,
+        status: "ready",
+        content: <div data-testid="ungrouped-mandatory">Always Visible</div>,
+      },
+      {
+        id: "rel",
+        title: "Related Items",
+        tab: "related",
+        status: "ready",
+        content: <div>Related Body</div>,
+      },
+      {
+        id: "docs",
+        title: "Files",
+        tab: "documents",
+        tabLabel: "Custom Docs Label",
+        status: "ready",
+        content: <div>Docs Body</div>,
+      },
+    ];
+
+    render(
+      <div>
+        <ComposableRecordDetail record={{ id: "1" }} title="First" sections={tabbedSections} />
+        <ComposableRecordDetail record={{ id: "2" }} title="Second" sections={tabbedSections} />
+      </div>,
+    );
+
+    expect(screen.getAllByTestId("ungrouped-mandatory")).toHaveLength(2);
+    expect(screen.getAllByTestId("record-tab-related")[0]).toHaveTextContent(
+      "recordExperience.detail.tabs.related",
+    );
+    expect(screen.getAllByTestId("record-tab-documents")[0]).toHaveTextContent("Custom Docs Label");
+
+    // Two instances with identical section.id === "summary" MUST have distinct aria-labelledby IDs
+    const summaries = screen.getAllByTestId("record-section-summary");
+    expect(summaries[0].getAttribute("aria-labelledby")).not.toBe(
+      summaries[1].getAttribute("aria-labelledby"),
+    );
+
+    // 2. RecordDisplayPreferencesPanel accepts Promise<boolean> returning false and keeps draft intact
+    const refusedReset = vi.fn(async () => false);
+    const onOpenChange = vi.fn();
+    render(
+      <RecordDisplayPreferencesPanel
+        scope="registry"
+        registryLabel="Invoices"
+        capability={INVOICES_CAP}
+        globalPreferences={{ viewMode: "adaptive", editMode: "adaptive" }}
+        registryOverride={{ viewMode: "side_sheet", editMode: "inherit" }}
+        onApplyRegistry={async () => false}
+        onResetOverride={refusedReset}
+        onOpenChange={onOpenChange}
+      />,
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("registry-prefs-reset-btn"));
+    });
+    expect(refusedReset).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    // 3. In-flight save isolation across scope change + submittedValues baseline when user edits mid-save
+    let resolveSaveA!: (outcome: SaveRecordOutcome) => void;
+    const saveMock = vi.fn(
+      () =>
+        new Promise<SaveRecordOutcome>((resolve) => {
+          resolveSaveA = resolve;
+        }),
+    );
+
+    const { rerender } = render(
+      <FormLifecycleHarness
+        tenantId="tenant-a"
+        actorId="alice"
+        recordId="rec-A"
+        onSave={saveMock}
+        onNavigateAway={vi.fn()}
+      />,
+    );
+
+    // Edit Record A and start saving (in-flight), then type a newer edit BEFORE server resolves
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Submitted V1" } });
+    fireEvent.click(screen.getByTestId("submit-btn"));
+    expect(screen.getByTestId("form-status")).toHaveTextContent("submitting");
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Unsaved V2" } });
+
+    await act(async () => {
+      resolveSaveA({ ok: true });
+    });
+    // Baseline became "Submitted V1", NOT "Unsaved V2", so form remains dirty with "Unsaved V2"
+    expect(screen.getByTestId("form-dirty")).toHaveTextContent("dirty");
+    expect(screen.getByLabelText("Title")).toHaveValue("Unsaved V2");
+
+    // Start another in-flight save on Record A, switch to Record B, then settle Record A -> Record B stays unaffected!
+    let resolveStaleA!: (outcome: SaveRecordOutcome) => void;
+    saveMock.mockImplementationOnce(
+      () =>
+        new Promise<SaveRecordOutcome>((resolve) => {
+          resolveStaleA = resolve;
+        }),
+    );
+    fireEvent.click(screen.getByTestId("submit-btn"));
+
+    rerender(
+      <FormLifecycleHarness
+        tenantId="tenant-a"
+        actorId="alice"
+        recordId="rec-B"
+        onSave={saveMock}
+        onNavigateAway={vi.fn()}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Record B Edit" } });
+
+    await act(async () => {
+      resolveStaleA({
+        ok: false,
+        conflict: { rowVersion: "stale", diffs: [] },
+      });
+    });
+    // Record A's stale conflict MUST NOT attach to Record B!
+    expect(screen.getByTestId("form-conflict")).toHaveTextContent("no-conflict");
+    expect(screen.getByTestId("form-status")).toHaveTextContent("editing");
+    expect(screen.getByLabelText("Title")).toHaveValue("Record B Edit");
+  });
 });

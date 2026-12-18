@@ -327,4 +327,70 @@ describe("RecordActionMenu, RecordActionBar & RecordExperienceHost — SCRIPE-82
     );
     expect(onNavigateFullPage).toHaveBeenCalledWith(record, "/admin/users/u-9");
   });
+
+  it("binds pending confirmation strictly to the originating record and distinguishes records when activeRecordId is omitted", async () => {
+    const onDelete = vi.fn();
+    const recordA: SampleRecord = { id: "u-a", name: "Record A" };
+    const recordB: SampleRecord = { id: "u-b", name: "Record B" };
+
+    const deleteActions: RecordActionDescriptor<SampleRecord>[] = [
+      {
+        id: "archive-confirm",
+        label: "Archive Record",
+        kind: "workflow",
+        requiresConfirmation: true,
+        confirmationTitle: "Confirm archive",
+        onExecute: onDelete,
+      },
+    ];
+
+    const { rerender } = render(<RecordActionBar record={recordA} actions={deleteActions} />);
+    fireEvent.click(screen.getByTestId("record-bar-action-archive-confirm"));
+    expect(await screen.findByText("Confirm archive")).toBeInTheDocument();
+
+    // Record prop changes from A to B while confirmation dialog is open -> confirm MUST still target Record A!
+    rerender(<RecordActionBar record={recordB} actions={deleteActions} />);
+    fireEvent.click(screen.getByRole("button", { name: "Archive Record" }));
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    expect(onDelete).toHaveBeenCalledWith(recordA);
+
+    // Switching activeRecord without activeRecordId in full_page mode dispatches for both distinct records
+    const onNavigate = vi.fn();
+    const fullPagePrefs = updateRegistryRecordOverride(
+      createDefaultRecordDisplayPreferences(),
+      "identity.users",
+      { viewMode: "full_page" },
+    );
+    const { rerender: rerenderHost } = render(
+      <RecordExperienceHost
+        collection={<div>Grid</div>}
+        activeRecord={recordA}
+        intent="view"
+        capability={USERS_CAP}
+        preferences={fullPagePrefs}
+        containerWidthOverride={1440}
+        onRequestClose={vi.fn()}
+        onNavigateFullPage={onNavigate}
+        renderRecordContent={() => null}
+      />,
+    );
+    expect(onNavigate).toHaveBeenCalledTimes(1);
+    expect(onNavigate).toHaveBeenLastCalledWith(recordA, null);
+
+    rerenderHost(
+      <RecordExperienceHost
+        collection={<div>Grid</div>}
+        activeRecord={recordB}
+        intent="view"
+        capability={USERS_CAP}
+        preferences={fullPagePrefs}
+        containerWidthOverride={1440}
+        onRequestClose={vi.fn()}
+        onNavigateFullPage={onNavigate}
+        renderRecordContent={() => null}
+      />,
+    );
+    expect(onNavigate).toHaveBeenCalledTimes(2);
+    expect(onNavigate).toHaveBeenLastCalledWith(recordB, null);
+  });
 });

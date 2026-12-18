@@ -258,6 +258,7 @@ describe("record-presentation-preferences — SCRIPE-820 4-Tier Resolver & Amend
     expect(isProhibitedPresentationModeAction("Split View")).toBe(true);
     expect(isProhibitedPresentationModeAction("Expanded Row")).toBe(true);
     expect(isProhibitedPresentationModeAction("Open in Dialog")).toBe(true);
+    expect(isProhibitedPresentationModeAction("Dialog", "dialog")).toBe(true);
     expect(isProhibitedPresentationModeAction("View details")).toBe(false);
     expect(isProhibitedPresentationModeAction("Edit")).toBe(false);
 
@@ -266,6 +267,7 @@ describe("record-presentation-preferences — SCRIPE-820 4-Tier Resolver & Amend
       { id: "view-dup", label: "View details", kind: "view-details", onExecute: vi.fn() },
       { id: "open-sheet", label: "Open in Side Sheet", kind: "utility", onExecute: vi.fn() },
       { id: "open-page", label: "Open in Full Page", kind: "utility", onExecute: vi.fn() },
+      { id: "dialog", label: "Dialog", kind: "utility", onExecute: vi.fn() },
       { id: "edit", label: "Edit", kind: "edit", onExecute: vi.fn() },
       { id: "approve", label: "Approve", kind: "workflow", authorized: true, onExecute: vi.fn() },
       { id: "delete", label: "Delete", kind: "destructive", authorized: false, onExecute: vi.fn() },
@@ -273,5 +275,41 @@ describe("record-presentation-preferences — SCRIPE-820 4-Tier Resolver & Amend
 
     const clean = sanitizeAmendmentAActions(rawActions);
     expect(clean.map((a) => a.id)).toEqual(["view", "edit", "approve"]);
+
+    // Width-safe fallback: ["split_view","dialog"] at 768px falls back to "dialog" (never returns split_view again)
+    const splitDialogCap: RecordExperienceCapability = {
+      registryKey: "custom.splitDialog",
+      allowedViewModes: ["split_view", "dialog"],
+      allowedEditModes: ["dialog"],
+      domainDefaultView: "split_view",
+      domainDefaultEdit: "dialog",
+      minSplitWidth: 940,
+    };
+    const narrowSplitFallback = resolveRecordViewPresentation({
+      capability: splitDialogCap,
+      preferences: createDefaultRecordDisplayPreferences(),
+      containerWidth: 768,
+    });
+    expect(narrowSplitFallback.mode).toBe("dialog");
+    expect(narrowSplitFallback.requestedMode).toBe("split_view");
+    expect(narrowSplitFallback.didFallback).toBe(true);
+
+    // Width-safe fallback: ["expanded_row","dialog"] at 500px falls back to "dialog"
+    const expandedDialogCap: RecordExperienceCapability = {
+      registryKey: "custom.expandedDialog",
+      allowedViewModes: ["expanded_row", "dialog"],
+      allowedEditModes: ["dialog"],
+      domainDefaultView: "expanded_row",
+      domainDefaultEdit: "dialog",
+      minExpandedRowWidth: 640,
+    };
+    const narrowExpandedFallback = resolveRecordViewPresentation({
+      capability: expandedDialogCap,
+      preferences: createDefaultRecordDisplayPreferences(),
+      containerWidth: 500,
+    });
+    expect(narrowExpandedFallback.mode).toBe("dialog");
+    expect(narrowExpandedFallback.requestedMode).toBe("expanded_row");
+    expect(narrowExpandedFallback.didFallback).toBe(true);
   });
 });
