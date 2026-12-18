@@ -5,6 +5,8 @@ import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { EmptyState } from "@core/ui/empty-state";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CalendarSkeleton } from "@core/ui/skeleton-composites";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { cn, resolveIntlLocale } from "@core/common/utils";
@@ -31,6 +33,8 @@ export interface CrudCalendarSectionProps<TItem = any> {
   onCalendarMonthChange?: (month: Date) => void;
   /** Authoritative IANA timezone id used to bucket UTC instants into calendar days. */
   timeZone?: string;
+  /** True while initial data is loading — renders CalendarSkeleton instead of empty grid/agenda. */
+  loading?: boolean;
 }
 
 const MAX_CELL_CHIPS = 3;
@@ -202,6 +206,7 @@ export const CrudCalendarSection = memo(function CrudCalendarSection<TItem = any
   calendarMonth,
   onCalendarMonthChange,
   timeZone,
+  loading = false,
 }: CrudCalendarSectionProps<TItem>) {
   const { t, language, direction } = useCrudI18n();
   const intlLocale = resolveIntlLocale(language);
@@ -276,6 +281,16 @@ export const CrudCalendarSection = memo(function CrudCalendarSection<TItem = any
       todayAnchor.getDate(),
     );
   }, [timeZone, todayAnchor]);
+
+  if (loading) {
+    return (
+      <LoadingRegion loading={true} testId="crud-calendar-loading">
+        <div dir={direction}>
+          <CalendarSkeleton layout={calendarLayout} />
+        </div>
+      </LoadingRegion>
+    );
+  }
 
   if (calendarLayout === "month-grid") {
     const activeMonthPrefix = `${activeMonth.getFullYear()}-${String(

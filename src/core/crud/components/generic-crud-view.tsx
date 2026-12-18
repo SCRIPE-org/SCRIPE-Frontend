@@ -59,8 +59,9 @@ import {
   DialogTitle,
 } from "@core/ui/dialog";
 import { GenericForm, FieldConfig } from "@core/ui/forms/generic-form";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion, QueryUiStateFrame } from "@core/ui/loading-region";
 import { Skeleton } from "@core/ui/skeleton";
+import { FormSkeleton, KanbanSkeleton, KpiRowSkeleton } from "@core/ui/skeleton-composites";
 import { ErrorMessage } from "@core/ui/error-message";
 import { EmptyState } from "@core/ui/empty-state";
 import { PageHeader } from "@core/ui/page-header";
@@ -1720,20 +1721,8 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     Boolean(activeDetailDrawerItem) ||
     isDataExchangeOpen;
 
-  if (
-    viewModel.loading &&
-    viewModel.items.length === 0 &&
-    !anyModalOpen &&
-    !config?.customHeaderContent &&
-    !config?.toolbarContent &&
-    !config?.kpiCards &&
-    !effectiveSummaryContent &&
-    !config?.statusTabs &&
-    !config?.savedViews &&
-    config?.layoutPreset !== "operational-split"
-  ) {
-    return <LoadingSpinner showText={false} />;
-  }
+  const isInitialLoading = Boolean(viewModel.loading && (viewModel.items?.length ?? 0) === 0);
+  const isBackgroundRefreshing = Boolean(viewModel.loading && (viewModel.items?.length ?? 0) > 0);
 
   if (viewModel.error && viewModel.items.length === 0 && !anyModalOpen) {
     return <ErrorMessage message={viewModel.error} onRetry={viewModel.refresh} />;
@@ -1917,13 +1906,18 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
               <span className="truncate">{view.label}</span>
             </span>
             <span className="flex shrink-0 items-center gap-1.5">
-              {typeof view.count === "number" && Number.isFinite(view.count) && (
-                <Badge
-                  variant="neutral"
-                  className="rounded-full px-1.5 py-0 text-[11px] tabular-nums"
-                >
-                  {view.count.toLocaleString(intlLocale)}
-                </Badge>
+              {isInitialLoading && typeof view.count === "number" ? (
+                <Skeleton shape="chip" className="h-4 w-7" />
+              ) : (
+                typeof view.count === "number" &&
+                Number.isFinite(view.count) && (
+                  <Badge
+                    variant="neutral"
+                    className="rounded-full px-1.5 py-0 text-[11px] tabular-nums"
+                  >
+                    {view.count.toLocaleString(intlLocale)}
+                  </Badge>
+                )
               )}
               {isSelected && (
                 <Check className="size-3.5 shrink-0 text-nx-accent" aria-hidden="true" />
@@ -2409,6 +2403,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
             (config.kpiStyle === "compact" && isStatGridItemsArray(config.kpiCards) ? (
               <KpiCompactStrip
                 items={config.kpiCards}
+                loading={isInitialLoading}
                 collapsible={isSummaryCollapsible}
                 defaultCollapsed={Boolean(initialSummaryCollapsed)}
                 collapsed={hostSummaryToggleInTabs ? summaryCollapsed : undefined}
@@ -2418,6 +2413,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
             ) : isStatGridItemsArray(config.kpiCards) ? (
               <StatGrid
                 items={config.kpiCards}
+                loading={isInitialLoading}
                 columns={
                   config.kpiCards.length === 5
                     ? 5
@@ -2429,7 +2425,9 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                 }
               />
             ) : isStatGridProps(config.kpiCards) ? (
-              <StatGrid {...config.kpiCards} />
+              <StatGrid {...config.kpiCards} loading={isInitialLoading} />
+            ) : isInitialLoading ? (
+              <KpiRowSkeleton count={4} compact={config.kpiStyle === "compact"} />
             ) : (
               <>{config.kpiCards}</>
             ))}
@@ -2440,6 +2438,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       {hasStatusTabs ? (
         <CrudStatusTabs
           tabs={config!.statusTabs!}
+          loading={isInitialLoading}
           activeKey={config!.activeStatusTab ?? config!.statusTabs![0].key}
           onChange={(key) => config!.onStatusTabChange?.(key)}
           variant={config?.statusTabsVariant ?? "pills"}
@@ -2461,6 +2460,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
             label: view.label,
             count: view.count,
           }))}
+          loading={isInitialLoading}
           activeKey={activeSavedView?.id ?? config!.savedViews![0].id}
           onChange={(key) => {
             const matched = config?.savedViews?.find((view) => view.id === key);
@@ -2587,484 +2587,522 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         </Alert>
       )}
 
-      {activeViewMode === "CardGrid" ? (
-        <CrudCardGridSection
-          items={viewModel.items || []}
-          columns={columns}
-          loading={viewModel.loading}
-          renderCardGridItem={config?.renderCardGridItem as any}
-          renderRowActionButtons={renderRowActionButtons}
-          cardGridClassName={config?.cardGridClassName}
-          getCardClassName={config?.getCardClassName as any}
-          emptyState={emptyState}
-          emptyLabel={t("common.noData")}
-        />
-      ) : activeViewMode === "Kanban" ? (
-        config?.customKanbanContent ? (
-          <>{config.customKanbanContent}</>
-        ) : config?.workflowKanbanConfig ? (
-          <GenericWorkflowKanban
-            config={
-              isIntegratedToolbar
-                ? {
-                    ...config.workflowKanbanConfig,
-                    hideToolbar: true,
-                  }
-                : config.workflowKanbanConfig
-            }
-            items={viewModel.items || []}
-            renderRowActionButtons={renderRowActionButtons}
-            columns={columns}
-            emptyState={emptyState}
-            emptyLabel={t("common.noData")}
-          />
-        ) : (
-          (() => {
-            const groupKey =
-              config?.kanbanGroupField ||
-              columns.find((c) => /status|state|stage|phase|category|type/i.test(c.key))?.key ||
-              columns[0]?.key ||
-              "status";
-
-            const legacyStages: WorkflowKanbanStageConfig[] =
-              config?.kanbanColumns && config.kanbanColumns.length > 0
-                ? config.kanbanColumns.map((col) => ({
-                    stageKey: col.value,
-                    label: col.label,
-                    colorClass: col.colorClass,
-                    swatchClass: col.dotClass,
-                    headerClass: col.headerClass,
-                    columnClass: col.columnClass,
-                    icon: col.icon,
-                    headerSummary: col.summary as any,
-                  }))
-                : Array.from(
-                    new Set(
-                      (viewModel.items || []).map((item: any) => {
-                        const raw = item?.[groupKey];
-                        return raw === null || raw === undefined || raw === ""
-                          ? "Unassigned"
-                          : String(raw);
-                      }),
-                    ),
-                  ).map((key) => ({
-                    stageKey: String(key),
-                    label: String(key),
-                  }));
-
-            const legacyKanbanConfig: WorkflowKanbanConfig<any> = {
-              stages: legacyStages.length > 0 ? legacyStages : [{ stageKey: "All", label: "All" }],
-              stageField: groupKey,
-              onMoveItem: (item: any, targetStageKey: string) => {
-                if (config?.onKanbanItemMove) {
-                  config.onKanbanItemMove(item, targetStageKey);
-                }
-              },
-              renderCard: config?.renderKanbanCard as any,
-              getItemDisplayName: config?.getItemDisplayName as any,
-              ...(isIntegratedToolbar ? { hideToolbar: true } : {}),
-            };
-
-            return (
+      {(() => {
+        const activeViewBody =
+          activeViewMode === "CardGrid" ? (
+            <CrudCardGridSection
+              items={viewModel.items || []}
+              columns={columns}
+              loading={isInitialLoading}
+              renderCardGridItem={config?.renderCardGridItem as any}
+              renderRowActionButtons={renderRowActionButtons}
+              cardGridClassName={config?.cardGridClassName}
+              getCardClassName={config?.getCardClassName as any}
+              emptyState={emptyState}
+              emptyLabel={t("common.noData")}
+            />
+          ) : activeViewMode === "Kanban" ? (
+            config?.customKanbanContent ? (
+              isInitialLoading ? (
+                <LoadingRegion loading={true} testId="crud-kanban-loading">
+                  <KanbanSkeleton />
+                </LoadingRegion>
+              ) : (
+                <>{config.customKanbanContent}</>
+              )
+            ) : config?.workflowKanbanConfig ? (
               <GenericWorkflowKanban
-                config={legacyKanbanConfig}
+                config={
+                  isIntegratedToolbar
+                    ? {
+                        ...config.workflowKanbanConfig,
+                        hideToolbar: true,
+                      }
+                    : config.workflowKanbanConfig
+                }
                 items={viewModel.items || []}
+                loading={isInitialLoading}
                 renderRowActionButtons={renderRowActionButtons}
                 columns={columns}
                 emptyState={emptyState}
                 emptyLabel={t("common.noData")}
               />
-            );
-          })()
-        )
-      ) : activeViewMode === "Calendar" ? (
-        <CrudCalendarSection
-          items={viewModel.items || []}
-          columns={columns}
-          calendarDateField={config?.calendarDateField}
-          calendarGroupFormatter={config?.calendarGroupFormatter as any}
-          renderCalendarItem={config?.renderCalendarItem as any}
-          renderRowActionButtons={renderRowActionButtons}
-          emptyState={emptyState}
-          emptyLabel={t("common.noData")}
-          calendarLayout={config?.calendarLayout}
-          calendarMonth={config?.calendarMonth}
-          onCalendarMonthChange={config?.onCalendarMonthChange}
-          timeZone={config?.calendarTimeZone}
-        />
-      ) : activeViewMode === "SplitPane" ? (
-        <CrudSplitPaneSection
-          items={viewModel.items || []}
-          columns={columns}
-          selectedId={splitSelectedId}
-          onSelectId={setSplitSelectedId}
-          loading={viewModel.loading}
-          renderSplitListItem={config?.renderSplitListItem as any}
-          renderSplitDetail={config?.renderSplitDetail as any}
-          renderRowActionButtons={renderRowActionButtons}
-          getItemDisplayName={config?.getItemDisplayName as any}
-          defaultTitle={title}
-          emptyState={emptyState}
-          emptyLabel={t("common.noData")}
-        />
-      ) : (
-        (() => {
-          const currentItems: any[] = viewModel.items || [];
-          const explicitSelectedSplitItem =
-            activeSplitRowId != null
-              ? (currentItems.find((r) => String(r?.id) === String(activeSplitRowId)) ?? null)
-              : null;
-          const desktopInspectorItem =
-            explicitSelectedSplitItem ??
-            (config?.autoSelectFirstInSplit !== false ? (currentItems[0] ?? null) : null);
-          const tableColumns =
-            isOperationalSplit && !isBelowLg
-              ? columns.filter((col) => !col.hideWhenSplit)
-              : columns;
+            ) : (
+              (() => {
+                const groupKey =
+                  config?.kanbanGroupField ||
+                  columns.find((c) => /status|state|stage|phase|category|type/i.test(c.key))?.key ||
+                  columns[0]?.key ||
+                  "status";
 
-          const resolveSplitItemTitle = (item: any): string => {
-            if (config?.getItemDisplayName) {
-              return config.getItemDisplayName(item);
-            }
-            const primaryCol = columns[0];
-            return String(
-              (primaryCol ? item?.[primaryCol.key] : undefined) ??
-                item?.name ??
-                item?.title ??
-                item?.id ??
-                title,
-            );
-          };
+                const legacyStages: WorkflowKanbanStageConfig[] =
+                  config?.kanbanColumns && config.kanbanColumns.length > 0
+                    ? config.kanbanColumns.map((col) => ({
+                        stageKey: col.value,
+                        label: col.label,
+                        colorClass: col.colorClass,
+                        swatchClass: col.dotClass,
+                        headerClass: col.headerClass,
+                        columnClass: col.columnClass,
+                        icon: col.icon,
+                        headerSummary: col.summary as any,
+                      }))
+                    : Array.from(
+                        new Set(
+                          (viewModel.items || []).map((item: any) => {
+                            const raw = item?.[groupKey];
+                            return raw === null || raw === undefined || raw === ""
+                              ? "Unassigned"
+                              : String(raw);
+                          }),
+                        ),
+                      ).map((key) => ({
+                        stageKey: String(key),
+                        label: String(key),
+                      }));
 
-          const renderOperationalInspectorBody = (item: any, includeHeader = true) => {
-            if (config?.renderSplitDetail) {
-              return config.renderSplitDetail(item, renderRowActionButtons(item));
-            }
-            return (
-              <div className="space-y-4">
-                {includeHeader && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-nx-line pb-3">
-                    <h3 className="min-w-0 truncate text-base font-semibold text-nx-ink">
-                      {resolveSplitItemTitle(item)}
-                    </h3>
-                    {renderRowActionButtons(item)}
-                  </div>
-                )}
-                <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {columns.map((col, idx) => {
-                    const detailRaw = item?.[col.key];
-                    return (
-                      <div
-                        key={col.key}
-                        className="rounded-nx-md border border-nx-line bg-nx-raised p-2.5 text-sm"
-                      >
-                        <dt className="text-xs text-nx-ink-3">{col.label}</dt>
-                        <dd
-                          className={cn(
-                            "mt-1 break-words font-medium text-nx-ink",
-                            (col.numeric || typeof detailRaw === "number") && "tabular-nums",
-                            col.align === "end" && "text-end",
-                            col.align === "center" && "text-center",
-                          )}
-                        >
-                          {col.render ? col.render(detailRaw, item, idx) : String(detailRaw ?? "—")}
-                        </dd>
-                      </div>
-                    );
-                  })}
-                </dl>
-              </div>
-            );
-          };
+                const legacyKanbanConfig: WorkflowKanbanConfig<any> = {
+                  stages:
+                    legacyStages.length > 0 ? legacyStages : [{ stageKey: "All", label: "All" }],
+                  stageField: groupKey,
+                  onMoveItem: (item: any, targetStageKey: string) => {
+                    if (config?.onKanbanItemMove) {
+                      config.onKanbanItemMove(item, targetStageKey);
+                    }
+                  },
+                  renderCard: config?.renderKanbanCard as any,
+                  getItemDisplayName: config?.getItemDisplayName as any,
+                  ...(isIntegratedToolbar ? { hideToolbar: true } : {}),
+                };
 
-          const hasPriorityTiers = columns.some(
-            (col) => Boolean(col.priority) || Boolean(col.defaultHidden),
-          );
-          const integratedLeadingNode =
-            isIntegratedToolbar && (savedViewSelectorNode || config?.toolbarContent) ? (
-              <>
-                {savedViewSelectorNode}
-                {config?.toolbarContent}
-              </>
-            ) : undefined;
-          const integratedTrailingNode =
-            isIntegratedToolbar &&
-            (showToolbarDataExchange || integratedDensityButton || showToolbarViewSwitcher) ? (
-              <>
-                {showToolbarDataExchange && (
-                  <DataExchangeToolbarActions
-                    entityKey={effectiveDataExchange!.entityKey}
-                    enableMultiSheetMigration={effectiveDataExchange!.enableMultiSheetMigration}
-                    multiSheetEntityKeys={effectiveDataExchange!.multiSheetEntityKeys}
-                    activeSearch={effectiveDataExchange!.activeSearch ?? viewModel.searchValue}
-                    activeFilters={effectiveDataExchange!.activeFilters}
-                    onImportComplete={() => viewModel.refresh()}
-                    onOverlayOpenChange={setIsDataExchangeOpen}
+                return (
+                  <GenericWorkflowKanban
+                    config={legacyKanbanConfig}
+                    items={viewModel.items || []}
+                    loading={isInitialLoading}
+                    renderRowActionButtons={renderRowActionButtons}
+                    columns={columns}
+                    emptyState={emptyState}
+                    emptyLabel={t("common.noData")}
                   />
-                )}
-                {integratedDensityButton}
-                {showToolbarViewSwitcher && renderViewSwitcher("max-w-full")}
-              </>
-            ) : undefined;
-
-          const integratedTableProps: Partial<TanStackCrudTableProps<any>> = {};
-          if (isIntegratedToolbar) {
-            integratedTableProps.toolbarTestId = "crud-integrated-toolbar";
-            integratedTableProps.hideToolbar = false;
-            integratedTableProps.toolbarLeading = integratedLeadingNode;
-            integratedTableProps.toolbarTrailing = integratedTrailingNode;
-            integratedTableProps.enableDensityToggle = Boolean(config?.enableDensityToggle);
-            if (tableDensityOverride !== undefined) {
-              integratedTableProps.density = tableDensityOverride;
-            }
-            integratedTableProps.onDensityChange = setTableDensityOverride;
-            const refreshFn =
-              config?.customTableProps?.onRefresh ??
-              (typeof viewModel?.refreshItems === "function"
-                ? () => {
-                    void viewModel.refreshItems();
-                  }
-                : typeof viewModel?.refresh === "function"
-                  ? () => {
-                      void viewModel.refresh();
-                    }
-                  : undefined);
-            if (refreshFn) {
-              integratedTableProps.onRefresh = refreshFn;
-            }
-            const exportFn =
-              config?.customTableProps?.onExport ??
-              (config?.bulkOptions?.enableCsvExport ? handleCsvExport : undefined);
-            if (exportFn) {
-              integratedTableProps.onExport = exportFn;
-            }
-            const openSavedViewsFn =
-              config?.customTableProps?.onOpenSavedViews ?? config?.onManageSavedViews;
-            if (openSavedViewsFn) {
-              integratedTableProps.onOpenSavedViews = openSavedViewsFn;
-            }
-          } else if (config?.enableDensityToggle !== undefined) {
-            integratedTableProps.enableDensityToggle = config.enableDensityToggle;
-            if (tableDensityOverride !== undefined) {
-              integratedTableProps.density = tableDensityOverride;
-            }
-            integratedTableProps.onDensityChange = setTableDensityOverride;
-          }
-          const effectiveToolbarFilters =
-            config?.customTableProps?.toolbarFilters ??
-            props.toolbarFilters ??
-            config?.toolbarFilters;
-          if (effectiveToolbarFilters !== undefined) {
-            integratedTableProps.toolbarFilters = effectiveToolbarFilters;
-          }
-          const effectiveToolbarActiveFilterCount =
-            config?.customTableProps?.toolbarActiveFilterCount ??
-            props.toolbarActiveFilterCount ??
-            config?.toolbarActiveFilterCount;
-          if (effectiveToolbarActiveFilterCount !== undefined) {
-            integratedTableProps.toolbarActiveFilterCount = effectiveToolbarActiveFilterCount;
-          }
-          const effectiveToolbarAppliedFilters =
-            config?.customTableProps?.toolbarAppliedFilters ??
-            props.toolbarAppliedFilters ??
-            config?.toolbarAppliedFilters;
-          if (effectiveToolbarAppliedFilters !== undefined) {
-            integratedTableProps.toolbarAppliedFilters = effectiveToolbarAppliedFilters;
-          }
-          if (config?.enableColumnResizing !== undefined) {
-            integratedTableProps.enableColumnResizing = config.enableColumnResizing;
-          }
-          if (hasPriorityTiers && config?.customTableProps?.enableResponsiveColumns === undefined) {
-            integratedTableProps.enableResponsiveColumns = true;
-          }
-          if (ownsBulkBarInTable && config?.enableBulkActions === true) {
-            if (wrappedTableBulkActions.length > 0) {
-              integratedTableProps.bulkActions = wrappedTableBulkActions;
-            }
-            integratedTableProps.onClearSelection = () => viewModel.setSelectedItems([]);
-          }
-
-          const customTableProps = config?.customTableProps;
-          const hasViewModelSort = typeof viewModel?.handleSortChange === "function";
-          const resolvedSortColumn = isClientSideSorting
-            ? undefined
-            : (customTableProps?.sortColumn ?? (hasViewModelSort ? viewModel.sortBy : undefined));
-          const resolvedSortDirection = isClientSideSorting
-            ? undefined
-            : (customTableProps?.sortDirection ??
-              (hasViewModelSort ? viewModel.sortDirection : undefined));
-          const resolvedOnSortChange = isClientSideSorting
-            ? undefined
-            : (customTableProps?.onSortChange ??
-              (hasViewModelSort ? viewModel.handleSortChange : undefined));
-
-          const effectiveRenderDetailDrawer =
-            props.renderDetailDrawer ?? config?.renderDetailDrawer;
-          const explicitOnRowClick = props.onRowClick ?? config?.onRowClick;
-          const customTableOnRowClick = customTableProps?.onRowClick;
-          const hasRowClick = Boolean(
-            isOperationalSplit ||
-            effectiveRenderDetailDrawer ||
-            explicitOnRowClick ||
-            customTableOnRowClick,
-          );
-          const mergedOnRowClick = hasRowClick
-            ? (row: any) => {
-                if (isOperationalSplit) {
-                  handleOperationalRowClick(row);
-                }
-                if (effectiveRenderDetailDrawer) {
-                  setDetailDrawerItem(row as T);
-                }
-                explicitOnRowClick?.(row as T);
-                customTableOnRowClick?.(row);
-              }
-            : undefined;
-
-          const resolvedGetRowHref =
-            props.getRowHref ??
-            config?.getRowHref ??
-            (
-              customTableProps as
-                | { getRowHref?: (item: any) => string | null | undefined }
-                | undefined
-            )?.getRowHref;
-
-          const resolvedSelectedRowId = isOperationalSplit
-            ? desktopInspectorItem
-              ? String(desktopInspectorItem.id ?? "")
-              : null
-            : (customTableProps?.selectedRowId ??
-              (activeDetailDrawerItem
-                ? String((activeDetailDrawerItem as any)?.id ?? "")
-                : undefined));
-
-          const tableElement = (
-            <TanStackCrudTable
-              data={viewModel.items}
-              columns={tableColumns}
-              actions={actions}
-              loading={viewModel.loading}
-              selectable={config?.enableBulkActions === true}
-              selectedItems={viewModel.selectedItems}
-              onSelectionChange={
-                config?.enableBulkActions === true ? viewModel.setSelectedItems : undefined
-              }
-              pagination={
-                pagination &&
-                Number.isFinite(pagination.page) &&
-                Number.isFinite(pagination.pageSize)
-                  ? {
-                      ...pagination,
-                      currentPage: pagination.page,
-                    }
-                  : undefined
-              }
-              onSearch={search?.onChange}
-              searchValue={search?.value}
-              searchInputRef={search?.inputRef ?? activeSearchInputRef}
-              searchPlaceholder={search?.placeholder}
-              searchDebounceMs={config?.searchConfig?.debounceMs}
-              emptyMessage={
-                emptyState || <EmptyState bare icon={Inbox} title={t("common.noData")} />
-              }
-              stickyActions={config?.stickyActions}
-              renderActions={
-                config?.renderActions ? (row) => config.renderActions?.(row as T) : undefined
-              }
-              renderMobileCard={
-                config?.renderMobileCard
-                  ? (row, rowActions) =>
-                      config.renderMobileCard?.(row as T, rowActions as CrudAction<T>[] | undefined)
-                  : undefined
-              }
-              {...(integratedTableProps as Partial<TanStackCrudTableProps<any>>)}
-              {...(customTableProps || {})}
-              tableId={customTableProps?.tableId ?? resolvedTableId}
-              getRowHref={resolvedGetRowHref ? (row) => resolvedGetRowHref(row as T) : undefined}
-              getItemDisplayName={
-                (customTableProps?.getItemDisplayName ?? config?.getItemDisplayName) as
-                  | ((item: any) => string)
-                  | undefined
-              }
-              selectedRowId={resolvedSelectedRowId}
-              onRowClick={mergedOnRowClick}
-              sortColumn={resolvedSortColumn}
-              sortDirection={resolvedSortDirection}
-              onSortChange={resolvedOnSortChange}
+                );
+              })()
+            )
+          ) : activeViewMode === "Calendar" ? (
+            <CrudCalendarSection
+              items={viewModel.items || []}
+              columns={columns}
+              loading={isInitialLoading}
+              calendarDateField={config?.calendarDateField}
+              calendarGroupFormatter={config?.calendarGroupFormatter as any}
+              renderCalendarItem={config?.renderCalendarItem as any}
+              renderRowActionButtons={renderRowActionButtons}
+              emptyState={emptyState}
+              emptyLabel={t("common.noData")}
+              calendarLayout={config?.calendarLayout}
+              calendarMonth={config?.calendarMonth}
+              onCalendarMonthChange={config?.onCalendarMonthChange}
+              timeZone={config?.calendarTimeZone}
             />
-          );
+          ) : activeViewMode === "SplitPane" ? (
+            <CrudSplitPaneSection
+              items={viewModel.items || []}
+              columns={columns}
+              selectedId={splitSelectedId}
+              onSelectId={setSplitSelectedId}
+              loading={isInitialLoading}
+              renderSplitListItem={config?.renderSplitListItem as any}
+              renderSplitDetail={config?.renderSplitDetail as any}
+              renderRowActionButtons={renderRowActionButtons}
+              getItemDisplayName={config?.getItemDisplayName as any}
+              defaultTitle={title}
+              emptyState={emptyState}
+              emptyLabel={t("common.noData")}
+            />
+          ) : (
+            (() => {
+              const currentItems: any[] = viewModel.items || [];
+              const explicitSelectedSplitItem =
+                activeSplitRowId != null
+                  ? (currentItems.find((r) => String(r?.id) === String(activeSplitRowId)) ?? null)
+                  : null;
+              const desktopInspectorItem =
+                explicitSelectedSplitItem ??
+                (config?.autoSelectFirstInSplit !== false ? (currentItems[0] ?? null) : null);
+              const tableColumns =
+                isOperationalSplit && !isBelowLg
+                  ? columns.filter((col) => !col.hideWhenSplit)
+                  : columns;
 
-          if (!isOperationalSplit || (currentItems.length === 0 && !viewModel.loading)) {
-            return tableElement;
-          }
+              const resolveSplitItemTitle = (item: any): string => {
+                if (config?.getItemDisplayName) {
+                  return config.getItemDisplayName(item);
+                }
+                const primaryCol = columns[0];
+                return String(
+                  (primaryCol ? item?.[primaryCol.key] : undefined) ??
+                    item?.name ??
+                    item?.title ??
+                    item?.id ??
+                    title,
+                );
+              };
 
-          return (
-            <>
-              <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-                <div className="min-w-0 lg:col-span-8">{tableElement}</div>
-                <aside className="hidden min-w-0 lg:sticky lg:top-4 lg:col-span-4 lg:block">
-                  <Card className="flex max-h-[calc(100dvh-8rem)] flex-col overflow-hidden border-nx-line bg-nx-surface">
-                    <div className="custom-scrollbar flex-1 overflow-y-auto p-4">
-                      {desktopInspectorItem ? (
-                        renderOperationalInspectorBody(desktopInspectorItem, true)
-                      ) : viewModel.loading ? (
-                        <div
-                          className="space-y-3"
-                          aria-busy="true"
-                          aria-label={t("common.loading", { defaultValue: "Loading" })}
-                        >
-                          <Skeleton className="h-5 w-2/3" />
-                          <Skeleton className="h-14 w-full rounded-nx-md" />
-                          <Skeleton className="h-14 w-full rounded-nx-md" />
-                        </div>
-                      ) : (
-                        <EmptyState
-                          bare
-                          icon={Inbox}
-                          title={t("crud.split.selectRecord", {
-                            defaultValue: "Select a record to inspect",
-                          })}
-                        />
-                      )}
-                    </div>
-                  </Card>
-                </aside>
-              </div>
-
-              {isBelowLg && explicitSelectedSplitItem && (
-                <DetailSheet
-                  open={true}
-                  onOpenChange={(open) => {
-                    if (!open) handleClearOperationalSelection();
-                  }}
-                  title={resolveSplitItemTitle(explicitSelectedSplitItem)}
-                  width={config?.splitInspectorWidth ?? "lg"}
-                  side="end"
-                >
-                  {config?.renderSplitDetail ? (
-                    <DetailSheetBody className="p-5 pt-12 sm:p-6">
-                      {renderOperationalInspectorBody(explicitSelectedSplitItem, true)}
-                    </DetailSheetBody>
-                  ) : (
-                    <>
-                      <DetailSheetHeader className="flex items-center justify-between gap-2">
-                        <h3 className="text-base font-semibold text-nx-ink truncate">
-                          {resolveSplitItemTitle(explicitSelectedSplitItem)}
+              const renderOperationalInspectorBody = (item: any, includeHeader = true) => {
+                if (config?.renderSplitDetail) {
+                  return config.renderSplitDetail(item, renderRowActionButtons(item));
+                }
+                return (
+                  <div className="space-y-4">
+                    {includeHeader && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-nx-line pb-3">
+                        <h3 className="min-w-0 truncate text-base font-semibold text-nx-ink">
+                          {resolveSplitItemTitle(item)}
                         </h3>
-                        {renderRowActionButtons(explicitSelectedSplitItem)}
-                      </DetailSheetHeader>
-                      <DetailSheetBody className="p-5 sm:p-6">
-                        {renderOperationalInspectorBody(explicitSelectedSplitItem, false)}
-                      </DetailSheetBody>
-                    </>
+                        {renderRowActionButtons(item)}
+                      </div>
+                    )}
+                    <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {columns.map((col, idx) => {
+                        const detailRaw = item?.[col.key];
+                        return (
+                          <div
+                            key={col.key}
+                            className="rounded-nx-md border border-nx-line bg-nx-raised p-2.5 text-sm"
+                          >
+                            <dt className="text-xs text-nx-ink-3">{col.label}</dt>
+                            <dd
+                              className={cn(
+                                "mt-1 break-words font-medium text-nx-ink",
+                                (col.numeric || typeof detailRaw === "number") && "tabular-nums",
+                                col.align === "end" && "text-end",
+                                col.align === "center" && "text-center",
+                              )}
+                            >
+                              {col.render
+                                ? col.render(detailRaw, item, idx)
+                                : String(detailRaw ?? "—")}
+                            </dd>
+                          </div>
+                        );
+                      })}
+                    </dl>
+                  </div>
+                );
+              };
+
+              const hasPriorityTiers = columns.some(
+                (col) => Boolean(col.priority) || Boolean(col.defaultHidden),
+              );
+              const integratedLeadingNode =
+                isIntegratedToolbar && (savedViewSelectorNode || config?.toolbarContent) ? (
+                  <>
+                    {savedViewSelectorNode}
+                    {config?.toolbarContent}
+                  </>
+                ) : undefined;
+              const integratedTrailingNode =
+                isIntegratedToolbar &&
+                (showToolbarDataExchange || integratedDensityButton || showToolbarViewSwitcher) ? (
+                  <>
+                    {showToolbarDataExchange && (
+                      <DataExchangeToolbarActions
+                        entityKey={effectiveDataExchange!.entityKey}
+                        enableMultiSheetMigration={effectiveDataExchange!.enableMultiSheetMigration}
+                        multiSheetEntityKeys={effectiveDataExchange!.multiSheetEntityKeys}
+                        activeSearch={effectiveDataExchange!.activeSearch ?? viewModel.searchValue}
+                        activeFilters={effectiveDataExchange!.activeFilters}
+                        onImportComplete={() => viewModel.refresh()}
+                        onOverlayOpenChange={setIsDataExchangeOpen}
+                      />
+                    )}
+                    {integratedDensityButton}
+                    {showToolbarViewSwitcher && renderViewSwitcher("max-w-full")}
+                  </>
+                ) : undefined;
+
+              const integratedTableProps: Partial<TanStackCrudTableProps<any>> = {};
+              if (isIntegratedToolbar) {
+                integratedTableProps.toolbarTestId = "crud-integrated-toolbar";
+                integratedTableProps.hideToolbar = false;
+                integratedTableProps.toolbarLeading = integratedLeadingNode;
+                integratedTableProps.toolbarTrailing = integratedTrailingNode;
+                integratedTableProps.enableDensityToggle = Boolean(config?.enableDensityToggle);
+                if (tableDensityOverride !== undefined) {
+                  integratedTableProps.density = tableDensityOverride;
+                }
+                integratedTableProps.onDensityChange = setTableDensityOverride;
+                const refreshFn =
+                  config?.customTableProps?.onRefresh ??
+                  (typeof viewModel?.refreshItems === "function"
+                    ? () => {
+                        void viewModel.refreshItems();
+                      }
+                    : typeof viewModel?.refresh === "function"
+                      ? () => {
+                          void viewModel.refresh();
+                        }
+                      : undefined);
+                if (refreshFn) {
+                  integratedTableProps.onRefresh = refreshFn;
+                }
+                const exportFn =
+                  config?.customTableProps?.onExport ??
+                  (config?.bulkOptions?.enableCsvExport ? handleCsvExport : undefined);
+                if (exportFn) {
+                  integratedTableProps.onExport = exportFn;
+                }
+                const openSavedViewsFn =
+                  config?.customTableProps?.onOpenSavedViews ?? config?.onManageSavedViews;
+                if (openSavedViewsFn) {
+                  integratedTableProps.onOpenSavedViews = openSavedViewsFn;
+                }
+              } else if (config?.enableDensityToggle !== undefined) {
+                integratedTableProps.enableDensityToggle = config.enableDensityToggle;
+                if (tableDensityOverride !== undefined) {
+                  integratedTableProps.density = tableDensityOverride;
+                }
+                integratedTableProps.onDensityChange = setTableDensityOverride;
+              }
+              const effectiveToolbarFilters =
+                config?.customTableProps?.toolbarFilters ??
+                props.toolbarFilters ??
+                config?.toolbarFilters;
+              if (effectiveToolbarFilters !== undefined) {
+                integratedTableProps.toolbarFilters = effectiveToolbarFilters;
+              }
+              const effectiveToolbarActiveFilterCount =
+                config?.customTableProps?.toolbarActiveFilterCount ??
+                props.toolbarActiveFilterCount ??
+                config?.toolbarActiveFilterCount;
+              if (effectiveToolbarActiveFilterCount !== undefined) {
+                integratedTableProps.toolbarActiveFilterCount = effectiveToolbarActiveFilterCount;
+              }
+              const effectiveToolbarAppliedFilters =
+                config?.customTableProps?.toolbarAppliedFilters ??
+                props.toolbarAppliedFilters ??
+                config?.toolbarAppliedFilters;
+              if (effectiveToolbarAppliedFilters !== undefined) {
+                integratedTableProps.toolbarAppliedFilters = effectiveToolbarAppliedFilters;
+              }
+              if (config?.enableColumnResizing !== undefined) {
+                integratedTableProps.enableColumnResizing = config.enableColumnResizing;
+              }
+              if (
+                hasPriorityTiers &&
+                config?.customTableProps?.enableResponsiveColumns === undefined
+              ) {
+                integratedTableProps.enableResponsiveColumns = true;
+              }
+              if (ownsBulkBarInTable && config?.enableBulkActions === true) {
+                if (wrappedTableBulkActions.length > 0) {
+                  integratedTableProps.bulkActions = wrappedTableBulkActions;
+                }
+                integratedTableProps.onClearSelection = () => viewModel.setSelectedItems([]);
+              }
+
+              const customTableProps = config?.customTableProps;
+              const hasViewModelSort = typeof viewModel?.handleSortChange === "function";
+              const resolvedSortColumn = isClientSideSorting
+                ? undefined
+                : (customTableProps?.sortColumn ??
+                  (hasViewModelSort ? viewModel.sortBy : undefined));
+              const resolvedSortDirection = isClientSideSorting
+                ? undefined
+                : (customTableProps?.sortDirection ??
+                  (hasViewModelSort ? viewModel.sortDirection : undefined));
+              const resolvedOnSortChange = isClientSideSorting
+                ? undefined
+                : (customTableProps?.onSortChange ??
+                  (hasViewModelSort ? viewModel.handleSortChange : undefined));
+
+              const effectiveRenderDetailDrawer =
+                props.renderDetailDrawer ?? config?.renderDetailDrawer;
+              const explicitOnRowClick = props.onRowClick ?? config?.onRowClick;
+              const customTableOnRowClick = customTableProps?.onRowClick;
+              const hasRowClick = Boolean(
+                isOperationalSplit ||
+                effectiveRenderDetailDrawer ||
+                explicitOnRowClick ||
+                customTableOnRowClick,
+              );
+              const mergedOnRowClick = hasRowClick
+                ? (row: any) => {
+                    if (isOperationalSplit) {
+                      handleOperationalRowClick(row);
+                    }
+                    if (effectiveRenderDetailDrawer) {
+                      setDetailDrawerItem(row as T);
+                    }
+                    explicitOnRowClick?.(row as T);
+                    customTableOnRowClick?.(row);
+                  }
+                : undefined;
+
+              const resolvedGetRowHref =
+                props.getRowHref ??
+                config?.getRowHref ??
+                (
+                  customTableProps as
+                    | { getRowHref?: (item: any) => string | null | undefined }
+                    | undefined
+                )?.getRowHref;
+
+              const resolvedSelectedRowId = isOperationalSplit
+                ? desktopInspectorItem
+                  ? String(desktopInspectorItem.id ?? "")
+                  : null
+                : (customTableProps?.selectedRowId ??
+                  (activeDetailDrawerItem
+                    ? String((activeDetailDrawerItem as any)?.id ?? "")
+                    : undefined));
+
+              const tableElement = (
+                <TanStackCrudTable
+                  data={viewModel.items}
+                  columns={tableColumns}
+                  actions={actions}
+                  loading={isInitialLoading}
+                  selectable={config?.enableBulkActions === true}
+                  selectedItems={viewModel.selectedItems}
+                  onSelectionChange={
+                    config?.enableBulkActions === true ? viewModel.setSelectedItems : undefined
+                  }
+                  pagination={
+                    pagination &&
+                    Number.isFinite(pagination.page) &&
+                    Number.isFinite(pagination.pageSize)
+                      ? {
+                          ...pagination,
+                          currentPage: pagination.page,
+                        }
+                      : undefined
+                  }
+                  onSearch={search?.onChange}
+                  searchValue={search?.value}
+                  searchInputRef={search?.inputRef ?? activeSearchInputRef}
+                  searchPlaceholder={search?.placeholder}
+                  searchDebounceMs={config?.searchConfig?.debounceMs}
+                  emptyMessage={
+                    emptyState || <EmptyState bare icon={Inbox} title={t("common.noData")} />
+                  }
+                  stickyActions={config?.stickyActions}
+                  renderActions={
+                    config?.renderActions ? (row) => config.renderActions?.(row as T) : undefined
+                  }
+                  renderMobileCard={
+                    config?.renderMobileCard
+                      ? (row, rowActions) =>
+                          config.renderMobileCard?.(
+                            row as T,
+                            rowActions as CrudAction<T>[] | undefined,
+                          )
+                      : undefined
+                  }
+                  {...(integratedTableProps as Partial<TanStackCrudTableProps<any>>)}
+                  {...(customTableProps || {})}
+                  tableId={customTableProps?.tableId ?? resolvedTableId}
+                  getRowHref={
+                    resolvedGetRowHref ? (row) => resolvedGetRowHref(row as T) : undefined
+                  }
+                  getItemDisplayName={
+                    (customTableProps?.getItemDisplayName ?? config?.getItemDisplayName) as
+                      | ((item: any) => string)
+                      | undefined
+                  }
+                  selectedRowId={resolvedSelectedRowId}
+                  onRowClick={mergedOnRowClick}
+                  sortColumn={resolvedSortColumn}
+                  sortDirection={resolvedSortDirection}
+                  onSortChange={resolvedOnSortChange}
+                />
+              );
+
+              if (!isOperationalSplit || (currentItems.length === 0 && !viewModel.loading)) {
+                return tableElement;
+              }
+
+              return (
+                <>
+                  <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+                    <div className="min-w-0 lg:col-span-8">{tableElement}</div>
+                    <aside className="hidden min-w-0 lg:sticky lg:top-4 lg:col-span-4 lg:block">
+                      <Card className="flex max-h-[calc(100dvh-8rem)] flex-col overflow-hidden border-nx-line bg-nx-surface">
+                        <div className="custom-scrollbar flex-1 overflow-y-auto p-4">
+                          {desktopInspectorItem ? (
+                            renderOperationalInspectorBody(desktopInspectorItem, true)
+                          ) : viewModel.loading ? (
+                            <div
+                              className="space-y-3"
+                              aria-busy="true"
+                              aria-label={t("common.loading", { defaultValue: "Loading" })}
+                            >
+                              <Skeleton className="h-5 w-2/3" />
+                              <Skeleton className="h-14 w-full rounded-nx-md" />
+                              <Skeleton className="h-14 w-full rounded-nx-md" />
+                            </div>
+                          ) : (
+                            <EmptyState
+                              bare
+                              icon={Inbox}
+                              title={t("crud.split.selectRecord", {
+                                defaultValue: "Select a record to inspect",
+                              })}
+                            />
+                          )}
+                        </div>
+                      </Card>
+                    </aside>
+                  </div>
+
+                  {isBelowLg && explicitSelectedSplitItem && (
+                    <DetailSheet
+                      open={true}
+                      onOpenChange={(open) => {
+                        if (!open) handleClearOperationalSelection();
+                      }}
+                      title={resolveSplitItemTitle(explicitSelectedSplitItem)}
+                      width={config?.splitInspectorWidth ?? "lg"}
+                      side="end"
+                    >
+                      {config?.renderSplitDetail ? (
+                        <DetailSheetBody className="p-5 pt-12 sm:p-6">
+                          {renderOperationalInspectorBody(explicitSelectedSplitItem, true)}
+                        </DetailSheetBody>
+                      ) : (
+                        <>
+                          <DetailSheetHeader className="flex items-center justify-between gap-2">
+                            <h3 className="text-base font-semibold text-nx-ink truncate">
+                              {resolveSplitItemTitle(explicitSelectedSplitItem)}
+                            </h3>
+                            {renderRowActionButtons(explicitSelectedSplitItem)}
+                          </DetailSheetHeader>
+                          <DetailSheetBody className="p-5 sm:p-6">
+                            {renderOperationalInspectorBody(explicitSelectedSplitItem, false)}
+                          </DetailSheetBody>
+                        </>
+                      )}
+                    </DetailSheet>
                   )}
-                </DetailSheet>
-              )}
-            </>
+                </>
+              );
+            })()
           );
-        })()
-      )}
+
+        if (isBackgroundRefreshing) {
+          return (
+            <QueryUiStateFrame
+              state="background-refresh"
+              skeleton={null}
+              refreshingLabel={t("common.refreshing", { defaultValue: "Refreshing..." })}
+            >
+              {activeViewBody}
+            </QueryUiStateFrame>
+          );
+        }
+
+        return activeViewBody;
+      })()}
 
       {/* Custom footer content */}
       {config?.customFooterContent && <div className="mt-6">{config.customFooterContent}</div>}
@@ -3107,14 +3145,10 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
           const createDiscoveryError = config?.entityTypeKey ? customFieldsForCreate.error : null;
           if (hasCreateDiscoveryPending) {
             return (
-              <div className="space-y-4 py-6">
-                <output
-                  aria-live="polite"
-                  className="flex flex-col items-center justify-center gap-2 py-2"
-                >
-                  <LoadingSpinner size="inline" showText={false} />
-                  <span className="text-sm text-nx-ink-2">{t("common.loading")}</span>
-                </output>
+              <div className="space-y-4 py-2">
+                <LoadingRegion loading={true} label={t("common.loading")}>
+                  <FormSkeleton fields={4} showActions={false} />
+                </LoadingRegion>
                 <div className="flex justify-end">
                   <Button
                     type="button"
@@ -3289,14 +3323,10 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
           const editDiscoveryError = hasEditCustomFieldsGate ? customFieldsForEdit.error : null;
           if (hasEditDiscoveryPending) {
             return (
-              <div className="space-y-4 py-6">
-                <output
-                  aria-live="polite"
-                  className="flex flex-col items-center justify-center gap-2 py-2"
-                >
-                  <LoadingSpinner size="inline" showText={false} />
-                  <span className="text-sm text-nx-ink-2">{t("common.loading")}</span>
-                </output>
+              <div className="space-y-4 py-2">
+                <LoadingRegion loading={true} label={t("common.loading")}>
+                  <FormSkeleton fields={4} showActions={false} />
+                </LoadingRegion>
                 <div className="flex justify-end">
                   <Button
                     type="button"
@@ -3445,13 +3475,9 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
             return (
               <div className="space-y-4">
                 {hasViewDiscoveryPending && (
-                  <output
-                    aria-live="polite"
-                    className="flex items-center gap-2 text-sm text-nx-ink-2"
-                  >
-                    <LoadingSpinner size="inline" showText={false} />
-                    <span>{t("common.loading")}</span>
-                  </output>
+                  <LoadingRegion loading={true} label={t("common.loading")}>
+                    <FormSkeleton fields={2} showActions={false} />
+                  </LoadingRegion>
                 )}
                 {viewDiscoveryError && !customFieldsForView.hasSettled && (
                   <ErrorMessage
@@ -3631,6 +3657,7 @@ const COMPACT_KPI_COLS: Record<number, string> = {
 
 export interface KpiCompactStripProps {
   items: StatGridItem[];
+  loading?: boolean;
   collapsible?: boolean;
   defaultCollapsed?: boolean;
   /** Controlled collapsed state (used when `Summary v` toggle lives on the underline tab bar). */
@@ -3650,6 +3677,7 @@ export interface KpiCompactStripProps {
  */
 export function KpiCompactStrip({
   items,
+  loading = false,
   collapsible = false,
   defaultCollapsed = false,
   collapsed: controlledCollapsed,
@@ -3787,34 +3815,39 @@ export function KpiCompactStrip({
               )
             ) : null;
 
+            const itemIsLoading = Boolean(loading || item.isLoading);
             const content = (
               <>
                 {iconNode && <div className="shrink-0">{iconNode}</div>}
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5 md:flex-row md:items-center md:justify-between md:gap-2.5">
                   <span className="truncate text-xs font-medium text-nx-ink-3">{item.label}</span>
-                  <span className="flex min-w-0 shrink-0 flex-wrap items-baseline gap-1.5">
-                    <span className="min-w-0 max-w-full truncate text-base font-bold tabular-nums leading-tight text-nx-ink md:text-sm md:leading-none">
-                      {item.value}
-                    </span>
-                    {item.suffix && (
-                      <span className="text-xs font-medium text-nx-ink-3">{item.suffix}</span>
-                    )}
-                    {item.trend && (
-                      <span
-                        className={cn(
-                          "text-xs font-medium tabular-nums",
-                          Math.sign(item.trend.value) === 0
-                            ? "text-nx-ink-3"
-                            : trendIsGood
-                              ? "text-success"
-                              : "text-destructive",
-                        )}
-                      >
-                        {trendSign}
-                        {Math.abs(item.trend.value)}%
+                  {itemIsLoading ? (
+                    <Skeleton shape="title" className="h-4 w-14 shrink-0" />
+                  ) : (
+                    <span className="flex min-w-0 shrink-0 flex-wrap items-baseline gap-1.5">
+                      <span className="min-w-0 max-w-full truncate text-base font-bold tabular-nums leading-tight text-nx-ink md:text-sm md:leading-none">
+                        {item.value}
                       </span>
-                    )}
-                  </span>
+                      {item.suffix && (
+                        <span className="text-xs font-medium text-nx-ink-3">{item.suffix}</span>
+                      )}
+                      {item.trend && (
+                        <span
+                          className={cn(
+                            "text-xs font-medium tabular-nums",
+                            Math.sign(item.trend.value) === 0
+                              ? "text-nx-ink-3"
+                              : trendIsGood
+                                ? "text-success"
+                                : "text-destructive",
+                          )}
+                        >
+                          {trendSign}
+                          {Math.abs(item.trend.value)}%
+                        </span>
+                      )}
+                    </span>
+                  )}
                 </div>
               </>
             );

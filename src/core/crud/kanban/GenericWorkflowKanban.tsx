@@ -3,6 +3,8 @@
 import React, { useMemo } from "react";
 import { DndContext } from "@dnd-kit/core";
 import { EmptyState } from "@core/ui/empty-state";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { KanbanSkeleton } from "@core/ui/skeleton-composites";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { cn } from "@core/common/utils";
 import { Inbox } from "lucide-react";
@@ -23,6 +25,8 @@ export interface GenericWorkflowKanbanProps<TItem = any> {
   className?: string;
   emptyState?: React.ReactNode;
   emptyLabel?: string;
+  /** True while initial data is loading — renders KanbanSkeleton without `0 deals` or `"Drop here"` stages. */
+  loading?: boolean;
 }
 
 /** Unified workflow-aware drag-and-drop Kanban board with swimlane, selection, quick-add, and keyboard stage move support. */
@@ -34,6 +38,7 @@ export function GenericWorkflowKanban<TItem = any>({
   className,
   emptyState,
   emptyLabel,
+  loading = false,
 }: GenericWorkflowKanbanProps<TItem>) {
   const { t, direction } = useCrudI18n();
   const resolvedEmptyLabel = emptyLabel || t("crud.kanban.noItems", { defaultValue: "No items" });
@@ -69,6 +74,16 @@ export function GenericWorkflowKanban<TItem = any>({
 
   const state = useGenericWorkflowKanbanState(config, items);
   const activeError = errorMessage || state.localError;
+
+  if (loading) {
+    return (
+      <LoadingRegion loading={true} testId="crud-kanban-loading" className={className}>
+        <div dir={direction}>
+          <KanbanSkeleton stages={stages} />
+        </div>
+      </LoadingRegion>
+    );
+  }
 
   return (
     <div dir={direction} className={cn("flex flex-col gap-3 w-full", className)}>

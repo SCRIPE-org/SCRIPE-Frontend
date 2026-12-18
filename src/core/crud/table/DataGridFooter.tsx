@@ -11,6 +11,7 @@ import {
 import GenericSelect from "../components/generic-select";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Skeleton } from "@core/ui/skeleton";
 import { resolveIntlLocale } from "@core/common/utils";
 import { resolvePageSizeOptions } from "./dataGridUtils";
 import type { TanStackCrudTablePagination } from "./types";
@@ -18,6 +19,8 @@ import type { TanStackCrudTablePagination } from "./types";
 export interface DataGridFooterProps {
   pagination: TanStackCrudTablePagination;
   fallbackItemCount: number;
+  /** True while initial data is loading — replaces `"0–0 of 0"` with a skeleton placeholder. */
+  loading?: boolean;
 }
 
 /**
@@ -25,7 +28,11 @@ export interface DataGridFooterProps {
  * `border-t border-nx-line`. Renders concise `X–Y of Z` summary, `Rows per page`
  * selector, and compact `< [1] 2 ... N >` pagination controls with lime active highlight.
  */
-export function DataGridFooter({ pagination, fallbackItemCount }: DataGridFooterProps) {
+export function DataGridFooter({
+  pagination,
+  fallbackItemCount,
+  loading = false,
+}: DataGridFooterProps) {
   const { t, direction, language } = useCrudI18n();
   const intlLocale = resolveIntlLocale(language);
 
@@ -76,20 +83,26 @@ export function DataGridFooter({ pagination, fallbackItemCount }: DataGridFooter
   const startResult = itemsCount === 0 ? 0 : (activeCurrentPage - 1) * activePageSize + 1;
   const endResult = itemsCount === 0 ? 0 : Math.min(activeCurrentPage * activePageSize, itemsCount);
 
+  const isInitialFooterLoading = Boolean(loading && itemsCount === 0);
+
   return (
     <div
       data-testid="datagrid-footer"
       className="flex flex-wrap items-center justify-between gap-2 border-t border-nx-line bg-nx-surface px-4 py-2.5"
     >
-      <p className="text-xs font-medium text-nx-ink-2 tabular-nums">
-        <span dir="ltr">
-          {itemsCount === 0
-            ? "0–0"
-            : `${startResult.toLocaleString(intlLocale)}–${endResult.toLocaleString(intlLocale)}`}
-        </span>{" "}
-        {t("table.of", { defaultValue: "of" })}{" "}
-        <span dir="ltr">{itemsCount.toLocaleString(intlLocale)}</span>
-      </p>
+      {isInitialFooterLoading ? (
+        <Skeleton shape="text" className="h-3.5 w-24" />
+      ) : (
+        <p className="text-xs font-medium text-nx-ink-2 tabular-nums">
+          <span dir="ltr">
+            {itemsCount === 0
+              ? "0–0"
+              : `${startResult.toLocaleString(intlLocale)}–${endResult.toLocaleString(intlLocale)}`}
+          </span>{" "}
+          {t("table.of", { defaultValue: "of" })}{" "}
+          <span dir="ltr">{itemsCount.toLocaleString(intlLocale)}</span>
+        </p>
+      )}
 
       <div className="ms-auto flex items-center gap-3">
         {pagination.onPageSizeChange && (
