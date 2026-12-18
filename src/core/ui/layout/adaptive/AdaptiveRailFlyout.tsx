@@ -286,7 +286,7 @@ export function AdaptiveRailFlyout({
           })}
         </div>
         <div className={styles.flyoutFooterHint}>
-          <bdi dir="ltr">{t("chrome.adaptiveShell.keyboardNavHint")}</bdi>
+          <bdi>{t("chrome.adaptiveShell.keyboardNavHint")}</bdi>
         </div>
       </PopoverContent>
     </Popover>

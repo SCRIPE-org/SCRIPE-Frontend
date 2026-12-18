@@ -160,7 +160,7 @@ export function AdaptiveTopbar({
         ) : (
           <div
             data-testid="adaptive-context-indicator"
-            className={styles.contextTrigger}
+            className={styles.contextIndicator}
             aria-label={`${orgRoleMeta}: ${orgLabel}`}
           >
             <span className={styles.contextIconBox} aria-hidden="true">

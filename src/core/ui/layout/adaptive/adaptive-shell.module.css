@@ -213,7 +213,8 @@
   background-color: var(--nx-hover);
 }
 
-.contextTrigger {
+.contextTrigger,
+.contextIndicator {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -226,8 +227,11 @@
   background: transparent;
   color: var(--nx-ink);
   text-align: start;
-  cursor: pointer;
   flex: 0 1 auto;
+}
+
+.contextTrigger {
+  cursor: pointer;
 }
 
 .contextTrigger:hover {
@@ -871,6 +875,8 @@
   .drawerPanel {
     inset-block: var(--adaptive-top-h) 0;
     width: min(312px, 87vw);
+    height: calc(100dvh - var(--adaptive-top-h));
+    max-height: calc(100dvh - var(--adaptive-top-h));
   }
 }
 
@@ -944,7 +950,8 @@
     display: none;
   }
 
-  .contextTrigger {
+  .contextTrigger,
+  .contextIndicator {
     max-width: 170px;
   }
 }
@@ -987,7 +994,8 @@
     display: none;
   }
 
-  .contextTrigger {
+  .contextTrigger,
+  .contextIndicator {
     max-width: 44px;
     min-width: 44px;
     min-height: 44px;

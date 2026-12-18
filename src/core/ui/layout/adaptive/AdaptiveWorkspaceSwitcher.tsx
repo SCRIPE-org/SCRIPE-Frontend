@@ -124,6 +124,7 @@ export function AdaptiveWorkspaceSwitcher({
     const options = Array.from(container.querySelectorAll<HTMLElement>('[data-ws-option="true"]'));
     if (options.length === 0) return;
 
+    const isSearchInputActive = document.activeElement?.tagName === "INPUT";
     const currentIdx = options.findIndex((el) => el === document.activeElement);
     if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -134,10 +135,10 @@ export function AdaptiveWorkspaceSwitcher({
       const prev =
         options[currentIdx <= 0 ? options.length - 1 : (currentIdx - 1) % options.length];
       prev?.focus();
-    } else if (event.key === "Home") {
+    } else if (event.key === "Home" && !isSearchInputActive) {
       event.preventDefault();
       options[0]?.focus();
-    } else if (event.key === "End") {
+    } else if (event.key === "End" && !isSearchInputActive) {
       event.preventDefault();
       options[options.length - 1]?.focus();
     }
@@ -251,7 +252,7 @@ export function AdaptiveWorkspaceSwitcher({
         </div>
 
         <div className={styles.flyoutFooterHint}>
-          <bdi dir="ltr">{t("chrome.adaptiveShell.keyboardNavHint")}</bdi>
+          <bdi>{t("chrome.adaptiveShell.keyboardNavHint")}</bdi>
         </div>
       </PopoverContent>
     </Popover>

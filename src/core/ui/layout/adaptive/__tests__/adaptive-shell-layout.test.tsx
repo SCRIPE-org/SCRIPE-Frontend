@@ -496,6 +496,18 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     // Open searchable workspace switcher (>= 6 workspaces mounts search input)
     fireEvent.click(screen.getByTestId("adaptive-workspace-switcher"));
     const searchInput = await screen.findByTestId("adaptive-workspace-search-input");
+    searchInput.focus();
+    // Home/End inside search input stays in input (does not hijack cursor to menu options)
+    fireEvent.keyDown(searchInput, { key: "Home" });
+    expect(document.activeElement).toBe(searchInput);
+    fireEvent.keyDown(searchInput, { key: "End" });
+    expect(document.activeElement).toBe(searchInput);
+
+    // Keyboard hint uses <bdi> without forced dir="ltr" so Arabic prose preserves RTL clause order
+    const hintText = screen.getByText("chrome.adaptiveShell.keyboardNavHint");
+    expect(hintText.tagName).toBe("BDI");
+    expect(hintText).not.toHaveAttribute("dir", "ltr");
+
     fireEvent.change(searchInput, { target: { value: "Finance" } });
 
     const financeOption = screen.getByRole("menuitemradio", { name: "Finance" });
@@ -628,6 +640,7 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     expect(cssSrc).not.toMatch(
       /\b(margin-left|margin-right|padding-left|padding-right|border-top-left-radius)\b/,
     );
+    expect(cssSrc).toContain("height: calc(100dvh - var(--adaptive-top-h))");
     expect(cssSrc).toContain("border-start-start-radius: 16px");
     expect(cssSrc).toContain("outline: 2px solid #c6ff00");
     expect(cssSrc).toContain("letter-spacing: 0 !important");
