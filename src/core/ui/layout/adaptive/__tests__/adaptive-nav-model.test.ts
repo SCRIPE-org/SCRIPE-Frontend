@@ -1,0 +1,309 @@
+import { describe, expect, it } from "vitest";
+import {
+  buildAdaptiveNavTree,
+  findAdaptiveNodeById,
+  findFirstNavigableHref,
+  resolveAdaptiveActiveRoute,
+  resolveAdaptiveBreadcrumbs,
+  type AdaptiveMenuSourceNode,
+} from "../adaptive-nav-model";
+
+const SAMPLE_ADMIN_TREE: AdaptiveMenuSourceNode[] = [
+  {
+    id: "overview",
+    slug: "overview",
+    nameEn: "Overview",
+    nameAr: "نظرة عامة",
+    href: "/overview",
+    icon: "LayoutDashboard",
+    order: 1,
+    children: [],
+  },
+  {
+    id: "section-platform",
+    slug: "platform-section",
+    nameEn: "Platform Governance",
+    nameAr: "حوكمة المنصة",
+    href: null,
+    resource: "section-heading",
+    order: 2,
+    children: [],
+  },
+  {
+    id: "identity-group",
+    slug: "identity-access",
+    nameEn: "Identity & Access",
+    nameAr: "الهوية والصلاحيات",
+    href: "#",
+    icon: "ShieldCheck",
+    order: 3,
+    children: [
+      {
+        id: "users",
+        slug: "users",
+        nameEn: "Users",
+        nameAr: "المستخدمون",
+        href: "/admin/users",
+        icon: "Users",
+        order: 1,
+        children: [],
+      },
+      {
+        id: "roles",
+        slug: "roles",
+        nameEn: "Roles",
+        nameAr: "الأدوار",
+        href: "/admin/roles",
+        icon: "KeyRound",
+        order: 2,
+        children: [],
+      },
+    ],
+  },
+  {
+    id: "org-linked",
+    slug: "organization",
+    nameEn: "Organization",
+    nameAr: "المؤسسة",
+    href: "/organization",
+    icon: "Building2",
+    order: 4,
+    children: [
+      {
+        id: "org-teams",
+        slug: "teams",
+        nameEn: "Teams",
+        nameAr: "الفرق",
+        href: "/organization/teams",
+        icon: "Users",
+        order: 1,
+        children: [],
+      },
+      {
+        id: "org-branches",
+        slug: "branches",
+        nameEn: "Branches",
+        nameAr: "الفروع",
+        href: "/organization/branches",
+        icon: "GitBranch",
+        order: 2,
+        children: [],
+      },
+    ],
+  },
+  {
+    id: "hrms-root",
+    slug: "hrms",
+    nameEn: "HR Management",
+    nameAr: "الموارد البشرية",
+    href: "/hrms/overview",
+    icon: "Briefcase",
+    order: 5,
+    children: [
+      {
+        id: "hrms-payroll",
+        slug: "payroll",
+        nameEn: "Payroll",
+        nameAr: "الرواتب",
+        href: null,
+        icon: "Wallet",
+        order: 1,
+        children: [
+          {
+            id: "hrms-payroll-runs",
+            slug: "payroll-runs",
+            nameEn: "Payroll Runs",
+            nameAr: "دورات الرواتب",
+            href: "/hrms/payroll/runs",
+            icon: "Calendar",
+            order: 1,
+            children: [],
+          },
+          {
+            id: "hrms-payroll-structures",
+            slug: "salary-structures",
+            nameEn: "Salary Structures",
+            nameAr: "هياكل الرواتب",
+            href: "/hrms/payroll/structures",
+            icon: "Layers",
+            order: 2,
+            children: [],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "obsolete-customization",
+    slug: "customization",
+    nameEn: "Customization",
+    nameAr: "التخصيص",
+    href: "/customization/branding",
+    icon: "Sliders",
+    order: 6,
+    children: [],
+  },
+];
+
+describe("adaptive-nav-model — SCRIPE-823 Navigation Tree & Ancestor Resolution", () => {
+  it("classifies all 5 V04 S02 node kinds and excludes obsolete Customization (EX-01)", () => {
+    const tree = buildAdaptiveNavTree(SAMPLE_ADMIN_TREE, { language: "en" });
+
+    expect(tree.map((n) => n.id)).toEqual([
+      "overview",
+      "section-platform",
+      "identity-group",
+      "org-linked",
+      "hrms-root",
+    ]);
+
+    expect(findAdaptiveNodeById(tree, "overview")?.kind).toBe("page");
+    expect(findAdaptiveNodeById(tree, "section-platform")?.kind).toBe("section-heading");
+    expect(findAdaptiveNodeById(tree, "identity-group")?.kind).toBe("group");
+    expect(findAdaptiveNodeById(tree, "org-linked")?.kind).toBe("linked-parent");
+    expect(findAdaptiveNodeById(tree, "hrms-root")?.kind).toBe("drill-down");
+    expect(findAdaptiveNodeById(tree, "hrms-root")?.supportsDrillDown).toBe(true);
+    expect(findAdaptiveNodeById(tree, "obsolete-customization")).toBeNull();
+  });
+
+  it("enforces authorization strictly independent of visual grouping (UX-DEC-06-A)", () => {
+    const restrictedParentTree: AdaptiveMenuSourceNode[] = [
+      {
+        id: "finance-parent",
+        slug: "finance",
+        nameEn: "Finance",
+        nameAr: "المالية",
+        href: "/finance",
+        actions: { canView: false }, // Parent itself denied!
+        order: 1,
+        children: [
+          {
+            id: "finance-invoices",
+            slug: "invoices",
+            nameEn: "Invoices",
+            nameAr: "الفواتير",
+            href: "/finance/invoices",
+            actions: { canView: true }, // Authorized child MUST stay accessible!
+            order: 1,
+            children: [],
+          },
+          {
+            id: "finance-ledger",
+            slug: "ledger",
+            nameEn: "General Ledger",
+            nameAr: "دفتر الأستاذ",
+            href: "/finance/ledger",
+            actions: { canView: false },
+            order: 2,
+            children: [],
+          },
+        ],
+      },
+      {
+        id: "empty-denied-group",
+        slug: "audit",
+        nameEn: "Audit",
+        nameAr: "التدقيق",
+        href: null,
+        order: 2,
+        children: [
+          {
+            id: "audit-logs",
+            slug: "audit-logs",
+            nameEn: "Audit Logs",
+            nameAr: "سجلات التدقيق",
+            href: "/audit/logs",
+            actions: { canView: false },
+            order: 1,
+            children: [],
+          },
+        ],
+      },
+    ];
+
+    const tree = buildAdaptiveNavTree(restrictedParentTree, {
+      language: "en",
+      canAccessRoute: (href) => href === "/finance/invoices",
+    });
+
+    // Empty unauthorized group is pruned completely
+    expect(tree).toHaveLength(1);
+
+    // Finance parent degrades cleanly from linked-parent to group-only (own href dropped)
+    // while keeping authorized child `/finance/invoices` intact!
+    const financeNode = tree[0];
+    expect(financeNode.id).toBe("finance-parent");
+    expect(financeNode.kind).toBe("group");
+    expect(financeNode.href).toBeNull();
+    expect(financeNode.children.map((c) => c.id)).toEqual(["finance-invoices"]);
+    expect(findFirstNavigableHref(financeNode)).toBe("/finance/invoices");
+  });
+
+  it("resolves exact and deep-link F5 active ancestors and auto-hydrates contextual drill-down", () => {
+    const tree = buildAdaptiveNavTree(SAMPLE_ADMIN_TREE, { language: "en" });
+
+    // Exact match inside deep HRMS drill-down tree
+    const deepExact = resolveAdaptiveActiveRoute(tree, "/hrms/payroll/runs");
+    expect(deepExact.activeNodeId).toBe("hrms-payroll-runs");
+    expect(deepExact.ancestorIds).toEqual(["hrms-root", "hrms-payroll", "hrms-payroll-runs"]);
+    expect(deepExact.expandedGroupIds).toEqual(["hrms-root", "hrms-payroll"]);
+    expect(deepExact.drillDownNodeId).toBe("hrms-root");
+
+    // Deep detail URL with GUID suffix (F5 refresh on detail page)
+    const detailGuid = resolveAdaptiveActiveRoute(
+      tree,
+      "/hrms/payroll/runs/550e8400-e29b-41d4-a716-446655440000",
+    );
+    expect(detailGuid.activeNodeId).toBe("hrms-payroll-runs");
+    expect(detailGuid.drillDownNodeId).toBe("hrms-root");
+
+    // Boundary safety: `/admin/users-archive` must NOT match `/admin/users`
+    const siblingPrefix = resolveAdaptiveActiveRoute(tree, "/admin/users-archive");
+    expect(siblingPrefix.activeNodeId).toBeNull();
+    expect(siblingPrefix.ancestorIds).toEqual([]);
+
+    // Linked parent exact match highlights parent without false child match
+    const parentExact = resolveAdaptiveActiveRoute(tree, "/organization");
+    expect(parentExact.activeNodeId).toBe("org-linked");
+    expect(parentExact.ancestorIds).toEqual(["org-linked"]);
+    expect(parentExact.expandedGroupIds).toEqual([]);
+  });
+
+  it("resolves localized Arabic labels and breadcrumbs including detail IDs and overrides", () => {
+    const tree = buildAdaptiveNavTree(SAMPLE_ADMIN_TREE, { language: "ar" });
+    const route = resolveAdaptiveActiveRoute(
+      tree,
+      "/admin/users/550e8400-e29b-41d4-a716-446655440000",
+    );
+
+    const crumbs = resolveAdaptiveBreadcrumbs({
+      workspaceLabel: "الإدارة",
+      workspaceHref: "/overview",
+      activeRoute: route,
+      pathname: "/admin/users/550e8400-e29b-41d4-a716-446655440000",
+      fallbackDetailsLabel: "التفاصيل",
+    });
+
+    expect(crumbs.map((c) => c.label)).toEqual([
+      "الإدارة",
+      "الهوية والصلاحيات",
+      "المستخدمون",
+      "التفاصيل",
+    ]);
+    expect(crumbs[crumbs.length - 1]?.isCurrent).toBe(true);
+    expect(crumbs[0]?.href).toBe("/overview");
+
+    // Custom breadcrumb override takes precedence on leaf
+    const overridden = resolveAdaptiveBreadcrumbs({
+      workspaceLabel: "Administration",
+      workspaceHref: "/overview",
+      activeRoute: resolveAdaptiveActiveRoute(
+        buildAdaptiveNavTree(SAMPLE_ADMIN_TREE, { language: "en" }),
+        "/admin/roles/edit",
+      ),
+      pathname: "/admin/roles/edit",
+      breadcrumbOverride: "Platform Admin Role",
+    });
+    expect(overridden[overridden.length - 1]?.label).toBe("Platform Admin Role");
+  });
+});
