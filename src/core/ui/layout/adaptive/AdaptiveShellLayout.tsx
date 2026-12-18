@@ -15,26 +15,32 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronRight, Home } from "lucide-react";
 import { TooltipProvider } from "@core/ui/tooltip";
-import { WorkspaceLoaderOverlay } from "@core/ui/layout/shared/workspace-loader-overlay";
 import { WorkspaceTransitionContext } from "@core/ui/layout/shared/workspace-transition-context";
-import { WorkspaceUpgradeDialog } from "@core/ui/layout/shared/workspace-upgrade-dialog";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { BRAND } from "@core/config/branding";
+import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { startRoutingProgress } from "@core/ui/routing-progress-bar";
 import { cn } from "@core/common/utils";
 import type { WorkspaceGroup } from "@core/navigation";
 import {
   buildAdaptiveNavTree,
+  isInTabRouteNavigation,
+  isSameAdaptiveDestination,
   resolveAdaptiveActiveRoute,
   resolveAdaptiveBreadcrumbs,
 } from "./adaptive-nav-model";
-import { useAdaptiveShellState } from "./use-adaptive-shell-state";
+import {
+  useAdaptiveShellState,
+  type AdaptiveDesktopMode,
+  type AdaptiveViewportBand,
+} from "./use-adaptive-shell-state";
 import { AdaptiveSidebar } from "./AdaptiveSidebar";
 import { AdaptiveMobileDrawer } from "./AdaptiveMobileDrawer";
 import { AdaptiveTopbar } from "./AdaptiveTopbar";
@@ -43,6 +49,20 @@ import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
 
 const LazyAdaptiveSearchPalette = dynamic(
   () => import("./AdaptiveSearchPalette").then((m) => ({ default: m.AdaptiveSearchPalette })),
+  { ssr: false },
+);
+const LazyWorkspaceLoaderOverlay = dynamic(
+  () =>
+    import("@core/ui/layout/shared/workspace-loader-overlay").then((m) => ({
+      default: m.WorkspaceLoaderOverlay,
+    })),
+  { ssr: false },
+);
+const LazyWorkspaceUpgradeDialog = dynamic(
+  () =>
+    import("@core/ui/layout/shared/workspace-upgrade-dialog").then((m) => ({
+      default: m.WorkspaceUpgradeDialog,
+    })),
   { ssr: false },
 );
 import {
@@ -93,12 +113,20 @@ function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveSh
   const breadcrumbOverride = useNavigationStore((s) => s.breadcrumbOverride);
 
   const [searchOpen, setSearchOpen] = useState(false);
+  const [contextSwitcherOpen, setContextSwitcherOpen] = useState(false);
   const [lockedWorkspace, setLockedWorkspace] = useState<WorkspaceGroup | null>(null);
-  const [isNavigating, setIsNavigating] = useState(false);
+  const [navigatingFromPath, setNavigatingFromPath] = useState<string | null>(null);
 
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const sidebarToggleRef = useRef<HTMLButtonElement>(null);
+  const focusExitRef = useRef<HTMLButtonElement>(null);
   const shellBackgroundRef = useRef<HTMLDivElement>(null);
+  const pathnameRef = useRef(pathname);
+  const isNavigating = navigatingFromPath !== null && navigatingFromPath === pathname;
+
+  useEffect(() => {
+    pathnameRef.current = pathname;
+  }, [pathname]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -112,11 +140,29 @@ function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveSh
   }, []);
 
   useEffect(() => {
-    const handleStart = () => setIsNavigating(true);
-    const handleStop = () => setIsNavigating(false);
+    let safetyTimer: ReturnType<typeof setTimeout> | null = null;
+    const clearSafety = () => {
+      if (safetyTimer) {
+        clearTimeout(safetyTimer);
+        safetyTimer = null;
+      }
+    };
+    const handleStart = () => {
+      clearSafety();
+      setNavigatingFromPath(pathnameRef.current);
+      // Clear abandoned starts if navigation is cancelled without a stop event
+      safetyTimer = setTimeout(() => {
+        setNavigatingFromPath(null);
+      }, 8000);
+    };
+    const handleStop = () => {
+      clearSafety();
+      setNavigatingFromPath(null);
+    };
     window.addEventListener("routing-progress-start", handleStart);
     window.addEventListener("routing-progress-stop", handleStop);
     return () => {
+      clearSafety();
       window.removeEventListener("routing-progress-start", handleStart);
       window.removeEventListener("routing-progress-stop", handleStop);
     };
@@ -134,7 +180,7 @@ function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveSh
 
   const activeRoute = resolveAdaptiveActiveRoute(navNodes, pathname);
 
-  const shellState = useAdaptiveShellState({ activeRoute });
+  const shellState = useAdaptiveShellState({ activeRoute, pathname });
 
   // Apply native `inert` to background shell when overlay drawer is open (R-5)
   useEffect(() => {
@@ -180,14 +226,36 @@ function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveSh
     shellState.setDrawerOpen(true);
   }, [shellState]);
 
+  const canSwitchContext = Boolean(
+    permissions &&
+    (permissions.hasPermission(SYSTEM_PERMISSIONS.TENANTS_DRILL_DOWN) ||
+      permissions.hasPermission(SYSTEM_PERMISSIONS.IDENTITY_CONTEXT_SWITCH)),
+  );
+
   const handleUpgradeLockedWorkspace = useCallback(() => {
+    const isNeedsTenant = lockedWorkspace?.lockReason === "TenantContextRequired";
     setLockedWorkspace(null);
-    startRoutingProgress();
-    router.push("/billing/subscription");
-  }, [router]);
+
+    if (isNeedsTenant) {
+      if (canSwitchContext && queryClient) {
+        setContextSwitcherOpen(true);
+        return;
+      }
+      if (!isSameAdaptiveDestination("/tenants", pathname)) {
+        startRoutingProgress();
+        router.push("/tenants");
+      }
+      return;
+    }
+
+    if (!isSameAdaptiveDestination("/my-subscription", pathname)) {
+      startRoutingProgress();
+      router.push("/my-subscription");
+    }
+  }, [lockedWorkspace, canSwitchContext, queryClient, pathname, router]);
 
   const drawerReturnFocusRef =
-    shellState.viewportBand === "tablet" ? sidebarToggleRef : mobileToggleRef;
+    shellState.viewportBand === "mobile" ? mobileToggleRef : sidebarToggleRef;
 
   const renderShell = (copilotTrigger: React.ReactNode, copilotPanel: React.ReactNode) => (
     <WorkspaceTransitionContext.Provider
@@ -212,12 +280,14 @@ function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveSh
             {t("nav.skipToContent")}
           </a>
 
-          <WorkspaceLoaderOverlay
-            show={transitionBridge.loaderState.show}
-            workspaceName={transitionBridge.loaderState.workspaceName}
-            workspaceAbbr={transitionBridge.loaderState.workspaceAbbr}
-            accentColor={transitionBridge.loaderState.accentColor}
-          />
+          {transitionBridge.loaderState.show && (
+            <LazyWorkspaceLoaderOverlay
+              show={transitionBridge.loaderState.show}
+              workspaceName={transitionBridge.loaderState.workspaceName}
+              workspaceAbbr={transitionBridge.loaderState.workspaceAbbr}
+              accentColor={transitionBridge.loaderState.accentColor}
+            />
+          )}
 
           {/* Background shell grid contents — marked inert when overlay drawer is open */}
           <div
@@ -239,6 +309,9 @@ function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveSh
               permissions={permissions}
               hasQueryClient={Boolean(queryClient)}
               extraActions={copilotTrigger}
+              contextSwitcherOpen={contextSwitcherOpen}
+              onContextSwitcherOpenChange={setContextSwitcherOpen}
+              focusExitRef={focusExitRef}
             />
 
             {/* Single Adaptive Sidebar (desktop expanded/rail or tablet rail) */}
@@ -271,7 +344,11 @@ function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveSh
                   <Link
                     href="/hub"
                     aria-label={t("chrome.hub")}
-                    onClick={() => startRoutingProgress()}
+                    onClick={(event) => {
+                      if (isInTabRouteNavigation(event, "/hub", pathname)) {
+                        startRoutingProgress();
+                      }
+                    }}
                     className={styles.breadcrumbLink}
                   >
                     <Home className="h-3.5 w-3.5" aria-hidden="true" />
@@ -292,7 +369,11 @@ function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveSh
                       ) : (
                         <Link
                           href={crumb.href}
-                          onClick={() => startRoutingProgress()}
+                          onClick={(event) => {
+                            if (isInTabRouteNavigation(event, crumb.href!, pathname)) {
+                              startRoutingProgress();
+                            }
+                          }}
                           className={styles.breadcrumbLink}
                         >
                           {crumb.label}
@@ -323,6 +404,7 @@ function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveSh
             open={shellState.drawerOpen}
             onClose={handleCloseDrawer}
             returnFocusRef={drawerReturnFocusRef}
+            fallbackFocusRef={focusExitRef}
           >
             <AdaptiveSidebar
               nodes={navNodes}
@@ -366,7 +448,7 @@ function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveSh
 
           {/* Locked Workspace Upgrade Modal */}
           {lockedWorkspace && (
-            <WorkspaceUpgradeDialog
+            <LazyWorkspaceUpgradeDialog
               workspaceName={lockedWorkspace.getLocalizedName(language)}
               isNeedsTenant={lockedWorkspace.lockReason === "TenantContextRequired"}
               onClose={() => setLockedWorkspace(null)}
@@ -387,6 +469,457 @@ function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveSh
   }
 
   return renderShell(null, null);
+}
+
+export interface AdaptiveShellChromeMeta {
+  navMode: AdaptiveDesktopMode;
+  viewportBand: AdaptiveViewportBand;
+  drawerOpen: boolean;
+  isNavigating: boolean;
+}
+
+export interface AdaptiveShellChromeProps {
+  workspace: OptionalWorkspaceContext;
+  transitionBridge: AdaptiveTransitionBridgeValue;
+  breadcrumbSlot: HTMLDivElement | null;
+  canvasRef: React.RefObject<HTMLDivElement | null>;
+  onShellMetaChange: (meta: AdaptiveShellChromeMeta) => void;
+}
+
+/**
+ * Chrome-only portion of {@link AdaptiveShellLayout} loaded lazily by
+ * {@link AdaptiveShellPlaceholder} around an already-mounted `<main id="nexus-content">`
+ * so route `children` never unmount or lose state while the shell chunk loads.
+ */
+export function AdaptiveShellChrome({
+  workspace,
+  transitionBridge,
+  breadcrumbSlot,
+  canvasRef,
+  onShellMetaChange,
+}: AdaptiveShellChromeProps) {
+  const { language, t } = useI18n();
+  const pathname = usePathname() ?? "/";
+  const router = useRouter();
+  const permissions = useOptionalPermissions();
+  const queryClient = useOptionalQueryClient();
+  const breadcrumbOverride = useNavigationStore((s) => s.breadcrumbOverride);
+
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [contextSwitcherOpen, setContextSwitcherOpen] = useState(false);
+  const [lockedWorkspace, setLockedWorkspace] = useState<WorkspaceGroup | null>(null);
+  const [navigatingFromPath, setNavigatingFromPath] = useState<string | null>(null);
+
+  const mobileToggleRef = useRef<HTMLButtonElement>(null);
+  const sidebarToggleRef = useRef<HTMLButtonElement>(null);
+  const focusExitRef = useRef<HTMLButtonElement>(null);
+  const chromeBackgroundRef = useRef<HTMLDivElement>(null);
+  const pathnameRef = useRef(pathname);
+  const isNavigating = navigatingFromPath !== null && navigatingFromPath === pathname;
+
+  useEffect(() => {
+    pathnameRef.current = pathname;
+  }, [pathname]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (isCommandSearchShortcut(event)) {
+        event.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  useEffect(() => {
+    let safetyTimer: ReturnType<typeof setTimeout> | null = null;
+    const clearSafety = () => {
+      if (safetyTimer) {
+        clearTimeout(safetyTimer);
+        safetyTimer = null;
+      }
+    };
+    const handleStart = () => {
+      clearSafety();
+      setNavigatingFromPath(pathnameRef.current);
+      safetyTimer = setTimeout(() => {
+        setNavigatingFromPath(null);
+      }, 8000);
+    };
+    const handleStop = () => {
+      clearSafety();
+      setNavigatingFromPath(null);
+    };
+    window.addEventListener("routing-progress-start", handleStart);
+    window.addEventListener("routing-progress-stop", handleStop);
+    return () => {
+      clearSafety();
+      window.removeEventListener("routing-progress-start", handleStart);
+      window.removeEventListener("routing-progress-stop", handleStop);
+    };
+  }, []);
+
+  const workspaceGroups = workspace?.workspaceGroups ?? [];
+  const activeWorkspace = workspace?.activeWorkspace ?? null;
+  const rootMenuItems = workspace?.rootMenuItems ?? [];
+
+  const canAccessRoute = permissions ? permissions.canAccessPage : undefined;
+  const navNodes = buildAdaptiveNavTree(rootMenuItems, {
+    language,
+    canAccessRoute,
+  });
+
+  const activeRoute = resolveAdaptiveActiveRoute(navNodes, pathname);
+  const shellState = useAdaptiveShellState({ activeRoute, pathname });
+
+  useEffect(() => {
+    onShellMetaChange({
+      navMode: shellState.effectiveInlineMode,
+      viewportBand: shellState.viewportBand,
+      drawerOpen: shellState.drawerOpen,
+      isNavigating,
+    });
+  }, [
+    onShellMetaChange,
+    shellState.effectiveInlineMode,
+    shellState.viewportBand,
+    shellState.drawerOpen,
+    isNavigating,
+  ]);
+
+  // Apply native `inert` to chrome & canvas when overlay drawer is open (R-5)
+  useEffect(() => {
+    const chromeEl = chromeBackgroundRef.current;
+    const canvasEl = canvasRef.current;
+    if (shellState.drawerOpen) {
+      chromeEl?.setAttribute("inert", "");
+      canvasEl?.setAttribute("inert", "");
+    } else {
+      chromeEl?.removeAttribute("inert");
+      canvasEl?.removeAttribute("inert");
+    }
+    return () => {
+      chromeEl?.removeAttribute("inert");
+      canvasEl?.removeAttribute("inert");
+    };
+  }, [shellState.drawerOpen, canvasRef]);
+
+  const workspaceTitle = activeWorkspace ? activeWorkspace.getLocalizedName(language) : BRAND.name;
+  const workspaceSubtitle = activeWorkspace
+    ? activeWorkspace.isModuleWorkspace
+      ? t("chrome.section.module")
+      : t("chrome.section.platform")
+    : t("chrome.section.workspace");
+  const workspaceIcon = activeWorkspace?.workspaceIcon || "Layers";
+  const workspaceHref =
+    activeWorkspace?.effectiveHomeRoute ??
+    activeWorkspace?.homeRoute ??
+    activeWorkspace?.platformHomeRoute ??
+    "/hub";
+
+  const breadcrumbs = resolveAdaptiveBreadcrumbs({
+    workspaceLabel: activeWorkspace ? workspaceTitle : null,
+    workspaceHref,
+    activeRoute,
+    pathname,
+    breadcrumbOverride,
+    fallbackDetailsLabel: t("common.details"),
+  });
+
+  const handleCloseDrawer = useCallback(() => {
+    shellState.setDrawerOpen(false);
+  }, [shellState]);
+
+  const handleOpenDrawer = useCallback(() => {
+    shellState.setDrawerOpen(true);
+  }, [shellState]);
+
+  const canSwitchContext = Boolean(
+    permissions &&
+    (permissions.hasPermission(SYSTEM_PERMISSIONS.TENANTS_DRILL_DOWN) ||
+      permissions.hasPermission(SYSTEM_PERMISSIONS.IDENTITY_CONTEXT_SWITCH)),
+  );
+
+  const handleUpgradeLockedWorkspace = useCallback(() => {
+    const isNeedsTenant = lockedWorkspace?.lockReason === "TenantContextRequired";
+    setLockedWorkspace(null);
+
+    if (isNeedsTenant) {
+      if (canSwitchContext && queryClient) {
+        setContextSwitcherOpen(true);
+        return;
+      }
+      if (!isSameAdaptiveDestination("/tenants", pathname)) {
+        startRoutingProgress();
+        router.push("/tenants");
+      }
+      return;
+    }
+
+    if (!isSameAdaptiveDestination("/my-subscription", pathname)) {
+      startRoutingProgress();
+      router.push("/my-subscription");
+    }
+  }, [lockedWorkspace, canSwitchContext, queryClient, pathname, router]);
+
+  const drawerReturnFocusRef =
+    shellState.viewportBand === "mobile" ? mobileToggleRef : sidebarToggleRef;
+
+  const breadcrumbNav =
+    breadcrumbs.length > 0 ? (
+      <nav
+        aria-label={t("nav.breadcrumb")}
+        data-testid="adaptive-breadcrumbs"
+        className={styles.breadcrumbBar}
+      >
+        <Link
+          href="/hub"
+          aria-label={t("chrome.hub")}
+          onClick={(event) => {
+            if (isInTabRouteNavigation(event, "/hub", pathname)) {
+              startRoutingProgress();
+            }
+          }}
+          className={styles.breadcrumbLink}
+        >
+          <Home className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+        {breadcrumbs.map((crumb) => (
+          <React.Fragment key={crumb.id}>
+            <ChevronRight
+              className="h-3.5 w-3.5 shrink-0 text-nx-ink-3 rtl:rotate-180"
+              aria-hidden="true"
+            />
+            {crumb.isCurrent || !crumb.href ? (
+              <span
+                aria-current={crumb.isCurrent ? "page" : undefined}
+                className={crumb.isCurrent ? styles.breadcrumbCurrent : "text-nx-ink-2"}
+              >
+                {crumb.label}
+              </span>
+            ) : (
+              <Link
+                href={crumb.href}
+                onClick={(event) => {
+                  if (isInTabRouteNavigation(event, crumb.href!, pathname)) {
+                    startRoutingProgress();
+                  }
+                }}
+                className={styles.breadcrumbLink}
+              >
+                {crumb.label}
+              </Link>
+            )}
+          </React.Fragment>
+        ))}
+      </nav>
+    ) : null;
+
+  const renderChrome = (copilotTrigger: React.ReactNode, copilotPanel: React.ReactNode) => (
+    <TooltipProvider delayDuration={200}>
+      {transitionBridge.loaderState.show && (
+        <LazyWorkspaceLoaderOverlay
+          show={transitionBridge.loaderState.show}
+          workspaceName={transitionBridge.loaderState.workspaceName}
+          workspaceAbbr={transitionBridge.loaderState.workspaceAbbr}
+          accentColor={transitionBridge.loaderState.accentColor}
+        />
+      )}
+
+      <div
+        ref={chromeBackgroundRef}
+        aria-hidden={shellState.drawerOpen ? "true" : undefined}
+        className="contents"
+      >
+        <AdaptiveTopbar
+          workspaces={workspaceGroups}
+          activeWorkspace={activeWorkspace}
+          onSwitchWorkspace={(key) => transitionBridge.switchWorkspace(key)}
+          onSelectLockedWorkspace={setLockedWorkspace}
+          isFocusMode={shellState.effectiveInlineMode === "focus"}
+          onExitFocusMode={shellState.exitFocusMode}
+          isDrawerOpen={shellState.drawerOpen}
+          onOpenDrawer={handleOpenDrawer}
+          mobileToggleRef={mobileToggleRef}
+          onOpenSearch={() => setSearchOpen(true)}
+          permissions={permissions}
+          hasQueryClient={Boolean(queryClient)}
+          extraActions={copilotTrigger}
+          contextSwitcherOpen={contextSwitcherOpen}
+          onContextSwitcherOpenChange={setContextSwitcherOpen}
+          focusExitRef={focusExitRef}
+        />
+
+        <AdaptiveSidebar
+          nodes={navNodes}
+          workspaceTitle={workspaceTitle}
+          workspaceSubtitle={workspaceSubtitle}
+          workspaceIcon={workspaceIcon}
+          activeRoute={activeRoute}
+          mode={shellState.effectiveInlineMode}
+          isFocusMode={shellState.effectiveInlineMode === "focus"}
+          isGroupExpanded={shellState.isGroupExpanded}
+          onToggleGroup={shellState.toggleGroupExpanded}
+          activeDrillDownId={shellState.activeDrillDownId}
+          onEnterDrillDown={shellState.enterDrillDown}
+          onExitDrillDown={shellState.exitDrillDown}
+          onToggleNavigation={shellState.toggleNavigation}
+          onToggleFocusMode={shellState.toggleFocusMode}
+          toggleButtonRef={sidebarToggleRef}
+        />
+
+        {copilotPanel}
+      </div>
+
+      {breadcrumbSlot && breadcrumbNav ? createPortal(breadcrumbNav, breadcrumbSlot) : null}
+
+      <AdaptiveMobileDrawer
+        open={shellState.drawerOpen}
+        onClose={handleCloseDrawer}
+        returnFocusRef={drawerReturnFocusRef}
+        fallbackFocusRef={focusExitRef}
+      >
+        <AdaptiveSidebar
+          nodes={navNodes}
+          workspaceTitle={workspaceTitle}
+          workspaceSubtitle={workspaceSubtitle}
+          workspaceIcon={workspaceIcon}
+          activeRoute={activeRoute}
+          mode="drawer"
+          isFocusMode={shellState.effectiveInlineMode === "focus"}
+          isGroupExpanded={shellState.isGroupExpanded}
+          onToggleGroup={shellState.toggleGroupExpanded}
+          activeDrillDownId={shellState.activeDrillDownId}
+          onEnterDrillDown={shellState.enterDrillDown}
+          onExitDrillDown={shellState.exitDrillDown}
+          onToggleNavigation={handleCloseDrawer}
+          onToggleFocusMode={shellState.toggleFocusMode}
+          onNavigate={handleCloseDrawer}
+          drawerWorkspaceHeader={
+            workspaceGroups.length > 0 ? (
+              <AdaptiveWorkspaceSwitcher
+                workspaces={workspaceGroups}
+                activeWorkspace={activeWorkspace}
+                onSwitchWorkspace={(key) => transitionBridge.switchWorkspace(key)}
+                onSelectLockedWorkspace={setLockedWorkspace}
+                compact
+                onNavigate={handleCloseDrawer}
+              />
+            ) : undefined
+          }
+        />
+      </AdaptiveMobileDrawer>
+
+      {searchOpen && (
+        <LazyAdaptiveSearchPalette
+          open={searchOpen}
+          onOpenChange={setSearchOpen}
+          workspace={workspace}
+        />
+      )}
+
+      {lockedWorkspace && (
+        <LazyWorkspaceUpgradeDialog
+          workspaceName={lockedWorkspace.getLocalizedName(language)}
+          isNeedsTenant={lockedWorkspace.lockReason === "TenantContextRequired"}
+          onClose={() => setLockedWorkspace(null)}
+          onUpgrade={handleUpgradeLockedWorkspace}
+        />
+      )}
+    </TooltipProvider>
+  );
+
+  if (AiCopilotDemoHost) {
+    return (
+      <AiCopilotDemoHost>
+        {({ triggerNode, panelNode }) => renderChrome(triggerNode, panelNode)}
+      </AiCopilotDemoHost>
+    );
+  }
+
+  return renderChrome(null, null);
+}
+
+export interface AdaptiveShellChromeHostProps {
+  breadcrumbSlot: HTMLDivElement | null;
+  canvasRef: React.RefObject<HTMLDivElement | null>;
+  onShellMetaChange: (meta: AdaptiveShellChromeMeta) => void;
+  onTransitionBridgeChange: (bridge: {
+    switchWorkspace: AdaptiveTransitionBridgeValue["switchWorkspace"];
+    goBackWorkspace: AdaptiveTransitionBridgeValue["goBackWorkspace"];
+  }) => void;
+}
+
+function AdaptiveShellChromeBridgeSync({
+  transitionBridge,
+  onTransitionBridgeChange,
+  children,
+}: {
+  transitionBridge: AdaptiveTransitionBridgeValue;
+  onTransitionBridgeChange: AdaptiveShellChromeHostProps["onTransitionBridgeChange"];
+  children: React.ReactNode;
+}) {
+  useEffect(() => {
+    onTransitionBridgeChange({
+      switchWorkspace: transitionBridge.switchWorkspace,
+      goBackWorkspace: transitionBridge.goBackWorkspace,
+    });
+  }, [
+    onTransitionBridgeChange,
+    transitionBridge.switchWorkspace,
+    transitionBridge.goBackWorkspace,
+  ]);
+  return <>{children}</>;
+}
+
+/**
+ * Self-contained lazy host for {@link AdaptiveShellChrome} consumed by
+ * {@link AdaptiveShellPlaceholder} so the placeholder chunk carries zero heavy provider imports.
+ */
+export function AdaptiveShellChromeHost({
+  breadcrumbSlot,
+  canvasRef,
+  onShellMetaChange,
+  onTransitionBridgeChange,
+}: AdaptiveShellChromeHostProps) {
+  const workspace = useOptionalWorkspace();
+
+  if (workspace) {
+    return (
+      <LiveWorkspaceTransitionHost>
+        {(bridge) => (
+          <AdaptiveShellChromeBridgeSync
+            transitionBridge={bridge}
+            onTransitionBridgeChange={onTransitionBridgeChange}
+          >
+            <AdaptiveShellChrome
+              workspace={workspace}
+              transitionBridge={bridge}
+              breadcrumbSlot={breadcrumbSlot}
+              canvasRef={canvasRef}
+              onShellMetaChange={onShellMetaChange}
+            />
+          </AdaptiveShellChromeBridgeSync>
+        )}
+      </LiveWorkspaceTransitionHost>
+    );
+  }
+
+  return (
+    <AdaptiveShellChromeBridgeSync
+      transitionBridge={NOOP_TRANSITION_BRIDGE}
+      onTransitionBridgeChange={onTransitionBridgeChange}
+    >
+      <AdaptiveShellChrome
+        workspace={null}
+        transitionBridge={NOOP_TRANSITION_BRIDGE}
+        breadcrumbSlot={breadcrumbSlot}
+        canvasRef={canvasRef}
+        onShellMetaChange={onShellMetaChange}
+      />
+    </AdaptiveShellChromeBridgeSync>
+  );
 }
 
 export function AdaptiveShellLayout({ children }: AdaptiveShellLayoutProps) {

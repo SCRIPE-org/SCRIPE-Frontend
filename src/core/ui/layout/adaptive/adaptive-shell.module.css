@@ -12,7 +12,8 @@
  *  - Zero leakage into Legacy Nexus (`src/core/ui/layout/nexus/*`).
  * ============================================================================ */
 
-.shellRoot {
+.shellRoot,
+.darkChrome {
   --adaptive-nav-bg: #11141b;
   --adaptive-nav-hover: #20252c;
   --adaptive-nav-card: #22262d;
@@ -24,6 +25,9 @@
   --adaptive-workspace-badge: #354c0b;
   --adaptive-accent-fill: #c6ff00;
   --adaptive-on-accent: #111318;
+}
+
+.shellRoot {
   --adaptive-top-h: 66px;
   --adaptive-sidebar-w: 260px;
   --adaptive-brand-w: 340px;
@@ -43,7 +47,8 @@
   transition: grid-template-columns 180ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-:global(html.dark) .shellRoot {
+:global(html.dark) .shellRoot,
+:global(html.dark) .darkChrome {
   --adaptive-nav-bg: #0d0f12;
 }
 
@@ -945,8 +950,8 @@
     --adaptive-canvas-pad: 18px;
   }
 
-  .brandDivider,
-  .workspaceTrigger {
+  .brandZone .brandDivider,
+  .brandZone .workspaceTrigger {
     display: none;
   }
 

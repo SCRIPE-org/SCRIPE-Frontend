@@ -16,6 +16,7 @@
 import React, { useCallback, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Check, ChevronDown, Compass, Lock, Search } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 import { Input } from "@core/ui/input";
@@ -27,6 +28,7 @@ import { startRoutingProgress } from "@core/ui/routing-progress-bar";
 import { toast } from "@core/hooks/use-enhanced-toast";
 import { cn, resolveBilingualLabel } from "@core/common/utils";
 import type { WorkspaceGroup } from "@core/navigation";
+import { isInTabRouteNavigation } from "./adaptive-nav-model";
 import styles from "./adaptive-shell.module.css";
 
 const SEARCH_THRESHOLD = 6;
@@ -50,6 +52,7 @@ export function AdaptiveWorkspaceSwitcher({
   onNavigate,
 }: AdaptiveWorkspaceSwitcherProps) {
   const { language, t } = useI18n();
+  const pathname = usePathname() ?? "/";
   const { logoUrl: tenantLogoUrl } = useTenantBranding();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -239,10 +242,12 @@ export function AdaptiveWorkspaceSwitcher({
         <div className={styles.wsHubDivider}>
           <Link
             href="/hub"
-            onClick={() => {
-              setOpen(false);
-              startRoutingProgress();
-              onNavigate?.();
+            onClick={(event) => {
+              if (isInTabRouteNavigation(event, "/hub", pathname)) {
+                setOpen(false);
+                startRoutingProgress();
+                onNavigate?.();
+              }
             }}
             className={styles.flyoutOption}
           >
@@ -267,9 +272,11 @@ export function AdaptiveWorkspaceSwitcher({
       <Link
         href="/hub"
         aria-label={`${BRAND.name} ${t("chrome.hub")}`}
-        onClick={() => {
-          startRoutingProgress();
-          onNavigate?.();
+        onClick={(event) => {
+          if (isInTabRouteNavigation(event, "/hub", pathname)) {
+            startRoutingProgress();
+            onNavigate?.();
+          }
         }}
         className={styles.brandLink}
       >

@@ -18,7 +18,9 @@
 import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import { Building2, ChevronDown, Menu, PanelLeftOpen, Search } from "lucide-react";
-import { LanguageSwitcher, NxThemeSwitcher } from "@core/ui/layout/common";
+import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
+import { LanguageSwitcher } from "@core/ui/layout/common/language-switcher";
+import { NxThemeSwitcher } from "@core/ui/layout/common/theme-switcher";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useAdminContext } from "@core/hooks/useAdminContext";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
@@ -66,6 +68,9 @@ export interface AdaptiveTopbarProps {
   permissions: OptionalPermissionContext;
   hasQueryClient: boolean;
   extraActions?: React.ReactNode;
+  contextSwitcherOpen?: boolean;
+  onContextSwitcherOpenChange?: (open: boolean) => void;
+  focusExitRef?: React.RefObject<HTMLButtonElement | null>;
 }
 
 export function AdaptiveTopbar({
@@ -82,10 +87,16 @@ export function AdaptiveTopbar({
   permissions,
   hasQueryClient,
   extraActions,
+  contextSwitcherOpen,
+  onContextSwitcherOpenChange,
+  focusExitRef,
 }: AdaptiveTopbarProps) {
   const { t } = useI18n();
   const { activeTenantName, isPlatform } = useAdminContext();
-  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [internalSwitcherOpen, setInternalSwitcherOpen] = useState(false);
+
+  const switcherOpen = contextSwitcherOpen ?? internalSwitcherOpen;
+  const setSwitcherOpen = onContextSwitcherOpenChange ?? setInternalSwitcherOpen;
 
   const canSwitchContext = Boolean(
     permissions &&
@@ -126,6 +137,7 @@ export function AdaptiveTopbar({
       <div className={styles.topControls}>
         {isFocusMode && (
           <button
+            ref={focusExitRef}
             type="button"
             data-testid="adaptive-exit-focus"
             onClick={onExitFocusMode}
@@ -158,19 +170,31 @@ export function AdaptiveTopbar({
             />
           </button>
         ) : (
-          <div
-            data-testid="adaptive-context-indicator"
-            className={styles.contextIndicator}
-            aria-label={`${orgRoleMeta}: ${orgLabel}`}
-          >
-            <span className={styles.contextIconBox} aria-hidden="true">
-              <Building2 className="h-4 w-4" />
-            </span>
-            <span className={styles.contextCopy}>
-              <strong className={styles.contextName}>{orgLabel}</strong>
-              <span className={styles.contextMeta}>{orgRoleMeta}</span>
-            </span>
-          </div>
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                data-testid="adaptive-context-indicator"
+                className={styles.contextIndicator}
+                aria-label={`${orgRoleMeta}: ${orgLabel}`}
+                title={`${orgRoleMeta}: ${orgLabel}`}
+              >
+                <span className={styles.contextIconBox} aria-hidden="true">
+                  <Building2 className="h-4 w-4" />
+                </span>
+                <span className={styles.contextCopy}>
+                  <strong className={styles.contextName}>{orgLabel}</strong>
+                  <span className={styles.contextMeta}>{orgRoleMeta}</span>
+                </span>
+              </button>
+            </PopoverTrigger>
+            <PopoverContent align="end" sideOffset={8} className="w-60 p-3">
+              <div className="flex flex-col gap-0.5 text-start">
+                <span className="text-xs font-medium text-nx-ink-3">{orgRoleMeta}</span>
+                <strong className="text-sm font-semibold text-nx-ink">{orgLabel}</strong>
+              </div>
+            </PopoverContent>
+          </Popover>
         )}
 
         {/* Global Search Trigger (Cmd/Ctrl+K) */}

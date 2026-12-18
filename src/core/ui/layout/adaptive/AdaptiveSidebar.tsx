@@ -18,8 +18,9 @@
  *    Legacy Nexus (`UX-DEC-06`).
  */
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   ArrowLeft,
   ChevronDown,
@@ -48,6 +49,7 @@ import { startRoutingProgress } from "@core/ui/routing-progress-bar";
 import { cn } from "@core/common/utils";
 import {
   findAdaptiveNodeById,
+  isInTabRouteNavigation,
   type AdaptiveActiveRouteState,
   type AdaptiveNavNode,
 } from "./adaptive-nav-model";
@@ -92,6 +94,20 @@ export interface AdaptiveSidebarProps {
   drawerWorkspaceHeader?: React.ReactNode;
 }
 
+function flattenRailNodes(list: readonly AdaptiveNavNode[]): AdaptiveNavNode[] {
+  const flat: AdaptiveNavNode[] = [];
+  for (const item of list) {
+    if (item.kind === "section-heading") {
+      if (item.children.length > 0) {
+        flat.push(...flattenRailNodes(item.children));
+      }
+    } else {
+      flat.push(item);
+    }
+  }
+  return flat;
+}
+
 export function AdaptiveSidebar({
   nodes,
   workspaceTitle,
@@ -112,11 +128,45 @@ export function AdaptiveSidebar({
   drawerWorkspaceHeader,
 }: AdaptiveSidebarProps) {
   const { t } = useI18n();
+  const pathname = usePathname() ?? "/";
   const navTreeRef = useRef<HTMLElement>(null);
+  const drillBackBtnRef = useRef<HTMLButtonElement>(null);
+  const pendingDrillFocusRef = useRef<{ type: "enter" } | { type: "exit"; nodeId: string } | null>(
+    null,
+  );
 
   const isDrawer = mode === "drawer";
   const isRail = mode === "rail";
   const drillDownNode = activeDrillDownId ? findAdaptiveNodeById(nodes, activeDrillDownId) : null;
+  const railNodes = isRail ? flattenRailNodes(nodes) : [];
+
+  const handleLinkClick = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (isInTabRouteNavigation(event, href, pathname)) {
+      startRoutingProgress();
+      onNavigate?.();
+    }
+  };
+
+  // Restore focus when contextual drill-down swaps the active nav controls
+  useEffect(() => {
+    const pending = pendingDrillFocusRef.current;
+    if (!pending) return;
+
+    if (pending.type === "enter" && drillDownNode) {
+      pendingDrillFocusRef.current = null;
+      drillBackBtnRef.current?.focus();
+    } else if (pending.type === "exit" && !drillDownNode) {
+      pendingDrillFocusRef.current = null;
+      const escapedId =
+        typeof CSS !== "undefined" && typeof CSS.escape === "function"
+          ? CSS.escape(pending.nodeId)
+          : pending.nodeId.replace(/"/g, '\\"');
+      const trigger = navTreeRef.current?.querySelector<HTMLButtonElement>(
+        `[data-drill-node-id="${escapedId}"]`,
+      );
+      trigger?.focus();
+    }
+  }, [drillDownNode]);
 
   const toggleLabel = isDrawer
     ? t("chrome.adaptiveShell.closeNavigation")
@@ -146,16 +196,14 @@ export function AdaptiveSidebar({
 
     // 2. Direct page leaf
     if (node.kind === "page" && node.href) {
+      const pageHref = node.href;
       return (
         <Link
           key={node.id}
-          href={node.href}
+          href={pageHref}
           data-nav-kind="page"
           aria-current={isExactActive ? "page" : undefined}
-          onClick={() => {
-            startRoutingProgress();
-            onNavigate?.();
-          }}
+          onClick={(event) => handleLinkClick(event, pageHref)}
           className={cn(styles.navItem, isExactActive && styles.navItemActive)}
         >
           <DynamicIcon name={node.icon} className="h-4 w-4 shrink-0" />
@@ -167,15 +215,13 @@ export function AdaptiveSidebar({
     // 3. Contextual drill-down node (when at workspace root level)
     if (node.kind === "drill-down" && !drillDownNode) {
       if (node.href) {
+        const drillHref = node.href;
         return (
           <div key={node.id} data-nav-kind="drill-down" className={styles.linkedParentRow}>
             <Link
-              href={node.href}
+              href={drillHref}
               aria-current={isExactActive ? "page" : undefined}
-              onClick={() => {
-                startRoutingProgress();
-                onNavigate?.();
-              }}
+              onClick={(event) => handleLinkClick(event, drillHref)}
               className={cn(
                 styles.navItem,
                 isExactActive && styles.navItemActive,
@@ -188,8 +234,12 @@ export function AdaptiveSidebar({
             <button
               type="button"
               aria-label={t("chrome.adaptiveShell.openSection", { section: node.label })}
+              data-drill-node-id={node.id}
               data-testid={`adaptive-drill-trigger-${node.slug}`}
-              onClick={() => onEnterDrillDown(node.id)}
+              onClick={() => {
+                pendingDrillFocusRef.current = { type: "enter" };
+                onEnterDrillDown(node.id);
+              }}
               className={styles.disclosureBtn}
             >
               <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
@@ -203,8 +253,12 @@ export function AdaptiveSidebar({
           key={node.id}
           type="button"
           data-nav-kind="drill-down"
+          data-drill-node-id={node.id}
           data-testid={`adaptive-drill-trigger-${node.slug}`}
-          onClick={() => onEnterDrillDown(node.id)}
+          onClick={() => {
+            pendingDrillFocusRef.current = { type: "enter" };
+            onEnterDrillDown(node.id);
+          }}
           className={cn(styles.navParentBtn, isAncestor && styles.navAncestorCollapsed)}
         >
           <DynamicIcon name={node.icon} className="h-4 w-4 shrink-0" />
@@ -219,16 +273,14 @@ export function AdaptiveSidebar({
 
     // 4. Independently linked parent + separate sibling disclosure button (NEVER button in <a>)
     if (node.kind === "linked-parent" && node.href) {
+      const parentHref = node.href;
       return (
         <div key={node.id} data-nav-kind="linked-parent">
           <div className={styles.linkedParentRow}>
             <Link
-              href={node.href}
+              href={parentHref}
               aria-current={isExactActive ? "page" : undefined}
-              onClick={() => {
-                startRoutingProgress();
-                onNavigate?.();
-              }}
+              onClick={(event) => handleLinkClick(event, parentHref)}
               className={cn(
                 styles.navItem,
                 isExactActive && styles.navItemActive,
@@ -356,18 +408,16 @@ export function AdaptiveSidebar({
             aria-label={t("chrome.adaptiveShell.workspaceNavigation")}
             className={styles.railList}
           >
-            {nodes
-              .filter((n) => n.kind !== "section-heading")
-              .map((node) => (
-                <AdaptiveRailFlyout
-                  key={node.id}
-                  node={node}
-                  activeNodeId={activeRoute.activeNodeId}
-                  ancestorIds={activeRoute.ancestorIds}
-                  onEnterDrillDown={onEnterDrillDown}
-                  onNavigate={onNavigate}
-                />
-              ))}
+            {railNodes.map((node) => (
+              <AdaptiveRailFlyout
+                key={node.id}
+                node={node}
+                activeNodeId={activeRoute.activeNodeId}
+                ancestorIds={activeRoute.ancestorIds}
+                onEnterDrillDown={onEnterDrillDown}
+                onNavigate={onNavigate}
+              />
+            ))}
           </nav>
         ) : drillDownNode ? (
           <nav
@@ -377,9 +427,13 @@ export function AdaptiveSidebar({
           >
             <div className={styles.drillHeader}>
               <button
+                ref={drillBackBtnRef}
                 type="button"
                 data-testid="adaptive-drill-back"
-                onClick={onExitDrillDown}
+                onClick={() => {
+                  pendingDrillFocusRef.current = { type: "exit", nodeId: drillDownNode.id };
+                  onExitDrillDown();
+                }}
                 className={styles.drillBackBtn}
               >
                 <ArrowLeft className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
@@ -397,10 +451,7 @@ export function AdaptiveSidebar({
               <Link
                 href={drillDownNode.href}
                 aria-current={activeRoute.activeNodeId === drillDownNode.id ? "page" : undefined}
-                onClick={() => {
-                  startRoutingProgress();
-                  onNavigate?.();
-                }}
+                onClick={(event) => handleLinkClick(event, drillDownNode.href!)}
                 className={cn(
                   styles.navItem,
                   activeRoute.activeNodeId === drillDownNode.id && styles.navItemActive,
@@ -471,13 +522,7 @@ export function AdaptiveSidebar({
               </span>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link
-                href="/hub"
-                onClick={() => {
-                  startRoutingProgress();
-                  onNavigate?.();
-                }}
-              >
+              <Link href="/hub" onClick={(event) => handleLinkClick(event, "/hub")}>
                 <Compass className="me-2 h-4 w-4" aria-hidden="true" />
                 <span>{t("chrome.hub")}</span>
               </Link>
@@ -485,10 +530,7 @@ export function AdaptiveSidebar({
             <DropdownMenuItem asChild>
               <Link
                 href="/account/preferences"
-                onClick={() => {
-                  startRoutingProgress();
-                  onNavigate?.();
-                }}
+                onClick={(event) => handleLinkClick(event, "/account/preferences")}
               >
                 <SlidersHorizontal className="me-2 h-4 w-4" aria-hidden="true" />
                 <span>{t("chrome.manageStartPages")}</span>

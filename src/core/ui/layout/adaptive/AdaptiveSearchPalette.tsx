@@ -28,6 +28,7 @@ import {
 import { DynamicIcon } from "@core/ui/layout/shared/dynamic-icon";
 import { startRoutingProgress } from "@core/ui/routing-progress-bar";
 import { useRailStartPageToggle } from "@core/navigation/presentation/hooks/useRailStartPageToggle";
+import { isSameAdaptiveDestination } from "./adaptive-nav-model";
 import type { OptionalWorkspaceContext } from "./use-adaptive-shell-runtime";
 
 export interface AdaptiveSearchPaletteProps {
@@ -100,8 +101,10 @@ export function AdaptiveSearchPalette({
     if (navContextKey) {
       recordRecentWorkspace(navContextKey, item.workspaceKey);
     }
-    startRoutingProgress();
-    router.push(item.href);
+    if (!isSameAdaptiveDestination(item.href, pathname)) {
+      startRoutingProgress();
+      router.push(item.href);
+    }
     onOpenChange(false);
   };
 
@@ -152,8 +155,10 @@ export function AdaptiveSearchPalette({
             <CommandItem
               value={`action:manage-start-pages:${startPageAction.workspaceName}`}
               onSelect={() => {
-                startRoutingProgress();
-                router.push("/account/preferences");
+                if (!isSameAdaptiveDestination("/account/preferences", pathname)) {
+                  startRoutingProgress();
+                  router.push("/account/preferences");
+                }
                 onOpenChange(false);
               }}
               className="flex cursor-pointer items-center gap-2.5"

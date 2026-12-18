@@ -194,10 +194,18 @@ export function buildAdaptiveNavTree(
     const result: AdaptiveNavNode[] = [];
 
     for (const item of sorted) {
-      if (isObsoleteNavigationItem(item)) continue;
+      const rawChildren = item.children ?? [];
+
+      // Filter retired destinations without dropping authorized descendants (`EX-01` / `UX-DEC-06-A`).
+      // Surviving non-obsolete children are promoted cleanly to the current depth and parent.
+      if (isObsoleteNavigationItem(item)) {
+        if (rawChildren.length > 0) {
+          result.push(...adaptList(rawChildren, depth, parentId));
+        }
+        continue;
+      }
 
       const { label, labelEn, labelAr } = resolveNodeLabel(item, language);
-      const rawChildren = item.children ?? [];
 
       // Always recurse into children independently of parent visual/permission state.
       const adaptedChildren = adaptList(rawChildren, depth + 1, item.id);
@@ -428,12 +436,21 @@ export function resolveAdaptiveBreadcrumbs(params: {
     });
   }
 
+  const normalizedWorkspaceHref = workspaceHref ? normalizeAdaptivePath(workspaceHref) : null;
+
   for (const node of activeRoute.ancestryNodes) {
-    // Avoid duplicating the workspace label if the root node has the identical name.
+    // Deduplicate only when the first ancestry node matches the workspace by destination identity
+    // (same normalized href or non-linking container with identical label). Keep same-named linked
+    // parents that navigate to a distinct route (e.g. workspace `/finance/overview` vs `/finance`).
+    const nodeNormalizedHref = node.href ? normalizeAdaptivePath(node.href) : null;
+    const isSameWorkspaceDestination =
+      !nodeNormalizedHref ||
+      (normalizedWorkspaceHref !== null && nodeNormalizedHref === normalizedWorkspaceHref);
     if (
       segments.length === 1 &&
       workspaceLabel &&
-      node.label.trim().toLowerCase() === workspaceLabel.trim().toLowerCase()
+      node.label.trim().toLowerCase() === workspaceLabel.trim().toLowerCase() &&
+      isSameWorkspaceDestination
     ) {
       continue;
     }
@@ -479,7 +496,11 @@ export function resolveAdaptiveBreadcrumbs(params: {
         isCurrent: true,
       });
     }
-  } else if (segments.length === 0 && normalizedPathname !== "/") {
+  } else if (
+    activeRoute.ancestryNodes.length === 0 &&
+    normalizedPathname !== "/" &&
+    normalizedPathname !== normalizedWorkspaceHref
+  ) {
     const lastSeg = normalizedPathname.split("/").filter(Boolean).pop() ?? "";
     if (lastSeg) {
       segments.push({
@@ -500,4 +521,57 @@ export function resolveAdaptiveBreadcrumbs(params: {
   }
 
   return segments;
+}
+
+/**
+ * Checks whether a target href resolves to the exact same normalized destination (path + query)
+ * as the active route so links do not trigger abandoned routing progress indicators.
+ */
+export function isSameAdaptiveDestination(targetHref: string, currentPathname: string): boolean {
+  if (typeof window !== "undefined") {
+    try {
+      const targetUrl = new URL(targetHref, window.location.origin);
+      const currentUrl = new URL(
+        `${currentPathname}${window.location.search}`,
+        window.location.origin,
+      );
+      return (
+        normalizeAdaptivePath(targetUrl.pathname) === normalizeAdaptivePath(currentUrl.pathname) &&
+        targetUrl.search === currentUrl.search
+      );
+    } catch {
+      // Fallback to pathname comparison below
+    }
+  }
+  return normalizeAdaptivePath(targetHref) === normalizeAdaptivePath(currentPathname);
+}
+
+/**
+ * Returns `true` ONLY for unmodified primary-button clicks that navigate within the current tab
+ * to a different destination. Prevents false `routing-progress-start` and premature drawer/flyout
+ * dismissal on Ctrl/Cmd/Shift/Alt/middle clicks or already-active links.
+ */
+export function isInTabRouteNavigation(
+  event: {
+    button: number;
+    ctrlKey: boolean;
+    metaKey: boolean;
+    shiftKey: boolean;
+    altKey: boolean;
+    defaultPrevented: boolean;
+  },
+  targetHref: string,
+  currentPathname: string,
+): boolean {
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return false;
+  }
+  return !isSameAdaptiveDestination(targetHref, currentPathname);
 }

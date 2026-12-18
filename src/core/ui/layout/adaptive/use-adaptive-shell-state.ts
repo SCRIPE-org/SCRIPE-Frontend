@@ -64,12 +64,25 @@ function writeStoredDesktopMode(mode: "expanded" | "rail"): void {
   }
 }
 
+export function isEditableKeyboardTarget(target: EventTarget | null): boolean {
+  if (!target || !(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  if (target.isContentEditable) return true;
+  return target.closest('[contenteditable="true"], [contenteditable=""]') !== null;
+}
+
 export interface UseAdaptiveShellStateOptions {
   activeRoute: AdaptiveActiveRouteState;
+  pathname?: string;
   initialMode?: AdaptiveDesktopMode;
 }
 
-export function useAdaptiveShellState({ activeRoute, initialMode }: UseAdaptiveShellStateOptions) {
+export function useAdaptiveShellState({
+  activeRoute,
+  pathname = "",
+  initialMode,
+}: UseAdaptiveShellStateOptions) {
   const [viewportBand, setViewportBand] = useState<AdaptiveViewportBand>(() => {
     if (typeof window === "undefined") return "desktop";
     return resolveViewportBand(window.innerWidth);
@@ -83,29 +96,40 @@ export function useAdaptiveShellState({ activeRoute, initialMode }: UseAdaptiveS
   );
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // Expanded/collapsed group overrides scoped cleanly to the active route so F5 / deep links
+  // Monotonic route-visit counter so transient collapsed-group & drill-down overrides
+  // persist across rerenders of the same visit and expire cleanly on every pathname transition.
+  const [routeVisit, setRouteVisit] = useState<{ pathname: string; visit: number }>({
+    pathname,
+    visit: 0,
+  });
+  if (routeVisit.pathname !== pathname) {
+    setRouteVisit({ pathname, visit: routeVisit.visit + 1 });
+  }
+
+  // Expanded/collapsed group overrides scoped to the current route visit so F5 / deep links
   // auto-expand ancestors without needing setState-in-effect.
   const [userExpandedIds, setUserExpandedIds] = useState<Set<string>>(() => new Set());
   const [collapsedState, setCollapsedState] = useState<{
-    activeNodeKey: string;
+    visitKey: string;
     ids: Set<string>;
-  }>({ activeNodeKey: activeRoute.activeNodeId ?? "", ids: new Set() });
+  }>({ visitKey: `0:${activeRoute.activeNodeId ?? ""}`, ids: new Set() });
 
   // Contextual single-sidebar drill-down node ID (`null` = workspace root level)
   const [drillDownOverride, setDrillDownOverride] = useState<{
-    pathnameKey: string;
+    visitKey: string;
     nodeId: string | null;
   } | null>(null);
 
   const activeNodeKey = activeRoute.activeNodeId ?? "";
-  const routeKey = `${activeNodeKey}:${activeRoute.drillDownNodeId ?? ""}`;
+  const collapsedVisitKey = `${routeVisit.visit}:${activeNodeKey}`;
+  const drillVisitKey = `${routeVisit.visit}:${activeNodeKey}:${activeRoute.drillDownNodeId ?? ""}`;
   const activeDrillDownId =
-    drillDownOverride && drillDownOverride.pathnameKey === routeKey
+    drillDownOverride && drillDownOverride.visitKey === drillVisitKey
       ? drillDownOverride.nodeId
       : activeRoute.drillDownNodeId;
 
   const userCollapsedIds =
-    collapsedState.activeNodeKey === activeNodeKey ? collapsedState.ids : null;
+    collapsedState.visitKey === collapsedVisitKey ? collapsedState.ids : null;
 
   // Effective expanded set: active ancestors stay expanded unless user explicitly collapsed them
   const isGroupExpanded = useCallback(
@@ -127,19 +151,19 @@ export function useAdaptiveShellState({ activeRoute, initialMode }: UseAdaptiveS
           return next;
         });
         setCollapsedState((prev) => {
-          const base = prev.activeNodeKey === activeNodeKey ? prev.ids : new Set<string>();
+          const base = prev.visitKey === collapsedVisitKey ? prev.ids : new Set<string>();
           const next = new Set(base);
           next.add(groupId);
-          return { activeNodeKey, ids: next };
+          return { visitKey: collapsedVisitKey, ids: next };
         });
       } else {
         setCollapsedState((prev) => {
-          if (prev.activeNodeKey !== activeNodeKey) {
-            return { activeNodeKey, ids: new Set<string>() };
+          if (prev.visitKey !== collapsedVisitKey) {
+            return { visitKey: collapsedVisitKey, ids: new Set<string>() };
           }
           const next = new Set(prev.ids);
           next.delete(groupId);
-          return { activeNodeKey, ids: next };
+          return { visitKey: collapsedVisitKey, ids: next };
         });
         setUserExpandedIds((prev) => {
           const next = new Set(prev);
@@ -148,12 +172,12 @@ export function useAdaptiveShellState({ activeRoute, initialMode }: UseAdaptiveS
         });
       }
     },
-    [isGroupExpanded, activeNodeKey],
+    [isGroupExpanded, collapsedVisitKey],
   );
 
   const enterDrillDown = useCallback(
     (nodeId: string) => {
-      setDrillDownOverride({ pathnameKey: routeKey, nodeId });
+      setDrillDownOverride({ visitKey: drillVisitKey, nodeId });
       // When drilling down from collapsed rail on desktop, expand so sub-links are readable
       if (viewportBand === "desktop" && desktopMode === "rail") {
         setDesktopMode("expanded");
@@ -162,12 +186,12 @@ export function useAdaptiveShellState({ activeRoute, initialMode }: UseAdaptiveS
         setDrawerOpen(true);
       }
     },
-    [routeKey, viewportBand, desktopMode, drawerOpen],
+    [drillVisitKey, viewportBand, desktopMode, drawerOpen],
   );
 
   const exitDrillDown = useCallback(() => {
-    setDrillDownOverride({ pathnameKey: routeKey, nodeId: null });
-  }, [routeKey]);
+    setDrillDownOverride({ visitKey: drillVisitKey, nodeId: null });
+  }, [drillVisitKey]);
 
   // Resize band-crossing cleanup (R-5: dismiss drawer & clear stale inert on band switch)
   const lastBandRef = useRef<AdaptiveViewportBand>(viewportBand);
@@ -228,9 +252,13 @@ export function useAdaptiveShellState({ activeRoute, initialMode }: UseAdaptiveS
     });
   }, [viewportBand, desktopMode]);
 
-  // Global Alt+B keyboard shortcut (R-4: works across desktop, tablet, and mobile)
+  // Global Alt+B keyboard shortcut (R-4: works across desktop, tablet, and mobile;
+  // skipped when already handled or when typing inside editable controls).
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || isEditableKeyboardTarget(event.target)) {
+        return;
+      }
       if (isSidebarToggleShortcut(event)) {
         event.preventDefault();
         toggleNavigation();

@@ -18,10 +18,23 @@ import styles from "./adaptive-shell.module.css";
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+const EXTERNAL_OVERLAY_SELECTOR =
+  '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper]';
+
+function isElementFocusableAndVisible(el: HTMLElement | null | undefined): el is HTMLElement {
+  if (!el || !el.isConnected) return false;
+  if ("disabled" in el && (el as HTMLButtonElement).disabled) return false;
+  if (el.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
+  const style = window.getComputedStyle(el);
+  if (style.display === "none" || style.visibility === "hidden") return false;
+  return true;
+}
+
 export interface AdaptiveMobileDrawerProps {
   open: boolean;
   onClose: () => void;
   returnFocusRef?: React.RefObject<HTMLButtonElement | null>;
+  fallbackFocusRef?: React.RefObject<HTMLElement | null>;
   children: React.ReactNode;
 }
 
@@ -29,6 +42,7 @@ export function AdaptiveMobileDrawer({
   open,
   onClose,
   returnFocusRef,
+  fallbackFocusRef,
   children,
 }: AdaptiveMobileDrawerProps) {
   const { t } = useI18n();
@@ -36,7 +50,7 @@ export function AdaptiveMobileDrawer({
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const wasOpenRef = useRef(false);
 
-  // Move focus into the drawer on open and restore focus to trigger on close (R-5)
+  // Move focus into the drawer on open and restore focus to a visible trigger on close (R-5)
   useEffect(() => {
     if (open && !wasOpenRef.current) {
       wasOpenRef.current = true;
@@ -48,11 +62,17 @@ export function AdaptiveMobileDrawer({
       }
     } else if (!open && wasOpenRef.current) {
       wasOpenRef.current = false;
-      const target = returnFocusRef?.current ?? previousFocusRef.current;
+      const opener = previousFocusRef.current;
       previousFocusRef.current = null;
-      target?.focus();
+      const candidates: Array<HTMLElement | null | undefined> = [
+        returnFocusRef?.current,
+        opener,
+        fallbackFocusRef?.current,
+      ];
+      const visibleTarget = candidates.find((el) => isElementFocusableAndVisible(el));
+      visibleTarget?.focus();
     }
-  }, [open, returnFocusRef]);
+  }, [open, returnFocusRef, fallbackFocusRef]);
 
   // Escape dismissal & Tab/Shift+Tab focus trap
   useEffect(() => {
@@ -68,9 +88,15 @@ export function AdaptiveMobileDrawer({
         return;
       }
 
-      if (event.key !== "Tab") return;
+      if (event.key !== "Tab" || event.defaultPrevented) return;
       const panel = panelRef.current;
       if (!panel) return;
+
+      const active = document.activeElement as HTMLElement | null;
+      // Do not hijack Tab when a nested/portalled dialog, menu, or popover owns focus
+      if (active && !panel.contains(active) && active.closest(EXTERNAL_OVERLAY_SELECTOR)) {
+        return;
+      }
 
       const focusables = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
         (el) =>
@@ -81,7 +107,6 @@ export function AdaptiveMobileDrawer({
 
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
-      const active = document.activeElement;
 
       if (event.shiftKey && (active === first || !panel.contains(active))) {
         event.preventDefault();

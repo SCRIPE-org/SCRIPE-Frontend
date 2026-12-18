@@ -14,6 +14,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@core/ui/tooltip";
@@ -21,7 +22,7 @@ import { DynamicIcon } from "@core/ui/layout/shared/dynamic-icon";
 import { useI18n } from "@core/providers/i18n-provider";
 import { startRoutingProgress } from "@core/ui/routing-progress-bar";
 import { cn } from "@core/common/utils";
-import type { AdaptiveNavNode } from "./adaptive-nav-model";
+import { isInTabRouteNavigation, type AdaptiveNavNode } from "./adaptive-nav-model";
 import styles from "./adaptive-shell.module.css";
 
 export interface AdaptiveRailFlyoutProps {
@@ -40,6 +41,7 @@ export function AdaptiveRailFlyout({
   onNavigate,
 }: AdaptiveRailFlyoutProps) {
   const { direction, t } = useI18n();
+  const pathname = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -110,9 +112,11 @@ export function AdaptiveRailFlyout({
             href={node.href}
             aria-label={node.label}
             aria-current={isExactActive ? "page" : undefined}
-            onClick={() => {
-              startRoutingProgress();
-              onNavigate?.();
+            onClick={(event) => {
+              if (isInTabRouteNavigation(event, node.href!, pathname)) {
+                startRoutingProgress();
+                onNavigate?.();
+              }
             }}
             className={cn(styles.railItemBtn, isExactActive && styles.railItemActive)}
           >
@@ -144,41 +148,33 @@ export function AdaptiveRailFlyout({
     });
   }
 
-  for (const child of node.children) {
-    if (child.kind === "section-heading") {
-      for (const nested of child.children) {
-        if (nested.href) {
-          flyoutItems.push({
-            id: nested.id,
-            label: nested.label,
-            href: nested.href,
-            icon: nested.icon,
-          });
-        }
+  // Recursively flatten descendants so linked parents preserve both their own href
+  // AND their nested children, while group-only nodes never invent links.
+  const collectDescendants = (items: readonly AdaptiveNavNode[], prefix?: string) => {
+    for (const child of items) {
+      if (child.kind === "section-heading") {
+        collectDescendants(child.children, prefix);
+        continue;
       }
-      continue;
-    }
 
-    if (child.children.length > 0 && !child.href) {
-      for (const grandChild of child.children) {
-        if (grandChild.href) {
-          flyoutItems.push({
-            id: grandChild.id,
-            label: `${child.label} / ${grandChild.label}`,
-            href: grandChild.href,
-            icon: grandChild.icon,
-          });
-        }
+      const qualifiedLabel = prefix ? `${prefix} / ${child.label}` : child.label;
+
+      if (child.href) {
+        flyoutItems.push({
+          id: child.id,
+          label: qualifiedLabel,
+          href: child.href,
+          icon: child.icon,
+        });
       }
-    } else if (child.href) {
-      flyoutItems.push({
-        id: child.id,
-        label: child.label,
-        href: child.href,
-        icon: child.icon,
-      });
+
+      if (child.children.length > 0) {
+        collectDescendants(child.children, qualifiedLabel);
+      }
     }
-  }
+  };
+
+  collectDescendants(node.children);
 
   if (node.supportsDrillDown && onEnterDrillDown) {
     flyoutItems.push({
@@ -272,10 +268,12 @@ export function AdaptiveRailFlyout({
                 role="menuitem"
                 data-flyout-option="true"
                 aria-current={isEntryActive ? "page" : undefined}
-                onClick={() => {
-                  setOpen(false);
-                  startRoutingProgress();
-                  onNavigate?.();
+                onClick={(event) => {
+                  if (isInTabRouteNavigation(event, entry.href!, pathname)) {
+                    setOpen(false);
+                    startRoutingProgress();
+                    onNavigate?.();
+                  }
                 }}
                 className={cn(styles.flyoutOption, isEntryActive && styles.flyoutOptionActive)}
               >
