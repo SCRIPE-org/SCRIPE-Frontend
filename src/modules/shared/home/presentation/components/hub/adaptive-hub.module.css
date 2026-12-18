@@ -1,0 +1,738 @@
+/* ============================================================================
+ * SCRIPE V05.1 S03 Adaptive Hub — Scoped CSS Module (SCRIPE-824)
+ *
+ * Design & Governance Contract:
+ *  - Dedicated standalone Hub canvas (zero operational sidebar, zero Quick Actions).
+ *  - Independent `/assets/hub/arena.webp` artwork with Light & Dark WCAG AA contrast
+ *    scrims + dark hero text-readability radial veil (`>= 4.5:1` across 320..2560px).
+ *  - Declarative CSS Grid responsive stage (`grid-template-areas`) reordering Search
+ *    BEFORE Favorites on narrow screens (`<= 1180px`) with zero JS DOM mutation.
+ *  - Responsive workspace grid: 3-col desktop (`>=1181px`), 3-col tablet landscape
+ *    (`900..1180px`), 2-col tablet portrait (`768..899px`), 2-col compact mobile (`320..767px`).
+ *  - Zero mandatory horizontal scroll trap for Favorites or Recents; 100% logical CSS;
+ *    dual reduced-motion honor (`prefers-reduced-motion` + `[data-reduced-motion="true"]`).
+ * ============================================================================ */
+
+.hubCanvas {
+  --hub-ground: #f7f8fa;
+  --hub-panel: rgba(255, 255, 255, 0.91);
+  --hub-panel-strong: rgba(255, 255, 255, 0.96);
+  --hub-control: #ffffff;
+  --hub-card-tint-a: 9%;
+  --hub-card-tint-b: 6%;
+  --hub-mark-tint: 18%;
+  --hub-card-border-tint: 38%;
+  --hub-hero-veil: linear-gradient(rgba(247, 249, 250, 0.88), rgba(247, 249, 250, 0.92));
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: var(--hub-ground);
+  background-image: var(--hub-hero-veil), url("/assets/hub/arena.webp");
+  background-size: cover;
+  background-position: center top;
+  background-attachment: local;
+  color: var(--nx-ink);
+}
+
+:global(html.dark) .hubCanvas {
+  --hub-ground: #090e10;
+  --hub-panel: rgba(17, 23, 26, 0.88);
+  --hub-panel-strong: rgba(20, 26, 28, 0.94);
+  --hub-control: #141a1c;
+  --hub-card-tint-a: 15%;
+  --hub-card-tint-b: 10%;
+  --hub-mark-tint: 20%;
+  --hub-card-border-tint: 45%;
+  --hub-hero-veil: linear-gradient(
+    to bottom,
+    rgba(6, 11, 13, 0.72) 0%,
+    rgba(6, 11, 13, 0.42) 34%,
+    rgba(6, 11, 13, 0.62) 100%
+  );
+}
+
+.hubTopbarAccentBorder {
+  border-block-end-color: color-mix(in srgb, var(--nx-accent) 38%, var(--nx-line));
+}
+
+.hubStage {
+  width: 100%;
+  max-width: 1220px;
+  margin-inline: auto;
+  padding-inline: 24px;
+  padding-block: 28px 40px;
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  grid-template-areas:
+    "notice notice"
+    "intro intro"
+    "favorites favorites"
+    "title filters"
+    "grid grid"
+    "recent recent"
+    "unlock unlock";
+  row-gap: 20px;
+  column-gap: 16px;
+}
+
+@media (min-width: 1900px) {
+  .hubStage {
+    max-width: 1450px;
+  }
+}
+
+.areaNotice {
+  grid-area: notice;
+}
+
+.areaIntro {
+  grid-area: intro;
+}
+
+.areaFavorites {
+  grid-area: favorites;
+}
+
+.areaTitle {
+  grid-area: title;
+  align-self: center;
+}
+
+.areaFilters {
+  grid-area: filters;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: end;
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+}
+
+.areaGrid {
+  grid-area: grid;
+}
+
+.areaRecent {
+  grid-area: recent;
+}
+
+.areaUnlock {
+  grid-area: unlock;
+}
+
+/* ── Hero Intro ─────────────────────────────────────────────────────────── */
+
+.heroHeading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-inline-start: 4px;
+}
+
+.heroIconBox {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: inline-grid;
+  place-items: center;
+  background-color: var(--hub-panel-strong);
+  border: 1px solid var(--nx-line-hi);
+  color: var(--nx-accent);
+  flex: none;
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: clamp(1.625rem, 2.2vw, 2.125rem);
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--nx-ink);
+}
+
+.heroSubtitle {
+  margin: 4px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--nx-ink-2);
+}
+
+:global([dir="rtl"]) .heroTitle,
+:global([lang="ar"]) .heroTitle,
+:global([dir="rtl"]) .hubCanvas,
+:global([lang="ar"]) .hubCanvas {
+  letter-spacing: 0 !important;
+}
+
+:global([dir="rtl"]) .heroHeading {
+  padding-inline-start: 0;
+}
+
+/* ── Favorites Bar (Before Workspace Grid on Desktop, Wrapping — Zero Scroll Trap) ── */
+
+.favoritesPanel {
+  width: 100%;
+  max-width: 1000px;
+  margin-inline: auto;
+  border-radius: 16px;
+  border: 1px solid var(--nx-line-hi);
+  background-color: color-mix(in srgb, var(--hub-panel) 88%, transparent);
+  backdrop-filter: blur(10px);
+  padding-block: 10px;
+  padding-inline: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.favoritesTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: var(--nx-ink);
+  flex: none;
+}
+
+.favoritesList {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.favoriteChip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 11px;
+  border: 1px solid
+    color-mix(in srgb, var(--wc, var(--nx-line-hi)) var(--hub-card-border-tint), var(--nx-line));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--wc, var(--nx-accent)) var(--hub-card-tint-a), var(--hub-panel-strong)),
+    var(--hub-panel-strong)
+  );
+  padding-block: 3px;
+  padding-inline-start: 6px;
+  padding-inline-end: 4px;
+  min-height: 44px;
+  max-width: 100%;
+}
+
+.favoriteOpenBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  min-width: 0;
+  padding-inline: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--nx-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.favoriteOpenBtn:hover {
+  color: var(--nx-accent);
+}
+
+.favoriteMark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  background-color: color-mix(
+    in srgb,
+    var(--wc, var(--nx-accent)) var(--hub-mark-tint),
+    var(--hub-control)
+  );
+  color: var(--wi, var(--nx-ink));
+}
+
+:global(html.dark) .favoriteMark {
+  color: var(--wc, var(--nx-accent));
+}
+
+.favoritePinBtn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--nx-accent);
+  cursor: pointer;
+  flex: none;
+}
+
+.favoritePinBtn:hover:not(:disabled) {
+  background-color: var(--nx-hover);
+}
+
+.favoritePinBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.favoritesToggleBtn {
+  margin-inline-start: auto;
+  min-height: 36px;
+  padding-inline: 12px;
+  border-radius: 9px;
+  border: 1px solid var(--nx-line-hi);
+  background-color: var(--hub-control);
+  color: var(--nx-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex: none;
+  white-space: nowrap;
+}
+
+.favoritesToggleBtn:hover {
+  border-color: var(--nx-accent);
+  color: var(--nx-accent);
+}
+
+.favoritesToggleActive {
+  border-color: var(--nx-accent);
+  background-color: var(--nx-accent-wash);
+  color: var(--nx-accent);
+}
+
+/* ── Section Title & Filter Bar ─────────────────────────────────────────── */
+
+.sectionTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  color: var(--nx-ink);
+}
+
+.searchFieldWrap {
+  position: relative;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.searchInput {
+  min-height: 44px;
+  border-color: var(--nx-line-hi);
+  background-color: var(--hub-control);
+  color: var(--nx-ink);
+  padding-inline-start: 38px;
+  padding-inline-end: 36px;
+}
+
+.searchLeadingIcon {
+  pointer-events: none;
+  position: absolute;
+  inset-inline-start: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--nx-ink-2);
+}
+
+.searchClearBtn {
+  position: absolute;
+  inset-inline-end: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--nx-ink-2);
+  cursor: pointer;
+}
+
+.searchClearBtn:hover {
+  background-color: var(--nx-hover);
+  color: var(--nx-ink);
+}
+
+.categoryTrigger {
+  min-height: 44px;
+  min-width: 150px;
+  border-color: var(--nx-line-hi);
+  background-color: var(--hub-control);
+  color: var(--nx-ink);
+}
+
+/* ── Workspace Grid & Tinted Cards (.hcard) ─────────────────────────────── */
+
+.workspaceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 18px;
+}
+
+.workspaceCard {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-height: 104px;
+  min-width: 0;
+  border-radius: 16px;
+  border: 1px solid
+    color-mix(in srgb, var(--wc, var(--nx-line-hi)) var(--hub-card-border-tint), var(--nx-line));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--wc, var(--nx-accent)) var(--hub-card-tint-a), var(--hub-panel-strong))
+      0%,
+    color-mix(in srgb, var(--wc, var(--nx-accent)) var(--hub-card-tint-b), var(--hub-panel)) 100%
+  );
+  transition:
+    border-color 140ms ease,
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.workspaceCard:hover {
+  border-color: var(--nx-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+}
+
+.workspaceCardOpenBtn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-block: 16px;
+  padding-inline-start: 18px;
+  padding-inline-end: 52px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--nx-ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+.workspaceCardMark {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  background-color: color-mix(
+    in srgb,
+    var(--wc, var(--nx-accent)) var(--hub-mark-tint),
+    var(--hub-control)
+  );
+  color: var(--wi, var(--nx-ink));
+}
+
+:global(html.dark) .workspaceCardMark {
+  color: var(--wc, var(--nx-accent));
+}
+
+.workspaceCardCopy {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.workspaceCardName {
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--nx-ink);
+  overflow-wrap: anywhere;
+}
+
+.workspaceCardDesc {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--nx-ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.workspaceCardPinBtn {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--nx-ink-2);
+  cursor: pointer;
+}
+
+.workspaceCardPinBtn:hover:not(:disabled) {
+  background-color: var(--nx-hover);
+  color: var(--nx-ink);
+}
+
+.workspaceCardPinBtn[aria-pressed="true"] {
+  color: var(--nx-accent);
+}
+
+.workspaceCardPinBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ── Recently Opened Strip (.hrecent) ───────────────────────────────────── */
+
+.recentPanel {
+  border-radius: 16px;
+  border: 1px solid var(--nx-line-hi);
+  background-color: var(--hub-panel);
+  padding-block: 12px;
+  padding-inline: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  min-height: 64px;
+}
+
+.recentTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: var(--nx-ink);
+  flex: none;
+}
+
+.recentList {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.recentItemBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-block: 6px;
+  padding-inline: 12px;
+  border-radius: 11px;
+  border: 1px solid var(--nx-line-hi);
+  background-color: var(--hub-control);
+  color: var(--nx-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: start;
+}
+
+.recentItemBtn:hover {
+  border-color: var(--nx-accent);
+  color: var(--nx-accent);
+}
+
+.recentMetaTime {
+  font-size: 0.75rem;
+  font-weight: 450;
+  color: var(--nx-ink-2);
+}
+
+/* ── Responsive Breakpoints (Tablet 768..1180px & Mobile 320..767px) ───── */
+
+@media (max-width: 1180px) {
+  .hubCanvas {
+    background-attachment: scroll;
+  }
+
+  /* Declarative CSS Grid reorder: Search/Filters BEFORE Favorites, keeping All Workspaces heading directly above grid */
+  .hubStage {
+    padding-inline: 18px;
+    padding-block: 20px 32px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "notice"
+      "intro"
+      "filters"
+      "favorites"
+      "title"
+      "grid"
+      "recent"
+      "unlock";
+    row-gap: 16px;
+  }
+
+  .areaFilters {
+    justify-self: stretch;
+    max-width: none;
+  }
+
+  .favoritePinBtn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .favoritesPanel {
+    max-width: none;
+  }
+
+  .favoritesList {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .workspaceGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .workspaceCardMark {
+    width: 44px;
+    height: 44px;
+  }
+
+  .recentList {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+}
+
+@media (max-width: 899px) {
+  .favoritesList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workspaceGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .recentList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .hubCanvas {
+    background-size: auto max(760px, 100dvh);
+  }
+
+  .hubStage {
+    padding-inline: 12px;
+    padding-block: 16px 28px;
+    row-gap: 14px;
+  }
+
+  .favoritesList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* 2-column compact vertical mobile workspace cards */
+  .workspaceGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .workspaceCard {
+    min-height: 124px;
+  }
+
+  .workspaceCardOpenBtn {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 10px;
+    padding-block: 14px;
+    padding-inline: 12px;
+  }
+
+  .workspaceCardMark {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+  }
+
+  .workspaceCardName {
+    font-size: 0.875rem;
+  }
+
+  .workspaceCardDesc {
+    display: none;
+  }
+
+  .recentList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 360px) {
+  .hubStage {
+    padding-inline: 10px;
+  }
+
+  .areaFilters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .favoritesList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Dual Reduced-Motion Guarantee (UX-GAP-13) ──────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .workspaceCard {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+:global(html[data-reduced-motion="true"]) .workspaceCard {
+  transition: none !important;
+  transform: none !important;
+}

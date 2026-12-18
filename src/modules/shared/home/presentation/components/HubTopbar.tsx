@@ -203,6 +203,16 @@ export function HubTopbar({
           <span className="hidden truncate text-xs font-semibold tracking-tight text-nx-ink sm:inline">
             <bdi>{isTenantContext ? appName : BRAND.name}</bdi>
           </span>
+          <span
+            aria-hidden="true"
+            className="hidden h-4 w-px shrink-0 bg-nx-line-hi md:inline-block"
+          />
+          <span
+            data-testid="hub-topbar-indicator"
+            className="hidden rounded-nx-sm bg-nx-accent-wash px-2 py-0.5 text-xs font-semibold text-nx-accent md:inline-block"
+          >
+            {t("workspaceHub.hubBadge")}
+          </span>
         </div>
 
         {previousWorkspace && (
@@ -215,14 +225,14 @@ export function HubTopbar({
             aria-label={t("workspaceHub.launchpad.returnToWorkspace", {
               name: previousWorkspaceName,
             })}
-            className="h-8 w-8 shrink-0 gap-1.5 rounded-full border-nx-line bg-nx-surface px-0 text-xs font-medium text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink sm:w-auto sm:max-w-[280px] sm:shrink sm:px-2.5"
+            className="min-h-[44px] min-w-[44px] shrink-0 gap-1.5 rounded-full border-nx-line-hi bg-nx-surface px-0 text-xs font-medium text-nx-ink-2 hover:border-nx-accent hover:bg-nx-raised hover:text-nx-ink sm:h-9 sm:min-h-0 sm:w-auto sm:min-w-0 sm:max-w-[280px] sm:shrink sm:px-2.5"
           >
             <ArrowLeft className="h-3.5 w-3.5 shrink-0 rtl:rotate-180" aria-hidden="true" />
             <span className="hidden truncate sm:inline">
               {t("workspaceHub.launchpad.returnToWorkspace", { name: previousWorkspaceName })}
             </span>
             <kbd className="hidden rounded-nx-sm border border-nx-line bg-nx-raised px-1.5 py-0.5 font-mono text-[10px] font-semibold text-nx-ink-3 md:inline-block">
-              Esc
+              <bdi dir="ltr">Esc</bdi>
             </kbd>
           </Button>
         )}
@@ -237,12 +247,12 @@ export function HubTopbar({
           data-testid="hub-search-trigger"
           onClick={onOpenSearch}
           aria-label={t("workspaceHub.launchpad.searchTriggerAria")}
-          className="h-8 w-8 shrink-0 gap-2 rounded-nx-control border-nx-line bg-nx-surface px-0 text-xs font-medium text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink sm:h-9 sm:w-auto sm:px-2.5"
+          className="min-h-[44px] min-w-[44px] shrink-0 gap-2 rounded-nx-control border-nx-line-hi bg-nx-surface px-0 text-xs font-medium text-nx-ink-2 hover:border-nx-accent hover:bg-nx-raised hover:text-nx-ink sm:h-9 sm:min-h-0 sm:w-auto sm:min-w-0 sm:px-2.5"
         >
           <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="hidden lg:inline">{t("workspaceHub.launchpad.searchShort")}</span>
           <kbd className="hidden rounded-nx-sm border border-nx-line bg-nx-raised px-1.5 py-0.5 font-mono text-[10px] font-semibold text-nx-ink-3 sm:inline-block">
-            ⌘K
+            <bdi dir="ltr">⌘K</bdi>
           </kbd>
         </Button>
 
@@ -296,7 +306,7 @@ export function HubTopbar({
               size="icon"
               data-testid="hub-mobile-actions-trigger"
               aria-label={t("workspaceHub.launchpad.moreActions")}
-              className="h-8 w-8 shrink-0 rounded-nx-control border border-nx-line bg-nx-surface text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink md:hidden"
+              className="min-h-[44px] min-w-[44px] shrink-0 rounded-nx-control border border-nx-line-hi bg-nx-surface text-nx-ink-2 hover:border-nx-accent hover:bg-nx-raised hover:text-nx-ink md:hidden"
             >
               <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
             </Button>

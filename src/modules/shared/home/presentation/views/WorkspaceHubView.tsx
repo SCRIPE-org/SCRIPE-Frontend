@@ -1,9 +1,19 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { LayoutGrid, SearchX, ShieldAlert } from "lucide-react";
+import { useTheme } from "next-themes";
+import {
+  AlertTriangle,
+  Layers,
+  LayoutGrid,
+  RefreshCw,
+  SearchX,
+  ShieldAlert,
+  ShieldOff,
+} from "lucide-react";
+import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { TenantContextSwitcherDialog } from "@core/components/tenant-context";
 import { useAdminContext } from "@core/hooks/useAdminContext";
@@ -15,22 +25,33 @@ import {
 } from "@core/navigation/search";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useNavigation } from "@core/providers/navigation-provider";
 import { usePermissions } from "@core/providers/permission-provider";
 import { useWorkspace } from "@core/providers/workspace-provider";
+import { useAppStore } from "@core/store/useAppStore";
+import { Button } from "@core/ui/button";
 import { EmptyState } from "@core/ui/empty-state";
 import {
   WorkspaceLoaderOverlay as NexusWorkspaceLoader,
   useWorkspaceTransition,
 } from "@core/ui/layout/shared";
 import { LoadingRegion } from "@core/ui/loading-region";
-import { HubSkeleton } from "@core/ui/skeleton-composites";
 import { startRoutingProgress } from "@core/ui/routing-progress-bar";
 import { toast } from "@core/ui/sileo-toast";
-import { HubAppSquircle } from "../components/HubAppSquircle";
-import { HubRecentStrip } from "../components/HubRecentStrip";
 import { HubTopbar } from "../components/HubTopbar";
-import { HubTypeAheadBar } from "../components/HubTypeAheadBar";
 import { HubUnlockSection } from "../components/HubUnlockSection";
+import {
+  HubFavoritesBar,
+  HubFilterBar,
+  HubLoadingSkeleton,
+  HubRecentWorkspaces,
+  HubWorkspaceCard,
+  mergeAuthorizedHubRecents,
+  readScopedHubRecents,
+  recordScopedHubRecent,
+  type HubCategoryFilter,
+} from "../components/hub";
+import styles from "../components/hub/adaptive-hub.module.css";
 import { useHubPersonalFeeds } from "../viewmodels/useHubPersonalFeeds";
 
 const AI_COPILOT_DEMO_ENABLED = process.env.NEXT_PUBLIC_SCRIPE_AI_DEMO === "true";
@@ -41,11 +62,13 @@ const AiCopilotDemoHost = AI_COPILOT_DEMO_ENABLED
     )
   : null;
 
-const MICRO_DOT_CANVAS_STYLE: React.CSSProperties = {
-  backgroundImage:
-    "radial-gradient(circle, color-mix(in srgb, var(--nx-line) 55%, transparent) 1px, transparent 1px)",
-  backgroundSize: "24px 24px",
-};
+function useOptionalRefreshNavigation(): (() => Promise<void>) | null {
+  try {
+    return useNavigation().refreshNavigation;
+  } catch {
+    return null;
+  }
+}
 
 function matchesWorkspaceQuery(ws: WorkspaceGroup, rawQuery: string): boolean {
   const q = rawQuery.trim().toLowerCase();
@@ -71,40 +94,66 @@ function orderUnlockedWorkspaces(workspaces: WorkspaceGroup[]): WorkspaceGroup[]
   return [...pinned, ...unpinned];
 }
 
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  if (target.isContentEditable) return true;
+  return Boolean(target.closest('[role="dialog"], [role="menu"], [role="listbox"]'));
+}
+
+function isAccessDeniedError(error: string | null | undefined): boolean {
+  if (!error) return false;
+  const lower = error.toLowerCase();
+  return lower.includes("403") || lower.includes("forbidden") || lower.includes("denied");
+}
+
 /**
- * Standalone Odoo-class SCRIPE Nexus Launchpad (`/hub`).
+ * Dedicated Founder-Approved V05.1 S03 Adaptive Hub (`/hub`, `SCRIPE-824`).
  *
- * Adheres to SCRIPE frontend architecture invariants:
- * - Zero mount-time auto-redirect (users landing on `/hub` stay on `/hub`)
- * - Single `<main id="hub-content" tabIndex={-1}>` landmark + skip-to-content link
- * - Unified deduplicated squircle grid (pinned sorted first, then unlocked catalog order)
- * - Type-Anywhere Live Search filtering squircles + up to 6 deep Quick Jump pages (`<bdi dir="ltr">`)
- * - Compact topbar popovers for Personal Notifications and Account & Sign-In Activity
+ * Invariants:
+ * - Standalone Hub chrome with ZERO operational sidebar and ZERO Quick Actions.
+ * - Single authorized tenant selector (`HubTopbar` -> `TopbarContextPill` -> `TenantContextSwitcherDialog`).
+ * - Favorites before workspace grid on desktop; Search/Filters before Favorites on narrow screens
+ *   (`<= 1180px`) via declarative CSS Grid (`grid-template-areas`, zero JS DOM mutation).
+ * - Tenant + actor scoped Recently Opened workspaces with zero cross-tenant/cross-user leakage.
+ * - Independent `/assets/hub/arena.webp` backdrop with theme-aware WCAG AA contrast scrims.
+ * - Full Loading (`@core/ui/skeleton`), Empty, Error, Denied (`403`), and Impersonation states.
  */
 export function WorkspaceHubView() {
   const router = useRouter();
+  const { resolvedTheme, setTheme } = useTheme();
   const { activeTenantId } = useAdminContext();
   const hasTenantContext = Boolean(activeTenantId);
   const { workspaceGroups, isLoading, togglePin, setActiveWorkspace, setActiveRootItemId } =
     useWorkspace();
+  const refreshNavigation = useOptionalRefreshNavigation();
   const { loaderState, switchWorkspace } = useWorkspaceTransition();
   const { hasAnyPermission } = usePermissions();
   const { language, direction, t } = useI18n();
 
+  const actorId = useAppStore((s) => s.user?.username ?? s.user?.email ?? s.user?.id ?? "");
   const recentWorkspaceKeysByContext = useNavigationStore((s) => s.recentWorkspaceKeysByContext);
   const routesContextKey = useNavigationStore((s) => s.routesContextKey);
   const storeContextKey = useNavigationStore((s) => s.contextKey);
+  const routesError = useNavigationStore((s) => s.routesError);
   const previousWorkspaceKey = useNavigationStore((s) => s.previousWorkspaceKey);
   const cachedWorkspaces = useNavigationStore((s) => s.workspaces);
   const routeDescriptors = useNavigationStore((s) => s.routeDescriptors);
   const recordRecentWorkspace = useNavigationStore((s) => s.recordRecentWorkspace);
   const navContextKey = routesContextKey || storeContextKey || "default";
 
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<HubCategoryFilter>("all");
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [pinLoadingKeys, setPinLoadingKeys] = useState<Set<string>>(new Set());
   const [upgradeTarget, setUpgradeTarget] = useState<string | null>(null);
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [liveAnnouncement, setLiveAnnouncement] = useState("");
+  const [recentsVersion, setRecentsVersion] = useState(0);
+
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const gridSectionRef = useRef<HTMLElement>(null);
 
   const feeds = useHubPersonalFeeds();
   const isImpersonating = feeds.isImpersonating;
@@ -133,26 +182,44 @@ export function WorkspaceHubView() {
     unlockedWorkspaces.map((ws) => [ws.workspaceKey, ws]),
   );
   const orderedUnlockedWorkspaces = orderUnlockedWorkspaces(unlockedWorkspaces);
+  const pinnedWorkspaces = orderedUnlockedWorkspaces.filter((ws) => ws.isPinned);
+
+  const hasAdminFacet = unlockedWorkspaces.some((ws) => ws.workspaceType === "Admin");
+  const hasModuleFacet = unlockedWorkspaces.some((ws) => ws.workspaceType === "Module");
+  const showCategoryFilter = hasAdminFacet && hasModuleFacet;
+  const effectiveCategory: HubCategoryFilter = showCategoryFilter ? categoryFilter : "all";
+  const effectiveOnlyFavorites = onlyFavorites && pinnedWorkspaces.length > 0;
+
   const lockedWorkspaces =
     canManageBilling && hasTenantContext
       ? visibleWorkspaces.filter((ws) => ws.isLocked && ws.lockReason !== "TenantContextRequired")
       : [];
 
   const isSearchActive = searchQuery.trim().length > 0;
-  const filteredUnlocked = orderedUnlockedWorkspaces.filter((ws) =>
-    matchesWorkspaceQuery(ws, searchQuery),
-  );
-  const filteredLocked = lockedWorkspaces.filter((ws) => matchesWorkspaceQuery(ws, searchQuery));
+  const filteredUnlocked = orderedUnlockedWorkspaces.filter((ws) => {
+    if (effectiveOnlyFavorites && !ws.isPinned) return false;
+    if (effectiveCategory !== "all" && ws.workspaceType !== effectiveCategory) return false;
+    return matchesWorkspaceQuery(ws, searchQuery);
+  });
+  const filteredLocked =
+    effectiveOnlyFavorites || effectiveCategory === "Admin"
+      ? []
+      : lockedWorkspaces.filter((ws) => matchesWorkspaceQuery(ws, searchQuery));
 
-  const recentKeys = recentWorkspaceKeysByContext[navContextKey] ?? [];
-  const recentWorkspaces = recentKeys
-    .map((key) => unlockedByKey.get(key))
-    .filter((ws): ws is WorkspaceGroup => Boolean(ws))
-    .slice(0, 4);
+  // Tenant + actor scoped recents merged with store context recents and filtered by live access
+  const scopedStoredRecents =
+    recentsVersion >= 0 ? readScopedHubRecents(activeTenantId, actorId) : [];
+  const storeRecentKeys = recentWorkspaceKeysByContext[navContextKey] ?? [];
+  const recentEntries = mergeAuthorizedHubRecents(
+    scopedStoredRecents,
+    storeRecentKeys,
+    unlockedByKey,
+  );
 
   const previousWorkspaceGroup = previousWorkspaceKey
     ? (unlockedByKey.get(previousWorkspaceKey) ?? null)
     : null;
+  const previousWorkspaceTargetKey = previousWorkspaceGroup?.workspaceKey ?? null;
   const previousWorkspace = previousWorkspaceGroup
     ? {
         key: previousWorkspaceGroup.workspaceKey,
@@ -169,11 +236,96 @@ export function WorkspaceHubView() {
   });
   const quickJumpItems = filterQuickJumpItems(searchableItems, searchQuery, 6);
 
+  const handleReturnToWorkspace = () => {
+    if (!previousWorkspaceTargetKey) return;
+    switchWorkspace(previousWorkspaceTargetKey);
+  };
+
+  const handleFocusSearch = () => {
+    searchInputRef.current?.focus();
+    searchInputRef.current?.select();
+  };
+
+  // Hub-scoped keyboard shortcuts: Cmd/Ctrl+K (focus/clear search), Alt+T (theme toggle),
+  // printable type-anywhere -> search, and Escape -> clear search or return to previous workspace.
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (isCommandSearchShortcut(event)) {
+        event.preventDefault();
+        if (document.activeElement === searchInputRef.current && searchQuery.trim().length > 0) {
+          setSearchQuery("");
+          searchInputRef.current?.blur();
+        } else {
+          searchInputRef.current?.focus();
+          searchInputRef.current?.select();
+        }
+        return;
+      }
+
+      // Hub-scoped Alt+T theme toggle using physical KeyT (EN/AR layout invariant)
+      if (
+        event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.shiftKey &&
+        event.code === "KeyT" &&
+        !isEditableTarget(event.target)
+      ) {
+        event.preventDefault();
+        setTheme(resolvedTheme === "dark" ? "light" : "dark");
+        return;
+      }
+
+      if (event.key === "Escape") {
+        if (event.defaultPrevented) return;
+        if (searchQuery.trim().length > 0) {
+          event.preventDefault();
+          setSearchQuery("");
+          searchInputRef.current?.blur();
+          return;
+        }
+        if (previousWorkspaceTargetKey && !isEditableTarget(event.target)) {
+          event.preventDefault();
+          switchWorkspace(previousWorkspaceTargetKey);
+        }
+        return;
+      }
+
+      // Type-anywhere ergonomics: single printable character outside inputs focuses & seeds search
+      if (
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey &&
+        event.key.length === 1 &&
+        event.key !== " " &&
+        !isEditableTarget(event.target)
+      ) {
+        event.preventDefault();
+        const seed = event.key === "/" ? "" : event.key;
+        setSearchQuery((prev) => `${prev}${seed}`);
+        searchInputRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [previousWorkspaceTargetKey, resolvedTheme, searchQuery, setTheme, switchWorkspace]);
+
   const handleTogglePin = async (key: string) => {
     if (isImpersonating) return;
+    const targetWs = unlockedByKey.get(key);
+    const wasPinned = Boolean(targetWs?.isPinned);
     setPinLoadingKeys((prev) => new Set(prev).add(key));
     try {
       await togglePin(key);
+      if (targetWs) {
+        const wsName = targetWs.getLocalizedName(language);
+        setLiveAnnouncement(
+          wasPinned
+            ? t("workspaceHub.favorites.unpinnedAnnouncement", { name: wsName })
+            : t("workspaceHub.favorites.pinnedAnnouncement", { name: wsName }),
+        );
+      }
     } catch {
       toast.error(t("workspaceHub.pin.toggleFailed"));
     } finally {
@@ -185,27 +337,33 @@ export function WorkspaceHubView() {
     }
   };
 
-  const handleSquircleClick = (ws: WorkspaceGroup) => {
+  const handleOpenWorkspace = (ws: WorkspaceGroup) => {
     if (ws.isLocked) {
       if (canManageBilling && hasTenantContext) setUpgradeTarget(ws.workspaceKey);
       return;
     }
+    recordScopedHubRecent(activeTenantId, actorId, ws.workspaceKey);
+    if (navContextKey) recordRecentWorkspace(navContextKey, ws.workspaceKey);
+    setRecentsVersion((v) => v + 1);
     switchWorkspace(ws.workspaceKey, { preserveHistory: true });
   };
 
   const handleQuickJumpSelect = (item: SearchableItem) => {
+    recordScopedHubRecent(activeTenantId, actorId, item.workspaceKey);
     setActiveWorkspace(item.workspaceKey, false);
     if (item.rootItemId) setActiveRootItemId(item.rootItemId);
     if (navContextKey) recordRecentWorkspace(navContextKey, item.workspaceKey);
-    setIsSearchOpen(false);
+    setRecentsVersion((v) => v + 1);
     setSearchQuery("");
     startRoutingProgress();
     router.push(item.href);
   };
 
-  const handleReturnToWorkspace = () => {
-    if (!previousWorkspace) return;
-    switchWorkspace(previousWorkspace.key);
+  const handleClearFilters = () => {
+    setSearchQuery("");
+    setCategoryFilter("all");
+    setOnlyFavorites(false);
+    searchInputRef.current?.focus();
   };
 
   const upgradeWs = upgradeTarget
@@ -214,20 +372,35 @@ export function WorkspaceHubView() {
 
   if (isLoading) {
     return (
-      <LoadingRegion loading={true} testId="hub-loading" className="min-h-0 flex-1 bg-nx-ground">
-        <HubSkeleton />
+      <LoadingRegion
+        loading={true}
+        testId="hub-loading"
+        className="flex min-h-0 flex-1 flex-col bg-nx-ground"
+      >
+        <HubLoadingSkeleton embeddedInLoadingRegion />
       </LoadingRegion>
     );
   }
 
+  const isDenied = isAccessDeniedError(routesError);
+
   const renderLaunchpad = (copilotTrigger: React.ReactNode, copilotPanel: React.ReactNode) => (
-    <div dir={direction} className="relative flex min-h-0 flex-1 overflow-hidden">
+    <div
+      dir={direction}
+      data-hub-root="true"
+      data-testid="adaptive-hub-root"
+      className="relative flex min-h-0 flex-1 overflow-hidden"
+    >
       <a
         href="#hub-content"
         className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-tooltip focus:rounded-nx-control focus:bg-nx-accent-fill focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-nx-on-fill focus:shadow-nx-focus focus:outline-none"
       >
         {t("nav.skipToContent")}
       </a>
+
+      <output className="sr-only" aria-live="polite">
+        {liveAnnouncement}
+      </output>
 
       <NexusWorkspaceLoader
         show={loaderState.show}
@@ -236,15 +409,12 @@ export function WorkspaceHubView() {
         accentColor={loaderState.accentColor}
       />
 
-      <div
-        className="relative flex min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden bg-nx-ground text-nx-ink"
-        style={MICRO_DOT_CANVAS_STYLE}
-      >
+      <div className={styles.hubCanvas}>
         <HubTopbar
           previousWorkspace={previousWorkspace}
           onReturnToWorkspace={handleReturnToWorkspace}
-          onOpenSearch={() => setIsSearchOpen(true)}
-          isSearchOpen={isSearchOpen || isSearchActive}
+          onOpenSearch={handleFocusSearch}
+          isSearchOpen={isSearchActive}
           onOpenContextSwitcher={() => setSwitcherOpen(true)}
           copilotTrigger={copilotTrigger}
           isImpersonating={feeds.isImpersonating}
@@ -261,100 +431,200 @@ export function WorkspaceHubView() {
           onRetryActivity={() => void feeds.refetchActivity()}
         />
 
-        <main
-          id="hub-content"
-          tabIndex={-1}
-          className="mx-auto flex w-full max-w-[920px] flex-1 flex-col justify-center px-4 py-10 focus:outline-none sm:px-6 sm:py-14"
-        >
-          {isImpersonating && (
-            <output
-              data-testid="hub-impersonation-notice"
-              className="mx-auto mb-6 flex max-w-[600px] items-start gap-2.5 rounded-nx-md border border-warning-strong/40 bg-warning/15 px-4 py-2.5 text-start text-xs leading-relaxed text-nx-ink-2"
-            >
-              <ShieldAlert
-                className="mt-0.5 h-4 w-4 shrink-0 text-nx-warning-strong"
-                aria-hidden="true"
-              />
-              <span>{t("workspaceHub.impersonationHidden")}</span>
-            </output>
-          )}
-
-          <HubTypeAheadBar
-            isOpen={isSearchOpen}
-            onOpenChange={setIsSearchOpen}
-            value={searchQuery}
-            onChange={setSearchQuery}
-            quickJumpItems={quickJumpItems}
-            onSelectQuickJump={handleQuickJumpSelect}
-          />
-
-          {unlockedWorkspaces.length === 0 ? (
-            <EmptyState
-              size="lg"
-              icon={LayoutGrid}
-              title={t("workspaceHub.emptyState")}
-              description={t("workspaceHub.emptyStateHint")}
-            />
-          ) : filteredUnlocked.length === 0 &&
-            quickJumpItems.length === 0 &&
-            filteredLocked.length === 0 ? (
-            <EmptyState icon={SearchX} title={t("workspaceHub.noResults")} />
-          ) : (
-            filteredUnlocked.length > 0 && (
-              <section aria-label={t("workspaceHub.launchpad.appsGridAria")}>
-                <div className="mx-auto flex max-w-[752px] flex-wrap justify-center gap-x-4 gap-y-6">
-                  {filteredUnlocked.map((ws) => (
-                    <HubAppSquircle
-                      key={ws.workspaceKey}
-                      name={ws.getLocalizedName(language)}
-                      icon={ws.workspaceIcon}
-                      colorHue={ws.colorHue}
-                      colorChroma={ws.colorChroma}
-                      isLocked={false}
-                      isPinned={ws.isPinned}
-                      isPinDisabled={isImpersonating}
-                      isPinLoading={pinLoadingKeys.has(ws.workspaceKey)}
-                      onClick={() => handleSquircleClick(ws)}
-                      onTogglePin={() => void handleTogglePin(ws.workspaceKey)}
-                    />
-                  ))}
+        <main id="hub-content" tabIndex={-1} className="min-h-0 flex-1 focus:outline-none">
+          {routesError ? (
+            <div className="mx-auto flex max-w-lg flex-col items-center justify-center px-4 py-16 text-center">
+              <div
+                data-testid={isDenied ? "hub-access-denied" : "hub-navigation-error"}
+                className="w-full rounded-2xl border border-nx-line-hi bg-nx-surface p-6 text-center shadow-nx-popover"
+              >
+                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-nx-line-hi bg-nx-raised text-nx-danger">
+                  {isDenied ? (
+                    <ShieldOff className="h-6 w-6" aria-hidden="true" />
+                  ) : (
+                    <AlertTriangle className="h-6 w-6" aria-hidden="true" />
+                  )}
                 </div>
-              </section>
-            )
-          )}
+                <h1 className="text-lg font-semibold text-nx-ink">
+                  {isDenied
+                    ? t("workspaceHub.errorState.deniedTitle")
+                    : t("workspaceHub.errorState.title")}
+                </h1>
+                <p className="mt-2 text-sm text-nx-ink-2">
+                  {isDenied
+                    ? t("workspaceHub.errorState.deniedDescription")
+                    : t("workspaceHub.errorState.description")}
+                </p>
+                {refreshNavigation && (
+                  <Button
+                    type="button"
+                    variant="default"
+                    data-testid="hub-error-retry-btn"
+                    onClick={() => void refreshNavigation()}
+                    className="mt-5 gap-2"
+                  >
+                    <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                    <span>{t("workspaceHub.errorState.retry")}</span>
+                  </Button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className={styles.hubStage} data-testid="hub-stage">
+              {/* Impersonation Notice */}
+              {isImpersonating && (
+                <div className={styles.areaNotice}>
+                  <output
+                    data-testid="hub-impersonation-notice"
+                    className="mx-auto flex max-w-[680px] items-start gap-2.5 rounded-nx-md border border-warning-strong/40 bg-warning/15 px-4 py-2.5 text-start text-xs leading-relaxed text-nx-ink-2"
+                  >
+                    <ShieldAlert
+                      className="mt-0.5 h-4 w-4 shrink-0 text-nx-warning-strong"
+                      aria-hidden="true"
+                    />
+                    <span>{t("workspaceHub.impersonationHidden")}</span>
+                  </output>
+                </div>
+              )}
 
-          {!isSearchActive && recentWorkspaces.length >= 2 && (
-            <HubRecentStrip
-              workspaces={recentWorkspaces}
-              language={language}
-              onOpenWorkspace={handleSquircleClick}
-            />
-          )}
+              {/* Hero Intro */}
+              <div className={styles.areaIntro}>
+                <div className={styles.heroHeading}>
+                  <span className={styles.heroIconBox} aria-hidden="true">
+                    <Layers className="h-6 w-6" />
+                  </span>
+                  <div className="min-w-0">
+                    <h1 className={styles.heroTitle}>{t("workspaceHub.hero.title")}</h1>
+                    <p className={styles.heroSubtitle}>{t("workspaceHub.hero.subtitle")}</p>
+                  </div>
+                </div>
+              </div>
 
-          {canManageBilling && hasTenantContext && (
-            <HubUnlockSection
-              lockedWorkspaces={filteredLocked}
-              upgradeTargetWorkspace={upgradeWs}
-              language={language}
-              hasTenantContext={hasTenantContext}
-              onSelectLocked={handleSquircleClick}
-              onCloseDialog={() => setUpgradeTarget(null)}
-              onConfirmUpgrade={(needsTenant) => {
-                setUpgradeTarget(null);
-                if (needsTenant) setSwitcherOpen(true);
-                else router.push("/my-subscription");
-              }}
-            />
-          )}
+              {/* Favorites Bar (Desktop: BEFORE grid; Narrow <=1180px: AFTER Search/Filters via CSS Grid) */}
+              {unlockedWorkspaces.length > 0 && (
+                <div className={styles.areaFavorites}>
+                  <HubFavoritesBar
+                    favorites={pinnedWorkspaces}
+                    language={language}
+                    onlyFavorites={effectiveOnlyFavorites}
+                    onToggleOnlyFavorites={() => {
+                      setOnlyFavorites((prev) => !prev);
+                      gridSectionRef.current?.scrollIntoView?.({
+                        behavior: "smooth",
+                        block: "nearest",
+                      });
+                    }}
+                    onOpenWorkspace={handleOpenWorkspace}
+                    onUnpinWorkspace={(key) => void handleTogglePin(key)}
+                    isPinDisabled={isImpersonating}
+                    pinLoadingKeys={pinLoadingKeys}
+                  />
+                </div>
+              )}
 
-          {!isSearchOpen && !isSearchActive && unlockedWorkspaces.length > 0 && (
-            <p className="mt-10 hidden items-center justify-center gap-1.5 text-center text-xs text-nx-ink-3 sm:flex">
-              <span>{t("workspaceHub.launchpad.typeAnywhereHint")}</span>
-              <span aria-hidden="true">·</span>
-              <kbd className="rounded-nx-sm border border-nx-line bg-nx-surface px-1.5 py-0.5 font-mono text-[10px] font-medium text-nx-ink-2">
-                /
-              </kbd>
-            </p>
+              {/* All Workspaces Section Title + Always-Visible Search & Real Category Filter */}
+              {unlockedWorkspaces.length > 0 && (
+                <>
+                  <div className={styles.areaTitle}>
+                    <h2 className={styles.sectionTitle}>
+                      <LayoutGrid className="h-4 w-4 text-nx-accent" aria-hidden="true" />
+                      <span>{t("workspaceHub.favorites.allWorkspacesTitle")}</span>
+                    </h2>
+                  </div>
+
+                  <HubFilterBar
+                    query={searchQuery}
+                    onQueryChange={setSearchQuery}
+                    category={effectiveCategory}
+                    onCategoryChange={setCategoryFilter}
+                    showCategoryFilter={showCategoryFilter}
+                    quickJumpItems={quickJumpItems}
+                    onSelectQuickJump={handleQuickJumpSelect}
+                    inputRef={searchInputRef}
+                  />
+                </>
+              )}
+
+              {/* Workspace Cards Grid / Empty State */}
+              <div className={styles.areaGrid}>
+                {unlockedWorkspaces.length === 0 ? (
+                  <EmptyState
+                    size="lg"
+                    icon={LayoutGrid}
+                    title={t("workspaceHub.emptyState")}
+                    description={t("workspaceHub.emptyStateHint")}
+                  />
+                ) : filteredUnlocked.length === 0 &&
+                  quickJumpItems.length === 0 &&
+                  filteredLocked.length === 0 ? (
+                  <EmptyState
+                    icon={SearchX}
+                    title={t("workspaceHub.noResults")}
+                    action={
+                      <Button
+                        type="button"
+                        variant="outline"
+                        data-testid="hub-clear-filters-btn"
+                        onClick={handleClearFilters}
+                      >
+                        {t("workspaceHub.search.clear")}
+                      </Button>
+                    }
+                  />
+                ) : (
+                  filteredUnlocked.length > 0 && (
+                    <section
+                      ref={gridSectionRef}
+                      aria-label={t("workspaceHub.launchpad.appsGridAria")}
+                    >
+                      <div className={styles.workspaceGrid} data-testid="hub-workspace-grid">
+                        {filteredUnlocked.map((ws) => (
+                          <HubWorkspaceCard
+                            key={ws.workspaceKey}
+                            workspace={ws}
+                            language={language}
+                            isPinDisabled={isImpersonating}
+                            isPinLoading={pinLoadingKeys.has(ws.workspaceKey)}
+                            onOpen={handleOpenWorkspace}
+                            onTogglePin={(key) => void handleTogglePin(key)}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  )
+                )}
+              </div>
+
+              {/* Recently Opened Workspaces (Tenant + Actor Scoped) */}
+              {!isSearchActive && unlockedWorkspaces.length > 0 && (
+                <div className={styles.areaRecent}>
+                  <HubRecentWorkspaces
+                    entries={recentEntries}
+                    language={language}
+                    onOpenWorkspace={handleOpenWorkspace}
+                  />
+                </div>
+              )}
+
+              {/* Locked Workspaces Available to Unlock (Billing-Authorized Tenant Admins Only) */}
+              {canManageBilling && hasTenantContext && filteredLocked.length > 0 && (
+                <div className={styles.areaUnlock}>
+                  <HubUnlockSection
+                    lockedWorkspaces={filteredLocked}
+                    upgradeTargetWorkspace={upgradeWs}
+                    language={language}
+                    hasTenantContext={hasTenantContext}
+                    onSelectLocked={handleOpenWorkspace}
+                    onCloseDialog={() => setUpgradeTarget(null)}
+                    onConfirmUpgrade={(needsTenant) => {
+                      setUpgradeTarget(null);
+                      if (needsTenant) setSwitcherOpen(true);
+                      else router.push("/my-subscription");
+                    }}
+                  />
+                </div>
+              )}
+            </div>
           )}
         </main>
       </div>

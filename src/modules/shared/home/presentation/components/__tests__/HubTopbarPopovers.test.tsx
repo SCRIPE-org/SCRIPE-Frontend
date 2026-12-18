@@ -474,11 +474,13 @@ describe("HubTopbar — Return-to-Workspace pill + Esc, Context Pill & Search Tr
       "aria-label",
       "workspaceHub.launchpad.returnToWorkspace:Venue",
     );
-    expect(returnBtn.className).toContain("w-8");
+    expect(returnBtn.className).toContain("min-w-[44px]");
+    expect(returnBtn.className).toContain("min-h-[44px]");
     expect(returnBtn.className).toContain("sm:w-auto");
 
     const searchBtn = screen.getByTestId("hub-search-trigger");
-    expect(searchBtn.className).toContain("w-8");
+    expect(searchBtn.className).toContain("min-w-[44px]");
+    expect(searchBtn.className).toContain("min-h-[44px]");
     expect(searchBtn.className).toContain("sm:w-auto");
 
     expect(screen.getByTestId("hub-notifications-trigger").className).toContain("h-8");

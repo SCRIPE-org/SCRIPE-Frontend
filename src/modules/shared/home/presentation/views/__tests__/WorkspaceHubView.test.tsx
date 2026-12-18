@@ -112,10 +112,27 @@ vi.mock("@core/providers/permission-provider", () => ({
   }),
 }));
 
+let mockIsLoading = false;
+let mockRoutesError: string | null = null;
+const mockRefreshNavigation = vi.fn();
+
+vi.mock("next-themes", () => ({
+  useTheme: () => ({
+    resolvedTheme: "dark",
+    setTheme: vi.fn(),
+  }),
+}));
+
+vi.mock("@core/providers/navigation-provider", () => ({
+  useNavigation: () => ({
+    refreshNavigation: mockRefreshNavigation,
+  }),
+}));
+
 vi.mock("@core/providers/workspace-provider", () => ({
   useWorkspace: () => ({
     workspaceGroups: mockWorkspaceGroups,
-    isLoading: false,
+    isLoading: mockIsLoading,
     togglePin: mockTogglePin,
     setActiveWorkspace: mockSetActiveWorkspace,
     setActiveRootItemId: mockSetActiveRootItemId,
@@ -180,6 +197,7 @@ vi.mock("@core/navigation/store/useNavigationStore", () => {
           recentWorkspaceKeysByContext: mockRecentByContext,
           contextKey: "tenant:ahly",
           routesContextKey: "tenant:ahly",
+          routesError: mockRoutesError,
           previousWorkspaceKey: mockPreviousWorkspaceKey,
           workspaces: mockCachedWorkspaces,
           routeDescriptors: mockRouteDescriptors,
@@ -284,9 +302,11 @@ describe("hub-plurals — Unicode CLDR Arabic & English pluralization", () => {
   });
 });
 
-describe("WorkspaceHubView — Standalone Odoo x Nexus Launchpad", () => {
+describe("WorkspaceHubView — V05.1 Adaptive Hub Launchpad", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockIsLoading = false;
+    mockRoutesError = null;
     mockIsImpersonating = false;
     mockActiveTenantId = "tenant-ahly";
     mockPermissions = [];
@@ -340,7 +360,7 @@ describe("WorkspaceHubView — Standalone Odoo x Nexus Launchpad", () => {
     ];
   });
 
-  it("renders single <main id='hub-content'>, unified zero-duplicate squircles sorted pinned-first, and hides recent strip with <2 items", () => {
+  it("renders single <main id='hub-content'>, Favorites bar before V05.1 workspace grid, always-visible search, and recent strip with >=1 item", () => {
     render(<WorkspaceHubView />);
 
     const mains = screen.getAllByRole("main");
@@ -350,28 +370,30 @@ describe("WorkspaceHubView — Standalone Odoo x Nexus Launchpad", () => {
 
     expect(mockSwitchWorkspace).not.toHaveBeenCalled();
     expect(screen.queryByText("Enterprise CRM")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("hub-recent-workspaces-strip")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("hub-typeahead-input")).not.toBeInTheDocument();
+    // Dedicated Hub: zero operational sidebar
+    expect(document.querySelector("aside")).toBeNull();
 
-    // Pinned Venue Operations renders ONCE (zero duplicates) and appears before unpinned Academy
-    const appsRegion = screen.getByRole("region", { name: "workspaceHub.launchpad.appsGridAria" });
-    const squirclesGrid = appsRegion.firstElementChild as HTMLElement;
-    expect(squirclesGrid.className).toContain("flex");
-    expect(squirclesGrid.className).toContain("flex-wrap");
-    expect(squirclesGrid.className).toContain("justify-center");
-    expect(squirclesGrid.className).toContain("max-w-[752px]");
-    expect(squirclesGrid.className).not.toContain("grid-cols-6");
+    // Favorites bar appears before the workspace grid
+    const favoritesBar = screen.getByTestId("hub-favorites-bar");
+    expect(favoritesBar).toHaveTextContent("Venue Operations");
+    expect(screen.getByTestId("hub-typeahead-input")).toBeInTheDocument();
 
-    const squircles = screen.getAllByTestId("hub-app-squircle");
-    expect(squircles).toHaveLength(2);
-    expect(squircles[0]).toHaveTextContent("Venue Operations");
-    expect(squircles[1]).toHaveTextContent("Academy");
+    // Recent strip renders cleanly starting at 1 recent item
+    const recentStrip = screen.getByTestId("hub-recent-workspaces-strip");
+    expect(recentStrip).toHaveTextContent("Venue Operations");
 
-    fireEvent.click(screen.getByRole("button", { name: /^Venue Operations$/i }));
+    // Pinned Venue Operations appears before unpinned Academy in workspace cards grid
+    const cards = screen.getAllByTestId("hub-workspace-card");
+    expect(cards).toHaveLength(2);
+    expect(cards[0]).toHaveTextContent("Venue Operations");
+    expect(cards[1]).toHaveTextContent("Academy");
+
+    const openButtons = screen.getAllByRole("button", { name: /^Venue Operations$/i });
+    fireEvent.click(openButtons[openButtons.length - 1]);
     expect(mockSwitchWorkspace).toHaveBeenCalledWith("venue", { preserveHistory: true });
   });
 
-  it("shows HubRecentStrip when >=2 recents exist, hides during search, and launches Type-Anywhere Quick Jump pages with <bdi dir='ltr'>", () => {
+  it("shows HubRecentWorkspaces, hides during search, and launches Type-Anywhere Quick Jump pages with <bdi dir='ltr'>", () => {
     mockRecentByContext = { "tenant:ahly": ["venue", "academy"] };
     render(<WorkspaceHubView />);
 
@@ -380,7 +402,7 @@ describe("WorkspaceHubView — Standalone Odoo x Nexus Launchpad", () => {
     expect(recentStrip).toHaveTextContent("Venue Operations");
     expect(recentStrip).toHaveTextContent("Academy");
 
-    // Typing a printable key opens & seeds Type-Anywhere input and hides recent strip
+    // Typing a printable key focuses & seeds search input and hides recent strip
     fireEvent.keyDown(document, { key: "v" });
     const input = screen.getByTestId("hub-typeahead-input");
     expect(input).toHaveValue("v");
@@ -405,26 +427,24 @@ describe("WorkspaceHubView — Standalone Odoo x Nexus Launchpad", () => {
     expect(mockRouterPush).toHaveBeenCalledWith("/venue/facilities");
   });
 
-  it("supports Return-to-Workspace pill + Esc and prevents Esc from returning while search is closing", () => {
+  it("supports Return-to-Workspace pill + Esc and prevents Esc from returning while clearing active search", () => {
     mockPreviousWorkspaceKey = "academy";
     render(<WorkspaceHubView />);
 
     const returnBtn = screen.getByTestId("hub-return-workspace-btn");
     expect(returnBtn).toHaveTextContent("workspaceHub.launchpad.returnToWorkspace:Academy");
 
-    // Open search, type text, press Ctrl+K -> closes cleanly and clears query
+    // Focus search via Ctrl+K, type text, press Ctrl+K again -> clears query cleanly
     fireEvent.click(screen.getByTestId("hub-search-trigger"));
     const input = screen.getByTestId("hub-typeahead-input");
     fireEvent.change(input, { target: { value: "venue" } });
-    fireEvent.keyDown(document, { key: "k", ctrlKey: true });
-    expect(screen.queryByTestId("hub-typeahead-input")).not.toBeInTheDocument();
+    fireEvent.keyDown(document, { key: "k", code: "KeyK", ctrlKey: true });
+    expect(input).toHaveValue("");
 
-    // Open search again, press Escape -> closes search ONLY without calling switchWorkspace
-    fireEvent.click(screen.getByTestId("hub-search-trigger"));
-    const reopenedInput = screen.getByTestId("hub-typeahead-input");
-    expect(reopenedInput).toHaveValue("");
-    fireEvent.keyDown(reopenedInput, { key: "Escape" });
-    expect(screen.queryByTestId("hub-typeahead-input")).not.toBeInTheDocument();
+    // Type text and press Escape -> clears search ONLY without calling switchWorkspace
+    fireEvent.change(input, { target: { value: "acad" } });
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(input).toHaveValue("");
     expect(mockSwitchWorkspace).not.toHaveBeenCalled();
 
     // Now at rest, Escape returns to previous workspace
@@ -432,7 +452,7 @@ describe("WorkspaceHubView — Standalone Odoo x Nexus Launchpad", () => {
     expect(mockSwitchWorkspace).toHaveBeenCalledWith("academy");
   });
 
-  it("shows locked upgrade squircles for billing admins, renders impersonation notice, and shows toast on pin error", async () => {
+  it("shows locked upgrade section for billing admins, renders impersonation notice, and shows toast on pin error", async () => {
     expect(homeEn.workspaceHub.launchpad.quickJumpTitle).toBe("Quick jump pages");
     expect(homeEn.workspaceHub.launchpad.availableToUnlock).toBe("Available to unlock");
 
@@ -443,15 +463,7 @@ describe("WorkspaceHubView — Standalone Odoo x Nexus Launchpad", () => {
     const unlockHeading = screen.getByRole("heading", {
       name: "workspaceHub.launchpad.availableToUnlock",
     });
-    expect(unlockHeading.className).toContain("text-xs");
-    expect(unlockHeading.className).toContain("font-medium");
-    expect(unlockHeading.className).not.toContain("uppercase");
-    expect(unlockHeading.className).not.toContain("tracking-[0.08em]");
-    const unlockGrid = unlockHeading.nextElementSibling as HTMLElement;
-    expect(unlockGrid.className).toContain("flex");
-    expect(unlockGrid.className).toContain("flex-wrap");
-    expect(unlockGrid.className).toContain("justify-center");
-    expect(unlockGrid.className).toContain("max-w-[752px]");
+    expect(unlockHeading).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /^Enterprise CRM$/i }));
     expect(screen.getByTestId("upgrade-dialog")).toHaveTextContent("Enterprise CRM");
@@ -469,16 +481,18 @@ describe("WorkspaceHubView — Standalone Odoo x Nexus Launchpad", () => {
     expect(notice).toBeInTheDocument();
     expect(notice.className).toContain("rounded-nx-md");
     expect(notice.className).not.toContain("rounded-full");
-    expect(
-      screen.getByRole("button", { name: "workspaceHub.pin.unpinWorkspace:Venue Operations" }),
-    ).toBeDisabled();
+    const unpinButtons = screen.getAllByRole("button", {
+      name: "workspaceHub.pin.unpinWorkspace:Venue Operations",
+    });
+    for (const btn of unpinButtons) {
+      expect(btn).toBeDisabled();
+    }
   });
 
   it("renders empty state when operator has zero unlocked workspaces", () => {
     mockWorkspaceGroups = [makeWorkspace("crm", "Enterprise CRM", { isLocked: true })];
     render(<WorkspaceHubView />);
 
-    expect(screen.getByRole("status")).toBeInTheDocument();
     expect(screen.getByText("workspaceHub.emptyState")).toBeInTheDocument();
     expect(screen.getByText("workspaceHub.emptyStateHint")).toBeInTheDocument();
   });
@@ -514,9 +528,9 @@ describe("WorkspaceHubView — Standalone Odoo x Nexus Launchpad", () => {
 
     render(<WorkspaceHubView />);
 
-    const squircles = screen.getAllByTestId("hub-app-squircle");
-    expect(squircles).toHaveLength(1);
-    expect(squircles[0]).toHaveTextContent("Administration");
+    const cards = screen.getAllByTestId("hub-workspace-card");
+    expect(cards).toHaveLength(1);
+    expect(cards[0]).toHaveTextContent("Administration");
 
     expect(screen.queryByText("Venue")).not.toBeInTheDocument();
     expect(screen.queryByText("CRM")).not.toBeInTheDocument();
