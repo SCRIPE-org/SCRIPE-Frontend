@@ -102,7 +102,8 @@ export function useCrmSettingsViewModel() {
   const router = useRouter();
   const { t } = useI18n();
   const safeQueryClient = useSafeQueryClient();
-  const { tenantId, userId } = useCrmTenantScope();
+  const { tenantId, userId, cacheScope: crmCacheScope, isScopeReady = true } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
   const canManageSettings = usePermission(CRM_PERMISSIONS.SETTINGS_MANAGE);
   const currencyHook = useCrmCurrency();
 
@@ -150,16 +151,16 @@ export function useCrmSettingsViewModel() {
 
   const settingsQuery = useQuery(
     {
-      queryKey: qk.crm.settings(tenantId, userId),
+      queryKey: qk.crm.settings(cacheScope, userId),
       queryFn: () => getCrmContainer().settingsRepository.getSettings(),
-      enabled: canManageSettings,
+      enabled: canManageSettings && isScopeReady,
     },
     safeQueryClient,
   );
 
   const catalogQuery = useQuery(
     {
-      queryKey: qk.crm.governanceCatalog(tenantId),
+      queryKey: qk.crm.governanceCatalog(cacheScope),
       queryFn: async () => {
         const repo = getCrmContainer().settingsRepository;
         if (typeof repo?.getGovernanceCatalog !== "function") {
@@ -172,21 +173,21 @@ export function useCrmSettingsViewModel() {
         }
         return repo.getGovernanceCatalog();
       },
-      enabled: canManageSettings,
+      enabled: canManageSettings && isScopeReady,
     },
     safeQueryClient,
   );
 
   const pipelinesQuery = useQuery(
     {
-      queryKey: qk.crm.pipelines(tenantId),
+      queryKey: qk.crm.pipelines(cacheScope, "settings"),
       queryFn: async () => {
         const container = getCrmContainer();
         return typeof container.workflowRepository?.getPipelines === "function"
           ? container.workflowRepository.getPipelines()
           : [];
       },
-      enabled: canManageSettings,
+      enabled: canManageSettings && isScopeReady,
     },
     safeQueryClient,
   );
@@ -220,10 +221,10 @@ export function useCrmSettingsViewModel() {
         setErrorBanner(null);
         setSaveBanner(bannerText || t("crm.settings.savedToast"));
         if (updated) {
-          safeQueryClient.setQueryData(qk.crm.settings(tenantId, userId), updated);
+          safeQueryClient.setQueryData(qk.crm.settings(cacheScope, userId), updated);
         }
         setLocalOverrides({});
-        void safeQueryClient.invalidateQueries({ queryKey: qk.crm.settings(tenantId, userId) });
+        void safeQueryClient.invalidateQueries({ queryKey: qk.crm.settings(cacheScope, userId) });
       },
       onError: (err) => {
         setSaveBanner(null);

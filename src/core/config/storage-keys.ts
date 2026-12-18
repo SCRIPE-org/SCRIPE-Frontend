@@ -51,7 +51,15 @@ export const STORAGE_KEYS = {
   PREF_THEME: "scr_pref_theme",
   PREF_LANG: "scr_pref_lang",
   PREF_SIDEBAR_COLLAPSED: "scr_pref_sidebar",
+  PREF_TIMEZONE: "scr_pref_timezone",
+  PREF_ACCENT: "scr_pref_accent",
+  PREF_DENSITY: "scr_pref_density",
+  PREF_TOAST_POSITION: "scr_pref_toast_position",
+  PREF_NUMERALS: "scr_pref_numerals",
+  PREF_PRIVACY_BLUR: "scr_pref_privacy_blur",
   PREF_DASHBOARD_SETTINGS: "scr_pref_dash",
+  VENUE_MANAGEMENT_MODE: "scripe_venue_management_mode",
+  CURRENCY_PREFERENCE: "currency-preference",
 
   // ── Builder ────────────────────────────────────────────────────────────────
   BUILDER_TEMPLATES: "scr_builder_tpl",
@@ -96,14 +104,31 @@ export const STORAGE_KEYS = {
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
 
 /**
- * All auth-related keys to clear on logout (v2).
- * Note: NAV_STORE is included so navigation state resets on every logout.
- * PENDING_SETTINGS_FLUSH is intentionally excluded.
- *
- * ⚠️ PREF_* keys (except PREF_DASHBOARD_SETTINGS) are NOT cleared on logout.
- * They are user preferences.
- * DASHBOARD_SETTINGS and PREF_DASHBOARD_SETTINGS are cleared so that stale layout
- * settings from a previous user/tenant context do not cause a FOUC/flash for the next user.
+ * Preference & layout storage keys (`F-SEC-006`) cleared on logout, impersonation,
+ * actor swap, and tenant transitions so stale tenant/user styling or currency never leaks.
+ */
+export const CONTEXT_PREFERENCE_STORAGE_KEYS: readonly StorageKey[] = [
+  STORAGE_KEYS.PREF_THEME,
+  STORAGE_KEYS.PREF_LANG,
+  STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED,
+  STORAGE_KEYS.PREF_TIMEZONE,
+  STORAGE_KEYS.PREF_ACCENT,
+  STORAGE_KEYS.PREF_DENSITY,
+  STORAGE_KEYS.PREF_TOAST_POSITION,
+  STORAGE_KEYS.PREF_NUMERALS,
+  STORAGE_KEYS.PREF_PRIVACY_BLUR,
+  STORAGE_KEYS.VENUE_MANAGEMENT_MODE,
+  STORAGE_KEYS.CURRENCY_PREFERENCE,
+  STORAGE_KEYS.DASHBOARD_SETTINGS,
+  STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
+] as const;
+
+/**
+ * All auth, context, and preference keys cleared on logout (v2).
+ * Note: `PENDING_SETTINGS_FLUSH` (`scr_pending_settings`) is intentionally excluded
+ * because `admin-settings-deferred-flush` binds it to principal+tenant envelopes.
+ * Pre-auth Stripe signup keys (`SIGNUP_WIZARD`, `SIGNUP_REF`, `SIGNUP_CHECKOUT_SESSION`)
+ * are intentionally preserved across unauthenticated redirects.
  */
 export const AUTH_STORAGE_KEYS_TO_CLEAR: readonly StorageKey[] = [
   STORAGE_KEYS.APP_STORE,
@@ -113,8 +138,7 @@ export const AUTH_STORAGE_KEYS_TO_CLEAR: readonly StorageKey[] = [
   STORAGE_KEYS.scr_refresh_token,
   STORAGE_KEYS.tenant_context,
   STORAGE_KEYS.NAV_STORE,
-  STORAGE_KEYS.DASHBOARD_SETTINGS,
-  STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
+  ...CONTEXT_PREFERENCE_STORAGE_KEYS,
 ] as const;
 
 /**

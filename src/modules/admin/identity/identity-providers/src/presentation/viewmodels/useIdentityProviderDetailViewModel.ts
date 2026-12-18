@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { identityContainer } from "@modules/identity/di";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import type { TestConnectionResult } from "../../domain/entities/IdentityProvider";
 import { identityProviderKeys } from "./useIdentityProvidersViewModel";
@@ -122,6 +123,7 @@ export function useIdentityProviderDetailViewModel(providerId?: string) {
   const { t } = useI18n();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { success, error: toastError } = useEnhancedToast();
 
   const isCreateMode = !providerId;
@@ -138,9 +140,9 @@ export function useIdentityProviderDetailViewModel(providerId?: string) {
     isLoading,
     error: fetchError,
   } = useQuery({
-    queryKey: identityProviderKeys.detail(providerId ?? ""),
+    queryKey: [...identityProviderKeys.detail(providerId ?? ""), tenantScope],
     queryFn: () => identityProviderRepository.getById(providerId!),
-    enabled: !!providerId,
+    enabled: Boolean(providerId) && isScopeReady,
   });
 
   // Populate form on initial load or sync updated rowVersion when clean / refreshed.

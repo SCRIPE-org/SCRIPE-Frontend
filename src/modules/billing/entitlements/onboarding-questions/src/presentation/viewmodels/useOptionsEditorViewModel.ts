@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import type { AnswerOptionRequest } from "../../domain/entities/OnboardingQuestionRequests";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -13,8 +14,9 @@ import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
  */
 export function useOptionsEditorViewModel(questionId: string | null) {
   const qc = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const repo = entitlementsContainer.onboardingQuestionRepository;
-  const key = ["entitlements", "onboarding-options", questionId];
+  const key = ["entitlements", "onboarding-options", questionId, tenantScope] as const;
   const { t } = useI18n();
   const { toast } = useEnhancedToast();
 
@@ -26,7 +28,7 @@ export function useOptionsEditorViewModel(questionId: string | null) {
   const optionsQuery = useQuery({
     queryKey: key,
     queryFn: () => repo.listOptions(questionId!),
-    enabled: !!questionId,
+    enabled: isScopeReady && !!questionId,
   });
 
   const invalidate = () => {

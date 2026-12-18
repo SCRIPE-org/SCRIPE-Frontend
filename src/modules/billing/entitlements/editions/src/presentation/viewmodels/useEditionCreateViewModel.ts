@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import type { CreateEditionRequest } from "../../domain/entities/EditionRequests";
 
@@ -43,6 +44,7 @@ export function useEditionCreateViewModel() {
   const router = useRouter();
   const { editionRepository } = entitlementsContainer;
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<CreateEditionRequest>(DEFAULT_CREATE_FORM);
@@ -52,8 +54,9 @@ export function useEditionCreateViewModel() {
 
   // Fetch all editions for the fallback picker
   const { data: editionsPage } = useQuery({
-    queryKey: ["entitlements", "editions", "all-for-fallback"],
+    queryKey: ["entitlements", "editions", "all-for-fallback", tenantScope],
     queryFn: () => editionRepository.getAll({ page: 1, pageSize: 100 }),
+    enabled: isScopeReady,
     staleTime: 60_000,
   });
   const availableEditions = (editionsPage?.items ?? []).map((e) => ({

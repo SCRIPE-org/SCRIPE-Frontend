@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { ContextScopeStaleError, useModuleQueryScope } from "@core/cache";
 import { getPartyKernelContainer } from "../../../../di";
 import { PARTY_KERNEL_PERMISSIONS } from "../../../../permission-constants";
 import { usePermission } from "@core/hooks/use-permission";
@@ -84,27 +85,33 @@ export function usePartyDirectoryViewModel() {
   const [editingParty, setEditingParty] = useState<Party | null>(null);
   const [deletingParty, setDeletingParty] = useState<Party | null>(null);
   const [previewParty, setPreviewParty] = useState<Party | null>(null);
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   const editingPartyId = editingParty?.id ?? "";
   const editingProfileQuery = useQuery({
-    queryKey: ["party-profile", editingPartyId],
+    queryKey: ["party-profile", editingPartyId, tenantScope],
     queryFn: async () => partyRepository.getProfile(editingPartyId),
-    enabled: Boolean(editingPartyId),
+    enabled: isScopeReady && Boolean(editingPartyId),
     staleTime: 15_000,
   });
 
   const previewPartyId = previewParty?.id ?? "";
   const previewProfileQuery = useQuery({
-    queryKey: ["party-profile", previewPartyId],
+    queryKey: ["party-profile", previewPartyId, tenantScope],
     queryFn: async () => partyRepository.getProfile(previewPartyId),
-    enabled: Boolean(previewPartyId),
+    enabled: isScopeReady && Boolean(previewPartyId),
     staleTime: 15_000,
   });
 
   // Data Query (server-side sorting via sortBy)
   const query = useQuery({
-    queryKey: ["parties-directory", selectedType, searchTerm, page, pageSize, sortBy],
+    queryKey: ["parties-directory", selectedType, searchTerm, page, pageSize, sortBy, tenantScope],
     queryFn: async () => {
+      if (!isScopeReady) {
+        throw new ContextScopeStaleError(
+          "Party directory query blocked while security scope is unresolved",
+        );
+      }
       return partyRepository.getAll({
         page,
         pageSize,
@@ -113,8 +120,16 @@ export function usePartyDirectoryViewModel() {
         sortBy,
       });
     },
+    enabled: isScopeReady,
     staleTime: 30_000,
   });
+
+  const safeRefetch = useCallback(() => {
+    if (!isScopeReady) {
+      return Promise.resolve(undefined);
+    }
+    return query.refetch();
+  }, [isScopeReady, query]);
 
   const parties = query.data?.items ?? [];
 
@@ -124,7 +139,8 @@ export function usePartyDirectoryViewModel() {
 
   // Global counts query for stats chips
   const statsQuery = useQuery({
-    queryKey: ["parties-stats-summary"],
+    queryKey: ["parties-stats-summary", tenantScope],
+    enabled: isScopeReady,
     queryFn: async () => {
       const [totalRes, peopleRes, orgsRes] = await Promise.allSettled([
         partyRepository.getAll({ page: 1, pageSize: 1 }),
@@ -398,9 +414,10 @@ export function usePartyDirectoryViewModel() {
     pageSize,
     isLoading: query.isLoading,
     isFetching: query.isFetching,
+    isScopeReady,
     isError: query.isError,
     error: query.error as Error | null,
-    refetch: query.refetch,
+    refetch: safeRefetch,
 
     // Stats
     stats: {

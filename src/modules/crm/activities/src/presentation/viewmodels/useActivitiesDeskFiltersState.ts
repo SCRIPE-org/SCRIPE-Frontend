@@ -17,7 +17,8 @@ import {
 /** Manages account/contact URL scoping, filters, and account directory loading for Activities Execution Desk. */
 export function useActivitiesDeskFiltersState(isRtl: boolean) {
   const safeQueryClient = useSafeQueryClient();
-  const { tenantId } = useCrmTenantScope();
+  const { tenantId, cacheScope: crmCacheScope, isScopeReady = true } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
   const searchParams = useSearchParams();
   const urlAccountParam = searchParams?.get("account") || "";
   const urlContactParam = searchParams?.get("contact") || "";
@@ -39,13 +40,14 @@ export function useActivitiesDeskFiltersState(isRtl: boolean) {
 
   const accountsQuery = useQuery<ExecutionDeskAccountSummary[]>(
     {
-      queryKey: qk.crm.accounts(tenantId, { page: 1, pageSize: 50, desk: true }),
+      queryKey: qk.crm.accountLookup(cacheScope, "activities-desk", { page: 1, pageSize: 50 }),
       queryFn: () =>
         fetchExecutionDeskAccounts(
           getCrmContainer().accountRepository?.getAccounts.bind(
             getCrmContainer().accountRepository,
           ),
         ),
+      enabled: isScopeReady,
       staleTime: 60_000,
     },
     safeQueryClient,
@@ -58,7 +60,7 @@ export function useActivitiesDeskFiltersState(isRtl: boolean) {
   }>(
     {
       queryKey: [
-        ...qk.crm.contactDetail(tenantId, contactFilterId || ""),
+        ...qk.crm.contactDetail(cacheScope, contactFilterId || ""),
         "activityFilter",
         isRtl ? "ar" : "en",
       ],
@@ -70,7 +72,7 @@ export function useActivitiesDeskFiltersState(isRtl: boolean) {
           contactFilterId!,
           isRtl,
         ),
-      enabled: Boolean(contactFilterId),
+      enabled: isScopeReady && Boolean(contactFilterId),
       staleTime: 60_000,
     },
     safeQueryClient,

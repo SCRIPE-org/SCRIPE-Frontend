@@ -20,16 +20,17 @@ export interface ContactDetailState {
  */
 export function useContactDetailViewModel(contactId: string) {
   const safeQueryClient = useSafeQueryClient();
-  const { tenantId } = useCrmTenantScope();
+  const { tenantId, cacheScope: crmCacheScope, isScopeReady = true } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const detailQuery = useQuery<CrmContactContext>(
     {
-      queryKey: qk.crm.contactDetail(tenantId, contactId),
+      queryKey: qk.crm.contactDetail(cacheScope, contactId),
       queryFn: () => getCrmContainer().contactRepository.getContactById(contactId),
-      enabled: Boolean(contactId),
+      enabled: isScopeReady && Boolean(contactId),
       staleTime: 30_000,
     },
     safeQueryClient,
@@ -37,7 +38,7 @@ export function useContactDetailViewModel(contactId: string) {
 
   const accountsQuery = useQuery<Array<{ id: string; displayName: string }>>(
     {
-      queryKey: qk.crm.accounts(tenantId, { page: 1, pageSize: 50, lookup: "contactDetail" }),
+      queryKey: qk.crm.accountLookup(cacheScope, "contact-detail", { page: 1, pageSize: 50 }),
       queryFn: async () => {
         const repo = getCrmContainer().accountRepository;
         if (typeof repo?.getAccounts !== "function") return [];
@@ -47,6 +48,7 @@ export function useContactDetailViewModel(contactId: string) {
           displayName: a.partyLegalNameEn || a.partyLegalNameAr || "Commercial Account",
         }));
       },
+      enabled: isScopeReady,
       staleTime: 60_000,
     },
     safeQueryClient,
@@ -73,9 +75,9 @@ export function useContactDetailViewModel(contactId: string) {
         });
         setIsEditOpen(false);
         await safeQueryClient.invalidateQueries({
-          queryKey: qk.crm.contactDetail(tenantId, contactId),
+          queryKey: qk.crm.contactDetail(cacheScope, contactId),
         });
-        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.contacts(tenantId) });
+        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.contactsList(cacheScope) });
         return true;
       } catch (err: unknown) {
         setSubmitError(err instanceof Error ? err.message : "Failed to update contact details");
@@ -84,7 +86,7 @@ export function useContactDetailViewModel(contactId: string) {
         setIsSubmitting(false);
       }
     },
-    [contactId, currentContact, safeQueryClient, tenantId],
+    [cacheScope, contactId, currentContact, safeQueryClient],
   );
 
   return {

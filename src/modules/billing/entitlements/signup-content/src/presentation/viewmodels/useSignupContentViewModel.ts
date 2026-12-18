@@ -2,6 +2,7 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { useState, useCallback } from "react";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import type { ContentMode, TrustMark, CustomerLogo } from "../../domain/entities/SignupContent";
@@ -24,6 +25,7 @@ const QUERY_KEY = ["entitlements", "signup-content"] as const;
 export function useSignupContentViewModel() {
   const { signupContentRepository } = entitlementsContainer;
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { t } = useI18n();
   const { toast } = useEnhancedToast();
 
@@ -39,8 +41,9 @@ export function useSignupContentViewModel() {
 
   // ── Query ────────────────────────────────────────────────────────────────────
   const contentQuery = useQuery({
-    queryKey: QUERY_KEY,
+    queryKey: [...QUERY_KEY, tenantScope],
     queryFn: () => signupContentRepository.getAdminContent(),
+    enabled: isScopeReady,
     staleTime: 60 * 1000,
   });
 

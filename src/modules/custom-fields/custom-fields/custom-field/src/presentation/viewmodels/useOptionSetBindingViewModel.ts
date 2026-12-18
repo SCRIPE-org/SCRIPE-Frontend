@@ -36,6 +36,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { useI18n } from "@core/providers/i18n-provider";
 import { toast } from "@core/hooks/use-enhanced-toast";
 import { getCustomFieldsContainer } from "../../../../di";
@@ -76,6 +77,7 @@ export function useOptionSetBindingViewModel() {
   const { customFieldRepository, optionSetRepository } = getCustomFieldsContainer();
   const { t } = useI18n();
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   const [target, setTarget] = useState<OptionSetBindingTarget | null>(null);
 
@@ -98,9 +100,9 @@ export function useOptionSetBindingViewModel() {
   const optionSets = useOptionSetViewModel(null);
 
   const versionsQuery = useQuery({
-    queryKey: fieldVersionsQueryKey(target?.fieldId ?? ""),
+    queryKey: [...fieldVersionsQueryKey(target?.fieldId ?? ""), tenantScope],
     queryFn: () => customFieldRepository.getVersions(target!.fieldId),
-    enabled: target !== null,
+    enabled: isScopeReady && target !== null,
     // Uncached, like useFieldInsightViewModel's usage query: a stale answer to "which version is
     // live" is the one input a binding action must not act on.
     staleTime: 0,

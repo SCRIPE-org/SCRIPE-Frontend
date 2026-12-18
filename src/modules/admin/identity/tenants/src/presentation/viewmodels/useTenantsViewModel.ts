@@ -14,6 +14,7 @@ import { useState, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { usePermissions } from "@core/hooks/use-permissions";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
@@ -58,6 +59,7 @@ function filterTree(nodes: TenantTreeNode[], query: string): TenantTreeNode[] {
 export function useTenantsViewModel() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { t } = useI18n();
   const { hasPermission, isPlatformSuperAdmin } = usePermissions();
   const { success: toastSuccess, error: toastError } = useEnhancedToast();
@@ -85,11 +87,12 @@ export function useTenantsViewModel() {
 
   // ── Data queries ──
   const { data: treeData, isLoading } = useQuery({
-    queryKey: ["tenants", "tree"],
+    queryKey: ["tenants", "tree", tenantScope],
     queryFn: () =>
       isSystemAdmin
         ? tenantRepository.getTree()
         : tenantRepository.getCurrentTenantChildren().then((res) => res.items),
+    enabled: isScopeReady,
   });
 
   const tree = useMemo(() => treeData ?? [], [treeData]);

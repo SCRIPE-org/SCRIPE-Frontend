@@ -85,7 +85,7 @@ export const PartyDirectoryView = memo(function PartyDirectoryView() {
             variant="outline"
             size="sm"
             onClick={() => vm.refetch()}
-            disabled={vm.isFetching}
+            disabled={vm.isFetching || !vm.isScopeReady}
             className="gap-1.5"
           >
             <RefreshCw className={`h-4 w-4 ${vm.isFetching ? "animate-spin" : ""}`} />

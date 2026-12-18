@@ -16,6 +16,7 @@
 
 import { useMemo, useState } from "react";
 import { useQuery, useQueries } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import type { TenantPlan, TenantPlanFeatureData } from "../../domain/entities/TenantPlan";
 
@@ -46,6 +47,7 @@ export interface PricingHighlight {
  */
 export function useTenantPlanComparisonViewModel() {
   const { tenantPlanRepository } = entitlementsContainer;
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const [selectedCycle, setSelectedCycle] = useState<"Monthly" | "Yearly" | "Lifetime">("Monthly");
 
   // Step 1: Fetch the list to get plan IDs
@@ -54,8 +56,9 @@ export function useTenantPlanComparisonViewModel() {
     isLoading: isListLoading,
     error,
   } = useQuery({
-    queryKey: ["entitlements", "tenant-plans", "comparison-list"],
+    queryKey: ["entitlements", "tenant-plans", "comparison-list", tenantScope],
     queryFn: () => tenantPlanRepository.getAll({ page: 1, pageSize: 50 }),
+    enabled: isScopeReady,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -70,10 +73,10 @@ export function useTenantPlanComparisonViewModel() {
   // Step 2: Fetch each plan's full detail (with features) in parallel
   const detailQueries = useQueries({
     queries: planSummaries.map((plan: TenantPlan) => ({
-      queryKey: ["entitlements", "tenant-plans", "detail", plan.id],
+      queryKey: ["entitlements", "tenant-plans", "detail", plan.id, tenantScope],
       queryFn: () => tenantPlanRepository.getById(plan.id),
       staleTime: 5 * 60 * 1000,
-      enabled: planSummaries.length > 0,
+      enabled: isScopeReady && planSummaries.length > 0,
     })),
   });
 

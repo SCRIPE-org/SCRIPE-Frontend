@@ -32,7 +32,8 @@ export type { ExecutionDeskAccountSummary, ActivitiesState, ActivityDueBucket };
 export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
   const isRtl = currentLanguage === "ar";
   const safeQueryClient = useSafeQueryClient();
-  const { tenantId } = useCrmTenantScope();
+  const { tenantId, cacheScope: crmCacheScope, isScopeReady = true } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
   const filters = useActivitiesDeskFiltersState(isRtl);
   const {
     urlCreateParam,
@@ -83,7 +84,7 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
     pageSize?: number;
   }>(
     {
-      queryKey: qk.crm.activities(tenantId, {
+      queryKey: qk.crm.activities(cacheScope, {
         desk: true,
         selectedAccountId,
         activeKind,
@@ -123,7 +124,7 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
               scopeNarrowing,
             );
       },
-      enabled: !isLoadingAccounts,
+      enabled: !isLoadingAccounts && isScopeReady,
       staleTime: 20_000,
     },
     safeQueryClient,
@@ -149,8 +150,8 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
   };
 
   const invalidateDesk = useCallback(
-    () => safeQueryClient.invalidateQueries({ queryKey: qk.crm.activities(tenantId) }),
-    [safeQueryClient, tenantId],
+    () => safeQueryClient.invalidateQueries({ queryKey: qk.crm.activities(cacheScope) }),
+    [cacheScope, safeQueryClient],
   );
 
   const handleCreateActivity = useCallback(

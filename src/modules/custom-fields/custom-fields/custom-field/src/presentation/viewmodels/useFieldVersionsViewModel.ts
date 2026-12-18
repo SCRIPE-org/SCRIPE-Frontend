@@ -13,6 +13,7 @@
 
 import { useCallback, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { toast } from "@core/hooks/use-enhanced-toast";
@@ -45,6 +46,7 @@ export function useFieldVersionsViewModel() {
   const { customFieldRepository } = getCustomFieldsContainer();
   const { t } = useI18n();
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   const [target, setTarget] = useState<FieldVersionsTarget | null>(null);
 
@@ -52,9 +54,9 @@ export function useFieldVersionsViewModel() {
   const canPublish = usePermission(CUSTOM_FIELDS_PERMISSIONS.CUSTOM_FIELD_PUBLISH);
 
   const versionsQuery = useQuery({
-    queryKey: fieldVersionsQueryKey(target?.fieldId ?? ""),
+    queryKey: [...fieldVersionsQueryKey(target?.fieldId ?? ""), tenantScope],
     queryFn: () => customFieldRepository.getVersions(target!.fieldId),
-    enabled: !!target?.fieldId && canView,
+    enabled: isScopeReady && !!target?.fieldId && canView,
     staleTime: 0,
     gcTime: 0,
     retry: false,

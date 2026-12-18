@@ -9,6 +9,7 @@
 import { useState, useCallback, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useServices } from "@core/providers/service-provider";
 import { useAppStore } from "@core/store/useAppStore";
@@ -25,6 +26,7 @@ export function useForceChangePasswordViewModel() {
   const { t, direction } = useI18n();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { authRepository } = useServices();
   const { operationSuccess, operationError } = useEnhancedToast();
 
@@ -48,8 +50,9 @@ export function useForceChangePasswordViewModel() {
     error: policyErrorObj,
     refetch: refetchPolicy,
   } = useQuery({
-    queryKey: ["auth", "force-change", "password-policy"],
+    queryKey: ["auth", "force-change", "password-policy", tenantScope],
     queryFn: () => authRepository.getPasswordPolicy(),
+    enabled: isScopeReady,
     staleTime: 5 * 60 * 1000,
   });
 

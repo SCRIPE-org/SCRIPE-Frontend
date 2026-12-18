@@ -38,6 +38,7 @@
 
 import { useMemo } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { getCustomFieldsContainer } from "../../../../di";
 
 /** One offerable key, with the hint the UI needs to warn before a doomed save. */
@@ -75,14 +76,15 @@ export function useRestrictableCustomFieldKeys(
   { enabled = true }: UseRestrictableCustomFieldKeysArgs = {},
 ) {
   const { customFieldRepository } = getCustomFieldsContainer();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
-  const canQuery = enabled && !!permissionResource && permissionResource.length > 0;
+  const canQuery = isScopeReady && enabled && !!permissionResource && permissionResource.length > 0;
 
   // Shares the entity-types cache entry every other custom-fields screen uses
   // (identical key and repository method), so opening this dialog costs no extra
   // request on a warm cache.
   const { data: entityTypes = [], isLoading: isEntityTypesLoading } = useQuery({
-    queryKey: ["customFields", "entityTypes"],
+    queryKey: ["customFields", "entityTypes", tenantScope],
     queryFn: () => customFieldRepository.getEntityTypes(),
     staleTime: 1000 * 60 * 60,
     enabled: canQuery,
@@ -119,13 +121,14 @@ export function useRestrictableCustomFieldKeys(
   // not vary between renders.
   const definitionQueries = useQueries({
     queries: matchingEntityTypeKeys.map((entityTypeKey) => ({
-      queryKey: ["customFields", "restrictableKeys", entityTypeKey],
+      queryKey: ["customFields", "restrictableKeys", entityTypeKey, tenantScope],
       queryFn: () =>
         customFieldRepository.getAll({
           page: 1,
           pageSize: MAX_PAGE_SIZE,
           entityTypeKey,
         }),
+      enabled: isScopeReady,
       staleTime: 1000 * 60 * 5,
     })),
   });

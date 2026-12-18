@@ -11,6 +11,7 @@
 
 import { useState, useMemo, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -85,6 +86,7 @@ export interface EditionPricingViewModelResult {
 export function useEditionPricingViewModel(editionId: string): EditionPricingViewModelResult {
   const { editionRepository } = entitlementsContainer;
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { success, error: showError } = useEnhancedToast();
   const { t } = useI18n();
 
@@ -94,15 +96,16 @@ export function useEditionPricingViewModel(editionId: string): EditionPricingVie
     isLoading: pricesLoading,
     error: pricesError,
   } = useQuery({
-    queryKey: ["entitlements", "editions", editionId, "prices"],
+    queryKey: ["entitlements", "editions", editionId, "prices", tenantScope],
     queryFn: () => editionRepository.getEditionPrices(editionId),
-    enabled: !!editionId,
+    enabled: isScopeReady && !!editionId,
   });
 
   // ── Fetch exchange rates ──
   const { data: exchangeRates, isLoading: ratesLoading } = useQuery({
-    queryKey: ["entitlements", "exchangeRates", "USD"],
+    queryKey: ["entitlements", "exchangeRates", "USD", tenantScope],
     queryFn: () => editionRepository.getExchangeRates("USD"),
+    enabled: isScopeReady,
     staleTime: 5 * 60 * 1000, // cache 5 min
   });
 

@@ -40,7 +40,8 @@ export type StudioViewMode = "diagram" | "classic" | "text";
 export function usePipelineStudioViewModel(defaultOpenStudio = false) {
   const { t } = useI18n();
   const safeQueryClient = useSafeQueryClient();
-  const { tenantId } = useCrmTenantScope();
+  const { tenantId, cacheScope: crmCacheScope, isScopeReady = true } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
   const {
     workflows,
     activeDealWorkflowId,
@@ -65,9 +66,9 @@ export function usePipelineStudioViewModel(defaultOpenStudio = false) {
 
   const pipelinesQuery = useQuery(
     {
-      queryKey: qk.crm.pipelines(tenantId),
+      queryKey: qk.crm.pipelines(cacheScope, "studio"),
       queryFn: () => getCrmContainer().workflowRepository.getPipelines(),
-      enabled: canQueryServer,
+      enabled: canQueryServer && isScopeReady,
       staleTime: 60_000,
     },
     safeQueryClient,
@@ -105,12 +106,12 @@ export function usePipelineStudioViewModel(defaultOpenStudio = false) {
 
   const templatesQuery = useQuery(
     {
-      queryKey: ["crm", "pipeline-templates", tenantId],
+      queryKey: ["crm", "pipeline-templates", cacheScope],
       queryFn: async () => {
         const repo = getCrmContainer().workflowRepository;
         return typeof repo?.getPipelineTemplates === "function" ? repo.getPipelineTemplates() : [];
       },
-      enabled: canQueryServer,
+      enabled: canQueryServer && isScopeReady,
       staleTime: 300_000,
     },
     safeQueryClient,
@@ -148,7 +149,10 @@ export function usePipelineStudioViewModel(defaultOpenStudio = false) {
           labelEn: s.labelEn,
           labelAr: s.labelAr || s.labelEn,
           sortOrder: s.sortOrder || idx + 1,
-          category: (s.statusCategory || (idx === 0 ? "todo" : "in_progress")) as "todo" | "in_progress" | "done" | "lost",
+          category: (s.statusCategory ||
+            (idx === 0
+              ? "todo"
+              : "in_progress")) as CrmWorkflowDefinition["stages"][number]["category"],
           winProbabilityPercent: s.winProbabilityPercent ?? s.probabilityPercent ?? 50,
           slaDays: s.slaDays ?? s.slaTargetDays ?? undefined,
           requiredExitFields: s.requiredExitFields ? [...s.requiredExitFields] : [],
@@ -381,7 +385,7 @@ export function usePipelineStudioViewModel(defaultOpenStudio = false) {
         serializeStudioDraftToWorkflow(selectedWorkflow, stages, transitions),
       );
       setHasChanges(false);
-      void safeQueryClient.invalidateQueries({ queryKey: qk.crm.pipelines(tenantId) });
+      void safeQueryClient.invalidateQueries({ queryKey: qk.crm.pipelines(cacheScope) });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "";
       if (msg.includes("409") || msg.toLowerCase().includes("conflict")) {

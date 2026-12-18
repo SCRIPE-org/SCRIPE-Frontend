@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { getPartyKernelContainer } from "../../../../di";
 import { PARTY_KERNEL_PERMISSIONS } from "../../../../permission-constants";
 import { usePermission } from "@core/hooks/use-permission";
@@ -75,12 +76,13 @@ export function usePartyProfileViewModel(partyId: string) {
   const canViewHistory = usePermission(PARTY_KERNEL_PERMISSIONS.MERGE_CANDIDATE_VIEW);
 
   // Main Profile Query
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const profileQuery = useQuery({
-    queryKey: ["party-profile", partyId],
+    queryKey: ["party-profile", partyId, tenantScope],
     queryFn: async (): Promise<PartyProfile> => {
       return partyRepository.getProfile(partyId);
     },
-    enabled: !!partyId,
+    enabled: isScopeReady && !!partyId,
     staleTime: 15_000,
   });
 

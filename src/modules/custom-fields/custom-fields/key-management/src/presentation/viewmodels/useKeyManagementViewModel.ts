@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { toast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import { getCustomFieldsContainer } from "../../../../di";
@@ -13,6 +14,7 @@ export function useKeyManagementViewModel() {
   const { keyManagementRepository } = getCustomFieldsContainer();
   const { t } = useI18n();
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   const [isRotateOpen, setIsRotateOpen] = useState(false);
   const [isRevokeOpen, setIsRevokeOpen] = useState(false);
@@ -20,17 +22,18 @@ export function useKeyManagementViewModel() {
   const [pageSize] = useState(15);
 
   const statusQuery = useQuery({
-    queryKey: ["customFields", "encryption", "status"],
+    queryKey: ["customFields", "encryption", "status", tenantScope],
     queryFn: () => keyManagementRepository.getStatus(),
+    enabled: isScopeReady,
   });
 
   const activeSessionId = statusQuery.data?.activeSessionId;
 
   const sessionQuery = useQuery({
-    queryKey: ["customFields", "encryption", "session", activeSessionId],
+    queryKey: ["customFields", "encryption", "session", activeSessionId, tenantScope],
     queryFn: () =>
       activeSessionId ? keyManagementRepository.getSessionProgress(activeSessionId) : null,
-    enabled: Boolean(activeSessionId),
+    enabled: isScopeReady && Boolean(activeSessionId),
     initialData: statusQuery.data?.activeSession,
     refetchInterval: (query) => {
       const session = query.state.data;
@@ -40,8 +43,9 @@ export function useKeyManagementViewModel() {
   });
 
   const auditLogsQuery = useQuery({
-    queryKey: ["customFields", "encryption", "auditLogs", auditPage, pageSize],
+    queryKey: ["customFields", "encryption", "auditLogs", auditPage, pageSize, tenantScope],
     queryFn: () => keyManagementRepository.getAuditLogs(auditPage, pageSize),
+    enabled: isScopeReady,
   });
 
   const initializeMutation = useMutation({

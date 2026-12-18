@@ -21,7 +21,8 @@ export function useOpportunityLifecycleActions(
   setSubmitError: (val: string | null) => void,
 ) {
   const safeQueryClient = useSafeQueryClient();
-  const { tenantId } = useCrmTenantScope();
+  const { tenantId, cacheScope: crmCacheScope } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
   const [pipeline, setPipeline] = useState<PipelineDefinition | null>(null);
   const [isAssignOwnerOpen, setIsAssignOwnerOpen] = useState(false);
   const [activeOpportunity, setActiveOpportunity] = useState<CrmOpportunity | null>(null);
@@ -57,8 +58,8 @@ export function useOpportunityLifecycleActions(
       setSubmitError(null);
       try {
         await op();
-        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.opportunities(tenantId) });
-        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.overview(tenantId) });
+        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.opportunities(cacheScope) });
+        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.overview(cacheScope) });
         await fetchOpportunities(currentPage);
         setIsSubmitting(false);
         return true;
@@ -68,7 +69,7 @@ export function useOpportunityLifecycleActions(
         return false;
       }
     },
-    [currentPage, fetchOpportunities, safeQueryClient, setIsSubmitting, setSubmitError, tenantId],
+    [cacheScope, currentPage, fetchOpportunities, safeQueryClient, setIsSubmitting, setSubmitError],
   );
 
   const handleCloseOpportunity = useCallback(

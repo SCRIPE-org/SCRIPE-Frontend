@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useSessionAuthorizationSync } from "@core/hooks/use-session-authorization-sync";
@@ -48,6 +49,7 @@ export function useVersionsViewModel(editionId: string): VersionsViewModelResult
   const { t } = useI18n();
   const { success, error: toastError } = useEnhancedToast();
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const syncSessionAuthorization = useSessionAuthorizationSync();
   const { editionRepository } = entitlementsContainer;
 
@@ -66,9 +68,9 @@ export function useVersionsViewModel(editionId: string): VersionsViewModelResult
 
   // ── Fetch versions (Repository → Mapper → Entity) ──
   const { data: versions, isLoading } = useQuery({
-    queryKey: ["entitlements", "editions", editionId, "versions"],
+    queryKey: ["entitlements", "editions", editionId, "versions", tenantScope],
     queryFn: () => editionRepository.getVersions(editionId),
-    enabled: !!editionId,
+    enabled: isScopeReady && !!editionId,
   });
 
   // ── Create version mutation ──

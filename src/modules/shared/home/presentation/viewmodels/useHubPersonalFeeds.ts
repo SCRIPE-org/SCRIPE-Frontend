@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useCoreImpersonation } from "@core/hooks/use-auth-bridge";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
@@ -24,6 +25,7 @@ function isWelcomeCurtainActive(): boolean {
 export function useHubPersonalFeeds() {
   const { t } = useI18n();
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { isImpersonating } = useCoreImpersonation();
   const routesContextKey = useNavigationStore((s) => s.routesContextKey);
   const storeContextKey = useNavigationStore((s) => s.contextKey);
@@ -53,10 +55,10 @@ export function useHubPersonalFeeds() {
     };
   }, [isWelcomeSettled]);
 
-  const shouldFetchFeeds = !isImpersonating && isWelcomeSettled;
+  const shouldFetchFeeds = !isImpersonating && isWelcomeSettled && isScopeReady;
 
-  const notificationsQueryKey = ["hub", "personal-notifications", contextKey] as const;
-  const activityQueryKey = ["hub", "personal-activity", contextKey] as const;
+  const notificationsQueryKey = ["hub", "personal-notifications", contextKey, tenantScope] as const;
+  const activityQueryKey = ["hub", "personal-activity", contextKey, tenantScope] as const;
 
   const notificationsQuery = useQuery({
     queryKey: notificationsQueryKey,

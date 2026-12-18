@@ -3,6 +3,7 @@
 
 import { useState, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { identityContainer } from "@modules/identity/di";
 import { useOverviewViewModel } from "./useOverviewViewModel";
 import { useOverviewRealtime } from "./useOverviewRealtime";
@@ -163,14 +164,16 @@ function resolveTenantCountry(countryOrCode?: string, address?: string): string 
 
 export function usePlatformCommandCenterViewModel() {
   const { t } = useI18n();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const overviewVm = useOverviewViewModel(true);
   const healthVm = usePlatformHealthViewModel();
   useOverviewRealtime();
 
   // Load registered tenants for geographic mapping (Approach 1: Deterministic Country Model)
   const { data: tenantsData } = useQuery({
-    queryKey: ["commandCenter", "tenants"],
+    queryKey: ["commandCenter", "tenants", tenantScope],
     queryFn: () => identityContainer.tenantRepository.getAll({ page: 1, pageSize: 50 }),
+    enabled: isScopeReady,
     staleTime: 60 * 1000,
     refetchOnWindowFocus: false,
     retry: 1,

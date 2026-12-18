@@ -4,6 +4,7 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { integrationsContainer } from "@modules/integrations/di";
 import { webhookKeys } from "./useWebhooksViewModel";
 import type { WebhookEventType } from "../../domain/entities/Webhook";
@@ -20,10 +21,12 @@ export function useWebhookEvents(
   setSelectedEvents: React.Dispatch<React.SetStateAction<string[]>>,
 ) {
   const { webhookRepository } = integrationsContainer;
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   const { data: availableEvents, isLoading: isLoadingEvents } = useQuery({
-    queryKey: webhookKeys.events,
+    queryKey: [...webhookKeys.events, tenantScope],
     queryFn: () => webhookRepository.getAvailableEvents(),
+    enabled: isScopeReady,
     staleTime: 10 * 60 * 1000,
   });
 

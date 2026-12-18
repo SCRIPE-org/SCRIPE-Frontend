@@ -1,6 +1,10 @@
 "use client";
 
 import { create } from "zustand";
+import {
+  registerContextTransitionCleanupCallback,
+  registerSessionCleanupCallback,
+} from "@core/common/session-cleanup-registry";
 import { getCrmContainer } from "@modules/crm/di";
 import type { CrmWorkflowEntityType } from "@modules/crm/shared";
 import type { PipelineDefinition } from "../../domain/models/crm-workflow.types";
@@ -459,3 +463,10 @@ export const useCrmWorkflowsStore = create<CrmWorkflowsState>()((set, get) => {
       }),
   };
 });
+
+function resetCrmWorkflowsStoreForTransition(): void {
+  useCrmWorkflowsStore.getState().resetWorkflows();
+}
+
+registerSessionCleanupCallback(resetCrmWorkflowsStoreForTransition);
+registerContextTransitionCleanupCallback(resetCrmWorkflowsStoreForTransition);

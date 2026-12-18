@@ -405,6 +405,9 @@ const dataTransfer = {
  * import { qk } from '@core/common/query-keys';
  * queryKey: qk.admins.list({ tenantId })
  */
+export type CrmPipelineQueryVariant = "all" | "lead" | "deal" | "settings" | "studio";
+export type CrmAccountLookupVariant = "contacts" | "contact-detail" | "activities-desk";
+
 export const qk = {
   // Auth
   auth,
@@ -485,34 +488,63 @@ export const qk = {
   // CRM
   crm: {
     all: ["crm"] as const,
-    overview: (tenantId: string, search?: string) =>
-      ["crm", "overview", tenantId, search ?? ""] as const,
-    pipelines: (tenantId: string) => ["crm", "pipelines", tenantId] as const,
-    pipelineDetail: (tenantId: string, id: string) => ["crm", "pipelines", tenantId, id] as const,
-    leads: (tenantId: string, params?: Record<string, unknown>) =>
-      ["crm", "leads", tenantId, params ?? {}] as const,
-    leadDetail: (tenantId: string, id: string) => ["crm", "leads", tenantId, id] as const,
-    opportunities: (tenantId: string, params?: Record<string, unknown>) =>
-      ["crm", "opportunities", tenantId, params ?? {}] as const,
-    opportunityDetail: (tenantId: string, id: string) =>
-      ["crm", "opportunities", tenantId, id] as const,
-    opportunityCommercialPackage: (tenantId: string, userId: string, id: string) =>
-      ["crm", "opportunities", tenantId, userId, id, "commercial-package"] as const,
-    accounts: (tenantId: string, params?: Record<string, unknown>) =>
-      ["crm", "accounts", tenantId, params ?? {}] as const,
-    accountDetail: (tenantId: string, id: string) => ["crm", "accounts", tenantId, id] as const,
-    contacts: (tenantId: string, params?: Record<string, unknown>) =>
-      ["crm", "contacts", tenantId, params ?? {}] as const,
-    contactDetail: (tenantId: string, id: string) => ["crm", "contacts", tenantId, id] as const,
-    activities: (tenantId: string, params?: Record<string, unknown>) =>
-      ["crm", "activities", tenantId, params ?? {}] as const,
-    reports: (tenantId: string, currencyCode?: string) =>
-      ["crm", "reports", tenantId, currencyCode ?? "all"] as const,
-    settings: (tenantId: string, userId?: string) =>
-      ["crm", "settings", tenantId, userId ?? ""] as const,
-    governanceCatalog: (tenantId: string) => ["crm", "governance-catalog", tenantId] as const,
-    assignees: (tenantId: string, query?: string) =>
-      ["crm", "assignees", tenantId, query ?? ""] as const,
+    overview: (tenantScope: string, search?: string) =>
+      search !== undefined
+        ? (["crm", "overview", tenantScope, search] as const)
+        : (["crm", "overview", tenantScope] as const),
+    pipelines: (tenantScope: string, variant?: CrmPipelineQueryVariant) =>
+      variant !== undefined
+        ? (["crm", "pipelines", tenantScope, variant] as const)
+        : (["crm", "pipelines", tenantScope] as const),
+    pipelineDetail: (tenantScope: string, id: string) =>
+      ["crm", "pipelines", tenantScope, "detail", id] as const,
+    leads: (tenantScope: string, params?: Record<string, unknown>) =>
+      params !== undefined
+        ? (["crm", "leads", tenantScope, "list", params] as const)
+        : (["crm", "leads", tenantScope] as const),
+    leadsList: (tenantScope: string) => ["crm", "leads", tenantScope, "list"] as const,
+    leadDetail: (tenantScope: string, id: string) =>
+      ["crm", "leads", tenantScope, "detail", id] as const,
+    opportunities: (tenantScope: string, params?: Record<string, unknown>) =>
+      params !== undefined
+        ? (["crm", "opportunities", tenantScope, "list", params] as const)
+        : (["crm", "opportunities", tenantScope] as const),
+    opportunitiesList: (tenantScope: string) =>
+      ["crm", "opportunities", tenantScope, "list"] as const,
+    opportunityDetail: (tenantScope: string, id: string) =>
+      ["crm", "opportunities", tenantScope, "detail", id] as const,
+    opportunityCommercialPackage: (tenantScope: string, userId: string, id: string) =>
+      ["crm", "opportunities", tenantScope, userId, id, "commercial-package"] as const,
+    accounts: (tenantScope: string, params?: Record<string, unknown>) =>
+      params !== undefined
+        ? (["crm", "accounts", tenantScope, "list", params] as const)
+        : (["crm", "accounts", tenantScope] as const),
+    accountsList: (tenantScope: string) => ["crm", "accounts", tenantScope, "list"] as const,
+    accountLookup: (
+      tenantScope: string,
+      variant: CrmAccountLookupVariant,
+      params?: Record<string, unknown>,
+    ) => ["crm", "accounts", tenantScope, "lookup", variant, params ?? {}] as const,
+    accountDetail: (tenantScope: string, id: string) =>
+      ["crm", "accounts", tenantScope, "detail", id] as const,
+    contacts: (tenantScope: string, params?: Record<string, unknown>) =>
+      params !== undefined
+        ? (["crm", "contacts", tenantScope, "list", params] as const)
+        : (["crm", "contacts", tenantScope] as const),
+    contactsList: (tenantScope: string) => ["crm", "contacts", tenantScope, "list"] as const,
+    contactDetail: (tenantScope: string, id: string) =>
+      ["crm", "contacts", tenantScope, "detail", id] as const,
+    activities: (tenantScope: string, params?: Record<string, unknown>) =>
+      params !== undefined
+        ? (["crm", "activities", tenantScope, params] as const)
+        : (["crm", "activities", tenantScope] as const),
+    reports: (tenantScope: string, currencyCode?: string) =>
+      ["crm", "reports", tenantScope, currencyCode ?? "all"] as const,
+    settings: (tenantScope: string, userId?: string) =>
+      ["crm", "settings", tenantScope, userId ?? ""] as const,
+    governanceCatalog: (tenantScope: string) => ["crm", "governance-catalog", tenantScope] as const,
+    assignees: (tenantScope: string, query?: string) =>
+      ["crm", "assignees", tenantScope, query ?? ""] as const,
   },
 };
 

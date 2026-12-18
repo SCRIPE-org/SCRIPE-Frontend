@@ -6,6 +6,7 @@
 
 import { useCallback, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { getCustomFieldsContainer } from "../../../../di";
 
 /**
@@ -27,6 +28,7 @@ import { getCustomFieldsContainer } from "../../../../di";
  */
 export function useFieldInsightViewModel() {
   const { customFieldRepository } = getCustomFieldsContainer();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   const [historyFieldId, setHistoryFieldId] = useState<string | null>(null);
   const [historyPage, setHistoryPage] = useState(1);
@@ -36,9 +38,9 @@ export function useFieldInsightViewModel() {
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
 
   const historyQuery = useQuery({
-    queryKey: ["customField", "history", historyFieldId, historyPage],
+    queryKey: ["customField", "history", historyFieldId, historyPage, tenantScope],
     queryFn: () => customFieldRepository.getHistory(historyFieldId!, historyPage, 25),
-    enabled: historyFieldId !== null,
+    enabled: isScopeReady && historyFieldId !== null,
     // Never cached. A history grows on every write, and this is an audit surface -- serving a stale
     // answer to "has anything changed since I last looked?" defeats the point of the page.
     staleTime: 0,
@@ -47,9 +49,9 @@ export function useFieldInsightViewModel() {
   });
 
   const usageQuery = useQuery({
-    queryKey: ["customField", "usage", usageFieldId],
+    queryKey: ["customField", "usage", usageFieldId, tenantScope],
     queryFn: () => customFieldRepository.getUsage(usageFieldId!),
-    enabled: usageFieldId !== null,
+    enabled: isScopeReady && usageFieldId !== null,
     // Also uncached, and here it is load-bearing: a stale count is the one input an admin must not
     // be given before confirming a destructive delete.
     staleTime: 0,

@@ -16,6 +16,7 @@ import { useState, useCallback, useMemo } from "react";
 import { customizationContainer } from "@modules/customization/di";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import type { ThemeCard } from "../../domain/entities/ThemeCard";
 
@@ -74,6 +75,7 @@ export function useThemeGalleryViewModel() {
   const { themeMarketplaceRepository } = customizationContainer;
   const { t } = useI18n();
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { success, error: toastError } = useEnhancedToast();
 
   // ─── State ───
@@ -99,7 +101,7 @@ export function useThemeGalleryViewModel() {
 
   // ─── Browse Query ───
   const browseQuery = useQuery({
-    queryKey: galleryKeys.browse(filters, page),
+    queryKey: [...galleryKeys.browse(filters, page), tenantScope],
     queryFn: async () => {
       const res = await themeMarketplaceRepository.getThemes({
         page,
@@ -115,12 +117,12 @@ export function useThemeGalleryViewModel() {
       });
       return res;
     },
-    enabled: activeTab === "browse",
+    enabled: isScopeReady && activeTab === "browse",
   });
 
   // ─── Featured Query ───
   const featuredQuery = useQuery({
-    queryKey: galleryKeys.featured(),
+    queryKey: [...galleryKeys.featured(), tenantScope],
     queryFn: async () => {
       const res = await themeMarketplaceRepository.getThemes({
         page: 1,
@@ -129,12 +131,12 @@ export function useThemeGalleryViewModel() {
       });
       return res.items;
     },
-    enabled: activeTab === "browse" || activeTab === "featured",
+    enabled: isScopeReady && (activeTab === "browse" || activeTab === "featured"),
   });
 
   // ─── Favorites Query ───
   const favoritesQuery = useQuery({
-    queryKey: galleryKeys.favorites(page),
+    queryKey: [...galleryKeys.favorites(page), tenantScope],
     queryFn: async () => {
       const res = await themeMarketplaceRepository.getThemes({
         page,
@@ -147,17 +149,17 @@ export function useThemeGalleryViewModel() {
         totalCount: res.items.filter((t: ThemeCard) => t.isFavorited).length,
       };
     },
-    enabled: activeTab === "favorites",
+    enabled: isScopeReady && activeTab === "favorites",
   });
 
   // ─── Theme Detail Query (for modal) ───
   const detailQuery = useQuery({
-    queryKey: [...galleryKeys.all, "detail", detailSlug],
+    queryKey: [...galleryKeys.all, "detail", detailSlug, tenantScope],
     queryFn: async () => {
       if (!detailSlug) return null;
       return themeMarketplaceRepository.getBySlug(detailSlug);
     },
-    enabled: !!detailSlug,
+    enabled: isScopeReady && !!detailSlug,
   });
 
   // ─── Toggle Favorite ───

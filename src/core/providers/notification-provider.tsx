@@ -28,6 +28,9 @@ import {
   LogLevel,
 } from "@microsoft/signalr";
 import { secureTokenService } from "@core/common/secure-token-service";
+import { authBroadcast } from "@core/common/broadcast-auth";
+import { computePermissionFingerprint } from "@core/cache/effective-query-scope";
+import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useAppStore } from "@core/store/useAppStore";
 import { useActiveTenantIdSafe } from "@core/hooks/use-active-tenant-scope";
 import { HUB_EVENTS, HUB_PATHS } from "@core/common/constants/signalr";
@@ -90,9 +93,40 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
   // negotiation on every mount (confirmed live: noisy console errors, zero chance of
   // success) until the admin changes their password and gets a fresh, non-mcp token.
   const mustChangePassword = useAppStore((s) => s.mustChangePassword);
+  const requireMfaEnrollment = useAppStore((s) => Boolean(s.requireMfaEnrollment));
+  const actorKey = useAppStore(
+    (s) =>
+      s.user?.username?.trim() || s.user?.email?.trim() || (s.user?.id ? String(s.user.id) : ""),
+  );
+  const permissions = useAppStore((s) => s.permissions);
+  const roles = useAppStore((s) => s.roles);
+  const restrictedFields = useAppStore((s) => s.restrictedFields);
+  const authorizationEpoch = useMemo(
+    () => computePermissionFingerprint(permissions, roles, restrictedFields),
+    [permissions, roles, restrictedFields],
+  );
+  const [isImpersonating, setIsImpersonating] = useState(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return window.sessionStorage.getItem(STORAGE_KEYS.IMPERSONATING) === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    return authBroadcast.onImpersonation((eventType) => {
+      setIsImpersonating(eventType === "start");
+    });
+  }, []);
+
   const activeTenantId = useActiveTenantIdSafe();
   const pathname = usePathname();
-  const isDocsRoute = pathname?.startsWith("/docs") || pathname?.startsWith("/commercial");
+  const isNonHubRoute =
+    pathname?.startsWith("/docs") ||
+    pathname?.startsWith("/commercial") ||
+    pathname?.startsWith("/dashboard-preview") ||
+    pathname?.startsWith("/studio-preview");
 
   const connectionRef = useRef<HubConnection | null>(null);
   const isConnectingRef = useRef(false);
@@ -141,20 +175,24 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
 
       // Register event handlers BEFORE start()
       conn.on(HUB_EVENTS.UNREAD_COUNT_UPDATED, (count: number) => {
+        if (epoch !== connectEpochRef.current) return;
         appLogger.debug("[NotifHub] ⚡ UnreadCountUpdated →", count);
         setUnreadCount(count);
       });
 
       conn.on(HUB_EVENTS.RECEIVE_NOTIFICATION, (dto: NotificationPushPayload) => {
+        if (epoch !== connectEpochRef.current) return;
         appLogger.debug("[NotifHub] 📬 ReceiveNotification →", dto.title);
         setLatestNotification(dto);
       });
 
       conn.onreconnecting(() => {
+        if (epoch !== connectEpochRef.current) return;
         appLogger.debug("[NotifHub] 🔄 Reconnecting...");
         setConnectionState("reconnecting");
       });
       conn.onreconnected(() => {
+        if (epoch !== connectEpochRef.current) return;
         appLogger.debug("[NotifHub] ✅ Reconnected");
         setConnectionState("connected");
       });
@@ -194,22 +232,27 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
   // ── Auto-connect on auth, token, or tenant context change ──────
 
   useEffect(() => {
-    if (isDocsRoute) return;
+    if (isNonHubRoute) return;
 
     let connectTimer: ReturnType<typeof setTimeout> | null = null;
     let disconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
     const checkAndConnect = () => {
-      if (isAuthenticated && secureTokenService.hasToken() && !mustChangePassword) {
+      if (
+        isAuthenticated &&
+        secureTokenService.hasToken() &&
+        !mustChangePassword &&
+        !requireMfaEnrollment
+      ) {
         appLogger.debug("[NotifHub] isAuthenticated=true, calling connect()");
         if (connectTimer) clearTimeout(connectTimer);
         connectTimer = setTimeout(() => {
           connectTimer = null;
           void connect();
         }, 0);
-      } else if (!isAuthenticated || mustChangePassword) {
+      } else if (!isAuthenticated || mustChangePassword || requireMfaEnrollment) {
         appLogger.debug(
-          "[NotifHub] isAuthenticated=false or mustChangePassword=true, tearing down",
+          "[NotifHub] isAuthenticated=false, mustChangePassword=true, or requireMfaEnrollment=true — tearing down",
         );
         if (connectTimer) {
           clearTimeout(connectTimer);
@@ -251,7 +294,17 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
       setUnreadCount(0);
       setLatestNotification(null);
     };
-  }, [isAuthenticated, mustChangePassword, isDocsRoute, activeTenantId, connect]);
+  }, [
+    isAuthenticated,
+    mustChangePassword,
+    requireMfaEnrollment,
+    isNonHubRoute,
+    activeTenantId,
+    actorKey,
+    authorizationEpoch,
+    isImpersonating,
+    connect,
+  ]);
 
   const contextValue = useMemo(
     () => ({

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { marketplaceContainer } from "@modules/marketplace/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -12,6 +13,7 @@ import { useI18n } from "@core/providers/i18n-provider";
  */
 export function useSubmissionsViewModel() {
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { submissionsRepository } = marketplaceContainer;
   const { success, error: showError } = useEnhancedToast();
   const { t } = useI18n();
@@ -22,8 +24,9 @@ export function useSubmissionsViewModel() {
     queryClient.invalidateQueries({ queryKey: ["marketplace", "submissions"] });
 
   const submissionsQuery = useQuery({
-    queryKey: ["marketplace", "submissions", page, statusFilter],
+    queryKey: ["marketplace", "submissions", page, statusFilter, tenantScope],
     queryFn: () => submissionsRepository.getAll({ page, pageSize: 20, status: statusFilter }),
+    enabled: isScopeReady,
   });
 
   const approveMutation = useMutation({

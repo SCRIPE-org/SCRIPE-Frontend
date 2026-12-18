@@ -15,6 +15,7 @@ import { useState, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { usePermissions } from "@core/hooks/use-permissions";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
@@ -40,6 +41,7 @@ export function useSubTenantsViewModel({
 }: UseSubTenantsViewModelParams) {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { t } = useI18n();
   const { hasPermission } = usePermissions();
   const { success: toastSuccess, error: toastError } = useEnhancedToast();
@@ -61,9 +63,9 @@ export function useSubTenantsViewModel({
 
   // ── Data queries ──
   const { data: children, isLoading } = useQuery({
-    queryKey: ["tenants", "children", parentId],
+    queryKey: ["tenants", "children", parentId, tenantScope],
     queryFn: () => tenantRepository.getChildren(parentId),
-    enabled: !!parentId,
+    enabled: isScopeReady && !!parentId,
   });
 
   const childNodes = useMemo(() => children ?? [], [children]);

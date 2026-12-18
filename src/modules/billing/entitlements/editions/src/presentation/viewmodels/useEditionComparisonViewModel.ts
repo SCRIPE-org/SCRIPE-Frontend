@@ -19,6 +19,7 @@
 
 import { useMemo, useState } from "react";
 import { useQuery, useQueries } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { useI18n } from "@core/providers/i18n-provider";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import type { Edition, EditionFeatureDto } from "../../domain/entities/Edition";
@@ -117,14 +118,16 @@ function resolveAvailableCycles(editions: Edition[]): BillingCycle[] {
 export function useEditionComparisonViewModel() {
   const { editionRepository } = entitlementsContainer;
   const { language } = useI18n();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   // ── Billing cycle toggle state (default: Yearly — industry standard) ──
   const [selectedCycle, setSelectedCycle] = useState<BillingCycle>("Yearly");
 
   // Step 1: Fetch list for IDs and billing metadata
   const { data: listData, isLoading: isListLoading } = useQuery({
-    queryKey: ["entitlements", "editions", "comparison-list"],
+    queryKey: ["entitlements", "editions", "comparison-list", tenantScope],
     queryFn: () => editionRepository.getAll({ page: 1, pageSize: 50 }),
+    enabled: isScopeReady,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -139,10 +142,10 @@ export function useEditionComparisonViewModel() {
   // Step 2: Fetch each edition's full detail (with features + prices) in parallel
   const detailQueries = useQueries({
     queries: editionSummaries.map((ed: Edition) => ({
-      queryKey: ["entitlements", "editions", "detail", ed.id],
+      queryKey: ["entitlements", "editions", "detail", ed.id, tenantScope],
       queryFn: () => editionRepository.getById(ed.id),
       staleTime: 5 * 60 * 1000,
-      enabled: editionSummaries.length > 0,
+      enabled: isScopeReady && editionSummaries.length > 0,
     })),
   });
 

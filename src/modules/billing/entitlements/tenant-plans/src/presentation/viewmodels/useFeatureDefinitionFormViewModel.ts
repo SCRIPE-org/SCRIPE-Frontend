@@ -12,6 +12,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import {
   assertSelectCustomFieldValuesValid,
   CustomFieldValidationError,
@@ -42,6 +43,7 @@ export function useFeatureDefinitionFormViewModel(featureId?: string) {
   const { success, error: showError } = useEnhancedToast();
   const { tenantPlanRepository } = entitlementsContainer;
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const isEditMode = !!featureId;
 
   // ─── Custom Fields ───────────────────────────────────────
@@ -101,9 +103,9 @@ export function useFeatureDefinitionFormViewModel(featureId?: string) {
 
   // ── Load existing feature via GET by ID ──
   const { data: existingFeature, isLoading: isLoadingFeature } = useQuery({
-    queryKey: ["entitlements", "tenant-feature-definitions", featureId],
+    queryKey: ["entitlements", "tenant-feature-definitions", featureId, tenantScope],
     queryFn: () => tenantPlanRepository.getFeatureDefinitionById(featureId!),
-    enabled: isEditMode,
+    enabled: isScopeReady && isEditMode,
   });
 
   // ── Form state ──

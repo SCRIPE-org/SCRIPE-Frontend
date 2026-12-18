@@ -5,6 +5,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { usePermissions } from "@core/hooks/use-permission";
 import { getCustomFieldsContainer } from "../../../../di";
 import { isEntityTypeViewableForValueExport } from "./useValueExportViewModel";
@@ -15,10 +16,12 @@ import { isEntityTypeViewableForValueExport } from "./useValueExportViewModel";
 export function useValueExportButtonViewModel() {
   const { has: hasPermission } = usePermissions();
   const { customFieldRepository } = getCustomFieldsContainer();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   const { data: entityTypes } = useQuery({
-    queryKey: ["customFields", "entityTypes"],
+    queryKey: ["customFields", "entityTypes", tenantScope],
     queryFn: () => customFieldRepository.getEntityTypes(),
+    enabled: isScopeReady,
     staleTime: 1000 * 60 * 60,
   });
 

@@ -32,7 +32,8 @@ export interface ContactsState {
  */
 export function useContactsViewModel(initialSearch?: string, initialAccountId?: string) {
   const safeQueryClient = useSafeQueryClient();
-  const { tenantId } = useCrmTenantScope();
+  const { tenantId, cacheScope: crmCacheScope, isScopeReady = true } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [search, setSearch] = useState<string>(initialSearch ?? "");
@@ -66,8 +67,9 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
 
   const contactsQuery = useQuery<PagedContactsResult>(
     {
-      queryKey: qk.crm.contacts(tenantId, queryParams),
+      queryKey: qk.crm.contacts(cacheScope, queryParams),
       queryFn: () => getCrmContainer().contactRepository.getContacts(queryParams),
+      enabled: isScopeReady,
       staleTime: 30_000,
     },
     safeQueryClient,
@@ -75,13 +77,14 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
 
   const accountsLookupQuery = useQuery<CrmAccount[]>(
     {
-      queryKey: qk.crm.accounts(tenantId, { page: 1, pageSize: 100 }),
+      queryKey: qk.crm.accountLookup(cacheScope, "contacts", { page: 1, pageSize: 100 }),
       queryFn: async () => {
         const repo = getCrmContainer().accountRepository;
         if (typeof repo?.getAccounts !== "function") return [];
         const res = await repo.getAccounts({ page: 1, pageSize: 100 }).catch(() => null);
         return res?.items ?? [];
       },
+      enabled: isScopeReady,
       staleTime: 60_000,
     },
     safeQueryClient,
@@ -166,7 +169,7 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
         }
         setIsCreateOpen(false);
         setPage(1);
-        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.contacts(tenantId) });
+        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.contacts(cacheScope) });
         return true;
       } catch (err: unknown) {
         setSubmitError(err instanceof Error ? err.message : "Failed to create commercial contact");
@@ -175,7 +178,7 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
         setIsSubmitting(false);
       }
     },
-    [safeQueryClient, tenantId],
+    [cacheScope, safeQueryClient],
   );
 
   const refresh = useCallback(() => contactsQuery.refetch().then(() => undefined), [contactsQuery]);

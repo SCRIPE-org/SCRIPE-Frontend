@@ -16,6 +16,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { useI18n } from "@core/providers/i18n-provider";
 import { getCustomFieldsContainer } from "../../../../di";
 import type { EntityTypeInfo } from "../../domain/entities/CustomField";
@@ -71,6 +72,7 @@ export interface EntityTypeCatalogStats {
 export function useEntityTypeCatalogViewModel() {
   const { customFieldRepository } = getCustomFieldsContainer();
   const { language } = useI18n();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const [sortBy, setSortBy] = useState<string | undefined>(undefined);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
@@ -86,10 +88,11 @@ export function useEntityTypeCatalogViewModel() {
     refetch,
   } = useQuery({
     queryKey: sortBy
-      ? ["customFields", "entityTypes", sortBy, sortDirection]
-      : ["customFields", "entityTypes"],
+      ? ["customFields", "entityTypes", tenantScope, sortBy, sortDirection]
+      : ["customFields", "entityTypes", tenantScope],
     queryFn: () =>
       customFieldRepository.getEntityTypes(sortBy ? { sortBy, sortDirection } : undefined),
+    enabled: isScopeReady,
     staleTime: 1000 * 60 * 60,
   });
 

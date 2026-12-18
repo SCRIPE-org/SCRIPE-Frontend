@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { complianceContainer } from "@modules/compliance/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -30,13 +31,15 @@ function resolveReportFallbackFilename(report: ComplianceReport): string {
 export function useReportViewModel() {
   const { reportRepository } = complianceContainer;
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { success, error: showError } = useEnhancedToast();
   const { t } = useI18n();
   const [downloadingReportId, setDownloadingReportId] = useState<string | null>(null);
 
   const query = useQuery({
-    queryKey: ["compliance", "reports"],
+    queryKey: ["compliance", "reports", tenantScope],
     queryFn: () => reportRepository.getAll({ page: 1, pageSize: 50 }),
+    enabled: isScopeReady,
     staleTime: 10_000,
     retry: false,
     // Auto-poll every 5s while any report is still pending
@@ -50,7 +53,7 @@ export function useReportViewModel() {
     mutationFn: (data: GenerateReportRequest) => reportRepository.generate(data),
     onSuccess: () => {
       // Immediately refetch so the new Pending report appears and polling kicks in
-      queryClient.invalidateQueries({ queryKey: ["compliance", "reports"] });
+      queryClient.invalidateQueries({ queryKey: ["compliance", "reports", tenantScope] });
       success({ title: t("compliance.reports.generating") });
     },
     onError: (err: Error) => {

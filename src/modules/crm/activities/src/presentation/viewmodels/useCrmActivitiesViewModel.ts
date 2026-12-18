@@ -38,7 +38,8 @@ export interface UseCrmActivitiesProps {
 export function useCrmActivitiesViewModel(props: UseCrmActivitiesProps = {}) {
   const { leadId, accountId, opportunityId, initialActivityKind } = props;
   const safeQueryClient = useSafeQueryClient();
-  const { tenantId } = useCrmTenantScope();
+  const { tenantId, cacheScope: crmCacheScope, isScopeReady = true } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
 
   const [page] = useState(1);
   const [activityKindFilter, setActivityKindFilter] = useState<SalesActivityKind | "ALL">(
@@ -63,13 +64,13 @@ export function useCrmActivitiesViewModel(props: UseCrmActivitiesProps = {}) {
 
   const activitiesQuery = useQuery<PagedActivitiesResult>(
     {
-      queryKey: qk.crm.activities(tenantId, filterParams),
+      queryKey: qk.crm.activities(cacheScope, filterParams),
       queryFn: () => {
         const repo = getCrmContainer().activityRepository;
         if (!repo) throw new Error("Activities repository not configured");
         return repo.getActivities(filterParams);
       },
-      enabled: hasParentScope,
+      enabled: hasParentScope && isScopeReady,
       staleTime: 20_000,
     },
     safeQueryClient,
@@ -92,8 +93,8 @@ export function useCrmActivitiesViewModel(props: UseCrmActivitiesProps = {}) {
       };
 
   const invalidateActivities = useCallback(
-    () => safeQueryClient.invalidateQueries({ queryKey: qk.crm.activities(tenantId) }),
-    [safeQueryClient, tenantId],
+    () => safeQueryClient.invalidateQueries({ queryKey: qk.crm.activities(cacheScope) }),
+    [cacheScope, safeQueryClient],
   );
 
   const handleCreateActivity = useCallback(

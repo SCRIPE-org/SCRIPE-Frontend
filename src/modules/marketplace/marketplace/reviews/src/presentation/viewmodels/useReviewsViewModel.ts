@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { marketplaceContainer } from "@modules/marketplace/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -12,6 +13,7 @@ import { useI18n } from "@core/providers/i18n-provider";
  */
 export function useReviewsViewModel() {
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { reviewsRepository, appListingsRepository } = marketplaceContainer;
   const { success, error: showError } = useEnhancedToast();
   const { t } = useI18n();
@@ -26,14 +28,15 @@ export function useReviewsViewModel() {
   // to moderate; without a selection the query stays disabled (mirrors the
   // developer-picker pattern in useFinancialsViewModel for payouts).
   const appListingsQuery = useQuery({
-    queryKey: ["marketplace", "reviews-listing-options"],
+    queryKey: ["marketplace", "reviews-listing-options", tenantScope],
     queryFn: () => appListingsRepository.getAll({ page: 1, pageSize: 100 }),
+    enabled: isScopeReady,
   });
 
   const reviewsQuery = useQuery({
-    queryKey: ["marketplace", "reviews", appListingId, page],
+    queryKey: ["marketplace", "reviews", appListingId, page, tenantScope],
     queryFn: () => reviewsRepository.getAll({ page, pageSize: 20, appListingId }),
-    enabled: !!appListingId,
+    enabled: isScopeReady && !!appListingId,
   });
 
   const moderateMutation = useMutation({

@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { complianceContainer } from "@modules/compliance/di";
 
 /**
@@ -9,10 +10,12 @@ import { complianceContainer } from "@modules/compliance/di";
  */
 export function useDashboardViewModel() {
   const { dashboardRepository } = complianceContainer;
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   const query = useQuery({
-    queryKey: ["compliance", "dashboard"],
+    queryKey: ["compliance", "dashboard", tenantScope],
     queryFn: () => dashboardRepository.getDashboard(),
+    enabled: isScopeReady,
     staleTime: 60_000,
     retry: 1,
   });

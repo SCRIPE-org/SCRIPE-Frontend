@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { complianceContainer } from "@modules/compliance/di";
 import { downloadBlobFile } from "@core/common/file-download";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -27,12 +28,14 @@ const FORMAT_EXTENSIONS: Record<ExportFormat, string> = {
 export function useReportDetailViewModel(id: string) {
   const { t } = useI18n();
   const { reportRepository } = complianceContainer;
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   const [downloadFormat, setDownloadFormat] = useState<ExportFormat>("csv");
 
   const query = useQuery({
-    queryKey: ["compliance", "report", id],
+    queryKey: ["compliance", "report", id, tenantScope],
     queryFn: () => reportRepository.getById(id),
+    enabled: isScopeReady && Boolean(id),
     refetchInterval: (q) => {
       const r = q.state.data as ComplianceReport | undefined;
       return r?.isPending ? 5_000 : false;

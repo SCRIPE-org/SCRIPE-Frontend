@@ -14,12 +14,18 @@
 "use client";
 
 import { useCallback, useMemo, useState, useRef, useEffect } from "react";
-import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  ContextScopeStaleError,
+  UNRESOLVED_SCOPE_SEGMENT,
+  keepPreviousDataWithinScope,
+  runWithContextEpochFence,
+  useEffectiveQueryScope,
+} from "@core/cache";
 import type { PaginationInfo } from "@core/common/pagination";
 import { useEnhancedDelete } from "@core/hooks/use-enhanced-delete";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 
 export interface TreeNode {
   id: string;
@@ -148,7 +154,16 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
   const { toast } = useEnhancedToast();
   const { t } = useI18n();
   const deleteHook = useEnhancedDelete();
-  const tenantId = useCurrentTenantId();
+  const scopeState = useEffectiveQueryScope();
+  const hasExtendedScope = Boolean(
+    scopeState.scope?.actorId ||
+    scopeState.scope?.orgScope ||
+    scopeState.scope?.isImpersonating ||
+    (scopeState.scope?.permissionFingerprint && scopeState.scope.permissionFingerprint !== "0"),
+  );
+  const scopeToken = hasExtendedScope ? scopeState.scopeKey : scopeState.tenantSegment;
+  const capturedEpoch = scopeState.epoch;
+  const isScopeReady = scopeState.isReady && scopeState.tenantSegment !== UNRESOLVED_SCOPE_SEGMENT;
 
   // Build query key
   const effectiveQueryKey = config.queryKey ?? ["tree"];
@@ -173,11 +188,31 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
     isLoading,
     isFetching,
     refetch,
-  } = useQuery({
-    queryKey: [...effectiveQueryKey, "__tenant", tenantId ?? "host", queryParams],
-    queryFn: () => service?.getWithChildren(queryParams),
-    enabled: !!service && !config.staticData && config.autoLoad !== false,
-    placeholderData: keepPreviousData,
+  } = useQuery<{ data: T[]; pagination: PaginationInfo }>({
+    queryKey: hasExtendedScope
+      ? [
+          ...effectiveQueryKey,
+          "__tenant",
+          scopeState.tenantSegment,
+          "__scope",
+          scopeState.scopeKey,
+          queryParams,
+        ]
+      : [...effectiveQueryKey, "__tenant", scopeState.tenantSegment, queryParams],
+    queryFn: ({ signal }) => {
+      if (!isScopeReady || !service) {
+        throw new ContextScopeStaleError("Tree query blocked while security scope is unresolved");
+      }
+      return runWithContextEpochFence(
+        capturedEpoch,
+        () => service.getWithChildren(queryParams),
+        signal,
+      );
+    },
+    enabled: !!service && !config.staticData && config.autoLoad !== false && isScopeReady,
+    placeholderData: keepPreviousDataWithinScope<{ data: T[]; pagination: PaginationInfo }>(
+      scopeToken,
+    ),
     staleTime: config.staleTime ?? 30 * 1000,
   });
 
@@ -570,6 +605,13 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
     return result;
   }, [tree, config]);
 
+  const listTree = useCallback(() => {
+    if (!isScopeReady || !service || config.staticData) {
+      return Promise.resolve(undefined);
+    }
+    return refetch();
+  }, [isScopeReady, service, config.staticData, refetch]);
+
   return {
     // Tree data
     tree,
@@ -581,7 +623,7 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
     searchInputRef,
 
     // Tree operations
-    listTree: refetch,
+    listTree,
     createItem,
     updateItem,
     deleteItem,

@@ -10,6 +10,7 @@
  */
 import { useState, useCallback, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { toast } from "@core/hooks/use-enhanced-toast";
 import { customizationContainer } from "@modules/customization/di";
 import type { ThemeBundle } from "../../domain/entities/ThemeBundle";
@@ -65,6 +66,7 @@ const DEFAULT_FILTERS: BundleFilters = {
 export function useThemeBundleViewModel() {
   const { t } = useI18n();
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { themeBundleRepository } = customizationContainer;
 
   // ── Filter State ──
@@ -75,13 +77,16 @@ export function useThemeBundleViewModel() {
 
   // ── Bundle List Query ──
   const bundlesQuery = useQuery({
-    queryKey: BUNDLE_KEYS.list(
-      filters.page,
-      filters.pageSize,
-      filters.search,
-      filters.bundleType,
-      filters.sortBy,
-    ),
+    queryKey: [
+      ...BUNDLE_KEYS.list(
+        filters.page,
+        filters.pageSize,
+        filters.search,
+        filters.bundleType,
+        filters.sortBy,
+      ),
+      tenantScope,
+    ],
     queryFn: () =>
       themeBundleRepository.getBundles({
         page: filters.page,
@@ -90,12 +95,14 @@ export function useThemeBundleViewModel() {
         bundleType: filters.bundleType || undefined,
         sortBy: filters.sortBy,
       }),
+    enabled: isScopeReady,
   });
 
   // ── Featured Query ──
   const featuredQuery = useQuery({
-    queryKey: BUNDLE_KEYS.featured(),
+    queryKey: [...BUNDLE_KEYS.featured(), tenantScope],
     queryFn: () => themeBundleRepository.getFeatured(),
+    enabled: isScopeReady,
   });
 
   // ── Apply Mutation ──

@@ -7,6 +7,10 @@ import { useCurrencyPreference } from "@core/store/useCurrencyPreference";
 import { useCurrencyRates } from "@core/hooks/useCurrencyRates";
 import { usePermission } from "@core/hooks/use-permission";
 import { qk } from "@core/common/query-keys";
+import {
+  registerContextTransitionCleanupCallback,
+  registerSessionCleanupCallback,
+} from "@core/common/session-cleanup-registry";
 import { useAppStore } from "@core/store/useAppStore";
 import { getCrmContainer } from "../../../../di";
 import { CRM_PERMISSIONS } from "../../constants/permission-constants";
@@ -20,6 +24,13 @@ import { useCrmTenantScope, useSafeQueryClient } from "../utils/useSafeQueryClie
 
 const fetchedRateScopes = new Set<string>();
 
+function clearFetchedRateScopes(): void {
+  fetchedRateScopes.clear();
+}
+
+registerSessionCleanupCallback(clearFetchedRateScopes);
+registerContextTransitionCleanupCallback(clearFetchedRateScopes);
+
 /**
  * Hook uniting CRM Module Currency Settings (TanStack Query v5 + tenant-scoped client prefs)
  * with platform Core/Entitlements exchange rates.
@@ -27,7 +38,14 @@ const fetchedRateScopes = new Set<string>();
  */
 export function useCrmCurrency() {
   const safeQueryClient = useSafeQueryClient();
-  const { tenantId, userId, scopeKey } = useCrmTenantScope();
+  const {
+    tenantId,
+    userId,
+    scopeKey,
+    cacheScope: crmCacheScope,
+    isScopeReady = true,
+  } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
   const isAuthenticated = useAppStore((s) => Boolean(s.isAuthenticated && s.user));
   const canManageSettings = usePermission(CRM_PERMISSIONS.SETTINGS_MANAGE);
 
@@ -59,9 +77,9 @@ export function useCrmCurrency() {
 
   const settingsQuery = useQuery(
     {
-      queryKey: qk.crm.settings(tenantId, userId),
+      queryKey: qk.crm.settings(cacheScope, userId),
       queryFn: () => getCrmContainer().settingsRepository.getSettings(),
-      enabled: isAuthenticated,
+      enabled: isAuthenticated && isScopeReady,
       staleTime: 60_000,
     },
     safeQueryClient,
@@ -173,7 +191,7 @@ export function useCrmCurrency() {
         return null;
       },
       onSuccess: () => {
-        void safeQueryClient.invalidateQueries({ queryKey: qk.crm.settings(tenantId, userId) });
+        void safeQueryClient.invalidateQueries({ queryKey: qk.crm.settings(cacheScope, userId) });
       },
     },
     safeQueryClient,

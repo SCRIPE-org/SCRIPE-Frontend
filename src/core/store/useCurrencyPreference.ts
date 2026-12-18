@@ -12,6 +12,11 @@
  */
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { STORAGE_KEYS } from "@core/config/storage-keys";
+import {
+  registerContextTransitionCleanupCallback,
+  registerSessionCleanupCallback,
+} from "@core/common/session-cleanup-registry";
 
 export type CurrencyDisplayMode = "native" | "session" | "always";
 
@@ -59,7 +64,7 @@ export const useCurrencyPreference = create<CurrencyPreferenceState>()(
       setLoadingRates: (loading) => set({ isLoadingRates: loading }),
     }),
     {
-      name: "currency-preference",
+      name: STORAGE_KEYS.CURRENCY_PREFERENCE,
       // Only persist the preference itself, not the rates cache
       partialize: (state) => ({
         displayCurrency: state.displayMode === "always" ? state.displayCurrency : "USD",
@@ -68,3 +73,17 @@ export const useCurrencyPreference = create<CurrencyPreferenceState>()(
     },
   ),
 );
+
+function resetCurrencyPreferenceStore(): void {
+  useCurrencyPreference.setState({
+    displayCurrency: "USD",
+    displayMode: "native",
+    exchangeRates: null,
+    ratesBaseCurrency: "USD",
+    isLoadingRates: false,
+    lastRatesUpdate: null,
+  });
+}
+
+registerSessionCleanupCallback(resetCurrencyPreferenceStore);
+registerContextTransitionCleanupCallback(resetCurrencyPreferenceStore);

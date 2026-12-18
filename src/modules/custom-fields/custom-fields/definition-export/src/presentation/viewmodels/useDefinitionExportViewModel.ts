@@ -34,6 +34,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { useI18n } from "@core/providers/i18n-provider";
 import { downloadBlobFile } from "@core/common/file-download";
 import { toast } from "@core/hooks/use-enhanced-toast";
@@ -78,6 +79,7 @@ export function useDefinitionExportViewModel() {
   const { definitionExportRepository } = getDefinitionExportContainer();
   const { customFieldRepository } = getCustomFieldsContainer();
   const { t } = useI18n();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   const [entityTypeKey, setEntityTypeKey] = useState<string>(ALL_ENTITY_TYPES_VALUE);
   /**
@@ -104,8 +106,9 @@ export function useDefinitionExportViewModel() {
     isError: isEntityTypesError,
     refetch: refetchEntityTypes,
   } = useQuery({
-    queryKey: ["customFields", "entityTypes"],
+    queryKey: ["customFields", "entityTypes", tenantScope],
     queryFn: () => customFieldRepository.getEntityTypes(),
+    enabled: isScopeReady,
     staleTime: 1000 * 60 * 60,
   });
 

@@ -20,16 +20,17 @@ export interface AccountDetailState {
  */
 export function useAccountDetailViewModel(accountId: string) {
   const safeQueryClient = useSafeQueryClient();
-  const { tenantId } = useCrmTenantScope();
+  const { tenantId, cacheScope: crmCacheScope, isScopeReady = true } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const detailQuery = useQuery<CrmAccount360>(
     {
-      queryKey: qk.crm.accountDetail(tenantId, accountId),
+      queryKey: qk.crm.accountDetail(cacheScope, accountId),
       queryFn: () => getCrmContainer().accountRepository.getAccountById(accountId),
-      enabled: Boolean(accountId),
+      enabled: isScopeReady && Boolean(accountId),
       staleTime: 30_000,
     },
     safeQueryClient,
@@ -56,9 +57,9 @@ export function useAccountDetailViewModel(accountId: string) {
         });
         setIsEditOpen(false);
         await safeQueryClient.invalidateQueries({
-          queryKey: qk.crm.accountDetail(tenantId, accountId),
+          queryKey: qk.crm.accountDetail(cacheScope, accountId),
         });
-        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.accounts(tenantId) });
+        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.accountsList(cacheScope) });
         return true;
       } catch (err: unknown) {
         setSubmitError(err instanceof Error ? err.message : "Failed to update account details");
@@ -67,7 +68,7 @@ export function useAccountDetailViewModel(accountId: string) {
         setIsSubmitting(false);
       }
     },
-    [accountId, currentAccount, safeQueryClient, tenantId],
+    [accountId, cacheScope, currentAccount, safeQueryClient],
   );
 
   return {

@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { complianceContainer } from "@modules/compliance/di";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
@@ -18,14 +19,16 @@ import type {
 export function useRetentionViewModel() {
   const { retentionRepository } = complianceContainer;
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { t } = useI18n();
   const { success, error } = useEnhancedToast();
 
-  const queryKey = ["compliance", "retention"];
+  const queryKey = ["compliance", "retention", tenantScope] as const;
 
   const query = useQuery({
     queryKey,
     queryFn: () => retentionRepository.getAll(),
+    enabled: isScopeReady,
     staleTime: 60_000,
   });
 

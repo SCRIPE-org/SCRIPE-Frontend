@@ -39,7 +39,8 @@ export interface OpportunitiesState {
  */
 export function useOpportunitiesViewModel(initialSearch?: string, pipelineId?: string) {
   const safeQueryClient = useSafeQueryClient();
-  const { tenantId } = useCrmTenantScope();
+  const { tenantId, cacheScope: crmCacheScope, isScopeReady = true } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [search, setSearch] = useState<string>(initialSearch ?? "");
@@ -77,12 +78,13 @@ export function useOpportunitiesViewModel(initialSearch?: string, pipelineId?: s
     ownerTeamId: ownerTeamIdFilter || undefined,
     ...(sortBy ? { sortBy, sortDirection: sortDirection ?? ("asc" as const) } : {}),
   };
-  const oppQueryKey = qk.crm.opportunities(tenantId, queryParams);
+  const oppQueryKey = qk.crm.opportunities(cacheScope, queryParams);
 
   const oppQuery = useQuery<PagedOpportunitiesResult>(
     {
       queryKey: oppQueryKey,
       queryFn: () => getCrmContainer().opportunityRepository.getOpportunities(queryParams),
+      enabled: isScopeReady,
       staleTime: 30_000,
     },
     safeQueryClient,
@@ -90,11 +92,12 @@ export function useOpportunitiesViewModel(initialSearch?: string, pipelineId?: s
 
   const pipelinesQuery = useQuery(
     {
-      queryKey: qk.crm.pipelines(tenantId),
+      queryKey: qk.crm.pipelines(cacheScope, "deal"),
       queryFn: async () => {
         const wfRepo = getCrmContainer().workflowRepository;
         return typeof wfRepo?.getPipelines === "function" ? wfRepo.getPipelines("deal") : [];
       },
+      enabled: isScopeReady,
       staleTime: 60_000,
     },
     safeQueryClient,

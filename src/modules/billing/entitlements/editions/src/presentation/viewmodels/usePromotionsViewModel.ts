@@ -9,6 +9,7 @@
 
 import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -93,16 +94,17 @@ export interface PromotionsViewModelResult {
 export function usePromotionsViewModel(editionId: string): PromotionsViewModelResult {
   const { editionRepository } = entitlementsContainer;
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { success, error: showError } = useEnhancedToast();
   const { t } = useI18n();
 
-  const queryKey = qk.editions.promotions(editionId);
+  const queryKey = [...qk.editions.promotions(editionId), tenantScope] as const;
 
   // ── Fetch promotions ──
   const { data, isLoading, error } = useQuery({
     queryKey,
     queryFn: () => editionRepository.getPromotions(editionId),
-    enabled: !!editionId,
+    enabled: isScopeReady && !!editionId,
   });
 
   const promotions = (data ?? []).map((d: EditionPromotionData) => new EditionPromotion(d));

@@ -8,6 +8,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { entitlementsContainer } from "@modules/entitlements/di";
 
 /**
@@ -16,8 +17,9 @@ import { entitlementsContainer } from "@modules/entitlements/di";
  */
 export function useCurrentTenantSubscriptionViewModel() {
   const { subscriptionRepository } = entitlementsContainer;
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
-  const queryKey = ["tenant-subscription", "current-tenant"];
+  const queryKey = ["tenant-subscription", "current-tenant", tenantScope] as const;
 
   const {
     data: subscription,
@@ -27,6 +29,7 @@ export function useCurrentTenantSubscriptionViewModel() {
   } = useQuery({
     queryKey,
     queryFn: () => subscriptionRepository.getCurrentTenantSubscription(),
+    enabled: isScopeReady,
     staleTime: 5 * 60 * 1000,
     retry: 1,
   });

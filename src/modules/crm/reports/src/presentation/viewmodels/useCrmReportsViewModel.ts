@@ -30,15 +30,17 @@ export interface CrmReportsState {
 export function useCrmReportsViewModel() {
   const { t } = useI18n();
   const safeQueryClient = useSafeQueryClient();
-  const { tenantId } = useCrmTenantScope();
+  const { tenantId, cacheScope: crmCacheScope, isScopeReady = true } = useCrmTenantScope();
+  const cacheScope = crmCacheScope ?? tenantId;
   const { baseCurrency, convertAmount, getRate } = useCrmCurrency();
 
   const [selectedCurrency, setSelectedCurrency] = useState<string>("SAR");
 
   const reportQuery = useQuery(
     {
-      queryKey: qk.crm.reports(tenantId),
+      queryKey: qk.crm.reports(cacheScope),
       queryFn: () => getCrmContainer().reportsRepository.getPipelineReport(),
+      enabled: isScopeReady,
     },
     safeQueryClient,
   );

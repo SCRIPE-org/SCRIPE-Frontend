@@ -121,14 +121,37 @@ export function configureApiAuthHandlers(handlers: {
  * ApiService instance, and retains the active tenant ID so lazily constructed
  * module services initialize with the matching X-Tenant-Context header.
  */
+type TenantContextChangeListener = (
+  tenantId: string | null,
+  previousTenantId: string | null | undefined,
+) => void;
+
+const tenantContextChangeListeners = new Set<TenantContextChangeListener>();
+
+/**
+ * Subscribe to synchronous tenant context transitions emitted by {@link broadcastTenantContext}.
+ */
+export function subscribeTenantContextChange(listener: TenantContextChangeListener): () => void {
+  tenantContextChangeListeners.add(listener);
+  return () => {
+    tenantContextChangeListeners.delete(listener);
+  };
+}
+
 export function broadcastTenantContext(tenantId: string | null): void {
   registerTenantContextBroadcaster(broadcastTenantContext);
+  const previousTenantId = activeBroadcastTenantId;
   activeBroadcastTenantId = tenantId;
   const seen = new Set<IApiService>();
   for (const service of instanceCache.values()) {
     if (!seen.has(service)) {
       seen.add(service);
       service.setTenantContext(tenantId);
+    }
+  }
+  if (previousTenantId !== tenantId) {
+    for (const listener of tenantContextChangeListeners) {
+      listener(tenantId, previousTenantId);
     }
   }
 }

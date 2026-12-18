@@ -13,6 +13,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
 import type { CrudConfig } from "@core/crud/components/generic-crud-view";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import type { WebhookSubscriptionListItem } from "../../domain/entities/Webhook";
 import type {
@@ -42,6 +43,7 @@ export function useWebhooksViewModel() {
   const { webhookRepository } = integrationsContainer;
   const { t } = useI18n();
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { success, error: toastError } = useEnhancedToast();
 
   // ============ Core CRUD ViewModel ============
@@ -131,8 +133,9 @@ export function useWebhooksViewModel() {
 
   // ============ Health Summary Query ============
   const { data: healthSummary, isLoading: isLoadingHealth } = useQuery({
-    queryKey: webhookKeys.health,
+    queryKey: [...webhookKeys.health, tenantScope],
     queryFn: () => webhookRepository.getHealthSummary(),
+    enabled: isScopeReady,
     staleTime: 60_000,
     refetchInterval: 60_000,
   });

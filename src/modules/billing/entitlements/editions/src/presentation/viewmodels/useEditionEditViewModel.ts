@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import type { UpdateEditionRequest } from "../../domain/entities/EditionRequests";
 
@@ -12,6 +13,7 @@ export function useEditionEditViewModel(editionId: string) {
   const router = useRouter();
   const { editionRepository } = entitlementsContainer;
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<UpdateEditionRequest>({});
@@ -20,8 +22,9 @@ export function useEditionEditViewModel(editionId: string) {
 
   // Load existing edition data
   const { data: edition, isLoading } = useQuery({
-    queryKey: ["entitlements", "editions", "detail", editionId],
+    queryKey: ["entitlements", "editions", "detail", editionId, tenantScope],
     queryFn: () => editionRepository.getById(editionId),
+    enabled: isScopeReady && Boolean(editionId),
     staleTime: 5 * 60 * 1000,
   });
 

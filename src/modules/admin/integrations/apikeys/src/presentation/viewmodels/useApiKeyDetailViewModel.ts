@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { integrationsContainer } from "@modules/integrations/di";
 import { usePermissionCatalog } from "@core/hooks/use-permission-catalog";
 import type { UpdateApiKeyDetailRequest } from "../../domain/entities/ApiKeyDetail";
@@ -13,6 +14,7 @@ import type { CreateApiKeyResult } from "../../domain/entities/ApiKey";
  */
 export function useApiKeyDetailViewModel(keyId: string) {
   const qc = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const repo = integrationsContainer.apiKeyDetailRepository;
   const apiKeyRepo = integrationsContainer.apiKeyRepository;
 
@@ -20,17 +22,17 @@ export function useApiKeyDetailViewModel(keyId: string) {
 
   // --- Detail Query ---
   const detailQuery = useQuery({
-    queryKey: ["apikey-detail", keyId],
+    queryKey: ["apikey-detail", keyId, tenantScope],
     queryFn: () => repo.getById(keyId),
-    enabled: !!keyId,
+    enabled: isScopeReady && !!keyId,
     staleTime: 30_000,
   });
 
   // --- Stats Query (auto-refresh every 30s) ---
   const statsQuery = useQuery({
-    queryKey: ["apikey-stats", keyId],
+    queryKey: ["apikey-stats", keyId, tenantScope],
     queryFn: () => repo.getStats(keyId),
-    enabled: !!keyId,
+    enabled: isScopeReady && !!keyId,
     refetchInterval: 30_000,
     staleTime: 10_000,
   });
@@ -43,9 +45,9 @@ export function useApiKeyDetailViewModel(keyId: string) {
   }));
 
   const chartQuery = useQuery({
-    queryKey: ["apikey-chart", keyId, chartParams],
+    queryKey: ["apikey-chart", keyId, chartParams, tenantScope],
     queryFn: () => repo.getChartData(keyId, chartParams),
-    enabled: !!keyId,
+    enabled: isScopeReady && !!keyId,
     staleTime: 60_000,
   });
 
@@ -56,9 +58,9 @@ export function useApiKeyDetailViewModel(keyId: string) {
   });
 
   const activityQuery = useQuery({
-    queryKey: ["apikey-activity", keyId, activityParams],
+    queryKey: ["apikey-activity", keyId, activityParams, tenantScope],
     queryFn: () => repo.getActivity(keyId, activityParams),
-    enabled: !!keyId,
+    enabled: isScopeReady && !!keyId,
     staleTime: 30_000,
   });
 

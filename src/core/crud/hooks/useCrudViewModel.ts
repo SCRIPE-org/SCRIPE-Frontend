@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useCallback, useRef, useMemo } from "react";
+import { UNRESOLVED_SCOPE_SEGMENT, useEffectiveQueryScope } from "@core/cache";
+import { unwrapStoreSelectorBool } from "@core/cache/effective-scope-math";
 import { useGenericQuery } from "./useGenericQuery";
 import { useGenericMutations } from "./useGenericMutations";
 import { BaseEntity, PaginatedResult } from "../types";
@@ -40,9 +42,13 @@ export function useCrudViewModel<T extends BaseEntity, TCreate = any, TUpdate = 
   },
   options: CrudViewModelOptions = {},
 ) {
-  // Store Hydration Guard: ensure queries don't fire before auth/permission state is rehydrated
-  const hasHydrated = useAppStore((state) => state._hasHydrated);
-  const isQueryEnabled = options.enabled !== false && hasHydrated;
+  // Store Hydration Guard + 5-plane security scope gate: ensure queries don't fire before context resolves
+  const hasHydrated = unwrapStoreSelectorBool(
+    useAppStore((state) => state._hasHydrated),
+    "_hasHydrated",
+  );
+  const scopeState = useEffectiveQueryScope();
+  const isQueryEnabled = options.enabled !== false && hasHydrated && scopeState.isReady;
 
   // UI State
   const [page, setPage] = useState(1);
@@ -66,6 +72,21 @@ export function useCrudViewModel<T extends BaseEntity, TCreate = any, TUpdate = 
   const [editingItem, setEditingItem] = useState<T | null>(null);
   const [viewItem, setViewItem] = useState<T | null>(null);
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
+
+  // Deterministically reset table selection, page, and entity modals on scope transitions
+  const [lastScopeKey, setLastScopeKey] = useState(scopeState.scopeKey);
+  if (scopeState.scopeKey !== lastScopeKey) {
+    setLastScopeKey(scopeState.scopeKey);
+    if (lastScopeKey !== UNRESOLVED_SCOPE_SEGMENT) {
+      setPage(1);
+      setSelectedItems([]);
+      setEditingItem(null);
+      setViewItem(null);
+      setIsCreateModalOpen(false);
+      setIsEditModalOpen(false);
+      setViewModalOpen(false);
+    }
+  }
 
   // Conditionally-shaped params: only grows to include sortBy/sortDirection
   // once a consumer has actually requested a sort. Modules that never call

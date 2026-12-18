@@ -32,6 +32,7 @@ import { appLogger } from "@core/common/logger";
 import { getAuthContainer } from "@modules/auth/di";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { authBroadcast } from "@core/common/broadcast-auth";
+import { performUnifiedContextPurge } from "@core/cache/context-cache-orchestrator";
 
 /**
  * Check if we're currently impersonating (read from sessionStorage).
@@ -58,13 +59,19 @@ export function useImpersonation() {
     const unsubscribe = authBroadcast.onImpersonation((type) => {
       if (type === "start") {
         setIsImpersonating(true);
-        // Invalidate all queries so menu items refetch with impersonated identity
-        queryClient.invalidateQueries();
+        // Fence, cancel, and purge all cached queries + stores so impersonated identity starts clean
+        performUnifiedContextPurge(queryClient, "impersonation", {
+          clearStoresAndPreferences: true,
+          preservePublicQueries: false,
+        });
       } else {
         setIsImpersonating(false);
-        // Clear navigation cache so menu reloads with restored identity
+        // Clear navigation cache + full unified context purge so original identity loads clean
         getAuthContainer().authRepository.clearNavigationCaches();
-        queryClient.invalidateQueries();
+        performUnifiedContextPurge(queryClient, "impersonation", {
+          clearStoresAndPreferences: true,
+          preservePublicQueries: false,
+        });
       }
     });
     return unsubscribe;
@@ -88,8 +95,12 @@ export function useImpersonation() {
         });
         appLogger.auth(`Impersonation started for admin: ${adminId}`);
 
-        // Purge all workspace navigation caches so the new identity loads fresh data
+        // Purge all workspace navigation + query caches so the new identity loads fresh data
         repo.clearNavigationCaches();
+        performUnifiedContextPurge(queryClient, "impersonation", {
+          clearStoresAndPreferences: true,
+          preservePublicQueries: false,
+        });
 
         // Navigate to home with full reload — fresh data with new identity
         window.location.href = "/";
@@ -123,8 +134,12 @@ export function useImpersonation() {
       });
       appLogger.auth("Impersonation stopped, original admin restored");
 
-      // Purge all workspace navigation caches so the original admin loads fresh data
+      // Purge all workspace navigation + query caches so the original admin loads fresh data
       repo.clearNavigationCaches();
+      performUnifiedContextPurge(queryClient, "impersonation", {
+        clearStoresAndPreferences: true,
+        preservePublicQueries: false,
+      });
 
       // Navigate to home with full reload — fresh data with original identity
       window.location.href = "/";

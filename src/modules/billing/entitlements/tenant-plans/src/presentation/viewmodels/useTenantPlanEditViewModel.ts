@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -26,6 +27,7 @@ export function useTenantPlanEditViewModel(planId: string) {
   const { success, error: showError } = useEnhancedToast();
   const { t } = useI18n();
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   // ─── Custom Fields ───────────────────────────────────────
   // planId is always known here (it's a required param), so this always
@@ -64,8 +66,9 @@ export function useTenantPlanEditViewModel(planId: string) {
   const [form, setForm] = useState<Partial<UpdateTenantPlanRequest>>({});
 
   const { data: plan, isLoading: isFetching } = useQuery({
-    queryKey: ["entitlements", "tenant-plans", planId],
+    queryKey: ["entitlements", "tenant-plans", planId, tenantScope],
     queryFn: () => tenantPlanRepository.getById(planId),
+    enabled: isScopeReady && Boolean(planId),
   });
 
   const [prevPlan, setPrevPlan] = useState(plan);

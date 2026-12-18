@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermissions } from "@core/providers/permission-provider";
 import { useTenantContext } from "@core/providers/tenant-context-provider";
@@ -44,6 +45,7 @@ export function useOptionSetViewModel(selectedSetId: string | null) {
   const { optionSetRepository } = getCustomFieldsContainer();
   const { t } = useI18n();
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { hasPermission, isSuperAdmin } = usePermissions();
   const { isInTenantWorld } = useTenantContext();
 
@@ -69,9 +71,11 @@ export function useOptionSetViewModel(selectedSetId: string | null) {
     isError: isSetsError,
     refetch: refetchSets,
   } = useQuery({
-    queryKey: sortBy ? [...optionSetsQueryKey(), sortBy, sortDirection] : optionSetsQueryKey(),
+    queryKey: sortBy
+      ? [...optionSetsQueryKey(), sortBy, sortDirection, tenantScope]
+      : [...optionSetsQueryKey(), tenantScope],
     queryFn: () => optionSetRepository.getAll(sortBy ? { sortBy, sortDirection } : undefined),
-    enabled: canView,
+    enabled: isScopeReady && canView,
   });
 
   const sets = useMemo(() => {
@@ -99,9 +103,9 @@ export function useOptionSetViewModel(selectedSetId: string | null) {
     isError: isDetailError,
     refetch: refetchDetail,
   } = useQuery({
-    queryKey: optionSetDetailQueryKey(selectedSetId ?? ""),
+    queryKey: [...optionSetDetailQueryKey(selectedSetId ?? ""), tenantScope],
     queryFn: () => optionSetRepository.getById(selectedSetId as string),
-    enabled: canView && !!selectedSetId,
+    enabled: isScopeReady && canView && !!selectedSetId,
   });
 
   const versions: OptionSetVersion[] = detail?.versions ?? [];
