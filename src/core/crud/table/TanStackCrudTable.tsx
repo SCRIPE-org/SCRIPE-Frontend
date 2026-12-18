@@ -19,13 +19,15 @@ import { Button } from "@core/ui/button";
 import { Skeleton } from "@core/ui/skeleton";
 import { EmptyState } from "@core/ui/empty-state";
 import { Alert, AlertDescription } from "@core/ui/alert";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@core/ui/dropdown-menu";
+import { downloadBlobFile } from "@core/common/file-download";
+import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
+import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { useSettings } from "@core/providers/settings-provider";
 import { sanitizeHttpUrl } from "@core/common/sanitize";
@@ -42,7 +44,19 @@ import {
 import { DataGridToolbar } from "./DataGridToolbar";
 import { DataGridFooter } from "./DataGridFooter";
 import { DataGridMobileList } from "./DataGridMobileList";
+import {
+  buildAuthorizedDataGridExport,
+  createDataGridFieldRestrictionChecker,
+  filterAuthorizedDataGridColumns,
+  filterAuthorizedFilterChips,
+  filterAuthorizedFilterFields,
+  filterRowsByAuthorizedColumns,
+  isPresentationModeMenuAction,
+  sanitizeFilterGroupForFls,
+} from "./dataGridFlsAndExport";
+import styles from "./datagrid.module.css";
 import { useDataGridPreferences } from "./useDataGridPreferences";
+import { useDataGridSavedViews } from "./useDataGridSavedViews";
 import {
   applyColumnOrder,
   buildRowGroups,
@@ -64,24 +78,38 @@ import {
 import type {
   DataGridColumn,
   DataGridColumnAlign,
+  DataGridColumnPin,
   DataGridDensity,
+  DataGridSavedViewSnapshot,
   TanStackCrudTablePagination,
   TanStackCrudTableProps,
 } from "./types";
 
 export type {
   DataGridBulkAction,
+  DataGridBulkSelectionTarget,
   DataGridColumn,
   DataGridColumnAlign,
+  DataGridColumnPin,
   DataGridColumnPriority,
   DataGridDensity,
+  DataGridFilterChip,
+  DataGridFilterField,
+  DataGridFilterFieldType,
+  DataGridFilterGroup,
+  DataGridFilterOperator,
+  DataGridFilterOption,
+  DataGridFilterRule,
   DataGridPreferences,
+  DataGridSavedViewSnapshot,
+  DataGridSelectionScopeMode,
   TanStackCrudTablePagination,
   TanStackCrudTableProps,
 } from "./types";
 
 const EMPTY_SELECTED_IDS: string[] = [];
 const EMPTY_EXPANDED_IDS: string[] = [];
+const EMPTY_EXCLUDED_IDS: string[] = [];
 
 function resolveAlignClass(align: DataGridColumnAlign): string {
   if (align === "center") return "text-center";
@@ -130,9 +158,29 @@ function getStickyActionsClasses(options: {
   );
 }
 
+function isTypingEventTarget(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  if (!el) return false;
+  if (el.isContentEditable) return true;
+  const tag = el.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+}
+
+function computeRtlScrollDistanceFromStart(scrollLeft: number, maxScroll: number): number {
+  if (maxScroll <= 0) return 0;
+  // Standard modern engines (Chromium, Firefox, WebKit) emit `0` at inline-start and negative values (`-maxScroll`) as user scrolls toward inline-end in RTL.
+  if (scrollLeft <= 0) {
+    return Math.min(maxScroll, Math.abs(scrollLeft));
+  }
+  // Legacy positive-RTL engines start at `maxScroll` and decrease toward `0`.
+  return Math.max(0, Math.min(maxScroll, maxScroll - scrollLeft));
+}
+
 function TanStackCrudTableInner<TItem extends Record<string, any>>({
   data = [],
   columns = [],
+  resource,
+  restrictedFields,
   actions,
   renderActions,
   renderRowActionButtons,
@@ -143,6 +191,13 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   onSelectAll,
   onSelectItem,
   onSelectionChange,
+  enableSelectAllMatching = false,
+  selectAllMatching,
+  excludedIds = EMPTY_EXCLUDED_IDS,
+  onSelectAllMatchingChange,
+  selectionScopeKey,
+  invalidateSelectionOnQueryChange = false,
+  onBulkActionExecute,
   selectedRowId,
   onRowClick,
   getRowHref,
@@ -167,6 +222,8 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   hidePagination = false,
   renderMobileCard,
   loading = false,
+  refreshing = false,
+  embeddedInLoadingRegion = false,
   error,
   onRetry,
   emptyState,
@@ -176,6 +233,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   onClearFilters,
   className,
   enableColumnVisibility = true,
+  columnsPanelDraftMode = false,
   overrideTableStyle,
   enableVirtualization = false,
   virtualizationThreshold = 50,
@@ -193,13 +251,32 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   toolbarFilters,
   toolbarActiveFilterCount,
   toolbarAppliedFilters,
+  activeFilterChips,
+  onRemoveFilterChip,
+  onClearAllFilters,
+  filterFields,
+  filterGroup,
+  onApplyFilterGroup,
   toolbarLeading,
   toolbarTrailing,
   bulkActions,
   onClearSelection,
+  enableSavedViews = false,
+  savedViews: savedViewsProp,
+  activeSavedViewId: activeSavedViewIdProp,
+  onApplySavedView,
+  onSaveCurrentView,
+  onDeleteSavedView,
+  enableFocusMode = false,
+  focusMode,
+  onFocusModeChange,
+  enableCsvExport = false,
+  enableClipboardCopy = false,
+  exportFilename,
   onExport,
   onRefresh,
   onOpenSavedViews,
+  onViewModeChange,
   defaultViewMode,
   defaultSummaryExpanded,
   enableSortMenu = true,
@@ -209,11 +286,15 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   expandedRowIds,
   onExpandedRowIdsChange,
   isRowExpandable,
+  embedded = false,
 }: TanStackCrudTableProps<TItem>) {
   const { t, direction } = useCrudI18n();
   const settings = useSettings();
   const router = useRouter();
   const tableContainerRef = useRef<HTMLDivElement>(null);
+  const rootContainerRef = useRef<HTMLDivElement>(null);
+  const internalSearchInputRef = useRef<HTMLInputElement>(null);
+  const effectiveSearchInputRef = searchInputRef ?? internalSearchInputRef;
   const scrollElementRef = useRef<HTMLElement | null>(null);
   const headerCellRefs = useRef<Record<string, HTMLTableCellElement | null>>({});
   const isResizingRef = useRef(false);
@@ -225,6 +306,48 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   const [containerWidth, setContainerWidth] = useState(0);
   const [measuredWidths, setMeasuredWidths] = useState<Record<string, number>>({});
   const [manualResponsiveShow, setManualResponsiveShow] = useState<string[]>([]);
+  const [internalFocusMode, setInternalFocusMode] = useState(false);
+  const [internalSelectAllMatching, setInternalSelectAllMatching] = useState(false);
+
+  // Defense-in-depth Field-Level Security (FLS) predicate
+  const resourceFieldRestricted = useIsFieldRestricted(resource);
+  const isFieldRestricted = useMemo(
+    () =>
+      createDataGridFieldRestrictionChecker({
+        isResourceFieldRestricted: resourceFieldRestricted,
+        explicitRestrictedFields: restrictedFields,
+      }),
+    [resourceFieldRestricted, restrictedFields],
+  );
+
+  // Strip unauthorized FLS columns BEFORE any table, picker, sort, group, search, or export logic runs
+  const authorizedColumns = useMemo(
+    () => filterAuthorizedDataGridColumns(columns, isFieldRestricted),
+    [columns, isFieldRestricted],
+  );
+
+  const authorizedFilterFields = useMemo(
+    () => filterAuthorizedFilterFields(filterFields, isFieldRestricted),
+    [filterFields, isFieldRestricted],
+  );
+
+  const authorizedFilterChips = useMemo(
+    () => filterAuthorizedFilterChips(activeFilterChips, isFieldRestricted),
+    [activeFilterChips, isFieldRestricted],
+  );
+
+  const sanitizedFilterGroup = useMemo(
+    () =>
+      filterGroup ? sanitizeFilterGroupForFls(filterGroup, null, isFieldRestricted) : undefined,
+    [filterGroup, isFieldRestricted],
+  );
+
+  // Amendment A guard: strip any presentation-mode items from row ellipsis actions
+  const authorizedRowActions = useMemo(
+    () =>
+      actions?.filter((a) => !isPresentationModeMenuAction(a as { id?: string; label?: string })),
+    [actions],
+  );
 
   const defaultDensityFromSettings: DataGridDensity =
     settings.tableStyle === "compact" || settings.spacingSize === "compact"
@@ -236,16 +359,52 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     setColumnVisibility: setPersistedVisibility,
     setColumnOrder: setPersistedColumnOrder,
     setColumnSizing: setPersistedColumnSizing,
+    setColumnPinning: setPersistedColumnPinning,
+    applyColumnDraft,
     setDensity: setPersistedDensity,
     resetColumns: resetPersistedColumns,
   } = useDataGridPreferences({
     tableId,
-    columns,
+    columns: authorizedColumns,
     persistPreferences,
     defaultDensity: defaultDensityFromSettings,
     defaultViewMode,
     defaultSummaryExpanded,
   });
+
+  const savedViewsStore = useDataGridSavedViews({
+    tableId,
+    enabled: Boolean(enableSavedViews && !savedViewsProp),
+    authorizedColumns,
+    authorizedFilterFields,
+    isRestricted: isFieldRestricted,
+  });
+
+  const effectiveSavedViews = savedViewsProp ?? savedViewsStore.savedViews;
+  const effectiveActiveSavedViewId =
+    activeSavedViewIdProp !== undefined ? activeSavedViewIdProp : savedViewsStore.activeViewId;
+
+  const effectiveFocusMode = focusMode ?? internalFocusMode;
+  const handleFocusModeChange = useCallback(
+    (nextFocused: boolean) => {
+      if (focusMode === undefined) {
+        setInternalFocusMode(nextFocused);
+      }
+      onFocusModeChange?.(nextFocused);
+    },
+    [focusMode, onFocusModeChange],
+  );
+
+  const effectiveSelectAllMatching = selectAllMatching ?? internalSelectAllMatching;
+  const handleSelectAllMatchingChange = useCallback(
+    (nextAllMatching: boolean) => {
+      if (selectAllMatching === undefined) {
+        setInternalSelectAllMatching(nextAllMatching);
+      }
+      onSelectAllMatchingChange?.(nextAllMatching);
+    },
+    [onSelectAllMatchingChange, selectAllMatching],
+  );
 
   const effectiveDensity: DataGridDensity = density ?? preferences.density;
 
@@ -287,20 +446,23 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     [columnWidths, effectiveColumnWidths, onColumnWidthsChange, setPersistedColumnSizing],
   );
 
-  // Group-by state (controlled or uncontrolled)
+  // Group-by state (controlled or uncontrolled), stripped if FLS-restricted
   const [internalGroupBy, setInternalGroupBy] = useState<string | null>(null);
-  const activeGroupBy = groupBy !== undefined ? groupBy : internalGroupBy;
+  const rawActiveGroupBy = groupBy !== undefined ? groupBy : internalGroupBy;
+  const activeGroupBy =
+    rawActiveGroupBy && !isFieldRestricted(rawActiveGroupBy) ? rawActiveGroupBy : null;
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
 
   const handleGroupByChange = useCallback(
     (nextKey: string | null) => {
+      if (nextKey && isFieldRestricted(nextKey)) return;
       if (groupBy === undefined) {
         setInternalGroupBy(nextKey);
       }
       setCollapsedGroups({});
       onGroupByChange?.(nextKey);
     },
-    [groupBy, onGroupByChange],
+    [groupBy, isFieldRestricted, onGroupByChange],
   );
 
   // Expandable row detail state (controlled or uncontrolled)
@@ -370,21 +532,29 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     }
   }, [onSearch]);
 
+  // Client-side search strictly bounded to authorized FLS columns (never `Object.values(item)`)
   const filteredData = useMemo(() => {
     if (onSearch || !searchTerm) {
       return data || [];
     }
-    const query = searchTerm.toLowerCase();
-    return (data || []).filter((item) =>
-      Object.values(item).some((value) => String(value).toLowerCase().includes(query)),
+    return filterRowsByAuthorizedColumns(
+      data || [],
+      searchTerm,
+      authorizedColumns,
+      isFieldRestricted,
     );
-  }, [data, onSearch, searchTerm]);
+  }, [authorizedColumns, data, isFieldRestricted, onSearch, searchTerm]);
 
-  // Apply persisted column order cleanly before building TanStack column definitions
-  const orderedColumns = useMemo(
-    () => applyColumnOrder(columns, preferences.columnOrder),
-    [columns, preferences.columnOrder],
-  );
+  // Apply persisted column order + persisted logical pinning cleanly before building TanStack columns
+  const orderedColumns = useMemo(() => {
+    const ordered = applyColumnOrder(authorizedColumns, preferences.columnOrder);
+    const pinMap = preferences.columnPinning;
+    if (!pinMap) return ordered;
+    return ordered.map((col) => {
+      if (col.pinnable === false || !Object.hasOwn(pinMap, col.key)) return col;
+      return { ...col, pin: pinMap[col.key] };
+    });
+  }, [authorizedColumns, preferences.columnOrder, preferences.columnPinning]);
 
   const manualResponsiveShowSet = useMemo(
     () => new Set(manualResponsiveShow),
@@ -395,11 +565,13 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   const hasReservedActionsColumn =
     Boolean(customActionRendererProp) ||
     Boolean(
-      actions &&
-      actions.length > 0 &&
+      authorizedRowActions &&
+      authorizedRowActions.length > 0 &&
       (loading ||
         filteredData.length === 0 ||
-        filteredData.some((item) => actions.some((action) => !action.show || action.show(item)))),
+        filteredData.some((item) =>
+          authorizedRowActions.some((action) => !action.show || action.show(item)),
+        )),
     );
   const reservedResponsiveWidthPx =
     (hasSelection ? 44 : 0) +
@@ -451,6 +623,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   );
   const controlledTableSortColumn =
     normalizedControlledSortColumn &&
+    !isFieldRestricted(normalizedControlledSortColumn) &&
     orderedColumns.some((col) => col.key === normalizedControlledSortColumn)
       ? normalizedControlledSortColumn
       : undefined;
@@ -482,6 +655,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     );
   }, []);
 
+  // oxlint-disable-next-line react/incompatible-library
   const table = useReactTable({
     data: filteredData,
     columns: tableColumns,
@@ -520,11 +694,13 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   const hasVisibleActions =
     Boolean(customActionRenderer) ||
     Boolean(
-      actions &&
-      actions.length > 0 &&
+      authorizedRowActions &&
+      authorizedRowActions.length > 0 &&
       (loading ||
         rows.length === 0 ||
-        rows.some((r) => actions.some((action) => !action.show || action.show(r.original)))),
+        rows.some((r) =>
+          authorizedRowActions.some((action) => !action.show || action.show(r.original)),
+        )),
     );
 
   // Compute cumulative sticky offsets for pinned columns, checkbox, expand toggle, and actions
@@ -579,9 +755,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       } else {
         const scrolledFromStart =
           direction === "rtl"
-            ? scrollLeft <= 0
-              ? Math.abs(scrollLeft)
-              : maxScroll - scrollLeft
+            ? computeRtlScrollDistanceFromStart(scrollLeft, maxScroll)
             : scrollLeft;
         setShowStartShadow(scrolledFromStart > 1);
         setShowEndShadow(scrolledFromStart < maxScroll - 1);
@@ -669,8 +843,8 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
 
   const handleToggleColumnVisibility = useCallback(
     (columnId: string, visible: boolean) => {
-      const targetCol = columns.find((c) => c.key === columnId);
-      if (targetCol?.locked) return;
+      const targetCol = authorizedColumns.find((c) => c.key === columnId);
+      if (!targetCol || targetCol.locked) return;
 
       setPersistedVisibility((prev) => ({ ...prev, [columnId]: visible }));
       setManualResponsiveShow((prev) => {
@@ -680,7 +854,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
         return prev.filter((k) => k !== columnId);
       });
     },
-    [columns, setPersistedVisibility],
+    [authorizedColumns, setPersistedVisibility],
   );
 
   const handleReorderColumns = useCallback(
@@ -688,6 +862,15 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       setPersistedColumnOrder(nextOrder);
     },
     [setPersistedColumnOrder],
+  );
+
+  const handleToggleColumnPin = useCallback(
+    (columnId: string, nextPin: DataGridColumnPin) => {
+      const targetCol = authorizedColumns.find((c) => c.key === columnId);
+      if (!targetCol || targetCol.pinnable === false) return;
+      setPersistedColumnPinning((prev) => ({ ...prev, [columnId]: nextPin }));
+    },
+    [authorizedColumns, setPersistedColumnPinning],
   );
 
   const handleResetColumns = useCallback(() => {
@@ -745,7 +928,8 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   const rowVirtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scrollElementRef.current,
-    estimateSize: () => (effectiveDensity === "compact" ? 36 : 48),
+    estimateSize: () =>
+      effectiveDensity === "compact" ? 36 : effectiveDensity === "default" ? 44 : 52,
     overscan: 8,
     enabled: shouldVirtualize,
   });
@@ -758,16 +942,16 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       : 0;
 
   const rawActiveSortColumn = sortColumn !== undefined ? sortColumn : sorting[0]?.id;
-  const resolvedActiveSortColumn = useMemo(
-    () => resolveSortColumnKey(columns, rawActiveSortColumn),
-    [columns, rawActiveSortColumn],
-  );
+  const resolvedActiveSortColumn = useMemo(() => {
+    const resolved = resolveSortColumnKey(authorizedColumns, rawActiveSortColumn);
+    return resolved && !isFieldRestricted(resolved) ? resolved : undefined;
+  }, [authorizedColumns, isFieldRestricted, rawActiveSortColumn]);
   const resolvedActiveSortDirection: "asc" | "desc" | undefined =
     sortColumn !== undefined
-      ? sortColumn
+      ? resolvedActiveSortColumn
         ? (sortDirection ?? "asc")
         : undefined
-      : sorting[0]
+      : sorting[0] && resolvedActiveSortColumn
         ? sorting[0].desc
           ? "desc"
           : "asc"
@@ -775,6 +959,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
 
   const handleSortSelect = useCallback(
     (columnId: string, nextDirection: "asc" | "desc") => {
+      if (isFieldRestricted(columnId)) return;
       if (onSortChange) {
         onSortChange(columnId, nextDirection);
         onSort?.(columnId);
@@ -794,12 +979,13 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
 
       setSorting([{ id: columnId, desc: nextDirection === "desc" }]);
     },
-    [onSortChange, onSort, sortColumn],
+    [isFieldRestricted, onSortChange, onSort, sortColumn],
   );
 
   // Trigger sort with unified support for onSortChange, onSort, and client-side sorting
   const triggerColumnSort = useCallback(
     (columnId: string, toggleHandler?: ((event: unknown) => void) | undefined, event?: unknown) => {
+      if (isFieldRestricted(columnId)) return;
       if (onSortChange) {
         const currentDir =
           resolvedActiveSortColumn === columnId ? resolvedActiveSortDirection : undefined;
@@ -822,7 +1008,14 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
 
       toggleHandler?.(event);
     },
-    [onSortChange, onSort, resolvedActiveSortColumn, resolvedActiveSortDirection, sortColumn],
+    [
+      isFieldRestricted,
+      onSortChange,
+      onSort,
+      resolvedActiveSortColumn,
+      resolvedActiveSortDirection,
+      sortColumn,
+    ],
   );
 
   const navigateRowHref = useCallback(
@@ -857,16 +1050,28 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
 
   const handleToggleAll = useCallback(
     (checked: boolean) => {
+      if (!checked && effectiveSelectAllMatching) {
+        handleSelectAllMatchingChange(false);
+      }
       onSelectAll?.(checked);
       if (onSelectionChange) {
         onSelectionChange(checked ? rowIdsInOrder : []);
       }
     },
-    [onSelectAll, onSelectionChange, rowIdsInOrder],
+    [
+      effectiveSelectAllMatching,
+      handleSelectAllMatchingChange,
+      onSelectAll,
+      onSelectionChange,
+      rowIdsInOrder,
+    ],
   );
 
   const handleToggleOne = useCallback(
     (rowId: string, checked: boolean) => {
+      if (!checked && effectiveSelectAllMatching) {
+        handleSelectAllMatchingChange(false);
+      }
       onSelectItem?.(rowId, checked);
       if (onSelectionChange) {
         const next = checked
@@ -877,7 +1082,13 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
         onSelectionChange(next);
       }
     },
-    [onSelectItem, onSelectionChange, effectiveSelectedIds],
+    [
+      effectiveSelectAllMatching,
+      effectiveSelectedIds,
+      handleSelectAllMatchingChange,
+      onSelectItem,
+      onSelectionChange,
+    ],
   );
 
   const resolvedClearSelection = useMemo(
@@ -891,57 +1102,104 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     [onClearSelection, onSelectionChange],
   );
 
-  const getRowClasses = (isRowSelected: boolean, isClickable: boolean) => {
-    const effectType = settings.hoverEffectType === "none" ? "slide" : settings.hoverEffectType;
-    const intensity =
-      settings.hoverEffectIntensity === "none" ? "medium" : settings.hoverEffectIntensity;
-    return cn(
-      "relative border-b border-nx-line transition-colors duration-nx-micro ease-nx-enter hover:bg-nx-hover motion-reduce:transition-none",
-      "data-[state=selected]:bg-nx-accent-wash",
-      isRowSelected && "bg-nx-accent-wash",
-      isClickable && "cursor-pointer",
-      getTableHoverEffectClasses(effectType, intensity),
-    );
-  };
+  // Query/filter change invalidation for `selectAllMatching` & opt-in `invalidateSelectionOnQueryChange`
+  const derivedSelectionScopeSignature = useMemo(
+    () =>
+      selectionScopeKey ??
+      JSON.stringify({
+        s: onSearch ? (searchValue ?? lastEmittedSearch) : searchTerm,
+        fg: sanitizedFilterGroup ?? null,
+        chips: authorizedFilterChips.map((c) => `${c.id}:${c.valueLabel}`),
+        r: resource ?? "",
+      }),
+    [
+      authorizedFilterChips,
+      lastEmittedSearch,
+      onSearch,
+      resource,
+      sanitizedFilterGroup,
+      searchTerm,
+      searchValue,
+      selectionScopeKey,
+    ],
+  );
 
-  // Empty & placeholder copy
-  const resolvedSearchPlaceholder =
-    searchPlaceholder ?? t("common.search", { defaultValue: "Search..." });
-  const resolvedEmptyTitle =
-    emptyLabel ||
-    t(hasActiveFilters ? "common.noMatchingRecords" : "common.noRecords", {
-      defaultValue: hasActiveFilters ? "No matching records" : "No records found",
+  const prevScopeSignatureRef = useRef(derivedSelectionScopeSignature);
+  useEffect(() => {
+    if (prevScopeSignatureRef.current === derivedSelectionScopeSignature) return;
+    prevScopeSignatureRef.current = derivedSelectionScopeSignature;
+    if (effectiveSelectAllMatching) {
+      handleSelectAllMatchingChange(false);
+    }
+    if (invalidateSelectionOnQueryChange && effectiveSelectedIds.length > 0) {
+      resolvedClearSelection?.();
+    }
+  }, [
+    derivedSelectionScopeSignature,
+    effectiveSelectAllMatching,
+    effectiveSelectedIds.length,
+    handleSelectAllMatchingChange,
+    invalidateSelectionOnQueryChange,
+    resolvedClearSelection,
+  ]);
+
+  // Built-in FLS-safe CSV & TSV Clipboard Export
+  const handleBuiltInCsvExport = useCallback(() => {
+    const sourceRows = rows.map((r) => r.original);
+    const { csvBlob } = buildAuthorizedDataGridExport({
+      rows: sourceRows,
+      columns: orderedColumns,
+      isRestricted: isFieldRestricted,
+      effectiveVisibility,
+      includeHiddenColumns: false,
+      selectedIds: effectiveSelectedIds,
+      selectAllMatching: effectiveSelectAllMatching,
+      excludedIds,
     });
+    const baseName = (exportFilename || tableId || resource || "records")
+      .replace(/[^a-zA-Z0-9._-]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    downloadBlobFile(csvBlob, `${baseName || "records"}-export.csv`);
+  }, [
+    effectiveSelectAllMatching,
+    effectiveSelectedIds,
+    effectiveVisibility,
+    excludedIds,
+    exportFilename,
+    isFieldRestricted,
+    orderedColumns,
+    resource,
+    rows,
+    tableId,
+  ]);
 
-  const resolvedEmptyNode = emptyState ||
-    (typeof emptyMessage === "string" ? (
-      <EmptyState bare icon={Inbox} title={emptyMessage} />
-    ) : (
-      emptyMessage
-    )) || (
-      <EmptyState
-        bare
-        variant={hasActiveFilters ? "filtered" : "empty"}
-        icon={hasActiveFilters ? undefined : Inbox}
-        title={resolvedEmptyTitle}
-        description={
-          hasActiveFilters
-            ? t("common.noMatchingRecordsDescription", {
-                defaultValue: "Try adjusting or clearing your active filters.",
-              })
-            : t("common.noRecordsDescription", {
-                defaultValue: "No records to display at this time.",
-              })
-        }
-        action={
-          hasActiveFilters && onClearFilters ? (
-            <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
-              {t("common.clearFilters", { defaultValue: "Clear filters" })}
-            </Button>
-          ) : undefined
-        }
-      />
-    );
+  const handleBuiltInClipboardCopy = useCallback(() => {
+    const clipboard = typeof navigator !== "undefined" ? navigator.clipboard : undefined;
+    if (!clipboard || typeof clipboard.writeText !== "function") return;
+    const sourceRows = rows.map((r) => r.original);
+    const { tsvText } = buildAuthorizedDataGridExport({
+      rows: sourceRows,
+      columns: orderedColumns,
+      isRestricted: isFieldRestricted,
+      effectiveVisibility,
+      includeHiddenColumns: false,
+      selectedIds: effectiveSelectedIds,
+      selectAllMatching: effectiveSelectAllMatching,
+      excludedIds,
+    });
+    void clipboard.writeText(tsvText);
+  }, [
+    effectiveSelectAllMatching,
+    effectiveSelectedIds,
+    effectiveVisibility,
+    excludedIds,
+    isFieldRestricted,
+    orderedColumns,
+    rows,
+  ]);
+
+  const resolvedExportHandler = onExport ?? (enableCsvExport ? handleBuiltInCsvExport : undefined);
+  const resolvedClipboardHandler = enableClipboardCopy ? handleBuiltInClipboardCopy : undefined;
 
   // Normalize pagination (supports pagination object or flat props)
   const rawPagination: TanStackCrudTablePagination | undefined = hidePagination
@@ -962,11 +1220,214 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
           }
         : undefined));
 
+  const resolvedTotalMatchingCount = (() => {
+    if (rawPagination) {
+      if (Number.isFinite(rawPagination.itemsCount)) {
+        return Math.max(0, rawPagination.itemsCount!);
+      }
+      if (Number.isFinite(rawPagination.totalCount)) {
+        return Math.max(0, rawPagination.totalCount!);
+      }
+    }
+    if (typeof totalCount === "number" && Number.isFinite(totalCount)) {
+      return Math.max(0, totalCount);
+    }
+    return filteredData.length;
+  })();
+
+  // Saved Views save/apply/delete handlers (strictly query/layout only, zero DEC-01 presentation modes)
+  const handleSaveNewView = useCallback(
+    (viewName: string) => {
+      const payload: Omit<DataGridSavedViewSnapshot, "id" | "createdAt"> = {
+        schemaVersion: 1,
+        name: viewName,
+        ...(searchTerm ? { searchQuery: searchTerm } : {}),
+        ...(sanitizedFilterGroup && sanitizedFilterGroup.rules.length > 0
+          ? { filterGroup: sanitizedFilterGroup }
+          : {}),
+        ...(resolvedActiveSortColumn
+          ? {
+              sortColumn: resolvedActiveSortColumn,
+              sortDirection: resolvedActiveSortDirection ?? "asc",
+            }
+          : {}),
+        ...(activeGroupBy !== null ? { groupBy: activeGroupBy } : {}),
+        columnVisibility: preferences.columnVisibility,
+        columnOrder: preferences.columnOrder,
+        columnSizing: effectiveColumnWidths,
+        ...(preferences.columnPinning ? { columnPinning: preferences.columnPinning } : {}),
+        density: effectiveDensity,
+        ...(rawPagination?.pageSize ? { pageSize: rawPagination.pageSize } : {}),
+      };
+      if (onSaveCurrentView) {
+        onSaveCurrentView(payload);
+        return;
+      }
+      savedViewsStore.saveView(payload);
+    },
+    [
+      activeGroupBy,
+      effectiveColumnWidths,
+      effectiveDensity,
+      onSaveCurrentView,
+      preferences.columnOrder,
+      preferences.columnPinning,
+      preferences.columnVisibility,
+      rawPagination?.pageSize,
+      resolvedActiveSortColumn,
+      resolvedActiveSortDirection,
+      sanitizedFilterGroup,
+      savedViewsStore,
+      searchTerm,
+    ],
+  );
+
+  const handleApplySavedView = useCallback(
+    (view: DataGridSavedViewSnapshot) => {
+      savedViewsStore.setActiveViewId(view.id);
+      if (view.columnVisibility) {
+        setPersistedVisibility(view.columnVisibility);
+      }
+      if (view.columnOrder) {
+        setPersistedColumnOrder(view.columnOrder);
+      }
+      if (view.columnPinning) {
+        setPersistedColumnPinning(view.columnPinning);
+      } else {
+        setPersistedColumnPinning({});
+      }
+      if (view.columnSizing) {
+        setPersistedColumnSizing(view.columnSizing);
+        onColumnWidthsChange?.(view.columnSizing);
+      }
+      if (view.density) {
+        handleDensityChange(view.density);
+      }
+      if (view.groupBy !== undefined) {
+        handleGroupByChange(view.groupBy);
+      }
+      if (view.sortColumn && !isFieldRestricted(view.sortColumn)) {
+        handleSortSelect(view.sortColumn, view.sortDirection ?? "asc");
+      }
+      if (view.searchQuery !== undefined) {
+        setSearchTerm(view.searchQuery);
+        if (onSearch) {
+          setLastEmittedSearch(view.searchQuery);
+          onSearch(view.searchQuery);
+        }
+      }
+      if (view.filterGroup && onApplyFilterGroup) {
+        onApplyFilterGroup(sanitizeFilterGroupForFls(view.filterGroup, null, isFieldRestricted));
+      }
+      if (view.pageSize) {
+        const sizeHandler = rawPagination?.onPageSizeChange ?? onPageSizeChange;
+        sizeHandler?.(view.pageSize);
+      }
+      if (view.viewMode) {
+        onViewModeChange?.(view.viewMode);
+      }
+      onApplySavedView?.(view);
+    },
+    [
+      handleDensityChange,
+      handleGroupByChange,
+      handleSortSelect,
+      isFieldRestricted,
+      onApplyFilterGroup,
+      onApplySavedView,
+      onColumnWidthsChange,
+      onPageSizeChange,
+      onSearch,
+      onViewModeChange,
+      rawPagination?.onPageSizeChange,
+      savedViewsStore,
+      setPersistedColumnOrder,
+      setPersistedColumnPinning,
+      setPersistedColumnSizing,
+      setPersistedVisibility,
+    ],
+  );
+
+  const handleDeleteSavedView = useCallback(
+    (viewId: string) => {
+      if (onDeleteSavedView) {
+        onDeleteSavedView(viewId);
+        return;
+      }
+      savedViewsStore.deleteView(viewId);
+    },
+    [onDeleteSavedView, savedViewsStore],
+  );
+
+  const getRowClasses = (isRowSelected: boolean, isClickable: boolean) => {
+    const effectType = settings.hoverEffectType === "none" ? "slide" : settings.hoverEffectType;
+    const intensity =
+      settings.hoverEffectIntensity === "none" ? "medium" : settings.hoverEffectIntensity;
+    return cn(
+      "relative border-b border-nx-line transition-colors duration-nx-micro ease-nx-enter hover:bg-nx-hover motion-reduce:transition-none",
+      "data-[state=selected]:bg-nx-accent-wash",
+      isRowSelected && "bg-nx-accent-wash",
+      isClickable && "cursor-pointer",
+      getTableHoverEffectClasses(effectType, intensity),
+    );
+  };
+
+  // Empty & placeholder copy
+  const effectiveHasActiveFilters =
+    hasActiveFilters ||
+    Boolean(searchTerm.trim()) ||
+    authorizedFilterChips.length > 0 ||
+    Boolean(sanitizedFilterGroup && sanitizedFilterGroup.rules.length > 0);
+  const resolvedSearchPlaceholder =
+    searchPlaceholder ?? t("common.search", { defaultValue: "Search..." });
+  const resolvedEmptyTitle =
+    emptyLabel ||
+    t(effectiveHasActiveFilters ? "common.noMatchingRecords" : "common.noRecords", {
+      defaultValue: effectiveHasActiveFilters ? "No matching records" : "No records found",
+    });
+
+  const resolvedClearEmptyFilters =
+    onClearFilters ??
+    onClearAllFilters ??
+    (sanitizedFilterGroup && sanitizedFilterGroup.rules.length > 0 && onApplyFilterGroup
+      ? () => onApplyFilterGroup({ logic: "AND", rules: [] })
+      : undefined);
+
+  const resolvedEmptyNode = emptyState ||
+    (typeof emptyMessage === "string" ? (
+      <EmptyState bare icon={Inbox} title={emptyMessage} />
+    ) : (
+      emptyMessage
+    )) || (
+      <EmptyState
+        bare
+        variant={effectiveHasActiveFilters ? "filtered" : "empty"}
+        icon={effectiveHasActiveFilters ? undefined : Inbox}
+        title={resolvedEmptyTitle}
+        description={
+          effectiveHasActiveFilters
+            ? t("common.noMatchingRecordsDescription", {
+                defaultValue: "Try adjusting or clearing your active filters.",
+              })
+            : t("common.noRecordsDescription", {
+                defaultValue: "No records to display at this time.",
+              })
+        }
+        action={
+          effectiveHasActiveFilters && resolvedClearEmptyFilters ? (
+            <Button type="button" variant="outline" size="sm" onClick={resolvedClearEmptyFilters}>
+              {t("common.clearFilters", { defaultValue: "Clear filters" })}
+            </Button>
+          ) : undefined
+        }
+      />
+    );
+
   const renderRowActionControl = (rowItem: TItem) => {
     if (customActionRenderer) {
       return customActionRenderer(rowItem);
     }
-    const visibleRowActions = actions?.filter((a) => !a.show || a.show(rowItem)) ?? [];
+    const visibleRowActions = authorizedRowActions?.filter((a) => !a.show || a.show(rowItem)) ?? [];
     if (visibleRowActions.length === 0) return null;
 
     return (
@@ -975,7 +1436,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
           <Button
             type="button"
             variant="ghost"
-            className="h-8 w-8 p-0"
+            className={cn("h-8 w-8 p-0", styles.touchTarget)}
             aria-label={t("table.actions", { defaultValue: "Actions" })}
           >
             <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
@@ -1011,7 +1472,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
               )}
             >
               {action.loading ? (
-                <LoadingSpinner size="inline" className="me-2" />
+                <Skeleton shape="circle" className="me-2 size-3.5 shrink-0" />
               ) : (
                 action.icon && (
                   <span className="me-2" aria-hidden="true">
@@ -1038,14 +1499,19 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     showColumnToggle ||
     enableDensityToggle ||
     showGroupMenu ||
+    enableSavedViews ||
+    enableFocusMode ||
+    Boolean(authorizedFilterFields.length > 0 && onApplyFilterGroup) ||
+    authorizedFilterChips.length > 0 ||
     Boolean(toolbarFilters) ||
     Boolean(toolbarLeading) ||
     Boolean(toolbarTrailing) ||
     Boolean(toolbarAppliedFilters) ||
-    Boolean(onExport) ||
+    Boolean(resolvedExportHandler) ||
+    Boolean(resolvedClipboardHandler) ||
     Boolean(onRefresh) ||
     Boolean(onOpenSavedViews) ||
-    (effectiveSelectedIds.length > 0 &&
+    ((effectiveSelectedIds.length > 0 || effectiveSelectAllMatching) &&
       (Boolean(bulkActions && bulkActions.length > 0) || Boolean(resolvedClearSelection)));
   const shouldRenderToolbar = !hideToolbar && hasToolbarItems;
 
@@ -1053,8 +1519,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   const isNarrowContainer =
     enableResponsiveColumns && containerWidth > 0 && containerWidth < WORKBENCH_BREAKPOINT_MEDIUM;
 
-  // Derive mobile card slots from full orderedColumns (respecting user prefs & hideOnMobile,
-  // BEFORE desktop container-width responsive hiding removes secondary columns like Close date).
+  // Derive mobile card slots from FLS-authorized orderedColumns (respecting user prefs & hideOnMobile)
   const mobileColumns = useMemo(
     () =>
       orderedColumns.filter((col) => {
@@ -1074,10 +1539,28 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     (hasExpandableRows ? 1 : 0) +
     (hasVisibleActions ? 1 : 0);
 
-  const headDensityClass = effectiveDensity === "compact" ? "h-9 px-3" : "h-11 px-4";
-  const headCheckDensityClass = effectiveDensity === "compact" ? "h-9" : "h-11";
-  const cellDensityClass = effectiveDensity === "compact" ? "py-2 px-3" : "py-3 px-4";
-  const cellCheckDensityClass = effectiveDensity === "compact" ? "py-2" : "py-3";
+  // 3-step density geometry (`compact | default | comfortable`)
+  const headDensityClass =
+    effectiveDensity === "compact"
+      ? "h-9 px-3"
+      : effectiveDensity === "default"
+        ? "h-10 px-3.5"
+        : "h-11 px-4";
+  const headCheckDensityClass =
+    effectiveDensity === "compact" ? "h-9" : effectiveDensity === "default" ? "h-10" : "h-11";
+  const cellDensityClass =
+    effectiveDensity === "compact"
+      ? "py-2 px-3"
+      : effectiveDensity === "default"
+        ? "py-2.5 px-3.5"
+        : "py-3 px-4";
+  const cellCheckDensityClass =
+    effectiveDensity === "compact" ? "py-2" : effectiveDensity === "default" ? "py-2.5" : "py-3";
+
+  const activePageNumber =
+    rawPagination?.currentPage ?? rawPagination?.page ?? currentPage ?? page ?? 1;
+  const activePageSizeNumber = rawPagination?.pageSize ?? pageSize ?? 10;
+  const pageRowOffset = Math.max(0, (activePageNumber - 1) * activePageSizeNumber);
 
   const rowGroups = useMemo(() => {
     if (!activeGroupBy || loading || rows.length === 0) return null;
@@ -1088,10 +1571,42 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     );
   }, [activeGroupBy, loading, rows, t]);
 
+  // Container-scoped keyboard shortcut (`/` or layout-invariant `Ctrl/Cmd+K`) to focus quick search
+  useEffect(() => {
+    const rootEl = rootContainerRef.current;
+    if (!rootEl || !showSearchBar) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isTypingEventTarget(e.target)) return;
+      if (
+        typeof document !== "undefined" &&
+        document.querySelector('[role="dialog"][data-state="open"]')
+      ) {
+        return;
+      }
+
+      const isPlainSlash = e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey;
+      const isScopedCmdK = embedded && isCommandSearchShortcut(e);
+
+      if (isPlainSlash || isScopedCmdK) {
+        e.preventDefault();
+        e.stopPropagation();
+        effectiveSearchInputRef.current?.focus();
+      }
+    };
+
+    rootEl.addEventListener("keydown", onKeyDown);
+    return () => rootEl.removeEventListener("keydown", onKeyDown);
+  }, [effectiveSearchInputRef, embedded, showSearchBar]);
+
   const renderDataRow = (row: Row<TItem>) => {
     const rowItem = row.original;
     const rowId = String(rowItem.id ?? row.id);
-    const isCheckboxSelected = hasSelection && effectiveSelectedIds.includes(rowId);
+    const isCheckboxSelected =
+      hasSelection &&
+      (effectiveSelectAllMatching
+        ? !excludedIds.includes(rowId)
+        : effectiveSelectedIds.includes(rowId));
     const isRowSelected =
       isCheckboxSelected || (selectedRowId != null && rowId === String(selectedRowId));
     const canExpand = hasExpandableRows && (!isRowExpandable || isRowExpandable(rowItem));
@@ -1113,6 +1628,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     };
 
     const visibleCells = row.getVisibleCells();
+    let colIndexCursor = 1;
 
     const activateRow = (openInNewTab: boolean) => {
       if (openInNewTab && safeHref) {
@@ -1133,6 +1649,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
         <TableRow
           selected={isRowSelected}
           clickable={isRowClickable}
+          aria-rowindex={pageRowOffset + row.index + 2}
           data-row-href={safeHref ?? undefined}
           onClick={
             isRowClickable
@@ -1169,6 +1686,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
         >
           {hasSelection && (
             <TableCell
+              aria-colindex={colIndexCursor++}
               style={
                 pinLayout.selectionStartOffset !== undefined
                   ? { insetInlineStart: `${pinLayout.selectionStartOffset}px` }
@@ -1182,19 +1700,22 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                   "sticky start-0 z-raised border-e border-nx-line bg-nx-surface",
               )}
             >
-              <Checkbox
-                checked={isCheckboxSelected}
-                onCheckedChange={(checked) => handleToggleOne(rowId, Boolean(checked))}
-                aria-label={t("table.selectRow", {
-                  id: getItemDisplayName?.(rowItem) || rowId,
-                  defaultValue: `Select row ${getItemDisplayName?.(rowItem) || rowId}`,
-                })}
-              />
+              <span className={styles.touchCheckboxWrap}>
+                <Checkbox
+                  checked={isCheckboxSelected}
+                  onCheckedChange={(checked) => handleToggleOne(rowId, Boolean(checked))}
+                  aria-label={t("table.selectRow", {
+                    id: getItemDisplayName?.(rowItem) || rowId,
+                    defaultValue: `Select row ${getItemDisplayName?.(rowItem) || rowId}`,
+                  })}
+                />
+              </span>
             </TableCell>
           )}
 
           {hasExpandableRows && (
             <TableCell
+              aria-colindex={colIndexCursor++}
               style={
                 pinLayout.expandStartOffset !== undefined
                   ? { insetInlineStart: `${pinLayout.expandStartOffset}px` }
@@ -1218,7 +1739,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                     defaultValue: isExpanded ? "Collapse" : "Expand",
                   })}
                   onClick={() => toggleExpandedRow(rowId)}
-                  className="h-7 w-7 p-0 text-nx-ink-3 hover:text-nx-ink"
+                  className={cn("h-7 w-7 p-0 text-nx-ink-3 hover:text-nx-ink", styles.touchTarget)}
                 >
                   {isExpanded ? (
                     <ChevronDown className="h-4 w-4" aria-hidden="true" />
@@ -1233,6 +1754,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
           )}
 
           {visibleCells.map((cell) => {
+            const cellColIdx = colIndexCursor++;
             const meta = (cell.column.columnDef.meta ?? {}) as {
               columnConfig?: DataGridColumn<TItem>;
             };
@@ -1267,6 +1789,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
             return (
               <TableCell
                 key={cell.id}
+                aria-colindex={cellColIdx}
                 variant={isNumeric ? "numeric" : "default"}
                 style={Object.keys(cellStyle).length > 0 ? cellStyle : undefined}
                 className={cn(
@@ -1288,6 +1811,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
 
           {hasVisibleActions && (
             <TableCell
+              aria-colindex={colIndexCursor++}
               style={
                 stickyActions
                   ? { insetInlineEnd: `${pinLayout.actionsEndOffset ?? 0}px` }
@@ -1324,16 +1848,26 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     );
   };
 
+  const liveAnnouncement = loading
+    ? t("common.loading", { defaultValue: "Loading..." })
+    : refreshing
+      ? t("common.refreshing", { defaultValue: "Refreshing..." })
+      : "";
+
   return (
     <div
+      ref={rootContainerRef}
       dir={direction}
       data-table-style={tableStyle}
       data-density={effectiveDensity}
-      role={loading ? "status" : undefined}
-      aria-busy={loading || undefined}
-      aria-label={loading ? t("common.loading", { defaultValue: "Loading" }) : undefined}
+      data-focus-mode={effectiveFocusMode ? "true" : undefined}
+      data-embedded={embedded ? "true" : undefined}
+      aria-busy={!embeddedInLoadingRegion && (loading || refreshing) ? true : undefined}
       className={cn("flex w-full min-w-0 flex-col gap-3", className)}
     >
+      {/* Single-ARIA-owner live announcement (`F-A11Y-006`) when not hosted inside an outer LoadingRegion */}
+      {!embeddedInLoadingRegion && <output className="sr-only">{liveAnnouncement}</output>}
+
       {/* Optional Inline Error Banner */}
       {error && (
         <Alert variant="destructive" className="flex flex-wrap items-center justify-between gap-3">
@@ -1356,7 +1890,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
         </Alert>
       )}
 
-      {/* Single Flush Surface Card enclosing Toolbar + Table/MobileList + Fused Footer */}
+      {/* Single Flush Surface Card enclosing Toolbar + Refresh Hairline + Table/MobileList + Fused Footer */}
       <div
         data-scripe-grid-surface=""
         data-density={effectiveDensity}
@@ -1369,15 +1903,24 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
             searchTerm={searchTerm}
             onSearchChange={handleSearchInputChange}
             onClearSearch={handleClearSearch}
-            searchInputRef={searchInputRef}
+            searchInputRef={effectiveSearchInputRef}
             searchPlaceholder={resolvedSearchPlaceholder}
             toolbarFilters={toolbarFilters}
             toolbarActiveFilterCount={toolbarActiveFilterCount}
             toolbarAppliedFilters={toolbarAppliedFilters}
+            activeFilterChips={authorizedFilterChips}
+            onRemoveFilterChip={onRemoveFilterChip}
+            onClearAllFilters={onClearAllFilters}
+            filterFields={authorizedFilterFields}
+            filterGroup={sanitizedFilterGroup}
+            onApplyFilterGroup={onApplyFilterGroup}
             toolbarLeading={toolbarLeading}
             toolbarTrailing={toolbarTrailing}
             orderedColumns={orderedColumns}
             effectiveVisibility={effectiveVisibility}
+            effectivePinning={preferences.columnPinning}
+            columnsPanelDraftMode={columnsPanelDraftMode}
+            onApplyColumnDraft={applyColumnDraft}
             sortableColumns={sortableColumns}
             activeSortColumn={resolvedActiveSortColumn}
             activeSortDirection={resolvedActiveSortDirection}
@@ -1389,16 +1932,44 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
             showColumnToggle={showColumnToggle}
             onToggleColumnVisibility={handleToggleColumnVisibility}
             onReorderColumns={handleReorderColumns}
+            onToggleColumnPin={handleToggleColumnPin}
             onResetColumns={handleResetColumns}
             enableDensityToggle={enableDensityToggle}
             density={effectiveDensity}
             onDensityChange={handleDensityChange}
             selectedIds={effectiveSelectedIds}
+            currentPageRowCount={rowIdsInOrder.length}
+            allPageSelected={allSelected}
+            totalMatchingCount={resolvedTotalMatchingCount}
+            enableSelectAllMatching={enableSelectAllMatching}
+            selectAllMatching={effectiveSelectAllMatching}
+            excludedIds={excludedIds}
+            onSelectAllMatchingChange={handleSelectAllMatchingChange}
             bulkActions={bulkActions}
+            onBulkActionExecute={onBulkActionExecute}
             onClearSelection={resolvedClearSelection}
-            onExport={onExport}
+            enableSavedViews={enableSavedViews}
+            savedViews={effectiveSavedViews}
+            activeSavedViewId={effectiveActiveSavedViewId}
+            onApplySavedView={handleApplySavedView}
+            onSaveNewView={handleSaveNewView}
+            onDeleteSavedView={handleDeleteSavedView}
+            enableFocusMode={enableFocusMode}
+            focusMode={effectiveFocusMode}
+            onFocusModeChange={handleFocusModeChange}
+            onExport={resolvedExportHandler}
+            onCopyToClipboard={resolvedClipboardHandler}
             onRefresh={onRefresh}
             onOpenSavedViews={onOpenSavedViews}
+          />
+        )}
+
+        {/* Non-blocking 2px background refresh hairline when standalone (outer QueryUiStateFrame owns it when embeddedInLoadingRegion) */}
+        {refreshing && !loading && !embeddedInLoadingRegion && (
+          <div
+            aria-hidden="true"
+            data-testid="datagrid-refresh-hairline"
+            className={styles.refreshHairline}
           />
         )}
 
@@ -1408,14 +1979,18 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
           mobileColumns={mobileColumns}
           loading={loading}
           hasSelection={hasSelection}
-          effectiveSelectedIds={effectiveSelectedIds}
+          effectiveSelectedIds={
+            effectiveSelectAllMatching
+              ? rowIdsInOrder.filter((id) => !excludedIds.includes(id))
+              : effectiveSelectedIds
+          }
           selectedRowId={selectedRowId}
           onToggleOne={handleToggleOne}
           onRowClick={onRowClick}
           getRowHref={getRowHref}
           getItemDisplayName={getItemDisplayName}
           onNavigateRow={navigateRowHref}
-          actions={actions}
+          actions={authorizedRowActions}
           hasCustomActionRenderer={Boolean(customActionRenderer)}
           renderRowActionControl={renderRowActionControl}
           renderMobileCard={renderMobileCard}
@@ -1460,247 +2035,271 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
               />
             )}
 
-            <Table dir={direction} className="relative">
+            <Table
+              dir={direction}
+              aria-colcount={totalColSpan}
+              aria-rowcount={resolvedTotalMatchingCount + 1}
+              className="relative"
+            >
               <TableHeader
                 sticky
                 className="sticky top-0 z-10 border-b border-nx-line bg-nx-surface [&_th]:bg-nx-surface"
               >
-                {table.getHeaderGroups().map((headerGroup) => (
-                  <TableRow
-                    key={headerGroup.id}
-                    className="border-b border-nx-line bg-nx-surface hover:bg-nx-surface"
-                  >
-                    {hasSelection && (
-                      <TableHead
-                        style={
-                          pinLayout.selectionStartOffset !== undefined
-                            ? { insetInlineStart: `${pinLayout.selectionStartOffset}px` }
-                            : undefined
-                        }
-                        className={cn(
-                          "w-12 text-center text-[13px] font-medium text-nx-ink-2",
-                          headCheckDensityClass,
-                          pinLayout.selectionStartOffset !== undefined &&
-                            "sticky start-0 z-20 border-e border-nx-line bg-nx-surface",
-                        )}
-                      >
-                        <Checkbox
-                          checked={allSelected ? true : someSelected ? "indeterminate" : false}
-                          onCheckedChange={(checked) => handleToggleAll(Boolean(checked))}
-                          aria-label={t("table.selectAll", {
-                            defaultValue: "Select all rows",
-                          })}
-                        />
-                      </TableHead>
-                    )}
-
-                    {hasExpandableRows && (
-                      <TableHead
-                        style={
-                          pinLayout.expandStartOffset !== undefined
-                            ? { insetInlineStart: `${pinLayout.expandStartOffset}px` }
-                            : undefined
-                        }
-                        className={cn(
-                          "w-10 text-center text-[13px] font-medium text-nx-ink-2",
-                          headDensityClass,
-                          pinLayout.expandStartOffset !== undefined &&
-                            "sticky z-20 border-e border-nx-line bg-nx-surface",
-                        )}
-                      >
-                        <span className="sr-only">
-                          {t("common.details", { defaultValue: "Details" })}
-                        </span>
-                      </TableHead>
-                    )}
-
-                    {headerGroup.headers.map((header) => {
-                      const canSort = header.column.getCanSort();
-                      const isSorted =
-                        sortColumn !== undefined
-                          ? resolvedActiveSortColumn === header.column.id
-                            ? (resolvedActiveSortDirection ?? "asc")
-                            : false
-                          : header.column.getIsSorted();
-                      const meta = (header.column.columnDef.meta ?? {}) as {
-                        columnConfig?: DataGridColumn<TItem>;
-                      };
-                      const colCfg = meta.columnConfig;
-                      const isNumeric = Boolean(colCfg?.numeric);
-                      const effectiveAlign: DataGridColumnAlign =
-                        colCfg?.align ?? (isNumeric ? "end" : "start");
-                      const isResizable =
-                        enableColumnResizing && Boolean(colCfg) && colCfg?.resizable !== false;
-                      const resizedPx = colCfg ? effectiveColumnWidths[colCfg.key] : undefined;
-                      const pinEntry = colCfg ? pinLayout.columnOffsets[colCfg.key] : undefined;
-                      const isConstrainedPrimaryHead =
-                        isNarrowContainer &&
-                        Boolean(colCfg && (colCfg.locked || colCfg.key === primaryColumnKey));
-                      const effectiveHeadMinWidth =
-                        colCfg?.minWidth && !resizedPx
-                          ? isConstrainedPrimaryHead
-                            ? Math.min(colCfg.minWidth, NARROW_PRIMARY_COL_MAX_MIN_WIDTH_PX)
-                            : colCfg.minWidth
-                          : undefined;
-
-                      const ariaSortValue = canSort
-                        ? isSorted === "asc"
-                          ? "ascending"
-                          : isSorted === "desc"
-                            ? "descending"
-                            : "none"
-                        : undefined;
-                      const toggleHandler = header.column.getToggleSortingHandler();
-
-                      const headerStyle: React.CSSProperties = {
-                        ...(resizedPx
-                          ? { width: `${resizedPx}px`, minWidth: `${resizedPx}px` }
-                          : colCfg?.width
-                            ? { width: colCfg.width, minWidth: colCfg.width }
-                            : {}),
-                        ...(effectiveHeadMinWidth
-                          ? { minWidth: `${effectiveHeadMinWidth}px` }
-                          : {}),
-                        ...(colCfg?.maxWidth ? { maxWidth: `${colCfg.maxWidth}px` } : {}),
-                        ...getPinnedCellStyle(pinEntry),
-                      };
-
-                      const currentWidthValue =
-                        resizedPx ??
-                        (colCfg ? measuredWidths[colCfg.key] : undefined) ??
-                        parseCssWidthPx(colCfg?.width) ??
-                        effectiveHeadMinWidth ??
-                        colCfg?.minWidth ??
-                        160;
-                      const minW =
-                        effectiveHeadMinWidth ?? colCfg?.minWidth ?? DEFAULT_MIN_COLUMN_WIDTH;
-                      const maxW = Math.max(minW, colCfg?.maxWidth ?? DEFAULT_MAX_COLUMN_WIDTH);
-
-                      return (
+                {table.getHeaderGroups().map((headerGroup) => {
+                  let headColIdx = 1;
+                  return (
+                    <TableRow
+                      key={headerGroup.id}
+                      aria-rowindex={1}
+                      className="border-b border-nx-line bg-nx-surface hover:bg-nx-surface"
+                    >
+                      {hasSelection && (
                         <TableHead
-                          key={header.id}
-                          ref={(el) => {
-                            if (colCfg) headerCellRefs.current[colCfg.key] = el;
-                          }}
-                          variant={isNumeric ? "numeric" : "default"}
-                          sortable={canSort}
-                          sortDirection={isSorted || null}
-                          aria-sort={ariaSortValue}
-                          tabIndex={canSort ? 0 : undefined}
-                          style={Object.keys(headerStyle).length > 0 ? headerStyle : undefined}
-                          onClick={
-                            canSort
-                              ? (e) => triggerColumnSort(header.column.id, toggleHandler, e)
-                              : undefined
-                          }
-                          onKeyDown={
-                            canSort
-                              ? (e) => {
-                                  if (e.key === "Enter" || e.key === " ") {
-                                    e.preventDefault();
-                                    triggerColumnSort(header.column.id, toggleHandler, e);
-                                  }
-                                }
+                          aria-colindex={headColIdx++}
+                          style={
+                            pinLayout.selectionStartOffset !== undefined
+                              ? { insetInlineStart: `${pinLayout.selectionStartOffset}px` }
                               : undefined
                           }
                           className={cn(
-                            "relative whitespace-nowrap text-[13px] font-medium text-nx-ink-2",
-                            headDensityClass,
-                            resolveAlignClass(effectiveAlign),
-                            canSort &&
-                              "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-nx-accent",
-                            colCfg?.className,
-                            getPinnedCellClasses(pinEntry, true),
+                            "w-12 text-center text-[13px] font-medium text-nx-ink-2",
+                            headCheckDensityClass,
+                            pinLayout.selectionStartOffset !== undefined &&
+                              "sticky start-0 z-20 border-e border-nx-line bg-nx-surface",
                           )}
                         >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-
-                          {isResizable && colCfg && (
-                            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
-                            <div
-                              role="separator"
-                              aria-orientation="vertical"
-                              aria-label={t("crud.table.resizeColumn", {
-                                column: colCfg.label,
-                                defaultValue: `Resize ${colCfg.label}`,
+                          <span className={styles.touchCheckboxWrap}>
+                            <Checkbox
+                              checked={
+                                effectiveSelectAllMatching && excludedIds.length === 0
+                                  ? true
+                                  : allSelected
+                                    ? true
+                                    : someSelected || effectiveSelectAllMatching
+                                      ? "indeterminate"
+                                      : false
+                              }
+                              onCheckedChange={(checked) => handleToggleAll(Boolean(checked))}
+                              aria-label={t("table.selectAll", {
+                                defaultValue: "Select all rows",
                               })}
-                              aria-valuenow={currentWidthValue}
-                              aria-valuemin={minW}
-                              aria-valuemax={maxW}
-                              tabIndex={0}
-                              data-testid={`resize-handle-${colCfg.key}`}
-                              onClick={(e) => e.stopPropagation()}
-                              onPointerDown={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                startColumnResize(
-                                  colCfg,
-                                  e.clientX,
-                                  headerCellRefs.current[colCfg.key],
-                                );
-                              }}
-                              onDoubleClick={(e) => {
-                                e.stopPropagation();
-                                resetSingleColumnWidth(colCfg.key);
-                              }}
-                              onKeyDown={(e) => {
-                                const step = e.shiftKey ? 32 : 16;
-                                if (e.key === "ArrowRight") {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  const delta = direction === "rtl" ? -step : step;
-                                  applyColumnWidth(colCfg, currentWidthValue + delta);
-                                } else if (e.key === "ArrowLeft") {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  const delta = direction === "rtl" ? step : -step;
-                                  applyColumnWidth(colCfg, currentWidthValue + delta);
-                                } else if (e.key === "Home") {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  applyColumnWidth(colCfg, minW);
-                                } else if (e.key === "End") {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  applyColumnWidth(colCfg, maxW);
-                                }
-                              }}
-                              className="group/resizer absolute inset-y-1 end-0 z-10 flex w-2 cursor-col-resize touch-none select-none items-center justify-center focus-visible:bg-nx-accent-wash focus-visible:outline-none"
-                            >
-                              <span
-                                aria-hidden="true"
-                                className="h-4 w-0.5 rounded-full bg-transparent transition-colors duration-nx-micro group-hover/resizer:bg-nx-accent group-focus-visible/resizer:bg-nx-accent"
-                              />
-                            </div>
-                          )}
+                            />
+                          </span>
                         </TableHead>
-                      );
-                    })}
+                      )}
 
-                    {hasVisibleActions && (
-                      <TableHead
-                        style={
-                          stickyActions
-                            ? { insetInlineEnd: `${pinLayout.actionsEndOffset ?? 0}px` }
-                            : undefined
-                        }
-                        className={cn(
-                          "whitespace-nowrap text-end text-[13px] font-medium text-nx-ink-2",
-                          headDensityClass,
-                          customActionRenderer ? "w-auto" : "w-16",
-                          stickyActions &&
-                            getStickyActionsClasses({
-                              isHeader: true,
-                              hasRightPinned: pinLayout.hasRightPinned,
-                              hasHorizontalOverflow,
-                            }),
-                        )}
-                      >
-                        {t("table.actions", { defaultValue: "Actions" })}
-                      </TableHead>
-                    )}
-                  </TableRow>
-                ))}
+                      {hasExpandableRows && (
+                        <TableHead
+                          aria-colindex={headColIdx++}
+                          style={
+                            pinLayout.expandStartOffset !== undefined
+                              ? { insetInlineStart: `${pinLayout.expandStartOffset}px` }
+                              : undefined
+                          }
+                          className={cn(
+                            "w-10 text-center text-[13px] font-medium text-nx-ink-2",
+                            headDensityClass,
+                            pinLayout.expandStartOffset !== undefined &&
+                              "sticky z-20 border-e border-nx-line bg-nx-surface",
+                          )}
+                        >
+                          <span className="sr-only">
+                            {t("common.details", { defaultValue: "Details" })}
+                          </span>
+                        </TableHead>
+                      )}
+
+                      {headerGroup.headers.map((header) => {
+                        const thisHeadColIdx = headColIdx++;
+                        const canSort = header.column.getCanSort();
+                        const isSorted =
+                          sortColumn !== undefined
+                            ? resolvedActiveSortColumn === header.column.id
+                              ? (resolvedActiveSortDirection ?? "asc")
+                              : false
+                            : header.column.getIsSorted();
+                        const meta = (header.column.columnDef.meta ?? {}) as {
+                          columnConfig?: DataGridColumn<TItem>;
+                        };
+                        const colCfg = meta.columnConfig;
+                        const isNumeric = Boolean(colCfg?.numeric);
+                        const effectiveAlign: DataGridColumnAlign =
+                          colCfg?.align ?? (isNumeric ? "end" : "start");
+                        const isResizable =
+                          enableColumnResizing && Boolean(colCfg) && colCfg?.resizable !== false;
+                        const resizedPx = colCfg ? effectiveColumnWidths[colCfg.key] : undefined;
+                        const pinEntry = colCfg ? pinLayout.columnOffsets[colCfg.key] : undefined;
+                        const isConstrainedPrimaryHead =
+                          isNarrowContainer &&
+                          Boolean(colCfg && (colCfg.locked || colCfg.key === primaryColumnKey));
+                        const effectiveHeadMinWidth =
+                          colCfg?.minWidth && !resizedPx
+                            ? isConstrainedPrimaryHead
+                              ? Math.min(colCfg.minWidth, NARROW_PRIMARY_COL_MAX_MIN_WIDTH_PX)
+                              : colCfg.minWidth
+                            : undefined;
+
+                        const ariaSortValue = canSort
+                          ? isSorted === "asc"
+                            ? "ascending"
+                            : isSorted === "desc"
+                              ? "descending"
+                              : "none"
+                          : undefined;
+                        const toggleHandler = header.column.getToggleSortingHandler();
+
+                        const headerStyle: React.CSSProperties = {
+                          ...(resizedPx
+                            ? { width: `${resizedPx}px`, minWidth: `${resizedPx}px` }
+                            : colCfg?.width
+                              ? { width: colCfg.width, minWidth: colCfg.width }
+                              : {}),
+                          ...(effectiveHeadMinWidth
+                            ? { minWidth: `${effectiveHeadMinWidth}px` }
+                            : {}),
+                          ...(colCfg?.maxWidth ? { maxWidth: `${colCfg.maxWidth}px` } : {}),
+                          ...getPinnedCellStyle(pinEntry),
+                        };
+
+                        const currentWidthValue =
+                          resizedPx ??
+                          (colCfg ? measuredWidths[colCfg.key] : undefined) ??
+                          parseCssWidthPx(colCfg?.width) ??
+                          effectiveHeadMinWidth ??
+                          colCfg?.minWidth ??
+                          160;
+                        const minW =
+                          effectiveHeadMinWidth ?? colCfg?.minWidth ?? DEFAULT_MIN_COLUMN_WIDTH;
+                        const maxW = Math.max(minW, colCfg?.maxWidth ?? DEFAULT_MAX_COLUMN_WIDTH);
+
+                        return (
+                          <TableHead
+                            key={header.id}
+                            ref={(el) => {
+                              if (colCfg) headerCellRefs.current[colCfg.key] = el;
+                            }}
+                            aria-colindex={thisHeadColIdx}
+                            variant={isNumeric ? "numeric" : "default"}
+                            sortable={canSort}
+                            sortDirection={isSorted || null}
+                            aria-sort={ariaSortValue}
+                            tabIndex={canSort ? 0 : undefined}
+                            style={Object.keys(headerStyle).length > 0 ? headerStyle : undefined}
+                            onClick={
+                              canSort
+                                ? (e) => triggerColumnSort(header.column.id, toggleHandler, e)
+                                : undefined
+                            }
+                            onKeyDown={
+                              canSort
+                                ? (e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                      e.preventDefault();
+                                      triggerColumnSort(header.column.id, toggleHandler, e);
+                                    }
+                                  }
+                                : undefined
+                            }
+                            className={cn(
+                              "relative whitespace-nowrap text-[13px] font-medium text-nx-ink-2",
+                              headDensityClass,
+                              resolveAlignClass(effectiveAlign),
+                              canSort &&
+                                "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-nx-accent",
+                              colCfg?.className,
+                              getPinnedCellClasses(pinEntry, true),
+                            )}
+                          >
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+
+                            {isResizable && colCfg && (
+                              <div
+                                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+                                role="separator"
+                                aria-orientation="vertical"
+                                aria-label={t("crud.table.resizeColumn", {
+                                  column: colCfg.label,
+                                  defaultValue: `Resize ${colCfg.label}`,
+                                })}
+                                aria-valuenow={currentWidthValue}
+                                aria-valuemin={minW}
+                                aria-valuemax={maxW}
+                                tabIndex={0}
+                                data-testid={`resize-handle-${colCfg.key}`}
+                                onClick={(e) => e.stopPropagation()}
+                                onPointerDown={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  startColumnResize(
+                                    colCfg,
+                                    e.clientX,
+                                    headerCellRefs.current[colCfg.key],
+                                  );
+                                }}
+                                onDoubleClick={(e) => {
+                                  e.stopPropagation();
+                                  resetSingleColumnWidth(colCfg.key);
+                                }}
+                                onKeyDown={(e) => {
+                                  const step = e.shiftKey ? 32 : 16;
+                                  if (e.key === "ArrowRight") {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    const delta = direction === "rtl" ? -step : step;
+                                    applyColumnWidth(colCfg, currentWidthValue + delta);
+                                  } else if (e.key === "ArrowLeft") {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    const delta = direction === "rtl" ? step : -step;
+                                    applyColumnWidth(colCfg, currentWidthValue + delta);
+                                  } else if (e.key === "Home") {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    applyColumnWidth(colCfg, minW);
+                                  } else if (e.key === "End") {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    applyColumnWidth(colCfg, maxW);
+                                  }
+                                }}
+                                className="group/resizer absolute inset-y-1 end-0 z-10 flex w-2 cursor-col-resize touch-none select-none items-center justify-center focus-visible:bg-nx-accent-wash focus-visible:outline-none"
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className="h-4 w-0.5 rounded-full bg-transparent transition-colors duration-nx-micro group-hover/resizer:bg-nx-accent group-focus-visible/resizer:bg-nx-accent"
+                                />
+                              </div>
+                            )}
+                          </TableHead>
+                        );
+                      })}
+
+                      {hasVisibleActions && (
+                        <TableHead
+                          aria-colindex={headColIdx++}
+                          style={
+                            stickyActions
+                              ? { insetInlineEnd: `${pinLayout.actionsEndOffset ?? 0}px` }
+                              : undefined
+                          }
+                          className={cn(
+                            "whitespace-nowrap text-end text-[13px] font-medium text-nx-ink-2",
+                            headDensityClass,
+                            customActionRenderer ? "w-auto" : "w-16",
+                            stickyActions &&
+                              getStickyActionsClasses({
+                                isHeader: true,
+                                hasRightPinned: pinLayout.hasRightPinned,
+                                hasHorizontalOverflow,
+                              }),
+                          )}
+                        >
+                          {t("table.actions", { defaultValue: "Actions" })}
+                        </TableHead>
+                      )}
+                    </TableRow>
+                  );
+                })}
               </TableHeader>
 
               <TableBody>
@@ -1791,7 +2390,10 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                                     [group.key]: !isGroupCollapsedEntry(prev, group.key),
                                   }))
                                 }
-                                className="h-7 gap-1.5 px-2 text-xs font-semibold text-nx-ink"
+                                className={cn(
+                                  "h-7 gap-1.5 px-2 text-xs font-semibold text-nx-ink",
+                                  styles.touchRowTarget,
+                                )}
                               >
                                 {isCollapsed ? (
                                   direction === "rtl" ? (
@@ -1810,7 +2412,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                                 <span>{group.label}</span>
                               </Button>
                               <span className="rounded-full border border-nx-line bg-nx-surface px-2 py-0.5 text-xs font-medium text-nx-ink-2 tabular-nums">
-                                {group.rows.length}
+                                <bdi dir="ltr">{group.rows.length}</bdi>
                               </span>
                             </div>
                           </TableCell>

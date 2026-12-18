@@ -21,7 +21,7 @@ import * as NextNavigation from "next/navigation";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { Input } from "@core/ui/input";
-import { buildCsvBlobWithBom, downloadBlobFile } from "@core/common/file-download";
+import { downloadBlobFile } from "@core/common/file-download";
 import { Card } from "@core/ui/card";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { DetailSheet, DetailSheetHeader, DetailSheetBody } from "@core/ui/detail-sheet";
@@ -135,6 +135,9 @@ import {
 } from "../views";
 import {
   TanStackCrudTable,
+  buildAuthorizedDataGridExport,
+  isDataGridColumnRestricted,
+  type DataGridBulkAction,
   type TanStackCrudTableProps,
   type TanStackCrudTablePagination,
 } from "../table";
@@ -264,6 +267,14 @@ export interface CrudColumn<TItem = any> {
   defaultHidden?: boolean;
   /** Marks column as eligible in the unified toolbar `Group` selector. */
   groupable?: boolean;
+  /** Optional canonical backend/FLS field key when `key` is a synthetic display ID. */
+  fieldKey?: string;
+  /** Whether the column may be included in CSV / clipboard exports (default: `true` when FLS-authorized). */
+  exportable?: boolean;
+  /** Optional scalar value extractor used during CSV / clipboard export instead of `item[col.key]`. */
+  exportAccessor?: (item: TItem) => unknown;
+  /** Allow interactive logical pin toggling in the Columns panel (default: `true`). */
+  pinnable?: boolean;
 }
 
 /**
@@ -541,6 +552,10 @@ export interface CrudConfig<TItem = any> {
   enableColumnResizing?: boolean;
   /** Forwarded to `TanStackCrudTable` (`enableDensityToggle`) */
   enableDensityToggle?: boolean;
+  /** Opt in to `Focus Table` mode collapsing surrounding header/KPI/tab chrome while keeping active filters & exit */
+  enableFocusMode?: boolean;
+  /** Embedded surface preset (`S05-DEC-05`): hides page header and scopes keyboard shortcuts to container focus */
+  embedded?: boolean;
   /** Named saved views surfaced as selector/tabs in unified chrome */
   savedViews?: CrudSavedView[];
   /** Active saved view ID */
@@ -1008,8 +1023,8 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   const customColumns = customFieldColumns.columns;
   const columns = useMemo(
     () => [
-      ...allColumns.filter((col) => !isFieldRestricted(col.key)),
-      ...customColumns.filter((col) => !isFieldRestricted(col.key)),
+      ...allColumns.filter((col) => !isDataGridColumnRestricted(col, isFieldRestricted)),
+      ...customColumns.filter((col) => !isDataGridColumnRestricted(col, isFieldRestricted)),
     ],
     [allColumns, isFieldRestricted, customColumns],
   );
@@ -1381,8 +1396,9 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         )
       : [];
 
-  const wrappedTableBulkActions: BulkAction[] = permittedBulkActions.map((action) => ({
+  const wrappedTableBulkActions: DataGridBulkAction[] = permittedBulkActions.map((action) => ({
     ...action,
+    confirmationHandledByHost: true,
     onClick: (selectedIds: string[]) => handleBulkAction(action, selectedIds),
   }));
 
@@ -1497,7 +1513,11 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   // dismissed it mid-edit. Alt+N and Alt+R fired from inside open forms too.
   // Two guards now: never while the user is typing, never while any dialog is
   // open.
+  const isEmbeddedSurface = Boolean(config?.embedded);
+  const [isTableFocusMode, setIsTableFocusMode] = useState(false);
+
   useEffect(() => {
+    if (isEmbeddedSurface) return;
     const isTypingTarget = (target: EventTarget | null): boolean => {
       const el = target as HTMLElement | null;
       if (!el) return false;
@@ -1542,7 +1562,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeSearchInputRef, showAddButton, handleCreateClick, viewModel]);
+  }, [activeSearchInputRef, showAddButton, handleCreateClick, viewModel, isEmbeddedSurface]);
 
   const [userSelectedViewMode, setUserSelectedViewMode] = useState<CrudViewMode | null>(null);
   const resolvedDefaultView: CrudViewMode =
@@ -1586,10 +1606,14 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   const resourceName = config?.resource;
   const handleCsvExport = useCallback(() => {
     const items: any[] = viewModel.items || [];
-    const headers = columns.map((c) => c.label);
-    const rows = items.map((row) => columns.map((c) => row?.[c.key]));
-    downloadBlobFile(buildCsvBlobWithBom(headers, rows), `${resourceName || "records"}-export.csv`);
-  }, [viewModel.items, columns, resourceName]);
+    const { csvBlob } = buildAuthorizedDataGridExport({
+      rows: items,
+      columns,
+      isRestricted: isFieldRestricted,
+      selectedIds: viewModel.selectedItems,
+    });
+    downloadBlobFile(csvBlob, `${resourceName || "records"}-export.csv`);
+  }, [viewModel.items, viewModel.selectedItems, columns, isFieldRestricted, resourceName]);
 
   const parseCsvLine = useCallback((line: string): string[] => {
     const out: string[] = [];
@@ -2116,7 +2140,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       {/* The one page header. It owns the icon tile, the h1 and the description
           measure; the action cluster rides its actions slot, so a list page and
           a record page open identically. */}
-      {!config?.hidePageHeader && (
+      {!config?.hidePageHeader && !isEmbeddedSurface && !isTableFocusMode && (
         <PageHeader
           className="mb-0"
           compact={isIntegratedToolbar}
@@ -2213,6 +2237,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                         <TooltipTrigger asChild>
                           <span
                             className="inline-flex flex-1 sm:flex-none"
+                            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
                             tabIndex={action.disabled ? 0 : undefined}
                           >
                             {buttonNode}
@@ -2329,12 +2354,12 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         )}
 
       {/* Custom header content */}
-      {config?.customHeaderContent && (
+      {config?.customHeaderContent && !isTableFocusMode && (
         <div className={isIntegratedToolbar ? undefined : "mb-6"}>{config.customHeaderContent}</div>
       )}
 
       {/* Optional KPI summary strip or custom collapsible Summary panel */}
-      {(hasSummaryContent || config?.kpiCards) && (
+      {(hasSummaryContent || config?.kpiCards) && !isTableFocusMode && (
         <div>
           {hasSummaryContent &&
             (hostSummaryToggleInTabs ? (
@@ -2435,7 +2460,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       )}
 
       {/* Optional counted status filter tabs or underline saved views */}
-      {hasStatusTabs ? (
+      {!isTableFocusMode && hasStatusTabs ? (
         <CrudStatusTabs
           tabs={config!.statusTabs!}
           loading={isInitialLoading}
@@ -2453,7 +2478,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
           onCreateSavedView={config?.onCreateSavedView}
           onManageSavedViews={config?.onManageSavedViews}
         />
-      ) : renderSavedViewsAsTabs ? (
+      ) : !isTableFocusMode && renderSavedViewsAsTabs ? (
         <CrudStatusTabs
           tabs={config!.savedViews!.map((view) => ({
             key: view.id,
@@ -2888,6 +2913,14 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
               if (config?.enableColumnResizing !== undefined) {
                 integratedTableProps.enableColumnResizing = config.enableColumnResizing;
               }
+              if (config?.enableFocusMode !== undefined) {
+                integratedTableProps.enableFocusMode = config.enableFocusMode;
+                integratedTableProps.focusMode = isTableFocusMode;
+                integratedTableProps.onFocusModeChange = setIsTableFocusMode;
+              }
+              if (isEmbeddedSurface) {
+                integratedTableProps.embedded = true;
+              }
               if (
                 hasPriorityTiers &&
                 config?.customTableProps?.enableResponsiveColumns === undefined
@@ -2961,8 +2994,11 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                 <TanStackCrudTable
                   data={viewModel.items}
                   columns={tableColumns}
+                  resource={config?.resource}
                   actions={actions}
                   loading={isInitialLoading}
+                  refreshing={isBackgroundRefreshing}
+                  embeddedInLoadingRegion
                   selectable={config?.enableBulkActions === true}
                   selectedItems={viewModel.selectedItems}
                   onSelectionChange={

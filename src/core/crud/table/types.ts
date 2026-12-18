@@ -292,6 +292,8 @@ export interface TanStackCrudTableProps<TItem = any> {
   loading?: boolean;
   /** Non-blocking background refresh flag (keeps rows visible and renders top 2px refresh hairline) */
   refreshing?: boolean;
+  /** True when hosted inside an outer `LoadingRegion` / `QueryUiStateFrame` (`F-A11Y-006` single ARIA owner) */
+  embeddedInLoadingRegion?: boolean;
   /** Optional inline table error banner */
   error?: string | null;
   /** Retry callback rendered on inline error banner */
