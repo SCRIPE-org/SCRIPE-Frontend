@@ -262,7 +262,7 @@ export function DataGridFilterBuilder({
                   aria-label={t("crud.table.filterFieldPlaceholder", { defaultValue: "Field" })}
                   options={fields.map((f) => ({ value: f.key, label: f.label }))}
                   value={rule.fieldKey}
-                  onValueChange={(val) =>
+                  onValueChange={(val: string | string[]) =>
                     handleFieldChange(rule.id, typeof val === "string" ? val : val[0])
                   }
                   allowClear={false}
@@ -279,7 +279,7 @@ export function DataGridFilterBuilder({
                     label: getOperatorLabel(op),
                   }))}
                   value={rule.operator}
-                  onValueChange={(val) =>
+                  onValueChange={(val: string | string[]) =>
                     handleOperatorChange(
                       rule.id,
                       (typeof val === "string" ? val : val[0]) as DataGridFilterOperator,
@@ -298,7 +298,7 @@ export function DataGridFilterBuilder({
                       })}
                       options={enumOptions}
                       value={rule.value ?? ""}
-                      onValueChange={(val) =>
+                      onValueChange={(val: string | string[]) =>
                         handleValueChange(rule.id, typeof val === "string" ? val : val[0])
                       }
                       placeholder={t("crud.table.filterValuePlaceholder", {
