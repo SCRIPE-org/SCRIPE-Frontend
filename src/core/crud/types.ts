@@ -4,7 +4,7 @@ import { PaginationInfo } from "@core/common/pagination";
 
 export type CrudColumnPriority = "core" | "secondary" | "detail";
 export type CrudColumnAlign = "start" | "center" | "end";
-export type CrudTableDensity = "compact" | "comfortable";
+export type CrudTableDensity = "compact" | "default" | "comfortable";
 export type CrudSortDirection = "asc" | "desc";
 
 export interface CrudDetailDrawerHelpers {

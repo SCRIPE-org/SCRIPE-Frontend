@@ -4,9 +4,31 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAdminContext } from "@core/hooks/useAdminContext";
 import { useAppStore } from "@core/store/useAppStore";
 import { clampColumnWidth } from "./dataGridUtils";
-import type { DataGridColumn, DataGridDensity, DataGridPreferences } from "./types";
+import type {
+  DataGridColumn,
+  DataGridColumnPin,
+  DataGridDensity,
+  DataGridPreferences,
+} from "./types";
 
 export const DATAGRID_PREFERENCES_PREFIX = "scripe:datagrid:v1";
+
+/**
+ * Normalizes raw density strings into the 3-step `DataGridDensity` contract
+ * (`"compact" | "default" | "comfortable"`), mapping `"balanced" -> "default"`
+ * and `"spacious" -> "comfortable"` safely.
+ */
+export function normalizeDataGridDensity(
+  raw: unknown,
+  fallback: DataGridDensity = "comfortable",
+): DataGridDensity {
+  if (raw === "compact" || raw === "default" || raw === "comfortable") {
+    return raw;
+  }
+  if (raw === "balanced") return "default";
+  if (raw === "spacious") return "comfortable";
+  return fallback;
+}
 
 export interface UseDataGridPreferencesOptions<TItem = unknown> {
   tableId?: string;
@@ -29,6 +51,16 @@ export interface UseDataGridPreferencesResult {
   setColumnSizing: (
     updater: Record<string, number> | ((prev: Record<string, number>) => Record<string, number>),
   ) => void;
+  setColumnPinning: (
+    updater:
+      | Record<string, DataGridColumnPin>
+      | ((prev: Record<string, DataGridColumnPin>) => Record<string, DataGridColumnPin>),
+  ) => void;
+  applyColumnDraft: (draft: {
+    columnVisibility: Record<string, boolean>;
+    columnOrder: string[];
+    columnPinning?: Record<string, DataGridColumnPin>;
+  }) => void;
   setDensity: (density: DataGridDensity) => void;
   setViewMode: (viewMode: string | undefined) => void;
   setSummaryExpanded: (expanded: boolean | undefined) => void;
@@ -81,15 +113,37 @@ export function buildDefaultDataGridPreferences<TItem>(
     columnVisibility,
     columnOrder,
     columnSizing: {},
-    density: defaults.defaultDensity ?? "comfortable",
+    density: normalizeDataGridDensity(defaults.defaultDensity, "comfortable"),
     viewMode: defaults.defaultViewMode,
     summaryExpanded: defaults.defaultSummaryExpanded,
   };
 }
 
+function sanitizeColumnPinningMap<TItem>(
+  rawPinning: unknown,
+  columns: DataGridColumn<TItem>[],
+): Record<string, DataGridColumnPin> | undefined {
+  if (!rawPinning || typeof rawPinning !== "object" || Array.isArray(rawPinning)) {
+    return undefined;
+  }
+  const source = rawPinning as Record<string, unknown>;
+  const cleaned: Record<string, DataGridColumnPin> = {};
+  let count = 0;
+  for (const col of columns) {
+    if (col.pinnable === false) continue;
+    if (!Object.hasOwn(source, col.key)) continue;
+    const candidate = source[col.key];
+    if (candidate === "left" || candidate === "right" || candidate === "none") {
+      cleaned[col.key] = candidate;
+      count += 1;
+    }
+  }
+  return count > 0 ? cleaned : undefined;
+}
+
 /**
  * Validates and reconciles raw stored preferences against live `columns`:
- * - Prunes stale column keys from visibility, order, and sizing
+ * - Prunes stale column keys from visibility, order, sizing, and pinning
  * - Enforces `locked: true` columns visible
  * - Merges newly added columns while honoring `defaultHidden`
  */
@@ -173,10 +227,8 @@ export function reconcileDataGridPreferences<TItem>(
     }
   }
 
-  const density: DataGridDensity =
-    source.density === "compact" || source.density === "comfortable"
-      ? source.density
-      : base.density;
+  const columnPinning = sanitizeColumnPinningMap(source.columnPinning, columns);
+  const density = normalizeDataGridDensity(source.density, base.density);
 
   const viewMode =
     typeof source.viewMode === "string" && source.viewMode.trim().length > 0
@@ -186,7 +238,7 @@ export function reconcileDataGridPreferences<TItem>(
   const summaryExpanded =
     typeof source.summaryExpanded === "boolean" ? source.summaryExpanded : base.summaryExpanded;
 
-  return {
+  const result: DataGridPreferences = {
     columnVisibility,
     columnOrder,
     columnSizing,
@@ -194,6 +246,10 @@ export function reconcileDataGridPreferences<TItem>(
     viewMode,
     summaryExpanded,
   };
+  if (columnPinning) {
+    result.columnPinning = columnPinning;
+  }
+  return result;
 }
 
 function readPreferencesFromStorage(storageKey: string | null): unknown {
@@ -226,7 +282,8 @@ function removePreferencesFromStorage(storageKey: string | null): void {
 
 /**
  * Persists per-tenant, per-user, per-table DataGrid column visibility, ordering,
- * column sizing, density, view mode, and summary strip state safely across SSR and CSR.
+ * column sizing, logical pinning, 3-step density, view mode, and summary strip state
+ * safely across SSR and CSR.
  */
 export function useDataGridPreferences<TItem = unknown>({
   tableId,
@@ -258,7 +315,10 @@ export function useDataGridPreferences<TItem = unknown>({
   const columnsSignature = useMemo(
     () =>
       columns
-        .map((c) => `${c.key}:${c.defaultHidden ? "1" : "0"}:${c.locked ? "1" : "0"}`)
+        .map(
+          (c) =>
+            `${c.key}:${c.defaultHidden ? "1" : "0"}:${c.locked ? "1" : "0"}:${c.pinnable === false ? "0" : "1"}`,
+        )
         .join("|"),
     [columns],
   );
@@ -392,10 +452,61 @@ export function useDataGridPreferences<TItem = unknown>({
     [columns, defaults],
   );
 
+  const setColumnPinning = useCallback(
+    (
+      updater:
+        | Record<string, DataGridColumnPin>
+        | ((prev: Record<string, DataGridColumnPin>) => Record<string, DataGridColumnPin>),
+    ) => {
+      setHasStoredOverride(true);
+      setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
+      setPreferences((prev) => {
+        const current = prev.columnPinning ?? {};
+        const rawNext = typeof updater === "function" ? updater(current) : updater;
+        const sanitized = sanitizeColumnPinningMap(rawNext, columns);
+        const nextPrefs: DataGridPreferences = { ...prev };
+        if (sanitized) {
+          nextPrefs.columnPinning = sanitized;
+        } else {
+          delete nextPrefs.columnPinning;
+        }
+        return nextPrefs;
+      });
+    },
+    [columns],
+  );
+
+  const applyColumnDraft = useCallback(
+    (draft: {
+      columnVisibility: Record<string, boolean>;
+      columnOrder: string[];
+      columnPinning?: Record<string, DataGridColumnPin>;
+    }) => {
+      setHasStoredOverride(true);
+      setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
+      setPreferences((prev) =>
+        reconcileDataGridPreferences(
+          {
+            ...prev,
+            columnVisibility: draft.columnVisibility,
+            columnOrder: draft.columnOrder,
+            columnPinning: draft.columnPinning,
+          },
+          columns,
+          defaults,
+        ),
+      );
+    },
+    [columns, defaults],
+  );
+
   const setDensity = useCallback((density: DataGridDensity) => {
+    const normalized = normalizeDataGridDensity(density, "comfortable");
     setHasStoredOverride(true);
     setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
-    setPreferences((prev) => (prev.density === density ? prev : { ...prev, density }));
+    setPreferences((prev) =>
+      prev.density === normalized ? prev : { ...prev, density: normalized },
+    );
   }, []);
 
   const setViewMode = useCallback((viewMode: string | undefined) => {
@@ -415,12 +526,16 @@ export function useDataGridPreferences<TItem = unknown>({
   const resetColumns = useCallback(() => {
     const { columnVisibility, columnOrder } = buildDefaultColumnState(columns);
     setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
-    setPreferences((prev) => ({
-      ...prev,
-      columnVisibility,
-      columnOrder,
-      columnSizing: {},
-    }));
+    setPreferences((prev) => {
+      const next: DataGridPreferences = {
+        ...prev,
+        columnVisibility,
+        columnOrder,
+        columnSizing: {},
+      };
+      delete next.columnPinning;
+      return next;
+    });
   }, [columns]);
 
   const resetPreferences = useCallback(() => {
@@ -436,6 +551,8 @@ export function useDataGridPreferences<TItem = unknown>({
     setColumnVisibility,
     setColumnOrder,
     setColumnSizing,
+    setColumnPinning,
+    applyColumnDraft,
     setDensity,
     setViewMode,
     setSummaryExpanded,
