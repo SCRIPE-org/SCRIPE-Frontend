@@ -513,11 +513,13 @@ export function WorkspaceHubView() {
 
               {/* All Workspaces Section Title + Always-Visible Search & Real Category Filter */}
               {unlockedWorkspaces.length > 0 && (
-                <div className={styles.areaHeader}>
-                  <h2 className={styles.sectionTitle}>
-                    <LayoutGrid className="h-4 w-4 text-nx-accent" aria-hidden="true" />
-                    <span>{t("workspaceHub.favorites.allWorkspacesTitle")}</span>
-                  </h2>
+                <>
+                  <div className={styles.areaTitle}>
+                    <h2 className={styles.sectionTitle}>
+                      <LayoutGrid className="h-4 w-4 text-nx-accent" aria-hidden="true" />
+                      <span>{t("workspaceHub.favorites.allWorkspacesTitle")}</span>
+                    </h2>
+                  </div>
 
                   <HubFilterBar
                     query={searchQuery}
@@ -529,7 +531,7 @@ export function WorkspaceHubView() {
                     onSelectQuickJump={handleQuickJumpSelect}
                     inputRef={searchInputRef}
                   />
-                </div>
+                </>
               )}
 
               {/* Workspace Cards Grid / Empty State */}

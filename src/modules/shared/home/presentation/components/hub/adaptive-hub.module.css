@@ -69,16 +69,17 @@
   padding-inline: 24px;
   padding-block: 28px 40px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
   grid-template-areas:
-    "notice"
-    "intro"
-    "favorites"
-    "header"
-    "grid"
-    "recent"
-    "unlock";
+    "notice notice"
+    "intro intro"
+    "favorites favorites"
+    "title filters"
+    "grid grid"
+    "recent recent"
+    "unlock unlock";
   row-gap: 20px;
+  column-gap: 16px;
 }
 
 @media (min-width: 1900px) {
@@ -99,21 +100,20 @@
   grid-area: favorites;
 }
 
-.areaHeader {
-  grid-area: header;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 16px;
+.areaTitle {
+  grid-area: title;
+  align-self: center;
 }
 
 .areaFilters {
+  grid-area: filters;
   display: flex;
   align-items: center;
   gap: 10px;
-  flex: 1 1 320px;
+  justify-self: end;
+  width: 100%;
   max-width: 560px;
+  min-width: 0;
 }
 
 .areaGrid {
@@ -584,29 +584,33 @@
     background-attachment: scroll;
   }
 
-  /* Declarative CSS Grid reorder: Search/Filters BEFORE Favorites on narrow screens */
+  /* Declarative CSS Grid reorder: Search/Filters BEFORE Favorites, keeping All Workspaces heading directly above grid */
   .hubStage {
     padding-inline: 18px;
     padding-block: 20px 32px;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "notice"
       "intro"
-      "header"
+      "filters"
       "favorites"
+      "title"
       "grid"
       "recent"
       "unlock";
     row-gap: 16px;
   }
 
-  .areaHeader {
-    flex-direction: column;
-    align-items: stretch;
+  .areaFilters {
+    justify-self: stretch;
+    max-width: none;
   }
 
-  .areaFilters {
-    max-width: none;
-    flex: 1 1 auto;
+  .favoritePinBtn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .favoritesPanel {
@@ -664,11 +668,6 @@
   .favoritesList {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
-  }
-
-  .favoritePinBtn {
-    min-width: 40px;
-    min-height: 40px;
   }
 
   /* 2-column compact vertical mobile workspace cards */
