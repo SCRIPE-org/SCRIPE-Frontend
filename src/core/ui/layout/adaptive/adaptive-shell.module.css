@@ -1,0 +1,1031 @@
+/* ============================================================================
+ * SCRIPE Adaptive Shell — Component-Scoped CSS Module (SCRIPE-823)
+ *
+ * Visual & Structural Contract (V02 S00 -> V03 S01 -> V04 S02):
+ *  - 100% logical CSS properties (RTL mirrors cleanly with zero physical bias).
+ *  - Always-dark charcoal navigation chrome (`#11141b` Light / `#0d0f12` Dark)
+ *    framing the semantic `--nx-ground` canvas via a single 16px leading corner.
+ *  - WCAG 2.2 AA contrast & focus: `#c6ff00` focus ring inside dark nav chrome
+ *    (15.46:1), `--nx-focus` on light/dark canvas, `--nx-line-hi` on controls.
+ *  - Opaque tablet & mobile overlay drawers (`alpha === 1`, z-modal: 1000)
+ *    above scrim (`z-overlay: 999`) and below Radix menus (`z-dropdown: 1050`).
+ *  - Zero leakage into Legacy Nexus (`src/core/ui/layout/nexus/*`).
+ * ============================================================================ */
+
+.shellRoot {
+  --adaptive-nav-bg: #11141b;
+  --adaptive-nav-hover: #20252c;
+  --adaptive-nav-card: #22262d;
+  --adaptive-nav-ink: #f6f7f8;
+  --adaptive-nav-muted: #c4c8ce;
+  --adaptive-nav-line: #262b33;
+  --adaptive-nav-border: #343941;
+  --adaptive-nav-child-line: #353a43;
+  --adaptive-workspace-badge: #354c0b;
+  --adaptive-accent-fill: #c6ff00;
+  --adaptive-on-accent: #111318;
+  --adaptive-top-h: 66px;
+  --adaptive-sidebar-w: 260px;
+  --adaptive-brand-w: 340px;
+  --adaptive-canvas-pad: 24px;
+
+  display: grid;
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  grid-template-columns: var(--adaptive-sidebar-w) minmax(0, 1fr);
+  grid-template-rows: var(--adaptive-top-h) minmax(0, 1fr);
+  background-color: var(--adaptive-nav-bg);
+  color: var(--nx-ink);
+  transition: grid-template-columns 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+:global(html.dark) .shellRoot {
+  --adaptive-nav-bg: #0d0f12;
+}
+
+.shellRoot[data-nav-mode="rail"] {
+  --adaptive-sidebar-w: 64px;
+}
+
+.shellRoot[data-nav-mode="focus"] {
+  --adaptive-sidebar-w: 0px;
+}
+
+/* Always-dark nav chrome focus ring (WCAG 2.2 AA: #c6ff00 on #11141b = 15.46:1) */
+.shellRoot [data-nav-chrome="dark"] :focus-visible,
+.darkChrome :focus-visible {
+  outline: 2px solid #c6ff00;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* ── Global Topbar ──────────────────────────────────────────────────────── */
+
+.topbar {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  background-color: var(--adaptive-nav-bg);
+  z-index: 100;
+}
+
+.brandZone {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: var(--adaptive-brand-w);
+  flex: none;
+  padding-inline: 16px;
+  color: var(--adaptive-nav-ink);
+  min-width: 0;
+}
+
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--adaptive-nav-ink);
+  text-decoration: none;
+  border-radius: 8px;
+  padding: 4px;
+}
+
+.brandMark {
+  width: 34px;
+  height: 30px;
+  object-fit: contain;
+  flex: none;
+}
+
+.wordmark {
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+:global([dir="rtl"]) .wordmark,
+:global([lang="ar"]) .wordmark,
+:global([dir="rtl"]) .sectionHeading,
+:global([lang="ar"]) .sectionHeading {
+  letter-spacing: 0 !important;
+}
+
+.brandDivider {
+  height: 22px;
+  width: 1px;
+  background-color: #4a4d52;
+  flex: none;
+  margin-inline: 2px;
+}
+
+.workspaceTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 38px;
+  padding-inline: 10px;
+  border-radius: 8px;
+  color: var(--adaptive-nav-ink);
+  font-size: 13.5px;
+  font-weight: 550;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-align: start;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.workspaceTrigger:hover {
+  background-color: var(--adaptive-nav-hover);
+  border-color: var(--adaptive-nav-border);
+}
+
+.workspaceTriggerLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.topControls {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 18px;
+  background-color: var(--nx-surface);
+  color: var(--nx-ink);
+  border-end-start-radius: 14px;
+  border-block-end: 1px solid var(--nx-line);
+}
+
+.mobileMenuTrigger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 8px;
+  color: var(--adaptive-nav-ink);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  flex: none;
+}
+
+.mobileMenuTrigger:hover {
+  background-color: var(--adaptive-nav-hover);
+}
+
+.focusExitBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding-inline: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--nx-line-hi);
+  background-color: var(--nx-raised);
+  color: var(--nx-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  flex: none;
+  white-space: nowrap;
+}
+
+.focusExitBtn:hover {
+  background-color: var(--nx-hover);
+}
+
+.contextTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 240px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  border-inline-end: 1px solid var(--nx-line);
+  background: transparent;
+  color: var(--nx-ink);
+  text-align: start;
+  cursor: pointer;
+  flex: 0 1 auto;
+}
+
+.contextTrigger:hover {
+  background-color: var(--nx-hover);
+}
+
+.contextIconBox {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  display: inline-grid;
+  place-items: center;
+  background-color: var(--nx-raised);
+  color: var(--nx-ink-2);
+  flex: none;
+}
+
+.contextCopy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.contextName {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--nx-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contextMeta {
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--nx-ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 140px;
+  max-width: 320px;
+  flex: 1 1 180px;
+  height: 40px;
+  padding-inline: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--nx-line-hi);
+  background-color: var(--nx-ground);
+  color: var(--nx-ink-2);
+  font-size: 13px;
+  cursor: pointer;
+  text-align: start;
+}
+
+.searchTrigger:hover {
+  background-color: var(--nx-raised);
+  color: var(--nx-ink);
+}
+
+.searchTriggerText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.searchKbd {
+  margin-inline-start: auto;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--nx-ink-3);
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--nx-line);
+  background-color: var(--nx-surface);
+  white-space: nowrap;
+  flex: none;
+}
+
+.topActionsCluster {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  flex: none;
+}
+
+/* ── Single Adaptive Sidebar ────────────────────────────────────────────── */
+
+.sidebar {
+  grid-column: 1;
+  grid-row: 2;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 10px 12px;
+  background-color: var(--adaptive-nav-bg);
+  color: var(--adaptive-nav-ink);
+  border-block-start: 1px solid var(--adaptive-nav-line);
+  overflow: hidden;
+  position: relative;
+}
+
+.sidebar[data-nav-mode="focus"] {
+  display: none;
+}
+
+.sidebar[data-nav-mode="rail"] {
+  padding: 12px 8px;
+}
+
+.sidebarDrawerMode {
+  grid-column: auto;
+  grid-row: auto;
+  height: 100%;
+  width: 100%;
+  border-block-start: 0;
+  padding: 16px 12px 14px;
+}
+
+.drawerWorkspaceSlot {
+  margin-block-end: 12px;
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--adaptive-nav-line);
+}
+
+.navMutedIcon {
+  color: var(--adaptive-nav-muted);
+}
+
+.sidebarTopRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 6px;
+  padding-block-end: 14px;
+  min-height: 58px;
+}
+
+.sidebar[data-nav-mode="rail"] .sidebarTopRow {
+  flex-direction: column;
+  justify-content: center;
+  padding-inline: 0;
+  padding-block-end: 12px;
+  gap: 10px;
+}
+
+.workspaceBadge {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: inline-grid;
+  place-items: center;
+  background-color: var(--adaptive-workspace-badge);
+  color: var(--adaptive-nav-ink);
+  flex: none;
+}
+
+.workspaceCopy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.workspaceTitle {
+  display: block;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--adaptive-nav-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspaceSubtitle {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--adaptive-nav-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Discoverable collapse toggle (UX-GAP-12: subtle resting affordance, never invisible) */
+.collapseToggle {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background-color: #252a32;
+  color: var(--adaptive-nav-ink);
+  border: 1px solid var(--adaptive-nav-border);
+  cursor: pointer;
+  flex: none;
+  opacity: 0.78;
+  transition:
+    opacity 140ms ease,
+    background-color 140ms ease;
+}
+
+.collapseToggle:hover,
+.collapseToggle:focus-visible,
+.sidebar:hover .collapseToggle,
+.sidebar[data-nav-mode="rail"] .collapseToggle,
+.sidebarDrawerMode .collapseToggle {
+  opacity: 1;
+}
+
+.collapseToggle:hover {
+  background-color: #303740;
+}
+
+@media (hover: none) {
+  .collapseToggle {
+    opacity: 1;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.navScroll {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #343941 transparent;
+}
+
+/* Contextual single-sidebar drill-down header (V04 03-contextual-drilldown) */
+.drillHeader {
+  padding-inline: 4px;
+  padding-block-end: 10px;
+  margin-block-end: 8px;
+  border-block-end: 1px solid var(--adaptive-nav-line);
+}
+
+.drillBackBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--adaptive-nav-ink);
+  font-size: 13px;
+  font-weight: 550;
+  text-align: start;
+  cursor: pointer;
+}
+
+.drillBackBtn:hover {
+  background-color: var(--adaptive-nav-hover);
+}
+
+.drillTitle {
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--adaptive-nav-ink);
+  margin: 10px 10px 2px;
+  line-height: 1.25;
+}
+
+.drillPath {
+  font-size: 11.5px;
+  color: var(--adaptive-nav-muted);
+  margin: 2px 10px 4px;
+  line-height: 1.4;
+}
+
+.sectionHeading {
+  font-size: 10.5px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--adaptive-nav-muted);
+  padding: 12px 12px 4px;
+  user-select: none;
+}
+
+/* Navigation Rows (100% logical spacing) */
+.navItem,
+.navParentBtn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  border-radius: 9px;
+  padding-inline: 12px;
+  padding-block: 6px;
+  color: var(--adaptive-nav-ink);
+  text-align: start;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  margin-block: 2px;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.navItem:hover,
+.navParentBtn:hover {
+  background-color: var(--adaptive-nav-hover);
+}
+
+.navItemLabel {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navItemActive {
+  background-color: var(--adaptive-accent-fill);
+  color: var(--adaptive-on-accent);
+  font-weight: 650;
+}
+
+.navItemActive:hover {
+  background-color: var(--adaptive-accent-fill);
+  color: var(--adaptive-on-accent);
+}
+
+.navAncestorCollapsed {
+  color: var(--adaptive-accent-fill);
+  font-weight: 600;
+}
+
+.linkedParentRow {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-block: 2px;
+}
+
+.linkedParentRow .navItem {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-block: 0;
+}
+
+.disclosureBtn {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 38px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--adaptive-nav-muted);
+  cursor: pointer;
+  flex: none;
+}
+
+.disclosureBtn:hover {
+  background-color: var(--adaptive-nav-hover);
+  color: var(--adaptive-nav-ink);
+}
+
+.navChildren {
+  margin-block: 3px 10px;
+  margin-inline-start: 16px;
+  border-inline-start: 1px solid var(--adaptive-nav-child-line);
+  padding-inline-start: 8px;
+}
+
+.navChildren .navItem,
+.navChildren .navParentBtn {
+  min-height: 35px;
+  font-size: 13.5px;
+  padding-inline: 10px;
+}
+
+/* Collapsed 64px Icon Rail */
+.railList {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.railItemBtn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 42px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  color: var(--adaptive-nav-ink);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.railItemBtn:hover {
+  background-color: var(--adaptive-nav-hover);
+}
+
+.railItemActive {
+  background-color: var(--adaptive-accent-fill);
+  color: var(--adaptive-on-accent);
+}
+
+.railItemActive:hover {
+  background-color: var(--adaptive-accent-fill);
+  color: var(--adaptive-on-accent);
+}
+
+/* Rail Flyout Popover Surface (V04 04-rail-flyout) */
+.flyoutPanel {
+  background-color: var(--adaptive-nav-bg);
+  color: var(--adaptive-nav-ink);
+  border: 1px solid var(--adaptive-nav-border);
+  border-radius: 12px;
+  padding: 6px;
+  width: 248px;
+  max-width: calc(100vw - 84px);
+  max-height: 70vh;
+  overflow-y: auto;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  z-index: 1060;
+}
+
+.flyoutTitle {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--adaptive-nav-ink);
+  padding: 6px 10px 8px;
+  border-block-end: 1px solid var(--adaptive-nav-line);
+  margin-block-end: 4px;
+}
+
+.flyoutOption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  color: var(--adaptive-nav-ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: start;
+  text-decoration: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.flyoutOption:hover {
+  background-color: var(--adaptive-nav-hover);
+}
+
+.flyoutOptionActive {
+  background-color: var(--adaptive-accent-fill);
+  color: var(--adaptive-on-accent);
+  font-weight: 650;
+}
+
+.flyoutOptionActive:hover {
+  background-color: var(--adaptive-accent-fill);
+  color: var(--adaptive-on-accent);
+}
+
+.flyoutFooterHint {
+  margin-block-start: 6px;
+  padding: 6px 10px 4px;
+  border-block-start: 1px solid var(--adaptive-nav-line);
+  font-size: 11px;
+  color: var(--adaptive-nav-muted);
+}
+
+/* Sidebar Footer Card */
+.footerCard {
+  margin-block-start: auto;
+  padding-block-start: 8px;
+}
+
+.footerBtn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--adaptive-nav-border);
+  background-color: var(--adaptive-nav-card);
+  color: var(--adaptive-nav-ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+.footerBtn:hover {
+  background-color: var(--adaptive-nav-hover);
+}
+
+.sidebar[data-nav-mode="rail"] .footerBtn {
+  justify-content: center;
+  padding: 4px;
+  min-height: 44px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.footerIconBox {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: inline-grid;
+  place-items: center;
+  background-color: #303740;
+  color: var(--adaptive-nav-ink);
+  flex: none;
+}
+
+.footerCopy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.footerTitle {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--adaptive-nav-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.footerSub {
+  display: block;
+  font-size: 11px;
+  color: var(--adaptive-nav-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Opaque Tablet / Mobile Overlay Drawer (R-1, R-2, R-3, R-5) ────────── */
+
+.drawerBackdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.56);
+  z-index: 999;
+}
+
+.drawerPanel {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: min(310px, 87vw);
+  max-width: min(310px, 87vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  background-color: var(--adaptive-nav-bg);
+  color: var(--adaptive-nav-ink);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 32px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+/* Tablet drawer anchors cleanly below topbar (V04 08-tablet-drawer) */
+@media (min-width: 761px) and (max-width: 1180px) {
+  .drawerBackdrop {
+    inset-block-start: var(--adaptive-top-h);
+  }
+
+  .drawerPanel {
+    inset-block: var(--adaptive-top-h) 0;
+    width: min(312px, 87vw);
+  }
+}
+
+/* ── Content Canvas (Single 16px Leading Corner) ────────────────────────── */
+
+.canvas {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--nx-ground);
+  color: var(--nx-ink);
+  border-start-start-radius: 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px var(--adaptive-canvas-pad) 28px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--nx-line-hi) transparent;
+}
+
+.breadcrumbBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  margin-block-end: 12px;
+  font-size: 12.5px;
+  color: var(--nx-ink-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+}
+
+.breadcrumbLink {
+  color: var(--nx-ink-2);
+  text-decoration: none;
+  border-radius: 4px;
+  padding-inline: 2px;
+}
+
+.breadcrumbLink:hover {
+  color: var(--nx-ink);
+  text-decoration: underline;
+}
+
+.breadcrumbCurrent {
+  color: var(--nx-ink);
+  font-weight: 650;
+}
+
+/* ── Responsive Breakpoint Matrix (V02/V03/V04) ─────────────────────────── */
+
+@media (max-width: 1500px) {
+  .shellRoot {
+    --adaptive-brand-w: 300px;
+    --adaptive-canvas-pad: 20px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .shellRoot {
+    --adaptive-sidebar-w: 64px;
+    --adaptive-brand-w: 190px;
+    --adaptive-canvas-pad: 18px;
+  }
+
+  .brandDivider,
+  .workspaceTrigger {
+    display: none;
+  }
+
+  .contextTrigger {
+    max-width: 170px;
+  }
+}
+
+@media (max-width: 760px) {
+  .shellRoot {
+    --adaptive-sidebar-w: 0px;
+    --adaptive-top-h: 60px;
+    --adaptive-brand-w: auto;
+    --adaptive-canvas-pad: 14px;
+  }
+
+  .brandZone {
+    width: auto;
+    padding-inline: 8px;
+    gap: 6px;
+  }
+
+  .brandMark {
+    width: 30px;
+    height: 26px;
+  }
+
+  .wordmark {
+    font-size: 18px;
+  }
+
+  .mobileMenuTrigger {
+    display: inline-flex;
+  }
+
+  .topControls {
+    border-end-start-radius: 0;
+    padding-inline: 8px;
+    gap: 4px;
+    justify-content: flex-end;
+  }
+
+  .focusExitBtn {
+    display: none;
+  }
+
+  .contextTrigger {
+    max-width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    justify-content: center;
+    border-inline-end: 0;
+  }
+
+  .contextCopy {
+    display: none;
+  }
+
+  .searchTrigger {
+    flex: 0 0 auto;
+    min-width: 44px;
+    width: 44px;
+    min-height: 44px;
+    padding-inline: 0;
+    justify-content: center;
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .searchTriggerText,
+  .searchKbd {
+    display: none;
+  }
+
+  .sidebar:not(.sidebarDrawerMode) {
+    display: none;
+  }
+
+  .canvas {
+    grid-column: 1 / -1;
+    border-start-start-radius: 0;
+    padding: 12px var(--adaptive-canvas-pad) 24px;
+  }
+
+  .drawerPanel .navItem,
+  .drawerPanel .navParentBtn {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 360px) {
+  .wordmark {
+    font-size: 16px;
+  }
+
+  .brandMark {
+    width: 26px;
+    height: 24px;
+  }
+
+  .topControls {
+    padding-inline: 4px;
+    gap: 2px;
+  }
+}
+
+/* ── Reduced Motion Guarantee (UX-GAP-13) ───────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .shellRoot,
+  .workspaceTrigger,
+  .collapseToggle,
+  .navItem,
+  .navParentBtn,
+  .railItemBtn {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+:global(html[data-reduced-motion="true"]) .shellRoot,
+:global(html[data-reduced-motion="true"]) .workspaceTrigger,
+:global(html[data-reduced-motion="true"]) .collapseToggle,
+:global(html[data-reduced-motion="true"]) .navItem,
+:global(html[data-reduced-motion="true"]) .navParentBtn,
+:global(html[data-reduced-motion="true"]) .railItemBtn {
+  transition: none !important;
+  animation: none !important;
+}
