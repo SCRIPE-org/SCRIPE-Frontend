@@ -3557,4 +3557,85 @@ export const en = {
         "Your active role does not grant access to this page. Return to Workspace Hub or go back to a permitted section.",
     },
   },
+  recordExperience: {
+    modes: {
+      inherit: "Inherit personal default",
+      adaptive: "Adaptive (Recommended)",
+      fullPage: "Full page",
+      sideSheet: "Side sheet",
+      splitView: "Split view",
+      expandedRow: "Expanded row",
+      dialog: "Dialog",
+    },
+    actions: {
+      openMenu: "Record actions",
+      viewDetails: "View details",
+      edit: "Edit",
+      confirmActionDescription: "Please confirm you want to proceed with this action.",
+    },
+    host: {
+      recordDetailsTitle: "Record details",
+      dialogDescription: "Record detail and editing dialog",
+      continueInFullPage: "Continue in full page",
+      narrowSplitFallbackNotice:
+        "Split view temporarily opened in a sheet for this screen width. Your saved split view preference stays unchanged.",
+    },
+    form: {
+      unsavedTitle: "Unsaved changes",
+      unsavedDescription:
+        "You have unsaved edits on this record. Save before leaving or discard your draft changes.",
+      keepEditing: "Keep editing",
+      discardChanges: "Discard changes",
+      saveAndContinue: "Save & continue",
+      saveFailed: "Could not save your changes. Please review the form and try again.",
+    },
+    conflict: {
+      title: "This record was updated elsewhere",
+      description:
+        "Review the differences below before reloading the latest server version or retrying with your draft.",
+      fieldColumn: "Field",
+      previousColumn: "Previous",
+      serverColumn: "Server",
+      draftColumn: "Your draft",
+      reloadServer: "Reload server version",
+      retryWithDraft: "Retry with my changes",
+    },
+    detail: {
+      toggleSection: "Toggle {title} section",
+      mandatorySection: "Mandatory section",
+      moveSectionUp: "Move {title} up",
+      moveSectionDown: "Move {title} down",
+      hideSection: "Hide {title} section",
+      restoreHiddenSections: "Restore hidden sections ({count})",
+      sectionError: "This section could not be loaded.",
+      sectionDenied: "You do not have permission to view this section.",
+      sectionEmpty: "No records to display in this section.",
+      tabs: {
+        overview: "Overview",
+        related: "Related",
+        documents: "Documents",
+        activity: "Activity",
+      },
+    },
+    preferences: {
+      globalTitle: "Record display",
+      globalDescription:
+        "Choose your default presentation for viewing and editing records across SCRIPE. Individual tables can override this without changing your personal default.",
+      registryTitle: "Record display · {registry}",
+      personalDefaultReadout: "Personal default across SCRIPE",
+      manageInAccount: "Manage in My Account",
+      viewModeLabel: "Viewing records",
+      editModeLabel: "Editing records",
+      registryViewLabel: "{registry} view override",
+      registryEditLabel: "{registry} edit override",
+      inheritWithGlobal: "Inherit ({mode})",
+      appliesNextOpenHint:
+        "Changes apply the next time you open a record. Narrow screens automatically adapt without changing your saved choice.",
+      savedViewsIndependentHint:
+        "Record display settings are independent of Saved Views and Saved Filters.",
+      impersonationReadOnly: "Preferences are read-only while impersonating another user.",
+      resetOverride: "Reset override",
+      apply: "Apply",
+    },
+  },
 };
