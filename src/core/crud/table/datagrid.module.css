@@ -1,0 +1,83 @@
+/* Scoped V06.1 S04 DataGrid adaptive ergonomics, touch floor, filter pills & refresh hairline */
+
+.filterChip {
+  border: 1px solid color-mix(in srgb, var(--nx-accent) 40%, transparent);
+  background-color: var(--nx-accent-wash);
+  color: var(--nx-accent);
+}
+
+.refreshHairline {
+  position: relative;
+  height: 2px;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--nx-raised);
+}
+
+.refreshHairline::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 35%;
+  background-color: var(--nx-accent);
+  animation: datagridRefreshSlide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes datagridRefreshSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(390%);
+  }
+}
+
+:global([dir="rtl"]) .refreshHairline::after {
+  animation-name: datagridRefreshSlideRtl;
+}
+
+@keyframes datagridRefreshSlideRtl {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-390%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .refreshHairline::after {
+    width: 100%;
+    opacity: 0.45;
+    animation: none;
+    transform: none;
+  }
+}
+
+:global(html[data-reduced-motion="true"]) .refreshHairline::after {
+  width: 100%;
+  opacity: 0.45;
+  animation: none;
+  transform: none;
+}
+
+/* UX-DEC-08 & DG-UX-04: Enforce >= 44x44px hit floor on tablets (<= 1180px) & coarse pointers */
+@media (max-width: 1180px), (hover: none) and (pointer: coarse) {
+  .touchTarget {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+
+  .touchRowTarget {
+    min-height: 2.75rem;
+  }
+
+  .touchCheckboxWrap {
+    display: inline-flex;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    align-items: center;
+    justify-content: center;
+  }
+}

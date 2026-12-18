@@ -6,20 +6,43 @@ import { Checkbox } from "@core/ui/checkbox";
 import { Input } from "@core/ui/input";
 import { cn } from "@core/common/utils";
 import { useCrudI18n } from "../hooks/useCrudI18n";
-import { ChevronDown, ChevronUp, GripVertical, Lock, RotateCcw, Search, X } from "lucide-react";
-import type { DataGridColumn } from "./types";
+import {
+  ChevronDown,
+  ChevronUp,
+  GripVertical,
+  Lock,
+  Pin,
+  RotateCcw,
+  Search,
+  X,
+} from "lucide-react";
+import styles from "./datagrid.module.css";
+import { applyColumnOrder } from "./dataGridUtils";
+import type { DataGridColumn, DataGridColumnPin } from "./types";
 
 export interface DataGridColumnsPanelProps<TItem = unknown> {
   /** Ordered list of live DataGrid columns */
   columns: DataGridColumn<TItem>[];
   /** Effective per-column visibility for the current layout */
   effectiveVisibility: Record<string, boolean>;
+  /** Effective logical pin state per column (`"left" | "right" | "none"`) */
+  effectivePinning?: Record<string, DataGridColumnPin>;
   /** Toggle visibility of an unlocked column */
   onToggleColumnVisibility: (columnId: string, visible: boolean) => void;
   /** Persist reordered column keys */
   onReorderColumns: (nextOrder: string[]) => void;
-  /** Restore default column visibility, order, and sizing */
+  /** Toggle logical start-pin on a pinnable column */
+  onToggleColumnPin?: (columnId: string, nextPin: DataGridColumnPin) => void;
+  /** Restore default column visibility, order, pinning, and sizing */
   onResetColumns: () => void;
+  /** Optional draft mode: buffers edits locally until Apply is clicked */
+  draftMode?: boolean;
+  /** Commit buffered column edits when `draftMode` is enabled */
+  onApplyDraft?: (draft: {
+    columnVisibility: Record<string, boolean>;
+    columnOrder: string[];
+    columnPinning: Record<string, DataGridColumnPin>;
+  }) => void;
   /** Optional close handler (renders header close button inside desktop popover) */
   onClose?: () => void;
   /** Render the panel title/close header (false when hosted inside a titled Sheet) */
@@ -48,14 +71,19 @@ function moveColumnKeyInOrder(
 /**
  * Columns management panel shared between the desktop Popover and mobile Bottom Sheet.
  * Supports live search filtering, locked primary columns, checkbox visibility toggles,
- * drag-and-drop plus accessible Up/Down column reordering, layout hidden counter, and reset.
+ * logical start-pin toggles, drag-and-drop plus accessible Up/Down column reordering,
+ * optional draft Apply/Cancel mode, layout hidden counter, and reset.
  */
 export function DataGridColumnsPanel<TItem>({
   columns,
   effectiveVisibility,
+  effectivePinning,
   onToggleColumnVisibility,
   onReorderColumns,
+  onToggleColumnPin,
   onResetColumns,
+  draftMode = false,
+  onApplyDraft,
   onClose,
   showHeader = true,
 }: DataGridColumnsPanelProps<TItem>) {
@@ -65,26 +93,75 @@ export function DataGridColumnsPanel<TItem>({
   const [draggedKey, setDraggedKey] = useState<string | null>(null);
   const [dragOverKey, setDragOverKey] = useState<string | null>(null);
 
+  const initialPinMap = useMemo(() => {
+    const map: Record<string, DataGridColumnPin> = {};
+    for (const col of columns) {
+      map[col.key] = effectivePinning?.[col.key] ?? col.pin ?? "none";
+    }
+    return map;
+  }, [columns, effectivePinning]);
+
+  const [draftVisibility, setDraftVisibility] = useState<Record<string, boolean>>(() => ({
+    ...effectiveVisibility,
+  }));
+  const [draftOrder, setDraftOrder] = useState<string[]>(() => columns.map((c) => c.key));
+  const [draftPinning, setDraftPinning] = useState<Record<string, DataGridColumnPin>>(() => ({
+    ...initialPinMap,
+  }));
+
+  const workingColumns = useMemo(
+    () => (draftMode ? applyColumnOrder(columns, draftOrder) : columns),
+    [columns, draftMode, draftOrder],
+  );
+  const workingVisibility = draftMode ? draftVisibility : effectiveVisibility;
+  const workingPinning = draftMode ? draftPinning : initialPinMap;
+
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredColumns = useMemo(() => {
-    if (!normalizedQuery) return columns;
-    return columns.filter(
+    if (!normalizedQuery) return workingColumns;
+    return workingColumns.filter(
       (col) =>
         col.label.toLowerCase().includes(normalizedQuery) ||
         col.key.toLowerCase().includes(normalizedQuery),
     );
-  }, [columns, normalizedQuery]);
+  }, [workingColumns, normalizedQuery]);
 
   const hiddenCount = useMemo(
-    () => columns.filter((col) => effectiveVisibility[col.key] === false).length,
-    [columns, effectiveVisibility],
+    () => workingColumns.filter((col) => workingVisibility[col.key] === false).length,
+    [workingColumns, workingVisibility],
   );
 
   const fullIndexByKey = useMemo(() => {
     const map = new Map<string, number>();
-    columns.forEach((col, index) => map.set(col.key, index));
+    workingColumns.forEach((col, index) => map.set(col.key, index));
     return map;
-  }, [columns]);
+  }, [workingColumns]);
+
+  const handleToggleVis = (columnId: string, visible: boolean) => {
+    if (draftMode) {
+      setDraftVisibility((prev) => ({ ...prev, [columnId]: visible }));
+    } else {
+      onToggleColumnVisibility(columnId, visible);
+    }
+  };
+
+  const handleReorder = (nextOrder: string[]) => {
+    if (draftMode) {
+      setDraftOrder(nextOrder);
+    } else {
+      onReorderColumns(nextOrder);
+    }
+  };
+
+  const handleTogglePin = (col: DataGridColumn<TItem>) => {
+    const currentPin = workingPinning[col.key] ?? col.pin ?? "none";
+    const nextPin: DataGridColumnPin = currentPin === "left" ? "none" : "left";
+    if (draftMode) {
+      setDraftPinning((prev) => ({ ...prev, [col.key]: nextPin }));
+    } else {
+      onToggleColumnPin?.(col.key, nextPin);
+    }
+  };
 
   return (
     <div data-testid="datagrid-columns-panel" className="flex flex-col gap-2.5">
@@ -100,7 +177,7 @@ export function DataGridColumnsPanel<TItem>({
               size="icon"
               onClick={onClose}
               aria-label={t("common.close", { defaultValue: "Close" })}
-              className="h-7 w-7 p-0 text-nx-ink-3 hover:text-nx-ink"
+              className={cn("h-7 w-7 p-0 text-nx-ink-3 hover:text-nx-ink", styles.touchTarget)}
             >
               <X className="size-4" aria-hidden="true" />
             </Button>
@@ -151,15 +228,17 @@ export function DataGridColumnsPanel<TItem>({
           filteredColumns.map((col) => {
             const fullIndex = fullIndexByKey.get(col.key) ?? -1;
             const isLocked = Boolean(col.locked);
-            const isChecked = isLocked || effectiveVisibility[col.key] !== false;
+            const isChecked = isLocked || workingVisibility[col.key] !== false;
             const checkboxId = `${checkboxIdPrefix}-col-vis-${col.key}`;
+            const canPin = Boolean(onToggleColumnPin || draftMode) && col.pinnable !== false;
+            const isPinnedStart = (workingPinning[col.key] ?? col.pin ?? "none") === "left";
 
-            const canMoveUp = !isLocked && fullIndex > 0 && !columns[fullIndex - 1]?.locked;
+            const canMoveUp = !isLocked && fullIndex > 0 && !workingColumns[fullIndex - 1]?.locked;
             const canMoveDown =
               !isLocked &&
               fullIndex >= 0 &&
-              fullIndex < columns.length - 1 &&
-              !columns[fullIndex + 1]?.locked;
+              fullIndex < workingColumns.length - 1 &&
+              !workingColumns[fullIndex + 1]?.locked;
 
             return (
               <div
@@ -186,11 +265,11 @@ export function DataGridColumnsPanel<TItem>({
                   setDragOverKey(null);
                   if (!source || isLocked || fullIndex < 0) return;
                   const next = moveColumnKeyInOrder(
-                    columns as DataGridColumn<unknown>[],
+                    workingColumns as DataGridColumn<unknown>[],
                     source,
                     fullIndex,
                   );
-                  if (next) onReorderColumns(next);
+                  if (next) handleReorder(next);
                 }}
                 onDragEnd={() => {
                   setDraggedKey(null);
@@ -198,6 +277,7 @@ export function DataGridColumnsPanel<TItem>({
                 }}
                 className={cn(
                   "flex min-h-8 items-center gap-2 rounded-nx-sm px-1.5 py-1 transition-colors duration-nx-micro hover:bg-nx-hover",
+                  styles.touchRowTarget,
                   dragOverKey === col.key && "bg-nx-accent-wash ring-1 ring-nx-accent",
                   draggedKey === col.key && "opacity-60",
                 )}
@@ -208,7 +288,7 @@ export function DataGridColumnsPanel<TItem>({
                   disabled={isLocked}
                   onCheckedChange={(value) => {
                     if (isLocked) return;
-                    onToggleColumnVisibility(col.key, Boolean(value));
+                    handleToggleVis(col.key, Boolean(value));
                   }}
                 />
                 <label
@@ -221,61 +301,93 @@ export function DataGridColumnsPanel<TItem>({
                   {col.label}
                 </label>
 
-                {isLocked ? (
-                  <Lock
-                    className="size-3.5 shrink-0 text-nx-ink-3"
-                    aria-label={t("crud.table.lockedColumn", { defaultValue: "Locked column" })}
-                  />
-                ) : (
-                  <div className="flex shrink-0 items-center gap-0.5">
+                <div className="flex shrink-0 items-center gap-0.5">
+                  {canPin && (
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
-                      disabled={!canMoveUp}
-                      onClick={() => {
-                        const next = moveColumnKeyInOrder(
-                          columns as DataGridColumn<unknown>[],
-                          col.key,
-                          fullIndex - 1,
-                        );
-                        if (next) onReorderColumns(next);
-                      }}
-                      aria-label={t("crud.table.moveColumnUp", {
-                        column: col.label,
-                        defaultValue: `Move ${col.label} up`,
-                      })}
-                      className="h-6 w-6 p-0 text-nx-ink-3 hover:text-nx-ink disabled:border-transparent disabled:bg-transparent"
+                      aria-pressed={isPinnedStart}
+                      data-testid={`columns-panel-pin-${col.key}`}
+                      onClick={() => handleTogglePin(col)}
+                      aria-label={
+                        isPinnedStart
+                          ? t("crud.table.unpinColumn", {
+                              column: col.label,
+                              defaultValue: `Unpin ${col.label}`,
+                            })
+                          : t("crud.table.pinColumn", {
+                              column: col.label,
+                              defaultValue: `Pin ${col.label} to start`,
+                            })
+                      }
+                      className={cn(
+                        "h-6 w-6 p-0",
+                        isPinnedStart
+                          ? "bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
+                          : "text-nx-ink-3 hover:text-nx-ink",
+                      )}
                     >
-                      <ChevronUp className="size-3.5" aria-hidden="true" />
+                      <Pin className="size-3" aria-hidden="true" />
                     </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      disabled={!canMoveDown}
-                      onClick={() => {
-                        const next = moveColumnKeyInOrder(
-                          columns as DataGridColumn<unknown>[],
-                          col.key,
-                          fullIndex + 1,
-                        );
-                        if (next) onReorderColumns(next);
-                      }}
-                      aria-label={t("crud.table.moveColumnDown", {
-                        column: col.label,
-                        defaultValue: `Move ${col.label} down`,
-                      })}
-                      className="h-6 w-6 p-0 text-nx-ink-3 hover:text-nx-ink disabled:border-transparent disabled:bg-transparent"
-                    >
-                      <ChevronDown className="size-3.5" aria-hidden="true" />
-                    </Button>
-                    <GripVertical
-                      className="ms-0.5 size-3.5 shrink-0 cursor-grab text-nx-ink-3"
-                      aria-hidden="true"
+                  )}
+
+                  {isLocked ? (
+                    <Lock
+                      className="ms-1 size-3.5 shrink-0 text-nx-ink-3"
+                      aria-label={t("crud.table.lockedColumn", { defaultValue: "Locked column" })}
                     />
-                  </div>
-                )}
+                  ) : (
+                    <>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        disabled={!canMoveUp}
+                        onClick={() => {
+                          const next = moveColumnKeyInOrder(
+                            workingColumns as DataGridColumn<unknown>[],
+                            col.key,
+                            fullIndex - 1,
+                          );
+                          if (next) handleReorder(next);
+                        }}
+                        aria-label={t("crud.table.moveColumnUp", {
+                          column: col.label,
+                          defaultValue: `Move ${col.label} up`,
+                        })}
+                        className="h-6 w-6 p-0 text-nx-ink-3 hover:text-nx-ink disabled:border-transparent disabled:bg-transparent"
+                      >
+                        <ChevronUp className="size-3.5" aria-hidden="true" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        disabled={!canMoveDown}
+                        onClick={() => {
+                          const next = moveColumnKeyInOrder(
+                            workingColumns as DataGridColumn<unknown>[],
+                            col.key,
+                            fullIndex + 1,
+                          );
+                          if (next) handleReorder(next);
+                        }}
+                        aria-label={t("crud.table.moveColumnDown", {
+                          column: col.label,
+                          defaultValue: `Move ${col.label} down`,
+                        })}
+                        className="h-6 w-6 p-0 text-nx-ink-3 hover:text-nx-ink disabled:border-transparent disabled:bg-transparent"
+                      >
+                        <ChevronDown className="size-3.5" aria-hidden="true" />
+                      </Button>
+                      <GripVertical
+                        className="ms-0.5 size-3.5 shrink-0 cursor-grab text-nx-ink-3"
+                        aria-hidden="true"
+                      />
+                    </>
+                  )}
+                </div>
               </div>
             );
           })
@@ -296,8 +408,24 @@ export function DataGridColumnsPanel<TItem>({
           type="button"
           variant="ghost"
           size="sm"
-          onClick={onResetColumns}
-          className="mt-1 h-8 w-full justify-start gap-2 px-1.5 text-xs font-medium text-nx-ink hover:bg-nx-hover"
+          onClick={() => {
+            onResetColumns();
+            if (draftMode) {
+              const resetVis: Record<string, boolean> = {};
+              const resetPin: Record<string, DataGridColumnPin> = {};
+              for (const col of columns) {
+                resetVis[col.key] = col.locked ? true : !col.defaultHidden;
+                resetPin[col.key] = col.pin ?? "none";
+              }
+              setDraftVisibility(resetVis);
+              setDraftOrder(columns.map((c) => c.key));
+              setDraftPinning(resetPin);
+            }
+          }}
+          className={cn(
+            "mt-1 h-8 w-full justify-start gap-2 px-1.5 text-xs font-medium text-nx-ink hover:bg-nx-hover",
+            styles.touchRowTarget,
+          )}
         >
           <RotateCcw className="size-3.5 text-nx-ink-3" aria-hidden="true" />
           <span>
@@ -306,6 +434,42 @@ export function DataGridColumnsPanel<TItem>({
             })}
           </span>
         </Button>
+
+        {draftMode && (
+          <div className="mt-2 flex items-center justify-end gap-2 border-t border-nx-line pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="datagrid-columns-cancel"
+              onClick={() => {
+                setDraftVisibility({ ...effectiveVisibility });
+                setDraftOrder(columns.map((c) => c.key));
+                setDraftPinning({ ...initialPinMap });
+                onClose?.();
+              }}
+              className={cn("h-8 px-2.5 text-xs", styles.touchTarget)}
+            >
+              {t("crud.table.cancelColumns", { defaultValue: "Cancel" })}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              data-testid="datagrid-columns-apply"
+              onClick={() => {
+                onApplyDraft?.({
+                  columnVisibility: draftVisibility,
+                  columnOrder: draftOrder,
+                  columnPinning: draftPinning,
+                });
+                onClose?.();
+              }}
+              className={cn("h-8 px-3 text-xs", styles.touchTarget)}
+            >
+              {t("crud.table.applyColumns", { defaultValue: "Apply" })}
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );
