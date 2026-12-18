@@ -1,7 +1,7 @@
 /* ========================================
    IMPORTS & TAILWIND v4 DIRECTIVES
    ======================================== */
-@import "tailwindcss";
+@import "tailwindcss" source("../");
 @import "tw-animate-css";
 @import "./fonts.css";
 @import "./tenant-dashboard-widgets.css";
