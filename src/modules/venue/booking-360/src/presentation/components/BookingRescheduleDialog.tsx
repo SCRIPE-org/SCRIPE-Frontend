@@ -17,7 +17,8 @@ import {
 } from "@core/ui/dialog";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { TableSkeleton } from "@core/ui/skeleton-composites";
 import { useVenueServiceLocator } from "@modules/venue/shared/src/presentation/viewmodels/useVenueServiceLocator";
 import type { AvailabilitySearchResult } from "@modules/venue/types";
 
@@ -228,7 +229,11 @@ export function BookingRescheduleDialog(props: Props) {
                 </Button>
               </div>
 
-              {searching && <LoadingSpinner showText={false} />}
+              {searching && (
+                <LoadingRegion loading={true}>
+                  <TableSkeleton rows={3} columns={2} />
+                </LoadingRegion>
+              )}
 
               {searchAttempted && !searching && candidates.length === 0 && (
                 <p className="text-sm text-nx-ink-2">

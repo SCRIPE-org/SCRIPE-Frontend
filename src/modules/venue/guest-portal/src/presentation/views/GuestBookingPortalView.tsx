@@ -4,7 +4,8 @@ import React from "react";
 import { Button } from "@core/ui/button";
 import { Card, CardContent } from "@core/ui/card";
 import { Alert, AlertDescription } from "@core/ui/alert";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { DetailPageSkeleton } from "@core/ui/skeleton-composites";
 import {
   Calendar,
   Clock,
@@ -47,18 +48,23 @@ export function GuestBookingPortalView() {
 
   // Loading States
   if (stage === "loading" || stage === "exchanging") {
+    const loadingMessage =
+      stage === "exchanging"
+        ? t("guestPortal.loading.securing")
+        : t("guestPortal.loading.loadingBooking");
+
     return (
       <div
         className="bg-nx-surface-subtle flex min-h-screen flex-col items-center justify-center p-4"
         dir={direction}
       >
-        <div className="space-y-4 text-center">
-          <LoadingSpinner showText={false} />
-          <p className="animate-pulse text-sm font-medium text-nx-ink-2">
-            {stage === "exchanging"
-              ? t("guestPortal.loading.securing")
-              : t("guestPortal.loading.loadingBooking")}
-          </p>
+        <div className="w-full max-w-2xl">
+          <LoadingRegion loading={true} label={loadingMessage}>
+            <div className="space-y-4">
+              <p className="text-center text-sm font-medium text-nx-ink-2">{loadingMessage}</p>
+              <DetailPageSkeleton />
+            </div>
+          </LoadingRegion>
         </div>
       </div>
     );
