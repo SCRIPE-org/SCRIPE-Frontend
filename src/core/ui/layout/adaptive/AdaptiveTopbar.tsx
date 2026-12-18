@@ -1,0 +1,235 @@
+"use client";
+
+/**
+ * AdaptiveTopbar — Global Charcoal Identity Block + Surface Controls Header (`SCRIPE-823`).
+ *
+ * Implements V02 S00 -> V03 S01 -> V04 S02 topbar composition:
+ *  - Start zone (`data-nav-chrome="dark"`): mobile drawer toggle (`>=44px`), official SCRIPE
+ *    logo + wordmark + searchable workspace switcher (`AdaptiveWorkspaceSwitcher`).
+ *  - End controls zone (`bg-nx-surface`, `border-end-start-radius: 14px`):
+ *      - Exit Focus Mode button (`Show sidebar`) when Focus Mode is active.
+ *      - Explicit Organization/Tenant context pill bound live to `useAdminContext()` +
+ *        `TenantContextSwitcherDialog` (retains truncated tenant label on tablet per `UX-GAP-06`).
+ *      - Global Search trigger (`<bdi dir="ltr">Ctrl K</bdi>`).
+ *      - Notifications bell (when `QueryClientProvider` is active), Language EN/AR switcher,
+ *        Light/Dark `NxThemeSwitcher`, and `UserProfileDropdown`.
+ */
+
+import React, { useState } from "react";
+import dynamic from "next/dynamic";
+import { Building2, ChevronDown, Menu, PanelLeftOpen, Search } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
+import { LanguageSwitcher } from "@core/ui/layout/common/language-switcher";
+import { NxThemeSwitcher } from "@core/ui/layout/common/theme-switcher";
+import { useI18n } from "@core/providers/i18n-provider";
+import { useAdminContext } from "@core/hooks/useAdminContext";
+import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
+import { BRAND } from "@core/config/branding";
+import type { WorkspaceGroup } from "@core/navigation";
+import { AdaptiveWorkspaceSwitcher } from "./AdaptiveWorkspaceSwitcher";
+import type { OptionalPermissionContext } from "./use-adaptive-shell-runtime";
+import styles from "./adaptive-shell.module.css";
+
+const LazyTenantContextSwitcherDialog = dynamic(
+  () =>
+    import("@core/components/tenant-context").then((m) => ({
+      default: m.TenantContextSwitcherDialog,
+    })),
+  { ssr: false },
+);
+
+const LazyNotificationBell = dynamic(
+  () =>
+    import("@core/ui/notification").then((m) => ({
+      default: m.NotificationBell,
+    })),
+  { ssr: false },
+);
+
+const LazyUserProfileDropdown = dynamic(
+  () =>
+    import("@core/ui/user-profile-dropdown").then((m) => ({
+      default: m.UserProfileDropdown,
+    })),
+  { ssr: false },
+);
+
+export interface AdaptiveTopbarProps {
+  workspaces: readonly WorkspaceGroup[];
+  activeWorkspace: WorkspaceGroup | null;
+  onSwitchWorkspace: (workspaceKey: string) => void;
+  onSelectLockedWorkspace?: (workspace: WorkspaceGroup) => void;
+  isFocusMode: boolean;
+  onExitFocusMode: () => void;
+  isDrawerOpen: boolean;
+  onOpenDrawer: () => void;
+  mobileToggleRef: React.RefObject<HTMLButtonElement | null>;
+  onOpenSearch: () => void;
+  permissions: OptionalPermissionContext;
+  hasQueryClient: boolean;
+  extraActions?: React.ReactNode;
+  contextSwitcherOpen?: boolean;
+  onContextSwitcherOpenChange?: (open: boolean) => void;
+  focusExitRef?: React.RefObject<HTMLButtonElement | null>;
+}
+
+export function AdaptiveTopbar({
+  workspaces,
+  activeWorkspace,
+  onSwitchWorkspace,
+  onSelectLockedWorkspace,
+  isFocusMode,
+  onExitFocusMode,
+  isDrawerOpen,
+  onOpenDrawer,
+  mobileToggleRef,
+  onOpenSearch,
+  permissions,
+  hasQueryClient,
+  extraActions,
+  contextSwitcherOpen,
+  onContextSwitcherOpenChange,
+  focusExitRef,
+}: AdaptiveTopbarProps) {
+  const { t } = useI18n();
+  const { activeTenantName, isPlatform } = useAdminContext();
+  const [internalSwitcherOpen, setInternalSwitcherOpen] = useState(false);
+
+  const switcherOpen = contextSwitcherOpen ?? internalSwitcherOpen;
+  const setSwitcherOpen = onContextSwitcherOpenChange ?? setInternalSwitcherOpen;
+
+  const canSwitchContext = Boolean(
+    permissions &&
+    (permissions.hasPermission(SYSTEM_PERMISSIONS.TENANTS_DRILL_DOWN) ||
+      permissions.hasPermission(SYSTEM_PERMISSIONS.IDENTITY_CONTEXT_SWITCH)),
+  );
+
+  const orgLabel = isPlatform ? t("chrome.section.platform") : (activeTenantName ?? BRAND.name);
+  const orgRoleMeta = isPlatform
+    ? t("chrome.adaptiveShell.platformContext")
+    : t("chrome.section.organization");
+
+  return (
+    <header className={styles.topbar} data-testid="adaptive-topbar">
+      {/* Start Charcoal Brand + Workspace Zone */}
+      <div className={styles.brandZone} data-nav-chrome="dark">
+        <button
+          ref={mobileToggleRef}
+          type="button"
+          aria-label={t("chrome.adaptiveShell.openNavigation")}
+          aria-expanded={isDrawerOpen}
+          data-testid="adaptive-mobile-menu-trigger"
+          onClick={onOpenDrawer}
+          className={styles.mobileMenuTrigger}
+        >
+          <Menu className="h-5 w-5" aria-hidden="true" />
+        </button>
+
+        <AdaptiveWorkspaceSwitcher
+          workspaces={workspaces}
+          activeWorkspace={activeWorkspace}
+          onSwitchWorkspace={onSwitchWorkspace}
+          onSelectLockedWorkspace={onSelectLockedWorkspace}
+        />
+      </div>
+
+      {/* End Surface Controls Bar */}
+      <div className={styles.topControls}>
+        {isFocusMode && (
+          <button
+            ref={focusExitRef}
+            type="button"
+            data-testid="adaptive-exit-focus"
+            onClick={onExitFocusMode}
+            className={styles.focusExitBtn}
+          >
+            <PanelLeftOpen className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+            <span>{t("chrome.adaptiveShell.showSidebar")}</span>
+          </button>
+        )}
+
+        {/* Explicit Organization / Tenant Scope Context */}
+        {canSwitchContext ? (
+          <button
+            type="button"
+            aria-label={`${orgRoleMeta}: ${orgLabel}`}
+            data-testid="adaptive-context-trigger"
+            onClick={() => setSwitcherOpen(true)}
+            className={styles.contextTrigger}
+          >
+            <span className={styles.contextIconBox} aria-hidden="true">
+              <Building2 className="h-4 w-4" />
+            </span>
+            <span className={styles.contextCopy}>
+              <strong className={styles.contextName}>{orgLabel}</strong>
+              <span className={styles.contextMeta}>{orgRoleMeta}</span>
+            </span>
+            <ChevronDown
+              className="ms-1 hidden h-3.5 w-3.5 shrink-0 text-nx-ink-3 lg:inline"
+              aria-hidden="true"
+            />
+          </button>
+        ) : (
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                data-testid="adaptive-context-indicator"
+                className={styles.contextIndicator}
+                aria-label={`${orgRoleMeta}: ${orgLabel}`}
+                title={`${orgRoleMeta}: ${orgLabel}`}
+              >
+                <span className={styles.contextIconBox} aria-hidden="true">
+                  <Building2 className="h-4 w-4" />
+                </span>
+                <span className={styles.contextCopy}>
+                  <strong className={styles.contextName}>{orgLabel}</strong>
+                  <span className={styles.contextMeta}>{orgRoleMeta}</span>
+                </span>
+              </button>
+            </PopoverTrigger>
+            <PopoverContent align="end" sideOffset={8} className="w-60 p-3">
+              <div className="flex flex-col gap-0.5 text-start">
+                <span className="text-xs font-medium text-nx-ink-3">{orgRoleMeta}</span>
+                <strong className="text-sm font-semibold text-nx-ink">{orgLabel}</strong>
+              </div>
+            </PopoverContent>
+          </Popover>
+        )}
+
+        {/* Global Search Trigger (Cmd/Ctrl+K) */}
+        <button
+          type="button"
+          aria-label={t("nav.search")}
+          data-testid="adaptive-search-trigger"
+          onClick={onOpenSearch}
+          className={styles.searchTrigger}
+        >
+          <Search className="h-4 w-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
+          <span className={styles.searchTriggerText}>{t("nav.search")}</span>
+          <kbd className={styles.searchKbd}>
+            <bdi dir="ltr">Ctrl K</bdi>
+          </kbd>
+        </button>
+
+        {/* End Utilities Cluster */}
+        <div className={styles.topActionsCluster}>
+          {extraActions}
+          {hasQueryClient && (
+            <LazyNotificationBell
+              iconClassName="h-4 w-4"
+              className="h-9 w-9 shrink-0 rounded-nx-control border border-transparent text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-hover hover:text-nx-ink"
+            />
+          )}
+          <LanguageSwitcher />
+          <NxThemeSwitcher />
+          {hasQueryClient && <LazyUserProfileDropdown variant="compact" showName={false} />}
+        </div>
+      </div>
+
+      {hasQueryClient && canSwitchContext && switcherOpen && (
+        <LazyTenantContextSwitcherDialog open={switcherOpen} onOpenChange={setSwitcherOpen} />
+      )}
+    </header>
+  );
+}
