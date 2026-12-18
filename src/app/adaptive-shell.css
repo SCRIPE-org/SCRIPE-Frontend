@@ -25,7 +25,7 @@ html[data-shell="adaptive"] [data-shell-host="adaptive"] {
 
 html[data-shell="adaptive"] [data-shell-host="adaptive"] :focus-visible {
   outline: none;
-  box-shadow: var(--nx-focus-ring);
+  box-shadow: var(--shadow-nx-focus, var(--nx-focus));
 }
 
 html[data-shell="adaptive"][data-high-contrast="true"] {

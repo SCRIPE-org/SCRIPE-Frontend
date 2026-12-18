@@ -248,3 +248,11 @@ export function useWorkspace(): WorkspaceContextType {
   }
   return ctx;
 }
+
+/**
+ * Safe variant of {@link useWorkspace} for shared layout hosts that may render in isolated
+ * tests without a surrounding `WorkspaceProvider`.
+ */
+export function useOptionalWorkspace(): WorkspaceContextType | undefined {
+  return useContext(WorkspaceContext);
+}
