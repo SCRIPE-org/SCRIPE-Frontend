@@ -41,7 +41,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } fr
 import type { CSSProperties } from "react";
 import { Bell, CheckCheck, ExternalLink, RotateCcw } from "lucide-react";
 import { Button } from "@core/ui/button";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { Skeleton } from "@core/ui/skeleton";
 import { cn, resolveIntlLocale } from "@core/common/utils";
 import { useNotificationViewModel } from "./useNotificationViewModel";
 import { resolveSafeActionHref } from "@core/ui/sileo-toast/sileo-toast";
@@ -287,7 +288,20 @@ export function NotificationBell({ iconClassName = "h-5 w-5", className }: Notif
       {/* ── List ─────────────────────────────────────────────────────────── */}
       <div className="nexus-custom-scrollbar min-h-0 flex-1 overflow-y-auto">
         {vm.isLoading ? (
-          <LoadingSpinner size="sm" showText={false} className="py-10" />
+          <LoadingRegion loading={true} className="space-y-2 p-3">
+            {[0, 1, 2, 3].map((itemIdx) => (
+              <div
+                key={itemIdx}
+                className="flex items-start gap-3 rounded-nx-md border border-nx-line bg-nx-raised p-3"
+              >
+                <Skeleton shape="circle" className="h-8 w-8 shrink-0" />
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <Skeleton shape="text" className="w-3/4" />
+                  <Skeleton shape="text" className="h-3 w-1/2" />
+                </div>
+              </div>
+            ))}
+          </LoadingRegion>
         ) : vm.isError ? (
           // Distinct from the genuine-empty state below: a failed fetch must never be
           // presented as "no notifications" — the user needs to know it didn't load.

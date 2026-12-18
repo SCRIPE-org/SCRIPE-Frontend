@@ -4,7 +4,8 @@ import React, { useCallback, useContext, useEffect, useSyncExternalStore } from 
 import dynamic from "next/dynamic";
 import { QueryClientContext, type QueryClient } from "@tanstack/react-query";
 import { NexusLayout } from "@core/ui/layout/nexus/nexus-layout";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { ShellBootstrapSkeleton } from "@core/ui/skeleton-composites";
 import {
   DEFAULT_SHELL_KIND,
   isShellKillSwitchDomActive,
@@ -21,9 +22,11 @@ function AdaptiveShellLoadingFallback() {
     <div
       data-testid="adaptive-shell-loading"
       data-shell-host="adaptive"
-      className="flex min-h-0 flex-1 items-center justify-center bg-nx-ground text-nx-ink"
+      className="flex min-h-0 flex-1 bg-nx-ground text-nx-ink"
     >
-      <LoadingSpinner size="md" />
+      <LoadingRegion loading={true} className="flex min-w-0 flex-1">
+        <ShellBootstrapSkeleton variant="app" />
+      </LoadingRegion>
     </div>
   );
 }

@@ -195,8 +195,8 @@ vi.mock("@core/ui/layout/dashboard-layout", () => ({
     <div data-testid="dashboard-layout">{children}</div>
   ),
 }));
-vi.mock("@core/ui/loading-spinner", () => ({
-  LoadingSpinner: () => <div data-testid="loading-spinner" />,
+vi.mock("@core/ui/skeleton-composites", () => ({
+  ShellBootstrapSkeleton: () => <div data-testid="shell-bootstrap-skeleton" />,
 }));
 
 import { RouteGuard } from "@core/providers/route-guard";
@@ -784,16 +784,16 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
       </RouteGuard>,
     );
     await waitFor(() => expect(resolveInFlightPolicyCheck).toBeTypeOf("function"));
-    expect(screen.getByTestId("loading-spinner")).toBeInTheDocument();
+    expect(screen.getByTestId("shell-bootstrap-skeleton")).toBeInTheDocument();
     expect(screen.queryByTestId("protected-policy-gated")).not.toBeInTheDocument();
 
     // Sibling broadcasts policy-less TOKEN_REFRESHED while /me policy check is STILL pending:
-    // token is now present, yet protected content remains blocked behind LoadingSpinner (never fails open).
+    // token is now present, yet protected content remains blocked behind ShellBootstrapSkeleton (never fails open).
     await act(async () => {
       mockHasToken.mockReturnValue(true);
       mockOnTokenRefreshedRef.current?.("mock-jwt-token", undefined);
     });
-    expect(screen.getByTestId("loading-spinner")).toBeInTheDocument();
+    expect(screen.getByTestId("shell-bootstrap-skeleton")).toBeInTheDocument();
     expect(screen.queryByTestId("protected-policy-gated")).not.toBeInTheDocument();
     expect(mockGetCurrentPrincipal).not.toHaveBeenCalled();
 
@@ -1135,7 +1135,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
       </RouteGuard>,
     );
     expect(screen.queryByTestId("login-page-child")).not.toBeInTheDocument();
-    expect(screen.getByTestId("loading-spinner")).toBeInTheDocument();
+    expect(screen.getByTestId("shell-bootstrap-skeleton")).toBeInTheDocument();
     expect(mockClearSessionOnLoginMount).not.toHaveBeenCalled();
     expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(1);
 

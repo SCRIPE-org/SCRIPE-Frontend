@@ -11,7 +11,9 @@ import { TenantContextBanner } from "@core/ui/layout/shared/tenant-context-banne
 import { GracePeriodBanner } from "@core/components/GracePeriodBanner";
 import { PaymentWallDialog } from "@core/components/PaymentWallDialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@core/ui/avatar";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { Skeleton } from "@core/ui/skeleton";
+import { ShellBootstrapSkeleton } from "@core/ui/skeleton-composites";
 import { useAppStore } from "@core/store/useAppStore";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
@@ -23,8 +25,14 @@ import { DataExchangeFloatingDock } from "@core/data-exchange/presentation/compo
 // shouldBlockContent below). Fresh logins get the richer welcome loader instead.
 function LayoutLoadingFallback() {
   return (
-    <div className="flex h-[100dvh] items-center justify-center bg-nx-ground">
-      <LoadingSpinner />
+    <div className="flex h-[100dvh] bg-nx-ground">
+      <LoadingRegion
+        loading={true}
+        testId="authenticated-shell-loading"
+        className="flex min-w-0 flex-1"
+      >
+        <ShellBootstrapSkeleton variant="app" fullViewport />
+      </LoadingRegion>
     </div>
   );
 }
@@ -83,7 +91,9 @@ function LoginWelcomeLoader() {
           {t("common.gettingReady")}
         </p>
 
-        <LoadingSpinner size="sm" showText={false} className="mt-4 py-0" />
+        <LoadingRegion loading={true} className="mt-4 w-36">
+          <Skeleton shape="text" lines={1} className="h-2 w-full rounded-full" />
+        </LoadingRegion>
       </div>
     </div>
   );
