@@ -561,6 +561,7 @@ export const en = {
     edit_location_under: "Edit location under",
     root: "Root",
     loading: "Loading...",
+    refreshing: "Refreshing...",
     searching: "Searching...",
     noData: "No data available",
     error: "An error occurred",
