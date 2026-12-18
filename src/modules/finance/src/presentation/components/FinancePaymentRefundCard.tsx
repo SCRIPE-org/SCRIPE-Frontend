@@ -7,7 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { Checkbox } from "@core/ui/checkbox";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { TableSkeleton } from "@core/ui/skeleton-composites";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
 import { formatFinanceMoney, type FinanceScopeLabelMaps } from "../utils/formatFinance";
@@ -65,7 +66,11 @@ export function FinancePaymentRefundCard({ model, scopeMaps }: FinancePaymentRef
               min={0.01}
               step="0.01"
               dir="ltr"
-              value={lineState.useLineAttribution ? String(lineState.lineTotalAmount) : model.refundAmount}
+              value={
+                lineState.useLineAttribution
+                  ? String(lineState.lineTotalAmount)
+                  : model.refundAmount
+              }
               disabled={model.refunding || lineState.useLineAttribution}
               onChange={(e) => model.setRefundAmount(e.target.value)}
             />
@@ -111,7 +116,9 @@ export function FinancePaymentRefundCard({ model, scopeMaps }: FinancePaymentRef
               </Alert>
             )}
             {lineState.loading ? (
-              <LoadingSpinner showText={false} />
+              <LoadingRegion loading={true}>
+                <TableSkeleton rows={3} columns={2} />
+              </LoadingRegion>
             ) : lineState.eligibleLines.length === 0 ? (
               <p className="text-sm text-nx-ink-2">
                 {t("finance.payments.refund.noRefundableLines")}
@@ -127,7 +134,9 @@ export function FinancePaymentRefundCard({ model, scopeMaps }: FinancePaymentRef
                       data-testid={`finance-refund-line-${line.id}`}
                     >
                       <div className="min-w-0 space-y-1">
-                        <p className="truncate text-sm font-medium text-nx-ink">{line.description}</p>
+                        <p className="truncate text-sm font-medium text-nx-ink">
+                          {line.description}
+                        </p>
                         <div className="flex flex-wrap items-center gap-1.5 text-xs text-nx-ink-2">
                           {line.branchId && (
                             <Badge variant="outline">

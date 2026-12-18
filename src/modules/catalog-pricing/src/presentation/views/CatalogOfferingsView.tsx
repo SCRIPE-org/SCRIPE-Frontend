@@ -8,17 +8,11 @@ import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card, CardContent } from "@core/ui/card";
 import { EmptyState } from "@core/ui/empty-state";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { TableSkeleton } from "@core/ui/skeleton-composites";
 import { PageHeader } from "@core/ui/page-header";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@core/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import { CatalogPricingNav } from "../components/CatalogPricingNav";
 import { CreateOfferingDialog } from "../components/CreateOfferingDialog";
 import { OfferingDetailSheet } from "../components/OfferingDetailSheet";
@@ -135,7 +129,9 @@ export function CatalogOfferingsView() {
       </div>
 
       {model.loading ? (
-        <LoadingSpinner showText={false} />
+        <LoadingRegion loading={true}>
+          <TableSkeleton rows={6} columns={5} />
+        </LoadingRegion>
       ) : model.error && model.offerings.length === 0 ? (
         <EmptyState
           icon={AlertCircle}
