@@ -7,7 +7,8 @@ import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { Card, CardContent } from "@core/ui/card";
 import { EmptyState } from "@core/ui/empty-state";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { KpiRowSkeleton, TableSkeleton } from "@core/ui/skeleton-composites";
 import { AlertCircle, Building2, RefreshCw, ShieldAlert } from "lucide-react";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
 import { useVenueAttentionViewModel } from "@modules/venue/types";
@@ -47,9 +48,12 @@ export function VenueOverviewView({ facilityId, localDate }: Props) {
 
   if (state.stage === "loading" && !state.facilityName) {
     return (
-      <div className="flex h-96 items-center justify-center p-8">
-        <LoadingSpinner size="lg" />
-      </div>
+      <LoadingRegion loading={true} className="p-4 sm:p-6">
+        <div className="space-y-6">
+          <KpiRowSkeleton count={4} />
+          <TableSkeleton rows={5} columns={4} />
+        </div>
+      </LoadingRegion>
     );
   }
 

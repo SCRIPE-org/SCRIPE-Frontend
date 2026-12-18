@@ -124,7 +124,7 @@ export function ResourceGeneralTab({ vm }: Props) {
             className="border-nx-line flex h-16 flex-col items-center justify-center rounded-xl border-2 border-dashed text-nx-ink-2 transition-colors hover:border-primary hover:bg-primary/5"
           >
             {vm.uploadingPhoto ? (
-              <LoadingSpinner size="sm" showText={false} />
+              <LoadingSpinner size="inline" showText={false} />
             ) : (
               <>
                 <Plus className="size-4" />

@@ -7,7 +7,8 @@ import { AlertCircle, Lock, RefreshCw } from "lucide-react";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { EmptyState } from "@core/ui/empty-state";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { DetailPageSkeleton } from "@core/ui/skeleton-composites";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { usePermission } from "@core/hooks/use-permission";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -66,9 +67,9 @@ export function MoneyLandingView() {
 
   if ((canViewReceivables && !canViewPayments) || (!canViewReceivables && canViewPayments)) {
     return (
-      <div className="flex h-64 items-center justify-center">
-        <LoadingSpinner showText={false} />
-      </div>
+      <LoadingRegion loading={true}>
+        <DetailPageSkeleton />
+      </LoadingRegion>
     );
   }
 
