@@ -17,6 +17,7 @@ export const TENANTS_ENDPOINTS = {
   DELETE: (id: string) => `${V1}/Tenants/${id}`,
   CREATION_PERMISSIONS: `${V1}/Tenants/creation-permissions`,
   SETTINGS: (id: string) => `${V1}/Tenants/${id}/settings`,
+  SECURITY_POLICY: (id: string) => `${V1}/tenants/${id}/security-policy`,
   CURRENT_SETTINGS: `${V1}/customization/settings`,
   CURRENT_BRANDING: `${V1}/customization/branding`,
   PUBLISH_BRANDING: `${V1}/customization/settings/publish`,

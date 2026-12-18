@@ -12,7 +12,7 @@
 "use client";
 
 import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
-import { sanitizeCss, sanitizeRichHtml } from "@core/common/sanitize";
+import { sanitizeBrandingCss, sanitizeRichHtml } from "@core/common/sanitize";
 import { useI18n } from "@core/providers/i18n-provider";
 
 import { Button } from "@core/ui/button";
@@ -643,7 +643,9 @@ export function BuilderCustomHtml({
   // which escapes the style context and executes regardless of how safe the CSS itself is.
   return (
     <div className="scripe-custom-html w-full">
-      <style dangerouslySetInnerHTML={{ __html: CUSTOM_HTML_RESET + sanitizeCss(css || "") }} />
+      <style
+        dangerouslySetInnerHTML={{ __html: CUSTOM_HTML_RESET + sanitizeBrandingCss(css || "") }}
+      />
       <div dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(content) }} />
     </div>
   );

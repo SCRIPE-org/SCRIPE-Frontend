@@ -189,7 +189,7 @@ export function useAdminSettingsSync() {
         setIsTransitioning(false);
       }
     }
-  }, [isAuthenticated, mustChangePassword, requireMfaEnrollment]);
+  }, [isAuthenticated, hasToken, mustChangePassword, requireMfaEnrollment]);
 
   // ── Save settings to server (debounced) ──
   const saveToServer = useCallback(
@@ -310,12 +310,36 @@ export function useAdminSettingsSync() {
     if (!isAuthenticated) return;
 
     const handleSettingsChanged = (e: Event) => {
-      const customEvent = e as CustomEvent<{ changedField: string | null }>;
-      const changedField = customEvent.detail?.changedField;
+      const customEvent = e as CustomEvent<{
+        changedField?: string | null;
+        changedFields?: string[];
+        source?: string;
+      }>;
+      const changedFields =
+        customEvent.detail?.changedFields && customEvent.detail.changedFields.length > 0
+          ? customEvent.detail.changedFields
+          : customEvent.detail?.changedField
+            ? [customEvent.detail.changedField]
+            : [];
+      const source = customEvent.detail?.source;
 
-      // Track which field changed (for 409 field-level merge)
-      if (changedField) {
-        changedFieldsSinceLastSync.current.add(changedField);
+      // Ignore synthetic/non-user or fieldless hydration events
+      if (changedFields.length === 0 || (source !== undefined && source !== "user")) return;
+
+      // Never overwrite user/admin settings server-side during an active impersonation session
+      if (typeof window !== "undefined") {
+        try {
+          if (window.sessionStorage.getItem(STORAGE_KEYS.IMPERSONATING) === "true") {
+            return;
+          }
+        } catch {
+          /* ignore restricted storage */
+        }
+      }
+
+      // Track all changed setting keys (including reset/import operations) for 409 merge
+      for (const field of changedFields) {
+        changedFieldsSinceLastSync.current.add(field);
       }
 
       // Read the latest settings from localStorage (written by SettingsProvider)

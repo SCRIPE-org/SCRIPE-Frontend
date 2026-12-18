@@ -33,9 +33,11 @@ import { DashboardLayoutPreview } from "../components/DashboardLayoutPreview";
 import { type CanvasComponent } from "../../domain/entities/CanvasComponent";
 import { DragOverlayItem } from "../components/builder/DraggableCanvasItem";
 import { useBuilderStore } from "../viewmodels/useBuilderStore";
-import { Building2, LayoutGrid } from "lucide-react";
+import { AlertCircle, Building2, LayoutGrid } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
+import { Alert, AlertDescription } from "@core/ui/alert";
+import { Button } from "@core/ui/button";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
 import { SaveAsThemeModal } from "../components/SaveAsThemeModal";
@@ -146,6 +148,8 @@ export function CustomizerStudioView() {
   const storeCanvasGridRows = builderStore.canvasGridRows;
   const storeCanvasBackground = builderStore.canvasBackground;
   const storePositionMode = builderStore.positionMode;
+  const storeHasUserEdited = builderStore.hasUserEdited;
+  const markBuilderSynced = builderStore.markSynced;
   const pageOverrides = draft?.pageOverrides;
 
   // Helper: flush current builder state to the correct draft location
@@ -188,10 +192,13 @@ export function CustomizerStudioView() {
   ]);
 
   useEffect(() => {
-    // Detect builder → non-builder transition: flush state so preview gets latest
+    // Detect builder -> non-builder transition: flush ONLY when the user actually edited Canvas state
     if (wasBuilderMode.current && !isBuilderMode) {
       wasBuilderMode.current = false;
-      flushBuilderToDraft();
+      if (storeHasUserEdited) {
+        flushBuilderToDraft();
+        markBuilderSynced();
+      }
       return;
     }
     wasBuilderMode.current = isBuilderMode;
@@ -209,13 +216,18 @@ export function CustomizerStudioView() {
       return;
     }
 
+    if (!storeHasUserEdited) return;
+
     flushBuilderToDraft();
+    markBuilderSynced();
   }, [
     isBuilderMode,
     storeComponents,
     storeCanvasGridRows,
     storeCanvasBackground,
     storePositionMode,
+    storeHasUserEdited,
+    markBuilderSynced,
     activeAuthPage,
     flushBuilderToDraft,
   ]);
@@ -347,6 +359,21 @@ export function CustomizerStudioView() {
         onRefresh={vm.refreshDraft}
         onSaveAsTheme={handleSaveAsTheme}
       />
+
+      {vm.draftRefreshError && (
+        <Alert
+          variant="destructive"
+          className="mx-4 mt-2 flex items-center justify-between gap-3 py-2"
+        >
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <AlertDescription>{vm.draftRefreshError}</AlertDescription>
+          </div>
+          <Button type="button" variant="outline" size="sm" onClick={() => void vm.refreshDraft()}>
+            {t("common.retry")}
+          </Button>
+        </Alert>
+      )}
 
       {/* Builder Mode Indicator */}
       {isBuilderMode && (

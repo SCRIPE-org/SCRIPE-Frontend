@@ -27,6 +27,7 @@ import { applySettingsToDOM } from "@core/settings/dom-applicator";
 import {
   isTrustedSameOriginParentMessage,
   parseDashboardSettingsUpdateMessage,
+  postToPreviewParent,
   postToSameOriginParent,
 } from "@core/common/postmessage-security";
 import { MockDashboardContent } from "./MockDashboardContent";
@@ -148,21 +149,35 @@ export function DashboardPreviewShell() {
 
   // Listen for postMessage from studio parent — update in-memory state only
   useEffect(() => {
-    // Signal to studio that preview is ready
-    postToSameOriginParent({ type: "DASHBOARD_PREVIEW_READY" });
-
-    const handler = (e: MessageEvent) => {
-      if (!isTrustedSameOriginParentMessage(e)) return;
-
-      const newSettings = parseDashboardSettingsUpdateMessage(e.data, VALID_SETTINGS_KEYS);
+    const applyPayload = (data: unknown) => {
+      const newSettings = parseDashboardSettingsUpdateMessage(data, VALID_SETTINGS_KEYS);
       if (!newSettings) return;
 
       // Update in-memory state only — NO localStorage, NO events
       setPreviewOverrides((prev) => ({ ...prev, ...newSettings }));
     };
 
+    // Signal to studio that preview is ready (with MessageChannel port for sandbox="allow-scripts")
+    const channel = typeof MessageChannel !== "undefined" ? new MessageChannel() : null;
+    if (channel) {
+      channel.port1.onmessage = (event) => applyPayload(event.data);
+      if (!postToPreviewParent({ type: "DASHBOARD_PREVIEW_READY" }, [channel.port2])) {
+        postToSameOriginParent({ type: "DASHBOARD_PREVIEW_READY" });
+      }
+    } else {
+      postToSameOriginParent({ type: "DASHBOARD_PREVIEW_READY" });
+    }
+
+    const handler = (e: MessageEvent) => {
+      if (!isTrustedSameOriginParentMessage(e)) return;
+      applyPayload(e.data);
+    };
+
     window.addEventListener("message", handler);
-    return () => window.removeEventListener("message", handler);
+    return () => {
+      window.removeEventListener("message", handler);
+      channel?.port1.close();
+    };
   }, []);
 
   /**

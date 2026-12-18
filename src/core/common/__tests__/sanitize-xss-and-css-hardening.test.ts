@@ -65,6 +65,22 @@ describe("Area B — CSS, HTML, URI & CSV XSS/injection hardening", () => {
 
     const arbitraryPathCss = "body { background-image: url('/arbitrary/track.png'); }";
     expect(sanitizeCss(arbitraryPathCss)).toContain("background-image: none");
+
+    const quotedFunctionText = '.x::after { content: "cross-fade("; } .y { color: red; }';
+    expect(sanitizeCss(quotedFunctionText)).toBe(quotedFunctionText);
+
+    const urlQuoteBreakout =
+      'body{background-image:url(a");background-image:image-set("https://evil.example/x");}';
+    const cleanBreakout = sanitizeCss(urlQuoteBreakout);
+    expect(cleanBreakout).toBe("body{background-image:none;background-image:none;}");
+    expect(cleanBreakout.toLowerCase()).not.toContain("image-set");
+    expect(cleanBreakout.toLowerCase()).not.toContain("evil.example");
+
+    const nestedUrlQuoteImageSet =
+      'body{background-image:image-set(url(a") 1x);background-image:image-set("https://evil.example/x");}';
+    expect(sanitizeCss(nestedUrlQuoteImageSet)).toBe(
+      "body{background-image:none;background-image:none;}",
+    );
   });
 
   it("sanitizes rich & email HTML fail-closed with safe URIs and mandatory rel=noopener noreferrer", () => {

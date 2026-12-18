@@ -8,7 +8,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { isTrustedSameOriginIframeMessage } from "@core/common/postmessage-security";
+import { isTrustedPreviewIframeMessage } from "@core/common/postmessage-security";
 
 // ── Message Types ──────────────────────────────────────
 /**
@@ -36,62 +36,79 @@ export interface StudioDraftPayload {
  */
 export function useStudioBridge() {
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const previewPortRef = useRef<MessagePort | null>(null);
   const [isPreviewReady, setIsPreviewReady] = useState(false);
   const lastDraftRef = useRef<StudioDraftPayload | null>(null);
   const rafRef = useRef<number | null>(null);
 
-  // Listen for PREVIEW_READY from iframe
+  const postToPreview = useCallback((message: unknown) => {
+    if (previewPortRef.current) {
+      previewPortRef.current.postMessage(message);
+      return;
+    }
+    if (
+      iframeRef.current?.contentWindow &&
+      typeof window !== "undefined" &&
+      window.location.origin !== "null"
+    ) {
+      iframeRef.current.contentWindow.postMessage(message, window.location.origin);
+    }
+  }, []);
+
+  // Listen for PREVIEW_READY from iframe (supporting sandboxed MessageChannel port handshake)
   useEffect(() => {
     const handler = (e: MessageEvent) => {
-      if (!isTrustedSameOriginIframeMessage(e, iframeRef.current)) return;
+      if (!isTrustedPreviewIframeMessage(e, iframeRef.current)) return;
       if (e.data?.type === STUDIO_MSG.PREVIEW_READY) {
+        const incomingPort = e.ports?.[0] ?? null;
+        if (incomingPort) {
+          previewPortRef.current?.close();
+          previewPortRef.current = incomingPort;
+          incomingPort.start?.();
+        }
         setIsPreviewReady(true);
         // Re-send cached draft on iframe ready
-        if (lastDraftRef.current && iframeRef.current?.contentWindow) {
-          iframeRef.current.contentWindow.postMessage(
-            { type: STUDIO_MSG.DRAFT_UPDATE, payload: lastDraftRef.current },
-            window.location.origin,
-          );
+        if (lastDraftRef.current) {
+          postToPreview({ type: STUDIO_MSG.DRAFT_UPDATE, payload: lastDraftRef.current });
         }
       }
     };
     window.addEventListener("message", handler);
-    return () => window.removeEventListener("message", handler);
-  }, []);
+    return () => {
+      window.removeEventListener("message", handler);
+      previewPortRef.current?.close();
+      previewPortRef.current = null;
+    };
+  }, [postToPreview]);
 
   // Send draft changes to iframe (throttled via rAF)
-  const sendDraft = useCallback((draft: StudioDraftPayload) => {
-    lastDraftRef.current = draft;
+  const sendDraft = useCallback(
+    (draft: StudioDraftPayload) => {
+      lastDraftRef.current = draft;
 
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(() => {
-      if (!iframeRef.current?.contentWindow) return;
-      iframeRef.current.contentWindow.postMessage(
-        { type: STUDIO_MSG.DRAFT_UPDATE, payload: draft },
-        window.location.origin,
-      );
-    });
-  }, []);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = requestAnimationFrame(() => {
+        postToPreview({ type: STUDIO_MSG.DRAFT_UPDATE, payload: draft });
+      });
+    },
+    [postToPreview],
+  );
 
   // Reset preview to live settings
   const resetPreview = useCallback(() => {
     lastDraftRef.current = null;
-    if (!iframeRef.current?.contentWindow) return;
-    iframeRef.current.contentWindow.postMessage({ type: STUDIO_MSG.RESET }, window.location.origin);
-  }, []);
+    postToPreview({ type: STUDIO_MSG.RESET });
+  }, [postToPreview]);
 
   // Handle iframe load — re-send last draft
   const handleIframeLoad = useCallback(() => {
-    // Give iframe a moment to set up its listener
+    // Give iframe a moment to set up its listener / MessageChannel handshake
     setTimeout(() => {
-      if (lastDraftRef.current && iframeRef.current?.contentWindow) {
-        iframeRef.current.contentWindow.postMessage(
-          { type: STUDIO_MSG.DRAFT_UPDATE, payload: lastDraftRef.current },
-          window.location.origin,
-        );
+      if (lastDraftRef.current) {
+        postToPreview({ type: STUDIO_MSG.DRAFT_UPDATE, payload: lastDraftRef.current });
       }
     }, 300);
-  }, []);
+  }, [postToPreview]);
 
   // Cleanup rAF on unmount
   useEffect(() => {

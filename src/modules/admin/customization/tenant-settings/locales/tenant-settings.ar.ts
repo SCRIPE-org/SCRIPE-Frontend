@@ -89,6 +89,20 @@ export const ar = {
     saving: "جاري الحفظ...",
     saveSuccess: "تم حفظ الإعدادات بنجاح",
     saveError: "فشل في حفظ الإعدادات",
+    securityPolicyConflict:
+      "تم تعديل سياسات الأمان في جلسة أخرى أثناء حفظ العلامة التجارية. تم حفظ الإعدادات العامة؛ يرجى مراجعة إعدادات الأمان قبل إعادة المحاولة.",
+    securityPolicyConflictTitle: "تعارض متزامن في سياسات الأمان",
+    securityPolicyConflictServer: "الخادم",
+    securityPolicyConflictYours: "مسودتك",
+    securityPolicyConflictPrevious: "السابق",
+    securityPolicyConflictConfirmLabel: "لقد راجعت تغييرات الخادم مقارنةً بقيم مسودتي أعلاه",
+    securityPolicyConflictUseServer: "استخدام قيمة الخادم",
+    unverifiedGeneralSaveTitle: "حالة الحفظ غير مؤكدة",
+    unverifiedGeneralSaveDesc:
+      "تعذر التحقق مما إذا كان تحديث العلامة التجارية قد وصل إلى الخادم. يرجى التحقق من إعدادات الخادم الحالية قبل إعادة المحاولة.",
+    verifyServerSettings: "التحقق من إعدادات الخادم",
+    reconcileReloadServer: "إعادة تحميل إعدادات الخادم",
+    reconcileKeepMine: "تأكيد المراجعة والاحتفاظ بتعديلات الأمان",
     loadError: "فشل في تحميل الإعدادات",
     systemAdminMessage:
       "مدراء النظام ليس لديهم إعدادات مستأجر. يرجى استخدام صفحة إدارة المستأجرين لتكوين إعدادات مستأجر محدد.",

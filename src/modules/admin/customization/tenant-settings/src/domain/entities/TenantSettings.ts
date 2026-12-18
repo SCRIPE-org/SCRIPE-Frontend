@@ -61,6 +61,7 @@ export interface TenantSettings {
   privacyPolicyUrl: string | null;
   settingsVersion: number;
   isSafeMode: boolean;
+  rowVersion?: string | null;
 
   // Context mode returned by backend
   mode?: "my" | "system" | "tenant";

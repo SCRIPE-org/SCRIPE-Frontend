@@ -29,7 +29,7 @@ export interface ICustomizationService {
   rollback(targetVersion: number): Promise<void>;
 
   // ── Tenant Display Prefs (DashboardThemeJson) ──
-  saveTenantDisplayPrefs(dashboardThemeJson: string): Promise<void>;
+  saveTenantDisplayPrefs(dashboardThemeJson: string, rowVersion?: string | null): Promise<void>;
 
   // ── Tenant-Scoped (Drilldown) ──
   getTenantSettingsById(tenantId: string): Promise<BrandingResponseJson>;

@@ -18,7 +18,6 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { sanitizeCss } from "@core/common/sanitize";
 import {
   parseLoginBrandingJson,
   parseSlotConfig,
@@ -136,53 +135,16 @@ export function useLoginBrandingTokens({
     styleEl.textContent = cssBlocks.join("\n\n");
     document.head.appendChild(styleEl);
 
-    // ── Load Google Fonts runtime ───────────────────────────────────────
-    const fontsToLoad = new Set<string>();
-    for (const tokenKey of ["font.heading", "font.body", "font.bodyAr"] as const) {
-      const fontName = tokens[tokenKey];
-      if (fontName && fontName !== "system-ui" && fontName !== "inherit") {
-        fontsToLoad.add(fontName);
-      }
-    }
-    const fontLinkIds: string[] = [];
-    fontsToLoad.forEach((fontName) => {
-      const linkId = `studio-font-${fontName.replace(/\s+/g, "-").toLowerCase()}`;
-      if (!document.getElementById(linkId)) {
-        const link = document.createElement("link");
-        link.id = linkId;
-        link.rel = "stylesheet";
-        link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fontName)}:wght@300;400;500;600;700;800;900&display=swap`;
-        document.head.appendChild(link);
-      }
-      fontLinkIds.push(linkId);
-    });
-
+    // Local fonts only (@UX-DEC-07-G): remove external Google Fonts CDN stylesheet injection.
     return () => {
       styleEl.remove();
-      fontLinkIds.forEach((id) => document.getElementById(id)?.remove());
     };
   }, [tokens, isSafeMode]);
 
-  // ── Inject custom CSS (LAST — highest cascade priority) ───────────────
+  // Raw author `customCss` injection is intentionally disabled on auth surfaces (@UX-DEC-07-C).
   useEffect(() => {
-    if (typeof document === "undefined" || isSafeMode) return;
-    let customCss = "";
-    try {
-      const raw = loginBrandingJson ? JSON.parse(loginBrandingJson) : {};
-      customCss = sanitizeCss(raw.customCss || "").replace(/vbscript\s*:/gi, "");
-    } catch {
-      /* ignore */
-    }
-    if (!customCss.trim()) return;
-
+    if (typeof document === "undefined") return;
     document.querySelector("[data-studio-custom-css]")?.remove();
-    const styleEl = document.createElement("style");
-    styleEl.setAttribute("data-studio-custom-css", "true");
-    styleEl.textContent = customCss;
-    document.head.appendChild(styleEl);
-    return () => {
-      styleEl.remove();
-    };
   }, [loginBrandingJson, isSafeMode]);
 
   // ── Parse a11y config for DOM rendering ───────────────────────────────

@@ -12,7 +12,12 @@ export interface ITenantSettingsRepository {
   getMySettings(): Promise<Result<TenantSettings, Error>>;
 
   /**
-   * Update the current user's tenant settings
+   * Update the current user's general/branding tenant settings
    */
   updateMySettings(settings: Partial<TenantSettings>): Promise<Result<void, Error>>;
+
+  /**
+   * Update the current user's tenant security policy settings
+   */
+  updateSecurityPolicy(settings: Partial<TenantSettings>): Promise<Result<void, Error>>;
 }

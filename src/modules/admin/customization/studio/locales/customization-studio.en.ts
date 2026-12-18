@@ -37,6 +37,7 @@ export const en = {
     resetSuccess: "Branding reset successfully",
     resetFailed: "Failed to reset branding",
     refresh: "Refresh from server",
+    refreshFailed: "Failed to refresh draft from server",
     systemDefaultsBanner:
       "Editing System Defaults - applied to all tenants without custom branding",
     customizingTenant: "Customizing:",

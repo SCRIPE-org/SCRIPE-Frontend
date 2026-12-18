@@ -92,7 +92,9 @@ export function TenantSettingsEditDialog({
   };
 
   const handleSave = () => {
-    const request: UpdateTenantSettingsRequest = {};
+    const request: UpdateTenantSettingsRequest = {
+      rowVersion: formData.rowVersion ?? undefined,
+    };
 
     if (activeTab === "security") {
       request.passwordMinLength = formData.passwordMinLength;

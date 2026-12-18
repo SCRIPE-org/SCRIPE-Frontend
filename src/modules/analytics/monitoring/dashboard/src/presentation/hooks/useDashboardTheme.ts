@@ -14,9 +14,15 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
-import { saveTenantDisplayPrefs } from "@core/services/module-bridges";
+import {
+  TENANT_SETTINGS_MY_QUERY_KEY,
+  mergeDashboardThemePrefsJson,
+  writeDashboardThemeStorageMirror,
+} from "@core/common/dashboard-theme-prefs";
+import { getMyTenantSettingsSnapshot, saveTenantDisplayPrefs } from "@core/services/module-bridges";
 import { useDashboardThemeStore } from "./useDashboardThemeStore";
 import {
+  parseDashboardThemeJson,
   type DashboardThemeConfig,
   type CardRadius,
   type ShadowLevel,
@@ -117,26 +123,45 @@ export function useDashboardTheme() {
   // ── Save mutation ──
   const saveMutation = useMutation({
     mutationFn: async (configToSave: DashboardThemeConfig) => {
-      // Merge with existing prefs to keep backward compat
-      const json = JSON.stringify(configToSave);
-      // Persisted through the core bridge. The old registry lookup resolved to `undefined`
-      // (nothing imports the `@modules/customization` barrel), so this line threw on every save.
-      await saveTenantDisplayPrefs(json);
+      const liveSettings = await getMyTenantSettingsSnapshot();
+      // Restrict Dashboard Theme writes strictly to visual/layout fields owned by Dashboard Studio
+      // so Branding's theme/language/sidebarCollapsed server values are never clobbered.
+      const {
+        theme: _omitTheme,
+        language: _omitLanguage,
+        sidebarCollapsed: _omitSidebarCollapsed,
+        ...dashboardOwnedPatch
+      } = configToSave;
+      const { json } = mergeDashboardThemePrefsJson(
+        liveSettings.dashboardThemeJson,
+        dashboardOwnedPatch as Record<string, unknown>,
+      );
+      await saveTenantDisplayPrefs(json, liveSettings.rowVersion);
+      return json;
     },
-    onSuccess: () => {
+    onSuccess: (mergedJson) => {
       toastSuccess({
         title: t("dashboard.studio.saveSuccess"),
       });
 
-      // Write to localStorage for immediate apply
-      localStorage.setItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, JSON.stringify(draft));
+      // Write merged payload to localStorage mirror while retaining client enforcement metadata locally
+      writeDashboardThemeStorageMirror(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, mergedJson);
+      queryClient.setQueryData<Record<string, unknown> | undefined>(
+        TENANT_SETTINGS_MY_QUERY_KEY,
+        (prev) => (prev ? { ...prev, dashboardThemeJson: mergedJson } : prev),
+      );
 
-      // Update the shared Zustand store's persistedConfig so it doesn't revert
-      setPersistedConfig(draft);
+      // Update the shared Zustand store's persistedConfig from the merged server result
+      setPersistedConfig(parseDashboardThemeJson(mergedJson));
 
-      // Invalidate branding cache
+      // Refresh branding & settings caches
+      queryClient.removeQueries({ queryKey: ["tenantSettings"], type: "inactive" });
       queryClient.invalidateQueries({ queryKey: ["tenantSettings"] });
+      queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
       queryClient.invalidateQueries({ queryKey: ["tenant-branding"] });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("tenant-branding-refresh"));
+      }
 
       setIsStudioOpen(false);
     },

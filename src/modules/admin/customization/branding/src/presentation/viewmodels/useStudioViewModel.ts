@@ -16,7 +16,7 @@
  */
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useRef } from "react";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -29,10 +29,7 @@ import {
   getCustomFieldsExtension,
   decodeCustomFieldName,
 } from "@core/crud/customFieldsExtension";
-import type {
-  LoginSlotId,
-  ContentBlock,
-} from "@core/common/types/login-branding.types";
+import type { LoginSlotId, ContentBlock } from "@core/common/types/login-branding.types";
 import {
   DEFAULT_CANVAS_COMPONENTS,
   DEFAULT_CANVAS_GRID_ROWS,
@@ -83,23 +80,25 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
 
   const targetTenantId = options?.targetTenantId;
 
+  const fetchStudioBranding = useCallback(async (): Promise<TenantBrandingData | null> => {
+    try {
+      if (targetTenantId) {
+        // Drilldown mode: fetch via repository
+        const entity = await repository.getTenantBrandingById(targetTenantId);
+        return entity.toProps() as unknown as TenantBrandingData;
+      }
+      // My tenant mode via repository
+      const entity = await repository.getMyBranding();
+      return entity.toProps() as unknown as TenantBrandingData;
+    } catch {
+      return null;
+    }
+  }, [repository, targetTenantId]);
+
   // â”€â”€ Fetch raw branding data via Repository â”€â”€
   const brandingQuery = useQuery<TenantBrandingData | null>({
     queryKey: ["studio-branding", targetTenantId ?? "self"],
-    queryFn: async () => {
-      try {
-        if (targetTenantId) {
-          // Drilldown mode: fetch via repository
-          const entity = await repository.getTenantBrandingById(targetTenantId);
-          return entity.toProps() as unknown as TenantBrandingData;
-        }
-        // My tenant mode via repository
-        const entity = await repository.getMyBranding();
-        return entity.toProps() as unknown as TenantBrandingData;
-      } catch {
-        return null;
-      }
-    },
+    queryFn: fetchStudioBranding,
     staleTime: 30_000,
   });
 
@@ -114,13 +113,14 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
 
   // â”€â”€ State â”€â”€
   const [draft, setDraft] = useState<StudioDraft>(DEFAULT_DRAFT);
+  const [draftBaseVersion, setDraftBaseVersion] = useState<number | null>(null);
+  const [draftRefreshError, setDraftRefreshError] = useState<string | null>(null);
   const [isDirty, setIsDirty] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const [deviceSize, setDeviceSize] = useState<DeviceSize>("desktop");
   const [activePanel, setActivePanel] = useState<StudioPanel>("layout");
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
   const [activeAuthPage, setActiveAuthPage] = useState<AuthPageId>("login");
-  const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // â”€â”€ Build draft from branding data (reused by init + discard) â”€â”€
   const buildDraftFromBranding = useCallback(
@@ -355,13 +355,15 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
   );
 
   // â”€â”€â”€ Initialize draft from live settings (render-time state-based) â”€â”€â”€
-  const [prevBranding, setPrevBranding] = useState(branding);
+  const [prevBranding, setPrevBranding] = useState<typeof branding>(undefined);
   if (branding !== prevBranding) {
     setPrevBranding(branding);
-    if (branding) {
+    // Do not overwrite unsaved Studio edits or their base version on a background/reconnect refetch
+    if (branding && !isDirty) {
       try {
         const newDraft = buildDraftFromBranding(branding, true);
         setDraft(newDraft);
+        setDraftBaseVersion((branding as { settingsVersion?: number }).settingsVersion ?? 0);
         // NOTE: Do NOT setIsDirty here. The draft is already persisted server-side.
         // Auto-save should only fire when the USER actually makes changes.
       } catch {
@@ -719,38 +721,8 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
     return JSON.stringify(slotConfig);
   }, [slotConfig]);
 
-  // â”€â”€ Auto-save draft every 5s â”€â”€
-  useEffect(() => {
-    if (!isDirty || !branding) return; // Guard: skip if no tenant context
-
-    if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
-    autoSaveTimerRef.current = setTimeout(async () => {
-      try {
-        const draftJson = buildDraftJson();
-        const draftDashboardThemeJson = JSON.stringify(draft.dashboardSettings);
-        if (targetTenantId) {
-          // Drilldown: save draft to specific tenant via repository
-          await repository.updateTenantSettingsById(targetTenantId, {
-            draftBrandingJson: draftJson,
-            draftDashboardThemeJson,
-          });
-        } else {
-          // My tenant via repository
-          await repository.updateMySettings({
-            draftBrandingJson: draftJson,
-            draftDashboardThemeJson,
-          });
-        }
-        setLastSavedAt(new Date());
-      } catch {
-        // Silent fail â€” draft save is non-critical
-      }
-    }, 5000);
-
-    return () => {
-      if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
-    };
-  }, [isDirty, draft, branding, buildDraftJson, repository]);
+  // Unsolicited 5-second background auto-PUT is disabled (SCRIPE-805 / F-STU-002):
+  // draft edits stay in memory until the admin explicitly clicks Save Draft or Publish.
 
   // â”€â”€ Publish â”€â”€
   const publishMutation = useMutation({
@@ -772,20 +744,27 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
           draftBrandingJson: draftJson,
           draftDashboardThemeJson,
         });
-        const currentVersion = (branding as any)?.settingsVersion ?? 0;
-        await repository.publishBranding(currentVersion);
+        const expectedVersion = draftBaseVersion ?? (branding as any)?.settingsVersion ?? 0;
+        await repository.publishBranding(expectedVersion);
       }
     },
     onSuccess: () => {
       toastSuccess({ title: t("studio.publishSuccess") });
       setIsDirty(false);
+      setDraftBaseVersion((prev) => (prev !== null ? prev + 1 : null));
       setLastSavedAt(new Date());
+      queryClient.removeQueries({ queryKey: ["tenantSettings"], type: "inactive" });
       queryClient.invalidateQueries({ queryKey: ["tenantSettings"] });
       queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
       queryClient.invalidateQueries({ queryKey: ["customization"] });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("tenant-branding-refresh"));
+      }
     },
     onError: (error: Error) => {
-      const isConflict = error.message?.includes("409") || error.message?.includes("conflict");
+      const status = (error as { status?: number })?.status;
+      const isConflict =
+        status === 409 || error.message?.includes("409") || /conflict/i.test(error.message ?? "");
       toastError({
         title: isConflict ? t("studio.versionConflict") : t("studio.publishFailed"),
         description: error.message,
@@ -958,15 +937,20 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
         try {
           const restored = buildDraftFromBranding(branding, false); // false = use live only, skip draft
           setDraft(restored);
+          setDraftBaseVersion((branding as { settingsVersion?: number }).settingsVersion ?? 0);
         } catch {
           setDraft(DEFAULT_DRAFT);
         }
       } else {
         setDraft(DEFAULT_DRAFT);
       }
+      queryClient.removeQueries({ queryKey: ["tenantSettings"], type: "inactive" });
       queryClient.invalidateQueries({ queryKey: ["tenantSettings"] });
       queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
       queryClient.invalidateQueries({ queryKey: ["customization"] });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("tenant-branding-refresh"));
+      }
     },
     onError: (error: Error) => {
       setShowDiscardConfirm(false);
@@ -1149,20 +1133,71 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
       setIsDirty(false);
       setIsPreviewingTheme(false);
       savedDraftRef.current = null;
+      queryClient.removeQueries({ queryKey: ["tenantSettings"], type: "inactive" });
+      queryClient.invalidateQueries({ queryKey: ["tenantSettings"] });
       queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
       queryClient.invalidateQueries({ queryKey: ["customization"] });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("tenant-branding-refresh"));
+      }
     },
     onError: (error: Error) => {
       toastError({ title: t("studio.resetFailed"), description: error.message });
     },
   });
 
-  // â”€â”€ Refresh draft from server â”€â”€
-  const refreshDraft = useCallback(async () => {
-    await queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
+  // â”€â”€ Refresh draft from server (explicit replacement on Apply Theme) â”€â”€
+  const refreshDraft = useCallback(async (): Promise<boolean> => {
+    const queryKey = ["studio-branding", targetTenantId ?? "self"] as const;
+    let fresh: TenantBrandingData | null = null;
+    try {
+      await queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
+      const state = queryClient.getQueryState(queryKey);
+      fresh =
+        state && !state.isInvalidated
+          ? (queryClient.getQueryData<TenantBrandingData | null>(queryKey) ?? null)
+          : await queryClient.fetchQuery<TenantBrandingData | null>({
+              queryKey,
+              queryFn: fetchStudioBranding,
+              staleTime: 0,
+            });
+    } catch {
+      fresh = null;
+    }
+
+    if (!fresh) {
+      const message = t("studio.refreshFailed");
+      setDraftRefreshError(message);
+      toastError({ title: message });
+      return false;
+    }
+
+    try {
+      const nextDraft = buildDraftFromBranding(fresh, true);
+      setDraft(nextDraft);
+      setDraftBaseVersion((fresh as { settingsVersion?: number }).settingsVersion ?? 0);
+      setIsDirty(false);
+      setPrevBranding(fresh);
+      setDraftRefreshError(null);
+    } catch (err) {
+      const message = t("studio.refreshFailed");
+      setDraftRefreshError(message);
+      toastError({
+        title: message,
+        description: err instanceof Error ? err.message : undefined,
+      });
+      return false;
+    }
+
+    queryClient.removeQueries({ queryKey: ["tenantSettings"], type: "inactive" });
+    await queryClient.invalidateQueries({ queryKey: ["tenantSettings"] });
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("tenant-branding-refresh"));
+    }
     setIsPreviewingTheme(false);
     savedDraftRef.current = null;
-  }, [queryClient]);
+    return true;
+  }, [queryClient, targetTenantId, fetchStudioBranding, buildDraftFromBranding, toastError, t]);
 
   return {
     t,
@@ -1218,6 +1253,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
     isResetting: resetMutation.isPending,
     // Refresh
     refreshDraft,
+    draftRefreshError,
     // Loading & context
     isLoading: brandingQuery.isLoading,
     isTenantContext: true, // Backend always returns data (system defaults for system admin)

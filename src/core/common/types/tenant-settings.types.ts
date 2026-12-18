@@ -71,11 +71,57 @@ export interface TenantSettingsModel {
   privacyPolicyUrl: string | null;
   settingsVersion: number;
   isSafeMode: boolean;
+  rowVersion?: string | null;
 
   mode?: "my" | "system" | "tenant";
 }
 
-/** Request payload for updating tenant security, quota, audit, and branding settings. */
+/**
+ * Canonical set of tenant security-policy keys governed by `tenant_security_policy.update`
+ * and separated from general branding/customization settings (SCRIPE-805 / F-SEC-001).
+ */
+export const TENANT_SECURITY_POLICY_KEYS = new Set<string>([
+  "passwordMinLength",
+  "passwordRequireUppercase",
+  "passwordRequireLowercase",
+  "passwordRequireNumber",
+  "passwordRequireSpecial",
+  "passwordHistoryCount",
+  "checkBreachedPasswords",
+  "loginLockoutThreshold",
+  "loginLockoutMinutes",
+  "require2FA",
+  "identityProviderMode",
+  "authenticationMode",
+  "allowOwnerBreakGlassLocalLogin",
+  "venueOperatorScopeMode",
+  "operationalScopeMode",
+  "passwordExpiryDays",
+]);
+
+/** Dedicated payload for `PUT /api/v1/tenant-settings/security-policy` and `PUT /api/v1/tenants/{id}/security-policy`. */
+export interface UpdateTenantSecurityPolicyRequest {
+  passwordMinLength?: number;
+  passwordRequireUppercase?: boolean;
+  passwordRequireNumber?: boolean;
+  passwordRequireSpecial?: boolean;
+  passwordRequireLowercase?: boolean;
+  passwordHistoryCount?: number;
+  checkBreachedPasswords?: boolean;
+  loginLockoutThreshold?: number;
+  loginLockoutMinutes?: number;
+  require2FA?: boolean;
+  identityProviderMode?: IdentityProviderMode;
+  authenticationMode?: TenantAuthenticationMode;
+  allowOwnerBreakGlassLocalLogin?: boolean;
+  venueOperatorScopeMode?: string;
+  operationalScopeMode?: string;
+  passwordExpiryDays?: number | null;
+  rowVersion?: string | null;
+  stepUpToken?: string | null;
+}
+
+/** Request payload for updating tenant quota, audit, and branding settings. */
 export interface UpdateTenantSettingsRequest {
   maxAdmins?: number;
   maxRoles?: number;
@@ -114,4 +160,5 @@ export interface UpdateTenantSettingsRequest {
   slotConfigJson?: string | null;
   termsOfServiceUrl?: string | null;
   privacyPolicyUrl?: string | null;
+  rowVersion?: string | null;
 }

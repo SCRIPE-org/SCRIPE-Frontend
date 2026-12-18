@@ -3,7 +3,11 @@
 
 import type React from "react";
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { ThemeProvider as NextThemesProvider } from "next-themes";
 import dynamic from "next/dynamic";
+import { isFrameablePreviewPath } from "@core/config/security-headers";
+import { IsolatedPreviewProvider } from "@core/providers/isolated-preview-context";
 import { ThemeProvider } from "@core/providers/theme-provider";
 import { I18nProvider, type Language } from "@core/providers/i18n-provider";
 import { ServiceProvider } from "@core/providers/service-provider";
@@ -93,7 +97,11 @@ export function AppProvider({
   initialLanguage?: Language;
   nonce?: string;
 }) {
+  const pathname = usePathname() ?? "";
+  const isIsolatedPreview = isFrameablePreviewPath(pathname);
+
   useEffect(() => {
+    if (isIsolatedPreview) return;
     if (
       typeof window !== "undefined" &&
       "serviceWorker" in navigator &&
@@ -103,7 +111,29 @@ export function AppProvider({
         // Non-fatal in unsupported/private browsing contexts
       });
     }
-  }, []);
+  }, [isIsolatedPreview]);
+
+  // Isolated preview routes (`/dashboard-preview`, `/studio-preview`) are strictly
+  // presentational: zero auth refresh, SignalR, settings hydration, or API providers.
+  if (isIsolatedPreview) {
+    return (
+      <IsolatedPreviewProvider>
+        <NextThemesProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange={true}
+          nonce={nonce}
+        >
+          <TooltipProvider>
+            <I18nProvider initialLanguage={initialLanguage} isolatedPreview>
+              {children}
+            </I18nProvider>
+          </TooltipProvider>
+        </NextThemesProvider>
+      </IsolatedPreviewProvider>
+    );
+  }
 
   return (
     <>

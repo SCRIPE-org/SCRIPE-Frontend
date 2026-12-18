@@ -81,12 +81,24 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     }
   });
 
-  // Gap #2/#7: Track whether we're inside a merge operation.
-  // When true, auto-save is suppressed to prevent feedback loops.
-  const isMergingRef = useRef(false);
+  // Track explicit user-initiated mutations via monotonic sequence counter.
+  // Mount hydration, reload, logout, and external server-sync events NEVER
+  // increment this counter, eliminating race conditions where queueMicrotask
+  // cleared isMergingRef before React 19 committed effects.
+  function isAllowedSettingPath(key: string, allowedPaths: string[] | null | undefined): boolean {
+    if (!allowedPaths || allowedPaths.length === 0) return true;
+    if (allowedPaths.includes(key)) return true;
+    // Mirror merge-engine.ts:290 satellite-field exception so selecting a preset
+    // when only colorTheme is whitelisted also permits colorThemeCustomized.
+    return key === "colorThemeCustomized" && allowedPaths.includes("colorTheme");
+  }
 
-  // M11: Track which field was last changed (for sync hook's 409 field-level merge)
-  const [lastChangedField, setLastChangedField] = useState<string | null>(null);
+  const [userMutation, setUserMutation] = useState<{
+    seq: number;
+    entries: Array<{ seq: number; field: string | null; fields: string[] }>;
+  }>({ seq: 0, entries: [] });
+  const lastPersistedSeqRef = useRef(0);
+  const wasAuthenticatedRef = useRef(isAuthenticated);
 
   // ── Merge function ──────────────────────────────────────
 
@@ -104,22 +116,15 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
       // Update override control state
       setOverrideControl(result.overrideControl);
-
-      // Wrap in isMerging flag so auto-save effect ignores this state change
-      isMergingRef.current = true;
       setSettings(result.settings);
     } catch (error) {
       appLogger.error("Failed to load settings:", error);
     } finally {
       setIsHydrated(true);
-      // Clear merging flag on next microtask (after React batches the state update)
-      queueMicrotask(() => {
-        isMergingRef.current = false;
-      });
     }
   }, []);
 
-  // ── Initial merge on mount ──────────────────────────────
+  // ── Initial merge on mount (read-only hydration; never mutates server) ──
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -127,7 +132,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     });
   }, [mergeAndApplySettings]);
 
-  // ── Re-merge on external events ─────────────────────────
+  // ── Re-merge on external events (read-only sync; never triggers PUT) ──
 
   useEffect(() => {
     const handler = () => mergeAndApplySettings();
@@ -139,34 +144,46 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     };
   }, [mergeAndApplySettings]);
 
-  // ── Logout reset (Gap #7) ──────────────────────────────
+  // ── Logout reset (Gap #7 — read-only local reset on authenticated->logged-out transition) ──
 
   useEffect(() => {
-    if (!isAuthenticated && isHydrated) {
+    const wasAuth = wasAuthenticatedRef.current;
+    wasAuthenticatedRef.current = isAuthenticated;
+    if (wasAuth && !isAuthenticated && isHydrated) {
+      lastPersistedSeqRef.current = userMutation.seq;
       queueMicrotask(() => {
-        isMergingRef.current = true;
         setSettings(defaultSettings);
-        queueMicrotask(() => {
-          isMergingRef.current = false;
-        });
       });
     }
-  }, [isAuthenticated, isHydrated]);
+  }, [isAuthenticated, isHydrated, userMutation.seq]);
 
-  // ── Auto-save to localStorage (Gap #2/#7) ──────────────
+  // ── Persist & broadcast strictly on genuine user mutations ──────────────
 
   const autoSave = settings.autoSave;
   useEffect(() => {
-    if (isHydrated && isAuthenticated && autoSave && !isMergingRef.current) {
-      writeAdminOverrides(settings);
-      // M11: Include which specific field changed — used by useAdminSettingsSync for 409 merge
-      window.dispatchEvent(
-        new CustomEvent("settings-changed", {
-          detail: { changedField: lastChangedField },
-        }),
-      );
+    if (userMutation.seq === 0 || userMutation.seq === lastPersistedSeqRef.current) {
+      return;
     }
-  }, [settings, isHydrated, isAuthenticated, autoSave, lastChangedField]);
+    if (!isHydrated) return;
+    const pendingEntries = userMutation.entries.filter((e) => e.seq > lastPersistedSeqRef.current);
+    lastPersistedSeqRef.current = userMutation.seq;
+    if (!isAuthenticated || !autoSave || pendingEntries.length === 0) return;
+
+    const changedFields = Array.from(new Set(pendingEntries.flatMap((e) => e.fields)));
+    const changedField = pendingEntries[pendingEntries.length - 1]?.field ?? null;
+
+    writeAdminOverrides(settings);
+    // M11: Include which specific field(s) changed — used by useAdminSettingsSync for 409 merge
+    window.dispatchEvent(
+      new CustomEvent("settings-changed", {
+        detail: {
+          changedField,
+          changedFields,
+          source: "user",
+        },
+      }),
+    );
+  }, [userMutation, settings, isHydrated, isAuthenticated, autoSave]);
 
   // ── Apply to DOM ────────────────────────────────────────
 
@@ -174,30 +191,56 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     if (isHydrated) applySettingsToDOM(settings);
   }, [settings, isHydrated]);
 
-  // ── Generic update function (Gap #14: stable via useCallback) ──
+  // ── Generic update function (Gap #9/#14: enforce admin override locks) ──
 
-  const updateSetting = useCallback(<K extends keyof Settings>(key: K, value: Settings[K]) => {
-    setLastChangedField(key);
-    setSettings((prev) => ({ ...prev, [key]: value }));
-  }, []);
+  const updateSetting = useCallback(
+    <K extends keyof Settings>(key: K, value: Settings[K]) => {
+      const { allowAdminOverride, allowedPaths } = overrideControl;
+      if (!allowAdminOverride) return;
+      const fieldKey = String(key);
+      if (!isAllowedSettingPath(fieldKey, allowedPaths)) {
+        return;
+      }
+      setSettings((prev) => ({ ...prev, [key]: value }));
+      setUserMutation((prev) => {
+        const seq = prev.seq + 1;
+        return {
+          seq,
+          entries: [...prev.entries.slice(-63), { seq, field: fieldKey, fields: [fieldKey] }],
+        };
+      });
+    },
+    [overrideControl],
+  );
 
   // ── Utilities (Gap #9: respect locks) ───────────────────
 
   const resetSettings = useCallback(() => {
+    const { allowAdminOverride, allowedPaths } = overrideControl;
+    if (!allowAdminOverride) return;
+    const resetKeys = Object.keys(defaultSettings).filter((key) =>
+      isAllowedSettingPath(key, allowedPaths),
+    );
+    if (resetKeys.length === 0) return;
     setSettings((prev) => {
-      const reset = { ...defaultSettings };
-      const { allowAdminOverride, allowedPaths } = overrideControl;
-      if (!allowAdminOverride) return prev; // all locked
       if (allowedPaths && allowedPaths.length > 0) {
         const result = { ...prev };
-        for (const path of allowedPaths) {
-          if (path in reset) {
-            (result as Record<string, unknown>)[path] = (reset as Record<string, unknown>)[path];
-          }
+        for (const path of resetKeys) {
+          (result as unknown as Record<string, unknown>)[path] = (
+            defaultSettings as unknown as Record<string, unknown>
+          )[path];
         }
         return result;
       }
-      return reset;
+      return { ...defaultSettings };
+    });
+    setUserMutation((prev) => {
+      const seq = prev.seq + 1;
+      const field = resetKeys[0] ?? null;
+      return {
+        seq,
+        entries: [...prev.entries.slice(-63), { seq, field, fields: resetKeys }],
+      };
     });
   }, [overrideControl]);
 
@@ -209,15 +252,30 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     (settingsString: string): boolean => {
       try {
         const parsed = JSON.parse(settingsString);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return false;
         const { allowAdminOverride, allowedPaths } = overrideControl;
         if (!allowAdminOverride) return false;
-        let filtered = parsed;
-        if (allowedPaths && allowedPaths.length > 0) {
-          filtered = Object.fromEntries(
-            Object.entries(parsed).filter(([k]) => allowedPaths.includes(k)),
-          );
-        }
-        setSettings((prev) => ({ ...prev, ...defaultSettings, ...filtered }));
+        const permittedDefaultEntries = Object.entries(defaultSettings).filter(([k]) =>
+          isAllowedSettingPath(k, allowedPaths),
+        );
+        const safeEntries = Object.entries(parsed).filter(
+          ([k]) => k in defaultSettings && isAllowedSettingPath(k, allowedPaths),
+        );
+        const filtered = Object.fromEntries(safeEntries);
+        const permittedKeys = permittedDefaultEntries.map(([k]) => k);
+        setSettings((prev) => ({
+          ...prev,
+          ...Object.fromEntries(permittedDefaultEntries),
+          ...filtered,
+        }));
+        setUserMutation((prev) => {
+          const seq = prev.seq + 1;
+          const field = safeEntries[0]?.[0] ?? permittedKeys[0] ?? null;
+          return {
+            seq,
+            entries: [...prev.entries.slice(-63), { seq, field, fields: permittedKeys }],
+          };
+        });
         return true;
       } catch {
         return false;

@@ -7,7 +7,7 @@
 "use client";
 
 import { cn } from "@/core/common/utils";
-import { sanitizeCss, sanitizeRichHtml } from "@core/common/sanitize";
+import { sanitizeBrandingCss, sanitizeRichHtml } from "@core/common/sanitize";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
@@ -1756,7 +1756,9 @@ function ComponentSpecificProps({
             renderPreview={() => (
               <div className="scripe-custom-html text-sm">
                 {(props.css as string) && (
-                  <style dangerouslySetInnerHTML={{ __html: sanitizeCss(props.css as string) }} />
+                  <style
+                    dangerouslySetInnerHTML={{ __html: sanitizeBrandingCss(props.css as string) }}
+                  />
                 )}
                 <div
                   dangerouslySetInnerHTML={{

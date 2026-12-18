@@ -12,13 +12,18 @@ vi.mock("@core/common/secure-token-service", () => ({
   },
 }));
 
+const { mockApiGet, mockApiPut } = vi.hoisted(() => ({
+  mockApiGet: vi.fn().mockResolvedValue({ adminSettingsJson: null }),
+  mockApiPut: vi.fn().mockResolvedValue(undefined),
+}));
+
 vi.mock("@core/services/api-factory", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@core/services/api-factory")>();
   return {
     ...actual,
     getModuleApiService: () => ({
-      get: vi.fn().mockResolvedValue({ adminSettingsJson: null }),
-      put: vi.fn().mockResolvedValue(undefined),
+      get: mockApiGet,
+      put: mockApiPut,
     }),
   };
 });
@@ -92,5 +97,54 @@ describe("useAdminSettingsSync beforeunload keepalive headers (BUG-03)", () => {
     expect(headers["X-Request-Timestamp"]).toMatch(/^\d{10,}$/);
     expect(headers["X-Request-Nonce"]).toBeTruthy();
     expect(headers["X-Tenant-Context"]).toBe("tenant-ctx-42");
+  });
+
+  it("preserves all changedFields from reset/import events during 409 conflict resolution", async () => {
+    vi.useFakeTimers();
+    mockApiPut
+      .mockRejectedValueOnce(Object.assign(new Error("409 Conflict"), { status: 409 }))
+      .mockResolvedValueOnce(undefined);
+    mockApiGet.mockResolvedValue({
+      adminSettingsJson: JSON.stringify({
+        colorTheme: "rose",
+        fontSize: "large",
+        sidebarMode: "rail",
+      }),
+    });
+
+    try {
+      renderHook(() => useAdminSettingsSync());
+
+      localStorage.setItem(
+        STORAGE_KEYS.DASHBOARD_SETTINGS,
+        JSON.stringify({ colorTheme: "lime", fontSize: "medium", sidebarMode: "rail" }),
+      );
+      window.dispatchEvent(
+        new CustomEvent("settings-changed", {
+          detail: {
+            changedField: "colorTheme",
+            changedFields: ["colorTheme", "fontSize"],
+            source: "user",
+          },
+        }),
+      );
+
+      await vi.advanceTimersByTimeAsync(2100);
+
+      expect(mockApiPut).toHaveBeenCalledTimes(2);
+      const secondPutArg = mockApiPut.mock.calls[1]?.[1] as
+        | { adminSettingsJson?: string }
+        | undefined;
+      expect(secondPutArg?.adminSettingsJson).toBeDefined();
+      const mergedBody = JSON.parse(secondPutArg?.adminSettingsJson ?? "{}") as Record<
+        string,
+        unknown
+      >;
+      expect(mergedBody.colorTheme).toBe("lime");
+      expect(mergedBody.fontSize).toBe("medium");
+      expect(mergedBody.sidebarMode).toBe("rail");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

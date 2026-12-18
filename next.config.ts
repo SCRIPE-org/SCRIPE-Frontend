@@ -50,7 +50,10 @@ function buildNextHeaderRules() {
     // Static public branding/font/JS assets stay readable across verified tenant custom domains
     {
       source: "/(fonts|brand)/:path*",
-      headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
+      headers: [
+        { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
+        { key: "Access-Control-Allow-Origin", value: "*" },
+      ],
     },
     {
       source: "/_next/static/:path*",

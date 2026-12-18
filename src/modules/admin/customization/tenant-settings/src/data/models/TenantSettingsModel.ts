@@ -9,6 +9,7 @@ export type {
   IdentityProviderMode,
   TenantAuthenticationMode,
   TenantSettingsModel,
+  UpdateTenantSecurityPolicyRequest,
   UpdateTenantSettingsRequest,
 } from "../../domain/types/SettingsTypes";
 export { normalizeTenantAuthenticationMode } from "../../domain/types/SettingsTypes";

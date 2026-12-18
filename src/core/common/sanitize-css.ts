@@ -120,7 +120,11 @@ const APPROVED_CSS_ASSET_ORIGINS = new Set([
 
 function getApprovedCssAssetOrigins(): Set<string> {
   const origins = new Set(APPROVED_CSS_ASSET_ORIGINS);
-  for (const candidate of [process.env.NEXT_PUBLIC_API_URL, process.env.NEXT_PUBLIC_MEDIA_URL]) {
+  for (const candidate of [
+    process.env.NEXT_PUBLIC_API_URL,
+    process.env.NEXT_PUBLIC_MEDIA_URL,
+    process.env.NEXT_PUBLIC_File_URL,
+  ]) {
     if (!candidate) continue;
     try {
       const parsed = new URL(candidate.trim());
@@ -188,13 +192,143 @@ export function sanitizeCssDeclarationValue(raw: unknown): string {
   const trimmed = stripAsciiControlChars(raw).trim();
   if (!trimmed) return "";
   if (
-    /[;{}<>\\]|\/\*|\*\/|@import|@charset|expression\s*\(|behavior\s*:|-moz-binding\s*:|javascript\s*:|vbscript\s*:|data\s*:\s*text\/html|url\s*\(/i.test(
+    /[;{}<>\\]|\/\*|\*\/|@import|@charset|@namespace|expression\s*\(|behavior\s*:|-moz-binding\s*:|javascript\s*:|vbscript\s*:|data\s*:\s*(?:text\/html|image\/svg\+xml)|(?:(?:-webkit-)?image-set|cross-fade|url)\s*\(/i.test(
       trimmed,
     )
   ) {
     return "";
   }
   return trimmed;
+}
+
+const DANGEROUS_CSS_FUNCTION_PREFIX_RE = /^(?:-webkit-image-set|image-set|cross-fade)\s*\(/i;
+const CSS_URL_FUNCTION_PREFIX_RE = /^url\s*\(/i;
+
+function consumeCssQuotedString(css: string, startIndex: number): number {
+  const quote = css[startIndex];
+  let index = startIndex + 1;
+  while (index < css.length) {
+    const ch = css[index];
+    if (ch === "\\") {
+      index += 2;
+      continue;
+    }
+    if (ch === quote) {
+      return index + 1;
+    }
+    index += 1;
+  }
+  return css.length;
+}
+
+function consumeBalancedParens(css: string, startIndex: number, respectQuotes: boolean): number {
+  let scan = startIndex;
+  let depth = 1;
+  while (scan < css.length && depth > 0) {
+    const inner = css[scan];
+    if (respectQuotes && (inner === '"' || inner === "'")) {
+      scan = consumeCssQuotedString(css, scan);
+      continue;
+    }
+    if (inner === "(") depth += 1;
+    else if (inner === ")") depth -= 1;
+    scan += 1;
+  }
+  return scan;
+}
+
+function sanitizeCssUrlTokens(css: string): string {
+  let output = "";
+  let index = 0;
+
+  while (index < css.length) {
+    const ch = css[index];
+    if (ch === '"' || ch === "'") {
+      const end = consumeCssQuotedString(css, index);
+      output += css.slice(index, end);
+      index = end;
+      continue;
+    }
+
+    const prevChar = index > 0 ? css[index - 1] : "";
+    const isBoundary = !/[a-zA-Z0-9_-]/.test(prevChar);
+    const urlMatch = isBoundary ? CSS_URL_FUNCTION_PREFIX_RE.exec(css.slice(index)) : null;
+    if (urlMatch) {
+      let scan = index + urlMatch[0].length;
+      while (scan < css.length && /\s/.test(css[scan])) {
+        scan += 1;
+      }
+
+      const firstChar = css[scan];
+      if (firstChar === '"' || firstChar === "'") {
+        const strEnd = consumeCssQuotedString(css, scan);
+        let afterWs = strEnd;
+        while (afterWs < css.length && /\s/.test(css[afterWs])) {
+          afterWs += 1;
+        }
+
+        if (css[strEnd - 1] === firstChar && css[afterWs] === ")") {
+          const rawUrl = css.slice(scan + 1, strEnd - 1);
+          const safeUrl = sanitizeCssAssetUrl(rawUrl);
+          output += safeUrl ? `url('${safeUrl}')` : "none";
+          index = afterWs + 1;
+          continue;
+        }
+
+        // Malformed quoted url(...) token (e.g. unclosed quote or trailing tokens):
+        // consume balanced parens respecting quotes and drop safely.
+        const malformedEnd = consumeBalancedParens(css, strEnd, true);
+        output += "none";
+        index = malformedEnd;
+        continue;
+      }
+
+      // Unquoted CSS <url-token>: quotes inside unquoted url(...) are invalid characters
+      // rather than string delimiters, so never switch into string-literal mode here.
+      const unquotedEnd = consumeBalancedParens(css, scan, false);
+      const hasClosingParen = unquotedEnd > scan && css[unquotedEnd - 1] === ")";
+      const rawUrl = hasClosingParen ? css.slice(scan, unquotedEnd - 1) : css.slice(scan);
+      const safeUrl = hasClosingParen ? sanitizeCssAssetUrl(rawUrl) : null;
+      output += safeUrl ? `url('${safeUrl}')` : "none";
+      index = unquotedEnd;
+      continue;
+    }
+
+    output += ch;
+    index += 1;
+  }
+
+  return output;
+}
+
+function stripDangerousCssFunctionCalls(css: string): string {
+  let output = "";
+  let index = 0;
+
+  while (index < css.length) {
+    const ch = css[index];
+    if (ch === '"' || ch === "'") {
+      const end = consumeCssQuotedString(css, index);
+      output += css.slice(index, end);
+      index = end;
+      continue;
+    }
+
+    const prevChar = index > 0 ? css[index - 1] : "";
+    const isBoundary = !/[a-zA-Z0-9_-]/.test(prevChar);
+    const prefixMatch = isBoundary ? DANGEROUS_CSS_FUNCTION_PREFIX_RE.exec(css.slice(index)) : null;
+    if (prefixMatch) {
+      const scan = consumeBalancedParens(css, index + prefixMatch[0].length, true);
+      output += "none";
+      index = scan;
+      continue;
+    }
+
+    output += ch;
+    index += 1;
+  }
+
+  return output;
 }
 
 /**
@@ -212,33 +346,35 @@ export function sanitizeCss(input: string): string {
     prev = current;
     current = stripAsciiControlChars(current)
       .replace(/\/\*[\s\S]*?\*\//g, "")
-      .replace(/\\([0-9a-fA-F]{1,6})\s?/g, (_match, hex: string) => {
+      .replace(/\\([0-9a-fA-F]{1,6})[ \t\r\n\f]?/g, (_match, hex: string) => {
         const cp = Number.parseInt(hex, 16);
-        return cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : "";
+        return cp >= 0x20 && cp <= 0x10ffff ? String.fromCodePoint(cp) : "";
       })
       .replace(/\\([^\r\n\f0-9a-fA-F])/g, "$1")
-      .replace(/\\/g, "");
-
-    current = stripAsciiControlChars(current)
-      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/\\/g, "")
+      .replace(/<\s*\/?\s*style\b[^>]*>?/gi, "")
       .replace(/[<>]/g, "")
-      .replace(/@import[^;]*;?/gi, "")
-      .replace(/@charset[^;]*;?/gi, "")
-      .replace(/@namespace[^;]*;?/gi, "")
+      .replace(/@import[^;{}\r\n]*;?/gi, "")
+      .replace(/@charset[^;{}\r\n]*;?/gi, "")
+      .replace(/@namespace[^;{}\r\n]*;?/gi, "")
       .replace(/expression\s*\(/gi, "")
       .replace(/behavior\s*:/gi, "")
       .replace(/-moz-binding\s*:/gi, "")
       .replace(/javascript\s*:/gi, "")
       .replace(/vbscript\s*:/gi, "")
-      .replace(/data\s*:\s*text\/html/gi, "");
+      .replace(/data\s*:\s*(?:text\/html|image\/svg\+xml)/gi, "");
   }
 
-  return current
-    .replace(/(?:-webkit-)?image-set\s*\([^)]*\)/gi, "none")
-    .replace(/url\(\s*(['"]?)([\s\S]*?)\1\s*\)/gi, (_m, _q, rawUrl: string) => {
-      const safeUrl = sanitizeCssAssetUrl(rawUrl);
-      return safeUrl ? `url('${safeUrl}')` : "none";
-    });
+  return stripDangerousCssFunctionCalls(sanitizeCssUrlTokens(current));
+}
+
+/**
+ * Sanitize tenant/studio branding CSS fragments by stripping `@import`, `javascript:`,
+ * `expression()`, `</style>`, `behavior:`, CSS escapes, and untrusted `url(...)` calls.
+ */
+export function sanitizeBrandingCss(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  return sanitizeCss(raw).trim();
 }
 
 /**
