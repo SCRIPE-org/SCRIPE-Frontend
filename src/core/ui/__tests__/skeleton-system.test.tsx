@@ -1,4 +1,6 @@
 import React from "react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { render, screen, fireEvent } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { describe, expect, it, vi } from "vitest";
@@ -182,5 +184,16 @@ describe("Canonical Candidate A Skeleton System (SCRIPE-813)", () => {
     expect(screen.getByTestId("shell-bootstrap-skeleton")).toBeInTheDocument();
     // KanbanSkeleton never fabricates "0" counts or "Drop here"
     expect(container.textContent).not.toContain("Drop here");
+  });
+
+  it("reverses the background-refresh hairline animation sweep in RTL while keeping reduced-motion static overrides", () => {
+    const cssSource = readFileSync(join(__dirname, "../loading-region.module.css"), "utf-8");
+    expect(cssSource).toContain("@keyframes nxRefreshSweepRtl");
+    expect(cssSource).toContain("translateX(100%)");
+    expect(cssSource).toContain("translateX(-250%)");
+    expect(cssSource).toContain(':global([dir="rtl"]) .refreshHairline::after');
+    expect(cssSource).toContain("animation-name: nxRefreshSweepRtl;");
+    expect(cssSource).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(cssSource).toContain(':global(html[data-reduced-motion="true"])');
   });
 });

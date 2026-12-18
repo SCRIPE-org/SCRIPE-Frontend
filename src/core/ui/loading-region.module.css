@@ -7,6 +7,15 @@
   }
 }
 
+@keyframes nxRefreshSweepRtl {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-250%);
+  }
+}
+
 .refreshHairline {
   position: relative;
   overflow: hidden;
@@ -23,6 +32,10 @@
   width: 40%;
   background-color: var(--nx-accent);
   animation: nxRefreshSweep 1.2s ease-in-out infinite;
+}
+
+:global([dir="rtl"]) .refreshHairline::after {
+  animation-name: nxRefreshSweepRtl;
 }
 
 @media (prefers-reduced-motion: reduce) {
