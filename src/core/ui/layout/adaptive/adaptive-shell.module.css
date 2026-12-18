@@ -722,6 +722,48 @@
   color: var(--adaptive-nav-muted);
 }
 
+.wsSearchWrap {
+  position: relative;
+  margin-block-end: 8px;
+}
+
+.wsSearchIcon {
+  pointer-events: none;
+  position: absolute;
+  inset-inline-start: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  color: var(--adaptive-nav-muted);
+}
+
+.wsSearchInput {
+  height: 36px;
+  border-color: var(--nx-line-hi, #6e7681);
+  background-color: var(--adaptive-nav-hover);
+  padding-inline-start: 32px;
+  font-size: 12.5px;
+  color: var(--adaptive-nav-ink);
+}
+
+.wsSearchInput::placeholder {
+  color: var(--adaptive-nav-muted);
+}
+
+.wsEmpty {
+  padding: 16px 10px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--adaptive-nav-muted);
+}
+
+.wsHubDivider {
+  margin-block-start: 8px;
+  padding-block-start: 6px;
+  border-block-start: 1px solid var(--adaptive-nav-line);
+}
+
 /* Sidebar Footer Card */
 .footerCard {
   margin-block-start: auto;

@@ -17,7 +17,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@core/ui/tooltip";
-import { DynamicIcon } from "@core/ui/layout/shared";
+import { DynamicIcon } from "@core/ui/layout/shared/dynamic-icon";
 import { useI18n } from "@core/providers/i18n-provider";
 import { startRoutingProgress } from "@core/ui/routing-progress-bar";
 import { cn } from "@core/common/utils";

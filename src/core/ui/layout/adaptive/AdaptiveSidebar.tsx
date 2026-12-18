@@ -41,7 +41,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@core/ui/dropdown-menu";
-import { DynamicIcon, writeClientShellPreference } from "@core/ui/layout/shared";
+import { DynamicIcon } from "@core/ui/layout/shared/dynamic-icon";
+import { writeClientShellPreference } from "@core/ui/layout/shared/shell-switch-config";
 import { useI18n } from "@core/providers/i18n-provider";
 import { startRoutingProgress } from "@core/ui/routing-progress-bar";
 import { cn } from "@core/common/utils";
