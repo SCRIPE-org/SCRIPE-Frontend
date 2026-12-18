@@ -20,7 +20,8 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { EmptyState } from "@core/ui/empty-state";
 import { ErrorMessage } from "@core/ui/error-message";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CardGridSkeleton, TableSkeleton } from "@core/ui/skeleton-composites";
 import {
   Pagination,
   PaginationContent,
@@ -145,9 +146,9 @@ function FeaturesGrid({ tenantId }: { tenantId: string }) {
 
   if (isLoading) {
     return (
-      <div className="flex h-32 items-center justify-center">
-        <LoadingSpinner size="sm" showText={false} />
-      </div>
+      <LoadingRegion loading={true}>
+        <CardGridSkeleton count={6} />
+      </LoadingRegion>
     );
   }
 
@@ -287,9 +288,9 @@ const OverridesViewLazy = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-32 items-center justify-center">
-        <LoadingSpinner size="sm" showText={false} />
-      </div>
+      <LoadingRegion loading={true}>
+        <TableSkeleton rows={4} columns={3} />
+      </LoadingRegion>
     ),
   },
 );

@@ -11,7 +11,8 @@ import { useOAuthAppDetailViewModel } from "../viewmodels/useOAuthAppDetailViewM
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { DetailPageSkeleton } from "@core/ui/skeleton-composites";
 import { ErrorMessage } from "@core/ui/error-message";
 import { ArrowLeft, Save, AppWindow } from "lucide-react";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
@@ -44,9 +45,9 @@ export function OAuthAppDetailView({ appId }: Props) {
   // ─── Loading state ──────────────────────────
   if (!vm.isCreateMode && vm.isLoading) {
     return (
-      <div className="flex min-h-[450px] items-center justify-center">
-        <LoadingSpinner />
-      </div>
+      <LoadingRegion loading={true}>
+        <DetailPageSkeleton />
+      </LoadingRegion>
     );
   }
 

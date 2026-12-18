@@ -18,7 +18,8 @@ import { Textarea } from "@core/ui/textarea";
 import { GenericModal } from "@core/crud/components/generic-modal";
 import { GenericSelect } from "@core/crud/components/generic-select";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { TableSkeleton } from "@core/ui/skeleton-composites";
 import { EmptyState } from "@core/ui/empty-state";
 import { Shield, Trash2, Building2, MailCheck, AlertTriangle } from "lucide-react";
 import type { Admin, AdminRoleData } from "../../domain/entities/Admin";
@@ -222,7 +223,9 @@ export function ViewRolesDialog({
     >
       <div className="min-h-[200px] py-2">
         {vm.isLoadingCurrentRoles ? (
-          <LoadingSpinner size="md" />
+          <LoadingRegion loading={true}>
+            <TableSkeleton rows={3} columns={2} />
+          </LoadingRegion>
         ) : vm.currentRoles.length === 0 ? (
           <EmptyState bare icon={Shield} title={vm.t("admin.role.noRoles")} size="sm" />
         ) : (

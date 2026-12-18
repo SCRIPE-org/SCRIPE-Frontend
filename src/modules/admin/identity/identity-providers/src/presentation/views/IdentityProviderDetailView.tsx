@@ -31,7 +31,8 @@ import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
 import { BrandIcon } from "@core/ui/brand-icons";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { DetailPageSkeleton } from "@core/ui/skeleton-composites";
 import { ErrorMessage } from "@core/ui/error-message";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
 import {
@@ -97,9 +98,9 @@ export function IdentityProviderDetailView({ providerId }: Props) {
   // ─── Loading state ──────────────────────────
   if (!vm.isCreateMode && vm.isLoading) {
     return (
-      <div className="flex min-h-[450px] items-center justify-center">
-        <LoadingSpinner size="lg" />
-      </div>
+      <LoadingRegion loading={true}>
+        <DetailPageSkeleton />
+      </LoadingRegion>
     );
   }
 

@@ -13,7 +13,8 @@
 
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { Checkbox } from "@core/ui/checkbox";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { FormSkeleton } from "@core/ui/skeleton-composites";
 import { ShieldAlert } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useTenantDeleteViewModel } from "../viewmodels/useTenantDeleteViewModel";
@@ -64,9 +65,9 @@ export function TenantDeleteDialog({
       preventAutoClose={true}
     >
       {isLoading ? (
-        <div className="flex items-center justify-center py-4">
-          <LoadingSpinner size="sm" showText={false} />
-        </div>
+        <LoadingRegion loading={true} className="py-2">
+          <FormSkeleton fields={1} columns={1} showActions={false} />
+        </LoadingRegion>
       ) : hasDescendants ? (
         canCascadeDelete ? (
           <div className="rounded-nx-md border border-warning/30 bg-warning/10 p-4">

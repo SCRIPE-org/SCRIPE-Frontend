@@ -11,7 +11,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@core/ui/card";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { FormSkeleton } from "@core/ui/skeleton-composites";
 import { ShieldCheck, ArrowLeft, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { useOAuthConsentViewModel } from "../viewmodels/useOAuthConsentViewModel";
@@ -27,8 +28,15 @@ export function OAuthConsentView() {
   // Loading: waiting for hydration or token restoration
   if (!vm.hasHydrated || vm.isRestoringSession) {
     return (
-      <div className="flex min-h-screen items-center justify-center p-6" dir={direction}>
-        <LoadingSpinner />
+      <div
+        className="flex min-h-screen items-center justify-center bg-nx-ground p-6"
+        dir={direction}
+      >
+        <div className="w-full max-w-md">
+          <LoadingRegion loading={true}>
+            <FormSkeleton fields={3} columns={1} />
+          </LoadingRegion>
+        </div>
       </div>
     );
   }
