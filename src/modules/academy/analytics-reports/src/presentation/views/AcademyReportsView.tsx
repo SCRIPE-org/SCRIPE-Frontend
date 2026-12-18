@@ -9,7 +9,8 @@ import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { Card, CardContent } from "@core/ui/card";
 import { Input } from "@core/ui/input";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CardGridSkeleton, KpiRowSkeleton } from "@core/ui/skeleton-composites";
 import { PageHeader } from "@core/ui/page-header";
 import { AnalyticsKpiCards } from "../components/AnalyticsKpiCards";
 import { ExportDialog } from "../components/ExportDialog";
@@ -157,9 +158,15 @@ export function AcademyReportsView() {
         )}
 
         {vm.loading && !vm.metrics ? (
-          <Card className="flex min-h-48 items-center justify-center border-nx-line bg-nx-surface">
-            <LoadingSpinner />
-          </Card>
+          <LoadingRegion loading={true}>
+            <div className="space-y-5">
+              <KpiRowSkeleton count={4} />
+              <CardGridSkeleton
+                count={2}
+                className="sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-2"
+              />
+            </div>
+          </LoadingRegion>
         ) : (
           <>
             <AnalyticsKpiCards metrics={vm.metrics} t={t} />

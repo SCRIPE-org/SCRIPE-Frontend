@@ -1,6 +1,7 @@
 "use client";
 
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { ShellBootstrapSkeleton } from "@core/ui/skeleton-composites";
 import { HrmsOverviewView } from "./HrmsOverviewView";
 import { useHrmsWorkspaceEntryViewModel } from "../viewmodels/useHrmsWorkspaceEntryViewModel";
 
@@ -16,8 +17,8 @@ export function HrmsWorkspaceEntryView() {
   }
 
   return (
-    <div className="flex min-h-[240px] items-center justify-center bg-nx-ground">
-      <LoadingSpinner />
-    </div>
+    <LoadingRegion loading={true}>
+      <ShellBootstrapSkeleton />
+    </LoadingRegion>
   );
 }

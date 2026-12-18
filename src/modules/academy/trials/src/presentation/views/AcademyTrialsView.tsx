@@ -38,7 +38,8 @@ import {
 } from "@core/ui/dialog";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { TableSkeleton } from "@core/ui/skeleton-composites";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { StatGrid, type StatGridItem } from "@core/ui/stat-card";
 import { Textarea } from "@core/ui/textarea";
@@ -501,12 +502,18 @@ export function AcademyTrialsView() {
                   </div>
 
                   {vm.loading ? (
-                    <div className="py-16 text-center">
-                      <LoadingSpinner />
-                      <p className="text-xs text-nx-ink-2 mt-2">
-                        {t("academyTrials.loadingQueue")}
-                      </p>
-                    </div>
+                    <LoadingRegion
+                      loading={true}
+                      label={t("academyTrials.loadingQueue")}
+                      className="py-4"
+                    >
+                      <div className="space-y-3">
+                        <TableSkeleton rows={5} columns={2} />
+                        <p className="text-center text-xs text-nx-ink-2">
+                          {t("academyTrials.loadingQueue")}
+                        </p>
+                      </div>
+                    </LoadingRegion>
                   ) : filteredTrials.length === 0 ? (
                     <div className="py-16 text-center text-nx-ink-2 space-y-3">
                       <Users className="h-8 w-8 text-nx-ink-3 mx-auto" aria-hidden="true" />

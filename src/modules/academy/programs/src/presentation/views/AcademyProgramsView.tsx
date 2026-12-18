@@ -45,7 +45,8 @@ import { Textarea } from "@core/ui/textarea";
 import { Badge } from "@core/ui/badge";
 import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
 import { EmptyState } from "@core/ui/empty-state";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { TableSkeleton } from "@core/ui/skeleton-composites";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import {
   Dialog,
@@ -1068,12 +1069,18 @@ export function AcademyProgramsView() {
                     </div>
 
                     {state.loadingOfferings ? (
-                      <div className="rounded-xl border border-nx-line bg-nx-raised p-8 text-center">
-                        <LoadingSpinner size="sm" />
-                        <p className="mt-2 text-xs text-nx-ink-2">
-                          {t("academyPrograms.drawer.loadingOfferings")}
-                        </p>
-                      </div>
+                      <LoadingRegion
+                        loading={true}
+                        label={t("academyPrograms.drawer.loadingOfferings")}
+                        className="rounded-xl border border-nx-line bg-nx-raised p-4"
+                      >
+                        <div className="space-y-2">
+                          <TableSkeleton rows={3} columns={2} />
+                          <p className="text-center text-xs text-nx-ink-2">
+                            {t("academyPrograms.drawer.loadingOfferings")}
+                          </p>
+                        </div>
+                      </LoadingRegion>
                     ) : selectedProgramOfferings.length === 0 ? (
                       <div className="space-y-2 rounded-xl border border-dashed border-nx-line bg-nx-surface p-6 text-center">
                         <CalendarDays className="mx-auto size-8 text-nx-ink-3" aria-hidden="true" />

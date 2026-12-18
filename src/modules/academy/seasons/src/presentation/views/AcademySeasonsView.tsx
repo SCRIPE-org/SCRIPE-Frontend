@@ -37,7 +37,8 @@ import { Label } from "@core/ui/label";
 import { Badge } from "@core/ui/badge";
 import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
 import { EmptyState } from "@core/ui/empty-state";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { Skeleton } from "@core/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@core/ui/tabs";
 import {
   Dialog,
@@ -86,9 +87,7 @@ export function validateCreateSeason(
     ...(!input.startDate
       ? { startDate: translate("academySeasons.validation.startDateRequired") }
       : {}),
-    ...(!input.endDate
-      ? { endDate: translate("academySeasons.validation.endDateRequired") }
-      : {}),
+    ...(!input.endDate ? { endDate: translate("academySeasons.validation.endDateRequired") } : {}),
   };
   if (input.startDate && input.endDate && input.endDate <= input.startDate) {
     errors.endDate = translate("academySeasons.validation.endAfterStart");
@@ -731,7 +730,11 @@ export function AcademySeasonsView() {
                     <div className="text-xs font-semibold text-nx-ink">
                       {t("academySeasons.overview.readinessTitle")}
                     </div>
-                    {state.metricsLoading && <LoadingSpinner size="sm" />}
+                    {state.metricsLoading && (
+                      <LoadingRegion loading={true} className="inline-flex">
+                        <Skeleton shape="chip" className="h-4 w-14" />
+                      </LoadingRegion>
+                    )}
                   </div>
                   {metricsRows.map((row) => (
                     <div key={row.label} className="space-y-1 text-xs">
@@ -1115,7 +1118,11 @@ export function AcademySeasonsView() {
                     aria-describedby={createErrors.nameEn ? "season-create-en-error" : undefined}
                   />
                   {createErrors.nameEn && (
-                    <p id="season-create-en-error" className="text-xs text-destructive" role="alert">
+                    <p
+                      id="season-create-en-error"
+                      className="text-xs text-destructive"
+                      role="alert"
+                    >
                       {createErrors.nameEn}
                     </p>
                   )}
@@ -1141,7 +1148,11 @@ export function AcademySeasonsView() {
                     aria-describedby={createErrors.nameAr ? "season-create-ar-error" : undefined}
                   />
                   {createErrors.nameAr && (
-                    <p id="season-create-ar-error" className="text-xs text-destructive" role="alert">
+                    <p
+                      id="season-create-ar-error"
+                      className="text-xs text-destructive"
+                      role="alert"
+                    >
                       {createErrors.nameAr}
                     </p>
                   )}
@@ -1225,10 +1236,7 @@ export function AcademySeasonsView() {
                   <Button type="button" variant="outline" onClick={closeCreateDialog}>
                     {t("academySeasons.cancel")}
                   </Button>
-                  <Button
-                    type="submit"
-                    disabled={state.submitting}
-                  >
+                  <Button type="submit" disabled={state.submitting}>
                     {state.submitting
                       ? t("academySeasons.creating")
                       : t("academySeasons.createSeason")}

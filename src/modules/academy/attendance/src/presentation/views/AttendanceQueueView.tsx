@@ -31,7 +31,8 @@ import {
 } from "@core/ui/dialog";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CardGridSkeleton, TableSkeleton } from "@core/ui/skeleton-composites";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { StatGrid, type StatGridItem } from "@core/ui/stat-card";
 import {
@@ -237,10 +238,15 @@ export function AttendanceQueueView() {
             </div>
 
             {vm.query.isPending && (
-              <div className="py-24 flex flex-col items-center justify-center text-center">
-                <LoadingSpinner size="lg" />
-                <p className="text-xs text-nx-ink-2 mt-2">{copy("loadingQueue")}</p>
-              </div>
+              <LoadingRegion loading={true} label={copy("loadingQueue")}>
+                <div className="space-y-3">
+                  <CardGridSkeleton
+                    count={4}
+                    className="sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-2"
+                  />
+                  <p className="text-center text-xs text-nx-ink-2">{copy("loadingQueue")}</p>
+                </div>
+              </LoadingRegion>
             )}
 
             {vm.query.isError && (
@@ -861,12 +867,14 @@ function AttendanceCorrectionWorkspaceModal({
 
                 <div className="space-y-2 mt-2 max-h-56 overflow-y-auto">
                   {historyQuery.isPending ? (
-                    <div className="py-4 text-center">
-                      <LoadingSpinner size="sm" />
-                      <span className="text-xs text-nx-ink-2 mt-1 block">
-                        {copy("loadingHistory")}
-                      </span>
-                    </div>
+                    <LoadingRegion loading={true} label={copy("loadingHistory")}>
+                      <div className="space-y-2 py-2">
+                        <TableSkeleton rows={3} columns={2} />
+                        <span className="block text-center text-xs text-nx-ink-2">
+                          {copy("loadingHistory")}
+                        </span>
+                      </div>
+                    </LoadingRegion>
                   ) : historyEntries.length > 0 ? (
                     historyEntries.map((entry) => (
                       <div
