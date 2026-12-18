@@ -3505,4 +3505,78 @@ export const ar = {
         "لا يمنحك دورك الحالي صلاحية فتح هذه الصفحة. يمكنك العودة إلى مركز مساحات العمل أو الرجوع للصفحة السابقة.",
     },
   },
+  recordExperience: {
+    modes: {
+      inherit: "استخدام الافتراضي الشخصي",
+      adaptive: "تكيّفي (موصى به)",
+      fullPage: "صفحة كاملة",
+      sideSheet: "لوحة جانبية",
+      splitView: "عرض منقسم",
+      expandedRow: "صف موسّع",
+      dialog: "نافذة حوارية",
+    },
+    actions: {
+      openMenu: "إجراءات السجل",
+      viewDetails: "عرض التفاصيل",
+      edit: "تعديل",
+      confirmActionDescription: "يرجى التأكيد على رغبتك في متابعة هذا الإجراء.",
+    },
+    host: {
+      recordDetailsTitle: "تفاصيل السجل",
+      dialogDescription: "نافذة عرض وتعديل السجل",
+      continueInFullPage: "المتابعة في صفحة كاملة",
+      narrowSplitFallbackNotice:
+        "تم فتح العرض المنقسم مؤقتاً في لوحة جانبية ليناسب عرض الشاشة الحالي، دون تغيير تفضيلك المحفوظ.",
+    },
+    form: {
+      unsavedTitle: "تغييرات غير محفوظة",
+      unsavedDescription:
+        "لديك تعديلات غير محفوظة على هذا السجل. احفظ التغييرات قبل المغادرة أو تجاهل المسودة.",
+      keepEditing: "متابعة التعديل",
+      discardChanges: "تجاهل التغييرات",
+      saveAndContinue: "حفظ ومتابعة",
+      saveFailed: "تعذّر حفظ تغييراتك. يرجى مراجعة النموذج والمحاولة مجدداً.",
+    },
+    conflict: {
+      title: "تم تحديث هذا السجل من جلسة أخرى",
+      description:
+        "راجع الفروقات أدناه قبل إعادة تحميل أحدث نسخة من الخادم أو إعادة المحاولة بمسودتك.",
+      fieldColumn: "الحقل",
+      previousColumn: "السابق",
+      serverColumn: "نسخة الخادم",
+      draftColumn: "مسودتك",
+      reloadServer: "تحميل نسخة الخادم",
+      retryWithDraft: "إعادة المحاولة بمسودتي",
+    },
+    detail: {
+      toggleSection: "تبديل قسم {title}",
+      mandatorySection: "قسم إلزامي",
+      moveSectionUp: "نقل {title} لأعلى",
+      moveSectionDown: "نقل {title} لأسفل",
+      hideSection: "إخفاء قسم {title}",
+      restoreHiddenSections: "استعادة الأقسام المخفية ({count})",
+      sectionError: "تعذّر تحميل هذا القسم.",
+      sectionDenied: "ليست لديك صلاحية لعرض هذا القسم.",
+      sectionEmpty: "لا توجد بيانات لعرضها في هذا القسم.",
+    },
+    preferences: {
+      globalTitle: "طريقة عرض السجلات",
+      globalDescription:
+        "اختر أسلوب العرض والتعديل الافتراضي للسجلات عبر SCRIPE. يمكن لكل جدول تخصيص إعداد مختلف دون تغيير تفضيلك الشخصي.",
+      registryTitle: "طريقة عرض السجلات · {registry}",
+      personalDefaultReadout: "الافتراضي الشخصي عبر SCRIPE",
+      manageInAccount: "الإدارة في حسابي",
+      viewModeLabel: "عرض السجلات",
+      editModeLabel: "تعديل السجلات",
+      registryViewLabel: "تخصيص العرض لجدول {registry}",
+      registryEditLabel: "تخصيص التعديل لجدول {registry}",
+      inheritWithGlobal: "توريث ({mode})",
+      appliesNextOpenHint:
+        "تُطبّق التغييرات عند فتح السجل التالي. تتكيّف الشاشات الضيقة تلقائياً دون تعديل خيارك المحفوظ.",
+      savedViewsIndependentHint: "إعدادات عرض السجلات مستقلة تماماً عن طرق العرض والفلاتر المحفوظة.",
+      impersonationReadOnly: "التفضيلات للقراءة فقط أثناء انتحال جلسة مستخدم آخر.",
+      resetOverride: "إعادة ضبط التخصيص",
+      apply: "تطبيق",
+    },
+  },
 };
