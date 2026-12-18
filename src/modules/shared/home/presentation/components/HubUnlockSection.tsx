@@ -3,7 +3,7 @@
 import React from "react";
 import type { WorkspaceGroup } from "@core/navigation/domain/entities/WorkspaceGroup";
 import { useI18n } from "@core/providers/i18n-provider";
-import { UpgradeDialog } from "@core/ui/layout/nexus/nexus-app-launcher";
+import { WorkspaceUpgradeDialog as UpgradeDialog } from "@core/ui/layout/shared";
 import { HubAppSquircle } from "./HubAppSquircle";
 
 /** Props for {@link HubUnlockSection}. */
