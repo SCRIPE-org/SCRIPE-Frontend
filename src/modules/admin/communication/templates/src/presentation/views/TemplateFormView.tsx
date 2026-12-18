@@ -17,7 +17,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
 import { ArrowLeft, Save, Settings, Palette, Braces, Eye, Tag, RotateCcw } from "lucide-react";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { FormSkeleton } from "@core/ui/skeleton-composites";
 import { ErrorMessage } from "@core/ui/error-message";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { CustomFieldsSection } from "@core/components/custom-fields";
@@ -63,7 +64,11 @@ export function TemplateFormView({ templateId: _templateId }: { templateId?: str
   // edit and silently create a duplicate on submit instead of updating the
   // template the admin thought they were editing.
   if (vm.mode === "edit" && vm.isFetching) {
-    return <LoadingSpinner />;
+    return (
+      <LoadingRegion loading={true}>
+        <FormSkeleton fields={6} columns={2} />
+      </LoadingRegion>
+    );
   }
 
   if (vm.mode === "edit" && vm.fetchError) {

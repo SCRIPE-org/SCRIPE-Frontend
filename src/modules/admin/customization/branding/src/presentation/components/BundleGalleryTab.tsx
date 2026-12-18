@@ -11,7 +11,8 @@
 import { cn } from "@/core/common/utils";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CardGridSkeleton } from "@core/ui/skeleton-composites";
 import { EmptyState } from "@core/ui/empty-state";
 import { Search, ChevronLeft, ChevronRight, Save, Inbox } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -84,7 +85,11 @@ export function BundleGalleryTab() {
       </div>
 
       {/* ── Loading State ── */}
-      {vm.isLoading && <LoadingSpinner size="lg" showText={false} />}
+      {vm.isLoading && (
+        <LoadingRegion loading={true}>
+          <CardGridSkeleton count={6} />
+        </LoadingRegion>
+      )}
 
       {/* ── Empty State ── */}
       {!vm.isLoading && vm.bundles.length === 0 && (

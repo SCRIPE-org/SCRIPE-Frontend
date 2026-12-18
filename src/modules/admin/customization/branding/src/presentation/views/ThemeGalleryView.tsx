@@ -25,7 +25,8 @@ import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CardGridSkeleton } from "@core/ui/skeleton-composites";
 import { EmptyState } from "@core/ui/empty-state";
 import {
   Search,
@@ -316,7 +317,11 @@ export function ThemeGalleryView() {
       )}
 
       {/* ── Loading ── */}
-      {vm.isLoading && <LoadingSpinner size="lg" />}
+      {vm.isLoading && (
+        <LoadingRegion loading={true}>
+          <CardGridSkeleton count={6} />
+        </LoadingRegion>
+      )}
 
       {/* ── Empty State ── */}
       {!vm.isLoading && vm.themes.length === 0 && (

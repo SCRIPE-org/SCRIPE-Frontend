@@ -69,7 +69,7 @@ export function UnactivatedAccountAlert({
           className="h-7 gap-1.5 border-info/30 text-xs hover:bg-info/15"
         >
           {isLoading ? (
-            <LoadingSpinner className="h-3 w-3" />
+            <LoadingSpinner size="inline" className="h-3 w-3" />
           ) : (
             <Mail className="h-3 w-3" aria-hidden="true" />
           )}

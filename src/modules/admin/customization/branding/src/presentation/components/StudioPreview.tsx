@@ -4,7 +4,8 @@
  */
 "use client";
 
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { Skeleton } from "@core/ui/skeleton";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { DeviceSize, AuthPageId } from "../../domain/entities/StudioDraft";
 import { DEVICE_DIMENSIONS } from "../../domain/entities/StudioDraft";
@@ -51,10 +52,12 @@ export function StudioPreview({
       {/* Loading overlay */}
       {!isPreviewReady && (
         <div className="absolute inset-0 z-overlay flex items-center justify-center bg-nx-scrim">
-          <div className="flex flex-col items-center gap-2">
-            <LoadingSpinner size="sm" showText={false} />
-            <p className="text-xs text-nx-ink-2">{t("studio.preview.loading")}</p>
-          </div>
+          <LoadingRegion loading={true} label={t("studio.preview.loading")}>
+            <div className="flex w-52 flex-col items-center gap-2.5 rounded-nx-lg border border-nx-line bg-nx-surface p-4 shadow-nx-popover">
+              <Skeleton shape="block" className="h-24 w-full" />
+              <p className="text-xs text-nx-ink-2">{t("studio.preview.loading")}</p>
+            </div>
+          </LoadingRegion>
         </div>
       )}
 

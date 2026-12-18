@@ -39,7 +39,8 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { SplitPaneSkeleton } from "@core/ui/skeleton-composites";
 import { SaveAsThemeModal } from "../components/SaveAsThemeModal";
 
 /**
@@ -248,8 +249,10 @@ export function CustomizerStudioView() {
   // Loading state -- waiting for branding query to resolve
   if (vm.isLoading) {
     return (
-      <div className="flex h-[100dvh] w-full items-center justify-center bg-nx-ground">
-        <LoadingSpinner size="md" />
+      <div className="flex h-[100dvh] w-full flex-col bg-nx-ground p-4">
+        <LoadingRegion loading={true} className="flex-1">
+          <SplitPaneSkeleton />
+        </LoadingRegion>
       </div>
     );
   }
