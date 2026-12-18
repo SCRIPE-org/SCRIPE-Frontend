@@ -47,3 +47,22 @@ export {
   WorkspaceUpgradeDialog,
   type WorkspaceUpgradeDialogProps,
 } from "./workspace-upgrade-dialog";
+export {
+  DEFAULT_SHELL_KIND,
+  SHELL_ADAPTIVE_FEATURE_KEY,
+  SHELL_CHANGE_EVENT,
+  SHELL_MODE_COOKIE_NAME,
+  SHELL_MODE_STORAGE_KEY,
+  clearClientShellPreference,
+  isShellKillSwitchDomActive,
+  isShellKillSwitchEnvEnabled,
+  parseShellKind,
+  readAdaptiveEntitlementFromFeatures,
+  readClientShellPreference,
+  resolveRuntimeShell,
+  subscribeShellPreferenceChange,
+  writeClientShellPreference,
+  type ResolveRuntimeShellInput,
+  type ShellEntitlementFeatureEntry,
+  type ShellKind,
+} from "./shell-switch-config";

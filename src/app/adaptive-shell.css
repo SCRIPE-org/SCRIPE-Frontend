@@ -1,0 +1,44 @@
+/* ============================================================================
+ * SCRIPE Adaptive Shell — Additive & Strictly Isolated Stylesheet (SCRIPE-822)
+ *
+ * Isolation Contract (UX-DEC-06 / UX-DEC-07-H):
+ *  - Every selector MUST be scoped under `html[data-shell="adaptive"]`.
+ *  - Zero rules match `html[data-shell="legacy-nexus"]` (100% Legacy Nexus parity).
+ *  - High-contrast tokens (`[data-high-contrast="true"]`) always take precedence
+ *    in both Legacy Nexus and Adaptive shells.
+ *  - Non-operational routes (`/hub`, `/studio`, `(auth)`, `(account)`) stay
+ *    isolated because chrome rules also scope to `[data-shell-host="adaptive"]`.
+ * ============================================================================ */
+
+html[data-shell="adaptive"] {
+  --nx-shell-adaptive-topbar-h: 56px;
+  --nx-shell-adaptive-rail-w: 64px;
+  --nx-shell-adaptive-panel-w: 248px;
+  --nx-shell-adaptive-surface: var(--nx-ground);
+  --nx-shell-adaptive-border: var(--nx-line);
+}
+
+html[data-shell="adaptive"] [data-shell-host="adaptive"] {
+  background-color: var(--nx-shell-adaptive-surface);
+  color: var(--nx-ink);
+}
+
+html[data-shell="adaptive"] [data-shell-host="adaptive"] :focus-visible {
+  outline: none;
+  box-shadow: var(--nx-focus-ring);
+}
+
+html[data-shell="adaptive"][data-high-contrast="true"] {
+  --nx-shell-adaptive-surface: var(--nx-ground);
+  --nx-shell-adaptive-border: var(--nx-line-strong, var(--nx-ink));
+}
+
+html[data-shell="adaptive"][data-high-contrast="true"] [data-shell-host="adaptive"] {
+  border-color: var(--nx-shell-adaptive-border);
+}
+
+html[data-shell="adaptive"][data-reduced-motion="true"] [data-shell-host="adaptive"],
+html[data-shell="adaptive"][data-reduced-motion="true"] [data-shell-host="adaptive"] * {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}

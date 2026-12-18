@@ -3,9 +3,18 @@ import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
 import { TelemetryGate } from "@core/components/TelemetryGate";
 import "./globals.css";
+import "./adaptive-shell.css";
 import { AppProvider } from "@core/providers/app-provider";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { BRAND } from "@core/config/branding";
+import {
+  DEFAULT_SHELL_KIND,
+  SHELL_MODE_COOKIE_NAME,
+  SHELL_MODE_STORAGE_KEY,
+  isShellKillSwitchEnvEnabled,
+  parseShellKind,
+  resolveRuntimeShell,
+} from "@core/ui/layout/shared/shell-switch-config";
 import type {
   ColorTheme,
   DarkBackgroundTheme,
@@ -144,7 +153,8 @@ const PRE_PAINT_FONT_SIZES: Record<FontSize, string> = {
   xl: "22px",
 };
 
-const PRE_PAINT_INIT_SCRIPT = `(function() {
+function buildPrePaintInitScript(shellKillSwitchActive: boolean): string {
+  return `(function() {
   try {
     var root = document.documentElement;
     var ls = window.localStorage;
@@ -174,6 +184,23 @@ const PRE_PAINT_INIT_SCRIPT = `(function() {
     }
 
     root.setAttribute("data-layout", "nexus");
+
+    var shellKillSwitch = ${shellKillSwitchActive ? "true" : "false"};
+    if (shellKillSwitch) {
+      root.setAttribute("data-shell-kill-switch", "true");
+      root.setAttribute("data-shell", ${JSON.stringify(DEFAULT_SHELL_KIND)});
+    } else {
+      var ssrShell = root.getAttribute("data-shell");
+      var storedShell = null;
+      try { storedShell = ls.getItem(${JSON.stringify(SHELL_MODE_STORAGE_KEY)}); } catch (e) {}
+      var effectiveShell =
+        storedShell === "adaptive" || storedShell === "legacy-nexus"
+          ? storedShell
+          : ssrShell === "adaptive" || ssrShell === "legacy-nexus"
+            ? ssrShell
+            : ${JSON.stringify(DEFAULT_SHELL_KIND)};
+      root.setAttribute("data-shell", effectiveShell);
+    }
 
     var rawPref = ls.getItem(${JSON.stringify(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS)});
     var rawUser = ls.getItem(${JSON.stringify(STORAGE_KEYS.DASHBOARD_SETTINGS)});
@@ -254,6 +281,7 @@ const PRE_PAINT_INIT_SCRIPT = `(function() {
     }
   } catch (e) {}
 })();`;
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // R8: the locale cookie is the only signal readable at request time — the
@@ -268,17 +296,30 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const language = cookieLanguage === "ar" ? "ar" : "en";
   const direction = language === "ar" ? "rtl" : "ltr";
   const fontClass = language === "ar" ? "font-arabic" : "font-english";
+  const shellKillSwitch = isShellKillSwitchEnvEnabled(process.env.SCRIPE_SHELL_KILL_SWITCH);
+  const cookieShell = parseShellKind(cookieStore.get(SHELL_MODE_COOKIE_NAME)?.value);
+  const initialSsrShell = resolveRuntimeShell({
+    killSwitchActive: shellKillSwitch,
+    preference: cookieShell,
+  });
+  const prePaintInitScript = buildPrePaintInitScript(shellKillSwitch);
 
   return (
     // I18nProvider's mount effect reconciles localStorage overrides if the
     // client differs from the cookie (legacy sessions without the cookie).
-    <html lang={language} dir={direction} suppressHydrationWarning>
+    <html
+      lang={language}
+      dir={direction}
+      data-shell={initialSsrShell}
+      data-shell-kill-switch={shellKillSwitch ? "true" : undefined}
+      suppressHydrationWarning
+    >
       <head>
         <script
           id="scripe-pre-paint"
           nonce={nonce}
           suppressHydrationWarning
-          dangerouslySetInnerHTML={{ __html: PRE_PAINT_INIT_SCRIPT }}
+          dangerouslySetInnerHTML={{ __html: prePaintInitScript }}
         />
         {/* P1.11: Preconnect to shared API server */}
         <link rel="dns-prefetch" href={process.env.NEXT_PUBLIC_API_URL} />
