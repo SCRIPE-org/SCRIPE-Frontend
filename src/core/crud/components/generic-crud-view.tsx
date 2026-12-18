@@ -1549,13 +1549,13 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       // read as a shortcut.
       if (!e.altKey || e.ctrlKey) return;
 
-      // Open add modal: Alt + N (only if allowed)
-      if (e.key.toLowerCase() === "n" && showAddButton) {
+      // Open add modal: Alt + N (layout-invariant physical KeyN, only if allowed)
+      if (e.code === "KeyN" && showAddButton) {
         e.preventDefault();
         handleCreateClick();
       }
-      // Refresh list: Alt + R
-      if (e.key.toLowerCase() === "r") {
+      // Refresh list: Alt + R (layout-invariant physical KeyR)
+      if (e.code === "KeyR") {
         e.preventDefault();
         viewModel.refresh();
       }
