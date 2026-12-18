@@ -106,6 +106,8 @@ function FormLifecycleHarness({
       />
       <span data-testid="form-status">{guard.status}</span>
       <span data-testid="form-dirty">{guard.isDirty ? "dirty" : "clean"}</span>
+      <span data-testid="form-conflict">{guard.conflict ? "has-conflict" : "no-conflict"}</span>
+      <span data-testid="form-errors">{Object.keys(guard.fieldErrors).join(",")}</span>
       <button
         type="button"
         data-testid="try-leave-btn"
@@ -197,8 +199,29 @@ describe("useFormLifecycleGuard, ComposableRecordDetail & RecordDisplayPreferenc
     });
     expect(window.sessionStorage.getItem(draftKey)).toBeNull();
 
-    // Cross-tenant / cross-record isolation: draft for rec-1 in tenant-a NEVER leaks into tenant-b or rec-2
+    // Cross-record / cross-tenant conflict & fieldErrors purge: Record A's 409 conflict + errors NEVER leak into Record B / Tenant B
+    onSave.mockResolvedValueOnce({
+      ok: false,
+      conflict: {
+        rowVersion: "v9",
+        diffs: [
+          {
+            field: "title",
+            label: "Title",
+            previousValue: "Initial",
+            serverValue: "Server A",
+            draftValue: "Tenant A Secret",
+          },
+        ],
+      },
+    });
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Tenant A Secret" } });
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("submit-btn"));
+    });
+    expect(screen.getByTestId("form-status")).toHaveTextContent("conflict");
+    expect(screen.getByTestId("form-conflict")).toHaveTextContent("has-conflict");
+
     rerender(
       <FormLifecycleHarness
         tenantId="tenant-b"
@@ -209,6 +232,9 @@ describe("useFormLifecycleGuard, ComposableRecordDetail & RecordDisplayPreferenc
       />,
     );
     expect(screen.getByLabelText("Title")).toHaveValue("Initial");
+    expect(screen.getByTestId("form-status")).toHaveTextContent("idle");
+    expect(screen.getByTestId("form-conflict")).toHaveTextContent("no-conflict");
+    expect(screen.getByTestId("form-errors")).toHaveTextContent("");
 
     // Sensitive record with disableDraftPersistence writes 0 sessionStorage entries
     rerender(
@@ -322,9 +348,19 @@ describe("useFormLifecycleGuard, ComposableRecordDetail & RecordDisplayPreferenc
     expect(loadingRegion).toHaveAttribute("aria-busy", "true");
     expect(loadingRegion.querySelector("output")).toBeInTheDocument();
 
-    // Optional section can be hidden & restored
+    // Optional section can be hidden, reordering skips hidden siblings cleanly, and restore brings it back
     fireEvent.click(screen.getByTestId("record-section-hide-audit-trail"));
     expect(screen.queryByTestId("record-section-audit-trail")).not.toBeInTheDocument();
+    // Moving related-orders down skips hidden audit-trail and swaps directly with docs-loading
+    fireEvent.click(screen.getByTestId("record-section-down-related-orders"));
+    const renderedIds = Array.from(root.querySelectorAll<HTMLElement>("[data-section-status]")).map(
+      (el) => el.getAttribute("data-testid"),
+    );
+    expect(renderedIds).toEqual([
+      "record-section-core-identity",
+      "record-section-docs-loading",
+      "record-section-related-orders",
+    ]);
     fireEvent.click(screen.getByTestId("record-restore-sections-btn"));
     expect(screen.getByTestId("record-section-audit-trail")).toBeInTheDocument();
 
@@ -395,6 +431,7 @@ describe("useFormLifecycleGuard, ComposableRecordDetail & RecordDisplayPreferenc
     expect(css).not.toContain("#d45656");
     expect(css).not.toContain("backdrop-filter");
     expect(css).toContain("min-height: 44px");
+    expect(css).toContain(".sectionTitleGroup button");
     expect(css).toContain("textarea");
     expect(css).toContain("letter-spacing: 0 !important");
     expect(css).toContain("prefers-reduced-motion: reduce");

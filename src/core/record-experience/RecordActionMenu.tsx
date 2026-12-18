@@ -125,8 +125,19 @@ export function RecordActionMenu<TRecord>({
     void action.onExecute(record);
   };
 
+  const ineligibleDescriptions = sanitized.filter(
+    (a) => a.eligible === false && Boolean(a.ineligibleReason),
+  );
+
   return (
     <>
+      {/* Render sr-only aria-describedby targets outside role="menu" for strict aria-required-children */}
+      {ineligibleDescriptions.map((action) => (
+        <span key={action.id} id={`${baseId}-reason-${action.id}`} className="sr-only">
+          {action.ineligibleReason}
+        </span>
+      ))}
+
       <DropdownMenu dir={direction}>
         <DropdownMenuTrigger asChild>
           <Button
@@ -152,24 +163,18 @@ export function RecordActionMenu<TRecord>({
             const isIneligible = action.eligible === false;
             const reasonId = `${baseId}-reason-${action.id}`;
             return (
-              <React.Fragment key={action.id}>
-                <DropdownMenuItem
-                  disabled={isIneligible}
-                  aria-describedby={isIneligible && action.ineligibleReason ? reasonId : undefined}
-                  data-action-kind={action.kind}
-                  data-testid={`record-action-${action.id}`}
-                  onSelect={() => triggerAction(action)}
-                  className={cn(isIneligible && styles.disabledActionItem)}
-                >
-                  {renderActionIcon(action)}
-                  <span className="min-w-0 flex-1 truncate">{action.label}</span>
-                </DropdownMenuItem>
-                {isIneligible && action.ineligibleReason && (
-                  <span id={reasonId} className="sr-only">
-                    {action.ineligibleReason}
-                  </span>
-                )}
-              </React.Fragment>
+              <DropdownMenuItem
+                key={action.id}
+                disabled={isIneligible}
+                aria-describedby={isIneligible && action.ineligibleReason ? reasonId : undefined}
+                data-action-kind={action.kind}
+                data-testid={`record-action-${action.id}`}
+                onSelect={() => triggerAction(action)}
+                className={cn(isIneligible && styles.disabledActionItem)}
+              >
+                {renderActionIcon(action)}
+                <span className="min-w-0 flex-1 truncate">{action.label}</span>
+              </DropdownMenuItem>
             );
           })}
 
@@ -179,27 +184,21 @@ export function RecordActionMenu<TRecord>({
             const isIneligible = action.eligible === false;
             const reasonId = `${baseId}-reason-${action.id}`;
             return (
-              <React.Fragment key={action.id}>
-                <DropdownMenuItem
-                  disabled={isIneligible}
-                  aria-describedby={isIneligible && action.ineligibleReason ? reasonId : undefined}
-                  data-action-kind={action.kind}
-                  data-testid={`record-action-${action.id}`}
-                  onSelect={() => triggerAction(action)}
-                  className={cn(
-                    "text-nx-danger focus:text-nx-danger",
-                    isIneligible && styles.disabledActionItem,
-                  )}
-                >
-                  {renderActionIcon(action)}
-                  <span className="min-w-0 flex-1 truncate">{action.label}</span>
-                </DropdownMenuItem>
-                {isIneligible && action.ineligibleReason && (
-                  <span id={reasonId} className="sr-only">
-                    {action.ineligibleReason}
-                  </span>
+              <DropdownMenuItem
+                key={action.id}
+                disabled={isIneligible}
+                aria-describedby={isIneligible && action.ineligibleReason ? reasonId : undefined}
+                data-action-kind={action.kind}
+                data-testid={`record-action-${action.id}`}
+                onSelect={() => triggerAction(action)}
+                className={cn(
+                  "text-nx-danger focus:text-nx-danger",
+                  isIneligible && styles.disabledActionItem,
                 )}
-              </React.Fragment>
+              >
+                {renderActionIcon(action)}
+                <span className="min-w-0 flex-1 truncate">{action.label}</span>
+              </DropdownMenuItem>
             );
           })}
         </DropdownMenuContent>

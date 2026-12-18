@@ -161,14 +161,14 @@ describe("RecordActionMenu, RecordActionBar & RecordExperienceHost — SCRIPE-82
     expect(menu).not.toHaveTextContent(/Side Sheet|Full Page|Split View|Expanded Row|Dialog/i);
     expect(menu).not.toHaveTextContent("Forbidden Admin Action");
 
-    // Ineligible action has aria-describedby pointing to localized reason
+    // Ineligible action has aria-describedby pointing to localized reason OUTSIDE role="menu"
     const archiveItem = screen.getByTestId("record-action-archive");
     expect(archiveItem).toHaveAttribute("aria-disabled", "true");
     const describedId = archiveItem.getAttribute("aria-describedby");
     expect(describedId).toBeTruthy();
-    expect(document.getElementById(describedId!)).toHaveTextContent(
-      "Active assignments must be reassigned first.",
-    );
+    const reasonEl = document.getElementById(describedId!);
+    expect(reasonEl).toHaveTextContent("Active assignments must be reassigned first.");
+    expect(menu.contains(reasonEl)).toBe(false);
 
     // Clicking View details invokes exact semantic view handler
     fireEvent.click(screen.getByTestId("record-action-view-details"));

@@ -170,17 +170,6 @@ export function useFormLifecycleGuard<TValues extends Record<string, unknown>>({
     };
   });
 
-  // Synchronously re-scope state when tenant, actor, registry, or record changes
-  if (state.draftKey !== draftKey) {
-    const existing = disableDraftPersistence ? null : readScopedDraft<TValues>(draftKey);
-    setState({
-      draftKey,
-      values: existing ?? initialValues,
-      baseline: initialValues,
-      restoredFromDraft: Boolean(existing),
-    });
-  }
-
   const [status, setStatus] = useState<FormLifecycleStatus>("idle");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -190,6 +179,28 @@ export function useFormLifecycleGuard<TValues extends Record<string, unknown>>({
   const pendingActionRef = useRef<(() => void) | null>(null);
   const inFlightKeyRef = useRef<string | null>(null);
   const submittingRef = useRef(false);
+
+  // Synchronously re-scope ALL lifecycle state (values, status, errors, 409 conflict, dirty guard)
+  // when tenant, actor, registry, or record changes so Record A data NEVER leaks into Record B / Tenant B.
+  if (state.draftKey !== draftKey) {
+    const existing = disableDraftPersistence ? null : readScopedDraft<TValues>(draftKey);
+    setState({
+      draftKey,
+      values: existing ?? initialValues,
+      baseline: initialValues,
+      restoredFromDraft: Boolean(existing),
+    });
+    setStatus("idle");
+    setFieldErrors({});
+    setErrorMessage(null);
+    setConflict(null);
+    setDirtyDialogOpen(false);
+  }
+
+  useEffect(() => {
+    inFlightKeyRef.current = null;
+    pendingActionRef.current = null;
+  }, [draftKey]);
 
   const isDirty = JSON.stringify(state.values) !== JSON.stringify(state.baseline);
 

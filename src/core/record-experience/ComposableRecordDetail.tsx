@@ -236,20 +236,28 @@ export function ComposableRecordDetail<TRecord>({
     updatePrefs((prev) => ({ ...prev, hiddenOptionalIds: [] }));
   };
 
-  const moveSection = (sectionId: string, delta: -1 | 1) => {
+  const moveSection = (sectionId: string, delta: -1 | 1, visibleSiblingIds: readonly string[]) => {
+    const siblingIdx = visibleSiblingIds.indexOf(sectionId);
+    const neighborId = visibleSiblingIds[siblingIdx + delta];
+    if (siblingIdx < 0 || !neighborId) return;
+
     updatePrefs((prev) => {
       const currentIds = orderedSections.map((s) => s.id);
-      const index = currentIds.indexOf(sectionId);
-      const target = index + delta;
-      if (index < 0 || target < 0 || target >= currentIds.length) return prev;
+      const fromIdx = currentIds.indexOf(sectionId);
+      const toIdx = currentIds.indexOf(neighborId);
+      if (fromIdx < 0 || toIdx < 0) return prev;
       const reordered = [...currentIds];
-      const [item] = reordered.splice(index, 1);
-      reordered.splice(target, 0, item);
+      [reordered[fromIdx], reordered[toIdx]] = [reordered[toIdx], reordered[fromIdx]];
       return { ...prev, sectionOrder: reordered };
     });
   };
 
-  const renderSectionCard = (section: RecordSectionDescriptor, index: number, total: number) => {
+  const renderSectionCard = (
+    section: RecordSectionDescriptor,
+    index: number,
+    visibleSiblingIds: readonly string[],
+  ) => {
+    const total = visibleSiblingIds.length;
     const isCollapsed = prefs.collapsedIds.includes(section.id);
     const bodyId = `record-section-body-${section.id}`;
 
@@ -304,7 +312,7 @@ export function ComposableRecordDetail<TRecord>({
                 disabled={index === 0}
                 aria-label={t("recordExperience.detail.moveSectionUp", { title: section.title })}
                 data-testid={`record-section-up-${section.id}`}
-                onClick={() => moveSection(section.id, -1)}
+                onClick={() => moveSection(section.id, -1, visibleSiblingIds)}
                 className="h-7 w-7"
               >
                 <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
@@ -316,7 +324,7 @@ export function ComposableRecordDetail<TRecord>({
                 disabled={index === total - 1}
                 aria-label={t("recordExperience.detail.moveSectionDown", { title: section.title })}
                 data-testid={`record-section-down-${section.id}`}
-                onClick={() => moveSection(section.id, 1)}
+                onClick={() => moveSection(section.id, 1, visibleSiblingIds)}
                 className="h-7 w-7"
               >
                 <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -486,11 +494,10 @@ export function ComposableRecordDetail<TRecord>({
           </TabsList>
           {tabs.map((tabId) => {
             const tabSections = visibleSections.filter((s) => s.tab === tabId);
+            const tabSiblingIds = tabSections.map((s) => s.id);
             return (
               <TabsContent key={tabId} value={tabId} className="mt-3 space-y-4">
-                {tabSections.map((section, idx) =>
-                  renderSectionCard(section, idx, tabSections.length),
-                )}
+                {tabSections.map((section, idx) => renderSectionCard(section, idx, tabSiblingIds))}
               </TabsContent>
             );
           })}
@@ -498,7 +505,11 @@ export function ComposableRecordDetail<TRecord>({
       ) : (
         <div className="space-y-4">
           {visibleSections.map((section, idx) =>
-            renderSectionCard(section, idx, visibleSections.length),
+            renderSectionCard(
+              section,
+              idx,
+              visibleSections.map((s) => s.id),
+            ),
           )}
         </div>
       )}
