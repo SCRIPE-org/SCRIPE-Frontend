@@ -33,7 +33,16 @@ export interface WorkspaceLoaderState {
   accentColor: string | null;
 }
 
-export function useWorkspaceTransition() {
+export interface UseWorkspaceTransitionOptions {
+  /**
+   * When `false`, this instance acts as an inert fallback (used by `NexusLayout` when
+   * `ShellSwitchHost` already owns the persistent transition hook above the shell branch).
+   */
+  enabled?: boolean;
+}
+
+export function useWorkspaceTransition(options?: UseWorkspaceTransitionOptions) {
+  const enabled = options?.enabled ?? true;
   const pathname = usePathname();
   const { switchToModuleWorkspaceByKey, workspaceGroups, isWorkspaceLoading, activeWorkspace } =
     useWorkspace();
@@ -48,18 +57,34 @@ export function useWorkspaceTransition() {
   });
 
   const targetKey = useRef<string | null>(null);
+  const ownedTargetRoute = useRef<string | null>(null);
   const loaderStartAt = useRef<number>(0);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const clearSettle = () => {
+  const clearSettle = useCallback(() => {
     if (settleTimer.current) {
       clearTimeout(settleTimer.current);
       settleTimer.current = null;
     }
-  };
+  }, []);
+
+  // Cancel any pending settle timer and clear only this departing hook's transition target on unmount.
+  useEffect(() => {
+    return () => {
+      clearSettle();
+      const departingTarget = ownedTargetRoute.current;
+      if (departingTarget !== null) {
+        const navStore = useNavigationStore.getState();
+        if (navStore.transitionTargetRoute === departingTarget) {
+          navStore.setTransitionTargetRoute(null);
+        }
+        ownedTargetRoute.current = null;
+      }
+    };
+  }, [clearSettle]);
 
   const activeWorkspaceKey = activeWorkspace?.workspaceKey;
-  const isLoaderShowing = loaderState.show;
+  const isLoaderShowing = enabled && loaderState.show;
   useEffect(() => {
     if (!isLoaderShowing) return;
     if (isWorkspaceLoading) return;
@@ -68,6 +93,7 @@ export function useWorkspaceTransition() {
 
     const transitionTargetRoute = useNavigationStore.getState().transitionTargetRoute;
     if (transitionTargetRoute) {
+      ownedTargetRoute.current = transitionTargetRoute;
       const normPathname = pathname.toLowerCase().replace(/\/+$/, "");
       const normTarget = transitionTargetRoute.toLowerCase().replace(/\/+$/, "");
 
@@ -75,10 +101,11 @@ export function useWorkspaceTransition() {
         appLogger.debug(
           `[useWorkspaceTransition] Pathname (${normPathname}) does not match target (${normTarget}) yet. Keeping loader visible.`,
         );
-        return;
+        return () => clearSettle();
       }
 
       useNavigationStore.getState().setTransitionTargetRoute(null);
+      ownedTargetRoute.current = null;
     }
 
     const elapsed = Date.now() - loaderStartAt.current;
@@ -88,10 +115,11 @@ export function useWorkspaceTransition() {
     settleTimer.current = setTimeout(() => {
       setLoaderState((s) => ({ ...s, show: false }));
       targetKey.current = null;
+      ownedTargetRoute.current = null;
     }, remaining + SETTLE_MS);
 
     return () => clearSettle();
-  }, [isWorkspaceLoading, activeWorkspaceKey, pathname, isLoaderShowing]);
+  }, [isWorkspaceLoading, activeWorkspaceKey, pathname, isLoaderShowing, clearSettle]);
 
   useEffect(() => {
     if (!isLoaderShowing) return;
@@ -106,6 +134,7 @@ export function useWorkspaceTransition() {
           useNavigationStore.getState().setTransitionTargetRoute(null);
           setLoaderState((s) => ({ ...s, show: false }));
           targetKey.current = null;
+          ownedTargetRoute.current = null;
         }, remaining + SETTLE_MS);
       }
     };
@@ -113,8 +142,9 @@ export function useWorkspaceTransition() {
     window.addEventListener("routing-progress-stop", handleRoutingStop);
     return () => {
       window.removeEventListener("routing-progress-stop", handleRoutingStop);
+      clearSettle();
     };
-  }, [isLoaderShowing, isWorkspaceLoading]);
+  }, [isLoaderShowing, isWorkspaceLoading, clearSettle]);
 
   const SAFETY_TIMEOUT_MS = 3000;
   useEffect(() => {
@@ -126,6 +156,7 @@ export function useWorkspaceTransition() {
       useNavigationStore.getState().setTransitionTargetRoute(null);
       setLoaderState((s) => ({ ...s, show: false }));
       targetKey.current = null;
+      ownedTargetRoute.current = null;
     }, SAFETY_TIMEOUT_MS);
     return () => clearTimeout(timeout);
   }, [isLoaderShowing]);
@@ -137,18 +168,19 @@ export function useWorkspaceTransition() {
       loaderStartAt.current = Date.now();
       setLoaderState({ show: true, workspaceName: name, workspaceAbbr: abbr, accentColor: accent });
     },
-    [],
+    [clearSettle],
   );
 
   const switchWorkspace = useCallback(
-    (workspaceKey: string, options?: SetActiveWorkspaceOptions) => {
+    (workspaceKey: string, switchOptions?: SetActiveWorkspaceOptions) => {
       const target = workspaceGroups.find((ws) => ws.workspaceKey === workspaceKey);
       const name = target?.workspaceNameEn || workspaceKey;
       const abbr = target?.abbreviation ?? workspaceKey.slice(0, 2).toUpperCase();
       const accent = target?.accentColor ?? null;
 
       showLoader(name, abbr, accent, workspaceKey);
-      switchToModuleWorkspaceByKey(workspaceKey, options);
+      switchToModuleWorkspaceByKey(workspaceKey, switchOptions);
+      ownedTargetRoute.current = useNavigationStore.getState().transitionTargetRoute;
     },
     [workspaceGroups, switchToModuleWorkspaceByKey, showLoader],
   );
@@ -167,6 +199,7 @@ export function useWorkspaceTransition() {
 
     showLoader(name, abbr, accent, key);
     setActiveWorkspace(key, true);
+    ownedTargetRoute.current = useNavigationStore.getState().transitionTargetRoute;
   }, [workspaceGroups, showLoader, setActiveWorkspace]);
 
   return {
