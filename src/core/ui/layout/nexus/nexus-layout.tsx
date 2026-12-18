@@ -18,7 +18,7 @@
  * └──────┴─────────┴────────────────────────────────────────────┘
  */
 
-import React, { useState, useCallback, createContext, useContext, useEffect, useRef } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import { NexusPrimaryRail } from "./nexus-primary-rail";
 import { NexusSecondaryRail } from "./nexus-secondary-rail";
@@ -28,7 +28,7 @@ import { NexusWorkspaceLoader } from "./nexus-workspace-loader";
 import { NexusSearchPalette } from "./nexus-search-palette";
 import { NexusAppLauncher } from "./nexus-app-launcher";
 import { useWorkspaceTransition } from "./use-workspace-transition";
-import type { SetActiveWorkspaceOptions } from "@core/providers/hooks/useWorkspaceActions";
+import { WorkspaceTransitionContext, useWorkspaceTransitionContext } from "@core/ui/layout/shared";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useSettings } from "@core/providers/settings-provider";
 import { cn } from "@core/common/utils";
@@ -51,18 +51,8 @@ const AiCopilotDemoHost = AI_COPILOT_DEMO_ENABLED
     )
   : null;
 
-// ── Workspace transition context ─────────────────────────────────────────────
-interface WorkspaceTransitionContextType {
-  switchWorkspace: (key: string, options?: SetActiveWorkspaceOptions) => void;
-  goBackWorkspace: () => void;
-}
-const WorkspaceTransitionContext = createContext<WorkspaceTransitionContextType>({
-  switchWorkspace: () => {},
-  goBackWorkspace: () => {},
-});
-export function useWorkspaceTransitionContext() {
-  return useContext(WorkspaceTransitionContext);
-}
+// ── Workspace transition context (compatibility re-export from @core/ui/layout/shared) ──
+export { WorkspaceTransitionContext, useWorkspaceTransitionContext };
 
 interface NexusLayoutProps {
   children: React.ReactNode;

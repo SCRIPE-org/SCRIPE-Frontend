@@ -50,28 +50,13 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { EmptyState } from "@core/ui/empty-state";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@core/ui/dialog";
+  WorkspaceUpgradeDialog as UpgradeDialog,
+  useWorkspaceTransitionContext,
+} from "@core/ui/layout/shared";
 
-import {
-  Search,
-  X,
-  Lock,
-  Check,
-  LayoutGrid,
-  Clock,
-  ArrowUpCircle,
-  Pin,
-  PinOff,
-} from "lucide-react";
+import { Search, X, Lock, Check, LayoutGrid, Clock, Pin, PinOff } from "lucide-react";
 import { cn } from "@core/common/utils";
 import { DynamicIcon, NX_FOCUS_RING } from "./_parts/primary-rail-parts";
-import { useWorkspaceTransitionContext } from "./nexus-layout";
 
 // Active workspace is filtered out of the grid entirely — you are already there.
 // Cards only ever appear as: available (switch to it), locked, or coming-soon.
@@ -761,69 +746,5 @@ function WorkspaceCard({
   );
 }
 
-// ── Upgrade Dialog ────────────────────────────────────────────────────────────
-export function UpgradeDialog({
-  workspaceName,
-  isNeedsTenant,
-  onClose,
-  onUpgrade,
-}: {
-  workspaceName: string;
-  /** True when the module is locked only because no tenant context is active.
-   *  Changes the dialog copy to "Select a Tenant" instead of "Upgrade Plan". */
-  isNeedsTenant: boolean;
-  onClose: () => void;
-  onUpgrade: () => void;
-}) {
-  const { t } = useI18n();
-
-  // Keys are spelled out rather than composed from a namespace variable so a
-  // locale audit can grep them.
-  const copy = isNeedsTenant
-    ? {
-        title: t("shell.launcher.selectTenant.title"),
-        description: t("shell.launcher.selectTenant.description", { name: workspaceName }),
-        cta: t("shell.launcher.selectTenant.cta"),
-      }
-    : {
-        title: t("shell.launcher.upgrade.title"),
-        description: t("shell.launcher.upgrade.description", { name: workspaceName }),
-        cta: t("shell.launcher.upgrade.cta"),
-      };
-
-  return (
-    <Dialog
-      open
-      onOpenChange={(next) => {
-        if (!next) onClose();
-      }}
-    >
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          {/* Severity speaks through glyph + hairline + wash; the copy below
-              keeps neutral ink. */}
-          <div
-            className={cn(
-              "flex h-12 w-12 items-center justify-center rounded-nx-md border",
-              isNeedsTenant
-                ? "border-info/30 bg-info/10 text-info"
-                : "border-warning/30 bg-warning/15 text-nx-warning-strong",
-            )}
-          >
-            <ArrowUpCircle className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <DialogTitle>{copy.title}</DialogTitle>
-          <DialogDescription>{copy.description}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="button" onClick={onUpgrade}>
-            {copy.cta}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
+// ── Upgrade Dialog (compatibility re-export from @core/ui/layout/shared) ─────
+export { UpgradeDialog };

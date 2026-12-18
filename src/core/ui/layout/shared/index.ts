@@ -33,3 +33,17 @@ export {
 } from "./authenticated-shell-frame";
 export { TopbarContextPill, type TopbarContextPillProps } from "./topbar-context-pill";
 export { DynamicIcon, type DynamicIconProps } from "./dynamic-icon";
+export {
+  WorkspaceTransitionContext,
+  useWorkspaceTransitionContext,
+  type WorkspaceTransitionContextType,
+} from "./workspace-transition-context";
+export { useWorkspaceTransition, type WorkspaceLoaderState } from "./use-workspace-transition";
+export {
+  WorkspaceLoaderOverlay,
+  type WorkspaceLoaderOverlayProps,
+} from "./workspace-loader-overlay";
+export {
+  WorkspaceUpgradeDialog,
+  type WorkspaceUpgradeDialogProps,
+} from "./workspace-upgrade-dialog";

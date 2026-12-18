@@ -18,8 +18,10 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { usePermissions } from "@core/providers/permission-provider";
 import { useWorkspace } from "@core/providers/workspace-provider";
 import { EmptyState } from "@core/ui/empty-state";
-import { NexusWorkspaceLoader } from "@core/ui/layout/nexus/nexus-workspace-loader";
-import { useWorkspaceTransition } from "@core/ui/layout/nexus/use-workspace-transition";
+import {
+  WorkspaceLoaderOverlay as NexusWorkspaceLoader,
+  useWorkspaceTransition,
+} from "@core/ui/layout/shared";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
 import { startRoutingProgress } from "@core/ui/routing-progress-bar";
 import { toast } from "@core/ui/sileo-toast";

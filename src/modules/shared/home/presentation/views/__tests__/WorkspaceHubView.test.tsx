@@ -122,34 +122,32 @@ vi.mock("@core/providers/workspace-provider", () => ({
   }),
 }));
 
-vi.mock("@core/ui/layout/nexus/use-workspace-transition", () => ({
-  useWorkspaceTransition: () => ({
-    loaderState: { show: false, workspaceName: "", workspaceAbbr: "", accentColor: null },
-    switchWorkspace: mockSwitchWorkspace,
-    goBackWorkspace: vi.fn(),
-  }),
-}));
-
-vi.mock("@core/ui/layout/nexus/nexus-workspace-loader", () => ({
-  NexusWorkspaceLoader: () => null,
-}));
-
-vi.mock("@core/ui/layout/nexus/nexus-app-launcher", () => ({
-  UpgradeDialog: ({
-    workspaceName,
-    onUpgrade,
-  }: {
-    workspaceName: string;
-    onUpgrade: () => void;
-  }) => (
-    <div data-testid="upgrade-dialog">
-      <span>{workspaceName}</span>
-      <button type="button" onClick={onUpgrade}>
-        confirm-upgrade
-      </button>
-    </div>
-  ),
-}));
+vi.mock("@core/ui/layout/shared", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@core/ui/layout/shared")>();
+  return {
+    ...actual,
+    useWorkspaceTransition: () => ({
+      loaderState: { show: false, workspaceName: "", workspaceAbbr: "", accentColor: null },
+      switchWorkspace: mockSwitchWorkspace,
+      goBackWorkspace: vi.fn(),
+    }),
+    WorkspaceLoaderOverlay: () => null,
+    WorkspaceUpgradeDialog: ({
+      workspaceName,
+      onUpgrade,
+    }: {
+      workspaceName: string;
+      onUpgrade: () => void;
+    }) => (
+      <div data-testid="upgrade-dialog">
+        <span>{workspaceName}</span>
+        <button type="button" onClick={onUpgrade}>
+          confirm-upgrade
+        </button>
+      </div>
+    ),
+  };
+});
 
 vi.mock("@core/components/tenant-context", () => ({
   TenantContextSwitcherDialog: () => null,
