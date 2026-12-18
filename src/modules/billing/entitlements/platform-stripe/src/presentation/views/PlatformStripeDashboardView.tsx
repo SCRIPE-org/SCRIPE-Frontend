@@ -10,7 +10,8 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { Button } from "@core/ui/button";
 import { ErrorMessage } from "@core/ui/error-message";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { KpiRowSkeleton, TableSkeleton } from "@core/ui/skeleton-composites";
 import { PageHeader } from "@core/ui/page-header";
 import { Wallet, ExternalLink, RefreshCw } from "lucide-react";
 
@@ -32,7 +33,14 @@ export function PlatformStripeDashboardView() {
 
   // ── Loading State ──
   if (isLoading) {
-    return <LoadingSpinner showText={false} />;
+    return (
+      <LoadingRegion loading={true}>
+        <div className="space-y-6">
+          <KpiRowSkeleton count={4} />
+          <TableSkeleton rows={5} columns={4} />
+        </div>
+      </LoadingRegion>
+    );
   }
 
   // ── Error State ──

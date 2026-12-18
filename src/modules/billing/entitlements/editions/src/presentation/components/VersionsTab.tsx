@@ -26,7 +26,8 @@ import {
 } from "lucide-react";
 import { useVersionsViewModel } from "../viewmodels/useVersionsViewModel";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { TableSkeleton } from "@core/ui/skeleton-composites";
 
 interface VersionsTabProps {
   editionId: string;
@@ -62,7 +63,11 @@ export function VersionsTab({ editionId, readOnly = false }: VersionsTabProps) {
   const vm = useVersionsViewModel(editionId);
 
   if (vm.isLoading) {
-    return <LoadingSpinner size="sm" showText={false} />;
+    return (
+      <LoadingRegion loading={true}>
+        <TableSkeleton rows={4} columns={3} />
+      </LoadingRegion>
+    );
   }
 
   return (

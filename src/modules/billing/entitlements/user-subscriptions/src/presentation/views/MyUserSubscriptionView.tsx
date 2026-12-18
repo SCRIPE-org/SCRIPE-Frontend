@@ -9,7 +9,8 @@ import { useCurrentSubscriberSubscriptionViewModel } from "../viewmodels/useCurr
 import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { PageHeader } from "@core/ui/page-header";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { DetailPageSkeleton } from "@core/ui/skeleton-composites";
 import { ErrorMessage } from "@core/ui/error-message";
 import { CreditCard } from "lucide-react";
 import { NoSubscriptionCard } from "../components/my-subscription/NoSubscriptionCard";
@@ -26,7 +27,11 @@ export function MyUserSubscriptionView() {
   const { t, language } = useI18n();
 
   if (vm.isLoading) {
-    return <LoadingSpinner fullHeight />;
+    return (
+      <LoadingRegion loading={true}>
+        <DetailPageSkeleton />
+      </LoadingRegion>
+    );
   }
 
   if (vm.error && !vm.subscription) {

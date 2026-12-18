@@ -17,7 +17,8 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { ErrorMessage } from "@core/ui/error-message";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { DetailPageSkeleton } from "@core/ui/skeleton-composites";
 import { StatCard } from "@core/ui/stat-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
 import {
@@ -60,7 +61,11 @@ export function TenantPlanDetailView({ planId }: TenantPlanDetailViewProps) {
 
   // ── Loading ──
   if (vm.isLoading) {
-    return <LoadingSpinner size="lg" fullHeight />;
+    return (
+      <LoadingRegion loading={true}>
+        <DetailPageSkeleton />
+      </LoadingRegion>
+    );
   }
 
   if (vm.error || !vm.plan) {

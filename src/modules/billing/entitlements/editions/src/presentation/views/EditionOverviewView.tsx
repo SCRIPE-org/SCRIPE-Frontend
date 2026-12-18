@@ -13,7 +13,8 @@ import { Badge } from "@core/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { StatCard } from "@core/ui/stat-card";
 import { EmptyState } from "@core/ui/empty-state";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { DetailPageSkeleton } from "@core/ui/skeleton-composites";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@core/ui/table";
 import {
   ArrowLeft,
@@ -96,7 +97,11 @@ export function EditionOverviewView({ editionId }: EditionOverviewViewProps) {
   const disabledLabel = t("entitlements.editions.wizard.no");
 
   if (vm.isLoading) {
-    return <LoadingSpinner size="lg" fullHeight />;
+    return (
+      <LoadingRegion loading={true}>
+        <DetailPageSkeleton />
+      </LoadingRegion>
+    );
   }
 
   if (vm.error || !vm.edition) {
