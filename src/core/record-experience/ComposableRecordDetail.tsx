@@ -16,7 +16,7 @@
  *        mandatory/permissioned sections permanently locked visible (`S05-DEC-03`).
  */
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import {
   AlertTriangle,
   ArrowDown,
@@ -143,6 +143,8 @@ export interface ComposableRecordDetailProps<TRecord> {
   metrics?: readonly RecordMetricItem[];
   actions?: readonly RecordActionDescriptor<TRecord>[];
   sections: readonly RecordSectionDescriptor[];
+  /** Optional localized tab labels keyed by stable `section.tab` ID. */
+  tabLabels?: Readonly<Record<string, string>>;
   /** Optional persisted section preferences (`collapsedIds`, `hiddenOptionalIds`, `sectionOrder`, `defaultTab`). */
   initialSectionPreferences?: Partial<RecordSectionPreferences>;
   onSectionPreferencesChange?: (next: RecordSectionPreferences) => void;
@@ -163,6 +165,7 @@ export function ComposableRecordDetail<TRecord>({
   metrics = [],
   actions = [],
   sections,
+  tabLabels,
   initialSectionPreferences,
   onSectionPreferencesChange,
   conflict,
@@ -171,6 +174,7 @@ export function ComposableRecordDetail<TRecord>({
   className,
 }: ComposableRecordDetailProps<TRecord>) {
   const { t, direction } = useI18n();
+  const instanceId = useId();
 
   const [prefs, setPrefs] = useState<RecordSectionPreferences>(() => ({
     collapsedIds: initialSectionPreferences?.collapsedIds ?? [],
@@ -201,14 +205,34 @@ export function ComposableRecordDetail<TRecord>({
   );
   const hiddenCount = orderedSections.length - visibleSections.length;
 
+  const ungroupedSections = visibleSections.filter((s) => !s.tab);
+  const tabbedSections = visibleSections.filter((s) => Boolean(s.tab));
   const tabs = Array.from(
-    new Set(visibleSections.map((s) => s.tab).filter((v): v is string => Boolean(v))),
+    new Set(tabbedSections.map((s) => s.tab).filter((v): v is string => Boolean(v))),
   );
   const [activeTab, setActiveTab] = useState<string>(
     () =>
       (prefs.defaultTab && tabs.includes(prefs.defaultTab) ? prefs.defaultTab : tabs[0]) ??
       "overview",
   );
+
+  const resolveTabLabel = (tabId: string): string => {
+    if (tabLabels && tabLabels[tabId]) return tabLabels[tabId];
+    const customSectionLabel = tabbedSections.find((s) => s.tab === tabId && s.tabLabel)?.tabLabel;
+    if (customSectionLabel) return customSectionLabel;
+    switch (tabId) {
+      case "overview":
+        return t("recordExperience.detail.tabs.overview");
+      case "related":
+        return t("recordExperience.detail.tabs.related");
+      case "documents":
+        return t("recordExperience.detail.tabs.documents");
+      case "activity":
+        return t("recordExperience.detail.tabs.activity");
+      default:
+        return tabId;
+    }
+  };
 
   const toggleCollapse = (sectionId: string) => {
     updatePrefs((prev) => {
@@ -259,12 +283,13 @@ export function ComposableRecordDetail<TRecord>({
   ) => {
     const total = visibleSiblingIds.length;
     const isCollapsed = prefs.collapsedIds.includes(section.id);
-    const bodyId = `record-section-body-${section.id}`;
+    const titleId = `${instanceId}-section-title-${section.id}`;
+    const bodyId = `${instanceId}-section-body-${section.id}`;
 
     return (
       <section
         key={section.id}
-        aria-labelledby={`record-section-title-${section.id}`}
+        aria-labelledby={titleId}
         data-testid={`record-section-${section.id}`}
         data-section-status={section.status}
         data-mandatory={section.mandatory ? "true" : "false"}
@@ -289,7 +314,7 @@ export function ComposableRecordDetail<TRecord>({
                 <ChevronDown className="h-4 w-4" aria-hidden="true" />
               )}
             </Button>
-            <h3 id={`record-section-title-${section.id}`} className={styles.sectionTitle}>
+            <h3 id={titleId} className={styles.sectionTitle}>
               {section.title}
             </h3>
             {section.mandatory && (
@@ -475,33 +500,48 @@ export function ComposableRecordDetail<TRecord>({
         </div>
       )}
 
-      {/* 5. Composable Sections (Tabbed via Radix Tabs when grouped, or stacked directly) */}
+      {/* 5. Composable Sections (Ungrouped sections always stay visible above tabs) */}
       {tabs.length > 1 ? (
-        <Tabs
-          value={tabs.includes(activeTab) ? activeTab : tabs[0]}
-          onValueChange={(nextTab) => {
-            setActiveTab(nextTab);
-            updatePrefs((prev) => ({ ...prev, defaultTab: nextTab }));
-          }}
-          dir={direction}
-        >
-          <TabsList>
-            {tabs.map((tabId) => (
-              <TabsTrigger key={tabId} value={tabId} data-testid={`record-tab-${tabId}`}>
-                {tabId}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          {tabs.map((tabId) => {
-            const tabSections = visibleSections.filter((s) => s.tab === tabId);
-            const tabSiblingIds = tabSections.map((s) => s.id);
-            return (
-              <TabsContent key={tabId} value={tabId} className="mt-3 space-y-4">
-                {tabSections.map((section, idx) => renderSectionCard(section, idx, tabSiblingIds))}
-              </TabsContent>
-            );
-          })}
-        </Tabs>
+        <div className="space-y-4">
+          {ungroupedSections.length > 0 && (
+            <div className="space-y-4">
+              {ungroupedSections.map((section, idx) =>
+                renderSectionCard(
+                  section,
+                  idx,
+                  ungroupedSections.map((s) => s.id),
+                ),
+              )}
+            </div>
+          )}
+          <Tabs
+            value={tabs.includes(activeTab) ? activeTab : tabs[0]}
+            onValueChange={(nextTab) => {
+              setActiveTab(nextTab);
+              updatePrefs((prev) => ({ ...prev, defaultTab: nextTab }));
+            }}
+            dir={direction}
+          >
+            <TabsList>
+              {tabs.map((tabId) => (
+                <TabsTrigger key={tabId} value={tabId} data-testid={`record-tab-${tabId}`}>
+                  {resolveTabLabel(tabId)}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            {tabs.map((tabId) => {
+              const tabSections = tabbedSections.filter((s) => s.tab === tabId);
+              const tabSiblingIds = tabSections.map((s) => s.id);
+              return (
+                <TabsContent key={tabId} value={tabId} className="mt-3 space-y-4">
+                  {tabSections.map((section, idx) =>
+                    renderSectionCard(section, idx, tabSiblingIds),
+                  )}
+                </TabsContent>
+              );
+            })}
+          </Tabs>
+        </div>
       ) : (
         <div className="space-y-4">
           {visibleSections.map((section, idx) =>

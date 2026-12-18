@@ -3558,6 +3558,12 @@ export const ar = {
       sectionError: "تعذّر تحميل هذا القسم.",
       sectionDenied: "ليست لديك صلاحية لعرض هذا القسم.",
       sectionEmpty: "لا توجد بيانات لعرضها في هذا القسم.",
+      tabs: {
+        overview: "نظرة عامة",
+        related: "السجلات المرتبطة",
+        documents: "المستندات",
+        activity: "النشاط",
+      },
     },
     preferences: {
       globalTitle: "طريقة عرض السجلات",

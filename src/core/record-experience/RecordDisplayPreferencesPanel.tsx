@@ -68,7 +68,7 @@ function useModeLabel() {
 export interface GlobalRecordDisplayPreferencesPanelProps {
   scope: "global";
   globalPreferences: GlobalRecordDisplayPreferences;
-  onApplyGlobal: (next: GlobalRecordDisplayPreferences) => void | Promise<void>;
+  onApplyGlobal: (next: GlobalRecordDisplayPreferences) => void | boolean | Promise<void | boolean>;
   onCancel?: () => void;
   isImpersonating?: boolean;
   className?: string;
@@ -80,8 +80,10 @@ export interface RegistryRecordDisplayPreferencesPanelProps {
   capability: RecordExperienceCapability;
   globalPreferences: GlobalRecordDisplayPreferences;
   registryOverride: RegistryRecordDisplayOverride;
-  onApplyRegistry: (next: RegistryRecordDisplayOverride) => void | Promise<void>;
-  onResetOverride: () => void | Promise<void>;
+  onApplyRegistry: (
+    next: RegistryRecordDisplayOverride,
+  ) => void | boolean | Promise<void | boolean>;
+  onResetOverride: () => void | boolean | Promise<void | boolean>;
   onCancel?: () => void;
   isImpersonating?: boolean;
   /** Render inside a canonical `DetailSheet` (used by `DataGridToolbar > Table preferences`). */
@@ -278,8 +280,10 @@ export function RecordDisplayPreferencesPanel(props: RecordDisplayPreferencesPan
   const handleApplyRegistry = async () => {
     setSaving(true);
     try {
-      await props.onApplyRegistry(draftRegistry);
-      props.onOpenChange?.(false);
+      const result = await props.onApplyRegistry(draftRegistry);
+      if (result !== false) {
+        props.onOpenChange?.(false);
+      }
     } finally {
       setSaving(false);
     }
@@ -288,8 +292,10 @@ export function RecordDisplayPreferencesPanel(props: RecordDisplayPreferencesPan
   const handleResetRegistry = async () => {
     setSaving(true);
     try {
-      await props.onResetOverride();
-      setDraftRegistry({ viewMode: "inherit", editMode: "inherit" });
+      const result = await props.onResetOverride();
+      if (result !== false) {
+        setDraftRegistry({ viewMode: "inherit", editMode: "inherit" });
+      }
     } finally {
       setSaving(false);
     }

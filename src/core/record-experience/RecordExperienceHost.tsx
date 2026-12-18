@@ -124,7 +124,12 @@ export function RecordExperienceHost<TRecord>({
   const [measuredWidth, setMeasuredWidth] = useState<number>(() =>
     typeof window === "undefined" ? 1440 : window.innerWidth,
   );
-  const lastDispatchedFullPageRef = useRef<string | null>(null);
+  const lastDispatchedFullPageRef = useRef<{
+    recordRef: TRecord;
+    recordId: string | null;
+    intent: RecordHostIntent;
+    mode: RecordViewMode | RecordEditMode;
+  } | null>(null);
   const prevOpenModeRef = useRef<RecordViewMode | RecordEditMode | null>(null);
 
   useEffect(() => {
@@ -172,15 +177,26 @@ export function RecordExperienceHost<TRecord>({
       ? capability.getCanonicalHref(activeRecordId)
       : null;
 
-  // Dispatch full-page route handoff once per record+intent activation when full_page is resolved
+  // Dispatch full-page route handoff once per distinct record+intent activation when full_page is resolved
   useEffect(() => {
     if (!activeRecord || resolved.mode !== "full_page" || !onNavigateFullPage) {
       lastDispatchedFullPageRef.current = null;
       return;
     }
-    const dispatchKey = `${activeRecordId ?? "record"}:${intent}:${resolved.mode}`;
-    if (lastDispatchedFullPageRef.current === dispatchKey) return;
-    lastDispatchedFullPageRef.current = dispatchKey;
+    const prev = lastDispatchedFullPageRef.current;
+    const normalizedId = activeRecordId ?? null;
+    const isSameRecord =
+      prev !== null &&
+      prev.intent === intent &&
+      prev.mode === resolved.mode &&
+      (normalizedId !== null ? prev.recordId === normalizedId : prev.recordRef === activeRecord);
+    if (isSameRecord) return;
+    lastDispatchedFullPageRef.current = {
+      recordRef: activeRecord,
+      recordId: normalizedId,
+      intent,
+      mode: resolved.mode,
+    };
     onNavigateFullPage(activeRecord, canonicalHref);
   }, [activeRecord, activeRecordId, intent, resolved.mode, onNavigateFullPage, canonicalHref]);
 

@@ -82,9 +82,10 @@ export function RecordActionMenu<TRecord>({
 }: RecordActionMenuProps<TRecord>) {
   const { t, direction } = useI18n();
   const baseId = useId();
-  const [pendingConfirm, setPendingConfirm] = useState<RecordActionDescriptor<TRecord> | null>(
-    null,
-  );
+  const [pendingConfirm, setPendingConfirm] = useState<{
+    action: RecordActionDescriptor<TRecord>;
+    targetRecord: TRecord;
+  } | null>(null);
   const [confirmBusy, setConfirmBusy] = useState(false);
 
   const builtInActions: RecordActionDescriptor<TRecord>[] = [];
@@ -119,7 +120,7 @@ export function RecordActionMenu<TRecord>({
   const triggerAction = (action: RecordActionDescriptor<TRecord>) => {
     if (action.eligible === false) return;
     if (action.requiresConfirmation) {
-      setPendingConfirm(action);
+      setPendingConfirm({ action, targetRecord: record });
       return;
     }
     void action.onExecute(record);
@@ -210,21 +211,22 @@ export function RecordActionMenu<TRecord>({
           onOpenChange={(open) => {
             if (!open && !confirmBusy) setPendingConfirm(null);
           }}
-          variant={pendingConfirm.kind === "destructive" ? "destructive" : "warning"}
-          title={pendingConfirm.confirmationTitle ?? pendingConfirm.label}
+          variant={pendingConfirm.action.kind === "destructive" ? "destructive" : "warning"}
+          title={pendingConfirm.action.confirmationTitle ?? pendingConfirm.action.label}
           description={
-            pendingConfirm.confirmationDescription ??
+            pendingConfirm.action.confirmationDescription ??
             t("recordExperience.actions.confirmActionDescription")
           }
-          confirmText={pendingConfirm.label}
+          confirmText={pendingConfirm.action.label}
           cancelText={t("common.cancel")}
           isLoading={confirmBusy}
           preventAutoClose
           dir={direction}
           onConfirm={async () => {
+            const { action, targetRecord } = pendingConfirm;
             setConfirmBusy(true);
             try {
-              await pendingConfirm.onExecute(record);
+              await action.onExecute(targetRecord);
               setPendingConfirm(null);
             } finally {
               setConfirmBusy(false);
@@ -258,9 +260,10 @@ export function RecordActionBar<TRecord>({
 }: RecordActionBarProps<TRecord>) {
   const { t, direction } = useI18n();
   const baseId = useId();
-  const [pendingConfirm, setPendingConfirm] = useState<RecordActionDescriptor<TRecord> | null>(
-    null,
-  );
+  const [pendingConfirm, setPendingConfirm] = useState<{
+    action: RecordActionDescriptor<TRecord>;
+    targetRecord: TRecord;
+  } | null>(null);
   const [confirmBusy, setConfirmBusy] = useState(false);
 
   const sanitized = sanitizeAmendmentAActions(actions);
@@ -280,7 +283,7 @@ export function RecordActionBar<TRecord>({
   const handlePress = (action: RecordActionDescriptor<TRecord>) => {
     if (action.eligible === false) return;
     if (action.requiresConfirmation) {
-      setPendingConfirm(action);
+      setPendingConfirm({ action, targetRecord: record });
       return;
     }
     void action.onExecute(record);
@@ -339,21 +342,22 @@ export function RecordActionBar<TRecord>({
           onOpenChange={(open) => {
             if (!open && !confirmBusy) setPendingConfirm(null);
           }}
-          variant={pendingConfirm.kind === "destructive" ? "destructive" : "warning"}
-          title={pendingConfirm.confirmationTitle ?? pendingConfirm.label}
+          variant={pendingConfirm.action.kind === "destructive" ? "destructive" : "warning"}
+          title={pendingConfirm.action.confirmationTitle ?? pendingConfirm.action.label}
           description={
-            pendingConfirm.confirmationDescription ??
+            pendingConfirm.action.confirmationDescription ??
             t("recordExperience.actions.confirmActionDescription")
           }
-          confirmText={pendingConfirm.label}
+          confirmText={pendingConfirm.action.label}
           cancelText={t("common.cancel")}
           isLoading={confirmBusy}
           preventAutoClose
           dir={direction}
           onConfirm={async () => {
+            const { action, targetRecord } = pendingConfirm;
             setConfirmBusy(true);
             try {
-              await pendingConfirm.onExecute(record);
+              await action.onExecute(targetRecord);
               setPendingConfirm(null);
             } finally {
               setConfirmBusy(false);

@@ -176,9 +176,15 @@ export function useFormLifecycleGuard<TValues extends Record<string, unknown>>({
   const [conflict, setConflict] = useState<FormConflictSnapshot | null>(null);
   const [dirtyDialogOpen, setDirtyDialogOpen] = useState(false);
 
-  const pendingActionRef = useRef<(() => void) | null>(null);
+  const pendingNavRef = useRef<{
+    token: number;
+    draftKey: string;
+    proceed: () => void;
+  } | null>(null);
+  const navTokenCounterRef = useRef(0);
   const inFlightKeyRef = useRef<string | null>(null);
-  const submittingRef = useRef(false);
+  const activeOpRef = useRef<{ draftKey: string; opId: number } | null>(null);
+  const opCounterRef = useRef(0);
 
   // Synchronously re-scope ALL lifecycle state (values, status, errors, 409 conflict, dirty guard)
   // when tenant, actor, registry, or record changes so Record A data NEVER leaks into Record B / Tenant B.
@@ -197,9 +203,13 @@ export function useFormLifecycleGuard<TValues extends Record<string, unknown>>({
     setDirtyDialogOpen(false);
   }
 
+  // Invalidate any in-flight save or navigation continuation owned by a prior scope
   useEffect(() => {
     inFlightKeyRef.current = null;
-    pendingActionRef.current = null;
+    pendingNavRef.current = null;
+    if (activeOpRef.current && activeOpRef.current.draftKey !== draftKey) {
+      activeOpRef.current = null;
+    }
   }, [draftKey]);
 
   const isDirty = JSON.stringify(state.values) !== JSON.stringify(state.baseline);
@@ -253,23 +263,47 @@ export function useFormLifecycleGuard<TValues extends Record<string, unknown>>({
   }, [draftKey]);
 
   const submit = useCallback(async (): Promise<boolean> => {
-    if (!onSave || submittingRef.current) return false;
-    submittingRef.current = true;
+    if (!onSave) return false;
+    // Block duplicate submission ONLY for the active scope (a prior scope's save never blocks a new record)
+    if (activeOpRef.current && activeOpRef.current.draftKey === draftKey) {
+      return false;
+    }
+
+    const submittedDraftKey = draftKey;
+    const submittedValues = state.values;
+    const opId = ++opCounterRef.current;
+    activeOpRef.current = { draftKey: submittedDraftKey, opId };
+
     const attemptKey = inFlightKeyRef.current ?? createAttemptIdempotencyKey();
     inFlightKeyRef.current = attemptKey;
     setStatus("submitting");
     setErrorMessage(null);
 
+    const isStillOwner = () =>
+      activeOpRef.current !== null &&
+      activeOpRef.current.opId === opId &&
+      activeOpRef.current.draftKey === submittedDraftKey;
+
     try {
-      const outcome = await onSave(state.values, { idempotencyKey: attemptKey });
+      const outcome = await onSave(submittedValues, { idempotencyKey: attemptKey });
+      if (!isStillOwner()) {
+        return false;
+      }
+
       if (outcome.ok) {
-        clearScopedDraft(draftKey);
         inFlightKeyRef.current = null;
-        setState((prev) => ({
-          ...prev,
-          baseline: prev.values,
-          restoredFromDraft: false,
-        }));
+        setState((prev) => {
+          if (prev.draftKey !== submittedDraftKey) return prev;
+          const hasNewerEdits = JSON.stringify(prev.values) !== JSON.stringify(submittedValues);
+          if (!hasNewerEdits) {
+            clearScopedDraft(submittedDraftKey);
+          }
+          return {
+            ...prev,
+            baseline: submittedValues,
+            restoredFromDraft: false,
+          };
+        });
         setFieldErrors({});
         setConflict(null);
         setStatus("saved");
@@ -301,12 +335,17 @@ export function useFormLifecycleGuard<TValues extends Record<string, unknown>>({
       setStatus("error");
       return false;
     } catch {
+      if (!isStillOwner()) {
+        return false;
+      }
       inFlightKeyRef.current = null;
       setErrorMessage(t("recordExperience.form.saveFailed"));
       setStatus("error");
       return false;
     } finally {
-      submittingRef.current = false;
+      if (isStillOwner()) {
+        activeOpRef.current = null;
+      }
     }
   }, [onSave, state.values, draftKey, formContainerRef, onRevealHiddenField, t]);
 
@@ -338,40 +377,48 @@ export function useFormLifecycleGuard<TValues extends Record<string, unknown>>({
         onProceed();
         return;
       }
-      pendingActionRef.current = onProceed;
+      const token = ++navTokenCounterRef.current;
+      pendingNavRef.current = { token, draftKey, proceed: onProceed };
       setDirtyDialogOpen(true);
     },
-    [isDirty],
+    [isDirty, draftKey],
   );
 
   const handleDiscardAndProceed = useCallback(() => {
-    const proceed = pendingActionRef.current;
-    pendingActionRef.current = null;
+    const pending = pendingNavRef.current;
+    pendingNavRef.current = null;
     setDirtyDialogOpen(false);
     discardDraft();
-    proceed?.();
+    pending?.proceed();
   }, [discardDraft]);
 
   const handleSaveAndProceed = useCallback(async () => {
+    const boundNav = pendingNavRef.current;
+    if (!boundNav) return;
+
     const ok = await submit();
-    if (!ok) {
-      // Keep user on form when server save fails or hits 409 conflict
-      setDirtyDialogOpen(false);
-      pendingActionRef.current = null;
+    const isStillSameRequest =
+      pendingNavRef.current !== null &&
+      pendingNavRef.current.token === boundNav.token &&
+      pendingNavRef.current.draftKey === boundNav.draftKey;
+
+    if (!isStillSameRequest) {
       return;
     }
-    const proceed = pendingActionRef.current;
-    pendingActionRef.current = null;
+
+    pendingNavRef.current = null;
     setDirtyDialogOpen(false);
-    proceed?.();
+    if (ok) {
+      boundNav.proceed();
+    }
   }, [submit]);
 
   const dirtyGuardDialog = (
     <ConfirmationDialog
       open={dirtyDialogOpen}
       onOpenChange={(nextOpen) => {
-        if (!nextOpen) {
-          pendingActionRef.current = null;
+        if (!nextOpen && status !== "submitting") {
+          pendingNavRef.current = null;
           setDirtyDialogOpen(false);
         }
       }}
@@ -380,9 +427,12 @@ export function useFormLifecycleGuard<TValues extends Record<string, unknown>>({
       description={t("recordExperience.form.unsavedDescription")}
       confirmText={t("recordExperience.form.discardChanges")}
       cancelText={t("recordExperience.form.keepEditing")}
+      isLoading={status === "submitting"}
+      preventAutoClose
       onConfirm={handleDiscardAndProceed}
       onCancel={() => {
-        pendingActionRef.current = null;
+        if (status === "submitting") return;
+        pendingNavRef.current = null;
         setDirtyDialogOpen(false);
       }}
       dir={direction}

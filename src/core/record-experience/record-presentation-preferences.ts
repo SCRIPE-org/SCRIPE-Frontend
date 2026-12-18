@@ -43,7 +43,7 @@ const VALID_EDIT_SET = new Set<string>(RECORD_EDIT_MODES);
 
 /** Patterns strictly prohibited inside row/record/card/context/bulk action menus per Amendment A. */
 const PROHIBITED_MODE_MENU_PATTERN =
-  /\b(open\s+in\s+)?(full\s*page|side\s*sheet|split\s*view|expanded\s*row|open\s+in\s+dialog|modal\s+view)\b/i;
+  /\b(open\s+in\s+)?(full\s*page|side\s*sheet|split\s*view|expanded\s*row|dialog|modal\s+view)\b/i;
 
 export const DEFAULT_GLOBAL_RECORD_PREFERENCES: GlobalRecordDisplayPreferences = {
   viewMode: "adaptive",
@@ -271,6 +271,23 @@ function pickAdaptiveSystemEditDefault(
   return allowed[0];
 }
 
+function pickWidthSafeViewFallback(
+  allowed: readonly RecordViewMode[],
+  containerWidth: number,
+  minSplit: number,
+  minExpanded: number,
+): RecordViewMode {
+  const widthEligible = allowed.filter((mode) => {
+    if (mode === "split_view") return containerWidth >= minSplit;
+    if (mode === "expanded_row") return containerWidth >= minExpanded;
+    return true;
+  });
+  if (widthEligible.includes("side_sheet")) return "side_sheet";
+  if (widthEligible.includes("full_page")) return "full_page";
+  if (widthEligible.includes("dialog")) return "dialog";
+  return widthEligible[0] ?? allowed[0] ?? "full_page";
+}
+
 export interface ResolveRecordPresentationOptions {
   capability: RecordExperienceCapability;
   preferences: RecordDisplayPreferencesState;
@@ -358,24 +375,16 @@ export function resolveRecordViewPresentation(
 
   // Constraint 3: Live host container width (non-stacking split fallback & narrow expanded-row fallback)
   const minSplit = capability.minSplitWidth ?? DEFAULT_MIN_SPLIT_WIDTH;
+  const minExpanded = capability.minExpandedRowWidth ?? DEFAULT_MIN_EXPANDED_ROW_WIDTH;
   if (effectiveMode === "split_view" && containerWidth < minSplit) {
-    effectiveMode = allowed.includes("side_sheet")
-      ? "side_sheet"
-      : allowed.includes("full_page")
-        ? "full_page"
-        : allowed[0];
+    effectiveMode = pickWidthSafeViewFallback(allowed, containerWidth, minSplit, minExpanded);
     didFallback = true;
     fallbackReason = "narrow_container_split";
     source = "responsive_fallback";
   }
 
-  const minExpanded = capability.minExpandedRowWidth ?? DEFAULT_MIN_EXPANDED_ROW_WIDTH;
   if (effectiveMode === "expanded_row" && containerWidth < minExpanded) {
-    effectiveMode = allowed.includes("side_sheet")
-      ? "side_sheet"
-      : allowed.includes("full_page")
-        ? "full_page"
-        : allowed[0];
+    effectiveMode = pickWidthSafeViewFallback(allowed, containerWidth, minSplit, minExpanded);
     didFallback = true;
     fallbackReason = "narrow_container_expanded";
     source = "responsive_fallback";

@@ -134,6 +134,8 @@ export interface RecordSectionDescriptor {
   mandatory?: boolean;
   /** Optional grouping tab (`"overview" | "related" | "documents" | "activity"` or domain tab). */
   tab?: string;
+  /** Optional localized display label for domain-specific tabs (keeps `tab` ID stable). */
+  tabLabel?: string;
   status: RecordSectionStatus;
   errorMessage?: string;
   emptyMessage?: string;

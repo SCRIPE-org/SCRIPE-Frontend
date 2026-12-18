@@ -3586,6 +3586,12 @@ export const en = {
       sectionError: "This section could not be loaded.",
       sectionDenied: "You do not have permission to view this section.",
       sectionEmpty: "No records to display in this section.",
+      tabs: {
+        overview: "Overview",
+        related: "Related",
+        documents: "Documents",
+        activity: "Activity",
+      },
     },
     preferences: {
       globalTitle: "Record display",
