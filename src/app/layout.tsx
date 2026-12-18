@@ -153,8 +153,7 @@ const PRE_PAINT_FONT_SIZES: Record<FontSize, string> = {
   xl: "22px",
 };
 
-function buildPrePaintInitScript(shellKillSwitchActive: boolean): string {
-  return `(function() {
+const PRE_PAINT_INIT_SCRIPT = `(function() {
   try {
     var root = document.documentElement;
     var ls = window.localStorage;
@@ -185,9 +184,8 @@ function buildPrePaintInitScript(shellKillSwitchActive: boolean): string {
 
     root.setAttribute("data-layout", "nexus");
 
-    var shellKillSwitch = ${shellKillSwitchActive ? "true" : "false"};
+    var shellKillSwitch = root.getAttribute("data-shell-kill-switch") === "true";
     if (shellKillSwitch) {
-      root.setAttribute("data-shell-kill-switch", "true");
       root.setAttribute("data-shell", ${JSON.stringify(DEFAULT_SHELL_KIND)});
     } else {
       var ssrShell = root.getAttribute("data-shell");
@@ -281,7 +279,6 @@ function buildPrePaintInitScript(shellKillSwitchActive: boolean): string {
     }
   } catch (e) {}
 })();`;
-}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // R8: the locale cookie is the only signal readable at request time — the
@@ -302,7 +299,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     killSwitchActive: shellKillSwitch,
     preference: cookieShell,
   });
-  const prePaintInitScript = buildPrePaintInitScript(shellKillSwitch);
 
   return (
     // I18nProvider's mount effect reconciles localStorage overrides if the
@@ -319,7 +315,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           id="scripe-pre-paint"
           nonce={nonce}
           suppressHydrationWarning
-          dangerouslySetInnerHTML={{ __html: prePaintInitScript }}
+          dangerouslySetInnerHTML={{ __html: PRE_PAINT_INIT_SCRIPT }}
         />
         {/* P1.11: Preconnect to shared API server */}
         <link rel="dns-prefetch" href={process.env.NEXT_PUBLIC_API_URL} />
