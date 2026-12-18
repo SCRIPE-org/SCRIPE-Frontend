@@ -306,4 +306,109 @@ describe("adaptive-nav-model — SCRIPE-823 Navigation Tree & Ancestor Resolutio
     });
     expect(overridden[overridden.length - 1]?.label).toBe("Platform Admin Role");
   });
+
+  it("promotes authorized children beneath retired destinations while filtering retired descendants", () => {
+    const retiredParentTree: AdaptiveMenuSourceNode[] = [
+      {
+        id: "retired-customization",
+        slug: "customization",
+        nameEn: "Customization",
+        nameAr: "التخصيص",
+        href: "/customization",
+        order: 1,
+        children: [
+          {
+            id: "authorized-branding",
+            slug: "branding",
+            nameEn: "Branding",
+            nameAr: "الهوية البصرية",
+            href: "/settings/branding",
+            order: 1,
+            children: [],
+          },
+          {
+            id: "retired-theme",
+            slug: "theme",
+            nameEn: "Theme",
+            nameAr: "السمة",
+            href: "/customization/theme",
+            order: 2,
+            children: [],
+          },
+        ],
+      },
+    ];
+
+    const tree = buildAdaptiveNavTree(retiredParentTree, { language: "en" });
+    expect(tree.map((n) => n.id)).toEqual(["authorized-branding"]);
+    expect(tree[0]?.href).toBe("/settings/branding");
+    expect(tree[0]?.depth).toBe(0);
+    expect(tree[0]?.parentId).toBeNull();
+  });
+
+  it("deduplicates workspace breadcrumb by destination identity and appends page leaf for unmatched routes", () => {
+    const financeTree = buildAdaptiveNavTree(
+      [
+        {
+          id: "fin-linked",
+          slug: "finance",
+          nameEn: "Finance",
+          nameAr: "المالية",
+          href: "/finance",
+          order: 1,
+          children: [
+            {
+              id: "fin-invoices",
+              slug: "invoices",
+              nameEn: "Invoices",
+              nameAr: "الفواتير",
+              href: "/finance/invoices",
+              order: 1,
+              children: [],
+            },
+          ],
+        },
+      ],
+      { language: "en" },
+    );
+
+    const route = resolveAdaptiveActiveRoute(financeTree, "/finance/invoices");
+    const crumbs = resolveAdaptiveBreadcrumbs({
+      workspaceLabel: "Finance",
+      workspaceHref: "/finance/overview",
+      activeRoute: route,
+      pathname: "/finance/invoices",
+    });
+    // Workspace (/finance/overview) AND same-named linked parent (/finance) both preserved
+    expect(crumbs.map((c) => ({ label: c.label, href: c.href }))).toEqual([
+      { label: "Finance", href: "/finance/overview" },
+      { label: "Finance", href: "/finance" },
+      { label: "Invoices", href: "/finance/invoices" },
+    ]);
+
+    // Unmatched route (/account/preferences) keeps workspace linked and adds Preferences as current leaf
+    const unmatchedRoute = resolveAdaptiveActiveRoute(financeTree, "/account/preferences");
+    const unmatchedCrumbs = resolveAdaptiveBreadcrumbs({
+      workspaceLabel: "Finance",
+      workspaceHref: "/finance/overview",
+      activeRoute: unmatchedRoute,
+      pathname: "/account/preferences",
+    });
+    expect(unmatchedCrumbs).toEqual([
+      { id: "workspace-root", label: "Finance", href: "/finance/overview", isCurrent: false },
+      { id: "path-leaf", label: "Preferences", href: null, isCurrent: true },
+    ]);
+
+    // Workspace home itself (when no deeper menu node matches) stays single current crumb
+    const homeRoute = resolveAdaptiveActiveRoute([], "/crm");
+    const homeCrumbs = resolveAdaptiveBreadcrumbs({
+      workspaceLabel: "CRM",
+      workspaceHref: "/crm",
+      activeRoute: homeRoute,
+      pathname: "/crm",
+    });
+    expect(homeCrumbs).toEqual([
+      { id: "workspace-root", label: "CRM", href: "/crm", isCurrent: true },
+    ]);
+  });
 });

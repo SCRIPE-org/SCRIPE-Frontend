@@ -609,21 +609,45 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     expect(screen.queryByTestId("adaptive-exit-focus")).not.toBeInTheDocument();
   });
 
-  it("renders Arabic RTL geometry, localized labels, and keeps Legacy Nexus completely isolated", async () => {
+  it("renders Arabic RTL geometry, localized labels, keeps route children mounted once across chrome resolution, and keeps Legacy Nexus completely isolated", async () => {
     mockLanguage = "ar";
     mockDirection = "rtl";
     mockPathname = "/admin/roles";
 
+    const mountSpy = vi.fn();
+    function StatefulRouteChild() {
+      const [draft, setDraft] = React.useState("unsaved-form-draft");
+      React.useEffect(() => {
+        mountSpy();
+      }, []);
+      return (
+        <div data-testid="rtl-page">
+          <span>صفحة الأدوار</span>
+          <input
+            data-testid="route-draft-input"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+          />
+        </div>
+      );
+    }
+
     render(
       <AdaptiveShellPlaceholder>
-        <div data-testid="rtl-page">صفحة الأدوار</div>
+        <StatefulRouteChild />
       </AdaptiveShellPlaceholder>,
     );
 
     const shell = await screen.findByTestId("adaptive-shell-layout");
     expect(shell).toHaveClass("rtl");
-    expect(screen.getByRole("link", { name: "الأدوار" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByTestId("adaptive-breadcrumbs")).toHaveTextContent("الهوية والصلاحيات");
+    expect(await screen.findByRole("link", { name: "الأدوار" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(await screen.findByTestId("adaptive-breadcrumbs")).toHaveTextContent("الهوية والصلاحيات");
+    // Route children mounted ONCE and preserved component state across lazy chrome resolution
+    expect(mountSpy).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("route-draft-input")).toHaveValue("unsaved-form-draft");
 
     // Architectural boundary assertions:
     // 1. Zero imports from `@core/ui/layout/nexus` anywhere in `src/core/ui/layout/adaptive/`
@@ -646,5 +670,225 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     expect(cssSrc).toContain("letter-spacing: 0 !important");
     expect(cssSrc).toContain("prefers-reduced-motion: reduce");
     expect(cssSrc).toContain('[data-reduced-motion="true"]');
+    // Portalled darkChrome inherits --adaptive-nav-* tokens & drawer workspace trigger stays visible on <=1180px
+    expect(cssSrc).toContain(".shellRoot,\n.darkChrome");
+    expect(cssSrc).toContain(".brandZone .workspaceTrigger");
+    expect(cssSrc).not.toMatch(/^\s*\.workspaceTrigger\s*\{\s*display:\s*none;/m);
+  });
+
+  it("handles TenantContextRequired vs PlanUpgrade locked workspaces via /tenants and /my-subscription", async () => {
+    const tenantLocked = new WorkspaceGroup({
+      workspaceId: "ws-crm-locked",
+      workspaceKey: "crm-locked",
+      workspaceNameEn: "CRM Locked",
+      workspaceNameAr: "المبيعات المغلقة",
+      workspaceIcon: "Briefcase",
+      workspaceSortOrder: 8,
+      colorHue: null,
+      colorChroma: null,
+      workspaceType: "Module",
+      menuItems: [],
+      isLocked: true,
+      lockReason: "TenantContextRequired",
+      homeRoute: "/crm",
+      platformHomeRoute: null,
+      isPinned: false,
+      pinSortOrder: null,
+      accessibleItemCount: 0,
+    });
+    const planLocked = new WorkspaceGroup({
+      workspaceId: "ws-pro-locked",
+      workspaceKey: "pro-locked",
+      workspaceNameEn: "Analytics Pro",
+      workspaceNameAr: "التحليلات",
+      workspaceIcon: "BarChart3",
+      workspaceSortOrder: 9,
+      colorHue: null,
+      colorChroma: null,
+      workspaceType: "Module",
+      menuItems: [],
+      isLocked: true,
+      lockReason: "PlanUpgrade",
+      homeRoute: "/analytics",
+      platformHomeRoute: null,
+      isPinned: false,
+      pinSortOrder: null,
+      accessibleItemCount: 0,
+    });
+    mockWorkspaces = [...makeWorkspaces(2), tenantLocked, planLocked];
+
+    render(
+      <AdaptiveShellLayout>
+        <div>Workspace Content</div>
+      </AdaptiveShellLayout>,
+    );
+
+    // 1. TenantContextRequired -> routes to /tenants (since no QueryClient for switcher modal in unit host)
+    fireEvent.click(screen.getByTestId("adaptive-workspace-switcher"));
+    fireEvent.click(await screen.findByRole("menuitemradio", { name: "CRM Locked" }));
+    fireEvent.click(await screen.findByRole("button", { name: "shell.launcher.selectTenant.cta" }));
+    expect(mockRouterPush).toHaveBeenCalledWith("/tenants");
+
+    mockRouterPush.mockClear();
+
+    // 2. PlanUpgrade -> routes to registered /my-subscription (never unregistered /billing/subscription)
+    fireEvent.click(screen.getByTestId("adaptive-workspace-switcher"));
+    fireEvent.click(await screen.findByRole("menuitemradio", { name: "Analytics Pro" }));
+    fireEvent.click(await screen.findByRole("button", { name: "shell.launcher.upgrade.cta" }));
+    expect(mockRouterPush).toHaveBeenCalledWith("/my-subscription");
+  });
+
+  it("ignores Alt+B inside editable inputs, guards modified/same-route links, exposes read-only context popover, flattens section-heading children and linked-parent descendants in rail, moves drill-down focus, and expires overrides on route change", async () => {
+    mockHasPermission = () => false;
+    mockRootMenuItems = [
+      new MenuItem({
+        id: "node-sec-wrapper",
+        slug: "section-wrapper",
+        name: "Wrapped Section",
+        nameEn: "Wrapped Section",
+        nameAr: "قسم",
+        href: null,
+        icon: "Folder",
+        order: 1,
+        resource: "section-heading",
+        actions: null,
+        children: [
+          {
+            id: "node-wrapped-users",
+            slug: "wrapped-users",
+            name: "Wrapped Users",
+            nameEn: "Wrapped Users",
+            nameAr: "المستخدمون",
+            href: "/admin/users",
+            icon: "Users",
+            order: 1,
+            resource: "users",
+            actions: { canView: true, canCreate: false, canUpdate: false, canDelete: false },
+            children: [],
+          },
+        ],
+      }),
+      new MenuItem({
+        id: "node-parent-group",
+        slug: "directory",
+        name: "Directory",
+        nameEn: "Directory",
+        nameAr: "الدليل",
+        href: null,
+        icon: "Folder",
+        order: 2,
+        resource: null,
+        actions: null,
+        children: [
+          {
+            id: "node-org-nested",
+            slug: "organization",
+            name: "Organization",
+            nameEn: "Organization",
+            nameAr: "المؤسسة",
+            href: "/organization",
+            icon: "Building2",
+            order: 1,
+            resource: "organization",
+            actions: { canView: true, canCreate: false, canUpdate: false, canDelete: false },
+            children: [
+              {
+                id: "node-teams-nested",
+                slug: "teams",
+                name: "Teams",
+                nameEn: "Teams",
+                nameAr: "الفرق",
+                href: "/organization/teams",
+                icon: "Users",
+                order: 1,
+                resource: "teams",
+                actions: { canView: true, canCreate: false, canUpdate: false, canDelete: false },
+                children: [],
+              },
+            ],
+          },
+        ],
+      }),
+    ];
+
+    const startSpy = vi.fn();
+    window.addEventListener("routing-progress-start", startSpy);
+
+    const { rerender } = render(
+      <AdaptiveShellLayout>
+        <input data-testid="editor-input" aria-label="Editor Input" />
+      </AdaptiveShellLayout>,
+    );
+
+    const shell = screen.getByTestId("adaptive-shell-layout");
+    expect(shell).toHaveAttribute("data-nav-mode", "expanded");
+
+    // 1. Alt+B inside editable input does NOT toggle sidebar
+    const editorInput = screen.getByTestId("editor-input");
+    editorInput.focus();
+    fireEvent.keyDown(editorInput, { altKey: true, code: "KeyB", key: "b" });
+    expect(shell).toHaveAttribute("data-nav-mode", "expanded");
+
+    // 2. Same-route & Ctrl+click links do NOT emit routing-progress-start
+    const activeUsersLink = screen.getByRole("link", { name: "Wrapped Users" });
+    fireEvent.click(activeUsersLink);
+    fireEvent.click(activeUsersLink, { ctrlKey: true });
+    expect(startSpy).not.toHaveBeenCalled();
+
+    // 3. Read-only context indicator is a named keyboard-accessible button opening context details
+    const roContextBtn = screen.getByTestId("adaptive-context-indicator");
+    expect(roContextBtn.tagName).toBe("BUTTON");
+    expect(roContextBtn).toHaveAttribute(
+      "aria-label",
+      "chrome.section.organization: Al-Ahly Sports Club",
+    );
+
+    // 4. Drill-down moves focus to Back button and restores focus to trigger on exit
+    const dirDrillTrigger = screen.getByTestId("adaptive-drill-trigger-directory");
+    dirDrillTrigger.focus();
+    fireEvent.click(dirDrillTrigger);
+    const backBtn = screen.getByTestId("adaptive-drill-back");
+    expect(document.activeElement).toBe(backBtn);
+    fireEvent.click(backBtn);
+    expect(document.activeElement).toBe(screen.getByTestId("adaptive-drill-trigger-directory"));
+
+    // 5. Navigating away and returning to /organization/teams expires stale exit override
+    mockPathname = "/organization/teams";
+    rerender(
+      <AdaptiveShellLayout>
+        <input data-testid="editor-input" aria-label="Editor Input" />
+      </AdaptiveShellLayout>,
+    );
+    expect(screen.getByTestId("adaptive-drilldown-nav")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("adaptive-drill-back"));
+    expect(screen.queryByTestId("adaptive-drilldown-nav")).not.toBeInTheDocument();
+
+    mockPathname = "/admin/users";
+    rerender(
+      <AdaptiveShellLayout>
+        <input data-testid="editor-input" aria-label="Editor Input" />
+      </AdaptiveShellLayout>,
+    );
+    mockPathname = "/organization/teams";
+    rerender(
+      <AdaptiveShellLayout>
+        <input data-testid="editor-input" aria-label="Editor Input" />
+      </AdaptiveShellLayout>,
+    );
+    expect(screen.getByTestId("adaptive-drilldown-nav")).toBeInTheDocument();
+
+    // 6. Rail mode flattens section-heading children AND includes linked-parent descendants in flyout
+    fireEvent.click(screen.getByTestId("adaptive-drill-back"));
+    fireEvent.keyDown(document, { altKey: true, code: "KeyB", key: "b" });
+    expect(shell).toHaveAttribute("data-nav-mode", "rail");
+    expect(screen.getByRole("link", { name: "Wrapped Users" })).toBeInTheDocument();
+
+    const dirRailBtn = screen.getByTestId("adaptive-rail-item-directory");
+    fireEvent.click(dirRailBtn);
+    const dirFlyout = await screen.findByTestId("adaptive-rail-flyout-directory");
+    expect(dirFlyout).toHaveTextContent("Organization");
+    expect(dirFlyout).toHaveTextContent("Organization / Teams");
+
+    window.removeEventListener("routing-progress-start", startSpy);
   });
 });
