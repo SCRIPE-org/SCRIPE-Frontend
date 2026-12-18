@@ -94,6 +94,38 @@ export const en = {
     emptyState: "No workspaces authorized",
     emptyStateHint:
       "Your account currently has no unlocked workspaces in this context. Contact your administrator to request access.",
+    hubBadge: "Hub",
+    hero: {
+      title: "Workspaces",
+      subtitle: "Access your authorized operational workspaces and recent activity.",
+    },
+    favorites: {
+      title: "Favorites",
+      empty: "Pin frequently used workspaces for quick access here.",
+      viewAll: "View all ({{count}})",
+      done: "Done",
+      allWorkspacesTitle: "All Workspaces",
+      pinnedAnnouncement: "Pinned {{name}}",
+      unpinnedAnnouncement: "Unpinned {{name}}",
+    },
+    categories: {
+      label: "Category",
+      all: "All categories",
+      admin: "Administration",
+      module: "Modules",
+    },
+    recent: {
+      title: "Recently Opened",
+      empty: "Workspaces you open in this tenant will appear here.",
+    },
+    errorState: {
+      title: "Unable to load workspaces",
+      description: "We could not load your authorized workspace catalog. Please try again.",
+      deniedTitle: "Workspace access denied",
+      deniedDescription:
+        "Your account does not have permission to access workspaces in this context.",
+      retry: "Try again",
+    },
   },
   platformCommandCenter: {
     title: "Platform command center",
