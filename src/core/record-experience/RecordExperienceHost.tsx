@@ -125,6 +125,7 @@ export function RecordExperienceHost<TRecord>({
     typeof window === "undefined" ? 1440 : window.innerWidth,
   );
   const lastDispatchedFullPageRef = useRef<string | null>(null);
+  const prevOpenModeRef = useRef<RecordViewMode | RecordEditMode | null>(null);
 
   useEffect(() => {
     if (typeof containerWidthOverride === "number") return;
@@ -183,6 +184,15 @@ export function RecordExperienceHost<TRecord>({
     onNavigateFullPage(activeRecord, canonicalHref);
   }, [activeRecord, activeRecordId, intent, resolved.mode, onNavigateFullPage, canonicalHref]);
 
+  // Restore focus to trigger when inline Split View or Expanded Row closes cleanly
+  useEffect(() => {
+    const prevMode = prevOpenModeRef.current;
+    prevOpenModeRef.current = activeRecord ? resolved.mode : null;
+    if (!activeRecord && (prevMode === "split_view" || prevMode === "expanded_row")) {
+      returnFocusRef?.current?.focus();
+    }
+  }, [activeRecord, resolved.mode, returnFocusRef]);
+
   const title = activeRecordTitle ?? t("recordExperience.host.recordDetailsTitle");
   const showEditHostTransfer =
     intent === "edit" &&
@@ -217,10 +227,17 @@ export function RecordExperienceHost<TRecord>({
       data-did-fallback={resolved.didFallback ? "true" : "false"}
       className={cn(styles.hostRoot, className)}
     >
-      {/* 1. Desktop Split View (non-stacking; narrow containers automatically resolve to side_sheet/full_page) */}
-      {activeRecord && resolved.mode === "split_view" ? (
-        <div data-testid="record-host-split-view" className={styles.splitContainer}>
-          <div className={styles.splitCollectionPane}>{collection}</div>
+      {/* 1. Collection Surface + Non-Stacking Desktop Split View (collection NEVER unmounts across open/close) */}
+      <div
+        data-testid={
+          activeRecord && resolved.mode === "split_view" ? "record-host-split-view" : undefined
+        }
+        className={cn(
+          activeRecord && resolved.mode === "split_view" ? styles.splitContainer : "min-w-0 w-full",
+        )}
+      >
+        <div className={styles.splitCollectionPane}>{collection}</div>
+        {activeRecord && resolved.mode === "split_view" && (
           <aside
             aria-label={title}
             data-testid="record-host-split-pane"
@@ -234,10 +251,7 @@ export function RecordExperienceHost<TRecord>({
                 size="icon"
                 aria-label={t("common.close")}
                 data-testid="record-host-split-close"
-                onClick={() => {
-                  onRequestClose();
-                  returnFocusRef?.current?.focus();
-                }}
+                onClick={onRequestClose}
                 className={cn("h-8 w-8 shrink-0", styles.controlBtn)}
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -246,10 +260,8 @@ export function RecordExperienceHost<TRecord>({
             <div className={styles.splitDetailBody}>{contentNode}</div>
             {footerNode && <div className={styles.dockedFormFooter}>{footerNode}</div>}
           </aside>
-        </div>
-      ) : (
-        collection
-      )}
+        )}
+      </div>
 
       {/* 2. Inline Expanded Row Disclosure */}
       {activeRecord && resolved.mode === "expanded_row" && (
@@ -266,10 +278,7 @@ export function RecordExperienceHost<TRecord>({
               size="icon"
               aria-label={t("common.close")}
               data-testid="record-host-expanded-close"
-              onClick={() => {
-                onRequestClose();
-                returnFocusRef?.current?.focus();
-              }}
+              onClick={onRequestClose}
               className={cn("h-8 w-8 shrink-0", styles.controlBtn)}
             >
               <X className="h-4 w-4" aria-hidden="true" />
