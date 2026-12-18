@@ -15,7 +15,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@core/ui/dialog";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { TableSkeleton } from "@core/ui/skeleton-composites";
 import { useVenueServiceLocator } from "@modules/venue/shared/src/presentation/viewmodels/useVenueServiceLocator";
 import type { AvailabilitySearchResult } from "@modules/venue/types";
 
@@ -207,12 +208,18 @@ export function BookingChangeResourceDialog(props: Props) {
           {step === "search" && (
             <div className="space-y-4">
               {searching ? (
-                <div className="space-y-2 py-6 text-center">
-                  <LoadingSpinner showText={false} />
-                  <p className="text-xs text-nx-ink-2">
-                    {props.t("booking360.changeResource.searching")}
-                  </p>
-                </div>
+                <LoadingRegion
+                  loading={true}
+                  label={props.t("booking360.changeResource.searching")}
+                  className="py-2"
+                >
+                  <div className="space-y-2">
+                    <TableSkeleton rows={3} columns={2} />
+                    <p className="text-center text-xs text-nx-ink-2">
+                      {props.t("booking360.changeResource.searching")}
+                    </p>
+                  </div>
+                </LoadingRegion>
               ) : candidates.length === 0 ? (
                 <p className="py-4 text-sm text-nx-ink-2">
                   {props.t("booking360.changeResource.noCandidates")}

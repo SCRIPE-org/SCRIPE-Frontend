@@ -10,7 +10,8 @@ import { ArrowLeft, Zap, GitBranch, DollarSign, Tag, Settings2 } from "lucide-re
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { DetailPageSkeleton } from "@core/ui/skeleton-composites";
 
 // ── Extracted Tab Components ──
 import { FeaturesTab } from "../components/FeaturesTab";
@@ -39,7 +40,11 @@ export function EditionDetailView({ editionId }: EditionDetailViewProps) {
 
   // ── Loading ──
   if (vm.isLoading) {
-    return <LoadingSpinner size="lg" fullHeight />;
+    return (
+      <LoadingRegion loading={true}>
+        <DetailPageSkeleton />
+      </LoadingRegion>
+    );
   }
 
   if (vm.error || !vm.edition) {

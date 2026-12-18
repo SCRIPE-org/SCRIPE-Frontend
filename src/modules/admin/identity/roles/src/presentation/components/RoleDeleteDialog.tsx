@@ -14,7 +14,8 @@
 import { useState, useMemo } from "react";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { FormSkeleton } from "@core/ui/skeleton-composites";
 import { Users } from "lucide-react";
 import GenericSelect, { type GenericSelectOption } from "@core/crud/components/generic-select";
 import { resolveBilingualLabel } from "@core/common/utils";
@@ -91,7 +92,9 @@ export function RoleDeleteDialog({
       preventAutoClose={true}
     >
       {isLoading ? (
-        <LoadingSpinner size="sm" showText={false} />
+        <LoadingRegion loading={true}>
+          <FormSkeleton fields={2} columns={1} showActions={false} />
+        </LoadingRegion>
       ) : hasAdmins ? (
         // The banner states the blocking condition; the control that resolves it
         // sits below rather than inside, because Alert is an assertive live

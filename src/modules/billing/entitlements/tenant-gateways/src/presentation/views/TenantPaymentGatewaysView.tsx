@@ -43,7 +43,9 @@ import {
 } from "@core/ui/alert-dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
 import { Separator } from "@core/ui/separator";
+import { LoadingRegion } from "@core/ui/loading-region";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { CardGridSkeleton } from "@core/ui/skeleton-composites";
 import { useI18n } from "@core/providers/i18n-provider";
 import {
   useTenantGatewaysViewModel,
@@ -73,7 +75,11 @@ export function TenantPaymentGatewaysView() {
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
 
   if (vm.isLoading) {
-    return <LoadingSpinner />;
+    return (
+      <LoadingRegion loading={true}>
+        <CardGridSkeleton count={3} />
+      </LoadingRegion>
+    );
   }
 
   return (

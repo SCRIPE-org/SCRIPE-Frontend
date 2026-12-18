@@ -48,7 +48,7 @@ export function CustomerQuickLookup({
           />
           {searching && (
             <div className="absolute end-3 top-1/2 -translate-y-1/2">
-              <LoadingSpinner size="sm" />
+              <LoadingSpinner size="inline" showText={false} />
             </div>
           )}
         </div>

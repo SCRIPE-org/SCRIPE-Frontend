@@ -48,7 +48,9 @@ import { useThemeMarketplace } from "../hooks/useThemeMarketplace";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
+import { LoadingRegion } from "@core/ui/loading-region";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { CardGridSkeleton } from "@core/ui/skeleton-composites";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 
 interface ThemeMarketplacePanelProps {
@@ -291,7 +293,18 @@ export function ThemeMarketplacePanel({
         )}
 
         {/* ── Loading ── */}
-        {mp.isLoading && <LoadingSpinner size="sm" showText={false} className="py-8" />}
+        {mp.isLoading && (
+          <LoadingRegion loading={true} className="py-2">
+            <CardGridSkeleton
+              count={4}
+              className={
+                mp.viewMode === "grid"
+                  ? "sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-2"
+                  : "sm:grid-cols-1 md:grid-cols-1 xl:grid-cols-1"
+              }
+            />
+          </LoadingRegion>
+        )}
 
         {/* ── Empty State ── */}
         {!mp.isLoading && mp.themes.length === 0 && (

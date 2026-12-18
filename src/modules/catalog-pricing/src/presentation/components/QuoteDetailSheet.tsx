@@ -8,7 +8,8 @@ import {
   DetailSheetFooter,
   DetailSheetHeader,
 } from "@core/ui/detail-sheet";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { KpiRowSkeleton, TableSkeleton } from "@core/ui/skeleton-composites";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { CatalogPriceQuote } from "../../domain/entities/CatalogPricing";
 import { formatMoneyAmount } from "../utils/formatCatalogScope";
@@ -55,7 +56,12 @@ export function QuoteDetailSheet({
       </DetailSheetHeader>
       <DetailSheetBody className="space-y-6 p-6">
         {loading ? (
-          <LoadingSpinner showText={false} />
+          <LoadingRegion loading={true}>
+            <div className="space-y-4">
+              <KpiRowSkeleton count={4} />
+              <TableSkeleton rows={4} columns={3} />
+            </div>
+          </LoadingRegion>
         ) : (
           quote && (
             <>

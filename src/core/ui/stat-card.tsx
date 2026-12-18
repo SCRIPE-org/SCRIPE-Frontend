@@ -24,6 +24,8 @@ import Link from "next/link";
 import { cn } from "@core/common/utils";
 import { sanitizeHttpUrl } from "@core/common/sanitize";
 import { Card, CardContent } from "@core/ui/card";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { Skeleton } from "@core/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
 import { ArrowDownRight, ArrowUpRight, Info, Minus, type LucideIcon } from "lucide-react";
 
@@ -85,6 +87,7 @@ export interface StatGridItem extends StatCardProps {
 export interface StatGridProps {
   items: StatGridItem[];
   columns?: 2 | 3 | 4 | 5;
+  loading?: boolean;
   className?: string;
 }
 
@@ -98,7 +101,7 @@ const GRID_COLUMNS: Record<NonNullable<StatGridProps["columns"]>, string> = {
 /**
  * Responsive flat-matte grid of uniform-height StatCard items.
  */
-export function StatGrid({ items, columns = 4, className }: StatGridProps) {
+export function StatGrid({ items, columns = 4, loading = false, className }: StatGridProps) {
   if (!items || items.length === 0) {
     return null;
   }
@@ -106,11 +109,12 @@ export function StatGrid({ items, columns = 4, className }: StatGridProps) {
   return (
     <div className={cn("grid items-stretch gap-3.5", GRID_COLUMNS[columns], className)}>
       {items.map((item, index) => {
-        const { id, className: itemClassName, ...cardProps } = item;
+        const { id, className: itemClassName, isLoading: itemLoading, ...cardProps } = item;
         return (
           <StatCard
             key={id ?? `${item.label}-${index}`}
             {...cardProps}
+            isLoading={itemLoading ?? loading}
             className={cn("h-full", itemClassName)}
           />
         );
@@ -141,22 +145,17 @@ export function StatCard({
 }: StatCardProps) {
   if (isLoading) {
     return (
-      // Static fill steps, not a shimmer: a placeholder is the absence of a
-      // number, and absence does not breathe. The block sizes mirror the
-      // rendered anatomy — 12px label, 30px figure — so swapping placeholder
-      // for data never shifts the layout.
-      <Card role="status" aria-busy="true" aria-label={label} className={className}>
-        <CardContent className="flex items-start gap-4 p-4">
-          <div className="min-w-0 flex-1" aria-hidden="true">
-            <div className="h-3 w-24 rounded-nx-sm bg-nx-raised-2" />
-            <div className="mt-3 h-7 w-20 rounded-nx-sm bg-nx-raised-2" />
-          </div>
-          <div
-            aria-hidden="true"
-            className="h-10 w-10 shrink-0 rounded-nx-md border border-nx-line bg-nx-raised-2"
-          />
-        </CardContent>
-      </Card>
+      <LoadingRegion loading={true} label={label} className={className}>
+        <Card aria-hidden="true" className="h-full border-nx-line bg-nx-surface">
+          <CardContent className="flex items-start gap-4 p-4">
+            <div className="min-w-0 flex-1 space-y-2.5">
+              <Skeleton shape="text" className="h-3 w-24" />
+              <Skeleton shape="title" className="h-7 w-20" />
+            </div>
+            <Skeleton shape="block" className="h-10 w-10 shrink-0 rounded-nx-md" />
+          </CardContent>
+        </Card>
+      </LoadingRegion>
     );
   }
 

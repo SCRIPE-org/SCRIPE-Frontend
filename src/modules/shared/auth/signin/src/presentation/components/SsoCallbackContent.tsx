@@ -7,8 +7,9 @@ import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { LanguageSwitcher } from "@core/ui/layout/common/language-switcher";
 import { NxThemeSwitcher } from "@core/ui/layout/common/theme-switcher";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
 import { Logo } from "@core/ui/logo";
+import { Skeleton } from "@core/ui/skeleton";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { SsoCallbackError, SsoCallbackState } from "../viewmodels/useSsoCallbackHandler";
 import { PostCredentialWorkspaceSelector } from "./PostCredentialWorkspaceSelector";
@@ -77,19 +78,22 @@ export function SsoCallbackContent({
         <div className="w-full max-w-md">
           {state === "processing" && (
             <Card className="border-nx-line bg-nx-surface p-6 shadow-sm sm:p-8">
-              <div className="flex flex-col items-center gap-6 text-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-nx-accent-wash">
-                  <LoadingSpinner size="md" showText={false} />
+              <LoadingRegion loading={true} label={t("auth.sso.callbackProcessing")}>
+                <div className="flex flex-col items-center gap-5 text-center">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-nx-accent-wash">
+                    <Skeleton shape="circle" className="h-8 w-8" />
+                  </div>
+                  <div>
+                    <h1 className="text-xl font-semibold text-nx-ink">
+                      {t("auth.sso.callbackProcessing")}
+                    </h1>
+                    <p className="mt-2 text-sm text-nx-ink-2">
+                      {t("auth.sso.callbackProcessingDesc")}
+                    </p>
+                  </div>
+                  <Skeleton shape="text" className="h-2.5 w-36" />
                 </div>
-                <div>
-                  <h1 className="text-xl font-semibold text-nx-ink">
-                    {t("auth.sso.callbackProcessing")}
-                  </h1>
-                  <p className="mt-2 text-sm text-nx-ink-2">
-                    {t("auth.sso.callbackProcessingDesc")}
-                  </p>
-                </div>
-              </div>
+              </LoadingRegion>
             </Card>
           )}
 

@@ -37,7 +37,8 @@ import {
   ChevronsUpDown,
   ChevronsDownUp,
 } from "lucide-react";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { TableSkeleton } from "@core/ui/skeleton-composites";
 import { cn } from "@core/common/utils";
 import { useTenantPermissionsDialog } from "../viewmodels/useTenantPermissionsViewModel";
 import type {
@@ -232,9 +233,9 @@ export function TenantPermissionsDialog(props: TenantPermissionsDialogProps) {
 
 function LoadingState() {
   return (
-    <div className="flex flex-col items-center justify-center py-16">
-      <LoadingSpinner size="sm" />
-    </div>
+    <LoadingRegion loading={true} className="py-4">
+      <TableSkeleton rows={6} columns={3} />
+    </LoadingRegion>
   );
 }
 

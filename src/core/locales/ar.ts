@@ -1563,6 +1563,7 @@ export const ar = {
     edit_location_under: "تعديل الموقع تحت",
     root: "الجذر",
     loading: "جاري التحميل...",
+    refreshing: "جارٍ التحديث...",
     searching: "جاري البحث...",
     noData: "لا توجد بيانات متاحة",
     error: "حدث خطأ",

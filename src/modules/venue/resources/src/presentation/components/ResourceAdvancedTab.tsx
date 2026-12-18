@@ -355,7 +355,7 @@ export function ResourceAdvancedTab({ vm }: Props) {
                 className="gap-1.5 bg-nx-accent-fill text-xs font-bold text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90"
               >
                 {vm.saving ? (
-                  <LoadingSpinner size="sm" showText={false} />
+                  <LoadingSpinner size="inline" showText={false} />
                 ) : (
                   <span>
                     {t("resources.advanced.save", { defaultValue: "Save Advanced Settings" })}

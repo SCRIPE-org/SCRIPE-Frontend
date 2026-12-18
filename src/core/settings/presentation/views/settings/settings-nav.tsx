@@ -16,7 +16,8 @@ import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import { cn } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { FormSkeleton } from "@core/ui/skeleton-composites";
 import {
   SETTINGS_GROUPS,
   SETTING_ROWS,
@@ -30,9 +31,9 @@ import {
 // to each dynamic() — Turbopack needs to read that options object statically,
 // so a shared options object cannot be passed by reference.
 const PanelLoader = () => (
-  <div className="flex justify-center py-16">
-    <LoadingSpinner size="sm" />
-  </div>
+  <LoadingRegion loading={true} className="py-4">
+    <FormSkeleton fields={4} showActions={false} />
+  </LoadingRegion>
 );
 
 const AppearanceGroup = dynamic(

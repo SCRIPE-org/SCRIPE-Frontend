@@ -4,7 +4,8 @@ import { Banknote, Lock } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { EmptyState } from "@core/ui/empty-state";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CardGridSkeleton } from "@core/ui/skeleton-composites";
 import { PageHeader } from "@core/ui/page-header";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -116,7 +117,9 @@ export function FinancePaymentsView() {
       )}
 
       {model.loading ? (
-        <LoadingSpinner showText={false} />
+        <LoadingRegion loading={true}>
+          <CardGridSkeleton count={2} className="sm:grid-cols-1 md:grid-cols-1 xl:grid-cols-1" />
+        </LoadingRegion>
       ) : (
         <div className="space-y-6">
           <FinancePaymentRecordCard model={model} />

@@ -41,7 +41,8 @@ import { CustomCalendar } from "@core/ui/custom-calendar";
 import { DatePicker } from "@core/ui/date-picker";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { Skeleton } from "@core/ui/skeleton";
 import { RadioGroup, RadioGroupItem } from "@core/ui/radio-group";
 import { Switch } from "@core/ui/switch";
 import { Toast, ToastContent, ToastProvider } from "@core/ui/enhanced-toast";
@@ -454,10 +455,19 @@ function CalendarSurface() {
 }
 
 function LoadingSurface() {
+  const { t } = useI18n();
   return (
-    <div className="flex justify-center py-6">
-      <LoadingSpinner showText={false} />
-    </div>
+    <LoadingRegion loading={true} label={t("common.loading")} className="space-y-4 py-2">
+      <div className="space-y-2 rounded-nx-md border border-nx-line bg-nx-raised p-3">
+        <Skeleton shape="title" className="h-4 w-32" />
+        <Skeleton shape="text" lines={2} />
+      </div>
+      <div className="flex items-center justify-end">
+        <Button size="sm" loading className="pointer-events-none">
+          {t("common.loading")}
+        </Button>
+      </div>
+    </LoadingRegion>
   );
 }
 

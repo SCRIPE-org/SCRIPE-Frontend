@@ -21,7 +21,8 @@ import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { PageHeader } from "@core/ui/page-header";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { SplitPaneSkeleton } from "@core/ui/skeleton-composites";
 import { EmptyState } from "@core/ui/empty-state";
 import {
   ArrowLeft,
@@ -160,7 +161,9 @@ export function MenuCustomizeView() {
         />
       ) : vm.isLoading ? (
         /* ── Loading State ────────────────────────────────── */
-        <LoadingSpinner showText={false} />
+        <LoadingRegion loading={true}>
+          <SplitPaneSkeleton />
+        </LoadingRegion>
       ) : vm.menuTree.length === 0 ? (
         /* ── Empty State ──────────────────────────────────── */
         <EmptyState

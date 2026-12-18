@@ -13,7 +13,8 @@ import {
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { TableSkeleton } from "@core/ui/skeleton-composites";
 import { AcademyWorkspaceGate, useAcademyScope } from "@modules/academy/shared";
 import { canMarkAttendance } from "../../domain/attendance-draft";
 import {
@@ -96,10 +97,12 @@ function RegisterBody({
         ) : (
           <>
             {vm.query.isPending && (
-              <div className="py-24 flex flex-col items-center justify-center text-center">
-                <LoadingSpinner size="lg" />
-                <p className="text-xs text-nx-ink-2 mt-2">{copy("loadingRoster")}</p>
-              </div>
+              <LoadingRegion loading={true} label={copy("loadingRoster")}>
+                <div className="space-y-3">
+                  <TableSkeleton rows={6} columns={4} />
+                  <p className="text-center text-xs text-nx-ink-2">{copy("loadingRoster")}</p>
+                </div>
+              </LoadingRegion>
             )}
 
             {readError && (!register || accessError || !vm.failure) && (

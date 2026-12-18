@@ -16,7 +16,8 @@ import {
 } from "@core/ui/dialog";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { FormSkeleton } from "@core/ui/skeleton-composites";
 import { Textarea } from "@core/ui/textarea";
 import type { TrainingSession } from "../../domain/entities/TrainingSession";
 import { useSessionFormViewModel } from "../viewmodels/useSessionFormViewModel";
@@ -327,7 +328,11 @@ function SessionForm({
             </div>
           </div>
         </fieldset>
-        {vm.optionsPending && <LoadingSpinner size="sm" />}
+        {vm.optionsPending && (
+          <LoadingRegion loading={true}>
+            <FormSkeleton fields={2} columns={2} showActions={false} />
+          </LoadingRegion>
+        )}
         {vm.optionsError && (
           <SessionFailure error="optionsFailed" copy={copy} retry={vm.retryOptions} />
         )}

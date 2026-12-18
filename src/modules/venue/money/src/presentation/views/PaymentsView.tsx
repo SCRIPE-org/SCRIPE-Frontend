@@ -4,7 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { Banknote, Lock } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { EmptyState } from "@core/ui/empty-state";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CardGridSkeleton } from "@core/ui/skeleton-composites";
 import { PageHeader } from "@core/ui/page-header";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { usePermission } from "@core/hooks/use-permission";
@@ -58,7 +59,13 @@ export function PaymentsView() {
       />
     );
   }
-  if (model.loading) return <LoadingSpinner showText={false} />;
+  if (model.loading) {
+    return (
+      <LoadingRegion loading={true}>
+        <CardGridSkeleton count={2} className="sm:grid-cols-1 md:grid-cols-1 xl:grid-cols-1" />
+      </LoadingRegion>
+    );
+  }
 
   return (
     <div className="space-y-6" dir={direction} data-testid="venue-payments">

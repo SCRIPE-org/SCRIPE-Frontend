@@ -7,7 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { Checkbox } from "@core/ui/checkbox";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { TableSkeleton } from "@core/ui/skeleton-composites";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
 import { formatFinanceMoney, type FinanceScopeLabelMaps } from "../utils/formatFinance";
@@ -66,7 +67,9 @@ export function FinancePaymentAllocateCard({ model, scopeMaps }: FinancePaymentA
               step="0.01"
               dir="ltr"
               value={
-                lineState.useLineAttribution ? String(lineState.lineTotalAmount) : model.allocationAmount
+                lineState.useLineAttribution
+                  ? String(lineState.lineTotalAmount)
+                  : model.allocationAmount
               }
               disabled={model.allocating || lineState.useLineAttribution}
               onChange={(e) => model.setAllocationAmount(e.target.value)}
@@ -95,7 +98,9 @@ export function FinancePaymentAllocateCard({ model, scopeMaps }: FinancePaymentA
               </Alert>
             )}
             {lineState.loading ? (
-              <LoadingSpinner showText={false} />
+              <LoadingRegion loading={true}>
+                <TableSkeleton rows={3} columns={2} />
+              </LoadingRegion>
             ) : lineState.eligibleLines.length === 0 ? (
               <p className="text-sm text-nx-ink-2">
                 {t("finance.payments.allocate.noAllocatableLines")}

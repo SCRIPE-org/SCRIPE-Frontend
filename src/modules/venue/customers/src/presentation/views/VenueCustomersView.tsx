@@ -26,7 +26,8 @@ import { Label } from "@core/ui/label";
 import { Badge } from "@core/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
 import { EmptyState } from "@core/ui/empty-state";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CardGridSkeleton, TableSkeleton } from "@core/ui/skeleton-composites";
 import { PageHeader } from "@core/ui/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import {
@@ -280,9 +281,9 @@ export function VenueCustomersView() {
 
       {/* Loading state */}
       {loading ? (
-        <div className="py-12">
-          <LoadingSpinner showText={false} />
-        </div>
+        <LoadingRegion loading={true}>
+          <CardGridSkeleton count={6} />
+        </LoadingRegion>
       ) : customers.length === 0 ? (
         <EmptyState
           icon={Users}
@@ -575,9 +576,9 @@ export function VenueCustomersView() {
                 </div>
 
                 {customerBookingsLoading ? (
-                  <div className="py-6">
-                    <LoadingSpinner showText={false} />
-                  </div>
+                  <LoadingRegion loading={true}>
+                    <TableSkeleton rows={3} columns={2} />
+                  </LoadingRegion>
                 ) : customerBookingsError ? (
                   <Alert variant="destructive">
                     <AlertCircle className="size-4" />

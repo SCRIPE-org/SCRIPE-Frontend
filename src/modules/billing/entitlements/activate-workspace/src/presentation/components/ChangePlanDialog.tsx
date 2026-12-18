@@ -12,7 +12,8 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { Button } from "@core/ui/button";
 import { Label } from "@core/ui/label";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { FormSkeleton } from "@core/ui/skeleton-composites";
 import { AlertCircle } from "lucide-react";
 
 interface ChangePlanDialogProps {
@@ -64,9 +65,9 @@ export function ChangePlanDialog({
         </DialogHeader>
 
         {isLoadingEditions ? (
-          <div className="flex justify-center p-6">
-            <LoadingSpinner />
-          </div>
+          <LoadingRegion loading={true} className="py-2">
+            <FormSkeleton fields={2} columns={1} showActions={false} />
+          </LoadingRegion>
         ) : (
           <div className="space-y-4 py-4">
             <div className="space-y-2">

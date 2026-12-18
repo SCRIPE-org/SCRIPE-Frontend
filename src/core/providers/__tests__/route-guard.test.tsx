@@ -193,8 +193,8 @@ vi.mock("@tanstack/react-query", () => ({
   }),
 }));
 
-vi.mock("@core/ui/loading-spinner", () => ({
-  LoadingSpinner: () => <div data-testid="loading-spinner">Loading...</div>,
+vi.mock("@core/ui/skeleton-composites", () => ({
+  ShellBootstrapSkeleton: () => <div data-testid="shell-bootstrap-skeleton">Loading...</div>,
 }));
 
 vi.mock("@core/ui/layout/dashboard-layout", () => ({
@@ -533,7 +533,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
       </RouteGuard>,
     );
     expect(protectedHtml).not.toContain("Secret CRM Data");
-    expect(protectedHtml).toContain("loading-spinner");
+    expect(protectedHtml).toContain("shell-bootstrap-skeleton");
 
     currentPathname = "/login";
     mockUseAppStore.getState().isAuthenticated = false;
@@ -585,7 +585,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
       </RouteGuard>,
     );
     expect(screen.queryByTestId("crm-content")).not.toBeInTheDocument();
-    expect(screen.getByTestId("loading-spinner")).toBeInTheDocument();
+    expect(screen.getByTestId("shell-bootstrap-skeleton")).toBeInTheDocument();
     expect(mockRouterPush).not.toHaveBeenCalled();
 
     navState.routesError = "503 Navigation Service Unavailable";
@@ -852,7 +852,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     });
   });
 
-  it("keeps the Account shell mounted without loading-spinner blank flash when navigating across /account/* routes", () => {
+  it("keeps the Account shell mounted without shell-bootstrap-skeleton blank flash when navigating across /account/* routes", () => {
     let shellMountCount = 0;
     let shellUnmountCount = 0;
     const PersistentAccountShell = ({ children }: { children: React.ReactNode }) => {
@@ -877,7 +877,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     expect(shellMountCount).toBe(1);
     expect(shellUnmountCount).toBe(0);
     expect(screen.getByTestId("integrations-page")).toBeInTheDocument();
-    expect(screen.queryByTestId("loading-spinner")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("shell-bootstrap-skeleton")).not.toBeInTheDocument();
 
     for (const nextRoute of [
       "/account/integrations/new",
@@ -896,7 +896,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
 
       expect(screen.getByTestId("persistent-account-shell")).toBeInTheDocument();
       expect(screen.getByTestId("account-target-page")).toHaveTextContent(nextRoute);
-      expect(screen.queryByTestId("loading-spinner")).not.toBeInTheDocument();
+      expect(screen.queryByTestId("shell-bootstrap-skeleton")).not.toBeInTheDocument();
       expect(shellMountCount).toBe(1);
       expect(shellUnmountCount).toBe(0);
     }
@@ -921,7 +921,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     );
 
     expect(shellMountCount).toBe(1);
-    expect(screen.queryByTestId("loading-spinner")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("shell-bootstrap-skeleton")).not.toBeInTheDocument();
 
     currentPathname = "/crm";
     rerender(
@@ -933,7 +933,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     );
     expect(shellMountCount).toBe(1);
     expect(screen.getByTestId("workspace-page")).toHaveTextContent("/crm");
-    expect(screen.queryByTestId("loading-spinner")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("shell-bootstrap-skeleton")).not.toBeInTheDocument();
 
     mockUseAppStore.getState().permissions = ["crm.leads.view"];
     currentPathname = "/venue";
@@ -946,7 +946,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     );
     expect(shellMountCount).toBe(1);
     expect(screen.getByTestId("workspace-page")).toHaveTextContent("/venue");
-    expect(screen.queryByTestId("loading-spinner")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("shell-bootstrap-skeleton")).not.toBeInTheDocument();
   });
 
   it("still blocks unauthorized children synchronously when transitioning from an allowed Account route to a denied module route", () => {
@@ -1019,7 +1019,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     expect(screen.getByTestId("account-topbar")).toBeInTheDocument();
     expect(screen.getByTestId("account-rail")).toBeInTheDocument();
     expect(screen.getByTestId("pat-create-skeleton")).toBeInTheDocument();
-    expect(screen.queryByTestId("loading-spinner")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("shell-bootstrap-skeleton")).not.toBeInTheDocument();
 
     resolveRoute({ default: () => <div data-testid="pat-create-view">Create PAT</div> });
     await waitFor(() => {
@@ -1043,7 +1043,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
       </RouteGuard>,
     );
 
-    expect(screen.getByTestId("loading-spinner")).toBeInTheDocument();
+    expect(screen.getByTestId("shell-bootstrap-skeleton")).toBeInTheDocument();
     expect(screen.queryByTestId("admins-content")).not.toBeInTheDocument();
     expect(mockRouterPush).not.toHaveBeenCalled();
     expect(mockRouterReplace).not.toHaveBeenCalled();

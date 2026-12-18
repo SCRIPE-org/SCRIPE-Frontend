@@ -24,7 +24,8 @@ import { Input } from "@core/ui/input";
 import { Textarea } from "@core/ui/textarea";
 import { Button } from "@core/ui/button";
 import { Label } from "@core/ui/label";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { FormSkeleton } from "@core/ui/skeleton-composites";
 import { Switch } from "@core/ui/switch";
 import { Badge } from "@core/ui/badge";
 import { PageHeader } from "@core/ui/page-header";
@@ -81,7 +82,11 @@ export function FeatureDefinitionFormView({
 
   // ── Loading state for edit ──
   if (isEditMode && isLoadingFeature) {
-    return <LoadingSpinner size="lg" className="py-24" />;
+    return (
+      <LoadingRegion loading={true}>
+        <FormSkeleton fields={6} columns={2} />
+      </LoadingRegion>
+    );
   }
 
   // ── Value Type visual config ──

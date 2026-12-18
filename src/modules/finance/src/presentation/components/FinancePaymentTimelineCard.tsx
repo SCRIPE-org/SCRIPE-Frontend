@@ -3,7 +3,8 @@
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CardGridSkeleton } from "@core/ui/skeleton-composites";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { FinancePaymentTimeline } from "../../domain/entities/Finance";
 import { formatFinanceMoney, type FinanceScopeLabelMaps } from "../utils/formatFinance";
@@ -43,7 +44,9 @@ export function FinancePaymentTimelineCard({
       </CardHeader>
       <CardContent>
         {loading || !timeline ? (
-          <LoadingSpinner showText={false} />
+          <LoadingRegion loading={true}>
+            <CardGridSkeleton count={3} />
+          </LoadingRegion>
         ) : (
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-2">
@@ -88,7 +91,11 @@ export function FinancePaymentTimelineCard({
               {timeline.receipts.length ? (
                 <ul className="space-y-2 text-sm text-nx-ink-2">
                   {timeline.receipts.map((rec) => (
-                    <li key={rec.id} className="rounded-md border border-nx-line p-2 font-mono" dir="ltr">
+                    <li
+                      key={rec.id}
+                      className="rounded-md border border-nx-line p-2 font-mono"
+                      dir="ltr"
+                    >
                       {rec.receiptNumber}
                     </li>
                   ))}

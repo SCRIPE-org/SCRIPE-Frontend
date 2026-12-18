@@ -1859,7 +1859,11 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
 
         {/* Fused Bottom Footer inside `[data-scripe-grid-surface]` */}
         {rawPagination && (
-          <DataGridFooter pagination={rawPagination} fallbackItemCount={filteredData.length} />
+          <DataGridFooter
+            pagination={rawPagination}
+            fallbackItemCount={filteredData.length}
+            loading={loading}
+          />
         )}
       </div>
     </div>

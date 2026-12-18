@@ -19,7 +19,8 @@ import { PageHeader } from "@core/ui/page-header";
 import { Input } from "@core/ui/input";
 import { Button } from "@core/ui/button";
 import { EmptyState } from "@core/ui/empty-state";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CardGridSkeleton } from "@core/ui/skeleton-composites";
 import { Plus, Search, ShieldCheck, Fingerprint } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { IdentityProviderListItem } from "../../domain/entities/IdentityProvider";
@@ -135,7 +136,9 @@ export function IdentityProvidersView() {
 
       {/* ─── Loading State ─────────────────────────────────────── */}
       {vm.loading ? (
-        <LoadingSpinner size="lg" fullHeight />
+        <LoadingRegion loading={true}>
+          <CardGridSkeleton count={6} />
+        </LoadingRegion>
       ) : (
         <>
           {/* Grid Layout */}

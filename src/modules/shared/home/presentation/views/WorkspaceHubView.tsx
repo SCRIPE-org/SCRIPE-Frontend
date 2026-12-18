@@ -22,7 +22,8 @@ import {
   WorkspaceLoaderOverlay as NexusWorkspaceLoader,
   useWorkspaceTransition,
 } from "@core/ui/layout/shared";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { HubSkeleton } from "@core/ui/skeleton-composites";
 import { startRoutingProgress } from "@core/ui/routing-progress-bar";
 import { toast } from "@core/ui/sileo-toast";
 import { HubAppSquircle } from "../components/HubAppSquircle";
@@ -211,7 +212,13 @@ export function WorkspaceHubView() {
     ? (visibleWorkspaces.find((w) => w.workspaceKey === upgradeTarget) ?? null)
     : null;
 
-  if (isLoading) return <LoadingSpinner fullHeight />;
+  if (isLoading) {
+    return (
+      <LoadingRegion loading={true} testId="hub-loading" className="min-h-0 flex-1 bg-nx-ground">
+        <HubSkeleton />
+      </LoadingRegion>
+    );
+  }
 
   const renderLaunchpad = (copilotTrigger: React.ReactNode, copilotPanel: React.ReactNode) => (
     <div dir={direction} className="relative flex min-h-0 flex-1 overflow-hidden">

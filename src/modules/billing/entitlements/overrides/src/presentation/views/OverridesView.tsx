@@ -44,7 +44,8 @@ import { Textarea } from "@core/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
 import { resolveBilingualLabel } from "@core/common/utils";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { TableSkeleton } from "@core/ui/skeleton-composites";
 import { ErrorMessage } from "@core/ui/error-message";
 
 /* ============================================
@@ -82,7 +83,11 @@ export function OverridesView({ tenantId }: { tenantId: string }) {
   const vm = useOverridesViewModel(tenantId);
 
   if (vm.isLoading) {
-    return <LoadingSpinner />;
+    return (
+      <LoadingRegion loading={true}>
+        <TableSkeleton rows={6} columns={4} />
+      </LoadingRegion>
+    );
   }
 
   if (vm.error) {

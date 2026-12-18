@@ -341,7 +341,9 @@ export function ComponentsGroup() {
         description: t(`settings.loadingStyle.options.${value}.description`),
         sample: (
           <Preview patch={{ loadingStyle: value }} className="flex w-full justify-center">
-            <LoadingSpinner size="sm" showText={false} />
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-nx-md border border-nx-line bg-nx-surface text-nx-accent">
+              <LoadingSpinner size="inline" showText={false} />
+            </span>
           </Preview>
         ),
       })),

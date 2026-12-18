@@ -6,7 +6,8 @@ import { AlertCircle, CalendarDays, Lock } from "lucide-react";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { EmptyState } from "@core/ui/empty-state";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CalendarSkeleton, DetailPageSkeleton } from "@core/ui/skeleton-composites";
 import { PageHeader } from "@core/ui/page-header";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { usePermission } from "@core/hooks/use-permission";
@@ -127,7 +128,13 @@ export const OperationsCalendarView = React.memo(function OperationsCalendarView
       />
     );
   }
-  if (vm.setupLoading) return <LoadingSpinner showText={false} />;
+  if (vm.setupLoading) {
+    return (
+      <LoadingRegion loading={true}>
+        <DetailPageSkeleton />
+      </LoadingRegion>
+    );
+  }
   if (vm.state.stage === "featureUnavailable") {
     return (
       <EmptyState
@@ -199,7 +206,11 @@ export const OperationsCalendarView = React.memo(function OperationsCalendarView
           }
         />
       )}
-      {vm.state.stage === "loading" && !vm.state.day && <LoadingSpinner showText={false} />}
+      {vm.state.stage === "loading" && !vm.state.day && (
+        <LoadingRegion loading={true}>
+          <CalendarSkeleton layout="agenda-cards" />
+        </LoadingRegion>
+      )}
       {!vm.state.day && vm.state.stage === "empty" && (
         <CalendarEmptyResourcesState t={t} hasAnyResources={vm.allResources.length > 0} />
       )}

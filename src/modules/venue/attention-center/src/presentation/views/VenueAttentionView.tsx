@@ -7,7 +7,8 @@ import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { EmptyState } from "@core/ui/empty-state";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CardGridSkeleton } from "@core/ui/skeleton-composites";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { usePermission } from "@core/hooks/use-permission";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -41,7 +42,13 @@ export function VenueAttentionView() {
       />
     );
   }
-  if (vm.stage === "loading" && !vm.data) return <LoadingSpinner showText={false} />;
+  if (vm.stage === "loading" && !vm.data) {
+    return (
+      <LoadingRegion loading={true}>
+        <CardGridSkeleton count={4} />
+      </LoadingRegion>
+    );
+  }
   if (vm.stage === "error" || !vm.data) {
     return (
       <EmptyState

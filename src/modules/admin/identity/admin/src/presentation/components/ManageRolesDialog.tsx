@@ -15,7 +15,8 @@ import { Switch } from "@core/ui/switch";
 import { GenericModal } from "@core/crud/components/generic-modal";
 import { GenericSelect, type GenericSelectOption } from "@core/crud/components/generic-select";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { FormSkeleton } from "@core/ui/skeleton-composites";
 import { Shield } from "lucide-react";
 import type { Admin } from "../../domain/entities/Admin";
 import { useManageRolesViewModel } from "../viewmodels/useManageRolesViewModel";
@@ -110,7 +111,9 @@ export function ManageRolesDialog({ open, onOpenChange, admin, tenantId }: Manag
     >
       <div className="space-y-4 py-2">
         {isLoading ? (
-          <LoadingSpinner size="md" />
+          <LoadingRegion loading={true}>
+            <FormSkeleton fields={2} columns={1} showActions={false} />
+          </LoadingRegion>
         ) : (
           <>
             {/* Scope Indicator (Informational Only) */}

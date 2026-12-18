@@ -45,7 +45,8 @@ import {
 } from "@core/ui/dialog";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { DetailPageSkeleton } from "@core/ui/skeleton-composites";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { Textarea } from "@core/ui/textarea";
 import {
@@ -443,9 +444,9 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
   if (loading && !group) {
     return (
       <AcademyWorkspaceGate>
-        <div className="flex justify-center p-24">
-          <LoadingSpinner size="lg" />
-        </div>
+        <LoadingRegion loading={true} className="p-4 sm:p-6">
+          <DetailPageSkeleton />
+        </LoadingRegion>
       </AcademyWorkspaceGate>
     );
   }

@@ -1,0 +1,51 @@
+@keyframes nxRefreshSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+@keyframes nxRefreshSweepRtl {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-250%);
+  }
+}
+
+.refreshHairline {
+  position: relative;
+  overflow: hidden;
+  height: 2px;
+  width: 100%;
+  background-color: var(--nx-line);
+}
+
+.refreshHairline::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 40%;
+  background-color: var(--nx-accent);
+  animation: nxRefreshSweep 1.2s ease-in-out infinite;
+}
+
+:global([dir="rtl"]) .refreshHairline::after {
+  animation-name: nxRefreshSweepRtl;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .refreshHairline::after {
+    animation: none;
+    width: 100%;
+  }
+}
+
+:global(html[data-reduced-motion="true"]) .refreshHairline::after {
+  animation: none !important;
+  width: 100%;
+}

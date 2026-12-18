@@ -18,7 +18,8 @@ import {
   DialogTitle,
 } from "@core/ui/dialog";
 import { Input } from "@core/ui/input";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { CardGridSkeleton, TableSkeleton } from "@core/ui/skeleton-composites";
 import { PageHeader } from "@core/ui/page-header";
 import { StatGrid } from "@core/ui/stat-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
@@ -197,9 +198,9 @@ export function AcademySportsSetupView() {
 
               <div className="flex-1 space-y-2 overflow-y-auto pe-1">
                 {vm.loading ? (
-                  <div className="flex h-48 items-center justify-center">
-                    <LoadingSpinner size="md" />
-                  </div>
+                  <LoadingRegion loading={true}>
+                    <TableSkeleton rows={5} columns={1} />
+                  </LoadingRegion>
                 ) : vm.sports.length === 0 ? (
                   <div className="p-6 text-center text-xs text-nx-ink-3">
                     {t("academy.sportsSetup.registry.canonicalUnavailable")}
@@ -353,9 +354,12 @@ export function AcademySportsSetupView() {
                         {t("academy.sportsSetup.config.supportedDisciplines")}
                       </div>
                       {vm.loadingDisciplines ? (
-                        <div className="flex h-24 items-center justify-center">
-                          <LoadingSpinner size="sm" />
-                        </div>
+                        <LoadingRegion loading={true}>
+                          <CardGridSkeleton
+                            count={2}
+                            className="sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-2"
+                          />
+                        </LoadingRegion>
                       ) : vm.disciplines.length === 0 ? (
                         <div className="rounded-nx-lg border border-dashed border-nx-line p-4 text-center text-xs text-nx-ink-3">
                           {t("academy.sportsSetup.config.noDisciplines")}

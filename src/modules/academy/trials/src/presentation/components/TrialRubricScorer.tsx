@@ -8,7 +8,8 @@ import { Card } from "@core/ui/card";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { Textarea } from "@core/ui/textarea";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { FormSkeleton } from "@core/ui/skeleton-composites";
 import { CheckCircle2, ClipboardCheck } from "lucide-react";
 import { preferredName } from "@modules/academy/shared";
 import type {
@@ -162,9 +163,9 @@ export function TrialRubricScorer({
         </div>
 
         {loadingRubric ? (
-          <div className="flex items-center justify-center py-8">
-            <LoadingSpinner size="sm" />
-          </div>
+          <LoadingRegion loading={true} className="p-4">
+            <FormSkeleton fields={3} columns={1} showActions={false} />
+          </LoadingRegion>
         ) : isScoring ? (
           <div className="p-4 space-y-4">
             {criteria.length === 0 ? (

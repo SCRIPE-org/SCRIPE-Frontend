@@ -10,7 +10,8 @@ import {
   DetailSheetFooter,
   DetailSheetHeader,
 } from "@core/ui/detail-sheet";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { KpiRowSkeleton, TableSkeleton } from "@core/ui/skeleton-composites";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { FinanceInvoiceDetail } from "../../domain/entities/Finance";
 import {
@@ -70,7 +71,12 @@ export function FinanceInvoiceDetailSheet({
       </DetailSheetHeader>
       <DetailSheetBody className="space-y-5 p-6">
         {loading ? (
-          <LoadingSpinner showText={false} />
+          <LoadingRegion loading={true}>
+            <div className="space-y-4">
+              <KpiRowSkeleton count={4} />
+              <TableSkeleton rows={4} columns={3} />
+            </div>
+          </LoadingRegion>
         ) : (
           invoice && (
             <>
@@ -89,9 +95,15 @@ export function FinanceInvoiceDetailSheet({
 
               <dl className="grid grid-cols-2 gap-3 rounded-lg border border-nx-line bg-nx-raised p-4 text-sm sm:grid-cols-4">
                 <div>
-                  <dt className="text-nx-ink-2">{t("finance.receivables.columns.effectiveTotal")}</dt>
+                  <dt className="text-nx-ink-2">
+                    {t("finance.receivables.columns.effectiveTotal")}
+                  </dt>
                   <dd className="font-mono font-semibold text-nx-ink" dir="ltr">
-                    {formatFinanceMoney(invoice.effectiveTotalAmount, invoice.currencyCode, language)}
+                    {formatFinanceMoney(
+                      invoice.effectiveTotalAmount,
+                      invoice.currencyCode,
+                      language,
+                    )}
                   </dd>
                 </div>
                 <div>

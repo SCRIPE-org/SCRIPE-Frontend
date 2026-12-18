@@ -13,7 +13,8 @@ import { Button } from "@core/ui/button";
 import { Label } from "@core/ui/label";
 import { GenericModal } from "@core/crud/components/generic-modal";
 import { GenericSelect, type GenericSelectOption } from "@core/crud/components/generic-select";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { FormSkeleton } from "@core/ui/skeleton-composites";
 import { Users } from "lucide-react";
 import { useAddMembersViewModel } from "../viewmodels/useAddMembersViewModel";
 
@@ -96,7 +97,9 @@ export function AddMembersDialog({
     >
       <div className="space-y-4 py-2">
         {isLoading ? (
-          <LoadingSpinner />
+          <LoadingRegion loading={true}>
+            <FormSkeleton fields={2} columns={1} showActions={false} />
+          </LoadingRegion>
         ) : (
           <div className="space-y-2">
             <Label id={selectMembersLabelId} className="flex items-center gap-2">

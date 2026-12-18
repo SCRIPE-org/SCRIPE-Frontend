@@ -5,6 +5,7 @@ import { Bookmark, Check, ChevronDown, Plus, Settings2 } from "lucide-react";
 import { cn, resolveIntlLocale } from "@core/common/utils";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
+import { Skeleton } from "@core/ui/skeleton";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@core/ui/sheet";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 
@@ -39,6 +40,8 @@ export interface CrudStatusTabsProps {
   onCreateSavedView?: () => void;
   /** Optional action to manage saved views inside the `< md` bottom sheet. */
   onManageSavedViews?: () => void;
+  /** When `true`, renders skeleton placeholders instead of count badges so initial load never fabricates `0`. */
+  loading?: boolean;
   className?: string;
 }
 
@@ -87,6 +90,7 @@ export function CrudStatusTabs({
   mobileSheetTitle,
   onCreateSavedView,
   onManageSavedViews,
+  loading = false,
   className,
 }: CrudStatusTabsProps) {
   const { t, direction, language } = useCrudI18n();
@@ -154,10 +158,15 @@ export function CrudStatusTabs({
           >
             <span className="flex min-w-0 items-center gap-1.5">
               <span className="truncate">{activeTab?.label}</span>
-              {typeof activeTab?.count === "number" && Number.isFinite(activeTab.count) && (
-                <span className="shrink-0 text-nx-ink-3 tabular-nums">
-                  {`· ${activeTab.count.toLocaleString(intlLocale)}`}
-                </span>
+              {loading && typeof activeTab?.count === "number" ? (
+                <Skeleton shape="chip" className="h-4 w-7" />
+              ) : (
+                typeof activeTab?.count === "number" &&
+                Number.isFinite(activeTab.count) && (
+                  <span className="shrink-0 text-nx-ink-3 tabular-nums">
+                    {`· ${activeTab.count.toLocaleString(intlLocale)}`}
+                  </span>
+                )
               )}
             </span>
             <ChevronDown className="size-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
@@ -227,10 +236,15 @@ export function CrudStatusTabs({
                       <span className="truncate">{tab.label}</span>
                     </span>
                     <span className="flex shrink-0 items-center gap-2">
-                      {typeof tab.count === "number" && Number.isFinite(tab.count) && (
-                        <span className="text-xs text-nx-ink-3 tabular-nums">
-                          {tab.count.toLocaleString(intlLocale)}
-                        </span>
+                      {loading && typeof tab.count === "number" ? (
+                        <Skeleton shape="chip" className="h-4 w-7" />
+                      ) : (
+                        typeof tab.count === "number" &&
+                        Number.isFinite(tab.count) && (
+                          <span className="text-xs text-nx-ink-3 tabular-nums">
+                            {tab.count.toLocaleString(intlLocale)}
+                          </span>
+                        )
                       )}
                       {isActive && (
                         <Check className="size-4 shrink-0 text-nx-accent" aria-hidden="true" />
@@ -336,18 +350,23 @@ export function CrudStatusTabs({
                     />
                   )}
                   <span className="truncate">{tab.label}</span>
-                  {typeof tab.count === "number" && Number.isFinite(tab.count) && (
-                    <Badge
-                      variant="neutral"
-                      className={cn(
-                        "rounded-full border px-1.5 py-0 text-[11px] leading-tight tabular-nums",
-                        isActive
-                          ? "border-nx-line bg-nx-raised-2 text-nx-ink-2"
-                          : "border-nx-line bg-nx-raised text-nx-ink-3",
-                      )}
-                    >
-                      {tab.count.toLocaleString(intlLocale)}
-                    </Badge>
+                  {loading && typeof tab.count === "number" ? (
+                    <Skeleton shape="chip" className="h-4 w-7" />
+                  ) : (
+                    typeof tab.count === "number" &&
+                    Number.isFinite(tab.count) && (
+                      <Badge
+                        variant="neutral"
+                        className={cn(
+                          "rounded-full border px-1.5 py-0 text-[11px] leading-tight tabular-nums",
+                          isActive
+                            ? "border-nx-line bg-nx-raised-2 text-nx-ink-2"
+                            : "border-nx-line bg-nx-raised text-nx-ink-3",
+                        )}
+                      >
+                        {tab.count.toLocaleString(intlLocale)}
+                      </Badge>
+                    )
                   )}
                 </Button>
               );
@@ -411,16 +430,21 @@ export function CrudStatusTabs({
               />
             )}
             <span className="truncate">{tab.label}</span>
-            {typeof tab.count === "number" && Number.isFinite(tab.count) && (
-              <Badge
-                variant={isActive ? "neutral" : TONE_BADGE[tone]}
-                className={cn(
-                  "rounded-full px-1.5 py-0 text-[11px] leading-tight tabular-nums",
-                  isActive && "border-nx-line bg-nx-raised-2 text-nx-ink-2",
-                )}
-              >
-                {tab.count.toLocaleString(intlLocale)}
-              </Badge>
+            {loading && typeof tab.count === "number" ? (
+              <Skeleton shape="chip" className="h-4 w-7" />
+            ) : (
+              typeof tab.count === "number" &&
+              Number.isFinite(tab.count) && (
+                <Badge
+                  variant={isActive ? "neutral" : TONE_BADGE[tone]}
+                  className={cn(
+                    "rounded-full px-1.5 py-0 text-[11px] leading-tight tabular-nums",
+                    isActive && "border-nx-line bg-nx-raised-2 text-nx-ink-2",
+                  )}
+                >
+                  {tab.count.toLocaleString(intlLocale)}
+                </Badge>
+              )
             )}
           </Button>
         );
