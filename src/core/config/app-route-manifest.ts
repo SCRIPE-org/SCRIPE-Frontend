@@ -117,6 +117,7 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
   { pattern: "/sso/saml/callback", binding: "public" },
   { pattern: "/bookings/guest", binding: "public" },
   { pattern: "/authorize", binding: "public" },
+  { pattern: "/skeleton-poc", binding: "public", devOnly: true },
 
   // ── Shell Authenticated Routes (NO module prefixes!) ─────────────────────
   { pattern: "/", binding: "shell_authenticated" },

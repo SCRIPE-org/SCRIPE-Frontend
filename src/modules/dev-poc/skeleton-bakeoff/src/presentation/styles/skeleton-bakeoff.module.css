@@ -1,0 +1,338 @@
+.harnessRoot {
+  --poc-skel-base: var(--nx-raised-2, #e6e8e3);
+  --poc-skel-highlight: var(--nx-raised, #eef0eb);
+  --poc-rad-gray-a3: rgba(120, 125, 130, 0.16);
+  --poc-rad-gray-a4: rgba(120, 125, 130, 0.28);
+}
+
+.pocThemeLight {
+  color-scheme: light;
+  --scripe-bg: #f7f8f5;
+  --scripe-surface: #ffffff;
+  --scripe-surface-raised: #ffffff;
+  --scripe-surface-subtle: #eef0eb;
+  --scripe-border: #cfd4cd;
+  --scripe-border-strong: #767c75;
+  --scripe-text: #0d0d0e;
+  --scripe-text-muted: #4b504c;
+  --scripe-text-faint: #5e635e;
+  --scripe-accent-text: #4c6200;
+  --scripe-focus: #4c6200;
+  --scripe-success: #126e43;
+  --scripe-warning: #765700;
+  --scripe-warning-strong: #943b00;
+  --scripe-info: #0b5d85;
+  --scripe-destructive: #b4232a;
+  --background: 80 18% 97%;
+  --foreground: 240 4% 5%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 4% 5%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 4% 5%;
+  --primary: 74 100% 19%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 84 14% 93%;
+  --secondary-foreground: 240 4% 5%;
+  --muted: 84 14% 93%;
+  --muted-foreground: 120 3% 38%;
+  --accent: 84 14% 93%;
+  --accent-foreground: 240 4% 5%;
+  --destructive: 357 67% 42%;
+  --destructive-foreground: 0 0% 100%;
+  --success: 152 72% 25%;
+  --success-foreground: 0 0% 100%;
+  --warning: 44 100% 23%;
+  --warning-foreground: 0 0% 100%;
+  --warning-strong: 24 100% 29%;
+  --warning-strong-foreground: 0 0% 100%;
+  --info: 200 85% 28%;
+  --info-foreground: 0 0% 100%;
+  --border: 103 8% 82%;
+  --input: 111 3% 47%;
+  --ring: 74 100% 19%;
+  --nx-ground: #f7f8f5;
+  --nx-surface: #ffffff;
+  --nx-raised: #eef0eb;
+  --nx-raised-2: #e6e8e3;
+  --nx-ink: #0d0d0e;
+  --nx-ink-2: #4b504c;
+  --nx-ink-3: #5e635e;
+  --nx-line: #cfd4cd;
+  --nx-line-hi: #767c75;
+  --nx-accent: #4c6200;
+  --nx-accent-fill: #c6ff00;
+  --nx-on-fill: #0b0d10;
+  --nx-accent-wash: color-mix(in srgb, #6b8c00 16%, transparent);
+  --nx-selected: var(--nx-accent-wash);
+  --nx-popover: #ffffff;
+  --nx-hover: color-mix(in srgb, var(--nx-ink) 5.5%, transparent);
+  --nx-focus: 0 0 0 2px var(--nx-surface), 0 0 0 4px #4c6200;
+  --nx-danger: hsl(var(--destructive));
+  --nx-warning: hsl(var(--warning));
+  --nx-warning-strong: hsl(var(--warning-strong));
+  --nx-info: hsl(var(--info));
+  --nx-success: hsl(var(--success));
+  --poc-skel-base: var(--nx-raised-2);
+  --poc-skel-highlight: var(--nx-raised);
+}
+
+.pocThemeDark {
+  color-scheme: dark;
+  --scripe-bg: #0b0d10;
+  --scripe-surface: #15181c;
+  --scripe-surface-raised: #1f242b;
+  --scripe-surface-subtle: #272d36;
+  --scripe-border: #30363d;
+  --scripe-border-strong: #6e7681;
+  --scripe-text: #f7f8f5;
+  --scripe-text-muted: #b9bdb8;
+  --scripe-text-faint: #909691;
+  --scripe-accent-text: #c6ff00;
+  --scripe-focus: #c6ff00;
+  --scripe-success: #61d49a;
+  --scripe-warning: #f2c94c;
+  --scripe-warning-strong: #f59e0b;
+  --scripe-info: #7dd3fc;
+  --scripe-destructive: #ff6b6b;
+  --background: 216 19% 5%;
+  --foreground: 80 18% 97%;
+  --card: 214 14% 10%;
+  --card-foreground: 80 18% 97%;
+  --popover: 215 16% 15%;
+  --popover-foreground: 80 18% 97%;
+  --primary: 73 100% 50%;
+  --primary-foreground: 216 19% 5%;
+  --secondary: 215 16% 15%;
+  --secondary-foreground: 80 18% 97%;
+  --muted: 216 16% 18%;
+  --muted-foreground: 130 3% 58%;
+  --accent: 215 16% 15%;
+  --accent-foreground: 80 18% 97%;
+  --destructive: 0 100% 71%;
+  --destructive-foreground: 216 19% 5%;
+  --success: 150 57% 61%;
+  --success-foreground: 216 19% 5%;
+  --warning: 45 86% 62%;
+  --warning-foreground: 216 19% 5%;
+  --warning-strong: 38 92% 50%;
+  --warning-strong-foreground: 216 19% 5%;
+  --info: 199 95% 74%;
+  --info-foreground: 216 19% 5%;
+  --border: 212 12% 21%;
+  --input: 215 8% 47%;
+  --ring: 73 100% 50%;
+  --nx-ground: #0b0d10;
+  --nx-surface: #15181c;
+  --nx-raised: #1f242b;
+  --nx-raised-2: #272d36;
+  --nx-ink: #f7f8f5;
+  --nx-ink-2: #b9bdb8;
+  --nx-ink-3: #909691;
+  --nx-line: #30363d;
+  --nx-line-hi: #6e7681;
+  --nx-accent: #c6ff00;
+  --nx-accent-fill: #c6ff00;
+  --nx-on-fill: #0b0d10;
+  --nx-accent-wash: color-mix(in oklch, var(--nx-accent-fill) 14%, transparent);
+  --nx-selected: var(--nx-accent-wash);
+  --nx-popover: var(--nx-raised-2);
+  --nx-hover: color-mix(in srgb, var(--nx-ink) 7%, transparent);
+  --nx-focus: 0 0 0 2px var(--nx-ground), 0 0 0 4px #c6ff00;
+  --nx-danger: hsl(var(--destructive));
+  --nx-warning: hsl(var(--warning));
+  --nx-warning-strong: hsl(var(--warning-strong));
+  --nx-info: hsl(var(--info));
+  --nx-success: hsl(var(--success));
+  --poc-skel-base: var(--nx-raised-2);
+  --poc-skel-highlight: var(--nx-raised);
+}
+
+/* Candidate A: Shadcn + Radix Slot + CSS var calm opacity pulse */
+@keyframes pocCalmPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.52;
+  }
+}
+
+.candASkeleton {
+  background-color: var(--poc-skel-base, var(--nx-raised-2, #e6e8e3));
+  user-select: none;
+  pointer-events: none;
+}
+
+.candASlotHidden > *,
+.candASlotHidden::before,
+.candASlotHidden::after {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .candASkeletonAnimated {
+    animation: pocCalmPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candASkeletonAnimated {
+    animation: none;
+  }
+}
+
+:global(html[data-reduced-motion="true"]) .candASkeletonAnimated,
+[data-poc-reduced-motion="true"] .candASkeletonAnimated {
+  animation: none !important;
+}
+
+/* Candidate B: @radix-ui/themes@3.3.0 faithful pattern (scoped Theme + !important rules) */
+@keyframes pocRadixPulse {
+  from {
+    background-color: var(--poc-rad-gray-a3, rgba(120, 125, 130, 0.16));
+  }
+  to {
+    background-color: var(--poc-rad-gray-a4, rgba(120, 125, 130, 0.28));
+  }
+}
+
+.candBScope {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+}
+
+.candBSkeleton {
+  border-radius: 4px;
+  animation: pocRadixPulse 1000ms infinite alternate-reverse !important;
+  background-image: none !important;
+  background-clip: border-box !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: transparent !important;
+  outline: none !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  cursor: default !important;
+}
+
+.candBSkeletonInline {
+  line-height: 0;
+  font-family: Arial, sans-serif !important;
+}
+
+.candBSkeleton > *,
+.candBSkeleton::before,
+.candBSkeleton::after {
+  visibility: hidden !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candBSkeleton {
+    animation: none !important;
+    background-color: var(--poc-rad-gray-a3, rgba(120, 125, 130, 0.16)) !important;
+  }
+}
+
+:global(html[data-reduced-motion="true"]) .candBSkeleton,
+[data-poc-reduced-motion="true"] .candBSkeleton {
+  animation: none !important;
+  background-color: var(--poc-rad-gray-a3, rgba(120, 125, 130, 0.16)) !important;
+}
+
+/* Candidate C: react-loading-skeleton@3.5.0 faithful pattern (::after shimmer + <br>) */
+@keyframes pocShimmerSweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.candCSkeleton {
+  --poc-c-duration: 1.5s;
+  --poc-c-direction: normal;
+  --poc-c-after-display: block;
+  background-color: var(--poc-skel-base, var(--nx-raised-2, #e6e8e3));
+  width: 100%;
+  border-radius: 0.25rem;
+  display: inline-flex;
+  line-height: 1;
+  position: relative;
+  user-select: none;
+  overflow: hidden;
+}
+
+.candCSkeleton[data-rtl="true"] {
+  --poc-c-direction: reverse;
+}
+
+.candCSkeleton::after {
+  content: " ";
+  display: var(--poc-c-after-display);
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-image: linear-gradient(
+    90deg,
+    var(--poc-skel-base, var(--nx-raised-2, #e6e8e3)) 0%,
+    var(--poc-skel-highlight, var(--nx-raised, #eef0eb)) 50%,
+    var(--poc-skel-base, var(--nx-raised-2, #e6e8e3)) 100%
+  );
+  transform: translateX(-100%);
+  animation-name: pocShimmerSweep;
+  animation-direction: var(--poc-c-direction);
+  animation-duration: var(--poc-c-duration);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candCSkeleton {
+    --poc-c-after-display: none;
+  }
+}
+
+:global(html[data-reduced-motion="true"]) .candCSkeleton,
+[data-poc-reduced-motion="true"] .candCSkeleton {
+  --poc-c-after-display: none;
+}
+
+/* Subtle background refresh progress hairline */
+@keyframes pocRefreshSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.refreshHairline {
+  position: relative;
+  overflow: hidden;
+  height: 2px;
+  width: 100%;
+  background-color: var(--nx-line);
+}
+
+.refreshHairline::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 40%;
+  background-color: var(--nx-accent);
+  animation: pocRefreshSweep 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .refreshHairline::after {
+    animation: none;
+    width: 100%;
+  }
+}
+
+:global(html[data-reduced-motion="true"]) .refreshHairline::after,
+[data-poc-reduced-motion="true"] .refreshHairline::after {
+  animation: none;
+  width: 100%;
+}
