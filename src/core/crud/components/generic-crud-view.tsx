@@ -136,6 +136,7 @@ import {
 import {
   TanStackCrudTable,
   buildAuthorizedDataGridExport,
+  createDataGridFieldRestrictionChecker,
   isDataGridColumnRestricted,
   type DataGridBulkAction,
   type TanStackCrudTableProps,
@@ -994,6 +995,15 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   // that wrong is not a smaller filter, it is no filter: it was the exact defect
   // that let custom-field values bypass FLS on the server until Tier 1 fixed it.
   const isFieldRestricted = useIsFieldRestricted(config?.resource);
+  const explicitRestrictedFields = config?.customTableProps?.restrictedFields;
+  const effectiveIsFieldRestricted = useMemo(
+    () =>
+      createDataGridFieldRestrictionChecker({
+        isResourceFieldRestricted: isFieldRestricted,
+        explicitRestrictedFields,
+      }),
+    [isFieldRestricted, explicitRestrictedFields],
+  );
 
   // Only real field-level security hides a column now.
   //
@@ -1023,10 +1033,12 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   const customColumns = customFieldColumns.columns;
   const columns = useMemo(
     () => [
-      ...allColumns.filter((col) => !isDataGridColumnRestricted(col, isFieldRestricted)),
-      ...customColumns.filter((col) => !isDataGridColumnRestricted(col, isFieldRestricted)),
+      ...allColumns.filter((col) => !isDataGridColumnRestricted(col, effectiveIsFieldRestricted)),
+      ...customColumns.filter(
+        (col) => !isDataGridColumnRestricted(col, effectiveIsFieldRestricted),
+      ),
     ],
-    [allColumns, isFieldRestricted, customColumns],
+    [allColumns, effectiveIsFieldRestricted, customColumns],
   );
 
   // Wrap actions to use the generic individual action handler
@@ -1621,11 +1633,11 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     const { csvBlob } = buildAuthorizedDataGridExport({
       rows: items,
       columns,
-      isRestricted: isFieldRestricted,
+      isRestricted: effectiveIsFieldRestricted,
       selectedIds: viewModel.selectedItems,
     });
     downloadBlobFile(csvBlob, `${resourceName || "records"}-export.csv`);
-  }, [viewModel.items, viewModel.selectedItems, columns, isFieldRestricted, resourceName]);
+  }, [viewModel.items, viewModel.selectedItems, columns, effectiveIsFieldRestricted, resourceName]);
 
   const parseCsvLine = useCallback((line: string): string[] => {
     const out: string[] = [];

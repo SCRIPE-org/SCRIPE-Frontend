@@ -276,6 +276,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   onExport,
   onRefresh,
   onOpenSavedViews,
+  viewMode,
   onViewModeChange,
   defaultViewMode,
   defaultSummaryExpanded,
@@ -906,7 +907,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
             : undefined;
           const prevVisible =
             prevUserPref !== undefined ? prevUserPref !== false : !col.defaultHidden;
-          if (nextVisible && (!prevVisible || prev.includes(col.key))) {
+          if (nextVisible && (!prevVisible || (!draft.resetSizing && prev.includes(col.key)))) {
             next.add(col.key);
           } else if (!nextVisible) {
             next.delete(col.key);
@@ -1305,6 +1306,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
         ...(preferences.columnPinning ? { columnPinning: preferences.columnPinning } : {}),
         density: effectiveDensity,
         ...(rawPagination?.pageSize ? { pageSize: rawPagination.pageSize } : {}),
+        ...(viewMode ? { viewMode } : {}),
       };
       if (onSaveCurrentView) {
         onSaveCurrentView(payload);
@@ -1326,12 +1328,14 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       sanitizedFilterGroup,
       savedViewsStore,
       searchTerm,
+      viewMode,
     ],
   );
 
   const handleApplySavedView = useCallback(
     (view: DataGridSavedViewSnapshot) => {
       savedViewsStore.setActiveViewId(view.id);
+      setManualResponsiveShow([]);
       if (view.columnVisibility) {
         setPersistedVisibility(view.columnVisibility);
       }

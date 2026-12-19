@@ -1082,4 +1082,122 @@ describe("SCRIPE-819 V06.1 S04 DataGrid Modernization, Adaptive Toolbar & FLS Gu
       widthSpy.mockRestore();
     }
   });
+
+  it("saves controlled viewMode, clears responsive overrides on Saved View apply, and enforces customTableProps.restrictedFields in GenericCrudView", async () => {
+    const onSaveCurrentView = vi.fn();
+    const widthSpy = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(600);
+    try {
+      const { unmount } = render(
+        <I18nProvider initialLanguage="en">
+          <TanStackCrudTable
+            tableId="hrms.payroll.viewmode-saved"
+            data={REGISTRY_ROWS}
+            columns={[
+              { key: "name", label: "Employee", locked: true },
+              {
+                key: "department",
+                label: "Department",
+                priority: "secondary",
+                defaultHidden: true,
+              },
+            ]}
+            enableResponsiveColumns
+            columnsPanelDraftMode
+            enableSavedViews
+            viewMode="Kanban"
+            onSaveCurrentView={onSaveCurrentView}
+            savedViews={[
+              {
+                id: "sv-default",
+                schemaVersion: 1,
+                createdAt: "2026-01-01T00:00:00.000Z",
+                name: "Compact Default",
+                columnVisibility: {},
+                columnOrder: [],
+                columnSizing: {},
+                density: "comfortable",
+              },
+            ]}
+          />
+        </I18nProvider>,
+      );
+
+      // Save captures controlled viewMode
+      fireEvent.click(screen.getByTestId("datagrid-saved-views-trigger"));
+      fireEvent.change(await screen.findByTestId("datagrid-save-view-input"), {
+        target: { value: "Board View" },
+      });
+      fireEvent.click(screen.getByTestId("datagrid-save-view-submit"));
+      expect(onSaveCurrentView).toHaveBeenCalledWith(
+        expect.objectContaining({ name: "Board View", viewMode: "Kanban" }),
+      );
+
+      // Manually reveal Department via draft Apply, then apply Saved View to clear manual override
+      fireEvent.click(screen.getByTestId("datagrid-columns-trigger"));
+      fireEvent.click(screen.getByRole("checkbox", { name: "Department" }));
+      fireEvent.click(screen.getByTestId("datagrid-columns-apply"));
+      const table = screen.getByRole("table");
+      expect(within(table).getByRole("columnheader", { name: "Department" })).toBeInTheDocument();
+
+      fireEvent.click(screen.getByTestId("datagrid-saved-views-trigger"));
+      fireEvent.click(await screen.findByRole("button", { name: /^Compact Default$/ }));
+      await waitFor(() =>
+        expect(
+          within(table).queryByRole("columnheader", { name: "Department" }),
+        ).not.toBeInTheDocument(),
+      );
+      unmount();
+    } finally {
+      widthSpy.mockRestore();
+    }
+
+    // GenericCrudView composes customTableProps.restrictedFields with resource FLS
+    useAppStore.setState({ restrictedFields: {} });
+    render(
+      <I18nProvider initialLanguage="en">
+        <PermissionProvider>
+          <GenericCrudView
+            viewModel={
+              {
+                items: REGISTRY_ROWS,
+                loading: false,
+                error: null,
+                selectedItems: [],
+                setSelectedItems: vi.fn(),
+                currentPage: 1,
+                pageSize: 20,
+                totalCount: REGISTRY_ROWS.length,
+                totalPages: 1,
+                changePage: vi.fn(),
+                changePageSize: vi.fn(),
+                refresh: vi.fn(),
+                refreshItems: vi.fn(),
+                isCreateModalOpen: false,
+                setIsCreateModalOpen: vi.fn(),
+                isEditModalOpen: false,
+                editingItem: null,
+                viewModalOpen: false,
+                viewItem: null,
+                viewMode: "Table",
+              } as never
+            }
+            config={{
+              titleKey: "Payroll Registry",
+              subtitleKey: "Monthly compensation overview",
+              resource: "hrms.payroll",
+              permissions: { canView: true },
+              columns: [
+                { key: "name", label: "Employee" },
+                { key: "salary", label: "Salary" },
+              ],
+              customTableProps: { restrictedFields: ["salary"] },
+            }}
+          />
+        </PermissionProvider>
+      </I18nProvider>,
+    );
+    expect(
+      within(screen.getByRole("table")).queryByRole("columnheader", { name: "Salary" }),
+    ).not.toBeInTheDocument();
+  });
 });
