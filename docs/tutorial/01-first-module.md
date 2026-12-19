@@ -129,6 +129,6 @@ export function CategoryView() {
 ## Final Step: Export and Route
 
 1. Export the view in `index.ts`.
-2. Create standard Next.js page in `src/app/(modules)/categories/page.tsx` and import `CategoryView`.
+2. Create standard page connector in `src/app/(modules)/categories/page.tsx` and import `CategoryView`. Run `pnpm routes` and commit the generated routes.
 
 **Done!** You just built a full CRUD module.

@@ -147,18 +147,9 @@ api.interceptors.response.use(
 
 ## Route Guards
 
-### Middleware Protection
+### Request protection
 
-```typescript
-// middleware.ts (Next.js)
-export function middleware(request: NextRequest) {
-  const token = request.cookies.get("auth-token");
-
-  if (!token && !request.nextUrl.pathname.startsWith("/auth")) {
-    return NextResponse.redirect(new URL("/auth/signin", request.url));
-  }
-}
-```
+The Node host checks protected deep links before serving HTML. The React route guard resolves user and tenant state during navigation. The API enforces authorization on every operation.
 
 ### Hydration Guard
 

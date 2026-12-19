@@ -27,7 +27,7 @@ These assets are prepared from the owner's seven annotated UI reference images, 
 - Avoid using dark-background hero images blindly in light theme: adjust contrast or use the transparent overlay on theme surface.
 - The primary accent is Signal Lime `#C6FF00`. Follow current SCRIPE design tokens; avoid embedding a screenshot or entire page UI as a background.
 
-## 3. Minimal Next.js / Tailwind example
+## 3. Minimal React / Tailwind example
 
 ```tsx
 <div className="relative isolate overflow-hidden rounded-2xl bg-nx-surface">
@@ -41,7 +41,7 @@ These assets are prepared from the owner's seven annotated UI reference images, 
 </div>
 ```
 
-For sport-card photography, prefer Next.js `<Image>` with `fill`, `sizes`, `className="object-cover"`, and optional `object-position` tuning.
+For sport-card photography, prefer React `<Image>` with `fill`, `sizes`, `className="object-cover"`, and optional `object-position` tuning.
 
 ## 4. Verification checklist
 

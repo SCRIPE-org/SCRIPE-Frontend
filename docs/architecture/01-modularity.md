@@ -6,10 +6,10 @@
 
 ## The Modular Monolith
 
-Unlike a standard Next.js app where code is scattered by type (components, hooks, pages), we organize code by **Business Domain**:
+Unlike a standard Vite app where code is scattered by type (components, hooks, pages), we organize code by **Business Domain**:
 
 ```
-Standard Next.js:                    SCRIPE Modular:
+Standard Vite:                    SCRIPE Modular:
 ├── components/                     ├── src/core/          (shared infra)
 │   ├── AdminTable.tsx              └── src/modules/
 │   ├── AuthForm.tsx                    ├── auth/          (authentication)
@@ -117,7 +117,7 @@ import { AdminRepository } from "@modules/admin/src/data/repositories/AdminRepos
 
 ```typescript
 // Inside auth module — navigate via URL
-import Link from "next/link";
+import Link from "@core/routing/link";
 <Link href={`/admin/${adminId}`}>View Admin</Link>
 ```
 

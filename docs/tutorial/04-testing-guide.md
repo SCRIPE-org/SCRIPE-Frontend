@@ -105,7 +105,7 @@ vi.mock("@core/stores/auth-store", () => ({
 }));
 ```
 
-### Mocking Next.js Router
+### Mocking TanStack Router
 
 The router is **automatically mocked** in `vitest.setup.ts`. You can use `useRouter` in tests without errors.
 

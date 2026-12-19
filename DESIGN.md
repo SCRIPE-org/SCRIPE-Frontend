@@ -611,7 +611,7 @@ Canonical, installed project paths (verified against `src/`):
 ```text
 public/brand/app-logo.svg
 public/brand/app-logo-1024.png
-public/brand/favicon.ico              (mirrored at src/app/favicon.ico, the Next.js convention that wins)
+public/brand/favicon.ico
 public/brand/favicon.svg
 public/brand/favicon-16x16.png
 public/brand/favicon-32x32.png

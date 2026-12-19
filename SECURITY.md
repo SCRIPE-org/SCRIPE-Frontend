@@ -6,7 +6,7 @@
 
 | Version / Branch | Supported | Status |
 |---|---|---|
-| `development` (`Next.js 16.4.6` / `React 19.3.1`) | Yes | Active security maintenance |
+| `development` (`Vite` / `React 19.3.1`) | Yes | Active security maintenance |
 | Older unmaintained branches | No | Not supported |
 
 ---
@@ -37,7 +37,7 @@ Include affected route/module/component, reproduction steps, browser/environment
 - **Session & Cookie Hygiene:** `HttpOnly` session cookies and fail-closed token refresh without exposing bearer secrets in `localStorage`.
 - **PBAC UI Gates Backed by Server Enforcement:** Route-level `PAGE_PERMISSIONS` and `@core/hooks/use-permission` gating aligned with backend authorization.
 - **Multi-Plane Context Cache Isolation:** TanStack Query keys explicitly scoped by `useCurrentTenantId()` and session/epoch fencing to prevent cross-tenant or cross-user cache leakage.
-- **Zero Client-Side Secrets:** Never store private keys, signing secrets, or admin credentials in `NEXT_PUBLIC_*` environment variables.
+- **Zero Client-Side Secrets:** Never store private keys, signing secrets, or admin credentials in `VITE_*` environment variables.
 - **Authenticated Exports:** File downloads and exports flow through authenticated API services — never unauthenticated `window.open` URLs.
 
 ---

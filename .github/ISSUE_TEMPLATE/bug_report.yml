@@ -1,5 +1,5 @@
 name: "🐛 Frontend Bug Report"
-description: Report a bug in Next.js 16 / React 19 web portal.
+description: Report a bug in Vite / React 19 web portal.
 title: "[Frontend Bug]: "
 labels: ["frontend", "bug", "triage"]
 body:
