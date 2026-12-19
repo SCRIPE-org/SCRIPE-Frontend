@@ -1574,6 +1574,18 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       ? userSelectedViewMode
       : resolvedDefaultView;
   const setActiveViewMode = setUserSelectedViewMode;
+  const isTableViewMode =
+    activeViewMode !== "CardGrid" &&
+    activeViewMode !== "Kanban" &&
+    activeViewMode !== "Calendar" &&
+    activeViewMode !== "SplitPane";
+  const [prevIsTableViewMode, setPrevIsTableViewMode] = useState(isTableViewMode);
+  if (prevIsTableViewMode !== isTableViewMode) {
+    setPrevIsTableViewMode(isTableViewMode);
+    if (!isTableViewMode && isTableFocusMode) {
+      setIsTableFocusMode(false);
+    }
+  }
   const [splitSelectedId, setSplitSelectedId] = useState<string | null>(null);
   const [isDataExchangeOpen, setIsDataExchangeOpen] = useState(false);
   const csvInputRef = useRef<HTMLInputElement | null>(null);
@@ -2071,19 +2083,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       </DropdownMenu>
     ) : null;
 
-  const isTableViewMode =
-    activeViewMode !== "CardGrid" &&
-    activeViewMode !== "Kanban" &&
-    activeViewMode !== "Calendar" &&
-    activeViewMode !== "SplitPane";
   const ownsBulkBarInTable = isIntegratedToolbar && isTableViewMode;
-  const [prevIsTableViewMode, setPrevIsTableViewMode] = useState(isTableViewMode);
-  if (prevIsTableViewMode !== isTableViewMode) {
-    setPrevIsTableViewMode(isTableViewMode);
-    if (!isTableViewMode && isTableFocusMode) {
-      setIsTableFocusMode(false);
-    }
-  }
 
   const showToolbarDataExchange = Boolean(
     config?.hidePageHeader && effectiveDataExchange && !effectiveDataExchange.hideToolbarActions,

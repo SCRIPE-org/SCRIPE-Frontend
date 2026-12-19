@@ -1029,4 +1029,57 @@ describe("SCRIPE-819 V06.1 S04 DataGrid Modernization, Adaptive Toolbar & FLS Gu
     expect(screen.queryByText(/USD-985000/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/USD-610000/i)).not.toBeInTheDocument();
   });
+
+  it("reveals a previously hidden secondary column on draft Apply when responsive columns are enabled at narrow width", async () => {
+    const widthSpy = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(600);
+    try {
+      render(
+        <I18nProvider initialLanguage="en">
+          <TanStackCrudTable
+            tableId="hrms.payroll.responsive-draft-apply"
+            data={REGISTRY_ROWS}
+            columns={[
+              { key: "name", label: "Employee", locked: true },
+              {
+                key: "department",
+                label: "Department",
+                priority: "secondary",
+                defaultHidden: true,
+              },
+            ]}
+            enableResponsiveColumns
+            columnsPanelDraftMode
+          />
+        </I18nProvider>,
+      );
+
+      const table = screen.getByRole("table");
+      expect(
+        within(table).queryByRole("columnheader", { name: "Department" }),
+      ).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByTestId("datagrid-columns-trigger"));
+      fireEvent.click(screen.getByRole("checkbox", { name: "Department" }));
+      fireEvent.click(screen.getByTestId("datagrid-columns-apply"));
+
+      await waitFor(() =>
+        expect(screen.queryByTestId("datagrid-columns-panel")).not.toBeInTheDocument(),
+      );
+      expect(within(table).getByRole("columnheader", { name: "Department" })).toBeInTheDocument();
+
+      // Re-hiding via draft Apply removes the manual responsive override cleanly
+      fireEvent.click(screen.getByTestId("datagrid-columns-trigger"));
+      fireEvent.click(screen.getByRole("checkbox", { name: "Department" }));
+      fireEvent.click(screen.getByTestId("datagrid-columns-apply"));
+
+      await waitFor(() =>
+        expect(screen.queryByTestId("datagrid-columns-panel")).not.toBeInTheDocument(),
+      );
+      expect(
+        within(table).queryByRole("columnheader", { name: "Department" }),
+      ).not.toBeInTheDocument();
+    } finally {
+      widthSpy.mockRestore();
+    }
+  });
 });

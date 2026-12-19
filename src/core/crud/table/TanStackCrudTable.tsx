@@ -895,11 +895,30 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       resetSizing?: boolean;
     }) => {
       applyColumnDraft(draft);
+      setManualResponsiveShow((prev) => {
+        const next = new Set(draft.resetSizing ? [] : prev);
+        for (const col of authorizedColumns) {
+          if (col.locked) continue;
+          if (!Object.hasOwn(draft.columnVisibility, col.key)) continue;
+          const nextVisible = draft.columnVisibility[col.key] !== false;
+          const prevUserPref = Object.hasOwn(preferences.columnVisibility, col.key)
+            ? preferences.columnVisibility[col.key]
+            : undefined;
+          const prevVisible =
+            prevUserPref !== undefined ? prevUserPref !== false : !col.defaultHidden;
+          if (nextVisible && (!prevVisible || prev.includes(col.key))) {
+            next.add(col.key);
+          } else if (!nextVisible) {
+            next.delete(col.key);
+          }
+        }
+        return Array.from(next);
+      });
       if (draft.resetSizing) {
         onColumnWidthsChange?.({});
       }
     },
-    [applyColumnDraft, onColumnWidthsChange],
+    [applyColumnDraft, authorizedColumns, onColumnWidthsChange, preferences.columnVisibility],
   );
 
   const resizeCleanupRef = useRef<(() => void) | null>(null);
