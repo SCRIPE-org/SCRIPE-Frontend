@@ -44,6 +44,7 @@ export interface DataGridColumnsPanelProps<TItem = unknown> {
     columnVisibility: Record<string, boolean>;
     columnOrder: string[];
     columnPinning: Record<string, DataGridColumnPin>;
+    resetSizing?: boolean;
   }) => void;
   /** Optional close handler (renders header close button inside desktop popover) */
   onClose?: () => void;
@@ -111,6 +112,7 @@ export function DataGridColumnsPanel<TItem>({
   const [draftPinning, setDraftPinning] = useState<Record<string, DataGridColumnPin>>(() => ({
     ...initialPinMap,
   }));
+  const [draftResetSizing, setDraftResetSizing] = useState(false);
 
   const workingColumns = useMemo(
     () => (draftMode ? applyColumnOrder(columns, draftOrder) : columns),
@@ -423,6 +425,7 @@ export function DataGridColumnsPanel<TItem>({
               setDraftVisibility(resetVis);
               setDraftOrder(baselineCols.map((c) => c.key));
               setDraftPinning(resetPin);
+              setDraftResetSizing(true);
               return;
             }
             onResetColumns();
@@ -451,6 +454,7 @@ export function DataGridColumnsPanel<TItem>({
                 setDraftVisibility({ ...effectiveVisibility });
                 setDraftOrder(columns.map((c) => c.key));
                 setDraftPinning({ ...initialPinMap });
+                setDraftResetSizing(false);
                 onClose?.();
               }}
               className={cn("h-8 px-2.5 text-xs", styles.touchTarget)}
@@ -466,7 +470,9 @@ export function DataGridColumnsPanel<TItem>({
                   columnVisibility: draftVisibility,
                   columnOrder: draftOrder,
                   columnPinning: draftPinning,
+                  ...(draftResetSizing ? { resetSizing: true } : {}),
                 });
+                setDraftResetSizing(false);
                 onClose?.();
               }}
               className={cn("h-8 px-3 text-xs", styles.touchTarget)}

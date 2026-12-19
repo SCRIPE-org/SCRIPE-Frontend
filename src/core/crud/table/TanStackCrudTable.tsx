@@ -878,6 +878,21 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     resetPersistedColumns();
   }, [resetPersistedColumns]);
 
+  const handleApplyColumnDraft = useCallback(
+    (draft: {
+      columnVisibility: Record<string, boolean>;
+      columnOrder: string[];
+      columnPinning?: Record<string, DataGridColumnPin>;
+      resetSizing?: boolean;
+    }) => {
+      applyColumnDraft(draft);
+      if (draft.resetSizing) {
+        onColumnWidthsChange?.({});
+      }
+    },
+    [applyColumnDraft, onColumnWidthsChange],
+  );
+
   const resizeCleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -1934,7 +1949,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
             effectiveVisibility={effectiveVisibility}
             effectivePinning={preferences.columnPinning}
             columnsPanelDraftMode={columnsPanelDraftMode}
-            onApplyColumnDraft={applyColumnDraft}
+            onApplyColumnDraft={handleApplyColumnDraft}
             sortableColumns={sortableColumns}
             activeSortColumn={resolvedActiveSortColumn}
             activeSortDirection={resolvedActiveSortDirection}

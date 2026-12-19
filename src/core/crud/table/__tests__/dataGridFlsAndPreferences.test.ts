@@ -373,4 +373,41 @@ describe("3-step density, logical pinning, and Saved Views separation (Amendment
     });
     expect(exported.rows).toEqual([["Beta", "Finance"]]);
   });
+
+  it("clears persisted columnSizing when applyColumnDraft receives resetSizing=true", () => {
+    const cols: DataGridColumn[] = [
+      { key: "name", label: "Name", locked: true },
+      { key: "department", label: "Department" },
+    ];
+    const { result } = renderHook(() =>
+      useDataGridPreferences({
+        tableId: "crm.sizing-reset",
+        columns: cols,
+      }),
+    );
+
+    act(() => {
+      result.current.setColumnSizing({ name: 280, department: 220 });
+    });
+    expect(result.current.preferences.columnSizing).toEqual({ name: 280, department: 220 });
+
+    act(() => {
+      result.current.applyColumnDraft({
+        columnVisibility: { name: true, department: true },
+        columnOrder: ["name", "department"],
+        columnPinning: { name: "none", department: "none" },
+      });
+    });
+    expect(result.current.preferences.columnSizing).toEqual({ name: 280, department: 220 });
+
+    act(() => {
+      result.current.applyColumnDraft({
+        columnVisibility: { name: true, department: true },
+        columnOrder: ["name", "department"],
+        columnPinning: { name: "none", department: "none" },
+        resetSizing: true,
+      });
+    });
+    expect(result.current.preferences.columnSizing).toEqual({});
+  });
 });

@@ -60,6 +60,7 @@ export interface UseDataGridPreferencesResult {
     columnVisibility: Record<string, boolean>;
     columnOrder: string[];
     columnPinning?: Record<string, DataGridColumnPin>;
+    resetSizing?: boolean;
   }) => void;
   setDensity: (density: DataGridDensity) => void;
   setViewMode: (viewMode: string | undefined) => void;
@@ -481,6 +482,7 @@ export function useDataGridPreferences<TItem = unknown>({
       columnVisibility: Record<string, boolean>;
       columnOrder: string[];
       columnPinning?: Record<string, DataGridColumnPin>;
+      resetSizing?: boolean;
     }) => {
       setHasStoredOverride(true);
       setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
@@ -491,6 +493,7 @@ export function useDataGridPreferences<TItem = unknown>({
             columnVisibility: draft.columnVisibility,
             columnOrder: draft.columnOrder,
             columnPinning: draft.columnPinning,
+            columnSizing: draft.resetSizing ? {} : prev.columnSizing,
           },
           columns,
           defaults,

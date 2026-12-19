@@ -103,6 +103,7 @@ export interface DataGridToolbarProps<TItem = Record<string, unknown>> {
     columnVisibility: Record<string, boolean>;
     columnOrder: string[];
     columnPinning: Record<string, DataGridColumnPin>;
+    resetSizing?: boolean;
   }) => void;
   sortableColumns: DataGridColumn<TItem>[];
   activeSortColumn?: string;
