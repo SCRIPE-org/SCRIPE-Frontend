@@ -68,14 +68,12 @@ import { EmptyState } from "@core/ui/empty-state";
 import { PageHeader } from "@core/ui/page-header";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
-import { useConfirmedAction } from "@core/hooks/use-confirmed-action";
-import { extractDeleteErrorMessage } from "@core/hooks/use-enhanced-delete";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
-import { isSudoCancelledError } from "@core/store/useSudoStore";
+import { useCrudActions } from "../hooks/useCrudActions";
 import { useSettings } from "@core/providers/settings-provider";
 import { cn, resolveIntlLocale } from "@core/common/utils";
 import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
-import type { BulkAction, CrudAction, CrudViewMode, CustomAction } from "../crud-columns-actions";
+import type { BulkAction, CrudAction, CrudViewMode } from "../crud-columns-actions";
 import type { GenericCrudViewProps } from "./generic-crud-view-props";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { useCallback, useMemo, memo, useEffect, useState, useRef, isValidElement } from "react";
@@ -254,9 +252,16 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   const intlLocale = resolveIntlLocale(language ?? "en");
   const { hasPermission } = usePermissions();
 
-  // Generic confirmation dialog lifecycle (toast ownership stays with each caller/handler)
-  const actionConfirmation = useConfirmedAction();
-  const { operationSuccess, operationError, info: toastInfo } = useEnhancedToast();
+  const feedback = useEnhancedToast();
+  const { operationSuccess, operationError } = feedback;
+  const {
+    actionConfirmation,
+    handleDelete,
+    handleBulkAction,
+    handleCustomAction,
+    handleIndividualAction,
+    handleCreateClick,
+  } = useCrudActions<T>({ viewModel, config, onCreateClick, feedback, t });
 
   const getViewModeLabel = useCallback(
     (mode: CrudViewMode): string => {
@@ -277,163 +282,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     },
     [t],
   );
-
-  // Delete handler with confirmation dialog and delete-specific toast feedback
-  const handleDelete = useCallback(
-    async (item: T) => {
-      const itemDisplayName = config?.getItemDisplayName
-        ? config.getItemDisplayName(item)
-        : (item as any).name || t("common.item");
-      const itemType = config?.itemTypeKey ? t(config.itemTypeKey) : t("common.item");
-      const id = typeof item === "string" ? item : (item as any).id;
-
-      actionConfirmation.requestConfirmation(
-        async () => {
-          if (config?.deleteService) {
-            await config.deleteService(id);
-            await viewModel.refreshItems();
-          } else {
-            throw new Error("Delete service not configured");
-          }
-        },
-        {
-          title: t("common.confirmDelete"),
-          description: t("crud.confirm.deleteItem", { name: itemDisplayName }),
-          variant: "destructive",
-          onSuccess: () => {
-            operationSuccess("Delete", itemDisplayName);
-          },
-          onError: (error) => {
-            if (isSudoCancelledError(error)) {
-              toastInfo?.({
-                title: t("profile.sudo.cancelledTitle"),
-                description: t("profile.sudo.cancelledDescription"),
-              });
-              return;
-            }
-            operationError(
-              "Delete",
-              itemDisplayName,
-              extractDeleteErrorMessage(error, undefined, itemType),
-            );
-          },
-        },
-      );
-    },
-    [actionConfirmation, viewModel, config, t, operationSuccess, operationError, toastInfo],
-  );
-
-  // Generic bulk action handler
-  const handleBulkAction = useCallback(
-    async (action: BulkAction, selectedIds: string[]) => {
-      const execute = async () => {
-        await action.onClick(selectedIds);
-        viewModel.setSelectedItems([]);
-        await viewModel.refreshItems();
-      };
-
-      if (action.requiresConfirmation || action.confirmTitle || action.confirmDescription) {
-        actionConfirmation.requestConfirmation(execute, {
-          title: action.confirmTitle || action.label,
-          description:
-            action.confirmDescription ||
-            t("crud.confirm.bulkAction", {
-              action: action.label.toLowerCase(),
-              count: selectedIds.length,
-            }),
-          variant: action.variant === "destructive" ? "destructive" : "default",
-        });
-      } else {
-        try {
-          await execute();
-        } catch {
-          // Mutation error / Sudo cancellation handled by action caller
-        }
-      }
-    },
-    [actionConfirmation, viewModel, t],
-  );
-
-  // Generic custom action handler
-  const handleCustomAction = useCallback(
-    async (action: CustomAction) => {
-      const execute = async () => {
-        await action.onClick();
-        await viewModel.refreshItems();
-      };
-
-      if (action.confirmTitle || action.confirmDescription) {
-        actionConfirmation.requestConfirmation(execute, {
-          title: action.confirmTitle || action.label,
-          description:
-            action.confirmDescription ||
-            t("crud.confirm.globalAction", { action: action.label.toLowerCase() }),
-          variant: action.variant === "destructive" ? "destructive" : "default",
-        });
-      } else {
-        try {
-          await execute();
-        } catch {
-          // Error / Sudo cancellation handled by action caller
-        }
-      }
-    },
-    [actionConfirmation, viewModel, t],
-  );
-
-  // Generic individual action handler
-  const handleIndividualAction = useCallback(
-    async (action: any, item: any) => {
-      // If action has confirmTitle or confirmDescription, it needs confirmation
-      if (action.confirmTitle || action.confirmDescription) {
-        const itemDisplayName = config?.getItemDisplayName
-          ? config.getItemDisplayName(item)
-          : item.name || item.id;
-        const resolvedDescription =
-          typeof action.confirmDescription === "function"
-            ? action.confirmDescription(item)
-            : action.confirmDescription?.replace(/\{\{?name\}?\}/g, itemDisplayName);
-        actionConfirmation.requestConfirmation(
-          async () => {
-            await action.onClick(item);
-            await viewModel.refreshItems();
-          },
-          {
-            title: action.confirmTitle || action.label,
-            description:
-              resolvedDescription ||
-              t("crud.confirm.itemAction", {
-                action: action.label.toLowerCase(),
-                name: itemDisplayName,
-              }),
-            variant: action.confirmVariant || "default",
-            confirmButtonText: action.confirmButtonText,
-          },
-        );
-      } else {
-        // No confirmation needed, execute and refresh if successful
-        try {
-          await action.onClick(item);
-          await viewModel.refreshItems();
-        } catch {
-          // Error / Sudo cancellation handled by action caller
-        }
-      }
-    },
-    [actionConfirmation, viewModel, config, t],
-  );
-
-  // Handle create button click
-  const handleCreateClick = useCallback(() => {
-    // If a custom create handler is provided (e.g. page navigation), use it exclusively
-    const onCreateHandler = onCreateClick || config?.onCreateClick;
-    if (onCreateHandler) {
-      onCreateHandler();
-      return; // Don't open the modal — the handler owns the flow
-    }
-    // Otherwise open the create modal
-    viewModel.setIsCreateModalOpen(true);
-  }, [onCreateClick, config, viewModel]);
 
   // Use config if provided, otherwise use direct props (backward compatibility)
   const title = (config?.titleKey ? t(config.titleKey) : propTitle) || "";
