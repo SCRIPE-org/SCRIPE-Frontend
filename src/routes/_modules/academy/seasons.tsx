@@ -7,6 +7,14 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { AcademySeasonsView } from "@modules/academy/seasons/src/presentation/views/AcademySeasonsView";
 
 export const Route = createFileRoute("/_modules/academy/seasons")({
+  validateSearch: (search): { seasonId?: string; tab?: "overview" | "settings" } => {
+    const seasonId = Array.isArray(search.seasonId) ? search.seasonId[0] : search.seasonId;
+    const tab = Array.isArray(search.tab) ? search.tab[0] : search.tab;
+    return {
+      seasonId: typeof seasonId === "string" && seasonId ? seasonId : undefined,
+      tab: tab === "settings" || tab === "overview" ? tab : undefined,
+    };
+  },
   component: SeasonsPage,
   head: () =>
     routeHead({

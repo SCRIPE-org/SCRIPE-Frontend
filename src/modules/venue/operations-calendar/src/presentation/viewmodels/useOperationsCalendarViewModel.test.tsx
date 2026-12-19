@@ -4,6 +4,12 @@ import { useRouter } from "@core/routing/navigation";
 import { getVenueContainer } from "@modules/venue/di";
 import { useOperationsCalendarViewModel } from "./useOperationsCalendarViewModel";
 
+const navigate = vi.hoisted(() => vi.fn());
+vi.mock("@tanstack/react-router", async (load) => ({
+  ...(await load<typeof import("@tanstack/react-router")>()),
+  useNavigate: () => navigate,
+}));
+
 let mockSearchParams = new URLSearchParams();
 vi.mock("@core/routing/navigation", () => ({
   useRouter: vi.fn(),
@@ -160,7 +166,7 @@ describe("useOperationsCalendarViewModel", () => {
       facilityId: "facility-1",
       resourceId: "resource-1",
     });
-    const replaceSpy = vi.spyOn(window.history, "replaceState").mockImplementation(() => {});
+    navigate.mockClear();
 
     const container = makeContainer();
     vi.mocked(getVenueContainer).mockReturnValue(container as never);
@@ -173,8 +179,12 @@ describe("useOperationsCalendarViewModel", () => {
 
     act(() => result.current.setDate("2026-10-20"));
     expect(result.current.date).toBe("2026-10-20");
-    expect(replaceSpy).toHaveBeenCalled();
-    replaceSpy.mockRestore();
+    const options = navigate.mock.lastCall?.[0];
+    expect(options).toMatchObject({ replace: true, hash: true, resetScroll: false });
+    expect(options.search({ facilityId: "001", date: "old" })).toEqual({
+      facilityId: "001",
+      date: "2026-10-20",
+    });
   });
 
   it("Maintenance Block Context Preservation: preserves context for closures instead of pushing away", async () => {

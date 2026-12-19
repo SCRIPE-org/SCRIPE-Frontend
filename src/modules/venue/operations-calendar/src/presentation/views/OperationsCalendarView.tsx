@@ -21,7 +21,7 @@ import { BlockTimeModal } from "../components/BlockTimeModal";
 import { FindAvailableSlotsModal } from "../components/FindAvailableSlotsModal";
 import { MaintenanceClosureDrawer } from "../components/MaintenanceClosureDrawer";
 import { CalendarEmptyResourcesState } from "../components/CalendarEmptyResourcesState";
-import { cleanModalActionParams, useCalendarDeepLinks } from "../viewmodels/useCalendarDeepLinks";
+import { useCalendarDeepLinks } from "../viewmodels/useCalendarDeepLinks";
 import { useOperationsCalendarViewModel } from "../viewmodels/useOperationsCalendarViewModel";
 import {
   computeCalendarStatusCounts,
@@ -60,7 +60,7 @@ export const OperationsCalendarView = React.memo(function OperationsCalendarView
   const [blockTimeResource, setBlockTimeResource] = React.useState<CalendarResource | null>(null);
   const [blockTimeInstant, setBlockTimeInstant] = React.useState<string | null>(null);
 
-  useCalendarDeepLinks({
+  const cleanModalActionParams = useCalendarDeepLinks({
     searchParams,
     canCreate,
     allResources: vm.allResources,

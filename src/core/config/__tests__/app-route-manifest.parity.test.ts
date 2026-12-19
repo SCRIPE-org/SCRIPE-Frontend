@@ -135,6 +135,32 @@ describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with TanStack route desti
     history.destroy();
   });
 
+  it("restores season navigation without losing other filters or the fragment", async () => {
+    const history = createMemoryHistory({
+      initialEntries: ["/academy/seasons?seasonId=001&filter=a&filter=b#list"],
+    });
+    const app = createAppRouter(history);
+    await app.load();
+    await app.navigate({
+      from: "/academy/seasons",
+      to: ".",
+      search: (previous) => ({ ...previous, seasonId: "002", tab: "settings" }),
+      hash: true,
+      resetScroll: false,
+    });
+    expect(app.state.location.search).toEqual({
+      seasonId: "002",
+      tab: "settings",
+      filter: ["a", "b"],
+    });
+    expect(history.location.hash).toBe("#list");
+    history.back();
+    await app.load();
+    expect(app.state.location.search).toEqual({ seasonId: "001", filter: ["a", "b"] });
+    expect(app.state.matches.at(-1)?.routeId).toBe("/_modules/academy/seasons");
+    history.destroy();
+  });
+
   it("has zero duplicate route patterns in APP_ROUTE_MANIFEST", () => {
     expect(manifestPatterns.length).toBe(manifestSet.size);
   });
