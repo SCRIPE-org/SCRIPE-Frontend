@@ -5,7 +5,7 @@ import { Database, ChevronRight } from "lucide-react";
 import Link from "@core/routing/link";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card } from "@core/ui/card";
-import type { usePlatformHealthViewModel } from "@modules/monitoring/platform-health/src/presentation/viewmodels/usePlatformHealthViewModel";
+import type { HomeHealth } from "@modules/monitoring/home-health";
 
 interface ServiceHealthRow {
   id: string;
@@ -84,7 +84,7 @@ const DEFAULT_PLATFORM_SERVICES: ServiceHealthRow[] = [
 ];
 
 interface PlatformServiceHealthProps {
-  healthVm?: ReturnType<typeof usePlatformHealthViewModel>;
+  healthVm?: HomeHealth;
 }
 
 export function PlatformServiceHealth({ healthVm }: PlatformServiceHealthProps) {

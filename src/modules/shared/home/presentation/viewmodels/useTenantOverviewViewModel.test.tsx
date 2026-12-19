@@ -9,7 +9,7 @@ import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermission, usePermissions } from "@core/hooks/use-permission";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { saveTenantDisplayPrefs } from "@core/services/module-bridges";
+import { getTenantRepository, saveTenantDisplayPrefs } from "@core/services/module-bridges";
 import { DEFAULT_TENANT_OVERVIEW_LAYOUT } from "../components/tenant-command-center/tenantWidgetRegistry";
 
 vi.mock("./useOverviewViewModel", () => ({
@@ -48,17 +48,14 @@ vi.mock("@core/hooks/use-permission", () => ({
   })),
 }));
 
-vi.mock("@core/services/module-bridges", () => ({
-  saveTenantDisplayPrefs: vi.fn(),
+const tenantRepository = vi.hoisted(() => ({
+  getStats: vi.fn(),
+  getById: vi.fn(),
 }));
 
-vi.mock("@modules/admin/identity/di", () => ({
-  identityContainer: {
-    tenantRepository: {
-      getStats: vi.fn(),
-      getById: vi.fn(),
-    },
-  },
+vi.mock("@core/services/module-bridges", () => ({
+  saveTenantDisplayPrefs: vi.fn(),
+  getTenantRepository: vi.fn(async () => tenantRepository),
 }));
 
 vi.mock("@tanstack/react-query", async (importOriginal) => {
@@ -116,6 +113,22 @@ describe("useTenantOverviewViewModel Customization", () => {
       hasDashboardPermission: true,
       refetchAll: vi.fn(),
     } as any);
+  });
+
+  it("resolves tenant reads only when the scoped queries run", async () => {
+    renderHook(() => useTenantOverviewViewModel());
+    expect(getTenantRepository).not.toHaveBeenCalled();
+    for (const key of ["overview-stats", "overview-details"]) {
+      const query = vi
+        .mocked(useQuery)
+        .mock.calls.find(([options]) => options.queryKey[1] === key)?.[0];
+      expect(query?.queryKey).toEqual(["tenant", key, "tenant-123"]);
+      expect(query?.enabled).toBe(true);
+      const run = query?.queryFn as () => Promise<unknown>;
+      await run();
+    }
+    expect(tenantRepository.getStats).toHaveBeenCalledWith("tenant-123");
+    expect(tenantRepository.getById).toHaveBeenCalledWith("tenant-123");
   });
 
   it("loads the default layout initially when no saved layout exists", () => {

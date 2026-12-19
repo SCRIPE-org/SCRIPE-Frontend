@@ -8,9 +8,8 @@ import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermission, usePermissions } from "@core/hooks/use-permission";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
-import { saveTenantDisplayPrefs } from "@core/services/module-bridges";
+import { getTenantRepository, saveTenantDisplayPrefs } from "@core/services/module-bridges";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
-import { identityContainer } from "@modules/admin/identity/di";
 import { useOverviewViewModel } from "./useOverviewViewModel";
 import { usePresentationMode } from "./usePresentationMode";
 import { buildTenantOverviewLiveData } from "./tenantOverviewMapper";
@@ -36,7 +35,7 @@ export function useTenantOverviewViewModel() {
   // Fetch Tenant Stats from Identity API
   const statsQuery = useQuery({
     queryKey: ["tenant", "overview-stats", tenantId],
-    queryFn: () => identityContainer.tenantRepository.getStats(tenantId!),
+    queryFn: async () => (await getTenantRepository()).getStats(tenantId!),
     enabled: !!tenantId && (hasDashboardPermission || can("tenants.view_details")),
     staleTime: 60 * 1000,
     retry: 1,
@@ -45,7 +44,7 @@ export function useTenantOverviewViewModel() {
   // Fetch Tenant Profile Details
   const detailsQuery = useQuery({
     queryKey: ["tenant", "overview-details", tenantId],
-    queryFn: () => identityContainer.tenantRepository.getById(tenantId!),
+    queryFn: async () => (await getTenantRepository()).getById(tenantId!),
     enabled: !!tenantId && hasTenantViewPermission,
     staleTime: 5 * 60 * 1000,
     retry: 1,

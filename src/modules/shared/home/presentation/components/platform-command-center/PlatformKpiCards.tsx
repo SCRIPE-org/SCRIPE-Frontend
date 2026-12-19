@@ -6,11 +6,11 @@ import { Building2, Users, ShieldAlert, Activity } from "lucide-react";
 import { Card } from "@core/ui/card";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { DashboardSummary } from "@modules/monitoring/dashboard/src/domain/entities/DashboardEntities";
-import type { usePlatformHealthViewModel } from "@modules/monitoring/platform-health/src/presentation/viewmodels/usePlatformHealthViewModel";
+import type { HomeHealth } from "@modules/monitoring/home-health";
 
 interface PlatformKpiCardsProps {
   summary?: DashboardSummary;
-  healthVm?: ReturnType<typeof usePlatformHealthViewModel>;
+  healthVm?: HomeHealth;
   isLoading?: boolean;
   kpis?: {
     totalTenants: number;
