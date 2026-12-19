@@ -15,6 +15,12 @@ import {
   parseShellKind,
   resolveRuntimeShell,
 } from "@core/ui/layout/shared/shell-switch-config";
+import {
+  HUB_MODE_COOKIE_NAME,
+  isHubKillSwitchEnvEnabled,
+  parseHubKind,
+  resolveRuntimeHub,
+} from "@core/ui/layout/shared/hub-switch-config";
 import type {
   ColorTheme,
   DarkBackgroundTheme,
@@ -299,6 +305,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     killSwitchActive: shellKillSwitch,
     preference: cookieShell,
   });
+  const hubKillSwitch = isHubKillSwitchEnvEnabled(process.env.SCRIPE_HUB_KILL_SWITCH);
+  const cookieHub = parseHubKind(cookieStore.get(HUB_MODE_COOKIE_NAME)?.value);
+  const initialSsrHub = resolveRuntimeHub({
+    killSwitchActive: hubKillSwitch,
+    preference: cookieHub,
+  });
 
   return (
     // I18nProvider's mount effect reconciles localStorage overrides if the
@@ -308,6 +320,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       dir={direction}
       data-shell={initialSsrShell}
       data-shell-kill-switch={shellKillSwitch ? "true" : undefined}
+      data-hub={initialSsrHub}
+      data-hub-kill-switch={hubKillSwitch ? "true" : undefined}
       suppressHydrationWarning
     >
       <head>

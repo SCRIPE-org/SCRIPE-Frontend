@@ -721,6 +721,7 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   "/bookings/guest": [],
   "/change-password": [],
   "/hub": [],
+  "/hub/legacy": [],
   "/forgot-password": [],
   "/magic-link": [],
   "/privacy": [],

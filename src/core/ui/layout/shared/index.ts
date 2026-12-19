@@ -66,3 +66,19 @@ export {
   type ShellEntitlementFeatureEntry,
   type ShellKind,
 } from "./shell-switch-config";
+export {
+  DEFAULT_HUB_KIND,
+  HUB_CHANGE_EVENT,
+  HUB_MODE_COOKIE_NAME,
+  HUB_MODE_STORAGE_KEY,
+  clearClientHubPreference,
+  isHubKillSwitchDomActive,
+  isHubKillSwitchEnvEnabled,
+  parseHubKind,
+  readClientHubPreference,
+  resolveRuntimeHub,
+  subscribeHubPreferenceChange,
+  writeClientHubPreference,
+  type HubKind,
+  type ResolveRuntimeHubInput,
+} from "./hub-switch-config";

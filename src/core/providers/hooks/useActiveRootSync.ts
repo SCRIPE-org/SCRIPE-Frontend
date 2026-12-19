@@ -6,6 +6,10 @@ import type { MenuItem } from "@core/navigation/domain/entities/MenuItem";
 import { containsPath, findBestRootMatch } from "@core/navigation/utils/path-matcher";
 import { useNavigation } from "@core/providers/navigation-provider";
 
+function isHubRoutePath(normalizedPath: string): boolean {
+  return normalizedPath === "/hub" || normalizedPath === "/hub/legacy";
+}
+
 export function useActiveRootSync(rootMenuItems: MenuItem[]) {
   const pathname = usePathname();
   const { fetchWorkspaceMenu } = useNavigation();
@@ -40,8 +44,8 @@ export function useActiveRootSync(rootMenuItems: MenuItem[]) {
 
     const normalizedPath = pathname.toLowerCase().replace(/\/+$/, "");
 
-    // ── /hub invariant: explicit no-workspace route (never activate fallback or highlight stale root) ──
-    if (normalizedPath === "/hub") {
+    // ── /hub & /hub/legacy invariant: explicit no-workspace route (never activate fallback or highlight stale root) ──
+    if (isHubRoutePath(normalizedPath)) {
       if (activeWorkspaceKey !== null) {
         setActiveWorkspace(null);
       } else if (state.activeRootItemId !== null) {
@@ -65,7 +69,7 @@ export function useActiveRootSync(rootMenuItems: MenuItem[]) {
       ? normalizeRoutePath(state.landingResolution.route).toLowerCase()
       : "";
     const isHubLanding =
-      normalizedLandingRoute === "/hub" && !state.landingResolution?.workspaceKey;
+      isHubRoutePath(normalizedLandingRoute) && !state.landingResolution?.workspaceKey;
 
     if (isRootOrSystemPage) {
       if (!isHubLanding && !activeWorkspaceKey && workspaceGroups.length > 0) {
@@ -165,7 +169,7 @@ export function useActiveRootSync(rootMenuItems: MenuItem[]) {
   // ── Standard activeRootItem sync from URL ───────────────────────────────────
   useEffect(() => {
     const normalizedPath = pathname.toLowerCase().replace(/\/+$/, "");
-    if (normalizedPath === "/hub") {
+    if (isHubRoutePath(normalizedPath)) {
       if (useNavigationStore.getState().activeRootItemId !== null) {
         useNavigationStore.getState().setActiveRootItem(null);
       }

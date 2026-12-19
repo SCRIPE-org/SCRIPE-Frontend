@@ -122,6 +122,7 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
   // ── Shell Authenticated Routes (NO module prefixes!) ─────────────────────
   { pattern: "/", binding: "shell_authenticated" },
   { pattern: "/hub", binding: "shell_authenticated" },
+  { pattern: "/hub/legacy", binding: "shell_authenticated" },
   { pattern: "/activate-workspace", binding: "shell_authenticated" },
   { pattern: "/change-password", binding: "shell_authenticated" },
   { pattern: "/my-plan", binding: "shell_authenticated", requiresTenantContext: true },
