@@ -42,7 +42,7 @@ export interface CrudCardGridSectionProps<TItem = any> {
  *
  * @template TItem The entity record type.
  */
-export const CrudCardGridSection = memo(function CrudCardGridSection<TItem = any>({
+function CrudCardGridSectionInner<TItem = any>({
   items = [],
   columns = [],
   loading = false,
@@ -156,4 +156,8 @@ export const CrudCardGridSection = memo(function CrudCardGridSection<TItem = any
       )}
     </div>
   );
-});
+}
+
+export const CrudCardGridSection = memo(
+  CrudCardGridSectionInner,
+) as typeof CrudCardGridSectionInner;

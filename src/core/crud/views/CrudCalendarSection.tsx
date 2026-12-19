@@ -193,7 +193,7 @@ function DefaultCalendarItemCard<TItem>({
   );
 }
 
-export const CrudCalendarSection = memo(function CrudCalendarSection<TItem = any>({
+function CrudCalendarSectionInner<TItem = any>({
   items = [],
   columns = [],
   calendarDateField,
@@ -595,4 +595,8 @@ export const CrudCalendarSection = memo(function CrudCalendarSection<TItem = any
       )}
     </div>
   );
-});
+}
+
+export const CrudCalendarSection = memo(
+  CrudCalendarSectionInner,
+) as typeof CrudCalendarSectionInner;

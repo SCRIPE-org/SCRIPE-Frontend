@@ -97,10 +97,9 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { prepareCrudSubmission } from "../prepareCrudSubmission";
 import { useCrudAccess } from "../hooks/useCrudAccess";
-import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
+import { useCrudColumns } from "../hooks/useCrudColumns";
 import {
   useCustomFieldsFormFields,
-  useCustomFieldColumns,
   decodeCustomFieldName,
   getCustomFieldsExtension,
 } from "@core/crud/customFieldsExtension";
@@ -122,8 +121,6 @@ import {
 import {
   TanStackCrudTable,
   buildAuthorizedDataGridExport,
-  createDataGridFieldRestrictionChecker,
-  isDataGridColumnRestricted,
   isPresentationModeMenuAction,
   type DataGridBulkAction,
   type TanStackCrudTableProps,
@@ -256,71 +253,10 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   // The modal copy names ONE record, so it prefers the singular item type a
   // module declares and only falls back to the (usually plural) page title.
   const entity = config?.itemTypeKey ? t(config.itemTypeKey) : title;
-  const allColumns = config?.columns || propColumns || [];
-
-  // Dynamic custom-field table columns. Row ids re-derive every render
-  // from the current page's items — useCustomFieldColumns internally guards
-  // against refetching unless the SET of ids actually changed (pagination,
-  // sort, filter, search), so this plain re-derivation needs no outer
-  // memoization. The hook itself no-ops (and returns no columns) when
-  // entityTypeKey is unset, so every screen without it is unaffected.
-  const customFieldColumnOwnerIds = (viewModel.items || [])
-    .map((item: any) => item?.id)
-    .filter((id: unknown): id is string => typeof id === "string" && id.length > 0);
-  const customFieldColumns = useCustomFieldColumns(
-    config?.entityTypeKey,
-    customFieldColumnOwnerIds,
-  );
-
-  // Field-level security, keyed on the screen's OWN resource — the same resource
-  // that guards the record itself, never Custom Fields' admin resource. Getting
-  // that wrong is not a smaller filter, it is no filter: it was the exact defect
-  // that let custom-field values bypass FLS on the server until Tier 1 fixed it.
-  const isFieldRestricted = useIsFieldRestricted(config?.resource);
-  const explicitRestrictedFields = config?.customTableProps?.restrictedFields;
-  const effectiveIsFieldRestricted = useMemo(
-    () =>
-      createDataGridFieldRestrictionChecker({
-        isResourceFieldRestricted: isFieldRestricted,
-        explicitRestrictedFields,
-      }),
-    [isFieldRestricted, explicitRestrictedFields],
-  );
-
-  // Only real field-level security hides a column now.
-  //
-  // There used to be a second layer here that dropped any column whose value
-  // was null on every row of the CURRENT PAGE. It was a heuristic standing in
-  // for FLS, and it was wrong in three ways: it read `item[col.key]` directly,
-  // so a column whose `render` derives its content from other fields was
-  // dropped even though it displays fine (that is why the Roles list had no
-  // Description column — `Role` exposes descriptionEn/descriptionAr and no
-  // `description` getter); it made columns appear and disappear as the user
-  // paginated; and it had already forced a compatibility shim into the domain
-  // model to work around itself.
-  //
-  // CUSTOM-FIELD COLUMNS ARE FILTERED TOO, on the same restricted set. They used
-  // to be exempt, and the comment here justified it on the grounds that a custom
-  // field's key "has no relationship to" the screen's static field names. That was
-  // wrong on the only point that mattered: `buildCustomFieldColumn` sets
-  // `key: definition.key` — the field's real machine key — which is precisely the
-  // string an admin types into the restricted-field list and precisely what the
-  // server now matches on. So the same filter applies, with no translation needed.
-  //
-  // This is defence in depth, not the control. After Tier 1 the server omits a
-  // restricted custom field from the bulk response entirely, so its column would
-  // usually not be built in the first place. Filtering here means the UI cannot
-  // render a header for a field it will never receive a value for — including
-  // against a stale cache or an older server.
-  const customColumns = customFieldColumns.columns;
-  const columns = useMemo(
-    () => [
-      ...allColumns.filter((col) => !isDataGridColumnRestricted(col, effectiveIsFieldRestricted)),
-      ...customColumns.filter(
-        (col) => !isDataGridColumnRestricted(col, effectiveIsFieldRestricted),
-      ),
-    ],
-    [allColumns, effectiveIsFieldRestricted, customColumns],
+  const { columns, isFieldRestricted, effectiveIsFieldRestricted } = useCrudColumns<T>(
+    config,
+    propColumns,
+    viewModel.items,
   );
 
   // Wrap actions to use the generic individual action handler
@@ -1493,14 +1429,14 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       {(() => {
         const activeViewBody =
           activeViewMode === "CardGrid" ? (
-            <CrudCardGridSection
+            <CrudCardGridSection<T>
               items={viewModel.items || []}
               columns={columns}
               loading={isInitialLoading}
-              renderCardGridItem={config?.renderCardGridItem as any}
+              renderCardGridItem={config?.renderCardGridItem}
               renderRowActionButtons={renderRowActionButtons}
               cardGridClassName={config?.cardGridClassName}
-              getCardClassName={config?.getCardClassName as any}
+              getCardClassName={config?.getCardClassName}
               emptyState={emptyState}
               emptyLabel={t("common.noData")}
             />
@@ -1592,13 +1528,13 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
               })()
             )
           ) : activeViewMode === "Calendar" ? (
-            <CrudCalendarSection
+            <CrudCalendarSection<T>
               items={viewModel.items || []}
               columns={columns}
               loading={isInitialLoading}
               calendarDateField={config?.calendarDateField}
-              calendarGroupFormatter={config?.calendarGroupFormatter as any}
-              renderCalendarItem={config?.renderCalendarItem as any}
+              calendarGroupFormatter={config?.calendarGroupFormatter}
+              renderCalendarItem={config?.renderCalendarItem}
               renderRowActionButtons={renderRowActionButtons}
               emptyState={emptyState}
               emptyLabel={t("common.noData")}
