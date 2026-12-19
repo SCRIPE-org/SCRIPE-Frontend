@@ -3598,6 +3598,10 @@ export const en = {
     },
   },
   recordExperience: {
+    toolbarTrigger: "Record display",
+    conflictWarning:
+      "These display preferences were updated in another session. Please review and try again.",
+    saveFailed: "Could not save record display preferences.",
     modes: {
       inherit: "Inherit personal default",
       adaptive: "Adaptive (Recommended)",

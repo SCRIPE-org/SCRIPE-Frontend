@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-admin/Loading";
+import AnalyticsPending from "@/shell/modules/pending/AnalyticsPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { ReportsView } from "@modules/compliance/reports";
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_modules/compliance/reports/")({
       description:
         "Generate and download compliance reports — GDPR, CCPA, DSR summaries, consent audits, and retention analysis",
     }),
-  pendingComponent: Loading,
+  pendingComponent: AnalyticsPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

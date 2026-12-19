@@ -12,6 +12,7 @@
 import dynamic from "@core/routing/dynamic";
 import { PageBreadcrumbs } from "@core/ui/page-breadcrumbs";
 import { Skeleton } from "@core/ui/skeleton";
+import { DetailPageSkeleton, KpiRowSkeleton } from "@core/ui/skeleton-composites";
 import { ErrorMessage } from "@core/ui/error-message";
 import { Button } from "@core/ui/button";
 import { CurrencyDisplayToggle } from "@core/ui/currency-display-toggle";
@@ -21,12 +22,15 @@ import { useTenantDetailViewModel } from "../viewmodels/useTenantDetailViewModel
 // Lazy-load heavy sub-sections
 const TenantHeader = dynamic(
   () => import("../components/TenantHeader").then((m) => ({ default: m.TenantHeader })),
+  { loading: () => <Skeleton shape="block" className="h-24 w-full rounded-nx-lg" /> },
 );
 const TenantStats = dynamic(
   () => import("../components/TenantStats").then((m) => ({ default: m.TenantStats })),
+  { loading: () => <KpiRowSkeleton count={4} columns={4} /> },
 );
 const TenantTabs = dynamic(
   () => import("../components/TenantTabs").then((m) => ({ default: m.TenantTabs })),
+  { loading: () => <DetailPageSkeleton kpiCount={0} rows={5} showSidePanel={false} /> },
 );
 
 interface TenantDetailPageProps {

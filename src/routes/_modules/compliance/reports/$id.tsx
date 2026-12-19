@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-admin/Loading";
+import DetailRecordPending from "@/shell/modules/pending/DetailRecordPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { ReportDetailView } from "@modules/compliance/reports";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_modules/compliance/reports/$id")({
       title: "Report Details",
       description: "View compliance report details",
     }),
-  pendingComponent: Loading,
+  pendingComponent: DetailRecordPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

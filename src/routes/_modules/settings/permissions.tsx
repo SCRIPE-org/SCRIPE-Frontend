@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-admin/Loading";
+import SettingsPending from "@/shell/modules/pending/SettingsPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { PermissionsView } from "@modules/identity/permissions";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_modules/settings/permissions")({
       title: "Permissions",
       description: "View and manage system-wide permission definitions",
     }),
-  pendingComponent: Loading,
+  pendingComponent: SettingsPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-admin/Loading";
+import DashboardOverviewPending from "@/shell/modules/pending/DashboardOverviewPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { HomeView } from "@modules/home";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_modules/overview")({
       title: "Overview",
       description: "System overview with quick stats, navigation, and recent activity",
     }),
-  pendingComponent: Loading,
+  pendingComponent: DashboardOverviewPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-admin/Loading";
+import AnalyticsPending from "@/shell/modules/pending/AnalyticsPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { PlatformHealthView } from "@modules/monitoring/platform-health";
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_modules/platform-health")({
       description:
         "Real-time CLR runtime telemetry, infrastructure latencies, and registered modules",
     }),
-  pendingComponent: Loading,
+  pendingComponent: AnalyticsPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

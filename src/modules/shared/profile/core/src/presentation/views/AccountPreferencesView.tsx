@@ -32,6 +32,10 @@ import {
   type LogicalToastPosition,
 } from "../sections/preferences/ToastViewportPreferencesSection";
 import { RegionalPreferencesSection } from "../sections/preferences/RegionalPreferencesSection";
+import {
+  DEFAULT_GLOBAL_RECORD_PREFERENCES,
+  RecordDisplayPreferencesPanel,
+} from "@core/record-experience";
 import { StartupPreferencesSection } from "../sections/preferences/StartupPreferencesSection";
 import { WorkspaceStartPagesSection } from "../sections/preferences/WorkspaceStartPagesSection";
 
@@ -102,6 +106,7 @@ export function AccountPreferencesView() {
     preferencesError,
     refetchPreferences,
     preferences,
+    patchRecordDisplayPreferences,
   } = useWorkstationPreferencesViewModel();
 
   const resolvedCatalogContextKey =
@@ -286,6 +291,25 @@ export function AccountPreferencesView() {
         }}
         onResetWorkspaceStartPage={(wsKey, wsLabel) => {
           void resetWorkspaceStartPage(wsKey, wsLabel);
+        }}
+      />
+
+      <RecordDisplayPreferencesPanel
+        scope="global"
+        globalPreferences={preferences?.recordDisplay?.global ?? DEFAULT_GLOBAL_RECORD_PREFERENCES}
+        isImpersonating={isImpersonating}
+        onApplyGlobal={async (next) => {
+          if (isImpersonating) return false;
+          try {
+            await patchRecordDisplayPreferences({
+              globalViewMode: next.viewMode,
+              globalEditMode: next.editMode,
+              rowVersion: preferences?.rowVersion ?? null,
+            });
+            return true;
+          } catch {
+            return false;
+          }
         }}
       />
     </div>

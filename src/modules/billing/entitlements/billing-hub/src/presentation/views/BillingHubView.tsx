@@ -11,33 +11,45 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { PageHeader } from "@core/ui/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
 import dynamic from "@core/routing/dynamic";
+import {
+  CardGridSkeleton,
+  DashboardOverviewSkeleton,
+  DetailPageSkeleton,
+  FormSkeleton,
+  TableSkeleton,
+} from "@core/ui/skeleton-composites";
 
 const BillingDashboardView = dynamic(
   () => import("@modules/entitlements/billing").then((m) => ({ default: m.BillingDashboardView })),
+  { loading: () => <DashboardOverviewSkeleton kpiCount={4} charts={1} /> },
 );
 const SubscriptionsOverviewView = dynamic(
   () =>
     import("@modules/entitlements/subscriptions").then((m) => ({
       default: m.SubscriptionsOverviewView,
     })),
+  { loading: () => <TableSkeleton columns={5} rows={6} /> },
 );
 const ConnectOnboardingView = dynamic(
   () =>
     import("@modules/entitlements/stripe-connect").then((m) => ({
       default: m.ConnectOnboardingView,
     })),
+  { loading: () => <DetailPageSkeleton kpiCount={2} rows={4} showSidePanel={false} /> },
 );
 const TenantPlanComparisonView = dynamic(
   () =>
     import("@modules/entitlements/tenant-plans").then((m) => ({
       default: m.TenantPlanComparisonView,
     })),
+  { loading: () => <CardGridSkeleton count={3} /> },
 );
 const TenantPaymentGatewaysView = dynamic(
   () =>
     import("@modules/entitlements/tenant-gateways").then((m) => ({
       default: m.TenantPaymentGatewaysView,
     })),
+  { loading: () => <FormSkeleton fields={4} columns={1} /> },
 );
 
 import { useSearchParams, useRouter, usePathname } from "@core/routing/navigation";

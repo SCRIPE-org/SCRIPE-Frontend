@@ -9,6 +9,10 @@ import { LoadingRegion, QueryUiStateFrame } from "../loading-region";
 import {
   CalendarSkeleton,
   CardGridSkeleton,
+  ChartCardSkeleton,
+  ComposerFormSkeleton,
+  DashboardOverviewSkeleton,
+  DetailFormSkeleton,
   DetailPageSkeleton,
   FormSkeleton,
   HubSkeleton,
@@ -17,6 +21,7 @@ import {
   ShellBootstrapSkeleton,
   SplitPaneSkeleton,
   TableSkeleton,
+  WidgetListSkeleton,
 } from "../skeleton-composites";
 
 vi.mock("@core/providers/i18n-provider", async () => {
@@ -203,5 +208,32 @@ describe("Canonical Candidate A Skeleton System (SCRIPE-813)", () => {
     expect(cssSource).toContain("animation-name: nxRefreshSweepRtl;");
     expect(cssSource).toContain("@media (prefers-reduced-motion: reduce)");
     expect(cssSource).toContain(':global(html[data-reduced-motion="true"])');
+  });
+
+  it("renders all 5 SCRIPE-821 non-CRUD skeleton composites with aria-hidden and zero fabricated numerals", () => {
+    const { container } = render(
+      <div>
+        <ChartCardSkeleton variant="area" />
+        <ChartCardSkeleton variant="donut" />
+        <WidgetListSkeleton rows={3} />
+        <DashboardOverviewSkeleton kpiCount={4} charts={2} showTabs showRecentWidget />
+        <ComposerFormSkeleton showPreviewPane showSteps fields={4} />
+        <DetailFormSkeleton fields={4} columns={2} showTabs />
+      </div>,
+    );
+
+    expect(screen.getAllByTestId("chart-card-skeleton").length).toBeGreaterThanOrEqual(4);
+    expect(screen.getAllByTestId("widget-list-skeleton").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByTestId("dashboard-overview-skeleton")).toBeInTheDocument();
+    expect(screen.getByTestId("composer-form-skeleton")).toBeInTheDocument();
+    expect(screen.getByTestId("detail-form-skeleton")).toBeInTheDocument();
+    expect(container.textContent?.trim()).toBe("");
+    for (const testId of [
+      "dashboard-overview-skeleton",
+      "composer-form-skeleton",
+      "detail-form-skeleton",
+    ]) {
+      expect(screen.getByTestId(testId)).toHaveAttribute("aria-hidden", "true");
+    }
   });
 });

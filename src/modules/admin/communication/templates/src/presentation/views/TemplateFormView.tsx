@@ -18,7 +18,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
 import { ArrowLeft, Save, Settings, Palette, Braces, Eye, Tag, RotateCcw } from "lucide-react";
 import { LoadingRegion } from "@core/ui/loading-region";
-import { FormSkeleton } from "@core/ui/skeleton-composites";
+import { Skeleton } from "@core/ui/skeleton";
+import { FormSkeleton, WidgetListSkeleton } from "@core/ui/skeleton-composites";
 import { ErrorMessage } from "@core/ui/error-message";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { CustomFieldsSection } from "@core/components/custom-fields";
@@ -28,20 +29,24 @@ import dynamic from "@core/routing/dynamic";
 const RichTextEditor = dynamic(
   () =>
     import("@core/ui/rich-text-editor/RichTextEditor").then((m) => ({ default: m.RichTextEditor })),
+  { loading: () => <Skeleton shape="block" className="h-64 w-full rounded-nx-md" /> },
 );
 const PlaceholderSchemaBuilder = dynamic(
   () =>
     import("../components/PlaceholderSchemaBuilder").then((m) => ({
       default: m.PlaceholderSchemaBuilder,
     })),
+  { loading: () => <WidgetListSkeleton rows={4} showAvatar={false} /> },
 );
 const DesignVariablesPanel = dynamic(
   () =>
     import("../components/DesignVariablesPanel").then((m) => ({ default: m.DesignVariablesPanel })),
+  { loading: () => <FormSkeleton fields={4} columns={1} showActions={false} /> },
 );
 const TemplateLivePreview = dynamic(
   () =>
     import("../components/TemplateLivePreview").then((m) => ({ default: m.TemplateLivePreview })),
+  { loading: () => <Skeleton shape="block" className="h-80 w-full rounded-nx-lg" /> },
 );
 
 /**

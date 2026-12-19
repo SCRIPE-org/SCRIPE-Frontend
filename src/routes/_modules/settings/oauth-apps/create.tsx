@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-admin/Loading";
+import ComposerFormPending from "@/shell/modules/pending/ComposerFormPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { OAuthAppDetailView } from "@modules/identity/oauth-apps";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_modules/settings/oauth-apps/create")({
       title: "Create OAuth Application",
       description: "Register a new third-party OAuth application",
     }),
-  pendingComponent: Loading,
+  pendingComponent: ComposerFormPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

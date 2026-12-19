@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-billing/Loading";
+import ComposerFormPending from "@/shell/modules/pending/ComposerFormPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { TenantPlanWizardView } from "@modules/entitlements/tenant-plans";
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_modules/entitlements/tenant-plans/create
     routeHead({
       title: "Create Tenant Plan",
     }),
-  pendingComponent: Loading,
+  pendingComponent: ComposerFormPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

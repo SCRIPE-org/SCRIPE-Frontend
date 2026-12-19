@@ -138,10 +138,20 @@ import {
   buildAuthorizedDataGridExport,
   createDataGridFieldRestrictionChecker,
   isDataGridColumnRestricted,
+  isPresentationModeMenuAction,
   type DataGridBulkAction,
   type TanStackCrudTableProps,
   type TanStackCrudTablePagination,
 } from "../table";
+import {
+  RecordDisplayPreferencesPanel,
+  RecordExperienceHost,
+  useSyncedRecordDisplayPreferences,
+  type RecordEditMode,
+  type RecordExperienceCapability,
+  type RecordHostIntent,
+  type RecordViewMode,
+} from "@core/record-experience";
 
 export type {
   WorkflowKanbanConfig,
@@ -451,6 +461,20 @@ export interface KanbanColumnConfig<TItem = any> {
  * Main configuration interface for the GenericCrudView
  * @template TItem - The type of items being managed
  */
+/** Opt-in config wiring `GenericCrudView` to `RecordExperienceHost` and scoped Table Preferences. */
+export interface CrudRecordExperienceConfig<TItem = any> {
+  /** Stable explicit registry key (`e.g. "crm.leads"`, `"identity.users"`). */
+  registryKey: string;
+  /** Localized label shown inside the Table Preferences Record display sheet. */
+  registryLabel?: string;
+  /** Optional capability allowlists / defaults override. */
+  capability?: Partial<RecordExperienceCapability>;
+  /** Full-page route navigation callback used when resolved mode is `full_page`. */
+  onNavigateFullPage?: (item: TItem, href: string | null) => void;
+  /** Optional deterministic container width override for responsive testing. */
+  containerWidthOverride?: number;
+}
+
 export interface CrudConfig<TItem = any> {
   /* ========================================
    * PAGE CONFIGURATION
@@ -675,6 +699,8 @@ export interface CrudConfig<TItem = any> {
   };
   /** Enterprise Data Exchange Studio integration (import mapping studio, templates, formula-safe export) */
   dataExchange?: DataExchangeFeatureConfig;
+  /** Opt-in adaptive Record Experience host (`SCRIPE-821` / `V07.1 S05 + Amendment A`). */
+  recordExperience?: CrudRecordExperienceConfig<TItem>;
 
   /* ========================================
    * PERMISSIONS CONFIGURATION
@@ -1486,6 +1512,10 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   );
 
   const [detailDrawerItem, setDetailDrawerItem] = useState<T | null>(null);
+  const recordExperienceConfig = config?.recordExperience;
+  const [recordPrefsOpen, setRecordPrefsOpen] = useState(false);
+  const [recordHostIntent, setRecordHostIntent] = useState<RecordHostIntent>("view");
+  const lastActivatedTriggerRef = useRef<HTMLElement | null>(null);
   const activeDetailDrawerItem = useMemo(() => {
     if (!detailDrawerItem) return null;
     const targetId = (detailDrawerItem as any)?.id;
@@ -1497,6 +1527,54 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   }, [detailDrawerItem, viewModel.items]);
   const closeDetailDrawer = useCallback(() => {
     setDetailDrawerItem(null);
+    setRecordHostIntent("view");
+  }, []);
+
+  const recordExperienceRowHref = props.getRowHref ?? config?.getRowHref;
+  const hasFullPageRecordTarget = Boolean(
+    recordExperienceConfig?.onNavigateFullPage ||
+    recordExperienceRowHref ||
+    recordExperienceConfig?.capability?.getCanonicalHref,
+  );
+  const resolvedRecordCapability = useMemo<RecordExperienceCapability>(() => {
+    const defaultViewModes: RecordViewMode[] = hasFullPageRecordTarget
+      ? ["side_sheet", "split_view", "dialog", "expanded_row", "full_page"]
+      : ["side_sheet", "split_view", "dialog", "expanded_row"];
+    const defaultEditModes: RecordEditMode[] = hasFullPageRecordTarget
+      ? ["side_sheet", "dialog", "full_page"]
+      : ["side_sheet", "dialog"];
+    return {
+      registryKey: recordExperienceConfig?.registryKey ?? config?.resource ?? "generic.crud",
+      allowedViewModes: defaultViewModes,
+      allowedEditModes: defaultEditModes,
+      domainDefaultView: "side_sheet",
+      domainDefaultEdit: "dialog",
+      ...(recordExperienceRowHref
+        ? {
+            getCanonicalHref: (recordId: string) =>
+              recordExperienceRowHref({ id: recordId } as unknown as T) ?? "",
+          }
+        : {}),
+      ...(recordExperienceConfig?.capability ?? {}),
+    };
+  }, [
+    config?.resource,
+    hasFullPageRecordTarget,
+    recordExperienceConfig?.capability,
+    recordExperienceConfig?.registryKey,
+    recordExperienceRowHref,
+  ]);
+  const syncedRecordPrefs = useSyncedRecordDisplayPreferences({
+    capability: resolvedRecordCapability,
+    containerWidth: recordExperienceConfig?.containerWidthOverride ?? 1280,
+    enabled: Boolean(recordExperienceConfig),
+  });
+  const openRecordForView = useCallback((row: T) => {
+    if (typeof document !== "undefined" && document.activeElement instanceof HTMLElement) {
+      lastActivatedTriggerRef.current = document.activeElement;
+    }
+    setRecordHostIntent("view");
+    setDetailDrawerItem(row);
   }, []);
 
   const initialSummaryCollapsed =
@@ -2847,7 +2925,10 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                 ) : undefined;
               const integratedTrailingNode =
                 isIntegratedToolbar &&
-                (showToolbarDataExchange || integratedDensityButton || showToolbarViewSwitcher) ? (
+                (showToolbarDataExchange ||
+                  integratedDensityButton ||
+                  showToolbarViewSwitcher ||
+                  recordExperienceConfig) ? (
                   <>
                     {showToolbarDataExchange && (
                       <DataExchangeToolbarActions
@@ -2859,6 +2940,21 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                         onImportComplete={() => viewModel.refresh()}
                         onOverlayOpenChange={setIsDataExchangeOpen}
                       />
+                    )}
+                    {recordExperienceConfig && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        data-testid="crud-record-display-trigger"
+                        onClick={() => setRecordPrefsOpen(true)}
+                        className="h-8 gap-1.5 text-xs"
+                      >
+                        <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>
+                          {t("recordExperience.toolbarTrigger", { defaultValue: "Record display" })}
+                        </span>
+                      </Button>
                     )}
                     {integratedDensityButton}
                     {showToolbarViewSwitcher && renderViewSwitcher("max-w-full")}
@@ -2975,6 +3071,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
               const hasRowClick = Boolean(
                 isOperationalSplit ||
                 effectiveRenderDetailDrawer ||
+                recordExperienceConfig ||
                 explicitOnRowClick ||
                 customTableOnRowClick,
               );
@@ -2983,7 +3080,9 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                     if (isOperationalSplit) {
                       handleOperationalRowClick(row);
                     }
-                    if (effectiveRenderDetailDrawer) {
+                    if (recordExperienceConfig) {
+                      openRecordForView(row as T);
+                    } else if (effectiveRenderDetailDrawer) {
                       setDetailDrawerItem(row as T);
                     }
                     explicitOnRowClick?.(row as T);
@@ -3014,7 +3113,28 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                   data={viewModel.items}
                   columns={tableColumns}
                   resource={config?.resource}
-                  actions={actions}
+                  actions={
+                    recordExperienceConfig
+                      ? [
+                          ...(actions ?? []).filter(
+                            (action) => !isPresentationModeMenuAction(action),
+                          ),
+                          ...((actions ?? []).some(
+                            (action) => action.label === "View details" || action.isView,
+                          )
+                            ? []
+                            : [
+                                {
+                                  label: t("recordExperience.actions.viewDetails", {
+                                    defaultValue: "View details",
+                                  }),
+                                  onClick: (row: T) => openRecordForView(row),
+                                  show: () => true,
+                                },
+                              ]),
+                        ]
+                      : actions
+                  }
                   loading={isInitialLoading}
                   refreshing={isBackgroundRefreshing}
                   embeddedInLoadingRegion
@@ -3144,6 +3264,107 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
             })()
           );
 
+        const wrappedActiveViewBody = recordExperienceConfig ? (
+          <RecordExperienceHost<T>
+            collection={activeViewBody}
+            activeRecord={activeDetailDrawerItem}
+            activeRecordId={
+              activeDetailDrawerItem ? String((activeDetailDrawerItem as any)?.id ?? "") : null
+            }
+            activeRecordTitle={
+              activeDetailDrawerItem
+                ? ((props.detailDrawerTitle ?? config?.detailDrawerTitle)?.(
+                    activeDetailDrawerItem,
+                  ) ??
+                  config?.getItemDisplayName?.(activeDetailDrawerItem) ??
+                  String(
+                    (activeDetailDrawerItem as any)?.name ??
+                      (activeDetailDrawerItem as any)?.title ??
+                      (activeDetailDrawerItem as any)?.id ??
+                      title,
+                  ))
+                : title
+            }
+            intent={recordHostIntent}
+            capability={resolvedRecordCapability}
+            preferences={syncedRecordPrefs.preferences}
+            containerWidthOverride={recordExperienceConfig.containerWidthOverride}
+            onRequestClose={closeDetailDrawer}
+            onNavigateFullPage={recordExperienceConfig.onNavigateFullPage}
+            returnFocusRef={lastActivatedTriggerRef}
+            renderRecordContent={({ record, intent }) => {
+              const effectiveRenderer = props.renderDetailDrawer ?? config?.renderDetailDrawer;
+              if (intent === "view" && effectiveRenderer) {
+                return effectiveRenderer(record, {
+                  close: closeDetailDrawer,
+                  onEdit: () => setRecordHostIntent("edit"),
+                });
+              }
+              return (
+                <GenericForm
+                  fields={
+                    (intent === "edit"
+                      ? (editFieldsWithCustom ?? createFieldsWithCustom)
+                      : (viewFieldsWithCustom ?? createFieldsWithCustom)) || []
+                  }
+                  initialValues={
+                    config?.editInitialValues
+                      ? config.editInitialValues(record)
+                      : (record as Record<string, any>)
+                  }
+                  onSubmit={async (data) => {
+                    if (intent !== "edit") return;
+                    const recordId = (record as any)?.id;
+                    if (!recordId || typeof viewModel?.updateItem !== "function") return;
+                    if (
+                      config?.entityTypeKey &&
+                      (!customFieldsForEdit.isReady || customFieldsForEdit.error)
+                    ) {
+                      return;
+                    }
+                    const { entityData, customFieldValues } = splitCustomFieldValues(data);
+                    for (const key of Object.keys(entityData)) {
+                      if (
+                        effectiveIsFieldRestricted(key) ||
+                        isFieldRestricted(key) ||
+                        entityData[key] === "***"
+                      ) {
+                        delete entityData[key];
+                      }
+                    }
+                    for (const cfKey of Object.keys(customFieldValues)) {
+                      if (
+                        effectiveIsFieldRestricted(cfKey) ||
+                        isFieldRestricted(cfKey) ||
+                        customFieldValues[cfKey] === "***"
+                      ) {
+                        delete customFieldValues[cfKey];
+                      }
+                    }
+                    await viewModel.updateItem(recordId, entityData);
+                    if (config?.entityTypeKey && Object.keys(customFieldValues).length > 0) {
+                      await getCustomFieldsExtensionOrThrow().saveValues(
+                        config.entityTypeKey,
+                        recordId,
+                        customFieldValues,
+                      );
+                      void customFieldsForEdit.refetch();
+                    }
+                    if (viewModel.confirmUpdateSuccess) {
+                      viewModel.confirmUpdateSuccess();
+                    }
+                    closeDetailDrawer();
+                  }}
+                  onCancel={closeDetailDrawer}
+                  readOnly={intent === "view"}
+                />
+              );
+            }}
+          />
+        ) : (
+          activeViewBody
+        );
+
         if (isBackgroundRefreshing) {
           return (
             <QueryUiStateFrame
@@ -3151,12 +3372,12 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
               skeleton={null}
               refreshingLabel={t("common.refreshing", { defaultValue: "Refreshing..." })}
             >
-              {activeViewBody}
+              {wrappedActiveViewBody}
             </QueryUiStateFrame>
           );
         }
 
-        return activeViewBody;
+        return wrappedActiveViewBody;
       })()}
 
       {/* Custom footer content */}
@@ -3560,6 +3781,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
 
       {/* Right-Side Detail Inspector Drawer (desktop sm:max-w-lg / full-height < md) */}
       {(() => {
+        if (recordExperienceConfig) return null;
         const effectiveRenderDetailDrawer = props.renderDetailDrawer ?? config?.renderDetailDrawer;
         if (!effectiveRenderDetailDrawer) return null;
         const effectiveDetailDrawerTitle = props.detailDrawerTitle ?? config?.detailDrawerTitle;
@@ -3621,6 +3843,23 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
           </CrudDetailDrawer>
         );
       })()}
+
+      {/* Scoped Table Preferences: Record display sheet (`SCRIPE-821` / `Amendment A`) */}
+      {recordExperienceConfig && (
+        <RecordDisplayPreferencesPanel
+          scope="registry"
+          asSheet
+          open={recordPrefsOpen}
+          onOpenChange={setRecordPrefsOpen}
+          registryLabel={recordExperienceConfig.registryLabel ?? title}
+          capability={resolvedRecordCapability}
+          globalPreferences={syncedRecordPrefs.preferences.global}
+          registryOverride={syncedRecordPrefs.registryOverride}
+          onApplyRegistry={syncedRecordPrefs.applyRegistryOverride}
+          onResetOverride={syncedRecordPrefs.resetOverride}
+          isImpersonating={syncedRecordPrefs.isImpersonating}
+        />
+      )}
 
       {/* Professional confirmation dialog for delete and confirmed action operations */}
       <ConfirmationDialog

@@ -25,6 +25,7 @@ import type {
   SovereignNotificationsSlice,
   SovereignPlanSlice,
   SovereignPreferencesSlice,
+  PatchAccountRecordDisplayPreferencesRequest,
   SovereignSecuritySlice,
   SovereignSessionsSlice,
 } from "../../domain/entities/SovereignAccountEntities";
@@ -170,6 +171,16 @@ export class SovereignAccountRepository implements ISovereignAccountRepository {
   ): Promise<SovereignPreferencesSlice> {
     await this.api.put(PROFILE_ENDPOINTS.ACCOUNT.PREFERENCES, buildPreferencesUpdatePayload(data));
     return this.getPreferences();
+  }
+
+  async patchRecordDisplayPreferences(
+    payload: PatchAccountRecordDisplayPreferencesRequest,
+  ): Promise<SovereignPreferencesSlice> {
+    const res = await this.api.patch<unknown>(
+      PROFILE_ENDPOINTS.ACCOUNT.RECORD_DISPLAY_PREFERENCES,
+      payload,
+    );
+    return res && typeof res === "object" ? mapPreferencesSlice(res) : this.getPreferences();
   }
 
   async getNotifications(): Promise<SovereignNotificationsSlice> {

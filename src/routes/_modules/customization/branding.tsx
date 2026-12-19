@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-admin/Loading";
+import SettingsPending from "@/shell/modules/pending/SettingsPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { TenantSettingsView } from "@modules/customization/tenant-settings";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_modules/customization/branding")({
       title: "Branding Settings",
       description: "Configure tenant branding, logos, colors, and display settings",
     }),
-  pendingComponent: Loading,
+  pendingComponent: SettingsPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

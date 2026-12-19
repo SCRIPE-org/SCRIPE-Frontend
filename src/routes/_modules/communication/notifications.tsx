@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-admin/Loading";
+import ComposerFormPending from "@/shell/modules/pending/ComposerFormPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { NotificationSenderView } from "@modules/communication/send";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_modules/communication/notifications")({
       title: "Notification Sender",
       description: "Send push notifications to admins, roles, or tenants",
     }),
-  pendingComponent: Loading,
+  pendingComponent: ComposerFormPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

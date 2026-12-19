@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-venue/Loading";
+import SettingsPending from "@/shell/modules/pending/SettingsPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { Suspense } from "react";
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_modules/_workspace-venue/venue/settings"
       description:
         "Configure branch details, booking preferences, team collaboration, and advanced options.",
     }),
-  pendingComponent: Loading,
+  pendingComponent: SettingsPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

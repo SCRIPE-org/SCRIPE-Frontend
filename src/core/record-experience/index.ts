@@ -6,3 +6,4 @@ export * from "./RecordExperienceHost";
 export * from "./useFormLifecycleGuard";
 export * from "./ComposableRecordDetail";
 export * from "./RecordDisplayPreferencesPanel";
+export * from "./useSyncedRecordDisplayPreferences";

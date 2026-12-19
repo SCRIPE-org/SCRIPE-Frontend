@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-billing/Loading";
+import DashboardOverviewPending from "@/shell/modules/pending/DashboardOverviewPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { BillingHubView } from "@modules/entitlements/billing-hub";
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_modules/entitlements/billing-hub")({
       title: "Billing & Plans Hub",
       description: "Manage revenue dashboard, subscriptions, stripe connect, plans, and gateways.",
     }),
-  pendingComponent: Loading,
+  pendingComponent: DashboardOverviewPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

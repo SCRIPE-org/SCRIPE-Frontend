@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-admin/Loading";
+import ComposerFormPending from "@/shell/modules/pending/ComposerFormPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { MenuCustomizeView } from "@modules/customization/menus/src/presentation/views/MenuCustomizeView";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_modules/customization/menus/customize")(
       title: "Customize Menus",
       description: "Drag-and-drop menu customization with role-based visibility",
     }),
-  pendingComponent: Loading,
+  pendingComponent: ComposerFormPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

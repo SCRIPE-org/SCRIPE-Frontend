@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-billing/Loading";
+import DetailRecordPending from "@/shell/modules/pending/DetailRecordPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { EditionOverviewView } from "@modules/entitlements/editions";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_modules/entitlements/editions/$id/overvi
       title: "Edition Overview",
       description: "View the complete configuration of this subscription edition",
     }),
-  pendingComponent: Loading,
+  pendingComponent: DetailRecordPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

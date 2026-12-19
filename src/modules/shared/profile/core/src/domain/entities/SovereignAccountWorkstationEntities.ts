@@ -4,6 +4,23 @@
  * Domain models for /account/preferences, /account/notifications, /account/plan, and /account/integrations.
  */
 
+import type { RecordDisplayPreferencesState } from "@core/record-experience";
+
+/**
+ * Strict PATCH payload for `/api/v1/account/preferences/record-display`
+ * (`JsonUnmappedMemberHandling.Disallow` on backend — send ONLY mapped keys).
+ */
+export interface PatchAccountRecordDisplayPreferencesRequest {
+  globalViewMode?: string | null;
+  globalEditMode?: string | null;
+  resetGlobal?: boolean;
+  registryKey?: string | null;
+  registryViewMode?: string | null;
+  registryEditMode?: string | null;
+  resetRegistryOverride?: boolean;
+  rowVersion?: string | null;
+}
+
 /** Persisted workstation appearance, layout, localization, and hotkey preferences slice. */
 export interface SovereignPreferencesSlice {
   themeMode: string;
@@ -31,6 +48,7 @@ export interface SovereignPreferencesSlice {
   enforcingRoleName?: string | null;
   startupTargetFallbackActive?: boolean;
   startupTargetFallbackReason?: string | null;
+  recordDisplay?: RecordDisplayPreferencesState | null;
 }
 
 /** Per-category notification channel delivery preference rule. */

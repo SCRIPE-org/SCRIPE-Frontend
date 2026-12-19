@@ -4,6 +4,7 @@
  * Pure DTO-to-entity mapping helpers for workstation preferences, notifications,
  * edition entitlements & quotas, and SSO/PAT integrations.
  */
+import { sanitizeRecordDisplayPreferences } from "@core/record-experience";
 import type {
   NotificationCategoryRuleItem,
   SovereignNotificationsSlice,
@@ -56,6 +57,7 @@ export function mapPreferencesSlice(raw: any): SovereignPreferencesSlice {
     enforcingRoleName: raw.enforcingRoleName ?? null,
     startupTargetFallbackActive: Boolean(raw.startupTargetFallbackActive),
     startupTargetFallbackReason: raw.startupTargetFallbackReason ?? null,
+    recordDisplay: raw.recordDisplay ? sanitizeRecordDisplayPreferences(raw.recordDisplay) : null,
   };
 }
 

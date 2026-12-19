@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-venue/Loading";
+import DashboardOverviewPending from "@/shell/modules/pending/DashboardOverviewPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_modules/_workspace-venue/venue/")({
       description:
         "Operational overview, KPI health metrics, and fast navigation for venue management.",
     }),
-  pendingComponent: Loading,
+  pendingComponent: DashboardOverviewPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

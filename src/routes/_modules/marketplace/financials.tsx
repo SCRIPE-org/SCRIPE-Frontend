@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-marketplace/Loading";
+import DashboardOverviewPending from "@/shell/modules/pending/DashboardOverviewPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { FinancialsView } from "@modules/marketplace";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_modules/marketplace/financials")({
       title: "Financials | Marketplace",
       description: "Track app purchases and process developer payouts.",
     }),
-  pendingComponent: Loading,
+  pendingComponent: DashboardOverviewPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });
