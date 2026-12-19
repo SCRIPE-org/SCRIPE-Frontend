@@ -2,6 +2,29 @@
 
 **19 December 2026 · Production build · Windows loopback**
 
+## Build follow-up after the migration
+
+The earlier migration tables below are historical. This follow-up uses the production Node host built from `f42092963` with local public URLs. Fresh 390 × 844 Chrome contexts requested the same JavaScript in English and Arabic. We counted unique same-origin JS requests through 700 ms after the first visible login input, then gzipped each file individually.
+
+| Measurement | Earlier audit | Follow-up |
+| --- | ---: | ---: |
+| Login JS requests | 55 | 80 |
+| Login JS raw bytes | 2,335,622 | 2,343,828 |
+| Login JS gzip bytes | 665,750 | 674,153 |
+| All JS files including the layout worker | 838 | 885 |
+| All JS raw bytes | 18,140,723 | 18,438,789 |
+| All JS gzip bytes | 4,965,355 | 5,065,982 |
+
+Login still transfers 70.0% less compressed JS than the archived Next.js measurement. It costs 25 extra requests and 8,403 more gzip bytes against the prior Vite audit. Measure a throttled mobile waterfall before claiming faster startup. The full application grew 100,627 gzip bytes.
+
+The supplied build log showed six chunks over 500 kB. The largest regular chunk now measures 451,993 bytes. The workflow chunk went from 1,955.96 to 312.92 kB and the customizer from 926 to 392.56 kB. ELK still costs 1,634.90 kB as a separate worker fetched for layout. Chrome verified opposite node order for left-to-right and right-to-left layouts.
+
+The supplied client and host builds took 34.55 s and 17.19 s. The final local repeat took 21.20 s and 56 ms. Compression now runs during the client build. One earlier repeat reported plugin timing dominated by output-directory preparation. Cache and machine load vary. No warning thresholds changed.
+
+Type checking, relay tests, 63 focused tests, 235 manifest entries and EN/AR login journeys passed. Both Brotli and gzip outputs for 375 assets matched their original bytes. Signed-in CRM persistence, payments and remote deployment still need separate verification.
+
+## Original migration benchmark
+
 A fresh login requests **665,750 bytes of gzipped JavaScript**. That is 70.4% less than the recorded Next.js login and 70.3% less than the native TanStack baseline. Across all routes, including code deferred until later visits, the reduction against Next.js is 13.2%.
 
 ## What a visitor loads
