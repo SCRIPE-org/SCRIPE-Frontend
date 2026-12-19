@@ -8,6 +8,7 @@ import { usePathname } from "@core/routing/navigation";
 import dynamic from "@core/routing/dynamic";
 import { isFrameablePreviewPath } from "@core/config/security-headers";
 import { IsolatedPreviewProvider } from "@core/providers/isolated-preview-context";
+import { PreviewThemeProvider } from "./theme-surface";
 import { ThemeProvider } from "@core/providers/theme-provider";
 import { I18nProvider, type Language } from "@core/providers/i18n-provider";
 import { ServiceProvider } from "@core/providers/service-provider";
@@ -142,7 +143,7 @@ export function AppProvider({
   if (isIsolatedPreview) {
     return (
       <IsolatedPreviewProvider>
-        <ThemeProvider nonce={nonce}>
+        <PreviewThemeProvider nonce={nonce}>
           <TooltipProvider>
             <Suspense fallback={null}>
               <PreviewLocales initialLanguage={initialLanguage} isolatedPreview>
@@ -150,7 +151,7 @@ export function AppProvider({
               </PreviewLocales>
             </Suspense>
           </TooltipProvider>
-        </ThemeProvider>
+        </PreviewThemeProvider>
       </IsolatedPreviewProvider>
     );
   }

@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
+import { PreviewThemeProvider } from "../theme-surface";
 import { ThemeProvider, useTheme } from "../theme-provider";
 
 afterEach(() => {
@@ -47,4 +48,15 @@ it("follows system changes only in system mode and survives blocked storage", ()
     media.dispatchEvent(new Event("change"));
   });
   expect(result.current.resolvedTheme).toBe("light");
+});
+
+it("keeps sandboxed preview overrides in memory", () => {
+  const { result } = renderHook(useTheme, { wrapper: PreviewThemeProvider });
+  act(() => result.current.setTheme("dark"));
+  act(() => {
+    window.dispatchEvent(new StorageEvent("storage", { key: "theme", newValue: "light" }));
+  });
+  expect(result.current.theme).toBe("dark");
+  expect(localStorage.getItem).not.toHaveBeenCalled();
+  expect(localStorage.setItem).not.toHaveBeenCalled();
 });
