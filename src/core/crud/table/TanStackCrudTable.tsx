@@ -1947,6 +1947,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
             orderedColumns={orderedColumns}
             defaultColumns={authorizedColumns}
             effectiveVisibility={effectiveVisibility}
+            persistedVisibility={preferences.columnVisibility}
             effectivePinning={preferences.columnPinning}
             columnsPanelDraftMode={columnsPanelDraftMode}
             onApplyColumnDraft={handleApplyColumnDraft}

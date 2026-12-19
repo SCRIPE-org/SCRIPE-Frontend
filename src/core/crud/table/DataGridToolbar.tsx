@@ -97,6 +97,8 @@ export interface DataGridToolbarProps<TItem = Record<string, unknown>> {
   /** Unordered configured authorized columns used for draft-mode Reset defaults. */
   defaultColumns?: DataGridColumn<TItem>[];
   effectiveVisibility: Record<string, boolean>;
+  /** Persisted user/configured column visibility excluding responsive auto-hiding (seeds draftMode). */
+  persistedVisibility?: Record<string, boolean>;
   effectivePinning?: Record<string, DataGridColumnPin>;
   columnsPanelDraftMode?: boolean;
   onApplyColumnDraft?: (draft: {
@@ -181,6 +183,7 @@ export function DataGridToolbar<TItem>({
   orderedColumns,
   defaultColumns,
   effectiveVisibility,
+  persistedVisibility,
   effectivePinning,
   columnsPanelDraftMode = false,
   onApplyColumnDraft,
@@ -1164,6 +1167,7 @@ export function DataGridToolbar<TItem>({
                       columns={orderedColumns}
                       defaultColumns={defaultColumns}
                       effectiveVisibility={effectiveVisibility}
+                      persistedVisibility={persistedVisibility}
                       effectivePinning={effectivePinning}
                       onToggleColumnVisibility={onToggleColumnVisibility}
                       onReorderColumns={onReorderColumns}
@@ -1494,6 +1498,7 @@ export function DataGridToolbar<TItem>({
                 columns={orderedColumns}
                 defaultColumns={defaultColumns}
                 effectiveVisibility={effectiveVisibility}
+                persistedVisibility={persistedVisibility}
                 effectivePinning={effectivePinning}
                 onToggleColumnVisibility={onToggleColumnVisibility}
                 onReorderColumns={onReorderColumns}

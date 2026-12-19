@@ -25,8 +25,10 @@ export interface DataGridColumnsPanelProps<TItem = unknown> {
   columns: DataGridColumn<TItem>[];
   /** Unordered configured authorized columns used to compute draft-mode defaults on Reset */
   defaultColumns?: DataGridColumn<TItem>[];
-  /** Effective per-column visibility for the current layout */
+  /** Effective per-column visibility for the current layout (includes responsive auto-hiding) */
   effectiveVisibility: Record<string, boolean>;
+  /** Persisted user/configured column visibility without temporary responsive auto-hiding (used to seed draftMode) */
+  persistedVisibility?: Record<string, boolean>;
   /** Effective logical pin state per column (`"left" | "right" | "none"`) */
   effectivePinning?: Record<string, DataGridColumnPin>;
   /** Toggle visibility of an unlocked column */
@@ -81,6 +83,7 @@ export function DataGridColumnsPanel<TItem>({
   columns,
   defaultColumns,
   effectiveVisibility,
+  persistedVisibility,
   effectivePinning,
   onToggleColumnVisibility,
   onReorderColumns,
@@ -105,8 +108,12 @@ export function DataGridColumnsPanel<TItem>({
     return map;
   }, [columns, effectivePinning]);
 
+  const initialDraftVisibility = useMemo(
+    () => ({ ...(persistedVisibility ?? effectiveVisibility) }),
+    [effectiveVisibility, persistedVisibility],
+  );
   const [draftVisibility, setDraftVisibility] = useState<Record<string, boolean>>(() => ({
-    ...effectiveVisibility,
+    ...initialDraftVisibility,
   }));
   const [draftOrder, setDraftOrder] = useState<string[]>(() => columns.map((c) => c.key));
   const [draftPinning, setDraftPinning] = useState<Record<string, DataGridColumnPin>>(() => ({
@@ -451,7 +458,7 @@ export function DataGridColumnsPanel<TItem>({
               size="sm"
               data-testid="datagrid-columns-cancel"
               onClick={() => {
-                setDraftVisibility({ ...effectiveVisibility });
+                setDraftVisibility({ ...initialDraftVisibility });
                 setDraftOrder(columns.map((c) => c.key));
                 setDraftPinning({ ...initialPinMap });
                 setDraftResetSizing(false);

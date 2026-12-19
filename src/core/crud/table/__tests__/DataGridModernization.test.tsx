@@ -7,6 +7,7 @@ import { PermissionProvider } from "@core/providers/permission-provider";
 import { useAppStore } from "@core/store/useAppStore";
 import { encodeCustomFieldName } from "../../customFieldsExtension";
 import { GenericCrudView } from "../../components/generic-crud-view";
+import { DataGridColumnsPanel } from "../DataGridColumnsPanel";
 import { TanStackCrudTable } from "../TanStackCrudTable";
 import type {
   DataGridBulkSelectionTarget,
@@ -882,5 +883,32 @@ describe("SCRIPE-819 V06.1 S04 DataGrid Modernization, Adaptive Toolbar & FLS Gu
     );
     expect(screen.getByRole("button", { name: "Legacy (50)" })).toBeDisabled();
     expect(legacyBulkSpy).not.toHaveBeenCalled();
+  });
+
+  it("seeds draftMode visibility from persistedVisibility instead of responsive auto-hidden overrides", () => {
+    const onApplyDraft = vi.fn();
+    render(
+      <I18nProvider initialLanguage="en">
+        <DataGridColumnsPanel
+          columns={REGISTRY_COLUMNS.slice(0, 3)}
+          effectiveVisibility={{ name: true, department: true, status: false }}
+          persistedVisibility={{ name: true, department: true, status: true }}
+          onToggleColumnVisibility={vi.fn()}
+          onReorderColumns={vi.fn()}
+          onResetColumns={vi.fn()}
+          draftMode
+          onApplyDraft={onApplyDraft}
+        />
+      </I18nProvider>,
+    );
+
+    expect(screen.getByRole("checkbox", { name: "Status" })).toBeChecked();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Department" }));
+    fireEvent.click(screen.getByTestId("datagrid-columns-apply"));
+    expect(onApplyDraft).toHaveBeenCalledWith({
+      columnVisibility: { name: true, department: false, status: true },
+      columnOrder: ["name", "department", "status"],
+      columnPinning: { name: "none", department: "none", status: "none" },
+    });
   });
 });
