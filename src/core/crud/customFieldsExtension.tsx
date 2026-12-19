@@ -9,7 +9,7 @@
  * This typed extension point keeps that specific, higher-risk boundary clean
  * rather than adding another ad-hoc case: core defines the contract; the
  * CustomFields module implements it and self-registers via one side-effect
- * import wired into src/app/layout.tsx (see the CustomFields module's
+ * import wired into src/shell/workspace-bootstrap.ts (see the CustomFields module's
  * bootstrap.ts, Task 3) — the single composition root, not core and not a
  * peer module.
  */

@@ -53,7 +53,7 @@ const {
 });
 
 // Mock dependencies
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({
     replace: mockRouterReplace,
     push: vi.fn(),
@@ -214,7 +214,7 @@ describe("useLoginViewModel", () => {
     });
 
     // Router replace is called inside setTimeout -> routes through "/" so
-    // app/(modules)/page.tsx performs single-pass bootstrap and Tier 1–5 landing resolution.
+    // shell/modules/HomePage.tsx performs single-pass bootstrap and Tier 1–5 landing resolution.
     await new Promise((r) => setTimeout(r, 150));
     expect(mockRouterReplace).toHaveBeenCalledWith("/");
   });

@@ -45,6 +45,7 @@ import { LoadingRegion } from "@core/ui/loading-region";
 import { Skeleton } from "@core/ui/skeleton";
 import { cn, resolveIntlLocale } from "@core/common/utils";
 import { useNotificationViewModel } from "./useNotificationViewModel";
+import { useRouter } from "@core/routing/navigation";
 import { resolveSafeActionHref } from "@core/ui/sileo-toast/sileo-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { NotificationItem } from "@core/notification/entities/NotificationItem";
@@ -127,6 +128,7 @@ interface NotificationDayGroup {
  * Positioning is viewport-aware: opens upward if there's insufficient space below.
  */
 export function NotificationBell({ iconClassName = "h-5 w-5", className }: NotificationBellProps) {
+  const router = useRouter();
   const vm = useNotificationViewModel();
   const { t, language, direction } = useI18n();
   const isRTL = direction === "rtl";
@@ -356,7 +358,7 @@ export function NotificationBell({ iconClassName = "h-5 w-5", className }: Notif
                         type="button"
                         onClick={() => {
                           if (!n.isRead) vm.markAsRead(n.id);
-                          if (safeActionHref) window.location.href = safeActionHref;
+                          if (safeActionHref) router.push(safeActionHref);
                           vm.close();
                         }}
                         className={cn(

@@ -37,13 +37,13 @@ vi.mock("@core/components/tenant-context", () => ({
   ),
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   usePathname: () => "/account/security",
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
 }));
 
-vi.mock("next/link", () => ({
+vi.mock("@core/routing/link", () => ({
   default: ({
     href,
     children,

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@core/routing/image";
 import { Button } from "@core/ui/button";
 import type { CalendarResource } from "../../../domain/entities/OperationsCalendar";
 

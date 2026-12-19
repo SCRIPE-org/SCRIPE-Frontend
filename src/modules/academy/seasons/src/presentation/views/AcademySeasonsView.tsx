@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback, type FormEvent } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { getRouteApi } from "@tanstack/react-router";
 import {
   CalendarRange,
   Plus,
@@ -95,16 +95,15 @@ export function validateCreateSeason(
   return errors;
 }
 
+const seasonsRoute = getRouteApi("/_modules/academy/seasons");
+
 export function AcademySeasonsView() {
   useModuleLocales(() => import("../../../locales"), "academy.seasons");
   const { t, language, direction } = useI18n();
   const lang = language === "ar" ? "ar" : "en";
   const isRtl = direction === "rtl";
-  const router = useRouter();
-  const searchParams = useSearchParams();
-
-  const urlSeasonId = searchParams?.get("seasonId") ?? null;
-  const urlTab = searchParams?.get("tab");
+  const navigate = seasonsRoute.useNavigate();
+  const { seasonId: urlSeasonId, tab: activeTab = "overview" } = seasonsRoute.useSearch();
 
   const vm = useAcademySeasonsViewModel(undefined, urlSeasonId);
   const {
@@ -121,9 +120,9 @@ export function AcademySeasonsView() {
     refreshAll: vm.refresh,
   };
 
-  const [activeTab, setActiveTab] = useState<"overview" | "settings">(
-    urlTab === "settings" ? "settings" : "overview",
-  );
+  useEffect(() => {
+    selectSeason(urlSeasonId ?? null);
+  }, [selectSeason, urlSeasonId]);
 
   // Settings inline form states
   const [editNameEn, setEditNameEn] = useState("");
@@ -148,14 +147,11 @@ export function AcademySeasonsView() {
     if (!state.isCreateOpen) setCreateErrors({});
   }, [state.isCreateOpen]);
 
-  const selectedSeason = useMemo(() => {
-    if (!state.seasons.length) return null;
-    if (state.selectedSeasonId) {
-      const found = state.seasons.find((s) => s.id === state.selectedSeasonId);
-      if (found) return found;
-    }
-    return state.seasons.find((s) => s.status === "Active") || state.seasons[0];
-  }, [state.seasons, state.selectedSeasonId]);
+  const selectedSeason =
+    state.seasons.find((season) => season.id === state.selectedSeasonId) ??
+    state.seasons.find((season) => season.status === "Active") ??
+    state.seasons[0] ??
+    null;
 
   useEffect(() => {
     if (selectedSeason) {
@@ -167,59 +163,31 @@ export function AcademySeasonsView() {
     }
   }, [selectedSeason]);
 
-  const handleSelectSeason = (seasonId: string) => {
-    selectSeason(seasonId);
-    if (typeof window !== "undefined") {
-      const currentUrl = new URL(window.location.href);
-      currentUrl.searchParams.set("seasonId", seasonId);
-      currentUrl.searchParams.set("tab", activeTab);
-      window.history.pushState(null, "", currentUrl.toString());
-    }
-  };
+  const navigateSeason = (seasonId: string, tab: "overview" | "settings") =>
+    void navigate({
+      to: ".",
+      search: (previous) => ({ ...previous, seasonId, tab }),
+      hash: true,
+      resetScroll: false,
+    });
+
+  const handleSelectSeason = (seasonId: string) => navigateSeason(seasonId, activeTab);
 
   const handleTabChange = (
     tab: "overview" | "offerings" | "groups" | "enrollment" | "settings",
   ) => {
     if (!selectedSeason) return;
-    const encodedId = encodeURIComponent(selectedSeason.id);
-
-    if (tab === "offerings") {
-      router.push(`/academy/offerings?seasonId=${encodedId}`);
+    if (tab === "overview" || tab === "settings") {
+      navigateSeason(selectedSeason.id, tab);
       return;
     }
-    if (tab === "groups") {
-      router.push(`/academy/groups?seasonId=${encodedId}`);
-      return;
-    }
-    if (tab === "enrollment") {
-      router.push(`/academy/enrollments?seasonId=${encodedId}`);
-      return;
-    }
-
-    setActiveTab(tab);
-    if (typeof window !== "undefined") {
-      const currentUrl = new URL(window.location.href);
-      currentUrl.searchParams.set("seasonId", selectedSeason.id);
-      currentUrl.searchParams.set("tab", tab);
-      window.history.pushState(null, "", currentUrl.toString());
-    }
+    const destinations = {
+      offerings: "/academy/offerings",
+      groups: "/academy/groups",
+      enrollment: "/academy/enrollments",
+    } as const;
+    void navigate({ to: destinations[tab], search: { seasonId: selectedSeason.id } });
   };
-
-  useEffect(() => {
-    const handlePopState = () => {
-      const params = new URLSearchParams(window.location.search);
-      const sId = params.get("seasonId");
-      const tab = params.get("tab");
-      if (sId && state.seasons.some((s) => s.id === sId)) {
-        selectSeason(sId);
-      }
-      if (tab === "overview" || tab === "settings") {
-        setActiveTab(tab);
-      }
-    };
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, [selectSeason, state.seasons]);
 
   const seasonMetrics = useMemo(() => {
     if (!selectedSeason) {
@@ -769,7 +737,7 @@ export function AcademySeasonsView() {
                     type="button"
                     variant="outline"
                     onClick={() =>
-                      router.push(`/academy/offerings?seasonId=${encodeURIComponent(target.id)}`)
+                      void navigate({ to: "/academy/offerings", search: { seasonId: target.id } })
                     }
                     className="flex h-auto flex-col items-start justify-between gap-2 p-3 text-start"
                   >
@@ -792,7 +760,7 @@ export function AcademySeasonsView() {
                     type="button"
                     variant="outline"
                     onClick={() =>
-                      router.push(`/academy/groups?seasonId=${encodeURIComponent(target.id)}`)
+                      void navigate({ to: "/academy/groups", search: { seasonId: target.id } })
                     }
                     className="flex h-auto flex-col items-start justify-between gap-2 p-3 text-start"
                   >
@@ -815,7 +783,7 @@ export function AcademySeasonsView() {
                     type="button"
                     variant="outline"
                     onClick={() =>
-                      router.push(`/academy/enrollments?seasonId=${encodeURIComponent(target.id)}`)
+                      void navigate({ to: "/academy/enrollments", search: { seasonId: target.id } })
                     }
                     className="flex h-auto flex-col items-start justify-between gap-2 p-3 text-start"
                   >

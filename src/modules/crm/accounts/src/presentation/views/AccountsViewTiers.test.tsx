@@ -93,7 +93,7 @@ vi.mock("@core/hooks/use-module-locales", () => ({
   useModuleLocales: vi.fn(),
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({
     push: vi.fn(),
     replace: vi.fn(),

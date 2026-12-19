@@ -1,13 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@core/routing/navigation";
 import { usePermission } from "@core/hooks/use-permission";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useAppStore } from "@core/store/useAppStore";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
 import { VenueNav } from "./VenueNav";
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   usePathname: vi.fn(),
 }));
 

@@ -317,7 +317,7 @@ describe("ShellSwitchHost — SCRIPE-822 Protected Nexus Isolation & 4-Tier Runt
   });
 
   it("keeps adaptive-shell.css strictly scoped with valid focus token and src/modules free of nexus imports", () => {
-    const cssPath = path.resolve(process.cwd(), "src/app/adaptive-shell.css");
+    const cssPath = path.resolve(process.cwd(), "src/shell/adaptive-shell.css");
     const cssRaw = fs.readFileSync(cssPath, "utf-8").replace(/\/\*[\s\S]*?\*\//g, "");
     const selectorHeaders = Array.from(cssRaw.matchAll(/([^{}]+)\{/g)).map((m) => m[1].trim());
     expect(selectorHeaders.length).toBeGreaterThan(0);

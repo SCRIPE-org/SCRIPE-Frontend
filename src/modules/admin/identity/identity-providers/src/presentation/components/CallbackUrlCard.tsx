@@ -2,7 +2,7 @@
  * Callback URL Card
  *
  * Displays canonical central OIDC/OAuth2 redirect URIs and SAML ACS URLs derived from
- * `NEXT_PUBLIC_API_URL` (defaulting to `https://api.scripe.org/api` whenever unset or relative),
+ * `VITE_API_URL` (defaulting to `https://api.scripe.org/api` whenever unset or relative),
  * and shows a clear informative note for SAML during Create mode before a provider ID exists.
  */
 "use client";
@@ -25,7 +25,7 @@ interface Props {
 const CANONICAL_CENTRAL_API_URL = "https://api.scripe.org/api";
 
 function resolveApiOrigin(): string {
-  const configured = (process.env.NEXT_PUBLIC_API_URL || "").trim().replace(/\/+$/, "");
+  const configured = (process.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
   if (/^https?:\/\//i.test(configured)) {
     return configured;
   }

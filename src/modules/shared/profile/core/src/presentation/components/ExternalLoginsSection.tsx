@@ -2,7 +2,7 @@
 
 import { useI18n } from "@core/providers/i18n-provider";
 import { useExternalLoginsViewModel } from "../viewmodels/useExternalLoginsViewModel";
-import Image from "next/image";
+import Image from "@core/routing/image";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { LoadingRegion } from "@core/ui/loading-region";

@@ -6,7 +6,7 @@ import {
   isValidCtaUrl,
 } from "@modules/auth/core/domain/entities/LoginBrandingTypes";
 import { safeItems } from "./block-style-utils";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 const SIZE_CLASS = { sm: "h-8", md: "h-10", lg: "h-14" };
 

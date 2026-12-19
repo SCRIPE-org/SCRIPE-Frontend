@@ -39,7 +39,7 @@
  */
 
 import React, { useState, useMemo, useCallback, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { useWorkspace } from "@core/providers/workspace-provider";
 import { useAdminContext } from "@core/hooks/useAdminContext";
 import { TenantContextSwitcherDialog } from "@core/components/tenant-context";

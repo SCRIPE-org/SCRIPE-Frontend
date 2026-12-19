@@ -2,8 +2,8 @@
 "use client";
 
 import React, { useEffect, useState, type CSSProperties } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@core/routing/link";
+import { useRouter } from "@core/routing/navigation";
 import { ArrowUpRight, Calendar } from "lucide-react";
 import { cn } from "@core/common/utils";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";

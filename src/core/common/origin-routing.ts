@@ -1,4 +1,4 @@
-import { BRAND } from "@core/config/branding";
+import { BRAND } from "../config/branding";
 
 const DEV_BARE_DOMAINS = new Set(["localhost", "127.0.0.1", "0.0.0.0", "[::1]"]);
 const SINGLE_LABEL_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
@@ -36,9 +36,9 @@ export function extractHostname(rawUrl: string | undefined | null): string | nul
 }
 
 export function getAuthServiceBaseUrl(): string | null {
-  const configuredAuth = extractOrigin(process.env.NEXT_PUBLIC_AUTH_URL);
+  const configuredAuth = extractOrigin(process.env.VITE_AUTH_URL);
   if (configuredAuth) return configuredAuth;
-  const configuredApp = extractOrigin(process.env.NEXT_PUBLIC_APP_URL);
+  const configuredApp = extractOrigin(process.env.VITE_APP_URL);
   if (configuredApp) return configuredApp;
   return typeof window !== "undefined" ? window.location.origin : null;
 }
@@ -66,9 +66,9 @@ function getPlatformRootHostnames(): {
   const exactHosts = new Set<string>();
   const workspaceBaseHosts = new Set<string>();
 
-  const appHost = extractHostname(process.env.NEXT_PUBLIC_APP_URL);
-  const authHost = extractHostname(process.env.NEXT_PUBLIC_AUTH_URL);
-  const apiHost = extractHostname(process.env.NEXT_PUBLIC_API_URL);
+  const appHost = extractHostname(process.env.VITE_APP_URL);
+  const authHost = extractHostname(process.env.VITE_AUTH_URL);
+  const apiHost = extractHostname(process.env.VITE_API_URL);
   const brandAdminHost = BRAND.domain.toLowerCase();
 
   exactHosts.add(brandAdminHost);
@@ -110,7 +110,7 @@ export function isPlatformDomain(hostname: string): boolean {
 
   const { exactHosts } = getPlatformRootHostnames();
   // Exclude API host from frontend platform domain check if apiHost happens to differ
-  const apiHost = extractHostname(process.env.NEXT_PUBLIC_API_URL);
+  const apiHost = extractHostname(process.env.VITE_API_URL);
   if (apiHost && host === apiHost) return false;
 
   return exactHosts.has(host);
@@ -190,8 +190,8 @@ export function isAllowedCentralOrTenantOrigin(
   const targetHost = target.hostname.toLowerCase();
 
   // Never permit backend API hosts via frontend origin checks (even if explicitly listed)
-  const apiOrigin = extractOrigin(process.env.NEXT_PUBLIC_API_URL);
-  const identityOrigin = extractOrigin(process.env.NEXT_PUBLIC_IDENTITY_API_URL);
+  const apiOrigin = extractOrigin(process.env.VITE_API_URL);
+  const identityOrigin = extractOrigin(process.env.VITE_IDENTITY_API_URL);
   if (
     (apiOrigin && targetOrigin === apiOrigin) ||
     (identityOrigin && targetOrigin === identityOrigin)
@@ -206,7 +206,7 @@ export function isAllowedCentralOrTenantOrigin(
   }
 
   // Explicit verified custom domains passed by server state or environment config
-  const extraRaw = (process.env.NEXT_PUBLIC_ALLOWED_REDIRECT_ORIGINS ?? "")
+  const extraRaw = (process.env.VITE_ALLOWED_REDIRECT_ORIGINS ?? "")
     .split(",")
     .map((v) => v.trim())
     .filter(Boolean);
@@ -217,10 +217,10 @@ export function isAllowedCentralOrTenantOrigin(
     }
   }
 
-  const authOrigin = extractOrigin(process.env.NEXT_PUBLIC_AUTH_URL);
+  const authOrigin = extractOrigin(process.env.VITE_AUTH_URL);
   if (authOrigin && targetOrigin === authOrigin) return true;
 
-  const appOrigin = extractOrigin(process.env.NEXT_PUBLIC_APP_URL);
+  const appOrigin = extractOrigin(process.env.VITE_APP_URL);
   if (appOrigin && targetOrigin === appOrigin) return true;
 
   // Dev *.localhost single-label workspace subdomains
@@ -229,7 +229,7 @@ export function isAllowedCentralOrTenantOrigin(
     return SINGLE_LABEL_RE.test(label);
   }
 
-  // When NEXT_PUBLIC_APP_URL itself enforces HTTPS, require HTTPS for remaining platform origins too
+  // When VITE_APP_URL itself enforces HTTPS, require HTTPS for remaining platform origins too
   const configuredAppProto = appOrigin ? new URL(appOrigin).protocol : "https:";
   if (configuredAppProto === "https:" && target.protocol !== "https:" && !isLoopback) {
     return false;

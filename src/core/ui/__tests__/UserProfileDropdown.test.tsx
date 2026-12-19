@@ -6,7 +6,7 @@ import { useAppStore } from "@core/store/useAppStore";
 const mockCoreLogout = vi.fn();
 const mockPush = vi.fn();
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 

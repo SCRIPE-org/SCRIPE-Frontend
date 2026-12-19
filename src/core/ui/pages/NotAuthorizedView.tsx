@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { Shield, ArrowLeft, Home, AlertTriangle, Lock, HelpCircle, LogOut } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import {

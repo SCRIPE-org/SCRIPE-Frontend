@@ -13,10 +13,10 @@ import { STORAGE_KEYS } from "@core/config/storage-keys";
  *   3. "system"            — platform default
  *
  * Pre-paint hydration note:
- *   RootLayout (<head>) executes the synchronous preseed + .dark/.light script
+ *   The host document executes the synchronous preseed + .dark/.light script
  *   before body paints and before next-themes's own inline script runs. That
  *   guarantees localStorage.theme is preseeded from scr_pref_theme prior to
- *   first paint while keeping NextThemesProvider's SSR/CSR props identical.
+ *   first paint with a consistent theme.
  *
  *   TenantThemePreseed runs once on mount as an idempotent fallback for
  *   environments rendered outside RootLayout (e.g. Storybook or unit tests).

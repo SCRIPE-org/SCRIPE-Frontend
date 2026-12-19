@@ -5,7 +5,7 @@ import { QueryErrorResetBoundary } from "@tanstack/react-query";
 import { Button } from "@core/ui/button";
 import { ErrorMessage } from "@core/ui/error-message";
 import { Home } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { handleError } from "@core/common/error-handler";
 import { appLogger } from "@core/common/logger";
@@ -142,7 +142,7 @@ export function withErrorBoundary<P extends object>(
  * `ErrorBoundary` (React class boundary). When the user clicks Retry:
  *  1. All failed queries are reset so they re-fetch on next render
  *  2. The React component error state is cleared
- *  3. Next.js router refreshes the route
+ *  3. TanStack Router refreshes the route
  *
  * Use this instead of bare `<ErrorBoundary>` anywhere queries are rendered.
  */

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState, useTransition } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams } from "@core/routing/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ContextScopeStaleError, useModuleQueryScope } from "@core/cache";
 import { getPartyKernelContainer } from "../../../../di";

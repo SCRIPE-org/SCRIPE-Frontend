@@ -47,7 +47,7 @@ function isAbsoluteUrl(value: string): boolean {
 /** Same-origin API root, e.g. "http://localhost:5035/api" — the session
  *  redemption URL is a plain string handed to <img src>/<video src>, so it
  *  must be built without going through Axios. */
-const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || "/api").trim().replace(/\/+$/, "");
+const API_ORIGIN = (process.env.VITE_API_URL || "/api").trim().replace(/\/+$/, "");
 
 function buildSessionUrl(sessionId: string): string {
   return `${API_ORIGIN}${SYSTEM_ENDPOINTS.DOWNLOADS.BY_SESSION(sessionId)}`;

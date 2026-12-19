@@ -18,7 +18,7 @@ import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { PageHeader } from "@core/ui/page-header";
 import { Card } from "@core/ui/card";
 import { AlertCircle, Save, Building2, Globe, ExternalLink } from "lucide-react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 
 /**

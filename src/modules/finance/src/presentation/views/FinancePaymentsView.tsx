@@ -1,7 +1,7 @@
 "use client";
 
 import { Banknote, Lock } from "lucide-react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams } from "@core/routing/navigation";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { EmptyState } from "@core/ui/empty-state";
 import { LoadingRegion } from "@core/ui/loading-region";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { Building2, CreditCard, Plus, Receipt, Wallet } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";

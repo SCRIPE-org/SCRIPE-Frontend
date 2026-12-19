@@ -38,7 +38,7 @@ import {
   BarChart3,
   Skull,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { useState } from "react";
 import { formatDateTimeUtc, formatDateUtc } from "@core/common/utils";
 import { DeleteWebhookDialog } from "../components/DeleteWebhookDialog";

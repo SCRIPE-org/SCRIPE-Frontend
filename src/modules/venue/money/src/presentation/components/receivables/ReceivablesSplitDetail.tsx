@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { ExternalLink } from "lucide-react";
 import { CellStatusDot } from "@core/crud/cells";
 import { Button } from "@core/ui/button";

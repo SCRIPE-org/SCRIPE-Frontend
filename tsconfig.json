@@ -13,11 +13,6 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
-    "plugins": [
-      {
-        "name": "next"
-      }
-    ],
     "paths": {
       "@/*": ["./src/*"],
       "@core/*": ["./src/core/*"],
@@ -70,21 +65,16 @@
       "@modules/*": ["./src/modules/*"],
       "vitest": ["./node_modules/vitest/dist/index.d.ts"],
       "vitest/*": ["./node_modules/vitest/dist/*"]
-    }
+    },
+    "types": ["vite/client", "node"]
   },
-  "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts",
-    "**/*.mts",
-    ".storybook/**/*.ts"
-  ],
+  "include": ["**/*.ts", "**/*.tsx", "**/*.mts", ".storybook/**/*.ts"],
   "exclude": [
+    ".tanstack",
+    "dist",
+    "build-server",
+    "storybook-static",
     "node_modules",
-    "vitest.config.ts",
-    "vitest.setup.ts",
     "src/core/ui/legacy-toast-backup"
   ]
 }

@@ -38,7 +38,7 @@ let mockRouteDescriptors = new Map<
   }
 >();
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: mockPush }),
   usePathname: () => mockPathname,
 }));

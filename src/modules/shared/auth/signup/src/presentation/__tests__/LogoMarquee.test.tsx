@@ -10,7 +10,7 @@ vi.mock("@core/providers/signup-theme", () => ({
   }),
 }));
 
-vi.mock("next/image", () => ({
+vi.mock("@core/routing/image", () => ({
   default: (props: Record<string, unknown>) =>
     React.createElement("img", {
       src: props.src,

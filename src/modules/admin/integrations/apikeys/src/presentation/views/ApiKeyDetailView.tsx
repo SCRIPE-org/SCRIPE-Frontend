@@ -5,7 +5,7 @@ import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermission } from "@core/hooks/use-permission";
 import { useI18n } from "@core/providers/i18n-provider";
 import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter } from "@core/routing/navigation";
 import { useApiKeyDetailViewModel } from "../viewmodels/useApiKeyDetailViewModel";
 import { ApiKeyHeroBand } from "../components/ApiKeyHeroBand";
 import { ApiKeyStatsCards } from "../components/ApiKeyStatsCards";

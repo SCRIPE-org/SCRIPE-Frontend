@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import Link from "@core/routing/link";
+import { useSearchParams } from "@core/routing/navigation";
 import { VenueProfileListView } from "@modules/venue/shared";
 import {
   Settings,

@@ -22,7 +22,7 @@ import { EmptyState } from "@core/ui/empty-state";
 import { LoadingRegion } from "@core/ui/loading-region";
 import { CardGridSkeleton } from "@core/ui/skeleton-composites";
 import { Plus, Search, ShieldCheck, Fingerprint } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import type { IdentityProviderListItem } from "../../domain/entities/IdentityProvider";
 
 /**

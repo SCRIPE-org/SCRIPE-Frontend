@@ -46,7 +46,7 @@ import { Button } from "@core/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
 import { DynamicIcon, NX_FOCUS_RING } from "./_parts/primary-rail-parts";
 import { useTenantBranding } from "@core/providers/tenant-branding-provider";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "@core/routing/navigation";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useWorkspaceTransitionContext } from "./nexus-layout";
 import { toast } from "@core/hooks/use-enhanced-toast";

@@ -8,7 +8,7 @@ import { useDsrViewModel } from "../dsr/src/presentation/viewmodels/useDsrViewMo
 
 const grantedPermissions = new Set<string>();
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
   usePathname: () => "/compliance",
   useSearchParams: () => new URLSearchParams(),

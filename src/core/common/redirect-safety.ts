@@ -13,8 +13,8 @@
  *    `/api/v1/auth/saml/sso`) on the configured backend API origin ONLY.
  */
 
-import { normalizeRoutePath } from "@core/config/app-route-manifest";
-import { isAllowedCentralOrTenantOrigin } from "@core/common/origin-routing";
+import { normalizeRoutePath } from "../config/app-route-manifest";
+import { isAllowedCentralOrTenantOrigin } from "./origin-routing";
 
 export interface RedirectValidationOptions {
   /** Verified custom-domain or backend-supplied trusted origins allowed for cross-origin handoff. */
@@ -67,12 +67,10 @@ function tryExtractOrigin(rawUrl: string | undefined): string | null {
 
 function getConfiguredBackendOrigins(): Set<string> {
   const origins = new Set<string>();
-  const apiOrigin = tryExtractOrigin(
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5035/api",
-  );
+  const apiOrigin = tryExtractOrigin(process.env.VITE_API_URL || "http://localhost:5035/api");
   if (apiOrigin) origins.add(apiOrigin);
 
-  const identityOrigin = tryExtractOrigin(process.env.NEXT_PUBLIC_IDENTITY_API_URL);
+  const identityOrigin = tryExtractOrigin(process.env.VITE_IDENTITY_API_URL);
   if (identityOrigin) origins.add(identityOrigin);
 
   return origins;

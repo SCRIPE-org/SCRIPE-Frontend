@@ -21,7 +21,7 @@ import {
   CheckSquare,
   Tags,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { WizardStepIndicator } from "@modules/entitlements/core";
 import { TenantPlanStepBasics } from "../components/wizard/TenantPlanStepBasics";
 import { TenantPlanStepBilling } from "../components/wizard/TenantPlanStepBilling";

@@ -6,7 +6,7 @@ import { Building2, Check } from "lucide-react";
 import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { WorkspaceOption } from "../viewmodels/usePasswordRecoveryViewModel";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 interface WorkspaceCheckCardProps {
   workspace: WorkspaceOption;

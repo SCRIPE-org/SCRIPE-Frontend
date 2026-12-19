@@ -4,7 +4,7 @@
  * A prominent banner displayed when the platform is using Stripe test keys.
  * Uses @core/ui components exclusively per SCRIPE UI rules.
  *
- * Detection: reads NEXT_PUBLIC_STRIPE_TEST_MODE env var.
+ * Detection: reads VITE_STRIPE_TEST_MODE env var.
  * Set to "true" in development/staging, omit or "false" in production.
  */
 "use client";
@@ -15,7 +15,7 @@ import { Button } from "@core/ui/button";
 import { AlertTriangle, X } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 
-const isStripeTestMode = process.env.NEXT_PUBLIC_STRIPE_TEST_MODE === "true";
+const isStripeTestMode = process.env.VITE_STRIPE_TEST_MODE === "true";
 
 /**
  * Presentation UI component rendering the stripe test mode banner.

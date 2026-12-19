@@ -25,7 +25,7 @@
  */
 
 import { useEffect, useState, useRef, useCallback, useSyncExternalStore } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter, usePathname } from "@core/routing/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAppStore } from "@core/store/useAppStore";
 import { useSudoStore } from "@core/store/useSudoStore";
@@ -47,7 +47,7 @@ import type { WorkspaceGroup } from "@core/navigation/domain/entities/WorkspaceG
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { LoadingRegion } from "@core/ui/loading-region";
 import { ShellBootstrapSkeleton } from "@core/ui/skeleton-composites";
-import { DashboardLayout } from "@core/ui/layout/dashboard-layout";
+import { DeferredDashboardLayout as DashboardLayout } from "@core/ui/layout/deferred-dashboard-layout";
 import {
   TenantContextRequiredGate,
   FeatureUnavailableGate,
@@ -420,7 +420,7 @@ function resolveRouteAccessSync({
     }
   }
 
-  // 3. Unknown routes (not in APP_ROUTE_MANIFEST) pass through so Next.js renders 404 cleanly
+  // 3. Unknown routes (not in APP_ROUTE_MANIFEST) pass through so the host renders 404 cleanly
   if (isUnknownRoute) {
     return { kind: "settled", outcome: { kind: "allow" } };
   }

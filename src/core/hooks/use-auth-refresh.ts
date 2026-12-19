@@ -12,7 +12,7 @@
  */
 
 import { useEffect, useCallback, useRef, useContext } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@core/routing/navigation";
 import { QueryClientContext } from "@tanstack/react-query";
 import { useAppStore } from "@core/store/useAppStore";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";

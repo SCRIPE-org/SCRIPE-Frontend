@@ -24,7 +24,7 @@ function resolveApiDownloadUrl(downloadUrl: string): string {
     return downloadUrl;
   }
 
-  const rawBase = (process.env.NEXT_PUBLIC_HRMS_API_URL || process.env.NEXT_PUBLIC_API_URL || "")
+  const rawBase = (process.env.VITE_HRMS_API_URL || process.env.VITE_API_URL || "")
     .trim()
     .replace(/\/+$/, "");
 

@@ -135,7 +135,7 @@ export function CompleteStep({ wizard }: CompleteStepProps) {
         {t("signup.complete.redirecting")}
       </p>
 
-      <style jsx>{`
+      <style>{`
         @keyframes sxCompletePulse {
           0%,
           100% {

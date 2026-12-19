@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
+import dynamic from "@core/routing/dynamic";
+import { useRouter } from "@core/routing/navigation";
 import { LayoutGrid, SearchX, ShieldAlert } from "lucide-react";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { TenantContextSwitcherDialog } from "@core/components/tenant-context";
@@ -33,11 +33,10 @@ import { HubTypeAheadBar } from "../components/HubTypeAheadBar";
 import { HubUnlockSection } from "../components/HubUnlockSection";
 import { useHubPersonalFeeds } from "../viewmodels/useHubPersonalFeeds";
 
-const AI_COPILOT_DEMO_ENABLED = process.env.NEXT_PUBLIC_SCRIPE_AI_DEMO === "true";
+const AI_COPILOT_DEMO_ENABLED = process.env.VITE_SCRIPE_AI_DEMO === "true";
 const AiCopilotDemoHost = AI_COPILOT_DEMO_ENABLED
   ? dynamic(
       () => import("@/features/ai-copilot-demo").then((m) => ({ default: m.AiCopilotDemoHost })),
-      { ssr: false },
     )
   : null;
 

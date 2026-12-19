@@ -7,7 +7,7 @@ import type { AdminRole } from "@core/common/types/permissions";
 
 const mockGetCurrentPrincipal = vi.fn();
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   usePathname: () => "/crm/opportunities",
 }));
 

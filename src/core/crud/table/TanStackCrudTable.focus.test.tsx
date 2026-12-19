@@ -5,7 +5,7 @@ import "@testing-library/jest-dom/vitest";
 import { Dialog, DialogContent, DialogTitle } from "@core/ui/dialog";
 import { TanStackCrudTable } from "./TanStackCrudTable";
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
   usePathname: () => "/",
   useSearchParams: () => new URLSearchParams(),

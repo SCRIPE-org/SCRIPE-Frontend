@@ -4,7 +4,7 @@
 import { appLogger } from "@core/common/logger";
 import { useAppStore } from "@core/store/useAppStore";
 import { useNavigation } from "@core/providers/navigation-provider";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter, usePathname } from "@core/routing/navigation";
 import { useEffect, useState } from "react";
 
 export interface AuthorizationState {

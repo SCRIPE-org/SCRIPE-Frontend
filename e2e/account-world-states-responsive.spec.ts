@@ -6,7 +6,7 @@ import { getDevAdminPassword } from "./helpers/auth-credentials";
 /**
  * Expanded QA States, Modals, Error/Empty Paths, Server Activity Outcome Filters,
  * and Responsive Breakpoint (1440x900 / 768x1024 / 390x844) Matrix across Light/Dark & EN/AR-RTL.
- * Strictly unmocked against live ASP.NET Core (:5035) + Next.js (:3000).
+ * Strictly unmocked against live ASP.NET Core (:5035) + Vite (:3000).
  */
 
 const SCREENSHOT_DIR =

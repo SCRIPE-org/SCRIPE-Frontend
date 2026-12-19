@@ -110,7 +110,7 @@ export function SignupWizard({ initialCountry, initialCurrency }: SignupWizardPr
     const DEV_DOMAINS = ["localhost", "127.0.0.1", "0.0.0.0", "[::1]"];
     const isDev = DEV_DOMAINS.includes(hostname) || hostname.endsWith(".localhost");
     if (!isDev) {
-      const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "").trim();
+      const appUrl = (process.env.VITE_APP_URL ?? "").trim();
       if (appUrl) {
         try {
           const platformHost = new URL(appUrl).hostname;
@@ -121,7 +121,7 @@ export function SignupWizard({ initialCountry, initialCurrency }: SignupWizardPr
             }, 0);
           }
         } catch {
-          // Invalid NEXT_PUBLIC_APP_URL — allow render (safe fallback)
+          // Invalid VITE_APP_URL — allow render (safe fallback)
         }
       }
     }

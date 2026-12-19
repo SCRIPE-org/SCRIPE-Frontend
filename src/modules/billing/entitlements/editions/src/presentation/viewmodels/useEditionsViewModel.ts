@@ -13,7 +13,7 @@ import type {
   UpdateEditionRequest,
 } from "../../domain/entities/EditionRequests";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 
 /**

@@ -944,7 +944,6 @@ export const en = {
           vue: "Vue",
           angular: "Angular",
           svelte: "Svelte",
-          nextjs: "Nextjs",
           typescript: "Typescript",
         },
         design: {

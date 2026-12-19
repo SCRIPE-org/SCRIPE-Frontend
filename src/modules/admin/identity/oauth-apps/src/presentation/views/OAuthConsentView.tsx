@@ -14,7 +14,7 @@ import {
 import { LoadingRegion } from "@core/ui/loading-region";
 import { FormSkeleton } from "@core/ui/skeleton-composites";
 import { ShieldCheck, ArrowLeft, CheckCircle2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { useOAuthConsentViewModel } from "../viewmodels/useOAuthConsentViewModel";
 
 /**

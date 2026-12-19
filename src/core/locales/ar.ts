@@ -1768,7 +1768,6 @@ export const ar = {
           vue: "Vue",
           angular: "Angular",
           svelte: "Svelte",
-          nextjs: "Next.js",
           typescript: "TypeScript",
         },
         design: {

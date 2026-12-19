@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { ChevronRight } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { formatRelativeTime } from "./types";

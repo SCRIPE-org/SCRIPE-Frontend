@@ -52,7 +52,7 @@ interface TenantIdentityProviderDialogProps {
 const CANONICAL_CENTRAL_API_URL = "https://api.scripe.org/api";
 
 function resolveCentralApiOrigin(): string {
-  const configured = (process.env.NEXT_PUBLIC_API_URL || "").trim().replace(/\/+$/, "");
+  const configured = (process.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
   if (/^https?:\/\//i.test(configured)) {
     return configured;
   }

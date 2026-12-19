@@ -4,7 +4,7 @@ import { ResourcesWorkspaceView } from "./ResourcesWorkspaceView";
 import { useResourcesWorkspaceViewModel } from "../viewmodels/useResourcesWorkspaceViewModel";
 import { Facility } from "@modules/venue/types";
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useSearchParams: vi.fn().mockReturnValue(new URLSearchParams()),
   usePathname: vi.fn().mockReturnValue("/venue/resources"),
 }));

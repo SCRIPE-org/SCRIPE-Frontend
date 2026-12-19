@@ -4,7 +4,7 @@ import { Badge, type BadgeProps } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { ArrowLeft, ArrowRight, RotateCcw, Ban, Copy, Check } from "lucide-react";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { formatDateTimeUtc, cn } from "@core/common/utils";
 import type { ApiKeyDetail } from "../../domain/entities/ApiKeyDetail";

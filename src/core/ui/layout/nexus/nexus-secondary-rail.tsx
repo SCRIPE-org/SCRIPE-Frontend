@@ -16,7 +16,7 @@
  */
 
 import React, { useCallback, useEffect, useRef } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "@core/routing/navigation";
 import { Home, LayoutGrid } from "lucide-react";
 import { useWorkspace } from "@core/providers/workspace-provider";
 import { useI18n } from "@core/providers/i18n-provider";

@@ -178,7 +178,7 @@ describe("Area B — CSS, HTML, URI & CSV XSS/injection hardening", () => {
     });
     expect(unapprovedTrackingBg).toBe("");
 
-    vi.stubEnv("NEXT_PUBLIC_MEDIA_URL", "https://assets.club.example/media");
+    vi.stubEnv("VITE_MEDIA_URL", "https://assets.club.example/media");
     const configuredMediaBg = buildSafePerPageBgCss("signup", {
       inheritBackground: false,
       bgType: "image",

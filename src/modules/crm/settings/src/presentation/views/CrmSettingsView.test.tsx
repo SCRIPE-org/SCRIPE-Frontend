@@ -29,7 +29,7 @@ vi.mock("@core/hooks/use-permission", () => ({
   usePermission: (perm: string) => mockUsePermission(perm),
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({
     push: vi.fn(),
     replace: vi.fn(),

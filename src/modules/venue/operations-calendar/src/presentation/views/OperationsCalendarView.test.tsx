@@ -19,8 +19,14 @@ vi.mock("../components/ResourceTimeline", () => ({
   ResourceTimeline: () => <div data-testid="timeline" />,
 }));
 
+const navigate = vi.hoisted(() => vi.fn());
+vi.mock("@tanstack/react-router", async (load) => ({
+  ...(await load<typeof import("@tanstack/react-router")>()),
+  useNavigate: () => navigate,
+}));
+
 let mockSearchParams = new URLSearchParams();
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   useSearchParams: () => mockSearchParams,
 }));
@@ -104,10 +110,7 @@ describe("OperationsCalendarView — Phase 3 Entry Points & Court Readiness", ()
     mockSearchParams = new URLSearchParams();
     vi.mocked(usePermission).mockReturnValue(true);
     vi.mocked(useOperationsCalendarViewModel).mockReturnValue(vm() as never);
-    // Mock window.history.replaceState
-    if (typeof window !== "undefined") {
-      vi.spyOn(window.history, "replaceState").mockImplementation(() => {});
-    }
+    navigate.mockClear();
   });
 
   it("keeps Arabic shell RTL while rendering the chronological timeline", () => {
@@ -152,7 +155,16 @@ describe("OperationsCalendarView — Phase 3 Entry Points & Court Readiness", ()
       "res-padel-1",
     );
     expect(screen.getByTestId("click-to-book-modal")).toHaveAttribute("data-duration", "90");
-    expect(window.history.replaceState).toHaveBeenCalled();
+    const options = navigate.mock.lastCall?.[0];
+    expect(options).toMatchObject({ replace: true, resetScroll: false, hash: true });
+    expect(
+      options.search({
+        newBooking: "true",
+        customerPartyId: "123",
+        resourceId: "001",
+        filter: ["x", "y"],
+      }),
+    ).toEqual({ resourceId: "001", filter: ["x", "y"] });
   });
 
   it("Court Readiness Protection: unready/invalid resourceId fails closed with warning alert and does NOT open booking modal", () => {
@@ -164,7 +176,7 @@ describe("OperationsCalendarView — Phase 3 Entry Points & Court Readiness", ()
     render(<OperationsCalendarView />);
     expect(screen.queryByTestId("click-to-book-modal")).not.toBeInTheDocument();
     expect(screen.getByText("operationsCalendar.readiness.courtNotReady")).toBeInTheDocument();
-    expect(window.history.replaceState).toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ replace: true }));
   });
 
   it("Branch Reconciliation: court belonging to another branch updates facility context deliberately", () => {

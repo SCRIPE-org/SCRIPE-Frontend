@@ -1,6 +1,6 @@
 "use client";
 import { useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { useNavigation } from "@core/providers/navigation-provider";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import type { NavigationStoreState } from "@core/navigation/store/types";

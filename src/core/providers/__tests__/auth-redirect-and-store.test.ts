@@ -128,9 +128,9 @@ describe("redirect-safety identity microservice origin & auth-state hint cookie 
     vi.restoreAllMocks();
   });
 
-  it("permits allow-listed OIDC/SAML resume paths on NEXT_PUBLIC_IDENTITY_API_URL origin while rejecting untrusted origins", () => {
-    vi.stubEnv("NEXT_PUBLIC_API_URL", "https://api.example.com/api");
-    vi.stubEnv("NEXT_PUBLIC_IDENTITY_API_URL", "https://id.example.com/identity");
+  it("permits allow-listed OIDC/SAML resume paths on VITE_IDENTITY_API_URL origin while rejecting untrusted origins", () => {
+    vi.stubEnv("VITE_API_URL", "https://api.example.com/api");
+    vi.stubEnv("VITE_IDENTITY_API_URL", "https://id.example.com/identity");
 
     expect(isSafeRedirectTarget("https://id.example.com/connect/authorize?client_id=web")).toBe(
       true,

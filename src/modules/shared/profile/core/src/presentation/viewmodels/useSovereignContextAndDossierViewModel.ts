@@ -3,7 +3,7 @@
  *
  * ViewModel hooks for Sovereign Account identity context and dossier operations.
  */
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { authBroadcast } from "@core/common/broadcast-auth";
 import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";

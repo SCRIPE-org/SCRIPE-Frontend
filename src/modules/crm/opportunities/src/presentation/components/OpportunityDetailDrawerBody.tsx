@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { ArrowUpRight } from "lucide-react";
 import { CellDate, CellNumeric, CellStatusDot } from "@core/crud/cells";
 import type { CrmOpportunity, PipelineStageConfig } from "../../domain/entities/OpportunityEntity";

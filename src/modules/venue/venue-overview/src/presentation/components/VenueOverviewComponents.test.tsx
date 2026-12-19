@@ -8,7 +8,7 @@ import { VenueOverviewResourcePulse } from "./VenueOverviewResourcePulse";
 import { VenueOverviewKpiStrip } from "./VenueOverviewKpiStrip";
 import { VenueNav } from "@modules/venue/shared";
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   usePathname: vi.fn().mockReturnValue("/venue"),
   useRouter: () => ({ push: vi.fn() }),
 }));

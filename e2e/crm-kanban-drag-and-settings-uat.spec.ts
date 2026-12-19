@@ -43,9 +43,6 @@ async function setThemeAndCapture(page: Page, baseName: string) {
     document.documentElement.setAttribute("data-animation", "none");
     document.documentElement.classList.remove("dark");
     localStorage.setItem("theme", "light");
-    document.querySelectorAll("nextjs-portal").forEach((el) => {
-      (el as HTMLElement).style.display = "none";
-    });
   });
   await page.waitForTimeout(400);
   await safeScreenshot(page, `${baseName}_light`);
@@ -57,9 +54,6 @@ async function setThemeAndCapture(page: Page, baseName: string) {
     document.documentElement.setAttribute("data-animation", "none");
     document.documentElement.classList.add("dark");
     localStorage.setItem("theme", "dark");
-    document.querySelectorAll("nextjs-portal").forEach((el) => {
-      (el as HTMLElement).style.display = "none";
-    });
   });
   await page.waitForTimeout(400);
   await safeScreenshot(page, `${baseName}_dark`);

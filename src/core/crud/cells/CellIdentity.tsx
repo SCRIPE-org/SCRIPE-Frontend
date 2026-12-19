@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { Button } from "@core/ui/button";
 import { cn } from "@core/common/utils";
 import { sanitizeHttpUrl } from "@core/common/sanitize";

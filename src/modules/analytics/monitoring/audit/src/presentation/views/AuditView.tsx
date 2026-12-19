@@ -9,7 +9,7 @@
  * Monitoring → Audit Log
  */
 import { useState } from "react";
-import dynamic from "next/dynamic";
+import dynamic from "@core/routing/dynamic";
 import { useAuditViewModel } from "../viewmodels/useAuditViewModel";
 import { useAuditRealtime } from "../viewmodels/useAuditRealtime";
 import { resolveIntlLocale } from "@core/common/utils";
@@ -27,7 +27,6 @@ import { AuditDetailDrawer } from "../components/AuditDetailDrawer";
 // Lazy-load export dialog
 const AuditExportDialog = dynamic(
   () => import("../components/AuditExportDialog").then((m) => ({ default: m.AuditExportDialog })),
-  { ssr: false },
 );
 
 /**

@@ -1,7 +1,7 @@
 "use client";
 
 import type { AvatarStackBlock } from "@modules/auth/core/domain/entities/LoginBrandingTypes";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 const SIZE_CLASS = { sm: "h-7 w-7", md: "h-9 w-9", lg: "h-12 w-12" };
 

@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import Link from "@core/routing/link";
+import { useRouter, useSearchParams } from "@core/routing/navigation";
 import {
   Archive,
   Award,

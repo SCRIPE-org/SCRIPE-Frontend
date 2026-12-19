@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@core/routing/link";
+import { useRouter } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { FeatureUnavailableGate } from "@core/components/tenant-context";
 import { Badge } from "@core/ui/badge";

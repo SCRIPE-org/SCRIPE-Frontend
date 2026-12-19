@@ -1,0 +1,27 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { routeHead } from "@/shell/route-head";
+import Loading from "@/shell/modules/workspace-billing/Loading";
+import PageError from "@/shell/modules/Error";
+import NotFound from "@/shell/modules/NotFound";
+import { FeatureDefinitionFormView } from "@modules/entitlements/tenant-plans";
+import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
+
+export const Route = createFileRoute("/_modules/entitlements/tenant-feature-definitions/create")({
+  component: CreateFeatureDefinitionPage,
+  head: () =>
+    routeHead({
+      title: "Create Feature Definition",
+      description: "Create a new feature definition for use in tenant edition plans",
+    }),
+  pendingComponent: Loading,
+  errorComponent: PageError,
+  notFoundComponent: NotFound,
+});
+
+function CreateFeatureDefinitionPage() {
+  return (
+    <ModuleErrorBoundary moduleName="entitlements.featureDefinitions.create">
+      <FeatureDefinitionFormView />
+    </ModuleErrorBoundary>
+  );
+}

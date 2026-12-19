@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { usePermissions } from "@core/providers/permission-provider";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { USE_DYNAMIC_NAVIGATION } from "@core/config/navigation";

@@ -22,30 +22,26 @@ import { FormSkeleton } from "@core/ui/skeleton-composites";
 import { ErrorMessage } from "@core/ui/error-message";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { CustomFieldsSection } from "@core/components/custom-fields";
-import dynamic from "next/dynamic";
+import dynamic from "@core/routing/dynamic";
 
 // Lazy-load heavy components (RichTextEditor ~150KB+ TipTap, sidebar panels)
 const RichTextEditor = dynamic(
   () =>
     import("@core/ui/rich-text-editor/RichTextEditor").then((m) => ({ default: m.RichTextEditor })),
-  { ssr: false },
 );
 const PlaceholderSchemaBuilder = dynamic(
   () =>
     import("../components/PlaceholderSchemaBuilder").then((m) => ({
       default: m.PlaceholderSchemaBuilder,
     })),
-  { ssr: false },
 );
 const DesignVariablesPanel = dynamic(
   () =>
     import("../components/DesignVariablesPanel").then((m) => ({ default: m.DesignVariablesPanel })),
-  { ssr: false },
 );
 const TemplateLivePreview = dynamic(
   () =>
     import("../components/TemplateLivePreview").then((m) => ({ default: m.TemplateLivePreview })),
-  { ssr: false },
 );
 
 /**

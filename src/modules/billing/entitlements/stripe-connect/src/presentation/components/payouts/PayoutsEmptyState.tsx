@@ -1,7 +1,7 @@
 "use client";
 
 import { useI18n } from "@core/providers/i18n-provider";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { Button } from "@core/ui/button";
 import { EmptyState } from "@core/ui/empty-state";
 import { CreditCard, ArrowRight } from "lucide-react";

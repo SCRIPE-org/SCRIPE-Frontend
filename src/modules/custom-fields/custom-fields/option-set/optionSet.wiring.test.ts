@@ -55,7 +55,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const FRONTEND_ROOT = resolve(HERE, "../../../../..");
 const PAGE_PATH = resolve(
   FRONTEND_ROOT,
-  "src/app/(modules)/(workspace-custom-fields)/custom-fields/option-sets/page.tsx",
+  "src/routes/_modules/custom-fields/option-sets.tsx",
 );
 const DEFINITIONS_VIEW_PATH = resolve(
   HERE,

@@ -20,7 +20,7 @@ import { isFutureHireDate } from "./presentation/components/ConvertCandidateDial
 import { en as recruitmentEn } from "../locales/recruitment.en";
 import { ar as recruitmentAr } from "../locales/recruitment.ar";
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push: vi.fn() }),
 }));

@@ -129,6 +129,20 @@ export function CategoryView() {
 ## Final Step: Export and Route
 
 1. Export the view in `index.ts`.
-2. Create standard Next.js page in `src/app/(modules)/categories/page.tsx` and import `CategoryView`.
+2. Create `src/routes/_modules/categories.tsx` and import the view through the module export.
 
-**Done!** You just built a full CRUD module.
+```tsx
+import { createFileRoute } from "@tanstack/react-router";
+import dynamic from "@core/routing/dynamic";
+
+const CategoryView = dynamic(() =>
+  import("@modules/category").then((m) => ({ default: m.CategoryView })),
+);
+
+export const Route = createFileRoute("/_modules/categories")({
+  component: CategoryView,
+});
+```
+
+3. Classify `/categories` in `src/core/config/app-route-manifest.ts`, register the permission in `PAGE_PERMISSIONS`, and add the menu entry and EN/AR labels.
+4. Run `pnpm build`, `pnpm typecheck` and `pnpm test --run`. The Vite plugin updates `src/routeTree.gen.ts`. Commit it with the route. Verify the URL on reload, including Arabic RTL and permission-denied behaviour.

@@ -9,7 +9,7 @@ import { buildRemoteEntryUrl } from "../../tier1/federation-config";
 
 const routerPushMock = vi.fn();
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: routerPushMock }),
 }));
 

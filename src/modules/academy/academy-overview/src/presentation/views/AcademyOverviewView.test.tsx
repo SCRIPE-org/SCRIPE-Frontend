@@ -106,7 +106,7 @@ describe("AcademyOverviewView", () => {
     expect(screen.getAllByText("Athletes & Families").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Trials & Evaluations").length).toBeGreaterThan(0);
 
-    // Verify workflows are wrapped in clickable Next.js links with correct hrefs
+    // Verify workflows are wrapped in clickable router links with correct hrefs
     const programLink = screen.getByRole("menuitem", { name: /Programs & Offerings/i });
     expect(programLink).toHaveAttribute("href", "/academy/programs");
 

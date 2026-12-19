@@ -1,7 +1,7 @@
 /**
  * Marketplace Module Public Exports
  *
- * Sub-module views — import these into route page.tsx files.
+ * Sub-module views — import these into TanStack file routes.
  * Only views and entities are exported. Repositories and services
  * are internal — accessed only via di.ts.
  */

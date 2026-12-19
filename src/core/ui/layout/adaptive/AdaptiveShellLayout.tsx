@@ -16,9 +16,9 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import dynamic from "next/dynamic";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import dynamic from "@core/routing/dynamic";
+import Link from "@core/routing/link";
+import { usePathname, useRouter } from "@core/routing/navigation";
 import { ChevronRight, Home } from "lucide-react";
 import { TooltipProvider } from "@core/ui/tooltip";
 import { WorkspaceTransitionContext } from "@core/ui/layout/shared/workspace-transition-context";
@@ -49,21 +49,18 @@ import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
 
 const LazyAdaptiveSearchPalette = dynamic(
   () => import("./AdaptiveSearchPalette").then((m) => ({ default: m.AdaptiveSearchPalette })),
-  { ssr: false },
 );
 const LazyWorkspaceLoaderOverlay = dynamic(
   () =>
     import("@core/ui/layout/shared/workspace-loader-overlay").then((m) => ({
       default: m.WorkspaceLoaderOverlay,
     })),
-  { ssr: false },
 );
 const LazyWorkspaceUpgradeDialog = dynamic(
   () =>
     import("@core/ui/layout/shared/workspace-upgrade-dialog").then((m) => ({
       default: m.WorkspaceUpgradeDialog,
     })),
-  { ssr: false },
 );
 import {
   NOOP_TRANSITION_BRIDGE,
@@ -76,11 +73,10 @@ import {
 } from "./use-adaptive-shell-runtime";
 import styles from "./adaptive-shell.module.css";
 
-const AI_COPILOT_DEMO_ENABLED = process.env.NEXT_PUBLIC_SCRIPE_AI_DEMO === "true";
+const AI_COPILOT_DEMO_ENABLED = process.env.VITE_SCRIPE_AI_DEMO === "true";
 const AiCopilotDemoHost = AI_COPILOT_DEMO_ENABLED
   ? dynamic(
       () => import("@/features/ai-copilot-demo").then((m) => ({ default: m.AiCopilotDemoHost })),
-      { ssr: false },
     )
   : null;
 

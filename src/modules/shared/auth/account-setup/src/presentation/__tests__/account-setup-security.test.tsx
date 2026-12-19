@@ -14,7 +14,7 @@ const mockPush = vi.fn();
 const mockValidateToken = vi.fn();
 const mockGetCustomFields = vi.fn();
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: mockPush }),
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));
@@ -109,7 +109,7 @@ describe("Account setup security, mapper policy & URL hygiene", () => {
     expect(window.location.hash).toBe("#other=1");
   });
 
-  it("retains ?token= query parameter across Next.js 16 replaceState re-render when useSearchParams syncs to empty", async () => {
+  it("retains ?token= query parameter across history.replaceState re-render when useSearchParams syncs to empty", async () => {
     window.history.replaceState({}, "", "/setup-account?token=query-invite-tok-123&_tenant=SCRIPE");
     mockValidateToken.mockResolvedValue(
       new SetupTokenInfo({
@@ -132,7 +132,7 @@ describe("Account setup security, mapper policy & URL hygiene", () => {
     // Effect 1 strips ?token= via history.replaceState, leaving ?_tenant=SCRIPE
     expect(window.location.search).toBe("?_tenant=SCRIPE");
 
-    // Simulate Next.js 16 App Router re-rendering after history.replaceState updates useSearchParams()
+    // Simulate TanStack Router re-rendering after history.replaceState updates useSearchParams()
     rerender(<SetupAccountView />);
 
     await waitFor(() => {

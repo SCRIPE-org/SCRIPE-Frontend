@@ -156,7 +156,7 @@ export async function consumeSsoBrowserNonce(
 }
 
 /**
- * Sends a same-origin session relay call through the Next.js first-party BFF micro-relay
+ * Sends a same-origin session relay call through the Node first-party BFF micro-relay
  * (`/api/auth/session/{establish,refresh,logout}`) on verified external custom domains,
  * including automatic active Bearer/Sudo forwarding and one-shot `Identity.Sudo*` modal elevation.
  */

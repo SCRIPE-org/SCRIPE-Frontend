@@ -85,9 +85,9 @@ describe("CSS and branding sanitization containment", () => {
     expect(sanitizeCssValue("url(https://evil.com/pixel.png)")).toBe("");
   });
 
-  it("permits HTTPS upload URLs matching NEXT_PUBLIC_File_URL while blocking other external hosts", () => {
-    const prev = process.env.NEXT_PUBLIC_File_URL;
-    process.env.NEXT_PUBLIC_File_URL = "https://uploads.club.example/files";
+  it("permits HTTPS upload URLs matching VITE_File_URL while blocking other external hosts", () => {
+    const prev = process.env.VITE_File_URL;
+    process.env.VITE_File_URL = "https://uploads.club.example/files";
     try {
       expect(sanitizeCssUrl("https://uploads.club.example/uploads/tenant-bg.webp")).toBe(
         "https://uploads.club.example/uploads/tenant-bg.webp",
@@ -95,9 +95,9 @@ describe("CSS and branding sanitization containment", () => {
       expect(sanitizeCssUrl("https://evil.example/uploads/tenant-bg.webp")).toBeNull();
     } finally {
       if (prev === undefined) {
-        delete process.env.NEXT_PUBLIC_File_URL;
+        delete process.env.VITE_File_URL;
       } else {
-        process.env.NEXT_PUBLIC_File_URL = prev;
+        process.env.VITE_File_URL = prev;
       }
     }
   });

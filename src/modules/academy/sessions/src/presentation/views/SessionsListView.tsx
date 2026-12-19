@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import Link from "@core/routing/link";
+import { useSearchParams } from "@core/routing/navigation";
 import {
   Activity,
   Calendar,

@@ -68,7 +68,7 @@ function loadDpapiTenantAdmins(): { alpha: DpapiTenantAdmin; beta: DpapiTenantAd
 const TENANT_ADMINS = loadDpapiTenantAdmins();
 const PARTY_API_BASE_URL = (
   process.env.PARTY_E2E_API_BASE_URL ??
-  process.env.NEXT_PUBLIC_API_URL ??
+  process.env.VITE_API_URL ??
   "http://localhost:5035/api"
 ).replace(/\/$/, "");
 

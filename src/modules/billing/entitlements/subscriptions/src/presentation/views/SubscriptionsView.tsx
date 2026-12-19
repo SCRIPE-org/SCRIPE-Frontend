@@ -11,7 +11,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSubscriptionsViewModel } from "../viewmodels/useSubscriptionsViewModel";
 import { useEditionsViewModel } from "@modules/entitlements/core";

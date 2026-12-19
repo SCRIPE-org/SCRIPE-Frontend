@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import type { CrmTabId } from "../../types/crmSharedTypes";
 
-/** Canonical App Router paths for every CRM workspace tab. */
+/** Canonical TanStack Router paths for every CRM workspace tab. */
 export const CRM_TAB_ROUTES: Record<CrmTabId, string> = {
   overview: "/crm",
   leads: "/crm/leads",

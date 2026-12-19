@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { parseCookie, stringifySetCookie } from "cookie";
 
 export const RELAY_COOKIE_PROD = "__Host-scripe_refresh_token";
 export const RELAY_COOKIE_DEV_HTTP = "scripe_custom_refresh_token";
@@ -15,13 +15,15 @@ export function isValidPrincipalType(value: unknown): value is RelayPrincipalTyp
 }
 
 export function readRelayCookie(
-  request: NextRequest,
+  request: Request,
   isSecureTransport: boolean,
 ): ParsedRelayCookie | null {
   const isProd = process.env.NODE_ENV === "production";
   const raw =
-    request.cookies.get(RELAY_COOKIE_PROD)?.value ??
-    (!isProd && !isSecureTransport ? request.cookies.get(RELAY_COOKIE_DEV_HTTP)?.value : undefined);
+    parseCookie(request.headers.get("cookie") ?? "")[RELAY_COOKIE_PROD] ??
+    (!isProd && !isSecureTransport
+      ? parseCookie(request.headers.get("cookie") ?? "")[RELAY_COOKIE_DEV_HTTP]
+      : undefined);
   if (!raw) return null;
 
   const sepIdx = raw.indexOf("|");
@@ -35,7 +37,7 @@ export function readRelayCookie(
 }
 
 export function setRelayCookie(
-  response: NextResponse,
+  response: Response,
   params: {
     principalType: RelayPrincipalType;
     refreshToken: string;
@@ -50,32 +52,56 @@ export function setRelayCookie(
       ? Math.floor(params.maxAgeSeconds)
       : undefined;
 
-  response.cookies.set(cookieName, `${params.principalType}|${params.refreshToken}`, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    secure: isProd || params.isSecureTransport,
-    ...(maxAge !== undefined ? { maxAge } : {}),
-  });
+  response.headers.append(
+    "Set-Cookie",
+    stringifySetCookie(
+      {
+        name: cookieName,
+        value: `${params.principalType}|${params.refreshToken}`,
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        secure: isProd || params.isSecureTransport,
+        ...(maxAge !== undefined ? { maxAge } : {}),
+      },
+      { encode: encodeURIComponent },
+    ),
+  );
 }
 
-export function clearRelayCookies(response: NextResponse, isSecureTransport: boolean): void {
+export function clearRelayCookies(response: Response, isSecureTransport: boolean): void {
   const isProd = process.env.NODE_ENV === "production";
-  response.cookies.set(RELAY_COOKIE_PROD, "", {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    secure: true,
-    maxAge: 0,
-  });
+  response.headers.append(
+    "Set-Cookie",
+    stringifySetCookie(
+      {
+        name: RELAY_COOKIE_PROD,
+        value: "",
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        secure: true,
+        maxAge: 0,
+      },
+      { encode: encodeURIComponent },
+    ),
+  );
   if (!isProd && !isSecureTransport) {
-    response.cookies.set(RELAY_COOKIE_DEV_HTTP, "", {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      secure: false,
-      maxAge: 0,
-    });
+    response.headers.append(
+      "Set-Cookie",
+      stringifySetCookie(
+        {
+          name: RELAY_COOKIE_DEV_HTTP,
+          value: "",
+          httpOnly: true,
+          sameSite: "lax",
+          path: "/",
+          secure: false,
+          maxAge: 0,
+        },
+        { encode: encodeURIComponent },
+      ),
+    );
   }
 }
 

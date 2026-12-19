@@ -37,9 +37,9 @@ describe("api-factory broadcastTenantContext", () => {
   });
 
   it("broadcasts tenant context updates across base and microservice ApiService instances", async () => {
-    vi.stubEnv("NEXT_PUBLIC_API_URL", "https://api.scripe.test/api");
-    vi.stubEnv("NEXT_PUBLIC_CRM_API_URL", "https://crm.scripe.test/api");
-    vi.stubEnv("NEXT_PUBLIC_DATATRANSFER_API_URL", "https://dt.scripe.test/api");
+    vi.stubEnv("VITE_API_URL", "https://api.scripe.test/api");
+    vi.stubEnv("VITE_CRM_API_URL", "https://crm.scripe.test/api");
+    vi.stubEnv("VITE_DATATRANSFER_API_URL", "https://dt.scripe.test/api");
 
     const { getBaseApiService, getModuleApiService, broadcastTenantContext, clearApiServiceCache } =
       await import("../api-factory");
@@ -72,8 +72,8 @@ describe("api-factory broadcastTenantContext", () => {
   });
 
   it("applies the active broadcast tenantId to lazily constructed module services", async () => {
-    vi.stubEnv("NEXT_PUBLIC_API_URL", "https://api.scripe.test/api");
-    vi.stubEnv("NEXT_PUBLIC_IDENTITY_API_URL", "https://identity.scripe.test/api");
+    vi.stubEnv("VITE_API_URL", "https://api.scripe.test/api");
+    vi.stubEnv("VITE_IDENTITY_API_URL", "https://identity.scripe.test/api");
 
     const { broadcastTenantContext, getModuleApiService, clearApiServiceCache } =
       await import("../api-factory");
@@ -90,7 +90,7 @@ describe("api-factory broadcastTenantContext", () => {
   });
 
   it("clearApiServiceCache resets cached instances and active broadcast state", async () => {
-    vi.stubEnv("NEXT_PUBLIC_API_URL", "https://api.scripe.test/api");
+    vi.stubEnv("VITE_API_URL", "https://api.scripe.test/api");
 
     const { broadcastTenantContext, clearApiServiceCache, getBaseApiService } =
       await import("../api-factory");

@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ClickToBookModal } from "./ClickToBookModal";
 import type { CalendarResource } from "../../domain/entities/OperationsCalendar";
 
-vi.mock("next/link", () => ({
+vi.mock("@core/routing/link", () => ({
   default: ({ children, href }: any) => <a href={href}>{children}</a>,
 }));
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
 let mockLang = "en";

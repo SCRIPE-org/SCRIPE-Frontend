@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@core/routing/link";
 import type { ReactNode } from "react";
 import { ArrowUpRight, CalendarCheck2, Clock4, Layers, LogIn, ShieldAlert } from "lucide-react";
 import { cn } from "@core/common/utils";

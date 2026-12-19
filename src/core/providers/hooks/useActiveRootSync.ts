@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@core/routing/navigation";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { matchAppRoute, normalizeRoutePath } from "@core/config/app-route-manifest";
 import type { MenuItem } from "@core/navigation/domain/entities/MenuItem";

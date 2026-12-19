@@ -10,42 +10,37 @@
 import { useI18n } from "@core/providers/i18n-provider";
 import { PageHeader } from "@core/ui/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
-import dynamic from "next/dynamic";
+import dynamic from "@core/routing/dynamic";
 
 const BillingDashboardView = dynamic(
   () => import("@modules/entitlements/billing").then((m) => ({ default: m.BillingDashboardView })),
-  { ssr: false },
 );
 const SubscriptionsOverviewView = dynamic(
   () =>
     import("@modules/entitlements/subscriptions").then((m) => ({
       default: m.SubscriptionsOverviewView,
     })),
-  { ssr: false },
 );
 const ConnectOnboardingView = dynamic(
   () =>
     import("@modules/entitlements/stripe-connect").then((m) => ({
       default: m.ConnectOnboardingView,
     })),
-  { ssr: false },
 );
 const TenantPlanComparisonView = dynamic(
   () =>
     import("@modules/entitlements/tenant-plans").then((m) => ({
       default: m.TenantPlanComparisonView,
     })),
-  { ssr: false },
 );
 const TenantPaymentGatewaysView = dynamic(
   () =>
     import("@modules/entitlements/tenant-gateways").then((m) => ({
       default: m.TenantPaymentGatewaysView,
     })),
-  { ssr: false },
 );
 
-import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { useSearchParams, useRouter, usePathname } from "@core/routing/navigation";
 import { LayoutDashboard, CreditCard, Banknote, ShieldAlert, BadgeDollarSign } from "lucide-react";
 import { cn } from "@core/common/utils";
 import { useBillingHubViewModel } from "../viewmodels/useBillingHubViewModel";

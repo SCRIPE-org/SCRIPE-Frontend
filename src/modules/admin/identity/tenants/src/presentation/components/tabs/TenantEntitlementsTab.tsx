@@ -10,8 +10,8 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
-import dynamic from "next/dynamic";
+import { useRouter } from "@core/routing/navigation";
+import dynamic from "@core/routing/dynamic";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useTenantEntitlementsViewModel } from "../../viewmodels/useTenantEntitlementsViewModel";
 import { CheckCircle2, Crown, Shield, Settings2, Search } from "lucide-react";
@@ -286,7 +286,6 @@ const OverridesViewLazy = dynamic(
       default: m.OverridesView,
     })),
   {
-    ssr: false,
     loading: () => (
       <LoadingRegion loading={true}>
         <TableSkeleton rows={4} columns={3} />

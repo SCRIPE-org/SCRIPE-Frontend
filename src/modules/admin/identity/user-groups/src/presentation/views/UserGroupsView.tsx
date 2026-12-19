@@ -19,7 +19,7 @@ import { usePermissions } from "@core/hooks/use-permission";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { resolveBilingualLabel } from "@core/common/utils";
 import { Eye, Pencil, Trash2, ShieldCheck, ShieldAlert, UserCheck } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { CascadeDeleteDialog } from "../components/CascadeDeleteDialog";
 import { CascadeStatusDialog } from "../components/CascadeStatusDialog";
 import { useModuleLocales } from "@core/hooks/use-module-locales";

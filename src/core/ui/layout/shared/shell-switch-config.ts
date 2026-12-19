@@ -1,7 +1,7 @@
 /**
  * Runtime 4-Tier Shell Switch Configuration (`SCRIPE-822` / `UX-DEC-06` / `UX-DEC-07-H`)
  *
- * Strictly runtime-resolved (zero `NEXT_PUBLIC_*` build-time lock-in):
+ * Strictly runtime-resolved (zero `VITE_*` build-time lock-in):
  *   Tier 1: Emergency Kill-Switch (`SCRIPE_SHELL_KILL_SWITCH` -> `html[data-shell-kill-switch="true"]`) -> `"legacy-nexus"`
  *   Tier 2: Entitlement / Feature Gate (`Shell.Adaptive.Enabled === false`) -> `"legacy-nexus"`
  *   Tier 3: Runtime Preference (`?shell=` safe query override > `scr_shell_mode` storage > cookie)
@@ -17,7 +17,7 @@ export const DEFAULT_SHELL_KIND: ShellKind = "legacy-nexus";
 /** Runtime preference key stored in `localStorage` and mirrored to `document.cookie`. */
 export const SHELL_MODE_STORAGE_KEY = "scr_shell_mode";
 
-/** Runtime preference cookie name read on SSR by `src/app/layout.tsx`. */
+/** Runtime preference cookie name read by the pre-paint initializer. */
 export const SHELL_MODE_COOKIE_NAME = "scr_shell_mode";
 
 /** Entitlement feature key controlling Adaptive shell availability when explicitly configured. */
@@ -53,7 +53,7 @@ export function isShellKillSwitchDomActive(): boolean {
 }
 
 function readCookieValue(name: string): string | null {
-  if (typeof document === "undefined" || !document.cookie) return null;
+  if (typeof document === "undefined" || window.origin === "null" || !document.cookie) return null;
   const prefix = `${name}=`;
   const parts = document.cookie.split(";");
   for (const part of parts) {

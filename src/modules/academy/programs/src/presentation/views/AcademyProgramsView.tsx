@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useMemo, useCallback, type FormEvent } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import Image from "next/image";
+import Link from "@core/routing/link";
+import { useRouter } from "@core/routing/navigation";
+import Image from "@core/routing/image";
 import {
   Layers,
   Plus,

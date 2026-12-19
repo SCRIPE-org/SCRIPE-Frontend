@@ -30,7 +30,7 @@ graph TB
 
 | Feature                | What It Does                                                | Automatic? |
 | ---------------------- | ----------------------------------------------------------- | ---------- |
-| **Base URL**           | Uses `NEXT_PUBLIC_API_URL` from `.env`                      | ✅         |
+| **Base URL**           | Uses `VITE_API_URL` from `.env`                             | ✅         |
 | **JWT Injection**      | Adds `Authorization: Bearer <token>` from auth store        | ✅         |
 | **CSRF Token**         | Adds `X-CSRF-Token` header from cookie                      | ✅         |
 | **Token Refresh**      | Intercepts 401, refreshes token, retries original request   | ✅         |
@@ -156,8 +156,6 @@ export function useProductViewModel() {
 
 ```typescript
 // src/modules/product/src/presentation/views/ProductListView.tsx
-"use client";
-
 import { useProductViewModel } from "../viewmodels/useProductViewModel";
 import { GenericCrudView } from "@core/crud";
 

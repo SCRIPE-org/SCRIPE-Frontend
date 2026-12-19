@@ -179,7 +179,7 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
     const swText = await swRes.text();
     expect(swText).toContain("scripe-v3-static-only");
     expect(swText).toContain("/api/");
-    expect(swText).toContain("_rsc");
+    expect(swText).toContain('url.pathname.startsWith("/_")');
 
     await page.context().clearCookies();
     await page.goto("/login", { waitUntil: "domcontentloaded" });

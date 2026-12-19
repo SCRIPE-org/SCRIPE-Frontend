@@ -19,11 +19,10 @@ export function IdpMetadataSection() {
   // Compute the absolute paths based on window location (client-side only)
   const apiOrigin =
     typeof window !== "undefined"
-      ? process.env.NEXT_PUBLIC_API_URL ||
-        `${window.location.protocol}//${window.location.hostname}:5035`
+      ? process.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:5035`
       : "https://api.example.com";
 
-  // apiOrigin (from NEXT_PUBLIC_API_URL) already ends in "/api" — see
+  // apiOrigin (from VITE_API_URL) already ends in "/api" — see
   // CallbackUrlCard.tsx's samlCallback for the same convention. Appending
   // another "/api/..." segment here doubled the path to "/api/api/v1/...".
   const ssoUrl = `${apiOrigin}/v1/auth/saml/sso`;

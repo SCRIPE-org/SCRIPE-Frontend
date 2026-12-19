@@ -1,26 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
-import type { ReadonlyURLSearchParams } from "next/navigation";
+import { useNavigate } from "@tanstack/react-router";
+import { useCallback, useEffect } from "react";
+import type { ReadonlyURLSearchParams } from "@core/routing/navigation";
 import { localToUtcInstant } from "./useCalendarLayout";
 import type { CalendarResource } from "../../domain/entities/OperationsCalendar";
-
-export function cleanModalActionParams() {
-  if (typeof window === "undefined") return;
-  try {
-    const url = new URL(window.location.href);
-    url.searchParams.delete("newBooking");
-    url.searchParams.delete("action");
-    url.searchParams.delete("startTime");
-    url.searchParams.delete("durationMinutes");
-    url.searchParams.delete("customerId");
-    url.searchParams.delete("customerPartyId");
-    const query = url.searchParams.toString();
-    window.history.replaceState(null, "", query ? `${url.pathname}?${query}` : url.pathname);
-  } catch {
-    window.history.replaceState(null, "", window.location.pathname);
-  }
-}
 
 interface UseCalendarDeepLinksProps {
   searchParams: ReadonlyURLSearchParams | null;
@@ -61,6 +45,28 @@ export function useCalendarDeepLinks({
   setCourtNotReadyNotice,
   t,
 }: UseCalendarDeepLinksProps) {
+  const navigate = useNavigate();
+  const cleanModalActionParams = useCallback(() => {
+    void navigate({
+      to: ".",
+      replace: true,
+      resetScroll: false,
+      hash: true,
+      search: (previous) => {
+        const next: Record<string, unknown> = { ...previous };
+        for (const key of [
+          "newBooking",
+          "action",
+          "startTime",
+          "durationMinutes",
+          "customerId",
+          "customerPartyId",
+        ])
+          delete next[key];
+        return next;
+      },
+    });
+  }, [navigate]);
   useEffect(() => {
     if (searchParams?.get("findSlot") === "true") {
       setFindSlotsOpen(true);
@@ -125,6 +131,7 @@ export function useCalendarDeepLinks({
     cleanModalActionParams();
   }, [
     allResources,
+    cleanModalActionParams,
     canCreate,
     facilityId,
     facilityResources,
@@ -139,4 +146,5 @@ export function useCalendarDeepLinks({
     t,
     timeZoneId,
   ]);
+  return cleanModalActionParams;
 }

@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@core/ui/sheet";
 import { Badge } from "@core/ui/badge";

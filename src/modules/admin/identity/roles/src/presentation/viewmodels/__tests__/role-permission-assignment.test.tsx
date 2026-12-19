@@ -33,7 +33,7 @@ const {
 
 let mockRouteRoleId = "role-a";
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useParams: () => ({ id: mockRouteRoleId }),
 }));
 

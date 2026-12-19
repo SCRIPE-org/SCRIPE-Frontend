@@ -5,14 +5,14 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 const capturedAnalyticsProps: Array<Record<string, unknown>> = [];
 const capturedSpeedInsightsProps: Array<Record<string, unknown>> = [];
 
-vi.mock("@vercel/analytics/next", () => ({
+vi.mock("@vercel/analytics/react", () => ({
   Analytics: (props: Record<string, unknown>) => {
     capturedAnalyticsProps.push(props);
     return null;
   },
 }));
 
-vi.mock("@vercel/speed-insights/next", () => ({
+vi.mock("@vercel/speed-insights/react", () => ({
   SpeedInsights: (props: Record<string, unknown>) => {
     capturedSpeedInsightsProps.push(props);
     return null;
@@ -45,7 +45,7 @@ describe("TelemetryGate & Client Error Hygiene", () => {
         "https://ahly.admin.scripe.org/reset-password?token=sec_123&email=a@b.com",
       ),
     ).toBeNull();
-    expect(sanitizeTelemetryUrl("https://admin.scripe.org/forgot-password?_rsc=abc")).toBeNull();
+    expect(sanitizeTelemetryUrl("https://admin.scripe.org/forgot-password?_metadata=abc")).toBeNull();
     expect(sanitizeTelemetryUrl("https://admin.scripe.org/verify-email?token=tok_99")).toBeNull();
     expect(
       sanitizeTelemetryUrl("https://admin.scripe.org/setup-account?token=setup_99"),

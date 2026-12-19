@@ -129,7 +129,7 @@ describe("Table primitives", () => {
   });
 
   it("keeps globals.css table styles scoped to [data-scripe-grid-surface] table/cells without stripping toolbar or footer borders", () => {
-    const globalsPath = path.resolve(process.cwd(), "src/app/globals.css");
+    const globalsPath = path.resolve(process.cwd(), "src/shell/globals.css");
     const css = fs.readFileSync(globalsPath, "utf-8");
     const tableCss = css.slice(css.indexOf("TABLE STYLES"));
     const normalizedTableCss = tableCss.replace(/\s+/g, " ");

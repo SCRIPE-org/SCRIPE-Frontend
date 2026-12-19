@@ -6,8 +6,8 @@
  * Persistent command console layout for SCRIPE Sovereign Account World.
  * Houses the sticky navigation rail, executive identity card, and content pane.
  */
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@core/routing/link";
+import { usePathname } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useAppStore } from "@core/store/useAppStore";
 import { cn } from "@core/common/utils";

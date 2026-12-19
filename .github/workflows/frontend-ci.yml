@@ -28,10 +28,10 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
 
-      - name: Setup Node.js 22 with Cache
+      - name: Setup Node.js 26 with Cache
         uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "26.12.1"
           cache: "pnpm"
           cache-dependency-path: "pnpm-lock.yaml"
 
@@ -44,12 +44,24 @@ jobs:
       - name: Run oxlint
         run: pnpm run lint
 
+      - name: Build Vite client and Node host
+        run: pnpm run build
+        env:
+          VITE_API_URL: "http://localhost:5035/api"
+          VITE_APP_URL: "http://localhost:3000"
+          NODE_ENV: production
+
+      - name: Verify committed TanStack route tree
+        run: git diff --exit-code -- src/routeTree.gen.ts src/routes
+
       - name: Type Check (TypeScript)
         run: pnpm exec tsc --noEmit
 
       - name: Permission & Tenant Architecture Parity Gate
         run: >
           pnpm exec vitest run
+          src/shell/__tests__/RouteParity.test.ts
+          src/core/config/__tests__/app-route-manifest.parity.test.ts
           src/core/common/types/__tests__/permissions.parity.test.ts
           src/core/crud/__tests__/tenant-scoped-query-isolation.test.tsx
           src/core/config/api-endpoints/__tests__/endpoint-casing-contract.test.ts
@@ -66,8 +78,5 @@ jobs:
           fail_ci_if_error: false
         if: always()
 
-      - name: Build Next.js Production Bundle
-        run: pnpm run build
-        env:
-          NEXT_PUBLIC_API_URL: "http://localhost:5001"
-          NODE_ENV: production
+      - name: Verify built session relay and proxy handling
+        run: pnpm run test:relay

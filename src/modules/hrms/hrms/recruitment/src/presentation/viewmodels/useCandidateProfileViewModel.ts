@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { downloadBlobFile } from "@core/common/file-download";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";

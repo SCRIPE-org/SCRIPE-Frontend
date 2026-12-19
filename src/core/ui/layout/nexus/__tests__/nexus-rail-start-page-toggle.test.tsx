@@ -25,7 +25,7 @@ let mockIsSuperAdmin = false;
 let mockIsPlatformSuperAdmin = false;
 let mockIsTenantSuperAdmin = false;
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   usePathname: () => mockPathname,
   useRouter: () => ({
     push: mockRouterPush,

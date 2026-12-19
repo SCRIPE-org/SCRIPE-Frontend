@@ -263,8 +263,8 @@ export function useAcademySeasonsViewModel(
     void loadRelatedData();
   }, [loadData, loadRelatedData, tenantId, userId]);
 
-  const selectSeason = useCallback((id: string) => {
-    setState((prev) => ({ ...prev, selectedSeasonId: id }));
+  const selectSeason = useCallback((id: string | null) => {
+    setState((prev) => (prev.selectedSeasonId === id ? prev : { ...prev, selectedSeasonId: id }));
   }, []);
 
   const openCreateDialog = useCallback(() => {

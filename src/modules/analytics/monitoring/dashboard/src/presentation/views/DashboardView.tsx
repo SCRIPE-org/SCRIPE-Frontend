@@ -13,7 +13,7 @@
  * Individual route pages (/audit, /security, /analytics) still work standalone.
  */
 import { useState } from "react";
-import dynamic from "next/dynamic";
+import dynamic from "@core/routing/dynamic";
 import { useDashboardViewModel } from "../viewmodels/useDashboardViewModel";
 import { useDashboardRealtime } from "../viewmodels/useDashboardRealtime";
 import { useDashboardTheme } from "../hooks/useDashboardTheme";
@@ -42,40 +42,33 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
 // Lazy-load heavy chart/section components (not above-the-fold)
 const LoginActivityChart = dynamic(
   () => import("../components/LoginActivityChart").then((m) => ({ default: m.LoginActivityChart })),
-  { ssr: false },
 );
 const EventDistributionChart = dynamic(
   () =>
     import("../components/EventDistributionChart").then((m) => ({
       default: m.EventDistributionChart,
     })),
-  { ssr: false },
 );
 const RecentChangesSection = dynamic(
   () =>
     import("../components/RecentChangesSection").then((m) => ({ default: m.RecentChangesSection })),
-  { ssr: false },
 );
 const MonitoringExportDialog = dynamic(
   () =>
     import("@modules/monitoring/core").then((m) => ({
       default: m.MonitoringExportDialog,
     })),
-  { ssr: false },
 );
 
 // Lazy-load embedded sub-views
 const AuditView = dynamic(
   () => import("@modules/monitoring/audit").then((m) => ({ default: m.AuditView })),
-  { ssr: false },
 );
 const SecurityDashboardView = dynamic(
   () => import("@modules/monitoring/security").then((m) => ({ default: m.SecurityDashboardView })),
-  { ssr: false },
 );
 const TenantAnalyticsView = dynamic(
   () => import("@modules/monitoring/analytics").then((m) => ({ default: m.TenantAnalyticsView })),
-  { ssr: false },
 );
 
 // A live-status dot reads its state through colour alone — it does not pulse

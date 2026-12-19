@@ -20,12 +20,12 @@ const { mockGetProfile, mockUpdateProfile, mockToastError, mockToastWarning } = 
   mockToastWarning: vi.fn(),
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   usePathname: () => "/account/dossier",
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
 }));
 
-vi.mock("next/link", () => ({
+vi.mock("@core/routing/link", () => ({
   default: ({
     href,
     children,

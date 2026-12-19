@@ -1,12 +1,12 @@
 /// SCRIPE Service Worker — Static-Only Public Shell Cache (SW-01 Hardened)
-/// Security Invariant: NEVER cache "/api/*", "?_rsc=", cross-origin requests,
+/// Security Invariant: NEVER cache "/api/*", reserved metadata, cross-origin requests,
 /// authenticated requests, HTML navigations, or private/no-store responses.
 
 const CACHE_VERSION = "scripe-v3-static-only";
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 
-// Offline fallback shell & public static branding only (never "/" which may 307-redirect or carry SSR state)
-const APP_SHELL = ["/manifest.json", "/brand/app-logo-1024.png", "/offline.html"];
+// Offline fallback shell and public static branding only. Root HTML varies per session.
+const APP_SHELL = ["/manifest.json", "/brand/app-logo-1024.png", "/offline.html", "/offline.js"];
 
 function hasNoStoreOrPrivateCacheHeader(response) {
   const cc = (response.headers.get("cache-control") || "").toLowerCase();
@@ -25,9 +25,6 @@ function isCacheablePublicResponse(response) {
 }
 
 function isStaticAssetPathname(pathname) {
-  if (pathname.startsWith("/_next/data/") || pathname.startsWith("/api/")) {
-    return false;
-  }
   return /\.(js|css|png|jpg|jpeg|svg|webp|avif|ico|woff2?)$/i.test(pathname);
 }
 
@@ -78,10 +75,11 @@ self.addEventListener("fetch", (event) => {
   // Never intercept cross-origin requests (e.g. https://api.scripe.org)
   if (url.origin !== self.location.origin) return;
 
-  // Never intercept or cache API routes, Next.js RSC flight payloads, or Authorization-bearing calls
+  // Internal assets and metadata requests must bypass the public cache.
   if (
     url.pathname.startsWith("/api/") ||
-    url.searchParams.has("_rsc") ||
+    url.pathname.startsWith("/_") ||
+    Array.from(url.searchParams.keys()).some((key) => key.startsWith("_")) ||
     request.headers.has("authorization")
   ) {
     return;

@@ -1,7 +1,7 @@
 /**
  * Authoritative Route Existence Manifest (Single Source of Truth)
  *
- * Inventories all concrete Next.js App Router pages (`src/app/<routes>/page.tsx`) and
+ * Inventories all concrete TanStack Router destinations in `src/routes` and
  * defines each route's authorization binding model so RouteGuard, PermissionProvider,
  * routeSlice, and proxy enforce consistent, fail-closed route security:
  *
@@ -15,7 +15,7 @@
 export type ManifestRouteBinding = "public" | "shell_authenticated" | "menu_bound";
 
 export interface AppRouteManifestEntry {
-  /** Next.js App Router template pattern (e.g., "/roles", "/roles/[id]") */
+  /** Backend-compatible URL pattern (e.g., "/roles", "/roles/[id]") */
   pattern: string;
   /** Route security classification */
   binding: ManifestRouteBinding;
@@ -49,7 +49,7 @@ export function normalizeRoutePath(rawPath: string): string {
 }
 
 /**
- * Match a concrete pathname against a Next.js App Router template pattern.
+ * Match a concrete pathname against a TanStack Router template pattern.
  * Supports static segments, single dynamic segments (`[id]`), and trailing catch-all (`[...slug]`).
  */
 export function matchesManifestPattern(pathname: string, pattern: string): boolean {
@@ -95,7 +95,7 @@ export function matchesManifestPattern(pathname: string, pattern: string): boole
 }
 
 /**
- * Complete inventory of all 233 App Router `page.tsx` routes.
+ * Access bindings checked against the registered TanStack route tree.
  */
 export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
   // ── Public Routes (18) ────────────────────────────────────────────────────

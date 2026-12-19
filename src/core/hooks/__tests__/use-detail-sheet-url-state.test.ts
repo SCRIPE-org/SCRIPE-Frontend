@@ -6,7 +6,7 @@ const pushMock = vi.fn();
 const replaceMock = vi.fn();
 let currentQuery = "";
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({
     push: pushMock,
     replace: replaceMock,
@@ -38,7 +38,7 @@ describe("useDetailSheetUrlState", () => {
       { scroll: false },
     );
 
-    // Simulate Next.js router navigation + browser back
+    // Simulate TanStack Router navigation + browser back
     currentQuery = "status=Active&page=2&selected=enc-123";
     rerender();
     expect(result.current.selectedId).toBe("enc-123");

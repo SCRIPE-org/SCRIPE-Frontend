@@ -16,7 +16,7 @@ import {
   type TopbarContextPillProps,
 } from "@core/ui/layout/shared/topbar-context-pill";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useWorkspace } from "@core/providers/workspace-provider";
 import { useWorkspaceTransitionContext } from "../nexus-layout";

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect, useMemo } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams } from "@core/routing/navigation";
+import { loginVisit } from "@core/routing/login-visit";
 import { useAuthLogin } from "@modules/auth/core/src/presentation/viewmodels/useAuthLogin";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useServices } from "@core/providers/service-provider";
@@ -70,7 +71,7 @@ export function useLoginViewModel() {
   }, [cooldownSeconds]);
 
   useEffect(() => {
-    authRepositoryRef.current?.clearSessionOnLoginMount?.();
+    loginVisit.enter(() => authRepositoryRef.current?.clearSessionOnLoginMount?.());
   }, []);
 
   useEffect(() => {

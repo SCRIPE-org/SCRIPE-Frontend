@@ -18,7 +18,7 @@ import React, {
   useState,
   useCallback,
 } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@core/routing/navigation";
 import {
   HubConnectionBuilder,
   HubConnection,
@@ -56,7 +56,7 @@ export function useSignalRContext(): SignalRContextValue {
 
 // ─── Hub URL helper ──────────────────────────────────────────────────
 function getHubUrl(hubPath: string): string {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api";
+  const apiUrl = process.env.VITE_API_URL || "http://localhost:5035/api";
   const origin = apiUrl.replace(/\/api\/?$/, "");
   return `${origin}${hubPath}`;
 }

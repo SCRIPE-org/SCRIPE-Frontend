@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@core/routing/link";
 
 interface CredentialsFormFooterProps {
   isPlatformMode: boolean;

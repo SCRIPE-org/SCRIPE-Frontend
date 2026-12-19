@@ -98,7 +98,7 @@ const mockSubVm = vi.hoisted(() => ({
   selectedEditionEntity: null,
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({
     push: vi.fn(),
     back: vi.fn(),

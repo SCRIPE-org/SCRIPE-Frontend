@@ -14,7 +14,7 @@ import type {
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 
 /**
  * React hook/ViewModel orchestrating state and data flows for tenant plans view model.

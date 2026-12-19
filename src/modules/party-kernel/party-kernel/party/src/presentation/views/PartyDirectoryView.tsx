@@ -1,7 +1,7 @@
 "use client";
 
 import React, { memo, useState, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { usePartyDirectoryViewModel } from "../viewmodels/usePartyDirectoryViewModel";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";

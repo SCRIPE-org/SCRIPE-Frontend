@@ -20,7 +20,7 @@
  */
 
 import * as React from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { cn } from "@core/common/utils";
 import { sanitizeHttpUrl } from "@core/common/sanitize";
 import { Card, CardContent } from "@core/ui/card";

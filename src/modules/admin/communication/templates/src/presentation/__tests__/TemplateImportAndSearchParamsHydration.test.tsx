@@ -28,7 +28,7 @@ const {
   mockGetById: vi.fn(),
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useParams: mockUseParams,
   useRouter: () => ({ push: mockRouterPush }),
   useSearchParams: mockUseSearchParams,

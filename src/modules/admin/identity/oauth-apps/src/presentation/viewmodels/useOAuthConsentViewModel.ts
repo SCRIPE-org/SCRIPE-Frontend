@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef, useCallback } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams, useRouter } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useAppStore } from "@core/store/useAppStore";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
@@ -102,8 +102,8 @@ export function useOAuthConsentViewModel(): OAuthConsentViewModelResult {
         connectAuthorizeUrl = authRepository.buildOidcAuthorizeUrl(searchParams);
       } else {
         const backendUrl =
-          process.env.NEXT_PUBLIC_IDENTITY_API_URL ||
-          process.env.NEXT_PUBLIC_API_URL ||
+          process.env.VITE_IDENTITY_API_URL ||
+          process.env.VITE_API_URL ||
           "http://localhost:5035/api";
         let baseHost = backendUrl.replace(/\/(?:api|identity)\/?$/, "");
         try {

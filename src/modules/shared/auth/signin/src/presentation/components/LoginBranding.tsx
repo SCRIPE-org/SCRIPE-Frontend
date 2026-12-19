@@ -6,7 +6,7 @@ import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
 import { useI18n } from "@core/providers/i18n-provider";
 import { SlotRenderer } from "./SlotRenderer";
 import type { SlotConfig } from "@modules/auth/core/domain/entities/LoginBrandingTypes";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 interface BrandingCopyright {
   copyrightText?: string | null;

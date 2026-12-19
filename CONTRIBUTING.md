@@ -6,8 +6,8 @@
 
 ## 1. Prerequisites & Stack
 
-- **Node.js** >= 22 · **pnpm** >= 9
-- **Next.js 16.4.6** (App Router) · **React 19.3.1** · **TypeScript 5**
+- **Node.js** 26.12.1 · **pnpm** 12.15.0
+- **Vite** with TanStack Router · **React 19.3.1** · **TypeScript 7.1.2**
 - **Tailwind CSS 4.3.5** + Nexus Design Tokens
 - **TanStack Query v5** (server state) · **Zustand v5** (client state) · **Zod v4** (validation)
 - **Quality & Testing:** `oxlint` · `oxfmt` · `Vitest` · `Playwright`
@@ -37,6 +37,12 @@ View (pure UI, <= 300 lines)
 
 ---
 
+### Adding a page
+
+Define pages directly in `src/routes/**/*.tsx` with `createFileRoute`. Put protected pages under `src/routes/_modules/`. Keep shared React layouts, views and styles in `src/shell/`. Session handlers live in `server/session/`. The TanStack Router Vite plugin updates `src/routeTree.gen.ts` on dev and build. Review and commit that tree with the route files. Build before typechecking. Verify route parity in Vitest, then check direct navigation, refresh, menu access, permissions and RTL. See [route components and module views](docs/architecture/components.md). Install Playwright Chromium for host checks.
+
+---
+
 ## 3. Branching & Micro-Commits
 
 1. Branch from `origin/development` using `<type>/<ISSUE-KEY>-<domain-slug>` (`feat/`, `fix/`, `security/`, `refactor/`, `perf/`, `docs/`, `chore/`).
@@ -55,8 +61,11 @@ pnpm dev
 # Verification gates (also runnable from monorepo root via `scripe`)
 pnpm run lint                 # oxlint
 pnpm exec oxfmt --check src/  # oxfmt formatting check
-pnpm run test                 # Vitest unit/component tests
-pnpm run build                # Next.js production build
+pnpm build                    # Vite updates the route tree and builds the app and Node host
+pnpm typecheck                # Check against the refreshed tree
+pnpm test --run               # Vitest including route parity
+pnpm test:host                # Built host and browser checks
+pnpm test:relay               # Session relay and trusted proxy checks
 
 # From monorepo root:
 scripe build frontend

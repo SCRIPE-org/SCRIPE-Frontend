@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Zap, UserPlus, Building2, ShieldCheck, Settings } from "lucide-react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card } from "@core/ui/card";
 import type { TenantQuickActionItem } from "./tenantTypes";

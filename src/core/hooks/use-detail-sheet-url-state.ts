@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "@core/routing/navigation";
 
 export interface UseDetailSheetUrlStateOptions {
   /** URL query parameter name used to track the active detail record ID. Defaults to `"selected"`. */

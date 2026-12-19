@@ -17,7 +17,7 @@ import {
   DollarSign,
   Eye,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 
 import { useEditionCreateViewModel } from "../viewmodels/useEditionCreateViewModel";
 import { WizardStepIndicator } from "../components/wizard/WizardStepIndicator";

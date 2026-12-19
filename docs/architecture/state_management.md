@@ -45,8 +45,6 @@ graph TB
 
 ```typescript
 // src/modules/hr/src/presentation/viewmodels/useEmployees.ts
-"use client";
-
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { container } from "../../di";
 
@@ -344,7 +342,6 @@ export const en = {
 ### Using the `t()` Function
 
 ```typescript
-'use client';
 import { Language } from '@core/providers/LanguageProvider';
 
 export function MyComponent() {
@@ -367,45 +364,30 @@ export function MyComponent() {
 }
 ```
 
-### Language Switching
+### Language switching
 
-```typescript
-'use client';
-import { Language } from '@core/providers/LanguageProvider';
+Use the shared language switcher in the shell. It renders localised names and delegates the preference change to the language provider.
 
-export function LanguageSwitcher() {
-  const { language, setLanguage } = Language();
+```tsx
+import { LanguageSwitcher } from "@core/ui/layout/common/language-switcher";
 
-  return (
-    <button onClick={() => setLanguage(language === 'ar' ? 'en' : 'ar')}>
-      {language === 'ar' ? 'English' : 'العربية'}
-    </button>
-  );
+export function LanguageMenu() {
+  return <LanguageSwitcher />;
 }
 ```
 
-### SSR Fallback
+### Initial language
 
-The `Language()` hook provides fallback values during SSR:
-
-```typescript
-// Returns this when window is undefined (SSR)
-{
-  language: 'en',
-  direction: 'ltr',
-  setLanguage: () => {},
-  t: (key) => key,  // Returns the key itself
-}
-```
+The document host supplies the first-paint language and direction. Keep the browser language provider aligned with the saved preference on navigation and reload.
 
 ### STRICT RULES
 
 > [!IMPORTANT]
-> **NO `[locale]` folders in `src/app/`!** Localization is handled via `LanguageProvider` context, NOT file-based routing.
+> Keep language selection in `LanguageProvider`. Switching languages preserves the current route.
 
 | ❌ DON'T                            | ✅ DO                                   |
 | ----------------------------------- | --------------------------------------- |
-| `src/app/[locale]/page.tsx`         | `src/app/page.tsx` + `LanguageProvider` |
+| `src/routes/$locale/index.tsx`         | A shared route with `LanguageProvider` |
 | `next-intl` or `next-i18next`       | Custom `LanguageProvider` with `t()`    |
 | URL-based language (`/en/`, `/ar/`) | Cookie/localStorage-based detection     |
 

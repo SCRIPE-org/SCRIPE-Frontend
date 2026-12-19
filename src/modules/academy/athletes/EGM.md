@@ -7,7 +7,7 @@ Athlete directory, child/adult/sibling intake, guardian lookup, encrypted QR pas
 ## Interface
 
 - **Barrel (`./index.ts`)**: `AcademyAthletesView`, `useAcademyAthletesViewModel`, `usePublicAthleteCardViewModel`, `AcademyAthletesRepository`, `AcademyAthletesService`, `IAcademyAthletesRepository`, `IAcademyAthletesService`, `ACADEMY_ATHLETES_ENDPOINTS`, domain entities (`./src/domain/entities/AcademyAthlete.ts`)
-- **Public Verification Component (`./src/presentation/components/AthleteCard.tsx`)**: `AthleteCard`, `AthleteCardProps`, `resolveAthleteCardStatusVariant`, `localizeAthleteCardStatus` (consumed by `src/app/academy/card/[token]/page.tsx`)
+- **Public Verification Component (`./src/presentation/components/AthleteCard.tsx`)**: `AthleteCard`, `AthleteCardProps`, `resolveAthleteCardStatusVariant`, `localizeAthleteCardStatus` (consumed by `src/routes/academy/card/$token.tsx`)
 - **Endpoints (`./src/data/services/academy-athletes.endpoints.ts`)**: `LIST`, `GET_BY_ID`, `GET_QR`, `ROTATE_QR`, `GET_CARD` (`/academy/athletes/card/:token`), `GUARDIANS`, `REGISTER_CHILD`, `REGISTER_ADULT`, `LINK_SIBLING`, `ADD_PARTICIPATION`, `SPORTS`
 
 ## Invariants

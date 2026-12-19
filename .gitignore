@@ -13,8 +13,7 @@
 # testing
 /coverage
 
-# next.js
-/.next/
+# Exported assets
 /out/
 
 # production
@@ -52,3 +51,8 @@ e2e/helpers/.auth-storage-state.json
 .ua/
 .understand-anything/
 .understandignore
+
+/dist/
+/build-server/
+/.tanstack/
+*.log

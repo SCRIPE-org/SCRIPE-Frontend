@@ -37,7 +37,7 @@ const testMocks = vi.hoisted(() => ({
   permissions: { hasPermission: () => true },
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => testMocks.router,
   usePathname: () => "/academy/groups",
   useSearchParams: () => testMocks.searchParams,

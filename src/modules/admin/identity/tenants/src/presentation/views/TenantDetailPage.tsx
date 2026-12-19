@@ -9,7 +9,7 @@
  */
 "use client";
 
-import dynamic from "next/dynamic";
+import dynamic from "@core/routing/dynamic";
 import { PageBreadcrumbs } from "@core/ui/page-breadcrumbs";
 import { Skeleton } from "@core/ui/skeleton";
 import { ErrorMessage } from "@core/ui/error-message";
@@ -21,15 +21,12 @@ import { useTenantDetailViewModel } from "../viewmodels/useTenantDetailViewModel
 // Lazy-load heavy sub-sections
 const TenantHeader = dynamic(
   () => import("../components/TenantHeader").then((m) => ({ default: m.TenantHeader })),
-  { ssr: false },
 );
 const TenantStats = dynamic(
   () => import("../components/TenantStats").then((m) => ({ default: m.TenantStats })),
-  { ssr: false },
 );
 const TenantTabs = dynamic(
   () => import("../components/TenantTabs").then((m) => ({ default: m.TenantTabs })),
-  { ssr: false },
 );
 
 interface TenantDetailPageProps {

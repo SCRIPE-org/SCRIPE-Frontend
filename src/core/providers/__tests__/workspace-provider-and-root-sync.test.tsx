@@ -14,7 +14,7 @@ const mockReplace = vi.fn();
 const mockFetchWorkspaceMenu = vi.fn().mockResolvedValue(null);
 const mockCanAccessPage = vi.fn((_path: string) => true);
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   usePathname: () => mockPathname,
   useRouter: () => ({
     push: mockPush,

@@ -13,7 +13,7 @@ import { IDENTITY_ENDPOINTS } from "@core/config/api-endpoints/identity.endpoint
 
 let mockPathname = "/crm/leads";
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({
     push: vi.fn(),
     replace: vi.fn(),

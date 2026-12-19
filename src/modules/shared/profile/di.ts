@@ -3,7 +3,7 @@
  * Profile Module DI Container
  *
  * Profile is part of the Identity backend module.
- * Uses NEXT_PUBLIC_IDENTITY_API_URL with fallback to NEXT_PUBLIC_API_URL.
+ * Uses VITE_IDENTITY_API_URL with fallback to VITE_API_URL.
  */
 import { getModuleApiService } from "@core/services/api-factory";
 import { ProfileService } from "./core/src/data/services/ProfileService";

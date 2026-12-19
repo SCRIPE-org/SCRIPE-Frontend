@@ -16,7 +16,7 @@ import { DetailPageSkeleton } from "@core/ui/skeleton-composites";
 import { ErrorMessage } from "@core/ui/error-message";
 import { ArrowLeft, Save, AppWindow } from "lucide-react";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
-import Image from "next/image";
+import Image from "@core/routing/image";
 import { GeneratedSecretAlert } from "../components/GeneratedSecretAlert";
 import { OAuthAppWizard } from "../components/OAuthAppWizard";
 import { SamlEditTabs } from "../components/SamlEditTabs";

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-const GLOBALS_CSS_PATH = path.resolve(process.cwd(), "src/app/globals.css");
+const GLOBALS_CSS_PATH = path.resolve(process.cwd(), "src/shell/globals.css");
 const SILEO_TOAST_PATH = path.resolve(process.cwd(), "src/core/ui/sileo-toast/sileo-toast.ts");
 const SILEO_TOASTER_PATH = path.resolve(process.cwd(), "src/core/ui/sileo-toast/sileo-toaster.tsx");
 

@@ -193,7 +193,6 @@ All sub-modules follow the same SOLID architecture:
 ### View (~60 lines)
 
 ```typescript
-'use client';
 export function SubModuleView() {
     const vm = useSubModuleViewModel();
     return (
@@ -234,28 +233,27 @@ View → ViewModel → Repository → API Service → Backend
 
 ## Route Registration
 
-Each sub-module is connected to the app router via `src/app/(modules)/`:
+The pathless `_modules` layout hosts protected pages. The roles list uses `/roles` and a role record uses a path such as `/roles/42`. See the [component guide](../architecture/components.md) for the detail route.
 
-```
-src/app/(modules)/
-├── admins/page.tsx          → AdminManagementView
-├── analytics/page.tsx       → AnalyticsView
-├── audit/page.tsx           → AuditLogView
-├── dashboard/page.tsx       → DashboardView
-├── recycle-bin/page.tsx     → RecycleBinView
-├── roles/page.tsx           → RoleListView
-├── roles/[id]/page.tsx      → RoleDetailView
-├── tenants/page.tsx         → TenantListView
-├── tenants/[id]/page.tsx    → TenantDetailView
-├── messaging/
-│   ├── email-composer/page.tsx  → EmailComposerView
-│   ├── templates/page.tsx       → MessageTemplatesView
-│   ├── templates/[id]/page.tsx  → TemplateFormView
-│   └── notifications/page.tsx   → NotificationSenderView
-└── settings/
-    ├── menus/page.tsx       → MenuManagementView
-    ├── permissions/page.tsx → PermissionListView
-    └── tenant/page.tsx      → TenantSettingsView
+```text
+src/routes/_modules/
+├── admins.tsx
+├── analytics/index.tsx
+├── audit.tsx
+├── dashboard.tsx
+├── recycle-bin.tsx
+├── roles/
+│   ├── index.tsx
+│   └── $id.tsx
+├── tenants/
+│   ├── index.tsx
+│   ├── create.tsx
+│   └── $id.tsx
+├── communication/
+│   ├── message-composer.tsx
+│   └── notifications.tsx
+├── customization/menus/index.tsx
+└── settings/permissions.tsx
 ```
 
 ---

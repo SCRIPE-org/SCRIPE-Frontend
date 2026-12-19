@@ -10,7 +10,7 @@ import {
   Database,
   ShieldAlert,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@core/ui/card";
 import { Button } from "@core/ui/button";

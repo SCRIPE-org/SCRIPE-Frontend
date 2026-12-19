@@ -7,7 +7,7 @@ const mockLogout = vi.fn().mockResolvedValue(undefined);
 const mockPush = vi.fn();
 let mockShowAvatar = true;
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 

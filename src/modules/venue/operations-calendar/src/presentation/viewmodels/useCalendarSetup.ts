@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useNavigate } from "@tanstack/react-router";
+import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "@core/routing/navigation";
 import { getSavedFacilityId } from "@modules/venue/shared";
 import type { Facility } from "@modules/venue/types";
 import type { getVenueContainer } from "@modules/venue/di";
@@ -42,29 +43,7 @@ export function todayInTimeZone(timeZoneId: string): string {
   return localPrefillForInstant(new Date().toISOString(), timeZoneId).date;
 }
 
-export function syncCalendarUrlParams(newParams: {
-  date?: string;
-  facilityId?: string;
-  resourceId?: string;
-}) {
-  if (typeof window === "undefined") return;
-  try {
-    const url = new URL(window.location.href);
-    if (newParams.date !== undefined) {
-      if (newParams.date) url.searchParams.set("date", newParams.date);
-      else url.searchParams.delete("date");
-    }
-    if (newParams.facilityId !== undefined) {
-      if (newParams.facilityId) url.searchParams.set("facilityId", newParams.facilityId);
-      else url.searchParams.delete("facilityId");
-    }
-    if (newParams.resourceId !== undefined) {
-      if (newParams.resourceId) url.searchParams.set("resourceId", newParams.resourceId);
-      else url.searchParams.delete("resourceId");
-    }
-    window.history.replaceState(null, "", `${url.pathname}${url.search}`);
-  } catch {}
-}
+type CalendarFilters = Partial<Record<"date" | "facilityId" | "resourceId", string>>;
 
 interface UseCalendarSetupProps {
   facilityRepository: VenueContainer["facilityRepository"];
@@ -100,7 +79,27 @@ export function useCalendarSetup({
   const [resourceId, setResourceIdState] = useState("");
   const [date, setDateState] = useState(() => new Date().toISOString().slice(0, 10));
 
-  const syncUrl = syncCalendarUrlParams;
+  const navigate = useNavigate();
+  const syncUrl = useCallback(
+    (changes: CalendarFilters) => {
+      void navigate({
+        to: ".",
+        replace: true,
+        resetScroll: false,
+        hash: true,
+        search: (previous) => {
+          const next: Record<string, unknown> = { ...previous };
+          for (const [key, value] of Object.entries(changes)) {
+            if (value === undefined) continue;
+            if (value) next[key] = value;
+            else delete next[key];
+          }
+          return next;
+        },
+      });
+    },
+    [navigate],
+  );
 
   useEffect(() => {
     let active = true;

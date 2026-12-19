@@ -17,7 +17,7 @@ import { getDevAdminPassword } from "./helpers/auth-credentials";
  * Unmocked Live E2E Acceptance Suite:
  * Admin Onboarding Setup Email Dispatch, Resend Cooldown, Account Activation & Communication Lifecycle.
  *
- * Invariants verified against live ASP.NET Core (:5035), PostgreSQL (SCRIPE_UAT), Hangfire, and Next.js (:3000):
+ * Invariants verified against live ASP.NET Core (:5035), PostgreSQL (SCRIPE_UAT), Hangfire, and Vite (:3000):
  * - Zero `page.route()` network stubs or mocks.
  * - Zero hardcoded or logged plaintext credentials/tokens.
  * - Create Admin (`sendSetupEmail: true`) dispatches `"AccountSetup"` automatically via `IEmailQueue` -> Hangfire

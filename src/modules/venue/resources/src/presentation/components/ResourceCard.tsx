@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import {
   CalendarDays,
   Clock,

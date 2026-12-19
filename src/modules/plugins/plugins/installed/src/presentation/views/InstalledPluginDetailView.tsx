@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { PluginFrame } from "@core/plugins/plugin-sdk/PluginFrame";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
@@ -16,7 +16,7 @@ import { PluginHealthBadge } from "../components/PluginHealthBadge";
 import { PluginStatusBadge } from "../components/PluginStatusBadge";
 import { useInstalledPluginDetailViewModel } from "../viewmodels/useInstalledPluginDetailViewModel";
 import { formatUtc, formatDateTimeUtc } from "@core/common/utils";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 interface InstalledPluginDetailViewProps {
   /** The PluginInstallation ID from the route segment [installationId]. */

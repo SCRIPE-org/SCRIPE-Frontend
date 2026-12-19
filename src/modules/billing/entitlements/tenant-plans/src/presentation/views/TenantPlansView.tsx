@@ -36,7 +36,7 @@ import {
 } from "@core/ui/dialog";
 import { Pencil, Trash2, Eye, Rocket, Archive, Settings2, Columns } from "lucide-react";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 
 const PLAN_STATUS_TONE: Record<string, CellStatusDotTone> = {
   Published: "success",

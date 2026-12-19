@@ -1,0 +1,28 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { routeHead } from "@/shell/route-head";
+import Loading from "@/shell/modules/workspace-admin/Loading";
+import PageError from "@/shell/modules/Error";
+import NotFound from "@/shell/modules/NotFound";
+import { DsrDetailView } from "@modules/compliance/dsr";
+import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
+
+export const Route = createFileRoute("/_modules/compliance/dsr/$id")({
+  component: DsrDetailPage,
+  head: () =>
+    routeHead({
+      title: "DSR Details",
+      description: "View and process Data Subject Request details",
+    }),
+  pendingComponent: Loading,
+  errorComponent: PageError,
+  notFoundComponent: NotFound,
+});
+
+function DsrDetailPage() {
+  const { id } = Route.useParams();
+  return (
+    <ModuleErrorBoundary moduleName="compliance.dsrDetailTitle">
+      <DsrDetailView id={id} />
+    </ModuleErrorBoundary>
+  );
+}

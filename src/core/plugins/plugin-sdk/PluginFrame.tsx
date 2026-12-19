@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useEffect, useCallback, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { PluginBridge } from "./PluginBridge";
 import type { PluginToHostMessage } from "./types";

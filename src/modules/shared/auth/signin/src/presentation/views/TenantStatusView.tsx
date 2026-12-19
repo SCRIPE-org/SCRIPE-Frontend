@@ -11,9 +11,9 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { BRAND } from "@core/config/branding";
 import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
 import { AlertTriangle, XCircle, SearchX } from "lucide-react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import type { TenantBranding } from "@modules/auth/core/domain/entities/TenantBranding";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 // ─── Suspended / Canceled View ────────────────────────────
 

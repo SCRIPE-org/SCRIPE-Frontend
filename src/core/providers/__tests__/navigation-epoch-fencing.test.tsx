@@ -19,7 +19,7 @@ const mockFetchBootstrap = vi.fn();
 const mockFetchWorkspaceMenu = vi.fn();
 const navTestState = { tenantId: "tenant-alpha" as string | null, token: true };
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
   usePathname: () => "/hub",

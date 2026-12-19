@@ -23,7 +23,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import type { WorkspaceChoice } from "@modules/auth/core/domain/errors/AuthErrors";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 

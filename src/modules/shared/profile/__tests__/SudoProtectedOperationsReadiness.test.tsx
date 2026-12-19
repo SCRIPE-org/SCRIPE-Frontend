@@ -61,7 +61,7 @@ vi.mock("@modules/profile/di", () => ({
   },
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ replace: mockReplace, push: vi.fn() }),
   usePathname: () => "/account/security",
   useSearchParams: () => new URLSearchParams(),

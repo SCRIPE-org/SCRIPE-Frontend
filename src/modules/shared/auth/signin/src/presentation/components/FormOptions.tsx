@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { Checkbox } from "@core/ui/checkbox";
 import { Label } from "@core/ui/label";
 

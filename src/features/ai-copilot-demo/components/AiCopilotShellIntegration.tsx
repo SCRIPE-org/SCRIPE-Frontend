@@ -6,7 +6,7 @@ import { AiCopilotTriggerButton } from "./AiCopilotTriggerButton";
 import { AiCopilotPanel } from "./AiCopilotPanel";
 
 export function isAiCopilotDemoEnabled(): boolean {
-  return process.env.NEXT_PUBLIC_SCRIPE_AI_DEMO === "true";
+  return process.env.VITE_SCRIPE_AI_DEMO === "true";
 }
 
 interface AiCopilotDemoHostProps {
@@ -18,7 +18,7 @@ interface AiCopilotDemoHostProps {
 
 /**
  * Single self-contained integration host for the authenticated SCRIPE shell (`NexusLayout`).
- * Mounted only when `NEXT_PUBLIC_SCRIPE_AI_DEMO === "true"`.
+ * Mounted only when `VITE_SCRIPE_AI_DEMO === "true"`.
  */
 export function AiCopilotDemoHost({ children }: AiCopilotDemoHostProps) {
   const demo = useAiCopilotDemo();

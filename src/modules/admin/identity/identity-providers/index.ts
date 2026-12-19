@@ -15,6 +15,6 @@ export type {
 // Domain interfaces
 export type { IIdentityProviderRepository } from "./src/domain/interfaces/IIdentityProviderRepository";
 
-// Views (for page.tsx connectors)
+// Views (for TanStack routes)
 export { IdentityProvidersView } from "./src/presentation/views/IdentityProvidersView";
 export { IdentityProviderDetailView } from "./src/presentation/views/IdentityProviderDetailView";

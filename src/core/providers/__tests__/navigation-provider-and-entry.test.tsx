@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NavigationProvider, isTransientHttpError } from "../navigation-provider";
 import { useActiveRootSync } from "../hooks/useActiveRootSync";
-import HomePage from "@/app/(modules)/page";
+import HomePage from "@/shell/modules/HomePage";
 import { DashboardLayout } from "@core/ui/layout/dashboard-layout";
 import { useAppStore } from "@core/store/useAppStore";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
@@ -25,7 +25,7 @@ const mockFetchRoutes = vi.fn();
 const mockFetchDefaultWorkspace = vi.fn();
 const mockFetchWorkspaceMenu = vi.fn();
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({
     replace: mockRouterReplace,
     push: vi.fn(),
@@ -233,7 +233,7 @@ function buildBootstrapFixture(overrides?: {
   };
 }
 
-describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & DashboardLayout error recovery", () => {
+describe("NavigationProvider single-pass bootstrap, shell/modules/HomePage.tsx & DashboardLayout error recovery", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
@@ -576,7 +576,7 @@ describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & Das
       expect(mockFetchNavigationBootstrap).toHaveBeenCalledWith("/crm/leads");
     });
 
-    // Next.js navigates to /?redirect=%2Fcrm%2Fleads using the already-warm single-pass cache
+    // TanStack Router navigates to /?redirect=%2Fcrm%2Fleads using the already-warm single-pass cache
     window.history.replaceState({}, "", `/?${mockSearch}`);
     rerender(
       <QueryClientProvider client={queryClient}>

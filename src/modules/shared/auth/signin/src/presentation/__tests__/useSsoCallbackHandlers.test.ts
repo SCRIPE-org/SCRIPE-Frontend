@@ -48,7 +48,7 @@ vi.mock("@core/common/secure-token-service", () => ({
   },
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({
     replace: mockRouterReplace,
   }),

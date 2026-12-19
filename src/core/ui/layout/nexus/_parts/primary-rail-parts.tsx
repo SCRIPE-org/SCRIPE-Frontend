@@ -28,7 +28,7 @@ export { DynamicIcon };
 import { Button } from "@core/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@core/ui/tooltip";
 import { useI18n } from "@core/providers/i18n-provider";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 // NOTE: no TooltipProvider here — the rail mounts ONE provider at its nav
 // root (~150ms delay). One provider per button meant N providers per render

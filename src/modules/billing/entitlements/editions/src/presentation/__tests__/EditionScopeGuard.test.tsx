@@ -74,7 +74,7 @@ const mockVersionsVm = vi.hoisted(() => ({
   cancelMutation: { mutate: mockCancelVersion, isPending: () => false },
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({
     push: mockPush,
     back: vi.fn(),

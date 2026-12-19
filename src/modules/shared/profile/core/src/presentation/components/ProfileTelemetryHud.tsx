@@ -6,7 +6,7 @@
  * Persistent Sovereign Telemetry HUD across all /account/* routes.
  */
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useAdminContext } from "@core/hooks/useAdminContext";
 import { useAppStore } from "@core/store/useAppStore";

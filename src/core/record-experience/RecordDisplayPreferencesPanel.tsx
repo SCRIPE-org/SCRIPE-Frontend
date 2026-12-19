@@ -16,7 +16,7 @@
  */
 
 import React, { useState } from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { ArrowUpRight, RotateCcw, ShieldAlert } from "lucide-react";
 import { Button } from "@core/ui/button";
 import {

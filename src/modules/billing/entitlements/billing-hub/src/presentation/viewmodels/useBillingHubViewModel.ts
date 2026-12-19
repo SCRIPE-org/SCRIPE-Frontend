@@ -1,7 +1,7 @@
 "use client";
 
 import { useAppStore } from "@core/store/useAppStore";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams } from "@core/routing/navigation";
 
 /**
  * React hook/ViewModel orchestrating state and data flows for billing hub view model.

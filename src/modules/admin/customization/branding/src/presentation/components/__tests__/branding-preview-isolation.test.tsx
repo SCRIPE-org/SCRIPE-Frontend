@@ -19,7 +19,7 @@ const privilegedSpies = {
   themeProvider: vi.fn(),
 };
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
   usePathname: () => mockPathname(),
   useSearchParams: () => new URLSearchParams(),
@@ -285,17 +285,17 @@ describe("Preview iframe sandbox and AppProvider route containment", () => {
 
   it.each(["/studio-preview", "/dashboard-preview"])(
     "detaches %s from auth, settings, API, storage, cookie, and SignalR providers in AppProvider",
-    (previewRoute) => {
+    async (previewRoute) => {
       mockPathname.mockReturnValue(previewRoute);
       const setItemSpy = vi.spyOn(window.localStorage, "setItem");
 
-      const { getByTestId, getByText } = render(
+      const { getByTestId, getByText, findByTestId } = render(
         <AppProvider initialLanguage="en">
           <PreviewProbeChild />
         </AppProvider>,
       );
 
-      expect(getByTestId("isolated")).toHaveTextContent("true");
+      expect(await findByTestId("isolated", {}, { timeout: 15000 })).toHaveTextContent("true");
       expect(getByTestId("brand-logo")).toHaveTextContent("/brand/app-logo-1024.png");
       expect(getByTestId("private-file")).toHaveTextContent("");
       expect(mockGetSessionDownloadUrl).not.toHaveBeenCalled();

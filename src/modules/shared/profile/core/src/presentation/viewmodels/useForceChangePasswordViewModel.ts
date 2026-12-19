@@ -7,7 +7,7 @@
  * with dynamic backend PasswordPolicyModel validation and single-session token rotation.
  */
 import { useState, useCallback, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useModuleQueryScope } from "@core/cache";
 import { useI18n } from "@core/providers/i18n-provider";

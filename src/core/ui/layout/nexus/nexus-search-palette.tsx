@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "@core/routing/navigation";
 import * as LucideIcons from "lucide-react";
 import { buildSearchIndex, type SearchableItem } from "@core/navigation/search";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";

@@ -1,6 +1,6 @@
 # DESIGN_MIGRATION_COMPLETION_REPORT.md — SCRIPE Relay vNext Design System & Floating Overlay Transformation
 
-**Repository:** `SCRIPE-Frontend` (Next.js `16.4.2`, React `19`, Tailwind CSS `3.4.17`)  
+**Repository:** `SCRIPE-Frontend` (React `19`, Tailwind CSS `3.4.17`)
 **Reference Specification:** `SCRIPE-Frontend/DESIGN.md` (`§0`–`§26`), `AGENTS.md`, `.agents/rules/ui-components.md`  
 **Base HEAD Commit Inspected:** `a65306410baa1d13a03b62bca7aa158b5da27e4e` + Post-`a65306410` Floating Overlay & Contrast Remediation (`#203`, `#208`/`#213`, `#219`)  
 **Verification Date:** `2026-11-15`
@@ -21,7 +21,7 @@ After the Phase A–G migration and subsequent live QA sweeps (`#179` Round 1, `
 
 | #   | Requirement                                                           | Status   | Evidence & Notes                                                                                                                                                                                                                                                                                      |
 | --- | --------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | One canonical SCRIPE visual system                                    | **DONE** | `--scripe-*` defined in `src/app/globals.css:306-364`; `--nx-*` (`globals.css:4531-4610`) and `--sx-*` read `--scripe-*`; `--edge-*` retired.                                                                                                                                                         |
+| 1   | One canonical SCRIPE visual system                                    | **DONE** | `--scripe-*` defined in `src/shell/globals.css:306-364`; `--nx-*` (`globals.css:4531-4610`) and `--sx-*` read `--scripe-*`; `--edge-*` retired.                                                                                                                                                         |
 | 2   | Relay Grid is the only active brand mark                              | **DONE** | `public/brand/app-logo.svg`, `favicon.svg`, `favicon.ico`, PWA `android-chrome-*` / `maskable-icon-512x512.png`, `public/manifest.json` verified.                                                                                                                                                     |
 | 3   | Login uses approved 3D asset without geometry drift                   | **DONE** | `/brand/auth/login-relay-grid-3d.png` verified `complete: true`, natural `519x519` (`461x461` rendered `1:1`) in Round 1/3 screenshots.                                                                                                                                                               |
 | 4   | Signup/onboarding use same identity, quieter than login               | **DONE** | Shared `.scripe-auth-stage` (`#15181C -> #0B0D10`) and flat matte Relay cards without ambient orbs/loops.                                                                                                                                                                                             |
@@ -34,7 +34,7 @@ After the Phase A–G migration and subsequent live QA sweeps (`#179` Round 1, `
 
 ---
 
-## 2. Token Evolution & Contrast Architecture (`src/app/globals.css`)
+## 2. Token Evolution & Contrast Architecture (`src/shell/globals.css`)
 
 ### Dark & Light Token Ladder (`globals.css:306-364`, `4531-4610`)
 
@@ -42,7 +42,7 @@ After the Phase A–G migration and subsequent live QA sweeps (`#179` Round 1, `
 - **Light Mode:** `--nx-ground: #F7F8F5`, `--nx-surface: #FFFFFF`, `--nx-raised: #EEF0EB`, `--nx-raised-2: #E6E8E3`, `--nx-line: #CFD4CD`, `--nx-line-hi: #767C75`, `--nx-ink: #0D0D0E`, `--nx-ink-2: #4B504C`, `--nx-ink-3: #5E635E`.
 - **Signal Lime Rule:** `--nx-accent-fill` / `--scripe-signal: #C6FF00` ALWAYS pairs with dark ink `--nx-on-fill: #0B0D10` (`16.40:1`). Light-mode text/focus uses `--nx-accent` / `--scripe-accent-text: #4C6200` (`6.88:1` on `#FFFFFF`).
 - **Semantic Status Tokens (`globals.css:330-360, 4438-4459`):** Unified across `--scripe-*`, global HSL (`--success`, `--warning`, `--warning-strong`, `--info`, `--destructive`), `--nx-*`, and `src/core/ui/tokens/brand.ts` (`92/92` WCAG AA pairs tested cleanly in Phase B `#17`).
-- **Typography & Bilingual Vertical Parity (`src/app/fonts.css`):** Verified `20` `@font-face` rules (`Inter` 300–900, `Cairo` 300–900 with `ascent-override: 106%; descent-override: 34%; line-gap-override: 0%;`; `0` missing font URLs).
+- **Typography & Bilingual Vertical Parity (`src/shell/fonts.css`):** Verified `20` `@font-face` rules (`Inter` 300–900, `Cairo` 300–900 with `ascent-override: 106%; descent-override: 34%; line-gap-override: 0%;`; `0` missing font URLs).
 
 ---
 
@@ -56,7 +56,7 @@ After the Phase A–G migration and subsequent live QA sweeps (`#179` Round 1, `
 
 ### Implemented Fixes (`12` Files)
 
-- **`SCRIPE-Frontend/src/app/globals.css` (`L2009-2051`):**
+- **`SCRIPE-Frontend/src/shell/globals.css` (`L2009-2051`):**
   - Locked `[data-radix-popper-content-wrapper], .recharts-tooltip-wrapper { transition: none !important; animation: none !important; }`.
   - Replaced `*` wildcard `data-animation` overrides with CSS custom property token scaling (`--nx-t-micro`, `--nx-t-standard`, `--nx-t-panel`: `minimal` `80ms/120ms/180ms`, `moderate` `140ms/200ms/300ms`, `high` `220ms/320ms/450ms`), preserving `0ms`/`none` locks on `[data-animation="none"]` and `[data-reduced-motion="true"]`.
   - Removed legacy `@keyframes nxExpandIn` and unlayered menu/tooltip CSS overrides; guarded container staggers away from `[role="menu"]`, `[role="listbox"]`, `[role="tooltip"]`, `[data-radix-popper-content-wrapper]`, `[data-dropdown-portal]`.

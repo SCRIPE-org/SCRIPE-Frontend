@@ -21,8 +21,8 @@
 ```mermaid
 graph TB
     subgraph "Presentation Layer"
-        NEXTJS[Next.js App Router]
-        PAGES[Pages - src/app/]
+        ROUTER[TanStack Router]
+        PAGES[Route components - src/routes/]
 
         subgraph "UI Components"
             CORE_UI[Core UI - src/core/ui/]
@@ -55,7 +55,7 @@ graph TB
         LOCALES[Localization]
     end
 
-    NEXTJS --> PAGES
+    ROUTER --> PAGES
     PAGES --> MOD_VIEWS
     MOD_VIEWS --> VIEWMODELS
     VIEWMODELS --> INTERFACES

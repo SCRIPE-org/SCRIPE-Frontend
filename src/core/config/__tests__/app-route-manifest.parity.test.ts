@@ -1,25 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { APP_ROUTE_MANIFEST, matchAppRoute } from "../app-route-manifest";
 import { PAGE_PERMISSIONS, hasPermission } from "@core/common/types/permissions";
 
-function collectAppRouterPages(dir: string, appRoot: string, out: string[] = []): string[] {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      collectAppRouterPages(fullPath, appRoot, out);
-    } else if (entry.isFile() && entry.name === "page.tsx") {
-      const relDir = path.relative(appRoot, path.dirname(fullPath)).replace(/\\/g, "/");
-      const segs =
-        relDir === ""
-          ? []
-          : relDir.split("/").filter((s) => !(s.startsWith("(") && s.endsWith(")")));
-      out.push(`/${segs.join("/")}`);
-    }
-  }
-  return out;
-}
+import { createMemoryHistory } from "@tanstack/react-router";
+import { createAppRouter } from "@/router";
+
+vi.unmock("@core/routing/navigation");
+
+const router = createAppRouter(createMemoryHistory({ initialEntries: ["/"] }));
 
 function collectBackendMenuProviderFiles(dir: string, out: string[] = []): string[] {
   if (!fs.existsSync(dir)) return out;
@@ -113,30 +103,80 @@ function backendResourceSatisfiesFrontend(
   return requiredPermissions.every((req) => hasPermission(simulatedPerms, req));
 }
 
-describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with src/app/**/page.tsx", () => {
-  const appRoot = path.resolve(process.cwd(), "src/app");
-  const diskRoutes = [...new Set(collectAppRouterPages(appRoot, appRoot))].sort();
+describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with TanStack route destinations", () => {
+  const diskRoutes = Object.keys(router.routesByPath)
+    .map((pathname) => (pathname.replace(/\/$/, "") || "/").replace(/\$(\w+)/g, "[$1]"))
+    .sort();
   const manifestPatterns = APP_ROUTE_MANIFEST.map((e) => e.pattern);
   const manifestSet = new Set(manifestPatterns);
   const pagePermissionKeys = Object.keys(PAGE_PERMISSIONS);
   const pagePermissionSet = new Set(pagePermissionKeys);
 
+  it("matches a public deep link and preserves opaque filters through navigation", async () => {
+    const history = createMemoryHistory({
+      initialEntries: ["/academy/card/00123?filter=001&filter=false"],
+    });
+    const app = createAppRouter(history);
+    await app.load();
+    expect(app.state.matches.at(-1)).toMatchObject({
+      routeId: "/academy/card/$token",
+      params: { token: "00123" },
+      status: "success",
+    });
+    expect(app.state.location.search).toEqual({ filter: ["001", "false"] });
+    await app.navigate({
+      to: "/academy/card/$token",
+      params: { token: "00456" },
+      search: true,
+      replace: true,
+    });
+    expect(history.length).toBe(1);
+    expect(history.location.href).toBe("/academy/card/00456?filter=001&filter=false");
+    history.destroy();
+  });
+
+  it("restores season navigation without losing other filters or the fragment", async () => {
+    const history = createMemoryHistory({
+      initialEntries: ["/academy/seasons?seasonId=001&filter=a&filter=b#list"],
+    });
+    const app = createAppRouter(history);
+    await app.load();
+    await app.navigate({
+      from: "/academy/seasons",
+      to: ".",
+      search: (previous) => ({ ...previous, seasonId: "002", tab: "settings" }),
+      hash: true,
+      resetScroll: false,
+    });
+    expect(app.state.location.search).toEqual({
+      seasonId: "002",
+      tab: "settings",
+      filter: ["a", "b"],
+    });
+    expect(history.location.hash).toBe("#list");
+    history.back();
+    await app.load();
+    expect(app.state.location.search).toEqual({ seasonId: "001", filter: ["a", "b"] });
+    expect(app.state.matches.at(-1)?.routeId).toBe("/_modules/academy/seasons");
+    history.destroy();
+  });
+
   it("has zero duplicate route patterns in APP_ROUTE_MANIFEST", () => {
     expect(manifestPatterns.length).toBe(manifestSet.size);
   });
 
-  it("maps every concrete src/app/**/page.tsx route in APP_ROUTE_MANIFEST with zero missing routes", () => {
+  it("maps every concrete TanStack route in APP_ROUTE_MANIFEST with zero missing routes", () => {
     const missingFromManifest = diskRoutes.filter((r) => !manifestSet.has(r));
     expect(missingFromManifest).toEqual([]);
   });
 
-  it("contains zero ghost routes in APP_ROUTE_MANIFEST that lack a src/app/**/page.tsx", () => {
+  it("contains zero ghost routes in APP_ROUTE_MANIFEST that lack a TanStack destination", () => {
     const diskSet = new Set(diskRoutes);
     const ghostManifestRoutes = manifestPatterns.filter((r) => !diskSet.has(r));
     expect(ghostManifestRoutes).toEqual([]);
   });
 
-  it("maintains exact 1:1 parity between src/app/**/page.tsx and PAGE_PERMISSIONS (zero missing, zero ghosts)", () => {
+  it("maintains exact 1:1 parity between TanStack route destinations and PAGE_PERMISSIONS (zero missing, zero ghosts)", () => {
     const missingPermissions = diskRoutes.filter((r) => !pagePermissionSet.has(r));
     const ghostPermissions = pagePermissionKeys.filter((r) => !new Set(diskRoutes).has(r));
 
@@ -269,7 +309,7 @@ describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with src/app/**/page.tsx"
       "utf8",
     );
     const hrmsPageSrc = fs.readFileSync(
-      path.join(srcRoot, "app/(modules)/(workspace-hrms)/hrms/page.tsx"),
+      path.join(srcRoot, "shell/modules/workspace-hrms/hrms/HrmsPage.tsx"),
       "utf8",
     );
     const hrmsEntryViewSrc = fs.readFileSync(
@@ -289,6 +329,8 @@ describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with src/app/**/page.tsx"
     expect(topbarPartsSrc).toContain("effectiveHomeRoute");
     expect(topbarSrc).toContain("resolveWorkspaceStartTarget");
     expect(`${hrmsPageSrc}\n${hrmsEntryViewSrc}`).toContain("effectiveHomeRoute");
-    expect(`${hrmsPageSrc}\n${hrmsEntryViewSrc}`).not.toMatch(/redirect\(["']\/hrms\/staff-members["']\)/);
+    expect(`${hrmsPageSrc}\n${hrmsEntryViewSrc}`).not.toMatch(
+      /redirect\(["']\/hrms\/staff-members["']\)/,
+    );
   });
 });

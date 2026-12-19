@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { AlertCircle, CheckCircle2, Clock3, LockKeyhole, RotateCcw } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { Badge } from "@core/ui/badge";

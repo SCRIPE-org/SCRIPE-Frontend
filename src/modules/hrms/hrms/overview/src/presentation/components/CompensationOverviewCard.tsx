@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { Banknote, Lock, Info, Layers, ChevronRight } from "lucide-react";

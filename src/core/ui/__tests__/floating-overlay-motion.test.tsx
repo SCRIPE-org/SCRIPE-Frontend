@@ -279,7 +279,7 @@ describe("Floating overlay trigger-origin motion & positioning invariants", () =
   });
 
   it("enforces wrapper locks and removes global `*` transition-duration and `nxExpandIn` from globals.css", () => {
-    const cssPath = path.resolve(__dirname, "../../../app/globals.css");
+    const cssPath = path.resolve(__dirname, "../../../shell/globals.css");
     const css = fs.readFileSync(cssPath, "utf-8");
 
     expect(css).toMatch(

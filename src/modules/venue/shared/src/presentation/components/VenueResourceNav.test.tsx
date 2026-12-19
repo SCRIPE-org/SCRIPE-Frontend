@@ -1,9 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@core/routing/navigation";
 import { VenueResourceNav } from "./VenueResourceNav";
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   usePathname: vi.fn(),
 }));
 

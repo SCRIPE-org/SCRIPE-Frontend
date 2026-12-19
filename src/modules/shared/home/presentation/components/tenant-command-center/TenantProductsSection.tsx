@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Layers, ChevronRight, Building, GraduationCap, Trophy } from "lucide-react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useWorkspaceActions } from "@core/providers/hooks/useWorkspaceActions";
 import { usePermissions } from "@core/providers/permission-provider";

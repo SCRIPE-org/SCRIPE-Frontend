@@ -28,7 +28,7 @@ const mocks = vi.hoisted(() => ({
   resetNavigation: vi.fn(),
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ replace: mocks.replace, push: vi.fn() }),
 }));
 

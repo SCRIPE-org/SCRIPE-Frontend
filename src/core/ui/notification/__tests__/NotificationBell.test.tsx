@@ -4,6 +4,9 @@ import type { NotificationItem } from "@core/notification/entities/NotificationI
 import type { NotificationViewModel } from "../useNotificationViewModel";
 import { resolveSafeActionHref } from "@core/ui/sileo-toast/sileo-toast";
 
+const push = vi.hoisted(() => vi.fn());
+vi.mock("@core/routing/navigation", () => ({ useRouter: () => ({ push }) }));
+
 const mockUseNotificationViewModel = vi.fn<() => NotificationViewModel>();
 
 vi.mock("../useNotificationViewModel", () => ({
@@ -146,6 +149,7 @@ describe("NotificationBell", () => {
 
       expect(vm.markAsRead).toHaveBeenCalledWith(id);
       expect(vm.close).toHaveBeenCalled();
+      expect(push).not.toHaveBeenCalled();
       expect(mockLocation.href).toBe("https://app.scripe.test/dashboard");
     }
   });
@@ -176,7 +180,7 @@ describe("NotificationBell", () => {
     fireEvent.click(internalButton);
     expect(vm.markAsRead).toHaveBeenCalledWith("n-rel");
     expect(vm.close).toHaveBeenCalled();
-    expect(mockLocation.href).toBe("https://app.scripe.test/venue/bookings?id=42");
+    expect(push).toHaveBeenCalledWith("https://app.scripe.test/venue/bookings?id=42");
 
     mockLocation.href = "https://app.scripe.test/dashboard";
 
@@ -184,7 +188,7 @@ describe("NotificationBell", () => {
     expect(sameOriginButton.querySelector("svg")).not.toBeNull();
     fireEvent.click(sameOriginButton);
     expect(vm.markAsRead).toHaveBeenCalledWith("n-same");
-    expect(mockLocation.href).toBe("https://app.scripe.test/academy/students#roster");
+    expect(push).toHaveBeenCalledWith("https://app.scripe.test/academy/students#roster");
   });
 
   it("resolveSafeActionHref rejects scheme-without-slashes, backslashes, and control characters", () => {

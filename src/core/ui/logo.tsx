@@ -1,11 +1,11 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { useSettings } from "@core/providers/settings-provider";
 import { useTenantBranding } from "@core/providers/tenant-branding-provider";
 import { cn } from "@core/common/utils";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 interface LogoProps {
   className?: string;

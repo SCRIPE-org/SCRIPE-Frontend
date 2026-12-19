@@ -121,9 +121,9 @@ const APPROVED_CSS_ASSET_ORIGINS = new Set([
 function getApprovedCssAssetOrigins(): Set<string> {
   const origins = new Set(APPROVED_CSS_ASSET_ORIGINS);
   for (const candidate of [
-    process.env.NEXT_PUBLIC_API_URL,
-    process.env.NEXT_PUBLIC_MEDIA_URL,
-    process.env.NEXT_PUBLIC_File_URL,
+    process.env.VITE_API_URL,
+    process.env.VITE_MEDIA_URL,
+    process.env.VITE_File_URL,
   ]) {
     if (!candidate) continue;
     try {

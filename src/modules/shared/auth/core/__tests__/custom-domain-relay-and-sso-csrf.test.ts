@@ -54,9 +54,9 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
   });
 
   it("routes all AuthService, SsoService, and Profile session-establishing flows via /api/auth/session/establish on external custom domains", async () => {
-    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://admin.scripe.org");
-    vi.stubEnv("NEXT_PUBLIC_AUTH_URL", "https://auth.scripe.org");
-    vi.stubEnv("NEXT_PUBLIC_API_URL", "https://api.scripe.org/api");
+    vi.stubEnv("VITE_APP_URL", "https://admin.scripe.org");
+    vi.stubEnv("VITE_AUTH_URL", "https://auth.scripe.org");
+    vi.stubEnv("VITE_API_URL", "https://api.scripe.org/api");
     setBrowserUrl("https://portal.club.com/login");
 
     const relayBodies: Array<Record<string, unknown>> = [];
@@ -199,7 +199,7 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
   });
 
   it("binds first-party SSO browser nonce on OIDC/SAML initiation and consumes it on handoff redemption (ASVS V10.2.2)", async () => {
-    vi.stubEnv("NEXT_PUBLIC_API_URL", "https://api.scripe.org/api");
+    vi.stubEnv("VITE_API_URL", "https://api.scripe.org/api");
     setBrowserUrl("https://ahly.admin.scripe.org/login?redirect=%2Foverview");
 
     const mockHash = "A".repeat(43);

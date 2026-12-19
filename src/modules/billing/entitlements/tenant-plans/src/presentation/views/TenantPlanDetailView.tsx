@@ -32,7 +32,7 @@ import {
   Users,
   Calendar,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 
 // ── Extracted Tab Components ──

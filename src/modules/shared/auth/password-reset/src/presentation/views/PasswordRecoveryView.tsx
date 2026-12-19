@@ -13,8 +13,8 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
-import Image from "next/image";
+import Link from "@core/routing/link";
+import Image from "@core/routing/image";
 import { ArrowLeft, AlertTriangle, Loader2, ShieldAlert } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { BRAND } from "@core/config/branding";

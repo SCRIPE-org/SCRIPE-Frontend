@@ -63,7 +63,7 @@ export class SsoService implements ISsoService {
   }
 
   buildOidcStartUrl(params: OidcChallengeParams): string {
-    const backendUrl = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5035/api").replace(
+    const backendUrl = (process.env.VITE_API_URL || "http://localhost:5035/api").replace(
       /\/+$/,
       "",
     );
@@ -144,7 +144,7 @@ export class SsoService implements ISsoService {
   }
 
   buildSamlLoginUrl(params: SamlLoginUrlParams): string {
-    const backendUrl = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5035/api").replace(
+    const backendUrl = (process.env.VITE_API_URL || "http://localhost:5035/api").replace(
       /\/+$/,
       "",
     );

@@ -26,7 +26,7 @@ import {
   PaginationNext,
 } from "@core/ui/pagination";
 import { cn } from "@core/common/utils";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { OAuthAppCard, OAuthAppItem } from "../components/OAuthAppCard";
 import { NewSecretDialog } from "../components/NewSecretDialog";

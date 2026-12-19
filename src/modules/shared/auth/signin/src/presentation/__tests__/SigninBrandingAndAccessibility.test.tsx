@@ -8,7 +8,7 @@ import { PostCredentialWorkspaceSelector } from "../components/PostCredentialWor
 import { LoginBranding } from "../components/LoginBranding";
 import { getSafeRedirectPath } from "../utils/redirect-safety";
 
-vi.mock("next/link", () => ({
+vi.mock("@core/routing/link", () => ({
   default: ({
     href,
     children,
@@ -20,9 +20,8 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-vi.mock("next/image", () => ({
+vi.mock("@core/routing/image", () => ({
   default: (props: React.ImgHTMLAttributes<HTMLImageElement>) => (
-    // eslint-disable-next-line @next/next/no-img-element
     <img {...props} alt={props.alt ?? ""} />
   ),
 }));

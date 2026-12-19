@@ -5,7 +5,7 @@
  */
 "use client";
 
-import Image from "next/image";
+import Image from "@core/routing/image";
 import { Palette, Pencil } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";

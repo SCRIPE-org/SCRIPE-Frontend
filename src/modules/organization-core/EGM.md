@@ -2,7 +2,7 @@
 
 ## System Overview
 
-Next.js 16 strict 5-layer MVVM structural hierarchy module providing shared organizational primitives (`DepartmentsView` with table + `TreeView` hierarchy switching, branches, business units, legal entities, sites, and teams) consumed cleanly across SCRIPE workspaces.
+Vite strict 5-layer MVVM structural hierarchy module providing shared organizational primitives (`DepartmentsView` with table + `TreeView` hierarchy switching, branches, business units, legal entities, sites, and teams) consumed cleanly across SCRIPE workspaces.
 
 ## Subdirectories & System Boundaries
 

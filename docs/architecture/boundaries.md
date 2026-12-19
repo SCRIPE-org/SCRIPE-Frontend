@@ -64,7 +64,7 @@ When modules need to interact, use these patterns:
 
 ```typescript
 // In HR module, link to Vendor details
-import Link from 'next/link';
+import Link from '@core/routing/link';
 
 export function EmployeeCard({ employee }) {
   return (

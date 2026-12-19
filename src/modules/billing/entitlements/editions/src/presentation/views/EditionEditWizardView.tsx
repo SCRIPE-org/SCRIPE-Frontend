@@ -20,7 +20,7 @@ import {
   Eye,
   Shield,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 
 import { useEditionEditViewModel } from "../viewmodels/useEditionEditViewModel";
 import { WizardStepIndicator } from "../components/wizard/WizardStepIndicator";

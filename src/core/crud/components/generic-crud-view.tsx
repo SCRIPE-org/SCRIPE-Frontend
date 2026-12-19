@@ -17,7 +17,7 @@
  */
 "use client";
 
-import * as NextNavigation from "next/navigation";
+import * as NextNavigation from "@core/routing/navigation";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { Input } from "@core/ui/input";
@@ -3656,7 +3656,7 @@ function getCustomFieldsExtensionOrThrow() {
   const api = getCustomFieldsExtension();
   if (!api) {
     throw new Error(
-      "entityTypeKey was set on a CrudConfig but the CustomFields extension is not registered — check that src/app/layout.tsx imports the CustomFields bootstrap module.",
+      "entityTypeKey was set on a CrudConfig but the CustomFields extension is not registered — check that src/shell/workspace-bootstrap.ts imports the CustomFields bootstrap module.",
     );
   }
   return api;

@@ -9,7 +9,7 @@
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import { CheckCircle, AlertTriangle } from "lucide-react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { useMagicLinkCallbackViewModel } from "../viewmodels/useMagicLinkCallbackViewModel";
 import { VaultBackground } from "../components/layouts/VaultBackground";
 import { PostCredentialWorkspaceSelector } from "../components/PostCredentialWorkspaceSelector";

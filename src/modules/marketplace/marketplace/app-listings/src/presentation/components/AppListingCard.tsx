@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardHeader } from "@core/ui/card";
@@ -9,7 +9,7 @@ import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { AppListing } from "../../domain/entities/AppListing";
 import { Star, Globe, EyeOff, Trash2, Zap, ExternalLink } from "lucide-react";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 interface AppListingCardProps {
   listing: AppListing;

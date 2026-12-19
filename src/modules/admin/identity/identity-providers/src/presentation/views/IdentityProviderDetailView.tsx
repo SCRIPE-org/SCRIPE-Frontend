@@ -58,7 +58,7 @@ import {
   AlertDialogTrigger,
 } from "@core/ui/alert-dialog";
 import { Card, CardContent } from "@core/ui/card";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 interface Props {
   providerId?: string;

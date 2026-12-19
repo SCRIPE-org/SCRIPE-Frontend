@@ -6,7 +6,7 @@ import { useEmployeeDirectoryViewModel } from "../staff-member/src/presentation/
 
 const scopeState = { currentTenantId: "tenant-a" as string | null };
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 

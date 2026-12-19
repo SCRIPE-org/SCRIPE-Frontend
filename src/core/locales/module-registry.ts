@@ -1,5 +1,6 @@
 /**
- * Module Locale Registry — Eagerly loads ALL module translations at import time.
+ * Workspace registry loaded with the authenticated shell and full preview.
+ * Public authentication uses the smaller auth-registry.ts instead.
  *
  * WHY: Lazy-loading module locales via useEffect causes a "flash of untranslated content"
  * because React renders the component BEFORE the async import() resolves.

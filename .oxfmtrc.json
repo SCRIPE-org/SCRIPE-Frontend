@@ -5,11 +5,13 @@
   "singleQuote": false,
   "trailingComma": "all",
   "ignorePatterns": [
-    ".next/**",
     "node_modules/**",
     "dist/**",
     "storybook-static/**",
     "coverage/**",
-    "public/**"
+    "public/**",
+    "build-server/**",
+    ".tanstack/**",
+    "src/routeTree.gen.ts"
   ]
 }

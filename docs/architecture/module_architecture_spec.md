@@ -608,8 +608,6 @@ export const productsContainer = {
 ### 10. ViewModel (`presentation/viewmodels/useProductsViewModel.ts`)
 
 ```typescript
-"use client";
-
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { productsContainer } from "../../di";
 import type { CreateProductRequest } from "../../src/domain/entities/ProductRequests";
@@ -675,8 +673,6 @@ export function useProductsViewModel(params: { page: number; search?: string }) 
 ### 11. View (`presentation/views/ProductsView.tsx`)
 
 ```typescript
-"use client";
-
 import { useState } from "react";
 import { useProductsViewModel } from "../viewmodels/useProductsViewModel";
 

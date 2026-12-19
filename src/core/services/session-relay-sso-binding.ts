@@ -1,5 +1,5 @@
+import { parseCookie, stringifySetCookie } from "cookie";
 import { createHash, randomBytes } from "node:crypto";
-import { NextResponse, type NextRequest } from "next/server";
 import { noStoreJson, resolveRequestAuthority } from "./session-relay-hmac";
 
 /** Production HTTPS-only first-party host-locked SSO login CSRF binding cookie name. */
@@ -36,9 +36,9 @@ export function generateSsoBrowserBinding(): { nonce: string; browserBindingHash
  * custom domains share uniform first-party SSO nonce binding endpoints.
  */
 export function validateSameOriginBrowserRequest(
-  request: NextRequest,
+  request: Request,
   options: { requireSecFetchSite?: boolean } = {},
-): { ok: true; ctx: SameOriginBrowserContext } | { ok: false; response: NextResponse } {
+): { ok: true; ctx: SameOriginBrowserContext } | { ok: false; response: Response } {
   const secFetchSite = request.headers.get("sec-fetch-site")?.trim().toLowerCase();
   if (options.requireSecFetchSite && secFetchSite !== "same-origin") {
     return { ok: false, response: noStoreJson({ error: "cross_site_request_forbidden" }, 403) };
@@ -85,26 +85,25 @@ export function validateSameOriginBrowserRequest(
 /**
  * Returns true if any SSO browser-binding cookie is present on the request.
  */
-export function hasSsoBindingCookie(request: NextRequest, isSecureTransport: boolean): boolean {
+export function hasSsoBindingCookie(request: Request, isSecureTransport: boolean): boolean {
   const isProd = process.env.NODE_ENV === "production";
   return Boolean(
-    request.cookies.get(SSO_BINDING_COOKIE_PROD)?.value ||
-    (!isProd && !isSecureTransport && request.cookies.get(SSO_BINDING_COOKIE_DEV_HTTP)?.value),
+    parseCookie(request.headers.get("cookie") ?? "")[SSO_BINDING_COOKIE_PROD] ||
+    (!isProd &&
+      !isSecureTransport &&
+      parseCookie(request.headers.get("cookie") ?? "")[SSO_BINDING_COOKIE_DEV_HTTP]),
   );
 }
 
 /**
  * Reads and format-validates the first-party SSO login browser-binding nonce cookie.
  */
-export function readSsoBindingNonce(
-  request: NextRequest,
-  isSecureTransport: boolean,
-): string | null {
+export function readSsoBindingNonce(request: Request, isSecureTransport: boolean): string | null {
   const isProd = process.env.NODE_ENV === "production";
   const raw =
-    request.cookies.get(SSO_BINDING_COOKIE_PROD)?.value ??
+    parseCookie(request.headers.get("cookie") ?? "")[SSO_BINDING_COOKIE_PROD] ??
     (!isProd && !isSecureTransport
-      ? request.cookies.get(SSO_BINDING_COOKIE_DEV_HTTP)?.value
+      ? parseCookie(request.headers.get("cookie") ?? "")[SSO_BINDING_COOKIE_DEV_HTTP]
       : undefined);
 
   if (!raw) return null;
@@ -116,7 +115,7 @@ export function readSsoBindingNonce(
  * Sets the host-only `HttpOnly; SameSite=Lax; Path=/` SSO login browser-binding cookie.
  */
 export function setSsoBindingCookie(
-  response: NextResponse,
+  response: Response,
   nonce: string,
   isSecureTransport: boolean,
 ): void {
@@ -124,35 +123,59 @@ export function setSsoBindingCookie(
   const secure = isProd || isSecureTransport;
   const cookieName = secure ? SSO_BINDING_COOKIE_PROD : SSO_BINDING_COOKIE_DEV_HTTP;
 
-  response.cookies.set(cookieName, nonce, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    secure,
-    maxAge: SSO_BINDING_MAX_AGE_SECONDS,
-  });
+  response.headers.append(
+    "Set-Cookie",
+    stringifySetCookie(
+      {
+        name: cookieName,
+        value: nonce,
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        secure,
+        maxAge: SSO_BINDING_MAX_AGE_SECONDS,
+      },
+      { encode: encodeURIComponent },
+    ),
+  );
 }
 
 /**
  * Expires the first-party SSO login browser-binding cookies immediately (`Max-Age=0`).
  */
-export function clearSsoBindingCookie(response: NextResponse, isSecureTransport: boolean): void {
+export function clearSsoBindingCookie(response: Response, isSecureTransport: boolean): void {
   const isProd = process.env.NODE_ENV === "production";
-  response.cookies.set(SSO_BINDING_COOKIE_PROD, "", {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    secure: true,
-    maxAge: 0,
-  });
+  response.headers.append(
+    "Set-Cookie",
+    stringifySetCookie(
+      {
+        name: SSO_BINDING_COOKIE_PROD,
+        value: "",
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        secure: true,
+        maxAge: 0,
+      },
+      { encode: encodeURIComponent },
+    ),
+  );
 
   if (!isProd && !isSecureTransport) {
-    response.cookies.set(SSO_BINDING_COOKIE_DEV_HTTP, "", {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      secure: false,
-      maxAge: 0,
-    });
+    response.headers.append(
+      "Set-Cookie",
+      stringifySetCookie(
+        {
+          name: SSO_BINDING_COOKIE_DEV_HTTP,
+          value: "",
+          httpOnly: true,
+          sameSite: "lax",
+          path: "/",
+          secure: false,
+          maxAge: 0,
+        },
+        { encode: encodeURIComponent },
+      ),
+    );
   }
 }

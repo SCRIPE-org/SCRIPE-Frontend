@@ -33,7 +33,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
 }));
 
 const mockSearchParams = new URLSearchParams();
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useSearchParams: () => mockSearchParams,
 }));
 

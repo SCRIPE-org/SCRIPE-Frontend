@@ -1,7 +1,7 @@
 "use client";
 
 import React, { memo } from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { useI18n } from "@core/providers/i18n-provider";
 import { cn } from "@core/common/utils";
 import { CellDate, CellStatusDot } from "@core/crud";

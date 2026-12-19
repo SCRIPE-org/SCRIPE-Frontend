@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import Link from "@core/routing/link";
+import { useSearchParams } from "@core/routing/navigation";
 import { GitFork, Plus, Sliders, Search, Sparkles } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";

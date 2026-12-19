@@ -5,7 +5,7 @@ import "@testing-library/jest-dom/vitest";
 import { ResourcesWorkspaceView } from "./ResourcesWorkspaceView";
 import { useResourcesWorkspaceViewModel } from "../viewmodels/useResourcesWorkspaceViewModel";
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
   usePathname: () => "/venue/resources",
 }));
