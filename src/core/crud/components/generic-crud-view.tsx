@@ -1081,21 +1081,40 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   // already guarded with `|| []`; keep it typed honestly so a future spread
   // (like createFieldsWithCustom below) can't skip that guard again.
   const createFields = config?.createFields || propCreateFields;
+  const recordExperienceConfig = config?.recordExperience;
+  const [detailDrawerItem, setDetailDrawerItem] = useState<T | null>(null);
+  const [recordPrefsOpen, setRecordPrefsOpen] = useState(false);
+  const [recordHostIntent, setRecordHostIntent] = useState<RecordHostIntent>("view");
+  const lastActivatedTriggerRef = useRef<HTMLElement | null>(null);
+  const activeDetailDrawerItem = useMemo(() => {
+    if (!detailDrawerItem) return null;
+    const targetId = (detailDrawerItem as any)?.id;
+    if (targetId == null) return detailDrawerItem;
+    return (
+      (viewModel.items || []).find((row: any) => String(row?.id) === String(targetId)) ??
+      detailDrawerItem
+    );
+  }, [detailDrawerItem, viewModel.items]);
+  const closeDetailDrawer = useCallback(() => {
+    setDetailDrawerItem(null);
+    setRecordHostIntent("view");
+  }, []);
+  const hostActiveRecord = recordExperienceConfig ? activeDetailDrawerItem : null;
+  const hostEditItem = recordHostIntent === "edit" ? hostActiveRecord : null;
+  const hostViewItem = recordHostIntent === "view" ? hostActiveRecord : null;
   const customFieldsForCreate = useCustomFieldsFormFields(
     viewModel.isCreateModalOpen ? config?.entityTypeKey : undefined,
     undefined,
   );
   const customFieldsForEdit = useCustomFieldsFormFields(
-    viewModel.isEditModalOpen ? config?.entityTypeKey : undefined,
-    viewModel.editingItem?.id,
+    viewModel.isEditModalOpen || Boolean(hostEditItem) ? config?.entityTypeKey : undefined,
+    viewModel.isEditModalOpen ? viewModel.editingItem?.id : (hostEditItem as any)?.id,
   );
-  // The read-only View dialog is a separate open/item pair from Edit
-  // (viewModel.viewItem, not viewModel.editingItem) — fetching custom-field
-  // values off editingItem here left View always empty unless a record
-  // happened to also be the current edit target.
+  // The read-only View dialog and RecordExperienceHost view mode use their own
+  // active item ids (never editingItem) so custom fields hydrate accurately.
   const customFieldsForView = useCustomFieldsFormFields(
-    viewModel.viewModalOpen ? config?.entityTypeKey : undefined,
-    viewModel.viewItem?.id,
+    viewModel.viewModalOpen || Boolean(hostViewItem) ? config?.entityTypeKey : undefined,
+    viewModel.viewModalOpen ? viewModel.viewItem?.id : (hostViewItem as any)?.id,
   );
 
   const rawCustomConfigs = customFieldsForCreate.fieldConfigs;
@@ -1510,25 +1529,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     },
     [onSavedViewChange, isClientSideSorting, viewModel],
   );
-
-  const [detailDrawerItem, setDetailDrawerItem] = useState<T | null>(null);
-  const recordExperienceConfig = config?.recordExperience;
-  const [recordPrefsOpen, setRecordPrefsOpen] = useState(false);
-  const [recordHostIntent, setRecordHostIntent] = useState<RecordHostIntent>("view");
-  const lastActivatedTriggerRef = useRef<HTMLElement | null>(null);
-  const activeDetailDrawerItem = useMemo(() => {
-    if (!detailDrawerItem) return null;
-    const targetId = (detailDrawerItem as any)?.id;
-    if (targetId == null) return detailDrawerItem;
-    return (
-      (viewModel.items || []).find((row: any) => String(row?.id) === String(targetId)) ??
-      detailDrawerItem
-    );
-  }, [detailDrawerItem, viewModel.items]);
-  const closeDetailDrawer = useCallback(() => {
-    setDetailDrawerItem(null);
-    setRecordHostIntent("view");
-  }, []);
 
   const recordExperienceRowHref = props.getRowHref ?? config?.getRowHref;
   const hasFullPageRecordTarget = Boolean(
@@ -3294,19 +3294,45 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
             returnFocusRef={lastActivatedTriggerRef}
             renderRecordContent={({ record, intent }) => {
               const effectiveRenderer = props.renderDetailDrawer ?? config?.renderDetailDrawer;
+              const editAction = actions?.find((a) => a.isEdit);
+              const canEditFromHost = Boolean(
+                editAction ||
+                (effectivePermissions.canUpdate &&
+                  typeof viewModel?.updateItem === "function" &&
+                  (config?.editFields || propEditFields || createFields)),
+              );
+              const handleHostEdit = canEditFromHost
+                ? () => {
+                    if (editAction?.onClick) {
+                      closeDetailDrawer();
+                      void editAction.onClick(record);
+                    } else {
+                      setRecordHostIntent("edit");
+                    }
+                  }
+                : undefined;
               if (intent === "view" && effectiveRenderer) {
                 return effectiveRenderer(record, {
                   close: closeDetailDrawer,
-                  onEdit: () => setRecordHostIntent("edit"),
+                  onEdit: handleHostEdit,
                 });
               }
+              const hostOwnFields = resolveEditFields(record);
+              const hostCustomFields =
+                intent === "edit" ? editCustomFieldConfigs : viewCustomFieldConfigs;
+              const hostFields = [...hostOwnFields, ...hostCustomFields].filter(
+                (field) =>
+                  !effectiveIsFieldRestricted(decodeCustomFieldName(field.name) ?? field.name) &&
+                  !isFieldRestricted(decodeCustomFieldName(field.name) ?? field.name),
+              );
               return (
                 <GenericForm
-                  fields={
-                    (intent === "edit"
-                      ? (editFieldsWithCustom ?? createFieldsWithCustom)
-                      : (viewFieldsWithCustom ?? createFieldsWithCustom)) || []
-                  }
+                  fields={hostFields}
+                  submitDisabled={Boolean(
+                    intent === "edit" &&
+                    config?.entityTypeKey &&
+                    (!customFieldsForEdit.isReady || customFieldsForEdit.error),
+                  )}
                   initialValues={
                     config?.editInitialValues
                       ? config.editInitialValues(record)
