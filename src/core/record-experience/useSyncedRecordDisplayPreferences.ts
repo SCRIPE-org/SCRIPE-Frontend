@@ -97,13 +97,49 @@ export function useSyncedRecordDisplayPreferences({
   const { isImpersonating: bridgeImpersonating } = useCoreImpersonation();
   const isImpersonating = isImpersonatingOverride ?? bridgeImpersonating;
 
+  const scopeKey = `${tenantScope}::${actorId ?? "anonymous"}`;
   const [remoteState, setRemoteState] = useState<{
+    scopeKey: string;
     preferences: RecordDisplayPreferencesState | null;
     rowVersion: string | null;
-  }>({ preferences: null, rowVersion: null });
+  }>({ scopeKey: "", preferences: null, rowVersion: null });
 
   const queryKey = buildRecordDisplayQueryKey(tenantScope, actorId);
   const canSyncRemote = Boolean(enabled && isAuthenticated && queryClient);
+  const scopedRemoteState =
+    canSyncRemote && remoteState.scopeKey === scopeKey
+      ? remoteState
+      : { scopeKey, preferences: null, rowVersion: null };
+
+  const fetchAuthoritativeRemote = useCallback(
+    async (forceFresh: boolean): Promise<boolean> => {
+      if (!canSyncRemote || !queryClient) return false;
+      try {
+        if (forceFresh) {
+          await queryClient.invalidateQueries({ queryKey });
+        }
+        const res = await queryClient.fetchQuery({
+          queryKey,
+          queryFn: () =>
+            getBaseApiService().get<RemoteAccountPreferencesResponse>(ACCOUNT_PREFERENCES_ENDPOINT),
+          staleTime: forceFresh ? 0 : 60_000,
+        });
+        if (!res || typeof res !== "object") return false;
+        setRemoteState({
+          scopeKey,
+          preferences: res.recordDisplay
+            ? sanitizeRecordDisplayPreferences(res.recordDisplay)
+            : null,
+          rowVersion: typeof res.rowVersion === "string" ? res.rowVersion : null,
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [canSyncRemote, queryClient, scopeKey],
+  );
 
   // Read-only hydration on mount/scope change (zero writes on GET)
   useEffect(() => {
@@ -120,13 +156,14 @@ export function useSyncedRecordDisplayPreferences({
         });
         if (cancelled || !res || typeof res !== "object") return;
         setRemoteState({
+          scopeKey,
           preferences: res.recordDisplay
             ? sanitizeRecordDisplayPreferences(res.recordDisplay)
             : null,
           rowVersion: typeof res.rowVersion === "string" ? res.rowVersion : null,
         });
       } catch {
-        // Non-fatal: fall back cleanly to scoped local preferences
+        // Non-fatal: keep scopedRemoteState empty and fall back cleanly to scoped local preferences
       }
     };
 
@@ -144,7 +181,7 @@ export function useSyncedRecordDisplayPreferences({
     containerWidth,
     isCanonicalDeepLink,
     overlayDepth,
-    remotePreferences: remoteState.preferences,
+    remotePreferences: scopedRemoteState.preferences,
     isImpersonating,
   });
 
@@ -155,7 +192,7 @@ export function useSyncedRecordDisplayPreferences({
       try {
         const body: RecordDisplayPatchPayload = {
           ...payload,
-          ...(remoteState.rowVersion ? { rowVersion: remoteState.rowVersion } : {}),
+          ...(scopedRemoteState.rowVersion ? { rowVersion: scopedRemoteState.rowVersion } : {}),
         };
         const res = await getBaseApiService().patch<RemoteAccountPreferencesResponse | undefined>(
           RECORD_DISPLAY_PATCH_ENDPOINT,
@@ -163,11 +200,12 @@ export function useSyncedRecordDisplayPreferences({
         );
         if (res && typeof res === "object") {
           setRemoteState({
+            scopeKey,
             preferences: res.recordDisplay
               ? sanitizeRecordDisplayPreferences(res.recordDisplay)
-              : remoteState.preferences,
+              : scopedRemoteState.preferences,
             rowVersion:
-              typeof res.rowVersion === "string" ? res.rowVersion : remoteState.rowVersion,
+              typeof res.rowVersion === "string" ? res.rowVersion : scopedRemoteState.rowVersion,
           });
         }
         await queryClient.invalidateQueries({ queryKey });
@@ -175,8 +213,8 @@ export function useSyncedRecordDisplayPreferences({
         return true;
       } catch (err) {
         if (isConflictStatus(err)) {
-          await queryClient.invalidateQueries({ queryKey });
           await queryClient.invalidateQueries({ queryKey: ["sovereign-account", "preferences"] });
+          await fetchAuthoritativeRemote(true);
           toast.warning(
             t("recordExperience.conflictWarning", {
               defaultValue:
@@ -195,11 +233,13 @@ export function useSyncedRecordDisplayPreferences({
     },
     [
       canSyncRemote,
+      fetchAuthoritativeRemote,
       isImpersonating,
       queryClient,
       queryKey,
-      remoteState.preferences,
-      remoteState.rowVersion,
+      scopeKey,
+      scopedRemoteState.preferences,
+      scopedRemoteState.rowVersion,
       t,
     ],
   );
@@ -254,6 +294,6 @@ export function useSyncedRecordDisplayPreferences({
     applyGlobalPreferences,
     applyRegistryOverride,
     resetOverride,
-    rowVersion: remoteState.rowVersion,
+    rowVersion: scopedRemoteState.rowVersion,
   };
 }

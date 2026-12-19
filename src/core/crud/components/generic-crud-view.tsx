@@ -3312,7 +3312,49 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                       ? config.editInitialValues(record)
                       : (record as Record<string, any>)
                   }
-                  onSubmit={async () => {}}
+                  onSubmit={async (data) => {
+                    if (intent !== "edit") return;
+                    const recordId = (record as any)?.id;
+                    if (!recordId || typeof viewModel?.updateItem !== "function") return;
+                    if (
+                      config?.entityTypeKey &&
+                      (!customFieldsForEdit.isReady || customFieldsForEdit.error)
+                    ) {
+                      return;
+                    }
+                    const { entityData, customFieldValues } = splitCustomFieldValues(data);
+                    for (const key of Object.keys(entityData)) {
+                      if (
+                        effectiveIsFieldRestricted(key) ||
+                        isFieldRestricted(key) ||
+                        entityData[key] === "***"
+                      ) {
+                        delete entityData[key];
+                      }
+                    }
+                    for (const cfKey of Object.keys(customFieldValues)) {
+                      if (
+                        effectiveIsFieldRestricted(cfKey) ||
+                        isFieldRestricted(cfKey) ||
+                        customFieldValues[cfKey] === "***"
+                      ) {
+                        delete customFieldValues[cfKey];
+                      }
+                    }
+                    await viewModel.updateItem(recordId, entityData);
+                    if (config?.entityTypeKey && Object.keys(customFieldValues).length > 0) {
+                      await getCustomFieldsExtensionOrThrow().saveValues(
+                        config.entityTypeKey,
+                        recordId,
+                        customFieldValues,
+                      );
+                      void customFieldsForEdit.refetch();
+                    }
+                    if (viewModel.confirmUpdateSuccess) {
+                      viewModel.confirmUpdateSuccess();
+                    }
+                    closeDetailDrawer();
+                  }}
                   onCancel={closeDetailDrawer}
                   readOnly={intent === "view"}
                 />

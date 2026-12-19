@@ -72,20 +72,27 @@ export function useRecordPresentationPreference({
 }: UseRecordPresentationPreferenceOptions): UseRecordPresentationPreferenceResult {
   const scopeKey = `${tenantId ?? "platform"}::${actorId ?? "anonymous"}`;
 
+  const remoteSignature = remotePreferences ? JSON.stringify(remotePreferences) : "";
   const [scopedState, setScopedState] = useState<{
     scopeKey: string;
+    remoteSignature: string;
     state: RecordDisplayPreferencesState;
   }>(() => ({
     scopeKey,
+    remoteSignature,
     state: remotePreferences
       ? sanitizeRecordDisplayPreferences(remotePreferences)
       : readScopedRecordPreferences(tenantId, actorId),
   }));
 
-  // Synchronous scope re-hydration without setState-in-effect (zero mount writes)
-  if (scopedState.scopeKey !== scopeKey) {
+  // Synchronous scope & late-arriving async remote hydration without setState-in-effect (zero mount writes)
+  if (
+    scopedState.scopeKey !== scopeKey ||
+    (remotePreferences !== null && scopedState.remoteSignature !== remoteSignature)
+  ) {
     setScopedState({
       scopeKey,
+      remoteSignature,
       state: remotePreferences
         ? sanitizeRecordDisplayPreferences(remotePreferences)
         : readScopedRecordPreferences(tenantId, actorId),
@@ -104,13 +111,13 @@ export function useRecordPresentationPreference({
     async (next: RecordDisplayPreferencesState): Promise<boolean> => {
       if (isImpersonating) return false;
       const saved = writeScopedRecordPreferences(tenantId, actorId, next);
-      setScopedState({ scopeKey, state: saved });
+      setScopedState({ scopeKey, remoteSignature, state: saved });
       if (onPersist) {
         await onPersist(saved);
       }
       return true;
     },
-    [isImpersonating, tenantId, actorId, scopeKey, onPersist],
+    [isImpersonating, tenantId, actorId, scopeKey, remoteSignature, onPersist],
   );
 
   const applyGlobalPreferences = useCallback(
