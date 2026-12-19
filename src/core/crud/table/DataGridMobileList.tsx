@@ -9,6 +9,7 @@ import { cn } from "@core/common/utils";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { Calendar } from "lucide-react";
 import { formatCellValue, isInteractiveEventTarget } from "./dataGridUtils";
+import styles from "./datagrid.module.css";
 import type { CrudAction } from "../components/generic-crud-view";
 import type { DataGridColumn } from "./types";
 
@@ -222,7 +223,7 @@ export function DataGridMobileList<TItem extends Record<string, any>>({
             <div className="flex items-start justify-between gap-2">
               <div className="flex min-w-0 flex-1 items-start gap-2.5">
                 {hasSelection && (
-                  <div className="pt-0.5">
+                  <div className={cn("pt-0.5", styles.touchCheckboxWrap)}>
                     <Checkbox
                       aria-label={t("table.selectRow", {
                         id: getItemDisplayName?.(rowItem) || rowId,

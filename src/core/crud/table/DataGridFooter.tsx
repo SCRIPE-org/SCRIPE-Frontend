@@ -12,7 +12,8 @@ import GenericSelect from "../components/generic-select";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Skeleton } from "@core/ui/skeleton";
-import { resolveIntlLocale } from "@core/common/utils";
+import { cn, resolveIntlLocale } from "@core/common/utils";
+import styles from "./datagrid.module.css";
 import { resolvePageSizeOptions } from "./dataGridUtils";
 import type { TanStackCrudTablePagination } from "./types";
 
@@ -26,7 +27,8 @@ export interface DataGridFooterProps {
 /**
  * Fused bottom footer attached directly to `[data-scripe-grid-surface]` via
  * `border-t border-nx-line`. Renders concise `X–Y of Z` summary, `Rows per page`
- * selector, and compact `< [1] 2 ... N >` pagination controls with lime active highlight.
+ * selector, and compact `< [1] 2 ... N >` pagination controls with lime active highlight
+ * and `>= 44x44px` hit areas on `<= 1180px` & coarse-pointer devices.
  */
 export function DataGridFooter({
   pagination,
@@ -123,7 +125,10 @@ export function DataGridFooter({
               onValueChange={(v: string | string[]) =>
                 pagination.onPageSizeChange?.(Number(typeof v === "string" ? v : v[0]))
               }
-              className="h-8 w-auto min-w-[64px] max-w-[96px] text-center text-xs font-medium tabular-nums"
+              className={cn(
+                "h-8 w-auto min-w-[64px] max-w-[96px] text-center text-xs font-medium tabular-nums",
+                styles.touchRowTarget,
+              )}
               allowClear={false}
             />
           </div>
@@ -137,7 +142,7 @@ export function DataGridFooter({
                 aria-label={t("table.previousPage", { defaultValue: "Previous page" })}
                 aria-disabled={isFirstPage || undefined}
                 tabIndex={isFirstPage ? -1 : undefined}
-                className="h-8 w-8 border-nx-line"
+                className={cn("h-8 w-8 border-nx-line", styles.touchTarget)}
                 onClick={(e) => {
                   e.preventDefault();
                   if (isFirstPage) return;
@@ -170,14 +175,14 @@ export function DataGridFooter({
                     href="#"
                     isActive={isCurrent}
                     aria-current={isCurrent ? "page" : undefined}
-                    className="h-8 w-8 text-xs tabular-nums"
+                    className={cn("h-8 w-8 text-xs tabular-nums", styles.touchTarget)}
                     onClick={(e) => {
                       e.preventDefault();
                       if (isCurrent) return;
                       pagination.onPageChange(pageNum);
                     }}
                   >
-                    {pageNum}
+                    <bdi dir="ltr">{pageNum}</bdi>
                   </PaginationLink>
                 </PaginationItem>
               );
@@ -189,7 +194,7 @@ export function DataGridFooter({
                 aria-label={t("table.nextPage", { defaultValue: "Next page" })}
                 aria-disabled={isLastPage || undefined}
                 tabIndex={isLastPage ? -1 : undefined}
-                className="h-8 w-8 border-nx-line"
+                className={cn("h-8 w-8 border-nx-line", styles.touchTarget)}
                 onClick={(e) => {
                   e.preventDefault();
                   if (isLastPage) return;
