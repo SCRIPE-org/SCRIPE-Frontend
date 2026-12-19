@@ -70,13 +70,11 @@
   },
   "include": ["**/*.ts", "**/*.tsx", "**/*.mts", ".storybook/**/*.ts"],
   "exclude": [
-    ".next",
+    ".tanstack",
     "dist",
     "build-server",
     "storybook-static",
     "node_modules",
-    "vitest.config.ts",
-    "vitest.setup.ts",
     "src/core/ui/legacy-toast-backup"
   ]
 }

@@ -32,7 +32,7 @@ Sovereign Frontend Academy workspace (`@modules/academy`) implementing 14 operat
 - **Strict 5-Layer MVVM (`FE-018`)**: Views never call `getModuleApiService` or `fetch` directly; all network I/O flows through `useAcademyServiceLocator()` repositories and services.
 - **Tenant & Capability Isolation**: Every ViewModel scopes TanStack Query keys through `useAcademyScope()`, and protected routes wrap views in `AcademyWorkspaceGate`.
 - **Table, UI & Locale Parity**: Tabular surfaces use `GenericCrudView` / `TanStackCrudTable` (`FE-019`/`FE-027`); all UI strings preserve 100% EN/AR parity and Latin numerals (`ar-EG-u-nu-latn`) without `nx-*/<alpha>` violations (`FE-037`).
-- **Public Verification Isolation**: `src/app/academy/card/[token]/page.tsx` renders `usePublicAthleteCardViewModel` + `AthleteCard` via `IApiService.getPublic` with `footerTokenPreview={null}` and zero PII leakage.
+- **Public Verification Isolation**: `src/routes/academy/card/$token.tsx` renders `usePublicAthleteCardViewModel` + `AthleteCard` via `IApiService.getPublic` with `footerTokenPreview={null}` and zero PII leakage.
 
 ## Global Side Effects
 

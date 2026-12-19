@@ -15,7 +15,7 @@ export type {
 // Domain interfaces
 export type { IOAuthAppRepository } from "./src/domain/interfaces/IOAuthAppRepository";
 
-// Views (for page.tsx connectors)
+// Views (for TanStack routes)
 export { OAuthAppsView } from "./src/presentation/views/OAuthAppsView";
 export { OAuthAppDetailView } from "./src/presentation/views/OAuthAppDetailView";
 export { OAuthConsentView } from "./src/presentation/views/OAuthConsentView";

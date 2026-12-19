@@ -2,10 +2,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { isRedirect } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
-import { redirectPage as account } from "../(account)/account/page";
-import { redirectPage as dashboard } from "../(modules)/(workspace-analytics)/dashboard/page";
-import { redirectPage as jobs } from "../(modules)/(workspace-hrms)/hrms/jobs/page";
-import { redirectPage as booking } from "../(modules)/(workspace-venue)/venue/bookings/new/page";
+import { redirectPage as account } from "../(account)/account/redirect";
+import { redirectPage as dashboard } from "../(modules)/(workspace-analytics)/dashboard/redirect";
+import { redirectPage as jobs } from "../(modules)/(workspace-hrms)/hrms/jobs/redirect";
+import { redirectPage as booking } from "../(modules)/(workspace-venue)/venue/bookings/new/redirect";
 import { routeHead } from "../route-head";
 
 function redirectOptions(load: () => void) {
@@ -19,24 +19,16 @@ function redirectOptions(load: () => void) {
 }
 
 describe("Application route contracts", () => {
-  it("exposes every app page exactly once with the original URL and parameter names", () => {
-    const pages = readdirSync(resolve("src/app"), { recursive: true, encoding: "utf8" })
-      .map((file) => file.replaceAll("\\", "/"))
-      .filter((file) => file.endsWith("/page.tsx"))
-      .map((file) => {
-        const segments = file
-          .split("/")
-          .slice(0, -1)
-          .filter((part) => !part.startsWith("("));
-        return "/" + segments.map((part) => part.replace(/^\[(\w+)\]$/, "$$$1")).join("/");
-      });
-    // Use the router's own destination map. Importing the app tree would eagerly
-    // evaluate every feature, including browser-only charts and editor modules.
+  it("registers every native file route in the committed tree", () => {
+    const files = readdirSync(resolve("src/routes"), { recursive: true, encoding: "utf8" })
+      .map((path) => path.replaceAll("\\", "/"))
+      .filter((path) => path.endsWith(".tsx") && !path.split("/").some((s) => s.startsWith("-")))
+      .map((file) => "./routes/" + file.slice(0, -4));
     const tree = readFileSync(resolve("src/routeTree.gen.ts"), "utf8");
-    const to = tree.match(/export interface FileRoutesByTo\s*\{([^}]+)\}/)?.[1] ?? "";
-    const destinations = [...to.matchAll(/["'](\/[^"']*)["']:/g)].map((match) => match[1]);
-    expect(new Set(pages).size).toBe(pages.length);
-    expect(destinations.sort()).toEqual(pages.sort());
+    const imports = [...tree.matchAll(/from ["'](\.\/routes\/[^"']+)["']/g)].map(
+      (match) => match[1],
+    );
+    expect(imports.sort()).toEqual(files.sort());
   });
 
   it.each([

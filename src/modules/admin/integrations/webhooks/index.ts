@@ -22,6 +22,6 @@ export type {
 // Domain interfaces
 export type { IWebhookRepository } from "./src/domain/interfaces/IWebhookRepository";
 
-// Views (for page.tsx connectors)
+// Views (for TanStack routes)
 export { WebhooksView } from "./src/presentation/views/WebhooksView";
 export { WebhookDetailView } from "./src/presentation/views/WebhookDetailView";

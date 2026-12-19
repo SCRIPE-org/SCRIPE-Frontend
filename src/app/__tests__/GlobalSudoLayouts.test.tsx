@@ -36,7 +36,7 @@ import ModulesLayout from "../(modules)/layout";
 import HubLaunchpadLayout from "../(hub)/hub/layout";
 import StudioLayout from "../(studio)/layout";
 
-describe("Authenticated App Router layouts SudoVerificationModal wiring (SUDO-02)", () => {
+describe("Authenticated TanStack Router layouts SudoVerificationModal wiring (SUDO-02)", () => {
   it("mounts SudoVerificationModal exactly once inside (modules)/layout", () => {
     const { unmount } = render(
       <ModulesLayout>

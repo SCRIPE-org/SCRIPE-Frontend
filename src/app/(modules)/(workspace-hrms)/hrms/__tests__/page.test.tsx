@@ -46,7 +46,7 @@ vi.mock("@core/navigation/store/useNavigationStore", () => {
   };
 });
 
-import HrmsPage from "../page";
+import HrmsPage from "../HrmsPage";
 
 describe("/hrms entry page redirector", () => {
   beforeEach(() => {

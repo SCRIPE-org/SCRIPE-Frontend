@@ -58,13 +58,7 @@ export default defineConfig(({ mode, command, isPreview }) => {
         transformIndexHtml: (html) =>
           html.replace("__SCRIPE_PRE_PAINT__", () => PRE_PAINT_INIT_SCRIPT),
       },
-      tanstackRouter({
-        target: "react",
-        quoteStyle: "double",
-        semicolons: true,
-        autoCodeSplitting: true,
-        routeFileIgnorePrefix: "-",
-      }),
+      tanstackRouter(),
       react(),
     ],
     resolve: { alias },

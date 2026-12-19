@@ -79,9 +79,9 @@ function subscribeHubKillSwitchDom(listener: () => void): () => void {
 
 /** Props for {@link HubSwitchHost}. */
 export interface HubSwitchHostProps {
-  /** Server-resolved kill-switch state passed from `/hub/page.tsx` for flash-free SSR hydration. */
+  /** Initial kill-switch state supplied by the hub route. */
   initialKillSwitchActive?: boolean;
-  /** Server-resolved `scr_hub_mode` cookie value passed from `/hub/page.tsx` for flash-free SSR hydration. */
+  /** Initial `scr_hub_mode` cookie value supplied by the hub route. */
   initialPreference?: HubKind | null;
   /** Optional deterministic override for kill-switch state (primarily for tests). */
   killSwitchOverride?: boolean;

@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NavigationProvider, isTransientHttpError } from "../navigation-provider";
 import { useActiveRootSync } from "../hooks/useActiveRootSync";
-import HomePage from "@/app/(modules)/page";
+import HomePage from "@/app/(modules)/HomePage";
 import { DashboardLayout } from "@core/ui/layout/dashboard-layout";
 import { useAppStore } from "@core/store/useAppStore";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
@@ -233,7 +233,7 @@ function buildBootstrapFixture(overrides?: {
   };
 }
 
-describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & DashboardLayout error recovery", () => {
+describe("NavigationProvider single-pass bootstrap, app/(modules)/HomePage.tsx & DashboardLayout error recovery", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();

@@ -6,14 +6,14 @@ The candidate moves SCRIPE from Next.js 16 to Vite 8.4.4 and TanStack Router 1.1
 
 | Sum across all routes | Recorded Next.js | Initial isolated Vite build | Current migration branch |
 | --------------------- | ---------------: | --------------------------: | -----------------------: |
-| JavaScript files      |              513 |                         860 |                      858 |
-| JavaScript bytes      |       21,225,080 |                  17,739,119 |               17,925,815 |
-| JavaScript gzip bytes |        5,718,389 |                   4,741,641 |                4,786,001 |
+| JavaScript files      |              513 |                         860 |                      824 |
+| JavaScript bytes      |       21,225,080 |                  17,739,119 |               17,874,220 |
+| JavaScript gzip bytes |        5,718,389 |                   4,741,641 |                4,756,078 |
 | CSS files             |                5 |                           3 |                        4 |
 | CSS bytes             |          467,887 |                     464,190 |                  496,246 |
 | CSS gzip bytes        |           66,225 |                      64,396 |                   70,979 |
 
-The current build saves 932,388 gzip bytes in JavaScript (16.3%). CSS costs an additional 4,754 gzip bytes (7.2%). More chunks can mean additional requests during navigation. These totals include lazy routes. To repeat, build with the pinned toolchain, group files in dist/assets by .js and .css, compress each file individually with Node zlib.gzipSync defaults and sum by group. Exclude source maps, precompressed copies, server bundles and public media.
+The current build saves 962,311 gzip bytes in JavaScript (16.8%). CSS costs an additional 4,754 gzip bytes (7.2%). More chunks can mean additional requests during navigation. These totals include lazy routes. To repeat, build with the pinned toolchain, group files in dist/assets by .js and .css, compress each file individually with Node zlib.gzipSync defaults and sum by group. Exclude source maps, precompressed copies, server bundles and public media.
 
 ## Earlier same-machine comparison
 

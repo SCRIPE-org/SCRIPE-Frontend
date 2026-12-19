@@ -24,7 +24,7 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./vitest.setup.ts"],
     include: ["**/*.{test,spec}.{ts,tsx}"],
-    exclude: ["node_modules", ".next", "dist", "e2e"],
+    exclude: ["**/node_modules/**", "**/.tanstack/**", "dist/**", "e2e/**"],
     // Vitest's 5000ms default is too tight for this suite's view-level tests,
     // which mount a whole screen (GenericCrudView / 2D Workflow Studio + Radix
     // primitives + react-query) inside jsdom or scan monorepo contract files.
