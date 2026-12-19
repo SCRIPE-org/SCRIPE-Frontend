@@ -2,7 +2,7 @@ import { createRouter, type RouterHistory } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 import { parseSearch, stringifySearch } from "@core/routing/navigation";
 
-export function createAppRouter(history?: RouterHistory) {
+export function getRouter(history?: RouterHistory) {
   return createRouter({
     history,
     routeTree,
@@ -18,6 +18,6 @@ export function createAppRouter(history?: RouterHistory) {
 
 declare module "@tanstack/react-router" {
   interface Register {
-    router: ReturnType<typeof createAppRouter>;
+    router: ReturnType<typeof getRouter>;
   }
 }

@@ -41,6 +41,11 @@ jobs:
       - name: Audit High/Critical Dependencies
         run: pnpm audit --audit-level=high
 
+      - name: Require a clean checkout without the generated tree
+        run: |
+          test ! -e src/routeTree.gen.ts
+          git check-ignore src/routeTree.gen.ts
+
       - name: Run oxlint
         run: pnpm run lint
 
@@ -51,11 +56,17 @@ jobs:
           VITE_APP_URL: "http://localhost:3000"
           NODE_ENV: production
 
-      - name: Verify committed TanStack route tree
-        run: git diff --exit-code -- src/routeTree.gen.ts src/routes
+      - name: Verify Vite and CLI produce identical routes
+        run: |
+          test -s src/routeTree.gen.ts
+          cp src/routeTree.gen.ts "$RUNNER_TEMP/vite-routes.ts"
+          rm src/routeTree.gen.ts
+          pnpm routes:generate
+          cmp "$RUNNER_TEMP/vite-routes.ts" src/routeTree.gen.ts
+          git diff --exit-code -- src/routes
 
       - name: Type Check (TypeScript)
-        run: pnpm exec tsc --noEmit
+        run: pnpm typecheck
 
       - name: Permission & Tenant Architecture Parity Gate
         run: >

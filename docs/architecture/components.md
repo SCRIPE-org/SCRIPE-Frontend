@@ -64,6 +64,6 @@ Use `Language()` and `t()` for static labels, errors and descriptions. Add both 
 ## Verify a route change
 
 1. Classify the route in `src/core/config/app-route-manifest.ts`. Check `PAGE_PERMISSIONS`, menu destinations, direct navigation and access denial for other tenants.
-2. Run `pnpm build` and then `pnpm typecheck`. The Vite plugin updates `src/routeTree.gen.ts` during development and builds. Review and commit the generated tree with the corresponding source routes.
+2. Run `pnpm build` and then `pnpm typecheck`. The Vite plugin updates `src/routeTree.gen.ts` during development and builds. Commit only the source routes. The tree is generated locally and ignored.
 3. Run `pnpm test --run` for Vitest parity and regression checks. After building, run `pnpm test:host` and `pnpm test:relay` for the production host and session boundary.
 4. Open the deep link in both languages. Reload and navigate back through the parent layout. Verify the loading, missing-record and access-denied states.

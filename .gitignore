@@ -56,3 +56,4 @@ e2e/helpers/.auth-storage-state.json
 /build-server/
 /.tanstack/
 *.log
+/src/routeTree.gen.ts
