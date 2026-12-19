@@ -217,6 +217,30 @@ describe("WorkspaceProvider, workspaceSlice & useActiveRootSync — /hub null-wo
     expect(mockFetchWorkspaceMenu).not.toHaveBeenCalled();
   });
 
+  it("clears activeWorkspaceKey and preserves previousWorkspaceKey on /hub/legacy without activating admin fallback", () => {
+    mockPathname = "/hub/legacy";
+    useNavigationStore.setState({
+      workspaceGroups: [adminGroup, crmGroup],
+      workspaceRouteMap: {
+        admin: ["/overview", "/admins"],
+        crm: ["/crm", "/crm/leads"],
+      },
+      workspaces: new Map<string, NavigationData>([["crm", crmNavData]]),
+      activeWorkspaceKey: "crm",
+      previousWorkspaceKey: null,
+      activeRootItemId: "crm-leads",
+      isInitialLoading: false,
+      routesLoadedAt: Date.now(),
+    });
+
+    renderHook(() => useActiveRootSync(crmNavData.menuItems));
+
+    expect(useNavigationStore.getState().activeWorkspaceKey).toBeNull();
+    expect(useNavigationStore.getState().previousWorkspaceKey).toBe("crm");
+    expect(useNavigationStore.getState().activeRootItemId).toBeNull();
+    expect(mockFetchWorkspaceMenu).not.toHaveBeenCalled();
+  });
+
   it("uses router.push (preserving browser Back to /hub) on explicit workspace switch", async () => {
     useNavigationStore.setState({
       workspaceGroups: [adminGroup, crmGroup],
