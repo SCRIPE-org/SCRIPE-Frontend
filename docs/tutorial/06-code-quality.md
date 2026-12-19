@@ -16,7 +16,7 @@ pnpm test:relay
 
 ## Routing and type safety
 
-Write native `createFileRoute` declarations in `src/routes/`. The Vite plugin regenerates `src/routeTree.gen.ts` on development startup and production builds. Build before typechecking whenever a route is added, moved or removed. Include the updated tree in the commit. Vitest checks route parity.
+Write native `createFileRoute` declarations in `src/routes/`. The Vite plugin regenerates `src/routeTree.gen.ts` on development startup and production builds. The tree stays out of Git. Both `pnpm typecheck` and `pnpm test` run the generator first. Vitest checks route parity.
 
 If an identifier fails to typecheck, compare the route filename with its `createFileRoute` argument. A protected detail page such as `src/routes/_modules/roles/$id.tsx` uses the identifier `/_modules/roles/$id` and the browser path `/roles/42`. Rebuild and inspect the resulting tree diff.
 

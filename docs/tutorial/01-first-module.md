@@ -145,4 +145,4 @@ export const Route = createFileRoute("/_modules/categories")({
 ```
 
 3. Classify `/categories` in `src/core/config/app-route-manifest.ts`, register the permission in `PAGE_PERMISSIONS`, and add the menu entry and EN/AR labels.
-4. Run `pnpm build`, `pnpm typecheck` and `pnpm test --run`. The Vite plugin updates `src/routeTree.gen.ts`. Commit it with the route. Verify the URL on reload, including Arabic RTL and permission-denied behaviour.
+4. Run `pnpm build`, `pnpm typecheck` and `pnpm test --run`. The Vite plugin updates `src/routeTree.gen.ts`. Leave it ignored and commit only the source route. Verify the URL on reload, including Arabic RTL and permission-denied behaviour.
