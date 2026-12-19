@@ -202,6 +202,18 @@ describe("DataGrid FLS non-render & non-export security guards", () => {
     expect(isPresentationModeMenuAction({ isPresentationMode: true, label: "Custom" })).toBe(true);
     expect(isPresentationModeMenuAction({ label: "Approve Invoice" })).toBe(false);
   });
+
+  it("blocks nested dotted fields when resource-level FLS restricts a multi-segment parent prefix (GZfTa)", () => {
+    const restricted = new Set(["profile.contact"]);
+    const isRestricted = createDataGridFieldRestrictionChecker({
+      isResourceFieldRestricted: (fieldName) =>
+        typeof fieldName === "string" && restricted.has(fieldName.toLowerCase()),
+    });
+
+    expect(isRestricted("profile.contact.phone")).toBe(true);
+    expect(isRestricted("profile.contact.email")).toBe(true);
+    expect(isRestricted("profile.publicName")).toBe(false);
+  });
 });
 
 describe("3-step density, logical pinning, and Saved Views separation (Amendment A)", () => {
