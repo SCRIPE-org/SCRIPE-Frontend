@@ -1,9 +1,9 @@
-import { noStoreJson } from "../../src/core/services/session-relay-hmac";
+import { noStoreJson } from "../../src/core/services/session-relay-hmac.ts";
 import {
   clearSsoBindingCookie,
   readSsoBindingNonce,
   validateSameOriginBrowserRequest,
-} from "../../src/core/services/session-relay-sso-binding";
+} from "../../src/core/services/session-relay-sso-binding.ts";
 
 /**
  * Strictly same-origin endpoint that reads and (by default) expires the first-party

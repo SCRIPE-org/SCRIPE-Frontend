@@ -5,8 +5,7 @@
  */
 import type { MessageChannel, TemplateCategory } from "../../domain/entities/MessageTemplate";
 import type { PlaceholderField } from "../components/PlaceholderSchemaBuilder";
-import type { DesignVariables } from "../components/DesignVariablesPanel";
-import { DEFAULT_DESIGN } from "../components/DesignVariablesPanel";
+import { DEFAULT_DESIGN, type DesignVariables } from "../components/designVariablesTypes";
 
 /**
  * Registered entity type key in the backend's CommunicationEntityTypeCatalog.

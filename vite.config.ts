@@ -2,9 +2,10 @@ import { resolve } from "node:path";
 import { defineConfig, loadEnv } from "vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
-import scripeServer from "./server/plugin";
-import { PRE_PAINT_INIT_SCRIPT } from "./server/pre-paint";
-import tsconfig from "./tsconfig.json";
+import { publicCompression } from "./server/public-compression.ts";
+import scripeServer from "./server/plugin.ts";
+import { PRE_PAINT_INIT_SCRIPT } from "./server/pre-paint.ts";
+import tsconfig from "./tsconfig.json" with { type: "json" };
 
 // Use the same workspace and sub-module mapping as TypeScript, most specific first.
 const alias = Object.entries(tsconfig.compilerOptions.paths)
@@ -14,6 +15,19 @@ const alias = Object.entries(tsconfig.compilerOptions.paths)
     replacement: resolve(import.meta.dirname, path.slice(0, -2)),
   }))
   .sort((a, b) => b.find.length - a.find.length);
+
+// Keep the login graph separate from workspace-only tools and translations.
+const initial = {
+  tags: ["$initial" as const],
+  priority: 20,
+  includeDependenciesRecursively: false,
+};
+const split = {
+  entriesAware: true,
+  minSize: 140_000,
+  includeDependenciesRecursively: false,
+  maxSize: 460_000,
+};
 
 export default defineConfig(({ mode, command, isPreview }) => {
   // Never spread process.env or server-only relay settings into browser code.
@@ -59,8 +73,69 @@ export default defineConfig(({ mode, command, isPreview }) => {
         codeSplittingOptions: { defaultBehavior: [["component"]] },
       }),
       react(),
+      publicCompression(),
     ],
-    resolve: { alias },
+    resolve: {
+      // XYFlow imports only the memo cache helper provided by React 19.
+      alias: [
+        { find: /^react-compiler-runtime$/, replacement: "react/compiler-runtime" },
+        ...alias,
+      ],
+    },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: "react", test: /\/node_modules\/(react|react-dom|scheduler)\//, ...initial },
+              { name: "tanstack", test: /\/node_modules\/@tanstack\//, ...initial },
+              {
+                name: "motion",
+                test: /\/node_modules\/(framer-motion|motion-dom|motion-utils)\//,
+                ...initial,
+              },
+              { name: "validation", test: /\/node_modules\/zod\//, ...initial },
+              { name: "transport", test: /\/node_modules\/axios\//, ...initial },
+              {
+                name: "core-locales",
+                priority: 20,
+                includeDependenciesRecursively: false,
+                test: /\/core\/locales\/(en|ar)\.ts$/,
+              },
+              {
+                name: "primitives",
+                test: /\/node_modules\/(@radix-ui|@floating-ui|tailwind-merge|@base-ui)\//,
+                ...initial,
+              },
+              {
+                name: "utility",
+                test: /\/node_modules\/(dompurify|date-fns|clsx|zustand)\//,
+                ...initial,
+              },
+              {
+                name: "startup",
+                tags: ["$initial"],
+                priority: 10,
+                includeDependenciesRecursively: false,
+                test: /\/node_modules\//,
+              },
+              {
+                name: "app-core",
+                tags: ["$initial"],
+                priority: 5,
+                includeDependenciesRecursively: false,
+                test: /\/src\/core\//,
+              },
+              { ...split, name: "icons", test: /\/lucide-react\/dist\/esm\/icons\// },
+              { ...split, name: "locales", test: /\/locales\/.*\.(en|ar)\.ts$/ },
+              { ...split, name: "code-editor", test: /\/node_modules\/@(codemirror|lezer)\// },
+              { ...split, name: "rich-text", test: /\/node_modules\/(?:@tiptap\/|prosemirror-)/ },
+              { ...split, name: "flow", test: /\/node_modules\/@xyflow\// },
+            ],
+          },
+        },
+      },
+    },
     html: { cspNonce: "__SCRIPE_NONCE__" },
     define: {
       "process.env": JSON.stringify({

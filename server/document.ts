@@ -4,14 +4,14 @@ import {
   isHubKillSwitchEnvEnabled,
   parseHubKind,
   resolveRuntimeHub,
-} from "../src/core/ui/layout/shared/hub-switch-config";
-import { STORAGE_KEYS } from "../src/core/config/storage-keys";
+} from "../src/core/ui/layout/shared/hub-switch-config.ts";
+import { STORAGE_KEYS } from "../src/core/config/storage-keys.ts";
 import {
   isShellKillSwitchEnvEnabled,
   parseShellKind,
   resolveRuntimeShell,
   SHELL_MODE_COOKIE_NAME,
-} from "../src/core/ui/layout/shared/shell-switch-config";
+} from "../src/core/ui/layout/shared/shell-switch-config.ts";
 
 /** Substitute only normalized, allowlisted values into the trusted HTML template. */
 export function renderDocument(template: string, request: Request, nonce: string) {

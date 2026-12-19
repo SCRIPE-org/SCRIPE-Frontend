@@ -23,12 +23,11 @@
  * the module boundary intact: the dependency direction is core -> module (allowed), never
  * module -> module (forbidden). This mirrors the existing `@core/hooks/use-auth-bridge`.
  *
- * Each accessor uses a dynamic `import()` so the consuming route does NOT pull the whole target
- * module into its initial bundle — the module is fetched on first use, inside the async call that
- * needs it. That preserves the code-splitting the registry was reaching for, without the silent
- * failure mode.
+ * Feature accessors load their dependencies on demand. Authentication already runs at startup
+ * and uses the registered provider so consumers share its session state.
  */
 
+import { getRegisteredAuthServices } from "./auth-container-registry";
 import type { ITenantRepository } from "@modules/identity/tenants/src/domain/interfaces/ITenantRepository";
 import type { IPermissionRepository } from "@modules/identity/permissions/src/domain/interfaces/IPermissionRepository";
 
@@ -103,24 +102,16 @@ export async function saveTenantDisplayPrefs(
 }
 
 /**
- * Resolves the auth repository lazily through a dynamic module bridge so ViewModels
- * can refresh the current principal without violating cross-module static import rules.
- *
- * @returns Auth repository exposing `getCurrentPrincipal`, or `null` in isolated test harnesses.
+ * Resolve the current principal through the auth provider registered by AppProvider.
  */
 export async function getAuthRepository(): Promise<
   import("@core/hooks/use-authorization-sync").PrincipalRefreshRepository | null
 > {
-  try {
-    const { authContainer } = await import("@modules/auth/di");
-    return authContainer?.authRepository ?? null;
-  } catch {
-    return null;
-  }
+  return resolveAuthBridgeRepository();
 }
 
 /**
- * Resolves the full `IAuthRepository` lazily through `@modules/auth/di` so `@core/hooks`
+ * Resolves the full `IAuthRepository` lazily through the auth registry so `@core/hooks`
  * can invoke session logout/impersonation outside `<ServiceProvider>` without holding a
  * static runtime import (`FE-039`).
  */
@@ -128,21 +119,19 @@ export async function resolveAuthBridgeRepository(): Promise<
   import("@modules/auth/core/domain/interfaces/IAuthRepository").IAuthRepository | null
 > {
   try {
-    const { authContainer } = await import("@modules/auth/di");
-    return authContainer?.authRepository ?? null;
+    return getRegisteredAuthServices()?.authRepository ?? null;
   } catch {
     return null;
   }
 }
 
 /**
- * Refreshes the active session access token lazily through `@modules/auth/di`,
+ * Refreshes the active session access token lazily through the auth registry,
  * clearing client tokens if refresh fails. Keeps business module DI containers
  * free of static cross-module imports (`FE-018`).
  */
 export async function refreshSessionAccessToken(): Promise<string | null> {
-  const { authContainer } = await import("@modules/auth/di");
-  const authRepository = authContainer?.authRepository;
+  const authRepository = getRegisteredAuthServices()?.authRepository;
   if (!authRepository) return null;
   const result = await authRepository.refreshToken();
   if (result.kind === "err") {

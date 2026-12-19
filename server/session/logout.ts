@@ -5,7 +5,7 @@ import {
   readRelayCookie,
   resolveUpstreamUrl,
   validateRelayRequest,
-} from "../../src/core/services/session-relay-hmac";
+} from "../../src/core/services/session-relay-hmac.ts";
 
 /**
  * First-party custom-domain logout relay. Revokes the stored server refresh token,

@@ -7,9 +7,9 @@ import {
   sanitizeRelayJsonPayload,
   setRelayCookie,
   validateRelayRequest,
-} from "../../src/core/services/session-relay-hmac";
-import { resolveSessionEstablishPlan } from "../../src/core/services/session-establish-modes";
-import { clearSsoBindingCookie } from "../../src/core/services/session-relay-sso-binding";
+} from "../../src/core/services/session-relay-hmac.ts";
+import { resolveSessionEstablishPlan } from "../../src/core/services/session-establish-modes.ts";
+import { clearSsoBindingCookie } from "../../src/core/services/session-relay-sso-binding.ts";
 
 /**
  * First-party custom-domain session establishment & authenticated session mutation relay.
