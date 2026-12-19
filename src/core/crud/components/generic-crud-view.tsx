@@ -54,8 +54,8 @@ import type {
 import { CrudFormDialogs } from "./crud-form-dialogs";
 import { DataExchangeToolbarActions } from "@core/data-exchange";
 import { GenericForm } from "@core/ui/forms/generic-form";
-import { LoadingRegion, QueryUiStateFrame } from "@core/ui/loading-region";
-import { KanbanSkeleton } from "@core/ui/skeleton-composites";
+import { QueryUiStateFrame } from "@core/ui/loading-region";
+import { CrudCollectionLayout } from "../views/CrudCollectionLayout";
 import { ErrorMessage } from "@core/ui/error-message";
 import { EmptyState } from "@core/ui/empty-state";
 import { CrudPageHeader } from "./crud-page-header";
@@ -656,135 +656,18 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
 
       {(() => {
         const activeViewBody =
-          activeViewMode === "CardGrid" ? (
-            <CrudCardGridSection<T>
+          activeViewMode !== "Table" ? (
+            <CrudCollectionLayout<T>
+              mode={activeViewMode}
+              config={config}
               items={viewModel.items || []}
               columns={columns}
               loading={isInitialLoading}
-              renderCardGridItem={config?.renderCardGridItem}
-              renderRowActionButtons={renderRowActionButtons}
-              cardGridClassName={config?.cardGridClassName}
-              getCardClassName={config?.getCardClassName}
-              emptyState={emptyState}
-              emptyLabel={t("common.noData")}
-            />
-          ) : activeViewMode === "Kanban" ? (
-            config?.customKanbanContent ? (
-              isInitialLoading ? (
-                <LoadingRegion loading={true} testId="crud-kanban-loading">
-                  <KanbanSkeleton />
-                </LoadingRegion>
-              ) : (
-                <>{config.customKanbanContent}</>
-              )
-            ) : config?.workflowKanbanConfig ? (
-              <GenericWorkflowKanban
-                config={
-                  isIntegratedToolbar
-                    ? {
-                        ...config.workflowKanbanConfig,
-                        hideToolbar: true,
-                      }
-                    : config.workflowKanbanConfig
-                }
-                items={viewModel.items || []}
-                loading={isInitialLoading}
-                renderRowActionButtons={renderRowActionButtons}
-                columns={columns}
-                emptyState={emptyState}
-                emptyLabel={t("common.noData")}
-              />
-            ) : (
-              (() => {
-                const groupKey =
-                  config?.kanbanGroupField ||
-                  columns.find((c) => /status|state|stage|phase|category|type/i.test(c.key))?.key ||
-                  columns[0]?.key ||
-                  "status";
-
-                const legacyStages: WorkflowKanbanStageConfig[] =
-                  config?.kanbanColumns && config.kanbanColumns.length > 0
-                    ? config.kanbanColumns.map((col) => ({
-                        stageKey: col.value,
-                        label: col.label,
-                        colorClass: col.colorClass,
-                        swatchClass: col.dotClass,
-                        headerClass: col.headerClass,
-                        columnClass: col.columnClass,
-                        icon: col.icon,
-                        headerSummary: col.summary as any,
-                      }))
-                    : Array.from(
-                        new Set(
-                          (viewModel.items || []).map((item: any) => {
-                            const raw = item?.[groupKey];
-                            return raw === null || raw === undefined || raw === ""
-                              ? "Unassigned"
-                              : String(raw);
-                          }),
-                        ),
-                      ).map((key) => ({
-                        stageKey: String(key),
-                        label: String(key),
-                      }));
-
-                const legacyKanbanConfig: WorkflowKanbanConfig<any> = {
-                  stages:
-                    legacyStages.length > 0 ? legacyStages : [{ stageKey: "All", label: "All" }],
-                  stageField: groupKey,
-                  onMoveItem: (item: any, targetStageKey: string) => {
-                    if (config?.onKanbanItemMove) {
-                      config.onKanbanItemMove(item, targetStageKey);
-                    }
-                  },
-                  renderCard: config?.renderKanbanCard as any,
-                  getItemDisplayName: config?.getItemDisplayName as any,
-                  ...(isIntegratedToolbar ? { hideToolbar: true } : {}),
-                };
-
-                return (
-                  <GenericWorkflowKanban
-                    config={legacyKanbanConfig}
-                    items={viewModel.items || []}
-                    loading={isInitialLoading}
-                    renderRowActionButtons={renderRowActionButtons}
-                    columns={columns}
-                    emptyState={emptyState}
-                    emptyLabel={t("common.noData")}
-                  />
-                );
-              })()
-            )
-          ) : activeViewMode === "Calendar" ? (
-            <CrudCalendarSection<T>
-              items={viewModel.items || []}
-              columns={columns}
-              loading={isInitialLoading}
-              calendarDateField={config?.calendarDateField}
-              calendarGroupFormatter={config?.calendarGroupFormatter}
-              renderCalendarItem={config?.renderCalendarItem}
               renderRowActionButtons={renderRowActionButtons}
               emptyState={emptyState}
-              emptyLabel={t("common.noData")}
-              calendarLayout={config?.calendarLayout}
-              calendarMonth={config?.calendarMonth}
-              onCalendarMonthChange={config?.onCalendarMonthChange}
-              timeZone={config?.calendarTimeZone}
-            />
-          ) : activeViewMode === "SplitPane" ? (
-            <CrudSplitPaneSection
-              items={viewModel.items || []}
-              columns={columns}
               selectedId={splitSelectedId}
               onSelectId={setSplitSelectedId}
-              loading={isInitialLoading}
-              renderSplitListItem={config?.renderSplitListItem as any}
-              renderSplitDetail={config?.renderSplitDetail as any}
-              renderRowActionButtons={renderRowActionButtons}
-              getItemDisplayName={config?.getItemDisplayName as any}
-              defaultTitle={title}
-              emptyState={emptyState}
-              emptyLabel={t("common.noData")}
+              title={title}
             />
           ) : (
             (() => {

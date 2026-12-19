@@ -2561,6 +2561,7 @@ export const en = {
       editInstruction: "Review and update {entity} sections below",
     },
     kanban: {
+      unassigned: "Unassigned",
       density: "Density:",
       density_compact: "Compact",
       density_standard: "Standard",
