@@ -39,7 +39,7 @@ import {
   Heart,
   TrendingUp,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 
 // ── Prefix helper ──
 const T = "studio.themeManagement";

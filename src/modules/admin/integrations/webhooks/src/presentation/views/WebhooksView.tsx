@@ -15,7 +15,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
 import { WebhookStatusBadge } from "../components/WebhookStatusBadge";
 import { Eye, Trash2, ToggleLeft, Globe, Zap } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { WebhookForm } from "../components/WebhookForm";
 import { WebhookHealthDashboard } from "../components/WebhookHealthDashboard";
 import { useModuleLocales } from "@core/hooks/use-module-locales";

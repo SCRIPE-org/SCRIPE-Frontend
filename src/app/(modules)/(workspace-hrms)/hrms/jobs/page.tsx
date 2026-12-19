@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { redirect } from "@tanstack/react-router";
 
-export default function JobsPage() {
-  redirect("/hrms/job-positions");
+export function redirectPage() {
+  throw redirect({ to: "/hrms/job-positions", replace: true });
 }

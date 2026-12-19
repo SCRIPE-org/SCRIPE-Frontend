@@ -3,7 +3,7 @@
  *
  * Server component that imports and renders the Qualification list view.
  */
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { QualificationListView } from "@modules/hrms/qualification/src/presentation/views/QualificationListView";
 

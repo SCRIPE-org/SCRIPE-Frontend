@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams, useRouter } from "@core/routing/navigation";
 import { useEffect } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { QrApprovalView } from "./QrApprovalView";

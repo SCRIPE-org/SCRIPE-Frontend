@@ -1,7 +1,7 @@
 "use client";
 
 import React, { Component, useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import dynamic from "next/dynamic";
+import dynamic from "@core/routing/dynamic";
 import { appLogger } from "@core/common/logger";
 import {
   DEFAULT_HUB_KIND,

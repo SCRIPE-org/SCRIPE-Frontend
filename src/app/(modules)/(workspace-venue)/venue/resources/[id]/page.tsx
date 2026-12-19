@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { ResourceDetailView } from "@modules/venue/resources/src/presentation/views/ResourceDetailView";
 
@@ -7,8 +7,8 @@ export const metadata: Metadata = {
   description: "Operational space detail, working hours, booking slot, and pricing.",
 };
 
-export default async function ResourceDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export default function ResourceDetailPage({ params }: { params: { id: string } }) {
+  const { id } = params;
   return (
     <ModuleErrorBoundary moduleName="resources.detail.title">
       <ResourceDetailView resourceId={id} />

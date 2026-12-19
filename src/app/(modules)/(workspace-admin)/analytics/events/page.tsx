@@ -11,7 +11,7 @@
  * API:  GET /api/v1/analytics/events
  *       GET /api/v1/analytics/daily-metrics
  */
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { AnalyticsEventStreamView } from "@modules/analytics/events";
 

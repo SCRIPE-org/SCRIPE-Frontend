@@ -10,7 +10,7 @@
  * Uses SYSTEM_PERMISSIONS constants (matching backend) for consistency.
  */
 import { useMemo, memo } from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermissions } from "@core/hooks/use-permissions";
 import { SYSTEM_PERMISSIONS, type PermissionCode } from "@core/common/types/permissions";

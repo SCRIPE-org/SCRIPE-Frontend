@@ -22,7 +22,7 @@ const { mockRoleRepository, mockToast, mockErrorToast, mockInfoToast } = vi.hois
   mockInfoToast: vi.fn(),
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useParams: () => ({ id: "role-a" }),
 }));
 

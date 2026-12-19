@@ -19,14 +19,17 @@ import {
   TableSkeleton,
 } from "../skeleton-composites";
 
-vi.mock("@core/providers/i18n-provider", () => ({
-  useI18n: () => ({
-    t: (key: string, params?: Record<string, unknown>) =>
-      (params?.defaultValue as string) ?? (key === "common.retry" ? "Try Again" : key),
-    language: "en",
-    direction: "ltr",
-  }),
-}));
+vi.mock("@core/providers/i18n-provider", async () => {
+  const { en } = await import("@core/locales/en");
+  return {
+    useI18n: () => ({
+      t: (key: string, params?: Record<string, unknown>) =>
+        key === "common.retry" ? en.common.retry : key === "common.refreshing" ? en.common.refreshing : ((params?.defaultValue as string) ?? key),
+      language: "en",
+      direction: "ltr",
+    }),
+  };
+});
 
 describe("Canonical Candidate A Skeleton System (SCRIPE-813)", () => {
   it("supports all 6 semantic shapes, text lines, and @radix-ui/react-slot child wrapping", () => {
@@ -179,6 +182,7 @@ describe("Canonical Candidate A Skeleton System (SCRIPE-813)", () => {
     expect(screen.getAllByTestId("calendar-skeleton")).toHaveLength(2);
     expect(screen.getByTestId("split-pane-skeleton")).toBeInTheDocument();
     expect(screen.getByTestId("form-skeleton")).toBeInTheDocument();
+    // Both the standalone detail and the nested detail render here.
     expect(screen.getAllByTestId("detail-page-skeleton")).toHaveLength(2);
     expect(screen.getByTestId("hub-skeleton")).toBeInTheDocument();
     expect(screen.getByTestId("shell-bootstrap-skeleton")).toBeInTheDocument();

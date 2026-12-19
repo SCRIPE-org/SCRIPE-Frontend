@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { NexusSearchPalette } from "../nexus-search-palette";
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
   usePathname: () => "/overview",
 }));

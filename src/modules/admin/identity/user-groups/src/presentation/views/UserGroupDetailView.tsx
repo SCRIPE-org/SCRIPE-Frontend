@@ -23,7 +23,7 @@ import { DetailPageSkeleton } from "@core/ui/skeleton-composites";
 import { ErrorMessage } from "@core/ui/error-message";
 import { EmptyState } from "@core/ui/empty-state";
 import { Users, Shield, Lock, ArrowLeft, Trash2, Plus, Settings, Inbox } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { formatUtc, resolveBilingualLabel } from "@core/common/utils";
 import { AddMembersDialog } from "../components/AddMembersDialog";
 import { SetRolesDialog } from "../components/SetRolesDialog";

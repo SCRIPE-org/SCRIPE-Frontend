@@ -12,11 +12,11 @@ let mockPermissions: string[] = [];
 let mockIsPlatform = false;
 let mockActiveTenantName: string | null = "Al-Ahly Sporting Club";
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
-vi.mock("next/link", () => ({
+vi.mock("@core/routing/link", () => ({
   default: ({
     href,
     children,
@@ -28,7 +28,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-vi.mock("next/image", () => ({
+vi.mock("@core/routing/image", () => ({
   default: ({
     priority: _priority,
     unoptimized: _unoptimized,

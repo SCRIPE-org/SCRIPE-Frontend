@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { NextRequest } from "next/server";
 import {
   clearApiServiceCache,
   configureApiAuthHandlers,
@@ -8,7 +7,7 @@ import {
 } from "@core/services/api-factory";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { proxy } from "../../../proxy";
-import nextConfig from "../../../../next.config";
+import { resourceHeaders } from "../../../../server/headers";
 
 describe("api-factory centralized auth handler wiring", () => {
   beforeEach(() => {
@@ -67,7 +66,7 @@ describe("api-factory centralized auth handler wiring", () => {
 
 describe("proxy pre-hydration auth-state UX hint routing", () => {
   it("redirects protected manifest routes without hint cookie to /login preserving safe redirect", () => {
-    const req = new NextRequest("http://localhost:3000/account/security?tab=2fa");
+    const req = new Request("http://localhost:3000/account/security?tab=2fa");
     const res = proxy(req);
     expect(res.status).toBe(307);
     const location = res.headers.get("location");
@@ -77,7 +76,7 @@ describe("proxy pre-hydration auth-state UX hint routing", () => {
   });
 
   it("allows protected manifest routes when pre-hydration hint cookie is present", () => {
-    const req = new NextRequest("http://localhost:3000/account/security", {
+    const req = new Request("http://localhost:3000/account/security", {
       headers: { cookie: `${STORAGE_KEYS.scr_auth_state}=true` },
     });
     const res = proxy(req);
@@ -86,27 +85,16 @@ describe("proxy pre-hydration auth-state UX hint routing", () => {
 
   it("allows public recovery routes without hint cookie", () => {
     for (const path of ["/forgot-password", "/reset-password", "/setup-account", "/magic-link"]) {
-      const req = new NextRequest(`http://localhost:3000${path}`);
+      const req = new Request(`http://localhost:3000${path}`);
       const res = proxy(req);
       expect(res.status).toBe(200);
     }
   });
 });
 
-describe("next.config.ts TypeScript & HTTP security header hardening", () => {
-  it("disables ignoreBuildErrors/sourceMaps and configures non-conflicting headers with preview framing overrides", async () => {
-    expect(nextConfig.typescript?.ignoreBuildErrors).not.toBe(true);
-    expect(nextConfig.productionBrowserSourceMaps).toBe(false);
-    expect(nextConfig.poweredByHeader).toBe(false);
-    expect(typeof nextConfig.headers).toBe("function");
-
-    const rules = await nextConfig.headers!();
-    const globalRule = rules.find(
-      (r) => r.source === "/((?!studio-preview(?:/|$)|dashboard-preview(?:/|$)).*)",
-    );
-    expect(globalRule).toBeDefined();
-
-    const headerMap = new Map(globalRule!.headers.map((h) => [h.key, h.value]));
+describe("Vite HTTP security headers", () => {
+  it("applies non-conflicting rules with scoped preview framing", () => {
+    const headerMap = resourceHeaders("/overview", false);
     expect(headerMap.get("X-Frame-Options")).toBe("DENY");
     expect(headerMap.get("X-Content-Type-Options")).toBe("nosniff");
     expect(headerMap.get("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
@@ -114,27 +102,15 @@ describe("next.config.ts TypeScript & HTTP security header hardening", () => {
     expect(headerMap.get("Permissions-Policy")).toContain("publickey-credentials-get=(self)");
     expect(headerMap.get("Permissions-Policy")).toContain("publickey-credentials-create=(self)");
     // Page CSP is issued solely by src/proxy.ts to avoid dual-header CSP intersection
-    expect(headerMap.get("Content-Security-Policy")).toBeUndefined();
+    expect(headerMap.get("Content-Security-Policy")).toBeNull();
 
-    const studioRule = rules.find((r) => r.source === "/studio-preview");
-    expect(studioRule?.headers.find((h) => h.key === "X-Frame-Options")?.value).toBe("SAMEORIGIN");
-
-    const dashboardRule = rules.find((r) => r.source === "/dashboard-preview");
-    expect(dashboardRule?.headers.find((h) => h.key === "X-Frame-Options")?.value).toBe(
-      "SAMEORIGIN",
-    );
-
-    const apiRule = rules.find((r) => r.source === "/api/(.*)");
-    expect(apiRule?.headers.find((h) => h.key === "Content-Security-Policy")?.value).toContain(
-      "default-src 'none'",
-    );
-    expect(apiRule?.headers.find((h) => h.key === "Cross-Origin-Resource-Policy")?.value).toBe(
-      "same-origin",
-    );
-
-    const offlineRule = rules.find((r) => r.source === "/offline.html");
-    const offlineCsp =
-      offlineRule?.headers.find((h) => h.key === "Content-Security-Policy")?.value ?? "";
+    for (const path of ["/studio-preview", "/dashboard-preview", "/studio-preview/abc"]) {
+      expect(resourceHeaders(path, false).get("X-Frame-Options")).toBe("SAMEORIGIN");
+    }
+    const api = resourceHeaders("/api/auth/session/logout", false);
+    expect(api.get("Content-Security-Policy")).toContain("default-src 'none'");
+    expect(api.get("Cross-Origin-Resource-Policy")).toBe("same-origin");
+    const offlineCsp = resourceHeaders("/offline.html", false).get("Content-Security-Policy") ?? "";
     const offlineScriptSrc = offlineCsp.split("; ").find((d) => d.startsWith("script-src ")) ?? "";
     expect(offlineScriptSrc).toBe("script-src 'self'");
   });

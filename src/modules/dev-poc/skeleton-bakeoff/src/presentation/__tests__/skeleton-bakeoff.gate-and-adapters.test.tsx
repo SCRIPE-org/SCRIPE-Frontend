@@ -5,16 +5,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 
-const { mockNotFound } = vi.hoisted(() => ({
-  mockNotFound: vi.fn(() => {
-    const err = new Error("NEXT_NOT_FOUND");
-    (err as Error & { digest?: string }).digest = "NEXT_HTTP_ERROR_FALLBACK;404";
-    throw err;
-  }),
-}));
+import { proxy } from "@/proxy";
+import { Route } from "@/routes/skeleton-poc";
+import { isNotFound } from "@tanstack/react-router";
 
-vi.mock("next/navigation", () => ({
-  notFound: mockNotFound,
+vi.mock("@core/routing/navigation", () => ({
+
   useRouter: () => ({
     push: vi.fn(),
     replace: vi.fn(),
@@ -22,10 +18,10 @@ vi.mock("next/navigation", () => ({
     back: vi.fn(),
   }),
   usePathname: () => "/skeleton-poc",
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams("density=compact&motion=reduce&contender=b"),
 }));
 
-vi.mock("next/dynamic", () => ({
+vi.mock("@core/routing/dynamic", () => ({
   default: () => {
     return function DynamicMockComponent() {
       return <div data-testid="dynamic-bakeoff-view" />;
@@ -33,8 +29,8 @@ vi.mock("next/dynamic", () => ({
   },
 }));
 
-import SkeletonPocLayout, { dynamic as layoutDynamic } from "@/app/(dev-poc)/skeleton-poc/layout";
-import SkeletonPocPage, { dynamic as pageDynamic } from "@/app/(dev-poc)/skeleton-poc/page";
+import SkeletonPocLayout from "@/app/(dev-poc)/skeleton-poc/layout";
+import SkeletonPocPage from "@/app/(dev-poc)/skeleton-poc/page";
 import { BakeoffSkeleton, LoadingRegion } from "@modules/dev-poc/skeleton-bakeoff";
 
 describe("Skeleton Bakeoff Prod-404 Gate & Adapter Primitives", () => {
@@ -47,40 +43,21 @@ describe("Skeleton Bakeoff Prod-404 Gate & Adapter Primitives", () => {
     vi.unstubAllEnvs();
   });
 
-  it("blocks /skeleton-poc via notFound() in production for both layout and page", async () => {
-    expect(layoutDynamic).toBe("force-dynamic");
-    expect(pageDynamic).toBe("force-dynamic");
-    vi.stubEnv("NODE_ENV", "production");
-
-    expect(() =>
-      SkeletonPocLayout({
-        children: <div>Should never render</div>,
-      }),
-    ).toThrow("NEXT_NOT_FOUND");
-    await expect(SkeletonPocPage({})).rejects.toThrow("NEXT_NOT_FOUND");
-    expect(mockNotFound).toHaveBeenCalledTimes(2);
+  it("blocks both direct requests and client navigation in production", () => {
+    expect(proxy(new Request("http://localhost/skeleton-poc"), false).status).toBe(404);
+    vi.stubEnv("PROD", true);
+    const guard = Route.options.beforeLoad as () => void;
+    let caught: unknown;
+    try { guard(); } catch (error) { caught = error; }
+    expect(isNotFound(caught)).toBe(true);
   });
 
-  it("allows /skeleton-poc layout and page rendering outside production", async () => {
-    vi.stubEnv("NODE_ENV", "test");
-
-    const layoutNode = SkeletonPocLayout({
-      children: <span data-testid="poc-allowed-child">Allowed</span>,
-    });
-    render(layoutNode as React.ReactElement);
-    expect(screen.getByTestId("poc-allowed-child")).toBeInTheDocument();
-
-    const pageElement = await SkeletonPocPage({
-      searchParams: Promise.resolve({
-        contender: "b",
-        surface: "detail-sheet",
-        state: "ready",
-        density: "compact",
-        motion: "reduce",
-      }),
-    });
-    expect(pageElement).toBeTruthy();
-    expect(mockNotFound).not.toHaveBeenCalled();
+  it("allows the development page and forwards its query options", () => {
+    expect(proxy(new Request("http://localhost/skeleton-poc"), true).status).toBe(200);
+    const page = SkeletonPocPage();
+    expect(page.props.initial).toMatchObject({ density: "compact", reducedMotion: true, contender: "b" });
+    render(<SkeletonPocLayout>{page}</SkeletonPocLayout>);
+    expect(screen.getByTestId("dynamic-bakeoff-view")).toBeInTheDocument();
   });
 
   it("enforces contender DOM & persistent ARIA status ergonomics across Candidate A, B, and C", () => {

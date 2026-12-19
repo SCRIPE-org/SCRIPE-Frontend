@@ -42,7 +42,7 @@ const stableStoreState = {
   setDefaultRedirectPath: mockSetDefaultRedirectPath,
 };
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ replace: mockRouterReplace }),
   useSearchParams: () => mockSearchParams,
 }));

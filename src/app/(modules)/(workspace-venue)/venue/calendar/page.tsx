@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { OperationsCalendarView } from "@modules/venue/operations-calendar/src/presentation/views/OperationsCalendarView";
 

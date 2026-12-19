@@ -65,13 +65,13 @@ vi.mock("@core/ui/sileo-toast", () => ({
   },
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   usePathname: () => "/account/security",
   useRouter: () => ({ replace: mockRouterReplace, push: vi.fn() }),
   useSearchParams: () => currentSearchParams,
 }));
 
-vi.mock("next/link", () => ({
+vi.mock("@core/routing/link", () => ({
   default: ({
     href,
     children,
@@ -83,7 +83,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-vi.mock("next/image", () => ({
+vi.mock("@core/routing/image", () => ({
   default: ({ src, alt }: { src: string; alt: string }) => (
     <span data-testid="next-image-mock" data-src={src} aria-label={alt} />
   ),

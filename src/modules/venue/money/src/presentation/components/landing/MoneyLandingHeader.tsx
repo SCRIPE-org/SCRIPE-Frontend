@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { CircleDollarSign, CreditCard, Plus, ReceiptText, RefreshCw } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { PageHeader } from "@core/ui/page-header";

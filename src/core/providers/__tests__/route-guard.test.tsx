@@ -117,7 +117,7 @@ const {
 let currentPathname = "/dashboard";
 let mockCanAccessPage = vi.fn((_p?: string) => true);
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({
     replace: mockRouterReplace,
     push: mockRouterPush,

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { CreditCard, ExternalLink } from "lucide-react";
 import { CellStatusDot } from "@core/crud/cells";
 import { Badge } from "@core/ui/badge";

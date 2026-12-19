@@ -9,9 +9,9 @@
  * back-to-workspace return link, theme/language controls, and the persistent account console viewport.
  */
 import React, { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
+import Link from "@core/routing/link";
+import Image from "@core/routing/image";
+import { useRouter } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useAppStore } from "@core/store/useAppStore";
 import { useSudoStore } from "@core/store/useSudoStore";

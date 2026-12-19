@@ -12,7 +12,7 @@ import React, {
   useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
-import dynamic from "next/dynamic";
+import dynamic from "@core/routing/dynamic";
 import { QueryClientContext, type QueryClient } from "@tanstack/react-query";
 import { appLogger } from "@core/common/logger";
 import { getUserSubscriptionFetcher } from "@core/hooks/user-feature-bridge";

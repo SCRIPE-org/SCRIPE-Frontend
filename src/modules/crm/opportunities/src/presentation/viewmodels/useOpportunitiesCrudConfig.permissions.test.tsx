@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import type { AppRouterInstance } from "@core/routing/navigation";
 import { describe, it, expect, vi } from "vitest";
 import { CRM_PERMISSIONS } from "@modules/crm/shared";
 import { useOpportunitiesCrudConfig } from "./useOpportunitiesCrudConfig";

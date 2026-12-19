@@ -12,7 +12,7 @@
  */
 
 import { useState, useCallback, useRef, useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@core/routing/navigation";
 import { useWorkspace } from "@core/providers/workspace-provider";
 import {
   useWorkspaceActions,

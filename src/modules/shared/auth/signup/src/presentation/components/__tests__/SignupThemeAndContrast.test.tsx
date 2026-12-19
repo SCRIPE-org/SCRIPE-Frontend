@@ -17,7 +17,7 @@ vi.mock("next-themes", () => ({
   }),
 }));
 
-vi.mock("next/link", () => ({
+vi.mock("@core/routing/link", () => ({
   default: ({
     href,
     children,

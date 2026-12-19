@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { Coins, HelpCircle, Plus, Search, X } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";

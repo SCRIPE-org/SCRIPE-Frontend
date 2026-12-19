@@ -23,11 +23,11 @@ let mockActiveTenantName: string | null = "Al-Ahly Sports Club";
 let mockActorUsername = "alice";
 let mockWorkspaces: WorkspaceGroup[] = [];
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
 
-vi.mock("next/image", () => ({
+vi.mock("@core/routing/image", () => ({
   default: ({
     unoptimized: _u,
     priority: _p,

@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import React from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { ArrowUpRight } from "lucide-react";
 import { Badge } from "@core/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";

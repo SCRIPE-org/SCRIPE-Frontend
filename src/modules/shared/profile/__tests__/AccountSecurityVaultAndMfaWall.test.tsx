@@ -65,13 +65,13 @@ const mocks = vi.hoisted(() => ({
   clipboardWriteText: vi.fn(),
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ replace: mocks.replace, push: mocks.push }),
   usePathname: () => "/account/security",
   useSearchParams: () => new URLSearchParams(),
 }));
 
-vi.mock("next/link", () => ({
+vi.mock("@core/routing/link", () => ({
   default: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...props}>
       {children}
@@ -79,7 +79,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-vi.mock("next/image", () => ({
+vi.mock("@core/routing/image", () => ({
   default: ({ alt = "", ...props }: { alt?: string; [key: string]: unknown }) => (
     // eslint-disable-next-line @next/next/no-img-element
     <img alt={alt} {...props} />

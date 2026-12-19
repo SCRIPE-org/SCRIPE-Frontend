@@ -3,7 +3,7 @@
  *
  * Server component that imports and renders the PartyRole list view.
  */
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { PartyRoleListView } from "@modules/party-kernel/party-role/src/presentation/views/PartyRoleListView";
 

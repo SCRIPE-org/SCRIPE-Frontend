@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Image from "next/image";
+import Image from "@core/routing/image";
 import { ArrowLeft, MoreHorizontal, Search } from "lucide-react";
 import { BRAND } from "@core/config/branding";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";

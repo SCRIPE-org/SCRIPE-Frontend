@@ -1,5 +1,5 @@
-import { Metadata } from "next";
-import dynamic from "next/dynamic";
+import type { Metadata } from "@core/routing/metadata";
+import dynamic from "@core/routing/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const DsrDetailView = dynamic(() =>
@@ -12,11 +12,11 @@ export const metadata: Metadata = {
 };
 
 interface DsrDetailPageProps {
-  params: Promise<{ id: string }>;
+  params: { id: string };
 }
 
-export default async function DsrDetailPage({ params }: DsrDetailPageProps) {
-  const { id } = await params;
+export default function DsrDetailPage({ params }: DsrDetailPageProps) {
+  const { id } = params;
   return (
     <ModuleErrorBoundary moduleName="compliance.dsrDetailTitle">
       <DsrDetailView id={id} />

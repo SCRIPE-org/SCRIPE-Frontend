@@ -14,7 +14,7 @@ const mockPush = vi.fn();
 const mockValidateToken = vi.fn();
 const mockGetCustomFields = vi.fn();
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: mockPush }),
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));

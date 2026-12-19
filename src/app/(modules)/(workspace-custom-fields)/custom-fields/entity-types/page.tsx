@@ -5,7 +5,7 @@
  * existing GET /api/v1/custom-fields/entity-types endpoint. See
  * EntityTypeCatalogView.tsx for the page-shape reasoning.
  */
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { EntityTypeCatalogView } from "@modules/custom-fields/custom-field";
 

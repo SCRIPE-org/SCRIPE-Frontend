@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { Briefcase, Building2, Eye, ExternalLink, RotateCcw, Trash2, UserPlus } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";

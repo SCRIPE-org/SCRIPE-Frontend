@@ -1,16 +1,18 @@
-import { NextRequest } from "next/server";
-import { methodNotAllowedResponse, noStoreJson } from "@core/services/session-relay-hmac";
+import {
+  methodNotAllowedResponse,
+  noStoreJson,
+} from "../../../../../core/services/session-relay-hmac";
 import {
   generateSsoBrowserBinding,
   setSsoBindingCookie,
   validateSameOriginBrowserRequest,
-} from "@core/services/session-relay-sso-binding";
+} from "../../../../../core/services/session-relay-sso-binding";
 
 /**
  * Generates a CSPRNG first-party SSO login browser-binding nonce, sets it in an
  * `HttpOnly; SameSite=Lax` cookie, and returns its SHA-256 `browserBindingHash`.
  */
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
   const validation = validateSameOriginBrowserRequest(request, { requireSecFetchSite: false });
   if (!validation.ok) return validation.response;
 

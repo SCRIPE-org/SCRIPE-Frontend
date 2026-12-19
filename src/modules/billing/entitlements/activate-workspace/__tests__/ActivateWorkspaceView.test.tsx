@@ -90,7 +90,7 @@ const {
   };
 });
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({
     push: mockRouterPush,
   }),

@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { RefreshCw, ChevronLeft, ChevronRight, Clock, Plus } from "lucide-react";
 import { PolicyCard } from "../components/PolicyCard";
 import { useRetentionViewModel } from "../viewmodels/useRetentionViewModel";

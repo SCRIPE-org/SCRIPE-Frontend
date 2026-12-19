@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { Building, ExternalLink, MoreHorizontal, ShieldAlert } from "lucide-react";
 import {
   TanStackCrudTable,

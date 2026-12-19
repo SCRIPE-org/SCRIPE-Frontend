@@ -1,5 +1,4 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
-import { NextResponse, type NextRequest } from "next/server";
 
 export {
   clearRelayCookies,
@@ -29,8 +28,8 @@ export const SECURITY_RESPONSE_HEADERS = {
   Vary: "Origin, Sec-Fetch-Site",
 } as const;
 
-export function methodNotAllowedResponse(): NextResponse {
-  return NextResponse.json(
+export function methodNotAllowedResponse(): Response {
+  return Response.json(
     { error: "method_not_allowed" },
     {
       status: 405,
@@ -42,8 +41,8 @@ export function methodNotAllowedResponse(): NextResponse {
   );
 }
 
-export function noStoreJson(body: unknown, status: number): NextResponse {
-  return NextResponse.json(body, {
+export function noStoreJson(body: unknown, status: number): Response {
+  return Response.json(body, {
     status,
     headers: { ...SECURITY_RESPONSE_HEADERS },
   });
@@ -78,7 +77,7 @@ function isPrivateOrLoopbackIp(ip: string): boolean {
   );
 }
 
-function resolveClientIp(request: NextRequest): string {
+function resolveClientIp(request: Request): string {
   const trustCf = process.env.SCRIPE_TRUST_CF_CONNECTING_IP === "true";
   const singleHeaders = trustCf
     ? ["x-vercel-forwarded-for", "x-real-ip", "cf-connecting-ip"]
@@ -109,10 +108,10 @@ function resolveClientIp(request: NextRequest): string {
 }
 
 /**
- * Resolves the authoritative origin and HTTPS transport flag for an incoming Next.js BFF request,
+ * Resolves the authoritative origin and HTTPS transport flag for an incoming BFF request,
  * giving strict precedence to the `Host` header over `X-Forwarded-Host` (`#256` #1).
  */
-export function resolveRequestAuthority(request: NextRequest): {
+export function resolveRequestAuthority(request: Request): {
   authorityOrigin: string;
   isHttps: boolean;
 } | null {
@@ -155,8 +154,8 @@ function isKnownPlaceholderOrDevSecret(secret: string): boolean {
 }
 
 export function validateRelayRequest(
-  request: NextRequest,
-): { ok: true; ctx: ValidatedRelayContext } | { ok: false; response: NextResponse } {
+  request: Request,
+): { ok: true; ctx: ValidatedRelayContext } | { ok: false; response: Response } {
   const secFetchSite = request.headers.get("sec-fetch-site")?.trim().toLowerCase();
   if (secFetchSite && secFetchSite !== "same-origin") {
     return { ok: false, response: noStoreJson({ error: "cross_site_request_forbidden" }, 403) };
@@ -235,7 +234,7 @@ function sanitizeHeaderValue(value: string | null | undefined): string | null {
  * optionally forwarding caller `Authorization` and `X-Sudo-Token` headers on authenticated routes.
  */
 export function buildSignedRelayHeaders(params: {
-  request: NextRequest;
+  request: Request;
   ctx: ValidatedRelayContext;
   canonicalPath: string;
   bodyJson: string;

@@ -16,8 +16,8 @@ if (tsconfig.compilerOptions && tsconfig.compilerOptions.paths) {
 }
 
 export default defineConfig({
-  esbuild: {
-    jsx: "automatic",
+  oxc: {
+    jsx: { runtime: "automatic" },
   },
   test: {
     environment: "jsdom",

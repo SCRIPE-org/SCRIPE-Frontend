@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@core/routing/link";
+import { useRouter } from "@core/routing/navigation";
 import {
   ArrowLeft,
   ArrowLeftRight,

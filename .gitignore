@@ -52,3 +52,8 @@ e2e/helpers/.auth-storage-state.json
 .ua/
 .understand-anything/
 .understandignore
+
+/dist/
+/build-server/
+/.tanstack/
+*.log

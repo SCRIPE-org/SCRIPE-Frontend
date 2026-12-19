@@ -106,15 +106,25 @@ function setCsrfToken(token: string | null): void {
 // Accept-Language header silently ignored the user's actual selected UI language — an
 // Arabic-speaking user's server-localized error messages (e.g. via ILocalizer) would
 // always come back in English regardless of their language preference.
-let cachedLanguage: string =
-  typeof window !== "undefined" ? localStorage.getItem(STORAGE_KEYS.LANGUAGE) || "en" : "en";
-if (typeof window !== "undefined") {
+// Sandboxed Studio documents have an opaque origin. Even reading the
+// localStorage property throws before the isolated preview can mount.
+function languageStorage(): Storage | undefined {
+  try {
+    return typeof window !== "undefined" ? window.localStorage : undefined;
+  } catch {
+    return undefined;
+  }
+}
+const browserStorage = languageStorage();
+let cachedLanguage = browserStorage?.getItem(STORAGE_KEYS.LANGUAGE) ||
+  (typeof document !== "undefined" && document.documentElement.lang === "ar" ? "ar" : "en");
+if (browserStorage) {
   window.addEventListener("storage", (e) => {
     if (e.key === STORAGE_KEYS.LANGUAGE && e.newValue) cachedLanguage = e.newValue;
   });
   // Also intercept direct writes from same tab
-  const originalSetItem = localStorage.setItem;
-  localStorage.setItem = function (key: string, value: string) {
+  const originalSetItem = browserStorage.setItem;
+  browserStorage.setItem = function (key: string, value: string) {
     originalSetItem.call(this, key, value);
     if (key === STORAGE_KEYS.LANGUAGE) cachedLanguage = value;
   };

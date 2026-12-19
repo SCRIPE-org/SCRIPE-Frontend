@@ -33,8 +33,8 @@ import {
   X,
   Infinity as InfinityIcon,
 } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@core/routing/link";
+import { useRouter } from "@core/routing/navigation";
 import { formatUtc } from "@core/common/utils";
 import { useEditionDetailViewModel } from "../viewmodels/useEditionDetailViewModel";
 

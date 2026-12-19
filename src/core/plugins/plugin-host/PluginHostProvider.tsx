@@ -2,7 +2,7 @@
 "use client";
 
 import { createContext, useContext, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { PluginBridge } from "../plugin-sdk/PluginBridge";
 import { PluginThemeSync } from "../plugin-sdk/PluginThemeSync";

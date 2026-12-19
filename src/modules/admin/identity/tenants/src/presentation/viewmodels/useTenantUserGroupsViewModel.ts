@@ -15,7 +15,7 @@
 import { useMemo, useCallback } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { FieldConfig } from "@core/ui/forms/generic-form";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 
 // User Groups module imports
 import type { UserGroupListItem } from "@modules/identity/core";

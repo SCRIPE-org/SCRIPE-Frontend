@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { ExternalLink, X } from "lucide-react";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";

@@ -16,7 +16,7 @@
  */
 
 import React, { useState } from "react";
-import dynamic from "next/dynamic";
+import dynamic from "@core/routing/dynamic";
 import { Building2, ChevronDown, Menu, PanelLeftOpen, Search } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 import { LanguageSwitcher } from "@core/ui/layout/common/language-switcher";

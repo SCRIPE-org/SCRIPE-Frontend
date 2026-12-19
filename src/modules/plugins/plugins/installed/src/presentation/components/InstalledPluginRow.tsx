@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { Button } from "@core/ui/button";
 import { Card, CardContent } from "@core/ui/card";
 import { Puzzle, Settings, Activity } from "lucide-react";

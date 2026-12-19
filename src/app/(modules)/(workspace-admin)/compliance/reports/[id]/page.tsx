@@ -1,5 +1,5 @@
-import { Metadata } from "next";
-import dynamic from "next/dynamic";
+import type { Metadata } from "@core/routing/metadata";
+import dynamic from "@core/routing/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const ReportDetailView = dynamic(() =>
@@ -12,11 +12,11 @@ export const metadata: Metadata = {
 };
 
 interface ReportDetailPageProps {
-  params: Promise<{ id: string }>;
+  params: { id: string };
 }
 
-export default async function ReportDetailPage({ params }: ReportDetailPageProps) {
-  const { id } = await params;
+export default function ReportDetailPage({ params }: ReportDetailPageProps) {
+  const { id } = params;
   return (
     <ModuleErrorBoundary moduleName="compliance.reportDetail">
       <ReportDetailView id={id} />

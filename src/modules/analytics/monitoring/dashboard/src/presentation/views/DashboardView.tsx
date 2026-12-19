@@ -13,7 +13,7 @@
  * Individual route pages (/audit, /security, /analytics) still work standalone.
  */
 import { useState } from "react";
-import dynamic from "next/dynamic";
+import dynamic from "@core/routing/dynamic";
 import { useDashboardViewModel } from "../viewmodels/useDashboardViewModel";
 import { useDashboardRealtime } from "../viewmodels/useDashboardRealtime";
 import { useDashboardTheme } from "../hooks/useDashboardTheme";

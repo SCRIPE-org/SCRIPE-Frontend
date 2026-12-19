@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback, type FormEvent } from "react";
-import Link from "next/link";
-import Image from "next/image";
+import Link from "@core/routing/link";
+import Image from "@core/routing/image";
 import {
   MapPin,
   Plus,

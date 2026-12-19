@@ -2,7 +2,7 @@
 "use client";
 
 import { useMemo, useCallback, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { GenericCrudView, CellDate, CellStatusDot } from "@core/crud";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
 import { useMessageTemplatesViewModel } from "../viewmodels/useMessageTemplatesViewModel";

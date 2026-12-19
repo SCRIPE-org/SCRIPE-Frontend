@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useCallback, useEffect } from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import {
   ChevronRight,
   ArrowRightLeft,

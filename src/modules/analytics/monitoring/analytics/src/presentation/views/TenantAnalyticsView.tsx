@@ -8,7 +8,7 @@
  * Monitoring → Tenant Analytics
  */
 import { useState } from "react";
-import dynamic from "next/dynamic";
+import dynamic from "@core/routing/dynamic";
 import { useTenantAnalyticsViewModel } from "../viewmodels/useTenantAnalyticsViewModel";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { TenantAnalyticsHeader } from "../components/TenantAnalyticsHeader";

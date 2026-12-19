@@ -3,9 +3,9 @@
 
 import type React from "react";
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@core/routing/navigation";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
-import dynamic from "next/dynamic";
+import dynamic from "@core/routing/dynamic";
 import { isFrameablePreviewPath } from "@core/config/security-headers";
 import { IsolatedPreviewProvider } from "@core/providers/isolated-preview-context";
 import { ThemeProvider } from "@core/providers/theme-provider";

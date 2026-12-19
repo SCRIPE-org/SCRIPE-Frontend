@@ -1,5 +1,5 @@
-import { Metadata } from "next";
-import dynamic from "next/dynamic";
+import type { Metadata } from "@core/routing/metadata";
+import dynamic from "@core/routing/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const SubscriptionsView = dynamic(() =>
@@ -12,11 +12,11 @@ export const metadata: Metadata = {
 };
 
 interface Props {
-  params: Promise<{ tenantId: string }>;
+  params: { tenantId: string };
 }
 
-export default async function SubscriptionsPage({ params }: Props) {
-  const { tenantId } = await params;
+export default function SubscriptionsPage({ params }: Props) {
+  const { tenantId } = params;
 
   return (
     <ModuleErrorBoundary moduleName="entSubscriptions.title">

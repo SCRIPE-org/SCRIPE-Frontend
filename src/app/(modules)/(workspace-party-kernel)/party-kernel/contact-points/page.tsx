@@ -3,7 +3,7 @@
  *
  * Server component that imports and renders the ContactPoint list view.
  */
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { ContactPointListView } from "@modules/party-kernel/contact-point/src/presentation/views/ContactPointListView";
 

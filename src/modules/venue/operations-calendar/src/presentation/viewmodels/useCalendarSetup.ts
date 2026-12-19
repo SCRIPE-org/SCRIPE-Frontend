@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams } from "@core/routing/navigation";
 import { getSavedFacilityId } from "@modules/venue/shared";
 import type { Facility } from "@modules/venue/types";
 import type { getVenueContainer } from "@modules/venue/di";

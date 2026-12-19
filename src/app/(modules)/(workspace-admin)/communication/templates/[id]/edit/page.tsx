@@ -1,8 +1,8 @@
-import { Metadata } from "next";
-import dynamic from "next/dynamic";
+import type { Metadata } from "@core/routing/metadata";
+import dynamic from "@core/routing/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
-const TemplateFormView = dynamic(() =>
+const TemplateFormView = dynamic<{ templateId?: string }>(() =>
   import("@modules/communication/templates").then((m) => ({ default: m.TemplateFormView })),
 );
 
@@ -12,11 +12,11 @@ export const metadata: Metadata = {
 };
 
 interface Props {
-  params: Promise<{ id: string }>;
+  params: { id: string };
 }
 
-export default async function EditTemplatePage({ params }: Props) {
-  const { id } = await params;
+export default function EditTemplatePage({ params }: Props) {
+  const { id } = params;
 
   return (
     <ModuleErrorBoundary moduleName="messaging.templates.editTitle">

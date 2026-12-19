@@ -4,7 +4,7 @@
  * Server component rendering the Employee Directory Workspace.
  */
 import { Suspense } from "react";
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { EmployeeDirectoryView } from "@modules/hrms/staff-member/src/presentation/views/EmployeeDirectoryView";
 

@@ -10,7 +10,7 @@ import { CatalogPricingOverviewView } from "./CatalogPricingOverviewView";
 const mockPermissions = new Set<string>();
 const mockVenueEnabled = { current: false };
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   usePathname: () => "/catalog-pricing",
 }));
 

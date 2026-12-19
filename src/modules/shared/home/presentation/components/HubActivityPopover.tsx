@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { Activity, ChevronRight, Clock, RefreshCw, ShieldAlert } from "lucide-react";
 import { resolveIntlLocale } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";

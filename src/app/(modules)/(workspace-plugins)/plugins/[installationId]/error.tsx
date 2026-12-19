@@ -1,7 +1,9 @@
 "use client";
 
+import type { ErrorComponentProps } from "@tanstack/react-router";
+import { routeError } from "@/app/route-error";
 import { useEffect } from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { Home } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { ErrorMessage } from "@core/ui/error-message";
@@ -19,13 +21,8 @@ import { appLogger } from "@core/common/logger";
  * is a sibling of the page, not a change to PluginFrame or its postMessage
  * origin checks — the frame's security boundary is untouched.
  */
-export default function PluginDetailError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function PluginDetailError({ error: cause, reset }: ErrorComponentProps) {
+  const error = routeError(cause);
   const { t } = useI18n();
 
   useEffect(() => {

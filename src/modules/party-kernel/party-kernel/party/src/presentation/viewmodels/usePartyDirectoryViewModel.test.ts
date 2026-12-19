@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useAppStore } from "@core/store/useAppStore";
 import { usePartyDirectoryViewModel } from "./usePartyDirectoryViewModel";
 import { Party } from "../../domain/entities/Party";
-import * as nextNav from "next/navigation";
+import * as nextNav from "@core/routing/navigation";
 
 const mockPartyRepo = {
   getAll: vi.fn(),

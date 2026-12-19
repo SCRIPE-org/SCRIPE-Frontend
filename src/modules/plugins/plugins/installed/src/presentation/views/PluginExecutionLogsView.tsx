@@ -5,7 +5,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { Skeleton } from "@core/ui/skeleton";
 import { Badge } from "@core/ui/badge";
 import { EmptyState } from "@core/ui/empty-state";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { usePluginExecutionLogsViewModel } from "../viewmodels/usePluginExecutionLogsViewModel";
 
 /**

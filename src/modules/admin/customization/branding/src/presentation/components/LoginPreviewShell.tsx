@@ -20,7 +20,7 @@
 "use client";
 
 import { useEffect, useState, useCallback, useRef } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
@@ -56,7 +56,7 @@ import { CanvasRenderer } from "./builder/CanvasRenderer";
 // tokens no matter what the studio published.
 
 import { useTheme } from "next-themes";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 /**
  * Presentation UI component rendering the login preview shell.

@@ -1,4 +1,4 @@
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { MyUserSubscriptionView } from "@modules/entitlements/user-subscriptions/src/presentation/views/MyUserSubscriptionView";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 

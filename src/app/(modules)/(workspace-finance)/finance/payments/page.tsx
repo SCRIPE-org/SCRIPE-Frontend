@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { DetailPageSkeleton } from "@core/ui/skeleton-composites";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { FinancePaymentsView } from "@modules/finance";

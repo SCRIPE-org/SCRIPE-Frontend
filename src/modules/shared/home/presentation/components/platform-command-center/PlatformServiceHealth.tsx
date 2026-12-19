@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Database, ChevronRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card } from "@core/ui/card";
 import type { usePlatformHealthViewModel } from "@modules/monitoring/platform-health/src/presentation/viewmodels/usePlatformHealthViewModel";

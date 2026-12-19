@@ -3,7 +3,7 @@
  *
  * Server component that imports and renders the ContactsOverviewView workspace.
  */
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { ContactsOverviewView } from "@modules/party-kernel/party/src/presentation/views/ContactsOverviewView";
 

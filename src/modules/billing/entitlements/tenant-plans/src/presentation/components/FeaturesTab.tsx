@@ -35,7 +35,7 @@ import type {
 } from "../../domain/entities/TenantPlan";
 import { FeatureCatalogPicker } from "./features-tab/FeatureCatalogPicker";
 import { FeatureRow } from "./features-tab/FeatureRow";
-import Link from "next/link";
+import Link from "@core/routing/link";
 
 // ── Types from the viewmodel (passed as props) ──
 interface AssignedFeatureItem {

@@ -22,7 +22,7 @@ import {
 import { Input } from "@core/ui/input";
 import { CreditCard, ExternalLink, Copy, CheckCircle2, Clock } from "lucide-react";
 import type { SubscriptionDialogProps } from "../types";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 /** Stripe checkout sessions expire after 24 hours by default */
 const SESSION_EXPIRY_MS = 24 * 60 * 60 * 1000;

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { ArrowUpRight } from "lucide-react";
 import { CellDate, CellNumeric, CellStatusDot, type CellStatusDotTone } from "@core/crud/cells";
 import type { CrmLead, LeadStatus } from "../../domain/entities/LeadEntity";

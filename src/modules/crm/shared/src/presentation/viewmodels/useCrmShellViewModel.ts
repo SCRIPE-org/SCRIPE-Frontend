@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import type { CrmTabId } from "../../types/crmSharedTypes";
 
 /** Canonical App Router paths for every CRM workspace tab. */

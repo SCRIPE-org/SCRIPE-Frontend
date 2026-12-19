@@ -1,8 +1,8 @@
 /* eslint-disable unused-imports/no-unused-vars */
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@core/routing/link";
+import { usePathname } from "@core/routing/navigation";
 import {
   LayoutDashboard,
   CalendarDays,

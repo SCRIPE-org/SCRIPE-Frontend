@@ -20,7 +20,7 @@ import React, {
   useState,
   useCallback,
 } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@core/routing/navigation";
 import {
   HubConnectionBuilder,
   HubConnection,

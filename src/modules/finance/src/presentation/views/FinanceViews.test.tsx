@@ -34,7 +34,7 @@ const mockScopeRepo = {
 let venueEnabledState = false;
 let currentSearchParams = new URLSearchParams();
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   usePathname: () => "/finance/receivables",
   useSearchParams: () => currentSearchParams,
 }));

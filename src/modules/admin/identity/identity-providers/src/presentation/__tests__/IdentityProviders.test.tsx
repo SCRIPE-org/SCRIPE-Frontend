@@ -114,11 +114,11 @@ vi.mock("@core/hooks/use-resolved-file-url", () => ({
   useResolvedFileUrl: (url: string | null | undefined) => url ?? null,
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
 
-vi.mock("next/image", () => ({
+vi.mock("@core/routing/image", () => ({
   default: ({ src, alt }: { src: string; alt: string }) => (
     <span data-testid="next-image-mock" data-src={src} aria-label={alt} />
   ),

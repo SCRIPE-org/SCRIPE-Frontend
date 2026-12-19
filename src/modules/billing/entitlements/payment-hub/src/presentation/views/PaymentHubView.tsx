@@ -4,7 +4,7 @@ import { usePermissions } from "@core/hooks/use-permissions";
 import { useI18n } from "@core/providers/i18n-provider";
 import { PageHeader } from "@core/ui/page-header";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@core/ui/card";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import {
   Wallet,
   Settings,

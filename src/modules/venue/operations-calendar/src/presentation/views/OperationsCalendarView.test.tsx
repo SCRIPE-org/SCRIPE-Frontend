@@ -20,7 +20,7 @@ vi.mock("../components/ResourceTimeline", () => ({
 }));
 
 let mockSearchParams = new URLSearchParams();
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   useSearchParams: () => mockSearchParams,
 }));

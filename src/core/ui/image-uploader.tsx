@@ -13,7 +13,7 @@ import {
   formatFileSize,
   getImageDimensions,
 } from "@core/common/image-utils";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 export interface ImageUploaderProps {
   id?: string;

@@ -1,5 +1,7 @@
 "use client";
 
+import type { ErrorComponentProps } from "@tanstack/react-router";
+import { routeError } from "@/app/route-error";
 import { useEffect } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { appLogger } from "@core/common/logger";
@@ -9,13 +11,8 @@ import { Button } from "@core/ui/button";
  * fallback so an unhandled error on login/signup/reset doesn't fall through
  * to the generic app error page (which carries the wrong visual identity for
  * an unauthenticated visitor). */
-export default function AuthError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function AuthError({ error: cause, reset }: ErrorComponentProps) {
+  const error = routeError(cause);
   const { t, direction } = useI18n();
 
   useEffect(() => {

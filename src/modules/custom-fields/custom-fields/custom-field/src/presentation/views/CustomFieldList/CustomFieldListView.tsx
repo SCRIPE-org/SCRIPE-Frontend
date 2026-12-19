@@ -8,7 +8,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 
 import { GenericCrudView, type CrudConfig } from "@core/crud/components/generic-crud-view";
 import { useCustomFieldViewModel } from "../../viewmodels/useCustomFieldViewModel";

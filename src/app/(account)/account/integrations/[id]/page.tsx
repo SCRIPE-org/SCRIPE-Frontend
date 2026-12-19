@@ -1,10 +1,10 @@
 import { PatDetailPageView } from "@modules/profile/core/src/presentation/views/PatDetailPageView";
 
 interface PageProps {
-  params: Promise<{ id: string }>;
+  params: { id: string };
 }
 
-export default async function PersonalAccessTokenDetailPage({ params }: PageProps) {
-  const { id } = await params;
+export default function PersonalAccessTokenDetailPage({ params }: PageProps) {
+  const { id } = params;
   return <PatDetailPageView tokenId={id} />;
 }

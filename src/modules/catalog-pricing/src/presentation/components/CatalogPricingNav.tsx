@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@core/routing/link";
+import { usePathname } from "@core/routing/navigation";
 import { Calculator, LayoutDashboard, Package, Tag } from "lucide-react";
 import { cn } from "@core/common/utils";
 import { usePermission } from "@core/hooks/use-permission";

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Zap, ChevronRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { Card } from "@core/ui/card";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { RecommendedActionItem } from "../../viewmodels/usePlatformCommandCenterViewModel";

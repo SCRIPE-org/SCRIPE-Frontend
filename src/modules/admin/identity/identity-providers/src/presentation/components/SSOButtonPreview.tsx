@@ -20,7 +20,7 @@ import { BrandIcon } from "@core/ui/brand-icons";
 import { DARK_THEME, LIGHT_THEME } from "@core/ui/tokens/brand";
 import { Monitor } from "lucide-react";
 import React from "react";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 interface Props {
   name: string;

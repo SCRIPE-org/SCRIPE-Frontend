@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@core/routing/link";
+import { useRouter } from "@core/routing/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import {

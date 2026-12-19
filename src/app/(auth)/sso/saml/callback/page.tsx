@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ShellBootstrapSkeleton } from "@core/ui/skeleton-composites";
 import SamlAcsCallbackView from "@modules/auth/signin/src/presentation/views/SamlAcsCallbackView";
 

@@ -53,7 +53,7 @@ const {
 });
 
 // Mock dependencies
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({
     replace: mockRouterReplace,
     push: vi.fn(),

@@ -13,7 +13,7 @@
  * self-handles a missing view permission (it renders the refusal and keeps the read idle), so a
  * caller who arrives here by typing the URL gets an explanation either way.
  */
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { OptionSetListView } from "@modules/custom-fields/option-set";
 

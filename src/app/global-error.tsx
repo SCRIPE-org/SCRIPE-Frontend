@@ -1,10 +1,12 @@
 "use client";
 
+import type { ErrorComponentProps } from "@tanstack/react-router";
+import { routeError } from "@/app/route-error";
 import { useEffect, useState } from "react";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { AlertTriangle, RefreshCw, Home } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { handleError } from "@core/common/error-handler";
 import { appLogger } from "@core/common/logger";
 import { ar } from "@core/locales/ar";
@@ -32,16 +34,8 @@ const t = (key: string, language: "ar" | "en"): string => {
   return typeof value === "string" ? value : key;
 };
 
-// Pre-paint theme bootstrap lives in static `public/theme-noflash.js` (zero inline script under nonce CSP).
-// Mirrors ThemeProvider's fallback chain: localStorage["theme"] → STORAGE_KEYS.PREF_THEME → system.
-
-export default function GlobalError({
-  error,
-  reset: _reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function GlobalError({ error: cause }: ErrorComponentProps) {
+  const error = routeError(cause);
   const router = useRouter();
   const [language] = useState<"ar" | "en">(() => {
     if (typeof window !== "undefined") {
@@ -66,11 +60,7 @@ export default function GlobalError({
   };
 
   return (
-    <html lang={language} dir={language === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
-      <head>
-        <script src="/theme-noflash.js" defer={false} />
-      </head>
-      <body suppressHydrationWarning>
+    <div lang={language} dir={language === "ar" ? "rtl" : "ltr"}>
         <div className="flex min-h-screen items-center justify-center bg-nx-ground p-4">
           <Card className="w-full max-w-md">
             <CardHeader className="text-center">
@@ -112,7 +102,6 @@ export default function GlobalError({
             </CardContent>
           </Card>
         </div>
-      </body>
-    </html>
+    </div>
   );
 }

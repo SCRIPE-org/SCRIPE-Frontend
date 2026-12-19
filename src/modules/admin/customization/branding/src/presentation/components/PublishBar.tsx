@@ -6,7 +6,7 @@
  */
 "use client";
 
-import Link from "next/link";
+import Link from "@core/routing/link";
 import {
   ArrowLeft,
   Monitor,

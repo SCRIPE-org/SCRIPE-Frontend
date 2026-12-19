@@ -5,14 +5,14 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 const capturedAnalyticsProps: Array<Record<string, unknown>> = [];
 const capturedSpeedInsightsProps: Array<Record<string, unknown>> = [];
 
-vi.mock("@vercel/analytics/next", () => ({
+vi.mock("@vercel/analytics/react", () => ({
   Analytics: (props: Record<string, unknown>) => {
     capturedAnalyticsProps.push(props);
     return null;
   },
 }));
 
-vi.mock("@vercel/speed-insights/next", () => ({
+vi.mock("@vercel/speed-insights/react", () => ({
   SpeedInsights: (props: Record<string, unknown>) => {
     capturedSpeedInsightsProps.push(props);
     return null;

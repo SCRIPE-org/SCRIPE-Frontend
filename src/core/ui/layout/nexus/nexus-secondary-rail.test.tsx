@@ -6,7 +6,7 @@ import { NexusSecondaryRail } from "./nexus-secondary-rail";
 import { MenuItem } from "@core/navigation/domain/entities/MenuItem";
 
 // Mock Next.js navigation
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   usePathname: () => "/venue/resources",
   useRouter: () => ({
     push: vi.fn(),

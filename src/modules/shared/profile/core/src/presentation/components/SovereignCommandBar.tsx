@@ -7,7 +7,7 @@
  * Allows instant keyboard navigation to authorized /account/* pages and quick security actions.
  */
 import { useState, useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
 import {

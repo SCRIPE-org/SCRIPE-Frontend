@@ -12,7 +12,7 @@
  * one both switches group and jumps to the control.
  */
 
-import dynamic from "next/dynamic";
+import dynamic from "@core/routing/dynamic";
 import type { ComponentType } from "react";
 import { cn } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";

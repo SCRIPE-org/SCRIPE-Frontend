@@ -16,7 +16,7 @@ import type {
   DataGridFilterGroup,
 } from "../types";
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({
     push: vi.fn(),
     replace: vi.fn(),
@@ -309,6 +309,7 @@ describe("SCRIPE-819 V06.1 S04 DataGrid Modernization, Adaptive Toolbar & FLS Gu
 
   it("supports logical column pinning, draft Apply/Cancel, 3-step density, Saved Views restore, and Amendment A menu separation", async () => {
     const rowActionSpy = vi.fn();
+    const onSelectionChange = vi.fn();
     render(
       <I18nProvider initialLanguage="en">
         <TanStackCrudTable
@@ -321,7 +322,7 @@ describe("SCRIPE-819 V06.1 S04 DataGrid Modernization, Adaptive Toolbar & FLS Gu
           columnsPanelDraftMode
           selectable
           selectedIds={["emp-1"]}
-          onClearSelection={vi.fn()}
+          onSelectionChange={onSelectionChange}
           actions={[
             { label: "Approve Record", onClick: rowActionSpy },
             { label: "Open in side sheet", onClick: vi.fn() },
@@ -352,6 +353,8 @@ describe("SCRIPE-819 V06.1 S04 DataGrid Modernization, Adaptive Toolbar & FLS Gu
 
     // Clear selection to reveal main toolbar
     fireEvent.click(within(bulkBar).getByRole("button", { name: /Clear Selection/i }));
+    expect(onSelectionChange).toHaveBeenCalledTimes(1);
+    expect(onSelectionChange).toHaveBeenCalledWith([]);
   });
 
   it("persists 3-step density, logical start-pin, draft cancel/apply, and Saved Views without leaking presentation modes", async () => {
@@ -390,6 +393,7 @@ describe("SCRIPE-819 V06.1 S04 DataGrid Modernization, Adaptive Toolbar & FLS Gu
     await waitFor(() =>
       expect(screen.queryByTestId("datagrid-columns-panel")).not.toBeInTheDocument(),
     );
+    await waitFor(() => expect(screen.getByTestId("datagrid-columns-trigger")).toHaveFocus());
     expect(
       within(screen.getByRole("table")).getByRole("columnheader", { name: "Status" }),
     ).toBeInTheDocument();
@@ -409,11 +413,14 @@ describe("SCRIPE-819 V06.1 S04 DataGrid Modernization, Adaptive Toolbar & FLS Gu
     expect(deptHeader).toHaveClass("sticky");
 
     // Save current view ("Pinned Engineering")
+    await waitFor(() => expect(screen.getByTestId("datagrid-columns-trigger")).toHaveFocus());
     fireEvent.click(screen.getByTestId("datagrid-saved-views-trigger"));
     const saveInput = await screen.findByTestId("datagrid-save-view-input");
     fireEvent.change(saveInput, { target: { value: "Pinned Engineering" } });
     fireEvent.click(screen.getByTestId("datagrid-save-view-submit"));
     expect(screen.getByText("Pinned Engineering")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("datagrid-saved-views-trigger"));
+    await waitFor(() => expect(screen.getByTestId("datagrid-saved-views-trigger")).toHaveFocus());
 
     // Reset columns & switch density to compact, then restore Saved View
     fireEvent.click(screen.getByTestId("datagrid-columns-trigger"));
@@ -424,6 +431,7 @@ describe("SCRIPE-819 V06.1 S04 DataGrid Modernization, Adaptive Toolbar & FLS Gu
     );
     expect(within(table).getByRole("columnheader", { name: "Status" })).toBeInTheDocument();
 
+    await waitFor(() => expect(screen.getByTestId("datagrid-columns-trigger")).toHaveFocus());
     fireEvent.click(screen.getByTestId("datagrid-saved-views-trigger"));
     fireEvent.click(await screen.findByRole("button", { name: /^Pinned Engineering$/ }));
 

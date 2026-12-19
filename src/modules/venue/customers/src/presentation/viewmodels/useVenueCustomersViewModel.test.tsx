@@ -4,7 +4,7 @@ import { getVenueContainer } from "@modules/venue/di";
 import { useVenueCustomersViewModel } from "./useVenueCustomersViewModel";
 
 vi.mock("@modules/venue/di", () => ({ getVenueContainer: vi.fn() }));
-vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));
+vi.mock("@core/routing/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({ t: (key: string) => key, language: "en", direction: "ltr" }),
 }));

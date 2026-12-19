@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { QrApprovePageView } from "@modules/auth/signin/src/presentation/views/QrApprovePageView";
 
 export const metadata: Metadata = {

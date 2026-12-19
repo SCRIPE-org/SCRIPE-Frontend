@@ -6,7 +6,7 @@ import { usePatOneTimeSecretStore } from "@core/store/usePatOneTimeSecretStore";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { getAuthServiceBaseUrl, isPlatformDomain } from "@core/common/origin-routing";
 import { isSafeRedirectTarget, getSafeRedirectPath } from "@core/common/redirect-safety";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { useCallback, useRef } from "react";
 
 /** Logout scope distinguishing local app revocation from central SSO sign-out. */

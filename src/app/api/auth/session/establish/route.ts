@@ -1,4 +1,3 @@
-import { NextRequest } from "next/server";
 import {
   buildSignedRelayHeaders,
   extractRelaySessionTokens,
@@ -9,16 +8,16 @@ import {
   sanitizeRelayJsonPayload,
   setRelayCookie,
   validateRelayRequest,
-} from "@core/services/session-relay-hmac";
-import { resolveSessionEstablishPlan } from "@core/services/session-establish-modes";
-import { clearSsoBindingCookie } from "@core/services/session-relay-sso-binding";
+} from "../../../../../core/services/session-relay-hmac";
+import { resolveSessionEstablishPlan } from "../../../../../core/services/session-establish-modes";
+import { clearSsoBindingCookie } from "../../../../../core/services/session-relay-sso-binding";
 
 /**
  * First-party custom-domain session establishment & authenticated session mutation relay.
  * Routes allowlisted login, 2FA, SSO handoff, passkey, magic-link, phone-OTP, QR status,
  * password rotation, impersonation, and session revocation modes through HMAC-SHA256 S2S auth.
  */
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
   const validation = validateRelayRequest(request);
   if (!validation.ok) return validation.response;
 

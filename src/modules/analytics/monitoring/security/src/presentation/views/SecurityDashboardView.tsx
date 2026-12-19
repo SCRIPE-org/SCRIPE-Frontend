@@ -7,7 +7,7 @@
  * Strictly adheres to SCRIPE architecture and design system.
  */
 import { useState } from "react";
-import dynamic from "next/dynamic";
+import dynamic from "@core/routing/dynamic";
 import { useSecurityDashboardViewModel } from "../viewmodels/useSecurityDashboardViewModel";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useDashboardTheme, DashboardStudioPanel } from "@modules/monitoring/core";

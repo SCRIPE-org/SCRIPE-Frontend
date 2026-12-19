@@ -5,7 +5,7 @@
  * not a dialog opened from the definitions list -- see FieldGroupListView.tsx
  * for the container reasoning.
  */
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { FieldGroupListView } from "@modules/custom-fields/field-group";
 

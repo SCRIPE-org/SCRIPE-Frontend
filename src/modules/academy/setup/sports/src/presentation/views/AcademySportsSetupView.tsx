@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { useI18n } from "@core/providers/i18n-provider";
 import { AcademyWorkspaceGate } from "@modules/academy/shared";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";

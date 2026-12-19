@@ -4,7 +4,7 @@ import { CheckCircle2, XCircle, Loader2, AlertTriangle } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Card, CardContent } from "@core/ui/card";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 // PageState type is used only as a prop type in the parent view.
 
 interface StateViewProps {

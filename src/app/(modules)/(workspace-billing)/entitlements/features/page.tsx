@@ -1,5 +1,5 @@
-import { Metadata } from "next";
-import dynamic from "next/dynamic";
+import type { Metadata } from "@core/routing/metadata";
+import dynamic from "@core/routing/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const FeaturesView = dynamic(() =>

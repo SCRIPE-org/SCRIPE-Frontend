@@ -2,7 +2,7 @@
 
 import { useSignupTheme } from "@core/providers/signup-theme";
 import type { WelcomeCustomerLogo } from "../../../domain/entities/OnboardingEntities";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // LogoMarquee — a restrained customer-logo row.

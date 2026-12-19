@@ -29,7 +29,7 @@ const mockRouter = {
 
 let mockPathname = "/crm/leads";
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => mockRouter,
   usePathname: () => mockPathname,
   useSearchParams: () => new URLSearchParams(),

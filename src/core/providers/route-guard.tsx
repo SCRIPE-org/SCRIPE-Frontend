@@ -25,7 +25,7 @@
  */
 
 import { useEffect, useState, useRef, useCallback, useSyncExternalStore } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter, usePathname } from "@core/routing/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAppStore } from "@core/store/useAppStore";
 import { useSudoStore } from "@core/store/useSudoStore";

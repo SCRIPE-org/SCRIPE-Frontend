@@ -26,7 +26,7 @@ const { mockCreate, mockRouterPush, mockSuccessToast, mockErrorToast } = vi.hois
   mockErrorToast: vi.fn(),
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: mockRouterPush }),
 }));
 

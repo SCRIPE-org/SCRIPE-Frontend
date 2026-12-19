@@ -3,7 +3,7 @@
 import { DashboardLayout } from "@core/ui/layout/dashboard-layout";
 import { Button } from "@core/ui/button";
 import { EmptyState } from "@core/ui/empty-state";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Home, ArrowLeft, SearchX } from "lucide-react";
 

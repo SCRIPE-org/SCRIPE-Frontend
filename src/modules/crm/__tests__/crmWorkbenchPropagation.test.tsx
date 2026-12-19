@@ -52,7 +52,7 @@ vi.mock("@core/providers/permission-provider", () => ({
   PermissionGate: ({ children }: { children: unknown }) => children,
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
   usePathname: () => "/crm/opportunities",
   useSearchParams: () => new URLSearchParams(),

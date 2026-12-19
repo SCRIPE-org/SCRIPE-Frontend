@@ -3,7 +3,7 @@
 
 import { useState, useCallback, useContext, useEffect, useRef } from "react";
 import { QueryClientContext, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useOptionalServices } from "@core/providers/service-provider";
 import { resolveAuthBridgeRepository } from "@core/services/module-bridges";

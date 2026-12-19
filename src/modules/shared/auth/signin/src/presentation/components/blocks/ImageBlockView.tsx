@@ -6,7 +6,7 @@ import {
   isValidCtaUrl,
 } from "@modules/auth/core/domain/entities/LoginBrandingTypes";
 import { ASPECT_MAP, HOVER_MAP, SHADOW_MAP } from "./block-constants";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 /**
  * Presentation UI component rendering the image block view.

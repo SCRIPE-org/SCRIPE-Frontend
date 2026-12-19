@@ -40,7 +40,7 @@ export function LoadingRegion({
   const { t } = useI18n();
   const resolvedLoadingLabel = label ?? t("common.loading", { defaultValue: "Loading..." });
   const resolvedRefreshingLabel =
-    refreshingLabel ?? t("common.refreshing", { defaultValue: "Refreshing..." });
+    refreshingLabel ?? t("common.refreshing");
 
   const announcement = loading ? resolvedLoadingLabel : refreshing ? resolvedRefreshingLabel : "";
 

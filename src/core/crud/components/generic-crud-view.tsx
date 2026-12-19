@@ -17,7 +17,7 @@
  */
 "use client";
 
-import * as NextNavigation from "next/navigation";
+import * as NextNavigation from "@core/routing/navigation";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { Input } from "@core/ui/input";

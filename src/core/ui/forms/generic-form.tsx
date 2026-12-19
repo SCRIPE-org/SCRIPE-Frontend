@@ -835,8 +835,11 @@ export function GenericForm({
     [t],
   );
 
+  const focusTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  React.useEffect(() => () => clearTimeout(focusTimer.current), []);
   const focusFirstErrorField = React.useCallback((fieldName: string) => {
-    setTimeout(() => {
+    clearTimeout(focusTimer.current);
+    focusTimer.current = setTimeout(() => {
       const escaped =
         typeof CSS !== "undefined" && typeof CSS.escape === "function"
           ? CSS.escape(fieldName)

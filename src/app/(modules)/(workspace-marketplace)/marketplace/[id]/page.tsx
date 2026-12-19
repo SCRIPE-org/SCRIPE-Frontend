@@ -1,5 +1,5 @@
-import { Metadata } from "next";
-import dynamic from "next/dynamic";
+import type { Metadata } from "@core/routing/metadata";
+import dynamic from "@core/routing/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 /**
@@ -23,11 +23,11 @@ export const metadata: Metadata = {
 };
 
 interface AppDetailPageProps {
-  params: Promise<{ id: string }>;
+  params: { id: string };
 }
 
-export default async function AppDetailPage({ params }: AppDetailPageProps) {
-  const { id } = await params;
+export default function AppDetailPage({ params }: AppDetailPageProps) {
+  const { id } = params;
   return (
     <ModuleErrorBoundary moduleName="marketplace.detailTitle">
       <AppDetailView id={id} />

@@ -16,9 +16,9 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import dynamic from "next/dynamic";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import dynamic from "@core/routing/dynamic";
+import Link from "@core/routing/link";
+import { usePathname, useRouter } from "@core/routing/navigation";
 import { ChevronRight, Home } from "lucide-react";
 import { TooltipProvider } from "@core/ui/tooltip";
 import { WorkspaceTransitionContext } from "@core/ui/layout/shared/workspace-transition-context";

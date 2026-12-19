@@ -53,7 +53,7 @@ export function isShellKillSwitchDomActive(): boolean {
 }
 
 function readCookieValue(name: string): string | null {
-  if (typeof document === "undefined" || !document.cookie) return null;
+  if (typeof document === "undefined" || window.origin === "null" || !document.cookie) return null;
   const prefix = `${name}=`;
   const parts = document.cookie.split(";");
   for (const part of parts) {

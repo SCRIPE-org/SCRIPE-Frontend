@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { ArrowLeft, CheckCircle, ShieldAlert, UserX } from "lucide-react";
 import { BRAND } from "@core/config/branding";
 import { Button } from "@core/ui/button";

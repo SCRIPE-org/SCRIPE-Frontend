@@ -9,7 +9,7 @@ import { ReceivablesView } from "./ReceivablesView";
 
 const mockPush = vi.fn();
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: mockPush }),
   useSearchParams: () => new URLSearchParams(),
 }));

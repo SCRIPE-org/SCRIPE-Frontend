@@ -8,7 +8,7 @@
  * Password Rotation, and Emergency Lockdown.
  */
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { useAppStore } from "@core/store/useAppStore";

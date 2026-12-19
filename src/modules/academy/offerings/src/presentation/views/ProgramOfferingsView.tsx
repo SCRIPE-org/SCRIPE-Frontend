@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback, type FormEvent } from "react";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import Link from "@core/routing/link";
+import { useRouter, useSearchParams } from "@core/routing/navigation";
 import {
   CalendarDays,
   Plus,

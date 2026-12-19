@@ -1,4 +1,4 @@
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { SsoCallbackView } from "@modules/auth/signin/src/presentation/views/SsoCallbackView";
 import { Suspense } from "react";
 import { ShellBootstrapSkeleton } from "@core/ui/skeleton-composites";

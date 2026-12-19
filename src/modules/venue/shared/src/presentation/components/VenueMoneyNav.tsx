@@ -1,7 +1,7 @@
 ﻿"use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@core/routing/link";
+import { usePathname } from "@core/routing/navigation";
 import { ReceiptText, Banknote } from "lucide-react";
 import { cn } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";

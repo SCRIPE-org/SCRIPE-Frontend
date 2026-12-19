@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { redirect } from "@tanstack/react-router";
 
-export default function SovereignAccountIndexPage() {
-  redirect("/account/dossier");
+export function redirectPage() {
+  throw redirect({ to: "/account/dossier", replace: true });
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { saveFacilityId } from "@modules/venue/shared";
 import { getVenueContainer } from "@modules/venue/di";
 import { isClosureBlock } from "../../domain/entities/OperationsCalendar";

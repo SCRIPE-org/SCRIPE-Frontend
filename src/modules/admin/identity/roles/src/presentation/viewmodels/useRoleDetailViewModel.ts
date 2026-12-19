@@ -13,7 +13,7 @@
 "use client";
 
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
-import { useParams } from "next/navigation";
+import { useParams } from "@core/routing/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { qk } from "@core/common/query-keys";
 import { appLogger } from "@core/common/logger";

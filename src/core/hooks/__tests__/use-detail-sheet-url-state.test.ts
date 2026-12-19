@@ -6,7 +6,7 @@ const pushMock = vi.fn();
 const replaceMock = vi.fn();
 let currentQuery = "";
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({
     push: pushMock,
     replace: replaceMock,

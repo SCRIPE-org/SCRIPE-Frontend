@@ -65,7 +65,7 @@ vi.mock("@core/providers/settings-provider", () => ({
   }),
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => "/admin/data-transfer",
   useSearchParams: () => new URLSearchParams(),

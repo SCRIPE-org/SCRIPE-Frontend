@@ -50,7 +50,7 @@ vi.mock("@core/ui/image-upload-field", () => ({
   ImageUploadField: () => null,
 }));
 
-vi.mock("next/link", () => ({
+vi.mock("@core/routing/link", () => ({
   default: ({ children, href }: { children: React.ReactNode; href: string }) => (
     <a href={href}>{children}</a>
   ),

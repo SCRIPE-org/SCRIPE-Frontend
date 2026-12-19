@@ -32,11 +32,11 @@ let mockPreviousWorkspaceKey: string | null = null;
 let mockCachedWorkspaces = new Map<string, NavigationData>();
 let mockRouteDescriptors = new Map<string, AuthorizedRouteDescriptor>();
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: mockRouterPush }),
 }));
 
-vi.mock("next/link", () => ({
+vi.mock("@core/routing/link", () => ({
   default: ({
     href,
     children,
@@ -48,7 +48,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-vi.mock("next/image", () => ({
+vi.mock("@core/routing/image", () => ({
   default: ({
     priority: _priority,
     unoptimized: _unoptimized,

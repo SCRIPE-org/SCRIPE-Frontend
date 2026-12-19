@@ -19,7 +19,7 @@ import { EmptyState } from "@core/ui/empty-state";
 import { Button } from "@core/ui/button";
 import { Skeleton } from "@core/ui/skeleton";
 import { Globe, Building2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { TenantDomainsTab } from "../components/tabs/TenantDomainsTab";
 

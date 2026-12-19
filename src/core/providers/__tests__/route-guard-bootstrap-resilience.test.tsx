@@ -84,7 +84,7 @@ const {
 let mockPathname = "/crm/leads";
 let mockAdminContextTenantOverride: string | null | undefined = "tenant-1";
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: mockPush, replace: mockReplace, prefetch: vi.fn(), back: vi.fn() }),
   usePathname: () => mockPathname,
   useSearchParams: () => new URLSearchParams(""),

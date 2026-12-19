@@ -3,7 +3,7 @@
  *
  * Server component that imports and renders the StaffCompetency list view.
  */
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { StaffCompetencyListView } from "@modules/hrms/staff-competency/src/presentation/views/StaffCompetencyListView";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { ArrowUpRight, Clock, ExternalLink } from "lucide-react";
 import { CellAvatar, CellStatusDot, type CellStatusDotTone } from "@core/crud/cells";
 import { Button } from "@core/ui/button";

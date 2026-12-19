@@ -14,7 +14,7 @@ import {
 } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
 import { CreditCard, LogOut, ShieldAlert } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 
 /**
  * PaymentWallDialog — Blocks access when subscription is PendingPayment.

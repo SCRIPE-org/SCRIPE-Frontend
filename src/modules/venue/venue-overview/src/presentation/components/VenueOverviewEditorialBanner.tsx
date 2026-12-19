@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@core/ui/button";
 

@@ -3,7 +3,7 @@
  *
  * Server component that imports and renders the PartyRelationship list view.
  */
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { PartyRelationshipListView } from "@modules/party-kernel/party-relationship/src/presentation/views/PartyRelationshipListView";
 

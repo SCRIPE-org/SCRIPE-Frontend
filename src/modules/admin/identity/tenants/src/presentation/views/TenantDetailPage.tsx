@@ -9,7 +9,7 @@
  */
 "use client";
 
-import dynamic from "next/dynamic";
+import dynamic from "@core/routing/dynamic";
 import { PageBreadcrumbs } from "@core/ui/page-breadcrumbs";
 import { Skeleton } from "@core/ui/skeleton";
 import { ErrorMessage } from "@core/ui/error-message";

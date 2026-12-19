@@ -89,7 +89,7 @@ vi.mock("@core/ui/layout/common", () => ({
   NxThemeSwitcher: () => <div data-testid="theme-switcher" />,
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({
     push: mockRouterPush,
   }),

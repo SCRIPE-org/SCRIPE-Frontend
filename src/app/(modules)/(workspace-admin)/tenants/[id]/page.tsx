@@ -1,5 +1,5 @@
-import { Metadata } from "next";
-import dynamic from "next/dynamic";
+import type { Metadata } from "@core/routing/metadata";
+import dynamic from "@core/routing/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const TenantDetailPage = dynamic(() =>
@@ -14,11 +14,11 @@ export const metadata: Metadata = {
 };
 
 interface TenantPageProps {
-  params: Promise<{ id: string }>;
+  params: { id: string };
 }
 
-export default async function TenantPage({ params }: TenantPageProps) {
-  const { id } = await params;
+export default function TenantPage({ params }: TenantPageProps) {
+  const { id } = params;
   return (
     <ModuleErrorBoundary moduleName="tenant.detailTitle">
       <TenantDetailPage tenantId={id} />

@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
+import dynamic from "@core/routing/dynamic";
+import { useRouter } from "@core/routing/navigation";
 import { useTheme } from "next-themes";
 import {
   AlertTriangle,

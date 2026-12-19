@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { GuestBookingPortalView } from "@modules/venue/guest-portal/src/presentation/views/GuestBookingPortalView";
 
 export const metadata: Metadata = {

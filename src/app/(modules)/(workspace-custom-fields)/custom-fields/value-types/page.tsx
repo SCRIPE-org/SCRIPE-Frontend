@@ -4,7 +4,7 @@
  * Server component that imports and renders the read-only Value Types
  * catalog view. See ValueTypeCatalogView.tsx for the page-shape reasoning.
  */
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { ValueTypeCatalogView } from "@modules/custom-fields/custom-field";
 

@@ -1,13 +1,13 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { usePermission } from "@core/hooks/use-permission";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
 import { getVenueContainer } from "@modules/venue/di";
 import { en } from "../../../locales/money.en";
 import { MoneyLandingView } from "./MoneyLandingView";
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: vi.fn(),
   usePathname: vi.fn().mockReturnValue("/venue/money"),
 }));

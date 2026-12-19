@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@core/routing/link";
+import { useRouter } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button, buttonVariants } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
@@ -16,7 +16,7 @@ import {
   Clock,
   ChevronRight,
 } from "lucide-react";
-import Image from "next/image";
+import Image from "@core/routing/image";
 import { formatDateUtc, unresolveFileUrl } from "@core/common/utils";
 import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
 import {

@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import Link from "@core/routing/link";
+import { useRouter, useSearchParams } from "@core/routing/navigation";
 import { AlertCircle, CreditCard, ExternalLink, Lock, ReceiptText, RefreshCw } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { EmptyState } from "@core/ui/empty-state";

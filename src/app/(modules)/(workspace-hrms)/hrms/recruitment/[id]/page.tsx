@@ -1,4 +1,4 @@
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { CandidateProfileView } from "@modules/hrms/recruitment";
 
@@ -9,11 +9,11 @@ export const metadata: Metadata = {
 };
 
 interface CandidateProfilePageProps {
-  params: Promise<{ id: string }>;
+  params: { id: string };
 }
 
-export default async function CandidateProfilePage({ params }: CandidateProfilePageProps) {
-  const { id } = await params;
+export default function CandidateProfilePage({ params }: CandidateProfilePageProps) {
+  const { id } = params;
 
   return (
     <ModuleErrorBoundary moduleName="recruitment.profile.title">

@@ -25,12 +25,12 @@ import {
   CheckCircle2,
   Trash2,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { useAppDetailViewModel } from "../viewmodels/useAppDetailViewModel";
 import { formatUtc } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { AppReview } from "@modules/marketplace";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 interface AppDetailViewProps {
   /** The AppListing ID from route [id] */

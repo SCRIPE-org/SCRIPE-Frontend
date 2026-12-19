@@ -13,8 +13,8 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@core/routing/link";
+import { usePathname } from "@core/routing/navigation";
 import { ChevronRight } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@core/ui/tooltip";

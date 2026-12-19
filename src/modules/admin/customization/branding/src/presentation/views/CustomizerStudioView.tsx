@@ -19,7 +19,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams } from "@core/routing/navigation";
 import { DndContext, DragOverlay, closestCenter } from "@dnd-kit/core";
 import { useStudioViewModel } from "../viewmodels/useStudioViewModel";
 import { useStudioBridge } from "../hooks/useStudioBridge";

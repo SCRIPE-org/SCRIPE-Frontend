@@ -4,8 +4,8 @@ import React from "react";
 import {
   Analytics,
   type BeforeSendEvent as AnalyticsBeforeSendEvent,
-} from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
+} from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 
 /**
  * Route prefixes that carry authentication, recovery, invitation, or federation

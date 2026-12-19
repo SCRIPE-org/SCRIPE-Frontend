@@ -25,7 +25,7 @@ const mockSetActiveWorkspace = vi.fn();
 const mockSetActiveRootItemId = vi.fn();
 const mockRouterPush = vi.fn();
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   usePathname: () => mockPathname,
   useRouter: () => ({
     push: mockRouterPush,
@@ -671,7 +671,7 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     expect(cssSrc).toContain("prefers-reduced-motion: reduce");
     expect(cssSrc).toContain('[data-reduced-motion="true"]');
     // Portalled darkChrome inherits --adaptive-nav-* tokens & drawer workspace trigger stays visible on <=1180px
-    expect(cssSrc).toContain(".shellRoot,\n.darkChrome");
+    expect(cssSrc).toMatch(/\.shellRoot,\r?\n\.darkChrome/);
     expect(cssSrc).toContain(".brandZone .workspaceTrigger");
     expect(cssSrc).not.toMatch(/^\s*\.workspaceTrigger\s*\{\s*display:\s*none;/m);
   });

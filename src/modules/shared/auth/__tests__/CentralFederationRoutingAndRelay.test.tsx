@@ -47,7 +47,7 @@ const mockGetPrincipal = vi.fn();
 const mockRepoLogout = vi.fn();
 let mockSearchParams = new URLSearchParams();
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({
     replace: mockRouterReplace,
     push: mockRouterPush,

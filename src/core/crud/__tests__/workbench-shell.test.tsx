@@ -24,7 +24,7 @@ import { useCrudViewModel } from "../hooks/useCrudViewModel";
 let mockPathname = "/crm/opportunities";
 const capturedTableProps: Array<Record<string, unknown>> = [];
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   usePathname: () => mockPathname,
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import type { ReadonlyURLSearchParams } from "next/navigation";
+import type { ReadonlyURLSearchParams } from "@core/routing/navigation";
 import { localToUtcInstant } from "./useCalendarLayout";
 import type { CalendarResource } from "../../domain/entities/OperationsCalendar";
 

@@ -128,7 +128,7 @@ const mockRootMenu = [
   },
 ];
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   usePathname: () => mockPathname,
   useRouter: () => ({
     push: mockPush,
@@ -137,7 +137,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-vi.mock("next/link", () => ({
+vi.mock("@core/routing/link", () => ({
   default: ({
     href,
     children,
@@ -149,7 +149,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-vi.mock("next/image", () => ({
+vi.mock("@core/routing/image", () => ({
   // Render standard img in unit tests so src & onError behave deterministically
   default: ({
     priority: _priority,

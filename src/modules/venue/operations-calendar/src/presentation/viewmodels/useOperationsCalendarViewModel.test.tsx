@@ -1,11 +1,11 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { getVenueContainer } from "@modules/venue/di";
 import { useOperationsCalendarViewModel } from "./useOperationsCalendarViewModel";
 
 let mockSearchParams = new URLSearchParams();
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: vi.fn(),
   useSearchParams: () => mockSearchParams,
 }));

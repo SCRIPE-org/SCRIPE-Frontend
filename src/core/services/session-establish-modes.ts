@@ -1,4 +1,3 @@
-import { NextResponse, type NextRequest } from "next/server";
 import {
   clearRelayCookies,
   noStoreJson,
@@ -144,9 +143,9 @@ function readSafeTargetId(
  */
 export function resolveSessionEstablishPlan(
   payload: Record<string, unknown> | null,
-  request: NextRequest,
+  request: Request,
   ctx: ValidatedRelayContext,
-): { ok: true; plan: EstablishDispatchPlan } | { ok: false; response: NextResponse } {
+): { ok: true; plan: EstablishDispatchPlan } | { ok: false; response: Response } {
   if (!payload) {
     return { ok: false, response: noStoreJson({ error: "invalid_json_body" }, 400) };
   }

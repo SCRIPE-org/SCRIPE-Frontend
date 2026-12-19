@@ -1,4 +1,3 @@
-import { NextRequest } from "next/server";
 import {
   buildSignedRelayHeaders,
   clearRelayCookies,
@@ -7,14 +6,14 @@ import {
   readRelayCookie,
   resolveUpstreamUrl,
   validateRelayRequest,
-} from "@core/services/session-relay-hmac";
+} from "../../../../../core/services/session-relay-hmac";
 
 /**
  * First-party custom-domain logout relay. Revokes the stored server refresh token,
  * forwards any supplied Bearer `Authorization` header for immediate JTI blacklisting & Sudo
  * eviction, and clears `__Host-scripe_refresh_token` / dev cookies.
  */
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
   const validation = validateRelayRequest(request);
   if (!validation.ok) return validation.response;
 

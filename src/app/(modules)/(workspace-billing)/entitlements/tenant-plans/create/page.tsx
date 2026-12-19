@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { TenantPlanWizardView } from "@modules/entitlements/tenant-plans";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 

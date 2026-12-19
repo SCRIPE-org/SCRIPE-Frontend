@@ -47,7 +47,7 @@ import {
   ChevronRight as ChevronRightIcon,
 } from "lucide-react";
 import { cn } from "@core/common/utils";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import type { MenuTreeNode } from "../../domain/entities/MenuItem";
 import type { WorkspaceGroup } from "@core/navigation";

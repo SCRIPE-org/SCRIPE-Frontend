@@ -30,7 +30,7 @@ import { useAdminContext } from "@core/hooks/useAdminContext";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { TenantContextSwitcherDialog } from "@core/components/tenant-context";
 import { LanguageSwitcher, NxThemeSwitcher } from "@core/ui/layout/common";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "@core/routing/navigation";
 import { useAppStore } from "@core/store/useAppStore";
 import { BRAND } from "@core/config/branding";
 import { cn, resolveBilingualLabel } from "@core/common/utils";

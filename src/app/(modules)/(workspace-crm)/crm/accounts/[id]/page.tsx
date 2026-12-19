@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { AccountDetailView } from "@modules/crm/accounts";
 
@@ -9,11 +9,11 @@ export const metadata: Metadata = {
 };
 
 interface CrmAccountDetailPageProps {
-  params: Promise<{ id: string }>;
+  params: { id: string };
 }
 
-export default async function CrmAccountDetailPage({ params }: CrmAccountDetailPageProps) {
-  const { id } = await params;
+export default function CrmAccountDetailPage({ params }: CrmAccountDetailPageProps) {
+  const { id } = params;
 
   return (
     <ModuleErrorBoundary moduleName="crmAccounts.detail.title">

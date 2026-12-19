@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { CircleDollarSign, ArrowUpRight, Receipt, CreditCard, Clock, Wallet } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Card, CardContent } from "@core/ui/card";

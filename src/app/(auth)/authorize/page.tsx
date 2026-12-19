@@ -1,5 +1,5 @@
 import { OAuthConsentView } from "@modules/identity/oauth-apps";
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 
 export const metadata: Metadata = {
   title: "Authorize Application | SCRIPE",

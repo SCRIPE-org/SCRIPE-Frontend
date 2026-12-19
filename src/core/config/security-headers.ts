@@ -2,15 +2,15 @@
  * Centralized Browser Security Headers & Content Security Policy Builder
  *
  * Single source of truth shared between `src/proxy.ts` (per-request nonce CSP
- * and SSR caching policy on HTML routes) and `next.config.ts` (non-CSP baseline
+ * and document caching policy on HTML routes) and `server/headers.ts` (non-CSP baseline
  * headers, static `/offline.html` & `/api/*` CSP, preview framing overrides,
  * and `CORP: cross-origin` for static public assets).
  *
  * ARCHITECTURAL INVARIANTS:
  * - Page routes receive ONE authoritative `Content-Security-Policy` from `src/proxy.ts`
- *   (no dual-header CSP intersection from `next.config.ts`).
+ *   (no dual-header CSP intersection from `server/headers.ts`).
  * - `script-src` uses `'self' 'nonce-<base64>'` WITHOUT `'strict-dynamic'` so both
- *   Next.js SSR chunks and static `'self'` scripts remain allowed while inline
+ *   Vite chunks and static `'self'` scripts remain allowed while inline
  *   script injection without the per-request nonce is blocked.
  * - `frame-ancestors 'self'` + `X-Frame-Options: SAMEORIGIN` are scoped strictly
  *   to Customization Studio preview routes (`/studio-preview`, `/dashboard-preview`).
@@ -109,7 +109,7 @@ export function resolveConfiguredBackendOrigins(isDev: boolean): {
 
 /**
  * Generate a 128-bit cryptographically random base64 nonce compatible with both
- * Edge Runtime Web Crypto and Node.js runtimes, matching Next.js 16's CSP header parser.
+ * Edge Runtime Web Crypto and Node.js runtimes.
  */
 export function generateCspNonce(): string {
   const bytes = new Uint8Array(16);
@@ -122,7 +122,7 @@ export function generateCspNonce(): string {
 }
 
 /**
- * Build the strict per-request Content Security Policy for SSR/App Router pages.
+ * Build the strict per-request Content Security Policy for application pages.
  */
 export function buildPageCsp(options: {
   nonce: string;
@@ -162,7 +162,7 @@ export function buildPageCsp(options: {
     "manifest-src 'self'",
   ];
 
-  // Upgrade insecure requests only over real HTTPS so local `next start` HTTP E2E stays intact.
+  // Upgrade insecure requests only over real HTTPS so local `vite preview` HTTP E2E stays intact.
   if (!isDev && isHttps) {
     directives.push("upgrade-insecure-requests");
   }
@@ -174,7 +174,7 @@ export function buildPageCsp(options: {
  * Build the Report-Only Trusted Types policy for progressive DOM XSS telemetry.
  */
 export function buildTrustedTypesReportOnlyCsp(): string {
-  return "require-trusted-types-for 'script'; trusted-types default dompurify nextjs#bundler nextjs";
+  return "require-trusted-types-for 'script'; trusted-types default dompurify";
 }
 
 /**
@@ -189,7 +189,7 @@ export function buildStaticResourceCsp(kind: "offline" | "api"): string {
 }
 
 /**
- * Build non-CSP baseline security headers shared across proxy responses and Next.js config rules.
+ * Build non-CSP baseline security headers shared across proxy responses and static resource rules.
  */
 export function buildCommonSecurityHeaders(options: {
   isDev: boolean;
@@ -218,7 +218,7 @@ export function buildCommonSecurityHeaders(options: {
 
 /**
  * Apply the full browser security header suite (including single-header nonce CSP,
- * Trusted Types Report-Only, framing, COOP, HSTS, and SSR no-store caching) to a response.
+ * Trusted Types Report-Only, framing, COOP, HSTS, and HTML no-store caching) to a response.
  */
 export function applyPageSecurityHeaders<T extends { headers: Headers }>(
   response: T,

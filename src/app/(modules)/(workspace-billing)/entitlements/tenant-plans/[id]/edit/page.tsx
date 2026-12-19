@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { TenantPlanEditWizardView } from "@modules/entitlements/tenant-plans";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
@@ -8,11 +8,11 @@ export const metadata: Metadata = {
 };
 
 interface Props {
-  params: Promise<{ id: string }>;
+  params: { id: string };
 }
 
-export default async function EditTenantPlanPage({ params }: Props) {
-  const { id } = await params;
+export default function EditTenantPlanPage({ params }: Props) {
+  const { id } = params;
 
   return (
     <ModuleErrorBoundary moduleName="entitlements.tenantPlans.edit">

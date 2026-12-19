@@ -78,7 +78,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
   }),
 }));
 
-vi.mock("next/link", () => ({
+vi.mock("@core/routing/link", () => ({
   default: ({
     href,
     children,

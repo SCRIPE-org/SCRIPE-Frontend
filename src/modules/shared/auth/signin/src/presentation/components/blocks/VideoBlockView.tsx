@@ -4,7 +4,7 @@ import {
   type VideoBlock,
   isValidVideoUrl,
 } from "@modules/auth/core/domain/entities/LoginBrandingTypes";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 /**
  * Presentation UI component rendering the video block view.

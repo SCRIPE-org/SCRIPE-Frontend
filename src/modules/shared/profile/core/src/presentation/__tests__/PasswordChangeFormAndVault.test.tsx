@@ -29,7 +29,7 @@ const mocks = vi.hoisted(() => ({
   getContext: vi.fn().mockResolvedValue({ principalContext: { email: "a@b.c" }, featureFlags: {} }),
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ replace: mocks.replace, push: vi.fn() }),
 }));
 

@@ -2,7 +2,7 @@
 
 import { Fragment, useState, type ReactNode } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 const BIDI_ARABIC_SEGMENT_RE =
   /(\([^)]*[\u0600-\u06FF][^)]*\)|[\u0600-\u06FF]+(?:\s+[\u0600-\u06FF]+)*)/g;

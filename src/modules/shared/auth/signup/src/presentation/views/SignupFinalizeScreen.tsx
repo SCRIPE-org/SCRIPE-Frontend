@@ -1,7 +1,7 @@
 // FILE-EXCEPTION: file length
 "use client";
 
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { Check, Clock, LogIn, RefreshCw, RotateCcw, XCircle } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useSignupTheme } from "@core/providers/signup-theme";

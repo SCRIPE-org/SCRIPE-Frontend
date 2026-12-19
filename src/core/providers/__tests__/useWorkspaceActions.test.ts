@@ -5,7 +5,7 @@ const mockPush = vi.fn();
 const mockCanAccessPage = vi.fn<(route: string) => boolean>();
 const mockFetchWorkspaceMenu = vi.fn<(workspaceKey: string) => Promise<void>>();
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({
     push: mockPush,
     replace: vi.fn(),

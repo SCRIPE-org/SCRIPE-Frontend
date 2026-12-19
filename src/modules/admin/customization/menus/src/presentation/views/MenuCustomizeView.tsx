@@ -39,7 +39,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { cn } from "@core/common/utils";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { MenuOverrideScope } from "../../domain/entities/MenuItemRequests";
 
 /**

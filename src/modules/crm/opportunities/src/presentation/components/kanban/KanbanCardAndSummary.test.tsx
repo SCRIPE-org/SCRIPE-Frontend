@@ -12,7 +12,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
   }),
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
 }));
 

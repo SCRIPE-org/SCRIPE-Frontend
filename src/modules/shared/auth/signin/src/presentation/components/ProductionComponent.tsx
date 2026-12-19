@@ -14,8 +14,8 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { isValidCtaUrl } from "@modules/auth/core/domain/entities/LoginBrandingTypes";
 import { BookOpen } from "lucide-react";
 import { Button } from "@core/ui/button";
-import Link from "next/link";
-import Image from "next/image";
+import Link from "@core/routing/link";
+import Image from "@core/routing/image";
 
 /**
  * Interface defining property specifications, keys types, and structural contract rules for production component props.

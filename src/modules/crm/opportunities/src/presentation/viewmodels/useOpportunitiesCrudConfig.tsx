@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useCallback } from "react";
-import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import type { AppRouterInstance } from "@core/routing/navigation";
 import { EmptyState } from "@core/ui/empty-state";
 import {
   ArrowRight,

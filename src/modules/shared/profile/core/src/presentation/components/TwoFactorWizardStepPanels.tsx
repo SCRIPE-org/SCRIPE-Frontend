@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@core/routing/image";
 import { useI18n } from "@core/providers/i18n-provider";
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";

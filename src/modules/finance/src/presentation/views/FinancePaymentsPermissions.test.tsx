@@ -27,7 +27,7 @@ const mockScopeRepo = {
 let grantedPerms = new Set<string>();
 let currentSearchParams = new URLSearchParams();
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   usePathname: () => "/finance/payments",
   useSearchParams: () => currentSearchParams,
 }));

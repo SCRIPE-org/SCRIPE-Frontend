@@ -1,5 +1,5 @@
-import { Metadata } from "next";
-import dynamic from "next/dynamic";
+import type { Metadata } from "@core/routing/metadata";
+import dynamic from "@core/routing/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 /**
@@ -20,11 +20,11 @@ export const metadata: Metadata = {
 };
 
 interface PluginDetailPageProps {
-  params: Promise<{ installationId: string }>;
+  params: { installationId: string };
 }
 
-export default async function PluginDetailPage({ params }: PluginDetailPageProps) {
-  const { installationId } = await params;
+export default function PluginDetailPage({ params }: PluginDetailPageProps) {
+  const { installationId } = params;
   return (
     <ModuleErrorBoundary moduleName="plugins.pluginDetailTitle">
       <InstalledPluginDetailView installationId={installationId} />

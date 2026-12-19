@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "react", "nextjs", "jsx-a11y"],
+  "plugins": ["typescript", "react", "jsx-a11y"],
   "categories": {
     "correctness": "warn"
   },
@@ -12,5 +12,5 @@
     "react/jsx-no-target-blank": "error",
     "react/no-danger": "warn"
   },
-  "ignorePatterns": [".next/**", "node_modules/**", "dist/**", "storybook-static/**"]
+  "ignorePatterns": ["src/routeTree.gen.ts", "node_modules/**", "dist/**", "storybook-static/**"]
 }

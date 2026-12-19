@@ -1,4 +1,3 @@
-import { NextRequest } from "next/server";
 import {
   buildSignedRelayHeaders,
   clearRelayCookies,
@@ -10,9 +9,9 @@ import {
   sanitizeRelayJsonPayload,
   setRelayCookie,
   validateRelayRequest,
-} from "@core/services/session-relay-hmac";
+} from "../../../../../core/services/session-relay-hmac";
 
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
   const validation = validateRelayRequest(request);
   if (!validation.ok) return validation.response;
 

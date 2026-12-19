@@ -1,5 +1,5 @@
+import { responseCookie } from "../../response-cookie.test-helper";
 import { createHash, createHmac } from "node:crypto";
-import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   DELETE as establishDelete,
@@ -19,8 +19,8 @@ function buildJsonPostRequest(
   url: string,
   body: Record<string, unknown>,
   headers: Record<string, string> = {},
-): NextRequest {
-  return new NextRequest(url, {
+): Request {
+  return new Request(url, {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -188,7 +188,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
     expect(json.staySignedIn).toBeUndefined();
 
     // First-party __Host- cookie set cleanly with no Domain
-    const cookie = res.cookies.get(RELAY_COOKIE_PROD);
+    const cookie = responseCookie(res, RELAY_COOKIE_PROD);
     expect(cookie?.value).toBe("admin|srv-refresh-tok-admin");
     expect(cookie?.httpOnly).toBe(true);
     expect(cookie?.secure).toBe(true);
@@ -219,7 +219,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       }),
     );
 
-    const userReq = new NextRequest("https://portal.club.com/api/auth/session/refresh", {
+    const userReq = new Request("https://portal.club.com/api/auth/session/refresh", {
       method: "POST",
       headers: {
         "x-forwarded-host": "portal.club.com",
@@ -232,10 +232,10 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
     expect(userRes.status).toBe(200);
     expect(calls[0].url).toBe("https://api.scripe.org/api/v1/auth/user/refresh");
     expect(JSON.parse(calls[0].body)).toEqual({ refreshToken: "initial-user-refresh" });
-    expect(userRes.cookies.get(RELAY_COOKIE_PROD)?.value).toBe("user|rotated-user-refresh");
+    expect(responseCookie(userRes, RELAY_COOKIE_PROD)?.value).toBe("user|rotated-user-refresh");
 
     // 401 expires __Host-scripe_refresh_token
-    const expiredReq = new NextRequest("https://portal.club.com/api/auth/session/refresh", {
+    const expiredReq = new Request("https://portal.club.com/api/auth/session/refresh", {
       method: "POST",
       headers: {
         "x-forwarded-host": "portal.club.com",
@@ -247,7 +247,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
     const expiredRes = await refreshPost(expiredReq);
     expect(expiredRes.status).toBe(401);
     expect(calls[1].url).toBe("https://api.scripe.org/api/v1/auth/admin/refresh");
-    expect(expiredRes.cookies.get(RELAY_COOKIE_PROD)?.maxAge).toBe(0);
+    expect(responseCookie(expiredRes, RELAY_COOKIE_PROD)?.maxAge).toBe(0);
   });
 
   it("forwards logoutScope on /logout and allows dev HTTP cookie fallback ONLY outside production", async () => {
@@ -261,7 +261,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       }),
     );
 
-    const devReq = new NextRequest("http://portal.club.test/api/auth/session/logout", {
+    const devReq = new Request("http://portal.club.test/api/auth/session/logout", {
       method: "POST",
       headers: {
         host: "portal.club.test",
@@ -277,11 +277,11 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       refreshToken: "dev-rtok",
       logoutScope: "central",
     });
-    expect(devRes.cookies.get(RELAY_COOKIE_DEV_HTTP)?.maxAge).toBe(0);
+    expect(responseCookie(devRes, RELAY_COOKIE_DEV_HTTP)?.maxAge).toBe(0);
 
     // Outside HTTP dev (Production), dev cookie MUST be ignored -> /refresh returns 401
     vi.stubEnv("NODE_ENV", "production");
-    const prodWithDevCookie = new NextRequest("https://portal.club.com/api/auth/session/refresh", {
+    const prodWithDevCookie = new Request("https://portal.club.com/api/auth/session/refresh", {
       method: "POST",
       headers: {
         "x-forwarded-host": "portal.club.com",
@@ -395,7 +395,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
     expect(capturedClientIp).toBe("203.0.113.42");
     expect(capturedRedirect).toBe("manual");
     expect(hasSignal).toBe(true);
-    expect(ephemeralRes.cookies.get(RELAY_COOKIE_PROD)?.maxAge).toBeUndefined();
+    expect(responseCookie(ephemeralRes, RELAY_COOKIE_PROD)?.maxAge).toBeUndefined();
     expect(ephemeralRes.headers.get("set-cookie") ?? "").not.toMatch(/Max-Age=/i);
   });
 
@@ -438,7 +438,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       ),
     );
     expect(pendingRes.status).toBe(200);
-    expect(pendingRes.cookies.get(SSO_BINDING_COOKIE_PROD)).toBeUndefined();
+    expect(responseCookie(pendingRes, SSO_BINDING_COOKIE_PROD)).toBeUndefined();
 
     const finalRes = await establishPost(
       buildJsonPostRequest(
@@ -457,7 +457,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       state: "state-final",
       browserBindingNonce: nonceVal,
     });
-    expect(finalRes.cookies.get(SSO_BINDING_COOKIE_PROD)?.maxAge).toBe(0);
+    expect(responseCookie(finalRes, SSO_BINDING_COOKIE_PROD)?.maxAge).toBe(0);
   });
 
   it("consumes and forwards __Host-scripe_sso_nonce on sso-handoff and expires the binding cookie", async () => {
@@ -496,7 +496,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       state: "state-1",
       browserBindingNonce: nonceVal,
     });
-    expect(res.cookies.get(SSO_BINDING_COOKIE_PROD)?.maxAge).toBe(0);
+    expect(responseCookie(res, SSO_BINDING_COOKIE_PROD)?.maxAge).toBe(0);
   });
 
   it("validates allowlisted establish modes, GET HMAC for qr-status, cookie injection, and Authorization/X-Sudo-Token forwarding", async () => {
@@ -596,7 +596,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       ),
     );
     expect(user2faRes.status).toBe(200);
-    expect(user2faRes.cookies.get(RELAY_COOKIE_PROD)?.value).toBe("user|user-rtok-1");
+    expect(responseCookie(user2faRes, RELAY_COOKIE_PROD)?.value).toBe("user|user-rtok-1");
 
     // 3. change-password injects __Host-scripe_refresh_token (overriding client refreshToken) and forwards Authorization + X-Sudo-Token
     const chgRes = await establishPost(
@@ -629,7 +629,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       newPassword: "new",
       refreshToken: "cookie-rtok-1",
     });
-    expect(chgRes.cookies.get(RELAY_COOKIE_PROD)?.value).toBe("admin|rotated-rtok-1");
+    expect(responseCookie(chgRes, RELAY_COOKIE_PROD)?.value).toBe("admin|rotated-rtok-1");
 
     // 4. revoke-other-sessions injects refreshToken, forwards X-Sudo-Token (FE-RELAY-SUDO-01), & returns 200 without requiring rotated refresh cookie
     const revokeRes = await establishPost(

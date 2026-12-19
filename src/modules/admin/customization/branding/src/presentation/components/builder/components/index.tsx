@@ -30,7 +30,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useState } from "react";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 // ── Logo ────────────────────────────────────────────────
 export function BuilderLogo({

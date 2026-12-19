@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { Plus, Calendar, ShieldAlert, ReceiptText } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { usePermission } from "@core/hooks/use-permission";

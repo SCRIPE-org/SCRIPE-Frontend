@@ -1,5 +1,4 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { NextRequest } from "next/server";
 import { proxy } from "../../proxy";
 import { STORAGE_KEYS } from "../config/storage-keys";
 
@@ -8,7 +7,7 @@ function makeRequest(path: string, cookie?: string) {
   if (cookie) {
     headers.set("cookie", cookie);
   }
-  return new NextRequest(new URL(path, "https://app.scripe.io"), { headers });
+  return new Request(new URL(path, "https://app.scripe.io"), { headers });
 }
 
 describe("proxy devOnly route containment", () => {

@@ -1,4 +1,4 @@
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { EmployeeProfileView } from "@modules/hrms/staff-member/src/presentation/views/EmployeeProfileView";
 
@@ -8,11 +8,11 @@ export const metadata: Metadata = {
 };
 
 interface EmployeeProfilePageProps {
-  params: Promise<{ id: string }>;
+  params: { id: string };
 }
 
-export default async function EmployeeProfilePage({ params }: EmployeeProfilePageProps) {
-  const { id } = await params;
+export default function EmployeeProfilePage({ params }: EmployeeProfilePageProps) {
+  const { id } = params;
 
   return (
     <ModuleErrorBoundary moduleName="hrms.employeeProfile">

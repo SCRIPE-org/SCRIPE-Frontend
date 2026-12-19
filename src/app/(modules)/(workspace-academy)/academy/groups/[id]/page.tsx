@@ -1,4 +1,4 @@
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { TrainingGroupDetailView } from "@modules/academy/groups/src/presentation/views/TrainingGroupDetailView";
 
@@ -9,11 +9,11 @@ export const metadata: Metadata = {
 };
 
 interface GroupDetailPageProps {
-  params: Promise<{ id: string }>;
+  params: { id: string };
 }
 
-export default async function GroupDetailPage({ params }: GroupDetailPageProps) {
-  const { id } = await params;
+export default function GroupDetailPage({ params }: GroupDetailPageProps) {
+  const { id } = params;
   return (
     <ModuleErrorBoundary moduleName="academy.groups.detail">
       <TrainingGroupDetailView groupId={id} />

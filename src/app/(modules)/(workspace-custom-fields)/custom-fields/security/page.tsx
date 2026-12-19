@@ -4,7 +4,7 @@
  * Server component that renders the Cryptographic Key Management & Migration portal.
  * Gated by custom-fields.manage-keys permission.
  */
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { KeyManagementTab } from "@/modules/custom-fields/custom-fields/key-management";
 

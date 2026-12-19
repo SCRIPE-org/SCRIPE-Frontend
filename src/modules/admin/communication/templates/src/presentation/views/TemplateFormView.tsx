@@ -22,7 +22,7 @@ import { FormSkeleton } from "@core/ui/skeleton-composites";
 import { ErrorMessage } from "@core/ui/error-message";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { CustomFieldsSection } from "@core/components/custom-fields";
-import dynamic from "next/dynamic";
+import dynamic from "@core/routing/dynamic";
 
 // Lazy-load heavy components (RichTextEditor ~150KB+ TipTap, sidebar panels)
 const RichTextEditor = dynamic(

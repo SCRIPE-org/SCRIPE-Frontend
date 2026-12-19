@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { ArrowRight, CreditCard, ExternalLink } from "lucide-react";
 import { resolveIntlLocale } from "@core/common/utils";
 import { CellDate, CellNumeric, CellStatusDot } from "@core/crud/cells";

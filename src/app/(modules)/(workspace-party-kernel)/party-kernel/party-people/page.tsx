@@ -3,7 +3,7 @@
  *
  * Server component that imports and renders the PartyPerson list view.
  */
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { PartyPersonListView } from "@modules/party-kernel/party-person/src/presentation/views/PartyPersonListView";
 

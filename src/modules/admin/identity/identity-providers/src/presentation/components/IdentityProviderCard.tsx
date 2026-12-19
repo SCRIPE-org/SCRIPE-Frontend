@@ -8,8 +8,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@core/routing/link";
+import { useRouter } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { cn, unresolveFileUrl } from "@core/common/utils";
 import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
@@ -29,7 +29,7 @@ import {
   DropdownMenuTrigger,
 } from "@core/ui/dropdown-menu";
 import { IdentityProviderDeleteDialog } from "./IdentityProviderDeleteDialog";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 interface Props {
   item: IdentityProviderListItem;

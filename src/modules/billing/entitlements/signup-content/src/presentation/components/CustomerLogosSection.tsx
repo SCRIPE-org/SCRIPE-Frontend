@@ -8,7 +8,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { Building2, Plus, ChevronUp, ChevronDown, Pencil, Trash2 } from "lucide-react";
 import { CustomerLogoDialog } from "./CustomerLogoDialog";
 import type { useSignupContentViewModel } from "../viewmodels/useSignupContentViewModel";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 type SignupContentViewModel = ReturnType<typeof useSignupContentViewModel>;
 

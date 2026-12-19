@@ -23,7 +23,7 @@ import { Label } from "@core/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
 import { Upload, Link2, Trash2, ImageIcon, Check, X } from "lucide-react";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 // ─── Props ──────────────────────────────────────────────────────
 interface ImageUploadFieldProps {

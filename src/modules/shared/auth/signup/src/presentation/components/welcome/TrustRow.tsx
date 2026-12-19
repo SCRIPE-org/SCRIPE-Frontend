@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useSignupTheme } from "@core/providers/signup-theme";
 import type { WelcomeTrustMark } from "../../../domain/entities/OnboardingEntities";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // TrustRow — compliance marks + a "trusted by {count} teams" stat.

@@ -32,7 +32,7 @@ const crmWorkspace = new WorkspaceGroup({
   accessibleItemCount: 2,
 });
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({
     push: mockPush,
     replace: mockReplace,
@@ -40,7 +40,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/crm/leads",
 }));
 
-vi.mock("next/image", () => ({
+vi.mock("@core/routing/image", () => ({
   default: (props: Record<string, unknown>) => (
     <span role="img" aria-label={String(props.alt ?? "")} />
   ),

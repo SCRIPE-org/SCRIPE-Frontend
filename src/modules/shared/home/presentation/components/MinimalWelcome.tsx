@@ -13,7 +13,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { EmptyState } from "@core/ui/empty-state";
 import { Button } from "@core/ui/button";
 import { ShieldCheck, User, Settings } from "lucide-react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 
 export function MinimalWelcome() {
   const { t } = useI18n();

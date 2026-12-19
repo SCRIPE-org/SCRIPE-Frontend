@@ -29,7 +29,7 @@ import {
   Paintbrush,
   ExternalLink,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import type { TenantSettings } from "../../domain/entities/TenantSettings";
 
 interface CustomizationSectionProps {

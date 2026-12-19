@@ -15,7 +15,7 @@ import { ar as leadsAr } from "../leads/locales/crm-leads.ar";
 import { CrmRecentDealsTable } from "../overview/src/presentation/components/CrmRecentDealsTable";
 import type { CrmRecentDeal } from "../overview/src/domain/entities/OverviewEntity";
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
 }));
 

@@ -1,4 +1,4 @@
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { Suspense } from "react";
 // Stripe success/cancel callbacks land here (/signup/complete?session_id=...).
 // The finalize screen owns all post-payment polling, JWT hydration, and

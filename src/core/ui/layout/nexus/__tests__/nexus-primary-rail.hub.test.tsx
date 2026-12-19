@@ -59,7 +59,7 @@ const adminWorkspace = new WorkspaceGroup({
   accessibleItemCount: 4,
 });
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   usePathname: () => mockPathname,
   useRouter: () => ({
     push: mockPush,
@@ -67,7 +67,7 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
-vi.mock("next/image", () => ({
+vi.mock("@core/routing/image", () => ({
   default: ({
     priority: _priority,
     unoptimized: _unoptimized,

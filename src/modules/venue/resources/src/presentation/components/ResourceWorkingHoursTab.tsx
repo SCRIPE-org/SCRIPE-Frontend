@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@core/routing/link";
 import { Clock, Sliders, ExternalLink, Copy } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams } from "@core/routing/navigation";
 import { PublicAthleteCardView } from "@modules/academy/athletes";
 
 export default function PublicAthleteCardPage() {

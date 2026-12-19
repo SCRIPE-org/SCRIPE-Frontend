@@ -2,7 +2,7 @@
 
 import type { TestimonialBlock } from "@modules/auth/core/domain/entities/LoginBrandingTypes";
 import { clamp } from "./block-style-utils";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 /**
  * Presentation UI component rendering the testimonial block view.

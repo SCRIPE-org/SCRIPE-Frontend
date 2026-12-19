@@ -4,7 +4,7 @@ import { ResourceDetailView, resolveResourceDetailTab } from "./ResourceDetailVi
 import { useResourceDetailViewModel } from "../viewmodels/useResourceDetailViewModel";
 
 const mockSearchParams = new URLSearchParams();
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: vi.fn().mockReturnValue({ push: vi.fn(), replace: vi.fn() }),
   usePathname: vi.fn().mockReturnValue("/venue/resources/res-1"),
   useSearchParams: vi.fn(() => mockSearchParams),

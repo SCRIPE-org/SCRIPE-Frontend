@@ -20,12 +20,12 @@ import type {
   IdentityProviderListItem,
   TestConnectionResult,
 } from "../../domain/entities/IdentityProvider";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Pencil, Trash2, Zap, Shield, Users, Fingerprint } from "lucide-react";
 import { formatUtc } from "@core/common/utils";
-import Image from "next/image";
+import Image from "@core/routing/image";
 import { isSudoCancelledError } from "../utils/sudoCancellation";
 
 /** Diagnostic state produced by a list-view Test Connection check. */

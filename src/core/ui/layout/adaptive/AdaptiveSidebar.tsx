@@ -19,8 +19,8 @@
  */
 
 import React, { useEffect, useRef } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@core/routing/link";
+import { usePathname } from "@core/routing/navigation";
 import {
   ArrowLeft,
   ChevronDown,

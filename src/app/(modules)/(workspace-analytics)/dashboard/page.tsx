@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { redirect } from "@tanstack/react-router";
 
 /**
  * Route Compatibility Redirect
@@ -7,6 +7,6 @@ import { redirect } from "next/navigation";
  * and replaced by the unified /overview route (Platform Command Center / Tenant Organization Control Center).
  * Any direct navigation to /dashboard is permanently redirected to /overview.
  */
-export default function DashboardPage() {
-  redirect("/overview");
+export function redirectPage() {
+  throw redirect({ to: "/overview", replace: true });
 }

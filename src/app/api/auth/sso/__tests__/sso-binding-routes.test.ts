@@ -1,5 +1,5 @@
+import { responseCookie } from "../../response-cookie.test-helper";
 import { createHash } from "node:crypto";
-import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DELETE as bindDelete, GET as bindGet, POST as bindPost } from "../bind/route";
 import {
@@ -47,7 +47,7 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("SCRIPE_SESSION_RELAY_HMAC_SECRET", "");
 
-    const bindReq = new NextRequest("https://portal.club.com/api/auth/sso/bind", {
+    const bindReq = new Request("https://portal.club.com/api/auth/sso/bind", {
       method: "POST",
       headers: {
         host: "portal.club.com",
@@ -62,7 +62,7 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
     const bindJson = (await bindRes.json()) as { browserBindingHash: string };
     expect(bindJson.browserBindingHash).toMatch(/^[A-Za-z0-9_-]{43}$/);
 
-    const cookie = bindRes.cookies.get(SSO_BINDING_COOKIE_PROD);
+    const cookie = responseCookie(bindRes, SSO_BINDING_COOKIE_PROD);
     expect(cookie?.value).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(cookie?.httpOnly).toBe(true);
     expect(cookie?.sameSite).toBe("lax");
@@ -71,10 +71,10 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
     expect(cookie?.maxAge).toBe(600);
     expect(bindRes.headers.get("set-cookie") ?? "").not.toMatch(/Domain=/i);
 
-    const expectedHash = createHash("sha256").update(cookie!.value, "utf8").digest("base64url");
+    const expectedHash = createHash("sha256").update(cookie!.value!, "utf8").digest("base64url");
     expect(bindJson.browserBindingHash).toBe(expectedHash);
 
-    const consumeReq = new NextRequest("https://portal.club.com/api/auth/sso/consume-binding", {
+    const consumeReq = new Request("https://portal.club.com/api/auth/sso/consume-binding", {
       method: "POST",
       headers: {
         host: "portal.club.com",
@@ -89,13 +89,13 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
 
     const consumeJson = (await consumeRes.json()) as { browserBindingNonce: string | null };
     expect(consumeJson.browserBindingNonce).toBe(cookie!.value);
-    expect(consumeRes.cookies.get(SSO_BINDING_COOKIE_PROD)?.maxAge).toBe(0);
+    expect(responseCookie(consumeRes, SSO_BINDING_COOKIE_PROD)?.maxAge).toBe(0);
   });
 
   it("enforces strict Sec-Fetch-Site: same-origin and Origin === authority on bind/consume", async () => {
     vi.stubEnv("NODE_ENV", "production");
 
-    const missingFetchSiteConsume = new NextRequest(
+    const missingFetchSiteConsume = new Request(
       "https://admin.scripe.org/api/auth/sso/consume-binding",
       {
         method: "POST",
@@ -108,7 +108,7 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
     );
     expect((await consumePost(missingFetchSiteConsume)).status).toBe(403);
 
-    const crossOriginBind = new NextRequest("https://admin.scripe.org/api/auth/sso/bind", {
+    const crossOriginBind = new Request("https://admin.scripe.org/api/auth/sso/bind", {
       method: "POST",
       headers: {
         host: "admin.scripe.org",
@@ -118,7 +118,7 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
     });
     expect((await bindPost(crossOriginBind)).status).toBe(403);
 
-    const crossSiteBind = new NextRequest("https://admin.scripe.org/api/auth/sso/bind", {
+    const crossSiteBind = new Request("https://admin.scripe.org/api/auth/sso/bind", {
       method: "POST",
       headers: {
         host: "admin.scripe.org",
@@ -131,7 +131,7 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
 
   it("supports dev HTTP cookie fallback ONLY outside production and rejects malformed nonces", async () => {
     vi.stubEnv("NODE_ENV", "development");
-    const devBindReq = new NextRequest("http://localhost:3000/api/auth/sso/bind", {
+    const devBindReq = new Request("http://localhost:3000/api/auth/sso/bind", {
       method: "POST",
       headers: {
         host: "localhost:3000",
@@ -140,10 +140,10 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
     });
     const devBindRes = await bindPost(devBindReq);
     expect(devBindRes.status).toBe(200);
-    const devNonce = devBindRes.cookies.get(SSO_BINDING_COOKIE_DEV_HTTP)?.value ?? "";
+    const devNonce = responseCookie(devBindRes, SSO_BINDING_COOKIE_DEV_HTTP)?.value ?? "";
     expect(devNonce).toMatch(/^[A-Za-z0-9_-]{43}$/);
 
-    const malformedReq = new NextRequest("http://localhost:3000/api/auth/sso/consume-binding", {
+    const malformedReq = new Request("http://localhost:3000/api/auth/sso/consume-binding", {
       method: "POST",
       headers: {
         host: "localhost:3000",
@@ -158,18 +158,15 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
 
     // In production, dev HTTP cookie MUST be ignored
     vi.stubEnv("NODE_ENV", "production");
-    const prodWithDevCookie = new NextRequest(
-      "https://admin.scripe.org/api/auth/sso/consume-binding",
-      {
-        method: "POST",
-        headers: {
-          host: "admin.scripe.org",
-          origin: "https://admin.scripe.org",
-          "sec-fetch-site": "same-origin",
-          cookie: `${SSO_BINDING_COOKIE_DEV_HTTP}=${devNonce}`,
-        },
+    const prodWithDevCookie = new Request("https://admin.scripe.org/api/auth/sso/consume-binding", {
+      method: "POST",
+      headers: {
+        host: "admin.scripe.org",
+        origin: "https://admin.scripe.org",
+        "sec-fetch-site": "same-origin",
+        cookie: `${SSO_BINDING_COOKIE_DEV_HTTP}=${devNonce}`,
       },
-    );
+    });
     const prodRes = await consumePost(prodWithDevCookie);
     expect(await prodRes.json()).toEqual({ browserBindingNonce: null });
   });
@@ -215,7 +212,7 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
     vi.stubEnv("NODE_ENV", "production");
     const nonce = "c".repeat(43);
 
-    const peekReq = new NextRequest("https://admin.scripe.org/api/auth/sso/consume-binding", {
+    const peekReq = new Request("https://admin.scripe.org/api/auth/sso/consume-binding", {
       method: "POST",
       headers: {
         host: "admin.scripe.org",
@@ -229,9 +226,9 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
     const peekRes = await consumePost(peekReq);
     expect(peekRes.status).toBe(200);
     expect(await peekRes.json()).toEqual({ browserBindingNonce: nonce });
-    expect(peekRes.cookies.get(SSO_BINDING_COOKIE_PROD)).toBeUndefined();
+    expect(responseCookie(peekRes, SSO_BINDING_COOKIE_PROD)).toBeUndefined();
 
-    const clearReq = new NextRequest("https://admin.scripe.org/api/auth/sso/consume-binding", {
+    const clearReq = new Request("https://admin.scripe.org/api/auth/sso/consume-binding", {
       method: "POST",
       headers: {
         host: "admin.scripe.org",
@@ -245,7 +242,7 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
     const clearRes = await consumePost(clearReq);
     expect(clearRes.status).toBe(200);
     expect(await clearRes.json()).toEqual({ browserBindingNonce: nonce });
-    expect(clearRes.cookies.get(SSO_BINDING_COOKIE_PROD)?.maxAge).toBe(0);
+    expect(responseCookie(clearRes, SSO_BINDING_COOKIE_PROD)?.maxAge).toBe(0);
 
     // FE-RELAY-SUDO-02: auto-attaches active sudo token from useSudoStore, challenges once on 403 Identity.SudoRequired, and propagates SudoCancelledError
     secureTokenService.setAccessToken("active-bearer-jwt");

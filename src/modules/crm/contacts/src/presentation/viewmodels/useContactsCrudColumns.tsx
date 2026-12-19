@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { Building2, Calendar } from "lucide-react";
 import { CellAvatar, CellDate, CellIdentity, CellStatusDot } from "@core/crud/cells";
 import type { DataGridColumn } from "@core/crud/table/types";

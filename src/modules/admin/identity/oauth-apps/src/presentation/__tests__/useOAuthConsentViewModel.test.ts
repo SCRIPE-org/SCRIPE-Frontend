@@ -43,7 +43,7 @@ const {
   mockLogout: vi.fn(),
 }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useSearchParams: () => mockSearchParamsRef.current,
   useRouter: () => ({
     replace: mockRouterReplace,

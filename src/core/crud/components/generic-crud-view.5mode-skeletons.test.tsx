@@ -6,7 +6,7 @@ import { GenericCrudView } from "./generic-crud-view";
 import { Skeleton } from "@core/ui/skeleton";
 import { LoadingRegion } from "@core/ui/loading-region";
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
   usePathname: () => "/deals",
   useSearchParams: () => new URLSearchParams(),

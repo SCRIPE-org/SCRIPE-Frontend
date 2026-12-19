@@ -1,4 +1,4 @@
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { AcademySeasonsView } from "@modules/academy/seasons/src/presentation/views/AcademySeasonsView";
 

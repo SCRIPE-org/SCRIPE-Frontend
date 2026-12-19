@@ -25,7 +25,7 @@ const mockFetchRoutes = vi.fn();
 const mockFetchDefaultWorkspace = vi.fn();
 const mockFetchWorkspaceMenu = vi.fn();
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({
     replace: mockRouterReplace,
     push: vi.fn(),

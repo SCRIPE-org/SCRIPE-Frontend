@@ -1,5 +1,5 @@
-import { Metadata } from "next";
-import dynamic from "next/dynamic";
+import type { Metadata } from "@core/routing/metadata";
+import dynamic from "@core/routing/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const FeatureDefinitionFormView = dynamic(() =>
@@ -14,11 +14,11 @@ export const metadata: Metadata = {
 };
 
 interface Props {
-  params: Promise<{ id: string }>;
+  params: { id: string };
 }
 
-export default async function EditFeatureDefinitionPage({ params }: Props) {
-  const { id } = await params;
+export default function EditFeatureDefinitionPage({ params }: Props) {
+  const { id } = params;
 
   return (
     <ModuleErrorBoundary moduleName="entitlements.featureDefinitions.edit">

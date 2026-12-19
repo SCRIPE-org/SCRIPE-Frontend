@@ -7,7 +7,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 /**
  * Renders the 3D Relay Grid monument with interactive pointer tilt and staging reflections.

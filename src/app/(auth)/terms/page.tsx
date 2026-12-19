@@ -1,5 +1,5 @@
-import { Metadata } from "next";
-import Link from "next/link";
+import type { Metadata } from "@core/routing/metadata";
+import Link from "@core/routing/link";
 import { BRAND } from "@core/config/branding";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";

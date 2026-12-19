@@ -1,10 +1,12 @@
-import { NextRequest } from "next/server";
-import { methodNotAllowedResponse, noStoreJson } from "@core/services/session-relay-hmac";
+import {
+  methodNotAllowedResponse,
+  noStoreJson,
+} from "../../../../../core/services/session-relay-hmac";
 import {
   clearSsoBindingCookie,
   readSsoBindingNonce,
   validateSameOriginBrowserRequest,
-} from "@core/services/session-relay-sso-binding";
+} from "../../../../../core/services/session-relay-sso-binding";
 
 /**
  * Strictly same-origin endpoint that reads and (by default) expires the first-party
@@ -13,7 +15,7 @@ import {
  * Accepts optional `{ clear?: boolean }` (default `true`) to preserve the cookie across
  * pending workspace-selection / 2FA continuations.
  */
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
   const validation = validateSameOriginBrowserRequest(request, { requireSecFetchSite: true });
   if (!validation.ok) return validation.response;
 

@@ -7,7 +7,7 @@ import {
   type CustomFieldsExtensionApi,
 } from "@core/crud/customFieldsExtension";
 
-vi.mock("next/navigation", () => ({
+vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
   usePathname: () => "/leads",
   useSearchParams: () => new URLSearchParams(),

@@ -1,4 +1,4 @@
-import { Metadata } from "next";
+import type { Metadata } from "@core/routing/metadata";
 import { Suspense } from "react";
 // The route renders the Elevate finalize screen (reuses useFinalizeViewModel
 // verbatim). The legacy SignupFinalizeView was removed in the G1 cleanup pass.

@@ -16,14 +16,14 @@ import type { CrudConfig } from "@core/crud/components/generic-crud-view";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import type { OAuthAppListItem } from "../../domain/entities/OAuthApp";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@core/routing/navigation";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { AppWindow, KeyRound, Pencil, Trash2, Check, Copy } from "lucide-react";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
 import { formatUtc } from "@core/common/utils";
 import type { CrudAction } from "@core/crud/components/generic-crud-view";
-import Image from "next/image";
+import Image from "@core/routing/image";
 
 function isSudoCancelledError(error: unknown): boolean {
   return (
