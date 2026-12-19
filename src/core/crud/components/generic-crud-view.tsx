@@ -21,6 +21,7 @@ import * as NextNavigation from "@core/routing/navigation";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { Input } from "@core/ui/input";
+import { crudImportRows } from "../crud-import";
 import { downloadBlobFile } from "@core/common/file-download";
 import { Card } from "@core/ui/card";
 import { Alert, AlertDescription } from "@core/ui/alert";
@@ -1158,65 +1159,18 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     downloadBlobFile(csvBlob, `${resourceName || "records"}-export.csv`);
   }, [viewModel.items, viewModel.selectedItems, columns, effectiveIsFieldRestricted, resourceName]);
 
-  const parseCsvLine = useCallback((line: string): string[] => {
-    const out: string[] = [];
-    let cur = "";
-    let inQuotes = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (inQuotes) {
-        if (ch === '"') {
-          if (line[i + 1] === '"') {
-            cur += '"';
-            i++;
-          } else {
-            inQuotes = false;
-          }
-        } else {
-          cur += ch;
-        }
-      } else if (ch === '"') {
-        inQuotes = true;
-      } else if (ch === ",") {
-        out.push(cur.trim());
-        cur = "";
-      } else {
-        cur += ch;
-      }
-    }
-    out.push(cur.trim());
-    return out;
-  }, []);
-
   const handleCsvImportFile = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (!file || !viewModel.createItem) return;
       try {
         const text = await file.text();
-        const lines = text
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .filter(Boolean);
-        if (lines.length < 2) return;
-        const unsafeImportKeys = new Set(["__proto__", "constructor", "prototype"]);
-        const headers = parseCsvLine(lines[0]);
-        for (let i = 1; i < lines.length; i++) {
-          const values = parseCsvLine(lines[i]);
-          const payload: Record<string, any> = {};
-          headers.forEach((header, idx) => {
-            const matchedCol = columns.find(
-              (c) =>
-                c.key.toLowerCase() === header.toLowerCase() ||
-                c.label.toLowerCase() === header.toLowerCase(),
-            );
-            const key = matchedCol ? matchedCol.key : header;
-            if (key && key !== "id" && !unsafeImportKeys.has(key)) {
-              payload[key] = values[idx] ?? "";
-            }
-          });
+        let imported = false;
+        for (const payload of crudImportRows(text, columns)) {
           await viewModel.createItem(payload);
+          imported = true;
         }
+        if (!imported) return;
         await viewModel.refreshItems?.();
         operationSuccess?.(t("common.success") || "CSV imported");
       } catch (err: any) {
@@ -1225,7 +1179,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         e.target.value = "";
       }
     },
-    [columns, viewModel, operationSuccess, operationError, t, parseCsvLine],
+    [columns, viewModel, operationSuccess, operationError, t],
   );
 
   const handlePdfPrint = useCallback(() => {
