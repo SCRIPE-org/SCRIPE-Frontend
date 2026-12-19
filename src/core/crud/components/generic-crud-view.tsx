@@ -95,6 +95,7 @@ import {
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { prepareCrudSubmission } from "../prepareCrudSubmission";
 import { useCrudAccess } from "../hooks/useCrudAccess";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import {
@@ -422,34 +423,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       (field) => !isFieldRestricted(decodeCustomFieldName(field.name) ?? field.name),
     );
   }, [createFields, rawCustomConfigs, isFieldRestricted, t]);
-
-  /**
-   * Splits a submitted form's data into the entity's own fields and the
-   * custom-field values contributed by customFieldsForCreate/Edit — the
-   * latter are namespaced (encodeCustomFieldName) precisely so this split is
-   * unambiguous. Pure function of the form data; doesn't need to know which
-   * FieldConfig[] produced which entries.
-   */
-  const splitCustomFieldValues = useCallback((data: Record<string, any>) => {
-    const entityData: Record<string, any> = {};
-    const customFieldValues: Record<string, unknown> = {};
-    for (const [name, value] of Object.entries(data)) {
-      const decoded = decodeCustomFieldName(name);
-      if (decoded !== null) {
-        // A cleared input submits "". The API reads null as "clear this value
-        // in place", but rejects "" for a Number field (it fails decimal
-        // parsing → 422) and would store "" verbatim for a Text field with no
-        // way back to unset. Boolean/Select/Date controls don't produce "" the
-        // same way, so mapping it unconditionally here is safe and needs no
-        // per-type branch. Deliberately NOT applied to entityData below: the
-        // screen's own fields keep whatever they submit today.
-        customFieldValues[decoded] = value === "" ? null : value;
-      } else {
-        entityData[name] = value;
-      }
-    }
-    return { entityData, customFieldValues };
-  }, []);
 
   // Support dynamic editFields: if it's a function, resolve it with the current editing item
   const resolveEditFields = useCallback(
@@ -2158,25 +2131,10 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                     ) {
                       return;
                     }
-                    const { entityData, customFieldValues } = splitCustomFieldValues(data);
-                    for (const key of Object.keys(entityData)) {
-                      if (
-                        effectiveIsFieldRestricted(key) ||
-                        isFieldRestricted(key) ||
-                        entityData[key] === "***"
-                      ) {
-                        delete entityData[key];
-                      }
-                    }
-                    for (const cfKey of Object.keys(customFieldValues)) {
-                      if (
-                        effectiveIsFieldRestricted(cfKey) ||
-                        isFieldRestricted(cfKey) ||
-                        customFieldValues[cfKey] === "***"
-                      ) {
-                        delete customFieldValues[cfKey];
-                      }
-                    }
+                    const { entityData, customFieldValues } = prepareCrudSubmission(
+                      data,
+                      (key) => effectiveIsFieldRestricted(key) || isFieldRestricted(key),
+                    );
                     await viewModel.updateItem(recordId, entityData);
                     if (config?.entityTypeKey && Object.keys(customFieldValues).length > 0) {
                       await getCustomFieldsExtensionOrThrow().saveValues(
@@ -2318,18 +2276,10 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                   ) {
                     return;
                   }
-                  const { entityData, customFieldValues } = splitCustomFieldValues(data);
-                  // Sanitize: never submit restricted fields or masked sentinel placeholders to the server
-                  for (const key of Object.keys(entityData)) {
-                    if (isFieldRestricted(key) || entityData[key] === "***") {
-                      delete entityData[key];
-                    }
-                  }
-                  for (const cfKey of Object.keys(customFieldValues)) {
-                    if (isFieldRestricted(cfKey) || customFieldValues[cfKey] === "***") {
-                      delete customFieldValues[cfKey];
-                    }
-                  }
+                  const { entityData, customFieldValues } = prepareCrudSubmission(
+                    data,
+                    isFieldRestricted,
+                  );
                   const shouldSaveCustomFields = !entityData.deferCustomFieldsToSetup;
                   delete entityData.deferCustomFieldsToSetup;
                   const created = await viewModel.createItem(entityData);
@@ -2496,18 +2446,10 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                   ) {
                     return;
                   }
-                  const { entityData, customFieldValues } = splitCustomFieldValues(data);
-                  // Sanitize: never submit restricted fields or masked sentinel placeholders to the server
-                  for (const key of Object.keys(entityData)) {
-                    if (isFieldRestricted(key) || entityData[key] === "***") {
-                      delete entityData[key];
-                    }
-                  }
-                  for (const cfKey of Object.keys(customFieldValues)) {
-                    if (isFieldRestricted(cfKey) || customFieldValues[cfKey] === "***") {
-                      delete customFieldValues[cfKey];
-                    }
-                  }
+                  const { entityData, customFieldValues } = prepareCrudSubmission(
+                    data,
+                    isFieldRestricted,
+                  );
                   await viewModel.updateItem(viewModel.editingItem.id, entityData);
                   if (config?.entityTypeKey) {
                     if (Object.keys(customFieldValues).length > 0) {
