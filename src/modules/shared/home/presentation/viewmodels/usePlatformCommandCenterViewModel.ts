@@ -4,7 +4,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useModuleQueryScope } from "@core/cache";
-import { identityContainer } from "@modules/identity/di";
+import { getTenantRepository } from "@core/services/module-bridges";
 import { useOverviewViewModel } from "./useOverviewViewModel";
 import { useOverviewRealtime } from "./useOverviewRealtime";
 import { usePlatformHealthViewModel } from "@modules/monitoring/platform-health/src/presentation/viewmodels/usePlatformHealthViewModel";
@@ -172,7 +172,7 @@ export function usePlatformCommandCenterViewModel() {
   // Load registered tenants for geographic mapping (Approach 1: Deterministic Country Model)
   const { data: tenantsData } = useQuery({
     queryKey: ["commandCenter", "tenants", tenantScope],
-    queryFn: () => identityContainer.tenantRepository.getAll({ page: 1, pageSize: 50 }),
+    queryFn: async () => (await getTenantRepository()).getAll({ page: 1, pageSize: 50 }),
     enabled: isScopeReady,
     staleTime: 60 * 1000,
     refetchOnWindowFocus: false,

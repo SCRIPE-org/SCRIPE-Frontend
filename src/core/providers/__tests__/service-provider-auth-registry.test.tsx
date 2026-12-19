@@ -138,66 +138,27 @@ describe("ServiceProvider auth container registry inversion", () => {
     expect(dynamicLogout).toHaveBeenCalledWith("app");
   });
 
-  it("clears cached deferred loader promise if dynamic auth import rejects so later calls retry cleanly", async () => {
-    vi.resetModules();
-
-    let shouldFailLoad = true;
-    const retriedLogout = vi.fn().mockResolvedValue(undefined);
-    const mockGetAuthContainer = vi.fn(() => {
-      if (shouldFailLoad) {
-        throw new Error("Transient chunk load error");
-      }
-      return {
-        authService: {},
-        authRepository: { logout: retriedLogout },
-        tenantResolutionRepository: {},
-        ssoRepository: {},
-        passwordResetRepository: {},
-        accountSetupRepository: {},
-      };
-    });
-
-    vi.doMock("@modules/auth/di", () => ({
-      getAuthContainer: mockGetAuthContainer,
-    }));
-
-    const registryMod = await import("@core/services/auth-container-registry");
-    registryMod.resetAuthContainerProviderForTesting();
-    const { ServiceProvider: FreshServiceProvider, useServices: useFreshServices } =
-      await import("../service-provider");
-
-    const repoRef: { current: CoreAuthServices["authRepository"] | null } = { current: null };
-
-    function Capture({
-      onCapture,
-    }: {
-      onCapture: (repo: CoreAuthServices["authRepository"]) => void;
-    }) {
-      const { authRepository } = useFreshServices();
-      React.useEffect(() => {
-        onCapture(authRepository);
-      }, [authRepository, onCapture]);
+  it("retries deferred calls when registration completes after mounting", async () => {
+    const logout = vi.fn().mockResolvedValue(undefined);
+    let repository!: CoreAuthServices["authRepository"];
+    function Capture() {
+      repository = useServices().authRepository;
       return null;
     }
 
     render(
-      <FreshServiceProvider>
-        <Capture
-          onCapture={(repo) => {
-            repoRef.current = repo;
-          }}
-        />
-      </FreshServiceProvider>,
+      <ServiceProvider>
+        <Capture />
+      </ServiceProvider>,
     );
 
-    // Trigger deferred invocation while dynamic load fails (on-mount preload also rejected)
-    await expect(repoRef.current!.logout("app")).rejects.toThrow("Transient chunk load error");
-
-    // Once transient error resolves, cleared cache must allow the retry to succeed
-    shouldFailLoad = false;
-    await expect(repoRef.current!.logout("app")).resolves.toBeUndefined();
-    expect(retriedLogout).toHaveBeenCalledWith("app");
-
-    vi.doUnmock("@modules/auth/di");
+    await expect(repository.logout("app")).rejects.toThrow(
+      "Auth services have not been registered",
+    );
+    registerAuthContainerProvider(
+      () => ({ authRepository: { logout } }) as unknown as CoreAuthServices,
+    );
+    await expect(repository.logout("app")).resolves.toBeUndefined();
+    expect(logout).toHaveBeenCalledWith("app");
   });
 });

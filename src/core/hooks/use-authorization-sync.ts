@@ -11,6 +11,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { useAppStore } from "@core/store/useAppStore";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
+import { getRegisteredAuthServices } from "@core/services/auth-container-registry";
 import { appLogger } from "@core/common/logger";
 import type { CoreAuthUser as User } from "@core/common/types/auth-user.types";
 
@@ -113,8 +114,7 @@ export function isAuthRevocationError(error: unknown): boolean {
 
 async function resolveDefaultAuthRepository(): Promise<PrincipalRefreshRepository | null> {
   try {
-    const { getAuthContainer } = await import("@modules/auth/di");
-    return getAuthContainer().authRepository;
+    return getRegisteredAuthServices()?.authRepository ?? null;
   } catch {
     return null;
   }

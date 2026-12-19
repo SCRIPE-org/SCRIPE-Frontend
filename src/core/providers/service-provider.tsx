@@ -24,18 +24,13 @@ import type {
   ITenantResolutionRepository,
 } from "@modules/auth/core/domain/interfaces";
 
-let deferredAuthServicesPromise: Promise<CoreAuthServices> | null = null;
-
-function loadAuthServicesAsync(): Promise<CoreAuthServices> {
-  if (!deferredAuthServicesPromise) {
-    deferredAuthServicesPromise = import("@modules/auth/di")
-      .then((m) => m.getAuthContainer())
-      .catch((err: unknown) => {
-        deferredAuthServicesPromise = null;
-        throw err;
-      });
-  }
-  return deferredAuthServicesPromise;
+// AppProvider registers auth before rendering. Isolated hosts may register later,
+// so resolve again on invocation and never cache a missing or failed provider.
+async function loadAuthServicesAsync(): Promise<CoreAuthServices> {
+  await Promise.resolve();
+  const services = getRegisteredAuthServices();
+  if (!services) throw new Error("Auth services have not been registered");
+  return services;
 }
 
 const SYNC_FALSE_AUTH_METHODS = new Set<PropertyKey>(["hasToken", "isAuthenticated"]);
@@ -83,7 +78,6 @@ function createDeferredAuthProxy<T extends object>(key: keyof CoreAuthServices):
 function getAuthContainer(): CoreAuthServices {
   const registered = getRegisteredAuthServices();
   if (registered) return registered;
-  void loadAuthServicesAsync().catch(() => undefined);
   return {
     authService: createDeferredAuthProxy("authService"),
     authRepository: createDeferredAuthProxy("authRepository"),

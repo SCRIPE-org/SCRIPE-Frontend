@@ -19,7 +19,7 @@ import { LegacyHubLaunchpadFallback } from "./LegacyHubLaunchpadFallback";
  * resolves `"legacy"` (`SCRIPE_HUB_KILL_SWITCH`, `?hub=legacy`, `scr_hub_mode`) or when
  * the V05.1 Adaptive Hub throws inside the local error boundary.
  */
-const LegacyHubLazyHost = dynamic(
+export const LegacyHubLazyHost = dynamic(
   () => import("./LegacyWorkspaceHubView").then((m) => ({ default: m.LegacyWorkspaceHubView })),
   {
     loading: () => <LegacyHubLaunchpadFallback />,

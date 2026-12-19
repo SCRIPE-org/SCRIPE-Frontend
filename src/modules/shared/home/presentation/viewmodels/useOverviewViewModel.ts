@@ -4,11 +4,11 @@
  * Overview ViewModel (Orchestrator)
  *
  * Composes dashboard summary + recent changes for the Overview page.
- * Uses the shared system DI container to access dashboard repository.
+ * Resolves the read-only dashboard capability when an enabled query runs.
  */
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useCallback } from "react";
-import { monitoringContainer } from "@modules/monitoring/di";
+import { resolveHomeDashboard } from "@core/services/home-dashboard-bridge";
 import { useAppStore } from "@core/store/useAppStore";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
@@ -26,10 +26,9 @@ const overviewKeys = {
 // ─── Sub-Hooks ───────────────────────────────────────────────────────
 
 function useOverviewSummary(enabled: boolean, tenantId: string | null) {
-  const repo = monitoringContainer.dashboardRepository;
   return useQuery({
     queryKey: overviewKeys.summary(tenantId),
-    queryFn: () => repo.getSummary(),
+    queryFn: async () => (await resolveHomeDashboard()).getSummary(),
     enabled,
     staleTime: 60 * 1000,
     refetchOnWindowFocus: false,
@@ -38,10 +37,9 @@ function useOverviewSummary(enabled: boolean, tenantId: string | null) {
 }
 
 function useOverviewRecentActivity(limit = 5, enabled = true, tenantId: string | null) {
-  const repo = monitoringContainer.dashboardRepository;
   return useQuery({
     queryKey: overviewKeys.recentActivity(tenantId),
-    queryFn: () => repo.getRecentChanges(limit),
+    queryFn: async () => (await resolveHomeDashboard()).getRecentChanges(limit),
     enabled,
     staleTime: 30 * 1000,
     refetchOnWindowFocus: false,
@@ -50,10 +48,9 @@ function useOverviewRecentActivity(limit = 5, enabled = true, tenantId: string |
 }
 
 function useOverviewLoginActivity(days = 14, enabled = true, tenantId: string | null) {
-  const repo = monitoringContainer.dashboardRepository;
   return useQuery({
     queryKey: overviewKeys.loginActivity(tenantId, days),
-    queryFn: () => repo.getLoginActivity(days),
+    queryFn: async () => (await resolveHomeDashboard()).getLoginActivity(days),
     enabled,
     staleTime: 60 * 1000,
     refetchOnWindowFocus: false,
