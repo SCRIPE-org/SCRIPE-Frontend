@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/settings/")({
   component: Page,
-  head: () => routeHead({
-    title: "Settings",
-    description: "Manage your account and platform settings",
-  }),
+  head: () =>
+    routeHead({
+      title: "Settings",
+      description: "Manage your account and platform settings",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

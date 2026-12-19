@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/academy/locations")({
   component: Page,
-  head: () => routeHead({
-    title: "External Locations",
-    description: "Manage unmanaged external facilities and venues for training delivery.",
-  }),
+  head: () =>
+    routeHead({
+      title: "External Locations",
+      description: "Manage unmanaged external facilities and venues for training delivery.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

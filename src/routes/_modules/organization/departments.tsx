@@ -8,10 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/organization/departments")({
   component: Page,
-  head: () => routeHead({
-    title: "Departments | Organization",
-    description: "Manage organizational departments, branch allocations, and reporting hierarchies",
-  }),
+  head: () =>
+    routeHead({
+      title: "Departments | Organization",
+      description:
+        "Manage organizational departments, branch allocations, and reporting hierarchies",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

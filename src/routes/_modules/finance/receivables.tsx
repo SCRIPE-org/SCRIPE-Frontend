@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/finance/receivables")({
   component: Page,
-  head: () => routeHead({
-    title: "Receivables | Finance | SCRIPE",
-    description: "Branch-scoped receivables, consolidated invoices, and manual invoice issuance.",
-  }),
+  head: () =>
+    routeHead({
+      title: "Receivables | Finance | SCRIPE",
+      description: "Branch-scoped receivables, consolidated invoices, and manual invoice issuance.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

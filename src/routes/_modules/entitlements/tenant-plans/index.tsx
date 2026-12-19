@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/entitlements/tenant-plans/")({
   component: Page,
-  head: () => routeHead({
-    title: "Tenant Plans",
-    description: "Create and manage pricing plans for your end-users",
-  }),
+  head: () =>
+    routeHead({
+      title: "Tenant Plans",
+      description: "Create and manage pricing plans for your end-users",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

@@ -39,8 +39,7 @@ export function LoadingRegion({
 }: LoadingRegionProps) {
   const { t } = useI18n();
   const resolvedLoadingLabel = label ?? t("common.loading", { defaultValue: "Loading..." });
-  const resolvedRefreshingLabel =
-    refreshingLabel ?? t("common.refreshing");
+  const resolvedRefreshingLabel = refreshingLabel ?? t("common.refreshing");
 
   const announcement = loading ? resolvedLoadingLabel : refreshing ? resolvedRefreshingLabel : "";
 

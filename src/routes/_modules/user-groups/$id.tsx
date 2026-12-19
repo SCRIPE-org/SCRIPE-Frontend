@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/user-groups/$id")({
   component: () => <Page params={Route.useParams()} />,
-  head: () => routeHead({
-    title: "User Group Detail",
-    description: "View and manage user group details, members, roles, and restrictions",
-  }),
+  head: () =>
+    routeHead({
+      title: "User Group Detail",
+      description: "View and manage user group details, members, roles, and restrictions",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/_workspace-venue/venue/money/receivables")({
   component: Page,
-  head: () => routeHead({
-    title: "Receivables | SCRIPE Venue",
-    description: "Monitor outstanding balances, invoices, customer credit, and debt aging.",
-  }),
+  head: () =>
+    routeHead({
+      title: "Receivables | SCRIPE Venue",
+      description: "Monitor outstanding balances, invoices, customer credit, and debt aging.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

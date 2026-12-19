@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/communication/notifications")({
   component: Page,
-  head: () => routeHead({
-    title: "Notification Sender",
-    description: "Send push notifications to admins, roles, or tenants",
-  }),
+  head: () =>
+    routeHead({
+      title: "Notification Sender",
+      description: "Send push notifications to admins, roles, or tenants",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

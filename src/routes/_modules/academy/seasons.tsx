@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/academy/seasons")({
   component: Page,
-  head: () => routeHead({
-    title: "Academy Seasons",
-    description: "Manage academy terms and delivery seasons.",
-  }),
+  head: () =>
+    routeHead({
+      title: "Academy Seasons",
+      description: "Manage academy terms and delivery seasons.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/entitlements/signup-content")({
   component: Page,
-  head: () => routeHead({
-    title: "Signup Content",
-    description: "Manage the signup welcome screen content, trust marks, and customer logos",
-  }),
+  head: () =>
+    routeHead({
+      title: "Signup Content",
+      description: "Manage the signup welcome screen content, trust marks, and customer logos",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

@@ -8,11 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/customization/gallery")({
   component: Page,
-  head: () => routeHead({
-    title: "Theme Gallery",
-    description:
-      "Browse, preview, and apply stunning login page themes from the SCRIPE theme marketplace",
-  }),
+  head: () =>
+    routeHead({
+      title: "Theme Gallery",
+      description:
+        "Browse, preview, and apply stunning login page themes from the SCRIPE theme marketplace",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

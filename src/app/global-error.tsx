@@ -61,47 +61,47 @@ export default function GlobalError({ error: cause }: ErrorComponentProps) {
 
   return (
     <div lang={language} dir={language === "ar" ? "rtl" : "ltr"}>
-        <div className="flex min-h-screen items-center justify-center bg-nx-ground p-4">
-          <Card className="w-full max-w-md">
-            <CardHeader className="text-center">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
-                <AlertTriangle className="h-6 w-6 text-destructive" aria-hidden="true" />
-              </div>
-              <CardTitle className="text-xl font-semibold">
-                {t("errors.boundary.title", language)}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-center text-sm text-nx-ink-2">
-                {t("errors.boundary.description", language)}
-              </p>
+      <div className="flex min-h-screen items-center justify-center bg-nx-ground p-4">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
+              <AlertTriangle className="h-6 w-6 text-destructive" aria-hidden="true" />
+            </div>
+            <CardTitle className="text-xl font-semibold">
+              {t("errors.boundary.title", language)}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-center text-sm text-nx-ink-2">
+              {t("errors.boundary.description", language)}
+            </p>
 
-              {process.env.NODE_ENV === "development" && (
-                <details className="mt-4">
-                  <summary className="cursor-pointer text-sm font-medium text-nx-ink-2">
-                    {t("errors.boundary.details", language)}
-                  </summary>
-                  <pre className="mt-2 overflow-auto rounded-nx-md bg-nx-raised p-3 text-xs">
-                    {error.message}
-                    {error.stack && `\n\n${error.stack}`}
-                    {error.digest && `\n\nDigest: ${error.digest}`}
-                  </pre>
-                </details>
-              )}
+            {process.env.NODE_ENV === "development" && (
+              <details className="mt-4">
+                <summary className="cursor-pointer text-sm font-medium text-nx-ink-2">
+                  {t("errors.boundary.details", language)}
+                </summary>
+                <pre className="mt-2 overflow-auto rounded-nx-md bg-nx-raised p-3 text-xs">
+                  {error.message}
+                  {error.stack && `\n\n${error.stack}`}
+                  {error.digest && `\n\nDigest: ${error.digest}`}
+                </pre>
+              </details>
+            )}
 
-              <div className="flex gap-2">
-                <Button onClick={handleRetry} className="flex-1" variant="outline">
-                  <RefreshCw className="me-2 h-4 w-4" aria-hidden="true" />
-                  {t("errors.boundary.retry", language)}
-                </Button>
-                <Button onClick={handleGoHome} className="flex-1">
-                  <Home className="me-2 h-4 w-4" aria-hidden="true" />
-                  {t("errors.boundary.home", language)}
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+            <div className="flex gap-2">
+              <Button onClick={handleRetry} className="flex-1" variant="outline">
+                <RefreshCw className="me-2 h-4 w-4" aria-hidden="true" />
+                {t("errors.boundary.retry", language)}
+              </Button>
+              <Button onClick={handleGoHome} className="flex-1">
+                <Home className="me-2 h-4 w-4" aria-hidden="true" />
+                {t("errors.boundary.home", language)}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

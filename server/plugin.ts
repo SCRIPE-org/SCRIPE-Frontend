@@ -161,7 +161,10 @@ export function middleware({
       }
 
       const path = url.pathname;
-      if ((req.method === "GET" || req.method === "HEAD") && /^\/(docs|commercial)(?:\/|$)/.test(path)) {
+      if (
+        (req.method === "GET" || req.method === "HEAD") &&
+        /^\/(docs|commercial)(?:\/|$)/.test(path)
+      ) {
         const portal = portalLink(path);
         if (portal.origin === url.origin) throw Error("Docs portal must use a separate origin");
         portal.search = url.search;

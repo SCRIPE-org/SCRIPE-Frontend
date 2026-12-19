@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/integrations/apikeys/$id")({
   component: Page,
-  head: () => routeHead({
-    title: "API Key Details",
-    description: "View API key details, usage, and security settings",
-  }),
+  head: () =>
+    routeHead({
+      title: "API Key Details",
+      description: "View API key details, usage, and security settings",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

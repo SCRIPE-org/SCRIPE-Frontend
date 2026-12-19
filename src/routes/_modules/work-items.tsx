@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/work-items")({
   component: Page,
-  head: () => routeHead({
-    title: "Work Items",
-    description: "Manage tasks, follow-ups and assignments",
-  }),
+  head: () =>
+    routeHead({
+      title: "Work Items",
+      description: "Manage tasks, follow-ups and assignments",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

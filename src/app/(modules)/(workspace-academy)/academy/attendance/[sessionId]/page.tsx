@@ -4,11 +4,7 @@ import { AttendanceRegisterView } from "@modules/academy/attendance/src/presenta
 
 export const metadata: Metadata = { title: "Academy Attendance Register" };
 
-export default function AttendanceRegisterPage({
-  params,
-}: {
-  params: { sessionId: string };
-}) {
+export default function AttendanceRegisterPage({ params }: { params: { sessionId: string } }) {
   const { sessionId } = params;
   return (
     <ModuleErrorBoundary moduleName="academy.attendance.register">

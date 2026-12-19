@@ -24,7 +24,10 @@ describe("Application route contracts", () => {
       .map((file) => file.replaceAll("\\", "/"))
       .filter((file) => file.endsWith("/page.tsx"))
       .map((file) => {
-        const segments = file.split("/").slice(0, -1).filter((part) => !part.startsWith("("));
+        const segments = file
+          .split("/")
+          .slice(0, -1)
+          .filter((part) => !part.startsWith("("));
         return "/" + segments.map((part) => part.replace(/^\[(\w+)\]$/, "$$$1")).join("/");
       });
     // Use the router's own destination map. Importing the app tree would eagerly
@@ -45,7 +48,8 @@ describe("Application route contracts", () => {
   });
 
   it("opens a booking on the calendar and carries the first nonempty-valued keys", () => {
-    const searchStr = "?newBooking=false&resource=001&resource=002&tag=Sports%20%26%20Play&blank=&blank=2";
+    const searchStr =
+      "?newBooking=false&resource=001&resource=002&tag=Sports%20%26%20Play&blank=&blank=2";
     const redirect = redirectOptions(() => booking({ location: { searchStr } }));
     expect(redirect).toMatchObject({ to: "/venue/calendar", replace: true });
     expect(redirect.search).toEqual({ newBooking: "true", resource: "001", tag: "Sports & Play" });

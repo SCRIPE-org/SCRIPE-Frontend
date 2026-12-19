@@ -7,11 +7,7 @@ export const metadata: Metadata = {
   description: "Operational reservation detail.",
 };
 
-export default function BookingDetailPage({
-  params,
-}: {
-  params: { reservationId: string };
-}) {
+export default function BookingDetailPage({ params }: { params: { reservationId: string } }) {
   const { reservationId } = params;
   return (
     <ModuleErrorBoundary moduleName="booking360.eyebrow">

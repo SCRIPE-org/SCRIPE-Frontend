@@ -50,11 +50,7 @@ const SAVE_ENDPOINT = TENANTS_ENDPOINTS.TENANTS.ADMIN_PREFERENCES;
  * and refusing stringified `"undefined"` / `"null"` URLs.
  */
 function resolveAdminSettingsSaveUrl(): string | null {
-  const candidates = [
-    process.env.VITE_IDENTITY_API_URL,
-    process.env.VITE_API_URL,
-    "/api",
-  ];
+  const candidates = [process.env.VITE_IDENTITY_API_URL, process.env.VITE_API_URL, "/api"];
   const rawBase = candidates
     .map((candidate) => candidate?.trim() ?? "")
     .find((candidate) => {

@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/recycle-bin")({
   component: Page,
-  head: () => routeHead({
-    title: "Recycle Bin",
-    description: "View and restore recently soft-deleted items",
-  }),
+  head: () =>
+    routeHead({
+      title: "Recycle Bin",
+      description: "View and restore recently soft-deleted items",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

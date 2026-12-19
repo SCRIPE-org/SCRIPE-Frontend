@@ -8,11 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/security")({
   component: Page,
-  head: () => routeHead({
-    title: "Security",
-    description:
-      "Monitor authentication posture, active access, and security activity across the SCRIPE platform.",
-  }),
+  head: () =>
+    routeHead({
+      title: "Security",
+      description:
+        "Monitor authentication posture, active access, and security activity across the SCRIPE platform.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

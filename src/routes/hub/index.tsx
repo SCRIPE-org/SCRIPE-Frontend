@@ -7,10 +7,11 @@ import PageError from "@/app/(hub)/error";
 
 export const Route = createFileRoute("/hub/")({
   component: Page,
-  head: () => routeHead({
-    title: "Workspace Hub",
-    description: "Select your workspace to continue",
-  }),
+  head: () =>
+    routeHead({
+      title: "Workspace Hub",
+      description: "Select your workspace to continue",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
 });

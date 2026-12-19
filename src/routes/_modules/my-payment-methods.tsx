@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/my-payment-methods")({
   component: Page,
-  head: () => routeHead({
-    title: "My Payment Methods",
-    description: "Configure and manage your tenant's payment gateway integrations",
-  }),
+  head: () =>
+    routeHead({
+      title: "My Payment Methods",
+      description: "Configure and manage your tenant's payment gateway integrations",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

@@ -5,8 +5,14 @@ import Loading from "@/app/(auth)/loading";
 import PageError from "@/app/(auth)/error";
 
 export const Route = createFileRoute("/_auth/sileo-playground")({
-  component: () => <Layout><Outlet /></Layout>,
-  beforeLoad: () => { if (import.meta.env.PROD) throw notFound(); },
+  component: () => (
+    <Layout>
+      <Outlet />
+    </Layout>
+  ),
+  beforeLoad: () => {
+    if (import.meta.env.PROD) throw notFound();
+  },
   pendingComponent: Loading,
   errorComponent: PageError,
 });

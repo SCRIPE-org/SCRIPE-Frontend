@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/customization/themes")({
   component: Page,
-  head: () => routeHead({
-    title: "Theme Management",
-    description: "Manage, create, and organize login page themes for the marketplace",
-  }),
+  head: () =>
+    routeHead({
+      title: "Theme Management",
+      description: "Manage, create, and organize login page themes for the marketplace",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

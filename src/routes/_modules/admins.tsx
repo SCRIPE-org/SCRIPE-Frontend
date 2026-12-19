@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/admins")({
   component: Page,
-  head: () => routeHead({
-    title: "Admins",
-    description: "Manage system administrators and their access levels",
-  }),
+  head: () =>
+    routeHead({
+      title: "Admins",
+      description: "Manage system administrators and their access levels",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

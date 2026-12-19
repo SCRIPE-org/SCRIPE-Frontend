@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/integrations/webhooks/$id")({
   component: () => <Page params={Route.useParams()} />,
-  head: () => routeHead({
-    title: "Webhook Details",
-    description: "View webhook subscription details and delivery history",
-  }),
+  head: () =>
+    routeHead({
+      title: "Webhook Details",
+      description: "View webhook subscription details and delivery history",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

@@ -8,10 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/crm/leads/$id")({
   component: () => <Page params={Route.useParams()} />,
-  head: () => routeHead({
-    title: "Lead 360 Qualification Workspace | SCRIPE CRM",
-    description: "Commercial lead qualification, party verification linkage, and deal conversion.",
-  }),
+  head: () =>
+    routeHead({
+      title: "Lead 360 Qualification Workspace | SCRIPE CRM",
+      description:
+        "Commercial lead qualification, party verification linkage, and deal conversion.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

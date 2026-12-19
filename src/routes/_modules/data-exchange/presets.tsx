@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/data-exchange/presets")({
   component: Page,
-  head: () => routeHead({
-    title: "SCRIPE Saved Mapping Presets",
-    description: "Persisted column mapping templates for repeatable automated data intake",
-  }),
+  head: () =>
+    routeHead({
+      title: "SCRIPE Saved Mapping Presets",
+      description: "Persisted column mapping templates for repeatable automated data intake",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

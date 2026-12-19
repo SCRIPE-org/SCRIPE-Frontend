@@ -21,10 +21,7 @@ function isAllowedAuthenticatedUrl(safeUrl: string): boolean {
     if (typeof window !== "undefined" && window.location?.origin) {
       allowedOrigins.add(window.location.origin);
     }
-    const configuredUrls = [
-      process.env.VITE_COMPLIANCE_API_URL,
-      process.env.VITE_API_URL,
-    ];
+    const configuredUrls = [process.env.VITE_COMPLIANCE_API_URL, process.env.VITE_API_URL];
     for (const candidate of configuredUrls) {
       if (candidate && /^https?:\/\//i.test(candidate.trim())) {
         try {

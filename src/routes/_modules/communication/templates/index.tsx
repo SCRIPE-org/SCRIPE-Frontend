@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/communication/templates/")({
   component: Page,
-  head: () => routeHead({
-    title: "Message Templates",
-    description: "Manage email, SMS, and push notification templates",
-  }),
+  head: () =>
+    routeHead({
+      title: "Message Templates",
+      description: "Manage email, SMS, and push notification templates",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

@@ -23,8 +23,7 @@ import { getDevAdminPassword } from "./helpers/auth-credentials";
  *   Preferences FIFO 0x HTTP 409 conflicts, Emergency Lockdown token revocation.
  */
 
-const API_URL =
-  process.env.E2E_API_URL || process.env.VITE_API_URL || "http://localhost:5035";
+const API_URL = process.env.E2E_API_URL || process.env.VITE_API_URL || "http://localhost:5035";
 const SCREENSHOT_DIR = path.resolve(
   process.cwd(),
   "e2e-evidence",

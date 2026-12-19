@@ -7,10 +7,11 @@ import PageError from "@/app/(auth)/error";
 
 export const Route = createFileRoute("/_auth/authorize")({
   component: Page,
-  head: () => routeHead({
-    title: "Authorize Application | SCRIPE",
-    description: "Approve application access to your SCRIPE account",
-  }),
+  head: () =>
+    routeHead({
+      title: "Authorize Application | SCRIPE",
+      description: "Approve application access to your SCRIPE account",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
 });

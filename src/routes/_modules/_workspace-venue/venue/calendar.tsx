@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/_workspace-venue/venue/calendar")({
   component: Page,
-  head: () => routeHead({
-    title: "Venue Operations Calendar",
-    description: "Review resource occupancy and booking state across a venue day.",
-  }),
+  head: () =>
+    routeHead({
+      title: "Venue Operations Calendar",
+      description: "Review resource occupancy and booking state across a venue day.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

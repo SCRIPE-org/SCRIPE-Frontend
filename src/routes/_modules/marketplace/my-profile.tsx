@@ -7,11 +7,16 @@ import PageError from "@/app/(modules)/error";
 import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/marketplace/my-profile")({
-  component: () => <Layout><Outlet /></Layout>,
-  head: () => routeHead({
-    title: "My Profile | Marketplace",
-    description: "Manage your developer profile and organization details.",
-  }),
+  component: () => (
+    <Layout>
+      <Outlet />
+    </Layout>
+  ),
+  head: () =>
+    routeHead({
+      title: "My Profile | Marketplace",
+      description: "Manage your developer profile and organization details.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

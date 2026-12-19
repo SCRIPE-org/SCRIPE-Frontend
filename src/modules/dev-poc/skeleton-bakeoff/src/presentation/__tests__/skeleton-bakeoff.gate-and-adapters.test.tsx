@@ -10,7 +10,6 @@ import { Route } from "@/routes/skeleton-poc";
 import { isNotFound } from "@tanstack/react-router";
 
 vi.mock("@core/routing/navigation", () => ({
-
   useRouter: () => ({
     push: vi.fn(),
     replace: vi.fn(),
@@ -48,14 +47,22 @@ describe("Skeleton Bakeoff Prod-404 Gate & Adapter Primitives", () => {
     vi.stubEnv("PROD", true);
     const guard = Route.options.beforeLoad as () => void;
     let caught: unknown;
-    try { guard(); } catch (error) { caught = error; }
+    try {
+      guard();
+    } catch (error) {
+      caught = error;
+    }
     expect(isNotFound(caught)).toBe(true);
   });
 
   it("allows the development page and forwards its query options", () => {
     expect(proxy(new Request("http://localhost/skeleton-poc"), true).status).toBe(200);
     const page = SkeletonPocPage();
-    expect(page.props.initial).toMatchObject({ density: "compact", reducedMotion: true, contender: "b" });
+    expect(page.props.initial).toMatchObject({
+      density: "compact",
+      reducedMotion: true,
+      contender: "b",
+    });
     render(<SkeletonPocLayout>{page}</SkeletonPocLayout>);
     expect(screen.getByTestId("dynamic-bakeoff-view")).toBeInTheDocument();
   });

@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/entitlements/commission-invoices")({
   component: Page,
-  head: () => routeHead({
-    title: "Commission Invoices",
-    description: "View your commission invoices charged by the platform.",
-  }),
+  head: () =>
+    routeHead({
+      title: "Commission Invoices",
+      description: "View your commission invoices charged by the platform.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

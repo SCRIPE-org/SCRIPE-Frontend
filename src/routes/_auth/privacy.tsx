@@ -8,10 +8,11 @@ import PageError from "@/app/(auth)/error";
 
 export const Route = createFileRoute("/_auth/privacy")({
   component: Page,
-  head: () => routeHead({
-    title: `Privacy Policy — ${BRAND.name}`,
-    description: `Read the Privacy Policy for ${BRAND.name} platform.`,
-  }),
+  head: () =>
+    routeHead({
+      title: `Privacy Policy — ${BRAND.name}`,
+      description: `Read the Privacy Policy for ${BRAND.name} platform.`,
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
 });

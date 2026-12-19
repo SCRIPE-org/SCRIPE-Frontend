@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/customization/branding")({
   component: Page,
-  head: () => routeHead({
-    title: "Branding Settings",
-    description: "Configure tenant branding, logos, colors, and display settings",
-  }),
+  head: () =>
+    routeHead({
+      title: "Branding Settings",
+      description: "Configure tenant branding, logos, colors, and display settings",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

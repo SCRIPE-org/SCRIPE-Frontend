@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/marketplace/$id")({
   component: () => <Page params={Route.useParams()} />,
-  head: () => routeHead({
-    title: "App Detail | Marketplace",
-    description: "View details, screenshots, pricing, and reviews for a marketplace app listing.",
-  }),
+  head: () =>
+    routeHead({
+      title: "App Detail | Marketplace",
+      description: "View details, screenshots, pricing, and reviews for a marketplace app listing.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

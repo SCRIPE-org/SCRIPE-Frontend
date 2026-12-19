@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/party-kernel/contact-points")({
   component: Page,
-  head: () => routeHead({
-    title: "Contact Points",
-    description: "Manage Contact Points",
-  }),
+  head: () =>
+    routeHead({
+      title: "Contact Points",
+      description: "Manage Contact Points",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

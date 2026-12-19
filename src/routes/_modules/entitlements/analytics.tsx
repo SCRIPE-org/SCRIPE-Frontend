@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/entitlements/analytics")({
   component: Page,
-  head: () => routeHead({
-    title: "Revenue Analytics",
-    description: "Monitor MRR, retention, LTV, forecasts, and tenant health scores",
-  }),
+  head: () =>
+    routeHead({
+      title: "Revenue Analytics",
+      description: "Monitor MRR, retention, LTV, forecasts, and tenant health scores",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

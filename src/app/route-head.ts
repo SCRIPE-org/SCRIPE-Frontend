@@ -10,10 +10,15 @@ export function routeHead(page: {
       { title: `${page.title} | SCRIPE` },
       ...(page.description ? [{ name: "description", content: page.description }] : []),
       ...(robots
-        ? [{
-            name: "robots",
-            content: [robots.index ? "index" : "noindex", robots.follow ? "follow" : "nofollow"].join(", "),
-          }]
+        ? [
+            {
+              name: "robots",
+              content: [
+                robots.index ? "index" : "noindex",
+                robots.follow ? "follow" : "nofollow",
+              ].join(", "),
+            },
+          ]
         : []),
     ],
   };

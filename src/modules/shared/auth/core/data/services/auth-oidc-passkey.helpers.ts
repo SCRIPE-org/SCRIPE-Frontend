@@ -53,9 +53,7 @@ const allowedOidcParams = new Set<string>(ALLOWED_OIDC_PARAMS);
 /** Resolves the origin of the identity/backend OIDC server for form posts and top-level redirects. */
 export function resolveOidcBackendOrigin(): string {
   const backendUrl =
-    process.env.VITE_IDENTITY_API_URL ||
-    process.env.VITE_API_URL ||
-    "http://localhost:5035/api";
+    process.env.VITE_IDENTITY_API_URL || process.env.VITE_API_URL || "http://localhost:5035/api";
   try {
     return new URL(backendUrl).origin;
   } catch {

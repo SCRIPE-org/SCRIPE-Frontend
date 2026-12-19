@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/customization/menus/customize")({
   component: Page,
-  head: () => routeHead({
-    title: "Customize Menus",
-    description: "Drag-and-drop menu customization with role-based visibility",
-  }),
+  head: () =>
+    routeHead({
+      title: "Customize Menus",
+      description: "Drag-and-drop menu customization with role-based visibility",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

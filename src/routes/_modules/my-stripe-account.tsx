@@ -8,11 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/my-stripe-account")({
   component: Page,
-  head: () => routeHead({
-    title: "My Payment Account",
-    description:
-      "Manage your payment gateway account — set up payouts, view status, and access your dashboard.",
-  }),
+  head: () =>
+    routeHead({
+      title: "My Payment Account",
+      description:
+        "Manage your payment gateway account — set up payouts, view status, and access your dashboard.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

@@ -116,7 +116,8 @@ function languageStorage(): Storage | undefined {
   }
 }
 const browserStorage = languageStorage();
-let cachedLanguage = browserStorage?.getItem(STORAGE_KEYS.LANGUAGE) ||
+let cachedLanguage =
+  browserStorage?.getItem(STORAGE_KEYS.LANGUAGE) ||
   (typeof document !== "undefined" && document.documentElement.lang === "ar" ? "ar" : "en");
 if (browserStorage) {
   window.addEventListener("storage", (e) => {

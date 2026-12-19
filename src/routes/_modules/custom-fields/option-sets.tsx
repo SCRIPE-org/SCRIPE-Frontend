@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/custom-fields/option-sets")({
   component: Page,
-  head: () => routeHead({
-    title: "Option Sets",
-    description: "Manage shared, versioned option sets for select and multi-select custom fields",
-  }),
+  head: () =>
+    routeHead({
+      title: "Option Sets",
+      description: "Manage shared, versioned option sets for select and multi-select custom fields",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

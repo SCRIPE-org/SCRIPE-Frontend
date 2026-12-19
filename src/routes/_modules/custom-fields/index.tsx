@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/custom-fields/")({
   component: Page,
-  head: () => routeHead({
-    title: "Custom Fields",
-    description: "Manage custom field definitions",
-  }),
+  head: () =>
+    routeHead({
+      title: "Custom Fields",
+      description: "Manage custom field definitions",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

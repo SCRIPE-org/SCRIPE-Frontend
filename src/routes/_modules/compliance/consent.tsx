@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/compliance/consent")({
   component: Page,
-  head: () => routeHead({
-    title: "Consent Management",
-    description: "Manage data subject consent — grant, withdraw, and audit consent purposes",
-  }),
+  head: () =>
+    routeHead({
+      title: "Consent Management",
+      description: "Manage data subject consent — grant, withdraw, and audit consent purposes",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

@@ -8,11 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/academy/reports")({
   component: Page,
-  head: () => routeHead({
-    title: "Academy Dashboards & Reports",
-    description:
-      "Operational analytics, unique athlete metrics, training group fill rate, and governed exports.",
-  }),
+  head: () =>
+    routeHead({
+      title: "Academy Dashboards & Reports",
+      description:
+        "Operational analytics, unique athlete metrics, training group fill rate, and governed exports.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

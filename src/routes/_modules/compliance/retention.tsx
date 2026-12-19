@@ -8,11 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/compliance/retention")({
   component: Page,
-  head: () => routeHead({
-    title: "Retention Policies",
-    description:
-      "Manage data retention policies — configure retention periods, expiry actions, and scheduled execution",
-  }),
+  head: () =>
+    routeHead({
+      title: "Retention Policies",
+      description:
+        "Manage data retention policies — configure retention periods, expiry actions, and scheduled execution",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

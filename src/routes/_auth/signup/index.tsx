@@ -7,11 +7,12 @@ import PageError from "@/app/(auth)/error";
 
 export const Route = createFileRoute("/_auth/signup/")({
   component: Page,
-  head: () => routeHead({
-    title: "Create a Workspace — Scripe",
-    description:
-      "Sign up for Scripe and create your team workspace in under 2 minutes. Start free, or try any paid plan with a free trial.",
-  }),
+  head: () =>
+    routeHead({
+      title: "Create a Workspace — Scripe",
+      description:
+        "Sign up for Scripe and create your team workspace in under 2 minutes. Start free, or try any paid plan with a free trial.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
 });

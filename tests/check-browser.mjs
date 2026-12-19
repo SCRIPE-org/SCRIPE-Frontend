@@ -127,10 +127,11 @@ async function verifyDocument(page, response, language) {
   );
   const direction = language === "ar" ? "rtl" : "ltr";
   const html = await response.text();
-  assert(
-    html.includes('lang="' + language + '" dir="' + direction + '"'),
-    "Wrong first-paint locale",
-  );
+  // Check the server's opening tag independently of hydration and line wrapping.
+  const opening = html.match(/<html\b[^>]*>/i)?.[0];
+  assert(opening, "Missing HTML opening tag");
+  assert.equal(opening.match(/\slang="([^"]*)"/i)?.[1], language);
+  assert.equal(opening.match(/\sdir="([^"]*)"/i)?.[1], direction);
   assert.equal(await page.locator("html").getAttribute("lang"), language);
   assert.equal(await page.locator("html").getAttribute("dir"), direction);
   return nonce;
@@ -172,9 +173,12 @@ try {
   if (host) {
     await checkHostHeaders();
     for (const path of ["/docs", "/commercial/why-scripe-overview?lang=ar"]) {
-      const response = await fetch(base + path, {redirect: "manual"});
+      const response = await fetch(base + path, { redirect: "manual" });
       assert.equal(response.status, 307);
-      assert.equal(response.headers.get("location"), new URL(path, process.env.VITE_DOCS_URL || "https://docs.scripe.org").href);
+      assert.equal(
+        response.headers.get("location"),
+        new URL(path, process.env.VITE_DOCS_URL || "https://docs.scripe.org").href,
+      );
     }
   }
   browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH });
@@ -231,7 +235,10 @@ try {
   throw error;
 } finally {
   console.log(Object.keys(results.requests).length, results.journeys, results.failures);
-  writeFileSync("test-results/migration/" + prefix + "browser.json", JSON.stringify(results, null, 2) + "\n");
+  writeFileSync(
+    "test-results/migration/" + prefix + "browser.json",
+    JSON.stringify(results, null, 2) + "\n",
+  );
   await browser?.close();
   if (server.exitCode === null) {
     const stopped = once(server, "exit");

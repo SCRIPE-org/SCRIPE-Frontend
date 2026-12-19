@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/_workspace-venue/venue/attention")({
   component: Page,
-  head: () => routeHead({
-    title: "Venue Attention Center",
-    description: "Truthful operational signals for Venue resources.",
-  }),
+  head: () =>
+    routeHead({
+      title: "Venue Attention Center",
+      description: "Truthful operational signals for Venue resources.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

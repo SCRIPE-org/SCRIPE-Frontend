@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/communication/message-composer")({
   component: Page,
-  head: () => routeHead({
-    title: "Email Composer",
-    description: "Compose and send emails to administrators and users",
-  }),
+  head: () =>
+    routeHead({
+      title: "Email Composer",
+      description: "Compose and send emails to administrators and users",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

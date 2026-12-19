@@ -8,11 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/entitlements/editions/create")({
   component: Page,
-  head: () => routeHead({
-    title: "Create Edition",
-    description:
-      "Create a new subscription edition with billing cycles, pricing, and feature configuration",
-  }),
+  head: () =>
+    routeHead({
+      title: "Create Edition",
+      description:
+        "Create a new subscription edition with billing cycles, pricing, and feature configuration",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

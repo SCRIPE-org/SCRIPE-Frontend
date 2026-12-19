@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/hrms/staff-availabilities")({
   component: Page,
-  head: () => routeHead({
-    title: "Staff Availabilities",
-    description: "Manage Staff Availabilities",
-  }),
+  head: () =>
+    routeHead({
+      title: "Staff Availabilities",
+      description: "Manage Staff Availabilities",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

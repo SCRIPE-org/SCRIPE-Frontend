@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/audit")({
   component: Page,
-  head: () => routeHead({
-    title: "Audit Log",
-    description: "View and search the complete audit trail of all system events",
-  }),
+  head: () =>
+    routeHead({
+      title: "Audit Log",
+      description: "View and search the complete audit trail of all system events",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

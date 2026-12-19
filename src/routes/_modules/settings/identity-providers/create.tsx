@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/settings/identity-providers/create")({
   component: Page,
-  head: () => routeHead({
-    title: "Create Identity Provider",
-    description: "Configure a new external identity provider for SSO",
-  }),
+  head: () =>
+    routeHead({
+      title: "Create Identity Provider",
+      description: "Configure a new external identity provider for SSO",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

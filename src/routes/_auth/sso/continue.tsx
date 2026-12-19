@@ -7,10 +7,11 @@ import PageError from "@/app/(auth)/error";
 
 export const Route = createFileRoute("/_auth/sso/continue")({
   component: Page,
-  head: () => routeHead({
-    title: "Continue Sign-In | SCRIPE",
-    description: "Completing central SSO sign-in continuation",
-  }),
+  head: () =>
+    routeHead({
+      title: "Continue Sign-In | SCRIPE",
+      description: "Completing central SSO sign-in continuation",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
 });

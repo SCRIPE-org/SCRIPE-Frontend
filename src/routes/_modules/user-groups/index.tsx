@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/user-groups/")({
   component: Page,
-  head: () => routeHead({
-    title: "User Groups",
-    description: "Manage user groups for batch role and restriction assignment",
-  }),
+  head: () =>
+    routeHead({
+      title: "User Groups",
+      description: "Manage user groups for batch role and restriction assignment",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

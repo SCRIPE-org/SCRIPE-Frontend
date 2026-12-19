@@ -94,7 +94,9 @@ export function usePathname(): string {
 }
 
 function rejectSearchMutation(): never {
-  throw new TypeError("Route search parameters are read-only. Create a URLSearchParams copy first.");
+  throw new TypeError(
+    "Route search parameters are read-only. Create a URLSearchParams copy first.",
+  );
 }
 
 export class ReadonlyURLSearchParams extends URLSearchParams {

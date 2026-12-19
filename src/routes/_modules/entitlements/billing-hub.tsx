@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/entitlements/billing-hub")({
   component: Page,
-  head: () => routeHead({
-    title: "Billing & Plans Hub",
-    description: "Manage revenue dashboard, subscriptions, stripe connect, plans, and gateways.",
-  }),
+  head: () =>
+    routeHead({
+      title: "Billing & Plans Hub",
+      description: "Manage revenue dashboard, subscriptions, stripe connect, plans, and gateways.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

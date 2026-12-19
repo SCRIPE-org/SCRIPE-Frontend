@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/plugins/$installationId/")({
   component: () => <Page params={Route.useParams()} />,
-  head: () => routeHead({
-    title: "Plugin Detail",
-    description: "View details and embedded UI for an installed plugin",
-  }),
+  head: () =>
+    routeHead({
+      title: "Plugin Detail",
+      description: "View details and embedded UI for an installed plugin",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/communication/templates/$id/edit")({
   component: () => <Page params={Route.useParams()} />,
-  head: () => routeHead({
-    title: "Edit Template",
-    description: "Edit message template details",
-  }),
+  head: () =>
+    routeHead({
+      title: "Edit Template",
+      description: "Edit message template details",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

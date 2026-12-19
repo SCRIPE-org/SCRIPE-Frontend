@@ -8,10 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/platform-health")({
   component: Page,
-  head: () => routeHead({
-    title: "Platform Health & Observability",
-    description: "Real-time CLR runtime telemetry, infrastructure latencies, and registered modules",
-  }),
+  head: () =>
+    routeHead({
+      title: "Platform Health & Observability",
+      description:
+        "Real-time CLR runtime telemetry, infrastructure latencies, and registered modules",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

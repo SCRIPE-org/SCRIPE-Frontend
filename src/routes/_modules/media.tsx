@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/media")({
   component: Page,
-  head: () => routeHead({
-    title: "Media Library",
-    description: "Browse and manage media assets and folders",
-  }),
+  head: () =>
+    routeHead({
+      title: "Media Library",
+      description: "Browse and manage media assets and folders",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/settings/oauth-apps/")({
   component: Page,
-  head: () => routeHead({
-    title: "OAuth Applications",
-    description: "Manage third-party applications that authenticate via SCRIPE (OIDC Server)",
-  }),
+  head: () =>
+    routeHead({
+      title: "OAuth Applications",
+      description: "Manage third-party applications that authenticate via SCRIPE (OIDC Server)",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

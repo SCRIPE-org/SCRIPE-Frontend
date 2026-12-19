@@ -7,7 +7,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   const nonce = document.getElementById("scripe-pre-paint")?.nonce;
   return (
     <>
-      <AppProvider initialLanguage={language} nonce={nonce}>{children}</AppProvider>
+      <AppProvider initialLanguage={language} nonce={nonce}>
+        {children}
+      </AppProvider>
       <TelemetryGate />
     </>
   );

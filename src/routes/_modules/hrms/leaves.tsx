@@ -8,11 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/hrms/leaves")({
   component: Page,
-  head: () => routeHead({
-    title: "Leaves & Holidays | SCRIPE HRMS",
-    description:
-      "Annual leave balances, statutory entitlements, leave categories, and public holidays",
-  }),
+  head: () =>
+    routeHead({
+      title: "Leaves & Holidays | SCRIPE HRMS",
+      description:
+        "Annual leave balances, statutory entitlements, leave categories, and public holidays",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

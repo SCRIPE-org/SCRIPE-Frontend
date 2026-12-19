@@ -8,11 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/data-exchange/jobs")({
   component: Page,
-  head: () => routeHead({
-    title: "SCRIPE Data Transfer Jobs & Executions",
-    description:
-      "Real-time monitoring and artifact management for background data transfer executions",
-  }),
+  head: () =>
+    routeHead({
+      title: "SCRIPE Data Transfer Jobs & Executions",
+      description:
+        "Real-time monitoring and artifact management for background data transfer executions",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

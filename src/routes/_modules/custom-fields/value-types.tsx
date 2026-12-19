@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/custom-fields/value-types")({
   component: Page,
-  head: () => routeHead({
-    title: "Value Types",
-    description: "Browse the value types available for custom fields",
-  }),
+  head: () =>
+    routeHead({
+      title: "Value Types",
+      description: "Browse the value types available for custom fields",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

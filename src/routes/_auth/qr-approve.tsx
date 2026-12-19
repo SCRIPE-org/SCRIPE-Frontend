@@ -7,11 +7,12 @@ import PageError from "@/app/(auth)/error";
 
 export const Route = createFileRoute("/_auth/qr-approve")({
   component: Page,
-  head: () => routeHead({
-    title: "Approve Sign-in — SCRIPE",
-    description: "Approve or reject a QR code sign-in request on your account.",
-    robots: { index: false, follow: false },
-  }),
+  head: () =>
+    routeHead({
+      title: "Approve Sign-in — SCRIPE",
+      description: "Approve or reject a QR code sign-in request on your account.",
+      robots: { index: false, follow: false },
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
 });

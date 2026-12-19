@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/entitlements/features")({
   component: Page,
-  head: () => routeHead({
-    title: "Features",
-    description: "Manage the feature catalog for edition-based feature gating",
-  }),
+  head: () =>
+    routeHead({
+      title: "Features",
+      description: "Manage the feature catalog for edition-based feature gating",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

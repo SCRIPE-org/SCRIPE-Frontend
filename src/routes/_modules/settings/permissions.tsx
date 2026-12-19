@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/settings/permissions")({
   component: Page,
-  head: () => routeHead({
-    title: "Permissions",
-    description: "View and manage system-wide permission definitions",
-  }),
+  head: () =>
+    routeHead({
+      title: "Permissions",
+      description: "View and manage system-wide permission definitions",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

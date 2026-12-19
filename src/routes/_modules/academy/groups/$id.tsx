@@ -8,11 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/academy/groups/$id")({
   component: () => <Page params={Route.useParams()} />,
-  head: () => routeHead({
-    title: "Academy Training Group Details & Rosters",
-    description:
-      "Operational squad cohort management, coach assignments, and governed group transfers.",
-  }),
+  head: () =>
+    routeHead({
+      title: "Academy Training Group Details & Rosters",
+      description:
+        "Operational squad cohort management, coach assignments, and governed group transfers.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

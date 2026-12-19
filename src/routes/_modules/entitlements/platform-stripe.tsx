@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/entitlements/platform-stripe")({
   component: Page,
-  head: () => routeHead({
-    title: "Platform Stripe",
-    description: "View your platform Stripe account details, balances, transactions, and payouts",
-  }),
+  head: () =>
+    routeHead({
+      title: "Platform Stripe",
+      description: "View your platform Stripe account details, balances, transactions, and payouts",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

@@ -7,11 +7,16 @@ import PageError from "@/app/(modules)/error";
 import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/marketplace/my-earnings")({
-  component: () => <Layout><Outlet /></Layout>,
-  head: () => routeHead({
-    title: "My Earnings | Marketplace",
-    description: "View your sales, payouts, and financial reports.",
-  }),
+  component: () => (
+    <Layout>
+      <Outlet />
+    </Layout>
+  ),
+  head: () =>
+    routeHead({
+      title: "My Earnings | Marketplace",
+      description: "View your sales, payouts, and financial reports.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

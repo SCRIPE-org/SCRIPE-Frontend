@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/entitlements/commission-ledger")({
   component: Page,
-  head: () => routeHead({
-    title: "Commission Ledger",
-    description: "View platform-wide commissions and manage invoices",
-  }),
+  head: () =>
+    routeHead({
+      title: "Commission Ledger",
+      description: "View platform-wide commissions and manage invoices",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

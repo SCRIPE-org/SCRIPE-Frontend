@@ -8,11 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/_workspace-venue/venue/")({
   component: Page,
-  head: () => routeHead({
-    title: "Venue Command Center",
-    description:
-      "Operational overview, KPI health metrics, and fast navigation for venue management.",
-  }),
+  head: () =>
+    routeHead({
+      title: "Venue Command Center",
+      description:
+        "Operational overview, KPI health metrics, and fast navigation for venue management.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

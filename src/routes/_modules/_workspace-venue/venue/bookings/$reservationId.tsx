@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/_workspace-venue/venue/bookings/$reservationId")({
   component: () => <Page params={Route.useParams()} />,
-  head: () => routeHead({
-    title: "Venue Booking",
-    description: "Operational reservation detail.",
-  }),
+  head: () =>
+    routeHead({
+      title: "Venue Booking",
+      description: "Operational reservation detail.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

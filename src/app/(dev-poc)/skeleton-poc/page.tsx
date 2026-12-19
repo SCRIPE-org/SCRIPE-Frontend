@@ -48,7 +48,11 @@ export default function SkeletonPocPage() {
       "confirmed_empty",
       "error",
     ]),
-    density: pickParam<BakeoffDensity>(params.get("density") ?? undefined, ["compact", "standard", "comfortable"]),
+    density: pickParam<BakeoffDensity>(params.get("density") ?? undefined, [
+      "compact",
+      "standard",
+      "comfortable",
+    ]),
     reducedMotion: params.get("motion") === "reduce",
   };
 

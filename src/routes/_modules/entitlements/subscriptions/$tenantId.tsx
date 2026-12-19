@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/entitlements/subscriptions/$tenantId")({
   component: () => <Page params={Route.useParams()} />,
-  head: () => routeHead({
-    title: "Subscriptions",
-    description: "Manage tenant edition subscriptions",
-  }),
+  head: () =>
+    routeHead({
+      title: "Subscriptions",
+      description: "Manage tenant edition subscriptions",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

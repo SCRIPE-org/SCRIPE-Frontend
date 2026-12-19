@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/entitlements/editions/compare")({
   component: Page,
-  head: () => routeHead({
-    title: "Compare Editions",
-    description: "Side-by-side comparison of platform editions and their feature allocations",
-  }),
+  head: () =>
+    routeHead({
+      title: "Compare Editions",
+      description: "Side-by-side comparison of platform editions and their feature allocations",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

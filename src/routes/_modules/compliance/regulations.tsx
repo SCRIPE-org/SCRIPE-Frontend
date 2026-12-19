@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/compliance/regulations")({
   component: Page,
-  head: () => routeHead({
-    title: "Regulations & Frameworks",
-    description: "Manage compliance regulations and control frameworks",
-  }),
+  head: () =>
+    routeHead({
+      title: "Regulations & Frameworks",
+      description: "Manage compliance regulations and control frameworks",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

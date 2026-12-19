@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/custom-fields/entity-types")({
   component: Page,
-  head: () => routeHead({
-    title: "Entity Types",
-    description: "Browse the entity types custom fields can be defined against",
-  }),
+  head: () =>
+    routeHead({
+      title: "Entity Types",
+      description: "Browse the entity types custom fields can be defined against",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

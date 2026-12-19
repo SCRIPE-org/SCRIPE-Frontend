@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/overview")({
   component: Page,
-  head: () => routeHead({
-    title: "Overview",
-    description: "System overview with quick stats, navigation, and recent activity",
-  }),
+  head: () =>
+    routeHead({
+      title: "Overview",
+      description: "System overview with quick stats, navigation, and recent activity",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

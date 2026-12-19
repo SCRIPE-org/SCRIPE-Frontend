@@ -8,11 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/analytics/events")({
   component: Page,
-  head: () => routeHead({
-    title: "Analytics Event Stream",
-    description:
-      "Read-only view of the metric-event stream recorded by the SCRIPE Analytics Event Foundation",
-  }),
+  head: () =>
+    routeHead({
+      title: "Analytics Event Stream",
+      description:
+        "Read-only view of the metric-event stream recorded by the SCRIPE Analytics Event Foundation",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

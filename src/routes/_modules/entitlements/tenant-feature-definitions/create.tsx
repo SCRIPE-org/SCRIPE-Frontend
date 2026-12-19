@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/entitlements/tenant-feature-definitions/create")({
   component: Page,
-  head: () => routeHead({
-    title: "Create Feature Definition",
-    description: "Create a new feature definition for use in tenant edition plans",
-  }),
+  head: () =>
+    routeHead({
+      title: "Create Feature Definition",
+      description: "Create a new feature definition for use in tenant edition plans",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

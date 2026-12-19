@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/entitlements/onboarding/rules")({
   component: Page,
-  head: () => routeHead({
-    title: "Recommendation Rules",
-    description: "Configure the scoring rules that drive plan recommendations during signup",
-  }),
+  head: () =>
+    routeHead({
+      title: "Recommendation Rules",
+      description: "Configure the scoring rules that drive plan recommendations during signup",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

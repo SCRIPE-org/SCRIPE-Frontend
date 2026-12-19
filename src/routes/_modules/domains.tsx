@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/domains")({
   component: Page,
-  head: () => routeHead({
-    title: "Custom Domains",
-    description: "Configure custom domains, DNS records, and SSL certificates for your workspace",
-  }),
+  head: () =>
+    routeHead({
+      title: "Custom Domains",
+      description: "Configure custom domains, DNS records, and SSL certificates for your workspace",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

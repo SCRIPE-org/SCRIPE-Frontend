@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/entitlements/commissions")({
   component: Page,
-  head: () => routeHead({
-    title: "Commission Dashboard",
-    description: "Platform-wide commission revenue analytics and per-tenant breakdown",
-  }),
+  head: () =>
+    routeHead({
+      title: "Commission Dashboard",
+      description: "Platform-wide commission revenue analytics and per-tenant breakdown",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

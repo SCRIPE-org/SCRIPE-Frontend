@@ -7,10 +7,11 @@ import PageError from "@/app/(hub)/error";
 
 export const Route = createFileRoute("/hub/legacy")({
   component: Page,
-  head: () => routeHead({
-    title: "Workspace Hub (Legacy)",
-    description: "Protected pre-V05.1 legacy workspace hub fallback",
-  }),
+  head: () =>
+    routeHead({
+      title: "Workspace Hub (Legacy)",
+      description: "Protected pre-V05.1 legacy workspace hub fallback",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
 });

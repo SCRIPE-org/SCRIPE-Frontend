@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/hrms/job-grades")({
   component: Page,
-  head: () => routeHead({
-    title: "Job Grades | SCRIPE HRMS",
-    description: "Manage organizational job grades and levels catalog",
-  }),
+  head: () =>
+    routeHead({
+      title: "Job Grades | SCRIPE HRMS",
+      description: "Manage organizational job grades and levels catalog",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

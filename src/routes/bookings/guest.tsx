@@ -5,9 +5,10 @@ import { routeHead } from "@/app/route-head";
 
 export const Route = createFileRoute("/bookings/guest")({
   component: Page,
-  head: () => routeHead({
-    title: "Guest Reservation — SCRIPE",
-    description: "View your reservation details, facility directions, and manage your booking.",
-    robots: { index: false, follow: false },
-  }),
+  head: () =>
+    routeHead({
+      title: "Guest Reservation — SCRIPE",
+      description: "View your reservation details, facility directions, and manage your booking.",
+      robots: { index: false, follow: false },
+    }),
 });

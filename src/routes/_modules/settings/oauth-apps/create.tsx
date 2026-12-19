@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/settings/oauth-apps/create")({
   component: Page,
-  head: () => routeHead({
-    title: "Create OAuth Application",
-    description: "Register a new third-party OAuth application",
-  }),
+  head: () =>
+    routeHead({
+      title: "Create OAuth Application",
+      description: "Register a new third-party OAuth application",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

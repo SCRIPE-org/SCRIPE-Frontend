@@ -8,10 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/custom-fields/security")({
   component: Page,
-  head: () => routeHead({
-    title: "Encryption & Key Management | Custom Fields",
-    description: "Manage tenant encryption keys, multi-version keyring, and field rewrap migrations",
-  }),
+  head: () =>
+    routeHead({
+      title: "Encryption & Key Management | Custom Fields",
+      description:
+        "Manage tenant encryption keys, multi-version keyring, and field rewrap migrations",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

@@ -7,11 +7,12 @@ import PageError from "@/app/(auth)/error";
 
 export const Route = createFileRoute("/_auth/signup/finalize")({
   component: Page,
-  head: () => routeHead({
-    title: "Finishing your signup — Scripe",
-    description: "Confirming your payment and preparing your workspace.",
-    robots: { index: false, follow: false },
-  }),
+  head: () =>
+    routeHead({
+      title: "Finishing your signup — Scripe",
+      description: "Confirming your payment and preparing your workspace.",
+      robots: { index: false, follow: false },
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
 });

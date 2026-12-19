@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/catalog-pricing/quotes")({
   component: Page,
-  head: () => routeHead({
-    title: "Price Quotes | SCRIPE",
-    description: "Calculate, inspect, and override server-authoritative commercial price quotes.",
-  }),
+  head: () =>
+    routeHead({
+      title: "Price Quotes | SCRIPE",
+      description: "Calculate, inspect, and override server-authoritative commercial price quotes.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

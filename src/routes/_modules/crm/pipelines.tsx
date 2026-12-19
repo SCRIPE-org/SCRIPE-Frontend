@@ -8,11 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/crm/pipelines")({
   component: Page,
-  head: () => routeHead({
-    title: "CRM Pipeline & Stage Gates | SCRIPE",
-    description:
-      "Configure commercial pipeline stages, win probabilities, transition gates, and required fields.",
-  }),
+  head: () =>
+    routeHead({
+      title: "CRM Pipeline & Stage Gates | SCRIPE",
+      description:
+        "Configure commercial pipeline stages, win probabilities, transition gates, and required fields.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

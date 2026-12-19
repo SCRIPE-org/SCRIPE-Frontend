@@ -19,8 +19,7 @@ export function IdpMetadataSection() {
   // Compute the absolute paths based on window location (client-side only)
   const apiOrigin =
     typeof window !== "undefined"
-      ? process.env.VITE_API_URL ||
-        `${window.location.protocol}//${window.location.hostname}:5035`
+      ? process.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:5035`
       : "https://api.example.com";
 
   // apiOrigin (from VITE_API_URL) already ends in "/api" — see

@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/organization/teams")({
   component: Page,
-  head: () => routeHead({
-    title: "Teams | Organization",
-    description: "Manage organizational teams, team leads, and member assignments",
-  }),
+  head: () =>
+    routeHead({
+      title: "Teams | Organization",
+      description: "Manage organizational teams, team leads, and member assignments",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

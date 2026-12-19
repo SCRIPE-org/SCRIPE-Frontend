@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/compliance/")({
   component: Page,
-  head: () => routeHead({
-    title: "Compliance",
-    description: "Compliance dashboard — GDPR, CCPA, and data protection overview",
-  }),
+  head: () =>
+    routeHead({
+      title: "Compliance",
+      description: "Compliance dashboard — GDPR, CCPA, and data protection overview",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

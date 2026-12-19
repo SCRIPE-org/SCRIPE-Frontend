@@ -8,11 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/compliance/reports/")({
   component: Page,
-  head: () => routeHead({
-    title: "Compliance Reports",
-    description:
-      "Generate and download compliance reports — GDPR, CCPA, DSR summaries, consent audits, and retention analysis",
-  }),
+  head: () =>
+    routeHead({
+      title: "Compliance Reports",
+      description:
+        "Generate and download compliance reports — GDPR, CCPA, DSR summaries, consent audits, and retention analysis",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

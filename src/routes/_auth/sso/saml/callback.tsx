@@ -7,10 +7,11 @@ import PageError from "@/app/(auth)/error";
 
 export const Route = createFileRoute("/_auth/sso/saml/callback")({
   component: Page,
-  head: () => routeHead({
-    title: "SAML Redirecting | SCRIPE",
-    description: "Processing your SAML Sign-in...",
-  }),
+  head: () =>
+    routeHead({
+      title: "SAML Redirecting | SCRIPE",
+      description: "Processing your SAML Sign-in...",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
 });

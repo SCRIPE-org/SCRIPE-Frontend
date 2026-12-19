@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/party-kernel/")({
   component: Page,
-  head: () => routeHead({
-    title: "Contacts Overview",
-    description: "Operational overview of people, organizations, and contact health",
-  }),
+  head: () =>
+    routeHead({
+      title: "Contacts Overview",
+      description: "Operational overview of people, organizations, and contact health",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

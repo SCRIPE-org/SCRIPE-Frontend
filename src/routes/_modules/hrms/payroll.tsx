@@ -8,10 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/hrms/payroll")({
   component: Page,
-  head: () => routeHead({
-    title: "Payroll Management | SCRIPE HRMS",
-    description: "Payroll periods, draft calculation runs, and employee gross earnings breakdowns",
-  }),
+  head: () =>
+    routeHead({
+      title: "Payroll Management | SCRIPE HRMS",
+      description:
+        "Payroll periods, draft calculation runs, and employee gross earnings breakdowns",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

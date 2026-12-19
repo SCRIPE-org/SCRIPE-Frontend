@@ -8,11 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/crm/accounts/")({
   component: Page,
-  head: () => routeHead({
-    title: "Commercial Accounts 360 | SCRIPE CRM",
-    description:
-      "Enterprise sports operations CRM commercial account directory and 360 stakeholder intelligence.",
-  }),
+  head: () =>
+    routeHead({
+      title: "Commercial Accounts 360 | SCRIPE CRM",
+      description:
+        "Enterprise sports operations CRM commercial account directory and 360 stakeholder intelligence.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

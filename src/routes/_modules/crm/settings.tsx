@@ -8,11 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/crm/settings")({
   component: Page,
-  head: () => routeHead({
-    title: "CRM Settings & Governance | SCRIPE",
-    description:
-      "Server-persisted tenant CRM governance, multi-currency FX rules, custom fields studio, and pipeline roles.",
-  }),
+  head: () =>
+    routeHead({
+      title: "CRM Settings & Governance | SCRIPE",
+      description:
+        "Server-persisted tenant CRM governance, multi-currency FX rules, custom fields studio, and pipeline roles.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

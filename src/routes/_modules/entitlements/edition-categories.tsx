@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/entitlements/edition-categories")({
   component: Page,
-  head: () => routeHead({
-    title: "Edition Categories",
-    description: "Manage edition categories for plan grouping on pricing pages",
-  }),
+  head: () =>
+    routeHead({
+      title: "Edition Categories",
+      description: "Manage edition categories for plan grouping on pricing pages",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

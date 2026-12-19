@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/compliance/dsr/$id")({
   component: () => <Page params={Route.useParams()} />,
-  head: () => routeHead({
-    title: "DSR Details",
-    description: "View and process Data Subject Request details",
-  }),
+  head: () =>
+    routeHead({
+      title: "DSR Details",
+      description: "View and process Data Subject Request details",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

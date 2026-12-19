@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/entitlements/onboarding/questions")({
   component: Page,
-  head: () => routeHead({
-    title: "Onboarding Questions",
-    description: "Manage the signup intelligence engine questions and answer options",
-  }),
+  head: () =>
+    routeHead({
+      title: "Onboarding Questions",
+      description: "Manage the signup intelligence engine questions and answer options",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

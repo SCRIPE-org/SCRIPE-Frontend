@@ -8,11 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/compliance/data-inventory")({
   component: Page,
-  head: () => routeHead({
-    title: "Data Inventory",
-    description:
-      "View data inventory — browse all tracked personal data fields, legal bases, and export/anonymization configurations",
-  }),
+  head: () =>
+    routeHead({
+      title: "Data Inventory",
+      description:
+        "View data inventory — browse all tracked personal data fields, legal bases, and export/anonymization configurations",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

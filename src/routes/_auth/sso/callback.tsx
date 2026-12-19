@@ -7,10 +7,11 @@ import PageError from "@/app/(auth)/error";
 
 export const Route = createFileRoute("/_auth/sso/callback")({
   component: Page,
-  head: () => routeHead({
-    title: "SSO Login | SCRIPE",
-    description: "Processing SSO authentication",
-  }),
+  head: () =>
+    routeHead({
+      title: "SSO Login | SCRIPE",
+      description: "Processing SSO authentication",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
 });

@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/_workspace-venue/venue/customers")({
   component: Page,
-  head: () => routeHead({
-    title: "Customers | Venue",
-    description: "View and manage venue customers, contact details, and bookings.",
-  }),
+  head: () =>
+    routeHead({
+      title: "Customers | Venue",
+      description: "View and manage venue customers, contact details, and bookings.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

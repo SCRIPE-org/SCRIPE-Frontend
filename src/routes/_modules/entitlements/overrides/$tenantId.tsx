@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/entitlements/overrides/$tenantId")({
   component: () => <Page params={Route.useParams()} />,
-  head: () => routeHead({
-    title: "Feature Overrides",
-    description: "Manage per-tenant feature value overrides",
-  }),
+  head: () =>
+    routeHead({
+      title: "Feature Overrides",
+      description: "Manage per-tenant feature value overrides",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

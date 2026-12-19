@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/hrms/shift-templates")({
   component: Page,
-  head: () => routeHead({
-    title: "Shift Templates | SCRIPE HRMS",
-    description: "Manage reusable shift templates for rotas and flexible employee scheduling",
-  }),
+  head: () =>
+    routeHead({
+      title: "Shift Templates | SCRIPE HRMS",
+      description: "Manage reusable shift templates for rotas and flexible employee scheduling",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/tenants/create")({
   component: Page,
-  head: () => routeHead({
-    title: "Create Tenant",
-    description: "Provision a new tenant organization on the SCRIPE platform",
-  }),
+  head: () =>
+    routeHead({
+      title: "Create Tenant",
+      description: "Provision a new tenant organization on the SCRIPE platform",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

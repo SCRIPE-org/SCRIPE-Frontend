@@ -8,10 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/academy/athletes")({
   component: Page,
-  head: () => routeHead({
-    title: "Academy Athletes & Families",
-    description: "Governed child & adult athlete intake, sibling linking, and youth safeguarding.",
-  }),
+  head: () =>
+    routeHead({
+      title: "Academy Athletes & Families",
+      description:
+        "Governed child & adult athlete intake, sibling linking, and youth safeguarding.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

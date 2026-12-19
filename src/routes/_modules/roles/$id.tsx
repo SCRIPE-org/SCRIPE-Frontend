@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/roles/$id")({
   component: () => <Page params={Route.useParams()} />,
-  head: () => routeHead({
-    title: "Role Details",
-    description: "View and manage role permissions and settings",
-  }),
+  head: () =>
+    routeHead({
+      title: "Role Details",
+      description: "View and manage role permissions and settings",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

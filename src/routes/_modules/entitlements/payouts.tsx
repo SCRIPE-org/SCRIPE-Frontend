@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/entitlements/payouts")({
   component: Page,
-  head: () => routeHead({
-    title: "Payouts",
-    description: "View your payout account status, commission history, and lifetime earnings",
-  }),
+  head: () =>
+    routeHead({
+      title: "Payouts",
+      description: "View your payout account status, commission history, and lifetime earnings",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

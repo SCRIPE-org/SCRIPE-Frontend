@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/plugins/catalog")({
   component: Page,
-  head: () => routeHead({
-    title: "Plugin Catalog",
-    description: "Browse and install plugins from the SCRIPE marketplace",
-  }),
+  head: () =>
+    routeHead({
+      title: "Plugin Catalog",
+      description: "Browse and install plugins from the SCRIPE marketplace",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

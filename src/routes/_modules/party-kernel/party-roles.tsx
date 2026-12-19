@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/party-kernel/party-roles")({
   component: Page,
-  head: () => routeHead({
-    title: "Party Roles",
-    description: "Manage Party Roles",
-  }),
+  head: () =>
+    routeHead({
+      title: "Party Roles",
+      description: "Manage Party Roles",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

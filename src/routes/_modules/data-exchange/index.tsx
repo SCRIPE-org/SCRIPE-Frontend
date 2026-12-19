@@ -8,10 +8,12 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/data-exchange/")({
   component: Page,
-  head: () => routeHead({
-    title: "SCRIPE Data Exchange Entities Catalog",
-    description: "Enterprise data exchange entity catalog, template generation, and quota management",
-  }),
+  head: () =>
+    routeHead({
+      title: "SCRIPE Data Exchange Entities Catalog",
+      description:
+        "Enterprise data exchange entity catalog, template generation, and quota management",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

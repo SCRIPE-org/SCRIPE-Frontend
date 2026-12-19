@@ -12,5 +12,7 @@ it.each([
   const request = new Request("http://localhost:3000/hub", {
     headers: { cookie: "scr_hub_mode=" + mode },
   });
-  expect(renderDocument("__SCRIPE_HUB__:__SCRIPE_HUB_KILL_SWITCH__", request, "nonce")).toBe(expected);
+  expect(renderDocument("__SCRIPE_HUB__:__SCRIPE_HUB_KILL_SWITCH__", request, "nonce")).toBe(
+    expected,
+  );
 });

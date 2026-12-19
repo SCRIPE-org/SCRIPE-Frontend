@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/custom-fields/field-groups")({
   component: Page,
-  head: () => routeHead({
-    title: "Field Groups",
-    description: "Manage custom field groups and their display order",
-  }),
+  head: () =>
+    routeHead({
+      title: "Field Groups",
+      description: "Manage custom field groups and their display order",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

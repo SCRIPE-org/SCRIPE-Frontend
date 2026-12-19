@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/plugins/$installationId/logs")({
   component: () => <Page params={Route.useParams()} />,
-  head: () => routeHead({
-    title: "Plugin Execution Logs",
-    description: "View execution logs for an installed plugin",
-  }),
+  head: () =>
+    routeHead({
+      title: "Plugin Execution Logs",
+      description: "View execution logs for an installed plugin",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

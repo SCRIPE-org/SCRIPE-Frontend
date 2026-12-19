@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/_workspace-venue/venue/bookings/new")({
   beforeLoad: redirectPage,
-  head: () => routeHead({
-    title: "New Venue Booking",
-    description: "Create, hold, and confirm an operator-assisted venue booking.",
-  }),
+  head: () =>
+    routeHead({
+      title: "New Venue Booking",
+      description: "Create, hold, and confirm an operator-assisted venue booking.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

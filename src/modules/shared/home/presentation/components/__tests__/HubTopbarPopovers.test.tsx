@@ -36,9 +36,7 @@ vi.mock("@core/routing/image", () => ({
   }: React.ImgHTMLAttributes<HTMLImageElement> & {
     priority?: boolean;
     unoptimized?: boolean;
-  }) => (
-    <img alt={rest.alt ?? ""} {...rest} />
-  ),
+  }) => <img alt={rest.alt ?? ""} {...rest} />,
 }));
 
 vi.mock("@core/providers/i18n-provider", () => ({

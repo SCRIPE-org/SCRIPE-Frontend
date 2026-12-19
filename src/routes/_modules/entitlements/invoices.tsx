@@ -8,10 +8,11 @@ import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/entitlements/invoices")({
   component: Page,
-  head: () => routeHead({
-    title: "Invoices",
-    description: "View and manage billing invoices",
-  }),
+  head: () =>
+    routeHead({
+      title: "Invoices",
+      description: "View and manage billing invoices",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,

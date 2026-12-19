@@ -24,7 +24,11 @@ vi.mock("@core/providers/i18n-provider", async () => {
   return {
     useI18n: () => ({
       t: (key: string, params?: Record<string, unknown>) =>
-        key === "common.retry" ? en.common.retry : key === "common.refreshing" ? en.common.refreshing : ((params?.defaultValue as string) ?? key),
+        key === "common.retry"
+          ? en.common.retry
+          : key === "common.refreshing"
+            ? en.common.refreshing
+            : ((params?.defaultValue as string) ?? key),
       language: "en",
       direction: "ltr",
     }),

@@ -7,10 +7,11 @@ import PageError from "@/app/(studio)/error";
 
 export const Route = createFileRoute("/_studio/customizer")({
   component: Page,
-  head: () => routeHead({
-    title: "Login Customizer Studio",
-    description: "Customize your tenant's login page with live preview",
-  }),
+  head: () =>
+    routeHead({
+      title: "Login Customizer Studio",
+      description: "Customize your tenant's login page with live preview",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
 });

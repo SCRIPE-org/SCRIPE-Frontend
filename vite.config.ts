@@ -20,7 +20,9 @@ export default defineConfig(({ mode, command, isPreview }) => {
   const env = loadEnv(mode, import.meta.dirname, ["SCRIPE_", "NEXT_PUBLIC_", "VITE_"]);
   const target = env.SCRIPE_API_INTERNAL_URL || "http://localhost:5035";
   const browser = Object.fromEntries(
-    Object.entries(env).filter(([key]) => key.startsWith("NEXT_PUBLIC_")).map(([key, value]) => ["VITE_" + key.slice(12), value]),
+    Object.entries(env)
+      .filter(([key]) => key.startsWith("NEXT_PUBLIC_"))
+      .map(([key, value]) => ["VITE_" + key.slice(12), value]),
   );
   for (const [key, value] of Object.entries(env)) {
     if (key.startsWith("VITE_")) browser[key] = value;

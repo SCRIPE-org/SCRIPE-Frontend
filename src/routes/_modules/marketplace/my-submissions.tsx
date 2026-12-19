@@ -7,11 +7,16 @@ import PageError from "@/app/(modules)/error";
 import NotFound from "@/app/(modules)/not-found";
 
 export const Route = createFileRoute("/_modules/marketplace/my-submissions")({
-  component: () => <Layout><Outlet /></Layout>,
-  head: () => routeHead({
-    title: "My Submissions | Marketplace",
-    description: "Manage your app submissions and reviews.",
-  }),
+  component: () => (
+    <Layout>
+      <Outlet />
+    </Layout>
+  ),
+  head: () =>
+    routeHead({
+      title: "My Submissions | Marketplace",
+      description: "Manage your app submissions and reviews.",
+    }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,
