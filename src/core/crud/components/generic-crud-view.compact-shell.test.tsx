@@ -323,6 +323,51 @@ describe("KpiCompactStrip & GenericCrudView compact shell", () => {
     expect(screen.getByRole("tablist").parentElement).toHaveAttribute("data-variant", "underline");
   });
 
+  it.each(["en", "ar"] as const)(
+    "keeps %s saved views and view mode buttons accessible",
+    (language) => {
+      mockLanguage = language;
+      const dictionary = language === "ar" ? coreAr : coreEn;
+      const labels = dictionary.crud.views;
+      const onSavedViewChange = vi.fn();
+      const savedViews = [
+        { id: "all", label: dictionary.crud.savedViews.allRecords },
+        { id: "calendar", label: labels.calendar, isDefault: true },
+      ];
+      render(
+        <GenericCrudView<SampleRow>
+          viewModel={makeViewModel()}
+          config={{
+            subtitleKey: "crud.views.table",
+            titleKey: "crud.views.table",
+            columns: [{ key: "name", label: "Name" }],
+            statusTabsVariant: "underline",
+            viewModes: ["Table", "CardGrid"],
+            savedViews,
+            onSavedViewChange,
+            integratedToolbar: true,
+          }}
+        />,
+      );
+      const switcher = screen.getByRole("group", { name: labels.switcherLabel });
+      expect(within(switcher).getByRole("button", { name: labels.table })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      expect(within(switcher).getByRole("button", { name: labels.cardGrid })).toHaveAttribute(
+        "aria-pressed",
+        "false",
+      );
+      expect(screen.getByTestId("crud-mobile-view-trigger")).toHaveTextContent(labels.table);
+      expect(screen.getByRole("tab", { name: labels.calendar })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      fireEvent.click(screen.getByRole("tab", { name: dictionary.crud.savedViews.allRecords }));
+      expect(onSavedViewChange).toHaveBeenCalledWith(savedViews[0]);
+    },
+  );
+
   it("renders savedViews as underline tabs with trailing create button when statusTabs are omitted", () => {
     const onSavedViewChange = vi.fn();
     const onCreateSavedView = vi.fn();

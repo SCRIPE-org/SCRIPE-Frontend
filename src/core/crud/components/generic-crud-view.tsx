@@ -27,14 +27,8 @@ import { Card } from "@core/ui/card";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { DetailSheet, DetailSheetHeader, DetailSheetBody } from "@core/ui/detail-sheet";
 import { StatGrid, type StatGridItem, type StatGridProps } from "@core/ui/stat-card";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-} from "@core/ui/dropdown-menu";
+import { CrudViewSwitcher } from "./crud-view-switcher";
+import { CrudSavedViewsMenu } from "./crud-saved-views-menu";
 import {
   CrudStatusTabs,
   type CrudStatusTabItem,
@@ -69,6 +63,7 @@ import { PageHeader } from "@core/ui/page-header";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { useCrudSavedViews } from "../hooks/useCrudSavedViews";
 import { useCrudActions } from "../hooks/useCrudActions";
 import { useSettings } from "@core/providers/settings-provider";
 import { cn, resolveIntlLocale } from "@core/common/utils";
@@ -87,11 +82,6 @@ import {
   FileText,
   Inbox,
   Lock,
-  LayoutGrid,
-  Columns3,
-  Calendar as CalendarIcon,
-  PanelLeft,
-  Table2,
   Download,
   Upload,
   Printer,
@@ -100,11 +90,9 @@ import {
   ChevronDown,
   ChevronUp,
   Plus,
-  Bookmark,
   Search,
   BarChart3,
   Settings2,
-  Check,
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -262,26 +250,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     handleIndividualAction,
     handleCreateClick,
   } = useCrudActions<T>({ viewModel, config, onCreateClick, feedback, t });
-
-  const getViewModeLabel = useCallback(
-    (mode: CrudViewMode): string => {
-      switch (mode) {
-        case "Table":
-          return t("crud.views.table", { defaultValue: "Table" });
-        case "Kanban":
-          return t("crud.views.kanban", { defaultValue: "Kanban" });
-        case "CardGrid":
-          return t("crud.views.cardGrid", { defaultValue: "Card Grid" });
-        case "Calendar":
-          return t("crud.views.calendar", { defaultValue: "Calendar" });
-        case "SplitPane":
-          return t("crud.views.splitPane", { defaultValue: "Split Pane" });
-        default:
-          return mode;
-      }
-    },
-    [t],
-  );
 
   // Use config if provided, otherwise use direct props (backward compatibility)
   const title = (config?.titleKey ? t(config.titleKey) : propTitle) || "";
@@ -751,9 +719,14 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
 
   const fallbackSearchInputRef = useRef<HTMLInputElement | null>(null);
   const activeSearchInputRef = search?.inputRef ?? fallbackSearchInputRef;
-  const [tableDensityOverride, setTableDensityOverride] = useState<CrudTableDensity | undefined>(
-    undefined,
-  );
+  const {
+    tableDensityOverride,
+    setTableDensityOverride,
+    activeSavedView,
+    handleSelectSavedView,
+    selectById,
+    isClientSideSorting,
+  } = useCrudSavedViews(config, viewModel);
   const resolvedTableDensity: CrudTableDensity =
     tableDensityOverride ??
     (settings.tableStyle === "compact" || settings.spacingSize === "compact"
@@ -789,36 +762,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     lastIntegratedEmitted,
     integratedDebounceMs,
   ]);
-
-  const savedViewsList = config?.savedViews;
-  const activeSavedViewIdProp = config?.activeSavedViewId;
-  const activeSavedView = useMemo(() => {
-    if (!savedViewsList || savedViewsList.length === 0) return undefined;
-    return (
-      savedViewsList.find((v) => v.id === activeSavedViewIdProp) ??
-      savedViewsList.find((v) => v.isDefault) ??
-      savedViewsList[0]
-    );
-  }, [savedViewsList, activeSavedViewIdProp]);
-
-  const onSavedViewChange = config?.onSavedViewChange;
-  const isClientSideSorting = config?.clientSideSorting === true;
-  const handleSelectSavedView = useCallback(
-    (view: CrudSavedView) => {
-      if (view.density) {
-        setTableDensityOverride(view.density);
-      }
-      if (
-        view.sortColumn &&
-        !isClientSideSorting &&
-        typeof viewModel?.handleSortChange === "function"
-      ) {
-        viewModel.handleSortChange(view.sortColumn, view.sortDirection ?? "asc");
-      }
-      onSavedViewChange?.(view);
-    },
-    [onSavedViewChange, isClientSideSorting, viewModel],
-  );
 
   const recordExperienceRowHref = props.getRowHref ?? config?.getRowHref;
   const hasFullPageRecordTarget = Boolean(
@@ -1104,21 +1047,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     config?.viewSwitchPosition ??
     (isIntegratedToolbar || config?.hidePageHeader ? "toolbar" : "header");
 
-  const renderViewModeIcon = (mode: CrudViewMode, className: string): React.ReactNode => {
-    switch (mode) {
-      case "Kanban":
-        return <Columns3 className={className} aria-hidden="true" />;
-      case "CardGrid":
-        return <LayoutGrid className={className} aria-hidden="true" />;
-      case "Calendar":
-        return <CalendarIcon className={className} aria-hidden="true" />;
-      case "SplitPane":
-        return <PanelLeft className={className} aria-hidden="true" />;
-      default:
-        return <Table2 className={className} aria-hidden="true" />;
-    }
-  };
-
   const hasStatusTabs = Boolean(config?.statusTabs && config.statusTabs.length > 0);
   const hasSavedViews = Boolean(config?.savedViews && config.savedViews.length > 0);
   const renderSavedViewsAsTabs =
@@ -1127,96 +1055,16 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     ? (config?.statusTabsVariant ?? "pills") === "underline"
     : renderSavedViewsAsTabs;
 
-  const renderViewSwitcher = (className?: string) => {
-    if (availableViewModes.length <= 1) return null;
-    return (
-      <fieldset
-        className={cn(
-          "m-0 max-w-full min-w-0 flex-wrap items-center rounded-nx-md border border-nx-line bg-nx-ground p-0.5",
-          hasUnderlineTabsRow ? "hidden md:inline-flex" : "inline-flex",
-          className,
-        )}
-        aria-label={t("crud.views.switcherLabel", { defaultValue: "View mode switcher" })}
-      >
-        {availableViewModes.map((mode) => {
-          const active = activeViewMode === mode;
-          const modeLabel = getViewModeLabel(mode);
-          return (
-            <Button
-              key={mode}
-              type="button"
-              variant="ghost"
-              size="sm"
-              aria-label={modeLabel}
-              title={modeLabel}
-              aria-pressed={active}
-              onClick={() => setActiveViewMode(mode)}
-              data-testid={`toggle-${mode.toLowerCase()}-view`}
-              className={cn(
-                isIntegratedToolbar
-                  ? "min-h-8 h-8 px-2 xl:px-2.5 text-xs"
-                  : "min-h-[36px] h-9 px-3 text-xs",
-                "border",
-                active
-                  ? "border-[color:color-mix(in_srgb,var(--nx-accent)_40%,transparent)] bg-nx-accent-wash font-semibold text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                  : "border-transparent text-nx-ink-2 hover:text-nx-ink",
-              )}
-            >
-              {renderViewModeIcon(
-                mode,
-                cn("h-3.5 w-3.5", isIntegratedToolbar ? "xl:me-1.5" : "me-1.5"),
-              )}
-              <span className={cn(isIntegratedToolbar ? "hidden xl:inline" : "inline")}>
-                {modeLabel}
-              </span>
-            </Button>
-          );
-        })}
-      </fieldset>
-    );
+  const switcherProps = {
+    availableViewModes,
+    activeViewMode,
+    setActiveViewMode,
+    hasUnderlineTabsRow,
+    isIntegratedToolbar,
+    t,
   };
-
   const mobileViewSwitcherNode =
-    availableViewModes.length > 1 ? (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            data-testid="crud-mobile-view-trigger"
-            className="h-9 gap-1.5 border-nx-line bg-nx-surface px-2.5 text-xs font-medium text-nx-ink hover:bg-nx-hover"
-          >
-            {renderViewModeIcon(activeViewMode, "size-3.5 shrink-0 text-nx-ink-2")}
-            <span>{getViewModeLabel(activeViewMode)}</span>
-            <ChevronDown className="size-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-[160px]">
-          {availableViewModes.map((mode) => {
-            const active = activeViewMode === mode;
-            return (
-              <DropdownMenuItem
-                key={mode}
-                onClick={() => setActiveViewMode(mode)}
-                className={cn(
-                  "flex items-center justify-between gap-2 text-xs",
-                  active && "bg-nx-accent-wash font-semibold text-nx-accent",
-                )}
-              >
-                <span className="flex items-center gap-2">
-                  {renderViewModeIcon(mode, "size-3.5 shrink-0")}
-                  <span>{getViewModeLabel(mode)}</span>
-                </span>
-                {active && (
-                  <Check className="size-3.5 shrink-0 text-nx-accent" aria-hidden="true" />
-                )}
-              </DropdownMenuItem>
-            );
-          })}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    ) : null;
+    availableViewModes.length > 1 ? <CrudViewSwitcher {...switcherProps} mobile /> : null;
 
   const effectiveDataExchange =
     config?.dataExchange ??
@@ -1250,90 +1098,22 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     </Button>
   ) : undefined;
 
-  const savedViewMenuContent = (
-    <DropdownMenuContent align="end" className="min-w-[220px]">
-      <DropdownMenuLabel className="text-xs text-nx-ink-3">
-        {t("crud.savedViews.title", { defaultValue: "Saved views" })}
-      </DropdownMenuLabel>
-      <DropdownMenuSeparator />
-      {config?.savedViews?.map((view) => {
-        const isSelected = activeSavedView?.id === view.id;
-        return (
-          <DropdownMenuItem
-            key={view.id}
-            onClick={() => handleSelectSavedView(view)}
-            className={cn(
-              "flex items-center justify-between gap-2 text-xs",
-              isSelected && "bg-nx-accent-wash font-semibold text-nx-accent",
-            )}
-          >
-            <span className="flex min-w-0 items-center gap-2">
-              <Bookmark
-                className={cn("size-3.5 shrink-0", isSelected ? "text-nx-accent" : "text-nx-ink-3")}
-                aria-hidden="true"
-              />
-              <span className="truncate">{view.label}</span>
-            </span>
-            <span className="flex shrink-0 items-center gap-1.5">
-              {isInitialLoading && typeof view.count === "number" ? (
-                <Skeleton shape="chip" className="h-4 w-7" />
-              ) : (
-                typeof view.count === "number" &&
-                Number.isFinite(view.count) && (
-                  <Badge
-                    variant="neutral"
-                    className="rounded-full px-1.5 py-0 text-[11px] tabular-nums"
-                  >
-                    {view.count.toLocaleString(intlLocale)}
-                  </Badge>
-                )
-              )}
-              {isSelected && (
-                <Check className="size-3.5 shrink-0 text-nx-accent" aria-hidden="true" />
-              )}
-            </span>
-          </DropdownMenuItem>
-        );
-      })}
-      {(config?.onCreateSavedView || config?.onManageSavedViews) && (
-        <>
-          <DropdownMenuSeparator />
-          {config?.onCreateSavedView && (
-            <DropdownMenuItem onClick={config.onCreateSavedView} className="gap-2 text-xs">
-              <Plus className="size-3.5 text-nx-ink-3" aria-hidden="true" />
-              <span>{t("crud.savedViews.create", { defaultValue: "Save current view" })}</span>
-            </DropdownMenuItem>
-          )}
-          {config?.onManageSavedViews && (
-            <DropdownMenuItem onClick={config.onManageSavedViews} className="gap-2 text-xs">
-              <Settings2 className="size-3.5 text-nx-ink-3" aria-hidden="true" />
-              <span>{t("crud.savedViews.manage", { defaultValue: "Manage saved views" })}</span>
-            </DropdownMenuItem>
-          )}
-        </>
-      )}
-    </DropdownMenuContent>
-  );
+  const savedMenuProps = {
+    views: config?.savedViews,
+    onCreate: config?.onCreateSavedView,
+    onManage: config?.onManageSavedViews,
+    activeSavedView,
+    handleSelectSavedView,
+    t,
+    isInitialLoading,
+    intlLocale,
+  };
 
   const savedViewsUnderlineMenuNode =
     hasUnderlineTabsRow &&
     !renderSavedViewsAsTabs &&
     (hasSavedViews || Boolean(config?.onCreateSavedView) || Boolean(config?.onManageSavedViews)) ? (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            data-testid="crud-saved-views-trigger"
-            className="h-7 gap-1.5 px-2 text-xs font-medium text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
-          >
-            <Bookmark className="size-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
-            <span>{t("crud.savedViews.title", { defaultValue: "Saved views" })}</span>
-          </Button>
-        </DropdownMenuTrigger>
-        {savedViewMenuContent}
-      </DropdownMenu>
+      <CrudSavedViewsMenu {...savedMenuProps} placement="tabs" />
     ) : null;
 
   const underlineTrailingAction = (() => {
@@ -1392,28 +1172,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
 
   const savedViewSelectorNode =
     hasSavedViews && !hasUnderlineTabsRow ? (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            data-testid="crud-saved-views-trigger"
-            className="h-8 gap-1.5 border-nx-line bg-nx-ground px-2.5 text-xs text-nx-ink hover:bg-nx-hover"
-          >
-            <Bookmark className="size-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
-            <span className="hidden text-nx-ink-3 sm:inline">
-              {t("crud.savedViews.label", { defaultValue: "Saved view" })}
-            </span>
-            <span className="max-w-[140px] truncate font-semibold text-nx-ink">
-              {activeSavedView?.label ??
-                t("crud.savedViews.selectPlaceholder", { defaultValue: "Select view" })}
-            </span>
-            <ChevronDown className="size-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
-        {savedViewMenuContent}
-      </DropdownMenu>
+      <CrudSavedViewsMenu {...savedMenuProps} placement="toolbar" />
     ) : null;
 
   const ownsBulkBarInTable = isIntegratedToolbar && isTableViewMode;
@@ -1490,8 +1249,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
           actions={
             <>
               {(effectiveViewSwitchPosition === "header" ||
-                effectiveViewSwitchPosition === "both") &&
-                renderViewSwitcher()}
+                effectiveViewSwitchPosition === "both") && <CrudViewSwitcher {...switcherProps} />}
               {effectiveDataExchange && !effectiveDataExchange.hideToolbarActions && (
                 <DataExchangeToolbarActions
                   entityKey={effectiveDataExchange.entityKey}
@@ -1688,8 +1446,9 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
               </div>
             )}
             {(effectiveViewSwitchPosition === "toolbar" ||
-              effectiveViewSwitchPosition === "both") &&
-              renderViewSwitcher("max-w-full sm:ms-auto")}
+              effectiveViewSwitchPosition === "both") && (
+              <CrudViewSwitcher {...switcherProps} className="max-w-full sm:ms-auto" />
+            )}
           </div>
         )}
 
@@ -1818,21 +1577,16 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
           onCreateSavedView={config?.onCreateSavedView}
           onManageSavedViews={config?.onManageSavedViews}
         />
-      ) : !isTableFocusMode && renderSavedViewsAsTabs ? (
+      ) : !isTableFocusMode && renderSavedViewsAsTabs && activeSavedView && config?.savedViews ? (
         <CrudStatusTabs
-          tabs={config!.savedViews!.map((view) => ({
+          tabs={config.savedViews.map((view) => ({
             key: view.id,
             label: view.label,
             count: view.count,
           }))}
           loading={isInitialLoading}
-          activeKey={activeSavedView?.id ?? config!.savedViews![0].id}
-          onChange={(key) => {
-            const matched = config?.savedViews?.find((view) => view.id === key);
-            if (matched) {
-              handleSelectSavedView(matched);
-            }
-          }}
+          activeKey={activeSavedView.id}
+          onChange={selectById}
           variant="underline"
           trailingAction={underlineTrailingAction}
           mobileTrailingAction={underlineMobileTrailingAction}
@@ -1926,7 +1680,9 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                   />
                 )}
                 {integratedDensityButton}
-                {showToolbarViewSwitcher && renderViewSwitcher("max-w-full")}
+                {showToolbarViewSwitcher && (
+                  <CrudViewSwitcher {...switcherProps} className="max-w-full" />
+                )}
               </div>
             )}
           </div>
@@ -2200,7 +1956,9 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                       </Button>
                     )}
                     {integratedDensityButton}
-                    {showToolbarViewSwitcher && renderViewSwitcher("max-w-full")}
+                    {showToolbarViewSwitcher && (
+                      <CrudViewSwitcher {...switcherProps} className="max-w-full" />
+                    )}
                   </>
                 ) : undefined;
 
