@@ -5,22 +5,22 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { isIP } from "node:net";
 import { resolve } from "node:path";
 import type { Connect, Plugin } from "vite";
-import { POST as establish } from "../src/app/api/auth/session/establish/route";
-import { POST as refresh } from "../src/app/api/auth/session/refresh/route";
-import { POST as logout } from "../src/app/api/auth/session/logout/route";
-import { POST as bind } from "../src/app/api/auth/sso/bind/route";
-import { POST as consume } from "../src/app/api/auth/sso/consume-binding/route";
+import { establishSession } from "./session/establish";
+import { refreshSession } from "./session/refresh";
+import { logoutSession } from "./session/logout";
+import { bindSso } from "./session/bind";
+import { consumeSsoBinding } from "./session/consume-binding";
 import { methodNotAllowedResponse, noStoreJson } from "../src/core/services/session-relay-hmac";
 import { proxy } from "../src/proxy";
 import { renderDocument } from "./document";
 import { resourceHeaders } from "./headers";
 
 const authHandlers = new Map([
-  ["/api/auth/session/establish", establish],
-  ["/api/auth/session/refresh", refresh],
-  ["/api/auth/session/logout", logout],
-  ["/api/auth/sso/bind", bind],
-  ["/api/auth/sso/consume-binding", consume],
+  ["/api/auth/session/establish", establishSession],
+  ["/api/auth/session/refresh", refreshSession],
+  ["/api/auth/session/logout", logoutSession],
+  ["/api/auth/sso/bind", bindSso],
+  ["/api/auth/sso/consume-binding", consumeSsoBinding],
 ]);
 
 function copyHeaders(headers: Headers, res: ServerResponse) {
@@ -73,7 +73,12 @@ function requestHeaders(req: IncomingMessage, clientIp?: string) {
   return headers;
 }
 
-async function dispatch(req: IncomingMessage, url: URL, post: typeof establish, proxyKey?: Buffer) {
+async function dispatch(
+  req: IncomingMessage,
+  url: URL,
+  post: typeof establishSession,
+  proxyKey?: Buffer,
+) {
   const clientIp = relayClientIp(req, proxyKey);
   if (!clientIp) return noStoreJson({ error: "untrusted_proxy" }, 403);
   if (req.method !== "POST") return methodNotAllowedResponse();

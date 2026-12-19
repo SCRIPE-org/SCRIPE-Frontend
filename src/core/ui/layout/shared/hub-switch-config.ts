@@ -17,7 +17,7 @@ export const DEFAULT_HUB_KIND: HubKind = "adaptive";
 /** Runtime preference key stored in `localStorage` and mirrored to `document.cookie`. */
 export const HUB_MODE_STORAGE_KEY = "scr_hub_mode";
 
-/** Runtime preference cookie name read on SSR by `src/app/layout.tsx`. */
+/** Runtime preference cookie name read by the pre-paint initializer. */
 export const HUB_MODE_COOKIE_NAME = "scr_hub_mode";
 
 /** DOM custom event dispatched whenever the runtime hub mode changes in-tab. */

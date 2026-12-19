@@ -71,7 +71,7 @@ const backendAvailable = fs.existsSync(CORE_CATALOG);
  */
 const KNOWN_DRIFT = new Set(["compliance.dsr", "compliance.data-inventory"]);
 
-const SKIP_DIRS = new Set(["bin", "obj", "node_modules", ".git", ".next", "dist"]);
+const SKIP_DIRS = new Set(["bin", "obj", "node_modules", ".git", ".tanstack", "dist"]);
 
 function collectSourceFiles(dir: string, out: string[] = []): string[] {
   if (!fs.existsSync(dir)) return out;

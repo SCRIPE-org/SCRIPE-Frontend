@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { routeHead } from "@/app/route-head";
-import Loading from "@/app/(modules)/(workspace-hrms)/loading";
-import PageError from "@/app/(modules)/error";
-import NotFound from "@/app/(modules)/not-found";
+import { routeHead } from "@/shell/route-head";
+import Loading from "@/shell/modules/workspace-hrms/Loading";
+import PageError from "@/shell/modules/Error";
+import NotFound from "@/shell/modules/NotFound";
 /**
  * StaffMember Page (Backward Compatibility Route)
  *
- * Server component rendering the Employee Directory Workspace at the legacy /hrms/staff-members URL.
+ * TanStack route rendering the Employee Directory Workspace at the legacy /hrms/staff-members URL.
  */
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { EmployeeDirectoryView } from "@modules/hrms/staff-member/src/presentation/views/EmployeeDirectoryView";

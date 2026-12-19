@@ -2,7 +2,7 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
-import { I18nProvider } from "@core/providers/i18n-provider";
+import { WorkspaceI18nProvider } from "@core/providers/workspace-i18n-provider";
 import { SettingsContext, createFallbackSettings, type SettingsContextType } from "@core/settings";
 import { ComponentsGroup } from "../presentation/views/settings/groups/components-group";
 
@@ -22,11 +22,11 @@ describe("ComponentsGroup settings", () => {
     };
 
     const result = render(
-      <I18nProvider initialLanguage={language}>
+      <WorkspaceI18nProvider initialLanguage={language}>
         <SettingsContext.Provider value={value}>
           <ComponentsGroup />
         </SettingsContext.Provider>
-      </I18nProvider>,
+      </WorkspaceI18nProvider>,
     );
 
     return { ...result, setTableStyle, setButtonStyle };

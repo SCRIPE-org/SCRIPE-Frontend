@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { routeHead } from "@/app/route-head";
-import Loading from "@/app/(modules)/(workspace-custom-fields)/loading";
-import PageError from "@/app/(modules)/error";
-import NotFound from "@/app/(modules)/not-found";
+import { routeHead } from "@/shell/route-head";
+import Loading from "@/shell/modules/workspace-custom-fields/Loading";
+import PageError from "@/shell/modules/Error";
+import NotFound from "@/shell/modules/NotFound";
 /**
  * Value Types Catalog Page -- Wave 5 row 5.4
  *
- * Server component that imports and renders the read-only Value Types
+ * TanStack route that imports and renders the read-only Value Types
  * catalog view. See ValueTypeCatalogView.tsx for the page-shape reasoning.
  */
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";

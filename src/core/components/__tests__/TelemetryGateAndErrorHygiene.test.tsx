@@ -45,7 +45,7 @@ describe("TelemetryGate & Client Error Hygiene", () => {
         "https://ahly.admin.scripe.org/reset-password?token=sec_123&email=a@b.com",
       ),
     ).toBeNull();
-    expect(sanitizeTelemetryUrl("https://admin.scripe.org/forgot-password?_rsc=abc")).toBeNull();
+    expect(sanitizeTelemetryUrl("https://admin.scripe.org/forgot-password?_metadata=abc")).toBeNull();
     expect(sanitizeTelemetryUrl("https://admin.scripe.org/verify-email?token=tok_99")).toBeNull();
     expect(
       sanitizeTelemetryUrl("https://admin.scripe.org/setup-account?token=setup_99"),

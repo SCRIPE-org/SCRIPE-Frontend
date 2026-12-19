@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import Loading from "@/app/(account)/account/dossier/loading";
+import Loading from "@/shell/account/account/dossier/Loading";
 import { AccountDossierView } from "@modules/profile/core/src/presentation/views/AccountDossierView";
 
 export const Route = createFileRoute("/_account/account/dossier")({

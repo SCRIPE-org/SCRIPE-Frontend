@@ -37,7 +37,6 @@ const AI_COPILOT_DEMO_ENABLED = process.env.VITE_SCRIPE_AI_DEMO === "true";
 const AiCopilotDemoHost = AI_COPILOT_DEMO_ENABLED
   ? dynamic(
       () => import("@/features/ai-copilot-demo").then((m) => ({ default: m.AiCopilotDemoHost })),
-      { ssr: false },
     )
   : null;
 

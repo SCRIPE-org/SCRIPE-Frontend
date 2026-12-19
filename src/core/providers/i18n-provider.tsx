@@ -2,18 +2,10 @@
 "use client";
 
 import type React from "react";
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  useCallback,
-  useMemo,
-  useRef,
-} from "react";
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
 import { ar as coreAr } from "@core/locales/ar";
 import { en as coreEn } from "@core/locales/en";
-import { allModulesEn, allModulesAr } from "@core/locales/module-registry";
+import { authLocales } from "@/shell/auth-registry";
 import { deepMerge } from "@core/utils/deep-merge";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 
@@ -87,37 +79,34 @@ function interpolateParams(template: string, params?: Record<string, any>): stri
   });
 }
 
-// ─── I18N PROVIDER (v8.0 — Zero-Flash + Deep Merge) ─────
-//
-// Architecture:
-// 1. ALL module translations are eagerly loaded via module-registry.ts
-//    using deepMerge — available on the VERY FIRST render, zero flash.
-// 2. `useModuleLocales()` hook is still safe to call — it becomes a
-//    harmless no-op since translations are already in the registry.
-// 3. Both EN + AR dictionaries are synchronous — instant language switching.
-// 4. Deep merge (from @core/utils/deep-merge) ensures modules sharing
-//    the same top-level namespace (e.g. "entitlements") never clobber
-//    each other's keys — both at build-time and lazy-load runtime.
-//
+export interface I18nProviderProps {
+  children: React.ReactNode;
+  initialLanguage?: Language;
+  isolatedPreview?: boolean;
+}
+
+type LocalePair = Record<Language, TranslationDict>;
+
+// deepMerge mutates nested branches. Own each dictionary once per provider
+// so registrations do not leak between sessions or back into locale imports.
+function createRegistry(locales: readonly LocalePair[]): LocalePair {
+  const registry = structuredClone({ en: coreEn, ar: coreAr });
+  for (const { en, ar } of locales) {
+    deepMerge(registry.en, structuredClone(en));
+    deepMerge(registry.ar, structuredClone(ar));
+  }
+  return registry;
+}
+
 export function I18nProvider({
   children,
   initialLanguage = "en",
   isolatedPreview = false,
-}: {
-  children: React.ReactNode;
-  initialLanguage?: Language;
-  isolatedPreview?: boolean;
-}) {
-  // ─── EAGER REGISTRY — All translations available on first render ────
-  const registryRef = useRef<Record<Language, TranslationDict>>({
-    en: deepMerge({}, coreEn, allModulesEn),
-    ar: deepMerge({}, coreAr, allModulesAr),
-  });
-  const loadedModulesRef = useRef<Set<string>>(new Set());
+  locales = authLocales,
+}: I18nProviderProps & { locales?: readonly LocalePair[] }) {
+  const registry = useMemo(() => createRegistry(locales), [locales]);
+  const loadedModules = useMemo(() => new Set<string>(), [registry]);
 
-  // Initialize synchronously from SSR-matched initialLanguage so the first
-  // client render aligns identically with <html lang dir> and <body> font.
-  // Client localStorage overrides are reconciled safely post-hydration in useEffect.
   const [language, setLanguage] = useState<Language>(initialLanguage);
   const [dictVersion, setDictVersion] = useState(0);
 
@@ -128,28 +117,34 @@ export function I18nProvider({
   // locales without clobbering sibling keys under shared namespaces.
   const registerBothLanguages = useCallback(
     (enTranslations: TranslationDict, arTranslations: TranslationDict) => {
-      deepMerge(registryRef.current.en, enTranslations);
-      deepMerge(registryRef.current.ar, arTranslations);
+      deepMerge(registry.en, structuredClone(enTranslations));
+      deepMerge(registry.ar, structuredClone(arTranslations));
       setDictVersion((n) => n + 1);
     },
-    [],
+    [registry],
   );
 
   // ─── MODULE TRACKING ──────────────────────────────────────
-  const markModuleLoaded = useCallback((moduleKey: string) => {
-    loadedModulesRef.current.add(moduleKey);
-  }, []);
+  const markModuleLoaded = useCallback(
+    (moduleKey: string) => {
+      loadedModules.add(moduleKey);
+    },
+    [loadedModules],
+  );
 
-  const isModuleLoaded = useCallback((moduleKey: string) => {
-    return loadedModulesRef.current.has(moduleKey);
-  }, []);
+  const isModuleLoaded = useCallback(
+    (moduleKey: string) => {
+      return loadedModules.has(moduleKey);
+    },
+    [loadedModules],
+  );
 
   // ─── TRANSLATION FUNCTION ─────────────────────────────────
   const t = useCallback(
     (key: string, params?: Record<string, any>): string => {
       if (!key || typeof key !== "string") return key || "";
       const keys = key.split(".");
-      let value: any = registryRef.current[language];
+      let value: any = registry[language];
 
       for (const k of keys) {
         if (
@@ -178,7 +173,7 @@ export function I18nProvider({
       }
       return key;
     },
-    [language, dictVersion],
+    [language, dictVersion, registry],
   );
 
   // ─── LANGUAGE SWITCH ──────────────────────────────────────

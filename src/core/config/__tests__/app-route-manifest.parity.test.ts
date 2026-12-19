@@ -309,7 +309,7 @@ describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with TanStack route desti
       "utf8",
     );
     const hrmsPageSrc = fs.readFileSync(
-      path.join(srcRoot, "app/(modules)/(workspace-hrms)/hrms/HrmsPage.tsx"),
+      path.join(srcRoot, "shell/modules/workspace-hrms/hrms/HrmsPage.tsx"),
       "utf8",
     );
     const hrmsEntryViewSrc = fs.readFileSync(

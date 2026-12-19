@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import Page from "@/app/(modules)/(workspace-hrms)/hrms/HrmsPage";
-import Loading from "@/app/(modules)/(workspace-hrms)/loading";
-import PageError from "@/app/(modules)/error";
-import NotFound from "@/app/(modules)/not-found";
+import Page from "@/shell/modules/workspace-hrms/hrms/HrmsPage";
+import Loading from "@/shell/modules/workspace-hrms/Loading";
+import PageError from "@/shell/modules/Error";
+import NotFound from "@/shell/modules/NotFound";
 
 export const Route = createFileRoute("/_modules/hrms/")({
   component: Page,

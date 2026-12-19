@@ -15,10 +15,14 @@ import { PostCredentialWorkspaceSelector } from "./PostCredentialWorkspaceSelect
 import { SlotRenderer } from "./SlotRenderer";
 import { SsoProviderButtons } from "./SsoProviderButtons";
 import { TwoFactorForm } from "./TwoFactorForm";
-import { PhoneOtpForm } from "./PhoneOtpForm";
+import { lazy, Suspense } from "react";
 import { PasskeyPrompt } from "./PasskeyPrompt";
 import { QrSignInView } from "./QrSignInView";
 import { useTokenLogin } from "../viewmodels/useTokenLogin";
+
+const PhoneOtpForm = lazy(() =>
+  import("./PhoneOtpForm").then(({ PhoneOtpForm }) => ({ default: PhoneOtpForm })),
+);
 
 type LoginViewModel = ReturnType<typeof useLoginViewModel>;
 type SsoProvidersViewModel = ReturnType<typeof useSsoProviders>;
@@ -182,15 +186,17 @@ export function LoginFormRouter({
           <CredentialsFormFooter isPlatformMode={isPlatformMode} arrow={isRTL ? "←" : "→"} t={t} />
         </>
       ) : vm.loginStep === "phone-otp" ? (
-        <PhoneOtpForm
-          onSuccess={(result) => void completeTokenLogin(result)}
-          onBack={vm.goBackToCredentials}
-          isRTL={isRTL}
-          tenantId={tenantId}
-          onTwoFactorRequired={(pendingToken, staySignedIn) =>
-            vm.enterTwoFactor(pendingToken, staySignedIn)
-          }
-        />
+        <Suspense fallback={null}>
+          <PhoneOtpForm
+            onSuccess={(result) => void completeTokenLogin(result)}
+            onBack={vm.goBackToCredentials}
+            isRTL={isRTL}
+            tenantId={tenantId}
+            onTwoFactorRequired={(pendingToken, staySignedIn) =>
+              vm.enterTwoFactor(pendingToken, staySignedIn)
+            }
+          />
+        </Suspense>
       ) : vm.loginStep === "passkey" ? (
         <PasskeyPrompt
           onSuccess={(result) => void completeTokenLogin(result)}

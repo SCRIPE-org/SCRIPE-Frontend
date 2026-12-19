@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import Loading from "@/app/(hub)/loading";
-import PageError from "@/app/(hub)/error";
+import Loading from "@/shell/hub/Loading";
+import PageError from "@/shell/hub/Error";
 import ActivateWorkspaceView from "@modules/entitlements/activate-workspace/src/presentation/views/ActivateWorkspaceView";
 
 export const Route = createFileRoute("/activate-workspace")({

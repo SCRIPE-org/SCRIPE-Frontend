@@ -123,7 +123,7 @@ describe("SCRIPE routing", () => {
 
   it("supports named and default lazy exports, typed props and loading placeholders", async () => {
     const title = ({ name }: { name: string }) => <span>{name}</span>;
-    const Named = dynamic(async () => title, { ssr: false, loading: () => <span>Pending</span> });
+    const Named = dynamic(async () => title, { loading: () => <span>Pending</span> });
     const Default = dynamic(async () => ({ default: title }));
     render(
       <>

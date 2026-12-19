@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { routeHead } from "@/app/route-head";
-import Loading from "@/app/(auth)/loading";
-import PageError from "@/app/(auth)/error";
+import { routeHead } from "@/shell/route-head";
+import Loading from "@/shell/auth/Loading";
+import PageError from "@/shell/auth/Error";
 import { Suspense } from "react";
 import { ShellBootstrapSkeleton } from "@core/ui/skeleton-composites";
 import SamlAcsCallbackView from "@modules/auth/signin/src/presentation/views/SamlAcsCallbackView";

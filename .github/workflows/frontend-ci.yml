@@ -60,7 +60,7 @@ jobs:
       - name: Permission & Tenant Architecture Parity Gate
         run: >
           pnpm exec vitest run
-          src/app/__tests__/RouteParity.test.ts
+          src/shell/__tests__/RouteParity.test.ts
           src/core/config/__tests__/app-route-manifest.parity.test.ts
           src/core/common/types/__tests__/permissions.parity.test.ts
           src/core/crud/__tests__/tenant-scoped-query-isolation.test.tsx

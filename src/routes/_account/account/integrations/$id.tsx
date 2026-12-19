@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import Loading from "@/app/(account)/account/integrations/[id]/loading";
+import Loading from "@/shell/account/account/integrations/detail-id/Loading";
 import { PatDetailPageView } from "@modules/profile/core/src/presentation/views/PatDetailPageView";
 
 export const Route = createFileRoute("/_account/account/integrations/$id")({

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import Loading from "@/app/(modules)/(workspace-marketplace)/loading";
-import PageError from "@/app/(modules)/error";
-import NotFound from "@/app/(modules)/not-found";
+import Loading from "@/shell/modules/workspace-marketplace/Loading";
+import PageError from "@/shell/modules/Error";
+import NotFound from "@/shell/modules/NotFound";
 import { Card, CardContent } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { EmptyState } from "@core/ui/empty-state";

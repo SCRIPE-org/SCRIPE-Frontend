@@ -35,7 +35,6 @@ const LazyTenantContextSwitcherDialog = dynamic(
     import("@core/components/tenant-context").then((m) => ({
       default: m.TenantContextSwitcherDialog,
     })),
-  { ssr: false },
 );
 
 const LazyNotificationBell = dynamic(
@@ -43,7 +42,6 @@ const LazyNotificationBell = dynamic(
     import("@core/ui/notification").then((m) => ({
       default: m.NotificationBell,
     })),
-  { ssr: false },
 );
 
 const LazyUserProfileDropdown = dynamic(
@@ -51,7 +49,6 @@ const LazyUserProfileDropdown = dynamic(
     import("@core/ui/user-profile-dropdown").then((m) => ({
       default: m.UserProfileDropdown,
     })),
-  { ssr: false },
 );
 
 export interface AdaptiveTopbarProps {

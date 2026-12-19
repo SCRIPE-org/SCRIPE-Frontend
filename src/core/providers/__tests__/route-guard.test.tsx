@@ -469,7 +469,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     expect(mockRouterReplace).toHaveBeenCalledWith("/hub");
   });
 
-  it("enforces requiresTenantContext on shell_authenticated routes /my-plan and /my-subscription", () => {
+  it("enforces requiresTenantContext on shell_authenticated routes /my-plan and /my-subscription", async () => {
     mockAdminContext.activeTenantId = null;
     mockAdminContext.isPlatform = true;
     mockAdminContext.isTenant = false;
@@ -483,7 +483,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
         </RouteGuard>,
       );
       expect(screen.queryByTestId("tenant-shell-content")).not.toBeInTheDocument();
-      expect(screen.getByTestId("tenant-context-gate")).toHaveAttribute(
+      expect(await screen.findByTestId("tenant-context-gate")).toHaveAttribute(
         "data-route",
         tenantShellRoute,
       );
@@ -604,7 +604,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     expect(mockRefreshNavigation).toHaveBeenCalledTimes(1);
   });
 
-  it("renders TenantContextRequiredGate inside DashboardLayout without mounting the child page", () => {
+  it("renders TenantContextRequiredGate inside DashboardLayout without mounting the child page", async () => {
     let childMounted = 0;
     const SensitivePage = () => {
       childMounted += 1;
@@ -626,15 +626,15 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     );
 
     expect(childMounted).toBe(0);
-    expect(screen.getByTestId("dashboard-layout")).toBeInTheDocument();
-    expect(screen.getByTestId("tenant-context-gate")).toHaveAttribute(
+    expect(await screen.findByTestId("dashboard-layout")).toBeInTheDocument();
+    expect(await screen.findByTestId("tenant-context-gate")).toHaveAttribute(
       "data-route",
       "/data-exchange",
     );
     expect(mockRouterPush).not.toHaveBeenCalled();
   });
 
-  it("renders PlatformContextRequiredGate and FeatureUnavailableGate inside DashboardLayout without mounting the child page", () => {
+  it("renders PlatformContextRequiredGate and FeatureUnavailableGate inside DashboardLayout without mounting the child page", async () => {
     let childMounted = 0;
     const GuardedPage = () => {
       childMounted += 1;
@@ -656,7 +656,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     );
 
     expect(childMounted).toBe(0);
-    expect(screen.getByTestId("dashboard-layout")).toBeInTheDocument();
+    expect(await screen.findByTestId("dashboard-layout")).toBeInTheDocument();
     expect(screen.getByTestId("platform-context-gate")).toHaveAttribute("data-route", "/tenants");
 
     currentPathname = "/crm";

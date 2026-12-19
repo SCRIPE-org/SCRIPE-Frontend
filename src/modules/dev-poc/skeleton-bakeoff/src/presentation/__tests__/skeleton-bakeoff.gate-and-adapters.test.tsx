@@ -28,8 +28,8 @@ vi.mock("@core/routing/dynamic", () => ({
   },
 }));
 
-import SkeletonPocLayout from "@/app/(dev-poc)/skeleton-poc/layout";
-import SkeletonPocPage from "@/app/(dev-poc)/skeleton-poc/SkeletonPocPage";
+import SkeletonPocLayout from "@/shell/dev-poc/skeleton-poc/Layout";
+import SkeletonPocPage from "@/shell/dev-poc/skeleton-poc/SkeletonPocPage";
 import { BakeoffSkeleton, LoadingRegion } from "@modules/dev-poc/skeleton-bakeoff";
 
 describe("Skeleton Bakeoff Prod-404 Gate & Adapter Primitives", () => {

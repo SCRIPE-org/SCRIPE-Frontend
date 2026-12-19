@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import Page from "@/app/(dev-poc)/skeleton-poc/SkeletonPocPage";
-import { routeHead } from "@/app/route-head";
+import Page from "@/shell/dev-poc/skeleton-poc/SkeletonPocPage";
+import { routeHead } from "@/shell/route-head";
 
 export const Route = createFileRoute("/skeleton-poc/")({
   component: Page,

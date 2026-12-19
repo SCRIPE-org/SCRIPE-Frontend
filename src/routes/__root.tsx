@@ -1,7 +1,7 @@
 import { createRootRoute, HeadContent, Outlet } from "@tanstack/react-router";
-import RootLayout from "@/app/layout";
-import GlobalError from "@/app/global-error";
-import NotFound from "@/app/not-found";
+import RootLayout from "@/shell/Layout";
+import GlobalError from "@/shell/GlobalError";
+import NotFound from "@/shell/NotFound";
 
 export const Route = createRootRoute({
   head: () => ({

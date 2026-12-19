@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { routeHead } from "@/app/route-head";
-import Loading from "@/app/(hub)/loading";
-import PageError from "@/app/(hub)/error";
+import { routeHead } from "@/shell/route-head";
+import Loading from "@/shell/hub/Loading";
+import PageError from "@/shell/hub/Error";
 import { HubSwitchHost } from "@modules/home";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 

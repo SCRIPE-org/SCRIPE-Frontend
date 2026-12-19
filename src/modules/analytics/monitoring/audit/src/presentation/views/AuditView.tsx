@@ -27,7 +27,6 @@ import { AuditDetailDrawer } from "../components/AuditDetailDrawer";
 // Lazy-load export dialog
 const AuditExportDialog = dynamic(
   () => import("../components/AuditExportDialog").then((m) => ({ default: m.AuditExportDialog })),
-  { ssr: false },
 );
 
 /**

@@ -17,7 +17,7 @@ export const DEFAULT_SHELL_KIND: ShellKind = "legacy-nexus";
 /** Runtime preference key stored in `localStorage` and mirrored to `document.cookie`. */
 export const SHELL_MODE_STORAGE_KEY = "scr_shell_mode";
 
-/** Runtime preference cookie name read on SSR by `src/app/layout.tsx`. */
+/** Runtime preference cookie name read by the pre-paint initializer. */
 export const SHELL_MODE_COOKIE_NAME = "scr_shell_mode";
 
 /** Entitlement feature key controlling Adaptive shell availability when explicitly configured. */

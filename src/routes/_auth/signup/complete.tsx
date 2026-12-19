@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { routeHead } from "@/app/route-head";
-import Loading from "@/app/(auth)/loading";
-import PageError from "@/app/(auth)/error";
+import { routeHead } from "@/shell/route-head";
+import Loading from "@/shell/auth/Loading";
+import PageError from "@/shell/auth/Error";
 import { Suspense } from "react";
 // Stripe success/cancel callbacks land here (/signup/complete?session_id=...).
 // The finalize screen owns all post-payment polling, JWT hydration, and

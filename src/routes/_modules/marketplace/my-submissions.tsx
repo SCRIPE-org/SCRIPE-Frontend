@@ -1,16 +1,11 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import Layout from "@/app/(modules)/(workspace-marketplace)/marketplace/my-submissions/layout";
-import { routeHead } from "@/app/route-head";
-import Loading from "@/app/(modules)/(workspace-marketplace)/loading";
-import PageError from "@/app/(modules)/error";
-import NotFound from "@/app/(modules)/not-found";
+import { routeHead } from "@/shell/route-head";
+import Loading from "@/shell/modules/workspace-marketplace/Loading";
+import PageError from "@/shell/modules/Error";
+import NotFound from "@/shell/modules/NotFound";
 
 export const Route = createFileRoute("/_modules/marketplace/my-submissions")({
-  component: () => (
-    <Layout>
-      <Outlet />
-    </Layout>
-  ),
+  component: Outlet,
   head: () =>
     routeHead({
       title: "My Submissions | Marketplace",

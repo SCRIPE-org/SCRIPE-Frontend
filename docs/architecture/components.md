@@ -47,7 +47,8 @@ Follow the neighbouring routes for `head`, `pendingComponent`, `errorComponent` 
 | --- | --- |
 | `src/routes/__root.tsx` | Root layout and shared routing context |
 | `src/routes/_modules/` | Protected route definitions, URL parameters and page composition |
-| `src/app/` | Existing shell, shared layouts, standalone views and first-party API handlers |
+| `src/shell/` | Shared React layouts, standalone views and styles |
+| `server/session/` | First-party session handlers |
 | `src/modules/` | Feature views, ViewModels, components, repositories, services and locale files |
 | `src/core/ui/` | Shared buttons, fields, dialogs, tables and other primitives |
 | `server/` | Document delivery, headers and server-side dispatch to session handlers |

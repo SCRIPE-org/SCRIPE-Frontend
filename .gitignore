@@ -13,8 +13,7 @@
 # testing
 /coverage
 
-# Legacy build output from other branches
-/.next/
+# Exported assets
 /out/
 
 # production

@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import Layout from "@/app/(hub)/hub/layout";
-import Loading from "@/app/(hub)/loading";
-import PageError from "@/app/(hub)/error";
+import Layout from "@/shell/hub/hub/Layout";
+import Loading from "@/shell/hub/Loading";
+import PageError from "@/shell/hub/Error";
 
 export const Route = createFileRoute("/hub")({
   component: () => (

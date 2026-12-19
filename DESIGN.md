@@ -10,7 +10,7 @@
 > **Rule:** never redesign, reinterpret, simplify, trace, or regenerate the Relay Grid geometry.
 >
 > **Token architecture note:** this document's canonical namespace is `--scripe-*`
-> (defined in `src/app/globals.css`, top of file). The product shell continues to
+> (defined in `src/shell/globals.css`, top of file). The product shell continues to
 > consume `--nx-*` and the auth vault continues to consume `--sx-*` — both are
 > re-based to read `--scripe-*` values for their colour/identity duties, so this
 > document's colour law applies to them unchanged. Renaming 580+ `--nx-*`
@@ -86,7 +86,7 @@ The vector source is the source of truth. 3D is a treatment of that geometry, ne
 | Light Subtle      | `#EEF0EB` | light nested surface                         |
 | Accent Text Light | `#4C6200` | accessible brand-text duty on light surfaces |
 
-> **Reconciliation note (`globals.css` live tokens):** Earlier draft values (`#050506` void, `#0D0D0E` ink, `#151719` carbon, `#1D2022` subtle, `#2C3033` / `#D5D9D3` borders) were evolved in `src/app/globals.css` to cure `#050506` black crush while preserving `>= 4.5:1` / `>= 3.0:1` WCAG AA/AAA contrast across all 4 surface tiers. `#0B0D10` / `#15181C` / `#1F242B` / `#CFD4CD` are the canonical live values.
+> **Reconciliation note (`globals.css` live tokens):** Earlier draft values (`#050506` void, `#0D0D0E` ink, `#151719` carbon, `#1D2022` subtle, `#2C3033` / `#D5D9D3` borders) were evolved in `src/shell/globals.css` to cure `#050506` black crush while preserving `>= 4.5:1` / `>= 3.0:1` WCAG AA/AAA contrast across all 4 surface tiers. `#0B0D10` / `#15181C` / `#1F242B` / `#CFD4CD` are the canonical live values.
 
 ### The Signal Lime rule
 
@@ -163,7 +163,7 @@ Canonical identity source of truth:
 
 `--scripe-*`
 
-Defined at the top of `src/app/globals.css`. The product shell (`--nx-*`, ~580 consumer
+Defined at the top of `src/shell/globals.css`. The product shell (`--nx-*`, ~580 consumer
 files) and the auth vault (`--sx-*`, ~45 consumer files) are **live, active namespaces** —
 not deprecated — re-based to read `--scripe-*` values for every colour/identity duty.
 `--edge-*` is the one namespace that is fully retired (Wave I1); it must never be revived.
@@ -627,7 +627,7 @@ public/brand/auth/login-hero-stage-dark.png
 
 Every asset above has exactly one active copy; there is no legacy `/app-logo.png` or
 `/scripe-icon-3d.png` remaining in `public/`. `public/manifest.json` and
-`src/app/layout.tsx` metadata reference this set exclusively.
+`src/routes/__root.tsx` metadata reference this set exclusively.
 
 ---
 

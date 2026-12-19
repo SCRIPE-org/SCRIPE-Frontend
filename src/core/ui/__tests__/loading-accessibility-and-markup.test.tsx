@@ -1,7 +1,7 @@
 import React from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import AuthLoading from "../../../app/(auth)/loading";
+import AuthLoading from "../../../shell/auth/Loading";
 import { LoadingSpinner } from "../loading-spinner";
 
 let mockLoadingStyle: "spinner" | "dots" | "pulse" = "spinner";

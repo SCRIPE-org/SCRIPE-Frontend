@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { routeHead } from "@/app/route-head";
-import Loading from "@/app/(modules)/(workspace-plugins)/loading";
-import PageError from "@/app/(modules)/(workspace-plugins)/plugins/[installationId]/error";
-import NotFound from "@/app/(modules)/not-found";
+import { routeHead } from "@/shell/route-head";
+import Loading from "@/shell/modules/workspace-plugins/Loading";
+import PageError from "@/shell/modules/workspace-plugins/plugins/detail-installationId/Error";
+import NotFound from "@/shell/modules/NotFound";
 import { InstalledPluginDetailView } from "@modules/plugins";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 

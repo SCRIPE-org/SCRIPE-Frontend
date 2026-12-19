@@ -22,7 +22,6 @@ import { LegacyHubLaunchpadFallback } from "./LegacyHubLaunchpadFallback";
 const LegacyHubLazyHost = dynamic(
   () => import("./LegacyWorkspaceHubView").then((m) => ({ default: m.LegacyWorkspaceHubView })),
   {
-    ssr: false,
     loading: () => <LegacyHubLaunchpadFallback />,
   },
 );

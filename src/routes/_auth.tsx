@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import Layout from "@/app/(auth)/layout";
+import Layout from "@/shell/auth/Layout";
 
 export const Route = createFileRoute("/_auth")({
   component: () => (

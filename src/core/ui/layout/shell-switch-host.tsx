@@ -60,7 +60,6 @@ const AdaptiveShellHost = dynamic(
       default: m.AdaptiveShellPlaceholder,
     })),
   {
-    ssr: false,
     loading: () => <AdaptiveShellLoadingFallback />,
   },
 );

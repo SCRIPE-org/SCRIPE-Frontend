@@ -68,19 +68,27 @@ describe("local first-party HTTP bridge", () => {
     }
   });
 
-  it("routes all five first-party paths before the general API proxy", async () => {
-    for (const suffix of [
-      "session/establish",
-      "session/refresh",
-      "session/logout",
-      "sso/bind",
-      "sso/consume-binding",
-    ]) {
-      const res = await fetch(origin + "/api/auth/" + suffix);
-      expect(res.status).toBe(405);
-      expect(res.headers.get("allow")).toBe("POST");
-      expect(res.headers.get("content-security-policy")).toContain("default-src 'none'");
-    }
+  it.each(["GET", "PUT", "DELETE", "PATCH", "OPTIONS", "HEAD"])(
+    "rejects %s on all five first-party paths before the general API proxy",
+    async (method) => {
+      for (const suffix of [
+        "session/establish",
+        "session/refresh",
+        "session/logout",
+        "sso/bind",
+        "sso/consume-binding",
+      ]) {
+        const res = await fetch(origin + "/api/auth/" + suffix, { method });
+        expect(res.status).toBe(405);
+        expect(res.headers.get("allow")).toBe("POST");
+        expect(res.headers.get("cache-control")).toContain("no-store");
+        expect(res.headers.get("content-security-policy")).toContain("default-src 'none'");
+        await res.body?.cancel();
+      }
+    },
+  );
+
+  it("preserves the general proxy for other API paths", async () => {
     expect((await fetch(origin + "/api/v1/auth/admin/login")).status).toBe(418);
   });
 

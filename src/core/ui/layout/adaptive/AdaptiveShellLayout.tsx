@@ -49,21 +49,18 @@ import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
 
 const LazyAdaptiveSearchPalette = dynamic(
   () => import("./AdaptiveSearchPalette").then((m) => ({ default: m.AdaptiveSearchPalette })),
-  { ssr: false },
 );
 const LazyWorkspaceLoaderOverlay = dynamic(
   () =>
     import("@core/ui/layout/shared/workspace-loader-overlay").then((m) => ({
       default: m.WorkspaceLoaderOverlay,
     })),
-  { ssr: false },
 );
 const LazyWorkspaceUpgradeDialog = dynamic(
   () =>
     import("@core/ui/layout/shared/workspace-upgrade-dialog").then((m) => ({
       default: m.WorkspaceUpgradeDialog,
     })),
-  { ssr: false },
 );
 import {
   NOOP_TRANSITION_BRIDGE,
@@ -80,7 +77,6 @@ const AI_COPILOT_DEMO_ENABLED = process.env.VITE_SCRIPE_AI_DEMO === "true";
 const AiCopilotDemoHost = AI_COPILOT_DEMO_ENABLED
   ? dynamic(
       () => import("@/features/ai-copilot-demo").then((m) => ({ default: m.AiCopilotDemoHost })),
-      { ssr: false },
     )
   : null;
 

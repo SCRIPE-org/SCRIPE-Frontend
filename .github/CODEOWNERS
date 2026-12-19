@@ -8,7 +8,9 @@
 /src/core/ @SCRIPE-org/frontend-leads
 
 # Modules & Shell
-/src/app/ @SCRIPE-org/frontend-leads
+/src/shell/ @SCRIPE-org/frontend-leads
+/src/routes/ @SCRIPE-org/frontend-leads
+/server/ @SCRIPE-org/frontend-leads
 /src/modules/ @SCRIPE-org/frontend-leads
 /package.json @SCRIPE-org/frontend-leads
 /.github/ @SCRIPE-org/devops-team

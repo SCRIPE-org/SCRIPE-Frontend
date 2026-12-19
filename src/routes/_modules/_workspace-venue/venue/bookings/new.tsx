@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { redirectPage } from "@/app/(modules)/(workspace-venue)/venue/bookings/new/redirect";
-import { routeHead } from "@/app/route-head";
-import Loading from "@/app/(modules)/(workspace-venue)/loading";
-import PageError from "@/app/(modules)/error";
-import NotFound from "@/app/(modules)/not-found";
+import { redirectPage } from "@/shell/modules/workspace-venue/venue/bookings/new/redirect";
+import { routeHead } from "@/shell/route-head";
+import Loading from "@/shell/modules/workspace-venue/Loading";
+import PageError from "@/shell/modules/Error";
+import NotFound from "@/shell/modules/NotFound";
 
 export const Route = createFileRoute("/_modules/_workspace-venue/venue/bookings/new")({
   beforeLoad: redirectPage,

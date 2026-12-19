@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import Loading from "@/app/(auth)/loading";
-import PageError from "@/app/(auth)/error";
+import Loading from "@/shell/auth/Loading";
+import PageError from "@/shell/auth/Error";
 import { Suspense } from "react";
 import { MagicLinkCallbackView } from "@modules/auth/signin/src/presentation/views/MagicLinkCallbackView";
 

@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { redirectPage } from "@/app/(modules)/(workspace-analytics)/dashboard/redirect";
-import Loading from "@/app/(modules)/(workspace-analytics)/loading";
-import PageError from "@/app/(modules)/error";
-import NotFound from "@/app/(modules)/not-found";
+import { redirectPage } from "@/shell/modules/workspace-analytics/dashboard/redirect";
+import Loading from "@/shell/modules/workspace-analytics/Loading";
+import PageError from "@/shell/modules/Error";
+import NotFound from "@/shell/modules/NotFound";
 
 export const Route = createFileRoute("/_modules/dashboard")({
   beforeLoad: redirectPage,

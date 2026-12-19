@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { routeHead } from "@/app/route-head";
-import Loading from "@/app/(auth)/loading";
-import PageError from "@/app/(auth)/error";
+import { routeHead } from "@/shell/route-head";
+import Loading from "@/shell/auth/Loading";
+import PageError from "@/shell/auth/Error";
 import { Suspense } from "react";
 // The route renders the Elevate finalize screen (reuses useFinalizeViewModel
 // verbatim). The legacy SignupFinalizeView was removed in the G1 cleanup pass.

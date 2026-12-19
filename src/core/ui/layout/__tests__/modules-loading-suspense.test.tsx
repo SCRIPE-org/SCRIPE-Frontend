@@ -1,10 +1,10 @@
 import React, { Suspense } from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, act } from "@testing-library/react";
-import ModulesLayout from "../../../../app/(modules)/layout";
-import ModulesLoading from "../../../../app/(modules)/loading";
-import CrmLeadsLoading from "../../../../app/(modules)/(workspace-crm)/crm/leads/loading";
-import CrmOpportunityDetailLoading from "../../../../app/(modules)/(workspace-crm)/crm/opportunities/[id]/loading";
+import ModulesLayout from "../../../../shell/modules/Layout";
+import ModulesLoading from "../../../../shell/modules/Loading";
+import CrmLeadsLoading from "../../../../shell/modules/workspace-crm/crm/leads/Loading";
+import CrmOpportunityDetailLoading from "../../../../shell/modules/workspace-crm/crm/opportunities/detail-id/Loading";
 import { ModulesLoadingSkeleton } from "../modules-loading-skeleton";
 
 vi.mock("@core/providers/i18n-provider", () => ({

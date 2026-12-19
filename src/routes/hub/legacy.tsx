@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { routeHead } from "@/app/route-head";
-import Loading from "@/app/(hub)/hub/legacy/loading";
-import PageError from "@/app/(hub)/error";
+import { routeHead } from "@/shell/route-head";
+import Loading from "@/shell/hub/hub/legacy/Loading";
+import PageError from "@/shell/hub/Error";
 import { LegacyWorkspaceHubView } from "@modules/home";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 

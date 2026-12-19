@@ -47,7 +47,7 @@ import type { WorkspaceGroup } from "@core/navigation/domain/entities/WorkspaceG
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { LoadingRegion } from "@core/ui/loading-region";
 import { ShellBootstrapSkeleton } from "@core/ui/skeleton-composites";
-import { DashboardLayout } from "@core/ui/layout/dashboard-layout";
+import { DeferredDashboardLayout as DashboardLayout } from "@core/ui/layout/deferred-dashboard-layout";
 import {
   TenantContextRequiredGate,
   FeatureUnavailableGate,

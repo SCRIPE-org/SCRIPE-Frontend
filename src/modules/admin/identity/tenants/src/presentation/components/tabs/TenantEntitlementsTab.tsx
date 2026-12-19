@@ -286,7 +286,6 @@ const OverridesViewLazy = dynamic(
       default: m.OverridesView,
     })),
   {
-    ssr: false,
     loading: () => (
       <LoadingRegion loading={true}>
         <TableSkeleton rows={4} columns={3} />

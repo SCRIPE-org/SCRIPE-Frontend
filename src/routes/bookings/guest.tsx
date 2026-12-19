@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { routeHead } from "@/app/route-head";
+import { routeHead } from "@/shell/route-head";
 import { GuestBookingPortalView } from "@modules/venue/guest-portal/src/presentation/views/GuestBookingPortalView";
 
 /**

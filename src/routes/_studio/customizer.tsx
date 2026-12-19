@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { routeHead } from "@/app/route-head";
-import Loading from "@/app/(studio)/loading";
-import PageError from "@/app/(studio)/error";
+import { routeHead } from "@/shell/route-head";
+import Loading from "@/shell/studio/Loading";
+import PageError from "@/shell/studio/Error";
 import { CustomizerStudioView } from "@modules/customization/branding/src/presentation/views/CustomizerStudioView";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 

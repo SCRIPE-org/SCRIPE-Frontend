@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, notFound } from "@tanstack/react-router";
-import Layout from "@/app/(auth)/sileo-playground/layout";
-import Loading from "@/app/(auth)/loading";
-import PageError from "@/app/(auth)/error";
+import Layout from "@/shell/auth/sileo-playground/Layout";
+import Loading from "@/shell/auth/Loading";
+import PageError from "@/shell/auth/Error";
 
 export const Route = createFileRoute("/_auth/sileo-playground")({
   component: () => (

@@ -26,7 +26,6 @@ const MonitoringExportDialog = dynamic(
     import("@modules/monitoring/core").then((m) => ({
       default: m.MonitoringExportDialog,
     })),
-  { ssr: false },
 );
 
 /**

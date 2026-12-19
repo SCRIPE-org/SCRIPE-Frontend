@@ -2,7 +2,8 @@
 "use client";
 
 import type React from "react";
-import { useEffect } from "react";
+import type { FileRoutesByTo } from "@/routeTree.gen";
+import { lazy, Suspense, use, useEffect } from "react";
 import { usePathname } from "@core/routing/navigation";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import dynamic from "@core/routing/dynamic";
@@ -22,43 +23,65 @@ import { EnhancedToaster } from "@core/ui/enhanced-toaster";
 import { QueryAwareErrorBoundary } from "@core/ui/error-boundary";
 import { TooltipProvider } from "@core/ui/tooltip";
 import { RoutingProgressBar } from "@core/ui/routing-progress-bar";
-// Side-effect-only registration imports. These must run inside the client
-// module graph, not from the (server) root layout: a bare `import "./x"`
-// with no used binding, reached only from an async Server Component, was
-// silently dropped from the client bundle entirely -- registerXExtension()
-// never ran in the browser, so every consumer read back an empty registry
-// with no error (see customFieldsExtension.tsx's registeredApi). AppProvider
-// is itself rendered as JSX from layout.tsx, so its own import graph is
-// unconditionally part of the client bundle -- these are guaranteed to run.
-import "@modules/auth"; // Eagerly run component registrations
-import "@modules/identity"; // Eagerly run identity registrations
-import "@modules/customization"; // Eagerly run customization registrations
-import "@modules/entitlements"; // Eagerly run entitlements registrations
-import "@/modules/custom-fields/custom-fields/bootstrap"; // Registers the CustomFields GenericCrudView extension
+import "@modules/auth/di";
+
+// Resolve registrations and both locale dictionaries together. Keep the provider
+// tree mounted when login succeeds so tenant and language state survive navigation.
+let workspace: Promise<typeof import("@/shell/workspace-bootstrap")> | undefined;
+function loadWorkspace() {
+  return (workspace ??= import("@/shell/workspace-bootstrap").catch((error: unknown) => {
+    workspace = undefined;
+    throw error;
+  }));
+}
+function Locales({
+  children,
+  auth,
+  initialLanguage,
+}: {
+  children: React.ReactNode;
+  auth: boolean;
+  initialLanguage: Language;
+}) {
+  const locales = auth ? undefined : use(loadWorkspace()).workspaceLocales;
+  return (
+    <I18nProvider locales={locales} initialLanguage={initialLanguage}>
+      {children}
+    </I18nProvider>
+  );
+}
+const PreviewLocales = lazy(() =>
+  import("./workspace-i18n-provider").then(({ WorkspaceI18nProvider }) => ({
+    default: WorkspaceI18nProvider,
+  })),
+);
+const authScreens = new Set<string>([
+  "/login",
+  "/forgot-password",
+  "/reset-password",
+  "/setup-account",
+  "/signup",
+  "/signup/finalize",
+] satisfies (keyof FileRoutesByTo)[]);
 
 // Lazy-load React Query DevTools — dev only, zero production bundle cost
 const ReactQueryDevtools =
   process.env.NODE_ENV === "development"
-    ? dynamic(
-        () =>
-          import("@tanstack/react-query-devtools").then((m) => ({
-            default: m.ReactQueryDevtools,
-          })),
-        { ssr: false },
+    ? dynamic(() =>
+        import("@tanstack/react-query-devtools").then((m) => ({
+          default: m.ReactQueryDevtools,
+        })),
       )
     : null;
 
 // Lazy-load SignalR providers (~100KB @microsoft/signalr) — not needed for initial render
-const SignalRProvider = dynamic(
-  () => import("@core/providers/signalr-provider").then((m) => ({ default: m.SignalRProvider })),
-  { ssr: false },
+const SignalRProvider = dynamic(() =>
+  import("@core/providers/signalr-provider").then((m) => ({ default: m.SignalRProvider })),
 );
-const NotificationSignalRProvider = dynamic(
-  () =>
-    import("@core/providers/notification-provider").then((m) => ({
-      default: m.NotificationSignalRProvider,
-    })),
-  { ssr: false },
+const NotificationSignalRProvider = dynamic(() =>
+  import("@core/providers/notification-provider").then((m) => ({
+    default: m.NotificationSignalRProvider,
+  })),
 );
 
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -100,6 +123,8 @@ export function AppProvider({
   const pathname = usePathname() ?? "";
   const isIsolatedPreview = isFrameablePreviewPath(pathname);
 
+  const auth = authScreens.has(pathname.replace(/\/+$/, ""));
+
   useEffect(() => {
     if (isIsolatedPreview) return;
     if (
@@ -126,9 +151,11 @@ export function AppProvider({
           nonce={nonce}
         >
           <TooltipProvider>
-            <I18nProvider initialLanguage={initialLanguage} isolatedPreview>
-              {children}
-            </I18nProvider>
+            <Suspense fallback={null}>
+              <PreviewLocales initialLanguage={initialLanguage} isolatedPreview>
+                {children}
+              </PreviewLocales>
+            </Suspense>
           </TooltipProvider>
         </NextThemesProvider>
       </IsolatedPreviewProvider>
@@ -143,26 +170,28 @@ export function AppProvider({
             <RoutingProgressBar />
             <ServiceProvider>
               <SettingsProvider>
-                <I18nProvider initialLanguage={initialLanguage}>
-                  <QueryAwareErrorBoundary>
-                    <PermissionProvider>
-                      <TenantContextProvider>
-                        <SignalRProvider>
-                          <NotificationSignalRProvider>
-                            <NavigationProvider>
-                              <WorkspaceProvider>
-                                <AuthRefreshProvider intervalMs={1000 * 60 * 5}>
-                                  <RouteGuard>{children}</RouteGuard>
-                                </AuthRefreshProvider>
-                              </WorkspaceProvider>
-                            </NavigationProvider>
-                          </NotificationSignalRProvider>
-                        </SignalRProvider>
-                      </TenantContextProvider>
-                    </PermissionProvider>
-                  </QueryAwareErrorBoundary>
-                  <EnhancedToaster />
-                </I18nProvider>
+                <Suspense fallback={null}>
+                  <Locales auth={auth} initialLanguage={initialLanguage}>
+                    <QueryAwareErrorBoundary>
+                      <PermissionProvider>
+                        <TenantContextProvider>
+                          <SignalRProvider>
+                            <NotificationSignalRProvider>
+                              <NavigationProvider>
+                                <WorkspaceProvider>
+                                  <AuthRefreshProvider intervalMs={1000 * 60 * 5}>
+                                    <RouteGuard>{children}</RouteGuard>
+                                  </AuthRefreshProvider>
+                                </WorkspaceProvider>
+                              </NavigationProvider>
+                            </NotificationSignalRProvider>
+                          </SignalRProvider>
+                        </TenantContextProvider>
+                      </PermissionProvider>
+                    </QueryAwareErrorBoundary>
+                    <EnhancedToaster />
+                  </Locales>
+                </Suspense>
               </SettingsProvider>
             </ServiceProvider>
           </TooltipProvider>

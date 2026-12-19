@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, notFound } from "@tanstack/react-router";
-import Layout from "@/app/(dev-poc)/skeleton-poc/layout";
+import Layout from "@/shell/dev-poc/skeleton-poc/Layout";
 
 export const Route = createFileRoute("/skeleton-poc")({
   component: () => (

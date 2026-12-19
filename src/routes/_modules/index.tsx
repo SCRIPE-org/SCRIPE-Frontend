@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import Page from "@/app/(modules)/HomePage";
-import Loading from "@/app/(modules)/loading";
-import PageError from "@/app/(modules)/error";
-import NotFound from "@/app/(modules)/not-found";
+import Page from "@/shell/modules/HomePage";
+import Loading from "@/shell/modules/Loading";
+import PageError from "@/shell/modules/Error";
+import NotFound from "@/shell/modules/NotFound";
 
 export const Route = createFileRoute("/_modules/")({
   component: Page,

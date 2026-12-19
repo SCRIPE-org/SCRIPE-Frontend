@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import Page from "@/app/(auth)/privacy/PrivacyPage";
-import { routeHead } from "@/app/route-head";
+import Page from "@/shell/auth/privacy/PrivacyPage";
+import { routeHead } from "@/shell/route-head";
 import { BRAND } from "@core/config/branding";
-import Loading from "@/app/(auth)/loading";
-import PageError from "@/app/(auth)/error";
+import Loading from "@/shell/auth/Loading";
+import PageError from "@/shell/auth/Error";
 
 export const Route = createFileRoute("/_auth/privacy")({
   component: Page,

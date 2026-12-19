@@ -17,16 +17,11 @@ const alias = Object.entries(tsconfig.compilerOptions.paths)
 
 export default defineConfig(({ mode, command, isPreview }) => {
   // Never spread process.env or server-only relay settings into browser code.
-  const env = loadEnv(mode, import.meta.dirname, ["SCRIPE_", "NEXT_PUBLIC_", "VITE_"]);
+  const env = loadEnv(mode, import.meta.dirname, ["SCRIPE_", "VITE_"]);
   const target = env.SCRIPE_API_INTERNAL_URL || "http://localhost:5035";
   const browser = Object.fromEntries(
-    Object.entries(env)
-      .filter(([key]) => key.startsWith("NEXT_PUBLIC_"))
-      .map(([key, value]) => ["VITE_" + key.slice(12), value]),
+    Object.entries(env).filter(([key]) => key.startsWith("VITE_")),
   );
-  for (const [key, value] of Object.entries(env)) {
-    if (key.startsWith("VITE_")) browser[key] = value;
-  }
   // Use an explicit, opt-in local profile for the .NET development origin
   // policy. Never expose the internal relay address in browser configuration.
   const integration = mode === "integration" || mode === "development";
@@ -58,7 +53,11 @@ export default defineConfig(({ mode, command, isPreview }) => {
         transformIndexHtml: (html) =>
           html.replace("__SCRIPE_PRE_PAINT__", () => PRE_PAINT_INIT_SCRIPT),
       },
-      tanstackRouter(),
+      tanstackRouter({
+        // Split page views by route. Shared loading, error and not-found views
+        // must be available even if the page chunk is slow or fails to load.
+        codeSplittingOptions: { defaultBehavior: [["component"]] },
+      }),
       react(),
     ],
     resolve: { alias },

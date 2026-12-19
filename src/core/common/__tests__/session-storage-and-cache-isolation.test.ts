@@ -85,7 +85,7 @@ function loadServiceWorkerInSandbox() {
 }
 
 describe("Service Worker static-only cache isolation (SW-01)", () => {
-  it("excludes '/' from APP_SHELL, purges legacy v2 dynamic caches on activate, and never intercepts /api/*, ?_rsc=, cross-origin, or Authorization fetches", async () => {
+  it("excludes '/', purges dynamic caches, and bypasses API, metadata, cross-origin and authenticated requests", async () => {
     const { listeners, cacheBuckets, fetchMock } = loadServiceWorkerInSandbox();
 
     // Pre-populate legacy poisoned dynamic cache
@@ -120,7 +120,8 @@ describe("Service Worker static-only cache isolation (SW-01)", () => {
     const forbiddenRequests = [
       new Request("https://api.scripe.org/api/v1/crm/leads"),
       new Request("https://scripe.admin.scripe.org/api/auth/session/refresh"),
-      new Request("https://scripe.admin.scripe.org/overview?_rsc=abc123"),
+      new Request("https://scripe.admin.scripe.org/assets/main.js?_metadata=abc123"),
+      new Request("https://scripe.admin.scripe.org/_internal/data/private.js"),
       new Request("https://scripe.admin.scripe.org/brand/logo.png", {
         headers: { Authorization: "Bearer secret-jwt" },
       }),

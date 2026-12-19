@@ -1,8 +1,6 @@
 import { lazy, Suspense, type ComponentType, type ReactNode } from "react";
 
 interface LazyOptions {
-  /** All views run in the browser. Existing explicit client-only declarations are accepted. */
-  ssr?: false;
   loading?: () => ReactNode;
 }
 

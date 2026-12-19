@@ -2,8 +2,8 @@ import { createRoot } from "react-dom/client";
 import { RouterProvider } from "@tanstack/react-router";
 import { createAppRouter } from "./router";
 import { loginVisit } from "@core/routing/login-visit";
-import "./app/globals.css";
-import "./app/adaptive-shell.css";
+import "./shell/globals.css";
+import "./shell/adaptive-shell.css";
 
 const router = createAppRouter();
 
