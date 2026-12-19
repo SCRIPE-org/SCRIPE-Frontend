@@ -202,6 +202,29 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
     expect(onSelectId).toHaveBeenCalledWith("row-1");
   });
 
+  it("removes both CSV entry points when create permission is revoked", () => {
+    const vm = makeViewModel({ createItem: vi.fn() });
+    const page = (canCreate: boolean) => (
+      <GenericCrudView<FacilityRow>
+        title="Facilities"
+        viewModel={vm}
+        config={{
+          titleKey: "facilities.title",
+          subtitleKey: "facilities.subtitle",
+          columns: [{ key: "name", label: "Name" }],
+          bulkOptions: { enableCsvImport: true },
+          permissions: { canCreate },
+        }}
+      />
+    );
+    const { rerender } = render(page(true));
+    expect(screen.getByLabelText("Import CSV")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Import CSV" })).toBeInTheDocument();
+    rerender(page(false));
+    expect(screen.queryByLabelText("Import CSV")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Import CSV" })).toBeNull();
+  });
+
   it("ignores prototype-polluting headers during CSV import", async () => {
     const createItem = vi.fn().mockResolvedValue({});
     render(

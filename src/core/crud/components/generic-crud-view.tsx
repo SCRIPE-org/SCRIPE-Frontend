@@ -54,9 +54,9 @@ import { LoadingRegion, QueryUiStateFrame } from "@core/ui/loading-region";
 import { KanbanSkeleton } from "@core/ui/skeleton-composites";
 import { ErrorMessage } from "@core/ui/error-message";
 import { EmptyState } from "@core/ui/empty-state";
-import { PageHeader } from "@core/ui/page-header";
+import { CrudPageHeader } from "./crud-page-header";
+
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useCrudSavedViews } from "../hooks/useCrudSavedViews";
 import { useCrudActions } from "../hooks/useCrudActions";
@@ -68,28 +68,17 @@ import type { GenericCrudViewProps } from "./generic-crud-view-props";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { useCallback, useMemo, memo, useEffect, useState, useRef } from "react";
 import {
-  Users,
-  Sliders,
-  ListTodo,
-  Activity,
-  ShieldCheck,
-  Key,
-  FileText,
+  Plus,
   Inbox,
   Lock,
-  Download,
-  Upload,
-  Printer,
   AlertCircle,
   RefreshCw,
   ChevronDown,
-  Plus,
   Search,
   BarChart3,
   Settings2,
   X,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import { submitCrudUpdate } from "../submitCrudForm";
 import { useCrudAccess } from "../hooks/useCrudAccess";
 import { useCrudColumns } from "../hooks/useCrudColumns";
@@ -298,35 +287,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         ? handleDelete
         : (item: T) => handleIndividualAction(action, item),
   }));
-
-  // The glyph only — PageHeader owns the tile, its size and its single accent
-  // hue. The per-resource colours this used to hand out (success for parties,
-  // danger for analytics…) gave each list page an accent found nowhere else in
-  // the product, which is the incoherence the shared header exists to end.
-  const getPageIcon = (): LucideIcon => {
-    // Keyed off `resource` ONLY. This used to also match English substrings
-    // against `title`, which is the TRANSLATED page title — so in Arabic none
-    // of them matched and the page icon changed when the user switched
-    // language.
-    const res = config?.resource?.toLowerCase() || "";
-
-    if (res.includes("staff") || res.includes("hrms") || res.includes("party")) return Users;
-    if (res.includes("crm") || res.includes("lead")) return Users;
-    if (res.includes("work") || res.includes("task")) return ListTodo;
-    if (res.includes("custom") || res.includes("field")) return Sliders;
-    if (res.includes("analytics") || res.includes("metric") || res.includes("event"))
-      return Activity;
-    if (res.includes("compliance") || res.includes("consent") || res.includes("gdpr"))
-      return ShieldCheck;
-    if (
-      res.includes("entitlement") ||
-      res.includes("quota") ||
-      res.includes("plan") ||
-      res.includes("billing")
-    )
-      return Key;
-    return FileText;
-  };
 
   const wrappedTableBulkActions: DataGridBulkAction[] = permittedBulkActions.map((action) => ({
     ...action,
@@ -575,24 +535,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     [columns, viewModel, operationSuccess, operationError, t],
   );
 
-  const handlePdfPrint = useCallback(() => {
-    if (typeof window !== "undefined") {
-      window.print();
-    }
-  }, []);
-
-  const getButtonSize = () => {
-    switch (settings.spacingSize) {
-      case "compact":
-        return "sm";
-      case "comfortable":
-      case "spacious":
-        return "lg";
-      default:
-        return "default";
-    }
-  };
-
   // `canView` is documented as "if false, entire view is hidden" but was
   // computed and never read, so a module that declared it got no enforcement
   // at all. It is enforced here, above every other branch — a user without
@@ -671,6 +613,18 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   const effectiveDataExchange =
     config?.dataExchange ??
     (config?.entityTypeKey ? { entityKey: config.entityTypeKey } : undefined);
+
+  const dataExchangeActions = effectiveDataExchange ? (
+    <DataExchangeToolbarActions
+      entityKey={effectiveDataExchange.entityKey}
+      enableMultiSheetMigration={effectiveDataExchange.enableMultiSheetMigration}
+      multiSheetEntityKeys={effectiveDataExchange.multiSheetEntityKeys}
+      activeSearch={effectiveDataExchange.activeSearch ?? viewModel.searchValue}
+      activeFilters={effectiveDataExchange.activeFilters}
+      onImportComplete={() => viewModel.refresh()}
+      onOverlayOpenChange={setIsDataExchangeOpen}
+    />
+  ) : null;
 
   const hasCompactKpiStrip = Boolean(
     config?.kpiCards && config.kpiStyle === "compact" && isStatGridItemsArray(config.kpiCards),
@@ -826,8 +780,8 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       }}
     >
       {/* Hidden CSV file input when CSV import is enabled */}
-      {config?.bulkOptions?.enableCsvImport && (
-        <input
+      {config?.bulkOptions?.enableCsvImport && effectivePermissions.canCreate && (
+        <Input
           ref={csvInputRef}
           type="file"
           accept=".csv,text/csv"
@@ -838,181 +792,30 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         />
       )}
 
-      {/* The one page header. It owns the icon tile, the h1 and the description
-          measure; the action cluster rides its actions slot, so a list page and
-          a record page open identically. */}
       {!config?.hidePageHeader && !isEmbeddedSurface && !isTableFocusMode && (
-        <PageHeader
-          className="mb-0"
-          compact={isIntegratedToolbar}
-          icon={getPageIcon()}
+        <CrudPageHeader
           title={title}
-          description={subtitle}
-          actions={
-            <>
-              {(effectiveViewSwitchPosition === "header" ||
-                effectiveViewSwitchPosition === "both") && <CrudViewSwitcher {...switcherProps} />}
-              {effectiveDataExchange && !effectiveDataExchange.hideToolbarActions && (
-                <DataExchangeToolbarActions
-                  entityKey={effectiveDataExchange.entityKey}
-                  enableMultiSheetMigration={effectiveDataExchange.enableMultiSheetMigration}
-                  multiSheetEntityKeys={effectiveDataExchange.multiSheetEntityKeys}
-                  activeSearch={effectiveDataExchange.activeSearch ?? viewModel.searchValue}
-                  activeFilters={effectiveDataExchange.activeFilters}
-                  onImportComplete={() => viewModel.refresh()}
-                  onOverlayOpenChange={setIsDataExchangeOpen}
-                />
-              )}
-              {config?.bulkOptions?.enableCsvExport && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size={getButtonSize()}
-                  onClick={handleCsvExport}
-                  className="flex-1 sm:flex-none"
-                >
-                  <Download className="me-2 h-4 w-4" aria-hidden="true" />
-                  {t("common.exportCsv", { defaultValue: "CSV" })}
-                </Button>
-              )}
-              {config?.bulkOptions?.enableCsvImport && effectivePermissions.canCreate && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size={getButtonSize()}
-                  onClick={() => csvInputRef.current?.click()}
-                  className="flex-1 sm:flex-none"
-                >
-                  <Upload className="me-2 h-4 w-4" aria-hidden="true" />
-                  {t("common.importCsv", { defaultValue: "Import CSV" })}
-                </Button>
-              )}
-              {config?.bulkOptions?.enablePdfPrint && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size={getButtonSize()}
-                  onClick={handlePdfPrint}
-                  className="flex-1 sm:flex-none"
-                >
-                  <Printer className="me-2 h-4 w-4" aria-hidden="true" />
-                  {t("common.printPdf", { defaultValue: "Print / PDF" })}
-                </Button>
-              )}
-              {permittedCustomActions?.map((action, index) => {
-                const buttonNode = (
-                  <Button
-                    key={action.tooltip ? undefined : index}
-                    onClick={() => handleCustomAction(action)}
-                    variant={action.variant || "default"}
-                    size={getButtonSize()}
-                    className={cn(
-                      action.tooltip ? "w-full sm:w-auto" : "flex-1 sm:flex-none",
-                      action.className,
-                    )}
-                    loading={action.loading}
-                    disabled={action.disabled}
-                  >
-                    {!action.loading && action.icon && (
-                      <span className="me-2" aria-hidden="true">
-                        {action.icon}
-                      </span>
-                    )}
-                    {action.label}
-                  </Button>
-                );
-
-                if (!action.tooltip) {
-                  return buttonNode;
-                }
-
-                return (
-                  <TooltipProvider key={index} delayDuration={200}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span
-                          className="inline-flex flex-1 sm:flex-none"
-                          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-                          tabIndex={action.disabled ? 0 : undefined}
-                        >
-                          {buttonNode}
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent>{action.tooltip}</TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                );
-              })}
-              {!ownsBulkBarInTable &&
-                config?.enableBulkActions === true &&
-                viewModel.selectedItems.length > 0 &&
-                permittedBulkActions.map((action, index) => {
-                  const meetsMin =
-                    !action.minItems || viewModel.selectedItems.length >= action.minItems;
-                  const meetsMax =
-                    !action.maxItems || viewModel.selectedItems.length <= action.maxItems;
-                  const enabled = meetsMin && meetsMax;
-
-                  return (
-                    <Button
-                      key={index}
-                      onClick={() => handleBulkAction(action, viewModel.selectedItems)}
-                      variant={action.variant || "outline"}
-                      size={getButtonSize()}
-                      className="flex-1 sm:flex-none"
-                      disabled={!enabled}
-                    >
-                      {action.icon && (
-                        <span className="me-2" aria-hidden="true">
-                          {action.icon}
-                        </span>
-                      )}
-                      {action.label.replace("{count}", viewModel.selectedItems.length.toString())}
-                    </Button>
-                  );
-                })}
-              {!ownsBulkBarInTable &&
-                config?.enableBulkActions === true &&
-                viewModel.selectedItems.length > 0 && (
-                  <Button
-                    onClick={() => viewModel.setSelectedItems([])}
-                    variant="outline"
-                    size={getButtonSize()}
-                    className="flex-1 sm:flex-none"
-                  >
-                    {t("common.clearSelection")}
-                  </Button>
-                )}
-              {(ownsBulkBarInTable ||
-                !config ||
-                config.enableBulkActions !== true ||
-                viewModel.selectedItems.length === 0) &&
-                !config?.hideActionButtons && (
-                  <>
-                    <Button
-                      onClick={viewModel.refresh}
-                      variant="outline"
-                      size={isIntegratedToolbar ? "sm" : getButtonSize()}
-                      className="flex-1 sm:flex-none"
-                    >
-                      {t("common.refresh")}
-                    </Button>
-                    {/* No className: the primary variant IS the primary treatment. */}
-                    {showAddButton && (
-                      <Button
-                        onClick={handleCreateClick}
-                        className="flex-1 sm:flex-none"
-                        size={isIntegratedToolbar ? "sm" : getButtonSize()}
-                      >
-                        <Plus className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                        {t("common.add")}
-                      </Button>
-                    )}
-                  </>
-                )}
-            </>
-          }
-        />
+          subtitle={subtitle}
+          config={config}
+          viewModel={viewModel}
+          ownsBulkBarInTable={ownsBulkBarInTable}
+          canCreate={effectivePermissions.canCreate}
+          showAddButton={showAddButton}
+          permittedCustomActions={permittedCustomActions}
+          permittedBulkActions={permittedBulkActions}
+          handleBulkAction={handleBulkAction}
+          handleCustomAction={handleCustomAction}
+          handleCreateClick={handleCreateClick}
+          handleCsvExport={handleCsvExport}
+          onImport={() => csvInputRef.current?.click()}
+        >
+          {(effectiveViewSwitchPosition === "header" || effectiveViewSwitchPosition === "both") && (
+            <CrudViewSwitcher {...switcherProps} />
+          )}
+          {effectiveDataExchange &&
+            !effectiveDataExchange.hideToolbarActions &&
+            dataExchangeActions}
+        </CrudPageHeader>
       )}
 
       {/* Legacy View Switcher & Toolbar (preserved when integratedToolbar is not active) */}
@@ -1030,17 +833,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
               {config?.toolbarContent}
             </div>
             {showToolbarDataExchange && (
-              <div className="flex items-center gap-2 sm:ms-auto">
-                <DataExchangeToolbarActions
-                  entityKey={effectiveDataExchange!.entityKey}
-                  enableMultiSheetMigration={effectiveDataExchange!.enableMultiSheetMigration}
-                  multiSheetEntityKeys={effectiveDataExchange!.multiSheetEntityKeys}
-                  activeSearch={effectiveDataExchange!.activeSearch ?? viewModel.searchValue}
-                  activeFilters={effectiveDataExchange!.activeFilters}
-                  onImportComplete={() => viewModel.refresh()}
-                  onOverlayOpenChange={setIsDataExchangeOpen}
-                />
-              </div>
+              <div className="flex items-center gap-2 sm:ms-auto">{dataExchangeActions}</div>
             )}
             {(effectiveViewSwitchPosition === "toolbar" ||
               effectiveViewSwitchPosition === "both") && (
@@ -1180,17 +973,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
               showIntegratedDensityToggle ||
               showToolbarViewSwitcher) && (
               <div className="flex flex-wrap items-center justify-between gap-1.5 sm:ms-auto sm:justify-end">
-                {showToolbarDataExchange && (
-                  <DataExchangeToolbarActions
-                    entityKey={effectiveDataExchange!.entityKey}
-                    enableMultiSheetMigration={effectiveDataExchange!.enableMultiSheetMigration}
-                    multiSheetEntityKeys={effectiveDataExchange!.multiSheetEntityKeys}
-                    activeSearch={effectiveDataExchange!.activeSearch ?? viewModel.searchValue}
-                    activeFilters={effectiveDataExchange!.activeFilters}
-                    onImportComplete={() => viewModel.refresh()}
-                    onOverlayOpenChange={setIsDataExchangeOpen}
-                  />
-                )}
+                {showToolbarDataExchange && dataExchangeActions}
                 {integratedDensityButton}
                 {showToolbarViewSwitcher && (
                   <CrudViewSwitcher {...switcherProps} className="max-w-full" />
@@ -1376,17 +1159,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                   showToolbarViewSwitcher ||
                   recordExperienceConfig) ? (
                   <>
-                    {showToolbarDataExchange && (
-                      <DataExchangeToolbarActions
-                        entityKey={effectiveDataExchange!.entityKey}
-                        enableMultiSheetMigration={effectiveDataExchange!.enableMultiSheetMigration}
-                        multiSheetEntityKeys={effectiveDataExchange!.multiSheetEntityKeys}
-                        activeSearch={effectiveDataExchange!.activeSearch ?? viewModel.searchValue}
-                        activeFilters={effectiveDataExchange!.activeFilters}
-                        onImportComplete={() => viewModel.refresh()}
-                        onOverlayOpenChange={setIsDataExchangeOpen}
-                      />
-                    )}
+                    {showToolbarDataExchange && dataExchangeActions}
                     {recordExperienceConfig && (
                       <Button
                         type="button"
