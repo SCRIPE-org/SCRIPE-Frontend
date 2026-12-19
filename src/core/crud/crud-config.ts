@@ -1,4 +1,3 @@
-import type { PaginationInfo } from "@core/common/pagination";
 import type { DataExchangeFeatureConfig } from "@core/data-exchange";
 import type { RecordExperienceCapability } from "@core/record-experience";
 import type { FieldConfig } from "@core/ui/forms/generic-form";
@@ -36,9 +35,7 @@ export interface CrudRecordExperienceConfig<TItem = any> {
 
 /** Configuration shared by all GenericCrudView presentation modes. */
 export interface CrudConfig<TItem = any> {
-  /* ========================================
-   * PAGE CONFIGURATION
-   * ======================================== */
+  // PAGE CONFIGURATION
   /** Translation key for the page title */
   titleKey: string;
   /** Translation key for the page subtitle */
@@ -52,9 +49,7 @@ export interface CrudConfig<TItem = any> {
   /** Opt out of automatic server-side sort forwarding even when `viewModel.handleSortChange` exists */
   clientSideSorting?: boolean;
 
-  /* ========================================
-   * TABLE & FORM CONFIGURATION
-   * ======================================== */
+  // TABLE & FORM CONFIGURATION
   /** Column definitions for the table */
   columns: CrudColumn<TItem>[];
   /** Field definitions for create form (omit for read-only views) */
@@ -66,9 +61,7 @@ export interface CrudConfig<TItem = any> {
   /** Function to get initial values for edit form */
   editInitialValues?: (item: TItem) => Record<string, any>;
 
-  /* ========================================
-   * ACTION CONFIGURATION
-   * ======================================== */
+  // ACTION CONFIGURATION
   /** Function to generate individual row actions */
   getActions?: (vm: any, t: any, handleDelete?: (item: TItem) => void) => CrudAction<TItem>[];
   /** Generic bulk actions for selected items */
@@ -78,9 +71,7 @@ export interface CrudConfig<TItem = any> {
   /** Whether bulk actions are enabled */
   enableBulkActions?: boolean;
 
-  /* ========================================
-   * CUSTOMIZATION
-   * ======================================== */
+  // CUSTOMIZATION
   /** Custom header content (between title and table) */
   customHeaderContent?: React.ReactNode;
   /** Custom footer content (after table) */
@@ -262,9 +253,7 @@ export interface CrudConfig<TItem = any> {
   /** Opt-in adaptive Record Experience host (`SCRIPE-821` / `V07.1 S05 + Amendment A`). */
   recordExperience?: CrudRecordExperienceConfig<TItem>;
 
-  /* ========================================
-   * PERMISSIONS CONFIGURATION
-   * ======================================== */
+  // PERMISSIONS CONFIGURATION
   /**
    * Permission configuration for this CRUD view.
    * If provided, controls visibility of Add button, Edit/Delete actions.
@@ -308,46 +297,3 @@ export interface CrudConfig<TItem = any> {
 }
 
 export type GenericCrudConfig<TItem = any> = CrudConfig<TItem>;
-
-export interface GenericCrudViewProps<T> {
-  // Original props (for backward compatibility)
-  title?: string;
-  subtitle?: string;
-  columns?: any[];
-  actions?: any[];
-  createFields?: FieldConfig[];
-  editFields?: FieldConfig[] | ((item: any) => FieldConfig[]);
-  viewModel: any;
-  pagination?: PaginationInfo & {
-    onPageChange: (page: number) => void;
-    onPageSizeChange?: (size: number) => void;
-    pageSizeOptions?: number[];
-  };
-  search?: {
-    value: string;
-    onChange: (term: string) => void;
-    inputRef?: React.RefObject<HTMLInputElement | null>;
-    placeholder?: string;
-  };
-
-  // New configuration-based props
-  config?: CrudConfig<T>;
-
-  // Direct workbench props (optional overrides/aliases for config)
-  tableId?: string;
-  summaryContent?: React.ReactNode;
-  defaultSummaryCollapsed?: boolean;
-  toolbarFilters?: React.ReactNode;
-  toolbarActiveFilterCount?: number;
-  toolbarAppliedFilters?: React.ReactNode;
-  onRowClick?: (item: T) => void;
-  getRowHref?: (item: T) => string | null | undefined;
-  renderDetailDrawer?: (item: T, helpers: CrudDetailDrawerHelpers) => React.ReactNode;
-  detailDrawerTitle?: (item: T) => string;
-
-  // Callback when create button is clicked
-  onCreateClick?: () => void | Promise<void>;
-
-  /** Optional custom empty state node */
-  emptyState?: React.ReactNode;
-}

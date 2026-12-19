@@ -75,7 +75,7 @@ import { useSettings } from "@core/providers/settings-provider";
 import { cn, resolveIntlLocale } from "@core/common/utils";
 import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
 import type { BulkAction, CrudAction, CrudViewMode, CustomAction } from "../crud-columns-actions";
-import type { GenericCrudViewProps } from "../crud-config";
+import type { GenericCrudViewProps } from "./generic-crud-view-props";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { useCallback, useMemo, memo, useEffect, useState, useRef, isValidElement } from "react";
 import {
