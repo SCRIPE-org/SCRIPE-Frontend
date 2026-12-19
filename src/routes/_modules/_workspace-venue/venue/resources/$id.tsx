@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-venue/Loading";
+import DetailRecordPending from "@/shell/modules/pending/DetailRecordPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_modules/_workspace-venue/venue/resources
       title: "Court Details | SCRIPE Venue",
       description: "Operational space detail, working hours, booking slot, and pricing.",
     }),
-  pendingComponent: Loading,
+  pendingComponent: DetailRecordPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });
