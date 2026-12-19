@@ -68,7 +68,7 @@ import { useCrudActions } from "../hooks/useCrudActions";
 import { useSettings } from "@core/providers/settings-provider";
 import { cn, resolveIntlLocale } from "@core/common/utils";
 import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
-import type { BulkAction, CrudAction, CrudViewMode } from "../crud-columns-actions";
+import type { CrudAction, CrudViewMode } from "../crud-columns-actions";
 import type { GenericCrudViewProps } from "./generic-crud-view-props";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { useCallback, useMemo, memo, useEffect, useState, useRef } from "react";
@@ -95,10 +95,8 @@ import {
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { usePermission } from "@core/hooks/use-permission";
-import { usePermissions } from "@core/hooks/use-permissions";
+import { useCrudAccess } from "../hooks/useCrudAccess";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
-import type { PermissionCode } from "@core/common/types/permissions";
 import {
   useCustomFieldsFormFields,
   useCustomFieldColumns,
@@ -238,7 +236,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   const settings = useSettings();
   const { t, language } = useCrudI18n();
   const intlLocale = resolveIntlLocale(language ?? "en");
-  const { hasPermission } = usePermissions();
 
   const feedback = useEnhancedToast();
   const { operationSuccess, operationError } = feedback;
@@ -569,111 +566,20 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         }
       : undefined;
 
-  // ========================================
-  // PERMISSION CHECKING LOGIC
-  // ========================================
-  // Call permission hooks at the top level (not inside useMemo/useCallback)
-  const resource = config?.resource;
-  const resourceViewPerm = usePermission(resource ? `${resource}.view` : "");
-  const resourceCreatePerm = usePermission(resource ? `${resource}.create` : "");
-  const resourceUpdatePerm = usePermission(resource ? `${resource}.update` : "");
-  const resourceDeletePerm = usePermission(resource ? `${resource}.delete` : "");
-
-  // Helper function to resolve permission values (no hooks inside)
-  const resolvePermissionValue = useCallback(
-    (value: boolean | PermissionCode | undefined, fallbackPermission: boolean): boolean => {
-      if (value === undefined) {
-        return fallbackPermission;
-      }
-      if (typeof value === "boolean") {
-        return value;
-      }
-      // A string IS a permission code — the documented form of this API.
-      // It used to fall through to `fallbackPermission`, and for a config
-      // that declares codes but no `resource` that fallback is
-      // usePermission("") === true (use-permission.ts:35). So every module
-      // using the documented string form failed OPEN: the control rendered
-      // for every user regardless of their permissions. `hasPermission` is
-      // the provider's memoised checker, so this fails CLOSED instead.
-      return hasPermission(value);
-    },
-    [hasPermission],
-  );
-
-  // Compute effective permissions
-  const perms = config?.permissions;
-  const effectivePermissions = useMemo(() => {
-    // If permissions object is provided, use it with fallbacks
-    if (perms) {
-      return {
-        canView: resolvePermissionValue(perms.canView, resourceViewPerm),
-        canCreate: resolvePermissionValue(perms.canCreate, resourceCreatePerm),
-        canUpdate: resolvePermissionValue(perms.canUpdate, resourceUpdatePerm),
-        canDelete: resolvePermissionValue(perms.canDelete, resourceDeletePerm),
-      };
-    }
-
-    // If resource is provided, use the pre-computed permission values
-    if (resource) {
-      return {
-        canView: resourceViewPerm,
-        canCreate: resourceCreatePerm,
-        canUpdate: resourceUpdatePerm,
-        canDelete: resourceDeletePerm,
-      };
-    }
-
-    // Default: all allowed (for backward compatibility)
-    return {
-      canView: true,
-      canCreate: true,
-      canUpdate: true,
-      canDelete: true,
-    };
-  }, [
-    perms,
-    resource,
-    resolvePermissionValue,
-    resourceViewPerm,
-    resourceCreatePerm,
-    resourceUpdatePerm,
-    resourceDeletePerm,
-  ]);
-
-  // Determine if Add button should be shown
-  const showAddButton = !config?.hideAddButton && effectivePermissions.canCreate;
-
-  // Hide actions column if specified.
-  // Declared AFTER the permission block on purpose: `canUpdate`/`canDelete`
-  // are documented as gating the row's Edit/Delete actions (see CrudPermissions)
-  // but were computed and never read. There is no built-in Edit/Delete — every
-  // module supplies its own through `getActions` — so gating keys off the two
-  // things that ARE identifiable: an action whose `onClick` is the injected
-  // `handleDelete`, and the opt-in `isEdit`/`isDelete` flags. An action that
-  // declares neither is never auto-hidden, so no existing config changes.
-  const actions = config?.hideActionsColumn
-    ? undefined
-    : rawActions
-        ?.filter((action) => {
-          if (action.requiredPermission && !hasPermission(action.requiredPermission)) {
-            return false;
-          }
-          const isDeleteAction = action.isDelete || action.onClick === handleDelete;
-          if (isDeleteAction && !effectivePermissions.canDelete) {
-            return false;
-          }
-          if (action.isEdit && !effectivePermissions.canUpdate) {
-            return false;
-          }
-          return true;
-        })
-        .map((action) => ({
-          ...action,
-          onClick:
-            action.onClick === handleDelete
-              ? handleDelete
-              : (item: any) => handleIndividualAction(action, item),
-        }));
+  const {
+    effectivePermissions,
+    showAddButton,
+    permittedRowActions,
+    permittedBulkActions,
+    permittedCustomActions,
+  } = useCrudAccess<T>(config, rawActions, handleDelete);
+  const actions = permittedRowActions?.map((action) => ({
+    ...action,
+    onClick:
+      action.onClick === handleDelete
+        ? handleDelete
+        : (item: T) => handleIndividualAction(action, item),
+  }));
 
   // The glyph only — PageHeader owns the tile, its size and its single accent
   // hue. The per-resource colours this used to hand out (success for parties,
@@ -703,13 +609,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       return Key;
     return FileText;
   };
-
-  const permittedBulkActions: BulkAction[] =
-    config?.enableBulkActions === true && config?.bulkActions
-      ? config.bulkActions.filter(
-          (action) => !action.requiredPermission || hasPermission(action.requiredPermission),
-        )
-      : [];
 
   const wrappedTableBulkActions: DataGridBulkAction[] = permittedBulkActions.map((action) => ({
     ...action,
@@ -1297,55 +1196,50 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                   {t("common.printPdf", { defaultValue: "Print / PDF" })}
                 </Button>
               )}
-              {config?.customActions
-                ?.filter(
-                  (action) =>
-                    !action.requiredPermission || hasPermission(action.requiredPermission),
-                )
-                .map((action, index) => {
-                  const buttonNode = (
-                    <Button
-                      key={action.tooltip ? undefined : index}
-                      onClick={() => handleCustomAction(action)}
-                      variant={action.variant || "default"}
-                      size={getButtonSize()}
-                      className={cn(
-                        action.tooltip ? "w-full sm:w-auto" : "flex-1 sm:flex-none",
-                        action.className,
-                      )}
-                      loading={action.loading}
-                      disabled={action.disabled}
-                    >
-                      {!action.loading && action.icon && (
-                        <span className="me-2" aria-hidden="true">
-                          {action.icon}
+              {permittedCustomActions?.map((action, index) => {
+                const buttonNode = (
+                  <Button
+                    key={action.tooltip ? undefined : index}
+                    onClick={() => handleCustomAction(action)}
+                    variant={action.variant || "default"}
+                    size={getButtonSize()}
+                    className={cn(
+                      action.tooltip ? "w-full sm:w-auto" : "flex-1 sm:flex-none",
+                      action.className,
+                    )}
+                    loading={action.loading}
+                    disabled={action.disabled}
+                  >
+                    {!action.loading && action.icon && (
+                      <span className="me-2" aria-hidden="true">
+                        {action.icon}
+                      </span>
+                    )}
+                    {action.label}
+                  </Button>
+                );
+
+                if (!action.tooltip) {
+                  return buttonNode;
+                }
+
+                return (
+                  <TooltipProvider key={index} delayDuration={200}>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span
+                          className="inline-flex flex-1 sm:flex-none"
+                          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+                          tabIndex={action.disabled ? 0 : undefined}
+                        >
+                          {buttonNode}
                         </span>
-                      )}
-                      {action.label}
-                    </Button>
-                  );
-
-                  if (!action.tooltip) {
-                    return buttonNode;
-                  }
-
-                  return (
-                    <TooltipProvider key={index} delayDuration={200}>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span
-                            className="inline-flex flex-1 sm:flex-none"
-                            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-                            tabIndex={action.disabled ? 0 : undefined}
-                          >
-                            {buttonNode}
-                          </span>
-                        </TooltipTrigger>
-                        <TooltipContent>{action.tooltip}</TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  );
-                })}
+                      </TooltipTrigger>
+                      <TooltipContent>{action.tooltip}</TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                );
+              })}
               {!ownsBulkBarInTable &&
                 config?.enableBulkActions === true &&
                 viewModel.selectedItems.length > 0 &&

@@ -109,6 +109,8 @@ export interface CrudAction<TItem = any> {
    * existing config changes behaviour by upgrading.
    */
   isEdit?: boolean;
+  /** Identifies the existing details action regardless of the localized label. */
+  isView?: boolean;
   /**
    * Marks this as the row's DELETE action so `permissions.canDelete` gates it.
    * An action whose `onClick` is the `handleDelete` passed into `getActions`
