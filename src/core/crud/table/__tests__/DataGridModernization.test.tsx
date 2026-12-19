@@ -634,4 +634,253 @@ describe("SCRIPE-819 V06.1 S04 DataGrid Modernization, Adaptive Toolbar & FLS Gu
     fireEvent.click(exitFocusBtn);
     expect(screen.getByText("Total Headcount")).toBeInTheDocument();
   });
+
+  it("resets absent query state on Saved View apply, buffers draft column reset from configured defaults, and preserves resolved IDs on sorted exports", async () => {
+    const onSearch = vi.fn();
+    const onApplyFilterGroup = vi.fn();
+    const onSortChange = vi.fn();
+    const onGroupByChange = vi.fn();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+
+    const cols: DataGridColumn<RegistryRow>[] = [
+      { key: "name", label: "Employee", locked: true, sortable: true },
+      { key: "department", label: "Department", sortable: true, groupable: true },
+      { key: "status", label: "Status", sortable: true, groupable: true },
+    ];
+
+    render(
+      <I18nProvider initialLanguage="en">
+        <TanStackCrudTable
+          tableId="crm.saved-view-reset"
+          data={REGISTRY_ROWS}
+          columns={cols}
+          onSearch={onSearch}
+          filterFields={[{ key: "department", label: "Department", type: "text" }]}
+          filterGroup={{
+            logic: "AND",
+            rules: [{ id: "r-1", fieldKey: "department", operator: "eq", value: "Finance" }],
+          }}
+          onApplyFilterGroup={onApplyFilterGroup}
+          sortColumn="department"
+          sortDirection="desc"
+          onSortChange={onSortChange}
+          groupBy="status"
+          onGroupByChange={onGroupByChange}
+          enableSavedViews
+          savedViews={[
+            {
+              id: "v-empty",
+              schemaVersion: 1,
+              name: "Unfiltered Default",
+              createdAt: "2026-12-19T00:00:00Z",
+              columnVisibility: { name: true, department: true, status: true },
+              columnOrder: ["name", "department", "status"],
+              columnSizing: {},
+              density: "default",
+            },
+          ]}
+          columnsPanelDraftMode
+          enableClipboardCopy
+          selectedIds={["1"]}
+          data-testid="grid"
+        />
+      </I18nProvider>,
+    );
+
+    // 1. Draft-mode column reset uses configured defaults without mutating live layout before Apply
+    fireEvent.click(screen.getByTestId("datagrid-columns-trigger"));
+    fireEvent.click(screen.getByTestId("columns-panel-pin-department"));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Status" }));
+    fireEvent.click(screen.getByTestId("datagrid-columns-apply"));
+    await waitFor(() =>
+      expect(screen.queryByTestId("datagrid-columns-panel")).not.toBeInTheDocument(),
+    );
+    expect(
+      within(screen.getByRole("table")).queryByRole("columnheader", { name: "Status" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("datagrid-columns-trigger"));
+    fireEvent.click(screen.getByRole("button", { name: /restore default columns/i }));
+    // Cancel MUST preserve customized hidden Status column because reset stayed buffered in draft
+    fireEvent.click(screen.getByTestId("datagrid-columns-cancel"));
+    await waitFor(() =>
+      expect(screen.queryByTestId("datagrid-columns-panel")).not.toBeInTheDocument(),
+    );
+    expect(
+      within(screen.getByRole("table")).queryByRole("columnheader", { name: "Status" }),
+    ).not.toBeInTheDocument();
+
+    // Now Reset + Apply MUST restore Status from configured defaults and clear Department pin override
+    fireEvent.click(screen.getByTestId("datagrid-columns-trigger"));
+    fireEvent.click(screen.getByRole("button", { name: /restore default columns/i }));
+    fireEvent.click(screen.getByTestId("datagrid-columns-apply"));
+    await waitFor(() =>
+      expect(screen.queryByTestId("datagrid-columns-panel")).not.toBeInTheDocument(),
+    );
+    expect(
+      within(screen.getByRole("table")).getByRole("columnheader", { name: "Status" }),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("table")).getByRole("columnheader", { name: "Department" }),
+    ).not.toHaveClass("sticky");
+
+    // 2. Applying unfiltered saved view clears search, filterGroup, groupBy, and sort
+    fireEvent.click(screen.getByTestId("datagrid-saved-views-trigger"));
+    fireEvent.click(await screen.findByText("Unfiltered Default"));
+    expect(onSearch).toHaveBeenCalledWith("");
+    expect(onApplyFilterGroup).toHaveBeenCalledWith({ logic: "AND", rules: [] });
+    expect(onGroupByChange).toHaveBeenCalledWith(null);
+    expect(onSortChange).toHaveBeenCalledWith("", "asc");
+  });
+
+  it("blocks legacy ID-only bulk actions in allMatching, uses applied search, detects off-page IDs by membership, and closes stale confirmation dialogs", async () => {
+    const legacyBulkSpy = vi.fn();
+    const scopedExecuteSpy = vi.fn();
+    const onSelectAllMatchingChange = vi.fn();
+
+    function ScopeHarness({
+      query,
+      selectedIds,
+      allMatching,
+      bulkActions,
+    }: {
+      query: string;
+      selectedIds: string[];
+      allMatching: boolean;
+      bulkActions: Parameters<typeof TanStackCrudTable<RegistryRow>>[0]["bulkActions"];
+    }) {
+      return (
+        <I18nProvider initialLanguage="en">
+          <TanStackCrudTable
+            data={REGISTRY_ROWS}
+            columns={REGISTRY_COLUMNS.slice(0, 3)}
+            searchValue={query}
+            searchDebounceMs={500}
+            onSearch={vi.fn()}
+            selectable
+            selectedIds={selectedIds}
+            enableSelectAllMatching
+            selectAllMatching={allMatching}
+            onSelectAllMatchingChange={onSelectAllMatchingChange}
+            pagination={{
+              itemsCount: 50,
+              pageSize: 2,
+              currentPage: 1,
+              pagesCount: 25,
+              onPageChange: vi.fn(),
+            }}
+            bulkActions={bulkActions}
+            onBulkActionExecute={scopedExecuteSpy}
+          />
+        </I18nProvider>
+      );
+    }
+
+    // Off-page ID membership check (1 selected ID "emp-999" not on current page ["emp-1","emp-2"])
+    const { rerender } = render(
+      <ScopeHarness
+        query="Applied"
+        selectedIds={["emp-999"]}
+        allMatching={false}
+        bulkActions={[{ label: "Export ({count})", onClick: legacyBulkSpy }]}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Export (1)" }));
+    expect(scopedExecuteSpy).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ mode: "explicitIds", searchQuery: "Applied" }),
+    );
+    scopedExecuteSpy.mockClear();
+
+    // Pending search input text MUST NOT leak into bulk target before debounce applies
+    rerender(
+      <ScopeHarness
+        query="Applied"
+        selectedIds={[]}
+        allMatching={false}
+        bulkActions={[{ label: "Export ({count})", onClick: legacyBulkSpy }]}
+      />,
+    );
+    const searchInput = screen.getByRole("textbox");
+    fireEvent.change(searchInput, { target: { value: "PendingText" } });
+    rerender(
+      <ScopeHarness
+        query="Applied"
+        selectedIds={["emp-1"]}
+        allMatching={false}
+        bulkActions={[{ label: "Export ({count})", onClick: legacyBulkSpy }]}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Export (1)" }));
+    expect(scopedExecuteSpy).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ searchQuery: "Applied" }),
+    );
+    scopedExecuteSpy.mockClear();
+
+    // Stale confirmation dialog closes automatically when selection/query scope changes
+    rerender(
+      <ScopeHarness
+        query="Applied"
+        selectedIds={["emp-1", "emp-2"]}
+        allMatching={true}
+        bulkActions={[
+          {
+            label: "Archive ({count})",
+            requiresConfirmation: true,
+            confirmTitle: "Archive Matching",
+            onClick: legacyBulkSpy,
+          },
+        ]}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Archive (50)" }));
+    expect(await screen.findByRole("alertdialog")).toBeInTheDocument();
+    rerender(
+      <ScopeHarness
+        query="Closed"
+        selectedIds={["emp-1", "emp-2"]}
+        allMatching={true}
+        bulkActions={[
+          {
+            label: "Archive ({count})",
+            requiresConfirmation: true,
+            confirmTitle: "Archive Matching",
+            onClick: legacyBulkSpy,
+          },
+        ]}
+      />,
+    );
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    expect(scopedExecuteSpy).not.toHaveBeenCalled();
+
+    // Legacy ID-only bulk action is DISABLED in allMatching mode when no scoped handler exists
+    rerender(
+      <I18nProvider initialLanguage="en">
+        <TanStackCrudTable
+          data={REGISTRY_ROWS}
+          columns={REGISTRY_COLUMNS.slice(0, 3)}
+          selectable
+          selectedIds={["emp-1", "emp-2"]}
+          enableSelectAllMatching
+          selectAllMatching={true}
+          onSelectAllMatchingChange={onSelectAllMatchingChange}
+          pagination={{
+            itemsCount: 50,
+            pageSize: 2,
+            currentPage: 1,
+            pagesCount: 25,
+            onPageChange: vi.fn(),
+          }}
+          bulkActions={[{ label: "Legacy ({count})", onClick: legacyBulkSpy }]}
+        />
+      </I18nProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Legacy (50)" })).toBeDisabled();
+    expect(legacyBulkSpy).not.toHaveBeenCalled();
+  });
 });

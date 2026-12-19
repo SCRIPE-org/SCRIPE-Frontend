@@ -339,4 +339,38 @@ describe("3-step density, logical pinning, and Saved Views separation (Amendment
     expect(result.current.savedViews).toHaveLength(0);
     expect(result.current.activeViewId).toBeNull();
   });
+
+  it("scopes dotted explicit FLS restrictions without hiding unrelated root fields", () => {
+    const isRestricted = createDataGridFieldRestrictionChecker({
+      explicitRestrictedFields: ["office.name"],
+    });
+    expect(isRestricted("office.name")).toBe(true);
+    expect(isRestricted("OFFICE.NAME")).toBe(true);
+    expect(isRestricted("name")).toBe(false);
+    expect(isRestricted("office")).toBe(false);
+
+    const parentRestricted = createDataGridFieldRestrictionChecker({
+      explicitRestrictedFields: ["office"],
+    });
+    expect(parentRestricted("office")).toBe(true);
+    expect(parentRestricted("office.name")).toBe(true);
+    expect(parentRestricted("name")).toBe(false);
+  });
+
+  it("preserves resolved rowIds when exporting sorted rows lacking an explicit id", () => {
+    const sortedRowsWithoutId = [
+      { name: "Beta", department: "Finance" },
+      { name: "Alpha", department: "Engineering" },
+    ];
+    const exported = buildAuthorizedDataGridExport({
+      rows: sortedRowsWithoutId,
+      rowIds: ["1", "0"],
+      columns: [
+        { key: "name", label: "Name" },
+        { key: "department", label: "Department" },
+      ],
+      selectedIds: ["1"],
+    });
+    expect(exported.rows).toEqual([["Beta", "Finance"]]);
+  });
 });

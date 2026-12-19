@@ -76,6 +76,8 @@ export interface DataGridToolbarProps<TItem = Record<string, unknown>> {
   toolbarTestId?: string;
   showSearchBar: boolean;
   searchTerm: string;
+  /** Applied query string matching the currently displayed rows (used for bulk targets). */
+  appliedSearchTerm?: string;
   onSearchChange: (value: string) => void;
   onClearSearch?: () => void;
   searchInputRef?: React.RefObject<HTMLInputElement | null>;
@@ -92,6 +94,8 @@ export interface DataGridToolbarProps<TItem = Record<string, unknown>> {
   toolbarLeading?: React.ReactNode;
   toolbarTrailing?: React.ReactNode;
   orderedColumns: DataGridColumn<TItem>[];
+  /** Unordered configured authorized columns used for draft-mode Reset defaults. */
+  defaultColumns?: DataGridColumn<TItem>[];
   effectiveVisibility: Record<string, boolean>;
   effectivePinning?: Record<string, DataGridColumnPin>;
   columnsPanelDraftMode?: boolean;
@@ -117,12 +121,14 @@ export interface DataGridToolbarProps<TItem = Record<string, unknown>> {
   density: DataGridDensity;
   onDensityChange: (density: DataGridDensity) => void;
   selectedIds: string[];
+  currentPageRowIds?: string[];
   currentPageRowCount?: number;
   allPageSelected?: boolean;
   totalMatchingCount?: number;
   enableSelectAllMatching?: boolean;
   selectAllMatching?: boolean;
   excludedIds?: string[];
+  selectionScopeKey?: string;
   onSelectAllMatchingChange?: (allMatching: boolean) => void;
   bulkActions?: DataGridBulkAction[];
   onBulkActionExecute?: (
@@ -155,6 +161,7 @@ export function DataGridToolbar<TItem>({
   toolbarTestId = "datagrid-toolbar",
   showSearchBar,
   searchTerm,
+  appliedSearchTerm,
   onSearchChange,
   onClearSearch,
   searchInputRef,
@@ -171,6 +178,7 @@ export function DataGridToolbar<TItem>({
   toolbarLeading,
   toolbarTrailing,
   orderedColumns,
+  defaultColumns,
   effectiveVisibility,
   effectivePinning,
   columnsPanelDraftMode = false,
@@ -192,12 +200,14 @@ export function DataGridToolbar<TItem>({
   density,
   onDensityChange,
   selectedIds,
+  currentPageRowIds,
   currentPageRowCount = 0,
   allPageSelected = false,
   totalMatchingCount = 0,
   enableSelectAllMatching = false,
   selectAllMatching = false,
   excludedIds = [],
+  selectionScopeKey,
   onSelectAllMatchingChange,
   bulkActions,
   onBulkActionExecute,
@@ -229,8 +239,38 @@ export function DataGridToolbar<TItem>({
   const [pendingBulkConfirm, setPendingBulkConfirm] = useState<{
     action: DataGridBulkAction;
     target: DataGridBulkSelectionTarget;
+    scopeKey: string;
   } | null>(null);
   const [isBulkConfirmBusy, setIsBulkConfirmBusy] = useState(false);
+
+  const effectiveAppliedSearch = appliedSearchTerm ?? searchTerm;
+  const currentBulkConfirmScopeKey = useMemo(
+    () =>
+      JSON.stringify({
+        q: selectionScopeKey ?? effectiveAppliedSearch,
+        fg: filterGroup ?? null,
+        sam: selectAllMatching,
+        sel: selectedIds,
+        ex: excludedIds,
+        total: selectAllMatching
+          ? Math.max(0, totalMatchingCount - excludedIds.length)
+          : selectedIds.length,
+      }),
+    [
+      effectiveAppliedSearch,
+      excludedIds,
+      filterGroup,
+      selectAllMatching,
+      selectedIds,
+      selectionScopeKey,
+      totalMatchingCount,
+    ],
+  );
+
+  const activePendingBulkConfirm =
+    pendingBulkConfirm && pendingBulkConfirm.scopeKey === currentBulkConfirmScopeKey
+      ? pendingBulkConfirm
+      : null;
 
   const effectiveMatchingSelectedCount = selectAllMatching
     ? Math.max(0, totalMatchingCount - excludedIds.length)
@@ -322,18 +362,25 @@ export function DataGridToolbar<TItem>({
         ? t("crud.table.densityDefault", { defaultValue: "Default" })
         : t("crud.table.densityComfortable", { defaultValue: "Comfortable" });
 
-  const buildBulkSelectionTarget = (): DataGridBulkSelectionTarget => ({
-    mode: selectAllMatching
-      ? "allMatching"
-      : selectedIds.length > currentPageRowCount && currentPageRowCount > 0
-        ? "explicitIds"
-        : "page",
-    selectedIds,
-    excludedIds,
-    totalMatchingCount: selectAllMatching ? effectiveMatchingSelectedCount : selectedIds.length,
-    searchQuery: searchTerm || undefined,
-    filterGroup,
-  });
+  const canRunInAllMatching = (action: DataGridBulkAction) =>
+    Boolean(onBulkActionExecute || action.onExecuteTarget);
+
+  const buildBulkSelectionTarget = (): DataGridBulkSelectionTarget => {
+    const hasOffPageIds = currentPageRowIds
+      ? (() => {
+          const pageIdSet = new Set(currentPageRowIds);
+          return selectedIds.some((id) => !pageIdSet.has(id));
+        })()
+      : selectedIds.length > currentPageRowCount && currentPageRowCount > 0;
+    return {
+      mode: selectAllMatching ? "allMatching" : hasOffPageIds ? "explicitIds" : "page",
+      selectedIds,
+      excludedIds,
+      totalMatchingCount: selectAllMatching ? effectiveMatchingSelectedCount : selectedIds.length,
+      searchQuery: effectiveAppliedSearch || undefined,
+      filterGroup,
+    };
+  };
 
   const runBulkActionNow = async (
     action: DataGridBulkAction,
@@ -347,17 +394,23 @@ export function DataGridToolbar<TItem>({
       await action.onExecuteTarget(target);
       return;
     }
+    if (target.mode === "allMatching") {
+      return;
+    }
     await action.onClick(target.selectedIds);
   };
 
   const triggerBulkAction = (action: DataGridBulkAction) => {
     const target = buildBulkSelectionTarget();
+    if (target.mode === "allMatching" && !canRunInAllMatching(action)) {
+      return;
+    }
     const needsConfirm =
       Boolean(action.requiresConfirmation || action.confirmTitle || action.confirmDescription) &&
       !action.confirmationHandledByHost;
 
     if (needsConfirm) {
-      setPendingBulkConfirm({ action, target });
+      setPendingBulkConfirm({ action, target, scopeKey: currentBulkConfirmScopeKey });
       return;
     }
     void runBulkActionNow(action, target);
@@ -702,9 +755,12 @@ export function DataGridToolbar<TItem>({
     </DropdownMenu>
   );
 
+  const hasScopedBulkAction =
+    visibleBulkActions.length === 0 || visibleBulkActions.some(canRunInAllMatching);
   const canOfferSelectAllMatching =
     enableSelectAllMatching &&
     Boolean(onSelectAllMatchingChange) &&
+    hasScopedBulkAction &&
     totalMatchingCount > currentPageRowCount &&
     currentPageRowCount > 0 &&
     (allPageSelected || selectAllMatching);
@@ -775,7 +831,8 @@ export function DataGridToolbar<TItem>({
             {visibleBulkActions.map((action, idx) => {
               const meetsMin = !action.minItems || selectedCount >= action.minItems;
               const meetsMax = !action.maxItems || selectedCount <= action.maxItems;
-              const isAllowed = meetsMin && meetsMax;
+              const supportsCurrentScope = !selectAllMatching || canRunInAllMatching(action);
+              const isAllowed = meetsMin && meetsMax && supportsCurrentScope;
               return (
                 <Button
                   key={idx}
@@ -1104,6 +1161,7 @@ export function DataGridToolbar<TItem>({
                   <PopoverContent align="end" className="w-72 p-3">
                     <DataGridColumnsPanel
                       columns={orderedColumns}
+                      defaultColumns={defaultColumns}
                       effectiveVisibility={effectiveVisibility}
                       effectivePinning={effectivePinning}
                       onToggleColumnVisibility={onToggleColumnVisibility}
@@ -1160,36 +1218,44 @@ export function DataGridToolbar<TItem>({
 
       {/* Standalone Bulk Action Confirmation Dialog (`D6-04` fix) */}
       <ConfirmationDialog
-        open={pendingBulkConfirm !== null}
+        open={activePendingBulkConfirm !== null}
         onOpenChange={(open) => {
           if (!open && !isBulkConfirmBusy) {
             setPendingBulkConfirm(null);
           }
         }}
         title={
-          pendingBulkConfirm?.action.confirmTitle ||
-          pendingBulkConfirm?.action.label.replace(
+          activePendingBulkConfirm?.action.confirmTitle ||
+          activePendingBulkConfirm?.action.label.replace(
             "{count}",
-            String(pendingBulkConfirm?.target.totalMatchingCount ?? 0),
+            String(activePendingBulkConfirm?.target.totalMatchingCount ?? 0),
           ) ||
           ""
         }
         description={
-          pendingBulkConfirm?.action.confirmDescription ||
+          activePendingBulkConfirm?.action.confirmDescription ||
           t("crud.confirm.bulkAction", {
-            action: (pendingBulkConfirm?.action.label ?? "").toLowerCase(),
-            count: pendingBulkConfirm?.target.totalMatchingCount ?? 0,
-            defaultValue: `Are you sure you want to apply this action to ${pendingBulkConfirm?.target.totalMatchingCount ?? 0} records?`,
+            action: (activePendingBulkConfirm?.action.label ?? "").toLowerCase(),
+            count: activePendingBulkConfirm?.target.totalMatchingCount ?? 0,
+            defaultValue: `Are you sure you want to apply this action to ${activePendingBulkConfirm?.target.totalMatchingCount ?? 0} records?`,
           })
         }
-        variant={pendingBulkConfirm?.action.variant === "destructive" ? "destructive" : "default"}
+        variant={
+          activePendingBulkConfirm?.action.variant === "destructive" ? "destructive" : "default"
+        }
         isLoading={isBulkConfirmBusy}
         preventAutoClose
         onConfirm={async () => {
-          if (!pendingBulkConfirm) return;
+          if (!activePendingBulkConfirm) {
+            setPendingBulkConfirm(null);
+            return;
+          }
           setIsBulkConfirmBusy(true);
           try {
-            await runBulkActionNow(pendingBulkConfirm.action, pendingBulkConfirm.target);
+            await runBulkActionNow(
+              activePendingBulkConfirm.action,
+              activePendingBulkConfirm.target,
+            );
             setPendingBulkConfirm(null);
           } finally {
             setIsBulkConfirmBusy(false);
@@ -1425,6 +1491,7 @@ export function DataGridToolbar<TItem>({
               </SheetHeader>
               <DataGridColumnsPanel
                 columns={orderedColumns}
+                defaultColumns={defaultColumns}
                 effectiveVisibility={effectiveVisibility}
                 effectivePinning={effectivePinning}
                 onToggleColumnVisibility={onToggleColumnVisibility}

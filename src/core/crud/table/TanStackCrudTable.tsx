@@ -1148,6 +1148,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     const sourceRows = rows.map((r) => r.original);
     const { csvBlob } = buildAuthorizedDataGridExport({
       rows: sourceRows,
+      rowIds: rowIdsInOrder,
       columns: orderedColumns,
       isRestricted: isFieldRestricted,
       effectiveVisibility,
@@ -1169,6 +1170,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     isFieldRestricted,
     orderedColumns,
     resource,
+    rowIdsInOrder,
     rows,
     tableId,
   ]);
@@ -1179,6 +1181,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     const sourceRows = rows.map((r) => r.original);
     const { tsvText } = buildAuthorizedDataGridExport({
       rows: sourceRows,
+      rowIds: rowIdsInOrder,
       columns: orderedColumns,
       isRestricted: isFieldRestricted,
       effectiveVisibility,
@@ -1195,6 +1198,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     excludedIds,
     isFieldRestricted,
     orderedColumns,
+    rowIdsInOrder,
     rows,
   ]);
 
@@ -1303,21 +1307,26 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       if (view.density) {
         handleDensityChange(view.density);
       }
-      if (view.groupBy !== undefined) {
-        handleGroupByChange(view.groupBy);
-      }
+      handleGroupByChange(view.groupBy ?? null);
       if (view.sortColumn && !isFieldRestricted(view.sortColumn)) {
         handleSortSelect(view.sortColumn, view.sortDirection ?? "asc");
-      }
-      if (view.searchQuery !== undefined) {
-        setSearchTerm(view.searchQuery);
-        if (onSearch) {
-          setLastEmittedSearch(view.searchQuery);
-          onSearch(view.searchQuery);
+      } else if (resolvedActiveSortColumn) {
+        if (sortColumn === undefined) {
+          setSorting([]);
         }
+        onSortChange?.("", "asc");
       }
-      if (view.filterGroup && onApplyFilterGroup) {
-        onApplyFilterGroup(sanitizeFilterGroupForFls(view.filterGroup, null, isFieldRestricted));
+      const nextSearch = view.searchQuery ?? "";
+      setSearchTerm(nextSearch);
+      if (onSearch) {
+        setLastEmittedSearch(nextSearch);
+        onSearch(nextSearch);
+      }
+      if (onApplyFilterGroup) {
+        const nextFilterGroup = view.filterGroup
+          ? sanitizeFilterGroupForFls(view.filterGroup, null, isFieldRestricted)
+          : { logic: "AND" as const, rules: [] };
+        onApplyFilterGroup(nextFilterGroup);
       }
       if (view.pageSize) {
         const sizeHandler = rawPagination?.onPageSizeChange ?? onPageSizeChange;
@@ -1338,13 +1347,16 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       onColumnWidthsChange,
       onPageSizeChange,
       onSearch,
+      onSortChange,
       onViewModeChange,
       rawPagination?.onPageSizeChange,
+      resolvedActiveSortColumn,
       savedViewsStore,
       setPersistedColumnOrder,
       setPersistedColumnPinning,
       setPersistedColumnSizing,
       setPersistedVisibility,
+      sortColumn,
     ],
   );
 
@@ -1901,6 +1913,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
             toolbarTestId={toolbarTestId}
             showSearchBar={showSearchBar}
             searchTerm={searchTerm}
+            appliedSearchTerm={onSearch ? (searchValue ?? lastEmittedSearch) : searchTerm}
             onSearchChange={handleSearchInputChange}
             onClearSearch={handleClearSearch}
             searchInputRef={effectiveSearchInputRef}
@@ -1917,6 +1930,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
             toolbarLeading={toolbarLeading}
             toolbarTrailing={toolbarTrailing}
             orderedColumns={orderedColumns}
+            defaultColumns={authorizedColumns}
             effectiveVisibility={effectiveVisibility}
             effectivePinning={preferences.columnPinning}
             columnsPanelDraftMode={columnsPanelDraftMode}
@@ -1938,12 +1952,14 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
             density={effectiveDensity}
             onDensityChange={handleDensityChange}
             selectedIds={effectiveSelectedIds}
+            currentPageRowIds={rowIdsInOrder}
             currentPageRowCount={rowIdsInOrder.length}
             allPageSelected={allSelected}
             totalMatchingCount={resolvedTotalMatchingCount}
             enableSelectAllMatching={enableSelectAllMatching}
             selectAllMatching={effectiveSelectAllMatching}
             excludedIds={excludedIds}
+            selectionScopeKey={derivedSelectionScopeSignature}
             onSelectAllMatchingChange={handleSelectAllMatchingChange}
             bulkActions={bulkActions}
             onBulkActionExecute={onBulkActionExecute}

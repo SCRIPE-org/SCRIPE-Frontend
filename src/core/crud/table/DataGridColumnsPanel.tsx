@@ -23,6 +23,8 @@ import type { DataGridColumn, DataGridColumnPin } from "./types";
 export interface DataGridColumnsPanelProps<TItem = unknown> {
   /** Ordered list of live DataGrid columns */
   columns: DataGridColumn<TItem>[];
+  /** Unordered configured authorized columns used to compute draft-mode defaults on Reset */
+  defaultColumns?: DataGridColumn<TItem>[];
   /** Effective per-column visibility for the current layout */
   effectiveVisibility: Record<string, boolean>;
   /** Effective logical pin state per column (`"left" | "right" | "none"`) */
@@ -76,6 +78,7 @@ function moveColumnKeyInOrder(
  */
 export function DataGridColumnsPanel<TItem>({
   columns,
+  defaultColumns,
   effectiveVisibility,
   effectivePinning,
   onToggleColumnVisibility,
@@ -409,18 +412,20 @@ export function DataGridColumnsPanel<TItem>({
           variant="ghost"
           size="sm"
           onClick={() => {
-            onResetColumns();
             if (draftMode) {
+              const baselineCols = defaultColumns ?? columns;
               const resetVis: Record<string, boolean> = {};
               const resetPin: Record<string, DataGridColumnPin> = {};
-              for (const col of columns) {
+              for (const col of baselineCols) {
                 resetVis[col.key] = col.locked ? true : !col.defaultHidden;
                 resetPin[col.key] = col.pin ?? "none";
               }
               setDraftVisibility(resetVis);
-              setDraftOrder(columns.map((c) => c.key));
+              setDraftOrder(baselineCols.map((c) => c.key));
               setDraftPinning(resetPin);
+              return;
             }
+            onResetColumns();
           }}
           className={cn(
             "mt-1 h-8 w-full justify-start gap-2 px-1.5 text-xs font-medium text-nx-ink hover:bg-nx-hover",

@@ -26,7 +26,6 @@ export function createDataGridFieldRestrictionChecker(params: {
   const { isResourceFieldRestricted, explicitRestrictedFields } = params;
 
   const normalizedExplicit = new Set<string>();
-  const explicitLeafNames = new Set<string>();
   if (explicitRestrictedFields) {
     for (const raw of explicitRestrictedFields) {
       if (typeof raw !== "string") continue;
@@ -35,11 +34,6 @@ export function createDataGridFieldRestrictionChecker(params: {
       normalizedExplicit.add(trimmed);
       const decoded = decodeCustomFieldName(raw)?.trim().toLowerCase();
       if (decoded) normalizedExplicit.add(decoded);
-      if (trimmed.includes(".")) {
-        const parts = trimmed.split(".").filter(Boolean);
-        const leaf = parts[parts.length - 1];
-        if (leaf) explicitLeafNames.add(leaf);
-      }
     }
   }
 
@@ -52,13 +46,19 @@ export function createDataGridFieldRestrictionChecker(params: {
     const clean = candidate.trim();
     if (!clean) return false;
     const lower = clean.toLowerCase();
-    if (normalizedExplicit.has(lower) || explicitLeafNames.has(lower)) return true;
+    if (normalizedExplicit.has(lower)) return true;
     if (hasResourceChecker && isResourceFieldRestricted!(clean)) return true;
     if (clean.includes(".")) {
       const segments = clean.split(".").filter(Boolean);
-      for (const seg of segments) {
-        const segLower = seg.toLowerCase();
-        if (normalizedExplicit.has(segLower)) return true;
+      for (let i = 0; i < segments.length; i++) {
+        const seg = segments[i];
+        if (i < segments.length - 1) {
+          const prefix = segments
+            .slice(0, i + 1)
+            .join(".")
+            .toLowerCase();
+          if (normalizedExplicit.has(prefix)) return true;
+        }
         if (hasResourceChecker && isResourceFieldRestricted!(seg)) return true;
       }
     }
@@ -238,6 +238,8 @@ export function buildAuthorizedDataGridExport<TItem extends Record<string, any>>
   selectedIds?: ReadonlyArray<string>;
   selectAllMatching?: boolean;
   excludedIds?: ReadonlyArray<string>;
+  /** Resolved selection IDs aligned 1:1 with `rows` (preserves original index IDs for sorted rows without `id`). */
+  rowIds?: ReadonlyArray<string>;
 }): AuthorizedDataGridExportResult {
   const {
     rows,
@@ -248,6 +250,7 @@ export function buildAuthorizedDataGridExport<TItem extends Record<string, any>>
     selectedIds,
     selectAllMatching = false,
     excludedIds,
+    rowIds,
   } = params;
 
   const exportColumns = columns.filter((col) => {
@@ -269,7 +272,8 @@ export function buildAuthorizedDataGridExport<TItem extends Record<string, any>>
       : null;
 
   const scopedRows = rows.filter((row, index) => {
-    const rowId = String(row?.id ?? index);
+    const rowId =
+      rowIds && index < rowIds.length ? String(rowIds[index]) : String(row?.id ?? index);
     if (selectedSet) return selectedSet.has(rowId);
     if (excludedSet) return !excludedSet.has(rowId);
     return true;
