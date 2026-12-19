@@ -10,7 +10,7 @@ import { KanbanStageColumnHeader } from "./KanbanStageColumnHeader";
 import { KanbanStageColumnList } from "./KanbanStageColumnList";
 import { resolveKanbanDropStateClasses } from "./kanbanStageStyleUtils";
 import type { WorkflowKanbanStageConfig, DropEvaluationResult, CardDensity } from "./types";
-import type { CrudColumn } from "../components/generic-crud-view";
+import type { CrudColumn } from "../crud-columns-actions";
 
 export interface KanbanStageColumnProps<TItem = any> {
   stage: WorkflowKanbanStageConfig<any>;

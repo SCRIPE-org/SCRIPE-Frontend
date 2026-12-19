@@ -10,7 +10,7 @@ import { useCrudI18n } from "../hooks/useCrudI18n";
 import { Calendar } from "lucide-react";
 import { formatCellValue, isInteractiveEventTarget } from "./dataGridUtils";
 import styles from "./datagrid.module.css";
-import type { CrudAction } from "../components/generic-crud-view";
+import type { CrudAction } from "../crud-columns-actions";
 import type { DataGridColumn } from "./types";
 
 export interface DataGridMobileListProps<TItem extends Record<string, any>> {

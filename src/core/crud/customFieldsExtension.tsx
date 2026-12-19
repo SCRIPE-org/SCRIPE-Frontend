@@ -15,7 +15,7 @@
  */
 "use client";
 
-import type { CrudColumn } from "./components/generic-crud-view";
+import type { CrudColumn } from "./crud-columns-actions";
 import type { FieldConfig } from "@core/ui/forms/generic-form";
 import { useI18n } from "@core/providers/i18n-provider";
 

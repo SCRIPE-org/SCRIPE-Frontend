@@ -3,7 +3,7 @@
 import React, { memo } from "react";
 import { Card } from "@core/ui/card";
 import { cn } from "@core/common/utils";
-import type { CrudColumn } from "../components/generic-crud-view";
+import type { CrudColumn } from "../crud-columns-actions";
 
 export interface KanbanDefaultCardBodyProps<TItem = any> {
   item: TItem;

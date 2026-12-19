@@ -12,7 +12,7 @@ import { useCrudI18n } from "../hooks/useCrudI18n";
 import { cn, resolveIntlLocale } from "@core/common/utils";
 import { isValidTimeZoneId } from "@core/utils/timezone";
 import { ChevronLeft, ChevronRight, Inbox } from "lucide-react";
-import type { CrudColumn } from "../components/generic-crud-view";
+import type { CrudColumn } from "../crud-columns-actions";
 
 export type CrudCalendarLayout = "agenda-cards" | "month-grid";
 

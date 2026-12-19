@@ -8,7 +8,7 @@ import { useCrudI18n } from "../hooks/useCrudI18n";
 import { KanbanCardPendingIndicator, KanbanCardSelectionCheckbox } from "./KanbanCardAffordances";
 import { KanbanDefaultCardBody } from "./KanbanDefaultCardBody";
 import { resolveKanbanItemTitle } from "./kanbanStageStyleUtils";
-import type { CrudColumn } from "../components/generic-crud-view";
+import type { CrudColumn } from "../crud-columns-actions";
 
 export interface KanbanMobileStageCardProps<TItem = any> {
   item: TItem;

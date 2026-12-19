@@ -14,7 +14,7 @@ import { KanbanCardStageMoveMenu } from "./KanbanCardStageMoveMenu";
 import { KanbanDefaultCardBody } from "./KanbanDefaultCardBody";
 import { resolveKanbanItemTitle } from "./kanbanStageStyleUtils";
 import type { CardDensity, DropEvaluationResult, WorkflowKanbanStageConfig } from "./types";
-import type { CrudColumn } from "../components/generic-crud-view";
+import type { CrudColumn } from "../crud-columns-actions";
 
 export interface KanbanSortableCardProps<TItem = any> {
   id: string;
