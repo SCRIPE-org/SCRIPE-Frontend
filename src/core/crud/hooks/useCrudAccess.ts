@@ -49,18 +49,38 @@ export function useCrudAccess<T>(
     return !action.requiredPermission || hasPermission(action.requiredPermission);
   }
 
-  const permittedRowActions = config?.hideActionsColumn
-    ? undefined
-    : rawActions?.filter((action) => {
-        if (!allowed(action)) return false;
-        // Config callbacks can pass the injected delete handler without isDelete.
-        if ((action.isDelete || action.onClick === handleDelete) && !effectivePermissions.canDelete)
-          return false;
-        return !action.isEdit || effectivePermissions.canUpdate;
-      });
+  const allowedRows = rawActions?.filter((action) => {
+    if (!allowed(action)) return false;
+    if ((action.isDelete || action.onClick === handleDelete) && !effectivePermissions.canDelete)
+      return false;
+    return !action.isEdit || effectivePermissions.canUpdate;
+  });
+  const permittedRowActions = config?.hideActionsColumn ? undefined : allowedRows;
+  const hasDeclaredEdit = rawActions?.some((action) => action.isEdit);
+
+  // A filtered edit action must not silently become an unrestricted generic edit.
+  // Hidden action columns still use the module's policy for the separate drawer.
+  function resolveRecordEdit(
+    row: T,
+    actions: readonly CrudAction<T>[] | undefined,
+    fallback: boolean,
+  ) {
+    if (!effectivePermissions.canView || !effectivePermissions.canUpdate) return { allowed: false };
+    if (!hasDeclaredEdit) return { allowed: fallback };
+    const candidate = (actions ?? allowedRows)?.find(
+      (action) =>
+        action.isEdit &&
+        !action.loading &&
+        (!action.show || action.show(row)) &&
+        !action.disabled?.(row),
+    );
+    if (!candidate) return { allowed: false };
+    return actions ? { allowed: true, action: candidate } : { allowed: fallback };
+  }
 
   return {
     effectivePermissions,
+    resolveRecordEdit,
     showAddButton: !config?.hideAddButton && effectivePermissions.canCreate,
     permittedRowActions,
     permittedBulkActions:

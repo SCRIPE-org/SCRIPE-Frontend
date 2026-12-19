@@ -42,6 +42,8 @@ import {
   type CrudStatusTabTone,
   type CrudStatusTabVariant,
 } from "./crud-status-tabs";
+import { CrudRecordDrawer } from "./crud-record-drawer";
+import { useCrudRecord, crudRecordId, getCrudRecordTitle } from "../hooks/useCrudRecord";
 import { CrudDetailDrawer } from "./crud-detail-drawer";
 import type {
   CrudColumnPriority,
@@ -70,7 +72,7 @@ import { CrudWorkspaceToolbar, useCrudToolbarSearch } from "./crud-workspace-too
 import type { CrudAction, CrudViewMode } from "../crud-columns-actions";
 import type { GenericCrudViewProps } from "./generic-crud-view-props";
 import { useCrudI18n } from "../hooks/useCrudI18n";
-import { useCallback, useMemo, memo, useState, useRef } from "react";
+import { useCallback, memo, useState, useRef } from "react";
 import { Inbox, Lock, AlertCircle, RefreshCw, Settings2 } from "lucide-react";
 import { submitCrudUpdate } from "../submitCrudForm";
 import { useCrudAccess } from "../hooks/useCrudAccess";
@@ -98,15 +100,7 @@ import {
   type TanStackCrudTableProps,
   type TanStackCrudTablePagination,
 } from "../table";
-import {
-  RecordDisplayPreferencesPanel,
-  RecordExperienceHost,
-  useSyncedRecordDisplayPreferences,
-  type RecordEditMode,
-  type RecordExperienceCapability,
-  type RecordHostIntent,
-  type RecordViewMode,
-} from "@core/record-experience";
+import { RecordDisplayPreferencesPanel, RecordExperienceHost } from "@core/record-experience";
 
 export { KpiCompactStrip, type KpiCompactStripProps } from "./kpi-compact-strip";
 export type {
@@ -222,23 +216,19 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     : propActions;
 
   const recordExperienceConfig = config?.recordExperience;
-  const [detailDrawerItem, setDetailDrawerItem] = useState<T | null>(null);
-  const [recordPrefsOpen, setRecordPrefsOpen] = useState(false);
-  const [recordHostIntent, setRecordHostIntent] = useState<RecordHostIntent>("view");
-  const lastActivatedTriggerRef = useRef<HTMLElement | null>(null);
-  const activeDetailDrawerItem = useMemo(() => {
-    if (!detailDrawerItem) return null;
-    const targetId = (detailDrawerItem as any)?.id;
-    if (targetId == null) return detailDrawerItem;
-    return (
-      (viewModel.items || []).find((row: any) => String(row?.id) === String(targetId)) ??
-      detailDrawerItem
-    );
-  }, [detailDrawerItem, viewModel.items]);
-  const closeDetailDrawer = useCallback(() => {
-    setDetailDrawerItem(null);
-    setRecordHostIntent("view");
-  }, []);
+  const {
+    activeDetailDrawerItem,
+    closeDetailDrawer,
+    openRecordForView,
+    setDetailDrawerItem,
+    recordHostIntent,
+    setRecordHostIntent,
+    recordPrefsOpen,
+    setRecordPrefsOpen,
+    lastActivatedTriggerRef,
+    resolvedRecordCapability,
+    syncedRecordPrefs,
+  } = useCrudRecord<T>(props, viewModel.items);
   const { dialogFields, resolveHostFields, canDefineEditFields } = useCrudFormFields<T>({
     config,
     propCreateFields,
@@ -257,6 +247,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     effectivePermissions,
     showAddButton,
     permittedRowActions,
+    resolveRecordEdit,
     permittedBulkActions,
     permittedCustomActions,
   } = useCrudAccess<T>(config, rawActions, handleDelete);
@@ -300,53 +291,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     isIntegratedToolbar && effectivePermissions.canView,
     config?.searchConfig?.debounceMs,
   );
-
-  const recordExperienceRowHref = props.getRowHref ?? config?.getRowHref;
-  const hasFullPageRecordTarget = Boolean(
-    recordExperienceConfig?.onNavigateFullPage ||
-    recordExperienceRowHref ||
-    recordExperienceConfig?.capability?.getCanonicalHref,
-  );
-  const resolvedRecordCapability = useMemo<RecordExperienceCapability>(() => {
-    const defaultViewModes: RecordViewMode[] = hasFullPageRecordTarget
-      ? ["side_sheet", "split_view", "dialog", "expanded_row", "full_page"]
-      : ["side_sheet", "split_view", "dialog", "expanded_row"];
-    const defaultEditModes: RecordEditMode[] = hasFullPageRecordTarget
-      ? ["side_sheet", "dialog", "full_page"]
-      : ["side_sheet", "dialog"];
-    return {
-      registryKey: recordExperienceConfig?.registryKey ?? config?.resource ?? "generic.crud",
-      allowedViewModes: defaultViewModes,
-      allowedEditModes: defaultEditModes,
-      domainDefaultView: "side_sheet",
-      domainDefaultEdit: "dialog",
-      ...(recordExperienceRowHref
-        ? {
-            getCanonicalHref: (recordId: string) =>
-              recordExperienceRowHref({ id: recordId } as unknown as T) ?? "",
-          }
-        : {}),
-      ...(recordExperienceConfig?.capability ?? {}),
-    };
-  }, [
-    config?.resource,
-    hasFullPageRecordTarget,
-    recordExperienceConfig?.capability,
-    recordExperienceConfig?.registryKey,
-    recordExperienceRowHref,
-  ]);
-  const syncedRecordPrefs = useSyncedRecordDisplayPreferences({
-    capability: resolvedRecordCapability,
-    containerWidth: recordExperienceConfig?.containerWidthOverride ?? 1280,
-    enabled: Boolean(recordExperienceConfig),
-  });
-  const openRecordForView = useCallback((row: T) => {
-    if (typeof document !== "undefined" && document.activeElement instanceof HTMLElement) {
-      lastActivatedTriggerRef.current = document.activeElement;
-    }
-    setRecordHostIntent("view");
-    setDetailDrawerItem(row);
-  }, []);
 
   const summaryState = useCrudSummaryState(config, props.defaultSummaryCollapsed);
 
@@ -835,22 +779,9 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
             collection={activeViewBody}
             activeRecord={activeDetailDrawerItem}
             activeRecordId={
-              activeDetailDrawerItem ? String((activeDetailDrawerItem as any)?.id ?? "") : null
+              activeDetailDrawerItem ? String(crudRecordId(activeDetailDrawerItem) ?? "") : null
             }
-            activeRecordTitle={
-              activeDetailDrawerItem
-                ? ((props.detailDrawerTitle ?? config?.detailDrawerTitle)?.(
-                    activeDetailDrawerItem,
-                  ) ??
-                  config?.getItemDisplayName?.(activeDetailDrawerItem) ??
-                  String(
-                    (activeDetailDrawerItem as any)?.name ??
-                      (activeDetailDrawerItem as any)?.title ??
-                      (activeDetailDrawerItem as any)?.id ??
-                      title,
-                  ))
-                : title
-            }
+            activeRecordTitle={getCrudRecordTitle(props, activeDetailDrawerItem, title)}
             intent={recordHostIntent}
             capability={resolvedRecordCapability}
             preferences={syncedRecordPrefs.preferences}
@@ -860,12 +791,10 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
             returnFocusRef={lastActivatedTriggerRef}
             renderRecordContent={({ record, intent }) => {
               const effectiveRenderer = props.renderDetailDrawer ?? config?.renderDetailDrawer;
-              const editAction = actions?.find((a) => a.isEdit);
-              const canEditFromHost = Boolean(
-                editAction ||
-                (effectivePermissions.canUpdate &&
-                  typeof viewModel?.updateItem === "function" &&
-                  canDefineEditFields),
+              const { allowed: canEditFromHost, action: editAction } = resolveRecordEdit(
+                record,
+                actions,
+                typeof viewModel?.updateItem === "function" && canDefineEditFields,
               );
               const handleHostEdit = canEditFromHost
                 ? () => {
@@ -898,8 +827,8 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                       : (record as Record<string, any>)
                   }
                   onSubmit={async (data) => {
-                    if (intent !== "edit") return;
-                    const recordId = (record as any)?.id;
+                    if (intent !== "edit" || !canEditFromHost) return;
+                    const recordId = crudRecordId(record);
                     if (!recordId || typeof viewModel?.updateItem !== "function") return;
                     if (
                       config?.entityTypeKey &&
@@ -918,7 +847,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                     });
                   }}
                   onCancel={closeDetailDrawer}
-                  readOnly={intent === "view"}
+                  readOnly={intent === "view" || !canEditFromHost}
                 />
               );
             }}
@@ -954,70 +883,25 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         isFieldRestricted={isFieldRestricted}
       />
 
-      {/* Right-Side Detail Inspector Drawer (desktop sm:max-w-lg / full-height < md) */}
-      {(() => {
-        if (recordExperienceConfig) return null;
-        const effectiveRenderDetailDrawer = props.renderDetailDrawer ?? config?.renderDetailDrawer;
-        if (!effectiveRenderDetailDrawer) return null;
-        const effectiveDetailDrawerTitle = props.detailDrawerTitle ?? config?.detailDrawerTitle;
-        const drawerItem = activeDetailDrawerItem;
-        const drawerTitle = drawerItem
-          ? (effectiveDetailDrawerTitle?.(drawerItem) ??
-            config?.getItemDisplayName?.(drawerItem) ??
-            String(
-              (drawerItem as any)?.name ??
-                (drawerItem as any)?.title ??
-                (drawerItem as any)?.id ??
-                title,
-            ))
-          : title;
-        const drawerSubtitle =
-          drawerItem && config?.detailDrawerSubtitle
-            ? config.detailDrawerSubtitle(drawerItem)
-            : undefined;
-        const editAction = actions?.find((a) => a.isEdit);
-        const canEditFromDrawer = Boolean(
-          editAction ||
-          (effectivePermissions.canUpdate &&
-            typeof viewModel?.openEditModal === "function" &&
-            canDefineEditFields),
-        );
-        const handleDrawerEdit =
-          drawerItem && canEditFromDrawer
-            ? () => {
-                closeDetailDrawer();
-                if (editAction?.onClick) {
-                  void editAction.onClick(drawerItem);
-                } else {
-                  viewModel.openEditModal?.(drawerItem);
-                }
-              }
-            : undefined;
-        const drawerActions = actions?.filter((a) => !a.isEdit);
-
-        return (
-          <CrudDetailDrawer<T>
-            open={Boolean(drawerItem)}
-            onOpenChange={(nextOpen) => {
-              if (!nextOpen) {
-                closeDetailDrawer();
-              }
-            }}
-            item={drawerItem}
-            title={drawerTitle}
-            subtitle={drawerSubtitle}
-            actions={drawerActions}
-            onEdit={handleDrawerEdit}
-          >
-            {drawerItem
-              ? effectiveRenderDetailDrawer(drawerItem, {
-                  close: closeDetailDrawer,
-                  onEdit: handleDrawerEdit,
-                })
-              : null}
-          </CrudDetailDrawer>
-        );
-      })()}
+      {!recordExperienceConfig && (
+        <CrudRecordDrawer<T>
+          props={props}
+          drawerItem={activeDetailDrawerItem}
+          title={title}
+          actions={actions}
+          edit={
+            activeDetailDrawerItem
+              ? resolveRecordEdit(
+                  activeDetailDrawerItem,
+                  actions,
+                  canDefineEditFields && typeof viewModel.openEditModal === "function",
+                )
+              : undefined
+          }
+          viewModel={viewModel}
+          closeDetailDrawer={closeDetailDrawer}
+        />
+      )}
 
       {/* Scoped Table Preferences: Record display sheet (`SCRIPE-821` / `Amendment A`) */}
       {recordExperienceConfig && (

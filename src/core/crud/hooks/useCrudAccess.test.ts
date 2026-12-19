@@ -109,3 +109,36 @@ describe("CRUD action access", () => {
     expect(result.current.permittedCustomActions).toEqual([restricted, open]);
   });
 });
+
+describe("record edit fallback", () => {
+  it.each([false, true])(
+    "checks specific permissions even when generic editing exists, hidden column=%s",
+    (hidden) => {
+      granted.clear();
+      const edit = {
+        label: "Review",
+        isEdit: true,
+        requiredPermission: "items.review",
+        show: (row: { locked: boolean }) => !row.locked,
+      };
+      const { result, rerender } = renderHook(() =>
+        useCrudAccess({ hideActionsColumn: hidden }, [edit], remove),
+      );
+      const allowed = (locked: boolean) =>
+        result.current.resolveRecordEdit({ locked }, result.current.permittedRowActions, true)
+          .allowed;
+      expect(allowed(false)).toBe(false);
+      granted.add("items.review");
+      rerender();
+      expect(allowed(false)).toBe(true);
+      expect(allowed(true)).toBe(false);
+      granted.clear();
+    },
+  );
+
+  it("only permits implicit editing if the screen supports it and no edit action is configured", () => {
+    const { result } = renderHook(() => useCrudAccess(undefined, [], remove));
+    expect(result.current.resolveRecordEdit({}, [], true).allowed).toBe(true);
+    expect(result.current.resolveRecordEdit({}, [], false).allowed).toBe(false);
+  });
+});

@@ -146,6 +146,57 @@ describe("SCRIPE-821 GenericCrudView RecordExperienceHost live wiring", () => {
     });
   });
 
+  it.each([true, false])(
+    "keeps a disabled row edit from falling back to generic editing, host=%s",
+    async (host) => {
+      const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      const vm = { ...makeViewModel(), updateItem: vi.fn(), openEditModal: vi.fn() };
+      const { unmount } = render(
+        <QueryClientProvider client={qc}>
+          <I18nProvider initialLanguage="en" isolatedPreview>
+            <PermissionProvider>
+              <GenericCrudView<DemoRow>
+                viewModel={vm}
+                config={{
+                  titleKey: "Clubs",
+                  subtitleKey: "Manage clubs",
+                  columns: [{ key: "name", label: "Name" }],
+                  permissions: { canView: true, canUpdate: true },
+                  editFields: [{ name: "name", label: "Name", type: "text" }],
+                  getActions: () => [
+                    {
+                      label: "Rename",
+                      isEdit: true,
+                      disabled: (row: DemoRow) => row.id === "rec-1",
+                      onClick: vi.fn(),
+                    },
+                  ],
+                  renderDetailDrawer: (row, helpers) => (
+                    <span data-testid="row-policy" data-edit={Boolean(helpers.onEdit)}>
+                      {row.name}
+                    </span>
+                  ),
+                  recordExperience: host
+                    ? { registryKey: "crm.clubs", containerWidthOverride: 600 }
+                    : undefined,
+                }}
+              />
+            </PermissionProvider>
+          </I18nProvider>
+        </QueryClientProvider>,
+      );
+      try {
+        fireEvent.click(within(screen.getByRole("table")).getByText("Alpha Club"));
+        expect(await screen.findByTestId("row-policy")).toHaveAttribute("data-edit", "false");
+        expect(vm.openEditModal).not.toHaveBeenCalled();
+        expect(vm.updateItem).not.toHaveBeenCalled();
+      } finally {
+        unmount();
+        qc.clear();
+      }
+    },
+  );
+
   it("wires RecordExperienceHost, strips presentation-mode actions, performs zero mount writes, and opens Record display sheet", async () => {
     const qc = new QueryClient({
       defaultOptions: { queries: { retry: false } },
