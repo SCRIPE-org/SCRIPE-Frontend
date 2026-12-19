@@ -20,7 +20,11 @@
 import { useCrudFormFields } from "../hooks/useCrudFormFields";
 import { usePathname } from "@core/routing/navigation";
 import { Button } from "@core/ui/button";
-import { CrudSummaryPanel, isStatGridItemsArray } from "./crud-summary-panel";
+import {
+  CrudSummaryNavigation,
+  useCrudSummaryState,
+  getCrudTabLayout,
+} from "./crud-summary-navigation";
 import { Input } from "@core/ui/input";
 import { crudImportRows } from "../crud-import";
 import { downloadBlobFile } from "@core/common/file-download";
@@ -61,22 +65,13 @@ import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useCrudSavedViews } from "../hooks/useCrudSavedViews";
 import { useCrudActions } from "../hooks/useCrudActions";
 import { useCrudShortcuts, useCrudViewMode } from "../hooks/useCrudViewMode";
-import { cn, resolveIntlLocale } from "@core/common/utils";
+import { resolveIntlLocale } from "@core/common/utils";
 import { CrudWorkspaceToolbar, useCrudToolbarSearch } from "./crud-workspace-toolbar";
 import type { CrudAction, CrudViewMode } from "../crud-columns-actions";
 import type { GenericCrudViewProps } from "./generic-crud-view-props";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { useCallback, useMemo, memo, useState, useRef } from "react";
-import {
-  Plus,
-  Inbox,
-  Lock,
-  AlertCircle,
-  RefreshCw,
-  ChevronDown,
-  BarChart3,
-  Settings2,
-} from "lucide-react";
+import { Inbox, Lock, AlertCircle, RefreshCw, Settings2 } from "lucide-react";
 import { submitCrudUpdate } from "../submitCrudForm";
 import { useCrudAccess } from "../hooks/useCrudAccess";
 import { useCrudColumns } from "../hooks/useCrudColumns";
@@ -353,22 +348,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     setDetailDrawerItem(row);
   }, []);
 
-  const initialSummaryCollapsed =
-    props.defaultSummaryCollapsed ??
-    config?.defaultSummaryCollapsed ??
-    config?.defaultKpiCollapsed ??
-    false;
-  const [summaryCollapsed, setSummaryCollapsed] = useState<boolean>(
-    Boolean(initialSummaryCollapsed),
-  );
-  const onKpiCollapsedChange = config?.onKpiCollapsedChange;
-  const handleSummaryCollapsedChange = useCallback(
-    (nextCollapsed: boolean) => {
-      setSummaryCollapsed(nextCollapsed);
-      onKpiCollapsedChange?.(nextCollapsed);
-    },
-    [onKpiCollapsedChange],
-  );
+  const summaryState = useCrudSummaryState(config, props.defaultSummaryCollapsed);
 
   const isEmbeddedSurface = Boolean(config?.embedded);
   const [isDataExchangeOpen, setIsDataExchangeOpen] = useState(false);
@@ -476,13 +456,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     return <ErrorMessage message={viewModel.error} onRetry={viewModel.refresh} />;
   }
 
-  const hasStatusTabs = Boolean(config?.statusTabs && config.statusTabs.length > 0);
-  const hasSavedViews = Boolean(config?.savedViews && config.savedViews.length > 0);
-  const renderSavedViewsAsTabs =
-    !hasStatusTabs && hasSavedViews && config?.statusTabsVariant === "underline";
-  const hasUnderlineTabsRow = hasStatusTabs
-    ? (config?.statusTabsVariant ?? "pills") === "underline"
-    : renderSavedViewsAsTabs;
+  const { hasSavedViews, hasUnderlineTabsRow } = getCrudTabLayout(config);
 
   const switcherProps = {
     availableViewModes,
@@ -492,9 +466,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     isIntegratedToolbar,
     t,
   };
-  const mobileViewSwitcherNode =
-    availableViewModes.length > 1 ? <CrudViewSwitcher {...switcherProps} mobile /> : null;
-
   const effectiveDataExchange =
     config?.dataExchange ??
     (config?.entityTypeKey ? { entityKey: config.entityTypeKey } : undefined);
@@ -511,34 +482,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     />
   ) : null;
 
-  const hasCompactKpiStrip = Boolean(
-    config?.kpiCards && config.kpiStyle === "compact" && isStatGridItemsArray(config.kpiCards),
-  );
-  const hasSummaryContent = Boolean(effectiveSummaryContent);
-  const isSummaryCollapsible = Boolean(
-    config?.kpiCollapsible ||
-    config?.defaultSummaryCollapsed !== undefined ||
-    props.defaultSummaryCollapsed !== undefined ||
-    hasSummaryContent,
-  );
-  const hostSummaryToggleInTabs =
-    (hasCompactKpiStrip || hasSummaryContent) && isSummaryCollapsible && hasUnderlineTabsRow;
-
-  const createSavedViewButton = config?.onCreateSavedView ? (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      onClick={config.onCreateSavedView}
-      aria-label={t("crud.savedViews.create", { defaultValue: "Save current view" })}
-      title={t("crud.savedViews.create", { defaultValue: "Save current view" })}
-      data-testid="crud-create-saved-view"
-      className="h-7 w-7 shrink-0 text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
-    >
-      <Plus className="size-3.5" aria-hidden="true" />
-    </Button>
-  ) : undefined;
-
   const savedMenuProps = {
     views: config?.savedViews,
     onCreate: config?.onCreateSavedView,
@@ -549,67 +492,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     isInitialLoading,
     intlLocale,
   };
-
-  const savedViewsUnderlineMenuNode =
-    hasUnderlineTabsRow &&
-    !renderSavedViewsAsTabs &&
-    (hasSavedViews || Boolean(config?.onCreateSavedView) || Boolean(config?.onManageSavedViews)) ? (
-      <CrudSavedViewsMenu {...savedMenuProps} placement="tabs" />
-    ) : null;
-
-  const underlineTrailingAction = (() => {
-    const showSummaryToggle = hostSummaryToggleInTabs && summaryCollapsed;
-    const trailingSavedViews =
-      savedViewsUnderlineMenuNode ?? (renderSavedViewsAsTabs ? createSavedViewButton : undefined);
-    if (!showSummaryToggle && !trailingSavedViews) return undefined;
-    return (
-      <div className="flex items-center gap-1">
-        {showSummaryToggle && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            data-testid="crud-summary-toggle"
-            aria-expanded={false}
-            onClick={() => handleSummaryCollapsedChange(false)}
-            className="h-7 gap-1.5 px-2 text-xs font-medium text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
-          >
-            <BarChart3 className="size-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
-            <span>{t("crud.kpi.summary", { defaultValue: "Summary" })}</span>
-            <ChevronDown className="size-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
-          </Button>
-        )}
-        {trailingSavedViews}
-      </div>
-    );
-  })();
-
-  const underlineMobileTrailingAction = (() => {
-    const showMobileSummary = hostSummaryToggleInTabs;
-    if (!showMobileSummary && !mobileViewSwitcherNode) return undefined;
-    return (
-      <>
-        {showMobileSummary && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            data-testid="crud-mobile-summary-toggle"
-            aria-expanded={!summaryCollapsed}
-            aria-label={t("crud.kpi.summary", { defaultValue: "Summary" })}
-            onClick={() => handleSummaryCollapsedChange(!summaryCollapsed)}
-            className={cn(
-              "h-9 w-9 shrink-0 p-0 border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink",
-              !summaryCollapsed && "border-nx-accent bg-nx-accent-wash text-nx-accent",
-            )}
-          >
-            <BarChart3 className="size-4" aria-hidden="true" />
-          </Button>
-        )}
-        {mobileViewSwitcherNode}
-      </>
-    );
-  })();
 
   const savedViewSelectorNode =
     hasSavedViews && !hasUnderlineTabsRow ? (
@@ -725,58 +607,17 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         <div className={isIntegratedToolbar ? undefined : "mb-6"}>{config.customHeaderContent}</div>
       )}
 
-      {/* Optional KPI summary strip or custom collapsible Summary panel */}
-      {(hasSummaryContent || config?.kpiCards) && !isTableFocusMode && (
-        <CrudSummaryPanel
-          content={effectiveSummaryContent}
-          kpiCards={config?.kpiCards}
-          kpiStyle={config?.kpiStyle}
-          loading={isInitialLoading}
-          collapsible={isSummaryCollapsible}
-          defaultCollapsed={initialSummaryCollapsed}
-          collapsed={summaryCollapsed}
-          onCollapsedChange={handleSummaryCollapsedChange}
-          hostToggleInTabs={hostSummaryToggleInTabs}
-          t={t}
+      {!isTableFocusMode && (
+        <CrudSummaryNavigation
+          config={config}
+          defaultSummaryCollapsed={props.defaultSummaryCollapsed}
+          effectiveSummaryContent={effectiveSummaryContent}
+          summaryState={summaryState}
+          switcherProps={switcherProps}
+          savedMenuProps={savedMenuProps}
+          selectById={selectById}
         />
       )}
-
-      {/* Optional counted status filter tabs or underline saved views */}
-      {!isTableFocusMode && hasStatusTabs ? (
-        <CrudStatusTabs
-          tabs={config!.statusTabs!}
-          loading={isInitialLoading}
-          activeKey={config!.activeStatusTab ?? config!.statusTabs![0].key}
-          onChange={(key) => config!.onStatusTabChange?.(key)}
-          variant={config?.statusTabsVariant ?? "pills"}
-          trailingAction={
-            hasUnderlineTabsRow
-              ? underlineTrailingAction
-              : !hasSavedViews
-                ? createSavedViewButton
-                : undefined
-          }
-          mobileTrailingAction={hasUnderlineTabsRow ? underlineMobileTrailingAction : undefined}
-          onCreateSavedView={config?.onCreateSavedView}
-          onManageSavedViews={config?.onManageSavedViews}
-        />
-      ) : !isTableFocusMode && renderSavedViewsAsTabs && activeSavedView && config?.savedViews ? (
-        <CrudStatusTabs
-          tabs={config.savedViews.map((view) => ({
-            key: view.id,
-            label: view.label,
-            count: view.count,
-          }))}
-          loading={isInitialLoading}
-          activeKey={activeSavedView.id}
-          onChange={selectById}
-          variant="underline"
-          trailingAction={underlineTrailingAction}
-          mobileTrailingAction={underlineMobileTrailingAction}
-          onCreateSavedView={config?.onCreateSavedView}
-          onManageSavedViews={config?.onManageSavedViews}
-        />
-      ) : null}
 
       {isIntegratedToolbar && !isTableViewMode && (
         <CrudWorkspaceToolbar
