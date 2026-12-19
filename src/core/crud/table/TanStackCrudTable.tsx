@@ -450,19 +450,28 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   const [internalGroupBy, setInternalGroupBy] = useState<string | null>(null);
   const rawActiveGroupBy = groupBy !== undefined ? groupBy : internalGroupBy;
   const activeGroupBy =
-    rawActiveGroupBy && !isFieldRestricted(rawActiveGroupBy) ? rawActiveGroupBy : null;
+    rawActiveGroupBy &&
+    !isFieldRestricted(rawActiveGroupBy) &&
+    authorizedColumns.some((col) => col.key === rawActiveGroupBy)
+      ? rawActiveGroupBy
+      : null;
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
 
   const handleGroupByChange = useCallback(
     (nextKey: string | null) => {
-      if (nextKey && isFieldRestricted(nextKey)) return;
+      if (
+        nextKey &&
+        (isFieldRestricted(nextKey) || !authorizedColumns.some((col) => col.key === nextKey))
+      ) {
+        return;
+      }
       if (groupBy === undefined) {
         setInternalGroupBy(nextKey);
       }
       setCollapsedGroups({});
       onGroupByChange?.(nextKey);
     },
-    [groupBy, isFieldRestricted, onGroupByChange],
+    [authorizedColumns, groupBy, isFieldRestricted, onGroupByChange],
   );
 
   // Expandable row detail state (controlled or uncontrolled)
@@ -1322,7 +1331,11 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       if (view.density) {
         handleDensityChange(view.density);
       }
-      handleGroupByChange(view.groupBy ?? null);
+      handleGroupByChange(
+        view.groupBy && authorizedColumns.some((col) => col.key === view.groupBy)
+          ? view.groupBy
+          : null,
+      );
       if (view.sortColumn && !isFieldRestricted(view.sortColumn)) {
         handleSortSelect(view.sortColumn, view.sortDirection ?? "asc");
       } else if (resolvedActiveSortColumn) {
@@ -1353,6 +1366,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       onApplySavedView?.(view);
     },
     [
+      authorizedColumns,
       handleDensityChange,
       handleGroupByChange,
       handleSortSelect,

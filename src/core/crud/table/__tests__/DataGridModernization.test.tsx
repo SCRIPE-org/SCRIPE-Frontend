@@ -997,4 +997,36 @@ describe("SCRIPE-819 V06.1 S04 DataGrid Modernization, Adaptive Toolbar & FLS Gu
     );
     expect(screen.getByText("Total Headcount")).toBeInTheDocument();
   });
+
+  it("blocks grouping by a synthetic column key whose canonical fieldKey is FLS-restricted", () => {
+    useAppStore.setState({
+      restrictedFields: {
+        "hrms.payroll": ["salary"],
+      },
+    });
+
+    render(
+      <I18nProvider initialLanguage="en">
+        <TanStackCrudTable
+          tableId="hrms.payroll.group-fls"
+          resource="hrms.payroll"
+          data={REGISTRY_ROWS.map((row) => ({ ...row, salaryDisplay: `USD-${row.salary}` }))}
+          columns={[
+            { key: "name", label: "Employee", locked: true },
+            {
+              key: "salaryDisplay",
+              fieldKey: "salary",
+              label: "Compensation Band",
+              groupable: true,
+            },
+          ]}
+          groupBy="salaryDisplay"
+        />
+      </I18nProvider>,
+    );
+
+    expect(screen.queryByTestId(/group-divider-/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/USD-985000/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/USD-610000/i)).not.toBeInTheDocument();
+  });
 });
