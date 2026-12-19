@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-billing/Loading";
+import SettingsPending from "@/shell/modules/pending/SettingsPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { TenantPaymentGatewaysView } from "@modules/entitlements/tenant-gateways";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_modules/my-payment-methods")({
       title: "My Payment Methods",
       description: "Configure and manage your tenant's payment gateway integrations",
     }),
-  pendingComponent: Loading,
+  pendingComponent: SettingsPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });
