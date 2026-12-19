@@ -4,8 +4,8 @@ import {
   readRelayCookie,
   type RelayPrincipalType,
   type ValidatedRelayContext,
-} from "./session-relay-hmac";
-import { hasSsoBindingCookie, readSsoBindingNonce } from "./session-relay-sso-binding";
+} from "./session-relay-hmac.ts";
+import { hasSsoBindingCookie, readSsoBindingNonce } from "./session-relay-sso-binding.ts";
 
 const SAFE_TARGET_ID_RE = /^[A-Za-z0-9_-]{8,128}$/;
 

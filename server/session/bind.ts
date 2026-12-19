@@ -1,9 +1,9 @@
-import { noStoreJson } from "../../src/core/services/session-relay-hmac";
+import { noStoreJson } from "../../src/core/services/session-relay-hmac.ts";
 import {
   generateSsoBrowserBinding,
   setSsoBindingCookie,
   validateSameOriginBrowserRequest,
-} from "../../src/core/services/session-relay-sso-binding";
+} from "../../src/core/services/session-relay-sso-binding.ts";
 
 /**
  * Generates a CSPRNG first-party SSO login browser-binding nonce, sets it in an

@@ -1,6 +1,6 @@
 import { parseCookie, stringifySetCookie } from "cookie";
 import { createHash, randomBytes } from "node:crypto";
-import { noStoreJson, resolveRequestAuthority } from "./session-relay-hmac";
+import { noStoreJson, resolveRequestAuthority } from "./session-relay-hmac.ts";
 
 /** Production HTTPS-only first-party host-locked SSO login CSRF binding cookie name. */
 export const SSO_BINDING_COOKIE_PROD = "__Host-scripe_sso_nonce";

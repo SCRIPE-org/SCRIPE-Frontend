@@ -11,7 +11,7 @@ export {
   setRelayCookie,
   type ParsedRelayCookie,
   type RelayPrincipalType,
-} from "./session-relay-cookies";
+} from "./session-relay-cookies.ts";
 
 export interface ValidatedRelayContext {
   clientOrigin: string;

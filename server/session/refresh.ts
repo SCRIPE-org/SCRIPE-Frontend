@@ -8,7 +8,7 @@ import {
   sanitizeRelayJsonPayload,
   setRelayCookie,
   validateRelayRequest,
-} from "../../src/core/services/session-relay-hmac";
+} from "../../src/core/services/session-relay-hmac.ts";
 
 export async function refreshSession(request: Request) {
   const validation = validateRelayRequest(request);

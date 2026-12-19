@@ -10,7 +10,7 @@
  *
  * @module core/config
  */
-import { BRAND } from "./branding";
+import { BRAND } from "./branding.ts";
 
 /**
  * Authentication related storage keys (v2)

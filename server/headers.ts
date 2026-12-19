@@ -2,7 +2,7 @@ import {
   buildCommonSecurityHeaders,
   buildStaticResourceCsp,
   isFrameablePreviewPath,
-} from "../src/core/config/security-headers";
+} from "../src/core/config/security-headers.ts";
 
 /** Baseline rules for Vite static responses and API routes. Pages use the nonce policy in proxy.ts. */
 export function resourceHeaders(pathname: string, isDev: boolean): Headers {

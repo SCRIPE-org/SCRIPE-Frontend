@@ -1,4 +1,4 @@
-import { BRAND } from "../config/branding";
+import { BRAND } from "../config/branding.ts";
 
 const DEV_BARE_DOMAINS = new Set(["localhost", "127.0.0.1", "0.0.0.0", "[::1]"]);
 const SINGLE_LABEL_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;

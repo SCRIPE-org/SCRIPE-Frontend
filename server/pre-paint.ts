@@ -1,15 +1,15 @@
-import { STORAGE_KEYS } from "../src/core/config/storage-keys";
+import { STORAGE_KEYS } from "../src/core/config/storage-keys.ts";
 import {
   DEFAULT_SHELL_KIND,
   SHELL_MODE_STORAGE_KEY,
-} from "../src/core/ui/layout/shared/shell-switch-config";
+} from "../src/core/ui/layout/shared/shell-switch-config.ts";
 import type {
   ColorTheme,
   DarkBackgroundTheme,
   FontSize,
   LightBackgroundTheme,
   SecondaryColorTheme,
-} from "../src/core/settings/types";
+} from "../src/core/settings/types.ts";
 
 // Pre-paint hydration script: executes synchronously in <head> before <body>
 // paints or next-themes mounts, aligning the 3-tier theme chain

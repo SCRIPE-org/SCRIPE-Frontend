@@ -1,19 +1,19 @@
-import { portalLink } from "../src/core/routing/docs";
+import { portalLink } from "../src/core/routing/docs.ts";
 import { timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { isIP } from "node:net";
 import { resolve } from "node:path";
 import type { Connect, Plugin } from "vite";
-import { establishSession } from "./session/establish";
-import { refreshSession } from "./session/refresh";
-import { logoutSession } from "./session/logout";
-import { bindSso } from "./session/bind";
-import { consumeSsoBinding } from "./session/consume-binding";
-import { methodNotAllowedResponse, noStoreJson } from "../src/core/services/session-relay-hmac";
-import { proxy } from "../src/proxy";
-import { renderDocument } from "./document";
-import { resourceHeaders } from "./headers";
+import { establishSession } from "./session/establish.ts";
+import { refreshSession } from "./session/refresh.ts";
+import { logoutSession } from "./session/logout.ts";
+import { bindSso } from "./session/bind.ts";
+import { consumeSsoBinding } from "./session/consume-binding.ts";
+import { methodNotAllowedResponse, noStoreJson } from "../src/core/services/session-relay-hmac.ts";
+import { proxy } from "../src/proxy.ts";
+import { renderDocument } from "./document.ts";
+import { resourceHeaders } from "./headers.ts";
 
 const authHandlers = new Map([
   ["/api/auth/session/establish", establishSession],

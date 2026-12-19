@@ -1,8 +1,8 @@
 import { parseCookie } from "cookie";
-import { STORAGE_KEYS } from "./core/config/storage-keys";
-import { matchAppRoute } from "./core/config/app-route-manifest";
-import { applyPageSecurityHeaders, generateCspNonce } from "./core/config/security-headers";
-import { isSafeRedirectTarget } from "./core/common/redirect-safety";
+import { STORAGE_KEYS } from "./core/config/storage-keys.ts";
+import { matchAppRoute } from "./core/config/app-route-manifest.ts";
+import { applyPageSecurityHeaders, generateCspNonce } from "./core/config/security-headers.ts";
+import { isSafeRedirectTarget } from "./core/common/redirect-safety.ts";
 
 /**
  * Evaluate document requests before serving the SPA. The hint cookie prevents

@@ -13,8 +13,8 @@
  *    `/api/v1/auth/saml/sso`) on the configured backend API origin ONLY.
  */
 
-import { normalizeRoutePath } from "../config/app-route-manifest";
-import { isAllowedCentralOrTenantOrigin } from "./origin-routing";
+import { normalizeRoutePath } from "../config/app-route-manifest.ts";
+import { isAllowedCentralOrTenantOrigin } from "./origin-routing.ts";
 
 export interface RedirectValidationOptions {
   /** Verified custom-domain or backend-supplied trusted origins allowed for cross-origin handoff. */
