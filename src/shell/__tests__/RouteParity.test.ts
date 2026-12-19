@@ -19,7 +19,7 @@ function redirectOptions(load: () => void) {
 }
 
 describe("Application route contracts", () => {
-  it("registers every native file route in the committed tree", () => {
+  it("registers every native file route in the generated tree", () => {
     const files = readdirSync(resolve("src/routes"), { recursive: true, encoding: "utf8" })
       .map((path) => path.replaceAll("\\", "/"))
       .filter((path) => path.endsWith(".tsx") && !path.split("/").some((s) => s.startsWith("-")))
