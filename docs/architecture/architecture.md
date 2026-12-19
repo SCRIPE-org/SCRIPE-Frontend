@@ -22,7 +22,7 @@
 graph TB
     subgraph "Presentation Layer"
         ROUTER[TanStack Router]
-        PAGES[Pages - src/app/]
+        PAGES[Route components - src/routes/]
 
         subgraph "UI Components"
             CORE_UI[Core UI - src/core/ui/]

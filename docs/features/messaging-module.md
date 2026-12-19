@@ -227,11 +227,13 @@ NotificationSenderView → useNotificationSenderViewModel
 ## Route Registration
 
 ```
-src/app/(modules)/messaging/
-├── email-composer/page.tsx     → EmailComposerView
-├── templates/page.tsx          → MessageTemplatesView
-├── templates/[id]/page.tsx     → TemplateFormView
-└── notifications/page.tsx      → NotificationSenderView
+src/routes/_modules/communication/
+├── message-composer.tsx
+├── notifications.tsx
+└── templates/
+    ├── index.tsx
+    ├── new.tsx
+    └── $id/edit.tsx
 ```
 
 ---

@@ -1,6 +1,6 @@
 # ⚡ State Management
 
-> Hybrid state approach separating **Server State** (TanStack Query) from **Client State** (Zustand) with SSR-safe hydration.
+> Hybrid state approach separating **Server State** (TanStack Query) from **Client State** (Zustand) with browser storage rehydration.
 
 ---
 
@@ -137,7 +137,7 @@ const useAuthStore = create<AuthState>()(
 
 ## 3. Hydration Guard
 
-Since Zustand persists to `localStorage`, there's a moment during SSR where the state hasn't loaded yet. This causes **hydration mismatches**.
+Zustand restores persisted state from `localStorage` after startup. Let the store finish restoring before deciding whether to redirect a user to sign-in.
 
 ### Solution: `_hasHydrated` Flag
 

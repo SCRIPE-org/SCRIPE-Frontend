@@ -1,164 +1,33 @@
-# ✨ Code Quality: Prettier, ESLint & Husky
+# Code quality and route verification
 
-> Automated code quality enforcement — formatting, linting, and type-checking run on every commit.
+## Check a change
 
----
-
-## Quality Pipeline
-
-```mermaid
-graph LR
-    CODE[Write Code] --> SAVE[Save File]
-    SAVE --> PRETTIER[Prettier<br/>Auto-format]
-    CODE --> COMMIT[git commit]
-    COMMIT --> HUSKY[Husky Pre-Commit Hook]
-    HUSKY --> STAGED[lint-staged<br/>Only changed files]
-    STAGED --> ESLINT[ESLint --fix<br/>Fix lint errors]
-    ESLINT --> PFORMAT[Prettier --write<br/>Format code]
-    PFORMAT --> TS[TypeScript Check<br/>Type safety]
-    TS -->|Pass| SUCCESS[✅ Commit succeeds]
-    TS -->|Fail| BLOCK[🚫 Commit blocked]
-```
-
----
-
-## 1. Prettier (Formatting)
-
-Prettier eliminates all formatting debates — semicolons, quotes, indentation are all handled automatically.
-
-### Configuration (`.prettierrc`)
-
-```json
-{
-  "semi": false,
-  "singleQuote": false,
-  "tabWidth": 2,
-  "trailingComma": "all",
-  "printWidth": 100,
-  "plugins": ["prettier-plugin-tailwindcss"]
-}
-```
-
-| Setting                | Value             | Why                                  |
-| ---------------------- | ----------------- | ------------------------------------ |
-| `semi: false`          | No semicolons     | Cleaner code, TypeScript handles ASI |
-| `singleQuote: false`   | Double quotes     | JSON standard consistency            |
-| `tabWidth: 2`          | 2 spaces          | Industry standard for frontend       |
-| `trailingComma: "all"` | Trailing commas   | Cleaner git diffs                    |
-| `tailwindcss plugin`   | Auto-sort classes | Consistent Tailwind class ordering   |
-
-### Manual Commands
+Run these commands from `SCRIPE-Frontend` with the pinned pnpm version. The host checks require a production build and Playwright Chromium.
 
 ```bash
-# Format all files
-pnpm format
-
-# Check formatting (CI)
-pnpm format:check
-```
-
-### Ignored Files (`.prettierignore`)
-
-```
-node_modules
-.next
-dist
-pnpm-lock.yaml
-```
-
----
-
-## 2. ESLint (Linting)
-
-ESLint catches code quality issues, unused variables, and potential bugs.
-
-### Configuration (`eslint.config.mjs`)
-
-```javascript
-// Key rules
-{
-  rules: {
-    "no-unused-vars": "warn",           // Catch dead code
-    "@typescript-eslint/no-explicit-any": "warn",  // Discourage `any`
-    "react-hooks/rules-of-hooks": "error",         // Hook rules enforcement
-    "react-hooks/exhaustive-deps": "warn",         // Missing hook deps
-    "no-restricted-imports": ["error", {           // Module boundaries
-      patterns: [{ group: ["@modules/*/*/src/*"] }]
-    }]
-  }
-}
-```
-
-### Manual Commands
-
-```bash
-# Run lint
 pnpm lint
-
-# Auto-fix lint errors
-pnpm lint:fix
+pnpm format:check
+pnpm build
+pnpm typecheck
+pnpm test --run
+pnpm test:host
+pnpm test:relay
 ```
 
----
+## Routing and type safety
 
-## 3. Husky (Git Hooks)
+Write native `createFileRoute` declarations in `src/routes/`. The Vite plugin regenerates `src/routeTree.gen.ts` on development startup and production builds. Build before typechecking whenever a route is added, moved or removed. Include the updated tree in the commit. Vitest checks route parity.
 
-Husky runs quality checks **before** every commit — broken code never reaches Git.
+If an identifier fails to typecheck, compare the route filename with its `createFileRoute` argument. A protected detail page such as `src/routes/_modules/roles/$id.tsx` uses the identifier `/_modules/roles/$id` and the browser path `/roles/42`. Rebuild and inspect the resulting tree diff.
 
-### Pre-Commit Hook (`.husky/pre-commit`)
+## Formatting and linting
 
-```bash
-#!/usr/bin/env sh
-npx lint-staged
-```
+Oxlint uses `.oxlintrc.json`. Oxfmt uses `.oxfmtrc.json` with double quotes, semicolons, trailing commas and a print width of 100. The formatter excludes generated output, including `src/routeTree.gen.ts`.
 
-### lint-staged Configuration (`package.json`)
+Use `pnpm exec oxfmt --check src/routes` to check route formatting. For focused fixes, run `pnpm exec oxfmt src/routes/_modules/admins.tsx` or `pnpm exec oxlint --fix src/routes/_modules/admins.tsx` on the file you own. Review the resulting diff before staging.
 
-```json
-{
-  "lint-staged": {
-    "*.{ts,tsx}": ["eslint --fix", "prettier --write"],
-    "*.{json,md,css}": ["prettier --write"]
-  }
-}
-```
+The `lint-staged` configuration in `package.json` covers selected files. Run the verification commands above even when a local hook succeeds.
 
-### What Happens on Each Commit
+## Before review
 
-| Step | Tool               | Action                                |
-| ---- | ------------------ | ------------------------------------- |
-| 1    | lint-staged        | Identifies only **changed** files     |
-| 2    | ESLint `--fix`     | Auto-fixes lint issues where possible |
-| 3    | Prettier `--write` | Formats code to standard              |
-| 4    | TypeScript         | Type-checks affected files            |
-| 5    | ✅ or 🚫           | Commit succeeds or is blocked         |
-
----
-
-## 4. Troubleshooting
-
-### "Commit Failed" — Common Fixes
-
-| Error                       | Cause                    | Fix                                   |
-| --------------------------- | ------------------------ | ------------------------------------- |
-| `Unexpected any`            | Using `any` type         | Replace with proper type or `unknown` |
-| `unused variable`           | Declared but not used    | Remove it or prefix with `_`          |
-| `Hook called conditionally` | Calling hook inside `if` | Move hook before conditionals         |
-| `Missing dependency`        | useEffect missing dep    | Add to dependency array               |
-| `Import restricted`         | Cross-module import      | Move shared code to `@core/`          |
-
-### Emergency Bypass (Not Recommended)
-
-```bash
-git commit --no-verify -m "emergency fix"
-```
-
-> ⚠️ Only use in genuine emergencies. Bypassed commits should be cleaned up immediately.
-
-### Setup After Clone
-
-```bash
-# If hooks aren't running after clone:
-pnpm install        # Husky installs automatically via postinstall
-npx husky install   # Manual fallback
-```
+Check that protected routes have a manifest entry and permission mapping. Exercise deep links, refresh, error boundaries, and English and Arabic navigation. Include the test results and any unverified flows in the pull request.

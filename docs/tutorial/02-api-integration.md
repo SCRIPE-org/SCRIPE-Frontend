@@ -156,8 +156,6 @@ export function useProductViewModel() {
 
 ```typescript
 // src/modules/product/src/presentation/views/ProductListView.tsx
-"use client";
-
 import { useProductViewModel } from "../viewmodels/useProductViewModel";
 import { GenericCrudView } from "@core/crud";
 

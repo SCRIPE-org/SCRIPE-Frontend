@@ -37,6 +37,12 @@ View (pure UI, <= 300 lines)
 
 ---
 
+### Adding a page
+
+Define pages directly in `src/routes/**/*.tsx` with `createFileRoute`. Put protected pages under `src/routes/_modules/`. Keep shared layouts, shell components, large standalone views and API handlers in `src/app/`. The TanStack Router Vite plugin updates `src/routeTree.gen.ts` on dev and build. Review and commit that tree with the route files. Build before typechecking. Verify route parity in Vitest, then check direct navigation, refresh, menu access, permissions and RTL. See [route components and module views](docs/architecture/components.md). Install Playwright Chromium for host checks.
+
+---
+
 ## 3. Branching & Micro-Commits
 
 1. Branch from `origin/development` using `<type>/<ISSUE-KEY>-<domain-slug>` (`feat/`, `fix/`, `security/`, `refactor/`, `perf/`, `docs/`, `chore/`).
@@ -55,8 +61,11 @@ pnpm dev
 # Verification gates (also runnable from monorepo root via `scripe`)
 pnpm run lint                 # oxlint
 pnpm exec oxfmt --check src/  # oxfmt formatting check
-pnpm run test                 # Vitest unit/component tests
-pnpm run build                # Vite client and Node host build
+pnpm build                    # Vite updates the route tree and builds the app and Node host
+pnpm typecheck                # Check against the refreshed tree
+pnpm test --run               # Vitest including route parity
+pnpm test:host                # Built host and browser checks
+pnpm test:relay               # Session relay and trusted proxy checks
 
 # From monorepo root:
 scripe build frontend

@@ -30,7 +30,7 @@ Standard Vite:                    SCRIPE Modular:
 
 ```mermaid
 graph TD
-    APP[App Router<br/>src/app/] --> MOD_A[Module A<br/>Auth]
+    APP[TanStack Router<br/>src/routes/] --> MOD_A[Module A<br/>Auth]
     APP --> MOD_B[Module B<br/>Admin]
     MOD_A --> CORE[Core<br/>src/core/]
     MOD_B --> CORE

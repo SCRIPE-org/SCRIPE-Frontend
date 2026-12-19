@@ -81,8 +81,6 @@
 **View Pattern**:
 
 ```typescript
-'use client';
-
 export function UserManagementView() {
   const vm = useUserManagementViewModel();
 
@@ -122,8 +120,6 @@ export function UserManagementView() {
 **ViewModel Pattern**:
 
 ```typescript
-"use client";
-
 interface ChartViewModelResult {
   data: ChartDataPoint[];
   isLoading: boolean;
@@ -178,8 +174,6 @@ export function useChartViewModel(): ChartViewModelResult {
 **Orchestrator Pattern**:
 
 ```typescript
-"use client";
-
 interface UserProfileViewModelResult {
   user: User | null;
   isLoading: boolean;
@@ -255,8 +249,6 @@ export function useUserProfileViewModel(userId: string): UserProfileViewModelRes
 **Form Section ViewModel Pattern**:
 
 ```typescript
-"use client";
-
 interface GeneralSettingsViewModelResult {
   form: UseFormReturn<GeneralSettingsSchema>;
   isLoading: boolean;
@@ -322,8 +314,6 @@ export function useGeneralSettingsViewModel(): GeneralSettingsViewModelResult {
 **Wizard ViewModel Pattern**:
 
 ```typescript
-"use client";
-
 interface OnboardingViewModelResult {
   currentStep: number;
   totalSteps: number;
@@ -406,8 +396,6 @@ export function useOnboardingViewModel(): OnboardingViewModelResult {
 **Report ViewModel Pattern**:
 
 ```typescript
-"use client";
-
 interface ReportBuilderViewModelResult {
   // Filters
   dateRange: DateRange;
@@ -447,8 +435,6 @@ interface ReportBuilderViewModelResult {
 **Simpler ViewModel (No Mutations)**:
 
 ```typescript
-"use client";
-
 interface ActivityLogViewModelResult {
   activities: Activity[];
   isLoading: boolean;
@@ -720,7 +706,7 @@ export function useFilterViewModel(): FilterViewModelResult {
 - [ ] All logic is in ViewModel(s)
 - [ ] ViewModel returns typed interface
 - [ ] Section ViewModels are composed in orchestrator
-- [ ] `'use client'` directive on View
+- [ ] Route components delegate feature behaviour to the module View and ViewModel
 - [ ] Columns defined in ViewModel (for tables)
 - [ ] No API calls in components
 - [ ] Repository used via DI container

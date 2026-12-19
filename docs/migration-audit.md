@@ -30,7 +30,7 @@ Source measurements come from the sibling proof of concept’s BENCHMARK_AUDIT_R
 
 ## Acceptance and rollback
 
-- Run pnpm routes:check for the 235 page patterns and 14 layouts. Run pnpm build, pnpm test:relay and pnpm test:host to exercise the compiled server, origin and cookie policy, documentation redirects, redirects for protected paths, mobile login and EN/AR direction. Route status checks do not exercise every signed-in operation.
+- The migration baseline covers 235 page patterns and 14 layouts. Run `pnpm build` to refresh the TanStack route tree, then `pnpm typecheck` and `pnpm test --run` for type and parity checks. Review and commit the tree with native route files. Run `pnpm test:relay` and `pnpm test:host` to exercise the compiled server, origin and cookie policy, documentation redirects, redirects for protected paths, mobile login and EN/AR direction. Route status checks do not exercise every signed-in operation.
 - Earlier authenticated checks used a separately patched local API. Revalidate sign-in, refresh, logout, MFA, federation, tenant changes and permissions through the actual TLS proxy. Confirm Arabic keyboard navigation, RTL layout and theme persistence.
 - Resolve the earlier CRM save that returned 403 after persistence before retrying writes. Confirm Stripe dashboard responses against a configured backend. Neither workflow is certified by this migration.
 - Release the browser bundle and host as a pair. Retain the previous application image, its environment and proxy routing. Restore all three together if session refresh, authentication redirects or deep links regress. No schema migration is required.

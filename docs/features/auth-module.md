@@ -153,7 +153,7 @@ The Node host checks protected deep links before serving HTML. The React route g
 
 ### Hydration Guard
 
-Prevents "flash of unauthenticated content" during SSR hydration:
+The guard waits for the browser store to restore the session before rendering protected content.
 
 ```typescript
 // core/providers/AuthGuard.tsx
