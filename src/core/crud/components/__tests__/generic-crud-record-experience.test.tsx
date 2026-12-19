@@ -25,7 +25,23 @@ import DetailRecordPending from "@/shell/modules/pending/DetailRecordPending";
 const apiMocks = vi.hoisted(() => ({
   get: vi.fn(),
   patch: vi.fn(),
+  useCustomFieldsFormFields: vi.fn(() => ({
+    fieldConfigs: [],
+    isReady: true,
+    hasSettled: true,
+    error: null,
+    refetch: vi.fn(),
+  })),
 }));
+
+vi.mock("@core/crud/customFieldsExtension", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@core/crud/customFieldsExtension")>();
+  return {
+    ...actual,
+    useCustomFieldsFormFields: (...args: unknown[]) =>
+      (apiMocks.useCustomFieldsFormFields as (...a: unknown[]) => unknown)(...args),
+  };
+});
 
 vi.mock("@core/services/api-factory", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@core/services/api-factory")>();
@@ -330,5 +346,90 @@ describe("SCRIPE-821 GenericCrudView RecordExperienceHost live wiring", () => {
     );
     expect(updateItem.mock.calls[0][1]).not.toHaveProperty("status");
     expect(confirmUpdateSuccess).toHaveBeenCalledTimes(1);
+  });
+
+  it("gates host onEdit by canUpdate, resolves function editFields against active record, and activates custom-field discovery (Gg7kC, Gg7j7, Gg7kB)", async () => {
+    let capturedOnEdit: (() => void) | undefined = () => {};
+    const updateItem = vi.fn().mockResolvedValue({});
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+    const { unmount } = render(
+      <QueryClientProvider client={qc}>
+        <I18nProvider initialLanguage="en">
+          <PermissionProvider>
+            <GenericCrudView<DemoRow>
+              viewModel={{ ...makeViewModel(), updateItem, editingItem: null } as never}
+              config={{
+                titleKey: "Clubs",
+                subtitleKey: "Manage clubs",
+                resource: "crm.clubs",
+                entityTypeKey: "Club",
+                permissions: { canView: true, canUpdate: false },
+                columns: [{ key: "name", label: "Name" }],
+                editFields: (item) => [
+                  { name: "name", label: `Rename ${item.name}`, type: "text", required: true },
+                ],
+                renderDetailDrawer: (item, helpers) => {
+                  capturedOnEdit = helpers.onEdit;
+                  return <div data-testid="ro-detail">{item.name}</div>;
+                },
+                recordExperience: {
+                  registryKey: "crm.clubs",
+                  registryLabel: "Clubs",
+                  containerWidthOverride: 600,
+                },
+              }}
+            />
+          </PermissionProvider>
+        </I18nProvider>
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click(within(screen.getByRole("table")).getByText("Alpha Club"));
+    expect(await screen.findByTestId("ro-detail")).toHaveTextContent("Alpha Club");
+    // Gg7kC: read-only user receives undefined onEdit
+    expect(capturedOnEdit).toBeUndefined();
+    // Gg7kB: custom-field discovery invoked for host view mode with active record id
+    expect(apiMocks.useCustomFieldsFormFields).toHaveBeenCalledWith("Club", "rec-1");
+    unmount();
+
+    // Authorized user with function-valued editFields and editingItem === null
+    render(
+      <QueryClientProvider client={qc}>
+        <I18nProvider initialLanguage="en">
+          <PermissionProvider>
+            <GenericCrudView<DemoRow>
+              viewModel={{ ...makeViewModel(), updateItem, editingItem: null } as never}
+              config={{
+                titleKey: "Clubs",
+                subtitleKey: "Manage clubs",
+                resource: "crm.clubs",
+                entityTypeKey: "Club",
+                permissions: { canView: true, canUpdate: true },
+                columns: [{ key: "name", label: "Name" }],
+                editFields: (item) => [
+                  { name: "name", label: `Rename ${item.name}`, type: "text", required: true },
+                ],
+                renderDetailDrawer: (item, helpers) => (
+                  <button type="button" onClick={helpers.onEdit}>
+                    Edit {item.name}
+                  </button>
+                ),
+                recordExperience: {
+                  registryKey: "crm.clubs",
+                  registryLabel: "Clubs",
+                  containerWidthOverride: 600,
+                },
+              }}
+            />
+          </PermissionProvider>
+        </I18nProvider>
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click(within(screen.getByRole("table")).getByText("Beta Academy"));
+    fireEvent.click(await screen.findByRole("button", { name: "Edit Beta Academy" }));
+    // Gg7j7: function-valued editFields resolved against host record ("Beta Academy")
+    expect(await screen.findByText(/Rename Beta Academy/i)).toBeInTheDocument();
   });
 });
