@@ -17,6 +17,7 @@
  */
 "use client";
 
+import { customFieldSection } from "@core/crud/customFieldSection";
 import * as NextNavigation from "@core/routing/navigation";
 import { Button } from "@core/ui/button";
 import { CrudSummaryPanel, isStatGridItemsArray } from "./crud-summary-panel";
@@ -336,7 +337,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         description:
           t("admin.deferCustomFieldsToSetupDescription") ||
           "Allow completing custom fields during the account setup invitation flow",
-        section: "Custom Fields",
+        ...customFieldSection,
         defaultValue: false,
         isVisible: (values: Record<string, any>) => values.sendSetupEmail !== false,
       };

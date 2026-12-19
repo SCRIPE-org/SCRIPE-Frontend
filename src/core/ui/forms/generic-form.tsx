@@ -54,6 +54,7 @@ import { Checkbox } from "@core/ui/checkbox";
 import { GroupedCombobox } from "@core/ui/grouped-combobox";
 import { RadioGroup, RadioGroupItem } from "@core/ui/radio-group";
 import { useSettings } from "@core/providers/settings-provider";
+import { groupFormFields, sectionHeading } from "./form-sections";
 import { useI18n } from "@core/providers/i18n-provider";
 import { cn, toDateInputValue, fromDateInputValue } from "@core/common/utils";
 import { DatePicker } from "@core/ui/date-picker";
@@ -333,6 +334,7 @@ export interface FieldConfig {
   // Browser autocomplete & password manager control
   autoComplete?: string;
   // Section layout (absent on every field = current flat single-column behaviour)
+  sectionLabelKey?: string; // Optional translation for the stable section identifier
   section?: string; // Title of the hairline-ruled group; consecutive fields with the same section are grouped
   colSpan?: 1 | 2; // Width in the two-column section grid; any colSpan in a group switches it to sm:grid-cols-2
 }
@@ -1360,17 +1362,7 @@ export function GenericForm({
     return true;
   });
 
-  // Consecutive fields sharing a `section` render as one titled, hairline-ruled group.
-  // Runs with neither section nor colSpan keep the flat single-column flow untouched.
-  const fieldGroups: { section?: string; fields: FieldConfig[] }[] = [];
-  visibleFields.forEach((field) => {
-    const last = fieldGroups[fieldGroups.length - 1];
-    if (last && last.section === field.section) {
-      last.fields.push(field);
-    } else {
-      fieldGroups.push({ section: field.section, fields: [field] });
-    }
-  });
+  const fieldGroups = groupFormFields(visibleFields);
 
   return (
     <div className={cn(getFormContainerClasses(), "text-start")} dir={direction}>
@@ -1413,7 +1405,7 @@ export function GenericForm({
 
         {fieldGroups.map((group, groupIndex) => {
           // The two-column grid engages only when a grouped field opts in via colSpan
-          const gridded = group.fields.some((f) => f.colSpan !== undefined && f.type !== "hidden");
+          const { gridded } = group;
           const renderedFields = group.fields.map((field) => {
             // Field anatomy, one shape for every type: label → control →
             // hint/error. The ids wire the control to whichever of the two it
@@ -2073,7 +2065,7 @@ export function GenericForm({
             <section key={groupKey} className="space-y-3">
               {group.section && (
                 <h3 className="border-b border-nx-line pb-2 text-sm font-medium text-nx-ink">
-                  {group.section}
+                  {sectionHeading(group, t)}
                 </h3>
               )}
               <div
