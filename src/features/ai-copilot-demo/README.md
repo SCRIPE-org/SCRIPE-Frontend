@@ -2,7 +2,7 @@
 
 Self-contained, deterministic, frontend-only interactive product demonstration of **SCRIPE AI Copilot** inside `SCRIPE-Frontend`.
 
-> **Presentation Safety Notice:**  
+> **Presentation Safety Notice:**
 > This feature is an intentionally simulated product demonstration. It contains zero LLM integrations, zero backend/database changes, and executes zero live business operations.
 
 ---
@@ -12,10 +12,10 @@ Self-contained, deterministic, frontend-only interactive product demonstration o
 Set the environment variable in `SCRIPE-Frontend/.env.local` (or your deployment environment):
 
 ```env
-NEXT_PUBLIC_SCRIPE_AI_DEMO=true
+VITE_SCRIPE_AI_DEMO=true
 ```
 
-Restart or rebuild `SCRIPE-Frontend` so Next.js exposes the public env flag.  
+Restart or rebuild `SCRIPE-Frontend` so Vite exposes the public env flag.
 When the variable is absent or set to anything other than `"true"`, the demo defaults to **disabled**, does not mount, and does not alter the application.
 
 ---
@@ -40,7 +40,7 @@ When the variable is absent or set to anything other than `"true"`, the demo def
 
 ## 4. How to Disable
 
-Remove `NEXT_PUBLIC_SCRIPE_AI_DEMO=true` from `.env.local` (or set it to `false`) and restart/rebuild the frontend.
+Remove `VITE_SCRIPE_AI_DEMO=true` from `.env.local` (or set it to `false`) and restart/rebuild the frontend.
 
 ---
 
@@ -57,7 +57,7 @@ This demonstration is isolated to a single feature directory and a single shell 
 3. **Optional cleanup in `SCRIPE-Frontend/src/core/ui/layout/nexus/nexus-topbar.tsx`:**
    - Remove the optional `extraActions?: React.ReactNode` prop (harmless if left in place, clean to remove).
 4. **Remove the environment variable:**
-   - Delete `NEXT_PUBLIC_SCRIPE_AI_DEMO=true` from `.env.local` (if added).
+   - Delete `VITE_SCRIPE_AI_DEMO=true` from `.env.local` (if added).
 5. **Delete the verification spec (if present):**
    - `SCRIPE-Frontend/e2e/ai-copilot-demo.spec.ts`
 

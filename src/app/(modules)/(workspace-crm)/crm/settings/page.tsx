@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Next.js App Router entry point for CRM Tenant Governance & Currency Settings.
+ * TanStack Router entry point for CRM Tenant Governance & Currency Settings.
  */
 export default function CrmSettingsPage() {
   return (

@@ -208,7 +208,7 @@ export function parseDashboardSettingsUpdateMessage(
 }
 
 /**
- * Validate an internal Next.js App Router path requested via `postMessage` navigation
+ * Validate an internal TanStack Router path requested via `postMessage` navigation
  * bridges, blocking external origins, protocol-relative `//evil.com`, backslashes, and schemes.
  */
 export function isSafeInternalRoutePath(rawPath: unknown): string | null {

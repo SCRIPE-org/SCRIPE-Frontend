@@ -8,7 +8,7 @@
  *
  * Resolves stored values intelligently:
  * - Full URLs (http/https) → displayed as-is
- * - Relative paths → prefixed with NEXT_PUBLIC_File_URL (server-hosted files)
+ * - Relative paths → prefixed with VITE_File_URL (server-hosted files)
  */
 "use client";
 

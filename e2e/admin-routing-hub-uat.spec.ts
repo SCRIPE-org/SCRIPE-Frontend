@@ -9,14 +9,14 @@ import { getDevAdminPassword } from "./helpers/auth-credentials";
  * Role Landing Policy, Context Switching Isolation, Impersonation Guards &
  * WorkManagement Security Live Unmocked Playwright E2E Suite.
  *
- * Strictly executes against live ASP.NET Core (:5035) and Next.js (:3000) with
+ * Strictly executes against live ASP.NET Core (:5035) and Vite (:3000) with
  * zero mocked functional APIs (Playwright route interception is used ONLY in the
  * dedicated <NavigationErrorRecovery> 500/429 resilience test).
  */
 
 const API_URL =
   process.env.E2E_API_URL ||
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/?$/, "") ||
+  process.env.VITE_API_URL?.replace(/\/api\/?$/, "") ||
   "http://localhost:5035";
 const SCREENSHOT_DIR = path.resolve(
   "d:/01_PROJECTS/SCRIPE/SCRIPE-CRM/EXECUTION_REPORTS/ADMIN-ROUTING-HUB-LAUNCHPAD/screenshots",

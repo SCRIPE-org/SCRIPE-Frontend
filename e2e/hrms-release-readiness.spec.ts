@@ -229,10 +229,10 @@ test.describe("SCRIPE HRMS — Final Release-Readiness Reconciliation, Security 
     cleanupReleaseReadinessData();
   });
 
-  test("RR-1: Next.js 16.4.6 Proxy SSR Auth Guard, Cache Tenant Isolation, Language Switch State Preservation, Scenario C Partial Edit & Scenario D WorkSchedule + Incomplete Attendance + Finalized Timestamp", async ({
+  test("RR-1: Node host Auth Guard, Cache Tenant Isolation, Language Switch State Preservation, Scenario C Partial Edit & Scenario D WorkSchedule + Incomplete Attendance + Finalized Timestamp", async ({
     page,
   }) => {
-    // 1. Verify Next.js 16.4.6 server-side proxy guard (unauthenticated /profile redirects to /login?redirect=%2Fprofile)
+    // 1. Verify Node host guard (unauthenticated /profile redirects to /login?redirect=%2Fprofile)
     await page.context().clearCookies();
     const ssrGuardRes = await page.request.get(`${FRONTEND_URL}/profile`, { maxRedirects: 0 });
     expect([302, 307, 308]).toContain(ssrGuardRes.status());

@@ -756,7 +756,7 @@ describe("formatCustomFieldValue -- EntityReference / UserReference", () => {
 // rule: a table cell gets PLAIN TEXT, never markup and never
 // `dangerouslySetInnerHTML`. The trap: it is tempting to reach for a DOM parser,
 // which would handle entities and malformed markup properly -- and this is a
-// "use client" module that Next.js still PRE-RENDERS on the server, where
+// "use client" module that React still pre-renders on the server, where
 // `DOMParser` does not exist. A presence guard around it would make the same
 // stored value produce two different cell texts depending on which side rendered
 // it, so the implementation is a deterministic regex strip and these tests pin

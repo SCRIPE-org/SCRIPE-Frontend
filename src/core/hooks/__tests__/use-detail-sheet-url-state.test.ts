@@ -38,7 +38,7 @@ describe("useDetailSheetUrlState", () => {
       { scroll: false },
     );
 
-    // Simulate Next.js router navigation + browser back
+    // Simulate TanStack Router navigation + browser back
     currentQuery = "status=Active&page=2&selected=enc-123";
     rerender();
     expect(result.current.selectedId).toBe("enc-123");

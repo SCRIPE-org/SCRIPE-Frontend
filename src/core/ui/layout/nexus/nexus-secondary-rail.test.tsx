@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NexusSecondaryRail } from "./nexus-secondary-rail";
 import { MenuItem } from "@core/navigation/domain/entities/MenuItem";
 
-// Mock Next.js navigation
+// Mock router navigation
 vi.mock("@core/routing/navigation", () => ({
   usePathname: () => "/venue/resources",
   useRouter: () => ({

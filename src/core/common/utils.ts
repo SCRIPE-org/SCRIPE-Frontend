@@ -205,7 +205,7 @@ export function debounce<T extends (...args: any[]) => any>(
  *
  * - If the value is empty/null → returns empty string
  * - If the value is already an absolute URL (http/https) → returns as-is
- * - Otherwise → prefixes with NEXT_PUBLIC_File_URL (server-hosted file)
+ * - Otherwise → prefixes with VITE_File_URL (server-hosted file)
  *
  * NOT for `<img>`/`<video>` rendering: `/api/files/*` now requires a JWT
  * Bearer header (a P0 fix — see MiddlewarePipeline.cs), which native media
@@ -223,7 +223,7 @@ export function debounce<T extends (...args: any[]) => any>(
  *
  * Use this in mappers/repositories to resolve file paths from the API.
  */
-const FILE_URL_BASE = process.env.NEXT_PUBLIC_File_URL || "";
+const FILE_URL_BASE = process.env.VITE_File_URL || "";
 
 export function resolveFileUrl(value: string | null | undefined): string {
   if (!value) return "";

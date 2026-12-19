@@ -110,7 +110,7 @@ export function OAuthAppCard({
                   width={48}
                   height={48}
                   className="h-full w-full rounded object-contain"
-                  unoptimized // Bypasses Next.js domain restrictions for arbitrary external URLs
+                  unoptimized // Bypasses domain restrictions for arbitrary external URLs
                 />
               ) : (
                 <AppWindow

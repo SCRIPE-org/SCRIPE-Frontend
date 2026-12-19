@@ -262,7 +262,7 @@ function attachRuntimeMonitor(page: Page) {
       return;
     }
     if (status >= 400 && status !== 429 && !allowedStatuses.has(status)) {
-      // Next.js RSC prefetch abort or favicon noise excluded cleanly.
+      // Route prefetch abort or favicon noise excluded cleanly.
       if (url.endsWith("/favicon.ico")) return;
       unexpectedClientErrors.push(`${status} ${res.request().method()} ${url}`);
     }

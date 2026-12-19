@@ -218,7 +218,7 @@ export class ApiService implements IApiService {
   // (ApiService cannot import useAppStore directly)
   private logoutHandler: (() => void) | null = null;
 
-  constructor(baseUrl: string = process.env.NEXT_PUBLIC_API_URL || "/api") {
+  constructor(baseUrl: string = process.env.VITE_API_URL || "/api") {
     // A leading "/" means same-origin relative (the documented dev/monolith default,
     // e.g. "/api") — it must stay relative. Coercing it into `https://${baseUrl}`
     // produces an authority-less "https:///api" URL that resolves to a bogus host

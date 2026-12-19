@@ -112,7 +112,7 @@ async function loadFederatedModule(
   if (!container) throw new Error(`Remote container "${scope}" not found on window`);
 
   // G12 Fix: __webpack_share_scopes__ is a webpack-only global.
-  // Under Turbopack (Next.js --turbo), this global does not exist.
+  // In the Vite runtime, this global does not exist.
   // We use an empty shared scope as a safe fallback — the plugin's own
   // internal dependencies will still resolve via its own bundled scope.
 

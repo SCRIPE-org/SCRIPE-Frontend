@@ -29,7 +29,7 @@ export interface TenantResolutionResult {
 /**
  * Detect whether the current hostname is the platform or central auth domain.
  * Re-exported from `@core/common/origin-routing` (handles dev domains,
- * `NEXT_PUBLIC_APP_URL`, and `NEXT_PUBLIC_AUTH_URL`).
+ * `VITE_APP_URL`, and `VITE_AUTH_URL`).
  */
 export { isPlatformDomain };
 

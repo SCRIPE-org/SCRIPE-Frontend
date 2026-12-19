@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Next.js App Router entry point for CRM Pipeline & Funnel Reports.
+ * TanStack Router entry point for CRM Pipeline & Funnel Reports.
  */
 export default function CrmReportsPage() {
   return (

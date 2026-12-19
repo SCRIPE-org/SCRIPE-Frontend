@@ -52,7 +52,7 @@ export function extractOrigin(rawUrl: string | undefined | null): string | null 
  * Determine whether Vercel Analytics / Speed Insights scripts are explicitly enabled.
  */
 export function isVercelTelemetryEnabled(): boolean {
-  return process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS === "true";
+  return process.env.VITE_ENABLE_VERCEL_ANALYTICS === "true";
 }
 
 /**
@@ -83,8 +83,8 @@ export function resolveConfiguredBackendOrigins(isDev: boolean): {
   const wsOrigins = new Set<string>();
 
   for (const candidate of [
-    process.env.NEXT_PUBLIC_API_URL || (isDev ? "http://localhost:5035/api" : undefined),
-    process.env.NEXT_PUBLIC_IDENTITY_API_URL,
+    process.env.VITE_API_URL || (isDev ? "http://localhost:5035/api" : undefined),
+    process.env.VITE_IDENTITY_API_URL,
   ]) {
     const origin = extractOrigin(candidate);
     if (origin) {

@@ -3,7 +3,7 @@
  * Auth Module DI Container
  *
  * Auth is part of the Identity backend module.
- * Uses NEXT_PUBLIC_IDENTITY_API_URL with fallback to NEXT_PUBLIC_API_URL.
+ * Uses VITE_IDENTITY_API_URL with fallback to VITE_API_URL.
  */
 import { configureApiAuthHandlers, getModuleApiService } from "@core/services/api-factory";
 import { registerAuthContainerProvider } from "@core/services/auth-container-registry";

@@ -10,8 +10,8 @@ describe("proxy.ts per-request nonce CSP and browser security headers", () => {
 
   it("issues unique per-request nonce CSP without unsafe-inline or strict-dynamic on production HTTPS pages", () => {
     vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("NEXT_PUBLIC_API_URL", "https://api.scripe.org/api");
-    vi.stubEnv("NEXT_PUBLIC_IDENTITY_API_URL", "https://auth.scripe.org");
+    vi.stubEnv("VITE_API_URL", "https://api.scripe.org/api");
+    vi.stubEnv("VITE_IDENTITY_API_URL", "https://auth.scripe.org");
 
     const req1 = new Request("https://ahly.admin.scripe.org/login");
     const req2 = new Request("https://ahly.admin.scripe.org/login");

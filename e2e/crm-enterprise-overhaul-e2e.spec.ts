@@ -40,7 +40,7 @@ function attachStrictObservers(page: Page) {
     if (status === 404 && !url.includes("/api/")) {
       nonApi404s.push(`${res.request().method()} ${url}`);
     }
-    // Ignore benign Next.js prefetch/favicon 404s outside /api/ if any, flag all /api/ 4xx/5xx & any 5xx
+    // Ignore benign Vite prefetch/favicon 404s outside /api/ if any, flag all /api/ 4xx/5xx & any 5xx
     if (status >= 500 || (status >= 400 && url.includes("/api/"))) {
       httpFailures.push({ method: res.request().method(), url, status });
     }
@@ -221,9 +221,6 @@ async function captureArtifact(page: Page, fileName: string, fullPage = false) {
     document.documentElement.setAttribute("data-animation", "none");
     document.documentElement.classList.remove("dark");
     localStorage.setItem("theme", "light");
-    document.querySelectorAll("nextjs-portal").forEach((el) => {
-      (el as HTMLElement).style.display = "none";
-    });
   });
   await page.waitForTimeout(350);
   const targetPath = path.join(ARTIFACT_DIR, fileName);

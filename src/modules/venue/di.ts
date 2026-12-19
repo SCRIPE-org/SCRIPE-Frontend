@@ -136,8 +136,8 @@ export interface VenueContainer {
  * dedicated module env var is configured (today's monolith deployment), so
  * this is a harmless no-op re-wiring of the same object in that case. It
  * becomes load-bearing the moment a microservice deployment sets e.g.
- * NEXT_PUBLIC_FACILITYOPERATIONS_API_URL or
- * NEXT_PUBLIC_RESOURCESCHEDULINGBOOKING_API_URL: without it, a 401 on this
+ * VITE_FACILITYOPERATIONS_API_URL or
+ * VITE_RESOURCESCHEDULINGBOOKING_API_URL: without it, a 401 on this
  * module's own axios instance never triggers a refresh or a forced logout —
  * it just fails silently, unlike every other authenticated request in the app.
  */
@@ -157,7 +157,7 @@ export function getVenueContainer(): VenueContainer {
     return container;
   }
 
-  // Sovereign Venue module backend API client. Resolves NEXT_PUBLIC_VENUE_API_URL or falls
+  // Sovereign Venue module backend API client. Resolves VITE_VENUE_API_URL or falls
   // back to the shared base URL in monolith deployment.
   const venueApi = getModuleApiService("VENUE");
   // Sites (for the Venue Profile picker) live in OrganizationCore — a separate

@@ -159,7 +159,6 @@ vi.mock("@core/routing/image", () => ({
     priority?: boolean;
     unoptimized?: boolean;
   }) => (
-    // eslint-disable-next-line @next/next/no-img-element
     <img alt={rest.alt ?? ""} {...rest} />
   ),
 }));

@@ -38,7 +38,7 @@ const LEGACY_SSO_STORAGE_KEYS = [
   "sso_provider_id",
 ] as const;
 
-/** Minimal search-params reader compatible with Next.js `ReadonlyURLSearchParams` and `URLSearchParams`. */
+/** Minimal search-params reader compatible with Vite `ReadonlyURLSearchParams` and `URLSearchParams`. */
 export type SsoSearchParams = { get: (key: string) => string | null };
 
 function clearLegacySsoStorage(): boolean {

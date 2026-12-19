@@ -106,6 +106,7 @@ describe("Service Worker static-only cache isolation (SW-01)", () => {
     expect(staticBucket).toBeDefined();
     expect(staticBucket!.has("/")).toBe(false);
     expect(staticBucket!.has("/offline.html")).toBe(true);
+    expect(staticBucket!.has("/offline.js")).toBe(true);
 
     let activatePromise: Promise<unknown> = Promise.resolve();
     listeners.get("activate")!({

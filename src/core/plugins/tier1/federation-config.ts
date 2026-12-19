@@ -8,7 +8,7 @@
  *
  * To wire a Tier 1 plugin's remote into the host:
  *   1. Register its remoteEntry URL under `remotes` in next.config.ts
- *      (using @module-federation/nextjs-mf or similar)
+ *      (using @module-federation/vite or similar)
  *   2. Add its pluginKey → remoteEntry mapping in PLUGIN_FEDERATION_REMOTES below
  *   3. The plugin exposes its root component as `./Plugin`
  *

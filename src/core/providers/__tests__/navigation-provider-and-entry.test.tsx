@@ -576,7 +576,7 @@ describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & Das
       expect(mockFetchNavigationBootstrap).toHaveBeenCalledWith("/crm/leads");
     });
 
-    // Next.js navigates to /?redirect=%2Fcrm%2Fleads using the already-warm single-pass cache
+    // TanStack Router navigates to /?redirect=%2Fcrm%2Fleads using the already-warm single-pass cache
     window.history.replaceState({}, "", `/?${mockSearch}`);
     rerender(
       <QueryClientProvider client={queryClient}>

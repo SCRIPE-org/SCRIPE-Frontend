@@ -230,8 +230,8 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
   });
 
   it("CallbackUrlCard renders canonical central OIDC/SAML callbacks (falling back to https://api.scripe.org/api when unset or relative) and respects explicit API override", () => {
-    const prevApiUrl = process.env.NEXT_PUBLIC_API_URL;
-    delete process.env.NEXT_PUBLIC_API_URL;
+    const prevApiUrl = process.env.VITE_API_URL;
+    delete process.env.VITE_API_URL;
 
     const { rerender } = render(<CallbackUrlCard protocol="saml" />);
     expect(screen.getByTestId("callback-create-mode-note")).toBeInTheDocument();
@@ -244,23 +244,23 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
     expect(createOidcInput.value).toBe("https://api.scripe.org/api/v1/auth/oidc/callback");
     expect(createOidcInput).toHaveAttribute("dir", "ltr");
 
-    // Relative NEXT_PUBLIC_API_URL must still resolve to canonical central host, never window.location.origin
-    process.env.NEXT_PUBLIC_API_URL = "/api";
+    // Relative VITE_API_URL must still resolve to canonical central host, never window.location.origin
+    process.env.VITE_API_URL = "/api";
     rerender(<CallbackUrlCard protocol="saml" providerId="enc-idp-99" />);
     const acsInput = screen.getByTestId("saml-acs-url-input") as HTMLInputElement;
     expect(acsInput.value).toBe("https://api.scripe.org/api/v1/auth/saml/acs/enc-idp-99");
     expect(acsInput).toHaveAttribute("dir", "ltr");
 
     // Explicit local dev API override is honored cleanly
-    process.env.NEXT_PUBLIC_API_URL = "http://localhost:5035/api/";
+    process.env.VITE_API_URL = "http://localhost:5035/api/";
     rerender(<CallbackUrlCard protocol="oidc" providerId="enc-idp-99" />);
     const devOidcInput = screen.getByTestId("standard-callback-url-input") as HTMLInputElement;
     expect(devOidcInput.value).toBe("http://localhost:5035/api/v1/auth/oidc/callback");
 
     if (prevApiUrl !== undefined) {
-      process.env.NEXT_PUBLIC_API_URL = prevApiUrl;
+      process.env.VITE_API_URL = prevApiUrl;
     } else {
-      delete process.env.NEXT_PUBLIC_API_URL;
+      delete process.env.VITE_API_URL;
     }
   });
 
@@ -710,8 +710,8 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
   });
 
   it("TenantIdentityProviderDialog renders canonical central OIDC/SAML callbacks with copy button", async () => {
-    const prevApiUrl = process.env.NEXT_PUBLIC_API_URL;
-    process.env.NEXT_PUBLIC_API_URL = "/api";
+    const prevApiUrl = process.env.VITE_API_URL;
+    process.env.VITE_API_URL = "/api";
     const writeTextMock = vi.fn().mockResolvedValue(undefined);
     const originalClipboard = navigator.clipboard;
     Object.defineProperty(navigator, "clipboard", {
@@ -797,9 +797,9 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
         configurable: true,
       });
       if (prevApiUrl !== undefined) {
-        process.env.NEXT_PUBLIC_API_URL = prevApiUrl;
+        process.env.VITE_API_URL = prevApiUrl;
       } else {
-        delete process.env.NEXT_PUBLIC_API_URL;
+        delete process.env.VITE_API_URL;
       }
     }
   });

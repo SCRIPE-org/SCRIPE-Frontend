@@ -68,11 +68,11 @@ function tryExtractOrigin(rawUrl: string | undefined): string | null {
 function getConfiguredBackendOrigins(): Set<string> {
   const origins = new Set<string>();
   const apiOrigin = tryExtractOrigin(
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5035/api",
+    process.env.VITE_API_URL || "http://localhost:5035/api",
   );
   if (apiOrigin) origins.add(apiOrigin);
 
-  const identityOrigin = tryExtractOrigin(process.env.NEXT_PUBLIC_IDENTITY_API_URL);
+  const identityOrigin = tryExtractOrigin(process.env.VITE_IDENTITY_API_URL);
   if (identityOrigin) origins.add(identityOrigin);
 
   return origins;

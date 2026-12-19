@@ -68,18 +68,18 @@ describe("ai-copilot-demo", () => {
     expect(monthlySurplus).toBe(1.13);
   });
 
-  it("defaults the feature flag to disabled when NEXT_PUBLIC_SCRIPE_AI_DEMO is absent", () => {
-    const prev = process.env.NEXT_PUBLIC_SCRIPE_AI_DEMO;
-    delete process.env.NEXT_PUBLIC_SCRIPE_AI_DEMO;
+  it("defaults the feature flag to disabled when VITE_SCRIPE_AI_DEMO is absent", () => {
+    const prev = process.env.VITE_SCRIPE_AI_DEMO;
+    delete process.env.VITE_SCRIPE_AI_DEMO;
     expect(isAiCopilotDemoEnabled()).toBe(false);
-    process.env.NEXT_PUBLIC_SCRIPE_AI_DEMO = "false";
+    process.env.VITE_SCRIPE_AI_DEMO = "false";
     expect(isAiCopilotDemoEnabled()).toBe(false);
-    process.env.NEXT_PUBLIC_SCRIPE_AI_DEMO = "true";
+    process.env.VITE_SCRIPE_AI_DEMO = "true";
     expect(isAiCopilotDemoEnabled()).toBe(true);
     if (prev === undefined) {
-      delete process.env.NEXT_PUBLIC_SCRIPE_AI_DEMO;
+      delete process.env.VITE_SCRIPE_AI_DEMO;
     } else {
-      process.env.NEXT_PUBLIC_SCRIPE_AI_DEMO = prev;
+      process.env.VITE_SCRIPE_AI_DEMO = prev;
     }
   });
 

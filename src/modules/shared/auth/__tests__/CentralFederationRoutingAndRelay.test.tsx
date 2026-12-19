@@ -147,9 +147,9 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
   });
 
   it("recognizes central auth.scripe.org & validates cross-origin central/tenant hops while blocking evil/nested hosts (FE-MED-05)", () => {
-    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://admin.scripe.org");
-    vi.stubEnv("NEXT_PUBLIC_AUTH_URL", "https://auth.scripe.org");
-    vi.stubEnv("NEXT_PUBLIC_API_URL", "https://api.scripe.org/api");
+    vi.stubEnv("VITE_APP_URL", "https://admin.scripe.org");
+    vi.stubEnv("VITE_AUTH_URL", "https://auth.scripe.org");
+    vi.stubEnv("VITE_API_URL", "https://api.scripe.org/api");
 
     expect(isPlatformDomain("auth.scripe.org")).toBe(true);
     expect(isPlatformDomain("admin.scripe.org")).toBe(true);
@@ -179,9 +179,9 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
   });
 
   it("routes custom-domain session establish/refresh/logout via /api/auth/session/* and uses credentials:omit on CORS API calls (GAP-03)", async () => {
-    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://admin.scripe.org");
-    vi.stubEnv("NEXT_PUBLIC_AUTH_URL", "https://auth.scripe.org");
-    vi.stubEnv("NEXT_PUBLIC_API_URL", "https://api.scripe.org/api");
+    vi.stubEnv("VITE_APP_URL", "https://admin.scripe.org");
+    vi.stubEnv("VITE_AUTH_URL", "https://auth.scripe.org");
+    vi.stubEnv("VITE_API_URL", "https://api.scripe.org/api");
     setBrowserUrl("https://portal.club.com/sso/callback?code=c1&state=s1");
 
     const fetchMock = vi.fn(async (url: string | URL | Request) => {
@@ -304,8 +304,8 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
   });
 
   it("handles central /sso/continue workspace selection -> cross-origin handoff forwarding & strips code/state from URL", async () => {
-    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://admin.scripe.org");
-    vi.stubEnv("NEXT_PUBLIC_AUTH_URL", "https://auth.scripe.org");
+    vi.stubEnv("VITE_APP_URL", "https://admin.scripe.org");
+    vi.stubEnv("VITE_AUTH_URL", "https://auth.scripe.org");
     setBrowserUrl("https://auth.scripe.org/sso/continue?code=c-secret&state=s-secret");
     mockSearchParams = new URLSearchParams("code=c-secret&state=s-secret");
     const replaceStateSpy = vi.spyOn(window.history, "replaceState");
@@ -360,7 +360,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
   });
 
   it("routes unauthenticated /authorize sessions through canonical /connect/authorize so OpenIddict mints consent_ticket (FE-HIGH-07)", async () => {
-    vi.stubEnv("NEXT_PUBLIC_API_URL", "https://api.scripe.org/api");
+    vi.stubEnv("VITE_API_URL", "https://api.scripe.org/api");
     mockSearchParams = new URLSearchParams(
       "client_id=app-1&redirect_uri=https%3A%2F%2Frp.example%2Fcb&response_type=code&scope=openid&state=st1&consent_ticket=stale-ticket",
     );
@@ -382,8 +382,8 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
   });
 
   it("supports split logoutScope ('app' vs 'central') without ?redirect= loop and isolates foreign-origin/foreign-tenant broadcasts (GAP-05)", async () => {
-    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://admin.scripe.org");
-    vi.stubEnv("NEXT_PUBLIC_AUTH_URL", "https://auth.scripe.org");
+    vi.stubEnv("VITE_APP_URL", "https://admin.scripe.org");
+    vi.stubEnv("VITE_AUTH_URL", "https://auth.scripe.org");
     setBrowserUrl("https://ahly.admin.scripe.org/overview");
     mockRepoLogout.mockResolvedValue(undefined);
     useAppStore.getState().setAuth(
@@ -552,10 +552,10 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
   });
 
   it("blocks self-allowlist bypass, API origins, and non-localhost HTTP in cross-origin callback routing (#209 Defect 1)", () => {
-    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://admin.scripe.org");
-    vi.stubEnv("NEXT_PUBLIC_AUTH_URL", "https://auth.scripe.org");
-    vi.stubEnv("NEXT_PUBLIC_API_URL", "https://api.scripe.org/api");
-    vi.stubEnv("NEXT_PUBLIC_IDENTITY_API_URL", "https://auth-id.scripe.org/api");
+    vi.stubEnv("VITE_APP_URL", "https://admin.scripe.org");
+    vi.stubEnv("VITE_AUTH_URL", "https://auth.scripe.org");
+    vi.stubEnv("VITE_API_URL", "https://api.scripe.org/api");
+    vi.stubEnv("VITE_IDENTITY_API_URL", "https://auth-id.scripe.org/api");
     setBrowserUrl("https://auth.scripe.org/sso/continue");
 
     expect(buildVerifiedCrossOriginCallbackUrl("https://evil.com", "c1", "s1")).toBeNull();
@@ -583,8 +583,8 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
   });
 
   it("returns central /sso/continue 2FA and token-only workspace completions onto same-site returnOrigin instead of staying on auth.scripe.org (#209 Defect 2)", async () => {
-    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://admin.scripe.org");
-    vi.stubEnv("NEXT_PUBLIC_AUTH_URL", "https://auth.scripe.org");
+    vi.stubEnv("VITE_APP_URL", "https://admin.scripe.org");
+    vi.stubEnv("VITE_AUTH_URL", "https://auth.scripe.org");
     setBrowserUrl("https://auth.scripe.org/sso/continue?code=c-2fa&state=s-2fa");
     mockSearchParams = new URLSearchParams("code=c-2fa&state=s-2fa");
 
@@ -670,8 +670,8 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
   });
 
   it("resolves central hybrid-2FA BEFORE custom-domain handoff after workspace selection and bridges post-MFA back to verified custom domain (#227/#228)", async () => {
-    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://admin.scripe.org");
-    vi.stubEnv("NEXT_PUBLIC_AUTH_URL", "https://auth.scripe.org");
+    vi.stubEnv("VITE_APP_URL", "https://admin.scripe.org");
+    vi.stubEnv("VITE_AUTH_URL", "https://auth.scripe.org");
     setBrowserUrl("https://auth.scripe.org/sso/continue?code=c-cd&state=s-cd");
     mockSearchParams = new URLSearchParams("code=c-cd&state=s-cd");
 
@@ -809,8 +809,8 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
   });
 
   it("bridges direct user-principal hybrid-2FA (/api/v1/auth/user/2fa/verify) back to custom domain without setting central session (#227/#228)", async () => {
-    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://admin.scripe.org");
-    vi.stubEnv("NEXT_PUBLIC_AUTH_URL", "https://auth.scripe.org");
+    vi.stubEnv("VITE_APP_URL", "https://admin.scripe.org");
+    vi.stubEnv("VITE_AUTH_URL", "https://auth.scripe.org");
     setBrowserUrl("https://auth.scripe.org/sso/continue?code=c-usr&state=s-usr");
     mockSearchParams = new URLSearchParams("code=c-usr&state=s-usr");
 
@@ -874,8 +874,8 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
   });
 
   it("does not resurrect Club A returnOrigin when cross-tenant workspace selection returns returnOrigin: null before Hybrid-2FA (#276)", async () => {
-    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://admin.scripe.org");
-    vi.stubEnv("NEXT_PUBLIC_AUTH_URL", "https://auth.scripe.org");
+    vi.stubEnv("VITE_APP_URL", "https://admin.scripe.org");
+    vi.stubEnv("VITE_AUTH_URL", "https://auth.scripe.org");
     setBrowserUrl("https://auth.scripe.org/sso/continue?code=c-ab&state=s-ab");
     mockSearchParams = new URLSearchParams("code=c-ab&state=s-ab");
 

@@ -14,6 +14,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { isValidCtaUrl } from "@modules/auth/core/domain/entities/LoginBrandingTypes";
 import { BookOpen } from "lucide-react";
 import { Button } from "@core/ui/button";
+import { portalLink } from "@core/routing/docs";
 import Link from "@core/routing/link";
 import Image from "@core/routing/image";
 
@@ -207,7 +208,7 @@ export function ProductionComponent({
       return (
         <div className="flex items-center justify-center gap-4 text-xs text-[var(--login-text-muted,hsl(var(--muted-foreground)))]">
           <Button variant="ghost" size="sm" className="text-xs" asChild>
-            <Link href="/docs">
+            <Link href={portalLink("/docs").href}>
               <BookOpen className="me-1 h-3 w-3" />
               {t("auth.branding.docs")}
             </Link>

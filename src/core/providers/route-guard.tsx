@@ -420,7 +420,7 @@ function resolveRouteAccessSync({
     }
   }
 
-  // 3. Unknown routes (not in APP_ROUTE_MANIFEST) pass through so Next.js renders 404 cleanly
+  // 3. Unknown routes (not in APP_ROUTE_MANIFEST) pass through so the host renders 404 cleanly
   if (isUnknownRoute) {
     return { kind: "settled", outcome: { kind: "allow" } };
   }

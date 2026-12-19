@@ -1,7 +1,7 @@
 /**
  * Runtime 4-Tier Shell Switch Configuration (`SCRIPE-822` / `UX-DEC-06` / `UX-DEC-07-H`)
  *
- * Strictly runtime-resolved (zero `NEXT_PUBLIC_*` build-time lock-in):
+ * Strictly runtime-resolved (zero `VITE_*` build-time lock-in):
  *   Tier 1: Emergency Kill-Switch (`SCRIPE_SHELL_KILL_SWITCH` -> `html[data-shell-kill-switch="true"]`) -> `"legacy-nexus"`
  *   Tier 2: Entitlement / Feature Gate (`Shell.Adaptive.Enabled === false`) -> `"legacy-nexus"`
  *   Tier 3: Runtime Preference (`?shell=` safe query override > `scr_shell_mode` storage > cookie)

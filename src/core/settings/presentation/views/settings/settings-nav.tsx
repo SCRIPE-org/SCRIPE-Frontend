@@ -28,8 +28,7 @@ import {
 
 // A centred spinner keeps the content column from collapsing while a group
 // chunk resolves. It is passed as an inline `{ loading: PanelLoader }` literal
-// to each dynamic() — Turbopack needs to read that options object statically,
-// so a shared options object cannot be passed by reference.
+// to each dynamic() for consistent pending states.
 const PanelLoader = () => (
   <LoadingRegion loading={true} className="py-4">
     <FormSkeleton fields={4} showActions={false} />

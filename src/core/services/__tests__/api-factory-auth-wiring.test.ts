@@ -40,8 +40,8 @@ describe("api-factory centralized auth handler wiring", () => {
 
   it("wires auth handlers even when IDENTITY uses a split microservice URL distinct from BASE_URL", async () => {
     vi.resetModules();
-    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://localhost:5035/api");
-    vi.stubEnv("NEXT_PUBLIC_IDENTITY_API_URL", "http://localhost:5099/identity");
+    vi.stubEnv("VITE_API_URL", "http://localhost:5035/api");
+    vi.stubEnv("VITE_IDENTITY_API_URL", "http://localhost:5099/identity");
 
     try {
       const freshFactory = await import("@core/services/api-factory");

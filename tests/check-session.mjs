@@ -57,6 +57,8 @@ const host = spawn(process.execPath, ["build-server/host.mjs"], {
   env: {
     PORT: String(port),
     NODE_ENV: "production",
+    VITE_API_URL: "https://api.example.test/api",
+    VITE_IDENTITY_API_URL: "https://identity.example.test/api",
     SCRIPE_PUBLIC_ORIGINS: origin,
     ...(trusted ? { SCRIPE_TRUSTED_PROXY_SECRET: proxyKey } : {}),
     SCRIPE_API_INTERNAL_URL: "http://127.0.0.1:" + apiPort,
@@ -120,6 +122,37 @@ try {
       throw Error("Host failed to start");
     }),
   ]);
+  // The standalone host runs without Vite's config loader. Its CSP must use
+  // the public VITE_* settings even when no legacy variables are present.
+  const page = await new Promise((resolve, reject) => {
+    const req = request(
+      {
+        hostname: "127.0.0.1",
+        port,
+        method: "HEAD",
+        path: "/login",
+        headers: { host: new URL(origin).host },
+        timeout: 10000,
+      },
+      (res) => {
+        res.resume();
+        resolve(res);
+      },
+    );
+    req.on("timeout", () => req.destroy(new Error("Login page timeout")));
+    req.on("error", reject);
+    req.end();
+  });
+  assert.equal(page.statusCode, 200);
+  const policy = page.headers["content-security-policy"];
+  const connections = policy?.match(/(?:^|;\s*)connect-src ([^;]+)/)?.[1].split(/\s+/);
+  for (const service of ["api", "identity"]) {
+    for (const protocol of ["https", "wss"]) {
+      const expected = protocol + "://" + service + ".example.test";
+      assert.ok(connections?.includes(expected), "Missing connect-src origin " + expected);
+    }
+  }
+  assert.doesNotMatch(policy, /127\.0\.0\.1|localhost/);
   if (trusted) {
     assert.equal((await post("session/refresh", {}, "", origin, {})).status, 403);
     assert.equal(

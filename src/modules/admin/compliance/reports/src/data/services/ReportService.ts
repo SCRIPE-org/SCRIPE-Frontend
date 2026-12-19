@@ -22,8 +22,8 @@ function isAllowedAuthenticatedUrl(safeUrl: string): boolean {
       allowedOrigins.add(window.location.origin);
     }
     const configuredUrls = [
-      process.env.NEXT_PUBLIC_COMPLIANCE_API_URL,
-      process.env.NEXT_PUBLIC_API_URL,
+      process.env.VITE_COMPLIANCE_API_URL,
+      process.env.VITE_API_URL,
     ];
     for (const candidate of configuredUrls) {
       if (candidate && /^https?:\/\//i.test(candidate.trim())) {

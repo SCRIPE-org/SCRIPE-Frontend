@@ -1,3 +1,4 @@
+import { portalLink } from "../src/core/routing/docs";
 import { timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -160,6 +161,14 @@ export function middleware({
       }
 
       const path = url.pathname;
+      if ((req.method === "GET" || req.method === "HEAD") && /^\/(docs|commercial)(?:\/|$)/.test(path)) {
+        const portal = portalLink(path);
+        if (portal.origin === url.origin) throw Error("Docs portal must use a separate origin");
+        portal.search = url.search;
+        res.writeHead(307, { Location: portal.href, "Cache-Control": "no-store" });
+        res.end();
+        return;
+      }
       const handler = authHandlers.get(path.replace(/\/$/, ""));
       if (handler) {
         copyHeaders(resourceHeaders(path, isDev), res);

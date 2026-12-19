@@ -214,9 +214,6 @@ async function applyThemeAndCapture(
     document.documentElement.classList.toggle("dark", mode === "dark");
     localStorage.setItem("theme", mode);
     localStorage.setItem("scr_pref_theme", mode);
-    document.querySelectorAll("nextjs-portal").forEach((el) => {
-      (el as HTMLElement).style.display = "none";
-    });
   }, theme);
   await page.waitForTimeout(300);
 

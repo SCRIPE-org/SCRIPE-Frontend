@@ -5,7 +5,7 @@
  * ----------------
  * ApiService's constructor coerced any base URL that didn't start with "http"
  * into `https://${baseUrl}` (api.service.ts). The documented dev/monolith
- * default is the *relative* path "/api" (api-factory.ts: `NEXT_PUBLIC_API_URL
+ * default is the *relative* path "/api" (api-factory.ts: `VITE_API_URL
  * || "/api"`), which does not start with "http" either — so it became
  * `https:///api`, an authority-less URL.
  *
@@ -14,7 +14,7 @@
  *     -> origin "https://api", pathname "/v1/custom-fields"
  * The browser silently targets a bogus host ("api") instead of staying on the
  * app's own origin. This surfaces as a network failure, not a clean HTTP
- * status, and only triggers when NEXT_PUBLIC_API_URL is unset — the
+ * status, and only triggers when VITE_API_URL is unset — the
  * documented default path.
  */
 import { describe, it, expect } from "vitest";

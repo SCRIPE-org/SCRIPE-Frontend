@@ -7,7 +7,7 @@ import { getDevAdminPassword } from "./helpers/auth-credentials";
 /**
  * SCRIPE Internal Sovereign Tenant — Live Unmocked End-to-End Verification Suite
  *
- * Executes strictly against live ASP.NET Core API (:5035), Next.js Portal (:3000),
+ * Executes strictly against live ASP.NET Core API (:5035), Vite Portal (:3000),
  * and PostgreSQL persistence with ZERO page.route() mocks.
  */
 

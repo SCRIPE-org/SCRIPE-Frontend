@@ -19,7 +19,7 @@ Authenticated Nexus application shell (`NexusLayout`, `DashboardLayout`), shared
 
 ## Side Effects
 
-- Subscribes to navigation, workspace transition, and tenant context stores; persists rail/theme/language preferences and triggers Next.js route transitions.
+- Subscribes to navigation, workspace transition, and tenant context stores; persists rail/theme/language preferences and triggers Vite route transitions.
 
 ## Verification
 

@@ -46,13 +46,13 @@ const SAVE_ENDPOINT = TENANTS_ENDPOINTS.TENANTS.ADMIN_PREFERENCES;
 
 /**
  * Resolve the identity API base URL cleanly for keepalive beforeunload beacons,
- * mirroring api-factory.ts (`NEXT_PUBLIC_IDENTITY_API_URL` -> `NEXT_PUBLIC_API_URL` -> `/api`)
+ * mirroring api-factory.ts (`VITE_IDENTITY_API_URL` -> `VITE_API_URL` -> `/api`)
  * and refusing stringified `"undefined"` / `"null"` URLs.
  */
 function resolveAdminSettingsSaveUrl(): string | null {
   const candidates = [
-    process.env.NEXT_PUBLIC_IDENTITY_API_URL,
-    process.env.NEXT_PUBLIC_API_URL,
+    process.env.VITE_IDENTITY_API_URL,
+    process.env.VITE_API_URL,
     "/api",
   ];
   const rawBase = candidates

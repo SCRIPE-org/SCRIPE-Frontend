@@ -68,7 +68,7 @@ interface PermissionProviderProps {
 }
 
 /**
- * Helper to match resolved pathnames with Next.js dynamic page templates in PAGE_PERMISSIONS.
+ * Helper to match resolved pathnames with Vite dynamic page templates in PAGE_PERMISSIONS.
  * Supports single params (`[id]`), trailing catch-alls (`[...slug]`), and query/trailing-slash normalization.
  */
 function matchesRoutePattern(pathname: string, pattern: string): boolean {

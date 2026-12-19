@@ -6,16 +6,11 @@
  * Creates and caches ApiService instances per module.
  *
  * Resolution order for each module:
- *   1. NEXT_PUBLIC_{MODULE}_API_URL  (microservice mode — module-specific URL)
- *   2. NEXT_PUBLIC_API_URL           (monolith mode — shared fallback)
+ *   1. VITE_{MODULE}_API_URL  (microservice mode — module-specific URL)
+ *   2. VITE_API_URL           (monolith mode — shared fallback)
  *   3. "/api"                        (development default)
  *
- * IMPORTANT: Next.js only inlines NEXT_PUBLIC_* env vars when accessed as
- * static string literals (e.g., process.env.NEXT_PUBLIC_FOO). Dynamic access
- * via process.env[varName] returns undefined. That's why we use a static
- * ENV_MAP below — each module's env var must be listed as a literal string.
- *
- * When adding a new module, add its entry to ENV_MAP below.
+ * Vite supplies the public build settings used by ENV_MAP below.
  */
 
 import { ApiService } from "./api.service";
@@ -26,36 +21,35 @@ import type { IApiService } from "../interfaces/api.interface";
 /**
  * Static env var lookup map.
  *
- * Next.js requires static string literals for process.env.NEXT_PUBLIC_*
- * to be inlined at build time. Add new modules here as they are created.
+ * Register new module URLs here.
  */
 const ENV_MAP: Record<string, string | undefined> = {
-  IDENTITY: process.env.NEXT_PUBLIC_IDENTITY_API_URL,
+  IDENTITY: process.env.VITE_IDENTITY_API_URL,
   // ── Add new modules below this line ──
-  ACADEMY: process.env.NEXT_PUBLIC_ACADEMY_API_URL,
-  DATATRANSFER: process.env.NEXT_PUBLIC_DATATRANSFER_API_URL,
-  CRM: process.env.NEXT_PUBLIC_CRM_API_URL,
-  CATALOG: process.env.NEXT_PUBLIC_CATALOG_API_URL,
-  LOOKUPFIXTURE: process.env.NEXT_PUBLIC_LOOKUPFIXTURE_API_URL,
-  INVENTORY: process.env.NEXT_PUBLIC_INVENTORY_API_URL,
-  FINANCE: process.env.NEXT_PUBLIC_FINANCE_API_URL,
-  CATALOGPRICING: process.env.NEXT_PUBLIC_CATALOGPRICING_API_URL,
-  RESOURCESCHEDULINGBOOKING: process.env.NEXT_PUBLIC_RESOURCESCHEDULINGBOOKING_API_URL,
-  FACILITYOPERATIONS: process.env.NEXT_PUBLIC_FACILITYOPERATIONS_API_URL,
-  ANALYTICS: process.env.NEXT_PUBLIC_ANALYTICS_API_URL,
-  WORKMANAGEMENT: process.env.NEXT_PUBLIC_WORKMANAGEMENT_API_URL,
-  CUSTOMFIELDS: process.env.NEXT_PUBLIC_CUSTOMFIELDS_API_URL,
-  HRMS: process.env.NEXT_PUBLIC_HRMS_API_URL,
-  PARTYKERNEL: process.env.NEXT_PUBLIC_PARTYKERNEL_API_URL,
-  ORGANIZATIONCORE: process.env.NEXT_PUBLIC_ORGANIZATIONCORE_API_URL,
-  MEDIA: process.env.NEXT_PUBLIC_MEDIA_API_URL,
-  INTEGRATIONS: process.env.NEXT_PUBLIC_INTEGRATIONS_API_URL,
-  COMMUNICATION: process.env.NEXT_PUBLIC_COMMUNICATION_API_URL,
-  MARKETPLACE: process.env.NEXT_PUBLIC_MARKETPLACE_API_URL,
-  COMPLIANCE: process.env.NEXT_PUBLIC_COMPLIANCE_API_URL,
-  ENTITLEMENTS: process.env.NEXT_PUBLIC_ENTITLEMENTS_API_URL,
-  PLUGINS: process.env.NEXT_PUBLIC_PLUGINS_API_URL,
-  VENUE: process.env.NEXT_PUBLIC_VENUE_API_URL,
+  ACADEMY: process.env.VITE_ACADEMY_API_URL,
+  DATATRANSFER: process.env.VITE_DATATRANSFER_API_URL,
+  CRM: process.env.VITE_CRM_API_URL,
+  CATALOG: process.env.VITE_CATALOG_API_URL,
+  LOOKUPFIXTURE: process.env.VITE_LOOKUPFIXTURE_API_URL,
+  INVENTORY: process.env.VITE_INVENTORY_API_URL,
+  FINANCE: process.env.VITE_FINANCE_API_URL,
+  CATALOGPRICING: process.env.VITE_CATALOGPRICING_API_URL,
+  RESOURCESCHEDULINGBOOKING: process.env.VITE_RESOURCESCHEDULINGBOOKING_API_URL,
+  FACILITYOPERATIONS: process.env.VITE_FACILITYOPERATIONS_API_URL,
+  ANALYTICS: process.env.VITE_ANALYTICS_API_URL,
+  WORKMANAGEMENT: process.env.VITE_WORKMANAGEMENT_API_URL,
+  CUSTOMFIELDS: process.env.VITE_CUSTOMFIELDS_API_URL,
+  HRMS: process.env.VITE_HRMS_API_URL,
+  PARTYKERNEL: process.env.VITE_PARTYKERNEL_API_URL,
+  ORGANIZATIONCORE: process.env.VITE_ORGANIZATIONCORE_API_URL,
+  MEDIA: process.env.VITE_MEDIA_API_URL,
+  INTEGRATIONS: process.env.VITE_INTEGRATIONS_API_URL,
+  COMMUNICATION: process.env.VITE_COMMUNICATION_API_URL,
+  MARKETPLACE: process.env.VITE_MARKETPLACE_API_URL,
+  COMPLIANCE: process.env.VITE_COMPLIANCE_API_URL,
+  ENTITLEMENTS: process.env.VITE_ENTITLEMENTS_API_URL,
+  PLUGINS: process.env.VITE_PLUGINS_API_URL,
+  VENUE: process.env.VITE_VENUE_API_URL,
   // ── Add new modules below this line ──
 };
 
@@ -70,7 +64,7 @@ let activeRefreshHandler: (() => Promise<string | null>) | null = null;
 let activeLogoutHandler: (() => void) | null = null;
 
 /** The base fallback URL used when no module-specific env var is set */
-const BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "/api").trim();
+const BASE_URL = (process.env.VITE_API_URL || "/api").trim();
 
 /** Cache key for the default (non-module) instance */
 const BASE_KEY = "__base__";
@@ -197,12 +191,12 @@ export function clearApiServiceCache(): void {
  * @returns Cached IApiService scoped to the correct base URL.
  *
  * @example
- * // Monolith — all resolve to NEXT_PUBLIC_API_URL
+ * // Monolith — all resolve to VITE_API_URL
  * getModuleApiService()            // base
- * getModuleApiService("PRODUCTS")  // same base (no NEXT_PUBLIC_PRODUCTS_API_URL set)
+ * getModuleApiService("PRODUCTS")  // same base (no VITE_PRODUCTS_API_URL set)
  *
  * @example
- * // Microservice — NEXT_PUBLIC_PRODUCTS_API_URL=http://localhost:5010/api
+ * // Microservice — VITE_PRODUCTS_API_URL=http://localhost:5010/api
  * getModuleApiService("PRODUCTS")  // → http://localhost:5010/api
  */
 export function getModuleApiService(moduleKey?: string): IApiService {
@@ -214,7 +208,7 @@ export function getModuleApiService(moduleKey?: string): IApiService {
   }
 
   if (!instanceCache.has(moduleKey)) {
-    // Look up from the static ENV_MAP (Next.js requires static literals)
+    // Look up from the static ENV_MAP
     const rawUrl = ENV_MAP[moduleKey];
     const moduleUrl = rawUrl?.trim() || BASE_URL;
 

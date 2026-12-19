@@ -2,7 +2,7 @@
 
 ## System Overview
 
-Next.js 16 + React 19 strict 5-layer SOLID MVVM module suite (`View -> ViewModel -> Repository -> Service -> IApiService`) implementing the Unified Data Workbench (`TanStackCrudTable`, `CrudDetailDrawer`, `KpiCompactStrip`, `CrudStatusTabs`, `GenericWorkflowKanban`, `@core/ui/*`), full EN/AR RTL parity, tenant-scoped TanStack Query caches, and PBAC permission enforcement (`HRMS_PERMISSIONS`).
+Vite + React 19 strict 5-layer SOLID MVVM module suite (`View -> ViewModel -> Repository -> Service -> IApiService`) implementing the Unified Data Workbench (`TanStackCrudTable`, `CrudDetailDrawer`, `KpiCompactStrip`, `CrudStatusTabs`, `GenericWorkflowKanban`, `@core/ui/*`), full EN/AR RTL parity, tenant-scoped TanStack Query caches, and PBAC permission enforcement (`HRMS_PERMISSIONS`).
 
 ## Subdirectories & System Boundaries
 

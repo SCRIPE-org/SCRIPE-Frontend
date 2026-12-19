@@ -14,7 +14,7 @@ import { getDevAdminPassword } from "./helpers/auth-credentials";
  * SCRIPE Sovereign Account World, FIDO2 WebAuthn Passkeys, Sudo & UX Redemption
  * Real Runtime Unmocked E2E & Visual Audit Suite
  *
- * Strictly unmocked against live ASP.NET Core (:5035) + Next.js (:3000):
+ * Strictly unmocked against live ASP.NET Core (:5035) + Vite (:3000):
  * - Zero page.route() API mocks.
  * - Real Chromium CDP Virtual Authenticator (WebAuthn.enable + addVirtualAuthenticator).
  * - Full Light Theme, Dark Theme, English LTR, Arabic RTL & Modal screenshot captures.
@@ -24,7 +24,7 @@ import { getDevAdminPassword } from "./helpers/auth-credentials";
  */
 
 const API_URL =
-  process.env.E2E_API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:5035";
+  process.env.E2E_API_URL || process.env.VITE_API_URL || "http://localhost:5035";
 const SCREENSHOT_DIR = path.resolve(
   process.cwd(),
   "e2e-evidence",

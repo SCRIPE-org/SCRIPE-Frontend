@@ -6,7 +6,7 @@ const CACHE_VERSION = "scripe-v3-static-only";
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 
 // Offline fallback shell & public static branding only (never "/" which may 307-redirect or carry SSR state)
-const APP_SHELL = ["/manifest.json", "/brand/app-logo-1024.png", "/offline.html"];
+const APP_SHELL = ["/manifest.json", "/brand/app-logo-1024.png", "/offline.html", "/offline.js"];
 
 function hasNoStoreOrPrivateCacheHeader(response) {
   const cc = (response.headers.get("cache-control") || "").toLowerCase();
@@ -78,7 +78,7 @@ self.addEventListener("fetch", (event) => {
   // Never intercept cross-origin requests (e.g. https://api.scripe.org)
   if (url.origin !== self.location.origin) return;
 
-  // Never intercept or cache API routes, Next.js RSC flight payloads, or Authorization-bearing calls
+  // Never intercept or cache API routes, legacy flight payloads, or Authorization-bearing calls
   if (
     url.pathname.startsWith("/api/") ||
     url.searchParams.has("_rsc") ||

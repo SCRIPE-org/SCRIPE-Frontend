@@ -26,6 +26,7 @@
     "routes": "node build-tools/generate-routes.mjs",
     "routes:check": "node build-tools/generate-routes.mjs --check",
     "prepare": "husky",
+    "test:host": "node tests/check-browser.mjs --host",
     "test:relay": "node tests/check-session.mjs && node tests/check-session.mjs --trusted"
   },
   "dependencies": {

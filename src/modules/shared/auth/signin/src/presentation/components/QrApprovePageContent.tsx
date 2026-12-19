@@ -9,7 +9,7 @@ import { useQrApproveViewModel } from "../viewmodels/useQrApproveViewModel";
 /**
  * QrApprovePageContent — Reads ?session=<id> from URL, wires approval callbacks.
  *
- * Placed in a Suspense boundary (required by useSearchParams in Next.js App Router).
+ * Placed in a Suspense boundary (required by useSearchParams in TanStack Router).
  *
  * Flow (mobile side):
  *   1. User scans QR code → navigates to /qr-approve?session=<sessionId>&device=<info>

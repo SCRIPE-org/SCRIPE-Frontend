@@ -33,7 +33,6 @@ vi.mock("@core/routing/image", () => ({
     priority: _p,
     ...rest
   }: React.ImgHTMLAttributes<HTMLImageElement> & { unoptimized?: boolean; priority?: boolean }) => (
-    // eslint-disable-next-line @next/next/no-img-element
     <img alt={rest.alt ?? ""} {...rest} />
   ),
 }));
@@ -381,7 +380,7 @@ describe("V05.1 S03 Adaptive Hub — SCRIPE-824 Acceptance Suite", () => {
       process.cwd(),
       "src/modules/shared/home/presentation/components/hub/adaptive-hub.module.css",
     );
-    const css = fs.readFileSync(cssPath, "utf-8");
+    const css = fs.readFileSync(cssPath, "utf-8").replaceAll("\r\n", "\n");
     expect(css).toContain('url("/assets/hub/arena.webp")');
     expect(css).toContain(":global(html.dark) .hubCanvas");
     // Desktop: favorites before title/filters row; Narrow (<=1180px): filters -> favorites -> title -> grid

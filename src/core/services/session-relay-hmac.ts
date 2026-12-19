@@ -212,8 +212,8 @@ export function validateRelayRequest(
 export function resolveUpstreamUrl(canonicalPath: string): string {
   const rawBase = (
     process.env.SCRIPE_API_INTERNAL_URL ||
-    process.env.NEXT_PUBLIC_IDENTITY_API_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
+    process.env.VITE_IDENTITY_API_URL ||
+    process.env.VITE_API_URL ||
     "http://localhost:5035/api"
   ).trim();
   const origin = new URL(rawBase).origin;

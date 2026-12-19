@@ -27,11 +27,11 @@ const ENCRYPTED_ID_SEGMENT_PATTERN = /^[A-Za-z0-9_-]{20,}$/;
 
 /**
  * Determines whether third-party Vercel telemetry is explicitly enabled.
- * Requires explicit opt-in (`NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS === "true"`)
+ * Requires explicit opt-in (`VITE_ENABLE_VERCEL_ANALYTICS === "true"`)
  * rather than implicit platform environment detection (`VERCEL === "1"`).
  */
 export function isVercelTelemetryEnabled(
-  envFlag: string | undefined = process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS,
+  envFlag: string | undefined = process.env.VITE_ENABLE_VERCEL_ANALYTICS,
 ): boolean {
   return envFlag === "true";
 }

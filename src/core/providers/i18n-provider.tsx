@@ -48,7 +48,7 @@ const warnedMissingKeys = new Set<string>();
 // ─── SSR LOCALE COOKIE (R8) ──────────────────────────────────
 // Mirrors the resolved language into a cookie under the SAME name as the
 // localStorage key above it (STORAGE_KEYS.LANGUAGE / "scr_lang") so the root
-// server layout can read it with next/headers `cookies()` and emit the
+// Node host can read it and emit the
 // correct <html lang dir> before first paint — localStorage does not exist
 // yet at request time, so without this the server always guesses and the
 // client effect below has to correct it after mount.

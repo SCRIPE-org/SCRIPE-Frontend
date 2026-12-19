@@ -131,7 +131,7 @@ function RoutingProgressBarInner() {
     return () => document.removeEventListener("click", handleAnchorClick, { capture: true });
   }, []);
 
-  // 2. Clear progress once the Next.js router commits the page change
+  // 2. Clear progress once the TanStack Router commits the page change
   useEffect(() => {
     const handle = requestAnimationFrame(() => {
       stopRoutingProgress();

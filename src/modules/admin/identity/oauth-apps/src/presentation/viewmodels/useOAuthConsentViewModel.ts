@@ -102,8 +102,8 @@ export function useOAuthConsentViewModel(): OAuthConsentViewModelResult {
         connectAuthorizeUrl = authRepository.buildOidcAuthorizeUrl(searchParams);
       } else {
         const backendUrl =
-          process.env.NEXT_PUBLIC_IDENTITY_API_URL ||
-          process.env.NEXT_PUBLIC_API_URL ||
+          process.env.VITE_IDENTITY_API_URL ||
+          process.env.VITE_API_URL ||
           "http://localhost:5035/api";
         let baseHost = backendUrl.replace(/\/(?:api|identity)\/?$/, "");
         try {

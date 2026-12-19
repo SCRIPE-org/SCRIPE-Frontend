@@ -20,23 +20,23 @@ export default defineConfig(({ mode, command, isPreview }) => {
   const env = loadEnv(mode, import.meta.dirname, ["SCRIPE_", "NEXT_PUBLIC_", "VITE_"]);
   const target = env.SCRIPE_API_INTERNAL_URL || "http://localhost:5035";
   const browser = Object.fromEntries(
-    Object.entries(env).filter(([key]) => key.startsWith("NEXT_PUBLIC_")),
+    Object.entries(env).filter(([key]) => key.startsWith("NEXT_PUBLIC_")).map(([key, value]) => ["VITE_" + key.slice(12), value]),
   );
   for (const [key, value] of Object.entries(env)) {
-    if (key.startsWith("VITE_")) browser["NEXT_PUBLIC_" + key.slice(5)] = value;
+    if (key.startsWith("VITE_")) browser[key] = value;
   }
   // Use an explicit, opt-in local profile for the .NET development origin
   // policy. Never expose the internal relay address in browser configuration.
   const integration = mode === "integration" || mode === "development";
   const port = Number(process.env.PORT ?? "3000");
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error("Invalid PORT");
-  browser.NEXT_PUBLIC_APP_URL ??= "http://localhost:" + port;
-  browser.NEXT_PUBLIC_API_URL ??= integration
+  browser.VITE_APP_URL ??= "http://localhost:" + port;
+  browser.VITE_API_URL ??= integration
     ? "http://localhost:5035/api"
-    : browser.NEXT_PUBLIC_APP_URL + "/api";
-  const appOrigin = new URL(browser.NEXT_PUBLIC_APP_URL);
+    : browser.VITE_APP_URL + "/api";
+  const appOrigin = new URL(browser.VITE_APP_URL);
   if (integration || !["localhost", "127.0.0.1", "[::1]"].includes(appOrigin.hostname)) {
-    for (const api of [browser.NEXT_PUBLIC_API_URL, browser.NEXT_PUBLIC_IDENTITY_API_URL]) {
+    for (const api of [browser.VITE_API_URL, browser.VITE_IDENTITY_API_URL]) {
       if (api && new URL(api).origin === appOrigin.origin) {
         throw new Error("Set a distinct public API origin for SCRIPE authentication redirects.");
       }

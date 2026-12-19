@@ -35,7 +35,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     vi.stubEnv("SCRIPE_SESSION_RELAY_HMAC_SECRET", TEST_RELAY_SECRET);
-    vi.stubEnv("NEXT_PUBLIC_API_URL", "https://api.scripe.org/api");
+    vi.stubEnv("VITE_API_URL", "https://api.scripe.org/api");
   });
 
   afterEach(() => {

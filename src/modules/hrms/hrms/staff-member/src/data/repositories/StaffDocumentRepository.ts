@@ -13,7 +13,7 @@ function resolveValidatedDownloadUrl(rawUrl: string | null | undefined): string 
 
   // Relative paths (/api/...) inherit the active origin cleanly.
   if (sanitized.startsWith("/")) {
-    const baseUrl = (process.env.NEXT_PUBLIC_API_URL || "").trim().replace(/\/+$/, "");
+    const baseUrl = (process.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
     return baseUrl ? `${baseUrl}${sanitized}` : sanitized;
   }
 
@@ -23,7 +23,7 @@ function resolveValidatedDownloadUrl(rawUrl: string | null | undefined): string 
   if (typeof window !== "undefined" && window.location?.origin) {
     allowedOrigins.add(window.location.origin);
   }
-  const configuredApi = (process.env.NEXT_PUBLIC_API_URL || "").trim();
+  const configuredApi = (process.env.VITE_API_URL || "").trim();
   if (configuredApi && /^https?:\/\//i.test(configuredApi)) {
     try {
       allowedOrigins.add(new URL(configuredApi).origin);

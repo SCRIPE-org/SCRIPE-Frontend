@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import "@testing-library/jest-dom";
 
-// Mock Next.js router
+// Mock routing adapter
 vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({
     push: vi.fn(),

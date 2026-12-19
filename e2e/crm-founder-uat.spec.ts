@@ -33,7 +33,7 @@ async function safeScreenshot(page: Page, targetPath: string) {
 }
 
 async function setThemeAndCapture(page: Page, baseName: string) {
-  // Ensure any Next.js dev compilation banner has settled and disable transition/stagger lag
+  // Ensure any Vite dev compilation banner has settled and disable transition/stagger lag
   await page.evaluate(() => {
     document.documentElement.setAttribute("data-reduced-motion", "true");
     document.documentElement.setAttribute("data-animation", "none");

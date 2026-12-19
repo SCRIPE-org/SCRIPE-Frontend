@@ -292,7 +292,6 @@ export function QrPassCard({
           <div className="flex flex-col items-center justify-center rounded-nx-lg border border-nx-line bg-nx-raised p-3">
             {hasValidQr ? (
               <div className="rounded-lg border border-nx-line bg-white p-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={qrCodeDataUri!.trim()}
                   alt={

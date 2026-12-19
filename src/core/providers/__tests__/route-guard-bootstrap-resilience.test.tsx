@@ -200,6 +200,7 @@ vi.mock("@core/ui/skeleton-composites", () => ({
 }));
 
 import { RouteGuard } from "@core/providers/route-guard";
+import { loginVisit } from "@core/routing/login-visit";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useLoginViewModel } from "@modules/auth/signin/src/presentation/viewmodels/use-login-viewmodel";
 
@@ -225,6 +226,8 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     });
     sessionStorage.clear();
     mockPathname = "/crm/leads";
+    // The mocked router does not emit the committed navigation between test cases.
+    loginVisit.resolved(mockPathname);
     mockAdminContextTenantOverride = "tenant-1";
     mockHasToken.mockReturnValue(false);
     mockAccessToken.mockReturnValue("mock-jwt-token");

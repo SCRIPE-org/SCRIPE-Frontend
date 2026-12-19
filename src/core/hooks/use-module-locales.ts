@@ -7,7 +7,7 @@ import { appLogger } from "../common/logger";
 
 /**
  * Lazily loads module locale files (BOTH en + ar) when a route is accessed.
- * Uses dynamic import() for code splitting — Next.js creates one chunk per module
+ * Uses dynamic import() for code splitting — Vite creates one chunk per module
  * containing both language dictionaries.
  *
  * Rationale for dual-language chunks:
