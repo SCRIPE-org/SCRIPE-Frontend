@@ -103,7 +103,11 @@ export const createWorkspaceSlice: StateCreator<NavigationStoreState, [], [], Wo
         : undefined;
 
       let nextActiveWorkspaceKey: string | null = null;
-      if (currentPath.toLowerCase() === "/hub" || isPublicRoute) {
+      if (
+        currentPath.toLowerCase() === "/hub" ||
+        currentPath.toLowerCase() === "/hub/legacy" ||
+        isPublicRoute
+      ) {
         nextActiveWorkspaceKey = null;
       } else if (existingUnlocked) {
         nextActiveWorkspaceKey = existingUnlocked.workspaceKey;
@@ -189,7 +193,8 @@ export const createWorkspaceSlice: StateCreator<NavigationStoreState, [], [], Wo
         state.activeWorkspaceKey !== null
           ? state.activeWorkspaceKey // Already chosen — preserve it
           : typeof window !== "undefined" &&
-              window.location.pathname.toLowerCase().replace(/\/+$/, "") === "/hub"
+              (window.location.pathname.toLowerCase().replace(/\/+$/, "") === "/hub" ||
+                window.location.pathname.toLowerCase().replace(/\/+$/, "") === "/hub/legacy")
             ? null // Explicitly on /hub — keep null (hub manages its own state)
             : defaultKey, // First load on dashboard or any module page — auto-activate
       isInitialLoading: false,

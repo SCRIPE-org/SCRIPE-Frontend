@@ -73,9 +73,11 @@ export const useNavigationStore = create<NavigationStoreState>()(
         const descriptorEntries = Array.isArray(persisted.routeDescriptorsArray)
           ? persisted.routeDescriptorsArray
           : [];
-        const isOnHubRoute =
-          typeof window !== "undefined" &&
-          normalizeRoutePath(window.location.pathname).toLowerCase() === "/hub";
+        const normalizedPath =
+          typeof window !== "undefined"
+            ? normalizeRoutePath(window.location.pathname).toLowerCase()
+            : "";
+        const isOnHubRoute = normalizedPath === "/hub" || normalizedPath === "/hub/legacy";
         return {
           ...currentState,
           allRoutes: new Set(arr),
