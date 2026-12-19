@@ -3570,6 +3570,9 @@ export const ar = {
     },
   },
   recordExperience: {
+    toolbarTrigger: "عرض السجلات",
+    conflictWarning: "تم تحديث تفضيلات عرض السجلات من جلسة أخرى. يرجى المراجعة والمحاولة مجدداً.",
+    saveFailed: "تعذّر حفظ تفضيلات عرض السجلات.",
     modes: {
       inherit: "استخدام الافتراضي الشخصي",
       adaptive: "تكيّفي (موصى به)",

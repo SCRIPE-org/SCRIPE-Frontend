@@ -72,7 +72,9 @@ export function useWorkstationPreferencesViewModel() {
     preferencesError,
     refetchPreferences,
     updatePreferences,
+    patchRecordDisplayPreferences,
     isUpdatingPreferences,
+    isPatchingRecordDisplay,
   } = useAccountPreferencesSliceViewModel();
 
   const [persistError, setPersistError] = useState<string | null>(null);
@@ -300,5 +302,7 @@ export function useWorkstationPreferencesViewModel() {
     preferencesError,
     refetchPreferences,
     preferences,
+    patchRecordDisplayPreferences,
+    isPatchingRecordDisplay,
   };
 }

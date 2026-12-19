@@ -58,6 +58,7 @@ export function createDataGridFieldRestrictionChecker(params: {
             .join(".")
             .toLowerCase();
           if (normalizedExplicit.has(prefix)) return true;
+          if (hasResourceChecker && isResourceFieldRestricted!(prefix)) return true;
         }
         if (hasResourceChecker && isResourceFieldRestricted!(seg)) return true;
       }

@@ -9,6 +9,7 @@ import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { container } from "@modules/profile/di";
 import { useAppStore } from "@core/store/useAppStore";
 import type {
+  PatchAccountRecordDisplayPreferencesRequest,
   SovereignNotificationsSlice,
   SovereignPreferencesSlice,
 } from "../../domain/entities/SovereignAccountEntities";
@@ -35,12 +36,22 @@ export function useSovereignPreferencesSlice() {
       invalidateOnConcurrencyConflict(qc, sovereignAccountKeys.preferences(tenantScope), err);
     },
   });
-  return { ...query, updateMutation };
+  const patchRecordDisplayMutation = useMutation({
+    mutationFn: (payload: PatchAccountRecordDisplayPreferencesRequest) =>
+      container.sovereignAccountRepository.patchRecordDisplayPreferences(payload),
+    onSuccess: (updated) => {
+      qc.setQueryData(sovereignAccountKeys.preferences(tenantScope), updated);
+    },
+    onError: (err) => {
+      invalidateOnConcurrencyConflict(qc, sovereignAccountKeys.preferences(tenantScope), err);
+    },
+  });
+  return { ...query, updateMutation, patchRecordDisplayMutation };
 }
 
 /** Presentation ViewModel wrapping workstation preferences queries and patches. */
 export function useAccountPreferencesSliceViewModel() {
-  const { data, isLoading, isError, error, refetch, updateMutation } =
+  const { data, isLoading, isError, error, refetch, updateMutation, patchRecordDisplayMutation } =
     useSovereignPreferencesSlice();
   return {
     preferences: data,
@@ -53,7 +64,13 @@ export function useAccountPreferencesSliceViewModel() {
         ...patch,
         rowVersion: patch.rowVersion ?? data?.rowVersion,
       }),
+    patchRecordDisplayPreferences: (payload: PatchAccountRecordDisplayPreferencesRequest) =>
+      patchRecordDisplayMutation.mutateAsync({
+        ...payload,
+        rowVersion: payload.rowVersion ?? data?.rowVersion,
+      }),
     isUpdatingPreferences: updateMutation.isPending,
+    isPatchingRecordDisplay: patchRecordDisplayMutation.isPending,
     updatePreferencesError: updateMutation.error,
   };
 }

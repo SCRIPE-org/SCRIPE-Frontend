@@ -9,6 +9,7 @@ import type {
   SovereignActivityQuery,
   SovereignActivitySlice,
   SovereignPreferencesSlice,
+  PatchAccountRecordDisplayPreferencesRequest,
   SovereignNotificationsSlice,
   SovereignPlanSlice,
   SovereignIntegrationsSlice,
@@ -77,6 +78,9 @@ export interface ISovereignAccountRepository {
   getActivity(countOrQuery?: number | SovereignActivityQuery): Promise<SovereignActivitySlice>;
   getPreferences(): Promise<SovereignPreferencesSlice>;
   updatePreferences(data: Partial<SovereignPreferencesSlice>): Promise<SovereignPreferencesSlice>;
+  patchRecordDisplayPreferences(
+    payload: PatchAccountRecordDisplayPreferencesRequest,
+  ): Promise<SovereignPreferencesSlice>;
   getNotifications(): Promise<SovereignNotificationsSlice>;
   updateNotifications(
     data: Partial<SovereignNotificationsSlice>,

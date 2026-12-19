@@ -57,6 +57,7 @@ export const PROFILE_ENDPOINTS = {
     REVOKE_DELEGATION: (id: string) => `${V1}/account/governance/${id}`,
     ACTIVITY: `${V1}/account/activity`,
     PREFERENCES: `${V1}/account/preferences`,
+    RECORD_DISPLAY_PREFERENCES: `${V1}/account/preferences/record-display`,
     NOTIFICATIONS: `${V1}/account/notifications`,
     SEND_TEST_NOTIFICATION: `${V1}/account/notifications/test`,
     MARK_NOTIFICATION_READ: (id: string) => `${V1}/account/notifications/${id}/read`,
