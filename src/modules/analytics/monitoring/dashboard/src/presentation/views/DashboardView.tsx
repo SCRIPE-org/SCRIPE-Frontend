@@ -23,6 +23,12 @@ import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { KPICardsSection } from "../components/KPICardsSection";
 import { DashboardStudioPanel } from "../components/DashboardStudioPanel";
 import { Badge } from "@core/ui/badge";
+import {
+  ChartCardSkeleton,
+  DashboardOverviewSkeleton,
+  TableSkeleton,
+  WidgetListSkeleton,
+} from "@core/ui/skeleton-composites";
 import { Button } from "@core/ui/button";
 import { PageHeader } from "@core/ui/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
@@ -42,33 +48,40 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
 // Lazy-load heavy chart/section components (not above-the-fold)
 const LoginActivityChart = dynamic(
   () => import("../components/LoginActivityChart").then((m) => ({ default: m.LoginActivityChart })),
+  { loading: () => <ChartCardSkeleton variant="area" height={280} /> },
 );
 const EventDistributionChart = dynamic(
   () =>
     import("../components/EventDistributionChart").then((m) => ({
       default: m.EventDistributionChart,
     })),
+  { loading: () => <ChartCardSkeleton variant="donut" height={280} /> },
 );
 const RecentChangesSection = dynamic(
   () =>
     import("../components/RecentChangesSection").then((m) => ({ default: m.RecentChangesSection })),
+  { loading: () => <WidgetListSkeleton rows={5} showAvatar showMeta /> },
 );
 const MonitoringExportDialog = dynamic(
   () =>
     import("@modules/monitoring/core").then((m) => ({
       default: m.MonitoringExportDialog,
     })),
+  { loading: () => null },
 );
 
 // Lazy-load embedded sub-views
 const AuditView = dynamic(
   () => import("@modules/monitoring/audit").then((m) => ({ default: m.AuditView })),
+  { loading: () => <TableSkeleton columns={5} rows={6} /> },
 );
 const SecurityDashboardView = dynamic(
   () => import("@modules/monitoring/security").then((m) => ({ default: m.SecurityDashboardView })),
+  { loading: () => <DashboardOverviewSkeleton kpiCount={4} charts={2} /> },
 );
 const TenantAnalyticsView = dynamic(
   () => import("@modules/monitoring/analytics").then((m) => ({ default: m.TenantAnalyticsView })),
+  { loading: () => <DashboardOverviewSkeleton kpiCount={4} charts={2} /> },
 );
 
 // A live-status dot reads its state through colour alone — it does not pulse

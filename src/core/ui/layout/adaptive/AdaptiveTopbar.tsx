@@ -19,6 +19,7 @@ import React, { useState } from "react";
 import dynamic from "@core/routing/dynamic";
 import { Building2, ChevronDown, Menu, PanelLeftOpen, Search } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
+import { Skeleton } from "@core/ui/skeleton";
 import { LanguageSwitcher } from "@core/ui/layout/common/language-switcher";
 import { NxThemeSwitcher } from "@core/ui/layout/common/theme-switcher";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -35,6 +36,7 @@ const LazyTenantContextSwitcherDialog = dynamic(
     import("@core/components/tenant-context").then((m) => ({
       default: m.TenantContextSwitcherDialog,
     })),
+  { loading: () => null },
 );
 
 const LazyNotificationBell = dynamic(
@@ -42,6 +44,7 @@ const LazyNotificationBell = dynamic(
     import("@core/ui/notification").then((m) => ({
       default: m.NotificationBell,
     })),
+  { loading: () => <Skeleton shape="control" className="h-9 w-9 rounded-nx-control" /> },
 );
 
 const LazyUserProfileDropdown = dynamic(
@@ -49,6 +52,7 @@ const LazyUserProfileDropdown = dynamic(
     import("@core/ui/user-profile-dropdown").then((m) => ({
       default: m.UserProfileDropdown,
     })),
+  { loading: () => <Skeleton shape="circle" className="h-9 w-9" /> },
 );
 
 export interface AdaptiveTopbarProps {
