@@ -18,7 +18,7 @@
 "use client";
 
 import { useCrudFormFields } from "../hooks/useCrudFormFields";
-import * as NextNavigation from "@core/routing/navigation";
+import { usePathname } from "@core/routing/navigation";
 import { Button } from "@core/ui/button";
 import { CrudSummaryPanel, isStatGridItemsArray } from "./crud-summary-panel";
 import { Input } from "@core/ui/input";
@@ -60,13 +60,13 @@ import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useCrudSavedViews } from "../hooks/useCrudSavedViews";
 import { useCrudActions } from "../hooks/useCrudActions";
-import { useSettings } from "@core/providers/settings-provider";
+import { useCrudShortcuts, useCrudViewMode } from "../hooks/useCrudViewMode";
 import { cn, resolveIntlLocale } from "@core/common/utils";
-import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
+import { CrudWorkspaceToolbar, useCrudToolbarSearch } from "./crud-workspace-toolbar";
 import type { CrudAction, CrudViewMode } from "../crud-columns-actions";
 import type { GenericCrudViewProps } from "./generic-crud-view-props";
 import { useCrudI18n } from "../hooks/useCrudI18n";
-import { useCallback, useMemo, memo, useEffect, useState, useRef } from "react";
+import { useCallback, useMemo, memo, useState, useRef } from "react";
 import {
   Plus,
   Inbox,
@@ -74,10 +74,8 @@ import {
   AlertCircle,
   RefreshCw,
   ChevronDown,
-  Search,
   BarChart3,
   Settings2,
-  X,
 } from "lucide-react";
 import { submitCrudUpdate } from "../submitCrudForm";
 import { useCrudAccess } from "../hooks/useCrudAccess";
@@ -148,19 +146,6 @@ export {
   CrudCalendarSection,
 };
 
-function resolveNextPathnameHook(): (() => string | null) | null {
-  try {
-    const candidate = (NextNavigation as { usePathname?: () => string | null }).usePathname;
-    return typeof candidate === "function" ? candidate : null;
-  } catch {
-    return null;
-  }
-}
-
-const useResolvedPathname: () => string | null =
-  resolveNextPathnameHook() ??
-  (() => (typeof window !== "undefined" ? window.location.pathname : null));
-
 /**
  * Derives a stable DataGrid persistence identifier from explicit `tableId` or
  * the active route pathname and entity/title label.
@@ -208,7 +193,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     onCreateClick,
     emptyState,
   } = props;
-  const settings = useSettings();
+  const pathname = usePathname();
   const { t, language } = useCrudI18n();
   const intlLocale = resolveIntlLocale(language ?? "en");
 
@@ -304,41 +289,22 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     selectById,
     isClientSideSorting,
   } = useCrudSavedViews(config, viewModel);
-  const resolvedTableDensity: CrudTableDensity =
-    tableDensityOverride ??
-    (settings.tableStyle === "compact" || settings.spacingSize === "compact"
-      ? "compact"
-      : "comfortable");
-  const [integratedSearchTerm, setIntegratedSearchTerm] = useState<string>(search?.value ?? "");
-  const [prevIntegratedSearchValue, setPrevIntegratedSearchValue] = useState<string | undefined>(
-    search?.value,
+  const {
+    activeViewMode,
+    setActiveViewMode,
+    isTableViewMode,
+    isTableFocusMode,
+    setIsTableFocusMode,
+    availableViewModes,
+    isIntegratedToolbar,
+    effectiveViewSwitchPosition,
+    showToolbarViewSwitcher,
+  } = useCrudViewMode(config);
+  const toolbarSearch = useCrudToolbarSearch(
+    search,
+    isIntegratedToolbar && effectivePermissions.canView,
+    config?.searchConfig?.debounceMs,
   );
-  const [lastIntegratedEmitted, setLastIntegratedEmitted] = useState<string>(search?.value ?? "");
-
-  if (search?.value !== undefined && search.value !== prevIntegratedSearchValue) {
-    setPrevIntegratedSearchValue(search.value);
-    setIntegratedSearchTerm(search.value);
-    setLastIntegratedEmitted(search.value);
-  }
-
-  const integratedDebounceMs = config?.searchConfig?.debounceMs ?? 300;
-  const onIntegratedSearchChange = search?.onChange;
-  const isIntegratedEnabled = Boolean(config?.integratedToolbar);
-  useEffect(() => {
-    if (!isIntegratedEnabled || !onIntegratedSearchChange || integratedDebounceMs <= 0) return;
-    if (integratedSearchTerm === lastIntegratedEmitted) return;
-    const timer = setTimeout(() => {
-      setLastIntegratedEmitted(integratedSearchTerm);
-      onIntegratedSearchChange(integratedSearchTerm);
-    }, integratedDebounceMs);
-    return () => clearTimeout(timer);
-  }, [
-    isIntegratedEnabled,
-    onIntegratedSearchChange,
-    integratedSearchTerm,
-    lastIntegratedEmitted,
-    integratedDebounceMs,
-  ]);
 
   const recordExperienceRowHref = props.getRowHref ?? config?.getRowHref;
   const hasFullPageRecordTarget = Boolean(
@@ -404,89 +370,23 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     [onKpiCollapsedChange],
   );
 
-  // Keyboard shortcut listener for power users.
-  //
-  // This listener is global (window) and used to be unguarded, which made it a
-  // dialog killer: Ctrl/Cmd+K pulled focus to the page-level search input while
-  // a create/edit modal was open, and because GenericModal is `modal={false}`
-  // (deliberately — see generic-modal.tsx) that focus move outside the panel
-  // dismissed it mid-edit. Alt+N and Alt+R fired from inside open forms too.
-  // Two guards now: never while the user is typing, never while any dialog is
-  // open.
   const isEmbeddedSurface = Boolean(config?.embedded);
-  const [isTableFocusMode, setIsTableFocusMode] = useState(false);
-
-  useEffect(() => {
-    if (isEmbeddedSurface) return;
-    const isTypingTarget = (target: EventTarget | null): boolean => {
-      const el = target as HTMLElement | null;
-      if (!el) return false;
-      if (el.isContentEditable) return true;
-      const tag = el.tagName;
-      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
-    };
-
-    const anyDialogOpen = (): boolean =>
-      viewModel.isCreateModalOpen ||
-      viewModel.isEditModalOpen ||
-      viewModel.viewModalOpen ||
-      Boolean(activeDetailDrawerItem) ||
-      // Covers dialogs this view does not own (module-specific modals,
-      // confirmation dialogs, command palette) — Radix stamps both attributes.
-      document.querySelector('[role="dialog"][data-state="open"]') !== null;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (isTypingTarget(e.target) || anyDialogOpen()) return;
-
-      // Focus search input: Cmd/Ctrl + K (layout-invariant physical KeyK)
-      if (isCommandSearchShortcut(e)) {
-        e.preventDefault();
-        activeSearchInputRef.current?.focus();
-        return;
-      }
-      // AltGr reports altKey AND ctrlKey; on Arabic and most European layouts
-      // that combination is how real characters are typed, so it must not be
-      // read as a shortcut.
-      if (!e.altKey || e.ctrlKey) return;
-
-      // Open add modal: Alt + N (layout-invariant physical KeyN, only if allowed)
-      if (e.code === "KeyN" && showAddButton) {
-        e.preventDefault();
-        handleCreateClick();
-      }
-      // Refresh list: Alt + R (layout-invariant physical KeyR)
-      if (e.code === "KeyR") {
-        e.preventDefault();
-        viewModel.refresh();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeSearchInputRef, showAddButton, handleCreateClick, viewModel, isEmbeddedSurface]);
-
-  const [userSelectedViewMode, setUserSelectedViewMode] = useState<CrudViewMode | null>(null);
-  const resolvedDefaultView: CrudViewMode =
-    config?.defaultView && config.viewModes?.includes(config.defaultView)
-      ? config.defaultView
-      : (config?.viewModes?.[0] ?? "Table");
-  const activeViewMode: CrudViewMode =
-    userSelectedViewMode && (!config?.viewModes || config.viewModes.includes(userSelectedViewMode))
-      ? userSelectedViewMode
-      : resolvedDefaultView;
-  const setActiveViewMode = setUserSelectedViewMode;
-  const isTableViewMode =
-    activeViewMode !== "CardGrid" &&
-    activeViewMode !== "Kanban" &&
-    activeViewMode !== "Calendar" &&
-    activeViewMode !== "SplitPane";
-  const [prevIsTableViewMode, setPrevIsTableViewMode] = useState(isTableViewMode);
-  if (prevIsTableViewMode !== isTableViewMode) {
-    setPrevIsTableViewMode(isTableViewMode);
-    if (!isTableViewMode && isTableFocusMode) {
-      setIsTableFocusMode(false);
-    }
-  }
   const [isDataExchangeOpen, setIsDataExchangeOpen] = useState(false);
+  const anyModalOpen =
+    viewModel.isCreateModalOpen ||
+    viewModel.isEditModalOpen ||
+    viewModel.viewModalOpen ||
+    Boolean(activeDetailDrawerItem) ||
+    isDataExchangeOpen;
+
+  const refresh = useCallback(() => viewModel.refresh(), [viewModel]);
+  useCrudShortcuts({
+    enabled: effectivePermissions.canView && !isEmbeddedSurface && !anyModalOpen,
+    canAdd: showAddButton,
+    searchRef: activeSearchInputRef,
+    onCreate: handleCreateClick,
+    onRefresh: refresh,
+  });
   const csvInputRef = useRef<HTMLInputElement | null>(null);
   const {
     splitSelectedId,
@@ -560,7 +460,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   // Still outstanding: both branches discard the page header, search and
   // pagination rather than rendering a skeleton in place. That is a layout
   // change too large to make safely here and is tracked separately.
-  const pathname = useResolvedPathname();
   const resolvedTableId = resolveCrudTableId({
     tableId: props.tableId ?? config?.tableId,
     pathname: pathname ?? (typeof window !== "undefined" ? window.location.pathname : ""),
@@ -570,26 +469,12 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
 
   const effectiveSummaryContent = props.summaryContent ?? config?.summaryContent;
 
-  const anyModalOpen =
-    viewModel.isCreateModalOpen ||
-    viewModel.isEditModalOpen ||
-    viewModel.viewModalOpen ||
-    Boolean(activeDetailDrawerItem) ||
-    isDataExchangeOpen;
-
   const isInitialLoading = Boolean(viewModel.loading && (viewModel.items?.length ?? 0) === 0);
   const isBackgroundRefreshing = Boolean(viewModel.loading && (viewModel.items?.length ?? 0) > 0);
 
   if (viewModel.error && viewModel.items.length === 0 && !anyModalOpen) {
     return <ErrorMessage message={viewModel.error} onRetry={viewModel.refresh} />;
   }
-
-  const availableViewModes: CrudViewMode[] =
-    config?.viewModes && config.viewModes.length > 0 ? config.viewModes : ["Table"];
-  const isIntegratedToolbar = Boolean(config?.integratedToolbar);
-  const effectiveViewSwitchPosition =
-    config?.viewSwitchPosition ??
-    (isIntegratedToolbar || config?.hidePageHeader ? "toolbar" : "header");
 
   const hasStatusTabs = Boolean(config?.statusTabs && config.statusTabs.length > 0);
   const hasSavedViews = Boolean(config?.savedViews && config.savedViews.length > 0);
@@ -736,13 +621,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   const showToolbarDataExchange = Boolean(
     config?.hidePageHeader && effectiveDataExchange && !effectiveDataExchange.hideToolbarActions,
   );
-  const showIntegratedDensityToggle = false;
-  const showToolbarViewSwitcher =
-    (effectiveViewSwitchPosition === "toolbar" || effectiveViewSwitchPosition === "both") &&
-    availableViewModes.length > 1;
-
-  const integratedDensityButton = null;
-
   const renderRowActionButtons = (row: any) => {
     if (config?.renderActions) {
       return config.renderActions(row as T);
@@ -900,88 +778,20 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         />
       ) : null}
 
-      {/* Unified Integrated Toolbar above non-table views (Table mode docks cleanly inside DataGridToolbar) */}
-      {isIntegratedToolbar &&
-        !isTableViewMode &&
-        (Boolean(search) ||
-          Boolean(savedViewSelectorNode) ||
-          Boolean(config?.toolbarContent) ||
-          showToolbarDataExchange ||
-          showIntegratedDensityToggle ||
-          showToolbarViewSwitcher) && (
-          <div
-            role="toolbar"
-            aria-label={t("crud.toolbar.ariaLabel", { defaultValue: "Workspace toolbar" })}
-            data-testid="crud-integrated-toolbar"
-            className="flex flex-col gap-2 rounded-nx-lg border border-nx-line bg-nx-surface p-2 sm:min-h-[44px] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-3 sm:py-1.5"
-          >
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-              {savedViewSelectorNode}
-              {search && (
-                <div className="relative min-w-0 flex-1 basis-full sm:basis-auto sm:min-w-[180px] sm:max-w-xs">
-                  <Search
-                    className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-nx-ink-3"
-                    aria-hidden="true"
-                  />
-                  <Input
-                    ref={activeSearchInputRef}
-                    value={integratedSearchTerm}
-                    onChange={(e) => {
-                      const nextValue = e.target.value;
-                      setIntegratedSearchTerm(nextValue);
-                      if (integratedDebounceMs === 0) {
-                        setLastIntegratedEmitted(nextValue);
-                        search.onChange?.(nextValue);
-                      }
-                    }}
-                    placeholder={
-                      search.placeholder ??
-                      t("crud.toolbar.searchPlaceholder", { defaultValue: "Search..." })
-                    }
-                    aria-label={
-                      search.placeholder ??
-                      t("crud.toolbar.searchPlaceholder", { defaultValue: "Search..." })
-                    }
-                    className="h-8 ps-8 pe-7 text-xs md:text-xs"
-                  />
-                  {integratedSearchTerm && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => {
-                        setIntegratedSearchTerm("");
-                        setLastIntegratedEmitted("");
-                        search.onChange?.("");
-                      }}
-                      aria-label={t("common.clear", { defaultValue: "Clear" })}
-                      className="absolute end-1 top-1/2 h-6 w-6 -translate-y-1/2 rounded-nx-sm p-0 text-nx-ink-3 hover:bg-transparent hover:text-nx-ink active:shadow-none focus-visible:outline-none focus-visible:shadow-nx-focus"
-                    >
-                      <X className="size-3.5" aria-hidden="true" />
-                    </Button>
-                  )}
-                </div>
-              )}
-              {config?.toolbarContent && (
-                <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                  {config.toolbarContent}
-                </div>
-              )}
-            </div>
-
-            {(showToolbarDataExchange ||
-              showIntegratedDensityToggle ||
-              showToolbarViewSwitcher) && (
-              <div className="flex flex-wrap items-center justify-between gap-1.5 sm:ms-auto sm:justify-end">
-                {showToolbarDataExchange && dataExchangeActions}
-                {integratedDensityButton}
-                {showToolbarViewSwitcher && (
-                  <CrudViewSwitcher {...switcherProps} className="max-w-full" />
-                )}
-              </div>
-            )}
-          </div>
-        )}
+      {isIntegratedToolbar && !isTableViewMode && (
+        <CrudWorkspaceToolbar
+          search={toolbarSearch}
+          activeSearchInputRef={activeSearchInputRef}
+          savedViewSelectorNode={savedViewSelectorNode}
+          content={config?.toolbarContent}
+          exchange={showToolbarDataExchange ? dataExchangeActions : null}
+          switcher={
+            showToolbarViewSwitcher ? (
+              <CrudViewSwitcher {...switcherProps} className="max-w-full" />
+            ) : null
+          }
+        />
+      )}
 
       {/* Non-destructive error banner when background refresh fails while existing items remain visible */}
       {viewModel.error && viewModel.items.length > 0 && (
@@ -1154,10 +964,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                 ) : undefined;
               const integratedTrailingNode =
                 isIntegratedToolbar &&
-                (showToolbarDataExchange ||
-                  integratedDensityButton ||
-                  showToolbarViewSwitcher ||
-                  recordExperienceConfig) ? (
+                (showToolbarDataExchange || showToolbarViewSwitcher || recordExperienceConfig) ? (
                   <>
                     {showToolbarDataExchange && dataExchangeActions}
                     {recordExperienceConfig && (
@@ -1175,7 +982,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                         </span>
                       </Button>
                     )}
-                    {integratedDensityButton}
                     {showToolbarViewSwitcher && (
                       <CrudViewSwitcher {...switcherProps} className="max-w-full" />
                     )}

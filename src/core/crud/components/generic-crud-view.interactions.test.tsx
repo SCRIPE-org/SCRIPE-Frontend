@@ -202,6 +202,61 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
     expect(onSelectId).toHaveBeenCalledWith("row-1");
   });
 
+  it("disables global shortcuts on access loss, during editing and in embedded screens", () => {
+    const vm = makeViewModel();
+    const onCreateClick = vi.fn();
+    const page = (canView: boolean, embedded = false) => (
+      <GenericCrudView<FacilityRow>
+        viewModel={vm}
+        onCreateClick={onCreateClick}
+        config={{
+          titleKey: "facilities.title",
+          subtitleKey: "facilities.subtitle",
+          columns: [{ key: "name", label: "Name" }],
+          viewModes: ["CardGrid"],
+          integratedToolbar: true,
+          embedded,
+          permissions: { canView, canCreate: true },
+          searchConfig: { placeholder: "Find a pitch" },
+        }}
+      />
+    );
+    const { rerender } = render(page(true));
+    const add = { code: "KeyN", key: "ى", altKey: true };
+    const refresh = { code: "KeyR", key: "ق", altKey: true };
+    fireEvent.keyDown(window, { code: "KeyK", key: "ن", ctrlKey: true });
+    const input = screen.getByLabelText("Find a pitch");
+    expect(input).toHaveFocus();
+    fireEvent.keyDown(input, add);
+    fireEvent.keyDown(window, { ...add, ctrlKey: true });
+    fireEvent.keyDown(window, { ...add, isComposing: true });
+    expect(onCreateClick).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, add);
+    expect(onCreateClick).toHaveBeenCalledOnce();
+    fireEvent.keyDown(window, refresh);
+    expect(vm.refresh).toHaveBeenCalledOnce();
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "alertdialog");
+    dialog.dataset.state = "open";
+    document.body.append(dialog);
+    try {
+      fireEvent.keyDown(window, refresh);
+    } finally {
+      dialog.remove();
+    }
+    rerender(page(false));
+    fireEvent.keyDown(window, add);
+    fireEvent.keyDown(window, refresh);
+    rerender(page(true, true));
+    fireEvent.keyDown(window, add);
+    fireEvent.keyDown(window, refresh);
+    expect(onCreateClick).toHaveBeenCalledOnce();
+    expect(vm.refresh).toHaveBeenCalledOnce();
+    rerender(page(true));
+    fireEvent.keyDown(window, refresh);
+    expect(vm.refresh).toHaveBeenCalledTimes(2);
+  });
+
   it("removes both CSV entry points when create permission is revoked", () => {
     const vm = makeViewModel({ createItem: vi.fn() });
     const page = (canCreate: boolean) => (
