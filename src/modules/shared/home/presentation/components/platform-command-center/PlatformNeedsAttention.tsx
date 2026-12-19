@@ -11,11 +11,11 @@ import type {
   AlertCategory,
 } from "../../viewmodels/usePlatformCommandCenterViewModel";
 import type { DashboardSummary } from "@modules/monitoring/dashboard/src/domain/entities/DashboardEntities";
-import type { usePlatformHealthViewModel } from "@modules/monitoring/platform-health/src/presentation/viewmodels/usePlatformHealthViewModel";
+import type { HomeHealth } from "@modules/monitoring/home-health";
 
 interface PlatformNeedsAttentionProps {
   summary?: DashboardSummary;
-  healthVm?: ReturnType<typeof usePlatformHealthViewModel>;
+  healthVm?: HomeHealth;
   isLoading?: boolean;
   alerts?: AttentionAlertItem[];
 }

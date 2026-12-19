@@ -7,17 +7,17 @@ import { useModuleQueryScope } from "@core/cache";
 import { getTenantRepository } from "@core/services/module-bridges";
 import { useOverviewViewModel } from "./useOverviewViewModel";
 import { useOverviewRealtime } from "./useOverviewRealtime";
-import { usePlatformHealthViewModel } from "@modules/monitoring/platform-health/src/presentation/viewmodels/usePlatformHealthViewModel";
+import {
+  usePlatformHealthViewModel,
+  type PlatformHealth,
+  type ModuleHealth,
+} from "@modules/monitoring/home-health";
 import { useI18n } from "@core/providers/i18n-provider";
 import type {
   DashboardSummary,
   LoginActivityPoint,
   RecentChange,
 } from "@modules/monitoring/dashboard/src/domain/entities/DashboardEntities";
-import type {
-  PlatformHealth,
-  ModuleHealth,
-} from "@modules/monitoring/platform-health/src/domain/entities/PlatformHealth";
 import type { RegionNodeInfo } from "../components/platform-command-center/PlatformActivityMap";
 import { AlertTriangle, Database, Shield, UserPlus, RefreshCw, HardDrive, Cpu } from "lucide-react";
 

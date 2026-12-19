@@ -3,7 +3,7 @@ import { renderHook, act } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { usePlatformCommandCenterViewModel } from "./usePlatformCommandCenterViewModel";
 import { useOverviewViewModel } from "./useOverviewViewModel";
-import { usePlatformHealthViewModel } from "@modules/monitoring/platform-health/src/presentation/viewmodels/usePlatformHealthViewModel";
+import { usePlatformHealthViewModel } from "@modules/monitoring/home-health";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useQuery } from "@tanstack/react-query";
 
@@ -15,12 +15,9 @@ vi.mock("./useOverviewRealtime", () => ({
   useOverviewRealtime: vi.fn(),
 }));
 
-vi.mock(
-  "@modules/monitoring/platform-health/src/presentation/viewmodels/usePlatformHealthViewModel",
-  () => ({
-    usePlatformHealthViewModel: vi.fn(),
-  }),
-);
+vi.mock("@modules/monitoring/home-health", () => ({
+  usePlatformHealthViewModel: vi.fn(),
+}));
 
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: vi.fn(),

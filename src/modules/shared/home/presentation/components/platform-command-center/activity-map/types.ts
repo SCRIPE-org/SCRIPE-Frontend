@@ -4,7 +4,7 @@ import type {
   LoginActivityPoint,
   RecentChange,
 } from "@modules/monitoring/dashboard/src/domain/entities/DashboardEntities";
-import type { usePlatformHealthViewModel } from "@modules/monitoring/platform-health/src/presentation/viewmodels/usePlatformHealthViewModel";
+import type { HomeHealth } from "@modules/monitoring/home-health";
 
 export interface RegionNodeInfo {
   countryName: string;
@@ -25,7 +25,7 @@ export interface PlatformActivityMapProps {
   summary?: DashboardSummary;
   loginActivity?: LoginActivityPoint[];
   recentActivity?: RecentChange[];
-  healthVm?: ReturnType<typeof usePlatformHealthViewModel>;
+  healthVm?: HomeHealth;
   regionNodes?: RegionNodeInfo[];
   isLoading?: boolean;
 }
