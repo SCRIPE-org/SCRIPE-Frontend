@@ -10,7 +10,7 @@ import { OptionGrid } from "../discovery/OptionGrid";
 const setThemeMock = vi.fn();
 let currentResolvedTheme: "light" | "dark" = "light";
 
-vi.mock("next-themes", () => ({
+vi.mock("@core/providers/theme-provider", () => ({
   useTheme: () => ({
     resolvedTheme: currentResolvedTheme,
     setTheme: setThemeMock,

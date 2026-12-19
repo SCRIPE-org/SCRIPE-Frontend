@@ -60,7 +60,7 @@ vi.mock("@core/hooks/use-permission", () => ({
   usePermission: () => mockHasSecurityPerm.value,
 }));
 
-vi.mock("next-themes", () => ({
+vi.mock("@core/providers/theme-provider", () => ({
   useTheme: () => ({ setTheme: vi.fn(), theme: "light" }),
 }));
 

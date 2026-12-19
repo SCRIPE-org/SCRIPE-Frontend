@@ -16,7 +16,7 @@ const mockInitiateLogin = vi.fn();
 const mockLanguageRef = { current: "en" as "en" | "ar" };
 const mockResolvedThemeRef = { current: "light" as string | undefined };
 
-vi.mock("next-themes", () => ({
+vi.mock("@core/providers/theme-provider", () => ({
   useTheme: () => ({
     resolvedTheme: mockResolvedThemeRef.current,
     setTheme: vi.fn(),

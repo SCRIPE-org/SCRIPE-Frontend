@@ -9,7 +9,7 @@
  * Operating Timezone, Reduced Motion, and Smart Toast Viewport Position.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useTheme } from "next-themes";
+import { useTheme } from "@core/providers/theme-provider";
 import { useQueryClient } from "@tanstack/react-query";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -61,7 +61,7 @@ export {
 
 /** ViewModel hook coordinating theme, accent, density, locale, timezone, and FIFO preference sync. */
 export function useWorkstationPreferencesViewModel() {
-  const { theme, setTheme: setNextTheme, resolvedTheme } = useTheme();
+  const { theme, setTheme: setClientTheme, resolvedTheme } = useTheme();
   const { language, setLanguage: setI18nLanguage, direction, t } = useI18n();
   const queryClient = useQueryClient();
   const setAppStoreDensity = useAppStore((s) => s.setDensity);
@@ -155,12 +155,12 @@ export function useWorkstationPreferencesViewModel() {
 
   const setTheme = useCallback(
     (newTheme: string) => {
-      setNextTheme(newTheme);
+      setClientTheme(newTheme);
       const mode =
         newTheme === "light" || newTheme === "dark" || newTheme === "system" ? newTheme : "system";
       persistSettingsToBackend({ themeMode: mode });
     },
-    [setNextTheme, persistSettingsToBackend],
+    [setClientTheme, persistSettingsToBackend],
   );
 
   const setAccent = useCallback(

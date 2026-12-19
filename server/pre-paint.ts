@@ -12,7 +12,7 @@ import type {
 } from "../src/core/settings/types.ts";
 
 // Pre-paint hydration script: executes synchronously in <head> before <body>
-// paints or next-themes mounts, aligning the 3-tier theme chain
+// paints or the theme provider mounts, aligning the 3-tier theme chain
 // (localStorage.theme > scr_pref_theme > "system") and initial dark/light
 // surface tokens without SSR/CSR mismatch or flash of navy/unstyled frames.
 const VALID_COLOR_THEMES: Record<ColorTheme, 1> = {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { useTheme } from "next-themes";
+import { useTheme } from "@core/providers/theme-provider";
 import { DARK_THEME, LIGHT_THEME, type ThemeTokens } from "@core/ui/tokens/brand";
 
 const emptySubscribe = () => () => {};
@@ -32,7 +32,7 @@ function getServerHtmlThemeSnapshot(): boolean | null {
 /**
  * Signup-scoped theme hook.
  *
- * Reads from the global next-themes context (already provided by AppProvider →
+ * Reads from the global theme context (already provided by AppProvider →
  * theme-provider.tsx) and returns typed Relay vNext token sets for the signup
  * wizard. Syncs with `<html class="dark|light">` and delays resolved-theme
  * branching until after mount via useSyncExternalStore so SSR HTML and initial

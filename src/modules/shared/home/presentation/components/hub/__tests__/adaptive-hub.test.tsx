@@ -37,7 +37,7 @@ vi.mock("@core/routing/image", () => ({
   ),
 }));
 
-vi.mock("next-themes", () => ({
+vi.mock("@core/providers/theme-provider", () => ({
   useTheme: () => ({
     resolvedTheme: "dark",
     setTheme: mockSetTheme,

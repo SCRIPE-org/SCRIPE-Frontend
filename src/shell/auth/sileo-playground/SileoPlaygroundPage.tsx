@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useTheme } from "next-themes";
+import { useTheme } from "@core/providers/theme-provider";
 import { useI18n } from "@core/providers/i18n-provider";
 import { toast } from "@core/ui/sileo-toast";
 import { Button } from "@core/ui/button";

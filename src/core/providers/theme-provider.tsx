@@ -1,76 +1,98 @@
-"use client";
-import { useEffect, useRef } from "react";
-import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes";
-import type { ThemeProviderProps } from "next-themes";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 
-/**
- * THEME FALLBACK CHAIN
- *
- * Priority (highest → lowest):
- *   1. localStorage.theme  — manual user override (set by header toggle)
- *   2. scr_pref_theme      — tenant admin pref (set by admin in Settings → Prefs)
- *   3. "system"            — platform default
- *
- * Pre-paint hydration note:
- *   The host document executes the synchronous preseed + .dark/.light script
- *   before body paints and before next-themes's own inline script runs. That
- *   guarantees localStorage.theme is preseeded from scr_pref_theme prior to
- *   first paint with a consistent theme.
- *
- *   TenantThemePreseed runs once on mount as an idempotent fallback for
- *   environments rendered outside RootLayout (e.g. Storybook or unit tests).
- */
-function preseedTheme(): string | null {
-  if (typeof window === "undefined") return null;
+type Theme = "dark" | "light" | "system";
+type ThemeState = {
+  theme: Theme;
+  resolvedTheme: "dark" | "light";
+  setTheme: (value: string) => void;
+};
 
-  try {
-    // Clean up legacy key from previous implementation
-    localStorage.removeItem("scr_admin_prefs_version");
+const ThemeContext = createContext<ThemeState>({
+  theme: "system",
+  resolvedTheme: "light",
+  setTheme: () => {},
+});
 
-    const currentTheme = localStorage.getItem("theme");
-    if (currentTheme) return null;
-
-    const tenantPrefTheme = localStorage.getItem(STORAGE_KEYS.PREF_THEME);
-    if (tenantPrefTheme === "light" || tenantPrefTheme === "dark" || tenantPrefTheme === "system") {
-      localStorage.setItem("theme", tenantPrefTheme);
-      return tenantPrefTheme;
-    }
-  } catch {
-    // Ignore storage access failures in restricted browsing contexts
-  }
-
-  return null;
+export function useTheme() {
+  return useContext(ThemeContext);
 }
 
-function TenantThemePreseed() {
-  const { setTheme } = useTheme();
-  const hasCheckedRef = useRef(false);
+function isTheme(value: string | null): value is Theme {
+  return value === "light" || value === "dark" || value === "system";
+}
+
+function initialTheme(): Theme {
+  try {
+    const stored = localStorage.getItem("theme");
+    if (isTheme(stored)) return stored;
+    const tenant = localStorage.getItem(STORAGE_KEYS.PREF_THEME);
+    if (isTheme(tenant)) return tenant;
+  } catch {
+    // Restricted storage still permits in-memory changes.
+  }
+  return "system";
+}
+
+// The nonce-bearing document bootstrap owns first paint. React only manages
+// changes after mount, including cross-tab and operating-system updates.
+export function ThemeProvider({ children, nonce }: { children: ReactNode; nonce?: string }) {
+  const [theme, update] = useState(initialTheme);
+  const [media] = useState(() => window.matchMedia?.("(prefers-color-scheme: dark)"));
+  const [dark, setDark] = useState(() => !!media?.matches);
+  const resolvedTheme = theme === "system" ? (dark ? "dark" : "light") : theme;
+  const setTheme = useCallback((value: string) => {
+    if (!isTheme(value)) return;
+    update(value);
+    try {
+      localStorage.setItem("theme", value);
+    } catch {
+      // Keep the selected theme in memory.
+    }
+  }, []);
 
   useEffect(() => {
-    if (hasCheckedRef.current) return;
-    hasCheckedRef.current = true;
+    const onMedia = () => setDark(!!media?.matches);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === "theme" || event.key === null) {
+        update(isTheme(event.newValue) ? event.newValue : "system");
+      }
+    };
+    media?.addEventListener("change", onMedia);
+    onMedia();
+    window.addEventListener("storage", onStorage);
+    return () => {
+      media?.removeEventListener("change", onMedia);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [media]);
 
-    const seeded = preseedTheme();
-    if (seeded) {
-      setTheme(seeded);
-    }
-  }, [setTheme]);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (root.classList.contains(resolvedTheme) && root.style.colorScheme === resolvedTheme) return;
+    const style = document.createElement("style");
+    if (nonce) style.nonce = nonce;
+    style.textContent = "*,*::before,*::after{transition:none!important}";
+    document.head.append(style);
+    root.classList.remove("dark", "light");
+    root.classList.add(resolvedTheme);
+    root.style.colorScheme = resolvedTheme;
+    // Flush the class change before re-enabling transitions.
+    void getComputedStyle(root).color;
+    style.remove();
+  }, [resolvedTheme, nonce]);
 
-  return null;
-}
-
-export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
   return (
-    <NextThemesProvider
-      attribute="class"
-      defaultTheme="system"
-      enableSystem
-      disableTransitionOnChange
-      {...props}
-    >
-      <TenantThemePreseed />
+    <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme }}>
       {children}
-    </NextThemesProvider>
+    </ThemeContext.Provider>
   );
 }
