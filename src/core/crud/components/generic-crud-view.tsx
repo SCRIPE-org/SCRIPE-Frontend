@@ -2077,6 +2077,13 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     activeViewMode !== "Calendar" &&
     activeViewMode !== "SplitPane";
   const ownsBulkBarInTable = isIntegratedToolbar && isTableViewMode;
+  const [prevIsTableViewMode, setPrevIsTableViewMode] = useState(isTableViewMode);
+  if (prevIsTableViewMode !== isTableViewMode) {
+    setPrevIsTableViewMode(isTableViewMode);
+    if (!isTableViewMode && isTableFocusMode) {
+      setIsTableFocusMode(false);
+    }
+  }
 
   const showToolbarDataExchange = Boolean(
     config?.hidePageHeader && effectiveDataExchange && !effectiveDataExchange.hideToolbarActions,

@@ -911,4 +911,90 @@ describe("SCRIPE-819 V06.1 S04 DataGrid Modernization, Adaptive Toolbar & FLS Gu
       columnPinning: { name: "none", department: "none", status: "none" },
     });
   });
+
+  it("assigns monotonic aria-rowindex values from displayed sorted row order and resets Focus Table mode when leaving Table view", () => {
+    const { unmount } = render(
+      <I18nProvider initialLanguage="en">
+        <TanStackCrudTable
+          data={REGISTRY_ROWS}
+          columns={REGISTRY_COLUMNS.slice(0, 3)}
+          sortColumn="department"
+          sortDirection="desc"
+          pagination={{
+            itemsCount: 410,
+            pageSize: 25,
+            currentPage: 2,
+            pagesCount: 17,
+            onPageChange: vi.fn(),
+          }}
+        />
+      </I18nProvider>,
+    );
+
+    const table = screen.getByRole("table");
+    const trs = table.querySelectorAll("tr");
+    expect(trs[1]).toHaveAttribute("aria-rowindex", "27");
+    expect(trs[2]).toHaveAttribute("aria-rowindex", "28");
+    unmount();
+
+    const makeVm = (viewMode: "Table" | "CardGrid") => ({
+      items: REGISTRY_ROWS,
+      loading: false,
+      error: null,
+      pagination: { page: 1, pageSize: 25, itemsCount: 2, pagesCount: 1 },
+      selectedItems: [],
+      setSelectedItems: vi.fn(),
+      searchValue: "",
+      handleSearchChange: vi.fn(),
+      changePage: vi.fn(),
+      changePageSize: vi.fn(),
+      refresh: vi.fn(),
+      refreshItems: vi.fn(),
+      isCreateModalOpen: false,
+      setIsCreateModalOpen: vi.fn(),
+      isEditModalOpen: false,
+      editingItem: null,
+      viewModalOpen: false,
+      viewItem: null,
+      viewMode,
+    });
+
+    const config = {
+      titleKey: "Payroll Registry",
+      subtitleKey: "Monthly compensation overview",
+      resource: "hrms.payroll",
+      permissions: { canView: true },
+      integratedToolbar: true,
+      enableFocusMode: true,
+      viewModes: ["Table", "CardGrid"] as const,
+      kpiStyle: "compact" as const,
+      kpiCards: [{ label: "Total Headcount", value: "410" }],
+      columns: REGISTRY_COLUMNS.slice(0, 3),
+    };
+
+    const { rerender } = render(
+      <I18nProvider initialLanguage="en">
+        <PermissionProvider>
+          <GenericCrudView
+            viewModel={makeVm("Table") as never}
+            config={{ ...config, viewModes: ["Table", "CardGrid"], defaultView: "Table" }}
+          />
+        </PermissionProvider>
+      </I18nProvider>,
+    );
+    fireEvent.click(screen.getByTestId("datagrid-focus-trigger"));
+    expect(screen.queryByText("Total Headcount")).not.toBeInTheDocument();
+
+    rerender(
+      <I18nProvider initialLanguage="en">
+        <PermissionProvider>
+          <GenericCrudView
+            viewModel={makeVm("CardGrid") as never}
+            config={{ ...config, viewModes: ["CardGrid"], defaultView: "CardGrid" }}
+          />
+        </PermissionProvider>
+      </I18nProvider>,
+    );
+    expect(screen.getByText("Total Headcount")).toBeInTheDocument();
+  });
 });

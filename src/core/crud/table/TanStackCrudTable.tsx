@@ -1626,7 +1626,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     return () => rootEl.removeEventListener("keydown", onKeyDown);
   }, [effectiveSearchInputRef, embedded, showSearchBar]);
 
-  const renderDataRow = (row: Row<TItem>) => {
+  const renderDataRow = (row: Row<TItem>, displayIndex: number) => {
     const rowItem = row.original;
     const rowId = String(rowItem.id ?? row.id);
     const isCheckboxSelected =
@@ -1676,7 +1676,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
         <TableRow
           selected={isRowSelected}
           clickable={isRowClickable}
-          aria-rowindex={pageRowOffset + row.index + 2}
+          aria-rowindex={pageRowOffset + displayIndex + 2}
           data-row-href={safeHref ?? undefined}
           onClick={
             isRowClickable
@@ -2400,9 +2400,19 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                     </TableCell>
                   </TableRow>
                 ) : rowGroups ? (
-                  rowGroups.map((group) => {
+                  rowGroups.map((group, groupIndex) => {
                     const isCollapsed = isGroupCollapsedEntry(collapsedGroups, group.key);
                     const groupCol = orderedColumns.find((c) => c.key === activeGroupBy);
+                    const groupStartIndex = rowGroups
+                      .slice(0, groupIndex)
+                      .reduce(
+                        (sum, prevGroup) =>
+                          sum +
+                          (isGroupCollapsedEntry(collapsedGroups, prevGroup.key)
+                            ? 0
+                            : prevGroup.rows.length),
+                        0,
+                      );
                     return (
                       <React.Fragment key={`group-${group.key}`}>
                         <TableRow
@@ -2449,7 +2459,10 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                             </div>
                           </TableCell>
                         </TableRow>
-                        {!isCollapsed && group.rows.map((row) => renderDataRow(row))}
+                        {!isCollapsed &&
+                          group.rows.map((row, rowIdx) =>
+                            renderDataRow(row, groupStartIndex + rowIdx),
+                          )}
                       </React.Fragment>
                     );
                   })
@@ -2468,9 +2481,12 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                       </tr>
                     )}
 
-                    {(shouldVirtualize ? virtualItems.map((vItem) => rows[vItem.index]) : rows).map(
-                      (row) => (row ? renderDataRow(row) : null),
-                    )}
+                    {shouldVirtualize
+                      ? virtualItems.map((vItem) => {
+                          const row = rows[vItem.index];
+                          return row ? renderDataRow(row, vItem.index) : null;
+                        })
+                      : rows.map((row, rowIdx) => renderDataRow(row, rowIdx))}
 
                     {virtualPaddingBottom > 0 && (
                       <tr aria-hidden="true">
