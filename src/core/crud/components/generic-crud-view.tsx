@@ -17,7 +17,7 @@
  */
 "use client";
 
-import { customFieldSection } from "@core/crud/customFieldSection";
+import { useCrudFormFields } from "../hooks/useCrudFormFields";
 import * as NextNavigation from "@core/routing/navigation";
 import { Button } from "@core/ui/button";
 import { CrudSummaryPanel, isStatGridItemsArray } from "./crud-summary-panel";
@@ -49,7 +49,7 @@ import type {
 } from "../types";
 import { CrudFormDialogs } from "./crud-form-dialogs";
 import { DataExchangeToolbarActions } from "@core/data-exchange";
-import { GenericForm, FieldConfig } from "@core/ui/forms/generic-form";
+import { GenericForm } from "@core/ui/forms/generic-form";
 import { LoadingRegion, QueryUiStateFrame } from "@core/ui/loading-region";
 import { KanbanSkeleton } from "@core/ui/skeleton-composites";
 import { ErrorMessage } from "@core/ui/error-message";
@@ -93,7 +93,6 @@ import type { LucideIcon } from "lucide-react";
 import { submitCrudUpdate } from "../submitCrudForm";
 import { useCrudAccess } from "../hooks/useCrudAccess";
 import { useCrudColumns } from "../hooks/useCrudColumns";
-import { useCustomFieldsFormFields, decodeCustomFieldName } from "@core/crud/customFieldsExtension";
 import {
   GenericWorkflowKanban,
   type WorkflowKanbanConfig,
@@ -253,15 +252,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     ? config.getActions(viewModel, t, handleDelete)
     : propActions;
 
-  // Real screens (UsersView, DsrView, InvoiceListView, EditionsView,
-  // TenantPlansView, TenantFeatureDefinitionsView, ThemeManagementView,
-  // ConnectOnboardingView, …) render read-only lists and set neither
-  // `config.createFields` nor the `createFields` prop, so this is genuinely
-  // `undefined` at runtime — the `!` this used to carry was a lie the
-  // compiler had no way to check. Every existing read of this variable
-  // already guarded with `|| []`; keep it typed honestly so a future spread
-  // (like createFieldsWithCustom below) can't skip that guard again.
-  const createFields = config?.createFields || propCreateFields;
   const recordExperienceConfig = config?.recordExperience;
   const [detailDrawerItem, setDetailDrawerItem] = useState<T | null>(null);
   const [recordPrefsOpen, setRecordPrefsOpen] = useState(false);
@@ -280,137 +270,17 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     setDetailDrawerItem(null);
     setRecordHostIntent("view");
   }, []);
-  const hostActiveRecord = recordExperienceConfig ? activeDetailDrawerItem : null;
-  const hostEditItem = recordHostIntent === "edit" ? hostActiveRecord : null;
-  const hostViewItem = recordHostIntent === "view" ? hostActiveRecord : null;
-  const customFieldsForCreate = useCustomFieldsFormFields(
-    viewModel.isCreateModalOpen ? config?.entityTypeKey : undefined,
-    undefined,
-  );
-  const customFieldsForEdit = useCustomFieldsFormFields(
-    viewModel.isEditModalOpen || Boolean(hostEditItem) ? config?.entityTypeKey : undefined,
-    viewModel.isEditModalOpen ? viewModel.editingItem?.id : (hostEditItem as any)?.id,
-  );
-  // The read-only View dialog and RecordExperienceHost view mode use their own
-  // active item ids (never editingItem) so custom fields hydrate accurately.
-  const customFieldsForView = useCustomFieldsFormFields(
-    viewModel.viewModalOpen || Boolean(hostViewItem) ? config?.entityTypeKey : undefined,
-    viewModel.viewModalOpen ? viewModel.viewItem?.id : (hostViewItem as any)?.id,
-  );
-
-  const rawCustomConfigs = customFieldsForCreate.fieldConfigs;
-  const createFieldsWithCustom = useMemo(() => {
-    const hasCustomFields = rawCustomConfigs.length > 0;
-    const hasSendSetupEmail = Boolean(createFields?.some((f) => f.name === "sendSetupEmail"));
-    const alreadyHasDeferSwitch = Boolean(
-      createFields?.some((f) => f.name === "deferCustomFieldsToSetup"),
-    );
-
-    // If there are no custom fields for the entity, do not include deferCustomFieldsToSetup
-    let baseFields = createFields ?? [];
-    if (!hasCustomFields && alreadyHasDeferSwitch) {
-      baseFields = baseFields.filter((f) => f.name !== "deferCustomFieldsToSetup");
-    }
-
-    if (!hasCustomFields) {
-      return baseFields.filter((field) => !isFieldRestricted(field.name));
-    }
-
-    const shouldInjectDeferSwitch = hasSendSetupEmail && !alreadyHasDeferSwitch;
-    const hasDeferSwitch = alreadyHasDeferSwitch || shouldInjectDeferSwitch;
-
-    const mappedCustomConfigs = hasDeferSwitch
-      ? rawCustomConfigs.map((fc) => ({
-          ...fc,
-          isVisible: (values: Record<string, any>) =>
-            (values.sendSetupEmail === false || values.deferCustomFieldsToSetup === false) &&
-            (!fc.isVisible || fc.isVisible(values)),
-        }))
-      : rawCustomConfigs;
-
-    const injectedFields: FieldConfig[] = [];
-    if (shouldInjectDeferSwitch) {
-      const deferSwitch: FieldConfig = {
-        name: "deferCustomFieldsToSetup",
-        label: t("admin.deferCustomFieldsToSetup") || "Complete custom fields during account setup",
-        type: "switch",
-        description:
-          t("admin.deferCustomFieldsToSetupDescription") ||
-          "Allow completing custom fields during the account setup invitation flow",
-        ...customFieldSection,
-        defaultValue: false,
-        isVisible: (values: Record<string, any>) => values.sendSetupEmail !== false,
-      };
-      injectedFields.push(deferSwitch);
-    }
-
-    return [...baseFields, ...injectedFields, ...mappedCustomConfigs].filter(
-      (field) => !isFieldRestricted(decodeCustomFieldName(field.name) ?? field.name),
-    );
-  }, [createFields, rawCustomConfigs, isFieldRestricted, t]);
-
-  // Support dynamic editFields: if it's a function, resolve it with the current editing item
-  const resolveEditFields = useCallback(
-    (editingItem: any): FieldConfig[] => {
-      const raw = config?.editFields || propEditFields || propCreateFields;
-      if (typeof raw === "function") {
-        // Only invoke with a real item. This runs on every render, including
-        // the ones after the edit modal closes and `editingItem` is back to
-        // null — and the call sites that use the function form type the
-        // parameter as non-nullable, so any property access inside threw the
-        // moment the dialog was dismissed.
-        return editingItem ? raw(editingItem) : [];
-      }
-      return (raw || createFields || []) as FieldConfig[];
-    },
-    [config, propEditFields, propCreateFields, createFields],
-  );
-  const editingItem = viewModel.editingItem;
-  const editFieldsOwn = useMemo(
-    () => resolveEditFields(editingItem),
-    [resolveEditFields, editingItem],
-  );
-  const editCustomFieldConfigs = customFieldsForEdit.fieldConfigs;
-  const editFieldsWithCustom = useMemo(
-    () =>
-      [...editFieldsOwn, ...editCustomFieldConfigs].filter(
-        (field) => !isFieldRestricted(decodeCustomFieldName(field.name) ?? field.name),
-      ),
-    [editFieldsOwn, editCustomFieldConfigs, isFieldRestricted],
-  );
-  // Same entity-owned field set as Edit (editFieldsOwn) — View has never had
-  // its own field-shape resolution, only the custom-field portion needs the
-  // view-item-keyed source.
-  const viewCustomFieldConfigs = customFieldsForView.fieldConfigs;
-  const viewFieldsWithCustom = useMemo(
-    () =>
-      [...editFieldsOwn, ...viewCustomFieldConfigs].filter(
-        (field) => !isFieldRestricted(decodeCustomFieldName(field.name) ?? field.name),
-      ),
-    [editFieldsOwn, viewCustomFieldConfigs, isFieldRestricted],
-  );
-
-  // NOTE (not fixed here): this key embeds `editingItem?.id`, and
-  // `closeEditModal` nulls `editingItem` in the same batch that closes the
-  // modal — so during the exit animation the key flips and the form remounts
-  // empty for a couple of frames. Freezing it needs the last item id to survive
-  // the close, which belongs in the viewmodel; doing it in the view requires
-  // reading a ref during render, which this codebase's lint rules correctly
-  // forbid. Tracked separately rather than papered over.
-  //
-  // Hashes the SCREEN'S OWN field names only — never the custom-field configs.
-  // GenericModal uses this string as a React `key` on the wrapper around
-  // GenericForm, so anything in it that changes while the modal is open
-  // unmounts the form and throws away everything the user typed. Custom fields
-  // arrive asynchronously and grow by one every time the inline "+ Add custom
-  // field" dialog succeeds; keying on them wiped the open form on each add.
-  // GenericForm already absorbs a growing `fields` array without a remount (it
-  // seeds only fields that have no value yet, preserving typed input), so no
-  // remount is needed for custom fields to appear or to pick up their stored
-  // values on edit.
-  const editFormKey = `edit-form-${
-    viewModel.editingItem?.id || "new"
-  }-${JSON.stringify(editFieldsOwn?.map((f) => f.name).sort())}-${config?.formKey || 0}`;
+  const { dialogFields, resolveHostFields, canDefineEditFields } = useCrudFormFields<T>({
+    config,
+    propCreateFields,
+    propEditFields,
+    model: viewModel,
+    hostRecord: recordExperienceConfig ? activeDetailDrawerItem : null,
+    intent: recordHostIntent,
+    isFieldRestricted,
+    effectiveIsFieldRestricted,
+  });
+  const { customFieldsForEdit } = dialogFields;
 
   const { pagination, search } = resolveCrudQuery(props, viewModel);
 
@@ -1692,7 +1562,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                 editAction ||
                 (effectivePermissions.canUpdate &&
                   typeof viewModel?.updateItem === "function" &&
-                  (config?.editFields || propEditFields || createFields)),
+                  canDefineEditFields),
               );
               const handleHostEdit = canEditFromHost
                 ? () => {
@@ -1710,14 +1580,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                   onEdit: handleHostEdit,
                 });
               }
-              const hostOwnFields = resolveEditFields(record);
-              const hostCustomFields =
-                intent === "edit" ? editCustomFieldConfigs : viewCustomFieldConfigs;
-              const hostFields = [...hostOwnFields, ...hostCustomFields].filter(
-                (field) =>
-                  !effectiveIsFieldRestricted(decodeCustomFieldName(field.name) ?? field.name) &&
-                  !isFieldRestricted(decodeCustomFieldName(field.name) ?? field.name),
-              );
+              const hostFields = resolveHostFields(record, intent);
               return (
                 <GenericForm
                   fields={hostFields}
@@ -1784,14 +1647,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         viewModel={viewModel}
         entity={entity}
         title={title}
-        createFields={createFields}
-        createFieldsWithCustom={createFieldsWithCustom}
-        editFieldsWithCustom={editFieldsWithCustom}
-        viewFieldsWithCustom={viewFieldsWithCustom}
-        editFormKey={editFormKey}
-        customFieldsForCreate={customFieldsForCreate}
-        customFieldsForEdit={customFieldsForEdit}
-        customFieldsForView={customFieldsForView}
+        {...dialogFields}
         isFieldRestricted={isFieldRestricted}
       />
 
@@ -1821,7 +1677,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
           editAction ||
           (effectivePermissions.canUpdate &&
             typeof viewModel?.openEditModal === "function" &&
-            (config?.editFields || propEditFields || createFields)),
+            canDefineEditFields),
         );
         const handleDrawerEdit =
           drawerItem && canEditFromDrawer
