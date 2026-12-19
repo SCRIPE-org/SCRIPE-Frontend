@@ -24,6 +24,8 @@ import { Input } from "@core/ui/input";
 import { crudImportRows } from "../crud-import";
 import { downloadBlobFile } from "@core/common/file-download";
 import { CrudOperationalInspector } from "../views/CrudOperationalInspector";
+import { crudTableDefaults, crudTableRows } from "../crudTableOptions";
+import { resolveCrudQuery, resolveCrudSorting } from "../resolveCrudQuery";
 import { useCrudInspector } from "../hooks/useCrudInspector";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import type { StatGridItem, StatGridProps } from "@core/ui/stat-card";
@@ -224,8 +226,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     createFields: propCreateFields,
     editFields: propEditFields,
     viewModel,
-    pagination: propPagination,
-    search: propSearch,
     config,
     onCreateClick,
     emptyState,
@@ -422,57 +422,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     viewModel.editingItem?.id || "new"
   }-${JSON.stringify(editFieldsOwn?.map((f) => f.name).sort())}-${config?.formKey || 0}`;
 
-  // Auto-generate pagination and search for config-based usage
-  const rawPagination =
-    propPagination ||
-    (config && viewModel.pagination && Number.isFinite(viewModel.pagination.page)
-      ? {
-          ...viewModel.pagination,
-          onPageChange: viewModel.changePage,
-          onPageSizeChange: viewModel.changePageSize,
-        }
-      : undefined);
-
-  const itemsLength = viewModel.items ? viewModel.items.length : 0;
-  const pagination = rawPagination
-    ? (() => {
-        const itemsCount = Number.isFinite(rawPagination.itemsCount)
-          ? Math.max(0, rawPagination.itemsCount)
-          : itemsLength;
-        const pageSize =
-          Number.isFinite(rawPagination.pageSize) && rawPagination.pageSize > 0
-            ? rawPagination.pageSize
-            : Math.max(itemsCount, 10);
-        const page =
-          Number.isFinite(rawPagination.page) && rawPagination.page > 0 ? rawPagination.page : 1;
-        const pagesCount =
-          Number.isFinite(rawPagination.pagesCount) && rawPagination.pagesCount > 0
-            ? rawPagination.pagesCount
-            : Math.max(1, Math.ceil(itemsCount / pageSize));
-
-        return {
-          ...rawPagination,
-          page,
-          itemsCount,
-          pageSize,
-          pagesCount,
-        };
-      })()
-    : undefined;
-
-  const search = propSearch
-    ? {
-        ...propSearch,
-        placeholder: propSearch.placeholder ?? config?.searchConfig?.placeholder,
-      }
-    : config && config.searchConfig?.enabled !== false
-      ? {
-          value: viewModel.searchValue,
-          onChange: viewModel.handleSearchChange,
-          inputRef: viewModel.searchInputRef,
-          placeholder: config.searchConfig?.placeholder,
-        }
-      : undefined;
+  const { pagination, search } = resolveCrudQuery(props, viewModel);
 
   const {
     effectivePermissions,
@@ -1599,150 +1549,26 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                   </>
                 ) : undefined;
 
-              const integratedTableProps: Partial<TanStackCrudTableProps<any>> = {};
-              if (isIntegratedToolbar) {
-                integratedTableProps.toolbarTestId = "crud-integrated-toolbar";
-                integratedTableProps.hideToolbar = false;
-                integratedTableProps.toolbarLeading = integratedLeadingNode;
-                integratedTableProps.toolbarTrailing = integratedTrailingNode;
-                integratedTableProps.enableDensityToggle = Boolean(config?.enableDensityToggle);
-                if (tableDensityOverride !== undefined) {
-                  integratedTableProps.density = tableDensityOverride;
-                }
-                integratedTableProps.onDensityChange = setTableDensityOverride;
-                const refreshFn =
-                  config?.customTableProps?.onRefresh ??
-                  (typeof viewModel?.refreshItems === "function"
-                    ? () => {
-                        void viewModel.refreshItems();
-                      }
-                    : typeof viewModel?.refresh === "function"
-                      ? () => {
-                          void viewModel.refresh();
-                        }
-                      : undefined);
-                if (refreshFn) {
-                  integratedTableProps.onRefresh = refreshFn;
-                }
-                const exportFn =
-                  config?.customTableProps?.onExport ??
-                  (config?.bulkOptions?.enableCsvExport ? handleCsvExport : undefined);
-                if (exportFn) {
-                  integratedTableProps.onExport = exportFn;
-                }
-                const openSavedViewsFn =
-                  config?.customTableProps?.onOpenSavedViews ?? config?.onManageSavedViews;
-                if (openSavedViewsFn) {
-                  integratedTableProps.onOpenSavedViews = openSavedViewsFn;
-                }
-              } else if (config?.enableDensityToggle !== undefined) {
-                integratedTableProps.enableDensityToggle = config.enableDensityToggle;
-                if (tableDensityOverride !== undefined) {
-                  integratedTableProps.density = tableDensityOverride;
-                }
-                integratedTableProps.onDensityChange = setTableDensityOverride;
-              }
-              const effectiveToolbarFilters =
-                config?.customTableProps?.toolbarFilters ??
-                props.toolbarFilters ??
-                config?.toolbarFilters;
-              if (effectiveToolbarFilters !== undefined) {
-                integratedTableProps.toolbarFilters = effectiveToolbarFilters;
-              }
-              const effectiveToolbarActiveFilterCount =
-                config?.customTableProps?.toolbarActiveFilterCount ??
-                props.toolbarActiveFilterCount ??
-                config?.toolbarActiveFilterCount;
-              if (effectiveToolbarActiveFilterCount !== undefined) {
-                integratedTableProps.toolbarActiveFilterCount = effectiveToolbarActiveFilterCount;
-              }
-              const effectiveToolbarAppliedFilters =
-                config?.customTableProps?.toolbarAppliedFilters ??
-                props.toolbarAppliedFilters ??
-                config?.toolbarAppliedFilters;
-              if (effectiveToolbarAppliedFilters !== undefined) {
-                integratedTableProps.toolbarAppliedFilters = effectiveToolbarAppliedFilters;
-              }
-              if (config?.enableColumnResizing !== undefined) {
-                integratedTableProps.enableColumnResizing = config.enableColumnResizing;
-              }
-              if (config?.enableFocusMode !== undefined) {
-                integratedTableProps.enableFocusMode = config.enableFocusMode;
-                integratedTableProps.focusMode = isTableFocusMode;
-                integratedTableProps.onFocusModeChange = setIsTableFocusMode;
-              }
-              if (isEmbeddedSurface) {
-                integratedTableProps.embedded = true;
-              }
-              if (
-                hasPriorityTiers &&
-                config?.customTableProps?.enableResponsiveColumns === undefined
-              ) {
-                integratedTableProps.enableResponsiveColumns = true;
-              }
-              if (ownsBulkBarInTable && config?.enableBulkActions === true) {
-                if (wrappedTableBulkActions.length > 0) {
-                  integratedTableProps.bulkActions = wrappedTableBulkActions;
-                }
-                integratedTableProps.onClearSelection = () => viewModel.setSelectedItems([]);
-              }
-
               const customTableProps = config?.customTableProps;
-              const hasViewModelSort = typeof viewModel?.handleSortChange === "function";
-              const resolvedSortColumn = isClientSideSorting
-                ? undefined
-                : (customTableProps?.sortColumn ??
-                  (hasViewModelSort ? viewModel.sortBy : undefined));
-              const resolvedSortDirection = isClientSideSorting
-                ? undefined
-                : (customTableProps?.sortDirection ??
-                  (hasViewModelSort ? viewModel.sortDirection : undefined));
-              const resolvedOnSortChange = isClientSideSorting
-                ? undefined
-                : (customTableProps?.onSortChange ??
-                  (hasViewModelSort ? viewModel.handleSortChange : undefined));
-
-              const effectiveRenderDetailDrawer =
-                props.renderDetailDrawer ?? config?.renderDetailDrawer;
-              const explicitOnRowClick = props.onRowClick ?? config?.onRowClick;
-              const customTableOnRowClick = customTableProps?.onRowClick;
-              const hasRowClick = Boolean(
-                isOperationalSplit ||
-                effectiveRenderDetailDrawer ||
-                recordExperienceConfig ||
-                explicitOnRowClick ||
-                customTableOnRowClick,
-              );
-              const mergedOnRowClick = hasRowClick
-                ? (row: any) => {
-                    if (isOperationalSplit) {
-                      handleOperationalRowClick(row);
-                    }
-                    if (recordExperienceConfig) {
-                      openRecordForView(row as T);
-                    } else if (effectiveRenderDetailDrawer) {
-                      setDetailDrawerItem(row as T);
-                    }
-                    explicitOnRowClick?.(row as T);
-                    customTableOnRowClick?.(row);
-                  }
-                : undefined;
-
-              const resolvedGetRowHref =
-                props.getRowHref ??
-                config?.getRowHref ??
-                (
-                  customTableProps as
-                    | { getRowHref?: (item: any) => string | null | undefined }
-                    | undefined
-                )?.getRowHref;
-
-              const resolvedSelectedRowId = isOperationalSplit
-                ? selectedRowId
-                : (customTableProps?.selectedRowId ??
-                  (activeDetailDrawerItem
-                    ? String((activeDetailDrawerItem as any)?.id ?? "")
-                    : undefined));
+              const integratedTableProps = crudTableDefaults<T>({
+                props,
+                model: viewModel,
+                leading: integratedLeadingNode,
+                trailing: integratedTrailingNode,
+                density: tableDensityOverride,
+                onDensityChange: setTableDensityOverride,
+                focusMode: isTableFocusMode,
+                onFocusModeChange: setIsTableFocusMode,
+                onExport: handleCsvExport,
+                hasPriorityTiers,
+                ownsBulkBar: ownsBulkBarInTable,
+                bulkActions: wrappedTableBulkActions,
+              });
+              const { activate, ...rowOptions } = crudTableRows<T>({
+                props,
+                selectedRowId,
+                drawerItem: activeDetailDrawerItem,
+              });
 
               const tableElement = (
                 <TanStackCrudTable
@@ -1779,16 +1605,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                   onSelectionChange={
                     config?.enableBulkActions === true ? viewModel.setSelectedItems : undefined
                   }
-                  pagination={
-                    pagination &&
-                    Number.isFinite(pagination.page) &&
-                    Number.isFinite(pagination.pageSize)
-                      ? {
-                          ...pagination,
-                          currentPage: pagination.page,
-                        }
-                      : undefined
-                  }
+                  pagination={pagination}
                   onSearch={search?.onChange}
                   searchValue={search?.value}
                   searchInputRef={search?.inputRef ?? activeSearchInputRef}
@@ -1810,22 +1627,21 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                           )
                       : undefined
                   }
-                  {...(integratedTableProps as Partial<TanStackCrudTableProps<any>>)}
+                  {...integratedTableProps}
                   {...(customTableProps || {})}
                   tableId={customTableProps?.tableId ?? resolvedTableId}
-                  getRowHref={
-                    resolvedGetRowHref ? (row) => resolvedGetRowHref(row as T) : undefined
+                  {...rowOptions}
+                  onRowClick={
+                    activate
+                      ? (row) =>
+                          activate(row, {
+                            selectRow: handleOperationalRowClick,
+                            openRecord: openRecordForView,
+                            openDrawer: setDetailDrawerItem,
+                          })
+                      : undefined
                   }
-                  getItemDisplayName={
-                    (customTableProps?.getItemDisplayName ?? config?.getItemDisplayName) as
-                      | ((item: any) => string)
-                      | undefined
-                  }
-                  selectedRowId={resolvedSelectedRowId}
-                  onRowClick={mergedOnRowClick}
-                  sortColumn={resolvedSortColumn}
-                  sortDirection={resolvedSortDirection}
-                  onSortChange={resolvedOnSortChange}
+                  {...resolveCrudSorting(isClientSideSorting, customTableProps, viewModel)}
                 />
               );
 
