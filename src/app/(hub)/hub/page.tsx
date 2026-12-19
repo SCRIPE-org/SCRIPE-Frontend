@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
+import {
+  HUB_MODE_COOKIE_NAME,
+  isHubKillSwitchEnvEnabled,
+  parseHubKind,
+} from "@core/ui/layout/shared/hub-switch-config";
 
 const HubSwitchHost = dynamic(() =>
   import("@modules/home").then((m) => ({ default: m.HubSwitchHost })),
@@ -13,13 +19,20 @@ export const metadata: Metadata = {
 
 /**
  * Standalone `/hub` Launchpad route inside `(hub)` without NexusLayout rails.
- * Renders the runtime `HubSwitchHost` (defaulting to the V05.1 Adaptive Hub with instant
- * fallback to the protected pre-V05.1 Legacy Hub backup).
+ * Reads runtime kill-switch env and `scr_hub_mode` cookie on the server so SSR and
+ * initial hydration match directly without flashing the Adaptive Hub when Legacy is active.
  */
-export default function HubPage() {
+export default async function HubPage() {
+  const cookieStore = await cookies();
+  const initialKillSwitchActive = isHubKillSwitchEnvEnabled(process.env.SCRIPE_HUB_KILL_SWITCH);
+  const initialPreference = parseHubKind(cookieStore.get(HUB_MODE_COOKIE_NAME)?.value);
+
   return (
     <ModuleErrorBoundary moduleName="workspaceHub.hubTitle">
-      <HubSwitchHost />
+      <HubSwitchHost
+        initialKillSwitchActive={initialKillSwitchActive}
+        initialPreference={initialPreference}
+      />
     </ModuleErrorBoundary>
   );
 }

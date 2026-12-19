@@ -79,6 +79,10 @@ function subscribeHubKillSwitchDom(listener: () => void): () => void {
 
 /** Props for {@link HubSwitchHost}. */
 export interface HubSwitchHostProps {
+  /** Server-resolved kill-switch state passed from `/hub/page.tsx` for flash-free SSR hydration. */
+  initialKillSwitchActive?: boolean;
+  /** Server-resolved `scr_hub_mode` cookie value passed from `/hub/page.tsx` for flash-free SSR hydration. */
+  initialPreference?: HubKind | null;
   /** Optional deterministic override for kill-switch state (primarily for tests). */
   killSwitchOverride?: boolean;
   /** Optional deterministic preference override (primarily for tests). */
@@ -98,6 +102,8 @@ export interface HubSwitchHostProps {
  *   4. Dedicated `/hub/legacy` route (always renders Legacy Hub directly)
  */
 export function HubSwitchHost({
+  initialKillSwitchActive = false,
+  initialPreference = null,
   killSwitchOverride,
   preferenceOverride,
   adaptiveSlot,
@@ -107,7 +113,7 @@ export function HubSwitchHost({
   const clientPreference = useSyncExternalStore(
     subscribeHubPreferenceChange,
     readClientHubPreference,
-    () => null,
+    () => initialPreference,
   );
   const preference = preferenceOverride !== undefined ? preferenceOverride : clientPreference;
 
@@ -122,7 +128,7 @@ export function HubSwitchHost({
   const domKillSwitch = useSyncExternalStore(
     subscribeHubKillSwitchDom,
     isHubKillSwitchDomActive,
-    () => false,
+    () => initialKillSwitchActive,
   );
   const killSwitchActive = killSwitchOverride ?? domKillSwitch;
 

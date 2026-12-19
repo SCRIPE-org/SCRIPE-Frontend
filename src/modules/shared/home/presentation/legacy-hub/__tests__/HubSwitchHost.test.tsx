@@ -1,4 +1,5 @@
 import React from "react";
+import { renderToString } from "react-dom/server";
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -208,5 +209,15 @@ describe("HubSwitchHost — Protected Legacy /hub Rollback & Live Switching", ()
     expect(fallback.tagName).toBe("DIV");
     expect(fallback).toHaveAttribute("aria-busy", "true");
     expect(fallback.querySelector("output.sr-only")).not.toBeNull();
+  });
+
+  it("SSR-renders data-hub='legacy' without mounting Adaptive Hub when server snapshots activate Legacy", () => {
+    const killSwitchHtml = renderToString(<HubSwitchHost initialKillSwitchActive={true} />);
+    expect(killSwitchHtml).toContain('data-hub="legacy"');
+    expect(killSwitchHtml).not.toContain("mock-adaptive-hub");
+
+    const cookieHtml = renderToString(<HubSwitchHost initialPreference="legacy" />);
+    expect(cookieHtml).toContain('data-hub="legacy"');
+    expect(cookieHtml).not.toContain("mock-adaptive-hub");
   });
 });
