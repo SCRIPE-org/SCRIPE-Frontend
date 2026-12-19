@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
-const WorkspaceHubView = dynamic(() =>
-  import("@modules/home").then((m) => ({ default: m.WorkspaceHubView })),
+const HubSwitchHost = dynamic(() =>
+  import("@modules/home").then((m) => ({ default: m.HubSwitchHost })),
 );
 
 export const metadata: Metadata = {
@@ -13,11 +13,13 @@ export const metadata: Metadata = {
 
 /**
  * Standalone `/hub` Launchpad route inside `(hub)` without NexusLayout rails.
+ * Renders the runtime `HubSwitchHost` (defaulting to the V05.1 Adaptive Hub with instant
+ * fallback to the protected pre-V05.1 Legacy Hub backup).
  */
 export default function HubPage() {
   return (
     <ModuleErrorBoundary moduleName="workspaceHub.hubTitle">
-      <WorkspaceHubView />
+      <HubSwitchHost />
     </ModuleErrorBoundary>
   );
 }
