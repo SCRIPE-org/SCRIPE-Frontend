@@ -1,7 +1,8 @@
 "use client";
 
 import dagre from "@dagrejs/dagre";
-import ELK from "elkjs/lib/elk.bundled.js";
+import ELK, { type ElkNode } from "elkjs/lib/elk-api.js";
+import elkWorkerUrl from "elkjs/lib/elk-worker.min.js?url";
 import type {
   CrmWorkflowStageNode,
   CrmWorkflowTransition,
@@ -15,7 +16,24 @@ export const STAGE_NODE_HEIGHT = 140;
 /** Supported automatic graph layout engines for CRM workflow diagrams. */
 export type LayoutAlgorithm = "elk" | "dagre_lr" | "dagre_tb";
 
-const elk = new ELK();
+// ELK's message API does not reject pending layouts when a worker fails to load.
+// Keep each request isolated so timing out one layout cannot cancel another.
+async function layoutInWorker(graph: ElkNode): Promise<ElkNode> {
+  const worker = new Worker(elkWorkerUrl);
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const failed = new Promise<never>((_, reject) => {
+      worker.onerror = () => reject(new Error("ELK worker failed"));
+      worker.onmessageerror = () => reject(new Error("Invalid ELK worker message"));
+      timeout = setTimeout(() => reject(new Error("ELK layout timed out")), 15_000);
+    });
+    const elk = new ELK({ workerFactory: () => worker });
+    return await Promise.race([elk.layout(graph), failed]);
+  } finally {
+    clearTimeout(timeout);
+    worker.terminate();
+  }
+}
 
 /** Checks if a stage is terminal (Closed Won, Closed Lost, Converted, Disqualified). */
 function isTerminalStage(stage: CrmWorkflowStageNode): boolean {
@@ -134,7 +152,7 @@ export async function applyElkLayout(
   };
 
   try {
-    const layouted = await elk.layout(elkGraph);
+    const layouted = await layoutInWorker(elkGraph);
     if (layouted.children) {
       for (const node of layouted.children) {
         if (typeof node.x === "number" && typeof node.y === "number") {
