@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-admin/Loading";
+import DetailRecordPending from "@/shell/modules/pending/DetailRecordPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { TenantDetailPage } from "@modules/identity/tenants/src/presentation/views/TenantDetailPage";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_modules/tenants/$id")({
       title: "Tenant Details",
       description: "View and manage tenant settings, roles, and permissions",
     }),
-  pendingComponent: Loading,
+  pendingComponent: DetailRecordPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

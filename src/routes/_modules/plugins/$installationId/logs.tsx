@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-plugins/Loading";
+import DetailRecordPending from "@/shell/modules/pending/DetailRecordPending";
 import PageError from "@/shell/modules/workspace-plugins/plugins/detail-installationId/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { PluginLogsView } from "@modules/plugins";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_modules/plugins/$installationId/logs")({
       title: "Plugin Execution Logs",
       description: "View execution logs for an installed plugin",
     }),
-  pendingComponent: Loading,
+  pendingComponent: DetailRecordPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });
