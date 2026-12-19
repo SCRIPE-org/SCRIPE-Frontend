@@ -33,7 +33,7 @@ vi.mock("@core/hooks/use-resolved-file-url", () => ({
   useResolvedFileUrl: (url: string | null | undefined) => url ?? null,
 }));
 
-vi.mock("next-themes", () => ({
+vi.mock("@core/providers/theme-provider", () => ({
   useTheme: () => ({ setTheme: vi.fn() }),
 }));
 

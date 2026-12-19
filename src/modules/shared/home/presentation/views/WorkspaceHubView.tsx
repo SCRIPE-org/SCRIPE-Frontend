@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import dynamic from "@core/routing/dynamic";
 import { useRouter } from "@core/routing/navigation";
-import { useTheme } from "next-themes";
+import { useTheme } from "@core/providers/theme-provider";
 import {
   AlertTriangle,
   Layers,

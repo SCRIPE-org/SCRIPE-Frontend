@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { Sun, Moon } from "lucide-react";
-import { useTheme } from "next-themes";
+import { useTheme } from "@core/providers/theme-provider";
 import { useSignupTheme } from "@core/providers/signup-theme";
 import { useI18n } from "@core/providers/i18n-provider";
 import { cn } from "@core/common/utils";
@@ -42,7 +42,7 @@ function getServerHtmlThemeSnapshot(): boolean | null {
  * workspace-owned and is not a fixed hue, so the topbar must never inherit the
  * vault's violet — a shared component reaching into the signup token set is how
  * the product chrome silently starts following the signup palette. It reads the
- * theme straight from next-themes (which is what the signup adapter wraps) and
+ * theme straight from the theme provider (which is what the signup adapter wraps) and
  * dresses itself entirely in nx tokens.
  */
 
@@ -130,10 +130,7 @@ export function NxThemeSwitcher({
   variant = "ghost",
   transparent,
 }: NxThemeSwitcherProps) {
-  // `resolvedTheme` is undefined until next-themes has read the stored
-  // preference, and the app's default is dark — so anything that is not
-  // explicitly "light" is treated as dark. This is exactly what the signup
-  // adapter does, which is why the swap is behaviour-preserving.
+  // Follow the pre-paint HTML class during the first render, as signup does.
   const { resolvedTheme, setTheme } = useTheme();
   const { t } = useI18n();
   const htmlIsDark = useSyncExternalStore(

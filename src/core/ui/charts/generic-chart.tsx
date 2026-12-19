@@ -17,7 +17,7 @@
  */
 
 import React, { useRef, useEffect, useMemo, useState } from "react";
-import { useTheme } from "next-themes";
+import { useTheme } from "@core/providers/theme-provider";
 import { Chart, registerables, ChartConfiguration, ChartOptions, ChartData } from "chart.js";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
 import { Button } from "@core/ui/button";
@@ -138,7 +138,7 @@ export function GenericChart({
   height = 400,
   width = "100%",
   // `theme` is inert by design: every colour on this canvas is resolved from
-  // the live computed tokens, so the chart already follows next-themes. Kept
+  // the live computed tokens, so the chart already follows the theme provider. Kept
   // in the signature so existing call sites keep type-checking.
   theme = "auto",
   animation = true,

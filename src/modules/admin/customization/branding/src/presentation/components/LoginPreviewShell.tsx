@@ -55,7 +55,7 @@ import { CanvasRenderer } from "./builder/CanvasRenderer";
 // returned `null` and an empty token object, so this preview rendered blank chrome and default
 // tokens no matter what the studio published.
 
-import { useTheme } from "next-themes";
+import { useTheme } from "@core/providers/theme-provider";
 import Image from "@core/routing/image";
 
 /**

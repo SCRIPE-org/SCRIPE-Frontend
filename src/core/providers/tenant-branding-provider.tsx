@@ -16,7 +16,7 @@ import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
 import { BRAND } from "@core/config/branding";
 import { useAppStore } from "@core/store/useAppStore";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
-import { useTheme } from "next-themes";
+import { useTheme } from "@core/providers/theme-provider";
 import { useI18n } from "@core/providers/i18n-provider";
 import { secureTokenService } from "@core/common/secure-token-service";
 

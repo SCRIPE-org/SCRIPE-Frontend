@@ -27,7 +27,7 @@ const mockUpdatePreferences = vi.fn(async (patch: Partial<SovereignPreferencesSl
   ...patch,
 }));
 
-vi.mock("next-themes", () => ({
+vi.mock("@core/providers/theme-provider", () => ({
   useTheme: () => ({
     theme: "dark",
     setTheme: vi.fn(),

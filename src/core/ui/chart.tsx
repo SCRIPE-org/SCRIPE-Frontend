@@ -25,7 +25,7 @@ import * as RechartsPrimitive from "recharts";
 import { cn } from "@core/common/utils";
 
 // Format: { THEME_NAME: CSS_SELECTOR }. Dark mode is the `.dark` class on
-// <html> (next-themes runs with attribute="class"); the `data-theme`
+// <html> (the theme provider runs with attribute="class"); the `data-theme`
 // attribute carries the COLOUR theme and coexists with `.dark`
 // (`.dark[data-theme=…]` in globals.css), so ChartStyle's dark rules fire
 // under every data-theme value.

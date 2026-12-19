@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useTheme } from "next-themes";
+import { useTheme } from "@core/providers/theme-provider";
 import type { Language } from "@core/providers/i18n-provider";
 import { ar as bakeoffAr, en as bakeoffEn } from "../../../locales";
 import { useBakeoffLocale } from "../hooks/useBakeoffLocale";

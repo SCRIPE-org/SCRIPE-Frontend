@@ -27,7 +27,7 @@ vi.mock("@core/routing/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-vi.mock("next-themes", () => ({
+vi.mock("@core/providers/theme-provider", () => ({
   useTheme: () => ({
     resolvedTheme: themeState.resolvedTheme,
     setTheme: (next: string) => {

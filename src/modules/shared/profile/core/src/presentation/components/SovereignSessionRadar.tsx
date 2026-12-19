@@ -7,7 +7,7 @@
  * workstation nodes, anti-collision city pin callouts, and node termination actions.
  */
 import { useEffect, useState } from "react";
-import { useTheme } from "next-themes";
+import { useTheme } from "@core/providers/theme-provider";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";

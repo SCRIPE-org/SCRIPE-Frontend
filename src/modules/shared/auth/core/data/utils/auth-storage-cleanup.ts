@@ -51,7 +51,7 @@ export function clearAllLocalStorage(): void {
   // NAV_STORE is already in AUTH_STORAGE_KEYS_TO_CLEAR but call for clarity
   clearNavigationCaches();
 
-  // next-themes raw key (library hardcodes "theme" — not in STORAGE_KEYS)
+  // Shared theme preference used by the pre-paint bootstrap
   localStorage.removeItem("theme");
   // Legacy key from old implementation
   localStorage.removeItem("scr_admin_prefs_version");

@@ -24,7 +24,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
   }),
 }));
 
-vi.mock("next-themes", () => ({
+vi.mock("@core/providers/theme-provider", () => ({
   useTheme: () => ({
     resolvedTheme: "light",
     setTheme: vi.fn(),
