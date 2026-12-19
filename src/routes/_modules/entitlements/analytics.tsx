@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-billing/Loading";
+import AnalyticsPending from "@/shell/modules/pending/AnalyticsPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { AnalyticsView } from "@modules/entitlements/analytics";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_modules/entitlements/analytics")({
       title: "Revenue Analytics",
       description: "Monitor MRR, retention, LTV, forecasts, and tenant health scores",
     }),
-  pendingComponent: Loading,
+  pendingComponent: AnalyticsPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

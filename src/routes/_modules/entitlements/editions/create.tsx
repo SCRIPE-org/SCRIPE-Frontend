@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-billing/Loading";
+import ComposerFormPending from "@/shell/modules/pending/ComposerFormPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { EditionWizardView } from "@modules/entitlements/editions";
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_modules/entitlements/editions/create")({
       description:
         "Create a new subscription edition with billing cycles, pricing, and feature configuration",
     }),
-  pendingComponent: Loading,
+  pendingComponent: ComposerFormPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { redirectPage } from "@/shell/modules/workspace-analytics/dashboard/redirect";
-import Loading from "@/shell/modules/workspace-analytics/Loading";
+import DashboardOverviewPending from "@/shell/modules/pending/DashboardOverviewPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 
 export const Route = createFileRoute("/_modules/dashboard")({
   beforeLoad: redirectPage,
-  pendingComponent: Loading,
+  pendingComponent: DashboardOverviewPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

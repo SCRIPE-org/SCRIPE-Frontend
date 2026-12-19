@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-billing/Loading";
+import DetailRecordPending from "@/shell/modules/pending/DetailRecordPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { EditionComparisonView } from "@modules/entitlements/editions/src/presentation/views/EditionComparisonView";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_modules/entitlements/editions/compare")(
       title: "Compare Editions",
       description: "Side-by-side comparison of platform editions and their feature allocations",
     }),
-  pendingComponent: Loading,
+  pendingComponent: DetailRecordPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

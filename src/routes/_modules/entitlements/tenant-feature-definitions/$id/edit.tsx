@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-billing/Loading";
+import ComposerFormPending from "@/shell/modules/pending/ComposerFormPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { FeatureDefinitionFormView } from "@modules/entitlements/tenant-plans";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_modules/entitlements/tenant-feature-defi
       title: "Edit Feature Definition",
       description: "Edit feature definition configuration, value types, and limits",
     }),
-  pendingComponent: Loading,
+  pendingComponent: ComposerFormPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

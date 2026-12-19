@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-billing/Loading";
+import AnalyticsPending from "@/shell/modules/pending/AnalyticsPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { PlatformStripeDashboardView } from "@modules/entitlements/platform-stripe";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_modules/entitlements/platform-stripe")({
       title: "Platform Stripe",
       description: "View your platform Stripe account details, balances, transactions, and payouts",
     }),
-  pendingComponent: Loading,
+  pendingComponent: AnalyticsPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });

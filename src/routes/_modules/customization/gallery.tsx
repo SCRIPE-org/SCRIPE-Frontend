@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-admin/Loading";
+import SettingsPending from "@/shell/modules/pending/SettingsPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { ThemeGalleryView } from "@modules/customization/branding";
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_modules/customization/gallery")({
       description:
         "Browse, preview, and apply stunning login page themes from the SCRIPE theme marketplace",
     }),
-  pendingComponent: Loading,
+  pendingComponent: SettingsPending,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });
