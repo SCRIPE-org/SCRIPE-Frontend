@@ -41,7 +41,12 @@ describe("First-render translations by shell", () => {
   });
 
   it("preserves selected language and mounted state when the workspace dictionaries arrive", () => {
-    const workspace = [{ en: { probe: "Workspace" }, ar: { probe: "مساحة العمل" } }];
+    const workspace = [
+      {
+        en: { crm: { tabs: { overview: "Overview" } } },
+        ar: { crm: { tabs: { overview: "نظرة عامة" } } },
+      },
+    ];
     let current!: ReturnType<typeof useI18n>;
     function Probe() {
       current = useI18n();
@@ -56,7 +61,7 @@ describe("First-render translations by shell", () => {
     act(() => current.setLanguage("ar"));
     view.rerender(tree(true));
     expect(current.direction).toBe("rtl");
-    expect(current.t("probe")).toBe("مساحة العمل");
+    expect(current.t("crm.tabs.overview")).toBe("نظرة عامة");
     view.rerender(tree(false));
     expect(current.language).toBe("ar");
     expect(current.t("auth.loginButton")).not.toBe("auth.loginButton");
