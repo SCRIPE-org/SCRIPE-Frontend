@@ -648,3 +648,295 @@ export function ShellBootstrapSkeleton({
     </div>
   );
 }
+
+const CHART_BAR_HEIGHTS = ["h-20", "h-32", "h-24", "h-40", "h-28", "h-36", "h-24", "h-32"] as const;
+
+export interface ChartCardSkeletonProps {
+  height?: number;
+  showLegend?: boolean;
+  showHeaderAction?: boolean;
+  variant?: "area" | "donut" | "bar";
+  className?: string;
+}
+
+/** Structural chart card skeleton matching analytics area, bar, and donut cards (`0` fabricated figures). */
+export function ChartCardSkeleton({
+  height = 260,
+  showLegend = true,
+  showHeaderAction = true,
+  variant = "area",
+  className,
+}: ChartCardSkeletonProps) {
+  return (
+    <Card
+      aria-hidden="true"
+      data-testid="chart-card-skeleton"
+      className={cn("border-nx-line bg-nx-surface p-5", className)}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1.5">
+          <Skeleton shape="title" className="h-5 w-44" />
+          <Skeleton shape="text" className="h-3.5 w-60 max-w-full" />
+        </div>
+        {showHeaderAction && <Skeleton shape="control" className="h-8 w-24" />}
+      </div>
+
+      <div
+        style={{ minHeight: height }}
+        className="mt-4 flex flex-col justify-end rounded-nx-md border border-nx-line bg-nx-raised/40 p-4"
+      >
+        {variant === "donut" ? (
+          <div className="flex flex-1 flex-wrap items-center justify-center gap-6">
+            <Skeleton shape="circle" className="h-44 w-44 shrink-0" />
+            <div className="min-w-[140px] space-y-2.5">
+              {Array.from({ length: 3 }, (_, idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  <Skeleton shape="circle" className="h-3 w-3 shrink-0" />
+                  <Skeleton shape="text" className="h-3.5 w-24" />
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-1 items-end justify-between gap-2 border-b border-nx-line pb-2">
+            {CHART_BAR_HEIGHTS.map((barClass, idx) => (
+              <Skeleton
+                key={idx}
+                shape="block"
+                className={cn(
+                  "flex-1 rounded-b-none rounded-t-nx-sm",
+                  variant === "area" && idx % 2 === 0 ? "h-28" : barClass,
+                )}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {showLegend && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          {Array.from({ length: 3 }, (_, idx) => (
+            <Skeleton key={idx} shape="chip" className="h-5 w-20" />
+          ))}
+        </div>
+      )}
+    </Card>
+  );
+}
+
+export interface WidgetListSkeletonProps {
+  rows?: number;
+  showAvatar?: boolean;
+  showMeta?: boolean;
+  showHeader?: boolean;
+  className?: string;
+}
+
+/** Structural list widget skeleton for recent activity, events, and checklist cards. */
+export function WidgetListSkeleton({
+  rows = 5,
+  showAvatar = true,
+  showMeta = true,
+  showHeader = true,
+  className,
+}: WidgetListSkeletonProps) {
+  return (
+    <Card
+      aria-hidden="true"
+      data-testid="widget-list-skeleton"
+      className={cn("border-nx-line bg-nx-surface p-5", className)}
+    >
+      {showHeader && (
+        <div className="mb-4 flex items-center justify-between gap-2 border-b border-nx-line pb-3">
+          <Skeleton shape="title" className="h-5 w-40" />
+          <Skeleton shape="chip" className="h-5 w-16" />
+        </div>
+      )}
+      <div className="space-y-3">
+        {Array.from({ length: Math.max(1, rows) }, (_, idx) => (
+          <div
+            key={idx}
+            className="flex items-center gap-3 rounded-nx-md border border-nx-line bg-nx-raised/40 p-3"
+          >
+            {showAvatar && <Skeleton shape="circle" className="h-9 w-9 shrink-0" />}
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <Skeleton shape="text" className={idx % 2 === 0 ? "w-3/5" : "w-2/3"} />
+              <Skeleton shape="text" className="h-3 w-2/5" />
+            </div>
+            {showMeta && <Skeleton shape="chip" className="ms-auto h-5 w-16 shrink-0" />}
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+export interface DashboardOverviewSkeletonProps {
+  kpiCount?: number;
+  charts?: 1 | 2;
+  showTabs?: boolean;
+  showRecentWidget?: boolean;
+  className?: string;
+}
+
+/** Structural dashboard overview skeleton composing KPI row, chart cards, and recent list widget. */
+export function DashboardOverviewSkeleton({
+  kpiCount = 4,
+  charts = 2,
+  showTabs = false,
+  showRecentWidget = true,
+  className,
+}: DashboardOverviewSkeletonProps) {
+  return (
+    <div
+      aria-hidden="true"
+      data-testid="dashboard-overview-skeleton"
+      className={cn("flex flex-col gap-5", className)}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-1.5">
+          <Skeleton shape="title" className="h-7 w-56" />
+          <Skeleton shape="text" className="h-4 w-72 max-w-full" />
+        </div>
+        <div className="flex items-center gap-2">
+          <Skeleton shape="control" className="h-9 w-24" />
+          <Skeleton shape="control" className="h-9 w-28" />
+        </div>
+      </div>
+
+      {showTabs && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-nx-line pb-2">
+          {Array.from({ length: 4 }, (_, idx) => (
+            <Skeleton key={idx} shape="control" className="h-9 w-24" />
+          ))}
+        </div>
+      )}
+
+      <KpiRowSkeleton count={kpiCount} columns={kpiCount <= 2 ? 2 : kpiCount === 3 ? 3 : 4} />
+
+      <div className={cn("grid grid-cols-1 gap-4", charts === 2 && "lg:grid-cols-2")}>
+        <ChartCardSkeleton variant="area" />
+        {charts === 2 && <ChartCardSkeleton variant="donut" />}
+      </div>
+
+      {showRecentWidget && <WidgetListSkeleton rows={5} showAvatar showMeta />}
+    </div>
+  );
+}
+
+export interface ComposerFormSkeletonProps {
+  showPreviewPane?: boolean;
+  showSteps?: boolean;
+  fields?: number;
+  className?: string;
+}
+
+/** Structural composer/wizard skeleton for email, notification, template, and multi-step setup routes. */
+export function ComposerFormSkeleton({
+  showPreviewPane = true,
+  showSteps = false,
+  fields = 4,
+  className,
+}: ComposerFormSkeletonProps) {
+  return (
+    <div
+      aria-hidden="true"
+      data-testid="composer-form-skeleton"
+      className={cn("flex flex-col gap-5", className)}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-nx-line pb-4">
+        <div className="space-y-1.5">
+          <Skeleton shape="title" className="h-7 w-56" />
+          <Skeleton shape="text" className="h-4 w-72 max-w-full" />
+        </div>
+        <div className="flex items-center gap-2">
+          <Skeleton shape="control" className="h-9 w-24" />
+          <Skeleton shape="control" className="h-9 w-28" />
+        </div>
+      </div>
+
+      {showSteps && (
+        <div className="flex flex-wrap items-center gap-3">
+          {Array.from({ length: 4 }, (_, idx) => (
+            <div key={idx} className="flex items-center gap-2">
+              <Skeleton shape="chip" className="h-7 w-24" />
+              {idx < 3 && <div className="h-px w-6 bg-nx-line" />}
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div
+        className={cn(
+          showPreviewPane
+            ? "grid grid-cols-1 gap-6 xl:grid-cols-12"
+            : "mx-auto w-full max-w-4xl space-y-5",
+        )}
+      >
+        <div className={cn("space-y-5", showPreviewPane && "xl:col-span-7")}>
+          <Card className="space-y-5 border-nx-line bg-nx-surface p-5">
+            <FormSkeleton fields={fields} columns={2} showActions={false} />
+            <Skeleton shape="block" className="h-56 w-full rounded-nx-md" />
+          </Card>
+        </div>
+
+        {showPreviewPane && (
+          <Card className="space-y-4 border-nx-line bg-nx-surface p-5 xl:col-span-5">
+            <Skeleton shape="title" className="h-5 w-40" />
+            <Skeleton shape="block" className="h-24 w-full rounded-nx-md" />
+            <Skeleton shape="block" className="h-28 w-full rounded-nx-md" />
+            <Skeleton shape="block" className="h-20 w-full rounded-nx-md" />
+          </Card>
+        )}
+      </div>
+
+      <div className="flex justify-end gap-2 border-t border-nx-line pt-4">
+        <Skeleton shape="control" className="h-9 w-24" />
+        <Skeleton shape="control" className="h-9 w-28" />
+      </div>
+    </div>
+  );
+}
+
+export interface DetailFormSkeletonProps {
+  fields?: number;
+  columns?: 1 | 2;
+  showTabs?: boolean;
+  className?: string;
+}
+
+/** Structural settings/detail form skeleton with header strip, optional tabs, and bordered form card. */
+export function DetailFormSkeleton({
+  fields = 6,
+  columns = 2,
+  showTabs = false,
+  className,
+}: DetailFormSkeletonProps) {
+  return (
+    <div
+      aria-hidden="true"
+      data-testid="detail-form-skeleton"
+      className={cn("flex flex-col gap-5", className)}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-nx-line pb-4">
+        <div className="space-y-1.5">
+          <Skeleton shape="title" className="h-7 w-52" />
+          <Skeleton shape="text" className="h-4 w-72 max-w-full" />
+        </div>
+        <Skeleton shape="control" className="h-9 w-28" />
+      </div>
+
+      {showTabs && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-nx-line pb-2">
+          {Array.from({ length: 4 }, (_, idx) => (
+            <Skeleton key={idx} shape="control" className="h-8 w-24" />
+          ))}
+        </div>
+      )}
+
+      <Card className="border-nx-line bg-nx-surface p-5">
+        <FormSkeleton fields={fields} columns={columns} />
+      </Card>
+    </div>
+  );
+}
