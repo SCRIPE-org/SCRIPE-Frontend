@@ -23,9 +23,9 @@ import { CrudSummaryPanel, isStatGridItemsArray } from "./crud-summary-panel";
 import { Input } from "@core/ui/input";
 import { crudImportRows } from "../crud-import";
 import { downloadBlobFile } from "@core/common/file-download";
-import { Card } from "@core/ui/card";
+import { CrudOperationalInspector } from "../views/CrudOperationalInspector";
+import { useCrudInspector } from "../hooks/useCrudInspector";
 import { Alert, AlertDescription } from "@core/ui/alert";
-import { DetailSheet, DetailSheetHeader, DetailSheetBody } from "@core/ui/detail-sheet";
 import type { StatGridItem, StatGridProps } from "@core/ui/stat-card";
 import { CrudViewSwitcher } from "./crud-view-switcher";
 import { CrudSavedViewsMenu } from "./crud-saved-views-menu";
@@ -55,7 +55,6 @@ import {
 } from "@core/ui/dialog";
 import { GenericForm, FieldConfig } from "@core/ui/forms/generic-form";
 import { LoadingRegion, QueryUiStateFrame } from "@core/ui/loading-region";
-import { Skeleton } from "@core/ui/skeleton";
 import { FormSkeleton, KanbanSkeleton } from "@core/ui/skeleton-composites";
 import { ErrorMessage } from "@core/ui/error-message";
 import { EmptyState } from "@core/ui/empty-state";
@@ -717,34 +716,19 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       setIsTableFocusMode(false);
     }
   }
-  const [splitSelectedId, setSplitSelectedId] = useState<string | null>(null);
   const [isDataExchangeOpen, setIsDataExchangeOpen] = useState(false);
   const csvInputRef = useRef<HTMLInputElement | null>(null);
-  const isBelowLg = useIsBelowLg();
-  const isOperationalSplit = config?.layoutPreset === "operational-split";
-  const hasControlledRowSelection = config?.selectedRowId !== undefined;
-  const activeSplitRowId = hasControlledRowSelection
-    ? (config?.selectedRowId ?? null)
-    : splitSelectedId;
-  const onRowSelect = config?.onRowSelect;
-
-  const handleOperationalRowClick = useCallback(
-    (item: any) => {
-      const nextId = String(item?.id ?? "");
-      if (!hasControlledRowSelection) {
-        setSplitSelectedId(nextId || null);
-      }
-      onRowSelect?.(item as T);
-    },
-    [hasControlledRowSelection, onRowSelect],
-  );
-
-  const handleClearOperationalSelection = useCallback(() => {
-    if (!hasControlledRowSelection) {
-      setSplitSelectedId(null);
-    }
-    onRowSelect?.(null);
-  }, [hasControlledRowSelection, onRowSelect]);
+  const {
+    splitSelectedId,
+    setSplitSelectedId,
+    isBelowLg,
+    isOperationalSplit,
+    handleOperationalRowClick,
+    handleClearOperationalSelection,
+    explicitSelectedSplitItem,
+    desktopInspectorItem,
+    selectedRowId,
+  } = useCrudInspector<T>(config, viewModel.items);
 
   const resourceName = config?.resource;
   const handleCsvExport = useCallback(() => {
@@ -1560,75 +1544,10 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
             />
           ) : (
             (() => {
-              const currentItems: any[] = viewModel.items || [];
-              const explicitSelectedSplitItem =
-                activeSplitRowId != null
-                  ? (currentItems.find((r) => String(r?.id) === String(activeSplitRowId)) ?? null)
-                  : null;
-              const desktopInspectorItem =
-                explicitSelectedSplitItem ??
-                (config?.autoSelectFirstInSplit !== false ? (currentItems[0] ?? null) : null);
               const tableColumns =
                 isOperationalSplit && !isBelowLg
                   ? columns.filter((col) => !col.hideWhenSplit)
                   : columns;
-
-              const resolveSplitItemTitle = (item: any): string => {
-                if (config?.getItemDisplayName) {
-                  return config.getItemDisplayName(item);
-                }
-                const primaryCol = columns[0];
-                return String(
-                  (primaryCol ? item?.[primaryCol.key] : undefined) ??
-                    item?.name ??
-                    item?.title ??
-                    item?.id ??
-                    title,
-                );
-              };
-
-              const renderOperationalInspectorBody = (item: any, includeHeader = true) => {
-                if (config?.renderSplitDetail) {
-                  return config.renderSplitDetail(item, renderRowActionButtons(item));
-                }
-                return (
-                  <div className="space-y-4">
-                    {includeHeader && (
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-nx-line pb-3">
-                        <h3 className="min-w-0 truncate text-base font-semibold text-nx-ink">
-                          {resolveSplitItemTitle(item)}
-                        </h3>
-                        {renderRowActionButtons(item)}
-                      </div>
-                    )}
-                    <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      {columns.map((col, idx) => {
-                        const detailRaw = item?.[col.key];
-                        return (
-                          <div
-                            key={col.key}
-                            className="rounded-nx-md border border-nx-line bg-nx-raised p-2.5 text-sm"
-                          >
-                            <dt className="text-xs text-nx-ink-3">{col.label}</dt>
-                            <dd
-                              className={cn(
-                                "mt-1 break-words font-medium text-nx-ink",
-                                (col.numeric || typeof detailRaw === "number") && "tabular-nums",
-                                col.align === "end" && "text-end",
-                                col.align === "center" && "text-center",
-                              )}
-                            >
-                              {col.render
-                                ? col.render(detailRaw, item, idx)
-                                : String(detailRaw ?? "—")}
-                            </dd>
-                          </div>
-                        );
-                      })}
-                    </dl>
-                  </div>
-                );
-              };
 
               const hasPriorityTiers = columns.some(
                 (col) => Boolean(col.priority) || Boolean(col.defaultHidden),
@@ -1819,9 +1738,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                 )?.getRowHref;
 
               const resolvedSelectedRowId = isOperationalSplit
-                ? desktopInspectorItem
-                  ? String(desktopInspectorItem.id ?? "")
-                  : null
+                ? selectedRowId
                 : (customTableProps?.selectedRowId ??
                   (activeDetailDrawerItem
                     ? String((activeDetailDrawerItem as any)?.id ?? "")
@@ -1912,73 +1829,24 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                 />
               );
 
-              if (!isOperationalSplit || (currentItems.length === 0 && !viewModel.loading)) {
+              if (!isOperationalSplit || (!viewModel.items?.length && !viewModel.loading)) {
                 return tableElement;
               }
 
               return (
-                <>
-                  <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-                    <div className="min-w-0 lg:col-span-8">{tableElement}</div>
-                    <aside className="hidden min-w-0 lg:sticky lg:top-4 lg:col-span-4 lg:block">
-                      <Card className="flex max-h-[calc(100dvh-8rem)] flex-col overflow-hidden border-nx-line bg-nx-surface">
-                        <div className="custom-scrollbar flex-1 overflow-y-auto p-4">
-                          {desktopInspectorItem ? (
-                            renderOperationalInspectorBody(desktopInspectorItem, true)
-                          ) : viewModel.loading ? (
-                            <div
-                              className="space-y-3"
-                              aria-busy="true"
-                              aria-label={t("common.loading", { defaultValue: "Loading" })}
-                            >
-                              <Skeleton className="h-5 w-2/3" />
-                              <Skeleton className="h-14 w-full rounded-nx-md" />
-                              <Skeleton className="h-14 w-full rounded-nx-md" />
-                            </div>
-                          ) : (
-                            <EmptyState
-                              bare
-                              icon={Inbox}
-                              title={t("crud.split.selectRecord", {
-                                defaultValue: "Select a record to inspect",
-                              })}
-                            />
-                          )}
-                        </div>
-                      </Card>
-                    </aside>
-                  </div>
-
-                  {isBelowLg && explicitSelectedSplitItem && (
-                    <DetailSheet
-                      open={true}
-                      onOpenChange={(open) => {
-                        if (!open) handleClearOperationalSelection();
-                      }}
-                      title={resolveSplitItemTitle(explicitSelectedSplitItem)}
-                      width={config?.splitInspectorWidth ?? "lg"}
-                      side="end"
-                    >
-                      {config?.renderSplitDetail ? (
-                        <DetailSheetBody className="p-5 pt-12 sm:p-6">
-                          {renderOperationalInspectorBody(explicitSelectedSplitItem, true)}
-                        </DetailSheetBody>
-                      ) : (
-                        <>
-                          <DetailSheetHeader className="flex items-center justify-between gap-2">
-                            <h3 className="text-base font-semibold text-nx-ink truncate">
-                              {resolveSplitItemTitle(explicitSelectedSplitItem)}
-                            </h3>
-                            {renderRowActionButtons(explicitSelectedSplitItem)}
-                          </DetailSheetHeader>
-                          <DetailSheetBody className="p-5 sm:p-6">
-                            {renderOperationalInspectorBody(explicitSelectedSplitItem, false)}
-                          </DetailSheetBody>
-                        </>
-                      )}
-                    </DetailSheet>
-                  )}
-                </>
+                <CrudOperationalInspector<T>
+                  config={config}
+                  title={title}
+                  columns={columns}
+                  desktopInspectorItem={desktopInspectorItem}
+                  explicitSelectedSplitItem={explicitSelectedSplitItem}
+                  isBelowLg={isBelowLg}
+                  loading={viewModel.loading}
+                  onClear={handleClearOperationalSelection}
+                  renderRowActionButtons={renderRowActionButtons}
+                >
+                  {tableElement}
+                </CrudOperationalInspector>
               );
             })()
           );
@@ -2613,27 +2481,6 @@ function getCustomFieldsExtensionOrThrow() {
     );
   }
   return api;
-}
-
-function useIsBelowLg(): boolean {
-  const [isBelowLg, setIsBelowLg] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-      return;
-    }
-    const mql = window.matchMedia("(max-width: 1023px)");
-    const sync = () => setIsBelowLg(mql.matches);
-    sync();
-    if (typeof mql.addEventListener === "function") {
-      mql.addEventListener("change", sync);
-      return () => mql.removeEventListener("change", sync);
-    }
-    mql.addListener?.(sync);
-    return () => mql.removeListener?.(sync);
-  }, []);
-
-  return isBelowLg;
 }
 
 function CustomFieldsExtensionTrigger(props: {
