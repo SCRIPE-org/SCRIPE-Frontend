@@ -2,7 +2,7 @@
 // FILE-EXCEPTION: file length
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 
@@ -51,6 +51,26 @@ export function QrApprovalView({
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<"idle" | "approved" | "rejected">("idle");
   const [error, setError] = useState("");
+  const [displayedTime] = useState(() => new Date().toLocaleTimeString());
+  const completeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (completeTimerRef.current !== null) {
+        clearTimeout(completeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const scheduleComplete = useCallback(
+    (delayMs: number) => {
+      if (completeTimerRef.current !== null) {
+        clearTimeout(completeTimerRef.current);
+      }
+      completeTimerRef.current = setTimeout(onComplete, delayMs);
+    },
+    [onComplete],
+  );
 
   const handleApprove = useCallback(async () => {
     setIsLoading(true);
@@ -59,7 +79,7 @@ export function QrApprovalView({
     try {
       await onApprove(sessionId);
       setResult("approved");
-      setTimeout(onComplete, 2000);
+      scheduleComplete(2000);
     } catch (err) {
       setError(
         err instanceof Error
@@ -69,7 +89,7 @@ export function QrApprovalView({
     } finally {
       setIsLoading(false);
     }
-  }, [sessionId, onApprove, onComplete, t]);
+  }, [sessionId, onApprove, scheduleComplete, t]);
 
   const handleReject = useCallback(async () => {
     setIsLoading(true);
@@ -77,15 +97,15 @@ export function QrApprovalView({
     try {
       await onReject(sessionId);
       setResult("rejected");
-      setTimeout(onComplete, 1500);
+      scheduleComplete(1500);
     } catch {
       // Silent — rejection is best-effort
       setResult("rejected");
-      setTimeout(onComplete, 1500);
+      scheduleComplete(1500);
     } finally {
       setIsLoading(false);
     }
-  }, [sessionId, onReject, onComplete]);
+  }, [sessionId, onReject, scheduleComplete]);
 
   // ── Success screen ──
   if (result === "approved") {
@@ -196,6 +216,12 @@ export function QrApprovalView({
           border: "1px solid var(--sx-chip-border, rgba(255,255,255,0.08))",
         }}
       >
+        {!deviceInfo && !location && (
+          <p className="text-xs leading-relaxed" style={{ color: "var(--sx-text-mute)" }}>
+            {t("tenantStatus.unverifiedDeviceNotice") ||
+              "Verify that you just started a sign-in on another device before approving."}
+          </p>
+        )}
         {deviceInfo && (
           <div className="flex items-center gap-3">
             <svg
@@ -246,7 +272,7 @@ export function QrApprovalView({
             <polyline points="12 6 12 12 16 14" />
           </svg>
           <span className="text-sm" style={{ color: "var(--sx-text-mute)" }}>
-            {new Date().toLocaleTimeString()}
+            {displayedTime}
           </span>
         </div>
       </div>
