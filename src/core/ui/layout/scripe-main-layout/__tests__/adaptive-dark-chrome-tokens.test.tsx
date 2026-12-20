@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest";
 
 const ADAPTIVE_CSS = readFileSync(resolve(process.cwd(), "src/shell/adaptive-shell.css"), "utf8");
 const ADAPTIVE_SIDEBAR = readFileSync(
-  resolve(process.cwd(), "src/core/ui/layout/adaptive/AdaptiveSidebar.tsx"),
+  resolve(process.cwd(), "src/core/ui/layout/scripe-main-layout/AdaptiveSidebar.tsx"),
   "utf8",
 );
 const ADAPTIVE_MODULE_CSS = readFileSync(
-  resolve(process.cwd(), "src/core/ui/layout/adaptive/adaptive-shell.module.css"),
+  resolve(process.cwd(), "src/core/ui/layout/scripe-main-layout/scripe-main-layout.module.css"),
   "utf8",
 );
 

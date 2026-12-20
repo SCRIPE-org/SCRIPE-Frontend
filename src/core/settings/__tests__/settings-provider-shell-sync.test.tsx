@@ -92,7 +92,7 @@ describe("SettingsProvider html[data-shell] MutationObserver sync (SCRIPE-816)",
       expect(root.style.getPropertyValue("--bg-override")).toBe("");
     });
 
-    // Simulate cross-tab storage, kill-switch, or route-unmount reset (no SHELL_CHANGE_EVENT)
+    // Simulate external DOM data-shell attribute reset (MutationObserver fallback)
     await act(async () => {
       root.setAttribute("data-shell", "legacy-nexus");
       await Promise.resolve();

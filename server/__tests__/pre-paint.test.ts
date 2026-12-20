@@ -1,7 +1,6 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import vm from "node:vm";
 import { STORAGE_KEYS } from "../../src/core/config/storage-keys";
-import { SHELL_MODE_STORAGE_KEY } from "../../src/core/ui/layout/shared/shell-switch-config";
 import { PRE_PAINT_INIT_SCRIPT } from "../pre-paint";
 
 function runPrePaint(initialStorage: Record<string, string>, ssrShell?: string) {
@@ -65,23 +64,30 @@ describe("PRE_PAINT_INIT_SCRIPT (SCRIPE-816 B1/B5)", () => {
     expect(setItem).not.toHaveBeenCalledWith("theme", expect.anything());
   });
 
-  it("defaults data-shell to legacy-nexus using scr_shell_mode and stamps legacy themes there", () => {
-    const { attrs } = runPrePaint({
-      [STORAGE_KEYS.DASHBOARD_SETTINGS]: JSON.stringify({
-        colorTheme: "blue",
-        colorThemeCustomized: true,
-        lightBackgroundTheme: "warm",
-      }),
-    });
-    expect(attrs.get("data-shell")).toBe("legacy-nexus");
-    expect(attrs.get("data-theme")).toBe("blue");
-    expect(attrs.get("data-light-bg-theme")).toBe("warm");
-    expect(attrs.get("data-secondary-theme")).toBe("lime");
+  it("unconditionally stamps data-shell=adaptive, purges stale scr_shell_mode, and strips legacy cosmetic attrs", () => {
+    const { attrs, store } = runPrePaint(
+      {
+        scr_shell_mode: "legacy-nexus",
+        [STORAGE_KEYS.DASHBOARD_SETTINGS]: JSON.stringify({
+          colorTheme: "blue",
+          colorThemeCustomized: true,
+          lightBackgroundTheme: "warm",
+          darkBackgroundTheme: "midnight",
+          secondaryColorTheme: "purple",
+        }),
+      },
+      "legacy-nexus",
+    );
+    expect(attrs.get("data-shell")).toBe("adaptive");
+    expect(store.has("scr_shell_mode")).toBe(false);
+    expect(attrs.has("data-theme")).toBe(false);
+    expect(attrs.has("data-light-bg-theme")).toBe(false);
+    expect(attrs.has("data-dark-bg-theme")).toBe(false);
+    expect(attrs.has("data-secondary-theme")).toBe(false);
   });
 
-  it("strips legacy cosmetic attrs when scr_shell_mode is adaptive while keeping a11y/font attrs", () => {
+  it("keeps accessibility and font-size attributes under adaptive pre-paint", () => {
     const { attrs, styles } = runPrePaint({
-      [SHELL_MODE_STORAGE_KEY]: "adaptive",
       [STORAGE_KEYS.DASHBOARD_SETTINGS]: JSON.stringify({
         colorTheme: "blue",
         colorThemeCustomized: true,

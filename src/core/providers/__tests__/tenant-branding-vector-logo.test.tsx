@@ -8,7 +8,7 @@ const PROVIDER_SRC = readFileSync(
   "utf8",
 );
 const SWITCHER_SRC = readFileSync(
-  resolve(process.cwd(), "src/core/ui/layout/adaptive/AdaptiveWorkspaceSwitcher.tsx"),
+  resolve(process.cwd(), "src/core/ui/layout/scripe-main-layout/AdaptiveWorkspaceSwitcher.tsx"),
   "utf8",
 );
 const HUB_TOPBAR_SRC = readFileSync(

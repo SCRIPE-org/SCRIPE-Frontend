@@ -129,9 +129,9 @@ vi.mock("@core/hooks/use-resolved-file-url", () => ({
   useResolvedFileUrl: () => null,
 }));
 
-vi.mock("@core/ui/layout/nexus/nexus-layout", () => ({
-  NexusLayout: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="nexus-layout-shell">{children}</div>
+vi.mock("@core/ui/layout/scripe-main-layout", () => ({
+  ScripeMainLayout: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="scripe-main-layout-shell">{children}</div>
   ),
 }));
 
@@ -441,7 +441,7 @@ describe("NavigationProvider single-pass bootstrap, shell/modules/HomePage.tsx &
       </QueryClientProvider>,
     );
 
-    expect(screen.getByTestId("nexus-layout-shell")).toBeInTheDocument();
+    expect(screen.getByTestId("scripe-main-layout-shell")).toBeInTheDocument();
     expect(screen.getByTestId("recovery-child")).toBeInTheDocument();
   });
 

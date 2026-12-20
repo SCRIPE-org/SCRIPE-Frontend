@@ -8,7 +8,7 @@ import { STORAGE_KEYS } from "../src/core/config/storage-keys";
 const serve = middleware({
   isDev: true,
   html: async () =>
-    '<html lang="__SCRIPE_LANG__" dir="__SCRIPE_DIR__" data-shell="__SCRIPE_SHELL__" data-country="__SCRIPE_COUNTRY__"><script nonce="__SCRIPE_NONCE__"></script></html>',
+    '<html lang="__SCRIPE_LANG__" dir="__SCRIPE_DIR__" data-shell="adaptive" data-country="__SCRIPE_COUNTRY__"><script nonce="__SCRIPE_NONCE__"></script></html>',
 });
 const server = createServer((req, res) => {
   serve(req, res, (err) => res.writeHead(err ? 500 : 418).end());
@@ -48,24 +48,19 @@ describe("local first-party HTTP bridge", () => {
     expect(await missing.text()).toContain("<html");
   });
 
-  it("binds Arabic and shell preferences to the same HTML response as the CSP nonce", async () => {
-    vi.stubEnv("SCRIPE_SHELL_KILL_SWITCH", "false");
-    try {
-      const res = await fetch(origin + "/login", {
-        headers: {
-          cookie: STORAGE_KEYS.LANGUAGE + "=ar; scr_shell_mode=adaptive",
-          "cf-ipcountry": "eg",
-        },
-      });
-      const nonce = res.headers.get("content-security-policy")?.match(/'nonce-([^']+)'/)?.[1];
-      expect(nonce).toBeTruthy();
-      expect(res.headers.get("cache-control")).toContain("no-store");
-      const html = await res.text();
-      expect(html).toContain('lang="ar" dir="rtl" data-shell="adaptive" data-country="EG"');
-      expect(html).toContain('nonce="' + nonce + '"');
-    } finally {
-      vi.unstubAllEnvs();
-    }
+  it("binds Arabic and adaptive data-shell to the same HTML response as the CSP nonce", async () => {
+    const res = await fetch(origin + "/login", {
+      headers: {
+        cookie: STORAGE_KEYS.LANGUAGE + "=ar",
+        "cf-ipcountry": "eg",
+      },
+    });
+    const nonce = res.headers.get("content-security-policy")?.match(/'nonce-([^']+)'/)?.[1];
+    expect(nonce).toBeTruthy();
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    const html = await res.text();
+    expect(html).toContain('lang="ar" dir="rtl" data-shell="adaptive" data-country="EG"');
+    expect(html).toContain('nonce="' + nonce + '"');
   });
 
   it.each(["GET", "PUT", "DELETE", "PATCH", "OPTIONS", "HEAD"])(

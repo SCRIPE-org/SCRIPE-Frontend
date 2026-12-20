@@ -5,8 +5,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MenuItem, WorkspaceGroup } from "@core/navigation";
-import { AdaptiveShellLayout } from "../AdaptiveShellLayout";
-import { AdaptiveShellPlaceholder } from "../adaptive-shell-placeholder";
+import { ScripeMainLayout } from "../ScripeMainLayout";
 
 // ── Dynamic per-test mocks for real SCRIPE providers ─────────────────────────
 let mockPathname = "/admin/users";
@@ -352,7 +351,7 @@ function setViewportWidth(width: number) {
   });
 }
 
-describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierarchical Navigation", () => {
+describe("ScripeMainLayout — Single Operational SCRIPE Layout Shell (SCRIPE-823 / SCRIPE-836)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.localStorage.removeItem("scripe_adaptive_nav_mode");
@@ -380,9 +379,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
 
   it("renders all 5 node kinds, omits obsolete Customization, and never nests button inside anchor", () => {
     render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <div data-testid="page-body">Users Content</div>
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     const shell = screen.getByTestId("adaptive-shell-layout");
@@ -423,9 +422,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
 
   it("supports expanded <-> collapsed rail via Alt+B (Arabic keyboard safe) + rail flyout with Escape focus restore", async () => {
     render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <div>Workspace Page</div>
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     const shell = screen.getByTestId("adaptive-shell-layout");
@@ -458,9 +457,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
   it("auto-hydrates contextual single-sidebar drill-down on F5 deep link (/hrms/payroll/runs) with ZERO 2nd sidebar", () => {
     mockPathname = "/hrms/payroll/runs";
     render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <div>Payroll Runs</div>
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     // Single sidebar reused in drill-down mode (ZERO 2nd permanent sidebar)
@@ -488,9 +487,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     mockCanAccessPage = (href) => href !== "/finance";
 
     render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <div>Invoices View</div>
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     // Finance degraded from linked-parent to group disclosure, keeping authorized Invoices leaf accessible!
@@ -503,9 +502,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
 
   it("supports searchable workspace switcher (>=6 workspaces) + explicit tenant scope display", async () => {
     render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <div>Main Page</div>
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     // Explicit tenant/company context visible in topbar
@@ -544,9 +543,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     setViewportWidth(390);
 
     render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <div>Mobile Content</div>
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     const trigger = screen.getByTestId("adaptive-mobile-menu-trigger");
@@ -580,9 +579,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     setViewportWidth(1024);
 
     render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <div>Tablet Content</div>
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     const shell = screen.getByTestId("adaptive-shell-layout");
@@ -602,9 +601,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
 
   it("supports entering and exiting Focus Mode via shell tools and Exit Focus Mode CTA", async () => {
     render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <div>Focus Page</div>
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     const shell = screen.getByTestId("adaptive-shell-layout");
@@ -652,9 +651,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     }
 
     render(
-      <AdaptiveShellPlaceholder>
+      <ScripeMainLayout>
         <StatefulRouteChild />
-      </AdaptiveShellPlaceholder>,
+      </ScripeMainLayout>,
     );
 
     const shell = await screen.findByTestId("adaptive-shell-layout");
@@ -669,17 +668,17 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     expect(screen.getByTestId("route-draft-input")).toHaveValue("unsaved-form-draft");
 
     // Architectural boundary assertions:
-    // 1. Zero imports from `@core/ui/layout/nexus` anywhere in `src/core/ui/layout/adaptive/`
-    const adaptiveDir = path.resolve(process.cwd(), "src/core/ui/layout/adaptive");
-    const adaptiveFiles = fs.readdirSync(adaptiveDir).filter((f) => /\.(ts|tsx)$/.test(f));
-    for (const file of adaptiveFiles) {
-      const src = fs.readFileSync(path.join(adaptiveDir, file), "utf-8");
+    // 1. Zero imports from `@core/ui/layout/nexus` anywhere in `src/core/ui/layout/scripe-main-layout/`
+    const layoutDir = path.resolve(process.cwd(), "src/core/ui/layout/scripe-main-layout");
+    const layoutFiles = fs.readdirSync(layoutDir).filter((f) => /\.(ts|tsx)$/.test(f));
+    for (const file of layoutFiles) {
+      const src = fs.readFileSync(path.join(layoutDir, file), "utf-8");
       expect(src).not.toContain("@core/ui/layout/nexus");
     }
 
     // 2. CSS module uses 100% logical CSS (zero physical left/right margins/padding/radius)
     //    and preserves opaque drawer surface, dark-chrome #c6ff00 focus ring, and RTL letter-spacing guard.
-    const cssSrc = fs.readFileSync(path.join(adaptiveDir, "adaptive-shell.module.css"), "utf-8");
+    const cssSrc = fs.readFileSync(path.join(layoutDir, "scripe-main-layout.module.css"), "utf-8");
     expect(cssSrc).not.toMatch(
       /\b(margin-left|margin-right|padding-left|padding-right|border-top-left-radius)\b/,
     );
@@ -739,9 +738,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     mockWorkspaces = [...makeWorkspaces(2), tenantLocked, planLocked];
 
     render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <div>Workspace Content</div>
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     // 1. TenantContextRequired -> routes to /tenants (since no QueryClient for switcher modal in unit host)
@@ -836,9 +835,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     window.addEventListener("routing-progress-start", startSpy);
 
     const { rerender } = render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <input data-testid="editor-input" aria-label="Editor Input" />
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     const shell = screen.getByTestId("adaptive-shell-layout");
@@ -876,9 +875,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     // 5. Navigating away and returning to /organization/teams expires stale exit override
     mockPathname = "/organization/teams";
     rerender(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <input data-testid="editor-input" aria-label="Editor Input" />
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
     expect(screen.getByTestId("adaptive-drilldown-nav")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("adaptive-drill-back"));
@@ -886,15 +885,15 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
 
     mockPathname = "/admin/users";
     rerender(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <input data-testid="editor-input" aria-label="Editor Input" />
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
     mockPathname = "/organization/teams";
     rerender(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <input data-testid="editor-input" aria-label="Editor Input" />
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
     expect(screen.getByTestId("adaptive-drilldown-nav")).toBeInTheDocument();
 
@@ -921,9 +920,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     mockActiveWorkspace = mockWorkspaces[1] ?? null;
 
     const { rerender } = render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <div>CRM Page</div>
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     // 1. Breadcrumbs respect showBreadcrumbs: false; desktop collapse disabled when collapsibleSidebar: false
@@ -965,9 +964,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     mockShowFooter = false;
     mockShowBreadcrumbs = true;
     rerender(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <div>CRM Page</div>
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
     expect(screen.queryByTestId("adaptive-footer")).not.toBeInTheDocument();
     expect(screen.getByTestId("adaptive-breadcrumbs")).toBeInTheDocument();

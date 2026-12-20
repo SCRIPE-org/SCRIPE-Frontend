@@ -19,7 +19,7 @@ Canonical Nexus design-system UI library (`@core/ui/*`) providing Radix-backed a
 
 - **charts**: [./charts/EGM.md](./charts/EGM.md) - `GenericChart` Chart.js bridge and tooltip primitives alongside Recharts (`@core/ui/chart`).
 - **forms**: [./forms/EGM.md](./forms/EGM.md) - `GenericForm`, `WeeklySchedulePicker`, and `BilingualOptionsEditor`.
-- **layout**: [./layout/EGM.md](./layout/EGM.md) - `NexusLayout`, `DashboardLayout`, `AuthenticatedShellFrame`, and direction-aware rail/topbar controls.
+- **layout**: [./layout/EGM.md](./layout/EGM.md) - `ScripeMainLayout`, `DashboardLayout`, `AuthenticatedShellFrame`, and direction-aware rail/topbar controls.
 - **navigation**: [./navigation/EGM.md](./navigation/EGM.md) - `DynamicNavigation` and `useDynamicNavigation`.
 - **notification**: [./notification/EGM.md](./notification/EGM.md) - `NotificationBell` and `useNotificationViewModel`.
 - **pages**: [./pages/EGM.md](./pages/EGM.md) - `NotAuthorizedView`.
