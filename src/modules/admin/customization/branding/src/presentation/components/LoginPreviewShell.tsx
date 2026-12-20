@@ -1932,7 +1932,7 @@ function LogoBox({
         width={96}
         height={96}
         unoptimized
-        className="h-full w-full object-cover"
+        className="h-full w-full object-contain"
         onError={(e) => {
           e.currentTarget.style.display = "none";
         }}

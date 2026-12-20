@@ -67,11 +67,15 @@ it("updates from PREF_THEME storage events only when personal theme is absent or
 
   themeVal = "light";
   act(() => {
+    result.current.setTheme("light");
+  });
+  expect(result.current.resolvedTheme).toBe("light");
+  act(() => {
     window.dispatchEvent(
       new StorageEvent("storage", { key: STORAGE_KEYS.PREF_THEME, newValue: "dark" }),
     );
   });
-  expect(result.current.resolvedTheme).toBe("dark");
+  expect(result.current.resolvedTheme).toBe("light");
 });
 
 it("keeps sandboxed preview overrides in memory", () => {
