@@ -55,20 +55,17 @@ import {
   sanitizeFilterGroupForFls,
 } from "./dataGridFlsAndExport";
 import styles from "./datagrid.module.css";
+import { DataGridColumnResizer, useColumnSizing } from "./DataGridColumnResizer";
 import { useDataGridPreferences } from "./useDataGridPreferences";
 import { useDataGridSavedViews } from "./useDataGridSavedViews";
 import {
   applyColumnOrder,
   buildRowGroups,
-  clampColumnWidth,
   CUSTOM_ACTIONS_WIDTH_PX,
-  DEFAULT_MAX_COLUMN_WIDTH,
-  DEFAULT_MIN_COLUMN_WIDTH,
   EXPAND_COLUMN_WIDTH_PX,
   formatCellValue,
   isInteractiveEventTarget,
   NARROW_PRIMARY_COL_MAX_MIN_WIDTH_PX,
-  parseCssWidthPx,
   resolveEffectiveColumnVisibility,
   resolvePinnedOffsets,
   resolveSortColumnKey,
@@ -297,7 +294,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   const effectiveSearchInputRef = searchInputRef ?? internalSearchInputRef;
   const scrollElementRef = useRef<HTMLElement | null>(null);
   const headerCellRefs = useRef<Record<string, HTMLTableCellElement | null>>({});
-  const isResizingRef = useRef(false);
   const rowMenuActionPendingRef = useRef(false);
 
   const [showStartShadow, setShowStartShadow] = useState(false);
@@ -406,33 +402,17 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     [density, onDensityChange, setPersistedDensity],
   );
 
-  // Column width resizing state (controlled or persisted/uncontrolled)
-  const effectiveColumnWidths = columnWidths ?? preferences.columnSizing;
-
-  const applyColumnWidth = useCallback(
-    (col: DataGridColumn<TItem>, rawWidth: number) => {
-      const clamped = clampColumnWidth(rawWidth, col.minWidth, col.maxWidth);
-      const nextMap = { ...effectiveColumnWidths, [col.key]: clamped };
-      if (columnWidths === undefined) {
-        setPersistedColumnSizing(nextMap);
-      }
-      onColumnWidthsChange?.(nextMap);
-    },
-    [columnWidths, effectiveColumnWidths, onColumnWidthsChange, setPersistedColumnSizing],
-  );
-
-  const resetSingleColumnWidth = useCallback(
-    (colKey: string) => {
-      if (!(colKey in effectiveColumnWidths)) return;
-      const nextMap = { ...effectiveColumnWidths };
-      delete nextMap[colKey];
-      if (columnWidths === undefined) {
-        setPersistedColumnSizing(nextMap);
-      }
-      onColumnWidthsChange?.(nextMap);
-    },
-    [columnWidths, effectiveColumnWidths, onColumnWidthsChange, setPersistedColumnSizing],
-  );
+  const sizing = useColumnSizing<TItem>({
+    columnWidths,
+    onColumnWidthsChange,
+    persistedWidths: preferences.columnSizing,
+    setPersistedColumnSizing,
+    rtl: direction === "rtl",
+    tableId,
+    resource,
+    enableColumnResizing,
+  });
+  const { effectiveColumnWidths } = sizing;
 
   // Group-by state (controlled or uncontrolled), stripped if FLS-restricted
   const [internalGroupBy, setInternalGroupBy] = useState<string | null>(null);
@@ -906,50 +886,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       }
     },
     [applyColumnDraft, authorizedColumns, onColumnWidthsChange, preferences.columnVisibility],
-  );
-
-  const resizeCleanupRef = useRef<(() => void) | null>(null);
-
-  useEffect(() => {
-    return () => {
-      resizeCleanupRef.current?.();
-    };
-  }, []);
-
-  // Pointer column drag resize handler
-  const startColumnResize = useCallback(
-    (col: DataGridColumn<TItem>, startX: number, thEl: HTMLTableCellElement | null) => {
-      if (isResizingRef.current) return;
-      isResizingRef.current = true;
-      const rectWidth = thEl ? Math.round(thEl.getBoundingClientRect().width) : 0;
-      const startWidth =
-        effectiveColumnWidths[col.key] ??
-        (rectWidth > 0 ? rectWidth : (parseCssWidthPx(col.width) ?? col.minWidth ?? 160));
-
-      const handleMove = (clientX: number) => {
-        const rawDelta = clientX - startX;
-        const signedDelta = direction === "rtl" ? -rawDelta : rawDelta;
-        applyColumnWidth(col, startWidth + signedDelta);
-      };
-
-      const onPointerMove = (ev: PointerEvent) => handleMove(ev.clientX);
-
-      const cleanup = () => {
-        isResizingRef.current = false;
-        window.removeEventListener("pointermove", onPointerMove);
-        window.removeEventListener("pointerup", cleanup);
-        window.removeEventListener("pointercancel", cleanup);
-        if (resizeCleanupRef.current === cleanup) {
-          resizeCleanupRef.current = null;
-        }
-      };
-
-      resizeCleanupRef.current = cleanup;
-      window.addEventListener("pointermove", onPointerMove);
-      window.addEventListener("pointerup", cleanup);
-      window.addEventListener("pointercancel", cleanup);
-    },
-    [applyColumnWidth, direction, effectiveColumnWidths],
   );
 
   // Virtualizer for large pages (opt-in via `enableVirtualization`)
@@ -2090,17 +2026,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                           ...getPinnedCellStyle(pinEntry),
                         };
 
-                        const currentWidthValue =
-                          resizedPx ??
-                          (colCfg ? measuredWidths[colCfg.key] : undefined) ??
-                          parseCssWidthPx(colCfg?.width) ??
-                          effectiveHeadMinWidth ??
-                          colCfg?.minWidth ??
-                          160;
-                        const minW =
-                          effectiveHeadMinWidth ?? colCfg?.minWidth ?? DEFAULT_MIN_COLUMN_WIDTH;
-                        const maxW = Math.max(minW, colCfg?.maxWidth ?? DEFAULT_MAX_COLUMN_WIDTH);
-
                         return (
                           <TableHead
                             key={header.id}
@@ -2142,62 +2067,12 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                             {flexRender(header.column.columnDef.header, header.getContext())}
 
                             {isResizable && colCfg && (
-                              <div
-                                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
-                                role="separator"
-                                aria-orientation="vertical"
-                                aria-label={t("crud.table.resizeColumn", {
-                                  column: colCfg.label,
-                                  defaultValue: `Resize ${colCfg.label}`,
-                                })}
-                                aria-valuenow={currentWidthValue}
-                                aria-valuemin={minW}
-                                aria-valuemax={maxW}
-                                tabIndex={0}
-                                data-testid={`resize-handle-${colCfg.key}`}
-                                onClick={(e) => e.stopPropagation()}
-                                onPointerDown={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  startColumnResize(
-                                    colCfg,
-                                    e.clientX,
-                                    headerCellRefs.current[colCfg.key],
-                                  );
-                                }}
-                                onDoubleClick={(e) => {
-                                  e.stopPropagation();
-                                  resetSingleColumnWidth(colCfg.key);
-                                }}
-                                onKeyDown={(e) => {
-                                  const step = e.shiftKey ? 32 : 16;
-                                  if (e.key === "ArrowRight") {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    const delta = direction === "rtl" ? -step : step;
-                                    applyColumnWidth(colCfg, currentWidthValue + delta);
-                                  } else if (e.key === "ArrowLeft") {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    const delta = direction === "rtl" ? step : -step;
-                                    applyColumnWidth(colCfg, currentWidthValue + delta);
-                                  } else if (e.key === "Home") {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    applyColumnWidth(colCfg, minW);
-                                  } else if (e.key === "End") {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    applyColumnWidth(colCfg, maxW);
-                                  }
-                                }}
-                                className="group/resizer absolute inset-y-1 end-0 z-10 flex w-2 cursor-col-resize touch-none select-none items-center justify-center focus-visible:bg-nx-accent-wash focus-visible:outline-none"
-                              >
-                                <span
-                                  aria-hidden="true"
-                                  className="h-4 w-0.5 rounded-full bg-transparent transition-colors duration-nx-micro group-hover/resizer:bg-nx-accent group-focus-visible/resizer:bg-nx-accent"
-                                />
-                              </div>
+                              <DataGridColumnResizer
+                                column={colCfg}
+                                sizing={sizing}
+                                measuredWidth={measuredWidths[colCfg.key]}
+                                effectiveHeadMinWidth={effectiveHeadMinWidth}
+                              />
                             )}
                           </TableHead>
                         );
