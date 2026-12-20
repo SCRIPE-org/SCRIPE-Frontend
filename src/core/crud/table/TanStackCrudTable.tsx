@@ -1074,6 +1074,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       >
         {shouldRenderToolbar && (
           <DataGridToolbar
+            key={queryScope}
             toolbarTestId={toolbarTestId}
             showSearchBar={showSearchBar}
             searchTerm={searchTerm}

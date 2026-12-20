@@ -556,4 +556,53 @@ describe("TanStackCrudTable", () => {
     fireEvent.click(within(table).getByLabelText("Select row 1"));
     expect(onSelectItem).toHaveBeenCalledWith("1", true);
   });
+
+  it("discards pending confirmation after permission, selection or grid ownership changes", async () => {
+    const before = useAppStore.getState().permissions;
+    const permission = "crm.opportunities.delete" as const;
+    const onClick = vi.fn();
+    function grid(tableId = "contacts", id = "1") {
+      return (
+        <TanStackCrudTable
+          tableId={tableId}
+          data={mockData}
+          columns={mockColumns}
+          selectable
+          selectedIds={[id]}
+          selectionScopeKey="same-query"
+          bulkActions={[
+            {
+              label: "Archive",
+              requiresConfirmation: true,
+              requiredPermission: permission,
+              onClick,
+            },
+          ]}
+        />
+      );
+    }
+    try {
+      useAppStore.setState({ permissions: [permission] });
+      const { rerender } = render(grid());
+      async function open() {
+        fireEvent.click(screen.getByRole("button", { name: "Archive" }));
+        expect(await screen.findByRole("alertdialog")).toBeInTheDocument();
+      }
+      await open();
+      act(() => useAppStore.setState({ permissions: [] }));
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      act(() => useAppStore.setState({ permissions: [permission] }));
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      await open();
+      rerender(grid("contacts", "2"));
+      rerender(grid());
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      await open();
+      rerender(grid("customers"));
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      expect(onClick).not.toHaveBeenCalled();
+    } finally {
+      act(() => useAppStore.setState({ permissions: before }));
+    }
+  });
 });

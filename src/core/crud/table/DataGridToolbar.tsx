@@ -1,54 +1,26 @@
 "use client";
-
 import React, { useMemo, useState } from "react";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { Input } from "@core/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-} from "@core/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@core/ui/sheet";
-import { cn, resolveIntlLocale } from "@core/common/utils";
-import { usePermissions } from "@core/hooks/use-permission";
+import { cn } from "@core/common/utils";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import {
-  ArrowDown,
-  ArrowUp,
   ArrowUpDown,
   Bookmark,
-  Check,
-  ChevronRight,
-  ClipboardCopy,
   Columns3,
-  Download,
   Filter,
-  Layers,
   Maximize2,
   Minimize2,
   MoreHorizontal,
-  Plus,
-  RefreshCw,
-  Rows3,
   Search,
-  Trash2,
   X,
 } from "lucide-react";
 import { DataGridActiveFilterChips } from "./DataGridActiveFilterChips";
 import { DataGridColumnsPanel } from "./DataGridColumnsPanel";
 import { DataGridFilterBuilder } from "./DataGridFilterBuilder";
-import { isPresentationModeMenuAction, isValuelessFilterOperator } from "./dataGridFlsAndExport";
 import styles from "./datagrid.module.css";
 import type {
   DataGridBulkAction,
@@ -61,17 +33,14 @@ import type {
   DataGridFilterGroup,
   DataGridSavedViewSnapshot,
 } from "./types";
-
-type MobileWorkbenchSheet =
-  | "closed"
-  | "options"
-  | "sort"
-  | "columns"
-  | "group"
-  | "density"
-  | "filters"
-  | "savedViews";
-
+import { SavedViewsPanel } from "./toolbar/SavedViewsPanel";
+import { SortOptionsList } from "./toolbar/SortOptionsList";
+import { ToolbarMoreMenu } from "./toolbar/ToolbarMoreMenu";
+import { MobileToolbarSheet } from "./toolbar/MobileToolbarSheet";
+import { useToolbarFilters } from "./toolbar/useToolbarFilters";
+import { useToolbarBulkActions } from "./toolbar/useToolbarBulkActions";
+import { ToolbarBulkBar } from "./toolbar/ToolbarBulkBar";
+import type { MobileWorkbenchSheet } from "./toolbar/MobileToolbarSheet";
 export interface DataGridToolbarProps<TItem = Record<string, unknown>> {
   toolbarTestId?: string;
   showSearchBar: boolean;
@@ -160,182 +129,74 @@ export interface DataGridToolbarProps<TItem = Record<string, unknown>> {
  * zero-shift Bulk Action bar with explicit `"Select all matching (N)"` scope clarity & confirmation
  * routing, and `< md` bottom sheets keeping Row 1 visible above the fold.
  */
-export function DataGridToolbar<TItem>({
-  toolbarTestId = "datagrid-toolbar",
-  showSearchBar,
-  searchTerm,
-  appliedSearchTerm,
-  onSearchChange,
-  onClearSearch,
-  searchInputRef,
-  searchPlaceholder,
-  toolbarFilters,
-  toolbarActiveFilterCount,
-  toolbarAppliedFilters,
-  activeFilterChips,
-  onRemoveFilterChip,
-  onClearAllFilters,
-  filterFields,
-  filterGroup,
-  onApplyFilterGroup,
-  toolbarLeading,
-  toolbarTrailing,
-  orderedColumns,
-  defaultColumns,
-  effectiveVisibility,
-  persistedVisibility,
-  effectivePinning,
-  columnsPanelDraftMode = false,
-  onApplyColumnDraft,
-  sortableColumns,
-  activeSortColumn,
-  activeSortDirection,
-  onSortSelect,
-  showSortButton,
-  groupableColumns,
-  groupBy,
-  onGroupByChange,
-  showColumnToggle,
-  onToggleColumnVisibility,
-  onReorderColumns,
-  onToggleColumnPin,
-  onResetColumns,
-  enableDensityToggle,
-  density,
-  onDensityChange,
-  selectedIds,
-  currentPageRowIds,
-  currentPageRowCount = 0,
-  allPageSelected = false,
-  totalMatchingCount = 0,
-  enableSelectAllMatching = false,
-  selectAllMatching = false,
-  excludedIds = [],
-  selectionScopeKey,
-  onSelectAllMatchingChange,
-  bulkActions,
-  onBulkActionExecute,
-  onClearSelection,
-  enableSavedViews = false,
-  savedViews = [],
-  activeSavedViewId = null,
-  onApplySavedView,
-  onSaveNewView,
-  onDeleteSavedView,
-  enableFocusMode = false,
-  focusMode = false,
-  onFocusModeChange,
-  onExport,
-  onCopyToClipboard,
-  onRefresh,
-  onOpenSavedViews,
-}: DataGridToolbarProps<TItem>) {
-  const { t, language } = useCrudI18n();
-  const intlLocale = resolveIntlLocale(language);
-  const { has } = usePermissions();
-
+export function DataGridToolbar<TItem>(props: DataGridToolbarProps<TItem>) {
+  const {
+    toolbarTestId = "datagrid-toolbar",
+    showSearchBar,
+    searchTerm,
+    onSearchChange,
+    onClearSearch,
+    searchInputRef,
+    searchPlaceholder,
+    toolbarFilters,
+    toolbarAppliedFilters,
+    onRemoveFilterChip,
+    filterFields,
+    filterGroup,
+    onApplyFilterGroup,
+    toolbarLeading,
+    toolbarTrailing,
+    orderedColumns,
+    defaultColumns,
+    effectiveVisibility,
+    persistedVisibility,
+    effectivePinning,
+    columnsPanelDraftMode = false,
+    onApplyColumnDraft,
+    activeSortColumn,
+    showSortButton,
+    groupableColumns,
+    onGroupByChange,
+    showColumnToggle,
+    onToggleColumnVisibility,
+    onReorderColumns,
+    onToggleColumnPin,
+    onResetColumns,
+    enableDensityToggle,
+    density,
+    enableSavedViews = false,
+    savedViews = [],
+    activeSavedViewId = null,
+    onApplySavedView,
+    onSaveNewView,
+    enableFocusMode = false,
+    focusMode = false,
+    onFocusModeChange,
+    onExport,
+    onCopyToClipboard,
+    onRefresh,
+    onOpenSavedViews,
+  } = props;
+  const { t } = useCrudI18n();
   const [isSortOpen, setIsSortOpen] = useState(false);
   const [isColumnsOpen, setIsColumnsOpen] = useState(false);
   const [isFilterBuilderOpen, setIsFilterBuilderOpen] = useState(false);
   const [isSavedViewsOpen, setIsSavedViewsOpen] = useState(false);
   const [newSavedViewName, setNewSavedViewName] = useState("");
   const [mobileSheet, setMobileSheet] = useState<MobileWorkbenchSheet>("closed");
-  const [pendingBulkConfirm, setPendingBulkConfirm] = useState<{
-    action: DataGridBulkAction;
-    target: DataGridBulkSelectionTarget;
-    scopeKey: string;
-  } | null>(null);
-  const [isBulkConfirmBusy, setIsBulkConfirmBusy] = useState(false);
-
-  const effectiveAppliedSearch = appliedSearchTerm ?? searchTerm;
-  const currentBulkConfirmScopeKey = useMemo(
-    () =>
-      JSON.stringify({
-        q: selectionScopeKey ?? effectiveAppliedSearch,
-        fg: filterGroup ?? null,
-        sam: selectAllMatching,
-        sel: selectedIds,
-        ex: excludedIds,
-        total: selectAllMatching
-          ? Math.max(0, totalMatchingCount - excludedIds.length)
-          : selectedIds.length,
-      }),
-    [
-      effectiveAppliedSearch,
-      excludedIds,
-      filterGroup,
-      selectAllMatching,
-      selectedIds,
-      selectionScopeKey,
-      totalMatchingCount,
-    ],
-  );
-
-  const activePendingBulkConfirm =
-    pendingBulkConfirm && pendingBulkConfirm.scopeKey === currentBulkConfirmScopeKey
-      ? pendingBulkConfirm
-      : null;
-
-  const effectiveMatchingSelectedCount = selectAllMatching
-    ? Math.max(0, totalMatchingCount - excludedIds.length)
-    : selectedIds.length;
-  const selectedCount = effectiveMatchingSelectedCount;
-
-  // Enforce PBAC & Binding Amendment A (zero presentation-mode items inside bulk bar)
-  const visibleBulkActions = useMemo(
-    () =>
-      (bulkActions ?? []).filter(
-        (action) =>
-          (!action.requiredPermission || has(action.requiredPermission)) &&
-          !isPresentationModeMenuAction(action as { id?: string; label?: string }),
-      ),
-    [bulkActions, has],
-  );
-  const showBulkBar =
-    (selectedCount > 0 || selectAllMatching) &&
-    (visibleBulkActions.length > 0 || Boolean(onClearSelection) || enableSelectAllMatching);
-
+  const bulk = useToolbarBulkActions(props);
+  const { activePendingBulkConfirm, isBulkConfirmBusy } = bulk;
+  const {
+    combinedChips,
+    hasFilterBuilder,
+    handleClearAllCombinedFilters,
+    hasMobileFilters,
+    activeFilterCount,
+  } = useToolbarFilters(props);
   const hiddenCount = useMemo(
     () => orderedColumns.filter((col) => effectiveVisibility[col.key] === false).length,
     [orderedColumns, effectiveVisibility],
   );
-
-  const hasFilterBuilder = Boolean(filterFields && filterFields.length > 0 && onApplyFilterGroup);
-  const filterRuleChips = useMemo<DataGridFilterChip[]>(() => {
-    if (!hasFilterBuilder || !filterGroup || !filterGroup.rules.length) return [];
-    return filterGroup.rules.map((rule) => {
-      const fieldMeta = filterFields!.find((f) => f.key === rule.fieldKey);
-      const valueless = isValuelessFilterOperator(rule.operator);
-      const optionLabel = fieldMeta?.options?.find((o) => o.value === rule.value)?.label;
-      return {
-        id: `fg-${rule.id}`,
-        fieldKey: rule.fieldKey,
-        fieldLabel: fieldMeta?.label ?? rule.fieldKey,
-        operatorLabel: t(`crud.table.op_${rule.operator}`, { defaultValue: rule.operator }),
-        valueLabel: valueless ? "" : (optionLabel ?? rule.value ?? ""),
-        onRemove: () => {
-          const nextRules = filterGroup.rules.filter((r) => r.id !== rule.id);
-          onApplyFilterGroup?.({ logic: filterGroup.logic, rules: nextRules });
-        },
-      };
-    });
-  }, [filterFields, filterGroup, hasFilterBuilder, onApplyFilterGroup, t]);
-
-  const combinedChips = useMemo(
-    () => [...filterRuleChips, ...(activeFilterChips ?? [])],
-    [filterRuleChips, activeFilterChips],
-  );
-
-  const handleClearAllCombinedFilters = useMemo(() => {
-    const canClearGroup = Boolean(hasFilterBuilder && filterGroup && filterGroup.rules.length > 0);
-    if (!onClearAllFilters && !canClearGroup) return undefined;
-    return () => {
-      if (canClearGroup) {
-        onApplyFilterGroup?.({ logic: "AND", rules: [] });
-      }
-      onClearAllFilters?.();
-    };
-  }, [filterGroup, hasFilterBuilder, onApplyFilterGroup, onClearAllFilters]);
 
   const hasInlineSavedViewsManager = Boolean(
     enableSavedViews && (onSaveNewView || onApplySavedView || savedViews.length > 0),
@@ -354,11 +215,6 @@ export function DataGridToolbar<TItem>({
     Boolean(onCopyToClipboard) ||
     Boolean(onRefresh);
 
-  const hasMobileFilters = Boolean(toolbarFilters || toolbarLeading || hasFilterBuilder);
-  const activeFilterCount =
-    toolbarActiveFilterCount ??
-    (combinedChips.length > 0 ? combinedChips.length : (filterGroup?.rules.length ?? 0));
-
   const densityDisplayLabel =
     density === "compact"
       ? t("crud.table.densityCompact", { defaultValue: "Compact" })
@@ -366,533 +222,33 @@ export function DataGridToolbar<TItem>({
         ? t("crud.table.densityDefault", { defaultValue: "Default" })
         : t("crud.table.densityComfortable", { defaultValue: "Comfortable" });
 
-  const canRunInAllMatching = (action: DataGridBulkAction) =>
-    Boolean(onBulkActionExecute || action.onExecuteTarget);
-
-  const buildBulkSelectionTarget = (): DataGridBulkSelectionTarget => {
-    const hasOffPageIds = currentPageRowIds
-      ? (() => {
-          const pageIdSet = new Set(currentPageRowIds);
-          return selectedIds.some((id) => !pageIdSet.has(id));
-        })()
-      : selectedIds.length > currentPageRowCount && currentPageRowCount > 0;
-    return {
-      mode: selectAllMatching ? "allMatching" : hasOffPageIds ? "explicitIds" : "page",
-      selectedIds,
-      excludedIds,
-      totalMatchingCount: selectAllMatching ? effectiveMatchingSelectedCount : selectedIds.length,
-      searchQuery: effectiveAppliedSearch || undefined,
-      filterGroup,
-    };
-  };
-
-  const runBulkActionNow = async (
-    action: DataGridBulkAction,
-    target: DataGridBulkSelectionTarget,
-  ) => {
-    if (onBulkActionExecute) {
-      await onBulkActionExecute(action, target);
-      return;
-    }
-    if (action.onExecuteTarget) {
-      await action.onExecuteTarget(target);
-      return;
-    }
-    if (target.mode === "allMatching") {
-      return;
-    }
-    await action.onClick(target.selectedIds);
-  };
-
-  const triggerBulkAction = (action: DataGridBulkAction) => {
-    const target = buildBulkSelectionTarget();
-    if (target.mode === "allMatching" && !canRunInAllMatching(action)) {
-      return;
-    }
-    const needsConfirm =
-      Boolean(action.requiresConfirmation || action.confirmTitle || action.confirmDescription) &&
-      !action.confirmationHandledByHost;
-
-    if (needsConfirm) {
-      setPendingBulkConfirm({ action, target, scopeKey: currentBulkConfirmScopeKey });
-      return;
-    }
-    void runBulkActionNow(action, target);
-  };
-
   const renderSavedViewsPanel = (closeOnSelect: () => void) => (
-    <div data-testid="datagrid-saved-views-panel" className="flex flex-col gap-2.5">
-      {onSaveNewView && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const trimmed = newSavedViewName.trim();
-            if (!trimmed) return;
-            onSaveNewView(trimmed);
-            setNewSavedViewName("");
-          }}
-          className="flex items-center gap-1.5"
-        >
-          <Input
-            data-testid="datagrid-save-view-input"
-            value={newSavedViewName}
-            onChange={(e) => setNewSavedViewName(e.target.value)}
-            placeholder={t("crud.table.saveViewPlaceholder", { defaultValue: "View name..." })}
-            aria-label={t("crud.table.saveViewPlaceholder", { defaultValue: "View name..." })}
-            className="h-8 flex-1 text-xs"
-          />
-          <Button
-            type="submit"
-            size="sm"
-            data-testid="datagrid-save-view-submit"
-            disabled={!newSavedViewName.trim()}
-            className={cn("h-8 gap-1 px-2.5 text-xs", styles.touchRowTarget)}
-          >
-            <Plus className="size-3.5" aria-hidden="true" />
-            <span>{t("crud.table.saveViewButton", { defaultValue: "Save" })}</span>
-          </Button>
-        </form>
-      )}
-
-      <div className="custom-scrollbar max-h-[220px] space-y-1 overflow-y-auto">
-        {savedViews.length === 0 ? (
-          <p className="py-3 text-center text-xs text-nx-ink-3">
-            {t("crud.table.noSavedViewsYet", { defaultValue: "No saved views yet." })}
-          </p>
-        ) : (
-          savedViews.map((view) => {
-            const isActive = activeSavedViewId === view.id;
-            return (
-              <div
-                key={view.id}
-                data-testid={`datagrid-saved-view-item-${view.id}`}
-                className={cn(
-                  "flex items-center justify-between gap-1 rounded-nx-sm px-1.5 py-1",
-                  isActive ? "bg-nx-accent-wash text-nx-accent" : "hover:bg-nx-hover",
-                )}
-              >
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    onApplySavedView?.(view);
-                    closeOnSelect();
-                  }}
-                  className={cn(
-                    "h-7 flex-1 justify-start gap-2 px-1.5 text-xs font-medium",
-                    styles.touchRowTarget,
-                    isActive ? "text-nx-accent" : "text-nx-ink",
-                  )}
-                >
-                  <Bookmark className="size-3.5 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{view.name}</span>
-                  {isActive && <Check className="ms-auto size-3.5 shrink-0" aria-hidden="true" />}
-                </Button>
-                {onDeleteSavedView && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    data-testid={`datagrid-delete-saved-view-${view.id}`}
-                    onClick={() => onDeleteSavedView(view.id)}
-                    aria-label={t("crud.table.deleteSavedView", {
-                      name: view.name,
-                      defaultValue: `Delete view ${view.name}`,
-                    })}
-                    className={cn(
-                      "h-6 w-6 shrink-0 p-0 text-nx-ink-3 hover:text-nx-danger",
-                      styles.touchTarget,
-                    )}
-                  >
-                    <Trash2 className="size-3.5" aria-hidden="true" />
-                  </Button>
-                )}
-              </div>
-            );
-          })
-        )}
-      </div>
-    </div>
+    <SavedViewsPanel
+      {...props}
+      closeOnSelect={closeOnSelect}
+      newSavedViewName={newSavedViewName}
+      setNewSavedViewName={setNewSavedViewName}
+    />
   );
-
   const renderSortOptionsList = (closeAfterSelect: () => void) => (
-    <div className="space-y-1">
-      {sortableColumns.map((col) => {
-        const isColActive = Boolean(
-          activeSortColumn && activeSortColumn.toLowerCase() === col.key.toLowerCase(),
-        );
-        const currentDir: "asc" | "desc" = isColActive ? (activeSortDirection ?? "asc") : "asc";
-        const nextToggleDir: "asc" | "desc" = isColActive && currentDir === "asc" ? "desc" : "asc";
-
-        return (
-          <div
-            key={col.key}
-            data-active={isColActive ? "true" : undefined}
-            className={cn(
-              "flex items-center gap-1 rounded-nx-sm px-1.5 py-1 transition-colors duration-nx-micro",
-              isColActive ? "bg-nx-accent-wash text-nx-accent" : "hover:bg-nx-hover text-nx-ink",
-            )}
-          >
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                onSortSelect?.(col.key, nextToggleDir);
-                closeAfterSelect();
-              }}
-              className={cn(
-                "h-7 flex-1 justify-start gap-2 px-1.5 text-xs font-medium",
-                styles.touchRowTarget,
-                isColActive
-                  ? "text-nx-accent hover:bg-transparent hover:text-nx-accent"
-                  : "text-nx-ink hover:bg-transparent",
-              )}
-            >
-              <ArrowUpDown
-                className={cn("size-3.5 shrink-0", isColActive && "text-nx-accent")}
-                aria-hidden="true"
-              />
-              <span className="truncate">{col.label}</span>
-              {isColActive && (
-                <Check className="ms-auto size-3.5 shrink-0 text-nx-accent" aria-hidden="true" />
-              )}
-            </Button>
-
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={`${col.label} (${t("crud.table.sortAsc", { defaultValue: "Ascending" })})`}
-              aria-pressed={isColActive && currentDir === "asc"}
-              onClick={() => {
-                onSortSelect?.(col.key, "asc");
-                closeAfterSelect();
-              }}
-              className={cn(
-                "h-6 w-6 p-0",
-                isColActive && currentDir === "asc"
-                  ? "bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill"
-                  : "text-nx-ink-3 hover:text-nx-ink",
-              )}
-            >
-              <ArrowUp className="size-3" aria-hidden="true" />
-            </Button>
-
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={`${col.label} (${t("crud.table.sortDesc", { defaultValue: "Descending" })})`}
-              aria-pressed={isColActive && currentDir === "desc"}
-              onClick={() => {
-                onSortSelect?.(col.key, "desc");
-                closeAfterSelect();
-              }}
-              className={cn(
-                "h-6 w-6 p-0",
-                isColActive && currentDir === "desc"
-                  ? "bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill"
-                  : "text-nx-ink-3 hover:text-nx-ink",
-              )}
-            >
-              <ArrowDown className="size-3" aria-hidden="true" />
-            </Button>
-          </div>
-        );
-      })}
-    </div>
+    <SortOptionsList {...props} closeAfterSelect={closeAfterSelect} />
   );
-
-  const renderMoreDropdown = () => (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          aria-label={t("crud.table.viewOptions", { defaultValue: "View options" })}
-          data-testid="datagrid-more-trigger"
-          className={cn(
-            "h-8 w-8 shrink-0 border-nx-line p-0 text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink",
-            styles.touchTarget,
-          )}
-        >
-          <MoreHorizontal className="size-4" aria-hidden="true" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="text-xs font-semibold text-nx-ink-2">
-          {t("crud.table.viewOptions", { defaultValue: "View options" })}
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-
-        {showSortButton && (
-          <DropdownMenuItem
-            onClick={() => {
-              setIsSortOpen(true);
-            }}
-            className="text-xs"
-          >
-            <ArrowUpDown className="size-3.5 text-nx-ink-3" aria-hidden="true" />
-            <span>{t("crud.table.sortBy", { defaultValue: "Sort by" })}</span>
-          </DropdownMenuItem>
-        )}
-
-        {showGroupMenu && (
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger className="text-xs">
-              <Layers className="size-3.5 text-nx-ink-3" aria-hidden="true" />
-              <span>{t("crud.table.groupBy", { defaultValue: "Group by" })}</span>
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent className="w-48">
-              <DropdownMenuRadioGroup
-                value={groupBy ?? "__none__"}
-                onValueChange={(val) => onGroupByChange?.(val === "__none__" ? null : val)}
-              >
-                <DropdownMenuRadioItem value="__none__" className="text-xs">
-                  {t("crud.table.noGroup", { defaultValue: "None" })}
-                </DropdownMenuRadioItem>
-                {groupableColumns.map((col) => (
-                  <DropdownMenuRadioItem key={col.key} value={col.key} className="text-xs">
-                    {col.label}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-        )}
-
-        {(onOpenSavedViews || hasInlineSavedViewsManager) && (
-          <DropdownMenuItem
-            onClick={() => {
-              if (hasInlineSavedViewsManager) {
-                setIsSavedViewsOpen(true);
-              } else {
-                onOpenSavedViews?.();
-              }
-            }}
-            className="text-xs"
-          >
-            <Bookmark className="size-3.5 text-nx-ink-3" aria-hidden="true" />
-            <span>{t("crud.savedViews.title", { defaultValue: "Saved views" })}</span>
-          </DropdownMenuItem>
-        )}
-
-        {showColumnToggle && (
-          <DropdownMenuItem
-            onClick={() => {
-              setIsColumnsOpen(true);
-            }}
-            className="text-xs"
-          >
-            <Columns3 className="size-3.5 text-nx-ink-3" aria-hidden="true" />
-            <span>{t("crud.table.manageColumns", { defaultValue: "Manage columns" })}</span>
-          </DropdownMenuItem>
-        )}
-
-        {showDensityOption && (
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger className="text-xs">
-              <Rows3 className="size-3.5 text-nx-ink-3" aria-hidden="true" />
-              <span>{t("crud.table.tableDensity", { defaultValue: "Table density" })}</span>
-              <span className="ms-auto pe-1 text-[11px] text-nx-ink-3">{densityDisplayLabel}</span>
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent className="w-44">
-              <DropdownMenuRadioGroup
-                value={density}
-                onValueChange={(value) => onDensityChange(value as DataGridDensity)}
-              >
-                <DropdownMenuRadioItem value="compact" className="text-xs">
-                  {t("crud.table.densityCompact", { defaultValue: "Compact" })}
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="default" className="text-xs">
-                  {t("crud.table.densityDefault", { defaultValue: "Default" })}
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="comfortable" className="text-xs">
-                  {t("crud.table.densityComfortable", { defaultValue: "Comfortable" })}
-                </DropdownMenuRadioItem>
-              </DropdownMenuRadioGroup>
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-        )}
-
-        {enableFocusMode && (
-          <DropdownMenuItem onClick={() => onFocusModeChange?.(!focusMode)} className="text-xs">
-            {focusMode ? (
-              <Minimize2 className="size-3.5 text-nx-accent" aria-hidden="true" />
-            ) : (
-              <Maximize2 className="size-3.5 text-nx-ink-3" aria-hidden="true" />
-            )}
-            <span>
-              {focusMode
-                ? t("crud.table.exitFocusMode", { defaultValue: "Exit focus" })
-                : t("crud.table.focusTable", { defaultValue: "Focus table" })}
-            </span>
-          </DropdownMenuItem>
-        )}
-
-        {(onExport || onCopyToClipboard || onRefresh) && <DropdownMenuSeparator />}
-
-        {onExport && (
-          <DropdownMenuItem onClick={onExport} className="text-xs">
-            <Download className="size-3.5 text-nx-ink-3" aria-hidden="true" />
-            <span>{t("crud.table.exportResults", { defaultValue: "Export results" })}</span>
-          </DropdownMenuItem>
-        )}
-
-        {onCopyToClipboard && (
-          <DropdownMenuItem onClick={onCopyToClipboard} className="text-xs">
-            <ClipboardCopy className="size-3.5 text-nx-ink-3" aria-hidden="true" />
-            <span>{t("crud.table.copyToClipboard", { defaultValue: "Copy to clipboard" })}</span>
-          </DropdownMenuItem>
-        )}
-
-        {onRefresh && (
-          <DropdownMenuItem onClick={onRefresh} className="text-xs">
-            <RefreshCw className="size-3.5 text-nx-ink-3" aria-hidden="true" />
-            <span>{t("common.refresh", { defaultValue: "Refresh" })}</span>
-          </DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-
-  const hasScopedBulkAction =
-    visibleBulkActions.length === 0 || visibleBulkActions.some(canRunInAllMatching);
-  const canOfferSelectAllMatching =
-    enableSelectAllMatching &&
-    Boolean(onSelectAllMatchingChange) &&
-    hasScopedBulkAction &&
-    totalMatchingCount > currentPageRowCount &&
-    currentPageRowCount > 0 &&
-    (allPageSelected || selectAllMatching);
-
+  const moreMenu = showMoreMenu ? (
+    <ToolbarMoreMenu
+      {...props}
+      setIsSortOpen={setIsSortOpen}
+      setIsColumnsOpen={setIsColumnsOpen}
+      setIsSavedViewsOpen={setIsSavedViewsOpen}
+      hasInlineSavedViewsManager={hasInlineSavedViewsManager}
+      showGroupMenu={showGroupMenu}
+      showDensityOption={showDensityOption}
+      densityDisplayLabel={densityDisplayLabel}
+    />
+  ) : null;
   return (
     <div data-testid={toolbarTestId} className="border-b border-nx-line bg-nx-surface px-3 py-2">
-      {showBulkBar ? (
-        <div
-          data-testid="datagrid-bulk-bar"
-          className="flex min-h-8 flex-wrap items-center justify-between gap-2"
-        >
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-nx-sm bg-nx-accent-fill text-nx-on-fill"
-            >
-              <Check className="h-3 w-3" strokeWidth={3} />
-            </span>
-            <span className="text-xs font-semibold text-nx-ink tabular-nums">
-              {t("crud.table.selectedCount", {
-                count: selectedCount.toLocaleString(intlLocale),
-                defaultValue: `${selectedCount.toLocaleString(intlLocale)} selected`,
-              })}
-            </span>
-
-            {canOfferSelectAllMatching &&
-              (selectAllMatching ? (
-                <span
-                  data-testid="datagrid-all-matching-active"
-                  className="rounded-full border border-nx-accent bg-nx-accent-wash px-2.5 py-0.5 text-xs font-semibold text-nx-accent tabular-nums"
-                >
-                  {t("crud.table.allMatchingSelectedNotice", {
-                    count: effectiveMatchingSelectedCount,
-                    defaultValue: `All ${effectiveMatchingSelectedCount} matching records selected.`,
-                  })}
-                </span>
-              ) : (
-                <div className="flex flex-wrap items-center gap-1.5 text-xs text-nx-ink-2">
-                  <span className="tabular-nums">
-                    {t("crud.table.allPageSelectedNotice", {
-                      count: currentPageRowCount,
-                      defaultValue: `All ${currentPageRowCount} on this page selected.`,
-                    })}
-                  </span>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    data-testid="datagrid-select-all-matching"
-                    onClick={() => onSelectAllMatchingChange?.(true)}
-                    className={cn(
-                      "h-7 px-2.5 text-xs font-semibold text-nx-accent tabular-nums",
-                      styles.touchRowTarget,
-                    )}
-                  >
-                    <bdi dir="ltr">
-                      {t("crud.table.selectAllMatching", {
-                        count: totalMatchingCount,
-                        defaultValue: `Select all ${totalMatchingCount} matching`,
-                      })}
-                    </bdi>
-                  </Button>
-                </div>
-              ))}
-          </div>
-
-          <div className="ms-auto flex flex-wrap items-center gap-1.5">
-            {visibleBulkActions.map((action, idx) => {
-              const meetsMin = !action.minItems || selectedCount >= action.minItems;
-              const meetsMax = !action.maxItems || selectedCount <= action.maxItems;
-              const supportsCurrentScope = !selectAllMatching || canRunInAllMatching(action);
-              const isAllowed = meetsMin && meetsMax && supportsCurrentScope;
-              return (
-                <Button
-                  key={idx}
-                  type="button"
-                  variant={action.variant ?? "outline"}
-                  size="sm"
-                  disabled={!isAllowed}
-                  onClick={() => triggerBulkAction(action)}
-                  className={cn(
-                    "h-8 gap-1.5 px-2.5 text-xs",
-                    styles.touchRowTarget,
-                    action.className,
-                  )}
-                >
-                  {action.icon && <span aria-hidden="true">{action.icon}</span>}
-                  <span>{action.label.replace("{count}", String(selectedCount))}</span>
-                </Button>
-              );
-            })}
-
-            {enableFocusMode && focusMode && (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                aria-pressed={true}
-                data-testid="datagrid-exit-focus"
-                onClick={() => onFocusModeChange?.(false)}
-                className={cn("h-8 gap-1.5 px-2.5 text-xs font-semibold", styles.touchRowTarget)}
-              >
-                <Minimize2 className="size-3.5" aria-hidden="true" />
-                <span>{t("crud.table.exitFocusMode", { defaultValue: "Exit focus" })}</span>
-              </Button>
-            )}
-
-            {showMoreMenu && <div className="hidden md:block">{renderMoreDropdown()}</div>}
-
-            {onClearSelection && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => {
-                  if (selectAllMatching) {
-                    onSelectAllMatchingChange?.(false);
-                  }
-                  onClearSelection();
-                }}
-                aria-label={t("common.clearSelection", { defaultValue: "Clear Selection" })}
-                className={cn("h-8 w-8 p-0 text-nx-ink-2 hover:text-nx-ink", styles.touchTarget)}
-              >
-                <X className="size-4" aria-hidden="true" />
-              </Button>
-            )}
-          </div>
-        </div>
+      {bulk.showBulkBar ? (
+        <ToolbarBulkBar {...props} bulk={bulk} moreMenu={moreMenu} />
       ) : (
         <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
           {(showSearchBar || toolbarFilters || toolbarLeading || hasFilterBuilder) && (
@@ -1205,12 +561,11 @@ export function DataGridToolbar<TItem>({
                 </div>
               )}
 
-              {showMoreMenu && renderMoreDropdown()}
+              {moreMenu}
             </div>
           </div>
         </div>
       )}
-
       {/* Active filter chips stay visible ALWAYS — including in Focus Table mode & Bulk Selection mode (`DG-UX-08`) */}
       {(combinedChips.length > 0 || Boolean(toolbarAppliedFilters)) && (
         <DataGridActiveFilterChips
@@ -1220,14 +575,11 @@ export function DataGridToolbar<TItem>({
           extraContent={toolbarAppliedFilters}
         />
       )}
-
       {/* Standalone Bulk Action Confirmation Dialog (`D6-04` fix) */}
       <ConfirmationDialog
         open={activePendingBulkConfirm !== null}
         onOpenChange={(open) => {
-          if (!open && !isBulkConfirmBusy) {
-            setPendingBulkConfirm(null);
-          }
+          if (!open) bulk.dismiss();
         }}
         title={
           activePendingBulkConfirm?.action.confirmTitle ||
@@ -1250,406 +602,20 @@ export function DataGridToolbar<TItem>({
         }
         isLoading={isBulkConfirmBusy}
         preventAutoClose
-        onConfirm={async () => {
-          if (!activePendingBulkConfirm) {
-            setPendingBulkConfirm(null);
-            return;
-          }
-          setIsBulkConfirmBusy(true);
-          try {
-            await runBulkActionNow(
-              activePendingBulkConfirm.action,
-              activePendingBulkConfirm.target,
-            );
-            setPendingBulkConfirm(null);
-          } finally {
-            setIsBulkConfirmBusy(false);
-          }
-        }}
+        onConfirm={bulk.confirm}
       />
-
-      {/* Mobile Bottom Sheet Portal */}
-      <Sheet
-        open={mobileSheet !== "closed"}
-        onOpenChange={(open) => {
-          if (!open) setMobileSheet("closed");
-        }}
-      >
-        <SheetContent side="bottom" className="p-4">
-          {mobileSheet === "options" && (
-            <>
-              <SheetHeader className="pb-2">
-                <SheetTitle className="text-base">
-                  {t("crud.table.viewOptions", { defaultValue: "View options" })}
-                </SheetTitle>
-                <SheetDescription className="sr-only">
-                  {t("crud.table.viewOptions", { defaultValue: "View options" })}
-                </SheetDescription>
-              </SheetHeader>
-              <div className="space-y-1">
-                {showSortButton && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => setMobileSheet("sort")}
-                    className="h-11 w-full justify-start gap-3 px-2 text-sm text-nx-ink"
-                  >
-                    <ArrowUpDown className="size-4 text-nx-ink-3" aria-hidden="true" />
-                    <span className="flex-1 text-start">
-                      {t("crud.table.sortBy", { defaultValue: "Sort by" })}
-                    </span>
-                    <ChevronRight
-                      className="size-4 text-nx-ink-3 rtl:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </Button>
-                )}
-
-                {showGroupMenu && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => setMobileSheet("group")}
-                    className="h-11 w-full justify-start gap-3 px-2 text-sm text-nx-ink"
-                  >
-                    <Layers className="size-4 text-nx-ink-3" aria-hidden="true" />
-                    <span className="flex-1 text-start">
-                      {t("crud.table.groupBy", { defaultValue: "Group by" })}
-                    </span>
-                    <ChevronRight
-                      className="size-4 text-nx-ink-3 rtl:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </Button>
-                )}
-
-                {(onOpenSavedViews || hasInlineSavedViewsManager) && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => {
-                      if (hasInlineSavedViewsManager) {
-                        setMobileSheet("savedViews");
-                      } else {
-                        setMobileSheet("closed");
-                        onOpenSavedViews?.();
-                      }
-                    }}
-                    className="h-11 w-full justify-start gap-3 px-2 text-sm text-nx-ink"
-                  >
-                    <Bookmark className="size-4 text-nx-ink-3" aria-hidden="true" />
-                    <span className="flex-1 text-start">
-                      {t("crud.savedViews.title", { defaultValue: "Saved views" })}
-                    </span>
-                    <ChevronRight
-                      className="size-4 text-nx-ink-3 rtl:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </Button>
-                )}
-
-                {showColumnToggle && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => setMobileSheet("columns")}
-                    className="h-11 w-full justify-start gap-3 px-2 text-sm text-nx-ink"
-                  >
-                    <Columns3 className="size-4 text-nx-ink-3" aria-hidden="true" />
-                    <span className="flex-1 text-start">
-                      {t("crud.table.manageColumns", { defaultValue: "Manage columns" })}
-                    </span>
-                    <ChevronRight
-                      className="size-4 text-nx-ink-3 rtl:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </Button>
-                )}
-
-                {showDensityOption && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => setMobileSheet("density")}
-                    className="h-11 w-full justify-start gap-3 px-2 text-sm text-nx-ink"
-                  >
-                    <Rows3 className="size-4 text-nx-ink-3" aria-hidden="true" />
-                    <span className="flex-1 text-start">
-                      {t("crud.table.tableDensity", { defaultValue: "Table density" })}
-                    </span>
-                    <span className="text-xs text-nx-ink-3">{densityDisplayLabel}</span>
-                    <ChevronRight
-                      className="size-4 text-nx-ink-3 rtl:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </Button>
-                )}
-
-                {enableFocusMode && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => {
-                      setMobileSheet("closed");
-                      onFocusModeChange?.(!focusMode);
-                    }}
-                    className="h-11 w-full justify-start gap-3 px-2 text-sm text-nx-ink"
-                  >
-                    {focusMode ? (
-                      <Minimize2 className="size-4 text-nx-accent" aria-hidden="true" />
-                    ) : (
-                      <Maximize2 className="size-4 text-nx-ink-3" aria-hidden="true" />
-                    )}
-                    <span className="flex-1 text-start">
-                      {focusMode
-                        ? t("crud.table.exitFocusMode", { defaultValue: "Exit focus" })
-                        : t("crud.table.focusTable", { defaultValue: "Focus table" })}
-                    </span>
-                  </Button>
-                )}
-
-                {(onExport || onCopyToClipboard || onRefresh) && (
-                  <div className="my-2 border-t border-nx-line pt-2">
-                    {onExport && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={() => {
-                          setMobileSheet("closed");
-                          onExport();
-                        }}
-                        className="h-11 w-full justify-start gap-3 px-2 text-sm text-nx-ink"
-                      >
-                        <Download className="size-4 text-nx-ink-3" aria-hidden="true" />
-                        <span className="flex-1 text-start">
-                          {t("crud.table.exportResults", { defaultValue: "Export results" })}
-                        </span>
-                        <ChevronRight
-                          className="size-4 text-nx-ink-3 rtl:rotate-180"
-                          aria-hidden="true"
-                        />
-                      </Button>
-                    )}
-
-                    {onCopyToClipboard && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={() => {
-                          setMobileSheet("closed");
-                          onCopyToClipboard();
-                        }}
-                        className="h-11 w-full justify-start gap-3 px-2 text-sm text-nx-ink"
-                      >
-                        <ClipboardCopy className="size-4 text-nx-ink-3" aria-hidden="true" />
-                        <span className="flex-1 text-start">
-                          {t("crud.table.copyToClipboard", { defaultValue: "Copy to clipboard" })}
-                        </span>
-                      </Button>
-                    )}
-
-                    {onRefresh && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={() => {
-                          setMobileSheet("closed");
-                          onRefresh();
-                        }}
-                        className="h-11 w-full justify-start gap-3 px-2 text-sm text-nx-ink"
-                      >
-                        <RefreshCw className="size-4 text-nx-ink-3" aria-hidden="true" />
-                        <span className="flex-1 text-start">
-                          {t("common.refresh", { defaultValue: "Refresh" })}
-                        </span>
-                      </Button>
-                    )}
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-
-          {mobileSheet === "sort" && (
-            <>
-              <SheetHeader className="pb-2">
-                <SheetTitle className="text-base">
-                  {t("crud.table.sortRecords", { defaultValue: "Sort records" })}
-                </SheetTitle>
-                <SheetDescription className="sr-only">
-                  {t("crud.table.sortBy", { defaultValue: "Sort by" })}
-                </SheetDescription>
-              </SheetHeader>
-              {renderSortOptionsList(() => setMobileSheet("closed"))}
-            </>
-          )}
-
-          {mobileSheet === "columns" && (
-            <>
-              <SheetHeader className="pb-2">
-                <SheetTitle className="text-base">
-                  {t("crud.table.columns", { defaultValue: "Columns" })}
-                </SheetTitle>
-                <SheetDescription className="sr-only">
-                  {t("crud.table.manageColumns", { defaultValue: "Manage columns" })}
-                </SheetDescription>
-              </SheetHeader>
-              <DataGridColumnsPanel
-                columns={orderedColumns}
-                defaultColumns={defaultColumns}
-                effectiveVisibility={effectiveVisibility}
-                persistedVisibility={persistedVisibility}
-                effectivePinning={effectivePinning}
-                onToggleColumnVisibility={onToggleColumnVisibility}
-                onReorderColumns={onReorderColumns}
-                onToggleColumnPin={onToggleColumnPin}
-                onResetColumns={onResetColumns}
-                draftMode={columnsPanelDraftMode}
-                onApplyDraft={onApplyColumnDraft}
-                onClose={() => setMobileSheet("closed")}
-                showHeader={false}
-              />
-            </>
-          )}
-
-          {mobileSheet === "savedViews" && (
-            <>
-              <SheetHeader className="pb-2">
-                <SheetTitle className="text-base">
-                  {t("crud.savedViews.title", { defaultValue: "Saved views" })}
-                </SheetTitle>
-                <SheetDescription className="sr-only">
-                  {t("crud.savedViews.title", { defaultValue: "Saved views" })}
-                </SheetDescription>
-              </SheetHeader>
-              {renderSavedViewsPanel(() => setMobileSheet("closed"))}
-            </>
-          )}
-
-          {mobileSheet === "group" && (
-            <>
-              <SheetHeader className="pb-2">
-                <SheetTitle className="text-base">
-                  {t("crud.table.groupBy", { defaultValue: "Group by" })}
-                </SheetTitle>
-                <SheetDescription className="sr-only">
-                  {t("crud.table.groupBy", { defaultValue: "Group by" })}
-                </SheetDescription>
-              </SheetHeader>
-              <div className="space-y-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => {
-                    onGroupByChange?.(null);
-                    setMobileSheet("closed");
-                  }}
-                  className={cn(
-                    "h-11 w-full justify-start px-2 text-sm",
-                    !groupBy && "bg-nx-accent-wash text-nx-accent",
-                  )}
-                >
-                  <span>{t("crud.table.noGroup", { defaultValue: "None" })}</span>
-                  {!groupBy && <Check className="ms-auto size-4" aria-hidden="true" />}
-                </Button>
-                {groupableColumns.map((col) => {
-                  const isActive = groupBy === col.key;
-                  return (
-                    <Button
-                      key={col.key}
-                      type="button"
-                      variant="ghost"
-                      onClick={() => {
-                        onGroupByChange?.(col.key);
-                        setMobileSheet("closed");
-                      }}
-                      className={cn(
-                        "h-11 w-full justify-start px-2 text-sm",
-                        isActive && "bg-nx-accent-wash text-nx-accent",
-                      )}
-                    >
-                      <span>{col.label}</span>
-                      {isActive && <Check className="ms-auto size-4" aria-hidden="true" />}
-                    </Button>
-                  );
-                })}
-              </div>
-            </>
-          )}
-
-          {mobileSheet === "density" && (
-            <>
-              <SheetHeader className="pb-2">
-                <SheetTitle className="text-base">
-                  {t("crud.table.tableDensity", { defaultValue: "Table density" })}
-                </SheetTitle>
-                <SheetDescription className="sr-only">
-                  {t("crud.table.tableDensity", { defaultValue: "Table density" })}
-                </SheetDescription>
-              </SheetHeader>
-              <div className="space-y-1">
-                {(["compact", "default", "comfortable"] as const).map((option) => {
-                  const isActive = density === option;
-                  const label =
-                    option === "compact"
-                      ? t("crud.table.densityCompact", { defaultValue: "Compact" })
-                      : option === "default"
-                        ? t("crud.table.densityDefault", { defaultValue: "Default" })
-                        : t("crud.table.densityComfortable", { defaultValue: "Comfortable" });
-                  return (
-                    <Button
-                      key={option}
-                      type="button"
-                      variant="ghost"
-                      onClick={() => {
-                        onDensityChange(option);
-                        setMobileSheet("closed");
-                      }}
-                      className={cn(
-                        "h-11 w-full justify-start px-2 text-sm",
-                        isActive && "bg-nx-accent-wash text-nx-accent",
-                      )}
-                    >
-                      <span>{label}</span>
-                      {isActive && <Check className="ms-auto size-4" aria-hidden="true" />}
-                    </Button>
-                  );
-                })}
-              </div>
-            </>
-          )}
-
-          {mobileSheet === "filters" && (
-            <>
-              <SheetHeader className="pb-2">
-                <SheetTitle className="text-base">
-                  {t("crud.table.filters", { defaultValue: "Filters" })}
-                </SheetTitle>
-                <SheetDescription className="sr-only">
-                  {t("crud.table.filters", { defaultValue: "Filters" })}
-                </SheetDescription>
-              </SheetHeader>
-              <div className="space-y-3">
-                {hasFilterBuilder && (
-                  <DataGridFilterBuilder
-                    fields={filterFields!}
-                    value={filterGroup}
-                    onApply={(next) => onApplyFilterGroup?.(next)}
-                    onClose={() => setMobileSheet("closed")}
-                    showHeader={false}
-                  />
-                )}
-                {(toolbarFilters || toolbarLeading) && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    {toolbarFilters}
-                    {toolbarLeading}
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-        </SheetContent>
-      </Sheet>
+      <MobileToolbarSheet
+        {...props}
+        mobileSheet={mobileSheet}
+        setMobileSheet={setMobileSheet}
+        hasInlineSavedViewsManager={hasInlineSavedViewsManager}
+        showGroupMenu={showGroupMenu}
+        showDensityOption={showDensityOption}
+        densityDisplayLabel={densityDisplayLabel}
+        hasFilterBuilder={hasFilterBuilder}
+        renderSavedViewsPanel={renderSavedViewsPanel}
+        renderSortOptionsList={renderSortOptionsList}
+      />{" "}
     </div>
   );
 }
