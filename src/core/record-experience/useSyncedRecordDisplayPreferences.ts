@@ -15,7 +15,7 @@
  *  - On HTTP 409 Conflict, invalidates account preferences cache and surfaces a localized warning.
  */
 
-import { useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { QueryClientContext } from "@tanstack/react-query";
 import { V1 } from "@core/config/api-endpoints/_shared";
 import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
@@ -24,7 +24,10 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { getBaseApiService } from "@core/services/api-factory";
 import { useAppStore } from "@core/store/useAppStore";
 import { toast } from "@core/ui/sileo-toast";
-import { sanitizeRecordDisplayPreferences } from "./record-presentation-preferences";
+import {
+  createDefaultRecordDisplayPreferences,
+  sanitizeRecordDisplayPreferences,
+} from "./record-presentation-preferences";
 import { useRecordPresentationPreference } from "./useRecordPresentationPreference";
 import type {
   GlobalRecordDisplayPreferences,
@@ -98,6 +101,11 @@ export function useSyncedRecordDisplayPreferences({
   const isImpersonating = isImpersonatingOverride ?? bridgeImpersonating;
 
   const scopeKey = `${tenantScope}::${actorId ?? "anonymous"}`;
+  const activeScopeKeyRef = useRef(scopeKey);
+  useEffect(() => {
+    activeScopeKeyRef.current = scopeKey;
+  }, [scopeKey]);
+
   const [remoteState, setRemoteState] = useState<{
     scopeKey: string;
     preferences: RecordDisplayPreferencesState | null;
@@ -125,11 +133,12 @@ export function useSyncedRecordDisplayPreferences({
           staleTime: forceFresh ? 0 : 60_000,
         });
         if (!res || typeof res !== "object") return false;
+        if (activeScopeKeyRef.current !== scopeKey) return false;
         setRemoteState({
           scopeKey,
-          preferences: res.recordDisplay
-            ? sanitizeRecordDisplayPreferences(res.recordDisplay)
-            : null,
+          preferences: sanitizeRecordDisplayPreferences(
+            res.recordDisplay ?? createDefaultRecordDisplayPreferences(),
+          ),
           rowVersion: typeof res.rowVersion === "string" ? res.rowVersion : null,
         });
         return true;
@@ -155,11 +164,12 @@ export function useSyncedRecordDisplayPreferences({
           staleTime: 60_000,
         });
         if (cancelled || !res || typeof res !== "object") return;
+        if (activeScopeKeyRef.current !== scopeKey) return;
         setRemoteState({
           scopeKey,
-          preferences: res.recordDisplay
-            ? sanitizeRecordDisplayPreferences(res.recordDisplay)
-            : null,
+          preferences: sanitizeRecordDisplayPreferences(
+            res.recordDisplay ?? createDefaultRecordDisplayPreferences(),
+          ),
           rowVersion: typeof res.rowVersion === "string" ? res.rowVersion : null,
         });
       } catch {
@@ -189,6 +199,7 @@ export function useSyncedRecordDisplayPreferences({
     async (payload: Omit<RecordDisplayPatchPayload, "rowVersion">): Promise<boolean> => {
       if (isImpersonating) return false;
       if (!canSyncRemote || !queryClient) return true;
+      const requestScopeKey = scopeKey;
       try {
         const body: RecordDisplayPatchPayload = {
           ...payload,
@@ -198,12 +209,16 @@ export function useSyncedRecordDisplayPreferences({
           RECORD_DISPLAY_PATCH_ENDPOINT,
           body,
         );
+        if (activeScopeKeyRef.current !== requestScopeKey) return false;
         if (res && typeof res === "object") {
           setRemoteState({
-            scopeKey,
-            preferences: res.recordDisplay
-              ? sanitizeRecordDisplayPreferences(res.recordDisplay)
-              : scopedRemoteState.preferences,
+            scopeKey: requestScopeKey,
+            preferences:
+              res.recordDisplay !== undefined
+                ? sanitizeRecordDisplayPreferences(
+                    res.recordDisplay ?? createDefaultRecordDisplayPreferences(),
+                  )
+                : scopedRemoteState.preferences,
             rowVersion:
               typeof res.rowVersion === "string" ? res.rowVersion : scopedRemoteState.rowVersion,
           });
@@ -212,6 +227,7 @@ export function useSyncedRecordDisplayPreferences({
         await queryClient.invalidateQueries({ queryKey: ["sovereign-account", "preferences"] });
         return true;
       } catch (err) {
+        if (activeScopeKeyRef.current !== requestScopeKey) return false;
         if (isConflictStatus(err)) {
           await queryClient.invalidateQueries({ queryKey: ["sovereign-account", "preferences"] });
           await fetchAuthoritativeRemote(true);
