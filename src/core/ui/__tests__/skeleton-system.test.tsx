@@ -23,6 +23,7 @@ import {
   TableSkeleton,
   WidgetListSkeleton,
 } from "../skeleton-composites";
+import { ModulesLoadingSkeleton } from "../layout/modules-loading-skeleton";
 
 vi.mock("@core/providers/i18n-provider", async () => {
   const { en } = await import("@core/locales/en");
@@ -235,5 +236,29 @@ describe("Canonical Candidate A Skeleton System (SCRIPE-813)", () => {
     ]) {
       expect(screen.getByTestId(testId)).toHaveAttribute("aria-hidden", "true");
     }
+  });
+
+  it("renders Adaptive ScripeMainLayout geometry inside ShellBootstrapSkeleton and zero spinners in ModulesLoadingSkeleton (SCRIPE-836)", () => {
+    const { container } = render(
+      <div>
+        <ShellBootstrapSkeleton variant="app" />
+        <ModulesLoadingSkeleton />
+      </div>,
+    );
+
+    const bootstrap = screen.getByTestId("shell-bootstrap-skeleton");
+    expect(bootstrap).toHaveAttribute("data-shell-host", "adaptive");
+    expect(screen.getByTestId("shell-bootstrap-brand-zone")).toHaveAttribute(
+      "data-nav-chrome",
+      "dark",
+    );
+    const sidebar = screen.getByTestId("shell-bootstrap-sidebar");
+    expect(sidebar).toHaveAttribute("data-nav-chrome", "dark");
+    expect(sidebar.className).toContain("xl:w-[260px]");
+
+    const modulesSkeleton = screen.getByTestId("modules-loading-skeleton");
+    expect(modulesSkeleton.tagName.toLowerCase()).toBe("output");
+    expect(modulesSkeleton).toHaveAttribute("aria-busy", "true");
+    expect(container.querySelectorAll(".animate-spin")).toHaveLength(0);
   });
 });

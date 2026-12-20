@@ -50,4 +50,13 @@ describe("adaptive-dark-chrome-tokens (SCRIPE-816 B2/M3)", () => {
   it("stamps data-nav-chrome='dark' on the portaled AdaptiveSidebar footer DropdownMenuContent", () => {
     expect(ADAPTIVE_SIDEBAR).toMatch(/<DropdownMenuContent[^>]*data-nav-chrome="dark"/);
   });
+
+  it("overrides --nx-raised-2 and HC borders for dark-chrome Skeleton surfaces across themes", () => {
+    expect(ADAPTIVE_CSS).toContain("--nx-raised-2: #2a303a;");
+    expect(ADAPTIVE_CSS).toContain("--nx-raised-2: #1f242c;");
+    expect(ADAPTIVE_CSS).toContain("--nx-raised-2: #24262b;");
+    expect(ADAPTIVE_CSS).toContain(
+      'html[data-shell="adaptive"][data-high-contrast="true"] [data-nav-chrome="dark"] [data-skeleton]',
+    );
+  });
 });

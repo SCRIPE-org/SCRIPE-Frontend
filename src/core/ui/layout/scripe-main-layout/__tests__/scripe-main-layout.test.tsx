@@ -28,6 +28,8 @@ let mockShowBreadcrumbs = true;
 let mockShowNotifications = true;
 let mockCollapsibleSidebar = true;
 let mockShowFooter = true;
+let mockIsWorkspaceLoading = false;
+let mockIsWorkspaceSwitching = false;
 
 vi.mock("@core/routing/navigation", () => ({
   usePathname: () => mockPathname,
@@ -61,8 +63,8 @@ vi.mock("@core/providers/workspace-provider", () => ({
     activeRootItem: null,
     setActiveRootItemId: mockSetActiveRootItemId,
     accentColor: null,
-    isLoading: false,
-    isWorkspaceLoading: false,
+    isLoading: mockIsWorkspaceLoading,
+    isWorkspaceLoading: mockIsWorkspaceSwitching,
     isModuleMode: false,
     previousWorkspaceKey: null,
     goBack: vi.fn(),
@@ -362,6 +364,10 @@ describe("ScripeMainLayout — Single Operational SCRIPE Layout Shell (SCRIPE-82
     mockHasPermission = () => true;
     mockActiveTenantName = "Al-Ahly Sports Club";
     mockIsPlatform = false;
+    mockCollapsibleSidebar = true;
+    mockShowFooter = true;
+    mockIsWorkspaceLoading = false;
+    mockIsWorkspaceSwitching = false;
     mockWorkspaces = makeWorkspaces(7);
     mockActiveWorkspace = mockWorkspaces[0] ?? null;
     mockRootMenuItems = makeRichMenuTree();
@@ -970,5 +976,50 @@ describe("ScripeMainLayout — Single Operational SCRIPE Layout Shell (SCRIPE-82
     );
     expect(screen.queryByTestId("adaptive-footer")).not.toBeInTheDocument();
     expect(screen.getByTestId("adaptive-breadcrumbs")).toBeInTheDocument();
+  });
+
+  it("renders dark-chrome sidebar, rail, topbar switcher, context, and breadcrumb skeletons while navigation loads and clears cleanly (SCRIPE-836)", () => {
+    mockIsWorkspaceLoading = true;
+    mockActiveWorkspace = null;
+    mockWorkspaces = [];
+    mockRootMenuItems = [];
+
+    const { rerender } = render(
+      <ScripeMainLayout>
+        <div data-testid="loading-page-child">Mounted Route</div>
+      </ScripeMainLayout>,
+    );
+
+    expect(screen.getByTestId("adaptive-sidebar-badge-skeleton")).toBeInTheDocument();
+    const navSkeleton = screen.getByTestId("adaptive-nav-skeleton");
+    expect(navSkeleton).toHaveAttribute("aria-busy", "true");
+    expect(screen.getAllByTestId("adaptive-nav-row-skeleton")).toHaveLength(6);
+    expect(screen.getByTestId("adaptive-workspace-switcher-skeleton")).toBeInTheDocument();
+    expect(screen.getByTestId("adaptive-context-skeleton")).toBeInTheDocument();
+    expect(screen.getByTestId("adaptive-breadcrumbs-skeleton")).toBeInTheDocument();
+    // Sidebar header & footer must NOT flash static workspace title or BRAND while loading
+    expect(screen.queryByTestId("adaptive-nav-tree")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("adaptive-workspace-switcher")).not.toBeInTheDocument();
+
+    // Switching to rail mode renders 6 centered rail icon skeletons
+    fireEvent.keyDown(document, { altKey: true, code: "KeyB", key: "b" });
+    expect(screen.getAllByTestId("adaptive-nav-rail-skeleton-item")).toHaveLength(6);
+
+    // Resolving navigation swaps skeletons cleanly for live menu items without spinner
+    mockIsWorkspaceLoading = false;
+    mockWorkspaces = makeWorkspaces(7);
+    mockActiveWorkspace = mockWorkspaces[0] ?? null;
+    mockRootMenuItems = makeRichMenuTree();
+    rerender(
+      <ScripeMainLayout>
+        <div data-testid="loading-page-child">Mounted Route</div>
+      </ScripeMainLayout>,
+    );
+
+    expect(screen.queryByTestId("adaptive-nav-skeleton")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("adaptive-breadcrumbs-skeleton")).not.toBeInTheDocument();
+    expect(screen.getByTestId("adaptive-workspace-switcher")).toBeInTheDocument();
+    expect(screen.getByTestId("adaptive-breadcrumbs")).toBeInTheDocument();
+    expect(screen.getByTestId("loading-page-child")).toBeInTheDocument();
   });
 });

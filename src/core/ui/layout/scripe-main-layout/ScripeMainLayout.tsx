@@ -19,6 +19,7 @@ import dynamic from "@core/routing/dynamic";
 import Link from "@core/routing/link";
 import { usePathname, useRouter } from "@core/routing/navigation";
 import { ChevronRight, Home } from "lucide-react";
+import { Skeleton } from "@core/ui/skeleton";
 import { TooltipProvider } from "@core/ui/tooltip";
 import { WorkspaceTransitionContext } from "@core/ui/layout/shared/workspace-transition-context";
 import { formatBreadcrumbEntityDetailsLabel } from "@core/ui/layout/shared/breadcrumb-entity-label";
@@ -257,6 +258,9 @@ function useAdaptiveShellController({
     () => resolveAdaptiveActiveRoute(navNodes, pathname),
     [navNodes, pathname],
   );
+  const isNavLoading = Boolean(
+    (workspace?.isLoading || workspace?.isWorkspaceLoading) && navNodes.length === 0,
+  );
 
   const shellState = useAdaptiveShellState({
     activeRoute,
@@ -360,7 +364,25 @@ function useAdaptiveShellController({
   ) : null;
 
   const breadcrumbNav =
-    showBreadcrumbs && breadcrumbs.length > 0 ? (
+    showBreadcrumbs && isNavLoading ? (
+      <div
+        aria-hidden="true"
+        data-testid="adaptive-breadcrumbs-skeleton"
+        className={styles.breadcrumbBar}
+      >
+        <Skeleton shape="block" className="h-4 w-4 shrink-0 rounded-[4px]" />
+        <ChevronRight
+          className="h-3.5 w-3.5 shrink-0 text-nx-ink-3 rtl:rotate-180"
+          aria-hidden="true"
+        />
+        <Skeleton shape="text" className="h-3.5 w-24" />
+        <ChevronRight
+          className="h-3.5 w-3.5 shrink-0 text-nx-ink-3 rtl:rotate-180"
+          aria-hidden="true"
+        />
+        <Skeleton shape="text" className="h-3.5 w-32" />
+      </div>
+    ) : showBreadcrumbs && breadcrumbs.length > 0 ? (
       <nav
         aria-label={t("nav.breadcrumb")}
         data-testid="adaptive-breadcrumbs"
@@ -430,6 +452,7 @@ function useAdaptiveShellController({
       contextSwitcherOpen={contextSwitcherOpen}
       onContextSwitcherOpenChange={setContextSwitcherOpen}
       focusExitRef={focusExitRef}
+      isLoading={isNavLoading}
     />
   );
 
@@ -459,8 +482,9 @@ function useAdaptiveShellController({
       canGoBackToAdmin={canGoBackToAdmin}
       onGoBackToAdmin={transitionBridge.goBackWorkspace}
       toggleButtonRef={drawerMode ? undefined : sidebarToggleRef}
+      isLoading={isNavLoading}
       drawerWorkspaceHeader={
-        drawerMode && workspaceGroups.length > 0 ? (
+        drawerMode && (isNavLoading || workspaceGroups.length > 0) ? (
           <AdaptiveWorkspaceSwitcher
             workspaces={workspaceGroups}
             activeWorkspace={activeWorkspace}
@@ -470,6 +494,7 @@ function useAdaptiveShellController({
             canGoBackToAdmin={canGoBackToAdmin}
             onGoBackToAdmin={transitionBridge.goBackWorkspace}
             compact
+            isLoading={isNavLoading}
             onNavigate={handleCloseDrawer}
           />
         ) : undefined

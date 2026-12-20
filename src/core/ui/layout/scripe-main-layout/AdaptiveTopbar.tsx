@@ -76,6 +76,8 @@ export interface AdaptiveTopbarProps {
   contextSwitcherOpen?: boolean;
   onContextSwitcherOpenChange?: (open: boolean) => void;
   focusExitRef?: React.RefObject<HTMLButtonElement | null>;
+  /** True while workspace/navigation catalogs are still hydrating. */
+  isLoading?: boolean;
 }
 
 export function AdaptiveTopbar({
@@ -98,12 +100,14 @@ export function AdaptiveTopbar({
   contextSwitcherOpen,
   onContextSwitcherOpenChange,
   focusExitRef,
+  isLoading = false,
 }: AdaptiveTopbarProps) {
   const { direction, t } = useI18n();
   const { showNotifications = true } = useSettings();
-  const { activeTenantName, isPlatform } = useAdminContext();
+  const { activeTenantName, isPlatform, isHydrated = true } = useAdminContext();
   const [internalSwitcherOpen, setInternalSwitcherOpen] = useState(false);
   const [mobileUtilitiesOpen, setMobileUtilitiesOpen] = useState(false);
+  const isContextLoading = isLoading || !isHydrated;
 
   const switcherOpen = contextSwitcherOpen ?? internalSwitcherOpen;
   const setSwitcherOpen = onContextSwitcherOpenChange ?? setInternalSwitcherOpen;
@@ -143,6 +147,7 @@ export function AdaptiveTopbar({
           onTogglePin={onTogglePin}
           canGoBackToAdmin={canGoBackToAdmin}
           onGoBackToAdmin={onGoBackToAdmin}
+          isLoading={isLoading}
         />
       </div>
 
@@ -162,7 +167,19 @@ export function AdaptiveTopbar({
         )}
 
         {/* Explicit Organization / Tenant Scope Context */}
-        {canSwitchContext ? (
+        {isContextLoading ? (
+          <div
+            aria-hidden="true"
+            data-testid="adaptive-context-skeleton"
+            className={styles.contextIndicator}
+          >
+            <Skeleton shape="block" className="h-7 w-7 shrink-0 rounded-md" />
+            <span className={styles.contextCopy}>
+              <Skeleton shape="text" className="h-3.5 w-24" />
+              <Skeleton shape="text" className="mt-1 hidden h-2.5 w-16 lg:block" />
+            </span>
+          </div>
+        ) : canSwitchContext ? (
           <button
             type="button"
             aria-label={`${orgRoleMeta}: ${orgLabel}`}

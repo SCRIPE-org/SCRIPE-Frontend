@@ -680,6 +680,34 @@
   background-color: var(--adaptive-nav-hover);
 }
 
+/* Loading Skeleton Placeholders inside Dark Nav Chrome (100% logical spacing) */
+.navSkeletonGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-block: 4px;
+}
+
+.navSkeletonHeading {
+  padding-inline: 12px;
+  padding-block: 10px 6px;
+}
+
+.navSkeletonRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding-inline: 12px;
+  padding-block: 6px;
+}
+
+.railSkeletonItem {
+  width: 44px;
+  height: 42px;
+  border-radius: 9px;
+}
+
 .railItemActive {
   background-color: var(--adaptive-accent-fill);
   color: var(--adaptive-on-accent);

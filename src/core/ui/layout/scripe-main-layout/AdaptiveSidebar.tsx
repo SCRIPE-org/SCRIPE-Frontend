@@ -44,6 +44,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@core/ui/dropdown-menu";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { Skeleton } from "@core/ui/skeleton";
 import { DynamicIcon } from "@core/ui/layout/shared/dynamic-icon";
 import { useI18n } from "@core/providers/i18n-provider";
 import { startRoutingProgress } from "@core/ui/routing-progress-bar";
@@ -112,7 +114,11 @@ export interface AdaptiveSidebarProps {
   toggleButtonRef?: React.Ref<HTMLButtonElement>;
   /** Optional workspace switcher slot rendered inside mobile/tablet drawers. */
   drawerWorkspaceHeader?: React.ReactNode;
+  /** True while workspace menu navigation items are loading. */
+  isLoading?: boolean;
 }
+
+const SIDEBAR_ROW_WIDTHS = ["w-4/5", "w-3/5", "w-11/12", "w-2/3", "w-3/4", "w-3/5"] as const;
 
 function flattenRailNodes(list: readonly AdaptiveNavNode[]): AdaptiveNavNode[] {
   const flat: AdaptiveNavNode[] = [];
@@ -154,6 +160,7 @@ export function AdaptiveSidebar({
   onGoBackToAdmin,
   toggleButtonRef,
   drawerWorkspaceHeader,
+  isLoading = false,
 }: AdaptiveSidebarProps) {
   const { t } = useI18n();
   const pathname = usePathname() ?? "/";
@@ -165,6 +172,7 @@ export function AdaptiveSidebar({
 
   const isDrawer = mode === "drawer";
   const isRail = mode === "rail";
+  const showSkeleton = isLoading && nodes.length === 0;
   const showCollapseToggle = isDrawer || canCollapseSidebar;
   const drillDownNode = activeDrillDownId ? findAdaptiveNodeById(nodes, activeDrillDownId) : null;
   const railNodes = isRail ? flattenRailNodes(nodes) : [];
@@ -422,41 +430,74 @@ export function AdaptiveSidebar({
           </button>
         )}
 
-        <span
-          className={styles.workspaceBadge}
-          aria-hidden="true"
-          style={
-            workspaceColorHue != null
-              ? ({
-                  "--adaptive-workspace-badge": resolveWorkspaceIdentityTokens({
-                    colorHue: workspaceColorHue,
-                    colorChroma: workspaceColorChroma,
-                  }).darkChromeBadgeBg,
-                } as React.CSSProperties)
-              : undefined
-          }
-        >
-          <DynamicIcon name={workspaceIcon} className="h-5 w-5" />
-        </span>
-
-        {!isRail && (
+        {showSkeleton ? (
           <>
-            <div className={styles.workspaceCopy}>
-              <strong className={styles.workspaceTitle}>{workspaceTitle}</strong>
-              <span className={styles.workspaceSubtitle}>{workspaceSubtitle}</span>
-            </div>
-            {showCollapseToggle && (
-              <button
-                ref={toggleButtonRef}
-                type="button"
-                aria-label={toggleLabel}
-                title={toggleLabel}
-                data-testid="adaptive-sidebar-toggle"
-                onClick={onToggleNavigation}
-                className={styles.collapseToggle}
-              >
-                <PanelLeftClose className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-              </button>
+            <Skeleton
+              shape="block"
+              data-testid="adaptive-sidebar-badge-skeleton"
+              className={styles.workspaceBadge}
+            />
+            {!isRail && (
+              <>
+                <div className={styles.workspaceCopy}>
+                  <Skeleton shape="title" className="h-4 w-32" />
+                  <Skeleton shape="text" className="mt-1.5 h-3 w-20" />
+                </div>
+                {showCollapseToggle && (
+                  <button
+                    ref={toggleButtonRef}
+                    type="button"
+                    aria-label={toggleLabel}
+                    title={toggleLabel}
+                    data-testid="adaptive-sidebar-toggle"
+                    onClick={onToggleNavigation}
+                    className={styles.collapseToggle}
+                  >
+                    <PanelLeftClose className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                  </button>
+                )}
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            <span
+              className={styles.workspaceBadge}
+              aria-hidden="true"
+              style={
+                workspaceColorHue != null
+                  ? ({
+                      "--adaptive-workspace-badge": resolveWorkspaceIdentityTokens({
+                        colorHue: workspaceColorHue,
+                        colorChroma: workspaceColorChroma,
+                      }).darkChromeBadgeBg,
+                    } as React.CSSProperties)
+                  : undefined
+              }
+            >
+              <DynamicIcon name={workspaceIcon} className="h-5 w-5" />
+            </span>
+
+            {!isRail && (
+              <>
+                <div className={styles.workspaceCopy}>
+                  <strong className={styles.workspaceTitle}>{workspaceTitle}</strong>
+                  <span className={styles.workspaceSubtitle}>{workspaceSubtitle}</span>
+                </div>
+                {showCollapseToggle && (
+                  <button
+                    ref={toggleButtonRef}
+                    type="button"
+                    aria-label={toggleLabel}
+                    title={toggleLabel}
+                    data-testid="adaptive-sidebar-toggle"
+                    onClick={onToggleNavigation}
+                    className={styles.collapseToggle}
+                  >
+                    <PanelLeftClose className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                  </button>
+                )}
+              </>
             )}
           </>
         )}
@@ -469,7 +510,38 @@ export function AdaptiveSidebar({
 
       {/* Scrollable Navigation Region */}
       <div className={styles.navScroll}>
-        {isRail ? (
+        {showSkeleton ? (
+          <LoadingRegion loading={true} label={t("common.loading")} testId="adaptive-nav-skeleton">
+            {isRail ? (
+              <div aria-hidden="true" className={styles.railList}>
+                {SIDEBAR_ROW_WIDTHS.map((_, index) => (
+                  <Skeleton
+                    key={index}
+                    shape="block"
+                    data-testid="adaptive-nav-rail-skeleton-item"
+                    className={styles.railSkeletonItem}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div aria-hidden="true" className={styles.navSkeletonGroup}>
+                <div className={styles.navSkeletonHeading}>
+                  <Skeleton shape="text" className="h-3 w-24" />
+                </div>
+                {SIDEBAR_ROW_WIDTHS.map((widthClass, index) => (
+                  <div
+                    key={index}
+                    data-testid="adaptive-nav-row-skeleton"
+                    className={styles.navSkeletonRow}
+                  >
+                    <Skeleton shape="block" className="h-4 w-4 shrink-0 rounded-sm" />
+                    <Skeleton shape="text" className={cn("h-3.5", widthClass)} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </LoadingRegion>
+        ) : isRail ? (
           <nav
             ref={navTreeRef}
             aria-label={t("chrome.adaptiveShell.workspaceNavigation")}
@@ -551,150 +623,164 @@ export function AdaptiveSidebar({
 
       {/* Footer Shell Tools Card (z-dropdown: 1050 layers above overlay drawer per R-3) */}
       <div className={styles.footerCard}>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              aria-label={t("chrome.adaptiveShell.shellTools")}
-              data-testid="adaptive-footer-tools"
-              className={styles.footerBtn}
+        {showSkeleton ? (
+          <div aria-hidden="true" className={styles.footerBtn}>
+            <Skeleton shape="block" className={styles.footerIconBox} />
+            {!isRail && (
+              <div className={styles.footerCopy}>
+                <Skeleton shape="title" className="h-3.5 w-24" />
+                <Skeleton shape="text" className="mt-1.5 h-2.5 w-16" />
+              </div>
+            )}
+          </div>
+        ) : (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label={t("chrome.adaptiveShell.shellTools")}
+                data-testid="adaptive-footer-tools"
+                className={styles.footerBtn}
+              >
+                <span className={styles.footerIconBox} aria-hidden="true">
+                  <Layers className="h-4 w-4" />
+                </span>
+                {!isRail && (
+                  <>
+                    <span className={styles.footerCopy}>
+                      <strong className={styles.footerTitle}>{workspaceTitle}</strong>
+                      <span className={styles.footerSub}>
+                        {t("chrome.adaptiveShell.shellTools")}
+                      </span>
+                    </span>
+                    <MoreHorizontal className="ms-auto h-4 w-4 shrink-0" aria-hidden="true" />
+                  </>
+                )}
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              data-nav-chrome="dark"
+              side="top"
+              align="start"
+              sideOffset={8}
+              className="w-60"
             >
-              <span className={styles.footerIconBox} aria-hidden="true">
-                <Layers className="h-4 w-4" />
-              </span>
-              {!isRail && (
-                <>
-                  <span className={styles.footerCopy}>
-                    <strong className={styles.footerTitle}>{workspaceTitle}</strong>
-                    <span className={styles.footerSub}>{t("chrome.adaptiveShell.shellTools")}</span>
-                  </span>
-                  <MoreHorizontal className="ms-auto h-4 w-4 shrink-0" aria-hidden="true" />
-                </>
-              )}
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            data-nav-chrome="dark"
-            side="top"
-            align="start"
-            sideOffset={8}
-            className="w-60"
-          >
-            <DropdownMenuItem
-              onSelect={() => {
-                onToggleFocusMode();
-              }}
-            >
-              {isFocusMode ? (
-                <Eye className="me-2 h-4 w-4" aria-hidden="true" />
-              ) : (
-                <EyeOff className="me-2 h-4 w-4" aria-hidden="true" />
-              )}
-              <span>
-                {isFocusMode
-                  ? t("chrome.adaptiveShell.exitFocusMode")
-                  : t("chrome.adaptiveShell.enterFocusMode")}
-              </span>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/hub" onClick={(event) => handleLinkClick(event, "/hub")}>
-                <Compass className="me-2 h-4 w-4" aria-hidden="true" />
-                <span>{t("chrome.hub")}</span>
-              </Link>
-            </DropdownMenuItem>
-            {canGoBackToAdmin && onGoBackToAdmin && (
               <DropdownMenuItem
-                data-testid="adaptive-footer-back-to-admin"
                 onSelect={() => {
-                  onNavigate?.();
-                  onGoBackToAdmin();
+                  onToggleFocusMode();
                 }}
               >
-                <ArrowLeft className="me-2 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-                <span>{t("chrome.backToAdmin")}</span>
-              </DropdownMenuItem>
-            )}
-            {startPageAction && startPageAction.kind !== "hidden" && (
-              <>
-                <DropdownMenuSeparator />
-                {startPageAction.kind === "settable" && (
-                  <DropdownMenuItem
-                    disabled={startPageAction.isPending}
-                    data-testid="adaptive-set-start-page"
-                    onSelect={() => {
-                      void startPageAction.onSetAsStartPage();
-                    }}
-                  >
-                    <Home className="me-2 h-4 w-4" aria-hidden="true" />
-                    <span>
-                      {t("chrome.setAsStartPage", { workspace: startPageAction.workspaceName })}
-                    </span>
-                  </DropdownMenuItem>
+                {isFocusMode ? (
+                  <Eye className="me-2 h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <EyeOff className="me-2 h-4 w-4" aria-hidden="true" />
                 )}
-                {startPageAction.kind === "current_custom" && (
-                  <>
+                <span>
+                  {isFocusMode
+                    ? t("chrome.adaptiveShell.exitFocusMode")
+                    : t("chrome.adaptiveShell.enterFocusMode")}
+                </span>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/hub" onClick={(event) => handleLinkClick(event, "/hub")}>
+                  <Compass className="me-2 h-4 w-4" aria-hidden="true" />
+                  <span>{t("chrome.hub")}</span>
+                </Link>
+              </DropdownMenuItem>
+              {canGoBackToAdmin && onGoBackToAdmin && (
+                <DropdownMenuItem
+                  data-testid="adaptive-footer-back-to-admin"
+                  onSelect={() => {
+                    onNavigate?.();
+                    onGoBackToAdmin();
+                  }}
+                >
+                  <ArrowLeft className="me-2 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                  <span>{t("chrome.backToAdmin")}</span>
+                </DropdownMenuItem>
+              )}
+              {startPageAction && startPageAction.kind !== "hidden" && (
+                <>
+                  <DropdownMenuSeparator />
+                  {startPageAction.kind === "settable" && (
+                    <DropdownMenuItem
+                      disabled={startPageAction.isPending}
+                      data-testid="adaptive-set-start-page"
+                      onSelect={() => {
+                        void startPageAction.onSetAsStartPage();
+                      }}
+                    >
+                      <Home className="me-2 h-4 w-4" aria-hidden="true" />
+                      <span>
+                        {t("chrome.setAsStartPage", { workspace: startPageAction.workspaceName })}
+                      </span>
+                    </DropdownMenuItem>
+                  )}
+                  {startPageAction.kind === "current_custom" && (
+                    <>
+                      <div
+                        data-testid="adaptive-start-page-status"
+                        className="flex items-center gap-2 px-2 py-1.5 text-xs font-medium text-nx-ink-2"
+                      >
+                        <Check className="h-3.5 w-3.5 shrink-0 text-nx-accent" aria-hidden="true" />
+                        <span>{t("chrome.currentStartPage")}</span>
+                      </div>
+                      <DropdownMenuItem
+                        disabled={startPageAction.isPending}
+                        data-testid="adaptive-reset-start-page"
+                        onSelect={() => {
+                          void startPageAction.onResetStartPage();
+                        }}
+                      >
+                        <RotateCcw className="me-2 h-4 w-4" aria-hidden="true" />
+                        <span>{t("chrome.resetStartPage")}</span>
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                  {startPageAction.kind === "current_default" && (
                     <div
                       data-testid="adaptive-start-page-status"
                       className="flex items-center gap-2 px-2 py-1.5 text-xs font-medium text-nx-ink-2"
                     >
-                      <Check className="h-3.5 w-3.5 shrink-0 text-nx-accent" aria-hidden="true" />
+                      <Check className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
                       <span>{t("chrome.currentStartPage")}</span>
                     </div>
-                    <DropdownMenuItem
-                      disabled={startPageAction.isPending}
-                      data-testid="adaptive-reset-start-page"
-                      onSelect={() => {
-                        void startPageAction.onResetStartPage();
-                      }}
+                  )}
+                  {startPageAction.kind === "locked" && (
+                    <div
+                      data-testid="adaptive-start-page-locked"
+                      className="flex items-start gap-2 px-2 py-1.5 text-xs"
                     >
-                      <RotateCcw className="me-2 h-4 w-4" aria-hidden="true" />
-                      <span>{t("chrome.resetStartPage")}</span>
-                    </DropdownMenuItem>
-                  </>
-                )}
-                {startPageAction.kind === "current_default" && (
-                  <div
-                    data-testid="adaptive-start-page-status"
-                    className="flex items-center gap-2 px-2 py-1.5 text-xs font-medium text-nx-ink-2"
-                  >
-                    <Check className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
-                    <span>{t("chrome.currentStartPage")}</span>
-                  </div>
-                )}
-                {startPageAction.kind === "locked" && (
-                  <div
-                    data-testid="adaptive-start-page-locked"
-                    className="flex items-start gap-2 px-2 py-1.5 text-xs"
-                  >
-                    <Lock
-                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-nx-ink-3"
-                      aria-hidden="true"
-                    />
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <div className="font-medium text-nx-ink">{t("chrome.startPageLocked")}</div>
-                      <div className="text-[11px] text-nx-ink-3">
-                        {startPageAction.enforcingRoleName
-                          ? t("chrome.startPageEnforcedTooltip", {
-                              role: startPageAction.enforcingRoleName,
-                            })
-                          : t("chrome.startPageEnforcedGenericTooltip")}
+                      <Lock
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-nx-ink-3"
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="font-medium text-nx-ink">{t("chrome.startPageLocked")}</div>
+                        <div className="text-[11px] text-nx-ink-3">
+                          {startPageAction.enforcingRoleName
+                            ? t("chrome.startPageEnforcedTooltip", {
+                                role: startPageAction.enforcingRoleName,
+                              })
+                            : t("chrome.startPageEnforcedGenericTooltip")}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                )}
-              </>
-            )}
-            <DropdownMenuItem asChild>
-              <Link
-                href="/account/preferences"
-                onClick={(event) => handleLinkClick(event, "/account/preferences")}
-              >
-                <SlidersHorizontal className="me-2 h-4 w-4" aria-hidden="true" />
-                <span>{t("chrome.manageStartPages")}</span>
-              </Link>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+                  )}
+                </>
+              )}
+              <DropdownMenuItem asChild>
+                <Link
+                  href="/account/preferences"
+                  onClick={(event) => handleLinkClick(event, "/account/preferences")}
+                >
+                  <SlidersHorizontal className="me-2 h-4 w-4" aria-hidden="true" />
+                  <span>{t("chrome.manageStartPages")}</span>
+                </Link>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
     </aside>
   );

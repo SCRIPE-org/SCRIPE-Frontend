@@ -20,6 +20,7 @@ import { usePathname } from "@core/routing/navigation";
 import { ArrowLeft, Check, ChevronDown, Compass, Lock, Pin, PinOff, Search } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 import { Input } from "@core/ui/input";
+import { Skeleton } from "@core/ui/skeleton";
 import { DynamicIcon } from "@core/ui/layout/shared/dynamic-icon";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useTenantBranding } from "@core/providers/tenant-branding-provider";
@@ -46,6 +47,8 @@ export interface AdaptiveWorkspaceSwitcherProps {
   onGoBackToAdmin?: () => void;
   /** When true, renders only the workspace selector button (for tablet/mobile drawer header). */
   compact?: boolean;
+  /** True while navigation and workspace catalogs are loading. */
+  isLoading?: boolean;
   onNavigate?: () => void;
 }
 
@@ -58,6 +61,7 @@ export function AdaptiveWorkspaceSwitcher({
   canGoBackToAdmin = false,
   onGoBackToAdmin,
   compact = false,
+  isLoading = false,
   onNavigate,
 }: AdaptiveWorkspaceSwitcherProps) {
   const { language, t } = useI18n();
@@ -352,6 +356,15 @@ export function AdaptiveWorkspaceSwitcher({
   );
 
   if (compact) {
+    if (isLoading && workspaces.length === 0) {
+      return (
+        <Skeleton
+          shape="control"
+          data-testid="adaptive-drawer-workspace-switcher-skeleton"
+          className="h-10 w-full rounded-[10px]"
+        />
+      );
+    }
     return selectorPopover;
   }
 
@@ -378,11 +391,22 @@ export function AdaptiveWorkspaceSwitcher({
         />
         <span className={styles.wordmark}>{BRAND.name}</span>
       </Link>
-      {workspaces.length > 0 && (
+      {isLoading && workspaces.length === 0 ? (
         <>
           <span className={styles.brandDivider} aria-hidden="true" />
-          {selectorPopover}
+          <Skeleton
+            shape="control"
+            data-testid="adaptive-workspace-switcher-skeleton"
+            className="h-9 w-36 rounded-[10px]"
+          />
         </>
+      ) : (
+        workspaces.length > 0 && (
+          <>
+            <span className={styles.brandDivider} aria-hidden="true" />
+            {selectorPopover}
+          </>
+        )
       )}
     </>
   );
