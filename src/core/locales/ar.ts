@@ -3649,6 +3649,7 @@ export const ar = {
       savedViewsIndependentHint: "إعدادات عرض السجلات مستقلة تماماً عن طرق العرض والفلاتر المحفوظة.",
       impersonationReadOnly: "التفضيلات للقراءة فقط أثناء انتحال جلسة مستخدم آخر.",
       resetOverride: "إعادة ضبط التخصيص",
+      resetGlobal: "إعادة الضبط إلى الوضع التكيّفي",
       apply: "تطبيق",
     },
   },

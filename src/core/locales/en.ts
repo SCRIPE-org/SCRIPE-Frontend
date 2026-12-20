@@ -3679,6 +3679,7 @@ export const en = {
         "Record display settings are independent of Saved Views and Saved Filters.",
       impersonationReadOnly: "Preferences are read-only while impersonating another user.",
       resetOverride: "Reset override",
+      resetGlobal: "Reset to adaptive",
       apply: "Apply",
     },
   },
