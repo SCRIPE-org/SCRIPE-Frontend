@@ -1,6 +1,10 @@
 import { parseCookie } from "cookie";
 import { STORAGE_KEYS } from "./core/config/storage-keys.ts";
-import { isRouteUnavailableInEnv, matchAppRoute } from "./core/config/app-route-manifest.ts";
+import {
+  getRouteAvailability,
+  isRouteUnavailableInEnv,
+  matchAppRoute,
+} from "./core/config/app-route-manifest.ts";
 import { applyPageSecurityHeaders, generateCspNonce } from "./core/config/security-headers.ts";
 import { isSafeRedirectTarget } from "./core/common/redirect-safety.ts";
 
@@ -16,6 +20,9 @@ export function proxy(request: Request, isDev = process.env.NODE_ENV !== "produc
   const entry = matchAppRoute(pathname);
   const envName = isDev ? "development" : "production";
   const isMatchedUnavailable = Boolean(entry) && isRouteUnavailableInEnv(entry, envName);
+  const isDevBlocked = Boolean(
+    entry && (getRouteAvailability(entry) === "dev" || entry.devOnly) && !isDev,
+  );
   const response = new Response(null, pageDecision());
 
   function pageDecision(): ResponseInit {
@@ -31,6 +38,7 @@ export function proxy(request: Request, isDev = process.env.NODE_ENV !== "produc
   }
 
   applyPageSecurityHeaders(response, { nonce, pathname, isDev, isHttps: protocol === "https:" });
-  // Leave unknown paths (`entry === null`) with `disabled: false` so server/plugin.ts renders the localized SPA 404.
-  return Object.assign(response, { nonce, disabled: isMatchedUnavailable });
+  // Keep prod-blocked dev tools as hard 0-byte 404s (`disabled: true`), while unknown and retired
+  // paths keep `disabled: false` so server/plugin.ts serves the SPA recovery HTML with HTTP 404.
+  return Object.assign(response, { nonce, disabled: isDevBlocked });
 }
