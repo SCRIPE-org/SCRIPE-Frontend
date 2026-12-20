@@ -1,17 +1,35 @@
 /**
  * Workstation Preferences & Ergonomics Pure Helpers
  *
- * Types, accent palette definitions, DOM/localStorage persistence helpers,
- * and hydration sync utilities for `useWorkstationPreferencesViewModel`.
+ * Types, DOM/localStorage persistence helpers, and hydration sync utilities
+ * for `useWorkstationPreferencesViewModel`.
  */
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import type { SovereignPreferencesSlice } from "../../domain/entities/SovereignAccountWorkstationEntities";
 
-/** Supported brand accent hue identifiers. */
-export type AccentHue = "signal-lime" | "electric-emerald" | "ocean-blue" | "amber-gold";
-
 /** Supported workstation UI density presets (3-step canonical ladder). */
 export type UiDensity = "compact" | "default" | "comfortable";
+
+/** Supported root font-size scale presets matching backend `UpdateAccountPreferencesCommandValidator`. */
+export type FontSizeScale = "xs" | "small" | "medium" | "large" | "xl";
+
+/** Ordered font-size scale options for `/account/preferences`. */
+export const FONT_SIZE_SCALES: readonly FontSizeScale[] = [
+  "xs",
+  "small",
+  "medium",
+  "large",
+  "xl",
+] as const;
+
+/** Root font-size CSS mapping aligned with `src/core/settings/dom-applicator.ts`. */
+export const FONT_SIZE_SCALE_MAP: Record<FontSizeScale, string> = {
+  xs: "13px",
+  small: "14px",
+  medium: "16px",
+  large: "20px",
+  xl: "22px",
+};
 
 /** Normalizes legacy/stored density values (`"spacious"` → `"comfortable"`). */
 export function normalizeUiDensity(value: unknown): UiDensity | null {
@@ -24,73 +42,26 @@ export function normalizeUiDensity(value: unknown): UiDensity | null {
   return null;
 }
 
-/** Supported numeral formatting systems (`latn` or `arab`). */
-export type NumeralSystem = "latn" | "arab";
-
-/** Supported toast notification viewport anchor positions. */
-export type ToastPosition =
-  | "top-right"
-  | "top-left"
-  | "top-center"
-  | "bottom-right"
-  | "bottom-left"
-  | "bottom-center"
-  | "top-end"
-  | "top-start"
-  | "bottom-end"
-  | "bottom-start";
-
-/** Exhaustive list of valid toast notification viewport positions. */
-export const VALID_TOAST_POSITIONS: ToastPosition[] = [
-  "top-right",
-  "top-left",
-  "top-center",
-  "bottom-right",
-  "bottom-left",
-  "bottom-center",
-  "top-end",
-  "top-start",
-  "bottom-end",
-  "bottom-start",
-];
-
-/** Available console brand accent hue options with localization keys and preview colors. */
-export const ACCENT_PALETTES: Array<{
-  id: AccentHue;
-  label: string;
-  labelKey: string;
-  hex: string;
-}> = [
-  {
-    id: "signal-lime",
-    label: "Signal Lime (Standard)",
-    labelKey: "profile.preferences.accentSignalLime",
-    hex: "#84cc16",
-  },
-  {
-    id: "electric-emerald",
-    label: "Electric Emerald",
-    labelKey: "profile.preferences.accentElectricEmerald",
-    hex: "#10b981",
-  },
-  {
-    id: "ocean-blue",
-    label: "Tactical Cyan",
-    labelKey: "profile.preferences.accentOceanBlue",
-    hex: "#06b6d4",
-  },
-  {
-    id: "amber-gold",
-    label: "Executive Amber",
-    labelKey: "profile.preferences.accentAmberGold",
-    hex: "#f59e0b",
-  },
-];
+/** Normalizes backend/stored font-size scale values into the canonical 5-step allowlist. */
+export function normalizeFontSizeScale(value: unknown): FontSizeScale | null {
+  if (typeof value !== "string") return null;
+  const normalized = value.trim().toLowerCase();
+  if (
+    normalized === "xs" ||
+    normalized === "small" ||
+    normalized === "medium" ||
+    normalized === "large" ||
+    normalized === "xl"
+  ) {
+    return normalized;
+  }
+  return null;
+}
 
 /** Detects the initial operating timezone from localStorage or the browser Intl API. */
 export function detectDefaultTimezone(): string {
   if (typeof window !== "undefined") {
-    const stored = localStorage.getItem("scr_pref_timezone");
+    const stored = localStorage.getItem(STORAGE_KEYS.PREF_TIMEZONE);
     if (stored) return stored;
     try {
       const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -102,47 +73,10 @@ export function detectDefaultTimezone(): string {
   return "UTC";
 }
 
-/** Reads the initial accent hue from localStorage with safe fallback. */
-export function readInitialAccent(): AccentHue {
-  if (typeof window !== "undefined") {
-    const stored = localStorage.getItem("scr_pref_accent");
-    if (stored && ACCENT_PALETTES.some((palette) => palette.id === stored)) {
-      return stored as AccentHue;
-    }
-  }
-  return "signal-lime";
-}
-
-/** Reads the initial toast position from localStorage with safe fallback. */
-export function readInitialToastPosition(): ToastPosition {
-  if (typeof window !== "undefined") {
-    const stored = localStorage.getItem("scr_pref_toast_position") as ToastPosition | null;
-    if (stored && VALID_TOAST_POSITIONS.includes(stored)) return stored;
-  }
-  return "top-end";
-}
-
-/** Reads the initial numeral system preference from localStorage. */
-export function readInitialNumeralSystem(): NumeralSystem {
-  if (typeof window !== "undefined") {
-    const stored = localStorage.getItem("scr_pref_numerals");
-    if (stored === "arab" || stored === "latn") return stored;
-  }
-  return "latn";
-}
-
-/** Applies accent hue to localStorage and `<html data-accent>`. */
-export function applyAccentDom(next: AccentHue): void {
-  if (typeof window !== "undefined") {
-    localStorage.setItem("scr_pref_accent", next);
-    document.documentElement.setAttribute("data-accent", next);
-  }
-}
-
 /** Applies UI density to localStorage and `<html data-density>`. */
 export function applyDensityDom(next: UiDensity): void {
   if (typeof window !== "undefined") {
-    localStorage.setItem("scr_pref_density", next);
+    localStorage.setItem(STORAGE_KEYS.PREF_DENSITY, next);
     document.documentElement.setAttribute("data-density", next);
   }
 }
@@ -150,29 +84,25 @@ export function applyDensityDom(next: UiDensity): void {
 /** Persists operating timezone to localStorage. */
 export function applyTimezoneDom(next: string): void {
   if (typeof window !== "undefined") {
-    localStorage.setItem("scr_pref_timezone", next);
+    localStorage.setItem(STORAGE_KEYS.PREF_TIMEZONE, next);
   }
 }
 
-/** Persists toast position to localStorage and broadcasts viewport change event. */
-export function applyToastPositionDom(next: ToastPosition): void {
-  if (typeof window !== "undefined") {
-    localStorage.setItem("scr_pref_toast_position", next);
-    window.dispatchEvent(new CustomEvent("scripe:toast-position-changed", { detail: next }));
-  }
-}
-
-/** Toggles `<html data-privacy-blur>` attribute in the browser document. */
-export function applyPrivacyBlurDom(checked: boolean): void {
+/** Applies or clears `<html data-high-contrast="true">` in the browser document. */
+export function applyHighContrastDom(checked: boolean): void {
   if (typeof document !== "undefined") {
-    document.documentElement.toggleAttribute("data-privacy-blur", checked);
+    if (checked) {
+      document.documentElement.setAttribute("data-high-contrast", "true");
+    } else {
+      document.documentElement.removeAttribute("data-high-contrast");
+    }
   }
 }
 
-/** Persists numeral system to localStorage. */
-export function applyNumeralSystemDom(next: NumeralSystem): void {
-  if (typeof window !== "undefined") {
-    localStorage.setItem("scr_pref_numerals", next);
+/** Applies root `--font-size-base` corresponding to the selected `FontSizeScale`. */
+export function applyFontSizeScaleDom(scale: FontSizeScale): void {
+  if (typeof document !== "undefined") {
+    document.documentElement.style.setProperty("--font-size-base", FONT_SIZE_SCALE_MAP[scale]);
   }
 }
 
@@ -200,13 +130,11 @@ export function applyReducedMotionDom(checked: boolean): void {
 
 /** Callbacks invoked when hydrating ergonomics state from backend preferences. */
 export interface ErgonomicsHydrationSetters {
-  setAccentState: (value: AccentHue) => void;
   setDensityState: (value: UiDensity) => void;
   setAppStoreDensity: (value: UiDensity) => void;
   setTimezoneState: (value: string) => void;
-  setToastPositionState: (value: ToastPosition) => void;
-  setPrivacyBlurState: (value: boolean) => void;
-  setNumeralSystemState: (value: NumeralSystem) => void;
+  setHighContrastState: (value: boolean) => void;
+  setFontSizeScaleState: (value: FontSizeScale) => void;
   setReducedMotionState: (value: boolean) => void;
 }
 
@@ -215,16 +143,6 @@ export function hydrateErgonomicsFromPreferences(
   preferences: SovereignPreferencesSlice,
   setters: ErgonomicsHydrationSetters,
 ): void {
-  const hue = preferences.clubAccentHue;
-  if (
-    hue === "signal-lime" ||
-    hue === "electric-emerald" ||
-    hue === "ocean-blue" ||
-    hue === "amber-gold"
-  ) {
-    setters.setAccentState(hue);
-    applyAccentDom(hue);
-  }
   const normalizedDensity = normalizeUiDensity(preferences.density);
   if (normalizedDensity) {
     setters.setDensityState(normalizedDensity);
@@ -235,24 +153,50 @@ export function hydrateErgonomicsFromPreferences(
     setters.setTimezoneState(preferences.operatingTimezone);
     applyTimezoneDom(preferences.operatingTimezone);
   }
-  if (
-    preferences.toastPosition &&
-    VALID_TOAST_POSITIONS.includes(preferences.toastPosition as ToastPosition)
-  ) {
-    const pos = preferences.toastPosition as ToastPosition;
-    setters.setToastPositionState(pos);
-    applyToastPositionDom(pos);
+  if (typeof preferences.highContrastEnabled === "boolean") {
+    setters.setHighContrastState(preferences.highContrastEnabled);
+    applyHighContrastDom(preferences.highContrastEnabled);
   }
-  if (typeof preferences.broadcastPrivacyBlurDefault === "boolean") {
-    setters.setPrivacyBlurState(preferences.broadcastPrivacyBlurDefault);
-    applyPrivacyBlurDom(preferences.broadcastPrivacyBlurDefault);
-  }
-  if (preferences.numeralSystem === "arab" || preferences.numeralSystem === "latn") {
-    setters.setNumeralSystemState(preferences.numeralSystem);
-    applyNumeralSystemDom(preferences.numeralSystem);
+  const normalizedScale = normalizeFontSizeScale(preferences.fontSizeScale);
+  if (normalizedScale) {
+    setters.setFontSizeScaleState(normalizedScale);
+    applyFontSizeScaleDom(normalizedScale);
   }
   if (typeof preferences.reducedMotionEnabled === "boolean") {
     setters.setReducedMotionState(preferences.reducedMotionEnabled);
     applyReducedMotionDom(preferences.reducedMotionEnabled);
   }
+}
+
+/** Builds the Option-A PUT reset patch preserving `languageCode` and `operatingTimezone`. */
+export function buildDefaultPreferencesResetPatch(
+  isStartupLocked: boolean,
+): Partial<SovereignPreferencesSlice> {
+  return {
+    themeMode: "system",
+    density: "comfortable",
+    reducedMotionEnabled: false,
+    highContrastEnabled: false,
+    fontSizeScale: "medium",
+    typographyScale: 100,
+    ...(isStartupLocked ? {} : { clearStartupTarget: true, startupTarget: null }),
+  };
+}
+
+/** Applies canonical workstation preference defaults to React state and DOM attributes. */
+export function applyDefaultErgonomicsDom(
+  setters: Omit<ErgonomicsHydrationSetters, "setTimezoneState"> & {
+    setClientTheme: (theme: string) => void;
+  },
+): void {
+  setters.setClientTheme("system");
+  setters.setDensityState("comfortable");
+  setters.setAppStoreDensity("comfortable");
+  applyDensityDom("comfortable");
+  setters.setReducedMotionState(false);
+  applyReducedMotionDom(false);
+  setters.setHighContrastState(false);
+  applyHighContrastDom(false);
+  setters.setFontSizeScaleState("medium");
+  applyFontSizeScaleDom("medium");
 }

@@ -83,6 +83,33 @@ describe("SileoToaster — Component Viewport", () => {
     );
   });
 
+  it("locks default placement to top-right (LTR) / top-left (RTL) and ignores stored toast-position preferences", () => {
+    const getItemSpy = vi.spyOn(window.localStorage, "getItem").mockReturnValue("bottom-left");
+    try {
+      render(<SileoToaster />);
+      expect(getItemSpy).not.toHaveBeenCalled();
+      expect(mockToaster).toHaveBeenLastCalledWith(
+        expect.objectContaining({ position: "top-right" }),
+      );
+
+      cleanup();
+      mockDirection = "rtl";
+      render(<SileoToaster />);
+      expect(mockToaster).toHaveBeenLastCalledWith(
+        expect.objectContaining({ position: "top-left" }),
+      );
+
+      window.dispatchEvent(
+        new CustomEvent("scripe:toast-position-changed", { detail: "bottom-center" }),
+      );
+      expect(mockToaster).toHaveBeenLastCalledWith(
+        expect.objectContaining({ position: "top-left" }),
+      );
+    } finally {
+      getItemSpy.mockRestore();
+    }
+  });
+
   it("allows overriding fill, position, and button.className explicitly", () => {
     render(
       <SileoToaster

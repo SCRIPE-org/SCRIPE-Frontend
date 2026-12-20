@@ -1335,10 +1335,26 @@ export const en = {
     preferences: {
       title: "Display, Ergonomics & Regional Formatting",
       description:
-        "Customize Relay vNext themes, brand accent hues, UI density, regional formatting, and Broadcast Privacy Blur.",
+        "Customize theme mode, high contrast, font size scale, UI density, reduced motion, language, and operating timezone.",
       liveStageTitle: "Zero-Flicker Ergonomics Live Stage",
       liveStageDesc:
-        "Real-time preview of theme tokens, row density, and Alt+P Broadcast Privacy Blur.",
+        "Real-time preview of theme mode, high contrast, font scale, and interface density.",
+      highContrastTitle: "High Contrast Mode",
+      highContrastDesc:
+        "Strengthen borders, surface separation, and ink contrast across all screens.",
+      highContrastActive: "HIGH CONTRAST",
+      fontScaleTitle: "Root Font Size Scale",
+      fontScaleXs: "XS",
+      fontScaleSmall: "Small",
+      fontScaleMedium: "Medium",
+      fontScaleLarge: "Large",
+      fontScaleXl: "XL",
+      resetDefaultsButton: "Reset to Defaults",
+      resetDefaultsTitle: "Reset My Preferences to Defaults?",
+      resetDefaultsDesc:
+        "Resets theme, density, high contrast, font scale, reduced motion, and unlocked startup destination to defaults. Language and operating timezone are preserved.",
+      resetDefaultsConfirm: "Reset Preferences",
+      resetDefaultsSuccess: "Workstation preferences reset to defaults.",
       privacyBlurActive: "Privacy Blur ACTIVE",
       privacyBlurOff: "Privacy Blur OFF",
       stageSampleHeader: "Enterprise Operations & Contract Telemetry Sample",

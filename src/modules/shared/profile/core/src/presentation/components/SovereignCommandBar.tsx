@@ -44,7 +44,6 @@ import {
 export interface SovereignCommandBarProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onTogglePrivacyBlur?: () => void;
   principalContext?: AccountPrincipalContext | null;
   featureFlags?: SovereignAccountFeatureFlags | null;
 }
@@ -53,7 +52,6 @@ export interface SovereignCommandBarProps {
 export function SovereignCommandBar({
   open,
   onOpenChange,
-  onTogglePrivacyBlur,
   principalContext: principalContextProp,
   featureFlags: featureFlagsProp,
 }: SovereignCommandBarProps) {
@@ -212,6 +210,7 @@ export function SovereignCommandBar({
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("profile.commandBar.searchPlaceholder")}
               className="bg-nx-surface border-nx-line text-nx-ink text-sm h-10"
+              // oxlint-disable-next-line jsx-a11y/no-autofocus -- Modal command palette (Ctrl/Cmd+K) expects immediate search input focus
               autoFocus
             />
           </div>
@@ -253,19 +252,6 @@ export function SovereignCommandBar({
 
         <div className="px-4 py-2.5 border-t border-nx-line bg-nx-raised flex items-center justify-between text-[11px] text-nx-ink-3">
           <span>{t("profile.commandBar.footerHint")}</span>
-          {onTogglePrivacyBlur && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                onTogglePrivacyBlur();
-                handleDialogOpenChange(false);
-              }}
-              className="h-7 text-[11px] border-nx-line bg-nx-surface text-nx-ink"
-            >
-              {t("profile.commandBar.togglePrivacyBlur")} (Alt+P)
-            </Button>
-          )}
         </div>
       </DialogContent>
     </Dialog>

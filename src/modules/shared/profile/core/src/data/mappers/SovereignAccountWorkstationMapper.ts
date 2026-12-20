@@ -14,6 +14,16 @@ import type {
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+const VALID_FONT_SIZE_SCALES = new Set(["xs", "small", "medium", "large", "xl"]);
+
+function normalizeMappedFontSizeScale(raw: unknown): string {
+  if (typeof raw === "string") {
+    const normalized = raw.trim().toLowerCase();
+    if (VALID_FONT_SIZE_SCALES.has(normalized)) return normalized;
+  }
+  return "medium";
+}
+
 /**
  * Maps `/v1/account/preferences` payload into `SovereignPreferencesSlice`.
  */
@@ -28,19 +38,17 @@ export function mapPreferencesSlice(raw: any): SovereignPreferencesSlice {
   }
   return {
     themeMode: raw.themeMode ?? "dark",
-    clubAccentHue: raw.accentHue ?? raw.clubAccentHue ?? "signal-lime",
     density: raw.interfaceDensity ?? raw.density ?? "comfortable",
     defaultLandingRoute: raw.defaultLandingRoute ?? "/overview",
     sidebarCollapsedByDefault: Boolean(raw.sidebarCollapsedByDefault),
-    broadcastPrivacyBlurDefault: Boolean(raw.privacyBlurEnabled ?? raw.broadcastPrivacyBlurDefault),
     reducedMotionEnabled: Boolean(raw.reducedMotionEnabled),
+    highContrastEnabled: Boolean(raw.highContrastEnabled),
+    fontSizeScale: normalizeMappedFontSizeScale(raw.fontSizeScale),
     typographyScale: Number(raw.typographyScale ?? 100),
     languageCode: raw.languageCode ?? "en",
     operatingTimezone: raw.operatingTimezone ?? "UTC",
-    numeralSystem: raw.numeralSystem ?? "latn",
     calendarSystem: raw.calendarSystem ?? "gregory",
     firstDayOfWeek: raw.firstDayOfWeek ?? "monday",
-    toastPosition: raw.toastPosition ?? "top-right",
     customHotkeysJson:
       raw.launchpadHotkeysJson ??
       raw.customHotkeysJson ??

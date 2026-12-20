@@ -14,7 +14,7 @@ Nexus-themed toast notification engine (`sileo`, `toast`, `SileoToaster`) provid
 ## Invariants
 
 - **Safe Action URL Validation**: `resolveSafeActionHref` validates toast action links before navigation, rejecting unsafe schemes.
-- **RTL & Theme Parity**: `resolveRtlPosition` mirrors viewport corner placement in RTL mode; `getResolvedThemeFill` resolves Nexus surface fills dynamically across Dark and Light themes.
+- **RTL & Theme Parity**: `SileoToaster` locks default placement to the canonical RTL-aware corner (`top-right` in LTR, mirrored to `top-left` in RTL via `resolveRtlPosition`) without reading `localStorage` or listening for user preference placement events; callers may still pass an explicit `position` prop. `getResolvedThemeFill` resolves Nexus surface fills dynamically across Dark and Light themes.
 
 ## Side Effects
 

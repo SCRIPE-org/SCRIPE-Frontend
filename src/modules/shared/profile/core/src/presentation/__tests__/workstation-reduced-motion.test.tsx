@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   applyReducedMotionDom,
   hydrateErgonomicsFromPreferences,
+  normalizeFontSizeScale,
   normalizeUiDensity,
 } from "../utils/preferences-ergonomics.utils";
 import { useWorkstationPreferencesViewModel } from "../viewmodels/useWorkstationPreferencesViewModel";
@@ -12,15 +13,14 @@ import type { SovereignPreferencesSlice } from "../../domain/entities/SovereignA
 
 const mockUpdatePreferences = vi.fn(async (patch: Partial<SovereignPreferencesSlice>) => ({
   themeMode: "dark" as const,
-  clubAccentHue: "signal-lime" as const,
   density: "comfortable" as const,
   defaultLandingRoute: "/overview",
   sidebarCollapsedByDefault: false,
-  broadcastPrivacyBlurDefault: false,
   reducedMotionEnabled: Boolean(patch.reducedMotionEnabled),
+  highContrastEnabled: Boolean(patch.highContrastEnabled),
+  fontSizeScale: patch.fontSizeScale ?? "medium",
   languageCode: "en" as const,
   operatingTimezone: "UTC",
-  numeralSystem: "latn" as const,
   firstDayOfWeek: "monday",
   customHotkeysJson: "{}",
   savedFilterPresetsJson: "[]",
@@ -57,6 +57,7 @@ vi.mock("@core/store/useAppStore", () => {
 
 vi.mock("@core/ui/sileo-toast", () => ({
   toast: {
+    success: vi.fn(),
     warning: vi.fn(),
     error: vi.fn(),
   },
@@ -116,32 +117,87 @@ describe("data-reduced-motion DOM & ViewModel contract", () => {
     expect(normalizeUiDensity("invalid")).toBeNull();
   });
 
-  it("hydrates reducedMotionEnabled round-trip cleanly via hydrateErgonomicsFromPreferences", () => {
+  it("hydrates reducedMotionEnabled, highContrastEnabled, and fontSizeScale round-trip cleanly via hydrateErgonomicsFromPreferences", () => {
     const setReducedMotionState = vi.fn();
+    const setHighContrastState = vi.fn();
+    const setFontSizeScaleState = vi.fn();
     const baseSetters = {
-      setAccentState: vi.fn(),
       setDensityState: vi.fn(),
       setAppStoreDensity: vi.fn(),
       setTimezoneState: vi.fn(),
-      setToastPositionState: vi.fn(),
-      setPrivacyBlurState: vi.fn(),
-      setNumeralSystemState: vi.fn(),
+      setHighContrastState,
+      setFontSizeScaleState,
       setReducedMotionState,
     };
 
     hydrateErgonomicsFromPreferences(
-      { reducedMotionEnabled: true } as SovereignPreferencesSlice,
+      {
+        reducedMotionEnabled: true,
+        highContrastEnabled: true,
+        fontSizeScale: "large",
+      } as SovereignPreferencesSlice,
       baseSetters,
     );
     expect(setReducedMotionState).toHaveBeenLastCalledWith(true);
+    expect(setHighContrastState).toHaveBeenLastCalledWith(true);
+    expect(setFontSizeScaleState).toHaveBeenLastCalledWith("large");
     expect(document.documentElement.getAttribute("data-reduced-motion")).toBe("true");
+    expect(document.documentElement.getAttribute("data-high-contrast")).toBe("true");
+    expect(document.documentElement.style.getPropertyValue("--font-size-base")).toBe("20px");
 
     hydrateErgonomicsFromPreferences(
-      { reducedMotionEnabled: false } as SovereignPreferencesSlice,
+      {
+        reducedMotionEnabled: false,
+        highContrastEnabled: false,
+        fontSizeScale: "medium",
+      } as SovereignPreferencesSlice,
       baseSetters,
     );
     expect(setReducedMotionState).toHaveBeenLastCalledWith(false);
+    expect(setHighContrastState).toHaveBeenLastCalledWith(false);
+    expect(setFontSizeScaleState).toHaveBeenLastCalledWith("medium");
     expect(document.documentElement.hasAttribute("data-reduced-motion")).toBe(false);
+    expect(document.documentElement.hasAttribute("data-high-contrast")).toBe(false);
+    expect(document.documentElement.style.getPropertyValue("--font-size-base")).toBe("16px");
+    expect(normalizeFontSizeScale("LARGE")).toBe("large");
+    expect(normalizeFontSizeScale("invalid")).toBeNull();
+  });
+
+  it("resets display/motion/density/startup defaults via PUT while preserving locale/timezone and blocking impersonation", async () => {
+    const { result } = renderHook(() => useWorkstationPreferencesViewModel(), {
+      wrapper: createWrapper(),
+    });
+
+    window.sessionStorage.setItem("scr_impersonating", "true");
+    try {
+      let blocked = true;
+      await act(async () => {
+        blocked = await result.current.resetPreferencesToDefaults();
+      });
+      expect(blocked).toBe(false);
+      expect(mockUpdatePreferences).not.toHaveBeenCalled();
+    } finally {
+      window.sessionStorage.removeItem("scr_impersonating");
+    }
+
+    let ok = false;
+    await act(async () => {
+      ok = await result.current.resetPreferencesToDefaults();
+    });
+    expect(ok).toBe(true);
+    const payload = mockUpdatePreferences.mock.calls[0]?.[0];
+    expect(payload).toMatchObject({
+      themeMode: "system",
+      density: "comfortable",
+      reducedMotionEnabled: false,
+      highContrastEnabled: false,
+      fontSizeScale: "medium",
+      typographyScale: 100,
+      clearStartupTarget: true,
+      startupTarget: null,
+    });
+    expect(payload).not.toHaveProperty("languageCode");
+    expect(payload).not.toHaveProperty("operatingTimezone");
   });
 
   it("reads === 'true' in useWorkstationPreferencesViewModel without false positives from data-reduced-motion='false'", async () => {

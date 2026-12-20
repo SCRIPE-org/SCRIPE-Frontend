@@ -62,16 +62,6 @@ vi.mock("@modules/auth/core/src/presentation/viewmodels/useAuthLogout", () => ({
   }),
 }));
 
-vi.mock(
-  "@modules/profile/core/src/presentation/viewmodels/useSovereignAccountSlicesViewModel",
-  () => ({
-    useAccountPreferencesSliceViewModel: () => ({
-      preferences: { broadcastPrivacyBlurDefault: false },
-      updatePreferences: vi.fn(),
-    }),
-  }),
-);
-
 vi.mock("@modules/profile/core/src/presentation/components/SovereignCommandBar", () => ({
   SovereignCommandBar: () => null,
 }));
@@ -216,5 +206,16 @@ describe("AccountLayout Sign Out", () => {
     expect(stickyChrome?.contains(banner)).toBe(true);
     expect(stickyChrome?.contains(header)).toBe(true);
     expect(header?.className).not.toContain("sticky");
+  });
+
+  it("omits deferred broadcast privacy blur toggle and wrapper attribute", () => {
+    const { container } = render(
+      <AccountLayout>
+        <div>Console body</div>
+      </AccountLayout>,
+    );
+
+    expect(screen.queryByTestId("sovereign-privacy-blur-toggle")).not.toBeInTheDocument();
+    expect(container.querySelector("[data-sovereign-privacy-blur]")).toBeNull();
   });
 });
