@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
+import { ScripeMainLayout } from "@core/ui/layout/scripe-main-layout";
 import { AuthenticatedShellFrame } from "@core/ui/layout/shared";
-import { ShellSwitchHost } from "@core/ui/layout/shell-switch-host";
 
 /** Props for {@link DashboardLayout}. */
 export interface DashboardLayoutProps {
@@ -11,13 +11,13 @@ export interface DashboardLayoutProps {
 }
 
 /**
- * Operational workspace layout wrapping `ShellSwitchHost` (defaulting to protected
- * `NexusLayout`) inside the shared `AuthenticatedShellFrame` bootstrap/banner frame.
+ * Operational workspace layout wrapping {@link ScripeMainLayout} inside the shared
+ * {@link AuthenticatedShellFrame} bootstrap and banner frame.
  */
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
     <AuthenticatedShellFrame>
-      <ShellSwitchHost>{children}</ShellSwitchHost>
+      <ScripeMainLayout>{children}</ScripeMainLayout>
     </AuthenticatedShellFrame>
   );
 }

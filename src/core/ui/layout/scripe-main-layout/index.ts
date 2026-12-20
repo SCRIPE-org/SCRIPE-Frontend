@@ -1,8 +1,4 @@
-export { AdaptiveShellLayout, type AdaptiveShellLayoutProps } from "./AdaptiveShellLayout";
-export {
-  AdaptiveShellPlaceholder,
-  type AdaptiveShellPlaceholderProps,
-} from "./adaptive-shell-placeholder";
+export { ScripeMainLayout, type ScripeMainLayoutProps } from "./ScripeMainLayout";
 export { AdaptiveSidebar, type AdaptiveSidebarProps } from "./AdaptiveSidebar";
 export { AdaptiveRailFlyout, type AdaptiveRailFlyoutProps } from "./AdaptiveRailFlyout";
 export { AdaptiveMobileDrawer, type AdaptiveMobileDrawerProps } from "./AdaptiveMobileDrawer";

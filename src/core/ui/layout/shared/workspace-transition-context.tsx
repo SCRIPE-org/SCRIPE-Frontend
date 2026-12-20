@@ -7,7 +7,7 @@ import type { SetActiveWorkspaceOptions } from "@core/providers/hooks/useWorkspa
 export interface WorkspaceTransitionContextType {
   switchWorkspace: (key: string, options?: SetActiveWorkspaceOptions) => void;
   goBackWorkspace: () => void;
-  /** True when a persistent parent host (`ShellSwitchHost`) already renders the transition overlay. */
+  /** True when an outer shell frame already renders the transition overlay. */
   isHostManaged?: boolean;
 }
 

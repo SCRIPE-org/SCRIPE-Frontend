@@ -1,8 +1,8 @@
 /**
  * Runtime Hub Switch Configuration (`SCRIPE-824` Legacy `/hub` Protected Rollback Backup)
  *
- * Strictly runtime-resolved (zero `VITE_*` build-time lock-in), mirroring
- * `shell-switch-config.ts` while keeping the shipped V05.1 Adaptive Hub as the default:
+ * Strictly runtime-resolved (zero `VITE_*` build-time lock-in), keeping the shipped V05.1
+ * Adaptive Hub as the default:
  *   Tier 1: Emergency Kill-Switch (`SCRIPE_HUB_KILL_SWITCH` -> `html[data-hub-kill-switch="true"]`) -> `"legacy"`
  *   Tier 2: Runtime Preference (`?hub=` query override > `scr_hub_mode` localStorage > cookie)
  *   Tier 3: Safe Default -> `"adaptive"` (shipped V05.1 Adaptive Hub)

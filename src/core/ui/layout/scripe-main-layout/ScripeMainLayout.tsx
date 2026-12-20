@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * AdaptiveShellLayout — Production V02/V03/V04 Adaptive Shell (`SCRIPE-823` / `SCRIPE-836`).
+ * ScripeMainLayout — Single Operational SCRIPE Layout Shell (`SCRIPE-823` / `SCRIPE-836`).
  *
  * Mounts inside `<AuthenticatedShellFrame>` with zero provider duplication:
  *  - Single Adaptive Sidebar (`expanded` 260px / `rail` 64px with flyouts / `focus` 0px /
@@ -15,7 +15,6 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import dynamic from "@core/routing/dynamic";
 import Link from "@core/routing/link";
 import { usePathname, useRouter } from "@core/routing/navigation";
@@ -45,11 +44,8 @@ import {
   resolveAdaptivePrimaryAdminKey,
   resolveAdaptiveWorkspaceHomeHref,
 } from "./adaptive-nav-model";
-import {
-  useAdaptiveShellState,
-  type AdaptiveDesktopMode,
-  type AdaptiveViewportBand,
-} from "./use-adaptive-shell-state";
+import { useAdaptiveShellState } from "./use-adaptive-shell-state";
+import { WorkspaceLoaderOverlay } from "@core/ui/layout/shared/workspace-loader-overlay";
 import { AdaptiveSidebar } from "./AdaptiveSidebar";
 import { AdaptiveMobileDrawer } from "./AdaptiveMobileDrawer";
 import { AdaptiveTopbar } from "./AdaptiveTopbar";
@@ -65,17 +61,10 @@ import {
   type AdaptiveTransitionBridgeValue,
   type OptionalWorkspaceContext,
 } from "./use-adaptive-shell-runtime";
-import styles from "./adaptive-shell.module.css";
+import styles from "./scripe-main-layout.module.css";
 
 const LazyAdaptiveSearchPalette = dynamic(
   () => import("./AdaptiveSearchPalette").then((m) => ({ default: m.AdaptiveSearchPalette })),
-  { loading: () => null },
-);
-const LazyWorkspaceLoaderOverlay = dynamic(
-  () =>
-    import("@core/ui/layout/shared/workspace-loader-overlay").then((m) => ({
-      default: m.WorkspaceLoaderOverlay,
-    })),
   { loading: () => null },
 );
 const LazyWorkspaceUpgradeDialog = dynamic(
@@ -96,7 +85,7 @@ const AiCopilotDemoHost = AI_COPILOT_DEMO_ENABLED
     )
   : null;
 
-export interface AdaptiveShellLayoutProps {
+export interface ScripeMainLayoutProps {
   /** Operational workspace route content rendered inside `<main id="nexus-content">`. */
   children: React.ReactNode;
 }
@@ -542,6 +531,10 @@ function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveSh
   const shellBackgroundRef = useRef<HTMLDivElement>(null);
   const controller = useAdaptiveShellController({ workspace, transitionBridge });
 
+  useEffect(() => {
+    document.documentElement.setAttribute("data-shell", "adaptive");
+  }, []);
+
   // Apply native `inert` to background shell when overlay drawer is open (R-5)
   useEffect(() => {
     const el = shellBackgroundRef.current;
@@ -581,7 +574,7 @@ function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveSh
           </a>
 
           {transitionBridge.loaderState.show && (
-            <LazyWorkspaceLoaderOverlay
+            <WorkspaceLoaderOverlay
               show={transitionBridge.loaderState.show}
               workspaceName={transitionBridge.loaderState.workspaceName}
               workspaceAbbr={transitionBridge.loaderState.workspaceAbbr}
@@ -637,181 +630,11 @@ function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveSh
   return renderShell(null, null);
 }
 
-export interface AdaptiveShellChromeMeta {
-  navMode: AdaptiveDesktopMode;
-  viewportBand: AdaptiveViewportBand;
-  drawerOpen: boolean;
-  isNavigating: boolean;
-}
-
-export interface AdaptiveShellChromeProps {
-  workspace: OptionalWorkspaceContext;
-  transitionBridge: AdaptiveTransitionBridgeValue;
-  breadcrumbSlot: HTMLDivElement | null;
-  canvasRef: React.RefObject<HTMLDivElement | null>;
-  onShellMetaChange: (meta: AdaptiveShellChromeMeta) => void;
-}
-
-export function AdaptiveShellChrome({
-  workspace,
-  transitionBridge,
-  breadcrumbSlot,
-  canvasRef,
-  onShellMetaChange,
-}: AdaptiveShellChromeProps) {
-  const chromeBackgroundRef = useRef<HTMLDivElement>(null);
-  const controller = useAdaptiveShellController({ workspace, transitionBridge });
-
-  useEffect(() => {
-    onShellMetaChange({
-      navMode: controller.shellState.effectiveInlineMode,
-      viewportBand: controller.shellState.viewportBand,
-      drawerOpen: controller.shellState.drawerOpen,
-      isNavigating: controller.isNavigating,
-    });
-  }, [
-    onShellMetaChange,
-    controller.shellState.effectiveInlineMode,
-    controller.shellState.viewportBand,
-    controller.shellState.drawerOpen,
-    controller.isNavigating,
-  ]);
-
-  useEffect(() => {
-    const chromeEl = chromeBackgroundRef.current;
-    const canvasEl = canvasRef.current;
-    if (controller.shellState.drawerOpen) {
-      chromeEl?.setAttribute("inert", "");
-      canvasEl?.setAttribute("inert", "");
-    } else {
-      chromeEl?.removeAttribute("inert");
-      canvasEl?.removeAttribute("inert");
-    }
-    return () => {
-      chromeEl?.removeAttribute("inert");
-      canvasEl?.removeAttribute("inert");
-    };
-  }, [controller.shellState.drawerOpen, canvasRef]);
-
-  const renderChrome = (copilotTrigger: React.ReactNode, copilotPanel: React.ReactNode) => (
-    <TooltipProvider delayDuration={200}>
-      {controller.startPageObserverNode}
-      {transitionBridge.loaderState.show && (
-        <LazyWorkspaceLoaderOverlay
-          show={transitionBridge.loaderState.show}
-          workspaceName={transitionBridge.loaderState.workspaceName}
-          workspaceAbbr={transitionBridge.loaderState.workspaceAbbr}
-          accentColor={transitionBridge.loaderState.accentColor}
-        />
-      )}
-
-      <div
-        ref={chromeBackgroundRef}
-        aria-hidden={controller.shellState.drawerOpen ? "true" : undefined}
-        className="contents"
-      >
-        {controller.renderTopbar(copilotTrigger)}
-        {controller.renderSidebar(false)}
-        {copilotPanel}
-      </div>
-
-      {breadcrumbSlot && controller.breadcrumbNav
-        ? createPortal(controller.breadcrumbNav, breadcrumbSlot)
-        : null}
-
-      {controller.overlaysAndModals}
-    </TooltipProvider>
-  );
-
-  if (AiCopilotDemoHost) {
-    return (
-      <AiCopilotDemoHost>
-        {({ triggerNode, panelNode }) => renderChrome(triggerNode, panelNode)}
-      </AiCopilotDemoHost>
-    );
-  }
-
-  return renderChrome(null, null);
-}
-
-export interface AdaptiveShellChromeHostProps {
-  breadcrumbSlot: HTMLDivElement | null;
-  canvasRef: React.RefObject<HTMLDivElement | null>;
-  onShellMetaChange: (meta: AdaptiveShellChromeMeta) => void;
-  onTransitionBridgeChange: (bridge: {
-    switchWorkspace: AdaptiveTransitionBridgeValue["switchWorkspace"];
-    goBackWorkspace: AdaptiveTransitionBridgeValue["goBackWorkspace"];
-  }) => void;
-}
-
-function AdaptiveShellChromeBridgeSync({
-  transitionBridge,
-  onTransitionBridgeChange,
-  children,
-}: {
-  transitionBridge: AdaptiveTransitionBridgeValue;
-  onTransitionBridgeChange: AdaptiveShellChromeHostProps["onTransitionBridgeChange"];
-  children: React.ReactNode;
-}) {
-  useEffect(() => {
-    onTransitionBridgeChange({
-      switchWorkspace: transitionBridge.switchWorkspace,
-      goBackWorkspace: transitionBridge.goBackWorkspace,
-    });
-  }, [
-    onTransitionBridgeChange,
-    transitionBridge.switchWorkspace,
-    transitionBridge.goBackWorkspace,
-  ]);
-  return <>{children}</>;
-}
-
-export function AdaptiveShellChromeHost({
-  breadcrumbSlot,
-  canvasRef,
-  onShellMetaChange,
-  onTransitionBridgeChange,
-}: AdaptiveShellChromeHostProps) {
-  const workspace = useOptionalWorkspace();
-
-  if (workspace) {
-    return (
-      <LiveWorkspaceTransitionHost>
-        {(bridge) => (
-          <AdaptiveShellChromeBridgeSync
-            transitionBridge={bridge}
-            onTransitionBridgeChange={onTransitionBridgeChange}
-          >
-            <AdaptiveShellChrome
-              workspace={workspace}
-              transitionBridge={bridge}
-              breadcrumbSlot={breadcrumbSlot}
-              canvasRef={canvasRef}
-              onShellMetaChange={onShellMetaChange}
-            />
-          </AdaptiveShellChromeBridgeSync>
-        )}
-      </LiveWorkspaceTransitionHost>
-    );
-  }
-
-  return (
-    <AdaptiveShellChromeBridgeSync
-      transitionBridge={NOOP_TRANSITION_BRIDGE}
-      onTransitionBridgeChange={onTransitionBridgeChange}
-    >
-      <AdaptiveShellChrome
-        workspace={null}
-        transitionBridge={NOOP_TRANSITION_BRIDGE}
-        breadcrumbSlot={breadcrumbSlot}
-        canvasRef={canvasRef}
-        onShellMetaChange={onShellMetaChange}
-      />
-    </AdaptiveShellChromeBridgeSync>
-  );
-}
-
-export function AdaptiveShellLayout({ children }: AdaptiveShellLayoutProps) {
+/**
+ * Single operational shell for all SCRIPE modules (`ScripeMainLayout`).
+ * Replaces dual-shell switching with the permanent Adaptive dark-chrome architecture.
+ */
+export function ScripeMainLayout({ children }: ScripeMainLayoutProps) {
   const workspace = useOptionalWorkspace();
 
   if (workspace) {

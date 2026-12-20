@@ -35,8 +35,8 @@ export interface WorkspaceLoaderState {
 
 export interface UseWorkspaceTransitionOptions {
   /**
-   * When `false`, this instance acts as an inert fallback (used by `NexusLayout` when
-   * `ShellSwitchHost` already owns the persistent transition hook above the shell branch).
+   * When `false`, this instance acts as an inert fallback so nested callers can
+   * reuse an outer managed transition context cleanly.
    */
   enabled?: boolean;
 }
