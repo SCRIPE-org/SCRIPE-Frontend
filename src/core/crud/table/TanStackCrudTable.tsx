@@ -18,12 +18,7 @@ import { Button } from "@core/ui/button";
 import { Skeleton } from "@core/ui/skeleton";
 import { EmptyState } from "@core/ui/empty-state";
 import { Alert, AlertDescription } from "@core/ui/alert";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from "@core/ui/dropdown-menu";
+import { useDataGridRowActions } from "./DataGridRowActions";
 import { useDataGridExport } from "./useDataGridExport";
 import { useDataGridSelection } from "./useDataGridSelection";
 import { useDataGridSorting } from "./useDataGridSorting";
@@ -35,7 +30,6 @@ import { sanitizeHttpUrl } from "@core/common/sanitize";
 import { cn, getTableHoverEffectClasses } from "@core/common/utils";
 import {
   Inbox,
-  MoreHorizontal,
   AlertCircle,
   RefreshCw,
   ChevronDown,
@@ -52,7 +46,6 @@ import {
   filterAuthorizedDataGridColumns,
   filterAuthorizedFilterChips,
   filterAuthorizedFilterFields,
-  isPresentationModeMenuAction,
   sanitizeFilterGroupForFls,
 } from "./dataGridFlsAndExport";
 import styles from "./datagrid.module.css";
@@ -242,7 +235,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   const tableContainerRef = useRef<HTMLDivElement>(null);
   const scrollElementRef = useRef<HTMLElement | null>(null);
   const headerCellRefs = useRef<Record<string, HTMLTableCellElement | null>>({});
-  const rowMenuActionPendingRef = useRef(false);
 
   const [showStartShadow, setShowStartShadow] = useState(false);
   const [showEndShadow, setShowEndShadow] = useState(false);
@@ -283,13 +275,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     () =>
       filterGroup ? sanitizeFilterGroupForFls(filterGroup, null, isFieldRestricted) : undefined,
     [filterGroup, isFieldRestricted],
-  );
-
-  // Amendment A guard: strip any presentation-mode items from row ellipsis actions
-  const authorizedRowActions = useMemo(
-    () =>
-      actions?.filter((a) => !isPresentationModeMenuAction(a as { id?: string; label?: string })),
-    [actions],
   );
 
   const defaultDensityFromSettings: DataGridDensity =
@@ -443,22 +428,19 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     [manualResponsiveShow],
   );
 
-  const customActionRendererProp = renderActions ?? renderRowActionButtons;
-  const hasReservedActionsColumn =
-    Boolean(customActionRendererProp) ||
-    Boolean(
-      authorizedRowActions &&
-      authorizedRowActions.length > 0 &&
-      (loading ||
-        filteredData.length === 0 ||
-        filteredData.some((item) =>
-          authorizedRowActions.some((action) => !action.show || action.show(item)),
-        )),
-    );
+  const { authorizedRowActions, customActionRenderer, hasVisibleActions, renderRowActionControl } =
+    useDataGridRowActions({
+      actions,
+      renderActions,
+      renderRowActionButtons,
+      loading,
+      filteredData,
+      label: t("table.actions", { defaultValue: "Actions" }),
+    });
   const reservedResponsiveWidthPx =
     (hasSelection ? 44 : 0) +
     (hasExpandableRows ? EXPAND_COLUMN_WIDTH_PX : 0) +
-    (hasReservedActionsColumn ? (customActionRendererProp ? CUSTOM_ACTIONS_WIDTH_PX : 72) : 0);
+    (hasVisibleActions ? (customActionRenderer ? CUSTOM_ACTIONS_WIDTH_PX : 72) : 0);
 
   const effectiveVisibility = useMemo(
     () =>
@@ -546,20 +528,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     () => orderedColumns.filter((col) => Boolean(col.groupable)),
     [orderedColumns],
   );
-
-  // Determine actions column visibility (hides Actions completely when all actions return show() === false)
-  const customActionRenderer = renderActions ?? renderRowActionButtons;
-  const hasVisibleActions =
-    Boolean(customActionRenderer) ||
-    Boolean(
-      authorizedRowActions &&
-      authorizedRowActions.length > 0 &&
-      (loading ||
-        rows.length === 0 ||
-        rows.some((r) =>
-          authorizedRowActions.some((action) => !action.show || action.show(r.original)),
-        )),
-    );
 
   // Compute cumulative sticky offsets for pinned columns, checkbox, expand toggle, and actions
   const pinLayout = useMemo(
@@ -973,71 +941,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
         }
       />
     );
-
-  const renderRowActionControl = (rowItem: TItem) => {
-    if (customActionRenderer) {
-      return customActionRenderer(rowItem);
-    }
-    const visibleRowActions = authorizedRowActions?.filter((a) => !a.show || a.show(rowItem)) ?? [];
-    if (visibleRowActions.length === 0) return null;
-
-    return (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            className={cn("h-8 w-8 p-0", styles.touchTarget)}
-            aria-label={t("table.actions", { defaultValue: "Actions" })}
-          >
-            <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="end"
-          className="min-w-[160px]"
-          onCloseAutoFocus={(e) => {
-            const hasOpenOverlay = Boolean(
-              document.querySelector('[role="dialog"], [role="alertdialog"]'),
-            );
-            const shouldPreserveOverlayFocus = rowMenuActionPendingRef.current && hasOpenOverlay;
-            rowMenuActionPendingRef.current = false;
-            if (shouldPreserveOverlayFocus) {
-              e.preventDefault();
-            }
-          }}
-        >
-          {visibleRowActions.map((action, actionIndex) => (
-            <DropdownMenuItem
-              key={actionIndex}
-              onClick={() => {
-                if (action.loading || action.disabled?.(rowItem)) return;
-                rowMenuActionPendingRef.current = true;
-                action.onClick?.(rowItem);
-              }}
-              disabled={action.loading || action.disabled?.(rowItem)}
-              title={action.tooltip}
-              className={cn(
-                action.variant === "destructive" && "text-nx-danger focus:text-nx-danger",
-                action.className,
-              )}
-            >
-              {action.loading ? (
-                <Skeleton shape="circle" className="me-2 size-3.5 shrink-0" />
-              ) : (
-                action.icon && (
-                  <span className="me-2" aria-hidden="true">
-                    {action.icon}
-                  </span>
-                )
-              )}
-              <span className="font-medium">{action.label}</span>
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    );
-  };
 
   const showColumnToggle = enableColumnVisibility && orderedColumns.length > 1;
   const showSortButton = enableSortMenu && sortableColumns.length > 0;

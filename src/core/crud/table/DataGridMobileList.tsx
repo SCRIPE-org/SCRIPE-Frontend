@@ -27,7 +27,7 @@ export interface DataGridMobileListProps<TItem extends Record<string, any>> {
   onNavigateRow?: (href: string, openInNewTab: boolean) => void;
   actions?: CrudAction<TItem>[];
   hasCustomActionRenderer: boolean;
-  renderRowActionControl: (item: TItem) => React.ReactNode;
+  renderRowActionControl: (item: TItem, visibleActions?: CrudAction<TItem>[]) => React.ReactNode;
   renderMobileCard?: (item: TItem, actions?: CrudAction<TItem>[]) => React.ReactNode;
   resolvedEmptyNode: React.ReactNode;
 }
@@ -258,7 +258,7 @@ export function DataGridMobileList<TItem extends Record<string, any>>({
 
               {showInlineLine1Actions && (
                 <div data-stop-row-click="true" className="shrink-0">
-                  {renderRowActionControl(rowItem)}
+                  {renderRowActionControl(rowItem, visibleRowActions)}
                 </div>
               )}
             </div>
@@ -284,7 +284,7 @@ export function DataGridMobileList<TItem extends Record<string, any>>({
                 </div>
                 {showLine2Actions && (
                   <div data-stop-row-click="true" className="shrink-0">
-                    {renderRowActionControl(rowItem)}
+                    {renderRowActionControl(rowItem, visibleRowActions)}
                   </div>
                 )}
               </div>
@@ -329,7 +329,7 @@ export function DataGridMobileList<TItem extends Record<string, any>>({
 
                 {showLine3Actions && (
                   <div data-stop-row-click="true" className="ms-auto shrink-0">
-                    {renderRowActionControl(rowItem)}
+                    {renderRowActionControl(rowItem, visibleRowActions)}
                   </div>
                 )}
               </div>

@@ -177,6 +177,34 @@ describe("TanStackCrudTable", () => {
     expect(container.querySelectorAll('button[aria-label="Actions"]')).toHaveLength(0);
   });
 
+  it("revokes permission-gated row actions for desktop and custom mobile cards without remounting", () => {
+    const before = useAppStore.getState().permissions;
+    const permission = "crm.opportunities.delete" as const;
+    const actions = [{ label: "Delete item", requiredPermission: permission, onClick: vi.fn() }];
+    try {
+      useAppStore.setState({ permissions: [permission] });
+      const { unmount } = render(
+        <TanStackCrudTable
+          data={[mockData[0]]}
+          columns={mockColumns}
+          actions={actions}
+          renderMobileCard={(_, visible) => (
+            <span data-testid="mobile-actions">{visible?.map((a) => a.label).join(",")}</span>
+          )}
+        />,
+      );
+      const desktop = within(screen.getByRole("table"));
+      expect(desktop.getByRole("button", { name: "Actions" })).toBeVisible();
+      expect(screen.getByTestId("mobile-actions")).toHaveTextContent("Delete item");
+      act(() => useAppStore.setState({ permissions: [] }));
+      expect(desktop.queryByRole("button", { name: "Actions" })).toBeNull();
+      expect(screen.getByTestId("mobile-actions")).toBeEmptyDOMElement();
+      expect(actions[0].onClick).not.toHaveBeenCalled();
+      unmount();
+    } finally {
+      act(() => useAppStore.setState({ permissions: before }));
+    }
+  });
   it("renders Radix DropdownMenu row actions and executes visible enabled items", async () => {
     const onInspect = vi.fn();
     render(
