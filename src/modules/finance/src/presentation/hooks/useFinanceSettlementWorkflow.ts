@@ -89,7 +89,10 @@ export function useFinanceSettlementWorkflow({
         (inv) => inv.currencyCode === payment.currencyCode && inv.outstandingAmount > 0,
       );
       setAllocationInvoiceId(match?.id ?? "");
-      const max = Math.min(payment.unallocatedAmount, match?.outstandingAmount ?? payment.unallocatedAmount);
+      const max = Math.min(
+        payment.unallocatedAmount,
+        match?.outstandingAmount ?? payment.unallocatedAmount,
+      );
       setAllocationAmount(max > 0 ? String(max) : "");
       setError(null);
       setNotice(null);

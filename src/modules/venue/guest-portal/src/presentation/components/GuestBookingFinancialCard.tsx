@@ -103,48 +103,48 @@ export function GuestBookingFinancialCard({
               : t("guestPortal.finance.externalPendingNotice")}
           </p>
         ) : (
-        <div className="grid grid-cols-3 gap-2 text-center sm:gap-4">
-          <div className="bg-nx-surface-subtle border-nx-line rounded-nx-md border p-2.5 sm:p-3">
-            <span className="block text-[11px] font-semibold uppercase tracking-wider text-nx-ink-3">
-              {t("guestPortal.finance.totalAmount")}
-            </span>
-            <span className="mt-1 block text-sm font-bold text-nx-ink sm:text-base">
-              {formatCurrency(financialSummary.totalAmount)}
-            </span>
-          </div>
+          <div className="grid grid-cols-3 gap-2 text-center sm:gap-4">
+            <div className="bg-nx-surface-subtle border-nx-line rounded-nx-md border p-2.5 sm:p-3">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-nx-ink-3">
+                {t("guestPortal.finance.totalAmount")}
+              </span>
+              <span className="mt-1 block text-sm font-bold text-nx-ink sm:text-base">
+                {formatCurrency(financialSummary.totalAmount)}
+              </span>
+            </div>
 
-          <div className="rounded-nx-md border border-success/20 bg-success/10 p-2.5 sm:p-3">
-            <span className="block text-[11px] font-semibold uppercase tracking-wider text-success">
-              {t("guestPortal.finance.paidAmount")}
-            </span>
-            <span className="mt-1 block text-sm font-bold text-success sm:text-base">
-              {formatCurrency(financialSummary.paidAmount)}
-            </span>
-          </div>
+            <div className="rounded-nx-md border border-success/20 bg-success/10 p-2.5 sm:p-3">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-success">
+                {t("guestPortal.finance.paidAmount")}
+              </span>
+              <span className="mt-1 block text-sm font-bold text-success sm:text-base">
+                {formatCurrency(financialSummary.paidAmount)}
+              </span>
+            </div>
 
-          <div
-            className={`rounded-nx-md border p-2.5 sm:p-3 ${
-              financialSummary.outstandingAmount > 0
-                ? "border-warning/20 bg-warning/10"
-                : "bg-nx-surface-subtle border-nx-line"
-            }`}
-          >
-            <span
-              className={`block text-[11px] font-semibold uppercase tracking-wider ${
-                financialSummary.outstandingAmount > 0 ? "text-warning" : "text-nx-ink-3"
+            <div
+              className={`rounded-nx-md border p-2.5 sm:p-3 ${
+                financialSummary.outstandingAmount > 0
+                  ? "border-warning/20 bg-warning/10"
+                  : "bg-nx-surface-subtle border-nx-line"
               }`}
             >
-              {t("guestPortal.finance.outstandingAmount")}
-            </span>
-            <span
-              className={`mt-1 block text-sm font-bold sm:text-base ${
-                financialSummary.outstandingAmount > 0 ? "text-warning" : "text-nx-ink-3"
-              }`}
-            >
-              {formatCurrency(financialSummary.outstandingAmount)}
-            </span>
+              <span
+                className={`block text-[11px] font-semibold uppercase tracking-wider ${
+                  financialSummary.outstandingAmount > 0 ? "text-warning" : "text-nx-ink-3"
+                }`}
+              >
+                {t("guestPortal.finance.outstandingAmount")}
+              </span>
+              <span
+                className={`mt-1 block text-sm font-bold sm:text-base ${
+                  financialSummary.outstandingAmount > 0 ? "text-warning" : "text-nx-ink-3"
+                }`}
+              >
+                {formatCurrency(financialSummary.outstandingAmount)}
+              </span>
+            </div>
           </div>
-        </div>
         )}
       </CardContent>
     </Card>

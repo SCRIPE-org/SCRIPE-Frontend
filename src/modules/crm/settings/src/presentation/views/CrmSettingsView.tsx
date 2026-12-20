@@ -220,9 +220,7 @@ export function CrmSettingsView() {
               <CrmSettingsSkeleton />
             ) : (
               <>
-                {showVisibilityCard && (
-                  <CrmEntityVisibilityDefaultsCard settings={vm.settings} />
-                )}
+                {showVisibilityCard && <CrmEntityVisibilityDefaultsCard settings={vm.settings} />}
                 {showRolesCard && (
                   <CrmRolesAndPrincipalsSettingsCard
                     settings={vm.settings}

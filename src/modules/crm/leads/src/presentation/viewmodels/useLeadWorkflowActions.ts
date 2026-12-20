@@ -3,7 +3,11 @@
 import { useState, useCallback } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { getCrmContainer } from "@modules/crm/di";
-import { useCrmWorkflowsStore, useCrmWorkflowGovernanceQuery, buildCrmWorkflowActorContext } from "@modules/crm/types";
+import {
+  useCrmWorkflowsStore,
+  useCrmWorkflowGovernanceQuery,
+  buildCrmWorkflowActorContext,
+} from "@modules/crm/types";
 import type {
   CrmLead,
   QualifyLeadInput,

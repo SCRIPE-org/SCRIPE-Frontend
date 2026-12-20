@@ -28,10 +28,7 @@ export const EXPLICIT_RECORD_SCOPES = new Set([
 ]);
 
 /** Map a stored intra-tenant record scope value to its localized label. */
-export function recordScopeLabel(
-  t: (key: string) => string,
-  recordScope?: string | null,
-): string {
+export function recordScopeLabel(t: (key: string) => string, recordScope?: string | null): string {
   switch (recordScope?.toLowerCase()) {
     case "own":
       return t("role.recordScopeOwn");

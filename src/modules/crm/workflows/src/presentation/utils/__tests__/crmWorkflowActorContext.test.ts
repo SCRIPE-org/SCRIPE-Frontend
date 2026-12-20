@@ -78,7 +78,10 @@ const sampleWorkflow: CrmWorkflowDefinition = {
           ruleTypeKey: "restrict.approval_required",
           titleEn: "Require Unanimous Approval",
           titleAr: "يتطلب موافقة جماعية",
-          config: { principals: "pipe_role:sales_manager,pipe_role:finance_controller", quorum: "all" },
+          config: {
+            principals: "pipe_role:sales_manager,pipe_role:finance_controller",
+            quorum: "all",
+          },
         },
       ],
     },

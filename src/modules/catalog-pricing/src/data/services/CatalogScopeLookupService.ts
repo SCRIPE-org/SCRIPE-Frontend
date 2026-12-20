@@ -1,6 +1,9 @@
 import type { IApiService } from "@core/interfaces/api.interface";
 import { buildUrl } from "@/core/config/api-endpoints/_shared";
-import type { CatalogPartyLookupOption, CatalogScopeOption } from "../../domain/entities/CatalogPricing";
+import type {
+  CatalogPartyLookupOption,
+  CatalogScopeOption,
+} from "../../domain/entities/CatalogPricing";
 import type { ICatalogScopeLookupService } from "../../domain/interfaces/ICatalogScopeLookupService";
 import { CATALOG_PRICING_ENDPOINTS } from "./catalog-pricing.endpoints";
 
@@ -52,7 +55,10 @@ export class CatalogScopeLookupService implements ICatalogScopeLookupService {
   ) {}
 
   async listBranches(): Promise<CatalogScopeOption[]> {
-    const url = buildUrl(CATALOG_PRICING_ENDPOINTS.ORGANIZATION_BRANCHES, { page: 1, pageSize: 100 });
+    const url = buildUrl(CATALOG_PRICING_ENDPOINTS.ORGANIZATION_BRANCHES, {
+      page: 1,
+      pageSize: 100,
+    });
     const response = await this.organizationCoreApi.get<ItemsEnvelope<BranchItemJson>>(url);
     return (response?.items ?? []).map((item) => ({
       id: item.id,

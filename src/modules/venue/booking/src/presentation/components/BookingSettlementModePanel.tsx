@@ -41,17 +41,12 @@ export function BookingSettlementModePanel({
           disabled={disabled}
           onValueChange={(val) => onSettlementModeChange(val as CommercialSettlementMode)}
         >
-          <SelectTrigger
-            id="booking-settlement-mode"
-            data-testid="booking-settlement-mode-select"
-          >
+          <SelectTrigger id="booking-settlement-mode" data-testid="booking-settlement-mode-select">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {financeEnabled && (
-              <SelectItem value="NativeFinance">
-                {t("booking.settlement.nativeFinance")}
-              </SelectItem>
+              <SelectItem value="NativeFinance">{t("booking.settlement.nativeFinance")}</SelectItem>
             )}
             {!financeEnabled && (
               <SelectItem value="ExternalSettlement">

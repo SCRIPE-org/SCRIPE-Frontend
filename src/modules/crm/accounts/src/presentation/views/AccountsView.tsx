@@ -9,7 +9,15 @@ import { Button } from "@core/ui/button";
 import { EmptyState } from "@core/ui/empty-state";
 import { AlertCircle, Plus, Building2, Eye, Award, Users, Briefcase } from "lucide-react";
 import { cn } from "@core/common/utils";
-import { CRM_PERMISSIONS, CrmShell, CrmSectionHeader, CrmWorkspaceScopeBar, useCrmAccessScope, CRM_TAB_ROUTES, useHiddenCustomFieldColumns } from "@modules/crm/shared";
+import {
+  CRM_PERMISSIONS,
+  CrmShell,
+  CrmSectionHeader,
+  CrmWorkspaceScopeBar,
+  useCrmAccessScope,
+  CRM_TAB_ROUTES,
+  useHiddenCustomFieldColumns,
+} from "@modules/crm/shared";
 import type { CrmTabId } from "@modules/crm/shared";
 import {
   GenericCrudView,

@@ -587,7 +587,14 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
     } finally {
       submittingRef.current = false;
     }
-  }, [bookingRepository, catalogPricingEnabled, customer, priceQuote, settlementMode, state.selectedCandidate]);
+  }, [
+    bookingRepository,
+    catalogPricingEnabled,
+    customer,
+    priceQuote,
+    settlementMode,
+    state.selectedCandidate,
+  ]);
 
   const markHoldExpired = useCallback(() => {
     draftRef.current = null;

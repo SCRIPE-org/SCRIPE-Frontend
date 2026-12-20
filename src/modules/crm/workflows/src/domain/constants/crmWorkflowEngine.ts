@@ -150,7 +150,11 @@ export function evaluateWorkflowTransition(
       return block(formatEngineText(wfDict.apiOnlyRestricted, { transition: trName }));
     }
     if (cRule.ruleTypeKey === "restrict.approval_required") {
-      const roles = (cRule.config?.principals || cRule.config?.approverRole || "pipe_role:deal_desk")
+      const roles = (
+        cRule.config?.principals ||
+        cRule.config?.approverRole ||
+        "pipe_role:deal_desk"
+      )
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean);

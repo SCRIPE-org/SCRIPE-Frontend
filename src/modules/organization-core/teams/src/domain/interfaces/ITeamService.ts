@@ -4,7 +4,11 @@ import type {
   UpdateTeamPayload,
   UpsertTeamMemberPayload,
 } from "../entities/Team";
-import type { TeamDetailDto, TeamListResponseDto, TeamMemberDto } from "../../data/models/TeamModel";
+import type {
+  TeamDetailDto,
+  TeamListResponseDto,
+  TeamMemberDto,
+} from "../../data/models/TeamModel";
 
 export interface TeamAdminOptionDto {
   id: string;

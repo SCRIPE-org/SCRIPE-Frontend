@@ -39,8 +39,7 @@ export const en = {
       outstandingAmount: "Balance Due",
       unavailableNotice:
         "Billing details are managed separately because Finance is not enabled for this workspace.",
-      externalPendingNotice:
-        "External settlement is awaiting operator reference confirmation.",
+      externalPendingNotice: "External settlement is awaiting operator reference confirmation.",
       externalConfirmedNotice: "Settled outside native billing.",
       status: {
         Paid: "Paid in Full",

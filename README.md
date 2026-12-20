@@ -33,12 +33,12 @@ src/
 └── modules/        # 17 Isolated Domain Sub-Modules
 ```
 
-| Domain Group | Sub-Modules (`src/modules/`) |
-|---|---|
-| **Platform Core & Identity** | `admin`, `organization-core`, `party-kernel`, `shared` |
-| **Commercial & Operations** | `billing`, `catalog-pricing`, `crm`, `finance`, `hrms`, `work-management` |
-| **Extensibility & Insights** | `analytics`, `custom-fields`, `marketplace`, `media`, `plugins` |
-| **Sports & Verticals** | `academy`, `venue` |
+| Domain Group                 | Sub-Modules (`src/modules/`)                                              |
+| ---------------------------- | ------------------------------------------------------------------------- |
+| **Platform Core & Identity** | `admin`, `organization-core`, `party-kernel`, `shared`                    |
+| **Commercial & Operations**  | `billing`, `catalog-pricing`, `crm`, `finance`, `hrms`, `work-management` |
+| **Extensibility & Insights** | `analytics`, `custom-fields`, `marketplace`, `media`, `plugins`           |
+| **Sports & Verticals**       | `academy`, `venue`                                                        |
 
 Each sub-module follows Clean Architecture separation (`di.ts`, `index.ts`, `domain/`, `data/`, `presentation/viewmodels|views|components`).
 

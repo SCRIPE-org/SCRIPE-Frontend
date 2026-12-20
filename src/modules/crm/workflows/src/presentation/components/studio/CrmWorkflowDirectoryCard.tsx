@@ -1,7 +1,16 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, Copy, GitBranch, Layers, Lock, Maximize2, Shield, Trash2 } from "lucide-react";
+import {
+  CheckCircle2,
+  Copy,
+  GitBranch,
+  Layers,
+  Lock,
+  Maximize2,
+  Shield,
+  Trash2,
+} from "lucide-react";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";

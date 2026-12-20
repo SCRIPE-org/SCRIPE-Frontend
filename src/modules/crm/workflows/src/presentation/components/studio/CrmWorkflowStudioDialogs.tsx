@@ -15,7 +15,12 @@ import {
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import { CRM_STAGE_COLOR_TOKENS, STAGE_COLOR_PALETTE, type CrmStageColorToken, type CrmWorkflowEntityType } from "@modules/crm/shared";
+import {
+  CRM_STAGE_COLOR_TOKENS,
+  STAGE_COLOR_PALETTE,
+  type CrmStageColorToken,
+  type CrmWorkflowEntityType,
+} from "@modules/crm/shared";
 import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
 import { CANONICAL_TERMINAL_LABELS, DEFAULT_CUSTOM_STAGE_HEX_FALLBACK } from "@modules/crm/shared";
 import type { CrmWorkflowStageNode } from "./CrmWorkflowCanvas2D";
@@ -361,7 +366,9 @@ export function CrmWorkflowStudioDialogs(props: CrmWorkflowStudioDialogsProps) {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs">{t("crmWorkflows.pipelinesPage.transitionNameEnLabel")}</Label>
+                <Label className="text-xs">
+                  {t("crmWorkflows.pipelinesPage.transitionNameEnLabel")}
+                </Label>
                 <Input
                   value={newTransNameEn}
                   onChange={(e) => setNewTransNameEn(e.target.value)}
@@ -370,7 +377,9 @@ export function CrmWorkflowStudioDialogs(props: CrmWorkflowStudioDialogsProps) {
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">{t("crmWorkflows.pipelinesPage.transitionNameArLabel")}</Label>
+                <Label className="text-xs">
+                  {t("crmWorkflows.pipelinesPage.transitionNameArLabel")}
+                </Label>
                 <Input
                   dir="rtl"
                   value={newTransNameAr}
@@ -382,8 +391,12 @@ export function CrmWorkflowStudioDialogs(props: CrmWorkflowStudioDialogsProps) {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setAddTransitionModalOpen(false)}>{t("crmWorkflows.pipelinesPage.cancelBtn")}</Button>
-            <Button onClick={onAddTransitionSubmit} data-testid="new-transition-submit-btn">{t("crmWorkflows.pipelinesPage.createTransitionSubmitBtn")}</Button>
+            <Button variant="outline" onClick={() => setAddTransitionModalOpen(false)}>
+              {t("crmWorkflows.pipelinesPage.cancelBtn")}
+            </Button>
+            <Button onClick={onAddTransitionSubmit} data-testid="new-transition-submit-btn">
+              {t("crmWorkflows.pipelinesPage.createTransitionSubmitBtn")}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -392,42 +405,60 @@ export function CrmWorkflowStudioDialogs(props: CrmWorkflowStudioDialogsProps) {
         <DialogContent className="max-w-md" data-testid="create-workflow-modal">
           <DialogHeader>
             <DialogTitle>{t("crmWorkflows.pipelinesPage.createWorkflowModalTitle")}</DialogTitle>
-            <DialogDescription>{t("crmWorkflows.pipelinesPage.createWorkflowModalDesc")}</DialogDescription>
+            <DialogDescription>
+              {t("crmWorkflows.pipelinesPage.createWorkflowModalDesc")}
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 py-2">
             <div className="space-y-1">
               <Label className="text-xs">{t("crmWorkflows.pipelinesPage.entityTypeLabel")}</Label>
-              <Select value={newWfEntityType} onValueChange={(v) => setNewWfEntityType(v as CrmWorkflowEntityType)}>
-                <SelectTrigger className="h-9 text-xs" data-testid="create-wf-entity-select"><SelectValue /></SelectTrigger>
+              <Select
+                value={newWfEntityType}
+                onValueChange={(v) => setNewWfEntityType(v as CrmWorkflowEntityType)}
+              >
+                <SelectTrigger className="h-9 text-xs" data-testid="create-wf-entity-select">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="deal">{t("crmWorkflows.pipelinesPage.entityOptionDeal")}</SelectItem>
-                  <SelectItem value="lead">{t("crmWorkflows.pipelinesPage.entityOptionLead")}</SelectItem>
+                  <SelectItem value="deal">
+                    {t("crmWorkflows.pipelinesPage.entityOptionDeal")}
+                  </SelectItem>
+                  <SelectItem value="lead">
+                    {t("crmWorkflows.pipelinesPage.entityOptionLead")}
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            {availableTemplates.some((tpl) => tpl.entityType === newWfEntityType) && setNewWfTemplateId && (
-              <div className="space-y-1">
-                <Label className="text-xs">{t("crmWorkflows.pipelinesPage.templatePickerLabel")}</Label>
-                <Select value={newWfTemplateId} onValueChange={setNewWfTemplateId}>
-                  <SelectTrigger className="h-9 text-xs" data-testid="create-wf-template-select">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">{t("crmWorkflows.pipelinesPage.noTemplateOption")}</SelectItem>
-                    {availableTemplates
-                      .filter((tpl) => tpl.entityType === newWfEntityType)
-                      .map((tpl) => (
-                        <SelectItem key={tpl.id} value={tpl.id}>
-                          {isAr ? tpl.nameAr : tpl.nameEn}
-                        </SelectItem>
-                      ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
+            {availableTemplates.some((tpl) => tpl.entityType === newWfEntityType) &&
+              setNewWfTemplateId && (
+                <div className="space-y-1">
+                  <Label className="text-xs">
+                    {t("crmWorkflows.pipelinesPage.templatePickerLabel")}
+                  </Label>
+                  <Select value={newWfTemplateId} onValueChange={setNewWfTemplateId}>
+                    <SelectTrigger className="h-9 text-xs" data-testid="create-wf-template-select">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">
+                        {t("crmWorkflows.pipelinesPage.noTemplateOption")}
+                      </SelectItem>
+                      {availableTemplates
+                        .filter((tpl) => tpl.entityType === newWfEntityType)
+                        .map((tpl) => (
+                          <SelectItem key={tpl.id} value={tpl.id}>
+                            {isAr ? tpl.nameAr : tpl.nameEn}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs">{t("crmWorkflows.pipelinesPage.workflowNameEnLabel")}</Label>
+                <Label className="text-xs">
+                  {t("crmWorkflows.pipelinesPage.workflowNameEnLabel")}
+                </Label>
                 <Input
                   value={newWfNameEn}
                   onChange={(e) => setNewWfNameEn(e.target.value)}
@@ -436,7 +467,9 @@ export function CrmWorkflowStudioDialogs(props: CrmWorkflowStudioDialogsProps) {
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">{t("crmWorkflows.pipelinesPage.workflowNameArLabel")}</Label>
+                <Label className="text-xs">
+                  {t("crmWorkflows.pipelinesPage.workflowNameArLabel")}
+                </Label>
                 <Input
                   dir="rtl"
                   value={newWfNameAr}
@@ -448,7 +481,9 @@ export function CrmWorkflowStudioDialogs(props: CrmWorkflowStudioDialogsProps) {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs">{t("crmWorkflows.pipelinesPage.descriptionEnLabel")}</Label>
+                <Label className="text-xs">
+                  {t("crmWorkflows.pipelinesPage.descriptionEnLabel")}
+                </Label>
                 <Input
                   value={newWfDescEn}
                   onChange={(e) => setNewWfDescEn(e.target.value)}
@@ -456,7 +491,9 @@ export function CrmWorkflowStudioDialogs(props: CrmWorkflowStudioDialogsProps) {
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">{t("crmWorkflows.pipelinesPage.descriptionArLabel")}</Label>
+                <Label className="text-xs">
+                  {t("crmWorkflows.pipelinesPage.descriptionArLabel")}
+                </Label>
                 <Input
                   dir="rtl"
                   value={newWfDescAr}
@@ -467,8 +504,12 @@ export function CrmWorkflowStudioDialogs(props: CrmWorkflowStudioDialogsProps) {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setCreateWorkflowModalOpen(false)}>{t("crmWorkflows.pipelinesPage.cancelBtn")}</Button>
-            <Button onClick={onCreateWorkflowSubmit} data-testid="create-wf-submit-btn">{t("crmWorkflows.pipelinesPage.createOpenStudioSubmitBtn")}</Button>
+            <Button variant="outline" onClick={() => setCreateWorkflowModalOpen(false)}>
+              {t("crmWorkflows.pipelinesPage.cancelBtn")}
+            </Button>
+            <Button onClick={onCreateWorkflowSubmit} data-testid="create-wf-submit-btn">
+              {t("crmWorkflows.pipelinesPage.createOpenStudioSubmitBtn")}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

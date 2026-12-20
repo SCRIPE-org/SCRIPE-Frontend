@@ -3,8 +3,6 @@ import { BRAND } from "@core/config/branding";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 
-
-
 export default function TermsPage() {
   return (
     <main className="relative flex min-h-[100dvh] flex-col items-center justify-center bg-nx-ground p-4 text-nx-ink sm:p-6 md:p-10">

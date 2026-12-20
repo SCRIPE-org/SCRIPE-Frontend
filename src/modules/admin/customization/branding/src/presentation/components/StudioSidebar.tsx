@@ -30,10 +30,7 @@ import type {
   AuthPageId,
   AuthPageOverride,
 } from "../../domain/entities/StudioDraft";
-import type {
-  LoginSlotId,
-  ContentBlock,
-} from "@core/common/types/login-branding.types";
+import type { LoginSlotId, ContentBlock } from "@core/common/types/login-branding.types";
 import { StylePanel } from "./StylePanel";
 import { AdvancedPanel } from "./AdvancedPanel";
 import { AccessibilityPanel } from "./AccessibilityPanel";

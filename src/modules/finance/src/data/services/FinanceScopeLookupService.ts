@@ -57,26 +57,34 @@ export class FinanceScopeLookupService implements IFinanceScopeLookupService {
   ) {}
 
   async listBranches(): Promise<FinanceScopeOption[]> {
-    const payload = await this.orgApi.get<unknown>(`${FINANCE_ENDPOINTS.BRANCHES}?page=1&pageSize=100`);
+    const payload = await this.orgApi.get<unknown>(
+      `${FINANCE_ENDPOINTS.BRANCHES}?page=1&pageSize=100`,
+    );
     return mapScopeOptions(payload);
   }
 
   async listSites(): Promise<FinanceScopeOption[]> {
-    const payload = await this.orgApi.get<unknown>(`${FINANCE_ENDPOINTS.SITES}?page=1&pageSize=100`);
+    const payload = await this.orgApi.get<unknown>(
+      `${FINANCE_ENDPOINTS.SITES}?page=1&pageSize=100`,
+    );
     return mapScopeOptions(payload);
   }
 
   async listDepartments(branchId?: string): Promise<FinanceScopeOption[]> {
     const params = new URLSearchParams({ page: "1", pageSize: "100" });
     if (branchId?.trim()) params.set("branchId", branchId.trim());
-    const payload = await this.orgApi.get<unknown>(`${FINANCE_ENDPOINTS.DEPARTMENTS}?${params.toString()}`);
+    const payload = await this.orgApi.get<unknown>(
+      `${FINANCE_ENDPOINTS.DEPARTMENTS}?${params.toString()}`,
+    );
     return mapScopeOptions(payload);
   }
 
   async searchParties(search?: string): Promise<FinancePartyLookupOption[]> {
     const params = new URLSearchParams({ page: "1", pageSize: "20" });
     if (search?.trim()) params.set("search", search.trim());
-    const payload = await this.partyApi.get<unknown>(`${FINANCE_ENDPOINTS.PARTIES}?${params.toString()}`);
+    const payload = await this.partyApi.get<unknown>(
+      `${FINANCE_ENDPOINTS.PARTIES}?${params.toString()}`,
+    );
     const out: FinancePartyLookupOption[] = [];
     for (const row of readItems(payload)) {
       const party = row as RawPartyRow;
@@ -86,7 +94,8 @@ export class FinanceScopeLookupService implements IFinanceScopeLookupService {
         typeof party.displayName === "string" && party.displayName.trim()
           ? party.displayName.trim()
           : id;
-      const email = typeof party.email === "string" && party.email.trim() ? party.email.trim() : null;
+      const email =
+        typeof party.email === "string" && party.email.trim() ? party.email.trim() : null;
       out.push({ id, displayName, email });
     }
     return out;

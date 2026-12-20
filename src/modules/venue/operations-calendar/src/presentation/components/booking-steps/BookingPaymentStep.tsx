@@ -139,9 +139,7 @@ export function BookingPaymentStep(props: BookingPaymentStepProps) {
               className="h-8 bg-nx-surface text-xs"
               maxLength={200}
               value={props.externalSettlementReference ?? ""}
-              placeholder={t(
-                "operationsCalendar.clickToBook.payment.externalReferencePlaceholder",
-              )}
+              placeholder={t("operationsCalendar.clickToBook.payment.externalReferencePlaceholder")}
               onChange={(e) => props.onExternalSettlementReferenceChange?.(e.target.value)}
             />
           )}
@@ -154,95 +152,103 @@ export function BookingPaymentStep(props: BookingPaymentStepProps) {
       )}
 
       {financeEnabled && settlementMode === "NativeFinance" && (
-      <RadioGroup
-        aria-label={t("operationsCalendar.clickToBook.payment.title")}
-        value={props.paymentChoice}
-        onValueChange={(value) => props.onPaymentChoiceChange(value as "later" | "now")}
-        className="space-y-2"
-      >
-        <div
-          className={`flex items-start gap-3 rounded-nx-lg border p-3 transition-colors ${
-            props.paymentChoice === "later"
-              ? "border-primary/40 bg-nx-accent-wash"
-              : "border-nx-line hover:bg-nx-raised"
-          }`}
+        <RadioGroup
+          aria-label={t("operationsCalendar.clickToBook.payment.title")}
+          value={props.paymentChoice}
+          onValueChange={(value) => props.onPaymentChoiceChange(value as "later" | "now")}
+          className="space-y-2"
         >
-          <RadioGroupItem id="booking-payment-later" value="later" className="mt-0.5" />
-          <div>
-            <Label htmlFor="booking-payment-later" className="text-xs font-bold text-nx-ink">
-              {t("operationsCalendar.clickToBook.payment.payLater")}
-            </Label>
-            <p className="text-[10px] text-nx-ink-3">
-              {t("operationsCalendar.clickToBook.payment.payLaterDescription")}
-            </p>
-          </div>
-        </div>
-
-        {props.canRecordPayment && (
           <div
             className={`flex items-start gap-3 rounded-nx-lg border p-3 transition-colors ${
-              props.paymentChoice === "now"
+              props.paymentChoice === "later"
                 ? "border-primary/40 bg-nx-accent-wash"
                 : "border-nx-line hover:bg-nx-raised"
             }`}
           >
-            <RadioGroupItem id="booking-payment-now" value="now" className="mt-0.5" />
-            <div className="flex-1">
-              <Label htmlFor="booking-payment-now" className="text-xs font-bold text-nx-ink">
-                {t("operationsCalendar.clickToBook.payment.recordNow")}
+            <RadioGroupItem id="booking-payment-later" value="later" className="mt-0.5" />
+            <div>
+              <Label htmlFor="booking-payment-later" className="text-xs font-bold text-nx-ink">
+                {t("operationsCalendar.clickToBook.payment.payLater")}
               </Label>
-
-              {props.paymentChoice === "now" && (
-                <div className="mt-2.5 space-y-2.5 border-t border-nx-line pt-2">
-                  <div className="flex items-center gap-2">
-                    <Input
-                      type="number"
-                      value={props.payNowAmount}
-                      onChange={(e) => props.onPayNowAmountChange(Number(e.target.value) || 0)}
-                      className="h-8 w-28 bg-nx-surface text-xs font-bold"
-                    />
-                    <span className="text-[11px] text-nx-ink-2">
-                      {t("operationsCalendar.clickToBook.payment.remaining", {
-                        amount: Math.max(0, (props.quote?.grandTotal ?? 0) - props.payNowAmount),
-                        currency,
-                      })}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <GenericSelect
-                      id="booking-payment-method"
-                      allowClear={false}
-                      value={props.paymentMethod}
-                      options={[
-                        { value: "Cash", label: t("operationsCalendar.clickToBook.payment.cash") },
-                        { value: "Card", label: t("operationsCalendar.clickToBook.payment.card") },
-                        {
-                          value: "BankTransfer",
-                          label: t("operationsCalendar.clickToBook.payment.transfer"),
-                        },
-                        { value: "POS", label: t("operationsCalendar.clickToBook.payment.pos") },
-                      ]}
-                      onValueChange={(value: string | string[]) => {
-                        const method = Array.isArray(value) ? value[0] : value;
-                        if (method) {
-                          props.onPaymentMethodChange(method as ClickToBookPaymentMethod);
-                        }
-                      }}
-                    />
-                    <Input
-                      placeholder={t("operationsCalendar.clickToBook.payment.referencePlaceholder")}
-                      value={props.paymentReference}
-                      onChange={(e) => props.onPaymentReferenceChange(e.target.value)}
-                      className="h-8 bg-nx-surface text-xs"
-                    />
-                  </div>
-                </div>
-              )}
+              <p className="text-[10px] text-nx-ink-3">
+                {t("operationsCalendar.clickToBook.payment.payLaterDescription")}
+              </p>
             </div>
           </div>
-        )}
-      </RadioGroup>
+
+          {props.canRecordPayment && (
+            <div
+              className={`flex items-start gap-3 rounded-nx-lg border p-3 transition-colors ${
+                props.paymentChoice === "now"
+                  ? "border-primary/40 bg-nx-accent-wash"
+                  : "border-nx-line hover:bg-nx-raised"
+              }`}
+            >
+              <RadioGroupItem id="booking-payment-now" value="now" className="mt-0.5" />
+              <div className="flex-1">
+                <Label htmlFor="booking-payment-now" className="text-xs font-bold text-nx-ink">
+                  {t("operationsCalendar.clickToBook.payment.recordNow")}
+                </Label>
+
+                {props.paymentChoice === "now" && (
+                  <div className="mt-2.5 space-y-2.5 border-t border-nx-line pt-2">
+                    <div className="flex items-center gap-2">
+                      <Input
+                        type="number"
+                        value={props.payNowAmount}
+                        onChange={(e) => props.onPayNowAmountChange(Number(e.target.value) || 0)}
+                        className="h-8 w-28 bg-nx-surface text-xs font-bold"
+                      />
+                      <span className="text-[11px] text-nx-ink-2">
+                        {t("operationsCalendar.clickToBook.payment.remaining", {
+                          amount: Math.max(0, (props.quote?.grandTotal ?? 0) - props.payNowAmount),
+                          currency,
+                        })}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <GenericSelect
+                        id="booking-payment-method"
+                        allowClear={false}
+                        value={props.paymentMethod}
+                        options={[
+                          {
+                            value: "Cash",
+                            label: t("operationsCalendar.clickToBook.payment.cash"),
+                          },
+                          {
+                            value: "Card",
+                            label: t("operationsCalendar.clickToBook.payment.card"),
+                          },
+                          {
+                            value: "BankTransfer",
+                            label: t("operationsCalendar.clickToBook.payment.transfer"),
+                          },
+                          { value: "POS", label: t("operationsCalendar.clickToBook.payment.pos") },
+                        ]}
+                        onValueChange={(value: string | string[]) => {
+                          const method = Array.isArray(value) ? value[0] : value;
+                          if (method) {
+                            props.onPaymentMethodChange(method as ClickToBookPaymentMethod);
+                          }
+                        }}
+                      />
+                      <Input
+                        placeholder={t(
+                          "operationsCalendar.clickToBook.payment.referencePlaceholder",
+                        )}
+                        value={props.paymentReference}
+                        onChange={(e) => props.onPaymentReferenceChange(e.target.value)}
+                        className="h-8 bg-nx-surface text-xs"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </RadioGroup>
       )}
     </div>
   );

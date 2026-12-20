@@ -34,8 +34,10 @@ vi.mock("@core/di", () => {
     getCoreContainer: () => ({
       apiService,
       reportExportRepository: {
-        generateReport: (payload: Record<string, unknown>, options: { signal?: AbortSignal; idempotencyKey?: string }) =>
-          mockPostBlobWithMeta("/v1/reports/generate", payload, options),
+        generateReport: (
+          payload: Record<string, unknown>,
+          options: { signal?: AbortSignal; idempotencyKey?: string },
+        ) => mockPostBlobWithMeta("/v1/reports/generate", payload, options),
         getJobStatus: (jobId: string, signal?: AbortSignal) =>
           mockGet(`/v1/data-transfer/jobs/${encodeURIComponent(jobId)}`, undefined, signal),
         cancelJob: async (jobId: string) => {

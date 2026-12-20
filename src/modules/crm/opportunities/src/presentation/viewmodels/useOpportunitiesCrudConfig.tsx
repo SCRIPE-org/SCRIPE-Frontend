@@ -13,7 +13,15 @@ import {
   Pencil,
   Download,
 } from "lucide-react";
-import { CRM_PERMISSIONS, STAGE_COLOR_PALETTE, resolveDefaultStageColor, useCrmCurrency, useHiddenCustomFieldColumns, type CrmStageColorToken, type CrmWorkflowStageCategory } from "@modules/crm/shared";
+import {
+  CRM_PERMISSIONS,
+  STAGE_COLOR_PALETTE,
+  resolveDefaultStageColor,
+  useCrmCurrency,
+  useHiddenCustomFieldColumns,
+  type CrmStageColorToken,
+  type CrmWorkflowStageCategory,
+} from "@modules/crm/shared";
 import type { CrmWorkflowDefinition } from "@modules/crm/types";
 import type { CrmScopedRoleDefinition } from "@modules/crm/shared";
 import { KanbanStageValueSummary } from "../components/kanban/KanbanStageValueSummary";

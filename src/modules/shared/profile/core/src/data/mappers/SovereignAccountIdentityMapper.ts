@@ -146,16 +146,14 @@ export function mapDossierSlice(raw: any): SovereignDossierSlice {
     editionName: raw.editionName ?? null,
     isAvailableForOperations: Boolean(raw.isAvailableForOperations ?? true),
     securityScore: Number(raw.securityScore ?? 0),
-    clubMemberships: rawMemberships.map(
-      (m: RawAccountMembershipDto): ClubMembershipSummary => ({
-        tenantId: String(m.tenantId ?? ""),
-        clubName: m.tenantName ?? m.clubName ?? "",
-        branchName: m.editionName ?? m.branchName ?? "",
-        roleTitle: m.roleTitle ?? m.roleName ?? "",
-        status: m.status ?? "Active",
-        isPrimary: Boolean(m.isPrimary),
-      }),
-    ),
+    clubMemberships: rawMemberships.map((m: RawAccountMembershipDto): ClubMembershipSummary => ({
+      tenantId: String(m.tenantId ?? ""),
+      clubName: m.tenantName ?? m.clubName ?? "",
+      branchName: m.editionName ?? m.branchName ?? "",
+      roleTitle: m.roleTitle ?? m.roleName ?? "",
+      status: m.status ?? "Active",
+      isPrimary: Boolean(m.isPrimary),
+    })),
     customFields: (raw.customFields ?? []).map((cf: any) => ({
       key: cf.key ?? "",
       labelEn: cf.labelEn ?? cf.key ?? "",

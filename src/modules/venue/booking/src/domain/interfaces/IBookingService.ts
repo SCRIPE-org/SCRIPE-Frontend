@@ -11,10 +11,7 @@ import type {
   RescheduleReservationInput,
 } from "../entities/Booking";
 
-import type {
-  CustomerReservationSummary,
-  PagedCustomerReservations,
-} from "@modules/venue/shared";
+import type { CustomerReservationSummary, PagedCustomerReservations } from "@modules/venue/shared";
 export type { CustomerReservationSummary, PagedCustomerReservations };
 
 /**

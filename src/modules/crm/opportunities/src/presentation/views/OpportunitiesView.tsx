@@ -7,8 +7,22 @@ import { usePermission } from "@core/hooks/use-permission";
 import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { AlertCircle, Plus, SlidersHorizontal } from "lucide-react";
-import { CRM_PERMISSIONS, CrmShell, CrmSectionHeader, CrmWorkspaceScopeBar, useCrmAccessScope, useCrmClientPrefsStore, useCrmCurrency } from "@modules/crm/shared";
-import { useCrmWorkflowGovernanceQuery, useCrmWorkflowsStore, CrmWorkflowTransitionDialog, type CrmWorkflowTransitionSubmitPayload, type EvaluatedWorkflowTransition } from "@modules/crm/types";
+import {
+  CRM_PERMISSIONS,
+  CrmShell,
+  CrmSectionHeader,
+  CrmWorkspaceScopeBar,
+  useCrmAccessScope,
+  useCrmClientPrefsStore,
+  useCrmCurrency,
+} from "@modules/crm/shared";
+import {
+  useCrmWorkflowGovernanceQuery,
+  useCrmWorkflowsStore,
+  CrmWorkflowTransitionDialog,
+  type CrmWorkflowTransitionSubmitPayload,
+  type EvaluatedWorkflowTransition,
+} from "@modules/crm/types";
 import {
   GenericCrudView,
   type DropEvaluationResult,
@@ -62,7 +76,13 @@ export function OpportunitiesView() {
       setActiveWorkflow("deal", match.id);
     }
     setAppliedDefaultPipeline(true);
-  }, [appliedDefaultPipeline, effectivePipelineCode, dealWorkflows, activeDealWorkflowId, setActiveWorkflow]);
+  }, [
+    appliedDefaultPipeline,
+    effectivePipelineCode,
+    dealWorkflows,
+    activeDealWorkflowId,
+    setActiveWorkflow,
+  ]);
 
   const [isBoardSettingsOpen, setIsBoardSettingsOpen] = useState(false);
   const [createInitialStageKey, setCreateInitialStageKey] = useState<string | undefined>(undefined);
@@ -348,7 +368,11 @@ export function OpportunitiesView() {
         {state.stage === "failed" && state.items.length === 0 ? (
           <Alert variant="destructive">
             <AlertCircle className="size-4" />
-            <AlertTitle>{t("crmOpportunities.overview.errorTitle", { defaultValue: "Error Loading Opportunities" })}</AlertTitle>
+            <AlertTitle>
+              {t("crmOpportunities.overview.errorTitle", {
+                defaultValue: "Error Loading Opportunities",
+              })}
+            </AlertTitle>
             <AlertDescription className="flex items-center justify-between">
               <span>{state.error}</span>
               <Button type="button" variant="outline" size="sm" onClick={refresh} className="ms-4">
@@ -395,7 +419,10 @@ export function OpportunitiesView() {
         />
         <CreateOpportunityDialog
           open={isCreateOpen}
-          onOpenChange={(next) => { if (!next) setCreateInitialStageKey(undefined); setIsCreateOpen(next); }}
+          onOpenChange={(next) => {
+            if (!next) setCreateInitialStageKey(undefined);
+            setIsCreateOpen(next);
+          }}
           onSubmit={handleCreateOpportunity}
           initialAccountId={queryAccountId || undefined}
           initialPartyId={queryPartyId || undefined}
@@ -418,8 +445,16 @@ export function OpportunitiesView() {
           record={transitionRecord}
           fromStageKey={transitionTarget?.opportunity?.stageKey ?? ""}
           toStageKey={transitionTarget?.targetStageKey ?? ""}
-          fromStageLabel={fromStage ? (isRtl && fromStage.labelAr ? fromStage.labelAr : fromStage.labelEn) : undefined}
-          toStageLabel={toStage ? (isRtl && toStage.labelAr ? toStage.labelAr : toStage.labelEn) : undefined}
+          fromStageLabel={
+            fromStage
+              ? isRtl && fromStage.labelAr
+                ? fromStage.labelAr
+                : fromStage.labelEn
+              : undefined
+          }
+          toStageLabel={
+            toStage ? (isRtl && toStage.labelAr ? toStage.labelAr : toStage.labelEn) : undefined
+          }
           evalResult={transitionTarget?.evalResult}
           onSubmit={handleTransitionDialogSubmit}
           isSubmitting={isSubmitting}

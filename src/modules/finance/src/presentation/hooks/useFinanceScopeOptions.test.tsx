@@ -56,8 +56,18 @@ describe("useFinanceTenantScope", () => {
     mockFinanceRepo.getSummary.mockResolvedValue({ items: [], primary: null });
     mockFinanceRepo.getTrend.mockResolvedValue({ buckets: [] });
     mockFinanceRepo.getPaymentMethods.mockResolvedValue({ methods: [] });
-    mockFinanceRepo.getInvoices.mockResolvedValue({ items: [], totalCount: 0, page: 1, pageSize: 6 });
-    mockFinanceRepo.getPayments.mockResolvedValue({ items: [], totalCount: 0, page: 1, pageSize: 6 });
+    mockFinanceRepo.getInvoices.mockResolvedValue({
+      items: [],
+      totalCount: 0,
+      page: 1,
+      pageSize: 6,
+    });
+    mockFinanceRepo.getPayments.mockResolvedValue({
+      items: [],
+      totalCount: 0,
+      page: 1,
+      pageSize: 6,
+    });
   });
 
   afterEach(() => {

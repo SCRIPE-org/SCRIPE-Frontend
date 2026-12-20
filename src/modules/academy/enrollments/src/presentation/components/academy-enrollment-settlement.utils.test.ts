@@ -25,7 +25,8 @@ function makeEnrollment(overrides: Partial<AcademyEnrollment> = {}): AcademyEnro
 describe("academy-enrollment-settlement utils", () => {
   it("never resolves Paid for FinanceUnavailable, ExternalSettlement, or FreeNonCommercial", () => {
     expect(
-      resolveEnrollmentBillingDisplay(makeEnrollment({ billingStatus: "FinanceUnavailable" })).labelKey,
+      resolveEnrollmentBillingDisplay(makeEnrollment({ billingStatus: "FinanceUnavailable" }))
+        .labelKey,
     ).toBe("academyEnrollments.billingFinanceUnavailable");
 
     expect(

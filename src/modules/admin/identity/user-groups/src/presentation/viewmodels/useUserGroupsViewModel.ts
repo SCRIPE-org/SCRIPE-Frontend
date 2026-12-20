@@ -112,7 +112,11 @@ export function useUserGroupsViewModel(options?: { useMyTenant?: boolean; tenant
   // nowhere left to surface (design doc W0-1). Same pattern as
   // useAdminsViewModel/useUsersViewModel/useWorkItemViewModel.
   const rawVm = useCrudViewModel<UserGroupListItem, CreateUserGroupRequest, UpdateUserGroupRequest>(
-    [...userGroupKeys.all, tenantId || (useMyTenant ? activeScopeKey : activeScopeKey === "platform" ? "all" : activeScopeKey)],
+    [
+      ...userGroupKeys.all,
+      tenantId ||
+        (useMyTenant ? activeScopeKey : activeScopeKey === "platform" ? "all" : activeScopeKey),
+    ],
     {
       getAll: async (params) => {
         const payload = {

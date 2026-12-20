@@ -621,10 +621,7 @@ export function AcademyEnrollmentsView() {
                   label={t(getStatusLabelKey(item.status))}
                   tone={enrollmentStatusTones[item.status] ?? "neutral"}
                 />
-                <CellStatusDot
-                  label={t(billingDisplay.labelKey)}
-                  tone={billingDisplay.tone}
-                />
+                <CellStatusDot label={t(billingDisplay.labelKey)} tone={billingDisplay.tone} />
                 {item.isAgeOverride && (
                   <Badge variant="warning">{t("academyEnrollments.ageOverrideBadge")}</Badge>
                 )}

@@ -24,7 +24,9 @@ export function registerTenantContextBroadcaster(fn: TenantContextBroadcaster): 
 }
 
 /** Subscribes a UI context provider to clear React state and caches on 403 context rejection. */
-export function subscribeTenantContextRejected(listener: TenantContextRejectionListener): () => void {
+export function subscribeTenantContextRejected(
+  listener: TenantContextRejectionListener,
+): () => void {
   rejectionListeners.add(listener);
   return () => {
     rejectionListeners.delete(listener);

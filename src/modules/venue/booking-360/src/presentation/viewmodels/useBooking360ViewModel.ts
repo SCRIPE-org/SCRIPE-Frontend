@@ -296,8 +296,7 @@ export function useBooking360ViewModel(
       }));
       try {
         const mapKey = "confirm";
-        const shouldCalculateQuote =
-          catalogPricingEnabled || Boolean(reservation.priceSnapshotId);
+        const shouldCalculateQuote = catalogPricingEnabled || Boolean(reservation.priceSnapshotId);
         const priceQuoteId = shouldCalculateQuote
           ? await calculateCurrentQuote(
               reservation,
@@ -340,7 +339,8 @@ export function useBooking360ViewModel(
         let actionError: Booking360State["actionError"] = "failed";
         if (conflict(error)) {
           const refreshed = await load();
-          actionError = refreshed && holdIsAuthoritativelyExpired(refreshed) ? "expired" : "conflict";
+          actionError =
+            refreshed && holdIsAuthoritativelyExpired(refreshed) ? "expired" : "conflict";
         }
         setState((current) => ({ ...current, actionError }));
       } finally {

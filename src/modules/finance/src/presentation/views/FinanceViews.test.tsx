@@ -121,7 +121,9 @@ describe("Sovereign Finance UI — Operational Scope and Line Settlement", () =>
       { id: "br-b", name: "Branch Beta", code: "B" },
     ]);
     mockScopeRepo.listSites.mockResolvedValue([{ id: "site-1", name: "Main Site", code: "S1" }]);
-    mockScopeRepo.listDepartments.mockResolvedValue([{ id: "dept-1", name: "Commercial", code: "D1" }]);
+    mockScopeRepo.listDepartments.mockResolvedValue([
+      { id: "dept-1", name: "Commercial", code: "D1" },
+    ]);
     mockScopeRepo.searchParties.mockResolvedValue([]);
   });
 
@@ -441,7 +443,9 @@ describe("Sovereign Finance UI — Operational Scope and Line Settlement", () =>
       invoiceId: "inv-cons",
       amount: 100,
       allocatedAtUtc: "2026-12-01T12:00:00Z",
-      lineAllocations: [{ invoiceLineId: "line-a", amount: 100, branchId: "br-a", facilityResourceProfileId: null }],
+      lineAllocations: [
+        { invoiceLineId: "line-a", amount: 100, branchId: "br-a", facilityResourceProfileId: null },
+      ],
     });
     mockFinanceRepo.issueReceipt.mockResolvedValue({
       id: "rec-1",
@@ -455,15 +459,22 @@ describe("Sovereign Finance UI — Operational Scope and Line Settlement", () =>
     await waitFor(() => expect(screen.getByText("PAY-001")).toBeInTheDocument());
     fireEvent.click(screen.getByRole("button", { name: "Allocate" }));
 
-    await waitFor(() => expect(screen.getByTestId("finance-payment-allocate-card")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByTestId("finance-payment-allocate-card")).toBeInTheDocument(),
+    );
     fireEvent.click(screen.getByRole("checkbox", { name: "Specify line-level allocations" }));
 
-    await waitFor(() => expect(screen.getByTestId("finance-alloc-line-line-a")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByTestId("finance-alloc-line-line-a")).toBeInTheDocument(),
+    );
     expect(screen.queryByTestId("finance-alloc-line-redacted")).not.toBeInTheDocument();
 
-    fireEvent.change(screen.getByRole("spinbutton", { name: "Allocate amount Branch Alpha Tuition" }), {
-      target: { value: "100" },
-    });
+    fireEvent.change(
+      screen.getByRole("spinbutton", { name: "Allocate amount Branch Alpha Tuition" }),
+      {
+        target: { value: "100" },
+      },
+    );
     fireEvent.click(screen.getByRole("button", { name: "Submit Allocation" }));
 
     await waitFor(() =>
@@ -630,7 +641,9 @@ describe("Sovereign Finance UI — Operational Scope and Line Settlement", () =>
       amount: 75,
       reason: "Customer adjustment",
       refundedAtUtc: "2026-12-01T13:00:00Z",
-      lineRefunds: [{ invoiceLineId: "line-a", amount: 75, branchId: "br-a", facilityResourceProfileId: null }],
+      lineRefunds: [
+        { invoiceLineId: "line-a", amount: 75, branchId: "br-a", facilityResourceProfileId: null },
+      ],
     });
 
     renderWithQuery(<FinancePaymentsView />);
@@ -638,10 +651,14 @@ describe("Sovereign Finance UI — Operational Scope and Line Settlement", () =>
     await waitFor(() => expect(screen.getByText("PAY-001")).toBeInTheDocument());
     fireEvent.click(screen.getByRole("button", { name: "Refund" }));
 
-    await waitFor(() => expect(screen.getByTestId("finance-payment-refund-card")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByTestId("finance-payment-refund-card")).toBeInTheDocument(),
+    );
     fireEvent.click(screen.getByRole("checkbox", { name: "Specify line-level refunds" }));
 
-    await waitFor(() => expect(screen.getByTestId("finance-refund-line-line-a")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByTestId("finance-refund-line-line-a")).toBeInTheDocument(),
+    );
     expect(screen.queryByTestId("finance-refund-line-redacted")).not.toBeInTheDocument();
 
     const refundCard = screen.getByTestId("finance-payment-refund-card");

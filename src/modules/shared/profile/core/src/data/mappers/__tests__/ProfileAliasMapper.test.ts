@@ -79,7 +79,12 @@ describe("Profile neutral organization alias mapping", () => {
       username: "ops",
       organizationAffiliation: "Commercial Tenant Co",
       organizationMemberships: [
-        { tenantId: "t-2", tenantName: "Commercial Tenant Co", roleTitle: "Director", isPrimary: true },
+        {
+          tenantId: "t-2",
+          tenantName: "Commercial Tenant Co",
+          roleTitle: "Director",
+          isPrimary: true,
+        },
       ],
     });
     expect(dossier.clubAffiliation).toBe("Commercial Tenant Co");

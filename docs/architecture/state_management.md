@@ -385,11 +385,11 @@ The document host supplies the first-paint language and direction. Keep the brow
 > [!IMPORTANT]
 > Keep language selection in `LanguageProvider`. Switching languages preserves the current route.
 
-| ❌ DON'T                            | ✅ DO                                   |
-| ----------------------------------- | --------------------------------------- |
-| `src/routes/$locale/index.tsx`         | A shared route with `LanguageProvider` |
-| `next-intl` or `next-i18next`       | Custom `LanguageProvider` with `t()`    |
-| URL-based language (`/en/`, `/ar/`) | Cookie/localStorage-based detection     |
+| ❌ DON'T                            | ✅ DO                                  |
+| ----------------------------------- | -------------------------------------- |
+| `src/routes/$locale/index.tsx`      | A shared route with `LanguageProvider` |
+| `next-intl` or `next-i18next`       | Custom `LanguageProvider` with `t()`   |
+| URL-based language (`/en/`, `/ar/`) | Cookie/localStorage-based detection    |
 
 ---
 

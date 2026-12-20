@@ -7,7 +7,12 @@ import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { cn } from "@core/common/utils";
-import { CRM_CURRENCY_OPTIONS, CrmEntitySearchSelect, type CrmEntityQuickCreateInitialValues, type CrmEntitySearchItem } from "@modules/crm/shared";
+import {
+  CRM_CURRENCY_OPTIONS,
+  CrmEntitySearchSelect,
+  type CrmEntityQuickCreateInitialValues,
+  type CrmEntitySearchItem,
+} from "@modules/crm/shared";
 import type { DealKind } from "../../domain/entities/LeadEntity";
 
 /** Props for `ConvertLeadFormFields`. */

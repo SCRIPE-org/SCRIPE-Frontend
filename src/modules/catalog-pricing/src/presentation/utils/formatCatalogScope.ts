@@ -27,7 +27,9 @@ export function buildCatalogScopeLabels(
 ): string[] {
   const parts: string[] = [];
   if (item.branchId) {
-    parts.push(`${labels.branch}: ${branchNameById.get(item.branchId) ?? item.branchId.slice(0, 8)}`);
+    parts.push(
+      `${labels.branch}: ${branchNameById.get(item.branchId) ?? item.branchId.slice(0, 8)}`,
+    );
   }
   if (item.siteId) {
     parts.push(`${labels.site}: ${siteNameById.get(item.siteId) ?? item.siteId.slice(0, 8)}`);

@@ -15,10 +15,7 @@ function translate(key: string): string {
 describe("validateCreateSeason", () => {
   it("returns actionable feedback for every required field", () => {
     expect(
-      validateCreateSeason(
-        { nameEn: "", nameAr: " ", startDate: "", endDate: "" },
-        translate,
-      ),
+      validateCreateSeason({ nameEn: "", nameAr: " ", startDate: "", endDate: "" }, translate),
     ).toEqual({
       nameEn: "Enter the season name in English.",
       nameAr: "Enter the season name in Arabic.",

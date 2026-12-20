@@ -1,6 +1,15 @@
 "use client";
 
-import { AlertTriangle, Lock, RotateCcw, Shield, Trash2, Unlock, UserPlus, Users } from "lucide-react";
+import {
+  AlertTriangle,
+  Lock,
+  RotateCcw,
+  Shield,
+  Trash2,
+  Unlock,
+  UserPlus,
+  Users,
+} from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { Badge } from "@core/ui/badge";
@@ -13,13 +22,7 @@ import {
   DialogTitle,
 } from "@core/ui/dialog";
 import { Label } from "@core/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { CrmEntitySearchSelect } from "@modules/crm/shared";
 import type { CrmWorkflowDefinition } from "../../../domain/constants/crmWorkflowDefaults";
 import type {
@@ -95,9 +98,7 @@ export function CrmPipelineAccessDialog({
 
             <Select
               value={vm.accessMode}
-              onValueChange={(val) =>
-                void vm.handleAccessModeChange(val as CrmPipelineAccessMode)
-              }
+              onValueChange={(val) => void vm.handleAccessModeChange(val as CrmPipelineAccessMode)}
               disabled={vm.isUpdatingMode}
             >
               <SelectTrigger
@@ -149,7 +150,9 @@ export function CrmPipelineAccessDialog({
                   <p className="font-semibold">
                     {t("crmWorkflows.pipelinesPage.accessControl.confirmEmptyRestrictedTitle")}
                   </p>
-                  <p>{t("crmWorkflows.pipelinesPage.accessControl.confirmEmptyRestrictedMessage")}</p>
+                  <p>
+                    {t("crmWorkflows.pipelinesPage.accessControl.confirmEmptyRestrictedMessage")}
+                  </p>
                   <div className="flex flex-wrap justify-end gap-2 pt-1">
                     <Button
                       type="button"
@@ -220,9 +223,7 @@ export function CrmPipelineAccessDialog({
                   entityKind={vm.principalKind === "Team" ? "team" : "user"}
                   value={vm.principalId}
                   initialLabel={vm.principalLabel}
-                  onChange={(val, item) =>
-                    vm.setPrincipalSelection(val, item?.label ?? "")
-                  }
+                  onChange={(val, item) => vm.setPrincipalSelection(val, item?.label ?? "")}
                   allowClear
                 />
               </div>
@@ -233,9 +234,7 @@ export function CrmPipelineAccessDialog({
                 </Label>
                 <Select
                   value={vm.accessLevel}
-                  onValueChange={(val) =>
-                    vm.setAccessLevel(val as CrmPipelineAccessLevel)
-                  }
+                  onValueChange={(val) => vm.setAccessLevel(val as CrmPipelineAccessLevel)}
                 >
                   <SelectTrigger
                     data-testid="pipeline-acl-level-select"
@@ -340,31 +339,31 @@ export function CrmPipelineAccessDialog({
                           )}
                         </div>
                       </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <Badge
-                        variant={entry.accessLevel === "Manager" ? "info" : "secondary"}
-                        className="text-[10px]"
-                      >
-                        {entry.accessLevel === "Manager"
-                          ? t("crmWorkflows.pipelinesPage.accessControl.levelManager")
-                          : entry.accessLevel === "Participant"
-                            ? t("crmWorkflows.pipelinesPage.accessControl.levelParticipant")
-                            : t("crmWorkflows.pipelinesPage.accessControl.levelViewer")}
-                      </Badge>
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant="ghost"
-                        className="h-7 w-7 text-destructive"
-                        disabled={vm.isRevoking}
-                        onClick={() => vm.handleRevoke(entry.id)}
-                        data-testid={`pipeline-acl-revoke-${entry.id}`}
-                        aria-label={t("crmWorkflows.pipelinesPage.accessControl.revokeAriaLabel")}
-                      >
-                        <Trash2 className="size-3.5" />
-                      </Button>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <Badge
+                          variant={entry.accessLevel === "Manager" ? "info" : "secondary"}
+                          className="text-[10px]"
+                        >
+                          {entry.accessLevel === "Manager"
+                            ? t("crmWorkflows.pipelinesPage.accessControl.levelManager")
+                            : entry.accessLevel === "Participant"
+                              ? t("crmWorkflows.pipelinesPage.accessControl.levelParticipant")
+                              : t("crmWorkflows.pipelinesPage.accessControl.levelViewer")}
+                        </Badge>
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          className="h-7 w-7 text-destructive"
+                          disabled={vm.isRevoking}
+                          onClick={() => vm.handleRevoke(entry.id)}
+                          data-testid={`pipeline-acl-revoke-${entry.id}`}
+                          aria-label={t("crmWorkflows.pipelinesPage.accessControl.revokeAriaLabel")}
+                        >
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      </div>
                     </div>
-                  </div>
                   );
                 })}
               </div>

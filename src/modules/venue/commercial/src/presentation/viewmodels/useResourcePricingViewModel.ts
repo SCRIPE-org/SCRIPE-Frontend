@@ -108,7 +108,12 @@ export function useResourcePricingViewModel({
     } finally {
       setLoading(false);
     }
-  }, [commercialPricingRepository, messages.fallbackError, schedulableResourceRepository, venueEnabled]);
+  }, [
+    commercialPricingRepository,
+    messages.fallbackError,
+    schedulableResourceRepository,
+    venueEnabled,
+  ]);
 
   const loadConfiguration = useCallback(
     async (resourceId: string) => {

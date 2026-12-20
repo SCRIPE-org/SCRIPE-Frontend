@@ -15,11 +15,7 @@ import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
-import type {
-  CreateTeamPayload,
-  TeamDetail,
-  UpdateTeamPayload,
-} from "../../domain/entities/Team";
+import type { CreateTeamPayload, TeamDetail, UpdateTeamPayload } from "../../domain/entities/Team";
 import type { Department } from "../../../../departments";
 
 export interface TeamFormDialogProps {
@@ -111,11 +107,7 @@ function TeamFormBody({
 
           <div className="space-y-1.5">
             <Label>{t("teams.fields.department")}</Label>
-            <Select
-              value={departmentId}
-              onValueChange={setDepartmentId}
-              disabled={isSubmitting}
-            >
+            <Select value={departmentId} onValueChange={setDepartmentId} disabled={isSubmitting}>
               <SelectTrigger>
                 <SelectValue placeholder={t("teams.placeholders.selectDepartment")} />
               </SelectTrigger>

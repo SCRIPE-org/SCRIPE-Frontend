@@ -17,10 +17,7 @@ import type {
 } from "../types/RoleModelTypes";
 import type { PermissionModel, PermissionModuleGroupJson } from "@modules/identity/core";
 import type { CurrentTenantRoleListParams } from "./IRoleRepository";
-import type {
-  RoleTemplate,
-  CreateRoleFromTemplateRequest,
-} from "../entities/RoleRequests";
+import type { RoleTemplate, CreateRoleFromTemplateRequest } from "../entities/RoleRequests";
 
 /**
  * Interface defining property specifications, keys types, and structural contract rules for service role list params.

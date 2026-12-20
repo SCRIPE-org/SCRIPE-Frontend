@@ -8,6 +8,8 @@ export class CurrencyRatesService {
   constructor(private readonly apiService: IApiService) {}
 
   getRates(baseCurrency: string = "USD"): Promise<Record<string, number>> {
-    return this.apiService.get<Record<string, number>>(CURRENCY_RATES_ENDPOINTS.RATES(baseCurrency));
+    return this.apiService.get<Record<string, number>>(
+      CURRENCY_RATES_ENDPOINTS.RATES(baseCurrency),
+    );
   }
 }

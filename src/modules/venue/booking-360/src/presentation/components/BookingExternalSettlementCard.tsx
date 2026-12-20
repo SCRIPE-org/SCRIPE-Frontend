@@ -118,7 +118,10 @@ export function BookingExternalSettlementCard({
               loading={submitting}
               disabled={submitting || !reference.trim()}
               onClick={async () => {
-                const ok = await onConfirmExternalSettlement(reference.trim(), notes.trim() || undefined);
+                const ok = await onConfirmExternalSettlement(
+                  reference.trim(),
+                  notes.trim() || undefined,
+                );
                 if (ok) {
                   setNotes("");
                 }

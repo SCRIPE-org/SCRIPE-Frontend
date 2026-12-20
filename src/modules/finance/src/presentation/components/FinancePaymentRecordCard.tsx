@@ -67,7 +67,9 @@ export function FinancePaymentRecordCard({ model }: FinancePaymentRecordCardProp
                     <SelectValue placeholder={t("finance.payments.selectInvoice")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={NONE_VALUE}>{t("finance.payments.selectInvoice")}</SelectItem>
+                    <SelectItem value={NONE_VALUE}>
+                      {t("finance.payments.selectInvoice")}
+                    </SelectItem>
                     {openInvoices.map((inv) => (
                       <SelectItem key={inv.id} value={inv.id}>
                         {inv.invoiceNumber} — {inv.currencyCode} {inv.outstandingAmount}

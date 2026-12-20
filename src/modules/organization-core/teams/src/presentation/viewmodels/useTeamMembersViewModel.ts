@@ -57,7 +57,9 @@ export function useTeamMembersViewModel(teamId: string | null) {
       });
     },
     onError: (err) => {
-      setMutationError(err instanceof Error && err.message ? err.message : "Failed to save member.");
+      setMutationError(
+        err instanceof Error && err.message ? err.message : "Failed to save member.",
+      );
     },
   });
 

@@ -8,11 +8,7 @@ export default function WorkspaceCatalogPricingLoading() {
   const { t } = useI18n();
 
   return (
-    <output
-      className="flex flex-col gap-6 p-6"
-      aria-busy="true"
-      aria-label={t("common.loading")}
-    >
+    <output className="flex flex-col gap-6 p-6" aria-busy="true" aria-label={t("common.loading")}>
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Skeleton shape="circle" className="h-12 w-12" />
