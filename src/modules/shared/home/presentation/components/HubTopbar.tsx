@@ -98,7 +98,7 @@ export function HubTopbar({
 }: HubTopbarProps) {
   const { t, direction } = useI18n();
   const { cardStyle } = useSettings();
-  const { logoUrl, appName, isTenantContext } = useTenantBranding();
+  const { logoUrl, vectorLogoUrl, hasCustomLogo, appName, isTenantContext } = useTenantBranding();
   const { activeTenantName, isPlatform } = useAdminContext();
   const { hasPermission } = usePermissions();
   const user = useAppStore((s) => s.user);
@@ -159,11 +159,15 @@ export function HubTopbar({
     ? t("chrome.section.platform")
     : (activeTenantName ?? userTenantName ?? t("chrome.section.organization"));
 
+  const resolvedHubLogo = vectorLogoUrl || logoUrl;
   const showTenantLogo = Boolean(
     isTenantContext &&
-    logoUrl &&
-    logoUrl !== "/brand/app-logo-1024.png" &&
-    failedLogoUrl !== logoUrl,
+    (hasCustomLogo ??
+      (resolvedHubLogo &&
+        resolvedHubLogo !== "/brand/app-logo-1024.png" &&
+        resolvedHubLogo !== "/brand/app-logo.svg")) &&
+    resolvedHubLogo &&
+    failedLogoUrl !== resolvedHubLogo,
   );
 
   return (
@@ -182,15 +186,15 @@ export function HubTopbar({
           aria-label={t("workspaceHub.launchpad.brandMarkAria")}
         >
           <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-nx-md border border-nx-line bg-nx-surface">
-            {showTenantLogo && logoUrl ? (
+            {showTenantLogo && resolvedHubLogo ? (
               <Image
-                src={logoUrl}
+                src={resolvedHubLogo}
                 alt={appName}
                 width={32}
                 height={32}
                 unoptimized
                 className="h-8 w-8 object-contain"
-                onError={() => setFailedLogoUrl(logoUrl)}
+                onError={() => setFailedLogoUrl(resolvedHubLogo)}
               />
             ) : (
               <Image

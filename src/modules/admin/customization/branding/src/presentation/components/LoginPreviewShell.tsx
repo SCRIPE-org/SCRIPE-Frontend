@@ -205,7 +205,7 @@ export function LoginPreviewShell() {
   })();
 
   const logoUrl =
-    sanitizeCssAssetUrl(rawParsed.logoUrl as string | undefined) || "/brand/app-logo-1024.png";
+    sanitizeCssAssetUrl(rawParsed.logoUrl as string | undefined) || "/brand/app-logo.svg";
   const companyName = (rawParsed.companyName as string) || BRAND.name;
   const copyrightText = (rawParsed.copyrightText as string) || "";
 

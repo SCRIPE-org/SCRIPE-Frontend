@@ -53,13 +53,17 @@ export function AdaptiveWorkspaceSwitcher({
 }: AdaptiveWorkspaceSwitcherProps) {
   const { language, t } = useI18n();
   const pathname = usePathname() ?? "/";
-  const { logoUrl: tenantLogoUrl } = useTenantBranding();
+  const { vectorLogoUrl, logoUrl: tenantLogoUrl, hasCustomLogo } = useTenantBranding();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
-  const logoSrc = tenantLogoUrl || "/brand/app-logo.svg";
+  const logoSrc =
+    vectorLogoUrl ||
+    (hasCustomLogo ? tenantLogoUrl : null) ||
+    (tenantLogoUrl && tenantLogoUrl !== "/brand/app-logo-1024.png" ? tenantLogoUrl : null) ||
+    "/brand/app-logo.svg";
   const activeLabel = activeWorkspace
     ? activeWorkspace.getLocalizedName(language)
     : t("chrome.allWorkspaces");

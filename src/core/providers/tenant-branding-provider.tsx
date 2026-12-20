@@ -51,11 +51,17 @@ export interface TenantBrandingData {
   settingsVersion: number;
 }
 
+export const DEFAULT_PLATFORM_LOGO_URL = "/brand/app-logo.svg";
+
 export interface TenantBrandingContextValue {
   /** Display name: displayName → companyName → name → BRAND.name */
   appName: string;
-  /** Resolved absolute logo URL (prefers darkLogoUrl in Dark mode) or default */
+  /** Legacy-compatible logo URL (retains /brand/app-logo-1024.png sentinel for frozen LegacyHubTopbar & Legacy Nexus). */
   logoUrl: string;
+  /** Operational logo URL (defaults to flat vector /brand/app-logo.svg when no custom tenant logo is active). */
+  vectorLogoUrl?: string;
+  /** True when an active Light or Dark custom tenant logo resolved cleanly. */
+  hasCustomLogo?: boolean;
   /** Resolved dark-mode logo URL when configured */
   darkLogoUrl: string | null;
   /** Favicon URL if available */
@@ -84,6 +90,8 @@ export interface TenantBrandingContextValue {
 const TenantBrandingContext = createContext<TenantBrandingContextValue>({
   appName: BRAND.name,
   logoUrl: "/brand/app-logo-1024.png",
+  vectorLogoUrl: DEFAULT_PLATFORM_LOGO_URL,
+  hasCustomLogo: false,
   darkLogoUrl: null,
   faviconUrl: null,
   verifiedDomain: null,
@@ -202,9 +210,9 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
     resolvedTheme === "dark" && branding?.darkLogoUrl ? branding.darkLogoUrl : branding?.logoUrl;
   const activeResolvedLogo =
     resolvedTheme === "dark" && branding?.darkLogoUrl ? resolvedDarkLogoUrl : resolvedLogoUrl;
-  const logoUrl = activeRawLogo
-    ? activeResolvedLogo || "/brand/app-logo-1024.png"
-    : "/brand/app-logo-1024.png";
+  const hasCustomLogo = Boolean(activeRawLogo && activeResolvedLogo);
+  const vectorLogoUrl = hasCustomLogo ? activeResolvedLogo : DEFAULT_PLATFORM_LOGO_URL;
+  const logoUrl = hasCustomLogo ? activeResolvedLogo : "/brand/app-logo-1024.png";
   const faviconUrl = branding?.faviconUrl ? resolvedFaviconUrl || null : null;
   const verifiedDomain = branding?.verifiedDomain?.trim() || null;
   const companyName = governedDisplayName;
@@ -356,6 +364,8 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
   const value: TenantBrandingContextValue = {
     appName,
     logoUrl,
+    vectorLogoUrl,
+    hasCustomLogo,
     darkLogoUrl,
     faviconUrl,
     verifiedDomain,

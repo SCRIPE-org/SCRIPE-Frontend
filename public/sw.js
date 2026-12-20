@@ -6,7 +6,13 @@ const CACHE_VERSION = "scripe-v3-static-only";
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 
 // Offline fallback shell and public static branding only. Root HTML varies per session.
-const APP_SHELL = ["/manifest.json", "/brand/app-logo-1024.png", "/offline.html", "/offline.js"];
+const APP_SHELL = [
+  "/manifest.json",
+  "/brand/app-logo.svg",
+  "/brand/app-logo-1024.png",
+  "/offline.html",
+  "/offline.js",
+];
 
 function hasNoStoreOrPrivateCacheHeader(response) {
   const cc = (response.headers.get("cache-control") || "").toLowerCase();
