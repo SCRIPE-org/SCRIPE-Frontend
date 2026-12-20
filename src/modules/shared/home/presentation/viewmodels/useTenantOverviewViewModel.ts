@@ -36,10 +36,10 @@ function readCachedTenantOverviewLayout(tenantId: string | null | undefined): Te
   const cacheKey = getLayoutCacheKey(tenantId);
   if (!cacheKey) return DEFAULT_TENANT_OVERVIEW_LAYOUT;
 
-  const cached = localStorage.getItem(cacheKey);
-  if (!cached) return DEFAULT_TENANT_OVERVIEW_LAYOUT;
-
   try {
+    const cached = localStorage.getItem(cacheKey);
+    if (!cached) return DEFAULT_TENANT_OVERVIEW_LAYOUT;
+
     const parsed = JSON.parse(cached) as { widgets?: unknown };
     if (Array.isArray(parsed?.widgets) && parsed.widgets.length > 0) {
       const sanitized = sanitizeOverviewWidgetsForApi(
@@ -50,7 +50,7 @@ function readCachedTenantOverviewLayout(tenantId: string | null | undefined): Te
       }
     }
   } catch {
-    // Ignore malformed browser cache and fall back to default layout
+    // Ignore storage access errors (SecurityError) and malformed browser cache
   }
 
   return DEFAULT_TENANT_OVERVIEW_LAYOUT;
@@ -64,10 +64,14 @@ function writeCachedTenantOverviewLayout(
   const cacheKey = getLayoutCacheKey(tenantId);
   if (!cacheKey) return;
 
-  if (layout && layout.widgets.length > 0) {
-    localStorage.setItem(cacheKey, JSON.stringify(layout));
-  } else {
-    localStorage.removeItem(cacheKey);
+  try {
+    if (layout && layout.widgets.length > 0) {
+      localStorage.setItem(cacheKey, JSON.stringify(layout));
+    } else {
+      localStorage.removeItem(cacheKey);
+    }
+  } catch {
+    // Ignore QuotaExceededError / SecurityError so server-confirmed saves never fail falsely
   }
 }
 
@@ -117,11 +121,11 @@ export function useTenantOverviewViewModel() {
   const hasDashboardPermission = can("dashboard.view");
   const hasTenantViewPermission =
     can("tenants.view_self") || can("tenants.view_details") || can("tenants.view");
+  const hasTenantSettingsViewPermission = can(SYSTEM_PERMISSIONS.TENANT_SETTINGS_VIEW);
   const canUpdateCustomization = usePermission(SYSTEM_PERMISSIONS.TENANT_SETTINGS_UPDATE);
-  // Require both explicit permission (`tenant_settings.update`) and active non-impersonated context
-  const canCustomize = canUpdateCustomization && !isImpersonating;
-  const hasTenantSettingsViewPermission =
-    can(SYSTEM_PERMISSIONS.TENANT_SETTINGS_VIEW) || canUpdateCustomization;
+  // Both GET (for live rowVersion) and PUT require `tenant_settings.view` + `tenant_settings.update` without impersonation
+  const canCustomize =
+    hasTenantSettingsViewPermission && canUpdateCustomization && !isImpersonating;
 
   const overviewVm = useOverviewViewModel(hasDashboardPermission);
 
@@ -191,7 +195,9 @@ export function useTenantOverviewViewModel() {
   // ══════════════════════════════════════════════════════════
 
   const [layout, setLayout] = useState<TenantOverviewLayout>(() =>
-    readCachedTenantOverviewLayout(tenantId),
+    hasTenantSettingsViewPermission
+      ? readCachedTenantOverviewLayout(tenantId)
+      : DEFAULT_TENANT_OVERVIEW_LAYOUT,
   );
   const [isEditing, setIsEditing] = useState(false);
   const [draftLayout, setDraftLayout] = useState<TenantOverviewLayout>(layout);
@@ -202,24 +208,45 @@ export function useTenantOverviewViewModel() {
   const rowVersionRef = useRef<string | null>(null);
   const isEditingRef = useRef(false);
   const previousTenantIdRef = useRef(tenantId);
+  const previousHasViewRef = useRef(hasTenantSettingsViewPermission);
 
   useEffect(() => {
     isEditingRef.current = isEditing;
   }, [isEditing]);
 
-  // Reset tenant-scoped cache & concurrency state when active tenant changes
+  // Reset tenant-scoped cache & concurrency state when active tenant or view permission changes
   useEffect(() => {
-    if (previousTenantIdRef.current === tenantId) return;
+    if (
+      previousTenantIdRef.current === tenantId &&
+      previousHasViewRef.current === hasTenantSettingsViewPermission
+    ) {
+      return;
+    }
     previousTenantIdRef.current = tenantId;
+    previousHasViewRef.current = hasTenantSettingsViewPermission;
     rowVersionRef.current = null;
-    const cached = readCachedTenantOverviewLayout(tenantId);
+    const nextLayout = hasTenantSettingsViewPermission
+      ? readCachedTenantOverviewLayout(tenantId)
+      : DEFAULT_TENANT_OVERVIEW_LAYOUT;
     queueMicrotask(() => {
-      setLayout(cached);
-      setDraftLayout(cached);
+      setLayout(nextLayout);
+      setDraftLayout(nextLayout);
       setIsEditing(false);
+      setIsLibraryOpen(false);
       setLocalSettingsRequired(false);
     });
-  }, [tenantId]);
+  }, [tenantId, hasTenantSettingsViewPermission]);
+
+  // Teardown edit mode & widget library immediately on live impersonation start or role downgrade
+  useEffect(() => {
+    if (canCustomize || (!isEditing && !isLibraryOpen)) return;
+    queueMicrotask(() => {
+      setDraftLayout(layout);
+      setIsEditing(false);
+      setIsLibraryOpen(false);
+      setLocalSettingsRequired(false);
+    });
+  }, [canCustomize, isEditing, isLibraryOpen, layout]);
 
   const applyServerLayoutSnapshot = useCallback(
     (snapshot: TenantOverviewLayoutDto, preserveDraft = false) => {
@@ -239,17 +266,18 @@ export function useTenantOverviewViewModel() {
   // Hydrate server layout and live RowVersion when GET /overview-layout resolves
   useEffect(() => {
     const snapshot = overviewLayoutQuery.data;
-    if (!snapshot) return;
+    if (!hasTenantSettingsViewPermission || !snapshot) return;
     rowVersionRef.current = snapshot.rowVersion ?? null;
     queueMicrotask(() => {
       applyServerLayoutSnapshot(snapshot, isEditingRef.current);
     });
-  }, [overviewLayoutQuery.data, applyServerLayoutSnapshot]);
+  }, [hasTenantSettingsViewPermission, overviewLayoutQuery.data, applyServerLayoutSnapshot]);
 
   const enterEditMode = useCallback(() => {
+    if (!canCustomize) return;
     setDraftLayout(layout);
     setIsEditing(true);
-  }, [layout]);
+  }, [canCustomize, layout]);
 
   const cancelEditMode = useCallback(() => {
     setDraftLayout(layout);
@@ -318,6 +346,18 @@ export function useTenantOverviewViewModel() {
 
   const snapshotRowVersion = overviewLayoutQuery.data?.rowVersion ?? null;
 
+  const resolveCurrentRowVersion = useCallback(async (): Promise<string | null> => {
+    const cachedVersion = rowVersionRef.current ?? snapshotRowVersion;
+    if (cachedVersion) return cachedVersion;
+    if (!hasTenantSettingsViewPermission) return null;
+    const refreshed = await overviewLayoutQuery.refetch();
+    const fetchedVersion = refreshed?.data?.rowVersion ?? null;
+    if (refreshed?.data) {
+      rowVersionRef.current = fetchedVersion;
+    }
+    return fetchedVersion;
+  }, [hasTenantSettingsViewPermission, overviewLayoutQuery, snapshotRowVersion]);
+
   const saveLayout = useCallback(async () => {
     if (!canCustomize) {
       return;
@@ -326,7 +366,7 @@ export function useTenantOverviewViewModel() {
     setIsSavingLayout(true);
     try {
       const sanitizedWidgets = sanitizeOverviewWidgetsForApi(draftLayout.widgets);
-      const currentRowVersion = rowVersionRef.current ?? snapshotRowVersion;
+      const currentRowVersion = await resolveCurrentRowVersion();
 
       // Persist strictly via dedicated overview-layout endpoint (`widgets` only — XOR rule)
       const saved = await updateTenantOverviewLayout({
@@ -369,7 +409,7 @@ export function useTenantOverviewViewModel() {
   }, [
     canCustomize,
     draftLayout.widgets,
-    snapshotRowVersion,
+    resolveCurrentRowVersion,
     tenantId,
     queryClient,
     toastSuccess,
@@ -398,7 +438,7 @@ export function useTenantOverviewViewModel() {
       const sanitizedDefaults = sanitizeOverviewWidgetsForApi(
         DEFAULT_TENANT_OVERVIEW_LAYOUT.widgets,
       );
-      const currentRowVersion = rowVersionRef.current ?? snapshotRowVersion;
+      const currentRowVersion = await resolveCurrentRowVersion();
 
       const saved = await updateTenantOverviewLayout({
         version: 1,
@@ -430,7 +470,7 @@ export function useTenantOverviewViewModel() {
   }, [
     canCustomize,
     isEditing,
-    snapshotRowVersion,
+    resolveCurrentRowVersion,
     tenantId,
     queryClient,
     toastSuccess,

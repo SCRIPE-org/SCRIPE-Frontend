@@ -607,4 +607,167 @@ describe("useTenantOverviewViewModel Customization", () => {
     expect(statsQueryCall).toBeDefined();
     expect(statsQueryCall![0].enabled).toBe(true);
   });
+
+  it("disables GET overview-layout, ignores cached custom layout, and blocks customization without tenant_settings.view", async () => {
+    localStorage.setItem(
+      "scr_tenant_overview_layout_tenant-123",
+      JSON.stringify({
+        version: 1,
+        widgets: [
+          {
+            id: "secret-widget",
+            widgetId: "heroBanner",
+            colSpan: 12,
+            visible: true,
+            customTitle: "Executive Secret Board",
+          },
+        ],
+      }),
+    );
+    vi.mocked(usePermission).mockReturnValue(true); // tenant_settings.update only
+    vi.mocked(usePermissions).mockReturnValue({
+      has: vi.fn((perm: string) => perm === "dashboard.view"),
+      hasPermission: vi.fn((perm: string) => perm === "dashboard.view"),
+      canAccessPage: vi.fn(() => true),
+    } as any);
+
+    const { result } = renderHook(() => useTenantOverviewViewModel());
+    await act(async () => {});
+
+    const layoutQueryCall = vi
+      .mocked(useQuery)
+      .mock.calls.find(
+        (call) => Array.isArray(call[0]?.queryKey) && call[0].queryKey[1] === "overview-layout",
+      );
+    expect(layoutQueryCall).toBeDefined();
+    expect(layoutQueryCall![0].enabled).toBe(false);
+    expect(result.current.canCustomize).toBe(false);
+    expect(result.current.activeLayout.widgets).toHaveLength(
+      DEFAULT_TENANT_OVERVIEW_LAYOUT.widgets.length,
+    );
+    expect(result.current.activeLayout.widgets[0].customTitle).toBeUndefined();
+
+    act(() => {
+      result.current.enterEditMode();
+    });
+    expect(result.current.isEditing).toBe(false);
+  });
+
+  it("survives restricted localStorage read/write errors without crashing or firing false save errors", async () => {
+    vi.mocked(window.localStorage.getItem).mockImplementation(() => {
+      throw new DOMException("Access denied", "SecurityError");
+    });
+    vi.mocked(window.localStorage.setItem).mockImplementation(() => {
+      throw new DOMException("Storage full", "QuotaExceededError");
+    });
+    vi.mocked(window.localStorage.removeItem).mockImplementation(() => {
+      throw new DOMException("Access denied", "SecurityError");
+    });
+
+    const { result } = renderHook(() => useTenantOverviewViewModel());
+    await act(async () => {});
+
+    expect(result.current.activeLayout.widgets).toHaveLength(
+      DEFAULT_TENANT_OVERVIEW_LAYOUT.widgets.length,
+    );
+
+    act(() => {
+      result.current.enterEditMode();
+      result.current.updateDraftLayout({
+        version: 1,
+        widgets: [{ id: "w1", widgetId: "quickActions", colSpan: 12, visible: true }],
+      });
+    });
+
+    await act(async () => {
+      await result.current.saveLayout();
+    });
+
+    expect(updateTenantOverviewLayout).toHaveBeenCalledTimes(1);
+    expect(result.current.isEditing).toBe(false);
+    expect(toastErrorMock).not.toHaveBeenCalled();
+    expect(toastSuccessMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("tears down edit mode, library, and unsaved draft when canCustomize transitions to false mid-session", async () => {
+    const { result, rerender } = renderHook(() => useTenantOverviewViewModel());
+    await act(async () => {});
+
+    act(() => {
+      result.current.enterEditMode();
+      result.current.setIsLibraryOpen(true);
+      result.current.updateDraftLayout({
+        version: 1,
+        widgets: [{ id: "w1", widgetId: "quickActions", colSpan: 12, visible: true }],
+      });
+    });
+    expect(result.current.isEditing).toBe(true);
+    expect(result.current.isLibraryOpen).toBe(true);
+    expect(result.current.hasUnsavedChanges).toBe(true);
+
+    // Simulate live impersonation start or SignalR role downgrade
+    vi.mocked(useAdminContext).mockReturnValue({
+      activeTenantId: "tenant-123",
+      activeTenantName: "Acme Sports",
+      isImpersonating: true,
+    } as any);
+
+    await act(async () => {
+      rerender();
+    });
+
+    expect(result.current.canCustomize).toBe(false);
+    expect(result.current.isEditing).toBe(false);
+    expect(result.current.isLibraryOpen).toBe(false);
+    expect(result.current.localSettingsRequired).toBe(false);
+    expect(result.current.hasUnsavedChanges).toBe(false);
+  });
+
+  it("refetches rowVersion before PUT when Save or Restore is clicked before initial GET completes", async () => {
+    overviewLayoutData = null;
+    overviewLayoutRefetch.mockResolvedValue({
+      data: {
+        version: 1,
+        widgets: [],
+        overviewLayoutJson: null,
+        rowVersion: "rv-fast-1",
+      },
+    });
+
+    const { result } = renderHook(() => useTenantOverviewViewModel());
+
+    act(() => {
+      result.current.enterEditMode();
+      result.current.updateDraftLayout({
+        version: 1,
+        widgets: [{ id: "w1", widgetId: "quickActions", colSpan: 6, visible: true }],
+      });
+    });
+
+    await act(async () => {
+      await result.current.saveLayout();
+    });
+
+    expect(overviewLayoutRefetch).toHaveBeenCalledTimes(1);
+    expect(updateTenantOverviewLayout).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(updateTenantOverviewLayout).mock.calls[0][0].rowVersion).toBe("rv-fast-1");
+
+    // Verify restoreDefaultLayout also refetches rowVersion on a fresh pre-GET mount
+    overviewLayoutRefetch.mockResolvedValue({
+      data: {
+        version: 1,
+        widgets: [],
+        overviewLayoutJson: null,
+        rowVersion: "rv-fast-restore",
+      },
+    });
+    const { result: restoreResult } = renderHook(() => useTenantOverviewViewModel());
+    await act(async () => {
+      await restoreResult.current.restoreDefaultLayout();
+    });
+    expect(overviewLayoutRefetch).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(updateTenantOverviewLayout).mock.calls[1][0].rowVersion).toBe(
+      "rv-fast-restore",
+    );
+  });
 });

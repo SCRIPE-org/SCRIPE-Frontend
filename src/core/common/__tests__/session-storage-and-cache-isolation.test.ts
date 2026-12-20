@@ -163,6 +163,8 @@ const origLs = {
   removeItem: window.localStorage.removeItem,
   clear: window.localStorage.clear,
 };
+const origLsLengthDesc = Object.getOwnPropertyDescriptor(window.localStorage, "length");
+const origLsKeyDesc = Object.getOwnPropertyDescriptor(window.localStorage, "key");
 
 function installBackingLocalStorage(): Map<string, string> {
   const store = new Map<string, string>();
@@ -184,12 +186,30 @@ function installBackingLocalStorage(): Map<string, string> {
     "clear",
     vi.fn(() => store.clear()),
   );
+  Object.defineProperty(window.localStorage, "length", {
+    configurable: true,
+    get: () => store.size,
+  });
+  Object.defineProperty(window.localStorage, "key", {
+    configurable: true,
+    value: vi.fn((index: number) => Array.from(store.keys())[index] ?? null),
+  });
   return store;
 }
 
 function restoreBackingLocalStorage(): void {
   for (const [k, fn] of Object.entries(origLs)) {
     Object.defineProperty(window.localStorage, k, { configurable: true, value: fn });
+  }
+  if (origLsLengthDesc) {
+    Object.defineProperty(window.localStorage, "length", origLsLengthDesc);
+  } else {
+    delete (window.localStorage as unknown as Record<string, unknown>).length;
+  }
+  if (origLsKeyDesc) {
+    Object.defineProperty(window.localStorage, "key", origLsKeyDesc);
+  } else {
+    delete (window.localStorage as unknown as Record<string, unknown>).key;
   }
 }
 
@@ -341,10 +361,15 @@ describe("Logout, cross-tab broadcast, cookie & module storage isolation (SS-01,
     document.documentElement.setAttribute("data-reduced-motion", "true");
     document.documentElement.setAttribute("data-density", "compact");
     window.localStorage.setItem(STORAGE_KEYS.PREF_REDUCED_MOTION, "true");
+    window.localStorage.setItem(
+      "scr_tenant_overview_layout_tenant-ahly",
+      '{"version":1,"widgets":[{"id":"w1","widgetId":"heroBanner","colSpan":12,"visible":true}]}',
+    );
 
     sweepScopedPreferenceStorage();
 
     expect(window.localStorage.getItem(STORAGE_KEYS.PREF_REDUCED_MOTION)).toBeNull();
+    expect(window.localStorage.getItem("scr_tenant_overview_layout_tenant-ahly")).toBeNull();
     expect(document.documentElement.hasAttribute("data-reduced-motion")).toBe(false);
     expect(document.documentElement.getAttribute("data-density")).toBe("comfortable");
 

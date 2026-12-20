@@ -122,7 +122,12 @@ export function sweepScopedPreferenceStorage(): void {
       const dynamicPrefKeys: string[] = [];
       for (let i = 0; i < storage.length; i += 1) {
         const key = storage.key(i);
-        if (key && (key.startsWith("scr_pref_") || key.startsWith("scr_dash_"))) {
+        if (
+          key &&
+          (key.startsWith("scr_pref_") ||
+            key.startsWith("scr_dash_") ||
+            key.startsWith("scr_tenant_overview_layout_"))
+        ) {
           dynamicPrefKeys.push(key);
         }
       }
