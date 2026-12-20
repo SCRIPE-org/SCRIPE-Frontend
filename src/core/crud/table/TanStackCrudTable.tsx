@@ -42,6 +42,7 @@ import {
   ChevronRight,
   ChevronLeft,
 } from "lucide-react";
+import { buildColumnLayouts } from "./dataGridColumnLayout";
 import { DataGridToolbar } from "./DataGridToolbar";
 import { resolveDataGridPagination } from "./dataGridPagination";
 import { DataGridFooter } from "./DataGridFooter";
@@ -65,19 +66,11 @@ import {
   EXPAND_COLUMN_WIDTH_PX,
   formatCellValue,
   isInteractiveEventTarget,
-  NARROW_PRIMARY_COL_MAX_MIN_WIDTH_PX,
   resolveEffectiveColumnVisibility,
   resolvePinnedOffsets,
   WORKBENCH_BREAKPOINT_MEDIUM,
-  type PinnedOffsetEntry,
 } from "./dataGridUtils";
-import type {
-  DataGridColumn,
-  DataGridColumnAlign,
-  DataGridColumnPin,
-  DataGridDensity,
-  TanStackCrudTableProps,
-} from "./types";
+import type { DataGridColumnPin, DataGridDensity, TanStackCrudTableProps } from "./types";
 
 export type {
   DataGridBulkAction,
@@ -104,39 +97,8 @@ export type {
 const EMPTY_EXPANDED_IDS: string[] = [];
 const EMPTY_EXCLUDED_IDS: string[] = [];
 
-function resolveAlignClass(align: DataGridColumnAlign): string {
-  if (align === "center") return "text-center";
-  if (align === "end") return "text-end";
-  return "text-start";
-}
-
 function isGroupCollapsedEntry(record: Record<string, boolean>, key: string): boolean {
   return Object.hasOwn(record, key) && Boolean(record[key]);
-}
-
-function getPinnedCellStyle(pinEntry?: PinnedOffsetEntry): React.CSSProperties | undefined {
-  if (!pinEntry) return undefined;
-  return pinEntry.edge === "left"
-    ? { insetInlineStart: `${pinEntry.offsetPx}px` }
-    : { insetInlineEnd: `${pinEntry.offsetPx}px` };
-}
-
-function getPinnedCellClasses(pinEntry?: PinnedOffsetEntry, isHeader = false): string | undefined {
-  if (!pinEntry) return undefined;
-  if (pinEntry.edge === "left") {
-    return cn(
-      "sticky",
-      pinEntry.offsetPx === 0 && "start-0",
-      pinEntry.isBoundary ? "border-e border-nx-line-hi" : "border-e border-nx-line",
-      isHeader ? "z-20 bg-nx-surface" : "z-raised bg-nx-surface",
-    );
-  }
-  return cn(
-    "sticky",
-    pinEntry.offsetPx === 0 && "end-0",
-    pinEntry.isBoundary ? "border-s border-nx-line-hi" : "border-s border-nx-line",
-    isHeader ? "z-20 bg-nx-surface" : "z-raised bg-nx-surface",
-  );
 }
 
 function getStickyActionsClasses(options: {
@@ -525,9 +487,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       header: () => col.label,
       enableSorting: Boolean(col.sortable),
       sortDescFirst: false,
-      meta: {
-        columnConfig: col,
-      },
       cell: ({ row }) => {
         const item = row.original;
         return col.render
@@ -1106,9 +1065,18 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       (Boolean(bulkActions && bulkActions.length > 0) || Boolean(resolvedClearSelection)));
   const shouldRenderToolbar = !hideToolbar && hasToolbarItems;
 
-  const primaryColumnKey = orderedColumns[0]?.key;
   const isNarrowContainer =
     enableResponsiveColumns && containerWidth > 0 && containerWidth < WORKBENCH_BREAKPOINT_MEDIUM;
+  const { columnOffsets } = pinLayout;
+  const layoutFor = useMemo(
+    () =>
+      buildColumnLayouts(orderedColumns, {
+        columnWidths: effectiveColumnWidths,
+        columnOffsets,
+        isNarrowContainer,
+      }),
+    [orderedColumns, effectiveColumnWidths, columnOffsets, isNarrowContainer],
+  );
 
   // Derive mobile card slots from FLS-authorized orderedColumns (respecting user prefs & hideOnMobile)
   const mobileColumns = useMemo(
@@ -1309,53 +1277,31 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
 
           {visibleCells.map((cell) => {
             const cellColIdx = colIndexCursor++;
-            const meta = (cell.column.columnDef.meta ?? {}) as {
-              columnConfig?: DataGridColumn<TItem>;
-            };
-            const colCfg = meta.columnConfig;
+            const {
+              column: colCfg,
+              numeric: isNumeric,
+              alignClass,
+              constrained: isConstrainedPrimary,
+              style: cellStyle,
+              cellPin,
+            } = layoutFor(cell.column.id);
             const rawValue = cell.getValue();
-            const isNumeric = Boolean(colCfg?.numeric);
-            const effectiveAlign: DataGridColumnAlign =
-              colCfg?.align ?? (isNumeric ? "end" : "start");
-            const resizedPx = colCfg ? effectiveColumnWidths[colCfg.key] : undefined;
-            const pinEntry = colCfg ? pinLayout.columnOffsets[colCfg.key] : undefined;
-            const isConstrainedPrimary =
-              isNarrowContainer &&
-              Boolean(colCfg && (colCfg.locked || colCfg.key === primaryColumnKey));
-            const effectiveCellMinWidth =
-              colCfg?.minWidth && !resizedPx
-                ? isConstrainedPrimary
-                  ? Math.min(colCfg.minWidth, NARROW_PRIMARY_COL_MAX_MIN_WIDTH_PX)
-                  : colCfg.minWidth
-                : undefined;
-
-            const cellStyle: React.CSSProperties = {
-              ...(resizedPx
-                ? { width: `${resizedPx}px`, minWidth: `${resizedPx}px` }
-                : colCfg?.width
-                  ? { width: colCfg.width, minWidth: colCfg.width }
-                  : {}),
-              ...(effectiveCellMinWidth ? { minWidth: `${effectiveCellMinWidth}px` } : {}),
-              ...(colCfg?.maxWidth ? { maxWidth: `${colCfg.maxWidth}px` } : {}),
-              ...getPinnedCellStyle(pinEntry),
-            };
-
             return (
               <TableCell
                 key={cell.id}
                 aria-colindex={cellColIdx}
                 variant={isNumeric ? "numeric" : "default"}
-                style={Object.keys(cellStyle).length > 0 ? cellStyle : undefined}
+                style={cellStyle}
                 className={cn(
                   "text-sm text-nx-ink",
                   cellDensityClass,
-                  resolveAlignClass(effectiveAlign),
+                  alignClass,
                   isConstrainedPrimary &&
                     "min-w-0 max-w-[240px] overflow-hidden [&>*]:min-w-0! [&>*]:max-w-full!",
                   (isNumeric || typeof rawValue === "number") && "tabular-nums",
                   claimFirstCellRail(),
                   colCfg?.className,
-                  getPinnedCellClasses(pinEntry, false),
+                  cellPin,
                 )}
               >
                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -1675,26 +1621,15 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                               ? (resolvedActiveSortDirection ?? "asc")
                               : false
                             : header.column.getIsSorted();
-                        const meta = (header.column.columnDef.meta ?? {}) as {
-                          columnConfig?: DataGridColumn<TItem>;
-                        };
-                        const colCfg = meta.columnConfig;
-                        const isNumeric = Boolean(colCfg?.numeric);
-                        const effectiveAlign: DataGridColumnAlign =
-                          colCfg?.align ?? (isNumeric ? "end" : "start");
-                        const isResizable =
-                          enableColumnResizing && Boolean(colCfg) && colCfg?.resizable !== false;
-                        const resizedPx = colCfg ? effectiveColumnWidths[colCfg.key] : undefined;
-                        const pinEntry = colCfg ? pinLayout.columnOffsets[colCfg.key] : undefined;
-                        const isConstrainedPrimaryHead =
-                          isNarrowContainer &&
-                          Boolean(colCfg && (colCfg.locked || colCfg.key === primaryColumnKey));
-                        const effectiveHeadMinWidth =
-                          colCfg?.minWidth && !resizedPx
-                            ? isConstrainedPrimaryHead
-                              ? Math.min(colCfg.minWidth, NARROW_PRIMARY_COL_MAX_MIN_WIDTH_PX)
-                              : colCfg.minWidth
-                            : undefined;
+                        const {
+                          column: colCfg,
+                          numeric: isNumeric,
+                          alignClass,
+                          minimum: effectiveHeadMinWidth,
+                          style: headerStyle,
+                          headerPin,
+                        } = layoutFor(header.column.id);
+                        const isResizable = enableColumnResizing && colCfg?.resizable !== false;
 
                         const ariaSortValue = canSort
                           ? isSorted === "asc"
@@ -1704,19 +1639,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                               : "none"
                           : undefined;
                         const toggleHandler = header.column.getToggleSortingHandler();
-
-                        const headerStyle: React.CSSProperties = {
-                          ...(resizedPx
-                            ? { width: `${resizedPx}px`, minWidth: `${resizedPx}px` }
-                            : colCfg?.width
-                              ? { width: colCfg.width, minWidth: colCfg.width }
-                              : {}),
-                          ...(effectiveHeadMinWidth
-                            ? { minWidth: `${effectiveHeadMinWidth}px` }
-                            : {}),
-                          ...(colCfg?.maxWidth ? { maxWidth: `${colCfg.maxWidth}px` } : {}),
-                          ...getPinnedCellStyle(pinEntry),
-                        };
 
                         return (
                           <TableHead
@@ -1730,7 +1652,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                             sortDirection={isSorted || null}
                             aria-sort={ariaSortValue}
                             tabIndex={canSort ? 0 : undefined}
-                            style={Object.keys(headerStyle).length > 0 ? headerStyle : undefined}
+                            style={headerStyle}
                             onClick={
                               canSort
                                 ? (e) => triggerColumnSort(header.column.id, toggleHandler, e)
@@ -1749,11 +1671,11 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                             className={cn(
                               "relative whitespace-nowrap text-[13px] font-medium text-nx-ink-2",
                               headDensityClass,
-                              resolveAlignClass(effectiveAlign),
+                              alignClass,
                               canSort &&
                                 "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-nx-accent",
                               colCfg?.className,
-                              getPinnedCellClasses(pinEntry, true),
+                              headerPin,
                             )}
                           >
                             {flexRender(header.column.columnDef.header, header.getContext())}
@@ -1813,23 +1735,12 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                         </TableCell>
                       )}
                       {visibleLeafColumns.map((col) => {
-                        const meta = (col.columnDef.meta ?? {}) as {
-                          columnConfig?: DataGridColumn<TItem>;
-                        };
-                        const colCfg = meta.columnConfig;
-                        const pinEntry = colCfg ? pinLayout.columnOffsets[colCfg.key] : undefined;
+                        const { column: colCfg, style, cellPin } = layoutFor(col.id);
                         return (
                           <TableCell
                             key={col.id}
-                            style={{
-                              ...(colCfg?.width ? { width: colCfg.width } : {}),
-                              ...getPinnedCellStyle(pinEntry),
-                            }}
-                            className={cn(
-                              cellDensityClass,
-                              colCfg?.className,
-                              getPinnedCellClasses(pinEntry, false),
-                            )}
+                            style={style}
+                            className={cn(cellDensityClass, colCfg?.className, cellPin)}
                           >
                             <Skeleton className="h-4 w-full max-w-[160px] rounded-nx-sm" />
                           </TableCell>
