@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useState, useMemo, useCallback, useEffect, useRef, memo } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef, memo } from "react";
 import { useRouter } from "@core/routing/navigation";
 import {
   useReactTable,
@@ -27,15 +27,10 @@ import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { useSettings } from "@core/providers/settings-provider";
 import { DataGridRow } from "./DataGridRow";
+import { DataGridGroupedRows } from "./DataGridGroupedRows";
+import { useDataGridGrouping } from "./useDataGridGrouping";
 import { cn, getTableHoverEffectClasses } from "@core/common/utils";
-import {
-  Inbox,
-  AlertCircle,
-  RefreshCw,
-  ChevronDown,
-  ChevronRight,
-  ChevronLeft,
-} from "lucide-react";
+import { Inbox, AlertCircle, RefreshCw } from "lucide-react";
 import { buildColumnLayouts } from "./dataGridColumnLayout";
 import { DataGridToolbar } from "./DataGridToolbar";
 import { resolveDataGridPagination } from "./dataGridPagination";
@@ -54,7 +49,6 @@ import { useDataGridPreferences } from "./useDataGridPreferences";
 import { useDataGridViewActions } from "./useDataGridViewActions";
 import {
   applyColumnOrder,
-  buildRowGroups,
   CUSTOM_ACTIONS_WIDTH_PX,
   EXPAND_COLUMN_WIDTH_PX,
   formatCellValue,
@@ -88,10 +82,6 @@ export type {
 
 const EMPTY_EXPANDED_IDS: string[] = [];
 const EMPTY_EXCLUDED_IDS: string[] = [];
-
-function isGroupCollapsedEntry(record: Record<string, boolean>, key: string): boolean {
-  return Object.hasOwn(record, key) && Boolean(record[key]);
-}
 
 function getStickyActionsClasses(options: {
   isHeader?: boolean;
@@ -335,33 +325,14 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   });
   const { effectiveColumnWidths } = sizing;
 
-  // Group-by state (controlled or uncontrolled), stripped if FLS-restricted
-  const [internalGroupBy, setInternalGroupBy] = useState<string | null>(null);
-  const rawActiveGroupBy = groupBy !== undefined ? groupBy : internalGroupBy;
-  const activeGroupBy =
-    rawActiveGroupBy &&
-    !isFieldRestricted(rawActiveGroupBy) &&
-    authorizedColumns.some((col) => col.key === rawActiveGroupBy)
-      ? rawActiveGroupBy
-      : null;
-  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
-
-  const handleGroupByChange = useCallback(
-    (nextKey: string | null) => {
-      if (
-        nextKey &&
-        (isFieldRestricted(nextKey) || !authorizedColumns.some((col) => col.key === nextKey))
-      ) {
-        return;
-      }
-      if (groupBy === undefined) {
-        setInternalGroupBy(nextKey);
-      }
-      setCollapsedGroups({});
-      onGroupByChange?.(nextKey);
-    },
-    [authorizedColumns, groupBy, isFieldRestricted, onGroupByChange],
-  );
+  const queryScope = JSON.stringify([gridPreferences.queryOwner, resource, tableId]);
+  const { activeGroupBy, handleGroupByChange, collapsedGroups, toggleGroup } = useDataGridGrouping({
+    groupBy,
+    onGroupByChange,
+    authorizedColumns,
+    isFieldRestricted,
+    queryScope,
+  });
 
   // Expandable row detail state (controlled or uncontrolled)
   const [internalExpandedIds, setInternalExpandedIds] = useState<string[]>(EMPTY_EXPANDED_IDS);
@@ -388,7 +359,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       ? Boolean(selectable)
       : Boolean(onSelectItem || onSelectAll || onSelectionChange);
 
-  const queryScope = JSON.stringify([gridPreferences.queryOwner, resource, tableId]);
   const {
     rootContainerRef,
     effectiveSearchInputRef,
@@ -1018,15 +988,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   const cellCheckDensityClass =
     effectiveDensity === "compact" ? "py-2" : effectiveDensity === "default" ? "py-2.5" : "py-3";
 
-  const rowGroups = useMemo(() => {
-    if (!activeGroupBy || loading || rows.length === 0) return null;
-    return buildRowGroups(
-      rows,
-      activeGroupBy,
-      t("crud.table.ungrouped", { defaultValue: "Ungrouped" }),
-    );
-  }, [activeGroupBy, loading, rows, t]);
-
   const selection = { hasSelection, isRowChecked, handleToggleOne };
   const expansion = { hasExpandableRows, effectiveExpandedIds, toggleExpandedRow };
   const rowLayout = {
@@ -1489,73 +1450,16 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                       {resolvedEmptyNode}
                     </TableCell>
                   </TableRow>
-                ) : rowGroups ? (
-                  rowGroups.map((group, groupIndex) => {
-                    const isCollapsed = isGroupCollapsedEntry(collapsedGroups, group.key);
-                    const groupCol = orderedColumns.find((c) => c.key === activeGroupBy);
-                    const groupStartIndex = rowGroups
-                      .slice(0, groupIndex)
-                      .reduce(
-                        (sum, prevGroup) =>
-                          sum +
-                          (isGroupCollapsedEntry(collapsedGroups, prevGroup.key)
-                            ? 0
-                            : prevGroup.rows.length),
-                        0,
-                      );
-                    return (
-                      <React.Fragment key={`group-${group.key}`}>
-                        <TableRow
-                          data-testid={`group-divider-${group.key}`}
-                          className="border-b border-nx-line bg-nx-raised hover:bg-nx-raised"
-                        >
-                          <TableCell colSpan={totalColSpan} className="px-3 py-1.5">
-                            <div className="flex items-center gap-2">
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                aria-expanded={!isCollapsed}
-                                onClick={() =>
-                                  setCollapsedGroups((prev) => ({
-                                    ...prev,
-                                    [group.key]: !isGroupCollapsedEntry(prev, group.key),
-                                  }))
-                                }
-                                className={cn(
-                                  "h-7 gap-1.5 px-2 text-xs font-semibold text-nx-ink",
-                                  styles.touchRowTarget,
-                                )}
-                              >
-                                {isCollapsed ? (
-                                  direction === "rtl" ? (
-                                    <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                                  ) : (
-                                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                                  )
-                                ) : (
-                                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                                )}
-                                {groupCol && (
-                                  <span className="font-normal text-nx-ink-3">
-                                    {groupCol.label}:
-                                  </span>
-                                )}
-                                <span>{group.label}</span>
-                              </Button>
-                              <span className="rounded-full border border-nx-line bg-nx-surface px-2 py-0.5 text-xs font-medium text-nx-ink-2 tabular-nums">
-                                <bdi dir="ltr">{group.rows.length}</bdi>
-                              </span>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                        {!isCollapsed &&
-                          group.rows.map((row, rowIdx) =>
-                            renderDataRow(row, groupStartIndex + rowIdx),
-                          )}
-                      </React.Fragment>
-                    );
-                  })
+                ) : activeGroupBy ? (
+                  <DataGridGroupedRows
+                    rows={rows}
+                    groupBy={activeGroupBy}
+                    groupLabel={orderedColumns.find((col) => col.key === activeGroupBy)?.label}
+                    collapsedGroups={collapsedGroups}
+                    toggleGroup={toggleGroup}
+                    totalColSpan={totalColSpan}
+                    renderDataRow={renderDataRow}
+                  />
                 ) : (
                   <>
                     {virtualPaddingTop > 0 && (

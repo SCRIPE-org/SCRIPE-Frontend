@@ -466,6 +466,40 @@ describe("TanStackCrudTable", () => {
     }
   });
 
+  it("separates empty groups from literal group keys and keeps selection and page offsets after collapse", () => {
+    const rows = [
+      { ...mockData[0], role: "", status: "" },
+      { ...mockData[1], role: "__ungrouped__", status: "Active" },
+      { ...mockData[2], role: "Engineer", status: "Active" },
+    ];
+    const table = (groupBy: string) => (
+      <TanStackCrudTable
+        data={rows}
+        columns={mockColumns}
+        groupBy={groupBy}
+        selectedIds={[rows[1].id]}
+        selectable
+        page={2}
+        pageSize={25}
+        totalCount={28}
+        enableVirtualization
+        virtualizationThreshold={1}
+      />
+    );
+    const { rerender } = render(table("role"));
+    const desktop = within(screen.getByRole("table"));
+    expect(desktop.getAllByTestId(/^group-divider-/)).toHaveLength(3);
+    const empty = desktop.getByTestId("group-divider-__ungrouped__");
+    const selected = () => desktop.getByText(rows[1].name).closest("tr")!;
+    expect(selected()).toHaveAttribute("aria-rowindex", "28");
+    fireEvent.click(within(empty).getByRole("button"));
+    expect(desktop.queryByText(rows[0].name)).toBeNull();
+    expect(selected()).toHaveAttribute("aria-rowindex", "27");
+    expect(within(selected()).getByRole("checkbox")).toBeChecked();
+    rerender(table("status"));
+    expect(desktop.getByText(rows[0].name)).toBeVisible();
+    expect(selected()).toHaveAttribute("aria-rowindex", "28");
+  });
   it("supports optional virtualization, inline error retry, and filtered empty clear action", () => {
     const onRetry = vi.fn();
     const onClearFilters = vi.fn();
