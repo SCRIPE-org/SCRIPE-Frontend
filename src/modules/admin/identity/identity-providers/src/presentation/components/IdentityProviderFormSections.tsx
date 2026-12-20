@@ -617,15 +617,17 @@ export function AccessControlSection({ form, updateField }: FormSectionProps) {
         <div className="flex items-center justify-between rounded-nx-control border border-nx-line p-3">
           <div>
             <Label htmlFor="idp-enabled-users" className="text-sm font-medium">
-              {t("identityProviders.enabledForUsers")}
+              {t("identityProviders.enabledForCustomerAccounts")}
             </Label>
-            <p className="text-xs text-nx-ink-3">{t("identityProviders.enabledForUsersHelp")}</p>
+            <p className="text-xs text-nx-ink-3">
+              {t("identityProviders.enabledForCustomerAccountsHelp")}
+            </p>
           </div>
           <Switch
             id="idp-enabled-users"
-            aria-label={t("identityProviders.enabledForUsers")}
-            checked={form.enabledForUsers}
-            onCheckedChange={(v) => updateField("enabledForUsers", v)}
+            aria-label={t("identityProviders.enabledForCustomerAccounts")}
+            checked={form.enabledForCustomerAccounts}
+            onCheckedChange={(v) => updateField("enabledForCustomerAccounts", v)}
           />
         </div>
 
@@ -654,9 +656,9 @@ export function AccessControlSection({ form, updateField }: FormSectionProps) {
               {t("identityProviders.badgeAdmin")}
             </Badge>
           )}
-          {form.enabledForUsers && (
+          {form.enabledForCustomerAccounts && (
             <Badge variant="outline" className="bg-info/10 text-xs text-info">
-              {t("identityProviders.badgeUser")}
+              {t("identityProviders.badgeCustomerAccount")}
             </Badge>
           )}
           {form.trustIdpMfa && (
@@ -667,7 +669,7 @@ export function AccessControlSection({ form, updateField }: FormSectionProps) {
               {t("identityProviders.badgeTrustMfa")}
             </Badge>
           )}
-          {!form.enabledForAdmins && !form.enabledForUsers && (
+          {!form.enabledForAdmins && !form.enabledForCustomerAccounts && (
             <Badge variant="outline" className="text-xs text-nx-ink-3">
               {t("identityProviders.scopeNone")}
             </Badge>

@@ -17,7 +17,7 @@ export interface TenantIdentityProviderListItem {
   slug: string;
   protocol: TenantIdpProtocol;
   enabledForAdmins: boolean;
-  enabledForUsers: boolean;
+  enabledForCustomerAccounts: boolean;
   isActive: boolean;
   trustIdpMfa: boolean;
   displayOrder: number;
@@ -64,7 +64,7 @@ export interface CreateTenantIdentityProviderPayload {
   samlCertificate?: string | null;
   claimMappingJson?: string | null;
   enabledForAdmins: boolean;
-  enabledForUsers: boolean;
+  enabledForCustomerAccounts: boolean;
   iconUrl?: string | null;
   buttonColor?: string | null;
   buttonLabel?: string | null;

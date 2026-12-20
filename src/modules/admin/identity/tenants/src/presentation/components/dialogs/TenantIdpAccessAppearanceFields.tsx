@@ -20,7 +20,7 @@ interface TenantIdpAccessAppearanceFieldsProps {
 }
 
 /**
- * Renders lifecycle/MFA switches (`isActive`, `trustIdpMfa`, `enabledForAdmins`, `enabledForUsers`)
+ * Renders lifecycle/MFA switches (`isActive`, `trustIdpMfa`, `enabledForAdmins`, `enabledForCustomerAccounts`)
  * and visual button settings (`iconUrl`, `buttonColor`, `displayOrder`).
  */
 export function TenantIdpAccessAppearanceFields({
@@ -83,8 +83,8 @@ export function TenantIdpAccessAppearanceFields({
           </div>
           <Switch
             id="tenant-idp-users"
-            checked={form.enabledForUsers}
-            onCheckedChange={(checked) => onUpdateField("enabledForUsers", checked)}
+            checked={form.enabledForCustomerAccounts}
+            onCheckedChange={(checked) => onUpdateField("enabledForCustomerAccounts", checked)}
           />
         </div>
       </div>

@@ -31,7 +31,7 @@ export function IdentityProviderStatsBar({ items }: Props) {
   const samlCount = items.filter((item) => item.protocol === "saml").length;
 
   const adminCount = items.filter((item) => item.enabledForAdmins).length;
-  const userCount = items.filter((item) => item.enabledForUsers).length;
+  const userCount = items.filter((item) => item.enabledForCustomerAccounts).length;
 
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -120,7 +120,7 @@ export function IdentityProviderStatsBar({ items }: Props) {
             </span>
             <span className="flex items-center gap-1 text-xs text-nx-ink-3">
               <Users className="h-3 w-3 text-info" aria-hidden="true" />
-              {t("identityProviders.statsUsers")}{" "}
+              {t("identityProviders.statsCustomerAccounts")}{" "}
               <strong className="font-semibold tabular-nums text-nx-ink">{userCount}</strong>
             </span>
           </div>

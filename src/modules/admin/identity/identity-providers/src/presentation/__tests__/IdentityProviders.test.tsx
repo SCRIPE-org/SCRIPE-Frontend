@@ -151,7 +151,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       slug: "okta-corp",
       protocol: "oidc",
       enabledForAdmins: true,
-      enabledForUsers: true,
+      enabledForCustomerAccounts: true,
       isActive: true,
       trustIdpMfa: true,
       displayOrder: 1,
@@ -284,7 +284,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       samlCertificate: null,
       claimMappingJson: "{}",
       enabledForAdmins: true,
-      enabledForUsers: true,
+      enabledForCustomerAccounts: true,
       iconUrl: null,
       buttonColor: "#24292E",
       buttonLabel: "Continue with GitHub",
@@ -340,7 +340,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
           buttonColor: "#4285F4",
           buttonLabel: "",
           enabledForAdmins: true,
-          enabledForUsers: true,
+          enabledForCustomerAccounts: true,
           trustIdpMfa: false,
           rowVersion: null,
           claimMappingJson: "{}",
@@ -365,7 +365,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
 
     const createHook = renderHook(() => useIdentityProviderDetailViewModel(), { wrapper });
     expect(createHook.result.current.form.enabledForAdmins).toBe(true);
-    expect(createHook.result.current.form.enabledForUsers).toBe(true);
+    expect(createHook.result.current.form.enabledForCustomerAccounts).toBe(true);
     expect(createHook.result.current.form.trustIdpMfa).toBe(false);
 
     mockGetById.mockResolvedValue(
@@ -388,7 +388,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
         samlCertificate: null,
         claimMappingJson: "{}",
         enabledForAdmins: true,
-        enabledForUsers: false,
+        enabledForCustomerAccounts: false,
         iconUrl: null,
         buttonColor: "#0078D4",
         buttonLabel: "Microsoft",
@@ -440,7 +440,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       slug: "google-workspace-very-long-slug",
       protocol: "oidc",
       enabledForAdmins: true,
-      enabledForUsers: true,
+      enabledForCustomerAccounts: true,
       isActive: true,
       trustIdpMfa: false,
       displayOrder: 0,
@@ -518,7 +518,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       buttonColor: "#4285F4",
       buttonLabel: "",
       enabledForAdmins: true,
-      enabledForUsers: true,
+      enabledForCustomerAccounts: true,
       trustIdpMfa: false,
       rowVersion: null,
       claimMappingJson: "{}",
@@ -560,7 +560,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       "id",
       "idp-enabled-admins",
     );
-    expect(screen.getByLabelText("identityProviders.enabledForUsers")).toHaveAttribute(
+    expect(screen.getByLabelText("identityProviders.enabledForCustomerAccounts")).toHaveAttribute(
       "id",
       "idp-enabled-users",
     );
@@ -584,7 +584,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       slug: "okta-corp",
       protocol: "oidc",
       enabledForAdmins: true,
-      enabledForUsers: true,
+      enabledForCustomerAccounts: true,
       isActive: true,
       trustIdpMfa: false,
       displayOrder: 1,
@@ -626,7 +626,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       slug: "okta-corp",
       protocol: "oidc",
       enabledForAdmins: true,
-      enabledForUsers: true,
+      enabledForCustomerAccounts: true,
       isActive: true,
       trustIdpMfa: false,
       displayOrder: 1,
@@ -655,7 +655,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
         samlCertificate: null,
         claimMappingJson: "{}",
         enabledForAdmins: true,
-        enabledForUsers: true,
+        enabledForCustomerAccounts: true,
         iconUrl: null,
         buttonColor: "#007DC1",
         buttonLabel: "Okta",
@@ -738,7 +738,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       samlCertificate: "MIIC",
       claimMappingJson: null,
       enabledForAdmins: true,
-      enabledForUsers: false,
+      enabledForCustomerAccounts: false,
       isActive: true,
       trustIdpMfa: false,
       displayOrder: 1,
@@ -819,7 +819,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       slug: "tenant-okta",
       protocol: "oidc",
       enabledForAdmins: true,
-      enabledForUsers: false,
+      enabledForCustomerAccounts: false,
       trustIdpMfa: false,
       displayOrder: 1,
       rowVersion: "v1",

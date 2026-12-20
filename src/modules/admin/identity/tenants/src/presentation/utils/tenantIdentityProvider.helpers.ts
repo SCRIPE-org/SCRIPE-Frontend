@@ -29,7 +29,7 @@ export interface TenantIdpFormState {
   samlCertificate: string;
   claimMappingJson: string;
   enabledForAdmins: boolean;
-  enabledForUsers: boolean;
+  enabledForCustomerAccounts: boolean;
   iconUrl: string;
   buttonColor: string;
   buttonLabel: string;
@@ -60,7 +60,7 @@ export function buildInitialTenantIdpFormState(
       samlCertificate: "",
       claimMappingJson: "",
       enabledForAdmins: true,
-      enabledForUsers: false,
+      enabledForCustomerAccounts: false,
       iconUrl: "",
       buttonColor: "",
       buttonLabel: "",
@@ -87,7 +87,7 @@ export function buildInitialTenantIdpFormState(
     samlCertificate: provider.samlCertificate ?? "",
     claimMappingJson: provider.claimMappingJson ?? "",
     enabledForAdmins: provider.enabledForAdmins,
-    enabledForUsers: provider.enabledForUsers,
+    enabledForCustomerAccounts: provider.enabledForCustomerAccounts,
     iconUrl: provider.iconUrl ?? "",
     buttonColor: provider.buttonColor ?? "",
     buttonLabel: provider.buttonLabel ?? "",
@@ -128,7 +128,7 @@ export function buildTenantIdpSavePayload(
     samlCertificate: form.samlCertificate || null,
     claimMappingJson: form.claimMappingJson || null,
     enabledForAdmins: form.enabledForAdmins,
-    enabledForUsers: form.enabledForUsers,
+    enabledForCustomerAccounts: form.enabledForCustomerAccounts,
     iconUrl: form.iconUrl || null,
     buttonColor: form.buttonColor || null,
     buttonLabel: form.buttonLabel || null,
@@ -161,7 +161,7 @@ export function buildTenantIdpToggleUpdatePayload(
     samlCertificate: detail.samlCertificate,
     claimMappingJson: detail.claimMappingJson,
     enabledForAdmins: detail.enabledForAdmins,
-    enabledForUsers: detail.enabledForUsers,
+    enabledForCustomerAccounts: detail.enabledForCustomerAccounts,
     iconUrl: detail.iconUrl,
     buttonColor: detail.buttonColor,
     buttonLabel: detail.buttonLabel,
