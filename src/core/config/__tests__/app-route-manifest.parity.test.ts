@@ -324,6 +324,11 @@ describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with TanStack route desti
     expect(primaryRailSrc).not.toContain("findAny");
     expect(topbarPartsSrc).not.toContain("findAny");
     expect(routeGuardSrc).not.toContain("allWorkspaceRoutes");
+    const fallbackSrc = fs.readFileSync(
+      path.join(srcRoot, "core/providers/route-guard/workspace-fallback.ts"),
+      "utf8",
+    );
+    expect(fallbackSrc).not.toContain("allWorkspaceRoutes");
     expect(secondaryRailSrc).toContain('t("chrome.allWorkspaces")');
     expect(secondaryRailSrc).not.toContain('t("chrome.goToHome")');
     expect(topbarPartsSrc).toContain("effectiveHomeRoute");
