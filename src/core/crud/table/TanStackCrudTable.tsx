@@ -25,7 +25,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@core/ui/dropdown-menu";
-import { downloadBlobFile } from "@core/common/file-download";
+import { useDataGridExport } from "./useDataGridExport";
+import { useDataGridSelection } from "./useDataGridSelection";
 import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useCrudI18n } from "../hooks/useCrudI18n";
@@ -45,7 +46,6 @@ import { DataGridToolbar } from "./DataGridToolbar";
 import { DataGridFooter } from "./DataGridFooter";
 import { DataGridMobileList } from "./DataGridMobileList";
 import {
-  buildAuthorizedDataGridExport,
   createDataGridFieldRestrictionChecker,
   filterAuthorizedDataGridColumns,
   filterAuthorizedFilterChips,
@@ -107,7 +107,6 @@ export type {
   TanStackCrudTableProps,
 } from "./types";
 
-const EMPTY_SELECTED_IDS: string[] = [];
 const EMPTY_EXPANDED_IDS: string[] = [];
 const EMPTY_EXCLUDED_IDS: string[] = [];
 
@@ -308,7 +307,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   const [measuredWidths, setMeasuredWidths] = useState<Record<string, number>>({});
   const [manualResponsiveShow, setManualResponsiveShow] = useState<string[]>([]);
   const [internalFocusMode, setInternalFocusMode] = useState(false);
-  const [internalSelectAllMatching, setInternalSelectAllMatching] = useState(false);
 
   // Defense-in-depth Field-Level Security (FLS) predicate
   const resourceFieldRestricted = useIsFieldRestricted(resource);
@@ -394,17 +392,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       onFocusModeChange?.(nextFocused);
     },
     [focusMode, onFocusModeChange],
-  );
-
-  const effectiveSelectAllMatching = selectAllMatching ?? internalSelectAllMatching;
-  const handleSelectAllMatchingChange = useCallback(
-    (nextAllMatching: boolean) => {
-      if (selectAllMatching === undefined) {
-        setInternalSelectAllMatching(nextAllMatching);
-      }
-      onSelectAllMatchingChange?.(nextAllMatching);
-    },
-    [onSelectAllMatchingChange, selectAllMatching],
   );
 
   const effectiveDensity: DataGridDensity = density ?? preferences.density;
@@ -495,7 +482,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   );
 
   const tableStyle = overrideTableStyle || settings.tableStyle;
-  const effectiveSelectedIds = selectedIds ?? selectedItems ?? EMPTY_SELECTED_IDS;
   const hasSelection =
     selectable !== undefined
       ? Boolean(selectable)
@@ -1083,171 +1069,51 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
 
   // Selection calculations & unified toggle emitters
   const rowIdsInOrder = useMemo(() => rows.map((r) => String(r.original.id ?? r.id)), [rows]);
-  const allSelected =
-    rowIdsInOrder.length > 0 &&
-    effectiveSelectedIds.length >= rowIdsInOrder.length &&
-    rowIdsInOrder.every((id) => effectiveSelectedIds.includes(id));
-  const someSelected =
-    effectiveSelectedIds.length > 0 &&
-    !allSelected &&
-    rowIdsInOrder.some((id) => effectiveSelectedIds.includes(id));
-
-  const handleToggleAll = useCallback(
-    (checked: boolean) => {
-      if (!checked && effectiveSelectAllMatching) {
-        handleSelectAllMatchingChange(false);
-      }
-      onSelectAll?.(checked);
-      if (onSelectionChange) {
-        onSelectionChange(checked ? rowIdsInOrder : []);
-      }
-    },
-    [
-      effectiveSelectAllMatching,
-      handleSelectAllMatchingChange,
-      onSelectAll,
-      onSelectionChange,
-      rowIdsInOrder,
-    ],
-  );
-
-  const handleToggleOne = useCallback(
-    (rowId: string, checked: boolean) => {
-      if (!checked && effectiveSelectAllMatching) {
-        handleSelectAllMatchingChange(false);
-      }
-      onSelectItem?.(rowId, checked);
-      if (onSelectionChange) {
-        const next = checked
-          ? effectiveSelectedIds.includes(rowId)
-            ? effectiveSelectedIds
-            : [...effectiveSelectedIds, rowId]
-          : effectiveSelectedIds.filter((id) => id !== rowId);
-        onSelectionChange(next);
-      }
-    },
-    [
-      effectiveSelectAllMatching,
-      effectiveSelectedIds,
-      handleSelectAllMatchingChange,
-      onSelectItem,
-      onSelectionChange,
-    ],
-  );
-
-  const resolvedClearSelection = useMemo(
-    () =>
-      onClearSelection ??
-      (onSelectionChange
-        ? () => {
-            onSelectionChange([]);
-          }
-        : undefined),
-    [onClearSelection, onSelectionChange],
-  );
-
-  // Query/filter change invalidation for `selectAllMatching` & opt-in `invalidateSelectionOnQueryChange`
-  const derivedSelectionScopeSignature = useMemo(
-    () =>
-      selectionScopeKey ??
-      JSON.stringify({
-        s: onSearch ? (searchValue ?? lastEmittedSearch) : searchTerm,
-        fg: sanitizedFilterGroup ?? null,
-        chips: authorizedFilterChips.map((c) => `${c.id}:${c.valueLabel}`),
-        r: resource ?? "",
-      }),
-    [
-      authorizedFilterChips,
-      lastEmittedSearch,
-      onSearch,
-      resource,
-      sanitizedFilterGroup,
-      searchTerm,
-      searchValue,
-      selectionScopeKey,
-    ],
-  );
-
-  const prevScopeSignatureRef = useRef(derivedSelectionScopeSignature);
-  useEffect(() => {
-    if (prevScopeSignatureRef.current === derivedSelectionScopeSignature) return;
-    prevScopeSignatureRef.current = derivedSelectionScopeSignature;
-    if (effectiveSelectAllMatching) {
-      handleSelectAllMatchingChange(false);
-    }
-    if (invalidateSelectionOnQueryChange && effectiveSelectedIds.length > 0) {
-      resolvedClearSelection?.();
-    }
-  }, [
-    derivedSelectionScopeSignature,
-    effectiveSelectAllMatching,
-    effectiveSelectedIds.length,
-    handleSelectAllMatchingChange,
-    invalidateSelectionOnQueryChange,
-    resolvedClearSelection,
-  ]);
-
-  // Built-in FLS-safe CSV & TSV Clipboard Export
-  const handleBuiltInCsvExport = useCallback(() => {
-    const sourceRows = rows.map((r) => r.original);
-    const { csvBlob } = buildAuthorizedDataGridExport({
-      rows: sourceRows,
-      rowIds: rowIdsInOrder,
-      columns: orderedColumns,
-      isRestricted: isFieldRestricted,
-      effectiveVisibility,
-      includeHiddenColumns: false,
-      selectedIds: effectiveSelectedIds,
-      selectAllMatching: effectiveSelectAllMatching,
-      excludedIds,
-    });
-    const baseName = (exportFilename || tableId || resource || "records")
-      .replace(/[^a-zA-Z0-9._-]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-    downloadBlobFile(csvBlob, `${baseName || "records"}-export.csv`);
-  }, [
+  const {
+    allSelected,
+    someSelected,
     effectiveSelectAllMatching,
     effectiveSelectedIds,
+    handleSelectAllMatchingChange,
+    handleToggleAll,
+    handleToggleOne,
+    resolvedClearSelection,
+    derivedSelectionScopeSignature,
+    isRowChecked,
+  } = useDataGridSelection({
+    rowIdsInOrder,
+    selectedIds,
+    selectedItems,
+    excludedIds,
+    selectAllMatching,
+    onSelectAllMatchingChange,
+    onSelectItem,
+    onSelectAll,
+    onSelectionChange,
+    onClearSelection,
+    selectionScopeKey,
+    invalidateSelectionOnQueryChange,
+    resource,
+    sanitizedFilterGroup,
+    authorizedFilterChips,
+    appliedSearch: onSearch ? (searchValue ?? lastEmittedSearch) : searchTerm,
+  });
+  const { resolvedExportHandler, resolvedClipboardHandler } = useDataGridExport({
+    rows,
+    rowIdsInOrder,
+    orderedColumns,
+    isFieldRestricted,
     effectiveVisibility,
+    effectiveSelectedIds,
+    effectiveSelectAllMatching,
     excludedIds,
     exportFilename,
-    isFieldRestricted,
-    orderedColumns,
-    resource,
-    rowIdsInOrder,
-    rows,
     tableId,
-  ]);
-
-  const handleBuiltInClipboardCopy = useCallback(() => {
-    const clipboard = typeof navigator !== "undefined" ? navigator.clipboard : undefined;
-    if (!clipboard || typeof clipboard.writeText !== "function") return;
-    const sourceRows = rows.map((r) => r.original);
-    const { tsvText } = buildAuthorizedDataGridExport({
-      rows: sourceRows,
-      rowIds: rowIdsInOrder,
-      columns: orderedColumns,
-      isRestricted: isFieldRestricted,
-      effectiveVisibility,
-      includeHiddenColumns: false,
-      selectedIds: effectiveSelectedIds,
-      selectAllMatching: effectiveSelectAllMatching,
-      excludedIds,
-    });
-    void clipboard.writeText(tsvText);
-  }, [
-    effectiveSelectAllMatching,
-    effectiveSelectedIds,
-    effectiveVisibility,
-    excludedIds,
-    isFieldRestricted,
-    orderedColumns,
-    rowIdsInOrder,
-    rows,
-  ]);
-
-  const resolvedExportHandler = onExport ?? (enableCsvExport ? handleBuiltInCsvExport : undefined);
-  const resolvedClipboardHandler = enableClipboardCopy ? handleBuiltInClipboardCopy : undefined;
+    resource,
+    onExport,
+    enableCsvExport,
+    enableClipboardCopy,
+  });
 
   // Normalize pagination (supports pagination object or flat props)
   const rawPagination: TanStackCrudTablePagination | undefined = hidePagination
@@ -1666,11 +1532,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   const renderDataRow = (row: Row<TItem>, displayIndex: number) => {
     const rowItem = row.original;
     const rowId = String(rowItem.id ?? row.id);
-    const isCheckboxSelected =
-      hasSelection &&
-      (effectiveSelectAllMatching
-        ? !excludedIds.includes(rowId)
-        : effectiveSelectedIds.includes(rowId));
+    const isCheckboxSelected = hasSelection && isRowChecked(rowId);
     const isRowSelected =
       isCheckboxSelected || (selectedRowId != null && rowId === String(selectedRowId));
     const canExpand = hasExpandableRows && (!isRowExpandable || isRowExpandable(rowItem));
@@ -2049,9 +1911,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
           loading={loading}
           hasSelection={hasSelection}
           effectiveSelectedIds={
-            effectiveSelectAllMatching
-              ? rowIdsInOrder.filter((id) => !excludedIds.includes(id))
-              : effectiveSelectedIds
+            effectiveSelectAllMatching ? rowIdsInOrder.filter(isRowChecked) : effectiveSelectedIds
           }
           selectedRowId={selectedRowId}
           onToggleOne={handleToggleOne}
