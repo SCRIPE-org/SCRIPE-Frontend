@@ -1,25 +1,23 @@
 "use client";
 
 /**
- * AdaptiveSidebar — Single Adaptive Sidebar (`SCRIPE-823`).
+ * AdaptiveSidebar — Single Adaptive Sidebar (`SCRIPE-823` / `SCRIPE-836`).
  *
  * Implements V02 S00 -> V03 S01 -> V04 S02 single-sidebar grammar (`ZERO` 2nd permanent sidebar!):
  *  - Modes: `expanded` (260px), `rail` (64px with `AdaptiveRailFlyout`), `focus` (hidden),
  *    and `drawer` (rendered inside opaque `AdaptiveMobileDrawer` on tablet/mobile).
- *  - Supports all 5 node kinds:
- *      1. `page`            — direct navigable `<Link aria-current="page">`
- *      2. `group`           — group-only disclosure `<button aria-expanded>`
- *      3. `linked-parent`   — sibling `<Link>` + separate disclosure `<button aria-expanded>`
- *                             (NEVER a button nested inside an anchor!)
- *      4. `section-heading` — non-interactive section heading
- *      5. `drill-down`      — contextual single-sidebar drill-down with `< Back to workspace`
- *  - Pinned footer tools menu uses Radix `DropdownMenu` (`z-dropdown: 1050` > drawer `1000`),
- *    offering Focus Mode toggle, Workspace Hub link, Preferences, and Back to Admin action.
+ *  - Supports all 5 node kinds (`page`, `group`, `linked-parent`, `section-heading`, `drill-down`).
+ *  - Hover/focus route prefetch (`prefetchAdaptiveRoute`) + active `[aria-current="page"]`
+ *    `scrollIntoView({ block: "nearest" })` respecting reduced motion.
+ *  - Scroll-aware `.navScroll` hairline shadow (`data-scrolled="true"` when `scrollTop > 2`).
+ *  - Collapsible workspace-scoped "Pinned" section (`scr_pref_sidebar_pins`, max 4, 0 defaults).
+ *  - Footer workspace quick-tools menu (`Focus Mode`, `Expand/Collapse Sidebar`, `All Workspaces`,
+ *    `Back to Admin`, `Start Page`, and `Preferences`), zero static/fake version controls.
  */
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "@core/routing/link";
-import { usePathname } from "@core/routing/navigation";
+import { usePathname, useRouter } from "@core/routing/navigation";
 import {
   ArrowLeft,
   Check,
@@ -36,27 +34,40 @@ import {
   PanelLeftOpen,
   RotateCcw,
   SlidersHorizontal,
+  Star,
 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@core/ui/dropdown-menu";
 import { LoadingRegion } from "@core/ui/loading-region";
 import { Skeleton } from "@core/ui/skeleton";
 import { DynamicIcon } from "@core/ui/layout/shared/dynamic-icon";
 import { useI18n } from "@core/providers/i18n-provider";
+import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { startRoutingProgress } from "@core/ui/routing-progress-bar";
 import { cn } from "@core/common/utils";
 import {
   findAdaptiveNodeById,
   isInTabRouteNavigation,
+  isNavigableHref,
   normalizeAdaptivePath,
+  prefetchAdaptiveRoute,
   type AdaptiveActiveRouteState,
   type AdaptiveNavNode,
 } from "./adaptive-nav-model";
+import {
+  MAX_SIDEBAR_PINS_PER_WORKSPACE,
+  readAdaptivePrefSnapshot,
+  readWorkspaceSidebarPins,
+  resolveAdaptivePrefStorageKey,
+  subscribeAdaptivePrefs,
+  toggleWorkspaceSidebarPin,
+} from "./adaptive-shell-preferences";
 import { AdaptiveRailFlyout } from "./AdaptiveRailFlyout";
 import { resolveWorkspaceIdentityTokens } from "@core/ui/tokens/workspace-identity";
 import type { RailStartPageActionState } from "@core/navigation/presentation/hooks/useRailStartPageToggle";
@@ -66,6 +77,12 @@ import styles from "./scripe-main-layout.module.css";
 export interface AdaptiveSidebarProps {
   /** Adapted governed navigation tree for the active workspace. */
   nodes: readonly AdaptiveNavNode[];
+  /** Active workspace key used to scope per-workspace pinned pages cleanly. */
+  workspaceKey?: string | null;
+  /** Active tenant scope ID (`null` in platform scope) for scoped preferences. */
+  tenantScope?: string | null;
+  /** Active user scope ID/username for scoped preferences. */
+  userScope?: string | null;
   /** Active workspace title shown in the sidebar header. */
   workspaceTitle: string;
   /** Optional subtitle shown below the workspace title. */
@@ -134,8 +151,41 @@ function flattenRailNodes(list: readonly AdaptiveNavNode[]): AdaptiveNavNode[] {
   return flat;
 }
 
+function collectNavigableNodesByHref(
+  list: readonly AdaptiveNavNode[],
+  acc: Map<string, AdaptiveNavNode> = new Map(),
+): Map<string, AdaptiveNavNode> {
+  for (const node of list) {
+    if (node.href && isNavigableHref(node.href)) {
+      const norm = normalizeAdaptivePath(node.href);
+      if (!acc.has(norm)) {
+        acc.set(norm, node);
+      }
+    }
+    if (node.children.length > 0) {
+      collectNavigableNodesByHref(node.children, acc);
+    }
+  }
+  return acc;
+}
+
+function prefersReducedMotionNow(): boolean {
+  if (typeof document !== "undefined") {
+    if (document.documentElement.getAttribute("data-reduced-motion") === "true") {
+      return true;
+    }
+  }
+  if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+  return false;
+}
+
 export function AdaptiveSidebar({
   nodes,
+  workspaceKey,
+  tenantScope,
+  userScope,
   workspaceTitle,
   workspaceSubtitle,
   workspaceIcon,
@@ -164,11 +214,19 @@ export function AdaptiveSidebar({
 }: AdaptiveSidebarProps) {
   const { t } = useI18n();
   const pathname = usePathname() ?? "/";
+  const router = useRouter();
+  const navScrollRef = useRef<HTMLDivElement>(null);
   const navTreeRef = useRef<HTMLElement>(null);
   const drillBackBtnRef = useRef<HTMLButtonElement>(null);
+  const prefetchedRoutesRef = useRef<Set<string>>(new Set());
   const pendingDrillFocusRef = useRef<{ type: "enter" } | { type: "exit"; nodeId: string } | null>(
     null,
   );
+  const [isPinnedExpanded, setIsPinnedExpanded] = useState(true);
+  const [navScrollState, setNavScrollState] = useState<{ key: string; scrolled: boolean }>({
+    key: "",
+    scrolled: false,
+  });
 
   const isDrawer = mode === "drawer";
   const isRail = mode === "rail";
@@ -182,12 +240,86 @@ export function AdaptiveSidebar({
   const isCustomStartHref = (href: string | null | undefined): boolean =>
     Boolean(normalizedStartHref && href && normalizeAdaptivePath(href) === normalizedStartHref);
 
+  const canPinPages = Boolean(workspaceKey && workspaceKey.trim().length > 0);
+  const pinStorageKey = resolveAdaptivePrefStorageKey(
+    STORAGE_KEYS.PREF_SIDEBAR_PINS,
+    tenantScope,
+    userScope,
+  );
+  const rawPinsSnapshot = useSyncExternalStore(
+    subscribeAdaptivePrefs,
+    () => readAdaptivePrefSnapshot(pinStorageKey),
+    () => "",
+  );
+  const pinnedHrefs =
+    canPinPages && rawPinsSnapshot
+      ? readWorkspaceSidebarPins(workspaceKey, tenantScope, userScope)
+      : [];
+  const navigableByHref = collectNavigableNodesByHref(nodes);
+  const pinnedNodes = pinnedHrefs
+    .map((href) => navigableByHref.get(href))
+    .filter((entry): entry is AdaptiveNavNode => Boolean(entry))
+    .slice(0, MAX_SIDEBAR_PINS_PER_WORKSPACE);
+  const pinnedHrefSet = new Set(pinnedHrefs);
+
+  const scrollScopeKey = `${workspaceKey ?? ""}:${activeDrillDownId ?? ""}:${mode}`;
+  const isNavScrolled = navScrollState.key === scrollScopeKey && navScrollState.scrolled;
+
   const handleLinkClick = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (isInTabRouteNavigation(event, href, pathname)) {
       startRoutingProgress();
       onNavigate?.();
     }
   };
+
+  const prefetchHandlers = (href: string) => ({
+    onMouseEnter: () => prefetchAdaptiveRoute(router, href, pathname, prefetchedRoutesRef.current),
+    onFocus: () => prefetchAdaptiveRoute(router, href, pathname, prefetchedRoutesRef.current),
+  });
+
+  const handleTogglePagePin = (href: string) => {
+    if (!canPinPages) return;
+    toggleWorkspaceSidebarPin({
+      workspaceKey,
+      href,
+      tenantId: tenantScope,
+      userId: userScope,
+    });
+  };
+
+  const renderPinToggleButton = (node: AdaptiveNavNode, href: string) => {
+    if (!canPinPages) return null;
+    const pinned = pinnedHrefSet.has(normalizeAdaptivePath(href));
+    return (
+      <button
+        type="button"
+        aria-pressed={pinned}
+        aria-label={
+          pinned
+            ? t("chrome.adaptiveShell.unpinNavPage", { page: node.label })
+            : t("chrome.adaptiveShell.pinNavPage", { page: node.label })
+        }
+        data-testid={`adaptive-pin-toggle-${node.slug}`}
+        onClick={() => handleTogglePagePin(href)}
+        className={cn(styles.pinToggleBtn, pinned && styles.pinToggleBtnActive)}
+      >
+        <Star className={cn("h-3.5 w-3.5", pinned && "fill-current")} aria-hidden="true" />
+      </button>
+    );
+  };
+
+  // Smoothly keep the active [aria-current="page"] nav item in view on deep links & route changes
+  useEffect(() => {
+    if (isRail || showSkeleton) return;
+    const container = navTreeRef.current;
+    if (!container) return;
+    const activeEl = container.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!activeEl || typeof activeEl.scrollIntoView !== "function") return;
+    activeEl.scrollIntoView({
+      block: "nearest",
+      behavior: prefersReducedMotionNow() ? "auto" : "smooth",
+    });
+  }, [activeRoute.activeNodeId, pathname, mode, activeDrillDownId, isRail, showSkeleton]);
 
   // Restore focus when contextual drill-down swaps the active nav controls
   useEffect(() => {
@@ -240,13 +372,14 @@ export function AdaptiveSidebar({
     if (node.kind === "page" && node.href) {
       const pageHref = node.href;
       const isCustomStart = isCustomStartHref(pageHref);
-      return (
+      const linkNode = (
         <Link
-          key={node.id}
+          key={canPinPages ? undefined : node.id}
           href={pageHref}
           data-nav-kind="page"
           aria-current={isExactActive ? "page" : undefined}
           onClick={(event) => handleLinkClick(event, pageHref)}
+          {...prefetchHandlers(pageHref)}
           className={cn(styles.navItem, isExactActive && styles.navItemActive)}
         >
           <DynamicIcon name={node.icon} className="h-4 w-4 shrink-0" />
@@ -257,6 +390,13 @@ export function AdaptiveSidebar({
             </span>
           )}
         </Link>
+      );
+      if (!canPinPages) return linkNode;
+      return (
+        <div key={node.id} className={styles.navRowWrap}>
+          {linkNode}
+          {renderPinToggleButton(node, pageHref)}
+        </div>
       );
     }
 
@@ -271,6 +411,7 @@ export function AdaptiveSidebar({
               href={drillHref}
               aria-current={isExactActive ? "page" : undefined}
               onClick={(event) => handleLinkClick(event, drillHref)}
+              {...prefetchHandlers(drillHref)}
               className={cn(
                 styles.navItem,
                 isExactActive && styles.navItemActive,
@@ -285,6 +426,7 @@ export function AdaptiveSidebar({
                 </span>
               )}
             </Link>
+            {renderPinToggleButton(node, drillHref)}
             <button
               type="button"
               aria-label={t("chrome.adaptiveShell.openSection", { section: node.label })}
@@ -336,6 +478,7 @@ export function AdaptiveSidebar({
               href={parentHref}
               aria-current={isExactActive ? "page" : undefined}
               onClick={(event) => handleLinkClick(event, parentHref)}
+              {...prefetchHandlers(parentHref)}
               className={cn(
                 styles.navItem,
                 isExactActive && styles.navItemActive,
@@ -350,6 +493,7 @@ export function AdaptiveSidebar({
                 </span>
               )}
             </Link>
+            {renderPinToggleButton(node, parentHref)}
             <button
               type="button"
               aria-expanded={expanded}
@@ -508,8 +652,19 @@ export function AdaptiveSidebar({
         <div className={styles.drawerWorkspaceSlot}>{drawerWorkspaceHeader}</div>
       )}
 
-      {/* Scrollable Navigation Region */}
-      <div className={styles.navScroll}>
+      {/* Scrollable Navigation Region with Scroll-Aware Top Hairline Shadow */}
+      <div
+        ref={navScrollRef}
+        data-testid="adaptive-nav-scroll"
+        data-scrolled={isNavScrolled ? "true" : undefined}
+        onScroll={(event) => {
+          setNavScrollState({
+            key: scrollScopeKey,
+            scrolled: event.currentTarget.scrollTop > 2,
+          });
+        }}
+        className={styles.navScroll}
+      >
         {showSkeleton ? (
           <LoadingRegion loading={true} label={t("common.loading")} testId="adaptive-nav-skeleton">
             {isRail ? (
@@ -589,20 +744,24 @@ export function AdaptiveSidebar({
             </div>
 
             {drillDownNode.href && (
-              <Link
-                href={drillDownNode.href}
-                aria-current={activeRoute.activeNodeId === drillDownNode.id ? "page" : undefined}
-                onClick={(event) => handleLinkClick(event, drillDownNode.href!)}
-                className={cn(
-                  styles.navItem,
-                  activeRoute.activeNodeId === drillDownNode.id && styles.navItemActive,
-                )}
-              >
-                <DynamicIcon name={drillDownNode.icon} className="h-4 w-4 shrink-0" />
-                <span className={styles.navItemLabel}>
-                  {t("chrome.adaptiveShell.sectionOverview", { section: drillDownNode.label })}
-                </span>
-              </Link>
+              <div className={styles.navRowWrap}>
+                <Link
+                  href={drillDownNode.href}
+                  aria-current={activeRoute.activeNodeId === drillDownNode.id ? "page" : undefined}
+                  onClick={(event) => handleLinkClick(event, drillDownNode.href!)}
+                  {...prefetchHandlers(drillDownNode.href)}
+                  className={cn(
+                    styles.navItem,
+                    activeRoute.activeNodeId === drillDownNode.id && styles.navItemActive,
+                  )}
+                >
+                  <DynamicIcon name={drillDownNode.icon} className="h-4 w-4 shrink-0" />
+                  <span className={styles.navItemLabel}>
+                    {t("chrome.adaptiveShell.sectionOverview", { section: drillDownNode.label })}
+                  </span>
+                </Link>
+                {renderPinToggleButton(drillDownNode, drillDownNode.href)}
+              </div>
             )}
 
             <div role="presentation" className={styles.sectionHeading}>
@@ -616,12 +775,76 @@ export function AdaptiveSidebar({
             aria-label={t("chrome.adaptiveShell.workspaceNavigation")}
             data-testid="adaptive-nav-tree"
           >
+            {pinnedNodes.length > 0 && (
+              <div data-testid="adaptive-pinned-section" className={styles.pinnedSection}>
+                <button
+                  type="button"
+                  aria-expanded={isPinnedExpanded}
+                  aria-controls="adaptive-sidebar-pinned-region"
+                  aria-label={t("chrome.adaptiveShell.togglePinnedSection")}
+                  data-testid="adaptive-pinned-section-toggle"
+                  onClick={() => setIsPinnedExpanded((prev) => !prev)}
+                  className={styles.pinnedToggleBtn}
+                >
+                  <Star
+                    className="h-3.5 w-3.5 shrink-0 fill-current text-nx-accent"
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 flex-1 truncate">
+                    {t("chrome.adaptiveShell.pinnedSection")}
+                  </span>
+                  <span className={styles.pinnedCount}>{pinnedNodes.length}</span>
+                  {isPinnedExpanded ? (
+                    <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <ChevronRight
+                      className="h-3.5 w-3.5 shrink-0 rtl:rotate-180"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+                {isPinnedExpanded && (
+                  <div id="adaptive-sidebar-pinned-region" className={styles.pinnedList}>
+                    {pinnedNodes.map((pinnedNode) => {
+                      const pinnedHref = pinnedNode.href!;
+                      const isPinnedActive = activeRoute.activeNodeId === pinnedNode.id;
+                      return (
+                        <div key={`pinned-${pinnedNode.id}`} className={styles.navRowWrap}>
+                          <Link
+                            href={pinnedHref}
+                            onClick={(event) => handleLinkClick(event, pinnedHref)}
+                            {...prefetchHandlers(pinnedHref)}
+                            className={cn(styles.navItem, isPinnedActive && styles.navItemActive)}
+                          >
+                            <DynamicIcon name={pinnedNode.icon} className="h-4 w-4 shrink-0" />
+                            <span className={styles.navItemLabel}>{pinnedNode.label}</span>
+                          </Link>
+                          <button
+                            type="button"
+                            aria-pressed={true}
+                            aria-label={t("chrome.adaptiveShell.unpinNavPage", {
+                              page: pinnedNode.label,
+                            })}
+                            data-testid={`adaptive-pinned-unpin-${pinnedNode.slug}`}
+                            onClick={() => handleTogglePagePin(pinnedHref)}
+                            className={cn(styles.pinToggleBtn, styles.pinToggleBtnActive)}
+                          >
+                            <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
             {nodes.map((node) => renderExpandedNode(node))}
           </nav>
         )}
       </div>
 
-      {/* Footer Shell Tools Card (z-dropdown: 1050 layers above overlay drawer per R-3) */}
+      {/* Footer Quick-Tools Card (z-dropdown: 1050 layers above overlay drawer per R-3) */}
       <div className={styles.footerCard}>
         {showSkeleton ? (
           <div aria-hidden="true" className={styles.footerBtn}>
@@ -666,6 +889,7 @@ export function AdaptiveSidebar({
               className="w-60"
             >
               <DropdownMenuItem
+                data-testid="adaptive-footer-focus-mode"
                 onSelect={() => {
                   onToggleFocusMode();
                 }}
@@ -680,11 +904,40 @@ export function AdaptiveSidebar({
                     ? t("chrome.adaptiveShell.exitFocusMode")
                     : t("chrome.adaptiveShell.enterFocusMode")}
                 </span>
+                <DropdownMenuShortcut>
+                  <bdi dir="ltr">Ctrl+\</bdi>
+                </DropdownMenuShortcut>
               </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="/hub" onClick={(event) => handleLinkClick(event, "/hub")}>
+              {!isDrawer && canCollapseSidebar && (
+                <DropdownMenuItem
+                  data-testid="adaptive-footer-sidebar-toggle"
+                  onSelect={() => {
+                    onToggleNavigation();
+                  }}
+                >
+                  {isRail ? (
+                    <PanelLeftOpen className="me-2 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                  ) : (
+                    <PanelLeftClose className="me-2 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                  )}
+                  <span>
+                    {isRail
+                      ? t("chrome.adaptiveShell.expandSidebar")
+                      : t("chrome.adaptiveShell.collapseSidebar")}
+                  </span>
+                  <DropdownMenuShortcut>
+                    <bdi dir="ltr">Ctrl+B</bdi>
+                  </DropdownMenuShortcut>
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem asChild data-testid="adaptive-footer-all-workspaces">
+                <Link
+                  href="/hub"
+                  onClick={(event) => handleLinkClick(event, "/hub")}
+                  {...prefetchHandlers("/hub")}
+                >
                   <Compass className="me-2 h-4 w-4" aria-hidden="true" />
-                  <span>{t("chrome.hub")}</span>
+                  <span>{t("chrome.allWorkspaces")}</span>
                 </Link>
               </DropdownMenuItem>
               {canGoBackToAdmin && onGoBackToAdmin && (
@@ -769,13 +1022,15 @@ export function AdaptiveSidebar({
                   )}
                 </>
               )}
-              <DropdownMenuItem asChild>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild data-testid="adaptive-footer-preferences">
                 <Link
                   href="/account/preferences"
                   onClick={(event) => handleLinkClick(event, "/account/preferences")}
+                  {...prefetchHandlers("/account/preferences")}
                 >
                   <SlidersHorizontal className="me-2 h-4 w-4" aria-hidden="true" />
-                  <span>{t("chrome.manageStartPages")}</span>
+                  <span>{t("nav.preferences")}</span>
                 </Link>
               </DropdownMenuItem>
             </DropdownMenuContent>

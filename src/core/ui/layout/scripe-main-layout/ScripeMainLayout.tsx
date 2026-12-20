@@ -6,19 +6,25 @@
  * Mounts inside `<AuthenticatedShellFrame>` with zero provider duplication:
  *  - Single Adaptive Sidebar (`expanded` 260px / `rail` 64px with flyouts / `focus` 0px /
  *    opaque tablet & mobile overlay drawer) — ZERO duplicate permanent sidebars.
- *  - Preserves `WorkspaceTransitionContext`, `WorkspaceLoaderOverlay`, `WorkspaceUpgradeDialog`,
- *    `#nexus-content` skip-link target, `showBreadcrumbs`/`showNotifications`/`collapsibleSidebar`/
- *    `showFooter` settings, start-page pinning, entity-singular detail breadcrumbs, workspace pin
- *    toggling, `Back to Admin`, and optional `AiCopilotDemoHost`.
- *  - Applies `inert` + `aria-hidden` to background header/canvas while overlay drawer is open
- *    and cleans up automatically on close or viewport resize across breakpoints (`R-5`).
+ *  - Power-user keyboard shortcuts (`Ctrl/Cmd+K` search palette, `Ctrl/Cmd+B` & `Alt+B` sidebar,
+ *    `Ctrl/Cmd+\` focus mode) safely guarded against editable elements.
+ *  - Inline detail-route `<- Back` button (`router.back()` with parent breadcrumb fallback)
+ *    plus responsive middle-breadcrumb `...` collapse dropdown on narrow viewports.
+ *  - Scroll-aware hairline shadows (`data-scrolled="true"`) on both `.navScroll` and canvas.
+ *  - Scoped Recent Pages recording (`scr_pref_recent_pages`) and workspace-scoped Pinned pages.
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "@core/routing/dynamic";
 import Link from "@core/routing/link";
 import { usePathname, useRouter } from "@core/routing/navigation";
-import { ChevronRight, Home } from "lucide-react";
+import { ArrowLeft, ChevronRight, Home } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@core/ui/dropdown-menu";
 import { Skeleton } from "@core/ui/skeleton";
 import { TooltipProvider } from "@core/ui/tooltip";
 import { WorkspaceTransitionContext } from "@core/ui/layout/shared/workspace-transition-context";
@@ -26,6 +32,7 @@ import { formatBreadcrumbEntityDetailsLabel } from "@core/ui/layout/shared/bread
 import { useI18n } from "@core/providers/i18n-provider";
 import { useSettings } from "@core/providers/settings-provider";
 import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useAppStore } from "@core/store/useAppStore";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import {
   useRailStartPageToggle,
@@ -44,7 +51,9 @@ import {
   resolveAdaptiveBreadcrumbs,
   resolveAdaptivePrimaryAdminKey,
   resolveAdaptiveWorkspaceHomeHref,
+  type AdaptiveBreadcrumbSegment,
 } from "./adaptive-nav-model";
+import { recordRecentPage } from "./adaptive-shell-preferences";
 import { useAdaptiveShellState } from "./use-adaptive-shell-state";
 import { WorkspaceLoaderOverlay } from "@core/ui/layout/shared/workspace-loader-overlay";
 import { AdaptiveSidebar } from "./AdaptiveSidebar";
@@ -175,7 +184,8 @@ function useAdaptiveShellController({
 }) {
   const { direction, language, t } = useI18n();
   const { showBreadcrumbs = true, showFooter = true, collapsibleSidebar = true } = useSettings();
-  const { isPlatform } = useAdminContext();
+  const { activeTenantId, isPlatform } = useAdminContext();
+  const userScope = useAppStore((s) => s.user?.id ?? s.user?.username ?? null);
   const pathname = usePathname() ?? "/";
   const router = useRouter();
   const permissions = useOptionalPermissions();
@@ -241,6 +251,7 @@ function useAdaptiveShellController({
 
   const workspaceGroups = workspace?.workspaceGroups ?? EMPTY_WORKSPACE_GROUPS;
   const activeWorkspace = workspace?.activeWorkspace ?? null;
+  const activeWorkspaceKey = activeWorkspace?.workspaceKey ?? null;
   const activeRootItem = workspace?.activeRootItem ?? null;
   const rootMenuItems = workspace?.rootMenuItems ?? EMPTY_MENU_ITEMS;
 
@@ -312,6 +323,19 @@ function useAdaptiveShellController({
     [activeWorkspace, workspaceTitle, workspaceHref, activeRoute, pathname, breadcrumbOverride, t],
   );
 
+  // Record active authorized page visits for Command Palette "Recent Pages"
+  const activeLeafLabel = breadcrumbs[breadcrumbs.length - 1]?.label ?? "";
+  useEffect(() => {
+    if (!activeRoute.activeHref || !activeWorkspaceKey) return;
+    recordRecentPage({
+      tenantId: activeTenantId,
+      userId: userScope,
+      href: activeRoute.activeHref,
+      label: activeLeafLabel,
+      workspaceKey: activeWorkspaceKey,
+    });
+  }, [activeRoute.activeHref, activeWorkspaceKey, activeTenantId, userScope, activeLeafLabel]);
+
   const handleCloseDrawer = useCallback(() => {
     shellState.setDrawerOpen(false);
   }, [shellState]);
@@ -363,6 +387,63 @@ function useAdaptiveShellController({
     />
   ) : null;
 
+  const isDeepDetailRoute =
+    breadcrumbs.length >= 3 ||
+    breadcrumbs.some((crumb) => crumb.id === "detail-leaf" || crumb.id === "override-leaf");
+  const parentBreadcrumbHref =
+    [...breadcrumbs].reverse().find((crumb) => !crumb.isCurrent && crumb.href)?.href ??
+    (workspaceHref && !isSameAdaptiveDestination(workspaceHref, pathname) ? workspaceHref : "/hub");
+
+  const handleBreadcrumbBack = useCallback(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.history.length > 1 &&
+      typeof router.back === "function"
+    ) {
+      router.back();
+      return;
+    }
+    if (!isSameAdaptiveDestination(parentBreadcrumbHref, pathname)) {
+      startRoutingProgress();
+      router.push(parentBreadcrumbHref);
+    }
+  }, [parentBreadcrumbHref, pathname, router]);
+
+  const shouldCollapseMiddleBreadcrumbs =
+    breadcrumbs.length >= 3 && (shellState.viewportBand !== "desktop" || breadcrumbs.length >= 5);
+  const firstCrumb = breadcrumbs[0] ?? null;
+  const middleBreadcrumbs = shouldCollapseMiddleBreadcrumbs ? breadcrumbs.slice(1, -1) : [];
+  const lastCrumb = breadcrumbs[breadcrumbs.length - 1] ?? null;
+
+  const renderBreadcrumbSegment = (crumb: AdaptiveBreadcrumbSegment) =>
+    crumb.isCurrent || !crumb.href ? (
+      <span
+        aria-current={crumb.isCurrent ? "page" : undefined}
+        className={crumb.isCurrent ? styles.breadcrumbCurrent : "text-nx-ink-2"}
+      >
+        {crumb.label}
+      </span>
+    ) : (
+      <Link
+        href={crumb.href}
+        onClick={(event) => {
+          if (isInTabRouteNavigation(event, crumb.href!, pathname)) {
+            startRoutingProgress();
+          }
+        }}
+        className={styles.breadcrumbLink}
+      >
+        {crumb.label}
+      </Link>
+    );
+
+  const breadcrumbSeparator = (
+    <ChevronRight
+      className="h-3.5 w-3.5 shrink-0 text-nx-ink-3 rtl:rotate-180"
+      aria-hidden="true"
+    />
+  );
+
   const breadcrumbNav =
     showBreadcrumbs && isNavLoading ? (
       <div
@@ -371,15 +452,9 @@ function useAdaptiveShellController({
         className={styles.breadcrumbBar}
       >
         <Skeleton shape="block" className="h-4 w-4 shrink-0 rounded-[4px]" />
-        <ChevronRight
-          className="h-3.5 w-3.5 shrink-0 text-nx-ink-3 rtl:rotate-180"
-          aria-hidden="true"
-        />
+        {breadcrumbSeparator}
         <Skeleton shape="text" className="h-3.5 w-24" />
-        <ChevronRight
-          className="h-3.5 w-3.5 shrink-0 text-nx-ink-3 rtl:rotate-180"
-          aria-hidden="true"
-        />
+        {breadcrumbSeparator}
         <Skeleton shape="text" className="h-3.5 w-32" />
       </div>
     ) : showBreadcrumbs && breadcrumbs.length > 0 ? (
@@ -388,6 +463,18 @@ function useAdaptiveShellController({
         data-testid="adaptive-breadcrumbs"
         className={styles.breadcrumbBar}
       >
+        {isDeepDetailRoute && (
+          <button
+            type="button"
+            data-testid="adaptive-breadcrumb-back"
+            onClick={handleBreadcrumbBack}
+            className={styles.breadcrumbBackBtn}
+          >
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0 rtl:rotate-180" aria-hidden="true" />
+            <span>{t("common.back")}</span>
+          </button>
+        )}
+
         <Link
           href="/hub"
           aria-label={t("chrome.hub")}
@@ -400,34 +487,65 @@ function useAdaptiveShellController({
         >
           <Home className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
-        {breadcrumbs.map((crumb) => (
-          <React.Fragment key={crumb.id}>
-            <ChevronRight
-              className="h-3.5 w-3.5 shrink-0 text-nx-ink-3 rtl:rotate-180"
-              aria-hidden="true"
-            />
-            {crumb.isCurrent || !crumb.href ? (
-              <span
-                aria-current={crumb.isCurrent ? "page" : undefined}
-                className={crumb.isCurrent ? styles.breadcrumbCurrent : "text-nx-ink-2"}
+
+        {shouldCollapseMiddleBreadcrumbs &&
+        firstCrumb &&
+        lastCrumb &&
+        middleBreadcrumbs.length > 0 ? (
+          <>
+            {breadcrumbSeparator}
+            {renderBreadcrumbSegment(firstCrumb)}
+            {breadcrumbSeparator}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  data-testid="adaptive-breadcrumb-ellipsis"
+                  aria-label={t("chrome.adaptiveShell.moreBreadcrumbs")}
+                  className={styles.breadcrumbEllipsisBtn}
+                >
+                  <span aria-hidden="true">…</span>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="start"
+                sideOffset={6}
+                data-testid="adaptive-breadcrumb-ellipsis-menu"
+                className="min-w-44 p-1"
               >
-                {crumb.label}
-              </span>
-            ) : (
-              <Link
-                href={crumb.href}
-                onClick={(event) => {
-                  if (isInTabRouteNavigation(event, crumb.href!, pathname)) {
-                    startRoutingProgress();
-                  }
-                }}
-                className={styles.breadcrumbLink}
-              >
-                {crumb.label}
-              </Link>
-            )}
-          </React.Fragment>
-        ))}
+                {middleBreadcrumbs.map((crumb) =>
+                  crumb.href ? (
+                    <DropdownMenuItem key={crumb.id} asChild>
+                      <Link
+                        href={crumb.href}
+                        onClick={(event) => {
+                          if (isInTabRouteNavigation(event, crumb.href!, pathname)) {
+                            startRoutingProgress();
+                          }
+                        }}
+                      >
+                        <span className="truncate">{crumb.label}</span>
+                      </Link>
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem key={crumb.id} disabled>
+                      <span className="truncate">{crumb.label}</span>
+                    </DropdownMenuItem>
+                  ),
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            {breadcrumbSeparator}
+            {renderBreadcrumbSegment(lastCrumb)}
+          </>
+        ) : (
+          breadcrumbs.map((crumb) => (
+            <React.Fragment key={crumb.id}>
+              {breadcrumbSeparator}
+              {renderBreadcrumbSegment(crumb)}
+            </React.Fragment>
+          ))
+        )}
       </nav>
     ) : null;
 
@@ -459,6 +577,9 @@ function useAdaptiveShellController({
   const renderSidebar = (drawerMode: boolean) => (
     <AdaptiveSidebar
       nodes={navNodes}
+      workspaceKey={activeWorkspaceKey}
+      tenantScope={activeTenantId}
+      userScope={userScope}
       workspaceTitle={workspaceTitle}
       workspaceSubtitle={workspaceSubtitle}
       workspaceIcon={workspaceIcon}
@@ -518,6 +639,7 @@ function useAdaptiveShellController({
           open={searchOpen}
           onOpenChange={setSearchOpen}
           workspace={workspace}
+          onSwitchWorkspace={transitionBridge.switchWorkspace}
         />
       )}
 
@@ -533,6 +655,7 @@ function useAdaptiveShellController({
   );
 
   return {
+    pathname,
     direction,
     isNavigating,
     showFooter,
@@ -554,7 +677,22 @@ interface AdaptiveShellBodyProps {
 function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveShellBodyProps) {
   const { t } = useI18n();
   const shellBackgroundRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
   const controller = useAdaptiveShellController({ workspace, transitionBridge });
+  const [canvasScrollState, setCanvasScrollState] = useState<{
+    pathname: string;
+    scrolled: boolean;
+  }>({ pathname: "", scrolled: false });
+
+  const isCanvasScrolled =
+    canvasScrollState.pathname === controller.pathname && canvasScrollState.scrolled;
+
+  const handleCanvasScroll = () => {
+    const scrolled =
+      (canvasRef.current?.scrollTop ?? 0) > 2 || (mainRef.current?.scrollTop ?? 0) > 2;
+    setCanvasScrollState({ pathname: controller.pathname, scrolled });
+  };
 
   useEffect(() => {
     document.documentElement.setAttribute("data-shell", "adaptive");
@@ -616,13 +754,22 @@ function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveSh
             {controller.renderTopbar(copilotTrigger)}
             {controller.renderSidebar(false)}
 
-            {/* Content Canvas with single 16px leading corner */}
-            <div className={styles.canvas}>
+            {/* Content Canvas with single 16px leading corner & scroll-aware top hairline */}
+            <div
+              ref={canvasRef}
+              data-testid="adaptive-canvas"
+              data-scrolled={isCanvasScrolled ? "true" : undefined}
+              onScroll={handleCanvasScroll}
+              className={styles.canvas}
+            >
               {controller.breadcrumbNav}
 
               <main
+                ref={mainRef}
                 id="nexus-content"
                 tabIndex={-1}
+                data-scrolled={isCanvasScrolled ? "true" : undefined}
+                onScroll={handleCanvasScroll}
                 className="min-h-0 outline-none"
                 style={{
                   flex: "1 0 auto",

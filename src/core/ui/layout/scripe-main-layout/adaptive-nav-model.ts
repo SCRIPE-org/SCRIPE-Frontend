@@ -653,3 +653,26 @@ export function isInTabRouteNavigation(
   }
   return !isSameAdaptiveDestination(targetHref, currentPathname);
 }
+
+/**
+ * Safely prefetches a distinct target route once per session cache without breaking
+ * minimal router mocks or restricted environments.
+ */
+export function prefetchAdaptiveRoute(
+  router: { prefetch?: (href: string) => void } | null | undefined,
+  targetHref: string | null | undefined,
+  currentPathname: string,
+  prefetchedCache?: Set<string>,
+): void {
+  if (!targetHref || !isNavigableHref(targetHref)) return;
+  if (!router || typeof router.prefetch !== "function") return;
+  const normalizedTarget = normalizeAdaptivePath(targetHref);
+  if (normalizedTarget === normalizeAdaptivePath(currentPathname)) return;
+  if (prefetchedCache?.has(normalizedTarget)) return;
+  prefetchedCache?.add(normalizedTarget);
+  try {
+    router.prefetch(targetHref);
+  } catch {
+    // Never interrupt hover or focus traversal if route preloading fails
+  }
+}

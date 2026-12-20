@@ -2483,6 +2483,13 @@ export const ar = {
       noMatchingWorkspaces: "لا توجد مساحات عمل مطابقة",
       keyboardNavHint: "↑ ↓ للتنقل · Esc للإغلاق",
       platformContext: "نطاق المنصة",
+      pinnedSection: "المثبتة",
+      togglePinnedSection: "تبديل الصفحات المثبتة",
+      pinNavPage: "تثبيت {page}",
+      unpinNavPage: "إلغاء تثبيت {page}",
+      moreBreadcrumbs: "المزيد من مسارات التنقل",
+      recentPagesGroup: "الصفحات الأخيرة",
+      quickWorkspaceSwitchGroup: "التبديل السريع لمساحة العمل",
     },
   },
   select: {

@@ -55,6 +55,10 @@ export const STORAGE_KEYS = {
   PREF_DENSITY: "scr_pref_density",
   PREF_REDUCED_MOTION: "scr_pref_reduced_motion",
   PREF_DASHBOARD_SETTINGS: "scr_pref_dash",
+  /** Tenant/user-scoped prefix (`scr_pref_*` auto-purged on logout) for recent Command Palette pages. */
+  PREF_RECENT_PAGES: "scr_pref_recent_pages",
+  /** Tenant/user-scoped prefix (`scr_pref_*` auto-purged on logout) for sidebar workspace page pins. */
+  PREF_SIDEBAR_PINS: "scr_pref_sidebar_pins",
   VENUE_MANAGEMENT_MODE: "scripe_venue_management_mode",
   CURRENCY_PREFERENCE: "currency-preference",
 

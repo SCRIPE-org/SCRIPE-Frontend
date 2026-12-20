@@ -2499,6 +2499,13 @@ export const en = {
       noMatchingWorkspaces: "No matching workspaces",
       keyboardNavHint: "↑ ↓ Navigate · Esc Close",
       platformContext: "Platform scope",
+      pinnedSection: "Pinned",
+      togglePinnedSection: "Toggle pinned pages",
+      pinNavPage: "Pin {page}",
+      unpinNavPage: "Unpin {page}",
+      moreBreadcrumbs: "More breadcrumbs",
+      recentPagesGroup: "Recent Pages",
+      quickWorkspaceSwitchGroup: "Quick Workspace Switch",
     },
   },
   select: {

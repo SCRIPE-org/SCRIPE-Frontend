@@ -30,19 +30,40 @@ export function resolveViewportBand(width: number): AdaptiveViewportBand {
 }
 
 /**
- * Matches layout-invariant `Alt+B` (`event.code === "KeyB"`) for toggling navigation
- * across both Latin and Arabic keyboard layouts (`R-4`).
+ * Matches layout-invariant sidebar toggle shortcuts (`Ctrl+B` / `Cmd+B` and `Alt+B` via
+ * `event.code === "KeyB"`) across both Latin and Arabic keyboard layouts (`R-4`).
  */
 export function isSidebarToggleShortcut(
   event: Pick<KeyboardEvent, "altKey" | "ctrlKey" | "metaKey" | "shiftKey" | "code" | "key">,
 ): boolean {
-  if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+  if (event.shiftKey) {
+    return false;
+  }
+  const isAltOnly = event.altKey && !event.ctrlKey && !event.metaKey;
+  const isPrimaryModOnly = (event.ctrlKey || event.metaKey) && !event.altKey;
+  if (!isAltOnly && !isPrimaryModOnly) {
     return false;
   }
   if (event.code) {
     return event.code === "KeyB";
   }
   return typeof event.key === "string" && event.key.toLowerCase() === "b";
+}
+
+/**
+ * Matches layout-invariant `Ctrl+\` / `Cmd+\` (`event.code === "Backslash"`) for toggling
+ * Focus Mode across both Latin and Arabic keyboard layouts.
+ */
+export function isFocusModeShortcut(
+  event: Pick<KeyboardEvent, "altKey" | "ctrlKey" | "metaKey" | "shiftKey" | "code" | "key">,
+): boolean {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) {
+    return false;
+  }
+  if (event.code) {
+    return event.code === "Backslash";
+  }
+  return event.key === "\\";
 }
 
 function readStoredDesktopMode(): "expanded" | "rail" {
@@ -65,11 +86,22 @@ function writeStoredDesktopMode(mode: "expanded" | "rail"): void {
 }
 
 export function isEditableKeyboardTarget(target: EventTarget | null): boolean {
-  if (!target || !(target instanceof HTMLElement)) return false;
-  const tag = target.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
-  if (target.isContentEditable) return true;
-  return target.closest('[contenteditable="true"], [contenteditable=""]') !== null;
+  if (!target || !(target instanceof Element)) return false;
+  if (target.matches("input, textarea, select")) return true;
+  if (target instanceof HTMLElement) {
+    if (
+      target.isContentEditable ||
+      target.contentEditable === "true" ||
+      target.contentEditable === "plaintext-only"
+    ) {
+      return true;
+    }
+  }
+  const editableAncestor = target.closest("[contenteditable]");
+  if (editableAncestor) {
+    return editableAncestor.getAttribute("contenteditable") !== "false";
+  }
+  return false;
 }
 
 export interface UseAdaptiveShellStateOptions {
@@ -258,8 +290,8 @@ export function useAdaptiveShellState({
     });
   }, [viewportBand, desktopMode, collapsibleSidebar]);
 
-  // Global Alt+B keyboard shortcut (R-4: works across desktop, tablet, and mobile;
-  // skipped when already handled or when typing inside editable controls).
+  // Global Ctrl/Cmd+B, Alt+B, and Ctrl/Cmd+\ keyboard shortcuts (skipped when already
+  // handled or when focus sits inside editable inputs/textareas/selects/contentEditable).
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || isEditableKeyboardTarget(event.target)) {
@@ -268,11 +300,14 @@ export function useAdaptiveShellState({
       if (isSidebarToggleShortcut(event)) {
         event.preventDefault();
         toggleNavigation();
+      } else if (isFocusModeShortcut(event)) {
+        event.preventDefault();
+        toggleFocusMode();
       }
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [toggleNavigation]);
+  }, [toggleNavigation, toggleFocusMode]);
 
   // Effective rendered sidebar mode for the inline desktop/tablet track
   const effectiveInlineMode: AdaptiveDesktopMode =

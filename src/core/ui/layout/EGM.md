@@ -7,7 +7,7 @@ Authenticated SCRIPE main layout shell (`ScripeMainLayout`, `DashboardLayout`), 
 ## Interface
 
 - **Shells (`./dashboard-layout.tsx`, `./scripe-main-layout/`, `./modules-loading-skeleton.tsx`)**: `DashboardLayout`, `DashboardLayoutProps`, `ScripeMainLayout`, `ScripeMainLayoutProps`, `ModulesLoadingSkeleton`, `useWorkspaceTransitionContext`
-- **ScripeMainLayout Parts (`./scripe-main-layout/`)**: `ScripeMainLayout.tsx`, `AdaptiveTopbar.tsx`, `AdaptiveSidebar.tsx`, `AdaptiveWorkspaceSwitcher.tsx`, `AdaptiveRailFlyout.tsx`, `AdaptiveMobileDrawer.tsx`, `AdaptiveSearchPalette.tsx`, `AdaptiveFooter.tsx`, `adaptive-nav-model.ts`, `use-adaptive-shell-state.ts`, `use-adaptive-shell-runtime.ts`
+- **ScripeMainLayout Parts (`./scripe-main-layout/`)**: `ScripeMainLayout.tsx`, `AdaptiveTopbar.tsx`, `AdaptiveSidebar.tsx`, `AdaptiveWorkspaceSwitcher.tsx`, `AdaptiveRailFlyout.tsx`, `AdaptiveMobileDrawer.tsx`, `AdaptiveSearchPalette.tsx`, `AdaptiveFooter.tsx`, `adaptive-nav-model.ts`, `adaptive-shell-preferences.ts`, `use-adaptive-shell-state.ts`, `use-adaptive-shell-runtime.ts`
 - **Shared Frame (`./shared/index.ts`)**: `AuthenticatedShellFrame`, `TopbarContextPill`, `TenantContextBanner`, `DynamicIcon`, `PanelMenuIcon`, `PanelMenuIconRTL`, `PanelCollapseIcon`, `PanelCollapseIconRTL`, `isExactMatch`, `isMatchWithFallback`, `hasActiveChild`, `hasActiveChildWithFallback`, `isItemOrDescendantActive`, `findActiveAncestry`, `computeExpandedItems`
 - **Common Controls (`./common/index.ts`)**: `language-switcher.tsx`, `theme-switcher.tsx`, `search-input.tsx`
 

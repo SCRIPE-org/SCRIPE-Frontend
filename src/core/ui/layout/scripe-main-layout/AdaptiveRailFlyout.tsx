@@ -14,7 +14,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@core/routing/link";
-import { usePathname } from "@core/routing/navigation";
+import { usePathname, useRouter } from "@core/routing/navigation";
 import { ChevronRight, Home } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@core/ui/tooltip";
@@ -25,6 +25,7 @@ import { cn } from "@core/common/utils";
 import {
   isInTabRouteNavigation,
   normalizeAdaptivePath,
+  prefetchAdaptiveRoute,
   type AdaptiveNavNode,
 } from "./adaptive-nav-model";
 import styles from "./scripe-main-layout.module.css";
@@ -50,10 +51,12 @@ export function AdaptiveRailFlyout({
 }: AdaptiveRailFlyoutProps) {
   const { direction, t } = useI18n();
   const pathname = usePathname() ?? "/";
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const hoverCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prefetchedRoutesRef = useRef<Set<string>>(new Set());
 
   const isExactActive = activeNodeId === node.id;
   const isAncestor = ancestorIds.includes(node.id);
@@ -117,15 +120,22 @@ export function AdaptiveRailFlyout({
 
   // Direct leaf item -> icon Link + Tooltip
   if (node.kind === "page" && node.href) {
+    const pageHref = node.href;
     return (
       <Tooltip>
         <TooltipTrigger asChild>
           <Link
-            href={node.href}
+            href={pageHref}
             aria-label={node.label}
             aria-current={isExactActive ? "page" : undefined}
+            onMouseEnter={() =>
+              prefetchAdaptiveRoute(router, pageHref, pathname, prefetchedRoutesRef.current)
+            }
+            onFocus={() =>
+              prefetchAdaptiveRoute(router, pageHref, pathname, prefetchedRoutesRef.current)
+            }
             onClick={(event) => {
-              if (isInTabRouteNavigation(event, node.href!, pathname)) {
+              if (isInTabRouteNavigation(event, pageHref, pathname)) {
                 startRoutingProgress();
                 onNavigate?.();
               }
@@ -285,6 +295,12 @@ export function AdaptiveRailFlyout({
                 role="menuitem"
                 data-flyout-option="true"
                 aria-current={isEntryActive ? "page" : undefined}
+                onMouseEnter={() =>
+                  prefetchAdaptiveRoute(router, entry.href, pathname, prefetchedRoutesRef.current)
+                }
+                onFocus={() =>
+                  prefetchAdaptiveRoute(router, entry.href, pathname, prefetchedRoutesRef.current)
+                }
                 onClick={(event) => {
                   if (isInTabRouteNavigation(event, entry.href!, pathname)) {
                     setOpen(false);

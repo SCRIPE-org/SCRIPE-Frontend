@@ -28,6 +28,8 @@ export {
   type BuildAdaptiveNavTreeOptions,
 } from "./adaptive-nav-model";
 export {
+  isEditableKeyboardTarget,
+  isFocusModeShortcut,
   isSidebarToggleShortcut,
   resolveViewportBand,
   useAdaptiveShellState,
@@ -35,3 +37,13 @@ export {
   type AdaptiveViewportBand,
   type UseAdaptiveShellStateOptions,
 } from "./use-adaptive-shell-state";
+export {
+  MAX_RECENT_PAGES,
+  MAX_SIDEBAR_PINS_PER_WORKSPACE,
+  readRecentPages,
+  readWorkspaceSidebarPins,
+  recordRecentPage,
+  resolveAdaptivePrefStorageKey,
+  toggleWorkspaceSidebarPin,
+  type AdaptiveRecentPageRecord,
+} from "./adaptive-shell-preferences";
