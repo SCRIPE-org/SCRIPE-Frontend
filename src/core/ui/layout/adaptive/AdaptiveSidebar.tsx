@@ -504,7 +504,13 @@ export function AdaptiveSidebar({
               )}
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="start" sideOffset={8} className="w-60">
+          <DropdownMenuContent
+            data-nav-chrome="dark"
+            side="top"
+            align="start"
+            sideOffset={8}
+            className="w-60"
+          >
             <DropdownMenuItem
               onSelect={() => {
                 onToggleFocusMode();
