@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { useKeyManagementViewModel } from "../viewmodels/useKeyManagementViewModel";
@@ -37,6 +37,7 @@ export function KeyManagementTab() {
   } = useKeyManagementViewModel();
 
   const [isRevokeConfirmOpen, setIsRevokeConfirmOpen] = useState(false);
+  const revokeButtonRef = useRef<HTMLButtonElement>(null);
 
   const handleRevoke = () => {
     if (!status) return;
@@ -87,6 +88,7 @@ export function KeyManagementTab() {
             onRotate={() => setIsRotateOpen(true)}
             onRevoke={handleRevoke}
             isInitializing={isInitializing}
+            revokeButtonRef={revokeButtonRef}
           />
 
           <MigrationProgressModal
@@ -121,6 +123,12 @@ export function KeyManagementTab() {
           <ConfirmationDialog
             open={isRevokeConfirmOpen}
             onOpenChange={setIsRevokeConfirmOpen}
+            onCloseAutoFocus={(event) => {
+              if (revokeButtonRef.current) {
+                event.preventDefault();
+                revokeButtonRef.current.focus();
+              }
+            }}
             variant="destructive"
             title={t("customFieldsSecurity.revokeTitle", { defaultValue: "Revoke Tenant Key" })}
             description={t("customFieldsSecurity.revokeWarning", {

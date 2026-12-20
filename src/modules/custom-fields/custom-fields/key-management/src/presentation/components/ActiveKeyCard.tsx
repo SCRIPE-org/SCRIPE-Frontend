@@ -1,5 +1,6 @@
 "use client";
 
+import type { Ref } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
@@ -13,6 +14,7 @@ interface ActiveKeyCardProps {
   onRotate: () => void;
   onRevoke: () => void;
   isInitializing?: boolean;
+  revokeButtonRef?: Ref<HTMLButtonElement>;
 }
 
 /**
@@ -24,6 +26,7 @@ export function ActiveKeyCard({
   onRotate,
   onRevoke,
   isInitializing,
+  revokeButtonRef,
 }: ActiveKeyCardProps) {
   const { t } = useI18n();
 
@@ -94,6 +97,7 @@ export function ActiveKeyCard({
             {t("customFieldsSecurity.rotateButton")}
           </Button>
           <Button
+            ref={revokeButtonRef}
             variant="ghost"
             size="sm"
             onClick={onRevoke}

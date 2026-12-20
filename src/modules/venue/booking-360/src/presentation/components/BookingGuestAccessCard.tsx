@@ -60,6 +60,7 @@ export function BookingGuestAccessCard({
   } = useBookingGuestAccessViewModel({ reservationId, customerEmail });
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const revokeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -306,6 +307,7 @@ export function BookingGuestAccessCard({
                   </div>
 
                   <Button
+                    ref={revokeButtonRef}
                     variant="ghost"
                     size="sm"
                     onClick={requestRevokeLink}
@@ -352,6 +354,12 @@ export function BookingGuestAccessCard({
       <ConfirmationDialog
         open={revokeConfirmOpen}
         onOpenChange={setRevokeConfirmOpen}
+        onCloseAutoFocus={(event) => {
+          if (revokeButtonRef.current) {
+            event.preventDefault();
+            revokeButtonRef.current.focus();
+          }
+        }}
         dir={direction}
         variant="destructive"
         isLoading={revoking}

@@ -27,6 +27,8 @@ export interface ConfirmationDialogProps {
   cancelText?: string;
   onConfirm: () => void | Promise<void>;
   onCancel?: () => void;
+  /** Optional focus-restoration hook forwarded to AlertDialogContent for external triggers. */
+  onCloseAutoFocus?: (event: Event) => void;
   variant?: "destructive" | "warning" | "info" | "default";
   icon?: React.ReactNode;
   isLoading?: boolean;
@@ -109,6 +111,7 @@ export function ConfirmationDialog(props: ConfirmationDialogProps) {
     cancelText,
     onConfirm,
     onCancel,
+    onCloseAutoFocus,
     variant = "default",
     icon,
     isLoading = false,
@@ -125,6 +128,7 @@ export function ConfirmationDialog(props: ConfirmationDialogProps) {
 
   React.useEffect(() => {
     if (!open) {
+      // oxlint-disable-next-line react/set-state-in-effect
       setIsConfirming(false);
     }
   }, [open]);
@@ -189,6 +193,7 @@ export function ConfirmationDialog(props: ConfirmationDialogProps) {
         className={cn("sm:max-w-md", className)}
         aria-busy={effectiveLoading || undefined}
         data-testid={props["data-testid"]}
+        onCloseAutoFocus={onCloseAutoFocus}
         // The loading state is a real state, not a spinner bolted onto the
         // happy path: while the confirmed action is in flight the panel stops
         // being dismissable, so Escape can no longer orphan a half-finished
