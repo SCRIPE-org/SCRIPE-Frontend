@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "@core/routing/link";
 import {
   Activity,
@@ -135,7 +135,15 @@ export function AcademyTrialsView() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("all");
 
-  const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [showScheduleModal, setShowScheduleModal] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const params = new URLSearchParams(window.location.search);
+    return (
+      params.get("view") === "intake" ||
+      params.get("intake") === "true" ||
+      params.get("view") === "schedule"
+    );
+  });
   const [showDecideModal, setShowDecideModal] = useState(false);
   const [activeTrial, setActiveTrial] = useState<AcademyTrial | null>(null);
 
@@ -148,19 +156,6 @@ export function AcademyTrialsView() {
     "Approved",
   );
   const [adminNotes, setAdminNotes] = useState("");
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      if (
-        params.get("view") === "intake" ||
-        params.get("intake") === "true" ||
-        params.get("view") === "schedule"
-      ) {
-        setShowScheduleModal(true);
-      }
-    }
-  }, []);
 
   const athleteOptions: GenericSelectOption[] = useMemo(
     () =>
@@ -1038,7 +1033,8 @@ export function AcademyTrialsView() {
                 <GenericSelect
                   options={athleteOptions}
                   value={athleteId}
-                  onChange={setAthleteId}
+                  aria-label={t("academyTrials.athleteLabel")}
+                  onValueChange={setAthleteId}
                   placeholder={t("academyTrials.selectAthletePlaceholder")}
                   disabled={vm.loadingSelectors}
                 />
@@ -1049,7 +1045,8 @@ export function AcademyTrialsView() {
                 <GenericSelect
                   options={offeringOptions}
                   value={offeringId}
-                  onChange={setOfferingId}
+                  aria-label={t("academyTrials.offeringLabel")}
+                  onValueChange={setOfferingId}
                   placeholder={t("academyTrials.selectOfferingPlaceholder")}
                   disabled={vm.loadingSelectors}
                 />
