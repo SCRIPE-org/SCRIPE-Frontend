@@ -15,8 +15,10 @@
  */
 "use client";
 
+import { useModuleQueryScope } from "@core/cache/use-module-query-scope";
+
 import { useState, useMemo, useCallback } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { skipToken, useQuery, useMutation } from "@tanstack/react-query";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -38,6 +40,7 @@ export type PayoutsFilter = {
  * Manages TanStack Query hooks, query cache keys, and repository fetch requests.
  */
 export function usePayoutsViewModel() {
+  const { tenantScope, isScopeReady } = useModuleQueryScope({ requireAuth: true });
   const { connectRepository } = entitlementsContainer;
   const { success, error } = useEnhancedToast();
   const { t } = useI18n();
@@ -57,8 +60,8 @@ export function usePayoutsViewModel() {
 
   // ── Account status ─────────────────────────────────────────────────────────
   const accountQuery = useQuery({
-    queryKey: ACCOUNT_KEY,
-    queryFn: () => connectRepository.getTenantStatus(),
+    queryKey: [...ACCOUNT_KEY, tenantScope],
+    queryFn: isScopeReady ? () => connectRepository.getTenantStatus() : skipToken,
     retry: false, // 404 means "not onboarded yet" — don't retry
     staleTime: 30_000,
   });
@@ -72,6 +75,7 @@ export function usePayoutsViewModel() {
   const commissionsQuery = useQuery({
     queryKey: [
       ...COMMISSIONS_KEY,
+      tenantScope,
       account?.tenantId,
       page,
       pageSize,
@@ -91,7 +95,7 @@ export function usePayoutsViewModel() {
         sortDirection: sortBy ? sortDirection : undefined,
       });
     },
-    enabled: !!account?.tenantId,
+    enabled: isScopeReady && !!account?.tenantId,
     staleTime: 20_000,
   });
 
@@ -144,8 +148,9 @@ export function usePayoutsViewModel() {
   });
 
   // ── Computed summary ───────────────────────────────────────────────────────
-  const rawCommissions = commissionsQuery.data?.items ?? [];
+  const rawCommissions = commissionsQuery.data?.items;
   const commissions = useMemo(() => {
+    if (!rawCommissions) return [];
     if (!sortBy) return rawCommissions;
     const factor = sortDirection === "asc" ? 1 : -1;
     return [...rawCommissions].sort((a, b) => {
