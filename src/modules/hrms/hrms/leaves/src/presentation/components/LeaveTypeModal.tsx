@@ -28,6 +28,17 @@ const CATEGORIES: LeaveCategory[] = [
   "Special",
 ];
 
+// Explicit static key map keeps `scripe validate-locales` statically verifiable (zero undefined keys).
+export const LEAVE_CATEGORY_LABEL_KEYS: Record<LeaveCategory, string> = {
+  Annual: "leaves.types.categories.annual",
+  Casual: "leaves.types.categories.casual",
+  Sick: "leaves.types.categories.sick",
+  Maternity: "leaves.types.categories.maternity",
+  Unpaid: "leaves.types.categories.unpaid",
+  Study: "leaves.types.categories.study",
+  Special: "leaves.types.categories.special",
+};
+
 export function LeaveTypeModal({ leaveType, isOpen, onClose, onSubmit, isLoading }: Props) {
   const { t } = useI18n();
 
@@ -147,7 +158,7 @@ export function LeaveTypeModal({ leaveType, isOpen, onClose, onSubmit, isLoading
                 <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
                   {CATEGORIES.map((cat) => (
                     <SelectItem key={cat} value={cat} className="text-xs">
-                      {t("leaves.types.categories." + cat.toLowerCase())}
+                      {t(LEAVE_CATEGORY_LABEL_KEYS[cat])}
                     </SelectItem>
                   ))}
                 </SelectContent>
