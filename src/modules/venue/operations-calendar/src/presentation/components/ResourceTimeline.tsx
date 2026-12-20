@@ -83,7 +83,7 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
           <div className="flex border-b border-nx-line bg-nx-raised">
             {/* Keep positioning box aligned with parent dir="ltr" time axis so sticky start-0 / border-e stay anchored left. */}
             <div className="sticky start-0 z-30 flex w-56 shrink-0 items-center border-e border-nx-line bg-nx-raised px-4 text-sm font-semibold">
-              <span dir={props.direction}>
+              <span dir={props.direction} className="w-full text-start">
                 {props.t("operationsCalendar.timeline.courtOrSpace")}
               </span>
             </div>

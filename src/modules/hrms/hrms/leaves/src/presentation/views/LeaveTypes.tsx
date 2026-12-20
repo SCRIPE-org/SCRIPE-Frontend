@@ -38,7 +38,9 @@ export function LeaveTypes({ vm }: LeavePanelProps) {
             label: t("leaves.types.columns.category"),
             render: (_v, item) => (
               <Badge className="border-nx-line bg-nx-raised text-[10px] text-nx-ink">
-                {t(LEAVE_CATEGORY_LABEL_KEYS[item.category])}
+                {Object.prototype.hasOwnProperty.call(LEAVE_CATEGORY_LABEL_KEYS, item.category)
+                  ? t(LEAVE_CATEGORY_LABEL_KEYS[item.category])
+                  : item.category}
               </Badge>
             ),
           },

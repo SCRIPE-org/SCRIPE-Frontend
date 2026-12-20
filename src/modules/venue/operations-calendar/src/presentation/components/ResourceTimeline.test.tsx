@@ -154,6 +154,7 @@ describe("ResourceTimeline", () => {
 
     const headerLabel = screen.getByText("operationsCalendar.timeline.courtOrSpace");
     expect(headerLabel).toHaveAttribute("dir", "rtl");
+    expect(headerLabel).toHaveClass("w-full", "text-start");
     expect(headerLabel.parentElement).not.toHaveAttribute("dir");
     expect(headerLabel.parentElement).toHaveClass("sticky", "start-0", "border-e");
 
