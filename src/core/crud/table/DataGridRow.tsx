@@ -11,6 +11,15 @@ import type { TanStackCrudTableProps } from "./types";
 import { getRowInteraction } from "./dataGridRowInteraction";
 import styles from "./datagrid.module.css";
 
+export type DataGridRowLayout<T> = {
+  layoutFor: ReturnType<typeof buildColumnLayouts<T>>;
+  pinLayout: ResolvedPinLayout;
+  cellDensityClass: string;
+  cellCheckDensityClass: string;
+  totalColSpan: number;
+  getRowClasses: (selected: boolean, clickable: boolean) => string;
+  stickyClasses: string;
+};
 type RowProps<T> = Pick<
   TanStackCrudTableProps<T>,
   | "getRowHref"
@@ -35,15 +44,7 @@ type RowProps<T> = Pick<
       effectiveExpandedIds: readonly string[];
       toggleExpandedRow: (id: string) => void;
     };
-    layout: {
-      layoutFor: ReturnType<typeof buildColumnLayouts<T>>;
-      pinLayout: ResolvedPinLayout;
-      cellDensityClass: string;
-      cellCheckDensityClass: string;
-      totalColSpan: number;
-      getRowClasses: (selected: boolean, clickable: boolean) => string;
-      stickyClasses: string;
-    };
+    layout: DataGridRowLayout<T>;
     actions?: (item: T) => React.ReactNode;
   };
 

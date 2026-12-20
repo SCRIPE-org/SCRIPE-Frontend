@@ -605,4 +605,77 @@ describe("TanStackCrudTable", () => {
       act(() => useAppStore.setState({ permissions: before }));
     }
   });
+
+  it("clears internal expansion across grid owners while keeping controlled expansion authoritative", () => {
+    const changes = vi.fn();
+    const grid = (tableId: string, expandedRowIds?: string[]) => (
+      <TanStackCrudTable
+        tableId={tableId}
+        data={mockData}
+        columns={mockColumns}
+        renderExpandedRow={(item) => <span>{item.role}</span>}
+        onExpandedRowIdsChange={changes}
+        expandedRowIds={expandedRowIds}
+      />
+    );
+    const { rerender } = render(grid("employees"));
+    const toggle = () =>
+      fireEvent.click(
+        within(screen.getByRole("table")).getAllByRole("button", { name: /expand|collapse/i })[0],
+      );
+    toggle();
+    expect(screen.getByTestId("expanded-row-1")).toBeInTheDocument();
+    rerender(grid("suppliers"));
+    expect(screen.queryByTestId("expanded-row-1")).toBeNull();
+    rerender(grid("employees"));
+    expect(screen.queryByTestId("expanded-row-1")).toBeNull();
+    expect(changes).toHaveBeenCalledTimes(1);
+    rerender(grid("suppliers", ["1"]));
+    toggle();
+    expect(changes).toHaveBeenLastCalledWith([]);
+    expect(screen.getByTestId("expanded-row-1")).toBeInTheDocument();
+  });
+  it("reserves keyboard sorting for the header when focus is on its resize handle", () => {
+    const onSort = vi.fn();
+    render(
+      <TanStackCrudTable
+        data={mockData}
+        columns={mockColumns}
+        sortColumn="name"
+        sortDirection="asc"
+        onSort={onSort}
+        enableColumnResizing
+      />,
+    );
+    const handle = screen.getByTestId("resize-handle-name");
+    for (const key of ["Enter", " "]) fireEvent.keyDown(handle, { key });
+    expect(onSort).not.toHaveBeenCalled();
+    const header = handle.closest("th")!;
+    fireEvent.keyDown(header, { key: "Enter" });
+    expect(onSort).toHaveBeenCalledTimes(1);
+  });
+
+  it("mounts a bounded virtual window on first paint and returns to regular rows", () => {
+    const height = vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(240);
+    const width = vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(800);
+    try {
+      const data = Array.from({ length: 100 }, (_, i) => ({
+        ...mockData[0],
+        id: String(i),
+        name: "Employee " + i,
+      }));
+      const { rerender } = render(
+        <TanStackCrudTable data={data} columns={mockColumns} enableVirtualization />,
+      );
+      const desktop = () => within(screen.getByRole("table"));
+      expect(desktop().getByText("Employee 0")).toBeInTheDocument();
+      expect(desktop().queryByText("Employee 99")).toBeNull();
+      expect(desktop().getAllByRole("row").length).toBeLessThan(30);
+      rerender(<TanStackCrudTable data={data} columns={mockColumns} />);
+      expect(desktop().getByText("Employee 99")).toBeInTheDocument();
+    } finally {
+      height.mockRestore();
+      width.mockRestore();
+    }
+  });
 });
