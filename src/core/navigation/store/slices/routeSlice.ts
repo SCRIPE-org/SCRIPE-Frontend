@@ -1,5 +1,10 @@
 import { StateCreator } from "zustand";
-import { matchAppRoute, normalizeRoutePath } from "@core/config/app-route-manifest";
+import {
+  getRouteAvailability,
+  isRouteUnavailableInEnv,
+  matchAppRoute,
+  normalizeRoutePath,
+} from "@core/config/app-route-manifest";
 import type { AuthorizedRouteDescriptor, NavigationStoreState, RouteSlice } from "../types";
 
 export const createRouteSlice: StateCreator<NavigationStoreState, [], [], RouteSlice> = (
@@ -109,7 +114,12 @@ export const createRouteSlice: StateCreator<NavigationStoreState, [], [], RouteS
       return false;
     }
 
-    if (entry.devOnly && process.env.NODE_ENV === "production") {
+    if (isRouteUnavailableInEnv(entry)) {
+      return false;
+    }
+
+    const availability = getRouteAvailability(entry);
+    if (availability === "deferred" || availability === "preview") {
       return false;
     }
 
