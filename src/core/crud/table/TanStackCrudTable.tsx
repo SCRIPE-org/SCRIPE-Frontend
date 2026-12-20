@@ -296,7 +296,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   const rootContainerRef = useRef<HTMLDivElement>(null);
   const internalSearchInputRef = useRef<HTMLInputElement>(null);
   const effectiveSearchInputRef = searchInputRef ?? internalSearchInputRef;
-  const scrollElementRef = useRef<HTMLElement | null>(null);
+  const tableElementRef = useRef<HTMLTableElement>(null);
   const headerCellRefs = useRef<Record<string, HTMLTableCellElement | null>>({});
   const isResizingRef = useRef(false);
   const rowMenuActionPendingRef = useRef(false);
@@ -744,7 +744,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     if (!container) return;
 
     const scrollable = container.querySelector(".overflow-auto") as HTMLElement | null;
-    scrollElementRef.current = scrollable;
     if (!scrollable) return;
 
     const updateShadowsAndWidths = () => {
@@ -966,12 +965,18 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     [applyColumnWidth, direction, effectiveColumnWidths],
   );
 
-  // Virtualizer for large pages (opt-in via `enableVirtualization`)
+  // Expanded details render a second <tr> that cannot share the main row's measurement.
   const shouldVirtualize =
-    enableVirtualization && !loading && !activeGroupBy && rows.length > virtualizationThreshold;
+    enableVirtualization &&
+    !loading &&
+    !activeGroupBy &&
+    !(hasExpandableRows && effectiveExpandedIds.length > 0) &&
+    rows.length > virtualizationThreshold;
+  const getRowKey = useCallback((index: number) => rows[index].id, [rows]);
   const rowVirtualizer = useVirtualizer({
     count: rows.length,
-    getScrollElement: () => scrollElementRef.current,
+    getScrollElement: () => tableElementRef.current?.parentElement ?? null,
+    getItemKey: getRowKey,
     estimateSize: () =>
       effectiveDensity === "compact" ? 36 : effectiveDensity === "default" ? 44 : 52,
     overscan: 8,
@@ -1715,6 +1720,8 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     return (
       <React.Fragment key={row.id}>
         <TableRow
+          ref={shouldVirtualize ? rowVirtualizer.measureElement : undefined}
+          data-index={shouldVirtualize ? displayIndex : undefined}
           selected={isRowSelected}
           clickable={isRowClickable}
           aria-rowindex={pageRowOffset + displayIndex + 2}
@@ -2112,6 +2119,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
             )}
 
             <Table
+              ref={tableElementRef}
               dir={direction}
               aria-colcount={totalColSpan}
               aria-rowcount={resolvedTotalMatchingCount + 1}
