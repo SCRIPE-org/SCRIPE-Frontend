@@ -46,6 +46,8 @@
   --color-nx-ink-3: var(--nx-ink-3, hsl(var(--muted-foreground)));
   --color-nx-accent: var(--nx-accent, hsl(var(--primary)));
   --color-nx-accent-fill: var(--nx-accent-fill, hsl(var(--primary)));
+  --color-nx-accent-fill-border: var(--nx-accent-fill-border, var(--nx-accent-fill));
+  --color-nx-accent-fill-hover: var(--nx-accent-fill-hover, var(--nx-accent-fill));
   --color-nx-accent-wash: var(--nx-accent-wash, hsl(var(--primary) / 0.14));
   --color-nx-selected: var(--nx-selected, var(--nx-accent-wash));
   --color-nx-on-fill: var(--nx-on-fill, hsl(var(--primary-foreground)));
@@ -54,10 +56,27 @@
   --color-nx-hover: var(--nx-hover, hsl(var(--accent)));
   --color-nx-scrim: var(--nx-scrim, var(--scrim));
   --color-nx-danger: var(--nx-danger, hsl(var(--destructive)));
+  --color-nx-danger-bg: var(--nx-danger-bg);
+  --color-nx-danger-border: var(--nx-danger-border);
   --color-nx-warning: var(--nx-warning, hsl(var(--warning)));
   --color-nx-warning-strong: var(--nx-warning-strong, hsl(var(--warning-strong)));
+  --color-nx-warning-bg: var(--nx-warning-bg);
+  --color-nx-warning-border: var(--nx-warning-border);
   --color-nx-info: var(--nx-info, hsl(var(--info)));
+  --color-nx-info-bg: var(--nx-info-bg);
+  --color-nx-info-border: var(--nx-info-border);
   --color-nx-success: var(--nx-success, hsl(var(--success)));
+  --color-nx-success-bg: var(--nx-success-bg);
+  --color-nx-success-border: var(--nx-success-border);
+
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+  --color-chart-6: hsl(var(--chart-6));
+  --color-chart-7: hsl(var(--chart-7));
+  --color-chart-8: hsl(var(--chart-8));
 
   --color-muted: hsl(var(--muted));
   --color-muted-foreground: hsl(var(--muted-foreground));
@@ -494,7 +513,7 @@ input[type="checkbox"][aria-hidden="true"] {
 @property --workspace-chroma {
   syntax: "<number>";
   inherits: true;
-  initial-value: 0.21;
+  initial-value: 0.14;
 }
 
 /* The crossfade itself, on the element the provider actually writes to.
@@ -555,6 +574,7 @@ html[data-reduced-motion="true"] {
   --scripe-bg: #f7f8f5;
   --scripe-surface: #ffffff;
   --scripe-surface-raised: #ffffff;
+  --scripe-surface-raised-2: #e6e8e3;
   --scripe-surface-subtle: #eef0eb;
   --scripe-border: #cfd4cd;
   --scripe-border-strong: #767c75;
@@ -573,6 +593,9 @@ html[data-reduced-motion="true"] {
   --scripe-info: #0b5d85;
   --scripe-destructive: #b4232a;
 
+  --scripe-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --scripe-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
   --scripe-shadow-raised: 0 14px 36px rgba(13, 13, 14, 0.1), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
   --scripe-shadow-hard: 0 5px 0 rgba(13, 13, 14, 0.12);
 }
@@ -581,6 +604,7 @@ html[data-reduced-motion="true"] {
   --scripe-bg: #0b0d10;
   --scripe-surface: #15181c;
   --scripe-surface-raised: #1f242b;
+  --scripe-surface-raised-2: #272d36;
   --scripe-surface-subtle: #272d36;
   --scripe-border: #30363d;
   --scripe-border-strong: #6e7681;
@@ -760,7 +784,7 @@ html[data-reduced-motion="true"] .scripe-fade-in {
      registered here because @property above still animates them for that
      direct-CSS-var context usage. */
   --workspace-hue: 128;
-  --workspace-chroma: 0.21;
+  --workspace-chroma: 0.14;
 
   /* Light theme colors — RELAY vNEXT: tracks SCRIPE neutral & accent semantics.
      Light --primary uses Accent Text Light (#4C6200 / 74 100% 19%) with white
@@ -816,13 +840,13 @@ html[data-reduced-motion="true"] .scripe-fade-in {
      Slots 2, 7 and 8 sit below 3:1 on white — charts using them must carry
      visible direct labels or a table view. */
   --chart-1: 213 68% 50%; /* blue    #2a78d6 */
-  --chart-2: 159 73% 40%; /* green   #1baf7a */
+  --chart-2: 159 75% 28%; /* green   #127d57 (5.13:1 on #fff) */
   --chart-3: 17 82% 56%; /* orange  #eb6834 */
   --chart-4: 249 48% 44%; /* violet  #4a3aa7 */
   --chart-5: 0 73% 59%; /* red     #e34948 */
   --chart-6: 120 100% 26%; /* deep green #008300 */
-  --chart-7: 337 70% 70%; /* magenta #e87ba4 */
-  --chart-8: 41 100% 46%; /* yellow  #eda100 */
+  --chart-7: 336 49% 49%; /* magenta #ba4070 (5.18:1 on #fff) */
+  --chart-8: 39 100% 31%; /* ochre   #9e6700 (4.78:1 on #fff) */
 
   /* Shadow colors — Elevation is NEUTRAL (DESIGN.md §9). This var tints the
      whole generic --shadow-sm…--shadow-2xl ladder below, so a brand hue here
@@ -2376,20 +2400,21 @@ html {
    died in Wave C (its colour fields had no consumers).
    ======================================== */
 
-/* Override body background when bg-override is active */
-html[data-bg-mode="gradient"] body {
+/* Override body background when bg-override is active (Legacy Nexus only;
+   Adaptive Shell locks canonical neutral surfaces per UX-DEC-07-A/B). */
+html:not([data-shell="adaptive"])[data-bg-mode="gradient"] body {
   background: var(--bg-override, inherit) !important;
   background-attachment: fixed !important;
   min-height: 100vh !important;
 }
 
 /* Make top-level layout wrapper divs transparent so body bg shows through */
-html[data-bg-mode="gradient"] body > div > div {
+html:not([data-shell="adaptive"])[data-bg-mode="gradient"] body > div > div {
   background-color: transparent !important;
 }
 
 /* Also handle deeper layout wrapper divs (some layouts nest an extra level) */
-html[data-bg-mode="gradient"] body > div > div > div.min-h-screen {
+html:not([data-shell="adaptive"])[data-bg-mode="gradient"] body > div > div > div.min-h-screen {
   background-color: transparent !important;
 }
 
@@ -2916,6 +2941,7 @@ html:root:not(.dark)[data-high-contrast="true"] {
   --nx-line: #5e635e;
   --nx-line-hi: #2b2e2b;
   --nx-accent: #354500;
+  --nx-accent-fill-border: #2b2e2b;
   --background: 0 0% 100%;
   --card: 0 0% 100%;
   --popover: 0 0% 100%;
@@ -4271,23 +4297,25 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
    ============================================================================ */
 :root {
   /* evolved dark ladder — cures #050506 black crush while preserving obsidian depth */
-  --nx-ground: #0b0d10;
-  --nx-surface: #15181c;
-  --nx-raised: #1f242b; /* stepped clearly above #15181c for nested cards/headers */
-  --nx-raised-2: #272d36; /* subtle container/popover elevation tier */
+  --nx-ground: var(--scripe-bg, #0b0d10);
+  --nx-surface: var(--scripe-surface, #15181c);
+  --nx-raised: var(--scripe-surface-raised, #1f242b); /* stepped clearly above #15181c for nested cards/headers */
+  --nx-raised-2: var(--scripe-surface-raised-2, #272d36); /* subtle container/popover elevation tier */
 
   /* ink — dark text/muted/faint (>= 4.59:1 even on --nx-raised-2) */
-  --nx-ink: #f7f8f5;
-  --nx-ink-2: #b9bdb8;
-  --nx-ink-3: #909691;
+  --nx-ink: var(--scripe-text, #f7f8f5);
+  --nx-ink-2: var(--scripe-text-muted, #b9bdb8);
+  --nx-ink-3: var(--scripe-text-faint, #909691);
 
   /* hairlines — subtle structural border + >= 3.0:1 interactive border across all 4 surfaces */
-  --nx-line: #30363d;
-  --nx-line-hi: #6e7681;
+  --nx-line: var(--scripe-border, #30363d);
+  --nx-line-hi: var(--scripe-border-strong, #6e7681);
 
   /* accent — Signal Lime invariant across themes */
   --nx-accent: var(--scripe-accent-text, #c6ff00);
   --nx-accent-fill: var(--scripe-signal, #c6ff00);
+  --nx-accent-fill-border: var(--scripe-signal, #c6ff00);
+  --nx-accent-fill-hover: #b5e700;
   --nx-on-fill: var(--scripe-accent-fg, #0b0d10);
   --nx-accent-wash: color-mix(in oklch, var(--nx-accent-fill) 14%, transparent);
   --nx-selected: var(--nx-accent-wash);
@@ -4327,33 +4355,53 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
   /* focus — accessible high-contrast 2px ring separated by a 2px ground gap (>= 3.0:1 everywhere) */
   --nx-focus: 0 0 0 2px var(--nx-ground), 0 0 0 4px var(--scripe-focus, #c6ff00);
 
-  /* status — aliases of the global measured status tokens */
+  /* status — aliases of the global measured status tokens + AA washes/borders */
   --nx-danger: hsl(var(--destructive));
+  --nx-danger-bg: #2a1418;
+  --nx-danger-border: #5e262d;
   --nx-warning: hsl(var(--warning));
   --nx-warning-strong: hsl(var(--warning-strong));
+  --nx-warning-bg: #2b2110;
+  --nx-warning-border: #5c4518;
   --nx-info: hsl(var(--info));
+  --nx-info-bg: #102230;
+  --nx-info-border: #1e4968;
   --nx-success: hsl(var(--success));
+  --nx-success-bg: #11211c;
+  --nx-success-border: #1f4d39;
 }
 
 :root:not(.dark) {
   /* mineral paper light ladder — AA verified across all 4 light surfaces */
-  --nx-ground: #f7f8f5;
-  --nx-surface: #ffffff;
-  --nx-raised: #eef0eb;
-  --nx-raised-2: #e6e8e3;
+  --nx-ground: var(--scripe-bg, #f7f8f5);
+  --nx-surface: var(--scripe-surface, #ffffff);
+  --nx-raised: var(--scripe-surface-subtle, #eef0eb);
+  --nx-raised-2: var(--scripe-surface-raised-2, #e6e8e3);
 
-  --nx-ink: #0d0d0e;
-  --nx-ink-2: #4b504c;
-  --nx-ink-3: #5e635e;
+  --nx-ink: var(--scripe-text, #0d0d0e);
+  --nx-ink-2: var(--scripe-text-muted, #4b504c);
+  --nx-ink-3: var(--scripe-text-faint, #5e635e);
 
-  --nx-line: #cfd4cd;
-  --nx-line-hi: #767c75;
+  --nx-line: var(--scripe-border, #cfd4cd);
+  --nx-line-hi: var(--scripe-border-strong, #767c75);
 
   --nx-accent: var(--scripe-accent-text, #4c6200);
+  /* Light CTA perimeter clears SC 1.4.11 (>= 3.0:1) on white (~6.07:1, #586921). */
+  --nx-accent-fill-border: color-mix(in srgb, #4c6200 72%, #767c75);
+  --nx-accent-fill-hover: #b5e700;
   /* Light accent wash uses a warm olive-lime tint (~1.20:1 surface step on white)
      rather than 10% #C6FF00 (which measured 1.03:1 invisible on white). */
   --nx-accent-wash: color-mix(in srgb, #6b8c00 16%, transparent);
   --nx-selected: var(--nx-accent-wash);
+
+  --nx-danger-bg: #fdebec;
+  --nx-danger-border: #e59aa0;
+  --nx-warning-bg: #fff4d6;
+  --nx-warning-border: #e5be5c;
+  --nx-info-bg: #e6f3fa;
+  --nx-info-border: #8cc4e3;
+  --nx-success-bg: #e7f7ef;
+  --nx-success-border: #8fd4b2;
 
   --nx-glow: 0 0 18px -2px color-mix(in oklch, var(--nx-accent-fill) 32%, transparent);
 
@@ -4364,6 +4412,129 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
   --nx-shadow-popover: 0 8px 24px -8px rgb(13 13 14 / 0.16), 0 2px 8px -2px rgb(13 13 14 / 0.08);
   --nx-shadow-modal: 0 24px 64px -16px rgb(13 13 14 / 0.24), 0 8px 24px -8px rgb(13 13 14 / 0.12);
   --nx-shadow-bar-top: 0 -8px 24px -8px rgb(13 13 14 / 0.16), 0 -2px 8px -2px rgb(13 13 14 / 0.08);
+}
+
+/* Tier 3: Adaptive Shell canonical token lock (UX-DEC-07-A/B).
+   Specificity (0,4,1) overrides any stale legacy [data-theme] / [data-*-bg-theme]
+   attributes while excluding [data-high-contrast="true"] so HC always wins. */
+html[data-shell="adaptive"]:not(.dark):not([data-high-contrast="true"]) {
+  --scripe-bg: #f7f8f5;
+  --scripe-surface: #ffffff;
+  --scripe-surface-raised: #ffffff;
+  --scripe-surface-raised-2: #e6e8e3;
+  --scripe-surface-subtle: #eef0eb;
+  --scripe-border: #cfd4cd;
+  --scripe-border-strong: #767c75;
+  --scripe-text: #0d0d0e;
+  --scripe-text-muted: #4b504c;
+  --scripe-text-faint: #5e635e;
+  --scripe-accent-text: #4c6200;
+  --scripe-focus: #4c6200;
+  --nx-ground: var(--scripe-bg);
+  --nx-surface: var(--scripe-surface);
+  --nx-raised: var(--scripe-surface-subtle);
+  --nx-raised-2: var(--scripe-surface-raised-2);
+  --nx-ink: var(--scripe-text);
+  --nx-ink-2: var(--scripe-text-muted);
+  --nx-ink-3: var(--scripe-text-faint);
+  --nx-line: var(--scripe-border);
+  --nx-line-hi: var(--scripe-border-strong);
+  --nx-accent: var(--scripe-accent-text);
+  --nx-accent-fill: #c6ff00;
+  --nx-accent-fill-border: color-mix(in srgb, #4c6200 72%, #767c75);
+  --nx-accent-fill-hover: #b5e700;
+  --nx-on-fill: #0b0d10;
+  --nx-glow: none;
+  --hover-glow: none;
+  --background: 80 18% 97%;
+  --foreground: 240 4% 5%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 4% 5%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 4% 5%;
+  --primary: 74 100% 19%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 84 14% 93%;
+  --secondary-foreground: 240 4% 5%;
+  --muted: 84 14% 93%;
+  --muted-foreground: 120 3% 38%;
+  --accent: 84 14% 93%;
+  --accent-foreground: 240 4% 5%;
+  --border: 103 8% 82%;
+  --input: 111 3% 47%;
+  --ring: 74 100% 19%;
+  --sidebar: 80 18% 97%;
+  --sidebar-foreground: 240 4% 5%;
+  --sidebar-primary: 74 100% 19%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 84 14% 93%;
+  --sidebar-accent-foreground: 240 4% 5%;
+  --sidebar-border: 103 8% 82%;
+  --sidebar-ring: 74 100% 19%;
+  --shadow-primary: 240 4% 5%;
+}
+
+html.dark[data-shell="adaptive"]:not([data-high-contrast="true"]) {
+  --scripe-bg: #0b0d10;
+  --scripe-surface: #15181c;
+  --scripe-surface-raised: #1f242b;
+  --scripe-surface-raised-2: #272d36;
+  --scripe-surface-subtle: #272d36;
+  --scripe-border: #30363d;
+  --scripe-border-strong: #6e7681;
+  --scripe-text: #f7f8f5;
+  --scripe-text-muted: #b9bdb8;
+  --scripe-text-faint: #909691;
+  --scripe-accent-text: #c6ff00;
+  --scripe-focus: #c6ff00;
+  --nx-ground: var(--scripe-bg);
+  --nx-surface: var(--scripe-surface);
+  --nx-raised: var(--scripe-surface-raised);
+  --nx-raised-2: var(--scripe-surface-raised-2);
+  --nx-ink: var(--scripe-text);
+  --nx-ink-2: var(--scripe-text-muted);
+  --nx-ink-3: var(--scripe-text-faint);
+  --nx-line: var(--scripe-border);
+  --nx-line-hi: var(--scripe-border-strong);
+  --nx-accent: var(--scripe-accent-text);
+  --nx-accent-fill: #c6ff00;
+  --nx-accent-fill-border: #c6ff00;
+  --nx-accent-fill-hover: #b5e700;
+  --nx-on-fill: #0b0d10;
+  --nx-glow: none;
+  --hover-glow: none;
+  --background: 216 19% 5%;
+  --foreground: 80 18% 97%;
+  --card: 214 14% 10%;
+  --card-foreground: 80 18% 97%;
+  --popover: 215 16% 15%;
+  --popover-foreground: 80 18% 97%;
+  --primary: 73 100% 50%;
+  --primary-foreground: 216 19% 5%;
+  --secondary: 215 16% 15%;
+  --secondary-foreground: 80 18% 97%;
+  --muted: 216 16% 18%;
+  --muted-foreground: 130 3% 58%;
+  --accent: 215 16% 15%;
+  --accent-foreground: 80 18% 97%;
+  --border: 212 12% 21%;
+  --input: 215 8% 47%;
+  --ring: 73 100% 50%;
+  --sidebar: 214 14% 10%;
+  --sidebar-foreground: 80 18% 97%;
+  --sidebar-primary: 73 100% 50%;
+  --sidebar-primary-foreground: 216 19% 5%;
+  --sidebar-accent: 215 16% 15%;
+  --sidebar-accent-foreground: 80 18% 97%;
+  --sidebar-border: 212 12% 21%;
+  --sidebar-ring: 73 100% 50%;
+  --shadow-primary: 240 4% 5%;
+}
+
+/* Strip ambient lime glow under Adaptive Shell even in High Contrast. */
+html[data-shell="adaptive"] {
+  --nx-glow: none;
+  --hover-glow: none;
 }
 
 /* ============================================================================
