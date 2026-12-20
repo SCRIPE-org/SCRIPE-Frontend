@@ -59,9 +59,29 @@ const useFormField = () => {
     id,
     name: fieldContext.name,
     formItemId: `${id}-form-item`,
+    formLabelId: `${id}-form-item-label`,
     formDescriptionId: `${id}-form-item-description`,
     formMessageId: `${id}-form-item-message`,
     ...fieldState,
+  };
+};
+
+/**
+ * Returns {@link useFormField} metadata when rendered inside `<FormItem>`,
+ * or `null` when used outside react-hook-form `<Form>` context.
+ */
+const useOptionalFormField = () => {
+  const fieldContext = React.useContext(FormFieldContext);
+  const itemContext = React.useContext(FormItemContext);
+  if (!fieldContext || !itemContext?.id) {
+    return null;
+  }
+  return {
+    id: itemContext.id,
+    formItemId: `${itemContext.id}-form-item`,
+    formLabelId: `${itemContext.id}-form-item-label`,
+    formDescriptionId: `${itemContext.id}-form-item-description`,
+    formMessageId: `${itemContext.id}-form-item-message`,
   };
 };
 
@@ -91,13 +111,14 @@ const FormLabel = React.forwardRef<
   React.ElementRef<typeof LabelPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>
 >(({ className, ...props }, ref) => {
-  const { error, formItemId } = useFormField();
+  const { error, formItemId, formLabelId } = useFormField();
 
   // An invalid field's label goes danger-ink too, so the error is legible from
   // the label down even when the message is scrolled out of view.
   return (
     <Label
       ref={ref}
+      id={formLabelId}
       className={cn(error && "text-nx-danger", className)}
       htmlFor={formItemId}
       {...props}
@@ -172,6 +193,7 @@ FormMessage.displayName = "FormMessage";
 
 export {
   useFormField,
+  useOptionalFormField,
   Form,
   FormItem,
   FormLabel,
