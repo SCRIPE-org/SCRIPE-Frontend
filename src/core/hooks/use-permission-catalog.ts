@@ -1,6 +1,8 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache/use-module-query-scope";
+
+import { skipToken, useQuery } from "@tanstack/react-query";
 import { useAppStore } from "@core/store/useAppStore";
 import { usePermissions } from "@core/hooks/use-permission";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
@@ -20,11 +22,13 @@ export interface PermissionCatalogItem {
 }
 
 export function usePermissionCatalog() {
+  const { tenantScope, isScopeReady } = useModuleQueryScope({ requireAuth: true });
   const userTenantId = useAppStore((s) => s.user?.tenantId);
   const { isPlatformSuperAdmin, has: hasPerm } = usePermissions();
   const { currentTenant, isInTenantWorld } = useTenantContext();
   const isSystemCatalogMode = !userTenantId && !isInTenantWorld;
   const effectiveTenantId = isInTenantWorld ? currentTenant?.id : userTenantId;
+  const catalogReady = isScopeReady && (isSystemCatalogMode || !!effectiveTenantId);
   const useCrossTenantEndpoint = Boolean(
     !isSystemCatalogMode &&
     effectiveTenantId &&
@@ -37,20 +41,23 @@ export function usePermissionCatalog() {
       "permissions",
       "catalog",
       isSystemCatalogMode ? "system" : "tenant",
-      effectiveTenantId ?? "platform",
+      effectiveTenantId,
+      tenantScope,
       useCrossTenantEndpoint,
     ],
-    queryFn: async () => {
-      const permissionRepository = await getPermissionRepository();
-      const items =
-        !useCrossTenantEndpoint || !effectiveTenantId
-          ? ((await permissionRepository.getAll()) as unknown as PermissionCatalogItem[])
-          : ((await permissionRepository.getForTenant(
-              effectiveTenantId,
-            )) as unknown as PermissionCatalogItem[]);
-      if (isSystemCatalogMode) return items;
-      return items.filter((p) => (p as { platformOnly?: boolean }).platformOnly !== true);
-    },
+    queryFn: !catalogReady
+      ? skipToken
+      : async () => {
+          const permissionRepository = await getPermissionRepository();
+          const items =
+            !useCrossTenantEndpoint || !effectiveTenantId
+              ? ((await permissionRepository.getAll()) as unknown as PermissionCatalogItem[])
+              : ((await permissionRepository.getForTenant(
+                  effectiveTenantId,
+                )) as unknown as PermissionCatalogItem[]);
+          if (isSystemCatalogMode) return items;
+          return items.filter((p) => (p as { platformOnly?: boolean }).platformOnly !== true);
+        },
     staleTime: 10 * 60 * 1000,
   });
 }
