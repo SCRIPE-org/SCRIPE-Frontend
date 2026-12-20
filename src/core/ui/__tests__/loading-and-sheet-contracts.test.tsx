@@ -58,7 +58,13 @@ describe("Slice 4 Skeleton, SectionState, DetailRow, PageHeader, and DetailSheet
   it("renders LoadingRegion and Skeleton bars when TreeView is loading", () => {
     const { container } = render(
       <I18nProvider initialLanguage="en">
-        <TreeView data={[]} loading />
+        <TreeView
+          data={[] as { id: string; label: string; children?: never[] }[]}
+          getId={(item) => item.id}
+          getLabel={(item) => item.label}
+          getChildren={(item) => item.children}
+          loading
+        />
       </I18nProvider>,
     );
 

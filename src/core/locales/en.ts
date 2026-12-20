@@ -488,6 +488,7 @@ export const en = {
     noResultsFound: "No results found",
     serial: "No.",
     clear: "Clear",
+    removeFilter: "Remove filter",
     nameAr: "Name (Ar)",
     nameEn: "Name (En)",
     displayNameEn: "Display Name (English)",

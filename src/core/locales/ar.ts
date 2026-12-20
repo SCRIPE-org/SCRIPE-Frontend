@@ -1446,6 +1446,7 @@ export const ar = {
     gettingReady: "نحن نقوم بتجهيز كل شيء من أجلك...",
     free: "مجانا",
     clear: "مسح",
+    removeFilter: "إزالة الفلتر",
     descriptionAr: "الوصف باللغة العربية",
     descriptionEn: "الوصف باللغة الانجليزية",
     send: "ارسال",
