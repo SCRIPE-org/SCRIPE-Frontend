@@ -8,7 +8,7 @@ import { EmptyState } from "@core/ui/empty-state";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { cn } from "@core/common/utils";
 import { Inbox } from "lucide-react";
-import type { CrudColumn } from "../components/generic-crud-view";
+import type { CrudColumn } from "../crud-columns-actions";
 
 export interface CrudSplitPaneSectionProps<TItem = any> {
   items: TItem[];

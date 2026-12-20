@@ -82,6 +82,15 @@ export interface AddPartyRelationshipParams {
 /**
  * Contract for Party repository operations
  */
+export interface PartyProfileOptions {
+  includeMergeCandidates?: boolean;
+  includePerson?: boolean;
+  includeOrganization?: boolean;
+  includeContacts?: boolean;
+  includeRoles?: boolean;
+  includeRelationships?: boolean;
+}
+
 export interface IPartyRepository {
   getAll(params: PartyListParams): Promise<{
     items: Party[];
@@ -93,7 +102,7 @@ export interface IPartyRepository {
     hasPreviousPage: boolean;
   }>;
   getById(id: string): Promise<Party>;
-  getProfile(id: string): Promise<PartyProfile>;
+  getProfile(id: string, options?: PartyProfileOptions): Promise<PartyProfile>;
   create(data: Record<string, unknown>): Promise<string>;
   createPerson(params: CreatePersonParams, idempotencyKey?: string): Promise<string>;
   createOrganization(params: CreateOrganizationParams, idempotencyKey?: string): Promise<string>;

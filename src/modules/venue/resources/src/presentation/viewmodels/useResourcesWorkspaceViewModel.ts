@@ -1,7 +1,7 @@
 // FILE-EXCEPTION: rule bypass for existing large file
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { getVenueContainer } from "@modules/venue/di";
 import type { Facility } from "@modules/venue/types";
@@ -35,6 +35,14 @@ export function useResourcesWorkspaceViewModel() {
     siteRepository,
   } = getVenueContainer();
 
+  const active = useRef(false);
+  const setupPending = useRef(false);
+  useLayoutEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [facilities, setFacilities] = useState<Facility[]>([]);
@@ -59,6 +67,7 @@ export function useResourcesWorkspaceViewModel() {
   }, []);
 
   const loadData = useCallback(async () => {
+    if (!active.current) return;
     setLoading(true);
     setError(null);
     try {
@@ -68,6 +77,7 @@ export function useResourcesWorkspaceViewModel() {
         schedulableResourceRepository.getAll({ page: 1, pageSize: PAGE_SIZE }),
       ]);
 
+      if (!active.current) return;
       setFacilities(facilityPage.items);
       setProfiles(profilePage.items);
       setResources(resourcePage.items);
@@ -106,7 +116,7 @@ export function useResourcesWorkspaceViewModel() {
             // Price may not be configured yet
           }
 
-          if (availabilityRepository.getCurrentCalendar) {
+          if (active.current && availabilityRepository.getCurrentCalendar) {
             try {
               const cal = await availabilityRepository.getCurrentCalendar(r.id);
               if (cal) {
@@ -287,6 +297,8 @@ export function useResourcesWorkspaceViewModel() {
 
   const executeFirstTimeSetup = useCallback(
     async (input: FirstTimeSetupInput): Promise<boolean> => {
+      if (!active.current || setupPending.current) return false;
+      setupPending.current = true;
       setWizardSubmitting(true);
       setError(null);
       try {
@@ -307,6 +319,7 @@ export function useResourcesWorkspaceViewModel() {
           let venueProfileId = facilities[0]?.venueProfileId || "";
           try {
             if (!venueProfileId && venueProfileRepository) {
+              if (!active.current) return false;
               const profilesRes = await venueProfileRepository.getAll({ page: 1, pageSize: 10 });
               if (profilesRes.items.length > 0) {
                 venueProfileId = profilesRes.items[0].id;
@@ -315,16 +328,19 @@ export function useResourcesWorkspaceViewModel() {
             if (!venueProfileId && siteRepository && venueProfileRepository) {
               // Orchestrate first-time setup: ensure Site exists first
               let siteId = "";
+              if (!active.current) return false;
               const sitesRes = await siteRepository.getAll({ page: 1, pageSize: 10 });
               if (sitesRes.items.length > 0) {
                 siteId = sitesRes.items[0].id;
               } else {
+                if (!active.current) return false;
                 siteId = await siteRepository.create({
                   name: input.branchName.trim() || "Main Sports Site",
                   timeZone: input.timeZoneId || "UTC",
                 });
               }
               const vpCode = `VP_${Date.now().toString().slice(-6)}`;
+              if (!active.current) return false;
               venueProfileId = await venueProfileRepository.create({
                 siteId,
                 name: input.branchName.trim() || "Main Venue",
@@ -341,6 +357,7 @@ export function useResourcesWorkspaceViewModel() {
           }
 
           const code = input.branchName.trim().replace(/\s+/g, "_").toUpperCase().slice(0, 30);
+          if (!active.current) return false;
           facilityId = await facilityRepository.create({
             name: input.branchName.trim(),
             code,
@@ -360,6 +377,7 @@ export function useResourcesWorkspaceViewModel() {
 
         if (!profileId) {
           const profileCode = `${input.sportType.trim().toUpperCase()}_${Date.now().toString().slice(-4)}`;
+          if (!active.current) return false;
           profileId = await facilityResourceProfileRepository.create({
             facilityId,
             code: profileCode,
@@ -419,6 +437,7 @@ export function useResourcesWorkspaceViewModel() {
             let resourceId = courtItem.resourceId;
 
             if (!resourceId) {
+              if (!active.current) return false;
               resourceId = await schedulableResourceRepository.create({
                 facilityResourceProfileId: profileId,
                 name: trimmedName,
@@ -438,6 +457,7 @@ export function useResourcesWorkspaceViewModel() {
               // Resource already exists: synchronize edited name safely without creating duplicate
               try {
                 if (schedulableResourceRepository.update) {
+                  if (!active.current) return false;
                   await schedulableResourceRepository.update(resourceId, {
                     name: trimmedName,
                     unitCount: 1,
@@ -477,6 +497,7 @@ export function useResourcesWorkspaceViewModel() {
                       capacityOverride: null,
                     }));
 
+                if (!active.current) return false;
                 await availabilityRepository.saveCalendar(null, {
                   resourceId,
                   timeZoneId: input.timeZoneId,
@@ -502,6 +523,7 @@ export function useResourcesWorkspaceViewModel() {
             // 3. Publish FIRST if requested (publishImmediately !== false)
             if (input.publishImmediately !== false && !courtItem.isPublished) {
               try {
+                if (!active.current) return false;
                 await schedulableResourceRepository.publish(resourceId);
                 courtItem.isPublished = true;
                 courtResult.isPublished = true;
@@ -538,6 +560,7 @@ export function useResourcesWorkspaceViewModel() {
                     ? courtItem.priceIntentKey
                     : (pricingIntentKeys.current.get(pricingIntentId) ?? crypto.randomUUID());
                 pricingIntentKeys.current.set(pricingIntentId, idempotencyKey);
+                if (!active.current) return false;
                 await commercialPricingRepository.configureResourcePrice({
                   schedulableResourceId: resourceId,
                   displayName: `${trimmedName} Standard Rate`,
@@ -582,6 +605,7 @@ export function useResourcesWorkspaceViewModel() {
           }
         }
 
+        if (!active.current) return false;
         setLastSetupResults(results);
         await loadData();
 
@@ -600,7 +624,8 @@ export function useResourcesWorkspaceViewModel() {
         setError(safe.message);
         throw err;
       } finally {
-        setWizardSubmitting(false);
+        setupPending.current = false;
+        if (active.current) setWizardSubmitting(false);
       }
     },
     [

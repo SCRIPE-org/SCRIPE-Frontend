@@ -6,7 +6,7 @@
 // every one of them rendered tabIndex={-1} -- the grid had zero tab stops.
 // Nothing focused the panel on open either, and DatePicker portals it to
 // document.body, so Tab from the field went to the page behind the calendar.
-// CustomCalendar's window keydown listener only reacts to targets already
+// The day grid keyboard handler only reacts to targets already
 // inside the calendar, which nothing could ever become. An empty date field was
 // not settable by keyboard at all.
 //
@@ -18,7 +18,7 @@
 // see any of this: clicking a day cell works fine whether or not the grid is
 // ever focusable.
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import "@testing-library/jest-dom";
 import { DatePicker } from "../date-picker";
@@ -88,10 +88,9 @@ describe("DatePicker keyboard reachability", () => {
   });
 
   it("seeds the tab stop to the SELECTED day when the field has a value", () => {
-    // Parsed exactly the way the component parses it, so the assertion holds in
-    // any timezone.
+    // HTML date input values are local civil days in every time zone.
     const value = "2026-03-15";
-    const expectedDay = String(new Date(value).getDate());
+    const expectedDay = "15";
 
     render(<DatePicker id="d" value={value} onChange={vi.fn()} />);
     openByKeyboard();
@@ -136,6 +135,7 @@ describe("DatePicker keyboard reachability", () => {
     openByKeyboard();
 
     expect(tabStops()).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "common.selectMonth" })).toHaveFocus();
   });
 
   it("keeps DOM focus with the tab stop as the arrows move it", () => {
@@ -297,5 +297,113 @@ describe("DatePicker dialog focus trap and Escape restoration", () => {
 
     document.getElementById("birth-date")?.focus();
     expect(trigger).toHaveFocus();
+  });
+});
+
+describe("Calendar civil dates and keyboard boundaries", () => {
+  it.each(["ltr", "rtl"] as const)("aligns %s weekday labels with the day cells", (direction) => {
+    mockDirection = direction;
+    render(<CustomCalendar value="2024-03-01T12:00" />);
+    const headers = screen.getAllByRole("columnheader");
+    const cells = screen.getAllByRole("gridcell");
+    const index = cells.indexOf(currentMonthCells()[0]);
+    const locale = direction === "rtl" ? "ar-EG" : "en-US";
+    expect(headers[index % 7]).toHaveTextContent(
+      new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(2024, 2, 1)),
+    );
+  });
+  it("labels and selects the leap day before March", () => {
+    const onChange = vi.fn();
+    render(<CustomCalendar value="2024-03-01T12:00" onChange={onChange} />);
+    const cells = screen.getAllByRole("gridcell");
+    const last = cells[cells.indexOf(currentMonthCells()[0]) - 1];
+    expect(last).toHaveTextContent("29");
+    expect(last.getAttribute("aria-label")).toContain("months.feb");
+    fireEvent.click(last);
+    expect(onChange).toHaveBeenCalledWith("2024-02-29");
+  });
+  it.each([
+    ["2024-03-01", "ArrowLeft", "2024-02-29"],
+    ["2024-03-01", "ArrowUp", "2024-02-23"],
+    ["2024-01-31", "ArrowDown", "2024-02-07"],
+    ["2024-12-31", "ArrowRight", "2025-01-01"],
+  ])("moves from %s via %s and confirms the focused day", async (from, key, to) => {
+    const onChange = vi.fn();
+    render(
+      <CustomCalendar
+        value={from + "T08:45"}
+        type="datetime-local"
+        onChange={onChange}
+        autoFocus
+      />,
+    );
+    fireEvent.keyDown(tabStops()[0], { key });
+    await waitFor(() =>
+      expect(tabStops()[0]).toHaveAttribute("data-day", String(Number(to.slice(-2)))),
+    );
+    expect(tabStops()[0]).toHaveFocus();
+    fireEvent.keyDown(tabStops()[0], { key: "Enter" });
+    expect(onChange).toHaveBeenCalledWith(to + "T08:45");
+  });
+  it("keeps a date-only value and its bounds on the local day", () => {
+    render(<CustomCalendar value="2024-03-01" minDate="2024-03-01" maxDate="2024-03-01" />);
+    expect(tabStops()[0]).toHaveAttribute("data-day", "1");
+    expect(currentMonthCells().filter((cell) => !cell.hasAttribute("disabled"))).toEqual([
+      tabStops()[0],
+    ]);
+  });
+  it("does not select a day when operating the time field or cancel button", () => {
+    const onChange = vi.fn();
+    render(<CustomCalendar value="2024-03-01T08:45" type="datetime-local" onChange={onChange} />);
+    fireEvent.keyDown(screen.getByLabelText("common.selectTime"), { key: "ArrowUp" });
+    fireEvent.keyDown(screen.getByRole("button", { name: "common.cancel" }), { key: "Enter" });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+  it("clears the previous selection when the controlled value is cleared", async () => {
+    const { rerender } = render(<CustomCalendar value="2024-03-14T12:00" />);
+    rerender(<CustomCalendar value="" />);
+    await waitFor(() => expect(document.querySelector('[aria-current="date"]')).toBeNull());
+  });
+});
+
+describe("Calendar view and date constraints", () => {
+  it.each(["ltr", "rtl"] as const)(
+    "shows the selected year in %s and handles a leap-year change",
+    (direction) => {
+      mockDirection = direction;
+      render(<CustomCalendar value="2024-02-29" />);
+      fireEvent.click(screen.getByRole("button", { name: "common.selectYear" }));
+      expect(screen.getByRole("option", { name: "2024" })).toHaveAttribute("aria-selected", "true");
+      fireEvent.click(screen.getByRole("option", { name: "2025" }));
+      expect(currentMonthCells()).toHaveLength(28);
+    },
+  );
+  it("cannot confirm a previously selected day that has become unavailable", () => {
+    const onChange = vi.fn();
+    render(
+      <CustomCalendar
+        type="datetime-local"
+        value="2024-03-03T09:00"
+        maxDate="2024-03-02"
+        onChange={onChange}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("common.selectTime"), { target: { value: "11:30" } });
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.keyDown(tabStops()[0], { key: "Enter" });
+    expect(onChange).toHaveBeenCalledWith("2024-03-02T11:30");
+  });
+  it("confirms an empty date from the highlighted cell with Space", () => {
+    const onChange = vi.fn();
+    render(<CustomCalendar onChange={onChange} />);
+    const today = new Date();
+    fireEvent.keyDown(tabStops()[0], { key: " " });
+    expect(onChange).toHaveBeenCalledWith(
+      [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0"),
+      ].join("-"),
+    );
   });
 });

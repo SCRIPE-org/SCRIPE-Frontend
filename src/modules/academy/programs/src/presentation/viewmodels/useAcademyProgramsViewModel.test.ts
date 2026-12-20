@@ -4,10 +4,15 @@ import { useAcademyProgramsViewModel } from "./useAcademyProgramsViewModel";
 import type { IAcademyProgramsRepository } from "../../domain/interfaces/IAcademyProgramsRepository";
 import type { AcademyProgram } from "../../domain/entities/AcademyProgram";
 
-const permState = vi.hoisted(() => ({ allow: true }));
+const permState = vi.hoisted(() => ({ allow: true, tenant: "first", denied: new Set<string>() }));
 
+import type { ProgramOfferingSummary } from "@modules/academy/shared";
+vi.mock("@modules/academy/shared", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@modules/academy/shared")>()),
+  useAcademyScope: () => [permState.tenant, "user"],
+}));
 vi.mock("@core/hooks/use-permission", () => ({
-  usePermission: () => permState.allow,
+  usePermission: (key: string) => permState.allow && !permState.denied.has(key),
 }));
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({ t: (k: string) => k, language: "en", direction: "ltr" }),
@@ -64,6 +69,8 @@ describe("useAcademyProgramsViewModel (UAT08-01 Program Manage)", () => {
 
   beforeEach(() => {
     permState.allow = true;
+    permState.denied.clear();
+    permState.tenant = "first";
     mockRepo = {
       fetchPrograms: vi.fn().mockResolvedValue(mockPrograms),
       fetchProgramById: vi.fn().mockImplementation((id: string) => {
@@ -88,6 +95,125 @@ describe("useAcademyProgramsViewModel (UAT08-01 Program Manage)", () => {
     };
   });
 
+  it("ignores a slower response after changing the sport filter", async () => {
+    let finish!: (data: AcademyProgram[]) => void;
+    vi.mocked(mockRepo.fetchPrograms)
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+      )
+      .mockResolvedValueOnce([mockPrograms[1]]);
+    const { result } = renderHook(() => useAcademyProgramsViewModel(mockRepo));
+    act(() => result.current.setFilterSport("next"));
+    await vi.waitFor(() => expect(result.current.state.selectedSportId).toBe("next"));
+    await act(async () => {
+      finish([mockPrograms[0]]);
+    });
+    expect(result.current.items).toEqual([mockPrograms[1]]);
+    expect(result.current.state.selectedSportId).toBe("next");
+  });
+
+  it("clears the previous tenant's filters, selection and confirmations even with reused IDs", async () => {
+    const { result, rerender } = renderHook(() => useAcademyProgramsViewModel(mockRepo));
+    await vi.waitFor(() => expect(result.current.state.stage).toBe("ready"));
+    act(() => {
+      result.current.openCreateDialog();
+      result.current.handleSearchChange("البرنامج");
+      result.current.setSelectedItems(["prog-02"]);
+      result.current.requestPublishProgram(mockPrograms[1]);
+    });
+    const oldExecute = result.current.publishConfirmation.execute;
+    permState.tenant = "next";
+    rerender();
+    await act(async () => {
+      await oldExecute();
+    });
+    expect(mockRepo.publishProgram).not.toHaveBeenCalled();
+    expect(result.current.state.isCreateOpen).toBe(false);
+    expect(result.current.publishConfirmation.isOpen).toBe(false);
+    expect(result.current.selectedItems).toEqual([]);
+    expect(result.current.searchValue).toBe("");
+  });
+
+  it("ignores a previous tenant's program write after switching scope", async () => {
+    let finish!: (data: AcademyProgram) => void;
+    vi.mocked(mockRepo.publishProgram).mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const { result, rerender } = renderHook(() => useAcademyProgramsViewModel(mockRepo));
+    await vi.waitFor(() => expect(result.current.state.stage).toBe("ready"));
+    let pending!: Promise<boolean>;
+    act(() => {
+      pending = result.current.publishProgram("prog-02");
+    });
+    permState.tenant = "next";
+    rerender();
+    await vi.waitFor(() => expect(result.current.state.stage).toBe("ready"));
+    await act(async () => {
+      finish({ ...mockPrograms[1], status: "Published" });
+    });
+    expect(await pending).toBe(false);
+    expect(result.current.items[1].status).toBe("Draft");
+    expect(result.current.state.submitting).toBe(false);
+  });
+
+  it("drops in-flight programs and offerings after view access is revoked", async () => {
+    let finish!: (data: AcademyProgram[]) => void;
+    let finishOffers!: (data: ProgramOfferingSummary[]) => void;
+    vi.mocked(mockRepo.fetchPrograms).mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const fetchOfferings = () =>
+      new Promise<ProgramOfferingSummary[]>((resolve) => {
+        finishOffers = resolve;
+      });
+    const { result, rerender } = renderHook(() =>
+      useAcademyProgramsViewModel(mockRepo, fetchOfferings),
+    );
+    permState.allow = false;
+    rerender();
+    await act(async () => {
+      finish(mockPrograms);
+      finishOffers([{ programId: "prog-01" } as ProgramOfferingSummary]);
+    });
+    expect(result.current.items).toEqual([]);
+    expect(result.current.state.offerings).toEqual([]);
+    expect(result.current.state.loadingOfferings).toBe(false);
+  });
+  it("does not load offerings with only program permissions", async () => {
+    permState.denied.add("academy-offerings.view");
+    const fetch = vi.fn().mockResolvedValue([]);
+    const { result } = renderHook(() => useAcademyProgramsViewModel(mockRepo, fetch));
+    await vi.waitFor(() => expect(result.current.state.stage).toBe("ready"));
+    expect(fetch).not.toHaveBeenCalled();
+    expect(result.current.canCreate).toBe(true);
+    expect(result.current.canCreateOffering).toBe(false);
+  });
+  it("separates offering creation from program creation", async () => {
+    permState.denied.add("academy-programs.create");
+    const { result } = renderHook(() => useAcademyProgramsViewModel(mockRepo));
+    await vi.waitFor(() => expect(result.current.state.stage).toBe("ready"));
+    expect(result.current.canCreate).toBe(false);
+    expect(result.current.canCreateOffering).toBe(true);
+  });
+  it("does not let a pending confirmation run after publish rights are revoked", async () => {
+    const { result, rerender } = renderHook(() => useAcademyProgramsViewModel(mockRepo));
+    await vi.waitFor(() => expect(result.current.state.stage).toBe("ready"));
+    act(() => result.current.requestPublishProgram(mockPrograms[1]));
+    const execute = result.current.publishConfirmation.execute;
+    permState.denied.add("academy-programs.update");
+    rerender();
+    await act(async () => {
+      await execute();
+    });
+    expect(mockRepo.publishProgram).not.toHaveBeenCalled();
+    expect(result.current.publishConfirmation.isOpen).toBe(false);
+  });
   it("loads programs and sports taxonomy into ready stage", async () => {
     const { result } = renderHook(() => useAcademyProgramsViewModel(mockRepo));
 

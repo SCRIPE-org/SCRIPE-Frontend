@@ -12,7 +12,7 @@ import type {
   DropEvaluationResult,
   CardDensity,
 } from "./types";
-import type { CrudColumn } from "../components/generic-crud-view";
+import type { CrudColumn } from "../crud-columns-actions";
 
 export interface KanbanSwimlaneSectionProps<TItem = any> {
   swimlane: WorkflowKanbanSwimlane<any>;

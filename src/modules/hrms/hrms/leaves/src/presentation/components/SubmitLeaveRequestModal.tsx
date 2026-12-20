@@ -1,7 +1,14 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
+import {
+  Dialog,
+  DialogDescription,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
@@ -39,7 +46,7 @@ export function SubmitLeaveRequestModal({
   staffList,
   onCalculateWorkingDays,
 }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
 
   const [staffMemberId, setStaffMemberId] = useState<string>(initialStaffMemberId ?? "");
   const [leaveTypeId, setLeaveTypeId] = useState<string>(leaveTypes[0]?.id ?? "");
@@ -57,35 +64,42 @@ export function SubmitLeaveRequestModal({
     [activeLeaveTypes, leaveTypeId],
   );
 
-  const [scheduleCalc, setScheduleCalc] = useState<CalculateWorkingDaysResponse | null>(null);
-  const [isCalculating, setIsCalculating] = useState<boolean>(false);
-
+  const lookup = useMemo(() => {
+    const staff = staffMemberId.trim();
+    if (
+      !isOpen ||
+      !onCalculateWorkingDays ||
+      !staff ||
+      !startDate ||
+      !endDate ||
+      startDate > endDate
+    )
+      return null;
+    return { run: onCalculateWorkingDays, params: { staffMemberId: staff, startDate, endDate } };
+  }, [isOpen, onCalculateWorkingDays, staffMemberId, startDate, endDate]);
+  const [result, setResult] = useState<{
+    lookup: typeof lookup;
+    days: CalculateWorkingDaysResponse | null;
+  } | null>(null);
+  const isCalculating = lookup !== null && result?.lookup !== lookup;
+  const scheduleCalc = lookup && result?.lookup === lookup ? result.days : null;
   useEffect(() => {
-    let isCancelled = false;
-    if (onCalculateWorkingDays && staffMemberId && startDate && endDate && startDate <= endDate) {
-      setIsCalculating(true);
-      onCalculateWorkingDays({ staffMemberId, startDate, endDate })
-        .then((res) => {
-          if (!isCancelled) {
-            setScheduleCalc(res);
-            setIsCalculating(false);
-          }
-        })
-        .catch(() => {
-          if (!isCancelled) {
-            setScheduleCalc(null);
-            setIsCalculating(false);
-          }
-        });
-    } else {
-      setScheduleCalc(null);
-      setIsCalculating(false);
+    if (!lookup) return;
+    let stale = false;
+    async function calculate(request: NonNullable<typeof lookup>) {
+      try {
+        const days = await request.run(request.params);
+        if (!stale) setResult({ lookup: request, days });
+      } catch {
+        // Keep the existing inclusive calendar fallback when the schedule is unavailable.
+        if (!stale) setResult({ lookup: request, days: null });
+      }
     }
+    void calculate(lookup);
     return () => {
-      isCancelled = true;
+      stale = true;
     };
-  }, [onCalculateWorkingDays, staffMemberId, startDate, endDate]);
-
+  }, [lookup]);
   const calculatedDays = useMemo(() => {
     if (!startDate || !endDate) return 0;
     const start = new Date(startDate);
@@ -107,6 +121,8 @@ export function SubmitLeaveRequestModal({
   );
 
   const isValid = Boolean(
+    !isLoading &&
+    (!isCalculating || customTotalDays !== "") &&
     staffMemberId.trim() &&
     selectedLeaveType &&
     startDate &&
@@ -140,7 +156,9 @@ export function SubmitLeaveRequestModal({
           <DialogTitle className="text-lg font-semibold text-nx-ink">
             {t("leaves.modals.submitRequest.title")}
           </DialogTitle>
-          <p className="text-xs text-nx-ink-3">{t("leaves.modals.submitRequest.description")}</p>
+          <DialogDescription className="text-xs text-nx-ink-3">
+            {t("leaves.modals.submitRequest.description")}
+          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
@@ -151,7 +169,10 @@ export function SubmitLeaveRequestModal({
             </Label>
             {staffList && staffList.length > 0 ? (
               <Select value={staffMemberId} onValueChange={setStaffMemberId}>
-                <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink text-sm">
+                <SelectTrigger
+                  aria-label={t("leaves.modals.submitRequest.staffMember")}
+                  className="border-nx-line bg-nx-surface text-nx-ink text-sm"
+                >
                   <SelectValue placeholder={t("leaves.modals.submitRequest.selectStaff")} />
                 </SelectTrigger>
                 <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
@@ -164,7 +185,8 @@ export function SubmitLeaveRequestModal({
               </Select>
             ) : (
               <Input
-                placeholder="Employee ID"
+                aria-label={t("leaves.modals.submitRequest.staffMember")}
+                placeholder={t("leaves.common.employeeId")}
                 value={staffMemberId}
                 onChange={(e) => setStaffMemberId(e.target.value)}
                 className="border-nx-line bg-nx-surface text-nx-ink text-sm"
@@ -194,14 +216,17 @@ export function SubmitLeaveRequestModal({
                 </div>
               )}
             </div>
-            <Select value={leaveTypeId} onValueChange={setLeaveTypeId}>
-              <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink text-sm">
+            <Select value={selectedLeaveType?.id ?? ""} onValueChange={setLeaveTypeId}>
+              <SelectTrigger
+                aria-label={t("leaves.modals.submitRequest.leaveType")}
+                className="border-nx-line bg-nx-surface text-nx-ink text-sm"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
                 {activeLeaveTypes.map((lt) => (
                   <SelectItem key={lt.id} value={lt.id}>
-                    {lt.nameEn} ({lt.code})
+                    {language === "ar" && lt.nameAr ? lt.nameAr : lt.nameEn} ({lt.code})
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -215,6 +240,7 @@ export function SubmitLeaveRequestModal({
                 {t("leaves.modals.submitRequest.startDate")}
               </Label>
               <Input
+                aria-label={t("leaves.modals.submitRequest.startDate")}
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
@@ -227,6 +253,7 @@ export function SubmitLeaveRequestModal({
                 {t("leaves.modals.submitRequest.endDate")}
               </Label>
               <Input
+                aria-label={t("leaves.modals.submitRequest.endDate")}
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
@@ -247,6 +274,7 @@ export function SubmitLeaveRequestModal({
               </span>
             </div>
             <Input
+              aria-label={t("leaves.modals.submitRequest.totalDays")}
               type="number"
               step="0.5"
               min="0.5"
@@ -311,6 +339,7 @@ export function SubmitLeaveRequestModal({
               {t("leaves.modals.submitRequest.reason")}
             </Label>
             <Input
+              aria-label={t("leaves.modals.submitRequest.reason")}
               placeholder={t("leaves.modals.submitRequest.reasonPlaceholder")}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
@@ -333,12 +362,14 @@ export function SubmitLeaveRequestModal({
             </div>
             <div className="grid grid-cols-2 gap-2">
               <Input
+                aria-label={t("leaves.modals.submitRequest.attachmentName")}
                 placeholder={t("leaves.modals.submitRequest.attachmentName")}
                 value={attachmentFileName}
                 onChange={(e) => setAttachmentFileName(e.target.value)}
                 className="border-nx-line bg-nx-surface text-nx-ink text-xs"
               />
               <Input
+                aria-label={t("leaves.modals.submitRequest.attachmentMediaId")}
                 placeholder={t("leaves.modals.submitRequest.attachmentMediaId")}
                 value={attachmentMediaId}
                 onChange={(e) => setAttachmentMediaId(e.target.value)}

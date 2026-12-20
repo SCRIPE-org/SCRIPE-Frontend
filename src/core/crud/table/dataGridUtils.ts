@@ -450,12 +450,14 @@ export function buildRowGroups<TItem extends Record<string, unknown>>(
   emptyGroupLabel: string,
 ): RowGroupBucket<TItem>[] {
   if (!groupByKey) return [];
+  const emptyKey = "__ungrouped__";
   const buckets = new Map<string, RowGroupBucket<TItem>>();
 
   for (const row of rows) {
     const raw = row.original?.[groupByKey];
     const normalized = raw === null || raw === undefined || raw === "" ? "" : String(raw);
-    const key = normalized || "__ungrouped__";
+    // Escape all values starting with the reserved blank key, including repeated prefixes.
+    const key = normalized.startsWith(emptyKey) ? emptyKey + normalized : normalized || emptyKey;
     const label = normalized || emptyGroupLabel;
     const existing = buckets.get(key);
     if (existing) {

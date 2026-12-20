@@ -90,12 +90,6 @@ describe("ApiService business intent and replay nonce separation", () => {
       .spyOn(service, "post")
       .mockRejectedValueOnce(unavailableResponseError())
       .mockResolvedValueOnce({ ok: true });
-    const internals = service as unknown as {
-      getRetryDelay: (attempt: number) => number;
-      sleep: (duration: number) => Promise<void>;
-    };
-    vi.spyOn(internals, "getRetryDelay").mockReturnValue(0);
-    vi.spyOn(internals, "sleep").mockResolvedValue();
 
     await expect(
       service.postWithRetry("/v1/operations", {}, undefined, {
@@ -122,12 +116,6 @@ describe("ApiService business intent and replay nonce separation", () => {
       .spyOn(service, "put")
       .mockRejectedValueOnce(unavailableResponseError())
       .mockResolvedValueOnce({ ok: true });
-    const internals = service as unknown as {
-      getRetryDelay: (attempt: number) => number;
-      sleep: (duration: number) => Promise<void>;
-    };
-    vi.spyOn(internals, "getRetryDelay").mockReturnValue(0);
-    vi.spyOn(internals, "sleep").mockResolvedValue();
 
     await expect(
       service.putWithRetry("/v1/operations/123", {}, undefined, {
@@ -144,12 +132,6 @@ describe("ApiService business intent and replay nonce separation", () => {
     const service = new ApiService("/api");
     const instance = axiosInstance(service);
     const requests: InternalAxiosRequestConfig[] = [];
-    const internals = service as unknown as {
-      getRetryDelay: (attempt: number) => number;
-      sleep: (duration: number) => Promise<void>;
-    };
-    vi.spyOn(internals, "getRetryDelay").mockReturnValue(0);
-    vi.spyOn(internals, "sleep").mockResolvedValue();
 
     instance.defaults.adapter = vi.fn<AxiosAdapter>(async (config) => {
       requests.push(config as InternalAxiosRequestConfig);
@@ -249,12 +231,6 @@ describe("ApiService business intent and replay nonce separation", () => {
     const service = new ApiService("/api");
     const instance = axiosInstance(service);
     const requests: InternalAxiosRequestConfig[] = [];
-    const internals = service as unknown as {
-      getRetryDelay: (attempt: number) => number;
-      sleep: (duration: number) => Promise<void>;
-    };
-    vi.spyOn(internals, "getRetryDelay").mockReturnValue(0);
-    vi.spyOn(internals, "sleep").mockResolvedValue();
 
     instance.defaults.adapter = vi.fn<AxiosAdapter>(async (config) => {
       requests.push(config as InternalAxiosRequestConfig);

@@ -4,6 +4,16 @@ export const en = {
     subtitle:
       "Manage annual leave balances, leave categories, public holidays, and employee leave requests",
     common: {
+      perYear: "{count}d/yr",
+      consecutive: "max {count}d",
+      paid: "Paid",
+      unpaid: "Unpaid",
+      employeeId: "Employee ID",
+      adjustmentExample: "e.g. Compensatory credit for public holiday shift",
+      statutoryTier: "Leave empty to use statutory tier",
+      leaveCodeExample: "e.g. CASUAL",
+      openingExample: "e.g. Verified opening balance from legacy payroll",
+      nationalHoliday: "Leave empty for national holiday",
       days: "days",
     },
     tabs: {

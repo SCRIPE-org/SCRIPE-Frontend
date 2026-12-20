@@ -6,6 +6,7 @@
  */
 import type {
   IPartyRepository,
+  PartyProfileOptions,
   PartyListParams,
   CreatePersonParams,
   CreateOrganizationParams,
@@ -64,7 +65,7 @@ export class PartyRepository implements IPartyRepository {
     return PartyMapper.toEntity(model);
   }
 
-  async getProfile(id: string): Promise<PartyProfile> {
+  async getProfile(id: string, options?: PartyProfileOptions): Promise<PartyProfile> {
     const party = await this.getById(id);
 
     // Concurrently fetch profile sub-resources with safe fallback
@@ -78,22 +79,22 @@ export class PartyRepository implements IPartyRepository {
       mergeCandidatesResult,
     ] = await Promise.allSettled([
       this.service.getProfile ? this.service.getProfile(id) : Promise.resolve(null),
-      party.isPerson && this.personRepo
+      party.isPerson && options?.includePerson !== false && this.personRepo
         ? this.personRepo.getAll({ page: 1, pageSize: 100, partyId: id })
         : Promise.resolve({ items: [] }),
-      party.isOrganization && this.organizationRepo
+      party.isOrganization && options?.includeOrganization !== false && this.organizationRepo
         ? this.organizationRepo.getAll({ page: 1, pageSize: 100, partyId: id })
         : Promise.resolve({ items: [] }),
-      this.contactPointRepo
+      options?.includeContacts !== false && this.contactPointRepo
         ? this.contactPointRepo.getAll({ page: 1, pageSize: 100, partyId: id })
         : Promise.resolve({ items: [] }),
-      this.roleRepo
+      options?.includeRoles !== false && this.roleRepo
         ? this.roleRepo.getAll({ page: 1, pageSize: 100, partyId: id })
         : Promise.resolve({ items: [] }),
-      this.relationshipRepo
+      options?.includeRelationships !== false && this.relationshipRepo
         ? this.relationshipRepo.getAll({ page: 1, pageSize: 100, partyId: id })
         : Promise.resolve({ items: [] }),
-      this.mergeCandidateRepo
+      options?.includeMergeCandidates !== false && this.mergeCandidateRepo
         ? this.mergeCandidateRepo.getAll({ page: 1, pageSize: 100, partyId: id })
         : Promise.resolve({ items: [] }),
     ]);

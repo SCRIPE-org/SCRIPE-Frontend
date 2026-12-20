@@ -7,7 +7,8 @@ import { useAuthLogin } from "@modules/auth/core/src/presentation/viewmodels/use
 import { useI18n } from "@core/providers/i18n-provider";
 import { useServices } from "@core/providers/service-provider";
 import { buildAuthContextUrl } from "@core/common/redirect-safety";
-import { validateForm, VALIDATION_SETS, isFormValid } from "@core/common/validation";
+import { validateForm, isFormValid } from "@core/common/validation/engine";
+import { LOGIN_FORM } from "@core/common/validation/login";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { use2FAHandler } from "./use2FAHandler";
 import { useWorkspaceSelector } from "./useWorkspaceSelector";
@@ -128,7 +129,7 @@ export function useLoginViewModel() {
 
   const handleLogin = useCallback(
     async (tenantIdOverride?: string, options?: { breakGlass?: boolean }) => {
-      const validationResults = validateForm(formData, VALIDATION_SETS.LOGIN_FORM);
+      const validationResults = validateForm(formData, LOGIN_FORM);
       if (!isFormValid(validationResults)) {
         const firstError = Object.values(validationResults).find((r) => !r.isValid);
         setErrorWithShake(firstError?.message || t("auth.validationError"));
@@ -265,7 +266,7 @@ export function useLoginViewModel() {
     selectWorkspace: workspaceSelector.selectWorkspace,
     unlockWorkspace: workspaceSelector.unlockWorkspace,
     setTenantId,
-    isFormValid: isFormValid(validateForm(formData, VALIDATION_SETS.LOGIN_FORM)),
+    isFormValid: isFormValid(validateForm(formData, LOGIN_FORM)),
     requestMagicLink: magicLink.requestMagicLink,
     resendMagicLink: magicLink.resendMagicLink,
     magicLinkEmail: magicLink.magicLinkEmail,

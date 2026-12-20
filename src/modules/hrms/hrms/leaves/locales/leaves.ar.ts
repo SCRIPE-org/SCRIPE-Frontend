@@ -3,6 +3,16 @@ export const ar = {
     title: "الإجازات والعطلات الرسمية",
     subtitle: "إدارة أرصدة الإجازات السنوية، أنواع الإجازات، العطلات الرسمية، وطلبات إجازات الموظفين",
     common: {
+      perYear: "{count} يوم سنويًا",
+      consecutive: "بحد أقصى {count} يوم",
+      paid: "مدفوعة الأجر",
+      unpaid: "غير مدفوعة الأجر",
+      employeeId: "معرّف الموظف",
+      adjustmentExample: "مثال، رصيد تعويضي عن العمل في عطلة رسمية",
+      statutoryTier: "اترك الحقل فارغًا لاستخدام الشريحة القانونية",
+      leaveCodeExample: "مثال، CASUAL",
+      openingExample: "مثال، رصيد افتتاحي مُراجع من نظام الرواتب السابق",
+      nationalHoliday: "اترك الحقل فارغًا للعطلة الوطنية",
       days: "أيام",
     },
     tabs: {
