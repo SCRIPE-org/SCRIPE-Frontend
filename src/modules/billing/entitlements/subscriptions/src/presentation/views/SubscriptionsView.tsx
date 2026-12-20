@@ -54,6 +54,10 @@ interface SubscriptionsViewProps {
  * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*).
  */
 export function SubscriptionsView({ tenantId }: SubscriptionsViewProps) {
+  return <TenantSubscriptions key={tenantId} tenantId={tenantId} />;
+}
+
+function TenantSubscriptions({ tenantId }: SubscriptionsViewProps) {
   useModuleLocales(() => import("../../../../core/locales"), "entitlements-shared");
   const { t, direction } = useI18n();
   const router = useRouter();

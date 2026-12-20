@@ -15,6 +15,7 @@ import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useSessionAuthorizationSync } from "@core/hooks/use-session-authorization-sync";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useState, useCallback, useEffect, useMemo } from "react";
+import { useSubscriptionGateway } from "./useSubscriptionGateway";
 import { parseLocalizedNumber } from "@core/utils/number-parser";
 import type { EditionPromotionData } from "@modules/entitlements/core";
 
@@ -23,7 +24,7 @@ import type { EditionPromotionData } from "@modules/entitlements/core";
  * Manages TanStack Query hooks, query cache keys, and repository fetch requests.
  */
 export function useSubscriptionsViewModel(tenantId: string) {
-  const { subscriptionRepository, editionRepository, billingRepository } = entitlementsContainer;
+  const { subscriptionRepository, editionRepository } = entitlementsContainer;
   const queryClient = useQueryClient();
   const syncSessionAuthorization = useSessionAuthorizationSync();
   const { success, error: showError } = useEnhancedToast();
@@ -37,15 +38,6 @@ export function useSubscriptionsViewModel(tenantId: string) {
   const [showConvertDialog, setShowConvertDialog] = useState(false);
   const [showCurrencyDialog, setShowCurrencyDialog] = useState(false);
   const [newCurrency, setNewCurrency] = useState("USD");
-  // ── Billing dialog state ──
-  const [showCheckoutDialog, setShowCheckoutDialog] = useState(false);
-  const [showCancelGatewayDialog, setShowCancelGatewayDialog] = useState(false);
-  const [showGatewayDialog, setShowGatewayDialog] = useState(false);
-  const [gatewayAction, setGatewayAction] = useState<"generate" | "send" | null>(null);
-  const [checkoutUrl, setCheckoutUrl] = useState("");
-  const [checkoutQrCode, setCheckoutQrCode] = useState<string | null>(null);
-  const [checkoutEmailSent, setCheckoutEmailSent] = useState(false);
-  const [cancelImmediately, setCancelImmediately] = useState(false);
 
   // ─── Form state ─────────────────────────────────────
   const [selectedEditionId, setSelectedEditionId] = useState("");
@@ -405,86 +397,12 @@ export function useSubscriptionsViewModel(tenantId: string) {
     convertMutation.mutate(convertType);
   }, [convertMutation, convertType]);
 
-  // ─── Billing mutations ──────────────────────────────
-  const checkoutMutation = useMutation({
-    mutationFn: async (options?: { sendToEmail?: string; gatewayOverride?: string }) => {
-      // Allow checkout for both active and pending-payment subscriptions
-      const targetSubscription = activeSubscription ?? pendingPaymentSubscription;
-      if (!targetSubscription) throw new Error("No active subscription");
-      const result = await billingRepository.createCheckoutSession(tenantId, {
-        editionId: targetSubscription.editionId,
-        subscriptionType: targetSubscription.type,
-        currency: targetSubscription.currency,
-        promoCode: targetSubscription.appliedPromoCode,
-        successUrl: `${window.location.origin}/entitlements/subscriptions?checkout=success`,
-        cancelUrl: `${window.location.origin}/entitlements/subscriptions?checkout=canceled`,
-        generateQrCode: true,
-        sendToEmail: options?.sendToEmail,
-        gatewayOverride: options?.gatewayOverride,
-      });
-      return result;
-    },
-    onSuccess: (result) => {
-      setCheckoutUrl(result.url);
-      setCheckoutQrCode(result.qrCodeBase64 ?? null);
-      setCheckoutEmailSent(result.emailSent ?? false);
-      setShowCheckoutDialog(true);
-      invalidate();
-      success({ title: t("billing.checkoutSuccess"), description: "" });
-    },
-    onError: (err: Error) => showError({ title: t("common.error"), description: err.message }),
+  const gateway = useSubscriptionGateway({
+    tenantId,
+    tenantAdminEmail,
+    targetSubscription: activeSubscription ?? pendingPaymentSubscription,
+    invalidate,
   });
-
-  const portalMutation = useMutation({
-    mutationFn: async () => {
-      const result = await billingRepository.createBillingPortal(tenantId, window.location.href);
-      return result;
-    },
-    onSuccess: (result) => {
-      let parsed: URL | null = null;
-      if (result.url && result.url.trim().length > 0) {
-        try {
-          const candidate = new URL(result.url, window.location.origin);
-          if (candidate.protocol === "https:" || candidate.protocol === "http:") {
-            parsed = candidate;
-          }
-        } catch {
-          parsed = null;
-        }
-      }
-      if (!parsed) {
-        showError({
-          title: t("common.error"),
-          description: t("billing.errors.invalidPortalUrl"),
-        });
-        return;
-      }
-      window.open(parsed.toString(), "_blank", "noopener,noreferrer");
-      success({
-        title: t("billing.portalSuccess"),
-        description: t("billing.dialogs.portalOpened"),
-      });
-    },
-    onError: (err: Error) => showError({ title: t("common.error"), description: err.message }),
-  });
-
-  const cancelGatewayMutation = useMutation({
-    mutationFn: async (immediately: boolean) => {
-      await billingRepository.cancelGatewaySubscription(tenantId, immediately);
-    },
-    onSuccess: () => {
-      invalidate();
-      setShowCancelGatewayDialog(false);
-      setCancelImmediately(false);
-      success({ title: t("billing.cancelSuccess"), description: "" });
-    },
-    onError: (err: Error) => showError({ title: t("common.error"), description: err.message }),
-  });
-
-  const submitCancelGateway = useCallback(() => {
-    cancelGatewayMutation.mutate(cancelImmediately);
-  }, [cancelGatewayMutation, cancelImmediately]);
-
   // ─── Public interface ───────────────────────────────
   return {
     // Data
@@ -601,59 +519,7 @@ export function useSubscriptionsViewModel(tenantId: string) {
     customRefundAmount,
     setCustomRefundAmount,
 
-    // Billing actions — dual mode: generate only vs generate & send
-    openGatewaySelection: (action: "generate" | "send") => {
-      setGatewayAction(action);
-      setShowGatewayDialog(true);
-    },
-    handleGatewaySelected: (gateway: string) => {
-      setShowGatewayDialog(false);
-      if (gatewayAction === "generate") {
-        checkoutMutation.mutate({ gatewayOverride: gateway });
-      } else if (gatewayAction === "send") {
-        const targetEmail = tenantAdminEmail;
-        if (!targetEmail) {
-          showError({
-            title: t("common.error"),
-            description: t("billing.errors.noAdminEmail"),
-          });
-          return;
-        }
-        checkoutMutation.mutate({ sendToEmail: targetEmail, gatewayOverride: gateway });
-      }
-    },
-    generatePaymentLink: () => checkoutMutation.mutate(undefined), // Fallback if no gateway selection
-    sendPaymentLink: (email?: string) => {
-      // Fallback if no gateway selection
-      const targetEmail = email || tenantAdminEmail;
-      if (!targetEmail) {
-        showError({
-          title: t("common.error"),
-          description: t("billing.errors.noAdminEmail"),
-        });
-        return;
-      }
-      checkoutMutation.mutate({ sendToEmail: targetEmail });
-    },
-    tenantAdminEmail,
-    isSendingPaymentLink: checkoutMutation.isPending,
-    openBillingPortal: () => portalMutation.mutate(),
-    isOpeningPortal: portalMutation.isPending,
-    submitCancelGateway,
-    isCancelingGateway: cancelGatewayMutation.isPending,
-
-    // Billing dialog state
-    showCheckoutDialog,
-    setShowCheckoutDialog,
-    showCancelGatewayDialog,
-    setShowCancelGatewayDialog,
-    showGatewayDialog,
-    setShowGatewayDialog,
-    checkoutUrl,
-    checkoutQrCode,
-    checkoutEmailSent,
-    cancelImmediately,
-    setCancelImmediately,
+    ...gateway,
     sortBy,
     sortDirection,
     handleSortChange,
