@@ -29,11 +29,31 @@ html[data-shell="adaptive"] [data-shell-host="adaptive"] :focus-visible {
 }
 
 /* Always-dark nav chrome & portaled flyouts (no :not([data-high-contrast="true"])
-   so HC Light keeps high-contrast #c6ff00 focus and visible borders on #11141b). */
+   so HC Light keeps high-contrast #c6ff00 focus and visible borders on #11141b).
+   Rebinds full surface/ink/accent token island so portaled Radix DropdownMenus
+   stay dark in Light, Dark, and High-Contrast modes (SCRIPE-816 P1 / SC 1.4.3, 1.4.11). */
 html[data-shell="adaptive"] [data-nav-chrome="dark"] {
+  --nx-popover: #11141b;
+  --nx-surface: #11141b;
+  --nx-raised: #20252c;
+  --nx-hover: #20252c;
+  --nx-ink: #f6f7f8;
+  --nx-ink-2: #c4c8ce;
+  --nx-ink-3: #909691;
+  --nx-accent: #c6ff00;
+  --nx-accent-wash: color-mix(in oklch, #c6ff00 14%, transparent);
+  --nx-selected: var(--nx-accent-wash);
+  --nx-line: #343941;
+  --nx-line-hi: #6e7681;
   --nx-focus: 0 0 0 2px #11141b, 0 0 0 4px #c6ff00;
   --shadow-nx-focus: var(--nx-focus);
-  --nx-line-hi: #6e7681;
+}
+
+html[data-shell="adaptive"].dark [data-nav-chrome="dark"] {
+  --nx-popover: #0d0f12;
+  --nx-surface: #0d0f12;
+  --nx-focus: 0 0 0 2px #0d0f12, 0 0 0 4px #c6ff00;
+  --shadow-nx-focus: var(--nx-focus);
 }
 
 html[data-shell="adaptive"] [data-nav-chrome="dark"] :focus-visible {
@@ -47,9 +67,18 @@ html[data-shell="adaptive"][data-high-contrast="true"] {
 }
 
 html[data-shell="adaptive"][data-high-contrast="true"] [data-nav-chrome="dark"] {
+  --nx-popover: #0d0d0e;
+  --nx-surface: #0d0d0e;
+  --nx-ink: #ffffff;
+  --nx-ink-2: #e6e9e4;
+  --nx-ink-3: #c8ccc7;
+  --nx-accent: #c6ff00;
+  --nx-accent-wash: color-mix(in oklch, #c6ff00 18%, transparent);
+  --nx-selected: var(--nx-accent-wash);
+  --nx-line: #9ca4af;
+  --nx-line-hi: #9ca4af;
   --nx-focus: 0 0 0 2px #0d0d0e, 0 0 0 4px #c6ff00;
   --shadow-nx-focus: var(--nx-focus);
-  --nx-line-hi: #9ca4af;
 }
 
 html[data-shell="adaptive"][data-high-contrast="true"] [data-shell-host="adaptive"] {
