@@ -8,10 +8,7 @@ import { useActiveRootSync } from "./hooks/useActiveRootSync";
 import { useWorkspaceActions, type SetActiveWorkspaceOptions } from "./hooks/useWorkspaceActions";
 import { getAccentColor } from "./utils/navigation-helpers";
 import { getCoreContainer } from "@core/di";
-import {
-  clampWorkspaceChroma,
-  normalizeWorkspaceHue,
-} from "@core/ui/tokens/workspace-identity";
+import { clampWorkspaceChroma, normalizeWorkspaceHue } from "@core/ui/tokens/workspace-identity";
 
 // ── Context shape ──────────────────────────────────────────────────────────
 interface WorkspaceContextType {

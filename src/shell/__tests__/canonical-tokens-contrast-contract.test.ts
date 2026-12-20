@@ -136,7 +136,9 @@ describe("canonical-tokens-contrast-contract (SCRIPE-816)", () => {
     expect(contrastRatio(hexToRgb("#5e635e"), lightRaised)).toBeGreaterThanOrEqual(5.3);
     expect(contrastRatio(hexToRgb("#767c75"), lightSurface)).toBeGreaterThanOrEqual(4.2);
     expect(contrastRatio(hexToRgb("#4c6200"), lightSurface)).toBeGreaterThanOrEqual(6.8);
-    expect(contrastRatio(mixHex("#4c6200", 0.72, "#767c75"), lightSurface)).toBeGreaterThanOrEqual(6.0);
+    expect(contrastRatio(mixHex("#4c6200", 0.72, "#767c75"), lightSurface)).toBeGreaterThanOrEqual(
+      6.0,
+    );
 
     // Dark ink & borders
     expect(contrastRatio(hexToRgb("#f7f8f5"), darkSurface)).toBeGreaterThanOrEqual(16.0);
@@ -168,13 +170,19 @@ describe("canonical-tokens-contrast-contract (SCRIPE-816)", () => {
 
     for (let slot = 1; slot <= 8; slot += 1) {
       const token = `--chart-${slot}`;
-      expect(contrastRatio(parseHslToken(lightRoot, token), lightSurface)).toBeGreaterThanOrEqual(3.0);
-      expect(contrastRatio(parseHslToken(darkBlock, token), darkSurface)).toBeGreaterThanOrEqual(3.0);
+      expect(contrastRatio(parseHslToken(lightRoot, token), lightSurface)).toBeGreaterThanOrEqual(
+        3.0,
+      );
+      expect(contrastRatio(parseHslToken(darkBlock, token), darkSurface)).toBeGreaterThanOrEqual(
+        3.0,
+      );
     }
   });
 
   it("locks Adaptive Shell after legacy themes, preserves HC supremacy, and scopes gradient !important", () => {
-    expect(GLOBALS_CSS).toContain('html:not([data-shell="adaptive"])[data-bg-mode="gradient"] body');
+    expect(GLOBALS_CSS).toContain(
+      'html:not([data-shell="adaptive"])[data-bg-mode="gradient"] body',
+    );
     expect(GLOBALS_CSS).not.toMatch(/^html\[data-bg-mode="gradient"\] body/m);
 
     const legacyNxIdx = GLOBALS_CSS.indexOf(":root:not(.dark) {");

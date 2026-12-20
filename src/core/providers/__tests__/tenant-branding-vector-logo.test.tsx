@@ -27,7 +27,9 @@ describe("tenant-branding vector logo default (SCRIPE-816 B3)", () => {
   });
 
   it("derives hasCustomLogo from activeRawLogo && activeResolvedLogo (covers dark-only logos)", () => {
-    expect(PROVIDER_SRC).toContain("const hasCustomLogo = Boolean(activeRawLogo && activeResolvedLogo);");
+    expect(PROVIDER_SRC).toContain(
+      "const hasCustomLogo = Boolean(activeRawLogo && activeResolvedLogo);",
+    );
     expect(PROVIDER_SRC).toContain(
       "const vectorLogoUrl = hasCustomLogo ? activeResolvedLogo : DEFAULT_PLATFORM_LOGO_URL;",
     );

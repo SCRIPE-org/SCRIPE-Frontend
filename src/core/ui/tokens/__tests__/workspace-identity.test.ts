@@ -39,7 +39,11 @@ describe("workspace-identity (SCRIPE-816)", () => {
   });
 
   it("uses L=0.46 in Light mode and L=0.68 in Dark mode with clamped chroma", () => {
-    const light = resolveWorkspaceIdentityTokens({ colorHue: 145, colorChroma: 0.25, isDark: false });
+    const light = resolveWorkspaceIdentityTokens({
+      colorHue: 145,
+      colorChroma: 0.25,
+      isDark: false,
+    });
     expect(light.hasCustomHue).toBe(true);
     expect(light.chroma).toBe(0.18);
     expect(light.accent).toBe("oklch(0.46 0.18 145)");
