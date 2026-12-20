@@ -14,6 +14,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Skeleton } from "@core/ui/skeleton";
 import { cn, resolveIntlLocale } from "@core/common/utils";
 import styles from "./datagrid.module.css";
+import { resolvePageMetrics } from "./dataGridPagination";
 import { resolvePageSizeOptions } from "./dataGridUtils";
 import type { TanStackCrudTablePagination } from "./types";
 
@@ -38,24 +39,10 @@ export function DataGridFooter({
   const { t, direction, language } = useCrudI18n();
   const intlLocale = resolveIntlLocale(language);
 
-  const itemsCount = Number.isFinite(pagination.itemsCount)
-    ? Math.max(0, pagination.itemsCount!)
-    : Number.isFinite(pagination.totalCount)
-      ? Math.max(0, pagination.totalCount!)
-      : fallbackItemCount;
-  const activePageSize =
-    Number.isFinite(pagination.pageSize) && pagination.pageSize > 0 ? pagination.pageSize : 10;
-  const activeCurrentPage =
-    Number.isFinite(pagination.currentPage) && pagination.currentPage! > 0
-      ? pagination.currentPage!
-      : Number.isFinite(pagination.page) && pagination.page! > 0
-        ? pagination.page!
-        : 1;
-  const activePagesCount =
-    Number.isFinite(pagination.pagesCount) && pagination.pagesCount! > 0
-      ? pagination.pagesCount!
-      : Math.max(1, Math.ceil(itemsCount / activePageSize));
-
+  const { itemsCount, activePageSize, activeCurrentPage, activePagesCount } = resolvePageMetrics(
+    pagination,
+    fallbackItemCount,
+  );
   const isFirstPage = activeCurrentPage <= 1;
   const isLastPage = activeCurrentPage >= activePagesCount;
 

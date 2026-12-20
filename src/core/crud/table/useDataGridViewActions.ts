@@ -1,4 +1,3 @@
-import type { SortingState } from "@tanstack/react-table";
 import type {
   DataGridColumn,
   DataGridDensity,
@@ -25,11 +24,9 @@ type ViewOptions<T> = Pick<
   | "onSaveCurrentView"
   | "onDeleteSavedView"
   | "onColumnWidthsChange"
-  | "onSortChange"
   | "onApplyFilterGroup"
   | "onPageSizeChange"
   | "onViewModeChange"
-  | "sortColumn"
   | "viewMode"
 > & {
   authorizedColumns: DataGridColumn<T>[];
@@ -48,7 +45,7 @@ type ViewOptions<T> = Pick<
   handleDensityChange: (density: DataGridDensity) => void;
   handleGroupByChange: (key: string | null) => void;
   handleSortSelect: (key: string, direction: "asc" | "desc") => void;
-  setSorting: (sorting: SortingState) => void;
+  clearSort: () => void;
   applySearch: (term: string) => void;
 };
 
@@ -61,11 +58,9 @@ export function useDataGridViewActions<T>({
   onSaveCurrentView,
   onDeleteSavedView,
   onColumnWidthsChange,
-  onSortChange,
   onApplyFilterGroup,
   onPageSizeChange,
   onViewModeChange,
-  sortColumn,
   viewMode,
   authorizedColumns,
   authorizedFilterFields,
@@ -83,7 +78,7 @@ export function useDataGridViewActions<T>({
   handleDensityChange,
   handleGroupByChange,
   handleSortSelect,
-  setSorting,
+  clearSort,
   applySearch,
 }: ViewOptions<T>) {
   const {
@@ -190,11 +185,8 @@ export function useDataGridViewActions<T>({
     );
     if (view.sortColumn && !isFieldRestricted(view.sortColumn)) {
       handleSortSelect(view.sortColumn, view.sortDirection ?? "asc");
-    } else if (resolvedActiveSortColumn) {
-      if (sortColumn === undefined) {
-        setSorting([]);
-      }
-      onSortChange?.("", "asc");
+    } else {
+      clearSort();
     }
     applySearch(view.searchQuery ?? "");
     if (onApplyFilterGroup) {

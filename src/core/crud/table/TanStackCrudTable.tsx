@@ -10,7 +10,6 @@ import {
   flexRender,
   type ColumnDef,
   type Row,
-  type SortingState,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@core/ui/table";
@@ -27,6 +26,7 @@ import {
 } from "@core/ui/dropdown-menu";
 import { useDataGridExport } from "./useDataGridExport";
 import { useDataGridSelection } from "./useDataGridSelection";
+import { useDataGridSorting } from "./useDataGridSorting";
 import { useDataGridSearch } from "./useDataGridSearch";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useCrudI18n } from "../hooks/useCrudI18n";
@@ -43,6 +43,7 @@ import {
   ChevronLeft,
 } from "lucide-react";
 import { DataGridToolbar } from "./DataGridToolbar";
+import { resolveDataGridPagination } from "./dataGridPagination";
 import { DataGridFooter } from "./DataGridFooter";
 import { DataGridMobileList } from "./DataGridMobileList";
 import {
@@ -67,7 +68,6 @@ import {
   NARROW_PRIMARY_COL_MAX_MIN_WIDTH_PX,
   resolveEffectiveColumnVisibility,
   resolvePinnedOffsets,
-  resolveSortColumnKey,
   WORKBENCH_BREAKPOINT_MEDIUM,
   type PinnedOffsetEntry,
 } from "./dataGridUtils";
@@ -76,7 +76,6 @@ import type {
   DataGridColumnAlign,
   DataGridColumnPin,
   DataGridDensity,
-  TanStackCrudTablePagination,
   TanStackCrudTableProps,
 } from "./types";
 
@@ -442,7 +441,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     selectable !== undefined
       ? Boolean(selectable)
       : Boolean(onSelectItem || onSelectAll || onSelectionChange);
-  const isServerSort = Boolean(onSortChange || onSort);
 
   const queryScope = JSON.stringify([gridPreferences.queryOwner, resource, tableId]);
   const {
@@ -539,44 +537,23 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     }));
   }, [orderedColumns]);
 
-  const normalizedControlledSortColumn = useMemo(
-    () => resolveSortColumnKey(orderedColumns, sortColumn),
-    [orderedColumns, sortColumn],
-  );
-  const controlledTableSortColumn =
-    normalizedControlledSortColumn &&
-    !isFieldRestricted(normalizedControlledSortColumn) &&
-    orderedColumns.some((col) => col.key === normalizedControlledSortColumn)
-      ? normalizedControlledSortColumn
-      : undefined;
-
-  // Sorting state synced from controlled props during render
-  const [sorting, setSorting] = useState<SortingState>(() =>
-    controlledTableSortColumn
-      ? [{ id: controlledTableSortColumn, desc: sortDirection === "desc" }]
-      : [],
-  );
-  const [prevSortColumn, setPrevSortColumn] = useState(controlledTableSortColumn);
-  const [prevSortDirection, setPrevSortDirection] = useState(sortDirection);
-
-  if (controlledTableSortColumn !== prevSortColumn || sortDirection !== prevSortDirection) {
-    setPrevSortColumn(controlledTableSortColumn);
-    setPrevSortDirection(sortDirection);
-    if (sortColumn !== undefined) {
-      setSorting(
-        controlledTableSortColumn
-          ? [{ id: controlledTableSortColumn, desc: sortDirection === "desc" }]
-          : [],
-      );
-    }
-  }
-
-  const handleSortingChange = useCallback((updaterOrValue: any) => {
-    setSorting((prev) =>
-      typeof updaterOrValue === "function" ? updaterOrValue(prev) : updaterOrValue,
-    );
-  }, []);
-
+  const {
+    sorting,
+    setSorting,
+    isServerSort,
+    resolvedActiveSortColumn,
+    resolvedActiveSortDirection,
+    handleSortSelect,
+    triggerColumnSort,
+    clearSort,
+  } = useDataGridSorting({
+    orderedColumns,
+    sortColumn,
+    sortDirection,
+    onSort,
+    onSortChange,
+    isFieldRestricted,
+  });
   // oxlint-disable-next-line react/incompatible-library
   const table = useReactTable({
     data: filteredData,
@@ -589,7 +566,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     manualSorting: isServerSort,
     enableSortingRemoval: false,
     sortDescFirst: false,
-    onSortingChange: handleSortingChange,
+    onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: isServerSort ? undefined : getSortedRowModel(),
   });
@@ -853,83 +830,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       ? Math.max(0, rowVirtualizer.getTotalSize() - virtualItems[virtualItems.length - 1].end)
       : 0;
 
-  const rawActiveSortColumn = sortColumn !== undefined ? sortColumn : sorting[0]?.id;
-  const resolvedActiveSortColumn = useMemo(() => {
-    const resolved = resolveSortColumnKey(authorizedColumns, rawActiveSortColumn);
-    return resolved && !isFieldRestricted(resolved) ? resolved : undefined;
-  }, [authorizedColumns, isFieldRestricted, rawActiveSortColumn]);
-  const resolvedActiveSortDirection: "asc" | "desc" | undefined =
-    sortColumn !== undefined
-      ? resolvedActiveSortColumn
-        ? (sortDirection ?? "asc")
-        : undefined
-      : sorting[0] && resolvedActiveSortColumn
-        ? sorting[0].desc
-          ? "desc"
-          : "asc"
-        : undefined;
-
-  const handleSortSelect = useCallback(
-    (columnId: string, nextDirection: "asc" | "desc") => {
-      if (isFieldRestricted(columnId)) return;
-      if (onSortChange) {
-        onSortChange(columnId, nextDirection);
-        onSort?.(columnId);
-        if (sortColumn === undefined) {
-          setSorting([{ id: columnId, desc: nextDirection === "desc" }]);
-        }
-        return;
-      }
-
-      if (onSort) {
-        onSort(columnId);
-        if (sortColumn === undefined) {
-          setSorting([{ id: columnId, desc: nextDirection === "desc" }]);
-        }
-        return;
-      }
-
-      setSorting([{ id: columnId, desc: nextDirection === "desc" }]);
-    },
-    [isFieldRestricted, onSortChange, onSort, sortColumn],
-  );
-
-  // Trigger sort with unified support for onSortChange, onSort, and client-side sorting
-  const triggerColumnSort = useCallback(
-    (columnId: string, toggleHandler?: ((event: unknown) => void) | undefined, event?: unknown) => {
-      if (isFieldRestricted(columnId)) return;
-      if (onSortChange) {
-        const currentDir =
-          resolvedActiveSortColumn === columnId ? resolvedActiveSortDirection : undefined;
-        const nextDirection: "asc" | "desc" = currentDir === "asc" ? "desc" : "asc";
-        onSortChange(columnId, nextDirection);
-        onSort?.(columnId);
-        if (sortColumn === undefined) {
-          setSorting([{ id: columnId, desc: nextDirection === "desc" }]);
-        }
-        return;
-      }
-
-      if (onSort) {
-        onSort(columnId);
-        if (sortColumn === undefined) {
-          toggleHandler?.(event);
-        }
-        return;
-      }
-
-      toggleHandler?.(event);
-    },
-    [
-      isFieldRestricted,
-      onSortChange,
-      onSort,
-      resolvedActiveSortColumn,
-      resolvedActiveSortDirection,
-      sortColumn,
-    ],
-  );
-
   const navigateRowHref = useCallback(
     (safeHref: string, openInNewTab: boolean) => {
       if (openInNewTab) {
@@ -998,40 +898,20 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     enableClipboardCopy,
   });
 
-  // Normalize pagination (supports pagination object or flat props)
-  const rawPagination: TanStackCrudTablePagination | undefined = hidePagination
-    ? undefined
-    : (pagination ??
-      (onPageChange
-        ? {
-            currentPage: currentPage ?? page ?? 1,
-            pageSize: pageSize ?? 10,
-            itemsCount: totalCount ?? filteredData.length,
-            pagesCount: Math.max(
-              1,
-              Math.ceil((totalCount ?? filteredData.length) / (pageSize ?? 10)),
-            ),
-            onPageChange,
-            onPageSizeChange,
-            pageSizeOptions,
-          }
-        : undefined));
-
-  const resolvedTotalMatchingCount = (() => {
-    if (rawPagination) {
-      if (Number.isFinite(rawPagination.itemsCount)) {
-        return Math.max(0, rawPagination.itemsCount!);
-      }
-      if (Number.isFinite(rawPagination.totalCount)) {
-        return Math.max(0, rawPagination.totalCount!);
-      }
-    }
-    if (typeof totalCount === "number" && Number.isFinite(totalCount)) {
-      return Math.max(0, totalCount);
-    }
-    return filteredData.length;
-  })();
-
+  const { rawPagination, resolvedTotalMatchingCount, pageRowOffset } = resolveDataGridPagination(
+    {
+      hidePagination,
+      pagination,
+      currentPage,
+      page,
+      pageSize,
+      totalCount,
+      onPageChange,
+      onPageSizeChange,
+      pageSizeOptions,
+    },
+    filteredData.length,
+  );
   const {
     effectiveSavedViews,
     effectiveActiveSavedViewId,
@@ -1047,11 +927,9 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     onSaveCurrentView,
     onDeleteSavedView,
     onColumnWidthsChange,
-    onSortChange,
     onApplyFilterGroup,
     onPageSizeChange,
     onViewModeChange,
-    sortColumn,
     viewMode,
     authorizedColumns,
     authorizedFilterFields,
@@ -1069,7 +947,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     handleDensityChange,
     handleGroupByChange,
     handleSortSelect,
-    setSorting,
+    clearSort,
     applySearch,
   });
 
@@ -1269,11 +1147,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
         : "py-3 px-4";
   const cellCheckDensityClass =
     effectiveDensity === "compact" ? "py-2" : effectiveDensity === "default" ? "py-2.5" : "py-3";
-
-  const activePageNumber =
-    rawPagination?.currentPage ?? rawPagination?.page ?? currentPage ?? page ?? 1;
-  const activePageSizeNumber = rawPagination?.pageSize ?? pageSize ?? 10;
-  const pageRowOffset = Math.max(0, (activePageNumber - 1) * activePageSizeNumber);
 
   const rowGroups = useMemo(() => {
     if (!activeGroupBy || loading || rows.length === 0) return null;
@@ -2102,7 +1975,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
         {rawPagination && (
           <DataGridFooter
             pagination={rawPagination}
-            fallbackItemCount={filteredData.length}
+            fallbackItemCount={resolvedTotalMatchingCount}
             loading={loading}
           />
         )}
