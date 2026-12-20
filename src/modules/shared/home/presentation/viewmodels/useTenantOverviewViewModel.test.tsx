@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { renderHook, act } from "@testing-library/react";
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { useTenantOverviewViewModel } from "./useTenantOverviewViewModel";
 import { useOverviewViewModel } from "./useOverviewViewModel";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -9,7 +9,13 @@ import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermission, usePermissions } from "@core/hooks/use-permission";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getTenantRepository, saveTenantDisplayPrefs } from "@core/services/module-bridges";
+import {
+  getTenantOverviewLayout,
+  getTenantRepository,
+  updateTenantOverviewLayout,
+} from "@core/services/module-bridges";
+import { STORAGE_KEYS } from "@core/config/storage-keys";
+import type { TenantOverviewLayoutDto } from "@core/common/types/tenant-settings.types";
 import { DEFAULT_TENANT_OVERVIEW_LAYOUT } from "../components/tenant-command-center/tenantWidgetRegistry";
 
 vi.mock("./useOverviewViewModel", () => ({
@@ -54,7 +60,8 @@ const tenantRepository = vi.hoisted(() => ({
 }));
 
 vi.mock("@core/services/module-bridges", () => ({
-  saveTenantDisplayPrefs: vi.fn(),
+  getTenantOverviewLayout: vi.fn(),
+  updateTenantOverviewLayout: vi.fn(),
   getTenantRepository: vi.fn(async () => tenantRepository),
 }));
 
@@ -68,9 +75,40 @@ vi.mock("@tanstack/react-query", async (importOriginal) => {
 });
 
 describe("useTenantOverviewViewModel Customization", () => {
+  let storageBacking: Map<string, string>;
+  let overviewLayoutData: TenantOverviewLayoutDto | null;
+  let overviewLayoutRefetch: ReturnType<typeof vi.fn>;
+  let toastSuccessMock: ReturnType<typeof vi.fn>;
+  let toastErrorMock: ReturnType<typeof vi.fn>;
+  let invalidateQueriesMock: ReturnType<typeof vi.fn>;
+
   beforeEach(() => {
     vi.clearAllMocks();
+    storageBacking = new Map<string, string>();
+    vi.mocked(window.localStorage.getItem).mockImplementation(
+      (key: string) => storageBacking.get(key) ?? null,
+    );
+    vi.mocked(window.localStorage.setItem).mockImplementation((key: string, value: string) => {
+      storageBacking.set(key, String(value));
+    });
+    vi.mocked(window.localStorage.removeItem).mockImplementation((key: string) => {
+      storageBacking.delete(key);
+    });
+    vi.mocked(window.localStorage.clear).mockImplementation(() => {
+      storageBacking.clear();
+    });
     localStorage.clear();
+
+    overviewLayoutData = {
+      version: 1,
+      widgets: [],
+      overviewLayoutJson: null,
+      rowVersion: "rv-1",
+    };
+    overviewLayoutRefetch = vi.fn().mockResolvedValue({ data: overviewLayoutData });
+    toastSuccessMock = vi.fn();
+    toastErrorMock = vi.fn();
+    invalidateQueriesMock = vi.fn();
 
     vi.mocked(useI18n).mockReturnValue({
       t: (key: string) => key,
@@ -88,23 +126,39 @@ describe("useTenantOverviewViewModel Customization", () => {
     vi.mocked(useCurrentTenantId).mockReturnValue("tenant-123");
 
     vi.mocked(useEnhancedToast).mockReturnValue({
-      success: vi.fn(),
-      error: vi.fn(),
+      success: toastSuccessMock,
+      error: toastErrorMock,
       info: vi.fn(),
     } as any);
 
     vi.mocked(usePermission).mockReturnValue(true);
+    vi.mocked(usePermissions).mockReturnValue({
+      has: vi.fn(() => true),
+      hasPermission: vi.fn(() => true),
+      canAccessPage: vi.fn(() => true),
+    } as any);
 
     vi.mocked(useQueryClient).mockReturnValue({
-      invalidateQueries: vi.fn(),
+      invalidateQueries: invalidateQueriesMock,
     } as any);
 
-    vi.mocked(useQuery).mockReturnValue({
-      data: null,
-      isLoading: false,
-      isRefetching: false,
-      refetch: vi.fn(),
-    } as any);
+    vi.mocked(useQuery).mockImplementation((options: any) => {
+      const key = Array.isArray(options?.queryKey) ? options.queryKey[1] : undefined;
+      if (key === "overview-layout") {
+        return {
+          data: overviewLayoutData,
+          isLoading: false,
+          isRefetching: false,
+          refetch: overviewLayoutRefetch,
+        } as any;
+      }
+      return {
+        data: null,
+        isLoading: false,
+        isRefetching: false,
+        refetch: vi.fn(),
+      } as any;
+    });
 
     vi.mocked(useOverviewViewModel).mockReturnValue({
       summary: { data: null, isRefetching: false },
@@ -113,11 +167,25 @@ describe("useTenantOverviewViewModel Customization", () => {
       hasDashboardPermission: true,
       refetchAll: vi.fn(),
     } as any);
+
+    vi.mocked(getTenantOverviewLayout).mockResolvedValue(overviewLayoutData);
+    vi.mocked(updateTenantOverviewLayout).mockImplementation(async (request) => ({
+      version: request.version,
+      widgets: request.widgets,
+      overviewLayoutJson: JSON.stringify({ version: request.version, widgets: request.widgets }),
+      rowVersion: "rv-2",
+    }));
   });
 
-  it("resolves tenant reads only when the scoped queries run", async () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("resolves tenant reads and overview-layout query only when the scoped queries run", async () => {
     renderHook(() => useTenantOverviewViewModel());
     expect(getTenantRepository).not.toHaveBeenCalled();
+    expect(getTenantOverviewLayout).not.toHaveBeenCalled();
+
     for (const key of ["overview-stats", "overview-details"]) {
       const query = vi
         .mocked(useQuery)
@@ -127,23 +195,36 @@ describe("useTenantOverviewViewModel Customization", () => {
       const run = query?.queryFn as () => Promise<unknown>;
       await run();
     }
+
+    const layoutQuery = vi
+      .mocked(useQuery)
+      .mock.calls.find(([options]) => options.queryKey[1] === "overview-layout")?.[0];
+    expect(layoutQuery?.queryKey).toEqual(["tenant", "overview-layout", "tenant-123"]);
+    expect(layoutQuery?.enabled).toBe(true);
+    expect(layoutQuery?.queryFn).toBeTypeOf("function");
+    const runLayout = layoutQuery!.queryFn as () => Promise<unknown>;
+    await runLayout();
+
     expect(tenantRepository.getStats).toHaveBeenCalledWith("tenant-123");
     expect(tenantRepository.getById).toHaveBeenCalledWith("tenant-123");
+    expect(getTenantOverviewLayout).toHaveBeenCalledTimes(1);
   });
 
-  it("loads the default layout initially when no saved layout exists", () => {
+  it("loads the default layout initially when server returns an empty widget array", () => {
     const { result } = renderHook(() => useTenantOverviewViewModel());
 
     expect(result.current.isEditing).toBe(false);
     expect(result.current.canCustomize).toBe(true);
     expect(result.current.hasUnsavedChanges).toBe(false);
+    expect(result.current.localSettingsRequired).toBe(false);
     expect(result.current.activeLayout.widgets).toHaveLength(
       DEFAULT_TENANT_OVERVIEW_LAYOUT.widgets.length,
     );
   });
 
-  it("enters and exits edit mode properly without persisting drafts", () => {
+  it("enters and exits edit mode properly without persisting drafts", async () => {
     const { result } = renderHook(() => useTenantOverviewViewModel());
+    await act(async () => {});
 
     act(() => {
       result.current.enterEditMode();
@@ -152,7 +233,6 @@ describe("useTenantOverviewViewModel Customization", () => {
     expect(result.current.isEditing).toBe(true);
     expect(result.current.hasUnsavedChanges).toBe(false);
 
-    // Make a draft change
     act(() => {
       result.current.updateDraftLayout({
         ...result.current.activeLayout,
@@ -162,59 +242,321 @@ describe("useTenantOverviewViewModel Customization", () => {
 
     expect(result.current.hasUnsavedChanges).toBe(true);
 
-    // Cancel edit mode
     act(() => {
       result.current.cancelEditMode();
     });
 
     expect(result.current.isEditing).toBe(false);
     expect(result.current.hasUnsavedChanges).toBe(false);
-    // Original layout is preserved
     expect(result.current.activeLayout.widgets).toHaveLength(
       DEFAULT_TENANT_OVERVIEW_LAYOUT.widgets.length,
     );
+    expect(updateTenantOverviewLayout).not.toHaveBeenCalled();
   });
 
-  it("saves the custom layout to backend and client storage on saveLayout", async () => {
+  it("persists XOR widgets-only payload with rowVersion propagation and never touches PREF_DASHBOARD_SETTINGS", async () => {
+    const getItemSpy = vi.mocked(window.localStorage.getItem);
+    const setItemSpy = vi.mocked(window.localStorage.setItem);
+
+    vi.mocked(updateTenantOverviewLayout)
+      .mockResolvedValueOnce({
+        version: 1,
+        widgets: [
+          {
+            id: "custom-quick-actions",
+            widgetId: "quickActions",
+            colSpan: 12,
+            visible: true,
+          },
+        ],
+        overviewLayoutJson: null,
+        rowVersion: "rv-2",
+      })
+      .mockResolvedValueOnce({
+        version: 1,
+        widgets: [
+          {
+            id: "widget-charts",
+            widgetId: "activityCharts",
+            colSpan: 8,
+            visible: true,
+            settings: { chartType: "bar" },
+          },
+        ],
+        overviewLayoutJson: null,
+        rowVersion: "rv-3",
+      });
+
     const { result } = renderHook(() => useTenantOverviewViewModel());
 
     act(() => {
       result.current.enterEditMode();
-    });
-
-    const modifiedLayout = {
-      ...result.current.activeLayout,
-      widgets: [
-        {
-          id: "custom-quick-actions",
-          widgetId: "quickActions" as const,
-          colSpan: 12 as const,
-          visible: true,
-        },
-      ],
-    };
-
-    act(() => {
-      result.current.updateDraftLayout(modifiedLayout);
+      result.current.updateDraftLayout({
+        version: 1,
+        widgets: [
+          {
+            id: "custom-quick-actions",
+            widgetId: "quickActions",
+            colSpan: 12,
+            visible: true,
+          },
+        ],
+      });
     });
 
     await act(async () => {
       await result.current.saveLayout();
     });
 
-    expect(saveTenantDisplayPrefs).toHaveBeenCalledTimes(1);
+    expect(updateTenantOverviewLayout).toHaveBeenCalledTimes(1);
+    const firstPayload = vi.mocked(updateTenantOverviewLayout).mock.calls[0][0];
+    expect(firstPayload).toEqual({
+      version: 1,
+      widgets: [
+        {
+          id: "custom-quick-actions",
+          widgetId: "quickActions",
+          colSpan: 12,
+          visible: true,
+        },
+      ],
+      rowVersion: "rv-1",
+    });
+    expect("overviewLayoutJson" in firstPayload).toBe(false);
     expect(result.current.isEditing).toBe(false);
     expect(result.current.activeLayout.widgets).toHaveLength(1);
     expect(result.current.activeLayout.widgets[0].widgetId).toBe("quickActions");
+    expect(invalidateQueriesMock).toHaveBeenCalledWith({
+      queryKey: ["tenant", "overview-layout", "tenant-123"],
+    });
+
+    // Second save must propagate the updated rowVersion ("rv-2") and sanitize settings
+    act(() => {
+      result.current.enterEditMode();
+      result.current.updateDraftLayout({
+        version: 1,
+        widgets: [
+          {
+            id: "widget-charts",
+            widgetId: "activityCharts",
+            colSpan: 8,
+            visible: true,
+            customTitle: "   ",
+            settings: { chartType: "BAR", itemLimit: 10 },
+          },
+          {
+            id: "widget-activity",
+            widgetId: "recentActivity",
+            colSpan: 4,
+            visible: true,
+            settings: { itemLimit: 5, chartType: "line" },
+          },
+        ],
+      });
+    });
+
+    await act(async () => {
+      await result.current.saveLayout();
+    });
+
+    expect(updateTenantOverviewLayout).toHaveBeenCalledTimes(2);
+    const secondPayload = vi.mocked(updateTenantOverviewLayout).mock.calls[1][0];
+    expect(secondPayload.rowVersion).toBe("rv-2");
+    expect("overviewLayoutJson" in secondPayload).toBe(false);
+    expect(secondPayload.widgets).toEqual([
+      {
+        id: "widget-charts",
+        widgetId: "activityCharts",
+        colSpan: 8,
+        visible: true,
+        settings: { chartType: "bar" },
+      },
+      {
+        id: "widget-activity",
+        widgetId: "recentActivity",
+        colSpan: 4,
+        visible: true,
+      },
+    ]);
+
+    expect(getItemSpy).not.toHaveBeenCalledWith(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS);
+    expect(setItemSpy).not.toHaveBeenCalledWith(
+      STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
+      expect.anything(),
+    );
+    expect(setItemSpy).toHaveBeenCalledWith(
+      "scr_tenant_overview_layout_tenant-123",
+      expect.any(String),
+    );
   });
 
-  it("restores the default layout on restoreDefaultLayout", async () => {
+  it("handles 409 Tenant.LocalSettingsRequired with a non-retryable notice and zero refetch", async () => {
+    const conflictError = Object.assign(new Error("Local settings required"), {
+      status: 409,
+      details: {
+        statusCode: 409,
+        errorCode: "Tenant.LocalSettingsRequired",
+        message: "Initialize local tenant settings first.",
+      },
+    });
+    vi.mocked(updateTenantOverviewLayout).mockRejectedValueOnce(conflictError);
+
+    const { result } = renderHook(() => useTenantOverviewViewModel());
+
+    act(() => {
+      result.current.enterEditMode();
+      result.current.updateDraftLayout({
+        version: 1,
+        widgets: [
+          {
+            id: "widget-hero",
+            widgetId: "heroBanner",
+            colSpan: 12,
+            visible: true,
+          },
+        ],
+      });
+    });
+
+    await act(async () => {
+      await result.current.saveLayout();
+    });
+
+    expect(updateTenantOverviewLayout).toHaveBeenCalledTimes(1);
+    expect(overviewLayoutRefetch).not.toHaveBeenCalled();
+    expect(result.current.localSettingsRequired).toBe(true);
+    expect(result.current.isEditing).toBe(true);
+    expect(toastErrorMock).toHaveBeenCalledWith({
+      title: "tenantCommandCenter.customization.localSettingsRequiredTitle",
+      description: "tenantCommandCenter.customization.localSettingsRequiredDesc",
+    });
+
+    act(() => {
+      result.current.cancelEditMode();
+    });
+    expect(result.current.localSettingsRequired).toBe(false);
+  });
+
+  it("refetches server layout and updates rowVersion on 409 ENTITY_CONCURRENCY_CONFLICT while keeping draft open", async () => {
+    const conflictError = Object.assign(new Error("Concurrency conflict"), {
+      status: 409,
+      details: {
+        statusCode: 409,
+        errorCode: "ENTITY_CONCURRENCY_CONFLICT",
+        message: "Overview layout settings were modified by another operation.",
+      },
+    });
+    const refreshedSnapshot: TenantOverviewLayoutDto = {
+      version: 1,
+      widgets: [
+        {
+          id: "server-hero",
+          widgetId: "heroBanner",
+          colSpan: 12,
+          visible: true,
+        },
+      ],
+      overviewLayoutJson: null,
+      rowVersion: "rv-server-2",
+    };
+    overviewLayoutRefetch.mockResolvedValueOnce({ data: refreshedSnapshot });
+    vi.mocked(updateTenantOverviewLayout)
+      .mockRejectedValueOnce(conflictError)
+      .mockResolvedValueOnce({
+        version: 1,
+        widgets: [
+          {
+            id: "draft-actions",
+            widgetId: "quickActions",
+            colSpan: 6,
+            visible: true,
+          },
+        ],
+        overviewLayoutJson: null,
+        rowVersion: "rv-server-3",
+      });
+
+    const { result } = renderHook(() => useTenantOverviewViewModel());
+
+    act(() => {
+      result.current.enterEditMode();
+      result.current.updateDraftLayout({
+        version: 1,
+        widgets: [
+          {
+            id: "draft-actions",
+            widgetId: "quickActions",
+            colSpan: 6,
+            visible: true,
+          },
+        ],
+      });
+    });
+
+    await act(async () => {
+      await result.current.saveLayout();
+    });
+
+    expect(overviewLayoutRefetch).toHaveBeenCalledTimes(1);
+    expect(result.current.isEditing).toBe(true);
+    expect(result.current.localSettingsRequired).toBe(false);
+    expect(result.current.activeLayout.widgets[0].widgetId).toBe("quickActions");
+    expect(toastErrorMock).toHaveBeenCalledWith({
+      title: "tenantCommandCenter.customization.concurrencyConflictTitle",
+      description: "tenantCommandCenter.customization.concurrencyConflictDesc",
+    });
+
+    // Retrying after reviewing sends the refreshed server rowVersion
+    await act(async () => {
+      await result.current.saveLayout();
+    });
+
+    expect(vi.mocked(updateTenantOverviewLayout).mock.calls[1][0].rowVersion).toBe("rv-server-2");
+    expect(result.current.isEditing).toBe(false);
+  });
+
+  it("blocks saveLayout and restoreDefaultLayout when isImpersonating is true", async () => {
+    vi.mocked(useAdminContext).mockReturnValue({
+      activeTenantId: "tenant-123",
+      activeTenantName: "Acme Sports",
+      isImpersonating: true,
+    } as any);
+
+    const { result } = renderHook(() => useTenantOverviewViewModel());
+    expect(result.current.canCustomize).toBe(false);
+
+    await act(async () => {
+      await result.current.saveLayout();
+      await result.current.restoreDefaultLayout();
+    });
+
+    expect(updateTenantOverviewLayout).not.toHaveBeenCalled();
+  });
+
+  it("restores the default layout via PUT with XOR payload and clears tenant-scoped cache", async () => {
+    const removeItemSpy = vi.mocked(window.localStorage.removeItem);
+    localStorage.setItem(
+      "scr_tenant_overview_layout_tenant-123",
+      JSON.stringify({
+        version: 1,
+        widgets: [{ id: "w1", widgetId: "heroBanner", colSpan: 12, visible: true }],
+      }),
+    );
+
     const { result } = renderHook(() => useTenantOverviewViewModel());
 
     await act(async () => {
       await result.current.restoreDefaultLayout();
     });
 
+    expect(updateTenantOverviewLayout).toHaveBeenCalledTimes(1);
+    const payload = vi.mocked(updateTenantOverviewLayout).mock.calls[0][0];
+    expect(payload.version).toBe(1);
+    expect(payload.rowVersion).toBe("rv-1");
+    expect(payload.widgets).toHaveLength(DEFAULT_TENANT_OVERVIEW_LAYOUT.widgets.length);
+    expect("overviewLayoutJson" in payload).toBe(false);
+    expect(removeItemSpy).toHaveBeenCalledWith("scr_tenant_overview_layout_tenant-123");
+    expect(localStorage.getItem("scr_tenant_overview_layout_tenant-123")).toBeNull();
     expect(result.current.activeLayout.widgets).toHaveLength(
       DEFAULT_TENANT_OVERVIEW_LAYOUT.widgets.length,
     );

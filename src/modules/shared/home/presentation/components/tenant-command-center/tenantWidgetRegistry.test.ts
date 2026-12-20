@@ -6,6 +6,7 @@ import {
   clampColSpan,
   COL_SPAN_CLASSES,
   getEstimatedRowSpan,
+  sanitizeOverviewWidgetsForApi,
 } from "./tenantWidgetRegistry";
 import type { TenantWidgetId } from "./tenantCustomizationTypes";
 
@@ -109,5 +110,100 @@ describe("Tenant Widget Registry & Customization Domain", () => {
       const span = getEstimatedRowSpan(widget.id, widget.defaultColSpan);
       expect(span).toBeGreaterThanOrEqual(4);
     }
+  });
+
+  it("removes legacy supportsItemLimit capability from all widget definitions", () => {
+    for (const widget of TENANT_WIDGET_REGISTRY) {
+      expect("supportsItemLimit" in widget).toBe(false);
+    }
+  });
+
+  it("sanitizes widgets to enforce activityCharts-only chartType settings and backend bounds", () => {
+    const sanitized = sanitizeOverviewWidgetsForApi([
+      {
+        id: "bad id with spaces!",
+        widgetId: "heroBanner",
+        colSpan: 3, // below minColSpan 4 -> clamped to 4
+        visible: true,
+        customTitle: `  ${"A".repeat(120)}  `,
+        settings: { itemLimit: 5, chartType: "bar" },
+      },
+      {
+        id: "duplicate-hero",
+        widgetId: "heroBanner",
+        colSpan: 12,
+        visible: true,
+      },
+      {
+        id: "unknown-widget",
+        widgetId: "legacyInjectedWidget",
+        colSpan: 6,
+        visible: true,
+      },
+      {
+        id: "charts-1",
+        widgetId: "activityCharts",
+        colSpan: 8,
+        visible: true,
+        customTitle: "   ",
+        settings: { chartType: " Line ", itemLimit: 8, theme: "dark" },
+      },
+      {
+        id: "activity-1",
+        widgetId: "recentActivity",
+        colSpan: 4,
+        visible: false,
+        settings: { itemLimit: 10 },
+      },
+    ]);
+
+    expect(sanitized).toHaveLength(3);
+    expect(sanitized[0]).toEqual({
+      id: "widget-heroBanner",
+      widgetId: "heroBanner",
+      colSpan: 4,
+      visible: true,
+      customTitle: "A".repeat(100),
+    });
+    expect("settings" in sanitized[0]).toBe(false);
+
+    expect(sanitized[1]).toEqual({
+      id: "charts-1",
+      widgetId: "activityCharts",
+      colSpan: 8,
+      visible: true,
+      settings: { chartType: "line" },
+    });
+    expect("customTitle" in sanitized[1]).toBe(false);
+
+    expect(sanitized[2]).toEqual({
+      id: "activity-1",
+      widgetId: "recentActivity",
+      colSpan: 4,
+      visible: false,
+    });
+    expect("settings" in sanitized[2]).toBe(false);
+  });
+
+  it("drops invalid chartType values on activityCharts", () => {
+    const sanitized = sanitizeOverviewWidgetsForApi([
+      {
+        id: "charts-invalid",
+        widgetId: "activityCharts",
+        colSpan: 8,
+        visible: true,
+        settings: { chartType: "pie" },
+      },
+    ]);
+
+    expect(sanitized).toEqual([
+      {
+        id: "charts-invalid",
+        widgetId: "activityCharts",
+        colSpan: 8,
+        visible: true,
+      },
+    ]);
+    expect("settings" in sanitized[0]).toBe(false);
   });
 });
