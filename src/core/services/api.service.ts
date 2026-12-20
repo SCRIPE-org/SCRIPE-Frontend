@@ -98,39 +98,20 @@ function setCsrfToken(token: string | null): void {
   if (token) _csrfToken = token;
 }
 
-// P1.5: Cache language in module-level variable — avoids localStorage.getItem() on every request
-//
-// Reads STORAGE_KEYS.LANGUAGE ("scr_lang" — see i18n-provider.tsx, the only writer of this
-// key). This used to read a bare "language" key that nothing in the app ever wrote, so
-// cachedLanguage was permanently stuck on its "en" default and every request's
-// Accept-Language header silently ignored the user's actual selected UI language — an
-// Arabic-speaking user's server-localized error messages (e.g. via ILocalizer) would
-// always come back in English regardless of their language preference.
-// Sandboxed Studio documents have an opaque origin. Even reading the
-// localStorage property throws before the isolated preview can mount.
-function languageStorage(): Storage | undefined {
+// The i18n provider updates <html lang> synchronously, including in storage-restricted previews.
+// Storage events only reach other tabs and can disagree with this tab's selected language.
+function requestLanguage(): "en" | "ar" {
+  const lang = typeof document === "undefined" ? undefined : document.documentElement.lang;
+  if (lang === "ar" || lang === "en") return lang;
   try {
-    return typeof window !== "undefined" ? window.localStorage : undefined;
+    return typeof window !== "undefined" &&
+      window.localStorage.getItem(STORAGE_KEYS.LANGUAGE) === "ar"
+      ? "ar"
+      : "en";
   } catch {
-    return undefined;
+    return "en";
   }
 }
-const browserStorage = languageStorage();
-let cachedLanguage =
-  browserStorage?.getItem(STORAGE_KEYS.LANGUAGE) ||
-  (typeof document !== "undefined" && document.documentElement.lang === "ar" ? "ar" : "en");
-if (browserStorage) {
-  window.addEventListener("storage", (e) => {
-    if (e.key === STORAGE_KEYS.LANGUAGE && e.newValue) cachedLanguage = e.newValue;
-  });
-  // Also intercept direct writes from same tab
-  const originalSetItem = browserStorage.setItem;
-  browserStorage.setItem = function (key: string, value: string) {
-    originalSetItem.call(this, key, value);
-    if (key === STORAGE_KEYS.LANGUAGE) cachedLanguage = value;
-  };
-}
-
 /**
  * Builds runtime security and context headers shared by Axios interceptors
  * and keepalive fetch calls (e.g., beforeunload admin-settings flush).
@@ -141,7 +122,7 @@ export function buildRequestSecurityHeaders(options?: {
   url?: string;
 }): Record<string, string> {
   const headers: Record<string, string> = {
-    "Accept-Language": cachedLanguage,
+    "Accept-Language": requestLanguage(),
   };
 
   if (options?.tenantContextId) {
@@ -737,8 +718,8 @@ export class ApiService implements IApiService {
           config.url = config.url.replace(/^\/api/, "");
         }
       }
-      // P1.5: Use cached language instead of reading localStorage per request
-      config.headers["Accept-Language"] = cachedLanguage;
+      // Keep public requests in sync with the current document.
+      config.headers["Accept-Language"] = requestLanguage();
 
       appLogger.api(`${config.method?.toUpperCase()} ${config.url} (public)`);
       return config;

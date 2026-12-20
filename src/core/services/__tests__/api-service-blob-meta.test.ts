@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { AxiosAdapter, InternalAxiosRequestConfig } from "axios";
-import { ApiService } from "../api.service";
+import { ApiService, buildRequestSecurityHeaders } from "../api.service";
 import { DownloadInterceptedError } from "@core/errors/download-intercepted";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 
@@ -144,4 +144,17 @@ describe("ApiService getBlobWithMeta & postBlobWithMeta", () => {
       service.getBlobWithMeta("/v1/compliance/reports/1/download"),
     ).rejects.toBeInstanceOf(DownloadInterceptedError);
   });
+});
+
+it("tracks same-tab document language changes without requiring storage events", () => {
+  const html = document.documentElement;
+  const original = html.lang;
+  try {
+    for (const lang of ["en", "ar", "en"]) {
+      html.lang = lang;
+      expect(buildRequestSecurityHeaders()["Accept-Language"]).toBe(lang);
+    }
+  } finally {
+    html.lang = original;
+  }
 });
