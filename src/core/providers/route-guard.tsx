@@ -661,6 +661,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
     const handlePrincipalDivergence = (incomingScope?: AuthBroadcastScope) => {
       const { diverged, persistedKey } = detectPrincipalDivergence({
         storeUser: useAppStore.getState().user,
+        storePrincipalType: useAppStore.getState().principalType,
         incoming: incomingScope,
       });
       if (!diverged) {
@@ -1072,7 +1073,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
               }
               if (!getActivePrincipalKey()) {
                 syncActivePrincipalKey({
-                  principalType: "admin",
+                  principalType: useAppStore.getState().principalType,
                   tenantId: user.tenantId ?? null,
                   principalId: String(user.id),
                 });
@@ -1323,7 +1324,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
             appLogger.debug("[RouteGuard] Session restored");
             if (!getActivePrincipalKey()) {
               syncActivePrincipalKey({
-                principalType: "admin",
+                principalType: useAppStore.getState().principalType,
                 tenantId: user.tenantId ?? null,
                 principalId: String(user.id),
               });
@@ -1576,12 +1577,15 @@ export function RouteGuard({ children }: RouteGuardProps) {
 
     // Fence BEFORE dispatching upstream /logout if a sibling tab currently holds a live session cookie.
     const { diverged: preSignOutDiverged, persistedKey: preSignOutPersistedKey } =
-      detectPrincipalDivergence({ storeUser: appState.user });
+      detectPrincipalDivergence({
+        storeUser: appState.user,
+        storePrincipalType: appState.principalType,
+      });
     const tabOwnerKey =
       getActivePrincipalKey() ??
       (appState.user?.id
         ? formatActivePrincipalKey({
-            principalType: "admin",
+            principalType: useAppStore.getState().principalType,
             tenantId: appState.user.tenantId ?? null,
             principalId: String(appState.user.id),
           })
@@ -1642,7 +1646,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
       tenantId: appState.user?.tenantId ?? null,
       tenantCode: appState.tenantCode ?? null,
       principalId: appState.user?.id ? String(appState.user.id) : null,
-      principalType: "admin",
+      principalType: useAppStore.getState().principalType,
       sessionInstanceId: capturedSessionInstanceId,
       logoutScope: "app",
     };

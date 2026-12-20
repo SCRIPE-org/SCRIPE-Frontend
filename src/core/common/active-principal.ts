@@ -3,7 +3,7 @@
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 
 export interface PrincipalIdentityDescriptor {
-  principalType?: "admin" | "user" | string | null;
+  principalType?: "admin" | "customer_account" | string | null;
   tenantId?: string | null;
   principalId?: string | null;
 }
@@ -16,7 +16,8 @@ const ACTIVE_PRINCIPAL_STORAGE_KEY = "scr_active_principal_key";
 export function formatActivePrincipalKey(descriptor: PrincipalIdentityDescriptor): string | null {
   const principalId = descriptor.principalId?.trim();
   if (!principalId) return null;
-  const principalType = descriptor.principalType === "user" ? "user" : "admin";
+  const principalType = descriptor.principalType ?? "admin";
+  if (principalType !== "admin" && principalType !== "customer_account") return null;
   const tenantSegment = descriptor.tenantId?.trim() || "platform";
   return `${principalType}:${tenantSegment}:${principalId}`;
 }
@@ -28,7 +29,8 @@ export function formatActivePrincipalKey(descriptor: PrincipalIdentityDescriptor
 export function getActivePrincipalKey(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    return window.sessionStorage.getItem(ACTIVE_PRINCIPAL_STORAGE_KEY);
+    const key = window.sessionStorage.getItem(ACTIVE_PRINCIPAL_STORAGE_KEY);
+    return key?.startsWith("user:") ? null : key;
   } catch {
     return null;
   }
@@ -78,12 +80,16 @@ export function readPersistedAppPrincipalKey(): string | null {
     const raw = window.localStorage.getItem(STORAGE_KEYS.APP_STORE);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as {
-      state?: { isAuthenticated?: boolean; user?: { id?: unknown; tenantId?: unknown } | null };
+      state?: {
+        principalType?: string;
+        isAuthenticated?: boolean;
+        user?: { id?: unknown; tenantId?: unknown } | null;
+      };
     };
     const st = parsed?.state;
     if (!st?.isAuthenticated || !st.user?.id) return null;
     return formatActivePrincipalKey({
-      principalType: "admin",
+      principalType: st.principalType,
       tenantId: typeof st.user.tenantId === "string" ? st.user.tenantId : null,
       principalId: String(st.user.id),
     });
@@ -112,6 +118,7 @@ function isPersistedAppStoreClearedOrLoggedOut(): boolean {
  * behind this tab's back (`tabKey !== incoming/persisted/storeKey`).
  */
 export function detectPrincipalDivergence(params: {
+  storePrincipalType?: string | null;
   storeUser?: { id?: unknown; tenantId?: unknown } | null;
   incoming?: PrincipalIdentityDescriptor | null;
 }): { diverged: boolean; persistedKey: string | null } {
@@ -126,7 +133,7 @@ export function detectPrincipalDivergence(params: {
   const persistedKey = readPersistedAppPrincipalKey();
   const storeKey = params.storeUser?.id
     ? formatActivePrincipalKey({
-        principalType: "admin",
+        principalType: params.storePrincipalType,
         tenantId: typeof params.storeUser.tenantId === "string" ? params.storeUser.tenantId : null,
         principalId: String(params.storeUser.id),
       })

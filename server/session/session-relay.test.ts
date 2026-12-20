@@ -97,7 +97,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("signs S2S /establish request with HMAC-SHA256, sets __Host-scripe_refresh_token for admin/user, and strips refreshToken JSON", async () => {
+  it("signs S2S /establish request with HMAC-SHA256, sets __Host-scripe_refresh_token for admin/customer account, and strips refreshToken JSON", async () => {
     vi.stubEnv("NODE_ENV", "production");
     let capturedUrl = "";
     let capturedHeaders: Record<string, string> = {};
@@ -178,7 +178,44 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
     expect(setCookieHeader).not.toMatch(/Domain=/i);
   });
 
-  it("dispatches /refresh for user and admin principals accurately, rotates cookie, and clears on 401", async () => {
+  it.each([
+    ["user", "admin", 401],
+    ["customer_account", "admin", 502],
+    ["admin", "customer_account", 502],
+    ["customer_account", "", 502],
+  ] as const)(
+    "rejects obsolete or inconsistent refresh identity %s → %s",
+    async (cookieType, nextType, expected) => {
+      vi.stubEnv("NODE_ENV", "production");
+      const upstream = vi.fn(
+        async () =>
+          new Response(JSON.stringify({ accessToken: "rejected", admin: true }), {
+            headers: {
+              "x-scripe-relay-refresh-token": "rotated",
+              ...(nextType ? { "x-scripe-relay-principal-type": nextType } : {}),
+            },
+          }),
+      );
+      vi.stubGlobal("fetch", upstream);
+      const response = await refreshSession(
+        new Request("https://portal.club.com/api/auth/session/refresh", {
+          method: "POST",
+          headers: {
+            "x-forwarded-host": "portal.club.com",
+            "x-forwarded-proto": "https",
+            origin: "https://portal.club.com",
+            cookie: RELAY_COOKIE_PROD + "=" + cookieType + "|test-token",
+          },
+        }),
+      );
+      expect(response.status).toBe(expected);
+      expect(upstream).toHaveBeenCalledTimes(expected === 401 ? 0 : 1);
+      expect(responseCookie(response, RELAY_COOKIE_PROD)?.maxAge).toBe(0);
+      expect(await response.text()).not.toContain("rejected");
+    },
+  );
+
+  it("dispatches /refresh for customer account and admin principals accurately, rotates cookie, and clears on 401", async () => {
     vi.stubEnv("NODE_ENV", "production");
     const calls: Array<{ url: string; body: string }> = [];
     vi.stubGlobal(
@@ -190,7 +227,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
             status: 200,
             headers: {
               "x-scripe-relay-refresh-token": "rotated-user-refresh",
-              "x-scripe-relay-principal-type": "user",
+              "x-scripe-relay-principal-type": "customer_account",
             },
           });
         }
@@ -204,14 +241,16 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
         "x-forwarded-host": "portal.club.com",
         "x-forwarded-proto": "https",
         origin: "https://portal.club.com",
-        cookie: `${RELAY_COOKIE_PROD}=user|initial-user-refresh`,
+        cookie: `${RELAY_COOKIE_PROD}=customer_account|initial-user-refresh`,
       },
     });
     const userRes = await refreshSession(userReq);
     expect(userRes.status).toBe(200);
-    expect(calls[0].url).toBe("https://api.scripe.org/api/v1/auth/user/refresh");
+    expect(calls[0].url).toBe("https://api.scripe.org/api/v1/auth/customer-account/refresh");
     expect(JSON.parse(calls[0].body)).toEqual({ refreshToken: "initial-user-refresh" });
-    expect(responseCookie(userRes, RELAY_COOKIE_PROD)?.value).toBe("user|rotated-user-refresh");
+    expect(responseCookie(userRes, RELAY_COOKIE_PROD)?.value).toBe(
+      "customer_account|rotated-user-refresh",
+    );
 
     // 401 expires __Host-scripe_refresh_token
     const expiredReq = new Request("https://portal.club.com/api/auth/session/refresh", {
@@ -528,10 +567,13 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
         if (String(url).includes("/qr-login/session/")) {
           return new Response(JSON.stringify({ status: "pending" }), { status: 200 });
         }
-        if (String(url).includes("/user/2fa/verify")) {
+        if (String(url).includes("/customer-account/2fa/verify")) {
           return new Response(JSON.stringify({ accessToken: "user-jwt-1" }), {
             status: 200,
-            headers: { "x-scripe-relay-refresh-token": "user-rtok-1" },
+            headers: {
+              "x-scripe-relay-refresh-token": "user-rtok-1",
+              "x-scripe-relay-principal-type": "customer_account",
+            },
           });
         }
         if (String(url).includes("/sessions/revoke-all")) {
@@ -539,7 +581,10 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
         }
         return new Response(JSON.stringify({ accessToken: "rotated-jwt-1" }), {
           status: 200,
-          headers: { "x-scripe-relay-refresh-token": "rotated-rtok-1" },
+          headers: {
+            "x-scripe-relay-refresh-token": "rotated-rtok-1",
+            "x-scripe-relay-principal-type": "admin",
+          },
         });
       }),
     );
@@ -566,16 +611,18 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       .digest("hex");
     expect(requests[0].headers["X-Scripe-Session-Relay-Sig"]).toBe(expectedQrSig);
 
-    // 2. user-2fa resolves deterministic "user" principal even without X-Scripe-Relay-Principal-Type header
+    // 2. customer-account-2fa requires explicit customer account identity
     const user2faRes = await establishSession(
       buildJsonPostRequest(
         "https://portal.club.com/api/auth/session/establish",
-        { mode: "user-2fa", twoFactorPendingToken: "tfa-tok", code: "123456" },
+        { mode: "customer-account-2fa", twoFactorPendingToken: "tfa-tok", code: "123456" },
         { host: "portal.club.com", origin: "https://portal.club.com" },
       ),
     );
     expect(user2faRes.status).toBe(200);
-    expect(responseCookie(user2faRes, RELAY_COOKIE_PROD)?.value).toBe("user|user-rtok-1");
+    expect(responseCookie(user2faRes, RELAY_COOKIE_PROD)?.value).toBe(
+      "customer_account|user-rtok-1",
+    );
 
     // 3. change-password injects __Host-scripe_refresh_token (overriding client refreshToken) and forwards Authorization + X-Sudo-Token
     const chgRes = await establishSession(

@@ -14,7 +14,7 @@ export type SessionEstablishMode =
   | "sso-handoff"
   | "admin-login"
   | "admin-2fa"
-  | "user-2fa"
+  | "customer-account-2fa"
   | "magic-link-verify"
   | "phone-otp-verify"
   | "passkey-verify"
@@ -46,10 +46,10 @@ const STATIC_MODES: Partial<Record<SessionEstablishMode, StaticModeConfig>> = {
     method: "POST",
     defaultPrincipalType: "admin",
   },
-  "user-2fa": {
-    canonicalPath: "/api/v1/auth/user/2fa/verify",
+  "customer-account-2fa": {
+    canonicalPath: "/api/v1/auth/customer-account/2fa/verify",
     method: "POST",
-    defaultPrincipalType: "user",
+    defaultPrincipalType: "customer_account",
   },
   "magic-link-verify": {
     canonicalPath: "/api/v1/auth/magic-link/verify",
@@ -209,7 +209,7 @@ export function resolveSessionEstablishPlan(
       return { ok: false, response: noStoreJson({ error: "invalid_target_identifier" }, 400) };
     }
     const parsedCookie = readRelayCookie(request, ctx.isSecureTransport);
-    if (!parsedCookie) {
+    if (!parsedCookie || parsedCookie.principalType !== "admin") {
       const unauthorized = noStoreJson({ error: "missing_refresh_session" }, 401);
       clearRelayCookies(unauthorized, ctx.isSecureTransport);
       return { ok: false, response: unauthorized };
@@ -260,12 +260,12 @@ export function resolveSessionEstablishPlan(
 
   const cleanBody = stripEnvelopeKeys(
     payload,
-    mode === "admin-2fa" || mode === "user-2fa" ? ["principalType"] : [],
+    mode === "admin-2fa" || mode === "customer-account-2fa" ? ["principalType"] : [],
   );
 
   if (staticSpec.requiresRefreshInjection) {
     const parsedCookie = readRelayCookie(request, ctx.isSecureTransport);
-    if (!parsedCookie) {
+    if (!parsedCookie || parsedCookie.principalType !== "admin") {
       const unauthorized = noStoreJson({ error: "missing_refresh_session" }, 401);
       clearRelayCookies(unauthorized, ctx.isSecureTransport);
       return { ok: false, response: unauthorized };

@@ -213,7 +213,7 @@ export function useCoreLogout() {
           tenantId: appState.user?.tenantId ?? null,
           tenantCode: appState.tenantCode ?? null,
           principalId: appState.user?.id ? String(appState.user.id) : null,
-          principalType: "admin",
+          principalType: appState.principalType,
           logoutScope: scope,
         });
         throw new Error(AUTH_REPOSITORY_UNAVAILABLE_ERROR);

@@ -26,6 +26,7 @@ interface AppState {
 
   // Auth State
   user: CoreAuthUser | null;
+  principalType: "admin" | "customer_account" | null;
   isAuthenticated: boolean;
   isAuthTransitioning: boolean;
   permissions: PermissionCode[];
@@ -37,6 +38,7 @@ interface AppState {
     permissions: PermissionCode[],
     roles: AdminRole[],
     isFreshLogin?: boolean,
+    principalType?: "admin" | "customer_account",
   ) => void;
   beginSessionTransition: () => void;
   logout: () => void;
@@ -74,7 +76,7 @@ interface AppState {
 
 export const useAppStore = create<AppState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       sidebarOpen: true,
       toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
       setSidebarOpen: (open) => set({ sidebarOpen: open }),
@@ -84,6 +86,7 @@ export const useAppStore = create<AppState>()(
 
       // Auth State
       user: null,
+      principalType: null,
       isAuthenticated: false,
       isAuthTransitioning: false,
       permissions: [],
@@ -91,7 +94,13 @@ export const useAppStore = create<AppState>()(
       restrictedFields: {},
       setUser: (user) => set({ user, isAuthenticated: !!user, isAuthTransitioning: false }),
       // ... existing code in setAuth ...
-      setAuth: (user, permissions, roles, isFreshLogin = false) => {
+      setAuth: (
+        user,
+        permissions,
+        roles,
+        isFreshLogin = false,
+        principalType = isFreshLogin ? "admin" : (get().principalType ?? "admin"),
+      ) => {
         writeAuthStateHintCookie(true);
         // Mark this as a fresh login session — DashboardLayout uses this to
         // show the welcome loader instead of a plain shimmer. sessionStorage
@@ -104,7 +113,7 @@ export const useAppStore = create<AppState>()(
           }
           if (user?.id) {
             syncActivePrincipalKey({
-              principalType: "admin",
+              principalType,
               tenantId: user.tenantId ?? null,
               principalId: String(user.id),
             });
@@ -125,6 +134,7 @@ export const useAppStore = create<AppState>()(
 
           return {
             user,
+            principalType,
             isAuthenticated: true,
             isAuthTransitioning: false,
             permissions: resolvedPermissions,
@@ -141,6 +151,7 @@ export const useAppStore = create<AppState>()(
         runSessionCleanupCallbacks();
         set({
           user: null,
+          principalType: null,
           isAuthenticated: true,
           isAuthTransitioning: true,
           permissions: [],
@@ -164,6 +175,7 @@ export const useAppStore = create<AppState>()(
         usePatOneTimeSecretStore.getState().clearPendingReceipt();
         set({
           user: null,
+          principalType: null,
           isAuthenticated: false,
           isAuthTransitioning: false,
           permissions: [],
@@ -216,6 +228,7 @@ export const useAppStore = create<AppState>()(
         sidebarOpen: state.sidebarOpen,
         density: state.density,
         user: state.user,
+        principalType: state.principalType,
         isAuthenticated: state.isAuthenticated,
         permissions: state.permissions,
         roles: state.roles,
@@ -229,6 +242,17 @@ export const useAppStore = create<AppState>()(
       }),
       merge: (persistedState, currentState) => {
         const persisted = { ...((persistedState as Partial<AppState> | null) ?? {}) };
+        if (
+          persisted.isAuthenticated &&
+          persisted.principalType !== "admin" &&
+          persisted.principalType !== "customer_account"
+        ) {
+          return {
+            ...currentState,
+            sidebarOpen: persisted.sidebarOpen ?? currentState.sidebarOpen,
+            density: persisted.density ?? currentState.density,
+          };
+        }
         delete persisted.defaultRedirectPath;
         delete persisted.isAuthTransitioning;
         return {
