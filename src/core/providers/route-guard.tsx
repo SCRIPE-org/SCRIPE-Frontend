@@ -1770,14 +1770,17 @@ export function RouteGuard({ children }: RouteGuardProps) {
         <DashboardLayout>
           <CapabilityUnavailableGate
             status="retired"
-            routePattern={effectiveOutcome.routePattern}
+            routePattern={
+              effectiveOutcome.status === "retired" ? effectiveOutcome.routePattern : null
+            }
           />
         </DashboardLayout>
       ) : (
         <CapabilityUnavailableGate
           status="retired"
-          routePattern={effectiveOutcome.routePattern}
+          routePattern={null}
           standalone
+          primaryAction="login"
         />
       );
 

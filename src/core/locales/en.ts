@@ -3532,6 +3532,7 @@ export const en = {
   contextGates: {
     common: {
       returnToHub: "Go to Workspace Hub",
+      returnToSignIn: "Go to Sign In",
       goBack: "Go Back",
       signOut: "Sign Out",
       retry: "Try Again",

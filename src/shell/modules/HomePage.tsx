@@ -6,7 +6,12 @@ import { useNavigation } from "@core/providers/navigation-provider";
 import { usePermissions } from "@core/hooks/use-permissions";
 import { useAdminContext } from "@core/hooks/useAdminContext";
 import { extractEligibleDeepLink, getSafeRedirectPath } from "@core/common/redirect-safety";
-import { matchAppRoute, normalizeRoutePath } from "@core/config/app-route-manifest";
+import {
+  getRouteAvailability,
+  isRouteUnavailableInEnv,
+  matchAppRoute,
+  normalizeRoutePath,
+} from "@core/config/app-route-manifest";
 import { NavigationErrorRecovery } from "@core/components/tenant-context";
 import { ModulesLoadingSkeleton } from "@core/ui/layout/modules-loading-skeleton";
 
@@ -73,11 +78,23 @@ function HomePageResolver() {
       }
     }
 
-    // Tiers 2–5: Backend-resolved landing destination (or safe /hub fallback)
+    // Tiers 2–5: Backend-resolved landing destination (fail back to /hub if retired/deferred/preview)
     const rawLanding = landingResolution?.route;
     const safeLanding = rawLanding ? getSafeRedirectPath(rawLanding, "/hub") : "/hub";
+    const landingEntry =
+      safeLanding && safeLanding.startsWith("/")
+        ? matchAppRoute(normalizeRoutePath(safeLanding))
+        : null;
+    const landingAvailability = landingEntry ? getRouteAvailability(landingEntry) : "published";
+    const isLandingUnavailable =
+      Boolean(landingEntry) &&
+      (isRouteUnavailableInEnv(landingEntry) ||
+        landingAvailability === "deferred" ||
+        landingAvailability === "preview");
     const finalTarget =
-      !safeLanding || safeLanding === "/" || !safeLanding.startsWith("/") ? "/hub" : safeLanding;
+      !safeLanding || safeLanding === "/" || !safeLanding.startsWith("/") || isLandingUnavailable
+        ? "/hub"
+        : safeLanding;
 
     hasRedirectedRef.current = true;
     lastRedirectKeyRef.current = resolveKey;

@@ -217,16 +217,19 @@ vi.mock("@core/components/tenant-context", () => ({
     status,
     routePattern,
     standalone,
+    primaryAction,
   }: {
     status: string;
     routePattern?: string | null;
     standalone?: boolean;
+    primaryAction?: "hub" | "login";
   }) => (
     <div
       data-testid="capability-unavailable-gate"
       data-availability={status}
       data-route={routePattern ?? ""}
       data-standalone={standalone ? "true" : "false"}
+      data-primary-action={primaryAction ?? "hub"}
     />
   ),
   NavigationErrorRecovery: ({ error, onRetry }: { error?: string | null; onRetry: () => void }) => (
@@ -387,7 +390,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     );
   });
 
-  it("fails closed inline for retired /dashboard-preview and prod-blocked /sileo-playground without redirecting", async () => {
+  it("gates active /dashboard-preview behind authentication and blocks prod /sileo-playground inline without leaking routePattern", async () => {
     mockUseAppStore.getState().isAuthenticated = false;
     mockHasToken.mockReturnValue(false);
     currentPathname = "/dashboard-preview";
@@ -398,12 +401,9 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
       </RouteGuard>,
     );
     expect(screen.queryByTestId("preview-content")).not.toBeInTheDocument();
-    expect(screen.getByTestId("capability-unavailable-gate")).toHaveAttribute(
-      "data-availability",
-      "retired",
+    expect(mockRouterPush).toHaveBeenCalledWith(
+      `/login?redirect=${encodeURIComponent("/dashboard-preview")}`,
     );
-    expect(mockRouterPush).not.toHaveBeenCalled();
-    expect(mockRouterReplace).not.toHaveBeenCalled();
     unmount();
 
     vi.clearAllMocks();
@@ -412,18 +412,31 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     vi.stubEnv("NODE_ENV", "production");
     currentPathname = "/sileo-playground";
 
-    render(
+    const { unmount: unmountAuthDev } = render(
       <RouteGuard>
         <div data-testid="sileo-content">Playground</div>
       </RouteGuard>,
     );
     expect(screen.queryByTestId("sileo-content")).not.toBeInTheDocument();
-    expect(await screen.findByTestId("capability-unavailable-gate")).toHaveAttribute(
-      "data-availability",
-      "retired",
-    );
+    const authGate = await screen.findByTestId("capability-unavailable-gate");
+    expect(authGate).toHaveAttribute("data-availability", "retired");
+    expect(authGate).toHaveAttribute("data-route", "");
     expect(mockRouterReplace).not.toHaveBeenCalled();
     expect(mockRouterPush).not.toHaveBeenCalled();
+    unmountAuthDev();
+
+    vi.clearAllMocks();
+    mockUseAppStore.getState().isAuthenticated = false;
+    mockHasToken.mockReturnValue(false);
+    render(
+      <RouteGuard>
+        <div data-testid="sileo-content">Playground</div>
+      </RouteGuard>,
+    );
+    const unauthGate = screen.getByTestId("capability-unavailable-gate");
+    expect(unauthGate).toHaveAttribute("data-standalone", "true");
+    expect(unauthGate).toHaveAttribute("data-route", "");
+    expect(unauthGate).toHaveAttribute("data-primary-action", "login");
   });
 
   it("eliminates old SYSTEM_PAGES /crm and /settings prefix bypasses and enforces fail-closed PBAC", () => {

@@ -3506,6 +3506,7 @@ export const ar = {
   contextGates: {
     common: {
       returnToHub: "الانتقال إلى مركز مساحات العمل",
+      returnToSignIn: "الانتقال إلى تسجيل الدخول",
       goBack: "رجوع",
       signOut: "تسجيل الخروج",
       retry: "إعادة المحاولة",

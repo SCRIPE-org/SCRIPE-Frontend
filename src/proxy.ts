@@ -15,12 +15,12 @@ export function proxy(request: Request, isDev = process.env.NODE_ENV !== "produc
   const nonce = generateCspNonce();
   const entry = matchAppRoute(pathname);
   const envName = isDev ? "development" : "production";
-  const isUnavailableInEnv = isRouteUnavailableInEnv(entry, envName);
+  const isMatchedUnavailable = Boolean(entry) && isRouteUnavailableInEnv(entry, envName);
   const response = new Response(null, pageDecision());
 
   function pageDecision(): ResponseInit {
-    if (isUnavailableInEnv) return { status: 404 };
-    if (entry?.binding === "public") return {};
+    if (!entry || isMatchedUnavailable) return { status: 404 };
+    if (entry.binding === "public") return {};
     const cookies = parseCookie(request.headers.get("cookie") ?? "");
     if (Object.hasOwn(cookies, STORAGE_KEYS.scr_auth_state)) return {};
 
@@ -31,5 +31,6 @@ export function proxy(request: Request, isDev = process.env.NODE_ENV !== "produc
   }
 
   applyPageSecurityHeaders(response, { nonce, pathname, isDev, isHttps: protocol === "https:" });
-  return Object.assign(response, { nonce, disabled: isUnavailableInEnv });
+  // Leave unknown paths (`entry === null`) with `disabled: false` so server/plugin.ts renders the localized SPA 404.
+  return Object.assign(response, { nonce, disabled: isMatchedUnavailable });
 }

@@ -1,7 +1,10 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { chromium } from "@playwright/test";
-import { APP_ROUTE_MANIFEST } from "../src/core/config/app-route-manifest.ts";
+import {
+  APP_ROUTE_MANIFEST,
+  isRouteUnavailableInEnv,
+} from "../src/core/config/app-route-manifest.ts";
 import { mkdirSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { get } from "node:http";
@@ -155,7 +158,11 @@ try {
   });
   for (const route of APP_ROUTE_MANIFEST) {
     const path = route.pattern.replace(/\[[^\]]+\]/g, "audit-sample");
-    const expected = route.devOnly && !dev ? 404 : route.binding === "public" ? 200 : 307;
+    const expected = isRouteUnavailableInEnv(route, dev ? "development" : "production")
+      ? 404
+      : route.binding === "public"
+        ? 200
+        : 307;
     const response = await fetch(base + path, { redirect: "manual" });
     results.requests[route.pattern] = response.status;
     await response.body?.cancel();

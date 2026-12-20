@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Archive, ArrowLeft, Clock, FlaskConical, Home } from "lucide-react";
+import { Archive, ArrowLeft, Clock, FlaskConical, Home, LogIn } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -22,8 +22,10 @@ export interface CapabilityUnavailableGateProps {
   status: CapabilityUnavailableStatus;
   /** Optional canonical route pattern displayed for support/diagnostics. */
   routePattern?: string | null;
-  /** Render full viewport height when mounted outside `DashboardLayout` (e.g. unauthenticated retired/dev 404). */
+  /** Render full viewport height inside `<main>` when mounted outside `DashboardLayout` (e.g. unauthenticated retired/dev 404). */
   standalone?: boolean;
+  /** Primary recovery destination (`"hub"` for authenticated callers, `"login"` for unauthenticated standalone pages). */
+  primaryAction?: "hub" | "login";
 }
 
 const STATUS_ICONS: Record<CapabilityUnavailableStatus, typeof Clock> = {
@@ -41,14 +43,16 @@ export function CapabilityUnavailableGate({
   status,
   routePattern,
   standalone = false,
+  primaryAction = "hub",
 }: CapabilityUnavailableGateProps): React.ReactElement {
   const { t, direction } = useI18n();
-  const { goToHub, goBack } = useGateActions();
+  const { goToHub, goBack, navigateTo } = useGateActions();
   const Icon = STATUS_ICONS[status];
   const localeBase = `contextGates.capabilityUnavailable.${status}`;
+  const Container = standalone ? "main" : "div";
 
   return (
-    <div
+    <Container
       dir={direction}
       data-testid="capability-unavailable-gate"
       data-availability={status}
@@ -76,11 +80,14 @@ export function CapabilityUnavailableGate({
 
         {routePattern && (
           <CardContent>
-            <div className="flex items-center justify-between gap-2 rounded-nx-md border border-nx-line bg-nx-raised px-3.5 py-2.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-nx-md border border-nx-line bg-nx-raised px-3.5 py-2.5 text-xs">
               <span className="font-medium text-nx-ink-3">
                 {t("contextGates.common.routeLabel")}
               </span>
-              <code className="rounded-nx-sm bg-nx-surface px-2 py-0.5 font-mono text-nx-ink">
+              <code
+                dir="ltr"
+                className="max-w-full break-all rounded-nx-sm bg-nx-surface px-2 py-0.5 font-mono text-nx-ink"
+              >
                 {routePattern}
               </code>
             </div>
@@ -88,20 +95,36 @@ export function CapabilityUnavailableGate({
         )}
 
         <CardFooter className="flex flex-wrap items-center gap-2 border-t border-nx-line pt-4">
-          <Button
-            type="button"
-            variant="default"
-            size="sm"
-            onClick={goToHub}
-            data-testid="gate-go-hub"
-          >
-            <Home className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t("contextGates.common.returnToHub")}</span>
-          </Button>
+          {primaryAction === "login" ? (
+            <Button
+              type="button"
+              variant="default"
+              size="sm"
+              className="min-h-11 lg:min-h-9"
+              onClick={() => navigateTo("/login")}
+              data-testid="gate-go-login"
+            >
+              <LogIn className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t("contextGates.common.returnToSignIn")}</span>
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="default"
+              size="sm"
+              className="min-h-11 lg:min-h-9"
+              onClick={goToHub}
+              data-testid="gate-go-hub"
+            >
+              <Home className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t("contextGates.common.returnToHub")}</span>
+            </Button>
+          )}
           <Button
             type="button"
             variant="outline"
             size="sm"
+            className="min-h-11 lg:min-h-9"
             onClick={goBack}
             data-testid="gate-go-back"
           >
@@ -110,6 +133,6 @@ export function CapabilityUnavailableGate({
           </Button>
         </CardFooter>
       </Card>
-    </div>
+    </Container>
   );
 }

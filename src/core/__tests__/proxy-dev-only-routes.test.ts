@@ -58,15 +58,28 @@ describe("proxy devOnly route containment", () => {
       "/customization/themes",
       "/customization/gallery",
       "/customization/menus",
-      "/dashboard-preview",
-      "/studio-preview",
     ];
 
     for (const route of retiredRoutes) {
       const response = proxy(makeRequest(route, `${STORAGE_KEYS.scr_auth_state}=1`));
       expect(response.status, `Expected 404 for retired route ${route}`).toBe(404);
+      expect(response.disabled, `Expected disabled=true for retired route ${route}`).toBe(true);
       expect(response.headers.get("location")).toBeNull();
     }
+  });
+
+  it("keeps active /customizer embedded preview routes published and leaves unknown 404 paths renderable by SPA", () => {
+    vi.stubEnv("NODE_ENV", "production");
+
+    for (const previewRoute of ["/dashboard-preview", "/studio-preview"]) {
+      expect(proxy(makeRequest(previewRoute)).status).toBe(307);
+      expect(proxy(makeRequest(previewRoute, `${STORAGE_KEYS.scr_auth_state}=1`)).status).toBe(200);
+    }
+
+    const unknown = proxy(makeRequest("/definitely-does-not-exist"));
+    expect(unknown.status).toBe(404);
+    expect(unknown.disabled).toBe(false);
+    expect(unknown.headers.get("location")).toBeNull();
   });
 
   it("redirects unauthenticated deferred routes to /login and admits authenticated shell to render CapabilityUnavailableGate (832-NEG-03)", () => {

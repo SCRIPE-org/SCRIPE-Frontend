@@ -198,7 +198,11 @@ describe("Capability Availability Lifecycle & Direct-URL Recovery (SCRIPE-832)",
 
       expect(screen.queryByTestId("dev-child")).not.toBeInTheDocument();
       const gate = screen.getByTestId("capability-unavailable-gate");
+      expect(gate.tagName).toBe("MAIN");
       expect(gate).toHaveAttribute("data-availability", "retired");
+      expect(gate).not.toHaveTextContent(devRoute);
+      expect(screen.getByTestId("gate-go-login")).toBeInTheDocument();
+      expect(screen.queryByTestId("gate-go-hub")).not.toBeInTheDocument();
       expect(screen.queryByTestId("feature-gate-upgrade")).not.toBeInTheDocument();
       expect(mockRouterReplace).not.toHaveBeenCalled();
       expect(mockRouterPush).not.toHaveBeenCalled();
@@ -211,8 +215,6 @@ describe("Capability Availability Lifecycle & Direct-URL Recovery (SCRIPE-832)",
       "/customization/themes",
       "/customization/gallery",
       "/customization/menus",
-      "/dashboard-preview",
-      "/studio-preview",
     ];
 
     for (const retiredRoute of retiredRoutes) {
@@ -285,14 +287,22 @@ describe("Capability Availability Lifecycle & Direct-URL Recovery (SCRIPE-832)",
     expect(mockRouterReplace).not.toHaveBeenCalled();
   });
 
-  it("renders CapabilityUnavailableGate with localized EN/AR RTL parity and zero upgrade CTAs", () => {
+  it("renders CapabilityUnavailableGate with localized EN/AR RTL parity, LTR BiDi route code, touch floor, and zero upgrade CTAs", () => {
     currentLanguage = "ar";
-    render(<CapabilityUnavailableGate status="preview" routePattern="/preview-route" />);
+    render(
+      <CapabilityUnavailableGate status="preview" routePattern="/customization/menus/customize" />,
+    );
 
     const gate = screen.getByTestId("capability-unavailable-gate");
     expect(gate).toHaveAttribute("dir", "rtl");
     expect(gate).toHaveAttribute("data-availability", "preview");
     expect(gate).toHaveTextContent(coreAr.contextGates.capabilityUnavailable.preview.title);
+    const code = gate.querySelector("code");
+    expect(code).toHaveAttribute("dir", "ltr");
+    expect(code?.className).toContain("break-all");
+    expect(code?.className).toContain("max-w-full");
+    expect(screen.getByTestId("gate-go-hub").className).toContain("min-h-11");
+    expect(screen.getByTestId("gate-go-back").className).toContain("min-h-11");
     expect(screen.queryByTestId("feature-gate-upgrade")).not.toBeInTheDocument();
   });
 });
