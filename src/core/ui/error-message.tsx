@@ -25,6 +25,8 @@ import { cn } from "@core/common/utils";
 interface ErrorMessageProps {
   message: string;
   onRetry?: () => void;
+  /** Shows Button's loading spinner on the retry button while a retry is in flight. */
+  isRetrying?: boolean;
   /** Compact anatomy for in-section use (what SectionState renders). */
   size?: "sm" | "md";
   /** Opt-in full-viewport centring (the old hardcoded default). */
@@ -35,6 +37,7 @@ interface ErrorMessageProps {
 export function ErrorMessage({
   message,
   onRetry,
+  isRetrying = false,
   size = "md",
   fullHeight = false,
   className,
@@ -74,13 +77,14 @@ export function ErrorMessage({
       {onRetry && (
         <Button
           onClick={onRetry}
+          loading={isRetrying}
           variant="outline"
           size={compact ? "sm" : "default"}
           className={compact ? "mt-3" : "mt-5"}
         >
           {/* Static glyph: the ring only turns once a retry is actually in
               flight, and that spinner is Button's own loading state. */}
-          <RefreshCw className="me-2 h-4 w-4 shrink-0" aria-hidden="true" />
+          {!isRetrying && <RefreshCw className="me-2 h-4 w-4 shrink-0" aria-hidden="true" />}
           {t("common.retry")}
         </Button>
       )}

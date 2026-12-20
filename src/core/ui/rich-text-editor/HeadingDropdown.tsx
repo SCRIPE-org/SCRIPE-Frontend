@@ -8,7 +8,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@core/ui/dropdown-menu";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@core/ui/tooltip";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Heading1, Heading2, Heading3, Type } from "lucide-react";
 import type { Editor } from "@tiptap/react";
@@ -54,27 +54,25 @@ export function HeadingDropdown({ editor }: { editor: Editor }) {
       {/* Tooltip wraps the menu trigger through Slot, so the one button is both
           the tooltip anchor and the menu trigger — the hover hint survives the
           removal of the native `title`, which was never an accessible name. */}
-      <TooltipProvider delayDuration={300}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="h-8 min-w-9 px-2 text-xs font-medium"
-                // The visible glyph is a typographic mark (¶ / H1). It reports
-                // the current style; it does not say what the control does, so
-                // the control says it here.
-                aria-label={t("editor.toolbar.textStyle")}
-              >
-                {t(`editor.toolbar.styleShort.${activeStyle}`)}
-              </Button>
-            </DropdownMenuTrigger>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">{t("editor.toolbar.textStyle")}</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+      <Tooltip delayDuration={300}>
+        <TooltipTrigger asChild>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-8 min-w-9 px-2 text-xs font-medium"
+              // The visible glyph is a typographic mark (¶ / H1). It reports
+              // the current style; it does not say what the control does, so
+              // the control says it here.
+              aria-label={t("editor.toolbar.textStyle")}
+            >
+              {t(`editor.toolbar.styleShort.${activeStyle}`)}
+            </Button>
+          </DropdownMenuTrigger>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">{t("editor.toolbar.textStyle")}</TooltipContent>
+      </Tooltip>
 
       <DropdownMenuContent align="start">
         <DropdownMenuRadioGroup value={activeStyle} onValueChange={applyStyle}>

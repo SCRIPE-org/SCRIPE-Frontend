@@ -6,6 +6,7 @@ import { Check, Minus, ChevronDown } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useSignupTheme } from "@core/providers/signup-theme";
 import { Button } from "@core/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import type { ComparisonCategory, ComparisonCellData } from "../../../domain/entities";
 import type { PlanPickerEdition } from "../../viewmodels/usePlanPicker";
 import { formatCurrency } from "../../helpers/planPickerLogic";
@@ -177,77 +178,81 @@ export function FeatureComparison({
           className="mt-6 overflow-hidden rounded-2xl lg:overflow-visible"
           style={{ background: tokens.surfaceCard, border: tokens.borderCard }}
         >
-          <div className="overflow-x-auto rounded-2xl lg:overflow-visible lg:rounded-none">
-            <table className="w-full border-collapse text-start">
-              <thead className="sticky top-14 z-10">
-                <tr style={{ background: tokens.surfaceRaised }}>
-                  <th
-                    className="sticky start-0 top-14 z-20 py-4 pe-4 ps-4 text-start text-[0.6875rem] font-semibold uppercase tracking-wider transition-colors duration-200 sm:ps-6"
+          <Table
+            wrapperClassName="overflow-x-auto rounded-2xl lg:overflow-visible lg:rounded-none"
+            className="border-collapse text-start"
+          >
+            <TableHeader className="sticky top-14 z-10">
+              <TableRow
+                className="border-0 transition-none hover:bg-transparent"
+                style={{ background: tokens.surfaceRaised }}
+              >
+                <TableHead
+                  className="sticky start-0 top-14 z-20 h-auto py-4 pe-4 ps-4 text-start text-[0.6875rem] font-semibold uppercase tracking-wider transition-colors duration-200 sm:ps-6"
+                  style={{
+                    color: activeCategory ? tokens.accent : tokens.inkFaint,
+                    background: tokens.surfaceRaised,
+                    minWidth: 180,
+                  }}
+                >
+                  {activeCategory ?? t("signup.plans.compare.featuresColumn")}
+                </TableHead>
+                {editions.map((edition) => (
+                  <TableHead
+                    key={edition.id}
+                    className="sticky top-14 z-10 h-auto px-4 py-4 text-center align-bottom"
                     style={{
-                      color: activeCategory ? tokens.accent : tokens.inkFaint,
-                      background: tokens.surfaceRaised,
-                      minWidth: 180,
+                      minWidth: 120,
+                      background: edition.isRecommended
+                        ? `color-mix(in srgb, ${tokens.accent} 10%, ${tokens.surface})`
+                        : tokens.surfaceRaised,
                     }}
                   >
-                    {activeCategory ?? t("signup.plans.compare.featuresColumn")}
-                  </th>
-                  {editions.map((edition) => (
-                    <th
-                      key={edition.id}
-                      className="sticky top-14 z-10 px-4 py-4 text-center align-bottom"
-                      style={{
-                        minWidth: 120,
-                        background: edition.isRecommended
-                          ? `color-mix(in srgb, ${tokens.accent} 10%, ${tokens.surface})`
-                          : tokens.surfaceRaised,
-                      }}
-                    >
-                      <div className="flex flex-col items-center gap-1">
+                    <div className="flex flex-col items-center gap-1">
+                      <span
+                        className="text-[0.8125rem] font-semibold"
+                        style={{ color: tokens.ink }}
+                      >
+                        {edition.name}
+                      </span>
+                      {edition.isRecommended && (
                         <span
-                          className="text-[0.8125rem] font-semibold"
-                          style={{ color: tokens.ink }}
+                          className="rounded-full px-2 py-0.5 text-[0.5625rem] font-bold uppercase tracking-wider"
+                          style={{ background: `${tokens.accent}26`, color: tokens.accent }}
                         >
-                          {edition.name}
+                          {t("signup.plans.badge.recommended")}
                         </span>
-                        {edition.isRecommended && (
-                          <span
-                            className="rounded-full px-2 py-0.5 text-[0.5625rem] font-bold uppercase tracking-wider"
-                            style={{ background: `${tokens.accent}26`, color: tokens.accent }}
-                          >
-                            {t("signup.plans.badge.recommended")}
-                          </span>
-                        )}
-                        <span
-                          className="text-xs font-semibold tabular-nums"
-                          style={{ color: tokens.cyan }}
-                        >
-                          {headerPrice(edition)}
-                        </span>
-                      </div>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
+                      )}
+                      <span
+                        className="text-xs font-semibold tabular-nums"
+                        style={{ color: tokens.cyan }}
+                      >
+                        {headerPrice(edition)}
+                      </span>
+                    </div>
+                  </TableHead>
+                ))}
+              </TableRow>
+            </TableHeader>
 
-              <tbody>
-                {categories.map((category) => {
-                  const highlighted = highlightedCategories.has(category.key);
-                  return (
-                    <CategoryBlock
-                      key={category.key}
-                      category={category}
-                      editions={editions}
-                      language={language}
-                      highlighted={highlighted}
-                      theme={theme}
-                      tokens={tokens}
-                      unlimitedLabel={t("signup.plans.feature.unlimited")}
-                    />
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+            <TableBody>
+              {categories.map((category) => {
+                const highlighted = highlightedCategories.has(category.key);
+                return (
+                  <CategoryBlock
+                    key={category.key}
+                    category={category}
+                    editions={editions}
+                    language={language}
+                    highlighted={highlighted}
+                    theme={theme}
+                    tokens={tokens}
+                    unlimitedLabel={t("signup.plans.feature.unlimited")}
+                  />
+                );
+              })}
+            </TableBody>
+          </Table>
         </div>
       )}
     </div>
@@ -283,22 +288,26 @@ function CategoryBlock({
 }) {
   return (
     <>
-      <tr
-        className="category-header-row"
+      <TableRow
+        className="category-header-row border-0 transition-none hover:bg-transparent"
         data-category-label={category.label}
         style={{ background: highlighted ? `${tokens.accent}12` : tokens.surfaceRaised }}
       >
-        <td
+        <TableCell
           colSpan={editions.length + 1}
           className="py-2.5 ps-4 text-[0.6875rem] font-bold uppercase tracking-wider sm:ps-6"
           style={{ color: highlighted ? tokens.accent : tokens.inkFaint }}
         >
           {category.label}
-        </td>
-      </tr>
+        </TableCell>
+      </TableRow>
       {category.features.map((row) => (
-        <tr key={row.featureName} style={{ borderTop: `1px solid ${tokens.border}` }}>
-          <td
+        <TableRow
+          key={row.featureName}
+          className="border-0 transition-none hover:bg-transparent"
+          style={{ borderTop: `1px solid ${tokens.border}` }}
+        >
+          <TableCell
             className="sticky start-0 py-3 pe-4 ps-4 text-start text-[0.75rem] font-medium sm:ps-6"
             style={{
               color: highlighted ? tokens.ink : tokens.inkMuted,
@@ -311,9 +320,9 @@ function CategoryBlock({
             }}
           >
             {row.label}
-          </td>
+          </TableCell>
           {editions.map((edition) => (
-            <td
+            <TableCell
               key={edition.id}
               className="px-4 py-3 text-center align-middle"
               style={{ minWidth: 120 }}
@@ -324,9 +333,9 @@ function CategoryBlock({
                 tokens={tokens}
                 unlimitedLabel={unlimitedLabel}
               />
-            </td>
+            </TableCell>
           ))}
-        </tr>
+        </TableRow>
       ))}
     </>
   );

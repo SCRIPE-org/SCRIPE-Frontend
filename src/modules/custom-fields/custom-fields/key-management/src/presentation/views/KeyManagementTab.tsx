@@ -1,6 +1,8 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
+import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { useKeyManagementViewModel } from "../viewmodels/useKeyManagementViewModel";
 import { ActiveKeyCard } from "../components/ActiveKeyCard";
 import { PlatformKeyringCard } from "../components/PlatformKeyringCard";
@@ -34,14 +36,18 @@ export function KeyManagementTab() {
     revokeKey,
   } = useKeyManagementViewModel();
 
+  const [isRevokeConfirmOpen, setIsRevokeConfirmOpen] = useState(false);
+  const revokeButtonRef = useRef<HTMLButtonElement>(null);
+
   const handleRevoke = () => {
     if (!status) return;
-    const confirmed = window.confirm(
-      `WARNING: Revoking tenant key will permanently disable decryption of confidential records for ${status.tenantCode}. Are you sure?`,
-    );
-    if (confirmed) {
-      revokeKey({ reason: "Admin manual revocation", confirmationCode: status.tenantCode });
-    }
+    setIsRevokeConfirmOpen(true);
+  };
+
+  const handleConfirmRevoke = () => {
+    if (!status) return;
+    revokeKey({ reason: "Admin manual revocation", confirmationCode: status.tenantCode });
+    setIsRevokeConfirmOpen(false);
   };
 
   if (isLoadingStatus) {
@@ -82,6 +88,7 @@ export function KeyManagementTab() {
             onRotate={() => setIsRotateOpen(true)}
             onRevoke={handleRevoke}
             isInitializing={isInitializing}
+            revokeButtonRef={revokeButtonRef}
           />
 
           <MigrationProgressModal
@@ -111,6 +118,25 @@ export function KeyManagementTab() {
             onOpenChange={setIsRotateOpen}
             onConfirm={rotateKey}
             isLoading={isRotating}
+          />
+
+          <ConfirmationDialog
+            open={isRevokeConfirmOpen}
+            onOpenChange={setIsRevokeConfirmOpen}
+            onCloseAutoFocus={(event) => {
+              if (revokeButtonRef.current) {
+                event.preventDefault();
+                revokeButtonRef.current.focus();
+              }
+            }}
+            variant="destructive"
+            title={t("customFieldsSecurity.revokeTitle", { defaultValue: "Revoke Tenant Key" })}
+            description={t("customFieldsSecurity.revokeWarning", {
+              defaultValue:
+                "Revoking this tenant key will permanently disable decryption of confidential records for {tenantCode}. Are you sure?",
+              tenantCode: status?.tenantCode ?? "",
+            })}
+            onConfirm={handleConfirmRevoke}
           />
         </>
       )}

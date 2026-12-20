@@ -32,6 +32,7 @@ import { Button } from "@core/ui/button";
 import { Skeleton } from "@core/ui/skeleton";
 import { Card, CardContent } from "@core/ui/card";
 import { EmptyState } from "@core/ui/empty-state";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import type { AuditLogDetail } from "../../domain/entities/AuditEntities";
 
 interface AuditDetailDrawerProps {
@@ -467,31 +468,35 @@ export function AuditDetailDrawer({
 
               {parsedDiff && parsedDiff.length > 0 ? (
                 <div className="overflow-hidden rounded-nx-lg border border-nx-line">
-                  <table className="w-full text-start text-xs">
-                    <thead className="border-b border-nx-line bg-nx-raised">
-                      <tr>
-                        <th className="w-1/4 px-3 py-2 font-semibold text-nx-ink-3">Field</th>
-                        <th className="w-3/8 px-3 py-2 font-semibold text-nx-ink-3">
+                  <Table className="text-start text-xs">
+                    <TableHeader className="border-b border-nx-line bg-nx-raised">
+                      <TableRow className="transition-none hover:bg-transparent">
+                        <TableHead className="h-auto w-1/4 px-3 py-2 text-xs font-semibold text-nx-ink-3">
+                          Field
+                        </TableHead>
+                        <TableHead className="h-auto w-3/8 px-3 py-2 text-xs font-semibold text-nx-ink-3">
                           Previous Value
-                        </th>
-                        <th className="w-3/8 px-3 py-2 font-semibold text-nx-ink-3">New Value</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-nx-line">
+                        </TableHead>
+                        <TableHead className="h-auto w-3/8 px-3 py-2 text-xs font-semibold text-nx-ink-3">
+                          New Value
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody className="divide-y divide-nx-line">
                       {parsedDiff.map((row) => (
-                        <tr
+                        <TableRow
                           key={row.key}
                           className={
                             row.status === "added"
-                              ? "bg-success/10"
+                              ? "bg-success/10 transition-none hover:bg-success/10"
                               : row.status === "removed"
-                                ? "bg-destructive/10"
+                                ? "bg-destructive/10 transition-none hover:bg-destructive/10"
                                 : row.status === "modified"
-                                  ? "bg-warning/15"
-                                  : ""
+                                  ? "bg-warning/15 transition-none hover:bg-warning/15"
+                                  : "transition-none hover:bg-transparent"
                           }
                         >
-                          <td className="px-3 py-2 font-semibold text-nx-ink">
+                          <TableCell className="px-3 py-2 font-semibold text-nx-ink">
                             <div className="flex items-center gap-1.5">
                               <span>{row.key}</span>
                               {row.status === "added" && (
@@ -511,17 +516,17 @@ export function AuditDetailDrawer({
                                 </Badge>
                               )}
                             </div>
-                          </td>
-                          <td className="select-all break-all px-3 py-2 text-nx-ink-2">
+                          </TableCell>
+                          <TableCell className="select-all break-all px-3 py-2 text-nx-ink-2">
                             {row.oldVal ?? <span className="italic text-nx-ink-3">null</span>}
-                          </td>
-                          <td className="select-all break-all px-3 py-2 font-semibold text-nx-ink">
+                          </TableCell>
+                          <TableCell className="select-all break-all px-3 py-2 font-semibold text-nx-ink">
                             {row.newVal ?? <span className="italic text-nx-ink-3">null</span>}
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               ) : (
                 <EmptyState

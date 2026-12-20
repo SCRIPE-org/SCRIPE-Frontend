@@ -6,6 +6,8 @@ import { cn } from "@core/common/utils";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { EmptyState } from "@core/ui/empty-state";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { Skeleton } from "@core/ui/skeleton";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -395,26 +397,18 @@ export function TreeView<T>({
     return (
       <div className={cn("space-y-4", className)}>
         {headerComponent}
-        {/* Static fill steps in the shape of the toolbar and six rows — a
-            placeholder is the absence of a tree, and absence does not pulse. */}
-        <div
-          className="space-y-2"
-          role="status"
-          aria-busy="true"
-          aria-label={tr("common.loading", "Loading...")}
-        >
-          <div aria-hidden="true" className="h-9 w-56 rounded-nx-control bg-nx-raised-2" />
+        <LoadingRegion loading label={tr("common.loading", "Loading...")} className="space-y-2">
+          <Skeleton shape="control" className="h-9 w-56" />
           {[...Array(6)].map((_, i) => (
-            <div
+            <Skeleton
               key={i}
-              aria-hidden="true"
+              shape="control"
               // Each step indents a little further than the last, so the
               // placeholder reads as a hierarchy rather than a stack of bars.
-              className="h-10 rounded-nx-control bg-nx-raised-2"
               style={{ marginInlineStart: `${(i % 3) * 16}px` }}
             />
           ))}
-        </div>
+        </LoadingRegion>
         {footerComponent}
       </div>
     );

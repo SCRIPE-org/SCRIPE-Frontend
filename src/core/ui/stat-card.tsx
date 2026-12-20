@@ -26,7 +26,7 @@ import { sanitizeHttpUrl } from "@core/common/sanitize";
 import { Card, CardContent } from "@core/ui/card";
 import { LoadingRegion } from "@core/ui/loading-region";
 import { Skeleton } from "@core/ui/skeleton";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@core/ui/tooltip";
 import { ArrowDownRight, ArrowUpRight, Info, Minus, type LucideIcon } from "lucide-react";
 
 /** Semantic tone of the figure — drives icon tint and trend colour. */
@@ -189,23 +189,21 @@ export function StatCard({
         <div className="flex items-center gap-1">
           <p className="min-w-0 truncate text-xs font-medium text-nx-ink-2">{label}</p>
           {tooltip && (
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  {/* Native button sibling to the card's primary stretched trigger
-                      so keyboard/AT navigation never hits nested interactive nodes. */}
-                  <button
-                    type="button"
-                    aria-label={tooltip}
-                    onClick={(event) => event.stopPropagation()}
-                    className="pointer-events-auto relative z-20 -my-2 -me-1 inline-grid h-8 w-8 shrink-0 place-items-center rounded-nx-sm text-nx-ink-3 transition-colors duration-nx-micro ease-nx-enter hover:text-nx-ink-2 focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none"
-                  >
-                    <Info className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent className="max-w-[260px]">{tooltip}</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                {/* Native button sibling to the card's primary stretched trigger
+                    so keyboard/AT navigation never hits nested interactive nodes. */}
+                <button
+                  type="button"
+                  aria-label={tooltip}
+                  onClick={(event) => event.stopPropagation()}
+                  className="pointer-events-auto relative z-20 -my-2 -me-1 inline-grid h-8 w-8 shrink-0 place-items-center rounded-nx-sm text-nx-ink-3 transition-colors duration-nx-micro ease-nx-enter hover:text-nx-ink-2 focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none"
+                >
+                  <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent className="max-w-[260px]">{tooltip}</TooltipContent>
+            </Tooltip>
           )}
         </div>
 

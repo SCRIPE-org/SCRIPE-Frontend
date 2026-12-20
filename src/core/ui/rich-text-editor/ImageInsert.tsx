@@ -7,7 +7,7 @@ import { Label } from "@core/ui/label";
 import { Separator } from "@core/ui/separator";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@core/ui/tooltip";
 import { useI18n } from "@core/providers/i18n-provider";
 import { sanitizeHttpUrl } from "@core/common/sanitize";
 import { Image as ImageIcon, X } from "lucide-react";
@@ -84,24 +84,22 @@ export function ImageInsert({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <TooltipProvider delayDuration={300}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <PopoverTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="h-8 w-8 p-0"
-                aria-label={t("editor.toolbar.image.trigger")}
-              >
-                <ImageIcon className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </PopoverTrigger>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">{t("editor.toolbar.image.trigger")}</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+      <Tooltip delayDuration={300}>
+        <TooltipTrigger asChild>
+          <PopoverTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-8 w-8 p-0"
+              aria-label={t("editor.toolbar.image.trigger")}
+            >
+              <ImageIcon className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </PopoverTrigger>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">{t("editor.toolbar.image.trigger")}</TooltipContent>
+      </Tooltip>
 
       <PopoverContent className="w-72 p-3" align="start">
         <div className="space-y-3">
@@ -159,19 +157,16 @@ export function ImageInsert({
                   // element, and the parser closes an open paragraph the moment
                   // it meets one — which shows up as a hydration mismatch, not
                   // as anything visible.
-                  <div role="status" className="flex items-center gap-2 text-xs text-nx-ink-3">
+                  <output className="flex items-center gap-2 text-xs text-nx-ink-3">
                     <LoadingSpinner size="inline" showText={false} />
                     {t("editor.toolbar.image.uploading")}
-                  </div>
+                  </output>
                 )}
                 {validationError && (
-                  <p
-                    role="status"
-                    className="flex items-start gap-1.5 text-xs font-medium text-nx-danger"
-                  >
+                  <output className="flex items-start gap-1.5 text-xs font-medium text-nx-danger">
                     <X className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     {validationError}
-                  </p>
+                  </output>
                 )}
               </div>
             </>

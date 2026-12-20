@@ -178,18 +178,21 @@ export function MonitoringExportDialog({
         </div>
 
         {/* Format chooser */}
+        {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus */}
         <div role="radiogroup" onKeyDown={handleOptionKeyDown} className="flex flex-col gap-1.5">
           {FORMAT_OPTIONS.map((opt, index) => {
             const Icon = opt.icon;
             const isActive = selectedFormat === opt.value;
 
             return (
-              <button
+              <Button
                 key={opt.value}
                 ref={(node) => {
                   optionRefs.current[index] = node;
                 }}
                 type="button"
+                variant="outline"
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
                 role="radio"
                 aria-checked={isActive}
                 // Roving tabindex: one stop for the whole group, then arrows.
@@ -197,13 +200,13 @@ export function MonitoringExportDialog({
                 onClick={() => setSelectedFormat(opt.value)}
                 disabled={isExporting}
                 className={cn(
-                  "flex min-h-12 w-full items-center gap-3 rounded-nx-control border px-3 py-2.5 text-start",
+                  "flex h-auto min-h-12 w-full items-center justify-start gap-3 whitespace-normal rounded-nx-control border px-3 py-2.5 text-start font-normal",
                   "transition-[color,background-color,border-color,box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                   "focus-visible:shadow-nx-focus focus-visible:outline-none",
                   // Light collects on the chosen row: an accent hairline plus
                   // the accent wash. No shadow — this is welded to the panel.
                   isActive
-                    ? "border-nx-accent bg-nx-accent-wash"
+                    ? "border-nx-accent bg-nx-accent-wash hover:border-nx-accent hover:bg-nx-accent-wash"
                     : "border-nx-line bg-nx-surface hover:border-nx-line-hi hover:bg-nx-hover",
                   // Disabled is dedicated ink, not opacity math over a wash.
                   isExporting ? "cursor-not-allowed text-nx-ink-3" : "cursor-pointer text-nx-ink",
@@ -236,7 +239,7 @@ export function MonitoringExportDialog({
                     )}
                   />
                 )}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -255,13 +258,10 @@ export function MonitoringExportDialog({
 
         {/* Success */}
         {success && (
-          <div
-            role="status"
-            className="flex items-start gap-2 rounded-nx-control border border-success/30 bg-success/10 p-3 text-sm leading-5 text-nx-success"
-          >
+          <output className="flex items-start gap-2 rounded-nx-control border border-success/30 bg-success/10 p-3 text-sm leading-5 text-nx-success">
             <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="min-w-0 flex-1">{t("export.success")}</span>
-          </div>
+          </output>
         )}
 
         {/* Cancel first in the DOM, primary last — the family's one action

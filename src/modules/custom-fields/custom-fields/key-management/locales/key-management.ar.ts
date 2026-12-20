@@ -46,6 +46,9 @@ export const keyManagementAr = {
     confirmRotate: "تدوير المفتاح الآن",
     cancel: "إلغاء",
     revokeDialogTitle: "إلغاء مفتاح التشفير",
+    revokeTitle: "إلغاء مفتاح المستأجر",
+    revokeWarning:
+      "سيؤدي إلغاء مفتاح المستأجر هذا إلى تعطيل فك تشفير السجلات السرية نهائياً لـ {tenantCode}. هل أنت متأكد؟",
     revokeReasonLabel: "سبب الإلغاء",
     confirmationCodeLabel: "اكتب رمز المستأجر للتأكيد",
     confirmRevoke: "إلغاء المفتاح نهائياً",

@@ -79,13 +79,11 @@ export function ApiKeyActivityPagination({
         <PaginationContent className="gap-1.5">
           <PaginationItem>
             <PaginationLink
-              href="#"
               aria-label={t("table.firstPage")}
-              aria-disabled={atFirstPage || isLoading || undefined}
-              tabIndex={atFirstPage ? -1 : undefined}
+              disabled={atFirstPage || isLoading}
               className="h-8 w-8"
-              onClick={(e) => {
-                e.preventDefault();
+              onClick={() => {
+                if (atFirstPage || isLoading) return;
                 onPageChange(1);
               }}
             >
@@ -99,12 +97,10 @@ export function ApiKeyActivityPagination({
 
           <PaginationItem>
             <PaginationPrevious
-              href="#"
-              aria-disabled={atFirstPage || isLoading || undefined}
-              tabIndex={atFirstPage ? -1 : undefined}
+              disabled={atFirstPage || isLoading}
               className="h-8"
-              onClick={(e) => {
-                e.preventDefault();
+              onClick={() => {
+                if (atFirstPage || isLoading) return;
                 onPageChange(page - 1);
               }}
             />
@@ -129,12 +125,10 @@ export function ApiKeyActivityPagination({
 
           <PaginationItem>
             <PaginationNext
-              href="#"
-              aria-disabled={atLastPage || isLoading || undefined}
-              tabIndex={atLastPage ? -1 : undefined}
+              disabled={atLastPage || isLoading}
               className="h-8"
-              onClick={(e) => {
-                e.preventDefault();
+              onClick={() => {
+                if (atLastPage || isLoading) return;
                 onPageChange(page + 1);
               }}
             />
@@ -142,13 +136,11 @@ export function ApiKeyActivityPagination({
 
           <PaginationItem>
             <PaginationLink
-              href="#"
               aria-label={t("table.lastPage")}
-              aria-disabled={atLastPage || isLoading || undefined}
-              tabIndex={atLastPage ? -1 : undefined}
+              disabled={atLastPage || isLoading}
               className="h-8 w-8"
-              onClick={(e) => {
-                e.preventDefault();
+              onClick={() => {
+                if (atLastPage || isLoading) return;
                 onPageChange(totalPages);
               }}
             >

@@ -138,13 +138,10 @@ export function DataGridFooter({
           <PaginationContent className="flex-nowrap gap-1">
             <PaginationItem>
               <PaginationLink
-                href="#"
                 aria-label={t("table.previousPage", { defaultValue: "Previous page" })}
-                aria-disabled={isFirstPage || undefined}
-                tabIndex={isFirstPage ? -1 : undefined}
+                disabled={isFirstPage}
                 className={cn("h-8 w-8 border-nx-line", styles.touchTarget)}
-                onClick={(e) => {
-                  e.preventDefault();
+                onClick={() => {
                   if (isFirstPage) return;
                   pagination.onPageChange(activeCurrentPage - 1);
                 }}
@@ -172,12 +169,10 @@ export function DataGridFooter({
               return (
                 <PaginationItem key={pageNum}>
                   <PaginationLink
-                    href="#"
                     isActive={isCurrent}
                     aria-current={isCurrent ? "page" : undefined}
                     className={cn("h-8 w-8 text-xs tabular-nums", styles.touchTarget)}
-                    onClick={(e) => {
-                      e.preventDefault();
+                    onClick={() => {
                       if (isCurrent) return;
                       pagination.onPageChange(pageNum);
                     }}
@@ -190,13 +185,10 @@ export function DataGridFooter({
 
             <PaginationItem>
               <PaginationLink
-                href="#"
                 aria-label={t("table.nextPage", { defaultValue: "Next page" })}
-                aria-disabled={isLastPage || undefined}
-                tabIndex={isLastPage ? -1 : undefined}
+                disabled={isLastPage}
                 className={cn("h-8 w-8 border-nx-line", styles.touchTarget)}
-                onClick={(e) => {
-                  e.preventDefault();
+                onClick={() => {
                   if (isLastPage) return;
                   pagination.onPageChange(activeCurrentPage + 1);
                 }}

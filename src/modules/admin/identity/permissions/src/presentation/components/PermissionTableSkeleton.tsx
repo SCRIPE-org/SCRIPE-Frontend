@@ -28,7 +28,7 @@ export function PermissionTableSkeleton({
   const { t } = useI18n();
 
   return (
-    <div role="status" aria-label={t("common.loading")} className="space-y-4">
+    <output aria-label={t("common.loading")} className="block space-y-4">
       <div className="overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface">
         <div className="flex items-center gap-2.5 border-b border-nx-line bg-nx-raised px-4 py-3">
           <Skeleton shape="circle" className="h-4 w-4 bg-nx-raised" />
@@ -53,7 +53,7 @@ export function PermissionTableSkeleton({
                 <div className="overflow-x-auto border-t border-nx-line">
                   <Table>
                     <TableHeader className="bg-nx-raised">
-                      <TableRow className="border-b border-nx-line hover:bg-transparent">
+                      <TableRow className="border-b border-nx-line transition-none hover:bg-transparent">
                         <TableHead className="text-nx-ink-2">{t("permission.name")}</TableHead>
                         <TableHead className="text-nx-ink-2">{t("permission.code")}</TableHead>
                         <TableHead className="text-nx-ink-2">{t("permission.resource")}</TableHead>
@@ -66,7 +66,10 @@ export function PermissionTableSkeleton({
                     </TableHeader>
                     <TableBody>
                       {Array.from({ length: rowsPerGroup }).map((_, rowIdx) => (
-                        <TableRow key={rowIdx} className="border-b border-nx-line last:border-b-0">
+                        <TableRow
+                          key={rowIdx}
+                          className="border-b border-nx-line transition-none last:border-b-0 hover:bg-transparent"
+                        >
                           <TableCell>
                             <Skeleton shape="text" className="w-28 bg-nx-raised" />
                           </TableCell>
@@ -95,6 +98,6 @@ export function PermissionTableSkeleton({
           ))}
         </Accordion>
       </div>
-    </div>
+    </output>
   );
 }
