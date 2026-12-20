@@ -6,7 +6,9 @@
  */
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useModuleQueryScope } from "@core/cache/use-module-query-scope";
+
+import { skipToken, useQuery } from "@tanstack/react-query";
 import type { PlatformStripeDashboard } from "../../domain/entities/PlatformStripeDashboard";
 import { entitlementsContainer } from "@modules/entitlements/di";
 
@@ -15,6 +17,7 @@ import { entitlementsContainer } from "@modules/entitlements/di";
  * Manages TanStack Query hooks, query cache keys, and repository fetch requests.
  */
 export function usePlatformStripeViewModel() {
+  const { tenantScope, isScopeReady } = useModuleQueryScope({ requireAuth: true });
   const { platformStripeRepository } = entitlementsContainer;
 
   const {
@@ -23,8 +26,8 @@ export function usePlatformStripeViewModel() {
     error,
     refetch,
   } = useQuery<PlatformStripeDashboard>({
-    queryKey: ["platform-stripe", "dashboard"],
-    queryFn: () => platformStripeRepository.getDashboard(),
+    queryKey: ["platform-stripe", "dashboard", tenantScope],
+    queryFn: isScopeReady ? () => platformStripeRepository.getDashboard() : skipToken,
     staleTime: 30 * 1000, // 30 seconds — live data
     retry: 2,
   });
