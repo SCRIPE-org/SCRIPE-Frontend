@@ -171,7 +171,10 @@ export function RecordActionMenu<TRecord>({
                 data-action-kind={action.kind}
                 data-testid={`record-action-${action.id}`}
                 onSelect={() => triggerAction(action)}
-                className={cn(isIneligible && styles.disabledActionItem)}
+                className={cn(
+                  "[@media(max-width:1180px)]:min-h-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px]",
+                  isIneligible && styles.disabledActionItem,
+                )}
               >
                 {renderActionIcon(action)}
                 <span className="min-w-0 flex-1 truncate">{action.label}</span>
@@ -193,7 +196,7 @@ export function RecordActionMenu<TRecord>({
                 data-testid={`record-action-${action.id}`}
                 onSelect={() => triggerAction(action)}
                 className={cn(
-                  "text-nx-danger focus:text-nx-danger",
+                  "text-nx-danger focus:text-nx-danger [@media(max-width:1180px)]:min-h-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px]",
                   isIneligible && styles.disabledActionItem,
                 )}
               >

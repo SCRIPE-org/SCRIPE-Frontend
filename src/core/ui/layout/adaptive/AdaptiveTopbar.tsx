@@ -219,12 +219,18 @@ export function AdaptiveTopbar({
           {hasQueryClient && (
             <LazyNotificationBell
               iconClassName="h-4 w-4"
-              className="h-9 w-9 shrink-0 rounded-nx-control border border-transparent text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-hover hover:text-nx-ink"
+              className="h-9 w-9 shrink-0 rounded-nx-control border border-transparent text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-hover hover:text-nx-ink [@media(max-width:1180px)]:min-h-[44px] [@media(max-width:1180px)]:min-w-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-w-[44px]"
             />
           )}
-          <LanguageSwitcher />
-          <NxThemeSwitcher />
-          {hasQueryClient && <LazyUserProfileDropdown variant="compact" showName={false} />}
+          <LanguageSwitcher buttonClassName="[@media(max-width:1180px)]:min-h-[44px] [@media(max-width:1180px)]:min-w-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-w-[44px]" />
+          <NxThemeSwitcher buttonClassName="[@media(max-width:1180px)]:min-h-[44px] [@media(max-width:1180px)]:min-w-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-w-[44px]" />
+          {hasQueryClient && (
+            <LazyUserProfileDropdown
+              variant="compact"
+              showName={false}
+              className="[@media(max-width:1180px)]:min-h-[44px] [@media(max-width:1180px)]:min-w-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-w-[44px]"
+            />
+          )}
         </div>
       </div>
 

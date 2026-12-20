@@ -664,7 +664,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     expect(cssSrc).not.toMatch(
       /\b(margin-left|margin-right|padding-left|padding-right|border-top-left-radius)\b/,
     );
-    expect(cssSrc).toContain("height: calc(100dvh - var(--adaptive-top-h))");
+    expect(cssSrc).toContain(
+      "height: calc(100dvh - var(--adaptive-top-h) - var(--tenant-banner-height, 0px))",
+    );
     expect(cssSrc).toContain("border-start-start-radius: 16px");
     expect(cssSrc).toContain("outline: 2px solid #c6ff00");
     expect(cssSrc).toContain("letter-spacing: 0 !important");

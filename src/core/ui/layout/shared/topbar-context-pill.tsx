@@ -20,6 +20,8 @@ export interface TopbarContextPillProps {
   switchAriaLabel?: string;
   /** Callback invoked when a permitted administrator opens the context switcher dialog. */
   onOpenSwitcher?: () => void;
+  /** Optional class overrides applied to the interactive context-switcher button. */
+  buttonClassName?: string;
 }
 
 /**
@@ -31,6 +33,7 @@ export function TopbarContextPill({
   canSwitchContext = false,
   switchAriaLabel,
   onOpenSwitcher,
+  buttonClassName,
 }: TopbarContextPillProps) {
   const toneClasses = isModuleMode
     ? "border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash text-nx-accent"
@@ -57,6 +60,7 @@ export function TopbarContextPill({
           "inline-flex h-8 max-w-[100px] shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full! border px-2 py-1 text-[11px] font-semibold tracking-wide hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink sm:h-7 sm:max-w-[160px] sm:gap-1.5 sm:px-2.5",
           CONTROL_MOTION,
           toneClasses,
+          buttonClassName,
         )}
       >
         {dot}

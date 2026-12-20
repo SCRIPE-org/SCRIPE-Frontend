@@ -871,17 +871,17 @@
   overflow: hidden;
 }
 
-/* Tablet drawer anchors cleanly below topbar (V04 08-tablet-drawer) */
+/* Tablet drawer anchors cleanly below topbar + active tenant/impersonation banner (SH-02) */
 @media (min-width: 761px) and (max-width: 1180px) {
   .drawerBackdrop {
-    inset-block-start: var(--adaptive-top-h);
+    inset-block-start: calc(var(--adaptive-top-h) + var(--tenant-banner-height, 0px));
   }
 
   .drawerPanel {
-    inset-block: var(--adaptive-top-h) 0;
+    inset-block: calc(var(--adaptive-top-h) + var(--tenant-banner-height, 0px)) 0;
     width: min(312px, 87vw);
-    height: calc(100dvh - var(--adaptive-top-h));
-    max-height: calc(100dvh - var(--adaptive-top-h));
+    height: calc(100dvh - var(--adaptive-top-h) - var(--tenant-banner-height, 0px));
+    max-block-size: calc(100dvh - var(--adaptive-top-h) - var(--tenant-banner-height, 0px));
   }
 }
 
@@ -1041,6 +1041,33 @@
 
   .drawerPanel .navItem,
   .drawerPanel .navParentBtn {
+    min-height: 44px;
+  }
+}
+
+/* ── Touch Floor (<= 1180px & Coarse Pointer: SH-01 / SH-03) ─────────────── */
+
+@media (max-width: 1180px), (hover: none) and (pointer: coarse) {
+  .topActionsCluster button,
+  .collapseToggle,
+  .railItemBtn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .workspaceTrigger,
+  .contextTrigger,
+  .contextIndicator,
+  .searchTrigger,
+  .focusExitBtn,
+  .drillBackBtn,
+  .flyoutOption,
+  .wsSearchInput,
+  .navItem,
+  .navParentBtn,
+  .linkedParentRow .navItem,
+  .navChildren .navItem,
+  .navChildren .navParentBtn {
     min-height: 44px;
   }
 }

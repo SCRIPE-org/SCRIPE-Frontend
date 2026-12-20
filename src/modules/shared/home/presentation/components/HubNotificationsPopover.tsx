@@ -112,7 +112,7 @@ export function HubNotificationsPopover({
           size="icon"
           data-testid="hub-notifications-trigger"
           aria-label={triggerLabel}
-          className="relative h-8 w-8 shrink-0 rounded-nx-control border border-nx-line bg-nx-surface text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink sm:h-9 sm:w-9"
+          className="relative min-h-[44px] min-w-[44px] shrink-0 rounded-nx-control border border-nx-line bg-nx-surface text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink min-[1181px]:h-9 min-[1181px]:w-9 min-[1181px]:min-h-0 min-[1181px]:min-w-0 [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-w-[44px]"
         >
           <Bell className="h-4 w-4" aria-hidden="true" />
           {unreadCount > 0 && (
@@ -151,7 +151,7 @@ export function HubNotificationsPopover({
               size="sm"
               disabled={isMarking}
               onClick={() => void onMarkAllAsRead()}
-              className="h-7 shrink-0 gap-1 px-2 text-xs text-nx-ink-2 hover:text-nx-ink"
+              className="min-h-[44px] shrink-0 gap-1 px-2 text-xs text-nx-ink-2 hover:text-nx-ink min-[1181px]:h-7 min-[1181px]:min-h-0 [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px]"
             >
               <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t("workspaceHub.notifications.markAllRead")}</span>
@@ -187,7 +187,7 @@ export function HubNotificationsPopover({
                     aria-selected={isSelected}
                     onClick={() => setActiveTab(tabKey)}
                     className={cn(
-                      "h-7 rounded-nx-sm border px-2.5 text-xs transition-colors",
+                      "min-h-[44px] rounded-nx-sm border px-2.5 text-xs transition-colors min-[1181px]:h-7 min-[1181px]:min-h-0 [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px]",
                       isSelected
                         ? "border-nx-line-hi bg-nx-raised font-semibold text-nx-ink hover:bg-nx-raised"
                         : "border-transparent bg-transparent font-medium text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink",
@@ -214,7 +214,7 @@ export function HubNotificationsPopover({
                     variant="outline"
                     size="sm"
                     onClick={onRetry}
-                    className="h-7 gap-1.5 text-xs"
+                    className="min-h-[44px] gap-1.5 text-xs min-[1181px]:h-7 min-[1181px]:min-h-0 [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px]"
                   >
                     <RefreshCw className="h-3 w-3" aria-hidden="true" />
                     {t("workspaceHub.notifications.retry")}
