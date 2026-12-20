@@ -16,7 +16,6 @@ import {
   Blocks,
   Paintbrush,
   ScanEye,
-  Store,
   LayoutGrid,
   LayoutDashboard,
 } from "lucide-react";
@@ -34,7 +33,6 @@ import type { LoginSlotId, ContentBlock } from "@core/common/types/login-brandin
 import { StylePanel } from "./StylePanel";
 import { AdvancedPanel } from "./AdvancedPanel";
 import { AccessibilityPanel } from "./AccessibilityPanel";
-import { ThemeMarketplacePanel } from "./ThemeMarketplacePanel";
 import { BuilderPanel } from "./builder/BuilderPanel";
 import { DashboardBuilderTab } from "./DashboardBuilderTab";
 import type { DashboardThemeSettings } from "../../domain/entities/StudioDraft";
@@ -50,10 +48,6 @@ interface StudioSidebarProps {
   removeBlock: (slotId: LoginSlotId, index: number) => void;
   moveBlock: (slotId: LoginSlotId, fromIndex: number, direction: "up" | "down") => void;
   updateBlock: (slotId: LoginSlotId, index: number, block: ContentBlock) => void;
-  // Theme marketplace callbacks
-  onThemeApplied?: () => void;
-  onPreviewTheme?: (themeDataJson: string) => void;
-  onExitPreview?: () => void;
   // Multi-page branding
   activeAuthPage: AuthPageId;
   getPageOverride: (pageId: AuthPageId) => AuthPageOverride;
@@ -85,7 +79,6 @@ const TABS: { id: StudioPanel; icon: typeof Layout; labelKey: string; section?: 
   // System
   { id: "advanced", icon: Layers, labelKey: "studio.tab.advanced", section: "system" },
   { id: "accessibility", icon: ScanEye, labelKey: "studio.tab.accessibility", section: "system" },
-  { id: "themes", icon: Store, labelKey: "studio.tab.themes", section: "system" },
 ];
 
 /**
@@ -228,13 +221,6 @@ export function StudioSidebar(props: StudioSidebarProps) {
               draft={draft}
               updateDraft={updateDraft}
               batchUpdateDraft={batchUpdateDraft}
-            />
-          )}
-          {activePanel === "themes" && (
-            <ThemeMarketplacePanel
-              onApplySuccess={props.onThemeApplied}
-              onPreviewTheme={props.onPreviewTheme}
-              onExitPreview={props.onExitPreview}
             />
           )}
           {activePanel === "builder" && (

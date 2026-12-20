@@ -16,3 +16,21 @@ it.each([
     expected,
   );
 });
+
+it.each([
+  ["en", "/fonts/inter/Inter_18pt-Regular.ttf", "/fonts/cairo/Cairo-Regular.ttf"],
+  ["ar", "/fonts/cairo/Cairo-Regular.ttf", "/fonts/inter/Inter_18pt-Regular.ttf"],
+])(
+  "preloads only the active locale primary font without leaking placeholders (%s)",
+  (lang, expectedHref, forbiddenHref) => {
+    const request = new Request("http://localhost:3000/login", {
+      headers: { cookie: `scr_lang=${lang}` },
+    });
+    const rendered = renderDocument("__SCRIPE_FONT__|__SCRIPE_FONT_PRELOAD__", request, "nonce");
+    expect(rendered).toContain(`href="${expectedHref}"`);
+    expect(rendered).toContain('rel="preload" as="font" type="font/ttf"');
+    expect(rendered).toContain("crossorigin");
+    expect(rendered).not.toContain(forbiddenHref);
+    expect(rendered).not.toMatch(/__SCRIPE_[A-Z_]+__/);
+  },
+);

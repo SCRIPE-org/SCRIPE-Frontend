@@ -4,13 +4,25 @@
  * Types, accent palette definitions, DOM/localStorage persistence helpers,
  * and hydration sync utilities for `useWorkstationPreferencesViewModel`.
  */
+import { STORAGE_KEYS } from "@core/config/storage-keys";
 import type { SovereignPreferencesSlice } from "../../domain/entities/SovereignAccountWorkstationEntities";
 
 /** Supported brand accent hue identifiers. */
 export type AccentHue = "signal-lime" | "electric-emerald" | "ocean-blue" | "amber-gold";
 
-/** Supported workstation UI density presets. */
-export type UiDensity = "comfortable" | "compact";
+/** Supported workstation UI density presets (3-step canonical ladder). */
+export type UiDensity = "compact" | "default" | "comfortable";
+
+/** Normalizes legacy/stored density values (`"spacious"` → `"comfortable"`). */
+export function normalizeUiDensity(value: unknown): UiDensity | null {
+  if (value === "compact" || value === "default" || value === "comfortable") {
+    return value;
+  }
+  if (value === "spacious") {
+    return "comfortable";
+  }
+  return null;
+}
 
 /** Supported numeral formatting systems (`latn` or `arab`). */
 export type NumeralSystem = "latn" | "arab";
@@ -164,13 +176,24 @@ export function applyNumeralSystemDom(next: NumeralSystem): void {
   }
 }
 
-/** Applies or clears `<html data-reduced-motion="true">` in the browser document. */
+/** Applies or clears `<html data-reduced-motion="true">` and its pre-paint storage mirror. */
 export function applyReducedMotionDom(checked: boolean): void {
   if (typeof document !== "undefined") {
     if (checked) {
       document.documentElement.setAttribute("data-reduced-motion", "true");
     } else {
       document.documentElement.removeAttribute("data-reduced-motion");
+    }
+  }
+  if (typeof window !== "undefined") {
+    try {
+      if (checked) {
+        localStorage.setItem(STORAGE_KEYS.PREF_REDUCED_MOTION, "true");
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.PREF_REDUCED_MOTION);
+      }
+    } catch {
+      // ignore storage restrictions
     }
   }
 }
@@ -202,10 +225,11 @@ export function hydrateErgonomicsFromPreferences(
     setters.setAccentState(hue);
     applyAccentDom(hue);
   }
-  if (preferences.density === "compact" || preferences.density === "comfortable") {
-    setters.setDensityState(preferences.density);
-    setters.setAppStoreDensity(preferences.density);
-    applyDensityDom(preferences.density);
+  const normalizedDensity = normalizeUiDensity(preferences.density);
+  if (normalizedDensity) {
+    setters.setDensityState(normalizedDensity);
+    setters.setAppStoreDensity(normalizedDensity);
+    applyDensityDom(normalizedDensity);
   }
   if (preferences.operatingTimezone) {
     setters.setTimezoneState(preferences.operatingTimezone);

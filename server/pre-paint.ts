@@ -218,9 +218,21 @@ export const PRE_PAINT_INIT_SCRIPT = `(function() {
     if (cfg.highContrast === true) {
       root.setAttribute("data-high-contrast", "true");
     }
-    if (cfg.reducedMotion === true) {
+    if (
+      cfg.reducedMotion === true ||
+      ls.getItem(${JSON.stringify(STORAGE_KEYS.PREF_REDUCED_MOTION)}) === "true"
+    ) {
       root.setAttribute("data-reduced-motion", "true");
     }
+
+    var rawDensity = ls.getItem(${JSON.stringify(STORAGE_KEYS.PREF_DENSITY)});
+    var effectiveDensity =
+      rawDensity === "compact" || rawDensity === "default" || rawDensity === "comfortable"
+        ? rawDensity
+        : rawDensity === "spacious"
+          ? "comfortable"
+          : "comfortable";
+    root.setAttribute("data-density", effectiveDensity);
 
     if (typeof cfg.fontSize === "string" && hasOwn.call(fontSizes, cfg.fontSize)) {
       root.style.setProperty("--font-size-base", fontSizes[cfg.fontSize]);

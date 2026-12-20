@@ -1269,6 +1269,7 @@ export const ar = {
       privacyBlurOff: "تمويه الخصوصية متوقف",
       stageSampleHeader: "نموذج قياسات العمليات المؤسسية والعقود",
       compactMode: "كثافة مدمجة",
+      defaultMode: "كثافة قياسية",
       comfortableMode: "كثافة مريحة",
       livePreviewBadge: "معاينة حية",
       stageMetric1Label: "مؤشر توافر النظام SLA",

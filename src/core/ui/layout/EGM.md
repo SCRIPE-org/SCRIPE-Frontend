@@ -13,7 +13,7 @@ Authenticated Nexus application shell (`NexusLayout`, `DashboardLayout`), shared
 
 ## Invariants
 
-- **Single Nexus Shell**: `NexusLayout` is the sole authenticated workspace shell; legacy layout chrome variants are retired.
+- **Dual-Mode Shell (`data-shell="adaptive" | "legacy-nexus"`)**: `DEFAULT_SHELL_KIND` remains `"legacy-nexus"` (`scr_shell_mode` storage/cookie key) while Adaptive Shell (`./adaptive/`) rolls out side-by-side (`UX-DEC-06`); keep `src/core/ui/layout/nexus/**` layout geometry preserved.
 - **RTL & Active-Route Determinism**: Navigation rails use logical start/end spacing and direction-aware icons (`PanelMenuIconRTL`, `PanelCollapseIconRTL`), and active ancestry resolves via `findActiveAncestry`.
 - **Contrast Compliance**: All shell surfaces, topbar pills, and tenant banners adhere to Nexus `bg-nx-*` / `text-nx-*` semantic tokens (`FE-037`).
 

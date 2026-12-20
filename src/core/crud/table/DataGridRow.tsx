@@ -158,7 +158,10 @@ export function DataGridRow<T extends Record<string, unknown>>({
                   defaultValue: isExpanded ? "Collapse" : "Expand",
                 })}
                 onClick={() => toggleExpandedRow(rowId)}
-                className={cn("h-7 w-7 p-0 text-nx-ink-3 hover:text-nx-ink", styles.touchTarget)}
+                className={cn(
+                  "h-7 min-h-0 w-7 p-0 text-nx-ink-3 hover:text-nx-ink",
+                  styles.touchTarget,
+                )}
               >
                 {isExpanded ? (
                   <ChevronDown className="h-4 w-4" aria-hidden="true" />

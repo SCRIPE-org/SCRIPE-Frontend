@@ -13,6 +13,22 @@
 @theme inline {
   --font-arabic: var(--font-cairo), system-ui, sans-serif;
 
+  /* Semantic typography scale (rem-based for root --font-size-base & 200% zoom scaling) */
+  --text-kpi: 1.5rem;
+  --text-kpi--line-height: 1.15;
+  --text-page-title: 1.375rem;
+  --text-page-title--line-height: 1.25;
+  --text-section: 1rem;
+  --text-section--line-height: 1.35;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.5;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.35;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.35;
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1.2;
+
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
@@ -330,7 +346,7 @@ html:root[data-high-contrast="true"] [data-sileo-toast] {
 
 [data-sileo-viewport] [data-sileo-title] {
   font-family: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: -0.015em;
   padding-inline-end: 0.25rem;
@@ -348,7 +364,7 @@ html:root[data-high-contrast="true"] [data-sileo-toast] {
 
 [data-sileo-viewport] [data-sileo-description] {
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   line-height: 1.45;
   text-align: start;
   overflow-wrap: anywhere;
@@ -368,7 +384,7 @@ html:root[data-high-contrast="true"] [data-sileo-toast] {
 
 [data-sileo-viewport] [data-sileo-button] {
   font-family: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   height: auto;
   min-height: 1.875rem;
@@ -535,12 +551,12 @@ input[type="checkbox"][aria-hidden="true"] {
    stop the sweep is :root. */
 @media (prefers-reduced-motion: reduce) {
   :root {
-    transition: none;
+    transition-duration: 0.01ms;
   }
 }
 
 html[data-reduced-motion="true"] {
-  transition: none;
+  transition-duration: 0.01ms;
 }
 
 /* ============================================================================
@@ -689,13 +705,17 @@ html[data-reduced-motion="true"] {
 
 @media (prefers-reduced-motion: reduce) {
   .scripe-monument-settle {
-    animation: none;
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    animation-delay: 0ms;
     transform: none;
     opacity: 1;
   }
 }
 html[data-reduced-motion="true"] .scripe-monument-settle {
-  animation: none;
+  animation-duration: 0.01ms;
+  animation-iteration-count: 1;
+  animation-delay: 0ms;
   transform: none;
   opacity: 1;
 }
@@ -734,7 +754,9 @@ html[data-reduced-motion="true"] .scripe-monument-settle {
 
 @media (prefers-reduced-motion: reduce) {
   .scripe-stage-light {
-    animation: none;
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    animation-delay: 0ms;
     opacity: 1;
   }
   .scripe-highlight-sweep {
@@ -742,7 +764,9 @@ html[data-reduced-motion="true"] .scripe-monument-settle {
   }
 }
 html[data-reduced-motion="true"] .scripe-stage-light {
-  animation: none;
+  animation-duration: 0.01ms;
+  animation-iteration-count: 1;
+  animation-delay: 0ms;
   opacity: 1;
 }
 html[data-reduced-motion="true"] .scripe-highlight-sweep {
@@ -751,14 +775,18 @@ html[data-reduced-motion="true"] .scripe-highlight-sweep {
 @media (prefers-reduced-motion: reduce) {
   .scripe-line-rise,
   .scripe-fade-in {
-    animation: none;
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    animation-delay: 0ms;
     transform: none;
     opacity: 1;
   }
 }
 html[data-reduced-motion="true"] .scripe-line-rise,
 html[data-reduced-motion="true"] .scripe-fade-in {
-  animation: none;
+  animation-duration: 0.01ms;
+  animation-iteration-count: 1;
+  animation-delay: 0ms;
   transform: none;
   opacity: 1;
 }
@@ -2280,8 +2308,10 @@ html {
    ======================================== */
 :root[data-animation="none"] *,
 [data-reduced-motion="true"] * {
-  transition: none !important;
-  animation: none !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
 }
 
 /* These companion rules target :root directly for the --workspace-hue /
@@ -2289,7 +2319,7 @@ html {
    (--nx-t-*) per user animationLevel without attaching transition-property: all
    to arbitrary DOM nodes via `*`. */
 :root[data-animation="none"] {
-  transition: none;
+  transition-duration: 0.01ms;
 }
 
 :root[data-animation="minimal"] {
@@ -2735,14 +2765,16 @@ html[lang="ar"],
    ======================================== */
 html[data-reduced-motion="true"] {
   scroll-behavior: auto !important;
-  transition: none !important;
+  transition-duration: 0.01ms !important;
 }
 
 html[data-reduced-motion="true"] *,
 html[data-reduced-motion="true"] *::before,
 html[data-reduced-motion="true"] *::after {
-  animation: none !important;
-  transition: none !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
 }
 
 /* ============================================================================
@@ -4299,8 +4331,14 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
   /* evolved dark ladder — cures #050506 black crush while preserving obsidian depth */
   --nx-ground: var(--scripe-bg, #0b0d10);
   --nx-surface: var(--scripe-surface, #15181c);
-  --nx-raised: var(--scripe-surface-raised, #1f242b); /* stepped clearly above #15181c for nested cards/headers */
-  --nx-raised-2: var(--scripe-surface-raised-2, #272d36); /* subtle container/popover elevation tier */
+  --nx-raised: var(
+    --scripe-surface-raised,
+    #1f242b
+  ); /* stepped clearly above #15181c for nested cards/headers */
+  --nx-raised-2: var(
+    --scripe-surface-raised-2,
+    #272d36
+  ); /* subtle container/popover elevation tier */
 
   /* ink — dark text/muted/faint (>= 4.59:1 even on --nx-raised-2) */
   --nx-ink: var(--scripe-text, #f7f8f5);
@@ -4726,15 +4764,51 @@ a.bg-nx-accent-fill:not([aria-disabled="true"]),
   min-height: 2.25rem; /* 36px row vs ~44px comfortable */
 }
 
+/* Canonical 3-step density ladder in rem (scales proportionally with --font-size-base;
+   36 / 44 / 52px rows at the 16px root). Default remains "comfortable" (3.25rem row)
+   matching BE AdminPreference and DataGrid defaults. */
+:root,
+html[data-density="comfortable"] {
+  --nx-density-row-h: 3.25rem;
+  --nx-density-head-h: 2.75rem;
+  --nx-density-cell-py: 0.75rem;
+  --nx-density-cell-px: 1rem;
+  --nx-density-control-h: 2.5rem;
+  --nx-density-card-p: 1.25rem;
+  --nx-density-gap: 1rem;
+}
+
+html[data-density="default"] {
+  --nx-density-row-h: 2.75rem;
+  --nx-density-head-h: 2.5rem;
+  --nx-density-cell-py: 0.625rem;
+  --nx-density-cell-px: 0.875rem;
+  --nx-density-control-h: 2.25rem;
+  --nx-density-card-p: 1rem;
+  --nx-density-gap: 0.75rem;
+}
+
+html[data-density="compact"] {
+  --nx-density-row-h: 2.25rem;
+  --nx-density-head-h: 2.25rem;
+  --nx-density-cell-py: 0.375rem;
+  --nx-density-cell-px: 0.75rem;
+  --nx-density-control-h: 2rem;
+  --nx-density-card-p: 0.75rem;
+  --nx-density-gap: 0.5rem;
+}
+
 /* Table-level density override — controlled directly on [data-scripe-grid-surface]
-   via data-density ("compact" | "comfortable"), decoupled from Settings tableStyle
-   so toolbar controls and footer chrome remain untouched. */
+   via data-density ("compact" | "default" | "comfortable"), decoupled from Settings tableStyle
+   so toolbar controls and footer chrome remain untouched. Row height uses height on tr/td
+   because CSS table layout ignores min-height on table-row elements. */
 [data-scripe-grid-surface][data-density="compact"] table th {
   height: 2.25rem;
   padding-block: 0.375rem;
 }
 
 [data-scripe-grid-surface][data-density="compact"] table td {
+  height: 2.25rem;
   padding-block: 0.375rem;
 }
 
@@ -4743,7 +4817,25 @@ a.bg-nx-accent-fill:not([aria-disabled="true"]),
 }
 
 [data-scripe-grid-surface][data-density="compact"] table tbody tr {
-  min-height: 2.25rem;
+  height: 2.25rem;
+}
+
+[data-scripe-grid-surface][data-density="default"] table th {
+  height: 2.5rem;
+  padding-block: 0.625rem;
+}
+
+[data-scripe-grid-surface][data-density="default"] table td {
+  height: 2.75rem;
+  padding-block: 0.625rem;
+}
+
+[data-scripe-grid-surface][data-density="default"] table :is(th, td):not(:has([role="checkbox"])) {
+  padding-inline: 0.875rem;
+}
+
+[data-scripe-grid-surface][data-density="default"] table tbody tr {
+  height: 2.75rem;
 }
 
 [data-scripe-grid-surface][data-density="comfortable"] table th {
@@ -4752,6 +4844,7 @@ a.bg-nx-accent-fill:not([aria-disabled="true"]),
 }
 
 [data-scripe-grid-surface][data-density="comfortable"] table td {
+  height: 3.25rem;
   padding-block: 0.75rem;
 }
 
@@ -4762,7 +4855,7 @@ a.bg-nx-accent-fill:not([aria-disabled="true"]),
 }
 
 [data-scripe-grid-surface][data-density="comfortable"] table tbody tr {
-  min-height: 2.75rem;
+  height: 3.25rem;
 }
 
 /* ============================================================================

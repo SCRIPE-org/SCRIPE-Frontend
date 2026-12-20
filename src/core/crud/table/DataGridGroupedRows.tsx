@@ -53,7 +53,7 @@ export function DataGridGroupedRows<T extends Record<string, unknown>>({
                 aria-expanded={!isCollapsed}
                 onClick={() => toggleGroup(group.key)}
                 className={cn(
-                  "h-7 gap-1.5 px-2 text-xs font-semibold text-nx-ink",
+                  "h-7 min-h-0 gap-1.5 px-2 text-xs font-semibold text-nx-ink",
                   styles.touchRowTarget,
                 )}
               >

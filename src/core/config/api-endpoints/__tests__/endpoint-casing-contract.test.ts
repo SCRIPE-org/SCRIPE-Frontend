@@ -73,18 +73,10 @@ const MULTIWORD_NOT_KEBAB = /[a-z0-9][A-Z]/;
 
 /**
  * Documented allowlist — segments this guard intentionally does NOT flag as a
- * casing defect, because renaming them would not fix anything.
- *
- * ThemeBundles: verified there is NO `ThemeBundlesController` (or any
- * controller serving "bundle") anywhere in SCRIPE-Backend, at any casing —
- * see reports/system-recovery/manifests/backend-api-routes.json (0 matches
- * for /bundle/i). BRANDING_ENDPOINTS.BUNDLES.* is live-consumed by
- * ThemeBundleService / useThemeBundleViewModel / SaveBundleDialog, so this is
- * a genuine missing-backend-feature gap, tracked separately in the recovery
- * ledger — not a kebab-case rename. Kebab-casing it would only trade one
- * 404 spelling for another and hide the real defect from this guard.
+ * casing defect. Cleared once retired `BRANDING_ENDPOINTS.BUNDLES` (`ThemeBundles`)
+ * was removed under `SCRIPE-825` (`FE-825-S1`).
  */
-const ALLOWED_NON_KEBAB_CONTROLLERS = new Set(["ThemeBundles"]);
+const ALLOWED_NON_KEBAB_CONTROLLERS = new Set<string>();
 
 const files = endpointFiles(SRC);
 

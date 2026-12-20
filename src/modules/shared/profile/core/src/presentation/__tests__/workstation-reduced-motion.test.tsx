@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   applyReducedMotionDom,
   hydrateErgonomicsFromPreferences,
+  normalizeUiDensity,
 } from "../utils/preferences-ergonomics.utils";
 import { useWorkstationPreferencesViewModel } from "../viewmodels/useWorkstationPreferencesViewModel";
 import type { SovereignPreferencesSlice } from "../../domain/entities/SovereignAccountWorkstationEntities";
@@ -95,14 +96,24 @@ describe("data-reduced-motion DOM & ViewModel contract", () => {
     document.documentElement.removeAttribute("data-reduced-motion");
   });
 
-  it("writes explicit 'true' value when enabled and removes attribute when disabled", () => {
+  it("writes explicit 'true' value and pre-paint storage mirror when enabled and clears both when disabled", () => {
     applyReducedMotionDom(true);
     expect(document.documentElement.getAttribute("data-reduced-motion")).toBe("true");
     expect(document.documentElement.matches('[data-reduced-motion="true"]')).toBe(true);
+    expect(window.localStorage.setItem).toHaveBeenCalledWith("scr_pref_reduced_motion", "true");
 
     applyReducedMotionDom(false);
     expect(document.documentElement.hasAttribute("data-reduced-motion")).toBe(false);
     expect(document.documentElement.getAttribute("data-reduced-motion")).toBeNull();
+    expect(window.localStorage.removeItem).toHaveBeenCalledWith("scr_pref_reduced_motion");
+  });
+
+  it("normalizes canonical 3-step densities and maps legacy spacious to comfortable", () => {
+    expect(normalizeUiDensity("compact")).toBe("compact");
+    expect(normalizeUiDensity("default")).toBe("default");
+    expect(normalizeUiDensity("comfortable")).toBe("comfortable");
+    expect(normalizeUiDensity("spacious")).toBe("comfortable");
+    expect(normalizeUiDensity("invalid")).toBeNull();
   });
 
   it("hydrates reducedMotionEnabled round-trip cleanly via hydrateErgonomicsFromPreferences", () => {

@@ -170,15 +170,32 @@ describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with TanStack route desti
     expect(missingFromManifest).toEqual([]);
   });
 
-  it("contains zero ghost routes in APP_ROUTE_MANIFEST that lack a TanStack destination", () => {
+  it("contains zero ghost routes in APP_ROUTE_MANIFEST that lack a TanStack destination (except retired/deferred tombstones)", () => {
     const diskSet = new Set(diskRoutes);
-    const ghostManifestRoutes = manifestPatterns.filter((r) => !diskSet.has(r));
+    const tombstoneSet = new Set(
+      APP_ROUTE_MANIFEST.filter((entry) => {
+        const availability = getRouteAvailability(entry);
+        return availability === "retired" || availability === "deferred";
+      }).map((entry) => entry.pattern),
+    );
+    const ghostManifestRoutes = manifestPatterns.filter(
+      (r) => !diskSet.has(r) && !tombstoneSet.has(r),
+    );
     expect(ghostManifestRoutes).toEqual([]);
   });
 
-  it("maintains exact 1:1 parity between TanStack route destinations and PAGE_PERMISSIONS (zero missing, zero ghosts)", () => {
+  it("maintains exact 1:1 parity between TanStack route destinations and PAGE_PERMISSIONS (allowing retired/deferred tombstones)", () => {
+    const diskSet = new Set(diskRoutes);
+    const tombstoneSet = new Set(
+      APP_ROUTE_MANIFEST.filter((entry) => {
+        const availability = getRouteAvailability(entry);
+        return availability === "retired" || availability === "deferred";
+      }).map((entry) => entry.pattern),
+    );
     const missingPermissions = diskRoutes.filter((r) => !pagePermissionSet.has(r));
-    const ghostPermissions = pagePermissionKeys.filter((r) => !new Set(diskRoutes).has(r));
+    const ghostPermissions = pagePermissionKeys.filter(
+      (r) => !diskSet.has(r) && !tombstoneSet.has(r),
+    );
 
     expect(missingPermissions).toEqual([]);
     expect(ghostPermissions).toEqual([]);

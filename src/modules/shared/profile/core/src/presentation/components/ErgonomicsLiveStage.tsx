@@ -4,7 +4,7 @@
  * ErgonomicsLiveStage
  *
  * Interactive zero-flicker live preview stage for Relay vNext Theme Modes,
- * Club Accent Hues, Interface Density (Comfortable vs Compact), and Broadcast Privacy Blur (Alt+P).
+ * Club Accent Hues, Interface Density (Compact, Default, Comfortable), and Broadcast Privacy Blur (Alt+P).
  */
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
@@ -28,6 +28,7 @@ export function ErgonomicsLiveStage({
 }: ErgonomicsLiveStageProps) {
   const { t } = useI18n();
   const isCompact = density === "compact";
+  const isDefault = density === "default";
 
   return (
     <Card
@@ -77,7 +78,7 @@ export function ErgonomicsLiveStage({
       <CardContent>
         <div
           className={`rounded-xl border border-nx-line bg-nx-ground transition-all ${
-            isCompact ? "p-3 space-y-2" : "p-5 space-y-3.5"
+            isCompact ? "p-3 space-y-2" : isDefault ? "p-4 space-y-3" : "p-5 space-y-3.5"
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
@@ -92,7 +93,9 @@ export function ErgonomicsLiveStage({
                 <span className="text-[10px] text-nx-ink-3 font-mono">
                   {isCompact
                     ? t("profile.preferences.compactMode")
-                    : t("profile.preferences.comfortableMode")}
+                    : isDefault
+                      ? t("profile.preferences.defaultMode")
+                      : t("profile.preferences.comfortableMode")}
                 </span>
               </div>
             </div>
