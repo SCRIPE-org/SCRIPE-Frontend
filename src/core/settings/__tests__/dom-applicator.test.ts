@@ -142,4 +142,44 @@ describe("applySettingsToDOM", () => {
       root.removeAttribute("data-reduced-motion");
     }
   });
+
+  it("mirrors PREF_HIGH_CONTRAST ('true'/'false') and PREF_FONT_SIZE without stale SettingsProvider clobber", async () => {
+    const root = document.documentElement;
+    const store = new Map<string, string>([
+      [STORAGE_KEYS.PREF_HIGH_CONTRAST, "true"],
+      [STORAGE_KEYS.PREF_FONT_SIZE, "large"],
+    ]);
+    const getItemSpy = vi
+      .spyOn(window.localStorage, "getItem")
+      .mockImplementation((key) => store.get(key) ?? null);
+
+    try {
+      applySettingsToDOM({
+        ...defaultSettings,
+        highContrast: false,
+        fontSize: "medium",
+      });
+      await flushRaf();
+
+      expect(root.getAttribute("data-high-contrast")).toBe("true");
+      expect(root.style.getPropertyValue("--font-size-base")).toBe("20px");
+
+      // Explicit "false" removes data-high-contrast even if legacy settings.highContrast is true
+      store.set(STORAGE_KEYS.PREF_HIGH_CONTRAST, "false");
+      store.set(STORAGE_KEYS.PREF_FONT_SIZE, "small");
+      applySettingsToDOM({
+        ...defaultSettings,
+        highContrast: true,
+        fontSize: "xl",
+      });
+      await flushRaf();
+
+      expect(root.hasAttribute("data-high-contrast")).toBe(false);
+      expect(root.style.getPropertyValue("--font-size-base")).toBe("14px");
+    } finally {
+      getItemSpy.mockRestore();
+      root.removeAttribute("data-high-contrast");
+      root.style.removeProperty("--font-size-base");
+    }
+  });
 });
