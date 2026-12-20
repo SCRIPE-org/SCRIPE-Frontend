@@ -1714,6 +1714,7 @@ export const ar = {
     lastPage: "الصفحة الأخيرة",
     previousPage: "الصفحة السابقة",
     nextPage: "الصفحة التالية",
+    pagination: "التنقل بين الصفحات",
     goToPage: "الذهاب للصفحة",
     rowsPerPage: "صفوف في الصفحة",
     selectAll: "تحديد جميع الصفوف",

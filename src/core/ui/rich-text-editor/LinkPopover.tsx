@@ -6,7 +6,7 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@core/ui/tooltip";
 import { useI18n } from "@core/providers/i18n-provider";
 import { sanitizeEmailHref } from "@core/common/sanitize";
 import { Link as LinkIcon } from "lucide-react";
@@ -40,30 +40,28 @@ export function LinkPopover({ editor }: { editor: Editor }) {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <TooltipProvider delayDuration={300}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <PopoverTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className={cn("h-8 w-8 p-0", isLinked && "bg-nx-accent-wash text-nx-accent")}
-                onClick={() => {
-                  const existing = editor.getAttributes("link").href;
-                  setUrl(existing || "");
-                  setOpen(true);
-                }}
-                aria-label={t("editor.toolbar.link.trigger")}
-                aria-pressed={isLinked}
-              >
-                <LinkIcon className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </PopoverTrigger>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">{t("editor.toolbar.link.trigger")}</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+      <Tooltip delayDuration={300}>
+        <TooltipTrigger asChild>
+          <PopoverTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className={cn("h-8 w-8 p-0", isLinked && "bg-nx-accent-wash text-nx-accent")}
+              onClick={() => {
+                const existing = editor.getAttributes("link").href;
+                setUrl(existing || "");
+                setOpen(true);
+              }}
+              aria-label={t("editor.toolbar.link.trigger")}
+              aria-pressed={isLinked}
+            >
+              <LinkIcon className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </PopoverTrigger>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">{t("editor.toolbar.link.trigger")}</TooltipContent>
+      </Tooltip>
 
       <PopoverContent className="w-72 p-3" align="start">
         <div className="space-y-2">

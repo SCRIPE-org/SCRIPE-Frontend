@@ -883,6 +883,7 @@ export const en = {
     lastPage: "Last page",
     previousPage: "Previous page",
     nextPage: "Next page",
+    pagination: "Pagination",
     goToPage: "Go to page",
     rowsPerPage: "Rows per page",
     selectAll: "Select all rows",

@@ -19,6 +19,8 @@ interface SwitchProps extends React.ComponentPropsWithoutRef<typeof SwitchPrimit
    * the user thinks their toggle was rejected.
    */
   busy?: boolean;
+  /** Alias for `busy` matching the shared primitive `loading` contract. */
+  loading?: boolean;
   /**
    * The value is shown but cannot be edited. Not the same as `disabled` — it
    * stays focusable and keeps its live colours, matching the read-only field
@@ -85,6 +87,7 @@ const Switch = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Root>, 
       offLabel,
       switchStyle: overrideSwitchStyle,
       busy = false,
+      loading = false,
       readOnly = false,
       onCheckedChange,
       onKeyDown,
@@ -106,7 +109,8 @@ const Switch = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Root>, 
     // enforcement lives on the handlers rather than on pointer-events: the
     // control stays hoverable (tooltips) and focusable (screen readers), it
     // just refuses to move.
-    const isInert = busy || readOnly;
+    const isBusy = busy || loading;
+    const isInert = isBusy || readOnly;
 
     const rootClassName = cn(
       "peer relative inline-flex shrink-0 cursor-pointer items-center rounded-full border p-0.5",
@@ -185,9 +189,9 @@ const Switch = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Root>, 
       // markup around a Checkbox did. Pinning the Root itself keeps ON on the
       // right in Arabic AND keeps the Root a real sibling.
       dir: "ltr" as const,
-      "data-busy": busy || undefined,
+      "data-busy": isBusy || undefined,
       "data-readonly": readOnly || undefined,
-      "aria-busy": busy || undefined,
+      "aria-busy": isBusy || undefined,
       "aria-readonly": readOnly || undefined,
       onCheckedChange: (checked: boolean) => {
         if (isInert) return;

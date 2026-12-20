@@ -26,20 +26,28 @@
  */
 
 import * as React from "react";
+import { Slot } from "@radix-ui/react-slot";
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
 
 import { cn } from "@core/common/utils";
 import { ButtonProps } from "@core/ui/button";
 import { useI18n } from "@core/providers/i18n-provider";
 
-const Pagination = ({ className, ...props }: React.ComponentProps<"nav">) => (
-  <nav
-    role="navigation"
-    aria-label="pagination"
-    className={cn("mx-auto flex w-full justify-center", className)}
-    {...props}
-  />
-);
+const Pagination = ({
+  className,
+  "aria-label": ariaLabel,
+  ...props
+}: React.ComponentProps<"nav">) => {
+  const { t } = useI18n();
+  return (
+    <nav
+      role="navigation"
+      aria-label={ariaLabel ?? t("table.pagination")}
+      className={cn("mx-auto flex w-full justify-center", className)}
+      {...props}
+    />
+  );
+};
 Pagination.displayName = "Pagination";
 
 const PaginationContent = React.forwardRef<HTMLUListElement, React.ComponentProps<"ul">>(
@@ -65,28 +73,87 @@ const LINK_SIZES: Record<NonNullable<ButtonProps["size"]>, string> = {
 
 type PaginationLinkProps = {
   isActive?: boolean;
+  asChild?: boolean;
 } & Pick<ButtonProps, "size"> &
-  React.ComponentProps<"a">;
+  Omit<React.ComponentProps<"a">, "size"> &
+  Pick<React.ButtonHTMLAttributes<HTMLButtonElement>, "type" | "disabled">;
 
-const PaginationLink = ({ className, isActive, size = "icon", ...props }: PaginationLinkProps) => (
-  <a
-    aria-current={isActive ? "page" : undefined}
-    className={cn(
-      "inline-flex select-none items-center justify-center gap-1 rounded-nx-control border text-sm tabular-nums",
-      "transition-[color,background-color,border-color,box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-      "focus-visible:shadow-nx-focus focus-visible:outline-none",
-      // Bounds states: dedicated ink, no opacity maths over a tinted surface.
-      "aria-disabled:pointer-events-none aria-disabled:border-transparent aria-disabled:bg-transparent aria-disabled:text-nx-ink-3",
-      LINK_SIZES[size ?? "icon"],
-      isActive
-        ? // The lit edge — accent hairline, accent wash, accent ink.
-          "cursor-default border-nx-accent bg-nx-accent-wash font-semibold text-nx-accent"
-        : "cursor-pointer border-transparent bg-transparent font-medium text-nx-ink-2 hover:border-nx-line hover:bg-nx-hover hover:text-nx-ink active:shadow-[inset_0_0_0_1px_var(--nx-accent)]",
-      className,
-    )}
-    {...props}
-  />
-);
+const paginationLinkClassName = (
+  size: ButtonProps["size"],
+  isActive: boolean | undefined,
+  className: string | undefined,
+) =>
+  cn(
+    "inline-flex select-none items-center justify-center gap-1 rounded-nx-control border text-sm tabular-nums",
+    "transition-[color,background-color,border-color,box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
+    "focus-visible:shadow-nx-focus focus-visible:outline-none",
+    // Bounds states: dedicated ink, no opacity maths over a tinted surface.
+    "aria-disabled:pointer-events-none aria-disabled:border-transparent aria-disabled:bg-transparent aria-disabled:text-nx-ink-3",
+    "disabled:pointer-events-none disabled:border-transparent disabled:bg-transparent disabled:text-nx-ink-3",
+    LINK_SIZES[size ?? "icon"],
+    isActive
+      ? // The lit edge — accent hairline, accent wash, accent ink.
+        "cursor-default border-nx-accent bg-nx-accent-wash font-semibold text-nx-accent"
+      : "cursor-pointer border-transparent bg-transparent font-medium text-nx-ink-2 hover:border-nx-line hover:bg-nx-hover hover:text-nx-ink active:shadow-[inset_0_0_0_1px_var(--nx-accent)]",
+    className,
+  );
+
+const PaginationLink = ({
+  className,
+  isActive,
+  asChild = false,
+  size = "icon",
+  href,
+  type,
+  disabled,
+  "aria-disabled": ariaDisabled,
+  children,
+  ...props
+}: PaginationLinkProps) => {
+  const classes = paginationLinkClassName(size, isActive, className);
+  const resolvedAriaDisabled = ariaDisabled ?? (disabled ? true : undefined);
+
+  if (asChild) {
+    return (
+      <Slot
+        aria-current={isActive ? "page" : undefined}
+        aria-disabled={resolvedAriaDisabled}
+        className={classes}
+        {...props}
+      >
+        {children}
+      </Slot>
+    );
+  }
+
+  if (href === undefined) {
+    const buttonProps = props as React.ButtonHTMLAttributes<HTMLButtonElement>;
+    return (
+      <button
+        type={type ?? "button"}
+        disabled={disabled}
+        aria-current={isActive ? "page" : undefined}
+        aria-disabled={resolvedAriaDisabled}
+        className={classes}
+        {...buttonProps}
+      >
+        {children}
+      </button>
+    );
+  }
+
+  return (
+    <a
+      href={href}
+      aria-current={isActive ? "page" : undefined}
+      aria-disabled={resolvedAriaDisabled}
+      className={classes}
+      {...props}
+    >
+      {children}
+    </a>
+  );
+};
 PaginationLink.displayName = "PaginationLink";
 
 const PaginationPrevious = ({
