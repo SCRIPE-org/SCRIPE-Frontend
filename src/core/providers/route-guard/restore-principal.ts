@@ -1,3 +1,4 @@
+import { commitGuardPrincipal } from "./commit-principal";
 import { useAppStore } from "@core/store/useAppStore";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { getActivePrincipalKey, syncActivePrincipalKey } from "@core/common/active-principal";
@@ -86,39 +87,12 @@ export async function restoreGuardPrincipal(
           principalId: String(user.id),
         });
       }
-      const resolvedPermissions = (user.permissions ?? []) as Parameters<
-        GuardServices["setAuth"]
-      >[1];
-      const resolvedRoles = user.roles ?? [];
       const recordedPolicyAtRestore = activeTokenAtRestore
         ? getRecordedTokenSessionPolicy(activeTokenAtRestore)
         : null;
-      let restoreAuthPersistError: unknown = null;
-      try {
-        commitAuth(user, resolvedPermissions, resolvedRoles);
-      } catch (err) {
-        restoreAuthPersistError = err;
-        appLogger.warn(
-          "[RouteGuard] Non-fatal persistence error committing restored principal to storage",
-          err,
-        );
-      }
-      const stateAfterRestoreAuth = useAppStore.getState();
-      const restorePrincipalCommittedInMemory =
-        restoreAuthPersistError === null ||
-        Boolean(
-          stateAfterRestoreAuth.isAuthenticated &&
-          String(stateAfterRestoreAuth.user?.id ?? "") === String(user.id),
-        );
-      if (!restorePrincipalCommittedInMemory) {
-        if (activeTokenAtRestore) {
-          markAdoptedTokenPendingPolicyVerification(activeTokenAtRestore);
-        }
-        restoreError = toTransientAuthRefreshError(
-          restoreAuthPersistError instanceof Error
-            ? restoreAuthPersistError
-            : new Error("Failed to commit restored principal in memory"),
-        );
+      const commitError = commitGuardPrincipal(commitAuth, user, activeTokenAtRestore);
+      if (commitError) {
+        restoreError = commitError;
       } else {
         effectiveRestoreScopeKey = `${latestTargetRef.current.activeTenantId ?? user.tenantId ?? "platform"}:${user.username ?? ""}:1`;
         if (recordedPolicyAtRestore) {

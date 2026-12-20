@@ -1423,6 +1423,48 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     coord.resetSessionRefreshCoordinator();
   });
 
+  it.each(["tenant-1", "tenant-2"])(
+    "holds recovery when a failed principal write leaves a previous record with the same ID (%s)",
+    async (tenantId) => {
+      const coord = await import("@core/auth/session-refresh-coordinator");
+      coord.resetSessionRefreshCoordinator();
+      mockAppState.user = { id: "user-1", username: "admin", tenantId: "tenant-1" };
+      mockAccessToken.mockReturnValue("pending-profile-commit");
+      mockRefreshToken.mockImplementationOnce(async () => {
+        mockHasToken.mockReturnValue(true);
+        return { kind: "ok", value: { defaultRedirectPath: "/overview" } };
+      });
+      mockGetCurrentPrincipal.mockResolvedValue({
+        id: "user-1",
+        username: "admin",
+        tenantId,
+        permissions: [],
+        roles: [],
+      });
+      mockAppState.setAuth.mockImplementationOnce(() => {
+        throw new DOMException("Write failed", "QuotaExceededError");
+      });
+      const mounted = vi.fn();
+      function Protected() {
+        mounted();
+        return <div>Protected</div>;
+      }
+      const { unmount } = render(
+        <RouteGuard>
+          <Protected />
+        </RouteGuard>,
+      );
+      try {
+        await waitFor(() => expect(mockAppState.setAuth).toHaveBeenCalledTimes(1));
+        expect(await screen.findByTestId("session-recovery-view")).toBeInTheDocument();
+        expect(mounted).not.toHaveBeenCalled();
+        expect(mockForceLogout).not.toHaveBeenCalled();
+      } finally {
+        unmount();
+        coord.resetSessionRefreshCoordinator();
+      }
+    },
+  );
   it("tolerates commitAuth QuotaExceededError without logout and preserves SessionRecoveryView across null->tenant restoration", async () => {
     const coord = await import("@core/auth/session-refresh-coordinator");
     coord.resetSessionRefreshCoordinator();

@@ -1,3 +1,4 @@
+import { commitGuardPrincipal } from "./commit-principal";
 import { useAppStore } from "@core/store/useAppStore";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { getActivePrincipalKey, syncActivePrincipalKey } from "@core/common/active-principal";
@@ -151,39 +152,12 @@ export async function refreshGuardSession(
             principalId: String(user.id),
           });
         }
-        const resolvedPermissions = (user.permissions ?? []) as Parameters<
-          GuardServices["setAuth"]
-        >[1];
-        const resolvedRoles = user.roles ?? [];
         const finalPolicy =
           (activeTokenAtPrincipal ? getRecordedTokenSessionPolicy(activeTokenAtPrincipal) : null) ??
           refreshPolicy;
-        let authPersistError: unknown = null;
-        try {
-          commitAuth(user, resolvedPermissions, resolvedRoles);
-        } catch (err) {
-          authPersistError = err;
-          appLogger.warn(
-            "[RouteGuard] Non-fatal persistence error committing refreshed principal to storage",
-            err,
-          );
-        }
-        const stateAfterAuth = useAppStore.getState();
-        const principalCommittedInMemory =
-          authPersistError === null ||
-          Boolean(
-            stateAfterAuth.isAuthenticated &&
-            String(stateAfterAuth.user?.id ?? "") === String(user.id),
-          );
-        if (!principalCommittedInMemory) {
-          if (activeTokenAtPrincipal) {
-            markAdoptedTokenPendingPolicyVerification(activeTokenAtPrincipal);
-          }
-          failureError = toTransientAuthRefreshError(
-            authPersistError instanceof Error
-              ? authPersistError
-              : new Error("Failed to commit refreshed principal in memory"),
-          );
+        const commitError = commitGuardPrincipal(commitAuth, user, activeTokenAtPrincipal);
+        if (commitError) {
+          failureError = commitError;
         } else {
           effectiveFailureScopeKey = `${latestTargetRef.current.activeTenantId ?? user.tenantId ?? "platform"}:${user.username ?? ""}:1`;
           const postAuthCommit = commitSessionPolicyToRestoredStore(
