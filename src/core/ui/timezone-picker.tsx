@@ -60,12 +60,18 @@ function getZoneOffset(zone: string): string {
   }
 }
 
-function optionsFor(currentValue: string): { value: string; label: string }[] {
+function optionsFor(
+  currentValue: string,
+  showOffsets: boolean,
+): { value: string; label: string }[] {
   const zones = allSupportedTimeZones();
   const withCurrent =
     currentValue && !zones.includes(currentValue) ? [currentValue, ...zones] : zones;
 
   return withCurrent.map((zone) => {
+    if (!showOffsets) {
+      return { value: zone, label: zone };
+    }
     const offset = getZoneOffset(zone);
     return {
       value: zone,
@@ -82,6 +88,8 @@ export interface TimezonePickerProps {
   describedBy?: string;
   disabled?: boolean;
   placeholder?: string;
+  /** Appends current GMT/UTC offset suffix to option labels (default: `true`). */
+  showOffsets?: boolean;
   className?: string;
 }
 
@@ -93,10 +101,11 @@ export function TimezonePicker({
   describedBy,
   disabled,
   placeholder,
+  showOffsets = true,
   className,
 }: TimezonePickerProps): React.ReactElement {
   const { t } = useI18n();
-  const options = React.useMemo(() => optionsFor(value), [value]);
+  const options = React.useMemo(() => optionsFor(value, showOffsets), [value, showOffsets]);
   const resolvedAriaLabel =
     ariaLabel ?? t("components.timezonePicker.label", { defaultValue: "Time zone" });
   const resolvedPlaceholder =

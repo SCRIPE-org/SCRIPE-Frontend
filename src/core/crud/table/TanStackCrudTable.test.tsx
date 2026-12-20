@@ -3,6 +3,7 @@ import React, { createRef } from "react";
 import { describe, it, expect, vi } from "vitest";
 import { act, render, screen, fireEvent, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
+import { I18nProvider } from "@core/providers/i18n-provider";
 import { TanStackCrudTable } from "./TanStackCrudTable";
 import type { CrudColumn } from "../components/generic-crud-view";
 
@@ -321,20 +322,24 @@ describe("TanStackCrudTable", () => {
     const onPageSizeChange = vi.fn();
 
     const { rerender } = render(
-      <TanStackCrudTable
-        data={mockData}
-        columns={mockColumns}
-        pagination={{
-          itemsCount: 120,
-          pageSize: 20,
-          currentPage: 1,
-          pagesCount: 6,
-          onPageChange,
-          onPageSizeChange,
-          pageSizeOptions: [10, 25, 50],
-        }}
-      />,
+      <I18nProvider initialLanguage="en">
+        <TanStackCrudTable
+          data={mockData}
+          columns={mockColumns}
+          pagination={{
+            itemsCount: 120,
+            pageSize: 20,
+            currentPage: 1,
+            pagesCount: 6,
+            onPageChange,
+            onPageSizeChange,
+            pageSizeOptions: [10, 25, 50],
+          }}
+        />
+      </I18nProvider>,
     );
+
+    expect(screen.getByRole("navigation", { name: "Pagination" })).toBeInTheDocument();
 
     expect(
       screen.getByText(
@@ -344,35 +349,38 @@ describe("TanStackCrudTable", () => {
     expect(screen.getByText("1–20")).toHaveAttribute("dir", "ltr");
     expect(screen.getByText("Rows per page")).toBeInTheDocument();
 
-    const currentPageLink = screen.getByRole("link", { name: "1" });
+    const currentPageLink = screen.getByRole("button", { name: "1" });
     expect(currentPageLink).toHaveAttribute("aria-current", "page");
     fireEvent.click(currentPageLink);
     expect(onPageChange).not.toHaveBeenCalled();
 
-    const prevBtn = screen.getByRole("link", { name: /previous page/i });
+    const prevBtn = screen.getByRole("button", { name: /previous page/i });
     expect(prevBtn).toHaveAttribute("aria-disabled", "true");
+    expect(prevBtn).toBeDisabled();
     fireEvent.click(prevBtn);
     expect(onPageChange).not.toHaveBeenCalled();
 
-    const page4Link = screen.getByRole("link", { name: "4" });
+    const page4Link = screen.getByRole("button", { name: "4" });
     fireEvent.click(page4Link);
     expect(onPageChange).toHaveBeenCalledWith(4);
 
     rerender(
-      <TanStackCrudTable
-        data={mockData}
-        columns={mockColumns}
-        hidePagination
-        pagination={{
-          itemsCount: 120,
-          pageSize: 20,
-          currentPage: 1,
-          pagesCount: 6,
-          onPageChange,
-        }}
-      />,
+      <I18nProvider initialLanguage="en">
+        <TanStackCrudTable
+          data={mockData}
+          columns={mockColumns}
+          hidePagination
+          pagination={{
+            itemsCount: 120,
+            pageSize: 20,
+            currentPage: 1,
+            pagesCount: 6,
+            onPageChange,
+          }}
+        />
+      </I18nProvider>,
     );
-    expect(screen.queryByRole("navigation", { name: "pagination" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Pagination" })).not.toBeInTheDocument();
   });
 
   it("discards a pending Arabic query on tenant change with storage disabled", () => {

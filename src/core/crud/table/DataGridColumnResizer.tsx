@@ -128,6 +128,7 @@ export function DataGridColumnResizer<T>({
       aria-valuenow={currentWidthValue}
       aria-valuemin={minW}
       aria-valuemax={maxW}
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
       data-testid={`resize-handle-${colCfg.key}`}
       onClick={(e) => e.stopPropagation()}

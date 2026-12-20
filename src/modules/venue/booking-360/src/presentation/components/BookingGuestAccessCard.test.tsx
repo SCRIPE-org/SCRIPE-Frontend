@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent, within } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { BookingGuestAccessCard } from "./BookingGuestAccessCard";
 
@@ -100,7 +100,7 @@ describe("BookingGuestAccessCard", () => {
     });
   });
 
-  it("revokes guest link when user clicks revoke", async () => {
+  it("revokes guest link after confirming in ConfirmationDialog without window.confirm", async () => {
     booking360RepoMock.getGuestAccessStatus.mockResolvedValue({
       hasActiveLink: true,
       expiresAtUtc: "2026-10-15T00:00:00Z",
@@ -108,7 +108,7 @@ describe("BookingGuestAccessCard", () => {
     });
 
     booking360RepoMock.revokeGuestAccess.mockResolvedValueOnce(undefined);
-    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
 
     render(<BookingGuestAccessCard reservationId="res-123" t={(k) => k} />);
 
@@ -118,11 +118,65 @@ describe("BookingGuestAccessCard", () => {
 
     fireEvent.click(screen.getByText("Revoke Access"));
 
+    const dialog = await screen.findByRole("alertdialog");
+    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(booking360RepoMock.revokeGuestAccess).not.toHaveBeenCalled();
+
+    const buttons = within(dialog).getAllByRole("button");
+    fireEvent.click(buttons[buttons.length - 1]);
+
     await waitFor(() => {
       expect(booking360RepoMock.revokeGuestAccess).toHaveBeenCalledWith(
         "res-123",
         "Revoked by operator",
       );
     });
+  });
+
+  it("resets stale state, closes pending revoke dialog on reservationId switch, and restores focus on cancel", async () => {
+    booking360RepoMock.getGuestAccessStatus.mockImplementation((id: string) => {
+      if (id === "res-A") {
+        return Promise.resolve({
+          hasActiveLink: true,
+          expiresAtUtc: "2026-10-15T00:00:00Z",
+          isRevoked: false,
+        });
+      }
+      return new Promise(() => {});
+    });
+
+    const { rerender } = render(
+      <BookingGuestAccessCard reservationId="res-A" customerEmail="a@club.test" t={(k) => k} />,
+    );
+
+    const revokeTrigger = await screen.findByRole("button", { name: "Revoke Access" });
+    expect(screen.getByRole("button", { name: "Dispatch to Email" })).toBeInTheDocument();
+
+    fireEvent.click(revokeTrigger);
+    const dialog = await screen.findByRole("alertdialog");
+
+    // Cancel returns focus to the external Revoke Access trigger button
+    const cancelBtn = within(dialog).getAllByRole("button")[0];
+    fireEvent.click(cancelBtn);
+    await waitFor(() => {
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+      expect(revokeTrigger).toHaveFocus();
+    });
+
+    // Re-open dialog for res-A, then switch reservationId to res-B mid-lookup
+    fireEvent.click(revokeTrigger);
+    await screen.findByRole("alertdialog");
+
+    rerender(
+      <BookingGuestAccessCard reservationId="res-B" customerEmail="b@club.test" t={(k) => k} />,
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Dispatch to Email" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Revoke Access" })).not.toBeInTheDocument();
+    });
+    expect(booking360RepoMock.revokeGuestAccess).not.toHaveBeenCalled();
+    expect(booking360RepoMock.sendGuestLink).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,7 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
+import {
+  hasActiveChildWithFallback,
+  isMatchWithFallback,
+} from "@core/navigation/utils/nav-path-matching";
 import {
   LayoutDashboard,
   Users,
@@ -314,10 +317,6 @@ export const isNavigationItemActive = (
   // ── Prefix fallback for detail/child pages ──
   // Only when full tree context is provided AND no exact match anywhere
   if (allItems) {
-    const {
-      isMatchWithFallback,
-      hasActiveChildWithFallback,
-    } = require("@core/ui/layout/shared/nav-utils");
     if (item.href && isMatchWithFallback(item.href, pathname, allItems)) return true;
     if (item.children) {
       return item.children.some(

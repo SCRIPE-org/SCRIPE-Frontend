@@ -282,6 +282,9 @@ export const en = {
       linkCopied: "Copied",
       qrLabel: "QR Pass",
       scanPrompt: "Scan with camera for guest self-service access",
+      revokeTitle: "Revoke Guest Access",
+      revokeConfirm:
+        "Are you sure you want to revoke this guest link? The customer will no longer be able to view or manage their booking with it.",
     },
   },
 };

@@ -155,8 +155,8 @@ export function useSelectOptions({
         if (option.children?.length) add(option.children);
       });
     };
-    add(options || []);
     selectedLabelMap.forEach((option, key) => map.set(key, option));
+    add(options || []);
     add(serverOptions);
     if (isTreeSelect) {
       add(flattenedTreeOptions);

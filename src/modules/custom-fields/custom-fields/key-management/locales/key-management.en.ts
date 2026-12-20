@@ -48,6 +48,9 @@ export const keyManagementEn = {
     confirmRotate: "Rotate Key Now",
     cancel: "Cancel",
     revokeDialogTitle: "Revoke Encryption Key",
+    revokeTitle: "Revoke Tenant Key",
+    revokeWarning:
+      "Revoking this tenant key will permanently disable decryption of confidential records for {tenantCode}. Are you sure?",
     revokeReasonLabel: "Revocation Reason",
     confirmationCodeLabel: "Type tenant code to confirm",
     confirmRevoke: "Permanently Revoke Key",

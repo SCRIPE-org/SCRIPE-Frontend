@@ -21,6 +21,7 @@ export interface LoadingRegionProps {
   refreshingLabel?: string;
   children: React.ReactNode;
   className?: string;
+  style?: React.CSSProperties;
   testId?: string;
 }
 
@@ -35,6 +36,7 @@ export function LoadingRegion({
   refreshingLabel,
   children,
   className,
+  style,
   testId,
 }: LoadingRegionProps) {
   const { t } = useI18n();
@@ -44,7 +46,12 @@ export function LoadingRegion({
   const announcement = loading ? resolvedLoadingLabel : refreshing ? resolvedRefreshingLabel : "";
 
   return (
-    <div data-testid={testId} aria-busy={loading || refreshing || undefined} className={className}>
+    <div
+      data-testid={testId}
+      aria-busy={loading || refreshing || undefined}
+      className={className}
+      style={style}
+    >
       <output className="sr-only">{announcement}</output>
       {children}
     </div>

@@ -23,6 +23,7 @@ import * as React from "react";
 import { cn } from "@core/common/utils";
 import { appLogger } from "@core/common/logger";
 import { useI18n } from "@core/providers/i18n-provider";
+import { Skeleton } from "@core/ui/skeleton";
 import { Check, Copy, type LucideIcon } from "lucide-react";
 
 export interface DetailRowProps {
@@ -31,6 +32,10 @@ export interface DetailRowProps {
   value: React.ReactNode;
   /** Decorative glyph before the label; the label is what names the row. */
   icon?: LucideIcon;
+  /** Optional custom decorative icon element when callers already hold a ReactNode. */
+  iconNode?: React.ReactNode;
+  /** Replaces the value with a height-preserving skeleton while data loads. */
+  loading?: boolean;
   /** "inline" puts the value on the opposite edge, "stacked" puts it beneath. */
   layout?: "inline" | "stacked";
   /** Mono face, for ids, keys and fingerprints. */
@@ -55,6 +60,8 @@ export function DetailRow({
   label,
   value,
   icon: Icon,
+  iconNode,
+  loading = false,
   layout = "inline",
   mono = false,
   copyable,
@@ -97,26 +104,36 @@ export function DetailRow({
         className={cn("flex gap-3", stacked ? "flex-col gap-1" : "items-baseline justify-between")}
       >
         <div className={cn("flex min-w-0 items-center gap-1.5", !stacked && "shrink-0")}>
-          {Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />}
+          {iconNode ? (
+            <span className="shrink-0" aria-hidden="true">
+              {iconNode}
+            </span>
+          ) : (
+            Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
+          )}
           <span id={`${uid}-label`} className="min-w-0 truncate text-start text-xs text-nx-ink-3">
             {label}
           </span>
         </div>
 
         <div className={cn("flex min-w-0 items-center gap-1", !stacked && "justify-end")}>
-          <span
-            className={cn(
-              "min-w-0 text-sm font-medium tabular-nums text-nx-ink",
-              stacked ? "text-start" : "text-end",
-              wrap ? "text-pretty break-words" : "truncate",
-              mono && "font-mono",
-              valueClassName,
-            )}
-          >
-            {value}
-          </span>
+          {loading ? (
+            <Skeleton shape="text" className="h-4 w-28" />
+          ) : (
+            <span
+              className={cn(
+                "min-w-0 text-sm font-medium tabular-nums text-nx-ink",
+                stacked ? "text-start" : "text-end",
+                wrap ? "text-pretty break-words" : "truncate",
+                mono && "font-mono",
+                valueClassName,
+              )}
+            >
+              {value}
+            </span>
+          )}
 
-          {copyable !== undefined && (
+          {!loading && copyable !== undefined && (
             <button
               type="button"
               onClick={handleCopy}

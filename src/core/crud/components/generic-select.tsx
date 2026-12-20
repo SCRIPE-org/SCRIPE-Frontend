@@ -1,5 +1,7 @@
 "use client";
 
+import { appLogger } from "@core/common/logger";
+import { useOptionalFormField } from "@core/ui/form";
 import * as React from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Popover } from "@core/ui/popover";
@@ -178,6 +180,24 @@ export const GenericSelect = React.forwardRef<HTMLDivElement, GenericSelectProps
     ...rest
   } = props;
   const { t } = useI18n();
+  const formField = useOptionalFormField();
+  const resolvedAriaLabelledBy = ariaLabelledBy ?? formField?.formLabelId;
+  const warnedMissingNameRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (
+      import.meta.env.DEV &&
+      !warnedMissingNameRef.current &&
+      !ariaLabel &&
+      !resolvedAriaLabelledBy
+    ) {
+      warnedMissingNameRef.current = true;
+      appLogger.warn(
+        "GenericSelect: missing accessible name; pass aria-label, aria-labelledby, or render inside <FormItem> with <FormLabel>.",
+        { id, name },
+      );
+    }
+  }, [ariaLabel, resolvedAriaLabelledBy, id, name]);
 
   const [isOpen, setIsOpen] = React.useState(false);
   const [internalExpandedKeys, setInternalExpandedKeys] = React.useState<string[]>(
@@ -312,7 +332,7 @@ export const GenericSelect = React.forwardRef<HTMLDivElement, GenericSelectProps
         required={required}
         describedBy={describedBy}
         ariaLabel={ariaLabel}
-        ariaLabelledBy={ariaLabelledBy}
+        ariaLabelledBy={resolvedAriaLabelledBy}
         placeholder={resolvedPlaceholder}
         selectedOptions={selectedOptions}
         // Tree values show their full path — two sibling nodes under

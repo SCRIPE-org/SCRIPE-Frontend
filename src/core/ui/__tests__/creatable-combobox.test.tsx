@@ -75,4 +75,18 @@ describe("CreatableCombobox", () => {
     fireEvent.click(createItem);
     expect(onChange).toHaveBeenCalledWith("Hadayek El Maadi");
   });
+
+  it("allows closing an already-open picker when loading flips true", () => {
+    const { rerender } = render(
+      <CreatableCombobox options={["Maadi", "Zamalek"]} value="" onChange={vi.fn()} />,
+    );
+    fireEvent.click(screen.getByRole("combobox"));
+    expect(screen.getByPlaceholderText("Search...")).toBeInTheDocument();
+
+    rerender(
+      <CreatableCombobox options={["Maadi", "Zamalek"]} value="" onChange={vi.fn()} loading />,
+    );
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    expect(screen.queryByPlaceholderText("Search...")).not.toBeInTheDocument();
+  });
 });

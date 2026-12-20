@@ -113,4 +113,29 @@ describe("Switch", () => {
     expect(readonlySwitch).toHaveAttribute("data-readonly", "true");
     expect(readonlySwitch.className).toContain("data-[readonly=true]:cursor-default");
   });
+
+  it("treats loading as an alias for busy and blocks toggles while keeping live colors", () => {
+    const onCheckedChange = vi.fn();
+    render(
+      <div dir="rtl">
+        <Switch aria-label="saving-switch" checked loading onCheckedChange={onCheckedChange} />
+      </div>,
+    );
+
+    const root = screen.getByRole("switch", { name: "saving-switch" });
+    expect(root).toHaveAttribute("dir", "ltr");
+    expect(root).toHaveAttribute("aria-busy", "true");
+    expect(root).toHaveAttribute("data-busy", "true");
+    expect(root).not.toBeDisabled();
+    root.click();
+    expect(onCheckedChange).not.toHaveBeenCalled();
+  });
+
+  it("prevents uncontrolled defaultChecked Switch from toggling while loading", () => {
+    render(<Switch aria-label="uncontrolled-loading" defaultChecked loading />);
+    const root = screen.getByRole("switch", { name: "uncontrolled-loading" });
+    expect(root).toHaveAttribute("data-state", "checked");
+    root.click();
+    expect(root).toHaveAttribute("data-state", "checked");
+  });
 });

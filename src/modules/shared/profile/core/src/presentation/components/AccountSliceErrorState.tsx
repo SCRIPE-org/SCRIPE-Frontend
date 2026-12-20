@@ -14,6 +14,8 @@ export interface AccountSliceErrorStateProps {
   message?: string | null;
   /** Retry callback wired to query `refetch`. */
   onRetry?: () => void;
+  /** Whether a retry mutation/refetch is currently in flight. */
+  isRetrying?: boolean;
   /** Optional test ID for targeted verification. */
   testId?: string;
 }
@@ -26,6 +28,7 @@ export function AccountSliceErrorState({
   description,
   message,
   onRetry,
+  isRetrying,
   testId = "account-slice-error",
 }: AccountSliceErrorStateProps) {
   const { t } = useI18n();
@@ -42,8 +45,10 @@ export function AccountSliceErrorState({
       <Card className="border border-nx-line bg-nx-surface">
         <CardContent className="p-2">
           <ErrorMessage
+            size="sm"
             message={message?.trim() ? message : t("profile.loadError.description")}
             onRetry={onRetry}
+            isRetrying={isRetrying}
           />
         </CardContent>
       </Card>

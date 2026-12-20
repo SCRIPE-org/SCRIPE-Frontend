@@ -14,7 +14,10 @@ import * as React from "react";
 import { Check, ChevronsUpDown, Plus, X } from "lucide-react";
 import { cn } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useSettings } from "@core/providers/settings-provider";
 import { Button } from "@core/ui/button";
+import { fieldVariants, resolveFieldStyle } from "@core/ui/input";
+import { LoadingSpinner } from "@core/ui/loading-spinner";
 import {
   Command,
   CommandEmpty,
@@ -35,7 +38,10 @@ export interface CreatableComboboxProps {
   id?: string;
   options: (string | ComboboxOption)[];
   value?: string;
-  onChange: (value: string) => void;
+  /** Canonical change handler matching shared select/input primitives. */
+  onValueChange?: (value: string) => void;
+  /** @deprecated Prefer `onValueChange`; kept for backward compatibility. */
+  onChange?: (value: string) => void;
   placeholder?: string;
   searchPlaceholder?: string;
   emptyText?: string;
@@ -43,6 +49,8 @@ export interface CreatableComboboxProps {
   allowCreate?: boolean;
   allowClear?: boolean;
   disabled?: boolean;
+  loading?: boolean;
+  invalid?: boolean;
   className?: string;
   "aria-invalid"?: boolean | "true" | "false";
 }
@@ -51,6 +59,7 @@ export function CreatableCombobox({
   id,
   options,
   value = "",
+  onValueChange,
   onChange,
   placeholder,
   searchPlaceholder,
@@ -59,15 +68,26 @@ export function CreatableCombobox({
   allowCreate = true,
   allowClear = true,
   disabled = false,
+  loading = false,
+  invalid = false,
   className,
   "aria-invalid": ariaInvalid,
 }: CreatableComboboxProps) {
   const { t, direction } = useI18n();
+  const settings = useSettings();
   const isRTL = direction === "rtl";
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const listboxId = React.useId();
+
+  const emitChange = React.useCallback(
+    (nextValue: string) => {
+      onValueChange?.(nextValue);
+      onChange?.(nextValue);
+    },
+    [onValueChange, onChange],
+  );
 
   const resolvedPlaceholder =
     placeholder ??
@@ -108,54 +128,58 @@ export function CreatableCombobox({
 
   const handleSelect = React.useCallback(
     (selectedValue: string) => {
-      onChange(selectedValue);
+      emitChange(selectedValue);
       setOpen(false);
       setQuery("");
       triggerRef.current?.focus();
     },
-    [onChange],
+    [emitChange],
   );
 
   const handleClear = React.useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
       e.stopPropagation();
-      onChange("");
+      emitChange("");
       setQuery("");
       triggerRef.current?.focus();
     },
-    [onChange],
+    [emitChange],
   );
 
-  const hasClear = Boolean(allowClear && value && !disabled);
-  const isInvalid = ariaInvalid === true || ariaInvalid === "true";
+  const hasClear = Boolean(allowClear && value && !disabled && !loading);
+  const isInvalid = invalid || ariaInvalid === true || ariaInvalid === "true";
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={(next) => (!loading || !next) && setOpen(next)}>
       <div className="relative flex w-full items-center" dir={direction}>
         <PopoverTrigger asChild>
           <Button
             ref={triggerRef}
             id={id}
             type="button"
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
             role="combobox"
             aria-expanded={open}
             aria-controls={listboxId}
-            aria-invalid={ariaInvalid}
-            disabled={disabled}
+            aria-invalid={isInvalid || undefined}
+            aria-busy={loading || undefined}
+            disabled={disabled || loading}
             variant="outline"
             className={cn(
-              "h-9 min-h-9 w-full justify-between rounded-nx-control border border-nx-line-hi bg-nx-ground px-3 text-start text-xs font-normal text-nx-ink hover:border-nx-ink-3 hover:bg-nx-ground hover:text-nx-ink focus-visible:border-nx-accent focus-visible:shadow-nx-focus disabled:cursor-not-allowed disabled:border-nx-line disabled:bg-nx-raised disabled:text-nx-ink-3",
+              fieldVariants({ inputStyle: resolveFieldStyle(settings.inputStyle) }),
+              "h-9 min-h-9 w-full justify-between px-3 text-start text-xs font-normal hover:bg-nx-ground hover:text-nx-ink",
               !value && "text-nx-ink-3",
-              isInvalid &&
-                !disabled &&
-                "border-nx-danger hover:border-nx-danger focus-visible:border-nx-danger focus-visible:shadow-[inset_0_0_0_1px_var(--nx-danger),0_0_0_3px_color-mix(in_srgb,var(--nx-danger)_18%,transparent)]",
               className,
             )}
           >
             <span className={cn("truncate", hasClear && "pe-7")}>
               {selectedLabel || resolvedPlaceholder}
             </span>
-            <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
+            {loading ? (
+              <LoadingSpinner size="inline" showText={false} className="shrink-0 text-nx-ink-3" />
+            ) : (
+              <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
+            )}
           </Button>
         </PopoverTrigger>
         {hasClear && (

@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { Input } from "@core/ui/input";
+import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { LoadingRegion } from "@core/ui/loading-region";
 import { FormSkeleton } from "@core/ui/skeleton-composites";
 import {
@@ -46,16 +47,20 @@ export function BookingGuestAccessCard({
     generating,
     sending,
     revoking,
+    revokeConfirmOpen,
+    setRevokeConfirmOpen,
     sendSuccess,
     feedbackError,
     handleGenerateLink,
     handleCopyLink,
     handleCopyPin,
     handleSendLink,
+    requestRevokeLink,
     handleRevokeLink,
   } = useBookingGuestAccessViewModel({ reservationId, customerEmail });
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const revokeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -302,9 +307,10 @@ export function BookingGuestAccessCard({
                   </div>
 
                   <Button
+                    ref={revokeButtonRef}
                     variant="ghost"
                     size="sm"
-                    onClick={handleRevokeLink}
+                    onClick={requestRevokeLink}
                     disabled={revoking}
                     className="flex h-8 items-center gap-1.5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
                   >
@@ -344,6 +350,27 @@ export function BookingGuestAccessCard({
           </>
         )}
       </CardContent>
+
+      <ConfirmationDialog
+        open={revokeConfirmOpen}
+        onOpenChange={setRevokeConfirmOpen}
+        onCloseAutoFocus={(event) => {
+          if (revokeButtonRef.current) {
+            event.preventDefault();
+            revokeButtonRef.current.focus();
+          }
+        }}
+        dir={direction}
+        variant="destructive"
+        isLoading={revoking}
+        preventAutoClose
+        title={t("booking360.guestAccess.revokeTitle", { defaultValue: "Revoke Guest Access" })}
+        description={t("booking360.guestAccess.revokeConfirm", {
+          defaultValue:
+            "Are you sure you want to revoke this guest link? The customer will no longer be able to view or manage their booking with it.",
+        })}
+        onConfirm={() => void handleRevokeLink()}
+      />
     </Card>
   );
 }

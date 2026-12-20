@@ -870,6 +870,7 @@ export const Booking360View = React.memo(function Booking360View({
 
           {/* Guest Access Link Generator & Dispatch */}
           <BookingGuestAccessCard
+            key={reservationId}
             reservationId={reservationId}
             customerEmail={vm.state.customer?.email ?? null}
             direction={direction}

@@ -49,8 +49,7 @@ export function DataGridBody<T extends Record<string, unknown>>({
   virtualizationThreshold,
   effectiveDensity,
 }: BodyProps<T>) {
-  const { layoutFor, pinLayout, cellDensityClass, totalColSpan, getRowClasses, stickyClasses } =
-    layout;
+  const { layoutFor, pinLayout, cellDensityClass, totalColSpan, stickyClasses } = layout;
   // Virtualizer for large pages (opt-in via `enableVirtualization`)
   const shouldVirtualize =
     enableVirtualization && !loading && !activeGroupBy && rows.length > virtualizationThreshold;
@@ -67,7 +66,10 @@ export function DataGridBody<T extends Record<string, unknown>>({
     <TableBody>
       {loading ? (
         Array.from({ length: 5 }).map((_, rIdx) => (
-          <TableRow key={`skeleton-${rIdx}`} className={getRowClasses(false, false)}>
+          <TableRow
+            key={`skeleton-${rIdx}`}
+            className="relative border-b border-nx-line transition-none hover:bg-transparent"
+          >
             {hasSelection && (
               <TableCell className={cn("w-12 text-center", cellDensityClass)}>
                 <Skeleton className="mx-auto size-4 rounded-nx-sm" />

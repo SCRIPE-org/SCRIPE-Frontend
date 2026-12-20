@@ -19,6 +19,7 @@ import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
+import { TooltipProvider } from "@core/ui/tooltip";
 import { GenericForm, type FieldConfig } from "./generic-form";
 
 vi.mock("@core/providers/permission-provider", () => ({
@@ -82,12 +83,14 @@ const DURATION_FIELD: FieldConfig = {
 function renderWithValue(field: FieldConfig, value: unknown) {
   const onSubmit = vi.fn().mockResolvedValue(undefined);
   render(
-    <GenericForm
-      fields={[field]}
-      initialValues={value === undefined ? {} : { [field.name]: value }}
-      onSubmit={onSubmit}
-      onCancel={() => {}}
-    />,
+    <TooltipProvider>
+      <GenericForm
+        fields={[field]}
+        initialValues={value === undefined ? {} : { [field.name]: value }}
+        onSubmit={onSubmit}
+        onCancel={() => {}}
+      />
+    </TooltipProvider>,
   );
   return { onSubmit, submit: screen.getByRole("button", { name: "common.save" }) };
 }

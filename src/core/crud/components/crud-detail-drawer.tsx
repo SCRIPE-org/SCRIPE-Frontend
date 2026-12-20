@@ -10,7 +10,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@core/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@core/ui/sheet";
+import {
+  DetailSheet,
+  DetailSheetBody,
+  DetailSheetFooter,
+  DetailSheetHeader,
+} from "@core/ui/detail-sheet";
+import { SheetDescription, SheetTitle } from "@core/ui/sheet";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 
 export interface CrudDetailDrawerAction<TItem = unknown> {
@@ -63,46 +69,48 @@ export function CrudDetailDrawer<TItem = unknown>({
   const showFooter = Boolean(onEdit) || visibleActions.length > 0;
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="end"
-        dir={direction}
-        data-testid="crud-detail-drawer"
-        className="flex h-full max-h-[100dvh] w-full flex-col gap-0 overflow-hidden rounded-none p-0 sm:max-w-lg md:rounded-s-nx-lg"
-      >
-        <div className="shrink-0 border-b border-nx-line px-6 py-4 pe-12">
-          <SheetTitle className="truncate text-lg font-bold tracking-tight text-nx-ink">
-            {title}
-          </SheetTitle>
-          {subtitle ? (
-            <SheetDescription className="mt-0.5 truncate text-xs text-nx-ink-3">
-              {subtitle}
-            </SheetDescription>
-          ) : (
-            <SheetDescription className="sr-only">
-              {t("common.details", { defaultValue: "Details" })}
-            </SheetDescription>
-          )}
-        </div>
-
-        <div className="custom-scrollbar flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-6 py-5">
-          {children}
-        </div>
-
-        {showFooter && item && (
-          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-nx-line bg-nx-popover px-6 py-4">
-            <CrudRecordActions
-              item={item}
-              visibleActions={visibleActions}
-              onEdit={onEdit}
-              editLabel={editLabel}
-            />
-          </div>
+    <DetailSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={title}
+      description={subtitle}
+      side="end"
+      dir={direction}
+      data-testid="crud-detail-drawer"
+      customHeaderAccessibility
+      className="h-full max-h-[100dvh] rounded-none sm:max-w-lg md:rounded-s-nx-lg"
+    >
+      <DetailSheetHeader className="py-4">
+        <SheetTitle className="truncate text-lg font-bold tracking-tight text-nx-ink">
+          {title}
+        </SheetTitle>
+        {subtitle ? (
+          <SheetDescription className="mt-0.5 truncate text-xs text-nx-ink-3">
+            {subtitle}
+          </SheetDescription>
+        ) : (
+          <SheetDescription className="sr-only">
+            {t("common.details", { defaultValue: "Details" })}
+          </SheetDescription>
         )}
-      </SheetContent>
-    </Sheet>
+      </DetailSheetHeader>
+
+      <DetailSheetBody className="px-6 py-5">{children}</DetailSheetBody>
+
+      {showFooter && item && (
+        <DetailSheetFooter className="justify-between gap-3 bg-nx-popover">
+          <CrudRecordActions
+            item={item}
+            visibleActions={visibleActions}
+            onEdit={onEdit}
+            editLabel={editLabel}
+          />
+        </DetailSheetFooter>
+      )}
+    </DetailSheet>
   );
 }
+
 export function CrudRecordActions<T>({
   item,
   visibleActions,
