@@ -57,7 +57,7 @@ import {
 import styles from "./datagrid.module.css";
 import { DataGridColumnResizer, useColumnSizing } from "./DataGridColumnResizer";
 import { useDataGridPreferences } from "./useDataGridPreferences";
-import { useDataGridSavedViews } from "./useDataGridSavedViews";
+import { useDataGridViewActions } from "./useDataGridViewActions";
 import {
   applyColumnOrder,
   buildRowGroups,
@@ -77,7 +77,6 @@ import type {
   DataGridColumnAlign,
   DataGridColumnPin,
   DataGridDensity,
-  DataGridSavedViewSnapshot,
   TanStackCrudTablePagination,
   TanStackCrudTableProps,
 } from "./types";
@@ -349,6 +348,14 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       ? "compact"
       : "comfortable";
 
+  const gridPreferences = useDataGridPreferences({
+    tableId,
+    columns: authorizedColumns,
+    persistPreferences,
+    defaultDensity: defaultDensityFromSettings,
+    defaultViewMode,
+    defaultSummaryExpanded,
+  });
   const {
     preferences,
     setColumnVisibility: setPersistedVisibility,
@@ -358,26 +365,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     applyColumnDraft,
     setDensity: setPersistedDensity,
     resetColumns: resetPersistedColumns,
-  } = useDataGridPreferences({
-    tableId,
-    columns: authorizedColumns,
-    persistPreferences,
-    defaultDensity: defaultDensityFromSettings,
-    defaultViewMode,
-    defaultSummaryExpanded,
-  });
-
-  const savedViewsStore = useDataGridSavedViews({
-    tableId,
-    enabled: Boolean(enableSavedViews && !savedViewsProp),
-    authorizedColumns,
-    authorizedFilterFields,
-    isRestricted: isFieldRestricted,
-  });
-
-  const effectiveSavedViews = savedViewsProp ?? savedViewsStore.savedViews;
-  const effectiveActiveSavedViewId =
-    activeSavedViewIdProp !== undefined ? activeSavedViewIdProp : savedViewsStore.activeViewId;
+  } = gridPreferences;
 
   const effectiveFocusMode = focusMode ?? internalFocusMode;
   const handleFocusModeChange = useCallback(
@@ -1085,145 +1073,48 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     return filteredData.length;
   })();
 
-  // Saved Views save/apply/delete handlers (strictly query/layout only, zero DEC-01 presentation modes)
-  const handleSaveNewView = useCallback(
-    (viewName: string) => {
-      const payload: Omit<DataGridSavedViewSnapshot, "id" | "createdAt"> = {
-        schemaVersion: 1,
-        name: viewName,
-        ...(searchTerm ? { searchQuery: searchTerm } : {}),
-        ...(sanitizedFilterGroup && sanitizedFilterGroup.rules.length > 0
-          ? { filterGroup: sanitizedFilterGroup }
-          : {}),
-        ...(resolvedActiveSortColumn
-          ? {
-              sortColumn: resolvedActiveSortColumn,
-              sortDirection: resolvedActiveSortDirection ?? "asc",
-            }
-          : {}),
-        ...(activeGroupBy !== null ? { groupBy: activeGroupBy } : {}),
-        columnVisibility: preferences.columnVisibility,
-        columnOrder: preferences.columnOrder,
-        columnSizing: effectiveColumnWidths,
-        ...(preferences.columnPinning ? { columnPinning: preferences.columnPinning } : {}),
-        density: effectiveDensity,
-        ...(rawPagination?.pageSize ? { pageSize: rawPagination.pageSize } : {}),
-        ...(viewMode ? { viewMode } : {}),
-      };
-      if (onSaveCurrentView) {
-        onSaveCurrentView(payload);
-        return;
-      }
-      savedViewsStore.saveView(payload);
-    },
-    [
-      activeGroupBy,
-      effectiveColumnWidths,
-      effectiveDensity,
-      onSaveCurrentView,
-      preferences.columnOrder,
-      preferences.columnPinning,
-      preferences.columnVisibility,
-      rawPagination?.pageSize,
-      resolvedActiveSortColumn,
-      resolvedActiveSortDirection,
-      sanitizedFilterGroup,
-      savedViewsStore,
-      searchTerm,
-      viewMode,
-    ],
-  );
-
-  const handleApplySavedView = useCallback(
-    (view: DataGridSavedViewSnapshot) => {
-      savedViewsStore.setActiveViewId(view.id);
-      setManualResponsiveShow([]);
-      if (view.columnVisibility) {
-        setPersistedVisibility(view.columnVisibility);
-      }
-      if (view.columnOrder) {
-        setPersistedColumnOrder(view.columnOrder);
-      }
-      if (view.columnPinning) {
-        setPersistedColumnPinning(view.columnPinning);
-      } else {
-        setPersistedColumnPinning({});
-      }
-      if (view.columnSizing) {
-        setPersistedColumnSizing(view.columnSizing);
-        onColumnWidthsChange?.(view.columnSizing);
-      }
-      if (view.density) {
-        handleDensityChange(view.density);
-      }
-      handleGroupByChange(
-        view.groupBy && authorizedColumns.some((col) => col.key === view.groupBy)
-          ? view.groupBy
-          : null,
-      );
-      if (view.sortColumn && !isFieldRestricted(view.sortColumn)) {
-        handleSortSelect(view.sortColumn, view.sortDirection ?? "asc");
-      } else if (resolvedActiveSortColumn) {
-        if (sortColumn === undefined) {
-          setSorting([]);
-        }
-        onSortChange?.("", "asc");
-      }
-      const nextSearch = view.searchQuery ?? "";
-      setSearchTerm(nextSearch);
-      if (onSearch) {
-        setLastEmittedSearch(nextSearch);
-        onSearch(nextSearch);
-      }
-      if (onApplyFilterGroup) {
-        const nextFilterGroup = view.filterGroup
-          ? sanitizeFilterGroupForFls(view.filterGroup, null, isFieldRestricted)
-          : { logic: "AND" as const, rules: [] };
-        onApplyFilterGroup(nextFilterGroup);
-      }
-      if (view.pageSize) {
-        const sizeHandler = rawPagination?.onPageSizeChange ?? onPageSizeChange;
-        sizeHandler?.(view.pageSize);
-      }
-      if (view.viewMode) {
-        onViewModeChange?.(view.viewMode);
-      }
-      onApplySavedView?.(view);
-    },
-    [
-      authorizedColumns,
-      handleDensityChange,
-      handleGroupByChange,
-      handleSortSelect,
-      isFieldRestricted,
-      onApplyFilterGroup,
-      onApplySavedView,
-      onColumnWidthsChange,
-      onPageSizeChange,
-      onSearch,
-      onSortChange,
-      onViewModeChange,
-      rawPagination?.onPageSizeChange,
-      resolvedActiveSortColumn,
-      savedViewsStore,
-      setPersistedColumnOrder,
-      setPersistedColumnPinning,
-      setPersistedColumnSizing,
-      setPersistedVisibility,
-      sortColumn,
-    ],
-  );
-
-  const handleDeleteSavedView = useCallback(
-    (viewId: string) => {
-      if (onDeleteSavedView) {
-        onDeleteSavedView(viewId);
-        return;
-      }
-      savedViewsStore.deleteView(viewId);
-    },
-    [onDeleteSavedView, savedViewsStore],
-  );
+  const {
+    effectiveSavedViews,
+    effectiveActiveSavedViewId,
+    handleSaveNewView,
+    handleApplySavedView,
+    handleDeleteSavedView,
+  } = useDataGridViewActions({
+    tableId,
+    enableSavedViews,
+    savedViews: savedViewsProp,
+    activeSavedViewId: activeSavedViewIdProp,
+    onApplySavedView,
+    onSaveCurrentView,
+    onDeleteSavedView,
+    onColumnWidthsChange,
+    onSearch,
+    onSortChange,
+    onApplyFilterGroup,
+    onPageSizeChange,
+    onViewModeChange,
+    sortColumn,
+    viewMode,
+    authorizedColumns,
+    authorizedFilterFields,
+    isFieldRestricted,
+    gridPreferences,
+    rawPagination,
+    effectiveColumnWidths,
+    effectiveDensity,
+    activeGroupBy,
+    resolvedActiveSortColumn,
+    resolvedActiveSortDirection,
+    sanitizedFilterGroup,
+    searchTerm,
+    setManualResponsiveShow,
+    handleDensityChange,
+    handleGroupByChange,
+    handleSortSelect,
+    setSorting,
+    setSearchTerm,
+    setLastEmittedSearch,
+  });
 
   const getRowClasses = (isRowSelected: boolean, isClickable: boolean) => {
     const effectType = settings.hoverEffectType === "none" ? "slide" : settings.hoverEffectType;
