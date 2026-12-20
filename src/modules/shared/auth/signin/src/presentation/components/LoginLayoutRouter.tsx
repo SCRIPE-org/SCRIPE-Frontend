@@ -8,6 +8,8 @@ import type {
 } from "@modules/auth/core/domain/entities/LoginBrandingTypes";
 import { SplitRightLayout } from "./layouts";
 
+const EMPTY_SLOT_CONFIG: SlotConfig = { _schemaVersion: 1, slots: {} };
+
 /**
  * LoginLayoutRouterProps defines the configuration properties and visual slots
  * passed by `LoginView` and preview surfaces into the single governed Auth Shell.
@@ -15,14 +17,16 @@ import { SplitRightLayout } from "./layouts";
 export interface LoginLayoutRouterProps {
   /** Legacy layout selector retained for caller compatibility; runtime renders the neutral Auth Shell. */
   layout?: LoginLayout;
-  slotConfig: SlotConfig;
+  /** Legacy slot configuration retained for caller compatibility; freeform slots are suppressed at runtime. */
+  slotConfig?: SlotConfig;
   /** Legacy branding JSON retained for caller compatibility; freeform canvas dispatch is retired. */
   loginBrandingJson?: string | null;
   branding: TenantBranding | null;
   formContent: ReactNode;
   topActions: ReactNode;
   footer: ReactNode;
-  footerSlot: ReactNode;
+  /** Legacy footer slot retained for caller compatibility; suppressed at runtime. */
+  footerSlot?: ReactNode;
   logoSrc: string;
   logoAlt: string;
   companyName: string;
@@ -35,18 +39,16 @@ export interface LoginLayoutRouterProps {
  * Governed single neutral responsive Auth Shell router (`SCRIPE-1113` / R2).
  *
  * Runtime authentication and preview surfaces always render one neutral, responsive
- * split-panel Auth Shell (`SplitRightLayout`). Legacy `canvasMode: "builder"` payloads,
- * `slotConfigJson` overrides, and historical multi-template layout keys gracefully
- * degrade here without executing freeform canvas positioning or crashing login.
+ * split-panel Auth Shell (`SplitRightLayout`) with empty slot overrides so legacy
+ * `canvasMode: "builder"` payloads, `slotConfigJson` freeform blocks, and historical
+ * multi-template layout keys gracefully degrade without executing arbitrary block views.
  * Legacy layout/builder files remain on disk pending `SCRIPE-825 -> 833 -> 834`.
  */
 export function LoginLayoutRouter({
-  slotConfig,
   branding,
   formContent,
   topActions,
   footer,
-  footerSlot,
   logoSrc,
   logoAlt,
   companyName,
@@ -58,11 +60,11 @@ export function LoginLayoutRouter({
     <div data-auth-shell="neutral" className="min-h-[100dvh] w-full">
       <SplitRightLayout
         branding={branding}
-        slotConfig={slotConfig}
+        slotConfig={EMPTY_SLOT_CONFIG}
         formContent={formContent}
         topActions={topActions}
         footer={footer}
-        footerSlot={footerSlot}
+        footerSlot={null}
         logoSrc={logoSrc}
         logoAlt={logoAlt}
         companyName={companyName}

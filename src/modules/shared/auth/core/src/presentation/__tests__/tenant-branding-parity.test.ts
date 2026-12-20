@@ -80,10 +80,26 @@ describe("TenantBranding BE #241 parity and display helpers", () => {
     );
   });
 
-  it("accepts only http/https tenant legal URLs and rejects unsafe schemes", () => {
+  it("accepts only https external URLs and safe app-rooted relative paths", () => {
     expect(resolveSafeLegalUrl("https://tenant.example/terms", "/terms")).toEqual({
       href: "https://tenant.example/terms",
       external: true,
+    });
+    expect(resolveSafeLegalUrl("http://tenant.example/terms", "/terms")).toEqual({
+      href: "/terms",
+      external: false,
+    });
+    expect(resolveSafeLegalUrl("https://user:pass@tenant.example/terms", "/terms")).toEqual({
+      href: "/terms",
+      external: false,
+    });
+    expect(resolveSafeLegalUrl("/legal/club-terms", "/terms")).toEqual({
+      href: "/legal/club-terms",
+      external: false,
+    });
+    expect(resolveSafeLegalUrl("/../etc/passwd", "/terms")).toEqual({
+      href: "/terms",
+      external: false,
     });
     const unsafeJsUrl = ["java", "script:alert(1)"].join("");
     expect(resolveSafeLegalUrl(unsafeJsUrl, "/terms")).toEqual({

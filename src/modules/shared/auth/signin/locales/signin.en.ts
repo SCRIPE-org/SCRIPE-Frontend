@@ -16,6 +16,7 @@ export const en = {
     loginPageTitle: "Sign In — {{name}}",
     termsLink: "Terms",
     privacyLink: "Privacy",
+    legalNavLabel: "Legal",
     signInWithPasswordToUnlock: "Sign in with password to unlock",
     unverifiedDeviceNotice:
       "Verify that you just started a sign-in on another device before approving.",

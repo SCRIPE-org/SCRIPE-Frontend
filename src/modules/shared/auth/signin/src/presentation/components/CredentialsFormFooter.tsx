@@ -58,7 +58,10 @@ export function CredentialsFormFooter({
             </span>
           )}
         </span>
-        <nav aria-label="Legal" className="inline-flex items-center gap-2 text-[11px]">
+        <nav
+          aria-label={t("tenantStatus.legalNavLabel") || "Legal"}
+          className="inline-flex items-center gap-2 text-[11px]"
+        >
           {termsLink.external ? (
             <a
               href={termsLink.href}

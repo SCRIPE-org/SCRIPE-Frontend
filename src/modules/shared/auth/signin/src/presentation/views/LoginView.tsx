@@ -14,6 +14,7 @@ import { sanitizeCssUrl } from "@modules/auth/core/src/presentation/viewmodels/b
 import {
   finalizeBrandingLogoSrc,
   resolveBrandingDisplayName,
+  resolveEffectiveAuthDarkMode,
   selectBrandingLogoCandidate,
 } from "@modules/auth/core/src/presentation/viewmodels/branding/resolveBrandingDisplay";
 
@@ -92,10 +93,15 @@ export function LoginView() {
     root.classList.toggle("dark", governedThemeMode === "dark");
     root.style.colorScheme = governedThemeMode;
     return () => {
+      try {
+        if (localStorage.getItem("theme")) return;
+      } catch {
+        // Proceed with restoring prior theme state if storage is inaccessible.
+      }
       root.classList.toggle("dark", prevWasDark);
       root.style.colorScheme = prevColorScheme;
     };
-  }, [governedThemeMode, isPreviewMode]);
+  }, [governedThemeMode, isPreviewMode, resolvedTheme]);
   const { layout, slotConfig, a11y } = useLoginBrandingTokens({
     loginBrandingJson: previewOverrides?.loginBrandingJson ?? branding?.loginBrandingJson ?? null,
     slotConfigJson: previewOverrides?.slotConfigJson ?? branding?.slotConfigJson ?? null,
@@ -111,7 +117,12 @@ export function LoginView() {
     enabled: !isTenantLoading && (!isTenantExpected || isResolved),
   });
 
-  const rawLogoCandidate = selectBrandingLogoCandidate(branding, resolvedTheme === "dark");
+  const effectiveIsDark = resolveEffectiveAuthDarkMode(
+    governedThemeMode,
+    resolvedTheme,
+    isPreviewMode,
+  );
+  const rawLogoCandidate = selectBrandingLogoCandidate(branding, effectiveIsDark);
   const resolvedLogoSrc = useResolvedFileUrl(rawLogoCandidate);
   const logoSrc = finalizeBrandingLogoSrc(rawLogoCandidate, resolvedLogoSrc);
   const companyName = resolveBrandingDisplayName(branding, BRAND.name);

@@ -1,5 +1,5 @@
 import { BRAND } from "@core/config/branding";
-import type { TenantBranding } from "../../../../domain/entities/TenantBranding";
+import type { GovernedThemeMode, TenantBranding } from "../../../../domain/entities/TenantBranding";
 
 /** Minimal branding identity slice shared by pre-auth and authenticated surfaces. */
 export type BrandingDisplaySubject = Pick<
@@ -8,6 +8,37 @@ export type BrandingDisplaySubject = Pick<
 >;
 
 const DEFAULT_AUTH_LOGO = "/brand/app-logo.svg";
+
+function hasUnsafeControlOrBackslash(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f || code === 0x5c) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Resolves whether auth surfaces should render dark-mode logo/assets, honoring the
+ * backend `governedThemeMode` default whenever no explicit local `theme` override exists.
+ */
+export function resolveEffectiveAuthDarkMode(
+  governedThemeMode: GovernedThemeMode | undefined,
+  resolvedTheme: "light" | "dark",
+  isPreviewMode = false,
+): boolean {
+  if (!isPreviewMode && (governedThemeMode === "light" || governedThemeMode === "dark")) {
+    try {
+      if (typeof window !== "undefined" && !window.localStorage.getItem("theme")) {
+        return governedThemeMode === "dark";
+      }
+    } catch {
+      return resolvedTheme === "dark";
+    }
+  }
+  return resolvedTheme === "dark";
+}
 
 /** Resolves the governed tenant display name with deterministic platform fallback. */
 export function resolveBrandingDisplayName(
@@ -51,8 +82,10 @@ export function finalizeBrandingLogoSrc(
 }
 
 /**
- * Validates tenant-provided legal document URLs strictly (`http:` / `https:` only).
- * Rejects `javascript:`, `data:`, `vbscript:`, protocol-relative `//`, and malformed strings.
+ * Validates tenant-provided legal document URLs matching backend `TenantSettingsUrlRules.IsSafePublicUrl`:
+ * - External absolute URLs: **`https:` only** (no credentials, backslashes, or control chars).
+ * - Internal app-rooted paths: leading `/` rejecting `//`, `/\`, `\`, `..`, control chars, and `:`.
+ * - Rejects `http:`, `javascript:`, `data:`, `vbscript:`, and malformed inputs to `fallbackPath`.
  */
 export function resolveSafeLegalUrl(
   rawUrl: string | null | undefined,
@@ -62,12 +95,20 @@ export function resolveSafeLegalUrl(
     return { href: fallbackPath, external: false };
   }
   const trimmed = rawUrl.trim();
-  if (!trimmed || trimmed.startsWith("//")) {
+  if (!trimmed || hasUnsafeControlOrBackslash(trimmed)) {
     return { href: fallbackPath, external: false };
   }
+
+  if (trimmed.startsWith("/")) {
+    if (trimmed.startsWith("//") || trimmed.includes("..") || trimmed.includes(":")) {
+      return { href: fallbackPath, external: false };
+    }
+    return { href: trimmed, external: false };
+  }
+
   try {
     const parsed = new URL(trimmed);
-    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+    if (parsed.protocol === "https:" && !parsed.username && !parsed.password) {
       return { href: parsed.toString(), external: true };
     }
   } catch {

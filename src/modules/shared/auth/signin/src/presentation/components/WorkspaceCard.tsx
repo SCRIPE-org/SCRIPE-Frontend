@@ -72,6 +72,8 @@ interface WorkspaceCardProps {
   onSelect: (ws: WorkspaceChoice) => void;
   /** Called when user submits inline password to unlock this workspace */
   onUnlock?: (ws: WorkspaceChoice, password: string) => Promise<void>;
+  /** Optional in-page callback to switch back to password credentials when already on `/login`. */
+  onSwitchToPassword?: () => void;
 }
 
 /**
@@ -90,6 +92,7 @@ export function WorkspaceCard({
   isAnyLoading,
   onSelect,
   onUnlock,
+  onSwitchToPassword,
 }: WorkspaceCardProps) {
   const { t } = useI18n();
   const state = getCardState(ws);
@@ -214,12 +217,25 @@ export function WorkspaceCard({
     isExpanded && state === "passwordRequired" && !onUnlock ? (
       <div className="space-y-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-nx-ink-2">
         <p>{t("tenantStatus.signInWithPasswordToUnlock") || "Sign in with password to unlock"}</p>
-        <Button asChild size="sm" variant="outline" className="min-h-[44px] w-full text-xs">
-          <Link href="/login">
+        {onSwitchToPassword ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={onSwitchToPassword}
+            className="min-h-[44px] w-full text-xs"
+          >
             <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
             {t("tenantStatus.signInWithPasswordToUnlock") || "Sign in with password to unlock"}
-          </Link>
-        </Button>
+          </Button>
+        ) : (
+          <Button asChild size="sm" variant="outline" className="min-h-[44px] w-full text-xs">
+            <Link href="/login">
+              <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("tenantStatus.signInWithPasswordToUnlock") || "Sign in with password to unlock"}
+            </Link>
+          </Button>
+        )}
       </div>
     ) : (
       isExpanded &&

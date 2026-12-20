@@ -5,6 +5,7 @@ import type { TenantBranding } from "@modules/auth/core/domain/entities/TenantBr
 import {
   finalizeBrandingLogoSrc,
   resolveBrandingDisplayName,
+  resolveEffectiveAuthDarkMode,
   selectBrandingLogoCandidate,
 } from "@modules/auth/core/src/presentation/viewmodels/branding/resolveBrandingDisplay";
 import { BRAND } from "@core/config/branding";
@@ -64,8 +65,9 @@ export function LoginBranding({
     },
   ];
 
-  // Resolve branding values with fallbacks
-  const rawLogoCandidate = selectBrandingLogoCandidate(branding, resolvedTheme === "dark");
+  // Resolve branding values with fallbacks (respecting governedThemeMode default)
+  const effectiveIsDark = resolveEffectiveAuthDarkMode(branding?.governedThemeMode, resolvedTheme);
+  const rawLogoCandidate = selectBrandingLogoCandidate(branding, effectiveIsDark);
   const resolvedLogoSrc = useResolvedFileUrl(rawLogoCandidate);
   const logoSrc = finalizeBrandingLogoSrc(rawLogoCandidate, resolvedLogoSrc);
   const companyName = resolveBrandingDisplayName(branding, BRAND.name);

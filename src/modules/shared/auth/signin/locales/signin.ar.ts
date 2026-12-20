@@ -14,6 +14,7 @@ export const ar = {
     loginPageTitle: "تسجيل الدخول — {{name}}",
     termsLink: "الشروط",
     privacyLink: "الخصوصية",
+    legalNavLabel: "الروابط القانونية",
     signInWithPasswordToUnlock: "سجّل الدخول بكلمة المرور لفتح مساحة العمل",
     unverifiedDeviceNotice: "تأكد من أنك بدأت عملية تسجيل الدخول الآن من جهاز آخر قبل الموافقة.",
     visitPlatform: "زيارة المنصة",

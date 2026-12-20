@@ -18,6 +18,7 @@ import type { TenantBranding } from "@modules/auth/core/domain/entities/TenantBr
 import {
   finalizeBrandingLogoSrc,
   resolveBrandingDisplayName,
+  resolveEffectiveAuthDarkMode,
   selectBrandingLogoCandidate,
 } from "@modules/auth/core/src/presentation/viewmodels/branding/resolveBrandingDisplay";
 import Image from "@core/routing/image";
@@ -38,7 +39,8 @@ export function TenantSuspendedView({ branding }: TenantSuspendedViewProps) {
   const { resolvedTheme } = useTheme();
   const isCanceled = branding.status === "canceled";
   const companyName = resolveBrandingDisplayName(branding, BRAND.name);
-  const rawLogoCandidate = selectBrandingLogoCandidate(branding, resolvedTheme === "dark");
+  const effectiveIsDark = resolveEffectiveAuthDarkMode(branding.governedThemeMode, resolvedTheme);
+  const rawLogoCandidate = selectBrandingLogoCandidate(branding, effectiveIsDark);
   const resolvedLogoSrc = useResolvedFileUrl(rawLogoCandidate);
   const logoSrc = finalizeBrandingLogoSrc(rawLogoCandidate, resolvedLogoSrc);
 

@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom";
 import { matchAppRoute } from "@core/config/app-route-manifest";
+import { buildPostAuthEntryUrl } from "@core/common/redirect-safety";
 
 const { mockApproveQrSignIn, mockRejectQrSignIn, mockReplace, mockSearchParams } = vi.hoisted(
   () => ({
@@ -47,8 +48,11 @@ describe("QR Approve security hardening (AU-01 / SCRIPE-1113)", () => {
     );
   });
 
-  it("classifies /qr-approve as shell_authenticated instead of public", () => {
+  it("classifies /qr-approve as shell_authenticated and preserves post-login returnPath", () => {
     expect(matchAppRoute("/qr-approve")?.binding).toBe("shell_authenticated");
+    expect(buildPostAuthEntryUrl({ redirect: "/qr-approve?token=abc" })).toBe(
+      "/?redirect=%2Fqr-approve%3Ftoken%3Dabc",
+    );
   });
 
   it("ignores spoofable ?device= and ?loc= query parameters in UI and approve payload", async () => {

@@ -61,7 +61,9 @@ function persistDashboardPreferences(branding: TenantBranding): void {
   if (!branding.dashboardThemeJson) {
     if (governedMode === "light" || governedMode === "dark") {
       try {
-        localStorage.setItem(STORAGE_KEYS.PREF_THEME, governedMode);
+        if (!localStorage.getItem(STORAGE_KEYS.PREF_THEME)) {
+          localStorage.setItem(STORAGE_KEYS.PREF_THEME, governedMode);
+        }
       } catch {
         // Ignore restricted storage contexts.
       }
@@ -77,7 +79,9 @@ function persistDashboardPreferences(branding: TenantBranding): void {
         : governedMode === "light" || governedMode === "dark"
           ? governedMode
           : null;
-    if (defaultTheme) localStorage.setItem(STORAGE_KEYS.PREF_THEME, defaultTheme);
+    if (defaultTheme && !localStorage.getItem(STORAGE_KEYS.PREF_THEME)) {
+      localStorage.setItem(STORAGE_KEYS.PREF_THEME, defaultTheme);
+    }
     if (prefs.language) localStorage.setItem(STORAGE_KEYS.PREF_LANG, prefs.language);
     if (prefs.sidebarCollapsed !== undefined) {
       localStorage.setItem(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED, String(prefs.sidebarCollapsed));

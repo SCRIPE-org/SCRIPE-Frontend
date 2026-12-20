@@ -8,6 +8,7 @@ import { LoginBranding } from "../components/LoginBranding";
 import { CredentialsFormFooter } from "../components/CredentialsFormFooter";
 import { WorkspaceCard } from "../components/WorkspaceCard";
 import { TenantResolutionErrorView } from "../views/TenantStatusView";
+import { resolveEffectiveAuthDarkMode } from "@modules/auth/core/src/presentation/viewmodels/branding/resolveBrandingDisplay";
 
 vi.mock("@core/routing/link", () => ({
   default: ({
@@ -74,13 +75,21 @@ describe("Governed Neutral Auth Shell & Realm Hardening (SCRIPE-1113)", () => {
     const { container } = render(
       <LoginLayoutRouter
         layout={"centered-card" as never}
-        slotConfig={{ slots: {} } as never}
+        slotConfig={
+          {
+            slots: {
+              "login.sidebar.content": [
+                { id: "legacy-block", type: "customText", props: { text: "LEGACY_SLOT_BLOCK" } },
+              ],
+            },
+          } as never
+        }
         loginBrandingJson={legacyBuilderPayload}
         branding={null}
         formContent={<div data-testid="neutral-auth-form">Sign in form</div>}
         topActions={null}
         footer={null}
-        footerSlot={null}
+        footerSlot={<div data-testid="legacy-footer-slot">LEGACY_FOOTER_SLOT</div>}
         logoSrc="/brand/app-logo.svg"
         logoAlt="SCRIPE"
         companyName="SCRIPE"
@@ -93,6 +102,8 @@ describe("Governed Neutral Auth Shell & Realm Hardening (SCRIPE-1113)", () => {
     expect(container.querySelector('[data-auth-shell="neutral"]')).not.toBeNull();
     expect(screen.getByTestId("neutral-auth-form")).toBeInTheDocument();
     expect(screen.queryByText("SHOULD_NOT_RENDER_CANVAS")).not.toBeInTheDocument();
+    expect(screen.queryByText("LEGACY_SLOT_BLOCK")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("legacy-footer-slot")).not.toBeInTheDocument();
     expect(container.querySelectorAll("main")).toHaveLength(1);
   });
 
@@ -157,5 +168,58 @@ describe("Governed Neutral Auth Shell & Realm Hardening (SCRIPE-1113)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Locked Club/i }));
     const link = screen.getByRole("link", { name: "tenantStatus.signInWithPasswordToUnlock" });
     expect(link).toHaveAttribute("href", "/login");
+  });
+
+  it("invokes onSwitchToPassword button instead of same-route /login link when provided (PhoneOtpForm)", () => {
+    const onSwitchToPassword = vi.fn();
+    const ws = {
+      tenantId: "t-2",
+      tenantName: "Otp Club",
+      tenantCode: "OTP",
+      isActivated: true,
+      isDisabled: false,
+      isLocked: false,
+      isPasswordVerified: false,
+      isPlatformAdmin: false,
+    } as WorkspaceChoice;
+
+    render(
+      <WorkspaceCard
+        workspace={ws}
+        isThisLoading={false}
+        isAnyLoading={false}
+        onSelect={vi.fn()}
+        onSwitchToPassword={onSwitchToPassword}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Otp Club/i }));
+    const btn = screen.getByRole("button", { name: "tenantStatus.signInWithPasswordToUnlock" });
+    fireEvent.click(btn);
+    expect(onSwitchToPassword).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByRole("link", { name: "tenantStatus.signInWithPasswordToUnlock" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("honors governedThemeMode in resolveEffectiveAuthDarkMode only when local theme is unset", () => {
+    const getItemSpy = vi.spyOn(window.localStorage, "getItem");
+    try {
+      getItemSpy.mockReturnValue(null);
+      expect(resolveEffectiveAuthDarkMode("dark", "light", false)).toBe(true);
+      expect(resolveEffectiveAuthDarkMode("light", "dark", false)).toBe(false);
+      expect(resolveEffectiveAuthDarkMode("system", "dark", false)).toBe(true);
+      expect(resolveEffectiveAuthDarkMode("dark", "light", true)).toBe(false);
+
+      getItemSpy.mockReturnValue("light");
+      expect(resolveEffectiveAuthDarkMode("dark", "light", false)).toBe(false);
+
+      getItemSpy.mockImplementation(() => {
+        throw new Error("storage unavailable");
+      });
+      expect(resolveEffectiveAuthDarkMode("dark", "light", false)).toBe(false);
+    } finally {
+      getItemSpy.mockRestore();
+    }
   });
 });
