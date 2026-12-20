@@ -87,9 +87,7 @@ export function CrmReportsView() {
 
   const scopeLabel = useMemo(() => {
     const baseLabel = t(resolveRecordScopeLabelKey(effectiveScope));
-    return scopeProvenanceLabel
-      ? `${baseLabel} (${scopeProvenanceLabel})`
-      : baseLabel;
+    return scopeProvenanceLabel ? `${baseLabel} (${scopeProvenanceLabel})` : baseLabel;
   }, [effectiveScope, scopeProvenanceLabel, t]);
 
   const exportFilters = useMemo(() => {

@@ -90,7 +90,8 @@ export const en = {
       permissionTitle: "Commercial pricing access required",
       permissionDescription:
         "You need catalog-pricing.view-commercials.view permission to view offerings.",
-      validation: "Provide a name, 3-letter ISO currency code, pricing unit, and non-negative price.",
+      validation:
+        "Provide a name, 3-letter ISO currency code, pricing unit, and non-negative price.",
       taxCardTitle: "Tax Categories",
       taxCardSubtitle: "Configured tax categories available when publishing new offerings.",
       createTaxAction: "Create Tax Category",

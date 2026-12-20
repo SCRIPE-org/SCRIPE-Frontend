@@ -255,7 +255,12 @@ export class CrmOpportunityService implements ICrmOpportunityService {
     const response = await this.api.get<
       ApiSuccessResponse<CrmOpportunityApprovalDecision[]> | CrmOpportunityApprovalDecision[]
     >(CRM_OPPORTUNITY_ENDPOINTS.APPROVALS(opportunityId));
-    if (response && typeof response === "object" && "data" in response && Array.isArray(response.data)) {
+    if (
+      response &&
+      typeof response === "object" &&
+      "data" in response &&
+      Array.isArray(response.data)
+    ) {
       return response.data;
     }
     return Array.isArray(response) ? response : [];

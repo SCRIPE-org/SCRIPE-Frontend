@@ -3,7 +3,9 @@ import { CatalogPricingService } from "./CatalogPricingService";
 
 describe("CatalogPricingService", () => {
   it("lists offerings with optional status and branchId query filters", async () => {
-    const get = vi.fn().mockResolvedValue({ items: [], totalCount: 0, pageNumber: 1, pageSize: 20, totalPages: 0 });
+    const get = vi
+      .fn()
+      .mockResolvedValue({ items: [], totalCount: 0, pageNumber: 1, pageSize: 20, totalPages: 0 });
     const service = new CatalogPricingService({ get } as never);
 
     await service.listOfferings({ status: "Published", branchId: "br-1", page: 2, pageSize: 10 });

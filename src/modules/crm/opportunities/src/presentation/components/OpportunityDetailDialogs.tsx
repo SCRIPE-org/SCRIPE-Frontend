@@ -1,6 +1,11 @@
 "use client";
 
-import { CrmWorkflowTransitionDialog, type CrmWorkflowDefinition, type CrmWorkflowTransitionSubmitPayload, type EvaluatedWorkflowTransition } from "@modules/crm/types";
+import {
+  CrmWorkflowTransitionDialog,
+  type CrmWorkflowDefinition,
+  type CrmWorkflowTransitionSubmitPayload,
+  type EvaluatedWorkflowTransition,
+} from "@modules/crm/types";
 import type {
   AssignOpportunityOwnerInput,
   CrmOpportunity,

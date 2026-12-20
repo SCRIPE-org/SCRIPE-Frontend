@@ -5,13 +5,8 @@
  */
 import type { SovereignActivityQuery } from "../../domain/entities/SovereignAccountEntities";
 
-function withScope<const T extends readonly unknown[]>(
-  parts: T,
-  tenantScope?: string | null,
-) {
-  return tenantScope !== undefined
-    ? ([...parts, tenantScope ?? "platform"] as const)
-    : parts;
+function withScope<const T extends readonly unknown[]>(parts: T, tenantScope?: string | null) {
+  return tenantScope !== undefined ? ([...parts, tenantScope ?? "platform"] as const) : parts;
 }
 
 /**

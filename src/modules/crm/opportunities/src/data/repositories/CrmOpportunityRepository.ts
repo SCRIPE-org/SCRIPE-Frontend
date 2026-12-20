@@ -113,9 +113,7 @@ export class CrmOpportunityRepository implements ICrmOpportunityRepository {
   }
 
   /** Records an explicit commercial approval or rejection decision for a stage transition. */
-  recordApproval(
-    input: RecordOpportunityApprovalInput,
-  ): Promise<CrmOpportunityApprovalDecision> {
+  recordApproval(input: RecordOpportunityApprovalInput): Promise<CrmOpportunityApprovalDecision> {
     if (!this.service.recordApproval) {
       return Promise.reject(new Error("Opportunity approvals service not configured"));
     }

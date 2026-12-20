@@ -9,10 +9,7 @@ import { useSessionAuthorizationSync } from "@core/hooks/use-session-authorizati
 import { useI18n } from "@core/providers/i18n-provider";
 import { useAppStore } from "@core/store/useAppStore";
 import type { Edition } from "../../domain/entities/Edition";
-import {
-  Feature,
-  type FeatureModuleGroup,
-} from "@modules/entitlements/types";
+import { Feature, type FeatureModuleGroup } from "@modules/entitlements/types";
 
 // ── Disabled defaults ──
 function getDisabledDefault(valueType: string): string {

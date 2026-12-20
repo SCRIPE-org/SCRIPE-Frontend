@@ -102,7 +102,10 @@ export function useFinanceSettlementActions({
         });
         if (canIssueReceipt) {
           try {
-            await financeRepository.issueReceipt(payment.id, getIntentKey(receiptKeyRef, payment.id));
+            await financeRepository.issueReceipt(
+              payment.id,
+              getIntentKey(receiptKeyRef, payment.id),
+            );
           } catch {
             setError(receiptPending(payment.paymentNumber));
             return false;

@@ -35,10 +35,7 @@ describe("/custom-fields/entity-types route gate", () => {
     // page stayed ungated.
     // This file sits 8 directories below the repo root (…/presentation/views).
     const frontendRoot = path.resolve(__dirname, "../../../../../../../../..");
-    const page = path.join(
-      frontendRoot,
-      "src/routes/_modules/custom-fields/entity-types.tsx",
-    );
+    const page = path.join(frontendRoot, "src/routes/_modules/custom-fields/entity-types.tsx");
     expect(fs.existsSync(page)).toBe(true);
   });
 });

@@ -349,25 +349,21 @@ export function BookingSummaryActions({
               (!financeEnabled || !catalogPricingEnabled) &&
               onSettlementModeChange &&
               onExternalSettlementReferenceChange && (
-              <BookingSettlementModePanel
-                t={t}
-                financeEnabled={financeEnabled}
-                catalogPricingEnabled={catalogPricingEnabled}
-                settlementMode={settlementMode}
-                externalSettlementReference={externalSettlementReference}
-                disabled={state.stage === "confirming"}
-                onSettlementModeChange={onSettlementModeChange}
-                onExternalSettlementReferenceChange={onExternalSettlementReferenceChange}
-              />
-            )}
+                <BookingSettlementModePanel
+                  t={t}
+                  financeEnabled={financeEnabled}
+                  catalogPricingEnabled={catalogPricingEnabled}
+                  settlementMode={settlementMode}
+                  externalSettlementReference={externalSettlementReference}
+                  disabled={state.stage === "confirming"}
+                  onSettlementModeChange={onSettlementModeChange}
+                  onExternalSettlementReferenceChange={onExternalSettlementReferenceChange}
+                />
+              )}
             {canConfirm ? (
               <Button
                 type="button"
-                disabled={
-                  !quoteSatisfied ||
-                  state.stage === "confirming" ||
-                  remaining === 0
-                }
+                disabled={!quoteSatisfied || state.stage === "confirming" || remaining === 0}
                 onClick={() => void onConfirm()}
               >
                 <CheckCircle2 className="size-4" aria-hidden="true" />

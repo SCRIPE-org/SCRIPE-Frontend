@@ -60,7 +60,9 @@ describe("useCatalogOfferingsViewModel", () => {
       scopeLookupRepository: {
         listBranches: vi.fn().mockResolvedValue([{ id: "br-1", name: "Alexandria", code: "ALX" }]),
         listSites: vi.fn().mockResolvedValue([{ id: "site-1", name: "Smouha Hub" }]),
-        listDepartments: vi.fn().mockResolvedValue([{ id: "dept-1", name: "Coaching", branchId: "br-1" }]),
+        listDepartments: vi
+          .fn()
+          .mockResolvedValue([{ id: "dept-1", name: "Coaching", branchId: "br-1" }]),
         searchParties: vi.fn(),
       },
     } as never);

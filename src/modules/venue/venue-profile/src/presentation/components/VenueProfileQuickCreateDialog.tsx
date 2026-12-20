@@ -261,10 +261,7 @@ export function VenueProfileQuickCreateDialog({
               >
                 {t("common.cancel")}
               </Button>
-              <Button
-                type="submit"
-                disabled={saving}
-              >
+              <Button type="submit" disabled={saving}>
                 {saving ? t("common.saving") : t("common.save")}
               </Button>
             </DialogFooter>

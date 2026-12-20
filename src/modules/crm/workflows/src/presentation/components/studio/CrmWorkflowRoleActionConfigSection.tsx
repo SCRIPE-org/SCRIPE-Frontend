@@ -26,7 +26,8 @@ export function CrmWorkflowRoleActionConfigSection({
   onPatchConfig,
 }: CrmWorkflowRoleActionConfigSectionProps) {
   const { t } = useI18n();
-  const targetRoleKey = configDraft.targetRoleKey || crmRoles[0]?.key || "principal:record.owner_manager";
+  const targetRoleKey =
+    configDraft.targetRoleKey || crmRoles[0]?.key || "principal:record.owner_manager";
   const actionTitle = configDraft.actionTitle ?? "Review and action stage handoff";
   const dueInDays = configDraft.dueInDays ?? "2";
   const reassignOwner = (configDraft.reassignOwner ?? "false").toLowerCase() === "true";

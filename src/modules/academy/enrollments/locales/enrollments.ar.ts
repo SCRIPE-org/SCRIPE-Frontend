@@ -99,8 +99,7 @@ export const ar = {
     externalNotesLabel: "ملاحظات التسوية",
     actionConfirmExternal: "تأكيد التسوية الخارجية",
     externalConfirmTitle: "تأكيد التسوية الخارجية",
-    externalConfirmDesc:
-      "سجل مرجع السداد أو التسوية الخارجي الموثق دون إنشاء فاتورة مالية.",
+    externalConfirmDesc: "سجل مرجع السداد أو التسوية الخارجي الموثق دون إنشاء فاتورة مالية.",
     confirmExternalSuccess: "تم تسجيل مرجع التسوية الخارجية بنجاح.",
     confirmExternalError: "تعذر تأكيد التسوية الخارجية",
     financeHandoffTitle: "التحويل إلى المالية",

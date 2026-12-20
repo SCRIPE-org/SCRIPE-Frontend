@@ -34,10 +34,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
-import type {
-  Feature,
-  FeatureModuleGroup,
-} from "@modules/entitlements/types";
+import type { Feature, FeatureModuleGroup } from "@modules/entitlements/types";
 import type { Edition } from "../../domain/entities/Edition";
 
 /** Formats PascalCase backend module group identifiers into readable labels. */

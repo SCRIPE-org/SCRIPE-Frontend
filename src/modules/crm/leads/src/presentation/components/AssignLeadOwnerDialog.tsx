@@ -192,7 +192,9 @@ export function AssignLeadOwnerDialog({
               }}
               required={isCrossOwnerTakeover}
               aria-invalid={
-                isCrossOwnerTakeover && assignmentReason.trim().length > 0 && assignmentReason.trim().length < 5
+                isCrossOwnerTakeover &&
+                assignmentReason.trim().length > 0 &&
+                assignmentReason.trim().length < 5
                   ? true
                   : undefined
               }

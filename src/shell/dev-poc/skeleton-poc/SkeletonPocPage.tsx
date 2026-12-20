@@ -13,8 +13,6 @@ const SkeletonBakeoffView = dynamic(() =>
   })),
 );
 
-
-
 function pickParam<T extends string>(
   raw: string | string[] | undefined,
   allowed: readonly T[],

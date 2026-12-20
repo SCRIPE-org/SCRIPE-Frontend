@@ -7,7 +7,15 @@ import { usePermission } from "@core/hooks/use-permission";
 import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { AlertCircle, Plus, Eye, Users, Building2, Mail, Phone } from "lucide-react";
-import { CRM_PERMISSIONS, CrmShell, CrmSectionHeader, CrmWorkspaceScopeBar, useCrmAccessScope, CRM_TAB_ROUTES, useHiddenCustomFieldColumns } from "@modules/crm/shared";
+import {
+  CRM_PERMISSIONS,
+  CrmShell,
+  CrmSectionHeader,
+  CrmWorkspaceScopeBar,
+  useCrmAccessScope,
+  CRM_TAB_ROUTES,
+  useHiddenCustomFieldColumns,
+} from "@modules/crm/shared";
 import type { CrmTabId } from "@modules/crm/shared";
 import {
   GenericCrudView,

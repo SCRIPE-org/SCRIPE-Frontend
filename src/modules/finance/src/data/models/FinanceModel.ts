@@ -193,7 +193,9 @@ export function normalizeFinancePaymentTimeline(
       paymentId: String((entry as { paymentId?: unknown }).paymentId ?? ""),
       receiptNumber: String((entry as { receiptNumber?: unknown }).receiptNumber ?? ""),
       issuedAtUtc: String((entry as { issuedAtUtc?: unknown }).issuedAtUtc ?? ""),
-      wasIdempotentReplay: Boolean((entry as { wasIdempotentReplay?: unknown }).wasIdempotentReplay),
+      wasIdempotentReplay: Boolean(
+        (entry as { wasIdempotentReplay?: unknown }).wasIdempotentReplay,
+      ),
     })),
     refunds: refunds.map((entry) => {
       const ref = entry as Partial<FinancePaymentRefund> & Record<string, unknown>;

@@ -162,11 +162,7 @@ describe("GuestBookingPortalView", () => {
       "External Settlement Pending",
       "External settlement is awaiting operator reference confirmation.",
     ],
-    [
-      "ExternallyConfirmed",
-      "Externally Confirmed",
-      "Settled outside native billing.",
-    ],
+    ["ExternallyConfirmed", "Externally Confirmed", "Settled outside native billing."],
   ])(
     "never renders fake Paid badge for %s guest financial status",
     async (status, expectedStatusText, expectedNoticeText) => {

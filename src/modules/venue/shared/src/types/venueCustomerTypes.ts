@@ -1,8 +1,5 @@
 /** Authoritative settlement mode selected for a tenant reservation. */
-export type CommercialSettlementMode =
-  | "NativeFinance"
-  | "ExternalSettlement"
-  | "FreeNonCommercial";
+export type CommercialSettlementMode = "NativeFinance" | "ExternalSettlement" | "FreeNonCommercial";
 
 /** Shared customer and reservation summary types consumed across Venue sub-modules. */
 export interface CustomerSummary {

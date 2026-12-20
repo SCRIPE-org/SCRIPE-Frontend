@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { Button } from "@core/ui/button";
 import {
-  Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, } from "@core/ui/sheet";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@core/ui/sheet";
 import { Check } from "lucide-react";
 import type { CrmWorkflowDefinition } from "@modules/crm/types";
 import type { OpportunityDrawerFilters } from "../utils/opportunityShowcaseHelpers";

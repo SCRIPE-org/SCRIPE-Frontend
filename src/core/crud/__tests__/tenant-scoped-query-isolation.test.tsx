@@ -117,11 +117,7 @@ describe("Core tenant-scoped query isolation & custom-fields decoupling", () => 
     });
 
     render(
-      <CustomFieldsSection
-        configs={[]}
-        values={{ sample: "isolated-ok" }}
-        onChange={vi.fn()}
-      />,
+      <CustomFieldsSection configs={[]} values={{ sample: "isolated-ok" }} onChange={vi.fn()} />,
     );
     expect(screen.getByTestId("registered-cf-section")).toHaveTextContent("isolated-ok");
   });

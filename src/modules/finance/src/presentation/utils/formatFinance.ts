@@ -109,7 +109,9 @@ export function buildFinanceScopeBadges(
     badges.push(maps.labels.levels[item.scopeLevel] ?? item.scopeLevel);
   }
   if (item.branchId) {
-    badges.push(`${maps.labels.branch}: ${maps.branchNameById.get(item.branchId) ?? item.branchId}`);
+    badges.push(
+      `${maps.labels.branch}: ${maps.branchNameById.get(item.branchId) ?? item.branchId}`,
+    );
   }
   if (item.siteId) {
     badges.push(`${maps.labels.site}: ${maps.siteNameById.get(item.siteId) ?? item.siteId}`);

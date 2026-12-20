@@ -30,7 +30,8 @@ export function useSetRolesViewModel({ tenantId, open, currentRoles }: UseSetRol
   const { t, language } = useI18n();
   const { user, isPlatformSuperAdmin } = usePermissions();
   const activeTenantId = useActiveTenantIdSafe();
-  const usePlatformScope = !tenantId && !activeTenantId && (isPlatformSuperAdmin || !user?.tenantId);
+  const usePlatformScope =
+    !tenantId && !activeTenantId && (isPlatformSuperAdmin || !user?.tenantId);
 
   const fetchRolePage = useCallback(
     ({ pageSize, search }: { pageSize: number; search?: string }) => {
@@ -63,7 +64,8 @@ export function useSetRolesViewModel({ tenantId, open, currentRoles }: UseSetRol
   );
 
   // Fetch initial page of available roles
-  const scopeCacheKey = tenantId ?? activeTenantId ?? (usePlatformScope ? "platform" : "current-tenant");
+  const scopeCacheKey =
+    tenantId ?? activeTenantId ?? (usePlatformScope ? "platform" : "current-tenant");
   const { data: rolesData, isLoading } = useQuery({
     queryKey: ["roles-for-group-assign", scopeCacheKey],
     queryFn: () => fetchRolePage({ pageSize: 100 }),

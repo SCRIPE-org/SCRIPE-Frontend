@@ -7,10 +7,7 @@
  *
  * @module customization/domain
  */
-import type {
-  LoginLayout,
-  SlotConfig,
-} from "@core/common/types/login-branding.types";
+import type { LoginLayout, SlotConfig } from "@core/common/types/login-branding.types";
 import type {
   CanvasComponent,
   CanvasMode,

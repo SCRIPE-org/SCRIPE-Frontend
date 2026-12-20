@@ -38,11 +38,7 @@ import {
   type SchemaImportBundlePayload,
 } from "../../domain/entities/SchemaImportBundle";
 
-export {
-  MAX_IMPORT_ITEMS,
-  looksLikeSchemaBundlePayload,
-  type SchemaImportBundlePayload,
-};
+export { MAX_IMPORT_ITEMS, looksLikeSchemaBundlePayload, type SchemaImportBundlePayload };
 
 /** `ImportedGroupOutcome` on the wire — the C# enum's own member names (global `JsonStringEnumConverter`). */
 export type ImportedGroupOutcomeJson = "Created" | "Skipped" | "Failed";

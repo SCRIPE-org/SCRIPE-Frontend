@@ -101,7 +101,9 @@ export function useFinanceIssueInvoice({
   }, []);
 
   const updateLine = useCallback((localId: string, patch: Partial<DraftInvoiceLine>) => {
-    setLines((prev) => prev.map((item) => (item.localId === localId ? { ...item, ...patch } : item)));
+    setLines((prev) =>
+      prev.map((item) => (item.localId === localId ? { ...item, ...patch } : item)),
+    );
   }, []);
 
   const submitIssueInvoice = useCallback(async (): Promise<{ ok: boolean; error?: string }> => {
@@ -132,12 +134,19 @@ export function useFinanceIssueInvoice({
         line.taxAmount < 0,
     );
 
-    if (!partyId || !/^[A-Z]{3}$/.test(normalizedCurrency) || parsedLines.length === 0 || hasInvalidLine) {
+    if (
+      !partyId ||
+      !/^[A-Z]{3}$/.test(normalizedCurrency) ||
+      parsedLines.length === 0 ||
+      hasInvalidLine
+    ) {
       setFormError(validationMessage);
       return { ok: false, error: validationMessage };
     }
 
-    const dueIso = dueAtUtc.trim() ? new Date(`${dueAtUtc.replace(/Z$/, "")}Z`).toISOString() : null;
+    const dueIso = dueAtUtc.trim()
+      ? new Date(`${dueAtUtc.replace(/Z$/, "")}Z`).toISOString()
+      : null;
     const isConsolidated = scopeLevel === "Consolidated";
     const resolvedBranchId = isConsolidated ? null : branchId || null;
     const resolvedSiteId = isConsolidated ? null : siteId || null;

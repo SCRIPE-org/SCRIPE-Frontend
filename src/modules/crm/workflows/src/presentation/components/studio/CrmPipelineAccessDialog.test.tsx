@@ -120,11 +120,7 @@ describe("CrmPipelineAccessDialog", () => {
 
   it("renders human-readable principalDisplayName instead of raw encrypted principalId", async () => {
     renderWithQuery(
-      <CrmPipelineAccessDialog
-        workflow={makeWorkflow("Restricted")}
-        open
-        onOpenChange={vi.fn()}
-      />,
+      <CrmPipelineAccessDialog workflow={makeWorkflow("Restricted")} open onOpenChange={vi.fn()} />,
     );
 
     await waitFor(() => {
@@ -140,11 +136,7 @@ describe("CrmPipelineAccessDialog", () => {
     mockGetPipelineAccess.mockResolvedValue([]);
 
     const { rerender } = renderWithQuery(
-      <CrmPipelineAccessDialog
-        workflow={makeWorkflow("Restricted")}
-        open
-        onOpenChange={vi.fn()}
-      />,
+      <CrmPipelineAccessDialog workflow={makeWorkflow("Restricted")} open onOpenChange={vi.fn()} />,
     );
 
     await waitFor(() => {
@@ -152,12 +144,10 @@ describe("CrmPipelineAccessDialog", () => {
     });
 
     rerender(
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <CrmPipelineAccessDialog
-          workflow={makeWorkflow("Standard")}
-          open
-          onOpenChange={vi.fn()}
-        />
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
+        <CrmPipelineAccessDialog workflow={makeWorkflow("Standard")} open onOpenChange={vi.fn()} />
       </QueryClientProvider>,
     );
 

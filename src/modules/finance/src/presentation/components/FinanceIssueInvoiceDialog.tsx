@@ -20,7 +20,13 @@ import type { FinanceScopeLevel } from "../../domain/entities/Finance";
 import type { useFinanceReceivablesViewModel } from "../viewmodels/useFinanceReceivablesViewModel";
 import { FinanceInvoiceLineDraftsSection } from "./FinanceInvoiceLineDraftsSection";
 
-const SCOPE_LEVELS: FinanceScopeLevel[] = ["Tenant", "Branch", "Site", "Department", "Consolidated"];
+const SCOPE_LEVELS: FinanceScopeLevel[] = [
+  "Tenant",
+  "Branch",
+  "Site",
+  "Department",
+  "Consolidated",
+];
 const NONE_SCOPE = "__none__";
 
 /** Props for {@link FinanceIssueInvoiceDialog}. */
@@ -139,7 +145,9 @@ export function FinanceIssueInvoiceDialog({ model }: FinanceIssueInvoiceDialogPr
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="finance-issue-due">{t("finance.receivables.issueDialog.dueAtUtc")}</Label>
+              <Label htmlFor="finance-issue-due">
+                {t("finance.receivables.issueDialog.dueAtUtc")}
+              </Label>
               <Input
                 id="finance-issue-due"
                 type="datetime-local"
@@ -223,7 +231,9 @@ export function FinanceIssueInvoiceDialog({ model }: FinanceIssueInvoiceDialogPr
                       <SelectValue placeholder={t("finance.scope.allDepartments")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value={NONE_SCOPE}>{t("finance.scope.allDepartments")}</SelectItem>
+                      <SelectItem value={NONE_SCOPE}>
+                        {t("finance.scope.allDepartments")}
+                      </SelectItem>
                       {model.scopeOptions.departments.map((dept) => (
                         <SelectItem key={dept.id} value={dept.id}>
                           {dept.name}

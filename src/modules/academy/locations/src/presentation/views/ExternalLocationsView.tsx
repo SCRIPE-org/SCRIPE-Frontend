@@ -224,12 +224,8 @@ export function ExternalLocationsView() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextErrors = {
-      ...(!nameEn.trim()
-        ? { nameEn: t("academyLocations.validation.nameEnRequired") }
-        : {}),
-      ...(!nameAr.trim()
-        ? { nameAr: t("academyLocations.validation.nameArRequired") }
-        : {}),
+      ...(!nameEn.trim() ? { nameEn: t("academyLocations.validation.nameEnRequired") } : {}),
+      ...(!nameAr.trim() ? { nameAr: t("academyLocations.validation.nameArRequired") } : {}),
     };
     if (Object.keys(nextErrors).length > 0) {
       setFormErrors(nextErrors);
@@ -620,7 +616,11 @@ export function ExternalLocationsView() {
                     aria-describedby={formErrors.nameEn ? "location-name-en-error" : undefined}
                   />
                   {formErrors.nameEn && (
-                    <p id="location-name-en-error" className="text-xs text-destructive" role="alert">
+                    <p
+                      id="location-name-en-error"
+                      className="text-xs text-destructive"
+                      role="alert"
+                    >
                       {formErrors.nameEn}
                     </p>
                   )}
@@ -644,7 +644,11 @@ export function ExternalLocationsView() {
                     aria-describedby={formErrors.nameAr ? "location-name-ar-error" : undefined}
                   />
                   {formErrors.nameAr && (
-                    <p id="location-name-ar-error" className="text-xs text-destructive" role="alert">
+                    <p
+                      id="location-name-ar-error"
+                      className="text-xs text-destructive"
+                      role="alert"
+                    >
                       {formErrors.nameAr}
                     </p>
                   )}

@@ -15,7 +15,11 @@ import {
   useCrmAccessScope,
   useCrmCurrency,
 } from "@modules/crm/shared";
-import { useCrmWorkflowsStore, CrmWorkflowTransitionDialog, type EvaluatedWorkflowTransition } from "@modules/crm/types";
+import {
+  useCrmWorkflowsStore,
+  CrmWorkflowTransitionDialog,
+  type EvaluatedWorkflowTransition,
+} from "@modules/crm/types";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { DropEvaluationResult } from "@core/crud/components/generic-crud-view";
 import { DataExchangeToolbarActions } from "@core/data-exchange";

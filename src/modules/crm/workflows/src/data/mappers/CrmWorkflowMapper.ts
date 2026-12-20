@@ -5,10 +5,7 @@ import type {
   CrmPipelineAccessPrincipalKind,
   PipelineDefinition,
 } from "../../domain/models/crm-workflow.types";
-import type {
-  RawPipelineAccessEntryDto,
-  RawPipelineDefinitionDto,
-} from "../models/WorkflowModel";
+import type { RawPipelineAccessEntryDto, RawPipelineDefinitionDto } from "../models/WorkflowModel";
 
 /**
  * Data mapper converting raw backend pipeline DTOs into `CrmWorkflowEntity`.

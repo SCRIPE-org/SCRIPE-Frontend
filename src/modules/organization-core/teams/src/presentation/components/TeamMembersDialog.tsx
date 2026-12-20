@@ -50,7 +50,9 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
       return;
     }
 
-    const validFromUtc = validFromDate ? new Date(`${validFromDate}T00:00:00Z`).toISOString() : null;
+    const validFromUtc = validFromDate
+      ? new Date(`${validFromDate}T00:00:00Z`).toISOString()
+      : null;
     const validToUtc = validToDate ? new Date(`${validToDate}T23:59:59Z`).toISOString() : null;
 
     if (validFromUtc && validToUtc && new Date(validToUtc) <= new Date(validFromUtc)) {

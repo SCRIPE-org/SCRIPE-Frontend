@@ -26,7 +26,10 @@ import {
 export type { ParsedGovernanceConfig };
 
 function normalizeViewMode(mode?: string): "Kanban" | "Table" | "SplitPane" {
-  const normalized = mode?.trim().toLowerCase().replace(/[\s_-]+/g, "");
+  const normalized = mode
+    ?.trim()
+    .toLowerCase()
+    .replace(/[\s_-]+/g, "");
   if (normalized === "table") return "Table";
   if (normalized === "splitpane") return "SplitPane";
   return "Kanban";

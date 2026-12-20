@@ -11,10 +11,7 @@ import {
   VALIDATOR_KIND_CATALOG,
   type ValidatorKindName,
 } from "../registries/validatorKindRegistry";
-import {
-  SENSITIVITY_BADGE_VARIANTS,
-  formatDetailDate,
-} from "../dialogs/detail/detailHelpers";
+import { SENSITIVITY_BADGE_VARIANTS, formatDetailDate } from "../dialogs/detail/detailHelpers";
 
 export interface UseCustomFieldDetailDialogViewModelArgs {
   open: boolean;

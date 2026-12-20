@@ -1,6 +1,10 @@
 "use client";
 
-import { useCrmWorkflowsStore, buildCrmWorkflowActorContext, type CrmWorkflowTransitionSubmitPayload } from "@modules/crm/types";
+import {
+  useCrmWorkflowsStore,
+  buildCrmWorkflowActorContext,
+  type CrmWorkflowTransitionSubmitPayload,
+} from "@modules/crm/types";
 import type { CrmScopedRoleDefinition } from "@modules/crm/shared";
 import type {
   CrmOpportunity,

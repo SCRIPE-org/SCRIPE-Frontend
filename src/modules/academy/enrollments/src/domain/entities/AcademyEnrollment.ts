@@ -20,10 +20,7 @@ export type BillingStatus =
   | "ExternallyConfirmed"
   | "FreeNonCommercial";
 
-export type EnrollmentSettlementMode =
-  | "NativeFinance"
-  | "ExternalSettlement"
-  | "FreeNonCommercial";
+export type EnrollmentSettlementMode = "NativeFinance" | "ExternalSettlement" | "FreeNonCommercial";
 
 export type EnrollmentExternalSettlementStatus =
   | "NotApplicable"

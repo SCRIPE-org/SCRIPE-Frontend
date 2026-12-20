@@ -38,7 +38,9 @@ describe("useExportSubscriptions", () => {
       await result.current.exportSubscriptions({ format: "csv" });
     });
 
-    expect(mockExportSubscriptions).toHaveBeenCalledWith(expect.objectContaining({ format: "csv" }));
+    expect(mockExportSubscriptions).toHaveBeenCalledWith(
+      expect.objectContaining({ format: "csv" }),
+    );
     expect(mockDownloadBlobFile).toHaveBeenCalledWith(csvBlob, "subscriptions-export.csv");
   });
 });

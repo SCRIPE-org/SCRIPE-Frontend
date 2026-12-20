@@ -43,15 +43,15 @@ Follow the neighbouring routes for `head`, `pendingComponent`, `errorComponent` 
 
 ## Choose where code belongs
 
-| Location | Responsibility |
-| --- | --- |
-| `src/routes/__root.tsx` | Root layout and shared routing context |
-| `src/routes/_modules/` | Protected route definitions, URL parameters and page composition |
-| `src/shell/` | Shared React layouts, standalone views and styles |
-| `server/session/` | First-party session handlers |
-| `src/modules/` | Feature views, ViewModels, components, repositories, services and locale files |
-| `src/core/ui/` | Shared buttons, fields, dialogs, tables and other primitives |
-| `server/` | Document delivery, headers and server-side dispatch to session handlers |
+| Location                | Responsibility                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| `src/routes/__root.tsx` | Root layout and shared routing context                                         |
+| `src/routes/_modules/`  | Protected route definitions, URL parameters and page composition               |
+| `src/shell/`            | Shared React layouts, standalone views and styles                              |
+| `server/session/`       | First-party session handlers                                                   |
+| `src/modules/`          | Feature views, ViewModels, components, repositories, services and locale files |
+| `src/core/ui/`          | Shared buttons, fields, dialogs, tables and other primitives                   |
+| `server/`               | Document delivery, headers and server-side dispatch to session handlers        |
 
 The browser renders the React UI. Hooks and event handlers require no component directive. Keep relay secrets and private configuration in the host. The backend enforces permissions and tenant isolation.
 

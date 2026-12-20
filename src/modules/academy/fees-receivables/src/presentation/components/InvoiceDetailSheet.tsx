@@ -6,7 +6,12 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { useNavigationFeatureEnabled } from "@core/navigation/presentation/hooks/useNavigationFeatureEnabled";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
-import { DetailSheet, DetailSheetBody, DetailSheetFooter, DetailSheetHeader } from "@core/ui/detail-sheet";
+import {
+  DetailSheet,
+  DetailSheetBody,
+  DetailSheetFooter,
+  DetailSheetHeader,
+} from "@core/ui/detail-sheet";
 import { preferredName } from "@modules/academy/shared";
 import type { AcademyFeeReceivableItem } from "../../domain/entities/AcademyReceivable";
 import { InvoiceCapabilityAlerts } from "./InvoiceCapabilityAlerts";
@@ -228,18 +233,20 @@ export function InvoiceDetailPanel({
                 <span>{t("academy.feesReceivables.viewReceipt")}</span>
               </Button>
             )}
-            {item.isOverdue && item.billingStatus !== "Waived" && item.billingStatus !== "Voided" && (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => onNotifyAction("academy.feesReceivables.reminderSent")}
-                className="gap-1.5"
-              >
-                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t("academy.feesReceivables.sendReminder")}</span>
-              </Button>
-            )}
+            {item.isOverdue &&
+              item.billingStatus !== "Waived" &&
+              item.billingStatus !== "Voided" && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => onNotifyAction("academy.feesReceivables.reminderSent")}
+                  className="gap-1.5"
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t("academy.feesReceivables.sendReminder")}</span>
+                </Button>
+              )}
           </div>
         </div>
       )}
@@ -254,22 +261,37 @@ interface InvoiceDetailSheetProps {
   financeEnabled?: boolean;
 }
 
-export function InvoiceDetailSheet({ item, onClose, onNotifyAction, financeEnabled }: InvoiceDetailSheetProps) {
+export function InvoiceDetailSheet({
+  item,
+  onClose,
+  onNotifyAction,
+  financeEnabled,
+}: InvoiceDetailSheetProps) {
   const { t } = useI18n();
 
   return (
     <DetailSheet
       open={Boolean(item)}
-      onOpenChange={(open) => { if (!open) onClose(); }}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
       title={t("academy.feesReceivables.details.title")}
       side="end"
       width="lg"
     >
       <DetailSheetHeader>
-        <h2 className="text-base font-bold text-nx-ink">{t("academy.feesReceivables.details.title")}</h2>
+        <h2 className="text-base font-bold text-nx-ink">
+          {t("academy.feesReceivables.details.title")}
+        </h2>
       </DetailSheetHeader>
       <DetailSheetBody className="p-5">
-        {item && <InvoiceDetailPanel item={item} onNotifyAction={onNotifyAction} financeEnabled={financeEnabled} />}
+        {item && (
+          <InvoiceDetailPanel
+            item={item}
+            onNotifyAction={onNotifyAction}
+            financeEnabled={financeEnabled}
+          />
+        )}
       </DetailSheetBody>
       <DetailSheetFooter>
         <Button type="button" variant="outline" onClick={onClose}>

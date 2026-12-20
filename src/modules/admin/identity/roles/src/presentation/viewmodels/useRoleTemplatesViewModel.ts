@@ -25,7 +25,8 @@ export function useRoleTemplatesViewModel(enabled = true) {
 
   const templatesQuery = useQuery<RoleTemplate[]>({
     queryKey: ["identity", "role-templates", tenantId ?? "current"],
-    queryFn: () => (roleRepository.getTemplates ? roleRepository.getTemplates() : Promise.resolve([])),
+    queryFn: () =>
+      roleRepository.getTemplates ? roleRepository.getTemplates() : Promise.resolve([]),
     enabled,
     staleTime: 60_000,
   });

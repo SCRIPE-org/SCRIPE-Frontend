@@ -61,10 +61,7 @@ export function getCatalogPricingContainer(): CatalogPricingContainer {
 
     const catalogPricingService = new CatalogPricingService(catalogPricingApi);
     const catalogPricingRepository = new CatalogPricingRepository(catalogPricingService);
-    const scopeLookupService = new CatalogScopeLookupService(
-      organizationCoreApi,
-      partyKernelApi,
-    );
+    const scopeLookupService = new CatalogScopeLookupService(organizationCoreApi, partyKernelApi);
     const scopeLookupRepository = new CatalogScopeLookupRepository(scopeLookupService);
 
     _container = {

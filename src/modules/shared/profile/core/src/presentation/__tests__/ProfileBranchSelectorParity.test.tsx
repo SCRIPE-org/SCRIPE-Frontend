@@ -5,10 +5,7 @@ import "@testing-library/jest-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useAppStore } from "@core/store/useAppStore";
 import { ProfileRailLayout } from "../components/ProfileRailLayout";
-import {
-  dossierKeys,
-  useProfileDossierViewModel,
-} from "../viewmodels/useProfileDossierViewModel";
+import { dossierKeys, useProfileDossierViewModel } from "../viewmodels/useProfileDossierViewModel";
 import { sovereignAccountKeys } from "../utils/sovereignAccountKeys";
 import type { AdminProfile } from "../../domain/entities/AdminProfile";
 import type { AccountPrincipalContext } from "../../domain/entities/SovereignAccountEntities";
@@ -109,7 +106,9 @@ describe("ORG-NART-14 & OSEC-15 Account real-branch parity", () => {
       username: "branch.admin",
       firstName: "Omar",
       lastName: "Nabil",
-      availableAcademies: [{ id: "stale-club-id", name: "Tenant Conflated As Branch", isCurrent: true }],
+      availableAcademies: [
+        { id: "stale-club-id", name: "Tenant Conflated As Branch", isCurrent: true },
+      ],
     } as unknown as AdminProfile;
 
     const emptyBranchesPrincipal: AccountPrincipalContext = {
