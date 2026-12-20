@@ -28,7 +28,9 @@ export class RecycleBinService implements IRecycleBinService {
     return {
       tenants: (response.tenants ?? []).map((json) => DeletedItemModel.fromJson(json)),
       admins: (response.admins ?? []).map((json) => DeletedItemModel.fromJson(json)),
-      users: (response.users ?? []).map((json) => DeletedItemModel.fromJson(json)),
+      customerAccounts: (response.customerAccounts ?? []).map((json) =>
+        DeletedItemModel.fromJson(json),
+      ),
       roles: (response.roles ?? []).map((json) => DeletedItemModel.fromJson(json)),
       userGroups: (response.userGroups ?? []).map((json) => DeletedItemModel.fromJson(json)),
       totalCount: response.totalCount,

@@ -15,7 +15,7 @@ import type { DeletedItemModel } from "../types/RecycleBinTypes";
 export interface DeletedItemsListResult {
   tenants: DeletedItemModel[];
   admins: DeletedItemModel[];
-  users: DeletedItemModel[];
+  customerAccounts: DeletedItemModel[];
   roles: DeletedItemModel[];
   userGroups: DeletedItemModel[];
   totalCount: number;

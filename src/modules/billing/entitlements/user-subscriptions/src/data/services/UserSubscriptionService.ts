@@ -76,11 +76,11 @@ export class UserSubscriptionService implements IUserSubscriptionService {
 
   /**
    * Search users by name or email for the Create form user combobox.
-   * Queries the existing USERS.LIST endpoint — returns the encrypted user ID
+   * Queries the existing CUSTOMER_ACCOUNTS.LIST endpoint — returns the encrypted user ID
    * plus display name and email.
    */
   async searchUsers(query: string): Promise<UserSearchDto[]> {
-    const url = buildUrl(USER_SUBSCRIPTIONS_ENDPOINTS.USERS_LIST, {
+    const url = buildUrl(USER_SUBSCRIPTIONS_ENDPOINTS.CUSTOMER_ACCOUNTS_LIST, {
       search: query,
       page: 1,
       pageSize: 20,

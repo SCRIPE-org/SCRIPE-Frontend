@@ -31,7 +31,7 @@ export class RecycleBinRepository implements IRecycleBinRepository {
     return {
       tenants: DeletedItemMapper.toEntityList(result.tenants),
       admins: DeletedItemMapper.toEntityList(result.admins),
-      users: DeletedItemMapper.toEntityList(result.users),
+      customerAccounts: DeletedItemMapper.toEntityList(result.customerAccounts),
       roles: DeletedItemMapper.toEntityList(result.roles),
       userGroups: DeletedItemMapper.toEntityList(result.userGroups),
       totalCount: result.totalCount,

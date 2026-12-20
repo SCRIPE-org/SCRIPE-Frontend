@@ -28,7 +28,7 @@ export interface DeletedItemJson {
 export interface DeletedItemsResponseJson {
   tenants: DeletedItemJson[];
   admins: DeletedItemJson[];
-  users: DeletedItemJson[];
+  customerAccounts: DeletedItemJson[];
   roles: DeletedItemJson[];
   userGroups: DeletedItemJson[];
   totalCount: number;

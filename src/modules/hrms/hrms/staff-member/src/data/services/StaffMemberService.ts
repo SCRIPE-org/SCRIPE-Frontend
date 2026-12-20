@@ -219,7 +219,11 @@ export class StaffMemberService implements IStaffMemberService {
         buildUrl(STAFF_MEMBER_ENDPOINTS.ADMINS_SEARCH, { search: query, page: 1, pageSize: 10 }),
       ),
       this.api.get<{ items: IdentityDirectoryEntryJson[] }>(
-        buildUrl(STAFF_MEMBER_ENDPOINTS.USERS_SEARCH, { search: query, page: 1, pageSize: 10 }),
+        buildUrl(STAFF_MEMBER_ENDPOINTS.CUSTOMER_ACCOUNTS_SEARCH, {
+          search: query,
+          page: 1,
+          pageSize: 10,
+        }),
       ),
     ]);
 
