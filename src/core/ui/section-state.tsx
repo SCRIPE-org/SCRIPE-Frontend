@@ -29,6 +29,8 @@ import { memo, type ReactNode } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { ErrorMessage } from "@core/ui/error-message";
 import { EmptyState } from "@core/ui/empty-state";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { Skeleton } from "@core/ui/skeleton";
 import { Button } from "@core/ui/button";
 import { InboxIcon, RotateCcw } from "lucide-react";
 
@@ -37,12 +39,22 @@ interface SectionStateProps {
   children: ReactNode;
   /** Whether data is currently loading */
   isLoading: boolean;
+  /** Background refetch indicator keeping existing content visible */
+  isRefetching?: boolean;
+  /** Whether access to this section is denied (403 / missing permission) */
+  isDenied?: boolean;
+  /** Optional custom denied headline overriding the localized default */
+  deniedMessage?: string;
+  /** Optional custom denied description overriding the localized default */
+  deniedDescription?: string;
   /** Error object if the query failed */
   error?: Error | null;
   /** Optional custom error headline overriding the localized default */
   errorMessage?: string;
   /** Callback to retry the failed query */
   onRetry?: () => void;
+  /** Whether a retry request is currently in flight */
+  isRetrying?: boolean;
   /** Whether the data set is empty (after loading) */
   isEmpty?: boolean;
   /** Marks empty results as filtered out so users can distinguish filtered vs truly empty */
@@ -65,9 +77,6 @@ interface SectionStateProps {
   skeletonRows?: number;
 }
 
-// The one placeholder material: a raised fill step, no motion.
-const BLOCK = "rounded-nx-md bg-nx-raised-2";
-
 // Fixed, deliberately uneven column heights — a placeholder that reads as data
 // rather than as a bar chart of the number 100. Fixed, not random, so the
 // placeholder does not reshuffle on every re-render.
@@ -76,9 +85,14 @@ const CHART_BARS = ["45%", "72%", "58%", "88%", "40%", "66%", "80%"] as const;
 export const SectionState = memo(function SectionState({
   children,
   isLoading,
+  isRefetching = false,
+  isDenied = false,
+  deniedMessage,
+  deniedDescription,
   error,
   errorMessage,
   onRetry,
+  isRetrying = false,
   isEmpty = false,
   isFiltered = false,
   onResetFilters,
@@ -100,61 +114,74 @@ export const SectionState = memo(function SectionState({
   if (isLoading) {
     if (skeletonType === "rows") {
       return (
-        <div className="space-y-2" role="status" aria-busy="true" aria-label={t("common.loading")}>
+        <LoadingRegion loading label={t("common.loading")} className="space-y-2">
           {Array.from({ length: skeletonRows }).map((_, i) => (
-            <div key={i} aria-hidden="true" className={`h-12 w-full ${BLOCK}`} />
+            <Skeleton key={i} className="h-12 w-full" />
           ))}
-        </div>
+        </LoadingRegion>
       );
     }
 
     if (skeletonType === "cards") {
       return (
-        <div
+        <LoadingRegion
+          loading
+          label={t("common.loading")}
           className="grid grid-cols-2 gap-4 md:grid-cols-4"
-          role="status"
-          aria-busy="true"
-          aria-label={t("common.loading")}
         >
           {Array.from({ length: 4 }).map((_, i) => (
-            <div
-              key={i}
-              aria-hidden="true"
-              className="rounded-nx-lg border border-nx-line bg-nx-surface p-4"
-            >
+            <div key={i} className="rounded-nx-lg border border-nx-line bg-nx-surface p-4">
               {/* Mirrors StatCard's anatomy — 12px label, 28px figure — so the
                   grid does not resettle when the real figures arrive. */}
-              <div className={`h-3 w-20 ${BLOCK}`} />
-              <div className={`mt-3 h-7 w-16 ${BLOCK}`} />
+              <Skeleton shape="text" className="h-3 w-20" />
+              <Skeleton className="mt-3 h-7 w-16" />
             </div>
           ))}
-        </div>
+        </LoadingRegion>
       );
     }
 
-    // 'chart' used to be one grey slab the size of the panel. A framed plot
-    // with a ruled baseline and a few static columns says "a chart is
-    // arriving"; a slab says nothing and lands with a jolt.
+    // 'chart' renders a framed plot with a ruled baseline and static columns.
     return (
-      <div
-        role="status"
-        aria-busy="true"
-        aria-label={t("common.loading")}
+      <LoadingRegion
+        loading
+        label={t("common.loading")}
         className="flex w-full flex-col justify-end rounded-nx-lg border border-nx-line bg-nx-surface p-4"
-        style={{ height }}
       >
         <div
           aria-hidden="true"
           className="flex flex-1 items-end gap-2 border-b border-nx-line pb-0"
+          style={{ height }}
         >
           {CHART_BARS.map((h, i) => (
-            <div
+            <Skeleton
               key={i}
-              className={`w-full rounded-t-nx-sm bg-nx-raised-2`}
+              className="w-full rounded-b-none rounded-t-nx-sm"
               style={{ height: h }}
             />
           ))}
         </div>
+      </LoadingRegion>
+    );
+  }
+
+  // ── Denied — aligned with QueryUiStateFrame denied anatomy ──────
+  if (isDenied) {
+    return (
+      <div className="flex flex-col justify-center" style={{ minHeight: height }}>
+        <EmptyState
+          size="sm"
+          bare
+          variant="error"
+          title={deniedMessage ?? tr("notAuthorized.title", "Access Denied")}
+          description={
+            deniedDescription ??
+            tr(
+              "notAuthorized.accessDeniedMessage",
+              "You don't have the required permissions to view this page.",
+            )
+          }
+        />
       </div>
     );
   }
@@ -167,6 +194,7 @@ export const SectionState = memo(function SectionState({
           size="sm"
           message={errorMessage ?? tr("common.error", "An error occurred")}
           onRetry={onRetry}
+          isRetrying={isRetrying}
         />
       </div>
     );
@@ -200,5 +228,9 @@ export const SectionState = memo(function SectionState({
   }
 
   // ── Content ─────────────────────────────────────────────────────
-  return <div>{children}</div>;
+  return (
+    <LoadingRegion loading={false} refreshing={isRefetching}>
+      {children}
+    </LoadingRegion>
+  );
 });

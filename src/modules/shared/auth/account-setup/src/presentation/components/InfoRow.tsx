@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { DetailRow } from "@core/ui/detail-row";
 
 /**
  * Props for displaying account attribute metadata rows with overflow protection.
@@ -9,19 +10,20 @@ export interface InfoRowProps {
   icon: React.ReactNode;
   label: string;
   value?: string;
+  loading?: boolean;
 }
 
 /**
- * Documentation for module export
+ * Account-setup metadata row delegating layout, truncation, and RTL parity to {@link DetailRow}.
  */
-export function InfoRow({ icon, label, value }: InfoRowProps) {
+export function InfoRow({ icon, label, value, loading = false }: InfoRowProps) {
   return (
-    <div className="flex min-w-0 items-center justify-between gap-3 py-1 text-xs sm:text-sm">
-      <div className="flex shrink-0 items-center gap-2 text-nx-ink-2">
-        {icon}
-        <span className="font-medium">{label}:</span>
-      </div>
-      <span className="min-w-0 truncate text-end font-medium text-nx-ink">{value || "—"}</span>
-    </div>
+    <DetailRow
+      iconNode={icon}
+      label={label}
+      value={value || "—"}
+      loading={loading}
+      className="py-1"
+    />
   );
 }

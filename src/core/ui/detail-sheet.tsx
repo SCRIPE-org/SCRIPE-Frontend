@@ -42,6 +42,10 @@ import * as React from "react";
 
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@core/ui/sheet";
 import { TabsList } from "@core/ui/tabs";
+import { ErrorMessage } from "@core/ui/error-message";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { Skeleton } from "@core/ui/skeleton";
+import { useI18n } from "@core/providers/i18n-provider";
 import { cn } from "@core/common/utils";
 
 // ── Width presets ─────────────────────────────────────────────────────────────
@@ -82,6 +86,20 @@ export interface DetailSheetProps {
   onOpenAutoFocus?: (event: Event) => void;
   onCloseAutoFocus?: (event: Event) => void;
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
+  /** Optional text direction forwarded to SheetContent (used by RTL-aware shells). */
+  dir?: "ltr" | "rtl";
+  /** Optional test ID forwarded to SheetContent. */
+  "data-testid"?: string;
+  /** Omits the sr-only SheetTitle/SheetDescription when a caller renders visible ones inside DetailSheetHeader. */
+  customHeaderAccessibility?: boolean;
+  /** Replaces body content with a LoadingRegion + Skeleton block while detail data loads. */
+  loading?: boolean;
+  /** Replaces body content with ErrorMessage when detail loading failed. */
+  error?: Error | string | null;
+  /** Retry callback rendered on the error state. */
+  onRetry?: () => void;
+  /** Shows loading state on the retry button while retrying. */
+  isRetrying?: boolean;
   className?: string;
   children: React.ReactNode;
 }
@@ -99,13 +117,30 @@ export function DetailSheet({
   onOpenAutoFocus,
   onCloseAutoFocus,
   onEscapeKeyDown,
+  dir,
+  "data-testid": testId,
+  customHeaderAccessibility = false,
+  loading = false,
+  error = null,
+  onRetry,
+  isRetrying = false,
   className,
   children,
 }: DetailSheetProps) {
+  const { t } = useI18n();
+  const errorMessageText =
+    typeof error === "string"
+      ? error
+      : error?.message?.trim()
+        ? error.message
+        : t("common.error", { defaultValue: "An error occurred" });
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side={side}
+        dir={dir}
+        data-testid={testId}
         onOpenAutoFocus={onOpenAutoFocus}
         onCloseAutoFocus={onCloseAutoFocus}
         onEscapeKeyDown={onEscapeKeyDown}
@@ -117,13 +152,37 @@ export function DetailSheet({
         className={cn("flex w-full flex-col gap-0 overflow-hidden p-0", WIDTHS[width], className)}
         // Radix warns when a dialog has no description; when the caller
         // genuinely has none, opting out explicitly is the supported path.
-        {...(description == null ? { "aria-describedby": undefined } : {})}
+        {...(!customHeaderAccessibility && description == null
+          ? { "aria-describedby": undefined }
+          : {})}
       >
-        <SheetTitle className="sr-only">{title}</SheetTitle>
-        {description != null && (
+        {!customHeaderAccessibility && <SheetTitle className="sr-only">{title}</SheetTitle>}
+        {!customHeaderAccessibility && description != null && (
           <SheetDescription className="sr-only">{description}</SheetDescription>
         )}
-        {children}
+        {loading ? (
+          <DetailSheetBody className="p-6">
+            <LoadingRegion
+              loading
+              label={t("common.loading", { defaultValue: "Loading..." })}
+              className="space-y-4"
+            >
+              <Skeleton shape="title" className="w-2/3" />
+              <Skeleton shape="text" lines={4} />
+            </LoadingRegion>
+          </DetailSheetBody>
+        ) : error ? (
+          <DetailSheetBody className="p-6">
+            <ErrorMessage
+              size="sm"
+              message={errorMessageText}
+              onRetry={onRetry}
+              isRetrying={isRetrying}
+            />
+          </DetailSheetBody>
+        ) : (
+          children
+        )}
       </SheetContent>
     </Sheet>
   );

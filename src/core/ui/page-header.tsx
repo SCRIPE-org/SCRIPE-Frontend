@@ -23,6 +23,8 @@ import { ChevronDown, type LucideIcon } from "lucide-react";
 import { cn } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { Skeleton } from "@core/ui/skeleton";
 
 export interface PageHeaderMeta {
   label: string;
@@ -58,6 +60,8 @@ export interface PageHeaderProps {
   tabs?: React.ReactNode;
   children?: React.ReactNode;
   className?: string;
+  /** Shows height-preserving header skeletons while page identity data loads. */
+  loading?: boolean;
   /** Tighter vertical rhythm (`mb-3 space-y-2.5`) for data-first list routes. */
   compact?: boolean;
   /** Enables a toggle button to collapse or expand the `meta` strip. */
@@ -90,6 +94,7 @@ export function PageHeader({
   tabs,
   children,
   className,
+  loading = false,
   compact = false,
   metaCollapsible = false,
   defaultMetaCollapsed = false,
@@ -138,14 +143,14 @@ export function PageHeader({
             {entry.label}
           </dt>
           <dd className="mt-1.5 truncate text-sm font-semibold tabular-nums leading-none text-nx-ink">
-            {entry.value}
+            {loading ? <Skeleton shape="text" className="h-3.5 w-16" /> : entry.value}
           </dd>
         </div>
       ))}
     </dl>
   );
 
-  return (
+  const headerContent = (
     <header className={cn(compact ? "mb-3 space-y-2.5" : "mb-6 space-y-4", className)}>
       {eyebrow}
 
@@ -155,38 +160,55 @@ export function PageHeader({
           compact ? "items-center justify-between gap-x-3 gap-y-2" : "items-start gap-x-4 gap-y-3",
         )}
       >
-        {Icon && (
-          // The single chromatic anchor on the page. Everything else in the
-          // header is ink on a neutral surface.
-          <div
-            className={cn(
-              "grid shrink-0 place-items-center rounded-nx-md border border-nx-line bg-nx-accent-wash text-nx-accent",
-              compact ? "h-9 w-9" : "h-12 w-12",
-            )}
-            aria-hidden="true"
-          >
-            <Icon className={compact ? "h-4 w-4" : "h-5 w-5"} />
-          </div>
-        )}
+        {Icon &&
+          (loading ? (
+            <Skeleton className={cn("shrink-0 rounded-nx-md", compact ? "h-9 w-9" : "h-12 w-12")} />
+          ) : (
+            // The single chromatic anchor on the page. Everything else in the
+            // header is ink on a neutral surface.
+            <div
+              className={cn(
+                "grid shrink-0 place-items-center rounded-nx-md border border-nx-line bg-nx-accent-wash text-nx-accent",
+                compact ? "h-9 w-9" : "h-12 w-12",
+              )}
+              aria-hidden="true"
+            >
+              <Icon className={compact ? "h-4 w-4" : "h-5 w-5"} />
+            </div>
+          ))}
 
         <div className={cn("min-w-0 flex-1", compact ? "basis-44 sm:basis-60" : "basis-60")}>
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-            <h1 className="min-w-0 break-words text-balance text-xl font-bold leading-tight tracking-tight text-nx-ink">
-              {title}
-            </h1>
-            {badges}
-          </div>
-          {description && (
-            <p
-              className={cn(
-                "max-w-[80ch] text-pretty",
-                compact
-                  ? "mt-0.5 text-xs leading-snug text-nx-ink-3"
-                  : "mt-1.5 text-sm leading-relaxed text-nx-ink-2",
+          {loading ? (
+            <div className="space-y-2">
+              <Skeleton shape="title" className="h-7 w-48 max-w-full" />
+              {description !== undefined && (
+                <Skeleton
+                  shape="text"
+                  className={cn(compact ? "h-3 w-64 max-w-full" : "h-4 w-80 max-w-full")}
+                />
               )}
-            >
-              {description}
-            </p>
+            </div>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                <h1 className="min-w-0 break-words text-balance text-xl font-bold leading-tight tracking-tight text-nx-ink">
+                  {title}
+                </h1>
+                {badges}
+              </div>
+              {description && (
+                <p
+                  className={cn(
+                    "max-w-[80ch] text-pretty",
+                    compact
+                      ? "mt-0.5 text-xs leading-snug text-nx-ink-3"
+                      : "mt-1.5 text-sm leading-relaxed text-nx-ink-2",
+                  )}
+                >
+                  {description}
+                </p>
+              )}
+            </>
           )}
         </div>
 
@@ -199,7 +221,7 @@ export function PageHeader({
                 : "w-full justify-start sm:ms-auto sm:w-auto sm:justify-end",
             )}
           >
-            {actions}
+            {loading ? <Skeleton shape="control" className="h-9 w-28" /> : actions}
           </div>
         )}
       </div>
@@ -256,4 +278,14 @@ export function PageHeader({
       {children}
     </header>
   );
+
+  if (loading) {
+    return (
+      <LoadingRegion loading label={t("common.loading")}>
+        {headerContent}
+      </LoadingRegion>
+    );
+  }
+
+  return headerContent;
 }
