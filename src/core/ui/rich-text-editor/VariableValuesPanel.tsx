@@ -432,7 +432,7 @@ export function VariableValuesPanel({
                 total: totalVars,
               })}
               className={cn(
-                "h-5 gap-1 text-[0.6875rem] tabular-nums",
+                "h-5 gap-1 text-[max(11px,0.6875rem)] tabular-nums",
                 allFilled && "border-success/30 bg-success/10 text-success",
               )}
             >
@@ -447,7 +447,7 @@ export function VariableValuesPanel({
               type="button"
               variant="outline"
               size="sm"
-              className="h-6 gap-1 px-2 text-[0.6875rem]"
+              className="h-6 min-h-0 gap-1 px-2 text-[max(11px,0.6875rem)]"
               aria-label={t("editorBlocks.values.autoFillLabel")}
               onClick={autoPopulate}
             >
@@ -489,7 +489,7 @@ export function VariableValuesPanel({
                       </span>
                       <Badge
                         variant="secondary"
-                        className="ms-auto h-4 px-1 py-0 text-[0.6875rem] tabular-nums"
+                        className="ms-auto h-4 px-1 py-0 text-[max(11px,0.6875rem)] tabular-nums"
                       >
                         {items.filter((v) => values[v.key]?.trim()).length}/{items.length}
                       </Badge>
@@ -511,7 +511,7 @@ export function VariableValuesPanel({
                                 >
                                   <SelectTrigger
                                     aria-label={t("editorBlocks.values.fieldType", { name })}
-                                    className="h-5 w-auto min-w-0 gap-0.5 border-dashed px-1.5 py-0 font-mono text-[0.6875rem]"
+                                    className="h-5 w-auto min-w-0 gap-0.5 border-dashed px-1.5 py-0 font-mono text-[max(11px,0.6875rem)]"
                                   >
                                     <SelectValue />
                                   </SelectTrigger>

@@ -144,7 +144,7 @@ export function CreatableCombobox({
             disabled={disabled}
             variant="outline"
             className={cn(
-              "h-9 w-full justify-between rounded-nx-control border border-nx-line-hi bg-nx-ground px-3 text-start text-xs font-normal text-nx-ink hover:border-nx-ink-3 hover:bg-nx-ground hover:text-nx-ink focus-visible:border-nx-accent focus-visible:shadow-nx-focus disabled:cursor-not-allowed disabled:border-nx-line disabled:bg-nx-raised disabled:text-nx-ink-3",
+              "h-9 min-h-9 w-full justify-between rounded-nx-control border border-nx-line-hi bg-nx-ground px-3 text-start text-xs font-normal text-nx-ink hover:border-nx-ink-3 hover:bg-nx-ground hover:text-nx-ink focus-visible:border-nx-accent focus-visible:shadow-nx-focus disabled:cursor-not-allowed disabled:border-nx-line disabled:bg-nx-raised disabled:text-nx-ink-3",
               !value && "text-nx-ink-3",
               isInvalid &&
                 !disabled &&
@@ -221,7 +221,9 @@ export function CreatableCombobox({
                     <div className="flex flex-col truncate">
                       <span className="truncate">{option.label}</span>
                       {option.sublabel && (
-                        <span className="text-xs text-nx-ink-3">{option.sublabel}</span>
+                        <span className="text-[max(11px,0.75rem)] text-nx-ink-3">
+                          {option.sublabel}
+                        </span>
                       )}
                     </div>
                     <Check

@@ -90,7 +90,7 @@ export function DensityPrivacyPreferencesSection({
         <CardContent className="pt-0 min-w-0">
           <Badge
             variant="outline"
-            className="font-mono text-[0.6875rem] border-nx-line bg-nx-raised text-nx-ink-2 gap-1.5 max-w-full whitespace-normal text-start"
+            className="font-mono text-[max(11px,0.6875rem)] border-nx-line bg-nx-raised text-nx-ink-2 gap-1.5 max-w-full whitespace-normal text-start"
           >
             <Keyboard className="h-3 w-3 text-nx-accent shrink-0" />
             <span>Alt + P &bull; &#8984;K {t("profile.preferences.commandPaletteReady")}</span>
