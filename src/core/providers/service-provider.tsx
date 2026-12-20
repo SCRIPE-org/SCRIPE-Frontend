@@ -24,7 +24,7 @@ import type {
   ITenantResolutionRepository,
 } from "@modules/auth/core/domain/interfaces";
 
-// AppProvider registers auth before rendering. Isolated hosts may register later,
+// The browser entry registers auth before rendering. Isolated hosts may register later,
 // so resolve again on invocation and never cache a missing or failed provider.
 async function loadAuthServicesAsync(): Promise<CoreAuthServices> {
   await Promise.resolve();

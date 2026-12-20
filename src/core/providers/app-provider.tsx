@@ -23,16 +23,13 @@ import { EnhancedToaster } from "@core/ui/enhanced-toaster";
 import { QueryAwareErrorBoundary } from "@core/ui/error-boundary";
 import { TooltipProvider } from "@core/ui/tooltip";
 import { RoutingProgressBar } from "@core/ui/routing-progress-bar";
-import "@modules/auth/di";
 
 // Resolve registrations and both locale dictionaries together. Keep the provider
 // tree mounted when login succeeds so tenant and language state survive navigation.
 let workspace: Promise<typeof import("@/shell/workspace-bootstrap")> | undefined;
 function loadWorkspace() {
-  return (workspace ??= import("@/shell/workspace-bootstrap").catch((error: unknown) => {
-    workspace = undefined;
-    throw error;
-  }));
+  // Keep rejected imports stable so React can propagate the error to the route boundary.
+  return (workspace ??= import("@/shell/workspace-bootstrap"));
 }
 function Locales({
   children,

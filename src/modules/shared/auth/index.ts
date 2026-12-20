@@ -5,7 +5,6 @@
  */
 
 import { registerComponent } from "@core/common/component-registry";
-import { registerAuthContainerProvider } from "@core/services/auth-container-registry";
 import { getAuthContainer } from "./di";
 import { useLoginBrandingTokens } from "./signin/src/presentation/viewmodels/useLoginBrandingTokens";
 import { LoginBranding } from "./signin/src/presentation/components/LoginBranding";
@@ -24,7 +23,6 @@ registerComponent("SignupShell", SignupShell);
 registerComponent("useImpersonation", useImpersonation);
 registerComponent("useSsoProviders", useSsoProviders);
 registerComponent("usePasskeyManagementViewModel", usePasskeyManagementViewModel);
-registerAuthContainerProvider(getAuthContainer);
 
 // Core exports
 export * from "./core/domain/entities";
