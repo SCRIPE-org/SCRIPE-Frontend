@@ -365,6 +365,7 @@ interface GenericFormProps {
   isLoading?: boolean;
   submitDisabled?: boolean;
   showErrorSummary?: boolean; // Optional prop to render top error summary banner (default: false)
+  onDirtyChange?: (isDirty: boolean) => void;
 }
 
 /**
@@ -822,6 +823,7 @@ export function GenericForm({
   isLoading = false,
   submitDisabled = false,
   showErrorSummary = false,
+  onDirtyChange,
 }: GenericFormProps) {
   const settings = useSettings();
   const { t, direction } = useI18n();
@@ -921,8 +923,13 @@ export function GenericForm({
   );
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isDirty, setIsDirty] = useState(false);
   /** Rejection from onSubmit. The form used to swallow these entirely. */
   const [serverError, setServerError] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
 
   // Derive defaults for dynamically revealed fields without overwriting
   // user edits or calling setState synchronously inside render or useEffect.
@@ -958,6 +965,7 @@ export function GenericForm({
   })();
 
   const handleChange = (name: string, value: any, extraKeys?: Record<string, any>) => {
+    setIsDirty(true);
     // Clear error when user changes the field
     if (errors[name]) {
       setErrors((prev) => {
@@ -1206,6 +1214,7 @@ export function GenericForm({
         }
       });
       await onSubmit(submitData);
+      setIsDirty(false);
     } catch (error) {
       // Sudo cancellation aborts elevation cleanly via info toast without showing a destructive form banner.
       if (isSudoCancelledError(error)) {

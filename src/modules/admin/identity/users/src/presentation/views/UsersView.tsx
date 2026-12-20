@@ -82,6 +82,7 @@ export function UsersView() {
       subtitleKey: "users.description",
       resource: "users",
       entityTypeKey: "identity.user",
+      recordExperience: { registryKey: "identity.users" },
       integratedToolbar: true,
       detailDrawerTitle: (user) => user.displayName,
       detailDrawerSubtitle: (user) => user.email || user.username,
