@@ -51,11 +51,3 @@ export { type LayoutTemplate, layoutToTemplate, getAllLayoutTemplates } from "./
  * Exported member in the customization/branding module.
  */
 export { type SavedTemplate } from "./SavedTemplate";
-/**
- * Exported member in the customization/branding module.
- */
-export { ThemeCard, type ThemeCardData } from "./ThemeCard";
-/**
- * Exported member in the customization/branding module.
- */
-export { ThemeDetail, type ThemeDetailData } from "./ThemeDetail";

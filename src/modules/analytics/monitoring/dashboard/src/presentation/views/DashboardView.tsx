@@ -16,12 +16,10 @@ import { useState } from "react";
 import dynamic from "@core/routing/dynamic";
 import { useDashboardViewModel } from "../viewmodels/useDashboardViewModel";
 import { useDashboardRealtime } from "../viewmodels/useDashboardRealtime";
-import { useDashboardTheme } from "../hooks/useDashboardTheme";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { KPICardsSection } from "../components/KPICardsSection";
-import { DashboardStudioPanel } from "../components/DashboardStudioPanel";
 import { Badge } from "@core/ui/badge";
 import {
   ChartCardSkeleton,
@@ -32,15 +30,7 @@ import {
 import { Button } from "@core/ui/button";
 import { PageHeader } from "@core/ui/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
-import {
-  Radio,
-  FileDown,
-  Settings2,
-  Shield,
-  BarChart3,
-  ScrollText,
-  LayoutDashboard,
-} from "lucide-react";
+import { Radio, FileDown, Shield, BarChart3, ScrollText, LayoutDashboard } from "lucide-react";
 import { CurrencyDisplayToggle } from "@core/ui/currency-display-toggle";
 import { useAppStore } from "@core/store/useAppStore";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
@@ -94,6 +84,11 @@ const connectionColors = {
   disconnected: "bg-destructive",
 } as const;
 
+const DEFAULT_PAGE_SPACING = "space-y-6";
+const DEFAULT_SECTION_GAP = "gap-4";
+const DEFAULT_KPI_GRID = "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4";
+const DEFAULT_CARD_CLASSES = "rounded-nx-md shadow-none border";
+
 /**
  * Presentation UI component rendering the dashboard view.
  * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*).
@@ -109,24 +104,15 @@ export function DashboardView() {
   const [exportOpen, setExportOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
 
-  // ── Dashboard Theming (M9) ──
-  const theme = useDashboardTheme();
-  const { config, layoutClasses, cardClasses } = theme;
   const admin = useAppStore((s) => s.user);
-
-  // ── Greeting Resolution ──
-  const resolvedGreeting = (() => {
-    if (!config.greeting.enabled) return null;
-    const name = admin?.firstName || admin?.username || "";
-    const text = config.greeting.text
-      ? config.greeting.text.replace("{name}", name)
-      : `${t("dashboard.greeting")}, ${name}`;
-    const subtitle = config.greeting.subtitle || t("dashboard.greetingSubtitle");
-    return { text, subtitle };
-  })();
+  const name = admin?.firstName || admin?.username || "";
+  const resolvedGreeting = {
+    text: `${t("dashboard.greeting")}, ${name}`,
+    subtitle: t("dashboard.greetingSubtitle"),
+  };
 
   return (
-    <div className={layoutClasses.pageSpacing} dir={direction}>
+    <div className={DEFAULT_PAGE_SPACING} dir={direction}>
       {/* DashboardView is the hub route itself (never embedded elsewhere), so
           its PageHeader always renders — unlike the three tabs it embeds. */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -145,16 +131,6 @@ export function DashboardView() {
               >
                 <FileDown className="h-4 w-4" aria-hidden="true" />
                 {t("export.button")}
-              </Button>
-              {/* Dashboard Studio Trigger */}
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => theme.setIsStudioOpen(true)}
-                className="gap-1.5"
-              >
-                <Settings2 className="h-4 w-4" aria-hidden="true" />
-                {t("dashboard.studio.openButton")}
               </Button>
               <Badge variant="outline" className="flex items-center gap-1.5 text-xs">
                 <span
@@ -194,54 +170,43 @@ export function DashboardView() {
 
         {/* ── Overview Tab ── */}
         <TabsContent value="overview" className="mt-6 space-y-6">
-          {/* KPI Cards Row — themed */}
+          {/* KPI Cards Row */}
           <KPICardsSection
             data={vm.summary.data}
             isLoading={vm.summary.isLoading}
             error={vm.summary.error}
             onRetry={() => vm.summary.refetch()}
-            cardClasses={cardClasses}
-            gridClasses={layoutClasses.kpiGrid}
-            chartPalette={config.charts.colorPalette}
+            cardClasses={DEFAULT_CARD_CLASSES}
+            gridClasses={DEFAULT_KPI_GRID}
           />
 
           {/* Charts Row: Login Activity + Event Distribution */}
-          {(config.sections.loginActivity || config.sections.eventDistribution) && (
-            <div className={`grid grid-cols-1 lg:grid-cols-3 ${layoutClasses.sectionGap}`}>
-              {config.sections.loginActivity && (
-                <div className="lg:col-span-2">
-                  <LoginActivityChart
-                    data={vm.loginActivity.data ?? []}
-                    isLoading={vm.loginActivity.isLoading}
-                    error={vm.loginActivity.error}
-                    onRetry={() => vm.loginActivity.refetch()}
-                    chartPalette={config.charts.colorPalette}
-                  />
-                </div>
-              )}
-              {config.sections.eventDistribution && (
-                <div>
-                  <EventDistributionChart
-                    data={vm.eventDistribution.data ?? []}
-                    isLoading={vm.eventDistribution.isLoading}
-                    error={vm.eventDistribution.error}
-                    onRetry={() => vm.eventDistribution.refetch()}
-                    chartPalette={config.charts.colorPalette}
-                  />
-                </div>
-              )}
+          <div className={`grid grid-cols-1 lg:grid-cols-3 ${DEFAULT_SECTION_GAP}`}>
+            <div className="lg:col-span-2">
+              <LoginActivityChart
+                data={vm.loginActivity.data ?? []}
+                isLoading={vm.loginActivity.isLoading}
+                error={vm.loginActivity.error}
+                onRetry={() => vm.loginActivity.refetch()}
+              />
             </div>
-          )}
+            <div>
+              <EventDistributionChart
+                data={vm.eventDistribution.data ?? []}
+                isLoading={vm.eventDistribution.isLoading}
+                error={vm.eventDistribution.error}
+                onRetry={() => vm.eventDistribution.refetch()}
+              />
+            </div>
+          </div>
 
           {/* Recent Changes */}
-          {config.sections.recentChanges && (
-            <RecentChangesSection
-              data={vm.recentChanges.data ?? []}
-              isLoading={vm.recentChanges.isLoading}
-              error={vm.recentChanges.error}
-              onRetry={() => vm.recentChanges.refetch()}
-            />
-          )}
+          <RecentChangesSection
+            data={vm.recentChanges.data ?? []}
+            isLoading={vm.recentChanges.isLoading}
+            error={vm.recentChanges.error}
+            onRetry={() => vm.recentChanges.refetch()}
+          />
         </TabsContent>
 
         {/* ── Audit Tab ── */}
@@ -271,19 +236,6 @@ export function DashboardView() {
         endpoint={vm.exportEndpoint}
         titleKey="export.overview.title"
         descriptionKey="export.overview.description"
-      />
-
-      {/* Dashboard Studio Panel */}
-      <DashboardStudioPanel
-        open={theme.isStudioOpen}
-        onClose={() => theme.setIsStudioOpen(false)}
-        draft={theme.draft}
-        onUpdateNested={theme.updateNested}
-        onSave={theme.saveDraft}
-        onDiscard={theme.discardDraft}
-        onReset={theme.resetToDefault}
-        isSaving={theme.isSaving}
-        onBuilderCanvasChange={(canvas) => theme.updateDraft("builderCanvas", canvas)}
       />
     </div>
   );

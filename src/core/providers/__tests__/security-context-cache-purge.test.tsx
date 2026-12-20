@@ -10,8 +10,6 @@ import { CONTEXT_PREFERENCE_STORAGE_KEYS, STORAGE_KEYS } from "@core/config/stor
 import { useAppStore } from "@core/store/useAppStore";
 import { useCurrencyPreference } from "@core/store/useCurrencyPreference";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
-import { useDashboardBuilderStore } from "@/modules/analytics/monitoring/dashboard/src/presentation/viewmodels/useDashboardBuilderStore";
-import { useDashboardThemeStore } from "@/modules/analytics/monitoring/dashboard/src/presentation/hooks/useDashboardThemeStore";
 import { useCrmWorkflowsStore } from "@modules/crm/workflows/src/presentation/stores/useCrmWorkflowsStore";
 import { User } from "@modules/auth/core/domain/entities/User";
 
@@ -93,9 +91,6 @@ describe("SEC-FE-05 unified context purge, Zustand store reset & F-SEC-006 stora
     queryClient.setQueryData(["crm", "leads", "t:tenant-alpha"], { items: ["secret-a"] });
     useCurrencyPreference.getState().setDisplayCurrency("SAR", "always");
     useCurrencyPreference.getState().setRates({ SAR: 3.75 }, "USD");
-    useDashboardBuilderStore.getState().addWidget("statsCard");
-    useDashboardThemeStore.getState().setIsStudioOpen(true);
-    useDashboardThemeStore.getState().updateDraft("theme", "dark");
     useNavigationStore.setState({ routesLoaded: true, allRoutes: new Set(["/crm/leads"]) });
 
     for (const key of CONTEXT_PREFERENCE_STORAGE_KEYS) {
@@ -124,10 +119,6 @@ describe("SEC-FE-05 unified context purge, Zustand store reset & F-SEC-006 stora
     expect(useCurrencyPreference.getState().displayCurrency).toBe("USD");
     expect(useCurrencyPreference.getState().displayMode).toBe("native");
     expect(useCurrencyPreference.getState().exchangeRates).toBeNull();
-    expect(useDashboardBuilderStore.getState()._past).toHaveLength(0);
-    expect(useDashboardBuilderStore.getState()._future).toHaveLength(0);
-    expect(useDashboardBuilderStore.getState().canUndo).toBe(false);
-    expect(useDashboardThemeStore.getState().isStudioOpen).toBe(false);
     expect(useNavigationStore.getState().routesLoaded).toBe(false);
     expect(useNavigationStore.getState().allRoutes.size).toBe(0);
 

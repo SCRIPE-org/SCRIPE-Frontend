@@ -10,7 +10,6 @@ import { useState } from "react";
 import dynamic from "@core/routing/dynamic";
 import { useSecurityDashboardViewModel } from "../viewmodels/useSecurityDashboardViewModel";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
-import { useDashboardTheme, DashboardStudioPanel } from "@modules/monitoring/core";
 import { SecurityHeader } from "../components/SecurityHeader";
 import { SecurityPostureKpiCards } from "../components/SecurityPostureKpiCards";
 import { SecurityTrendsChart } from "../components/SecurityTrendsChart";
@@ -34,6 +33,8 @@ const MonitoringExportDialog = dynamic(
   { loading: () => null },
 );
 
+const DEFAULT_CARD_CLASSES = "rounded-nx-md shadow-none border";
+
 /**
  * SecurityDashboardView
  */
@@ -41,8 +42,7 @@ export function SecurityDashboardView() {
   useModuleLocales(() => import("../../../locales"), "security");
 
   const vm = useSecurityDashboardViewModel();
-  const theme = useDashboardTheme();
-  const { cardClasses } = theme;
+  const cardClasses = DEFAULT_CARD_CLASSES;
 
   const [exportOpen, setExportOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<SecurityChange | null>(null);
@@ -77,7 +77,6 @@ export function SecurityDashboardView() {
         status={vm.kpis.securityStatus}
         statusLabel={vm.kpis.statusLabel}
         onOpenExport={() => setExportOpen(true)}
-        onOpenStudio={() => theme.setIsStudioOpen(true)}
       />
 
       {/* 2. Security Posture KPI Strip */}
@@ -151,19 +150,6 @@ export function SecurityDashboardView() {
         endpoint={vm.exportEndpoint}
         titleKey="export.security.title"
         descriptionKey="export.security.description"
-      />
-
-      {/* Dashboard Studio Panel */}
-      <DashboardStudioPanel
-        open={theme.isStudioOpen}
-        onClose={() => theme.setIsStudioOpen(false)}
-        draft={theme.draft}
-        onUpdateNested={theme.updateNested}
-        onSave={theme.saveDraft}
-        onDiscard={theme.discardDraft}
-        onReset={theme.resetToDefault}
-        isSaving={theme.isSaving}
-        onBuilderCanvasChange={(canvas) => theme.updateDraft("builderCanvas", canvas)}
       />
     </div>
   );

@@ -7,28 +7,24 @@ import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { TENANT_SECURITY_POLICY_KEYS } from "@core/common/types/tenant-settings.types";
 import { DEFAULT_TENANT_SETTINGS } from "../../domain/entities/TenantSettings";
 
-const {
-  mockCustomizationService,
-  mockTenantSettingsRepo,
-  mockSaveTenantDisplayPrefsBridge,
-  mockHasSecurityPerm,
-} = vi.hoisted(() => ({
-  mockCustomizationService: {
-    getAuditLog: vi.fn().mockResolvedValue({ items: [], totalCount: 0 }),
-    getSystemSettings: vi.fn().mockResolvedValue({}),
-    publishBranding: vi.fn().mockResolvedValue(undefined),
-    discardDraft: vi.fn().mockResolvedValue(undefined),
-    rollback: vi.fn().mockResolvedValue(undefined),
-    saveTenantDisplayPrefs: vi.fn().mockResolvedValue(undefined),
-  },
-  mockTenantSettingsRepo: {
-    getMySettings: vi.fn(),
-    updateMySettings: vi.fn(),
-    updateSecurityPolicy: vi.fn(),
-  },
-  mockSaveTenantDisplayPrefsBridge: vi.fn().mockResolvedValue(undefined),
-  mockHasSecurityPerm: { value: true },
-}));
+const { mockCustomizationService, mockTenantSettingsRepo, mockHasSecurityPerm } = vi.hoisted(
+  () => ({
+    mockCustomizationService: {
+      getAuditLog: vi.fn().mockResolvedValue({ items: [], totalCount: 0 }),
+      getSystemSettings: vi.fn().mockResolvedValue({}),
+      publishBranding: vi.fn().mockResolvedValue(undefined),
+      discardDraft: vi.fn().mockResolvedValue(undefined),
+      rollback: vi.fn().mockResolvedValue(undefined),
+      saveTenantDisplayPrefs: vi.fn().mockResolvedValue(undefined),
+    },
+    mockTenantSettingsRepo: {
+      getMySettings: vi.fn(),
+      updateMySettings: vi.fn(),
+      updateSecurityPolicy: vi.fn(),
+    },
+    mockHasSecurityPerm: { value: true },
+  }),
+);
 
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({ t: (key: string) => key, setLanguage: vi.fn(), language: "en" }),
@@ -80,8 +76,6 @@ vi.mock("@core/services/module-bridges", () => ({
       rowVersion: result.value.rowVersion ?? null,
     };
   },
-  saveTenantDisplayPrefs: (json: string, rowVersion?: string | null) =>
-    mockSaveTenantDisplayPrefsBridge(json, rowVersion),
 }));
 
 vi.mock("@modules/customization/di", () => ({
@@ -100,7 +94,6 @@ import { TenantSettingsMapper } from "../../data/mappers/TenantSettingsMapper";
 import { SecuritySection } from "../components/SecuritySection";
 import { SecurityPolicyConflictAlert, TenantSettingsView } from "../views/TenantSettingsView";
 import { TenantService } from "@modules/identity/tenants/src/data/services/TenantService";
-import { useDashboardTheme } from "@/modules/analytics/monitoring/dashboard/src/presentation/hooks/useDashboardTheme";
 
 function createQueryWrapper(client: QueryClient) {
   return function Wrapper({ children }: { children: React.ReactNode }) {
@@ -189,55 +182,6 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     expect(persisted.layoutTemplate).toBe("minimal");
     expect(persisted.overviewLayout).toEqual(["kpis", "charts"]);
     expect(persisted.theme).toBe("dark");
-  });
-
-  it("preserves live server sibling display/overview keys and Branding prefs when saving from useDashboardTheme", async () => {
-    storageBacking.set(
-      STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
-      JSON.stringify({
-        theme: "light",
-        language: "en",
-        sidebarCollapsed: false,
-      }),
-    );
-    mockTenantSettingsRepo.getMySettings.mockResolvedValue({
-      kind: "ok",
-      value: {
-        ...DEFAULT_TENANT_SETTINGS,
-        dashboardThemeJson: JSON.stringify({
-          theme: "dark",
-          language: "ar",
-          sidebarCollapsed: true,
-          overviewLayout: ["activity"],
-        }),
-        rowVersion: "rv-dash-1",
-      },
-    });
-
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const { result } = renderHook(() => useDashboardTheme(), {
-      wrapper: createQueryWrapper(client),
-    });
-
-    act(() => {
-      result.current.updateNested("layout", "density", "compact");
-    });
-
-    await act(async () => {
-      result.current.saveDraft();
-    });
-
-    await waitFor(() => {
-      expect(mockSaveTenantDisplayPrefsBridge).toHaveBeenCalledTimes(1);
-    });
-
-    const sent = JSON.parse(mockSaveTenantDisplayPrefsBridge.mock.calls[0]?.[0] as string);
-    expect(mockSaveTenantDisplayPrefsBridge.mock.calls[0]?.[1]).toBe("rv-dash-1");
-    expect(sent.theme).toBe("dark");
-    expect(sent.language).toBe("ar");
-    expect(sent.sidebarCollapsed).toBe(true);
-    expect(sent.overviewLayout).toEqual(["activity"]);
-    expect(sent.layout.density).toBe("compact");
   });
 
   it("omits all security-policy fields from branding saves and routes security changes to security-policy endpoint with RowVersion refresh", async () => {
@@ -534,53 +478,6 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     );
     expect(localMirror._allowAdminOverride).toBe(false);
     expect(localMirror._allowedAdminPaths).toEqual(["colorTheme"]);
-
-    // Dashboard theme hook fetches authoritative live settings (never invalidated "blue") and never leaks _allow* metadata
-    const { result: dashResult } = renderHook(() => useDashboardTheme(), {
-      wrapper: createQueryWrapper(client),
-    });
-    await act(async () => {
-      dashResult.current.saveDraft();
-    });
-    await waitFor(() => {
-      expect(mockSaveTenantDisplayPrefsBridge).toHaveBeenCalledTimes(1);
-    });
-    const dashSent = JSON.parse(
-      mockSaveTenantDisplayPrefsBridge.mock.calls[0]?.[0] as string,
-    ) as Record<string, unknown>;
-    expect(mockSaveTenantDisplayPrefsBridge.mock.calls[0]?.[1]).toBe("rv-live-2");
-    expect(dashSent.layoutTemplate).toBe("minimal");
-    expect(dashSent.colorTheme).toBe("green");
-    // Dashboard Theme never overwrites live server Branding theme ("light") from localStorage ("dark")
-    expect(dashSent.theme).toBe("light");
-    expect(dashSent._allowAdminOverride).toBeUndefined();
-    expect(dashSent._allowedAdminPaths).toBeUndefined();
-    expect(dashSent._settingsVersion).toBeUndefined();
-
-    // When server DashboardThemeJson is null, stale localStorage keys MUST NOT resurface into tenant-wide writes
-    mockSaveTenantDisplayPrefsBridge.mockClear();
-    storageBacking.set(
-      STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
-      JSON.stringify({ staleMirrorOnly: "must-not-leak" }),
-    );
-    mockTenantSettingsRepo.getMySettings.mockResolvedValueOnce({
-      kind: "ok",
-      value: {
-        ...DEFAULT_TENANT_SETTINGS,
-        dashboardThemeJson: null,
-        rowVersion: "rv-empty",
-      },
-    });
-    await act(async () => {
-      dashResult.current.saveDraft();
-    });
-    await waitFor(() => {
-      expect(mockSaveTenantDisplayPrefsBridge).toHaveBeenCalledTimes(1);
-    });
-    const cleanEmptySent = JSON.parse(
-      mockSaveTenantDisplayPrefsBridge.mock.calls[0]?.[0] as string,
-    ) as Record<string, unknown>;
-    expect(cleanEmptySent.staleMirrorOnly).toBeUndefined();
   });
 
   it("reconciles committed general updates when security save fails, prevents duplicate general writes on retry, and blocks stale RowVersion rebasing", async () => {

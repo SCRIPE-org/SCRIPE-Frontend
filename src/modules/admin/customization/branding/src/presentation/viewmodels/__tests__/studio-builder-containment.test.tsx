@@ -4,23 +4,18 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import "@testing-library/jest-dom";
 
-const { mockCustomizationRepository, mockThemeMarketplaceRepository, mockToastError } = vi.hoisted(
-  () => ({
-    mockCustomizationRepository: {
-      getMyBranding: vi.fn(),
-      getTenantSettingsById: vi.fn(),
-      updateMySettings: vi.fn(),
-      updateTenantSettingsById: vi.fn(),
-      publishBranding: vi.fn(),
-      discardDraft: vi.fn(),
-      resetBranding: vi.fn(),
-    },
-    mockThemeMarketplaceRepository: {
-      create: vi.fn(),
-    },
-    mockToastError: vi.fn(),
-  }),
-);
+const { mockCustomizationRepository, mockToastError } = vi.hoisted(() => ({
+  mockCustomizationRepository: {
+    getMyBranding: vi.fn(),
+    getTenantSettingsById: vi.fn(),
+    updateMySettings: vi.fn(),
+    updateTenantSettingsById: vi.fn(),
+    publishBranding: vi.fn(),
+    discardDraft: vi.fn(),
+    resetBranding: vi.fn(),
+  },
+  mockToastError: vi.fn(),
+}));
 
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({ t: (key: string) => key, language: "en" }),
@@ -41,7 +36,6 @@ vi.mock("@core/crud/customFieldsExtension", () => ({
 vi.mock("@modules/customization/di", () => ({
   customizationContainer: {
     customizationRepository: mockCustomizationRepository,
-    themeMarketplaceRepository: mockThemeMarketplaceRepository,
   },
 }));
 
