@@ -48,7 +48,6 @@ import {
   ar as custSettingsAr,
 } from "@modules/customization/settings/locales";
 import { en as custStudioEn, ar as custStudioAr } from "@modules/customization/studio/locales";
-import { en as menusEn, ar as menusAr } from "@modules/customization/menus/locales";
 import {
   en as tenantSettingsEn,
   ar as tenantSettingsAr,
@@ -422,7 +421,6 @@ export const allModulesEn: Record<string, unknown> = deepMerge(
   // Customization
   custSettingsEn,
   custStudioEn,
-  menusEn,
   tenantSettingsEn,
   // Entitlements (all share "entitlements" top-level key — deepMerge required)
   entitlementsEn,
@@ -584,7 +582,6 @@ export const allModulesAr: Record<string, unknown> = deepMerge(
   // Customization
   custSettingsAr,
   custStudioAr,
-  menusAr,
   tenantSettingsAr,
   // Entitlements (all share "entitlements" top-level key — deepMerge required)
   entitlementsAr,
