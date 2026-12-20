@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { fireEvent, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type {
   AcademyTrial,
@@ -120,5 +120,37 @@ describe("TrialRubricScorer stability regression", () => {
       String(call[0] ?? "").includes("Maximum update depth exceeded"),
     );
     expect(depthErrors).toHaveLength(0);
+  });
+
+  it("discards an unfinished evaluation when switching athletes", () => {
+    const props = {
+      rubric,
+      loadingRubric: false,
+      canEvaluate: true,
+      onLoadRubric: vi.fn().mockResolvedValue(rubric),
+      onSubmitEvaluation: vi.fn(),
+    };
+    const trial: AcademyTrial = {
+      ...evaluatedTrial,
+      status: "Scheduled",
+      overallScore: null,
+      rubricBreakdownJson: null,
+    };
+    const { rerender } = render(<TrialRubricScorer {...props} trial={trial} />);
+    fireEvent.click(screen.getByText("academyTrials.scoreTrial"));
+    expect(screen.getByRole("group", { name: "Ball Control & Agility" })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("academyTrials.technicalNotes"), {
+      target: { value: "private note" },
+    });
+    expect(screen.getByDisplayValue("private note")).toBeTruthy();
+    rerender(
+      <TrialRubricScorer {...props} trial={{ ...trial, id: "second", athleteId: "other" }} />,
+    );
+    expect(screen.queryByDisplayValue("private note")).toBeNull();
+    fireEvent.click(screen.getByText("academyTrials.scoreTrial"));
+    expect(screen.getByLabelText<HTMLTextAreaElement>("academyTrials.technicalNotes").value).toBe(
+      "",
+    );
+    expect(props.onSubmitEvaluation).not.toHaveBeenCalled();
   });
 });

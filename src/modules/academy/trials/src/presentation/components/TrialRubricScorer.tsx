@@ -67,7 +67,12 @@ export function computeWeightedRubricScore(scores: RubricCriterionScorePayload[]
  * Academy-local sport-aware technical rubric breakdown viewer & interactive scorer (`RP-04`).
  * Dynamically loads active criteria from `GET /api/v1/academy/trials/rubric` without hardcoded sports.
  */
-export function TrialRubricScorer({
+export function TrialRubricScorer(props: TrialRubricScorerProps) {
+  return (
+    <TrialScoringDraft key={JSON.stringify([props.trial.id, props.trial.athleteId])} {...props} />
+  );
+}
+function TrialScoringDraft({
   trial,
   rubric,
   loadingRubric,
@@ -82,7 +87,16 @@ export function TrialRubricScorer({
   const snapshot = useMemo(() => parseRubricSnapshot(rubricBreakdownJson), [rubricBreakdownJson]);
 
   const [isScoring, setIsScoring] = useState(false);
-  const [scoresByKey, setScoresByKey] = useState<Record<string, number>>({});
+  const initialScores = useMemo(() => {
+    const saved = new Map(snapshot?.criteria.map((c) => [c.key, c.score]));
+    return Object.fromEntries((rubric?.criteria ?? []).map((c) => [c.key, saved.get(c.key) ?? 8]));
+  }, [rubric, snapshot]);
+  const [baseline, setBaseline] = useState(initialScores);
+  const [scoresByKey, setScoresByKey] = useState(initialScores);
+  if (baseline !== initialScores) {
+    setBaseline(initialScores);
+    setScoresByKey(initialScores);
+  }
   const [recommendation, setRecommendation] = useState("Advance to Squad");
   const [recommendedLevel, setRecommendedLevel] = useState("Intermediate");
   const [notes, setNotes] = useState("");
@@ -94,16 +108,6 @@ export function TrialRubricScorer({
   useEffect(() => {
     void onLoadRubric(sportId, sportCode);
   }, [sportId, sportCode, onLoadRubric]);
-
-  useEffect(() => {
-    if (!rubric?.criteria) return;
-    const next: Record<string, number> = {};
-    for (const crit of rubric.criteria) {
-      const existing = snapshot?.criteria.find((c) => c.key === crit.key);
-      next[crit.key] = existing ? existing.score : 8;
-    }
-    setScoresByKey(next);
-  }, [rubric, trial.id, snapshot]);
 
   const criteria = rubric?.criteria ?? [];
   const draftPayloadScores: RubricCriterionScorePayload[] = criteria.map((crit) => ({
@@ -119,7 +123,7 @@ export function TrialRubricScorer({
   const isEvaluated = trial.overallScore != null;
 
   const handleSaveEvaluation = async () => {
-    if (!recommendation.trim() || criteria.length === 0) return;
+    if (!canEvaluate || submitting || !recommendation.trim() || criteria.length === 0) return;
     setSubmitting(true);
     try {
       await onSubmitEvaluation(trial.id, {
@@ -130,6 +134,8 @@ export function TrialRubricScorer({
         rubricScores: draftPayloadScores,
       });
       setIsScoring(false);
+    } catch {
+      /* The model displays the failure. Keep scores editable. */
     } finally {
       setSubmitting(false);
     }
@@ -187,9 +193,8 @@ export function TrialRubricScorer({
                           {crit.weightPercent}%
                         </Badge>
                       </div>
-                      <div
+                      <fieldset
                         className="grid grid-cols-5 sm:grid-cols-10 gap-1.5"
-                        role="group"
                         aria-label={preferredName(crit.labelEn, crit.labelAr, language)}
                       >
                         {SCORE_STEPS.map((step) => {
@@ -214,7 +219,7 @@ export function TrialRubricScorer({
                             </Button>
                           );
                         })}
-                      </div>
+                      </fieldset>
                     </div>
                   );
                 })}

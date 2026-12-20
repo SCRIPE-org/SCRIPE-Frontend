@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useLayoutEffect, useMemo, useState, useCallback, useEffect, useRef } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
@@ -44,8 +44,10 @@ export function useAcademyTrialsViewModel(repositoryOverride?: IAcademyTrialsRep
   const { t, language } = useI18n();
   const toast = useEnhancedToast();
   const toastRef = useRef(toast);
-  toastRef.current = toast;
-  const [tenantId] = useAcademyScope();
+  useLayoutEffect(() => {
+    toastRef.current = toast;
+  }, [toast]);
+  const [tenantId, userId] = useAcademyScope();
 
   const canView = usePermission(ACADEMY_PERMISSIONS.ACADEMY_TRIALS_VIEW);
   const canCreate = usePermission(ACADEMY_PERMISSIONS.ACADEMY_TRIALS_CREATE);
@@ -64,141 +66,200 @@ export function useAcademyTrialsViewModel(repositoryOverride?: IAcademyTrialsRep
   const [offeringsList, setOfferingsList] = useState<TrialOfferingSelectorItem[]>([]);
   const [error, setError] = useState<string | null>(null);
 
+  const [pendingWrites, setPendingWrites] = useState(0);
+  const access = useMemo(
+    () => ({
+      tenantId,
+      userId,
+      canView,
+      canCreate,
+      canReview,
+      canDecide,
+      repository,
+    }),
+    [tenantId, userId, canView, canCreate, canReview, canDecide, repository],
+  );
+  const current = useRef<typeof access | null>(null);
+  const writeVersion = useRef(0);
+  const listRequest = useRef(0);
+  const selectorRequest = useRef(0);
+  useLayoutEffect(() => {
+    current.current = access;
+    return () => {
+      current.current = null;
+    };
+  }, [access]);
+  const [previous, setPrevious] = useState(access);
+  if (previous !== access) {
+    setPrevious(access);
+    setLoading(false);
+    setPendingWrites(0);
+    setLoadingSelectors(false);
+    setSelectedTrial(null);
+    setTrials([]);
+    setAthletesList([]);
+    setOfferingsList([]);
+    setActiveRubric(null);
+    setLoadingRubric(false);
+    setError(null);
+  }
   const fetchTrials = useCallback(
     async (offeringId?: string, athleteId?: string, status?: string, branchId?: string) => {
-      if (!canView || !tenantId) {
-        setTrials([]);
-        return;
-      }
-
+      if (current.current !== access || !access.canView || !access.tenantId) return;
+      const request = ++listRequest.current;
+      const isCurrent = () => current.current === access && request === listRequest.current;
       setLoading(true);
       setError(null);
       try {
-        const data = await repository.getTrials(
-          offeringId,
-          athleteId,
-          status || undefined,
-          branchId || branchFilter || undefined,
-        );
-        setTrials(data);
+        while (isCurrent()) {
+          const version = writeVersion.current;
+          const data = await repository.getTrials(
+            offeringId,
+            athleteId,
+            status || undefined,
+            branchId || branchFilter || undefined,
+          );
+          if (version !== writeVersion.current) continue;
+          if (isCurrent()) setTrials(data);
+          break;
+        }
       } catch (err) {
+        if (!isCurrent()) return;
         const msg = err instanceof Error ? err.message : t("academyTrials.loadError");
         setError(msg);
         toastRef.current.error(t("academyTrials.loadError"), { description: msg });
       } finally {
-        setLoading(false);
+        if (isCurrent()) setLoading(false);
       }
     },
-    [canView, tenantId, repository, branchFilter, t],
+    [access, repository, branchFilter, t],
   );
 
   const loadSelectors = useCallback(async () => {
-    if (!canView || !tenantId || repositoryOverride) return;
+    if (current.current !== access || !access.canView || !access.tenantId || repositoryOverride)
+      return;
+    const request = ++selectorRequest.current;
+    const isCurrent = () => current.current === access && request === selectorRequest.current;
     setLoadingSelectors(true);
     try {
       const [athletes, offerings] = await Promise.all([
         locator.athletesRepository.getAthletes(),
         locator.offeringsRepository.fetchOfferings(),
       ]);
+      if (!isCurrent()) return;
       setAthletesList((athletes ?? []) as unknown as TrialAthleteSelectorItem[]);
       setOfferingsList((offerings ?? []) as unknown as TrialOfferingSelectorItem[]);
     } catch (err) {
+      if (!isCurrent()) return;
       const msg = err instanceof Error ? err.message : t("academyTrials.selectorsLoadError");
       toastRef.current.error(t("academyTrials.selectorsLoadError"), { description: msg });
     } finally {
-      setLoadingSelectors(false);
+      if (isCurrent()) setLoadingSelectors(false);
     }
-  }, [canView, tenantId, repositoryOverride, locator, t]);
+  }, [access, repositoryOverride, locator, t]);
 
+  const rubricRequest = useRef(0);
   const fetchActiveRubric = useCallback(
     async (sportId?: string | null, sportCode?: string | null): Promise<TrialRubric | null> => {
-      if (!canView || !tenantId) return null;
+      if (current.current !== access || !access.canView || !access.tenantId) return null;
+      const request = ++rubricRequest.current;
+      const isCurrent = () => current.current === access && request === rubricRequest.current;
+      setActiveRubric(null);
       setLoadingRubric(true);
       try {
         const rubric = await repository.getActiveRubric(
           sportId ?? undefined,
           sportCode ?? undefined,
         );
+        if (!isCurrent()) return null;
         setActiveRubric(rubric);
         return rubric;
       } catch (err) {
+        if (!isCurrent()) return null;
         const msg = err instanceof Error ? err.message : t("academyTrials.rubricLoadError");
         toastRef.current.error(t("academyTrials.rubricLoadError"), { description: msg });
         return null;
       } finally {
-        setLoadingRubric(false);
+        if (isCurrent()) setLoadingRubric(false);
       }
     },
-    [canView, tenantId, repository, t],
+    [access, repository, t],
   );
 
+  const mutate = useCallback(
+    async (
+      allowed: boolean,
+      execute: () => Promise<AcademyTrial>,
+      success: string,
+      failure: string,
+      id?: string,
+    ) => {
+      if (current.current !== access || !access.tenantId || !access.canView || !allowed)
+        throw new DOMException("Trial action unavailable", "AbortError");
+      setPendingWrites((n) => n + 1);
+      setError(null);
+      try {
+        const row = await execute();
+        if (current.current !== access)
+          throw new DOMException("Trial context changed", "AbortError");
+
+        writeVersion.current++;
+        setTrials((prev) =>
+          id === undefined
+            ? [row, ...prev.filter((e) => e.id !== row.id)]
+            : prev.map((e) => (e.id === id ? row : e)),
+        );
+        if (id !== undefined) setSelectedTrial((prev) => (prev?.id === id ? row : prev));
+        toastRef.current.success(t(success));
+        return row;
+      } catch (err) {
+        if (current.current !== access)
+          throw new DOMException("Trial context changed", "AbortError");
+        const msg = err instanceof Error ? err.message : t(failure);
+        setError(msg);
+        toastRef.current.error(t(failure), { description: msg });
+        throw err;
+      } finally {
+        if (current.current === access) setPendingWrites((n) => n - 1);
+      }
+    },
+    [access, t],
+  );
   const requestTrial = useCallback(
-    async (payload: RequestTrialPayload) => {
-      setLoading(true);
-      setError(null);
-      try {
-        const created = await repository.requestTrial(payload);
-        setTrials((prev) => [created, ...prev]);
-        toastRef.current.success(t("academyTrials.requestSuccess"));
-        return created;
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : t("academyTrials.requestError");
-        setError(msg);
-        toastRef.current.error(t("academyTrials.requestError"), { description: msg });
-        throw err;
-      } finally {
-        setLoading(false);
-      }
-    },
-    [repository, t],
+    (payload: RequestTrialPayload) =>
+      mutate(
+        access.canCreate,
+        () => repository.requestTrial(payload),
+        "academyTrials.requestSuccess",
+        "academyTrials.requestError",
+      ),
+    [access, mutate, repository],
   );
-
   const submitEvaluation = useCallback(
-    async (trialId: string, payload: SubmitEvaluationPayload) => {
-      setLoading(true);
-      setError(null);
-      try {
-        const updated = await repository.submitEvaluation(trialId, payload);
-        setTrials((prev) => prev.map((tr) => (tr.id === trialId ? updated : tr)));
-        if (selectedTrial?.id === trialId) setSelectedTrial(updated);
-        toastRef.current.success(t("academyTrials.evalSuccess"));
-        return updated;
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : t("academyTrials.evalError");
-        setError(msg);
-        toastRef.current.error(t("academyTrials.evalError"), { description: msg });
-        throw err;
-      } finally {
-        setLoading(false);
-      }
-    },
-    [repository, selectedTrial, t],
+    (trialId: string, payload: SubmitEvaluationPayload) =>
+      mutate(
+        access.canReview,
+        () => repository.submitEvaluation(trialId, payload),
+        "academyTrials.evalSuccess",
+        "academyTrials.evalError",
+        trialId,
+      ),
+    [access, mutate, repository],
   );
-
   const decideTrial = useCallback(
-    async (trialId: string, payload: DecideTrialPayload) => {
-      setLoading(true);
-      setError(null);
-      try {
-        const updated = await repository.decideTrial(trialId, payload);
-        setTrials((prev) => prev.map((tr) => (tr.id === trialId ? updated : tr)));
-        if (selectedTrial?.id === trialId) setSelectedTrial(updated);
-        toastRef.current.success(t("academyTrials.decideSuccess"));
-        return updated;
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : t("academyTrials.decideError");
-        setError(msg);
-        toastRef.current.error(t("academyTrials.decideError"), { description: msg });
-        throw err;
-      } finally {
-        setLoading(false);
-      }
-    },
-    [repository, selectedTrial, t],
+    (trialId: string, payload: DecideTrialPayload) =>
+      mutate(
+        access.canDecide,
+        () => repository.decideTrial(trialId, payload),
+        "academyTrials.decideSuccess",
+        "academyTrials.decideError",
+        trialId,
+      ),
+    [access, mutate, repository],
   );
-
   const exportCsv = useCallback(
     (rows: AcademyTrial[]) => {
+      if (current.current !== access || !access.canView || !access.tenantId) return;
       downloadSanitizedCsv(
         ["ID", "Athlete", "Offering", "ScheduledDate", "ScheduledTime", "Status", "OverallScore"],
         rows.map((tr) => [
@@ -214,26 +275,27 @@ export function useAcademyTrialsViewModel(repositoryOverride?: IAcademyTrialsRep
       );
       toastRef.current.success(t("academyTrials.exportSuccess"));
     },
-    [t],
+    [access, t],
   );
 
   useEffect(() => {
-    setSelectedTrial(null);
-    setActiveRubric(null);
-    setTrials([]);
-    setAthletesList([]);
-    setOfferingsList([]);
-    setError(null);
-  }, [tenantId]);
-
-  useEffect(() => {
-    void fetchTrials(undefined, undefined, statusFilter, branchFilter);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) void fetchTrials(undefined, undefined, statusFilter, branchFilter);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [fetchTrials, statusFilter, branchFilter]);
-
   useEffect(() => {
-    void loadSelectors();
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) void loadSelectors();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [loadSelectors]);
-
   return {
     canView,
     canCreate,
@@ -245,7 +307,7 @@ export function useAcademyTrialsViewModel(repositoryOverride?: IAcademyTrialsRep
     selectedTrial,
     statusFilter,
     branchFilter,
-    loading,
+    loading: loading || pendingWrites > 0,
     loadingSelectors,
     loadingRubric,
     activeRubric,
