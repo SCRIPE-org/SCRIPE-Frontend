@@ -22,19 +22,12 @@ vi.mock("../hub/hub/hub-launchpad-fallback", () => ({
   HubLaunchpadFallback: () => <div data-testid="hub-fallback" />,
 }));
 
-vi.mock("@core/providers/tenant-branding-provider", () => ({
-  TenantBrandingProvider: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="tenant-branding-provider">{children}</div>
-  ),
-}));
-
 vi.mock("@modules/profile/core/src/presentation/components/SudoVerificationModal", () => ({
   SudoVerificationModal: () => <div data-testid="global-sudo-verification-modal" />,
 }));
 
 import ModulesLayout from "../modules/Layout";
 import HubLaunchpadLayout from "../hub/hub/Layout";
-import StudioLayout from "../studio/Layout";
 
 describe("Authenticated TanStack Router layouts SudoVerificationModal wiring (SUDO-02)", () => {
   it("mounts SudoVerificationModal exactly once inside modules/Layout", () => {
@@ -59,19 +52,6 @@ describe("Authenticated TanStack Router layouts SudoVerificationModal wiring (SU
 
     expect(screen.getByTestId("auth-shell-frame")).toBeInTheDocument();
     expect(screen.getByTestId("hub-child")).toBeInTheDocument();
-    expect(screen.getAllByTestId("global-sudo-verification-modal")).toHaveLength(1);
-    unmount();
-  });
-
-  it("mounts SudoVerificationModal exactly once inside studio/Layout", () => {
-    const { unmount } = render(
-      <StudioLayout>
-        <div data-testid="studio-child">Studio Content</div>
-      </StudioLayout>,
-    );
-
-    expect(screen.getByTestId("tenant-branding-provider")).toBeInTheDocument();
-    expect(screen.getByTestId("studio-child")).toBeInTheDocument();
     expect(screen.getAllByTestId("global-sudo-verification-modal")).toHaveLength(1);
     unmount();
   });

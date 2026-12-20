@@ -12,8 +12,8 @@
  * - `script-src` uses `'self' 'nonce-<base64>'` WITHOUT `'strict-dynamic'` so both
  *   Vite chunks and static `'self'` scripts remain allowed while inline
  *   script injection without the per-request nonce is blocked.
- * - `frame-ancestors 'self'` + `X-Frame-Options: SAMEORIGIN` are scoped strictly
- *   to Customization Studio preview routes (`/studio-preview`, `/dashboard-preview`).
+ * - `frame-ancestors 'none'` + `X-Frame-Options: DENY` are enforced unconditionally
+ *   across 100% of responses (`SCRIPE-825` / `VETO-825-02`).
  */
 
 export interface SecurityHeaderEntry {
@@ -27,8 +27,6 @@ export interface PageSecurityHeaderOptions {
   isDev: boolean;
   isHttps: boolean;
 }
-
-const PREVIEW_FRAMEABLE_PREFIXES = ["/studio-preview", "/dashboard-preview"] as const;
 
 const PERMISSIONS_POLICY_VALUE =
   "camera=(self), microphone=(), geolocation=(), publickey-credentials-get=(self), publickey-credentials-create=(self)";
@@ -60,15 +58,6 @@ export function isVercelTelemetryEnabled(): boolean {
  */
 export function isVercelPreviewEnvironment(): boolean {
   return process.env.VERCEL_ENV === "preview";
-}
-
-/**
- * Return true strictly for same-origin Customization Studio iframe preview routes.
- */
-export function isFrameablePreviewPath(pathname: string): boolean {
-  return PREVIEW_FRAMEABLE_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-  );
 }
 
 /**
@@ -127,10 +116,9 @@ export function generateCspNonce(): string {
 export function buildPageCsp(options: {
   nonce: string;
   isDev: boolean;
-  allowSelfFraming: boolean;
   isHttps?: boolean;
 }): string {
-  const { nonce, isDev, allowSelfFraming, isHttps = false } = options;
+  const { nonce, isDev, isHttps = false } = options;
   const { httpOrigins, wsOrigins } = resolveConfiguredBackendOrigins(isDev);
   const telemetryEnabled = isVercelTelemetryEnabled();
   const isPreview = isVercelPreviewEnvironment();
@@ -154,7 +142,7 @@ export function buildPageCsp(options: {
     `media-src 'self' blob: https:${extraHttp}`,
     `connect-src 'self'${extraHttp}${extraWs}${telemetryConnect}${previewConnect}`,
     `frame-src 'self' https:${extraHttp}${previewFrame}`,
-    `frame-ancestors ${allowSelfFraming ? "'self'" : "'none'"}`,
+    "frame-ancestors 'none'",
     "object-src 'none'",
     "base-uri 'self'",
     `form-action 'self'${extraHttp}`,
@@ -191,14 +179,11 @@ export function buildStaticResourceCsp(kind: "offline" | "api"): string {
 /**
  * Build non-CSP baseline security headers shared across proxy responses and static resource rules.
  */
-export function buildCommonSecurityHeaders(options: {
-  isDev: boolean;
-  frameAncestorsMode: "DENY" | "SAMEORIGIN";
-}): SecurityHeaderEntry[] {
-  const { isDev, frameAncestorsMode } = options;
+export function buildCommonSecurityHeaders(options: { isDev: boolean }): SecurityHeaderEntry[] {
+  const { isDev } = options;
 
   const headers: SecurityHeaderEntry[] = [
-    { key: "X-Frame-Options", value: frameAncestorsMode },
+    { key: "X-Frame-Options", value: "DENY" },
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     { key: "X-DNS-Prefetch-Control", value: "off" },
@@ -224,12 +209,9 @@ export function applyPageSecurityHeaders<T extends { headers: Headers }>(
   response: T,
   options: PageSecurityHeaderOptions,
 ): T {
-  const allowSelfFraming = isFrameablePreviewPath(options.pathname);
-  const frameAncestorsMode = allowSelfFraming ? "SAMEORIGIN" : "DENY";
   const csp = buildPageCsp({
     nonce: options.nonce,
     isDev: options.isDev,
-    allowSelfFraming,
     isHttps: options.isHttps,
   });
 
@@ -238,7 +220,6 @@ export function applyPageSecurityHeaders<T extends { headers: Headers }>(
 
   for (const header of buildCommonSecurityHeaders({
     isDev: options.isDev,
-    frameAncestorsMode,
   })) {
     response.headers.set(header.key, header.value);
   }

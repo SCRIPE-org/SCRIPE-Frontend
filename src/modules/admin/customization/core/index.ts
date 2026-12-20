@@ -5,8 +5,8 @@
 export type {
   BrandingResponseJson,
   AuditLogPagedResultJson,
-} from "../branding/src/data/models/BrandingModel";
+} from "../tenant-settings/src/data/models/BrandingModel";
 export type {
   SystemSettingsJson,
   UpdateSystemSettingsJson,
-} from "../branding/src/data/models/SystemSettingsModel";
+} from "../tenant-settings/src/data/models/SystemSettingsModel";

@@ -3,12 +3,9 @@
 
 import type React from "react";
 import type { FileRoutesByTo } from "@/routeTree.gen";
-import { lazy, Suspense, use, useEffect } from "react";
+import { Suspense, use, useEffect } from "react";
 import { usePathname } from "@core/routing/navigation";
 import dynamic from "@core/routing/dynamic";
-import { isFrameablePreviewPath } from "@core/config/security-headers";
-import { IsolatedPreviewProvider } from "@core/providers/isolated-preview-context";
-import { PreviewThemeProvider } from "./theme-surface";
 import { ThemeProvider } from "@core/providers/theme-provider";
 import { I18nProvider, type Language } from "@core/providers/i18n-provider";
 import { ServiceProvider } from "@core/providers/service-provider";
@@ -47,11 +44,6 @@ function Locales({
     </I18nProvider>
   );
 }
-const PreviewLocales = lazy(() =>
-  import("./workspace-i18n-provider").then(({ WorkspaceI18nProvider }) => ({
-    default: WorkspaceI18nProvider,
-  })),
-);
 const authScreens = new Set<string>([
   "/login",
   "/forgot-password",
@@ -118,12 +110,9 @@ export function AppProvider({
   nonce?: string;
 }) {
   const pathname = usePathname() ?? "";
-  const isIsolatedPreview = isFrameablePreviewPath(pathname);
-
   const auth = authScreens.has(pathname.replace(/\/+$/, ""));
 
   useEffect(() => {
-    if (isIsolatedPreview) return;
     if (
       typeof window !== "undefined" &&
       "serviceWorker" in navigator &&
@@ -133,25 +122,7 @@ export function AppProvider({
         // Non-fatal in unsupported/private browsing contexts
       });
     }
-  }, [isIsolatedPreview]);
-
-  // Isolated preview routes (`/dashboard-preview`, `/studio-preview`) are strictly
-  // presentational: zero auth refresh, SignalR, settings hydration, or API providers.
-  if (isIsolatedPreview) {
-    return (
-      <IsolatedPreviewProvider>
-        <PreviewThemeProvider nonce={nonce}>
-          <TooltipProvider>
-            <Suspense fallback={null}>
-              <PreviewLocales initialLanguage={initialLanguage} isolatedPreview>
-                {children}
-              </PreviewLocales>
-            </Suspense>
-          </TooltipProvider>
-        </PreviewThemeProvider>
-      </IsolatedPreviewProvider>
-    );
-  }
+  }, []);
 
   return (
     <>

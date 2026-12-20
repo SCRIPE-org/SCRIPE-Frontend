@@ -390,6 +390,7 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
 
   // Customization
   "/customization/branding": [SYSTEM_PERMISSIONS.TENANT_SETTINGS_VIEW],
+  // Retired tombstone (SCRIPE-825): retained for BE menu parity until IdentityMenuProvider drops /customizer
   "/customizer": [SYSTEM_PERMISSIONS.TENANT_SETTINGS_VIEW],
   "/customization/themes": [SYSTEM_PERMISSIONS.THEMES_VIEW],
   "/customization/gallery": [
@@ -679,7 +680,6 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
 
   // Analytics & Dashboard Events
   "/analytics/events": [SYSTEM_PERMISSIONS.ANALYTICS_EVENTS_VIEW],
-  "/dashboard-preview": [SYSTEM_PERMISSIONS.DASHBOARD_VIEW],
 
   // Dynamic Integrations details
   "/integrations/apikeys/[id]": [SYSTEM_PERMISSIONS.API_KEYS_VIEW],
@@ -692,9 +692,6 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   "/entitlements/editions/[id]/overview": [SYSTEM_PERMISSIONS.EDITIONS_VIEW],
   "/entitlements/edition-categories": [SYSTEM_PERMISSIONS.EDITIONS_VIEW],
   "/entitlements/onboarding/rules": [SYSTEM_PERMISSIONS.ONBOARDING_RULES_VIEW],
-
-  // Studio Customization Preview
-  "/studio-preview": [SYSTEM_PERMISSIONS.TENANT_SETTINGS_VIEW],
 
   // CRM Module
   "/crm": [CRM_PERMISSIONS.OVERVIEW_READ],

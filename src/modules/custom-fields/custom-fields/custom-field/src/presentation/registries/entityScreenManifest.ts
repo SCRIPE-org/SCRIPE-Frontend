@@ -97,7 +97,6 @@ export const ENTITY_TYPES_WITH_FRONTEND_SCREEN = [
   "hrms.staff-competency",
   "hrms.staff-member",
   "identity.admin",
-  "identity.theme",
   "identity.user",
   "identity.user-group",
   "integrations.api-key",

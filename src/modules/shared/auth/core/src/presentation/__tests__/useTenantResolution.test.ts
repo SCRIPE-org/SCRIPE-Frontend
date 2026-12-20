@@ -1,5 +1,6 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { isPlatformDomain, useTenantResolution } from "../viewmodels/useTenantResolution";
 import type { TenantBranding } from "../../../domain/entities/TenantBranding";
 
@@ -149,5 +150,44 @@ describe("useTenantResolution & isPlatformDomain (BAM-04, BAM-05)", () => {
     expect(result.current.isApiError).toBe(true);
     expect(result.current.isNotFound).toBe(true);
     expect(result.current.tenantId).toBeNull();
+  });
+
+  it("does not overwrite PREF_DASHBOARD_SETTINGS on unauthenticated tenant resolution (SCRIPE-1113)", async () => {
+    const existingEnriched = JSON.stringify({
+      theme: "dark",
+      _allowAdminOverride: false,
+      _allowedAdminPaths: ["theme"],
+      _settingsVersion: 7,
+    });
+    const storageBacking = new Map<string, string>([
+      [STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, existingEnriched],
+    ]);
+    vi.mocked(window.localStorage.getItem).mockImplementation(
+      (key: string) => storageBacking.get(key) ?? null,
+    );
+    vi.mocked(window.localStorage.setItem).mockImplementation((key: string, value: string) => {
+      storageBacking.set(key, String(value));
+    });
+
+    setBrowserLocation("ahly.localhost", "");
+    mockResolveTenant.mockResolvedValueOnce({
+      tenantId: "enc_ahly_id",
+      companyName: "Al-Ahly Sporting Club",
+      dashboardThemeJson: JSON.stringify({ theme: "light", language: "ar" }),
+    } as TenantBranding);
+
+    const { result } = renderHook(() => useTenantResolution("login"));
+
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+
+    expect(window.localStorage.setItem).not.toHaveBeenCalledWith(
+      STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
+      expect.anything(),
+    );
+    expect(storageBacking.get(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS)).toBe(existingEnriched);
+    expect(storageBacking.get(STORAGE_KEYS.PREF_THEME)).toBe("light");
+    expect(storageBacking.get(STORAGE_KEYS.PREF_LANG)).toBe("ar");
   });
 });

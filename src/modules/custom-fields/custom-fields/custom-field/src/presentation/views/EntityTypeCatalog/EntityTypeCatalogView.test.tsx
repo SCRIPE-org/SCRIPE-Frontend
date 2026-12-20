@@ -52,7 +52,7 @@ import { EntityTypeCatalogView } from "./EntityTypeCatalogView";
  * testing the wrong case.
  */
 const IN_MANIFEST_A = "party.person";
-const IN_MANIFEST_B = "identity.theme";
+const IN_MANIFEST_B = "identity.admin";
 const NOT_IN_MANIFEST = "media.medias";
 
 /** A registry response row as `GET /custom-fields/entity-types` returns it. */

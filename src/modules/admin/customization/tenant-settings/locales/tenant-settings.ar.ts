@@ -111,7 +111,7 @@ export const ar = {
       draftPublishDesc: "إدارة دورة حياة مسودة العلامة التجارية",
       currentVersion: "الإصدار الحالي",
       draftPending: "مسودة غير منشورة",
-      draftPendingDesc: "لديك تغييرات في استوديو التخصيص لم يتم نشرها بعد.",
+      draftPendingDesc: "لديك تغييرات مسودة غير منشورة للعلامة التجارية بانتظار المراجعة.",
       reviewDraft: "مراجعة ونشر المسودة",
       discardDraft: "تجاهل المسودة",
       publishing: "جاري النشر...",

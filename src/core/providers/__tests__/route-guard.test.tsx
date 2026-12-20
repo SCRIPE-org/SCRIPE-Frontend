@@ -390,9 +390,9 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     );
   });
 
-  it("gates active /dashboard-preview behind authentication and blocks prod /sileo-playground inline without leaking routePattern", async () => {
-    mockUseAppStore.getState().isAuthenticated = false;
-    mockHasToken.mockReturnValue(false);
+  it("blocks retired /dashboard-preview and prod /sileo-playground inline without leaking routePattern", async () => {
+    mockUseAppStore.getState().isAuthenticated = true;
+    mockHasToken.mockReturnValue(true);
     currentPathname = "/dashboard-preview";
 
     const { unmount } = render(
@@ -401,9 +401,10 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
       </RouteGuard>,
     );
     expect(screen.queryByTestId("preview-content")).not.toBeInTheDocument();
-    expect(mockRouterPush).toHaveBeenCalledWith(
-      `/login?redirect=${encodeURIComponent("/dashboard-preview")}`,
-    );
+    const previewGate = await screen.findByTestId("capability-unavailable-gate");
+    expect(previewGate).toHaveAttribute("data-availability", "retired");
+    expect(previewGate).toHaveAttribute("data-route", "/dashboard-preview");
+    expect(mockRouterPush).not.toHaveBeenCalled();
     unmount();
 
     vi.clearAllMocks();

@@ -1,14 +1,12 @@
 import {
   buildCommonSecurityHeaders,
   buildStaticResourceCsp,
-  isFrameablePreviewPath,
 } from "../src/core/config/security-headers.ts";
 
 /** Baseline rules for Vite static responses and API routes. Pages use the nonce policy in proxy.ts. */
 export function resourceHeaders(pathname: string, isDev: boolean): Headers {
   const headers = new Headers();
-  const frameAncestorsMode = isFrameablePreviewPath(pathname) ? "SAMEORIGIN" : "DENY";
-  for (const { key, value } of buildCommonSecurityHeaders({ isDev, frameAncestorsMode })) {
+  for (const { key, value } of buildCommonSecurityHeaders({ isDev })) {
     headers.set(key, value);
   }
   if (pathname === "/offline.html") {
@@ -22,11 +20,6 @@ export function resourceHeaders(pathname: string, isDev: boolean): Headers {
     headers.set("Access-Control-Allow-Origin", "*");
   } else if (pathname.startsWith("/assets/")) {
     headers.set("Cross-Origin-Resource-Policy", "cross-origin");
-    // The sandboxed Studio iframe has an opaque origin. Its browser needs
-    // anonymous module and stylesheet access to the public build chunks.
-    if (/^\/assets\/[\w.-]+\.(?:m?js|css)$/.test(pathname)) {
-      headers.set("Access-Control-Allow-Origin", "*");
-    }
   }
   return headers;
 }
