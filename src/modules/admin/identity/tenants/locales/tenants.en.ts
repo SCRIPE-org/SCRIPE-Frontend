@@ -615,6 +615,7 @@ export const en = {
     customRefund: "Custom Refund",
     customRefundDesc: "Custom Refund Desc",
     customAmountPlaceholder: "Custom Amount Placeholder",
+    promotionDiscountLabel: "{{name}} ({{amount}} off)",
     selectPromotion: "Select Promotion",
     appliedPromotion: "Applied Promotion",
     noPermission: "No Permission",

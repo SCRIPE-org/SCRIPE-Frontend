@@ -21,6 +21,7 @@ export const ar = {
     customAmountPlaceholder: "مثال: 50.00",
     billingCurrency: "عملة الفوترة",
     lockoutDuration: "مدة الحظر",
+    promotionDiscountLabel: "{{name}} (خصم {{amount}})",
     selectPromotion: "اختر العرض الترويجي",
     appliedPromotion: "العرض الترويجي المطبق",
     noPermission: "لا يوجد صلاحية",
