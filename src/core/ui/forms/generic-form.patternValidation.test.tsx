@@ -7,8 +7,8 @@ import { GenericForm, type FieldConfig } from "./generic-form";
 vi.mock("@core/providers/permission-provider", () => ({
   usePermissions: () => ({
     permissions: [],
-    hasPermission: () => true,
-    hasAnyPermission: () => true,
+    hasPermission: (key: string) => key !== "private.edit",
+    hasAnyPermission: (keys: string[]) => keys.some((key) => key !== "private.edit"),
     hasAllPermissions: () => true,
     canAccessPage: () => true,
     roleNames: [],
@@ -22,6 +22,48 @@ if (typeof Element.prototype.scrollIntoView !== "function") {
 }
 
 describe("GenericForm client-side pattern and API validation error handling", () => {
+  it("validates only fields visible to the current operator", async () => {
+    const onSubmit = vi.fn();
+    const required = vi.fn(() => true);
+    const fields: FieldConfig[] = [
+      {
+        name: "private",
+        label: "Private",
+        type: "text",
+        required,
+        requiredPermission: "private.edit",
+      },
+      {
+        name: "restricted",
+        label: "Restricted",
+        type: "text",
+        required,
+        requiredPermissions: ["private.edit"],
+      },
+      {
+        name: "title",
+        label: "Title",
+        type: "text",
+        required: true,
+        requiredPermissions: ["private.edit", "public.edit"],
+      },
+    ];
+    render(
+      <GenericForm
+        fields={fields}
+        initialValues={{ title: "Visible" }}
+        onSubmit={onSubmit}
+        onCancel={() => {}}
+      />,
+    );
+    expect(screen.queryByText("Private")).toBeNull();
+    expect(screen.queryByText("Restricted")).toBeNull();
+    const title = screen.getByDisplayValue("Visible");
+    fireEvent.submit(title.closest("form")!);
+    expect(required).not.toHaveBeenCalled();
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
+  });
+
   it("enforces pattern validation and displays custom patternError", async () => {
     const fields: FieldConfig[] = [
       {
