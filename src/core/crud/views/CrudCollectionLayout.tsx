@@ -1,11 +1,14 @@
 import type { ReactNode } from "react";
 import { LoadingRegion } from "@core/ui/loading-region";
+import { ErrorMessage } from "@core/ui/error-message";
 import { KanbanSkeleton } from "@core/ui/skeleton-composites";
 import type { CrudColumn, CrudViewMode } from "../crud-columns-actions";
 import type { CrudConfig } from "../crud-config";
 import { GenericWorkflowKanban } from "../kanban";
 import { resolveCrudBoard } from "../kanban/resolveCrudBoard";
 import { useCrudI18n } from "../hooks/useCrudI18n";
+import { DataGridFooter } from "../table/DataGridFooter";
+import type { TanStackCrudTablePagination } from "../table/types";
 import { CrudCalendarSection } from "./CrudCalendarSection";
 import { CrudCardGridSection } from "./CrudCardGridSection";
 import { CrudSplitPaneSection } from "./CrudSplitPaneSection";
@@ -16,6 +19,10 @@ interface LayoutProps<T> {
   items: T[];
   columns: CrudColumn<T>[];
   loading: boolean;
+  isRefreshing?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
+  pagination?: TanStackCrudTablePagination;
   renderRowActionButtons: (row: T) => ReactNode;
   emptyState?: ReactNode;
   title: string;
@@ -29,6 +36,10 @@ export function CrudCollectionLayout<T>({
   items,
   columns,
   loading,
+  isRefreshing = false,
+  error,
+  onRetry,
+  pagination,
   renderRowActionButtons,
   emptyState,
   title,
@@ -36,6 +47,9 @@ export function CrudCollectionLayout<T>({
   onSelectId,
 }: LayoutProps<T>) {
   const { t } = useCrudI18n();
+  if (error && items.length === 0) {
+    return <ErrorMessage message={error} onRetry={onRetry} />;
+  }
   const shared = {
     items,
     columns,
@@ -44,18 +58,21 @@ export function CrudCollectionLayout<T>({
     emptyState,
     emptyLabel: t("common.noData"),
   };
+  let body: ReactNode;
   switch (mode) {
     case "CardGrid":
-      return (
+      body = (
         <CrudCardGridSection<T>
           {...shared}
+          isRefreshing={isRefreshing}
           renderCardGridItem={config?.renderCardGridItem}
           cardGridClassName={config?.cardGridClassName}
           getCardClassName={config?.getCardClassName}
         />
       );
+      break;
     case "Calendar":
-      return (
+      body = (
         <CrudCalendarSection<T>
           {...shared}
           calendarDateField={config?.calendarDateField}
@@ -67,8 +84,9 @@ export function CrudCollectionLayout<T>({
           timeZone={config?.calendarTimeZone}
         />
       );
+      break;
     case "SplitPane":
-      return (
+      body = (
         <CrudSplitPaneSection<T>
           {...shared}
           selectedId={selectedId}
@@ -79,20 +97,48 @@ export function CrudCollectionLayout<T>({
           defaultTitle={title}
         />
       );
+      break;
     case "Kanban":
-      if (config?.customKanbanContent)
-        return loading ? (
+      body = config?.customKanbanContent ? (
+        loading ? (
           <LoadingRegion loading testId="crud-kanban-loading">
             <KanbanSkeleton />
           </LoadingRegion>
         ) : (
           <>{config.customKanbanContent}</>
-        );
-      return (
+        )
+      ) : (
         <GenericWorkflowKanban<T>
           {...shared}
           config={resolveCrudBoard(config, columns, items, t)}
         />
       );
+      break;
   }
+
+  const showFooter = Boolean(
+    pagination &&
+    typeof pagination.onPageChange === "function" &&
+    (pagination.pagesCount ?? 1) > 1 &&
+    !loading,
+  );
+
+  return (
+    <div
+      className="flex min-w-0 flex-col gap-3"
+      data-testid={`crud-collection-${mode.toLowerCase()}`}
+      data-refreshing={isRefreshing ? "true" : undefined}
+    >
+      {body}
+      {showFooter && pagination && (
+        <div className="overflow-hidden rounded-nx-card border border-nx-line">
+          <DataGridFooter
+            pagination={pagination}
+            fallbackItemCount={items.length}
+            loading={loading}
+          />
+        </div>
+      )}
+    </div>
+  );
 }

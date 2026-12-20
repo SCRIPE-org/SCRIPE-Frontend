@@ -81,6 +81,60 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps page header and view switcher mounted on empty error state for recovery", () => {
+    const refresh = vi.fn();
+    render(
+      <GenericCrudView<FacilityRow>
+        title="Facilities"
+        viewModel={makeViewModel({ items: [], error: "Initial fetch failed", refresh }) as any}
+        columns={[{ key: "name", label: "Name" }]}
+        config={{
+          titleKey: "facilities.title",
+          subtitleKey: "facilities.subtitle",
+          columns: [{ key: "name", label: "Name" }],
+          viewModes: ["Table", "CardGrid"],
+        }}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "facilities.title" })).toBeInTheDocument();
+    expect(screen.getByTestId("toggle-table-view")).toBeInTheDocument();
+    expect(screen.getByTestId("toggle-cardgrid-view")).toBeInTheDocument();
+    expect(screen.getByText("Initial fetch failed")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /retry/i }));
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("propagates pagination and background-refresh marker to CardGrid collection mode", () => {
+    const changePage = vi.fn();
+    render(
+      <GenericCrudView<FacilityRow>
+        title="Facilities"
+        viewModel={
+          makeViewModel({
+            isFetching: true,
+            pagination: { page: 1, pageSize: 2, itemsCount: 4, pagesCount: 2 },
+            changePage,
+          }) as any
+        }
+        columns={[{ key: "name", label: "Name" }]}
+        config={{
+          titleKey: "facilities.title",
+          subtitleKey: "facilities.subtitle",
+          columns: [{ key: "name", label: "Name" }],
+          defaultView: "CardGrid",
+          viewModes: ["Table", "CardGrid"],
+        }}
+      />,
+    );
+
+    expect(screen.getByTestId("crud-collection-cardgrid")).toHaveAttribute(
+      "data-refreshing",
+      "true",
+    );
+    expect(screen.getByTestId("datagrid-footer")).toBeInTheDocument();
+  });
+
   it("wires accessible view switcher with aria-pressed and passes emptyState to CardGrid and SplitPane", () => {
     render(
       <GenericCrudView<FacilityRow>

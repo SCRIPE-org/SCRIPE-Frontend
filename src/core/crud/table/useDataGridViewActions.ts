@@ -125,7 +125,8 @@ export function useDataGridViewActions<T>({
       schemaVersion: 1,
       name: viewName,
       ...(searchTerm ? { searchQuery: searchTerm } : {}),
-      ...(sanitizedFilterGroup && sanitizedFilterGroup.rules.length > 0
+      ...(sanitizedFilterGroup &&
+      (sanitizedFilterGroup.rules.length > 0 || sanitizedFilterGroup.hasBlockedOrBranch)
         ? { filterGroup: sanitizedFilterGroup }
         : {}),
       ...(resolvedActiveSortColumn

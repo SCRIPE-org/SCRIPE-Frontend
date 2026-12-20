@@ -111,9 +111,13 @@ export function crudTableRows<T>({ props, selectedRowId, drawerItem }: RowOption
   const activate =
     split || config?.recordExperience || drawer || explicit || onCustomClick
       ? (row: T, actions: RowActions<T>) => {
-          if (split) actions.selectRow(row);
-          if (config?.recordExperience) actions.openRecord(row);
-          else if (drawer) actions.openDrawer(row);
+          if (split) {
+            actions.selectRow(row);
+          } else if (config?.recordExperience) {
+            actions.openRecord(row);
+          } else if (drawer) {
+            actions.openDrawer(row);
+          }
           explicit?.(row);
           onCustomClick?.(row);
         }

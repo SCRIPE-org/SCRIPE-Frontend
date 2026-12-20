@@ -192,8 +192,26 @@ describe("DataGrid FLS non-render & non-export security guards", () => {
       new Set(["department", "salary"]),
       isRestricted,
     );
+    // Fail closed when any OR branch is stripped so callers never alter OR intent or match all
     expect(sanitizedGroup).toEqual({
-      logic: "OR",
+      logic: "AND",
+      rules: [],
+      hasBlockedOrBranch: true,
+    });
+
+    const sanitizedAndGroup = sanitizeFilterGroupForFls(
+      {
+        logic: "AND",
+        rules: [
+          { id: "r1", fieldKey: "department", operator: "eq", value: "Finance" },
+          { id: "r2", fieldKey: "salary", operator: "gt", value: "500000" },
+        ],
+      },
+      new Set(["department", "salary"]),
+      isRestricted,
+    );
+    expect(sanitizedAndGroup).toEqual({
+      logic: "AND",
       rules: [{ id: "r1", fieldKey: "department", operator: "eq", value: "Finance" }],
     });
 
