@@ -41,6 +41,10 @@ interface LoginFormRouterProps {
   authenticationMode?: "Hybrid" | "SsoOnly";
   /** Whether eligible owners can use break-glass local sign-in when SsoOnly is enforced. */
   allowOwnerBreakGlassLocalLogin?: boolean;
+  /** Optional tenant-provided Terms of Service URL (validated to http/https only). */
+  termsOfServiceUrl?: string | null;
+  /** Optional tenant-provided Privacy Policy URL (validated to http/https only). */
+  privacyPolicyUrl?: string | null;
 }
 
 /**
@@ -66,6 +70,8 @@ export function LoginFormRouter({
   isPlatformMode = false,
   authenticationMode = "Hybrid",
   allowOwnerBreakGlassLocalLogin = true,
+  termsOfServiceUrl = null,
+  privacyPolicyUrl = null,
 }: LoginFormRouterProps) {
   const { t } = useI18n();
   const { completeTokenLogin } = useTokenLogin({
@@ -147,7 +153,13 @@ export function LoginFormRouter({
             onRetryProviders={sso.retryProviders}
             onProviderClick={sso.initiateSsoLogin}
           />
-          <CredentialsFormFooter isPlatformMode={isPlatformMode} arrow={isRTL ? "←" : "→"} t={t} />
+          <CredentialsFormFooter
+            isPlatformMode={isPlatformMode}
+            arrow={isRTL ? "←" : "→"}
+            t={t}
+            termsOfServiceUrl={termsOfServiceUrl}
+            privacyPolicyUrl={privacyPolicyUrl}
+          />
         </>
       ) : vm.loginStep === "credentials" ? (
         <>
@@ -183,7 +195,13 @@ export function LoginFormRouter({
             onRetryProviders={sso.retryProviders}
             onProviderClick={sso.initiateSsoLogin}
           />
-          <CredentialsFormFooter isPlatformMode={isPlatformMode} arrow={isRTL ? "←" : "→"} t={t} />
+          <CredentialsFormFooter
+            isPlatformMode={isPlatformMode}
+            arrow={isRTL ? "←" : "→"}
+            t={t}
+            termsOfServiceUrl={termsOfServiceUrl}
+            privacyPolicyUrl={privacyPolicyUrl}
+          />
         </>
       ) : vm.loginStep === "phone-otp" ? (
         <Suspense fallback={null}>

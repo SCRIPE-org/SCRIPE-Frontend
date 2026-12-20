@@ -7,6 +7,15 @@ export const ar = {
     notFoundTitle: "المنظمة غير موجودة",
     notFoundDescription:
       "هذه المنظمة غير موجودة على منصتنا. يرجى التحقق من الرابط والمحاولة مرة أخرى.",
+    errorTitle: "تعذر التحقق من المنظمة",
+    errorDescription:
+      "لم نتمكن من الاتصال بالخادم للتحقق من هذه المنظمة. يرجى المحاولة مرة أخرى بعد قليل.",
+    retry: "إعادة المحاولة",
+    loginPageTitle: "تسجيل الدخول — {{name}}",
+    termsLink: "الشروط",
+    privacyLink: "الخصوصية",
+    signInWithPasswordToUnlock: "سجّل الدخول بكلمة المرور لفتح مساحة العمل",
+    unverifiedDeviceNotice: "تأكد من أنك بدأت عملية تسجيل الدخول الآن من جهاز آخر قبل الموافقة.",
     visitPlatform: "زيارة المنصة",
     contactSupport: "تواصل مع الدعم",
     reason: "السبب",

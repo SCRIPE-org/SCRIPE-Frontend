@@ -8,11 +8,18 @@
 
 import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
+import { useTheme } from "@core/providers/theme-provider";
 import { BRAND } from "@core/config/branding";
 import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
-import { AlertTriangle, XCircle, SearchX } from "lucide-react";
+import { AlertTriangle, XCircle, SearchX, RefreshCw } from "lucide-react";
 import Link from "@core/routing/link";
+import { Button } from "@core/ui/button";
 import type { TenantBranding } from "@modules/auth/core/domain/entities/TenantBranding";
+import {
+  finalizeBrandingLogoSrc,
+  resolveBrandingDisplayName,
+  selectBrandingLogoCandidate,
+} from "@modules/auth/core/src/presentation/viewmodels/branding/resolveBrandingDisplay";
 import Image from "@core/routing/image";
 
 // ─── Suspended / Canceled View ────────────────────────────
@@ -28,12 +35,12 @@ interface TenantSuspendedViewProps {
 export function TenantSuspendedView({ branding }: TenantSuspendedViewProps) {
   useModuleLocales(() => import("../../../locales"), "signin");
   const { t, direction } = useI18n();
+  const { resolvedTheme } = useTheme();
   const isCanceled = branding.status === "canceled";
-  const companyName = branding.companyName ?? branding.name ?? BRAND.name;
-  const resolvedLogoSrc = useResolvedFileUrl(branding.logoUrl);
-  const logoSrc = branding.logoUrl
-    ? resolvedLogoSrc || "/brand/app-logo.svg"
-    : "/brand/app-logo.svg";
+  const companyName = resolveBrandingDisplayName(branding, BRAND.name);
+  const rawLogoCandidate = selectBrandingLogoCandidate(branding, resolvedTheme === "dark");
+  const resolvedLogoSrc = useResolvedFileUrl(rawLogoCandidate);
+  const logoSrc = finalizeBrandingLogoSrc(rawLogoCandidate, resolvedLogoSrc);
 
   return (
     <main
@@ -154,10 +161,76 @@ export function TenantNotFoundView() {
         {/* Go to Platform */}
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-lg bg-nx-accent-fill px-6 py-2.5 text-sm font-semibold text-nx-on-fill transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:shadow-nx-focus"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-nx-accent-fill px-6 py-2.5 text-sm font-semibold text-nx-on-fill transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:shadow-nx-focus"
         >
           {t("tenantStatus.visitPlatform") || `Visit ${BRAND.name}`}
         </Link>
+      </div>
+    </main>
+  );
+}
+
+// ─── Resolution API Error View (BAM-04 Fail-Closed) ───────
+
+/** Props for {@link TenantResolutionErrorView}. */
+export interface TenantResolutionErrorViewProps {
+  onRetry: () => void;
+}
+
+/**
+ * Distinct fail-closed view rendered when tenant resolution fails with a transient
+ * network or server error (5xx/timeout) instead of falsely claiming the organization
+ * does not exist or falling back to platform SSO.
+ */
+export function TenantResolutionErrorView({ onRetry }: TenantResolutionErrorViewProps) {
+  useModuleLocales(() => import("../../../locales"), "signin");
+  const { t, direction } = useI18n();
+
+  return (
+    <main
+      className="flex min-h-[100dvh] items-center justify-center bg-nx-ground px-4 text-nx-ink"
+      dir={direction}
+      data-testid="tenant-resolution-error-view"
+    >
+      <div className="mx-auto w-full max-w-md text-center" role="alert" aria-live="assertive">
+        <div className="mx-auto mb-8 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border border-nx-line bg-nx-surface">
+          <Image
+            src="/brand/app-logo.svg"
+            alt={BRAND.name}
+            width={80}
+            height={80}
+            priority
+            className="h-full w-full object-contain p-2"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
+          />
+        </div>
+
+        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-nx-line bg-warning/10">
+          <AlertTriangle className="h-8 w-8 text-nx-warning-strong" aria-hidden="true" />
+        </div>
+
+        <h1 className="mb-3 text-2xl font-bold text-nx-ink">
+          {t("tenantStatus.errorTitle") || "Unable to Verify Organization"}
+        </h1>
+
+        <p className="mb-8 text-nx-ink-2">
+          {t("tenantStatus.errorDescription") ||
+            "We couldn\u2019t reach the server to verify this organization. Please try again in a moment."}
+        </p>
+
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button
+            type="button"
+            onClick={onRetry}
+            data-testid="tenant-resolution-retry-btn"
+            className="min-h-[44px] gap-2 bg-nx-accent-fill px-6 text-sm font-semibold text-nx-on-fill hover:brightness-95"
+          >
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            {t("tenantStatus.retry") || "Try Again"}
+          </Button>
+        </div>
       </div>
     </main>
   );
