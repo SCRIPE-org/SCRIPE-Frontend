@@ -84,7 +84,9 @@ describe("applySettingsToDOM", () => {
   it("preserves data-reduced-motion='true' during hydration when PREF_REDUCED_MOTION mirror is 'true'", async () => {
     const root = document.documentElement;
     root.removeAttribute("data-reduced-motion");
-    window.localStorage.setItem(STORAGE_KEYS.PREF_REDUCED_MOTION, "true");
+    const getItemSpy = vi
+      .spyOn(window.localStorage, "getItem")
+      .mockImplementation((key) => (key === STORAGE_KEYS.PREF_REDUCED_MOTION ? "true" : null));
 
     try {
       applySettingsToDOM({
@@ -93,9 +95,10 @@ describe("applySettingsToDOM", () => {
       });
       await flushRaf();
 
+      expect(getItemSpy).toHaveBeenCalledWith(STORAGE_KEYS.PREF_REDUCED_MOTION);
       expect(root.getAttribute("data-reduced-motion")).toBe("true");
     } finally {
-      window.localStorage.removeItem(STORAGE_KEYS.PREF_REDUCED_MOTION);
+      getItemSpy.mockRestore();
       root.removeAttribute("data-reduced-motion");
     }
   });
@@ -103,7 +106,7 @@ describe("applySettingsToDOM", () => {
   it("writes data-reduced-motion='false' when both settings.reducedMotion and PREF_REDUCED_MOTION mirror are inactive", async () => {
     const root = document.documentElement;
     root.setAttribute("data-reduced-motion", "true");
-    window.localStorage.removeItem(STORAGE_KEYS.PREF_REDUCED_MOTION);
+    const getItemSpy = vi.spyOn(window.localStorage, "getItem").mockReturnValue(null);
 
     try {
       applySettingsToDOM({
@@ -114,13 +117,14 @@ describe("applySettingsToDOM", () => {
 
       expect(root.getAttribute("data-reduced-motion")).toBe("false");
     } finally {
+      getItemSpy.mockRestore();
       root.removeAttribute("data-reduced-motion");
     }
   });
 
   it("falls back to settings.reducedMotion when localStorage access throws", async () => {
     const root = document.documentElement;
-    const getItemSpy = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    const getItemSpy = vi.spyOn(window.localStorage, "getItem").mockImplementation(() => {
       throw new DOMException("Access denied", "SecurityError");
     });
 
@@ -131,6 +135,7 @@ describe("applySettingsToDOM", () => {
       });
       await flushRaf();
 
+      expect(getItemSpy).toHaveBeenCalledWith(STORAGE_KEYS.PREF_REDUCED_MOTION);
       expect(root.getAttribute("data-reduced-motion")).toBe("false");
     } finally {
       getItemSpy.mockRestore();
