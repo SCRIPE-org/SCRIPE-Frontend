@@ -128,7 +128,17 @@ describe("Slice 5 SearchInput, FilterBar, CreatableCombobox, and GenericSelect c
   });
 
   it("clears via onChange when controlled without onValueChange, hides clear when readOnly, and refreshes cached option labels", () => {
-    const onChange = vi.fn();
+    let capturedValue = "";
+    const onChange = vi.fn((event: React.ChangeEvent<HTMLInputElement>) => {
+      event.preventDefault();
+      event.stopPropagation();
+      event.persist();
+      expect(typeof event.isDefaultPrevented).toBe("function");
+      expect(typeof event.isPropagationStopped).toBe("function");
+      expect(event.currentTarget).toBeInstanceOf(HTMLInputElement);
+      event.currentTarget.focus();
+      capturedValue = event.target.value;
+    });
     const { rerender } = render(
       <I18nProvider initialLanguage="en">
         <SearchInput value="Cairo" onChange={onChange} />
@@ -137,7 +147,7 @@ describe("Slice 5 SearchInput, FilterBar, CreatableCombobox, and GenericSelect c
 
     fireEvent.click(screen.getByRole("button", { name: /clear/i }));
     expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange.mock.calls[0][0].target.value).toBe("");
+    expect(capturedValue).toBe("");
 
     rerender(
       <I18nProvider initialLanguage="en">

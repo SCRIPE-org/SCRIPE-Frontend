@@ -46,6 +46,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
   ) => {
     const { t, direction } = useI18n();
     const internalRef = React.useRef<HTMLInputElement | null>(null);
+    const didChangeFireDuringClearRef = React.useRef(false);
 
     const setRefs = React.useCallback(
       (node: HTMLInputElement | null) => {
@@ -64,6 +65,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
     const hasValue = value.length > 0;
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+      didChangeFireDuringClearRef.current = true;
       onChange?.(event);
       onValueChange?.(event.target.value);
     };
@@ -72,19 +74,19 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
       if (disabled || readOnly) return;
       if (onClear) {
         onClear();
-      } else {
-        if (onChange) {
-          const syntheticTarget = {
-            id: internalRef.current?.id ?? props.id ?? "",
-            name: internalRef.current?.name ?? props.name ?? "",
-            type: "search",
-            value: "",
-          };
-          onChange({
-            target: syntheticTarget,
-            currentTarget: syntheticTarget,
-          } as React.ChangeEvent<HTMLInputElement>);
+      } else if (internalRef.current) {
+        const input = internalRef.current;
+        const valueSetter = Object.getOwnPropertyDescriptor(
+          HTMLInputElement.prototype,
+          "value",
+        )?.set;
+        didChangeFireDuringClearRef.current = false;
+        valueSetter?.call(input, "");
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        if (!didChangeFireDuringClearRef.current) {
+          onValueChange?.("");
         }
+      } else {
         onValueChange?.("");
       }
       internalRef.current?.focus();
