@@ -50,6 +50,30 @@ it("follows system changes only in system mode and survives blocked storage", ()
   expect(result.current.resolvedTheme).toBe("light");
 });
 
+it("updates from PREF_THEME storage events only when personal theme is absent or invalid (M7)", () => {
+  let themeVal: string | null = "invalid-garbage";
+  vi.spyOn(localStorage, "getItem").mockImplementation((key) => {
+    if (key === "theme") return themeVal;
+    if (key === STORAGE_KEYS.PREF_THEME) return "light";
+    return null;
+  });
+  const { result } = renderHook(useTheme, { wrapper: ThemeProvider });
+  act(() => {
+    window.dispatchEvent(
+      new StorageEvent("storage", { key: STORAGE_KEYS.PREF_THEME, newValue: "dark" }),
+    );
+  });
+  expect(result.current.resolvedTheme).toBe("dark");
+
+  themeVal = "light";
+  act(() => {
+    window.dispatchEvent(
+      new StorageEvent("storage", { key: STORAGE_KEYS.PREF_THEME, newValue: "dark" }),
+    );
+  });
+  expect(result.current.resolvedTheme).toBe("dark");
+});
+
 it("keeps sandboxed preview overrides in memory", () => {
   const { result } = renderHook(useTheme, { wrapper: PreviewThemeProvider });
   act(() => result.current.setTheme("dark"));

@@ -7,6 +7,11 @@
  */
 
 import { MenuItem, type MenuItemData } from "./MenuItem";
+import {
+  clampWorkspaceChroma,
+  normalizeWorkspaceHue,
+  resolveWorkspaceIdentityTokens,
+} from "@core/ui/tokens/workspace-identity";
 
 export type WorkspaceEffectiveHomeSource =
   | "RoleEnforced"
@@ -201,12 +206,15 @@ export class WorkspaceGroup {
    * rail entries) independently of which one is currently active.
    */
   get accentColor(): string | null {
-    if (this.colorHue === null) return null;
-    const chroma = this.colorChroma ?? 0.18;
+    const hue = normalizeWorkspaceHue(this.colorHue);
+    if (hue === null) return null;
     const isDark =
       typeof document !== "undefined" && document.documentElement.classList.contains("dark");
-    const lightness = isDark ? 0.68 : 0.46;
-    return `oklch(${lightness} ${chroma} ${this.colorHue})`;
+    return resolveWorkspaceIdentityTokens({
+      colorHue: hue,
+      colorChroma: clampWorkspaceChroma(this.colorChroma),
+      isDark,
+    }).accent;
   }
 
   /** True when this is a module workspace (CRM, HRMS, Finance, …) */

@@ -15,6 +15,8 @@ import { Button } from "@core/ui/button";
 import { Lock, ChevronRight } from "lucide-react";
 import { DynamicIcon } from "@core/ui/layout/shared";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useTheme } from "@core/providers/theme-provider";
+import { resolveWorkspaceIdentityTokens } from "@core/ui/tokens/workspace-identity";
 import { formatHubItemCount } from "../utils/hub-plurals";
 
 export interface WorkspaceHubCardProps {
@@ -46,14 +48,18 @@ export function WorkspaceHubCard({
   lockReason,
 }: WorkspaceHubCardProps) {
   const { t } = useI18n();
+  const { resolvedTheme } = useTheme();
   const name =
     resolveBilingualLabel(nameEn, nameAr, language) ||
     resolveBilingualLabel(nameAr, nameEn, language);
-  const chroma = colorChroma ?? 0.18;
-  const hue = colorHue ?? 270;
-  const accentColor = `oklch(0.65 ${chroma} ${hue})`;
-  const accentColorBg = `oklch(0.65 ${chroma} ${hue} / 0.08)`;
-  const accentColorBorder = `oklch(0.65 ${chroma} ${hue} / 0.25)`;
+  const tokens = resolveWorkspaceIdentityTokens({
+    colorHue,
+    colorChroma,
+    isDark: resolvedTheme === "dark",
+  });
+  const accentColor = tokens.accent;
+  const accentColorBg = tokens.surfaceWash;
+  const accentColorBorder = tokens.borderTint;
 
   return (
     <Button

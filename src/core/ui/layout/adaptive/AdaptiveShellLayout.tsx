@@ -319,6 +319,8 @@ function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveSh
               workspaceTitle={workspaceTitle}
               workspaceSubtitle={workspaceSubtitle}
               workspaceIcon={workspaceIcon}
+              workspaceColorHue={activeWorkspace?.colorHue}
+              workspaceColorChroma={activeWorkspace?.colorChroma}
               activeRoute={activeRoute}
               mode={shellState.effectiveInlineMode}
               isFocusMode={shellState.effectiveInlineMode === "focus"}
@@ -410,6 +412,8 @@ function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveSh
               workspaceTitle={workspaceTitle}
               workspaceSubtitle={workspaceSubtitle}
               workspaceIcon={workspaceIcon}
+              workspaceColorHue={activeWorkspace?.colorHue}
+              workspaceColorChroma={activeWorkspace?.colorChroma}
               activeRoute={activeRoute}
               mode="drawer"
               isFocusMode={shellState.effectiveInlineMode === "focus"}
@@ -755,6 +759,8 @@ export function AdaptiveShellChrome({
           workspaceTitle={workspaceTitle}
           workspaceSubtitle={workspaceSubtitle}
           workspaceIcon={workspaceIcon}
+          workspaceColorHue={activeWorkspace?.colorHue}
+          workspaceColorChroma={activeWorkspace?.colorChroma}
           activeRoute={activeRoute}
           mode={shellState.effectiveInlineMode}
           isFocusMode={shellState.effectiveInlineMode === "focus"}
@@ -784,6 +790,8 @@ export function AdaptiveShellChrome({
           workspaceTitle={workspaceTitle}
           workspaceSubtitle={workspaceSubtitle}
           workspaceIcon={workspaceIcon}
+          workspaceColorHue={activeWorkspace?.colorHue}
+          workspaceColorChroma={activeWorkspace?.colorChroma}
           activeRoute={activeRoute}
           mode="drawer"
           isFocusMode={shellState.effectiveInlineMode === "focus"}

@@ -31,6 +31,7 @@ import {
   writeAdminOverrides,
   clearStaleAdminOverrides,
 } from "./persistence";
+import { SHELL_CHANGE_EVENT } from "@core/ui/layout/shared/shell-switch-config";
 import { applySettingsToDOM } from "./dom-applicator";
 import type { SettingsContextType } from "./context";
 import { SettingsContext, createCompatSetters } from "./context";
@@ -188,7 +189,11 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   // ── Apply to DOM ────────────────────────────────────────
 
   useEffect(() => {
-    if (isHydrated) applySettingsToDOM(settings);
+    if (!isHydrated) return;
+    applySettingsToDOM(settings);
+    const onShellChange = () => applySettingsToDOM(settings);
+    window.addEventListener(SHELL_CHANGE_EVENT, onShellChange);
+    return () => window.removeEventListener(SHELL_CHANGE_EVENT, onShellChange);
   }, [settings, isHydrated]);
 
   // ── Generic update function (Gap #9/#14: enforce admin override locks) ──

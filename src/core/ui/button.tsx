@@ -47,14 +47,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // PRIMARY. The fill does not move on hover: --nx-accent-fill is pinned
-        // at the lightness that holds 4.84:1 against --nx-on-fill, so
-        // brightening it would trade contrast for feedback. It carries the same
-        // inset on-fill top highlight the Switch and Slider use to make a
-        // filled surface read as a surface, and hover closes a full accent edge
-        // around it while lifting that highlight.
+        // PRIMARY. The fill sits at Signal Lime (#C6FF00, ~16.40:1 against
+        // --nx-on-fill #0b0d10); border-nx-accent-fill-border holds >= 3.0:1
+        // perimeter contrast on Light surfaces (SC 1.4.11) while staying
+        // seamless Signal Lime in Dark mode. Hover uses --nx-accent-fill-hover
+        // (#b5e700) without dropping ink contrast.
         default:
-          "border-nx-accent-fill bg-nx-accent-fill text-nx-on-fill shadow-[inset_0_1px_0_0_color-mix(in_srgb,var(--nx-on-fill)_22%,transparent)] hover:brightness-95 hover:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--nx-on-fill)_38%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--nx-on-fill)_35%,transparent)] active:shadow-[inset_0_0_0_1px_var(--nx-on-fill),inset_0_1px_2px_0_var(--nx-scrim)] aria-disabled:border-nx-line aria-disabled:bg-nx-raised aria-disabled:shadow-none aria-disabled:hover:brightness-100",
+          "border-nx-accent-fill-border bg-nx-accent-fill text-nx-on-fill shadow-[inset_0_1px_0_0_color-mix(in_srgb,var(--nx-on-fill)_22%,transparent)] hover:bg-nx-accent-fill-hover hover:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--nx-on-fill)_38%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--nx-on-fill)_35%,transparent)] active:shadow-[inset_0_0_0_1px_var(--nx-on-fill),inset_0_1px_2px_0_var(--nx-scrim)] aria-disabled:border-nx-line aria-disabled:bg-nx-raised aria-disabled:shadow-none aria-disabled:hover:bg-nx-raised",
         // Same weight as primary, its own hue all the way down. Destructive
         // presses in its own colour — the shared accent inset would light a
         // violet edge on a red button, exactly the wrong signal on a delete.

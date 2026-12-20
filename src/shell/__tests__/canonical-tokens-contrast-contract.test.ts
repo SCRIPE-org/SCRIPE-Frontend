@@ -1,0 +1,212 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const GLOBALS_CSS_PATH = resolve(process.cwd(), "src/shell/globals.css");
+const GLOBALS_CSS = readFileSync(GLOBALS_CSS_PATH, "utf8");
+
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.trim().replace("#", "");
+  if (clean.length === 3) {
+    return [
+      parseInt(clean[0] + clean[0], 16),
+      parseInt(clean[1] + clean[1], 16),
+      parseInt(clean[2] + clean[2], 16),
+    ];
+  }
+  return [
+    parseInt(clean.slice(0, 2), 16),
+    parseInt(clean.slice(2, 4), 16),
+    parseInt(clean.slice(4, 6), 16),
+  ];
+}
+
+function hslToRgb(h: number, sPercent: number, lPercent: number): [number, number, number] {
+  const s = sPercent / 100;
+  const l = lPercent / 100;
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = l - c / 2;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  if (h < 60) [r, g, b] = [c, x, 0];
+  else if (h < 120) [r, g, b] = [x, c, 0];
+  else if (h < 180) [r, g, b] = [0, c, x];
+  else if (h < 240) [r, g, b] = [0, x, c];
+  else if (h < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+}
+
+function relativeLuminance([r, g, b]: [number, number, number]): number {
+  const channel = (v: number) => {
+    const s = v / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+function contrastRatio(a: [number, number, number], b: [number, number, number]): number {
+  const l1 = relativeLuminance(a);
+  const l2 = relativeLuminance(b);
+  const hi = Math.max(l1, l2);
+  const lo = Math.min(l1, l2);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+function mixHex(aHex: string, weightA: number, bHex: string): [number, number, number] {
+  const a = hexToRgb(aHex);
+  const b = hexToRgb(bHex);
+  const wb = 1 - weightA;
+  return [
+    Math.round(a[0] * weightA + b[0] * wb),
+    Math.round(a[1] * weightA + b[1] * wb),
+    Math.round(a[2] * weightA + b[2] * wb),
+  ];
+}
+
+function parseHslToken(block: string, token: string): [number, number, number] {
+  const match = block.match(new RegExp(`${token}:\\s*([\\d.]+)\\s+([\\d.]+)%\\s+([\\d.]+)%;`));
+  if (!match) {
+    throw new Error(`Missing HSL token ${token}`);
+  }
+  return hslToRgb(Number(match[1]), Number(match[2]), Number(match[3]));
+}
+
+function extractBlock(marker: string, startIndex = 0): string {
+  const idx = GLOBALS_CSS.indexOf(marker, startIndex);
+  if (idx === -1) throw new Error(`Missing CSS block: ${marker}`);
+  const open = GLOBALS_CSS.indexOf("{", idx);
+  let depth = 0;
+  for (let i = open; i < GLOBALS_CSS.length; i += 1) {
+    if (GLOBALS_CSS[i] === "{") depth += 1;
+    else if (GLOBALS_CSS[i] === "}") {
+      depth -= 1;
+      if (depth === 0) return GLOBALS_CSS.slice(open + 1, i);
+    }
+  }
+  throw new Error(`Unclosed CSS block: ${marker}`);
+}
+
+describe("canonical-tokens-contrast-contract (SCRIPE-816)", () => {
+  it("keeps @import tailwindcss source directive and existing --scripe-ease-* curves", () => {
+    expect(GLOBALS_CSS).toContain('@import "tailwindcss" source("../");');
+    expect(GLOBALS_CSS).toContain("--scripe-ease-out: cubic-bezier(0.16, 1, 0.3, 1);");
+    expect(GLOBALS_CSS).toContain("--scripe-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);");
+  });
+
+  it("clamps --workspace-chroma initial value and :root default to 0.14", () => {
+    const propBlock = extractBlock("@property --workspace-chroma");
+    expect(propBlock).toContain("initial-value: 0.14;");
+    expect(GLOBALS_CSS).toContain("--workspace-chroma: 0.14;");
+    expect(GLOBALS_CSS).not.toContain("--workspace-chroma: 0.21;");
+  });
+
+  it("exposes subtle status washes, CTA border/hover, and chart-1..8 in @theme inline", () => {
+    const themeBlock = extractBlock("@theme inline");
+    for (const token of [
+      "--color-nx-accent-fill-border:",
+      "--color-nx-accent-fill-hover:",
+      "--color-nx-success-bg:",
+      "--color-nx-success-border:",
+      "--color-nx-warning-bg:",
+      "--color-nx-warning-border:",
+      "--color-nx-danger-bg:",
+      "--color-nx-danger-border:",
+      "--color-nx-info-bg:",
+      "--color-nx-info-border:",
+      "--color-chart-1: hsl(var(--chart-1));",
+      "--color-chart-8: hsl(var(--chart-8));",
+    ]) {
+      expect(themeBlock).toContain(token);
+    }
+  });
+
+  it("satisfies WCAG 2.2 AA contrast for Light & Dark semantic ladders and status washes", () => {
+    const lightSurface = hexToRgb("#ffffff");
+    const lightRaised = hexToRgb("#eef0eb");
+    const darkSurface = hexToRgb("#15181c");
+    const darkRaised2 = hexToRgb("#272d36");
+
+    // Light ink & borders
+    expect(contrastRatio(hexToRgb("#0d0d0e"), lightSurface)).toBeGreaterThanOrEqual(19.0);
+    expect(contrastRatio(hexToRgb("#4b504c"), lightSurface)).toBeGreaterThanOrEqual(8.0);
+    expect(contrastRatio(hexToRgb("#5e635e"), lightSurface)).toBeGreaterThanOrEqual(6.1);
+    expect(contrastRatio(hexToRgb("#5e635e"), lightRaised)).toBeGreaterThanOrEqual(5.3);
+    expect(contrastRatio(hexToRgb("#767c75"), lightSurface)).toBeGreaterThanOrEqual(4.2);
+    expect(contrastRatio(hexToRgb("#4c6200"), lightSurface)).toBeGreaterThanOrEqual(6.8);
+    expect(contrastRatio(mixHex("#4c6200", 0.72, "#767c75"), lightSurface)).toBeGreaterThanOrEqual(
+      6.0,
+    );
+
+    // Dark ink & borders
+    expect(contrastRatio(hexToRgb("#f7f8f5"), darkSurface)).toBeGreaterThanOrEqual(16.0);
+    expect(contrastRatio(hexToRgb("#b9bdb8"), darkSurface)).toBeGreaterThanOrEqual(9.0);
+    expect(contrastRatio(hexToRgb("#909691"), darkSurface)).toBeGreaterThanOrEqual(5.8);
+    expect(contrastRatio(hexToRgb("#909691"), darkRaised2)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(hexToRgb("#6e7681"), darkSurface)).toBeGreaterThanOrEqual(3.8);
+    expect(contrastRatio(hexToRgb("#6e7681"), darkRaised2)).toBeGreaterThanOrEqual(3.0);
+
+    // Light & Dark status washes
+    expect(contrastRatio(hexToRgb("#126e43"), hexToRgb("#e7f7ef"))).toBeGreaterThanOrEqual(5.5);
+    expect(contrastRatio(hexToRgb("#765700"), hexToRgb("#fff4d6"))).toBeGreaterThanOrEqual(6.0);
+    expect(contrastRatio(hexToRgb("#b4232a"), hexToRgb("#fdebec"))).toBeGreaterThanOrEqual(5.6);
+    expect(contrastRatio(hexToRgb("#0b5d85"), hexToRgb("#e6f3fa"))).toBeGreaterThanOrEqual(6.3);
+
+    expect(contrastRatio(hexToRgb("#61d49a"), hexToRgb("#11211c"))).toBeGreaterThanOrEqual(9.0);
+    expect(contrastRatio(hexToRgb("#f2c94c"), hexToRgb("#2b2110"))).toBeGreaterThanOrEqual(9.9);
+    expect(contrastRatio(hexToRgb("#ff6b6b"), hexToRgb("#2a1418"))).toBeGreaterThanOrEqual(6.2);
+    expect(contrastRatio(hexToRgb("#7dd3fc"), hexToRgb("#102230"))).toBeGreaterThanOrEqual(9.7);
+  });
+
+  it("ensures every Light and Dark --chart-1..8 token clears SC 1.4.11 (>= 3.0:1)", () => {
+    const lightIdx = GLOBALS_CSS.indexOf("/* Light theme colors");
+    const darkIdx = GLOBALS_CSS.indexOf("DARK THEME BASE COLORS");
+    const lightRoot = GLOBALS_CSS.slice(lightIdx, darkIdx);
+    const darkBlock = GLOBALS_CSS.slice(darkIdx, darkIdx + 3500);
+    const lightSurface = hexToRgb("#ffffff");
+    const darkSurface = hexToRgb("#15181c");
+
+    for (let slot = 1; slot <= 8; slot += 1) {
+      const token = `--chart-${slot}`;
+      expect(contrastRatio(parseHslToken(lightRoot, token), lightSurface)).toBeGreaterThanOrEqual(
+        3.0,
+      );
+      expect(contrastRatio(parseHslToken(darkBlock, token), darkSurface)).toBeGreaterThanOrEqual(
+        3.0,
+      );
+    }
+  });
+
+  it("locks Adaptive Shell after legacy themes, preserves HC supremacy, and scopes gradient !important", () => {
+    expect(GLOBALS_CSS).toContain(
+      'html:not([data-shell="adaptive"])[data-bg-mode="gradient"] body',
+    );
+    expect(GLOBALS_CSS).not.toMatch(/^html\[data-bg-mode="gradient"\] body/m);
+
+    const legacyNxIdx = GLOBALS_CSS.indexOf(":root:not(.dark) {");
+    const adaptiveLightIdx = GLOBALS_CSS.indexOf(
+      'html[data-shell="adaptive"]:not(.dark):not([data-high-contrast="true"])',
+    );
+    const adaptiveDarkIdx = GLOBALS_CSS.indexOf(
+      'html.dark[data-shell="adaptive"]:not([data-high-contrast="true"])',
+    );
+    expect(adaptiveLightIdx).toBeGreaterThan(legacyNxIdx);
+    expect(adaptiveDarkIdx).toBeGreaterThan(adaptiveLightIdx);
+
+    const adaptiveLightBlock = extractBlock(
+      'html[data-shell="adaptive"]:not(.dark):not([data-high-contrast="true"])',
+    );
+    expect(adaptiveLightBlock).toContain("--nx-glow: none;");
+    expect(adaptiveLightBlock).toContain("--hover-glow: none;");
+    expect(adaptiveLightBlock).toContain("--nx-raised: var(--scripe-surface-subtle);");
+    expect(adaptiveLightBlock).toContain("--nx-raised-2: var(--scripe-surface-raised-2);");
+
+    const hcLightBlock = extractBlock('html:root:not(.dark)[data-high-contrast="true"]');
+    expect(hcLightBlock).toContain("--nx-accent-fill-border: #2b2e2b;");
+
+    // Zero banned substring selectors
+    expect(GLOBALS_CSS).not.toContain('[class*="bg-nx-accent"]');
+  });
+});

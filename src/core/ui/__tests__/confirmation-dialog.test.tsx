@@ -41,14 +41,14 @@ describe("ConfirmationDialog", () => {
     expect(confirmBtn).toHaveClass("min-w-20");
     expect(confirmBtn).toHaveClass("custom-confirm");
     expect(confirmBtn).not.toHaveClass("bg-nx-accent-fill");
-    expect(confirmBtn).not.toHaveClass("border-nx-accent-fill");
+    expect(confirmBtn).not.toHaveClass("border-nx-accent-fill-border");
     expect(confirmBtn).not.toHaveClass("text-nx-on-fill");
 
     const cancelBtn = screen.getByTestId("cancel-btn");
     expect(cancelBtn).toHaveClass("border-nx-line-hi");
     expect(cancelBtn).toHaveClass("custom-cancel");
     expect(cancelBtn).not.toHaveClass("bg-nx-accent-fill");
-    expect(cancelBtn).not.toHaveClass("border-nx-accent-fill");
+    expect(cancelBtn).not.toHaveClass("border-nx-accent-fill-border");
 
     fireEvent.click(confirmBtn);
     expect(onConfirm).toHaveBeenCalledTimes(1);
@@ -68,7 +68,7 @@ describe("ConfirmationDialog", () => {
 
     const confirmBtn = screen.getByTestId("default-confirm-btn");
     expect(confirmBtn).toHaveClass("bg-nx-accent-fill");
-    expect(confirmBtn).toHaveClass("border-nx-accent-fill");
+    expect(confirmBtn).toHaveClass("border-nx-accent-fill-border");
     expect(confirmBtn).toHaveClass("text-nx-on-fill");
     expect(confirmBtn).toHaveClass("min-w-20");
   });

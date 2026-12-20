@@ -18,8 +18,9 @@ describe("Button", () => {
 
     const btn = screen.getByRole("button", { name: "Save Changes" });
     expect(btn.className).toContain("bg-nx-accent-fill");
+    expect(btn.className).toContain("border-nx-accent-fill-border");
     expect(btn.className).toContain("text-nx-on-fill");
-    expect(btn.className).toContain("hover:brightness-95");
+    expect(btn.className).toContain("hover:bg-nx-accent-fill-hover");
   });
 
   it("renders a spinner and disables clicks when loading or isLoading is true", () => {

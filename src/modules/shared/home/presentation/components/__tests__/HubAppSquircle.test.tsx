@@ -129,4 +129,20 @@ describe("HubAppSquircle — 72x72 framed matte squircle, sibling pin & accessib
       screen.queryByRole("button", { name: "workspaceHub.pin.unpinWorkspace:Academy" }),
     ).not.toBeInTheDocument();
   });
+
+  it("renders neutral raised vessel tokens (no 262/270 violet/indigo fallback) when colorHue is null", () => {
+    const { container } = render(
+      <HubAppSquircle
+        name="Unassigned"
+        icon="Layers"
+        colorHue={null}
+        colorChroma={null}
+        isLocked={false}
+        isPinned={false}
+        onClick={vi.fn()}
+      />,
+    );
+    expect(container.innerHTML).toContain("var(--nx-raised)");
+    expect(container.innerHTML).not.toMatch(/oklch\([^)]*\b(262|270)\b/);
+  });
 });

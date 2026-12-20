@@ -89,14 +89,40 @@ const GRADIENT_DIR_MAP: Record<string, string> = {
  * Apply all settings to the document root element.
  * Batches DOM mutations into a single rAF for performance.
  */
+const LEGACY_COSMETIC_KEYS = new Set<keyof Settings>([
+  "lightBackgroundTheme",
+  "darkBackgroundTheme",
+  "secondaryColorTheme",
+  "gradientDirection",
+  "lightGradientTheme",
+  "darkGradientTheme",
+]);
+
+const LEGACY_COSMETIC_ATTRS = [
+  "data-theme",
+  "data-light-bg-theme",
+  "data-dark-bg-theme",
+  "data-secondary-theme",
+  "data-gradient-dir",
+  "data-light-gradient",
+  "data-dark-gradient",
+  "data-bg-mode",
+] as const;
+
 export function applySettingsToDOM(settings: Settings): void {
   if (typeof document === "undefined") return;
 
   requestAnimationFrame(() => {
     const root = document.documentElement;
+    const isAdaptiveShell = root.getAttribute("data-shell") === "adaptive";
 
-    // 1. Data attributes (string + boolean settings)
+    // 1. Data attributes (string + boolean settings).
+    //    Under Adaptive Shell (UX-DEC-07-A/B), suppress legacy cosmetic swatch/
+    //    gradient attributes while keeping spacing/radius/a11y/motion active.
     for (const [key, attr] of Object.entries(DATA_ATTR_MAP)) {
+      if (isAdaptiveShell && LEGACY_COSMETIC_KEYS.has(key as keyof Settings)) {
+        continue;
+      }
       const value = settings[key as keyof Settings];
       root.setAttribute(attr, typeof value === "boolean" ? value.toString() : String(value));
     }
@@ -108,34 +134,32 @@ export function applySettingsToDOM(settings: Settings): void {
     //     --nx- tokens are global, so this is defence in depth.
     root.setAttribute("data-layout", "nexus");
 
-    // 1c. Personal colour theme — opt-in only. --nx-accent (every button,
-    //     active state, focus ring app-wide) derives from --workspace-hue/
-    //     --workspace-chroma, which WorkspaceProvider sets from the ACTIVE
-    //     WORKSPACE's own brand colour. data-theme flips the legacy --primary
-    //     var, which now has exactly one live reader (nav-icons.tsx's topbar
-    //     toggle glyphs). Stamping data-theme unconditionally would silently
-    //     fight the tenant/workspace brand for every user who has never
-    //     opened Appearance settings — colorTheme defaults to "blue" out of
-    //     the box, not "unset". So: only write data-theme once the user has
-    //     actively picked a swatch (colorThemeCustomized), and otherwise strip
-    //     the attribute so no :root[data-theme] rule from a previous session
-    //     lingers and no --primary override survives to unrelated readers.
-    if (settings.colorThemeCustomized) {
-      root.setAttribute("data-theme", settings.colorTheme);
+    if (isAdaptiveShell) {
+      // Strip stale legacy cosmetic attributes and inline --bg-override so
+      // Adaptive Shell renders strictly on canonical neutral surfaces.
+      for (const attr of LEGACY_COSMETIC_ATTRS) {
+        root.removeAttribute(attr);
+      }
+      root.style.removeProperty("--bg-override");
     } else {
-      root.removeAttribute("data-theme");
-    }
+      // 1c. Personal colour theme — opt-in only (Legacy Nexus).
+      if (settings.colorThemeCustomized) {
+        root.setAttribute("data-theme", settings.colorTheme);
+      } else {
+        root.removeAttribute("data-theme");
+      }
 
-    // 2. Background mode ("custom" was culled — preset and gradient remain)
-    const bgMode = settings.backgroundMode || "preset";
-    root.setAttribute("data-bg-mode", bgMode);
-    root.style.removeProperty("--bg-override");
+      // 2. Background mode ("custom" was culled — preset and gradient remain)
+      const bgMode = settings.backgroundMode || "preset";
+      root.setAttribute("data-bg-mode", bgMode);
+      root.style.removeProperty("--bg-override");
 
-    if (bgMode === "gradient") {
-      const angle = GRADIENT_DIR_MAP[settings.gradientDirection] || "135deg";
-      const start = settings.gradientStartColor || "#3b82f6";
-      const end = settings.gradientEndColor || "#8b5cf6";
-      root.style.setProperty("--bg-override", `linear-gradient(${angle}, ${start}, ${end})`);
+      if (bgMode === "gradient") {
+        const angle = GRADIENT_DIR_MAP[settings.gradientDirection] || "135deg";
+        const start = settings.gradientStartColor || "#3b82f6";
+        const end = settings.gradientEndColor || "#8b5cf6";
+        root.style.setProperty("--bg-override", `linear-gradient(${angle}, ${start}, ${end})`);
+      }
     }
 
     // 3. Computed CSS values (unknown stored values fall back to the

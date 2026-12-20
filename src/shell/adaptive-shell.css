@@ -28,9 +28,28 @@ html[data-shell="adaptive"] [data-shell-host="adaptive"] :focus-visible {
   box-shadow: var(--shadow-nx-focus, var(--nx-focus));
 }
 
+/* Always-dark nav chrome & portaled flyouts (no :not([data-high-contrast="true"])
+   so HC Light keeps high-contrast #c6ff00 focus and visible borders on #11141b). */
+html[data-shell="adaptive"] [data-nav-chrome="dark"] {
+  --nx-focus: 0 0 0 2px #11141b, 0 0 0 4px #c6ff00;
+  --shadow-nx-focus: var(--nx-focus);
+  --nx-line-hi: #6e7681;
+}
+
+html[data-shell="adaptive"] [data-nav-chrome="dark"] :focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-nx-focus, var(--nx-focus));
+}
+
 html[data-shell="adaptive"][data-high-contrast="true"] {
   --nx-shell-adaptive-surface: var(--nx-ground);
   --nx-shell-adaptive-border: var(--nx-line-strong, var(--nx-ink));
+}
+
+html[data-shell="adaptive"][data-high-contrast="true"] [data-nav-chrome="dark"] {
+  --nx-focus: 0 0 0 2px #0d0d0e, 0 0 0 4px #c6ff00;
+  --shadow-nx-focus: var(--nx-focus);
+  --nx-line-hi: #9ca4af;
 }
 
 html[data-shell="adaptive"][data-high-contrast="true"] [data-shell-host="adaptive"] {
