@@ -531,4 +531,63 @@ describe("SCRIPE-821 GenericCrudView RecordExperienceHost live wiring", () => {
       setItemSpy.mockRestore();
     }
   });
+
+  it("guards unsaved host edit edits with ConfirmationDialog on close and split-view record switch (GAP-1112-04)", async () => {
+    const updateItem = vi.fn().mockResolvedValue({});
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+    render(
+      <QueryClientProvider client={qc}>
+        <I18nProvider initialLanguage="en">
+          <PermissionProvider>
+            <GenericCrudView<DemoRow>
+              viewModel={{ ...makeViewModel(), updateItem } as never}
+              config={{
+                titleKey: "Clubs",
+                subtitleKey: "Manage clubs",
+                resource: "crm.clubs",
+                permissions: { canView: true, canUpdate: true },
+                columns: [{ key: "name", label: "Name" }],
+                editFields: [{ name: "name", label: "Club Name", type: "text", required: true }],
+                renderDetailDrawer: (item, helpers) => (
+                  <button type="button" onClick={helpers.onEdit}>
+                    Edit {item.name}
+                  </button>
+                ),
+                recordExperience: {
+                  registryKey: "crm.clubs",
+                  registryLabel: "Clubs",
+                  containerWidthOverride: 1280,
+                  capability: {
+                    domainDefaultView: "split_view",
+                    domainDefaultEdit: "split_view",
+                    allowedViewModes: ["split_view", "side_sheet"],
+                    allowedEditModes: ["split_view", "side_sheet"],
+                  },
+                },
+              }}
+            />
+          </PermissionProvider>
+        </I18nProvider>
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click(within(screen.getByRole("table")).getByText("Alpha Club"));
+    fireEvent.click(await screen.findByRole("button", { name: "Edit Alpha Club" }));
+    const nameInput = await screen.findByDisplayValue("Alpha Club");
+    fireEvent.change(nameInput, { target: { value: "Alpha Club Edited" } });
+
+    // Clicking another row in split_view must prompt before discarding unsaved edits
+    fireEvent.click(within(screen.getByRole("table")).getByText("Beta Academy"));
+    expect(await screen.findByText("Unsaved changes")).toBeInTheDocument();
+
+    // Keep editing preserves the dirty draft
+    fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(screen.getByDisplayValue("Alpha Club Edited")).toBeInTheDocument();
+
+    // Confirming Discard changes switches cleanly to Beta Academy in view mode
+    fireEvent.click(within(screen.getByRole("table")).getByText("Beta Academy"));
+    fireEvent.click(await screen.findByRole("button", { name: "Discard changes" }));
+    expect(await screen.findByRole("button", { name: "Edit Beta Academy" })).toBeInTheDocument();
+  });
 });

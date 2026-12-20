@@ -117,6 +117,7 @@ export function ReceivablesView() {
     subtitleKey: "money.receivables.description",
     itemTypeKey: "money.receivables.itemType",
     resource: "venue.money.receivables",
+    recordExperience: { registryKey: "venue.receivables" },
     hidePageHeader: true,
     hideAddButton: true,
     hideActionButtons: true,
