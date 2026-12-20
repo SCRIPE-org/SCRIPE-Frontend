@@ -70,4 +70,20 @@ describe("Button", () => {
     expect(btn).toBeDisabled();
     expect(btn).toHaveAttribute("aria-busy", "true");
   });
+
+  it("keeps min-h-* growth on ordinary text buttons while releasing min-h for explicit h-* overrides", () => {
+    const { rerender } = render(<Button size="sm">Apply</Button>);
+    const normalBtn = screen.getByRole("button", { name: "Apply" });
+    expect(normalBtn.className).toContain("min-h-9");
+
+    rerender(
+      <Button size="sm" className="h-7 w-7 p-0">
+        X
+      </Button>,
+    );
+    const compactBtn = screen.getByRole("button", { name: "X" });
+    expect(compactBtn.className).toContain("h-7");
+    expect(compactBtn.className).toContain("min-h-0");
+    expect(compactBtn.className).not.toContain("min-h-9");
+  });
 });

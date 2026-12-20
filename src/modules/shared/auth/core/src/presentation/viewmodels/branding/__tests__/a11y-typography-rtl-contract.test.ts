@@ -2,10 +2,15 @@ import { describe, expect, it } from "vitest";
 import { buildA11yTypographyCss } from "../buildA11yTypographyCss";
 
 describe("buildA11yTypographyCss Arabic RTL, validity, and 200% zoom contract", () => {
-  it("emits valid CSS for minFontSize instead of invalid max(inherit, ...)", () => {
+  it("sets minFontSize floor on .login-page and small/control selectors without overriding explicit text-2xl headings", () => {
     const css = buildA11yTypographyCss({ "a11y.minFontSize": "18" }, "#4c6200").join("\n");
     expect(css).not.toContain("max(inherit,");
-    expect(css).toContain("max(1em, 18px)");
+    expect(css).not.toContain("max(1em,");
+    expect(css).toContain(".login-page { font-size: max(18px, 1rem) !important; }");
+    expect(css).toContain(
+      '.login-page :is(input, button, label, .text-xs, .text-sm, .text-base), .login-page :is(p, span, a):not([class*="text-"]) { font-size: max(18px, 1rem) !important; }',
+    );
+    expect(css).not.toContain(".text-2xl");
   });
 
   it("uses reflow-safe zoom scaling instead of transform: scale on contentScaling", () => {

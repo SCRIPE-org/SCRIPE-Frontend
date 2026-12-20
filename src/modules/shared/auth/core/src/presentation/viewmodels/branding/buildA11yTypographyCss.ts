@@ -20,12 +20,12 @@ export function buildA11yTypographyCss(
 .dark .login-page { --login-text: #ffffff !important; --login-text-muted: #e5e5e5 !important; --login-border: #ffffff !important; }`);
   }
 
-  // 4. Min Font Size
+  // 4. Min Font Size (apply floor on .login-page root and controls/small utilities without overriding explicit text-lg+ sizes)
   const minFontSize = parseClampedNumber(tokens["a11y.minFontSize"], 14, 10, 48, true);
   if (minFontSize > 12) {
     css.push(`/* ═══ Accessibility: Min Font Size (${minFontSize}px) ═══ */
 .login-page { font-size: max(${minFontSize}px, 1rem) !important; }
-.login-page input, .login-page button, .login-page label, .login-page p, .login-page span, .login-page a { font-size: max(1em, ${minFontSize}px) !important; }
+.login-page :is(input, button, label, .text-xs, .text-sm, .text-base), .login-page :is(p, span, a):not([class*="text-"]) { font-size: max(${minFontSize}px, 1rem) !important; }
 .login-page .login-subtitle, .login-page .login-footer { font-size: max(${minFontSize - 2}px, 0.75rem) !important; }`);
   }
 

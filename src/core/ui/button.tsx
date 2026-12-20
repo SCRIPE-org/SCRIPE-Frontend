@@ -191,13 +191,21 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       return cn(radiusClasses, animationClasses);
     };
 
+    const hasExplicitHeight =
+      typeof className === "string" && /(?:^|\s)!?h-(?:\d+|px|\[)/.test(className);
+
     // For asChild mode, never inject sibling nodes (like LoadingSpinner) into
     // Radix Slot — Slot enforces React.Children.only. When children isn't a
     // single valid element, fall back safely to native <button>.
     if (canUseSlot) {
       return (
         <Comp
-          className={cn(buttonVariants({ variant, size }), getButtonClasses(), className)}
+          className={cn(
+            buttonVariants({ variant, size }),
+            hasExplicitHeight && "min-h-0",
+            getButtonClasses(),
+            className,
+          )}
           ref={ref}
           disabled={isNativeButtonChild ? isInert : undefined}
           aria-disabled={isInert || undefined}
@@ -213,7 +221,12 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     return (
       <button
-        className={cn(buttonVariants({ variant, size }), getButtonClasses(), className)}
+        className={cn(
+          buttonVariants({ variant, size }),
+          hasExplicitHeight && "min-h-0",
+          getButtonClasses(),
+          className,
+        )}
         ref={ref}
         disabled={isInert}
         aria-busy={effectiveLoading || undefined}

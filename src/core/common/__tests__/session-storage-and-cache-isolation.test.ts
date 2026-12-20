@@ -2,6 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  purgeDynamicBrowserCaches,
+  sweepScopedPreferenceStorage,
+} from "@core/common/session-cleanup-registry";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useAppStore } from "@core/store/useAppStore";
 import { useSudoStore } from "@core/store/useSudoStore";
@@ -116,6 +120,23 @@ describe("Service Worker static-only cache isolation (SW-01)", () => {
     });
     await activatePromise;
     expect(cacheBuckets.has("scripe-v2-relay-dynamic")).toBe(false);
+
+    // Mixed-version tab logout resilience: wiping STATIC_CACHE then receiving SCRIPE_PURGE_CACHES restores /offline.html
+    cacheBuckets.delete("scripe-v4-static-only-static");
+    cacheBuckets.set(
+      "scripe-v3-static-only-static",
+      new Map([["/offline.html", new Response("v3")]]),
+    );
+    let messagePromise: Promise<unknown> = Promise.resolve();
+    listeners.get("message")!({
+      data: { type: "SCRIPE_PURGE_CACHES" },
+      waitUntil: (p: Promise<unknown>) => {
+        messagePromise = p;
+      },
+    });
+    await messagePromise;
+    expect(cacheBuckets.has("scripe-v3-static-only-static")).toBe(false);
+    expect(cacheBuckets.get("scripe-v4-static-only-static")?.has("/offline.html")).toBe(true);
 
     const forbiddenRequests = [
       new Request("https://api.scripe.org/api/v1/crm/leads"),
@@ -314,5 +335,42 @@ describe("Logout, cross-tab broadcast, cookie & module storage isolation (SS-01,
     );
     expect(TemplateStorageService.load("tenant-ahly")).toHaveLength(1);
     expect(TemplateStorageService.load("tenant-city")).toHaveLength(0);
+  });
+
+  it("resets data-reduced-motion and data-density on logout cleanup and keeps versioned static-only SW caches", async () => {
+    document.documentElement.setAttribute("data-reduced-motion", "true");
+    document.documentElement.setAttribute("data-density", "compact");
+    window.localStorage.setItem(STORAGE_KEYS.PREF_REDUCED_MOTION, "true");
+
+    sweepScopedPreferenceStorage();
+
+    expect(window.localStorage.getItem(STORAGE_KEYS.PREF_REDUCED_MOTION)).toBeNull();
+    expect(document.documentElement.hasAttribute("data-reduced-motion")).toBe(false);
+    expect(document.documentElement.getAttribute("data-density")).toBe("comfortable");
+
+    const deleted: string[] = [];
+    const originalCaches = window.caches;
+    Object.defineProperty(window, "caches", {
+      configurable: true,
+      value: {
+        keys: vi.fn(async () => [
+          "scripe-v2-relay-dynamic",
+          "scripe-v3-static-only-static",
+          "scripe-v4-static-only-static",
+        ]),
+        delete: vi.fn(async (key: string) => {
+          deleted.push(key);
+          return true;
+        }),
+      },
+    });
+    try {
+      purgeDynamicBrowserCaches();
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(deleted).toEqual(["scripe-v2-relay-dynamic"]);
+    } finally {
+      Object.defineProperty(window, "caches", { configurable: true, value: originalCaches });
+    }
   });
 });

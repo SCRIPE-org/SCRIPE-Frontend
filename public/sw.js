@@ -56,17 +56,24 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Message: Explicit cache purge hook on logout / tenant-switch
+// Message: Explicit cache purge hook on logout / tenant-switch (self-heals APP_SHELL if an older tab cleared STATIC_CACHE)
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SCRIPE_PURGE_CACHES") {
     event.waitUntil(
-      caches.keys().then((keys) =>
-        Promise.all(
-          keys
-            .filter((key) => key !== STATIC_CACHE)
-            .map((key) => caches.delete(key))
-        )
-      )
+      (async () => {
+        const keys = await caches.keys();
+        await Promise.all(
+          keys.filter((key) => key !== STATIC_CACHE).map((key) => caches.delete(key)),
+        );
+        const cache = await caches.open(STATIC_CACHE);
+        if (!(await cache.match("/offline.html"))) {
+          try {
+            await cache.addAll(APP_SHELL);
+          } catch {
+            // Never fail logout cleanup if the browser is currently offline
+          }
+        }
+      })(),
     );
   }
 });
