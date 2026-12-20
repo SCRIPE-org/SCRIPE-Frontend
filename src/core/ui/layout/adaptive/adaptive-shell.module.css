@@ -330,6 +330,30 @@
   flex: none;
 }
 
+.desktopInlineUtilities {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mobileUtilitiesTrigger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--nx-line-hi);
+  background-color: var(--nx-surface);
+  color: var(--nx-ink-2);
+  cursor: pointer;
+}
+
+.mobileUtilitiesTrigger:hover {
+  background-color: var(--nx-hover);
+  color: var(--nx-ink);
+}
+
 /* ── Single Adaptive Sidebar ────────────────────────────────────────────── */
 
 .sidebar {
@@ -1042,6 +1066,22 @@
   .drawerPanel .navItem,
   .drawerPanel .navParentBtn {
     min-height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .desktopInlineUtilities {
+    display: none;
+  }
+
+  .mobileUtilitiesTrigger {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 420px) {
+  .wordmark {
+    display: none;
   }
 }
 

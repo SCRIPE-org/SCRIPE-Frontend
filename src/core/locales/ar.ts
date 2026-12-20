@@ -2474,7 +2474,7 @@ export const ar = {
       openSection: "فتح {section}",
       toggleSubmenu: "تبديل قائمة {name} الفرعية",
       shellTools: "أدوات الواجهة",
-      switchToLegacyNexus: "التبديل إلى واجهة Nexus الكلاسيكية",
+      moreActions: "المزيد من أدوات الواجهة",
       switchWorkspace: "تبديل مساحة العمل",
       searchWorkspaces: "البحث في مساحات العمل...",
       noMatchingWorkspaces: "لا توجد مساحات عمل مطابقة",

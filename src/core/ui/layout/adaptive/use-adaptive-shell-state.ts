@@ -76,12 +76,14 @@ export interface UseAdaptiveShellStateOptions {
   activeRoute: AdaptiveActiveRouteState;
   pathname?: string;
   initialMode?: AdaptiveDesktopMode;
+  collapsibleSidebar?: boolean;
 }
 
 export function useAdaptiveShellState({
   activeRoute,
   pathname = "",
   initialMode,
+  collapsibleSidebar = true,
 }: UseAdaptiveShellStateOptions) {
   const [viewportBand, setViewportBand] = useState<AdaptiveViewportBand>(() => {
     if (typeof window === "undefined") return "desktop";
@@ -238,6 +240,10 @@ export function useAdaptiveShellState({
       return;
     }
 
+    if (!collapsibleSidebar) {
+      return;
+    }
+
     setDesktopMode((prev) => {
       if (prev === "focus") {
         const restored = "expanded";
@@ -250,7 +256,7 @@ export function useAdaptiveShellState({
       writeStoredDesktopMode(next);
       return next;
     });
-  }, [viewportBand, desktopMode]);
+  }, [viewportBand, desktopMode, collapsibleSidebar]);
 
   // Global Alt+B keyboard shortcut (R-4: works across desktop, tablet, and mobile;
   // skipped when already handled or when typing inside editable controls).
@@ -270,7 +276,13 @@ export function useAdaptiveShellState({
 
   // Effective rendered sidebar mode for the inline desktop/tablet track
   const effectiveInlineMode: AdaptiveDesktopMode =
-    desktopMode === "focus" ? "focus" : viewportBand === "tablet" ? "rail" : desktopMode;
+    desktopMode === "focus"
+      ? "focus"
+      : viewportBand === "tablet"
+        ? "rail"
+        : collapsibleSidebar
+          ? desktopMode
+          : "expanded";
 
   return {
     viewportBand,

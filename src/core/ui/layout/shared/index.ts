@@ -32,6 +32,11 @@ export {
   type AuthenticatedShellFrameProps,
 } from "./authenticated-shell-frame";
 export { TopbarContextPill, type TopbarContextPillProps } from "./topbar-context-pill";
+export {
+  KNOWN_ENTITY_SINGULAR_SEGMENTS,
+  formatBreadcrumbEntityDetailsLabel,
+  isBreadcrumbIdSegment,
+} from "./breadcrumb-entity-label";
 export { DynamicIcon, type DynamicIconProps } from "./dynamic-icon";
 export {
   WorkspaceTransitionContext,

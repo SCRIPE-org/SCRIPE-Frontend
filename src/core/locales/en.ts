@@ -2490,7 +2490,7 @@ export const en = {
       openSection: "Open {section}",
       toggleSubmenu: "Toggle {name} submenu",
       shellTools: "Shell tools",
-      switchToLegacyNexus: "Switch to Legacy Nexus",
+      moreActions: "More shell utilities",
       switchWorkspace: "Switch workspace",
       searchWorkspaces: "Search workspaces...",
       noMatchingWorkspaces: "No matching workspaces",

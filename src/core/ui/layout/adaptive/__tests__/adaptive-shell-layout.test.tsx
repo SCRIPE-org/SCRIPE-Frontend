@@ -23,7 +23,12 @@ const mockSwitchWorkspace = vi.fn();
 const mockGoBackWorkspace = vi.fn();
 const mockSetActiveWorkspace = vi.fn();
 const mockSetActiveRootItemId = vi.fn();
+const mockTogglePin = vi.fn().mockResolvedValue(undefined);
 const mockRouterPush = vi.fn();
+let mockShowBreadcrumbs = true;
+let mockShowNotifications = true;
+let mockCollapsibleSidebar = true;
+let mockShowFooter = true;
 
 vi.mock("@core/routing/navigation", () => ({
   usePathname: () => mockPathname,
@@ -64,9 +69,19 @@ vi.mock("@core/providers/workspace-provider", () => ({
     goBack: vi.fn(),
     switchToModuleWorkspace: vi.fn(),
     switchToModuleWorkspaceByKey: vi.fn(),
-    togglePin: vi.fn(),
+    togglePin: mockTogglePin,
     adminWorkspaces: mockWorkspaces,
     moduleWorkspaces: [],
+  }),
+}));
+
+vi.mock("@core/providers/settings-provider", () => ({
+  useSettings: () => ({
+    showBreadcrumbs: mockShowBreadcrumbs,
+    showNotifications: mockShowNotifications,
+    collapsibleSidebar: mockCollapsibleSidebar,
+    showFooter: mockShowFooter,
+    showUserAvatar: true,
   }),
 }));
 
@@ -351,6 +366,10 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     mockWorkspaces = makeWorkspaces(7);
     mockActiveWorkspace = mockWorkspaces[0] ?? null;
     mockRootMenuItems = makeRichMenuTree();
+    mockShowBreadcrumbs = true;
+    mockShowNotifications = true;
+    mockCollapsibleSidebar = true;
+    mockShowFooter = true;
     setViewportWidth(1440);
   });
 
@@ -892,5 +911,65 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     expect(dirFlyout).toHaveTextContent("Organization / Teams");
 
     window.removeEventListener("routing-progress-start", startSpy);
+  });
+
+  it("enforces settings parity (showBreadcrumbs, collapsibleSidebar, showFooter), Back to Admin, workspace pinning, and omits Switch to Legacy Nexus (SCRIPE-836)", async () => {
+    mockShowBreadcrumbs = false;
+    mockCollapsibleSidebar = false;
+    mockShowFooter = true;
+    // Mount inside a non-primary module workspace so Back to Admin renders
+    mockActiveWorkspace = mockWorkspaces[1] ?? null;
+
+    const { rerender } = render(
+      <AdaptiveShellLayout>
+        <div>CRM Page</div>
+      </AdaptiveShellLayout>,
+    );
+
+    // 1. Breadcrumbs respect showBreadcrumbs: false; desktop collapse disabled when collapsibleSidebar: false
+    expect(screen.queryByTestId("adaptive-breadcrumbs")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("adaptive-sidebar-toggle")).not.toBeInTheDocument();
+    fireEvent.keyDown(document, { altKey: true, code: "KeyB", key: "b" });
+    expect(screen.getByTestId("adaptive-shell-layout")).toHaveAttribute(
+      "data-nav-mode",
+      "expanded",
+    );
+
+    // 2. Footer & version badge follow NexusFooter parity when showFooter is true
+    const footer = screen.getByTestId("adaptive-footer");
+    expect(footer).toHaveTextContent("app.version");
+    expect(screen.getByTestId("adaptive-mobile-utilities-trigger")).toBeInTheDocument();
+
+    // 3. Footer tools omits Switch to Legacy Nexus and exposes Back to Admin
+    const footerTools = screen.getByTestId("adaptive-footer-tools");
+    footerTools.focus();
+    fireEvent.keyDown(footerTools, { key: "Enter" });
+    expect(screen.queryByText("chrome.adaptiveShell.switchToLegacyNexus")).not.toBeInTheDocument();
+    const footerBackBtn = await screen.findByTestId("adaptive-footer-back-to-admin");
+    fireEvent.click(footerBackBtn);
+    expect(mockGoBackWorkspace).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(screen.queryByTestId("adaptive-footer-back-to-admin")).not.toBeInTheDocument();
+    });
+
+    // 4. Workspace Switcher supports pin toggle & Back to Admin action
+    fireEvent.click(screen.getByTestId("adaptive-workspace-switcher"));
+    const pinBtn = await screen.findByTestId("adaptive-workspace-pin-finance");
+    const switcherBackBtn = await screen.findByTestId("adaptive-back-to-admin");
+    fireEvent.click(pinBtn);
+    expect(mockTogglePin).toHaveBeenCalledWith("finance");
+    fireEvent.click(switcherBackBtn);
+    expect(mockGoBackWorkspace).toHaveBeenCalledTimes(2);
+
+    // 5. Turning showFooter off & showBreadcrumbs on updates shell immediately
+    mockShowFooter = false;
+    mockShowBreadcrumbs = true;
+    rerender(
+      <AdaptiveShellLayout>
+        <div>CRM Page</div>
+      </AdaptiveShellLayout>,
+    );
+    expect(screen.queryByTestId("adaptive-footer")).not.toBeInTheDocument();
+    expect(screen.getByTestId("adaptive-breadcrumbs")).toBeInTheDocument();
   });
 });

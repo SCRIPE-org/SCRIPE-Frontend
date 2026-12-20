@@ -23,16 +23,19 @@ import Link from "@core/routing/link";
 import { usePathname } from "@core/routing/navigation";
 import {
   ArrowLeft,
+  Check,
   ChevronDown,
   ChevronRight,
   Compass,
   Eye,
   EyeOff,
-  History,
+  Home,
   Layers,
+  Lock,
   MoreHorizontal,
   PanelLeftClose,
   PanelLeftOpen,
+  RotateCcw,
   SlidersHorizontal,
 } from "lucide-react";
 import {
@@ -43,18 +46,19 @@ import {
   DropdownMenuTrigger,
 } from "@core/ui/dropdown-menu";
 import { DynamicIcon } from "@core/ui/layout/shared/dynamic-icon";
-import { writeClientShellPreference } from "@core/ui/layout/shared/shell-switch-config";
 import { useI18n } from "@core/providers/i18n-provider";
 import { startRoutingProgress } from "@core/ui/routing-progress-bar";
 import { cn } from "@core/common/utils";
 import {
   findAdaptiveNodeById,
   isInTabRouteNavigation,
+  normalizeAdaptivePath,
   type AdaptiveActiveRouteState,
   type AdaptiveNavNode,
 } from "./adaptive-nav-model";
 import { AdaptiveRailFlyout } from "./AdaptiveRailFlyout";
 import { resolveWorkspaceIdentityTokens } from "@core/ui/tokens/workspace-identity";
+import type { RailStartPageActionState } from "@core/navigation/presentation/hooks/useRailStartPageToggle";
 import type { AdaptiveDesktopMode } from "./use-adaptive-shell-state";
 import styles from "./adaptive-shell.module.css";
 
@@ -93,6 +97,18 @@ export interface AdaptiveSidebarProps {
   onToggleFocusMode: () => void;
   /** Called after navigating to a route (used by drawer to auto-close). */
   onNavigate?: () => void;
+  /** Whether the inline desktop collapse toggle should be available (`settings.collapsibleSidebar`). */
+  canCollapseSidebar?: boolean;
+  /** Personal custom start-page href for the active workspace (shows subtle Home badge). */
+  customStartPageHref?: string | null;
+  /** Accessible title for the custom start-page indicator badge. */
+  startPageIndicatorLabel?: string;
+  /** Contextual in-sidebar action state from `useRailStartPageToggle`. */
+  startPageAction?: RailStartPageActionState;
+  /** True when inside a non-primary module workspace with an accessible Admin workspace. */
+  canGoBackToAdmin?: boolean;
+  /** Navigates back to the user's primary Admin workspace. */
+  onGoBackToAdmin?: () => void;
   /** Optional toggle button ref for focus restoration. */
   toggleButtonRef?: React.Ref<HTMLButtonElement>;
   /** Optional workspace switcher slot rendered inside mobile/tablet drawers. */
@@ -131,6 +147,12 @@ export function AdaptiveSidebar({
   onToggleNavigation,
   onToggleFocusMode,
   onNavigate,
+  canCollapseSidebar = true,
+  customStartPageHref,
+  startPageIndicatorLabel,
+  startPageAction,
+  canGoBackToAdmin = false,
+  onGoBackToAdmin,
   toggleButtonRef,
   drawerWorkspaceHeader,
 }: AdaptiveSidebarProps) {
@@ -144,8 +166,14 @@ export function AdaptiveSidebar({
 
   const isDrawer = mode === "drawer";
   const isRail = mode === "rail";
+  const showCollapseToggle = isDrawer || canCollapseSidebar;
   const drillDownNode = activeDrillDownId ? findAdaptiveNodeById(nodes, activeDrillDownId) : null;
   const railNodes = isRail ? flattenRailNodes(nodes) : [];
+  const normalizedStartHref = customStartPageHref
+    ? normalizeAdaptivePath(customStartPageHref)
+    : null;
+  const isCustomStartHref = (href: string | null | undefined): boolean =>
+    Boolean(normalizedStartHref && href && normalizeAdaptivePath(href) === normalizedStartHref);
 
   const handleLinkClick = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (isInTabRouteNavigation(event, href, pathname)) {
@@ -204,6 +232,7 @@ export function AdaptiveSidebar({
     // 2. Direct page leaf
     if (node.kind === "page" && node.href) {
       const pageHref = node.href;
+      const isCustomStart = isCustomStartHref(pageHref);
       return (
         <Link
           key={node.id}
@@ -215,6 +244,11 @@ export function AdaptiveSidebar({
         >
           <DynamicIcon name={node.icon} className="h-4 w-4 shrink-0" />
           <span className={styles.navItemLabel}>{node.label}</span>
+          {isCustomStart && (
+            <span title={startPageIndicatorLabel} aria-hidden="true" className="ms-auto">
+              <Home className="h-3.5 w-3.5 shrink-0 opacity-75" />
+            </span>
+          )}
         </Link>
       );
     }
@@ -223,6 +257,7 @@ export function AdaptiveSidebar({
     if (node.kind === "drill-down" && !drillDownNode) {
       if (node.href) {
         const drillHref = node.href;
+        const isCustomStart = isCustomStartHref(drillHref);
         return (
           <div key={node.id} data-nav-kind="drill-down" className={styles.linkedParentRow}>
             <Link
@@ -237,6 +272,11 @@ export function AdaptiveSidebar({
             >
               <DynamicIcon name={node.icon} className="h-4 w-4 shrink-0" />
               <span className={styles.navItemLabel}>{node.label}</span>
+              {isCustomStart && (
+                <span title={startPageIndicatorLabel} aria-hidden="true" className="ms-auto">
+                  <Home className="h-3.5 w-3.5 shrink-0 opacity-75" />
+                </span>
+              )}
             </Link>
             <button
               type="button"
@@ -281,6 +321,7 @@ export function AdaptiveSidebar({
     // 4. Independently linked parent + separate sibling disclosure button (NEVER button in <a>)
     if (node.kind === "linked-parent" && node.href) {
       const parentHref = node.href;
+      const isCustomStart = isCustomStartHref(parentHref);
       return (
         <div key={node.id} data-nav-kind="linked-parent">
           <div className={styles.linkedParentRow}>
@@ -296,6 +337,11 @@ export function AdaptiveSidebar({
             >
               <DynamicIcon name={node.icon} className="h-4 w-4 shrink-0" />
               <span className={styles.navItemLabel}>{node.label}</span>
+              {isCustomStart && (
+                <span title={startPageIndicatorLabel} aria-hidden="true" className="ms-auto">
+                  <Home className="h-3.5 w-3.5 shrink-0 opacity-75" />
+                </span>
+              )}
             </Link>
             <button
               type="button"
@@ -363,7 +409,7 @@ export function AdaptiveSidebar({
     >
       {/* Top workspace summary & collapse/close trigger */}
       <div className={styles.sidebarTopRow}>
-        {isRail && (
+        {isRail && showCollapseToggle && (
           <button
             ref={toggleButtonRef}
             type="button"
@@ -400,17 +446,19 @@ export function AdaptiveSidebar({
               <strong className={styles.workspaceTitle}>{workspaceTitle}</strong>
               <span className={styles.workspaceSubtitle}>{workspaceSubtitle}</span>
             </div>
-            <button
-              ref={toggleButtonRef}
-              type="button"
-              aria-label={toggleLabel}
-              title={toggleLabel}
-              data-testid="adaptive-sidebar-toggle"
-              onClick={onToggleNavigation}
-              className={styles.collapseToggle}
-            >
-              <PanelLeftClose className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-            </button>
+            {showCollapseToggle && (
+              <button
+                ref={toggleButtonRef}
+                type="button"
+                aria-label={toggleLabel}
+                title={toggleLabel}
+                data-testid="adaptive-sidebar-toggle"
+                onClick={onToggleNavigation}
+                className={styles.collapseToggle}
+              >
+                <PanelLeftClose className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+              </button>
+            )}
           </>
         )}
       </div>
@@ -434,6 +482,8 @@ export function AdaptiveSidebar({
                 node={node}
                 activeNodeId={activeRoute.activeNodeId}
                 ancestorIds={activeRoute.ancestorIds}
+                customStartPageHref={customStartPageHref}
+                startPageIndicatorLabel={startPageIndicatorLabel}
                 onEnterDrillDown={onEnterDrillDown}
                 onNavigate={onNavigate}
               />
@@ -553,6 +603,88 @@ export function AdaptiveSidebar({
                 <span>{t("chrome.hub")}</span>
               </Link>
             </DropdownMenuItem>
+            {canGoBackToAdmin && onGoBackToAdmin && (
+              <DropdownMenuItem
+                data-testid="adaptive-footer-back-to-admin"
+                onSelect={() => {
+                  onNavigate?.();
+                  onGoBackToAdmin();
+                }}
+              >
+                <ArrowLeft className="me-2 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                <span>{t("chrome.backToAdmin")}</span>
+              </DropdownMenuItem>
+            )}
+            {startPageAction && startPageAction.kind !== "hidden" && (
+              <>
+                <DropdownMenuSeparator />
+                {startPageAction.kind === "settable" && (
+                  <DropdownMenuItem
+                    disabled={startPageAction.isPending}
+                    data-testid="adaptive-set-start-page"
+                    onSelect={() => {
+                      void startPageAction.onSetAsStartPage();
+                    }}
+                  >
+                    <Home className="me-2 h-4 w-4" aria-hidden="true" />
+                    <span>
+                      {t("chrome.setAsStartPage", { workspace: startPageAction.workspaceName })}
+                    </span>
+                  </DropdownMenuItem>
+                )}
+                {startPageAction.kind === "current_custom" && (
+                  <>
+                    <div
+                      data-testid="adaptive-start-page-status"
+                      className="flex items-center gap-2 px-2 py-1.5 text-xs font-medium text-nx-ink-2"
+                    >
+                      <Check className="h-3.5 w-3.5 shrink-0 text-nx-accent" aria-hidden="true" />
+                      <span>{t("chrome.currentStartPage")}</span>
+                    </div>
+                    <DropdownMenuItem
+                      disabled={startPageAction.isPending}
+                      data-testid="adaptive-reset-start-page"
+                      onSelect={() => {
+                        void startPageAction.onResetStartPage();
+                      }}
+                    >
+                      <RotateCcw className="me-2 h-4 w-4" aria-hidden="true" />
+                      <span>{t("chrome.resetStartPage")}</span>
+                    </DropdownMenuItem>
+                  </>
+                )}
+                {startPageAction.kind === "current_default" && (
+                  <div
+                    data-testid="adaptive-start-page-status"
+                    className="flex items-center gap-2 px-2 py-1.5 text-xs font-medium text-nx-ink-2"
+                  >
+                    <Check className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
+                    <span>{t("chrome.currentStartPage")}</span>
+                  </div>
+                )}
+                {startPageAction.kind === "locked" && (
+                  <div
+                    data-testid="adaptive-start-page-locked"
+                    className="flex items-start gap-2 px-2 py-1.5 text-xs"
+                  >
+                    <Lock
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-nx-ink-3"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="font-medium text-nx-ink">{t("chrome.startPageLocked")}</div>
+                      <div className="text-[11px] text-nx-ink-3">
+                        {startPageAction.enforcingRoleName
+                          ? t("chrome.startPageEnforcedTooltip", {
+                              role: startPageAction.enforcingRoleName,
+                            })
+                          : t("chrome.startPageEnforcedGenericTooltip")}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
             <DropdownMenuItem asChild>
               <Link
                 href="/account/preferences"
@@ -561,15 +693,6 @@ export function AdaptiveSidebar({
                 <SlidersHorizontal className="me-2 h-4 w-4" aria-hidden="true" />
                 <span>{t("chrome.manageStartPages")}</span>
               </Link>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onSelect={() => {
-                writeClientShellPreference("legacy-nexus");
-              }}
-            >
-              <History className="me-2 h-4 w-4" aria-hidden="true" />
-              <span>{t("chrome.adaptiveShell.switchToLegacyNexus")}</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

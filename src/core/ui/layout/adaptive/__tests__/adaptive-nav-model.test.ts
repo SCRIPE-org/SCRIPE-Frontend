@@ -5,8 +5,11 @@ import {
   findFirstNavigableHref,
   resolveAdaptiveActiveRoute,
   resolveAdaptiveBreadcrumbs,
+  resolveAdaptivePrimaryAdminKey,
+  resolveAdaptiveWorkspaceHomeHref,
   type AdaptiveMenuSourceNode,
 } from "../adaptive-nav-model";
+import { formatBreadcrumbEntityDetailsLabel } from "@core/ui/layout/shared/breadcrumb-entity-label";
 
 const SAMPLE_ADMIN_TREE: AdaptiveMenuSourceNode[] = [
   {
@@ -410,5 +413,75 @@ describe("adaptive-nav-model — SCRIPE-823 Navigation Tree & Ancestor Resolutio
     expect(homeCrumbs).toEqual([
       { id: "workspace-root", label: "CRM", href: "/crm", isCurrent: true },
     ]);
+  });
+
+  it("resolves entity-singular detail breadcrumbs, workspace start routes, and primary admin key parity", () => {
+    const tree = buildAdaptiveNavTree(SAMPLE_ADMIN_TREE, { language: "ar" });
+    const guidRoute = resolveAdaptiveActiveRoute(
+      tree,
+      "/admin/users/550e8400-e29b-41d4-a716-446655440000",
+    );
+    const mockT = (k: string, params?: Record<string, string | number>) => {
+      if (k === "navigation.entitySingulars.users") return "المستخدم";
+      if (k === "navigation.entityDetailsTitle" && params) {
+        return `تفاصيل ${params.entity}`;
+      }
+      return k;
+    };
+
+    const crumbs = resolveAdaptiveBreadcrumbs({
+      workspaceLabel: "الإدارة",
+      workspaceHref: "/overview",
+      activeRoute: guidRoute,
+      pathname: "/admin/users/550e8400-e29b-41d4-a716-446655440000",
+      fallbackDetailsLabel: "التفاصيل",
+      resolveDetailsLabel: (parentSeg) => formatBreadcrumbEntityDetailsLabel(parentSeg, mockT),
+    });
+    expect(crumbs[crumbs.length - 1]?.label).toBe("تفاصيل المستخدم");
+
+    expect(
+      resolveAdaptiveWorkspaceHomeHref({
+        activeWorkspace: {
+          workspaceKey: "crm",
+          effectiveHomeRoute: "/crm/forbidden",
+          homeRoute: "/crm/leads",
+          platformHomeRoute: "/crm/platform",
+        },
+        navNodes: tree,
+        canAccessRoute: (href) => href !== "/crm/forbidden",
+      }),
+    ).toBe("/crm/leads");
+
+    expect(
+      resolveAdaptiveWorkspaceHomeHref({
+        activeWorkspace: {
+          workspaceKey: "crm",
+          effectiveHomeRoute: null,
+          homeRoute: "/crm/forbidden",
+          platformHomeRoute: "/crm/platform-home",
+        },
+        navNodes: tree,
+        isPlatformContext: true,
+        canAccessRoute: (href) => href !== "/crm/forbidden",
+      }),
+    ).toBe("/crm/platform-home");
+
+    expect(
+      resolveAdaptivePrimaryAdminKey([
+        { workspaceKey: "crm", isAdminWorkspace: false, isLocked: false, workspaceSortOrder: 1 },
+        {
+          workspaceKey: "admin-locked",
+          isAdminWorkspace: true,
+          isLocked: true,
+          workspaceSortOrder: 1,
+        },
+        {
+          workspaceKey: "admin-main",
+          isAdminWorkspace: true,
+          isLocked: false,
+          workspaceSortOrder: 2,
+        },
+      ]),
+    ).toBe("admin-main");
   });
 });

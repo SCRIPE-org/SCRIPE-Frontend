@@ -84,6 +84,7 @@ export function AdaptiveSearchPalette({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
       if (isCommandSearchShortcut(e)) {
         e.preventDefault();
         onOpenChange(!open);

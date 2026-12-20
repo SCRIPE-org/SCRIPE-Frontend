@@ -15,20 +15,26 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@core/routing/link";
 import { usePathname } from "@core/routing/navigation";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Home } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@core/ui/tooltip";
 import { DynamicIcon } from "@core/ui/layout/shared/dynamic-icon";
 import { useI18n } from "@core/providers/i18n-provider";
 import { startRoutingProgress } from "@core/ui/routing-progress-bar";
 import { cn } from "@core/common/utils";
-import { isInTabRouteNavigation, type AdaptiveNavNode } from "./adaptive-nav-model";
+import {
+  isInTabRouteNavigation,
+  normalizeAdaptivePath,
+  type AdaptiveNavNode,
+} from "./adaptive-nav-model";
 import styles from "./adaptive-shell.module.css";
 
 export interface AdaptiveRailFlyoutProps {
   node: AdaptiveNavNode;
   activeNodeId: string | null;
   ancestorIds: readonly string[];
+  customStartPageHref?: string | null;
+  startPageIndicatorLabel?: string;
   onEnterDrillDown?: (nodeId: string) => void;
   onNavigate?: () => void;
 }
@@ -37,6 +43,8 @@ export function AdaptiveRailFlyout({
   node,
   activeNodeId,
   ancestorIds,
+  customStartPageHref,
+  startPageIndicatorLabel,
   onEnterDrillDown,
   onNavigate,
 }: AdaptiveRailFlyoutProps) {
@@ -102,6 +110,10 @@ export function AdaptiveRailFlyout({
       items[items.length - 1]?.focus();
     }
   }, []);
+
+  const normalizedStartHref = customStartPageHref
+    ? normalizeAdaptivePath(customStartPageHref)
+    : null;
 
   // Direct leaf item -> icon Link + Tooltip
   if (node.kind === "page" && node.href) {
@@ -236,6 +248,11 @@ export function AdaptiveRailFlyout({
           {flyoutItems.map((entry) => {
             const isEntryActive =
               entry.id === activeNodeId || (entry.id === `${node.id}-overview` && isExactActive);
+            const isCustomStart = Boolean(
+              normalizedStartHref &&
+              entry.href &&
+              normalizeAdaptivePath(entry.href) === normalizedStartHref,
+            );
 
             if (entry.isDrillTarget) {
               return (
@@ -279,6 +296,11 @@ export function AdaptiveRailFlyout({
               >
                 <DynamicIcon name={entry.icon} className="h-4 w-4 shrink-0" />
                 <span className="min-w-0 flex-1 truncate">{entry.label}</span>
+                {isCustomStart && (
+                  <span title={startPageIndicatorLabel} aria-hidden="true" className="ms-auto">
+                    <Home className="h-3.5 w-3.5 shrink-0 opacity-75" />
+                  </span>
+                )}
               </Link>
             );
           })}

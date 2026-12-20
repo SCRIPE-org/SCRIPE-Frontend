@@ -11,6 +11,7 @@ export {
   AdaptiveWorkspaceSwitcher,
   type AdaptiveWorkspaceSwitcherProps,
 } from "./AdaptiveWorkspaceSwitcher";
+export { AdaptiveFooter } from "./AdaptiveFooter";
 export { AdaptiveSearchPalette, type AdaptiveSearchPaletteProps } from "./AdaptiveSearchPalette";
 export {
   buildAdaptiveNavTree,
@@ -21,6 +22,8 @@ export {
   normalizeAdaptivePath,
   resolveAdaptiveActiveRoute,
   resolveAdaptiveBreadcrumbs,
+  resolveAdaptivePrimaryAdminKey,
+  resolveAdaptiveWorkspaceHomeHref,
   type AdaptiveActiveRouteState,
   type AdaptiveBreadcrumbSegment,
   type AdaptiveMenuSourceNode,

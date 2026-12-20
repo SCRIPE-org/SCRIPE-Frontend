@@ -17,7 +17,7 @@ import React, { useCallback, useRef, useState } from "react";
 import Image from "@core/routing/image";
 import Link from "@core/routing/link";
 import { usePathname } from "@core/routing/navigation";
-import { Check, ChevronDown, Compass, Lock, Search } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Compass, Lock, Pin, PinOff, Search } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 import { Input } from "@core/ui/input";
 import { DynamicIcon } from "@core/ui/layout/shared/dynamic-icon";
@@ -38,6 +38,12 @@ export interface AdaptiveWorkspaceSwitcherProps {
   activeWorkspace: WorkspaceGroup | null;
   onSwitchWorkspace: (workspaceKey: string) => void;
   onSelectLockedWorkspace?: (workspace: WorkspaceGroup) => void;
+  /** Optional pin toggle handler matching NexusAppLauncher (`togglePin`). */
+  onTogglePin?: (workspaceKey: string) => Promise<void> | void;
+  /** True when inside a non-primary module workspace with an accessible Admin workspace. */
+  canGoBackToAdmin?: boolean;
+  /** Navigates back to the user's primary Admin workspace. */
+  onGoBackToAdmin?: () => void;
   /** When true, renders only the workspace selector button (for tablet/mobile drawer header). */
   compact?: boolean;
   onNavigate?: () => void;
@@ -48,6 +54,9 @@ export function AdaptiveWorkspaceSwitcher({
   activeWorkspace,
   onSwitchWorkspace,
   onSelectLockedWorkspace,
+  onTogglePin,
+  canGoBackToAdmin = false,
+  onGoBackToAdmin,
   compact = false,
   onNavigate,
 }: AdaptiveWorkspaceSwitcherProps) {
@@ -56,6 +65,7 @@ export function AdaptiveWorkspaceSwitcher({
   const { vectorLogoUrl, logoUrl: tenantLogoUrl, hasCustomLogo } = useTenantBranding();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [pinningKey, setPinningKey] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -71,14 +81,48 @@ export function AdaptiveWorkspaceSwitcher({
   const showSearch = workspaces.length >= SEARCH_THRESHOLD;
   const trimmedQuery = query.trim().toLowerCase();
 
+  const sortedWorkspaces = [...workspaces].sort((a, b) => {
+    if (a.isPinned && b.isPinned) {
+      const aOrder = a.pinSortOrder ?? Infinity;
+      const bOrder = b.pinSortOrder ?? Infinity;
+      return aOrder !== bOrder
+        ? aOrder - bOrder
+        : (a.workspaceSortOrder ?? 0) - (b.workspaceSortOrder ?? 0);
+    }
+    if (a.isPinned) return -1;
+    if (b.isPinned) return 1;
+    return (a.workspaceSortOrder ?? 0) - (b.workspaceSortOrder ?? 0);
+  });
+
   const filteredWorkspaces = trimmedQuery
-    ? workspaces.filter((ws) => {
+    ? sortedWorkspaces.filter((ws) => {
         const en = (ws.workspaceNameEn || "").toLowerCase();
         const ar = (ws.workspaceNameAr || "").toLowerCase();
         const key = (ws.workspaceKey || "").toLowerCase();
         return en.includes(trimmedQuery) || ar.includes(trimmedQuery) || key.includes(trimmedQuery);
       })
-    : workspaces;
+    : sortedWorkspaces;
+
+  const handleToggleWorkspacePin = useCallback(
+    async (wsKey: string, event: React.MouseEvent<HTMLButtonElement>) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!onTogglePin || pinningKey) return;
+      setPinningKey(wsKey);
+      try {
+        await onTogglePin(wsKey);
+      } catch {
+        toast({
+          title: t("common.error"),
+          description: t("nav.pinToggleFailed"),
+          variant: "destructive",
+        });
+      } finally {
+        setPinningKey(null);
+      }
+    },
+    [onTogglePin, pinningKey, t],
+  );
 
   const handleSelectWorkspace = useCallback(
     (ws: WorkspaceGroup) => {
@@ -221,29 +265,69 @@ export function AdaptiveWorkspaceSwitcher({
               const isSelected = activeWorkspace?.workspaceKey === ws.workspaceKey;
               const wsLabel = ws.getLocalizedName(language);
               return (
-                <button
-                  key={ws.workspaceKey}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={isSelected}
-                  data-ws-option="true"
-                  onClick={() => handleSelectWorkspace(ws)}
-                  className={cn(styles.flyoutOption, isSelected && styles.flyoutOptionActive)}
-                >
-                  <DynamicIcon name={ws.workspaceIcon || "Layers"} className="h-4 w-4 shrink-0" />
-                  <span className="min-w-0 flex-1 truncate">{wsLabel}</span>
-                  {ws.isLocked ? (
-                    <Lock className="ms-auto h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  ) : isSelected ? (
-                    <Check className="ms-auto h-4 w-4 shrink-0" aria-hidden="true" />
-                  ) : null}
-                </button>
+                <div key={ws.workspaceKey} className="flex items-center gap-0.5">
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={isSelected}
+                    data-ws-option="true"
+                    onClick={() => handleSelectWorkspace(ws)}
+                    className={cn(
+                      styles.flyoutOption,
+                      "min-w-0 flex-1",
+                      isSelected && styles.flyoutOptionActive,
+                    )}
+                  >
+                    <DynamicIcon name={ws.workspaceIcon || "Layers"} className="h-4 w-4 shrink-0" />
+                    <span className="min-w-0 flex-1 truncate">{wsLabel}</span>
+                    {ws.isLocked ? (
+                      <Lock className="ms-auto h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    ) : isSelected ? (
+                      <Check className="ms-auto h-4 w-4 shrink-0" aria-hidden="true" />
+                    ) : null}
+                  </button>
+                  {onTogglePin && !ws.isLocked && (
+                    <button
+                      type="button"
+                      aria-disabled={pinningKey === ws.workspaceKey || undefined}
+                      onClick={(event) => void handleToggleWorkspacePin(ws.workspaceKey, event)}
+                      aria-label={ws.isPinned ? t("shell.launcher.unpin") : t("shell.launcher.pin")}
+                      data-testid={`adaptive-workspace-pin-${ws.workspaceKey}`}
+                      className={cn(
+                        styles.disclosureBtn,
+                        "h-8 w-8",
+                        ws.isPinned && "text-nx-accent",
+                      )}
+                    >
+                      {ws.isPinned ? (
+                        <PinOff className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <Pin className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                    </button>
+                  )}
+                </div>
               );
             })
           )}
         </div>
 
         <div className={styles.wsHubDivider}>
+          {canGoBackToAdmin && onGoBackToAdmin && (
+            <button
+              type="button"
+              data-testid="adaptive-back-to-admin"
+              onClick={() => {
+                setOpen(false);
+                onGoBackToAdmin();
+                onNavigate?.();
+              }}
+              className={styles.flyoutOption}
+            >
+              <ArrowLeft className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
+              <span>{t("chrome.backToAdmin")}</span>
+            </button>
+          )}
           <Link
             href="/hub"
             onClick={(event) => {

@@ -17,12 +17,13 @@
 
 import React, { useState } from "react";
 import dynamic from "@core/routing/dynamic";
-import { Building2, ChevronDown, Menu, PanelLeftOpen, Search } from "lucide-react";
+import { Building2, ChevronDown, Menu, MoreHorizontal, PanelLeftOpen, Search } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 import { Skeleton } from "@core/ui/skeleton";
 import { LanguageSwitcher } from "@core/ui/layout/common/language-switcher";
 import { NxThemeSwitcher } from "@core/ui/layout/common/theme-switcher";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useSettings } from "@core/providers/settings-provider";
 import { useAdminContext } from "@core/hooks/useAdminContext";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { BRAND } from "@core/config/branding";
@@ -60,6 +61,9 @@ export interface AdaptiveTopbarProps {
   activeWorkspace: WorkspaceGroup | null;
   onSwitchWorkspace: (workspaceKey: string) => void;
   onSelectLockedWorkspace?: (workspace: WorkspaceGroup) => void;
+  onTogglePin?: (workspaceKey: string) => Promise<void> | void;
+  canGoBackToAdmin?: boolean;
+  onGoBackToAdmin?: () => void;
   isFocusMode: boolean;
   onExitFocusMode: () => void;
   isDrawerOpen: boolean;
@@ -79,6 +83,9 @@ export function AdaptiveTopbar({
   activeWorkspace,
   onSwitchWorkspace,
   onSelectLockedWorkspace,
+  onTogglePin,
+  canGoBackToAdmin,
+  onGoBackToAdmin,
   isFocusMode,
   onExitFocusMode,
   isDrawerOpen,
@@ -92,9 +99,11 @@ export function AdaptiveTopbar({
   onContextSwitcherOpenChange,
   focusExitRef,
 }: AdaptiveTopbarProps) {
-  const { t } = useI18n();
+  const { direction, t } = useI18n();
+  const { showNotifications = true } = useSettings();
   const { activeTenantName, isPlatform } = useAdminContext();
   const [internalSwitcherOpen, setInternalSwitcherOpen] = useState(false);
+  const [mobileUtilitiesOpen, setMobileUtilitiesOpen] = useState(false);
 
   const switcherOpen = contextSwitcherOpen ?? internalSwitcherOpen;
   const setSwitcherOpen = onContextSwitcherOpenChange ?? setInternalSwitcherOpen;
@@ -131,6 +140,9 @@ export function AdaptiveTopbar({
           activeWorkspace={activeWorkspace}
           onSwitchWorkspace={onSwitchWorkspace}
           onSelectLockedWorkspace={onSelectLockedWorkspace}
+          onTogglePin={onTogglePin}
+          canGoBackToAdmin={canGoBackToAdmin}
+          onGoBackToAdmin={onGoBackToAdmin}
         />
       </div>
 
@@ -215,15 +227,48 @@ export function AdaptiveTopbar({
 
         {/* End Utilities Cluster */}
         <div className={styles.topActionsCluster}>
-          {extraActions}
-          {hasQueryClient && (
+          <div className={styles.desktopInlineUtilities}>
+            {extraActions}
+            <LanguageSwitcher buttonClassName="[@media(max-width:1180px)]:min-h-[44px] [@media(max-width:1180px)]:min-w-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-w-[44px]" />
+            <NxThemeSwitcher buttonClassName="[@media(max-width:1180px)]:min-h-[44px] [@media(max-width:1180px)]:min-w-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-w-[44px]" />
+          </div>
+
+          <Popover open={mobileUtilitiesOpen} onOpenChange={setMobileUtilitiesOpen}>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                aria-label={t("chrome.adaptiveShell.moreActions")}
+                aria-expanded={mobileUtilitiesOpen}
+                data-testid="adaptive-mobile-utilities-trigger"
+                className={styles.mobileUtilitiesTrigger}
+              >
+                <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent
+              align="end"
+              sideOffset={8}
+              dir={direction}
+              data-testid="adaptive-mobile-utilities-popover"
+              className="w-auto max-w-[calc(100vw-24px)] border-nx-line bg-nx-surface p-2 text-nx-ink"
+            >
+              <div className="flex flex-wrap items-center gap-1.5">
+                {extraActions}
+                <LanguageSwitcher
+                  buttonClassName="min-h-[44px] min-w-[44px] rounded-nx-control border border-nx-line bg-nx-raised px-2.5 text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-hover hover:text-nx-ink"
+                  contentClassName="z-popover"
+                />
+                <NxThemeSwitcher buttonClassName="min-h-[44px] min-w-[44px] rounded-nx-control border border-nx-line bg-nx-raised text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-hover hover:text-nx-ink" />
+              </div>
+            </PopoverContent>
+          </Popover>
+
+          {hasQueryClient && showNotifications && (
             <LazyNotificationBell
               iconClassName="h-4 w-4"
               className="h-9 w-9 shrink-0 rounded-nx-control border border-transparent text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-hover hover:text-nx-ink [@media(max-width:1180px)]:min-h-[44px] [@media(max-width:1180px)]:min-w-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-w-[44px]"
             />
           )}
-          <LanguageSwitcher buttonClassName="[@media(max-width:1180px)]:min-h-[44px] [@media(max-width:1180px)]:min-w-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-w-[44px]" />
-          <NxThemeSwitcher buttonClassName="[@media(max-width:1180px)]:min-h-[44px] [@media(max-width:1180px)]:min-w-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-w-[44px]" />
           {hasQueryClient && (
             <LazyUserProfileDropdown
               variant="compact"
