@@ -13,6 +13,22 @@
 @theme inline {
   --font-arabic: var(--font-cairo), system-ui, sans-serif;
 
+  /* Semantic typography scale (rem-based for root --font-size-base & 200% zoom scaling) */
+  --text-kpi: 1.5rem;
+  --text-kpi--line-height: 1.15;
+  --text-page-title: 1.375rem;
+  --text-page-title--line-height: 1.25;
+  --text-section: 1rem;
+  --text-section--line-height: 1.35;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.5;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.35;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.35;
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1.2;
+
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
@@ -330,7 +346,7 @@ html:root[data-high-contrast="true"] [data-sileo-toast] {
 
 [data-sileo-viewport] [data-sileo-title] {
   font-family: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: -0.015em;
   padding-inline-end: 0.25rem;
@@ -348,7 +364,7 @@ html:root[data-high-contrast="true"] [data-sileo-toast] {
 
 [data-sileo-viewport] [data-sileo-description] {
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   line-height: 1.45;
   text-align: start;
   overflow-wrap: anywhere;
@@ -368,7 +384,7 @@ html:root[data-high-contrast="true"] [data-sileo-toast] {
 
 [data-sileo-viewport] [data-sileo-button] {
   font-family: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   height: auto;
   min-height: 1.875rem;
@@ -4299,8 +4315,14 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
   /* evolved dark ladder — cures #050506 black crush while preserving obsidian depth */
   --nx-ground: var(--scripe-bg, #0b0d10);
   --nx-surface: var(--scripe-surface, #15181c);
-  --nx-raised: var(--scripe-surface-raised, #1f242b); /* stepped clearly above #15181c for nested cards/headers */
-  --nx-raised-2: var(--scripe-surface-raised-2, #272d36); /* subtle container/popover elevation tier */
+  --nx-raised: var(
+    --scripe-surface-raised,
+    #1f242b
+  ); /* stepped clearly above #15181c for nested cards/headers */
+  --nx-raised-2: var(
+    --scripe-surface-raised-2,
+    #272d36
+  ); /* subtle container/popover elevation tier */
 
   /* ink — dark text/muted/faint (>= 4.59:1 even on --nx-raised-2) */
   --nx-ink: var(--scripe-text, #f7f8f5);

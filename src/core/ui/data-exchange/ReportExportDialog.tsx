@@ -348,7 +348,7 @@ export function ReportExportDialog({
                         </span>
                         <Badge
                           variant={isActive ? "accent" : "secondary"}
-                          className="font-mono text-[10px]"
+                          className="font-mono text-[0.6875rem]"
                         >
                           {t(meta.badgeKey)}
                         </Badge>

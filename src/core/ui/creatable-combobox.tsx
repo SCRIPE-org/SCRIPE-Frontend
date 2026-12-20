@@ -221,7 +221,7 @@ export function CreatableCombobox({
                     <div className="flex flex-col truncate">
                       <span className="truncate">{option.label}</span>
                       {option.sublabel && (
-                        <span className="text-[10px] text-nx-ink-3">{option.sublabel}</span>
+                        <span className="text-xs text-nx-ink-3">{option.sublabel}</span>
                       )}
                     </div>
                     <Check

@@ -83,7 +83,7 @@ export function LifecycleTimeline({
             <div className="mt-2 grid grid-cols-1 gap-2 rounded border border-nx-line bg-nx-raised p-2.5 text-xs sm:grid-cols-2">
               {item.previousSummary && (
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase text-nx-ink-3">
+                  <span className="block text-xs font-semibold uppercase text-nx-ink-3">
                     {previousLabel}
                   </span>
                   <span className="text-nx-ink-2">{item.previousSummary}</span>
@@ -91,7 +91,7 @@ export function LifecycleTimeline({
               )}
               {item.newSummary && (
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase text-nx-ink-3">
+                  <span className="block text-xs font-semibold uppercase text-nx-ink-3">
                     {newLabel}
                   </span>
                   <span className="font-medium text-nx-ink">{item.newSummary}</span>

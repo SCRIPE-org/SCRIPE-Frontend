@@ -350,7 +350,7 @@ export function WeeklySchedulePicker({
           </div>
           {(generatedDescEn || initialDescriptionEn) && (
             <div dir="ltr" className="flex items-baseline gap-2">
-              <span className="font-mono text-[10px] text-nx-ink-3">EN:</span>
+              <span className="font-mono text-[0.6875rem] text-nx-ink-3">EN:</span>
               <span className={generatedDescEn ? "font-medium text-nx-ink" : "text-nx-ink-2"}>
                 {generatedDescEn || initialDescriptionEn}
               </span>
@@ -358,7 +358,7 @@ export function WeeklySchedulePicker({
           )}
           {(generatedDescAr || initialDescriptionAr) && (
             <div dir="rtl" className="flex items-baseline gap-2">
-              <span className="font-mono text-[10px] text-nx-ink-3">AR:</span>
+              <span className="font-mono text-[0.6875rem] text-nx-ink-3">AR:</span>
               <span className={generatedDescAr ? "font-medium text-nx-ink" : "text-nx-ink-2"}>
                 {generatedDescAr || initialDescriptionAr}
               </span>

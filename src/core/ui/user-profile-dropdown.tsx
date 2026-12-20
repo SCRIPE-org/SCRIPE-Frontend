@@ -267,7 +267,7 @@ export function UserProfileDropdown({
                 <bdi dir="ltr">{emailLine}</bdi>
               </p>
             )}
-            <span className="mt-1.5 inline-flex max-w-full truncate rounded-nx-sm border border-nx-line bg-nx-surface px-1.5 py-0.5 text-[10px] font-medium leading-4 text-nx-ink-2">
+            <span className="mt-1.5 inline-flex max-w-full truncate rounded-nx-sm border border-nx-line bg-nx-surface px-1.5 py-0.5 text-xs font-medium leading-4 text-nx-ink-2">
               {roleLabel}
             </span>
           </div>
