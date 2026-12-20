@@ -44,6 +44,7 @@ import {
   type AppRouteManifestEntry,
   type RouteAvailability,
 } from "@core/config/app-route-manifest";
+import type { AuthorizedRouteDescriptor } from "@core/navigation/domain/interfaces/INavigationRepository";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { LoadingRegion } from "@core/ui/loading-region";
 import { ShellBootstrapSkeleton } from "@core/ui/skeleton-composites";
