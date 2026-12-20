@@ -90,7 +90,7 @@ function makeWebhook(overrides: Record<string, unknown> = {}) {
     tenantName: "Test Tenant",
     url: "https://example.com/hook",
     description: null,
-    events: ["user.created"],
+    events: ["customer_account.created"],
     isActive: true,
     secret: "secret",
     hasPreviousSecret: false,
@@ -155,7 +155,7 @@ describe("useWebhookFormViewModel + custom fields", () => {
 
     act(() => {
       result.current.setUrl("https://example.com/hook");
-      result.current.setSelectedEvents(["user.created"]);
+      result.current.setSelectedEvents(["customer_account.created"]);
       result.current.updateCustomFieldValue("__cf__priority", "High");
     });
 
@@ -218,7 +218,7 @@ describe("useWebhookFormViewModel + custom fields", () => {
 
     act(() => {
       result.current.setUrl("https://example.com/hook");
-      result.current.setSelectedEvents(["user.created"]);
+      result.current.setSelectedEvents(["customer_account.created"]);
       result.current.updateCustomFieldValue("__cf__priority", "High");
     });
 
@@ -257,7 +257,7 @@ describe("useWebhookFormViewModel + custom fields", () => {
 
     act(() => {
       result.current.setUrl("https://example.com/hook");
-      result.current.setSelectedEvents(["user.created"]);
+      result.current.setSelectedEvents(["customer_account.created"]);
       // Lower-cased against the real configured "Medium" -- same
       // ordinal-mismatch case D5's own test file pins
       // (renderCustomFieldControl.test.tsx's "rejects a differently-cased
@@ -299,7 +299,7 @@ describe("useWebhookFormViewModel + custom fields", () => {
 
     act(() => {
       result.current.setUrl("https://example.com/hook");
-      result.current.setSelectedEvents(["user.created"]);
+      result.current.setSelectedEvents(["customer_account.created"]);
     });
 
     await act(async () => {
