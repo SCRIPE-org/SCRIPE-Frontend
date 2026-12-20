@@ -187,7 +187,7 @@ export function useWorkspaceTransition(options?: UseWorkspaceTransitionOptions) 
 
   const goBackWorkspace = useCallback(() => {
     const adminWs = workspaceGroups
-      .filter((ws) => ws.isAdminWorkspace)
+      .filter((ws) => ws.isAdminWorkspace && !ws.isLocked)
       .sort((a, b) => a.workspaceSortOrder - b.workspaceSortOrder)[0];
 
     if (!adminWs) return;

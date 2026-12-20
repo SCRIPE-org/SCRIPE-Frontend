@@ -231,7 +231,7 @@ export function AdaptiveSidebar({
   const isDrawer = mode === "drawer";
   const isRail = mode === "rail";
   const showSkeleton = isLoading && nodes.length === 0;
-  const showCollapseToggle = isDrawer || canCollapseSidebar;
+  const showCollapseToggle = isDrawer || isRail || canCollapseSidebar;
   const drillDownNode = activeDrillDownId ? findAdaptiveNodeById(nodes, activeDrillDownId) : null;
   const railNodes = isRail ? flattenRailNodes(nodes) : [];
   const normalizedStartHref = customStartPageHref

@@ -165,4 +165,27 @@ describe("SCRIPE-828 Responsive Touch-Floor, Banner Offset & Focus-Order Contrac
     expect(recCss).toContain(".conflictBanner button");
     expect(recCss).toContain(".deniedBox button");
   });
+
+  it("SH-04: keeps tablet rail drawer toggle, truncates ancestor breadcrumbs, and skips locked admin workspaces", () => {
+    const sidebarSource = readRepoFile("src/core/ui/layout/scripe-main-layout/AdaptiveSidebar.tsx");
+    expect(sidebarSource).toContain(
+      "const showCollapseToggle = isDrawer || isRail || canCollapseSidebar;",
+    );
+
+    const shellCss = readRepoFile(
+      "src/core/ui/layout/scripe-main-layout/scripe-main-layout.module.css",
+    );
+    expect(shellCss).toMatch(
+      /\.breadcrumbLink\s*\{[^}]*flex:\s*0 1 auto;[^}]*text-overflow:\s*ellipsis;/,
+    );
+    expect(shellCss).toMatch(/\.breadcrumbHomeLink\s*\{[^}]*flex:\s*none;/);
+
+    const layoutSource = readRepoFile("src/core/ui/layout/scripe-main-layout/ScripeMainLayout.tsx");
+    expect(layoutSource).toContain(
+      "className={cn(styles.breadcrumbLink, styles.breadcrumbHomeLink)}",
+    );
+
+    const transitionSource = readRepoFile("src/core/ui/layout/shared/use-workspace-transition.ts");
+    expect(transitionSource).toContain(".filter((ws) => ws.isAdminWorkspace && !ws.isLocked)");
+  });
 });

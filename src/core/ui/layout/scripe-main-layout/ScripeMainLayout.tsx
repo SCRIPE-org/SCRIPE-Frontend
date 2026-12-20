@@ -483,7 +483,7 @@ function useAdaptiveShellController({
               startRoutingProgress();
             }
           }}
-          className={styles.breadcrumbLink}
+          className={cn(styles.breadcrumbLink, styles.breadcrumbHomeLink)}
         >
           <Home className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
