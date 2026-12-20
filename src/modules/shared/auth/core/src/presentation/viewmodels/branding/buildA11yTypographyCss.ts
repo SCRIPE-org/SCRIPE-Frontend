@@ -25,7 +25,7 @@ export function buildA11yTypographyCss(
   if (minFontSize > 12) {
     css.push(`/* ═══ Accessibility: Min Font Size (${minFontSize}px) ═══ */
 .login-page { font-size: max(${minFontSize}px, 1rem) !important; }
-.login-page input, .login-page button, .login-page label, .login-page p, .login-page span, .login-page a { font-size: max(inherit, ${minFontSize}px) !important; }
+.login-page input, .login-page button, .login-page label, .login-page p, .login-page span, .login-page a { font-size: max(1em, ${minFontSize}px) !important; }
 .login-page .login-subtitle, .login-page .login-footer { font-size: max(${minFontSize - 2}px, 0.75rem) !important; }`);
   }
 
@@ -74,9 +74,7 @@ export function buildA11yTypographyCss(
   const contentScaling = parseClampedNumber(tokens["a11y.contentScaling"], 100, 50, 200, true);
   if (contentScaling !== 100) {
     const scale = contentScaling / 100;
-    css.push(
-      `.login-page .login-form-wrapper { transform: scale(${scale}) !important; transform-origin: top center !important; }`,
-    );
+    css.push(`.login-page .login-form-wrapper { zoom: ${scale} !important; max-width: 100%; }`);
   }
 
   // 12. Line Height
@@ -88,7 +86,9 @@ export function buildA11yTypographyCss(
   // 13. Letter Spacing
   const letterSpacing = parseClampedNumber(tokens["a11y.letterSpacing"], 0, 0, 20, false);
   if (letterSpacing > 0) {
-    css.push(`.login-page, .login-page * { letter-spacing: ${letterSpacing}px !important; }`);
+    css.push(
+      `.login-page:not(:lang(ar)):not([lang="ar"]), .login-page :not(:lang(ar)):not([lang="ar"]):not([lang="ar"] *) { letter-spacing: ${letterSpacing}px !important; }`,
+    );
   }
 
   // 14. Word Spacing
@@ -102,7 +102,7 @@ export function buildA11yTypographyCss(
     css.push(`/* ═══ Accessibility: Dyslexia-Friendly Font ═══ */
 @font-face { font-family: 'OpenDyslexic'; src: url('/fonts/open-dyslexic/OpenDyslexic-Regular.woff') format('woff'); font-weight: normal; font-display: swap; }
 @font-face { font-family: 'OpenDyslexic'; src: url('/fonts/open-dyslexic/OpenDyslexic-Bold.woff') format('woff'); font-weight: bold; font-display: swap; }
-.login-page, .login-page * { font-family: 'OpenDyslexic', sans-serif !important; }`);
+.login-page, .login-page * { font-family: 'OpenDyslexic', var(--font-cairo), sans-serif !important; }`);
   }
 
   // 16. Text Align
@@ -124,7 +124,7 @@ export function buildA11yTypographyCss(
   // 19. Reading Mask
   if (tokens["a11y.readingMask"] === "true") {
     css.push(`/* ═══ Accessibility: Reading Mask ═══ */
-.login-a11y-reading-mask-top, .login-a11y-reading-mask-bottom { position: fixed; left: 0; right: 0; background: rgba(0,0,0,0.7); pointer-events: none; z-index: 99998; transition: all 0.05s linear; }
+.login-a11y-reading-mask-top, .login-a11y-reading-mask-bottom { position: fixed; left: 0; right: 0; background: rgba(0,0,0,0.7); pointer-events: none; z-index: 99998; transition: top 0.05s linear, height 0.05s linear; }
 .login-a11y-reading-mask-top { top: 0; }
 .login-a11y-reading-mask-bottom { bottom: 0; }`);
   }
@@ -139,7 +139,7 @@ export function buildA11yTypographyCss(
 
   // 22. Enhanced Tooltips
   if (tokens["a11y.tooltips"] === "true") {
-    css.push(`.login-page [title]:hover::after { content: attr(title); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding: 6px 12px; background: var(--login-text, #000); color: var(--login-bg, #fff); font-size: 13px; border-radius: 6px; white-space: nowrap; z-index: 99999; pointer-events: none; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+    css.push(`.login-page [title]:hover::after { content: attr(title); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding: 6px 12px; background: var(--login-text, #000); color: var(--login-bg, #fff); font-size: max(0.8125rem, 13px); border-radius: 6px; white-space: normal; max-width: min(20rem, calc(100vw - 2rem)); overflow-wrap: anywhere; z-index: 99999; pointer-events: none; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
 .login-page [title] { position: relative; }`);
   }
 
