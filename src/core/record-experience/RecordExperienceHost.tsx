@@ -260,7 +260,9 @@ export function RecordExperienceHost<TRecord>({
             className={styles.splitDetailPane}
           >
             <div className={styles.splitDetailHeader}>
-              <h2 className="m-0 min-w-0 truncate text-sm font-semibold text-nx-ink">{title}</h2>
+              <h2 className="m-0 min-w-0 truncate text-sm font-semibold text-nx-ink">
+                <bdi>{title}</bdi>
+              </h2>
               <Button
                 type="button"
                 variant="ghost"
@@ -287,7 +289,9 @@ export function RecordExperienceHost<TRecord>({
           className={styles.expandedRowPanel}
         >
           <div className={styles.expandedRowHeader}>
-            <h2 className="m-0 text-sm font-semibold text-nx-ink">{title}</h2>
+            <h2 className="m-0 text-sm font-semibold text-nx-ink">
+              <bdi>{title}</bdi>
+            </h2>
             <Button
               type="button"
               variant="ghost"
@@ -325,7 +329,9 @@ export function RecordExperienceHost<TRecord>({
         >
           <DetailSheetHeader className="flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <h2 className="m-0 truncate text-base font-semibold text-nx-ink">{title}</h2>
+              <h2 className="m-0 truncate text-base font-semibold text-nx-ink">
+                <bdi>{title}</bdi>
+              </h2>
             </div>
             {showEditHostTransfer && (
               <Button
@@ -371,7 +377,9 @@ export function RecordExperienceHost<TRecord>({
           >
             <DialogHeader className="flex-row items-center justify-between gap-3 border-b border-nx-line px-6 py-4">
               <div className="min-w-0 flex-1">
-                <DialogTitle className="truncate">{title}</DialogTitle>
+                <DialogTitle className="truncate">
+                  <bdi>{title}</bdi>
+                </DialogTitle>
                 <DialogDescription className="sr-only">
                   {t("recordExperience.host.dialogDescription")}
                 </DialogDescription>

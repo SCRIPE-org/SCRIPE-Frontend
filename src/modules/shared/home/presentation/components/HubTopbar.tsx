@@ -207,7 +207,7 @@ export function HubTopbar({
               />
             )}
           </div>
-          <span className="hidden truncate text-xs font-semibold tracking-tight text-nx-ink sm:inline">
+          <span className="hidden truncate text-xs font-semibold tracking-tight text-nx-ink rtl:tracking-normal sm:inline">
             <bdi>{isTenantContext ? appName : BRAND.name}</bdi>
           </span>
           <span

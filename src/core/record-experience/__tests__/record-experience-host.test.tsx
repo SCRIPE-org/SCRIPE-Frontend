@@ -393,4 +393,38 @@ describe("RecordActionMenu, RecordActionBar & RecordExperienceHost — SCRIPE-82
     expect(onNavigate).toHaveBeenCalledTimes(2);
     expect(onNavigate).toHaveBeenLastCalledWith(recordB, null);
   });
+
+  it("isolates mixed-script record titles inside <bdi> across split, expanded, side-sheet, and dialog hosts", () => {
+    mockDirection = "rtl";
+    const mixedTitle = "Al-Ahly نادي #2026-A";
+    const record: SampleRecord = { id: "u-bidi", name: mixedTitle };
+
+    const modes = ["split_view", "expanded_row", "side_sheet", "dialog"] as const;
+    for (const viewMode of modes) {
+      const prefs = updateRegistryRecordOverride(
+        createDefaultRecordDisplayPreferences(),
+        "identity.users",
+        { viewMode },
+      );
+      const { unmount } = render(
+        <RecordExperienceHost
+          collection={<div>Grid</div>}
+          activeRecord={record}
+          activeRecordId={record.id}
+          activeRecordTitle={record.name}
+          intent="view"
+          capability={USERS_CAP}
+          preferences={prefs}
+          containerWidthOverride={1440}
+          onRequestClose={vi.fn()}
+          renderRecordContent={() => <div>Body</div>}
+        />,
+      );
+      const bdiMatches = screen
+        .getAllByText(mixedTitle)
+        .filter((el) => el.tagName.toLowerCase() === "bdi");
+      expect(bdiMatches.length, `${viewMode} visible title uses <bdi>`).toBeGreaterThan(0);
+      unmount();
+    }
+  });
 });

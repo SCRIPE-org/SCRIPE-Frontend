@@ -90,7 +90,11 @@ export function HubRecentWorkspaces({
                 <span className="min-w-0 flex-1 truncate">
                   <bdi>{label}</bdi>
                 </span>
-                {relTime && <span className={styles.recentMetaTime}>{relTime}</span>}
+                {relTime && (
+                  <span className={styles.recentMetaTime}>
+                    <bdi>{relTime}</bdi>
+                  </span>
+                )}
               </button>
             );
           })}

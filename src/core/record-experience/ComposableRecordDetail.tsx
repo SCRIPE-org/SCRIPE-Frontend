@@ -454,7 +454,9 @@ export function ComposableRecordDetail<TRecord>({
           )}
           <div className={styles.identityCopy}>
             <div className={styles.identityTitleRow}>
-              <h2 className={styles.identityTitle}>{title}</h2>
+              <h2 className={styles.identityTitle}>
+                <bdi>{title}</bdi>
+              </h2>
               {code && (
                 <span className={styles.identityCode} data-testid="record-identity-code">
                   <bdi dir="ltr">{code}</bdi>
