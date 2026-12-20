@@ -95,7 +95,10 @@ export function useGuardRecovery(
 
     // Fence BEFORE dispatching upstream /logout if a sibling tab currently holds a live session cookie.
     const { diverged: preSignOutDiverged, persistedKey: preSignOutPersistedKey } =
-      detectPrincipalDivergence({ storeUser: appState.user, storePrincipalType: appState.principalType });
+      detectPrincipalDivergence({
+        storeUser: appState.user,
+        storePrincipalType: appState.principalType,
+      });
     const tabOwnerKey =
       getActivePrincipalKey() ??
       (appState.user?.id

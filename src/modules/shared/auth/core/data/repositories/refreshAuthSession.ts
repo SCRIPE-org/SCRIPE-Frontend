@@ -60,9 +60,10 @@ export async function refreshAuthSession(
         sessionInstanceId: authBroadcast.getSessionInstanceId?.() ?? null,
       },
       executeRefresh: async (signal) => {
-        const responseModel = appState.principalType === "customer_account"
-          ? await service.refreshToken(signal, "customer_account")
-          : await service.refreshToken(signal);
+        const responseModel =
+          appState.principalType === "customer_account"
+            ? await service.refreshToken(signal, "customer_account")
+            : await service.refreshToken(signal);
         if (!responseModel.isSuccessful || !responseModel.accessToken) {
           const rejected = new Error("Refresh failed") as Error & {
             isTerminalAuthFailure?: boolean;
