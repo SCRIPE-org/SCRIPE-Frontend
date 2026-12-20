@@ -17,7 +17,7 @@ const ipHeader = "x-scripe-client-ip";
 const secretHeader = "x-scripe-proxy-secret";
 const valid = { [ipHeader]: ["203.0.113.14"], [secretHeader]: [proxySecret] };
 const upstream = vi.fn(async (_url: string, _init: RequestInit) =>
-  Response.json({ success: true }),
+  Response.json({ success: true }, { headers: { "X-Scripe-Relay-Principal-Type": "admin" } }),
 );
 
 // Simulate parsed Node headers without opening a listener or making an API call.
