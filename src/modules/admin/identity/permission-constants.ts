@@ -1,7 +1,7 @@
 /**
  * Identity Module — Permission Constants
  *
- * Covers: Admins, Roles, User Groups, Users, Permissions,
+ * Covers: Admins, Roles, User Groups, Customer Accounts, Permissions,
  * Tenants, Tenant Settings, Identity Providers, OAuth Apps, Passkeys
  *
  * ⚠️ Named `permission-constants.ts` to avoid collision with the
@@ -44,16 +44,16 @@ export const IDENTITY_PERMISSIONS = {
   USER_GROUPS_DELETE: "user_groups.delete",
 
   // ── Users (Client Users) ────────────────────────────────
-  USERS_VIEW: "users.view",
-  USERS_CREATE: "users.create",
-  USERS_UPDATE: "users.update",
-  USERS_DELETE: "users.delete",
-  USERS_UNLOCK: "users.unlock",
-  USERS_IMPORT: "users.import",
-  USERS_EXPORT: "users.export",
-  USERS_RESET_PASSWORD: "users.reset_password",
-  USERS_IMPERSONATE: "users.impersonate",
-  USERS_ASSIGN_GROUP: "users.assign_group",
+  CUSTOMER_ACCOUNTS_VIEW: "customer-accounts.view",
+  CUSTOMER_ACCOUNTS_CREATE: "customer-accounts.create",
+  CUSTOMER_ACCOUNTS_UPDATE: "customer-accounts.update",
+  CUSTOMER_ACCOUNTS_DELETE: "customer-accounts.delete",
+  CUSTOMER_ACCOUNTS_UNLOCK: "customer-accounts.unlock",
+  CUSTOMER_ACCOUNTS_IMPORT: "customer-accounts.import",
+  CUSTOMER_ACCOUNTS_EXPORT: "customer-accounts.export",
+  CUSTOMER_ACCOUNTS_RESET_PASSWORD: "customer-accounts.reset_password",
+  CUSTOMER_ACCOUNTS_IMPERSONATE: "customer-accounts.impersonate",
+  CUSTOMER_ACCOUNTS_ASSIGN_GROUP: "customer-accounts.assign_group",
 
   // ── Permissions ─────────────────────────────────────────
   PERMISSIONS_VIEW: "permissions.view",
