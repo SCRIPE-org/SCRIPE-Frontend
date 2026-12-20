@@ -9,6 +9,7 @@ import {
   localPrefillForInstant,
   localToUtcInstant,
   occupyingBlocks,
+  parseLocalToUtcInstant,
   placeBlocksOnTracks,
 } from "./useCalendarLayout";
 
@@ -127,5 +128,27 @@ describe("calendarLayout", () => {
     const prefill = localPrefillForInstant(originalUtc, "America/New_York");
     const reconstructed = localToUtcInstant(prefill.date, prefill.startTime, "America/New_York");
     expect(reconstructed).toBe(originalUtc);
+  });
+
+  it("flags DST duplicate hours, nonexistent spring-forward gaps, and rejects invalid dates", () => {
+    const fallBackSlots = buildTimeSlots(
+      {
+        ...day,
+        fromUtc: "2026-11-01T04:00:00Z",
+        toUtc: "2026-11-02T05:00:00Z",
+        timeZoneId: "America/New_York",
+      },
+      "en",
+    );
+    expect(fallBackSlots.filter((s) => s.isDstDuplicate)).toHaveLength(1);
+
+    expect(parseLocalToUtcInstant("2026-03-08", "02:30", "America/New_York")?.status).toBe(
+      "dst-gap",
+    );
+    expect(parseLocalToUtcInstant("2026-11-01", "01:30", "America/New_York")?.status).toBe(
+      "dst-ambiguous",
+    );
+    expect(parseLocalToUtcInstant("not-a-date", "10:00", "UTC")).toBeNull();
+    expect(localToUtcInstant("", "10:00", "UTC")).toBe("");
   });
 });

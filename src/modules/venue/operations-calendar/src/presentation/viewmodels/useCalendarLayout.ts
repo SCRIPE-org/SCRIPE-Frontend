@@ -18,6 +18,13 @@ const HOUR_MS = 60 * 60 * 1000;
 export interface CalendarTimeSlot {
   instantUtc: string;
   label: string;
+  /** True on the second occurrence of a repeated fall-back DST local hour. */
+  isDstDuplicate?: boolean;
+}
+
+export interface ParsedLocalInstant {
+  instantUtc: string;
+  status: "exact" | "dst-gap" | "dst-ambiguous";
 }
 
 /**
@@ -69,9 +76,17 @@ export function buildTimeSlots(day: OperationsCalendarDay, locale: string): Cale
     hourCycle: "h23",
     timeZone: day.timeZoneId,
   });
+  const seenLabels = new Set<string>();
   return Array.from({ length: count }, (_, index) => {
     const instant = new Date(from + index * HOUR_MS);
-    return { instantUtc: instant.toISOString(), label: formatter.format(instant) };
+    const label = formatter.format(instant);
+    const isDstDuplicate = seenLabels.has(label);
+    seenLabels.add(label);
+    return {
+      instantUtc: instant.toISOString(),
+      label,
+      ...(isDstDuplicate ? { isDstDuplicate: true } : {}),
+    };
   });
 }
 
@@ -111,33 +126,73 @@ export function localPrefillForInstant(instantUtc: string, timeZoneId: string) {
   };
 }
 
+/** Parses a local wall-clock date/time in `timeZoneId`, surfacing DST gaps and ambiguous hours. */
+export function parseLocalToUtcInstant(
+  dateStr: string,
+  timeStr: string,
+  timeZoneId: string,
+): ParsedLocalInstant | null {
+  const dateParts = (dateStr || "").split("-");
+  if (dateParts.length !== 3) return null;
+  const [hourStr = "0", minuteStr = "0"] = (timeStr || "00:00").split(":");
+  const y = Number(dateParts[0]);
+  const m = Number(dateParts[1]) - 1;
+  const d = Number(dateParts[2]);
+  const h = Number(hourStr);
+  const min = Number(minuteStr);
+
+  if (
+    !Number.isInteger(y) ||
+    !Number.isInteger(m) ||
+    !Number.isInteger(d) ||
+    !Number.isInteger(h) ||
+    !Number.isInteger(min) ||
+    m < 0 ||
+    m > 11 ||
+    d < 1 ||
+    d > 31 ||
+    h < 0 ||
+    h > 23 ||
+    min < 0 ||
+    min > 59
+  ) {
+    return null;
+  }
+
+  try {
+    const targetWallMs = Date.UTC(y, m, d, h, min, 0, 0);
+    let candidate = targetWallMs;
+    for (let i = 0; i < 3; i++) {
+      const prefill = localPrefillForInstant(new Date(candidate).toISOString(), timeZoneId);
+      const [pYear, pMonth, pDay] = prefill.date.split("-").map(Number);
+      const [pHour, pMin] = prefill.startTime.split(":").map(Number);
+      const diffMs = targetWallMs - Date.UTC(pYear, pMonth - 1, pDay, pHour, pMin, 0, 0);
+      if (diffMs === 0) break;
+      candidate += diffMs;
+    }
+
+    const roundTrip = localPrefillForInstant(new Date(candidate).toISOString(), timeZoneId);
+    const expectedDate = `${String(y).padStart(4, "0")}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const expectedTime = `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+    if (roundTrip.date !== expectedDate || roundTrip.startTime !== expectedTime) {
+      return { instantUtc: new Date(candidate).toISOString(), status: "dst-gap" };
+    }
+
+    const earlier = localPrefillForInstant(new Date(candidate - HOUR_MS).toISOString(), timeZoneId);
+    const later = localPrefillForInstant(new Date(candidate + HOUR_MS).toISOString(), timeZoneId);
+    const isAmbiguous =
+      (earlier.date === expectedDate && earlier.startTime === expectedTime) ||
+      (later.date === expectedDate && later.startTime === expectedTime);
+    return {
+      instantUtc: new Date(candidate).toISOString(),
+      status: isAmbiguous ? "dst-ambiguous" : "exact",
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function localToUtcInstant(dateStr: string, timeStr: string, timeZoneId: string): string {
-  const [yearStr, monthStr, dayStr] = (dateStr || "").split("-");
-  const [hourStr, minuteStr] = (timeStr || "").split(":");
-  const y = parseInt(yearStr, 10);
-  const m = parseInt(monthStr, 10) - 1;
-  const d = parseInt(dayStr, 10);
-  const h = parseInt(hourStr || "0", 10);
-  const min = parseInt(minuteStr || "0", 10);
-
-  if (isNaN(y) || isNaN(m) || isNaN(d)) {
-    return new Date().toISOString();
-  }
-
-  let candidate = Date.UTC(y, m, d, isNaN(h) ? 0 : h, isNaN(min) ? 0 : min, 0, 0);
-
-  for (let i = 0; i < 3; i++) {
-    const prefill = localPrefillForInstant(new Date(candidate).toISOString(), timeZoneId);
-    const [pYear, pMonth, pDay] = prefill.date.split("-").map(Number);
-    const [pHour, pMin] = prefill.startTime.split(":").map(Number);
-
-    const diffMs =
-      Date.UTC(y, m, d, isNaN(h) ? 0 : h, isNaN(min) ? 0 : min, 0, 0) -
-      Date.UTC(pYear, pMonth - 1, pDay, pHour, pMin, 0, 0);
-
-    if (diffMs === 0) break;
-    candidate += diffMs;
-  }
-
-  return new Date(candidate).toISOString();
+  const parsed = parseLocalToUtcInstant(dateStr, timeStr, timeZoneId);
+  return parsed ? parsed.instantUtc : "";
 }

@@ -155,7 +155,8 @@ export function useOperationsCalendarViewModel() {
 
   const invalidate = useCallback(() => {
     requestGeneration.current += 1;
-    setState((current) => ({ ...current, stage: "loading", day: null }));
+    // Keep previous day rendered while refetching to avoid flashing an empty schedule
+    setState((current) => ({ ...current, stage: "loading", errorMessage: null }));
   }, []);
 
   const setDate = useCallback(

@@ -14,6 +14,8 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { STORAGE_KEYS } from "@core/config/storage-keys";
+import { isValidTimeZoneId } from "@core/utils/timezone";
 import { resolveIntlLocale } from "@core/common/utils";
 import {
   CellIdentity,
@@ -75,6 +77,7 @@ export function SessionsListView({ initialGroupId }: { initialGroupId?: string }
     filters: vmFilters,
     input: vmInput,
     setFilter,
+    applyFilters,
     sessionCreated,
     clearFilters,
   } = vm;
@@ -297,6 +300,42 @@ export function SessionsListView({ initialGroupId }: { initialGroupId?: string }
     ],
   );
 
+  const resolvedCalendarTimeZone = useMemo(() => {
+    const firstZone = items[0]?.data.timeZoneId;
+    const uniqueZones = new Set(items.map((s) => s.data.timeZoneId).filter(Boolean));
+    if (firstZone && uniqueZones.size === 1 && isValidTimeZoneId(firstZone)) {
+      return firstZone;
+    }
+    try {
+      const prefZone =
+        typeof window !== "undefined"
+          ? window.localStorage.getItem(STORAGE_KEYS.PREF_TIMEZONE)
+          : null;
+      if (prefZone && isValidTimeZoneId(prefZone)) return prefZone;
+      const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (browserZone && isValidTimeZoneId(browserZone)) return browserZone;
+    } catch {
+      // Fall back to UTC below
+    }
+    return "UTC";
+  }, [items]);
+
+  const handleCalendarMonthChange = useCallback(
+    (nextMonth: Date) => {
+      setCalendarMonth(nextMonth);
+      const year = nextMonth.getFullYear();
+      const month = nextMonth.getMonth();
+      const lastDay = new Date(year, month + 1, 0).getDate();
+      const mm = String(month + 1).padStart(2, "0");
+      applyFilters({
+        ...vmInput,
+        from: `${year}-${mm}-01`,
+        through: `${year}-${mm}-${String(lastDay).padStart(2, "0")}`,
+      });
+    },
+    [applyFilters, vmInput],
+  );
+
   const crudConfig: CrudConfig<SessionCrudRow> = useMemo(
     () => ({
       tableId: "academy.sessions",
@@ -315,8 +354,8 @@ export function SessionsListView({ initialGroupId }: { initialGroupId?: string }
       calendarLayout: "month-grid",
       calendarDateField: "startUtc",
       calendarMonth,
-      onCalendarMonthChange: setCalendarMonth,
-      calendarTimeZone: items[0]?.data.timeZoneId,
+      onCalendarMonthChange: handleCalendarMonthChange,
+      calendarTimeZone: resolvedCalendarTimeZone,
       kpiCards,
       statusTabs,
       activeStatusTab: vmFilters.status || ALL_STATUS,
@@ -503,10 +542,11 @@ export function SessionsListView({ initialGroupId }: { initialGroupId?: string }
       columns,
       copy,
       formatSessionTimeRange,
+      handleCalendarMonthChange,
       handleRefresh,
-      items,
       kpiCards,
       language,
+      resolvedCalendarTimeZone,
       selectedSessionId,
       sessionCreated,
       sessionGroupsList,
