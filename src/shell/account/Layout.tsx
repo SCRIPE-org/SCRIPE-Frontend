@@ -5,10 +5,10 @@
  *
  * Standalone, focused account & security layout for SCRIPE Sovereign Account World v3.0.
  * Completely decoupled from the operational dashboard: NO sidebars, NO workspace rails, and NO module navigation.
- * Hosts the global ⌘K / Ctrl+K <SovereignCommandBar>, Alt+P Broadcast Privacy Mode toggle,
- * back-to-workspace return link, theme/language controls, and the persistent account console viewport.
+ * Hosts the global ⌘K / Ctrl+K <SovereignCommandBar>, back-to-workspace return link,
+ * theme/language controls, and the persistent account console viewport.
  */
-import React, { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "@core/routing/link";
 import Image from "@core/routing/image";
 import { useRouter } from "@core/routing/navigation";
@@ -40,32 +40,14 @@ import {
   LogOut,
   ShieldCheck,
   Search,
-  EyeOff,
-  Eye,
   User as UserIcon,
 } from "lucide-react";
 import { SovereignCommandBar } from "@modules/profile/core/src/presentation/components/SovereignCommandBar";
-import { useAccountPreferencesSliceViewModel } from "@modules/profile/core/src/presentation/viewmodels/useSovereignAccountSlicesViewModel";
 import { startRoutingProgress } from "@core/ui/routing-progress-bar";
 import {
   ProfileRailSidebarSkeleton,
   ProfileTelemetryHudSkeleton,
 } from "@modules/profile/core/src/presentation/components/AccountSkeletons";
-
-const PRIVACY_BLUR_STORAGE_KEY = "scr_pref_privacy_blur";
-const emptySubscribe = () => () => {};
-const getClientMountedSnapshot = () => true;
-const getServerMountedSnapshot = () => false;
-
-function readInitialStoredPrivacyBlur(): boolean {
-  if (typeof window === "undefined") return false;
-  if (document.documentElement.hasAttribute("data-privacy-blur")) return true;
-  try {
-    return window.localStorage.getItem(PRIVACY_BLUR_STORAGE_KEY) === "true";
-  } catch {
-    return false;
-  }
-}
 
 function AccountWorldShellFallback() {
   const { t } = useI18n();
@@ -106,63 +88,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
   const user = useAppStore((s) => s.user);
   const landingResolution = useNavigationStore((s) => s.landingResolution);
   const { handleLogout } = useAuthLogout();
-  const { preferences, updatePreferences } = useAccountPreferencesSliceViewModel();
-  const isMounted = useSyncExternalStore(
-    emptySubscribe,
-    getClientMountedSnapshot,
-    getServerMountedSnapshot,
-  );
   const [commandBarOpen, setCommandBarOpen] = useState(false);
-  const [privacyBlurOverride, setPrivacyBlurOverride] = useState<boolean | null>(null);
-
-  const persistedPrivacyBlur =
-    preferences?.broadcastPrivacyBlurDefault ??
-    (isMounted ? readInitialStoredPrivacyBlur() : false);
-  const privacyBlur = isMounted ? (privacyBlurOverride ?? persistedPrivacyBlur) : false;
-
-  const togglePrivacyBlur = () => {
-    const next = !privacyBlur;
-    setPrivacyBlurOverride(next);
-    if (typeof window !== "undefined") {
-      document.documentElement.toggleAttribute("data-privacy-blur", next);
-      try {
-        window.localStorage.setItem(PRIVACY_BLUR_STORAGE_KEY, next ? "true" : "false");
-      } catch {
-        // Ignore storage errors in restricted browsing contexts
-      }
-    }
-    if (preferences) {
-      void updatePreferences({ broadcastPrivacyBlurDefault: next })
-        .catch(() => {})
-        .finally(() => setPrivacyBlurOverride(null));
-    }
-  };
-
-  const togglePrivacyBlurRef = useRef(togglePrivacyBlur);
-  useEffect(() => {
-    togglePrivacyBlurRef.current = togglePrivacyBlur;
-  });
-
-  useEffect(() => {
-    if (!isMounted) return;
-    document.documentElement.toggleAttribute("data-privacy-blur", privacyBlur);
-    try {
-      window.localStorage.setItem(PRIVACY_BLUR_STORAGE_KEY, privacyBlur ? "true" : "false");
-    } catch {
-      // Ignore storage errors in restricted browsing contexts
-    }
-  }, [isMounted, privacyBlur]);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.altKey && e.key.toLowerCase() === "p") {
-        e.preventDefault();
-        togglePrivacyBlurRef.current();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
 
   const handleSignOut = () => {
     useSudoStore.getState().reset();
@@ -189,10 +115,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
     : "";
 
   return (
-    <div
-      data-sovereign-privacy-blur={privacyBlur ? "true" : "false"}
-      className="min-h-[100dvh] w-full max-w-full overflow-x-clip flex flex-col bg-nx-ground text-nx-ink selection:bg-nx-accent-wash selection:text-nx-accent"
-    >
+    <div className="min-h-[100dvh] w-full max-w-full overflow-x-clip flex flex-col bg-nx-ground text-nx-ink selection:bg-nx-accent-wash selection:text-nx-accent">
       <a
         href="#account-content"
         className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-3 focus:z-tooltip focus:inline-flex focus:items-center focus:rounded-nx-md focus:bg-nx-accent-fill focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-nx-on-fill focus:shadow-nx-focus focus:outline-none"
@@ -247,7 +170,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
               </Link>
             </div>
 
-            {/* Center / Trailing: ⌘K Command Bar, Alt+P Privacy Blur, Theme, Language, User Menu */}
+            {/* Center / Trailing: ⌘K Command Bar, Theme, Language, User Menu */}
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               {/* ⌘K Sovereign Command Bar Trigger */}
               <Button
@@ -266,32 +189,6 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
                 >
                   ⌘K
                 </Badge>
-              </Button>
-
-              {/* Alt+P Broadcast Privacy Mode Toggle */}
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={togglePrivacyBlur}
-                aria-pressed={privacyBlur}
-                aria-label={
-                  privacyBlur ? t("profile.privacyBlur.active") : t("profile.privacyBlur.toggle")
-                }
-                className={
-                  privacyBlur
-                    ? "h-8 gap-1.5 border-nx-accent bg-nx-accent-wash text-nx-accent text-xs px-2 sm:px-2.5 font-semibold"
-                    : "h-8 gap-1.5 border-nx-line bg-nx-raised text-nx-ink-2 hover:text-nx-ink text-xs px-2 sm:px-2.5"
-                }
-                data-testid="sovereign-privacy-blur-toggle"
-              >
-                {privacyBlur ? (
-                  <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                ) : (
-                  <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                )}
-                <span className="hidden lg:inline">
-                  {privacyBlur ? t("profile.privacyBlur.active") : t("profile.privacyBlur.toggle")}
-                </span>
               </Button>
 
               <NxThemeSwitcher variant="ghost" />
@@ -369,22 +266,11 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
         </header>
       </div>
 
-      {/* Broadcast Privacy Blur Active Banner */}
-      {privacyBlur && (
-        <div className="w-full border-b border-nx-line-hi bg-nx-accent-wash px-4 py-1.5 text-center text-xs font-medium text-nx-accent">
-          {t("profile.privacyBlur.bannerNotice")}
-        </div>
-      )}
-
       {/* ── Main Sovereign Viewport (NO sidebars, clean width) ─────────────── */}
       <main
         id="account-content"
         tabIndex={-1}
-        className={
-          privacyBlur
-            ? "flex-1 w-full min-w-0 overflow-x-clip max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 md:py-8 outline-none [&_code]:blur-[3px] [&_.font-mono]:blur-[3px]"
-            : "flex-1 w-full min-w-0 overflow-x-clip max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 md:py-8 outline-none"
-        }
+        className="flex-1 w-full min-w-0 overflow-x-clip max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 md:py-8 outline-none"
       >
         <Suspense fallback={<AccountWorldShellFallback />}>{children}</Suspense>
       </main>
@@ -402,11 +288,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
         </div>
       </footer>
 
-      <SovereignCommandBar
-        open={commandBarOpen}
-        onOpenChange={setCommandBarOpen}
-        onTogglePrivacyBlur={togglePrivacyBlur}
-      />
+      <SovereignCommandBar open={commandBarOpen} onOpenChange={setCommandBarOpen} />
     </div>
   );
 }

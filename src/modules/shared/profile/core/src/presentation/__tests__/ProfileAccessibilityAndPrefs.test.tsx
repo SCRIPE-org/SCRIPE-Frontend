@@ -123,18 +123,19 @@ describe("Profile accessibility labels and workstation preference hardening", ()
     expect(screen.getByRole("textbox", { name: /common\.to/i })).toHaveValue("07:00");
   });
 
-  it("enforces scr_pref_accent allowlist validation in useWorkstationPreferencesViewModel", () => {
+  it("enforces density allowlist validation and defaults fontSizeScale to medium in useWorkstationPreferencesViewModel", () => {
     vi.mocked(localStorage.getItem).mockImplementation((key) =>
-      key === "scr_pref_accent" ? "injected-value" : null,
+      key === "scr_pref_density" ? "injected-value" : null,
     );
     const { result: tamperedResult } = renderHook(() => useWorkstationPreferencesViewModel());
-    expect(tamperedResult.current.accent).toBe("signal-lime");
+    expect(tamperedResult.current.density).toBe("comfortable");
+    expect(tamperedResult.current.fontSizeScale).toBe("medium");
 
     vi.mocked(localStorage.getItem).mockImplementation((key) =>
-      key === "scr_pref_accent" ? "electric-emerald" : null,
+      key === "scr_pref_density" ? "compact" : null,
     );
     const { result: validResult } = renderHook(() => useWorkstationPreferencesViewModel());
-    expect(validResult.current.accent).toBe("electric-emerald");
+    expect(validResult.current.density).toBe("compact");
   });
 
   it("catches sendTestNotification rejections in AccountNotificationsView and renders error alert", async () => {

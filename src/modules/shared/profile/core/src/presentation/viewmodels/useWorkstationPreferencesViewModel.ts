@@ -1,13 +1,6 @@
 "use client";
 
-/**
- * useWorkstationPreferencesViewModel
- *
- * ViewModel for Workstation Preferences & Ergonomics.
- * Coordinates Relay vNext Theme Mode, Brand Accent Hue, UI Density,
- * Broadcast Privacy Blur, Bilingual Direction (EN/AR), Numeral System,
- * Operating Timezone, Reduced Motion, and Smart Toast Viewport Position.
- */
+/** Workstation Preferences & Ergonomics ViewModel (theme, contrast, font scale, density, locale, timezone, motion, startup, reset). */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTheme } from "@core/providers/theme-provider";
 import { useQueryClient } from "@tanstack/react-query";
@@ -30,38 +23,21 @@ import {
   resolveProfileSaveErrorMessage,
 } from "../utils/concurrency";
 import {
-  ACCENT_PALETTES,
-  VALID_TOAST_POSITIONS,
-  applyAccentDom,
+  applyDefaultErgonomicsDom,
   applyDensityDom,
-  applyNumeralSystemDom,
-  applyPrivacyBlurDom,
+  applyFontSizeScaleDom,
+  applyHighContrastDom,
   applyReducedMotionDom,
   applyTimezoneDom,
-  applyToastPositionDom,
+  buildDefaultPreferencesResetPatch,
   detectDefaultTimezone,
   hydrateErgonomicsFromPreferences,
-  readInitialAccent,
-  readInitialNumeralSystem,
-  readInitialToastPosition,
-  type AccentHue,
-  type NumeralSystem,
-  type ToastPosition,
   normalizeUiDensity,
+  type FontSizeScale,
   type UiDensity,
 } from "../utils/preferences-ergonomics.utils";
 
-export {
-  ACCENT_PALETTES,
-  VALID_TOAST_POSITIONS,
-  type AccentHue,
-  type NumeralSystem,
-  type ToastPosition,
-  normalizeUiDensity,
-  type UiDensity,
-};
-
-/** ViewModel hook coordinating theme, accent, density, locale, timezone, and FIFO preference sync. */
+/** ViewModel hook coordinating theme, contrast, font scale, density, locale, timezone, motion, and reset. */
 export function useWorkstationPreferencesViewModel() {
   const { theme, setTheme: setClientTheme, resolvedTheme } = useTheme();
   const { language, setLanguage: setI18nLanguage, direction, t } = useI18n();
@@ -82,22 +58,20 @@ export function useWorkstationPreferencesViewModel() {
   const [persistError, setPersistError] = useState<string | null>(null);
   const hasHydratedFromDbRef = useRef(false);
 
-  const [accent, setAccentState] = useState<AccentHue>(readInitialAccent);
   const [density, setDensityState] = useState<UiDensity>(() => {
     if (typeof window !== "undefined") {
-      const normalized = normalizeUiDensity(localStorage.getItem("scr_pref_density"));
+      const normalized = normalizeUiDensity(localStorage.getItem(STORAGE_KEYS.PREF_DENSITY));
       if (normalized) return normalized;
     }
     return normalizeUiDensity(useAppStore.getState().density) ?? "comfortable";
   });
   const [timezone, setTimezoneState] = useState<string>(detectDefaultTimezone);
-  const [toastPosition, setToastPositionState] = useState<ToastPosition>(readInitialToastPosition);
-  const [privacyBlur, setPrivacyBlurState] = useState<boolean>(() =>
+  const [highContrast, setHighContrastState] = useState<boolean>(() =>
     typeof window !== "undefined"
-      ? document.documentElement.hasAttribute("data-privacy-blur")
+      ? document.documentElement.getAttribute("data-high-contrast") === "true"
       : false,
   );
-  const [numeralSystem, setNumeralSystemState] = useState<NumeralSystem>(readInitialNumeralSystem);
+  const [fontSizeScale, setFontSizeScaleState] = useState<FontSizeScale>("medium");
   const [reducedMotion, setReducedMotionState] = useState<boolean>(() =>
     typeof window !== "undefined"
       ? document.documentElement.getAttribute("data-reduced-motion") === "true"
@@ -135,13 +109,11 @@ export function useWorkstationPreferencesViewModel() {
     if (!preferences || hasHydratedFromDbRef.current) return;
     hasHydratedFromDbRef.current = true;
     hydrateErgonomicsFromPreferences(preferences, {
-      setAccentState,
       setDensityState,
       setAppStoreDensity,
       setTimezoneState,
-      setToastPositionState,
-      setPrivacyBlurState,
-      setNumeralSystemState,
+      setHighContrastState,
+      setFontSizeScaleState,
       setReducedMotionState,
     });
   }, [preferences, setAppStoreDensity]);
@@ -150,9 +122,16 @@ export function useWorkstationPreferencesViewModel() {
     (patch: Partial<SovereignPreferencesSlice>) => {
       setPersistError(null);
       clearQueueError();
-      void enqueue(patch);
+      return enqueue(patch);
     },
     [enqueue, clearQueueError],
+  );
+
+  const isImpersonationSession = useCallback(
+    () =>
+      typeof window !== "undefined" &&
+      sessionStorage.getItem(STORAGE_KEYS.IMPERSONATING) === "true",
+    [],
   );
 
   const setTheme = useCallback(
@@ -160,18 +139,9 @@ export function useWorkstationPreferencesViewModel() {
       setClientTheme(newTheme);
       const mode =
         newTheme === "light" || newTheme === "dark" || newTheme === "system" ? newTheme : "system";
-      persistSettingsToBackend({ themeMode: mode });
+      void persistSettingsToBackend({ themeMode: mode });
     },
     [setClientTheme, persistSettingsToBackend],
-  );
-
-  const setAccent = useCallback(
-    (newAccent: AccentHue) => {
-      setAccentState(newAccent);
-      applyAccentDom(newAccent);
-      persistSettingsToBackend({ clubAccentHue: newAccent });
-    },
-    [persistSettingsToBackend],
   );
 
   const setDensity = useCallback(
@@ -179,42 +149,42 @@ export function useWorkstationPreferencesViewModel() {
       setDensityState(newDensity);
       setAppStoreDensity(newDensity);
       applyDensityDom(newDensity);
-      persistSettingsToBackend({ density: newDensity });
+      void persistSettingsToBackend({ density: newDensity });
     },
     [setAppStoreDensity, persistSettingsToBackend],
+  );
+
+  const setHighContrast = useCallback(
+    (checked: boolean) => {
+      setHighContrastState(checked);
+      applyHighContrastDom(checked);
+      void persistSettingsToBackend({ highContrastEnabled: checked });
+    },
+    [persistSettingsToBackend],
+  );
+
+  const setFontSizeScale = useCallback(
+    (scale: FontSizeScale) => {
+      setFontSizeScaleState(scale);
+      applyFontSizeScaleDom(scale);
+      void persistSettingsToBackend({ fontSizeScale: scale });
+    },
+    [persistSettingsToBackend],
   );
 
   const setLanguage = useCallback(
     (newLang: "en" | "ar") => {
       setI18nLanguage(newLang);
-      persistSettingsToBackend({ languageCode: newLang });
+      void persistSettingsToBackend({ languageCode: newLang });
     },
     [setI18nLanguage, persistSettingsToBackend],
-  );
-
-  const setPrivacyBlur = useCallback(
-    (checked: boolean) => {
-      setPrivacyBlurState(checked);
-      applyPrivacyBlurDom(checked);
-      persistSettingsToBackend({ broadcastPrivacyBlurDefault: checked });
-    },
-    [persistSettingsToBackend],
-  );
-
-  const setNumeralSystem = useCallback(
-    (sys: NumeralSystem) => {
-      setNumeralSystemState(sys);
-      applyNumeralSystemDom(sys);
-      persistSettingsToBackend({ numeralSystem: sys });
-    },
-    [persistSettingsToBackend],
   );
 
   const setTimezone = useCallback(
     (newTz: string) => {
       setTimezoneState(newTz);
       applyTimezoneDom(newTz);
-      persistSettingsToBackend({ operatingTimezone: newTz });
+      void persistSettingsToBackend({ operatingTimezone: newTz });
     },
     [persistSettingsToBackend],
   );
@@ -223,44 +193,59 @@ export function useWorkstationPreferencesViewModel() {
     (checked: boolean) => {
       setReducedMotionState(checked);
       applyReducedMotionDom(checked);
-      persistSettingsToBackend({ reducedMotionEnabled: checked });
+      void persistSettingsToBackend({ reducedMotionEnabled: checked });
     },
     [persistSettingsToBackend],
   );
 
-  const setToastPosition = useCallback(
-    (newPosition: ToastPosition) => {
-      setToastPositionState(newPosition);
-      applyToastPositionDom(newPosition);
-      persistSettingsToBackend({ toastPosition: newPosition });
-    },
-    [persistSettingsToBackend],
+  const isStartupMutationBlocked = useCallback(
+    () => isImpersonationSession() || Boolean(preferences?.isStartupTargetEnforcedByRole),
+    [isImpersonationSession, preferences],
   );
-
-  const isStartupMutationBlocked = useCallback(() => {
-    const isImp =
-      typeof window !== "undefined" &&
-      sessionStorage.getItem(STORAGE_KEYS.IMPERSONATING) === "true";
-    return isImp || Boolean(preferences?.isStartupTargetEnforcedByRole);
-  }, [preferences]);
 
   const setStartupTarget = useCallback(
     (rawTarget: string) => {
       if (isStartupMutationBlocked()) return;
       const normalized = rawTarget.trim().toLowerCase();
       if (!normalized || normalized === "default") {
-        persistSettingsToBackend({ clearStartupTarget: true, startupTarget: null });
+        void persistSettingsToBackend({ clearStartupTarget: true, startupTarget: null });
         return;
       }
-      persistSettingsToBackend({ startupTarget: normalized, clearStartupTarget: false });
+      void persistSettingsToBackend({ startupTarget: normalized, clearStartupTarget: false });
     },
     [isStartupMutationBlocked, persistSettingsToBackend],
   );
 
   const clearStartupTarget = useCallback(() => {
     if (isStartupMutationBlocked()) return;
-    persistSettingsToBackend({ clearStartupTarget: true, startupTarget: null });
+    void persistSettingsToBackend({ clearStartupTarget: true, startupTarget: null });
   }, [isStartupMutationBlocked, persistSettingsToBackend]);
+
+  /** Resets display/motion/density/startup preferences via PUT while preserving locale & timezone. */
+  const resetPreferencesToDefaults = useCallback(async () => {
+    if (isImpersonationSession()) return false;
+    const isStartupLocked = Boolean(preferences?.isStartupTargetEnforcedByRole);
+    const updated = await persistSettingsToBackend(
+      buildDefaultPreferencesResetPatch(isStartupLocked),
+    );
+    if (!updated) return false;
+    applyDefaultErgonomicsDom({
+      setClientTheme,
+      setDensityState,
+      setAppStoreDensity,
+      setReducedMotionState,
+      setHighContrastState,
+      setFontSizeScaleState,
+    });
+    toast.success(tRef.current("profile.preferences.resetDefaultsSuccess"));
+    return true;
+  }, [
+    isImpersonationSession,
+    preferences,
+    persistSettingsToBackend,
+    setClientTheme,
+    setAppStoreDensity,
+  ]);
 
   const startupTarget = preferences?.activeStartupTarget || "default";
 
@@ -268,27 +253,23 @@ export function useWorkstationPreferencesViewModel() {
     theme: theme || "system",
     setTheme,
     resolvedTheme: resolvedTheme || "dark",
-    accent,
-    setAccent,
-    availableAccents: ACCENT_PALETTES,
     density,
     setDensity,
+    highContrast,
+    setHighContrast,
+    fontSizeScale,
+    setFontSizeScale,
     language,
     setLanguage,
     isRtl: direction === "rtl",
-    privacyBlur,
-    setPrivacyBlur,
-    numeralSystem,
-    setNumeralSystem,
     timezone,
     setTimezone,
     reducedMotion,
     setReducedMotion,
-    toastPosition,
-    setToastPosition,
     startupTarget,
     setStartupTarget,
     clearStartupTarget,
+    resetPreferencesToDefaults,
     activeContextKey: preferences?.activeContextKey ?? "",
     isStartupTargetEnforcedByRole: Boolean(preferences?.isStartupTargetEnforcedByRole),
     enforcingRoleName: preferences?.enforcingRoleName ?? null,

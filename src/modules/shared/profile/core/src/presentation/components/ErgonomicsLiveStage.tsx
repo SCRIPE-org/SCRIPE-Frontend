@@ -4,27 +4,27 @@
  * ErgonomicsLiveStage
  *
  * Interactive zero-flicker live preview stage for Relay vNext Theme Modes,
- * Club Accent Hues, Interface Density (Compact, Default, Comfortable), and Broadcast Privacy Blur (Alt+P).
+ * High Contrast mode, Font Size Scale, and 3-step Interface Density.
  */
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
-import { EyeOff, Eye, Layers } from "lucide-react";
+import { Layers } from "lucide-react";
 
 /** Props for {@link ErgonomicsLiveStage}. */
 interface ErgonomicsLiveStageProps {
   theme: string;
-  accentHue: string;
   density: string;
-  privacyBlur: boolean;
+  highContrast: boolean;
+  fontSizeScale: string;
 }
 
-/** Live preview card illustrating active theme, accent hue, density, and privacy blur settings. */
+/** Live preview card illustrating active theme, contrast, font scale, and density settings. */
 export function ErgonomicsLiveStage({
   theme,
-  accentHue,
   density,
-  privacyBlur,
+  highContrast,
+  fontSizeScale,
 }: ErgonomicsLiveStageProps) {
   const { t } = useI18n();
   const isCompact = density === "compact";
@@ -53,25 +53,18 @@ export function ErgonomicsLiveStage({
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           <Badge
             variant="outline"
-            className="text-[10px] font-mono border-nx-line bg-nx-raised text-nx-ink-2"
+            className="text-[max(11px,0.6875rem)] font-mono border-nx-line bg-nx-raised text-nx-ink-2"
           >
-            {theme.toUpperCase()} &bull; {accentHue.toUpperCase()}
+            {theme.toUpperCase()} &bull; {fontSizeScale.toUpperCase()}
           </Badge>
-          <Badge
-            variant="outline"
-            className={`text-[10px] font-mono gap-1 ${
-              privacyBlur
-                ? "border-warning/40 text-warning bg-warning/10"
-                : "border-success/30 text-success bg-success/10"
-            }`}
-          >
-            {privacyBlur ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-            <span>
-              {privacyBlur
-                ? t("profile.preferences.privacyBlurActive")
-                : t("profile.preferences.privacyBlurOff")}
-            </span>
-          </Badge>
+          {highContrast && (
+            <Badge
+              variant="outline"
+              className="text-[max(11px,0.6875rem)] font-mono border-nx-line-hi bg-nx-accent-wash text-nx-accent"
+            >
+              {t("profile.preferences.highContrastActive")}
+            </Badge>
+          )}
         </div>
       </CardHeader>
 
@@ -90,7 +83,7 @@ export function ErgonomicsLiveStage({
                 <span className="text-xs font-bold text-nx-ink block">
                   {t("profile.preferences.stageSampleHeader")}
                 </span>
-                <span className="text-[10px] text-nx-ink-3 font-mono">
+                <span className="text-[max(11px,0.6875rem)] text-nx-ink-3 font-mono">
                   {isCompact
                     ? t("profile.preferences.compactMode")
                     : isDefault
@@ -100,43 +93,31 @@ export function ErgonomicsLiveStage({
               </div>
             </div>
 
-            <Badge className="bg-nx-accent-fill text-nx-on-fill text-[10px] font-bold">
+            <Badge className="bg-nx-accent-fill text-nx-on-fill text-[max(11px,0.6875rem)] font-bold">
               {t("profile.preferences.livePreviewBadge")}
             </Badge>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div className="p-2.5 rounded-lg border border-nx-line bg-nx-surface">
-              <span className="text-[10px] text-nx-ink-3 block">
+              <span className="text-[max(11px,0.6875rem)] text-nx-ink-3 block">
                 {t("profile.preferences.stageMetric1Label")}
               </span>
               <span className="text-sm font-bold font-mono text-nx-ink">94.8%</span>
             </div>
 
             <div className="p-2.5 rounded-lg border border-nx-line bg-nx-surface">
-              <span className="text-[10px] text-nx-ink-3 block">
+              <span className="text-[max(11px,0.6875rem)] text-nx-ink-3 block">
                 {t("profile.preferences.stageMetric2Label")}
               </span>
-              <span
-                className={`text-sm font-bold font-mono text-nx-accent transition-all ${
-                  privacyBlur ? "blur-xs select-none" : ""
-                }`}
-              >
-                $1,450,000
-              </span>
+              <span className="text-sm font-bold font-mono text-nx-accent">$1,450,000</span>
             </div>
 
             <div className="p-2.5 rounded-lg border border-nx-line bg-nx-surface">
-              <span className="text-[10px] text-nx-ink-3 block">
+              <span className="text-[max(11px,0.6875rem)] text-nx-ink-3 block">
                 {t("profile.preferences.stageMetric3Label")}
               </span>
-              <span
-                className={`text-sm font-bold font-mono text-success transition-all ${
-                  privacyBlur ? "blur-xs select-none" : ""
-                }`}
-              >
-                +20 100 ••• 0199
-              </span>
+              <span className="text-sm font-bold font-mono text-success">+20 100 ••• 0199</span>
             </div>
           </div>
         </div>

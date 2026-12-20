@@ -24,21 +24,17 @@ export interface PatchAccountRecordDisplayPreferencesRequest {
 /** Persisted workstation appearance, layout, localization, and hotkey preferences slice. */
 export interface SovereignPreferencesSlice {
   themeMode: string;
-  clubAccentHue?: string;
   density: string;
   defaultLandingRoute: string;
   sidebarCollapsedByDefault: boolean;
-  broadcastPrivacyBlurDefault?: boolean;
   reducedMotionEnabled?: boolean;
   highContrastEnabled?: boolean;
   fontSizeScale?: string;
   typographyScale?: number;
   languageCode?: string;
   operatingTimezone?: string;
-  numeralSystem?: string;
   calendarSystem?: string;
   firstDayOfWeek?: string;
-  toastPosition?: string;
   customHotkeysJson: string;
   savedFilterPresetsJson: string;
   rowVersion?: string;

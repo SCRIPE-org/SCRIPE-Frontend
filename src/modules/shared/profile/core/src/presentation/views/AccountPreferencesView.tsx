@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { RotateCcw } from "lucide-react";
 import { useCoreImpersonation } from "@core/hooks/use-auth-bridge";
 import { useAdminContext } from "@core/hooks/useAdminContext";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
@@ -8,11 +10,12 @@ import { useWorkspace } from "@core/providers/workspace-provider";
 import { useAppStore } from "@core/store/useAppStore";
 import { isPlatformSuperAdminUser, isTenantSuperAdminUser } from "@core/common/types/permissions";
 import { Alert, AlertDescription } from "@core/ui/alert";
-import { toast, resolveRtlPosition, type SileoPosition } from "@core/ui/sileo-toast";
+import { Button } from "@core/ui/button";
+import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
+import { toast } from "@core/ui/sileo-toast";
 import {
   resolveAccountScopeLabel,
   resolveBrowserTimezone,
-  resolveLogicalToastPosition,
   resolveOptionalTenantContextHook,
   useSafeOptionalPermissions,
 } from "../utils/preferences-context.utils";
@@ -27,10 +30,6 @@ import { PreferencesSyncPill } from "../sections/preferences/PreferencesSyncPill
 import { AccountScopeBanner } from "../sections/preferences/AccountScopeBanner";
 import { AppearancePreferencesSection } from "../sections/preferences/AppearancePreferencesSection";
 import { DensityPrivacyPreferencesSection } from "../sections/preferences/DensityPrivacyPreferencesSection";
-import {
-  ToastViewportPreferencesSection,
-  type LogicalToastPosition,
-} from "../sections/preferences/ToastViewportPreferencesSection";
 import { RegionalPreferencesSection } from "../sections/preferences/RegionalPreferencesSection";
 import {
   DEFAULT_GLOBAL_RECORD_PREFERENCES,
@@ -42,10 +41,9 @@ import { isConcurrencyConflictError, resolveProfileSaveErrorMessage } from "../u
 
 const useSafeOptionalTenantContext = resolveOptionalTenantContextHook();
 
-/** Ergonomics, theme, privacy blur, toast placement, and regional localization view (/account/preferences). */
+/** Display, accessibility, density, regional localization, startup, and reset view (/account/preferences). */
 export function AccountPreferencesView() {
-  const { t, language, direction } = useI18n();
-  const isRtl = direction === "rtl";
+  const { t, language } = useI18n();
   const { isImpersonating } = useCoreImpersonation();
   const { isPlatform, activeTenantName } = useAdminContext();
   const tenantContext = useSafeOptionalTenantContext();
@@ -57,6 +55,9 @@ export function AccountPreferencesView() {
   const storeRoles = useAppStore((s) => s.roles);
   const cachedWorkspaces = useNavigationStore((s) => s.workspaces);
   const storeContextKey = useNavigationStore((s) => s.contextKey);
+  const [resetDialogOpen, setResetDialogOpen] = useState(false);
+  const [isResettingDefaults, setIsResettingDefaults] = useState(false);
+
   const isSuperAdmin = Boolean(
     accountContext?.principalContext?.isSuperAdmin ||
     permissionCtx?.isPlatformSuperAdmin ||
@@ -71,49 +72,12 @@ export function AccountPreferencesView() {
     tenantContextName: tenantContext?.currentTenant?.name,
     accountContext,
   });
-  const {
-    theme,
-    setTheme,
-    accent,
-    setAccent,
-    availableAccents,
-    density,
-    setDensity,
-    language: prefLanguage,
-    setLanguage,
-    privacyBlur,
-    setPrivacyBlur,
-    numeralSystem,
-    setNumeralSystem,
-    timezone,
-    setTimezone,
-    reducedMotion,
-    setReducedMotion,
-    toastPosition,
-    setToastPosition,
-    startupTarget,
-    setStartupTarget,
-    clearStartupTarget,
-    activeContextKey,
-    isStartupTargetEnforcedByRole,
-    enforcingRoleName,
-    startupTargetFallbackActive,
-    startupTargetFallbackReason,
-    syncStatus,
-    pendingCount,
-    persistError,
-    isLoadingPreferences,
-    isPreferencesError,
-    preferencesError,
-    refetchPreferences,
-    preferences,
-    patchRecordDisplayPreferences,
-  } = useWorkstationPreferencesViewModel();
+  const vm = useWorkstationPreferencesViewModel();
 
   const resolvedCatalogContextKey =
-    activeContextKey ||
+    vm.activeContextKey ||
     storeContextKey ||
-    (!isLoadingPreferences ? (isPlatform ? "platform" : "tenant") : "");
+    (!vm.isLoadingPreferences ? (isPlatform ? "platform" : "tenant") : "");
 
   const { catalog: landingTargetCatalog, isLoading: isLandingCatalogLoading } =
     useStartupLandingCatalogViewModel(
@@ -122,72 +86,48 @@ export function AccountPreferencesView() {
     );
 
   const { mutatingWorkspaceKey, setWorkspaceStartPage, resetWorkspaceStartPage } =
-    useWorkspaceStartPagesViewModel(activeContextKey || storeContextKey);
+    useWorkspaceStartPagesViewModel(vm.activeContextKey || storeContextKey);
 
-  if (isLoadingPreferences && !preferences && !isPreferencesError) {
+  if (vm.isLoadingPreferences && !vm.preferences && !vm.isPreferencesError) {
     return <PreferencesPageSkeleton />;
   }
 
-  if (isPreferencesError && !preferences) {
+  if (vm.isPreferencesError && !vm.preferences) {
     return (
       <AccountSliceErrorState
         title={t("profile.preferences.title")}
         description={t("profile.preferences.description")}
-        message={preferencesError}
-        onRetry={() => void refetchPreferences?.()}
+        message={vm.preferencesError}
+        onRetry={() => void vm.refetchPreferences?.()}
       />
     );
   }
 
-  const currentLogicalPosition = resolveLogicalToastPosition(toastPosition);
-  const currentScreenPosition: SileoPosition = resolveRtlPosition(
-    currentLogicalPosition,
-    isRtl ? "rtl" : "ltr",
-    true,
-  );
-
-  const handleTriggerSmartTestToast = (targetScreenPos?: SileoPosition) => {
-    const pos = targetScreenPos ?? currentScreenPosition;
-    toast.rich({
-      position: pos,
-      title: t("profile.preferences.testToastTitle"),
-      description: (
-        <div className="space-y-1">
-          <p>{t("profile.preferences.testToastDesc")}</p>
-          <div className="flex items-center gap-1.5 text-[10px] text-nx-ink-2 font-mono">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-nx-accent" />
-            <span>{t("profile.preferences.testToastRichTag")}</span>
-            <span>&bull;</span>
-            <span className="font-semibold">{pos}</span>
-            <span>&bull;</span>
-            <span>
-              {isRtl
-                ? t("profile.preferences.directionRtl")
-                : t("profile.preferences.directionLtr")}
-            </span>
-          </div>
-        </div>
-      ),
-      button: {
-        title: t("profile.preferences.testToastAction"),
-        onClick: () => {
-          toast.success(t("profile.preferences.testToastActionDone"));
-        },
-      },
-      duration: 5000,
-    });
-  };
-
-  const handleSelectLogicalPosition = (posId: LogicalToastPosition) => {
-    setToastPosition(posId);
-    const screenPos = resolveRtlPosition(posId, isRtl ? "rtl" : "ltr", true);
-    handleTriggerSmartTestToast(screenPos);
-  };
-
   const browserTimezone = resolveBrowserTimezone();
   const quickTimezones = Array.from(
-    new Set(["UTC", browserTimezone, timezone].filter(Boolean)),
+    new Set(["UTC", browserTimezone, vm.timezone].filter(Boolean)),
   ).slice(0, 3);
+
+  const handleConfirmResetDefaults = async () => {
+    setIsResettingDefaults(true);
+    try {
+      if (await vm.resetPreferencesToDefaults()) setResetDialogOpen(false);
+    } finally {
+      setIsResettingDefaults(false);
+    }
+  };
+
+  const runRecordDisplayMutation = async (operation: () => Promise<unknown>) => {
+    if (isImpersonating) return false;
+    try {
+      await operation();
+      return true;
+    } catch (err) {
+      if (isConcurrencyConflictError(err)) toast.warning(t("recordExperience.conflictWarning"));
+      else toast.error(resolveProfileSaveErrorMessage(err, t));
+      return false;
+    }
+  };
 
   return (
     <div className="space-y-6 min-w-0">
@@ -198,7 +138,23 @@ export function AccountPreferencesView() {
           </h1>
           <p className="text-xs text-nx-ink-3 mt-1">{t("profile.preferences.description")}</p>
         </div>
-        <PreferencesSyncPill t={t} syncStatus={syncStatus} pendingCount={pendingCount} />
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {!isImpersonating && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setResetDialogOpen(true)}
+              disabled={isResettingDefaults}
+              data-testid="reset-preferences-defaults-btn"
+              className="gap-1.5 text-xs font-semibold"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t("profile.preferences.resetDefaultsButton")}</span>
+            </Button>
+          )}
+          <PreferencesSyncPill t={t} syncStatus={vm.syncStatus} pendingCount={vm.pendingCount} />
+        </div>
       </div>
 
       <AccountScopeBanner
@@ -207,74 +163,63 @@ export function AccountPreferencesView() {
         isSuperAdmin={isSuperAdmin}
       />
 
-      {persistError && (
+      {vm.persistError && (
         <Alert variant="destructive" data-testid="preferences-save-error-alert">
-          <AlertDescription className="text-xs font-medium">{persistError}</AlertDescription>
+          <AlertDescription className="text-xs font-medium">{vm.persistError}</AlertDescription>
         </Alert>
       )}
 
       <ErgonomicsLiveStage
-        theme={theme}
-        accentHue={accent}
-        density={density}
-        privacyBlur={privacyBlur}
+        theme={vm.theme}
+        density={vm.density}
+        highContrast={vm.highContrast}
+        fontSizeScale={vm.fontSizeScale}
       />
 
       <AppearancePreferencesSection
         t={t}
-        theme={theme}
-        accent={accent}
-        availableAccents={availableAccents}
-        onThemeChange={setTheme}
-        onAccentChange={setAccent}
+        theme={vm.theme}
+        highContrast={vm.highContrast}
+        fontSizeScale={vm.fontSizeScale}
+        onThemeChange={vm.setTheme}
+        onHighContrastChange={vm.setHighContrast}
+        onFontSizeScaleChange={vm.setFontSizeScale}
       />
 
       <DensityPrivacyPreferencesSection
         t={t}
-        density={density}
-        privacyBlur={privacyBlur}
-        onDensityChange={setDensity}
-        onPrivacyBlurChange={setPrivacyBlur}
-      />
-
-      <ToastViewportPreferencesSection
-        t={t}
-        isRtl={isRtl}
-        currentLogicalPosition={currentLogicalPosition}
-        onSelectPosition={handleSelectLogicalPosition}
-        onTriggerTestToast={() => handleTriggerSmartTestToast()}
+        density={vm.density}
+        onDensityChange={vm.setDensity}
       />
 
       <RegionalPreferencesSection
         t={t}
-        language={prefLanguage}
-        numeralSystem={numeralSystem}
-        timezone={timezone}
+        language={vm.language}
+        timezone={vm.timezone}
         quickTimezones={quickTimezones}
-        reducedMotion={reducedMotion}
-        onLanguageChange={setLanguage}
-        onNumeralSystemChange={setNumeralSystem}
-        onTimezoneChange={setTimezone}
-        onReducedMotionChange={setReducedMotion}
+        reducedMotion={vm.reducedMotion}
+        onLanguageChange={vm.setLanguage}
+        onTimezoneChange={vm.setTimezone}
+        onReducedMotionChange={vm.setReducedMotion}
       />
 
       <StartupPreferencesSection
         t={t}
         language={language}
-        startupTarget={startupTarget}
-        activeContextKey={activeContextKey || storeContextKey}
+        startupTarget={vm.startupTarget}
+        activeContextKey={vm.activeContextKey || storeContextKey}
         activeContextLabel={activeContextLabel}
         isImpersonating={isImpersonating}
-        isEnforcedByRole={isStartupTargetEnforcedByRole}
-        enforcingRoleName={enforcingRoleName}
-        fallbackActive={startupTargetFallbackActive}
-        fallbackReason={startupTargetFallbackReason}
+        isEnforcedByRole={vm.isStartupTargetEnforcedByRole}
+        enforcingRoleName={vm.enforcingRoleName}
+        fallbackActive={vm.startupTargetFallbackActive}
+        fallbackReason={vm.startupTargetFallbackReason}
         workspaceGroups={workspaceGroups}
         cachedWorkspaces={cachedWorkspaces}
         landingTargetCatalog={landingTargetCatalog}
         isCatalogLoading={isLandingCatalogLoading}
-        onStartupTargetChange={setStartupTarget}
-        onResetStartupTarget={clearStartupTarget}
+        onStartupTargetChange={vm.setStartupTarget}
+        onResetStartupTarget={vm.clearStartupTarget}
       />
 
       <WorkspaceStartPagesSection
@@ -297,43 +242,41 @@ export function AccountPreferencesView() {
 
       <RecordDisplayPreferencesPanel
         scope="global"
-        globalPreferences={preferences?.recordDisplay?.global ?? DEFAULT_GLOBAL_RECORD_PREFERENCES}
+        globalPreferences={
+          vm.preferences?.recordDisplay?.global ?? DEFAULT_GLOBAL_RECORD_PREFERENCES
+        }
         isImpersonating={isImpersonating}
-        onApplyGlobal={async (next) => {
-          if (isImpersonating) return false;
-          try {
-            await patchRecordDisplayPreferences({
+        onApplyGlobal={(next) =>
+          runRecordDisplayMutation(() =>
+            vm.patchRecordDisplayPreferences({
               globalViewMode: next.viewMode,
               globalEditMode: next.editMode,
-              rowVersion: preferences?.rowVersion ?? null,
-            });
-            return true;
-          } catch (err) {
-            if (isConcurrencyConflictError(err)) {
-              toast.warning(t("recordExperience.conflictWarning"));
-            } else {
-              toast.error(resolveProfileSaveErrorMessage(err, t));
-            }
-            return false;
-          }
-        }}
-        onResetGlobal={async () => {
-          if (isImpersonating) return false;
-          try {
-            await patchRecordDisplayPreferences({
+              rowVersion: vm.preferences?.rowVersion ?? null,
+            }),
+          )
+        }
+        onResetGlobal={() =>
+          runRecordDisplayMutation(() =>
+            vm.patchRecordDisplayPreferences({
               resetGlobal: true,
-              rowVersion: preferences?.rowVersion ?? null,
-            });
-            return true;
-          } catch (err) {
-            if (isConcurrencyConflictError(err)) {
-              toast.warning(t("recordExperience.conflictWarning"));
-            } else {
-              toast.error(resolveProfileSaveErrorMessage(err, t));
-            }
-            return false;
-          }
-        }}
+              rowVersion: vm.preferences?.rowVersion ?? null,
+            }),
+          )
+        }
+      />
+
+      <ConfirmationDialog
+        open={resetDialogOpen}
+        onOpenChange={setResetDialogOpen}
+        variant="warning"
+        preventAutoClose
+        isLoading={isResettingDefaults}
+        title={t("profile.preferences.resetDefaultsTitle")}
+        description={t("profile.preferences.resetDefaultsDesc")}
+        confirmText={t("profile.preferences.resetDefaultsConfirm")}
+        cancelText={t("common.cancel")}
+        onConfirm={handleConfirmResetDefaults}
+        data-testid="reset-preferences-confirm-dialog"
       />
     </div>
   );
