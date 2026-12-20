@@ -209,7 +209,12 @@ export function useLeadsCrudConfig(params: UseLeadsCrudConfigParams) {
       searchConfig: { enabled: true, placeholder: t("crmLeads.actions.searchPlaceholder") },
       viewSwitchPosition: "toolbar",
       getRowHref: (lead) => `/crm/leads/${encodeURIComponent(lead.id)}`,
-      recordExperience: { registryKey: "crm.leads" },
+      recordExperience: {
+        registryKey: "crm.leads",
+        onNavigateFullPage: (lead) => {
+          navigateLead(lead.id);
+        },
+      },
       detailDrawerTitle: (lead) => lead.title,
       detailDrawerSubtitle: (lead) =>
         [lead.companyName || lead.fullName, t("crmLeads.drawer.leadRef", { defaultValue: "Lead" })]

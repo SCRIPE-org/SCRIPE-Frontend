@@ -28,6 +28,7 @@ import DetailRecordPending from "@/shell/modules/pending/DetailRecordPending";
 const apiMocks = vi.hoisted(() => ({
   get: vi.fn(),
   patch: vi.fn(),
+  routerPush: vi.fn(),
   useCustomFieldsFormFields: vi.fn(() => ({
     fieldConfigs: [],
     isReady: true,
@@ -36,6 +37,22 @@ const apiMocks = vi.hoisted(() => ({
     refetch: vi.fn(),
   })),
 }));
+
+vi.mock("@core/routing/navigation", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@core/routing/navigation")>();
+  return {
+    ...actual,
+    usePathname: () => "/crm/clubs",
+    useRouter: () => ({
+      push: apiMocks.routerPush,
+      replace: vi.fn(),
+      back: vi.fn(),
+      forward: vi.fn(),
+      refresh: vi.fn(),
+      prefetch: vi.fn(),
+    }),
+  };
+});
 
 vi.mock("@core/crud/customFieldsExtension", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@core/crud/customFieldsExtension")>();
@@ -605,5 +622,108 @@ describe("SCRIPE-821 GenericCrudView RecordExperienceHost live wiring", () => {
       );
       expect(screen.queryByText("Unsaved changes")).not.toBeInTheDocument();
     });
+  });
+
+  it("renders view-mode More + Edit action footer inside RecordExperienceHost and transitions View -> Edit (GqXug)", async () => {
+    const qualifyAction = vi.fn();
+    const updateItem = vi.fn().mockResolvedValue({});
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+    render(
+      <QueryClientProvider client={qc}>
+        <I18nProvider initialLanguage="en">
+          <PermissionProvider>
+            <GenericCrudView<DemoRow>
+              viewModel={{ ...makeViewModel(), updateItem } as never}
+              config={{
+                titleKey: "Clubs",
+                subtitleKey: "Manage clubs",
+                resource: "crm.clubs",
+                permissions: { canView: true, canUpdate: true },
+                columns: [{ key: "name", label: "Name" }],
+                editFields: [{ name: "name", label: "Club Name", type: "text", required: true }],
+                getActions: () => [
+                  {
+                    label: "Qualify",
+                    onClick: qualifyAction,
+                  },
+                ],
+                renderDetailDrawer: (item) => <div data-testid="club-body">{item.name}</div>,
+                recordExperience: {
+                  registryKey: "crm.clubs",
+                  registryLabel: "Clubs",
+                  containerWidthOverride: 1280,
+                },
+              }}
+            />
+          </PermissionProvider>
+        </I18nProvider>
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click(within(screen.getByRole("table")).getByText("Alpha Club"));
+    expect(await screen.findByTestId("club-body")).toHaveTextContent("Alpha Club");
+
+    const moreBtn = await screen.findByTestId("crud-detail-drawer-more");
+    fireEvent.pointerDown(moreBtn, { button: 0, ctrlKey: false });
+    fireEvent.click(moreBtn);
+    const qualifyItem = await screen.findByRole("menuitem", { name: "Qualify" });
+    fireEvent.click(qualifyItem);
+    await waitFor(() => {
+      expect(qualifyAction).toHaveBeenCalledWith(expect.objectContaining({ id: "rec-1" }));
+    });
+
+    fireEvent.click(screen.getByTestId("crud-detail-drawer-edit"));
+    expect(await screen.findByDisplayValue("Alpha Club")).toBeInTheDocument();
+    expect(screen.queryByTestId("crud-detail-drawer-more")).not.toBeInTheDocument();
+  });
+
+  it("navigates via default router.push handoff and clears drawer state when full_page is active with getRowHref (GqXui)", async () => {
+    apiMocks.get.mockResolvedValueOnce({
+      rowVersion: "rv-fp",
+      recordDisplay: {
+        global: { viewMode: "full_page", editMode: "adaptive" },
+        registries: {},
+      },
+    });
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+    render(
+      <QueryClientProvider client={qc}>
+        <I18nProvider initialLanguage="en">
+          <PermissionProvider>
+            <GenericCrudView<DemoRow>
+              viewModel={makeViewModel() as never}
+              config={{
+                titleKey: "Clubs",
+                subtitleKey: "Manage clubs",
+                resource: "crm.clubs",
+                permissions: { canView: true, canUpdate: false },
+                columns: [{ key: "name", label: "Name" }],
+                getRowHref: (row) => `/crm/clubs/${row.id}`,
+                renderDetailDrawer: (item) => <div data-testid="club-fp-body">{item.name}</div>,
+                recordExperience: {
+                  registryKey: "crm.clubs",
+                  registryLabel: "Clubs",
+                  containerWidthOverride: 1280,
+                },
+              }}
+            />
+          </PermissionProvider>
+        </I18nProvider>
+      </QueryClientProvider>,
+    );
+
+    await waitFor(() => {
+      expect(apiMocks.get).toHaveBeenCalled();
+    });
+
+    fireEvent.click(within(screen.getByRole("table")).getByText("Alpha Club"));
+
+    await waitFor(() => {
+      expect(apiMocks.routerPush).toHaveBeenCalledWith("/crm/clubs/rec-1");
+    });
+    expect(screen.queryByTestId("record-host-full-page")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("club-fp-body")).not.toBeInTheDocument();
   });
 });
