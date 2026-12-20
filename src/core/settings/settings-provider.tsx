@@ -31,7 +31,6 @@ import {
   writeAdminOverrides,
   clearStaleAdminOverrides,
 } from "./persistence";
-import { SHELL_CHANGE_EVENT } from "@core/ui/layout/shared/shell-switch-config";
 import { applySettingsToDOM } from "./dom-applicator";
 import type { SettingsContextType } from "./context";
 import { SettingsContext, createCompatSetters } from "./context";
@@ -191,9 +190,18 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!isHydrated) return;
     applySettingsToDOM(settings);
-    const onShellChange = () => applySettingsToDOM(settings);
-    window.addEventListener(SHELL_CHANGE_EVENT, onShellChange);
-    return () => window.removeEventListener(SHELL_CHANGE_EVENT, onShellChange);
+    if (typeof MutationObserver === "undefined") return;
+    // Observe html[data-shell] directly so same-tab toggles, cross-tab storage
+    // updates, emergency kill-switch fallbacks, and unmount resets all re-apply
+    // cosmetic attributes deterministically after data-shell mutates.
+    const observer = new MutationObserver(() => {
+      applySettingsToDOM(settings);
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-shell"],
+    });
+    return () => observer.disconnect();
   }, [settings, isHydrated]);
 
   // ── Generic update function (Gap #9/#14: enforce admin override locks) ──

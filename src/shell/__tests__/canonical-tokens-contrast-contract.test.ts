@@ -66,6 +66,26 @@ function mixHex(aHex: string, weightA: number, bHex: string): [number, number, n
   ];
 }
 
+function parseHexToken(block: string, token: string): [number, number, number] {
+  const match = block.match(new RegExp(`${token}:\\s*(#[0-9a-fA-F]{3,6})`));
+  if (!match) {
+    throw new Error(`Missing hex token ${token}`);
+  }
+  return hexToRgb(match[1]);
+}
+
+function parseColorMixHexToken(block: string, token: string): [number, number, number] {
+  const match = block.match(
+    new RegExp(
+      `${token}:\\s*color-mix\\(\\s*in srgb,\\s*(#[0-9a-fA-F]{3,6})\\s+([\\d.]+)%,\\s*(#[0-9a-fA-F]{3,6})\\s*\\)`,
+    ),
+  );
+  if (!match) {
+    throw new Error(`Missing color-mix hex token ${token}`);
+  }
+  return mixHex(match[1], Number(match[2]) / 100, match[3]);
+}
+
 function parseHslToken(block: string, token: string): [number, number, number] {
   const match = block.match(new RegExp(`${token}:\\s*([\\d.]+)\\s+([\\d.]+)%\\s+([\\d.]+)%;`));
   if (!match) {
@@ -124,40 +144,118 @@ describe("canonical-tokens-contrast-contract (SCRIPE-816)", () => {
   });
 
   it("satisfies WCAG 2.2 AA contrast for Light & Dark semantic ladders and status washes", () => {
-    const lightSurface = hexToRgb("#ffffff");
-    const lightRaised = hexToRgb("#eef0eb");
-    const darkSurface = hexToRgb("#15181c");
-    const darkRaised2 = hexToRgb("#272d36");
-
-    // Light ink & borders
-    expect(contrastRatio(hexToRgb("#0d0d0e"), lightSurface)).toBeGreaterThanOrEqual(19.0);
-    expect(contrastRatio(hexToRgb("#4b504c"), lightSurface)).toBeGreaterThanOrEqual(8.0);
-    expect(contrastRatio(hexToRgb("#5e635e"), lightSurface)).toBeGreaterThanOrEqual(6.1);
-    expect(contrastRatio(hexToRgb("#5e635e"), lightRaised)).toBeGreaterThanOrEqual(5.3);
-    expect(contrastRatio(hexToRgb("#767c75"), lightSurface)).toBeGreaterThanOrEqual(4.2);
-    expect(contrastRatio(hexToRgb("#4c6200"), lightSurface)).toBeGreaterThanOrEqual(6.8);
-    expect(contrastRatio(mixHex("#4c6200", 0.72, "#767c75"), lightSurface)).toBeGreaterThanOrEqual(
-      6.0,
+    const scripeLightStart = GLOBALS_CSS.indexOf("--scripe-signal:");
+    const scripeLightBlock = extractBlock(
+      ":root {",
+      GLOBALS_CSS.lastIndexOf(":root {", scripeLightStart),
+    );
+    const scripeDarkBlock = extractBlock(".dark {", scripeLightStart);
+    const nxDarkStart = GLOBALS_CSS.indexOf("evolved dark ladder");
+    const nxDarkBlock = extractBlock(":root {", GLOBALS_CSS.lastIndexOf(":root {", nxDarkStart));
+    const nxLightStart = GLOBALS_CSS.indexOf("mineral paper light ladder");
+    const nxLightBlock = extractBlock(
+      ":root:not(.dark) {",
+      GLOBALS_CSS.lastIndexOf(":root:not(.dark) {", nxLightStart),
     );
 
-    // Dark ink & borders
-    expect(contrastRatio(hexToRgb("#f7f8f5"), darkSurface)).toBeGreaterThanOrEqual(16.0);
-    expect(contrastRatio(hexToRgb("#b9bdb8"), darkSurface)).toBeGreaterThanOrEqual(9.0);
-    expect(contrastRatio(hexToRgb("#909691"), darkSurface)).toBeGreaterThanOrEqual(5.8);
-    expect(contrastRatio(hexToRgb("#909691"), darkRaised2)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(hexToRgb("#6e7681"), darkSurface)).toBeGreaterThanOrEqual(3.8);
-    expect(contrastRatio(hexToRgb("#6e7681"), darkRaised2)).toBeGreaterThanOrEqual(3.0);
+    const lightSurface = parseHexToken(scripeLightBlock, "--scripe-surface");
+    const lightRaised = parseHexToken(scripeLightBlock, "--scripe-surface-subtle");
+    const darkSurface = parseHexToken(scripeDarkBlock, "--scripe-surface");
+    const darkRaised2 = parseHexToken(scripeDarkBlock, "--scripe-surface-raised-2");
 
-    // Light & Dark status washes
-    expect(contrastRatio(hexToRgb("#126e43"), hexToRgb("#e7f7ef"))).toBeGreaterThanOrEqual(5.5);
-    expect(contrastRatio(hexToRgb("#765700"), hexToRgb("#fff4d6"))).toBeGreaterThanOrEqual(6.0);
-    expect(contrastRatio(hexToRgb("#b4232a"), hexToRgb("#fdebec"))).toBeGreaterThanOrEqual(5.6);
-    expect(contrastRatio(hexToRgb("#0b5d85"), hexToRgb("#e6f3fa"))).toBeGreaterThanOrEqual(6.3);
+    // Light ink, borders & CTA perimeter parsed directly from globals.css
+    expect(
+      contrastRatio(parseHexToken(scripeLightBlock, "--scripe-text"), lightSurface),
+    ).toBeGreaterThanOrEqual(19.0);
+    expect(
+      contrastRatio(parseHexToken(scripeLightBlock, "--scripe-text-muted"), lightSurface),
+    ).toBeGreaterThanOrEqual(8.0);
+    expect(
+      contrastRatio(parseHexToken(scripeLightBlock, "--scripe-text-faint"), lightSurface),
+    ).toBeGreaterThanOrEqual(6.1);
+    expect(
+      contrastRatio(parseHexToken(scripeLightBlock, "--scripe-text-faint"), lightRaised),
+    ).toBeGreaterThanOrEqual(5.3);
+    expect(
+      contrastRatio(parseHexToken(scripeLightBlock, "--scripe-border-strong"), lightSurface),
+    ).toBeGreaterThanOrEqual(4.2);
+    expect(
+      contrastRatio(parseHexToken(scripeLightBlock, "--scripe-accent-text"), lightSurface),
+    ).toBeGreaterThanOrEqual(6.8);
+    expect(
+      contrastRatio(parseColorMixHexToken(nxLightBlock, "--nx-accent-fill-border"), lightSurface),
+    ).toBeGreaterThanOrEqual(6.0);
 
-    expect(contrastRatio(hexToRgb("#61d49a"), hexToRgb("#11211c"))).toBeGreaterThanOrEqual(9.0);
-    expect(contrastRatio(hexToRgb("#f2c94c"), hexToRgb("#2b2110"))).toBeGreaterThanOrEqual(9.9);
-    expect(contrastRatio(hexToRgb("#ff6b6b"), hexToRgb("#2a1418"))).toBeGreaterThanOrEqual(6.2);
-    expect(contrastRatio(hexToRgb("#7dd3fc"), hexToRgb("#102230"))).toBeGreaterThanOrEqual(9.7);
+    // Dark ink & borders parsed directly from globals.css
+    expect(
+      contrastRatio(parseHexToken(scripeDarkBlock, "--scripe-text"), darkSurface),
+    ).toBeGreaterThanOrEqual(16.0);
+    expect(
+      contrastRatio(parseHexToken(scripeDarkBlock, "--scripe-text-muted"), darkSurface),
+    ).toBeGreaterThanOrEqual(9.0);
+    expect(
+      contrastRatio(parseHexToken(scripeDarkBlock, "--scripe-text-faint"), darkSurface),
+    ).toBeGreaterThanOrEqual(5.8);
+    expect(
+      contrastRatio(parseHexToken(scripeDarkBlock, "--scripe-text-faint"), darkRaised2),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      contrastRatio(parseHexToken(scripeDarkBlock, "--scripe-border-strong"), darkSurface),
+    ).toBeGreaterThanOrEqual(3.8);
+    expect(
+      contrastRatio(parseHexToken(scripeDarkBlock, "--scripe-border-strong"), darkRaised2),
+    ).toBeGreaterThanOrEqual(3.0);
+
+    // Light & Dark status washes parsed directly from globals.css
+    expect(
+      contrastRatio(
+        parseHexToken(scripeLightBlock, "--scripe-success"),
+        parseHexToken(nxLightBlock, "--nx-success-bg"),
+      ),
+    ).toBeGreaterThanOrEqual(5.5);
+    expect(
+      contrastRatio(
+        parseHexToken(scripeLightBlock, "--scripe-warning"),
+        parseHexToken(nxLightBlock, "--nx-warning-bg"),
+      ),
+    ).toBeGreaterThanOrEqual(6.0);
+    expect(
+      contrastRatio(
+        parseHexToken(scripeLightBlock, "--scripe-destructive"),
+        parseHexToken(nxLightBlock, "--nx-danger-bg"),
+      ),
+    ).toBeGreaterThanOrEqual(5.6);
+    expect(
+      contrastRatio(
+        parseHexToken(scripeLightBlock, "--scripe-info"),
+        parseHexToken(nxLightBlock, "--nx-info-bg"),
+      ),
+    ).toBeGreaterThanOrEqual(6.3);
+
+    expect(
+      contrastRatio(
+        parseHexToken(scripeDarkBlock, "--scripe-success"),
+        parseHexToken(nxDarkBlock, "--nx-success-bg"),
+      ),
+    ).toBeGreaterThanOrEqual(9.0);
+    expect(
+      contrastRatio(
+        parseHexToken(scripeDarkBlock, "--scripe-warning"),
+        parseHexToken(nxDarkBlock, "--nx-warning-bg"),
+      ),
+    ).toBeGreaterThanOrEqual(9.9);
+    expect(
+      contrastRatio(
+        parseHexToken(scripeDarkBlock, "--scripe-destructive"),
+        parseHexToken(nxDarkBlock, "--nx-danger-bg"),
+      ),
+    ).toBeGreaterThanOrEqual(6.2);
+    expect(
+      contrastRatio(
+        parseHexToken(scripeDarkBlock, "--scripe-info"),
+        parseHexToken(nxDarkBlock, "--nx-info-bg"),
+      ),
+    ).toBeGreaterThanOrEqual(9.7);
   });
 
   it("ensures every Light and Dark --chart-1..8 token clears SC 1.4.11 (>= 3.0:1)", () => {
