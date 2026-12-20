@@ -3,14 +3,7 @@
 import { Lock } from "lucide-react";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { Badge } from "@core/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@core/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { FinanceInvoiceDetail } from "../../domain/entities/Finance";
 import {
@@ -54,7 +47,9 @@ export function FinanceInvoiceLinesPanel({ invoice, scopeMaps }: FinanceInvoiceL
               <TableRow>
                 <TableHead>{t("finance.receivables.detail.lineDescription")}</TableHead>
                 <TableHead>{t("finance.receivables.detail.lineScope")}</TableHead>
-                <TableHead className="text-end">{t("finance.receivables.detail.lineTotal")}</TableHead>
+                <TableHead className="text-end">
+                  {t("finance.receivables.detail.lineTotal")}
+                </TableHead>
                 <TableHead className="text-end">
                   {t("finance.receivables.detail.lineAllocated")}
                 </TableHead>

@@ -199,7 +199,9 @@ export function usePipelineStudioModals({
     if (!newWfNameEn.trim()) return;
     const selectedTpl =
       newWfTemplateId !== "none"
-        ? availableTemplates.find((tpl) => tpl.id === newWfTemplateId || tpl.code === newWfTemplateId)
+        ? availableTemplates.find(
+            (tpl) => tpl.id === newWfTemplateId || tpl.code === newWfTemplateId,
+          )
         : undefined;
     const c = createWorkflow({
       entityType: newWfEntityType,

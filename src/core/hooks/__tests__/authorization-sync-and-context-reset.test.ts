@@ -68,7 +68,10 @@ describe("ORG-NART-14 authorization sync & 403 tenant context reset", () => {
         STORAGE_KEYS.tenant_context,
         JSON.stringify({ id: "enc-stale-tenant", name: "Stale" }),
       );
-      sessionStorage.setItem("scr_tenant_breadcrumbs", JSON.stringify([{ id: "enc-stale-tenant", name: "Stale" }]));
+      sessionStorage.setItem(
+        "scr_tenant_breadcrumbs",
+        JSON.stringify([{ id: "enc-stale-tenant", name: "Stale" }]),
+      );
       sessionStorage.setItem(STORAGE_KEYS.lastAuthRefresh, "1700000000");
       useNavigationStore.setState({
         allRoutes: new Set(["/crm/leads"]),
@@ -118,7 +121,10 @@ describe("ORG-NART-14 authorization sync & 403 tenant context reset", () => {
     const unsubscribe = subscribeTenantContextRejected(listener);
 
     broadcastTenantContext("enc-foreign-tenant");
-    sessionStorage.setItem(STORAGE_KEYS.tenant_context, JSON.stringify({ id: "enc-foreign-tenant" }));
+    sessionStorage.setItem(
+      STORAGE_KEYS.tenant_context,
+      JSON.stringify({ id: "enc-foreign-tenant" }),
+    );
 
     const responseHandlers = (
       venueService as unknown as {

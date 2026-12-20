@@ -1085,6 +1085,10 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   const [detailDrawerItem, setDetailDrawerItem] = useState<T | null>(null);
   const [recordPrefsOpen, setRecordPrefsOpen] = useState(false);
   const [recordHostIntent, setRecordHostIntent] = useState<RecordHostIntent>("view");
+  const [hostEditDirty, setHostEditDirty] = useState(false);
+  const [pendingHostLeave, setPendingHostLeave] = useState<
+    { kind: "close" } | { kind: "open"; row: T } | null
+  >(null);
   const lastActivatedTriggerRef = useRef<HTMLElement | null>(null);
   const activeDetailDrawerItem = useMemo(() => {
     if (!detailDrawerItem) return null;
@@ -1095,10 +1099,25 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       detailDrawerItem
     );
   }, [detailDrawerItem, viewModel.items]);
-  const closeDetailDrawer = useCallback(() => {
+  const closeDetailDrawerImmediate = useCallback(() => {
     setDetailDrawerItem(null);
     setRecordHostIntent("view");
-  }, []);
+    setHostEditDirty(false);
+    setPendingHostLeave(null);
+  }, [setDetailDrawerItem, setRecordHostIntent, setHostEditDirty, setPendingHostLeave]);
+  const closeDetailDrawer = useCallback(() => {
+    if (recordExperienceConfig && recordHostIntent === "edit" && hostEditDirty) {
+      setPendingHostLeave({ kind: "close" });
+      return;
+    }
+    closeDetailDrawerImmediate();
+  }, [
+    closeDetailDrawerImmediate,
+    hostEditDirty,
+    recordExperienceConfig,
+    recordHostIntent,
+    setPendingHostLeave,
+  ]);
   const hostActiveRecord = recordExperienceConfig ? activeDetailDrawerItem : null;
   const hostEditItem = recordHostIntent === "edit" ? hostActiveRecord : null;
   const hostViewItem = recordHostIntent === "view" ? hostActiveRecord : null;
@@ -1569,13 +1588,29 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     containerWidth: recordExperienceConfig?.containerWidthOverride ?? 1280,
     enabled: Boolean(recordExperienceConfig),
   });
-  const openRecordForView = useCallback((row: T) => {
-    if (typeof document !== "undefined" && document.activeElement instanceof HTMLElement) {
-      lastActivatedTriggerRef.current = document.activeElement;
-    }
-    setRecordHostIntent("view");
-    setDetailDrawerItem(row);
-  }, []);
+  const openRecordForView = useCallback(
+    (row: T) => {
+      if (recordExperienceConfig && recordHostIntent === "edit" && hostEditDirty) {
+        setPendingHostLeave({ kind: "open", row });
+        return;
+      }
+      if (typeof document !== "undefined" && document.activeElement instanceof HTMLElement) {
+        lastActivatedTriggerRef.current = document.activeElement;
+      }
+      setHostEditDirty(false);
+      setRecordHostIntent("view");
+      setDetailDrawerItem(row);
+    },
+    [
+      hostEditDirty,
+      recordExperienceConfig,
+      recordHostIntent,
+      setPendingHostLeave,
+      setHostEditDirty,
+      setRecordHostIntent,
+      setDetailDrawerItem,
+    ],
+  );
 
   const initialSummaryCollapsed =
     props.defaultSummaryCollapsed ??
@@ -3327,7 +3362,9 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
               );
               return (
                 <GenericForm
+                  key={String((record as any)?.id ?? "host-edit")}
                   fields={hostFields}
+                  onDirtyChange={intent === "edit" ? setHostEditDirty : undefined}
                   submitDisabled={Boolean(
                     intent === "edit" &&
                     config?.entityTypeKey &&
@@ -3379,7 +3416,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                     if (viewModel.confirmUpdateSuccess) {
                       viewModel.confirmUpdateSuccess();
                     }
-                    closeDetailDrawer();
+                    closeDetailDrawerImmediate();
                   }}
                   onCancel={closeDetailDrawer}
                   readOnly={intent === "view"}
@@ -3884,6 +3921,36 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
           onApplyRegistry={syncedRecordPrefs.applyRegistryOverride}
           onResetOverride={syncedRecordPrefs.resetOverride}
           isImpersonating={syncedRecordPrefs.isImpersonating}
+        />
+      )}
+
+      {/* Unsaved-changes guard for RecordExperienceHost inline edit mode (`SCRIPE-1112`) */}
+      {recordExperienceConfig && (
+        <ConfirmationDialog
+          open={Boolean(pendingHostLeave)}
+          onOpenChange={(nextOpen) => {
+            if (!nextOpen) {
+              setPendingHostLeave(null);
+            }
+          }}
+          variant="warning"
+          title={t("recordExperience.form.unsavedTitle")}
+          description={t("recordExperience.form.unsavedDescription")}
+          confirmText={t("recordExperience.form.discardChanges")}
+          cancelText={t("recordExperience.form.keepEditing")}
+          onConfirm={() => {
+            const pending = pendingHostLeave;
+            setPendingHostLeave(null);
+            setHostEditDirty(false);
+            if (!pending) return;
+            if (pending.kind === "close") {
+              closeDetailDrawerImmediate();
+            } else {
+              setRecordHostIntent("view");
+              setDetailDrawerItem(pending.row);
+            }
+          }}
+          onCancel={() => setPendingHostLeave(null)}
         />
       )}
 

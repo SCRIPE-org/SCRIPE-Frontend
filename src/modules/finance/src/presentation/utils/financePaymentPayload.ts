@@ -86,7 +86,9 @@ export async function buildRecordPaymentDraft(params: {
     fetchInvoiceDetail,
   } = params;
 
-  const branchId = effectiveStandalone ? recordBranchId || null : (selectedInvoice?.branchId ?? null);
+  const branchId = effectiveStandalone
+    ? recordBranchId || null
+    : (selectedInvoice?.branchId ?? null);
   const siteId = effectiveStandalone ? recordSiteId || null : (selectedInvoice?.siteId ?? null);
   const departmentId = effectiveStandalone
     ? recordDepartmentId || null

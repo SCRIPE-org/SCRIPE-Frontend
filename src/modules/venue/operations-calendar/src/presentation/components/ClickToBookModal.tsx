@@ -1,12 +1,22 @@
 "use client";
 
 import { ArrowRight, Timer } from "lucide-react";
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@core/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@core/ui/sheet";
 import { Button } from "@core/ui/button";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { useI18n } from "@core/providers/i18n-provider";
 import { cn } from "@core/common/utils";
-import { useClickToBookViewModel, type UseClickToBookProps } from "../viewmodels/useClickToBookViewModel";
+import {
+  useClickToBookViewModel,
+  type UseClickToBookProps,
+} from "../viewmodels/useClickToBookViewModel";
 import { BookingStepperHeader } from "./booking-steps/BookingStepperHeader";
 import { BookingContextSummary } from "./booking-steps/BookingContextSummary";
 import { BookingCourtStep } from "./booking-steps/BookingCourtStep";
@@ -218,7 +228,9 @@ export function ClickToBookModal(props: ClickToBookModalProps) {
                 variant="outline"
                 size="sm"
                 onClick={() =>
-                  vm.step > (vm.isContextual ? 1 : 0) ? vm.setStep(vm.step - 1) : onOpenChange(false)
+                  vm.step > (vm.isContextual ? 1 : 0)
+                    ? vm.setStep(vm.step - 1)
+                    : onOpenChange(false)
                 }
                 className="text-xs font-semibold"
               >
@@ -232,7 +244,9 @@ export function ClickToBookModal(props: ClickToBookModalProps) {
                   type="button"
                   variant="default"
                   size="sm"
-                  onClick={() => (vm.step === 0 ? void vm.handleStep0Next() : vm.setStep(vm.step + 1))}
+                  onClick={() =>
+                    vm.step === 0 ? void vm.handleStep0Next() : vm.setStep(vm.step + 1)
+                  }
                   loading={vm.step === 0 && vm.step0Checking}
                   disabled={
                     (vm.step === 0 && (vm.step0Checking || !vm.selectedResource)) ||

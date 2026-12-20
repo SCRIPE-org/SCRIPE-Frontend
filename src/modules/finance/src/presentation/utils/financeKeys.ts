@@ -3,7 +3,9 @@ import type { FinanceAnalyticsFilter, FinanceListFilter } from "../../domain/ent
 function normalizeFilter<T extends object>(filter?: T): Record<string, unknown> {
   if (!filter) return {};
   return Object.fromEntries(
-    Object.entries(filter as Record<string, unknown>).filter(([, v]) => v !== undefined && v !== ""),
+    Object.entries(filter as Record<string, unknown>).filter(
+      ([, v]) => v !== undefined && v !== "",
+    ),
   );
 }
 

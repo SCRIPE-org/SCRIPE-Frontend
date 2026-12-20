@@ -17,7 +17,10 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { usePermissions } from "@core/hooks/use-permissions";
 import { useNavigation } from "@core/providers/navigation-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
-import { useActiveTenantIdSafe, useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
+import {
+  useActiveTenantIdSafe,
+  useActiveTenantScopeKey,
+} from "@core/hooks/use-active-tenant-scope";
 import { useAppStore } from "@core/store/useAppStore";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import type { MenuTreeNode, MenuItemOverrideInfo } from "../../domain/entities/MenuItem";

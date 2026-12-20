@@ -103,10 +103,7 @@ vi.mock("@microsoft/signalr", () => {
 });
 
 import { SignalRProvider } from "../signalr-provider";
-import {
-  NotificationSignalRProvider,
-  useNotificationHub,
-} from "../notification-provider";
+import { NotificationSignalRProvider, useNotificationHub } from "../notification-provider";
 import { TenantContextProvider, useTenantContext } from "../tenant-context-provider";
 import { PermissionProvider } from "../permission-provider";
 

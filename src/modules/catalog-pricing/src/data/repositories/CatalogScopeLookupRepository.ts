@@ -1,4 +1,7 @@
-import type { CatalogPartyLookupOption, CatalogScopeOption } from "../../domain/entities/CatalogPricing";
+import type {
+  CatalogPartyLookupOption,
+  CatalogScopeOption,
+} from "../../domain/entities/CatalogPricing";
 import type {
   ICatalogScopeLookupRepository,
   ICatalogScopeLookupService,

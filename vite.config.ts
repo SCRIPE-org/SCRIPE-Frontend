@@ -129,7 +129,13 @@ export default defineConfig(({ mode, command, isPreview }) => {
               { ...split, name: "icons", test: /\/lucide-react\/dist\/esm\/icons\// },
               { ...split, name: "locales", test: /\/locales\/.*\.(en|ar)\.ts$/ },
               { ...split, name: "code-editor", test: /\/node_modules\/@(codemirror|lezer)\// },
-              { ...split, name: "rich-text", test: /\/node_modules\/(?:@tiptap\/|prosemirror-)/ },
+              // Keep ProseMirror's eager data structures with the editor. Splitting
+              // RopeSequence into the UI chunk creates a cycle during history initialization.
+              {
+                ...split,
+                name: "rich-text",
+                test: /\/node_modules\/(?:@tiptap\/|prosemirror-|rope-sequence\/|orderedmap\/)/,
+              },
               { ...split, name: "flow", test: /\/node_modules\/@xyflow\// },
             ],
           },

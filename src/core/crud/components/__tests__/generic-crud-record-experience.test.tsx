@@ -15,7 +15,10 @@ import { PermissionProvider } from "@core/providers/permission-provider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useAppStore } from "@core/store/useAppStore";
 import { GenericCrudView } from "../generic-crud-view";
-import { useSyncedRecordDisplayPreferences } from "@core/record-experience";
+import {
+  buildRecordPreferencesStorageKey,
+  useSyncedRecordDisplayPreferences,
+} from "@core/record-experience";
 import DashboardOverviewPending from "@/shell/modules/pending/DashboardOverviewPending";
 import ComposerFormPending from "@/shell/modules/pending/ComposerFormPending";
 import AnalyticsPending from "@/shell/modules/pending/AnalyticsPending";
@@ -431,5 +434,176 @@ describe("SCRIPE-821 GenericCrudView RecordExperienceHost live wiring", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Edit Beta Academy" }));
     // Gg7j7: function-valued editFields resolved against host record ("Beta Academy")
     expect(await screen.findByText(/Rename Beta Academy/i)).toBeInTheDocument();
+  });
+
+  it("overrides stale localStorage when GET returns recordDisplay: null and drops stale in-flight PATCH on scope switch (GAP-1112-02)", async () => {
+    const store = new Map<string, string>();
+    const getItemSpy = vi
+      .spyOn(window.localStorage, "getItem")
+      .mockImplementation((k: string) => store.get(k) ?? null);
+    const setItemSpy = vi
+      .spyOn(window.localStorage, "setItem")
+      .mockImplementation((k: string, v: string) => {
+        store.set(k, v);
+      });
+
+    try {
+      const capability = {
+        registryKey: "crm.clubs",
+        allowedViewModes: ["side_sheet", "dialog", "split_view"] as const,
+        allowedEditModes: ["side_sheet", "dialog"] as const,
+        domainDefaultView: "side_sheet" as const,
+        domainDefaultEdit: "dialog" as const,
+      };
+      const staleKey = buildRecordPreferencesStorageKey("platform", "actor-1");
+      store.set(
+        staleKey,
+        JSON.stringify({
+          global: { viewMode: "dialog", editMode: "dialog" },
+          registries: {},
+        }),
+      );
+
+      // Clean server response (`recordDisplay: null`) must override stale local cache
+      apiMocks.get.mockResolvedValueOnce({ rowVersion: "rv-clean", recordDisplay: null });
+      const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      const wrapper = ({ children }: { children: React.ReactNode }) => (
+        <QueryClientProvider client={qc}>
+          <I18nProvider initialLanguage="en">{children}</I18nProvider>
+        </QueryClientProvider>
+      );
+
+      const { result, rerender } = renderHook(
+        () =>
+          useSyncedRecordDisplayPreferences({
+            capability,
+            containerWidth: 1280,
+            enabled: true,
+          }),
+        { wrapper },
+      );
+
+      await waitFor(() => expect(result.current.rowVersion).toBe("rv-clean"));
+      expect(result.current.resolvedView.mode).toBe("side_sheet");
+
+      // In-flight PATCH scope-switch race: stale actor-1 PATCH resolves after switching to actor-2
+      let resolveStalePatch!: (val: unknown) => void;
+      apiMocks.patch.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveStalePatch = resolve;
+          }),
+      );
+      apiMocks.get.mockResolvedValueOnce({
+        rowVersion: "rv-actor-2",
+        recordDisplay: null,
+      });
+
+      let pendingPromise!: Promise<boolean>;
+      act(() => {
+        pendingPromise = result.current.applyGlobalPreferences({ viewMode: "split_view" });
+      });
+
+      await act(async () => {
+        useAppStore.setState({ user: { id: "actor-2", tenantId: "tenant-2" } as never });
+      });
+      rerender();
+      await waitFor(() => expect(result.current.rowVersion).toBe("rv-actor-2"));
+
+      let ok = true;
+      await act(async () => {
+        resolveStalePatch({
+          rowVersion: "rv-stale-99",
+          recordDisplay: {
+            global: { viewMode: "split_view", editMode: "adaptive" },
+            registries: {},
+          },
+        });
+        ok = await pendingPromise;
+      });
+
+      expect(ok).toBe(false);
+      expect(result.current.rowVersion).toBe("rv-actor-2");
+      expect(result.current.resolvedView.mode).toBe("side_sheet");
+      expect(store.get(buildRecordPreferencesStorageKey("platform", "actor-2"))).toBeUndefined();
+    } finally {
+      getItemSpy.mockRestore();
+      setItemSpy.mockRestore();
+    }
+  });
+
+  it("guards unsaved host edit edits with ConfirmationDialog on close and split-view record switch (GAP-1112-04)", async () => {
+    const updateItem = vi.fn().mockResolvedValue({});
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+    render(
+      <QueryClientProvider client={qc}>
+        <I18nProvider initialLanguage="en">
+          <PermissionProvider>
+            <GenericCrudView<DemoRow>
+              viewModel={{ ...makeViewModel(), updateItem } as never}
+              config={{
+                titleKey: "Clubs",
+                subtitleKey: "Manage clubs",
+                resource: "crm.clubs",
+                permissions: { canView: true, canUpdate: true },
+                columns: [{ key: "name", label: "Name" }],
+                editFields: [{ name: "name", label: "Club Name", type: "text", required: true }],
+                renderDetailDrawer: (item, helpers) => (
+                  <button type="button" onClick={helpers.onEdit}>
+                    Edit {item.name}
+                  </button>
+                ),
+                recordExperience: {
+                  registryKey: "crm.clubs",
+                  registryLabel: "Clubs",
+                  containerWidthOverride: 1280,
+                  capability: {
+                    domainDefaultView: "split_view",
+                    domainDefaultEdit: "side_sheet",
+                    allowedViewModes: ["split_view", "side_sheet"],
+                    allowedEditModes: ["side_sheet", "dialog"],
+                  },
+                },
+              }}
+            />
+          </PermissionProvider>
+        </I18nProvider>
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click(within(screen.getByRole("table")).getByText("Alpha Club"));
+    fireEvent.click(await screen.findByRole("button", { name: "Edit Alpha Club" }));
+    const nameInput = await screen.findByDisplayValue("Alpha Club");
+    fireEvent.change(nameInput, { target: { value: "Alpha Club Edited" } });
+
+    // Attempting to close/cancel a dirty side_sheet edit must prompt before discarding unsaved edits
+    fireEvent.click(screen.getByRole("button", { name: /^cancel$/i }));
+    expect(await screen.findByText("Unsaved changes")).toBeInTheDocument();
+
+    // Keep editing preserves the dirty draft
+    fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(screen.getByDisplayValue("Alpha Club Edited")).toBeInTheDocument();
+
+    // Confirming Discard changes closes the dirty edit sheet cleanly
+    fireEvent.click(screen.getByRole("button", { name: /^cancel$/i }));
+    fireEvent.click(await screen.findByRole("button", { name: "Discard changes" }));
+    await waitFor(() => {
+      expect(screen.queryByDisplayValue("Alpha Club Edited")).not.toBeInTheDocument();
+    });
+
+    // Submitting a dirty edit closes immediately without prompting
+    fireEvent.click(within(screen.getByRole("table")).getByText("Alpha Club"));
+    fireEvent.click(await screen.findByRole("button", { name: "Edit Alpha Club" }));
+    const saveInput = await screen.findByDisplayValue("Alpha Club");
+    fireEvent.change(saveInput, { target: { value: "Alpha Club Saved" } });
+    fireEvent.submit(saveInput.closest("form")!);
+    await waitFor(() => {
+      expect(updateItem).toHaveBeenCalledWith(
+        "rec-1",
+        expect.objectContaining({ name: "Alpha Club Saved" }),
+      );
+      expect(screen.queryByText("Unsaved changes")).not.toBeInTheDocument();
+    });
   });
 });

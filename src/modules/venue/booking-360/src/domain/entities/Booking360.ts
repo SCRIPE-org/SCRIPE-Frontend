@@ -1,10 +1,7 @@
 /**
  * Settlement mode mirroring Venue reservation commercial settlement modes.
  */
-export type Booking360SettlementMode =
-  | "NativeFinance"
-  | "ExternalSettlement"
-  | "FreeNonCommercial";
+export type Booking360SettlementMode = "NativeFinance" | "ExternalSettlement" | "FreeNonCommercial";
 
 /**
  * External settlement verification state mirroring Venue booking records.

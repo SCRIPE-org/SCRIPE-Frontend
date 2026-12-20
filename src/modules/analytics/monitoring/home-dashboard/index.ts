@@ -1,5 +1,5 @@
-import { monitoringContainer } from "./di";
-import type { IDashboardRepository } from "./dashboard/src/domain/interfaces/IDashboardRepository";
+import { monitoringContainer } from "../di";
+import type { IDashboardRepository } from "../dashboard/src/domain/interfaces/IDashboardRepository";
 
 /** Read-only dashboard operations available outside Monitoring. */
 export type HomeDashboard = Pick<

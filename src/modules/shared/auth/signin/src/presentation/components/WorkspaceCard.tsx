@@ -22,6 +22,7 @@ import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
+import Link from "@core/routing/link";
 import type { WorkspaceChoice } from "@modules/auth/core/domain/errors/AuthErrors";
 import Image from "@core/routing/image";
 
@@ -71,6 +72,8 @@ interface WorkspaceCardProps {
   onSelect: (ws: WorkspaceChoice) => void;
   /** Called when user submits inline password to unlock this workspace */
   onUnlock?: (ws: WorkspaceChoice, password: string) => Promise<void>;
+  /** Optional in-page callback to switch back to password credentials when already on `/login`. */
+  onSwitchToPassword?: () => void;
 }
 
 /**
@@ -89,6 +92,7 @@ export function WorkspaceCard({
   isAnyLoading,
   onSelect,
   onUnlock,
+  onSwitchToPassword,
 }: WorkspaceCardProps) {
   const { t } = useI18n();
   const state = getCardState(ws);
@@ -209,72 +213,98 @@ export function WorkspaceCard({
     }
   };
 
-  const unlockForm = isExpanded && state === "passwordRequired" && (
-    <form onSubmit={handleUnlockSubmit} className="flex flex-col gap-2">
-      {unlockError && (
-        <div className="flex items-center gap-1.5 text-xs text-nx-danger" role="alert">
-          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-          {unlockError}
-        </div>
-      )}
-      <div className="relative">
-        <Input
-          ref={passwordRef}
-          id={`unlock-pwd-${ws.tenantId || "platform"}`}
-          type={showPwd ? "text" : "password"}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder={t("auth.passwordPlaceholder") || "Enter password"}
-          autoFocus
-          autoComplete="current-password"
-          disabled={isUnlocking}
-          className="h-9 pe-10 text-sm"
-          aria-label={`Password for ${ws.tenantName}`}
-        />
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => setShowPwd((v) => !v)}
-          className="absolute end-2.5 top-1/2 h-auto -translate-y-1/2 p-0 text-nx-ink-2 hover:bg-transparent hover:text-nx-ink"
-          // Reachable by keyboard: a sighted keyboard user and a screen-reader
-          // user both need to verify what they typed before submitting, and
-          // this is the only control that lets them (WCAG 2.1.1, Level A).
-          aria-label={showPwd ? "Hide password" : "Show password"}
-        >
-          {showPwd ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-        </Button>
+  const unlockForm =
+    isExpanded && state === "passwordRequired" && !onUnlock ? (
+      <div className="space-y-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-nx-ink-2">
+        <p>{t("tenantStatus.signInWithPasswordToUnlock") || "Sign in with password to unlock"}</p>
+        {onSwitchToPassword ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={onSwitchToPassword}
+            className="min-h-[44px] w-full text-xs"
+          >
+            <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+            {t("tenantStatus.signInWithPasswordToUnlock") || "Sign in with password to unlock"}
+          </Button>
+        ) : (
+          <Button asChild size="sm" variant="outline" className="min-h-[44px] w-full text-xs">
+            <Link href="/login">
+              <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("tenantStatus.signInWithPasswordToUnlock") || "Sign in with password to unlock"}
+            </Link>
+          </Button>
+        )}
       </div>
-      <div className="flex gap-2">
-        <Button
-          type="submit"
-          size="sm"
-          disabled={!password.trim() || isUnlocking}
-          className="h-8 flex-1 gap-1.5 text-xs"
-        >
-          {isUnlocking ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
-          ) : (
-            <KeyRound className="h-3.5 w-3.5" aria-hidden />
+    ) : (
+      isExpanded &&
+      state === "passwordRequired" && (
+        <form onSubmit={handleUnlockSubmit} className="flex flex-col gap-2">
+          {unlockError && (
+            <div className="flex items-center gap-1.5 text-xs text-nx-danger" role="alert">
+              <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+              {unlockError}
+            </div>
           )}
-          {t("auth.workspaceSelection.unlock") || "Unlock"}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            setIsExpanded(false);
-            setPassword("");
-            setUnlockError(null);
-          }}
-          disabled={isUnlocking}
-          className="h-8 text-xs"
-        >
-          {t("common.cancel") || "Cancel"}
-        </Button>
-      </div>
-    </form>
-  );
+          <div className="relative">
+            <Input
+              ref={passwordRef}
+              id={`unlock-pwd-${ws.tenantId || "platform"}`}
+              type={showPwd ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder={t("auth.passwordPlaceholder") || "Enter password"}
+              autoComplete="current-password"
+              disabled={isUnlocking}
+              className="h-9 pe-10 text-sm"
+              aria-label={`Password for ${ws.tenantName}`}
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setShowPwd((v) => !v)}
+              className="absolute end-2.5 top-1/2 h-auto -translate-y-1/2 p-0 text-nx-ink-2 hover:bg-transparent hover:text-nx-ink"
+              // Reachable by keyboard: a sighted keyboard user and a screen-reader
+              // user both need to verify what they typed before submitting, and
+              // this is the only control that lets them (WCAG 2.1.1, Level A).
+              aria-label={showPwd ? "Hide password" : "Show password"}
+            >
+              {showPwd ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+            </Button>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              type="submit"
+              size="sm"
+              disabled={!password.trim() || isUnlocking}
+              className="h-8 flex-1 gap-1.5 text-xs"
+            >
+              {isUnlocking ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+              ) : (
+                <KeyRound className="h-3.5 w-3.5" aria-hidden />
+              )}
+              {t("auth.workspaceSelection.unlock") || "Unlock"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setIsExpanded(false);
+                setPassword("");
+                setUnlockError(null);
+              }}
+              disabled={isUnlocking}
+              className="h-8 text-xs"
+            >
+              {t("common.cancel") || "Cancel"}
+            </Button>
+          </div>
+        </form>
+      )
+    );
 
   // ── Card action area (right side) ─────────────────────────────────────────
   const actionIcon = (() => {

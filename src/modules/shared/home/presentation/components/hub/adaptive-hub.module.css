@@ -584,7 +584,7 @@
     background-attachment: scroll;
   }
 
-  /* Declarative CSS Grid reorder: Search/Filters BEFORE Favorites, keeping All Workspaces heading directly above grid */
+  /* Visual order matches DOM order (filters -> favorites -> title -> grid): HB-01 */
   .hubStage {
     padding-inline: 18px;
     padding-block: 20px 32px;
@@ -604,13 +604,6 @@
   .areaFilters {
     justify-self: stretch;
     max-width: none;
-  }
-
-  .favoritePinBtn {
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
   }
 
   .favoritesPanel {
@@ -637,6 +630,26 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
+  }
+}
+
+/* ── Touch Floor Only (<= 1180px & Coarse Pointer: HB-04) ───────────────── */
+
+@media (max-width: 1180px), (hover: none) and (pointer: coarse) {
+  .favoritePinBtn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .favoriteOpenBtn {
+    min-height: 44px;
+    align-self: stretch;
+  }
+
+  .favoritesToggleBtn {
+    min-height: 44px;
   }
 }
 

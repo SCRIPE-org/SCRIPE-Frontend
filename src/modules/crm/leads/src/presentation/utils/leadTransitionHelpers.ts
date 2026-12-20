@@ -1,6 +1,12 @@
 "use client";
 
-import { INITIAL_CRM_WORKFLOWS, useCrmWorkflowsStore, type CrmWorkflowDefinition, type CrmWorkflowTransitionSubmitPayload, type TransitionRecordContext } from "@modules/crm/types";
+import {
+  INITIAL_CRM_WORKFLOWS,
+  useCrmWorkflowsStore,
+  type CrmWorkflowDefinition,
+  type CrmWorkflowTransitionSubmitPayload,
+  type TransitionRecordContext,
+} from "@modules/crm/types";
 import type { CrmLead, LeadStatus, MoveLeadStageInput } from "../../domain/entities/LeadEntity";
 
 /** Derives target Opportunity stages for lead conversion from the active deal workflow (with store baseline fallback). */

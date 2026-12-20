@@ -133,7 +133,8 @@ export function useFinancePaymentOperations({
       !Number.isFinite(numericAmount) ||
       numericAmount <= 0 ||
       !/^[A-Z]{3}$/.test(normalizedCurrency) ||
-      (!effectiveStandalone && (!selectedInvoice || numericAmount > selectedInvoice.outstandingAmount)) ||
+      (!effectiveStandalone &&
+        (!selectedInvoice || numericAmount > selectedInvoice.outstandingAmount)) ||
       (effectiveStandalone && !standalonePartyId)
     ) {
       setError(validation);

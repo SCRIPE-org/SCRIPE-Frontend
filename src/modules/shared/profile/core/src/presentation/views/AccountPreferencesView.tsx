@@ -38,6 +38,7 @@ import {
 } from "@core/record-experience";
 import { StartupPreferencesSection } from "../sections/preferences/StartupPreferencesSection";
 import { WorkspaceStartPagesSection } from "../sections/preferences/WorkspaceStartPagesSection";
+import { isConcurrencyConflictError, resolveProfileSaveErrorMessage } from "../utils/concurrency";
 
 const useSafeOptionalTenantContext = resolveOptionalTenantContextHook();
 
@@ -307,7 +308,29 @@ export function AccountPreferencesView() {
               rowVersion: preferences?.rowVersion ?? null,
             });
             return true;
-          } catch {
+          } catch (err) {
+            if (isConcurrencyConflictError(err)) {
+              toast.warning(t("recordExperience.conflictWarning"));
+            } else {
+              toast.error(resolveProfileSaveErrorMessage(err, t));
+            }
+            return false;
+          }
+        }}
+        onResetGlobal={async () => {
+          if (isImpersonating) return false;
+          try {
+            await patchRecordDisplayPreferences({
+              resetGlobal: true,
+              rowVersion: preferences?.rowVersion ?? null,
+            });
+            return true;
+          } catch (err) {
+            if (isConcurrencyConflictError(err)) {
+              toast.warning(t("recordExperience.conflictWarning"));
+            } else {
+              toast.error(resolveProfileSaveErrorMessage(err, t));
+            }
             return false;
           }
         }}

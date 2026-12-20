@@ -84,7 +84,11 @@ export function resolveEnrollmentSettlementLabelKey(mode?: EnrollmentSettlementM
  */
 export function isEnrollmentSettledForActivation(item: AcademyEnrollment): boolean {
   if (item.settlementMode === "FreeNonCommercial" || item.billingStatus === "FreeNonCommercial") {
-    return item.priceAmount <= 0 || item.billingStatus === "Waived" || item.billingStatus === "FreeNonCommercial";
+    return (
+      item.priceAmount <= 0 ||
+      item.billingStatus === "Waived" ||
+      item.billingStatus === "FreeNonCommercial"
+    );
   }
   if (item.settlementMode === "ExternalSettlement") {
     return (

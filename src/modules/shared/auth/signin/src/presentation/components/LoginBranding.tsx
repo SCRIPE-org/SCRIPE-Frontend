@@ -1,9 +1,17 @@
 "use client";
 
+import { Building2, ShieldCheck, Zap } from "lucide-react";
 import type { TenantBranding } from "@modules/auth/core/domain/entities/TenantBranding";
+import {
+  finalizeBrandingLogoSrc,
+  resolveBrandingDisplayName,
+  resolveEffectiveAuthDarkMode,
+  selectBrandingLogoCandidate,
+} from "@modules/auth/core/src/presentation/viewmodels/branding/resolveBrandingDisplay";
 import { BRAND } from "@core/config/branding";
 import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useTheme } from "@core/providers/theme-provider";
 import { SlotRenderer } from "./SlotRenderer";
 import type { SlotConfig } from "@modules/auth/core/domain/entities/LoginBrandingTypes";
 import Image from "@core/routing/image";
@@ -11,6 +19,8 @@ import Image from "@core/routing/image";
 interface BrandingCopyright {
   copyrightText?: string | null;
 }
+
+const CURRENT_YEAR = new Date().getFullYear();
 
 /**
  * Interface defining property specifications, keys types, and structural contract rules for login branding props.
@@ -36,33 +46,34 @@ export function LoginBranding({
   transparent = false,
 }: LoginBrandingProps) {
   const { t } = useI18n();
+  const { resolvedTheme } = useTheme();
   const features = [
     {
-      icon: "🛡️",
+      Icon: ShieldCheck,
       label: t("auth.branding.featureSecurity"),
       desc: t("auth.branding.featureSecurityDesc"),
     },
     {
-      icon: "🏢",
+      Icon: Building2,
       label: t("auth.branding.featureMultiTenant"),
       desc: t("auth.branding.featureMultiTenantDesc"),
     },
     {
-      icon: "⚡",
+      Icon: Zap,
       label: t("auth.branding.featureRealtime"),
       desc: t("auth.branding.featureRealtimeDesc"),
     },
   ];
 
-  // Resolve branding values with fallbacks
-  const resolvedLogoSrc = useResolvedFileUrl(branding?.logoUrl);
-  const logoSrc = branding?.logoUrl
-    ? resolvedLogoSrc || "/brand/app-logo.svg"
-    : "/brand/app-logo.svg";
-  const logoAlt = branding?.companyName ?? branding?.name ?? BRAND.name;
+  // Resolve branding values with fallbacks (respecting governedThemeMode default)
+  const effectiveIsDark = resolveEffectiveAuthDarkMode(branding?.governedThemeMode, resolvedTheme);
+  const rawLogoCandidate = selectBrandingLogoCandidate(branding, effectiveIsDark);
+  const resolvedLogoSrc = useResolvedFileUrl(rawLogoCandidate);
+  const logoSrc = finalizeBrandingLogoSrc(rawLogoCandidate, resolvedLogoSrc);
+  const companyName = resolveBrandingDisplayName(branding, BRAND.name);
+  const logoAlt = companyName;
   const headline = branding?.loginHeadline || t("auth.branding.headline");
   const subtitle = branding?.loginSubtitle || t("auth.branding.subtitle");
-  const companyName = branding?.companyName ?? branding?.name ?? BRAND.name;
   const copyrightText =
     branding && "copyrightText" in branding
       ? (branding as TenantBranding & BrandingCopyright).copyrightText
@@ -180,7 +191,7 @@ export function LoginBranding({
             {features.map((f, i) => (
               <div key={i} className="group flex items-start gap-5">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--login-accent,var(--nx-line))] bg-[var(--login-surface,var(--nx-ground))] transition-colors group-hover:bg-nx-raised">
-                  <span className="text-xl">{f.icon}</span>
+                  <f.Icon className="h-5 w-5 text-nx-ink-2" aria-hidden="true" />
                 </div>
                 <div className="pt-1">
                   <h3 className="text-base font-medium text-[var(--login-text,var(--nx-ink))]">
@@ -200,7 +211,7 @@ export function LoginBranding({
       <div className="relative z-10 space-y-4">
         {slotConfig && <SlotRenderer slotId="login.sidebar.bottom" slotConfig={slotConfig} />}
         <div className="flex items-center gap-4 text-sm font-medium text-[var(--login-text-muted,var(--nx-ink-2))]">
-          <span>{copyrightText || `© ${new Date().getFullYear()} ${companyName}`}</span>
+          <span>{copyrightText || `© ${CURRENT_YEAR} ${companyName}`}</span>
           <span className="h-1 w-1 rounded-full bg-[var(--login-accent,var(--nx-line))]" />
           <span className="text-xs uppercase tracking-widest opacity-80">
             {t("auth.branding.trust")}

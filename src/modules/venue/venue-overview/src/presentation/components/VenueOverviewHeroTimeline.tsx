@@ -10,7 +10,14 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core
 import { Button } from "@core/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
 import {
-  blockPosition, buildTimeSlots, localPrefillForInstant, placeBlocksOnTracks, type CalendarResource, type OperationsCalendarBlock, type OperationsCalendarDay } from "@modules/venue/types";
+  blockPosition,
+  buildTimeSlots,
+  localPrefillForInstant,
+  placeBlocksOnTracks,
+  type CalendarResource,
+  type OperationsCalendarBlock,
+  type OperationsCalendarDay,
+} from "@modules/venue/types";
 import { resolveSportIcon, VenueCourtMotif } from "@modules/venue/shared";
 
 const SLOT_WIDTH = 72;

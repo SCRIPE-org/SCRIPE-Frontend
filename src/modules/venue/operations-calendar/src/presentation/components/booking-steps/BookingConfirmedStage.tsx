@@ -134,20 +134,20 @@ export function BookingConfirmedStage({
           settlementMode === "NativeFinance" &&
           canRecordPayment &&
           remainingBalance > 0 && (
-          <Button
-            type="button"
-            variant="default"
-            className="h-9 w-full rounded-nx-lg text-xs font-bold"
-            loading={recordingPaymentManual}
-            disabled={recordingPaymentManual}
-            onClick={onManualRecordPayment}
-          >
-            <CreditCard className="me-2 size-3.5" aria-hidden="true" />
-            {amountPaid === 0
-              ? t("operationsCalendar.clickToBook.success.recordPayment")
-              : t("operationsCalendar.clickToBook.success.recordAnotherPayment")}
-          </Button>
-        )}
+            <Button
+              type="button"
+              variant="default"
+              className="h-9 w-full rounded-nx-lg text-xs font-bold"
+              loading={recordingPaymentManual}
+              disabled={recordingPaymentManual}
+              onClick={onManualRecordPayment}
+            >
+              <CreditCard className="me-2 size-3.5" aria-hidden="true" />
+              {amountPaid === 0
+                ? t("operationsCalendar.clickToBook.success.recordPayment")
+                : t("operationsCalendar.clickToBook.success.recordAnotherPayment")}
+            </Button>
+          )}
 
         {reservationId && (
           <Button

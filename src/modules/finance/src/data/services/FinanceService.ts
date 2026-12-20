@@ -124,7 +124,12 @@ export class FinanceService implements IFinanceService {
         ? { ...basePayload, lineAllocations }
         : basePayload;
     const options = idempotencyKey ? { idempotencyKey } : undefined;
-    return this.api.post(FINANCE_ENDPOINTS.PAYMENT_ALLOCATIONS(paymentId), payload, undefined, options);
+    return this.api.post(
+      FINANCE_ENDPOINTS.PAYMENT_ALLOCATIONS(paymentId),
+      payload,
+      undefined,
+      options,
+    );
   }
 
   issueReceipt(paymentId: string, idempotencyKey: string): Promise<FinancePaymentReceipt> {
@@ -137,7 +142,10 @@ export class FinanceService implements IFinanceService {
     );
   }
 
-  refundPayment(paymentId: string, input: RefundFinancePaymentInput): Promise<FinancePaymentRefund> {
+  refundPayment(
+    paymentId: string,
+    input: RefundFinancePaymentInput,
+  ): Promise<FinancePaymentRefund> {
     const { idempotencyKey, lineRefunds, ...basePayload } = input;
     const payload =
       lineRefunds && lineRefunds.length > 0 ? { ...basePayload, lineRefunds } : basePayload;

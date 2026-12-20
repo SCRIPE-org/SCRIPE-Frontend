@@ -7,12 +7,17 @@ describe("CatalogScopeLookupService", () => {
       .fn()
       .mockResolvedValueOnce({ items: [{ id: "br-1", nameEn: "Cairo", code: "CAI" }] })
       .mockResolvedValueOnce({ items: [{ id: "site-1", name: "Nasr City" }] })
-      .mockResolvedValueOnce({ items: [{ id: "dept-1", nameEn: "Training", code: "TRN", branchId: "br-1" }] });
+      .mockResolvedValueOnce({
+        items: [{ id: "dept-1", nameEn: "Training", code: "TRN", branchId: "br-1" }],
+      });
     const partyGet = vi.fn().mockResolvedValue({
       items: [{ id: "party-1", legalNameEn: "Acme Academy", partyKind: "Organization" }],
     });
 
-    const service = new CatalogScopeLookupService({ get: orgGet } as never, { get: partyGet } as never);
+    const service = new CatalogScopeLookupService(
+      { get: orgGet } as never,
+      { get: partyGet } as never,
+    );
 
     const branches = await service.listBranches();
     const sites = await service.listSites();

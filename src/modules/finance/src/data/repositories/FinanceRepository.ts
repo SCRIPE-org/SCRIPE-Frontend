@@ -59,7 +59,10 @@ export class FinanceRepository implements IFinanceRepository {
     return this.service.issueReceipt(paymentId, idempotencyKey);
   }
 
-  refundPayment(paymentId: string, input: RefundFinancePaymentInput): Promise<FinancePaymentRefund> {
+  refundPayment(
+    paymentId: string,
+    input: RefundFinancePaymentInput,
+  ): Promise<FinancePaymentRefund> {
     return this.service.refundPayment(paymentId, input);
   }
 

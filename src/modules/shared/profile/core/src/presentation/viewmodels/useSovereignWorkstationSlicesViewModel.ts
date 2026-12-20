@@ -41,9 +41,16 @@ export function useSovereignPreferencesSlice() {
       container.sovereignAccountRepository.patchRecordDisplayPreferences(payload),
     onSuccess: (updated) => {
       qc.setQueryData(sovereignAccountKeys.preferences(tenantScope), updated);
+      void qc.invalidateQueries({
+        queryKey: ["account", "preferences", "record-display", tenantScope],
+      });
     },
     onError: (err) => {
-      invalidateOnConcurrencyConflict(qc, sovereignAccountKeys.preferences(tenantScope), err);
+      if (invalidateOnConcurrencyConflict(qc, sovereignAccountKeys.preferences(tenantScope), err)) {
+        void qc.invalidateQueries({
+          queryKey: ["account", "preferences", "record-display", tenantScope],
+        });
+      }
     },
   });
   return { ...query, updateMutation, patchRecordDisplayMutation };

@@ -53,10 +53,7 @@ vi.mock("@/core/services/api-factory", () => ({
 const HERE = dirname(fileURLToPath(import.meta.url));
 // …/src/modules/custom-fields/custom-fields/option-set — five levels up is the frontend root.
 const FRONTEND_ROOT = resolve(HERE, "../../../../..");
-const PAGE_PATH = resolve(
-  FRONTEND_ROOT,
-  "src/routes/_modules/custom-fields/option-sets.tsx",
-);
+const PAGE_PATH = resolve(FRONTEND_ROOT, "src/routes/_modules/custom-fields/option-sets.tsx");
 const DEFINITIONS_VIEW_PATH = resolve(
   HERE,
   "../custom-field/src/presentation/views/CustomFieldList/CustomFieldListView.tsx",

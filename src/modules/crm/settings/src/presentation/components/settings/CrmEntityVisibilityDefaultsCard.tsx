@@ -5,13 +5,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
 import { Label } from "@core/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { CrmEntitySearchSelect } from "@modules/crm/shared";
 import type { CrmSettingsCardModel } from "../../viewmodels/useCrmSettingsViewModel";
 
@@ -27,7 +21,10 @@ const STANDARD_OWD_OPTIONS = [
 ] as const;
 
 const ACTIVITY_OWD_OPTIONS = [
-  { value: "parent_inherited", labelKey: "crm.settings.visibilityDefaults.scopes.parent_inherited" },
+  {
+    value: "parent_inherited",
+    labelKey: "crm.settings.visibilityDefaults.scopes.parent_inherited",
+  },
   { value: "own", labelKey: "crm.settings.visibilityDefaults.scopes.own" },
   { value: "team", labelKey: "crm.settings.visibilityDefaults.scopes.team" },
   { value: "tenant_all", labelKey: "crm.settings.visibilityDefaults.scopes.tenant_all" },
@@ -92,7 +89,10 @@ export function CrmEntityVisibilityDefaultsCard({
               {t("crm.settings.visibilityDefaults.title")}
             </CardTitle>
           </div>
-          <Badge variant="outline" className="text-[10px] border-nx-line bg-nx-raised text-nx-ink-2">
+          <Badge
+            variant="outline"
+            className="text-[10px] border-nx-line bg-nx-raised text-nx-ink-2"
+          >
             {t("crm.settings.visibilityDefaults.badge")}
           </Badge>
         </div>
@@ -104,10 +104,7 @@ export function CrmEntityVisibilityDefaultsCard({
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {entityRows.map((row) => (
             <div key={row.key} className="space-y-1.5">
-              <Label
-                htmlFor={`crm-owd-${row.key}`}
-                className="text-xs font-medium text-nx-ink"
-              >
+              <Label htmlFor={`crm-owd-${row.key}`} className="text-xs font-medium text-nx-ink">
                 {t(row.labelKey)}
               </Label>
               <Select

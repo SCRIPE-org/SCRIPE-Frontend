@@ -69,6 +69,7 @@ export interface GlobalRecordDisplayPreferencesPanelProps {
   scope: "global";
   globalPreferences: GlobalRecordDisplayPreferences;
   onApplyGlobal: (next: GlobalRecordDisplayPreferences) => void | boolean | Promise<void | boolean>;
+  onResetGlobal?: () => void | boolean | Promise<void | boolean>;
   onCancel?: () => void;
   isImpersonating?: boolean;
   className?: string;
@@ -131,6 +132,9 @@ export function RecordDisplayPreferencesPanel(props: RecordDisplayPreferencesPan
     const isDirty =
       draftGlobal.viewMode !== props.globalPreferences.viewMode ||
       draftGlobal.editMode !== props.globalPreferences.editMode;
+    const isDefaultGlobal =
+      props.globalPreferences.viewMode === "adaptive" &&
+      props.globalPreferences.editMode === "adaptive";
 
     return (
       <section
@@ -226,6 +230,30 @@ export function RecordDisplayPreferencesPanel(props: RecordDisplayPreferencesPan
             {t("recordExperience.preferences.savedViewsIndependentHint")}
           </span>
           <div className={styles.prefsFooterGroup}>
+            {props.onResetGlobal && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                data-testid="global-prefs-reset-btn"
+                disabled={isImpersonating || saving || isDefaultGlobal}
+                onClick={async () => {
+                  setSaving(true);
+                  try {
+                    const result = await props.onResetGlobal?.();
+                    if (result !== false) {
+                      setDraftGlobal({ viewMode: "adaptive", editMode: "adaptive" });
+                    }
+                  } finally {
+                    setSaving(false);
+                  }
+                }}
+                className={cn(styles.controlBtn, "gap-1.5")}
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                {t("recordExperience.preferences.resetGlobal")}
+              </Button>
+            )}
             <Button
               type="button"
               variant="outline"
@@ -248,7 +276,10 @@ export function RecordDisplayPreferencesPanel(props: RecordDisplayPreferencesPan
               onClick={async () => {
                 setSaving(true);
                 try {
-                  await props.onApplyGlobal(draftGlobal);
+                  const result = await props.onApplyGlobal(draftGlobal);
+                  if (result === false) {
+                    return;
+                  }
                 } finally {
                   setSaving(false);
                 }

@@ -63,7 +63,9 @@ describe("AssignLeadOwnerDialog Danger-Action Governance", () => {
       />,
     );
 
-    fireEvent.change(screen.getByTestId("lead-assign-owner"), { target: { value: "rep-target-2" } });
+    fireEvent.change(screen.getByTestId("lead-assign-owner"), {
+      target: { value: "rep-target-2" },
+    });
     expect(screen.getByTestId("lead-assign-owner-danger-alert")).toBeInTheDocument();
 
     const submitBtn = screen.getByRole("button", { name: "crmLeads.assign.submit" });
@@ -75,7 +77,9 @@ describe("AssignLeadOwnerDialog Danger-Action Governance", () => {
     expect(onSubmit).not.toHaveBeenCalled();
 
     const reasonBox = screen.getByPlaceholderText("crmLeads.assign.dangerReasonPlaceholder");
-    fireEvent.change(reasonBox, { target: { value: "Escalating inbound lead to enterprise desk" } });
+    fireEvent.change(reasonBox, {
+      target: { value: "Escalating inbound lead to enterprise desk" },
+    });
     fireEvent.submit(reasonBox.closest("form")!);
 
     await waitFor(() => {

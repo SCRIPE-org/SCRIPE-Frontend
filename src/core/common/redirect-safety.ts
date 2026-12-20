@@ -31,7 +31,6 @@ const EXCLUDED_DEEP_LINK_ROUTES = new Set([
   "/change-password",
   "/activate-workspace",
   "/magic-link",
-  "/qr-approve",
   "/forgot-password",
   "/reset-password",
   "/setup-account",

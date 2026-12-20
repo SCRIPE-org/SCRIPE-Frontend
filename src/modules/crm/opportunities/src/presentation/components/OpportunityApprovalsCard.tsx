@@ -8,8 +8,7 @@ import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { Label } from "@core/ui/label";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue, } from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { Textarea } from "@core/ui/textarea";
 import { CheckCircle2, Clock, ShieldCheck, XCircle } from "lucide-react";
 import { cn } from "@core/common/utils";
@@ -55,7 +54,11 @@ export function OpportunityApprovalsCard({
 }) {
   const canDecideApproval = usePermission(CRM_PERMISSIONS.APPROVALS_DECIDE);
   const { success, error: toastError } = useEnhancedToast();
-  const { stageKey: oppStageKey, estimatedAmount: oppEstimatedAmount, currencyCode: oppCurrencyCode } = opp;
+  const {
+    stageKey: oppStageKey,
+    estimatedAmount: oppEstimatedAmount,
+    currencyCode: oppCurrencyCode,
+  } = opp;
   const workflowStages = activeDealWorkflow?.stages;
 
   const roleLabelByKey = useMemo(() => {
@@ -169,7 +172,16 @@ export function OpportunityApprovalsCard({
     }
 
     return gates;
-  }, [activeDealWorkflow, approvals, crmRoles, isRtl, oppCurrencyCode, oppEstimatedAmount, oppStageKey, t]);
+  }, [
+    activeDealWorkflow,
+    approvals,
+    crmRoles,
+    isRtl,
+    oppCurrencyCode,
+    oppEstimatedAmount,
+    oppStageKey,
+    t,
+  ]);
 
   const stageOptions = useMemo(() => {
     if (outboundApprovalGates.length > 0) {
@@ -238,15 +250,19 @@ export function OpportunityApprovalsCard({
   };
 
   return (
-    <Card data-testid="opportunity-approvals-card" className="p-5 border-nx-line bg-nx-surface space-y-4">
+    <Card
+      data-testid="opportunity-approvals-card"
+      className="p-5 border-nx-line bg-nx-surface space-y-4"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <ShieldCheck className="size-4 text-nx-accent" />
-          <h3 className="text-sm font-bold text-nx-ink">
-            {t("crmOpportunities.approvals.title")}
-          </h3>
+          <h3 className="text-sm font-bold text-nx-ink">{t("crmOpportunities.approvals.title")}</h3>
         </div>
-        <Badge variant="outline" className="text-[10px] font-mono border-nx-line bg-nx-raised text-nx-ink-2">
+        <Badge
+          variant="outline"
+          className="text-[10px] font-mono border-nx-line bg-nx-raised text-nx-ink-2"
+        >
           {t("crmOpportunities.approvals.recordsCount", { count: approvals.length })}
         </Badge>
       </div>
@@ -314,7 +330,9 @@ export function OpportunityApprovalsCard({
                     ) : (
                       <XCircle className="size-3.5 text-destructive shrink-0" />
                     )}
-                    <span className="font-semibold text-nx-ink">{formatRoleLabel(apr.roleKey)}</span>
+                    <span className="font-semibold text-nx-ink">
+                      {formatRoleLabel(apr.roleKey)}
+                    </span>
                     <span className="text-nx-ink-3">→ {apr.toStageKey}</span>
                     {apr.decisionNotes && (
                       <span className="text-nx-ink-2 truncate max-w-xs">— {apr.decisionNotes}</span>
@@ -324,10 +342,7 @@ export function OpportunityApprovalsCard({
                     <span>
                       {apr.amountSnapshot?.toLocaleString()} {apr.currencyCode}
                     </span>
-                    <Badge
-                      variant={isApproved ? "outline" : "destructive"}
-                      className="text-[10px]"
-                    >
+                    <Badge variant={isApproved ? "outline" : "destructive"} className="text-[10px]">
                       {isApproved
                         ? t("crmOpportunities.approvals.statusApproved")
                         : t("crmOpportunities.approvals.statusRejected")}
@@ -340,85 +355,91 @@ export function OpportunityApprovalsCard({
         </div>
       )}
 
-      {canDecideApproval && opp.status === "Open" && onRecordApproval && stageOptions.length > 0 && roleOptions.length > 0 && (
-        <div className="rounded-nx-md border border-nx-line bg-nx-ground p-3 space-y-3">
-          <p className="text-xs font-bold text-nx-ink">
-            {t("crmOpportunities.approvals.recordTitle")}
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label className="text-xs">{t("crmOpportunities.approvals.targetStageLabel")}</Label>
-              <Select value={effectiveStageKey} onValueChange={setSelectedStageKey}>
-                <SelectTrigger data-testid="approval-target-stage-select">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {stageOptions.map((st) => (
-                    <SelectItem key={st.stageKey} value={st.stageKey}>
-                      {st.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+      {canDecideApproval &&
+        opp.status === "Open" &&
+        onRecordApproval &&
+        stageOptions.length > 0 &&
+        roleOptions.length > 0 && (
+          <div className="rounded-nx-md border border-nx-line bg-nx-ground p-3 space-y-3">
+            <p className="text-xs font-bold text-nx-ink">
+              {t("crmOpportunities.approvals.recordTitle")}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs">
+                  {t("crmOpportunities.approvals.targetStageLabel")}
+                </Label>
+                <Select value={effectiveStageKey} onValueChange={setSelectedStageKey}>
+                  <SelectTrigger data-testid="approval-target-stage-select">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {stageOptions.map((st) => (
+                      <SelectItem key={st.stageKey} value={st.stageKey}>
+                        {st.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">{t("crmOpportunities.approvals.roleLabel")}</Label>
+                <Select value={effectiveRoleKey} onValueChange={setSelectedRoleKey}>
+                  <SelectTrigger data-testid="approval-role-select">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {roleOptions.map((r) => (
+                      <SelectItem key={r.key} value={r.key}>
+                        {r.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">{t("crmOpportunities.approvals.roleLabel")}</Label>
-              <Select value={effectiveRoleKey} onValueChange={setSelectedRoleKey}>
-                <SelectTrigger data-testid="approval-role-select">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {roleOptions.map((r) => (
-                    <SelectItem key={r.key} value={r.key}>
-                      {r.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Label htmlFor="approval-decision-notes" className="text-xs">
+                {t("crmOpportunities.approvals.notesLabel")}
+              </Label>
+              <Textarea
+                id="approval-decision-notes"
+                data-testid="approval-decision-notes"
+                rows={2}
+                value={decisionNotes}
+                onChange={(e) => setDecisionNotes(e.target.value)}
+                placeholder={t("crmOpportunities.approvals.notesPlaceholder")}
+              />
+            </div>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                data-testid="approval-reject-btn"
+                disabled={isRecordingApproval}
+                onClick={() => void handleDecision("Rejected")}
+                className="gap-1.5 text-destructive border-destructive/40"
+              >
+                <XCircle className="size-3.5" />
+                {t("crmOpportunities.approvals.rejectBtn")}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                data-testid="approval-approve-btn"
+                disabled={isRecordingApproval}
+                onClick={() => void handleDecision("Approved")}
+                className="gap-1.5"
+              >
+                <CheckCircle2 className="size-3.5" />
+                {isRecordingApproval
+                  ? t("crmOpportunities.actions.saving")
+                  : t("crmOpportunities.approvals.approveBtn")}
+              </Button>
             </div>
           </div>
-          <div className="space-y-1">
-            <Label htmlFor="approval-decision-notes" className="text-xs">
-              {t("crmOpportunities.approvals.notesLabel")}
-            </Label>
-            <Textarea
-              id="approval-decision-notes"
-              data-testid="approval-decision-notes"
-              rows={2}
-              value={decisionNotes}
-              onChange={(e) => setDecisionNotes(e.target.value)}
-              placeholder={t("crmOpportunities.approvals.notesPlaceholder")}
-            />
-          </div>
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              data-testid="approval-reject-btn"
-              disabled={isRecordingApproval}
-              onClick={() => void handleDecision("Rejected")}
-              className="gap-1.5 text-destructive border-destructive/40"
-            >
-              <XCircle className="size-3.5" />
-              {t("crmOpportunities.approvals.rejectBtn")}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              data-testid="approval-approve-btn"
-              disabled={isRecordingApproval}
-              onClick={() => void handleDecision("Approved")}
-              className="gap-1.5"
-            >
-              <CheckCircle2 className="size-3.5" />
-              {isRecordingApproval
-                ? t("crmOpportunities.actions.saving")
-                : t("crmOpportunities.approvals.approveBtn")}
-            </Button>
-          </div>
-        </div>
-      )}
+        )}
     </Card>
   );
 }

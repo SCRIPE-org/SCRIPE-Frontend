@@ -45,7 +45,7 @@ export function PhoneOtpForm({
         onSelect={(ws) => {
           void Promise.resolve(vm.selectWorkspace(ws)).catch(() => {});
         }}
-        onUnlock={async () => {}}
+        onSwitchToPassword={onBack}
         onBack={vm.changeNumber}
         isLoading={vm.isLoading}
         error={vm.error}

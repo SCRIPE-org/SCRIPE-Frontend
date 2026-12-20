@@ -77,12 +77,16 @@ describe("AssignOwnerDialog Danger-Action Governance", () => {
 
     expect(screen.getByTestId("assign-owner-danger-alert")).toBeInTheDocument();
 
-    const reasonBox = screen.getByPlaceholderText("crmOpportunities.dialogs.assign.dangerReasonPlaceholder");
+    const reasonBox = screen.getByPlaceholderText(
+      "crmOpportunities.dialogs.assign.dangerReasonPlaceholder",
+    );
     fireEvent.change(reasonBox, { target: { value: "abc" } });
     fireEvent.submit(reasonBox.closest("form")!);
 
     await waitFor(() => {
-      expect(screen.getByText("crmOpportunities.dialogs.assign.dangerReasonRequiredError")).toBeInTheDocument();
+      expect(
+        screen.getByText("crmOpportunities.dialogs.assign.dangerReasonRequiredError"),
+      ).toBeInTheDocument();
     });
     expect(onSubmit).not.toHaveBeenCalled();
 
@@ -122,7 +126,9 @@ describe("AssignOwnerDialog Danger-Action Governance", () => {
     expect(screen.queryByTestId("assign-owner-danger-alert")).toBeNull();
     expect(screen.getByTestId("assign-owner-visibility-warning")).toBeInTheDocument();
 
-    const submitBtn = screen.getByRole("button", { name: "crmOpportunities.dialogs.assign.submit" });
+    const submitBtn = screen.getByRole("button", {
+      name: "crmOpportunities.dialogs.assign.submit",
+    });
     fireEvent.submit(submitBtn.closest("form")!);
 
     await waitFor(() => {

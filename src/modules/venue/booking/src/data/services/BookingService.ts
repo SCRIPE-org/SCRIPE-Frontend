@@ -98,8 +98,7 @@ export class BookingService implements IBookingService {
               : {}),
             ...(priceQuoteIdOrOptions?.externalSettlementReference
               ? {
-                  externalSettlementReference:
-                    priceQuoteIdOrOptions.externalSettlementReference,
+                  externalSettlementReference: priceQuoteIdOrOptions.externalSettlementReference,
                 }
               : {}),
           };

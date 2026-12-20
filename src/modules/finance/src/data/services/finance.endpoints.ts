@@ -7,7 +7,8 @@ export const FINANCE_ENDPOINTS = {
   INVOICES: `${V1}/finance/customer-invoices`,
   INVOICE_DETAIL: (id: string) => `${V1}/finance/customer-invoices/${id}`,
   PAYMENTS: `${V1}/finance/recorded-payments`,
-  PAYMENT_ALLOCATIONS: (paymentId: string) => `${V1}/finance/recorded-payments/${paymentId}/allocations`,
+  PAYMENT_ALLOCATIONS: (paymentId: string) =>
+    `${V1}/finance/recorded-payments/${paymentId}/allocations`,
   PAYMENT_RECEIPTS: (paymentId: string) => `${V1}/finance/recorded-payments/${paymentId}/receipts`,
   PAYMENT_REFUNDS: (paymentId: string) => `${V1}/finance/recorded-payments/${paymentId}/refunds`,
   PAYMENT_TIMELINE: (paymentId: string) => `${V1}/finance/recorded-payments/${paymentId}/timeline`,

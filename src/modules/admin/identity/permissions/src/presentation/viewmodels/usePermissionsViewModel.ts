@@ -8,8 +8,10 @@
  */
 "use client";
 
+import { useModuleQueryScope } from "@core/cache/use-module-query-scope";
+
 import { useState, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
 import { identityContainer } from "@modules/identity/di";
 import { useDebounce } from "@core/hooks/use-validation";
 import { useAppStore } from "@core/store/useAppStore";
@@ -25,6 +27,7 @@ const EMPTY_PERMISSION_GROUPS: PermissionModuleGroup[] = [];
  * Coordinates query synchronization (TanStack Query) with application client store indicators (Zustand) and returns validation fields.
  */
 export function usePermissionsViewModel() {
+  const { tenantScope, isScopeReady } = useModuleQueryScope({ requireAuth: true });
   const { permissionRepository } = identityContainer;
 
   // ── Context detection (same pattern as features/editions) ──
@@ -38,6 +41,7 @@ export function usePermissionsViewModel() {
   // Effective tenant ID for scoped queries
   // Drill-down uses currentTenant.id, tenant admin uses their own tenantId
   const effectiveTenantId = isInTenantWorld ? currentTenant?.id : userTenantId;
+  const catalogReady = isScopeReady && (isSystemCatalogMode || !!effectiveTenantId);
 
   // /Tenants/{id}/permissions[/grouped] enforces `tenants.view`; own-tenant admins
   // without `tenants.view` use `/permissions[/grouped]`, which the backend scopes to their active tenant.
@@ -62,18 +66,21 @@ export function usePermissionsViewModel() {
     queryKey: [
       "permissions",
       isSystemCatalogMode ? "catalog" : "own-tenant",
-      effectiveTenantId ?? "platform",
+      effectiveTenantId,
+      tenantScope,
       { category, search },
     ],
-    queryFn: () => permissionRepository.getAll({ category, search }),
-    enabled: isSystemCatalogMode || !useCrossTenantEndpoint,
+    queryFn: !catalogReady ? skipToken : () => permissionRepository.getAll({ category, search }),
+    enabled: catalogReady && !useCrossTenantEndpoint,
   });
 
   // ── CROSS-TENANT MODE: Explicit tenant permissions endpoint (requires `tenants.view`) ──
   const tenantQuery = useQuery({
-    queryKey: ["permissions", "tenant", effectiveTenantId, { search }],
-    queryFn: () => permissionRepository.getForTenant(effectiveTenantId!, { search }),
-    enabled: useCrossTenantEndpoint && !!effectiveTenantId,
+    queryKey: ["permissions", "tenant", effectiveTenantId, tenantScope, { search }],
+    queryFn: !catalogReady
+      ? skipToken
+      : () => permissionRepository.getForTenant(effectiveTenantId!, { search }),
+    enabled: catalogReady && useCrossTenantEndpoint && !!effectiveTenantId,
   });
 
   // Resolved data (defensively strip PlatformOnly items when not in platform catalog mode)
@@ -90,9 +97,9 @@ export function usePermissionsViewModel() {
 
   // Fetch categories (for catalog & own-tenant modes)
   const { data: categories } = useQuery({
-    queryKey: ["permissions", "categories", effectiveTenantId ?? "platform"],
-    queryFn: () => permissionRepository.getCategories(),
-    enabled: isSystemCatalogMode || !useCrossTenantEndpoint,
+    queryKey: ["permissions", "categories", effectiveTenantId, tenantScope],
+    queryFn: !catalogReady ? skipToken : () => permissionRepository.getCategories(),
+    enabled: catalogReady && !useCrossTenantEndpoint,
   });
 
   // Group permissions by category
@@ -102,19 +109,21 @@ export function usePermissionsViewModel() {
     queryKey: [
       "permissions",
       isSystemCatalogMode ? "grouped" : "own-tenant-grouped",
-      effectiveTenantId ?? "platform",
+      effectiveTenantId,
+      tenantScope,
       { search },
     ],
-    queryFn: () => permissionRepository.getGrouped(search || undefined),
-    enabled: isSystemCatalogMode || !useCrossTenantEndpoint,
+    queryFn: !catalogReady ? skipToken : () => permissionRepository.getGrouped(search || undefined),
+    enabled: catalogReady && !useCrossTenantEndpoint,
   });
 
   // ── CROSS-TENANT GROUPED MODE: grouped permissions for a specific tenant ──
   const tenantGroupedQuery = useQuery({
-    queryKey: ["permissions", "tenant-grouped", effectiveTenantId, { search }],
-    queryFn: () =>
-      permissionRepository.getGroupedForTenant(effectiveTenantId!, search || undefined),
-    enabled: useCrossTenantEndpoint && !!effectiveTenantId,
+    queryKey: ["permissions", "tenant-grouped", effectiveTenantId, tenantScope, { search }],
+    queryFn: !catalogReady
+      ? skipToken
+      : () => permissionRepository.getGroupedForTenant(effectiveTenantId!, search || undefined),
+    enabled: catalogReady && useCrossTenantEndpoint && !!effectiveTenantId,
   });
 
   const groupedQueryData = useCrossTenantEndpoint ? tenantGroupedQuery.data : groupedQuery.data;

@@ -42,8 +42,7 @@ export function CrmWorkspaceScopeBar({
   const isRtl = language === "ar";
   const showNarrowingControls =
     scopeSummary.canFilterByOwner || scopeSummary.canFilterByTeam || scopeSummary.canViewUnassigned;
-  const hasActiveNarrowing =
-    scopeFilter !== "all" || Boolean(ownerUserId) || Boolean(ownerTeamId);
+  const hasActiveNarrowing = scopeFilter !== "all" || Boolean(ownerUserId) || Boolean(ownerTeamId);
 
   const tabs: Array<{ key: CrmWorkspaceScopeFilter; label: string; visible: boolean }> = [
     { key: "all", label: t("crm.scope.filterAllAccessible"), visible: showNarrowingControls },

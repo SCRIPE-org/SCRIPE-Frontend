@@ -41,7 +41,9 @@ describe("CRM SportsCore capability gating", () => {
     expect(
       screen.queryByLabelText("crm.settings.integrations.venueAcademyTitle"),
     ).not.toBeInTheDocument();
-    expect(screen.getByLabelText("crm.settings.integrations.workManagementTitle")).toBeInTheDocument();
+    expect(
+      screen.getByLabelText("crm.settings.integrations.workManagementTitle"),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText("crm.settings.integrations.partyKernelTitle")).toBeInTheDocument();
   });
 });

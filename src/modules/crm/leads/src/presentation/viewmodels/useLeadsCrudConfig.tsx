@@ -12,7 +12,12 @@ import {
   UserPlus,
   Pencil,
 } from "lucide-react";
-import { CRM_PERMISSIONS, STAGE_COLOR_PALETTE, resolveDefaultStageColor, useHiddenCustomFieldColumns } from "@modules/crm/shared";
+import {
+  CRM_PERMISSIONS,
+  STAGE_COLOR_PALETTE,
+  resolveDefaultStageColor,
+  useHiddenCustomFieldColumns,
+} from "@modules/crm/shared";
 import type { CrmWorkflowDefinition } from "@modules/crm/types";
 import type {
   CrudConfig,
@@ -204,6 +209,7 @@ export function useLeadsCrudConfig(params: UseLeadsCrudConfigParams) {
       searchConfig: { enabled: true, placeholder: t("crmLeads.actions.searchPlaceholder") },
       viewSwitchPosition: "toolbar",
       getRowHref: (lead) => `/crm/leads/${encodeURIComponent(lead.id)}`,
+      recordExperience: { registryKey: "crm.leads" },
       detailDrawerTitle: (lead) => lead.title,
       detailDrawerSubtitle: (lead) =>
         [lead.companyName || lead.fullName, t("crmLeads.drawer.leadRef", { defaultValue: "Lead" })]

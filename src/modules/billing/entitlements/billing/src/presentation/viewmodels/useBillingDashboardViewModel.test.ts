@@ -1,11 +1,13 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockGetDashboard, mockDownloadInvoicePdfWithMeta, mockDownloadBlobFile } = vi.hoisted(() => ({
-  mockGetDashboard: vi.fn(),
-  mockDownloadInvoicePdfWithMeta: vi.fn(),
-  mockDownloadBlobFile: vi.fn(),
-}));
+const { mockGetDashboard, mockDownloadInvoicePdfWithMeta, mockDownloadBlobFile } = vi.hoisted(
+  () => ({
+    mockGetDashboard: vi.fn(),
+    mockDownloadInvoicePdfWithMeta: vi.fn(),
+    mockDownloadBlobFile: vi.fn(),
+  }),
+);
 
 vi.mock("@tanstack/react-query", () => ({
   useQuery: () => ({

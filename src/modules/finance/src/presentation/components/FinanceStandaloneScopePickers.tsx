@@ -41,7 +41,10 @@ export function FinanceStandaloneScopePickers({
     <div className="grid gap-3 sm:grid-cols-2">
       <div className="space-y-1.5">
         <Label>{t("finance.scope.scopeLevel")}</Label>
-        <Select value={scopeLevel} onValueChange={(val) => onScopeLevelChange(val as FinanceScopeLevel)}>
+        <Select
+          value={scopeLevel}
+          onValueChange={(val) => onScopeLevelChange(val as FinanceScopeLevel)}
+        >
           <SelectTrigger aria-label={t("finance.scope.scopeLevel")}>
             <SelectValue />
           </SelectTrigger>

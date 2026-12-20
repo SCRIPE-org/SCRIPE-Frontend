@@ -54,8 +54,7 @@ export function CreateRoleFromTemplateDialog({
   const [codeDraft, setCodeDraft] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
 
-  const activeTemplate =
-    templates.find((tpl) => tpl.key === selectedKey) ?? templates[0] ?? null;
+  const activeTemplate = templates.find((tpl) => tpl.key === selectedKey) ?? templates[0] ?? null;
 
   const nameEnValue = nameEnDraft ?? activeTemplate?.nameEn ?? "";
   const nameArValue = nameArDraft ?? activeTemplate?.nameAr ?? "";
@@ -151,16 +150,25 @@ export function CreateRoleFromTemplateDialog({
                       )}
                       <span className="text-sm font-bold">{tplTitle}</span>
                     </div>
-                    <Badge variant="outline" className="text-[10px] font-mono border-nx-line bg-nx-raised text-nx-ink-2">
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] font-mono border-nx-line bg-nx-raised text-nx-ink-2"
+                    >
                       {t("roles.templatePermCount", { count: tpl.matchedPermissionCount })}
                     </Badge>
                   </div>
                   <p className="text-xs text-nx-ink-2">{tplDesc}</p>
                   <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                    <Badge variant="outline" className="text-[10px] font-mono border-nx-line bg-nx-ground text-nx-ink-2">
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] font-mono border-nx-line bg-nx-ground text-nx-ink-2"
+                    >
                       {t("roles.templateReadScope", { scope: tpl.readScopeSummary })}
                     </Badge>
-                    <Badge variant="outline" className="text-[10px] font-mono border-nx-line bg-nx-ground text-nx-ink-2">
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] font-mono border-nx-line bg-nx-ground text-nx-ink-2"
+                    >
                       {t("roles.templateWriteScope", { scope: tpl.writeScopeSummary })}
                     </Badge>
                   </div>

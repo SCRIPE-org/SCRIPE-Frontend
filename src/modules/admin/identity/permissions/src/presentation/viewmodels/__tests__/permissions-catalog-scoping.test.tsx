@@ -63,6 +63,7 @@ describe("Permissions ViewModel and Catalog Scoping", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    useAppStore.setState({ _hasHydrated: true });
     queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
@@ -85,6 +86,7 @@ describe("Permissions ViewModel and Catalog Scoping", () => {
 
   afterEach(() => {
     useAppStore.setState({
+      _hasHydrated: false,
       isAuthenticated: false,
       user: null,
       permissions: [] as never,
@@ -92,6 +94,27 @@ describe("Permissions ViewModel and Catalog Scoping", () => {
     });
   });
 
+  it("does not populate the platform cache during an unresolved tenant switch", async () => {
+    mockTenantContextState.isInTenantWorld = true;
+    useAppStore.setState({
+      isAuthenticated: true,
+      user: { id: "alpha", username: "alpha", tenantId: null } as never,
+    });
+    const { result, rerender } = renderHook(
+      () => ({ catalog: usePermissionCatalog(), page: usePermissionsViewModel() }),
+      { wrapper: createWrapper(queryClient) },
+    );
+    expect(mockPermissionRepository.getAll).not.toHaveBeenCalled();
+    mockTenantContextState.isInTenantWorld = false;
+    rerender();
+    await waitFor(() => expect(result.current.catalog.data).toHaveLength(2));
+    const keys = queryClient
+      .getQueryCache()
+      .getAll()
+      .filter((q) => q.state.data !== undefined);
+    expect(keys.length).toBeGreaterThan(1);
+    for (const q of keys) expect(JSON.stringify(q.queryKey)).toContain("a:alpha");
+  });
   it("keeps own-tenant admin without tenants.view on /permissions endpoints and filters out platformOnly permissions", async () => {
     useAppStore.setState({
       isAuthenticated: true,

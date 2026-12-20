@@ -5,7 +5,7 @@ import {
   APP_ROUTE_MANIFEST,
   isRouteUnavailableInEnv,
 } from "../src/core/config/app-route-manifest.ts";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { get } from "node:http";
 import { gunzipSync, brotliDecompressSync } from "node:zlib";
@@ -233,6 +233,31 @@ try {
     assert(firstNonce !== nextNonce, "CSP nonce was reused on reload");
     assert.equal((await forgot.innerText()).trim(), label);
     Object.assign(results[language], { label, firstPaintLocale: true, nonceRotation: true });
+    // Exercise DI in the compiled bundle. Intercept before any credentials reach a server.
+    const login = /\/api\/v1\/auth\/admin\/login(?:\?|$)/;
+    await page.route(login, (route) => route.fulfill({ status: 401, json: {} }));
+    await page
+      .locator('input[type="text"]:visible, input[type="email"]:visible')
+      .first()
+      .fill("browser-check@example.invalid");
+    await page.locator('input[type="password"]:visible').fill("Only-A-Browser-Check-1!");
+    await Promise.all([
+      page.waitForRequest((request) => request.method() === "POST" && login.test(request.url()), {
+        timeout: 10000,
+      }),
+      page.locator('button[type="submit"]:visible').click(),
+    ]);
+    if (host) {
+      // Evaluate the real production chunk after testing the public entry alone.
+      // This catches initialization cycles that only occur after code splitting.
+      const bootstrap = readdirSync("dist/assets").find((file) =>
+        /^workspace-bootstrap-[\w-]+\.js$/.test(file),
+      );
+      assert(bootstrap, "Missing workspace bootstrap chunk");
+      await page.evaluate(async (url) => {
+        await import(url);
+      }, "/assets/" + bootstrap);
+    }
     results.journeys.push(language);
     await context.close();
   }

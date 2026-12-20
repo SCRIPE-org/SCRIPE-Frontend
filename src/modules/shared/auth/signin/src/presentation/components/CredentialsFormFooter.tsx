@@ -1,22 +1,33 @@
 "use client";
 
 import Link from "@core/routing/link";
+import { resolveSafeLegalUrl } from "@modules/auth/core/src/presentation/viewmodels/branding/resolveBrandingDisplay";
 
 interface CredentialsFormFooterProps {
   isPlatformMode: boolean;
   arrow: string;
   t: (key: string) => string;
+  termsOfServiceUrl?: string | null;
+  privacyPolicyUrl?: string | null;
 }
 
 /**
- * Presentation UI component rendering the credentials form footer.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
+ * Presentation UI component rendering the credentials form footer, including
+ * sanitized tenant legal document links (`http:`/`https:` only, falling back to
+ * first-party `/terms` and `/privacy`).
  */
-export function CredentialsFormFooter({ isPlatformMode, arrow, t }: CredentialsFormFooterProps) {
+export function CredentialsFormFooter({
+  isPlatformMode,
+  arrow,
+  t,
+  termsOfServiceUrl,
+  privacyPolicyUrl,
+}: CredentialsFormFooterProps) {
+  const termsLink = resolveSafeLegalUrl(termsOfServiceUrl, "/terms");
+  const privacyLink = resolveSafeLegalUrl(privacyPolicyUrl, "/privacy");
+
   return (
     <div
-      // Stacks below sm — one row at 390px wraps the signup link against the
-      // status chip and reads as a layout accident.
       className="flex flex-col gap-2 border-t pt-[18px] sm:flex-row sm:items-center sm:justify-between"
       style={{
         marginTop: "var(--login-footer-margin, 22px)",
@@ -25,28 +36,63 @@ export function CredentialsFormFooter({ isPlatformMode, arrow, t }: CredentialsF
         color: "var(--sx-text-mute, hsl(var(--muted-foreground)))",
       }}
     >
-      <span>
-        {isPlatformMode ? (
-          <>
-            {t("auth.newHere") || "New here?"}{" "}
-            <Link
-              href="/signup"
-              className="font-semibold transition-colors hover:opacity-80"
-              style={{
-                // The one conversion link on the form earns the accent duty.
-                color: "var(--sx-accent-text, hsl(var(--foreground)))",
-                textDecoration: "none",
-              }}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span>
+          {isPlatformMode ? (
+            <>
+              {t("auth.newHere") || "New here?"}{" "}
+              <Link
+                href="/signup"
+                className="font-semibold transition-colors hover:opacity-80"
+                style={{
+                  color: "var(--sx-accent-text, hsl(var(--foreground)))",
+                  textDecoration: "none",
+                }}
+              >
+                {t("auth.createWorkspace")} {arrow}
+              </Link>
+            </>
+          ) : (
+            <span style={{ color: "var(--sx-text-faint)" }}>
+              {t("auth.needAccount") || "Contact your workspace admin for access."}
+            </span>
+          )}
+        </span>
+        <nav
+          aria-label={t("tenantStatus.legalNavLabel") || "Legal"}
+          className="inline-flex items-center gap-2 text-[11px]"
+        >
+          {termsLink.external ? (
+            <a
+              href={termsLink.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline-offset-2 hover:underline"
             >
-              {t("auth.createWorkspace")} {arrow}
+              {t("tenantStatus.termsLink") || "Terms"}
+            </a>
+          ) : (
+            <Link href={termsLink.href} className="underline-offset-2 hover:underline">
+              {t("tenantStatus.termsLink") || "Terms"}
             </Link>
-          </>
-        ) : (
-          <span style={{ color: "var(--sx-text-faint)" }}>
-            {t("auth.needAccount") || "Contact your workspace admin for access."}
-          </span>
-        )}
-      </span>
+          )}
+          <span aria-hidden="true">·</span>
+          {privacyLink.external ? (
+            <a
+              href={privacyLink.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline-offset-2 hover:underline"
+            >
+              {t("tenantStatus.privacyLink") || "Privacy"}
+            </a>
+          ) : (
+            <Link href={privacyLink.href} className="underline-offset-2 hover:underline">
+              {t("tenantStatus.privacyLink") || "Privacy"}
+            </Link>
+          )}
+        </nav>
+      </div>
       <span
         className="inline-flex shrink-0 items-center gap-1.5"
         style={{

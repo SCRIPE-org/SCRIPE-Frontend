@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { CRM_RULE_CATALOG_DEFINITIONS } from "../../domain/constants/crmWorkflowRuleDefinitions";
-import type { CrmWorkflowCatalogRule, CrmWorkflowRuleCategory } from "../../domain/constants/crmWorkflowDefaults";
+import type {
+  CrmWorkflowCatalogRule,
+  CrmWorkflowRuleCategory,
+} from "../../domain/constants/crmWorkflowDefaults";
 import type {
   CrmWorkflowStageNode,
   CrmWorkflowTransition,

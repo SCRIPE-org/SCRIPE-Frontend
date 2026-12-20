@@ -3,7 +3,14 @@
 import { useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import {
-  ChevronLeft, ChevronRight, Plus, SlidersHorizontal, RefreshCw, Clock, Search, } from "lucide-react";
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  SlidersHorizontal,
+  RefreshCw,
+  Clock,
+  Search,
+} from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";

@@ -1,11 +1,17 @@
 import type { PasswordPolicyModel } from "@core/common/password-policy";
 
+/** Governed auth color mode projected by `BE #241` (`GovernedAuthBrandingProjector`). */
+export type GovernedThemeMode = "light" | "dark" | "system";
+
 export interface TenantBrandingData {
   tenantId: string;
   name: string;
   companyName: string | null;
+  displayName?: string | null;
   logoUrl: string | null;
+  darkLogoUrl?: string | null;
   faviconUrl: string | null;
+  verifiedDomain?: string | null;
   primaryColor: string | null;
   secondaryColor: string | null;
   loginHeadline: string | null;
@@ -16,8 +22,15 @@ export interface TenantBrandingData {
   status: string | null;
   statusReason: string | null;
   loginBrandingJson: string | null;
+  authPagesBrandingJson?: string | null;
+  loginTextOverridesJson?: string | null;
+  customFeaturesJson?: string | null;
   slotConfigJson: string | null;
   dashboardThemeJson: string | null;
+  termsOfServiceUrl?: string | null;
+  privacyPolicyUrl?: string | null;
+  governedThemeMode?: GovernedThemeMode;
+  settingsVersion?: number;
   isSafeMode: boolean;
   passwordPolicy?: PasswordPolicyModel | null;
 }
@@ -37,8 +50,14 @@ export class TenantBranding {
   get logoUrl() {
     return this.data.logoUrl;
   }
+  get darkLogoUrl(): string | null {
+    return this.data.darkLogoUrl ?? null;
+  }
   get faviconUrl() {
     return this.data.faviconUrl;
+  }
+  get verifiedDomain(): string | null {
+    return this.data.verifiedDomain ?? null;
   }
   get primaryColor() {
     return this.data.primaryColor;
@@ -73,11 +92,32 @@ export class TenantBranding {
   get loginBrandingJson() {
     return this.data.loginBrandingJson;
   }
+  get authPagesBrandingJson(): string | null {
+    return this.data.authPagesBrandingJson ?? null;
+  }
+  get loginTextOverridesJson(): string | null {
+    return this.data.loginTextOverridesJson ?? null;
+  }
+  get customFeaturesJson(): string | null {
+    return this.data.customFeaturesJson ?? null;
+  }
   get slotConfigJson() {
     return this.data.slotConfigJson;
   }
   get dashboardThemeJson() {
     return this.data.dashboardThemeJson;
+  }
+  get termsOfServiceUrl(): string | null {
+    return this.data.termsOfServiceUrl ?? null;
+  }
+  get privacyPolicyUrl(): string | null {
+    return this.data.privacyPolicyUrl ?? null;
+  }
+  get governedThemeMode(): GovernedThemeMode {
+    return this.data.governedThemeMode ?? "system";
+  }
+  get settingsVersion(): number {
+    return this.data.settingsVersion ?? 0;
   }
   get isSafeMode() {
     return this.data.isSafeMode;
@@ -86,8 +126,8 @@ export class TenantBranding {
     return this.data.passwordPolicy ?? null;
   }
 
-  get displayName() {
-    return this.companyName ?? this.name;
+  get displayName(): string {
+    return this.data.displayName ?? this.companyName ?? this.name;
   }
 
   get isBlocked() {

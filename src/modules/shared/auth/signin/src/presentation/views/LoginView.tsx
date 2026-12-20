@@ -6,9 +6,17 @@
 
 import { useEffect, useRef } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useModuleLocales } from "@core/hooks/use-module-locales";
+import { useTheme } from "@core/providers/theme-provider";
 import { BRAND } from "@core/config/branding";
 import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
 import { sanitizeCssUrl } from "@modules/auth/core/src/presentation/viewmodels/branding/sanitizeBrandingCss";
+import {
+  finalizeBrandingLogoSrc,
+  resolveBrandingDisplayName,
+  resolveEffectiveAuthDarkMode,
+  selectBrandingLogoCandidate,
+} from "@modules/auth/core/src/presentation/viewmodels/branding/resolveBrandingDisplay";
 
 import { useLoginViewModel } from "../viewmodels/use-login-viewmodel";
 import { useSsoProviders } from "../viewmodels/useSsoProviders";
@@ -21,14 +29,22 @@ import { LoginFormRouter } from "../components/LoginFormRouter";
 import { LoginLayoutRouter } from "../components/LoginLayoutRouter";
 import { LoginTopActions } from "../components/LoginTopActions";
 import { formatBidiCompanyName } from "../components/layouts/layout-shared";
-import { TenantSuspendedView, TenantNotFoundView } from "./TenantStatusView";
+import {
+  TenantSuspendedView,
+  TenantNotFoundView,
+  TenantResolutionErrorView,
+} from "./TenantStatusView";
+
+const CURRENT_YEAR = new Date().getFullYear();
 
 /**
  * LoginView represents the main customizable portal for tenant-scoped and platform authentication.
  */
 export function LoginView() {
+  useModuleLocales(() => import("../../../locales"), "signin");
   const vm = useLoginViewModel();
   const { t, language, direction, setLanguage } = useI18n();
+  const { resolvedTheme } = useTheme();
   const isRTL = language === "ar";
   const hasCheckedAuth = useRef(false);
 
@@ -39,7 +55,10 @@ export function LoginView() {
     isResolved,
     isLoading: isTenantLoading,
     isTenantExpected,
-  } = useTenantResolution();
+    isApiError,
+    isNotFound,
+    retry,
+  } = useTenantResolution("login");
 
   // Studio preview mode (§22)
   const { isPreviewMode, previewOverrides } = usePreviewMode();
@@ -58,7 +77,31 @@ export function LoginView() {
     }
   }, [dashboardThemeJson, setLanguage]);
 
-  // Login rendering engine — CSS token injection + layout + accessibility
+  // Honor BE #241 governedThemeMode strictly as a default when the visitor has no explicit local theme choice.
+  const governedThemeMode = branding?.governedThemeMode;
+  useEffect(() => {
+    if (isPreviewMode || typeof window === "undefined") return;
+    if (governedThemeMode !== "light" && governedThemeMode !== "dark") return;
+    try {
+      if (localStorage.getItem("theme")) return;
+    } catch {
+      return;
+    }
+    const root = document.documentElement;
+    const prevWasDark = root.classList.contains("dark");
+    const prevColorScheme = root.style.colorScheme;
+    root.classList.toggle("dark", governedThemeMode === "dark");
+    root.style.colorScheme = governedThemeMode;
+    return () => {
+      try {
+        if (localStorage.getItem("theme")) return;
+      } catch {
+        // Proceed with restoring prior theme state if storage is inaccessible.
+      }
+      root.classList.toggle("dark", prevWasDark);
+      root.style.colorScheme = prevColorScheme;
+    };
+  }, [governedThemeMode, isPreviewMode, resolvedTheme]);
   const { layout, slotConfig, a11y } = useLoginBrandingTokens({
     loginBrandingJson: previewOverrides?.loginBrandingJson ?? branding?.loginBrandingJson ?? null,
     slotConfigJson: previewOverrides?.slotConfigJson ?? branding?.slotConfigJson ?? null,
@@ -74,12 +117,16 @@ export function LoginView() {
     enabled: !isTenantLoading && (!isTenantExpected || isResolved),
   });
 
-  const resolvedLogoSrc = useResolvedFileUrl(branding?.logoUrl);
-  const logoSrc = branding?.logoUrl
-    ? resolvedLogoSrc || "/brand/app-logo.svg"
-    : "/brand/app-logo.svg";
-  const logoAlt = branding?.companyName ?? branding?.name ?? BRAND.name;
-  const companyName = branding?.companyName ?? branding?.name ?? BRAND.name;
+  const effectiveIsDark = resolveEffectiveAuthDarkMode(
+    governedThemeMode,
+    resolvedTheme,
+    isPreviewMode,
+  );
+  const rawLogoCandidate = selectBrandingLogoCandidate(branding, effectiveIsDark);
+  const resolvedLogoSrc = useResolvedFileUrl(rawLogoCandidate);
+  const logoSrc = finalizeBrandingLogoSrc(rawLogoCandidate, resolvedLogoSrc);
+  const companyName = resolveBrandingDisplayName(branding, BRAND.name);
+  const logoAlt = companyName;
 
   const hasHydrated = vm.hasHydrated;
   const checkAndRedirect = vm.checkAndRedirect;
@@ -94,12 +141,14 @@ export function LoginView() {
     setTenantId(tenantId ?? undefined);
   }, [tenantId, setTenantId]);
 
-  // Dynamic title + favicon
+  // Dynamic localized title + favicon
   const pageTitle = a11y.pageTitle;
   useEffect(() => {
     if (typeof document === "undefined") return;
-    document.title = pageTitle || (isResolved ? `Login — ${companyName}` : `Login — ${BRAND.name}`);
-  }, [isResolved, companyName, pageTitle]);
+    const resolvedName = isResolved ? companyName : BRAND.name;
+    document.title =
+      pageTitle || t("tenantStatus.loginPageTitle", { name: resolvedName }) || `${resolvedName}`;
+  }, [isResolved, companyName, pageTitle, t]);
 
   const faviconUrl = branding?.faviconUrl;
   useEffect(() => {
@@ -146,7 +195,12 @@ export function LoginView() {
     const hostname = window.location.hostname;
     const devCode = new URLSearchParams(window.location.search).get("_tenant");
     const expectsTenant = isTenantExpected || devCode !== null || !isPlatformDomain(hostname);
-    if (expectsTenant) return <TenantNotFoundView />;
+    if (expectsTenant) {
+      if (isApiError && !isNotFound) {
+        return <TenantResolutionErrorView onRetry={retry} />;
+      }
+      return <TenantNotFoundView />;
+    }
   }
 
   const safeModeActive = branding?.isSafeMode === true;
@@ -167,6 +221,8 @@ export function LoginView() {
       isPlatformMode={isPlatformMode}
       authenticationMode={branding?.authenticationMode ?? "Hybrid"}
       allowOwnerBreakGlassLocalLogin={branding?.allowOwnerBreakGlassLocalLogin ?? true}
+      termsOfServiceUrl={branding?.termsOfServiceUrl ?? null}
+      privacyPolicyUrl={branding?.privacyPolicyUrl ?? null}
     />
   );
 
@@ -177,8 +233,7 @@ export function LoginView() {
   const footer = (
     <div className="mt-12 text-center lg:hidden">
       <p className="text-[11px] font-medium text-nx-ink-3">
-        © {new Date().getFullYear()} {formatBidiCompanyName(companyName)} —{" "}
-        {t("auth.branding.copyright")}
+        © {CURRENT_YEAR} {formatBidiCompanyName(companyName)} — {t("auth.branding.copyright")}
       </p>
     </div>
   );

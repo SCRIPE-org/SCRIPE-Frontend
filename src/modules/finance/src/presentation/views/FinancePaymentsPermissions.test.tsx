@@ -184,9 +184,7 @@ describe("FinancePaymentsView review regressions", () => {
 
     renderWithQuery(<FinancePaymentsView />);
 
-    await waitFor(() =>
-      expect(screen.getByLabelText("Reason / Notes")).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByLabelText("Reason / Notes")).toBeInTheDocument());
     await waitFor(() =>
       expect((screen.getByLabelText("Amount") as HTMLInputElement).value).toBe("300"),
     );
@@ -218,9 +216,7 @@ describe("FinancePaymentsView review regressions", () => {
     renderWithQuery(<FinancePaymentsView />);
 
     await waitFor(() => expect(screen.getByText("PAY-UNALLOC")).toBeInTheDocument());
-    expect(
-      screen.getByText("You have read-only Finance payments access."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("You have read-only Finance payments access.")).toBeInTheDocument();
 
     const recentCard = screen.getByTestId("finance-payment-recent-card");
     fireEvent.click(within(recentCard).getByRole("button", { name: "Allocate" }));

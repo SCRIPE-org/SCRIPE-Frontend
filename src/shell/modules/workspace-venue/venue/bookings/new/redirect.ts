@@ -1,7 +1,5 @@
 import { redirect } from "@tanstack/react-router";
 
-
-
 export function redirectPage({ location }: { location: { searchStr: string } }) {
   const values = new URLSearchParams(location.searchStr);
   const params = new URLSearchParams({ newBooking: "true" });

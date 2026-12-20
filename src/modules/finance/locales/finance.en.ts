@@ -124,7 +124,8 @@ export const en = {
         lineRefunded: "Refunded",
         lineOutstanding: "Outstanding",
         restrictedCountBadge: "{{count}} restricted lines",
-        restrictedTooltip: "Detailed descriptions and branch identifiers are masked outside your scope.",
+        restrictedTooltip:
+          "Detailed descriptions and branch identifiers are masked outside your scope.",
         recordPayment: "Record Payment",
         viewBooking: "View Booking",
         dueAt: "Due Date",
@@ -152,7 +153,8 @@ export const en = {
         removeLine: "Remove",
         submit: "Issue Invoice",
         submitting: "Issuing...",
-        validation: "Select a valid customer/payer, 3-letter currency code, and at least one valid line.",
+        validation:
+          "Select a valid customer/payer, 3-letter currency code, and at least one valid line.",
         success: "Customer invoice issued successfully.",
       },
     },
@@ -179,8 +181,10 @@ export const en = {
       allocatedToast: "Payment allocation recorded.",
       refundedToast: "Payment refund recorded.",
       receiptToast: "Payment receipt issued.",
-      validation: "Provide valid payment amounts, reason, and target selections within available limits.",
-      allocationPending: "Payment {{payment}} saved, but auto-allocation failed. Allocate it below.",
+      validation:
+        "Provide valid payment amounts, reason, and target selections within available limits.",
+      allocationPending:
+        "Payment {{payment}} saved, but auto-allocation failed. Allocate it below.",
       receiptPending: "Allocated {{payment}}, but receipt issuance failed.",
       methods: {
         Cash: "Cash",

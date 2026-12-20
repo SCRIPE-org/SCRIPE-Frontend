@@ -4,14 +4,7 @@ import { Eye } from "lucide-react";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card, CardContent } from "@core/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@core/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { FinanceInvoiceListItem } from "../../domain/entities/Finance";
 import {
@@ -54,9 +47,7 @@ export function FinanceReceivablesTable({
               <TableHead className="text-end">
                 {t("finance.receivables.columns.outstanding")}
               </TableHead>
-              <TableHead className="text-end">
-                {t("finance.receivables.columns.actions")}
-              </TableHead>
+              <TableHead className="text-end">{t("finance.receivables.columns.actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -99,7 +90,12 @@ export function FinanceReceivablesTable({
                     {formatFinanceMoney(invoice.outstandingAmount, invoice.currencyCode, language)}
                   </TableCell>
                   <TableCell className="text-end">
-                    <Button type="button" size="sm" variant="ghost" onClick={() => onInspect(invoice.id)}>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => onInspect(invoice.id)}
+                    >
                       <Eye className="size-4" aria-hidden="true" />
                       <span>{t("finance.receivables.detail.title")}</span>
                     </Button>

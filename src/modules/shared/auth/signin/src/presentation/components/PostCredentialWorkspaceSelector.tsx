@@ -15,8 +15,10 @@ interface PostCredentialWorkspaceSelectorProps {
   workspaces: WorkspaceChoice[];
   /** Called when the user clicks an unlocked workspace card */
   onSelect: (workspace: WorkspaceChoice) => Promise<void> | void;
-  /** Called when the user submits an inline password to unlock a workspace */
-  onUnlock: (workspace: WorkspaceChoice, password: string) => Promise<void>;
+  /** Optional inline password-unlock handler; omitted on non-password flows (SSO/magic-link/OTP). */
+  onUnlock?: (workspace: WorkspaceChoice, password: string) => Promise<void>;
+  /** Optional in-page handler to return to password credentials when `onUnlock` is omitted (e.g. PhoneOtpForm on `/login`). */
+  onSwitchToPassword?: () => void;
   /** Called when the user wants to go back and use a different account */
   onBack: () => void;
   /** Whether a workspace selection is being processed */
@@ -44,6 +46,7 @@ export function PostCredentialWorkspaceSelector({
   workspaces,
   onSelect,
   onUnlock,
+  onSwitchToPassword,
   onBack,
   isLoading = false,
   error,
@@ -146,6 +149,7 @@ export function PostCredentialWorkspaceSelector({
                 isAnyLoading={isAnyLoading}
                 onSelect={handleSelect}
                 onUnlock={onUnlock}
+                onSwitchToPassword={onSwitchToPassword}
               />
             </li>
           );

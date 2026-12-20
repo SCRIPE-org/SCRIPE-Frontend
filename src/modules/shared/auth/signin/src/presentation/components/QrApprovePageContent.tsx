@@ -7,21 +7,14 @@ import { QrApprovalView } from "./QrApprovalView";
 import { useQrApproveViewModel } from "../viewmodels/useQrApproveViewModel";
 
 /**
- * QrApprovePageContent — Reads ?session=<id> from URL, wires approval callbacks.
+ * QrApprovePageContent — Reads ?token=/?session=<id> from URL and wires authenticated
+ * approval callbacks.
  *
- * Placed in a Suspense boundary (required by useSearchParams in TanStack Router).
- *
- * Flow (mobile side):
- *   1. User scans QR code → navigates to /qr-approve?session=<sessionId>&device=<info>
- *   2. This component reads the params, checks the session is valid
- *   3. Shows QrApprovalView with device info
- *   4. User taps Approve → calls authRepository.approveQrSignIn(sessionId)
- *   5. Desktop polling detects "approved" status → receives tokens → login complete
- *
- * Security:
- *   - Session ID is opaque and one-time-use (consumed on approve/reject)
- *   - Page is public (no auth cookie required) — the session ID IS the credential
- *   - If no session param → redirect to login
+ * Security (`AU-01` / `SCRIPE-1113`):
+ *   - Route requires an authenticated session (`shell_authenticated` in `app-route-manifest.ts`)
+ *     so mobile cold-opens refresh or redirect to `/login?returnPath=...` instead of failing with 401.
+ *   - Untrusted `?device=` and `?loc=` URL query parameters are intentionally IGNORED and never
+ *     rendered or forwarded to the backend so attackers cannot spoof device/location metadata.
  */
 export function QrApprovePageContent() {
   const { t } = useI18n();
@@ -29,12 +22,9 @@ export function QrApprovePageContent() {
   const params = useSearchParams();
 
   const sessionToken = params.get("token") ?? params.get("session") ?? "";
-  const deviceInfo = params.get("device") ?? undefined;
-  const location = params.get("loc") ?? undefined;
 
   const vm = useQrApproveViewModel();
 
-  // Redirect to login if no session token in URL
   useEffect(() => {
     if (!sessionToken) {
       router.replace("/login");
@@ -55,9 +45,7 @@ export function QrApprovePageContent() {
   return (
     <QrApprovalView
       sessionId={sessionToken}
-      deviceInfo={deviceInfo}
-      location={location}
-      onApprove={(token) => vm.handleApprove(token, deviceInfo)}
+      onApprove={(token) => vm.handleApprove(token)}
       onReject={vm.handleReject}
       onComplete={vm.handleComplete}
     />

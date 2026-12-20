@@ -9,7 +9,12 @@ import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
 import { CRM_PERMISSIONS, CrmShell } from "@modules/crm/shared";
-import { useCrmWorkflowGovernanceQuery, useCrmWorkflowsStore, type CrmWorkflowTransitionSubmitPayload, type EvaluatedWorkflowTransition } from "@modules/crm/types";
+import {
+  useCrmWorkflowGovernanceQuery,
+  useCrmWorkflowsStore,
+  type CrmWorkflowTransitionSubmitPayload,
+  type EvaluatedWorkflowTransition,
+} from "@modules/crm/types";
 import { OpportunityOverviewCard } from "../components/OpportunityOverviewCard";
 import {
   evaluateDealStageTransition,

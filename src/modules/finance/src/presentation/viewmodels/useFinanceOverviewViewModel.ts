@@ -35,7 +35,9 @@ function resolveUtcRange(range: FinanceOverviewRange): {
     };
   }
   return {
-    dateFromUtc: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 0, 0, 0)).toISOString(),
+    dateFromUtc: new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 0, 0, 0),
+    ).toISOString(),
     dateToUtc,
     interval: "day",
   };
@@ -68,7 +70,10 @@ export function useFinanceOverviewViewModel() {
   const scopeOptions = useFinanceScopeOptions(branchId);
   const tenantScope = scopeOptions.tenantScope;
 
-  const { dateFromUtc, dateToUtc, interval } = useMemo(() => resolveUtcRange(dateRange), [dateRange]);
+  const { dateFromUtc, dateToUtc, interval } = useMemo(
+    () => resolveUtcRange(dateRange),
+    [dateRange],
+  );
 
   const analyticsFilter = useMemo<FinanceAnalyticsFilter>(
     () => ({

@@ -27,10 +27,7 @@ import type { PermissionAssignmentJson } from "../../domain/types/PermissionType
 export function isCustomConfig(assignment?: PermissionAssignmentJson): boolean {
   if (!assignment) return false;
   if ((assignment.restrictedFields?.length ?? 0) > 0) return true;
-  if (
-    assignment.recordScope &&
-    EXPLICIT_RECORD_SCOPES.has(assignment.recordScope.toLowerCase())
-  ) {
+  if (assignment.recordScope && EXPLICIT_RECORD_SCOPES.has(assignment.recordScope.toLowerCase())) {
     return true;
   }
   return !!assignment.scopeOverride && EXPLICIT_SCOPES.has(assignment.scopeOverride);

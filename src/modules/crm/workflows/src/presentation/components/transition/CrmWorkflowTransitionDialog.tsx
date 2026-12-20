@@ -185,7 +185,11 @@ export function CrmWorkflowTransitionDialog({
       if (success !== false) onOpenChange(false);
     } catch (err: unknown) {
       setLocalSubmitError(
-        err instanceof Error ? err.message : t("crm.transitionDialog.submitFailedFallback", { defaultValue: "Stage transition could not be completed." }),
+        err instanceof Error
+          ? err.message
+          : t("crm.transitionDialog.submitFailedFallback", {
+              defaultValue: "Stage transition could not be completed.",
+            }),
       );
     }
   };
