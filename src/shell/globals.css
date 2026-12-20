@@ -551,12 +551,12 @@ input[type="checkbox"][aria-hidden="true"] {
    stop the sweep is :root. */
 @media (prefers-reduced-motion: reduce) {
   :root {
-    transition: none;
+    transition-duration: 0.01ms;
   }
 }
 
 html[data-reduced-motion="true"] {
-  transition: none;
+  transition-duration: 0.01ms;
 }
 
 /* ============================================================================
@@ -705,13 +705,17 @@ html[data-reduced-motion="true"] {
 
 @media (prefers-reduced-motion: reduce) {
   .scripe-monument-settle {
-    animation: none;
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    animation-delay: 0ms;
     transform: none;
     opacity: 1;
   }
 }
 html[data-reduced-motion="true"] .scripe-monument-settle {
-  animation: none;
+  animation-duration: 0.01ms;
+  animation-iteration-count: 1;
+  animation-delay: 0ms;
   transform: none;
   opacity: 1;
 }
@@ -750,7 +754,9 @@ html[data-reduced-motion="true"] .scripe-monument-settle {
 
 @media (prefers-reduced-motion: reduce) {
   .scripe-stage-light {
-    animation: none;
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    animation-delay: 0ms;
     opacity: 1;
   }
   .scripe-highlight-sweep {
@@ -758,7 +764,9 @@ html[data-reduced-motion="true"] .scripe-monument-settle {
   }
 }
 html[data-reduced-motion="true"] .scripe-stage-light {
-  animation: none;
+  animation-duration: 0.01ms;
+  animation-iteration-count: 1;
+  animation-delay: 0ms;
   opacity: 1;
 }
 html[data-reduced-motion="true"] .scripe-highlight-sweep {
@@ -767,14 +775,18 @@ html[data-reduced-motion="true"] .scripe-highlight-sweep {
 @media (prefers-reduced-motion: reduce) {
   .scripe-line-rise,
   .scripe-fade-in {
-    animation: none;
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    animation-delay: 0ms;
     transform: none;
     opacity: 1;
   }
 }
 html[data-reduced-motion="true"] .scripe-line-rise,
 html[data-reduced-motion="true"] .scripe-fade-in {
-  animation: none;
+  animation-duration: 0.01ms;
+  animation-iteration-count: 1;
+  animation-delay: 0ms;
   transform: none;
   opacity: 1;
 }
@@ -2296,8 +2308,10 @@ html {
    ======================================== */
 :root[data-animation="none"] *,
 [data-reduced-motion="true"] * {
-  transition: none !important;
-  animation: none !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
 }
 
 /* These companion rules target :root directly for the --workspace-hue /
@@ -2305,7 +2319,7 @@ html {
    (--nx-t-*) per user animationLevel without attaching transition-property: all
    to arbitrary DOM nodes via `*`. */
 :root[data-animation="none"] {
-  transition: none;
+  transition-duration: 0.01ms;
 }
 
 :root[data-animation="minimal"] {
@@ -2751,14 +2765,16 @@ html[lang="ar"],
    ======================================== */
 html[data-reduced-motion="true"] {
   scroll-behavior: auto !important;
-  transition: none !important;
+  transition-duration: 0.01ms !important;
 }
 
 html[data-reduced-motion="true"] *,
 html[data-reduced-motion="true"] *::before,
 html[data-reduced-motion="true"] *::after {
-  animation: none !important;
-  transition: none !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
 }
 
 /* ============================================================================

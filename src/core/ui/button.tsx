@@ -73,9 +73,9 @@ const buttonVariants = cva(
         link: "bg-transparent text-nx-accent underline-offset-4 hover:underline active:shadow-none disabled:border-transparent disabled:bg-transparent disabled:no-underline aria-disabled:bg-transparent aria-disabled:no-underline",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 px-3",
-        lg: "h-11 px-8",
+        default: "min-h-10 px-4 py-2",
+        sm: "min-h-9 px-3 py-1.5",
+        lg: "min-h-11 px-8 py-2.5",
         // Square target: 40px, well clear of the 32px floor, and the fixed
         // width keeps icon-only buttons optically centred at every radius.
         icon: "h-10 w-10",

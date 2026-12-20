@@ -4,6 +4,7 @@
  * Types, accent palette definitions, DOM/localStorage persistence helpers,
  * and hydration sync utilities for `useWorkstationPreferencesViewModel`.
  */
+import { STORAGE_KEYS } from "@core/config/storage-keys";
 import type { SovereignPreferencesSlice } from "../../domain/entities/SovereignAccountWorkstationEntities";
 
 /** Supported brand accent hue identifiers. */
@@ -175,13 +176,24 @@ export function applyNumeralSystemDom(next: NumeralSystem): void {
   }
 }
 
-/** Applies or clears `<html data-reduced-motion="true">` in the browser document. */
+/** Applies or clears `<html data-reduced-motion="true">` and its pre-paint storage mirror. */
 export function applyReducedMotionDom(checked: boolean): void {
   if (typeof document !== "undefined") {
     if (checked) {
       document.documentElement.setAttribute("data-reduced-motion", "true");
     } else {
       document.documentElement.removeAttribute("data-reduced-motion");
+    }
+  }
+  if (typeof window !== "undefined") {
+    try {
+      if (checked) {
+        localStorage.setItem(STORAGE_KEYS.PREF_REDUCED_MOTION, "true");
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.PREF_REDUCED_MOTION);
+      }
+    } catch {
+      // ignore storage restrictions
     }
   }
 }

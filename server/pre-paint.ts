@@ -218,7 +218,10 @@ export const PRE_PAINT_INIT_SCRIPT = `(function() {
     if (cfg.highContrast === true) {
       root.setAttribute("data-high-contrast", "true");
     }
-    if (cfg.reducedMotion === true) {
+    if (
+      cfg.reducedMotion === true ||
+      ls.getItem(${JSON.stringify(STORAGE_KEYS.PREF_REDUCED_MOTION)}) === "true"
+    ) {
       root.setAttribute("data-reduced-motion", "true");
     }
 
