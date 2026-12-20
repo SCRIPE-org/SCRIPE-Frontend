@@ -579,7 +579,7 @@ export function AdaptiveSidebar({
             <Skeleton
               shape="block"
               data-testid="adaptive-sidebar-badge-skeleton"
-              className={styles.workspaceBadge}
+              className="h-10 w-10 shrink-0 rounded-[10px]"
             />
             {!isRail && (
               <>
@@ -658,10 +658,12 @@ export function AdaptiveSidebar({
         data-testid="adaptive-nav-scroll"
         data-scrolled={isNavScrolled ? "true" : undefined}
         onScroll={(event) => {
-          setNavScrollState({
-            key: scrollScopeKey,
-            scrolled: event.currentTarget.scrollTop > 2,
-          });
+          const nextScrolled = event.currentTarget.scrollTop > 2;
+          setNavScrollState((prev) =>
+            prev.key === scrollScopeKey && prev.scrolled === nextScrolled
+              ? prev
+              : { key: scrollScopeKey, scrolled: nextScrolled },
+          );
         }}
         className={styles.navScroll}
       >

@@ -88,7 +88,7 @@ export function readAdaptivePrefSnapshot(storageKey: string): string {
 function isRecordableRouteHref(href: string | null | undefined): href is string {
   if (!href || typeof href !== "string") return false;
   const trimmed = href.trim();
-  if (!trimmed.startsWith("/")) return false;
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return false;
   if (trimmed.includes("[") || trimmed.includes("]")) return false;
   const normalized = normalizeAdaptivePath(trimmed);
   return normalized !== "/" && normalized !== "/hub" && normalized !== "/login";
@@ -169,9 +169,9 @@ function readAllSidebarPinsMap(
   );
   const parsed = readJsonRecord(storageKey);
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    return {};
+    return Object.create(null) as SidebarPinsByWorkspace;
   }
-  const map: SidebarPinsByWorkspace = {};
+  const map = Object.create(null) as SidebarPinsByWorkspace;
   for (const [wsKey, rawList] of Object.entries(parsed as Record<string, unknown>)) {
     if (!Array.isArray(rawList)) continue;
     const seen = new Set<string>();
@@ -200,7 +200,7 @@ export function readWorkspaceSidebarPins(
   const normalizedWs = typeof workspaceKey === "string" ? workspaceKey.trim().toLowerCase() : "";
   if (!normalizedWs) return [];
   const map = readAllSidebarPinsMap(tenantId, userId);
-  return map[normalizedWs] ?? [];
+  return Object.prototype.hasOwnProperty.call(map, normalizedWs) ? (map[normalizedWs] ?? []) : [];
 }
 
 /** Toggles a page pin inside a workspace (enforces max 4 pinned pages per workspace). */
@@ -217,7 +217,9 @@ export function toggleWorkspaceSidebarPin(params: {
   }
   const normalizedHref = normalizeAdaptivePath(params.href);
   const map = readAllSidebarPinsMap(params.tenantId, params.userId);
-  const current = map[normalizedWs] ?? [];
+  const current = Object.prototype.hasOwnProperty.call(map, normalizedWs)
+    ? (map[normalizedWs] ?? [])
+    : [];
   const exists = current.includes(normalizedHref);
 
   const next = exists

@@ -102,8 +102,17 @@ export interface BuildAdaptiveNavTreeOptions {
   sectionHeadingSlugs?: ReadonlySet<string>;
 }
 
-const OBSOLETE_ROUTE_PREFIXES = ["/customization", "/settings/customization"] as const;
-const OBSOLETE_SLUGS = new Set(["customization", "legacy-customization", "theme-customizer"]);
+const OBSOLETE_ROUTE_PREFIXES = [
+  "/customization",
+  "/settings/customization",
+  "/customizer",
+] as const;
+const OBSOLETE_SLUGS = new Set([
+  "customization",
+  "legacy-customization",
+  "theme-customizer",
+  "customizer-studio",
+]);
 
 /** Normalizes a route pathname for deterministic comparison (strips query/hash and trailing `/`). */
 export function normalizeAdaptivePath(rawPath: string | null | undefined): string {
@@ -132,6 +141,7 @@ export function isObsoleteNavigationItem(
   if (OBSOLETE_SLUGS.has(slug)) return true;
   if (!isNavigableHref(item.href)) return false;
   const normalized = normalizeAdaptivePath(item.href);
+  if (normalized === "/customization/branding") return false;
   return OBSOLETE_ROUTE_PREFIXES.some(
     (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`),
   );

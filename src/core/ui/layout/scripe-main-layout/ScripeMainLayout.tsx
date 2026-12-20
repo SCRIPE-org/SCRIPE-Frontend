@@ -691,8 +691,20 @@ function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveSh
   const handleCanvasScroll = () => {
     const scrolled =
       (canvasRef.current?.scrollTop ?? 0) > 2 || (mainRef.current?.scrollTop ?? 0) > 2;
-    setCanvasScrollState({ pathname: controller.pathname, scrolled });
+    setCanvasScrollState((prev) =>
+      prev.pathname === controller.pathname && prev.scrolled === scrolled
+        ? prev
+        : { pathname: controller.pathname, scrolled },
+    );
   };
+
+  const transitionContextValue = useMemo(
+    () => ({
+      switchWorkspace: transitionBridge.switchWorkspace,
+      goBackWorkspace: transitionBridge.goBackWorkspace,
+    }),
+    [transitionBridge.switchWorkspace, transitionBridge.goBackWorkspace],
+  );
 
   useEffect(() => {
     document.documentElement.setAttribute("data-shell", "adaptive");
@@ -713,12 +725,7 @@ function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveSh
   }, [controller.shellState.drawerOpen]);
 
   const renderShell = (copilotTrigger: React.ReactNode, copilotPanel: React.ReactNode) => (
-    <WorkspaceTransitionContext.Provider
-      value={{
-        switchWorkspace: transitionBridge.switchWorkspace,
-        goBackWorkspace: transitionBridge.goBackWorkspace,
-      }}
-    >
+    <WorkspaceTransitionContext.Provider value={transitionContextValue}>
       <TooltipProvider delayDuration={200}>
         {controller.startPageObserverNode}
         <div

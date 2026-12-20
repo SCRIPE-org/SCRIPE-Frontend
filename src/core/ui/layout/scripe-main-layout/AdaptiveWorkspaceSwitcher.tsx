@@ -293,6 +293,7 @@ export function AdaptiveWorkspaceSwitcher({
                   {onTogglePin && !ws.isLocked && (
                     <button
                       type="button"
+                      aria-pressed={Boolean(ws.isPinned)}
                       aria-disabled={pinningKey === ws.workspaceKey || undefined}
                       onClick={(event) => void handleToggleWorkspacePin(ws.workspaceKey, event)}
                       aria-label={ws.isPinned ? t("shell.launcher.unpin") : t("shell.launcher.pin")}

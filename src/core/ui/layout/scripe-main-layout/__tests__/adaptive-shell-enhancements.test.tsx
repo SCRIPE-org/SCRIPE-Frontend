@@ -6,7 +6,12 @@ import { MenuItem, WorkspaceGroup } from "@core/navigation";
 import { sweepScopedPreferenceStorage } from "@core/common/session-cleanup-registry";
 import { useAppStore } from "@core/store/useAppStore";
 import { ScripeMainLayout } from "../ScripeMainLayout";
-import { MAX_SIDEBAR_PINS_PER_WORKSPACE, recordRecentPage } from "../adaptive-shell-preferences";
+import {
+  MAX_SIDEBAR_PINS_PER_WORKSPACE,
+  readRecentPages,
+  readWorkspaceSidebarPins,
+  recordRecentPage,
+} from "../adaptive-shell-preferences";
 
 let mockPathname = "/admin/users";
 let mockActiveWorkspace: WorkspaceGroup | null = null;
@@ -550,5 +555,18 @@ describe("ScripeMainLayout Enhancements & Sidebar Polish (SCRIPE-836)", () => {
     });
     expect(window.localStorage.getItem("scr_pref_sidebar_pins:tenant-ahly-1:user-1")).toBeNull();
     expect(screen.queryByTestId("adaptive-pinned-section")).not.toBeInTheDocument();
+  });
+
+  it("rejects protocol-relative recent hrefs and avoids prototype collisions on workspace pins", () => {
+    recordRecentPage({
+      tenantId: "tenant-ahly-1",
+      userId: "user-1",
+      href: "//evil.example/phish",
+      label: "External",
+      workspaceKey: "admin",
+    });
+    expect(readRecentPages("tenant-ahly-1", "user-1")).toEqual([]);
+    expect(readWorkspaceSidebarPins("toString", "tenant-ahly-1", "user-1")).toEqual([]);
+    expect(readWorkspaceSidebarPins("constructor", "tenant-ahly-1", "user-1")).toEqual([]);
   });
 });

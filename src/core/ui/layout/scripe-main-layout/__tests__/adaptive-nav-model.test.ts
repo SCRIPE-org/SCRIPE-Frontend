@@ -3,6 +3,7 @@ import {
   buildAdaptiveNavTree,
   findAdaptiveNodeById,
   findFirstNavigableHref,
+  isObsoleteNavigationItem,
   resolveAdaptiveActiveRoute,
   resolveAdaptiveBreadcrumbs,
   resolveAdaptivePrimaryAdminKey,
@@ -483,5 +484,79 @@ describe("adaptive-nav-model — SCRIPE-823 Navigation Tree & Ancestor Resolutio
         },
       ]),
     ).toBe("admin-main");
+  });
+
+  it("preserves live tenant-settings at /customization/branding while pruning retired customization routes", () => {
+    expect(
+      isObsoleteNavigationItem({
+        slug: "tenant-settings",
+        href: "/customization/branding",
+      }),
+    ).toBe(false);
+    expect(
+      isObsoleteNavigationItem({
+        slug: "tenant-settings",
+        href: "/customization/branding?tab=brand",
+      }),
+    ).toBe(false);
+    expect(
+      isObsoleteNavigationItem({
+        slug: "customization",
+        href: "/customization/branding",
+      }),
+    ).toBe(true);
+    expect(
+      isObsoleteNavigationItem({
+        slug: "customizer-studio",
+        href: "/customizer",
+      }),
+    ).toBe(true);
+    expect(
+      isObsoleteNavigationItem({
+        slug: "theme-editor",
+        href: "/customizer/studio",
+      }),
+    ).toBe(true);
+    expect(
+      isObsoleteNavigationItem({
+        slug: "themes",
+        href: "/customization/themes",
+      }),
+    ).toBe(true);
+
+    const tree = buildAdaptiveNavTree(
+      [
+        {
+          id: "live-tenant-settings",
+          slug: "tenant-settings",
+          nameEn: "Tenant Settings",
+          nameAr: "إعدادات المستأجر",
+          href: "/customization/branding",
+          order: 1,
+          children: [],
+        },
+        {
+          id: "legacy-customization",
+          slug: "customization",
+          nameEn: "Customization",
+          nameAr: "التخصيص",
+          href: "/customization/branding",
+          order: 2,
+          children: [],
+        },
+        {
+          id: "retired-customizer",
+          slug: "customizer-studio",
+          nameEn: "Customizer Studio",
+          nameAr: "استوديو التخصيص",
+          href: "/customizer",
+          order: 3,
+          children: [],
+        },
+      ],
+      { language: "en" },
+    );
+
+    expect(tree.map((node) => node.id)).toEqual(["live-tenant-settings"]);
   });
 });
