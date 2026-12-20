@@ -48,7 +48,9 @@ import { ErrorMessage } from "@core/ui/error-message";
 import { useSettings } from "@core/providers/settings-provider";
 import { groupFormFields, sectionHeading } from "./form-sections";
 import { useI18n } from "@core/providers/i18n-provider";
-import { cn, toDateInputValue, fromDateInputValue } from "@core/common/utils";
+import { cn } from "@core/common/utils";
+import { useFormErrorFocus } from "./useFormErrorFocus";
+import { initializeFormData, withFieldDefaults, toSubmitData } from "./form-values";
 
 import { usePermissions } from "@core/providers/permission-provider";
 
@@ -117,87 +119,7 @@ export function GenericForm({
   const { t, direction } = useI18n();
   const { hasPermission, hasAnyPermission } = usePermissions();
 
-  const focusTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  React.useEffect(() => () => clearTimeout(focusTimer.current), []);
-  const focusFirstErrorField = React.useCallback((fieldName: string) => {
-    clearTimeout(focusTimer.current);
-    focusTimer.current = setTimeout(() => {
-      const escaped =
-        typeof CSS !== "undefined" && typeof CSS.escape === "function"
-          ? CSS.escape(fieldName)
-          : fieldName.replace(/["\\]/g, "\\$&");
-      const container = document.querySelector<HTMLElement>(`[data-field-name="${escaped}"]`);
-      const byId = document.getElementById(fieldName);
-      const byName = document.querySelector<HTMLElement>(`[name="${escaped}"]`);
-      const isFocusableControl = (node: Element | null): node is HTMLElement => {
-        if (!(node instanceof HTMLElement)) return false;
-        if (node.hasAttribute("aria-hidden") && node.getAttribute("aria-hidden") === "true") {
-          return false;
-        }
-        if (node.tabIndex < 0) return false;
-        if (node.classList.contains("sr-only") || node.classList.contains("hidden")) {
-          return false;
-        }
-        if ("disabled" in node && (node as HTMLInputElement).disabled) return false;
-        return true;
-      };
-
-      const rawTarget = byId || byName || container;
-      const anchor = container || rawTarget;
-      anchor?.scrollIntoView?.({ behavior: "smooth", block: "center" });
-
-      let focusTarget: HTMLElement | null = null;
-      if (
-        isFocusableControl(byId) &&
-        (byId instanceof HTMLInputElement ||
-          byId instanceof HTMLTextAreaElement ||
-          byId instanceof HTMLSelectElement ||
-          byId instanceof HTMLButtonElement ||
-          byId.getAttribute("role") === "combobox" ||
-          byId.getAttribute("role") === "button")
-      ) {
-        focusTarget = byId;
-      } else {
-        const searchRoot = container ?? rawTarget;
-        focusTarget =
-          searchRoot?.querySelector<HTMLElement>(
-            "input:not([type='hidden']):not([tabindex='-1']):not([disabled]):not(.sr-only):not(.hidden), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [role='combobox']:not([tabindex='-1']), [role='button']:not([tabindex='-1']), [tabindex]:not([tabindex='-1'])",
-          ) ?? (isFocusableControl(rawTarget) ? rawTarget : null);
-      }
-
-      if (focusTarget && typeof focusTarget.focus === "function") {
-        focusTarget.focus({ preventScroll: true });
-      }
-    }, 50);
-  }, []);
-
-  // Helper function to initialize form data with default values
-  const initializeFormData = React.useCallback(
-    (currentFields: FieldConfig[], currentInitialValues: Record<string, any>) => {
-      const data = { ...currentInitialValues };
-      // Set default values for fields that have them and convert dates for HTML inputs
-      currentFields.forEach((field) => {
-        if (field.defaultValue !== undefined && data[field.name] === undefined) {
-          data[field.name] = field.defaultValue;
-        }
-        // Convert date fields from API format to HTML input format
-        if (
-          (field.type === "date" ||
-            field.type === "datetime" ||
-            field.type === "datetime-local" ||
-            field.type === "time" ||
-            field.type === "month" ||
-            field.type === "week") &&
-          data[field.name]
-        ) {
-          data[field.name] = toDateInputValue(data[field.name]);
-        }
-      });
-      return data;
-    },
-    [],
-  );
-
+  const { formRef, focusFirstErrorField } = useFormErrorFocus();
   const [rawFormData, setFormData] = useState<Record<string, any>>(() =>
     initializeFormData(fields, initialValues),
   );
@@ -206,38 +128,7 @@ export function GenericForm({
   /** Rejection from onSubmit. The form used to swallow these entirely. */
   const [serverError, setServerError] = useState<string | null>(null);
 
-  // Derive defaults for dynamically revealed fields without overwriting
-  // user edits or calling setState synchronously inside render or useEffect.
-  const formData: Record<string, any> = (() => {
-    let added = false;
-    const merged: Record<string, any> = { ...rawFormData };
-    for (const field of fields) {
-      if (merged[field.name] === undefined) {
-        let initialVal: any;
-        if (field.defaultValue !== undefined) {
-          initialVal = field.defaultValue;
-        } else if (initialValues[field.name] !== undefined) {
-          initialVal = initialValues[field.name];
-        }
-        if (initialVal !== undefined) {
-          if (
-            (field.type === "date" ||
-              field.type === "datetime" ||
-              field.type === "datetime-local" ||
-              field.type === "time" ||
-              field.type === "month" ||
-              field.type === "week") &&
-            initialVal
-          ) {
-            initialVal = toDateInputValue(initialVal);
-          }
-          merged[field.name] = initialVal;
-          added = true;
-        }
-      }
-    }
-    return added ? merged : rawFormData;
-  })();
+  const formData = withFieldDefaults(fields, rawFormData, initialValues);
 
   const handleChange = (name: string, value: any, extraKeys?: Record<string, any>) => {
     // Clear error when user changes the field
@@ -301,52 +192,7 @@ export function GenericForm({
     setErrors({});
     setLoading(true);
     try {
-      // Convert date fields back to ISO format for API
-      const submitData = { ...formData };
-      fields.forEach((field) => {
-        if (
-          field.type === "date" ||
-          field.type === "datetime" ||
-          field.type === "datetime-local" ||
-          field.type === "time" ||
-          field.type === "month" ||
-          field.type === "week"
-        ) {
-          // The value is only a string when it came through the date-input
-          // conversion. `initialValues` and `defaultValue` bypass that on the
-          // re-init path, so a Date object or a number can land here — and
-          // calling .trim() on it threw inside an async handler, which React
-          // does not surface: the form just sat there while the rejection
-          // escaped as an unhandled promise.
-          const raw = submitData[field.name];
-          const asString = typeof raw === "string" ? raw : "";
-          if (asString.trim() !== "") {
-            const converted = fromDateInputValue(asString);
-            // Only set if conversion was successful (not empty string)
-            if (converted && converted.trim() !== "") {
-              submitData[field.name] = converted;
-            } else {
-              // Remove if conversion failed or resulted in empty
-              delete submitData[field.name];
-            }
-          } else {
-            // Remove empty strings or undefined values for date fields
-            delete submitData[field.name];
-          }
-        }
-
-        // A number field submitted its raw input string, so consumers received
-        // "12" where the API expects 12 — and every caller had to remember to
-        // coerce. Empty stays empty rather than becoming 0.
-        if (field.type === "number") {
-          const raw = submitData[field.name];
-          if (raw !== "" && raw !== null && raw !== undefined) {
-            const asNumber = Number(raw);
-            if (!Number.isNaN(asNumber)) submitData[field.name] = asNumber;
-          }
-        }
-      });
-      await onSubmit(submitData);
+      await onSubmit(toSubmitData(fields, formData));
     } catch (error) {
       // Sudo cancellation aborts elevation cleanly via info toast without showing a destructive form banner.
       if (isSudoCancelledError(error)) {
@@ -397,6 +243,7 @@ export function GenericForm({
       dir={direction}
     >
       <form
+        ref={formRef}
         onSubmit={handleSubmit}
         noValidate
         className={layout.formSpacing}
