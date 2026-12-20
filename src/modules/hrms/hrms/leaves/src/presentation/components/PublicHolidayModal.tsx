@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
@@ -20,27 +20,11 @@ interface Props {
 export function PublicHolidayModal({ holiday, isOpen, onClose, onSubmit, isLoading }: Props) {
   const { t } = useI18n();
 
-  const [nameEn, setNameEn] = useState<string>("");
-  const [nameAr, setNameAr] = useState<string>("");
-  const [date, setDate] = useState<string>("");
-  const [branchId, setBranchId] = useState<string>("");
-  const [isActive, setIsActive] = useState<boolean>(true);
-
-  useEffect(() => {
-    if (holiday) {
-      setNameEn(holiday.nameEn);
-      setNameAr(holiday.nameAr);
-      setDate(holiday.date.split("T")[0]);
-      setBranchId(holiday.branchId ?? "");
-      setIsActive(holiday.isActive);
-    } else {
-      setNameEn("");
-      setNameAr("");
-      setDate("");
-      setBranchId("");
-      setIsActive(true);
-    }
-  }, [holiday, isOpen]);
+  const [nameEn, setNameEn] = useState<string>(holiday?.nameEn ?? "");
+  const [nameAr, setNameAr] = useState<string>(holiday?.nameAr ?? "");
+  const [date, setDate] = useState<string>(holiday?.date.split("T")[0] ?? "");
+  const [branchId, setBranchId] = useState<string>(holiday?.branchId ?? "");
+  const [isActive, setIsActive] = useState<boolean>(holiday?.isActive ?? true);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,7 +100,7 @@ export function PublicHolidayModal({ holiday, isOpen, onClose, onSubmit, isLoadi
               id="hol-branch"
               value={branchId}
               onChange={(e) => setBranchId(e.target.value)}
-              placeholder="Leave empty for national holiday"
+              placeholder={t("leaves.common.nationalHoliday")}
               className="border-nx-line bg-nx-raised text-nx-ink"
             />
           </div>

@@ -76,7 +76,7 @@ export function OpeningBalanceModal({ staffBalance, isOpen, onClose, onSubmit, i
               id="open-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="e.g. Verified opening balance from legacy payroll"
+              placeholder={t("leaves.common.openingExample")}
               required
               className="border-nx-line bg-nx-raised text-nx-ink"
             />

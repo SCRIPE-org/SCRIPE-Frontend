@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
@@ -31,42 +31,22 @@ const CATEGORIES: LeaveCategory[] = [
 export function LeaveTypeModal({ leaveType, isOpen, onClose, onSubmit, isLoading }: Props) {
   const { t } = useI18n();
 
-  const [nameEn, setNameEn] = useState<string>("");
-  const [nameAr, setNameAr] = useState<string>("");
-  const [code, setCode] = useState<string>("");
-  const [category, setCategory] = useState<LeaveCategory>("Annual");
-  const [deductsAnnual, setDeductsAnnual] = useState<boolean>(true);
-  const [maxConsecutive, setMaxConsecutive] = useState<string>("0");
-  const [maxYearly, setMaxYearly] = useState<string>("0");
-  const [requiresAttachment, setRequiresAttachment] = useState<boolean>(false);
-  const [isPaid, setIsPaid] = useState<boolean>(true);
-  const [description, setDescription] = useState<string>("");
-
-  useEffect(() => {
-    if (leaveType) {
-      setNameEn(leaveType.nameEn);
-      setNameAr(leaveType.nameAr);
-      setCode(leaveType.code);
-      setCategory(leaveType.category);
-      setDeductsAnnual(leaveType.deductsFromAnnualBalance);
-      setMaxConsecutive(leaveType.maxConsecutiveDays.toString());
-      setMaxYearly(leaveType.maxDaysPerYear.toString());
-      setRequiresAttachment(leaveType.requiresAttachment);
-      setIsPaid(leaveType.isPaid);
-      setDescription(leaveType.description ?? "");
-    } else {
-      setNameEn("");
-      setNameAr("");
-      setCode("");
-      setCategory("Annual");
-      setDeductsAnnual(true);
-      setMaxConsecutive("0");
-      setMaxYearly("0");
-      setRequiresAttachment(false);
-      setIsPaid(true);
-      setDescription("");
-    }
-  }, [leaveType, isOpen]);
+  const [nameEn, setNameEn] = useState<string>(leaveType?.nameEn ?? "");
+  const [nameAr, setNameAr] = useState<string>(leaveType?.nameAr ?? "");
+  const [code, setCode] = useState<string>(leaveType?.code ?? "");
+  const [category, setCategory] = useState<LeaveCategory>(leaveType?.category ?? "Annual");
+  const [deductsAnnual, setDeductsAnnual] = useState<boolean>(
+    leaveType?.deductsFromAnnualBalance ?? true,
+  );
+  const [maxConsecutive, setMaxConsecutive] = useState<string>(
+    leaveType?.maxConsecutiveDays.toString() ?? "0",
+  );
+  const [maxYearly, setMaxYearly] = useState<string>(leaveType?.maxDaysPerYear.toString() ?? "0");
+  const [requiresAttachment, setRequiresAttachment] = useState<boolean>(
+    leaveType?.requiresAttachment ?? false,
+  );
+  const [isPaid, setIsPaid] = useState<boolean>(leaveType?.isPaid ?? true);
+  const [description, setDescription] = useState<string>(leaveType?.description ?? "");
 
   const handleCategoryChange = (val: LeaveCategory) => {
     setCategory(val);
@@ -145,7 +125,7 @@ export function LeaveTypeModal({ leaveType, isOpen, onClose, onSubmit, isLoading
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 disabled={!!leaveType}
-                placeholder="e.g. CASUAL"
+                placeholder={t("leaves.common.leaveCodeExample")}
                 required
                 className="font-mono text-xs uppercase border-nx-line bg-nx-raised text-nx-ink"
               />
@@ -167,7 +147,7 @@ export function LeaveTypeModal({ leaveType, isOpen, onClose, onSubmit, isLoading
                 <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
                   {CATEGORIES.map((cat) => (
                     <SelectItem key={cat} value={cat} className="text-xs">
-                      {cat}
+                      {t("leaves.types.categories." + cat.toLowerCase())}
                     </SelectItem>
                   ))}
                 </SelectContent>
