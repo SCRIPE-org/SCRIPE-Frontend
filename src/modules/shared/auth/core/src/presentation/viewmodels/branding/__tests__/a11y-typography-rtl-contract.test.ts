@@ -2,15 +2,50 @@ import { describe, expect, it } from "vitest";
 import { buildA11yTypographyCss } from "../buildA11yTypographyCss";
 
 describe("buildA11yTypographyCss Arabic RTL, validity, and 200% zoom contract", () => {
-  it("sets minFontSize floor on .login-page and small/control selectors without overriding explicit text-2xl headings", () => {
-    const css = buildA11yTypographyCss({ "a11y.minFontSize": "18" }, "#4c6200").join("\n");
+  it("preserves larger heading, control, and inherited span font sizes (e.g. CtaButtonBlockView text-lg > span) while flooring controls and small utilities", () => {
+    const css = buildA11yTypographyCss({ "a11y.minFontSize": "14" }, "#4c6200").join("\n");
     expect(css).not.toContain("max(inherit,");
     expect(css).not.toContain("max(1em,");
-    expect(css).toContain(".login-page { font-size: max(18px, 1rem) !important; }");
-    expect(css).toContain(
-      '.login-page :is(input, button, label, .text-xs, .text-sm, .text-base), .login-page :is(p, span, a):not([class*="text-"]) { font-size: max(18px, 1rem) !important; }',
-    );
-    expect(css).not.toContain(".text-2xl");
+    expect(css).not.toContain(':is(p, span, a):not([class*="text-"])');
+    expect(css).toContain(".login-page { font-size: max(14px, 1rem) !important; }");
+
+    const floorRule = css.split("\n").find((line) => line.startsWith(".login-page :is("));
+    expect(floorRule).toBeDefined();
+    const floorSelector = floorRule!.slice(0, floorRule!.indexOf(" {"));
+
+    const styleEl = document.createElement("style");
+    styleEl.textContent = `.text-lg { font-size: 18px; } .text-2xl { font-size: 24px; } .text-xs { font-size: 12px; }\n${css}`;
+    const container = document.createElement("div");
+    container.className = "login-page";
+    container.innerHTML = [
+      '<a class="text-lg"><span data-testid="cta-label">Continue</span></a>',
+      '<p class="text-2xl" data-testid="heading">Welcome</p>',
+      '<input class="text-lg" data-testid="otp-input" />',
+      '<p class="text-xs" data-testid="hint">Helper</p>',
+      '<button data-testid="submit-btn">Sign in</button>',
+    ].join("");
+    document.head.appendChild(styleEl);
+    document.body.appendChild(container);
+
+    try {
+      const ctaSpan = container.querySelector('[data-testid="cta-label"]')!;
+      const heading = container.querySelector('[data-testid="heading"]')!;
+      const otpInput = container.querySelector('[data-testid="otp-input"]')!;
+      const hint = container.querySelector('[data-testid="hint"]')!;
+      const submitBtn = container.querySelector('[data-testid="submit-btn"]')!;
+
+      expect(ctaSpan.matches(floorSelector)).toBe(false);
+      expect(window.getComputedStyle(ctaSpan).fontSize).toBe("18px");
+      expect(heading.matches(floorSelector)).toBe(false);
+      expect(window.getComputedStyle(heading).fontSize).toBe("24px");
+      expect(otpInput.matches(floorSelector)).toBe(false);
+      expect(window.getComputedStyle(otpInput).fontSize).toBe("18px");
+      expect(hint.matches(floorSelector)).toBe(true);
+      expect(submitBtn.matches(floorSelector)).toBe(true);
+    } finally {
+      styleEl.remove();
+      container.remove();
+    }
   });
 
   it("uses reflow-safe zoom scaling instead of transform: scale on contentScaling", () => {
