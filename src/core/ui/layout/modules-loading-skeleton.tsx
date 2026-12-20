@@ -1,9 +1,31 @@
 "use client";
 
 import { Card, CardContent } from "@core/ui/card";
-import { SectionState } from "@core/ui/section-state";
 import { Skeleton } from "@core/ui/skeleton";
 import { useI18n } from "@core/providers/i18n-provider";
+
+function DecorativeCardsSkeleton() {
+  return (
+    <div aria-hidden="true" className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      {Array.from({ length: 4 }).map((_, i) => (
+        <div key={i} className="rounded-nx-lg border border-nx-line bg-nx-surface p-4">
+          <Skeleton shape="text" className="h-3 w-20" />
+          <Skeleton className="mt-3 h-7 w-16" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function DecorativeRowsSkeleton({ rows }: { rows: number }) {
+  return (
+    <div aria-hidden="true" className="space-y-2">
+      {Array.from({ length: rows }).map((_, i) => (
+        <Skeleton key={i} className="h-12 w-full" />
+      ))}
+    </div>
+  );
+}
 
 export type ModulesLoadingVariant = "default" | "table" | "cards" | "crm" | "detail";
 
@@ -39,25 +61,19 @@ export function ModulesLoadingSkeleton({ variant = "default" }: ModulesLoadingSk
           </div>
         </div>
 
-        <SectionState isLoading skeletonType="cards">
-          {null}
-        </SectionState>
+        <DecorativeCardsSkeleton />
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <Card className="lg:col-span-2">
             <CardContent className="space-y-4 pt-6">
               <Skeleton shape="title" className="w-40" />
-              <SectionState isLoading skeletonType="rows" skeletonRows={5}>
-                {null}
-              </SectionState>
+              <DecorativeRowsSkeleton rows={5} />
             </CardContent>
           </Card>
           <Card>
             <CardContent className="space-y-4 pt-6">
               <Skeleton shape="title" className="w-32" />
-              <SectionState isLoading skeletonType="rows" skeletonRows={4}>
-                {null}
-              </SectionState>
+              <DecorativeRowsSkeleton rows={4} />
             </CardContent>
           </Card>
         </div>
@@ -112,23 +128,13 @@ export function ModulesLoadingSkeleton({ variant = "default" }: ModulesLoadingSk
         </div>
       ) : (
         <>
-          {variant !== "table" && (
-            <SectionState isLoading skeletonType="cards">
-              {null}
-            </SectionState>
-          )}
+          {variant !== "table" && <DecorativeCardsSkeleton />}
 
           {/* Main table / list slab */}
           <Card>
             <CardContent className="space-y-4 pt-6">
               <Skeleton shape="title" className="w-36" />
-              <SectionState
-                isLoading
-                skeletonType="rows"
-                skeletonRows={variant === "table" ? 6 : 5}
-              >
-                {null}
-              </SectionState>
+              <DecorativeRowsSkeleton rows={variant === "table" ? 6 : 5} />
             </CardContent>
           </Card>
         </>

@@ -409,7 +409,7 @@ export function IdentityProviderDetailView({ providerId }: Props) {
         </TabsList>
 
         {/* Tab 1: Connection configurations */}
-        <TabsContent value="connection" className="space-y-6 outline-none">
+        <TabsContent value="connection" className="space-y-6">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div className="space-y-6 lg:col-span-2">
               <GeneralSection {...sectionProps} />
@@ -468,7 +468,7 @@ export function IdentityProviderDetailView({ providerId }: Props) {
         </TabsContent>
 
         {/* Tab 2: Claim mappings */}
-        <TabsContent value="claims" className="outline-none">
+        <TabsContent value="claims">
           <Card className="max-w-3xl p-6">
             <ClaimMappingEditor
               value={vm.form.claimMappingJson}
@@ -478,7 +478,7 @@ export function IdentityProviderDetailView({ providerId }: Props) {
         </TabsContent>
 
         {/* Tab 3: Branding / Appearance & Previews */}
-        <TabsContent value="branding" className="outline-none">
+        <TabsContent value="branding">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <AppearanceSection {...sectionProps} />
 
@@ -496,7 +496,7 @@ export function IdentityProviderDetailView({ providerId }: Props) {
         </TabsContent>
 
         {/* Tab 4: Security & Access Control + Danger Zone */}
-        <TabsContent value="access" className="outline-none">
+        <TabsContent value="access">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <AccessControlSection {...sectionProps} />
 

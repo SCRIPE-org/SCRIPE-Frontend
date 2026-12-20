@@ -16,7 +16,7 @@ import { ChangePlanDialog } from "../components/ChangePlanDialog";
 import { CoreSignupShell as SignupShell } from "@core/components/auth-surfaces";
 
 import { Button } from "@core/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
+import { Card, CardContent, CardHeader, CardDescription } from "@core/ui/card";
 import { LoadingRegion } from "@core/ui/loading-region";
 import { FormSkeleton } from "@core/ui/skeleton-composites";
 import { CreditCard, LogOut, ShieldAlert } from "lucide-react";
@@ -48,13 +48,15 @@ export default function ActivateWorkspaceView() {
 
   if (isLoadingSub) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-nx-ground p-6">
-        <div className="w-full max-w-xl">
-          <LoadingRegion loading={true} label={t("common.loading")}>
-            <FormSkeleton fields={3} columns={1} />
-          </LoadingRegion>
+      <SignupShell>
+        <div className="flex flex-1 items-center justify-center p-6 md:p-12">
+          <div className="w-full max-w-xl">
+            <LoadingRegion loading={true} label={t("common.loading")}>
+              <FormSkeleton fields={3} columns={1} />
+            </LoadingRegion>
+          </div>
         </div>
-      </div>
+      </SignupShell>
     );
   }
 
@@ -72,7 +74,9 @@ export default function ActivateWorkspaceView() {
                 <ShieldAlert className="h-8 w-8" aria-hidden="true" />
               </div>
               <div className="space-y-2">
-                <CardTitle>{t("entitlements.activateWorkspace.title")}</CardTitle>
+                <h1 className="text-lg font-semibold leading-none tracking-tight text-nx-ink">
+                  {t("entitlements.activateWorkspace.title")}
+                </h1>
                 <CardDescription>{t("entitlements.activateWorkspace.subtitle")}</CardDescription>
               </div>
             </CardHeader>
