@@ -26,10 +26,10 @@ afterAll(async () => {
 });
 
 describe("local first-party HTTP bridge", () => {
-  it("allows opaque Studio frames to load public modules without exposing APIs or maps", async () => {
+  it("blocks opaque-origin CORS access on bundled assets, maps, and API paths", async () => {
     for (const path of ["/assets/index-abc.js", "/assets/index-abc.css", "/assets/chunk.mjs"]) {
       const res = await fetch(origin + path, { headers: { origin: "null" } });
-      expect(res.headers.get("access-control-allow-origin")).toBe("*");
+      expect(res.headers.get("access-control-allow-origin")).toBeNull();
       expect(res.headers.has("access-control-allow-credentials")).toBe(false);
     }
     for (const path of ["/assets/index.js.map", "/api/auth/session/refresh", "/assets/data.json"]) {
