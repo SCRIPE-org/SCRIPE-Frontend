@@ -88,8 +88,12 @@ vi.mock("@core/store/useAppStore", () => ({
 }));
 
 vi.mock("@core/ui/layout/common", () => ({
-  LanguageSwitcher: () => <div data-testid="language-switcher" />,
-  NxThemeSwitcher: () => <div data-testid="theme-switcher" />,
+  LanguageSwitcher: ({ buttonClassName }: { buttonClassName?: string }) => (
+    <div data-testid="language-switcher" className={buttonClassName} />
+  ),
+  NxThemeSwitcher: ({ buttonClassName }: { buttonClassName?: string }) => (
+    <div data-testid="theme-switcher" className={buttonClassName} />
+  ),
 }));
 
 vi.mock("@core/ui/user-profile-dropdown", () => ({
@@ -473,6 +477,8 @@ describe("HubTopbar — Return-to-Workspace pill + Esc, Context Pill & Search Tr
     );
     expect(returnBtn.className).toContain("min-w-[44px]");
     expect(returnBtn.className).toContain("min-h-[44px]");
+    expect(returnBtn.className).toContain("sm:max-w-[280px]");
+    expect(returnBtn.className).toContain("sm:shrink");
     expect(returnBtn.className).toContain("min-[1181px]:w-auto");
 
     const searchBtn = screen.getByTestId("hub-search-trigger");
@@ -497,7 +503,14 @@ describe("HubTopbar — Return-to-Workspace pill + Esc, Context Pill & Search Tr
     expect(within(desktopUtilities).getByTestId("theme-switcher")).toBeInTheDocument();
     expect(within(desktopUtilities).getByTestId("language-switcher")).toBeInTheDocument();
 
-    // Mobile More Utility Popover trigger is md:hidden and opens Theme + Language + Copilot
+    expect(within(desktopUtilities).getByTestId("theme-switcher").className).toContain(
+      "min-h-[44px]",
+    );
+    expect(within(desktopUtilities).getByTestId("language-switcher").className).toContain(
+      "min-h-[44px]",
+    );
+
+    // Mobile More Utility Popover trigger is md:hidden and opens Theme + Language + Activity + Copilot
     const mobileTrigger = screen.getByTestId("hub-mobile-actions-trigger");
     expect(mobileTrigger.className).toContain("md:hidden");
     expect(mobileTrigger).toHaveAttribute("aria-label", "workspaceHub.launchpad.moreActions");
@@ -507,9 +520,15 @@ describe("HubTopbar — Return-to-Workspace pill + Esc, Context Pill & Search Tr
 
     const mobilePopover = screen.getByTestId("hub-mobile-actions-popover");
     expect(mobilePopover).toBeInTheDocument();
+    const mobileActivityTrigger = within(mobilePopover).getByTestId("hub-mobile-activity-trigger");
+    expect(mobileActivityTrigger).toBeInTheDocument();
     expect(within(mobilePopover).getByTestId("ai-copilot-trigger")).toBeInTheDocument();
     expect(within(mobilePopover).getByTestId("theme-switcher")).toBeInTheDocument();
     expect(within(mobilePopover).getByTestId("language-switcher")).toBeInTheDocument();
+
+    fireEvent.click(mobileActivityTrigger);
+    expect(screen.getByTestId("hub-activity-popover")).toBeInTheDocument();
+    expect(screen.getByTestId("hub-mobile-actions-popover")).toBeInTheDocument();
 
     // Pressing Escape while mobile actions popover is open must NOT fire onReturnToWorkspace
     fireEvent.keyDown(document, { key: "Escape" });

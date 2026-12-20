@@ -29,6 +29,8 @@ export interface HubActivityPopoverProps {
   open?: boolean;
   /** Controlled open change handler (optional). */
   onOpenChange?: (open: boolean) => void;
+  /** Optional override for the trigger button data-testid when rendered inside mobile overflow. */
+  triggerTestId?: string;
 }
 
 function formatTimestamp(isoString: string, language: string): string {
@@ -64,6 +66,7 @@ export function HubActivityPopover({
   onRetry,
   open: controlledOpen,
   onOpenChange: controlledOnOpenChange,
+  triggerTestId = "hub-activity-trigger",
 }: HubActivityPopoverProps) {
   const { t, language, direction } = useI18n();
   const [internalOpen, setInternalOpen] = useState(false);
@@ -83,7 +86,7 @@ export function HubActivityPopover({
           type="button"
           variant="ghost"
           size="icon"
-          data-testid="hub-activity-trigger"
+          data-testid={triggerTestId}
           aria-label={t("workspaceHub.signInActivity.title")}
           className="min-h-[44px] min-w-[44px] shrink-0 rounded-nx-control border border-nx-line bg-nx-surface text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink min-[1181px]:h-9 min-[1181px]:w-9 min-[1181px]:min-h-0 min-[1181px]:min-w-0 [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-w-[44px]"
         >

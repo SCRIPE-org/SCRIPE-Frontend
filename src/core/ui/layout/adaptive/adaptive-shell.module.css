@@ -1056,12 +1056,18 @@
   }
 
   .workspaceTrigger,
+  .contextTrigger,
+  .contextIndicator,
+  .searchTrigger,
   .focusExitBtn,
   .drillBackBtn,
   .flyoutOption,
   .wsSearchInput,
   .navItem,
-  .navParentBtn {
+  .navParentBtn,
+  .linkedParentRow .navItem,
+  .navChildren .navItem,
+  .navChildren .navParentBtn {
     min-height: 44px;
   }
 }

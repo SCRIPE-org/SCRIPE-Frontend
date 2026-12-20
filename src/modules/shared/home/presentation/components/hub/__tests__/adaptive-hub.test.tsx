@@ -383,15 +383,29 @@ describe("V05.1 S03 Adaptive Hub — SCRIPE-824 Acceptance Suite", () => {
     const css = fs.readFileSync(cssPath, "utf-8").replaceAll("\r\n", "\n");
     expect(css).toContain('url("/assets/hub/arena.webp")');
     expect(css).toContain(":global(html.dark) .hubCanvas");
-    // Desktop & Narrow (<=1180px): DOM-aligned filters -> favorites -> title -> grid (HB-01)
-    expect(css).toContain('"filters filters"\n    "favorites favorites"\n    "title title"');
+    // Desktop (>1180px): Founder-approved V05.1 S03 ("favorites favorites" / "title filters" / "grid grid")
+    expect(css).toContain('"favorites favorites"\n    "title filters"\n    "grid grid"');
+    // Narrow (<=1180px): DOM-aligned filters -> favorites -> title -> grid (HB-01)
     expect(css).toContain('"filters"\n      "favorites"\n      "title"\n      "grid"');
-    // Touch-target parity: 44x44px favorite pin button on tablet & mobile (<=1180px)
-    const narrowBlock = css.slice(css.indexOf("@media (max-width: 1180px)"));
-    expect(narrowBlock).toMatch(
+    // Layout collapse stays strictly in @media (max-width: 1180px); coarse-pointer only gets touch floor
+    expect(css).toContain("@media (max-width: 1180px) {");
+    expect(css).toContain("@media (max-width: 1180px), (hover: none) and (pointer: coarse) {");
+    const layoutNarrowBlock = css.slice(
+      css.indexOf("@media (max-width: 1180px) {"),
+      css.indexOf("@media (max-width: 1180px), (hover: none) and (pointer: coarse) {"),
+    );
+    expect(layoutNarrowBlock).toContain(
+      '"filters"\n      "favorites"\n      "title"\n      "grid"',
+    );
+    expect(layoutNarrowBlock).not.toContain(".favoritePinBtn");
+    // Touch-target parity: 44x44px favorite pin button on tablet & mobile (<=1180px) and coarse pointer
+    const touchFloorBlock = css.slice(
+      css.indexOf("@media (max-width: 1180px), (hover: none) and (pointer: coarse) {"),
+    );
+    expect(touchFloorBlock).toMatch(
       /\.favoritePinBtn\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px;/,
     );
-    expect(narrowBlock).not.toContain("min-width: 40px");
+    expect(touchFloorBlock).not.toContain("min-width: 40px");
     // Responsive 3-col desktop, 2-col tablet portrait & mobile
     expect(css).toContain("grid-template-columns: repeat(3, minmax(0, 1fr))");
     expect(css).toContain("grid-template-columns: repeat(2, minmax(0, 1fr))");

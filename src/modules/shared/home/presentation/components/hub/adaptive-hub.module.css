@@ -73,9 +73,8 @@
   grid-template-areas:
     "notice notice"
     "intro intro"
-    "filters filters"
     "favorites favorites"
-    "title title"
+    "title filters"
     "grid grid"
     "recent recent"
     "unlock unlock";
@@ -111,9 +110,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  justify-self: stretch;
+  justify-self: end;
   width: 100%;
-  max-width: 720px;
+  max-width: 560px;
   min-width: 0;
 }
 
@@ -580,7 +579,7 @@
 
 /* ── Responsive Breakpoints (Tablet 768..1180px & Mobile 320..767px) ───── */
 
-@media (max-width: 1180px), (hover: none) and (pointer: coarse) {
+@media (max-width: 1180px) {
   .hubCanvas {
     background-attachment: scroll;
   }
@@ -607,22 +606,6 @@
     max-width: none;
   }
 
-  .favoritePinBtn {
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-  }
-
-  .favoriteOpenBtn {
-    min-height: 44px;
-    align-self: stretch;
-  }
-
-  .favoritesToggleBtn {
-    min-height: 44px;
-  }
-
   .favoritesPanel {
     max-width: none;
   }
@@ -647,6 +630,26 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
+  }
+}
+
+/* ── Touch Floor Only (<= 1180px & Coarse Pointer: HB-04) ───────────────── */
+
+@media (max-width: 1180px), (hover: none) and (pointer: coarse) {
+  .favoritePinBtn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .favoriteOpenBtn {
+    min-height: 44px;
+    align-self: stretch;
+  }
+
+  .favoritesToggleBtn {
+    min-height: 44px;
   }
 }
 

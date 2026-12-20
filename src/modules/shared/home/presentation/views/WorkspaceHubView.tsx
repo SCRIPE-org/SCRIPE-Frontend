@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "@core/routing/dynamic";
 import { useRouter } from "@core/routing/navigation";
 import { useTheme } from "@core/providers/theme-provider";
@@ -101,6 +101,28 @@ function isEditableTarget(target: EventTarget | null): boolean {
   return Boolean(target.closest('[role="dialog"], [role="menu"], [role="listbox"]'));
 }
 
+const NARROW_HUB_MEDIA_QUERY = "(max-width: 1180px)";
+
+function subscribeNarrowHub(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return () => {};
+  }
+  const mq = window.matchMedia(NARROW_HUB_MEDIA_QUERY);
+  mq.addEventListener?.("change", onStoreChange);
+  return () => mq.removeEventListener?.("change", onStoreChange);
+}
+
+function getNarrowHubSnapshot(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+  return window.matchMedia(NARROW_HUB_MEDIA_QUERY).matches;
+}
+
+function getNarrowHubServerSnapshot(): boolean {
+  return false;
+}
+
 function isAccessDeniedError(error: string | null | undefined): boolean {
   if (!error) return false;
   const lower = error.toLowerCase();
@@ -114,7 +136,8 @@ function isAccessDeniedError(error: string | null | undefined): boolean {
  * - Standalone Hub chrome with ZERO operational sidebar and ZERO Quick Actions.
  * - Single authorized tenant selector (`HubTopbar` -> `TopbarContextPill` -> `TenantContextSwitcherDialog`).
  * - Favorites before workspace grid on desktop; Search/Filters before Favorites on narrow screens
- *   (`<= 1180px`) via declarative CSS Grid (`grid-template-areas`, zero JS DOM mutation).
+ *   (`<= 1180px`), keeping DOM focus order aligned with visual `grid-template-areas` via a
+ *   hydration-safe `matchMedia("(max-width: 1180px)")` state flag.
  * - Tenant + actor scoped Recently Opened workspaces with zero cross-tenant/cross-user leakage.
  * - Independent `/assets/hub/arena.webp` backdrop with theme-aware WCAG AA contrast scrims.
  * - Full Loading (`@core/ui/skeleton`), Empty, Error, Denied (`403`), and Impersonation states.
@@ -150,6 +173,11 @@ export function WorkspaceHubView() {
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [liveAnnouncement, setLiveAnnouncement] = useState("");
   const [recentsVersion, setRecentsVersion] = useState(0);
+  const isNarrowHub = useSyncExternalStore(
+    subscribeNarrowHub,
+    getNarrowHubSnapshot,
+    getNarrowHubServerSnapshot,
+  );
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const gridSectionRef = useRef<HTMLElement>(null);
@@ -499,8 +527,8 @@ export function WorkspaceHubView() {
                 </div>
               </div>
 
-              {/* Always-Visible Search & Real Category Filter (DOM order matches visual order at all widths: HB-01) */}
-              {unlockedWorkspaces.length > 0 && (
+              {/* Search & Filter (before Favorites on <=1180px, after Title on desktop >1180px: HB-01) */}
+              {isNarrowHub && unlockedWorkspaces.length > 0 && (
                 <HubFilterBar
                   query={searchQuery}
                   onQueryChange={setSearchQuery}
@@ -513,7 +541,7 @@ export function WorkspaceHubView() {
                 />
               )}
 
-              {/* Favorites Bar (after Search/Filters in both DOM and visual order at all widths: HB-01) */}
+              {/* Favorites Bar */}
               {unlockedWorkspaces.length > 0 && (
                 <div className={styles.areaFavorites}>
                   <HubFavoritesBar
@@ -543,6 +571,20 @@ export function WorkspaceHubView() {
                     <span>{t("workspaceHub.favorites.allWorkspacesTitle")}</span>
                   </h2>
                 </div>
+              )}
+
+              {/* Desktop (>1180px) Search & Filter aligned to "title filters" row */}
+              {!isNarrowHub && unlockedWorkspaces.length > 0 && (
+                <HubFilterBar
+                  query={searchQuery}
+                  onQueryChange={setSearchQuery}
+                  category={effectiveCategory}
+                  onCategoryChange={setCategoryFilter}
+                  showCategoryFilter={showCategoryFilter}
+                  quickJumpItems={quickJumpItems}
+                  onSelectQuickJump={handleQuickJumpSelect}
+                  inputRef={searchInputRef}
+                />
               )}
 
               {/* Workspace Cards Grid / Empty State */}
