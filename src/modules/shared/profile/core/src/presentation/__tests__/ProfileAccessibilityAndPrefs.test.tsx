@@ -5,6 +5,9 @@ import "@testing-library/jest-dom";
 import type { AdminProfile } from "../../domain/entities/AdminProfile";
 import { ProfileRailLayout } from "../components/ProfileRailLayout";
 import { AccountNotificationsView } from "../views/AccountNotificationsView";
+import { AppearancePreferencesSection } from "../sections/preferences/AppearancePreferencesSection";
+import { DensityPrivacyPreferencesSection } from "../sections/preferences/DensityPrivacyPreferencesSection";
+import { RegionalPreferencesSection } from "../sections/preferences/RegionalPreferencesSection";
 import { useWorkstationPreferencesViewModel } from "../viewmodels/useWorkstationPreferencesViewModel";
 
 const mockSendTestNotification = vi.fn();
@@ -132,10 +135,51 @@ describe("Profile accessibility labels and workstation preference hardening", ()
     expect(tamperedResult.current.fontSizeScale).toBe("medium");
 
     vi.mocked(localStorage.getItem).mockImplementation((key) =>
-      key === "scr_pref_density" ? "compact" : null,
+      key === "scr_pref_density" ? "compact" : key === "scr_pref_font_size" ? "large" : null,
     );
     const { result: validResult } = renderHook(() => useWorkstationPreferencesViewModel());
     expect(validResult.current.density).toBe("compact");
+    expect(validResult.current.fontSizeScale).toBe("large");
+  });
+
+  it("exposes aria-pressed on preference toggle groups and min-h-9 touch floor on quick timezone chips", () => {
+    const t = (key: string) => key;
+    render(
+      <>
+        <AppearancePreferencesSection
+          t={t}
+          theme="dark"
+          highContrast={true}
+          fontSizeScale="large"
+          onThemeChange={vi.fn()}
+          onHighContrastChange={vi.fn()}
+          onFontSizeScaleChange={vi.fn()}
+        />
+        <DensityPrivacyPreferencesSection t={t} density="compact" onDensityChange={vi.fn()} />
+        <RegionalPreferencesSection
+          t={t}
+          language="ar"
+          timezone="Africa/Cairo"
+          quickTimezones={["UTC", "Africa/Cairo"]}
+          reducedMotion={false}
+          onLanguageChange={vi.fn()}
+          onTimezoneChange={vi.fn()}
+          onReducedMotionChange={vi.fn()}
+        />
+      </>,
+    );
+
+    expect(screen.getByTestId("theme-mode-dark")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("theme-mode-light")).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTestId("font-scale-large")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("font-scale-medium")).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTestId("density-compact")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("density-default")).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTestId("language-ar")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("language-en")).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTestId("timezone-Africa/Cairo")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("timezone-UTC")).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTestId("timezone-UTC")).toHaveClass("min-h-9");
   });
 
   it("catches sendTestNotification rejections in AccountNotificationsView and renders error alert", async () => {

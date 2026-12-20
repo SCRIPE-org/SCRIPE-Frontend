@@ -147,7 +147,7 @@ export function AccountPreferencesView() {
               onClick={() => setResetDialogOpen(true)}
               disabled={isResettingDefaults}
               data-testid="reset-preferences-defaults-btn"
-              className="gap-1.5 text-xs font-semibold"
+              className="min-h-9 gap-1.5 text-xs font-semibold"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t("profile.preferences.resetDefaultsButton")}</span>

@@ -52,6 +52,7 @@ export function RegionalPreferencesSection({
               type="button"
               variant={language === lang ? "default" : "outline"}
               size="sm"
+              aria-pressed={language === lang}
               onClick={() => onLanguageChange(lang)}
               data-testid={`language-${lang}`}
               className="min-h-9 min-w-0 px-2 text-xs font-semibold"
@@ -93,9 +94,10 @@ export function RegionalPreferencesSection({
                 type="button"
                 variant={timezone === tz ? "default" : "outline"}
                 size="sm"
+                aria-pressed={timezone === tz}
                 onClick={() => onTimezoneChange(tz)}
                 data-testid={`timezone-${tz}`}
-                className="h-7 px-2 text-[max(11px,0.6875rem)] font-mono"
+                className="min-h-9 h-auto py-1 px-2.5 text-[max(11px,0.6875rem)] font-mono"
               >
                 <span dir="ltr">{tz}</span>
               </Button>

@@ -42,6 +42,7 @@ export function DensityPrivacyPreferencesSection({
             type="button"
             variant={density === mode ? "default" : "outline"}
             size="sm"
+            aria-pressed={density === mode}
             onClick={() => onDensityChange(mode)}
             data-testid={`density-${mode}`}
             className="min-h-9 min-w-0 px-2.5 py-1.5 text-xs font-semibold"
