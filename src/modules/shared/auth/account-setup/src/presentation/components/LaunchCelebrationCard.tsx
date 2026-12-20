@@ -10,6 +10,7 @@ import { Badge } from "@core/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
 import { CheckCircle2, ArrowRight, Shield } from "lucide-react";
 import { BRAND } from "@core/config/branding";
+import { useEffectiveReducedMotion } from "@core/hooks/use-effective-reduced-motion";
 import { useI18n } from "@core/providers/i18n-provider";
 
 /**
@@ -37,13 +38,11 @@ export function LaunchCelebrationCard({
 }: LaunchCelebrationCardProps) {
   const { t } = useI18n();
   const router = useRouter();
+  const reducedMotion = useEffectiveReducedMotion();
 
   useEffect(() => {
     try {
-      if (
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ) {
+      if (reducedMotion) {
         return;
       }
       confetti({
@@ -72,7 +71,7 @@ export function LaunchCelebrationCard({
     } catch {
       // Graceful fallback if canvas is not supported in environment
     }
-  }, []);
+  }, [reducedMotion]);
 
   const initials =
     adminName

@@ -2604,6 +2604,13 @@ export const en = {
       selectStage: "Select stage",
       current: "Current",
       moveStageHelper: "Choose a stage to move this item. Stage-specific validation still applies.",
+      dndInstructions:
+        "To pick up a card, press Space or Enter. While dragging, use arrow keys to move across stages. Press Space or Enter to drop, or Escape to cancel.",
+      dndPickedUp: "Picked up {name}.",
+      dndOverStage: "{name} is over {stage}.",
+      dndDropped: "Dropped {name} in {stage}.",
+      dndDroppedSame: "Dropped {name}.",
+      dndCancelled: "Cancelled moving {name}.",
     },
     table: {
       group: "Group",
@@ -2911,6 +2918,12 @@ export const en = {
       editingLayout: "Customizing Layout",
       unsavedChanges: "Unsaved Changes",
       dragToReorder: "Drag to reorder",
+      dndInstructions:
+        "To reorder a widget, press Space or Enter. While dragging, use arrow keys to move the widget. Press Space or Enter to drop, or Escape to cancel.",
+      dndPickedUp: "Picked up widget {name}.",
+      dndOverTarget: "Widget {name} is over {target}.",
+      dndDropped: "Moved widget {name} to position of {target}.",
+      dndCancelled: "Cancelled moving widget {name}.",
       widgetSettings: "Widget settings",
       removeWidget: "Remove widget",
       restoreDefault: "Restore Default",

@@ -22,18 +22,30 @@ function CrmStartFlowNodeComponent({ id, data, selected }: NodeProps<StartFlowNo
     <div
       data-testid="canvas-node-start"
       data-node-id={id}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- React Flow node hosts nested interactive Handle elements
+      role="button"
+      tabIndex={0}
+      aria-label={label}
       onClick={(e) => {
         e.stopPropagation();
         data?.onSelectStart?.();
       }}
-      className={`group relative w-[92px] h-[48px] rounded-full border-2 bg-nx-surface flex items-center justify-center gap-2 px-3 shadow-none transition-colors cursor-default ${
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          e.stopPropagation();
+          data?.onSelectStart?.();
+        }
+      }}
+      className={`group relative w-[92px] h-[48px] rounded-full border-2 bg-nx-surface flex items-center justify-center gap-2 px-3 shadow-none transition-colors cursor-default focus-visible:outline-none focus-visible:shadow-nx-focus ${
         selected
           ? "border-nx-accent ring-2 ring-primary/50"
           : "border-success/60 hover:border-success"
       }`}
     >
       <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75" />
+        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75 motion-reduce:animate-none motion-reduce:hidden" />
         <span className="relative inline-flex rounded-full h-2 w-2 bg-success" />
       </span>
 

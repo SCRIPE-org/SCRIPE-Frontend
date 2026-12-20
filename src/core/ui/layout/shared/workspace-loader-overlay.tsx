@@ -7,7 +7,8 @@
  * Legacy Nexus, and the Adaptive shell without coupling to `layout/nexus/*`.
  */
 
-import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useEffectiveReducedMotion } from "@core/hooks/use-effective-reduced-motion";
 import { useI18n } from "@core/providers/i18n-provider";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
 import { cn } from "@core/common/utils";
@@ -27,31 +28,6 @@ type Phase = "idle" | "entering" | "visible" | "exiting";
 const ENTER_MS = 180;
 const EXIT_MS = 200;
 
-function subscribeReducedMotion(listener: () => void): () => void {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return () => {};
-  }
-  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-  mq.addEventListener("change", listener);
-  return () => mq.removeEventListener("change", listener);
-}
-
-function getReducedMotionSnapshot(): boolean {
-  if (typeof window === "undefined") return false;
-  const mediaMatch =
-    typeof window.matchMedia === "function"
-      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      : false;
-  const attrMatch =
-    typeof document !== "undefined" &&
-    document.documentElement.getAttribute("data-reduced-motion") === "true";
-  return mediaMatch || attrMatch;
-}
-
-function useShellReducedMotion(): boolean {
-  return useSyncExternalStore(subscribeReducedMotion, getReducedMotionSnapshot, () => false);
-}
-
 export function WorkspaceLoaderOverlay({
   show,
   workspaceName,
@@ -59,7 +35,7 @@ export function WorkspaceLoaderOverlay({
   onExited,
 }: WorkspaceLoaderOverlayProps) {
   const { t } = useI18n();
-  const reducedMotion = useShellReducedMotion();
+  const reducedMotion = useEffectiveReducedMotion();
   const [phase, setPhase] = useState<Phase>(show ? "entering" : "idle");
   const [prevShow, setPrevShow] = useState(show);
   const onExitedRef = useRef(onExited);

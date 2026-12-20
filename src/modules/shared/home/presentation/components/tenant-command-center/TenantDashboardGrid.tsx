@@ -1,17 +1,25 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   DndContext,
   closestCenter,
+  KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
   DragOverlay,
+  type Active,
+  type Over,
   type DragStartEvent,
   type DragEndEvent,
 } from "@dnd-kit/core";
-import { SortableContext, rectSortingStrategy, arrayMove } from "@dnd-kit/sortable";
+import {
+  SortableContext,
+  rectSortingStrategy,
+  sortableKeyboardCoordinates,
+  arrayMove,
+} from "@dnd-kit/sortable";
 import { Plus, LayoutGrid } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -56,14 +64,60 @@ export function TenantDashboardGrid({
   // Widget settings dialog state
   const [configuringWidget, setConfiguringWidget] = useState<TenantOverviewWidgetItem | null>(null);
 
-  // Dnd-kit sensor configured with distance constraint to prevent accidental drags
+  // Dnd-kit sensors supporting both pointer drag (distance guarded) and keyboard reordering
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
         distance: 6,
       },
     }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
+
+  const accessibilityConfig = useMemo(() => {
+    const resolveWidgetTitle = (id: string): string => {
+      const widget = layout.widgets.find((w) => w.id === id);
+      if (!widget) return id;
+      if (widget.customTitle?.trim()) return widget.customTitle.trim();
+      const titleKey = getWidgetDefinition(widget.widgetId)?.titleKey;
+      return titleKey ? t(titleKey) : widget.widgetId;
+    };
+
+    return {
+      screenReaderInstructions: {
+        draggable: t("tenantCommandCenter.customization.dndInstructions"),
+      },
+      announcements: {
+        onDragStart: ({ active }: { active: Active }) =>
+          t("tenantCommandCenter.customization.dndPickedUp", {
+            name: resolveWidgetTitle(String(active.id)),
+          }),
+        onDragOver: ({ active, over }: { active: Active; over: Over | null }) => {
+          if (!over) return undefined;
+          return t("tenantCommandCenter.customization.dndOverTarget", {
+            name: resolveWidgetTitle(String(active.id)),
+            target: resolveWidgetTitle(String(over.id)),
+          });
+        },
+        onDragEnd: ({ active, over }: { active: Active; over: Over | null }) => {
+          const name = resolveWidgetTitle(String(active.id));
+          if (!over) {
+            return t("tenantCommandCenter.customization.dndCancelled", { name });
+          }
+          return t("tenantCommandCenter.customization.dndDropped", {
+            name,
+            target: resolveWidgetTitle(String(over.id)),
+          });
+        },
+        onDragCancel: ({ active }: { active: Active }) =>
+          t("tenantCommandCenter.customization.dndCancelled", {
+            name: resolveWidgetTitle(String(active.id)),
+          }),
+      },
+    };
+  }, [layout.widgets, t]);
 
   const activeDragItem = activeDragId ? layout.widgets.find((w) => w.id === activeDragId) : null;
 
@@ -145,6 +199,7 @@ export function TenantDashboardGrid({
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
+        accessibility={accessibilityConfig}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
       >

@@ -24,17 +24,17 @@ const connectionStyles: Record<
 > = {
   connected: {
     dot: "bg-success",
-    pulse: "animate-ping bg-success/80 opacity-75",
+    pulse: "animate-ping motion-reduce:animate-none motion-reduce:hidden bg-success/80 opacity-75",
     text: "text-success",
   },
   connecting: {
     dot: "bg-warning",
-    pulse: "animate-pulse bg-warning/80 opacity-75",
+    pulse: "animate-pulse motion-reduce:animate-none motion-reduce:hidden bg-warning/80 opacity-75",
     text: "text-nx-warning-strong",
   },
   reconnecting: {
     dot: "bg-warning",
-    pulse: "animate-pulse bg-warning/80 opacity-75",
+    pulse: "animate-pulse motion-reduce:animate-none motion-reduce:hidden bg-warning/80 opacity-75",
     text: "text-nx-warning-strong",
   },
   disconnected: {

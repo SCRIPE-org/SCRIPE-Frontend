@@ -10,6 +10,7 @@
  * check that the palette still reads correctly under every accent and theme.
  */
 
+import { useEffectiveReducedMotion } from "@core/hooks/use-effective-reduced-motion";
 import { useI18n } from "@core/providers/i18n-provider";
 import {
   CHART_TOKEN_PALETTE,
@@ -60,10 +61,8 @@ const DEVICE_SLICES = [
 export function ChartsGroup() {
   const { t } = useI18n();
 
-  // Same inline read the auth surfaces use; a preference change mid-session
-  // re-resolves on the next render.
-  const reducedMotion =
-    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Honors both OS prefers-reduced-motion and in-app [data-reduced-motion="true"].
+  const reducedMotion = useEffectiveReducedMotion();
 
   const trendData = QUARTER_KEYS.map((key, index) => ({
     quarter: t(`charts.common.${key}`),
