@@ -97,14 +97,17 @@ describe("useOperationsCalendarViewModel", () => {
     expect(result.current.visibleResources[0].facilityName).toBe("Downtown");
   });
 
-  it("invalidates stale day data when navigation or filters change", async () => {
+  it("keeps previous day data rendered while refetching after navigation or filter changes", async () => {
     const container = makeContainer();
     vi.mocked(getVenueContainer).mockReturnValue(container as never);
     const { result } = renderHook(() => useOperationsCalendarViewModel());
     await waitFor(() => expect(result.current.state.stage).toBe("ready"));
 
+    const previousDay = result.current.state.day;
     act(() => result.current.nextDay());
-    expect(result.current.state.day).toBeNull();
+    expect(result.current.state.stage).toBe("loading");
+    expect(result.current.state.day).toBe(previousDay);
+    expect(result.current.state.errorMessage).toBeNull();
     await waitFor(() =>
       expect(container.operationsCalendarRepository.getDay).toHaveBeenLastCalledWith(
         expect.objectContaining({ dateLocal: "2026-09-10" }),
@@ -114,7 +117,9 @@ describe("useOperationsCalendarViewModel", () => {
     act(() => result.current.previousDay());
     await waitFor(() => expect(result.current.date).toBe("2026-09-09"));
     act(() => result.current.setResourceId("resource-1"));
-    expect(result.current.state.day).toBeNull();
+    expect(result.current.state.stage).toBe("loading");
+    expect(result.current.state.day).not.toBeNull();
+    expect(result.current.state.errorMessage).toBeNull();
 
     act(() => result.current.goToday());
     await waitFor(() => expect(result.current.date).toBe("2026-09-09"));

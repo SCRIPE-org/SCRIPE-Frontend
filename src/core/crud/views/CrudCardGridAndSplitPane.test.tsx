@@ -82,4 +82,29 @@ describe("CrudCardGridSection & CrudSplitPaneSection visual consistency", () => 
     fireEvent.click(screen.getByRole("button", { name: "View first item" }));
     expect(onSelectId).toHaveBeenCalledWith("1");
   });
+
+  it("keeps row selection button as a sibling when primary column renders interactive links/buttons", () => {
+    const onInnerClick = vi.fn();
+    const { container } = render(
+      <CrudSplitPaneSection
+        items={[{ id: "lead-1", title: "Ada Lovelace" }]}
+        columns={[
+          {
+            key: "title",
+            label: "Lead",
+            render: (val) => (
+              <button type="button" onClick={onInnerClick}>
+                {String(val)}
+              </button>
+            ),
+          },
+        ]}
+        selectedId="lead-1"
+        onSelectId={vi.fn()}
+      />,
+    );
+
+    expect(container.querySelector("button button")).toBeNull();
+    expect(container.querySelector("button a")).toBeNull();
+  });
 });

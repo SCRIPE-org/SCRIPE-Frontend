@@ -416,9 +416,16 @@ function CrudCalendarSectionInner<TItem = any>({
                         );
                       }
                       const rawPrimary = primaryColumn ? row?.[primaryColumn.key] : undefined;
-                      const chipLabel = primaryColumn?.render
+                      const renderedPrimary = primaryColumn?.render
                         ? primaryColumn.render(rawPrimary, row, idx)
-                        : String(rawPrimary ?? row?.name ?? row?.title ?? rowKey);
+                        : undefined;
+                      // Keep chip <button> strictly phrasing-content (no nested block <div> / <button> / <a>).
+                      const chipLabel =
+                        typeof renderedPrimary === "string" || typeof renderedPrimary === "number"
+                          ? renderedPrimary
+                          : String(
+                              rawPrimary ?? row?.name ?? row?.title ?? row?.groupName ?? rowKey,
+                            );
                       if (onItemClick) {
                         return (
                           <button

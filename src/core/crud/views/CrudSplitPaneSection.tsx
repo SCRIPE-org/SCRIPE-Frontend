@@ -107,45 +107,47 @@ function CrudSplitPaneSectionInner<TItem = any>({
               const secondaryRaw = secondaryCol ? row[secondaryCol.key] : undefined;
 
               return (
-                <button
-                  key={rowKey}
-                  type="button"
-                  aria-pressed={isCurrent}
-                  aria-label={itemLabel}
-                  onClick={() => onSelectId(String(row?.id))}
-                  className={cn(
-                    "relative flex w-full min-w-0 flex-col items-start rounded-nx-md border p-3 text-start transition-colors duration-nx-micro ease-nx-enter focus-visible:outline-none focus-visible:shadow-nx-focus motion-reduce:transition-none",
-                    isCurrent
-                      ? "border-nx-accent bg-nx-accent-wash before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-full before:bg-nx-accent"
-                      : "border-nx-line bg-nx-surface hover:border-nx-line-hi hover:bg-nx-hover",
-                  )}
-                >
-                  <div
+                <div key={rowKey} className="relative w-full">
+                  <button
+                    type="button"
+                    aria-pressed={isCurrent}
+                    aria-label={itemLabel}
+                    onClick={() => onSelectId(String(row?.id))}
                     className={cn(
-                      "w-full truncate text-sm font-medium text-nx-ink",
-                      (primaryCol?.numeric || typeof primaryRaw === "number") && "tabular-nums",
+                      "absolute inset-0 z-0 h-full w-full cursor-pointer rounded-nx-md border transition-colors duration-nx-micro ease-nx-enter focus-visible:outline-none focus-visible:shadow-nx-focus motion-reduce:transition-none",
+                      isCurrent
+                        ? "border-nx-accent bg-nx-accent-wash before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-full before:bg-nx-accent"
+                        : "border-nx-line bg-nx-surface hover:border-nx-line-hi hover:bg-nx-hover",
                     )}
-                  >
-                    {primaryCol?.render
-                      ? primaryCol.render(primaryRaw, row, idx)
-                      : primaryCol
-                        ? String(primaryRaw ?? row?.id ?? `#${idx + 1}`)
-                        : String(row?.id ?? `#${idx + 1}`)}
-                  </div>
-                  {secondaryCol && (
+                  />
+                  <div className="relative z-10 pointer-events-none flex w-full min-w-0 flex-col items-start p-3 text-start [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_input]:pointer-events-auto [&_select]:pointer-events-auto">
                     <div
                       className={cn(
-                        "mt-0.5 w-full truncate text-xs text-nx-ink-3",
-                        (secondaryCol.numeric || typeof secondaryRaw === "number") &&
-                          "tabular-nums",
+                        "w-full truncate text-sm font-medium text-nx-ink",
+                        (primaryCol?.numeric || typeof primaryRaw === "number") && "tabular-nums",
                       )}
                     >
-                      {secondaryCol.render
-                        ? secondaryCol.render(secondaryRaw, row, idx)
-                        : String(secondaryRaw ?? "")}
+                      {primaryCol?.render
+                        ? primaryCol.render(primaryRaw, row, idx)
+                        : primaryCol
+                          ? String(primaryRaw ?? row?.id ?? `#${idx + 1}`)
+                          : String(row?.id ?? `#${idx + 1}`)}
                     </div>
-                  )}
-                </button>
+                    {secondaryCol && (
+                      <div
+                        className={cn(
+                          "mt-0.5 w-full truncate text-xs text-nx-ink-3",
+                          (secondaryCol.numeric || typeof secondaryRaw === "number") &&
+                            "tabular-nums",
+                        )}
+                      >
+                        {secondaryCol.render
+                          ? secondaryCol.render(secondaryRaw, row, idx)
+                          : String(secondaryRaw ?? "")}
+                      </div>
+                    )}
+                  </div>
+                </div>
               );
             })}
       </div>
