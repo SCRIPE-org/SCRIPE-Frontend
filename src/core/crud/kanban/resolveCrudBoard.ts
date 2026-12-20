@@ -1,5 +1,6 @@
 import type { CrudColumn } from "../crud-columns-actions";
 import type { CrudConfig } from "../crud-config";
+import { UNASSIGNED_STAGE_KEY } from "./kanbanStateHelpers";
 import type { WorkflowKanbanConfig, WorkflowKanbanStageConfig } from "./types";
 
 type BoardOptions<T> = Pick<
@@ -31,7 +32,7 @@ export function resolveCrudBoard<T>(
   const explicit = config?.kanbanColumns;
   function stageOf(item: T) {
     const raw = (item as Record<string, unknown>)?.[field];
-    return raw == null || raw === "" ? "Unassigned" : String(raw);
+    return raw == null || raw === "" ? UNASSIGNED_STAGE_KEY : String(raw);
   }
 
   const stages: WorkflowKanbanStageConfig<T>[] = explicit?.length
@@ -47,7 +48,7 @@ export function resolveCrudBoard<T>(
       }))
     : Array.from(new Set(items.map(stageOf)), (stageKey) => ({
         stageKey,
-        label: stageKey === "Unassigned" ? t("crud.kanban.unassigned") : stageKey,
+        label: stageKey === UNASSIGNED_STAGE_KEY ? t("crud.kanban.unassigned") : stageKey,
       }));
   return {
     stages: stages.length ? stages : [{ stageKey: "All", label: t("common.all") }],
