@@ -20,8 +20,14 @@ import type {
 export interface IAuthService {
   login(request: LoginRequestModel): Promise<LoginResponseModel>;
   verify2FA(request: Verify2FARequestModel): Promise<Verify2FAResponseModel>;
-  logout(logoutScope?: "app" | "central"): Promise<void>;
-  refreshToken(signal?: AbortSignal): Promise<LoginResponseModel>;
+  logout(
+    logoutScope?: "app" | "central",
+    principalType?: "admin" | "customer_account",
+  ): Promise<void>;
+  refreshToken(
+    signal?: AbortSignal,
+    principalType?: "admin" | "customer_account",
+  ): Promise<LoginResponseModel>;
   getCurrentPrincipal<T>(options?: {
     skipAuthRefresh?: boolean;
     accessToken?: string;

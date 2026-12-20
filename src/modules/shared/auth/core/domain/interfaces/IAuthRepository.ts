@@ -22,7 +22,7 @@ export interface PostMfaHandoffResult {
 export interface Verify2FAOptions {
   returnOrigin?: string | null;
   returnPath?: string | null;
-  principalType?: "admin" | "user";
+  principalType?: "admin" | "customer_account";
 }
 
 /** Result of a successful login, carrying subscription metadata alongside the User */

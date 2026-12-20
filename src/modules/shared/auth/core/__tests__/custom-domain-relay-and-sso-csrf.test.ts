@@ -121,10 +121,10 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
         false,
         null,
         null,
-        "user",
+        "customer_account",
       ),
     );
-    expect(tfaUserRes.accessToken).toBe("jwt-user-2fa");
+    expect(tfaUserRes.accessToken).toBe("jwt-customer-account-2fa");
 
     const mlRes = await authService.verifyMagicLink("ml-tok", "t-1", "Chrome", true, false);
     expect(mlRes.accessToken).toBe("jwt-magic-link-verify");
@@ -183,7 +183,7 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
     expect(relayBodies.map((b) => b.mode)).toEqual([
       "admin-login",
       "admin-2fa",
-      "user-2fa",
+      "customer-account-2fa",
       "magic-link-verify",
       "phone-otp-verify",
       "passkey-verify",

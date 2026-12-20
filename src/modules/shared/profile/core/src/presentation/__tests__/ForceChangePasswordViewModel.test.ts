@@ -71,7 +71,7 @@ vi.mock("@core/store/useAppStore", () => {
       id: "adm-1",
       username: "platform.admin",
       email: "admin@scripe.test",
-      permissions: ["Identity.Users.Read"],
+      permissions: ["customer-accounts.view"],
       roles: ["SuperAdmin"],
     },
     defaultRedirectPath: "/overview",
@@ -136,7 +136,7 @@ describe("ForceChangePasswordViewModel (Dynamic PasswordPolicy & Session Rotatio
         user: {
           id: "adm-1",
           username: "platform.admin",
-          permissions: ["Identity.Users.Read"],
+          permissions: ["customer-accounts.view"],
           roles: ["SuperAdmin"],
         },
         defaultRedirectPath: "/",
@@ -148,7 +148,7 @@ describe("ForceChangePasswordViewModel (Dynamic PasswordPolicy & Session Rotatio
     mocks.getCurrentPrincipal.mockResolvedValue({
       id: "adm-1",
       username: "platform.admin",
-      permissions: ["Identity.Users.Read", "Profile.Manage"],
+      permissions: ["customer-accounts.view", "Profile.Manage"],
       roles: ["SuperAdmin"],
     });
     mocks.authLogout.mockResolvedValue(undefined);
@@ -196,9 +196,9 @@ describe("ForceChangePasswordViewModel (Dynamic PasswordPolicy & Session Rotatio
     expect(mocks.setAuth).toHaveBeenCalledWith(
       expect.objectContaining({
         id: "adm-1",
-        permissions: ["Identity.Users.Read", "Profile.Manage"],
+        permissions: ["customer-accounts.view", "Profile.Manage"],
       }),
-      ["Identity.Users.Read", "Profile.Manage"],
+      ["customer-accounts.view", "Profile.Manage"],
       ["SuperAdmin"],
       false,
     );
@@ -304,7 +304,7 @@ describe("ForceChangePasswordViewModel (Dynamic PasswordPolicy & Session Rotatio
         user: {
           id: "adm-1",
           username: "platform.admin",
-          permissions: ["Identity.Users.Read"],
+          permissions: ["customer-accounts.view"],
           roles: ["SuperAdmin"],
         },
         defaultRedirectPath: "/",

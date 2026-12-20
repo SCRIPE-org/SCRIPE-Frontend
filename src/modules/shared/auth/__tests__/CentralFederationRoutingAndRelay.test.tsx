@@ -353,9 +353,10 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
     await waitFor(() => {
       expect(result.current.state).toBe("success");
     });
-    await new Promise((r) => setTimeout(r, 200));
-    expect(window.location.href).toBe(
-      "https://ahly.admin.scripe.org/sso/callback?code=next-code&state=next-state&redirect=%2Fvenue%2Fcourts",
+    await waitFor(() =>
+      expect(window.location.href).toBe(
+        "https://ahly.admin.scripe.org/sso/callback?code=next-code&state=next-state&redirect=%2Fvenue%2Fcourts",
+      ),
     );
   });
 
@@ -590,6 +591,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
 
     mockRedeemCallback.mockResolvedValueOnce({
       purpose: "login",
+      type: "admin",
       requires2FA: true,
       twoFactorPendingToken: "2fa-pend-tok",
       staySignedIn: true,
@@ -613,9 +615,10 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
     });
 
     await waitFor(() => expect(result.current.state).toBe("success"));
-    await new Promise((r) => setTimeout(r, 250));
-    expect(window.location.href).toBe(
-      "https://ahly.admin.scripe.org/?redirect=%2Fportal%2Fbookings",
+    await waitFor(() =>
+      expect(window.location.href).toBe(
+        "https://ahly.admin.scripe.org/?redirect=%2Fportal%2Fbookings",
+      ),
     );
 
     // Also verify handleSelectWorkspace completing directly with accessToken (no handoffCode) resolves onto returnOrigin
@@ -663,9 +666,10 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
       await wsResult.current.handleSelectWorkspace(wsResult.current.workspaceData!.workspaces[0]);
     });
     await waitFor(() => expect(wsResult.current.state).toBe("success"));
-    await new Promise((r) => setTimeout(r, 350));
-    expect(window.location.href).toBe(
-      "https://ahly.admin.scripe.org/?redirect=%2Fportal%2Fbookings",
+    await waitFor(() =>
+      expect(window.location.href).toBe(
+        "https://ahly.admin.scripe.org/?redirect=%2Fportal%2Fbookings",
+      ),
     );
   });
 
@@ -757,9 +761,10 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
       },
     );
     await waitFor(() => expect(result.current.state).toBe("success"));
-    await new Promise((r) => setTimeout(r, 200));
-    expect(window.location.href).toBe(
-      "https://portal.cluba.com/sso/callback?code=post-mfa-code-1&state=post-mfa-state-1&redirect=%2Fbilling%3Ftab%3Dinvoices",
+    await waitFor(() =>
+      expect(window.location.href).toBe(
+        "https://portal.cluba.com/sso/callback?code=post-mfa-code-1&state=post-mfa-state-1&redirect=%2Fbilling%3Ftab%3Dinvoices",
+      ),
     );
     // Must not establish an admin session on auth.scripe.org when bridging to custom domain
     expect(useAppStore.getState().isAuthenticated).toBe(false);
@@ -789,7 +794,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
     const res = await repo.verify2FA("", null, "654321", undefined, "pending-tok", true, {
       returnOrigin: "https://portal.cluba.com",
       returnPath: "/billing",
-      principalType: "user",
+      principalType: "customer_account",
     });
 
     expect(svcVerify2FA).toHaveBeenCalledWith(
@@ -797,7 +802,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
         twoFactorPendingToken: "pending-tok",
         returnOrigin: "https://portal.cluba.com",
         returnPath: "/billing",
-        principalType: "user",
+        principalType: "customer_account",
       }),
     );
     expect(res.handoff).toEqual({
@@ -808,7 +813,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
     });
   });
 
-  it("bridges direct user-principal hybrid-2FA (/api/v1/auth/user/2fa/verify) back to custom domain without setting central session (#227/#228)", async () => {
+  it("bridges direct customer-account hybrid-2FA (/api/v1/auth/customer-account/2fa/verify) back to custom domain without setting central session (#227/#228)", async () => {
     vi.stubEnv("VITE_APP_URL", "https://admin.scripe.org");
     vi.stubEnv("VITE_AUTH_URL", "https://auth.scripe.org");
     setBrowserUrl("https://auth.scripe.org/sso/continue?code=c-usr&state=s-usr");
@@ -816,7 +821,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
 
     mockRedeemCallback.mockResolvedValueOnce({
       purpose: "login",
-      type: "user",
+      type: "customer_account",
       requires2FA: true,
       twoFactorPendingToken: "user-pending-tok",
       staySignedIn: false,
@@ -862,13 +867,14 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
       {
         returnOrigin: "https://portal.cluba.com",
         returnPath: "/portal/passes",
-        principalType: "user",
+        principalType: "customer_account",
       },
     );
     await waitFor(() => expect(result.current.state).toBe("success"));
-    await new Promise((r) => setTimeout(r, 200));
-    expect(window.location.href).toBe(
-      "https://portal.cluba.com/sso/callback?code=user-post-mfa-code&state=user-post-mfa-state&redirect=%2Fportal%2Fpasses",
+    await waitFor(() =>
+      expect(window.location.href).toBe(
+        "https://portal.cluba.com/sso/callback?code=user-post-mfa-code&state=user-post-mfa-state&redirect=%2Fportal%2Fpasses",
+      ),
     );
     expect(useAppStore.getState().isAuthenticated).toBe(false);
   });

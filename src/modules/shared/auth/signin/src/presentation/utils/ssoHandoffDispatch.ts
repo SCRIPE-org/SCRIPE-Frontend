@@ -27,7 +27,7 @@ export interface SsoTwoFactorPendingData {
   email?: string;
   returnOrigin?: string | null;
   returnPath?: string | null;
-  principalType?: "admin" | "user";
+  principalType?: "admin" | "customer_account";
 }
 
 /** Injected dependencies for SSO callback handlers. */
@@ -39,6 +39,7 @@ export interface SsoCallbackDeps {
     permissions: PermissionCode[],
     roles: AdminRole[],
     isFreshLogin?: boolean,
+    principalType?: "admin" | "customer_account",
   ) => void;
   setSubscriptionInfo: (
     status: string | null,
@@ -94,7 +95,10 @@ function resolveCurrentTenantCode(): string | null {
 }
 
 /** Syncs the per-tab principal identity key and emits a scoped LOGIN_SUCCESS broadcast. */
-export function emitSsoLoginBroadcast(user: User, principalType: "admin" | "user" = "admin"): void {
+export function emitSsoLoginBroadcast(
+  user: User,
+  principalType: "admin" | "customer_account" = "admin",
+): void {
   const principalId = user?.id ? String(user.id) : null;
   const tenantId = user?.tenantId ?? null;
   syncActivePrincipalKey({ principalType, tenantId, principalId });
@@ -166,7 +170,7 @@ interface SsoSessionMeta {
 }
 
 async function completeAuthenticatedSession(
-  principalType: "admin" | "user",
+  principalType: "admin" | "customer_account",
   accessToken: string,
   meta: SsoSessionMeta,
   deps: SsoCallbackDeps,
@@ -179,6 +183,7 @@ async function completeAuthenticatedSession(
     (user.permissions || []) as PermissionCode[],
     (user.roles || []) as AdminRole[],
     true,
+    principalType,
   );
   emitSsoLoginBroadcast(user, principalType);
   if (principalType === "admin") {
@@ -216,7 +221,7 @@ async function completeAuthenticatedSession(
 
 /** Completes an authenticated admin or portal user session after SSO/handoff redemption. */
 export async function completePrincipalLogin(
-  principalType: "admin" | "user",
+  principalType: "admin" | "customer_account",
   accessToken: string,
   meta: SsoSessionMeta,
   deps: SsoCallbackDeps,
@@ -255,11 +260,13 @@ export async function dispatchCallbackResult(
   // Hybrid-2FA MUST resolve centrally on auth.scripe.org BEFORE forwarding any cross-origin
   // handoff ticket back to a verified custom domain or tenant workspace (#227/#228).
   if (result.requires2FA && result.twoFactorPendingToken && setters.setTwoFactorPending) {
+    if (result.type !== "admin" && result.type !== "customer_account")
+      throw new Error("invalid_principal_type");
     setters.setTwoFactorPending({
       token: result.twoFactorPendingToken,
       staySignedIn: Boolean(result.staySignedIn),
       email: result.email,
-      principalType: result.type === "user" ? "user" : "admin",
+      principalType: result.type,
       ...(result.returnOrigin ? { returnOrigin: result.returnOrigin } : {}),
       ...(result.returnPath ? { returnPath: result.returnPath } : {}),
     });
@@ -297,7 +304,7 @@ export async function dispatchCallbackResult(
     return;
   }
 
-  if ((result.type === "admin" || result.type === "user") && result.accessToken) {
+  if ((result.type === "admin" || result.type === "customer_account") && result.accessToken) {
     await completeAuthenticatedSession(
       result.type,
       result.accessToken,

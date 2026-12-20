@@ -21,6 +21,7 @@ export interface SsoTwoFactorExecutionParams {
     permissions: PermissionCode[],
     roles: AdminRole[],
     isFreshLogin?: boolean,
+    principalType?: "admin" | "customer_account",
   ) => void;
   setSubscriptionInfo: (
     status: string | null,
@@ -61,7 +62,7 @@ export async function executeSsoTwoFactorVerification(
     resolvedOrigin !== window.location.origin;
 
   const verifyOptions =
-    isCrossOriginReturn || twoFactorPending.principalType === "user"
+    isCrossOriginReturn || twoFactorPending.principalType === "customer_account"
       ? {
           returnOrigin: isCrossOriginReturn ? resolvedOrigin : null,
           returnPath: isCrossOriginReturn ? resolvedPath : null,
@@ -111,6 +112,7 @@ export async function executeSsoTwoFactorVerification(
     (user.permissions || []) as PermissionCode[],
     (user.roles || []) as AdminRole[],
     true,
+    twoFactorPending.principalType,
   );
   emitSsoLoginBroadcast(user, twoFactorPending.principalType ?? "admin");
   params.setSubscriptionInfo(result.subscriptionStatus, result.gracePhase, result.editionName);

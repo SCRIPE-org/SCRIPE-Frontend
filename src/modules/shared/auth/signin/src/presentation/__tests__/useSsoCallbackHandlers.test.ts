@@ -427,7 +427,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
       roles: ["Member"],
     } as unknown as User);
     ctx.completeCallback.mockResolvedValueOnce({
-      type: "user",
+      type: "customer_account",
       accessToken: "user-sso-jwt",
       mustChangePassword: false,
       subscriptionStatus: "Active",
@@ -453,7 +453,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     const ctx = buildDeps();
     ctx.getCurrentPrincipal.mockResolvedValueOnce({
       id: "admin-1",
-      permissions: ["Identity.Users.Read"],
+      permissions: ["customer-accounts.view"],
       roles: ["TenantAdmin"],
     } as unknown as User);
     ctx.completeCallback.mockResolvedValueOnce({

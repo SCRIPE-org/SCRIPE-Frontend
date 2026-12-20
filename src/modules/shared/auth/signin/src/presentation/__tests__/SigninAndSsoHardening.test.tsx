@@ -234,7 +234,7 @@ describe("Signin & SSO Hardening (FE-HIGH-04, FE-HIGH-05, FE-MED-04)", () => {
       ],
     });
     mockCompleteWorkspaceSelection.mockResolvedValueOnce({
-      type: "user",
+      type: "customer_account",
       accessToken: "portal-user-jwt",
       returnPath: "/portal",
     });

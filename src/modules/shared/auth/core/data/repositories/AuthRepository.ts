@@ -360,12 +360,14 @@ export class AuthRepository implements IAuthRepository {
       tenantId: appState.user?.tenantId ?? null,
       tenantCode: appState.tenantCode ?? null,
       principalId: appState.user?.id ? String(appState.user.id) : null,
-      principalType: "admin" as const,
+      principalType: appState.principalType,
       sessionInstanceId: authBroadcast.getSessionInstanceId?.() ?? null,
       logoutScope,
     };
     try {
-      await this.service.logout(logoutScope);
+      if (appState.principalType === "customer_account")
+        await this.service.logout(logoutScope, "customer_account");
+      else await this.service.logout(logoutScope);
     } catch (error) {
       appLogger.warn("Logout API call failed, clearing tokens locally:", error);
     } finally {
@@ -425,11 +427,14 @@ export class AuthRepository implements IAuthRepository {
           tenantCode: appState.tenantCode ?? null,
           principalId: appState.user?.id ? String(appState.user.id) : null,
           principalUsername: appState.user?.username ?? null,
-          principalType: "admin",
+          principalType: appState.principalType,
           sessionInstanceId: authBroadcast.getSessionInstanceId?.() ?? null,
         },
         executeRefresh: async (signal) => {
-          const responseModel = await this.service.refreshToken(signal);
+          const responseModel =
+            appState.principalType === "customer_account"
+              ? await this.service.refreshToken(signal, "customer_account")
+              : await this.service.refreshToken(signal);
           if (!responseModel.isSuccessful || !responseModel.accessToken) {
             const rejected = new Error("Refresh failed") as Error & {
               isTerminalAuthFailure?: boolean;
@@ -1014,6 +1019,7 @@ export class AuthRepository implements IAuthRepository {
     );
     const { diverged, persistedKey } = detectPrincipalDivergence({
       storeUser: useAppStore.getState().user,
+      storePrincipalType: useAppStore.getState().principalType,
     });
     const siblingOwnsPersistedStore = Boolean(diverged && persistedKey !== null);
 

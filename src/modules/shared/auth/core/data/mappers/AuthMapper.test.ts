@@ -34,7 +34,7 @@ describe("AuthMapper", () => {
       "crm.leads.view",
       "crm.leads.create",
       "crm.opportunities.manage",
-      "identity.users.view",
+      "customer-accounts.view",
     ],
     tenantId: "tenant-ahly",
     tenantName: "Al Ahly SC",
@@ -75,7 +75,7 @@ describe("AuthMapper", () => {
       "crm.leads.view",
       "crm.leads.create",
       "crm.opportunities.manage",
-      "identity.users.view",
+      "customer-accounts.view",
     ]);
 
     // Restricted fields
