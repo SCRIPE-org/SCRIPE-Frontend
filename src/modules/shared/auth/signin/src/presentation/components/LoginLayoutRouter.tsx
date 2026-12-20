@@ -6,7 +6,7 @@ import type {
   LoginLayout,
   SlotConfig,
 } from "@modules/auth/core/domain/entities/LoginBrandingTypes";
-import { SplitRightLayout } from "./layouts";
+import { VaultLayout } from "./layouts/VaultLayout";
 
 const EMPTY_SLOT_CONFIG: SlotConfig = { _schemaVersion: 1, slots: {} };
 
@@ -38,8 +38,8 @@ export interface LoginLayoutRouterProps {
 /**
  * Governed single neutral responsive Auth Shell router (`SCRIPE-1113` / R2).
  *
- * Runtime authentication and preview surfaces always render one neutral, responsive
- * split-panel Auth Shell (`SplitRightLayout`) with empty slot overrides so legacy
+ * Runtime authentication and preview surfaces always render one governed, responsive
+ * showroom split-panel Auth Shell (`VaultLayout`) with empty slot overrides so legacy
  * `canvasMode: "builder"` payloads, `slotConfigJson` freeform blocks, and historical
  * multi-template layout keys gracefully degrade without executing arbitrary block views.
  * Legacy layout/builder files remain on disk pending `SCRIPE-825 -> 833 -> 834`.
@@ -58,7 +58,7 @@ export function LoginLayoutRouter({
 }: LoginLayoutRouterProps) {
   return (
     <div data-auth-shell="neutral" className="min-h-[100dvh] w-full">
-      <SplitRightLayout
+      <VaultLayout
         branding={branding}
         slotConfig={EMPTY_SLOT_CONFIG}
         formContent={formContent}
