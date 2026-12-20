@@ -516,6 +516,27 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     }
   });
 
+  it("renders TenantContextRequiredGate for /work-items when in Platform context (832-NEG-05)", async () => {
+    mockAdminContext.activeTenantId = null;
+    mockAdminContext.isPlatform = true;
+    mockAdminContext.isTenant = false;
+    mockUseNavigationStore.getState().routesContextKey = "platform:admin";
+    mockRouteDescriptors.clear();
+    currentPathname = "/work-items";
+
+    render(
+      <RouteGuard>
+        <div data-testid="work-items-content">Work Items</div>
+      </RouteGuard>,
+    );
+
+    expect(screen.queryByTestId("work-items-content")).not.toBeInTheDocument();
+    expect(await screen.findByTestId("tenant-context-gate")).toHaveAttribute(
+      "data-route",
+      "/work-items",
+    );
+  });
+
   it("routes authenticated users visiting /login through auth_to_workspace using Tier 0 and ?redirect= via '/'", () => {
     currentPathname = "/login";
     window.history.replaceState({}, "", "/login?redirect=%2Fcrm%2Fleads");
