@@ -1,11 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useModuleQueryScope } from "@core/cache";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getPartyKernelContainer } from "../../../../di";
-import { PARTY_KERNEL_PERMISSIONS } from "../../../../permission-constants";
-import { usePermission } from "@core/hooks/use-permission";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { PartyProfile } from "../../domain/entities/PartyProfile";
@@ -18,6 +15,8 @@ import type {
 /**
  * Tabs available in the party profile workspace
  */
+import { usePartyProfileAccess } from "./usePartyProfileAccess";
+import { useProfileMutation } from "./useProfileMutation";
 export type PartyProfileTab =
   | "overview"
   | "contacts"
@@ -46,7 +45,24 @@ export interface UpdatePartyProfilePayload {
  * Hook providing data, state, and actions for a single party profile workspace.
  * @param partyId The canonical encrypted party ID
  */
+
 export function usePartyProfileViewModel(partyId: string) {
+  return usePartyProfileWorkspace(partyId, usePartyProfileAccess(partyId));
+}
+export function usePartyProfileWorkspace(
+  partyId: string,
+  access: ReturnType<typeof usePartyProfileAccess>,
+) {
+  const { enabled, key, permissions: grants, tenantScope } = access;
+  const { canViewHistory } = grants;
+  const active = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    active.current = key;
+    return () => {
+      active.current = null;
+    };
+  }, [key]);
+  const scope = { key, isCurrent: () => enabled && active.current === key };
   const { partyRepository } = getPartyKernelContainer();
   const queryClient = useQueryClient();
   const { success, error: showError } = useEnhancedToast();
@@ -63,32 +79,39 @@ export function usePartyProfileViewModel(partyId: string) {
   const [isAddRoleOpen, setIsAddRoleOpen] = useState(false);
   const [isAddRelationshipOpen, setIsAddRelationshipOpen] = useState(false);
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
-  const [relatedPartiesMap, setRelatedPartiesMap] = useState<
-    Record<string, { displayName: string; type: string }>
-  >({});
 
-  // Permissions
-  const canEditParty = usePermission(PARTY_KERNEL_PERMISSIONS.PARTY_UPDATE);
-  const canDeleteParty = usePermission(PARTY_KERNEL_PERMISSIONS.PARTY_DELETE);
-  const canManageContacts = usePermission(PARTY_KERNEL_PERMISSIONS.CONTACT_POINT_CREATE);
-  const canManageRoles = usePermission(PARTY_KERNEL_PERMISSIONS.PARTY_ROLE_CREATE);
-  const canManageRelationships = usePermission(PARTY_KERNEL_PERMISSIONS.PARTY_RELATIONSHIP_CREATE);
-  const canViewHistory = usePermission(PARTY_KERNEL_PERMISSIONS.MERGE_CANDIDATE_VIEW);
-
-  // Main Profile Query
-  const { tenantScope, isScopeReady } = useModuleQueryScope();
+  type Names = Record<string, { displayName: string; type: string }>;
+  const [related, setRelated] = useState<{
+    key: string;
+    profile: PartyProfile;
+    names: Names;
+  } | null>(null);
   const profileQuery = useQuery({
-    queryKey: ["party-profile", partyId, tenantScope],
+    queryKey: ["party-profile", partyId, tenantScope, access.reads],
     queryFn: async (): Promise<PartyProfile> => {
-      return partyRepository.getProfile(partyId);
+      return partyRepository.getProfile(partyId, access.reads);
     },
-    enabled: isScopeReady && !!partyId,
+    enabled,
     staleTime: 15_000,
   });
 
+  const loaded = enabled ? profileQuery.data : undefined;
+  const partyType = loaded?.party?.type;
+  const permissions = {
+    ...grants,
+    canEditParty:
+      !!loaded &&
+      grants.canEditParty &&
+      (partyType === "Person"
+        ? grants.canEditPerson
+        : partyType === "Organization"
+          ? grants.canEditOrganization
+          : true),
+  };
+  const relatedPartiesMap = related?.key === key && related.profile === loaded ? related.names : {};
   // Resolve human-readable names for related parties in relationships and merge candidates
   useEffect(() => {
-    const profile = profileQuery.data;
+    const profile = loaded;
     if (!profile || typeof partyRepository.getById !== "function") return;
 
     const otherIds = new Set<string>();
@@ -98,7 +121,7 @@ export function usePartyProfileViewModel(partyId: string) {
         otherIds.add(otherId);
       }
     }
-    for (const mc of profile.mergeCandidates ?? []) {
+    for (const mc of canViewHistory ? (profile.mergeCandidates ?? []) : []) {
       const otherId = mc.primaryPartyId === partyId ? mc.duplicatePartyId : mc.primaryPartyId;
       if (otherId && otherId !== partyId) {
         otherIds.add(otherId);
@@ -124,16 +147,14 @@ export function usePartyProfileViewModel(partyId: string) {
           };
         }
       }
-      setRelatedPartiesMap((prev) => ({ ...prev, ...nextMap }));
+      setRelated({ key, profile, names: nextMap });
     });
 
     return () => {
       cancelled = true;
     };
-  }, [profileQuery.data, partyId, partyRepository]);
-
-  // Mutations
-  const updateNameMutation = useMutation({
+  }, [loaded, key, canViewHistory, partyId, partyRepository]);
+  const updateNameMutation = useProfileMutation(scope, permissions.canEditParty, {
     mutationFn: (param: string | UpdatePartyProfilePayload) => {
       const displayName = typeof param === "string" ? param : param.displayName;
       const fullName = typeof param === "object" ? param.fullName : undefined;
@@ -223,9 +244,9 @@ export function usePartyProfileViewModel(partyId: string) {
     },
   });
 
-  const addContactMutation = useMutation({
+  const addContactMutation = useProfileMutation(scope, permissions.canManageContacts, {
     mutationFn: (data: Omit<AddContactPointParams, "partyId">) =>
-      partyRepository.addContactPoint({ partyId, ...data }),
+      partyRepository.addContactPoint({ ...data, partyId }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["party-profile", partyId] });
       setIsAddContactOpen(false);
@@ -241,7 +262,7 @@ export function usePartyProfileViewModel(partyId: string) {
     },
   });
 
-  const updateContactMutation = useMutation({
+  const updateContactMutation = useProfileMutation(scope, permissions.canEditContact, {
     mutationFn: (data: { id: string; type: string; value: string; isPrimary?: boolean }) =>
       partyRepository.updateContactPoint(data.id, {
         partyId,
@@ -265,7 +286,7 @@ export function usePartyProfileViewModel(partyId: string) {
     },
   });
 
-  const removeContactMutation = useMutation({
+  const removeContactMutation = useProfileMutation(scope, permissions.canRemoveContact, {
     mutationFn: (contactId: string) => partyRepository.removeContactPoint(contactId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["party-profile", partyId] });
@@ -281,9 +302,9 @@ export function usePartyProfileViewModel(partyId: string) {
     },
   });
 
-  const addRoleMutation = useMutation({
+  const addRoleMutation = useProfileMutation(scope, permissions.canManageRoles, {
     mutationFn: (data: Omit<AddPartyRoleParams, "partyId">) =>
-      partyRepository.addRole({ partyId, ...data }),
+      partyRepository.addRole({ ...data, partyId }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["party-profile", partyId] });
       setIsAddRoleOpen(false);
@@ -299,7 +320,7 @@ export function usePartyProfileViewModel(partyId: string) {
     },
   });
 
-  const removeRoleMutation = useMutation({
+  const removeRoleMutation = useProfileMutation(scope, permissions.canRemoveRole, {
     mutationFn: (roleId: string) => partyRepository.removeRole(roleId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["party-profile", partyId] });
@@ -315,7 +336,7 @@ export function usePartyProfileViewModel(partyId: string) {
     },
   });
 
-  const addRelationshipMutation = useMutation({
+  const addRelationshipMutation = useProfileMutation(scope, permissions.canManageRelationships, {
     mutationFn: (data: {
       targetPartyId: string;
       relationshipType: string;
@@ -344,7 +365,7 @@ export function usePartyProfileViewModel(partyId: string) {
     },
   });
 
-  const removeRelationshipMutation = useMutation({
+  const removeRelationshipMutation = useProfileMutation(scope, permissions.canRemoveRelationship, {
     mutationFn: (relId: string) => partyRepository.removeRelationship(relId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["party-profile", partyId] });
@@ -360,7 +381,7 @@ export function usePartyProfileViewModel(partyId: string) {
     },
   });
 
-  const deletePartyMutation = useMutation({
+  const deletePartyMutation = useProfileMutation(scope, permissions.canDeleteParty, {
     mutationFn: () => partyRepository.delete(partyId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["parties-directory"] });
@@ -376,9 +397,8 @@ export function usePartyProfileViewModel(partyId: string) {
       });
     },
   });
-
   return {
-    profile: profileQuery.data ?? null,
+    profile: loaded ?? null,
     relatedPartiesMap,
     isLoading: profileQuery.isLoading,
     isFetching: profileQuery.isFetching,
@@ -451,15 +471,6 @@ export function usePartyProfileViewModel(partyId: string) {
 
     handleDeleteParty: () => deletePartyMutation.mutateAsync(),
     isDeletingParty: deletePartyMutation.isPending,
-
-    // Permissions
-    permissions: {
-      canEditParty,
-      canDeleteParty,
-      canManageContacts,
-      canManageRoles,
-      canManageRelationships,
-      canViewHistory,
-    },
+    permissions,
   };
 }

@@ -295,6 +295,24 @@ describe("PartyRepository", () => {
       expect(profile.relationships).toHaveLength(1);
       expect(profile.mergeCandidates).toHaveLength(1);
       expect(profile.mergeCandidates[0].matchScore).toBe(0.95);
+      const optionalReads = [
+        personRepo,
+        contactPointRepo,
+        roleRepo,
+        relationshipRepo,
+        mergeCandidateRepo,
+      ];
+      for (const repo of optionalReads) repo.getAll.mockClear();
+      const restricted = await repository.getProfile("p-1", {
+        includeMergeCandidates: false,
+        includePerson: false,
+        includeOrganization: false,
+        includeContacts: false,
+        includeRoles: false,
+        includeRelationships: false,
+      });
+      expect(restricted.mergeCandidates).toHaveLength(0);
+      for (const repo of optionalReads) expect(repo.getAll).not.toHaveBeenCalled();
     });
   });
 
