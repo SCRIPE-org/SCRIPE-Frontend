@@ -100,6 +100,8 @@ describe("Governed Neutral Auth Shell & Realm Hardening (SCRIPE-1113)", () => {
     );
 
     expect(container.querySelector('[data-auth-shell="neutral"]')).not.toBeNull();
+    expect(container.querySelector(".vault-stage")).not.toBeNull();
+    expect(container.querySelector(".sx-screen.vault-cta")).not.toBeNull();
     expect(screen.getByTestId("neutral-auth-form")).toBeInTheDocument();
     expect(screen.queryByText("SHOULD_NOT_RENDER_CANVAS")).not.toBeInTheDocument();
     expect(screen.queryByText("LEGACY_SLOT_BLOCK")).not.toBeInTheDocument();
