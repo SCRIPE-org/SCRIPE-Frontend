@@ -42,6 +42,8 @@ export interface UseDataGridPreferencesOptions<TItem = unknown> {
 }
 
 export interface UseDataGridPreferencesResult {
+  /** In-memory query owner, independent of whether preference persistence is enabled. */
+  readonly queryOwner?: string;
   storageKey: string | null;
   preferences: DataGridPreferences;
   setColumnVisibility: (
@@ -549,6 +551,7 @@ export function useDataGridPreferences<TItem = unknown>({
   }, [columns, defaults, storageKey]);
 
   return {
+    queryOwner: JSON.stringify([resolvedTenantId, resolvedUserId]),
     storageKey,
     preferences,
     setColumnVisibility,

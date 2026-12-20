@@ -1,3 +1,4 @@
+import { customFieldSection } from "@core/crud/customFieldSection";
 import type { FieldConfig, FieldOption } from "@core/ui/forms/generic-form";
 import { encodeCustomFieldName } from "@core/crud/customFieldsExtension";
 import { VALUE_TYPE_CATALOG } from "../../../custom-field";
@@ -63,7 +64,7 @@ export function mapValueToFieldConfig(
     type: VALUE_TYPE_CATALOG[data.valueType]?.fieldConfigType ?? "text",
     required: data.isRequired,
     options,
-    section: "Custom Fields",
+    ...customFieldSection,
     defaultValue: data.value ?? undefined,
     // ── Wave 4 follow-up: the definition's pinned reference target ──────────────────────────────
     //

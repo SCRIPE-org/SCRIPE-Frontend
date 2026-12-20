@@ -16,9 +16,19 @@ import { SlotRenderer } from "./SlotRenderer";
 import type { SlotConfig } from "@modules/auth/core/domain/entities/LoginBrandingTypes";
 import Image from "@core/routing/image";
 
-interface BrandingCopyright {
-  copyrightText?: string | null;
-}
+type PanelBranding = Pick<
+  TenantBranding,
+  | "logoUrl"
+  | "name"
+  | "companyName"
+  | "loginHeadline"
+  | "loginSubtitle"
+  | "primaryColor"
+  | "secondaryColor"
+> &
+  Partial<Pick<TenantBranding, "darkLogoUrl" | "displayName" | "governedThemeMode">> & {
+    copyrightText?: string | null;
+  };
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -26,7 +36,7 @@ const CURRENT_YEAR = new Date().getFullYear();
  * Interface defining property specifications, keys types, and structural contract rules for login branding props.
  */
 export interface LoginBrandingProps {
-  branding?: TenantBranding | null;
+  branding?: PanelBranding | null;
   slotConfig?: SlotConfig;
   position?: "left" | "right";
   transparent?: boolean;
@@ -74,10 +84,7 @@ export function LoginBranding({
   const logoAlt = companyName;
   const headline = branding?.loginHeadline || t("auth.branding.headline");
   const subtitle = branding?.loginSubtitle || t("auth.branding.subtitle");
-  const copyrightText =
-    branding && "copyrightText" in branding
-      ? (branding as TenantBranding & BrandingCopyright).copyrightText
-      : null;
+  const copyrightText = branding?.copyrightText;
 
   // Check if we have custom slot content
   const hasCustomSidebarContent = slotConfig?.slots?.["login.sidebar.content"]?.length;

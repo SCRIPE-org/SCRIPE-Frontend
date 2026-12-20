@@ -7,7 +7,7 @@ import { AlertCircle, ArrowRight, Lock } from "lucide-react";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { KanbanStageDot } from "./KanbanCardAffordances";
 import { resolveKanbanItemMetric, resolveKanbanItemTitle } from "./kanbanStageStyleUtils";
-import type { CrudColumn } from "../components/generic-crud-view";
+import type { CrudColumn } from "../crud-columns-actions";
 import type { DropEvaluationResult, WorkflowKanbanStageConfig } from "./types";
 
 export interface KanbanMoveStageSheetProps<TItem = any> {
