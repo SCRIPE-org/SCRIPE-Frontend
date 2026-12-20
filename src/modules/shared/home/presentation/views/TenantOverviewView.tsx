@@ -1,6 +1,9 @@
 "use client";
 
 import React from "react";
+import { AlertTriangle } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
+import { useI18n } from "@core/providers/i18n-provider";
 import { useTenantOverviewViewModel } from "../viewmodels/useTenantOverviewViewModel";
 import { MinimalWelcome } from "../components/MinimalWelcome";
 import { TenantCommandHeader, TenantDashboardGrid } from "../components/tenant-command-center";
@@ -17,6 +20,7 @@ import { TenantCommandHeader, TenantDashboardGrid } from "../components/tenant-c
  * - RBAC / PBAC authorization boundaries and Tenant Isolation
  */
 export function TenantOverviewView() {
+  const { t } = useI18n();
   const vm = useTenantOverviewViewModel();
 
   if (!vm.hasDashboardPermission) {
@@ -43,6 +47,18 @@ export function TenantOverviewView() {
         onRestoreDefault={vm.restoreDefaultLayout}
         onOpenLibrary={() => vm.setIsLibraryOpen(true)}
       />
+
+      {vm.localSettingsRequired && (
+        <Alert variant="warning">
+          <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+          <AlertTitle>
+            {t("tenantCommandCenter.customization.localSettingsRequiredTitle")}
+          </AlertTitle>
+          <AlertDescription>
+            {t("tenantCommandCenter.customization.localSettingsRequiredDesc")}
+          </AlertDescription>
+        </Alert>
+      )}
 
       {/* 2. Responsive Configurable 12-Column Dashboard Grid */}
       <TenantDashboardGrid

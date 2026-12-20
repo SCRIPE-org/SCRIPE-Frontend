@@ -162,3 +162,37 @@ export interface UpdateTenantSettingsRequest {
   privacyPolicyUrl?: string | null;
   rowVersion?: string | null;
 }
+
+/** Structured semantic widget layout item for `GET`/`PUT /api/v1/tenant-settings/overview-layout`. */
+export interface TenantOverviewWidgetItemDto {
+  /** Unique instance identifier matching `^[a-zA-Z0-9_-]{1,64}$`. */
+  id: string;
+  /** Canonical widget identifier from the governed `TENANT_WIDGET_REGISTRY`. */
+  widgetId: string;
+  /** Responsive 12-column grid span (`3 | 4 | 6 | 8 | 12`) within widget bounds. */
+  colSpan: number;
+  /** Whether the widget is visible on the canvas. */
+  visible: boolean;
+  /** Optional trimmed display title override (max 100 chars). */
+  customTitle?: string | null;
+  /** Optional widget settings — only `chartType: "area" | "bar" | "line"` on `activityCharts`. */
+  settings?: Record<string, unknown> | null;
+}
+
+/** Response DTO for `GET` / `PUT /api/v1/tenant-settings/overview-layout`. */
+export interface TenantOverviewLayoutDto {
+  version: number;
+  widgets: TenantOverviewWidgetItemDto[];
+  overviewLayoutJson: string | null;
+  rowVersion?: string | null;
+}
+
+/**
+ * Request DTO for `PUT /api/v1/tenant-settings/overview-layout`.
+ * Intentionally omits `overviewLayoutJson` to structurally enforce the backend XOR rule (`widgets` only).
+ */
+export interface UpdateTenantOverviewLayoutRequest {
+  version: number;
+  widgets: TenantOverviewWidgetItemDto[];
+  rowVersion?: string | null;
+}

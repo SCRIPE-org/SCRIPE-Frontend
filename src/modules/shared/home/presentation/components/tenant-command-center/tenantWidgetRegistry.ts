@@ -2,6 +2,7 @@ import type {
   TenantWidgetDefinition,
   TenantWidgetId,
   TenantOverviewLayout,
+  TenantOverviewWidgetItem,
   TenantWidgetColSpan,
 } from "./tenantCustomizationTypes";
 
@@ -237,4 +238,85 @@ export function getEstimatedRowSpan(
     default:
       return 16 + editOffset;
   }
+}
+
+const INSTANCE_ID_PATTERN = /^[a-zA-Z0-9_-]{1,64}$/;
+const ALLOWED_CHART_TYPES = new Set<"area" | "bar" | "line">(["area", "bar", "line"]);
+const MAX_CUSTOM_TITLE_LENGTH = 100;
+
+type SanitizableOverviewWidgetInput = {
+  id: string;
+  widgetId: string;
+  colSpan: number;
+  visible: boolean;
+  customTitle?: string | null;
+  settings?: Record<string, unknown> | null;
+};
+
+/**
+ * Normalizes overview widgets to satisfy the strict backend contract enforced by
+ * `OverviewLayoutPolicyHelper` (`PUT /api/v1/tenant-settings/overview-layout`):
+ * - Filters to approved `TENANT_WIDGET_REGISTRY` IDs and deduplicates singletons.
+ * - Ensures unique instance IDs matching `^[a-zA-Z0-9_-]{1,64}$`.
+ * - Clamps `colSpan` to `{3, 4, 6, 8, 12}` within `[minColSpan, maxColSpan]`.
+ * - Trims `customTitle` to max 100 chars and omits empty titles.
+ * - Emits `settings: { chartType: "area" | "bar" | "line" }` strictly on `activityCharts`,
+ *   stripping `itemLimit` and all other unsupported keys.
+ */
+export function sanitizeOverviewWidgetsForApi(
+  widgets: readonly SanitizableOverviewWidgetInput[],
+): TenantOverviewWidgetItem[] {
+  const seenInstanceIds = new Set<string>();
+  const seenWidgetIds = new Set<TenantWidgetId>();
+  const result: TenantOverviewWidgetItem[] = [];
+
+  for (const item of widgets) {
+    if (!item || typeof item.widgetId !== "string") continue;
+
+    const def = getWidgetDefinition(item.widgetId.trim() as TenantWidgetId);
+    if (!def) continue;
+
+    if (def.singleton && seenWidgetIds.has(def.id)) continue;
+    seenWidgetIds.add(def.id);
+
+    const rawId = typeof item.id === "string" ? item.id.trim() : "";
+    let safeId = INSTANCE_ID_PATTERN.test(rawId) ? rawId : `widget-${def.id}`;
+    if (seenInstanceIds.has(safeId)) {
+      const baseId = `widget-${def.id}`.slice(0, 60);
+      let suffix = 1;
+      safeId = baseId;
+      while (seenInstanceIds.has(safeId)) {
+        safeId = `${baseId}-${suffix++}`;
+      }
+    }
+    seenInstanceIds.add(safeId);
+
+    const normalized: TenantOverviewWidgetItem = {
+      id: safeId,
+      widgetId: def.id,
+      colSpan: clampColSpan(def.id, item.colSpan),
+      visible: Boolean(item.visible),
+    };
+
+    if (typeof item.customTitle === "string") {
+      const trimmedTitle = item.customTitle.trim().slice(0, MAX_CUSTOM_TITLE_LENGTH).trim();
+      if (trimmedTitle.length > 0) {
+        normalized.customTitle = trimmedTitle;
+      }
+    }
+
+    if (def.supportsChartType && item.settings && typeof item.settings === "object") {
+      const rawChartType = item.settings.chartType;
+      if (typeof rawChartType === "string") {
+        const chartType = rawChartType.trim().toLowerCase() as "area" | "bar" | "line";
+        if (ALLOWED_CHART_TYPES.has(chartType)) {
+          normalized.settings = { chartType };
+        }
+      }
+    }
+
+    result.push(normalized);
+  }
+
+  return result;
 }
