@@ -126,4 +126,48 @@ describe("Slice 5 SearchInput, FilterBar, CreatableCombobox, and GenericSelect c
     render(<FormWrappedGenericSelect />);
     expect(screen.getByRole("combobox", { name: "Assigned Role" })).toBeInTheDocument();
   });
+
+  it("clears via onChange when controlled without onValueChange, hides clear when readOnly, and refreshes cached option labels", () => {
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <I18nProvider initialLanguage="en">
+        <SearchInput value="Cairo" onChange={onChange} />
+      </I18nProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /clear/i }));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0][0].target.value).toBe("");
+
+    rerender(
+      <I18nProvider initialLanguage="en">
+        <SearchInput value="Cairo" readOnly onChange={onChange} />
+      </I18nProvider>,
+    );
+    expect(screen.queryByRole("button", { name: /clear/i })).not.toBeInTheDocument();
+
+    const { rerender: rerenderSelect } = render(
+      <I18nProvider initialLanguage="en">
+        <GenericSelect
+          aria-label="Timezone"
+          value="UTC"
+          options={[{ value: "UTC", label: "UTC (GMT+0)" }]}
+          onValueChange={vi.fn()}
+        />
+      </I18nProvider>,
+    );
+    expect(screen.getByRole("combobox", { name: "Timezone" })).toHaveTextContent("UTC (GMT+0)");
+
+    rerenderSelect(
+      <I18nProvider initialLanguage="en">
+        <GenericSelect
+          aria-label="Timezone"
+          value="UTC"
+          options={[{ value: "UTC", label: "UTC" }]}
+          onValueChange={vi.fn()}
+        />
+      </I18nProvider>,
+    );
+    expect(screen.getByRole("combobox", { name: "Timezone" })).toHaveTextContent(/^UTC$/);
+  });
 });

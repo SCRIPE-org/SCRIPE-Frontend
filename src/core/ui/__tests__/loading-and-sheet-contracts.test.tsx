@@ -210,4 +210,17 @@ describe("Slice 4 Skeleton, SectionState, DetailRow, PageHeader, and DetailSheet
     expect(screen.getByRole("dialog", { name: "Custom Header Sheet" })).toBeInTheDocument();
     expect(screen.getByText("Load failed")).toBeInTheDocument();
   });
+
+  it("applies chart height to the outer SectionState LoadingRegion frame to prevent CLS", () => {
+    const { container } = render(
+      <I18nProvider initialLanguage="en">
+        <SectionState isLoading skeletonType="chart" height={320}>
+          <div>Chart content</div>
+        </SectionState>
+      </I18nProvider>,
+    );
+
+    const outer = container.querySelector("[aria-busy='true']") as HTMLElement;
+    expect(outer).toHaveStyle({ height: "320px" });
+  });
 });

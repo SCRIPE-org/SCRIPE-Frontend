@@ -193,6 +193,12 @@ const Switch = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Root>, 
       "data-readonly": readOnly || undefined,
       "aria-busy": isBusy || undefined,
       "aria-readonly": readOnly || undefined,
+      onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+        props.onClick?.(event);
+        if (isInert) {
+          event.preventDefault();
+        }
+      },
       onCheckedChange: (checked: boolean) => {
         if (isInert) return;
         onCheckedChange?.(checked);

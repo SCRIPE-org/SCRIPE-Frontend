@@ -130,4 +130,12 @@ describe("Switch", () => {
     root.click();
     expect(onCheckedChange).not.toHaveBeenCalled();
   });
+
+  it("prevents uncontrolled defaultChecked Switch from toggling while loading", () => {
+    render(<Switch aria-label="uncontrolled-loading" defaultChecked loading />);
+    const root = screen.getByRole("switch", { name: "uncontrolled-loading" });
+    expect(root).toHaveAttribute("data-state", "checked");
+    root.click();
+    expect(root).toHaveAttribute("data-state", "checked");
+  });
 });

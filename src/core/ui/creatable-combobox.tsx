@@ -150,7 +150,7 @@ export function CreatableCombobox({
   const isInvalid = invalid || ariaInvalid === true || ariaInvalid === "true";
 
   return (
-    <Popover open={open} onOpenChange={(next) => !loading && setOpen(next)}>
+    <Popover open={open} onOpenChange={(next) => (!loading || !next) && setOpen(next)}>
       <div className="relative flex w-full items-center" dir={direction}>
         <PopoverTrigger asChild>
           <Button

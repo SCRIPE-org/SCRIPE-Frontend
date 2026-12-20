@@ -2,6 +2,7 @@ import React, { createRef } from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
+import { I18nProvider } from "@core/providers/i18n-provider";
 import { TanStackCrudTable } from "./TanStackCrudTable";
 import type { CrudColumn } from "../components/generic-crud-view";
 
@@ -259,20 +260,24 @@ describe("TanStackCrudTable", () => {
     const onPageSizeChange = vi.fn();
 
     const { rerender } = render(
-      <TanStackCrudTable
-        data={mockData}
-        columns={mockColumns}
-        pagination={{
-          itemsCount: 120,
-          pageSize: 20,
-          currentPage: 1,
-          pagesCount: 6,
-          onPageChange,
-          onPageSizeChange,
-          pageSizeOptions: [10, 25, 50],
-        }}
-      />,
+      <I18nProvider initialLanguage="en">
+        <TanStackCrudTable
+          data={mockData}
+          columns={mockColumns}
+          pagination={{
+            itemsCount: 120,
+            pageSize: 20,
+            currentPage: 1,
+            pagesCount: 6,
+            onPageChange,
+            onPageSizeChange,
+            pageSizeOptions: [10, 25, 50],
+          }}
+        />
+      </I18nProvider>,
     );
+
+    expect(screen.getByRole("navigation", { name: "Pagination" })).toBeInTheDocument();
 
     expect(
       screen.getByText(
@@ -298,18 +303,20 @@ describe("TanStackCrudTable", () => {
     expect(onPageChange).toHaveBeenCalledWith(4);
 
     rerender(
-      <TanStackCrudTable
-        data={mockData}
-        columns={mockColumns}
-        hidePagination
-        pagination={{
-          itemsCount: 120,
-          pageSize: 20,
-          currentPage: 1,
-          pagesCount: 6,
-          onPageChange,
-        }}
-      />,
+      <I18nProvider initialLanguage="en">
+        <TanStackCrudTable
+          data={mockData}
+          columns={mockColumns}
+          hidePagination
+          pagination={{
+            itemsCount: 120,
+            pageSize: 20,
+            currentPage: 1,
+            pagesCount: 6,
+            onPageChange,
+          }}
+        />
+      </I18nProvider>,
     );
     expect(screen.queryByRole("navigation", { name: "Pagination" })).not.toBeInTheDocument();
   });

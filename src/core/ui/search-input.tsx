@@ -34,6 +34,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
       onClear,
       loading = false,
       disabled = false,
+      readOnly = false,
       placeholder,
       clearLabel,
       className,
@@ -68,10 +69,22 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
     };
 
     const handleClear = () => {
-      if (disabled) return;
+      if (disabled || readOnly) return;
       if (onClear) {
         onClear();
       } else {
+        if (onChange) {
+          const syntheticTarget = {
+            id: internalRef.current?.id ?? props.id ?? "",
+            name: internalRef.current?.name ?? props.name ?? "",
+            type: "search",
+            value: "",
+          };
+          onChange({
+            target: syntheticTarget,
+            currentTarget: syntheticTarget,
+          } as React.ChangeEvent<HTMLInputElement>);
+        }
         onValueChange?.("");
       }
       internalRef.current?.focus();
@@ -88,6 +101,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
           type="search"
           value={value}
           disabled={disabled}
+          readOnly={readOnly}
           aria-label={ariaLabel ?? resolvedPlaceholder}
           aria-busy={loading || undefined}
           placeholder={resolvedPlaceholder}
@@ -109,7 +123,8 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
           </span>
         ) : (
           hasValue &&
-          !disabled && (
+          !disabled &&
+          !readOnly && (
             <button
               type="button"
               onClick={handleClear}

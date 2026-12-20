@@ -147,11 +147,11 @@ export const SectionState = memo(function SectionState({
         loading
         label={t("common.loading")}
         className="flex w-full flex-col justify-end rounded-nx-lg border border-nx-line bg-nx-surface p-4"
+        style={{ height }}
       >
         <div
           aria-hidden="true"
           className="flex flex-1 items-end gap-2 border-b border-nx-line pb-0"
-          style={{ height }}
         >
           {CHART_BARS.map((h, i) => (
             <Skeleton

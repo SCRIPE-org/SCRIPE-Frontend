@@ -99,4 +99,37 @@ describe("Shared primitive accessibility and loading contracts", () => {
     render(<StatCard label="Orders" value="42" tooltip="Completed orders" />);
     expect(screen.getByRole("button", { name: "Completed orders" })).toBeInTheDocument();
   });
+
+  it("strips href and blocks clicks/Enter on disabled PaginationLink anchors and asChild links", () => {
+    const onClick = vi.fn();
+    render(
+      <I18nProvider initialLanguage="en">
+        <Pagination>
+          <PaginationContent>
+            <PaginationItem>
+              <PaginationLink href="/items?page=1" disabled onClick={onClick}>
+                Disabled Anchor
+              </PaginationLink>
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationLink asChild href="/items?page=2">
+                {/* oxlint-disable-next-line jsx-a11y/anchor-is-valid */}
+                <a>Slotted Page 2</a>
+              </PaginationLink>
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
+      </I18nProvider>,
+    );
+
+    const disabledLink = screen.getByRole("link", { name: "Disabled Anchor" });
+    expect(disabledLink).not.toHaveAttribute("href");
+    expect(disabledLink).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(disabledLink);
+    fireEvent.keyDown(disabledLink, { key: "Enter" });
+    expect(onClick).not.toHaveBeenCalled();
+
+    const slottedLink = screen.getByRole("link", { name: "Slotted Page 2" });
+    expect(slottedLink).toHaveAttribute("href", "/items?page=2");
+  });
 });

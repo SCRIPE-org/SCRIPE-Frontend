@@ -107,18 +107,49 @@ const PaginationLink = ({
   type,
   disabled,
   "aria-disabled": ariaDisabled,
+  onClick,
+  onKeyDown,
+  tabIndex,
   children,
   ...props
 }: PaginationLinkProps) => {
   const classes = paginationLinkClassName(size, isActive, className);
-  const resolvedAriaDisabled = ariaDisabled ?? (disabled ? true : undefined);
+  const isDisabled = Boolean(disabled || ariaDisabled === true || ariaDisabled === "true");
+  const resolvedAriaDisabled = isDisabled ? true : ariaDisabled;
+
+  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+    if (isDisabled) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    (onClick as ((e: React.MouseEvent<HTMLElement>) => void) | undefined)?.(event);
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (isDisabled && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    (onKeyDown as ((e: React.KeyboardEvent<HTMLElement>) => void) | undefined)?.(event);
+  };
 
   if (asChild) {
+    const slotProps = {
+      ...(href !== undefined && !isDisabled ? { href } : {}),
+      ...(type !== undefined ? { type } : {}),
+      ...(disabled !== undefined ? { disabled } : {}),
+    };
     return (
       <Slot
         aria-current={isActive ? "page" : undefined}
         aria-disabled={resolvedAriaDisabled}
+        tabIndex={isDisabled ? -1 : tabIndex}
         className={classes}
+        onClick={handleClick}
+        onKeyDown={handleKeyDown}
+        {...slotProps}
         {...props}
       >
         {children}
@@ -131,10 +162,13 @@ const PaginationLink = ({
     return (
       <button
         type={type ?? "button"}
-        disabled={disabled}
+        disabled={isDisabled}
         aria-current={isActive ? "page" : undefined}
         aria-disabled={resolvedAriaDisabled}
+        tabIndex={isDisabled ? -1 : tabIndex}
         className={classes}
+        onClick={handleClick}
+        onKeyDown={handleKeyDown}
         {...buttonProps}
       >
         {children}
@@ -144,10 +178,14 @@ const PaginationLink = ({
 
   return (
     <a
-      href={href}
+      href={isDisabled ? undefined : href}
+      role={isDisabled ? "link" : undefined}
       aria-current={isActive ? "page" : undefined}
       aria-disabled={resolvedAriaDisabled}
+      tabIndex={isDisabled ? -1 : tabIndex}
       className={classes}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
       {...props}
     >
       {children}
