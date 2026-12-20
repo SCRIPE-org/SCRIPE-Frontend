@@ -24,12 +24,14 @@ export interface PatchAccountRecordDisplayPreferencesRequest {
 /** Persisted workstation appearance, layout, localization, and hotkey preferences slice. */
 export interface SovereignPreferencesSlice {
   themeMode: string;
-  clubAccentHue: string;
+  clubAccentHue?: string;
   density: string;
   defaultLandingRoute: string;
   sidebarCollapsedByDefault: boolean;
-  broadcastPrivacyBlurDefault: boolean;
+  broadcastPrivacyBlurDefault?: boolean;
   reducedMotionEnabled?: boolean;
+  highContrastEnabled?: boolean;
+  fontSizeScale?: string;
   typographyScale?: number;
   languageCode?: string;
   operatingTimezone?: string;

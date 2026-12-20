@@ -8,15 +8,14 @@ function createPrefs(
 ): SovereignPreferencesSlice {
   return {
     themeMode: "dark",
-    clubAccentHue: "signal-lime",
     density: "comfortable",
     defaultLandingRoute: "/overview",
     sidebarCollapsedByDefault: false,
-    broadcastPrivacyBlurDefault: false,
     reducedMotionEnabled: false,
+    highContrastEnabled: false,
+    fontSizeScale: "medium",
     languageCode: "en",
     operatingTimezone: "UTC",
-    numeralSystem: "western",
     firstDayOfWeek: "monday",
     customHotkeysJson: "{}",
     savedFilterPresetsJson: "[]",
@@ -60,7 +59,7 @@ describe("usePreferencesMutationQueue (Zero 409 Race Serialization)", () => {
     let results: Array<SovereignPreferencesSlice | null> = [];
     await act(async () => {
       const p1 = result.current.enqueue({ density: "compact" });
-      const p2 = result.current.enqueue({ clubAccentHue: "electric-emerald" });
+      const p2 = result.current.enqueue({ highContrastEnabled: true, fontSizeScale: "large" });
       const p3 = result.current.enqueue({ reducedMotionEnabled: true });
       results = await Promise.all([p1, p2, p3]);
     });
@@ -68,7 +67,7 @@ describe("usePreferencesMutationQueue (Zero 409 Race Serialization)", () => {
     expect(maxConcurrent).toBe(1);
     expect(observedPayloads).toEqual([
       { density: "compact", rowVersion: "rv-1" },
-      { clubAccentHue: "electric-emerald", rowVersion: "rv-2" },
+      { highContrastEnabled: true, fontSizeScale: "large", rowVersion: "rv-2" },
       { reducedMotionEnabled: true, rowVersion: "rv-3" },
     ]);
     expect(results.map((r) => r?.rowVersion)).toEqual(["rv-2", "rv-3", "rv-4"]);
