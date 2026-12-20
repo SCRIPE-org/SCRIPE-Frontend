@@ -509,12 +509,7 @@ describe("TanStackCrudTable", () => {
     expect(selected()).toHaveAttribute("aria-rowindex", "28");
   });
   it("measures the current virtual row index while keeping its identity after reordering", async () => {
-    const height = vi
-      .spyOn(HTMLElement.prototype, "offsetHeight", "get")
-      .mockImplementation(function (this: HTMLElement) {
-        return this.tagName === "TR" ? 44 : 240;
-      });
-    const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(900);
+    const restoreLayout = mockGridLayout();
     try {
       const grid = (data: TestRow[]) => (
         <TanStackCrudTable
@@ -533,8 +528,7 @@ describe("TanStackCrudTable", () => {
       expect(alice).toHaveAttribute("data-index", "2");
       expect(alice).toHaveAttribute("aria-rowindex", "4");
     } finally {
-      width.mockRestore();
-      height.mockRestore();
+      restoreLayout();
     }
   });
 
@@ -694,8 +688,7 @@ describe("TanStackCrudTable", () => {
   });
 
   it("mounts a bounded virtual window on first paint and returns to regular rows", () => {
-    const height = vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(240);
-    const width = vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(800);
+    const restoreLayout = mockGridLayout();
     try {
       const data = Array.from({ length: 100 }, (_, i) => ({
         ...mockData[0],
@@ -712,8 +705,18 @@ describe("TanStackCrudTable", () => {
       rerender(<TanStackCrudTable data={data} columns={mockColumns} />);
       expect(desktop().getByText("Employee 99")).toBeInTheDocument();
     } finally {
-      height.mockRestore();
-      width.mockRestore();
+      restoreLayout();
     }
   });
 });
+
+function mockGridLayout() {
+  const viewportHeight = vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(240);
+  const viewportWidth = vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(800);
+  const rowHeight = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(44);
+  return () => {
+    rowHeight.mockRestore();
+    viewportWidth.mockRestore();
+    viewportHeight.mockRestore();
+  };
+}
