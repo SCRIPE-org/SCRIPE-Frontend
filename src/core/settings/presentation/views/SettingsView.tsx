@@ -49,7 +49,6 @@ import {
   DropdownMenuTrigger,
 } from "@core/ui/dropdown-menu";
 import { Input } from "@core/ui/input";
-import { TooltipProvider } from "@core/ui/tooltip";
 import {
   GROUP_PANELS,
   GroupNav,
@@ -199,137 +198,135 @@ export function SettingsView() {
   };
 
   return (
-    <TooltipProvider>
-      <div className="mx-auto w-full max-w-[1600px] px-6 pb-20 pt-8">
-        <header className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-semibold tracking-tight text-nx-ink">
-              {t("settings.pageTitle")}
-            </h1>
-            <p className="mt-1 text-sm text-nx-ink-3">{t("settings.pageSubtitle")}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant="secondary" onClick={handleSaveSettings} disabled={settings.autoSave}>
-              <Save aria-hidden className="me-2 h-4 w-4" />
-              {t("common.save")}
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon" aria-label={t("common.more")}>
-                  <MoreHorizontal aria-hidden className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-44">
-                <DropdownMenuItem onSelect={handleExportSettings}>
-                  <Download aria-hidden className="me-2 h-4 w-4" />
-                  {t("common.export")}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onSelect={(event) => {
-                    event.preventDefault();
-                    fileInputRef.current?.click();
-                  }}
-                >
-                  <Upload aria-hidden className="me-2 h-4 w-4" />
-                  {t("common.import")}
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onSelect={handleResetSettings}
-                  className="text-nx-danger focus:text-nx-danger"
-                >
-                  <RotateCcw aria-hidden className="me-2 h-4 w-4" />
-                  {t("settings.resetAll")}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <input
-              ref={fileInputRef}
-              id="import-settings"
-              type="file"
-              accept=".json"
-              className="hidden"
-              onChange={handleImportSettings}
-            />
-          </div>
-        </header>
-
-        {/* M11 Phase E: admin override control */}
-        {!settings.overrideControl.allowAdminOverride && (
-          <Alert variant="destructive" className="mt-6">
-            <Lock aria-hidden className="h-4 w-4" />
-            <AlertTitle>{t("customizer.dashboard.locked.allDisabled")}</AlertTitle>
-            <AlertDescription>{t("customizer.dashboard.overrideInfo")}</AlertDescription>
-          </Alert>
-        )}
-        {settings.overrideControl.allowAdminOverride &&
-          settings.overrideControl.allowedPaths &&
-          settings.overrideControl.allowedPaths.length > 0 && (
-            <Alert className="mt-6 border-nx-line-hi">
-              <ShieldAlert aria-hidden className="h-4 w-4 text-nx-warning" />
-              <AlertTitle>{t("customizer.dashboard.overridePaths")}</AlertTitle>
-              <AlertDescription>{t("customizer.dashboard.overridePathsDesc")}</AlertDescription>
-            </Alert>
-          )}
-
-        <div className="relative mt-7 max-w-xl">
-          <Search
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 my-auto h-4 w-4 text-nx-ink-3 [inset-inline-start:0.75rem]"
-          />
-          <Input
-            ref={searchRef}
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={handleSearchKeyDown}
-            placeholder={t("common.search")}
-            aria-label={t("common.search")}
-            className="ps-9"
+    <div className="mx-auto w-full max-w-[1600px] px-6 pb-20 pt-8">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold tracking-tight text-nx-ink">
+            {t("settings.pageTitle")}
+          </h1>
+          <p className="mt-1 text-sm text-nx-ink-3">{t("settings.pageSubtitle")}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button variant="secondary" onClick={handleSaveSettings} disabled={settings.autoSave}>
+            <Save aria-hidden className="me-2 h-4 w-4" />
+            {t("common.save")}
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="icon" aria-label={t("common.more")}>
+                <MoreHorizontal aria-hidden className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-44">
+              <DropdownMenuItem onSelect={handleExportSettings}>
+                <Download aria-hidden className="me-2 h-4 w-4" />
+                {t("common.export")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={(event) => {
+                  event.preventDefault();
+                  fileInputRef.current?.click();
+                }}
+              >
+                <Upload aria-hidden className="me-2 h-4 w-4" />
+                {t("common.import")}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onSelect={handleResetSettings}
+                className="text-nx-danger focus:text-nx-danger"
+              >
+                <RotateCcw aria-hidden className="me-2 h-4 w-4" />
+                {t("settings.resetAll")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <input
+            ref={fileInputRef}
+            id="import-settings"
+            type="file"
+            accept=".json"
+            className="hidden"
+            onChange={handleImportSettings}
           />
         </div>
+      </header>
 
-        {/* StageHost is keyed on the group so switching groups resets the aim
+      {/* M11 Phase E: admin override control */}
+      {!settings.overrideControl.allowAdminOverride && (
+        <Alert variant="destructive" className="mt-6">
+          <Lock aria-hidden className="h-4 w-4" />
+          <AlertTitle>{t("customizer.dashboard.locked.allDisabled")}</AlertTitle>
+          <AlertDescription>{t("customizer.dashboard.overrideInfo")}</AlertDescription>
+        </Alert>
+      )}
+      {settings.overrideControl.allowAdminOverride &&
+        settings.overrideControl.allowedPaths &&
+        settings.overrideControl.allowedPaths.length > 0 && (
+          <Alert className="mt-6 border-nx-line-hi">
+            <ShieldAlert aria-hidden className="h-4 w-4 text-nx-warning" />
+            <AlertTitle>{t("customizer.dashboard.overridePaths")}</AlertTitle>
+            <AlertDescription>{t("customizer.dashboard.overridePathsDesc")}</AlertDescription>
+          </Alert>
+        )}
+
+      <div className="relative mt-7 max-w-xl">
+        <Search
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 my-auto h-4 w-4 text-nx-ink-3 [inset-inline-start:0.75rem]"
+        />
+        <Input
+          ref={searchRef}
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={handleSearchKeyDown}
+          placeholder={t("common.search")}
+          aria-label={t("common.search")}
+          className="ps-9"
+        />
+      </div>
+
+      {/* StageHost is keyed on the group so switching groups resets the aim
             to that group's default subject without an effect. */}
-        <StageHost key={group.id} defaultSubject={group.defaultSubject}>
-          <div className="mt-7 flex flex-col gap-8 xl:grid xl:grid-cols-[13rem_minmax(0,1fr)_23rem] xl:items-start xl:gap-10">
-            <div className="xl:sticky xl:top-6 xl:col-start-1 xl:row-start-1">
-              <GroupNav
-                activeId={activeGroup}
-                onSelect={(id) => {
-                  setActiveGroup(id);
-                  setQuery("");
-                }}
-              />
-            </div>
+      <StageHost key={group.id} defaultSubject={group.defaultSubject}>
+        <div className="mt-7 flex flex-col gap-8 xl:grid xl:grid-cols-[13rem_minmax(0,1fr)_23rem] xl:items-start xl:gap-10">
+          <div className="xl:sticky xl:top-6 xl:col-start-1 xl:row-start-1">
+            <GroupNav
+              activeId={activeGroup}
+              onSelect={(id) => {
+                setActiveGroup(id);
+                setQuery("");
+              }}
+            />
+          </div>
 
-            {/* The Stage sits second in the DOM so that on narrow screens it
+          {/* The Stage sits second in the DOM so that on narrow screens it
                 lands above the controls and stays in view while you choose;
                 on xl it is placed into the trailing column. */}
-            <aside className="xl:sticky xl:top-6 xl:z-base xl:col-start-3 xl:row-start-1">
-              <Stage />
-            </aside>
+          <aside className="xl:sticky xl:top-6 xl:z-base xl:col-start-3 xl:row-start-1">
+            <Stage />
+          </aside>
 
-            <div className="min-w-0 xl:col-start-2 xl:row-start-1">
-              {searching ? (
-                <SearchResults results={results} query={query} onPick={jumpToRow} t={t} />
-              ) : (
-                <div
-                  className={cn(
-                    "[&_[data-marked=true]]:rounded-nx-md",
-                    "[&_[data-marked=true]]:shadow-[inset_0_0_0_1px_var(--nx-accent)]",
-                    "[&_[data-marked=true]]:transition-shadow [&_[data-marked=true]]:duration-nx-standard",
-                    "[&_[data-marked=true]]:ease-nx-enter motion-reduce:[&_[data-marked=true]]:transition-none",
-                  )}
-                >
-                  <GroupPanelComponent />
-                </div>
-              )}
-            </div>
+          <div className="min-w-0 xl:col-start-2 xl:row-start-1">
+            {searching ? (
+              <SearchResults results={results} query={query} onPick={jumpToRow} t={t} />
+            ) : (
+              <div
+                className={cn(
+                  "[&_[data-marked=true]]:rounded-nx-md",
+                  "[&_[data-marked=true]]:shadow-[inset_0_0_0_1px_var(--nx-accent)]",
+                  "[&_[data-marked=true]]:transition-shadow [&_[data-marked=true]]:duration-nx-standard",
+                  "[&_[data-marked=true]]:ease-nx-enter motion-reduce:[&_[data-marked=true]]:transition-none",
+                )}
+              >
+                <GroupPanelComponent />
+              </div>
+            )}
           </div>
-        </StageHost>
-      </div>
-    </TooltipProvider>
+        </div>
+      </StageHost>
+    </div>
   );
 }
 

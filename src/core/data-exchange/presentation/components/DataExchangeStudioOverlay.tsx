@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@core/ui/dialog";
 import { Input } from "@core/ui/input";
-import { TooltipProvider } from "@core/ui/tooltip";
 import { useI18n } from "@core/providers/i18n-provider";
 import { toast } from "@core/ui/sileo-toast";
 import { useDataExchangeJobsStore } from "../store/useDataExchangeJobsStore";
@@ -221,7 +220,7 @@ export function DataExchangeStudioOverlay({
   );
 
   return (
-    <TooltipProvider>
+    <>
       <Dialog
         open={open}
         onOpenChange={(nextOpen) => {
@@ -325,6 +324,6 @@ export function DataExchangeStudioOverlay({
         }
         confirmText={confirmAction === "reset" ? t("dataExchange.actions.changeFile") : undefined}
       />
-    </TooltipProvider>
+    </>
   );
 }
