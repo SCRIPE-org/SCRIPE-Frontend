@@ -29,7 +29,7 @@ const vmState = vi.hoisted(() => ({
   athletes: [] as Array<Record<string, unknown>>,
   sports: [] as Array<Record<string, unknown>>,
   guardians: [] as Array<Record<string, unknown>>,
-  selectedAthlete: null,
+  selectedAthlete: null as null | { id: string; firstNameEn: string },
   loading: false,
   error: null as string | null,
   selectedSportId: "",
@@ -63,7 +63,7 @@ vi.mock("@core/hooks/use-restricted-fields", () => ({
 
 vi.mock("@core/hooks/use-detail-sheet-url-state", () => ({
   useDetailSheetUrlState: () => ({
-    selectedId: null,
+    selectedId: vmState.selectedAthlete?.id ?? null,
     open: vi.fn(),
     close: vi.fn(),
   }),
@@ -86,6 +86,7 @@ vi.mock("@modules/academy/shared", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@modules/academy/shared")>();
   return {
     ...actual,
+    useAcademyScope: () => [vmState.tenantId, "user"],
     AcademyWorkspaceGate: ({ children }: { children: ReactNode }) => <>{children}</>,
   };
 });
@@ -94,17 +95,48 @@ vi.mock("../viewmodels/useAcademyAthletesViewModel", () => ({
   useAcademyAthletesViewModel: () => vmState,
 }));
 
+vi.mock("../components/AthleteCard", () => ({
+  AthleteCard: ({ qrData }: { qrData?: { cardToken: string } }) => <span>{qrData?.cardToken}</span>,
+}));
+
 describe("AcademyAthletesView", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vmState.canView = true;
     vmState.canCreate = true;
+    vmState.tenantId = "tenant-1";
+    vmState.selectedAthlete = null;
     vmState.athletes = [];
     vmState.fetchAthletes = mockFetchAthletes;
   });
 
   afterEach(() => {
     cleanup();
+  });
+
+  it.each(["tenant", "permission"])("discards intake when %s changes", (change) => {
+    const { rerender } = render(<AcademyAthletesView />);
+    fireEvent.click(screen.getAllByRole("button", { name: "New Athlete Intake" })[0]);
+    expect(screen.getByText("Athlete Intake Wizard")).toBeInTheDocument();
+    if (change === "tenant") vmState.tenantId = "tenant-2";
+    else vmState.canCreate = false;
+    rerender(<AcademyAthletesView />);
+    expect(screen.queryByText("Athlete Intake Wizard")).toBeNull();
+    vmState.canCreate = true;
+    rerender(<AcademyAthletesView />);
+    expect(screen.queryByText("Athlete Intake Wizard")).toBeNull();
+  });
+
+  it("never shows the previous pass while the next athlete loads", async () => {
+    vmState.selectedAthlete = { id: "1", firstNameEn: "Ada" };
+    vmState.getAthleteQr
+      .mockResolvedValueOnce({ cardToken: "pass-one" })
+      .mockReturnValueOnce(new Promise(() => {}));
+    const { rerender } = render(<AcademyAthletesView />);
+    expect(await screen.findByText("pass-one")).toBeInTheDocument();
+    vmState.selectedAthlete = { id: "2", firstNameEn: "Sam" };
+    rerender(<AcademyAthletesView />);
+    expect(screen.queryByText("pass-one")).toBeNull();
   });
 
   it("places Refresh and New Athlete Intake in PageHeader and renders a create CTA in empty state", () => {
