@@ -7,6 +7,8 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { DynamicIcon } from "@core/ui/layout/shared";
+import { useTheme } from "@core/providers/theme-provider";
+import { resolveWorkspaceIdentityTokens } from "@core/ui/tokens/workspace-identity";
 
 /** Props for {@link HubAppSquircle}. */
 export interface HubAppSquircleProps {
@@ -37,14 +39,24 @@ export interface HubAppSquircleProps {
 function deriveVesselTone(
   hue: number | null,
   chroma: number | null,
+  isDark: boolean,
 ): { vesselBg: string; vesselBorder: string; iconColor: string } {
-  const safeHue = hue ?? 262;
-  const safeChroma = Math.min(chroma ?? (hue !== null ? 0.16 : 0.05), 0.24);
-  const accent = `oklch(0.64 ${safeChroma} ${safeHue})`;
+  const tokens = resolveWorkspaceIdentityTokens({
+    colorHue: hue,
+    colorChroma: chroma,
+    isDark,
+  });
+  if (!tokens.hasCustomHue) {
+    return {
+      vesselBg: "var(--nx-raised)",
+      vesselBorder: "var(--nx-line-hi)",
+      iconColor: "var(--nx-ink-2)",
+    };
+  }
   return {
-    vesselBg: `color-mix(in srgb, var(--nx-raised) 82%, ${accent})`,
-    vesselBorder: `color-mix(in srgb, var(--nx-line-hi) 68%, ${accent})`,
-    iconColor: `color-mix(in srgb, var(--nx-ink) 38%, ${accent})`,
+    vesselBg: `color-mix(in srgb, var(--nx-raised) 82%, ${tokens.accent})`,
+    vesselBorder: `color-mix(in srgb, var(--nx-line-hi) 68%, ${tokens.accent})`,
+    iconColor: `color-mix(in srgb, var(--nx-ink) 38%, ${tokens.accent})`,
   };
 }
 
@@ -67,9 +79,10 @@ export function HubAppSquircle({
   upgradeBadgeText,
 }: HubAppSquircleProps) {
   const { t } = useI18n();
+  const { resolvedTheme } = useTheme();
   const titleId = useId();
   const descId = useId();
-  const tone = deriveVesselTone(colorHue, colorChroma);
+  const tone = deriveVesselTone(colorHue, colorChroma, resolvedTheme === "dark");
 
   const showPinButton = !isLocked && Boolean(onTogglePin || isPinDisabled);
   const pinAriaLabel = isPinned

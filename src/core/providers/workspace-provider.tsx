@@ -8,6 +8,10 @@ import { useActiveRootSync } from "./hooks/useActiveRootSync";
 import { useWorkspaceActions, type SetActiveWorkspaceOptions } from "./hooks/useWorkspaceActions";
 import { getAccentColor } from "./utils/navigation-helpers";
 import { getCoreContainer } from "@core/di";
+import {
+  clampWorkspaceChroma,
+  normalizeWorkspaceHue,
+} from "@core/ui/tokens/workspace-identity";
 
 // ── Context shape ──────────────────────────────────────────────────────────
 interface WorkspaceContextType {
@@ -123,23 +127,15 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       // (non-cold-load) workspace switch still crossfades normally.
       root.style.transition = "none";
     }
-    const hue = activeWorkspace?.colorHue;
-    const chroma = activeWorkspace?.colorChroma;
-    if (typeof hue === "number" && Number.isFinite(hue)) {
-      // Normalize into [0, 360) so any backend-supplied hue (negative or >360)
-      // maps onto a valid OKLCH hue angle.
-      const normalizedHue = ((hue % 360) + 360) % 360;
+    const normalizedHue = normalizeWorkspaceHue(activeWorkspace?.colorHue);
+    if (normalizedHue !== null) {
       root.style.setProperty("--workspace-hue", String(normalizedHue));
     } else {
       root.style.removeProperty("--workspace-hue");
     }
+    const chroma = activeWorkspace?.colorChroma;
     if (typeof chroma === "number" && Number.isFinite(chroma)) {
-      // Clamp to the 0–0.18 contrast-ladder ceiling documented in globals.css
-      // (the chroma table there assumes no shade exceeds 0.18). This ceiling
-      // applies to every tenant workspace regardless of its stored seed
-      // chroma value, so no separate seed-data migration is needed.
-      const clampedChroma = Math.min(Math.max(chroma, 0), 0.18);
-      root.style.setProperty("--workspace-chroma", String(clampedChroma));
+      root.style.setProperty("--workspace-chroma", String(clampWorkspaceChroma(chroma)));
     } else {
       root.style.removeProperty("--workspace-chroma");
     }

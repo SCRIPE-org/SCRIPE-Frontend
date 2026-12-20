@@ -54,6 +54,7 @@ import {
   type AdaptiveNavNode,
 } from "./adaptive-nav-model";
 import { AdaptiveRailFlyout } from "./AdaptiveRailFlyout";
+import { resolveWorkspaceIdentityTokens } from "@core/ui/tokens/workspace-identity";
 import type { AdaptiveDesktopMode } from "./use-adaptive-shell-state";
 import styles from "./adaptive-shell.module.css";
 
@@ -66,6 +67,10 @@ export interface AdaptiveSidebarProps {
   workspaceSubtitle: string;
   /** Lucide icon name for the active workspace badge. */
   workspaceIcon: string;
+  /** Optional contextual OKLCH hue (0-360) for the active workspace badge. */
+  workspaceColorHue?: number | null;
+  /** Optional contextual OKLCH chroma (clamped to [0.04, 0.18]) for the active workspace badge. */
+  workspaceColorChroma?: number | null;
   /** Active route & ancestry resolution (supports F5 deep links). */
   activeRoute: AdaptiveActiveRouteState;
   /** Current visual presentation mode. */
@@ -113,6 +118,8 @@ export function AdaptiveSidebar({
   workspaceTitle,
   workspaceSubtitle,
   workspaceIcon,
+  workspaceColorHue,
+  workspaceColorChroma,
   activeRoute,
   mode,
   isFocusMode,
@@ -370,7 +377,20 @@ export function AdaptiveSidebar({
           </button>
         )}
 
-        <span className={styles.workspaceBadge} aria-hidden="true">
+        <span
+          className={styles.workspaceBadge}
+          aria-hidden="true"
+          style={
+            workspaceColorHue != null
+              ? ({
+                  "--adaptive-workspace-badge": resolveWorkspaceIdentityTokens({
+                    colorHue: workspaceColorHue,
+                    colorChroma: workspaceColorChroma,
+                  }).darkChromeBadgeBg,
+                } as React.CSSProperties)
+              : undefined
+          }
+        >
           <DynamicIcon name={workspaceIcon} className="h-5 w-5" />
         </span>
 
