@@ -18,7 +18,6 @@ import {
 } from "@modules/crm/shared";
 import {
   useCrmWorkflowGovernanceQuery,
-  useCrmWorkflowsStore,
   CrmWorkflowTransitionDialog,
   type CrmWorkflowTransitionSubmitPayload,
   type EvaluatedWorkflowTransition,
@@ -32,6 +31,7 @@ import { CreateOpportunityDialog } from "../components/CreateOpportunityDialog";
 import { AssignOwnerDialog } from "../components/AssignOwnerDialog";
 import { type BoardSettingsConfig } from "../components/BoardSettingsDialog";
 import { OpportunitiesOverlays } from "../components/OpportunitiesOverlays";
+import { useDealPipelineSelection } from "../viewmodels/useDealPipelineSelection";
 import { useOpportunitiesViewModel } from "../viewmodels/useOpportunitiesViewModel";
 import { useOpportunitiesCrudConfig } from "../viewmodels/useOpportunitiesCrudConfig";
 import { useOpportunitiesBulkAndFilterState } from "../viewmodels/useOpportunitiesBulkAndFilterState";
@@ -42,7 +42,7 @@ import {
 } from "../utils/opportunityTransitionHelpers";
 import type { CrmOpportunity } from "../../domain/entities/OpportunityEntity";
 
-/** Primary CRM Opportunities & Commercial Deals pipeline workspace view (<200 lines). */
+/** Primary CRM Opportunities & Commercial Deals pipeline workspace view. */
 export function OpportunitiesView() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -58,31 +58,9 @@ export function OpportunitiesView() {
 
   const persistedBoardSettings = useCrmClientPrefsStore((s) => s.boardSettings);
   const setPersistedBoardSettings = useCrmClientPrefsStore((s) => s.setBoardSettings);
-  const workflows = useCrmWorkflowsStore((s) => s.workflows);
-  const activeDealWorkflowId = useCrmWorkflowsStore((s) => s.activeDealWorkflowId);
-  const setActiveWorkflow = useCrmWorkflowsStore((s) => s.setActiveWorkflow);
+  const { activeDealWorkflow, activeDealWorkflowId, dealWorkflows, setActiveWorkflow } =
+    useDealPipelineSelection(effectivePipelineCode);
   const { crmRoles } = useCrmWorkflowGovernanceQuery();
-  const dealWorkflows = workflows.filter((w) => w.entityType === "deal");
-  const [appliedDefaultPipeline, setAppliedDefaultPipeline] = useState(false);
-
-  useEffect(() => {
-    if (appliedDefaultPipeline || !effectivePipelineCode || dealWorkflows.length === 0) return;
-    const match = dealWorkflows.find(
-      (wf) =>
-        wf.code?.toLowerCase() === effectivePipelineCode.toLowerCase() ||
-        wf.id.toLowerCase() === effectivePipelineCode.toLowerCase(),
-    );
-    if (match && match.id !== activeDealWorkflowId) {
-      setActiveWorkflow("deal", match.id);
-    }
-    setAppliedDefaultPipeline(true);
-  }, [
-    appliedDefaultPipeline,
-    effectivePipelineCode,
-    dealWorkflows,
-    activeDealWorkflowId,
-    setActiveWorkflow,
-  ]);
 
   const [isBoardSettingsOpen, setIsBoardSettingsOpen] = useState(false);
   const [createInitialStageKey, setCreateInitialStageKey] = useState<string | undefined>(undefined);
@@ -92,7 +70,6 @@ export function OpportunitiesView() {
     wipLimits: {},
   };
 
-  const activeDealWorkflow = dealWorkflows.find((w) => w.id === activeDealWorkflowId);
   const viewModel = useOpportunitiesViewModel(undefined, activeDealWorkflow?.backendPipelineId);
   const {
     state,

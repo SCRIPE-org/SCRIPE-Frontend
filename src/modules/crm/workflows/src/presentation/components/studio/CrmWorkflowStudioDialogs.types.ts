@@ -1,0 +1,61 @@
+"use client";
+
+import type { CrmStageColorToken, CrmWorkflowEntityType } from "@modules/crm/shared";
+import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
+import type { CrmWorkflowStageNode } from "./CrmWorkflowCanvas2D";
+
+/** Props for `CrmWorkflowStudioDialogs`. */
+export interface CrmWorkflowStudioDialogsProps {
+  t: (k: string) => string;
+  isAr: boolean;
+  activeEntity: CrmWorkflowEntityType;
+  activeStages: CrmWorkflowStageNode[];
+  addStageModalOpen: boolean;
+  setAddStageModalOpen: (open: boolean) => void;
+  newStageNameEn: string;
+  setNewStageNameEn: (val: string) => void;
+  newStageNameAr: string;
+  setNewStageNameAr: (val: string) => void;
+  newStageProb: number;
+  setNewStageProb: (val: number) => void;
+  newStageSla: number;
+  setNewStageSla: (val: number) => void;
+  newStageColorToken?: CrmStageColorToken;
+  setNewStageColorToken?: (val: CrmStageColorToken) => void;
+  newStageCustomHex?: string;
+  setNewStageCustomHex?: (val: string) => void;
+  newStageConvertsLead: boolean;
+  setNewStageConvertsLead: (val: boolean) => void;
+  newStageAutoConnect: boolean;
+  setNewStageAutoConnect: (val: boolean) => void;
+  newStageAllowFromAny?: boolean;
+  setNewStageAllowFromAny?: (val: boolean) => void;
+  onAddStageSubmit: () => void;
+  addTransitionModalOpen: boolean;
+  setAddTransitionModalOpen: (open: boolean) => void;
+  newTransFrom: string;
+  setNewTransFrom: (val: string) => void;
+  newTransTo: string;
+  setNewTransTo: (val: string) => void;
+  newTransNameEn: string;
+  setNewTransNameEn: (val: string) => void;
+  newTransNameAr: string;
+  setNewTransNameAr: (val: string) => void;
+  onAddTransitionSubmit: () => void;
+  createWorkflowModalOpen: boolean;
+  setCreateWorkflowModalOpen: (open: boolean) => void;
+  newWfEntityType: CrmWorkflowEntityType;
+  setNewWfEntityType: (val: CrmWorkflowEntityType) => void;
+  newWfTemplateId?: string;
+  setNewWfTemplateId?: (val: string) => void;
+  availableTemplates?: CrmWorkflowDefinition[];
+  newWfNameEn: string;
+  setNewWfNameEn: (val: string) => void;
+  newWfNameAr: string;
+  setNewWfNameAr: (val: string) => void;
+  newWfDescEn: string;
+  setNewWfDescEn: (val: string) => void;
+  newWfDescAr: string;
+  setNewWfDescAr: (val: string) => void;
+  onCreateWorkflowSubmit: () => void;
+}

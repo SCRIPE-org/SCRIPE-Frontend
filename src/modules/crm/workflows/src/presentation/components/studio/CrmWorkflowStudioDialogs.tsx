@@ -18,70 +18,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import {
   CRM_STAGE_COLOR_TOKENS,
   STAGE_COLOR_PALETTE,
-  type CrmStageColorToken,
   type CrmWorkflowEntityType,
 } from "@modules/crm/shared";
-import type { CrmWorkflowDefinition } from "@modules/crm/workflows";
 import { CANONICAL_TERMINAL_LABELS, DEFAULT_CUSTOM_STAGE_HEX_FALLBACK } from "@modules/crm/shared";
-import type { CrmWorkflowStageNode } from "./CrmWorkflowCanvas2D";
+import type { CrmWorkflowStudioDialogsProps } from "./CrmWorkflowStudioDialogs.types";
 
-/** Props for `CrmWorkflowStudioDialogs`. */
-export interface CrmWorkflowStudioDialogsProps {
-  t: (k: string) => string;
-  isAr: boolean;
-  activeEntity: CrmWorkflowEntityType;
-  activeStages: CrmWorkflowStageNode[];
-  addStageModalOpen: boolean;
-  setAddStageModalOpen: (open: boolean) => void;
-  newStageNameEn: string;
-  setNewStageNameEn: (val: string) => void;
-  newStageNameAr: string;
-  setNewStageNameAr: (val: string) => void;
-  newStageProb: number;
-  setNewStageProb: (val: number) => void;
-  newStageSla: number;
-  setNewStageSla: (val: number) => void;
-  newStageColorToken?: CrmStageColorToken;
-  setNewStageColorToken?: (val: CrmStageColorToken) => void;
-  newStageCustomHex?: string;
-  setNewStageCustomHex?: (val: string) => void;
-  newStageConvertsLead: boolean;
-  setNewStageConvertsLead: (val: boolean) => void;
-  newStageAutoConnect: boolean;
-  setNewStageAutoConnect: (val: boolean) => void;
-  newStageAllowFromAny?: boolean;
-  setNewStageAllowFromAny?: (val: boolean) => void;
-  onAddStageSubmit: () => void;
-  addTransitionModalOpen: boolean;
-  setAddTransitionModalOpen: (open: boolean) => void;
-  newTransFrom: string;
-  setNewTransFrom: (val: string) => void;
-  newTransTo: string;
-  setNewTransTo: (val: string) => void;
-  newTransNameEn: string;
-  setNewTransNameEn: (val: string) => void;
-  newTransNameAr: string;
-  setNewTransNameAr: (val: string) => void;
-  onAddTransitionSubmit: () => void;
-  createWorkflowModalOpen: boolean;
-  setCreateWorkflowModalOpen: (open: boolean) => void;
-  newWfEntityType: CrmWorkflowEntityType;
-  setNewWfEntityType: (val: CrmWorkflowEntityType) => void;
-  newWfTemplateId?: string;
-  setNewWfTemplateId?: (val: string) => void;
-  availableTemplates?: CrmWorkflowDefinition[];
-  newWfNameEn: string;
-  setNewWfNameEn: (val: string) => void;
-  newWfNameAr: string;
-  setNewWfNameAr: (val: string) => void;
-  newWfDescEn: string;
-  setNewWfDescEn: (val: string) => void;
-  newWfDescAr: string;
-  setNewWfDescAr: (val: string) => void;
-  onCreateWorkflowSubmit: () => void;
-}
+export type { CrmWorkflowStudioDialogsProps } from "./CrmWorkflowStudioDialogs.types";
 
-/** Modal dialogs for creating workflows, adding statuses, and adding transitions in the Studio (<195 lines). */
+/** Modal dialogs for creating workflows, adding statuses, and adding transitions in the Studio. */
 export function CrmWorkflowStudioDialogs(props: CrmWorkflowStudioDialogsProps) {
   const {
     t,
