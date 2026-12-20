@@ -106,6 +106,8 @@ import {
   Settings2,
   Check,
   X,
+  MoreHorizontal,
+  Pencil,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { usePermission } from "@core/hooks/use-permission";
@@ -197,6 +199,27 @@ function resolveNextPathnameHook(): (() => string | null) | null {
 const useResolvedPathname: () => string | null =
   resolveNextPathnameHook() ??
   (() => (typeof window !== "undefined" ? window.location.pathname : null));
+
+function resolveNextRouterHook(): (() => { push?: (href: string) => void } | null) | null {
+  try {
+    const candidate = (NextNavigation as { useRouter?: () => { push?: (href: string) => void } })
+      .useRouter;
+    return typeof candidate === "function" ? candidate : null;
+  } catch {
+    return null;
+  }
+}
+
+const useResolvedRouter: () => { push?: (href: string) => void } | null =
+  resolveNextRouterHook() ?? (() => null);
+
+function useSafeOptionalRouter(): { push?: (href: string) => void } | null {
+  try {
+    return useResolvedRouter();
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Derives a stable DataGrid persistence identifier from explicit `tableId` or
@@ -1082,6 +1105,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   // (like createFieldsWithCustom below) can't skip that guard again.
   const createFields = config?.createFields || propCreateFields;
   const recordExperienceConfig = config?.recordExperience;
+  const optionalRouter = useSafeOptionalRouter();
   const [detailDrawerItem, setDetailDrawerItem] = useState<T | null>(null);
   const [recordPrefsOpen, setRecordPrefsOpen] = useState(false);
   const [recordHostIntent, setRecordHostIntent] = useState<RecordHostIntent>("view");
@@ -3299,134 +3323,235 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
             })()
           );
 
-        const wrappedActiveViewBody = recordExperienceConfig ? (
-          <RecordExperienceHost<T>
-            collection={activeViewBody}
-            activeRecord={activeDetailDrawerItem}
-            activeRecordId={
-              activeDetailDrawerItem ? String((activeDetailDrawerItem as any)?.id ?? "") : null
-            }
-            activeRecordTitle={
-              activeDetailDrawerItem
-                ? ((props.detailDrawerTitle ?? config?.detailDrawerTitle)?.(
-                    activeDetailDrawerItem,
-                  ) ??
-                  config?.getItemDisplayName?.(activeDetailDrawerItem) ??
-                  String(
-                    (activeDetailDrawerItem as any)?.name ??
-                      (activeDetailDrawerItem as any)?.title ??
-                      (activeDetailDrawerItem as any)?.id ??
-                      title,
-                  ))
-                : title
-            }
-            intent={recordHostIntent}
-            capability={resolvedRecordCapability}
-            preferences={syncedRecordPrefs.preferences}
-            containerWidthOverride={recordExperienceConfig.containerWidthOverride}
-            onRequestClose={closeDetailDrawer}
-            onNavigateFullPage={recordExperienceConfig.onNavigateFullPage}
-            returnFocusRef={lastActivatedTriggerRef}
-            renderRecordContent={({ record, intent }) => {
-              const effectiveRenderer = props.renderDetailDrawer ?? config?.renderDetailDrawer;
-              const editAction = actions?.find((a) => a.isEdit);
+        const wrappedActiveViewBody = recordExperienceConfig
+          ? (() => {
+              const effectiveHostRenderer = props.renderDetailDrawer ?? config?.renderDetailDrawer;
+              const hostEditAction = actions?.find((a) => a.isEdit);
               const canEditFromHost = Boolean(
-                editAction ||
+                hostEditAction ||
                 (effectivePermissions.canUpdate &&
                   typeof viewModel?.updateItem === "function" &&
                   (config?.editFields || propEditFields || createFields)),
               );
-              const handleHostEdit = canEditFromHost
-                ? () => {
-                    if (editAction?.onClick) {
-                      closeDetailDrawer();
-                      void editAction.onClick(record);
-                    } else {
-                      setRecordHostIntent("edit");
+              const makeHandleHostEdit = (record: T) =>
+                canEditFromHost
+                  ? () => {
+                      if (hostEditAction?.onClick) {
+                        closeDetailDrawer();
+                        void hostEditAction.onClick(record);
+                      } else {
+                        setRecordHostIntent("edit");
+                      }
                     }
-                  }
-                : undefined;
-              if (intent === "view" && effectiveRenderer) {
-                return effectiveRenderer(record, {
-                  close: closeDetailDrawer,
-                  onEdit: handleHostEdit,
-                });
-              }
-              const hostOwnFields = resolveEditFields(record);
-              const hostCustomFields =
-                intent === "edit" ? editCustomFieldConfigs : viewCustomFieldConfigs;
-              const hostFields = [...hostOwnFields, ...hostCustomFields].filter(
-                (field) =>
-                  !effectiveIsFieldRestricted(decodeCustomFieldName(field.name) ?? field.name) &&
-                  !isFieldRestricted(decodeCustomFieldName(field.name) ?? field.name),
-              );
+                  : undefined;
+              const handleHostNavigateFullPage =
+                recordExperienceConfig.onNavigateFullPage || recordExperienceRowHref
+                  ? (record: T, href: string | null) => {
+                      if (recordExperienceConfig.onNavigateFullPage) {
+                        closeDetailDrawerImmediate();
+                        recordExperienceConfig.onNavigateFullPage(record, href);
+                        return;
+                      }
+                      const target = href || recordExperienceRowHref?.(record);
+                      if (target) {
+                        closeDetailDrawerImmediate();
+                        if (typeof optionalRouter?.push === "function") {
+                          optionalRouter.push(target);
+                        } else if (
+                          typeof window !== "undefined" &&
+                          target.startsWith("/") &&
+                          !target.startsWith("//")
+                        ) {
+                          window.location.assign(target);
+                        }
+                      }
+                    }
+                  : undefined;
+
               return (
-                <GenericForm
-                  key={String((record as any)?.id ?? "host-edit")}
-                  fields={hostFields}
-                  onDirtyChange={intent === "edit" ? setHostEditDirty : undefined}
-                  submitDisabled={Boolean(
-                    intent === "edit" &&
-                    config?.entityTypeKey &&
-                    (!customFieldsForEdit.isReady || customFieldsForEdit.error),
-                  )}
-                  initialValues={
-                    config?.editInitialValues
-                      ? config.editInitialValues(record)
-                      : (record as Record<string, any>)
+                <RecordExperienceHost<T>
+                  collection={activeViewBody}
+                  activeRecord={activeDetailDrawerItem}
+                  activeRecordId={
+                    activeDetailDrawerItem
+                      ? String((activeDetailDrawerItem as any)?.id ?? "")
+                      : null
                   }
-                  onSubmit={async (data) => {
-                    if (intent !== "edit") return;
-                    const recordId = (record as any)?.id;
-                    if (!recordId || typeof viewModel?.updateItem !== "function") return;
-                    if (
-                      config?.entityTypeKey &&
-                      (!customFieldsForEdit.isReady || customFieldsForEdit.error)
-                    ) {
-                      return;
+                  activeRecordTitle={
+                    activeDetailDrawerItem
+                      ? ((props.detailDrawerTitle ?? config?.detailDrawerTitle)?.(
+                          activeDetailDrawerItem,
+                        ) ??
+                        config?.getItemDisplayName?.(activeDetailDrawerItem) ??
+                        String(
+                          (activeDetailDrawerItem as any)?.name ??
+                            (activeDetailDrawerItem as any)?.title ??
+                            (activeDetailDrawerItem as any)?.id ??
+                            title,
+                        ))
+                      : title
+                  }
+                  intent={recordHostIntent}
+                  capability={resolvedRecordCapability}
+                  preferences={syncedRecordPrefs.preferences}
+                  containerWidthOverride={recordExperienceConfig.containerWidthOverride}
+                  onRequestClose={closeDetailDrawer}
+                  onNavigateFullPage={handleHostNavigateFullPage}
+                  returnFocusRef={lastActivatedTriggerRef}
+                  renderRecordContent={({ record, intent }) => {
+                    const handleHostEdit = makeHandleHostEdit(record);
+                    if (intent === "view" && effectiveHostRenderer) {
+                      return effectiveHostRenderer(record, {
+                        close: closeDetailDrawer,
+                        onEdit: handleHostEdit,
+                      });
                     }
-                    const { entityData, customFieldValues } = splitCustomFieldValues(data);
-                    for (const key of Object.keys(entityData)) {
-                      if (
-                        effectiveIsFieldRestricted(key) ||
-                        isFieldRestricted(key) ||
-                        entityData[key] === "***"
-                      ) {
-                        delete entityData[key];
-                      }
-                    }
-                    for (const cfKey of Object.keys(customFieldValues)) {
-                      if (
-                        effectiveIsFieldRestricted(cfKey) ||
-                        isFieldRestricted(cfKey) ||
-                        customFieldValues[cfKey] === "***"
-                      ) {
-                        delete customFieldValues[cfKey];
-                      }
-                    }
-                    await viewModel.updateItem(recordId, entityData);
-                    if (config?.entityTypeKey && Object.keys(customFieldValues).length > 0) {
-                      await getCustomFieldsExtensionOrThrow().saveValues(
-                        config.entityTypeKey,
-                        recordId,
-                        customFieldValues,
-                      );
-                      void customFieldsForEdit.refetch();
-                    }
-                    if (viewModel.confirmUpdateSuccess) {
-                      viewModel.confirmUpdateSuccess();
-                    }
-                    closeDetailDrawerImmediate();
+                    const hostOwnFields = resolveEditFields(record);
+                    const hostCustomFields =
+                      intent === "edit" ? editCustomFieldConfigs : viewCustomFieldConfigs;
+                    const hostFields = [...hostOwnFields, ...hostCustomFields].filter(
+                      (field) =>
+                        !effectiveIsFieldRestricted(
+                          decodeCustomFieldName(field.name) ?? field.name,
+                        ) && !isFieldRestricted(decodeCustomFieldName(field.name) ?? field.name),
+                    );
+                    return (
+                      <GenericForm
+                        key={String((record as any)?.id ?? "host-edit")}
+                        fields={hostFields}
+                        onDirtyChange={intent === "edit" ? setHostEditDirty : undefined}
+                        submitDisabled={Boolean(
+                          intent === "edit" &&
+                          config?.entityTypeKey &&
+                          (!customFieldsForEdit.isReady || customFieldsForEdit.error),
+                        )}
+                        initialValues={
+                          config?.editInitialValues
+                            ? config.editInitialValues(record)
+                            : (record as Record<string, any>)
+                        }
+                        onSubmit={async (data) => {
+                          if (intent !== "edit") return;
+                          const recordId = (record as any)?.id;
+                          if (!recordId || typeof viewModel?.updateItem !== "function") return;
+                          if (
+                            config?.entityTypeKey &&
+                            (!customFieldsForEdit.isReady || customFieldsForEdit.error)
+                          ) {
+                            return;
+                          }
+                          const { entityData, customFieldValues } = splitCustomFieldValues(data);
+                          for (const key of Object.keys(entityData)) {
+                            if (
+                              effectiveIsFieldRestricted(key) ||
+                              isFieldRestricted(key) ||
+                              entityData[key] === "***"
+                            ) {
+                              delete entityData[key];
+                            }
+                          }
+                          for (const cfKey of Object.keys(customFieldValues)) {
+                            if (
+                              effectiveIsFieldRestricted(cfKey) ||
+                              isFieldRestricted(cfKey) ||
+                              customFieldValues[cfKey] === "***"
+                            ) {
+                              delete customFieldValues[cfKey];
+                            }
+                          }
+                          await viewModel.updateItem(recordId, entityData);
+                          if (config?.entityTypeKey && Object.keys(customFieldValues).length > 0) {
+                            await getCustomFieldsExtensionOrThrow().saveValues(
+                              config.entityTypeKey,
+                              recordId,
+                              customFieldValues,
+                            );
+                            void customFieldsForEdit.refetch();
+                          }
+                          if (viewModel.confirmUpdateSuccess) {
+                            viewModel.confirmUpdateSuccess();
+                          }
+                          closeDetailDrawerImmediate();
+                        }}
+                        onCancel={closeDetailDrawer}
+                        readOnly={intent === "view"}
+                      />
+                    );
                   }}
-                  onCancel={closeDetailDrawer}
-                  readOnly={intent === "view"}
+                  renderRecordFooter={({ record, intent }) => {
+                    if (intent !== "view" || !effectiveHostRenderer) return null;
+                    const visibleFooterActions = (actions ?? []).filter(
+                      (action) => !action.isEdit && (!action.show || action.show(record)),
+                    );
+                    const handleHostEdit = makeHandleHostEdit(record);
+                    if (visibleFooterActions.length === 0 && !handleHostEdit) return null;
+                    return (
+                      <div className="flex w-full items-center justify-between gap-3">
+                        {visibleFooterActions.length > 0 && (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                data-testid="crud-detail-drawer-more"
+                                className="h-10 gap-2 border-nx-line-hi bg-nx-surface px-4 text-sm font-medium text-nx-ink hover:bg-nx-hover"
+                              >
+                                <MoreHorizontal
+                                  className="size-4 text-nx-ink-2"
+                                  aria-hidden="true"
+                                />
+                                <span>{t("common.more", { defaultValue: "More" })}</span>
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="start" className="min-w-[180px]">
+                              {visibleFooterActions.map((action, index) => (
+                                <DropdownMenuItem
+                                  key={`${action.label}-${index}`}
+                                  disabled={action.loading || action.disabled?.(record)}
+                                  title={action.tooltip}
+                                  onClick={() => void action.onClick?.(record)}
+                                  className={cn(
+                                    "gap-2 text-xs",
+                                    action.variant === "destructive" &&
+                                      "text-nx-danger focus:text-nx-danger",
+                                    action.className,
+                                  )}
+                                >
+                                  {action.icon && (
+                                    <span className="shrink-0" aria-hidden="true">
+                                      {action.icon}
+                                    </span>
+                                  )}
+                                  <span>{action.label}</span>
+                                </DropdownMenuItem>
+                              ))}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
+
+                        {handleHostEdit && (
+                          <Button
+                            type="button"
+                            variant="default"
+                            size="sm"
+                            data-testid="crud-detail-drawer-edit"
+                            onClick={handleHostEdit}
+                            className="ms-auto h-10 gap-2 px-5 text-sm font-semibold"
+                          >
+                            <Pencil className="size-4" aria-hidden="true" />
+                            <span>
+                              {hostEditAction?.label || t("common.edit", { defaultValue: "Edit" })}
+                            </span>
+                          </Button>
+                        )}
+                      </div>
+                    );
+                  }}
                 />
               );
-            }}
-          />
-        ) : (
-          activeViewBody
-        );
+            })()
+          : activeViewBody;
 
         if (isBackgroundRefreshing) {
           return (
