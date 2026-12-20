@@ -177,6 +177,39 @@ describe("TanStackCrudTable", () => {
     expect(container.querySelectorAll('button[aria-label="Actions"]')).toHaveLength(0);
   });
 
+  it("respects editable children, cancelled clicks and IME composition on rows and cards", () => {
+    const onRowClick = vi.fn();
+    const child = (
+      <div>
+        <span contentEditable suppressContentEditableWarning>
+          Editable
+        </span>
+        <span>Handled</span>
+      </div>
+    );
+    render(
+      <TanStackCrudTable
+        data={[mockData[0]]}
+        columns={[{ key: "name", label: "Name", render: () => child }]}
+        renderMobileCard={() => child}
+        onRowClick={onRowClick}
+      />,
+    );
+    const row = within(screen.getByRole("table")).getByText("Editable").closest("tr")!;
+    const card = screen.getByTestId("mobile-row-card-" + mockData[0].id);
+    for (const surface of [row, card]) {
+      onRowClick.mockClear();
+      fireEvent.click(within(surface).getByText("Editable"));
+      fireEvent.keyDown(within(surface).getByText("Editable"), { key: " " });
+      const cancelled = new MouseEvent("click", { bubbles: true, cancelable: true });
+      cancelled.preventDefault();
+      fireEvent(within(surface).getByText("Handled"), cancelled);
+      fireEvent.keyDown(surface, { key: "Enter", isComposing: true });
+      expect(onRowClick).not.toHaveBeenCalled();
+      fireEvent.keyDown(surface, { key: "Enter" });
+      expect(onRowClick).toHaveBeenCalledExactlyOnceWith(mockData[0]);
+    }
+  });
   it("revokes permission-gated row actions for desktop and custom mobile cards without remounting", () => {
     const before = useAppStore.getState().permissions;
     const permission = "crm.opportunities.delete" as const;

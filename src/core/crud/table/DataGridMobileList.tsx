@@ -4,11 +4,11 @@ import React from "react";
 import type { Row } from "@tanstack/react-table";
 import { Checkbox } from "@core/ui/checkbox";
 import { Skeleton } from "@core/ui/skeleton";
-import { sanitizeHttpUrl } from "@core/common/sanitize";
+import { getRowInteraction } from "./dataGridRowInteraction";
 import { cn } from "@core/common/utils";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { Calendar } from "lucide-react";
-import { formatCellValue, isInteractiveEventTarget } from "./dataGridUtils";
+import { formatCellValue } from "./dataGridUtils";
 import styles from "./datagrid.module.css";
 import type { CrudAction } from "../crud-columns-actions";
 import type { DataGridColumn } from "./types";
@@ -139,46 +139,12 @@ export function DataGridMobileList<TItem extends Record<string, any>>({
         const visibleRowActions = actions?.filter((a) => !a.show || a.show(rowItem)) ?? [];
         const hasMobileActions = hasCustomActionRenderer || visibleRowActions.length > 0;
 
-        const rawHref = getRowHref ? getRowHref(rowItem) : null;
-        const safeHref = rawHref ? sanitizeHttpUrl(rawHref, { allowRelative: true }) : null;
-        const isClickable = Boolean(onRowClick) || Boolean(safeHref);
-
-        const activateCard = (openInNewTab: boolean) => {
-          if (openInNewTab && safeHref) {
-            onNavigateRow?.(safeHref, true);
-            return;
-          }
-          if (onRowClick) {
-            onRowClick(rowItem);
-            return;
-          }
-          if (safeHref) {
-            onNavigateRow?.(safeHref, false);
-          }
-        };
-
-        const cardInteractionProps = isClickable
-          ? {
-              tabIndex: 0,
-              onClick: (e: React.MouseEvent<HTMLDivElement>) => {
-                if (isInteractiveEventTarget(e.target, e.currentTarget)) return;
-                activateCard(e.ctrlKey || e.metaKey);
-              },
-              onAuxClick: (e: React.MouseEvent<HTMLDivElement>) => {
-                if (e.button !== 1 || !safeHref) return;
-                if (isInteractiveEventTarget(e.target, e.currentTarget)) return;
-                e.preventDefault();
-                activateCard(true);
-              },
-              onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => {
-                if (e.key !== "Enter" && e.key !== " ") return;
-                if (isInteractiveEventTarget(e.target, e.currentTarget)) return;
-                e.preventDefault();
-                activateCard(e.ctrlKey || e.metaKey);
-              },
-            }
-          : {};
-
+        const { isClickable, safeHref, handlers } = getRowInteraction(rowItem, {
+          getRowHref,
+          onRowClick,
+          onNavigateRow,
+        });
+        const cardInteractionProps = isClickable ? { tabIndex: 0, ...handlers } : {};
         if (renderMobileCard) {
           return (
             <div

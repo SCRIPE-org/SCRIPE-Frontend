@@ -26,7 +26,7 @@ import { useDataGridSearch } from "./useDataGridSearch";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { useSettings } from "@core/providers/settings-provider";
-import { sanitizeHttpUrl } from "@core/common/sanitize";
+import { DataGridRow } from "./DataGridRow";
 import { cn, getTableHoverEffectClasses } from "@core/common/utils";
 import {
   Inbox,
@@ -58,7 +58,6 @@ import {
   CUSTOM_ACTIONS_WIDTH_PX,
   EXPAND_COLUMN_WIDTH_PX,
   formatCellValue,
-  isInteractiveEventTarget,
   resolveEffectiveColumnVisibility,
   resolvePinnedOffsets,
   WORKBENCH_BREAKPOINT_MEDIUM,
@@ -1028,228 +1027,41 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     );
   }, [activeGroupBy, loading, rows, t]);
 
-  const renderDataRow = (row: Row<TItem>, displayIndex: number) => {
-    const rowItem = row.original;
-    const rowId = String(rowItem.id ?? row.id);
-    const isCheckboxSelected = hasSelection && isRowChecked(rowId);
-    const isRowSelected =
-      isCheckboxSelected || (selectedRowId != null && rowId === String(selectedRowId));
-    const canExpand = hasExpandableRows && (!isRowExpandable || isRowExpandable(rowItem));
-    const isExpanded = canExpand && effectiveExpandedIds.includes(rowId);
-
-    const rawHref = getRowHref ? getRowHref(rowItem) : null;
-    const safeHref = rawHref ? sanitizeHttpUrl(rawHref, { allowRelative: true }) : null;
-    const isRowClickable = Boolean(onRowClick) || Boolean(safeHref);
-
-    const firstRailClass = isRowSelected
-      ? "relative before:pointer-events-none before:absolute before:inset-y-0 before:start-0 before:w-0.5 before:bg-nx-accent before:content-['']"
-      : undefined;
-
-    let renderedFirstCell = false;
-    const claimFirstCellRail = () => {
-      if (renderedFirstCell) return undefined;
-      renderedFirstCell = true;
-      return firstRailClass;
-    };
-
-    const visibleCells = row.getVisibleCells();
-    let colIndexCursor = 1;
-
-    const activateRow = (openInNewTab: boolean) => {
-      if (openInNewTab && safeHref) {
-        navigateRowHref(safeHref, true);
-        return;
-      }
-      if (onRowClick) {
-        onRowClick(rowItem);
-        return;
-      }
-      if (safeHref) {
-        navigateRowHref(safeHref, false);
-      }
-    };
-
-    return (
-      <React.Fragment key={row.id}>
-        <TableRow
-          selected={isRowSelected}
-          clickable={isRowClickable}
-          aria-rowindex={pageRowOffset + displayIndex + 2}
-          data-row-href={safeHref ?? undefined}
-          onClick={
-            isRowClickable
-              ? (e) => {
-                  if (isInteractiveEventTarget(e.target, e.currentTarget)) return;
-                  activateRow(e.ctrlKey || e.metaKey);
-                }
-              : undefined
-          }
-          onAuxClick={
-            safeHref
-              ? (e) => {
-                  if (e.button !== 1) return;
-                  if (isInteractiveEventTarget(e.target, e.currentTarget)) return;
-                  e.preventDefault();
-                  activateRow(true);
-                }
-              : undefined
-          }
-          onKeyDown={
-            isRowClickable
-              ? (e) => {
-                  if (
-                    (e.key === "Enter" || e.key === " ") &&
-                    !isInteractiveEventTarget(e.target, e.currentTarget)
-                  ) {
-                    e.preventDefault();
-                    activateRow(e.ctrlKey || e.metaKey);
-                  }
-                }
-              : undefined
-          }
-          className={getRowClasses(isRowSelected, isRowClickable)}
-        >
-          {hasSelection && (
-            <TableCell
-              aria-colindex={colIndexCursor++}
-              style={
-                pinLayout.selectionStartOffset !== undefined
-                  ? { insetInlineStart: `${pinLayout.selectionStartOffset}px` }
-                  : undefined
-              }
-              className={cn(
-                "w-12 text-center",
-                cellCheckDensityClass,
-                claimFirstCellRail(),
-                pinLayout.selectionStartOffset !== undefined &&
-                  "sticky start-0 z-raised border-e border-nx-line bg-nx-surface",
-              )}
-            >
-              <span className={styles.touchCheckboxWrap}>
-                <Checkbox
-                  checked={isCheckboxSelected}
-                  onCheckedChange={(checked) => handleToggleOne(rowId, Boolean(checked))}
-                  aria-label={t("table.selectRow", {
-                    id: getItemDisplayName?.(rowItem) || rowId,
-                    defaultValue: `Select row ${getItemDisplayName?.(rowItem) || rowId}`,
-                  })}
-                />
-              </span>
-            </TableCell>
-          )}
-
-          {hasExpandableRows && (
-            <TableCell
-              aria-colindex={colIndexCursor++}
-              style={
-                pinLayout.expandStartOffset !== undefined
-                  ? { insetInlineStart: `${pinLayout.expandStartOffset}px` }
-                  : undefined
-              }
-              className={cn(
-                "w-10 text-center",
-                cellDensityClass,
-                claimFirstCellRail(),
-                pinLayout.expandStartOffset !== undefined &&
-                  "sticky z-raised border-e border-nx-line bg-nx-surface",
-              )}
-            >
-              {canExpand && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  aria-expanded={isExpanded}
-                  aria-label={t(isExpanded ? "common.collapse" : "common.expand", {
-                    defaultValue: isExpanded ? "Collapse" : "Expand",
-                  })}
-                  onClick={() => toggleExpandedRow(rowId)}
-                  className={cn("h-7 w-7 p-0 text-nx-ink-3 hover:text-nx-ink", styles.touchTarget)}
-                >
-                  {isExpanded ? (
-                    <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                  ) : direction === "rtl" ? (
-                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  )}
-                </Button>
-              )}
-            </TableCell>
-          )}
-
-          {visibleCells.map((cell) => {
-            const cellColIdx = colIndexCursor++;
-            const {
-              column: colCfg,
-              numeric: isNumeric,
-              alignClass,
-              constrained: isConstrainedPrimary,
-              style: cellStyle,
-              cellPin,
-            } = layoutFor(cell.column.id);
-            const rawValue = cell.getValue();
-            return (
-              <TableCell
-                key={cell.id}
-                aria-colindex={cellColIdx}
-                variant={isNumeric ? "numeric" : "default"}
-                style={cellStyle}
-                className={cn(
-                  "text-sm text-nx-ink",
-                  cellDensityClass,
-                  alignClass,
-                  isConstrainedPrimary &&
-                    "min-w-0 max-w-[240px] overflow-hidden [&>*]:min-w-0! [&>*]:max-w-full!",
-                  (isNumeric || typeof rawValue === "number") && "tabular-nums",
-                  claimFirstCellRail(),
-                  colCfg?.className,
-                  cellPin,
-                )}
-              >
-                {flexRender(cell.column.columnDef.cell, cell.getContext())}
-              </TableCell>
-            );
-          })}
-
-          {hasVisibleActions && (
-            <TableCell
-              aria-colindex={colIndexCursor++}
-              style={
-                stickyActions
-                  ? { insetInlineEnd: `${pinLayout.actionsEndOffset ?? 0}px` }
-                  : undefined
-              }
-              className={cn(
-                "text-end",
-                cellDensityClass,
-                stickyActions &&
-                  getStickyActionsClasses({
-                    hasRightPinned: pinLayout.hasRightPinned,
-                    hasHorizontalOverflow,
-                  }),
-              )}
-            >
-              <div data-stop-row-click="true" className="inline-flex justify-end">
-                {renderRowActionControl(rowItem)}
-              </div>
-            </TableCell>
-          )}
-        </TableRow>
-
-        {isExpanded && renderExpandedRow && (
-          <TableRow
-            data-testid={`expanded-row-${rowId}`}
-            className="border-b border-nx-line bg-nx-ground hover:bg-nx-ground"
-          >
-            <TableCell colSpan={totalColSpan} className="px-4 py-3 text-sm text-nx-ink">
-              {renderExpandedRow(rowItem)}
-            </TableCell>
-          </TableRow>
-        )}
-      </React.Fragment>
-    );
+  const selection = { hasSelection, isRowChecked, handleToggleOne };
+  const expansion = { hasExpandableRows, effectiveExpandedIds, toggleExpandedRow };
+  const rowLayout = {
+    layoutFor,
+    pinLayout,
+    cellDensityClass,
+    cellCheckDensityClass,
+    totalColSpan,
+    getRowClasses,
+    stickyClasses: getStickyActionsClasses({
+      hasRightPinned: pinLayout.hasRightPinned,
+      hasHorizontalOverflow,
+    }),
   };
+  const renderDataRow = (row: Row<TItem>, displayIndex: number) => (
+    <DataGridRow
+      key={row.id}
+      row={row}
+      rowIndex={pageRowOffset + displayIndex + 2}
+      t={t}
+      direction={direction}
+      layout={rowLayout}
+      selection={selection}
+      expansion={expansion}
+      selectedRowId={selectedRowId}
+      getItemDisplayName={getItemDisplayName}
+      stickyActions={stickyActions}
+      renderExpandedRow={renderExpandedRow}
+      isRowExpandable={isRowExpandable}
+      getRowHref={getRowHref}
+      onRowClick={onRowClick}
+      navigateRowHref={navigateRowHref}
+      actions={hasVisibleActions ? renderRowActionControl : undefined}
+    />
+  );
 
   const liveAnnouncement = loading
     ? t("common.loading", { defaultValue: "Loading..." })
