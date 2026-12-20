@@ -6,9 +6,28 @@ import { cn } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
 import { floatingSurfaceClasses } from "@core/ui/popover";
 
-const TooltipProvider = TooltipPrimitive.Provider;
+const HasTooltipProviderContext = React.createContext(false);
 
-const Tooltip = TooltipPrimitive.Root;
+const TooltipProvider = ({
+  children,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Provider>) => (
+  <HasTooltipProviderContext.Provider value={true}>
+    <TooltipPrimitive.Provider {...props}>{children}</TooltipPrimitive.Provider>
+  </HasTooltipProviderContext.Provider>
+);
+
+const Tooltip = (props: React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Root>) => {
+  const hasProvider = React.useContext(HasTooltipProviderContext);
+  if (hasProvider) {
+    return <TooltipPrimitive.Root {...props} />;
+  }
+  return (
+    <TooltipPrimitive.Provider delayDuration={props.delayDuration}>
+      <TooltipPrimitive.Root {...props} />
+    </TooltipPrimitive.Provider>
+  );
+};
 
 const TooltipTrigger = TooltipPrimitive.Trigger;
 

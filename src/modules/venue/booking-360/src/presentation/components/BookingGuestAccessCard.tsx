@@ -355,6 +355,7 @@ export function BookingGuestAccessCard({
         dir={direction}
         variant="destructive"
         isLoading={revoking}
+        preventAutoClose
         title={t("booking360.guestAccess.revokeTitle", { defaultValue: "Revoke Guest Access" })}
         description={t("booking360.guestAccess.revokeConfirm", {
           defaultValue:

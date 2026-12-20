@@ -171,4 +171,43 @@ describe("Slice 4 Skeleton, SectionState, DetailRow, PageHeader, and DetailSheet
     expect(screen.getAllByRole("heading", { name: "Cairo Branch" })).toHaveLength(1);
     expect(screen.getByText("Drawer body content")).toBeInTheDocument();
   });
+
+  it("keeps accessible DialogTitle when customHeaderAccessibility is set during loading or error", () => {
+    const { rerender } = render(
+      <I18nProvider initialLanguage="en">
+        <DetailSheet
+          open
+          onOpenChange={vi.fn()}
+          title="Custom Header Sheet"
+          description="Sheet description"
+          customHeaderAccessibility
+          loading
+        >
+          <DetailSheetHeader>Visible custom header</DetailSheetHeader>
+          <DetailSheetBody>Loaded body</DetailSheetBody>
+        </DetailSheet>
+      </I18nProvider>,
+    );
+
+    expect(screen.getByRole("dialog", { name: "Custom Header Sheet" })).toBeInTheDocument();
+
+    rerender(
+      <I18nProvider initialLanguage="en">
+        <DetailSheet
+          open
+          onOpenChange={vi.fn()}
+          title="Custom Header Sheet"
+          description="Sheet description"
+          customHeaderAccessibility
+          error="Load failed"
+        >
+          <DetailSheetHeader>Visible custom header</DetailSheetHeader>
+          <DetailSheetBody>Loaded body</DetailSheetBody>
+        </DetailSheet>
+      </I18nProvider>,
+    );
+
+    expect(screen.getByRole("dialog", { name: "Custom Header Sheet" })).toBeInTheDocument();
+    expect(screen.getByText("Load failed")).toBeInTheDocument();
+  });
 });

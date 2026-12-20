@@ -94,4 +94,9 @@ describe("Shared primitive accessibility and loading contracts", () => {
 
     expect(screen.getByRole("button", { name: "Net settled revenue" })).toBeInTheDocument();
   });
+
+  it("auto-provides TooltipProvider when Tooltip renders standalone outside an ancestor provider", () => {
+    render(<StatCard label="Orders" value="42" tooltip="Completed orders" />);
+    expect(screen.getByRole("button", { name: "Completed orders" })).toBeInTheDocument();
+  });
 });

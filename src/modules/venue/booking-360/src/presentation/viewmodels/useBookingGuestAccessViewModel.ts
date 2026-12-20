@@ -157,7 +157,6 @@ export function useBookingGuestAccessViewModel({
   };
 
   const handleRevokeLink = async () => {
-    setRevokeConfirmOpen(false);
     try {
       setRevoking(true);
       setFeedbackError(null);
@@ -169,6 +168,7 @@ export function useBookingGuestAccessViewModel({
       setFeedbackError(err?.message || "Failed to revoke guest link.");
     } finally {
       setRevoking(false);
+      setRevokeConfirmOpen(false);
     }
   };
 

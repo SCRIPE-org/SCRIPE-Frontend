@@ -57,6 +57,8 @@ describe("Slice 5 SearchInput, FilterBar, CreatableCombobox, and GenericSelect c
 
     const input = screen.getByRole("searchbox");
     expect(input.className).toContain("ps-9");
+    expect(input.className).toContain("max-[1180px]:pe-12");
+    expect(input.className).toContain("[@media(pointer:coarse)]:pe-12");
     const clearBtn = screen.getByRole("button", { name: /clear/i });
     expect(clearBtn.className).toContain("max-[1180px]:min-h-11");
     fireEvent.click(clearBtn);

@@ -94,7 +94,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
           onChange={handleChange}
           className={cn(
             "ps-9",
-            (hasValue || loading) && "pe-10",
+            (hasValue || loading) && "pe-10 max-[1180px]:pe-12 [@media(pointer:coarse)]:pe-12",
             "[&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
             className,
           )}

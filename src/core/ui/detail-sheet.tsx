@@ -135,6 +135,8 @@ export function DetailSheet({
         ? error.message
         : t("common.error", { defaultValue: "An error occurred" });
 
+  const needsFallbackA11yHeader = !customHeaderAccessibility || loading || Boolean(error);
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -152,12 +154,12 @@ export function DetailSheet({
         className={cn("flex w-full flex-col gap-0 overflow-hidden p-0", WIDTHS[width], className)}
         // Radix warns when a dialog has no description; when the caller
         // genuinely has none, opting out explicitly is the supported path.
-        {...(!customHeaderAccessibility && description == null
+        {...(needsFallbackA11yHeader && description == null
           ? { "aria-describedby": undefined }
           : {})}
       >
-        {!customHeaderAccessibility && <SheetTitle className="sr-only">{title}</SheetTitle>}
-        {!customHeaderAccessibility && description != null && (
+        {needsFallbackA11yHeader && <SheetTitle className="sr-only">{title}</SheetTitle>}
+        {needsFallbackA11yHeader && description != null && (
           <SheetDescription className="sr-only">{description}</SheetDescription>
         )}
         {loading ? (
