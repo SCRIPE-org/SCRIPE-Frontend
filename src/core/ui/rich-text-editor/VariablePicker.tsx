@@ -283,7 +283,10 @@ function VariableItem({
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
             <span className="truncate font-medium text-nx-ink">{name}</span>
-            <Badge variant="outline" className="shrink-0 px-1.5 py-0 font-mono text-[10px]">
+            <Badge
+              variant="outline"
+              className="shrink-0 px-1.5 py-0 font-mono text-[max(11px,0.6875rem)]"
+            >
               {`{{${variable.key}}}`}
             </Badge>
           </div>
@@ -297,7 +300,7 @@ function VariableItem({
           {!showFallback ? (
             <button
               type="button"
-              className="flex items-center gap-0.5 rounded-nx-sm text-[10px] text-nx-ink-3 transition-colors duration-nx-micro ease-nx-enter hover:text-nx-accent focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none"
+              className="flex items-center gap-0.5 rounded-nx-sm text-[max(11px,0.6875rem)] text-nx-ink-3 transition-colors duration-nx-micro ease-nx-enter hover:text-nx-accent focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none"
               onClick={(e) => {
                 e.stopPropagation();
                 setShowFallback(true);
@@ -325,7 +328,7 @@ function VariableItem({
               <Button
                 type="button"
                 size="sm"
-                className="h-6 px-2 text-[10px]"
+                className="h-6 min-h-0 px-2 text-[max(11px,0.6875rem)]"
                 onClick={handleInsert}
               >
                 {t("editorBlocks.variables.insertFallback")}
@@ -433,7 +436,7 @@ export function VariablePicker({ variables, onInsert }: VariablePickerProps) {
                     </span>
                     <Badge
                       variant="secondary"
-                      className="ms-auto h-4 px-1 py-0 text-[10px] tabular-nums"
+                      className="ms-auto h-4 px-1 py-0 text-[max(11px,0.6875rem)] tabular-nums"
                     >
                       {items.length}
                     </Badge>

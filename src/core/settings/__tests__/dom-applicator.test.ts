@@ -1,4 +1,5 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { applySettingsToDOM } from "../dom-applicator";
 import { defaultSettings } from "../defaults";
 import type { Settings } from "../types";
@@ -76,6 +77,68 @@ describe("applySettingsToDOM", () => {
     } finally {
       root.removeAttribute("data-shell");
       root.removeAttribute("data-high-contrast");
+      root.removeAttribute("data-reduced-motion");
+    }
+  });
+
+  it("preserves data-reduced-motion='true' during hydration when PREF_REDUCED_MOTION mirror is 'true'", async () => {
+    const root = document.documentElement;
+    root.removeAttribute("data-reduced-motion");
+    const getItemSpy = vi
+      .spyOn(window.localStorage, "getItem")
+      .mockImplementation((key) => (key === STORAGE_KEYS.PREF_REDUCED_MOTION ? "true" : null));
+
+    try {
+      applySettingsToDOM({
+        ...defaultSettings,
+        reducedMotion: false,
+      });
+      await flushRaf();
+
+      expect(getItemSpy).toHaveBeenCalledWith(STORAGE_KEYS.PREF_REDUCED_MOTION);
+      expect(root.getAttribute("data-reduced-motion")).toBe("true");
+    } finally {
+      getItemSpy.mockRestore();
+      root.removeAttribute("data-reduced-motion");
+    }
+  });
+
+  it("writes data-reduced-motion='false' when both settings.reducedMotion and PREF_REDUCED_MOTION mirror are inactive", async () => {
+    const root = document.documentElement;
+    root.setAttribute("data-reduced-motion", "true");
+    const getItemSpy = vi.spyOn(window.localStorage, "getItem").mockReturnValue(null);
+
+    try {
+      applySettingsToDOM({
+        ...defaultSettings,
+        reducedMotion: false,
+      });
+      await flushRaf();
+
+      expect(root.getAttribute("data-reduced-motion")).toBe("false");
+    } finally {
+      getItemSpy.mockRestore();
+      root.removeAttribute("data-reduced-motion");
+    }
+  });
+
+  it("falls back to settings.reducedMotion when localStorage access throws", async () => {
+    const root = document.documentElement;
+    const getItemSpy = vi.spyOn(window.localStorage, "getItem").mockImplementation(() => {
+      throw new DOMException("Access denied", "SecurityError");
+    });
+
+    try {
+      applySettingsToDOM({
+        ...defaultSettings,
+        reducedMotion: false,
+      });
+      await flushRaf();
+
+      expect(getItemSpy).toHaveBeenCalledWith(STORAGE_KEYS.PREF_REDUCED_MOTION);
+      expect(root.getAttribute("data-reduced-motion")).toBe("false");
+    } finally {
+      getItemSpy.mockRestore();
       root.removeAttribute("data-reduced-motion");
     }
   });

@@ -13,6 +13,7 @@
  * data-sticky-header, data-font-size) along with the culled fields' writes.
  */
 
+import { STORAGE_KEYS } from "@core/config/storage-keys";
 import type { Settings } from "./types";
 
 // ── Setting key → data-attribute mapping ──────────────────
@@ -109,6 +110,15 @@ const LEGACY_COSMETIC_ATTRS = [
   "data-bg-mode",
 ] as const;
 
+function safeReadReducedMotionMirror(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(STORAGE_KEYS.PREF_REDUCED_MOTION) === "true";
+  } catch {
+    return false;
+  }
+}
+
 export function applySettingsToDOM(settings: Settings): void {
   if (typeof document === "undefined") return;
 
@@ -123,7 +133,10 @@ export function applySettingsToDOM(settings: Settings): void {
       if (isAdaptiveShell && LEGACY_COSMETIC_KEYS.has(key as keyof Settings)) {
         continue;
       }
-      const value = settings[key as keyof Settings];
+      const value =
+        key === "reducedMotion"
+          ? Boolean(settings.reducedMotion) || safeReadReducedMotionMirror()
+          : settings[key as keyof Settings];
       root.setAttribute(attr, typeof value === "boolean" ? value.toString() : String(value));
     }
 

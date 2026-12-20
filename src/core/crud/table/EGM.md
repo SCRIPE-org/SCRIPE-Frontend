@@ -25,7 +25,7 @@ Canonical `@tanstack/react-table` + `@tanstack/react-virtual` Responsive Data Wo
 
 - **Single Canonical Table Engine**: All tabular CRUD surfaces consume `TanStackCrudTable` directly or through `GenericCrudView`.
 - **Zero Spinners (`FE-045`) & Single ARIA Owner (`F-A11Y-006`)**: Shape-matched `@core/ui/skeleton` rows for initial load and 2px `refreshHairline` for background refetches.
-- **Primitive Compliance & Token Hygiene (`FE-037`)**: Zero native `<button>`, `<input>`, or `<select>` elements; zero `nx-*/<alpha>` modifiers or raw prototype hex literals.
+- **Primitive Compliance, 3-Step Density & Token Hygiene (`FE-037`)**: Zero native `<button>`, `<input>`, or `<select>` elements; zero raw prototype hex literals; Tailwind v4.3.5 `nx-*/<alpha>` is supported. Table density CSS (`src/shell/globals.css`) sets all 3 steps in `rem` (`2.25rem` / `2.75rem` / `3.25rem`, equaling `36px / 44px / 52px` at the `16px` root and scaling with `--font-size-base`) via `tr`/`td` `height` (default `"comfortable"` matching Backend `AdminPreference`). Note: `rowVirtualizer.estimateSize` currently returns fixed `36 / 44 / 52px`; matching dynamic root-font sizes is tracked as a follow-up.
 
 ## Verification
 

@@ -441,7 +441,7 @@ export function NotificationBell({ iconClassName = "h-5 w-5", className }: Notif
               // the `shadow-nx-sm` it carried was depth it does not have. The
               // solid accent fill against ink-2 glyph is separation enough, and
               // the digits are tabular so 9 → 10 does not shuffle the chip.
-              className="pointer-events-none absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-nx-accent-fill px-1 text-[9px] font-bold tabular-nums leading-none text-nx-on-fill"
+              className="pointer-events-none absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-nx-accent-fill px-1 text-[max(11px,0.6875rem)] font-bold tabular-nums leading-none text-nx-on-fill"
             >
               {vm.unreadCount > 99 ? "99+" : vm.unreadCount}
             </span>

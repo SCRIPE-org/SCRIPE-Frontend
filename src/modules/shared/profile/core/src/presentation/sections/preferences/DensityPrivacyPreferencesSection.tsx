@@ -43,8 +43,8 @@ export function DensityPrivacyPreferencesSection({
             {t("profile.preferences.densityDesc")}
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0">
-          {(["comfortable", "compact"] as UiDensity[]).map((mode) => (
+        <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 min-w-0">
+          {(["comfortable", "default", "compact"] as UiDensity[]).map((mode) => (
             <Button
               key={mode}
               type="button"
@@ -52,12 +52,14 @@ export function DensityPrivacyPreferencesSection({
               size="sm"
               onClick={() => onDensityChange(mode)}
               data-testid={`density-${mode}`}
-              className="h-9 min-w-0 px-2.5 text-xs font-semibold"
+              className="min-h-9 min-w-0 px-2.5 py-1.5 text-xs font-semibold"
             >
               <span className="truncate">
                 {mode === "comfortable"
                   ? t("profile.preferences.comfortableMode")
-                  : t("profile.preferences.compactMode")}
+                  : mode === "default"
+                    ? t("profile.preferences.defaultMode")
+                    : t("profile.preferences.compactMode")}
               </span>
             </Button>
           ))}
@@ -88,7 +90,7 @@ export function DensityPrivacyPreferencesSection({
         <CardContent className="pt-0 min-w-0">
           <Badge
             variant="outline"
-            className="font-mono text-[10px] border-nx-line bg-nx-raised text-nx-ink-2 gap-1.5 max-w-full whitespace-normal text-start"
+            className="font-mono text-[max(11px,0.6875rem)] border-nx-line bg-nx-raised text-nx-ink-2 gap-1.5 max-w-full whitespace-normal text-start"
           >
             <Keyboard className="h-3 w-3 text-nx-accent shrink-0" />
             <span>Alt + P &bull; &#8984;K {t("profile.preferences.commandPaletteReady")}</span>

@@ -11,7 +11,11 @@
 
 import { CONTEXT_PREFERENCE_STORAGE_KEYS, STORAGE_KEYS } from "@core/config/storage-keys";
 
-const ALLOWED_STATIC_SW_CACHE = "scripe-v3-static-only-static";
+const ALLOWED_STATIC_SW_CACHE_PATTERN = /^scripe-v\d+-static-only-static$/;
+
+function isAllowedStaticSwCache(cacheKey: string): boolean {
+  return ALLOWED_STATIC_SW_CACHE_PATTERN.test(cacheKey);
+}
 
 /** Exact `sessionStorage` keys carrying auth, SSO, or tab-scoped draft state to wipe on logout. */
 const SESSION_EXACT_KEYS_TO_PURGE: readonly string[] = [
@@ -129,6 +133,11 @@ export function sweepScopedPreferenceStorage(): void {
   } catch {
     // Ignore storage access errors in locked-down/sandboxed contexts
   }
+
+  if (typeof document !== "undefined" && document.documentElement) {
+    document.documentElement.removeAttribute("data-reduced-motion");
+    document.documentElement.setAttribute("data-density", "comfortable");
+  }
 }
 
 /**
@@ -174,7 +183,7 @@ export function purgeDynamicBrowserCaches(): void {
         .then((keys) =>
           Promise.all(
             keys
-              .filter((key) => key !== ALLOWED_STATIC_SW_CACHE)
+              .filter((key) => !isAllowedStaticSwCache(key))
               .map((key) => window.caches.delete(key)),
           ),
         )

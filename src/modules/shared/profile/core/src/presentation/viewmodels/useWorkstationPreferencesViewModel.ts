@@ -47,6 +47,7 @@ import {
   type AccentHue,
   type NumeralSystem,
   type ToastPosition,
+  normalizeUiDensity,
   type UiDensity,
 } from "../utils/preferences-ergonomics.utils";
 
@@ -56,6 +57,7 @@ export {
   type AccentHue,
   type NumeralSystem,
   type ToastPosition,
+  normalizeUiDensity,
   type UiDensity,
 };
 
@@ -83,10 +85,10 @@ export function useWorkstationPreferencesViewModel() {
   const [accent, setAccentState] = useState<AccentHue>(readInitialAccent);
   const [density, setDensityState] = useState<UiDensity>(() => {
     if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("scr_pref_density") as UiDensity | null;
-      if (stored === "compact" || stored === "comfortable") return stored;
+      const normalized = normalizeUiDensity(localStorage.getItem("scr_pref_density"));
+      if (normalized) return normalized;
     }
-    return useAppStore.getState().density === "compact" ? "compact" : "comfortable";
+    return normalizeUiDensity(useAppStore.getState().density) ?? "comfortable";
   });
   const [timezone, setTimezoneState] = useState<string>(detectDefaultTimezone);
   const [toastPosition, setToastPositionState] = useState<ToastPosition>(readInitialToastPosition);

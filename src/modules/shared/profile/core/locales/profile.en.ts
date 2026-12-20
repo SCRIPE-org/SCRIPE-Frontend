@@ -1343,6 +1343,7 @@ export const en = {
       privacyBlurOff: "Privacy Blur OFF",
       stageSampleHeader: "Enterprise Operations & Contract Telemetry Sample",
       compactMode: "Compact Density",
+      defaultMode: "Default Density",
       comfortableMode: "Comfortable Density",
       livePreviewBadge: "LIVE STAGE",
       stageMetric1Label: "System SLA Uptime Index",

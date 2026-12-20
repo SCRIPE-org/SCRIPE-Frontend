@@ -28,6 +28,9 @@ export function renderDocument(template: string, request: Request, nonce: string
     preference: parseShellKind(cookies[SHELL_MODE_COOKIE_NAME]),
   });
   const country = request.headers.get("cf-ipcountry")?.toUpperCase() ?? "";
+  const preloadHref =
+    language === "ar" ? "/fonts/cairo/Cairo-Regular.ttf" : "/fonts/inter/Inter_18pt-Regular.ttf";
+  const fontPreloadTag = `<link rel="preload" as="font" type="font/ttf" href="${preloadHref}" crossorigin />`;
   return template
     .replaceAll("__SCRIPE_HUB__", hub)
     .replaceAll("__SCRIPE_HUB_KILL_SWITCH__", String(hubKill))
@@ -35,6 +38,7 @@ export function renderDocument(template: string, request: Request, nonce: string
     .replaceAll("__SCRIPE_LANG__", language)
     .replaceAll("__SCRIPE_DIR__", language === "ar" ? "rtl" : "ltr")
     .replaceAll("__SCRIPE_FONT__", language === "ar" ? "font-arabic" : "font-english")
+    .replaceAll("__SCRIPE_FONT_PRELOAD__", fontPreloadTag)
     .replaceAll("__SCRIPE_SHELL__", shell)
     .replaceAll("__SCRIPE_KILL_SWITCH__", String(killSwitchActive))
     .replaceAll("__SCRIPE_COUNTRY__", /^[A-Z]{2}$/.test(country) ? country : "");

@@ -102,4 +102,23 @@ describe("PRE_PAINT_INIT_SCRIPT (SCRIPE-816 B1/B5)", () => {
     expect(attrs.get("data-reduced-motion")).toBe("true");
     expect(styles.get("--font-size-base")).toBe("20px");
   });
+
+  it("stamps data-density defaulting to comfortable, normalizes spacious, and honors scr_pref_reduced_motion", () => {
+    expect(runPrePaint({}).attrs.get("data-density")).toBe("comfortable");
+    expect(runPrePaint({ [STORAGE_KEYS.PREF_DENSITY]: "default" }).attrs.get("data-density")).toBe(
+      "default",
+    );
+    expect(runPrePaint({ [STORAGE_KEYS.PREF_DENSITY]: "compact" }).attrs.get("data-density")).toBe(
+      "compact",
+    );
+    expect(runPrePaint({ [STORAGE_KEYS.PREF_DENSITY]: "spacious" }).attrs.get("data-density")).toBe(
+      "comfortable",
+    );
+    expect(
+      runPrePaint({ [STORAGE_KEYS.PREF_REDUCED_MOTION]: "true" }).attrs.get("data-reduced-motion"),
+    ).toBe("true");
+    expect(
+      runPrePaint({ [STORAGE_KEYS.PREF_REDUCED_MOTION]: "false" }).attrs.has("data-reduced-motion"),
+    ).toBe(false);
+  });
 });

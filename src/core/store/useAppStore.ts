@@ -21,8 +21,8 @@ interface AppState {
   setSidebarOpen: (open: boolean) => void;
 
   // UI Density (ERP Feature)
-  density: "compact" | "comfortable" | "spacious";
-  setDensity: (density: "compact" | "comfortable" | "spacious") => void;
+  density: "compact" | "default" | "comfortable" | "spacious";
+  setDensity: (density: "compact" | "default" | "comfortable" | "spacious") => void;
 
   // Auth State
   user: CoreAuthUser | null;

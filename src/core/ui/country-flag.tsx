@@ -38,7 +38,7 @@ export const CountryFlag = React.forwardRef<HTMLSpanElement, CountryFlagProps>(
         <span
           ref={ref}
           className={cn(
-            "rounded-nx-xs inline-flex shrink-0 items-center justify-center overflow-hidden border border-nx-line bg-nx-raised font-mono text-[9px] font-bold tracking-wider text-nx-ink-2",
+            "rounded-nx-xs inline-flex shrink-0 items-center justify-center overflow-hidden border border-nx-line bg-nx-raised font-mono text-[max(11px,0.6875rem)] font-bold tracking-wider text-nx-ink-2",
             sizeClasses[size],
             className,
           )}
