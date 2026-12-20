@@ -6,6 +6,7 @@ import { useState, useRef, useEffect } from "react";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useTheme } from "@core/providers/theme-provider";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useAppStore } from "@core/store/useAppStore";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import {
@@ -25,8 +26,10 @@ import type { SystemSettingsJson as SystemSettingsResponse } from "@core/domain/
  */
 export const customizationKeys = {
   all: ["customization"] as const,
-  auditLog: (page: number) => [...customizationKeys.all, "audit-log", page] as const,
-  systemSettings: () => [...customizationKeys.all, "system-settings"] as const,
+  auditLog: (page: number, tenantId?: string | null) =>
+    [...customizationKeys.all, "audit-log", tenantId ?? null, page] as const,
+  systemSettings: (tenantId?: string | null) =>
+    [...customizationKeys.all, "system-settings", tenantId ?? null] as const,
 };
 
 // Structured preferences (user-friendly form)
@@ -74,6 +77,7 @@ export function useCustomizationViewModel() {
   const { t, setLanguage } = useI18n();
   const { success: toastSuccess, error: toastError } = useEnhancedToast();
   const queryClient = useQueryClient();
+  const tenantId = useCurrentTenantId();
   const { setTheme } = useTheme();
   const setSidebarOpen = useAppStore((s) => s.setSidebarOpen);
   const customizationService = customizationContainer.customizationService;
@@ -85,14 +89,14 @@ export function useCustomizationViewModel() {
 
   // ─── Audit Log Query ──────────────────────────────
   const auditLogQuery = useQuery<AuditLogPagedResult>({
-    queryKey: customizationKeys.auditLog(auditPage),
+    queryKey: customizationKeys.auditLog(auditPage, tenantId),
     queryFn: () => customizationService.getAuditLog(auditPage, 10),
     staleTime: 30 * 1000,
   });
 
   // ─── System Settings Query ──────────────────────────
   const systemSettingsQuery = useQuery<SystemSettingsResponse>({
-    queryKey: customizationKeys.systemSettings(),
+    queryKey: customizationKeys.systemSettings(tenantId),
     queryFn: () => customizationService.getSystemSettings(),
     staleTime: 5 * 60 * 1000,
     retry: false,
