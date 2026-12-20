@@ -149,7 +149,7 @@ export function CalculateEntitlementModal({
               min="0"
               value={companyOverride}
               onChange={(e) => setCompanyOverride(e.target.value)}
-              placeholder="Leave empty to use statutory tier"
+              placeholder={t("leaves.common.statutoryTier")}
               className="border-nx-line bg-nx-raised text-nx-ink"
             />
             <p className="text-[11px] text-nx-ink-3">

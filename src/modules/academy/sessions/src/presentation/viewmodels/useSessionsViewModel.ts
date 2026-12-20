@@ -215,7 +215,7 @@ export function useSaveSession(initial?: TrainingSession) {
         : sessionsRepository.create(schedule),
     onSuccess: (saved) => {
       queryClient.setQueryData(keys.detail(saved.id), saved);
-      void queryClient.invalidateQueries({ queryKey: keys.list, exact: false, refetchType: "all" });
+      void queryClient.invalidateQueries({ queryKey: keys.list, refetchType: "active" });
       toast.success(copy(initial ? "rescheduled" : "created"));
     },
     onError: (err) => {
@@ -240,7 +240,7 @@ export function useTransitionSession(initial: TrainingSession, action: SessionAc
       sessionsRepository.transition(initial.id, action, initial.version, reason),
     onSuccess: (saved) => {
       queryClient.setQueryData(keys.detail(saved.id), saved);
-      void queryClient.invalidateQueries({ queryKey: keys.list, exact: false, refetchType: "all" });
+      void queryClient.invalidateQueries({ queryKey: keys.list, refetchType: "active" });
       toast.success(copy(successKeyMap[action]));
     },
     onError: (err) => {

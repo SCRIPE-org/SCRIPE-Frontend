@@ -1,6 +1,6 @@
 "use client";
 
-import React, { memo, useRef } from "react";
+import React, { memo, useCallback, useRef } from "react";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "@core/common/utils";
@@ -9,7 +9,7 @@ import { useCrudI18n } from "../hooks/useCrudI18n";
 import { KanbanSortableCard } from "./KanbanSortableCard";
 import { resolveDropEvaluationBadgeLabel } from "./kanbanStageStyleUtils";
 import type { CardDensity, DropEvaluationResult, WorkflowKanbanStageConfig } from "./types";
-import type { CrudColumn } from "../components/generic-crud-view";
+import type { CrudColumn } from "../crud-columns-actions";
 
 export interface KanbanStageColumnListProps<TItem = any> {
   stage: WorkflowKanbanStageConfig<any>;
@@ -68,8 +68,10 @@ export const KanbanStageColumnList = memo(function KanbanStageColumnList({
   const estimatedCardSize =
     cardDensity === "compact" ? 76 : cardDensity === "comfortable" ? 128 : 96;
 
+  const getCardKey = useCallback((index: number) => itemIds[index], [itemIds]);
   const rowVirtualizer = useVirtualizer({
     count: items.length,
+    getItemKey: getCardKey,
     getScrollElement: () => scrollContainerRef.current,
     estimateSize: () => estimatedCardSize,
     overscan: 4,

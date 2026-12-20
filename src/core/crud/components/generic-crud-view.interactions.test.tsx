@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent, waitFor, within, cleanup } from "@testing-library/react";
+import { act, render, screen, fireEvent, waitFor, within, cleanup } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { GenericCrudView } from "./generic-crud-view";
 import { CrudSplitPaneSection } from "../views/CrudSplitPaneSection";
@@ -201,6 +201,123 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
     fireEvent.click(selectBtn);
     expect(onSelectId).toHaveBeenCalledWith("row-1");
   });
+
+  it("disables global shortcuts on access loss, during editing and in embedded screens", () => {
+    const vm = makeViewModel();
+    const onCreateClick = vi.fn();
+    const page = (canView: boolean, embedded = false) => (
+      <GenericCrudView<FacilityRow>
+        viewModel={vm}
+        onCreateClick={onCreateClick}
+        config={{
+          titleKey: "facilities.title",
+          subtitleKey: "facilities.subtitle",
+          columns: [{ key: "name", label: "Name" }],
+          viewModes: ["CardGrid"],
+          integratedToolbar: true,
+          embedded,
+          permissions: { canView, canCreate: true },
+          searchConfig: { placeholder: "Find a pitch" },
+        }}
+      />
+    );
+    const { rerender } = render(page(true));
+    const add = { code: "KeyN", key: "ى", altKey: true };
+    const refresh = { code: "KeyR", key: "ق", altKey: true };
+    fireEvent.keyDown(window, { code: "KeyK", key: "ن", ctrlKey: true });
+    const input = screen.getByLabelText("Find a pitch");
+    expect(input).toHaveFocus();
+    fireEvent.keyDown(input, add);
+    fireEvent.keyDown(window, { ...add, ctrlKey: true });
+    fireEvent.keyDown(window, { ...add, isComposing: true });
+    expect(onCreateClick).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, add);
+    expect(onCreateClick).toHaveBeenCalledOnce();
+    fireEvent.keyDown(window, refresh);
+    expect(vm.refresh).toHaveBeenCalledOnce();
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "alertdialog");
+    dialog.dataset.state = "open";
+    document.body.append(dialog);
+    try {
+      fireEvent.keyDown(window, refresh);
+    } finally {
+      dialog.remove();
+    }
+    rerender(page(false));
+    fireEvent.keyDown(window, add);
+    fireEvent.keyDown(window, refresh);
+    rerender(page(true, true));
+    fireEvent.keyDown(window, add);
+    fireEvent.keyDown(window, refresh);
+    expect(onCreateClick).toHaveBeenCalledOnce();
+    expect(vm.refresh).toHaveBeenCalledOnce();
+    rerender(page(true));
+    fireEvent.keyDown(window, refresh);
+    expect(vm.refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it("removes both CSV entry points when create permission is revoked", () => {
+    const vm = makeViewModel({ createItem: vi.fn() });
+    const page = (canCreate: boolean) => (
+      <GenericCrudView<FacilityRow>
+        title="Facilities"
+        viewModel={vm}
+        config={{
+          titleKey: "facilities.title",
+          subtitleKey: "facilities.subtitle",
+          columns: [{ key: "name", label: "Name" }],
+          bulkOptions: { enableCsvImport: true },
+          permissions: { canCreate },
+        }}
+      />
+    );
+    const { rerender } = render(page(true));
+    expect(screen.getByLabelText("Import CSV")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Import CSV" })).toBeInTheDocument();
+    rerender(page(false));
+    expect(screen.queryByLabelText("Import CSV")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Import CSV" })).toBeNull();
+  });
+
+  it.each(["permission", "resource", "unmount", "same scope"])(
+    "checks CSV import scope between writes after %s",
+    async (change) => {
+      let finish!: () => void;
+      const first = new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+      const createItem = vi.fn().mockReturnValueOnce(first).mockResolvedValue({});
+      const refreshItems = vi.fn();
+      const page = (canCreate = true, resource = "facilities") => (
+        <GenericCrudView<FacilityRow>
+          title="Facilities"
+          viewModel={makeViewModel({ createItem, refreshItems })}
+          config={{
+            titleKey: "facilities.title",
+            subtitleKey: "facilities.subtitle",
+            resource,
+            columns: [{ key: "name", label: "Name" }],
+            bulkOptions: { enableCsvImport: true },
+            permissions: { canView: true, canCreate },
+          }}
+        />
+      );
+      const { rerender, unmount } = render(page());
+      fireEvent.change(screen.getByLabelText("Import CSV"), {
+        target: { files: [{ text: async () => "Name\nOne\nTwo" }] },
+      });
+      await waitFor(() => expect(createItem).toHaveBeenCalledWith({ name: "One" }));
+      if (change === "unmount") unmount();
+      else rerender(page(change !== "permission", change === "resource" ? "venues" : "facilities"));
+      await act(async () => {
+        finish();
+        await first;
+      });
+      expect(createItem).toHaveBeenCalledTimes(change === "same scope" ? 2 : 1);
+      expect(refreshItems).toHaveBeenCalledTimes(change === "same scope" ? 1 : 0);
+    },
+  );
 
   it("ignores prototype-polluting headers during CSV import", async () => {
     const createItem = vi.fn().mockResolvedValue({});

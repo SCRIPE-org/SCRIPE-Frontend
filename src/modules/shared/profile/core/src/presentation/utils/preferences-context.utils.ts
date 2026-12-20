@@ -3,7 +3,6 @@
 import * as PermissionProviderModule from "@core/providers/permission-provider";
 import * as TenantContextModule from "@core/providers/tenant-context-provider";
 import type { SovereignAccountContext } from "../../domain/entities/SovereignAccountEntities";
-import type { LogicalToastPosition } from "../sections/preferences/ToastViewportPreferencesSection";
 
 /** Resolves the browser IANA timezone with safe UTC fallback. */
 export function resolveBrowserTimezone(): string {
@@ -12,22 +11,6 @@ export function resolveBrowserTimezone(): string {
   } catch {
     return "UTC";
   }
-}
-
-/** Normalizes any legacy toast position string into logical `top-center`, `bottom-center`, `bottom-end`, or `top-end`. */
-export function resolveLogicalToastPosition(rawPosition: string | undefined): LogicalToastPosition {
-  const normalized = (rawPosition || "top-end").toLowerCase().trim();
-  if (normalized === "top-center") return "top-center";
-  if (normalized === "bottom-center") return "bottom-center";
-  if (
-    normalized === "bottom-end" ||
-    normalized === "bottom-right" ||
-    normalized === "bottom-left" ||
-    normalized === "bottom-start"
-  ) {
-    return "bottom-end";
-  }
-  return "top-end";
 }
 
 /**

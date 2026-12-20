@@ -52,6 +52,21 @@ const SAMPLE_ROWS: OpportunityRow[] = [
 ];
 
 describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
+  it("keeps expanded detail rows visible on virtualized pages without double-counting their height", () => {
+    render(
+      <TanStackCrudTable
+        data={SAMPLE_ROWS}
+        columns={[{ key: "name", label: "Opportunity" }]}
+        enableVirtualization
+        virtualizationThreshold={1}
+        expandedRowIds={["opp-2"]}
+        renderExpandedRow={(item) => <span>{item.owner}</span>}
+      />,
+    );
+
+    expect(screen.getByTestId("expanded-row-opp-2")).toHaveTextContent("Nour Hassan");
+  });
+
   it("renders one flush [data-scripe-grid-surface] frame enclosing toolbar, table, and fused footer", () => {
     const { container } = render(
       <TanStackCrudTable
@@ -273,6 +288,47 @@ describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
     fireEvent.pointerMove(window, { clientX: 400 });
     fireEvent.pointerUp(window);
     expect(onColumnWidthsChange).toHaveBeenLastCalledWith({ name: 260 });
+  });
+
+  it("keeps an active resize scoped to its pointer and current controlled widths in RTL", () => {
+    const onColumnWidthsChange = vi.fn();
+    const table = (stage: number) => (
+      <I18nProvider initialLanguage="ar">
+        <TanStackCrudTable
+          data={SAMPLE_ROWS}
+          columns={[
+            { key: "name", label: "Name" },
+            { key: "stage", label: "Stage" },
+          ]}
+          enableColumnResizing
+          columnWidths={{ name: 200, stage }}
+          onColumnWidthsChange={onColumnWidthsChange}
+        />
+      </I18nProvider>
+    );
+    const { rerender, unmount } = render(table(140));
+    function pointer(target: EventTarget, type: string, id: number, x: number) {
+      const event = new MouseEvent(type, { clientX: x, bubbles: true });
+      Object.defineProperty(event, "pointerId", { value: id });
+      fireEvent(target as HTMLElement, event);
+    }
+    const handle = screen.getByTestId("resize-handle-name");
+    pointer(handle, "pointerdown", 1, 120);
+    pointer(window, "pointermove", 2, 100);
+    expect(onColumnWidthsChange).not.toHaveBeenCalled();
+    pointer(window, "pointerup", 2, 100);
+    rerender(table(185));
+    pointer(window, "pointermove", 1, 90);
+    expect(onColumnWidthsChange).toHaveBeenLastCalledWith({ name: 230, stage: 185 });
+    pointer(window, "pointercancel", 1, 90);
+    pointer(window, "pointermove", 1, 80);
+    expect(onColumnWidthsChange).toHaveBeenCalledTimes(1);
+    pointer(handle, "pointerdown", 3, 130);
+    pointer(window, "pointermove", 3, 140);
+    expect(onColumnWidthsChange).toHaveBeenLastCalledWith({ name: 190, stage: 185 });
+    unmount();
+    pointer(window, "pointermove", 3, 160);
+    expect(onColumnWidthsChange).toHaveBeenCalledTimes(2);
   });
 
   it("supports defaultHidden without responsive mode and mirrors keyboard column resizing in RTL", () => {

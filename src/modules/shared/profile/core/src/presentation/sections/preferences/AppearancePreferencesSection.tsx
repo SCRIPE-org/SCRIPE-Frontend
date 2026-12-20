@@ -2,17 +2,13 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
 import { Button } from "@core/ui/button";
-import type { AccentHue } from "../../viewmodels/useWorkstationPreferencesViewModel";
-import { Check, Monitor, Moon, Palette, Sun } from "lucide-react";
-
-/**
- * Accent hue option descriptor provided by useWorkstationPreferencesViewModel.
- */
-export interface AccentOptionDescriptor {
-  id: string;
-  hex: string;
-  labelKey: string;
-}
+import { Switch } from "@core/ui/switch";
+import {
+  FONT_SIZE_SCALES,
+  FONT_SIZE_SCALE_MAP,
+  type FontSizeScale,
+} from "../../utils/preferences-ergonomics.utils";
+import { Contrast, Monitor, Moon, Sun, Type } from "lucide-react";
 
 /**
  * Props for AppearancePreferencesSection.
@@ -20,22 +16,32 @@ export interface AccentOptionDescriptor {
 export interface AppearancePreferencesSectionProps {
   t: (key: string, params?: Record<string, string | number>) => string;
   theme: string;
-  accent: string;
-  availableAccents: AccentOptionDescriptor[];
+  highContrast: boolean;
+  fontSizeScale: FontSizeScale;
   onThemeChange: (theme: string) => void;
-  onAccentChange: (accent: AccentHue) => void;
+  onHighContrastChange: (enabled: boolean) => void;
+  onFontSizeScaleChange: (scale: FontSizeScale) => void;
 }
 
+const FONT_SCALE_LABEL_KEYS: Record<FontSizeScale, string> = {
+  xs: "profile.preferences.fontScaleXs",
+  small: "profile.preferences.fontScaleSmall",
+  medium: "profile.preferences.fontScaleMedium",
+  large: "profile.preferences.fontScaleLarge",
+  xl: "profile.preferences.fontScaleXl",
+};
+
 /**
- * Theme mode (light/dark/system) and brand accent hue selector cards.
+ * Theme mode (light/dark/system), high contrast, and root font-size scale cards.
  */
 export function AppearancePreferencesSection({
   t,
   theme,
-  accent,
-  availableAccents,
+  highContrast,
+  fontSizeScale,
   onThemeChange,
-  onAccentChange,
+  onHighContrastChange,
+  onFontSizeScaleChange,
 }: AppearancePreferencesSectionProps) {
   return (
     <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 min-w-0">
@@ -67,9 +73,9 @@ export function AppearancePreferencesSection({
                 size="sm"
                 onClick={() => onThemeChange(item.id)}
                 data-testid={`theme-mode-${item.id}`}
-                className="h-16 min-w-0 px-2 flex flex-col items-center justify-center gap-1.5 text-xs overflow-hidden"
+                className="min-h-16 h-auto py-2 px-2 min-w-0 flex flex-col items-center justify-center gap-1.5 text-xs overflow-hidden"
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="truncate max-w-full">{t(item.labelKey)}</span>
               </Button>
             );
@@ -78,43 +84,56 @@ export function AppearancePreferencesSection({
       </Card>
 
       <Card className="border border-nx-line bg-nx-surface hover:border-nx-line-hi transition-colors min-w-0">
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-2">
-            <Palette className="h-4 w-4 text-nx-accent shrink-0" />
-            <CardTitle className="text-sm font-bold text-nx-ink">
-              {t("profile.preferences.accentTitle")}
-            </CardTitle>
+        <CardHeader className="pb-3 flex flex-row items-start justify-between gap-3 min-w-0">
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex items-center gap-2">
+              <Contrast className="h-4 w-4 text-nx-accent shrink-0" aria-hidden="true" />
+              <CardTitle className="text-sm font-bold text-nx-ink">
+                {t("profile.preferences.highContrastTitle")}
+              </CardTitle>
+            </div>
+            <CardDescription className="text-xs text-nx-ink-3">
+              {t("profile.preferences.highContrastDesc")}
+            </CardDescription>
           </div>
-          <CardDescription className="text-xs text-nx-ink-3">
-            {t("profile.preferences.accentDesc")}
-          </CardDescription>
+          <Switch
+            checked={highContrast}
+            onCheckedChange={onHighContrastChange}
+            aria-label={t("profile.preferences.highContrastTitle")}
+            data-testid="high-contrast-toggle"
+            className="shrink-0"
+          />
         </CardHeader>
-        <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0">
-          {availableAccents.map((item) => {
-            const isSelected = accent === item.id;
-            return (
-              <Button
-                key={item.id}
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => onAccentChange(item.id as AccentHue)}
-                data-testid={`accent-hue-${item.id}`}
-                className={`h-10 min-w-0 justify-between px-3 text-xs ${
-                  isSelected ? "border-nx-accent bg-nx-accent-wash text-nx-ink font-bold" : ""
-                }`}
-              >
-                <span className="flex items-center gap-2 min-w-0 flex-1 truncate">
+        <CardContent className="space-y-2.5 min-w-0">
+          <div className="flex items-center gap-2 text-xs font-semibold text-nx-ink">
+            <Type className="h-3.5 w-3.5 text-nx-accent shrink-0" aria-hidden="true" />
+            <span>{t("profile.preferences.fontScaleTitle")}</span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 min-w-0">
+            {FONT_SIZE_SCALES.map((scale) => {
+              const isSelected = fontSizeScale === scale;
+              return (
+                <Button
+                  key={scale}
+                  type="button"
+                  variant={isSelected ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => onFontSizeScaleChange(scale)}
+                  data-testid={`font-scale-${scale}`}
+                  className="min-h-9 h-auto py-1.5 px-2 min-w-0 flex flex-col items-center gap-0.5 text-xs"
+                >
+                  <span className="truncate font-semibold">{t(FONT_SCALE_LABEL_KEYS[scale])}</span>
                   <span
-                    className="h-3 w-3 rounded-full shrink-0"
-                    style={{ backgroundColor: item.hex }}
-                  />
-                  <span className="truncate">{t(item.labelKey)}</span>
-                </span>
-                {isSelected && <Check className="h-3.5 w-3.5 text-nx-accent shrink-0" />}
-              </Button>
-            );
-          })}
+                    className={`font-mono text-[max(11px,0.6875rem)] ${
+                      isSelected ? "text-nx-on-fill opacity-85" : "text-nx-ink-3"
+                    }`}
+                  >
+                    {FONT_SIZE_SCALE_MAP[scale]}
+                  </span>
+                </Button>
+              );
+            })}
+          </div>
         </CardContent>
       </Card>
     </div>

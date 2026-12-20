@@ -7,8 +7,9 @@ Unified CRUD & Responsive Data Workbench engine (`@core/crud`) powering tabular 
 ## Local Interface & Frozen Contracts
 
 - **Barrel (`./index.ts`)**: re-exports `./types`, `./cells`, `./kanban`, `./table`, `./views`, `./components/generic-crud-view`, `./components/crud-detail-drawer`, `./components/crud-status-tabs`, `./components/generic-modal`, `./components/generic-select`, `./components/generic-tree-view`, `./customFieldsExtension`, `./hooks/useCrudViewModel`, `./hooks/useCrudI18n`, `./hooks/useGenericMutations`, `./hooks/useGenericQuery`.
-- **Core Contracts (`./types.ts`, `./components/generic-crud-view.tsx`, `./components/crud-detail-drawer.tsx`, `./customFieldsExtension.tsx`)**:
+- **Core Contracts (`./types.ts`, `./crud-columns-actions.ts`, `./crud-config.ts`, `./components/crud-detail-drawer.tsx`, `./customFieldsExtension.tsx`)**:
   - `BaseEntity`, `PaginatedResult<T>`, `CrudState<T>`, `CrudColumn<T>`, `CrudConfig<T>`, `CrudSavedView`, `CrudColumnPriority` (`"core" | "secondary" | "detail"`), `CrudColumnAlign` (`"start" | "center" | "end"`), `CrudTableDensity` (`"compact" | "comfortable"`), `CrudSortDirection` (`"asc" | "desc"`), `CrudDetailDrawerHelpers`.
+  - Import column and action types directly from `crud-columns-actions.ts` inside the grid, Kanban and view components. The composition layer owns `crud-config.ts`. The existing `GenericCrudView` file and `@core/crud` keep their public type exports.
   - **2-Arg Column Renderer Rule**: `CrudColumn.render` has signature `(value: any, item: TItem, index: number) => React.ReactNode` where `arg0` is `item[col.key]` and `arg1` is the full row `item`. Never write 1-arg `(row) => ...` or `({ item }) => ...` renderers.
   - **Persistent DataGrid Preferences (`useDataGridPreferences` & `DataGridColumnsPanel`)**:
     - Keyed under `scripe:datagrid:v1:${tenantId || "default"}:${userId || "anon"}:${tableId}` (auto-derived in `GenericCrudView` via `resolveCrudTableId`), storing `columnVisibility`, `columnOrder`, `columnSizing`, `density`, `viewMode`, and `summaryExpanded`.

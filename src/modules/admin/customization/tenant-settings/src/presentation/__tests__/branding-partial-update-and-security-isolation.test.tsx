@@ -58,12 +58,13 @@ vi.mock("@core/routing/link", () => ({
   ),
 }));
 
-vi.mock("@core/hooks/use-permission", () => ({
-  usePermission: (perm?: string) =>
+vi.mock("@core/hooks/use-permission", () => {
+  const has = (perm?: string) =>
     perm && mockPermissionOverrides.map.has(perm)
       ? mockPermissionOverrides.map.get(perm)!
-      : mockHasSecurityPerm.value,
-}));
+      : mockHasSecurityPerm.value;
+  return { usePermission: has, usePermissions: () => ({ has }) };
+});
 
 vi.mock("@core/hooks/useAdminContext", () => ({
   useAdminContext: () => ({

@@ -57,10 +57,6 @@ describe("ApiService mutation intent", () => {
     const service = new ApiService("/api");
     const requests: AxiosResponse["config"][] = [];
     const axiosInstance = instanceOf(service);
-    vi.spyOn(
-      service as unknown as { getRetryDelay(attempt: number): number },
-      "getRetryDelay",
-    ).mockReturnValue(0);
 
     axiosInstance.defaults.adapter = async (config) => {
       requests.push(config);
@@ -98,10 +94,6 @@ describe("ApiService mutation intent", () => {
     const service = new ApiService("/api");
     const requests: AxiosResponse["config"][] = [];
     const axiosInstance = instanceOf(service);
-    vi.spyOn(
-      service as unknown as { getRetryDelay(attempt: number): number },
-      "getRetryDelay",
-    ).mockReturnValue(0);
 
     axiosInstance.defaults.adapter = async (config) => {
       requests.push(config);
@@ -127,10 +119,6 @@ describe("ApiService mutation intent", () => {
       const service = new ApiService("/api");
       const requests: AxiosResponse["config"][] = [];
       const axiosInstance = instanceOf(service);
-      vi.spyOn(
-        service as unknown as { getRetryDelay(attempt: number): number },
-        "getRetryDelay",
-      ).mockReturnValue(0);
 
       axiosInstance.defaults.adapter = async (config) => {
         requests.push(config);
@@ -157,10 +145,6 @@ describe("ApiService mutation intent", () => {
     const service = new ApiService("/api");
     const requests: AxiosResponse["config"][] = [];
     const axiosInstance = instanceOf(service);
-    vi.spyOn(
-      service as unknown as { getRetryDelay(attempt: number): number },
-      "getRetryDelay",
-    ).mockReturnValue(0);
 
     axiosInstance.defaults.adapter = async (config) => {
       requests.push(config);

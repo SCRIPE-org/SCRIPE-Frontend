@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { CrudColumn } from "../components/generic-crud-view";
+import type { CrudColumn } from "../crud-columns-actions";
 import type { DropEvaluationResult, StageCategory } from "./types";
 
 /** Resolves a concise display title for a Kanban item across custom or default card surfaces. */

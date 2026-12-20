@@ -1,3 +1,8 @@
+import {
+  uniqueParticipations as uniqueSports,
+  countAthletes,
+  filterAthletes,
+} from "./athleteRosterData";
 import { describe, it, expect } from "vitest";
 
 describe("DEF-002: Sport Participation Deduplication", () => {
@@ -41,9 +46,8 @@ describe("DEF-002: Sport Participation Deduplication", () => {
   ];
 
   it("deduplicates participations by sportId preserving unique sports", () => {
-    const uniqueParticipations = Array.from(
-      new Map((duplicateParticipations || []).map((p) => [p.sportId, p])).values(),
-    );
+    const uniqueParticipations = uniqueSports({ participations: duplicateParticipations });
+    expect(uniqueParticipations[0].id).toBe("part-2");
 
     expect(uniqueParticipations).toHaveLength(2);
     expect(uniqueParticipations.map((p) => p.sportId)).toEqual([
@@ -64,16 +68,19 @@ describe("DEF-002: Sport Participation Deduplication", () => {
   });
 
   it("handles empty or null participations safely", () => {
-    const emptyParticipations: any[] = [];
-    const uniqueEmpty = Array.from(
-      new Map((emptyParticipations || []).map((p) => [p.sportId, p])).values(),
-    );
-    expect(uniqueEmpty).toHaveLength(0);
+    expect(uniqueSports({ participations: [] })).toEqual([]);
+    expect(uniqueSports({ participations: null })).toEqual([]);
+  });
 
-    const nullParticipations = null;
-    const uniqueNull = Array.from(
-      new Map(((nullParticipations as any) || []).map((p: any) => [p.sportId, p])).values(),
+  it("counts alerts independently of pending signatures and matches the displayed filters", () => {
+    const records = [true, false].flatMap((medicalClearanceSigned) =>
+      [null, "notes"].map((medicalNotes) => ({ medicalClearanceSigned, medicalNotes })),
     );
-    expect(uniqueNull).toHaveLength(0);
+    const counts = countAthletes(records);
+    expect(counts).toEqual({ total: 4, alerts: 2, cleared: 1, pending: 2 });
+    expect(filterAthletes(records, "all")).toBe(records);
+    expect(filterAthletes(records, "cleared")).toEqual([records[0]]);
+    expect(filterAthletes(records, "pending")).toEqual([records[2], records[3]]);
+    expect(filterAthletes(records, "alert")).toEqual([records[1], records[3]]);
   });
 });

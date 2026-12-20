@@ -1,6 +1,7 @@
+import { useAppStore } from "@core/store/useAppStore";
 import React, { createRef } from "react";
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent, within } from "@testing-library/react";
+import { act, render, screen, fireEvent, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { I18nProvider } from "@core/providers/i18n-provider";
 import { TanStackCrudTable } from "./TanStackCrudTable";
@@ -177,6 +178,67 @@ describe("TanStackCrudTable", () => {
     expect(container.querySelectorAll('button[aria-label="Actions"]')).toHaveLength(0);
   });
 
+  it("respects editable children, cancelled clicks and IME composition on rows and cards", () => {
+    const onRowClick = vi.fn();
+    const child = (
+      <div>
+        <span contentEditable suppressContentEditableWarning>
+          Editable
+        </span>
+        <span>Handled</span>
+      </div>
+    );
+    render(
+      <TanStackCrudTable
+        data={[mockData[0]]}
+        columns={[{ key: "name", label: "Name", render: () => child }]}
+        renderMobileCard={() => child}
+        onRowClick={onRowClick}
+      />,
+    );
+    const row = within(screen.getByRole("table")).getByText("Editable").closest("tr")!;
+    const card = screen.getByTestId("mobile-row-card-" + mockData[0].id);
+    for (const surface of [row, card]) {
+      onRowClick.mockClear();
+      fireEvent.click(within(surface).getByText("Editable"));
+      fireEvent.keyDown(within(surface).getByText("Editable"), { key: " " });
+      const cancelled = new MouseEvent("click", { bubbles: true, cancelable: true });
+      cancelled.preventDefault();
+      fireEvent(within(surface).getByText("Handled"), cancelled);
+      fireEvent.keyDown(surface, { key: "Enter", isComposing: true });
+      expect(onRowClick).not.toHaveBeenCalled();
+      fireEvent.keyDown(surface, { key: "Enter" });
+      expect(onRowClick).toHaveBeenCalledExactlyOnceWith(mockData[0]);
+    }
+  });
+  it("revokes permission-gated row actions for desktop and custom mobile cards without remounting", () => {
+    const before = useAppStore.getState().permissions;
+    const permission = "crm.opportunities.delete" as const;
+    const actions = [{ label: "Delete item", requiredPermission: permission, onClick: vi.fn() }];
+    try {
+      useAppStore.setState({ permissions: [permission] });
+      const { unmount } = render(
+        <TanStackCrudTable
+          data={[mockData[0]]}
+          columns={mockColumns}
+          actions={actions}
+          renderMobileCard={(_, visible) => (
+            <span data-testid="mobile-actions">{visible?.map((a) => a.label).join(",")}</span>
+          )}
+        />,
+      );
+      const desktop = within(screen.getByRole("table"));
+      expect(desktop.getByRole("button", { name: "Actions" })).toBeVisible();
+      expect(screen.getByTestId("mobile-actions")).toHaveTextContent("Delete item");
+      act(() => useAppStore.setState({ permissions: [] }));
+      expect(desktop.queryByRole("button", { name: "Actions" })).toBeNull();
+      expect(screen.getByTestId("mobile-actions")).toBeEmptyDOMElement();
+      expect(actions[0].onClick).not.toHaveBeenCalled();
+      unmount();
+    } finally {
+      act(() => useAppStore.setState({ permissions: before }));
+    }
+  });
   it("renders Radix DropdownMenu row actions and executes visible enabled items", async () => {
     const onInspect = vi.fn();
     render(
@@ -321,6 +383,38 @@ describe("TanStackCrudTable", () => {
     expect(screen.queryByRole("navigation", { name: "Pagination" })).not.toBeInTheDocument();
   });
 
+  it("discards a pending Arabic query on tenant change with storage disabled", () => {
+    const prev = useAppStore.getState().user;
+    vi.useFakeTimers();
+    try {
+      const first = vi.fn(),
+        second = vi.fn();
+      const table = (onSearch: (q: string) => void) => (
+        <TanStackCrudTable
+          data={mockData}
+          columns={mockColumns}
+          tableId="people"
+          persistPreferences={false}
+          searchPlaceholder="Filter rows..."
+          onSearch={onSearch}
+        />
+      );
+      useAppStore.setState({ user: { id: "same-user", tenantId: "first" } as never });
+      const { rerender, unmount } = render(table(first));
+      const input = screen.getByPlaceholderText("Filter rows...");
+      fireEvent.change(input, { target: { value: "فريق" } });
+      act(() => useAppStore.setState({ user: { id: "same-user", tenantId: "second" } as never }));
+      rerender(table(second));
+      act(() => vi.advanceTimersByTime(600));
+      expect(second).not.toHaveBeenCalled();
+      expect(first).not.toHaveBeenCalled();
+      expect(screen.getByPlaceholderText("Filter rows...")).toHaveValue("");
+      unmount();
+    } finally {
+      act(() => useAppStore.setState({ user: prev }));
+      vi.useRealTimers();
+    }
+  });
   it("debounces inline search input, attaches searchInputRef, and supports custom renderMobileCard + row click", () => {
     vi.useFakeTimers();
     try {
@@ -380,6 +474,64 @@ describe("TanStackCrudTable", () => {
     }
   });
 
+  it("separates empty groups from literal group keys and keeps selection and page offsets after collapse", () => {
+    const rows = [
+      { ...mockData[0], role: "", status: "" },
+      { ...mockData[1], role: "__ungrouped__", status: "Active" },
+      { ...mockData[2], role: "Engineer", status: "Active" },
+    ];
+    const table = (groupBy: string) => (
+      <TanStackCrudTable
+        data={rows}
+        columns={mockColumns}
+        groupBy={groupBy}
+        selectedIds={[rows[1].id]}
+        selectable
+        page={2}
+        pageSize={25}
+        totalCount={28}
+        enableVirtualization
+        virtualizationThreshold={1}
+      />
+    );
+    const { rerender } = render(table("role"));
+    const desktop = within(screen.getByRole("table"));
+    expect(desktop.getAllByTestId(/^group-divider-/)).toHaveLength(3);
+    const empty = desktop.getByTestId("group-divider-__ungrouped__");
+    const selected = () => desktop.getByText(rows[1].name).closest("tr")!;
+    expect(selected()).toHaveAttribute("aria-rowindex", "28");
+    fireEvent.click(within(empty).getByRole("button"));
+    expect(desktop.queryByText(rows[0].name)).toBeNull();
+    expect(selected()).toHaveAttribute("aria-rowindex", "27");
+    expect(within(selected()).getByRole("checkbox")).toBeChecked();
+    rerender(table("status"));
+    expect(desktop.getByText(rows[0].name)).toBeVisible();
+    expect(selected()).toHaveAttribute("aria-rowindex", "28");
+  });
+  it("measures the current virtual row index while keeping its identity after reordering", async () => {
+    const restoreLayout = mockGridLayout();
+    try {
+      const grid = (data: TestRow[]) => (
+        <TanStackCrudTable
+          data={data}
+          columns={mockColumns}
+          enableVirtualization
+          virtualizationThreshold={1}
+        />
+      );
+      const { rerender } = render(grid(mockData));
+      const table = within(screen.getByRole("table"));
+      const alice = (await table.findByText("Alice")).closest("tr");
+      expect(alice).toHaveAttribute("data-index", "0");
+      rerender(grid([...mockData].reverse()));
+      expect(table.getByText("Alice").closest("tr")).toBe(alice);
+      expect(alice).toHaveAttribute("data-index", "2");
+      expect(alice).toHaveAttribute("aria-rowindex", "4");
+    } finally {
+      restoreLayout();
+    }
+  });
+
   it("supports optional virtualization, inline error retry, and filtered empty clear action", () => {
     const onRetry = vi.fn();
     const onClearFilters = vi.fn();
@@ -436,4 +588,135 @@ describe("TanStackCrudTable", () => {
     fireEvent.click(within(table).getByLabelText("Select row 1"));
     expect(onSelectItem).toHaveBeenCalledWith("1", true);
   });
+
+  it("discards pending confirmation after permission, selection or grid ownership changes", async () => {
+    const before = useAppStore.getState().permissions;
+    const permission = "crm.opportunities.delete" as const;
+    const onClick = vi.fn();
+    function grid(tableId = "contacts", id = "1") {
+      return (
+        <TanStackCrudTable
+          tableId={tableId}
+          data={mockData}
+          columns={mockColumns}
+          selectable
+          selectedIds={[id]}
+          selectionScopeKey="same-query"
+          bulkActions={[
+            {
+              label: "Archive",
+              requiresConfirmation: true,
+              requiredPermission: permission,
+              onClick,
+            },
+          ]}
+        />
+      );
+    }
+    try {
+      useAppStore.setState({ permissions: [permission] });
+      const { rerender } = render(grid());
+      async function open() {
+        fireEvent.click(screen.getByRole("button", { name: "Archive" }));
+        expect(await screen.findByRole("alertdialog")).toBeInTheDocument();
+      }
+      await open();
+      act(() => useAppStore.setState({ permissions: [] }));
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      act(() => useAppStore.setState({ permissions: [permission] }));
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      await open();
+      rerender(grid("contacts", "2"));
+      rerender(grid());
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      await open();
+      rerender(grid("customers"));
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      expect(onClick).not.toHaveBeenCalled();
+    } finally {
+      act(() => useAppStore.setState({ permissions: before }));
+    }
+  });
+
+  it("clears internal expansion across grid owners while keeping controlled expansion authoritative", () => {
+    const changes = vi.fn();
+    const grid = (tableId: string, expandedRowIds?: string[]) => (
+      <TanStackCrudTable
+        tableId={tableId}
+        data={mockData}
+        columns={mockColumns}
+        renderExpandedRow={(item) => <span>{item.role}</span>}
+        onExpandedRowIdsChange={changes}
+        expandedRowIds={expandedRowIds}
+      />
+    );
+    const { rerender } = render(grid("employees"));
+    const toggle = () =>
+      fireEvent.click(
+        within(screen.getByRole("table")).getAllByRole("button", { name: /expand|collapse/i })[0],
+      );
+    toggle();
+    expect(screen.getByTestId("expanded-row-1")).toBeInTheDocument();
+    rerender(grid("suppliers"));
+    expect(screen.queryByTestId("expanded-row-1")).toBeNull();
+    rerender(grid("employees"));
+    expect(screen.queryByTestId("expanded-row-1")).toBeNull();
+    expect(changes).toHaveBeenCalledTimes(1);
+    rerender(grid("suppliers", ["1"]));
+    toggle();
+    expect(changes).toHaveBeenLastCalledWith([]);
+    expect(screen.getByTestId("expanded-row-1")).toBeInTheDocument();
+  });
+  it("reserves keyboard sorting for the header when focus is on its resize handle", () => {
+    const onSort = vi.fn();
+    render(
+      <TanStackCrudTable
+        data={mockData}
+        columns={mockColumns}
+        sortColumn="name"
+        sortDirection="asc"
+        onSort={onSort}
+        enableColumnResizing
+      />,
+    );
+    const handle = screen.getByTestId("resize-handle-name");
+    for (const key of ["Enter", " "]) fireEvent.keyDown(handle, { key });
+    expect(onSort).not.toHaveBeenCalled();
+    const header = handle.closest("th")!;
+    fireEvent.keyDown(header, { key: "Enter" });
+    expect(onSort).toHaveBeenCalledTimes(1);
+  });
+
+  it("mounts a bounded virtual window on first paint and returns to regular rows", () => {
+    const restoreLayout = mockGridLayout();
+    try {
+      const data = Array.from({ length: 100 }, (_, i) => ({
+        ...mockData[0],
+        id: String(i),
+        name: "Employee " + i,
+      }));
+      const { rerender } = render(
+        <TanStackCrudTable data={data} columns={mockColumns} enableVirtualization />,
+      );
+      const desktop = () => within(screen.getByRole("table"));
+      expect(desktop().getByText("Employee 0")).toBeInTheDocument();
+      expect(desktop().queryByText("Employee 99")).toBeNull();
+      expect(desktop().getAllByRole("row").length).toBeLessThan(30);
+      rerender(<TanStackCrudTable data={data} columns={mockColumns} />);
+      expect(desktop().getByText("Employee 99")).toBeInTheDocument();
+    } finally {
+      restoreLayout();
+    }
+  });
 });
+
+function mockGridLayout() {
+  const viewportHeight = vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(240);
+  const viewportWidth = vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(800);
+  const rowHeight = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(44);
+  return () => {
+    rowHeight.mockRestore();
+    viewportWidth.mockRestore();
+    viewportHeight.mockRestore();
+  };
+}

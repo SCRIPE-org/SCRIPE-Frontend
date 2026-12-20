@@ -53,21 +53,24 @@ export function buildActivityQueryParams(
 
 /**
  * Builds the `PUT /v1/account/preferences` request body from partial preferences state.
+ * Retired fields (`accentHue`, `privacyBlurEnabled`, `numeralSystem`, `toastPosition`) are omitted.
  */
 export function buildPreferencesUpdatePayload(data: Partial<SovereignPreferencesSlice>) {
   return {
-    themeMode: data.themeMode,
-    accentHue: data.clubAccentHue,
-    interfaceDensity: data.density,
-    privacyBlurEnabled: data.broadcastPrivacyBlurDefault,
-    reducedMotionEnabled: data.reducedMotionEnabled,
-    typographyScale: data.typographyScale,
-    languageCode: data.languageCode,
-    operatingTimezone: data.operatingTimezone,
-    numeralSystem: data.numeralSystem,
-    calendarSystem: data.calendarSystem,
-    firstDayOfWeek: data.firstDayOfWeek,
-    toastPosition: data.toastPosition,
+    ...(data.themeMode !== undefined ? { themeMode: data.themeMode } : {}),
+    ...(data.density !== undefined ? { interfaceDensity: data.density } : {}),
+    ...(data.reducedMotionEnabled !== undefined
+      ? { reducedMotionEnabled: data.reducedMotionEnabled }
+      : {}),
+    ...(data.highContrastEnabled !== undefined
+      ? { highContrastEnabled: data.highContrastEnabled }
+      : {}),
+    ...(data.fontSizeScale !== undefined ? { fontSizeScale: data.fontSizeScale } : {}),
+    ...(data.typographyScale !== undefined ? { typographyScale: data.typographyScale } : {}),
+    ...(data.languageCode !== undefined ? { languageCode: data.languageCode } : {}),
+    ...(data.operatingTimezone !== undefined ? { operatingTimezone: data.operatingTimezone } : {}),
+    ...(data.calendarSystem !== undefined ? { calendarSystem: data.calendarSystem } : {}),
+    ...(data.firstDayOfWeek !== undefined ? { firstDayOfWeek: data.firstDayOfWeek } : {}),
     ...(data.startupTarget !== undefined ? { startupTarget: data.startupTarget } : {}),
     ...(data.clearStartupTarget !== undefined
       ? { clearStartupTarget: data.clearStartupTarget }

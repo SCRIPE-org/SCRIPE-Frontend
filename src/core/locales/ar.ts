@@ -2547,6 +2547,7 @@ export const ar = {
       editInstruction: "راجع وحدّث أقسام {entity} أدناه",
     },
     kanban: {
+      unassigned: "غير معيّن",
       density: "الكثافة:",
       density_compact: "مضغوط",
       density_standard: "قياسي",

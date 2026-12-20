@@ -14,9 +14,11 @@ export function parseLocalizedNumber(
   // Convert Arabic/Eastern Arabic numerals to Western digits (0-9)
   let sanitized = String(value)
     // Arabic-Indic
-    .replace(/[٠١٢٣٤٥٦٧٨٩]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 1632))
+    .replace(/[٠١٢٣٤٥٦٧٨٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
     // Eastern Arabic-Indic (Persian/Urdu)
-    .replace(/[۰۱۲۳۴۵۶۷۸۹]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 1776));
+    .replace(/[۰۱۲۳۴۵۶۷۸۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replaceAll("٬", "")
+    .replaceAll("٫", ".");
 
   // Remove all whitespace
   sanitized = sanitized.replace(/\s+/g, "");

@@ -6,6 +6,7 @@ import { CalendarDays, Clock } from "lucide-react";
 import { cn, resolveIntlLocale } from "@core/common/utils";
 import { useSettings } from "@core/providers/settings-provider";
 import { useI18n } from "@core/providers/i18n-provider";
+import { parseDateSafe } from "./calendar-dates";
 import { CustomCalendar } from "./custom-calendar";
 import { scrollIntoViewIfNeeded, type DropdownPosition } from "@core/common/dropdown-positioning";
 
@@ -125,17 +126,6 @@ function calculateCalendarPosition(params: PositionCalcParams): PositionResult {
     maxHeight: Math.max(spaceBelow, spaceAbove) - EDGE_PADDING,
     shouldShowAbove,
   };
-}
-
-// Helper: Parse date safely
-function parseDateSafe(dateStr: string | null | undefined): Date | null {
-  if (!dateStr) return null;
-  try {
-    const date = new Date(dateStr);
-    return isNaN(date.getTime()) ? null : date;
-  } catch {
-    return null;
-  }
 }
 
 export function DatePicker({

@@ -84,7 +84,7 @@ export function AdjustBalanceModal({ staffBalance, isOpen, onClose, onSubmit, is
               id="adj-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="e.g. Compensatory credit for public holiday shift"
+              placeholder={t("leaves.common.adjustmentExample")}
               required
               className="border-nx-line bg-nx-raised text-nx-ink"
             />

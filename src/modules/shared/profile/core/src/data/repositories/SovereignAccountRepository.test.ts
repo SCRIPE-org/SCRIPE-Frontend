@@ -193,20 +193,19 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
     await repo.updatePreferences({
       themeMode: "dark",
       density: "compact",
-      numeralSystem: "latn",
+      highContrastEnabled: true,
+      fontSizeScale: "large",
       operatingTimezone: "Africa/Cairo",
-      toastPosition: "bottom-center",
+      rowVersion: "rv-1",
     });
-    expect(api.put).toHaveBeenCalledWith(
-      PROFILE_ENDPOINTS.ACCOUNT.PREFERENCES,
-      expect.objectContaining({
-        themeMode: "dark",
-        interfaceDensity: "compact",
-        numeralSystem: "latn",
-        operatingTimezone: "Africa/Cairo",
-        toastPosition: "bottom-center",
-      }),
-    );
+    expect(api.put).toHaveBeenCalledWith(PROFILE_ENDPOINTS.ACCOUNT.PREFERENCES, {
+      themeMode: "dark",
+      interfaceDensity: "compact",
+      highContrastEnabled: true,
+      fontSizeScale: "large",
+      operatingTimezone: "Africa/Cairo",
+      rowVersion: "rv-1",
+    });
 
     const notifs = await repo.getNotifications();
     expect(api.get).toHaveBeenCalledWith(PROFILE_ENDPOINTS.ACCOUNT.NOTIFICATIONS);
@@ -317,6 +316,20 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
 
     const prefs = await repo.getPreferences();
     expect(prefs.rowVersion).toBe("rv-pref-2");
+
+    const a11yApi = createMockApi({
+      get: vi.fn().mockResolvedValue({
+        themeMode: "system",
+        interfaceDensity: "default",
+        highContrastEnabled: true,
+        fontSizeScale: "xl",
+        rowVersion: "rv-a11y-1",
+      }),
+    });
+    const a11yPrefs = await new SovereignAccountRepository(a11yApi).getPreferences();
+    expect(a11yPrefs.highContrastEnabled).toBe(true);
+    expect(a11yPrefs.fontSizeScale).toBe("xl");
+    expect(a11yPrefs.rowVersion).toBe("rv-a11y-1");
 
     const updatedPrefs = await repo.updatePreferences({
       themeMode: "light",

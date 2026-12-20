@@ -1,5 +1,6 @@
 "use client";
 
+import { useModuleQueryScope } from "@core/cache";
 import { useEffect, useMemo, useState } from "react";
 import Link from "@core/routing/link";
 import { useSearchParams } from "@core/routing/navigation";
@@ -24,6 +25,10 @@ const ALL_CATEGORIES_VALUE = "__all_categories__";
  * Documentation for module export
  */
 export function ResourcesWorkspaceView() {
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
+  return isScopeReady ? <ScopedResourcesWorkspace key={tenantScope} /> : null;
+}
+function ScopedResourcesWorkspace() {
   useModuleLocales(() => import("../../../locales"), "venue.resources");
   const { t, direction } = useI18n();
   const searchParams = useSearchParams();

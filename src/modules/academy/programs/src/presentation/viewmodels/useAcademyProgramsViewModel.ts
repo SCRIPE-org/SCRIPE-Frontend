@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useLayoutEffect, useEffect, useCallback, useMemo, useRef } from "react";
 import { usePermission } from "@core/hooks/use-permission";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useConfirmedAction } from "@core/hooks/use-confirmed-action";
@@ -32,6 +32,25 @@ export interface AcademyProgramsViewModelState {
   errorMessage: string | null;
 }
 
+function initialProgramState(
+  canView: boolean,
+  loadingOfferings: boolean,
+): AcademyProgramsViewModelState {
+  return {
+    stage: canView ? "loading" : "ready",
+    programs: [],
+    sports: [],
+    offerings: [],
+    loadingOfferings,
+    sportsError: null,
+    selectedSportId: undefined,
+    isCreateOpen: false,
+    submitting: false,
+    publishingId: null,
+    errorMessage: null,
+  };
+}
+
 export function useAcademyProgramsViewModel(
   repositoryArg?: IAcademyProgramsRepository,
   fetchOfferingsOverride?: () => Promise<ProgramOfferingSummary[]>,
@@ -53,20 +72,12 @@ export function useAcademyProgramsViewModel(
   const canCreate = usePermission(ACADEMY_PERMISSIONS.ACADEMY_PROGRAMS_CREATE);
   const canPublish = usePermission(ACADEMY_PERMISSIONS.ACADEMY_PROGRAMS_UPDATE);
 
-  const [state, setState] = useState<AcademyProgramsViewModelState>({
-    stage: "loading",
-    programs: [],
-    sports: [],
-    offerings: [],
-    loadingOfferings: false,
-    sportsError: null,
-    selectedSportId: undefined,
-    isCreateOpen: false,
-    submitting: false,
-    publishingId: null,
-    errorMessage: null,
-  });
-
+  const canViewOfferings = usePermission(ACADEMY_PERMISSIONS.ACADEMY_OFFERINGS_VIEW);
+  const hasOfferingCreate = usePermission(ACADEMY_PERMISSIONS.ACADEMY_OFFERINGS_CREATE);
+  const canCreateOffering = canView && canViewOfferings && hasOfferingCreate;
+  const loadRelated =
+    canView && canViewOfferings && (!repositoryArg || Boolean(fetchOfferingsOverride));
+  const [state, setState] = useState(() => initialProgramState(canView, loadRelated));
   const [searchValue, setSearchValue] = useState("");
   const [selectedSportTab, setSelectedSportTab] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -74,100 +85,125 @@ export function useAcademyProgramsViewModel(
   const [sortBy, setSortBy] = useState<string | undefined>(undefined);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc" | undefined>(undefined);
 
-  const loadOfferings = useCallback(async () => {
-    if (!canView) return;
-    if (repositoryArg && !fetchOfferingsOverride) return;
+  // Each access change retires old callbacks, including a saved confirmation.
+  const scope = useMemo(
+    () => ({ tenantId, userId, canView, canCreate, canPublish, canViewOfferings }),
+    [tenantId, userId, canView, canCreate, canPublish, canViewOfferings],
+  );
+  const active = useRef<typeof scope | null>(null);
+  const programsRequest = useRef(0);
+  const offeringsRequest = useRef(0);
+  const [stateScope, setStateScope] = useState(scope);
+  if (scope !== stateScope) {
+    setStateScope(scope);
+    setState(initialProgramState(canView, loadRelated));
+    setSearchValue("");
+    setSelectedSportTab("all");
+    setStatusFilter("all");
+    setSelectedItems([]);
+    setSortBy(undefined);
+    setSortDirection(undefined);
+  }
+  const cancelPublish = publishConfirmation.cancel;
+  useLayoutEffect(() => {
+    active.current = scope;
+    cancelPublish();
+    return () => {
+      active.current = null;
+    };
+  }, [scope, cancelPublish]);
 
-    setState((prev) => ({ ...prev, loadingOfferings: true }));
-    try {
-      const offerings = fetchOfferingsOverride
-        ? await fetchOfferingsOverride()
-        : await locator.offeringsRepository.fetchOfferings();
-      setState((prev) => ({
-        ...prev,
-        offerings: offerings ?? [],
-        loadingOfferings: false,
-      }));
-    } catch {
-      setState((prev) => ({
-        ...prev,
-        offerings: [],
-        loadingOfferings: false,
-      }));
-    }
-  }, [canView, fetchOfferingsOverride, locator.offeringsRepository, repositoryArg]);
+  const loadOfferings = useCallback(async () => {
+    if (!loadRelated || active.current !== scope) return;
+
+    const request = ++offeringsRequest.current;
+
+    const fetch = async () =>
+      fetchOfferingsOverride
+        ? fetchOfferingsOverride()
+        : locator.offeringsRepository.fetchOfferings();
+    const offerings = await fetch().catch(() => []);
+    if (active.current !== scope || request !== offeringsRequest.current) return;
+    setState((prev) => ({ ...prev, offerings: offerings ?? [], loadingOfferings: false }));
+  }, [scope, loadRelated, fetchOfferingsOverride, locator.offeringsRepository]);
 
   const loadData = useCallback(
     async (sportId?: string, targetSortBy = sortBy, targetSortDirection = sortDirection) => {
-      if (!canView) {
-        setState((prev) => ({ ...prev, stage: "ready", programs: [], sports: [] }));
-        return;
+      if (active.current !== scope) return;
+      const request = ++programsRequest.current;
+      if (!canView) return;
+      const fetchPrograms = async () =>
+        targetSortBy
+          ? repository.fetchPrograms(sportId, undefined, targetSortBy, targetSortDirection)
+          : repository.fetchPrograms(sportId);
+      const fetchSports = async () => repository.fetchSports();
+      const [programsResult, sportsResult] = await Promise.allSettled([
+        fetchPrograms(),
+        fetchSports(),
+      ]);
+      if (active.current !== scope || request !== programsRequest.current) return;
+      let programs: AcademyProgram[] = [];
+      let sports: SportTaxonomyItem[] = [];
+      let error: string | null = null;
+
+      if (programsResult.status === "fulfilled") {
+        programs = programsResult.value;
+      } else {
+        error =
+          programsResult.reason instanceof Error
+            ? programsResult.reason.message
+            : tRef.current("academyPrograms.loadFailed");
       }
 
-      setState((prev) => ({ ...prev, stage: "loading", errorMessage: null }));
-      try {
-        const [programsResult, sportsResult] = await Promise.allSettled([
-          targetSortBy
-            ? repository.fetchPrograms(sportId, undefined, targetSortBy, targetSortDirection)
-            : repository.fetchPrograms(sportId),
-          repository.fetchSports(),
-        ]);
+      let sportsError: string | null = null;
+      if (sportsResult.status === "fulfilled") {
+        sports = sportsResult.value;
+      } else {
+        sportsError =
+          sportsResult.reason instanceof Error
+            ? sportsResult.reason.message
+            : tRef.current("academyPrograms.sportsLoadFailed");
+      }
 
-        let programs: AcademyProgram[] = [];
-        let sports: SportTaxonomyItem[] = [];
-        let error: string | null = null;
+      setState((prev) => ({
+        ...prev,
+        stage: error ? "error" : "ready",
+        programs,
+        sports,
+        sportsError,
+        selectedSportId: sportId,
+        errorMessage: error,
+      }));
 
-        if (programsResult.status === "fulfilled") {
-          programs = programsResult.value;
-        } else {
-          error =
-            programsResult.reason instanceof Error
-              ? programsResult.reason.message
-              : tRef.current("academyPrograms.loadFailed");
-        }
-
-        let sportsError: string | null = null;
-        if (sportsResult.status === "fulfilled") {
-          sports = sportsResult.value;
-        } else {
-          sportsError =
-            sportsResult.reason instanceof Error
-              ? sportsResult.reason.message
-              : tRef.current("academyPrograms.sportsLoadFailed");
-        }
-
-        setState((prev) => ({
-          ...prev,
-          stage: error ? "error" : "ready",
-          programs,
-          sports,
-          sportsError,
-          selectedSportId: sportId,
-          errorMessage: error,
-        }));
-
-        if (error) {
-          toastRef.current.error({
-            title: tRef.current("academyPrograms.loadFailed"),
-            description: error,
-          });
-        }
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : tRef.current("academyPrograms.loadFailed");
-        setState((prev) => ({ ...prev, stage: "error", errorMessage: msg }));
+      if (error) {
         toastRef.current.error({
           title: tRef.current("academyPrograms.loadFailed"),
-          description: msg,
+          description: error,
         });
       }
     },
-    [canView, repository, sortBy, sortDirection],
+    [scope, canView, repository, sortBy, sortDirection],
   );
 
-  const handleSortChange = useCallback((column: string, direction: "asc" | "desc") => {
-    setSortBy(column);
-    setSortDirection(direction);
-  }, []);
+  const handleSortChange = useCallback(
+    (column: string, direction: "asc" | "desc") => {
+      if (
+        !canView ||
+        scope !== active.current ||
+        (column === sortBy && direction === sortDirection)
+      )
+        return;
+      setState((prev) => ({
+        ...prev,
+        stage: "loading",
+        loadingOfferings: loadRelated,
+        errorMessage: null,
+      }));
+      setSortBy(column);
+      setSortDirection(direction);
+    },
+    [scope, canView, sortBy, sortDirection, loadRelated],
+  );
 
   useEffect(() => {
     void loadData();
@@ -176,15 +212,17 @@ export function useAcademyProgramsViewModel(
 
   const setFilterSport = useCallback(
     (sportId?: string) => {
+      if (!canView || scope !== active.current) return;
+      setState((prev) => ({ ...prev, stage: "loading", errorMessage: null }));
       void loadData(sportId);
     },
-    [loadData],
+    [loadData, scope, canView],
   );
 
   const openCreateDialog = useCallback(() => {
-    if (!canCreate) return;
+    if (!canView || !canCreate || active.current !== scope) return;
     setState((prev) => ({ ...prev, isCreateOpen: true, errorMessage: null }));
-  }, [canCreate]);
+  }, [scope, canView, canCreate]);
 
   const closeCreateDialog = useCallback(() => {
     setState((prev) => ({ ...prev, isCreateOpen: false, errorMessage: null }));
@@ -192,10 +230,11 @@ export function useAcademyProgramsViewModel(
 
   const createProgram = useCallback(
     async (payload: CreateProgramPayload): Promise<boolean> => {
-      if (!canCreate) return false;
+      if (!canView || !canCreate || active.current !== scope) return false;
       setState((prev) => ({ ...prev, submitting: true, errorMessage: null }));
       try {
         const newProgram = await repository.createProgram(payload);
+        if (active.current !== scope) return false;
         setState((prev) => ({
           ...prev,
           submitting: false,
@@ -208,6 +247,7 @@ export function useAcademyProgramsViewModel(
         });
         return true;
       } catch (err: unknown) {
+        if (active.current !== scope) return false;
         const msg = err instanceof Error ? err.message : t("academyPrograms.createFailed");
         setState((prev) => ({ ...prev, submitting: false, errorMessage: msg }));
         toast.error({
@@ -217,12 +257,12 @@ export function useAcademyProgramsViewModel(
         return false;
       }
     },
-    [canCreate, repository, t, toast],
+    [scope, canView, canCreate, repository, t, toast],
   );
 
   const publishProgram = useCallback(
     async (id: string): Promise<boolean> => {
-      if (!canPublish) return false;
+      if (!canView || !canPublish || active.current !== scope) return false;
       setState((prev) => ({
         ...prev,
         submitting: true,
@@ -231,6 +271,7 @@ export function useAcademyProgramsViewModel(
       }));
       try {
         const updated = await repository.publishProgram(id);
+        if (active.current !== scope) return false;
         setState((prev) => ({
           ...prev,
           submitting: false,
@@ -243,6 +284,7 @@ export function useAcademyProgramsViewModel(
         });
         return true;
       } catch (err: unknown) {
+        if (active.current !== scope) return false;
         const msg = err instanceof Error ? err.message : t("academyPrograms.publishFailed");
         setState((prev) => ({
           ...prev,
@@ -257,12 +299,12 @@ export function useAcademyProgramsViewModel(
         return false;
       }
     },
-    [canPublish, repository, t, toast],
+    [scope, canView, canPublish, repository, t, toast],
   );
 
   const requestPublishProgram = useCallback(
     (program: AcademyProgram) => {
-      if (!canPublish) return;
+      if (!canView || !canPublish || active.current !== scope) return;
       publishConfirmation.requestConfirmation(
         async () => {
           await publishProgram(program.id);
@@ -275,7 +317,7 @@ export function useAcademyProgramsViewModel(
         },
       );
     },
-    [canPublish, publishConfirmation, publishProgram, t],
+    [scope, canView, canPublish, publishConfirmation, publishProgram, t],
   );
 
   const filteredPrograms = useMemo(() => {
@@ -316,11 +358,20 @@ export function useAcademyProgramsViewModel(
   );
 
   const reload = useCallback(async () => {
+    if (!canView || scope !== active.current) return;
+    setState((prev) => ({
+      ...prev,
+      stage: "loading",
+      loadingOfferings: loadRelated,
+      errorMessage: null,
+    }));
     await Promise.all([loadData(state.selectedSportId), loadOfferings()]);
-  }, [loadData, loadOfferings, state.selectedSportId]);
+  }, [loadData, loadOfferings, state.selectedSportId, scope, canView, loadRelated]);
 
   return {
     tenantId,
+    canViewOfferings,
+    canCreateOffering,
     canView,
     canCreate,
     canPublish,

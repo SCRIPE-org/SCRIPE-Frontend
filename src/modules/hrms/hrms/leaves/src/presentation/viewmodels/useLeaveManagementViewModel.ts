@@ -1,40 +1,89 @@
-"use client";
-
-import { useState, useEffect, useRef } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
-import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
-import { useI18n } from "@core/providers/i18n-provider";
+import { useState, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { hrmsContainer } from "../../../../di";
-import type { LeaveType } from "../../domain/entities/LeaveType";
-import type { PublicHoliday } from "../../domain/entities/PublicHoliday";
-import type { LeaveBalance } from "../../domain/entities/LeaveBalance";
 import type { LeaveRequest } from "../../domain/entities/LeaveRequest";
 import type {
   AdjustBalancePayload,
   SetOpeningBalancePayload,
   CalculateEntitlementPayload,
   CreateLeaveRequestPayload,
-  ApproveLeaveRequestPayload,
-  RejectLeaveRequestPayload,
-  CancelLeaveRequestPayload,
   AnnualLeaveCalculationPreviewModel,
   ExecuteCarryoverRequest,
   RecordLeaveSettlementRequest,
 } from "../../domain/interfaces/ILeaveService";
+import { useCallback, useLayoutEffect } from "react";
+import { useLeaveAccess, leaveTabs, type LeaveTab } from "./useLeaveAccess";
+import { useLeaveModals } from "./useLeaveModals";
+import { useLeaveMutations } from "./useLeaveMutations";
 
 export function useLeaveManagementViewModel() {
-  const queryClient = useQueryClient();
-  const tenantId = useCurrentTenantId();
-  const tenantScope = tenantId ?? "platform";
-  const { t } = useI18n();
-  const { success: toastSuccess, error: toastError } = useEnhancedToast();
+  return useLeaveWorkspace(useLeaveAccess());
+}
+export function useLeaveWorkspace({
+  key,
+  tenantScope,
+  userId,
+  tabs,
+  permissions,
+}: ReturnType<typeof useLeaveAccess>) {
+  const active = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    active.current = key;
+    return () => {
+      active.current = null;
+    };
+  }, [key]);
+  const scope = { tenantScope, isCurrent: () => active.current === key };
+  const [selectedTab, setActiveTab] = useState<LeaveTab>("balances");
+  const activeTab = tabs[selectedTab] ? selectedTab : leaveTabs.find((tab) => tabs[tab]);
   const repo = hrmsContainer.leaveRepository;
-
-  const [activeTab, setActiveTab] = useState<
-    "balances" | "requests" | "types" | "holidays" | "reports"
-  >("balances");
-  const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
+  const modals = useLeaveModals();
+  const {
+    adjustModalStaff,
+    openingModalStaff,
+    entitlementModalStaff,
+    editingLeaveType,
+    editingHoliday,
+    decisionModalAction,
+    decisionModalRequest,
+    setDecisionModalAction,
+    setDecisionModalRequest,
+    submitRequestModalOpen,
+  } = modals;
+  const {
+    adjustBalanceMutation,
+    setOpeningBalanceMutation,
+    calculateEntitlementMutation,
+    createLeaveTypeMutation,
+    updateLeaveTypeMutation,
+    seedDefaultTypesMutation,
+    createHolidayMutation,
+    updateHolidayMutation,
+    deleteHolidayMutation,
+    submitRequestMutation,
+    approveRequestMutation,
+    rejectRequestMutation,
+    cancelRequestMutation,
+    executeCarryoverMutation,
+    recordSettlementMutation,
+  } = useLeaveMutations(scope, permissions, modals);
+  const calculateWorkingDays = useCallback(
+    (params: { staffMemberId: string; startDate: string; endDate: string }) =>
+      repo.calculateWorkingDays(params),
+    [repo],
+  );
+  function canDecide(request: LeaveRequest, action: "approve" | "reject" | "cancel") {
+    if (!scope.isCurrent() || !tabs.requests) return false;
+    switch (action) {
+      case "approve":
+        return permissions.canApproveRequest && request.canApprove;
+      case "reject":
+        return permissions.canRejectRequest && request.canReject;
+      case "cancel":
+        return permissions.canCancelRequest && request.canCancel;
+    }
+  }
+  const [selectedYear, setSelectedYear] = useState<number>(() => new Date().getFullYear());
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [page, setPage] = useState<number>(1);
 
@@ -43,56 +92,11 @@ export function useLeaveManagementViewModel() {
   const [requestStaffFilter, setRequestStaffFilter] = useState<string>("");
   const [requestLeaveTypeFilter, setRequestLeaveTypeFilter] = useState<string>("");
   const [requestPage, setRequestPage] = useState<number>(1);
-
-  // Modal States
-  const [adjustModalStaff, setAdjustModalStaff] = useState<LeaveBalance | null>(null);
-  const [openingModalStaff, setOpeningModalStaff] = useState<LeaveBalance | null>(null);
-  const [entitlementModalStaff, setEntitlementModalStaff] = useState<LeaveBalance | null>(null);
-
-  const [leaveTypeModalOpen, setLeaveTypeModalOpen] = useState<boolean>(false);
-  const [editingLeaveType, setEditingLeaveType] = useState<LeaveType | null>(null);
-
-  const [holidayModalOpen, setHolidayModalOpen] = useState<boolean>(false);
-  const [editingHoliday, setEditingHoliday] = useState<PublicHoliday | null>(null);
-
-  const [submitRequestModalOpen, setSubmitRequestModalOpen] = useState<boolean>(false);
-  const [decisionModalAction, setDecisionModalAction] = useState<
-    "approve" | "reject" | "cancel" | null
-  >(null);
-  const [decisionModalRequest, setDecisionModalRequest] = useState<LeaveRequest | null>(null);
-
-  // Sprint 03 Modal & Report States
-  const [carryoverModalOpen, setCarryoverModalOpen] = useState<boolean>(false);
-  const [settlementModalStaff, setSettlementModalStaff] = useState<{
-    staffMemberId: string;
-    employeeCode: string;
-    fullName: string;
-    remainingDays: number;
-    year: number;
-  } | null>(null);
   const [upcomingDaysFilter, setUpcomingDaysFilter] = useState<number>(30);
   const [reportBranchFilter, setReportBranchFilter] = useState<string>("");
-
-  const prevTenantRef = useRef<string | null>(tenantId);
-  useEffect(() => {
-    if (prevTenantRef.current === tenantId) return;
-    prevTenantRef.current = tenantId;
-    setRequestStaffFilter("");
-    setRequestLeaveTypeFilter("");
-    setReportBranchFilter("");
-    setAdjustModalStaff(null);
-    setOpeningModalStaff(null);
-    setEntitlementModalStaff(null);
-    setDecisionModalRequest(null);
-    setSettlementModalStaff(null);
-    setPage(1);
-    setRequestPage(1);
-  }, [tenantId]);
-
-  // ── Queries ─────────────────────────────────────────────────────────────
-
   const balancesQuery = useQuery({
-    queryKey: ["hrms", tenantScope, "leave-balances", selectedYear, searchTerm, page],
+    enabled: activeTab === "balances",
+    queryKey: ["hrms", tenantScope, "leave-balances", userId, selectedYear, searchTerm, page],
     queryFn: () =>
       repo.getLeaveBalances({
         year: selectedYear,
@@ -103,10 +107,12 @@ export function useLeaveManagementViewModel() {
   });
 
   const requestsQuery = useQuery({
+    enabled: activeTab === "requests",
     queryKey: [
       "hrms",
       tenantScope,
       "leave-requests",
+      userId,
       requestStatusFilter,
       requestStaffFilter,
       requestLeaveTypeFilter,
@@ -123,17 +129,27 @@ export function useLeaveManagementViewModel() {
   });
 
   const typesQuery = useQuery({
-    queryKey: ["hrms", tenantScope, "leave-types"],
+    enabled:
+      tabs.types && (activeTab === "types" || activeTab === "requests" || submitRequestModalOpen),
+    queryKey: ["hrms", tenantScope, "leave-types", userId],
     queryFn: () => repo.getLeaveTypes(true),
   });
 
   const holidaysQuery = useQuery({
-    queryKey: ["hrms", tenantScope, "public-holidays", selectedYear],
+    enabled: activeTab === "holidays",
+    queryKey: ["hrms", tenantScope, "public-holidays", userId, selectedYear],
     queryFn: () => repo.getPublicHolidays(selectedYear),
   });
 
   const summaryReportQuery = useQuery({
-    queryKey: ["hrms", tenantScope, "leave-reports-summary", selectedYear, reportBranchFilter],
+    queryKey: [
+      "hrms",
+      tenantScope,
+      "leave-reports-summary",
+      userId,
+      selectedYear,
+      reportBranchFilter,
+    ],
     queryFn: () => repo.getSummaryReport(selectedYear, reportBranchFilter || undefined),
     enabled: activeTab === "reports",
   });
@@ -143,6 +159,7 @@ export function useLeaveManagementViewModel() {
       "hrms",
       tenantScope,
       "leave-reports-upcoming",
+      userId,
       upcomingDaysFilter,
       reportBranchFilter,
     ],
@@ -150,78 +167,6 @@ export function useLeaveManagementViewModel() {
       repo.getUpcomingApprovedLeaves(upcomingDaysFilter, reportBranchFilter || undefined),
     enabled: activeTab === "reports",
   });
-
-  // ── Mutations ────────────────────────────────────────────────────────────
-
-  const adjustBalanceMutation = useMutation({
-    mutationFn: ({
-      staffMemberId,
-      year,
-      payload,
-    }: {
-      staffMemberId: string;
-      year: number;
-      payload: AdjustBalancePayload;
-    }) => repo.adjustBalance(staffMemberId, year, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-balances"] });
-      setAdjustModalStaff(null);
-      toastSuccess({
-        title: t("common.success"),
-        description: t("leaves.actions.adjustBalance"),
-      });
-    },
-    onError: (err: unknown) => {
-      toastError(err instanceof Error ? err.message : t("common.unknownError"));
-    },
-  });
-
-  const setOpeningBalanceMutation = useMutation({
-    mutationFn: ({
-      staffMemberId,
-      year,
-      payload,
-    }: {
-      staffMemberId: string;
-      year: number;
-      payload: SetOpeningBalancePayload;
-    }) => repo.setOpeningBalance(staffMemberId, year, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-balances"] });
-      setOpeningModalStaff(null);
-      toastSuccess({
-        title: t("common.success"),
-        description: t("leaves.actions.setOpening"),
-      });
-    },
-    onError: (err: unknown) => {
-      toastError(err instanceof Error ? err.message : t("common.unknownError"));
-    },
-  });
-
-  const calculateEntitlementMutation = useMutation({
-    mutationFn: ({
-      staffMemberId,
-      year,
-      payload,
-    }: {
-      staffMemberId: string;
-      year: number;
-      payload: CalculateEntitlementPayload;
-    }) => repo.calculateEntitlement(staffMemberId, year, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-balances"] });
-      setEntitlementModalStaff(null);
-      toastSuccess({
-        title: t("common.success"),
-        description: t("leaves.actions.calculateEntitlement"),
-      });
-    },
-    onError: (err: unknown) => {
-      toastError(err instanceof Error ? err.message : t("common.unknownError"));
-    },
-  });
-
   const previewEntitlement = async (
     staffMemberId: string,
     year: number,
@@ -229,210 +174,41 @@ export function useLeaveManagementViewModel() {
   ): Promise<AnnualLeaveCalculationPreviewModel> => {
     return repo.previewEntitlement(staffMemberId, year, payload);
   };
-
-  const createLeaveTypeMutation = useMutation({
-    mutationFn: (data: Record<string, unknown>) => repo.createLeaveType(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-types"] });
-      setLeaveTypeModalOpen(false);
-      toastSuccess({
-        title: t("common.success"),
-        description: t("leaves.actions.newLeaveType"),
-      });
-    },
-    onError: (err: unknown) => {
-      toastError(err instanceof Error ? err.message : t("common.unknownError"));
-    },
-  });
-
-  const updateLeaveTypeMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Record<string, unknown> }) =>
-      repo.updateLeaveType(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-types"] });
-      setLeaveTypeModalOpen(false);
-      setEditingLeaveType(null);
-      toastSuccess(t("common.success"));
-    },
-    onError: (err: unknown) => {
-      toastError(err instanceof Error ? err.message : t("common.unknownError"));
-    },
-  });
-
-  const seedDefaultTypesMutation = useMutation({
-    mutationFn: () => repo.seedDefaultLeaveTypes(),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-types"] });
-      toastSuccess({
-        title: t("common.success"),
-        description: t("leaves.actions.seedDefaults"),
-      });
-    },
-    onError: (err: unknown) => {
-      toastError(err instanceof Error ? err.message : t("common.unknownError"));
-    },
-  });
-
-  const createHolidayMutation = useMutation({
-    mutationFn: (data: Record<string, unknown>) => repo.createPublicHoliday(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "public-holidays"] });
-      setHolidayModalOpen(false);
-      toastSuccess({
-        title: t("common.success"),
-        description: t("leaves.actions.newHoliday"),
-      });
-    },
-    onError: (err: unknown) => {
-      toastError(err instanceof Error ? err.message : t("common.unknownError"));
-    },
-  });
-
-  const updateHolidayMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Record<string, unknown> }) =>
-      repo.updatePublicHoliday(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "public-holidays"] });
-      setHolidayModalOpen(false);
-      setEditingHoliday(null);
-      toastSuccess(t("common.success"));
-    },
-    onError: (err: unknown) => {
-      toastError(err instanceof Error ? err.message : t("common.unknownError"));
-    },
-  });
-
-  const deleteHolidayMutation = useMutation({
-    mutationFn: (id: string) => repo.deletePublicHoliday(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "public-holidays"] });
-      toastSuccess(t("common.success"));
-    },
-    onError: (err: unknown) => {
-      toastError(err instanceof Error ? err.message : t("common.unknownError"));
-    },
-  });
-
-  // Leave Requests mutations
-  const submitRequestMutation = useMutation({
-    mutationFn: (payload: CreateLeaveRequestPayload) => repo.submitLeaveRequest(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-requests"] });
-      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-balances"] });
-      setSubmitRequestModalOpen(false);
-      toastSuccess({
-        title: t("common.success"),
-        description: t("leaves.actions.submitRequest"),
-      });
-    },
-    onError: (err: unknown) => {
-      toastError(err instanceof Error ? err.message : t("common.unknownError"));
-    },
-  });
-
-  const approveRequestMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: ApproveLeaveRequestPayload }) =>
-      repo.approveLeaveRequest(id, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-requests"] });
-      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-balances"] });
-      setDecisionModalAction(null);
-      setDecisionModalRequest(null);
-      toastSuccess({
-        title: t("common.success"),
-        description: t("leaves.actions.approve"),
-      });
-    },
-    onError: (err: unknown) => {
-      toastError(err instanceof Error ? err.message : t("common.unknownError"));
-    },
-  });
-
-  const rejectRequestMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: RejectLeaveRequestPayload }) =>
-      repo.rejectLeaveRequest(id, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-requests"] });
-      setDecisionModalAction(null);
-      setDecisionModalRequest(null);
-      toastSuccess({
-        title: t("common.success"),
-        description: t("leaves.actions.reject"),
-      });
-    },
-    onError: (err: unknown) => {
-      toastError(err instanceof Error ? err.message : t("common.unknownError"));
-    },
-  });
-
-  const cancelRequestMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: CancelLeaveRequestPayload }) =>
-      repo.cancelLeaveRequest(id, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-requests"] });
-      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-balances"] });
-      setDecisionModalAction(null);
-      setDecisionModalRequest(null);
-      toastSuccess({
-        title: t("common.success"),
-        description: t("leaves.actions.cancelRequest"),
-      });
-    },
-    onError: (err: unknown) => {
-      toastError(err instanceof Error ? err.message : t("common.unknownError"));
-    },
-  });
-
-  const executeCarryoverMutation = useMutation({
-    mutationFn: (payload: ExecuteCarryoverRequest) => repo.executeCarryover(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-balances"] });
-      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-reports-summary"] });
-      setCarryoverModalOpen(false);
-      toastSuccess({
-        title: t("common.success"),
-        description: t("leaves.actions.executeCarryover"),
-      });
-    },
-    onError: (err: unknown) => {
-      toastError(err instanceof Error ? err.message : t("common.unknownError"));
-    },
-  });
-
-  const recordSettlementMutation = useMutation({
-    mutationFn: (payload: RecordLeaveSettlementRequest) => repo.recordSettlement(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-balances"] });
-      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-reports-summary"] });
-      setSettlementModalStaff(null);
-      toastSuccess({
-        title: t("common.success"),
-        description: t("leaves.actions.recordSettlement"),
-      });
-    },
-    onError: (err: unknown) => {
-      toastError(err instanceof Error ? err.message : t("common.unknownError"));
-    },
-  });
-
   return {
     // State
     activeTab,
+    permissions,
+    tabs,
     setActiveTab,
     selectedYear,
-    setSelectedYear,
+    setSelectedYear: (year: number) => {
+      setSelectedYear(year);
+      setPage(1);
+    },
     searchTerm,
-    setSearchTerm,
+    setSearchTerm: (term: string) => {
+      setSearchTerm(term);
+      setPage(1);
+    },
     page,
     setPage,
 
     // Leave Requests filter state
     requestStatusFilter,
-    setRequestStatusFilter,
+    setRequestStatusFilter: (val: string) => {
+      setRequestStatusFilter(val);
+      setRequestPage(1);
+    },
     requestStaffFilter,
-    setRequestStaffFilter,
+    setRequestStaffFilter: (val: string) => {
+      setRequestStaffFilter(val);
+      setRequestPage(1);
+    },
     requestLeaveTypeFilter,
-    setRequestLeaveTypeFilter,
+    setRequestLeaveTypeFilter: (val: string) => {
+      setRequestLeaveTypeFilter(val);
+      setRequestPage(1);
+    },
     requestPage,
     setRequestPage,
 
@@ -460,32 +236,7 @@ export function useLeaveManagementViewModel() {
     holidays: holidaysQuery.data ?? [],
     isHolidaysLoading: holidaysQuery.isLoading,
 
-    // Modal Triggers
-    adjustModalStaff,
-    setAdjustModalStaff,
-    openingModalStaff,
-    setOpeningModalStaff,
-    entitlementModalStaff,
-    setEntitlementModalStaff,
-
-    leaveTypeModalOpen,
-    setLeaveTypeModalOpen,
-    editingLeaveType,
-    setEditingLeaveType,
-
-    holidayModalOpen,
-    setHolidayModalOpen,
-    editingHoliday,
-    setEditingHoliday,
-
-    submitRequestModalOpen,
-    setSubmitRequestModalOpen,
-    decisionModalAction,
-    setDecisionModalAction,
-    decisionModalRequest,
-    setDecisionModalRequest,
-
-    // Actions
+    ...modals,
     adjustBalance: (payload: AdjustBalancePayload) => {
       if (!adjustModalStaff) return;
       adjustBalanceMutation.mutate({
@@ -548,12 +299,18 @@ export function useLeaveManagementViewModel() {
     isSubmittingRequest: submitRequestMutation.isPending,
 
     openDecisionModal: (request: LeaveRequest, action: "approve" | "reject" | "cancel") => {
+      if (!canDecide(request, action)) return;
       setDecisionModalRequest(request);
       setDecisionModalAction(action);
     },
 
     executeDecision: (reason: string) => {
-      if (!decisionModalRequest || !decisionModalAction) return;
+      if (
+        !decisionModalRequest ||
+        !decisionModalAction ||
+        !canDecide(decisionModalRequest, decisionModalAction)
+      )
+        return;
 
       if (decisionModalAction === "approve") {
         approveRequestMutation.mutate({
@@ -577,11 +334,6 @@ export function useLeaveManagementViewModel() {
       rejectRequestMutation.isPending ||
       cancelRequestMutation.isPending,
 
-    // Sprint 03 Reports, Carryover & Settlement
-    carryoverModalOpen,
-    setCarryoverModalOpen,
-    settlementModalStaff,
-    setSettlementModalStaff,
     upcomingDaysFilter,
     setUpcomingDaysFilter,
     reportBranchFilter,
@@ -596,7 +348,6 @@ export function useLeaveManagementViewModel() {
     recordSettlement: (payload: RecordLeaveSettlementRequest) =>
       recordSettlementMutation.mutate(payload),
     isRecordingSettlement: recordSettlementMutation.isPending,
-    calculateWorkingDays: (params: { staffMemberId: string; startDate: string; endDate: string }) =>
-      repo.calculateWorkingDays(params),
+    calculateWorkingDays,
   };
 }

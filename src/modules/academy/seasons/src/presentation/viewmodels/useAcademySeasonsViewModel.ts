@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useLayoutEffect, useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { fetchSeasonData } from "./fetchSeasonData";
 import { usePermission } from "@core/hooks/use-permission";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -75,6 +76,33 @@ export function deriveSeasonCode(season: AcademySeason): string {
   return `ACAD-${year}-${cleaned}`;
 }
 
+async function fetchSeasonList(repository: IAcademySeasonsRepository) {
+  return repository.fetchSeasons();
+}
+
+function initialState(
+  canView: boolean,
+  withMetrics: boolean,
+  initialSeasonId?: string | null,
+): AcademySeasonsViewModelState {
+  return {
+    stage: canView ? "loading" : "ready",
+    seasons: [],
+    selectedSeasonId: initialSeasonId || null,
+    isCreateOpen: false,
+    submitting: false,
+    errorMessage: null,
+    programs: [],
+    offerings: [],
+    groups: [],
+    enrollments: [],
+    sessions: [],
+    metricsLoading: canView && withMetrics,
+    metricsLoaded: false,
+    metricsError: null,
+  };
+}
+
 export function useAcademySeasonsViewModel(
   repositoryArg?: IAcademySeasonsRepository,
   initialSeasonId?: string | null,
@@ -96,167 +124,100 @@ export function useAcademySeasonsViewModel(
   const canCreate = usePermission(ACADEMY_PERMISSIONS.ACADEMY_PROGRAMS_CREATE);
   const canUpdate = usePermission(ACADEMY_PERMISSIONS.ACADEMY_PROGRAMS_UPDATE);
 
-  const [state, setState] = useState<AcademySeasonsViewModelState>({
-    stage: "loading",
-    seasons: [],
-    selectedSeasonId: initialSeasonId || null,
-    isCreateOpen: false,
-    submitting: false,
-    errorMessage: null,
-    programs: [],
-    offerings: [],
-    groups: [],
-    enrollments: [],
-    sessions: [],
-    metricsLoading: false,
-    metricsLoaded: false,
-    metricsError: null,
-  });
-
+  const scope = useMemo(
+    () => ({ tenantId, userId, canView, canCreate, canUpdate }),
+    [tenantId, userId, canView, canCreate, canUpdate],
+  );
+  const active = useRef<typeof scope | null>(null);
+  const lists = useRef(0);
+  const metrics = useRef(0);
+  useLayoutEffect(() => {
+    active.current = scope;
+    return () => {
+      active.current = null;
+    };
+  }, [scope]);
+  const withMetrics = Boolean(!repositoryArg || relatedReposArg);
+  const [state, setState] = useState(() => initialState(canView, withMetrics, initialSeasonId));
   const [searchValue, setSearchValue] = useState("");
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
-
+  const [previous, setPrevious] = useState(scope);
+  if (previous !== scope) {
+    setPrevious(scope);
+    setState(initialState(canView, withMetrics, initialSeasonId));
+    setSearchValue("");
+    setSelectedItems([]);
+  }
   const loadData = useCallback(async () => {
-    if (!canView) {
-      setState((prev) => ({ ...prev, stage: "ready", seasons: [] }));
-      return;
-    }
-
-    setState((prev) => ({ ...prev, stage: "loading", errorMessage: null }));
-    try {
-      const seasons = await repository.fetchSeasons();
-      setState((prev) => {
-        let activeId = prev.selectedSeasonId;
-        if (!activeId && seasons.length > 0) {
-          const activeSeason = seasons.find((s) => s.status === "Active") || seasons[0];
-          activeId = activeSeason.id;
-        } else if (activeId && !seasons.some((s) => s.id === activeId) && seasons.length > 0) {
-          activeId = seasons[0].id;
-        }
-        return {
-          ...prev,
-          stage: "ready",
-          seasons,
-          selectedSeasonId: activeId,
-        };
+    if (active.current !== scope) return;
+    const request = ++lists.current;
+    const current = () => active.current === scope && request === lists.current;
+    if (!canView) return;
+    return fetchSeasonList(repository)
+      .then((seasons) => {
+        if (!current()) return;
+        setState((prev) => {
+          let activeId = prev.selectedSeasonId;
+          if (!activeId && seasons.length > 0) {
+            const activeSeason = seasons.find((s) => s.status === "Active") || seasons[0];
+            activeId = activeSeason.id;
+          } else if (activeId && !seasons.some((s) => s.id === activeId) && seasons.length > 0) {
+            activeId = seasons[0].id;
+          }
+          return {
+            ...prev,
+            stage: "ready",
+            seasons,
+            selectedSeasonId: activeId,
+          };
+        });
+      })
+      .catch((err: unknown) => {
+        if (!current()) return;
+        const msg = err instanceof Error ? err.message : tRef.current("academySeasons.loadFailed");
+        setState((prev) => ({ ...prev, stage: "error", errorMessage: msg }));
+        toastRef.current.error({
+          title: tRef.current("academySeasons.loadFailed"),
+          description: msg,
+        });
       });
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : tRef.current("academySeasons.loadFailed");
-      setState((prev) => ({ ...prev, stage: "error", errorMessage: msg }));
-      toastRef.current.error({
-        title: tRef.current("academySeasons.loadFailed"),
-        description: msg,
-      });
-    }
-  }, [canView, repository]);
+  }, [canView, repository, scope]);
 
   const loadRelatedData = useCallback(async () => {
-    if (!canView) return;
+    if (!canView || active.current !== scope) return;
+    const request = ++metrics.current;
+    const current = () => active.current === scope && request === metrics.current;
     // Skip cross-repo network lookups when unit tests pass an isolated mock repository
     if (repositoryArg && !relatedReposArg) return;
 
-    setState((prev) => ({
-      ...prev,
-      metricsLoading: true,
-      metricsLoaded: false,
-      metricsError: null,
-    }));
+    return fetchSeasonData(locator, relatedReposArg, current)
+      .then((data) => {
+        if (!current()) return;
 
-    try {
-      const fetchPrograms = relatedReposArg?.fetchPrograms
-        ? relatedReposArg.fetchPrograms
-        : () => locator.programsRepository.fetchPrograms();
-      const fetchOfferings = relatedReposArg?.fetchOfferings
-        ? relatedReposArg.fetchOfferings
-        : () => locator.offeringsRepository.fetchOfferings();
-      const fetchGroups = relatedReposArg?.fetchGroups
-        ? relatedReposArg.fetchGroups
-        : () => locator.groupsRepository.getGroups();
-      const fetchEnrollments = relatedReposArg?.fetchEnrollments
-        ? relatedReposArg.fetchEnrollments
-        : () => locator.enrollmentsRepository.getEnrollments();
-      const fetchAllSessions = relatedReposArg?.fetchAllSessions
-        ? relatedReposArg.fetchAllSessions
-        : async (): Promise<SeasonSessionSummary[]> => {
-            const pageSize = 200;
-            const firstPage = await locator.sessionsRepository.list({
-              page: 1,
-              pageSize,
-            });
-            const items: SeasonSessionSummary[] = (firstPage?.items ?? []).map((s) => ({
-              id: s.id,
-              offeringId: s.data?.offeringId ?? null,
-              groupId: s.data?.groupId ?? null,
-              locationNameEn: s.data?.locationNameEn ?? null,
-              locationNameAr: s.data?.locationNameAr ?? null,
-              externalLocationId: s.data?.externalLocationId ?? null,
-              venueReservationId: s.data?.venueReservationId ?? null,
-            }));
-            const totalCount = firstPage?.totalCount ?? items.length;
-            const totalPages = Math.ceil(totalCount / pageSize);
-            for (let page = 2; page <= totalPages; page += 1) {
-              const nextPage = await locator.sessionsRepository.list({
-                page,
-                pageSize,
-              });
-              for (const s of nextPage?.items ?? []) {
-                items.push({
-                  id: s.id,
-                  offeringId: s.data?.offeringId ?? null,
-                  groupId: s.data?.groupId ?? null,
-                  locationNameEn: s.data?.locationNameEn ?? null,
-                  locationNameAr: s.data?.locationNameAr ?? null,
-                  externalLocationId: s.data?.externalLocationId ?? null,
-                  venueReservationId: s.data?.venueReservationId ?? null,
-                });
-              }
-            }
-            return items;
-          };
-
-      const [programs, offerings, groups, enrollments, sessions] = await Promise.all([
-        fetchPrograms(),
-        fetchOfferings(),
-        fetchGroups(),
-        fetchEnrollments(),
-        fetchAllSessions(),
-      ]);
-
-      setState((prev) => ({
-        ...prev,
-        programs: programs ?? [],
-        offerings: offerings ?? [],
-        groups: groups ?? [],
-        enrollments: enrollments ?? [],
-        sessions: sessions ?? [],
-        metricsLoading: false,
-        metricsLoaded: true,
-      }));
-    } catch (error) {
-      const msg =
-        error instanceof Error
-          ? error.message
-          : tRef.current("academySeasons.metricsUnavailableDesc");
-      setState((prev) => ({
-        ...prev,
-        metricsLoading: false,
-        metricsError: msg,
-      }));
-      toastRef.current.error({
-        title: tRef.current("academySeasons.metricsUnavailableTitle"),
-        description: msg,
+        setState((prev) => ({
+          ...prev,
+          ...data,
+          metricsLoading: false,
+          metricsLoaded: true,
+        }));
+      })
+      .catch((error: unknown) => {
+        if (!current()) return;
+        const msg =
+          error instanceof Error
+            ? error.message
+            : tRef.current("academySeasons.metricsUnavailableDesc");
+        setState((prev) => ({
+          ...prev,
+          metricsLoading: false,
+          metricsError: msg,
+        }));
+        toastRef.current.error({
+          title: tRef.current("academySeasons.metricsUnavailableTitle"),
+          description: msg,
+        });
       });
-    }
-  }, [
-    canView,
-    locator.enrollmentsRepository,
-    locator.groupsRepository,
-    locator.offeringsRepository,
-    locator.programsRepository,
-    locator.sessionsRepository,
-    relatedReposArg,
-    repositoryArg,
-  ]);
+  }, [canView, scope, locator, relatedReposArg, repositoryArg]);
 
   useEffect(() => {
     void loadData();
@@ -268,9 +229,9 @@ export function useAcademySeasonsViewModel(
   }, []);
 
   const openCreateDialog = useCallback(() => {
-    if (!canCreate) return;
+    if (!canView || !canCreate || active.current !== scope) return;
     setState((prev) => ({ ...prev, isCreateOpen: true, errorMessage: null }));
-  }, [canCreate]);
+  }, [canView, canCreate, scope]);
 
   const closeCreateDialog = useCallback(() => {
     setState((prev) => ({ ...prev, isCreateOpen: false, errorMessage: null }));
@@ -278,10 +239,11 @@ export function useAcademySeasonsViewModel(
 
   const createSeason = useCallback(
     async (payload: CreateSeasonPayload): Promise<boolean> => {
-      if (!canCreate) return false;
+      if (!canView || !canCreate || active.current !== scope) return false;
       setState((prev) => ({ ...prev, submitting: true, errorMessage: null }));
       try {
         const newSeason = await repository.createSeason(payload);
+        if (active.current !== scope) return false;
         setState((prev) => ({
           ...prev,
           submitting: false,
@@ -295,6 +257,7 @@ export function useAcademySeasonsViewModel(
         });
         return true;
       } catch (err: unknown) {
+        if (active.current !== scope) return false;
         const msg =
           parseApiValidationError(err, ["nameEn", "nameAr", "startDate", "endDate"])
             .summaryMessage || t("academySeasons.createFailed");
@@ -306,15 +269,16 @@ export function useAcademySeasonsViewModel(
         return false;
       }
     },
-    [canCreate, repository, t, toast],
+    [canCreate, repository, t, toast, canView, scope],
   );
 
   const updateSeason = useCallback(
     async (id: string, payload: UpdateSeasonPayload): Promise<boolean> => {
-      if (!canUpdate) return false;
+      if (!canView || !canUpdate || active.current !== scope) return false;
       setState((prev) => ({ ...prev, submitting: true, errorMessage: null }));
       try {
         const updated = await repository.updateSeason(id, payload);
+        if (active.current !== scope) return false;
         setState((prev) => ({
           ...prev,
           submitting: false,
@@ -326,6 +290,7 @@ export function useAcademySeasonsViewModel(
         });
         return true;
       } catch (err: unknown) {
+        if (active.current !== scope) return false;
         const msg =
           parseApiValidationError(err, ["nameEn", "nameAr", "startDate", "endDate", "status"])
             .summaryMessage || t("academySeasons.updateFailed");
@@ -337,7 +302,7 @@ export function useAcademySeasonsViewModel(
         return false;
       }
     },
-    [canUpdate, repository, t, toast],
+    [canUpdate, repository, t, toast, canView, scope],
   );
 
   const filteredSeasons = useMemo(() => {
@@ -371,9 +336,24 @@ export function useAcademySeasonsViewModel(
     [filteredSeasons.length],
   );
 
+  const reload = useCallback(async () => {
+    if (!canView || active.current !== scope) return;
+    setState((prev) => ({ ...prev, stage: "loading", errorMessage: null }));
+    await loadData();
+  }, [canView, scope, loadData]);
+  const reloadRelated = useCallback(async () => {
+    if (!withMetrics || !canView || active.current !== scope) return;
+    setState((prev) => ({
+      ...prev,
+      metricsLoading: true,
+      metricsLoaded: false,
+      metricsError: null,
+    }));
+    await loadRelatedData();
+  }, [canView, scope, withMetrics, loadRelatedData]);
   const refreshAll = useCallback(async () => {
-    await Promise.all([loadData(), loadRelatedData()]);
-  }, [loadData, loadRelatedData]);
+    await Promise.all([reload(), reloadRelated()]);
+  }, [reload, reloadRelated]);
 
   return {
     tenantId,
@@ -386,8 +366,8 @@ export function useAcademySeasonsViewModel(
     closeCreateDialog,
     createSeason,
     updateSeason,
-    reload: loadData,
-    reloadRelated: loadRelatedData,
+    reload,
+    reloadRelated,
     items: filteredSeasons,
     loading: state.stage === "loading",
     error: state.errorMessage,
