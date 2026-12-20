@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Skeleton } from "@core/ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
 import { useI18n } from "@core/providers/i18n-provider";
 import { cn } from "@core/common/utils";
@@ -70,28 +71,38 @@ export function FormConflictBanner({
       <p className="m-0 text-xs text-nx-ink-2">{t("recordExperience.conflict.description")}</p>
 
       {conflict.diffs.length > 0 && (
-        <div className="overflow-x-auto">
-          <table className={styles.conflictTable}>
-            <thead>
-              <tr>
-                <th>{t("recordExperience.conflict.fieldColumn")}</th>
-                <th>{t("recordExperience.conflict.previousColumn")}</th>
-                <th>{t("recordExperience.conflict.serverColumn")}</th>
-                <th>{t("recordExperience.conflict.draftColumn")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {conflict.diffs.map((row) => (
-                <tr key={row.field}>
-                  <td className="font-medium text-nx-ink">{row.label}</td>
-                  <td className="text-nx-ink-2">{row.previousValue}</td>
-                  <td className="font-medium text-nx-ink">{row.serverValue}</td>
-                  <td className="font-medium text-nx-accent">{row.draftValue}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table className={styles.conflictTable}>
+          <TableHeader>
+            <TableRow className="transition-none hover:bg-transparent">
+              <TableHead className="h-auto px-2 py-1.5">
+                {t("recordExperience.conflict.fieldColumn")}
+              </TableHead>
+              <TableHead className="h-auto px-2 py-1.5">
+                {t("recordExperience.conflict.previousColumn")}
+              </TableHead>
+              <TableHead className="h-auto px-2 py-1.5">
+                {t("recordExperience.conflict.serverColumn")}
+              </TableHead>
+              <TableHead className="h-auto px-2 py-1.5">
+                {t("recordExperience.conflict.draftColumn")}
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {conflict.diffs.map((row) => (
+              <TableRow key={row.field}>
+                <TableCell className="px-2 py-1.5 font-medium text-nx-ink">{row.label}</TableCell>
+                <TableCell className="px-2 py-1.5 text-nx-ink-2">{row.previousValue}</TableCell>
+                <TableCell className="px-2 py-1.5 font-medium text-nx-ink">
+                  {row.serverValue}
+                </TableCell>
+                <TableCell className="px-2 py-1.5 font-medium text-nx-accent">
+                  {row.draftValue}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       )}
 
       <div className="mt-2 flex flex-wrap items-center gap-2">

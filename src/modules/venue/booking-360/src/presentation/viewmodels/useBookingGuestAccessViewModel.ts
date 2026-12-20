@@ -34,6 +34,7 @@ export function useBookingGuestAccessViewModel({
   const [generating, setGenerating] = useState(false);
   const [sending, setSending] = useState(false);
   const [revoking, setRevoking] = useState(false);
+  const [revokeConfirmOpen, setRevokeConfirmOpen] = useState(false);
   const [sendSuccess, setSendSuccess] = useState<string | null>(null);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
 
@@ -54,8 +55,28 @@ export function useBookingGuestAccessViewModel({
   }, [booking360Repository, reservationId]);
 
   useEffect(() => {
-    void loadStatus();
-  }, [loadStatus]);
+    let active = true;
+    void booking360Repository
+      .getGuestAccessStatus(reservationId)
+      .then((res) => {
+        if (!active) return;
+        setStatus(res);
+      })
+      .catch(() => {
+        if (!active) return;
+        setStatus({
+          hasActiveLink: false,
+          isRevoked: false,
+        });
+      })
+      .finally(() => {
+        if (!active) return;
+        setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [booking360Repository, reservationId]);
 
   const handleGenerateLink = async () => {
     try {
@@ -131,16 +152,12 @@ export function useBookingGuestAccessViewModel({
     }
   };
 
-  const handleRevokeLink = async () => {
-    if (
-      typeof window !== "undefined" &&
-      !window.confirm(
-        "Are you sure you want to revoke this guest link? The customer will no longer be able to view or manage their booking with it.",
-      )
-    ) {
-      return;
-    }
+  const requestRevokeLink = () => {
+    setRevokeConfirmOpen(true);
+  };
 
+  const handleRevokeLink = async () => {
+    setRevokeConfirmOpen(false);
     try {
       setRevoking(true);
       setFeedbackError(null);
@@ -166,12 +183,15 @@ export function useBookingGuestAccessViewModel({
     generating,
     sending,
     revoking,
+    revokeConfirmOpen,
+    setRevokeConfirmOpen,
     sendSuccess,
     feedbackError,
     handleGenerateLink,
     handleCopyLink,
     handleCopyPin,
     handleSendLink,
+    requestRevokeLink,
     handleRevokeLink,
   };
 }

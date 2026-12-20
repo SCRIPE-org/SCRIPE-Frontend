@@ -28,12 +28,17 @@ const getCellDensity = (spacing: string | undefined) =>
 /**
  * Table component with automatic RTL/LTR support
  */
-const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
-  ({ className, dir, ...props }, ref) => {
+interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
+  /** Optional class override for the overflow wrapper (e.g. preserving sticky headers on lg+). */
+  wrapperClassName?: string;
+}
+
+const Table = React.forwardRef<HTMLTableElement, TableProps>(
+  ({ className, wrapperClassName, dir, ...props }, ref) => {
     const { direction } = useI18n();
 
     return (
-      <div className="relative w-full overflow-auto" dir={dir ?? direction}>
+      <div className={cn("relative w-full overflow-auto", wrapperClassName)} dir={dir ?? direction}>
         <table ref={ref} className={cn("w-full caption-bottom text-sm", className)} {...props} />
       </div>
     );
