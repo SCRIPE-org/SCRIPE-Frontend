@@ -29,6 +29,7 @@ export interface IAuthService {
     principalType?: "admin" | "customer_account",
   ): Promise<LoginResponseModel>;
   getCurrentPrincipal<T>(options?: {
+    principalType?: "admin" | "customer_account";
     skipAuthRefresh?: boolean;
     accessToken?: string;
     signal?: AbortSignal;

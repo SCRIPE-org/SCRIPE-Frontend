@@ -30,6 +30,21 @@ export interface LoginRequestJson {
   breakGlass?: boolean;
 }
 
+/** Self profile returned by GET /customer-accounts/current. No operational grants. */
+export interface CustomerAccountProfileJson {
+  id: string;
+  tenantId: string;
+  username: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  phoneNumber?: string | null;
+  email?: string | null;
+  imageUrl?: string | null;
+  isActive: boolean;
+  isEmailVerified: boolean;
+  isPhoneVerified: boolean;
+}
+
 export interface UserProfileJson {
   id: string;
   username: string;

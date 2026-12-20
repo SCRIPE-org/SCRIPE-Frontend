@@ -6,6 +6,7 @@ export const AUTH_CORE_ENDPOINTS = {
   CUSTOMER_ACCOUNT_REFRESH: `${V1}/auth/customer-account/refresh`,
   LOGOUT: `${V1}/auth/admin/logout`,
   REFRESH: `${V1}/auth/admin/refresh`,
+  CUSTOMER_ACCOUNT_CURRENT: `${V1}/customer-accounts/current`,
   PRINCIPAL: `${V1}/auth/admin/principal`,
   DOSSIER: `${V1}/account/dossier`,
   IMPERSONATE: (id: string) => `${V1}/auth/admin/impersonate/${id}`,

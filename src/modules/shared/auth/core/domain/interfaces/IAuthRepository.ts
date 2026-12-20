@@ -51,7 +51,10 @@ export interface IAuthRepository {
     options?: Verify2FAOptions,
   ): Promise<LoginResult>;
   logout(logoutScope?: "app" | "central"): Promise<void>;
-  getCurrentPrincipal(): Promise<User>;
+  getCurrentPrincipal(
+    principalType?: "admin" | "customer_account",
+    accessToken?: string,
+  ): Promise<User>;
   hasToken(): boolean;
   refreshToken(options?: {
     skipAdapterCleanupMarker?: boolean;

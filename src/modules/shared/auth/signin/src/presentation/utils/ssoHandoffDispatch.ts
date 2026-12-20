@@ -176,8 +176,13 @@ async function completeAuthenticatedSession(
   deps: SsoCallbackDeps,
   setters: SsoCallbackSetters,
 ): Promise<void> {
+  // The new family owns this callback even if the previous tab session was an admin.
+  const customer =
+    principalType === "customer_account"
+      ? await deps.authRepository.getCurrentPrincipal(principalType, accessToken)
+      : null;
   secureTokenService.setAccessToken(accessToken);
-  const user = await deps.authRepository.getCurrentPrincipal();
+  const user = customer ?? (await deps.authRepository.getCurrentPrincipal("admin"));
   deps.setAuth(
     user,
     (user.permissions || []) as PermissionCode[],

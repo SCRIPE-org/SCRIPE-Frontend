@@ -114,10 +114,25 @@ export class AuthService implements IAuthService {
   }
 
   async getCurrentPrincipal<T>(options?: {
+    principalType?: "admin" | "customer_account";
     skipAuthRefresh?: boolean;
     accessToken?: string;
     signal?: AbortSignal;
   }): Promise<T> {
+    const family = options?.principalType ?? "admin";
+    if (family !== "customer_account" && family !== "admin")
+      throw new Error("invalid_principal_type");
+    const endpoint =
+      family === "customer_account"
+        ? AUTH_CORE_ENDPOINTS.CUSTOMER_ACCOUNT_CURRENT
+        : AUTH_CORE_ENDPOINTS.PRINCIPAL;
+    if (
+      family === "customer_account" &&
+      options?.skipAuthRefresh &&
+      (!options.accessToken || typeof this.api.getPublic !== "function")
+    ) {
+      throw new Error("missing_customer_account_token");
+    }
     if (options?.skipAuthRefresh && typeof this.api.getPublic === "function") {
       const token = options.accessToken ?? secureTokenService.getAccessToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
@@ -135,7 +150,7 @@ export class AuthService implements IAuthService {
         : null;
       try {
         return await this.api.getPublic<T>(
-          AUTH_CORE_ENDPOINTS.PRINCIPAL,
+          endpoint,
           undefined,
           effectiveSignal,
           headers ? { headers } : undefined,
@@ -150,7 +165,7 @@ export class AuthService implements IAuthService {
         if (timer !== null) clearTimeout(timer);
       }
     }
-    return this.api.get<T>(AUTH_CORE_ENDPOINTS.PRINCIPAL);
+    return this.api.get<T>(endpoint);
   }
 
   async discoverWorkspaces(email: string): Promise<DiscoverWorkspacesResponseDto> {
