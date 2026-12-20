@@ -54,7 +54,7 @@ describe("EntityLookupService", () => {
     it("returns the wire property names verbatim (key, owningModule, displayNameEn, displayNameAr)", async () => {
       const wireResponse: EntityLookupType[] = [
         {
-          key: "identity.user",
+          key: "identity.customer-account",
           owningModule: "Identity",
           displayNameEn: "User",
           displayNameAr: "مستخدم",
@@ -66,7 +66,7 @@ describe("EntityLookupService", () => {
 
       expect(result).toEqual([
         {
-          key: "identity.user",
+          key: "identity.customer-account",
           owningModule: "Identity",
           displayNameEn: "User",
           displayNameAr: "مستخدم",
@@ -141,12 +141,16 @@ describe("EntityLookupService", () => {
       const api = mockApiService({ items: [], totalCount: 0, hasNextPage: false });
       const service = new EntityLookupService(api);
 
-      await service.search("identity.user", { search: null, page: 1, pageSize: 20 }, undefined);
+      await service.search(
+        "identity.customer-account",
+        { search: null, page: 1, pageSize: 20 },
+        undefined,
+      );
 
       // undefined, not "" — axios drops it, so the request does not look like a filtered search
       // that matched everything.
       expect(api.get).toHaveBeenCalledWith(
-        "/v1/entity-lookup/identity.user",
+        "/v1/entity-lookup/identity.customer-account",
         { search: undefined, page: 1, pageSize: 20 },
         undefined,
       );

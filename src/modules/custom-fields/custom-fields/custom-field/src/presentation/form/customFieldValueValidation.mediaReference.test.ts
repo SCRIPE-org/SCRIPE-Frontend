@@ -77,7 +77,7 @@ describe("validateMediaReferenceCustomFieldValue", () => {
     expect(
       validateMediaReferenceCustomFieldValue(
         { name: "cf_assignee", label: "Assignee", type: "entity-reference" },
-        { entityTypeKey: "identity.user" },
+        { entityTypeKey: "identity.customer-account" },
         t,
       ),
     ).toBeNull();

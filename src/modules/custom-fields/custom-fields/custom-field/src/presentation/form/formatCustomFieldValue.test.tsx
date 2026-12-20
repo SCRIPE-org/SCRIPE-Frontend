@@ -715,13 +715,13 @@ describe("formatCustomFieldValue -- EntityReference / UserReference", () => {
       <>
         {formatCustomFieldValue(
           "UserReference",
-          { ...REFERENCE, entityTypeKey: "identity.user" },
+          { ...REFERENCE, entityTypeKey: "identity.customer-account" },
           "en",
           t,
         )}
       </>,
     );
-    expect(screen.getByText("identity.user")).toBeInTheDocument();
+    expect(screen.getByText("identity.customer-account")).toBeInTheDocument();
   });
 
   it("renders the empty-cell marker for a value that is not reference-shaped at all", () => {

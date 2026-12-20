@@ -2987,7 +2987,7 @@ export const ar = {
       "party.organization": "المؤسسات والمنظمات",
       "party.relationship": "العلاقات",
       "party.contact-point": "نقاط الاتصال",
-      "identity.user": "المستخدمون",
+      "identity.customer-account": "حسابات العملاء",
     },
     confirmExit: {
       title: "تجاهل التقدم غير المحفوظ؟",

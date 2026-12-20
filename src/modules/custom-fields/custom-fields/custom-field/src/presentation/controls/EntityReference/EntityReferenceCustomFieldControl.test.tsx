@@ -84,7 +84,7 @@ if (typeof Element.prototype.scrollIntoView !== "function") {
   Element.prototype.scrollIntoView = () => {};
 }
 
-const USER_TYPE = "identity.user";
+const USER_TYPE = "identity.customer-account";
 const STAFF_TYPE = "hrms.staff-member";
 const PARTY_PERSON_TYPE = "party.person";
 
@@ -429,7 +429,7 @@ describe("EntityReferenceCustomFieldControl", () => {
       renderControl();
 
       // One combobox, not two. UserReference is permanently in this case: its
-      // target is server-resolved to identity.user, so offering a choice would
+      // target is server-resolved to identity.customer-account, so offering a choice would
       // be offering a decision the backend has already made.
       expect(screen.getAllByRole("combobox")).toHaveLength(1);
       expect(screen.queryByRole("combobox", { name: TYPE_FIELD_NAME })).not.toBeInTheDocument();

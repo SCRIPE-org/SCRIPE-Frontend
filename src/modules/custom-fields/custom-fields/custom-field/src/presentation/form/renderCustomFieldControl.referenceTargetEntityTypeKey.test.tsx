@@ -117,7 +117,7 @@ describe("renderCustomFieldControl -- referenceTargetEntityTypeKey (definition p
     render(
       <>
         {renderCustomFieldControl({
-          fc: { ...FC, referenceTargetEntityTypeKey: "identity.user" },
+          fc: { ...FC, referenceTargetEntityTypeKey: "identity.customer-account" },
           value: null,
           onChange: vi.fn(),
         })}
@@ -127,7 +127,7 @@ describe("renderCustomFieldControl -- referenceTargetEntityTypeKey (definition p
     // The whole point of the pin: an empty field is now operable instead of explaining that it has
     // no target. Both halves are asserted -- an operable combobox alone would not prove the
     // no-target branch was left behind.
-    expect(lastSearchTarget()).toBe("identity.user");
+    expect(lastSearchTarget()).toBe("identity.customer-account");
     expect(screen.getByRole("combobox", { name: "Assignee" })).not.toHaveAttribute(
       "aria-disabled",
       "true",
@@ -164,21 +164,21 @@ describe("renderCustomFieldControl -- referenceTargetEntityTypeKey (definition p
     expect(screen.getByText(NO_TARGET_TEXT)).toBeInTheDocument();
   });
 
-  it("a definition pinned to identity.user holding a value pointing at hrms.staff-member offers identity.user -- the PIN wins, because it governs what a NEW pick may be", () => {
+  it("a definition pinned to identity.customer-account holding a value pointing at hrms.staff-member offers identity.customer-account -- the PIN wins, because it governs what a NEW pick may be", () => {
     // The re-pointed-definition case, and the reason precedence is not arbitrary. If the stored
     // value won here, an admin who re-pointed this field would keep handing staff members to every
     // editor of a record that still holds an old value -- picks the write-side gate then refuses.
     render(
       <>
         {renderCustomFieldControl({
-          fc: { ...FC, referenceTargetEntityTypeKey: "identity.user" },
+          fc: { ...FC, referenceTargetEntityTypeKey: "identity.customer-account" },
           value: STAFF_VALUE,
           onChange: vi.fn(),
         })}
       </>,
     );
 
-    expect(lastSearchTarget()).toBe("identity.user");
+    expect(lastSearchTarget()).toBe("identity.customer-account");
     expect(lastSearchTarget()).not.toBe("hrms.staff-member");
   });
 
@@ -188,7 +188,7 @@ describe("renderCustomFieldControl -- referenceTargetEntityTypeKey (definition p
     render(
       <>
         {renderCustomFieldControl({
-          fc: { ...FC, referenceTargetEntityTypeKey: "identity.user" },
+          fc: { ...FC, referenceTargetEntityTypeKey: "identity.customer-account" },
           value: STAFF_VALUE,
           onChange: vi.fn(),
         })}
@@ -226,7 +226,7 @@ describe("renderCustomFieldControl -- referenceTargetEntityTypeKey (definition p
 });
 
 describe("renderCustomFieldControl -- UserReference does not depend on the definition pin", () => {
-  it("offers identity.user from the SERVER-SUPPLIED pin, with no admin configuration involved", () => {
+  it("offers identity.customer-account from the SERVER-SUPPLIED pin, with no admin configuration involved", () => {
     // UserReference's allowlist has exactly one member, so the server answers the pin from code
     // (UserReferenceValueTypeHandler.ImplicitTargetEntityTypeKey). It arrives on the same property at
     // the same resolution as a real EntityReference pin, which is why this branch needs no
@@ -238,7 +238,7 @@ describe("renderCustomFieldControl -- UserReference does not depend on the defin
             ...FC,
             name: "cf_owner",
             label: "Owner",
-            referenceTargetEntityTypeKey: "identity.user",
+            referenceTargetEntityTypeKey: "identity.customer-account",
           },
           value: null,
           onChange: vi.fn(),
@@ -246,7 +246,7 @@ describe("renderCustomFieldControl -- UserReference does not depend on the defin
       </>,
     );
 
-    expect(lastSearchTarget()).toBe("identity.user");
+    expect(lastSearchTarget()).toBe("identity.customer-account");
     expect(screen.getByRole("combobox", { name: "Owner" })).not.toHaveAttribute(
       "aria-disabled",
       "true",
@@ -256,7 +256,7 @@ describe("renderCustomFieldControl -- UserReference does not depend on the defin
   it("keeps working with NO pin at all -- a populated UserReference stays operable and readable", () => {
     // The server-predating-the-pin case. UserReference must degrade exactly like every other
     // reference field rather than breaking, so nothing here may require the pin to be present.
-    const userValue = { entityTypeKey: "identity.user", entityId: "ENC-9" };
+    const userValue = { entityTypeKey: "identity.customer-account", entityId: "ENC-9" };
     render(
       <>
         {renderCustomFieldControl({
@@ -267,7 +267,7 @@ describe("renderCustomFieldControl -- UserReference does not depend on the defin
       </>,
     );
 
-    expect(lastSearchTarget()).toBe("identity.user");
+    expect(lastSearchTarget()).toBe("identity.customer-account");
     expect(screen.getByRole("combobox", { name: "Owner" })).not.toHaveAttribute(
       "aria-disabled",
       "true",

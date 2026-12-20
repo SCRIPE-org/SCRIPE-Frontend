@@ -437,12 +437,12 @@ describe("useEntityLookupSearch", () => {
     act(() => result.current.setQuery("ali"));
     await waitFor(() => expect(search).toHaveBeenCalledTimes(2));
 
-    rerender({ key: "identity.user" });
+    rerender({ key: "identity.customer-account" });
 
     // The typed text was a search of a DIFFERENT type's records; carrying it over would show results
     // for a query the user never made against this type.
     await waitFor(() => expect(result.current.query).toBe(""));
-    await waitFor(() => expect(search.mock.calls.at(-1)?.[0]).toBe("identity.user"));
+    await waitFor(() => expect(search.mock.calls.at(-1)?.[0]).toBe("identity.customer-account"));
     expect(search.mock.calls.at(-1)?.[1]).toMatchObject({ search: null, page: 1 });
   });
 });

@@ -17,7 +17,7 @@ import { useRecordPresentationPreference } from "../useRecordPresentationPrefere
 import type { RecordActionDescriptor, RecordExperienceCapability } from "../types";
 
 const USERS_CAPABILITY: RecordExperienceCapability = {
-  registryKey: "identity.users",
+  registryKey: "identity.customer-accounts",
   allowedViewModes: ["full_page", "side_sheet", "split_view", "expanded_row", "dialog"],
   allowedEditModes: ["full_page", "side_sheet", "dialog"],
   domainDefaultView: "side_sheet",
@@ -91,7 +91,7 @@ describe("record-presentation-preferences — SCRIPE-820 4-Tier Resolver & Amend
     expect(tier2Edit.source).toBe("global_preference");
 
     // Tier 1 (Registry override) overrides Global preference independently for view & edit
-    prefs = updateRegistryRecordOverride(prefs, "identity.users", {
+    prefs = updateRegistryRecordOverride(prefs, "identity.customer-accounts", {
       viewMode: "expanded_row",
       editMode: "full_page",
     });
@@ -114,7 +114,7 @@ describe("record-presentation-preferences — SCRIPE-820 4-Tier Resolver & Amend
   it("performs non-writing narrow fallback on split_view and expanded_row and restores on desktop width", () => {
     const prefs = updateRegistryRecordOverride(
       createDefaultRecordDisplayPreferences(),
-      "identity.users",
+      "identity.customer-accounts",
       { viewMode: "split_view" },
     );
     writeScopedRecordPreferences("tenant-a", "alice", prefs);
@@ -133,7 +133,9 @@ describe("record-presentation-preferences — SCRIPE-820 4-Tier Resolver & Amend
 
     // Persisted preference stays split_view and is honored immediately when desktop width returns
     const storedAfterFallback = readScopedRecordPreferences("tenant-a", "alice");
-    expect(storedAfterFallback.registries["identity.users"]?.viewMode).toBe("split_view");
+    expect(storedAfterFallback.registries["identity.customer-accounts"]?.viewMode).toBe(
+      "split_view",
+    );
 
     const desktopRestored = resolveRecordViewPresentation({
       capability: USERS_CAPABILITY,
@@ -215,7 +217,7 @@ describe("record-presentation-preferences — SCRIPE-820 4-Tier Resolver & Amend
     // ZERO writes on mount / hydration
     expect(onPersist).not.toHaveBeenCalled();
 
-    // Set Global = full_page, then override identity.users = split_view, plus sibling finance.invoices = side_sheet
+    // Set Global = full_page, then override identity.customer-accounts = split_view, plus sibling finance.invoices = side_sheet
     await act(async () => {
       await result.current.applyGlobalPreferences({ viewMode: "full_page", editMode: "dialog" });
     });
@@ -230,10 +232,10 @@ describe("record-presentation-preferences — SCRIPE-820 4-Tier Resolver & Amend
     );
     writeScopedRecordPreferences("tenant-a", "alice", withSibling);
 
-    // Resetting identity.users clears ONLY identity.users; global & sibling remain untouched
-    const afterReset = resetRegistryOverride(withSibling, "identity.users");
+    // Resetting identity.customer-accounts clears ONLY identity.customer-accounts; global & sibling remain untouched
+    const afterReset = resetRegistryOverride(withSibling, "identity.customer-accounts");
     expect(afterReset.global.viewMode).toBe("full_page");
-    expect(afterReset.registries["identity.users"]).toBeUndefined();
+    expect(afterReset.registries["identity.customer-accounts"]).toBeUndefined();
     expect(afterReset.registries["finance.invoices"]?.viewMode).toBe("side_sheet");
 
     // Switching tenant isolates state cleanly (zero cross-tenant leakage)

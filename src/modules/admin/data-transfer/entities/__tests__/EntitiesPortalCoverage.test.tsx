@@ -195,7 +195,7 @@ describe("useEntitiesViewModel Wave 2 Portal coverage", () => {
   it("filters by selectedModule, matches localized module names in search, and resets filters", async () => {
     const crmLead = makeEntity({ entityKey: "crm.lead", owningModule: "CRM" });
     const identityUser = makeEntity({
-      entityKey: "identity.user",
+      entityKey: "identity.customer-account",
       owningModule: "Identity",
       displayNameEn: "Tenant Users",
     });
@@ -222,7 +222,7 @@ describe("useEntitiesViewModel Wave 2 Portal coverage", () => {
       result.current.setSelectedModule("Identity");
     });
     expect(result.current.hasActiveFilters).toBe(true);
-    expect(result.current.entities.map((e) => e.entityKey)).toEqual(["identity.user"]);
+    expect(result.current.entities.map((e) => e.entityKey)).toEqual(["identity.customer-account"]);
 
     act(() => {
       result.current.resetFilters();

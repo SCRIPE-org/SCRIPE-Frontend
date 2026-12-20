@@ -79,7 +79,7 @@ function FormLifecycleHarness({
   const guard = useFormLifecycleGuard({
     tenantId,
     actorId,
-    registryKey: "identity.users",
+    registryKey: "identity.customer-accounts",
     recordId,
     initialValues: { title: "Initial", email: "init@scripe.test" },
     disableDraftPersistence,
@@ -166,11 +166,11 @@ describe("useFormLifecycleGuard, ComposableRecordDetail & RecordDisplayPreferenc
     fireEvent.change(titleInput, { target: { value: "Updated Draft" } });
     expect(screen.getByTestId("form-dirty")).toHaveTextContent("dirty");
 
-    // Draft is strictly scoped to (tenant-a + alice + identity.users + rec-1)
+    // Draft is strictly scoped to (tenant-a + alice + identity.customer-accounts + rec-1)
     const draftKey = buildScopedDraftKey({
       tenantId: "tenant-a",
       actorId: "alice",
-      registryKey: "identity.users",
+      registryKey: "identity.customer-accounts",
       recordId: "rec-1",
     });
     expect(window.sessionStorage.getItem(draftKey)).toContain("Updated Draft");
@@ -251,7 +251,7 @@ describe("useFormLifecycleGuard, ComposableRecordDetail & RecordDisplayPreferenc
     const sensitiveKey = buildScopedDraftKey({
       tenantId: "tenant-c",
       actorId: "alice",
-      registryKey: "identity.users",
+      registryKey: "identity.customer-accounts",
       recordId: "secret-1",
     });
     expect(window.sessionStorage.getItem(sensitiveKey)).toBeNull();
