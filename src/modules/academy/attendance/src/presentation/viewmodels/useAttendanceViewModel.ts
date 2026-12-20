@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePermission } from "@core/hooks/use-permission";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
@@ -100,6 +100,7 @@ export function useAttendanceRegister(id: string, scope: AttendanceScope) {
   const [failure, setFailure] = useState<AttendanceCopyKey | null>(null);
   const [retryIntent, setRetryIntent] = useState<BulkAttendanceIntent>();
   const [needsReload, setNeedsReload] = useState(false);
+
   const inFlight = useRef(false);
   const [busy, setBusy] = useState(false);
   const [validate, setValidate] = useState(false);
@@ -108,6 +109,15 @@ export function useAttendanceRegister(id: string, scope: AttendanceScope) {
   const sessionOpen = register?.session?.status ? register.session.status !== "Cancelled" : false;
   const canRecord = canView && hasRecordPermission && !!sessionOpen && !!register?.canRecord;
   const canCorrect = canView && hasCorrectPermission && !!sessionOpen && !!register?.canCorrect;
+
+  const accessKey = JSON.stringify([id, ...scope, canRecord, canCorrect]);
+  const active = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    active.current = accessKey;
+    return () => {
+      active.current = null;
+    };
+  }, [accessKey]);
   const locked = busy || query.isFetching || query.isError || needsReload;
   const { entries, invalidAthletes } = buildBulkAttendance(draft, rows);
   const markableCount = rows.filter(canMarkAttendance).length;
@@ -122,7 +132,9 @@ export function useAttendanceRegister(id: string, scope: AttendanceScope) {
   });
 
   async function refresh(afterSave = false) {
+    if (active.current !== accessKey) return;
     const result = await query.refetch();
+    if (active.current !== accessKey) return;
     if (result.isError || !result.data) {
       setNeedsReload(true);
       setFailure(afterSave ? "reloadAfterSave" : "reloadUnavailable");
@@ -136,13 +148,22 @@ export function useAttendanceRegister(id: string, scope: AttendanceScope) {
   }
 
   async function perform(operation: WriteOperation): Promise<AttendanceCopyKey | null> {
-    if (inFlight.current) return null;
+    if (active.current !== accessKey || inFlight.current) return "conflict";
     inFlight.current = true;
     setBusy(true);
     setNotice(null);
     setFailure(null);
     try {
       const records = await write.mutateAsync(operation);
+      if (active.current !== accessKey) {
+        void queryClient.invalidateQueries({ queryKey: key, refetchType: "none" });
+        if (operation.kind === "correct")
+          void queryClient.invalidateQueries({
+            queryKey: historyKey(scope, id, operation.athleteId),
+            refetchType: "none",
+          });
+        return null;
+      }
       const byId = new Map(records.map((record) => [record.athleteId, record]));
       queryClient.setQueryData<AttendanceRegister>(
         key,
@@ -167,6 +188,7 @@ export function useAttendanceRegister(id: string, scope: AttendanceScope) {
       await refresh(true);
       return null;
     } catch (error) {
+      if (active.current !== accessKey) return "conflict";
       const kind = attendanceFailure(error);
       const reload =
         kind === "conflict" ||
