@@ -847,7 +847,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
   // toast that closes the dialog out from under it. Mirrors
   // useWebhookFormViewModel's createMutation.
   const saveThemeMutation = useMutation({
-    mutationFn: async (themeInput: {
+    mutationFn: async (_themeInput: {
       name: string;
       slug: string;
       description?: string;
@@ -855,24 +855,8 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
       category: string;
       accentColor: string;
       themeDataJson: string;
-    }) => {
-      const { themeMarketplaceRepository } = customizationContainer;
-      return await themeMarketplaceRepository.create({
-        ...themeInput,
-        version: "1.0.0",
-        themeSchemaVersion: 1,
-        isFree: true,
-        pricingType: "Free",
-        minTierLevel: 0,
-        isAlsoBuyable: false,
-        displayOrder: 999,
-        isFeatured: false,
-        isNew: true,
-        hasDarkMode: false,
-        hasAccessibilityPreset: false,
-        hasContentBlocks: false,
-        isSystem: false,
-      });
+    }): Promise<{ id: string }> => {
+      throw new Error("Theme marketplace creation is retired (UX-DEC-07-D / SCRIPE-825).");
     },
     onError: (err: any) => {
       const msg = err?.message || err?.response?.data?.error || t("common.error");

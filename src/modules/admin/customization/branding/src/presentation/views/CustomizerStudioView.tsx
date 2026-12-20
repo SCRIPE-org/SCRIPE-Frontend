@@ -271,9 +271,6 @@ export function CustomizerStudioView() {
         removeBlock={vm.removeBlock}
         moveBlock={vm.moveBlock}
         updateBlock={vm.updateBlock}
-        onThemeApplied={() => vm.refreshDraft()}
-        onPreviewTheme={(json) => vm.previewTheme(json)}
-        onExitPreview={() => vm.exitThemePreview()}
         activeAuthPage={vm.activeAuthPage}
         getPageOverride={vm.getPageOverride}
         setPageOverride={vm.setPageOverride}
