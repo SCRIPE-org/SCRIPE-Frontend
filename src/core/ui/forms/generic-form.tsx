@@ -41,29 +41,15 @@
 
 import React, { useState } from "react";
 import { Button } from "@core/ui/button";
-import { Input } from "@core/ui/input";
-import { Label } from "@core/ui/label";
-import { Textarea } from "@core/ui/textarea";
-import { BilingualOptionsEditor } from "@core/ui/forms/bilingual-options-editor";
-import GenericSelect from "@core/crud/components/generic-select";
-import { Switch } from "@core/ui/switch";
+
 import { Separator } from "@core/ui/separator";
 import { ErrorMessage } from "@core/ui/error-message";
-import { Slider } from "@core/ui/slider";
-import { Checkbox } from "@core/ui/checkbox";
-import { GroupedCombobox } from "@core/ui/grouped-combobox";
-import { RadioGroup, RadioGroupItem } from "@core/ui/radio-group";
+
 import { useSettings } from "@core/providers/settings-provider";
 import { groupFormFields, sectionHeading } from "./form-sections";
 import { useI18n } from "@core/providers/i18n-provider";
 import { cn, toDateInputValue, fromDateInputValue } from "@core/common/utils";
-import { DatePicker } from "@core/ui/date-picker";
-import { RichTextEditor } from "@core/ui/rich-text-editor";
-import { ImageUploader } from "@core/ui/image-uploader";
-import { PasswordInput } from "@core/ui/password-input";
-import { PasswordWithPolicyField } from "@core/ui/password-policy-field";
 
-import { PhoneInput } from "@core/ui/phone-input";
 import { usePermissions } from "@core/providers/permission-provider";
 
 import { AlertCircle } from "lucide-react";
@@ -73,27 +59,9 @@ import type { FieldConfig } from "./form-field-types";
 export type { FieldConfig, FieldOption } from "./form-field-types";
 import { isFieldDisabled, isFieldRequired } from "./form-field-rules";
 export { isFieldDisabled, isFieldRequired };
-import {
-  CustomFieldExtensionControl,
-  EXTENSION_DRAWN_FIELD_TYPES,
-} from "./CustomFieldExtensionControl";
+import { GenericFormField } from "./GenericFormField";
+import { resolveFormLayout } from "./form-layout";
 import { validateForm } from "./form-validation";
-
-/**
- * Wave K collapse: formStyle used to re-skin the FIELDS — cyan-on-black
- * "neon", slate "elegant", green "organic", orange "retro", a glass wash and a
- * gradient card, all in raw colour literals with dark: forks. Field skin has
- * exactly one owner now (Settings inputStyle, applied inside Input / Textarea
- * / Select), so formStyle keeps only what it can honestly control: the
- * CONTAINER and the DENSITY. Retired decorative values resolve onto the
- * nearest survivor; the stored-value migration itself is Wave C's job.
- */
-const FORM_CONTAINER: Record<string, "flat" | "card" | "minimal"> = {
-  card: "card",
-  modern: "card",
-  glass: "card",
-  minimal: "minimal",
-};
 
 /**
  * Props for the GenericForm component
@@ -148,14 +116,6 @@ export function GenericForm({
   const settings = useSettings();
   const { t, direction } = useI18n();
   const { hasPermission, hasAnyPermission } = usePermissions();
-
-  const tr = React.useCallback(
-    (key: string, fallback: string) => {
-      const resolved = t(key, { defaultValue: fallback });
-      return resolved === key ? fallback : resolved;
-    },
-    [t],
-  );
 
   const focusTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   React.useEffect(() => () => clearTimeout(focusTimer.current), []);
@@ -412,119 +372,7 @@ export function GenericForm({
     }
   };
 
-  const getFormSpacing = () => {
-    switch (settings.spacingSize) {
-      case "compact":
-        return "space-y-3";
-      case "comfortable":
-        return "space-y-6";
-      case "spacious":
-        return "space-y-8";
-      default:
-        return "space-y-4";
-    }
-  };
-
-  const getFieldSpacing = () => {
-    // Use formStyle for spacing if available, otherwise fallback to spacingSize
-    const style = settings.formStyle || settings.spacingSize;
-    switch (style) {
-      case "compact":
-        return "space-y-1";
-      case "spacious":
-        return "space-y-4";
-      case "inline":
-        return "flex items-center gap-4";
-      case "modern":
-        return "space-y-3";
-      case "glass":
-        return "space-y-3";
-      case "minimal":
-        return "space-y-2";
-      case "card":
-        return "space-y-3";
-      default:
-        // Handle spacingSize fallback for comfortable
-        if (settings.spacingSize === "comfortable") {
-          return "space-y-3";
-        }
-        return "space-y-2";
-    }
-  };
-
-  const getGridGap = () => {
-    switch (settings.spacingSize) {
-      case "compact":
-        return "gap-3";
-      case "comfortable":
-        return "gap-6";
-      case "spacious":
-        return "gap-8";
-      default:
-        return "gap-4";
-    }
-  };
-
-  const getInputHeight = () => {
-    switch (settings.spacingSize) {
-      case "compact":
-        return "h-9";
-      case "comfortable":
-        return "h-12";
-      case "spacious":
-        return "h-14";
-      default:
-        return "h-10";
-    }
-  };
-
-  const getButtonSize = () => {
-    switch (settings.spacingSize) {
-      case "compact":
-        return "sm";
-      case "comfortable":
-      case "spacious":
-        return "lg";
-      default:
-        return "default";
-    }
-  };
-
-  const getSeparatorSpacing = () => {
-    switch (settings.spacingSize) {
-      case "compact":
-        return "pt-4 mt-4";
-      case "comfortable":
-        return "pt-8 mt-8";
-      case "spacious":
-        return "pt-10 mt-10";
-      default:
-        return "pt-6 mt-6";
-    }
-  };
-
-  const getFormContainerClasses = () => {
-    const baseClasses = "w-full max-h-[70vh] overflow-y-auto";
-
-    switch (FORM_CONTAINER[settings.formStyle] ?? "flat") {
-      case "card":
-        // a real slab: hairline frame, surface fill, one radius step off the
-        // ladder — no gradient, no blur, no coloured shadow
-        return cn(baseClasses, "rounded-nx-lg border border-nx-line bg-nx-surface p-6");
-      case "minimal":
-        return cn(baseClasses, "p-4");
-      default:
-        return cn(baseClasses, "p-6");
-    }
-  };
-
-  // Label styling belongs to the Label primitive (ink step, size ladder,
-  // disabled ink). The form only decides whether a run of fields is a section.
-  const getLabelClasses = () => "";
-
-  // The field surface is Input/Textarea/Select's own business; the form only
-  // hands down the height its density asks for.
-  const getInputClasses = (baseInputClasses: string) => baseInputClasses;
+  const layout = resolveFormLayout(settings);
 
   // Visibility and permission rules are unchanged; they run before section grouping
   const visibleFields = fields.filter((field) => {
@@ -544,11 +392,14 @@ export function GenericForm({
   const fieldGroups = groupFormFields(visibleFields);
 
   return (
-    <div className={cn(getFormContainerClasses(), "text-start")} dir={direction}>
+    <div
+      className={cn("w-full max-h-[70vh] overflow-y-auto", layout.container, "text-start")}
+      dir={direction}
+    >
       <form
         onSubmit={handleSubmit}
         noValidate
-        className={getFormSpacing()}
+        className={layout.formSpacing}
         aria-busy={loading || undefined}
         autoComplete="off"
         data-1p-ignore="true"
@@ -585,651 +436,19 @@ export function GenericForm({
         {fieldGroups.map((group, groupIndex) => {
           // The two-column grid engages only when a grouped field opts in via colSpan
           const { gridded } = group;
-          const renderedFields = group.fields.map((field) => {
-            // Field anatomy, one shape for every type: label → control →
-            // hint/error. The ids wire the control to whichever of the two it
-            // actually has, so a screen reader reads the hint and the error in
-            // that order and never announces an empty node.
-            const hintId = field.description ? `${field.name}-hint` : undefined;
-            const errorId = errors[field.name] ? `${field.name}-error` : undefined;
-            // The error REPLACES the hint in the row below, so the description
-            // points at whichever one is actually on screen — a dangling
-            // aria-describedby is worse than none.
-            const describedBy = errorId ?? hintId;
-            const invalid = Boolean(errors[field.name]);
-            // Read-only is NOT disabled: text fields stay focusable and
-            // selectable so a value can be copied out of a view dialog, while
-            // pickers and toggles (which have nothing to copy) go inert.
-            const fieldDisabled = isFieldDisabled(field, formData);
-            const inert = fieldDisabled || readOnly;
-            // Boolean, not the number itself — a bare `maxLength &&` would
-            // render a literal 0 into the form when a caller passes 0.
-            const counted = Boolean(
-              field.maxLength &&
-              (!field.type || field.type === "text" || field.type === "textarea"),
-            );
-
-            return field.type === "hidden" ? (
-              <input
-                key={field.name}
-                type="hidden"
-                name={field.name}
-                value={formData[field.name] ?? ""}
-              />
-            ) : (
-              <div
-                key={field.name}
-                data-field-name={field.name}
-                className={cn(
-                  "relative",
-                  getFieldSpacing(),
-                  gridded && field.colSpan === 2 && "sm:col-span-2",
-                )}
-              >
-                {/* Switch and checkbox label themselves on their own row.
-                    Extension-drawn types are excluded because every one of
-                    their controls renders its own `<Label htmlFor={name}>` over
-                    its own control — verified per control, not assumed, and the
-                    failure keeping this label would cause is NOT the same for
-                    all three: see `EXTENSION_DRAWN_FIELD_TYPES` above for the
-                    reference control's un-nameable `role="combobox"` div, for
-                    Duration's doubled native `for`/`id` accessible name, and for
-                    Currency's purely visual duplicate. The label is not lost: it
-                    moves into whichever branch of
-                    `CustomFieldExtensionControl` actually renders. */}
-                {field.type !== "switch" &&
-                  field.type !== "checkbox" &&
-                  !EXTENSION_DRAWN_FIELD_TYPES.has(field.type) && (
-                    <div className="flex items-center gap-1">
-                      <Label
-                        htmlFor={field.name}
-                        className={cn(
-                          getLabelClasses(),
-                          "text-start",
-                          invalid && "text-nx-danger",
-                          fieldDisabled && "text-nx-ink-3",
-                        )}
-                      >
-                        {field.label}
-                      </Label>
-                      {isFieldRequired(field, formData) && (
-                        <span className="text-sm font-medium text-nx-danger" aria-hidden="true">
-                          *
-                        </span>
-                      )}
-                    </div>
-                  )}
-                {field.type === "select" ? (
-                  <GenericSelect
-                    id={field.name}
-                    // Task 7b a11y fix (Wave 2 Step 2.2, T1): the trigger is a
-                    // role="combobox" div, not a labelable HTML element, so
-                    // the <Label htmlFor> above computes NO accessible name
-                    // for it. Same `label ?? name` fallback as
-                    // renderCustomFieldControl.tsx's Select branch.
-                    aria-label={field.label ?? field.name}
-                    invalid={invalid}
-                    required={isFieldRequired(field, formData)}
-                    describedBy={describedBy}
-                    // `loading` reached only the searchable branch, so a plain
-                    // select waiting on its options rendered as an empty list
-                    // rather than as loading.
-                    loading={field.loading}
-                    type="single"
-                    options={
-                      field.options?.map((opt) => ({
-                        value: opt.value,
-                        label: opt.label,
-                        disabled: opt.disabled,
-                      })) || []
-                    }
-                    value={formData[field.name] ?? ""}
-                    onValueChange={(value: string | string[]) =>
-                      handleChange(field.name, typeof value === "string" ? value : value[0])
-                    }
-                    placeholder={field.placeholder}
-                    disabled={inert}
-                    className={getInputClasses(getInputHeight())}
-                  />
-                ) : field.type === "grouped-select" ? (
-                  <GroupedCombobox
-                    id={field.name}
-                    aria-label={field.label ?? field.name}
-                    invalid={invalid}
-                    describedBy={describedBy}
-                    loading={field.loading}
-                    options={
-                      field.options?.map((opt) => ({
-                        value: opt.value,
-                        label: opt.label,
-                        disabled: opt.disabled,
-                        groupKey: opt.groupKey ?? "default",
-                        groupLabel: opt.groupLabel ?? "",
-                        displayPrefix: opt.displayPrefix,
-                        pathSegments: opt.pathSegments,
-                        route: opt.route,
-                        isUnavailable: opt.isUnavailable,
-                      })) || []
-                    }
-                    value={formData[field.name] ?? ""}
-                    onValueChange={(value) => handleChange(field.name, value)}
-                    placeholder={field.placeholder}
-                    searchPlaceholder={field.searchPlaceholder}
-                    emptyText={field.noResultsText}
-                    disabled={inert}
-                    className={getInputClasses(getInputHeight())}
-                  />
-                ) : field.type === "searchable-select" || field.type === "server-select" ? (
-                  <GenericSelect
-                    id={field.name}
-                    aria-label={field.label ?? field.name}
-                    invalid={invalid}
-                    required={isFieldRequired(field, formData)}
-                    describedBy={describedBy}
-                    type="searchable"
-                    options={
-                      field.options?.map((opt) => ({
-                        value: opt.value,
-                        label: opt.label,
-                        disabled: opt.disabled,
-                      })) || []
-                    }
-                    value={formData[field.name] ?? ""}
-                    onValueChange={(value: string | string[]) =>
-                      handleChange(field.name, typeof value === "string" ? value : value[0])
-                    }
-                    placeholder={field.placeholder}
-                    searchPlaceholder={field.searchPlaceholder}
-                    searchType={field.searchType || "client"}
-                    onServerSearch={
-                      field.onServerSearch
-                        ? async (query: string) => {
-                            const results = await field.onServerSearch!(query);
-                            return results.map((r) => ({
-                              value: r.value,
-                              label: r.label,
-                            }));
-                          }
-                        : undefined
-                    }
-                    searchEndpoint={field.searchEndpoint}
-                    debounceMs={field.debounceMs}
-                    loading={field.loading}
-                    noResultsText={field.noResultsText}
-                    searchingText={field.searchingText}
-                    disabled={inert}
-                    className={getInputClasses(getInputHeight())}
-                    // Stable key to avoid remounting (which closes dropdown) on each selection
-                    key={`searchable-select-${field.name}`}
-                  />
-                ) : field.type === "multi-select" ? (
-                  <GenericSelect
-                    id={field.name}
-                    aria-label={field.label ?? field.name}
-                    invalid={invalid}
-                    required={isFieldRequired(field, formData)}
-                    describedBy={describedBy}
-                    loading={field.loading}
-                    type="multi"
-                    options={
-                      field.options?.map((opt) => ({
-                        value: opt.value,
-                        label: opt.label,
-                        uniqueKey: opt.uniqueKey,
-                      })) || []
-                    }
-                    value={formData[field.name] || []}
-                    onValueChange={(value: string | string[]) => handleChange(field.name, value)}
-                    placeholder={field.placeholder}
-                    searchPlaceholder={field.searchPlaceholder}
-                    searchType={field.searchType}
-                    onServerSearch={
-                      field.onServerSearch
-                        ? async (query: string) => {
-                            const results = await field.onServerSearch!(query);
-                            return results.map((r) => ({
-                              value: r.value,
-                              label: r.label,
-                              uniqueKey: r.uniqueKey,
-                            }));
-                          }
-                        : undefined
-                    }
-                    searchEndpoint={field.searchEndpoint}
-                    debounceMs={field.debounceMs}
-                    allowClear={field.allowClear}
-                    noResultsText={field.noResultsText}
-                    searchingText={field.searchingText}
-                    maxSelectedDisplay={3}
-                    disabled={inert}
-                    className={getInputClasses(getInputHeight())}
-                    // Stable key to avoid remounting (which closes dropdown) on each selection
-                    key={`multi-select-${field.name}`}
-                  />
-                ) : field.type === "tree" ? (
-                  <GenericSelect
-                    id={field.name}
-                    aria-label={field.label ?? field.name}
-                    invalid={invalid}
-                    required={isFieldRequired(field, formData)}
-                    describedBy={describedBy}
-                    loading={field.loading}
-                    type="tree"
-                    treeData={field.treeData || []}
-                    value={formData[field.name] ?? ""}
-                    onValueChange={(value: string | string[]) =>
-                      handleChange(field.name, typeof value === "string" ? value : value[0])
-                    }
-                    placeholder={field.placeholder}
-                    searchPlaceholder={field.searchPlaceholder}
-                    disabled={inert}
-                    className={getInputClasses(getInputHeight())}
-                  />
-                ) : EXTENSION_DRAWN_FIELD_TYPES.has(field.type) ? (
-                  // The whole field, label included, comes from the CustomFields
-                  // module through the extension registry — or, when no module is
-                  // registered, from the explicit inert state
-                  // `CustomFieldExtensionControl` renders instead. What must never
-                  // happen here is falling through to the text `<Input>` below.
-                  //
-                  // `formData[field.name]` is passed RAW, with no `?? ""`
-                  // normalisation: the fallthrough's `?? ""` is precisely what
-                  // turned an absent object value into an empty string the server
-                  // then refused. Absent stays `undefined`, and the control decides
-                  // what "no value" means for its own type — which for Currency is
-                  // `null` (both pieces blank) and for Duration is `""`, two
-                  // different answers that only the controls can give.
-                  <CustomFieldExtensionControl
-                    field={field}
-                    value={formData[field.name]}
-                    onChange={(next) => handleChange(field.name, next)}
-                    disabled={inert}
-                    invalid={invalid}
-                    describedBy={describedBy}
-                  />
-                ) : field.type === "bilingual-options" ? (
-                  <BilingualOptionsEditor
-                    id={field.name}
-                    value={formData[field.name] ?? ""}
-                    valueAr={field.pairedName ? (formData[field.pairedName] ?? "") : ""}
-                    // Writes BOTH halves in one update. handleChange merges an object returned by
-                    // the field's own onChange, so the paired key travels with the primary one and
-                    // the two lists can never be persisted out of step.
-                    onChange={(next) =>
-                      handleChange(
-                        field.name,
-                        next.en,
-                        field.pairedName ? { [field.pairedName]: next.ar } : undefined,
-                      )
-                    }
-                    disabled={fieldDisabled || inert}
-                    readOnly={readOnly}
-                    labelEn={field.placeholder ?? tr("language.english", "English")}
-                    labelAr={field.searchPlaceholder ?? tr("language.arabic", "Arabic")}
-                    addLabel={
-                      field.addLabel ?? tr("components.bilingualOptions.addOption", "Add option")
-                    }
-                    removeLabel={field.removeLabel ?? tr("common.remove", "Remove")}
-                    emptyHint={field.emptyHint ?? ""}
-                  />
-                ) : field.type === "phone" || field.type === "tel" ? (
-                  <PhoneInput
-                    id={field.name}
-                    value={formData[field.name] ?? ""}
-                    onChange={(value) => handleChange(field.name, value)}
-                    placeholder={field.placeholder}
-                    disabled={inert}
-                    required={isFieldRequired(field, formData)}
-                    aria-invalid={invalid || undefined}
-                    aria-describedby={describedBy}
-                    defaultCountry={field.defaultCountry as any}
-                    error={errors[field.name]}
-                    className={cn(getInputHeight(), "text-start")}
-                  />
-                ) : field.type === "textarea" ? (
-                  <Textarea
-                    id={field.name}
-                    value={formData[field.name] ?? ""}
-                    onChange={(e) => handleChange(field.name, e.target.value)}
-                    required={isFieldRequired(field, formData)}
-                    className={cn(
-                      getInputClasses("min-h-20"),
-                      "text-start",
-                      invalid && "border-nx-danger",
-                    )}
-                    placeholder={field.placeholder}
-                    rows={field.rows || 4}
-                    disabled={fieldDisabled}
-                    readOnly={readOnly}
-                    minLength={field.minLength}
-                    maxLength={field.maxLength}
-                    aria-describedby={describedBy}
-                    aria-invalid={invalid || undefined}
-                    dir={direction}
-                  />
-                ) : field.type === "richtext" ? (
-                  <RichTextEditor
-                    id={field.name}
-                    ariaLabel={field.label ?? field.name}
-                    ariaDescribedBy={describedBy}
-                    ariaInvalid={invalid || undefined}
-                    error={invalid}
-                    value={formData[field.name] ?? ""}
-                    onChange={(value) => handleChange(field.name, value)}
-                    placeholder={field.placeholder}
-                    // TipTap editor exposes readOnly (not disabled); honour both the
-                    // per-field flag and the form-level read-only mode
-                    readOnly={fieldDisabled || readOnly}
-                    // px string — the editor feeds this into a CSS custom property
-                    minHeight={field.rows ? `${field.rows * 20}px` : "200px"}
-                    className="text-start"
-                  />
-                ) : field.type === "switch" ? (
-                  // A switch labels itself on the row; the hint lands in the
-                  // shared row below, like every other field type.
-                  <div className="flex items-center justify-between gap-3">
-                    <Label
-                      htmlFor={field.name}
-                      className={cn(
-                        "text-start",
-                        invalid && "text-nx-danger",
-                        fieldDisabled && "text-nx-ink-3",
-                      )}
-                    >
-                      {field.label}
-                      {isFieldRequired(field, formData) && (
-                        <span className="ms-1 text-nx-danger" aria-hidden="true">
-                          *
-                        </span>
-                      )}
-                    </Label>
-                    <Switch
-                      id={field.name}
-                      checked={formData[field.name] || false}
-                      onCheckedChange={(checked) => handleChange(field.name, checked)}
-                      disabled={fieldDisabled}
-                      readOnly={readOnly}
-                      aria-required={isFieldRequired(field, formData) || undefined}
-                      aria-invalid={invalid || undefined}
-                      aria-describedby={describedBy}
-                    />
-                  </div>
-                ) : field.type === "checkbox" ? (
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id={field.name}
-                      checked={formData[field.name] || false}
-                      onCheckedChange={(checked) => handleChange(field.name, checked)}
-                      disabled={inert}
-                      design={settings.checkboxStyle}
-                      aria-required={isFieldRequired(field, formData) || undefined}
-                      aria-describedby={describedBy}
-                      aria-invalid={invalid || undefined}
-                    />
-                    <Label
-                      htmlFor={field.name}
-                      className={cn(
-                        "cursor-pointer text-start",
-                        inert && "cursor-not-allowed text-nx-ink-3",
-                        invalid && "text-nx-danger",
-                      )}
-                    >
-                      {field.label}
-                      {isFieldRequired(field, formData) && (
-                        <span className="ms-1 text-nx-danger" aria-hidden="true">
-                          *
-                        </span>
-                      )}
-                    </Label>
-                  </div>
-                ) : field.type === "radio" ? (
-                  <RadioGroup
-                    id={field.name}
-                    aria-label={field.label ?? field.name}
-                    value={formData[field.name] ?? ""}
-                    onValueChange={(value) => handleChange(field.name, value)}
-                    disabled={inert}
-                    design={settings.radioStyle}
-                    aria-required={isFieldRequired(field, formData) || undefined}
-                    aria-describedby={describedBy}
-                    aria-invalid={invalid || undefined}
-                  >
-                    {field.options?.map((option) => (
-                      <div key={option.value} className="flex items-center gap-2">
-                        <RadioGroupItem
-                          value={option.value}
-                          id={`${field.name}-${option.value}`}
-                          design={settings.radioStyle}
-                        />
-                        <Label
-                          htmlFor={`${field.name}-${option.value}`}
-                          className="cursor-pointer text-start"
-                        >
-                          {option.label}
-                        </Label>
-                      </div>
-                    ))}
-                  </RadioGroup>
-                ) : field.type === "slider" || field.type === "range" ? (
-                  <div className="space-y-2">
-                    <Slider
-                      aria-label={field.label ?? field.name}
-                      aria-valuetext={String(formData[field.name] ?? field.min ?? 0)}
-                      value={[formData[field.name] ?? field.min ?? 0]}
-                      onValueChange={(value) => handleChange(field.name, value[0])}
-                      min={Number(field.min) || 0}
-                      max={Number(field.max) || 100}
-                      step={Number(field.step) || 1}
-                      disabled={inert}
-                      className="w-full"
-                      aria-describedby={describedBy}
-                    />
-                    {/* the read-out is data: tertiary ink, tabular figures so
-                        the number stops jittering as it counts */}
-                    <div className="flex items-baseline justify-between text-xs text-nx-ink-3">
-                      <span>{t("common.value")}</span>
-                      <span className="font-medium tabular-nums text-nx-ink-2">
-                        {formData[field.name] ?? field.min ?? 0}
-                      </span>
-                    </div>
-                  </div>
-                ) : field.type === "date" ||
-                  field.type === "datetime" ||
-                  field.type === "datetime-local" ||
-                  field.type === "time" ||
-                  field.type === "month" ||
-                  field.type === "week" ? (
-                  <DatePicker
-                    id={field.name}
-                    type={field.type === "datetime" ? "datetime-local" : (field.type as any)}
-                    value={formData[field.name] ?? ""}
-                    onChange={(value) => handleChange(field.name, value)}
-                    required={isFieldRequired(field, formData)}
-                    aria-label={field.label ?? field.name}
-                    aria-invalid={invalid || undefined}
-                    aria-describedby={describedBy}
-                    className={cn(
-                      getInputClasses(getInputHeight()),
-                      invalid &&
-                        "[&_[role=combobox]]:border-nx-danger [&_[role=combobox]]:focus-visible:shadow-[inset_0_0_0_1px_var(--nx-danger),0_0_0_3px_color-mix(in_srgb,var(--nx-danger)_18%,transparent)]",
-                    )}
-                    placeholder={field.placeholder}
-                    disabled={inert}
-                  />
-                ) : field.type === "image" ? (
-                  <ImageUploader
-                    id={field.name}
-                    value={formData[field.name] ?? ""}
-                    onChange={(base64) => handleChange(field.name, base64)}
-                    onRemove={() => handleChange(field.name, "")}
-                    placeholder={field.placeholder}
-                    required={isFieldRequired(field, formData)}
-                    disabled={inert}
-                    aria-label={field.label ?? field.name}
-                    aria-invalid={invalid || undefined}
-                    aria-describedby={describedBy}
-                    className={cn(
-                      getInputClasses(getInputHeight()),
-                      invalid && "ring-1 ring-nx-danger rounded-nx-control",
-                    )}
-                    accept={field.accept || "image/*"}
-                    maxSize={field.maxSize}
-                    showPreview={field.showPreview !== false}
-                    aspectRatio={field.aspectRatio}
-                  />
-                ) : field.type === "file" ? (
-                  <Input
-                    id={field.name}
-                    type="file"
-                    onChange={(e) => {
-                      const files = e.target.files;
-                      if (field.multiple) {
-                        handleChange(field.name, files ? Array.from(files) : []);
-                      } else {
-                        handleChange(field.name, files?.[0] || null);
-                      }
-                    }}
-                    required={isFieldRequired(field, formData)}
-                    className={cn(
-                      getInputClasses(getInputHeight()),
-                      "text-start",
-                      invalid && "border-nx-danger",
-                    )}
-                    accept={field.accept}
-                    multiple={field.multiple}
-                    disabled={inert}
-                    aria-required={isFieldRequired(field, formData) || undefined}
-                    aria-describedby={describedBy}
-                    aria-invalid={invalid || undefined}
-                    dir={direction}
-                  />
-                ) : field.type === "password" && field.passwordPolicy !== undefined ? (
-                  <div className="relative w-full">
-                    <PasswordWithPolicyField
-                      id={field.name}
-                      value={formData[field.name] ?? ""}
-                      onValueChange={(val) => handleChange(field.name, val)}
-                      policy={field.passwordPolicy}
-                      policyLoading={field.passwordPolicyLoading}
-                      policyError={field.passwordPolicyError}
-                      onRetryPolicy={field.onRetryPasswordPolicy}
-                      required={isFieldRequired(field, formData)}
-                      className={cn(
-                        getInputClasses(getInputHeight()),
-                        "text-start",
-                        invalid && "border-nx-danger",
-                      )}
-                      placeholder={field.placeholder}
-                      disabled={fieldDisabled}
-                      readOnly={readOnly}
-                      autoComplete={field.autoComplete ?? "new-password"}
-                      aria-describedby={describedBy}
-                      aria-invalid={invalid || undefined}
-                      alwaysShowChecklist={
-                        Boolean(formData[field.name]) ||
-                        Boolean(field.passwordPolicyLoading) ||
-                        Boolean(field.passwordPolicyError)
-                      }
-                      showStrengthBar={true}
-                      surface="nexus"
-                      t={t}
-                    />
-                  </div>
-                ) : field.type === "password" ? (
-                  <div className="relative w-full">
-                    <PasswordInput
-                      id={field.name}
-                      value={formData[field.name] ?? ""}
-                      onChange={(e) => handleChange(field.name, e.target.value)}
-                      required={isFieldRequired(field, formData)}
-                      className={cn(
-                        getInputClasses(getInputHeight()),
-                        "text-start",
-                        invalid && "border-nx-danger",
-                      )}
-                      placeholder={field.placeholder}
-                      disabled={fieldDisabled}
-                      readOnly={readOnly}
-                      autoComplete={field.autoComplete ?? "new-password"}
-                      data-1p-ignore="true"
-                      data-bwignore="true"
-                      data-lpignore="true"
-                      data-protonpass-ignore="true"
-                      data-dashlane-ignore="true"
-                      aria-describedby={describedBy}
-                      aria-invalid={invalid || undefined}
-                      showStrengthIndicator={true} // Enable for admin forms
-                    />
-                  </div>
-                ) : (
-                  <div className="relative w-full">
-                    <Input
-                      id={field.name}
-                      type={field.type}
-                      value={formData[field.name] ?? ""}
-                      onChange={(e) => handleChange(field.name, e.target.value)}
-                      required={isFieldRequired(field, formData)}
-                      className={cn(
-                        getInputClasses(getInputHeight()),
-                        "text-start",
-                        invalid && "border-nx-danger",
-                      )}
-                      placeholder={field.placeholder}
-                      min={field.min}
-                      max={field.max}
-                      step={field.step}
-                      pattern={field.pattern}
-                      minLength={field.minLength}
-                      maxLength={field.maxLength}
-                      disabled={fieldDisabled}
-                      readOnly={readOnly}
-                      autoComplete={field.autoComplete ?? "off"}
-                      data-1p-ignore="true"
-                      data-bwignore="true"
-                      data-lpignore="true"
-                      data-protonpass-ignore="true"
-                      data-dashlane-ignore="true"
-                      aria-describedby={describedBy}
-                      aria-invalid={invalid || undefined}
-                      dir={direction}
-                    />
-                  </div>
-                )}
-
-                {/* Hint and error share one row with the character counter, so
-                    the block never jumps as messages come and go. The hint is
-                    always available (it used to render for switches only); the
-                    error replaces it when the field goes invalid. */}
-                {(field.description || errors[field.name] || counted) && (
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      {errors[field.name] ? (
-                        <p
-                          id={errorId}
-                          className="flex items-center gap-1.5 text-xs font-medium text-nx-danger"
-                        >
-                          <AlertCircle
-                            className="h-3.5 w-3.5 shrink-0 text-nx-danger"
-                            aria-hidden="true"
-                          />
-                          <span>{errors[field.name]}</span>
-                        </p>
-                      ) : field.description ? (
-                        <p id={hintId} className="text-xs leading-relaxed text-nx-ink-2">
-                          {field.description}
-                        </p>
-                      ) : null}
-                    </div>
-                    {counted && (
-                      <span className="shrink-0 text-xs tabular-nums text-nx-ink-3">
-                        {(formData[field.name] ?? "").length}/{field.maxLength}
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          });
+          const renderedFields = group.fields.map((field) => (
+            <GenericFormField
+              key={field.name}
+              field={field}
+              formData={formData}
+              error={errors[field.name]}
+              gridded={gridded}
+              readOnly={readOnly}
+              fieldSpacing={layout.fieldSpacing}
+              inputHeight={layout.inputHeight}
+              handleChange={handleChange}
+            />
+          ));
 
           // Position-based key: a legacy flat form is always one group ("flat:0"),
           // so reconciliation stays identical to the pre-section render
@@ -1250,8 +469,8 @@ export function GenericForm({
               <div
                 className={
                   gridded
-                    ? cn("grid grid-cols-1 items-start sm:grid-cols-2", getGridGap())
-                    : getFormSpacing()
+                    ? cn("grid grid-cols-1 items-start sm:grid-cols-2", layout.gridGap)
+                    : layout.formSpacing
                 }
               >
                 {renderedFields}
@@ -1276,17 +495,17 @@ export function GenericForm({
           <div
             className={cn(
               "flex flex-col-reverse sm:flex-row sm:justify-end",
-              getGridGap(),
-              getSeparatorSpacing(),
+              layout.gridGap,
+              layout.separatorSpacing,
             )}
           >
             <Button
               type="button"
               variant="outline"
               onClick={onCancel}
-              className={getInputHeight()}
+              className={layout.inputHeight}
               disabled={loading || isLoading}
-              size={getButtonSize()}
+              size={layout.buttonSize}
             >
               {t("common.cancel")}
             </Button>
@@ -1294,21 +513,21 @@ export function GenericForm({
               type="submit"
               loading={loading || isLoading}
               disabled={submitDisabled || loading || isLoading}
-              className={getInputHeight()}
-              size={getButtonSize()}
+              className={layout.inputHeight}
+              size={layout.buttonSize}
             >
               {t("common.save")}
             </Button>
           </div>
         )}
         {readOnly && (
-          <div className={cn("flex justify-center", getSeparatorSpacing())}>
+          <div className={cn("flex justify-center", layout.separatorSpacing)}>
             <Button
               type="button"
               variant="outline"
               onClick={onCancel}
-              className={getInputHeight()}
-              size={getButtonSize()}
+              className={layout.inputHeight}
+              size={layout.buttonSize}
             >
               {t("common.close")}
             </Button>
