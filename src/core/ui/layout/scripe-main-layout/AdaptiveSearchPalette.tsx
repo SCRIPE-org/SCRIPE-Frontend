@@ -109,7 +109,7 @@ export function AdaptiveSearchPalette({
         .map((entry) => itemsByNormalizedHref.get(normalizeAdaptivePath(entry.href)))
         .filter(
           (item): item is SearchableItem =>
-            Boolean(item) && !isSameAdaptiveDestination(item.href, pathname),
+            item !== undefined && !isSameAdaptiveDestination(item.href, pathname),
         )
         .slice(0, MAX_RECENT_PAGES)
     : [];

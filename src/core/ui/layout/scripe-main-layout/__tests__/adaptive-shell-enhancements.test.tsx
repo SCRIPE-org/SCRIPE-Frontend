@@ -290,6 +290,8 @@ describe("ScripeMainLayout Enhancements & Sidebar Polish (SCRIPE-836)", () => {
         username: "seif",
         firstName: "Seif",
         lastName: "Moustafa",
+        fullName: "Seif Moustafa",
+        displayName: "Seif Moustafa",
         phoneNumber: "+201000000000",
         adminTypeName: "Admin",
         tenantId: "tenant-ahly-1",
