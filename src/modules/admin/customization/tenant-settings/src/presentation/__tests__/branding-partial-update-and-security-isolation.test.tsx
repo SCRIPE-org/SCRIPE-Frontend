@@ -54,6 +54,7 @@ vi.mock("@core/routing/link", () => ({
 
 vi.mock("@core/hooks/use-permission", () => ({
   usePermission: () => mockHasSecurityPerm.value,
+  usePermissions: () => ({ has: () => mockHasSecurityPerm.value }),
 }));
 
 vi.mock("@core/providers/theme-provider", () => ({
