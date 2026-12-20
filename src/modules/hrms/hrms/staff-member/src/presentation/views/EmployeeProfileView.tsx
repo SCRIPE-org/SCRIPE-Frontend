@@ -1,4 +1,5 @@
 "use client";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 
 import React from "react";
 import {
@@ -39,6 +40,11 @@ interface EmployeeProfileViewProps {
 }
 
 export function EmployeeProfileView({ id }: EmployeeProfileViewProps) {
+  const tenantId = useCurrentTenantId();
+  // Reset every draft, tab and pending dialog before rendering another employee or tenant.
+  return <EmployeeProfileContent key={JSON.stringify([tenantId, id])} id={id} />;
+}
+function EmployeeProfileContent({ id }: EmployeeProfileViewProps) {
   const { t, language, direction } = useI18n();
   const isRtl = direction === "rtl";
   const dateLocale = language === "ar" ? "ar-EG" : "en-GB";
