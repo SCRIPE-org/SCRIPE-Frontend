@@ -82,7 +82,7 @@ export function SignupShell({ children, progressSlot, phaseLabel }: SignupShellP
         href="#signup-content"
         className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-3 focus:z-toast focus:rounded-nx-md focus:border focus:border-nx-accent focus:bg-nx-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-nx-ink focus:shadow-nx-modal focus:outline-none focus:shadow-nx-focus"
       >
-        {t("a11y.skipToContent", { defaultValue: "Skip to content" })}
+        {t("nav.skipToContent", { defaultValue: "Skip to content" })}
       </a>
       {/* ═══ Ambient background — CSS-token radial wash (frame-0 Light/Dark accurate). ═══ */}
       <div
