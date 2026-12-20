@@ -6,7 +6,7 @@ Unified CRUD & Responsive Data Workbench engine (`@core/crud`) powering tabular 
 
 ## Local Interface & Frozen Contracts
 
-- **Barrel (`./index.ts`)**: re-exports `./types`, `./cells`, `./kanban`, `./table`, `./views`, `./components/generic-crud-view`, `./components/crud-detail-drawer`, `./components/crud-status-tabs`, `./components/generic-modal`, `./components/generic-select`, `./components/generic-tree-view`, `./customFieldsExtension`, `./hooks/useCrudViewModel`, `./hooks/useCrudI18n`, `./hooks/useGenericMutations`, `./hooks/useGenericQuery`.
+- **Barrel (`./index.ts`)**: re-exports `./types`, `./cells`, `./kanban`, `./table`, `./views`, `./components/generic-crud-view`, `./components/crud-detail-drawer`, `./components/crud-status-tabs`, `./components/generic-modal`, `./components/generic-select`, `./customFieldsExtension`, `./hooks/useCrudViewModel`, `./hooks/useCrudI18n`, `./hooks/useGenericMutations`, `./hooks/useGenericQuery`.
 - **Core Contracts (`./types.ts`, `./crud-columns-actions.ts`, `./crud-config.ts`, `./components/crud-detail-drawer.tsx`, `./customFieldsExtension.tsx`)**:
   - `BaseEntity`, `PaginatedResult<T>`, `CrudState<T>`, `CrudColumn<T>`, `CrudConfig<T>`, `CrudSavedView`, `CrudColumnPriority` (`"core" | "secondary" | "detail"`), `CrudColumnAlign` (`"start" | "center" | "end"`), `CrudTableDensity` (`"compact" | "comfortable"`), `CrudSortDirection` (`"asc" | "desc"`), `CrudDetailDrawerHelpers`.
   - Import column and action types directly from `crud-columns-actions.ts` inside the grid, Kanban and view components. The composition layer owns `crud-config.ts`. The existing `GenericCrudView` file and `@core/crud` keep their public type exports.
@@ -34,14 +34,14 @@ Unified CRUD & Responsive Data Workbench engine (`@core/crud`) powering tabular 
 - **cells**: [./cells/EGM.md](./cells/EGM.md) - Domain-independent composable cell kit (`CellIdentity`, `CellStatusDot`, `CellAvatar`, `CellNumeric`, `CellProgress`, `CellDate`) + unlimited `React.ReactNode` composition.
 - **table**: [./table/EGM.md](./table/EGM.md) - Canonical `TanStackCrudTable` Responsive Data Workbench (`@tanstack/react-table` + `@tanstack/react-virtual`), `useDataGridPreferences`, `DataGridColumnsPanel`, `DataGridToolbar`, `DataGridFooter`, `DataGridMobileList`, and `dataGridUtils`.
 - **kanban**: [./kanban/EGM.md](./kanban/EGM.md) - Modular `GenericWorkflowKanban` (`<= 260L` per file, `256px` desktop lanes, 3-state `KanbanCardStageMoveMenu`, and `< md` `KanbanMobileStageView` + `KanbanStagePickerSheet` + `KanbanMoveStageSheet`).
-- **components**: [./components/EGM.md](./components/EGM.md) - `GenericCrudView`, `CrudDetailDrawer`, `KpiCompactStrip`, `CrudStatusTabs`, `GenericModal`, `GenericSelect`, `GenericTreeView`, and `MaskedCustomFieldCell`.
+- **components**: [./components/EGM.md](./components/EGM.md) - `GenericCrudView`, `CrudDetailDrawer`, `KpiCompactStrip`, `CrudStatusTabs`, `GenericModal`, `GenericSelect`, and `MaskedCustomFieldCell`.
 - **views**: [./views/EGM.md](./views/EGM.md) - `CrudCardGridSection`, `CrudSplitPaneSection`, and `CrudCalendarSection`.
 - **hooks**: [./hooks/EGM.md](./hooks/EGM.md) - `useCrudViewModel` (with additive server-side `sortBy`/`sortDirection`/`handleSortChange`), `useGenericQuery`, `useGenericMutations`, and `useCrudI18n`.
 
 ## Global Invariants
 
 - **100% Domain Independence**: Zero `@modules/*` imports and zero domain-specific nouns inside `@core/crud/**`.
-- **Tailwind 3.4.17, `@core/ui/*` & `FE-037` Compliance**: All CRUD surfaces compose `@core/ui/*` primitives (zero raw `<button>`, `<input>`, `<select>`), flat-matte `--nx-*` / semantic tokens without `nx-*/<alpha>` opacity modifiers or Tailwind v4 utilities, and Signal Lime (`#C6FF00`) restricted to primary CTAs / active underline indicators.
+- **Tailwind v4.3.5, `@core/ui/*` & `FE-037` Compliance**: All CRUD surfaces compose `@core/ui/*` primitives (zero raw `<button>`, `<input>`, `<select>`), flat-matte `--nx-*` / semantic tokens using Tailwind v4.3.5 slash-opacity modifiers (e.g. `bg-nx-surface/80`, `border-nx-line/60`, `bg-black/50`) instead of deprecated `<utility>-opacity-*`, and Signal Lime (`#C6FF00`) restricted to primary CTAs / active underline indicators.
 - **Store Hydration, PBAC & FLS Discipline**: Queries wait for `_hasHydrated`; create/edit/delete/bulk/export controls enforce `usePermission` / `usePermissions`; static and dynamic custom-field columns filter through `useIsFieldRestricted(config?.resource)`; CSV exports neutralize formulas via `sanitizeCsvCell`.
 
 ## Global Side Effects

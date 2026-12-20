@@ -75,7 +75,6 @@
     "dist",
     "build-server",
     "storybook-static",
-    "node_modules",
-    "src/core/ui/legacy-toast-backup"
+    "node_modules"
   ]
 }

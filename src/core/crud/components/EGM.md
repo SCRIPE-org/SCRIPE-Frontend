@@ -2,7 +2,7 @@
 
 ## Overview
 
-Core CRUD workspace shell and presentation components (`GenericCrudView`, `CrudDetailDrawer`, `KpiCompactStrip`, `CrudStatusTabs`, `GenericModal`, `GenericSelect`, `GenericTreeView`, `MaskedCustomFieldCell`) orchestrating unified compact headers, collapsible KPI/Summary strips, status/saved-view tabs, responsive single-row toolbars, right-side detail inspection drawers, multi-view switching, forms, and dialogs.
+Core CRUD workspace shell and presentation components (`GenericCrudView`, `CrudDetailDrawer`, `KpiCompactStrip`, `CrudStatusTabs`, `GenericModal`, `GenericSelect`, `MaskedCustomFieldCell`) orchestrating unified compact headers, collapsible KPI/Summary strips, status/saved-view tabs, responsive single-row toolbars, right-side detail inspection drawers, multi-view switching, forms, and dialogs.
 
 ## Interface & Frozen Shell Contracts
 
@@ -11,7 +11,7 @@ Core CRUD workspace shell and presentation components (`GenericCrudView`, `CrudD
   - **`PageHeader` Compact Mode**: passes `compact={Boolean(config?.integratedToolbar)}` to `@core/ui/page-header` (`PageHeader` also supports `metaCollapsible` / `defaultMetaCollapsed` on ruled `meta` strips).
   - **Collapsible `Summary v` & `KpiCompactStrip`**:
     - `summaryContent` and `defaultSummaryCollapsed` render a collapsible `[data-testid="crud-summary-panel"]` or dock a compact `Summary v` toggle (`[data-testid="crud-summary-toggle"]` on desktop, `[data-testid="crud-mobile-summary-toggle"]` on `< md`) directly into `CrudStatusTabs` (`variant="underline"`) trailing actions when collapsed so Row 1 stays high above the fold.
-    - `KpiCompactStrip` (`kpiStyle="compact"`, `kpiCollapsible`, `defaultKpiCollapsed`, `onKpiCollapsedChange`) maps `1..6` items via static Tailwind 3.4 `COMPACT_KPI_COLS`, enforces `min-w-0` + `truncate` cells, and defaults collapsed on `< md` via SSR-safe `[data-testid="kpi-compact-mobile-summary"]` (zero `window.innerWidth` hydration mismatch).
+    - `KpiCompactStrip` (`kpiStyle="compact"`, `kpiCollapsible`, `defaultKpiCollapsed`, `onKpiCollapsedChange`) maps `1..6` items via static Tailwind 4.3.5 `COMPACT_KPI_COLS`, enforces `min-w-0` + `truncate` cells, and defaults collapsed on `< md` via SSR-safe `[data-testid="kpi-compact-mobile-summary"]` (zero `window.innerWidth` hydration mismatch).
   - **Automatic Persistence & Server-Side Sorting**:
     - Auto-resolves `tableId` via `resolveCrudTableId({ tableId, pathname, entityName, title })` so `TanStackCrudTable` persists per-tenant/user preferences under `scripe:datagrid:v1:${tenantId}:${userId}:${tableId}`.
     - Automatically forwards `viewModel.sortBy`, `viewModel.sortDirection`, and `viewModel.handleSortChange` into `TanStackCrudTable` (`sortColumn`, `sortDirection`, `onSortChange`) unless `config.clientSideSorting === true`, enabling end-to-end server-side `?sortBy=...&sortDirection=asc|desc` sorting across CRUD views.
@@ -29,8 +29,7 @@ Core CRUD workspace shell and presentation components (`GenericCrudView`, `CrudD
 - **Supporting Components**:
   - `./generic-modal.tsx`: `GenericModal` (`Modal`, `SlideOverDrawer`, `Wizard`, `FullPage` surfaces).
   - `./generic-select.tsx` + `./select/`: `GenericSelect` (`select-option-row.tsx`, `select-panel.tsx`, `select-trigger.tsx`, `use-select-options.ts`).
-  - `./generic-tree-view.tsx`: `GenericTreeView`, `GenericTreeViewProps`, `TreePermissions`.
-  - `./generic-chart.tsx`, `./MaskedCustomFieldCell.tsx`.
+  - `./MaskedCustomFieldCell.tsx`.
 
 ## Invariants
 

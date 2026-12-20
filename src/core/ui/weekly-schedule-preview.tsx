@@ -21,7 +21,7 @@ export interface WeeklySchedulePreviewProps {
 }
 
 /**
- * Reusable 7-day compact weekly schedule grid rendered with Tailwind 3.4.17-safe Nexus tokens.
+ * Reusable 7-day compact weekly schedule grid rendered with Tailwind v4.3.5-safe Nexus tokens.
  */
 export function WeeklySchedulePreview({
   days,

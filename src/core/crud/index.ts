@@ -8,7 +8,6 @@ export * from "./components/crud-detail-drawer";
 export * from "./components/crud-status-tabs";
 export * from "./components/generic-modal";
 export * from "./components/generic-select";
-export * from "./components/generic-tree-view";
 export * from "./customFieldsExtension";
 export * from "./hooks/useCrudViewModel";
 export * from "./hooks/useCrudI18n";

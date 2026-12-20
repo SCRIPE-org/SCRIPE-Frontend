@@ -73,14 +73,13 @@ if (hasAny(["products.update", "products.delete"])) {
 }
 ```
 
-### Using the Component
+### Conditional Rendering
 
 ```tsx
-import { PermissionGate } from "@core/components/permission-gate";
+import { usePermission } from "@core/hooks/use-permissions";
 
-<PermissionGate permission="products.delete">
-  <DeleteButton />
-</PermissionGate>;
+const canDelete = usePermission("products.delete");
+{canDelete && <DeleteButton />}
 ```
 
 ---

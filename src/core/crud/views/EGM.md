@@ -16,7 +16,7 @@ Non-tabular CRUD layout sections (`CrudCardGridSection`, `CrudSplitPaneSection`,
 
 - **Timezone-Aware Calendar Bucketing & RTL Parity**: `CrudCalendarSection` validates `timeZone` with `isValidTimeZoneId` and formats Gregorian Latin-digit date keys (`calendar: "gregory"`, `numberingSystem: "latn"`); all sections apply `dir={direction}` and localized empty/fallback copy via `useCrudI18n`.
 - **Responsive Mobile Fallbacks**: `month-grid` falls back cleanly to an agenda representation on compact viewports without horizontal overflow.
-- **Nexus Flat-Matte Tokens (`FE-037`)**: Sections use `nx-*` semantic surface and border tokens (`color-mix(in srgb, var(--nx-accent) 30%, transparent)` for active/today highlights, Tailwind 3.4.17 compliant).
+- **Nexus Flat-Matte Tokens (`FE-037`)**: Sections use `nx-*` semantic surface and border tokens (`color-mix(in srgb, var(--nx-accent) 30%, transparent)` for active/today highlights, Tailwind v4.3.5 compliant).
 
 ## Side Effects
 
