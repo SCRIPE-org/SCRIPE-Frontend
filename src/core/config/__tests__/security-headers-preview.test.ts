@@ -20,7 +20,6 @@ describe("security-headers Vercel preview toolbar CSP (VERCEL-PREVIEW-CSP-01)", 
     const csp = buildPageCsp({
       nonce: "test-nonce-123",
       isDev: false,
-      allowSelfFraming: false,
       isHttps: true,
     });
 
@@ -48,7 +47,6 @@ describe("security-headers Vercel preview toolbar CSP (VERCEL-PREVIEW-CSP-01)", 
       const csp = buildPageCsp({
         nonce: "prod-nonce-456",
         isDev: false,
-        allowSelfFraming: false,
         isHttps: true,
       });
 

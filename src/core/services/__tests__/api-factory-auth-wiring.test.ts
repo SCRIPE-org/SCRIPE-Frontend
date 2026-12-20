@@ -104,8 +104,8 @@ describe("Vite HTTP security headers", () => {
     // Page CSP is issued solely by src/proxy.ts to avoid dual-header CSP intersection
     expect(headerMap.get("Content-Security-Policy")).toBeNull();
 
-    for (const path of ["/studio-preview", "/dashboard-preview", "/studio-preview/abc"]) {
-      expect(resourceHeaders(path, false).get("X-Frame-Options")).toBe("SAMEORIGIN");
+    for (const path of ["/studio-preview", "/dashboard-preview", "/customizer", "/overview"]) {
+      expect(resourceHeaders(path, false).get("X-Frame-Options")).toBe("DENY");
     }
     const api = resourceHeaders("/api/auth/session/logout", false);
     expect(api.get("Content-Security-Policy")).toContain("default-src 'none'");

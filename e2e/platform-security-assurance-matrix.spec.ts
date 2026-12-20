@@ -87,10 +87,11 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
     await page
       .context()
       .addCookies([{ name: "scr_auth_state", value: "1", domain: "localhost", path: "/" }]);
-    for (const previewRoute of ["/studio-preview", "/dashboard-preview"]) {
-      const ph = (await page.goto(previewRoute, { waitUntil: "domcontentloaded" }))!.headers();
-      expect(ph["x-frame-options"]).toBe("SAMEORIGIN");
-      expect(ph["content-security-policy"]).toContain("frame-ancestors 'self'");
+    for (const retiredRoute of ["/studio-preview", "/dashboard-preview", "/customizer"]) {
+      const response = await request.get(retiredRoute, { maxRedirects: 0 });
+      expect(response.status()).toBe(404);
+      expect(response.headers()["x-frame-options"]).toBe("DENY");
+      expect(response.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
     }
 
     await page.goto("/login", { waitUntil: "domcontentloaded" });
@@ -104,8 +105,8 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
           document.body.appendChild(iframe);
         }),
     );
-    expect(frameLoaded).toBe(true);
-    expect(await page.evaluate(() => window.__cspViolations ?? [])).toEqual([]);
+    expect(frameLoaded).toBe(false);
+    expect(await page.evaluate(() => (window.__cspViolations ?? []).length)).toBeGreaterThan(0);
 
     const healthRes = await request.get(`${API_BASE}/health/ready`);
     expect(healthRes.status()).toBe(200);
@@ -121,52 +122,57 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
     expect([401, 403]).toContain((await request.get(`${API_BASE}/metrics`)).status());
   });
 
-  test("[S3-E2E-02] rejects cross-origin and malformed postMessage payloads and XSS sinks in preview bridges", async ({
+  test("[S3-E2E-02] serves retired preview routes as 404 with DENY framing headers and rejects postMessage payloads", async ({
     page,
+    request,
   }) => {
     await attachCspViolationMonitor(page);
     await page
       .context()
       .addCookies([{ name: "scr_auth_state", value: "1", domain: "localhost", path: "/" }]);
 
-    for (const previewPath of ["/studio-preview", "/dashboard-preview"]) {
-      await page.goto(previewPath, { waitUntil: "domcontentloaded" });
-      await page.waitForTimeout(400);
-      const outcome = await page.evaluate(() => {
-        const beforeTheme = document.documentElement.getAttribute("data-theme");
-        const forgedPayloads = [
-          { type: "SCRIPE_STUDIO_SET_THEME", theme: "evil-theme", __proto__: { polluted: "yes" } },
-          {
-            type: "SCRIPE_STUDIO_DRAFT_UPDATE",
-            payload: {
-              loginHeadingText: '<img src=x onerror="window.__xssExecuted=true">',
-              customCss: "body { background: url(javascript:alert(1)); }",
-            },
-          },
-          {
-            type: "DASHBOARD_LAYOUT_UPDATE",
-            payload: { title: '<svg onload="window.__xssExecuted=true"></svg>' },
-          },
-        ];
-        for (const data of forgedPayloads) {
-          for (const origin of ["https://evil.attacker.example", window.location.origin]) {
-            window.dispatchEvent(new MessageEvent("message", { data, origin, source: null }));
-          }
-        }
-        return {
-          afterTheme: document.documentElement.getAttribute("data-theme"),
-          beforeTheme,
-          xssExecuted: Boolean(window.__xssExecuted),
-          protoPolluted: Boolean((Object.prototype as Record<string, unknown>).polluted),
-          hasInjectedImg: Boolean(document.querySelector('img[src="x"]')),
-        };
-      });
-      expect(outcome.afterTheme).toBe(outcome.beforeTheme);
-      expect(outcome.xssExecuted).toBe(false);
-      expect(outcome.protoPolluted).toBe(false);
-      expect(outcome.hasInjectedImg).toBe(false);
-      expect(await page.evaluate(() => window.__cspViolations ?? [])).toEqual([]);
+    for (const previewPath of ["/studio-preview", "/dashboard-preview", "/customizer"]) {
+      const res = await request.get(previewPath, { maxRedirects: 0 });
+      expect(res.status()).toBe(404);
+      expect(res.headers()["x-frame-options"]).toBe("DENY");
+      expect(res.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
     }
+
+    await page.goto("/login", { waitUntil: "domcontentloaded" });
+    const outcome = await page.evaluate(() => {
+      const beforeTheme = document.documentElement.getAttribute("data-theme");
+      const forgedPayloads = [
+        { type: "SCRIPE_STUDIO_SET_THEME", theme: "evil-theme", __proto__: { polluted: "yes" } },
+        {
+          type: "SCRIPE_STUDIO_DRAFT_UPDATE",
+          payload: {
+            loginHeadingText: '<img src=x onerror="window.__xssExecuted=true">',
+            customCss: "body { background: url(javascript:alert(1)); }",
+          },
+        },
+        {
+          type: "DASHBOARD_LAYOUT_UPDATE",
+          payload: { title: '<svg onload="window.__xssExecuted=true"></svg>' },
+        },
+      ];
+      for (const data of forgedPayloads) {
+        for (const origin of ["https://evil.attacker.example", window.location.origin]) {
+          window.dispatchEvent(new MessageEvent("message", { data, origin, source: null }));
+        }
+      }
+      return {
+        afterTheme: document.documentElement.getAttribute("data-theme"),
+        beforeTheme,
+        xssExecuted: Boolean(window.__xssExecuted),
+        protoPolluted: Boolean((Object.prototype as Record<string, unknown>).polluted),
+        hasInjectedImg: Boolean(document.querySelector('img[src="x"]')),
+      };
+    });
+    expect(outcome.afterTheme).toBe(outcome.beforeTheme);
+    expect(outcome.xssExecuted).toBe(false);
+    expect(outcome.protoPolluted).toBe(false);
+    expect(outcome.hasInjectedImg).toBe(false);
+    expect(await page.evaluate(() => window.__cspViolations ?? [])).toEqual([]);
   });
 
   test("[S3-E2E-03] enforces storage isolation, static-only service worker, and logout state purge", async ({
