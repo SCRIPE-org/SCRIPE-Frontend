@@ -7,24 +7,30 @@ import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { TENANT_SECURITY_POLICY_KEYS } from "@core/common/types/tenant-settings.types";
 import { DEFAULT_TENANT_SETTINGS } from "../../domain/entities/TenantSettings";
 
-const { mockCustomizationService, mockTenantSettingsRepo, mockHasSecurityPerm } = vi.hoisted(
-  () => ({
-    mockCustomizationService: {
-      getAuditLog: vi.fn().mockResolvedValue({ items: [], totalCount: 0 }),
-      getSystemSettings: vi.fn().mockResolvedValue({}),
-      publishBranding: vi.fn().mockResolvedValue(undefined),
-      discardDraft: vi.fn().mockResolvedValue(undefined),
-      rollback: vi.fn().mockResolvedValue(undefined),
-      saveTenantDisplayPrefs: vi.fn().mockResolvedValue(undefined),
-    },
-    mockTenantSettingsRepo: {
-      getMySettings: vi.fn(),
-      updateMySettings: vi.fn(),
-      updateSecurityPolicy: vi.fn(),
-    },
-    mockHasSecurityPerm: { value: true },
-  }),
-);
+const {
+  mockCustomizationService,
+  mockTenantSettingsRepo,
+  mockHasSecurityPerm,
+  mockPermissionOverrides,
+  mockAdminContext,
+} = vi.hoisted(() => ({
+  mockCustomizationService: {
+    getAuditLog: vi.fn().mockResolvedValue({ items: [], totalCount: 0 }),
+    getSystemSettings: vi.fn().mockResolvedValue({}),
+    publishBranding: vi.fn().mockResolvedValue(undefined),
+    discardDraft: vi.fn().mockResolvedValue(undefined),
+    rollback: vi.fn().mockResolvedValue(undefined),
+    saveTenantDisplayPrefs: vi.fn().mockResolvedValue(undefined),
+  },
+  mockTenantSettingsRepo: {
+    getMySettings: vi.fn(),
+    updateMySettings: vi.fn(),
+    updateSecurityPolicy: vi.fn(),
+  },
+  mockHasSecurityPerm: { value: true },
+  mockPermissionOverrides: { map: new Map<string, boolean>() },
+  mockAdminContext: { isImpersonating: false },
+}));
 
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({ t: (key: string) => key, setLanguage: vi.fn(), language: "en" }),
@@ -53,7 +59,18 @@ vi.mock("@core/routing/link", () => ({
 }));
 
 vi.mock("@core/hooks/use-permission", () => ({
-  usePermission: () => mockHasSecurityPerm.value,
+  usePermission: (perm?: string) =>
+    perm && mockPermissionOverrides.map.has(perm)
+      ? mockPermissionOverrides.map.get(perm)!
+      : mockHasSecurityPerm.value,
+}));
+
+vi.mock("@core/hooks/useAdminContext", () => ({
+  useAdminContext: () => ({
+    activeTenantId: "tenant-1",
+    activeTenantName: "Test Tenant",
+    isImpersonating: mockAdminContext.isImpersonating,
+  }),
 }));
 
 vi.mock("@core/providers/theme-provider", () => ({
@@ -91,6 +108,7 @@ import {
   useTenantSettingsViewModel,
 } from "../viewmodels/useTenantSettingsViewModel";
 import { TenantSettingsMapper } from "../../data/mappers/TenantSettingsMapper";
+import { CustomizationSection } from "../components/CustomizationSection";
 import { SecuritySection } from "../components/SecuritySection";
 import { SecurityPolicyConflictAlert, TenantSettingsView } from "../views/TenantSettingsView";
 import { TenantService } from "@modules/identity/tenants/src/data/services/TenantService";
@@ -1462,5 +1480,126 @@ describe("Branding partial-update preservation and security-policy endpoint isol
       draftValue: 8,
     });
     verifyHook.unmount();
+  });
+
+  it("hides Publish/Discard/Restore and blocks mutations for view-only and impersonated sessions, and gates systemSettingsQuery on system_settings.view", async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+
+    mockCustomizationService.getAuditLog.mockResolvedValue({
+      items: [
+        {
+          versionNumber: 2,
+          changeType: "publish",
+          changedByAdminName: "Admin",
+          changedAt: "2026-12-20T12:00:00Z",
+        },
+      ],
+      totalCount: 1,
+    });
+
+    try {
+      // 1. View-only auditor (lacks tenant_settings.update and system_settings.view)
+      mockPermissionOverrides.map.set("tenant_settings.update", false);
+      mockPermissionOverrides.map.set("system_settings.view", false);
+      mockAdminContext.isImpersonating = false;
+
+      const viewOnlyHook = renderHook(() => useCustomizationViewModel(), { wrapper });
+      await waitFor(() => expect(viewOnlyHook.result.current.isAuditLogLoading).toBe(false));
+      expect(viewOnlyHook.result.current.canUpdateSettings).toBe(false);
+      expect(viewOnlyHook.result.current.canViewSystemSettings).toBe(false);
+      expect(mockCustomizationService.getSystemSettings).not.toHaveBeenCalled();
+
+      act(() => {
+        viewOnlyHook.result.current.publishBranding(3);
+        viewOnlyHook.result.current.discardDraft();
+        viewOnlyHook.result.current.rollback(2);
+        viewOnlyHook.result.current.saveAdminPrefs();
+      });
+      expect(mockCustomizationService.publishBranding).not.toHaveBeenCalled();
+      expect(mockCustomizationService.discardDraft).not.toHaveBeenCalled();
+      expect(mockCustomizationService.rollback).not.toHaveBeenCalled();
+      expect(mockCustomizationService.saveTenantDisplayPrefs).not.toHaveBeenCalled();
+      viewOnlyHook.unmount();
+
+      const viewOnlyRender = render(
+        <CustomizationSection
+          settings={{
+            ...DEFAULT_TENANT_SETTINGS,
+            draftBrandingJson: '{"primaryColor":"#123456"}',
+            settingsVersion: 3,
+          }}
+        />,
+        { wrapper },
+      );
+      expect(
+        viewOnlyRender.queryByRole("button", { name: "tenantSettings.customization.publish" }),
+      ).not.toBeInTheDocument();
+      expect(
+        viewOnlyRender.queryByRole("button", { name: "tenantSettings.customization.discardDraft" }),
+      ).not.toBeInTheDocument();
+      expect(
+        viewOnlyRender.queryByRole("button", { name: "tenantSettings.customization.restore" }),
+      ).not.toBeInTheDocument();
+      expect(
+        viewOnlyRender.queryByText("tenantSettings.customization.systemSettings"),
+      ).not.toBeInTheDocument();
+      viewOnlyRender.unmount();
+
+      // 2. Impersonating admin with permissions -> still fails closed on all mutations
+      mockPermissionOverrides.map.set("tenant_settings.update", true);
+      mockPermissionOverrides.map.set("system_settings.view", true);
+      mockAdminContext.isImpersonating = true;
+
+      const impHook = renderHook(() => useCustomizationViewModel(), { wrapper });
+      expect(impHook.result.current.canUpdateSettings).toBe(false);
+      act(() => {
+        impHook.result.current.publishBranding(3);
+        impHook.result.current.discardDraft();
+        impHook.result.current.rollback(2);
+        impHook.result.current.saveAdminPrefs();
+      });
+      expect(mockCustomizationService.publishBranding).not.toHaveBeenCalled();
+      expect(mockCustomizationService.discardDraft).not.toHaveBeenCalled();
+      expect(mockCustomizationService.rollback).not.toHaveBeenCalled();
+      expect(mockCustomizationService.saveTenantDisplayPrefs).not.toHaveBeenCalled();
+      impHook.unmount();
+
+      // 3. Authorized non-impersonated admin -> sees Publish, Discard Draft, Restore & System Settings
+      mockAdminContext.isImpersonating = false;
+      const authorizedRender = render(
+        <CustomizationSection
+          settings={{
+            ...DEFAULT_TENANT_SETTINGS,
+            draftBrandingJson: '{"primaryColor":"#123456"}',
+            settingsVersion: 3,
+          }}
+        />,
+        { wrapper },
+      );
+      await waitFor(() =>
+        expect(
+          authorizedRender.getAllByRole("button", { name: "tenantSettings.customization.restore" })
+            .length,
+        ).toBeGreaterThan(0),
+      );
+      expect(
+        authorizedRender.getByRole("button", { name: "tenantSettings.customization.publish" }),
+      ).toBeInTheDocument();
+      expect(
+        authorizedRender.getByRole("button", { name: "tenantSettings.customization.discardDraft" }),
+      ).toBeInTheDocument();
+      expect(
+        authorizedRender.getByText("tenantSettings.customization.systemSettings"),
+      ).toBeInTheDocument();
+      authorizedRender.unmount();
+    } finally {
+      mockPermissionOverrides.map.clear();
+      mockAdminContext.isImpersonating = false;
+    }
   });
 });

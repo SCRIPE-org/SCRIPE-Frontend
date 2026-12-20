@@ -101,28 +101,30 @@ export function CustomizationSection({ settings }: CustomizationSectionProps) {
               {c("currentVersion")}: <Badge variant="outline">v{settings.settingsVersion}</Badge>
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              size="sm"
-              loading={vm.isPublishing}
-              disabled={vm.isPublishing || vm.isDiscarding}
-              onClick={() => vm.publishBranding(settings.settingsVersion)}
-            >
-              {vm.isPublishing ? c("publishing") : c("publish")}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              loading={vm.isDiscarding}
-              disabled={vm.isPublishing || vm.isDiscarding}
-              onClick={() => vm.discardDraft()}
-              className="border-warning/30 text-warning hover:bg-warning/10"
-            >
-              {vm.isDiscarding ? c("discarding") : c("discardDraft")}
-            </Button>
-          </CardContent>
+          {vm.canUpdateSettings && (
+            <CardContent className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                loading={vm.isPublishing}
+                disabled={vm.isPublishing || vm.isDiscarding}
+                onClick={() => vm.publishBranding(settings.settingsVersion)}
+              >
+                {vm.isPublishing ? c("publishing") : c("publish")}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                loading={vm.isDiscarding}
+                disabled={vm.isPublishing || vm.isDiscarding}
+                onClick={() => vm.discardDraft()}
+                className="border-warning/30 text-warning hover:bg-warning/10"
+              >
+                {vm.isDiscarding ? c("discarding") : c("discardDraft")}
+              </Button>
+            </CardContent>
+          )}
         </Card>
       )}
 
@@ -154,17 +156,21 @@ export function CustomizationSection({ settings }: CustomizationSectionProps) {
               itemsCount: vm.auditLog?.totalCount ?? 0,
               onPageChange: vm.setAuditPage,
             }}
-            renderActions={(entry) => (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => vm.rollback(entry.versionNumber)}
-                disabled={vm.isRollingBack}
-              >
-                <RotateCcw className="me-1 h-3 w-3" aria-hidden="true" />
-                {c("restore")}
-              </Button>
-            )}
+            renderActions={
+              vm.canUpdateSettings
+                ? (entry) => (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => vm.rollback(entry.versionNumber)}
+                      disabled={vm.isRollingBack}
+                    >
+                      <RotateCcw className="me-1 h-3 w-3" aria-hidden="true" />
+                      {c("restore")}
+                    </Button>
+                  )
+                : undefined
+            }
             emptyState={<EmptyState bare size="sm" icon={History} title={c("noHistory")} />}
           />
         </CardContent>
@@ -235,7 +241,7 @@ export function CustomizationSection({ settings }: CustomizationSectionProps) {
             {/* Save Button with Success Animation */}
             <Button
               onClick={vm.saveAdminPrefs}
-              disabled={!vm.isPrefsChanged && !vm.isSaveSuccess}
+              disabled={(!vm.isPrefsChanged && !vm.isSaveSuccess) || !vm.canUpdateSettings}
               loading={vm.isSavingAdminPrefs}
               size="sm"
               className={
@@ -263,7 +269,7 @@ export function CustomizationSection({ settings }: CustomizationSectionProps) {
       </Card>
 
       {/* ── System Settings (Platform Defaults) ──── */}
-      {!vm.systemSettingsError && (
+      {vm.canViewSystemSettings && !vm.systemSettingsError && (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">

@@ -3,7 +3,10 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useRef, useEffect } from "react";
+import { useAdminContext } from "@core/hooks/useAdminContext";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { usePermission } from "@core/hooks/use-permission";
+import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useTheme } from "@core/providers/theme-provider";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
@@ -45,20 +48,6 @@ const DEFAULT_PREFS: PrefsForm = {
   language: "en",
 };
 
-function parsePrefsJson(json: string | null | undefined): PrefsForm {
-  if (!json) return { ...DEFAULT_PREFS };
-  try {
-    const parsed = JSON.parse(json);
-    return {
-      theme: parsed.theme || "system",
-      sidebarCollapsed: parsed.sidebarCollapsed ?? false,
-      language: parsed.language || "en",
-    };
-  } catch {
-    return { ...DEFAULT_PREFS };
-  }
-}
-
 /**
  * PREFS ARCHITECTURE (final — correct)
  *
@@ -78,6 +67,10 @@ export function useCustomizationViewModel() {
   const { success: toastSuccess, error: toastError } = useEnhancedToast();
   const queryClient = useQueryClient();
   const tenantId = useCurrentTenantId();
+  const { isImpersonating } = useAdminContext();
+  const canViewSystemSettings = usePermission(SYSTEM_PERMISSIONS.SYSTEM_SETTINGS_VIEW);
+  const canUpdateSettingsPermission = usePermission(SYSTEM_PERMISSIONS.TENANT_SETTINGS_UPDATE);
+  const canUpdateSettings = canUpdateSettingsPermission && !isImpersonating;
   const { setTheme } = useTheme();
   const setSidebarOpen = useAppStore((s) => s.setSidebarOpen);
   const customizationService = customizationContainer.customizationService;
@@ -98,6 +91,7 @@ export function useCustomizationViewModel() {
   const systemSettingsQuery = useQuery<SystemSettingsResponse>({
     queryKey: customizationKeys.systemSettings(tenantId),
     queryFn: () => customizationService.getSystemSettings(),
+    enabled: canViewSystemSettings,
     staleTime: 5 * 60 * 1000,
     retry: false,
   });
@@ -274,21 +268,27 @@ export function useCustomizationViewModel() {
     auditPage,
     setAuditPage,
     // System Settings
+    canViewSystemSettings,
     systemSettings: systemSettingsQuery.data,
-    isSystemSettingsLoading: systemSettingsQuery.isLoading,
+    isSystemSettingsLoading:
+      canViewSystemSettings && systemSettingsQuery.isPending && systemSettingsQuery.isFetching,
     systemSettingsError: systemSettingsQuery.error,
+    // Authorization
+    canUpdateSettings,
     // Tenant Display Preferences (DashboardThemeJson form)
     prefsForm,
     updatePrefsField,
     isPrefsChanged,
-    // Actions
-    publishBranding: (expectedVersion: number) => publishMutation.mutate(expectedVersion),
+    // Actions (fail-closed when lacking `tenant_settings.update` or while impersonating)
+    publishBranding: (expectedVersion: number) =>
+      canUpdateSettings && publishMutation.mutate(expectedVersion),
     isPublishing: publishMutation.isPending,
-    discardDraft: () => discardMutation.mutate(),
+    discardDraft: () => canUpdateSettings && discardMutation.mutate(),
     isDiscarding: discardMutation.isPending,
-    rollback: (targetVersion: number) => rollbackMutation.mutate(targetVersion),
+    rollback: (targetVersion: number) =>
+      canUpdateSettings && rollbackMutation.mutate(targetVersion),
     isRollingBack: rollbackMutation.isPending,
-    saveAdminPrefs: () => saveDisplayPrefsMutation.mutate(prefsForm),
+    saveAdminPrefs: () => canUpdateSettings && saveDisplayPrefsMutation.mutate(prefsForm),
     isSavingAdminPrefs: saveDisplayPrefsMutation.isPending,
     isSaveSuccess,
   };
