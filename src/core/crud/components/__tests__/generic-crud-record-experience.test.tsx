@@ -560,9 +560,9 @@ describe("SCRIPE-821 GenericCrudView RecordExperienceHost live wiring", () => {
                   containerWidthOverride: 1280,
                   capability: {
                     domainDefaultView: "split_view",
-                    domainDefaultEdit: "split_view",
+                    domainDefaultEdit: "side_sheet",
                     allowedViewModes: ["split_view", "side_sheet"],
-                    allowedEditModes: ["split_view", "side_sheet"],
+                    allowedEditModes: ["side_sheet", "dialog"],
                   },
                 },
               }}
@@ -577,17 +577,33 @@ describe("SCRIPE-821 GenericCrudView RecordExperienceHost live wiring", () => {
     const nameInput = await screen.findByDisplayValue("Alpha Club");
     fireEvent.change(nameInput, { target: { value: "Alpha Club Edited" } });
 
-    // Clicking another row in split_view must prompt before discarding unsaved edits
-    fireEvent.click(within(screen.getByRole("table")).getByText("Beta Academy"));
+    // Attempting to close/cancel a dirty side_sheet edit must prompt before discarding unsaved edits
+    fireEvent.click(screen.getByRole("button", { name: /^cancel$/i }));
     expect(await screen.findByText("Unsaved changes")).toBeInTheDocument();
 
     // Keep editing preserves the dirty draft
     fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
     expect(screen.getByDisplayValue("Alpha Club Edited")).toBeInTheDocument();
 
-    // Confirming Discard changes switches cleanly to Beta Academy in view mode
-    fireEvent.click(within(screen.getByRole("table")).getByText("Beta Academy"));
+    // Confirming Discard changes closes the dirty edit sheet cleanly
+    fireEvent.click(screen.getByRole("button", { name: /^cancel$/i }));
     fireEvent.click(await screen.findByRole("button", { name: "Discard changes" }));
-    expect(await screen.findByRole("button", { name: "Edit Beta Academy" })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByDisplayValue("Alpha Club Edited")).not.toBeInTheDocument();
+    });
+
+    // Submitting a dirty edit closes immediately without prompting
+    fireEvent.click(within(screen.getByRole("table")).getByText("Alpha Club"));
+    fireEvent.click(await screen.findByRole("button", { name: "Edit Alpha Club" }));
+    const saveInput = await screen.findByDisplayValue("Alpha Club");
+    fireEvent.change(saveInput, { target: { value: "Alpha Club Saved" } });
+    fireEvent.submit(saveInput.closest("form")!);
+    await waitFor(() => {
+      expect(updateItem).toHaveBeenCalledWith(
+        "rec-1",
+        expect.objectContaining({ name: "Alpha Club Saved" }),
+      );
+      expect(screen.queryByText("Unsaved changes")).not.toBeInTheDocument();
+    });
   });
 });
