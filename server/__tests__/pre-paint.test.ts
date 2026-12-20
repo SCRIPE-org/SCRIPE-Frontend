@@ -1,0 +1,105 @@
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import vm from "node:vm";
+import { STORAGE_KEYS } from "../../src/core/config/storage-keys";
+import { SHELL_MODE_STORAGE_KEY } from "../../src/core/ui/layout/shared/shell-switch-config";
+import { PRE_PAINT_INIT_SCRIPT } from "../pre-paint";
+
+function runPrePaint(initialStorage: Record<string, string>, ssrShell?: string) {
+  const store = new Map<string, string>(Object.entries(initialStorage));
+  const attrs = new Map<string, string>();
+  if (ssrShell) attrs.set("data-shell", ssrShell);
+  const styles = new Map<string, string>();
+  const classSet = new Set<string>();
+  const setItem = vi.fn((k: string, v: string) => store.set(k, v));
+
+  const doc = {
+    documentElement: {
+      classList: {
+        add: (...names: string[]) => names.forEach((n) => classSet.add(n)),
+        remove: (...names: string[]) => names.forEach((n) => classSet.delete(n)),
+      },
+      style: {
+        colorScheme: "",
+        setProperty: (k: string, v: string) => styles.set(k, v),
+        removeProperty: (k: string) => styles.delete(k),
+      },
+      getAttribute: (k: string) => attrs.get(k) ?? null,
+      setAttribute: (k: string, v: string) => attrs.set(k, v),
+      removeAttribute: (k: string) => attrs.delete(k),
+    },
+  };
+
+  const sandbox = {
+    document: doc,
+    window: {
+      localStorage: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem,
+        removeItem: (k: string) => store.delete(k),
+      },
+      matchMedia: () => ({ matches: false }),
+    },
+    Object,
+    JSON,
+    Array,
+  };
+
+  vm.runInNewContext(PRE_PAINT_INIT_SCRIPT, sandbox);
+  return { store, attrs, styles, classSet, setItem };
+}
+
+describe("PRE_PAINT_INIT_SCRIPT (SCRIPE-816 B1/B5)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("uses scr_pref_theme without promoting it into localStorage.theme", () => {
+    const { store, classSet, setItem } = runPrePaint({
+      [STORAGE_KEYS.PREF_THEME]: "dark",
+    });
+    expect(classSet.has("dark")).toBe(true);
+    expect(store.has("theme")).toBe(false);
+    expect(setItem).not.toHaveBeenCalledWith("theme", expect.anything());
+  });
+
+  it("defaults data-shell to legacy-nexus using scr_shell_mode and stamps legacy themes there", () => {
+    const { attrs } = runPrePaint({
+      [STORAGE_KEYS.DASHBOARD_SETTINGS]: JSON.stringify({
+        colorTheme: "blue",
+        colorThemeCustomized: true,
+        lightBackgroundTheme: "warm",
+      }),
+    });
+    expect(attrs.get("data-shell")).toBe("legacy-nexus");
+    expect(attrs.get("data-theme")).toBe("blue");
+    expect(attrs.get("data-light-bg-theme")).toBe("warm");
+    expect(attrs.get("data-secondary-theme")).toBe("lime");
+  });
+
+  it("strips legacy cosmetic attrs when scr_shell_mode is adaptive while keeping a11y/font attrs", () => {
+    const { attrs, styles } = runPrePaint({
+      [SHELL_MODE_STORAGE_KEY]: "adaptive",
+      [STORAGE_KEYS.DASHBOARD_SETTINGS]: JSON.stringify({
+        colorTheme: "blue",
+        colorThemeCustomized: true,
+        lightBackgroundTheme: "warm",
+        darkBackgroundTheme: "midnight",
+        secondaryColorTheme: "purple",
+        highContrast: true,
+        reducedMotion: true,
+        fontSize: "large",
+      }),
+    });
+    expect(attrs.get("data-shell")).toBe("adaptive");
+    expect(attrs.has("data-theme")).toBe(false);
+    expect(attrs.has("data-light-bg-theme")).toBe(false);
+    expect(attrs.has("data-dark-bg-theme")).toBe(false);
+    expect(attrs.has("data-secondary-theme")).toBe(false);
+    expect(attrs.get("data-high-contrast")).toBe("true");
+    expect(attrs.get("data-reduced-motion")).toBe("true");
+    expect(styles.get("--font-size-base")).toBe("20px");
+  });
+});

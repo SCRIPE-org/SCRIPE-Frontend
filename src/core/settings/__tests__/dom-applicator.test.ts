@@ -43,4 +43,40 @@ describe("applySettingsToDOM", () => {
 
     expect(document.documentElement.getAttribute("data-theme")).toBe("violet");
   });
+
+  it("strips legacy cosmetic attrs and inline --bg-override under adaptive shell while keeping spacing/radius/a11y", async () => {
+    const root = document.documentElement;
+    root.setAttribute("data-shell", "adaptive");
+    root.setAttribute("data-theme", "blue");
+    root.setAttribute("data-light-bg-theme", "warm");
+    root.setAttribute("data-bg-mode", "gradient");
+    root.style.setProperty("--bg-override", "linear-gradient(135deg, #3b82f6, #8b5cf6)");
+
+    try {
+      applySettingsToDOM({
+        ...defaultSettings,
+        colorTheme: "blue",
+        colorThemeCustomized: true,
+        backgroundMode: "gradient",
+        highContrast: true,
+        reducedMotion: true,
+      });
+      await flushRaf();
+
+      expect(root.hasAttribute("data-theme")).toBe(false);
+      expect(root.hasAttribute("data-light-bg-theme")).toBe(false);
+      expect(root.hasAttribute("data-dark-bg-theme")).toBe(false);
+      expect(root.hasAttribute("data-secondary-theme")).toBe(false);
+      expect(root.hasAttribute("data-bg-mode")).toBe(false);
+      expect(root.style.getPropertyValue("--bg-override")).toBe("");
+      expect(root.getAttribute("data-spacing")).toBe(defaultSettings.spacingSize);
+      expect(root.getAttribute("data-radius")).toBe(defaultSettings.borderRadius);
+      expect(root.getAttribute("data-high-contrast")).toBe("true");
+      expect(root.getAttribute("data-reduced-motion")).toBe("true");
+    } finally {
+      root.removeAttribute("data-shell");
+      root.removeAttribute("data-high-contrast");
+      root.removeAttribute("data-reduced-motion");
+    }
+  });
 });

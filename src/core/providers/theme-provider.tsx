@@ -32,7 +32,17 @@ export function ThemeProvider({ children, nonce }: { children: ReactNode; nonce?
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
       if (event.key === "theme" || event.key === null) {
-        update(isTheme(event.newValue) ? event.newValue : "system");
+        update(isTheme(event.newValue) ? event.newValue : initialTheme());
+        return;
+      }
+      if (event.key === STORAGE_KEYS.PREF_THEME) {
+        try {
+          if (!isTheme(window.localStorage.getItem("theme"))) {
+            update(isTheme(event.newValue) ? event.newValue : "system");
+          }
+        } catch {
+          // Ignore storage access errors in restricted contexts.
+        }
       }
     };
     window.addEventListener("storage", onStorage);

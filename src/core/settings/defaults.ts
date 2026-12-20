@@ -14,7 +14,7 @@ export const defaultSettings: Settings = {
   // scripe/EDGE design pass was reverted. The "scripe" colour and background
   // themes still exist as selectable options; they are just no longer the
   // platform default.
-  colorTheme: "blue",
+  colorTheme: "scripe",
   // Not customized out of the box — dom-applicator leaves --workspace-hue/
   // --workspace-chroma (the tenant's own brand accent) untouched until the
   // user actively picks a swatch in Appearance settings.
@@ -141,7 +141,7 @@ export interface ColorThemeSwatch {
  * appearance picker consumes this list directly. Do not rename either field.
  */
 export const COLOR_THEME_SWATCHES: ColorThemeSwatch[] = [
-  { id: "scripe", hue: 128, chroma: 0.21 },
+  { id: "scripe", hue: 128, chroma: 0.14 },
   // "purple" is the one id with no `:root[data-theme]` rule of its own, so it
   // has no --primary to convert; the pair below is the colour the picker has
   // always drawn for it. See the escalation on the missing CSS block.

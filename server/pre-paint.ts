@@ -107,7 +107,8 @@ export const PRE_PAINT_INIT_SCRIPT = `(function() {
     if (!theme) {
       var prefTheme = ls.getItem(${JSON.stringify(STORAGE_KEYS.PREF_THEME)});
       if (isValidTheme(prefTheme)) {
-        try { ls.setItem("theme", prefTheme); } catch (e) {}
+        // Do NOT promote scr_pref_theme into localStorage.theme; doing so
+        // falsely locks out server/tenant governedThemeMode updates.
         theme = prefTheme;
       }
     }
@@ -174,35 +175,43 @@ export const PRE_PAINT_INIT_SCRIPT = `(function() {
     var validSecondaryThemes = ${JSON.stringify(VALID_SECONDARY_THEMES)};
     var fontSizes = ${JSON.stringify(PRE_PAINT_FONT_SIZES)};
 
-    root.setAttribute(
-      "data-dark-bg-theme",
-      typeof cfg.darkBackgroundTheme === "string" && hasOwn.call(validDarkBg, cfg.darkBackgroundTheme)
-        ? cfg.darkBackgroundTheme
-        : "default"
-    );
-    root.setAttribute(
-      "data-light-bg-theme",
-      typeof cfg.lightBackgroundTheme === "string" && hasOwn.call(validLightBg, cfg.lightBackgroundTheme)
-        ? cfg.lightBackgroundTheme
-        : "default"
-    );
-    root.setAttribute(
-      "data-secondary-theme",
-      typeof cfg.secondaryColorTheme === "string" && hasOwn.call(validSecondaryThemes, cfg.secondaryColorTheme)
-        ? cfg.secondaryColorTheme
-        : "lime"
-    );
+    var activeShell = root.getAttribute("data-shell");
+    if (activeShell === "legacy-nexus") {
+      root.setAttribute(
+        "data-dark-bg-theme",
+        typeof cfg.darkBackgroundTheme === "string" && hasOwn.call(validDarkBg, cfg.darkBackgroundTheme)
+          ? cfg.darkBackgroundTheme
+          : "default"
+      );
+      root.setAttribute(
+        "data-light-bg-theme",
+        typeof cfg.lightBackgroundTheme === "string" && hasOwn.call(validLightBg, cfg.lightBackgroundTheme)
+          ? cfg.lightBackgroundTheme
+          : "default"
+      );
+      root.setAttribute(
+        "data-secondary-theme",
+        typeof cfg.secondaryColorTheme === "string" && hasOwn.call(validSecondaryThemes, cfg.secondaryColorTheme)
+          ? cfg.secondaryColorTheme
+          : "lime"
+      );
 
-    var shouldApplyColorTheme =
-      cfg.colorThemeCustomized === true ||
-      (cfg.colorThemeCustomized === undefined && hasOwn.call(cfg, "colorTheme"));
-    if (
-      shouldApplyColorTheme &&
-      typeof cfg.colorTheme === "string" &&
-      hasOwn.call(validColorThemes, cfg.colorTheme)
-    ) {
-      root.setAttribute("data-theme", cfg.colorTheme);
+      var shouldApplyColorTheme =
+        cfg.colorThemeCustomized === true ||
+        (cfg.colorThemeCustomized === undefined && hasOwn.call(cfg, "colorTheme"));
+      if (
+        shouldApplyColorTheme &&
+        typeof cfg.colorTheme === "string" &&
+        hasOwn.call(validColorThemes, cfg.colorTheme)
+      ) {
+        root.setAttribute("data-theme", cfg.colorTheme);
+      } else {
+        root.removeAttribute("data-theme");
+      }
     } else {
+      root.removeAttribute("data-dark-bg-theme");
+      root.removeAttribute("data-light-bg-theme");
+      root.removeAttribute("data-secondary-theme");
       root.removeAttribute("data-theme");
     }
 
