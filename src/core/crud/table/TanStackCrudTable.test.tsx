@@ -1,6 +1,7 @@
+import { useAppStore } from "@core/store/useAppStore";
 import React, { createRef } from "react";
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent, within } from "@testing-library/react";
+import { act, render, screen, fireEvent, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { TanStackCrudTable } from "./TanStackCrudTable";
 import type { CrudColumn } from "../components/generic-crud-view";
@@ -176,6 +177,67 @@ describe("TanStackCrudTable", () => {
     expect(container.querySelectorAll('button[aria-label="Actions"]')).toHaveLength(0);
   });
 
+  it("respects editable children, cancelled clicks and IME composition on rows and cards", () => {
+    const onRowClick = vi.fn();
+    const child = (
+      <div>
+        <span contentEditable suppressContentEditableWarning>
+          Editable
+        </span>
+        <span>Handled</span>
+      </div>
+    );
+    render(
+      <TanStackCrudTable
+        data={[mockData[0]]}
+        columns={[{ key: "name", label: "Name", render: () => child }]}
+        renderMobileCard={() => child}
+        onRowClick={onRowClick}
+      />,
+    );
+    const row = within(screen.getByRole("table")).getByText("Editable").closest("tr")!;
+    const card = screen.getByTestId("mobile-row-card-" + mockData[0].id);
+    for (const surface of [row, card]) {
+      onRowClick.mockClear();
+      fireEvent.click(within(surface).getByText("Editable"));
+      fireEvent.keyDown(within(surface).getByText("Editable"), { key: " " });
+      const cancelled = new MouseEvent("click", { bubbles: true, cancelable: true });
+      cancelled.preventDefault();
+      fireEvent(within(surface).getByText("Handled"), cancelled);
+      fireEvent.keyDown(surface, { key: "Enter", isComposing: true });
+      expect(onRowClick).not.toHaveBeenCalled();
+      fireEvent.keyDown(surface, { key: "Enter" });
+      expect(onRowClick).toHaveBeenCalledExactlyOnceWith(mockData[0]);
+    }
+  });
+  it("revokes permission-gated row actions for desktop and custom mobile cards without remounting", () => {
+    const before = useAppStore.getState().permissions;
+    const permission = "crm.opportunities.delete" as const;
+    const actions = [{ label: "Delete item", requiredPermission: permission, onClick: vi.fn() }];
+    try {
+      useAppStore.setState({ permissions: [permission] });
+      const { unmount } = render(
+        <TanStackCrudTable
+          data={[mockData[0]]}
+          columns={mockColumns}
+          actions={actions}
+          renderMobileCard={(_, visible) => (
+            <span data-testid="mobile-actions">{visible?.map((a) => a.label).join(",")}</span>
+          )}
+        />,
+      );
+      const desktop = within(screen.getByRole("table"));
+      expect(desktop.getByRole("button", { name: "Actions" })).toBeVisible();
+      expect(screen.getByTestId("mobile-actions")).toHaveTextContent("Delete item");
+      act(() => useAppStore.setState({ permissions: [] }));
+      expect(desktop.queryByRole("button", { name: "Actions" })).toBeNull();
+      expect(screen.getByTestId("mobile-actions")).toBeEmptyDOMElement();
+      expect(actions[0].onClick).not.toHaveBeenCalled();
+      unmount();
+    } finally {
+      act(() => useAppStore.setState({ permissions: before }));
+    }
+  });
   it("renders Radix DropdownMenu row actions and executes visible enabled items", async () => {
     const onInspect = vi.fn();
     render(
@@ -313,6 +375,38 @@ describe("TanStackCrudTable", () => {
     expect(screen.queryByRole("navigation", { name: "pagination" })).not.toBeInTheDocument();
   });
 
+  it("discards a pending Arabic query on tenant change with storage disabled", () => {
+    const prev = useAppStore.getState().user;
+    vi.useFakeTimers();
+    try {
+      const first = vi.fn(),
+        second = vi.fn();
+      const table = (onSearch: (q: string) => void) => (
+        <TanStackCrudTable
+          data={mockData}
+          columns={mockColumns}
+          tableId="people"
+          persistPreferences={false}
+          searchPlaceholder="Filter rows..."
+          onSearch={onSearch}
+        />
+      );
+      useAppStore.setState({ user: { id: "same-user", tenantId: "first" } as never });
+      const { rerender, unmount } = render(table(first));
+      const input = screen.getByPlaceholderText("Filter rows...");
+      fireEvent.change(input, { target: { value: "فريق" } });
+      act(() => useAppStore.setState({ user: { id: "same-user", tenantId: "second" } as never }));
+      rerender(table(second));
+      act(() => vi.advanceTimersByTime(600));
+      expect(second).not.toHaveBeenCalled();
+      expect(first).not.toHaveBeenCalled();
+      expect(screen.getByPlaceholderText("Filter rows...")).toHaveValue("");
+      unmount();
+    } finally {
+      act(() => useAppStore.setState({ user: prev }));
+      vi.useRealTimers();
+    }
+  });
   it("debounces inline search input, attaches searchInputRef, and supports custom renderMobileCard + row click", () => {
     vi.useFakeTimers();
     try {
@@ -372,6 +466,40 @@ describe("TanStackCrudTable", () => {
     }
   });
 
+  it("separates empty groups from literal group keys and keeps selection and page offsets after collapse", () => {
+    const rows = [
+      { ...mockData[0], role: "", status: "" },
+      { ...mockData[1], role: "__ungrouped__", status: "Active" },
+      { ...mockData[2], role: "Engineer", status: "Active" },
+    ];
+    const table = (groupBy: string) => (
+      <TanStackCrudTable
+        data={rows}
+        columns={mockColumns}
+        groupBy={groupBy}
+        selectedIds={[rows[1].id]}
+        selectable
+        page={2}
+        pageSize={25}
+        totalCount={28}
+        enableVirtualization
+        virtualizationThreshold={1}
+      />
+    );
+    const { rerender } = render(table("role"));
+    const desktop = within(screen.getByRole("table"));
+    expect(desktop.getAllByTestId(/^group-divider-/)).toHaveLength(3);
+    const empty = desktop.getByTestId("group-divider-__ungrouped__");
+    const selected = () => desktop.getByText(rows[1].name).closest("tr")!;
+    expect(selected()).toHaveAttribute("aria-rowindex", "28");
+    fireEvent.click(within(empty).getByRole("button"));
+    expect(desktop.queryByText(rows[0].name)).toBeNull();
+    expect(selected()).toHaveAttribute("aria-rowindex", "27");
+    expect(within(selected()).getByRole("checkbox")).toBeChecked();
+    rerender(table("status"));
+    expect(desktop.getByText(rows[0].name)).toBeVisible();
+    expect(selected()).toHaveAttribute("aria-rowindex", "28");
+  });
   it("supports optional virtualization, inline error retry, and filtered empty clear action", () => {
     const onRetry = vi.fn();
     const onClearFilters = vi.fn();

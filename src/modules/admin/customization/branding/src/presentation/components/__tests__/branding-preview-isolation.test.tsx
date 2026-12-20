@@ -2,6 +2,10 @@ import React from "react";
 import { act, cleanup, render, renderHook } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import "@testing-library/jest-dom";
+// Load real dictionaries during test collection. AppProvider still mounts its
+// lazy preview provider, without timing compilation of all workspace locales.
+import "@core/locales/module-registry";
+import { en, ar } from "@modules/customization/studio/locales";
 
 const mockPathname = vi.fn(() => "/studio-preview");
 const mockGetSessionDownloadUrl = vi.fn(async (url: string) => `https://resolved.invalid/${url}`);
@@ -124,12 +128,13 @@ function PreviewProbeChild() {
   const isIsolated = useIsIsolatedPreview();
   const brandLogo = useResolvedFileUrl("/brand/app-logo-1024.png");
   const privateFile = useResolvedFileUrl("/api/files/secret-tenant-logo");
-  const { setLanguage, language } = useI18n();
+  const { setLanguage, language, t } = useI18n();
   return (
     <div>
       <span data-testid="isolated">{String(isIsolated)}</span>
       <span data-testid="brand-logo">{brandLogo}</span>
       <span data-testid="private-file">{privateFile}</span>
+      <span data-testid="visibility">{t("studio.block.opt.hideBlock")}</span>
       <span data-testid="lang">{language}</span>
       <button type="button" onClick={() => setLanguage("ar")}>
         switch-ar
@@ -305,11 +310,13 @@ describe("Preview iframe sandbox and AppProvider route containment", () => {
         expect(spy).not.toHaveBeenCalled();
       });
 
+      expect(getByTestId("visibility")).toHaveTextContent(en.studio.block.opt.hideBlock);
       // Language switch updates in-memory view only without mutating storage
       act(() => {
         getByText("switch-ar").click();
       });
       expect(getByTestId("lang")).toHaveTextContent("ar");
+      expect(getByTestId("visibility")).toHaveTextContent(ar.studio.block.opt.hideBlock);
       expect(setItemSpy).not.toHaveBeenCalled();
     },
   );

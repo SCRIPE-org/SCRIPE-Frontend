@@ -7,7 +7,12 @@
  */
 
 import { useState, useCallback, useMemo, useEffect } from "react";
-import { validateForm, ValidationRule, isFormValid, getFormErrors } from "@core/common/validation";
+import {
+  validateForm,
+  type ValidationRule,
+  isFormValid,
+  getFormErrors,
+} from "@core/common/validation/engine";
 
 export interface UseValidationOptions {
   initialValues?: Record<string, any>;

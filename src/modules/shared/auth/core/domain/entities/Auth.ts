@@ -8,7 +8,8 @@
  * they never appear in the frontend domain layer.
  */
 
-import { validateForm, VALIDATION_SETS } from "@core/common/validation";
+import { validateForm } from "@core/common/validation/engine";
+import { LOGIN_FORM } from "@core/common/validation/login";
 
 export interface LoginRequestData {
   identifier: string;
@@ -67,7 +68,7 @@ export class LoginRequest {
   get isValid(): boolean {
     const validationResults = validateForm(
       { identifier: this.identifier, password: this.password },
-      VALIDATION_SETS.LOGIN_FORM,
+      LOGIN_FORM,
     );
     return Object.values(validationResults).every((result) => result.isValid);
   }

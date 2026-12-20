@@ -4,7 +4,7 @@ import React from "react";
 import { createPortal } from "react-dom";
 import { DragOverlay } from "@dnd-kit/core";
 import { Card } from "@core/ui/card";
-import type { CrudColumn } from "../components/generic-crud-view";
+import type { CrudColumn } from "../crud-columns-actions";
 
 interface GenericWorkflowKanbanDragOverlayProps<TItem = any> {
   activeItem: TItem | null;

@@ -42,9 +42,36 @@ export function reconcileSavedViewSnapshot<TItem>(
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const src = raw as Record<string, unknown>;
   const id = typeof src.id === "string" ? src.id.trim() : "";
-  const name = typeof src.name === "string" ? src.name.trim() : "";
-  if (!id || !name) return null;
 
+  if (!id) return null;
+  const draft = reconcileSavedViewDraft(
+    src,
+    authorizedColumns,
+    authorizedFilterFields,
+    isRestricted,
+  );
+  if (!draft) return null;
+  return {
+    ...draft,
+    id,
+    createdAt:
+      typeof src.createdAt === "string" && src.createdAt.trim()
+        ? src.createdAt
+        : new Date(0).toISOString(),
+  };
+}
+
+type SavedViewDraft = Omit<DataGridSavedViewSnapshot, "id" | "createdAt">;
+
+/** Apply the same field and layout policy before handing an unsaved view to its owner. */
+export function reconcileSavedViewDraft<TItem>(
+  src: Record<string, unknown>,
+  authorizedColumns: DataGridColumn<TItem>[],
+  authorizedFilterFields: ReadonlyArray<DataGridFilterField>,
+  isRestricted: (fieldName: unknown) => boolean,
+): SavedViewDraft | null {
+  const name = typeof src.name === "string" ? src.name.trim() : "";
+  if (!name) return null;
   const colKeySet = new Set(authorizedColumns.map((c) => c.key));
   const filterKeySet =
     authorizedFilterFields.length > 0
@@ -94,9 +121,8 @@ export function reconcileSavedViewSnapshot<TItem>(
       ? Math.min(500, Math.round(src.pageSize))
       : undefined;
 
-  const snapshot: DataGridSavedViewSnapshot = {
+  return {
     schemaVersion: 1,
-    id,
     name: name.slice(0, 80),
     ...(typeof src.searchQuery === "string" ? { searchQuery: src.searchQuery.slice(0, 200) } : {}),
     ...(sanitizedFilterGroup ? { filterGroup: sanitizedFilterGroup } : {}),
@@ -109,13 +135,7 @@ export function reconcileSavedViewSnapshot<TItem>(
     density: reconciledLayout.density,
     ...(pageSize ? { pageSize } : {}),
     ...(reconciledLayout.viewMode ? { viewMode: reconciledLayout.viewMode } : {}),
-    createdAt:
-      typeof src.createdAt === "string" && src.createdAt.trim()
-        ? src.createdAt
-        : new Date(0).toISOString(),
   };
-
-  return snapshot;
 }
 
 function readSavedViewsFromStorage(storageKey: string | null): unknown[] {

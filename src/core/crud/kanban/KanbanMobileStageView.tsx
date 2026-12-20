@@ -8,7 +8,7 @@ import { KanbanMobileStageCard } from "./KanbanMobileStageCard";
 import { KanbanMoveStageSheet } from "./KanbanMoveStageSheet";
 import { KanbanMobileStageHeader, KanbanStagePickerSheet } from "./KanbanStagePickerSheet";
 import { KanbanBoardStatusBar } from "./GenericWorkflowKanbanToolbar";
-import type { CrudColumn } from "../components/generic-crud-view";
+import type { CrudColumn } from "../crud-columns-actions";
 import type { CardDensity, DropEvaluationResult, WorkflowKanbanStageConfig } from "./types";
 
 export interface KanbanMobileStageViewProps<TItem = any> {
