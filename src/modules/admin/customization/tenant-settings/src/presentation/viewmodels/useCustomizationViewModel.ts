@@ -146,7 +146,6 @@ export function useCustomizationViewModel() {
       });
       queryClient.removeQueries({ queryKey: ["tenantSettings"], type: "inactive" });
       queryClient.invalidateQueries({ queryKey: ["tenantSettings"] });
-      queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
       queryClient.invalidateQueries({ queryKey: customizationKeys.all });
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("tenant-branding-refresh"));
@@ -169,7 +168,6 @@ export function useCustomizationViewModel() {
       });
       queryClient.removeQueries({ queryKey: ["tenantSettings"], type: "inactive" });
       queryClient.invalidateQueries({ queryKey: ["tenantSettings"] });
-      queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
       queryClient.invalidateQueries({ queryKey: customizationKeys.all });
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("tenant-branding-refresh"));
@@ -192,7 +190,6 @@ export function useCustomizationViewModel() {
       });
       queryClient.removeQueries({ queryKey: ["tenantSettings"], type: "inactive" });
       queryClient.invalidateQueries({ queryKey: ["tenantSettings"] });
-      queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
       queryClient.invalidateQueries({ queryKey: customizationKeys.all });
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("tenant-branding-refresh"));
@@ -247,7 +244,6 @@ export function useCustomizationViewModel() {
 
       // 3. Invalidate branding/settings caches and refresh TenantBrandingProvider
       queryClient.invalidateQueries({ queryKey: tenantSettingsKeys.all });
-      queryClient.invalidateQueries({ queryKey: ["studio-branding"] });
       queryClient.invalidateQueries({ queryKey: ["tenant-branding"] });
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("tenant-branding-refresh"));

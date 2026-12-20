@@ -19,17 +19,7 @@ import {
   type CellStatusDotTone,
   type DataGridColumn,
 } from "@core/crud";
-import {
-  RotateCcw,
-  History,
-  Settings,
-  User,
-  CheckCircle2,
-  Info,
-  Paintbrush,
-  ExternalLink,
-} from "lucide-react";
-import Link from "@core/routing/link";
+import { RotateCcw, History, Settings, User, CheckCircle2, Info } from "lucide-react";
 import type { TenantSettings } from "../../domain/entities/TenantSettings";
 
 interface CustomizationSectionProps {
@@ -45,9 +35,8 @@ function changeTypeTone(changeType: string): CellStatusDotTone {
 }
 
 /**
- * CustomizationSection — Audit Log + Admin Preferences + System Settings
- * Draft/Publish controls removed — that flow is for Phase 6 (Customizer Studio).
- * Basic branding saves directly via the main settings form.
+ * CustomizationSection — Unpublished Draft Lifecycle + Audit Log + Admin Preferences + System Settings.
+ * Basic branding saves directly via the main settings form (`SCRIPE-825` lean governed branding).
  */
 export function CustomizationSection({ settings }: CustomizationSectionProps) {
   const { t } = useI18n();
@@ -98,32 +87,12 @@ export function CustomizationSection({ settings }: CustomizationSectionProps) {
 
   return (
     <div className="space-y-6">
-      {/* ── Launch Customizer Studio ────────────── */}
-      <Card className="border-[color:color-mix(in_srgb,var(--nx-accent)_25%,transparent)] bg-nx-accent-wash">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Paintbrush className="h-5 w-5 text-nx-accent" aria-hidden="true" />
-            {c("studioTitle")}
-          </CardTitle>
-          <CardDescription>{c("layoutDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button asChild className="gap-2">
-            <Link href="/customizer">
-              <Paintbrush className="h-4 w-4" aria-hidden="true" />
-              {c("studioTitle")}
-              <ExternalLink className="ms-1 h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          </Button>
-        </CardContent>
-      </Card>
-
       {/* ── Unpublished Draft Indicator ────────────── */}
       {settings.draftBrandingJson && (
         <Card className="border-warning/30 bg-warning/5">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-warning">
-              <Paintbrush className="h-5 w-5" aria-hidden="true" />
+              <Info className="h-5 w-5" aria-hidden="true" />
               {c("draftPending")}
             </CardTitle>
             <CardDescription>
@@ -132,18 +101,26 @@ export function CustomizationSection({ settings }: CustomizationSectionProps) {
               {c("currentVersion")}: <Badge variant="outline">v{settings.settingsVersion}</Badge>
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-wrap items-center gap-2">
             <Button
-              asChild
+              type="button"
+              size="sm"
+              loading={vm.isPublishing}
+              disabled={vm.isPublishing || vm.isDiscarding}
+              onClick={() => vm.publishBranding(settings.settingsVersion)}
+            >
+              {vm.isPublishing ? c("publishing") : c("publish")}
+            </Button>
+            <Button
+              type="button"
               variant="outline"
               size="sm"
-              className="gap-2 border-warning/30 text-warning hover:bg-warning/10"
+              loading={vm.isDiscarding}
+              disabled={vm.isPublishing || vm.isDiscarding}
+              onClick={() => vm.discardDraft()}
+              className="border-warning/30 text-warning hover:bg-warning/10"
             >
-              <Link href="/customizer">
-                <Paintbrush className="h-4 w-4" aria-hidden="true" />
-                {c("reviewDraft")}
-                <ExternalLink className="ms-1 h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
+              {vm.isDiscarding ? c("discarding") : c("discardDraft")}
             </Button>
           </CardContent>
         </Card>
