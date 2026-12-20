@@ -213,6 +213,38 @@ describe("useResourcesWorkspaceViewModel", () => {
     );
   });
 
+  it("does not start a calendar or publish request when a court finishes creating after unmount", async () => {
+    const { result, unmount } = renderHook(() => useResourcesWorkspaceViewModel());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    let finish!: (id: string) => void;
+    mockContainer.schedulableResourceRepository.create.mockReturnValueOnce(
+      new Promise<string>((resolve) => {
+        finish = resolve;
+      }),
+    );
+    let pending!: Promise<boolean>;
+    act(() => {
+      pending = result.current.executeFirstTimeSetup({
+        branchName: "Nasr City",
+        sportType: "Padel",
+        courts: ["One"],
+        isOpen247: true,
+        slotDurationMinutes: 60,
+        startIncrementMinutes: 60,
+        pricePerSlot: 100,
+        currencyCode: "EGP",
+        timeZoneId: "Africa/Cairo",
+      });
+    });
+    await waitFor(() =>
+      expect(mockContainer.schedulableResourceRepository.create).toHaveBeenCalledTimes(1),
+    );
+    unmount();
+    finish("court");
+    await expect(pending).resolves.toBe(false);
+    expect(mockContainer.availabilityRepository.saveCalendar).not.toHaveBeenCalled();
+    expect(mockContainer.schedulableResourceRepository.publish).not.toHaveBeenCalled();
+  });
   it("reuses existing branch and profile if names match", async () => {
     const { result } = renderHook(() => useResourcesWorkspaceViewModel());
 
