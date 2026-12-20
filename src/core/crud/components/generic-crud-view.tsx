@@ -26,8 +26,7 @@ import {
   getCrudTabLayout,
 } from "./crud-summary-navigation";
 import { Input } from "@core/ui/input";
-import { crudImportRows } from "../crud-import";
-import { downloadBlobFile } from "@core/common/file-download";
+import { useCrudCsv } from "../hooks/useCrudCsv";
 import { CrudOperationalInspector } from "../views/CrudOperationalInspector";
 import { crudTableDefaults, crudTableRows } from "../crudTableOptions";
 import { resolveCrudQuery, resolveCrudSorting } from "../resolveCrudQuery";
@@ -94,7 +93,6 @@ import {
 } from "../views";
 import {
   TanStackCrudTable,
-  buildAuthorizedDataGridExport,
   isPresentationModeMenuAction,
   type DataGridBulkAction,
   type TanStackCrudTableProps,
@@ -187,7 +185,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   const intlLocale = resolveIntlLocale(language ?? "en");
 
   const feedback = useEnhancedToast();
-  const { operationSuccess, operationError } = feedback;
   const {
     actionConfirmation,
     handleDelete,
@@ -317,7 +314,6 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     onCreate: handleCreateClick,
     onRefresh: refresh,
   });
-  const csvInputRef = useRef<HTMLInputElement | null>(null);
   const {
     splitSelectedId,
     setSplitSelectedId,
@@ -330,41 +326,20 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     selectedRowId,
   } = useCrudInspector<T>(config, viewModel.items);
 
-  const resourceName = config?.resource;
-  const { items: exportRows, selectedItems: exportIds } = viewModel;
-  const handleCsvExport = useCallback(() => {
-    const items: any[] = exportRows || [];
-    const { csvBlob } = buildAuthorizedDataGridExport({
-      rows: items,
-      columns,
-      isRestricted: effectiveIsFieldRestricted,
-      selectedIds: exportIds,
-    });
-    downloadBlobFile(csvBlob, `${resourceName || "records"}-export.csv`);
-  }, [exportRows, exportIds, columns, effectiveIsFieldRestricted, resourceName]);
-
-  const handleCsvImportFile = useCallback(
-    async (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (!file || !viewModel.createItem) return;
-      try {
-        const text = await file.text();
-        let imported = false;
-        for (const payload of crudImportRows(text, columns)) {
-          await viewModel.createItem(payload);
-          imported = true;
-        }
-        if (!imported) return;
-        await viewModel.refreshItems?.();
-        operationSuccess?.(t("common.success") || "CSV imported");
-      } catch (err: any) {
-        operationError?.(err?.message || "CSV import failed");
-      } finally {
-        e.target.value = "";
-      }
-    },
-    [columns, viewModel, operationSuccess, operationError, t],
+  const canImport = Boolean(
+    config?.bulkOptions?.enableCsvImport &&
+    effectivePermissions.canView &&
+    effectivePermissions.canCreate,
   );
+  const { csvInputRef, handleCsvExport, handleCsvImportFile } = useCrudCsv<T>({
+    viewModel,
+    columns,
+    effectiveIsFieldRestricted,
+    resourceName: config?.resource,
+    canImport,
+    feedback,
+    t,
+  });
 
   // `canView` is documented as "if false, entire view is hidden" but was
   // computed and never read, so a module that declared it got no enforcement
@@ -491,7 +466,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       }}
     >
       {/* Hidden CSV file input when CSV import is enabled */}
-      {config?.bulkOptions?.enableCsvImport && effectivePermissions.canCreate && (
+      {canImport && (
         <Input
           ref={csvInputRef}
           type="file"

@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent, waitFor, within, cleanup } from "@testing-library/react";
+import { act, render, screen, fireEvent, waitFor, within, cleanup } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { GenericCrudView } from "./generic-crud-view";
 import { CrudSplitPaneSection } from "../views/CrudSplitPaneSection";
@@ -279,6 +279,45 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
     expect(screen.queryByLabelText("Import CSV")).toBeNull();
     expect(screen.queryByRole("button", { name: "Import CSV" })).toBeNull();
   });
+
+  it.each(["permission", "resource", "unmount", "same scope"])(
+    "checks CSV import scope between writes after %s",
+    async (change) => {
+      let finish!: () => void;
+      const first = new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+      const createItem = vi.fn().mockReturnValueOnce(first).mockResolvedValue({});
+      const refreshItems = vi.fn();
+      const page = (canCreate = true, resource = "facilities") => (
+        <GenericCrudView<FacilityRow>
+          title="Facilities"
+          viewModel={makeViewModel({ createItem, refreshItems })}
+          config={{
+            titleKey: "facilities.title",
+            subtitleKey: "facilities.subtitle",
+            resource,
+            columns: [{ key: "name", label: "Name" }],
+            bulkOptions: { enableCsvImport: true },
+            permissions: { canView: true, canCreate },
+          }}
+        />
+      );
+      const { rerender, unmount } = render(page());
+      fireEvent.change(screen.getByLabelText("Import CSV"), {
+        target: { files: [{ text: async () => "Name\nOne\nTwo" }] },
+      });
+      await waitFor(() => expect(createItem).toHaveBeenCalledWith({ name: "One" }));
+      if (change === "unmount") unmount();
+      else rerender(page(change !== "permission", change === "resource" ? "venues" : "facilities"));
+      await act(async () => {
+        finish();
+        await first;
+      });
+      expect(createItem).toHaveBeenCalledTimes(change === "same scope" ? 2 : 1);
+      expect(refreshItems).toHaveBeenCalledTimes(change === "same scope" ? 1 : 0);
+    },
+  );
 
   it("ignores prototype-polluting headers during CSV import", async () => {
     const createItem = vi.fn().mockResolvedValue({});
