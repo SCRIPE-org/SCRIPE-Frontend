@@ -87,13 +87,14 @@ describe("TanStackCrudTable accessibility, sorting, pagination & mobile card par
       />,
     );
 
-    const currentPageLink = screen.getByRole("link", { name: "1" });
+    const currentPageLink = screen.getByRole("button", { name: "1" });
     expect(currentPageLink).toHaveAttribute("aria-current", "page");
     fireEvent.click(currentPageLink);
     expect(onPageChange).not.toHaveBeenCalled();
 
-    const prevBtn = screen.getByRole("link", { name: /previous page/i });
+    const prevBtn = screen.getByRole("button", { name: /previous page/i });
     expect(prevBtn).toHaveAttribute("aria-disabled", "true");
+    expect(prevBtn).toBeDisabled();
     fireEvent.click(prevBtn);
     expect(onPageChange).not.toHaveBeenCalled();
 
@@ -118,8 +119,9 @@ describe("TanStackCrudTable accessibility, sorting, pagination & mobile card par
       />,
     );
 
-    const nextBtn = screen.getByRole("link", { name: /next page/i });
+    const nextBtn = screen.getByRole("button", { name: /next page/i });
     expect(nextBtn).toHaveAttribute("aria-disabled", "true");
+    expect(nextBtn).toBeDisabled();
     for (const control of Array.from(document.querySelectorAll('[aria-disabled="true"]'))) {
       fireEvent.click(control);
     }

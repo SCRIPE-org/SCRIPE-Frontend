@@ -282,17 +282,18 @@ describe("TanStackCrudTable", () => {
     expect(screen.getByText("1–20")).toHaveAttribute("dir", "ltr");
     expect(screen.getByText("Rows per page")).toBeInTheDocument();
 
-    const currentPageLink = screen.getByRole("link", { name: "1" });
+    const currentPageLink = screen.getByRole("button", { name: "1" });
     expect(currentPageLink).toHaveAttribute("aria-current", "page");
     fireEvent.click(currentPageLink);
     expect(onPageChange).not.toHaveBeenCalled();
 
-    const prevBtn = screen.getByRole("link", { name: /previous page/i });
+    const prevBtn = screen.getByRole("button", { name: /previous page/i });
     expect(prevBtn).toHaveAttribute("aria-disabled", "true");
+    expect(prevBtn).toBeDisabled();
     fireEvent.click(prevBtn);
     expect(onPageChange).not.toHaveBeenCalled();
 
-    const page4Link = screen.getByRole("link", { name: "4" });
+    const page4Link = screen.getByRole("button", { name: "4" });
     fireEvent.click(page4Link);
     expect(onPageChange).toHaveBeenCalledWith(4);
 
@@ -310,7 +311,7 @@ describe("TanStackCrudTable", () => {
         }}
       />,
     );
-    expect(screen.queryByRole("navigation", { name: "pagination" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Pagination" })).not.toBeInTheDocument();
   });
 
   it("debounces inline search input, attaches searchInputRef, and supports custom renderMobileCard + row click", () => {
