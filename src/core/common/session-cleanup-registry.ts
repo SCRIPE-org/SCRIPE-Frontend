@@ -11,7 +11,7 @@
 
 import { CONTEXT_PREFERENCE_STORAGE_KEYS, STORAGE_KEYS } from "@core/config/storage-keys";
 
-const ALLOWED_STATIC_SW_CACHE = "scripe-v3-static-only-static";
+const ALLOWED_STATIC_SW_CACHE = "scripe-v4-static-only-static";
 
 /** Exact `sessionStorage` keys carrying auth, SSO, or tab-scoped draft state to wipe on logout. */
 const SESSION_EXACT_KEYS_TO_PURGE: readonly string[] = [

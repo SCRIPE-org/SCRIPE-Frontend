@@ -102,7 +102,7 @@ describe("Service Worker static-only cache isolation (SW-01)", () => {
     });
     await installPromise;
 
-    const staticBucket = cacheBuckets.get("scripe-v3-static-only-static");
+    const staticBucket = cacheBuckets.get("scripe-v4-static-only-static");
     expect(staticBucket).toBeDefined();
     expect(staticBucket!.has("/")).toBe(false);
     expect(staticBucket!.has("/offline.html")).toBe(true);

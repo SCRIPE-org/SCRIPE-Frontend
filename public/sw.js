@@ -2,7 +2,7 @@
 /// Security Invariant: NEVER cache "/api/*", reserved metadata, cross-origin requests,
 /// authenticated requests, HTML navigations, or private/no-store responses.
 
-const CACHE_VERSION = "scripe-v3-static-only";
+const CACHE_VERSION = "scripe-v4-static-only";
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 
 // Offline fallback shell and public static branding only. Root HTML varies per session.
