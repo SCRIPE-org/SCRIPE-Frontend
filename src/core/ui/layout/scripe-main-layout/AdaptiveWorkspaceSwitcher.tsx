@@ -40,7 +40,7 @@ export interface AdaptiveWorkspaceSwitcherProps {
   onSwitchWorkspace: (workspaceKey: string) => void;
   onSelectLockedWorkspace?: (workspace: WorkspaceGroup) => void;
   /** Optional pin toggle handler matching NexusAppLauncher (`togglePin`). */
-  onTogglePin?: (workspaceKey: string) => Promise<void> | void;
+  onTogglePin?: (workspaceKey: string) => Promise<unknown> | void;
   /** True when inside a non-primary module workspace with an accessible Admin workspace. */
   canGoBackToAdmin?: boolean;
   /** Navigates back to the user's primary Admin workspace. */

@@ -8,7 +8,7 @@ export {
   type AdaptiveWorkspaceSwitcherProps,
 } from "./AdaptiveWorkspaceSwitcher";
 export { AdaptiveFooter } from "./AdaptiveFooter";
-export { AdaptiveSearchPalette, type AdaptiveSearchPaletteProps } from "./AdaptiveSearchPalette";
+export type { AdaptiveSearchPaletteProps } from "./AdaptiveSearchPalette";
 export {
   buildAdaptiveNavTree,
   findAdaptiveNodeById,

@@ -61,7 +61,7 @@ export interface AdaptiveTopbarProps {
   activeWorkspace: WorkspaceGroup | null;
   onSwitchWorkspace: (workspaceKey: string) => void;
   onSelectLockedWorkspace?: (workspace: WorkspaceGroup) => void;
-  onTogglePin?: (workspaceKey: string) => Promise<void> | void;
+  onTogglePin?: (workspaceKey: string) => Promise<unknown> | void;
   canGoBackToAdmin?: boolean;
   onGoBackToAdmin?: () => void;
   isFocusMode: boolean;
