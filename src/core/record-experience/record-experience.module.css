@@ -449,7 +449,10 @@
   .sectionControls button,
   .actionBar button,
   .prefsFooter button,
-  .dockedFormFooter button {
+  .dockedFormFooter button,
+  .errorBox button,
+  .conflictBanner button,
+  .deniedBox button {
     min-height: 44px;
     min-width: 44px;
   }
