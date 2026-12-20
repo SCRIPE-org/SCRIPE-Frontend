@@ -621,7 +621,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
     const forgedAppleJwt =
       "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJpc3MiOiJodHRwczovL2FwcGxlaWQuYXBwbGUuY29tIiwic3ViIjoiZmFrZS1hdHRhY2tlciIsImVtYWlsIjoiYWhseS5hZG1pbkBzY3JpcGUtZGV2LmxvY2FsIiwiZW1haWxfdmVyaWZpZWQiOiJ0cnVlIiwiZXhwIjo0MTAyNDQ0ODAwfQ.";
     const appleRes = await sendSkippingRateLimit(() =>
-      request.post(`${API_URL}/api/v1/auth/user/login/apple`, {
+      request.post(`${API_URL}/api/v1/auth/customer-account/login/apple`, {
         data: { token: forgedAppleJwt },
       }),
     );

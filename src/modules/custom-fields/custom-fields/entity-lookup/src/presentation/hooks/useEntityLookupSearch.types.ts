@@ -4,7 +4,7 @@ import type { EntityLookupError } from "../../domain/entities/EntityLookupError"
 /** Arguments for useEntityLookupSearch hook. */
 export interface UseEntityLookupSearchArgs {
   /**
-   * Registry key of the type being searched, e.g. `identity.user`.
+   * Registry key of the type being searched, e.g. `identity.customer-account`.
    * Nullable when an unpinned custom field has not yet selected a target type.
    */
   entityTypeKey?: string | null;

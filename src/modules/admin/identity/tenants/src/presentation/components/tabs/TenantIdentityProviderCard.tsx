@@ -86,7 +86,7 @@ export function TenantIdentityProviderCard({
               <span className="text-nx-ink-2">{t("tenant.idpScopeAdmins")}</span>
             )}
             {provider.enabledForCustomerAccounts && (
-              <span className="text-nx-ink-2">{t("tenant.idpScopeUsers")}</span>
+              <span className="text-nx-ink-2">{t("tenant.idpScopeCustomerAccounts")}</span>
             )}
           </div>
         </div>

@@ -562,7 +562,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
     );
     expect(screen.getByLabelText("identityProviders.enabledForCustomerAccounts")).toHaveAttribute(
       "id",
-      "idp-enabled-users",
+      "idp-enabled-customer-accounts",
     );
 
     // OidcConfigSection technical inputs have dir="ltr"

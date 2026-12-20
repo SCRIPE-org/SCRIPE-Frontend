@@ -616,7 +616,7 @@ export function AccessControlSection({ form, updateField }: FormSectionProps) {
         {/* Users Toggle */}
         <div className="flex items-center justify-between rounded-nx-control border border-nx-line p-3">
           <div>
-            <Label htmlFor="idp-enabled-users" className="text-sm font-medium">
+            <Label htmlFor="idp-enabled-customer-accounts" className="text-sm font-medium">
               {t("identityProviders.enabledForCustomerAccounts")}
             </Label>
             <p className="text-xs text-nx-ink-3">
@@ -624,7 +624,7 @@ export function AccessControlSection({ form, updateField }: FormSectionProps) {
             </p>
           </div>
           <Switch
-            id="idp-enabled-users"
+            id="idp-enabled-customer-accounts"
             aria-label={t("identityProviders.enabledForCustomerAccounts")}
             checked={form.enabledForCustomerAccounts}
             onCheckedChange={(v) => updateField("enabledForCustomerAccounts", v)}
