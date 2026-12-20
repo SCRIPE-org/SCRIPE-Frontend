@@ -26,18 +26,23 @@ export interface TenantBrandingData {
   tenantId: string;
   name: string;
   companyName: string | null;
+  displayName?: string | null;
   logoUrl: string | null;
+  darkLogoUrl?: string | null;
   faviconUrl: string | null;
+  verifiedDomain?: string | null;
   primaryColor: string | null;
   secondaryColor: string | null;
   // Customization system (login-relevant, safe for pre-auth)
   loginBrandingJson: string | null;
+  authPagesBrandingJson?: string | null;
   loginTextOverridesJson: string | null;
   customFeaturesJson: string | null;
   slotConfigJson: string | null;
   dashboardThemeJson: string | null;
   termsOfServiceUrl: string | null;
   privacyPolicyUrl: string | null;
+  governedThemeMode?: "light" | "dark" | "system" | null;
   isSafeMode: boolean;
   // M11: Admin override control — determines which settings admins can customize
   allowAdminThemeOverride: boolean;
@@ -47,16 +52,25 @@ export interface TenantBrandingData {
 }
 
 export interface TenantBrandingContextValue {
-  /** Display name: companyName → name → BRAND.name */
+  /** Display name: displayName → companyName → name → BRAND.name */
   appName: string;
-  /** Resolved absolute logo URL or default */
+  /** Resolved absolute logo URL (prefers darkLogoUrl in Dark mode) or default */
   logoUrl: string;
+  /** Resolved dark-mode logo URL when configured */
+  darkLogoUrl: string | null;
   /** Favicon URL if available */
   faviconUrl: string | null;
+  /** Verified custom domain if configured */
+  verifiedDomain: string | null;
   /** Company name for footer/header */
   companyName: string;
   /** Primary color from tenant settings */
   primaryColor: string | null;
+  /** Governed color mode projected by the backend ("light" | "dark" | "system") */
+  governedThemeMode: "light" | "dark" | "system";
+  /** Sanitized legal document URLs if configured */
+  termsOfServiceUrl: string | null;
+  privacyPolicyUrl: string | null;
   /** Whether branding has been fetched */
   isLoading: boolean;
   /** Whether user is on a tenant (vs system admin) */
@@ -70,9 +84,14 @@ export interface TenantBrandingContextValue {
 const TenantBrandingContext = createContext<TenantBrandingContextValue>({
   appName: BRAND.name,
   logoUrl: "/brand/app-logo-1024.png",
+  darkLogoUrl: null,
   faviconUrl: null,
+  verifiedDomain: null,
   companyName: BRAND.name,
   primaryColor: null,
+  governedThemeMode: "system",
+  termsOfServiceUrl: null,
+  privacyPolicyUrl: null,
   isLoading: true,
   isTenantContext: false,
   dashboardThemeJson: null,
@@ -94,7 +113,7 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
   const isAuthenticated = useAppStore((s) => s.isAuthenticated);
   const user = useAppStore((s) => s.user);
   const setSidebarOpen = useAppStore((s) => s.setSidebarOpen);
-  const { setTheme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
   const { setLanguage } = useI18n();
   const [branding, setBranding] = useState<TenantBrandingData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -170,14 +189,32 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
   // Hooks run unconditionally regardless of `branding` — each already
   // handles empty/undefined input and resolves once branding arrives.
   const resolvedLogoUrl = useResolvedFileUrl(branding?.logoUrl);
+  const resolvedDarkLogoUrl = useResolvedFileUrl(branding?.darkLogoUrl);
   const resolvedFaviconUrl = useResolvedFileUrl(branding?.faviconUrl);
-  const appName = branding?.companyName ?? branding?.name ?? BRAND.name;
-  const logoUrl = branding?.logoUrl
-    ? resolvedLogoUrl || "/brand/app-logo-1024.png"
+  const governedDisplayName =
+    branding?.displayName?.trim() ||
+    branding?.companyName?.trim() ||
+    branding?.name?.trim() ||
+    BRAND.name;
+  const appName = governedDisplayName;
+  const darkLogoUrl = branding?.darkLogoUrl ? resolvedDarkLogoUrl || null : null;
+  const activeRawLogo =
+    resolvedTheme === "dark" && branding?.darkLogoUrl ? branding.darkLogoUrl : branding?.logoUrl;
+  const activeResolvedLogo =
+    resolvedTheme === "dark" && branding?.darkLogoUrl ? resolvedDarkLogoUrl : resolvedLogoUrl;
+  const logoUrl = activeRawLogo
+    ? activeResolvedLogo || "/brand/app-logo-1024.png"
     : "/brand/app-logo-1024.png";
   const faviconUrl = branding?.faviconUrl ? resolvedFaviconUrl || null : null;
-  const companyName = branding?.companyName ?? branding?.name ?? BRAND.name;
+  const verifiedDomain = branding?.verifiedDomain?.trim() || null;
+  const companyName = governedDisplayName;
   const primaryColor = branding?.primaryColor ?? null;
+  const governedThemeMode: "light" | "dark" | "system" =
+    branding?.governedThemeMode === "light" || branding?.governedThemeMode === "dark"
+      ? branding.governedThemeMode
+      : "system";
+  const termsOfServiceUrl = branding?.termsOfServiceUrl?.trim() || null;
+  const privacyPolicyUrl = branding?.privacyPolicyUrl?.trim() || null;
   const isTenantContext = branding !== null;
 
   // ── Gap 2: Swap browser favicon when tenant branding is available ──
@@ -244,8 +281,14 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
       }
 
       // 1. Write basic pref keys (or clear stale tenant keys when refreshed JSON is null)
-      if (typeof prefs.theme === "string" && prefs.theme) {
-        localStorage.setItem(STORAGE_KEYS.PREF_THEME, prefs.theme);
+      const effectiveDefaultTheme =
+        typeof prefs.theme === "string" && prefs.theme
+          ? prefs.theme
+          : governedThemeMode !== "system"
+            ? governedThemeMode
+            : null;
+      if (effectiveDefaultTheme) {
+        localStorage.setItem(STORAGE_KEYS.PREF_THEME, effectiveDefaultTheme);
       } else if (!dashboardThemeJson) {
         localStorage.removeItem(STORAGE_KEYS.PREF_THEME);
       }
@@ -274,8 +317,8 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
 
       // 3. Apply basic prefs as defaults ONLY when no manual override exists
       const currentTheme = localStorage.getItem("theme");
-      if (!currentTheme && typeof prefs.theme === "string" && prefs.theme) {
-        setTheme(prefs.theme);
+      if (!currentTheme && effectiveDefaultTheme) {
+        setTheme(effectiveDefaultTheme);
       }
 
       const currentLang = localStorage.getItem(STORAGE_KEYS.LANGUAGE);
@@ -301,6 +344,7 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
   }, [
     branding,
     dashboardThemeJson,
+    governedThemeMode,
     allowAdminThemeOverride,
     allowedAdminSettingsJson,
     settingsVersion,
@@ -312,9 +356,14 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
   const value: TenantBrandingContextValue = {
     appName,
     logoUrl,
+    darkLogoUrl,
     faviconUrl,
+    verifiedDomain,
     companyName,
     primaryColor,
+    governedThemeMode,
+    termsOfServiceUrl,
+    privacyPolicyUrl,
     isLoading,
     isTenantContext,
     dashboardThemeJson: dashboardThemeJson ?? null,
