@@ -30,7 +30,7 @@ import { BRAND } from "@core/config/branding";
 import type { WorkspaceGroup } from "@core/navigation";
 import { AdaptiveWorkspaceSwitcher } from "./AdaptiveWorkspaceSwitcher";
 import type { OptionalPermissionContext } from "./use-adaptive-shell-runtime";
-import styles from "./adaptive-shell.module.css";
+import styles from "./scripe-main-layout.module.css";
 
 const LazyTenantContextSwitcherDialog = dynamic(
   () =>

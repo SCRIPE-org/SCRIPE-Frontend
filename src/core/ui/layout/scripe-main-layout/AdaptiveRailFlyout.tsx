@@ -27,7 +27,7 @@ import {
   normalizeAdaptivePath,
   type AdaptiveNavNode,
 } from "./adaptive-nav-model";
-import styles from "./adaptive-shell.module.css";
+import styles from "./scripe-main-layout.module.css";
 
 export interface AdaptiveRailFlyoutProps {
   node: AdaptiveNavNode;

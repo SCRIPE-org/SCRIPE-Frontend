@@ -29,7 +29,7 @@ import { toast } from "@core/hooks/use-enhanced-toast";
 import { cn, resolveBilingualLabel } from "@core/common/utils";
 import type { WorkspaceGroup } from "@core/navigation";
 import { isInTabRouteNavigation } from "./adaptive-nav-model";
-import styles from "./adaptive-shell.module.css";
+import styles from "./scripe-main-layout.module.css";
 
 const SEARCH_THRESHOLD = 6;
 

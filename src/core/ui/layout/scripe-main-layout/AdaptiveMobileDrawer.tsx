@@ -13,7 +13,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
-import styles from "./adaptive-shell.module.css";
+import styles from "./scripe-main-layout.module.css";
 
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';

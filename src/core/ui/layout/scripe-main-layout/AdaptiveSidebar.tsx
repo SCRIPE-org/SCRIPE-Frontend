@@ -14,8 +14,7 @@
  *      4. `section-heading` — non-interactive section heading
  *      5. `drill-down`      — contextual single-sidebar drill-down with `< Back to workspace`
  *  - Pinned footer tools menu uses Radix `DropdownMenu` (`z-dropdown: 1050` > drawer `1000`),
- *    offering Focus Mode toggle, Workspace Hub link, Preferences, and instant rollback to
- *    Legacy Nexus (`UX-DEC-06`).
+ *    offering Focus Mode toggle, Workspace Hub link, Preferences, and Back to Admin action.
  */
 
 import React, { useEffect, useRef } from "react";
@@ -60,7 +59,7 @@ import { AdaptiveRailFlyout } from "./AdaptiveRailFlyout";
 import { resolveWorkspaceIdentityTokens } from "@core/ui/tokens/workspace-identity";
 import type { RailStartPageActionState } from "@core/navigation/presentation/hooks/useRailStartPageToggle";
 import type { AdaptiveDesktopMode } from "./use-adaptive-shell-state";
-import styles from "./adaptive-shell.module.css";
+import styles from "./scripe-main-layout.module.css";
 
 export interface AdaptiveSidebarProps {
   /** Adapted governed navigation tree for the active workspace. */
