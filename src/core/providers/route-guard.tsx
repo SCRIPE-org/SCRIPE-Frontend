@@ -12,16 +12,16 @@
  *     very first render without resetting to `loading` or unmounting persistent layouts,
  *     while unauthorized transitions still block children synchronously (zero flash).
  *  3. Authoritative manifest (`APP_ROUTE_MANIFEST`): zero `SYSTEM_PAGES` or module
- *     prefix bypasses, production blocking for `devOnly` routes, and clean 404
- *     pass-through for unknown paths.
+ *     prefix bypasses, inline unavailable recovery for `dev`/`retired` routes, and
+ *     clean 404 pass-through for unknown paths.
  *  4. Auth matrix (token x store state) with `?redirect=` preservation validated
  *     by `isSafeRedirectTarget`, non-leaking principal restoration, and complete
  *     `forceLogout()` cleanup (`app-storage` + nav store + tokens).
  *  5. Fail-closed PBAC (`canAccessPage`) + synced navigation (`isNavSyncedForContext`)
  *     + explicit `NavigationErrorRecovery` (never fail-open).
- *  6. Backend/manifest context & entitlement gates (`TenantContextRequiredGate`,
- *     `PlatformContextRequiredGate`, `FeatureUnavailableGate`) rendered inside
- *     `<DashboardLayout>` without mounting the blocked page component.
+ *  6. Backend/manifest context, entitlement & availability gates (`TenantContextRequiredGate`,
+ *     `PlatformContextRequiredGate`, `FeatureUnavailableGate`, `CapabilityUnavailableGate`)
+ *     rendered inside `<DashboardLayout>` without mounting the blocked page component.
  */
 
 import { useEffect, useState, useRef, useCallback, useSyncExternalStore } from "react";
@@ -37,18 +37,19 @@ import { useAdminContext } from "@core/hooks/useAdminContext";
 import { USE_DYNAMIC_NAVIGATION } from "@core/config/navigation";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import {
+  getRouteAvailability,
   matchAppRoute,
   normalizeRoutePath,
   isManifestPublicRoute,
   type AppRouteManifestEntry,
+  type RouteAvailability,
 } from "@core/config/app-route-manifest";
-import type { AuthorizedRouteDescriptor } from "@core/navigation/domain/interfaces/INavigationRepository";
-import type { WorkspaceGroup } from "@core/navigation/domain/entities/WorkspaceGroup";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { LoadingRegion } from "@core/ui/loading-region";
 import { ShellBootstrapSkeleton } from "@core/ui/skeleton-composites";
 import { DeferredDashboardLayout as DashboardLayout } from "@core/ui/layout/deferred-dashboard-layout";
 import {
+  CapabilityUnavailableGate,
   TenantContextRequiredGate,
   FeatureUnavailableGate,
   PlatformContextRequiredGate,
@@ -97,10 +98,11 @@ type GuardOutcome =
   | { kind: "nav_error"; error: string }
   | { kind: "tenant_context_required"; routePattern?: string }
   | { kind: "platform_context_required"; routePattern?: string }
-  | { kind: "feature_disabled"; featureKey?: string | null };
+  | { kind: "feature_disabled"; featureKey?: string | null }
+  | { kind: "capability_unavailable"; status: "deferred" | "preview"; routePattern?: string }
+  | { kind: "route_unavailable"; status: "retired" | "dev"; routePattern?: string };
 
 type RedirectReason =
-  | "dev_blocked"
   | "auth_to_workspace"
   | "login"
   | "pending_payment"
@@ -119,6 +121,7 @@ type RouteResolution =
 interface ResolveRouteAccessParams {
   normalizedPath: string;
   manifestEntry: AppRouteManifestEntry | null;
+  routeAvailability?: RouteAvailability;
   isDevBlockedInProd: boolean;
   isPublicRoute: boolean;
   isUnknownRoute: boolean;
@@ -199,158 +202,6 @@ const emptySubscribe = () => () => {};
 const getClientMountedSnapshot = () => true;
 const getServerMountedSnapshot = () => false;
 
-function findRoutesForWorkspace(
-  workspaceRouteMap: Record<string, string[]>,
-  workspaceKey: string,
-): string[] {
-  if (Object.prototype.hasOwnProperty.call(workspaceRouteMap, workspaceKey)) {
-    return workspaceRouteMap[workspaceKey] ?? [];
-  }
-  const lowerKey = workspaceKey.toLowerCase();
-  for (const [key, routes] of Object.entries(workspaceRouteMap)) {
-    if (key.toLowerCase() === lowerKey) {
-      return routes ?? [];
-    }
-  }
-  return [];
-}
-
-function resolveOwningWorkspaceKey(
-  currentPath: string,
-  currentMenuKey: string | undefined,
-  routeDescriptors: Map<string, AuthorizedRouteDescriptor>,
-  workspaceRouteMap: Record<string, string[]>,
-  workspaceGroups: WorkspaceGroup[],
-): string | null {
-  // 1. Authoritative routeDescriptor ownership (exact path or manifest menuRouteKey)
-  const exactDescriptor = routeDescriptors.get(currentPath);
-  if (exactDescriptor?.workspaceKey) {
-    return exactDescriptor.workspaceKey;
-  }
-  const normalizedMenuKey = currentMenuKey ? normalizeRoutePath(currentMenuKey) : null;
-  if (normalizedMenuKey) {
-    const menuDescriptor = routeDescriptors.get(normalizedMenuKey);
-    if (menuDescriptor?.workspaceKey) {
-      return menuDescriptor.workspaceKey;
-    }
-  }
-
-  // 2. Exact membership in workspaceRouteMap
-  for (const [wsKey, routes] of Object.entries(workspaceRouteMap)) {
-    if (
-      routes.some((r) => {
-        const normR = normalizeRoutePath(r);
-        return normR === currentPath || (normalizedMenuKey && normR === normalizedMenuKey);
-      })
-    ) {
-      return wsKey;
-    }
-  }
-
-  // 3. WorkspaceGroup homeRoute / platformHomeRoute / effectiveHomeRoute match
-  //    (handles denied HomeRoutes such as /crm that are omitted from workspaceRouteMap)
-  for (const ws of workspaceGroups) {
-    const candidateHomes = [ws.effectiveHomeRoute, ws.platformHomeRoute, ws.homeRoute]
-      .filter((r): r is string => Boolean(r && r.trim()))
-      .map((r) => normalizeRoutePath(r));
-    if (
-      candidateHomes.includes(currentPath) ||
-      (normalizedMenuKey && candidateHomes.includes(normalizedMenuKey))
-    ) {
-      return ws.workspaceKey;
-    }
-  }
-
-  // 4. Segment/prefix ownership against known workspaces, routeMap, or descriptors
-  const firstSeg = (normalizedMenuKey ?? currentPath).split("/").filter(Boolean)[0]?.toLowerCase();
-  if (firstSeg) {
-    const matchingGroup = workspaceGroups.find((ws) => ws.workspaceKey.toLowerCase() === firstSeg);
-    if (matchingGroup) {
-      return matchingGroup.workspaceKey;
-    }
-
-    const prefix = `/${firstSeg}/`;
-    for (const [wsKey, routes] of Object.entries(workspaceRouteMap)) {
-      if (wsKey.toLowerCase() === firstSeg) {
-        return wsKey;
-      }
-      if (routes.some((r) => normalizeRoutePath(r).toLowerCase().startsWith(prefix))) {
-        return wsKey;
-      }
-    }
-
-    for (const descriptor of routeDescriptors.values()) {
-      if (
-        descriptor.workspaceKey &&
-        (descriptor.workspaceKey.toLowerCase() === firstSeg ||
-          normalizeRoutePath(descriptor.route).toLowerCase().startsWith(prefix))
-      ) {
-        return descriptor.workspaceKey;
-      }
-    }
-  }
-
-  return null;
-}
-
-function findAlternativeWorkspaceRoute(
-  currentPath: string,
-  currentMenuKey: string | undefined,
-  canAccessPage: (path: string) => boolean,
-  hasRouteAccess: (path: string) => boolean,
-  requireNavAccess = true,
-): string | null {
-  const navState = useNavigationStore.getState();
-  const workspaceRouteMap = navState.workspaceRouteMap || {};
-  const routeDescriptors =
-    navState.routeDescriptors instanceof Map ? navState.routeDescriptors : new Map();
-  const workspaceGroups = Array.isArray(navState.workspaceGroups) ? navState.workspaceGroups : [];
-
-  const isValidFallback = (candidate: string): boolean => {
-    const normalizedCandidate = normalizeRoutePath(candidate);
-    if (normalizedCandidate === currentPath) return false;
-    if (!canAccessPage(normalizedCandidate)) return false;
-    if (requireNavAccess && USE_DYNAMIC_NAVIGATION && !hasRouteAccess(normalizedCandidate)) {
-      return false;
-    }
-    return true;
-  };
-
-  const owningWorkspaceKey = resolveOwningWorkspaceKey(
-    currentPath,
-    currentMenuKey,
-    routeDescriptors,
-    workspaceRouteMap,
-    workspaceGroups,
-  );
-
-  if (owningWorkspaceKey) {
-    const owningGroup = workspaceGroups.find(
-      (ws) => ws.workspaceKey.toLowerCase() === owningWorkspaceKey.toLowerCase(),
-    );
-    if (owningGroup?.effectiveHomeRoute && isValidFallback(owningGroup.effectiveHomeRoute)) {
-      return normalizeRoutePath(owningGroup.effectiveHomeRoute);
-    }
-
-    const sameWorkspaceRoutes = findRoutesForWorkspace(workspaceRouteMap, owningWorkspaceKey);
-    const sameWorkspaceFallback = sameWorkspaceRoutes.find(isValidFallback);
-    if (sameWorkspaceFallback) {
-      return sameWorkspaceFallback;
-    }
-  }
-
-  // Never bounce into an unrelated workspace. When other authorized destinations exist
-  // (e.g. another workspace or unlocked Hub access), route cleanly to /hub; otherwise fail closed.
-  const hasAnyAuthorizedRoute =
-    Object.values(workspaceRouteMap).flat().some(isValidFallback) ||
-    workspaceGroups.some((ws) => !ws.isLocked && ws.accessibleItemCount > 0);
-  if (hasAnyAuthorizedRoute && currentPath !== "/hub" && canAccessPage("/hub")) {
-    return "/hub";
-  }
-
-  return null;
-}
-
 /**
  * Pure synchronous route authorization evaluator executed during render so valid
  * intra-context transitions resolve immediately without unmounting persistent shells.
@@ -358,6 +209,7 @@ function findAlternativeWorkspaceRoute(
 function resolveRouteAccessSync({
   normalizedPath,
   manifestEntry,
+  routeAvailability = "published",
   isDevBlockedInProd,
   isPublicRoute,
   isUnknownRoute,
@@ -381,9 +233,27 @@ function resolveRouteAccessSync({
   const isStandardAuthPage = STANDARD_AUTH_PAGES.has(normalizedPath);
   const isAuthPage = ALL_AUTH_PAGES.has(normalizedPath);
 
-  // 0. Production gate for development-only routes (e.g., /sileo-playground)
+  // 0. Environment & lifecycle fail-closed gates (inline unavailable state; zero silent redirect)
   if (isDevBlockedInProd) {
-    return { kind: "redirect", reason: "dev_blocked" };
+    return {
+      kind: "settled",
+      outcome: {
+        kind: "route_unavailable",
+        status: "dev",
+        routePattern: manifestEntry?.pattern,
+      },
+    };
+  }
+
+  if (manifestEntry && routeAvailability === "retired") {
+    return {
+      kind: "settled",
+      outcome: {
+        kind: "route_unavailable",
+        status: "retired",
+        routePattern: manifestEntry.pattern,
+      },
+    };
   }
 
   // 0b. Identity swap / impersonation transition in progress -> hold loading until reload completes
@@ -461,6 +331,19 @@ function resolveRouteAccessSync({
   // 7b2. Mandatory MFA enrollment wall (runs after mcp=true so forced rotation completes first)
   if (requireMfaEnrollment && !MFA_ENROLL_ALLOWED_ROUTES.has(normalizedPath)) {
     return { kind: "redirect", reason: "require_mfa_enrollment" };
+  }
+
+  // 7b3. Release lifecycle gate for deferred / inactive preview routes (after auth walls,
+  //      before nav/PBAC/entitlement checks so users never receive false 403 blame or upgrade CTAs).
+  if (manifestEntry && (routeAvailability === "deferred" || routeAvailability === "preview")) {
+    return {
+      kind: "settled",
+      outcome: {
+        kind: "capability_unavailable",
+        status: routeAvailability,
+        routePattern: manifestEntry.pattern,
+      },
+    };
   }
 
   // 7c. Shell-authenticated routes (non-module & Account World routes)
@@ -590,10 +473,17 @@ export function RouteGuard({ children }: RouteGuardProps) {
   const authLoading = !hasHydrated;
   const normalizedPath = normalizeRoutePath(pathname);
   const manifestEntry = matchAppRoute(normalizedPath);
+  const routeAvailability: RouteAvailability = manifestEntry
+    ? getRouteAvailability(manifestEntry)
+    : "published";
   const isDevBlockedInProd = Boolean(
-    manifestEntry?.devOnly && process.env.NODE_ENV === "production",
+    manifestEntry &&
+    (routeAvailability === "dev" || manifestEntry.devOnly) &&
+    process.env.NODE_ENV === "production",
   );
-  const isPublicRoute = !isDevBlockedInProd && isManifestPublicRoute(normalizedPath);
+  const isRetiredRoute = Boolean(manifestEntry && routeAvailability === "retired");
+  const isPublicRoute =
+    !isDevBlockedInProd && !isRetiredRoute && isManifestPublicRoute(normalizedPath);
   const isUnknownRoute = manifestEntry === null;
   const contextKey = `${activeTenantId ?? "platform"}:${username}`;
   const permissionsKey = useAppStore((state) => (state.permissions ?? []).join(","));
@@ -934,6 +824,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
       ? resolveRouteAccessSync({
           normalizedPath,
           manifestEntry,
+          routeAvailability,
           isDevBlockedInProd,
           isPublicRoute,
           isUnknownRoute,
@@ -965,11 +856,12 @@ export function RouteGuard({ children }: RouteGuardProps) {
     normalizedPath === supersededLoginReleasedPath &&
     !hasToken,
   );
-  const menuRouteKey = manifestEntry?.menuRouteKey;
   const activeTransientFailure =
     transientSessionFailure &&
     transientSessionFailure.sessionScopeKey === sessionRecoveryScopeKey &&
     !isUnknownRoute &&
+    !isDevBlockedInProd &&
+    !isRetiredRoute &&
     ((!isPublicRoute && !isCurrentAuthPage) ||
       Boolean(transientSessionFailure.preserveAuthRecovery))
       ? transientSessionFailure
@@ -1006,12 +898,10 @@ export function RouteGuard({ children }: RouteGuardProps) {
     }
 
     const {
-      canAccessPage: checkPagePermission,
       router: navRouter,
       queryClient: qClient,
       authRepository: authRepo,
       setAuth: commitAuth,
-      hasRouteAccess: checkNavRoute,
     } = latestDepsRef.current;
 
     const runSideEffects = async () => {
@@ -1020,9 +910,6 @@ export function RouteGuard({ children }: RouteGuardProps) {
       if (resolutionKind === "redirect" && redirectReason !== null) {
         hasRedirected.current = true;
         switch (redirectReason) {
-          case "dev_blocked":
-            navRouter.replace("/not-found");
-            return;
           case "auth_to_workspace": {
             appLogger.debug("[RouteGuard] Authenticated user on auth page → workspace");
             const appState = useAppStore.getState();
@@ -1072,17 +959,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
                 ? "[RouteGuard] Access denied by fail-closed PBAC"
                 : "[RouteGuard] Access denied by navigation store",
             );
-            const fallback = findAlternativeWorkspaceRoute(
-              normalizedPath,
-              menuRouteKey,
-              checkPagePermission,
-              checkNavRoute,
-              true,
-            );
-            if (fallback) {
-              navRouter.replace(fallback);
-              return;
-            }
+            // Explicit direct-URL deep links must never silently bounce to another workspace/hub.
             navRouter.push("/not-authorized");
             return;
           }
@@ -1627,7 +1504,6 @@ export function RouteGuard({ children }: RouteGuardProps) {
     resolutionKind,
     redirectReason,
     normalizedPath,
-    menuRouteKey,
     hasTransientFailure,
     isSupersededLoginReleased,
     setTransientSessionFailure,
@@ -1876,6 +1752,32 @@ export function RouteGuard({ children }: RouteGuardProps) {
         <DashboardLayout>
           <FeatureUnavailableGate featureKey={effectiveOutcome.featureKey} />
         </DashboardLayout>
+      );
+
+    case "capability_unavailable":
+      return (
+        <DashboardLayout>
+          <CapabilityUnavailableGate
+            status={effectiveOutcome.status}
+            routePattern={effectiveOutcome.routePattern}
+          />
+        </DashboardLayout>
+      );
+
+    case "route_unavailable":
+      return isAuthenticated ? (
+        <DashboardLayout>
+          <CapabilityUnavailableGate
+            status="retired"
+            routePattern={effectiveOutcome.routePattern}
+          />
+        </DashboardLayout>
+      ) : (
+        <CapabilityUnavailableGate
+          status="retired"
+          routePattern={effectiveOutcome.routePattern}
+          standalone
+        />
       );
 
     case "loading":

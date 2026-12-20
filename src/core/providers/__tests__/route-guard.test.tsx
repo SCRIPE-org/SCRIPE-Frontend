@@ -213,6 +213,22 @@ vi.mock("@core/components/tenant-context", () => ({
   FeatureUnavailableGate: ({ featureKey }: { featureKey?: string | null }) => (
     <div data-testid="feature-unavailable-gate" data-feature={featureKey ?? ""} />
   ),
+  CapabilityUnavailableGate: ({
+    status,
+    routePattern,
+    standalone,
+  }: {
+    status: string;
+    routePattern?: string | null;
+    standalone?: boolean;
+  }) => (
+    <div
+      data-testid="capability-unavailable-gate"
+      data-availability={status}
+      data-route={routePattern ?? ""}
+      data-standalone={standalone ? "true" : "false"}
+    />
+  ),
   NavigationErrorRecovery: ({ error, onRetry }: { error?: string | null; onRetry: () => void }) => (
     <div data-testid="nav-error-recovery" data-error={error ?? ""}>
       <button onClick={onRetry}>Retry Navigation</button>
@@ -371,7 +387,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     );
   });
 
-  it("gates /dashboard-preview and /studio-preview behind authentication and blocks /sileo-playground in production", () => {
+  it("fails closed inline for retired /dashboard-preview and prod-blocked /sileo-playground without redirecting", async () => {
     mockUseAppStore.getState().isAuthenticated = false;
     mockHasToken.mockReturnValue(false);
     currentPathname = "/dashboard-preview";
@@ -382,9 +398,12 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
       </RouteGuard>,
     );
     expect(screen.queryByTestId("preview-content")).not.toBeInTheDocument();
-    expect(mockRouterPush).toHaveBeenCalledWith(
-      `/login?redirect=${encodeURIComponent("/dashboard-preview")}`,
+    expect(screen.getByTestId("capability-unavailable-gate")).toHaveAttribute(
+      "data-availability",
+      "retired",
     );
+    expect(mockRouterPush).not.toHaveBeenCalled();
+    expect(mockRouterReplace).not.toHaveBeenCalled();
     unmount();
 
     vi.clearAllMocks();
@@ -399,7 +418,12 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
       </RouteGuard>,
     );
     expect(screen.queryByTestId("sileo-content")).not.toBeInTheDocument();
-    expect(mockRouterReplace).toHaveBeenCalledWith("/not-found");
+    expect(await screen.findByTestId("capability-unavailable-gate")).toHaveAttribute(
+      "data-availability",
+      "retired",
+    );
+    expect(mockRouterReplace).not.toHaveBeenCalled();
+    expect(mockRouterPush).not.toHaveBeenCalled();
   });
 
   it("eliminates old SYSTEM_PAGES /crm and /settings prefix bypasses and enforces fail-closed PBAC", () => {
@@ -466,7 +490,8 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
       </RouteGuard>,
     );
     expect(screen.queryByTestId("overview-content")).not.toBeInTheDocument();
-    expect(mockRouterReplace).toHaveBeenCalledWith("/hub");
+    expect(mockRouterReplace).not.toHaveBeenCalled();
+    expect(mockRouterPush).toHaveBeenCalledWith("/not-authorized");
   });
 
   it("enforces requiresTenantContext on shell_authenticated routes /my-plan and /my-subscription", async () => {
@@ -679,7 +704,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     );
   });
 
-  it("redirects cleanly to /hub instead of bouncing to an unrelated workspace when the denied route has no same-workspace fallback", () => {
+  it("routes unauthorized direct /crm deep links to /not-authorized without silent redirect (832-R1)", () => {
     const navState = mockUseNavigationStore.getState();
     navState.hasRouteAccess.mockImplementation((p: string) => p === "/overview");
     navState.workspaceRouteMap = { admin: ["/overview"] };
@@ -693,11 +718,11 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     );
 
     expect(screen.queryByTestId("crm-content")).not.toBeInTheDocument();
-    expect(mockRouterReplace).toHaveBeenCalledWith("/hub");
-    expect(mockRouterReplace).not.toHaveBeenCalledWith("/overview");
+    expect(mockRouterPush).toHaveBeenCalledWith("/not-authorized");
+    expect(mockRouterReplace).not.toHaveBeenCalled();
   });
 
-  it("stays strictly inside the owning workspace via routeDescriptors.workspaceKey when /crm is unauthorized", () => {
+  it("routes PBAC-denied direct /crm deep links to /not-authorized even when sibling workspace routes exist (832-R1)", () => {
     const navState = mockUseNavigationStore.getState();
     currentPathname = "/crm";
     mockCanAccessPage.mockImplementation((p?: string) => p !== "/crm");
@@ -722,11 +747,11 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     );
 
     expect(screen.queryByTestId("crm-content")).not.toBeInTheDocument();
-    expect(mockRouterReplace).toHaveBeenCalledWith("/crm/leads");
-    expect(mockRouterReplace).not.toHaveBeenCalledWith("/overview");
+    expect(mockRouterPush).toHaveBeenCalledWith("/not-authorized");
+    expect(mockRouterReplace).not.toHaveBeenCalled();
   });
 
-  it("redirects un-itemed /hrms cleanly to authorized hrms sibling/effectiveHomeRoute when user lacks staff-members.view", () => {
+  it("routes nav-denied direct /hrms deep links to /not-authorized without silent sibling redirect (832-R1)", () => {
     const navState = mockUseNavigationStore.getState();
     currentPathname = "/hrms";
     mockCanAccessPage.mockImplementation(
@@ -747,11 +772,11 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     );
 
     expect(screen.queryByTestId("hrms-content")).not.toBeInTheDocument();
-    expect(mockRouterReplace).toHaveBeenCalledWith("/hrms/employment-records");
-    expect(mockRouterReplace).not.toHaveBeenCalledWith("/overview");
+    expect(mockRouterPush).toHaveBeenCalledWith("/not-authorized");
+    expect(mockRouterReplace).not.toHaveBeenCalled();
   });
 
-  it("keeps /hrms fail-closed for zero-HRMS callers without bouncing into an unrelated workspace", () => {
+  it("keeps /hrms fail-closed at /not-authorized for zero-HRMS callers without bouncing to /hub or /venue (832-R1)", () => {
     const navState = mockUseNavigationStore.getState();
     currentPathname = "/hrms";
     mockCanAccessPage.mockImplementation((p?: string) => p === "/hub" || p === "/venue");
@@ -767,8 +792,8 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     );
 
     expect(screen.queryByTestId("hrms-content")).not.toBeInTheDocument();
-    expect(mockRouterReplace).toHaveBeenCalledWith("/hub");
-    expect(mockRouterReplace).not.toHaveBeenCalledWith("/venue");
+    expect(mockRouterPush).toHaveBeenCalledWith("/not-authorized");
+    expect(mockRouterReplace).not.toHaveBeenCalled();
   });
 
   it("performs complete forceLogout cleanup (including app-storage) and redirects cleanly when Case 4 returns null principal", async () => {

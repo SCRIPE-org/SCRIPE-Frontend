@@ -3583,6 +3583,26 @@ export const en = {
       featureLabel: "Feature key",
       upgradeAction: "View Plans & Upgrade",
     },
+    capabilityUnavailable: {
+      deferred: {
+        badge: "Not Yet Released",
+        title: "Not Available in This Release",
+        description:
+          "This capability is scheduled for a future release and is not enabled in this environment yet.",
+      },
+      preview: {
+        badge: "Preview Disabled",
+        title: "Preview Capability Not Active",
+        description:
+          "This preview capability is not enabled for the current environment. Return to Workspace Hub to continue working.",
+      },
+      retired: {
+        badge: "Page Unavailable",
+        title: "This Page Is No Longer Available",
+        description:
+          "This legacy page has been retired and is no longer part of the active application.",
+      },
+    },
     navigationError: {
       badge: "Navigation Sync Failed",
       title: "Unable to Verify Workspace Access",
