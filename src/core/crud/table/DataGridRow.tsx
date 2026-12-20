@@ -33,6 +33,8 @@ type RowProps<T> = Pick<
   Pick<ReturnType<typeof useCrudI18n>, "direction" | "t"> & {
     row: Row<T>;
     rowIndex: number;
+    virtualIndex?: number;
+    measureRow?: React.RefCallback<HTMLTableRowElement>;
     navigateRowHref: (href: string, newTab: boolean) => void;
     selection: {
       hasSelection: boolean;
@@ -51,6 +53,8 @@ type RowProps<T> = Pick<
 export function DataGridRow<T extends Record<string, unknown>>({
   row,
   rowIndex,
+  virtualIndex,
+  measureRow,
   navigateRowHref,
   getRowHref,
   onRowClick,
@@ -96,6 +100,8 @@ export function DataGridRow<T extends Record<string, unknown>>({
   return (
     <>
       <TableRow
+        ref={measureRow}
+        data-index={virtualIndex}
         selected={isRowSelected}
         clickable={isRowClickable}
         aria-rowindex={rowIndex}

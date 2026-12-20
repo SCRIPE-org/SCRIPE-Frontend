@@ -47,11 +47,12 @@ it("reads the current language for public and authenticated calls after same-tab
     axiosPublic: AxiosInstance;
   };
   const seen: unknown[] = [];
-  const stored = new Map<string, string>();
-  vi.mocked(localStorage.getItem).mockImplementation((key) => stored.get(key) ?? null);
-  vi.mocked(localStorage.setItem).mockImplementation((key, value) => {
-    stored.set(key, value);
-  });
+  const html = document.documentElement;
+  const original = html.getAttribute("lang");
+  let stored = "en";
+  vi.mocked(localStorage.getItem).mockImplementation((key) =>
+    key === STORAGE_KEYS.LANGUAGE ? stored : null,
+  );
   try {
     for (const client of [clients.axiosInstance, clients.axiosPublic]) {
       client.defaults.adapter = async (config) => {
@@ -60,14 +61,26 @@ it("reads the current language for public and authenticated calls after same-tab
       };
     }
     for (const language of ["ar", "en"]) {
-      localStorage.setItem(STORAGE_KEYS.LANGUAGE, language);
+      html.lang = language;
+      stored = language === "ar" ? "en" : "ar";
       await service.get("/example");
       await service.getPublic("/example");
     }
-    expect(seen).toEqual(["ar", "ar", "en", "en"]);
+    // The startup path has no selected document language yet.
+    html.removeAttribute("lang");
+    stored = "ar";
+    await service.get("/example");
+    await service.getPublic("/example");
+    vi.mocked(localStorage.getItem).mockImplementation(() => {
+      throw new Error("Storage unavailable");
+    });
+    await service.get("/example");
+    await service.getPublic("/example");
+    expect(seen).toEqual(["ar", "ar", "en", "en", "ar", "ar", "en", "en"]);
   } finally {
     vi.mocked(localStorage.getItem).mockReset();
-    vi.mocked(localStorage.setItem).mockReset();
+    if (original === null) html.removeAttribute("lang");
+    else html.lang = original;
   }
 });
 

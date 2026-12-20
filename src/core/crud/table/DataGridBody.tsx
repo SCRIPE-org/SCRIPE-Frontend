@@ -1,5 +1,5 @@
 "use client";
-import { useRef } from "react";
+import { useCallback, useRef } from "react";
 
 import { type Row } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -25,7 +25,12 @@ type BodyProps<T extends Record<string, unknown>> = {
   groupLabel?: string;
   collapsedGroups: ReadonlySet<string>;
   toggleGroup: (key: string) => void;
-  renderDataRow: (row: Row<T>, displayIndex: number) => React.ReactNode;
+  renderDataRow: (
+    row: Row<T>,
+    displayIndex: number,
+    measureRow?: React.RefCallback<HTMLTableRowElement>,
+  ) => React.ReactNode;
+  hasExpandedDetails: boolean;
   enableVirtualization: boolean;
   virtualizationThreshold: number;
   effectiveDensity: DataGridDensity;
@@ -46,13 +51,18 @@ export function DataGridBody<T extends Record<string, unknown>>({
   toggleGroup,
   renderDataRow,
   enableVirtualization,
+  hasExpandedDetails,
   virtualizationThreshold,
   effectiveDensity,
 }: BodyProps<T>) {
   const { layoutFor, pinLayout, cellDensityClass, totalColSpan, stickyClasses } = layout;
-  // Virtualizer for large pages (opt-in via `enableVirtualization`)
+  // Expanded details render another row that cannot share the main row measurement.
   const shouldVirtualize =
-    enableVirtualization && !loading && !activeGroupBy && rows.length > virtualizationThreshold;
+    enableVirtualization &&
+    !loading &&
+    !activeGroupBy &&
+    !hasExpandedDetails &&
+    rows.length > virtualizationThreshold;
   if (shouldVirtualize)
     return (
       <VirtualBody
@@ -138,10 +148,12 @@ function VirtualBody<T extends Record<string, unknown>>({
   // TanStack's virtualizer exposes mutable measurements. Read them on every virtual render.
   "use no memo";
   const bodyRef = useRef<HTMLTableSectionElement>(null);
+  const getRowKey = useCallback((index: number) => rows[index].id, [rows]);
   // oxlint-disable-next-line react/incompatible-library -- Compiler opt-out is limited to this virtual body.
   const rowVirtualizer = useVirtualizer({
     count: rows.length,
-    getScrollElement: () => bodyRef.current?.closest<HTMLElement>(".overflow-auto") ?? null,
+    getScrollElement: () => bodyRef.current?.closest("table")?.parentElement ?? null,
+    getItemKey: getRowKey,
     estimateSize: () =>
       effectiveDensity === "compact" ? 36 : effectiveDensity === "default" ? 44 : 52,
     overscan: 8,
@@ -159,7 +171,7 @@ function VirtualBody<T extends Record<string, unknown>>({
       <VirtualSpacer height={virtualPaddingTop} totalColSpan={totalColSpan} />
       {virtualItems.map(({ index }) => {
         const row = rows[index];
-        return row ? renderDataRow(row, index) : null;
+        return row ? renderDataRow(row, index, rowVirtualizer.measureElement) : null;
       })}
       <VirtualSpacer height={virtualPaddingBottom} totalColSpan={totalColSpan} />
     </TableBody>

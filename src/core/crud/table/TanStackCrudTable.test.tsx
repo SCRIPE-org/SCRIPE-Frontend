@@ -508,6 +508,36 @@ describe("TanStackCrudTable", () => {
     expect(desktop.getByText(rows[0].name)).toBeVisible();
     expect(selected()).toHaveAttribute("aria-rowindex", "28");
   });
+  it("measures the current virtual row index while keeping its identity after reordering", async () => {
+    const height = vi
+      .spyOn(HTMLElement.prototype, "offsetHeight", "get")
+      .mockImplementation(function (this: HTMLElement) {
+        return this.tagName === "TR" ? 44 : 240;
+      });
+    const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(900);
+    try {
+      const grid = (data: TestRow[]) => (
+        <TanStackCrudTable
+          data={data}
+          columns={mockColumns}
+          enableVirtualization
+          virtualizationThreshold={1}
+        />
+      );
+      const { rerender } = render(grid(mockData));
+      const table = within(screen.getByRole("table"));
+      const alice = (await table.findByText("Alice")).closest("tr");
+      expect(alice).toHaveAttribute("data-index", "0");
+      rerender(grid([...mockData].reverse()));
+      expect(table.getByText("Alice").closest("tr")).toBe(alice);
+      expect(alice).toHaveAttribute("data-index", "2");
+      expect(alice).toHaveAttribute("aria-rowindex", "4");
+    } finally {
+      width.mockRestore();
+      height.mockRestore();
+    }
+  });
+
   it("supports optional virtualization, inline error retry, and filtered empty clear action", () => {
     const onRetry = vi.fn();
     const onClearFilters = vi.fn();

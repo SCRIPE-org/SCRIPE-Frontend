@@ -52,16 +52,21 @@ export function setCsrfToken(token: string | null): void {
   if (token) _csrfToken = token;
 }
 
-export function requestLanguage(): string {
+// The i18n provider updates <html lang> synchronously, including in storage-restricted previews.
+// Storage events only reach other tabs and can disagree with this tab's selected language.
+export function requestLanguage(): "en" | "ar" {
+  const lang = typeof document === "undefined" ? undefined : document.documentElement.lang;
+  if (lang === "ar" || lang === "en") return lang;
   try {
-    const language =
-      typeof window !== "undefined" && window.localStorage.getItem(STORAGE_KEYS.LANGUAGE);
-    if (language) return language;
+    return typeof window !== "undefined" &&
+      window.localStorage.getItem(STORAGE_KEYS.LANGUAGE) === "ar"
+      ? "ar"
+      : "en";
   } catch {
-    /* Sandboxed previews can deny storage. */
+    return "en";
   }
-  return typeof document !== "undefined" && document.documentElement.lang === "ar" ? "ar" : "en";
 }
+
 /**
  * Builds runtime security and context headers shared by Axios interceptors
  * and keepalive fetch calls (e.g., beforeunload admin-settings flush).

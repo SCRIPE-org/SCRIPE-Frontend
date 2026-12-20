@@ -2,7 +2,6 @@
 
 import { useCallback, useMemo, useState } from "react";
 import Link from "@core/routing/link";
-import { useSearchParams } from "@core/routing/navigation";
 import {
   Activity,
   Calendar,
@@ -56,10 +55,7 @@ interface SessionCrudRow {
   session: TrainingSession;
 }
 
-export function SessionsListView() {
-  const searchParams = useSearchParams();
-  const initialGroupId = searchParams?.get("groupId") || "";
-
+export function SessionsListView({ initialGroupId }: { initialGroupId?: string }) {
   const { copy, language, direction } = useSessionsCopy();
   const vm = useSessionsViewModel(initialGroupId);
   const {

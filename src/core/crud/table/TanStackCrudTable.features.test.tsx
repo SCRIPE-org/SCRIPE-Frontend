@@ -52,6 +52,21 @@ const SAMPLE_ROWS: OpportunityRow[] = [
 ];
 
 describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
+  it("keeps expanded detail rows visible on virtualized pages without double-counting their height", () => {
+    render(
+      <TanStackCrudTable
+        data={SAMPLE_ROWS}
+        columns={[{ key: "name", label: "Opportunity" }]}
+        enableVirtualization
+        virtualizationThreshold={1}
+        expandedRowIds={["opp-2"]}
+        renderExpandedRow={(item) => <span>{item.owner}</span>}
+      />,
+    );
+
+    expect(screen.getByTestId("expanded-row-opp-2")).toHaveTextContent("Nour Hassan");
+  });
+
   it("renders one flush [data-scripe-grid-surface] frame enclosing toolbar, table, and fused footer", () => {
     const { container } = render(
       <TanStackCrudTable

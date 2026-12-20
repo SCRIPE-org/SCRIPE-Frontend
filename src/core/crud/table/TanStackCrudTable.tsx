@@ -678,11 +678,17 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       hasHorizontalOverflow,
     }),
   };
-  const renderDataRow = (row: Row<TItem>, displayIndex: number) => (
+  const renderDataRow = (
+    row: Row<TItem>,
+    displayIndex: number,
+    measureRow?: React.RefCallback<HTMLTableRowElement>,
+  ) => (
     <DataGridRow
       key={row.id}
       row={row}
       rowIndex={pageRowOffset + displayIndex + 2}
+      virtualIndex={measureRow ? displayIndex : undefined}
+      measureRow={measureRow}
       t={t}
       direction={direction}
       layout={rowLayout}
@@ -948,6 +954,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                 toggleGroup={toggleGroup}
                 renderDataRow={renderDataRow}
                 enableVirtualization={enableVirtualization}
+                hasExpandedDetails={hasExpandableRows && effectiveExpandedIds.length > 0}
                 virtualizationThreshold={virtualizationThreshold}
                 effectiveDensity={effectiveDensity}
               />
