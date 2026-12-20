@@ -111,7 +111,7 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
   { pattern: "/privacy", binding: "public" },
   { pattern: "/not-authorized", binding: "public" },
   { pattern: "/magic-link", binding: "public" },
-  { pattern: "/qr-approve", binding: "public" },
+  { pattern: "/qr-approve", binding: "shell_authenticated" },
   { pattern: "/sso/callback", binding: "public" },
   { pattern: "/sso/continue", binding: "public" },
   { pattern: "/sso/saml/callback", binding: "public" },

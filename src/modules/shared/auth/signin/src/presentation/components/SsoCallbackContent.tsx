@@ -11,6 +11,8 @@ import { LoadingRegion } from "@core/ui/loading-region";
 import { Logo } from "@core/ui/logo";
 import { Skeleton } from "@core/ui/skeleton";
 import { useI18n } from "@core/providers/i18n-provider";
+
+const CURRENT_YEAR = new Date().getFullYear();
 import type { SsoCallbackError, SsoCallbackState } from "../viewmodels/useSsoCallbackHandler";
 import { PostCredentialWorkspaceSelector } from "./PostCredentialWorkspaceSelector";
 import { TwoFactorForm } from "./TwoFactorForm";
@@ -193,7 +195,6 @@ export function SsoCallbackContent({
               onSelect={(ws) => {
                 void Promise.resolve(handleSelectWorkspace?.(ws)).catch(() => {});
               }}
-              onUnlock={async () => {}}
               onBack={handleBack || (() => {})}
               isLoading={isSelectingWorkspace}
               error={selectionError}
@@ -219,7 +220,7 @@ export function SsoCallbackContent({
       </main>
 
       <footer className="py-4 text-center text-xs text-nx-ink-3">
-        © {new Date().getFullYear()} {BRAND.name}
+        © {CURRENT_YEAR} {BRAND.name}
       </footer>
     </div>
   );

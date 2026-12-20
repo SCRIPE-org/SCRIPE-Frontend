@@ -80,7 +80,6 @@ export function MagicLinkCallbackView() {
               email=""
               workspaces={vm.availableWorkspaces}
               onSelect={vm.selectWorkspace}
-              onUnlock={async () => {}}
               onBack={vm.goBackToLogin}
               isLoading={vm.isSelectingWorkspace}
               error={vm.workspaceSelectionError}

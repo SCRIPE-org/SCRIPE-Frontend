@@ -6,59 +6,27 @@ import type {
   LoginLayout,
   SlotConfig,
 } from "@modules/auth/core/domain/entities/LoginBrandingTypes";
-import { ProductionCanvasRenderer } from "./ProductionCanvasRenderer";
-import { SplitRightLayout, LAYOUT_REGISTRY } from "./layouts";
+import { SplitRightLayout } from "./layouts";
 
-// ── Canvas type guards (for builder mode) ──────────────────────────────────
-interface CanvasComponentData {
-  id: string;
-  type: string;
-  gridColumn: string;
-  gridRow: string;
-  alignment: string;
-  verticalAlignment: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  props: Record<string, unknown>;
-  zIndex: number;
-  visible: boolean;
-}
-interface CanvasBackgroundData {
-  type: string;
-  value: string;
-}
+const EMPTY_SLOT_CONFIG: SlotConfig = { _schemaVersion: 1, slots: {} };
 
-function isCanvasComponent(v: unknown): v is CanvasComponentData {
-  if (!v || typeof v !== "object") return false;
-  const c = v as Record<string, unknown>;
-  return typeof c.id === "string" && typeof c.type === "string";
-}
-function isCanvasComponents(v: unknown): v is CanvasComponentData[] {
-  return Array.isArray(v) && v.every(isCanvasComponent);
-}
-function toCanvasBackground(v: unknown): CanvasBackgroundData | undefined {
-  if (!v || typeof v !== "object") return undefined;
-  const b = v as Record<string, unknown>;
-  if (typeof b.type !== "string" || typeof b.value !== "string") return undefined;
-  return { type: b.type, value: b.value };
-}
-
-// ── Props ──────────────────────────────────────────────────────────────────
 /**
  * LoginLayoutRouterProps defines the configuration properties and visual slots
- * required by the LoginLayoutRouter to dispatch template layouts or render custom drag-and-drop builders.
+ * passed by `LoginView` and preview surfaces into the single governed Auth Shell.
  */
 export interface LoginLayoutRouterProps {
-  layout: LoginLayout;
-  slotConfig: SlotConfig;
-  loginBrandingJson: string | null;
+  /** Legacy layout selector retained for caller compatibility; runtime renders the neutral Auth Shell. */
+  layout?: LoginLayout;
+  /** Legacy slot configuration retained for caller compatibility; freeform slots are suppressed at runtime. */
+  slotConfig?: SlotConfig;
+  /** Legacy branding JSON retained for caller compatibility; freeform canvas dispatch is retired. */
+  loginBrandingJson?: string | null;
   branding: TenantBranding | null;
   formContent: ReactNode;
   topActions: ReactNode;
   footer: ReactNode;
-  footerSlot: ReactNode;
+  /** Legacy footer slot retained for caller compatibility; suppressed at runtime. */
+  footerSlot?: ReactNode;
   logoSrc: string;
   logoAlt: string;
   companyName: string;
@@ -68,21 +36,19 @@ export interface LoginLayoutRouterProps {
 }
 
 /**
- * LoginLayoutRouter — thin router dispatching to one of 22 layout components.
+ * Governed single neutral responsive Auth Shell router (`SCRIPE-1113` / R2).
  *
- * Two modes:
- *  1. Builder mode  — renders full canvas (drag-and-drop builder output)
- *  2. Template mode — looks up layout in LAYOUT_REGISTRY and renders it
+ * Runtime authentication and preview surfaces always render one neutral, responsive
+ * split-panel Auth Shell (`SplitRightLayout`) with empty slot overrides so legacy
+ * `canvasMode: "builder"` payloads, `slotConfigJson` freeform blocks, and historical
+ * multi-template layout keys gracefully degrade without executing arbitrary block views.
+ * Legacy layout/builder files remain on disk pending `SCRIPE-825 -> 833 -> 834`.
  */
 export function LoginLayoutRouter({
-  layout,
-  slotConfig,
-  loginBrandingJson,
   branding,
   formContent,
   topActions,
   footer,
-  footerSlot,
   logoSrc,
   logoAlt,
   companyName,
@@ -90,54 +56,22 @@ export function LoginLayoutRouter({
   loginStep,
   t,
 }: LoginLayoutRouterProps) {
-  // ── Builder mode: full canvas from studio ──────────────────────────────
-  const parsedBranding = (() => {
-    if (!loginBrandingJson) return null;
-    try {
-      return JSON.parse(loginBrandingJson) as Record<string, unknown>;
-    } catch {
-      return null;
-    }
-  })();
-
-  if (parsedBranding?.canvasMode === "builder" && isCanvasComponents(parsedBranding.components)) {
-    return (
-      <ProductionCanvasRenderer
-        components={parsedBranding.components}
-        gridRows={
-          typeof parsedBranding.canvasGridRows === "number" ? parsedBranding.canvasGridRows : 8
-        }
-        canvasBackground={toCanvasBackground(parsedBranding.canvasBackground)}
-        positionMode={parsedBranding.canvasPositionMode === "absolute" ? "absolute" : "grid"}
+  return (
+    <div data-auth-shell="neutral" className="min-h-[100dvh] w-full">
+      <SplitRightLayout
+        branding={branding}
+        slotConfig={EMPTY_SLOT_CONFIG}
         formContent={formContent}
-        logoUrl={logoSrc}
+        topActions={topActions}
+        footer={footer}
+        footerSlot={null}
+        logoSrc={logoSrc}
+        logoAlt={logoAlt}
         companyName={companyName}
         direction={direction}
-        headline={branding?.loginHeadline || t("auth.branding.headline")}
-        subtitle={branding?.loginSubtitle || t("auth.branding.subtitle")}
-        copyrightText={
-          typeof parsedBranding.copyrightText === "string" ? parsedBranding.copyrightText : ""
-        }
+        loginStep={loginStep}
+        t={t}
       />
-    );
-  }
-
-  // ── Template mode: dispatch to layout component ─────────────────────────
-  const LayoutComponent = LAYOUT_REGISTRY[layout] ?? SplitRightLayout;
-  const layoutProps = {
-    branding,
-    slotConfig,
-    formContent,
-    topActions,
-    footer,
-    footerSlot,
-    logoSrc,
-    logoAlt,
-    companyName,
-    direction,
-    loginStep,
-    t,
-  };
-
-  return <LayoutComponent {...layoutProps} />;
+    </div>
+  );
 }

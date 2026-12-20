@@ -5,11 +5,11 @@ import PageError from "@/shell/auth/Error";
 import { QrApprovePageView } from "@modules/auth/signin/src/presentation/views/QrApprovePageView";
 
 /**
- * /qr-approve — QR Code Sign-in Approval Page (mobile side)
+ * /qr-approve — QR Code Sign-in Approval Page (authenticated mobile side).
  *
- * Public page — no auth required.
- * Loaded when user scans a QR code on the login screen of another device.
- * URL params: ?session=<sessionId>&device=<deviceInfo>&loc=<location>
+ * Protected by `shell_authenticated` in `app-route-manifest.ts` so cold-opens refresh
+ * session tokens or redirect to `/login?returnPath=...`. Untrusted `?device=` / `?loc=`
+ * query parameters are intentionally ignored.
  */
 
 export const Route = createFileRoute("/_auth/qr-approve")({

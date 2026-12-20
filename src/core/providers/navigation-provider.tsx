@@ -71,7 +71,6 @@ const BOOTSTRAP_REDIRECT_PATHNAMES = new Set([
   "/",
   "/login",
   "/magic-link",
-  "/qr-approve",
   "/sso/callback",
   "/sso/saml/callback",
   "/change-password",

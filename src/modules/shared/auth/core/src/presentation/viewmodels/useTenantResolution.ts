@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { getAuthContainer } from "@modules/auth/di";
 import { isPlatformDomain } from "@core/common/origin-routing";
@@ -24,6 +24,8 @@ export interface TenantResolutionResult {
   isTenantExpected: boolean;
   /** True when an explicit tenant lookup failed with 404 (unknown/inactive tenant). */
   isNotFound: boolean;
+  /** Retries tenant resolution after a transient API or network failure. */
+  retry: () => void;
 }
 
 /**
@@ -53,11 +55,33 @@ function getDevTenantCode(): string | null {
 }
 
 function persistDashboardPreferences(branding: TenantBranding): void {
-  if (!branding.dashboardThemeJson || typeof window === "undefined") return;
+  if (typeof window === "undefined") return;
+
+  const governedMode = branding.governedThemeMode;
+  if (!branding.dashboardThemeJson) {
+    if (governedMode === "light" || governedMode === "dark") {
+      try {
+        if (!localStorage.getItem(STORAGE_KEYS.PREF_THEME)) {
+          localStorage.setItem(STORAGE_KEYS.PREF_THEME, governedMode);
+        }
+      } catch {
+        // Ignore restricted storage contexts.
+      }
+    }
+    return;
+  }
 
   try {
     const prefs = JSON.parse(branding.dashboardThemeJson);
-    if (prefs.theme) localStorage.setItem(STORAGE_KEYS.PREF_THEME, prefs.theme);
+    const defaultTheme =
+      typeof prefs.theme === "string" && prefs.theme
+        ? prefs.theme
+        : governedMode === "light" || governedMode === "dark"
+          ? governedMode
+          : null;
+    if (defaultTheme && !localStorage.getItem(STORAGE_KEYS.PREF_THEME)) {
+      localStorage.setItem(STORAGE_KEYS.PREF_THEME, defaultTheme);
+    }
     if (prefs.language) localStorage.setItem(STORAGE_KEYS.PREF_LANG, prefs.language);
     if (prefs.sidebarCollapsed !== undefined) {
       localStorage.setItem(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED, String(prefs.sidebarCollapsed));
@@ -79,6 +103,14 @@ export function useTenantResolution(page?: string): TenantResolutionResult {
   const [isApiError, setIsApiError] = useState(false);
   const [isTenantExpected, setIsTenantExpected] = useState(false);
   const [isNotFound, setIsNotFound] = useState(false);
+  const [retryNonce, setRetryNonce] = useState(0);
+
+  const retry = useCallback(() => {
+    setIsLoading(true);
+    setIsApiError(false);
+    setIsNotFound(false);
+    setRetryNonce((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -140,7 +172,7 @@ export function useTenantResolution(page?: string): TenantResolutionResult {
     return () => {
       cancelled = true;
     };
-  }, [page]);
+  }, [page, retryNonce]);
 
   return {
     tenantId,
@@ -150,5 +182,6 @@ export function useTenantResolution(page?: string): TenantResolutionResult {
     isApiError,
     isTenantExpected,
     isNotFound,
+    retry,
   };
 }

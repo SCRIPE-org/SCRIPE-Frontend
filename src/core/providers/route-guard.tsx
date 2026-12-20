@@ -149,7 +149,6 @@ const ALL_AUTH_PAGES = new Set([
   "/forgot-password",
   "/reset-password",
   "/magic-link",
-  "/qr-approve",
   "/sso/callback",
   "/sso/continue",
   "/sso/saml/callback",
