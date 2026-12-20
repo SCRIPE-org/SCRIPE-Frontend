@@ -7,6 +7,10 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { SessionsListView } from "@modules/academy/sessions";
 
 export const Route = createFileRoute("/_modules/academy/sessions/")({
+  validateSearch: (search): { groupId?: string } => {
+    const value = Array.isArray(search.groupId) ? search.groupId[0] : search.groupId;
+    return { groupId: typeof value === "string" && value ? value : undefined };
+  },
   component: SessionsPage,
   head: () => routeHead({ title: "Academy Training Sessions" }),
   pendingComponent: Loading,
@@ -15,9 +19,10 @@ export const Route = createFileRoute("/_modules/academy/sessions/")({
 });
 
 function SessionsPage() {
+  const groupId = Route.useSearch({ select: (search) => search.groupId });
   return (
     <ModuleErrorBoundary moduleName="academy.sessions">
-      <SessionsListView />
+      <SessionsListView key={groupId ?? ""} initialGroupId={groupId} />
     </ModuleErrorBoundary>
   );
 }
