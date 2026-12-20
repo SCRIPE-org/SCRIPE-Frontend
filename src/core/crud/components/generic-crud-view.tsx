@@ -325,16 +325,17 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   } = useCrudInspector<T>(config, viewModel.items);
 
   const resourceName = config?.resource;
+  const { items: exportRows, selectedItems: exportIds } = viewModel;
   const handleCsvExport = useCallback(() => {
-    const items: any[] = viewModel.items || [];
+    const items: any[] = exportRows || [];
     const { csvBlob } = buildAuthorizedDataGridExport({
       rows: items,
       columns,
       isRestricted: effectiveIsFieldRestricted,
-      selectedIds: viewModel.selectedItems,
+      selectedIds: exportIds,
     });
     downloadBlobFile(csvBlob, `${resourceName || "records"}-export.csv`);
-  }, [viewModel.items, viewModel.selectedItems, columns, effectiveIsFieldRestricted, resourceName]);
+  }, [exportRows, exportIds, columns, effectiveIsFieldRestricted, resourceName]);
 
   const handleCsvImportFile = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {

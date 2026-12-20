@@ -498,26 +498,20 @@ export function useCustomFieldColumns(
     void fetchColumns(false);
   }, [fetchColumns]);
 
+  const { definitions, valuesByOwnerId, hiddenKeysByOwnerId } = state;
   const columns = useMemo<CrudColumn<any>[]>(
     () =>
-      state.definitions.map((definition) =>
+      definitions.map((definition) =>
         buildCustomFieldColumn(
           definition as CustomFieldColumnDefinition,
-          state.valuesByOwnerId,
+          valuesByOwnerId,
           language,
           t,
-          state.hiddenKeysByOwnerId,
+          hiddenKeysByOwnerId,
           entityTypeKey,
         ),
       ),
-    [
-      state.definitions,
-      state.valuesByOwnerId,
-      state.hiddenKeysByOwnerId,
-      language,
-      t,
-      entityTypeKey,
-    ],
+    [definitions, valuesByOwnerId, hiddenKeysByOwnerId, language, t, entityTypeKey],
   );
 
   return { columns, isLoading: state.isLoading, error: state.error };

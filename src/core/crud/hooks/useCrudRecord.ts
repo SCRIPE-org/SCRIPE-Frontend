@@ -54,6 +54,8 @@ export function useCrudRecord<T>(props: RecordOptions<T>, items: readonly T[] | 
     recordExperienceRowHref ||
     recordExperienceConfig?.capability?.getCanonicalHref,
   );
+  const { resource } = config ?? {};
+  const { capability, registryKey } = recordExperienceConfig ?? {};
   const resolvedRecordCapability = useMemo<RecordExperienceCapability>(() => {
     const defaultViewModes: RecordViewMode[] = hasFullPageRecordTarget
       ? ["side_sheet", "split_view", "dialog", "expanded_row", "full_page"]
@@ -62,7 +64,7 @@ export function useCrudRecord<T>(props: RecordOptions<T>, items: readonly T[] | 
       ? ["side_sheet", "dialog", "full_page"]
       : ["side_sheet", "dialog"];
     return {
-      registryKey: recordExperienceConfig?.registryKey ?? config?.resource ?? "generic.crud",
+      registryKey: registryKey ?? resource ?? "generic.crud",
       allowedViewModes: defaultViewModes,
       allowedEditModes: defaultEditModes,
       domainDefaultView: "side_sheet",
@@ -73,15 +75,9 @@ export function useCrudRecord<T>(props: RecordOptions<T>, items: readonly T[] | 
               recordExperienceRowHref({ id: recordId } as unknown as T) ?? "",
           }
         : {}),
-      ...(recordExperienceConfig?.capability ?? {}),
+      ...(capability ?? {}),
     };
-  }, [
-    config?.resource,
-    hasFullPageRecordTarget,
-    recordExperienceConfig?.capability,
-    recordExperienceConfig?.registryKey,
-    recordExperienceRowHref,
-  ]);
+  }, [resource, hasFullPageRecordTarget, capability, registryKey, recordExperienceRowHref]);
   const syncedRecordPrefs = useSyncedRecordDisplayPreferences({
     capability: resolvedRecordCapability,
     containerWidth: recordExperienceConfig?.containerWidthOverride ?? 1280,

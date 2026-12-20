@@ -83,20 +83,21 @@ export const KanbanStageColumn = memo(function KanbanStageColumn({
   const isColumnHovered = (isOver || Boolean(isOverStage)) && !isActiveSourceStage;
   const itemIds = useMemo(() => items.map((i: any) => String(i?.id)), [items]);
 
+  const { stageKey } = stage;
   const evalResult = useMemo<DropEvaluationResult | null>(() => {
     if (!activeItem) return null;
-    if (activeStageKey === stage.stageKey) {
+    if (activeStageKey === stageKey) {
       return {
         state: "allowed_instant",
         badgeText: t("crud.kanban.currentStage", { defaultValue: "Current Stage" }),
       };
     }
-    if (evaluateDropTarget) return evaluateDropTarget(activeItem, stage.stageKey);
+    if (evaluateDropTarget) return evaluateDropTarget(activeItem, stageKey);
     return {
       state: "allowed_instant",
       badgeText: t("crud.kanban.moveHere", { defaultValue: "Move Here" }),
     };
-  }, [activeItem, activeStageKey, stage.stageKey, evaluateDropTarget, t]);
+  }, [activeItem, activeStageKey, stageKey, evaluateDropTarget, t]);
 
   const dropStateClasses = resolveKanbanDropStateClasses(
     Boolean(activeItem),
