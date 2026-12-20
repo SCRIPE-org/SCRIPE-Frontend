@@ -106,7 +106,7 @@ export default function NotAuthorizedView() {
                 className="w-full"
                 type="button"
               >
-                <LogOut aria-hidden="true" className="me-2 h-4 w-4" />
+                <LogOut aria-hidden="true" className="me-2 h-4 w-4 rtl:rotate-180" />
                 {t("nav.logout")}
               </Button>
             </div>

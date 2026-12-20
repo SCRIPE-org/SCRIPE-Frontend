@@ -107,7 +107,7 @@ export function SessionRecoveryView({
             onClick={onSignOut}
             data-testid="session-recovery-signout"
           >
-            <LogOut className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
+            <LogOut className="me-1.5 h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
             <span>{i18n.t("contextGates.common.signOut")}</span>
           </Button>
         </CardFooter>

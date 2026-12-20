@@ -91,7 +91,7 @@ export function PaymentWallDialog() {
 
         <DialogFooter className="mt-2 sm:justify-center">
           <Button variant="outline" onClick={handleLogout}>
-            <LogOut className="me-2 h-4 w-4" aria-hidden="true" />
+            <LogOut className="me-2 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
             {t("nav.logout")}
           </Button>
         </DialogFooter>

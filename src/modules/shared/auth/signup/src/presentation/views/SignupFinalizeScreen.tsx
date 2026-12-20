@@ -296,7 +296,11 @@ export function SignupFinalizeScreen() {
           {vm.phase === "consumed" && (
             <div className="flex flex-col items-center gap-5">
               <StatusIcon tone={tokens.cyan}>
-                <LogIn className="h-8 w-8" style={{ color: tokens.cyan }} aria-hidden="true" />
+                <LogIn
+                  className="h-8 w-8 rtl:rotate-180"
+                  style={{ color: tokens.cyan }}
+                  aria-hidden="true"
+                />
               </StatusIcon>
               <div>
                 <h1

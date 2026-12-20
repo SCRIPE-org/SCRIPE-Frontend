@@ -104,7 +104,7 @@ export function CapabilityUnavailableGate({
               onClick={() => navigateTo("/login")}
               data-testid="gate-go-login"
             >
-              <LogIn className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
+              <LogIn className="me-1.5 h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
               <span>{t("contextGates.common.returnToSignIn")}</span>
             </Button>
           ) : (

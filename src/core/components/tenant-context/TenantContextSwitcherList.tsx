@@ -272,7 +272,7 @@ export function TenantContextSwitcherList({
             onClick={() => switcher.exitToPlatform({ redirectTo: exitRedirectTo })}
             data-testid="tenant-switcher-exit-platform"
           >
-            <LogOut className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
+            <LogOut className="me-1.5 h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
             <span>{t("contextGates.switcher.exitToPlatform")}</span>
           </Button>
         </div>

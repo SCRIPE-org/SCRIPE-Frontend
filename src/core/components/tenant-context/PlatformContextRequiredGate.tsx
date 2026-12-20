@@ -76,7 +76,7 @@ export function PlatformContextRequiredGate({
               onClick={() => exitToPlatform()}
               data-testid="platform-gate-exit"
             >
-              <LogOut className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
+              <LogOut className="me-1.5 h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
               <span>
                 {isSwitching
                   ? t("contextGates.platformRequired.returning")
