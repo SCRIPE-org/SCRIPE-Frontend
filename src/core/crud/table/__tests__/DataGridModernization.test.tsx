@@ -644,6 +644,77 @@ describe("SCRIPE-819 V06.1 S04 DataGrid Modernization, Adaptive Toolbar & FLS Gu
     expect(screen.getByText("Total Headcount")).toBeInTheDocument();
   });
 
+  it("rechecks controlled saved views against current field access on apply and save", async () => {
+    const onApplySavedView = vi.fn(),
+      onSaveCurrentView = vi.fn(),
+      onColumnWidthsChange = vi.fn(),
+      onSortChange = vi.fn(),
+      onApplyFilterGroup = vi.fn();
+    const current = {
+      id: "current",
+      fieldKey: "department",
+      operator: "eq" as const,
+      value: "Finance",
+    };
+    render(
+      <I18nProvider initialLanguage="en">
+        <TanStackCrudTable
+          data={REGISTRY_ROWS}
+          columns={REGISTRY_COLUMNS}
+          restrictedFields={["salary"]}
+          filterFields={[
+            { key: "department", label: "Department", type: "text" },
+            { key: "salary", label: "Salary", type: "number" },
+          ]}
+          enableSavedViews
+          onApplySavedView={onApplySavedView}
+          onSaveCurrentView={onSaveCurrentView}
+          onColumnWidthsChange={onColumnWidthsChange}
+          onApplyFilterGroup={onApplyFilterGroup}
+          onSortChange={onSortChange}
+          columnWidths={{ name: 220, salary: 180 }}
+          savedViews={[
+            {
+              schemaVersion: 1,
+              id: "previous",
+              name: "Prior access",
+              createdAt: "2026-01-01T00:00:00Z",
+              columnSizing: { name: 220, salary: 180 },
+              columnOrder: ["salary", "name"],
+              sortColumn: "retired",
+              groupBy: "salary",
+              filterGroup: {
+                logic: "AND",
+                rules: [
+                  current,
+                  { ...current, id: "old", fieldKey: "retired" },
+                  { ...current, id: "hidden", fieldKey: "salary" },
+                ],
+              },
+            },
+          ]}
+        />
+      </I18nProvider>,
+    );
+    fireEvent.click(screen.getByTestId("datagrid-saved-views-trigger"));
+    fireEvent.click(await screen.findByText("Prior access"));
+    expect(onSortChange).not.toHaveBeenCalled();
+    expect(onColumnWidthsChange).toHaveBeenCalledWith({ name: 220 });
+    expect(onApplyFilterGroup).toHaveBeenCalledWith({ logic: "AND", rules: [current] });
+    const applied = onApplySavedView.mock.calls[0][0];
+    expect(applied.id).toBe("previous");
+    expect(applied).not.toHaveProperty("density");
+    expect(applied).not.toHaveProperty("columnVisibility");
+    expect(JSON.stringify(applied)).not.toMatch(/salary|retired/);
+    fireEvent.click(screen.getByTestId("datagrid-saved-views-trigger"));
+    fireEvent.change(await screen.findByTestId("datagrid-save-view-input"), {
+      target: { value: "Now" },
+    });
+    fireEvent.click(screen.getByTestId("datagrid-save-view-submit"));
+    expect(onSaveCurrentView).toHaveBeenCalledWith(
+      expect.objectContaining({ columnSizing: { name: 220 } }),
+    );
+  });
   it("resets absent query state on Saved View apply, buffers draft column reset from configured defaults, and preserves resolved IDs on sorted exports", async () => {
     const onSearch = vi.fn();
     const onApplyFilterGroup = vi.fn();

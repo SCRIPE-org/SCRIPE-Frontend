@@ -8,7 +8,7 @@ import { EmptyState } from "@core/ui/empty-state";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { cn } from "@core/common/utils";
 import { Inbox } from "lucide-react";
-import type { CrudColumn } from "../components/generic-crud-view";
+import type { CrudColumn } from "../crud-columns-actions";
 
 /**
  * Props for the CrudCardGridSection component.
@@ -42,7 +42,7 @@ export interface CrudCardGridSectionProps<TItem = any> {
  *
  * @template TItem The entity record type.
  */
-export const CrudCardGridSection = memo(function CrudCardGridSection<TItem = any>({
+function CrudCardGridSectionInner<TItem = any>({
   items = [],
   columns = [],
   loading = false,
@@ -156,4 +156,8 @@ export const CrudCardGridSection = memo(function CrudCardGridSection<TItem = any
       )}
     </div>
   );
-});
+}
+
+export const CrudCardGridSection = memo(
+  CrudCardGridSectionInner,
+) as typeof CrudCardGridSectionInner;

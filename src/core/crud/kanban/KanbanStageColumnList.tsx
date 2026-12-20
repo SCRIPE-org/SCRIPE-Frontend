@@ -9,7 +9,7 @@ import { useCrudI18n } from "../hooks/useCrudI18n";
 import { KanbanSortableCard } from "./KanbanSortableCard";
 import { resolveDropEvaluationBadgeLabel } from "./kanbanStageStyleUtils";
 import type { CardDensity, DropEvaluationResult, WorkflowKanbanStageConfig } from "./types";
-import type { CrudColumn } from "../components/generic-crud-view";
+import type { CrudColumn } from "../crud-columns-actions";
 
 export interface KanbanStageColumnListProps<TItem = any> {
   stage: WorkflowKanbanStageConfig<any>;

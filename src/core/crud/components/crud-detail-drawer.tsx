@@ -91,61 +91,84 @@ export function CrudDetailDrawer<TItem = unknown>({
 
         {showFooter && item && (
           <div className="flex shrink-0 items-center justify-between gap-3 border-t border-nx-line bg-nx-popover px-6 py-4">
-            {visibleActions.length > 0 && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    data-testid="crud-detail-drawer-more"
-                    className="h-10 gap-2 border-nx-line-hi bg-nx-surface px-4 text-sm font-medium text-nx-ink hover:bg-nx-hover"
-                  >
-                    <MoreHorizontal className="size-4 text-nx-ink-2" aria-hidden="true" />
-                    <span>{t("common.more", { defaultValue: "More" })}</span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="min-w-[180px]">
-                  {visibleActions.map((action, index) => (
-                    <DropdownMenuItem
-                      key={`${action.label}-${index}`}
-                      disabled={action.loading || action.disabled?.(item)}
-                      title={action.tooltip}
-                      onClick={() => void action.onClick?.(item)}
-                      className={cn(
-                        "gap-2 text-xs",
-                        action.variant === "destructive" && "text-nx-danger focus:text-nx-danger",
-                        action.className,
-                      )}
-                    >
-                      {action.icon && (
-                        <span className="shrink-0" aria-hidden="true">
-                          {action.icon}
-                        </span>
-                      )}
-                      <span>{action.label}</span>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-
-            {onEdit && (
-              <Button
-                type="button"
-                variant="default"
-                size="sm"
-                data-testid="crud-detail-drawer-edit"
-                onClick={onEdit}
-                className="ms-auto h-10 gap-2 px-5 text-sm font-semibold"
-              >
-                <Pencil className="size-4" aria-hidden="true" />
-                <span>{editLabel ?? t("common.edit", { defaultValue: "Edit" })}</span>
-              </Button>
-            )}
+            <CrudRecordActions
+              item={item}
+              visibleActions={visibleActions}
+              onEdit={onEdit}
+              editLabel={editLabel}
+            />
           </div>
         )}
       </SheetContent>
     </Sheet>
+  );
+}
+export function CrudRecordActions<T>({
+  item,
+  visibleActions,
+  onEdit,
+  editLabel,
+}: {
+  item: T;
+  visibleActions: readonly CrudDetailDrawerAction<T>[];
+  onEdit?: () => void;
+  editLabel?: string;
+}) {
+  const { t } = useCrudI18n();
+  return (
+    <>
+      {visibleActions.length > 0 && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="crud-detail-drawer-more"
+              className="h-10 gap-2 border-nx-line-hi bg-nx-surface px-4 text-sm font-medium text-nx-ink hover:bg-nx-hover"
+            >
+              <MoreHorizontal className="size-4 text-nx-ink-2" aria-hidden="true" />
+              <span>{t("common.more", { defaultValue: "More" })}</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="min-w-[180px]">
+            {visibleActions.map((action, index) => (
+              <DropdownMenuItem
+                key={`${action.label}-${index}`}
+                disabled={action.loading || action.disabled?.(item)}
+                title={action.tooltip}
+                onClick={() => void action.onClick?.(item)}
+                className={cn(
+                  "gap-2 text-xs",
+                  action.variant === "destructive" && "text-nx-danger focus:text-nx-danger",
+                  action.className,
+                )}
+              >
+                {action.icon && (
+                  <span className="shrink-0" aria-hidden="true">
+                    {action.icon}
+                  </span>
+                )}
+                <span>{action.label}</span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+
+      {onEdit && (
+        <Button
+          type="button"
+          variant="default"
+          size="sm"
+          data-testid="crud-detail-drawer-edit"
+          onClick={onEdit}
+          className="ms-auto h-10 gap-2 px-5 text-sm font-semibold"
+        >
+          <Pencil className="size-4" aria-hidden="true" />
+          <span>{editLabel ?? t("common.edit", { defaultValue: "Edit" })}</span>
+        </Button>
+      )}
+    </>
   );
 }

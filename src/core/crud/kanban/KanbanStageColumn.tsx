@@ -10,7 +10,7 @@ import { KanbanStageColumnHeader } from "./KanbanStageColumnHeader";
 import { KanbanStageColumnList } from "./KanbanStageColumnList";
 import { resolveKanbanDropStateClasses } from "./kanbanStageStyleUtils";
 import type { WorkflowKanbanStageConfig, DropEvaluationResult, CardDensity } from "./types";
-import type { CrudColumn } from "../components/generic-crud-view";
+import type { CrudColumn } from "../crud-columns-actions";
 
 export interface KanbanStageColumnProps<TItem = any> {
   stage: WorkflowKanbanStageConfig<any>;
@@ -83,20 +83,21 @@ export const KanbanStageColumn = memo(function KanbanStageColumn({
   const isColumnHovered = (isOver || Boolean(isOverStage)) && !isActiveSourceStage;
   const itemIds = useMemo(() => items.map((i: any) => String(i?.id)), [items]);
 
+  const { stageKey } = stage;
   const evalResult = useMemo<DropEvaluationResult | null>(() => {
     if (!activeItem) return null;
-    if (activeStageKey === stage.stageKey) {
+    if (activeStageKey === stageKey) {
       return {
         state: "allowed_instant",
         badgeText: t("crud.kanban.currentStage", { defaultValue: "Current Stage" }),
       };
     }
-    if (evaluateDropTarget) return evaluateDropTarget(activeItem, stage.stageKey);
+    if (evaluateDropTarget) return evaluateDropTarget(activeItem, stageKey);
     return {
       state: "allowed_instant",
       badgeText: t("crud.kanban.moveHere", { defaultValue: "Move Here" }),
     };
-  }, [activeItem, activeStageKey, stage.stageKey, evaluateDropTarget, t]);
+  }, [activeItem, activeStageKey, stageKey, evaluateDropTarget, t]);
 
   const dropStateClasses = resolveKanbanDropStateClasses(
     Boolean(activeItem),

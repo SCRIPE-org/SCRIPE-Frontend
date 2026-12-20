@@ -209,6 +209,21 @@ describe("GenericForm & @core/ui/form Phase C accessibility & invariants", () =>
     expect(screen.getByLabelText("Title")).toBeInTheDocument();
   });
 
+  it("focuses the invalid input inside the submitting form when field names repeat", async () => {
+    const fields: FieldConfig[] = [{ name: "title", label: "Title", type: "text", required: true }];
+    const props = { fields, onSubmit: vi.fn(), onCancel: vi.fn() };
+    render(
+      <>
+        <GenericForm {...props} />
+        <GenericForm {...props} />
+      </>,
+    );
+    const [first, second] = screen.getAllByRole("textbox");
+    fireEvent.submit(second.closest("form")!);
+    await waitFor(() => expect(second).toHaveFocus());
+    expect(first).not.toHaveFocus();
+    expect(props.onSubmit).not.toHaveBeenCalled();
+  });
   it("wires DatePicker ARIA state and focuses its combobox on validation failure", async () => {
     const fields: FieldConfig[] = [
       {

@@ -15,7 +15,7 @@ import { GenericWorkflowKanbanToolbar, KanbanBoardStatusBar } from "./GenericWor
 import { GenericWorkflowKanbanDragOverlay } from "./GenericWorkflowKanbanDragOverlay";
 import { useGenericWorkflowKanbanState, useIsMobileKanban } from "./useGenericWorkflowKanbanState";
 import type { WorkflowKanbanConfig } from "./types";
-import type { CrudColumn } from "../components/generic-crud-view";
+import type { CrudColumn } from "../crud-columns-actions";
 
 export interface GenericWorkflowKanbanProps<TItem = any> {
   config: WorkflowKanbanConfig<TItem>;
