@@ -28,6 +28,10 @@
  */
 
 import { getRegisteredAuthServices } from "./auth-container-registry";
+import type {
+  TenantOverviewLayoutDto,
+  UpdateTenantOverviewLayoutRequest,
+} from "@core/common/types/tenant-settings.types";
 import type { ITenantRepository } from "@modules/identity/tenants/src/domain/interfaces/ITenantRepository";
 import type { IPermissionRepository } from "@modules/identity/permissions/src/domain/interfaces/IPermissionRepository";
 
@@ -99,6 +103,35 @@ export async function saveTenantDisplayPrefs(
     preferencesJson,
     rowVersion,
   );
+}
+
+/**
+ * Fetches the governed Tenant Command Center (`/overview`) widget layout and concurrency `rowVersion`
+ * from `GET /api/v1/tenant-settings/overview-layout` via the customization module boundary.
+ */
+export async function getTenantOverviewLayout(): Promise<TenantOverviewLayoutDto> {
+  const { customizationContainer } = await import("@modules/customization/di");
+  const result = await customizationContainer.tenantSettingsRepository.getOverviewLayout();
+  if (result.kind === "err") {
+    throw result.error;
+  }
+  return result.value;
+}
+
+/**
+ * Persists the governed Tenant Command Center (`/overview`) widget layout (`widgets` only — XOR rule)
+ * via `PUT /api/v1/tenant-settings/overview-layout`.
+ */
+export async function updateTenantOverviewLayout(
+  request: UpdateTenantOverviewLayoutRequest,
+): Promise<TenantOverviewLayoutDto> {
+  const { customizationContainer } = await import("@modules/customization/di");
+  const result =
+    await customizationContainer.tenantSettingsRepository.updateOverviewLayout(request);
+  if (result.kind === "err") {
+    throw result.error;
+  }
+  return result.value;
 }
 
 /**
