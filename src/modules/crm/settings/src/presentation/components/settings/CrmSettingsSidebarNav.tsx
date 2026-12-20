@@ -101,8 +101,9 @@ export function CrmSettingsSidebarNav({
       <Input
         value={navSearch}
         onChange={(e) => onNavSearchChange(e.target.value)}
+        aria-label={t("crm.settings.sidebar.searchPlaceholder")}
         placeholder={t("crm.settings.sidebar.searchPlaceholder")}
-        className="h-7 text-xs"
+        className="h-8 text-xs"
         data-testid="crm-settings-nav-search"
       />
       <Button
