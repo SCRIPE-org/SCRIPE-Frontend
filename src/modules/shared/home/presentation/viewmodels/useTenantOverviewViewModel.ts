@@ -1,20 +1,112 @@
 "use client";
 
-import { useMemo, useCallback, useState, useEffect } from "react";
+import { useMemo, useCallback, useState, useEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useAdminContext } from "@core/hooks/useAdminContext";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermission, usePermissions } from "@core/hooks/use-permission";
-import { STORAGE_KEYS } from "@core/config/storage-keys";
-import { getTenantRepository, saveTenantDisplayPrefs } from "@core/services/module-bridges";
+import {
+  getTenantOverviewLayout,
+  getTenantRepository,
+  updateTenantOverviewLayout,
+} from "@core/services/module-bridges";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
+import type { TenantOverviewLayoutDto } from "@core/common/types/tenant-settings.types";
 import { useOverviewViewModel } from "./useOverviewViewModel";
 import { usePresentationMode } from "./usePresentationMode";
 import { buildTenantOverviewLiveData } from "./tenantOverviewMapper";
-import { DEFAULT_TENANT_OVERVIEW_LAYOUT } from "../components/tenant-command-center/tenantWidgetRegistry";
+import {
+  DEFAULT_TENANT_OVERVIEW_LAYOUT,
+  sanitizeOverviewWidgetsForApi,
+} from "../components/tenant-command-center/tenantWidgetRegistry";
 import type { TenantOverviewLayout } from "../components/tenant-command-center/tenantCustomizationTypes";
+
+const OVERVIEW_LAYOUT_CACHE_PREFIX = "scr_tenant_overview_layout_";
+const LOCAL_SETTINGS_REQUIRED_ERROR = "Tenant.LocalSettingsRequired";
+const CONCURRENCY_CONFLICT_ERRORS = new Set(["ENTITY_CONCURRENCY_CONFLICT", "ConcurrencyConflict"]);
+
+function getLayoutCacheKey(tenantId: string | null | undefined): string | null {
+  return tenantId ? `${OVERVIEW_LAYOUT_CACHE_PREFIX}${tenantId}` : null;
+}
+
+function readCachedTenantOverviewLayout(tenantId: string | null | undefined): TenantOverviewLayout {
+  if (typeof window === "undefined") return DEFAULT_TENANT_OVERVIEW_LAYOUT;
+  const cacheKey = getLayoutCacheKey(tenantId);
+  if (!cacheKey) return DEFAULT_TENANT_OVERVIEW_LAYOUT;
+
+  try {
+    const cached = localStorage.getItem(cacheKey);
+    if (!cached) return DEFAULT_TENANT_OVERVIEW_LAYOUT;
+
+    const parsed = JSON.parse(cached) as { widgets?: unknown };
+    if (Array.isArray(parsed?.widgets) && parsed.widgets.length > 0) {
+      const sanitized = sanitizeOverviewWidgetsForApi(
+        parsed.widgets as Parameters<typeof sanitizeOverviewWidgetsForApi>[0],
+      );
+      if (sanitized.length > 0) {
+        return { version: 1, widgets: sanitized };
+      }
+    }
+  } catch {
+    // Ignore storage access errors (SecurityError) and malformed browser cache
+  }
+
+  return DEFAULT_TENANT_OVERVIEW_LAYOUT;
+}
+
+function writeCachedTenantOverviewLayout(
+  tenantId: string | null | undefined,
+  layout: TenantOverviewLayout | null,
+): void {
+  if (typeof window === "undefined") return;
+  const cacheKey = getLayoutCacheKey(tenantId);
+  if (!cacheKey) return;
+
+  try {
+    if (layout && layout.widgets.length > 0) {
+      localStorage.setItem(cacheKey, JSON.stringify(layout));
+    } else {
+      localStorage.removeItem(cacheKey);
+    }
+  } catch {
+    // Ignore QuotaExceededError / SecurityError so server-confirmed saves never fail falsely
+  }
+}
+
+function extractApiErrorInfo(err: unknown): { status?: number; code?: string; message: string } {
+  if (!err || typeof err !== "object") {
+    return { message: "" };
+  }
+  const record = err as {
+    status?: number;
+    code?: string;
+    message?: string;
+    details?: Record<string, unknown> | null;
+  };
+  const details = record.details && typeof record.details === "object" ? record.details : null;
+  const status =
+    typeof record.status === "number"
+      ? record.status
+      : typeof details?.statusCode === "number"
+        ? details.statusCode
+        : typeof details?.status === "number"
+          ? details.status
+          : undefined;
+  const code =
+    (typeof details?.errorCode === "string" && details.errorCode) ||
+    (typeof details?.error === "string" && details.error) ||
+    (typeof details?.code === "string" && details.code) ||
+    (typeof record.code === "string" && record.code) ||
+    undefined;
+
+  return {
+    status,
+    code,
+    message: typeof record.message === "string" ? record.message : "",
+  };
+}
 
 export function useTenantOverviewViewModel() {
   const { t } = useI18n();
@@ -29,6 +121,11 @@ export function useTenantOverviewViewModel() {
   const hasDashboardPermission = can("dashboard.view");
   const hasTenantViewPermission =
     can("tenants.view_self") || can("tenants.view_details") || can("tenants.view");
+  const hasTenantSettingsViewPermission = can(SYSTEM_PERMISSIONS.TENANT_SETTINGS_VIEW);
+  const canUpdateCustomization = usePermission(SYSTEM_PERMISSIONS.TENANT_SETTINGS_UPDATE);
+  // Both GET (for live rowVersion) and PUT require `tenant_settings.view` + `tenant_settings.update` without impersonation
+  const canCustomize =
+    hasTenantSettingsViewPermission && canUpdateCustomization && !isImpersonating;
 
   const overviewVm = useOverviewViewModel(hasDashboardPermission);
 
@@ -50,13 +147,32 @@ export function useTenantOverviewViewModel() {
     retry: 1,
   });
 
+  // Fetch governed overview layout from dedicated server endpoint (decoupled from DashboardThemeJson)
+  const overviewLayoutQuery = useQuery({
+    queryKey: ["tenant", "overview-layout", tenantId],
+    queryFn: () => getTenantOverviewLayout(),
+    enabled: !!tenantId && hasTenantSettingsViewPermission,
+    staleTime: 60 * 1000,
+    retry: 1,
+  });
+
   const refetchAll = useCallback(() => {
     overviewVm.refetchAll();
     if (tenantId) {
       statsQuery.refetch();
       detailsQuery.refetch();
+      if (hasTenantSettingsViewPermission) {
+        overviewLayoutQuery.refetch();
+      }
     }
-  }, [overviewVm, tenantId, statsQuery, detailsQuery]);
+  }, [
+    overviewVm,
+    tenantId,
+    statsQuery,
+    detailsQuery,
+    overviewLayoutQuery,
+    hasTenantSettingsViewPermission,
+  ]);
 
   const summaryData = overviewVm.summary.data;
   const statsData = statsQuery.data;
@@ -78,77 +194,95 @@ export function useTenantOverviewViewModel() {
   // Dashboard Workspace Layout & Customization State
   // ══════════════════════════════════════════════════════════
 
-  const canUpdateCustomization = usePermission(SYSTEM_PERMISSIONS.TENANT_SETTINGS_UPDATE);
-  // Require both explicit permission (`tenant_settings.update`) and active non-impersonated context
-  const canCustomize = canUpdateCustomization && !isImpersonating;
-
-  const [layout, setLayout] = useState<TenantOverviewLayout>(() => {
-    if (typeof window !== "undefined") {
-      // 1. Try tenant-specific localStorage cache
-      if (tenantId) {
-        const cached = localStorage.getItem(`scr_tenant_overview_layout_${tenantId}`);
-        if (cached) {
-          try {
-            const parsed = JSON.parse(cached);
-            if (parsed?.widgets && Array.isArray(parsed.widgets) && parsed.widgets.length > 0) {
-              return parsed;
-            }
-          } catch {}
-        }
-      }
-
-      // 2. Try global DashboardThemeJson cache
-      const stored = localStorage.getItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS);
-      if (stored) {
-        try {
-          const parsed = JSON.parse(stored);
-          if (
-            parsed?.overviewLayout?.widgets &&
-            Array.isArray(parsed.overviewLayout.widgets) &&
-            parsed.overviewLayout.widgets.length > 0
-          ) {
-            return parsed.overviewLayout;
-          }
-        } catch {}
-      }
-    }
-    return DEFAULT_TENANT_OVERVIEW_LAYOUT;
-  });
-
-  // Synchronize layout when tenant settings query completes
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const stored = localStorage.getItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS);
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-        if (
-          parsed?.overviewLayout?.widgets &&
-          Array.isArray(parsed.overviewLayout.widgets) &&
-          parsed.overviewLayout.widgets.length > 0
-        ) {
-          queueMicrotask(() => {
-            setLayout(parsed.overviewLayout);
-          });
-        }
-      } catch {}
-    }
-  }, [detailsData]);
-
-  // Customization Edit Mode state
+  const [layout, setLayout] = useState<TenantOverviewLayout>(() =>
+    hasTenantSettingsViewPermission
+      ? readCachedTenantOverviewLayout(tenantId)
+      : DEFAULT_TENANT_OVERVIEW_LAYOUT,
+  );
   const [isEditing, setIsEditing] = useState(false);
   const [draftLayout, setDraftLayout] = useState<TenantOverviewLayout>(layout);
   const [isSavingLayout, setIsSavingLayout] = useState(false);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
+  const [localSettingsRequired, setLocalSettingsRequired] = useState(false);
+
+  const rowVersionRef = useRef<string | null>(null);
+  const isEditingRef = useRef(false);
+  const previousTenantIdRef = useRef(tenantId);
+  const previousHasViewRef = useRef(hasTenantSettingsViewPermission);
+
+  useEffect(() => {
+    isEditingRef.current = isEditing;
+  }, [isEditing]);
+
+  // Reset tenant-scoped cache & concurrency state when active tenant or view permission changes
+  useEffect(() => {
+    if (
+      previousTenantIdRef.current === tenantId &&
+      previousHasViewRef.current === hasTenantSettingsViewPermission
+    ) {
+      return;
+    }
+    previousTenantIdRef.current = tenantId;
+    previousHasViewRef.current = hasTenantSettingsViewPermission;
+    rowVersionRef.current = null;
+    const nextLayout = hasTenantSettingsViewPermission
+      ? readCachedTenantOverviewLayout(tenantId)
+      : DEFAULT_TENANT_OVERVIEW_LAYOUT;
+    queueMicrotask(() => {
+      setLayout(nextLayout);
+      setDraftLayout(nextLayout);
+      setIsEditing(false);
+      setIsLibraryOpen(false);
+      setLocalSettingsRequired(false);
+    });
+  }, [tenantId, hasTenantSettingsViewPermission]);
+
+  // Teardown edit mode & widget library immediately on live impersonation start or role downgrade
+  useEffect(() => {
+    if (canCustomize || (!isEditing && !isLibraryOpen)) return;
+    queueMicrotask(() => {
+      setDraftLayout(layout);
+      setIsEditing(false);
+      setIsLibraryOpen(false);
+      setLocalSettingsRequired(false);
+    });
+  }, [canCustomize, isEditing, isLibraryOpen, layout]);
+
+  const applyServerLayoutSnapshot = useCallback(
+    (snapshot: TenantOverviewLayoutDto, preserveDraft = false) => {
+      rowVersionRef.current = snapshot.rowVersion ?? null;
+      const sanitized = sanitizeOverviewWidgetsForApi(snapshot.widgets ?? []);
+      const nextLayout: TenantOverviewLayout =
+        sanitized.length > 0 ? { version: 1, widgets: sanitized } : DEFAULT_TENANT_OVERVIEW_LAYOUT;
+      setLayout(nextLayout);
+      if (!preserveDraft) {
+        setDraftLayout(nextLayout);
+      }
+      writeCachedTenantOverviewLayout(tenantId, sanitized.length > 0 ? nextLayout : null);
+    },
+    [tenantId],
+  );
+
+  // Hydrate server layout and live RowVersion when GET /overview-layout resolves
+  useEffect(() => {
+    const snapshot = overviewLayoutQuery.data;
+    if (!hasTenantSettingsViewPermission || !snapshot) return;
+    rowVersionRef.current = snapshot.rowVersion ?? null;
+    queueMicrotask(() => {
+      applyServerLayoutSnapshot(snapshot, isEditingRef.current);
+    });
+  }, [hasTenantSettingsViewPermission, overviewLayoutQuery.data, applyServerLayoutSnapshot]);
 
   const enterEditMode = useCallback(() => {
+    if (!canCustomize) return;
     setDraftLayout(layout);
     setIsEditing(true);
-  }, [layout]);
+  }, [canCustomize, layout]);
 
   const cancelEditMode = useCallback(() => {
     setDraftLayout(layout);
     setIsEditing(false);
+    setLocalSettingsRequired(false);
   }, [layout]);
 
   const hasUnsavedChanges = useMemo(() => {
@@ -159,40 +293,106 @@ export function useTenantOverviewViewModel() {
     setDraftLayout(newLayout);
   }, []);
 
+  const handleLayoutWriteError = useCallback(
+    async (err: unknown, mode: "save" | "restore") => {
+      const { status, code, message } = extractApiErrorInfo(err);
+
+      if (status === 409 && code === LOCAL_SETTINGS_REQUIRED_ERROR) {
+        setLocalSettingsRequired(true);
+        toastError({
+          title:
+            t("tenantCommandCenter.customization.localSettingsRequiredTitle") ||
+            "Local Settings Required",
+          description:
+            t("tenantCommandCenter.customization.localSettingsRequiredDesc") ||
+            "This sub-tenant inherits settings from its parent organization. An authorized administrator must initialize local tenant settings via a security policy update before saving a custom overview layout.",
+        });
+        return;
+      }
+
+      if (status === 409 && ((code && CONCURRENCY_CONFLICT_ERRORS.has(code)) || !code)) {
+        const refreshed = await overviewLayoutQuery.refetch();
+        if (refreshed?.data) {
+          applyServerLayoutSnapshot(refreshed.data, true);
+        }
+        toastError({
+          title:
+            t("tenantCommandCenter.customization.concurrencyConflictTitle") ||
+            "Layout Modified Elsewhere",
+          description:
+            t("tenantCommandCenter.customization.concurrencyConflictDesc") ||
+            "Another session updated this overview layout. The latest server version has been loaded—review your changes and save again.",
+        });
+        return;
+      }
+
+      if (mode === "save") {
+        toastError({
+          title:
+            t("tenantCommandCenter.customization.saveFailed") || "Failed to save dashboard layout",
+          description: message || "An unexpected error occurred while saving.",
+        });
+      } else {
+        toastError({
+          title:
+            t("tenantCommandCenter.customization.restoreFailed") ||
+            "Failed to restore default layout",
+          description: message,
+        });
+      }
+    },
+    [applyServerLayoutSnapshot, overviewLayoutQuery, t, toastError],
+  );
+
+  const snapshotRowVersion = overviewLayoutQuery.data?.rowVersion ?? null;
+
+  const resolveCurrentRowVersion = useCallback(async (): Promise<string | null> => {
+    const cachedVersion = rowVersionRef.current ?? snapshotRowVersion;
+    if (cachedVersion) return cachedVersion;
+    if (!hasTenantSettingsViewPermission) return null;
+    const refreshed = await overviewLayoutQuery.refetch();
+    const fetchedVersion = refreshed?.data?.rowVersion ?? null;
+    if (refreshed?.data) {
+      rowVersionRef.current = fetchedVersion;
+    }
+    return fetchedVersion;
+  }, [hasTenantSettingsViewPermission, overviewLayoutQuery, snapshotRowVersion]);
+
   const saveLayout = useCallback(async () => {
+    if (!canCustomize) {
+      return;
+    }
+
     setIsSavingLayout(true);
     try {
-      let existingConfig: Record<string, unknown> = {};
-      const stored = localStorage.getItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS);
-      if (stored) {
-        try {
-          existingConfig = JSON.parse(stored);
-        } catch {}
-      }
+      const sanitizedWidgets = sanitizeOverviewWidgetsForApi(draftLayout.widgets);
+      const currentRowVersion = await resolveCurrentRowVersion();
 
-      const updatedConfig = {
-        ...existingConfig,
-        overviewLayout: draftLayout,
-      };
-      const json = JSON.stringify(updatedConfig);
-
-      // Persist to backend via module bridge (PUT /api/v1/Tenants/me/settings)
-      await saveTenantDisplayPrefs(json);
-
-      // Update client caches
-      localStorage.setItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, json);
-      if (tenantId) {
-        localStorage.setItem(`scr_tenant_overview_layout_${tenantId}`, JSON.stringify(draftLayout));
-      }
-
-      // Invalidate queries so tenant branding refreshes
-      queryClient.invalidateQueries({ queryKey: ["tenant-branding"] });
-      queryClient.invalidateQueries({ queryKey: ["tenantSettings"] });
-      queryClient.invalidateQueries({
-        queryKey: ["tenant", "overview-details", tenantId],
+      // Persist strictly via dedicated overview-layout endpoint (`widgets` only — XOR rule)
+      const saved = await updateTenantOverviewLayout({
+        version: 1,
+        widgets: sanitizedWidgets,
+        rowVersion: currentRowVersion,
       });
 
-      setLayout(draftLayout);
+      const resolvedWidgets =
+        saved && Array.isArray(saved.widgets) && saved.widgets.length > 0
+          ? sanitizeOverviewWidgetsForApi(saved.widgets)
+          : sanitizedWidgets;
+      const nextLayout: TenantOverviewLayout =
+        resolvedWidgets.length > 0
+          ? { version: 1, widgets: resolvedWidgets }
+          : DEFAULT_TENANT_OVERVIEW_LAYOUT;
+
+      rowVersionRef.current = saved?.rowVersion ?? null;
+      writeCachedTenantOverviewLayout(tenantId, resolvedWidgets.length > 0 ? nextLayout : null);
+      queryClient.invalidateQueries({
+        queryKey: ["tenant", "overview-layout", tenantId],
+      });
+
+      setLayout(nextLayout);
+      setDraftLayout(nextLayout);
+      setLocalSettingsRequired(false);
       setIsEditing(false);
 
       toastSuccess({
@@ -202,18 +402,26 @@ export function useTenantOverviewViewModel() {
           "Your custom overview layout has been saved and applied across sessions.",
       });
     } catch (err: unknown) {
-      const errorObj = err as Error;
-      toastError({
-        title:
-          t("tenantCommandCenter.customization.saveFailed") || "Failed to save dashboard layout",
-        description: errorObj?.message || "An unexpected error occurred while saving.",
-      });
+      await handleLayoutWriteError(err, "save");
     } finally {
       setIsSavingLayout(false);
     }
-  }, [draftLayout, tenantId, queryClient, toastSuccess, toastError, t]);
+  }, [
+    canCustomize,
+    draftLayout.widgets,
+    resolveCurrentRowVersion,
+    tenantId,
+    queryClient,
+    toastSuccess,
+    t,
+    handleLayoutWriteError,
+  ]);
 
   const restoreDefaultLayout = useCallback(async () => {
+    if (!canCustomize) {
+      return;
+    }
+
     if (isEditing) {
       setDraftLayout(DEFAULT_TENANT_OVERVIEW_LAYOUT);
       toastSuccess({
@@ -227,31 +435,26 @@ export function useTenantOverviewViewModel() {
 
     setIsSavingLayout(true);
     try {
-      let existingConfig: Record<string, unknown> = {};
-      const stored = localStorage.getItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS);
-      if (stored) {
-        try {
-          existingConfig = JSON.parse(stored);
-        } catch {}
-      }
+      const sanitizedDefaults = sanitizeOverviewWidgetsForApi(
+        DEFAULT_TENANT_OVERVIEW_LAYOUT.widgets,
+      );
+      const currentRowVersion = await resolveCurrentRowVersion();
 
-      const updatedConfig = {
-        ...existingConfig,
-        overviewLayout: DEFAULT_TENANT_OVERVIEW_LAYOUT,
-      };
-      const json = JSON.stringify(updatedConfig);
+      const saved = await updateTenantOverviewLayout({
+        version: 1,
+        widgets: sanitizedDefaults,
+        rowVersion: currentRowVersion,
+      });
 
-      await saveTenantDisplayPrefs(json);
-      localStorage.setItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, json);
-      if (tenantId) {
-        localStorage.removeItem(`scr_tenant_overview_layout_${tenantId}`);
-      }
-
-      queryClient.invalidateQueries({ queryKey: ["tenant-branding"] });
-      queryClient.invalidateQueries({ queryKey: ["tenantSettings"] });
+      rowVersionRef.current = saved?.rowVersion ?? null;
+      writeCachedTenantOverviewLayout(tenantId, null);
+      queryClient.invalidateQueries({
+        queryKey: ["tenant", "overview-layout", tenantId],
+      });
 
       setLayout(DEFAULT_TENANT_OVERVIEW_LAYOUT);
       setDraftLayout(DEFAULT_TENANT_OVERVIEW_LAYOUT);
+      setLocalSettingsRequired(false);
 
       toastSuccess({
         title: t("tenantCommandCenter.customization.defaultRestored") || "Default Layout Restored",
@@ -260,17 +463,20 @@ export function useTenantOverviewViewModel() {
           "The organization overview has been reset to its default layout.",
       });
     } catch (err: unknown) {
-      const errorObj = err as Error;
-      toastError({
-        title:
-          t("tenantCommandCenter.customization.restoreFailed") ||
-          "Failed to restore default layout",
-        description: errorObj?.message,
-      });
+      await handleLayoutWriteError(err, "restore");
     } finally {
       setIsSavingLayout(false);
     }
-  }, [isEditing, tenantId, queryClient, toastSuccess, toastError, t]);
+  }, [
+    canCustomize,
+    isEditing,
+    resolveCurrentRowVersion,
+    tenantId,
+    queryClient,
+    toastSuccess,
+    t,
+    handleLayoutWriteError,
+  ]);
 
   return {
     data: liveData,
@@ -279,7 +485,10 @@ export function useTenantOverviewViewModel() {
     isImpersonating,
     overviewVm,
     refetchAll,
-    isRefreshing: overviewVm.summary.isRefetching || statsQuery.isRefetching,
+    isRefreshing:
+      overviewVm.summary.isRefetching ||
+      statsQuery.isRefetching ||
+      overviewLayoutQuery.isRefetching,
     hasDashboardPermission: overviewVm.hasDashboardPermission,
     // Customization interface
     canCustomize,
@@ -288,6 +497,7 @@ export function useTenantOverviewViewModel() {
     hasUnsavedChanges,
     isSavingLayout,
     isLibraryOpen,
+    localSettingsRequired,
     setIsLibraryOpen,
     enterEditMode,
     cancelEditMode,

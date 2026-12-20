@@ -18,6 +18,7 @@ export const TENANTS_ENDPOINTS = {
     SETTINGS: (id: string) => `${V1}/tenants/${id}/settings`,
     CURRENT_SETTINGS: `${V1}/customization/settings`,
     CURRENT_BRANDING: `${V1}/customization/branding`,
+    OVERVIEW_LAYOUT: `${V1}/tenant-settings/overview-layout`,
     // ── Customization System ──
     PUBLISH_BRANDING: `${V1}/customization/settings/publish`,
     DISCARD_DRAFT: `${V1}/customization/settings/draft`,

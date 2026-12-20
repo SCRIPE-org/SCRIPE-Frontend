@@ -2922,6 +2922,12 @@ export const en = {
       restoreFailed: "Failed to restore default layout",
       draftReset: "Draft Reset to Default",
       draftResetDesc: "Default layout loaded. Click 'Save Layout' to apply.",
+      localSettingsRequiredTitle: "Local Settings Required",
+      localSettingsRequiredDesc:
+        "This sub-tenant inherits settings from its parent organization. An authorized administrator must initialize local tenant settings via a security policy update before saving a custom overview layout.",
+      concurrencyConflictTitle: "Layout Modified Elsewhere",
+      concurrencyConflictDesc:
+        "Another session updated this overview layout. The latest server version has been loaded—review your changes and save again.",
     },
     library: {
       title: "Widget Library",

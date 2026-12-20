@@ -67,5 +67,4 @@ export interface TenantWidgetDefinition {
   /** Supported settings capabilities */
   supportsCustomTitle?: boolean;
   supportsChartType?: boolean;
-  supportsItemLimit?: boolean;
 }

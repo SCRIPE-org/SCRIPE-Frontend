@@ -8,7 +8,10 @@
 export type {
   IdentityProviderMode,
   TenantAuthenticationMode,
+  TenantOverviewLayoutDto,
+  TenantOverviewWidgetItemDto,
   TenantSettingsModel,
+  UpdateTenantOverviewLayoutRequest,
   UpdateTenantSecurityPolicyRequest,
   UpdateTenantSettingsRequest,
 } from "../../domain/types/SettingsTypes";

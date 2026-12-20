@@ -7,7 +7,9 @@
  * @module tenant-settings/domain
  */
 import type {
+  TenantOverviewLayoutDto,
   TenantSettingsModel,
+  UpdateTenantOverviewLayoutRequest,
   UpdateTenantSecurityPolicyRequest,
   UpdateTenantSettingsRequest,
 } from "../types/SettingsTypes";
@@ -27,4 +29,16 @@ export interface ITenantSettingsService {
    * Update the current user's tenant security policies
    */
   updateSecurityPolicy(request: UpdateTenantSecurityPolicyRequest): Promise<void>;
+
+  /**
+   * Get the governed Tenant Command Center (`/overview`) widget layout
+   */
+  getOverviewLayout(): Promise<TenantOverviewLayoutDto>;
+
+  /**
+   * Update the governed Tenant Command Center (`/overview`) widget layout
+   */
+  updateOverviewLayout(
+    request: UpdateTenantOverviewLayoutRequest,
+  ): Promise<TenantOverviewLayoutDto>;
 }

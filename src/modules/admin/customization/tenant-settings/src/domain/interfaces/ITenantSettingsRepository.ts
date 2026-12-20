@@ -1,4 +1,8 @@
 import type { TenantSettings } from "../entities/TenantSettings";
+import type {
+  TenantOverviewLayoutDto,
+  UpdateTenantOverviewLayoutRequest,
+} from "../types/SettingsTypes";
 import type { Result } from "@core/common/types/result";
 
 /**
@@ -20,4 +24,16 @@ export interface ITenantSettingsRepository {
    * Update the current user's tenant security policy settings
    */
   updateSecurityPolicy(settings: Partial<TenantSettings>): Promise<Result<void, Error>>;
+
+  /**
+   * Get the governed Tenant Command Center (`/overview`) widget layout
+   */
+  getOverviewLayout(): Promise<Result<TenantOverviewLayoutDto, Error>>;
+
+  /**
+   * Update the governed Tenant Command Center (`/overview`) widget layout
+   */
+  updateOverviewLayout(
+    request: UpdateTenantOverviewLayoutRequest,
+  ): Promise<Result<TenantOverviewLayoutDto, Error>>;
 }
