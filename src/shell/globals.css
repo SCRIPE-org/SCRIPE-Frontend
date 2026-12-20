@@ -4748,15 +4748,50 @@ a.bg-nx-accent-fill:not([aria-disabled="true"]),
   min-height: 2.25rem; /* 36px row vs ~44px comfortable */
 }
 
+/* Canonical 3-step density ladder decoupled from --font-size-base.
+   Default remains "comfortable" (52px row) matching BE AdminPreference and DataGrid defaults. */
+:root,
+html[data-density="comfortable"] {
+  --nx-density-row-h: 3.25rem;
+  --nx-density-head-h: 2.75rem;
+  --nx-density-cell-py: 0.75rem;
+  --nx-density-cell-px: 1rem;
+  --nx-density-control-h: 2.5rem;
+  --nx-density-card-p: 1.25rem;
+  --nx-density-gap: 1rem;
+}
+
+html[data-density="default"] {
+  --nx-density-row-h: 2.75rem;
+  --nx-density-head-h: 2.5rem;
+  --nx-density-cell-py: 0.625rem;
+  --nx-density-cell-px: 0.875rem;
+  --nx-density-control-h: 2.25rem;
+  --nx-density-card-p: 1rem;
+  --nx-density-gap: 0.75rem;
+}
+
+html[data-density="compact"] {
+  --nx-density-row-h: 2.25rem;
+  --nx-density-head-h: 2.25rem;
+  --nx-density-cell-py: 0.375rem;
+  --nx-density-cell-px: 0.75rem;
+  --nx-density-control-h: 2rem;
+  --nx-density-card-p: 0.75rem;
+  --nx-density-gap: 0.5rem;
+}
+
 /* Table-level density override — controlled directly on [data-scripe-grid-surface]
-   via data-density ("compact" | "comfortable"), decoupled from Settings tableStyle
-   so toolbar controls and footer chrome remain untouched. */
+   via data-density ("compact" | "default" | "comfortable"), decoupled from Settings tableStyle
+   so toolbar controls and footer chrome remain untouched. Row height uses height on tr/td
+   because CSS table layout ignores min-height on table-row elements. */
 [data-scripe-grid-surface][data-density="compact"] table th {
   height: 2.25rem;
   padding-block: 0.375rem;
 }
 
 [data-scripe-grid-surface][data-density="compact"] table td {
+  height: 2.25rem;
   padding-block: 0.375rem;
 }
 
@@ -4765,7 +4800,25 @@ a.bg-nx-accent-fill:not([aria-disabled="true"]),
 }
 
 [data-scripe-grid-surface][data-density="compact"] table tbody tr {
-  min-height: 2.25rem;
+  height: 2.25rem;
+}
+
+[data-scripe-grid-surface][data-density="default"] table th {
+  height: 2.5rem;
+  padding-block: 0.625rem;
+}
+
+[data-scripe-grid-surface][data-density="default"] table td {
+  height: 2.75rem;
+  padding-block: 0.625rem;
+}
+
+[data-scripe-grid-surface][data-density="default"] table :is(th, td):not(:has([role="checkbox"])) {
+  padding-inline: 0.875rem;
+}
+
+[data-scripe-grid-surface][data-density="default"] table tbody tr {
+  height: 2.75rem;
 }
 
 [data-scripe-grid-surface][data-density="comfortable"] table th {
@@ -4774,6 +4827,7 @@ a.bg-nx-accent-fill:not([aria-disabled="true"]),
 }
 
 [data-scripe-grid-surface][data-density="comfortable"] table td {
+  height: 3.25rem;
   padding-block: 0.75rem;
 }
 
@@ -4784,7 +4838,7 @@ a.bg-nx-accent-fill:not([aria-disabled="true"]),
 }
 
 [data-scripe-grid-surface][data-density="comfortable"] table tbody tr {
-  min-height: 2.75rem;
+  height: 3.25rem;
 }
 
 /* ============================================================================

@@ -9,8 +9,19 @@ import type { SovereignPreferencesSlice } from "../../domain/entities/SovereignA
 /** Supported brand accent hue identifiers. */
 export type AccentHue = "signal-lime" | "electric-emerald" | "ocean-blue" | "amber-gold";
 
-/** Supported workstation UI density presets. */
-export type UiDensity = "comfortable" | "compact";
+/** Supported workstation UI density presets (3-step canonical ladder). */
+export type UiDensity = "compact" | "default" | "comfortable";
+
+/** Normalizes legacy/stored density values (`"spacious"` → `"comfortable"`). */
+export function normalizeUiDensity(value: unknown): UiDensity | null {
+  if (value === "compact" || value === "default" || value === "comfortable") {
+    return value;
+  }
+  if (value === "spacious") {
+    return "comfortable";
+  }
+  return null;
+}
 
 /** Supported numeral formatting systems (`latn` or `arab`). */
 export type NumeralSystem = "latn" | "arab";
@@ -202,10 +213,11 @@ export function hydrateErgonomicsFromPreferences(
     setters.setAccentState(hue);
     applyAccentDom(hue);
   }
-  if (preferences.density === "compact" || preferences.density === "comfortable") {
-    setters.setDensityState(preferences.density);
-    setters.setAppStoreDensity(preferences.density);
-    applyDensityDom(preferences.density);
+  const normalizedDensity = normalizeUiDensity(preferences.density);
+  if (normalizedDensity) {
+    setters.setDensityState(normalizedDensity);
+    setters.setAppStoreDensity(normalizedDensity);
+    applyDensityDom(normalizedDensity);
   }
   if (preferences.operatingTimezone) {
     setters.setTimezoneState(preferences.operatingTimezone);

@@ -222,6 +222,15 @@ export const PRE_PAINT_INIT_SCRIPT = `(function() {
       root.setAttribute("data-reduced-motion", "true");
     }
 
+    var rawDensity = ls.getItem(${JSON.stringify(STORAGE_KEYS.PREF_DENSITY)});
+    var effectiveDensity =
+      rawDensity === "compact" || rawDensity === "default" || rawDensity === "comfortable"
+        ? rawDensity
+        : rawDensity === "spacious"
+          ? "comfortable"
+          : "comfortable";
+    root.setAttribute("data-density", effectiveDensity);
+
     if (typeof cfg.fontSize === "string" && hasOwn.call(fontSizes, cfg.fontSize)) {
       root.style.setProperty("--font-size-base", fontSizes[cfg.fontSize]);
     }
