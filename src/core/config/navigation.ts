@@ -187,8 +187,7 @@ export const iconMap: Record<string, LucideIcon> = {
  * - Automatic fallback when backend is unavailable
  *
  * 📁 CLEAN ARCHITECTURE:
- * - useDynamicNavigation() hook handles all the logic
- * - Components just call the hook and render
+ * - Navigation hooks read the centralized navigation config and route guards
  * - Route protection automatically enabled in dynamic mode
  * - Translation support built-in
  *
