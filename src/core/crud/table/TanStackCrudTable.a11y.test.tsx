@@ -44,19 +44,21 @@ describe("TanStackCrudTable accessibility, sorting, pagination & mobile card par
     expect(thead).toHaveClass("sticky", "top-0");
 
     const nameHeader = screen.getByRole("columnheader", { name: "Name" });
+    const nameSortButton = within(nameHeader).getByRole("button", { name: "Name" });
     const amountHeader = screen.getByRole("columnheader", { name: "Amount" });
     expect(nameHeader).toHaveAttribute("aria-sort", "none");
+    expect(nameHeader).not.toHaveAttribute("tabindex");
     expect(amountHeader).not.toHaveAttribute("aria-sort");
 
-    fireEvent.click(nameHeader);
+    fireEvent.click(nameSortButton);
     expect(nameHeader).toHaveAttribute("aria-sort", "ascending");
 
-    fireEvent.click(nameHeader);
+    fireEvent.click(nameSortButton);
     expect(nameHeader).toHaveAttribute("aria-sort", "descending");
 
     const selectAll = screen.getByLabelText("Select all rows");
     expect(selectAll).toBeInTheDocument();
-    expect(screen.getAllByLabelText("Select row r-1").length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText("Select row Alpha").length).toBeGreaterThan(0);
 
     fireEvent.click(selectAll);
     expect(onSelectionChange).toHaveBeenCalledWith(["r-2", "r-1"]);
@@ -154,5 +156,24 @@ describe("TanStackCrudTable accessibility, sorting, pagination & mobile card par
         'button[aria-label="table.actions"], button[aria-label="Actions"]',
       ),
     ).toHaveLength(0);
+  });
+
+  it("never leaks encrypted row IDs into selection checkbox labels when display fields are absent", () => {
+    const encryptedRows = [
+      { id: "ENCv1::AABBCCDDEEFF00112233==", amount: 99 },
+      { id: "ENCv1::FFEEDDCCBBAA99887766==", amount: 150 },
+    ];
+    render(
+      <TanStackCrudTable
+        data={encryptedRows}
+        columns={[{ key: "amount", label: "Amount", sortable: false }]}
+        selectable
+        onSelectionChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getAllByLabelText("Select row #1").length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText("Select row #2").length).toBeGreaterThan(0);
+    expect(screen.queryByLabelText(/ENCv1::/)).not.toBeInTheDocument();
   });
 });

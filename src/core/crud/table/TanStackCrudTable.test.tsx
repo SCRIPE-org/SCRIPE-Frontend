@@ -58,12 +58,14 @@ describe("TanStackCrudTable", () => {
       <TanStackCrudTable data={mockData} columns={mockColumns} onSort={onSort} />,
     );
 
-    const nameHeaderTrigger = screen.getByRole("columnheader", { name: /name/i });
-    fireEvent.click(nameHeaderTrigger);
+    const nameHeader = screen.getByRole("columnheader", { name: /name/i });
+    const nameHeaderButton = within(nameHeader).getByRole("button", { name: /name/i });
+    expect(nameHeader).not.toHaveAttribute("tabindex");
+    fireEvent.click(nameHeaderButton);
     expect(onSort).toHaveBeenCalledWith("name");
-    fireEvent.keyDown(nameHeaderTrigger, { key: "Enter" });
+    fireEvent.click(nameHeaderButton);
     expect(onSort).toHaveBeenCalledTimes(2);
-    fireEvent.keyDown(nameHeaderTrigger, { key: " " });
+    fireEvent.click(nameHeaderButton);
     expect(onSort).toHaveBeenCalledTimes(3);
     unmount();
 
@@ -78,21 +80,26 @@ describe("TanStackCrudTable", () => {
         onSortChange={onSortChange}
       />,
     );
-    fireEvent.click(screen.getByRole("columnheader", { name: /name/i }));
+    fireEvent.click(
+      within(screen.getByRole("columnheader", { name: /name/i })).getByRole("button", {
+        name: /name/i,
+      }),
+    );
     expect(onSortChange).toHaveBeenCalledWith("name", "desc");
     unmountServer();
 
-    // Client-side sorting via <th> click: none -> ascending -> descending
+    // Client-side sorting via header button click: none -> ascending -> descending
     render(<TanStackCrudTable data={mockData} columns={mockColumns} />);
-    const nameHeader = screen.getByRole("columnheader", { name: /name/i });
+    const clientNameHeader = screen.getByRole("columnheader", { name: /name/i });
+    const clientNameButton = within(clientNameHeader).getByRole("button", { name: /name/i });
     const statusHeader = screen.getByRole("columnheader", { name: /status/i });
-    expect(nameHeader).toHaveAttribute("aria-sort", "none");
+    expect(clientNameHeader).toHaveAttribute("aria-sort", "none");
     expect(statusHeader).not.toHaveAttribute("aria-sort");
 
-    fireEvent.click(nameHeader);
-    expect(nameHeader).toHaveAttribute("aria-sort", "ascending");
-    fireEvent.click(nameHeader);
-    expect(nameHeader).toHaveAttribute("aria-sort", "descending");
+    fireEvent.click(clientNameButton);
+    expect(clientNameHeader).toHaveAttribute("aria-sort", "ascending");
+    fireEvent.click(clientNameButton);
+    expect(clientNameHeader).toHaveAttribute("aria-sort", "descending");
   });
 
   it("handles row selection checkboxes for both TanStack and GenericTable callbacks", () => {
@@ -118,7 +125,7 @@ describe("TanStackCrudTable", () => {
     expect(onSelectAll).toHaveBeenCalledWith(true);
     expect(onSelectionChange).toHaveBeenCalledWith(["1", "2", "3"]);
 
-    const rowCheckboxes = screen.getAllByLabelText("Select row 1");
+    const rowCheckboxes = screen.getAllByLabelText("Select row Alice");
     expect(rowCheckboxes.length).toBeGreaterThanOrEqual(1);
     fireEvent.click(rowCheckboxes[0]);
     expect(onSelectItem).toHaveBeenCalledWith("1", false);
@@ -585,7 +592,7 @@ describe("TanStackCrudTable", () => {
 
     const table = screen.getByRole("table");
     expect(within(table).getAllByRole("checkbox")).toHaveLength(4);
-    fireEvent.click(within(table).getByLabelText("Select row 1"));
+    fireEvent.click(within(table).getByLabelText("Select row Alice"));
     expect(onSelectItem).toHaveBeenCalledWith("1", true);
   });
 
@@ -683,7 +690,9 @@ describe("TanStackCrudTable", () => {
     for (const key of ["Enter", " "]) fireEvent.keyDown(handle, { key });
     expect(onSort).not.toHaveBeenCalled();
     const header = handle.closest("th")!;
-    fireEvent.keyDown(header, { key: "Enter" });
+    const sortButton = within(header).getByRole("button", { name: /name/i });
+    expect(header).not.toHaveAttribute("tabindex");
+    fireEvent.click(sortButton);
     expect(onSort).toHaveBeenCalledTimes(1);
   });
 

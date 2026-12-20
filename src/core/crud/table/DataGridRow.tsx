@@ -5,7 +5,7 @@ import { Button } from "@core/ui/button";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@core/common/utils";
 import type { useCrudI18n } from "../hooks/useCrudI18n";
-import type { ResolvedPinLayout } from "./dataGridUtils";
+import { resolveRowAccessibleName, type ResolvedPinLayout } from "./dataGridUtils";
 import type { buildColumnLayouts } from "./dataGridColumnLayout";
 import type { TanStackCrudTableProps } from "./types";
 import { getRowInteraction } from "./dataGridRowInteraction";
@@ -80,6 +80,7 @@ export function DataGridRow<T extends Record<string, unknown>>({
 }: RowProps<T>) {
   const rowItem = row.original;
   const rowId = String(rowItem.id ?? row.id);
+  const rowAccessibleName = resolveRowAccessibleName(rowItem, row.index, getItemDisplayName);
   const isCheckboxSelected = hasSelection && isRowChecked(rowId);
   const isRowSelected =
     isCheckboxSelected || (selectedRowId != null && rowId === String(selectedRowId));
@@ -130,8 +131,8 @@ export function DataGridRow<T extends Record<string, unknown>>({
                 checked={isCheckboxSelected}
                 onCheckedChange={(checked) => handleToggleOne(rowId, Boolean(checked))}
                 aria-label={t("table.selectRow", {
-                  id: getItemDisplayName?.(rowItem) || rowId,
-                  defaultValue: `Select row ${getItemDisplayName?.(rowItem) || rowId}`,
+                  id: rowAccessibleName,
+                  defaultValue: `Select row ${rowAccessibleName}`,
                 })}
               />
             </span>
