@@ -85,7 +85,7 @@ export function HubActivityPopover({
           size="icon"
           data-testid="hub-activity-trigger"
           aria-label={t("workspaceHub.signInActivity.title")}
-          className="h-8 w-8 shrink-0 rounded-nx-control border border-nx-line bg-nx-surface text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink sm:h-9 sm:w-9"
+          className="min-h-[44px] min-w-[44px] shrink-0 rounded-nx-control border border-nx-line bg-nx-surface text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink min-[1181px]:h-9 min-[1181px]:w-9 min-[1181px]:min-h-0 min-[1181px]:min-w-0 [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-w-[44px]"
         >
           <Clock className="h-4 w-4" aria-hidden="true" />
         </Button>
@@ -129,7 +129,7 @@ export function HubActivityPopover({
                   variant="outline"
                   size="sm"
                   onClick={onRetry}
-                  className="h-7 gap-1.5 text-xs"
+                  className="min-h-[44px] gap-1.5 text-xs min-[1181px]:h-7 min-[1181px]:min-h-0 [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px]"
                 >
                   <RefreshCw className="h-3 w-3" aria-hidden="true" />
                   {t("workspaceHub.signInActivity.retry")}

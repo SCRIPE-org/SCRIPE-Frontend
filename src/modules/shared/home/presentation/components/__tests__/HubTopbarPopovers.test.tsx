@@ -473,17 +473,17 @@ describe("HubTopbar — Return-to-Workspace pill + Esc, Context Pill & Search Tr
     );
     expect(returnBtn.className).toContain("min-w-[44px]");
     expect(returnBtn.className).toContain("min-h-[44px]");
-    expect(returnBtn.className).toContain("sm:w-auto");
+    expect(returnBtn.className).toContain("min-[1181px]:w-auto");
 
     const searchBtn = screen.getByTestId("hub-search-trigger");
     expect(searchBtn.className).toContain("min-w-[44px]");
     expect(searchBtn.className).toContain("min-h-[44px]");
-    expect(searchBtn.className).toContain("sm:w-auto");
+    expect(searchBtn.className).toContain("min-[1181px]:w-auto");
 
-    expect(screen.getByTestId("hub-notifications-trigger").className).toContain("h-8");
-    expect(screen.getByTestId("hub-notifications-trigger").className).toContain("sm:h-9");
-    expect(screen.getByTestId("hub-activity-trigger").className).toContain("h-8");
-    expect(screen.getByTestId("hub-activity-trigger").className).toContain("sm:h-9");
+    expect(screen.getByTestId("hub-notifications-trigger").className).toContain("min-h-[44px]");
+    expect(screen.getByTestId("hub-notifications-trigger").className).toContain("min-[1181px]:h-9");
+    expect(screen.getByTestId("hub-activity-trigger").className).toContain("min-h-[44px]");
+    expect(screen.getByTestId("hub-activity-trigger").className).toContain("min-[1181px]:h-9");
 
     // Inline desktop utility slots carry hidden md:flex
     const desktopCopilotSlot = screen.getByTestId("hub-desktop-copilot-slot");

@@ -225,7 +225,7 @@ export function HubTopbar({
             aria-label={t("workspaceHub.launchpad.returnToWorkspace", {
               name: previousWorkspaceName,
             })}
-            className="min-h-[44px] min-w-[44px] shrink-0 gap-1.5 rounded-full border-nx-line-hi bg-nx-surface px-0 text-xs font-medium text-nx-ink-2 hover:border-nx-accent hover:bg-nx-raised hover:text-nx-ink sm:h-9 sm:min-h-0 sm:w-auto sm:min-w-0 sm:max-w-[280px] sm:shrink sm:px-2.5"
+            className="min-h-[44px] min-w-[44px] shrink-0 gap-1.5 rounded-full border-nx-line-hi bg-nx-surface px-0 text-xs font-medium text-nx-ink-2 hover:border-nx-accent hover:bg-nx-raised hover:text-nx-ink min-[1181px]:h-9 min-[1181px]:min-h-0 min-[1181px]:w-auto min-[1181px]:min-w-0 min-[1181px]:max-w-[280px] min-[1181px]:shrink min-[1181px]:px-2.5 [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-w-[44px]"
           >
             <ArrowLeft className="h-3.5 w-3.5 shrink-0 rtl:rotate-180" aria-hidden="true" />
             <span className="hidden truncate sm:inline">
@@ -247,7 +247,7 @@ export function HubTopbar({
           data-testid="hub-search-trigger"
           onClick={onOpenSearch}
           aria-label={t("workspaceHub.launchpad.searchTriggerAria")}
-          className="min-h-[44px] min-w-[44px] shrink-0 gap-2 rounded-nx-control border-nx-line-hi bg-nx-surface px-0 text-xs font-medium text-nx-ink-2 hover:border-nx-accent hover:bg-nx-raised hover:text-nx-ink sm:h-9 sm:min-h-0 sm:w-auto sm:min-w-0 sm:px-2.5"
+          className="min-h-[44px] min-w-[44px] shrink-0 gap-2 rounded-nx-control border-nx-line-hi bg-nx-surface px-0 text-xs font-medium text-nx-ink-2 hover:border-nx-accent hover:bg-nx-raised hover:text-nx-ink min-[1181px]:h-9 min-[1181px]:min-h-0 min-[1181px]:w-auto min-[1181px]:min-w-0 min-[1181px]:px-2.5 [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-w-[44px]"
         >
           <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="hidden lg:inline">{t("workspaceHub.launchpad.searchShort")}</span>
@@ -269,15 +269,17 @@ export function HubTopbar({
           isMarking={isMarkingNotification}
         />
 
-        <HubActivityPopover
-          open={activityOpen}
-          onOpenChange={setActivityOpen}
-          isImpersonating={isImpersonating}
-          activity={activity}
-          isLoading={isLoadingActivity}
-          isError={isActivityError}
-          onRetry={onRetryActivity}
-        />
+        <div className="hidden min-[390px]:inline-flex">
+          <HubActivityPopover
+            open={activityOpen}
+            onOpenChange={setActivityOpen}
+            isImpersonating={isImpersonating}
+            activity={activity}
+            isLoading={isLoadingActivity}
+            isError={isActivityError}
+            onRetry={onRetryActivity}
+          />
+        </div>
 
         {copilotTrigger && (
           <div data-testid="hub-desktop-copilot-slot" className="hidden md:flex items-center">
@@ -285,13 +287,15 @@ export function HubTopbar({
           </div>
         )}
 
-        <TopbarContextPill
-          isModuleMode={false}
-          tenantName={contextDisplayName}
-          canSwitchContext={canSwitchContext}
-          switchAriaLabel={t("contextGates.switcher.openSwitcher")}
-          onOpenSwitcher={onOpenContextSwitcher}
-        />
+        <div className="hidden min-[430px]:inline-flex">
+          <TopbarContextPill
+            isModuleMode={false}
+            tenantName={contextDisplayName}
+            canSwitchContext={canSwitchContext}
+            switchAriaLabel={t("contextGates.switcher.openSwitcher")}
+            onOpenSwitcher={onOpenContextSwitcher}
+          />
+        </div>
 
         <div data-testid="hub-desktop-utilities" className="hidden md:flex items-center gap-1.5">
           <NxThemeSwitcher buttonClassName="h-9 w-9 rounded-nx-control border border-transparent text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink" />
@@ -324,11 +328,26 @@ export function HubTopbar({
             }}
             className="w-auto max-w-[calc(100vw-24px)] border-nx-line bg-nx-surface p-2 text-nx-ink"
           >
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {canSwitchContext && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  data-testid="hub-mobile-context-switch-btn"
+                  onClick={() => {
+                    setMobileActionsOpen(false);
+                    onOpenContextSwitcher();
+                  }}
+                  className="min-h-[44px] min-w-[44px] gap-1.5 rounded-nx-control border-nx-line bg-nx-raised px-2.5 text-xs text-nx-ink min-[430px]:hidden"
+                >
+                  <span className="max-w-[140px] truncate">{contextDisplayName}</span>
+                </Button>
+              )}
               {copilotTrigger}
-              <NxThemeSwitcher buttonClassName="h-9 w-9 rounded-nx-control border border-nx-line bg-nx-raised text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-hover hover:text-nx-ink" />
+              <NxThemeSwitcher buttonClassName="min-h-[44px] min-w-[44px] rounded-nx-control border border-nx-line bg-nx-raised text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-hover hover:text-nx-ink" />
               <LanguageSwitcher
-                buttonClassName="h-9 min-w-[36px] rounded-nx-control border border-nx-line bg-nx-raised px-2 text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-hover hover:text-nx-ink"
+                buttonClassName="min-h-[44px] min-w-[44px] rounded-nx-control border border-nx-line bg-nx-raised px-2.5 text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-hover hover:text-nx-ink"
                 contentClassName="z-popover"
               />
             </div>
@@ -339,7 +358,7 @@ export function HubTopbar({
           variant="compact"
           showName={false}
           align="end"
-          className="h-8 w-8 shrink-0 rounded-full p-0 sm:h-9 sm:w-9"
+          className="min-h-[44px] min-w-[44px] shrink-0 rounded-full p-0 min-[1181px]:h-9 min-[1181px]:w-9 min-[1181px]:min-h-0 min-[1181px]:min-w-0 [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-w-[44px]"
         />
       </div>
     </header>
