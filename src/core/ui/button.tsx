@@ -192,7 +192,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const hasExplicitHeight =
-      typeof className === "string" && /(?:^|\s)!?h-(?:\d+|px|\[)/.test(className);
+      typeof className === "string" && /(?:^|\s)!?h-(?:\d+|px|auto|fit|\[)/.test(className);
 
     // For asChild mode, never inject sibling nodes (like LoadingSpinner) into
     // Radix Slot — Slot enforces React.Children.only. When children isn't a

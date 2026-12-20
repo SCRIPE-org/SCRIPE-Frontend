@@ -85,5 +85,11 @@ describe("Button", () => {
     expect(compactBtn.className).toContain("h-7");
     expect(compactBtn.className).toContain("min-h-0");
     expect(compactBtn.className).not.toContain("min-h-9");
+
+    rerender(<Button className="h-auto px-1.5 py-0.5">Width Pill</Button>);
+    const autoBtn = screen.getByRole("button", { name: "Width Pill" });
+    expect(autoBtn.className).toContain("h-auto");
+    expect(autoBtn.className).toContain("min-h-0");
+    expect(autoBtn.className).not.toContain("min-h-10");
   });
 });
