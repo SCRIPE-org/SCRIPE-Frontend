@@ -213,6 +213,25 @@ vi.mock("@core/components/tenant-context", () => ({
   FeatureUnavailableGate: ({ featureKey }: { featureKey?: string | null }) => (
     <div data-testid="feature-unavailable-gate" data-feature={featureKey ?? ""} />
   ),
+  CapabilityUnavailableGate: ({
+    status,
+    routePattern,
+    standalone,
+    primaryAction,
+  }: {
+    status: string;
+    routePattern?: string | null;
+    standalone?: boolean;
+    primaryAction?: "hub" | "login";
+  }) => (
+    <div
+      data-testid="capability-unavailable-gate"
+      data-availability={status}
+      data-route={routePattern ?? ""}
+      data-standalone={standalone ? "true" : "false"}
+      data-primary-action={primaryAction ?? "hub"}
+    />
+  ),
   NavigationErrorRecovery: ({ error, onRetry }: { error?: string | null; onRetry: () => void }) => (
     <div data-testid="nav-error-recovery" data-error={error ?? ""}>
       <button onClick={onRetry}>Retry Navigation</button>
@@ -371,7 +390,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     );
   });
 
-  it("gates /dashboard-preview and /studio-preview behind authentication and blocks /sileo-playground in production", () => {
+  it("gates active /dashboard-preview behind authentication and blocks prod /sileo-playground inline without leaking routePattern", async () => {
     mockUseAppStore.getState().isAuthenticated = false;
     mockHasToken.mockReturnValue(false);
     currentPathname = "/dashboard-preview";
@@ -393,13 +412,31 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     vi.stubEnv("NODE_ENV", "production");
     currentPathname = "/sileo-playground";
 
-    render(
+    const { unmount: unmountAuthDev } = render(
       <RouteGuard>
         <div data-testid="sileo-content">Playground</div>
       </RouteGuard>,
     );
     expect(screen.queryByTestId("sileo-content")).not.toBeInTheDocument();
-    expect(mockRouterReplace).toHaveBeenCalledWith("/not-found");
+    const authGate = await screen.findByTestId("capability-unavailable-gate");
+    expect(authGate).toHaveAttribute("data-availability", "retired");
+    expect(authGate).toHaveAttribute("data-route", "");
+    expect(mockRouterReplace).not.toHaveBeenCalled();
+    expect(mockRouterPush).not.toHaveBeenCalled();
+    unmountAuthDev();
+
+    vi.clearAllMocks();
+    mockUseAppStore.getState().isAuthenticated = false;
+    mockHasToken.mockReturnValue(false);
+    render(
+      <RouteGuard>
+        <div data-testid="sileo-content">Playground</div>
+      </RouteGuard>,
+    );
+    const unauthGate = screen.getByTestId("capability-unavailable-gate");
+    expect(unauthGate).toHaveAttribute("data-standalone", "true");
+    expect(unauthGate).toHaveAttribute("data-route", "");
+    expect(unauthGate).toHaveAttribute("data-primary-action", "login");
   });
 
   it("eliminates old SYSTEM_PAGES /crm and /settings prefix bypasses and enforces fail-closed PBAC", () => {
@@ -466,7 +503,8 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
       </RouteGuard>,
     );
     expect(screen.queryByTestId("overview-content")).not.toBeInTheDocument();
-    expect(mockRouterReplace).toHaveBeenCalledWith("/hub");
+    expect(mockRouterReplace).not.toHaveBeenCalled();
+    expect(mockRouterPush).toHaveBeenCalledWith("/not-authorized");
   });
 
   it("enforces requiresTenantContext on shell_authenticated routes /my-plan and /my-subscription", async () => {
@@ -489,6 +527,27 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
       );
       unmount();
     }
+  });
+
+  it("renders TenantContextRequiredGate for /work-items when in Platform context (832-NEG-05)", async () => {
+    mockAdminContext.activeTenantId = null;
+    mockAdminContext.isPlatform = true;
+    mockAdminContext.isTenant = false;
+    mockUseNavigationStore.getState().routesContextKey = "platform:admin";
+    mockRouteDescriptors.clear();
+    currentPathname = "/work-items";
+
+    render(
+      <RouteGuard>
+        <div data-testid="work-items-content">Work Items</div>
+      </RouteGuard>,
+    );
+
+    expect(screen.queryByTestId("work-items-content")).not.toBeInTheDocument();
+    expect(await screen.findByTestId("tenant-context-gate")).toHaveAttribute(
+      "data-route",
+      "/work-items",
+    );
   });
 
   it("routes authenticated users visiting /login through auth_to_workspace using Tier 0 and ?redirect= via '/'", () => {
@@ -679,7 +738,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     );
   });
 
-  it("redirects cleanly to /hub instead of bouncing to an unrelated workspace when the denied route has no same-workspace fallback", () => {
+  it("routes unauthorized direct /crm deep links to /not-authorized without silent redirect (832-R1)", () => {
     const navState = mockUseNavigationStore.getState();
     navState.hasRouteAccess.mockImplementation((p: string) => p === "/overview");
     navState.workspaceRouteMap = { admin: ["/overview"] };
@@ -693,11 +752,11 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     );
 
     expect(screen.queryByTestId("crm-content")).not.toBeInTheDocument();
-    expect(mockRouterReplace).toHaveBeenCalledWith("/hub");
-    expect(mockRouterReplace).not.toHaveBeenCalledWith("/overview");
+    expect(mockRouterPush).toHaveBeenCalledWith("/not-authorized");
+    expect(mockRouterReplace).not.toHaveBeenCalled();
   });
 
-  it("stays strictly inside the owning workspace via routeDescriptors.workspaceKey when /crm is unauthorized", () => {
+  it("routes PBAC-denied direct /crm deep links to /not-authorized even when sibling workspace routes exist (832-R1)", () => {
     const navState = mockUseNavigationStore.getState();
     currentPathname = "/crm";
     mockCanAccessPage.mockImplementation((p?: string) => p !== "/crm");
@@ -722,11 +781,11 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     );
 
     expect(screen.queryByTestId("crm-content")).not.toBeInTheDocument();
-    expect(mockRouterReplace).toHaveBeenCalledWith("/crm/leads");
-    expect(mockRouterReplace).not.toHaveBeenCalledWith("/overview");
+    expect(mockRouterPush).toHaveBeenCalledWith("/not-authorized");
+    expect(mockRouterReplace).not.toHaveBeenCalled();
   });
 
-  it("redirects un-itemed /hrms cleanly to authorized hrms sibling/effectiveHomeRoute when user lacks staff-members.view", () => {
+  it("routes nav-denied direct /hrms deep links to /not-authorized without silent sibling redirect (832-R1)", () => {
     const navState = mockUseNavigationStore.getState();
     currentPathname = "/hrms";
     mockCanAccessPage.mockImplementation(
@@ -747,11 +806,11 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     );
 
     expect(screen.queryByTestId("hrms-content")).not.toBeInTheDocument();
-    expect(mockRouterReplace).toHaveBeenCalledWith("/hrms/employment-records");
-    expect(mockRouterReplace).not.toHaveBeenCalledWith("/overview");
+    expect(mockRouterPush).toHaveBeenCalledWith("/not-authorized");
+    expect(mockRouterReplace).not.toHaveBeenCalled();
   });
 
-  it("keeps /hrms fail-closed for zero-HRMS callers without bouncing into an unrelated workspace", () => {
+  it("keeps /hrms fail-closed at /not-authorized for zero-HRMS callers without bouncing to /hub or /venue (832-R1)", () => {
     const navState = mockUseNavigationStore.getState();
     currentPathname = "/hrms";
     mockCanAccessPage.mockImplementation((p?: string) => p === "/hub" || p === "/venue");
@@ -767,8 +826,8 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     );
 
     expect(screen.queryByTestId("hrms-content")).not.toBeInTheDocument();
-    expect(mockRouterReplace).toHaveBeenCalledWith("/hub");
-    expect(mockRouterReplace).not.toHaveBeenCalledWith("/venue");
+    expect(mockRouterPush).toHaveBeenCalledWith("/not-authorized");
+    expect(mockRouterReplace).not.toHaveBeenCalled();
   });
 
   it("performs complete forceLogout cleanup (including app-storage) and redirects cleanly when Case 4 returns null principal", async () => {

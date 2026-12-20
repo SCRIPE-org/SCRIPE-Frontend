@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, it, expect, vi } from "vitest";
-import { APP_ROUTE_MANIFEST, matchAppRoute } from "../app-route-manifest";
+import { APP_ROUTE_MANIFEST, getRouteAvailability, matchAppRoute } from "../app-route-manifest";
 import { PAGE_PERMISSIONS, hasPermission } from "@core/common/types/permissions";
 
 import { createMemoryHistory } from "@tanstack/react-router";
@@ -202,23 +202,63 @@ describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with TanStack route desti
     expect(matchAppRoute("/completely-unknown-route-404")).toBeNull();
   });
 
-  it("requires explicit tenant context on every CRM and Venue menu-bound route (ORG-NART-14)", () => {
+  it("requires explicit tenant context on every CRM, Venue, and WorkManagement menu-bound route (ORG-NART-14)", () => {
     const tenantOnlyEntries = APP_ROUTE_MANIFEST.filter(
       (entry) =>
         entry.binding === "menu_bound" &&
         (entry.pattern === "/crm" ||
           entry.pattern.startsWith("/crm/") ||
           entry.pattern === "/venue" ||
-          entry.pattern.startsWith("/venue/")),
+          entry.pattern.startsWith("/venue/") ||
+          entry.pattern === "/work-items" ||
+          entry.pattern.startsWith("/work-items/")),
     );
 
-    expect(tenantOnlyEntries.length).toBeGreaterThanOrEqual(25);
+    expect(tenantOnlyEntries.length).toBeGreaterThanOrEqual(26);
+    expect(matchAppRoute("/work-items")?.requiresTenantContext).toBe(true);
     for (const entry of tenantOnlyEntries) {
       expect(
         entry.requiresTenantContext,
         `Expected requiresTenantContext=true on ${entry.pattern}`,
       ).toBe(true);
     }
+  });
+
+  it("enforces SCRIPE-832 capability availability lifecycle on retired, deferred, and preserved customization routes", () => {
+    for (const retiredRoute of [
+      "/customization/themes",
+      "/customization/gallery",
+      "/customization/menus",
+    ]) {
+      expect(getRouteAvailability(matchAppRoute(retiredRoute)), retiredRoute).toBe("retired");
+    }
+
+    for (const activePreviewRoute of ["/dashboard-preview", "/studio-preview", "/customizer"]) {
+      expect(getRouteAvailability(matchAppRoute(activePreviewRoute)), activePreviewRoute).toBe(
+        "published",
+      );
+    }
+
+    for (const deferredRoute of [
+      "/media",
+      "/customization/menus/customize",
+      "/marketplace",
+      "/marketplace/categories",
+      "/marketplace/developers",
+      "/marketplace/financials",
+      "/marketplace/my-earnings",
+      "/marketplace/my-profile",
+      "/marketplace/my-submissions",
+      "/marketplace/reviews",
+      "/marketplace/submissions",
+      "/marketplace/item-1",
+    ]) {
+      expect(getRouteAvailability(matchAppRoute(deferredRoute)), deferredRoute).toBe("deferred");
+    }
+
+    expect(getRouteAvailability(matchAppRoute("/customization/branding"))).toBe("published");
+    expect(getRouteAvailability(matchAppRoute("/sileo-playground"))).toBe("dev");
+    expect(getRouteAvailability(matchAppRoute("/skeleton-poc"))).toBe("dev");
   });
 
   it("maintains route and PBAC parity against backend IModuleMenuProvider definitions", () => {
@@ -276,9 +316,10 @@ describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with TanStack route desti
       ).toBe(true);
     }
 
-    // /hrms accepts any HRMS or WorkManagement view permission (never locked strictly to STAFF_MEMBER_VIEW)
+    // /hrms accepts any HRMS leaf view permission, NOT sovereign WorkManagement work-items.view (832-NEG-04)
     expect(hasPermission(["employment-records.view"], PAGE_PERMISSIONS["/hrms"][0])).toBe(true);
-    expect(hasPermission(["work-items.view"], PAGE_PERMISSIONS["/hrms"][0])).toBe(true);
+    expect(hasPermission(["work-items.view"], PAGE_PERMISSIONS["/hrms"][0])).toBe(false);
+    expect(hasPermission(["work-items.view"], PAGE_PERMISSIONS["/work-items"][0])).toBe(true);
     expect(hasPermission(["venue-dashboard.view"], PAGE_PERMISSIONS["/hrms"][0])).toBe(false);
   });
 

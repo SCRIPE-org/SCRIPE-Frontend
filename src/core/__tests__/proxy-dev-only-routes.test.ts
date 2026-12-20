@@ -43,4 +43,55 @@ describe("proxy devOnly route containment", () => {
     const authed = proxy(makeRequest("/sileo-playground", `${STORAGE_KEYS.scr_auth_state}=1`));
     expect(authed.status).toBe(200);
   });
+
+  it("returns 404 for /skeleton-poc in production (832-NEG-01)", () => {
+    vi.stubEnv("NODE_ENV", "production");
+
+    const response = proxy(makeRequest("/skeleton-poc"));
+    expect(response.status).toBe(404);
+    expect(response.headers.get("location")).toBeNull();
+  });
+
+  it("returns 404 with zero redirect for retired customization routes even when authenticated (832-NEG-02)", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const retiredRoutes = [
+      "/customization/themes",
+      "/customization/gallery",
+      "/customization/menus",
+    ];
+
+    for (const route of retiredRoutes) {
+      const response = proxy(makeRequest(route, `${STORAGE_KEYS.scr_auth_state}=1`));
+      expect(response.status, `Expected 404 for retired route ${route}`).toBe(404);
+      expect(response.disabled, `Expected disabled=true for retired route ${route}`).toBe(true);
+      expect(response.headers.get("location")).toBeNull();
+    }
+  });
+
+  it("keeps active /customizer embedded preview routes published and leaves unknown 404 paths renderable by SPA", () => {
+    vi.stubEnv("NODE_ENV", "production");
+
+    for (const previewRoute of ["/dashboard-preview", "/studio-preview"]) {
+      expect(proxy(makeRequest(previewRoute)).status).toBe(307);
+      expect(proxy(makeRequest(previewRoute, `${STORAGE_KEYS.scr_auth_state}=1`)).status).toBe(200);
+    }
+
+    const unknown = proxy(makeRequest("/definitely-does-not-exist"));
+    expect(unknown.status).toBe(404);
+    expect(unknown.disabled).toBe(false);
+    expect(unknown.headers.get("location")).toBeNull();
+  });
+
+  it("redirects unauthenticated deferred routes to /login and admits authenticated shell to render CapabilityUnavailableGate (832-NEG-03)", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const deferredRoutes = ["/media", "/customization/menus/customize", "/marketplace"];
+
+    for (const route of deferredRoutes) {
+      const unauth = proxy(makeRequest(route));
+      expect(unauth.status, `Expected 307 for unauth deferred route ${route}`).toBe(307);
+
+      const authed = proxy(makeRequest(route, `${STORAGE_KEYS.scr_auth_state}=1`));
+      expect(authed.status, `Expected 200 for auth deferred route ${route}`).toBe(200);
+    }
+  });
 });

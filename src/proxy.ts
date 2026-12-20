@@ -1,6 +1,6 @@
 import { parseCookie } from "cookie";
 import { STORAGE_KEYS } from "./core/config/storage-keys.ts";
-import { matchAppRoute } from "./core/config/app-route-manifest.ts";
+import { isRouteUnavailableInEnv, matchAppRoute } from "./core/config/app-route-manifest.ts";
 import { applyPageSecurityHeaders, generateCspNonce } from "./core/config/security-headers.ts";
 import { isSafeRedirectTarget } from "./core/common/redirect-safety.ts";
 
@@ -14,10 +14,12 @@ export function proxy(request: Request, isDev = process.env.NODE_ENV !== "produc
   const { pathname, search, protocol } = new URL(request.url);
   const nonce = generateCspNonce();
   const entry = matchAppRoute(pathname);
+  const envName = isDev ? "development" : "production";
+  const isMatchedUnavailable = Boolean(entry) && isRouteUnavailableInEnv(entry, envName);
   const response = new Response(null, pageDecision());
 
   function pageDecision(): ResponseInit {
-    if (!entry || (entry.devOnly && !isDev)) return { status: 404 };
+    if (!entry || isMatchedUnavailable) return { status: 404 };
     if (entry.binding === "public") return {};
     const cookies = parseCookie(request.headers.get("cookie") ?? "");
     if (Object.hasOwn(cookies, STORAGE_KEYS.scr_auth_state)) return {};
@@ -29,5 +31,6 @@ export function proxy(request: Request, isDev = process.env.NODE_ENV !== "produc
   }
 
   applyPageSecurityHeaders(response, { nonce, pathname, isDev, isHttps: protocol === "https:" });
-  return Object.assign(response, { nonce, disabled: Boolean(entry?.devOnly && !isDev) });
+  // Leave unknown paths (`entry === null`) with `disabled: false` so server/plugin.ts renders the localized SPA 404.
+  return Object.assign(response, { nonce, disabled: isMatchedUnavailable });
 }

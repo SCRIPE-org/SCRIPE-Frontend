@@ -5,7 +5,7 @@
  * defines each route's authorization binding model so RouteGuard, PermissionProvider,
  * routeSlice, and proxy enforce consistent, fail-closed route security:
  *
- *  - "public":              Accessible without authentication (still blocked in prod if `devOnly`).
+ *  - "public":              Accessible without authentication (still blocked in prod if `dev` / `devOnly` or `retired`).
  *  - "shell_authenticated": True application shell / account / auth-lifecycle routes not bound
  *                           to a specific module MenuItem. Exact entries only — NO module prefixes.
  *  - "menu_bound":          Module routes governed by backend `/menus/navigation/routes`
@@ -13,6 +13,18 @@
  */
 
 export type ManifestRouteBinding = "public" | "shell_authenticated" | "menu_bound";
+
+/**
+ * Capability lifecycle status separating product release availability from
+ * commercial entitlements, PBAC permissions, and operational scope context.
+ */
+export type RouteAvailability =
+  | "published"
+  | "preview"
+  | "dev"
+  | "deferred"
+  | "deprecated"
+  | "retired";
 
 export interface AppRouteManifestEntry {
   /** Backend-compatible URL pattern (e.g., "/roles", "/roles/[id]") */
@@ -28,6 +40,8 @@ export interface AppRouteManifestEntry {
   requiresTenantContext?: boolean;
   /** True when the route must never be publicly/anonymously exposed in production. */
   devOnly?: boolean;
+  /** Capability availability lifecycle; defaults to `"dev"` when `devOnly`, else `"published"`. */
+  availability?: RouteAvailability;
 }
 
 /**
@@ -117,7 +131,7 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
   { pattern: "/sso/saml/callback", binding: "public" },
   { pattern: "/bookings/guest", binding: "public" },
   { pattern: "/authorize", binding: "public" },
-  { pattern: "/skeleton-poc", binding: "public", devOnly: true },
+  { pattern: "/skeleton-poc", binding: "public", devOnly: true, availability: "dev" },
 
   // ── Shell Authenticated Routes (NO module prefixes!) ─────────────────────
   { pattern: "/", binding: "shell_authenticated" },
@@ -128,7 +142,12 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
   { pattern: "/my-plan", binding: "shell_authenticated", requiresTenantContext: true },
   { pattern: "/my-subscription", binding: "shell_authenticated", requiresTenantContext: true },
   { pattern: "/settings", binding: "shell_authenticated" },
-  { pattern: "/sileo-playground", binding: "shell_authenticated", devOnly: true },
+  {
+    pattern: "/sileo-playground",
+    binding: "shell_authenticated",
+    devOnly: true,
+    availability: "dev",
+  },
   { pattern: "/account", binding: "shell_authenticated" },
   { pattern: "/account/activity", binding: "shell_authenticated" },
   { pattern: "/account/dossier", binding: "shell_authenticated" },
@@ -155,7 +174,7 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
     menuRouteKey: "/domains",
     requiresTenantContext: true,
   },
-  { pattern: "/media", binding: "menu_bound", menuRouteKey: "/media" },
+  { pattern: "/media", binding: "menu_bound", menuRouteKey: "/media", availability: "deferred" },
   { pattern: "/overview", binding: "menu_bound", menuRouteKey: "/overview" },
   { pattern: "/platform-health", binding: "menu_bound", menuRouteKey: "/platform-health" },
   { pattern: "/recycle-bin", binding: "menu_bound", menuRouteKey: "/recycle-bin" },
@@ -409,17 +428,25 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
     pattern: "/customization/gallery",
     binding: "menu_bound",
     menuRouteKey: "/customization/gallery",
+    availability: "retired",
   },
-  { pattern: "/customization/menus", binding: "menu_bound", menuRouteKey: "/customization/menus" },
+  {
+    pattern: "/customization/menus",
+    binding: "menu_bound",
+    menuRouteKey: "/customization/menus",
+    availability: "retired",
+  },
   {
     pattern: "/customization/menus/customize",
     binding: "menu_bound",
     menuRouteKey: "/customization/menus",
+    availability: "deferred",
   },
   {
     pattern: "/customization/themes",
     binding: "menu_bound",
     menuRouteKey: "/customization/themes",
+    availability: "retired",
   },
   {
     pattern: "/customizer",
@@ -427,6 +454,7 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
     menuRouteKey: "/customizer",
     requiresTenantContext: true,
   },
+  // Embedded live preview frames consumed by active /customizer (`SCRIPE-825` retires all three together).
   { pattern: "/dashboard-preview", binding: "menu_bound", menuRouteKey: "/customizer" },
   { pattern: "/studio-preview", binding: "menu_bound", menuRouteKey: "/customizer" },
 
@@ -759,7 +787,12 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
     menuRouteKey: "/organization/teams",
     requiresTenantContext: true,
   },
-  { pattern: "/work-items", binding: "menu_bound", menuRouteKey: "/work-items" },
+  {
+    pattern: "/work-items",
+    binding: "menu_bound",
+    menuRouteKey: "/work-items",
+    requiresTenantContext: true,
+  },
 
   // Integrations
   {
@@ -785,48 +818,70 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
     menuRouteKey: "/integrations/webhooks",
   },
 
-  // Marketplace
-  { pattern: "/marketplace", binding: "menu_bound", menuRouteKey: "/marketplace" },
+  // Marketplace (deferred UI pending commercial launch readiness)
+  {
+    pattern: "/marketplace",
+    binding: "menu_bound",
+    menuRouteKey: "/marketplace",
+    availability: "deferred",
+  },
   {
     pattern: "/marketplace/categories",
     binding: "menu_bound",
     menuRouteKey: "/marketplace/categories",
+    availability: "deferred",
   },
   {
     pattern: "/marketplace/developers",
     binding: "menu_bound",
     menuRouteKey: "/marketplace/developers",
+    availability: "deferred",
   },
   {
     pattern: "/marketplace/financials",
     binding: "menu_bound",
     menuRouteKey: "/marketplace/financials",
+    availability: "deferred",
   },
   {
     pattern: "/marketplace/my-earnings",
     binding: "menu_bound",
     menuRouteKey: "/marketplace/my-earnings",
     requiresTenantContext: true,
+    availability: "deferred",
   },
   {
     pattern: "/marketplace/my-profile",
     binding: "menu_bound",
     menuRouteKey: "/marketplace/my-profile",
     requiresTenantContext: true,
+    availability: "deferred",
   },
   {
     pattern: "/marketplace/my-submissions",
     binding: "menu_bound",
     menuRouteKey: "/marketplace/my-submissions",
     requiresTenantContext: true,
+    availability: "deferred",
   },
-  { pattern: "/marketplace/reviews", binding: "menu_bound", menuRouteKey: "/marketplace/reviews" },
+  {
+    pattern: "/marketplace/reviews",
+    binding: "menu_bound",
+    menuRouteKey: "/marketplace/reviews",
+    availability: "deferred",
+  },
   {
     pattern: "/marketplace/submissions",
     binding: "menu_bound",
     menuRouteKey: "/marketplace/submissions",
+    availability: "deferred",
   },
-  { pattern: "/marketplace/[id]", binding: "menu_bound", menuRouteKey: "/marketplace" },
+  {
+    pattern: "/marketplace/[id]",
+    binding: "menu_bound",
+    menuRouteKey: "/marketplace",
+    availability: "deferred",
+  },
 
   // Party Kernel
   { pattern: "/party-kernel", binding: "menu_bound", menuRouteKey: "/party-kernel" },
@@ -1145,8 +1200,34 @@ export function matchAppRoute(pathname: string): AppRouteManifestEntry | null {
 }
 
 /**
+ * Resolves the effective capability availability lifecycle for a manifest entry.
+ * Entries without explicit `availability` default to `"dev"` when `devOnly` is true, else `"published"`.
+ */
+export function getRouteAvailability(
+  entry: AppRouteManifestEntry | null | undefined,
+): RouteAvailability {
+  if (!entry) return "retired";
+  return entry.availability ?? (entry.devOnly ? "dev" : "published");
+}
+
+/**
+ * True when a manifest route must fail closed as HTTP 404 / unavailable in the
+ * given environment (`retired` everywhere, or `dev` / `devOnly` in production).
+ */
+export function isRouteUnavailableInEnv(
+  entry: AppRouteManifestEntry | null | undefined,
+  nodeEnv: string | undefined = process.env.NODE_ENV,
+): boolean {
+  if (!entry) return true;
+  const availability = getRouteAvailability(entry);
+  if (availability === "retired") return true;
+  if ((availability === "dev" || entry.devOnly) && nodeEnv === "production") return true;
+  return false;
+}
+
+/**
  * True when the route is explicitly declared public in APP_ROUTE_MANIFEST
- * and not disabled in production (`devOnly`).
+ * and not disabled in the target environment (`dev` / `devOnly` in prod, or `retired`).
  */
 export function isManifestPublicRoute(
   pathname: string,
@@ -1154,13 +1235,13 @@ export function isManifestPublicRoute(
 ): boolean {
   const entry = matchAppRoute(pathname);
   if (!entry || entry.binding !== "public") return false;
-  if (entry.devOnly && nodeEnv === "production") return false;
+  if (isRouteUnavailableInEnv(entry, nodeEnv)) return false;
   return true;
 }
 
 /**
  * True when the route is declared as a shell-authenticated route (never module prefixes)
- * and not disabled in production (`devOnly`).
+ * and not disabled in the target environment (`dev` / `devOnly` in prod, or `retired`).
  */
 export function isManifestShellRoute(
   pathname: string,
@@ -1168,7 +1249,7 @@ export function isManifestShellRoute(
 ): boolean {
   const entry = matchAppRoute(pathname);
   if (!entry || entry.binding !== "shell_authenticated") return false;
-  if (entry.devOnly && nodeEnv === "production") return false;
+  if (isRouteUnavailableInEnv(entry, nodeEnv)) return false;
   return true;
 }
 

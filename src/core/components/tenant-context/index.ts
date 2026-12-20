@@ -4,6 +4,11 @@ export {
 } from "./TenantContextRequiredGate";
 export { FeatureUnavailableGate, type FeatureUnavailableGateProps } from "./FeatureUnavailableGate";
 export {
+  CapabilityUnavailableGate,
+  type CapabilityUnavailableGateProps,
+  type CapabilityUnavailableStatus,
+} from "./CapabilityUnavailableGate";
+export {
   PlatformContextRequiredGate,
   type PlatformContextRequiredGateProps,
 } from "./PlatformContextRequiredGate";
