@@ -13,7 +13,7 @@
  * // Multiple permission checks
  * const { has, hasAny, hasAll } = usePermissions();
  * if (has("reports.print")) { showPrintButton(); }
- * if (hasAny(["users.view", "admins.view"])) { showUserSection(); }
+ * if (hasAny(["customer-accounts.view", "admins.view"])) { showUserSection(); }
  */
 
 import { useAppStore } from "@core/store/useAppStore";

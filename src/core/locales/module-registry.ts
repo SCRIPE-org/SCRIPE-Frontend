@@ -40,7 +40,10 @@ import { en as permissionsEn, ar as permissionsAr } from "@modules/identity/perm
 import { en as rolesEn, ar as rolesAr } from "@modules/identity/roles/locales";
 import { en as tenantsEn, ar as tenantsAr } from "@modules/identity/tenants/locales";
 import { en as userGroupsEn, ar as userGroupsAr } from "@modules/identity/user-groups/locales";
-import { en as usersEn, ar as usersAr } from "@modules/identity/users/locales";
+import {
+  en as customerAccountsEn,
+  ar as customerAccountsAr,
+} from "@modules/identity/customer-accounts/locales";
 
 // ─── Customization ─────────────────────────────────────
 import {
@@ -417,7 +420,7 @@ export const allModulesEn: Record<string, unknown> = deepMerge(
   rolesEn,
   tenantsEn,
   userGroupsEn,
-  usersEn,
+  customerAccountsEn,
   // Customization
   custSettingsEn,
   custStudioEn,
@@ -578,7 +581,7 @@ export const allModulesAr: Record<string, unknown> = deepMerge(
   rolesAr,
   tenantsAr,
   userGroupsAr,
-  usersAr,
+  customerAccountsAr,
   // Customization
   custSettingsAr,
   custStudioAr,

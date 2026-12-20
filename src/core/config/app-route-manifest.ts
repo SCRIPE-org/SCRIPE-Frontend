@@ -186,7 +186,12 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
   { pattern: "/tenants/[id]", binding: "menu_bound", menuRouteKey: "/tenants" },
   { pattern: "/user-groups", binding: "menu_bound", menuRouteKey: "/user-groups" },
   { pattern: "/user-groups/[id]", binding: "menu_bound", menuRouteKey: "/user-groups" },
-  { pattern: "/users", binding: "menu_bound", menuRouteKey: "/users", requiresTenantContext: true },
+  {
+    pattern: "/customer-accounts",
+    binding: "menu_bound",
+    menuRouteKey: "/customer-accounts",
+    requiresTenantContext: true,
+  },
   {
     pattern: "/settings/permissions",
     binding: "menu_bound",
