@@ -383,8 +383,8 @@ describe("V05.1 S03 Adaptive Hub — SCRIPE-824 Acceptance Suite", () => {
     const css = fs.readFileSync(cssPath, "utf-8").replaceAll("\r\n", "\n");
     expect(css).toContain('url("/assets/hub/arena.webp")');
     expect(css).toContain(":global(html.dark) .hubCanvas");
-    // Desktop: favorites before title/filters row; Narrow (<=1180px): filters -> favorites -> title -> grid
-    expect(css).toContain('"favorites favorites"\n    "title filters"');
+    // Desktop & Narrow (<=1180px): DOM-aligned filters -> favorites -> title -> grid (HB-01)
+    expect(css).toContain('"filters filters"\n    "favorites favorites"\n    "title title"');
     expect(css).toContain('"filters"\n      "favorites"\n      "title"\n      "grid"');
     // Touch-target parity: 44x44px favorite pin button on tablet & mobile (<=1180px)
     const narrowBlock = css.slice(css.indexOf("@media (max-width: 1180px)"));

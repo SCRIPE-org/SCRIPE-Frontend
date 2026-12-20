@@ -73,8 +73,9 @@
   grid-template-areas:
     "notice notice"
     "intro intro"
+    "filters filters"
     "favorites favorites"
-    "title filters"
+    "title title"
     "grid grid"
     "recent recent"
     "unlock unlock";
@@ -110,9 +111,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  justify-self: end;
+  justify-self: stretch;
   width: 100%;
-  max-width: 560px;
+  max-width: 720px;
   min-width: 0;
 }
 
@@ -579,12 +580,12 @@
 
 /* ── Responsive Breakpoints (Tablet 768..1180px & Mobile 320..767px) ───── */
 
-@media (max-width: 1180px) {
+@media (max-width: 1180px), (hover: none) and (pointer: coarse) {
   .hubCanvas {
     background-attachment: scroll;
   }
 
-  /* Declarative CSS Grid reorder: Search/Filters BEFORE Favorites, keeping All Workspaces heading directly above grid */
+  /* Visual order matches DOM order (filters -> favorites -> title -> grid): HB-01 */
   .hubStage {
     padding-inline: 18px;
     padding-block: 20px 32px;
@@ -610,6 +611,15 @@
     width: 44px;
     height: 44px;
     min-width: 44px;
+    min-height: 44px;
+  }
+
+  .favoriteOpenBtn {
+    min-height: 44px;
+    align-self: stretch;
+  }
+
+  .favoritesToggleBtn {
     min-height: 44px;
   }
 

@@ -56,8 +56,8 @@ import { useHubPersonalFeeds } from "../viewmodels/useHubPersonalFeeds";
 
 const AI_COPILOT_DEMO_ENABLED = process.env.VITE_SCRIPE_AI_DEMO === "true";
 const AiCopilotDemoHost = AI_COPILOT_DEMO_ENABLED
-  ? dynamic(
-      () => import("@/features/ai-copilot-demo").then((m) => ({ default: m.AiCopilotDemoHost })),
+  ? dynamic(() =>
+      import("@/features/ai-copilot-demo").then((m) => ({ default: m.AiCopilotDemoHost })),
     )
   : null;
 
@@ -499,7 +499,21 @@ export function WorkspaceHubView() {
                 </div>
               </div>
 
-              {/* Favorites Bar (Desktop: BEFORE grid; Narrow <=1180px: AFTER Search/Filters via CSS Grid) */}
+              {/* Always-Visible Search & Real Category Filter (DOM order matches visual order at all widths: HB-01) */}
+              {unlockedWorkspaces.length > 0 && (
+                <HubFilterBar
+                  query={searchQuery}
+                  onQueryChange={setSearchQuery}
+                  category={effectiveCategory}
+                  onCategoryChange={setCategoryFilter}
+                  showCategoryFilter={showCategoryFilter}
+                  quickJumpItems={quickJumpItems}
+                  onSelectQuickJump={handleQuickJumpSelect}
+                  inputRef={searchInputRef}
+                />
+              )}
+
+              {/* Favorites Bar (after Search/Filters in both DOM and visual order at all widths: HB-01) */}
               {unlockedWorkspaces.length > 0 && (
                 <div className={styles.areaFavorites}>
                   <HubFavoritesBar
@@ -521,27 +535,14 @@ export function WorkspaceHubView() {
                 </div>
               )}
 
-              {/* All Workspaces Section Title + Always-Visible Search & Real Category Filter */}
+              {/* All Workspaces Section Title */}
               {unlockedWorkspaces.length > 0 && (
-                <>
-                  <div className={styles.areaTitle}>
-                    <h2 className={styles.sectionTitle}>
-                      <LayoutGrid className="h-4 w-4 text-nx-accent" aria-hidden="true" />
-                      <span>{t("workspaceHub.favorites.allWorkspacesTitle")}</span>
-                    </h2>
-                  </div>
-
-                  <HubFilterBar
-                    query={searchQuery}
-                    onQueryChange={setSearchQuery}
-                    category={effectiveCategory}
-                    onCategoryChange={setCategoryFilter}
-                    showCategoryFilter={showCategoryFilter}
-                    quickJumpItems={quickJumpItems}
-                    onSelectQuickJump={handleQuickJumpSelect}
-                    inputRef={searchInputRef}
-                  />
-                </>
+                <div className={styles.areaTitle}>
+                  <h2 className={styles.sectionTitle}>
+                    <LayoutGrid className="h-4 w-4 text-nx-accent" aria-hidden="true" />
+                    <span>{t("workspaceHub.favorites.allWorkspacesTitle")}</span>
+                  </h2>
+                </div>
               )}
 
               {/* Workspace Cards Grid / Empty State */}
