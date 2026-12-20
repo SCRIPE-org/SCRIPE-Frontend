@@ -361,7 +361,7 @@ describe("CRM Wave B1 Workbench Propagation", () => {
     });
 
     // Bulk checkbox renders on desktop row and triggers bulk action bar
-    const rowCheckbox = screen.getAllByRole("checkbox", { name: /Select row opp-high/i })[0];
+    const rowCheckbox = screen.getAllByRole("checkbox", { name: /Select row High Value Deal/i })[0];
     fireEvent.click(rowCheckbox);
     await waitFor(() => {
       expect(screen.getByText(/Assign/i)).toBeInTheDocument();

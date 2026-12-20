@@ -167,6 +167,16 @@ export function DataGridHeader<T extends Record<string, unknown>>({
                   sortDirection={isSorted || null}
                   aria-sort={ariaSortValue}
                   style={headerStyle}
+                  onClick={
+                    canSort
+                      ? (e) => {
+                          if ((e.target as HTMLElement | null)?.closest("[role='separator']")) {
+                            return;
+                          }
+                          triggerColumnSort(header.column.id, toggleHandler, e);
+                        }
+                      : undefined
+                  }
                   className={cn(
                     "relative whitespace-nowrap text-[13px] font-medium text-nx-ink-2",
                     headDensityClass,
@@ -180,7 +190,10 @@ export function DataGridHeader<T extends Record<string, unknown>>({
                   {canSort ? (
                     <button
                       type="button"
-                      onClick={(e) => triggerColumnSort(header.column.id, toggleHandler, e)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        triggerColumnSort(header.column.id, toggleHandler, e);
+                      }}
                       className={cn(
                         "inline-flex min-h-8 w-full cursor-pointer select-none items-center gap-1.5 rounded-nx-sm text-start font-medium text-inherit transition-colors duration-nx-micro ease-nx-enter hover:text-nx-ink focus-visible:outline-none focus-visible:shadow-nx-focus motion-reduce:transition-none",
                         isNumeric && "justify-end text-end",
