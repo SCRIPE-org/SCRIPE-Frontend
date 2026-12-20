@@ -20,8 +20,7 @@ export { resolveRtlPosition } from "./sileo-config";
  *
  * Automatically binds to:
  * - Nexus Theme System: live CSS variable surface fills (`var(--nx-surface)`) and High Contrast parity
- * - I18n: direction-aware positioning (LTR: top-right, RTL: top-left)
- * - User Preferences: reactive synchronization with Profile Workstation preferences
+ * - I18n: canonical RTL-aware placement locked to top-right (LTR) / top-left (RTL) unless `position` prop is explicitly passed
  * - Explicit Theme Lock: contrast-matched surfaces when `theme="light"` or `theme="dark"` is forced
  */
 export function SileoToaster({
@@ -34,59 +33,7 @@ export function SileoToaster({
 }: SileoToasterProps) {
   const { direction } = useI18n();
 
-  // Preferred position state hydrated from localStorage / CustomEvent
-  const [preferredPosition, setPreferredPosition] = React.useState<SileoAnyPosition>(() => {
-    if (propPosition) return propPosition;
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("scr_pref_toast_position") as SileoAnyPosition | null;
-      if (
-        stored &&
-        [
-          "top-left",
-          "top-center",
-          "top-right",
-          "bottom-left",
-          "bottom-center",
-          "bottom-right",
-          "top-end",
-          "top-start",
-          "bottom-end",
-          "bottom-start",
-        ].includes(stored)
-      ) {
-        return stored;
-      }
-    }
-    return "top-right";
-  });
-
-  React.useEffect(() => {
-    if (propPosition) {
-      return;
-    }
-
-    const handlePositionChange = (e: Event) => {
-      const customEvent = e as CustomEvent<SileoAnyPosition>;
-      if (customEvent.detail) {
-        setPreferredPosition(customEvent.detail);
-      }
-    };
-
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === "scr_pref_toast_position" && e.newValue) {
-        setPreferredPosition(e.newValue as SileoAnyPosition);
-      }
-    };
-
-    window.addEventListener("scripe:toast-position-changed", handlePositionChange);
-    window.addEventListener("storage", handleStorageChange);
-    return () => {
-      window.removeEventListener("scripe:toast-position-changed", handlePositionChange);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, [propPosition]);
-
-  const effectivePosition = propPosition ?? preferredPosition;
+  const effectivePosition: SileoAnyPosition = propPosition ?? "top-right";
   const activePosition = resolveRtlPosition(effectivePosition, direction, rtlAutoMirror);
   const defaultFill =
     themeProp === "dark" ? "#15181c" : themeProp === "light" ? "#ffffff" : "var(--nx-surface)";

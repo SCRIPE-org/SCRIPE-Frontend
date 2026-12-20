@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   isValidTimeZoneId,
   formatInTimeZone,
+  formatActivityInOperatingTimeZone,
   getBrowserLocalTimeZoneId,
   InvalidTimeZoneError,
 } from "./timezone";
@@ -60,5 +61,51 @@ describe("getBrowserLocalTimeZoneId", () => {
 
     expect(typeof id).toBe("string");
     expect(id.length).toBeGreaterThan(0);
+  });
+});
+
+describe("formatActivityInOperatingTimeZone", () => {
+  const instant = "2026-07-15T18:30:00.000Z";
+
+  it("formats using the explicit valid operatingTimeZone preference", () => {
+    const inCairo = formatActivityInOperatingTimeZone(instant, "Africa/Cairo", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+    const expected = formatInTimeZone(instant, "Africa/Cairo", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+    expect(inCairo).toBe(expected);
+  });
+
+  it("falls back to browser local timezone (never throwing) when operatingTimeZone is missing or invalid", () => {
+    const browserZone = getBrowserLocalTimeZoneId();
+    const expected = formatInTimeZone(
+      instant,
+      isValidTimeZoneId(browserZone) ? browserZone : "UTC",
+      {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      },
+    );
+
+    expect(
+      formatActivityInOperatingTimeZone(instant, undefined, {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }),
+    ).toBe(expected);
+    expect(
+      formatActivityInOperatingTimeZone(new Date(instant), "Invalid/Zone_Id", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }),
+    ).toBe(expected);
   });
 });

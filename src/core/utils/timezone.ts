@@ -57,3 +57,27 @@ export function formatInTimeZone(
 export function getBrowserLocalTimeZoneId(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
+
+/**
+ * Formats a UTC instant strictly for personal display-only feeds (audit logs, activity
+ * streams, and notification timestamps) using the authenticated user's `operatingTimeZone`
+ * preference, falling back safely to {@link getBrowserLocalTimeZoneId} (or `"UTC"`).
+ *
+ * NEVER use this helper for authoritative business schedules (Venue, HRMS, Finance);
+ * continue calling {@link formatInTimeZone} with the explicit entity timezone id.
+ */
+export function formatActivityInOperatingTimeZone(
+  utcInstant: Date | string,
+  operatingTimeZone?: string | null,
+  options: Intl.DateTimeFormatOptions = {},
+): string {
+  const candidate = operatingTimeZone?.trim();
+  const browserZone = getBrowserLocalTimeZoneId();
+  const resolvedZone = isValidTimeZoneId(candidate)
+    ? (candidate as string)
+    : isValidTimeZoneId(browserZone)
+      ? browserZone
+      : "UTC";
+
+  return formatInTimeZone(utcInstant, resolvedZone, options);
+}
