@@ -168,12 +168,9 @@ try {
     await response.body?.cancel();
     if (response.status !== expected)
       results.failures.push({ path, expected, actual: response.status });
-    const preview = ["/dashboard-preview", "/studio-preview"].includes(path);
-    assert.equal(response.headers.get("x-frame-options"), preview ? "SAMEORIGIN" : "DENY", path);
+    assert.equal(response.headers.get("x-frame-options"), "DENY", path);
     assert(
-      response.headers
-        .get("content-security-policy")
-        ?.includes(preview ? "frame-ancestors 'self'" : "frame-ancestors 'none'"),
+      response.headers.get("content-security-policy")?.includes("frame-ancestors 'none'"),
       path,
     );
   }

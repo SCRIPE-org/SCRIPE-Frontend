@@ -62,9 +62,6 @@ export const STORAGE_KEYS = {
   VENUE_MANAGEMENT_MODE: "scripe_venue_management_mode",
   CURRENCY_PREFERENCE: "currency-preference",
 
-  // ── Builder ────────────────────────────────────────────────────────────────
-  BUILDER_TEMPLATES: "scr_builder_tpl",
-
   // ── Impersonation (sessionStorage — survives reload, not new tabs) ──────────
   IMPERSONATING: BRAND.impersonatingKey,
   admin_backup_token: "scr_admin_bkp_token",

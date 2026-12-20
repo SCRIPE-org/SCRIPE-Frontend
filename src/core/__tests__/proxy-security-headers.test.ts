@@ -55,26 +55,23 @@ describe("proxy.ts per-request nonce CSP and browser security headers", () => {
     expect(res1.headers.get("Cache-Control")).toContain("no-store");
   });
 
-  it("scopes SAMEORIGIN framing and frame-ancestors 'self' strictly to studio/dashboard previews", () => {
+  it("enforces X-Frame-Options: DENY and frame-ancestors 'none' across 100% of responses including retired preview paths", () => {
     vi.stubEnv("NODE_ENV", "production");
     const cookieHeader = `${STORAGE_KEYS.scr_auth_state}=true`;
 
-    for (const previewPath of ["/studio-preview?page=login", "/dashboard-preview"]) {
-      const req = new Request(`https://admin.scripe.org${previewPath}`, {
+    for (const path of [
+      "/studio-preview?page=login",
+      "/dashboard-preview",
+      "/customizer",
+      "/overview",
+    ]) {
+      const req = new Request(`https://admin.scripe.org${path}`, {
         headers: { cookie: cookieHeader },
       });
       const res = proxy(req);
-      expect(res.status).toBe(200);
-      expect(res.headers.get("X-Frame-Options")).toBe("SAMEORIGIN");
-      expect(res.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'self'");
+      expect(res.headers.get("X-Frame-Options")).toBe("DENY");
+      expect(res.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
     }
-
-    const normalReq = new Request("https://admin.scripe.org/overview", {
-      headers: { cookie: cookieHeader },
-    });
-    const normalRes = proxy(normalReq);
-    expect(normalRes.headers.get("X-Frame-Options")).toBe("DENY");
-    expect(normalRes.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
   });
 
   it("applies full security headers and Cache-Control: no-store to 307 auth redirects", () => {

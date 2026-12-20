@@ -275,8 +275,8 @@ describe("SEC-FE-05 SignalR & NotificationHub actor, authorization, MFA & previe
 
     vi.useFakeTimers();
     try {
-      for (const previewRoute of ["/dashboard-preview", "/studio-preview"]) {
-        signalRState.pathname = previewRoute;
+      for (const nonHubRoute of ["/docs", "/commercial"]) {
+        signalRState.pathname = nonHubRoute;
         const previewView = render(
           <SignalRProvider>
             <NotificationSignalRProvider>

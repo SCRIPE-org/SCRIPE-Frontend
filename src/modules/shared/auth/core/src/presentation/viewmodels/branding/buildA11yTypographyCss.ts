@@ -20,9 +20,10 @@ export function buildA11yTypographyCss(
 .dark .login-page { --login-text: #ffffff !important; --login-text-muted: #e5e5e5 !important; --login-border: #ffffff !important; }`);
   }
 
-  // 4. Min Font Size (floor on .login-page root, controls/small utilities, and classless text inside smaller parents like CredentialsFormFooter; exclude larger text-lg..9xl / h1..h6 parents so CtaButtonBlockView text-lg > span inherits naturally)
-  const minFontSize = parseClampedNumber(tokens["a11y.minFontSize"], 14, 10, 48, true);
-  if (minFontSize > 12) {
+  // 4. Min Font Size (opt-in > 14px matching LoginPreviewShell threshold; default/unset 14px emits zero overrides so compact auth form typography never inflates to 1rem)
+  const rawMinFontSize = tokens["a11y.minFontSize"];
+  const minFontSize = parseClampedNumber(rawMinFontSize, 14, 10, 48, true);
+  if (rawMinFontSize !== undefined && minFontSize > 14) {
     css.push(`/* ═══ Accessibility: Min Font Size (${minFontSize}px) ═══ */
 .login-page { font-size: max(${minFontSize}px, 1rem) !important; }
 .login-page :is(input, button, label, .text-xs, .text-sm, .text-base):not(.text-lg, .text-xl, .text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl, .text-7xl, .text-8xl, .text-9xl), .login-page :is(p, span, a):not([class*="text-"], .text-lg *, .text-xl *, .text-2xl *, .text-3xl *, .text-4xl *, .text-5xl *, .text-6xl *, .text-7xl *, .text-8xl *, .text-9xl *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *) { font-size: max(${minFontSize}px, 1rem) !important; }

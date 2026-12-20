@@ -246,14 +246,11 @@ describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with TanStack route desti
       "/customization/themes",
       "/customization/gallery",
       "/customization/menus",
+      "/dashboard-preview",
+      "/studio-preview",
+      "/customizer",
     ]) {
       expect(getRouteAvailability(matchAppRoute(retiredRoute)), retiredRoute).toBe("retired");
-    }
-
-    for (const activePreviewRoute of ["/dashboard-preview", "/studio-preview", "/customizer"]) {
-      expect(getRouteAvailability(matchAppRoute(activePreviewRoute)), activePreviewRoute).toBe(
-        "published",
-      );
     }
 
     for (const deferredRoute of [

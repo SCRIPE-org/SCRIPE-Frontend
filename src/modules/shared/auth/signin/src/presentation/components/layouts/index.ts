@@ -30,7 +30,7 @@ import { MosaicLayout } from "./MosaicLayout";
  * Exported type in the auth/signin module.
  */
 export type { LoginLayoutProps };
-export { SplitRightLayout };
+export { SplitRightLayout, VaultLayout };
 
 /**
  * Exported constant defining parameters and fields for l a y o u t_ r e g i s t r y configurations.

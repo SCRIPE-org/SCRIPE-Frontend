@@ -61,10 +61,21 @@ export const customizationRoutes: readonly AppRouteManifestEntry[] = [
     binding: "menu_bound",
     menuRouteKey: "/customizer",
     requiresTenantContext: true,
+    availability: "retired",
   },
-  // Embedded live preview frames consumed by active /customizer (`SCRIPE-825` retires all three together).
-  { pattern: "/dashboard-preview", binding: "menu_bound", menuRouteKey: "/customizer" },
-  { pattern: "/studio-preview", binding: "menu_bound", menuRouteKey: "/customizer" },
+  // Retired embedded preview frames (`SCRIPE-825` / `VETO-825-02`: `frame-ancestors 'none'` everywhere).
+  {
+    pattern: "/dashboard-preview",
+    binding: "menu_bound",
+    menuRouteKey: "/customizer",
+    availability: "retired",
+  },
+  {
+    pattern: "/studio-preview",
+    binding: "menu_bound",
+    menuRouteKey: "/customizer",
+    availability: "retired",
+  },
 
   // Data Exchange (Tenant Context Required)
   {

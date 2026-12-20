@@ -86,7 +86,8 @@ function persistDashboardPreferences(branding: TenantBranding): void {
     if (prefs.sidebarCollapsed !== undefined) {
       localStorage.setItem(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED, String(prefs.sidebarCollapsed));
     }
-    localStorage.setItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, branding.dashboardThemeJson);
+    // Do NOT overwrite PREF_DASHBOARD_SETTINGS pre-auth: TenantBrandingProvider enriches it
+    // with _allowAdminOverride / _allowedAdminPaths / _settingsVersion after authentication.
   } catch {
     // Invalid customization JSON should not block login.
   }

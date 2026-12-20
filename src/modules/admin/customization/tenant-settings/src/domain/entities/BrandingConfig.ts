@@ -38,8 +38,6 @@ export interface BrandingConfigProps {
   // Versioning
   settingsVersion: number;
   isSafeMode: boolean;
-  draftDashboardThemeJson?: string | null;
-  mode?: string | null;
 }
 
 /**

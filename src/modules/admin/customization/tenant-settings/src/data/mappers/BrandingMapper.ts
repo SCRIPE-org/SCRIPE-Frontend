@@ -43,8 +43,6 @@ export class BrandingMapper {
       privacyPolicyUrl: model.privacyPolicyUrl,
       settingsVersion: model.settingsVersion,
       isSafeMode: model.isSafeMode,
-      draftDashboardThemeJson: model.draftDashboardThemeJson,
-      mode: model.mode,
     };
     return new BrandingConfig(props);
   }

@@ -122,11 +122,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
 
   const activeTenantId = useActiveTenantIdSafe();
   const pathname = usePathname();
-  const isNonHubRoute =
-    pathname?.startsWith("/docs") ||
-    pathname?.startsWith("/commercial") ||
-    pathname?.startsWith("/dashboard-preview") ||
-    pathname?.startsWith("/studio-preview");
+  const isNonHubRoute = pathname?.startsWith("/docs") || pathname?.startsWith("/commercial");
 
   const connectionRef = useRef<HubConnection | null>(null);
   const isConnectingRef = useRef(false);

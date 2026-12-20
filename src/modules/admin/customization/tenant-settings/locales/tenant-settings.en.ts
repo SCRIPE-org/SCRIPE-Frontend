@@ -113,8 +113,7 @@ export const en = {
       draftPublishDesc: "Manage your branding draft lifecycle",
       currentVersion: "Current version",
       draftPending: "Unpublished Draft",
-      draftPendingDesc:
-        "You have unsaved changes in the Customizer Studio that haven't been published yet.",
+      draftPendingDesc: "You have unpublished branding draft changes awaiting review.",
       reviewDraft: "Review & Publish Draft",
       discardDraft: "Discard Draft",
       publishing: "Publishing...",

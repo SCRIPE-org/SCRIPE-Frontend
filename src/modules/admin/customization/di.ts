@@ -11,16 +11,16 @@
 import { getModuleApiService } from "@core/services/api-factory";
 
 // Services
-import { CustomizationService } from "./branding/src/data/services/CustomizationService";
+import { CustomizationService } from "./tenant-settings/src/data/services/CustomizationService";
 import { TenantSettingsService } from "./tenant-settings/src/data/services/TenantSettingsService";
 
 // Repositories
-import { CustomizationRepository } from "./branding/src/data/repositories/CustomizationRepository";
+import { CustomizationRepository } from "./tenant-settings/src/data/repositories/CustomizationRepository";
 import { TenantSettingsRepository } from "./tenant-settings/src/data/repositories/TenantSettingsRepository";
 
 // Interfaces
-import type { ICustomizationRepository } from "./branding/src/domain/interfaces/ICustomizationRepository";
-import type { ICustomizationService } from "./branding/src/domain/interfaces/ICustomizationService";
+import type { ICustomizationRepository } from "./tenant-settings/src/domain/interfaces/ICustomizationRepository";
+import type { ICustomizationService } from "./tenant-settings/src/domain/interfaces/ICustomizationService";
 import type { ITenantSettingsRepository } from "./tenant-settings/src/domain/interfaces/ITenantSettingsRepository";
 import type { ITenantSettingsService } from "./tenant-settings/src/domain/interfaces/ITenantSettingsService";
 

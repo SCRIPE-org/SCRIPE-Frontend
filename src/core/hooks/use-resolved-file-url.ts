@@ -18,7 +18,6 @@
  * cloud-storage/CDN URLs) pass through unchanged, synchronously.
  */
 import { useEffect, useState } from "react";
-import { useIsIsolatedPreview } from "@core/providers/isolated-preview-context";
 import { getSessionDownloadUrl } from "@core/services/media-session.service";
 
 function isDirectAssetUrl(value: string): boolean {
@@ -32,7 +31,6 @@ function isDirectAssetUrl(value: string): boolean {
 }
 
 export function useResolvedFileUrl(value: string | null | undefined): string {
-  const isIsolatedPreview = useIsIsolatedPreview();
   // Which relative `value` `resolvedUrl` belongs to, so a stale URL from the
   // previous value can be detected and hidden without an effect-driven "clear"
   // setState (the `!value`/direct-asset cases are synchronously derivable below,
@@ -41,7 +39,7 @@ export function useResolvedFileUrl(value: string | null | undefined): string {
   const [resolvedUrl, setResolvedUrl] = useState<string>("");
 
   useEffect(() => {
-    if (isIsolatedPreview || !value || isDirectAssetUrl(value)) return;
+    if (!value || isDirectAssetUrl(value)) return;
 
     let cancelled = false;
 
@@ -55,10 +53,9 @@ export function useResolvedFileUrl(value: string | null | undefined): string {
     return () => {
       cancelled = true;
     };
-  }, [isIsolatedPreview, value]);
+  }, [value]);
 
   if (!value) return "";
   if (isDirectAssetUrl(value)) return value;
-  if (isIsolatedPreview) return "";
   return resolvedFor === value ? resolvedUrl : "";
 }

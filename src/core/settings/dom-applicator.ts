@@ -3,7 +3,7 @@
  *
  * Pure function that applies Settings to the document root element.
  * Writes data-attributes and CSS custom properties.
- * Extracted so it can be tested independently and reused by DashboardPreviewShell.
+ * Extracted so it can be tested independently from React providers.
  *
  * Wave C contract: every attribute written here has a consumer — a CSS
  * selector in globals.css or a declared downstream reader (data-table-style

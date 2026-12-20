@@ -107,11 +107,7 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
 
   const activeTenantId = useActiveTenantIdSafe();
   const pathname = usePathname();
-  const isNonHubRoute =
-    pathname?.startsWith("/docs") ||
-    pathname?.startsWith("/commercial") ||
-    pathname?.startsWith("/dashboard-preview") ||
-    pathname?.startsWith("/studio-preview");
+  const isNonHubRoute = pathname?.startsWith("/docs") || pathname?.startsWith("/commercial");
 
   // Ref to track the latest connection for cleanup (avoids stale closures)
   const connectionRef = useRef<HubConnection | null>(null);

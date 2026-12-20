@@ -78,12 +78,18 @@ describe("proxy devOnly route containment", () => {
     }
   });
 
-  it("keeps active /customizer embedded preview routes published and leaves unknown 404 paths renderable by SPA", () => {
+  it("returns 404 for retired /customizer and preview routes and leaves unknown 404 paths renderable by SPA", () => {
     vi.stubEnv("NODE_ENV", "production");
 
-    for (const previewRoute of ["/dashboard-preview", "/studio-preview"]) {
-      expect(proxy(makeRequest(previewRoute)).status).toBe(307);
-      expect(proxy(makeRequest(previewRoute, `${STORAGE_KEYS.scr_auth_state}=1`)).status).toBe(200);
+    for (const retiredRoute of ["/customizer", "/dashboard-preview", "/studio-preview"]) {
+      for (const res of [
+        proxy(makeRequest(retiredRoute)),
+        proxy(makeRequest(retiredRoute, `${STORAGE_KEYS.scr_auth_state}=1`)),
+      ]) {
+        expect(res.status, `Expected 404 for retired route ${retiredRoute}`).toBe(404);
+        expect(res.disabled).toBe(false);
+        expect(res.headers.get("location")).toBeNull();
+      }
     }
 
     const unknown = proxy(makeRequest("/definitely-does-not-exist"));
