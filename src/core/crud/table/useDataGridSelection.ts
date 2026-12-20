@@ -21,6 +21,7 @@ type SelectionOptions = Pick<
   authorizedFilterChips: DataGridFilterChip[];
   sanitizedFilterGroup?: DataGridFilterGroup;
   appliedSearch: string;
+  queryScope?: string;
 };
 
 export function useDataGridSelection({
@@ -40,6 +41,7 @@ export function useDataGridSelection({
   sanitizedFilterGroup,
   authorizedFilterChips,
   appliedSearch,
+  queryScope,
 }: SelectionOptions) {
   const derivedSelectionScopeSignature = useMemo(
     () =>
@@ -53,21 +55,22 @@ export function useDataGridSelection({
     [selectionScopeKey, appliedSearch, sanitizedFilterGroup, authorizedFilterChips, resource],
   );
 
+  // Keep ownership private. Explicit callback scope keys stay unchanged.
+  const internalScope = JSON.stringify([queryScope, derivedSelectionScopeSignature]);
   // Never render a new query with the previous query's uncontrolled bulk selection.
   const [matchingScope, setMatchingScope] = useState<string | null>(null);
-  if (matchingScope !== null && matchingScope !== derivedSelectionScopeSignature) {
+  if (matchingScope !== null && matchingScope !== internalScope) {
     setMatchingScope(null);
   }
-  const effectiveSelectAllMatching =
-    selectAllMatching ?? matchingScope === derivedSelectionScopeSignature;
+  const effectiveSelectAllMatching = selectAllMatching ?? matchingScope === internalScope;
   const handleSelectAllMatchingChange = useCallback(
     (nextAllMatching: boolean) => {
       if (selectAllMatching === undefined) {
-        setMatchingScope(nextAllMatching ? derivedSelectionScopeSignature : null);
+        setMatchingScope(nextAllMatching ? internalScope : null);
       }
       onSelectAllMatchingChange?.(nextAllMatching);
     },
-    [onSelectAllMatchingChange, selectAllMatching, derivedSelectionScopeSignature],
+    [onSelectAllMatchingChange, selectAllMatching, internalScope],
   );
   const effectiveSelectedIds = selectedIds ?? selectedItems ?? EMPTY_SELECTED_IDS;
   const selectedSet = useMemo(() => new Set(effectiveSelectedIds), [effectiveSelectedIds]);
@@ -142,22 +145,22 @@ export function useDataGridSelection({
 
   const selectedCount = effectiveSelectedIds.length;
   const previous = useRef({
-    scope: derivedSelectionScopeSignature,
+    scope: internalScope,
     matching: effectiveSelectAllMatching,
   });
   useEffect(() => {
     const prior = previous.current;
     previous.current = {
-      scope: derivedSelectionScopeSignature,
+      scope: internalScope,
       matching: effectiveSelectAllMatching,
     };
-    if (prior.scope === derivedSelectionScopeSignature) return;
+    if (prior.scope === internalScope) return;
     if (selectAllMatching ?? prior.matching) onSelectAllMatchingChange?.(false);
     if (invalidateSelectionOnQueryChange && selectedCount > 0) {
       resolvedClearSelection?.();
     }
   }, [
-    derivedSelectionScopeSignature,
+    internalScope,
     effectiveSelectAllMatching,
     selectedCount,
     onSelectAllMatchingChange,

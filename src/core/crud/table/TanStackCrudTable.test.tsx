@@ -1,6 +1,7 @@
+import { useAppStore } from "@core/store/useAppStore";
 import React, { createRef } from "react";
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent, within } from "@testing-library/react";
+import { act, render, screen, fireEvent, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { TanStackCrudTable } from "./TanStackCrudTable";
 import type { CrudColumn } from "../components/generic-crud-view";
@@ -313,6 +314,38 @@ describe("TanStackCrudTable", () => {
     expect(screen.queryByRole("navigation", { name: "pagination" })).not.toBeInTheDocument();
   });
 
+  it("discards a pending Arabic query on tenant change with storage disabled", () => {
+    const prev = useAppStore.getState().user;
+    vi.useFakeTimers();
+    try {
+      const first = vi.fn(),
+        second = vi.fn();
+      const table = (onSearch: (q: string) => void) => (
+        <TanStackCrudTable
+          data={mockData}
+          columns={mockColumns}
+          tableId="people"
+          persistPreferences={false}
+          searchPlaceholder="Filter rows..."
+          onSearch={onSearch}
+        />
+      );
+      useAppStore.setState({ user: { id: "same-user", tenantId: "first" } as never });
+      const { rerender, unmount } = render(table(first));
+      const input = screen.getByPlaceholderText("Filter rows...");
+      fireEvent.change(input, { target: { value: "فريق" } });
+      act(() => useAppStore.setState({ user: { id: "same-user", tenantId: "second" } as never }));
+      rerender(table(second));
+      act(() => vi.advanceTimersByTime(600));
+      expect(second).not.toHaveBeenCalled();
+      expect(first).not.toHaveBeenCalled();
+      expect(screen.getByPlaceholderText("Filter rows...")).toHaveValue("");
+      unmount();
+    } finally {
+      act(() => useAppStore.setState({ user: prev }));
+      vi.useRealTimers();
+    }
+  });
   it("debounces inline search input, attaches searchInputRef, and supports custom renderMobileCard + row click", () => {
     vi.useFakeTimers();
     try {

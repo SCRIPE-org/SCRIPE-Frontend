@@ -25,7 +25,6 @@ type ViewOptions<T> = Pick<
   | "onSaveCurrentView"
   | "onDeleteSavedView"
   | "onColumnWidthsChange"
-  | "onSearch"
   | "onSortChange"
   | "onApplyFilterGroup"
   | "onPageSizeChange"
@@ -50,8 +49,7 @@ type ViewOptions<T> = Pick<
   handleGroupByChange: (key: string | null) => void;
   handleSortSelect: (key: string, direction: "asc" | "desc") => void;
   setSorting: (sorting: SortingState) => void;
-  setSearchTerm: (term: string) => void;
-  setLastEmittedSearch: (term: string) => void;
+  applySearch: (term: string) => void;
 };
 
 export function useDataGridViewActions<T>({
@@ -63,7 +61,6 @@ export function useDataGridViewActions<T>({
   onSaveCurrentView,
   onDeleteSavedView,
   onColumnWidthsChange,
-  onSearch,
   onSortChange,
   onApplyFilterGroup,
   onPageSizeChange,
@@ -87,8 +84,7 @@ export function useDataGridViewActions<T>({
   handleGroupByChange,
   handleSortSelect,
   setSorting,
-  setSearchTerm,
-  setLastEmittedSearch,
+  applySearch,
 }: ViewOptions<T>) {
   const {
     preferences,
@@ -200,12 +196,7 @@ export function useDataGridViewActions<T>({
       }
       onSortChange?.("", "asc");
     }
-    const nextSearch = view.searchQuery ?? "";
-    setSearchTerm(nextSearch);
-    if (onSearch) {
-      setLastEmittedSearch(nextSearch);
-      onSearch(nextSearch);
-    }
+    applySearch(view.searchQuery ?? "");
     if (onApplyFilterGroup) {
       onApplyFilterGroup(view.filterGroup ?? { logic: "AND", rules: [] });
     }

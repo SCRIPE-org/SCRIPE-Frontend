@@ -75,4 +75,22 @@ describe("data grid selection", () => {
     expect(result.current.effectiveSelectAllMatching).toBe(true);
     expect(onClearSelection).not.toHaveBeenCalled();
   });
+  it("clears all matching when the owner changes even for identical public keys", () => {
+    const notify = vi.fn();
+    const { result, rerender } = renderHook(
+      (queryScope: string) =>
+        useDataGridSelection({
+          ...page,
+          queryScope,
+          selectionScopeKey: "people",
+          onSelectAllMatchingChange: notify,
+        }),
+      { initialProps: "one" },
+    );
+    act(() => result.current.handleSelectAllMatchingChange(true));
+    rerender("two");
+    expect(result.current.effectiveSelectAllMatching).toBe(false);
+    expect(result.current.derivedSelectionScopeSignature).toBe("people");
+    expect(notify.mock.calls).toEqual([[true], [false]]);
+  });
 });

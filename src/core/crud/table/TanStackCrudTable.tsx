@@ -27,7 +27,7 @@ import {
 } from "@core/ui/dropdown-menu";
 import { useDataGridExport } from "./useDataGridExport";
 import { useDataGridSelection } from "./useDataGridSelection";
-import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
+import { useDataGridSearch } from "./useDataGridSearch";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { useSettings } from "@core/providers/settings-provider";
@@ -50,7 +50,6 @@ import {
   filterAuthorizedDataGridColumns,
   filterAuthorizedFilterChips,
   filterAuthorizedFilterFields,
-  filterRowsByAuthorizedColumns,
   isPresentationModeMenuAction,
   sanitizeFilterGroupForFls,
 } from "./dataGridFlsAndExport";
@@ -151,14 +150,6 @@ function getStickyActionsClasses(options: {
     options.isHeader ? "z-20" : "z-raised",
     (options.hasHorizontalOverflow || options.hasRightPinned) && "border-s border-nx-line",
   );
-}
-
-function isTypingEventTarget(target: EventTarget | null): boolean {
-  const el = target as HTMLElement | null;
-  if (!el) return false;
-  if (el.isContentEditable) return true;
-  const tag = el.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
 }
 
 function computeRtlScrollDistanceFromStart(scrollLeft: number, maxScroll: number): number {
@@ -288,9 +279,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   const settings = useSettings();
   const router = useRouter();
   const tableContainerRef = useRef<HTMLDivElement>(null);
-  const rootContainerRef = useRef<HTMLDivElement>(null);
-  const internalSearchInputRef = useRef<HTMLInputElement>(null);
-  const effectiveSearchInputRef = searchInputRef ?? internalSearchInputRef;
   const scrollElementRef = useRef<HTMLElement | null>(null);
   const headerCellRefs = useRef<Record<string, HTMLTableCellElement | null>>({});
   const rowMenuActionPendingRef = useRef(false);
@@ -456,58 +444,28 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       : Boolean(onSelectItem || onSelectAll || onSelectionChange);
   const isServerSort = Boolean(onSortChange || onSort);
 
-  // Search state synced from controlled `searchValue` during render
-  const [searchTerm, setSearchTerm] = useState(searchValue ?? "");
-  const [prevSearchValue, setPrevSearchValue] = useState(searchValue);
-  const [lastEmittedSearch, setLastEmittedSearch] = useState(searchValue ?? "");
-
-  if (searchValue !== undefined && searchValue !== prevSearchValue) {
-    setPrevSearchValue(searchValue);
-    setSearchTerm(searchValue);
-    setLastEmittedSearch(searchValue);
-  }
-
-  useEffect(() => {
-    if (!onSearch || searchDebounceMs <= 0) return;
-    if (searchTerm === lastEmittedSearch) return;
-    const handler = setTimeout(() => {
-      setLastEmittedSearch(searchTerm);
-      onSearch(searchTerm);
-    }, searchDebounceMs);
-    return () => clearTimeout(handler);
-  }, [searchTerm, lastEmittedSearch, onSearch, searchDebounceMs]);
-
-  const handleSearchInputChange = useCallback(
-    (nextValue: string) => {
-      setSearchTerm(nextValue);
-      if (onSearch && searchDebounceMs <= 0) {
-        setLastEmittedSearch(nextValue);
-        onSearch(nextValue);
-      }
-    },
-    [onSearch, searchDebounceMs],
-  );
-
-  const handleClearSearch = useCallback(() => {
-    setSearchTerm("");
-    if (onSearch) {
-      setLastEmittedSearch("");
-      onSearch("");
-    }
-  }, [onSearch]);
-
-  // Client-side search strictly bounded to authorized FLS columns (never `Object.values(item)`)
-  const filteredData = useMemo(() => {
-    if (onSearch || !searchTerm) {
-      return data || [];
-    }
-    return filterRowsByAuthorizedColumns(
-      data || [],
-      searchTerm,
-      authorizedColumns,
-      isFieldRestricted,
-    );
-  }, [authorizedColumns, data, isFieldRestricted, onSearch, searchTerm]);
+  const queryScope = JSON.stringify([gridPreferences.queryOwner, resource, tableId]);
+  const {
+    rootContainerRef,
+    effectiveSearchInputRef,
+    showSearchBar,
+    searchTerm,
+    filteredData,
+    handleSearchInputChange,
+    handleClearSearch,
+    applySearch,
+    appliedSearch,
+  } = useDataGridSearch({
+    data,
+    searchValue,
+    onSearch,
+    searchInputRef,
+    embedded,
+    queryScope,
+    searchDebounceMs,
+    authorizedColumns,
+    isFieldRestricted,
+  });
 
   // Apply persisted column order + persisted logical pinning cleanly before building TanStack columns
   const orderedColumns = useMemo(() => {
@@ -1020,7 +978,8 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     resource,
     sanitizedFilterGroup,
     authorizedFilterChips,
-    appliedSearch: onSearch ? (searchValue ?? lastEmittedSearch) : searchTerm,
+    appliedSearch,
+    queryScope,
   });
   const { resolvedExportHandler, resolvedClipboardHandler } = useDataGridExport({
     rows,
@@ -1088,7 +1047,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     onSaveCurrentView,
     onDeleteSavedView,
     onColumnWidthsChange,
-    onSearch,
     onSortChange,
     onApplyFilterGroup,
     onPageSizeChange,
@@ -1112,8 +1070,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     handleGroupByChange,
     handleSortSelect,
     setSorting,
-    setSearchTerm,
-    setLastEmittedSearch,
+    applySearch,
   });
 
   const getRowClasses = (isRowSelected: boolean, isClickable: boolean) => {
@@ -1245,7 +1202,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     );
   };
 
-  const showSearchBar = onSearch !== undefined;
   const showColumnToggle = enableColumnVisibility && orderedColumns.length > 1;
   const showSortButton = enableSortMenu && sortableColumns.length > 0;
   const showGroupMenu =
@@ -1327,34 +1283,6 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       t("crud.table.ungrouped", { defaultValue: "Ungrouped" }),
     );
   }, [activeGroupBy, loading, rows, t]);
-
-  // Container-scoped keyboard shortcut (`/` or layout-invariant `Ctrl/Cmd+K`) to focus quick search
-  useEffect(() => {
-    const rootEl = rootContainerRef.current;
-    if (!rootEl || !showSearchBar) return;
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (isTypingEventTarget(e.target)) return;
-      if (
-        typeof document !== "undefined" &&
-        document.querySelector('[role="dialog"][data-state="open"]')
-      ) {
-        return;
-      }
-
-      const isPlainSlash = e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey;
-      const isScopedCmdK = embedded && isCommandSearchShortcut(e);
-
-      if (isPlainSlash || isScopedCmdK) {
-        e.preventDefault();
-        e.stopPropagation();
-        effectiveSearchInputRef.current?.focus();
-      }
-    };
-
-    rootEl.addEventListener("keydown", onKeyDown);
-    return () => rootEl.removeEventListener("keydown", onKeyDown);
-  }, [effectiveSearchInputRef, embedded, showSearchBar]);
 
   const renderDataRow = (row: Row<TItem>, displayIndex: number) => {
     const rowItem = row.original;
@@ -1654,7 +1582,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
             toolbarTestId={toolbarTestId}
             showSearchBar={showSearchBar}
             searchTerm={searchTerm}
-            appliedSearchTerm={onSearch ? (searchValue ?? lastEmittedSearch) : searchTerm}
+            appliedSearchTerm={appliedSearch}
             onSearchChange={handleSearchInputChange}
             onClearSearch={handleClearSearch}
             searchInputRef={effectiveSearchInputRef}
