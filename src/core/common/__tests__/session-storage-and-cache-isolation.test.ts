@@ -20,7 +20,6 @@ import {
   clearAllLocalStorage,
   clearSessionOnLoginMount,
 } from "@modules/auth/core/data/utils/auth-storage-cleanup";
-import { TemplateStorageService } from "@modules/admin/customization/branding/src/data/services/TemplateStorageService";
 import {
   getActiveTenantId,
   getSavedFacilityId,
@@ -329,7 +328,7 @@ describe("Logout, cross-tab broadcast, cookie & module storage isolation (SS-01,
     window.removeEventListener("scripe:auth-logout", logoutEvtSpy);
   });
 
-  it("scopes venue facility selection via sessionStorage scr_tenant_ctx.id and isolates builder templates per tenant", () => {
+  it("scopes venue facility selection via sessionStorage scr_tenant_ctx.id", () => {
     window.sessionStorage.setItem(
       STORAGE_KEYS.tenant_context,
       JSON.stringify({ id: "tenant-ahly", name: "Al Ahly" }),
@@ -339,22 +338,6 @@ describe("Logout, cross-tab broadcast, cookie & module storage isolation (SS-01,
     expect(window.localStorage.getItem("scripe_venue_facility_tenant-ahly")).toBe("fac-2");
     expect(window.localStorage.getItem("scripe_venue_selected_facility")).toBeNull();
     expect(getSavedFacilityId([{ id: "fac-1" }, { id: "fac-2" }])).toBe("fac-2");
-
-    TemplateStorageService.save(
-      [
-        {
-          id: "t1",
-          name: "Ahly Theme",
-          components: [],
-          gridRows: 12,
-          background: {} as never,
-          createdAt: "",
-        },
-      ],
-      "tenant-ahly",
-    );
-    expect(TemplateStorageService.load("tenant-ahly")).toHaveLength(1);
-    expect(TemplateStorageService.load("tenant-city")).toHaveLength(0);
   });
 
   it("resets data-reduced-motion and data-density on logout cleanup and keeps versioned static-only SW caches", async () => {

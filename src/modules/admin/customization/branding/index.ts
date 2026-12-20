@@ -11,13 +11,6 @@
 export { BrandingConfig, type BrandingConfigProps } from "./src/domain/entities/BrandingConfig";
 export { SystemDefaults, type SystemDefaultsProps } from "./src/domain/entities/SystemDefaults";
 export { AuditLogEntry, type AuditLogEntryProps } from "./src/domain/entities/AuditLogEntry";
-export {
-  type StudioDraftProps,
-  DEFAULT_DRAFT,
-  DEVICE_DIMENSIONS,
-  type DeviceSize,
-  type StudioPanel,
-} from "./src/domain/entities/StudioDraft";
 
 // Domain interfaces
 export type { ICustomizationRepository } from "./src/domain/interfaces/ICustomizationRepository";
@@ -27,6 +20,3 @@ export type { ICustomizationService } from "./src/domain/interfaces/ICustomizati
 export { CustomizationService } from "./src/data/services/CustomizationService";
 export { CustomizationRepository } from "./src/data/repositories/CustomizationRepository";
 export { BrandingMapper } from "./src/data/mappers/BrandingMapper";
-
-// Presentation
-export { CustomizerStudioView } from "./src/presentation/views/CustomizerStudioView";
