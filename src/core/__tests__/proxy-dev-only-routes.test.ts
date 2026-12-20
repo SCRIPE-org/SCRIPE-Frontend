@@ -21,6 +21,7 @@ describe("proxy devOnly route containment", () => {
     const response = proxy(makeRequest("/sileo-playground"));
 
     expect(response.status).toBe(404);
+    expect(response.disabled).toBe(true);
     expect(response.headers.get("location")).toBeNull();
     expect(response.headers.get("Content-Security-Policy")).toBeTruthy();
   });
@@ -31,6 +32,7 @@ describe("proxy devOnly route containment", () => {
     const response = proxy(makeRequest("/sileo-playground", `${STORAGE_KEYS.scr_auth_state}=1`));
 
     expect(response.status).toBe(404);
+    expect(response.disabled).toBe(true);
     expect(response.headers.get("location")).toBeNull();
   });
 
@@ -49,10 +51,11 @@ describe("proxy devOnly route containment", () => {
 
     const response = proxy(makeRequest("/skeleton-poc"));
     expect(response.status).toBe(404);
+    expect(response.disabled).toBe(true);
     expect(response.headers.get("location")).toBeNull();
   });
 
-  it("returns 404 with zero redirect for retired customization routes even when authenticated (832-NEG-02)", () => {
+  it("returns 404 with SPA recovery HTML enabled (disabled=false) for retired customization routes on direct GET/reload (832-NEG-02)", () => {
     vi.stubEnv("NODE_ENV", "development");
     const retiredRoutes = [
       "/customization/themes",
@@ -61,9 +64,16 @@ describe("proxy devOnly route containment", () => {
     ];
 
     for (const route of retiredRoutes) {
+      const unauth = proxy(makeRequest(route));
+      expect(unauth.status, `Expected 404 for unauth retired route ${route}`).toBe(404);
+      expect(unauth.disabled, `Expected disabled=false for unauth retired route ${route}`).toBe(
+        false,
+      );
+      expect(unauth.headers.get("location")).toBeNull();
+
       const response = proxy(makeRequest(route, `${STORAGE_KEYS.scr_auth_state}=1`));
       expect(response.status, `Expected 404 for retired route ${route}`).toBe(404);
-      expect(response.disabled, `Expected disabled=true for retired route ${route}`).toBe(true);
+      expect(response.disabled, `Expected disabled=false for retired route ${route}`).toBe(false);
       expect(response.headers.get("location")).toBeNull();
     }
   });
