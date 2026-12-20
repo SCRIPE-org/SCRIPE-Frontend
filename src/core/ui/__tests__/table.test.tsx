@@ -72,15 +72,38 @@ describe("Table primitives", () => {
       );
     }
 
-    // Custom className suppresses default hover:bg-nx-hover so consumer controls hover
+    // Explicit consumer hover:bg-* overrides default hover:bg-nx-hover via customTwMerge;
+    // custom className without hover:bg-* retains default hover and transition tokens.
     expect(selectedWithProp.className).toContain("custom-row-hover");
+    expect(selectedWithProp.className).toContain("hover:bg-nx-raised");
     expect(selectedWithProp.className).not.toContain("hover:bg-nx-hover");
+    expect(selectedWithAttr.className).toContain("hover:bg-nx-hover");
+    expect(selectedWithAttr.className).toContain("transition-colors");
 
     // Default row without className keeps the calm background-only hover
     expect(unselectedDefault.className).toContain("hover:bg-nx-hover");
     expect(unselectedDefault.className).toContain(
       "ltr:[&[data-state=selected]>td:first-child]:shadow-[inset_2px_0_0_var(--nx-accent)]",
     );
+  });
+
+  it("styles disabled TableRow with raised token surface instead of opacity-50", () => {
+    render(
+      <Table>
+        <TableBody>
+          <TableRow disabled>
+            <TableCell>Disabled row</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+
+    const disabledRow = screen.getByRole("row");
+    expect(disabledRow).toHaveAttribute("aria-disabled", "true");
+    expect(disabledRow.className).toContain("pointer-events-none");
+    expect(disabledRow.className).toContain("bg-nx-raised");
+    expect(disabledRow.className).toContain("text-nx-ink-3");
+    expect(disabledRow.className).not.toContain("opacity-50");
   });
 
   it("renders TableHead sentence-case styling, sort state, numeric tabular alignment, and density spacing", () => {

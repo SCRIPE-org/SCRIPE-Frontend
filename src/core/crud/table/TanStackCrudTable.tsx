@@ -1424,15 +1424,19 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   );
 
   const getRowClasses = (isRowSelected: boolean, isClickable: boolean) => {
-    const effectType = settings.hoverEffectType === "none" ? "slide" : settings.hoverEffectType;
-    const intensity =
-      settings.hoverEffectIntensity === "none" ? "medium" : settings.hoverEffectIntensity;
+    const hoverDisabled =
+      settings.hoverEffectType === "none" || settings.hoverEffectIntensity === "none";
     return cn(
-      "relative border-b border-nx-line transition-colors duration-nx-micro ease-nx-enter hover:bg-nx-hover motion-reduce:transition-none",
+      "relative border-b border-nx-line transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
+      hoverDisabled
+        ? isRowSelected
+          ? "hover:bg-nx-accent-wash"
+          : "hover:bg-transparent"
+        : "hover:bg-nx-hover",
       "data-[state=selected]:bg-nx-accent-wash",
       isRowSelected && "bg-nx-accent-wash",
       isClickable && "cursor-pointer",
-      getTableHoverEffectClasses(effectType, intensity),
+      getTableHoverEffectClasses(settings.hoverEffectType, settings.hoverEffectIntensity),
     );
   };
 
@@ -2296,6 +2300,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                                 aria-valuenow={currentWidthValue}
                                 aria-valuemin={minW}
                                 aria-valuemax={maxW}
+                                // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
                                 tabIndex={0}
                                 data-testid={`resize-handle-${colCfg.key}`}
                                 onClick={(e) => e.stopPropagation()}
@@ -2377,7 +2382,10 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
               <TableBody>
                 {loading ? (
                   Array.from({ length: 5 }).map((_, rIdx) => (
-                    <TableRow key={`skeleton-${rIdx}`} className={getRowClasses(false, false)}>
+                    <TableRow
+                      key={`skeleton-${rIdx}`}
+                      className="relative border-b border-nx-line transition-none hover:bg-transparent"
+                    >
                       {hasSelection && (
                         <TableCell className={cn("w-12 text-center", cellDensityClass)}>
                           <Skeleton className="mx-auto size-4 rounded-nx-sm" />

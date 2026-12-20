@@ -105,15 +105,14 @@ const SELECTED_ROW_CLASSES =
 
 const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
   ({ className, selected, clickable, disabled, striped, tabIndex, ...props }, ref) => {
-    // A consumer-supplied className controls the row's hover treatment so
-    // callers like data grids can layer their own hover classes, while the
-    // default branch applies the calm background-only hover crossfade. In both
-    // cases, selected rows always render the accent wash and 2px inline-start
-    // accent rail (applied on the first cell via ltr/rtl because collapsed
-    // table borders swallow box-shadow on <tr> itself).
-    const baseClasses = className
-      ? "border-b border-nx-line"
-      : "border-b border-nx-line transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none hover:bg-nx-hover";
+    // Always emit the calm row hover/transition defaults; callers that need a
+    // static, skeleton, or custom row hover pass an overriding hover:bg-* class
+    // (merged via customTwMerge) plus transition-none when motion is undesired.
+    // Selected rows always render the accent wash and 2px inline-start accent
+    // rail (applied on the first cell via ltr/rtl because collapsed table
+    // borders swallow box-shadow on <tr> itself).
+    const baseClasses =
+      "border-b border-nx-line transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none hover:bg-nx-hover";
 
     return (
       <tr
@@ -130,7 +129,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
           // lit edge renders as an inset accent outline instead of --nx-focus.
           clickable &&
             "cursor-pointer outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-nx-accent",
-          disabled && "pointer-events-none opacity-50",
+          disabled && "pointer-events-none bg-nx-raised text-nx-ink-3 hover:bg-nx-raised",
           className,
         )}
         {...props}

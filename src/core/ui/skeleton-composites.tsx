@@ -125,7 +125,7 @@ export function TableSkeleton({
     >
       <Table>
         <TableHeader className="border-b border-nx-line bg-nx-surface">
-          <TableRow className="border-b border-nx-line hover:bg-nx-surface">
+          <TableRow className="border-b border-nx-line transition-none hover:bg-nx-surface">
             {hasSelection && (
               <TableHead className={cn("w-12 text-center", cellClass)}>
                 <Skeleton shape="block" className="mx-auto size-4 rounded-nx-sm" />
@@ -154,7 +154,7 @@ export function TableSkeleton({
         </TableHeader>
         <TableBody>
           {Array.from({ length: rowCount }, (_, rowIdx) => (
-            <TableRow key={rowIdx}>
+            <TableRow key={rowIdx} className="transition-none hover:bg-transparent">
               {hasSelection && (
                 <TableCell className={cn("w-12 text-center", cellClass)}>
                   <Skeleton shape="block" className="mx-auto size-4 rounded-nx-sm" />
