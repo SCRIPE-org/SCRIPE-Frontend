@@ -49,14 +49,28 @@ import { SaveAsThemeModal } from "../components/SaveAsThemeModal";
  */
 export function CustomizerStudioView() {
   useModuleLocales(() => import("@modules/customization/studio/locales"), "customization-studio");
-  const { t } = useI18n();
   const searchParams = useSearchParams();
-  const [showSaveAsTheme, setShowSaveAsTheme] = useState(false);
-  const handleSaveAsTheme = useCallback(() => setShowSaveAsTheme(true), []);
-
-  // Drilldown: read target tenant from URL params
   const targetTenantId = searchParams?.get("tenantId") || undefined;
   const targetTenantName = searchParams?.get("tenantName") || undefined;
+  return (
+    <StudioEditor
+      key={targetTenantId ? "tenant:" + targetTenantId : "self"}
+      targetTenantId={targetTenantId}
+      targetTenantName={targetTenantName}
+    />
+  );
+}
+function StudioEditor({
+  targetTenantId,
+  targetTenantName,
+}: {
+  targetTenantId?: string;
+  targetTenantName?: string;
+}) {
+  const { t } = useI18n();
+
+  const [showSaveAsTheme, setShowSaveAsTheme] = useState(false);
+  const handleSaveAsTheme = useCallback(() => setShowSaveAsTheme(true), []);
 
   const vm = useStudioViewModel({
     targetTenantId,
@@ -81,7 +95,7 @@ export function CustomizerStudioView() {
   // Only runs ONCE. The store's internal per-page state handles the rest.
   const hasInitializedBuilder = useRef(false);
   useEffect(() => {
-    if (hasInitializedBuilder.current) return;
+    if (vm.isLoading || hasInitializedBuilder.current) return;
     if (!draft || !draft.canvasComponents) return;
 
     // Build per-page components from draft's pageOverrides
@@ -113,7 +127,7 @@ export function CustomizerStudioView() {
     );
     builderStore.setPositionMode(draft.canvasPositionMode || "absolute");
     hasInitializedBuilder.current = true;
-  }, [draft]);
+  }, [draft, vm.isLoading]);
 
   // ── SYNC 2: Page switch → use builder store's own per-page management ──
   // The builder store has `setActivePage()` which saves current page's components
@@ -354,7 +368,7 @@ export function CustomizerStudioView() {
         onPublish={vm.publish}
         onDiscard={vm.discard}
         onSaveDraft={vm.saveDraft}
-        onReset={vm.resetBranding}
+        onReset={targetTenantId ? undefined : vm.resetBranding}
         onExitPreview={vm.exitThemePreview}
         onRefresh={vm.refreshDraft}
         onSaveAsTheme={handleSaveAsTheme}

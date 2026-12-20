@@ -31,6 +31,8 @@ export interface BrandingResponseJson {
   privacyPolicyUrl: string | null;
   settingsVersion: number;
   isSafeMode: boolean;
+  draftDashboardThemeJson?: string | null;
+  mode?: string | null;
 }
 
 /** Audit log entry JSON from API */
@@ -81,6 +83,8 @@ export class BrandingModel {
     public readonly privacyPolicyUrl: string | null,
     public readonly settingsVersion: number,
     public readonly isSafeMode: boolean,
+    public readonly draftDashboardThemeJson?: string | null,
+    public readonly mode?: string | null,
   ) {}
 
   static fromJson(json: BrandingResponseJson): BrandingModel {
@@ -105,6 +109,8 @@ export class BrandingModel {
       json.privacyPolicyUrl,
       json.settingsVersion ?? 0,
       json.isSafeMode ?? false,
+      json.draftDashboardThemeJson,
+      json.mode,
     );
   }
 
@@ -130,6 +136,8 @@ export class BrandingModel {
       privacyPolicyUrl: this.privacyPolicyUrl,
       settingsVersion: this.settingsVersion,
       isSafeMode: this.isSafeMode,
+      draftDashboardThemeJson: this.draftDashboardThemeJson,
+      mode: this.mode,
     };
   }
 }
