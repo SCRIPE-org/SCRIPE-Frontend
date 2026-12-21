@@ -69,6 +69,8 @@ export interface DataGridFilterRule {
 export interface DataGridFilterGroup {
   logic: "AND" | "OR";
   rules: DataGridFilterRule[];
+  /** True when FLS/allowlist sanitization dropped at least one branch of an OR group (fail closed). */
+  hasBlockedOrBranch?: boolean;
 }
 
 /** Removable active filter chip surfaced in the adaptive toolbar. */

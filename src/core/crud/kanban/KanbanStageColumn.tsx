@@ -136,11 +136,17 @@ export const KanbanStageColumn = memo(function KanbanStageColumn({
       />
 
       {isCollapsed ? (
-        <div
-          aria-hidden="true"
+        <button
+          type="button"
+          aria-expanded="false"
+          aria-label={t("crud.kanban.collapsedStageRail", {
+            label: stage.label,
+            count: items.length,
+            defaultValue: `${stage.label} (${items.length} items) — expand column`,
+          })}
           data-testid={`kanban-collapsed-rail-${stage.stageKey}`}
           onClick={() => setIsCollapsed(false)}
-          className="flex flex-1 cursor-pointer flex-col items-center gap-3 py-3 px-1 text-nx-ink-2 hover:bg-nx-hover rounded-b-nx-lg transition-colors duration-nx-micro select-none"
+          className="flex flex-1 w-full cursor-pointer flex-col items-center gap-3 py-3 px-1 text-nx-ink-2 hover:bg-nx-hover focus-visible:outline-none focus-visible:shadow-nx-focus rounded-b-nx-lg transition-colors duration-nx-micro motion-reduce:transition-none select-none"
         >
           <span className="rounded-full border border-nx-line bg-nx-raised px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-nx-ink-2">
             {items.length}
@@ -148,7 +154,7 @@ export const KanbanStageColumn = memo(function KanbanStageColumn({
           <span className="text-xs font-semibold tracking-wide text-nx-ink-2 [writing-mode:vertical-rl] rotate-180 truncate max-h-48">
             {stage.label}
           </span>
-        </div>
+        </button>
       ) : (
         <>
           <KanbanStageColumnList

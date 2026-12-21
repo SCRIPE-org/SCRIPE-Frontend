@@ -35,6 +35,8 @@ export interface CrudCalendarSectionProps<TItem = any> {
   timeZone?: string;
   /** True while initial data is loading — renders CalendarSkeleton instead of empty grid/agenda. */
   loading?: boolean;
+  /** Optional handler invoked when a user activates a default calendar event chip. */
+  onItemClick?: (item: TItem) => void;
 }
 
 const MAX_CELL_CHIPS = 3;
@@ -207,6 +209,7 @@ function CrudCalendarSectionInner<TItem = any>({
   onCalendarMonthChange,
   timeZone,
   loading = false,
+  onItemClick,
 }: CrudCalendarSectionProps<TItem>) {
   const { t, language, direction } = useCrudI18n();
   const intlLocale = resolveIntlLocale(language);
@@ -293,12 +296,12 @@ function CrudCalendarSectionInner<TItem = any>({
   }
 
   if (calendarLayout === "month-grid") {
-    const activeMonthPrefix = `${activeMonth.getFullYear()}-${String(
-      activeMonth.getMonth() + 1,
-    ).padStart(2, "0")}-`;
+    const resolvedTz = timeZone && isValidTimeZoneId(timeZone) ? timeZone : undefined;
+    const activeMonthPrefix = `${resolvedTz ? formatDateKeyInZone(activeMonth, resolvedTz).slice(0, 7) : localCalendarKey(activeMonth.getFullYear(), activeMonth.getMonth(), 1).slice(0, 7)}-`;
     const monthTitle = new Intl.DateTimeFormat(intlLocale, {
       month: "long",
       year: "numeric",
+      ...(resolvedTz ? { timeZone: resolvedTz } : {}),
     }).format(activeMonth);
     const primaryColumn = columns[0];
 
@@ -323,7 +326,7 @@ function CrudCalendarSectionInner<TItem = any>({
               onClick={() =>
                 setMonth(new Date(activeMonth.getFullYear(), activeMonth.getMonth() - 1, 1))
               }
-              className="h-8 w-8 p-0"
+              className="h-9 w-9 p-0"
             >
               <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
             </Button>
@@ -332,7 +335,7 @@ function CrudCalendarSectionInner<TItem = any>({
               variant="outline"
               size="sm"
               onClick={() => setMonth(new Date())}
-              className="h-8 px-3 text-xs"
+              className="h-9 px-3 text-xs"
             >
               {t("crud.calendar.today", { defaultValue: "Today" })}
             </Button>
@@ -344,7 +347,7 @@ function CrudCalendarSectionInner<TItem = any>({
               onClick={() =>
                 setMonth(new Date(activeMonth.getFullYear(), activeMonth.getMonth() + 1, 1))
               }
-              className="h-8 w-8 p-0"
+              className="h-9 w-9 p-0"
             >
               <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
             </Button>
@@ -413,16 +416,50 @@ function CrudCalendarSectionInner<TItem = any>({
                         );
                       }
                       const rawPrimary = primaryColumn ? row?.[primaryColumn.key] : undefined;
-                      const chipLabel = primaryColumn?.render
+                      const renderedPrimary = primaryColumn?.render
                         ? primaryColumn.render(rawPrimary, row, idx)
-                        : String(rawPrimary ?? row?.name ?? row?.title ?? rowKey);
+                        : undefined;
+                      // Keep chip <button> strictly phrasing-content (no nested block <div> / <button> / <a>).
+                      const chipLabel =
+                        typeof renderedPrimary === "string" || typeof renderedPrimary === "number"
+                          ? renderedPrimary
+                          : String(
+                              rawPrimary ?? row?.name ?? row?.title ?? row?.groupName ?? rowKey,
+                            );
+                      if (onItemClick) {
+                        return (
+                          <button
+                            key={rowKey}
+                            type="button"
+                            onClick={() => onItemClick(row)}
+                            className="block w-full truncate rounded-nx-sm border border-nx-line bg-nx-raised px-1.5 py-1 text-start text-[11px] font-medium text-nx-ink hover:border-nx-line-hi hover:bg-nx-hover focus-visible:outline-none focus-visible:shadow-nx-focus"
+                          >
+                            {chipLabel}
+                          </button>
+                        );
+                      }
                       return (
-                        <div
-                          key={rowKey}
-                          className="truncate rounded-nx-sm border border-nx-line bg-nx-raised px-1.5 py-0.5 text-[11px] font-medium text-nx-ink"
-                        >
-                          {chipLabel}
-                        </div>
+                        <Popover key={rowKey}>
+                          <PopoverTrigger asChild>
+                            <button
+                              type="button"
+                              className="block w-full truncate rounded-nx-sm border border-nx-line bg-nx-raised px-1.5 py-1 text-start text-[11px] font-medium text-nx-ink hover:border-nx-line-hi hover:bg-nx-hover focus-visible:outline-none focus-visible:shadow-nx-focus"
+                            >
+                              {chipLabel}
+                            </button>
+                          </PopoverTrigger>
+                          <PopoverContent
+                            align="start"
+                            className="w-[min(20rem,calc(100vw-2rem))] p-3"
+                          >
+                            <DefaultCalendarItemCard
+                              row={row}
+                              idx={idx}
+                              columns={columns}
+                              actionButtons={actionButtons}
+                            />
+                          </PopoverContent>
+                        </Popover>
                       );
                     })}
 
@@ -433,7 +470,7 @@ function CrudCalendarSectionInner<TItem = any>({
                             type="button"
                             variant="ghost"
                             size="sm"
-                            className="h-6 w-full justify-start px-1.5 text-[11px] font-semibold text-nx-accent"
+                            className="min-h-8 h-auto w-full justify-start px-1.5 py-1 text-[11px] font-semibold text-nx-accent"
                           >
                             {t("crud.calendar.moreItems", {
                               count: overflowCount,
@@ -441,7 +478,10 @@ function CrudCalendarSectionInner<TItem = any>({
                             })}
                           </Button>
                         </PopoverTrigger>
-                        <PopoverContent align="start" className="w-80 space-y-2 p-3">
+                        <PopoverContent
+                          align="start"
+                          className="w-[min(20rem,calc(100vw-2rem))] space-y-2 p-3"
+                        >
                           <div className="border-b border-nx-line pb-2 text-xs font-semibold text-nx-ink tabular-nums">
                             {t("crud.calendar.dayAgenda", {
                               date: formatCalendarDayHeading(cell.dateKey, intlLocale),

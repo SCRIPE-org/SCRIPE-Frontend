@@ -515,9 +515,19 @@ export function useDataGridPreferences<TItem = unknown>({
   }, []);
 
   const setViewMode = useCallback((viewMode: string | undefined) => {
-    setHasStoredOverride(true);
-    setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
-    setPreferences((prev) => (prev.viewMode === viewMode ? prev : { ...prev, viewMode }));
+    if (viewMode !== undefined) {
+      setHasStoredOverride(true);
+      setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
+    }
+    setPreferences((prev) => {
+      if (viewMode === undefined) {
+        if (prev.viewMode === undefined) return prev;
+        const next = { ...prev };
+        delete next.viewMode;
+        return next;
+      }
+      return prev.viewMode === viewMode ? prev : { ...prev, viewMode };
+    });
   }, []);
 
   const setSummaryExpanded = useCallback((summaryExpanded: boolean | undefined) => {

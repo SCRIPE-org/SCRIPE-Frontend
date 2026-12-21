@@ -183,6 +183,9 @@ describe("KanbanStageColumn", () => {
     fireEvent.click(screen.getByRole("button", { name: "Collapse Negotiation" }));
     const collapsedRail = screen.getByTestId("kanban-collapsed-rail-negotiation");
     expect(collapsedRail).toBeInTheDocument();
+    expect(collapsedRail.tagName).toBe("BUTTON");
+    expect(collapsedRail).toHaveAttribute("aria-expanded", "false");
+    expect(collapsedRail).not.toHaveAttribute("aria-hidden");
     expect(collapsedRail).toHaveTextContent("Negotiation");
 
     fireEvent.click(collapsedRail);

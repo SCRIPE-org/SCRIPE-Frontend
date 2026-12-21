@@ -50,6 +50,7 @@ export function useGenericWorkflowKanbanState<TItem = any>(
   const [overStageKey, setOverStageKey] = useState<string | null>(null);
   const [overSwimlaneKey, setOverSwimlaneKey] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [wipAnnouncement, setWipAnnouncement] = useState<string | null>(null);
   const [densityOverride, setDensityOverride] = useState<{
     base: CardDensity;
     value: CardDensity;
@@ -102,6 +103,13 @@ export function useGenericWorkflowKanbanState<TItem = any>(
 
   const attemptStageMove = useCallback(
     (item: TItem, sourceStageKey: string | null, targetStageKey: string | null) => {
+      const targetStage = targetStageKey
+        ? stages.find((s) => s.stageKey === targetStageKey)
+        : undefined;
+      const targetItemCount = targetStageKey
+        ? (stageItemsMap.get(targetStageKey)?.length ?? 0)
+        : undefined;
+      setWipAnnouncement(null);
       executeWorkflowStageTransition({
         item,
         sourceStageKey,
@@ -111,10 +119,13 @@ export function useGenericWorkflowKanbanState<TItem = any>(
         evaluateDropTarget,
         onMoveItem,
         setLocalError,
+        targetWipLimit: targetStage?.wipLimit,
+        targetItemCount,
+        onWipWarning: setWipAnnouncement,
         t,
       });
     },
-    [isReadOnly, pendingMoveIdSet, evaluateDropTarget, onMoveItem, t],
+    [stages, stageItemsMap, isReadOnly, pendingMoveIdSet, evaluateDropTarget, onMoveItem, t],
   );
 
   const moveItemToStage = useCallback(
@@ -197,6 +208,8 @@ export function useGenericWorkflowKanbanState<TItem = any>(
     overSwimlaneKey,
     localError,
     setLocalError,
+    wipAnnouncement,
+    setWipAnnouncement,
     currentDensity,
     setCurrentDensity,
     sensors,

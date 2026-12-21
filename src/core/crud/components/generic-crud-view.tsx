@@ -376,11 +376,12 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   const effectiveSummaryContent = props.summaryContent ?? config?.summaryContent;
 
   const isInitialLoading = Boolean(viewModel.loading && (viewModel.items?.length ?? 0) === 0);
-  const isBackgroundRefreshing = Boolean(viewModel.loading && (viewModel.items?.length ?? 0) > 0);
-
-  if (viewModel.error && viewModel.items.length === 0 && !anyModalOpen) {
-    return <ErrorMessage message={viewModel.error} onRetry={viewModel.refresh} />;
-  }
+  const isBackgroundRefreshing = Boolean(
+    (viewModel.isFetching || viewModel.loading) && (viewModel.items?.length ?? 0) > 0,
+  );
+  const isEmptyErrorState = Boolean(
+    viewModel.error && viewModel.items.length === 0 && !anyModalOpen,
+  );
 
   const { hasSavedViews, hasUnderlineTabsRow } = getCrudTabLayout(config);
 
@@ -581,180 +582,185 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       )}
 
       {(() => {
-        const activeViewBody =
-          activeViewMode !== "Table" ? (
-            <CrudCollectionLayout<T>
-              mode={activeViewMode}
-              config={config}
-              items={viewModel.items || []}
-              columns={columns}
-              loading={isInitialLoading}
-              renderRowActionButtons={renderRowActionButtons}
-              emptyState={emptyState}
-              selectedId={splitSelectedId}
-              onSelectId={setSplitSelectedId}
-              title={title}
-            />
-          ) : (
-            (() => {
-              const tableColumns =
-                isOperationalSplit && !isBelowLg
-                  ? columns.filter((col) => !col.hideWhenSplit)
-                  : columns;
+        const activeViewBody = isEmptyErrorState ? (
+          <ErrorMessage message={viewModel.error!} onRetry={viewModel.refresh} />
+        ) : activeViewMode !== "Table" ? (
+          <CrudCollectionLayout<T>
+            mode={activeViewMode}
+            config={config}
+            items={viewModel.items || []}
+            columns={columns}
+            loading={isInitialLoading}
+            isRefreshing={isBackgroundRefreshing}
+            error={viewModel.error}
+            onRetry={viewModel.refresh}
+            pagination={pagination}
+            renderRowActionButtons={renderRowActionButtons}
+            emptyState={emptyState}
+            selectedId={splitSelectedId}
+            onSelectId={setSplitSelectedId}
+            title={title}
+          />
+        ) : (
+          (() => {
+            const tableColumns =
+              isOperationalSplit && !isBelowLg
+                ? columns.filter((col) => !col.hideWhenSplit)
+                : columns;
 
-              const hasPriorityTiers = columns.some(
-                (col) => Boolean(col.priority) || Boolean(col.defaultHidden),
-              );
-              const integratedLeadingNode =
-                isIntegratedToolbar && (savedViewSelectorNode || config?.toolbarContent) ? (
-                  <>
-                    {savedViewSelectorNode}
-                    {config?.toolbarContent}
-                  </>
-                ) : undefined;
-              const integratedTrailingNode =
-                isIntegratedToolbar &&
-                (showToolbarDataExchange || showToolbarViewSwitcher || recordExperienceConfig) ? (
-                  <>
-                    {showToolbarDataExchange && dataExchangeActions}
-                    {recordExperienceConfig && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        data-testid="crud-record-display-trigger"
-                        onClick={() => setRecordPrefsOpen(true)}
-                        className="h-8 gap-1.5 text-xs"
-                      >
-                        <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>
-                          {t("recordExperience.toolbarTrigger", { defaultValue: "Record display" })}
-                        </span>
-                      </Button>
-                    )}
-                    {showToolbarViewSwitcher && (
-                      <CrudViewSwitcher {...switcherProps} className="max-w-full" />
-                    )}
-                  </>
-                ) : undefined;
+            const hasPriorityTiers = columns.some(
+              (col) => Boolean(col.priority) || Boolean(col.defaultHidden),
+            );
+            const integratedLeadingNode =
+              isIntegratedToolbar && (savedViewSelectorNode || config?.toolbarContent) ? (
+                <>
+                  {savedViewSelectorNode}
+                  {config?.toolbarContent}
+                </>
+              ) : undefined;
+            const integratedTrailingNode =
+              isIntegratedToolbar &&
+              (showToolbarDataExchange || showToolbarViewSwitcher || recordExperienceConfig) ? (
+                <>
+                  {showToolbarDataExchange && dataExchangeActions}
+                  {recordExperienceConfig && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      data-testid="crud-record-display-trigger"
+                      onClick={() => setRecordPrefsOpen(true)}
+                      className="h-8 gap-1.5 text-xs"
+                    >
+                      <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>
+                        {t("recordExperience.toolbarTrigger", { defaultValue: "Record display" })}
+                      </span>
+                    </Button>
+                  )}
+                  {showToolbarViewSwitcher && (
+                    <CrudViewSwitcher {...switcherProps} className="max-w-full" />
+                  )}
+                </>
+              ) : undefined;
 
-              const customTableProps = config?.customTableProps;
-              const integratedTableProps = crudTableDefaults<T>({
-                props,
-                model: viewModel,
-                leading: integratedLeadingNode,
-                trailing: integratedTrailingNode,
-                density: tableDensityOverride,
-                onDensityChange: setTableDensityOverride,
-                focusMode: isTableFocusMode,
-                onFocusModeChange: setIsTableFocusMode,
-                onExport: handleCsvExport,
-                hasPriorityTiers,
-                ownsBulkBar: ownsBulkBarInTable,
-                bulkActions: wrappedTableBulkActions,
-              });
-              const { activate, ...rowOptions } = crudTableRows<T>({
-                props,
-                selectedRowId,
-                drawerItem: activeDetailDrawerItem,
-              });
+            const customTableProps = config?.customTableProps;
+            const integratedTableProps = crudTableDefaults<T>({
+              props,
+              model: viewModel,
+              leading: integratedLeadingNode,
+              trailing: integratedTrailingNode,
+              density: tableDensityOverride,
+              onDensityChange: setTableDensityOverride,
+              focusMode: isTableFocusMode,
+              onFocusModeChange: setIsTableFocusMode,
+              onExport: handleCsvExport,
+              hasPriorityTiers,
+              ownsBulkBar: ownsBulkBarInTable,
+              bulkActions: wrappedTableBulkActions,
+            });
+            const { activate, ...rowOptions } = crudTableRows<T>({
+              props,
+              selectedRowId,
+              drawerItem: activeDetailDrawerItem,
+            });
 
-              const tableElement = (
-                <TanStackCrudTable
-                  data={viewModel.items}
-                  columns={tableColumns}
-                  resource={config?.resource}
-                  actions={
-                    recordExperienceConfig
-                      ? [
-                          ...(actions ?? []).filter(
-                            (action) => !isPresentationModeMenuAction(action),
-                          ),
-                          ...((actions ?? []).some(
-                            (action) => action.label === "View details" || action.isView,
-                          )
-                            ? []
-                            : [
-                                {
-                                  label: t("recordExperience.actions.viewDetails", {
-                                    defaultValue: "View details",
-                                  }),
-                                  onClick: (row: T) => openRecordForView(row),
-                                  show: () => true,
-                                },
-                              ]),
-                        ]
-                      : actions
-                  }
-                  loading={isInitialLoading}
-                  refreshing={isBackgroundRefreshing}
-                  embeddedInLoadingRegion
-                  selectable={config?.enableBulkActions === true}
-                  selectedItems={viewModel.selectedItems}
-                  onSelectionChange={
-                    config?.enableBulkActions === true ? viewModel.setSelectedItems : undefined
-                  }
-                  pagination={pagination}
-                  onSearch={search?.onChange}
-                  searchValue={search?.value}
-                  searchInputRef={search?.inputRef ?? activeSearchInputRef}
-                  searchPlaceholder={search?.placeholder}
-                  searchDebounceMs={config?.searchConfig?.debounceMs}
-                  emptyMessage={
-                    emptyState || <EmptyState bare icon={Inbox} title={t("common.noData")} />
-                  }
-                  stickyActions={config?.stickyActions}
-                  renderActions={
-                    config?.renderActions ? (row) => config.renderActions?.(row as T) : undefined
-                  }
-                  renderMobileCard={
-                    config?.renderMobileCard
-                      ? (row, rowActions) =>
-                          config.renderMobileCard?.(
-                            row as T,
-                            rowActions as CrudAction<T>[] | undefined,
-                          )
-                      : undefined
-                  }
-                  {...integratedTableProps}
-                  {...(customTableProps || {})}
-                  tableId={customTableProps?.tableId ?? resolvedTableId}
-                  {...rowOptions}
-                  onRowClick={
-                    activate
-                      ? (row) =>
-                          activate(row, {
-                            selectRow: handleOperationalRowClick,
-                            openRecord: openRecordForView,
-                            openDrawer: setDetailDrawerItem,
-                          })
-                      : undefined
-                  }
-                  {...resolveCrudSorting(isClientSideSorting, customTableProps, viewModel)}
-                />
-              );
+            const tableElement = (
+              <TanStackCrudTable
+                data={viewModel.items}
+                columns={tableColumns}
+                resource={config?.resource}
+                actions={
+                  recordExperienceConfig
+                    ? [
+                        ...(actions ?? []).filter(
+                          (action) => !isPresentationModeMenuAction(action),
+                        ),
+                        ...((actions ?? []).some(
+                          (action) => action.label === "View details" || action.isView,
+                        )
+                          ? []
+                          : [
+                              {
+                                label: t("recordExperience.actions.viewDetails", {
+                                  defaultValue: "View details",
+                                }),
+                                onClick: (row: T) => openRecordForView(row),
+                                show: () => true,
+                              },
+                            ]),
+                      ]
+                    : actions
+                }
+                loading={isInitialLoading}
+                refreshing={isBackgroundRefreshing}
+                embeddedInLoadingRegion
+                selectable={config?.enableBulkActions === true}
+                selectedItems={viewModel.selectedItems}
+                onSelectionChange={
+                  config?.enableBulkActions === true ? viewModel.setSelectedItems : undefined
+                }
+                pagination={pagination}
+                onSearch={search?.onChange}
+                searchValue={search?.value}
+                searchInputRef={search?.inputRef ?? activeSearchInputRef}
+                searchPlaceholder={search?.placeholder}
+                searchDebounceMs={config?.searchConfig?.debounceMs}
+                emptyMessage={
+                  emptyState || <EmptyState bare icon={Inbox} title={t("common.noData")} />
+                }
+                stickyActions={config?.stickyActions}
+                renderActions={
+                  config?.renderActions ? (row) => config.renderActions?.(row as T) : undefined
+                }
+                renderMobileCard={
+                  config?.renderMobileCard
+                    ? (row, rowActions) =>
+                        config.renderMobileCard?.(
+                          row as T,
+                          rowActions as CrudAction<T>[] | undefined,
+                        )
+                    : undefined
+                }
+                {...integratedTableProps}
+                {...(customTableProps || {})}
+                tableId={customTableProps?.tableId ?? resolvedTableId}
+                {...rowOptions}
+                onRowClick={
+                  activate
+                    ? (row) =>
+                        activate(row, {
+                          selectRow: handleOperationalRowClick,
+                          openRecord: openRecordForView,
+                          openDrawer: setDetailDrawerItem,
+                        })
+                    : undefined
+                }
+                {...resolveCrudSorting(isClientSideSorting, customTableProps, viewModel)}
+              />
+            );
 
-              if (!isOperationalSplit || (!viewModel.items?.length && !viewModel.loading)) {
-                return tableElement;
-              }
+            if (!isOperationalSplit || (!viewModel.items?.length && !viewModel.loading)) {
+              return tableElement;
+            }
 
-              return (
-                <CrudOperationalInspector<T>
-                  config={config}
-                  title={title}
-                  columns={columns}
-                  desktopInspectorItem={desktopInspectorItem}
-                  explicitSelectedSplitItem={explicitSelectedSplitItem}
-                  isBelowLg={isBelowLg}
-                  loading={viewModel.loading}
-                  onClear={handleClearOperationalSelection}
-                  renderRowActionButtons={renderRowActionButtons}
-                >
-                  {tableElement}
-                </CrudOperationalInspector>
-              );
-            })()
-          );
+            return (
+              <CrudOperationalInspector<T>
+                config={config}
+                title={title}
+                columns={columns}
+                desktopInspectorItem={desktopInspectorItem}
+                explicitSelectedSplitItem={explicitSelectedSplitItem}
+                isBelowLg={isBelowLg}
+                loading={viewModel.loading}
+                onClear={handleClearOperationalSelection}
+                renderRowActionButtons={renderRowActionButtons}
+              >
+                {tableElement}
+              </CrudOperationalInspector>
+            );
+          })()
+        );
 
         const effectiveRenderer = props.renderDetailDrawer ?? config?.renderDetailDrawer;
         function editForRecord(record: T) {

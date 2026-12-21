@@ -57,8 +57,12 @@ function CrudSplitPaneSectionInner<TItem = any>({
     );
   }
 
-  const selectedRow: any =
-    items.find((r: any) => String(r?.id) === String(selectedId)) || items[0] || null;
+  const hasExplicitSelection = selectedId !== null && selectedId !== undefined && selectedId !== "";
+  const matchedSelectedRow: any = hasExplicitSelection
+    ? (items.find((r: any) => String(r?.id) === String(selectedId)) ?? null)
+    : null;
+  const selectedRow: any = hasExplicitSelection ? matchedSelectedRow : (items[0] ?? null);
+  const isSelectionMissing = hasExplicitSelection && !matchedSelectedRow && items.length > 0;
 
   return (
     <div dir={direction} className="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -103,24 +107,20 @@ function CrudSplitPaneSectionInner<TItem = any>({
               const secondaryRaw = secondaryCol ? row[secondaryCol.key] : undefined;
 
               return (
-                <div
-                  key={rowKey}
-                  className={cn(
-                    "relative w-full rounded-nx-md border p-3 text-start transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-                    isCurrent
-                      ? "border-nx-accent bg-nx-accent-wash before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-full before:bg-nx-accent"
-                      : "border-nx-line bg-nx-surface hover:border-nx-line-hi hover:bg-nx-hover",
-                  )}
-                >
-                  <Button
+                <div key={rowKey} className="relative w-full">
+                  <button
                     type="button"
-                    variant="ghost"
                     aria-pressed={isCurrent}
                     aria-label={itemLabel}
                     onClick={() => onSelectId(String(row?.id))}
-                    className="absolute inset-0 z-0 h-auto w-full rounded-nx-md p-0 text-start hover:bg-transparent active:shadow-none focus-visible:outline-none focus-visible:shadow-nx-focus"
+                    className={cn(
+                      "absolute inset-0 z-0 h-full w-full cursor-pointer rounded-nx-md border transition-colors duration-nx-micro ease-nx-enter focus-visible:outline-none focus-visible:shadow-nx-focus motion-reduce:transition-none",
+                      isCurrent
+                        ? "border-nx-accent bg-nx-accent-wash before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-full before:bg-nx-accent"
+                        : "border-nx-line bg-nx-surface hover:border-nx-line-hi hover:bg-nx-hover",
+                    )}
                   />
-                  <div className="relative z-10 pointer-events-none flex min-w-0 flex-col items-start [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
+                  <div className="relative z-10 pointer-events-none flex w-full min-w-0 flex-col items-start p-3 text-start [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_input]:pointer-events-auto [&_select]:pointer-events-auto">
                     <div
                       className={cn(
                         "w-full truncate text-sm font-medium text-nx-ink",
@@ -197,6 +197,27 @@ function CrudSplitPaneSectionInner<TItem = any>({
               </div>
             </div>
           )
+        ) : isSelectionMissing ? (
+          <EmptyState
+            bare
+            icon={Inbox}
+            title={t("crud.split.selectionMissing", {
+              defaultValue: "Selected item is not in the current view",
+            })}
+            action={
+              items[0] ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onSelectId(String((items[0] as any)?.id ?? ""))}
+                  className="min-h-9"
+                >
+                  {t("crud.split.selectFirst", { defaultValue: "View first item" })}
+                </Button>
+              ) : undefined
+            }
+          />
         ) : (
           emptyState || <EmptyState bare icon={Inbox} title={resolvedEmptyLabel} />
         )}

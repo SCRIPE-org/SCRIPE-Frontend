@@ -60,4 +60,74 @@ describe("CrudCalendarSection", () => {
 
     expect(screen.getByText("2026-07-16")).toBeInTheDocument();
   });
+
+  it("renders default month chips as keyboard-accessible buttons with viewport-bounded popovers", () => {
+    const onItemClick = vi.fn();
+    const month = new Date(2026, 6, 15);
+    const items = [{ id: "1", title: "Session Alpha", startUtc: "2026-07-15T10:00:00.000Z" }];
+
+    const { rerender } = render(
+      <CrudCalendarSection
+        items={items}
+        columns={columns}
+        calendarDateField="startUtc"
+        calendarLayout="month-grid"
+        calendarMonth={month}
+        timeZone="UTC"
+      />,
+    );
+
+    const chipButton = screen.getByRole("button", { name: "Session Alpha" });
+    expect(chipButton).toBeInTheDocument();
+    fireEvent.click(chipButton);
+    expect(screen.getAllByText("Session").length).toBeGreaterThanOrEqual(2);
+    expect(document.querySelector("[data-radix-popper-content-wrapper] > *")?.className).toContain(
+      "calc(100vw-2rem)",
+    );
+
+    rerender(
+      <CrudCalendarSection
+        items={items}
+        columns={columns}
+        calendarDateField="startUtc"
+        calendarLayout="month-grid"
+        calendarMonth={month}
+        timeZone="UTC"
+        onItemClick={onItemClick}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Session Alpha" }));
+    expect(onItemClick).toHaveBeenCalledWith(items[0]);
+  });
+
+  it("falls back to plain text phrasing inside month-grid button chips when primaryColumn.render returns JSX", () => {
+    const month = new Date(2026, 6, 15);
+    const items = [{ id: "1", title: "Session Beta", startUtc: "2026-07-15T10:00:00.000Z" }];
+    const { container } = render(
+      <CrudCalendarSection
+        items={items}
+        columns={[
+          {
+            key: "title",
+            label: "Session",
+            render: (val) => (
+              <div className="block-cell">
+                <a href="/sessions/1">{String(val)}</a>
+              </div>
+            ),
+          },
+          { key: "startUtc", label: "Start" },
+        ]}
+        calendarDateField="startUtc"
+        calendarLayout="month-grid"
+        calendarMonth={month}
+        timeZone="UTC"
+      />,
+    );
+
+    const chipButton = screen.getByRole("button", { name: "Session Beta" });
+    expect(chipButton.querySelector("div")).toBeNull();
+    expect(container.querySelector("button a")).toBeNull();
+  });
 });

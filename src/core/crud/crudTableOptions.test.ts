@@ -131,7 +131,7 @@ describe("CRUD table defaults", () => {
 });
 
 describe("CRUD row interactions", () => {
-  it("selects before opening the record and running explicit and custom callbacks", () => {
+  it("selects exclusively in operational-split before running explicit and custom callbacks", () => {
     const trace: string[] = [];
     const options = crudTableRows<Row>({
       props: {
@@ -161,7 +161,50 @@ describe("CRUD row interactions", () => {
         openDrawer: () => trace.push("drawer"),
       },
     );
-    expect(trace).toEqual(["select", "record", "direct", "custom"]);
+    expect(trace).toEqual(["select", "direct", "custom"]);
+  });
+  it("opens the record experience or drawer when not in operational-split mode", () => {
+    const trace: string[] = [];
+    const recordOptions = crudTableRows<Row>({
+      props: {
+        config: {
+          ...config,
+          recordExperience: { registryKey: "fees" },
+        },
+        onRowClick: () => trace.push("direct"),
+        renderDetailDrawer: () => null,
+      },
+      selectedRowId: null,
+      drawerItem: null,
+    });
+    recordOptions.activate?.(
+      { id: 3 },
+      {
+        selectRow: () => trace.push("select"),
+        openRecord: () => trace.push("record"),
+        openDrawer: () => trace.push("drawer"),
+      },
+    );
+    expect(trace).toEqual(["record", "direct"]);
+
+    trace.length = 0;
+    const drawerOptions = crudTableRows<Row>({
+      props: {
+        config,
+        renderDetailDrawer: () => null,
+      },
+      selectedRowId: null,
+      drawerItem: null,
+    });
+    drawerOptions.activate?.(
+      { id: 4 },
+      {
+        selectRow: () => trace.push("select"),
+        openRecord: () => trace.push("record"),
+        openDrawer: () => trace.push("drawer"),
+      },
+    );
+    expect(trace).toEqual(["drawer"]);
   });
   it("does not install row activation for a passive screen and preserves a zero ID", () => {
     const options = crudTableRows<Row>({ props: {}, selectedRowId: null, drawerItem: { id: 0 } });

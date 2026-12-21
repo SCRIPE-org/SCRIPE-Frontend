@@ -144,12 +144,23 @@ export function sanitizeFilterGroupForFls(
     ? new Set(Array.from(allowedFieldKeys, (k) => k.toLowerCase()))
     : null;
 
+  let droppedOrBranch = false;
   const rules = group.rules.filter((rule) => {
-    if (!rule || typeof rule.fieldKey !== "string" || !rule.fieldKey.trim()) return false;
-    if (isRestricted(rule.fieldKey)) return false;
-    if (normalizedAllowed && !normalizedAllowed.has(rule.fieldKey.toLowerCase())) return false;
-    return true;
+    const allowed =
+      Boolean(rule && typeof rule.fieldKey === "string" && rule.fieldKey.trim()) &&
+      !isRestricted(rule.fieldKey) &&
+      (!normalizedAllowed || normalizedAllowed.has(rule.fieldKey.toLowerCase()));
+    if (!allowed && logic === "OR") {
+      droppedOrBranch = true;
+    }
+    return allowed;
   });
+
+  if (droppedOrBranch) {
+    // Fail closed when any OR branch is stripped so callers never distort the predicate
+    // or interpret `{ logic: "OR", rules: [] }` as match-all.
+    return { logic: "AND", rules: [], hasBlockedOrBranch: true };
+  }
 
   return { logic, rules };
 }

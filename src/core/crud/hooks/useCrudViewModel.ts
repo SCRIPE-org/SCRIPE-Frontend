@@ -143,6 +143,7 @@ export function useCrudViewModel<T extends BaseEntity, TCreate = any, TUpdate = 
   const handleSearchChange = useCallback((term: string) => {
     setSearchValue(term);
     setPage(1); // Reset to page 1 on search
+    setSelectedItems([]);
   }, []);
 
   const changePage = useCallback((newPage: number) => {
@@ -152,6 +153,7 @@ export function useCrudViewModel<T extends BaseEntity, TCreate = any, TUpdate = 
   const changePageSize = useCallback((newSize: number) => {
     setPageSize(newSize);
     setPage(1);
+    setSelectedItems([]);
   }, []);
 
   // Server-side sort handler. Forwarded automatically to TanStackCrudTable by
@@ -160,12 +162,14 @@ export function useCrudViewModel<T extends BaseEntity, TCreate = any, TUpdate = 
     setSortBy(column);
     setSortDirection(direction);
     setPage(1); // Reset to page 1 — a new sort order invalidates the current page position
+    setSelectedItems([]);
   }, []);
 
   const clearSort = useCallback(() => {
     setSortBy(undefined);
     setSortDirection(undefined);
     setPage(1);
+    setSelectedItems([]);
   }, []);
 
   const openEditModal = useCallback((item: T) => {
@@ -215,6 +219,9 @@ export function useCrudViewModel<T extends BaseEntity, TCreate = any, TUpdate = 
     items: query.data?.items || [],
     pagination: query.data?.pagination || { itemsCount: 0, pageSize, page, pagesCount: 0 },
     loading: query.isLoading,
+    isFetching: query.isFetching,
+    isPlaceholderData: query.isPlaceholderData,
+    isStale: query.isStale,
     error: query.error ? (query.error as Error).message : null,
 
     // State

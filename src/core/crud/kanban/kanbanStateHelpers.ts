@@ -24,7 +24,10 @@ export function extractTargetStageKey<TItem>(
   return matched ? matched.stageKey : null;
 }
 
-/** Groups Kanban items into stage buckets while falling back unknown keys to the first stage. */
+/** Namespaced sentinel key preventing collisions with real status values named `"Unassigned"`. */
+export const UNASSIGNED_STAGE_KEY = "__scripe_unassigned__";
+
+/** Groups Kanban items into stage buckets without inflating `stages[0]` for unknown keys. */
 export function groupItemsByStage<TItem>(
   stages: WorkflowKanbanStageConfig<TItem>[],
   items: TItem[],
@@ -38,10 +41,9 @@ export function groupItemsByStage<TItem>(
     if (list) {
       list.push(item);
     } else {
-      const firstKey = stages[0]?.stageKey || "unassigned";
-      const fallbackList = map.get(firstKey);
-      if (fallbackList) fallbackList.push(item);
-      else map.set(firstKey, [item]);
+      const unknownList = map.get(UNASSIGNED_STAGE_KEY);
+      if (unknownList) unknownList.push(item);
+      else map.set(UNASSIGNED_STAGE_KEY, [item]);
     }
   }
   return map;
@@ -86,6 +88,9 @@ export interface ExecuteWorkflowStageTransitionParams<TItem> {
     evalResult?: DropEvaluationResult,
   ) => void | Promise<void>;
   setLocalError: (error: string | null) => void;
+  targetWipLimit?: number;
+  targetItemCount?: number;
+  onWipWarning?: (message: string) => void;
   t: (key: string, params?: Record<string, any>) => string;
 }
 
@@ -99,6 +104,9 @@ export function executeWorkflowStageTransition<TItem>({
   evaluateDropTarget,
   onMoveItem,
   setLocalError,
+  targetWipLimit,
+  targetItemCount,
+  onWipWarning,
   t,
 }: ExecuteWorkflowStageTransitionParams<TItem>): void {
   if (isReadOnly || !item || !targetStageKey || targetStageKey === sourceStageKey) return;
@@ -120,6 +128,19 @@ export function executeWorkflowStageTransition<TItem>({
   }
 
   setLocalError(null);
+  if (
+    targetWipLimit !== undefined &&
+    targetItemCount !== undefined &&
+    targetItemCount >= targetWipLimit
+  ) {
+    onWipWarning?.(
+      t("crud.kanban.wipExceededWarning", {
+        count: targetItemCount + 1,
+        limit: targetWipLimit,
+        defaultValue: `Moving this card exceeds the stage WIP limit (${targetItemCount + 1} / ${targetWipLimit} loaded).`,
+      }),
+    );
+  }
   const toMoveError = (err: unknown) =>
     err instanceof Error && err.message
       ? err.message

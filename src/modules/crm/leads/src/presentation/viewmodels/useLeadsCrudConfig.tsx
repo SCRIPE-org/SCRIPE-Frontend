@@ -280,7 +280,8 @@ export function useLeadsCrudConfig(params: UseLeadsCrudConfigParams) {
             ),
           };
         }),
-        stageField: "stageKey",
+        stageField: (lead: CrmLead) =>
+          lead.stageKey || (lead.status ? `lead.${lead.status.toLowerCase()}` : ""),
         evaluateDropTarget: (lead: CrmLead, targetStageKey: string) => {
           const fromKey = lead.stageKey || `lead.${lead.status.toLowerCase()}`;
           const evalResult = evaluateLeadStageTransition(

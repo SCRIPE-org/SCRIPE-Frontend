@@ -85,7 +85,7 @@ export function CalendarToolbar(props: CalendarToolbarProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="size-7 rounded-nx-sm text-nx-ink-2 hover:text-nx-ink"
+              className="size-9 rounded-nx-sm text-nx-ink-2 hover:text-nx-ink"
               aria-label={t("operationsCalendar.toolbar.previous")}
               onClick={props.onPrevious}
             >
@@ -102,7 +102,7 @@ export function CalendarToolbar(props: CalendarToolbarProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="size-7 rounded-nx-sm text-nx-ink-2 hover:text-nx-ink"
+              className="size-9 rounded-nx-sm text-nx-ink-2 hover:text-nx-ink"
               aria-label={t("operationsCalendar.toolbar.next")}
               onClick={props.onNext}
             >
@@ -122,7 +122,7 @@ export function CalendarToolbar(props: CalendarToolbarProps) {
             size="sm"
             aria-pressed={filtersActive}
             onClick={() => setShowFilters((prev) => !prev)}
-            className={`h-8 gap-1.5 text-xs font-semibold transition-colors ${
+            className={`h-9 gap-1.5 text-xs font-semibold transition-colors ${
               filtersActive
                 ? "border-primary/40 bg-nx-accent-wash font-semibold text-nx-accent"
                 : "border-nx-line text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink"
@@ -139,7 +139,7 @@ export function CalendarToolbar(props: CalendarToolbarProps) {
               size="sm"
               disabled={actionsDisabled}
               onClick={props.onFindSlots}
-              className="h-8 gap-1.5 border-nx-line text-xs font-semibold hover:bg-nx-raised"
+              className="h-9 gap-1.5 border-nx-line text-xs font-semibold hover:bg-nx-raised"
             >
               <Search className="size-3.5 text-nx-accent" aria-hidden="true" />
               <span className="hidden sm:inline">{t("operationsCalendar.toolbar.findSlots")}</span>
@@ -152,7 +152,7 @@ export function CalendarToolbar(props: CalendarToolbarProps) {
               size="sm"
               disabled={actionsDisabled}
               onClick={props.onBlockTime}
-              className="h-8 gap-1.5 border-nx-line text-xs font-semibold hover:bg-nx-raised"
+              className="h-9 gap-1.5 border-nx-line text-xs font-semibold hover:bg-nx-raised"
             >
               <Clock className="size-3.5 text-warning" aria-hidden="true" />
               <span className="hidden sm:inline">{t("operationsCalendar.toolbar.blockTime")}</span>
@@ -165,7 +165,7 @@ export function CalendarToolbar(props: CalendarToolbarProps) {
               size="sm"
               disabled={actionsDisabled}
               onClick={props.onNewBooking}
-              className="h-8 gap-1.5 px-3.5 text-xs font-bold"
+              className="h-9 gap-1.5 px-3.5 text-xs font-bold"
             >
               <Plus className="size-4" aria-hidden="true" />
               <span>{t("operationsCalendar.toolbar.newBooking")}</span>
@@ -175,7 +175,7 @@ export function CalendarToolbar(props: CalendarToolbarProps) {
           <Button
             variant="outline"
             size="icon"
-            className="size-8 border-nx-line"
+            className="size-9 border-nx-line"
             disabled={props.loading}
             onClick={props.onRefresh}
             aria-label={t("operationsCalendar.toolbar.refresh")}

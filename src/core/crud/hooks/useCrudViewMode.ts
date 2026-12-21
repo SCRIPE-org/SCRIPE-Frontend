@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from "react";
+import { useCallback, useEffect, useState, type RefObject } from "react";
 import type { CrudViewMode } from "../crud-columns-actions";
 import type { CrudConfig } from "../crud-config";
 import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
@@ -58,7 +58,7 @@ type ModeConfig = Pick<
 >;
 
 export function useCrudViewMode(config?: ModeConfig) {
-  const [choice, setActiveViewMode] = useState<CrudViewMode | null>(null);
+  const [choice, setChoice] = useState<CrudViewMode | null>(null);
   const [isTableFocusMode, setIsTableFocusMode] = useState(false);
   const availableViewModes: CrudViewMode[] = config?.viewModes?.length
     ? config.viewModes
@@ -70,7 +70,11 @@ export function useCrudViewMode(config?: ModeConfig) {
   const activeViewMode =
     choice && (!config?.viewModes || config.viewModes.includes(choice)) ? choice : fallback;
   const isTableViewMode = activeViewMode === "Table";
-  if (!isTableViewMode && isTableFocusMode) setIsTableFocusMode(false);
+  const effectiveTableFocusMode = isTableViewMode && isTableFocusMode;
+  const setActiveViewMode = useCallback((mode: CrudViewMode | null) => {
+    setChoice(mode);
+    if (mode !== "Table") setIsTableFocusMode(false);
+  }, []);
   const isIntegratedToolbar = Boolean(config?.integratedToolbar);
   const effectiveViewSwitchPosition =
     config?.viewSwitchPosition ??
@@ -82,7 +86,7 @@ export function useCrudViewMode(config?: ModeConfig) {
     activeViewMode,
     setActiveViewMode,
     isTableViewMode,
-    isTableFocusMode,
+    isTableFocusMode: effectiveTableFocusMode,
     setIsTableFocusMode,
     availableViewModes,
     isIntegratedToolbar,

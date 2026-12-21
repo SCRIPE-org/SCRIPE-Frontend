@@ -101,7 +101,7 @@ export function KanbanStageColumnHeader<TItem = any>({
               variant="ghost"
               size="icon"
               data-testid={`kanban-stage-quick-add-${stage.stageKey}`}
-              className="h-7 w-7 p-0 shrink-0 text-nx-ink-3 hover:text-nx-ink"
+              className="h-9 w-9 p-0 shrink-0 text-nx-ink-3 hover:text-nx-ink"
               onClick={() => onAddItemToStage(stage.stageKey)}
               aria-label={t("crud.kanban.addItemToStage", {
                 label: stage.label,
@@ -121,7 +121,7 @@ export function KanbanStageColumnHeader<TItem = any>({
             variant="ghost"
             size="icon"
             aria-expanded={!isCollapsed}
-            className="h-7 w-7 p-0 text-nx-ink-3 hover:text-nx-ink"
+            className="h-9 w-9 p-0 text-nx-ink-3 hover:text-nx-ink"
             onClick={onToggleCollapse}
             aria-label={
               isCollapsed
