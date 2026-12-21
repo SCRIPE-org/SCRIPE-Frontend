@@ -13,12 +13,10 @@ describe("ComponentsGroup settings", () => {
 
   function renderWithProviders(language: "en" | "ar" = "en") {
     const setTableStyle = vi.fn();
-    const setButtonStyle = vi.fn();
     const fallback = createFallbackSettings();
     const value: SettingsContextType = {
       ...fallback,
       setTableStyle,
-      setButtonStyle,
     };
 
     const result = render(
@@ -29,7 +27,7 @@ describe("ComponentsGroup settings", () => {
       </WorkspaceI18nProvider>,
     );
 
-    return { ...result, setTableStyle, setButtonStyle };
+    return { ...result, setTableStyle };
   }
 
   it("wires compact TableStyle cleanly without offUnion using dedicated EN locale strings and grid surface previews", () => {
@@ -63,23 +61,6 @@ describe("ComponentsGroup settings", () => {
     expect(setTableStyle).toHaveBeenCalledWith("compact");
   });
 
-  it("renders Input Style options in a 2-column grid so Underlined and Sample input render unclipped", () => {
-    renderWithProviders("en");
-
-    const inputStyleGroup = screen.getByRole("radiogroup", { name: "Input Style" });
-    expect(inputStyleGroup.className).toContain("grid-cols-2");
-    expect(inputStyleGroup.className).toContain("lg:grid-cols-2");
-    expect(inputStyleGroup.className).not.toContain("lg:grid-cols-4");
-
-    for (const label of ["Default", "Rounded", "Underlined", "Filled"]) {
-      expect(within(inputStyleGroup).getByRole("radio", { name: label })).toBeInTheDocument();
-      expect(within(inputStyleGroup).getByText(label)).toBeInTheDocument();
-    }
-    expect(within(inputStyleGroup).getAllByPlaceholderText("Sample input field...")).toHaveLength(
-      4,
-    );
-  });
-
   it("resolves Arabic compact TableStyle translations without missing keys", () => {
     renderWithProviders("ar");
 
@@ -89,26 +70,25 @@ describe("ComponentsGroup settings", () => {
     expect(compactOption.textContent).not.toContain("settings.tableStyle.options.compact");
   });
 
-  it("renders Button Style options in a 2-column grid so labels do not clip in narrow settings columns", () => {
+  it("omits the retired cosmetic component skin rows after settings decoupling", () => {
     renderWithProviders("en");
 
-    const buttonStyleGroup = screen.getByRole("radiogroup", { name: "Button Style" });
-    expect(buttonStyleGroup.className).toContain("grid-cols-2");
-    expect(buttonStyleGroup.className).toContain("lg:grid-cols-2");
-    expect(buttonStyleGroup.className).not.toContain("lg:grid-cols-4");
-
-    for (const label of [
-      "Default",
-      "Small Round",
-      "Medium Round",
-      "Large Round",
-      "Extra Round",
-      "Super Round",
-      "Full Round",
-      "Sharp",
+    for (const retiredLabel of [
+      "Button Style",
+      "Input Style",
+      "Badge Style",
+      "Avatar Style",
+      "Form Style",
+      "Modal Style",
+      "Tree Style",
+      "Date Picker Style",
+      "Calendar Style",
+      "Loading Style",
+      "Checkbox Design",
+      "Radio Button Design",
+      "Switch Style",
     ]) {
-      expect(within(buttonStyleGroup).getByRole("radio", { name: label })).toBeInTheDocument();
-      expect(within(buttonStyleGroup).getByText(label)).toBeInTheDocument();
+      expect(screen.queryByRole("radiogroup", { name: retiredLabel })).toBeNull();
     }
   });
 });

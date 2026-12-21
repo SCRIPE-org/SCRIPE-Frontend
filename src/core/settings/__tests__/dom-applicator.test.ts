@@ -74,6 +74,16 @@ describe("applySettingsToDOM", () => {
       expect(root.getAttribute("data-radius")).toBe(defaultSettings.borderRadius);
       expect(root.getAttribute("data-high-contrast")).toBe("true");
       expect(root.getAttribute("data-reduced-motion")).toBe("true");
+      for (const retiredAttr of [
+        "data-button-style",
+        "data-navigation-style",
+        "data-icon-style",
+        "data-input-style",
+        "data-badge-style",
+        "data-avatar-style",
+      ]) {
+        expect(root.hasAttribute(retiredAttr)).toBe(false);
+      }
     } finally {
       root.removeAttribute("data-shell");
       root.removeAttribute("data-high-contrast");

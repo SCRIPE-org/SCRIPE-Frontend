@@ -329,15 +329,13 @@ function TooltipSurface({ t }: { t: T }) {
 }
 
 /**
- * Modal preview + the size-override canary: `size` undefined keeps the
- * modalStyle footprint, an explicit sm/lg must out-rank it.
+ * Modal preview + the size-override canary: `size` undefined uses the standard
+ * centered footprint; an explicit sm/lg overrides it cleanly.
  */
 function ModalSurface({ t }: { t: T }) {
-  const settings = useSettings();
   const [open, setOpen] = useState(false);
   const [size, setSize] = useState<"sm" | "lg" | undefined>(undefined);
-  // Every ModalStyle member ships a name key, so the localised label is safe.
-  const styleName = t(`settings.modalStyle.options.${settings.modalStyle}.name`);
+  const styleName = t("settings.modalStyle.options.default.name");
 
   return (
     <div className="space-y-3">
@@ -472,23 +470,22 @@ function LoadingSurface() {
 }
 
 function CheckboxSurface({ t }: { t: T }) {
-  const settings = useSettings();
   return (
     <div className="space-y-2.5">
       <div className="flex items-center gap-2">
-        <Checkbox design={settings.checkboxStyle} id="stage-checkbox-1" defaultChecked />
+        <Checkbox id="stage-checkbox-1" defaultChecked />
         <Label htmlFor="stage-checkbox-1" className="text-sm">
           {t("settings.selectStyle.option1")}
         </Label>
       </div>
       <div className="flex items-center gap-2">
-        <Checkbox design={settings.checkboxStyle} id="stage-checkbox-2" />
+        <Checkbox id="stage-checkbox-2" />
         <Label htmlFor="stage-checkbox-2" className="text-sm">
           {t("settings.selectStyle.option2")}
         </Label>
       </div>
       <div className="flex items-center gap-2">
-        <Checkbox design={settings.checkboxStyle} id="stage-checkbox-3" disabled />
+        <Checkbox id="stage-checkbox-3" disabled />
         <Label htmlFor="stage-checkbox-3" className="text-sm">
           {t("settings.selectStyle.option3")}
         </Label>
@@ -498,17 +495,12 @@ function CheckboxSurface({ t }: { t: T }) {
 }
 
 function RadioSurface({ t }: { t: T }) {
-  const settings = useSettings();
   const [value, setValue] = useState("option1");
   return (
     <RadioGroup value={value} onValueChange={setValue} className="space-y-2.5">
       {["option1", "option2", "option3"].map((option, index) => (
         <div key={option} className="flex items-center gap-2">
-          <RadioGroupItem
-            design={settings.radioStyle}
-            value={option}
-            id={`stage-radio-${option}`}
-          />
+          <RadioGroupItem value={option} id={`stage-radio-${option}`} />
           <Label htmlFor={`stage-radio-${option}`} className="text-sm">
             {t(`settings.selectStyle.option${index + 1}`)}
           </Label>
@@ -519,16 +511,15 @@ function RadioSurface({ t }: { t: T }) {
 }
 
 function SwitchSurface({ t }: { t: T }) {
-  const settings = useSettings();
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-3">
         {/* readOnly — the stage is a live style preview, not a control. */}
-        <Switch checked switchStyle={settings.switchStyle} readOnly />
+        <Switch checked readOnly />
         <span className="text-sm text-nx-ink-2">{t("settings.switchStyle.labels.on")}</span>
       </div>
       <div className="flex items-center gap-3">
-        <Switch checked={false} switchStyle={settings.switchStyle} readOnly />
+        <Switch checked={false} readOnly />
         <span className="text-sm text-nx-ink-2">{t("settings.switchStyle.labels.off")}</span>
       </div>
     </div>
