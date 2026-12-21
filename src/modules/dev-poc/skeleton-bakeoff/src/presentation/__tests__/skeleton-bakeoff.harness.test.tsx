@@ -58,27 +58,12 @@ vi.mock("@core/ui/chart", () => ({
   chartColor: (slot: number) => `hsl(var(--chart-${slot}))`,
   chartPalette: (count: number) =>
     Array.from({ length: count }, (_, i) => `hsl(var(--chart-${i + 1}))`),
-  ChartContainer: ({ children, className }: { children: React.ReactNode; className?: string }) => (
-    <div data-testid="mock-chart-container" className={className}>
-      {children}
-    </div>
+  ScripeBarChart: ({ ariaLabel }: { ariaLabel: string }) => (
+    <div data-testid="mock-bar-chart" data-aria-label={ariaLabel} />
   ),
-  ChartTooltip: () => null,
-  ChartTooltipContent: () => null,
-}));
-
-vi.mock("recharts", () => ({
-  Area: () => null,
-  AreaChart: ({ children }: { children?: React.ReactNode }) => (
-    <div data-testid="mock-area-chart">{children}</div>
+  ScripeAreaChart: ({ ariaLabel }: { ariaLabel: string }) => (
+    <div data-testid="mock-area-chart" data-aria-label={ariaLabel} />
   ),
-  Bar: () => null,
-  BarChart: ({ children }: { children?: React.ReactNode }) => (
-    <div data-testid="mock-bar-chart">{children}</div>
-  ),
-  CartesianGrid: () => null,
-  XAxis: () => null,
-  YAxis: () => null,
 }));
 
 import { SkeletonBakeoffView, type BakeoffContenderId } from "@modules/dev-poc/skeleton-bakeoff";

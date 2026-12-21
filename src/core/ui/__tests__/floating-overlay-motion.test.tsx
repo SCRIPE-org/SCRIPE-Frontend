@@ -222,8 +222,9 @@ describe("Floating overlay trigger-origin motion & positioning invariants", () =
     const css = fs.readFileSync(cssPath, "utf-8");
 
     expect(css).toMatch(
-      /\[data-radix-popper-content-wrapper\],\s*\.recharts-tooltip-wrapper\s*\{[^}]*transition:\s*none\s*!important;[^}]*animation:\s*none\s*!important;/,
+      /\[data-radix-popper-content-wrapper\]\s*\{[^}]*transition:\s*none\s*!important;[^}]*animation:\s*none\s*!important;/,
     );
+    expect(css).not.toContain(".recharts-tooltip-wrapper");
     expect(css).not.toContain("nxExpandIn");
     expect(css).not.toMatch(/:root\[data-animation="(?:minimal|moderate|high)"\]\s*\*/);
     expect(css).not.toMatch(

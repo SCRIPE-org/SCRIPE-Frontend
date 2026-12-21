@@ -2256,11 +2256,10 @@ html {
 
 /* ========================================
    FLOATING WRAPPERS — Instant Positioning Lock
-   Radix Popper & Recharts position floating containers via inline transform/coords;
+   Radix Popper positions floating containers via inline transform/coords;
    never animate or transition wrapper coordinates across the viewport.
    ======================================== */
-[data-radix-popper-content-wrapper],
-.recharts-tooltip-wrapper {
+[data-radix-popper-content-wrapper] {
   transition: none !important;
   animation: none !important;
 }
