@@ -2,7 +2,7 @@ import type { FieldConfig } from "./form-field-types";
 import type { useI18n } from "@core/providers/i18n-provider";
 import { decodeCustomFieldName } from "@core/crud/customFieldsExtension";
 import { findFirstPolicyViolation } from "@core/common/password-policy";
-import { isValidPhoneNumber } from "@core/ui/phone-input";
+import { isValidPhoneNumber } from "react-phone-number-input";
 import { isFieldRequired, isRequiredFieldEmpty } from "./form-field-rules";
 
 export function validateForm(

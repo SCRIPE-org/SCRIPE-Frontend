@@ -1,9 +1,14 @@
+import * as React from "react";
 import { Input } from "@core/ui/input";
 import { useI18n } from "@core/providers/i18n-provider";
 import { DatePicker } from "@core/ui/date-picker";
-import { ImageUploader } from "@core/ui/image-uploader";
+import { Skeleton } from "@core/ui/skeleton";
 import { cn } from "@core/common/utils";
 import type { FormControlProps } from "./form-control-props";
+
+const LazyImageUploader = React.lazy(() =>
+  import("@core/ui/image-uploader").then((mod) => ({ default: mod.ImageUploader })),
+);
 export function FormMediaDateControl({
   field,
   value,
@@ -37,23 +42,25 @@ export function FormMediaDateControl({
     );
   if (field.type === "image")
     return (
-      <ImageUploader
-        id={field.name}
-        value={value ?? ""}
-        onChange={(base64) => onChange(base64)}
-        onRemove={() => onChange("")}
-        placeholder={field.placeholder}
-        required={required}
-        disabled={inert}
-        aria-label={field.label ?? field.name}
-        aria-invalid={invalid || undefined}
-        aria-describedby={describedBy}
-        className={cn(inputHeight, invalid && "ring-1 ring-nx-danger rounded-nx-control")}
-        accept={field.accept || "image/*"}
-        maxSize={field.maxSize}
-        showPreview={field.showPreview !== false}
-        aspectRatio={field.aspectRatio}
-      />
+      <React.Suspense fallback={<Skeleton shape="control" className="h-24 w-full" />}>
+        <LazyImageUploader
+          id={field.name}
+          value={value ?? ""}
+          onChange={(base64) => onChange(base64)}
+          onRemove={() => onChange("")}
+          placeholder={field.placeholder}
+          required={required}
+          disabled={inert}
+          aria-label={field.label ?? field.name}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          className={cn(inputHeight, invalid && "ring-1 ring-nx-danger rounded-nx-control")}
+          accept={field.accept || "image/*"}
+          maxSize={field.maxSize}
+          showPreview={field.showPreview !== false}
+          aspectRatio={field.aspectRatio}
+        />
+      </React.Suspense>
     );
   return (
     <Input
