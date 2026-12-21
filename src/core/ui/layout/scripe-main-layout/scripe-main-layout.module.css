@@ -120,7 +120,9 @@
 :global([dir="rtl"]) .wordmark,
 :global([lang="ar"]) .wordmark,
 :global([dir="rtl"]) .sectionHeading,
-:global([lang="ar"]) .sectionHeading {
+:global([lang="ar"]) .sectionHeading,
+:global([dir="rtl"]) .pinnedToggleBtn,
+:global([lang="ar"]) .pinnedToggleBtn {
   letter-spacing: 0 !important;
 }
 
@@ -330,6 +332,30 @@
   flex: none;
 }
 
+.desktopInlineUtilities {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mobileUtilitiesTrigger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--nx-line-hi);
+  background-color: var(--nx-surface);
+  color: var(--nx-ink-2);
+  cursor: pointer;
+}
+
+.mobileUtilitiesTrigger:hover {
+  background-color: var(--nx-hover);
+  color: var(--nx-ink);
+}
+
 /* ── Single Adaptive Sidebar ────────────────────────────────────────────── */
 
 .sidebar {
@@ -472,6 +498,103 @@
   overflow-x: hidden;
   scrollbar-width: thin;
   scrollbar-color: #343941 transparent;
+  border-block-start: 1px solid transparent;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.navScroll[data-scrolled="true"] {
+  border-block-start-color: var(--adaptive-nav-border);
+  box-shadow: inset 0 8px 12px -10px rgba(0, 0, 0, 0.65);
+}
+
+.pinnedSection {
+  margin-block-end: 8px;
+  padding-block-end: 8px;
+  border-block-end: 1px solid var(--adaptive-nav-line);
+}
+
+.pinnedToggleBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding-inline: 12px;
+  padding-block: 4px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--adaptive-nav-muted);
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: start;
+  cursor: pointer;
+}
+
+.pinnedToggleBtn:hover {
+  background-color: var(--adaptive-nav-hover);
+  color: var(--adaptive-nav-ink);
+}
+
+.pinnedCount {
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--adaptive-nav-ink);
+  background-color: var(--adaptive-nav-hover);
+  border-radius: 999px;
+  padding-inline: 6px;
+  line-height: 18px;
+}
+
+.pinnedList {
+  margin-block-start: 2px;
+}
+
+.navRowWrap {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-block: 2px;
+}
+
+.navRowWrap .navItem {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-block: 0;
+}
+
+.pinToggleBtn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--adaptive-nav-muted);
+  cursor: pointer;
+  flex: none;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.pinToggleBtn:hover {
+  background-color: var(--adaptive-nav-hover);
+  color: var(--adaptive-nav-ink);
+}
+
+.pinToggleBtnActive {
+  color: var(--adaptive-accent-fill);
+}
+
+.pinToggleBtnActive:hover {
+  color: var(--adaptive-accent-fill);
 }
 
 /* Contextual single-sidebar drill-down header (V04 03-contextual-drilldown) */
@@ -654,6 +777,34 @@
 
 .railItemBtn:hover {
   background-color: var(--adaptive-nav-hover);
+}
+
+/* Loading Skeleton Placeholders inside Dark Nav Chrome (100% logical spacing) */
+.navSkeletonGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-block: 4px;
+}
+
+.navSkeletonHeading {
+  padding-inline: 12px;
+  padding-block: 10px 6px;
+}
+
+.navSkeletonRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding-inline: 12px;
+  padding-block: 6px;
+}
+
+.railSkeletonItem {
+  width: 44px;
+  height: 42px;
+  border-radius: 9px;
 }
 
 .railItemActive {
@@ -902,19 +1053,79 @@
   padding: 16px var(--adaptive-canvas-pad) 28px;
   scrollbar-width: thin;
   scrollbar-color: var(--nx-line-hi) transparent;
+  box-shadow: inset 0 1px 0 transparent;
+  transition: box-shadow 140ms ease;
+}
+
+.canvas[data-scrolled="true"] {
+  box-shadow:
+    inset 0 1px 0 var(--nx-line),
+    inset 0 8px 14px -10px rgba(0, 0, 0, 0.14);
+}
+
+:global(html.dark) .canvas[data-scrolled="true"] {
+  box-shadow:
+    inset 0 1px 0 var(--nx-line-hi),
+    inset 0 8px 14px -10px rgba(0, 0, 0, 0.52);
 }
 
 .breadcrumbBar {
   display: flex;
   align-items: center;
+  flex-wrap: nowrap;
   gap: 8px;
-  min-height: 26px;
+  min-height: 36px;
   margin-block-end: 12px;
   font-size: 12.5px;
   color: var(--nx-ink-2);
-  overflow-x: auto;
-  scrollbar-width: none;
+  overflow: hidden;
   white-space: nowrap;
+}
+
+.breadcrumbBackBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding-inline: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--nx-line);
+  background-color: var(--nx-surface);
+  color: var(--nx-ink-2);
+  font-size: 12.5px;
+  font-weight: 550;
+  cursor: pointer;
+  flex: none;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.breadcrumbBackBtn:hover {
+  background-color: var(--nx-hover);
+  color: var(--nx-ink);
+}
+
+.breadcrumbEllipsisBtn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding-inline: 6px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--nx-ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  flex: none;
+}
+
+.breadcrumbEllipsisBtn:hover {
+  background-color: var(--nx-hover);
+  border-color: var(--nx-line);
+  color: var(--nx-ink);
 }
 
 .breadcrumbLink {
@@ -922,6 +1133,22 @@
   text-decoration: none;
   border-radius: 4px;
   padding-inline: 2px;
+  flex: 0 1 auto;
+  min-width: 36px;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.breadcrumbHomeLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 0;
+  max-width: none;
+  overflow: visible;
 }
 
 .breadcrumbLink:hover {
@@ -932,6 +1159,10 @@
 .breadcrumbCurrent {
   color: var(--nx-ink);
   font-weight: 650;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ── Responsive Breakpoint Matrix (V02/V03/V04) ─────────────────────────── */
@@ -1045,6 +1276,22 @@
   }
 }
 
+@media (max-width: 480px) {
+  .desktopInlineUtilities {
+    display: none;
+  }
+
+  .mobileUtilitiesTrigger {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 420px) {
+  .wordmark {
+    display: none;
+  }
+}
+
 /* ── Touch Floor (<= 1180px & Coarse Pointer: SH-01 / SH-03) ─────────────── */
 
 @media (max-width: 1180px), (hover: none) and (pointer: coarse) {
@@ -1066,9 +1313,18 @@
   .navItem,
   .navParentBtn,
   .linkedParentRow .navItem,
+  .navRowWrap .navItem,
   .navChildren .navItem,
   .navChildren .navParentBtn {
     min-height: 44px;
+  }
+
+  .pinToggleBtn,
+  .pinnedToggleBtn,
+  .breadcrumbBackBtn,
+  .breadcrumbEllipsisBtn {
+    min-height: 44px;
+    min-width: 44px;
   }
 }
 
@@ -1094,8 +1350,12 @@
   .shellRoot,
   .workspaceTrigger,
   .collapseToggle,
+  .navScroll,
+  .canvas,
   .navItem,
   .navParentBtn,
+  .pinToggleBtn,
+  .breadcrumbBackBtn,
   .railItemBtn {
     transition: none !important;
     animation: none !important;
@@ -1105,8 +1365,12 @@
 :global(html[data-reduced-motion="true"]) .shellRoot,
 :global(html[data-reduced-motion="true"]) .workspaceTrigger,
 :global(html[data-reduced-motion="true"]) .collapseToggle,
+:global(html[data-reduced-motion="true"]) .navScroll,
+:global(html[data-reduced-motion="true"]) .canvas,
 :global(html[data-reduced-motion="true"]) .navItem,
 :global(html[data-reduced-motion="true"]) .navParentBtn,
+:global(html[data-reduced-motion="true"]) .pinToggleBtn,
+:global(html[data-reduced-motion="true"]) .breadcrumbBackBtn,
 :global(html[data-reduced-motion="true"]) .railItemBtn {
   transition: none !important;
   animation: none !important;

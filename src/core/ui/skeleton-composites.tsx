@@ -618,30 +618,84 @@ export function ShellBootstrapSkeleton({
     <div
       aria-hidden="true"
       data-testid="shell-bootstrap-skeleton"
+      data-shell-host="adaptive"
       className={cn(
-        "flex w-full min-w-0 flex-1 overflow-hidden bg-nx-ground",
+        "flex w-full min-w-0 flex-1 flex-col overflow-hidden bg-[#11141b] dark:bg-[#0d0f12]",
         fullViewport ? "min-h-[100dvh]" : "min-h-0",
         className,
       )}
     >
-      <div className="hidden w-16 shrink-0 flex-col items-center gap-3 border-e border-nx-line bg-nx-surface py-4 md:flex">
-        <Skeleton shape="block" className="h-9 w-9 rounded-nx-md" />
-        <div className="mt-2 flex flex-col gap-2.5">
-          {Array.from({ length: 5 }, (_, i) => (
-            <Skeleton key={i} shape="block" className="h-9 w-9 rounded-nx-control" />
-          ))}
+      {/* Topbar: Dark charcoal start identity block + surface controls bar */}
+      <div className="flex h-14 shrink-0 items-stretch">
+        <div
+          data-nav-chrome="dark"
+          data-testid="shell-bootstrap-brand-zone"
+          className="flex w-48 shrink-0 items-center gap-2.5 bg-[var(--nx-surface,#11141b)] px-3.5 sm:w-64 lg:w-[320px]"
+        >
+          <Skeleton shape="block" className="h-8 w-8 shrink-0 rounded-lg" />
+          <Skeleton shape="text" className="h-4 w-20" />
+          <Skeleton shape="control" className="ms-auto hidden h-9 w-32 rounded-[10px] sm:block" />
+        </div>
+
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-es-[14px] border-b border-nx-line bg-nx-surface px-3 sm:px-5">
+          <div className="flex items-center gap-2.5">
+            <Skeleton shape="control" className="hidden h-9 w-32 sm:block" />
+            <Skeleton shape="control" className="h-9 w-28 sm:w-44" />
+          </div>
+          <div className="flex items-center gap-2">
+            <Skeleton shape="control" className="hidden h-9 w-9 sm:block" />
+            <Skeleton shape="control" className="hidden h-9 w-9 sm:block" />
+            <Skeleton shape="circle" className="h-9 w-9" />
+          </div>
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-nx-line bg-nx-surface px-4">
-          <Skeleton shape="text" className="h-4 w-40" />
-          <div className="flex items-center gap-2">
-            <Skeleton shape="control" className="h-8 w-28" />
-            <Skeleton shape="circle" className="h-8 w-8" />
+      {/* Body: Single Adaptive charcoal sidebar + rounded corner canvas */}
+      <div className="flex min-h-0 flex-1">
+        <aside
+          data-nav-chrome="dark"
+          data-testid="shell-bootstrap-sidebar"
+          className="hidden w-16 shrink-0 flex-col bg-[var(--nx-surface,#11141b)] p-3 md:flex xl:w-[260px]"
+        >
+          <div className="flex items-center gap-2.5 pb-4 xl:px-1.5">
+            <Skeleton shape="block" className="h-10 w-10 shrink-0 rounded-[10px]" />
+            <div className="hidden min-w-0 flex-1 flex-col gap-1.5 xl:flex">
+              <Skeleton shape="title" className="h-4 w-28" />
+              <Skeleton shape="text" className="h-3 w-16" />
+            </div>
           </div>
-        </div>
-        <div className="min-h-0 flex-1 overflow-auto p-4 sm:p-6">
+
+          <div className="flex flex-col items-center gap-2 xl:hidden">
+            {Array.from({ length: 6 }, (_, i) => (
+              <Skeleton key={i} shape="block" className="h-10 w-11 rounded-[9px]" />
+            ))}
+          </div>
+
+          <div className="hidden flex-col gap-1.5 xl:flex">
+            <Skeleton shape="text" className="my-2 ms-2 h-3 w-20" />
+            {Array.from({ length: 6 }, (_, i) => (
+              <div key={i} className="flex h-10 items-center gap-3 px-2.5">
+                <Skeleton shape="block" className="h-4 w-4 shrink-0 rounded-sm" />
+                <Skeleton
+                  shape="text"
+                  className={cn("h-3.5", i % 3 === 0 ? "w-4/5" : i % 3 === 1 ? "w-3/5" : "w-3/4")}
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-auto pt-3">
+            <Skeleton shape="block" className="hidden h-14 w-full rounded-[11px] xl:block" />
+            <Skeleton shape="block" className="mx-auto h-9 w-9 rounded-lg xl:hidden" />
+          </div>
+        </aside>
+
+        <div className="min-h-0 min-w-0 flex-1 overflow-auto rounded-ss-2xl bg-nx-ground p-4 sm:p-6">
+          <div className="mb-3 flex min-h-[26px] items-center gap-2">
+            <Skeleton shape="block" className="h-4 w-4 rounded-[4px]" />
+            <Skeleton shape="text" className="h-3.5 w-20" />
+            <Skeleton shape="text" className="h-3.5 w-28" />
+          </div>
           <DetailPageSkeleton kpiCount={4} rows={5} showSidePanel={false} />
         </div>
       </div>

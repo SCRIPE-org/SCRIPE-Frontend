@@ -106,7 +106,7 @@ export interface AuthenticatedShellFrameProps {
 }
 
 /**
- * Shared authenticated bootstrap frame used by both `(modules)` (`DashboardLayout` -> `NexusLayout`)
+ * Shared authenticated bootstrap frame used by both `(modules)` (`DashboardLayout` -> `ScripeMainLayout`)
  * and standalone `(hub)` (`/hub` Launchpad). Encapsulates tenant branding hydration, settings
  * merge settlement, fresh-login welcome curtain, payment wall, context/grace banners, and
  * background Data Exchange dock without imposing the dual-rail shell.

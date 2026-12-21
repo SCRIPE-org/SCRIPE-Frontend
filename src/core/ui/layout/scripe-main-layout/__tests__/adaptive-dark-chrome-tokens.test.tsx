@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest";
 
 const ADAPTIVE_CSS = readFileSync(resolve(process.cwd(), "src/shell/adaptive-shell.css"), "utf8");
 const ADAPTIVE_SIDEBAR = readFileSync(
-  resolve(process.cwd(), "src/core/ui/layout/adaptive/AdaptiveSidebar.tsx"),
+  resolve(process.cwd(), "src/core/ui/layout/scripe-main-layout/AdaptiveSidebar.tsx"),
   "utf8",
 );
 const ADAPTIVE_MODULE_CSS = readFileSync(
-  resolve(process.cwd(), "src/core/ui/layout/adaptive/adaptive-shell.module.css"),
+  resolve(process.cwd(), "src/core/ui/layout/scripe-main-layout/scripe-main-layout.module.css"),
   "utf8",
 );
 
@@ -49,5 +49,14 @@ describe("adaptive-dark-chrome-tokens (SCRIPE-816 B2/M3)", () => {
 
   it("stamps data-nav-chrome='dark' on the portaled AdaptiveSidebar footer DropdownMenuContent", () => {
     expect(ADAPTIVE_SIDEBAR).toMatch(/<DropdownMenuContent[^>]*data-nav-chrome="dark"/);
+  });
+
+  it("overrides --nx-raised-2 and HC borders for dark-chrome Skeleton surfaces across themes", () => {
+    expect(ADAPTIVE_CSS).toContain("--nx-raised-2: #2a303a;");
+    expect(ADAPTIVE_CSS).toContain("--nx-raised-2: #1f242c;");
+    expect(ADAPTIVE_CSS).toContain("--nx-raised-2: #24262b;");
+    expect(ADAPTIVE_CSS).toContain(
+      'html[data-shell="adaptive"][data-high-contrast="true"] [data-nav-chrome="dark"] [data-skeleton]',
+    );
   });
 });

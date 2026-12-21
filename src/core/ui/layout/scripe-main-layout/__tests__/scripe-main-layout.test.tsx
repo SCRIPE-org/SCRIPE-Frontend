@@ -5,8 +5,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MenuItem, WorkspaceGroup } from "@core/navigation";
-import { AdaptiveShellLayout } from "../AdaptiveShellLayout";
-import { AdaptiveShellPlaceholder } from "../adaptive-shell-placeholder";
+import { ScripeMainLayout } from "../ScripeMainLayout";
 
 // ── Dynamic per-test mocks for real SCRIPE providers ─────────────────────────
 let mockPathname = "/admin/users";
@@ -23,7 +22,14 @@ const mockSwitchWorkspace = vi.fn();
 const mockGoBackWorkspace = vi.fn();
 const mockSetActiveWorkspace = vi.fn();
 const mockSetActiveRootItemId = vi.fn();
+const mockTogglePin = vi.fn().mockResolvedValue(undefined);
 const mockRouterPush = vi.fn();
+let mockShowBreadcrumbs = true;
+let mockShowNotifications = true;
+let mockCollapsibleSidebar = true;
+let mockShowFooter = true;
+let mockIsWorkspaceLoading = false;
+let mockIsWorkspaceSwitching = false;
 
 vi.mock("@core/routing/navigation", () => ({
   usePathname: () => mockPathname,
@@ -57,16 +63,26 @@ vi.mock("@core/providers/workspace-provider", () => ({
     activeRootItem: null,
     setActiveRootItemId: mockSetActiveRootItemId,
     accentColor: null,
-    isLoading: false,
-    isWorkspaceLoading: false,
+    isLoading: mockIsWorkspaceLoading,
+    isWorkspaceLoading: mockIsWorkspaceSwitching,
     isModuleMode: false,
     previousWorkspaceKey: null,
     goBack: vi.fn(),
     switchToModuleWorkspace: vi.fn(),
     switchToModuleWorkspaceByKey: vi.fn(),
-    togglePin: vi.fn(),
+    togglePin: mockTogglePin,
     adminWorkspaces: mockWorkspaces,
     moduleWorkspaces: [],
+  }),
+}));
+
+vi.mock("@core/providers/settings-provider", () => ({
+  useSettings: () => ({
+    showBreadcrumbs: mockShowBreadcrumbs,
+    showNotifications: mockShowNotifications,
+    collapsibleSidebar: mockCollapsibleSidebar,
+    showFooter: mockShowFooter,
+    showUserAvatar: true,
   }),
 }));
 
@@ -337,7 +353,7 @@ function setViewportWidth(width: number) {
   });
 }
 
-describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierarchical Navigation", () => {
+describe("ScripeMainLayout — Single Operational SCRIPE Layout Shell (SCRIPE-823 / SCRIPE-836)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.localStorage.removeItem("scripe_adaptive_nav_mode");
@@ -348,9 +364,17 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     mockHasPermission = () => true;
     mockActiveTenantName = "Al-Ahly Sports Club";
     mockIsPlatform = false;
+    mockCollapsibleSidebar = true;
+    mockShowFooter = true;
+    mockIsWorkspaceLoading = false;
+    mockIsWorkspaceSwitching = false;
     mockWorkspaces = makeWorkspaces(7);
     mockActiveWorkspace = mockWorkspaces[0] ?? null;
     mockRootMenuItems = makeRichMenuTree();
+    mockShowBreadcrumbs = true;
+    mockShowNotifications = true;
+    mockCollapsibleSidebar = true;
+    mockShowFooter = true;
     setViewportWidth(1440);
   });
 
@@ -361,9 +385,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
 
   it("renders all 5 node kinds, omits obsolete Customization, and never nests button inside anchor", () => {
     render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <div data-testid="page-body">Users Content</div>
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     const shell = screen.getByTestId("adaptive-shell-layout");
@@ -404,9 +428,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
 
   it("supports expanded <-> collapsed rail via Alt+B (Arabic keyboard safe) + rail flyout with Escape focus restore", async () => {
     render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <div>Workspace Page</div>
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     const shell = screen.getByTestId("adaptive-shell-layout");
@@ -439,9 +463,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
   it("auto-hydrates contextual single-sidebar drill-down on F5 deep link (/hrms/payroll/runs) with ZERO 2nd sidebar", () => {
     mockPathname = "/hrms/payroll/runs";
     render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <div>Payroll Runs</div>
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     // Single sidebar reused in drill-down mode (ZERO 2nd permanent sidebar)
@@ -469,9 +493,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     mockCanAccessPage = (href) => href !== "/finance";
 
     render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <div>Invoices View</div>
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     // Finance degraded from linked-parent to group disclosure, keeping authorized Invoices leaf accessible!
@@ -484,9 +508,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
 
   it("supports searchable workspace switcher (>=6 workspaces) + explicit tenant scope display", async () => {
     render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <div>Main Page</div>
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     // Explicit tenant/company context visible in topbar
@@ -525,9 +549,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     setViewportWidth(390);
 
     render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <div>Mobile Content</div>
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     const trigger = screen.getByTestId("adaptive-mobile-menu-trigger");
@@ -561,9 +585,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     setViewportWidth(1024);
 
     render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <div>Tablet Content</div>
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     const shell = screen.getByTestId("adaptive-shell-layout");
@@ -583,9 +607,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
 
   it("supports entering and exiting Focus Mode via shell tools and Exit Focus Mode CTA", async () => {
     render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <div>Focus Page</div>
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     const shell = screen.getByTestId("adaptive-shell-layout");
@@ -633,9 +657,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     }
 
     render(
-      <AdaptiveShellPlaceholder>
+      <ScripeMainLayout>
         <StatefulRouteChild />
-      </AdaptiveShellPlaceholder>,
+      </ScripeMainLayout>,
     );
 
     const shell = await screen.findByTestId("adaptive-shell-layout");
@@ -650,17 +674,17 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     expect(screen.getByTestId("route-draft-input")).toHaveValue("unsaved-form-draft");
 
     // Architectural boundary assertions:
-    // 1. Zero imports from `@core/ui/layout/nexus` anywhere in `src/core/ui/layout/adaptive/`
-    const adaptiveDir = path.resolve(process.cwd(), "src/core/ui/layout/adaptive");
-    const adaptiveFiles = fs.readdirSync(adaptiveDir).filter((f) => /\.(ts|tsx)$/.test(f));
-    for (const file of adaptiveFiles) {
-      const src = fs.readFileSync(path.join(adaptiveDir, file), "utf-8");
+    // 1. Zero imports from `@core/ui/layout/nexus` anywhere in `src/core/ui/layout/scripe-main-layout/`
+    const layoutDir = path.resolve(process.cwd(), "src/core/ui/layout/scripe-main-layout");
+    const layoutFiles = fs.readdirSync(layoutDir).filter((f) => /\.(ts|tsx)$/.test(f));
+    for (const file of layoutFiles) {
+      const src = fs.readFileSync(path.join(layoutDir, file), "utf-8");
       expect(src).not.toContain("@core/ui/layout/nexus");
     }
 
     // 2. CSS module uses 100% logical CSS (zero physical left/right margins/padding/radius)
     //    and preserves opaque drawer surface, dark-chrome #c6ff00 focus ring, and RTL letter-spacing guard.
-    const cssSrc = fs.readFileSync(path.join(adaptiveDir, "adaptive-shell.module.css"), "utf-8");
+    const cssSrc = fs.readFileSync(path.join(layoutDir, "scripe-main-layout.module.css"), "utf-8");
     expect(cssSrc).not.toMatch(
       /\b(margin-left|margin-right|padding-left|padding-right|border-top-left-radius)\b/,
     );
@@ -720,9 +744,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     mockWorkspaces = [...makeWorkspaces(2), tenantLocked, planLocked];
 
     render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <div>Workspace Content</div>
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     // 1. TenantContextRequired -> routes to /tenants (since no QueryClient for switcher modal in unit host)
@@ -817,9 +841,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     window.addEventListener("routing-progress-start", startSpy);
 
     const { rerender } = render(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <input data-testid="editor-input" aria-label="Editor Input" />
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
 
     const shell = screen.getByTestId("adaptive-shell-layout");
@@ -857,9 +881,9 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     // 5. Navigating away and returning to /organization/teams expires stale exit override
     mockPathname = "/organization/teams";
     rerender(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <input data-testid="editor-input" aria-label="Editor Input" />
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
     expect(screen.getByTestId("adaptive-drilldown-nav")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("adaptive-drill-back"));
@@ -867,15 +891,15 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
 
     mockPathname = "/admin/users";
     rerender(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <input data-testid="editor-input" aria-label="Editor Input" />
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
     mockPathname = "/organization/teams";
     rerender(
-      <AdaptiveShellLayout>
+      <ScripeMainLayout>
         <input data-testid="editor-input" aria-label="Editor Input" />
-      </AdaptiveShellLayout>,
+      </ScripeMainLayout>,
     );
     expect(screen.getByTestId("adaptive-drilldown-nav")).toBeInTheDocument();
 
@@ -892,5 +916,110 @@ describe("AdaptiveShellLayout — SCRIPE-823 V02/V03/V04 Adaptive Shell & Hierar
     expect(dirFlyout).toHaveTextContent("Organization / Teams");
 
     window.removeEventListener("routing-progress-start", startSpy);
+  });
+
+  it("enforces settings parity (showBreadcrumbs, collapsibleSidebar, showFooter), Back to Admin, workspace pinning, and omits Switch to Legacy Nexus (SCRIPE-836)", async () => {
+    mockShowBreadcrumbs = false;
+    mockCollapsibleSidebar = false;
+    mockShowFooter = true;
+    // Mount inside a non-primary module workspace so Back to Admin renders
+    mockActiveWorkspace = mockWorkspaces[1] ?? null;
+
+    const { rerender } = render(
+      <ScripeMainLayout>
+        <div>CRM Page</div>
+      </ScripeMainLayout>,
+    );
+
+    // 1. Breadcrumbs respect showBreadcrumbs: false; desktop collapse disabled when collapsibleSidebar: false
+    expect(screen.queryByTestId("adaptive-breadcrumbs")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("adaptive-sidebar-toggle")).not.toBeInTheDocument();
+    fireEvent.keyDown(document, { altKey: true, code: "KeyB", key: "b" });
+    expect(screen.getByTestId("adaptive-shell-layout")).toHaveAttribute(
+      "data-nav-mode",
+      "expanded",
+    );
+
+    // 2. Footer & version badge follow NexusFooter parity when showFooter is true
+    const footer = screen.getByTestId("adaptive-footer");
+    expect(footer).toHaveTextContent("app.version");
+    expect(screen.getByTestId("adaptive-mobile-utilities-trigger")).toBeInTheDocument();
+
+    // 3. Footer tools omits Switch to Legacy Nexus and exposes Back to Admin
+    const footerTools = screen.getByTestId("adaptive-footer-tools");
+    footerTools.focus();
+    fireEvent.keyDown(footerTools, { key: "Enter" });
+    expect(screen.queryByText("chrome.adaptiveShell.switchToLegacyNexus")).not.toBeInTheDocument();
+    const footerBackBtn = await screen.findByTestId("adaptive-footer-back-to-admin");
+    fireEvent.click(footerBackBtn);
+    expect(mockGoBackWorkspace).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(screen.queryByTestId("adaptive-footer-back-to-admin")).not.toBeInTheDocument();
+    });
+
+    // 4. Workspace Switcher supports pin toggle & Back to Admin action
+    fireEvent.click(screen.getByTestId("adaptive-workspace-switcher"));
+    const pinBtn = await screen.findByTestId("adaptive-workspace-pin-finance");
+    const switcherBackBtn = await screen.findByTestId("adaptive-back-to-admin");
+    fireEvent.click(pinBtn);
+    expect(mockTogglePin).toHaveBeenCalledWith("finance");
+    fireEvent.click(switcherBackBtn);
+    expect(mockGoBackWorkspace).toHaveBeenCalledTimes(2);
+
+    // 5. Turning showFooter off & showBreadcrumbs on updates shell immediately
+    mockShowFooter = false;
+    mockShowBreadcrumbs = true;
+    rerender(
+      <ScripeMainLayout>
+        <div>CRM Page</div>
+      </ScripeMainLayout>,
+    );
+    expect(screen.queryByTestId("adaptive-footer")).not.toBeInTheDocument();
+    expect(screen.getByTestId("adaptive-breadcrumbs")).toBeInTheDocument();
+  });
+
+  it("renders dark-chrome sidebar, rail, topbar switcher, context, and breadcrumb skeletons while navigation loads and clears cleanly (SCRIPE-836)", () => {
+    mockIsWorkspaceLoading = true;
+    mockActiveWorkspace = null;
+    mockWorkspaces = [];
+    mockRootMenuItems = [];
+
+    const { rerender } = render(
+      <ScripeMainLayout>
+        <div data-testid="loading-page-child">Mounted Route</div>
+      </ScripeMainLayout>,
+    );
+
+    expect(screen.getByTestId("adaptive-sidebar-badge-skeleton")).toBeInTheDocument();
+    const navSkeleton = screen.getByTestId("adaptive-nav-skeleton");
+    expect(navSkeleton).toHaveAttribute("aria-busy", "true");
+    expect(screen.getAllByTestId("adaptive-nav-row-skeleton")).toHaveLength(6);
+    expect(screen.getByTestId("adaptive-workspace-switcher-skeleton")).toBeInTheDocument();
+    expect(screen.getByTestId("adaptive-context-skeleton")).toBeInTheDocument();
+    expect(screen.getByTestId("adaptive-breadcrumbs-skeleton")).toBeInTheDocument();
+    // Sidebar header & footer must NOT flash static workspace title or BRAND while loading
+    expect(screen.queryByTestId("adaptive-nav-tree")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("adaptive-workspace-switcher")).not.toBeInTheDocument();
+
+    // Switching to rail mode renders 6 centered rail icon skeletons
+    fireEvent.keyDown(document, { altKey: true, code: "KeyB", key: "b" });
+    expect(screen.getAllByTestId("adaptive-nav-rail-skeleton-item")).toHaveLength(6);
+
+    // Resolving navigation swaps skeletons cleanly for live menu items without spinner
+    mockIsWorkspaceLoading = false;
+    mockWorkspaces = makeWorkspaces(7);
+    mockActiveWorkspace = mockWorkspaces[0] ?? null;
+    mockRootMenuItems = makeRichMenuTree();
+    rerender(
+      <ScripeMainLayout>
+        <div data-testid="loading-page-child">Mounted Route</div>
+      </ScripeMainLayout>,
+    );
+
+    expect(screen.queryByTestId("adaptive-nav-skeleton")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("adaptive-breadcrumbs-skeleton")).not.toBeInTheDocument();
+    expect(screen.getByTestId("adaptive-workspace-switcher")).toBeInTheDocument();
+    expect(screen.getByTestId("adaptive-breadcrumbs")).toBeInTheDocument();
+    expect(screen.getByTestId("loading-page-child")).toBeInTheDocument();
   });
 });

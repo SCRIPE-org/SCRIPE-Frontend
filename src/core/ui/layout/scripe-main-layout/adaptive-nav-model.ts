@@ -15,8 +15,9 @@
  *    and breadcrumb resolution across Admin, HRMS, Finance, and arbitrary module trees.
  */
 
-import type { MenuItem } from "@core/navigation";
+import type { MenuItem, WorkspaceGroup } from "@core/navigation";
 import { resolveBilingualLabel } from "@core/common/utils";
+import { isBreadcrumbIdSegment } from "@core/ui/layout/shared/breadcrumb-entity-label";
 
 /** Visual node kind in the Adaptive Shell navigation tree. */
 export type AdaptiveNavNodeKind =
@@ -101,8 +102,17 @@ export interface BuildAdaptiveNavTreeOptions {
   sectionHeadingSlugs?: ReadonlySet<string>;
 }
 
-const OBSOLETE_ROUTE_PREFIXES = ["/customization", "/settings/customization"] as const;
-const OBSOLETE_SLUGS = new Set(["customization", "legacy-customization", "theme-customizer"]);
+const OBSOLETE_ROUTE_PREFIXES = [
+  "/customization",
+  "/settings/customization",
+  "/customizer",
+] as const;
+const OBSOLETE_SLUGS = new Set([
+  "customization",
+  "legacy-customization",
+  "theme-customizer",
+  "customizer-studio",
+]);
 
 /** Normalizes a route pathname for deterministic comparison (strips query/hash and trailing `/`). */
 export function normalizeAdaptivePath(rawPath: string | null | undefined): string {
@@ -131,6 +141,7 @@ export function isObsoleteNavigationItem(
   if (OBSOLETE_SLUGS.has(slug)) return true;
   if (!isNavigableHref(item.href)) return false;
   const normalized = normalizeAdaptivePath(item.href);
+  if (normalized === "/customization/branding") return false;
   return OBSOLETE_ROUTE_PREFIXES.some(
     (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`),
   );
@@ -404,6 +415,77 @@ export function resolveAdaptiveActiveRoute(
   };
 }
 
+/** Finds the primary unlocked Admin workspace key (lowest `workspaceSortOrder`). */
+export function resolveAdaptivePrimaryAdminKey(
+  workspaces: readonly Pick<
+    WorkspaceGroup,
+    "workspaceKey" | "isAdminWorkspace" | "isLocked" | "workspaceSortOrder"
+  >[],
+): string | null {
+  return (
+    workspaces
+      .filter((ws) => ws.isAdminWorkspace && !ws.isLocked)
+      .sort((a, b) => (a.workspaceSortOrder ?? 0) - (b.workspaceSortOrder ?? 0))[0]?.workspaceKey ??
+    null
+  );
+}
+
+/**
+ * Resolves the authoritative workspace start route for breadcrumbs and workspace home navigation
+ * (matching Nexus `resolveWorkspaceStartTarget` precedence without importing `layout/nexus/*`).
+ */
+export function resolveAdaptiveWorkspaceHomeHref(params: {
+  activeWorkspace: Pick<
+    WorkspaceGroup,
+    "workspaceKey" | "effectiveHomeRoute" | "homeRoute" | "platformHomeRoute"
+  > | null;
+  navNodes: readonly AdaptiveNavNode[];
+  workspaceRouteMap?: Record<string, string[]>;
+  isPlatformContext?: boolean;
+  canAccessRoute?: (href: string) => boolean;
+}): string {
+  const { activeWorkspace, navNodes, workspaceRouteMap, isPlatformContext, canAccessRoute } =
+    params;
+  if (!activeWorkspace) return "/hub";
+
+  const isAccessible = (candidate: string): boolean => {
+    if (!isNavigableHref(candidate)) return false;
+    return typeof canAccessRoute === "function" ? canAccessRoute(candidate) : true;
+  };
+
+  const effective = activeWorkspace.effectiveHomeRoute?.trim();
+  if (effective && isAccessible(effective)) {
+    return effective;
+  }
+
+  const configured = isPlatformContext
+    ? activeWorkspace.platformHomeRoute?.trim() || activeWorkspace.homeRoute?.trim()
+    : activeWorkspace.homeRoute?.trim() || activeWorkspace.platformHomeRoute?.trim();
+  if (configured && isAccessible(configured)) {
+    return configured;
+  }
+
+  for (const node of navNodes) {
+    const firstLeaf = findFirstNavigableHref(node);
+    if (firstLeaf && isAccessible(firstLeaf)) {
+      return firstLeaf;
+    }
+  }
+
+  if (workspaceRouteMap) {
+    const lowerKey = activeWorkspace.workspaceKey.toLowerCase();
+    const mapEntry = Object.entries(workspaceRouteMap).find(
+      ([key]) => key.toLowerCase() === lowerKey,
+    );
+    const mapRoute = mapEntry?.[1]?.find((r) => r && r !== "/" && isAccessible(r));
+    if (mapRoute) {
+      return mapRoute;
+    }
+  }
+
+  return "/hub";
+}
+
 /**
  * Derives real topbar/canvas breadcrumb segments from the active workspace, active nav ancestry,
  * optional page-level `breadcrumbOverride`, and safe fallback formatting for deep detail URLs.
@@ -415,6 +497,7 @@ export function resolveAdaptiveBreadcrumbs(params: {
   pathname: string | null | undefined;
   breadcrumbOverride?: string | null;
   fallbackDetailsLabel?: string;
+  resolveDetailsLabel?: (parentSegment: string) => string | null | undefined;
 }): AdaptiveBreadcrumbSegment[] {
   const {
     workspaceLabel,
@@ -423,6 +506,7 @@ export function resolveAdaptiveBreadcrumbs(params: {
     pathname,
     breadcrumbOverride,
     fallbackDetailsLabel,
+    resolveDetailsLabel,
   } = params;
 
   const segments: AdaptiveBreadcrumbSegment[] = [];
@@ -479,13 +563,17 @@ export function resolveAdaptiveBreadcrumbs(params: {
     normalizedPathname !== matchedNormalized &&
     normalizedPathname.startsWith(`${matchedNormalized}/`)
   ) {
+    const rawWithoutHash = (pathname ?? "").split("#")[0] ?? "";
+    const rawWithoutQuery = rawWithoutHash.split("?")[0] ?? "";
+    const rawParts = rawWithoutQuery.split("/").filter(Boolean);
+    const rawLastPart = rawParts[rawParts.length - 1] ?? "";
+    const rawParentPart = rawParts[rawParts.length - 2] ?? "";
+    const looksLikeId = isBreadcrumbIdSegment(rawLastPart);
     const trailing = normalizedPathname.slice(matchedNormalized.length + 1);
     const lastPart = trailing.split("/").filter(Boolean).pop() ?? "";
-    const looksLikeId =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(lastPart) ||
-      (lastPart.length >= 20 && /^[a-z0-9_\-+]+$/i.test(lastPart));
+    const resolvedDetailTitle = looksLikeId ? resolveDetailsLabel?.(rawParentPart) : null;
     const leafLabel = looksLikeId
-      ? (fallbackDetailsLabel ?? "Details")
+      ? resolvedDetailTitle || fallbackDetailsLabel || "Details"
       : lastPart.replace(/[-_]/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase());
 
     if (leafLabel) {
@@ -574,4 +662,27 @@ export function isInTabRouteNavigation(
     return false;
   }
   return !isSameAdaptiveDestination(targetHref, currentPathname);
+}
+
+/**
+ * Safely prefetches a distinct target route once per session cache without breaking
+ * minimal router mocks or restricted environments.
+ */
+export function prefetchAdaptiveRoute(
+  router: { prefetch?: (href: string) => void } | null | undefined,
+  targetHref: string | null | undefined,
+  currentPathname: string,
+  prefetchedCache?: Set<string>,
+): void {
+  if (!targetHref || !isNavigableHref(targetHref)) return;
+  if (!router || typeof router.prefetch !== "function") return;
+  const normalizedTarget = normalizeAdaptivePath(targetHref);
+  if (normalizedTarget === normalizeAdaptivePath(currentPathname)) return;
+  if (prefetchedCache?.has(normalizedTarget)) return;
+  prefetchedCache?.add(normalizedTarget);
+  try {
+    router.prefetch(targetHref);
+  } catch {
+    // Never interrupt hover or focus traversal if route preloading fails
+  }
 }

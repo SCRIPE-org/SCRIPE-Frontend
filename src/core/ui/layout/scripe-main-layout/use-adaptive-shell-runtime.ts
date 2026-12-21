@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * Safe runtime context bridges for Adaptive Shell (`SCRIPE-823`).
+ * Safe runtime context bridges for {@link ScripeMainLayout} (`SCRIPE-823` / `SCRIPE-836`).
  *
- * Ensures `AdaptiveShellLayout` binds 100% to live SCRIPE providers (`WorkspaceProvider`,
+ * Ensures `ScripeMainLayout` binds 100% to live SCRIPE providers (`WorkspaceProvider`,
  * `PermissionProvider`, `QueryClientProvider`, `useWorkspaceTransition`) in production and
  * full integration suites, while degrading cleanly without throwing when mounted inside
- * minimal isolated host tests (e.g., `ShellSwitchHost.test.tsx`).
+ * minimal isolated host tests (e.g., `DashboardLayout.test.tsx`).
  */
 
 import { useContext } from "react";

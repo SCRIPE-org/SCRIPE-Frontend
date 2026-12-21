@@ -3,10 +3,14 @@ import {
   buildAdaptiveNavTree,
   findAdaptiveNodeById,
   findFirstNavigableHref,
+  isObsoleteNavigationItem,
   resolveAdaptiveActiveRoute,
   resolveAdaptiveBreadcrumbs,
+  resolveAdaptivePrimaryAdminKey,
+  resolveAdaptiveWorkspaceHomeHref,
   type AdaptiveMenuSourceNode,
 } from "../adaptive-nav-model";
+import { formatBreadcrumbEntityDetailsLabel } from "@core/ui/layout/shared/breadcrumb-entity-label";
 
 const SAMPLE_ADMIN_TREE: AdaptiveMenuSourceNode[] = [
   {
@@ -410,5 +414,149 @@ describe("adaptive-nav-model — SCRIPE-823 Navigation Tree & Ancestor Resolutio
     expect(homeCrumbs).toEqual([
       { id: "workspace-root", label: "CRM", href: "/crm", isCurrent: true },
     ]);
+  });
+
+  it("resolves entity-singular detail breadcrumbs, workspace start routes, and primary admin key parity", () => {
+    const tree = buildAdaptiveNavTree(SAMPLE_ADMIN_TREE, { language: "ar" });
+    const guidRoute = resolveAdaptiveActiveRoute(
+      tree,
+      "/admin/users/550e8400-e29b-41d4-a716-446655440000",
+    );
+    const mockT = (k: string, params?: Record<string, string | number>) => {
+      if (k === "navigation.entitySingulars.users") return "المستخدم";
+      if (k === "navigation.entityDetailsTitle" && params) {
+        return `تفاصيل ${params.entity}`;
+      }
+      return k;
+    };
+
+    const crumbs = resolveAdaptiveBreadcrumbs({
+      workspaceLabel: "الإدارة",
+      workspaceHref: "/overview",
+      activeRoute: guidRoute,
+      pathname: "/admin/users/550e8400-e29b-41d4-a716-446655440000",
+      fallbackDetailsLabel: "التفاصيل",
+      resolveDetailsLabel: (parentSeg) => formatBreadcrumbEntityDetailsLabel(parentSeg, mockT),
+    });
+    expect(crumbs[crumbs.length - 1]?.label).toBe("تفاصيل المستخدم");
+
+    expect(
+      resolveAdaptiveWorkspaceHomeHref({
+        activeWorkspace: {
+          workspaceKey: "crm",
+          effectiveHomeRoute: "/crm/forbidden",
+          homeRoute: "/crm/leads",
+          platformHomeRoute: "/crm/platform",
+        },
+        navNodes: tree,
+        canAccessRoute: (href) => href !== "/crm/forbidden",
+      }),
+    ).toBe("/crm/leads");
+
+    expect(
+      resolveAdaptiveWorkspaceHomeHref({
+        activeWorkspace: {
+          workspaceKey: "crm",
+          effectiveHomeRoute: null,
+          homeRoute: "/crm/forbidden",
+          platformHomeRoute: "/crm/platform-home",
+        },
+        navNodes: tree,
+        isPlatformContext: true,
+        canAccessRoute: (href) => href !== "/crm/forbidden",
+      }),
+    ).toBe("/crm/platform-home");
+
+    expect(
+      resolveAdaptivePrimaryAdminKey([
+        { workspaceKey: "crm", isAdminWorkspace: false, isLocked: false, workspaceSortOrder: 1 },
+        {
+          workspaceKey: "admin-locked",
+          isAdminWorkspace: true,
+          isLocked: true,
+          workspaceSortOrder: 1,
+        },
+        {
+          workspaceKey: "admin-main",
+          isAdminWorkspace: true,
+          isLocked: false,
+          workspaceSortOrder: 2,
+        },
+      ]),
+    ).toBe("admin-main");
+  });
+
+  it("preserves live tenant-settings at /customization/branding while pruning retired customization routes", () => {
+    expect(
+      isObsoleteNavigationItem({
+        slug: "tenant-settings",
+        href: "/customization/branding",
+      }),
+    ).toBe(false);
+    expect(
+      isObsoleteNavigationItem({
+        slug: "tenant-settings",
+        href: "/customization/branding?tab=brand",
+      }),
+    ).toBe(false);
+    expect(
+      isObsoleteNavigationItem({
+        slug: "customization",
+        href: "/customization/branding",
+      }),
+    ).toBe(true);
+    expect(
+      isObsoleteNavigationItem({
+        slug: "customizer-studio",
+        href: "/customizer",
+      }),
+    ).toBe(true);
+    expect(
+      isObsoleteNavigationItem({
+        slug: "theme-editor",
+        href: "/customizer/studio",
+      }),
+    ).toBe(true);
+    expect(
+      isObsoleteNavigationItem({
+        slug: "themes",
+        href: "/customization/themes",
+      }),
+    ).toBe(true);
+
+    const tree = buildAdaptiveNavTree(
+      [
+        {
+          id: "live-tenant-settings",
+          slug: "tenant-settings",
+          nameEn: "Tenant Settings",
+          nameAr: "إعدادات المستأجر",
+          href: "/customization/branding",
+          order: 1,
+          children: [],
+        },
+        {
+          id: "legacy-customization",
+          slug: "customization",
+          nameEn: "Customization",
+          nameAr: "التخصيص",
+          href: "/customization/branding",
+          order: 2,
+          children: [],
+        },
+        {
+          id: "retired-customizer",
+          slug: "customizer-studio",
+          nameEn: "Customizer Studio",
+          nameAr: "استوديو التخصيص",
+          href: "/customizer",
+          order: 3,
+          children: [],
+        },
+      ],
+      { language: "en" },
+    );
+
+    expect(tree.map((node) => node.id)).toEqual(["live-tenant-settings"]);
   });
 });

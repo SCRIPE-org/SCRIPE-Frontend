@@ -97,7 +97,9 @@ describe("SCRIPE-828 Responsive Touch-Floor, Banner Offset & Focus-Order Contrac
   });
 
   it("SH-02: anchors tablet drawer below both topbar and active tenant/impersonation banner", () => {
-    const shellCss = readRepoFile("src/core/ui/layout/adaptive/adaptive-shell.module.css");
+    const shellCss = readRepoFile(
+      "src/core/ui/layout/scripe-main-layout/scripe-main-layout.module.css",
+    );
     expect(shellCss).toContain(
       "inset-block-start: calc(var(--adaptive-top-h) + var(--tenant-banner-height, 0px));",
     );
@@ -113,13 +115,15 @@ describe("SCRIPE-828 Responsive Touch-Floor, Banner Offset & Focus-Order Contrac
   });
 
   it("SH-01 / SH-03: enforces inclusive <=1180px 44px touch floor across AdaptiveTopbar and shell controls", () => {
-    const topbarSource = readRepoFile("src/core/ui/layout/adaptive/AdaptiveTopbar.tsx");
+    const topbarSource = readRepoFile("src/core/ui/layout/scripe-main-layout/AdaptiveTopbar.tsx");
     expect(topbarSource).not.toContain("max-[1180px]:");
     expect(
       topbarSource.match(/\[@media\(max-width:1180px\)\]:min-h-\[44px\]/g)?.length,
     ).toBeGreaterThanOrEqual(4);
 
-    const shellCss = readRepoFile("src/core/ui/layout/adaptive/adaptive-shell.module.css");
+    const shellCss = readRepoFile(
+      "src/core/ui/layout/scripe-main-layout/scripe-main-layout.module.css",
+    );
     const touchBlock = shellCss.slice(
       shellCss.indexOf("@media (max-width: 1180px), (hover: none) and (pointer: coarse)"),
       shellCss.indexOf("@media (max-width: 360px)"),
@@ -160,5 +164,28 @@ describe("SCRIPE-828 Responsive Touch-Floor, Banner Offset & Focus-Order Contrac
     expect(recCss).not.toContain(".errorBox button");
     expect(recCss).toContain(".conflictBanner button");
     expect(recCss).toContain(".deniedBox button");
+  });
+
+  it("SH-04: keeps tablet rail drawer toggle, truncates ancestor breadcrumbs, and skips locked admin workspaces", () => {
+    const sidebarSource = readRepoFile("src/core/ui/layout/scripe-main-layout/AdaptiveSidebar.tsx");
+    expect(sidebarSource).toContain(
+      "const showCollapseToggle = isDrawer || isRail || canCollapseSidebar;",
+    );
+
+    const shellCss = readRepoFile(
+      "src/core/ui/layout/scripe-main-layout/scripe-main-layout.module.css",
+    );
+    expect(shellCss).toMatch(
+      /\.breadcrumbLink\s*\{[^}]*flex:\s*0 1 auto;[^}]*text-overflow:\s*ellipsis;/,
+    );
+    expect(shellCss).toMatch(/\.breadcrumbHomeLink\s*\{[^}]*flex:\s*none;/);
+
+    const layoutSource = readRepoFile("src/core/ui/layout/scripe-main-layout/ScripeMainLayout.tsx");
+    expect(layoutSource).toContain(
+      "className={cn(styles.breadcrumbLink, styles.breadcrumbHomeLink)}",
+    );
+
+    const transitionSource = readRepoFile("src/core/ui/layout/shared/use-workspace-transition.ts");
+    expect(transitionSource).toContain(".filter((ws) => ws.isAdminWorkspace && !ws.isLocked)");
   });
 });

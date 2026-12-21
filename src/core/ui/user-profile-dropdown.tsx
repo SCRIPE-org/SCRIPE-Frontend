@@ -4,32 +4,13 @@
 /**
  * UserProfileDropdown — the identity cluster's anchor.
  *
- * Wave I2 elevation. What changed, and why:
- *
- *  • COLOUR: every literal is gone. The panel used to branch on
- *    `resolvedTheme === "dark"` for its surface, border, shadow and every
- *    separator (`#0d1117`, `bg-white/[0.03]`, `border-white/20`…), which meant
- *    the menu had its own private theme instead of the shell's. It now reads
- *    --nx-* tokens only, so light/dark resolve in CSS and there is no isDark
- *    ternary left in this file.
- *  • ACCENT: the avatar gradient concatenated a workspace accent string with a
- *    hardcoded indigo second stop per theme. --nx-accent/--nx-accent-fill are
- *    derived from --workspace-hue/--workspace-chroma in CSS, so the SAME
- *    workspace-accent data path now paints it, correctly, in both themes.
- *  • IDENTITY: the header shows avatar + name + email (the account's actual
- *    address), with the admin type as a quiet chip instead of a second grey
- *    line indistinguishable from the name.
- *  • HIERARCHY: navigation items are one semantic group; sign-out is separated
- *    and destructive-tinted so it can never be mistaken for a nav row.
- *  • FOCUS: the highlighted row wears the lit inline-start edge (the same
- *    2px accent bar the checkbox/radio items use) — light collects on the
- *    focused thing. Trigger focus rides the shared Button --nx-focus ring.
- *  • MOTION: 140ms (--nx-t-micro) on the chevron and row crossfades, with a
- *    reduced-motion path; the panel's own enter/exit belongs to the primitive.
- *
- * Every prop, handler and data path is unchanged: variants, showName, side,
- * align, className, the showUserAvatar gate, profile/settings navigation and
- * the logout call all behave exactly as before.
+ * Keeps personal self-service navigation strictly separated from permission-gated
+ * administrative settings and destructive sign-out:
+ *  - COLOUR: reads `--nx-*` tokens only (no per-theme branches).
+ *  - IDENTITY: avatar + full name + email/username (`<bdi dir="ltr">`) + quiet role chip.
+ *  - HIERARCHY: Personal group (`My Profile`, `Preferences`, `Security`) -> optional
+ *    PBAC-gated `System / Tenant Settings` (`/settings`) -> destructive `Logout`.
+ *  - PBAC RESILIENCE: degrades safely outside `PermissionProvider` in isolated harnesses.
  */
 
 import { useState } from "react";
@@ -45,11 +26,13 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@core/ui/dropdown-menu";
-import { ChevronDown, Settings, User, LogOut } from "lucide-react";
+import { ChevronDown, LogOut, Settings, ShieldCheck, SlidersHorizontal, User } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useAppStore } from "@core/store/useAppStore";
 import { useCoreLogout } from "@core/hooks/use-auth-bridge";
 import { useI18n } from "@core/providers/i18n-provider";
+import { usePermissions } from "@core/providers/permission-provider";
+import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { cn } from "@core/common/utils";
 import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
 import { useSettings } from "@core/providers/settings-provider";
@@ -90,6 +73,14 @@ const ROW_BASE = cn(
   "before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-full before:bg-transparent before:transition-colors before:duration-nx-micro motion-reduce:before:transition-none",
 );
 
+function useOptionalPermissions() {
+  try {
+    return usePermissions();
+  } catch {
+    return null;
+  }
+}
+
 export function UserProfileDropdown({
   variant = "default",
   showName = true,
@@ -105,6 +96,7 @@ export function UserProfileDropdown({
   const settings = useSettings();
   // Hooks must run unconditionally — called before the early return below.
   const resolvedAvatarUrl = useResolvedFileUrl(user?.profileImageUrl);
+  const permissions = useOptionalPermissions();
 
   if (!user) return null;
 
@@ -131,13 +123,8 @@ export function UserProfileDropdown({
   const emailLine = (user.email || user.username || "").trim();
   const showEmailLine = emailLine.length > 0 && emailLine !== displayName;
 
-  const handleProfileClick = () => {
-    router.push("/account/dossier");
-    setIsOpen(false);
-  };
-
-  const handleSettingsClick = () => {
-    router.push("/settings");
+  const navigateTo = (href: string) => {
+    router.push(href);
     setIsOpen(false);
   };
 
@@ -150,10 +137,64 @@ export function UserProfileDropdown({
     }
   };
 
-  const navRows: ProfileMenuRow[] = [
-    { key: "profile", icon: User, label: t("nav.profile"), onClick: handleProfileClick },
-    { key: "settings", icon: Settings, label: t("nav.settings"), onClick: handleSettingsClick },
+  const canViewSettings = Boolean(
+    permissions &&
+    (typeof permissions.hasAnyPermission === "function"
+      ? permissions.hasAnyPermission([
+          SYSTEM_PERMISSIONS.TENANT_SETTINGS_VIEW,
+          SYSTEM_PERMISSIONS.SYSTEM_SETTINGS_VIEW,
+        ])
+      : typeof permissions.hasPermission === "function" &&
+        (permissions.hasPermission(SYSTEM_PERMISSIONS.TENANT_SETTINGS_VIEW) ||
+          permissions.hasPermission(SYSTEM_PERMISSIONS.SYSTEM_SETTINGS_VIEW))),
+  );
+
+  const personalRows: ProfileMenuRow[] = [
+    {
+      key: "profile",
+      icon: User,
+      label: t("nav.myProfile"),
+      onClick: () => navigateTo("/account/dossier"),
+    },
+    {
+      key: "preferences",
+      icon: SlidersHorizontal,
+      label: t("nav.preferences"),
+      onClick: () => navigateTo("/account/preferences"),
+    },
+    {
+      key: "security",
+      icon: ShieldCheck,
+      label: t("nav.security"),
+      onClick: () => navigateTo("/account/security"),
+    },
   ];
+
+  const settingsRow: ProfileMenuRow = {
+    key: "settings",
+    icon: Settings,
+    label: t("nav.systemTenantSettings"),
+    onClick: () => navigateTo("/settings"),
+  };
+
+  const renderMenuRow = ({ key, icon: Icon, label, onClick, shortcut }: ProfileMenuRow) => (
+    <DropdownMenuItem
+      key={key}
+      data-testid={`profile-menu-${key}`}
+      onClick={onClick}
+      className={cn(
+        ROW_BASE,
+        "text-nx-ink focus:bg-nx-hover focus:text-nx-ink data-[highlighted]:before:bg-nx-accent",
+      )}
+    >
+      <Icon
+        aria-hidden="true"
+        className="h-4 w-4 shrink-0 text-nx-ink-3 transition-colors duration-nx-micro group-data-[highlighted]:text-nx-accent motion-reduce:transition-none"
+      />
+      <span className="truncate">{label}</span>
+      {shortcut && <DropdownMenuShortcut>{shortcut}</DropdownMenuShortcut>}
+    </DropdownMenuItem>
+  );
 
   const getAvatarSize = () => {
     switch (variant) {
@@ -275,31 +316,22 @@ export function UserProfileDropdown({
 
         <DropdownMenuSeparator />
 
-        {/* ── Navigation group ─────────────────────────────────────────── */}
-        <DropdownMenuGroup>
-          {navRows.map(({ key, icon: Icon, label, onClick, shortcut }) => (
-            <DropdownMenuItem
-              key={key}
-              onClick={onClick}
-              className={cn(
-                ROW_BASE,
-                "text-nx-ink focus:bg-nx-hover focus:text-nx-ink data-[highlighted]:before:bg-nx-accent",
-              )}
-            >
-              <Icon
-                aria-hidden="true"
-                className="h-4 w-4 shrink-0 text-nx-ink-3 transition-colors duration-nx-micro group-data-[highlighted]:text-nx-accent motion-reduce:transition-none"
-              />
-              <span className="truncate">{label}</span>
-              {shortcut && <DropdownMenuShortcut>{shortcut}</DropdownMenuShortcut>}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuGroup>
+        {/* ── Personal account navigation group ─────────────────────────── */}
+        <DropdownMenuGroup>{personalRows.map(renderMenuRow)}</DropdownMenuGroup>
+
+        {/* ── PBAC-gated administrative settings link ───────────────────── */}
+        {canViewSettings && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>{renderMenuRow(settingsRow)}</DropdownMenuGroup>
+          </>
+        )}
 
         <DropdownMenuSeparator />
 
         {/* ── Destructive: sign out ────────────────────────────────────── */}
         <DropdownMenuItem
+          data-testid="profile-menu-logout"
           onSelect={() => {
             void handleSignOut();
           }}

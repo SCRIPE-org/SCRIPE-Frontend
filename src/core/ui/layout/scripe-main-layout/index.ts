@@ -1,8 +1,4 @@
-export { AdaptiveShellLayout, type AdaptiveShellLayoutProps } from "./AdaptiveShellLayout";
-export {
-  AdaptiveShellPlaceholder,
-  type AdaptiveShellPlaceholderProps,
-} from "./adaptive-shell-placeholder";
+export { ScripeMainLayout, type ScripeMainLayoutProps } from "./ScripeMainLayout";
 export { AdaptiveSidebar, type AdaptiveSidebarProps } from "./AdaptiveSidebar";
 export { AdaptiveRailFlyout, type AdaptiveRailFlyoutProps } from "./AdaptiveRailFlyout";
 export { AdaptiveMobileDrawer, type AdaptiveMobileDrawerProps } from "./AdaptiveMobileDrawer";
@@ -11,7 +7,8 @@ export {
   AdaptiveWorkspaceSwitcher,
   type AdaptiveWorkspaceSwitcherProps,
 } from "./AdaptiveWorkspaceSwitcher";
-export { AdaptiveSearchPalette, type AdaptiveSearchPaletteProps } from "./AdaptiveSearchPalette";
+export { AdaptiveFooter } from "./AdaptiveFooter";
+export type { AdaptiveSearchPaletteProps } from "./AdaptiveSearchPalette";
 export {
   buildAdaptiveNavTree,
   findAdaptiveNodeById,
@@ -21,6 +18,8 @@ export {
   normalizeAdaptivePath,
   resolveAdaptiveActiveRoute,
   resolveAdaptiveBreadcrumbs,
+  resolveAdaptivePrimaryAdminKey,
+  resolveAdaptiveWorkspaceHomeHref,
   type AdaptiveActiveRouteState,
   type AdaptiveBreadcrumbSegment,
   type AdaptiveMenuSourceNode,
@@ -29,6 +28,8 @@ export {
   type BuildAdaptiveNavTreeOptions,
 } from "./adaptive-nav-model";
 export {
+  isEditableKeyboardTarget,
+  isFocusModeShortcut,
   isSidebarToggleShortcut,
   resolveViewportBand,
   useAdaptiveShellState,
@@ -36,3 +37,13 @@ export {
   type AdaptiveViewportBand,
   type UseAdaptiveShellStateOptions,
 } from "./use-adaptive-shell-state";
+export {
+  MAX_RECENT_PAGES,
+  MAX_SIDEBAR_PINS_PER_WORKSPACE,
+  readRecentPages,
+  readWorkspaceSidebarPins,
+  recordRecentPage,
+  resolveAdaptivePrefStorageKey,
+  toggleWorkspaceSidebarPin,
+  type AdaptiveRecentPageRecord,
+} from "./adaptive-shell-preferences";
