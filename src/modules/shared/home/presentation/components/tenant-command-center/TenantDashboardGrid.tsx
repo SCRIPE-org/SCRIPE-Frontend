@@ -22,6 +22,7 @@ import {
 } from "@dnd-kit/sortable";
 import { Plus, LayoutGrid } from "lucide-react";
 import { Button } from "@core/ui/button";
+import type { ResolvedQueryUiState } from "@core/query/queryUiStateTypes";
 import { useI18n } from "@core/providers/i18n-provider";
 import type {
   TenantOverviewLayout,
@@ -54,6 +55,10 @@ interface TenantDashboardGridProps {
   setIsLibraryOpen: (open: boolean) => void;
   /** Authorization & module entitlement context (fails closed when omitted). */
   widgetAccess?: WidgetAccessContext;
+  /** Optional per-widget semantic query UI state map (`UX-DEC-02`). */
+  widgetUiStates?: Record<string, Pick<ResolvedQueryUiState<unknown, unknown>, "state" | "error">>;
+  /** Optional retry callback forwarded to widget-level ErrorMessage frames. */
+  onRetry?: () => void;
 }
 
 export function TenantDashboardGrid({
@@ -66,6 +71,8 @@ export function TenantDashboardGrid({
   isLibraryOpen,
   setIsLibraryOpen,
   widgetAccess = FAIL_CLOSED_WIDGET_ACCESS,
+  widgetUiStates,
+  onRetry,
 }: TenantDashboardGridProps) {
   const { t } = useI18n();
 
@@ -259,6 +266,8 @@ export function TenantDashboardGrid({
                     data={data}
                     loginActivity={loginActivity}
                     isPresentationMode={isPresentationMode}
+                    uiState={widgetUiStates?.[item.widgetId]}
+                    onRetry={onRetry}
                   />
                 </TenantWidgetCardWrapper>
               ))}

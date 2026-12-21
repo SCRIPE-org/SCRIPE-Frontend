@@ -8,6 +8,8 @@ import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermission, usePermissions } from "@core/hooks/use-permission";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
+import { useQueryUiState } from "@core/query/useQueryUiState";
+import type { QueryUiStateSource, ResolvedQueryUiState } from "@core/query/queryUiStateTypes";
 import {
   getTenantOverviewLayout,
   getTenantRepository,
@@ -27,22 +29,77 @@ import {
 } from "../components/tenant-command-center/tenantWidgetRegistry";
 import type { TenantOverviewLayout } from "../components/tenant-command-center/tenantCustomizationTypes";
 
+export type TenantOverviewLayoutProvenance = "server" | "offline-cache" | "default";
+
+interface CachedLayoutReadResult {
+  layout: TenantOverviewLayout;
+  provenance: "offline-cache" | "default";
+}
+
 const OVERVIEW_LAYOUT_CACHE_PREFIX = "scr_tenant_overview_layout_";
 const LOCAL_SETTINGS_REQUIRED_ERROR = "Tenant.LocalSettingsRequired";
 const CONCURRENCY_CONFLICT_ERRORS = new Set(["ENTITY_CONCURRENCY_CONFLICT", "ConcurrencyConflict"]);
+
+const extractTenantOverviewScope = (key: readonly unknown[]): unknown =>
+  Array.isArray(key) && key.length >= 3 ? key[2] : undefined;
+
+interface PartialQueryResult<TData, TError> {
+  status?: "pending" | "error" | "success";
+  fetchStatus?: "fetching" | "paused" | "idle";
+  data: TData | undefined;
+  error?: TError | null;
+  isLoading?: boolean;
+  isFetching?: boolean;
+  isRefetching?: boolean;
+  isPlaceholderData?: boolean;
+  isStale?: boolean;
+  dataUpdatedAt?: number;
+  errorUpdatedAt?: number;
+}
+
+function toQueryUiStateSource<TData, TError = unknown>(
+  query: PartialQueryResult<TData, TError>,
+  queryKey: readonly unknown[],
+): QueryUiStateSource<TData, TError> {
+  const inferredStatus =
+    query.status ?? (query.error ? "error" : query.isLoading ? "pending" : "success");
+  const inferredFetchStatus =
+    query.fetchStatus ?? (query.isFetching || query.isRefetching ? "fetching" : "idle");
+
+  return {
+    status: inferredStatus,
+    fetchStatus: inferredFetchStatus,
+    data: query.data,
+    error: (query.error ?? null) as TError | null,
+    isFetching: query.isFetching ?? query.isRefetching ?? inferredFetchStatus === "fetching",
+    isPlaceholderData: query.isPlaceholderData,
+    isStale: query.isStale,
+    dataUpdatedAt: query.dataUpdatedAt,
+    errorUpdatedAt: query.errorUpdatedAt,
+    queryKey,
+  };
+}
 
 function getLayoutCacheKey(tenantId: string | null | undefined): string | null {
   return tenantId ? `${OVERVIEW_LAYOUT_CACHE_PREFIX}${tenantId}` : null;
 }
 
-function readCachedTenantOverviewLayout(tenantId: string | null | undefined): TenantOverviewLayout {
-  if (typeof window === "undefined") return DEFAULT_TENANT_OVERVIEW_LAYOUT;
+function readCachedTenantOverviewLayout(
+  tenantId: string | null | undefined,
+): CachedLayoutReadResult {
+  if (typeof window === "undefined") {
+    return { layout: DEFAULT_TENANT_OVERVIEW_LAYOUT, provenance: "default" };
+  }
   const cacheKey = getLayoutCacheKey(tenantId);
-  if (!cacheKey) return DEFAULT_TENANT_OVERVIEW_LAYOUT;
+  if (!cacheKey) {
+    return { layout: DEFAULT_TENANT_OVERVIEW_LAYOUT, provenance: "default" };
+  }
 
   try {
     const cached = localStorage.getItem(cacheKey);
-    if (!cached) return DEFAULT_TENANT_OVERVIEW_LAYOUT;
+    if (!cached) {
+      return { layout: DEFAULT_TENANT_OVERVIEW_LAYOUT, provenance: "default" };
+    }
 
     const parsed = JSON.parse(cached) as { widgets?: unknown };
     if (Array.isArray(parsed?.widgets) && parsed.widgets.length > 0) {
@@ -50,14 +107,14 @@ function readCachedTenantOverviewLayout(tenantId: string | null | undefined): Te
         parsed.widgets as Parameters<typeof sanitizeOverviewWidgetsForApi>[0],
       );
       if (sanitized.length > 0) {
-        return { version: 1, widgets: sanitized };
+        return { layout: { version: 1, widgets: sanitized }, provenance: "offline-cache" };
       }
     }
   } catch {
     // Ignore storage access errors (SecurityError) and malformed browser cache
   }
 
-  return DEFAULT_TENANT_OVERVIEW_LAYOUT;
+  return { layout: DEFAULT_TENANT_OVERVIEW_LAYOUT, provenance: "default" };
 }
 
 function writeCachedTenantOverviewLayout(
@@ -149,32 +206,119 @@ export function useTenantOverviewViewModel() {
 
   const overviewVm = useOverviewViewModel(hasDashboardPermission);
 
+  const statsQueryKey = useMemo(() => ["tenant", "overview-stats", tenantId] as const, [tenantId]);
+  const detailsQueryKey = useMemo(
+    () => ["tenant", "overview-details", tenantId] as const,
+    [tenantId],
+  );
+  const layoutQueryKey = useMemo(
+    () => ["tenant", "overview-layout", tenantId] as const,
+    [tenantId],
+  );
+  const isStatsEnabled = !!tenantId && (hasDashboardPermission || can("tenants.view_details"));
+  const isDetailsEnabled = !!tenantId && hasTenantViewPermission;
+  const isLayoutEnabled = !!tenantId && hasTenantSettingsViewPermission;
+
   // Fetch Tenant Stats from Identity API
   const statsQuery = useQuery({
-    queryKey: ["tenant", "overview-stats", tenantId],
+    queryKey: statsQueryKey,
     queryFn: async () => (await getTenantRepository()).getStats(tenantId!),
-    enabled: !!tenantId && (hasDashboardPermission || can("tenants.view_details")),
+    enabled: isStatsEnabled,
     staleTime: 60 * 1000,
     retry: 1,
   });
 
   // Fetch Tenant Profile Details
   const detailsQuery = useQuery({
-    queryKey: ["tenant", "overview-details", tenantId],
+    queryKey: detailsQueryKey,
     queryFn: async () => (await getTenantRepository()).getById(tenantId!),
-    enabled: !!tenantId && hasTenantViewPermission,
+    enabled: isDetailsEnabled,
     staleTime: 5 * 60 * 1000,
     retry: 1,
   });
 
   // Fetch governed overview layout from dedicated server endpoint (decoupled from DashboardThemeJson)
   const overviewLayoutQuery = useQuery({
-    queryKey: ["tenant", "overview-layout", tenantId],
+    queryKey: layoutQueryKey,
     queryFn: () => getTenantOverviewLayout(),
-    enabled: !!tenantId && hasTenantSettingsViewPermission,
+    enabled: isLayoutEnabled,
     staleTime: 60 * 1000,
     retry: 1,
   });
+
+  const overviewScopeKey = tenantId ?? "system";
+  const summaryQueryKey = useMemo(
+    () => ["overview", "summary", overviewScopeKey] as const,
+    [overviewScopeKey],
+  );
+  const recentActivityQueryKey = useMemo(
+    () => ["overview", "recent-activity", overviewScopeKey] as const,
+    [overviewScopeKey],
+  );
+  const loginActivityQueryKey = useMemo(
+    () => ["overview", "login-activity", overviewScopeKey, 14] as const,
+    [overviewScopeKey],
+  );
+
+  const statsUiState = useQueryUiState(toQueryUiStateSource(statsQuery, statsQueryKey), {
+    enabled: isStatsEnabled,
+    isContextReady: tenantId !== undefined,
+    scopeKey: tenantId,
+    queryKey: statsQueryKey,
+    extractScopeKey: extractTenantOverviewScope,
+    requireScopeProvenance: true,
+  });
+  const detailsUiState = useQueryUiState(toQueryUiStateSource(detailsQuery, detailsQueryKey), {
+    enabled: isDetailsEnabled,
+    isContextReady: tenantId !== undefined,
+    scopeKey: tenantId,
+    queryKey: detailsQueryKey,
+    extractScopeKey: extractTenantOverviewScope,
+    requireScopeProvenance: true,
+  });
+  const overviewLayoutUiState = useQueryUiState(
+    toQueryUiStateSource(overviewLayoutQuery, layoutQueryKey),
+    {
+      enabled: isLayoutEnabled,
+      isContextReady: tenantId !== undefined,
+      scopeKey: tenantId,
+      queryKey: layoutQueryKey,
+      extractScopeKey: extractTenantOverviewScope,
+      requireScopeProvenance: true,
+      allowOfflineCache: true,
+      isEmpty: () => false,
+    },
+  );
+  const summaryUiState = useQueryUiState(
+    toQueryUiStateSource(overviewVm.summary, summaryQueryKey),
+    {
+      enabled: hasDashboardPermission,
+      scopeKey: overviewScopeKey,
+      queryKey: summaryQueryKey,
+      extractScopeKey: extractTenantOverviewScope,
+      requireScopeProvenance: true,
+    },
+  );
+  const recentActivityUiState = useQueryUiState(
+    toQueryUiStateSource(overviewVm.recentActivity, recentActivityQueryKey),
+    {
+      enabled: hasDashboardPermission,
+      scopeKey: overviewScopeKey,
+      queryKey: recentActivityQueryKey,
+      extractScopeKey: extractTenantOverviewScope,
+      requireScopeProvenance: true,
+    },
+  );
+  const loginActivityUiState = useQueryUiState(
+    toQueryUiStateSource(overviewVm.loginActivity, loginActivityQueryKey),
+    {
+      enabled: hasDashboardPermission,
+      scopeKey: overviewScopeKey,
+      queryKey: loginActivityQueryKey,
+      extractScopeKey: extractTenantOverviewScope,
+      requireScopeProvenance: true,
+    },
+  );
 
   const refetchAll = useCallback(() => {
     overviewVm.refetchAll();
@@ -194,10 +338,11 @@ export function useTenantOverviewViewModel() {
     hasTenantSettingsViewPermission,
   ]);
 
-  const summaryData = overviewVm.summary.data;
-  const statsData = statsQuery.data;
-  const detailsData = detailsQuery.data;
-  const recentActivityData = overviewVm.recentActivity.data;
+  const summaryData = summaryUiState.safeData;
+  const statsData = statsUiState.safeData;
+  const detailsData = detailsUiState.safeData;
+  const recentActivityData = recentActivityUiState.safeData;
+  const safeLoginActivity = loginActivityUiState.safeData;
 
   const liveData = useMemo(() => {
     return buildTenantOverviewLiveData({
@@ -214,13 +359,22 @@ export function useTenantOverviewViewModel() {
   // Dashboard Workspace Layout & Customization State
   // ══════════════════════════════════════════════════════════
 
-  const [layout, setLayout] = useState<TenantOverviewLayout>(() =>
-    hasTenantSettingsViewPermission
-      ? readCachedTenantOverviewLayout(tenantId)
-      : DEFAULT_TENANT_OVERVIEW_LAYOUT,
+  const initialCachedLayout = useMemo(
+    () =>
+      hasTenantSettingsViewPermission
+        ? readCachedTenantOverviewLayout(tenantId)
+        : { layout: DEFAULT_TENANT_OVERVIEW_LAYOUT, provenance: "default" as const },
+    // Initial snapshot read only; tenant/permission transitions reset via effect below
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  const [layout, setLayout] = useState<TenantOverviewLayout>(initialCachedLayout.layout);
+  const [layoutProvenance, setLayoutProvenance] = useState<TenantOverviewLayoutProvenance>(
+    initialCachedLayout.provenance,
   );
   const [isEditing, setIsEditing] = useState(false);
-  const [draftLayout, setDraftLayout] = useState<TenantOverviewLayout>(layout);
+  const [draftLayout, setDraftLayout] = useState<TenantOverviewLayout>(initialCachedLayout.layout);
   const [isSavingLayout, setIsSavingLayout] = useState(false);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
   const [localSettingsRequired, setLocalSettingsRequired] = useState(false);
@@ -245,12 +399,13 @@ export function useTenantOverviewViewModel() {
     previousTenantIdRef.current = tenantId;
     previousHasViewRef.current = hasTenantSettingsViewPermission;
     rowVersionRef.current = null;
-    const nextLayout = hasTenantSettingsViewPermission
+    const nextCached = hasTenantSettingsViewPermission
       ? readCachedTenantOverviewLayout(tenantId)
-      : DEFAULT_TENANT_OVERVIEW_LAYOUT;
+      : { layout: DEFAULT_TENANT_OVERVIEW_LAYOUT, provenance: "default" as const };
     queueMicrotask(() => {
-      setLayout(nextLayout);
-      setDraftLayout(nextLayout);
+      setLayout(nextCached.layout);
+      setLayoutProvenance(nextCached.provenance);
+      setDraftLayout(nextCached.layout);
       setIsEditing(false);
       setIsLibraryOpen(false);
       setLocalSettingsRequired(false);
@@ -275,6 +430,7 @@ export function useTenantOverviewViewModel() {
       const nextLayout: TenantOverviewLayout =
         sanitized.length > 0 ? { version: 1, widgets: sanitized } : DEFAULT_TENANT_OVERVIEW_LAYOUT;
       setLayout(nextLayout);
+      setLayoutProvenance("server");
       if (!preserveDraft) {
         setDraftLayout(nextLayout);
       }
@@ -283,15 +439,15 @@ export function useTenantOverviewViewModel() {
     [tenantId],
   );
 
-  // Hydrate server layout and live RowVersion when GET /overview-layout resolves
+  // Hydrate server layout and live RowVersion strictly from scope-fenced safeData
   useEffect(() => {
-    const snapshot = overviewLayoutQuery.data;
+    const snapshot = overviewLayoutUiState.safeData;
     if (!hasTenantSettingsViewPermission || !snapshot) return;
     rowVersionRef.current = snapshot.rowVersion ?? null;
     queueMicrotask(() => {
       applyServerLayoutSnapshot(snapshot, isEditingRef.current);
     });
-  }, [hasTenantSettingsViewPermission, overviewLayoutQuery.data, applyServerLayoutSnapshot]);
+  }, [hasTenantSettingsViewPermission, overviewLayoutUiState.safeData, applyServerLayoutSnapshot]);
 
   const enterEditMode = useCallback(() => {
     if (!canCustomize) return;
@@ -411,6 +567,7 @@ export function useTenantOverviewViewModel() {
       });
 
       setLayout(nextLayout);
+      setLayoutProvenance("server");
       setDraftLayout(nextLayout);
       setLocalSettingsRequired(false);
       setIsEditing(false);
@@ -473,6 +630,7 @@ export function useTenantOverviewViewModel() {
       });
 
       setLayout(DEFAULT_TENANT_OVERVIEW_LAYOUT);
+      setLayoutProvenance("server");
       setDraftLayout(DEFAULT_TENANT_OVERVIEW_LAYOUT);
       setLocalSettingsRequired(false);
 
@@ -509,19 +667,70 @@ export function useTenantOverviewViewModel() {
     [rawActiveLayout, widgetAccess],
   );
 
+  const isScopeSwitching =
+    statsUiState.isScopeSwitching ||
+    detailsUiState.isScopeSwitching ||
+    overviewLayoutUiState.isScopeSwitching ||
+    summaryUiState.isScopeSwitching ||
+    recentActivityUiState.isScopeSwitching ||
+    loginActivityUiState.isScopeSwitching;
+
+  const isLayoutFromOfflineCache =
+    layoutProvenance === "offline-cache" || overviewLayoutUiState.isOfflineCache;
+
+  const widgetUiStates = useMemo<Record<string, ResolvedQueryUiState<unknown, unknown>>>(
+    () => ({
+      heroBanner: summaryUiState,
+      kpiCards:
+        summaryUiState.state === "scope-switch" || statsUiState.state === "scope-switch"
+          ? summaryUiState.state === "scope-switch"
+            ? summaryUiState
+            : statsUiState
+          : summaryUiState.state === "denied" && statsUiState.state === "denied"
+            ? summaryUiState
+            : summaryUiState.state === "initial-loading" ||
+                statsUiState.state === "initial-loading"
+              ? summaryUiState.state === "initial-loading"
+                ? summaryUiState
+                : statsUiState
+              : summaryUiState.state === "error" && statsUiState.state === "error"
+                ? summaryUiState
+                : summaryUiState.safeData !== undefined
+                  ? summaryUiState
+                  : statsUiState,
+      needsAttention: summaryUiState,
+      usageGrid: statsUiState,
+      recentActivity: recentActivityUiState,
+      activityCharts: loginActivityUiState,
+    }),
+    [summaryUiState, statsUiState, recentActivityUiState, loginActivityUiState],
+  );
+
   return {
     data: liveData,
+    safeLoginActivity,
     isPresentationMode,
     togglePresentationMode,
     isImpersonating,
     overviewVm,
     refetchAll,
     isRefreshing:
-      overviewVm.summary.isRefetching ||
-      statsQuery.isRefetching ||
-      overviewLayoutQuery.isRefetching,
+      summaryUiState.isRefetching ||
+      statsUiState.isRefetching ||
+      overviewLayoutUiState.isRefetching,
     hasDashboardPermission: overviewVm.hasDashboardPermission,
     widgetAccess,
+    // Query UI-state & cache provenance contracts (UX-DEC-02)
+    statsUiState,
+    detailsUiState,
+    overviewLayoutUiState,
+    summaryUiState,
+    recentActivityUiState,
+    loginActivityUiState,
+    widgetUiStates,
+    isScopeSwitching,
+    layoutProvenance,
+    isLayoutFromOfflineCache,
     // Customization interface
     canCustomize,
     isEditing,

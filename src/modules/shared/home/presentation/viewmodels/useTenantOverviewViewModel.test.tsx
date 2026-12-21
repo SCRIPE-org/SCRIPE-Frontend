@@ -783,4 +783,196 @@ describe("useTenantOverviewViewModel Customization", () => {
     expect(result.current.widgetAccess.hasPermission("dashboard.view")).toBe(false);
     expect(result.current.widgetAccess.isModuleEnabled?.("venue")).toBe(false);
   });
+
+  it("surfaces offline-cache provenance when localStorage layout hydrates before server confirmation and flips to server once resolved", async () => {
+    overviewLayoutData = null;
+    localStorage.setItem(
+      "scr_tenant_overview_layout_tenant-123",
+      JSON.stringify({
+        version: 1,
+        widgets: [{ id: "cached-w1", widgetId: "activityCharts", colSpan: 8, visible: true }],
+      }),
+    );
+
+    const { result, rerender } = renderHook(() => useTenantOverviewViewModel());
+    expect(result.current.layoutProvenance).toBe("offline-cache");
+    expect(result.current.isLayoutFromOfflineCache).toBe(true);
+
+    overviewLayoutData = {
+      version: 1,
+      widgets: [{ id: "server-w1", widgetId: "heroBanner", colSpan: 12, visible: true }],
+      overviewLayoutJson: null,
+      rowVersion: "rv-live-1",
+    };
+
+    await act(async () => {
+      rerender();
+    });
+
+    expect(result.current.layoutProvenance).toBe("server");
+    expect(result.current.isLayoutFromOfflineCache).toBe(false);
+    expect(result.current.activeLayout.widgets[0].widgetId).toBe("heroBanner");
+  });
+
+  it("fences prior-tenant summary/stats/activity behind scope-switch during tenant transitions", async () => {
+    vi.mocked(useOverviewViewModel).mockReturnValue({
+      summary: {
+        status: "success",
+        fetchStatus: "idle",
+        data: { totalAdmins: 7, activeAdmins: 6, failedLogins24h: 0 },
+        error: null,
+        isFetching: false,
+        isRefetching: false,
+        refetch: vi.fn(),
+      },
+      loginActivity: {
+        status: "success",
+        fetchStatus: "idle",
+        data: [{ date: "2026-12-01", successCount: 5, failedCount: 0 }],
+        error: null,
+        isFetching: false,
+        refetch: vi.fn(),
+      },
+      recentActivity: {
+        status: "success",
+        fetchStatus: "idle",
+        data: [],
+        error: null,
+        isFetching: false,
+        refetch: vi.fn(),
+      },
+      hasDashboardPermission: true,
+      refetchAll: vi.fn(),
+    } as any);
+
+    const { result, rerender } = renderHook(() => useTenantOverviewViewModel());
+    expect(result.current.summaryUiState.state).toBe("ready");
+    expect(result.current.data.kpis.adminsAndUsers.value).toBe(7);
+
+    // Switch tenant while prior query payload is still in transit (placeholder/stale)
+    vi.mocked(useCurrentTenantId).mockReturnValue("tenant-999");
+    vi.mocked(useAdminContext).mockReturnValue({
+      activeTenantId: "tenant-999",
+      activeTenantName: "Tenant 999",
+      isImpersonating: false,
+    } as any);
+    vi.mocked(useOverviewViewModel).mockReturnValue({
+      summary: {
+        status: "pending",
+        fetchStatus: "fetching",
+        data: { totalAdmins: 7, activeAdmins: 6, failedLogins24h: 0 },
+        error: null,
+        isFetching: true,
+        isPlaceholderData: true,
+        isRefetching: false,
+        refetch: vi.fn(),
+      },
+      loginActivity: {
+        status: "pending",
+        fetchStatus: "fetching",
+        data: undefined,
+        error: null,
+        isFetching: true,
+        refetch: vi.fn(),
+      },
+      recentActivity: {
+        status: "pending",
+        fetchStatus: "fetching",
+        data: undefined,
+        error: null,
+        isFetching: true,
+        refetch: vi.fn(),
+      },
+      hasDashboardPermission: true,
+      refetchAll: vi.fn(),
+    } as any);
+
+    await act(async () => {
+      rerender();
+    });
+
+    expect(result.current.isScopeSwitching).toBe(true);
+    expect(result.current.summaryUiState.state).toBe("scope-switch");
+    expect(result.current.summaryUiState.safeData).toBeUndefined();
+    expect(result.current.data.kpis.adminsAndUsers.value).toBe(0);
+    expect(result.current.safeLoginActivity).toBeUndefined();
+  });
+
+  it("classifies loading, error, denied, confirmed-empty, and background-refresh widget states accurately", () => {
+    vi.mocked(useQuery).mockImplementation((options: any) => {
+      const key = Array.isArray(options?.queryKey) ? options.queryKey[1] : undefined;
+      if (key === "overview-stats") {
+        return {
+          status: "error",
+          fetchStatus: "idle",
+          data: undefined,
+          error: { status: 403, message: "Forbidden" },
+          isLoading: false,
+          isFetching: false,
+          isRefetching: false,
+          refetch: vi.fn(),
+        } as any;
+      }
+      if (key === "overview-layout") {
+        return {
+          status: "success",
+          fetchStatus: "fetching",
+          data: overviewLayoutData,
+          error: null,
+          isLoading: false,
+          isFetching: true,
+          isRefetching: true,
+          refetch: overviewLayoutRefetch,
+        } as any;
+      }
+      return {
+        status: "pending",
+        fetchStatus: "fetching",
+        data: undefined,
+        error: null,
+        isLoading: true,
+        isFetching: true,
+        isRefetching: false,
+        refetch: vi.fn(),
+      } as any;
+    });
+
+    vi.mocked(useOverviewViewModel).mockReturnValue({
+      summary: {
+        status: "error",
+        fetchStatus: "idle",
+        data: undefined,
+        error: new Error("Telemetry timeout"),
+        isFetching: false,
+        isRefetching: false,
+        refetch: vi.fn(),
+      },
+      loginActivity: {
+        status: "success",
+        fetchStatus: "idle",
+        data: [],
+        error: null,
+        isFetching: false,
+        refetch: vi.fn(),
+      },
+      recentActivity: {
+        status: "pending",
+        fetchStatus: "fetching",
+        data: undefined,
+        error: null,
+        isFetching: true,
+        refetch: vi.fn(),
+      },
+      hasDashboardPermission: true,
+      refetchAll: vi.fn(),
+    } as any);
+
+    const { result } = renderHook(() => useTenantOverviewViewModel());
+    expect(result.current.statsUiState.state).toBe("denied");
+    expect(result.current.detailsUiState.state).toBe("initial-loading");
+    expect(result.current.overviewLayoutUiState.state).toBe("background-refresh");
+    expect(result.current.summaryUiState.state).toBe("error");
+    expect(result.current.loginActivityUiState.state).toBe("confirmed-empty");
+    expect(result.current.recentActivityUiState.state).toBe("initial-loading");
+  });
 });

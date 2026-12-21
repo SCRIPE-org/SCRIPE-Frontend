@@ -2977,6 +2977,12 @@ export const en = {
       concurrencyConflictTitle: "Layout Modified Elsewhere",
       concurrencyConflictDesc:
         "Another session updated this overview layout. The latest server version has been loaded—review your changes and save again.",
+      offlineCacheTitle: "Showing cached layout",
+      offlineCacheDesc:
+        "Displaying your last saved local layout while waiting for server confirmation. Data may be stale until connectivity is restored.",
+      layoutStaleTitle: "Layout refresh failed",
+      layoutStaleDesc:
+        "Showing the previously loaded layout because the latest server version could not be fetched.",
     },
     library: {
       title: "Widget Library",
