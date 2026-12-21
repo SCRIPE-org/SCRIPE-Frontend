@@ -96,7 +96,9 @@ export const EventDistributionChart = memo(function EventDistributionChart({
                       <span className="truncate text-nx-ink-2">{item.eventType}</span>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      <span className="tabular-nums text-nx-ink-3">{percentage}%</span>
+                      <bdi dir="ltr" className="tabular-nums text-nx-ink-3">
+                        {percentage}%
+                      </bdi>
                       <span className="font-medium tabular-nums text-nx-ink">
                         {item.count.toLocaleString()}
                       </span>

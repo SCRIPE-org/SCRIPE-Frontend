@@ -70,21 +70,6 @@ export function TenantActivityCharts({
               </p>
             </div>
           </div>
-
-          <div className="flex shrink-0 flex-wrap items-center gap-3 text-xs font-medium text-nx-ink-3">
-            <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-info" aria-hidden="true" />
-              {t("tenantCommandCenter.charts.members")}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
-              {t("tenantCommandCenter.charts.bookings")}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-nx-accent-fill" aria-hidden="true" />
-              {t("tenantCommandCenter.charts.staff")}
-            </span>
-          </div>
         </div>
 
         <div className="flex h-44 w-full items-center justify-center">

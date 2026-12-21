@@ -4,10 +4,11 @@
  * Strictly reuses `@core/common/csv-formula-guard` (OWASP CWE-1236 parity with
  * backend `CsvFormulaGuard.Neutralize`), preserves genuine finite JS `number`
  * values (including negatives & zero), embeds explicit observed/selected/applied
- * scope metadata, and downloads via `Blob` + `URL.revokeObjectURL` (zero `window.open`).
+ * scope metadata, and downloads via centralized `downloadBlobFile` (zero `window.open`).
  */
 
 import { guardCsvExportCell } from "@core/common/csv-formula-guard";
+import { downloadBlobFile } from "@core/common/file-download";
 import { stripAsciiControlChars } from "@core/common/sanitize-css";
 import type { CalendarSystem, TemporalBucket } from "./temporal-format";
 
@@ -75,6 +76,7 @@ export function buildChartCsvWithMetadata({
 /** Sanitizes a downloaded CSV filename to remove path separators and control characters. */
 export function sanitizeCsvFilename(rawName: string): string {
   const stripped = stripAsciiControlChars(rawName)
+    .replace(/\.\.+/g, "-")
     .replace(/[\\/:*?"<>|]+/g, "-")
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-")
@@ -84,8 +86,8 @@ export function sanitizeCsvFilename(rawName: string): string {
 }
 
 /**
- * Triggers a browser download of a UTF-8 CSV string using an ephemeral object URL
- * (never `window.open`).
+ * Triggers a browser download of a UTF-8 CSV string via the centralized
+ * `downloadBlobFile` helper in `@core/common/file-download` (never `window.open`).
  */
 export function downloadChartCsv(csvContent: string, rawFilename: string): void {
   if (typeof window === "undefined" || typeof document === "undefined") {
@@ -93,16 +95,5 @@ export function downloadChartCsv(csvContent: string, rawFilename: string): void 
   }
   const safeName = sanitizeCsvFilename(rawFilename);
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-  const objectUrl = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = objectUrl;
-  anchor.download = safeName;
-  anchor.rel = "noopener";
-  document.body.appendChild(anchor);
-  try {
-    anchor.click();
-  } finally {
-    anchor.remove();
-    URL.revokeObjectURL(objectUrl);
-  }
+  downloadBlobFile(blob, safeName);
 }

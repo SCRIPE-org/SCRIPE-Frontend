@@ -3,6 +3,7 @@
 import React, { useMemo } from "react";
 import { TrendingUp } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@core/ui/card";
+import { ChartCardSkeleton } from "@core/ui/skeleton-composites";
 import { useI18n } from "@core/providers/i18n-provider";
 import { ScripeComposedChart } from "@core/ui/chart";
 import type { TenantGrowthPoint } from "../../domain/entities/AnalyticsEntities";
@@ -66,7 +67,7 @@ export function TenantGrowthChart({ data, isLoading, timeRangeLabel }: TenantGro
 
       <CardContent className="flex min-h-[220px] flex-1 flex-col justify-between p-4 pt-2 sm:p-5">
         {isLoading ? (
-          <div className="h-[220px] w-full flex-1 animate-pulse rounded-lg bg-nx-raised" />
+          <ChartCardSkeleton height={200} showHeaderAction={false} />
         ) : formattedData.length === 0 ? (
           <div className="flex h-[220px] flex-1 items-center justify-center text-xs text-nx-ink-3">
             {t("tenantAnalytics.growth.noData") || "No tenant growth data in this time range"}

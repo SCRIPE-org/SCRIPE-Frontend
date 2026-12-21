@@ -400,6 +400,7 @@ describe("ScripeChartSurface and ECharts Canvas primitives", () => {
         orientation="horizontal"
         showLegend
         xKey="edition"
+        valueFormatter={(v) => `$${v.toLocaleString("en-US")}`}
         data={[
           { edition: "Pro 2026-12-01+01:00", revenue: 1200 },
           { edition: "العرض الأساسي", revenue: 800 },
@@ -431,6 +432,7 @@ describe("ScripeChartSurface and ECharts Canvas primitives", () => {
     const arabicCell = screen.getByText("العرض الأساسي");
     expect(arabicCell.tagName).toBe("BDI");
     expect(arabicCell).toHaveAttribute("dir", "auto");
+    expect(screen.getByText("$1,200")).toBeInTheDocument();
 
     setOptionMock.mockReset();
     render(

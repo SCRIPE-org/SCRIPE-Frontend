@@ -131,13 +131,7 @@ export function VenueOverviewDemandChart({ buckets, t }: Props) {
               xTickFormatter={(val, idx) => displayBuckets[idx]?.hourTick ?? val}
               series={series}
             />
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-nx-ink-2">
-              <div className="flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-nx-accent" aria-hidden="true" />
-                <span>
-                  {t("venueOverview.demandChart.scheduled", { defaultValue: "Scheduled demand" })}
-                </span>
-              </div>
+            <div className="flex justify-end pt-1 text-[11px] text-nx-ink-3">
               <span className="font-mono text-[11px] text-nx-ink-3">
                 <bdi dir="ltr">
                   {t("venueOverview.demandChart.hoursRange", { defaultValue: "06:00 – 23:00" })}
