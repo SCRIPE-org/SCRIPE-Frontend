@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import type { IApiService } from "@core/interfaces/api.interface";
+import { CustomerAccountsService } from "./src/data/services/CustomerAccountsService";
 import { PAGE_PERMISSIONS } from "@core/common/types/permissions";
 import { qk } from "@core/common/query-keys";
 import { formatActivePrincipalKey } from "@core/common/active-principal";
@@ -15,6 +17,35 @@ describe("Customer account namespace", () => {
     expect(Object.keys(ar.customerAccounts).sort()).toEqual(
       Object.keys(en.customerAccounts).sort(),
     );
+  });
+
+  it("sends customer management requests to the customer account controller", async () => {
+    const api = { get: vi.fn(), put: vi.fn(), delete: vi.fn(), patch: vi.fn(), post: vi.fn() };
+    const service = new CustomerAccountsService(api as unknown as IApiService);
+    const root = "/v1/customer-accounts";
+    const changes = { firstName: "Mina" };
+    const ids = ["a", "b"];
+
+    await service.getAll({ page: 2 });
+    await service.getById("a");
+    await service.update("a", changes);
+    await service.delete("a");
+    await service.setActive("a", false);
+    await service.unlock("a");
+    await service.bulkActivate(ids);
+    await service.bulkDeactivate(ids);
+    await service.bulkDelete(ids);
+
+    expect(api.get.mock.calls).toEqual([[`${root}?page=2`], [`${root}/a`]]);
+    expect(api.put.mock.calls).toEqual([[`${root}/a`, changes]]);
+    expect(api.delete.mock.calls).toEqual([[`${root}/a`]]);
+    expect(api.patch.mock.calls).toEqual([[`${root}/a/active`, false]]);
+    expect(api.post.mock.calls).toEqual([
+      [`${root}/a/unlock`, {}],
+      [`${root}/bulk/activate`, ids],
+      [`${root}/bulk/deactivate`, ids],
+      [`${root}/bulk/delete`, ids],
+    ]);
   });
 
   it("isolates identical tenant and subject IDs by principal and rejects legacy selectors", () => {
