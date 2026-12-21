@@ -60,6 +60,44 @@ export function resolvePageSizeOptions(
   return Array.from(merged).sort((a, b) => a - b);
 }
 
+const ROW_DISPLAY_NAME_KEYS = [
+  "displayName",
+  "fullName",
+  "name",
+  "title",
+  "label",
+  "email",
+  "username",
+  "code",
+  "slug",
+] as const;
+
+/**
+ * Resolves a human-readable accessible label for a table row checkbox without
+ * ever falling back to raw encrypted backend row identifiers.
+ */
+export function resolveRowAccessibleName<TItem>(
+  rowItem: TItem,
+  rowIndex: number,
+  getItemDisplayName?: (item: TItem) => string,
+): string {
+  const customLabel = getItemDisplayName?.(rowItem)?.trim();
+  if (customLabel) return customLabel;
+
+  if (rowItem && typeof rowItem === "object") {
+    const record = rowItem as Record<string, unknown>;
+    for (const key of ROW_DISPLAY_NAME_KEYS) {
+      const value = record[key];
+      if (typeof value === "string") {
+        const trimmed = value.trim();
+        if (trimmed) return trimmed;
+      }
+    }
+  }
+
+  return `#${rowIndex + 1}`;
+}
+
 /**
  * Formats a raw cell value safely when a column does not supply a custom `render`.
  */

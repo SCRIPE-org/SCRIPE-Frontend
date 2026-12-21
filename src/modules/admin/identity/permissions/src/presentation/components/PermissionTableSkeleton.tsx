@@ -6,7 +6,6 @@
 "use client";
 
 import { Skeleton } from "@core/ui/skeleton";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@core/ui/accordion";
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "@core/ui/table";
 import { useI18n } from "@core/providers/i18n-provider";
 
@@ -35,21 +34,18 @@ export function PermissionTableSkeleton({
           <Skeleton shape="text" className="w-28 bg-nx-raised" />
           <Skeleton shape="chip" className="ms-auto w-8 bg-nx-raised" />
         </div>
-        <Accordion type="multiple" className="w-full" defaultValue={["skeleton-0", "skeleton-1"]}>
+        <div aria-hidden="true" className="w-full">
           {Array.from({ length: groupCount }).map((_, groupIdx) => (
-            <AccordionItem
-              key={`skeleton-${groupIdx}`}
-              value={`skeleton-${groupIdx}`}
-              className="border-b border-nx-line last:border-b-0"
-            >
-              <AccordionTrigger className="px-4 py-3 hover:no-underline">
+            <div key={`skeleton-${groupIdx}`} className="border-b border-nx-line last:border-b-0">
+              <div className="flex items-center justify-between px-4 py-3">
                 <div className="flex items-center gap-3">
                   <Skeleton shape="circle" className="h-4 w-4 bg-nx-raised" />
                   <Skeleton shape="text" className="w-32 bg-nx-raised" />
                   <Skeleton shape="chip" className="ms-2 w-8 bg-nx-raised" />
                 </div>
-              </AccordionTrigger>
-              <AccordionContent className="px-0 pb-0 pt-0">
+                <Skeleton shape="circle" className="h-4 w-4 bg-nx-raised" />
+              </div>
+              {groupIdx < 2 && (
                 <div className="overflow-x-auto border-t border-nx-line">
                   <Table>
                     <TableHeader className="bg-nx-raised">
@@ -93,10 +89,10 @@ export function PermissionTableSkeleton({
                     </TableBody>
                   </Table>
                 </div>
-              </AccordionContent>
-            </AccordionItem>
+              )}
+            </div>
           ))}
-        </Accordion>
+        </div>
       </div>
     </output>
   );

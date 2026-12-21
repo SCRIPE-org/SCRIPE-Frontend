@@ -215,7 +215,7 @@ export function PageHeader({
         {actions && (
           <div
             className={cn(
-              "flex shrink-0 flex-wrap items-center gap-2",
+              "flex max-w-full shrink-0 flex-wrap items-center gap-2",
               compact
                 ? "ms-auto w-auto justify-end"
                 : "w-full justify-start sm:ms-auto sm:w-auto sm:justify-end",

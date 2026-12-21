@@ -3,7 +3,8 @@
 import { useMemo } from "react";
 import Link from "@core/routing/link";
 import { ArrowRight, Moon, Sun } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffectiveReducedMotion } from "@core/hooks/use-effective-reduced-motion";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useSignupTheme } from "@core/providers/signup-theme";
 import { Button } from "@core/ui/button";
@@ -17,6 +18,8 @@ import { BRAND } from "@core/config/branding";
 // `z-sticky` > `z-0`). Shell surface colors resolve via `--nx-*` CSS tokens
 // immediately on first paint (preventing SSR Dark→Light hydration flash).
 // ═══════════════════════════════════════════════════════════════════════════
+
+const CURRENT_YEAR = new Date().getFullYear();
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function getBandVariants(shouldReduce: boolean): Record<string, any> {
@@ -61,7 +64,7 @@ export interface SignupShellProps {
 export function SignupShell({ children, progressSlot, phaseLabel }: SignupShellProps) {
   const { theme, toggleTheme, mounted } = useSignupTheme();
   const { t, direction } = useI18n();
-  const shouldReduceMotion = Boolean(useReducedMotion());
+  const shouldReduceMotion = useEffectiveReducedMotion();
 
   const isDark = theme === "dark";
 
@@ -75,6 +78,12 @@ export function SignupShell({ children, progressSlot, phaseLabel }: SignupShellP
       className="signup-shell relative flex min-h-[100dvh] flex-col bg-nx-ground text-nx-ink"
       dir={direction}
     >
+      <a
+        href="#signup-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-3 focus:z-toast focus:rounded-nx-md focus:border focus:border-nx-accent focus:bg-nx-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-nx-ink focus:shadow-nx-modal focus:outline-none focus:shadow-nx-focus"
+      >
+        {t("nav.skipToContent", { defaultValue: "Skip to content" })}
+      </a>
       {/* ═══ Ambient background — CSS-token radial wash (frame-0 Light/Dark accurate). ═══ */}
       <div
         aria-hidden
@@ -114,7 +123,7 @@ export function SignupShell({ children, progressSlot, phaseLabel }: SignupShellP
             onClick={toggleTheme}
             aria-label={themeLabel}
             title={themeLabel}
-            className="h-8 w-8 rounded-full border-nx-line bg-nx-raised text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink"
+            className="h-9 w-9 rounded-full border-nx-line bg-nx-raised text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink"
           >
             {mounted ? (
               isDark ? (
@@ -145,18 +154,17 @@ export function SignupShell({ children, progressSlot, phaseLabel }: SignupShellP
       ════════════════════════════════════════════════════════════════════ */}
       <AnimatePresence initial={false}>
         {progressSlot && (
-          <motion.div
+          <motion.section
             key="signup-progress-band"
             variants={getBandVariants(shouldReduceMotion)}
             initial="hidden"
             animate="visible"
             exit="exit"
-            role="region"
             aria-label={phaseLabel ?? t("signup.stepper.label")}
             className="sticky top-14 z-sticky overflow-hidden border-b border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_85%,transparent)] backdrop-blur-xl"
           >
             {progressSlot}
-          </motion.div>
+          </motion.section>
         )}
       </AnimatePresence>
 
@@ -167,7 +175,7 @@ export function SignupShell({ children, progressSlot, phaseLabel }: SignupShellP
 
       {/* ═══ Footer ═══ */}
       <footer className="relative z-0 py-6 text-center text-[11px] text-nx-ink-3">
-        © {new Date().getFullYear()} {BRAND.name} — {t("signup.copyright")}
+        © {CURRENT_YEAR} {BRAND.name} — {t("signup.copyright")}
       </footer>
     </div>
   );

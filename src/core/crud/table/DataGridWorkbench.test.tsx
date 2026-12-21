@@ -610,8 +610,9 @@ describe("DataGrid Responsive Workbench", () => {
       // Sort popover matches PascalCase `sortColumn="Amount"` case-insensitively with Lime wash & checkmark
       fireEvent.click(screen.getByTestId("datagrid-sort-trigger"));
       const amountSortRow = screen
-        .getByRole("button", { name: "Estimated Amount" })
-        .closest("[data-active='true']") as HTMLElement;
+        .getAllByRole("button", { name: "Estimated Amount" })
+        .map((button) => button.closest("[data-active='true']"))
+        .find((el): el is HTMLElement => el instanceof HTMLElement)!;
       expect(amountSortRow).toBeInTheDocument();
       expect(amountSortRow).toHaveClass("bg-nx-accent-wash", "text-nx-accent");
       expect(within(amountSortRow).getByRole("button", { name: /Descending/i })).toHaveAttribute(

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { ArrowRight, Check } from "lucide-react";
+import { useEffectiveReducedMotion } from "@core/hooks/use-effective-reduced-motion";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useSignupTheme } from "@core/providers/signup-theme";
 import { Button } from "@core/ui/button";
@@ -30,14 +31,14 @@ interface CompleteStepProps {
 export function CompleteStep({ wizard }: CompleteStepProps) {
   const { t, direction } = useI18n();
   const { tokens } = useSignupTheme();
+  const reducedMotion = useEffectiveReducedMotion();
   const firedRef = useRef(false);
 
-  // ── Confetti — a single tasteful burst, gated by prefers-reduced-motion ──
+  // ── Confetti — a single tasteful burst, gated by OS & in-app reduced motion ──
   useEffect(() => {
     if (firedRef.current) return;
     firedRef.current = true;
-    if (typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (typeof window === "undefined" || reducedMotion) return;
 
     void import("canvas-confetti").then((mod) => {
       const confetti = mod.default;
@@ -49,7 +50,7 @@ export function CompleteStep({ wizard }: CompleteStepProps) {
         disableForReducedMotion: true,
       });
     });
-  }, []);
+  }, [reducedMotion]);
 
   const highlights = [
     t("signup.complete.inviteTeam"),

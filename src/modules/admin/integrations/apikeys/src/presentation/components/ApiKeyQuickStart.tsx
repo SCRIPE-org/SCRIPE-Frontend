@@ -69,7 +69,7 @@ Console.WriteLine(overview.Status);`;
           </TabsList>
 
           {/* cURL Content */}
-          <TabsContent value="curl" className="space-y-3 outline-none">
+          <TabsContent value="curl" className="space-y-3">
             <div className="relative">
               <pre className="select-all overflow-x-auto rounded-nx-md border border-nx-line bg-nx-raised p-4 font-mono text-xs leading-relaxed text-nx-ink">
                 <code>{curlCode}</code>
@@ -96,7 +96,7 @@ Console.WriteLine(overview.Status);`;
           </TabsContent>
 
           {/* Node.js Content */}
-          <TabsContent value="node" className="space-y-3 outline-none">
+          <TabsContent value="node" className="space-y-3">
             <div className="relative">
               <pre className="select-all overflow-x-auto rounded-nx-md border border-nx-line bg-nx-raised p-4 font-mono text-xs leading-relaxed text-nx-ink">
                 <code>{nodeCode}</code>
@@ -117,7 +117,7 @@ Console.WriteLine(overview.Status);`;
           </TabsContent>
 
           {/* .NET Content */}
-          <TabsContent value="dotnet" className="space-y-3 outline-none">
+          <TabsContent value="dotnet" className="space-y-3">
             <div className="relative">
               <pre className="select-all overflow-x-auto rounded-nx-md border border-nx-line bg-nx-raised p-4 font-mono text-xs leading-relaxed text-nx-ink">
                 <code>{dotnetCode}</code>

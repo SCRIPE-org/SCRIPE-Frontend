@@ -281,10 +281,11 @@ export function CrmCurrencySettingsCard({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
           <div className="space-y-1">
-            <Label className="text-[11px] text-nx-ink-3">
+            <Label htmlFor="crm-sim-amount-input" className="text-[11px] text-nx-ink-3">
               {t("crm.settings.currency.dealEntryAmount")}
             </Label>
             <Input
+              id="crm-sim-amount-input"
               type="number"
               min={0}
               value={simAmount}
@@ -294,11 +295,12 @@ export function CrmCurrencySettingsCard({
             />
           </div>
           <div className="space-y-1">
-            <Label className="text-[11px] text-nx-ink-3">
+            <Label htmlFor="crm-sim-from-currency" className="text-[11px] text-nx-ink-3">
               {t("crm.settings.currency.dealEntryCurrency")}
             </Label>
             <Select value={simFromCurrency} onValueChange={setSimFromCurrency}>
               <SelectTrigger
+                id="crm-sim-from-currency"
                 data-testid="crm-sim-from-currency"
                 className="h-8 text-xs font-mono bg-nx-ground border-nx-line text-nx-ink"
               >
@@ -340,7 +342,7 @@ export function CrmCurrencySettingsCard({
                 variant="ghost"
                 size="sm"
                 onClick={() => settings.resetCustomRateOverrides()}
-                className="h-6 text-[10px] text-nx-ink-3 hover:text-nx-ink gap-1"
+                className="min-h-8 h-auto px-2.5 py-1 text-[11px] text-nx-ink-3 hover:text-nx-ink gap-1"
               >
                 <RotateCcw className="size-2.5" />
                 <span>{t("crm.settings.currency.resetRateOverrides")}</span>

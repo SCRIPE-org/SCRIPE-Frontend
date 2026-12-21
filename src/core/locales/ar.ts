@@ -2598,6 +2598,13 @@ export const ar = {
       selectStage: "اختيار المرحلة",
       current: "الحالية",
       moveStageHelper: "اختر مرحلة لنقل هذا العنصر. تظل قواعد التحقق الخاصة بالمرحلة سارية.",
+      dndInstructions:
+        "لالتقاط بطاقة، اضغط Space أو Enter. أثناء السحب استخدم أسهم لوحة المفاتيح للتنقل بين المراحل، ثم Space أو Enter للإفلات أو Escape للإلغاء.",
+      dndPickedUp: "تم التقاط {name}.",
+      dndOverStage: "{name} فوق مرحلة {stage}.",
+      dndDropped: "تم إفلات {name} في مرحلة {stage}.",
+      dndDroppedSame: "تم إفلات {name}.",
+      dndCancelled: "تم إلغاء نقل {name}.",
     },
     table: {
       group: "تجميع",
@@ -2905,6 +2912,12 @@ export const ar = {
       editingLayout: "وضع التعديل",
       unsavedChanges: "تغييرات غير محفوظة",
       dragToReorder: "اسحب لإعادة الترتيب",
+      dndInstructions:
+        "لإعادة ترتيب عنصر، اضغط Space أو Enter. أثناء السحب استخدم أسهم لوحة المفاتيح لتحريك العنصر، ثم Space أو Enter للإفلات أو Escape للإلغاء.",
+      dndPickedUp: "تم التقاط العنصر {name}.",
+      dndOverTarget: "العنصر {name} فوق {target}.",
+      dndDropped: "تم نقل العنصر {name} إلى موضع {target}.",
+      dndCancelled: "تم إلغاء نقل العنصر {name}.",
       widgetSettings: "إعدادات العنصر",
       removeWidget: "إزالة العنصر",
       restoreDefault: "استعادة الافتراضي",

@@ -73,7 +73,10 @@ export function CrmGovernanceSettingsCard({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-nx-ink">
+            <Label
+              htmlFor="crm-settings-strictness-select"
+              className="text-xs font-semibold text-nx-ink"
+            >
               {t("crm.settings.governance.stageGateStrictness")}
             </Label>
             <Select
@@ -83,6 +86,7 @@ export function CrmGovernanceSettingsCard({
               }
             >
               <SelectTrigger
+                id="crm-settings-strictness-select"
                 data-testid="crm-settings-strictness-select"
                 className="h-9 text-xs bg-nx-ground border-nx-line text-nx-ink"
               >
@@ -98,7 +102,10 @@ export function CrmGovernanceSettingsCard({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-nx-ink">
+            <Label
+              htmlFor="crm-settings-duplicate-mode-select"
+              className="text-xs font-semibold text-nx-ink"
+            >
               {t("crm.settings.governance.duplicateMode")}
             </Label>
             <Select
@@ -109,7 +116,10 @@ export function CrmGovernanceSettingsCard({
                 })
               }
             >
-              <SelectTrigger className="h-9 text-xs bg-nx-ground border-nx-line text-nx-ink">
+              <SelectTrigger
+                id="crm-settings-duplicate-mode-select"
+                className="h-9 text-xs bg-nx-ground border-nx-line text-nx-ink"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -121,7 +131,10 @@ export function CrmGovernanceSettingsCard({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-nx-ink">
+            <Label
+              htmlFor="crm-settings-assignment-rule-select"
+              className="text-xs font-semibold text-nx-ink"
+            >
               {t("crm.settings.governance.assignmentRule")}
             </Label>
             <Select
@@ -132,7 +145,10 @@ export function CrmGovernanceSettingsCard({
                 })
               }
             >
-              <SelectTrigger className="h-9 text-xs bg-nx-ground border-nx-line text-nx-ink">
+              <SelectTrigger
+                id="crm-settings-assignment-rule-select"
+                className="h-9 text-xs bg-nx-ground border-nx-line text-nx-ink"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -148,14 +164,20 @@ export function CrmGovernanceSettingsCard({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-nx-ink">
+            <Label
+              htmlFor="crm-settings-default-lead-source-select"
+              className="text-xs font-semibold text-nx-ink"
+            >
               {t("crm.settings.governance.defaultLeadSource")}
             </Label>
             <Select
               value={settings.defaultLeadSource}
               onValueChange={(val) => settings.setDefaultLeadSource(val)}
             >
-              <SelectTrigger className="h-9 text-xs bg-nx-ground border-nx-line text-nx-ink">
+              <SelectTrigger
+                id="crm-settings-default-lead-source-select"
+                className="h-9 text-xs bg-nx-ground border-nx-line text-nx-ink"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -177,10 +199,14 @@ export function CrmGovernanceSettingsCard({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-nx-ink">
+            <Label
+              htmlFor="crm-settings-sla-hours-input"
+              className="text-xs font-semibold text-nx-ink"
+            >
               {t("crm.settings.governance.slaHours")}
             </Label>
             <Input
+              id="crm-settings-sla-hours-input"
               type="number"
               min={1}
               max={168}
@@ -191,10 +217,14 @@ export function CrmGovernanceSettingsCard({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-nx-ink">
+            <Label
+              htmlFor="crm-settings-stalled-days-input"
+              className="text-xs font-semibold text-nx-ink"
+            >
               {t("crm.settings.governance.stalledDays")}
             </Label>
             <Input
+              id="crm-settings-stalled-days-input"
               type="number"
               min={1}
               max={365}
@@ -257,7 +287,10 @@ export function CrmGovernanceSettingsCard({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-nx-ink">
+            <Label
+              htmlFor="crm-settings-view-mode-select"
+              className="text-xs font-semibold text-nx-ink"
+            >
               {t("crm.settings.governance.defaultViewMode")}
             </Label>
             <Select
@@ -269,6 +302,7 @@ export function CrmGovernanceSettingsCard({
               }
             >
               <SelectTrigger
+                id="crm-settings-view-mode-select"
                 data-testid="crm-settings-view-mode-select"
                 className="h-9 text-xs bg-nx-ground border-nx-line text-nx-ink"
               >
@@ -285,14 +319,20 @@ export function CrmGovernanceSettingsCard({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-nx-ink">
+            <Label
+              htmlFor="crm-settings-default-pipeline-select"
+              className="text-xs font-semibold text-nx-ink"
+            >
               {t("crm.settings.governance.defaultPipeline")}
             </Label>
             <Select
               value={settings.defaultPipelineCode}
               onValueChange={(val) => settings.updateSettings({ defaultPipelineCode: val })}
             >
-              <SelectTrigger className="h-9 text-xs bg-nx-ground border-nx-line text-nx-ink">
+              <SelectTrigger
+                id="crm-settings-default-pipeline-select"
+                className="h-9 text-xs bg-nx-ground border-nx-line text-nx-ink"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -306,7 +346,10 @@ export function CrmGovernanceSettingsCard({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-nx-ink">
+            <Label
+              htmlFor="crm-settings-card-density-select"
+              className="text-xs font-semibold text-nx-ink"
+            >
               {t("crm.settings.governance.cardDensity")}
             </Label>
             <Select
@@ -315,7 +358,10 @@ export function CrmGovernanceSettingsCard({
                 settings.updateSettings({ cardDensity: val as "Comfortable" | "Compact" })
               }
             >
-              <SelectTrigger className="h-9 text-xs bg-nx-ground border-nx-line text-nx-ink">
+              <SelectTrigger
+                id="crm-settings-card-density-select"
+                className="h-9 text-xs bg-nx-ground border-nx-line text-nx-ink"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

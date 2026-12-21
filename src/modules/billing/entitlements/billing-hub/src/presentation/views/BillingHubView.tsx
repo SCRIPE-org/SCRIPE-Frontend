@@ -118,25 +118,25 @@ export function BillingHubView() {
           }
         />
 
-        <TabsContent value="overview" className="outline-none">
+        <TabsContent value="overview">
           <BillingDashboardView />
         </TabsContent>
 
-        <TabsContent value="subscriptions" className="outline-none">
+        <TabsContent value="subscriptions">
           <SubscriptionsOverviewView embedded />
         </TabsContent>
 
-        <TabsContent value="stripe-connect" className="outline-none">
+        <TabsContent value="stripe-connect">
           <ConnectOnboardingView />
         </TabsContent>
 
         {!isPlatformContext && (
           <>
-            <TabsContent value="plans" className="outline-none">
+            <TabsContent value="plans">
               <TenantPlanComparisonView />
             </TabsContent>
 
-            <TabsContent value="gateways" className="outline-none">
+            <TabsContent value="gateways">
               <TenantPaymentGatewaysView />
             </TabsContent>
           </>

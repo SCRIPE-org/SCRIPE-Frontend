@@ -169,7 +169,7 @@ export function CrmCustomFieldsStudioCard({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="space-y-1">
-            <Label className="text-[11px] font-semibold text-nx-ink">
+            <Label htmlFor="crm-cf-entity-select" className="text-[11px] font-semibold text-nx-ink">
               {t("crm.settings.integrations.targetEntity")}
             </Label>
             <Select
@@ -177,6 +177,7 @@ export function CrmCustomFieldsStudioCard({
               onValueChange={(v) => setCfEntityType(v as CrmEntityTypeKey)}
             >
               <SelectTrigger
+                id="crm-cf-entity-select"
                 data-testid="crm-cf-entity-select"
                 className="h-8 text-xs bg-nx-ground border-nx-line text-nx-ink"
               >
@@ -199,10 +200,11 @@ export function CrmCustomFieldsStudioCard({
             </Select>
           </div>
           <div className="space-y-1">
-            <Label className="text-[11px] font-semibold text-nx-ink">
+            <Label htmlFor="crm-cf-key-input" className="text-[11px] font-semibold text-nx-ink">
               {t("crm.settings.integrations.fieldKeyLabel")}
             </Label>
             <Input
+              id="crm-cf-key-input"
               value={cfKey}
               onChange={(e) => setCfKey(e.target.value)}
               placeholder={t("crm.settings.integrations.fieldKeyPlaceholder")}
@@ -212,10 +214,14 @@ export function CrmCustomFieldsStudioCard({
             />
           </div>
           <div className="space-y-1">
-            <Label className="text-[11px] font-semibold text-nx-ink">
+            <Label
+              htmlFor="crm-cf-label-en-input"
+              className="text-[11px] font-semibold text-nx-ink"
+            >
               {t("crm.settings.integrations.labelEnLabel")}
             </Label>
             <Input
+              id="crm-cf-label-en-input"
               value={cfLabelEn}
               onChange={(e) => setCfLabelEn(e.target.value)}
               placeholder={t("crm.settings.integrations.labelEnPlaceholder")}
@@ -225,10 +231,14 @@ export function CrmCustomFieldsStudioCard({
             />
           </div>
           <div className="space-y-1">
-            <Label className="text-[11px] font-semibold text-nx-ink">
+            <Label
+              htmlFor="crm-cf-label-ar-input"
+              className="text-[11px] font-semibold text-nx-ink"
+            >
               {t("crm.settings.integrations.labelArLabel")}
             </Label>
             <Input
+              id="crm-cf-label-ar-input"
               value={cfLabelAr}
               onChange={(e) => setCfLabelAr(e.target.value)}
               placeholder={t("crm.settings.integrations.labelArPlaceholder")}
@@ -240,7 +250,7 @@ export function CrmCustomFieldsStudioCard({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
           <div className="space-y-1">
-            <Label className="text-[11px] font-semibold text-nx-ink">
+            <Label htmlFor="crm-cf-type-select" className="text-[11px] font-semibold text-nx-ink">
               {t("crm.settings.integrations.dataTypeLabel")}
             </Label>
             <Select
@@ -248,6 +258,7 @@ export function CrmCustomFieldsStudioCard({
               onValueChange={(v) => setCfValueType(v as typeof cfValueType)}
             >
               <SelectTrigger
+                id="crm-cf-type-select"
                 data-testid="crm-cf-type-select"
                 className="h-8 text-xs bg-nx-ground border-nx-line text-nx-ink"
               >
@@ -270,10 +281,14 @@ export function CrmCustomFieldsStudioCard({
 
           {cfValueType === "Select" && (
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold text-nx-ink">
+              <Label
+                htmlFor="crm-cf-options-csv-input"
+                className="text-[11px] font-semibold text-nx-ink"
+              >
                 {t("crm.settings.integrations.selectOptionsCsvLabel")}
               </Label>
               <Input
+                id="crm-cf-options-csv-input"
                 value={cfOptionsCsv}
                 onChange={(e) => setCfOptionsCsv(e.target.value)}
                 placeholder={t("crm.settings.integrations.selectOptionsPlaceholder")}
@@ -285,11 +300,15 @@ export function CrmCustomFieldsStudioCard({
 
           {supportsStageGate && (
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold text-nx-ink">
+              <Label
+                htmlFor="crm-cf-stage-gate-select"
+                className="text-[11px] font-semibold text-nx-ink"
+              >
                 {t("crm.settings.integrations.bindStageGateLabel")}
               </Label>
               <Select value={effectiveStageGate} onValueChange={setCfStageGate}>
                 <SelectTrigger
+                  id="crm-cf-stage-gate-select"
                   data-testid="crm-cf-stage-gate-select"
                   className="h-8 text-xs bg-nx-ground border-nx-line text-nx-ink"
                 >
@@ -372,9 +391,10 @@ export function CrmCustomFieldsStudioCard({
               variant="ghost"
               size="sm"
               onClick={() => settings.removeCrmCustomField(field.id)}
-              className="h-7 w-7 p-0 text-nx-ink-3 hover:text-destructive"
+              aria-label={`${t("common.delete")}: ${language === "ar" ? field.labelAr || field.labelEn : field.labelEn}`}
+              className="h-9 w-9 p-0 text-nx-ink-3 hover:text-destructive"
             >
-              <Trash2 className="size-3.5" />
+              <Trash2 className="size-3.5" aria-hidden="true" />
             </Button>
           </div>
         ))}

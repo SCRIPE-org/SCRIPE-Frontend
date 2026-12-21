@@ -184,7 +184,8 @@ export function useAdminsViewModel(options: AdminsViewModelOptions = {}) {
       editFields: fieldsConfig.editFields,
       createInitialValues: fieldsConfig.createInitialValues,
       editInitialValues: fieldsConfig.editInitialValues,
-      getItemDisplayName: (admin: Admin) => admin.displayName || admin.username,
+      getItemDisplayName: (admin: Admin) =>
+        admin.displayName || admin.username || admin.email || "",
       enableBulkActions: false,
       deleteService: async (id: string) => {
         await adminRepository.delete(id);

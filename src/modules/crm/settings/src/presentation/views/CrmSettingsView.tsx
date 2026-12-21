@@ -174,7 +174,7 @@ export function CrmSettingsView() {
                 variant="ghost"
                 size="sm"
                 onClick={() => vm.setErrorBanner(null)}
-                className="h-6 text-[11px]"
+                className="min-h-8 h-auto px-2.5 py-1 text-[11px]"
               >
                 {t("crm.settings.dismiss")}
               </Button>
@@ -195,7 +195,7 @@ export function CrmSettingsView() {
                 variant="ghost"
                 size="sm"
                 onClick={() => vm.setSaveBanner(null)}
-                className="h-6 text-[11px] text-nx-ink-2"
+                className="min-h-8 h-auto px-2.5 py-1 text-[11px] text-nx-ink-2"
               >
                 {t("crm.settings.dismiss")}
               </Button>

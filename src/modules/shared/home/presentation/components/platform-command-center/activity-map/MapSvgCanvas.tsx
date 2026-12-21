@@ -162,7 +162,7 @@ export function MapSvgCanvas({
                   stroke={isHost ? "var(--nx-accent)" : "hsl(var(--info))"}
                   strokeWidth="1.2"
                   opacity="0.8"
-                  className="origin-center animate-ping"
+                  className="origin-center animate-ping motion-reduce:animate-none motion-reduce:hidden"
                   style={{ transformOrigin: `${cx}px ${cy}px` }}
                 />
                 <circle

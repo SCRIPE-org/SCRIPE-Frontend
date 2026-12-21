@@ -8,7 +8,7 @@ import { getRowInteraction } from "./dataGridRowInteraction";
 import { cn } from "@core/common/utils";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { Calendar } from "lucide-react";
-import { formatCellValue } from "./dataGridUtils";
+import { formatCellValue, resolveRowAccessibleName } from "./dataGridUtils";
 import styles from "./datagrid.module.css";
 import type { CrudAction } from "../crud-columns-actions";
 import type { DataGridColumn } from "./types";
@@ -133,6 +133,7 @@ export function DataGridMobileList<TItem extends Record<string, any>>({
       {rows.map((row) => {
         const rowItem = row.original;
         const rowId = String(rowItem.id ?? row.id);
+        const rowAccessibleName = resolveRowAccessibleName(rowItem, row.index, getItemDisplayName);
         const isCheckboxSelected = hasSelection && effectiveSelectedIds.includes(rowId);
         const isRowSelected =
           isCheckboxSelected || (selectedRowId != null && rowId === String(selectedRowId));
@@ -192,8 +193,8 @@ export function DataGridMobileList<TItem extends Record<string, any>>({
                   <div className={cn("pt-0.5", styles.touchCheckboxWrap)}>
                     <Checkbox
                       aria-label={t("table.selectRow", {
-                        id: getItemDisplayName?.(rowItem) || rowId,
-                        defaultValue: `Select row ${getItemDisplayName?.(rowItem) || rowId}`,
+                        id: rowAccessibleName,
+                        defaultValue: `Select row ${rowAccessibleName}`,
                       })}
                       checked={isCheckboxSelected}
                       onCheckedChange={(checked) => onToggleOne(rowId, Boolean(checked))}

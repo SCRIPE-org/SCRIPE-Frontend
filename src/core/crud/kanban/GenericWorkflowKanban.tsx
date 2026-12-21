@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { DndContext } from "@dnd-kit/core";
+import { DndContext, type Active, type Over } from "@dnd-kit/core";
 import { EmptyState } from "@core/ui/empty-state";
 import { LoadingRegion } from "@core/ui/loading-region";
 import { KanbanSkeleton } from "@core/ui/skeleton-composites";
@@ -14,6 +14,8 @@ import { KanbanMobileStageView } from "./KanbanMobileStageView";
 import { GenericWorkflowKanbanToolbar, KanbanBoardStatusBar } from "./GenericWorkflowKanbanToolbar";
 import { GenericWorkflowKanbanDragOverlay } from "./GenericWorkflowKanbanDragOverlay";
 import { useGenericWorkflowKanbanState, useIsMobileKanban } from "./useGenericWorkflowKanbanState";
+import { resolveKanbanItemTitle } from "./kanbanStageStyleUtils";
+import { extractTargetStageKey } from "./kanbanStateHelpers";
 import type { WorkflowKanbanConfig } from "./types";
 import type { CrudColumn } from "../crud-columns-actions";
 
@@ -75,6 +77,67 @@ export function GenericWorkflowKanban<TItem = any>({
   const state = useGenericWorkflowKanbanState(config, items);
   const activeError = errorMessage || state.localError;
 
+  const accessibilityConfig = useMemo(() => {
+    const getCardLabel = (active: Active): string => {
+      const idx = items.findIndex(
+        (item, i) => String((item as any)?.id ?? i) === String(active.id),
+      );
+      const matched = idx >= 0 ? items[idx] : undefined;
+      if (!matched) return String(active.id);
+      return resolveKanbanItemTitle(matched, idx, getItemDisplayName);
+    };
+    const getStageLabel = (over: Over | null): string | null => {
+      const stageKey = extractTargetStageKey(over, stages);
+      if (!stageKey) return null;
+      return stages.find((stage) => stage.stageKey === stageKey)?.label ?? stageKey;
+    };
+
+    return {
+      screenReaderInstructions: {
+        draggable: t("crud.kanban.dndInstructions", {
+          defaultValue:
+            "To pick up a card, press Space or Enter. While dragging, use arrow keys to move across stages. Press Space or Enter to drop, or Escape to cancel.",
+        }),
+      },
+      announcements: {
+        onDragStart: ({ active }: { active: Active }) =>
+          t("crud.kanban.dndPickedUp", {
+            name: getCardLabel(active),
+            defaultValue: `Picked up ${getCardLabel(active)}.`,
+          }),
+        onDragOver: ({ active, over }: { active: Active; over: Over | null }) => {
+          const stage = getStageLabel(over);
+          if (!stage) return undefined;
+          return t("crud.kanban.dndOverStage", {
+            name: getCardLabel(active),
+            stage,
+            defaultValue: `${getCardLabel(active)} is over ${stage}.`,
+          });
+        },
+        onDragEnd: ({ active, over }: { active: Active; over: Over | null }) => {
+          const stage = getStageLabel(over);
+          const name = getCardLabel(active);
+          if (!stage) {
+            return t("crud.kanban.dndDroppedSame", {
+              name,
+              defaultValue: `Dropped ${name}.`,
+            });
+          }
+          return t("crud.kanban.dndDropped", {
+            name,
+            stage,
+            defaultValue: `Dropped ${name} in ${stage}.`,
+          });
+        },
+        onDragCancel: ({ active }: { active: Active }) =>
+          t("crud.kanban.dndCancelled", {
+            name: getCardLabel(active),
+            defaultValue: `Cancelled moving ${getCardLabel(active)}.`,
+          }),
+      },
+    };
+  }, [getItemDisplayName, items, stages, t]);
+
   if (loading) {
     return (
       <LoadingRegion loading={true} testId="crud-kanban-loading" className={className}>
@@ -134,6 +197,7 @@ export function GenericWorkflowKanban<TItem = any>({
         <DndContext
           sensors={state.sensors}
           collisionDetection={state.kanbanCollisionDetection}
+          accessibility={accessibilityConfig}
           onDragStart={state.handleDragStart}
           onDragOver={state.handleDragOver}
           onDragEnd={state.handleDragEnd}

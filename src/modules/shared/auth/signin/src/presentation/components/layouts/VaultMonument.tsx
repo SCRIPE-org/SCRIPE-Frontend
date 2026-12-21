@@ -8,6 +8,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Image from "@core/routing/image";
+import { useEffectiveReducedMotion } from "@core/hooks/use-effective-reduced-motion";
 
 /**
  * Renders the 3D Relay Grid monument with interactive pointer tilt and staging reflections.
@@ -17,11 +18,13 @@ import Image from "@core/routing/image";
 export function VaultMonument() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const reducedMotion = useEffectiveReducedMotion();
 
   useEffect(() => {
     const finePointer = window.matchMedia("(pointer: fine)").matches;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!finePointer || reducedMotion) return;
+    if (!finePointer || reducedMotion) {
+      return;
+    }
 
     const el = wrapRef.current;
     if (!el) return;
@@ -40,7 +43,7 @@ export function VaultMonument() {
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerleave", onLeave);
     };
-  }, []);
+  }, [reducedMotion]);
 
   const markStyle = {
     width: "clamp(340px, 32vw, 520px)",

@@ -6,7 +6,7 @@
  * Raycast / Linear-style instant command palette for the Sovereign Account World v3.0.
  * Allows instant keyboard navigation to authorized /account/* pages and quick security actions.
  */
-import { useState, useEffect } from "react";
+import { useState, useEffect, useId } from "react";
 import { usePathname, useRouter } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
@@ -59,6 +59,8 @@ export function SovereignCommandBar({
   const pathname = usePathname();
   const { t } = useI18n();
   const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const listboxId = useId();
   const contextVm = useAccountContextSliceViewModel();
 
   const principalContext =
@@ -173,9 +175,14 @@ export function SovereignCommandBar({
       )
     : commands;
 
+  const safeActiveIndex =
+    filtered.length > 0 ? Math.min(Math.max(activeIndex, 0), filtered.length - 1) : -1;
+  const activeCommand = safeActiveIndex >= 0 ? filtered[safeActiveIndex] : undefined;
+
   const handleDialogOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) {
       setQuery("");
+      setActiveIndex(0);
     }
     onOpenChange(nextOpen);
   };
@@ -188,6 +195,33 @@ export function SovereignCommandBar({
     router.push(href);
   };
 
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (filtered.length === 0) return;
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % filtered.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      setActiveIndex(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      setActiveIndex(filtered.length - 1);
+    } else if (e.key === "Enter" && activeCommand) {
+      e.preventDefault();
+      handleSelect(activeCommand.href);
+    }
+  };
+
+  useEffect(() => {
+    if (!open || !activeCommand) return;
+    const activeEl = document.getElementById(`${listboxId}-${activeCommand.id}`);
+    activeEl?.scrollIntoView?.({ block: "nearest" });
+  }, [open, activeCommand, listboxId]);
+
   return (
     <Dialog open={open} onOpenChange={handleDialogOpenChange}>
       <DialogContent className="sm:max-w-2xl border-nx-line bg-nx-surface text-nx-ink p-0 overflow-hidden">
@@ -197,7 +231,7 @@ export function SovereignCommandBar({
               <Search className="h-4 w-4 text-nx-accent" />
               <span>{t("profile.commandBar.title")}</span>
             </span>
-            <Badge variant="outline" className="text-[10px] font-mono border-nx-line text-nx-ink-3">
+            <Badge variant="outline" className="text-[11px] font-mono border-nx-line text-nx-ink-3">
               ESC
             </Badge>
           </DialogTitle>
@@ -207,7 +241,18 @@ export function SovereignCommandBar({
           <div className="pt-2">
             <Input
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setActiveIndex(0);
+              }}
+              onKeyDown={handleInputKeyDown}
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- WAI-ARIA 1.2 combobox pattern with rich icon/badge listbox options
+              role="combobox"
+              aria-expanded={open}
+              aria-controls={listboxId}
+              aria-activedescendant={activeCommand ? `${listboxId}-${activeCommand.id}` : undefined}
+              aria-autocomplete="list"
+              aria-label={t("profile.commandBar.searchPlaceholder")}
               placeholder={t("profile.commandBar.searchPlaceholder")}
               className="bg-nx-surface border-nx-line text-nx-ink text-sm h-10"
               // oxlint-disable-next-line jsx-a11y/no-autofocus -- Modal command palette (Ctrl/Cmd+K) expects immediate search input focus
@@ -216,20 +261,39 @@ export function SovereignCommandBar({
           </div>
         </DialogHeader>
 
-        <div className="max-h-[380px] overflow-y-auto p-3 space-y-1.5">
-          {filtered.map((item) => {
+        <div
+          id={listboxId}
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- WAI-ARIA 1.2 combobox popup listbox
+          role="listbox"
+          aria-label={t("profile.commandBar.title")}
+          className="max-h-[380px] overflow-y-auto p-3 space-y-1.5"
+        >
+          {filtered.map((item, idx) => {
             const Icon = item.icon;
+            const isActive = idx === safeActiveIndex;
             return (
               <Button
                 key={item.id}
+                id={`${listboxId}-${item.id}`}
+                type="button"
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- WAI-ARIA 1.2 combobox option item
+                role="option"
+                aria-selected={isActive}
+                tabIndex={-1}
                 variant="ghost"
                 data-testid={`command-bar-item-${item.id}`}
+                data-active={isActive ? "true" : undefined}
+                onMouseEnter={() => setActiveIndex(idx)}
                 onClick={() => handleSelect(item.href)}
-                className="w-full justify-between h-auto py-2.5 px-3 rounded-lg border border-transparent hover:border-nx-line-hi hover:bg-nx-raised text-start"
+                className={`w-full justify-between h-auto py-2.5 px-3 rounded-lg border text-start ${
+                  isActive
+                    ? "border-nx-line-hi bg-nx-raised"
+                    : "border-transparent hover:border-nx-line-hi hover:bg-nx-raised"
+                }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-nx-line bg-nx-raised text-nx-accent">
-                    <Icon className="h-4 w-4" />
+                    <Icon className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
                     <div className="text-xs font-semibold text-nx-ink truncate">{item.label}</div>
@@ -239,11 +303,11 @@ export function SovereignCommandBar({
                 <div className="flex items-center gap-2 shrink-0">
                   <Badge
                     variant="outline"
-                    className="text-[10px] border-nx-line text-nx-ink-3 hidden sm:inline-flex"
+                    className="text-[11px] border-nx-line text-nx-ink-3 hidden sm:inline-flex"
                   >
                     {item.category}
                   </Badge>
-                  <CornerDownLeft className="h-3.5 w-3.5 text-nx-ink-3" />
+                  <CornerDownLeft className="h-3.5 w-3.5 text-nx-ink-3" aria-hidden="true" />
                 </div>
               </Button>
             );

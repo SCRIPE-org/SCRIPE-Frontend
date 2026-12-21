@@ -168,7 +168,7 @@ export function CrmRolesAndPrincipalsSettingsCard({
                     type="button"
                     size="icon"
                     variant="ghost"
-                    className="h-5 w-5 text-destructive shrink-0"
+                    className="h-9 w-9 min-h-9 min-w-9 text-destructive shrink-0"
                     onClick={() => settings.removeCrmScopedRole(role.key)}
                     aria-label={`${t("crm.settings.rolesCard.removePipelineRoleLabel")}: ${isRtl ? role.nameAr : role.nameEn}`}
                   >
@@ -188,33 +188,39 @@ export function CrmRolesAndPrincipalsSettingsCard({
                 <Input
                   value={nameEn}
                   onChange={(e) => setNameEn(e.target.value)}
+                  aria-label={t("crm.settings.rolesCard.queueNameEnPlaceholder")}
                   placeholder={t("crm.settings.rolesCard.queueNameEnPlaceholder")}
-                  className="h-7 text-xs"
+                  className="h-8 text-xs"
                   data-testid="crm-settings-role-name-en"
                 />
                 <Input
                   dir={nameAr ? "rtl" : "auto"}
                   value={nameAr}
                   onChange={(e) => setNameAr(e.target.value)}
+                  aria-label={t("crm.settings.rolesCard.queueNameArPlaceholder")}
                   placeholder={t("crm.settings.rolesCard.queueNameArPlaceholder")}
-                  className="h-7 text-xs"
+                  className="h-8 text-xs"
                   data-testid="crm-settings-role-name-ar"
                 />
                 <Input
                   value={membersInput}
                   onChange={(e) => setMembersInput(e.target.value)}
+                  aria-label={t("crm.settings.rolesCard.membersPlaceholder")}
                   placeholder={t("crm.settings.rolesCard.membersPlaceholder")}
-                  className="h-7 text-xs"
+                  className="h-8 text-xs"
                   data-testid="crm-settings-role-members-input"
                 />
                 <Input
                   type="number"
                   value={maxLimitInput}
                   onChange={(e) => setMaxLimitInput(e.target.value)}
+                  aria-label={t("crm.settings.rolesCard.maxLimitPlaceholder", {
+                    currency: baseCurrency,
+                  })}
                   placeholder={t("crm.settings.rolesCard.maxLimitPlaceholder", {
                     currency: baseCurrency,
                   })}
-                  className="h-7 text-xs font-mono"
+                  className="h-8 text-xs font-mono"
                   data-testid="crm-settings-role-limit-input"
                 />
               </div>
@@ -283,16 +289,18 @@ export function CrmRolesAndPrincipalsSettingsCard({
                 <Input
                   value={commNameEn}
                   onChange={(e) => setCommNameEn(e.target.value)}
+                  aria-label={t("crm.settings.rolesCard.committeeRoleEnPlaceholder")}
                   placeholder={t("crm.settings.rolesCard.committeeRoleEnPlaceholder")}
-                  className="h-7 text-xs"
+                  className="h-8 text-xs"
                   data-testid="crm-settings-committee-en"
                 />
                 <Input
                   dir={commNameAr ? "rtl" : "auto"}
                   value={commNameAr}
                   onChange={(e) => setCommNameAr(e.target.value)}
+                  aria-label={t("crm.settings.rolesCard.committeeRoleArPlaceholder")}
                   placeholder={t("crm.settings.rolesCard.committeeRoleArPlaceholder")}
-                  className="h-7 text-xs"
+                  className="h-8 text-xs"
                   data-testid="crm-settings-committee-ar"
                 />
                 <Button

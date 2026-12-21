@@ -53,7 +53,7 @@ const useFormField = () => {
       ? formContext.getFieldState(fieldContext.name, formContext.formState)
       : { invalid: false, isDirty: false, isTouched: false, isValidating: false, error: undefined };
 
-  const { id } = itemContext;
+  const { id, hasDescription, registerDescription } = itemContext;
 
   return {
     id,
@@ -62,6 +62,8 @@ const useFormField = () => {
     formLabelId: `${id}-form-item-label`,
     formDescriptionId: `${id}-form-item-description`,
     formMessageId: `${id}-form-item-message`,
+    hasDescription,
+    registerDescription,
     ...fieldState,
   };
 };
@@ -87,6 +89,8 @@ const useOptionalFormField = () => {
 
 type FormItemContextValue = {
   id: string;
+  hasDescription: boolean;
+  registerDescription: () => () => void;
 };
 
 const FormItemContext = React.createContext<FormItemContextValue>({} as FormItemContextValue);
@@ -97,9 +101,24 @@ const FormItemContext = React.createContext<FormItemContextValue>({} as FormItem
 const FormItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => {
     const id = React.useId();
+    const [descriptionCount, setDescriptionCount] = React.useState(0);
+    const registerDescription = React.useCallback(() => {
+      setDescriptionCount((count) => count + 1);
+      return () => {
+        setDescriptionCount((count) => Math.max(0, count - 1));
+      };
+    }, []);
+    const contextValue = React.useMemo<FormItemContextValue>(
+      () => ({
+        id,
+        hasDescription: descriptionCount > 0,
+        registerDescription,
+      }),
+      [id, descriptionCount, registerDescription],
+    );
 
     return (
-      <FormItemContext.Provider value={{ id }}>
+      <FormItemContext.Provider value={contextValue}>
         <div ref={ref} className={cn("space-y-1.5", className)} {...props} />
       </FormItemContext.Provider>
     );
@@ -130,14 +149,18 @@ FormLabel.displayName = "FormLabel";
 const FormControl = React.forwardRef<
   React.ElementRef<typeof Slot>,
   React.ComponentPropsWithoutRef<typeof Slot>
->(({ ...props }, ref) => {
-  const { error, formItemId, formDescriptionId, formMessageId } = useFormField();
+>(({ "aria-describedby": ariaDescribedBy, ...props }, ref) => {
+  const { error, formItemId, formDescriptionId, formMessageId, hasDescription } = useFormField();
+  const describedBy =
+    [ariaDescribedBy, hasDescription ? formDescriptionId : null, error ? formMessageId : null]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   return (
     <Slot
       ref={ref}
       id={formItemId}
-      aria-describedby={!error ? `${formDescriptionId}` : `${formDescriptionId} ${formMessageId}`}
+      aria-describedby={describedBy}
       aria-invalid={!!error}
       {...props}
     />
@@ -149,7 +172,12 @@ const FormDescription = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, ...props }, ref) => {
-  const { formDescriptionId } = useFormField();
+  const { formDescriptionId, registerDescription } = useFormField();
+
+  React.useLayoutEffect(() => {
+    if (!registerDescription) return;
+    return registerDescription();
+  }, [registerDescription]);
 
   // The hint is the quietest line in the block: one type step below the
   // control, on the tertiary ink.
@@ -167,7 +195,7 @@ FormDescription.displayName = "FormDescription";
 const FormMessage = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
->(({ className, children, ...props }, ref) => {
+>(({ className, children, role, ...props }, ref) => {
   const { error, formMessageId } = useFormField();
   const body = error ? String(error?.message) : children;
 
@@ -182,6 +210,7 @@ const FormMessage = React.forwardRef<
     <p
       ref={ref}
       id={formMessageId}
+      role={error ? "alert" : role}
       className={cn("text-xs font-medium leading-relaxed text-nx-danger", className)}
       {...props}
     >
