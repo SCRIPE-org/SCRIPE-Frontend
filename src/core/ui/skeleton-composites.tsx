@@ -710,6 +710,8 @@ export interface ChartCardSkeletonProps {
   showLegend?: boolean;
   showHeaderAction?: boolean;
   variant?: "area" | "donut" | "bar";
+  /** Renders only the borderless plot/donut silhouette without outer `<Card>` chrome or header bars. */
+  bare?: boolean;
   className?: string;
 }
 
@@ -719,8 +721,56 @@ export function ChartCardSkeleton({
   showLegend = true,
   showHeaderAction = true,
   variant = "area",
+  bare = false,
   className,
 }: ChartCardSkeletonProps) {
+  const plotContent =
+    variant === "donut" ? (
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 sm:flex-row sm:justify-between">
+        <Skeleton
+          shape="circle"
+          className={cn("shrink-0", bare ? "h-[126px] w-[126px]" : "h-44 w-44")}
+        />
+        <div className="w-full min-w-0 flex-1 space-y-2.5 sm:min-w-[140px]">
+          {Array.from({ length: 3 }, (_, idx) => (
+            <div key={idx} className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Skeleton shape="circle" className="h-2.5 w-2.5 shrink-0" />
+                <Skeleton shape="text" className="h-3 w-24" />
+              </div>
+              <Skeleton shape="text" className="h-3 w-10" />
+            </div>
+          ))}
+        </div>
+      </div>
+    ) : (
+      <div className="flex flex-1 items-end justify-between gap-2 border-b border-nx-line pb-2">
+        {CHART_BAR_HEIGHTS.map((barClass, idx) => (
+          <Skeleton
+            key={idx}
+            shape="block"
+            className={cn(
+              "flex-1 rounded-b-none rounded-t-nx-sm",
+              variant === "area" && idx % 2 === 0 ? "h-28" : barClass,
+            )}
+          />
+        ))}
+      </div>
+    );
+
+  if (bare) {
+    return (
+      <div
+        aria-hidden="true"
+        data-testid="chart-card-skeleton"
+        style={{ minHeight: height }}
+        className={cn("flex w-full flex-col justify-center", className)}
+      >
+        {plotContent}
+      </div>
+    );
+  }
+
   return (
     <Card
       aria-hidden="true"
@@ -739,32 +789,7 @@ export function ChartCardSkeleton({
         style={{ minHeight: height }}
         className="mt-4 flex flex-col justify-end rounded-nx-md border border-nx-line bg-nx-raised/40 p-4"
       >
-        {variant === "donut" ? (
-          <div className="flex flex-1 flex-wrap items-center justify-center gap-6">
-            <Skeleton shape="circle" className="h-44 w-44 shrink-0" />
-            <div className="min-w-[140px] space-y-2.5">
-              {Array.from({ length: 3 }, (_, idx) => (
-                <div key={idx} className="flex items-center gap-2">
-                  <Skeleton shape="circle" className="h-3 w-3 shrink-0" />
-                  <Skeleton shape="text" className="h-3.5 w-24" />
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-1 items-end justify-between gap-2 border-b border-nx-line pb-2">
-            {CHART_BAR_HEIGHTS.map((barClass, idx) => (
-              <Skeleton
-                key={idx}
-                shape="block"
-                className={cn(
-                  "flex-1 rounded-b-none rounded-t-nx-sm",
-                  variant === "area" && idx % 2 === 0 ? "h-28" : barClass,
-                )}
-              />
-            ))}
-          </div>
-        )}
+        {plotContent}
       </div>
 
       {showLegend && (

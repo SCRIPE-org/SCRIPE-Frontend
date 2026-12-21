@@ -4,6 +4,7 @@
 import React, { useMemo } from "react";
 import { Zap } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@core/ui/card";
+import { ChartCardSkeleton } from "@core/ui/skeleton-composites";
 import { useI18n } from "@core/providers/i18n-provider";
 import { ScripePieChart } from "@core/ui/chart";
 import type { ActivityDistributionItem } from "../../domain/entities/AnalyticsEntities";
@@ -67,13 +68,13 @@ export function TenantActivityDistribution({
 
       <CardContent className="flex min-h-[220px] flex-1 flex-col justify-center p-4 pt-2 sm:p-5">
         {isLoading ? (
-          <div className="h-[200px] w-full animate-pulse rounded-lg bg-nx-raised" />
+          <ChartCardSkeleton bare variant="donut" height={126} />
         ) : chartData.length === 0 ? (
           <div className="flex flex-1 items-center justify-center text-xs text-nx-ink-3">
             {t("tenantAnalytics.activity.noData") || "No activity data available"}
           </div>
         ) : (
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
             {/* Donut chart with center text */}
             <div className="relative h-[126px] w-[126px] shrink-0">
               <ScripePieChart
@@ -97,21 +98,24 @@ export function TenantActivityDistribution({
             </div>
 
             {/* Legend list */}
-            <div className="min-w-0 flex-1 space-y-2">
+            <div className="w-full min-w-0 flex-1 space-y-2">
               {data.map((item) => (
                 <div key={item.level} className="flex items-center justify-between gap-2 text-xs">
                   <div className="flex min-w-0 items-center gap-1.5">
                     <span
                       className="h-2 w-2 shrink-0 rounded-full"
                       style={{ backgroundColor: item.fill }}
+                      aria-hidden="true"
                     />
-                    <span className="whitespace-nowrap text-[11px] font-medium text-nx-ink sm:text-xs">
+                    <span className="truncate text-[11px] font-medium text-nx-ink sm:text-xs">
                       {getActivityLabel(item.level, item.label)}
                     </span>
                   </div>
-                  <div className="flex shrink-0 items-center gap-1 font-mono text-[11px] text-nx-ink-3">
+                  <div className="flex shrink-0 items-center gap-1 font-mono text-[11px] tabular-nums text-nx-ink-3">
                     <span className="font-bold text-nx-ink">{item.count}</span>
-                    <span className="text-[11px] text-nx-ink-3">({item.percentage}%)</span>
+                    <bdi dir="ltr" className="text-[11px] text-nx-ink-3">
+                      ({item.percentage}%)
+                    </bdi>
                   </div>
                 </div>
               ))}

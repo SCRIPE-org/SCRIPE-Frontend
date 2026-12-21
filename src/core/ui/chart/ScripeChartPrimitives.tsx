@@ -345,6 +345,7 @@ function buildCartesianAccessibleTable(
   series: readonly CartesianSeriesSpec[],
   xTickFormatter?: (rawValue: string, index: number) => string,
   xColumnLabel?: string,
+  valueFormatter?: (value: number, seriesKey: string, index: number) => string,
 ): ChartAccessibleTable {
   return {
     caption,
@@ -353,7 +354,11 @@ function buildCartesianAccessibleTable(
       const rawX = String(row[xKey] ?? "");
       return [
         xTickFormatter ? xTickFormatter(rawX, idx) : rawX,
-        ...series.map((s) => toFiniteOrNull(row[s.key])),
+        ...series.map((s) => {
+          const num = toFiniteOrNull(row[s.key]);
+          if (num === null) return null;
+          return valueFormatter ? valueFormatter(num, s.key, idx) : num;
+        }),
       ];
     }),
   };
@@ -431,8 +436,16 @@ function ScripeCartesianChart({
   );
   const accessibleTable = useMemo(
     () =>
-      buildCartesianAccessibleTable(ariaLabel, data, xKey, series, xTickFormatter, xColumnLabel),
-    [ariaLabel, data, xKey, series, xTickFormatter, xColumnLabel],
+      buildCartesianAccessibleTable(
+        ariaLabel,
+        data,
+        xKey,
+        series,
+        xTickFormatter,
+        xColumnLabel,
+        valueFormatter,
+      ),
+    [ariaLabel, data, xKey, series, xTickFormatter, xColumnLabel, valueFormatter],
   );
 
   return (
