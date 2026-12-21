@@ -66,17 +66,17 @@ export function GenericWorkflowKanbanToolbar({
         >
           <div className="flex items-center gap-2">
             <span className="tabular-nums">
-              {stageCount}{" "}
-              {stageCount === 1
-                ? t("crud.kanban.stage", { defaultValue: "Stage" })
-                : t("crud.kanban.stages", { defaultValue: "Stages" })}
+              {t("crud.kanban.stageCount", {
+                count: stageCount,
+                defaultValue: stageCount === 1 ? `${stageCount} Stage` : `${stageCount} Stages`,
+              })}
             </span>
             <span aria-hidden="true">•</span>
             <span className="tabular-nums">
-              {itemCount}{" "}
-              {itemCount === 1
-                ? t("crud.kanban.card", { defaultValue: "Card" })
-                : t("crud.kanban.cards", { defaultValue: "Cards" })}
+              {t("crud.kanban.cardCount", {
+                count: itemCount,
+                defaultValue: itemCount === 1 ? `${itemCount} Card` : `${itemCount} Cards`,
+              })}
             </span>
           </div>
 
@@ -132,11 +132,10 @@ export function KanbanBoardStatusBar({
   const singularItem = itemLabel?.singular || t("common.item", { defaultValue: "item" });
   const pluralItem = itemLabel?.plural || t("common.items", { defaultValue: "items" });
   const itemWord = itemCount === 1 ? singularItem : pluralItem;
-  const stageWord = (
-    stageCount === 1
-      ? t("crud.kanban.stage", { defaultValue: "Stage" })
-      : t("crud.kanban.stages", { defaultValue: "Stages" })
-  ).toLocaleLowerCase();
+  const stageWord = t("crud.kanban.stageUnit", {
+    count: stageCount,
+    defaultValue: stageCount === 1 ? "stage" : "stages",
+  }).toLocaleLowerCase();
 
   return (
     <div

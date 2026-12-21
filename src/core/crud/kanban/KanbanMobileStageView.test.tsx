@@ -224,7 +224,7 @@ describe("GenericWorkflowKanban Desktop Status Bar & Mobile Single-Stage Navigat
     );
 
     const customWrap = screen.getByTestId("kanban-mobile-custom-card-wrap");
-    expect(customWrap.className).toContain("[&>*>*:first-child]:pe-11");
+    expect(customWrap.className).toContain("[&>*>*:first-child]:pe-14");
 
     const moveTrigger = screen.getByTestId("kanban-mobile-move-trigger-d1");
     fireEvent.click(moveTrigger);

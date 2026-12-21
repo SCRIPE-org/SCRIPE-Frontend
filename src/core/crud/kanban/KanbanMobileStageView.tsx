@@ -9,6 +9,7 @@ import { KanbanMoveStageSheet } from "./KanbanMoveStageSheet";
 import { KanbanMobileStageHeader, KanbanStagePickerSheet } from "./KanbanStagePickerSheet";
 import { KanbanBoardStatusBar } from "./GenericWorkflowKanbanToolbar";
 import type { CrudColumn } from "../crud-columns-actions";
+import { UNASSIGNED_STAGE_KEY } from "./kanbanStateHelpers";
 import type { CardDensity, DropEvaluationResult, WorkflowKanbanStageConfig } from "./types";
 
 export interface KanbanMobileStageViewProps<TItem = any> {
@@ -136,7 +137,7 @@ export const KanbanMobileStageView = memo(function KanbanMobileStageView({
         </div>
       )}
 
-      {!disabled && onAddItemToStage && (
+      {!disabled && onAddItemToStage && activeStage.stageKey !== UNASSIGNED_STAGE_KEY && (
         <Button
           type="button"
           variant="ghost"
