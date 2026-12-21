@@ -168,12 +168,7 @@ function WidgetSettingsForm({
                 >
                   <span className="text-xs">{t(labelKey) || defaultLabel}</span>
                   <span className="text-[11px] text-nx-ink-3">
-                    {t(
-                      span <= 10
-                        ? "tenantCommandCenter.settings.colsCount_few"
-                        : "tenantCommandCenter.settings.colsCount_many",
-                      { count: span },
-                    )}
+                    {t("tenantCommandCenter.settings.colsCount", { count: span })}
                   </span>
                 </Button>
               );

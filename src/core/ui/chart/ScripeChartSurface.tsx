@@ -282,7 +282,7 @@ export function ScripeChartSurface({
       className={className}
       testId={testId}
     >
-      <div className="relative w-full" dir={resolvedDirection}>
+      <div className="w-full" dir={resolvedDirection}>
         {isStale && (
           <span
             data-testid="chart-stale-badge"
@@ -291,20 +291,22 @@ export function ScripeChartSurface({
             {i18n.t("common.stale")}
           </span>
         )}
-        <div
-          ref={hostRef}
-          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Hosts an interactive ECharts Canvas instance.
-          role="img"
-          aria-label={ariaLabel}
-          data-chart-renderer="canvas"
-          style={resolvedHeightStyle}
-          className={cn("w-full min-w-0", canvasClassName)}
-        />
-        {centerOverlay && (
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            {centerOverlay}
-          </div>
-        )}
+        <div className="relative w-full">
+          <div
+            ref={hostRef}
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Hosts an interactive ECharts Canvas instance.
+            role="img"
+            aria-label={ariaLabel}
+            data-chart-renderer="canvas"
+            style={resolvedHeightStyle}
+            className={cn("w-full min-w-0", canvasClassName)}
+          />
+          {centerOverlay && (
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+              {centerOverlay}
+            </div>
+          )}
+        </div>
         {accessibleTable && accessibleTable.rows.length > 0 && (
           <table className="sr-only">
             <caption>{accessibleTable.caption}</caption>
@@ -328,8 +330,12 @@ export function ScripeChartSurface({
                         <bdi dir="ltr" className="tabular-nums">
                           {cell}
                         </bdi>
+                      ) : /\d/.test(cell) && !/[\u0590-\u08FF]/.test(cell) ? (
+                        <bdi dir="ltr" className="tabular-nums">
+                          {cell}
+                        </bdi>
                       ) : (
-                        cell
+                        <bdi dir="auto">{cell}</bdi>
                       )}
                     </td>
                   ))}

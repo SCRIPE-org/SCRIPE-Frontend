@@ -13,7 +13,7 @@ interface Props {
 }
 
 const STATUS_COLORS: Record<Booking360Status, { bg: string; canvasColor: string }> = {
-  Confirmed: { bg: "bg-nx-accent-fill", canvasColor: "var(--nx-accent)" },
+  Confirmed: { bg: "bg-nx-accent", canvasColor: "var(--nx-accent)" },
   CheckedIn: { bg: "bg-success", canvasColor: "hsl(var(--success))" },
   Held: { bg: "bg-warning", canvasColor: "hsl(var(--warning))" },
   Completed: { bg: "bg-nx-raised", canvasColor: "var(--nx-ink-3)" },

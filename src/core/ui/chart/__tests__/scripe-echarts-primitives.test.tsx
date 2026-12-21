@@ -298,7 +298,7 @@ describe("ScripeChartSurface and ECharts Canvas primitives", () => {
 
     const img = screen.getByRole("img", { name: "Tenant growth" });
     expect(img).toHaveAttribute("data-chart-renderer", "canvas");
-    expect(img.parentElement).toHaveAttribute("dir", "rtl");
+    expect(img.parentElement?.parentElement).toHaveAttribute("dir", "rtl");
 
     const option = setOptionMock.mock.calls[0][0] as {
       animation: boolean;
@@ -390,5 +390,71 @@ describe("ScripeChartSurface and ECharts Canvas primitives", () => {
     );
     expect(screen.getByTestId("chart-stale-badge")).toHaveTextContent("common.stale");
     expect(screen.getByRole("img", { name: "Lifecycle chart" })).toBeInTheDocument();
+  });
+
+  it("mirrors horizontal RTL bars, scrolls legends, isolates BiDi labels, and centers stale overlays cleanly", () => {
+    render(
+      <ScripeBarChart
+        ariaLabel="Edition revenue"
+        direction="rtl"
+        orientation="horizontal"
+        showLegend
+        xKey="edition"
+        data={[
+          { edition: "Pro 2026-12-01+01:00", revenue: 1200 },
+          { edition: "العرض الأساسي", revenue: 800 },
+        ]}
+        series={[{ key: "revenue", label: "Revenue", color: "#0e7490" }]}
+      />,
+    );
+
+    const barOption = setOptionMock.mock.calls[0][0] as {
+      xAxis: { inverse: boolean };
+      yAxis: { position: string; axisLabel: { formatter: (v: string) => string } };
+      legend: { type: string };
+      tooltip: { formatter: (params: unknown) => string };
+      series: Array<{ itemStyle: { borderRadius: number[] } }>;
+    };
+    expect(barOption.xAxis.inverse).toBe(true);
+    expect(barOption.yAxis.position).toBe("right");
+    expect(barOption.series[0].itemStyle.borderRadius).toEqual([4, 0, 0, 4]);
+    expect(barOption.legend.type).toBe("scroll");
+    expect(barOption.yAxis.axisLabel.formatter("Q1 2026")).toBe("\u2066Q1 2026\u2069");
+    expect(barOption.yAxis.axisLabel.formatter("العرض الأساسي")).toBe("العرض الأساسي");
+    expect(barOption.tooltip.formatter([{ dataIndex: 0, seriesIndex: 0, value: 1200 }])).toContain(
+      "<bdi>Pro 2026-12-01+01:00</bdi>",
+    );
+
+    const timestampCell = screen.getByText("Pro 2026-12-01+01:00");
+    expect(timestampCell.tagName).toBe("BDI");
+    expect(timestampCell).toHaveAttribute("dir", "ltr");
+    const arabicCell = screen.getByText("العرض الأساسي");
+    expect(arabicCell.tagName).toBe("BDI");
+    expect(arabicCell).toHaveAttribute("dir", "auto");
+
+    setOptionMock.mockReset();
+    render(
+      <ScripePieChart
+        ariaLabel="Device mix"
+        state="stale"
+        showLegend
+        data={[{ name: "Desktop", value: 10, color: "#0e7490" }]}
+        centerOverlay={<span data-testid="stale-donut-center">10</span>}
+      />,
+    );
+
+    const pieOption = setOptionMock.mock.calls[0][0] as {
+      legend: { type: string };
+      series: Array<{ center: string[] }>;
+    };
+    expect(pieOption.legend.type).toBe("scroll");
+    expect(pieOption.series[0].center).toEqual(["50%", "44%"]);
+
+    const badge = screen.getByTestId("chart-stale-badge");
+    const overlay = screen.getByTestId("stale-donut-center").parentElement;
+    const innerHost = screen.getByRole("img", { name: "Device mix" }).parentElement;
+    expect(innerHost).toHaveClass("relative");
+    expect(overlay?.parentElement).toBe(innerHost);
+    expect(badge.parentElement).not.toBe(innerHost);
   });
 });

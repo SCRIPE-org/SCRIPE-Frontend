@@ -102,7 +102,7 @@ function buildAxisTooltipFormatter(
 
     const headerHtml =
       !hideLabel && headerText
-        ? `<div style="margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--nx-line,#e2e8f0);font-weight:600;">${escapeTooltipHtml(headerText)}</div>`
+        ? `<div style="margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--nx-line,#e2e8f0);font-weight:600;"><bdi>${escapeTooltipHtml(headerText)}</bdi></div>`
         : "";
 
     const rowsHtml = list
@@ -150,7 +150,7 @@ interface CommonCartesianProps extends Omit<
 
 function buildCartesianOption(
   ctx: ChartThemeContext,
-  props: CommonCartesianProps & {
+  props: Omit<CommonCartesianProps, "ariaLabel"> & {
     defaultSeriesType: "line" | "area" | "bar";
     orientation?: "vertical" | "horizontal";
     barGap?: string;
@@ -203,7 +203,9 @@ function buildCartesianOption(
         itemStyle: {
           color: spec.resolvedColor,
           opacity: spec.barOpacity ?? 1,
-          borderRadius: spec.barRadius ?? (isHorizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]),
+          borderRadius:
+            spec.barRadius ??
+            (isHorizontal ? (ctx.isRtl ? [4, 0, 0, 4] : [0, 4, 4, 0]) : [4, 4, 0, 0]),
         },
         emphasis: {
           focus: "series" as const,
@@ -257,6 +259,8 @@ function buildCartesianOption(
       fontSize: 11,
       fontFamily: ctx.fontFamily,
       hideOverlap: true,
+      formatter: (value: string) =>
+        ctx.isRtl && !/[\u0590-\u08FF]/.test(value) ? `\u2066${value}\u2069` : value,
     },
   };
 
@@ -264,6 +268,7 @@ function buildCartesianOption(
     type: "value" as const,
     show: showValueAxis,
     minInterval: allowDecimals ? undefined : 1,
+    inverse: isHorizontal && ctx.isRtl,
     position: isHorizontal
       ? ("bottom" as const)
       : ctx.isRtl
@@ -297,6 +302,7 @@ function buildCartesianOption(
     },
     legend: showLegend
       ? {
+          type: "scroll" as const,
           show: true,
           top: 0,
           itemWidth: 10,
@@ -403,7 +409,6 @@ function ScripeCartesianChart({
         showLegend,
         showGrid,
         hideTooltipLabel,
-        ariaLabel,
       }),
     [
       data,
@@ -422,7 +427,6 @@ function ScripeCartesianChart({
       showLegend,
       showGrid,
       hideTooltipLabel,
-      ariaLabel,
     ],
   );
   const accessibleTable = useMemo(
@@ -528,6 +532,7 @@ export function ScripePieChart({
         animationDuration: ctx.reducedMotion ? 0 : 200,
         legend: showLegend
           ? {
+              type: "scroll" as const,
               show: true,
               bottom: 0,
               itemWidth: 10,
@@ -554,6 +559,7 @@ export function ScripePieChart({
         series: [
           {
             type: "pie" as const,
+            center: showLegend ? ["50%", "44%"] : ["50%", "50%"],
             radius: [innerRadius, outerRadius],
             padAngle,
             avoidLabelOverlap: true,

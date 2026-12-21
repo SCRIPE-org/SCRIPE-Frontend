@@ -231,7 +231,6 @@ export function SubscriptionsDistributionCharts({
                     key: "revenue",
                     label: t("entSubscriptions.amount"),
                     color: chartColor(1),
-                    barRadius: [0, 4, 4, 0],
                   },
                 ]}
               />

@@ -128,10 +128,7 @@ export function VenueOverviewDemandChart({ buckets, t }: Props) {
               height={200}
               allowDecimals={false}
               showLegend
-              xTickFormatter={(val) => {
-                const match = displayBuckets.find((b) => b.label === val);
-                return match ? match.hourTick : val;
-              }}
+              xTickFormatter={(val, idx) => displayBuckets[idx]?.hourTick ?? val}
               series={series}
             />
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-nx-ink-2">
