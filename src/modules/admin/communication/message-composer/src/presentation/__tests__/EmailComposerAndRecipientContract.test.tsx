@@ -94,14 +94,110 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
     expect(recipients[0].type).toBe("admin");
 
     const directMapped = EmailMapper.toRecipientEntity({
-      id: "enc-user-2",
+      id: "enc-customer-account-2",
       username: "member.one",
       email: "member@ahly.com",
-      type: "User",
+      type: "CustomerAccount",
     });
-    expect(directMapped.name).toBe("member.one");
-    expect(directMapped.type).toBe("user");
+    expect(directMapped?.name).toBe("member.one");
+    expect(directMapped?.type).toBe("customerAccount");
   });
+
+  it("keeps recognized customer accounts and explicit custom recipients; excludes legacy or unknown results", async () => {
+    const mockService = {
+      searchRecipients: vi.fn().mockResolvedValue(
+        ["Admin", "CustomerAccount", "Custom", "User", "unknown"].map((type) => ({
+          id: type,
+          username: type,
+          email: "recipient@example.test",
+          type,
+        })),
+      ),
+    } as unknown as IEmailService;
+
+    const recipients = await new EmailRepository(mockService).searchRecipients("recipient");
+
+    expect(recipients.map(({ id, type }) => [id, type])).toEqual([
+      ["Admin", "admin"],
+      ["CustomerAccount", "customerAccount"],
+      ["Custom", "custom"],
+    ]);
+  });
+
+  it.each([
+    { recipientType: "admin", wireType: "Admin", recipientId: "fixture-id" },
+    { recipientType: "customerAccount", wireType: "CustomerAccount", recipientId: "fixture-id" },
+    { recipientType: "custom", wireType: "Custom", recipientId: null },
+  ] as const)(
+    "sends $recipientType with wire type $wireType",
+    async ({ recipientType, wireType, recipientId }) => {
+      mockEmailRepo.send.mockResolvedValue(undefined);
+      const wrapper = createWrapper();
+      const { result } = renderHook(() => useEmailComposerViewModel(), { wrapper });
+
+      act(() => {
+        result.current.addRecipient(
+          new EmailRecipient({
+            id: "fixture-id",
+            email: "recipient@example.test",
+            name: "Recipient",
+            type: recipientType,
+          }),
+        );
+        result.current.setSubject("Message");
+        result.current.setBody("<p>Body</p>");
+      });
+      act(() => {
+        result.current.confirmSend();
+      });
+
+      await waitFor(() => expect(mockEmailRepo.send).toHaveBeenCalledTimes(1));
+      expect(mockEmailRepo.send).toHaveBeenCalledWith(
+        expect.objectContaining({ recipientType: wireType, recipientId }),
+      );
+    },
+  );
+
+  it.each(["addRecipient", "addCcRecipient", "addBccRecipient"] as const)(
+    "rejects a stale recipient in %s before sending the batch",
+    async (addRecipient) => {
+      mockEmailRepo.send.mockResolvedValue(undefined);
+      const wrapper = createWrapper();
+      const { result } = renderHook(() => useEmailComposerViewModel(), { wrapper });
+
+      act(() => {
+        result.current.addRecipient(
+          new EmailRecipient({
+            id: "fixture-admin",
+            email: "admin@example.test",
+            name: "Admin",
+            type: "admin",
+          }),
+        );
+        result.current[addRecipient](
+          new EmailRecipient({
+            id: "legacy-id",
+            email: "legacy@example.test",
+            name: "Legacy recipient",
+            type: "user" as EmailRecipient["type"],
+          }),
+        );
+        result.current.setSubject("Message");
+        result.current.setBody("<p>Body</p>");
+      });
+      act(() => {
+        result.current.confirmSend();
+      });
+
+      await waitFor(() => {
+        expect(mockErrorToast).toHaveBeenCalledWith({
+          title: "messaging.email.sendError",
+          description: "messaging.email.unsupportedRecipient",
+        });
+      });
+      expect(mockEmailRepo.send).not.toHaveBeenCalled();
+    },
+  );
 
   it("confirmSend dispatches one request per To recipient with CC and BCC arrays without duplicating CC/BCC as primary To sends", async () => {
     mockEmailRepo.send.mockResolvedValue(undefined);

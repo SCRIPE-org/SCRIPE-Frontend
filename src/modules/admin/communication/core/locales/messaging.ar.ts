@@ -188,6 +188,7 @@ export const ar = {
       clearConfirm: "هل أنت متأكد من مسح النموذج؟",
       sendSuccess: "تم إرسال البريد الإلكتروني بنجاح",
       sendError: "فشل في إرسال البريد الإلكتروني",
+      unsupportedRecipient: "أزل المستلم غير المدعوم وأضفه مرة أخرى قبل الإرسال.",
       confirmSendTitle: "تأكيد الإرسال",
       confirmSendDescription: "راجع التفاصيل أدناه قبل الإرسال.",
       recipientRequired: "مطلوب مستلم واحد على الأقل",

@@ -12,8 +12,8 @@
  * One request per recipient — the frontend batches multiple recipients.
  */
 export interface SendManualEmailPayload {
-  recipientType: string; // "Admin" | "User" | "Custom"
-  recipientId: string | null; // system user ID, null for custom
+  recipientType: "Admin" | "CustomerAccount" | "Custom";
+  recipientId: string | null; // administrator or customer account ID, null for custom
   recipientEmail: string; // the actual email address
   subject: string;
   body: string;

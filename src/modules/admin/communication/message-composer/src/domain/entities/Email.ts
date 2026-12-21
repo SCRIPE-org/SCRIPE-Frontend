@@ -17,7 +17,7 @@ export interface EmailRecipientData {
   id: string;
   email: string;
   name: string;
-  type: "admin" | "user" | "custom";
+  type: "admin" | "customerAccount" | "custom";
 }
 
 /**
@@ -35,7 +35,7 @@ export class EmailRecipient {
   get name(): string {
     return this.data.name;
   }
-  get type(): "admin" | "user" | "custom" {
+  get type(): EmailRecipientData["type"] {
     return this.data.type;
   }
 
