@@ -170,7 +170,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(
           buttonVariants({ variant, size }),
           hasExplicitHeight && "min-h-0",
-          getButtonClasses(),
+          buttonRadiusClass,
           className,
         )}
         ref={ref}
