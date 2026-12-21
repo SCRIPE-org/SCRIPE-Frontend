@@ -257,5 +257,17 @@ describe("ChartInteractionProvider four-tier isolation and scope switch reset", 
     expect(result.current.ephemeral.inspected).toBeNull();
     expect(result.current.ephemeral.appliedFilters).toEqual({});
     expect(result.current.ephemeral.lastDrill).toBeNull();
+
+    // Returning A -> B -> A with no writes in B must NOT restore stale Scope A state
+    activeScope = { tenantId: "tenant-1", branchId: "br-1", actorId: "usr-1" };
+    rerender();
+    expect(result.current.lockedScope.tenantId).toBe("tenant-1");
+    expect(result.current.globalFilters).toEqual({});
+    expect(result.current.localFilters).toEqual({});
+    expect(result.current.linkedFilters).toEqual({});
+    expect(result.current.ephemeral.inspected).toBeNull();
+    expect(result.current.ephemeral.viewport).toEqual({});
+    expect(result.current.ephemeral.appliedFilters).toEqual({});
+    expect(result.current.ephemeral.lastDrill).toBeNull();
   });
 });

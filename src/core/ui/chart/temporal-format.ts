@@ -131,13 +131,28 @@ export function resolveDstOccurrence(instantIsoUtc: string, timeZone: string): D
   const prevHour = extractParts(new Date(date.getTime() - ONE_HOUR_MS), safeTz);
   const nextHour = extractParts(new Date(date.getTime() + ONE_HOUR_MS), safeTz);
 
-  // Fall-back duplicate: local wall-clock time repeats 1 hour earlier or 1 hour later
-  if (
-    (prevHour.localDateTimeKey === current.localDateTimeKey &&
-      prevHour.offsetMinutes !== current.offsetMinutes) ||
-    (nextHour.localDateTimeKey === current.localDateTimeKey &&
-      nextHour.offsetMinutes !== current.offsetMinutes)
-  ) {
+  // Fall-back duplicate: compare using the actual transition offset delta so both
+  // 60-minute zones (e.g. America/New_York) and 30-minute zones (Australia/Lord_Howe) match.
+  const isDuplicateBefore = (() => {
+    const deltaMinutes = prevHour.offsetMinutes - current.offsetMinutes;
+    if (deltaMinutes <= 0) return false;
+    const candidate = extractParts(new Date(date.getTime() - deltaMinutes * 60_000), safeTz);
+    return (
+      candidate.localDateTimeKey === current.localDateTimeKey &&
+      candidate.offsetMinutes !== current.offsetMinutes
+    );
+  })();
+  const isDuplicateAfter = (() => {
+    const deltaMinutes = current.offsetMinutes - nextHour.offsetMinutes;
+    if (deltaMinutes <= 0) return false;
+    const candidate = extractParts(new Date(date.getTime() + deltaMinutes * 60_000), safeTz);
+    return (
+      candidate.localDateTimeKey === current.localDateTimeKey &&
+      candidate.offsetMinutes !== current.offsetMinutes
+    );
+  })();
+
+  if (isDuplicateBefore || isDuplicateAfter) {
     return {
       occurrence: "duplicate-fold",
       offsetLabel: current.offsetLabel,
@@ -205,8 +220,22 @@ export function formatTemporalTick(instantIsoUtc: string, options: TemporalForma
   const parts = extractParts(date, safeTz);
 
   if (options.calendarSystem === "fiscal") {
-    const label = formatFiscalPeriod(parts.year, parts.month, options.fiscalStartMonth ?? 1);
-    return wrapLtrIsolate(label, direction);
+    const fiscalLabel = formatFiscalPeriod(parts.year, parts.month, options.fiscalStartMonth ?? 1);
+    const [fiscalYearTag] = fiscalLabel.split(" ");
+    if (options.bucket === "year") {
+      return wrapLtrIsolate(fiscalYearTag, direction);
+    }
+    if (options.bucket === "quarter") {
+      return wrapLtrIsolate(fiscalLabel, direction);
+    }
+    if (options.bucket === "month") {
+      const monthLabel = new Intl.DateTimeFormat(locale, {
+        timeZone: safeTz,
+        month: "short",
+      }).format(date);
+      return wrapLtrIsolate(`${monthLabel} ${fiscalYearTag}`, direction);
+    }
+    // Preserve full sub-quarter date/time granularity for week, day, hour, and minute buckets.
   }
 
   if (options.bucket === "year") {

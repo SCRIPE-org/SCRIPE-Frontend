@@ -32,6 +32,42 @@ describe("temporal-format (M1/T1 timezone, fiscal, DST, and BiDi)", () => {
     });
     expect(fiscalTick).toBe("\u2066\u200EFY26 Q1\u2069");
 
+    const fiscalYearTick = formatTemporalTick("2025-07-15T12:00:00Z", {
+      timeZone: "UTC",
+      bucket: "year",
+      calendarSystem: "fiscal",
+      fiscalStartMonth: 7,
+      direction: "ltr",
+    });
+    expect(fiscalYearTick).toBe("\u200EFY26");
+
+    const fiscalJan = formatTemporalTick("2026-01-15T12:00:00Z", {
+      timeZone: "UTC",
+      bucket: "month",
+      calendarSystem: "fiscal",
+      fiscalStartMonth: 7,
+      direction: "ltr",
+    });
+    const fiscalFeb = formatTemporalTick("2026-02-15T12:00:00Z", {
+      timeZone: "UTC",
+      bucket: "month",
+      calendarSystem: "fiscal",
+      fiscalStartMonth: 7,
+      direction: "ltr",
+    });
+    expect(fiscalJan).toContain("Jan FY26");
+    expect(fiscalFeb).toContain("Feb FY26");
+    expect(fiscalJan).not.toBe(fiscalFeb);
+
+    const fiscalDay = formatTemporalTick("2026-01-15T12:00:00Z", {
+      timeZone: "UTC",
+      bucket: "day",
+      calendarSystem: "fiscal",
+      fiscalStartMonth: 7,
+      direction: "ltr",
+    });
+    expect(fiscalDay).toContain("Jan 15");
+
     const calendarTick = formatTemporalTick("2025-07-15T12:00:00Z", {
       timeZone: "UTC",
       bucket: "month",
@@ -82,6 +118,14 @@ describe("temporal-format (M1/T1 timezone, fiscal, DST, and BiDi)", () => {
     const springGap = resolveDstOccurrence("2026-03-08T07:00:00Z", "America/New_York");
     expect(springGap.occurrence).toBe("gap-spring-forward");
     expect(springGap.wallClockGapMinutes).toBe(60);
+
+    // Non-60-minute DST fold: Australia/Lord_Howe shifts by 30m (UTC+11 -> UTC+10:30)
+    const lhFirst = resolveDstOccurrence("2026-04-04T14:45:00Z", "Australia/Lord_Howe");
+    const lhSecond = resolveDstOccurrence("2026-04-04T15:15:00Z", "Australia/Lord_Howe");
+    expect(lhFirst.occurrence).toBe("duplicate-fold");
+    expect(lhSecond.occurrence).toBe("duplicate-fold");
+    expect(lhFirst.localDateTimeKey).toBe(lhSecond.localDateTimeKey);
+    expect(lhFirst.offsetLabel).not.toBe(lhSecond.offsetLabel);
   });
 });
 

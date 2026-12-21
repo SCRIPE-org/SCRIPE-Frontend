@@ -1,6 +1,14 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { stripAsciiControlChars } from "@core/common/sanitize-css";
 
 /**
@@ -324,6 +332,19 @@ export function ChartInteractionProvider({
   );
   const revisionCounterRef = useRef<Record<string, number>>({});
   const lastScopeRef = useRef(scopeKey);
+
+  // Persist the cleared snapshot when `scopeKey` transitions so an A -> B -> A
+  // round-trip with no writes in B never silently restores Scope A's stale state.
+  if (rawState.scopeKey !== scopeKey) {
+    setRawState(createEmptyScopedState(scopeKey));
+  }
+
+  useEffect(() => {
+    if (lastScopeRef.current !== scopeKey) {
+      revisionCounterRef.current = {};
+      lastScopeRef.current = scopeKey;
+    }
+  }, [scopeKey]);
 
   // Derive active snapshot synchronously so children never observe prior-tenant state.
   const activeState = rawState.scopeKey === scopeKey ? rawState : createEmptyScopedState(scopeKey);
