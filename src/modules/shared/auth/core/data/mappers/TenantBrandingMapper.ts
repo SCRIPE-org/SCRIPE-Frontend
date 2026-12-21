@@ -52,7 +52,6 @@ export class TenantBrandingMapper {
       statusReason: model.statusReason ?? null,
       loginBrandingJson: model.loginBrandingJson ?? null,
       loginTextOverridesJson: model.loginTextOverridesJson ?? null,
-      slotConfigJson: model.slotConfigJson ?? null,
       dashboardThemeJson: model.dashboardThemeJson ?? null,
       termsOfServiceUrl: normalizeOptionalString(model.termsOfServiceUrl),
       privacyPolicyUrl: normalizeOptionalString(model.privacyPolicyUrl),

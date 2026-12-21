@@ -104,7 +104,6 @@ export function LoginView() {
   }, [governedThemeMode, isPreviewMode, resolvedTheme]);
   const { layout, slotConfig, a11y } = useLoginBrandingTokens({
     loginBrandingJson: previewOverrides?.loginBrandingJson ?? branding?.loginBrandingJson ?? null,
-    slotConfigJson: previewOverrides?.slotConfigJson ?? branding?.slotConfigJson ?? null,
     isSafeMode: branding?.isSafeMode ?? false,
   });
 

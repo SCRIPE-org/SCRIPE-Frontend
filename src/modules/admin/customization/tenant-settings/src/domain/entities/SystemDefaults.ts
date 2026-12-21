@@ -11,7 +11,6 @@
 export interface SystemDefaultsProps {
   // Login branding defaults
   loginBrandingJson: string | null;
-  slotConfigJson: string | null;
   draftBrandingJson: string | null;
   defaultCompanyName: string | null;
   defaultLogoUrl: string | null;
@@ -40,9 +39,6 @@ export class SystemDefaults {
 
   get loginBrandingJson(): string | null {
     return this.props.loginBrandingJson;
-  }
-  get slotConfigJson(): string | null {
-    return this.props.slotConfigJson;
   }
   get draftBrandingJson(): string | null {
     return this.props.draftBrandingJson;

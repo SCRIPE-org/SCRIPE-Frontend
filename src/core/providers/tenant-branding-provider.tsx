@@ -36,7 +36,6 @@ export interface TenantBrandingData {
   // Customization system (login-relevant, safe for pre-auth)
   loginBrandingJson: string | null;
   loginTextOverridesJson: string | null;
-  slotConfigJson: string | null;
   dashboardThemeJson: string | null;
   termsOfServiceUrl: string | null;
   privacyPolicyUrl: string | null;

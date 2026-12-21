@@ -92,7 +92,6 @@ function buildSettings(overrides?: Partial<TenantSettingsModel>): TenantSettings
     allowedAdminSettingsJson: null,
     draftBrandingJson: null,
     loginTextOverridesJson: null,
-    slotConfigJson: null,
     termsOfServiceUrl: null,
     privacyPolicyUrl: null,
     settingsVersion: 1,

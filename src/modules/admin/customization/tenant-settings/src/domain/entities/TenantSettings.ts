@@ -54,7 +54,6 @@ export interface TenantSettings {
   allowedAdminSettingsJson: string | null;
   draftBrandingJson: string | null;
   loginTextOverridesJson: string | null;
-  slotConfigJson: string | null;
   termsOfServiceUrl: string | null;
   privacyPolicyUrl: string | null;
   settingsVersion: number;
@@ -103,7 +102,6 @@ export const DEFAULT_TENANT_SETTINGS: TenantSettings = {
   allowedAdminSettingsJson: null,
   draftBrandingJson: null,
   loginTextOverridesJson: null,
-  slotConfigJson: null,
   termsOfServiceUrl: null,
   privacyPolicyUrl: null,
   settingsVersion: 0,

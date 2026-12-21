@@ -64,7 +64,6 @@ export interface TenantSettingsModel {
   allowedAdminSettingsJson: string | null;
   draftBrandingJson: string | null;
   loginTextOverridesJson: string | null;
-  slotConfigJson: string | null;
   termsOfServiceUrl: string | null;
   privacyPolicyUrl: string | null;
   settingsVersion: number;
@@ -153,7 +152,6 @@ export interface UpdateTenantSettingsRequest {
   allowedAdminSettingsJson?: string | null;
   draftBrandingJson?: string | null;
   loginTextOverridesJson?: string | null;
-  slotConfigJson?: string | null;
   termsOfServiceUrl?: string | null;
   privacyPolicyUrl?: string | null;
   rowVersion?: string | null;

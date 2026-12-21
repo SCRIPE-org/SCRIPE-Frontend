@@ -42,8 +42,6 @@ export interface AuditLogPagedResultJson {
 export interface SystemSettingsJson {
   /** Active branding configuration */
   loginBrandingJson: string | null;
-  /** Custom form field structure configurations */
-  slotConfigJson: string | null;
   /** Active draft configurations pending publish */
   draftBrandingJson: string | null;
   /** Standard company visual fallback title */
@@ -76,7 +74,6 @@ export interface SystemSettingsJson {
  */
 export interface UpdateSystemSettingsJson {
   loginBrandingJson?: string | null;
-  slotConfigJson?: string | null;
   draftBrandingJson?: string | null;
   defaultCompanyName?: string | null;
   defaultLogoUrl?: string | null;
@@ -104,7 +101,6 @@ export interface BrandingResponseJson {
   secondaryColor: string | null;
   loginBrandingJson: string | null;
   draftBrandingJson: string | null;
-  slotConfigJson: string | null;
   dashboardThemeJson: string | null;
   allowAdminThemeOverride: boolean;
   allowedAdminSettingsJson: string | null;

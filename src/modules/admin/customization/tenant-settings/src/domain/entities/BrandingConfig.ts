@@ -21,7 +21,6 @@ export interface BrandingConfigProps {
   // Customization JSON blobs
   loginBrandingJson: string | null;
   draftBrandingJson: string | null;
-  slotConfigJson: string | null;
   dashboardThemeJson: string | null;
 
   // Feature flags
@@ -77,9 +76,6 @@ export class BrandingConfig {
   }
   get draftBrandingJson(): string | null {
     return this.props.draftBrandingJson;
-  }
-  get slotConfigJson(): string | null {
-    return this.props.slotConfigJson;
   }
   get dashboardThemeJson(): string | null {
     return this.props.dashboardThemeJson;

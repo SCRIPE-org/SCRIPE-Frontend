@@ -20,7 +20,6 @@ export interface BrandingResponseJson {
   secondaryColor: string | null;
   loginBrandingJson: string | null;
   draftBrandingJson: string | null;
-  slotConfigJson: string | null;
   dashboardThemeJson: string | null;
   allowAdminThemeOverride: boolean;
   allowedAdminSettingsJson: string | null;
@@ -68,7 +67,6 @@ export class BrandingModel {
     public readonly secondaryColor: string | null,
     public readonly loginBrandingJson: string | null,
     public readonly draftBrandingJson: string | null,
-    public readonly slotConfigJson: string | null,
     public readonly dashboardThemeJson: string | null,
     public readonly allowAdminThemeOverride: boolean,
     public readonly allowedAdminSettingsJson: string | null,
@@ -90,7 +88,6 @@ export class BrandingModel {
       json.secondaryColor,
       json.loginBrandingJson,
       json.draftBrandingJson,
-      json.slotConfigJson,
       json.dashboardThemeJson,
       json.allowAdminThemeOverride ?? false,
       json.allowedAdminSettingsJson,
@@ -113,7 +110,6 @@ export class BrandingModel {
       secondaryColor: this.secondaryColor,
       loginBrandingJson: this.loginBrandingJson,
       draftBrandingJson: this.draftBrandingJson,
-      slotConfigJson: this.slotConfigJson,
       dashboardThemeJson: this.dashboardThemeJson,
       allowAdminThemeOverride: this.allowAdminThemeOverride,
       allowedAdminSettingsJson: this.allowedAdminSettingsJson,

@@ -12,7 +12,6 @@
 /** Raw JSON from GET /tenants/system/settings */
 export interface SystemSettingsJson {
   loginBrandingJson: string | null;
-  slotConfigJson: string | null;
   draftBrandingJson: string | null;
   defaultCompanyName: string | null;
   defaultLogoUrl: string | null;
@@ -30,7 +29,6 @@ export interface SystemSettingsJson {
 /** Request body for PUT /tenants/system/settings */
 export interface UpdateSystemSettingsJson {
   loginBrandingJson?: string | null;
-  slotConfigJson?: string | null;
   draftBrandingJson?: string | null;
   defaultCompanyName?: string | null;
   defaultLogoUrl?: string | null;
@@ -52,7 +50,6 @@ export interface UpdateSystemSettingsJson {
 export class SystemSettingsModel {
   constructor(
     public readonly loginBrandingJson: string | null,
-    public readonly slotConfigJson: string | null,
     public readonly draftBrandingJson: string | null,
     public readonly defaultCompanyName: string | null,
     public readonly defaultLogoUrl: string | null,
@@ -70,7 +67,6 @@ export class SystemSettingsModel {
   static fromJson(json: SystemSettingsJson): SystemSettingsModel {
     return new SystemSettingsModel(
       json.loginBrandingJson,
-      json.slotConfigJson,
       json.draftBrandingJson,
       json.defaultCompanyName,
       json.defaultLogoUrl,
@@ -89,7 +85,6 @@ export class SystemSettingsModel {
   toJson(): SystemSettingsJson {
     return {
       loginBrandingJson: this.loginBrandingJson,
-      slotConfigJson: this.slotConfigJson,
       draftBrandingJson: this.draftBrandingJson,
       defaultCompanyName: this.defaultCompanyName,
       defaultLogoUrl: this.defaultLogoUrl,

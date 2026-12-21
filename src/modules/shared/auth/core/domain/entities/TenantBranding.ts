@@ -23,7 +23,6 @@ export interface TenantBrandingData {
   statusReason: string | null;
   loginBrandingJson: string | null;
   loginTextOverridesJson?: string | null;
-  slotConfigJson: string | null;
   dashboardThemeJson: string | null;
   termsOfServiceUrl?: string | null;
   privacyPolicyUrl?: string | null;
@@ -92,9 +91,6 @@ export class TenantBranding {
   }
   get loginTextOverridesJson(): string | null {
     return this.data.loginTextOverridesJson ?? null;
-  }
-  get slotConfigJson() {
-    return this.data.slotConfigJson;
   }
   get dashboardThemeJson() {
     return this.data.dashboardThemeJson;

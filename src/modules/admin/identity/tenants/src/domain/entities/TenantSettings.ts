@@ -113,8 +113,6 @@ export interface TenantCustomizationSettings {
   draftBrandingJson?: string;
   /** Login text overrides JSON */
   loginTextOverridesJson?: string;
-  /** Slot configuration JSON (block/widget assignments) */
-  slotConfigJson?: string;
   /** Terms of Service URL */
   termsOfServiceUrl?: string;
   /** Privacy Policy URL */
@@ -181,7 +179,6 @@ export const DEFAULT_TENANT_SETTINGS: TenantSettings = {
     allowedAdminSettingsJson: undefined,
     draftBrandingJson: undefined,
     loginTextOverridesJson: undefined,
-    slotConfigJson: undefined,
     termsOfServiceUrl: undefined,
     privacyPolicyUrl: undefined,
     settingsVersion: 0,
