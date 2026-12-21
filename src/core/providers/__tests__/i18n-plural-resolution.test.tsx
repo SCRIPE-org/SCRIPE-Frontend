@@ -3,6 +3,8 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { I18nProvider, useI18n } from "../i18n-provider";
 import { resolveI18nEntry } from "../utils/i18n-plural";
+import { en } from "@core/locales/en";
+import { ar } from "@core/locales/ar";
 
 const PLURAL_LOCALES = [
   {
@@ -113,5 +115,26 @@ describe("I18nProvider — Arabic & English CLDR plural resolution", () => {
       resolveI18nEntry({ counters: {} }, "counters.constructor", "en", { count: 0 }),
     ).toBeNull();
     expect(warnSpy).not.toHaveBeenCalled();
+  });
+
+  it("resolves live crud.kanban CLDR plural forms in Arabic and English with base fallback keys present", () => {
+    expect(resolveI18nEntry(ar, "crud.kanban.stageCount", "ar", { count: 0 })).toBe("لا مراحل");
+    expect(resolveI18nEntry(ar, "crud.kanban.stageCount", "ar", { count: 1 })).toBe("مرحلة واحدة");
+    expect(resolveI18nEntry(ar, "crud.kanban.stageCount", "ar", { count: 2 })).toBe("مرحلتان");
+    expect(resolveI18nEntry(ar, "crud.kanban.stageCount", "ar", { count: 3 })).toBe(
+      "{count} مراحل",
+    );
+    expect(resolveI18nEntry(ar, "crud.kanban.stageCount", "ar", { count: 11 })).toBe(
+      "{count} مرحلة",
+    );
+    expect(resolveI18nEntry(ar, "crud.kanban.cardCount", "ar", { count: 2 })).toBe("بطاقتان");
+    expect(resolveI18nEntry(ar, "crud.kanban.stageUnit", "ar", { count: 2 })).toBe("مرحلتين");
+    expect(resolveI18nEntry(en, "crud.kanban.stageCount", "en", { count: 1 })).toBe(
+      "{count} Stage",
+    );
+    expect(resolveI18nEntry(en, "crud.kanban.stageCount", "en", { count: 4 })).toBe(
+      "{count} Stages",
+    );
+    expect(resolveI18nEntry(en, "crud.kanban.cardCount", "en", { count: 3 })).toBe("{count} Cards");
   });
 });
