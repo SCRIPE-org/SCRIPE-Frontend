@@ -856,7 +856,7 @@ html[data-reduced-motion="true"] .scripe-fade-in {
   --sidebar-border: 103 8% 82%;
   --sidebar-ring: 74 100% 19%;
 
-  /* Chart colors (used by Recharts via shadcn ChartContainer).
+  /* Chart colors (used by Apache ECharts via @core/ui/chart).
      Categorical, FIXED slot order — colour follows the entity, never its
      rank, so a filtered-down series keeps its slot. The order is the
      CVD-safety mechanism: candidate orderings were run through the dataviz
@@ -870,7 +870,7 @@ html[data-reduced-motion="true"] .scripe-fade-in {
   --chart-1: 213 68% 50%; /* blue    #2a78d6 */
   --chart-2: 159 75% 28%; /* green   #127d57 (5.13:1 on #fff) */
   --chart-3: 17 82% 56%; /* orange  #eb6834 */
-  --chart-4: 249 48% 44%; /* violet  #4a3aa7 */
+  --chart-4: 193 82% 31%; /* cyan/teal #0e7490 (5.36:1 on #fff) */
   --chart-5: 0 73% 59%; /* red     #e34948 */
   --chart-6: 120 100% 26%; /* deep green #008300 */
   --chart-7: 336 49% 49%; /* magenta #ba4070 (5.18:1 on #fff) */
@@ -1474,14 +1474,14 @@ html {
 
   /* Chart colors (dark — the SAME eight hues re-stepped for the dark
      surface, not an automatic flip; slot order matches the light block).
-     Validated (dataviz six-checks) against the dark nx surface #15131D:
+     Validated (dataviz six-checks) against the dark nx surface #15181C:
      all 8 clear 3:1, adjacent-pair CVD ΔE >= 8.6, normal-vision >= 19.3. */
   --chart-1: 213 77% 56%; /* blue    #3987e5 */
   --chart-2: 159 73% 36%; /* green   #199e70 */
   --chart-3: 17 70% 50%; /* orange  #d95926 */
-  --chart-4: 247 69% 72%; /* violet  #9085e9 */
+  --chart-4: 198 93% 60%; /* sky/cyan #38bdf8 (8.31:1 on #15181C) */
   --chart-5: 0 72% 65%; /* red     #e66767 */
-  --chart-6: 120 100% 26%; /* deep green #008300 */
+  --chart-6: 142 69% 58%; /* emerald #4ade80 (10.22:1 on #15181C) */
   --chart-7: 338 61% 58%; /* magenta #d55181 */
   --chart-8: 40 100% 39%; /* yellow  #c98500 */
 }
@@ -2256,11 +2256,10 @@ html {
 
 /* ========================================
    FLOATING WRAPPERS — Instant Positioning Lock
-   Radix Popper & Recharts position floating containers via inline transform/coords;
+   Radix Popper positions floating containers via inline transform/coords;
    never animate or transition wrapper coordinates across the viewport.
    ======================================== */
-[data-radix-popper-content-wrapper],
-.recharts-tooltip-wrapper {
+[data-radix-popper-content-wrapper] {
   transition: none !important;
   animation: none !important;
 }

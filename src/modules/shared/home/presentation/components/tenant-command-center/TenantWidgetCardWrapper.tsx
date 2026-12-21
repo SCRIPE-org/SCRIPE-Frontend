@@ -180,7 +180,7 @@ export function TenantWidgetCardWrapper({
                     title={widthAria}
                     aria-label={widthAria}
                   >
-                    {displayLabel}
+                    {labelKey ? displayLabel : <bdi dir="ltr">{displayLabel}</bdi>}
                   </Button>
                 );
               })}

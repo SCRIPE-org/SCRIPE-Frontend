@@ -245,6 +245,7 @@ export function TenantWidgetLibraryDialog({
             <Button
               type="button"
               variant="ghost"
+              aria-pressed={statusFilter === "all"}
               onClick={() => setStatusFilter("all")}
               className={`h-auto flex-1 cursor-pointer gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                 statusFilter === "all"
@@ -261,6 +262,7 @@ export function TenantWidgetLibraryDialog({
             <Button
               type="button"
               variant="ghost"
+              aria-pressed={statusFilter === "available"}
               onClick={() => setStatusFilter("available")}
               className={`h-auto flex-1 cursor-pointer gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                 statusFilter === "available"
@@ -284,6 +286,7 @@ export function TenantWidgetLibraryDialog({
             <Button
               type="button"
               variant="ghost"
+              aria-pressed={statusFilter === "added"}
               onClick={() => setStatusFilter("added")}
               className={`h-auto flex-1 cursor-pointer gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                 statusFilter === "added"

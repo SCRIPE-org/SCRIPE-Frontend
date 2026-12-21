@@ -83,6 +83,9 @@ export default defineConfig(({ mode, command, isPreview }) => {
       ],
     },
     build: {
+      // Single indivisible lazy `charts` chunk (`echarts/core` + `zrender`, ~549 kB raw / ~184 kB gzip)
+      // avoids Rolldown circular ESM splitting; keep warning threshold just above it for `--strict`.
+      chunkSizeWarningLimit: 600,
       rolldownOptions: {
         output: {
           codeSplitting: {
@@ -137,6 +140,17 @@ export default defineConfig(({ mode, command, isPreview }) => {
                 test: /\/node_modules\/(?:@tiptap\/|prosemirror-|rope-sequence\/|orderedmap\/)/,
               },
               { ...split, name: "flow", test: /\/node_modules\/@xyflow\// },
+              // Keep ECharts, ZRender, and their recursive dep (`tslib`) indivisible in
+              // one lazy chunk. Splitting across maxSize/entriesAware creates circular ESM
+              // bindings (`TypeError: L is not a constructor` in zrender/lib/tool/color.js),
+              // and `includeDependenciesRecursively: false` hoists `tslib.__extends` into
+              // `chart-*.js` creating a 2-chunk cycle (`charts-*.js <-> chart-*.js`).
+              {
+                name: "charts",
+                priority: 20,
+                includeDependenciesRecursively: true,
+                test: /\/node_modules\/(?:echarts|zrender)\//,
+              },
             ],
           },
         },

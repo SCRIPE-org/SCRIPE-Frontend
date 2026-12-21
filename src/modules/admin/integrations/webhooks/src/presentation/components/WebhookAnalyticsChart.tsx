@@ -3,7 +3,7 @@
  *
  * Daily delivery stats chart with area/bar visualization.
  * Shows delivered vs failed deliveries and average latency over time.
- * Uses the shadcn ChartContainer pattern.
+ * Uses the governed Apache ECharts Canvas chart primitive.
  */
 "use client";
 
@@ -11,13 +11,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
 import { Skeleton } from "@core/ui/skeleton";
 import { EmptyState } from "@core/ui/empty-state";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "@core/ui/chart";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid } from "recharts";
+import { ScripeAreaChart } from "@core/ui/chart";
 import type { WebhookAnalytics } from "../../domain/entities/Webhook";
 import { BarChart3, TrendingUp, Clock, Skull, RefreshCw } from "lucide-react";
 import { formatUtc } from "@core/common/utils";
@@ -37,16 +31,26 @@ export function WebhookAnalyticsChart({ analytics, isLoading }: WebhookAnalytics
   // Colour follows what the series actually represents: delivered is the
   // measured success token, failed is the measured destructive token — not a
   // categorical chart-N slot, since these two series ARE a status pair.
-  const chartConfig: ChartConfig = {
-    delivered: {
+  const series = [
+    {
+      key: "delivered",
       label: t("webhooks.analytics.successfulDeliveries"),
       color: "hsl(var(--success))",
+      stack: "1",
+      areaOpacity: 0.3,
+      areaEndOpacity: 0.02,
+      lineWidth: 2,
     },
-    failed: {
+    {
+      key: "failed",
       label: t("webhooks.analytics.failedDeliveries"),
       color: "hsl(var(--destructive))",
+      stack: "1",
+      areaOpacity: 0.3,
+      areaEndOpacity: 0.02,
+      lineWidth: 2,
     },
-  };
+  ];
 
   if (isLoading) {
     return (
@@ -154,64 +158,27 @@ export function WebhookAnalyticsChart({ analytics, isLoading }: WebhookAnalytics
               />
             </div>
           ) : (
-            <ChartContainer config={chartConfig} className="h-[250px] w-full">
-              <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="fillDelivered" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--color-delivered)" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="var(--color-delivered)" stopOpacity={0.02} />
-                  </linearGradient>
-                  <linearGradient id="fillFailed" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--color-failed)" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="var(--color-failed)" stopOpacity={0.02} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                <XAxis
-                  dataKey="date"
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={8}
-                  tickFormatter={(value) => {
-                    try {
-                      return formatUtc(value, "MMM d");
-                    } catch {
-                      return value;
-                    }
-                  }}
-                />
-                <YAxis tickLine={false} axisLine={false} tickMargin={4} width={40} />
-                <ChartTooltip
-                  content={
-                    <ChartTooltipContent
-                      labelFormatter={(value: string | number) => {
-                        try {
-                          return formatUtc(value as string, "MMM d, yyyy");
-                        } catch {
-                          return value as string;
-                        }
-                      }}
-                    />
-                  }
-                />
-                <Area
-                  dataKey="delivered"
-                  type="monotone"
-                  fill="url(#fillDelivered)"
-                  stroke="var(--color-delivered)"
-                  strokeWidth={2}
-                  stackId="1"
-                />
-                <Area
-                  dataKey="failed"
-                  type="monotone"
-                  fill="url(#fillFailed)"
-                  stroke="var(--color-failed)"
-                  strokeWidth={2}
-                  stackId="1"
-                />
-              </AreaChart>
-            </ChartContainer>
+            <ScripeAreaChart
+              ariaLabel={t("webhooks.analytics.deliveryTrend")}
+              data={chartData}
+              xKey="date"
+              height={250}
+              xTickFormatter={(value) => {
+                try {
+                  return formatUtc(value, "MMM d");
+                } catch {
+                  return value;
+                }
+              }}
+              tooltipLabelFormatter={(value) => {
+                try {
+                  return formatUtc(value, "MMM d, yyyy");
+                } catch {
+                  return value;
+                }
+              }}
+              series={series}
+            />
           )}
         </CardContent>
       </Card>

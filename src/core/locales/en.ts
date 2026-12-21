@@ -677,6 +677,7 @@ export const en = {
     welcomeMessage: "Welcome Message",
     clearSelection: "Clear Selection",
     reset: "Reset",
+    stale: "Stale data",
     stop: "Stop",
     clearAll: "Clear All",
     errorLoading: "Error Loading",
@@ -3032,6 +3033,8 @@ export const en = {
       spanTwoThirds: "2/3 Width",
       spanFull: "Full Width",
       colsCount: "{count} cols",
+      colsCount_few: "{count} cols",
+      colsCount_many: "{count} cols",
       chartType: "Chart Visualization",
       chartTypeHelp: "Choose how login activity series are displayed inside this widget.",
       chartTypeArea: "Area",
@@ -3042,6 +3045,25 @@ export const en = {
       emptyTitle: "Your overview layout is empty",
       emptySubtitle:
         "Add widgets from the widget library to customize your organization control center.",
+    },
+    charts: {
+      growthTitle: "Organization Growth",
+      growthSubtitle: "Members, bookings and active staff over the last 30 days.",
+      members: "Members",
+      bookings: "Bookings",
+      staff: "Staff",
+      growthUnavailableTitle: "Growth series unavailable",
+      growthUnavailableDesc:
+        "Connect live organization growth telemetry to display 30-day trends here.",
+      loginTitle: "Login Activity",
+      loginSubtitle: "Admin sign-ins over the last 14 days.",
+      loginsSeries: "Logins",
+      dateLabel: "Date",
+      loginEmptyTitle: "No login activity recorded",
+      loginEmptyDesc: "Sign-in events will appear here once recorded.",
+      loginUnavailablePresentation:
+        "Live login activity is hidden in presentation mode until a verified series is available.",
+      viewAll: "View all",
     },
     widgets: {
       heroBannerTitle: "Organization Readiness",

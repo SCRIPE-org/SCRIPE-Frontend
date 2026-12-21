@@ -106,7 +106,9 @@ describe("TenantWidgetRenderer QueryUiStateFrame integration", () => {
       />,
     );
     expect(screen.getByTestId("background-refresh-hairline")).toBeInTheDocument();
-    expect(screen.getByText("tenantCommandCenter.charts.loginTitle")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "tenantCommandCenter.charts.loginTitle" }),
+    ).toBeInTheDocument();
   });
 
   it("renders confirmed-empty, denied, and retryable error states without fake zeros", () => {
@@ -165,7 +167,7 @@ describe("TenantWidgetRenderer QueryUiStateFrame integration", () => {
     expect(screen.getByTestId("chart-card-skeleton")).toBeInTheDocument();
   });
 
-  it("plots zero-count login points directly on the y=160 baseline in line/area modes while keeping min visible height in bar mode", () => {
+  it("plots zero-count login points honestly across line, area, and bar Canvas chart modes", () => {
     const zeroPoint = [{ date: "2026-12-01", successCount: 0, failedCount: 0 }];
     const { container, rerender } = render(
       <TenantWidgetRenderer
@@ -175,7 +177,9 @@ describe("TenantWidgetRenderer QueryUiStateFrame integration", () => {
         uiState={{ state: "ready", error: null }}
       />,
     );
-    expect(container.querySelector("circle")?.getAttribute("cy")).toBe("160");
+    expect(container.querySelector('[data-chart-type="line"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-chart-renderer="canvas"]')).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "0" })).toBeInTheDocument();
 
     rerender(
       <TenantWidgetRenderer
@@ -185,7 +189,9 @@ describe("TenantWidgetRenderer QueryUiStateFrame integration", () => {
         uiState={{ state: "ready", error: null }}
       />,
     );
-    expect(container.querySelector("circle")?.getAttribute("cy")).toBe("160");
+    expect(container.querySelector('[data-chart-type="area"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-chart-renderer="canvas"]')).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "0" })).toBeInTheDocument();
 
     rerender(
       <TenantWidgetRenderer
@@ -195,6 +201,8 @@ describe("TenantWidgetRenderer QueryUiStateFrame integration", () => {
         uiState={{ state: "ready", error: null }}
       />,
     );
-    expect(container.querySelector("rect")?.getAttribute("height")).toBe("6");
+    expect(container.querySelector('[data-chart-type="bar"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-chart-renderer="canvas"]')).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "0" })).toBeInTheDocument();
   });
 });

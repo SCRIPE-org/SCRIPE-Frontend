@@ -4,15 +4,7 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { ToggleGroup, ToggleGroupItem } from "@core/ui/toggle-group";
 import { SectionState } from "@core/ui/section-state";
-import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend } from "recharts";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  ChartLegendContent,
-  chartColor,
-  type ChartConfig,
-} from "@core/ui/chart";
+import { ScripeAreaChart, ScripeBarChart, chartColor } from "@core/ui/chart";
 import type { ApiKeyChartDataPoint } from "../../domain/entities/ApiKeyChartData";
 import { useI18n } from "@core/providers/i18n-provider";
 import { formatTimeUtc, formatDateUtc } from "@core/common/utils";
@@ -54,19 +46,42 @@ export function ApiKeyChartSection({ data, isLoading, onRangeChange }: ApiKeyCha
   // Colour follows the ENTITY, never the view — success/failure keep the same
   // slots every time this app pairs them (LoginActivityChart uses the same
   // chart-2/chart-5 pairing for the same reason).
-  const volumeConfig: ChartConfig = {
-    successHits: { label: t("apikeys.chart.series.success"), color: chartColor(2) },
-    failureHits: { label: t("apikeys.chart.series.failures"), color: chartColor(5) },
-  };
-  const errorsConfig: ChartConfig = {
-    errorRate: { label: t("apikeys.chart.series.errorRate"), color: chartColor(3) },
-  };
-  const responseConfig: ChartConfig = {
-    avgResponseTimeMs: { label: t("apikeys.chart.series.avgResponse"), color: chartColor(1) },
-  };
-
-  const activeConfig =
-    view === "volume" ? volumeConfig : view === "errors" ? errorsConfig : responseConfig;
+  const volumeSeries = [
+    {
+      key: "successHits",
+      label: t("apikeys.chart.series.success"),
+      color: chartColor(2),
+      areaOpacity: 0.2,
+      areaEndOpacity: 0,
+      lineWidth: 2,
+    },
+    {
+      key: "failureHits",
+      label: t("apikeys.chart.series.failures"),
+      color: chartColor(5),
+      areaOpacity: 0.2,
+      areaEndOpacity: 0,
+      lineWidth: 2,
+    },
+  ];
+  const errorsSeries = [
+    {
+      key: "errorRate",
+      label: t("apikeys.chart.series.errorRate"),
+      color: chartColor(3),
+      barRadius: [3, 3, 0, 0] as [number, number, number, number],
+    },
+  ];
+  const responseSeries = [
+    {
+      key: "avgResponseTimeMs",
+      label: t("apikeys.chart.series.avgResponse"),
+      color: chartColor(1),
+      areaOpacity: 0.2,
+      areaEndOpacity: 0,
+      lineWidth: 2,
+    },
+  ];
 
   return (
     <Card>
@@ -113,73 +128,38 @@ export function ApiKeyChartSection({ data, isLoading, onRangeChange }: ApiKeyCha
           height={CHART_HEIGHT}
           skeletonType="chart"
         >
-          <ChartContainer config={activeConfig} className="h-[200px] w-full">
-            {view === "volume" ? (
-              <AreaChart data={formatted} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="apikeys-volume-success" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--color-successHits)" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="var(--color-successHits)" stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="apikeys-volume-failure" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--color-failureHits)" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="var(--color-failureHits)" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid vertical={false} />
-                <XAxis dataKey="label" tickLine={false} axisLine={false} />
-                <YAxis tickLine={false} axisLine={false} width={32} allowDecimals={false} />
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Legend content={<ChartLegendContent />} />
-                <Area
-                  type="monotone"
-                  dataKey="successHits"
-                  stroke="var(--color-successHits)"
-                  fill="url(#apikeys-volume-success)"
-                  strokeWidth={2}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="failureHits"
-                  stroke="var(--color-failureHits)"
-                  fill="url(#apikeys-volume-failure)"
-                  strokeWidth={2}
-                />
-              </AreaChart>
-            ) : view === "errors" ? (
-              <BarChart data={formatted} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                <CartesianGrid vertical={false} />
-                <XAxis dataKey="label" tickLine={false} axisLine={false} />
-                <YAxis tickLine={false} axisLine={false} width={32} allowDecimals={false} />
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Bar dataKey="errorRate" fill="var(--color-errorRate)" radius={[3, 3, 0, 0]} />
-              </BarChart>
-            ) : (
-              <AreaChart data={formatted} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="apikeys-response" x1="0" y1="0" x2="0" y2="1">
-                    <stop
-                      offset="5%"
-                      stopColor="var(--color-avgResponseTimeMs)"
-                      stopOpacity={0.2}
-                    />
-                    <stop offset="95%" stopColor="var(--color-avgResponseTimeMs)" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid vertical={false} />
-                <XAxis dataKey="label" tickLine={false} axisLine={false} />
-                <YAxis tickLine={false} axisLine={false} width={32} />
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Area
-                  type="monotone"
-                  dataKey="avgResponseTimeMs"
-                  stroke="var(--color-avgResponseTimeMs)"
-                  fill="url(#apikeys-response)"
-                  strokeWidth={2}
-                />
-              </AreaChart>
-            )}
-          </ChartContainer>
+          {view === "volume" ? (
+            <ScripeAreaChart
+              ariaLabel={t("apikeys.chart.title")}
+              data={formatted}
+              xKey="label"
+              height={CHART_HEIGHT}
+              allowDecimals={false}
+              showLegend
+              series={volumeSeries}
+            />
+          ) : view === "errors" ? (
+            <ScripeBarChart
+              ariaLabel={t("apikeys.chart.title")}
+              data={formatted}
+              xKey="label"
+              height={CHART_HEIGHT}
+              allowDecimals={false}
+              valueFormatter={(v) => `${v}%`}
+              yTickFormatter={(v) => `${v}%`}
+              series={errorsSeries}
+            />
+          ) : (
+            <ScripeAreaChart
+              ariaLabel={t("apikeys.chart.title")}
+              data={formatted}
+              xKey="label"
+              height={CHART_HEIGHT}
+              valueFormatter={(v) => `${v}ms`}
+              yTickFormatter={(v) => `${v}ms`}
+              series={responseSeries}
+            />
+          )}
         </SectionState>
       </CardContent>
     </Card>

@@ -2,14 +2,7 @@
 
 import type { Language } from "@core/providers/i18n-provider";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  chartColor,
-  type ChartConfig,
-} from "@core/ui/chart";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { ScripeAreaChart, ScripeBarChart, chartColor } from "@core/ui/chart";
 import {
   DASHBOARD_KPI_FIXTURES,
   REVENUE_CHART_DATA,
@@ -19,7 +12,7 @@ import {
 import { BakeoffSkeleton, BakeoffStateFrame, LoadingRegion } from "./BakeoffSkeletonAdapters";
 import type { BakeoffContenderId, BakeoffLifecycleState } from "../types/bakeoff-types";
 
-/** Props for Surface 4 (Dashboard KPIs & Recharts). */
+/** Props for Surface 4 (Dashboard KPIs & Charts). */
 export interface SurfaceDashboardChartsProps {
   contender: BakeoffContenderId;
   state: BakeoffLifecycleState;
@@ -32,18 +25,28 @@ export interface SurfaceDashboardChartsProps {
 
 const CHART_BAR_HEIGHTS = ["42%", "64%", "54%", "78%", "86%", "94%"] as const;
 
-const REVENUE_CONFIG: ChartConfig = {
-  revenue: { label: "Revenue", color: chartColor(1) },
-};
+const REVENUE_SERIES = [{ key: "revenue", label: "Revenue", color: chartColor(1), barRadius: 4 }];
 
-const UTIL_CONFIG: ChartConfig = {
-  padel: { label: "Padel", color: chartColor(2) },
-  turf: { label: "Turf", color: chartColor(3) },
-};
+const UTIL_SERIES = [
+  {
+    key: "padel",
+    label: "Padel",
+    color: chartColor(2),
+    areaOpacity: 0.2,
+    areaEndOpacity: 0.04,
+  },
+  {
+    key: "turf",
+    label: "Turf",
+    color: chartColor(3),
+    areaOpacity: 0.15,
+    areaEndOpacity: 0.04,
+  },
+];
 
 /**
- * Surface 4: 4 KPI cards (zero fabricated `0` values) + 2 fixed-height Recharts panels
- * swapping `<ChartContainer>` for a sibling skeleton box to guarantee 0 `width(-1)` warnings.
+ * Surface 4: 4 KPI cards (zero fabricated `0` values) + 2 fixed-height ECharts Canvas panels
+ * swapping `<ScripeBarChart>`/`<ScripeAreaChart>` for a sibling skeleton box to guarantee 0 zero-size warnings.
  */
 export function SurfaceDashboardCharts({
   contender,
@@ -139,18 +142,15 @@ export function SurfaceDashboardCharts({
                       ))}
                     </div>
                   ) : (
-                    <ChartContainer
-                      config={REVENUE_CONFIG}
-                      className="h-[220px] w-full aspect-auto"
-                    >
-                      <BarChart data={localizedRevenueData}>
-                        <CartesianGrid vertical={false} />
-                        <XAxis dataKey="month" tickLine={false} axisLine={false} />
-                        <YAxis width={36} tickLine={false} axisLine={false} />
-                        <ChartTooltip content={<ChartTooltipContent />} />
-                        <Bar dataKey="revenue" fill="var(--color-revenue)" radius={4} />
-                      </BarChart>
-                    </ChartContainer>
+                    <ScripeBarChart
+                      ariaLabel={tb("skeletonBakeoff.surfaces.dashboardCharts.chartRevenueTitle")}
+                      data={localizedRevenueData}
+                      xKey="month"
+                      direction={direction}
+                      reducedMotion={reducedMotion}
+                      height={220}
+                      series={REVENUE_SERIES}
+                    />
                   )}
                 </div>
               </div>
@@ -185,28 +185,17 @@ export function SurfaceDashboardCharts({
                       />
                     </div>
                   ) : (
-                    <ChartContainer config={UTIL_CONFIG} className="h-[220px] w-full aspect-auto">
-                      <AreaChart data={[...UTILIZATION_CHART_DATA]}>
-                        <CartesianGrid vertical={false} />
-                        <XAxis dataKey="slot" tickLine={false} axisLine={false} />
-                        <YAxis width={32} tickLine={false} axisLine={false} />
-                        <ChartTooltip content={<ChartTooltipContent />} />
-                        <Area
-                          type="monotone"
-                          dataKey="padel"
-                          stroke="var(--color-padel)"
-                          fill="var(--color-padel)"
-                          fillOpacity={0.2}
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey="turf"
-                          stroke="var(--color-turf)"
-                          fill="var(--color-turf)"
-                          fillOpacity={0.15}
-                        />
-                      </AreaChart>
-                    </ChartContainer>
+                    <ScripeAreaChart
+                      ariaLabel={tb(
+                        "skeletonBakeoff.surfaces.dashboardCharts.chartUtilizationTitle",
+                      )}
+                      data={[...UTILIZATION_CHART_DATA]}
+                      xKey="slot"
+                      direction={direction}
+                      reducedMotion={reducedMotion}
+                      height={220}
+                      series={UTIL_SERIES}
+                    />
                   )}
                 </div>
               </div>

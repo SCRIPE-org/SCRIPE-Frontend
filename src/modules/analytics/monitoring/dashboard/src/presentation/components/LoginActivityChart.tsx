@@ -4,21 +4,14 @@
  * Login Activity Chart
  *
  * Area chart showing successful vs failed logins over time.
- * Uses Recharts via core chart wrapper.
+ * Uses the governed Apache ECharts Canvas chart primitive.
  */
 import { useMemo, memo } from "react";
 import type { LoginActivityPoint } from "../../domain/entities/DashboardEntities";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
 import { SectionState } from "@core/ui/section-state";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  chartColor,
-  type ChartConfig,
-} from "@core/ui/chart";
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { ScripeAreaChart, chartColor } from "@core/ui/chart";
 import { TrendingUp } from "lucide-react";
 import { formatDateUtc } from "@core/common/utils";
 
@@ -46,17 +39,25 @@ export const LoginActivityChart = memo(function LoginActivityChart({
   const successColor = chartPalette?.[0] || chartColor(2);
   const failedColor = chartPalette?.[4] || chartColor(5);
 
-  const chartConfig = useMemo<ChartConfig>(
-    () => ({
-      successCount: {
+  const series = useMemo(
+    () => [
+      {
+        key: "successCount",
         label: t("dashboard.loginActivity.successful"),
         color: successColor,
+        areaOpacity: 0.8,
+        areaEndOpacity: 0.1,
+        lineWidth: 2,
       },
-      failedCount: {
+      {
+        key: "failedCount",
         label: t("dashboard.loginActivity.failed"),
         color: failedColor,
+        areaOpacity: 0.8,
+        areaEndOpacity: 0.1,
+        lineWidth: 2,
       },
-    }),
+    ],
     [t, successColor, failedColor],
   );
 
@@ -89,38 +90,14 @@ export const LoginActivityChart = memo(function LoginActivityChart({
           isEmpty={data.length === 0}
           height={300}
         >
-          <ChartContainer config={chartConfig} className="h-[300px]">
-            <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-              <defs>
-                <linearGradient id="fillSuccess" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--color-successCount)" stopOpacity={0.8} />
-                  <stop offset="95%" stopColor="var(--color-successCount)" stopOpacity={0.1} />
-                </linearGradient>
-                <linearGradient id="fillFailed" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--color-failedCount)" stopOpacity={0.8} />
-                  <stop offset="95%" stopColor="var(--color-failedCount)" stopOpacity={0.1} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid vertical={false} strokeDasharray="3 3" />
-              <XAxis dataKey="date" tickLine={false} axisLine={false} className="text-xs" />
-              <YAxis tickLine={false} axisLine={false} className="text-xs" allowDecimals={false} />
-              <ChartTooltip content={<ChartTooltipContent />} />
-              <Area
-                type="monotone"
-                dataKey="successCount"
-                stroke="var(--color-successCount)"
-                fill="url(#fillSuccess)"
-                strokeWidth={2}
-              />
-              <Area
-                type="monotone"
-                dataKey="failedCount"
-                stroke="var(--color-failedCount)"
-                fill="url(#fillFailed)"
-                strokeWidth={2}
-              />
-            </AreaChart>
-          </ChartContainer>
+          <ScripeAreaChart
+            ariaLabel={t("dashboard.loginActivity.title")}
+            data={chartData}
+            xKey="date"
+            height={300}
+            allowDecimals={false}
+            series={series}
+          />
         </SectionState>
       </CardContent>
     </Card>

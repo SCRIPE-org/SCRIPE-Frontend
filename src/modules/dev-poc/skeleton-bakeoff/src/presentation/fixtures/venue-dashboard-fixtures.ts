@@ -98,7 +98,7 @@ export const VENUE_LANE_FIXTURES = [
   },
 ] as const;
 
-/** Deterministic dashboard KPI & Recharts data for Surface 4. */
+/** Deterministic dashboard KPI & chart data for Surface 4. */
 export const DASHBOARD_KPI_FIXTURES = [
   {
     id: "kpi-rev",
@@ -130,7 +130,7 @@ export const DASHBOARD_KPI_FIXTURES = [
   },
 ] as const;
 
-/** Monthly revenue series for Recharts BarChart. */
+/** Monthly revenue series for BarChart. */
 export const REVENUE_CHART_DATA = [
   { monthEn: "Jul", monthAr: "يوليو", revenue: 420 },
   { monthEn: "Aug", monthAr: "أغسطس", revenue: 485 },
@@ -140,7 +140,7 @@ export const REVENUE_CHART_DATA = [
   { monthEn: "Dec", monthAr: "ديسمبر", revenue: 758 },
 ] as const;
 
-/** Zone utilization series for Recharts AreaChart. */
+/** Zone utilization series for AreaChart. */
 export const UTILIZATION_CHART_DATA = [
   { slot: "08:00", padel: 62, turf: 54 },
   { slot: "10:00", padel: 78, turf: 68 },

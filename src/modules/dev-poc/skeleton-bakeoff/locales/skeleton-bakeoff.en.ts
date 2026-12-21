@@ -95,8 +95,8 @@ export const en = {
         retry: "Retry",
       },
       dashboardCharts: {
-        title: "4. Dashboard KPIs & Recharts",
-        subtitle: "Zero fake KPI zeros; sibling skeleton replaces ResponsiveContainer safely",
+        title: "4. Dashboard KPIs & Charts",
+        subtitle: "Zero fake KPI zeros; sibling skeleton replaces chart canvas safely",
         loadingLabel: "Loading dashboard KPIs and charts",
         emptyTitle: "No analytics recorded yet",
         errorTitle: "Analytics telemetry failed",

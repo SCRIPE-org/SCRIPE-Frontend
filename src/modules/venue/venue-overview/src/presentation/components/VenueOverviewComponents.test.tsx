@@ -210,8 +210,8 @@ describe("VenueOverview Metis-Inspired Components", () => {
 
     expect(screen.getByTestId("today-booking-status-card")).toBeInTheDocument();
     expect(screen.getAllByText("13")[0]).toBeInTheDocument(); // total 5+2+1+4+1 = 13
-    expect(screen.getByText("5")).toBeInTheDocument();
-    expect(screen.getByText("2")).toBeInTheDocument();
+    expect(screen.getAllByText("5").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("2").length).toBeGreaterThan(0);
   });
 
   it("VenueOverviewResourcePulse renders operational summary and never labels idle as Available", () => {

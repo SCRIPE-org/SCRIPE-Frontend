@@ -127,13 +127,15 @@ describe("VenueOverviewView", () => {
     expect(screen.getAllByText("2")[0]).toBeInTheDocument();
 
     expect(screen.getByText("venueOverview.kpis.checkedInNow")).toBeInTheDocument();
-    expect(screen.getAllByText("3")).toHaveLength(2); // KPI count + At A Glance count
+    expect(screen.getAllByText("3")).toHaveLength(3); // KPI count + At A Glance legend count + sr-only accessible chart table cell
 
     expect(screen.getByText("venueOverview.kpis.activeResources")).toBeInTheDocument();
     expect(screen.getByText("5")).toBeInTheDocument();
 
     // Main Operational Load Chart
-    expect(screen.getByText("venueOverview.operationalLoad.title")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "venueOverview.operationalLoad.title" }),
+    ).toBeInTheDocument();
 
     // Up Next List
     expect(screen.getByText("venueOverview.upNext.title")).toBeInTheDocument();
