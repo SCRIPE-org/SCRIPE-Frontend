@@ -184,7 +184,9 @@ export function useTenantOverviewViewModel() {
     (moduleKey: string): boolean => {
       const normalized = moduleKey.trim().toLowerCase();
       if (!normalized) return false;
-      return workspaceGroups.some((group) => group.key.trim().toLowerCase() === normalized);
+      return workspaceGroups.some(
+        (group) => !group.isLocked && group.workspaceKey.trim().toLowerCase() === normalized,
+      );
     },
     [workspaceGroups],
   );
@@ -688,8 +690,7 @@ export function useTenantOverviewViewModel() {
             : statsUiState
           : summaryUiState.state === "denied" && statsUiState.state === "denied"
             ? summaryUiState
-            : summaryUiState.state === "initial-loading" ||
-                statsUiState.state === "initial-loading"
+            : summaryUiState.state === "initial-loading" || statsUiState.state === "initial-loading"
               ? summaryUiState.state === "initial-loading"
                 ? summaryUiState
                 : statsUiState

@@ -89,7 +89,7 @@ function getWidgetSkeleton(widgetId: TenantOverviewWidgetItem["widgetId"]): Reac
     case "usageGrid":
       return <KpiRowSkeleton count={4} columns={4} />;
     case "heroBanner":
-      return <KpiRowSkeleton count={1} columns={1} compact />;
+      return <KpiRowSkeleton count={1} compact />;
     case "activityCharts":
       return <ChartCardSkeleton variant="area" height={176} showHeaderAction={false} />;
     case "needsAttention":

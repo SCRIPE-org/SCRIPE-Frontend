@@ -9,6 +9,7 @@ import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermission, usePermissions } from "@core/hooks/use-permission";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import {
   getTenantOverviewLayout,
   getTenantRepository,
@@ -974,5 +975,23 @@ describe("useTenantOverviewViewModel Customization", () => {
     expect(result.current.summaryUiState.state).toBe("error");
     expect(result.current.loginActivityUiState.state).toBe("confirmed-empty");
     expect(result.current.recentActivityUiState.state).toBe("initial-loading");
+  });
+
+  it("treats locked workspaceGroups as disabled and unlocked matching workspaceKey as enabled in widgetAccess.isModuleEnabled", () => {
+    const previousGroups = useNavigationStore.getState().workspaceGroups;
+    useNavigationStore.setState({
+      workspaceGroups: [
+        { workspaceKey: "venue", isLocked: false },
+        { workspaceKey: "academy", isLocked: true },
+      ] as any,
+    });
+    try {
+      const { result } = renderHook(() => useTenantOverviewViewModel());
+      expect(result.current.widgetAccess.isModuleEnabled?.("venue")).toBe(true);
+      expect(result.current.widgetAccess.isModuleEnabled?.("academy")).toBe(false);
+      expect(result.current.widgetAccess.isModuleEnabled?.("crm")).toBe(false);
+    } finally {
+      useNavigationStore.setState({ workspaceGroups: previousGroups });
+    }
   });
 });
