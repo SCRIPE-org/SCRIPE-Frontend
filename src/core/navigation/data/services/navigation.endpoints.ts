@@ -27,16 +27,12 @@ export const NAVIGATION_ENDPOINTS = {
      * Eliminates route-guard race conditions during JIT workspace fetches.
      */
     AUTHORIZED_ROUTES: `${V1}/menus/navigation/routes`,
-    ACTIVE_OVERRIDES: `${V1}/menus/navigation/overrides`,
     LIST: `${V1}/menus`,
     BY_ID: (id: string) => `${V1}/menus/${id}`,
     CREATE: `${V1}/menus`,
     UPDATE: (id: string) => `${V1}/menus/${id}`,
     DELETE: (id: string) => `${V1}/menus/${id}`,
-    REORDER: `${V1}/menus/reorder`,
     ROLE_VISIBILITY: `${V1}/menus/role-visibility`,
-    OVERRIDES: `${V1}/menus/overrides`,
-    DELETE_OVERRIDE: (id: string) => `${V1}/menus/overrides/${id}`,
   },
 
   WORKSPACES: {

@@ -11,13 +11,9 @@ export const CUSTOMIZATION_PERMISSIONS = {
   MENUS_DELETE: "menus.delete",
   MENUS_MANAGE_LINKS: "menus.manage_links",
   MENUS_CUSTOMIZE: "menus.customize",
-  MENUS_CUSTOMIZE_TENANT: "menus.customize_tenant",
 
-  // ── Themes (Marketplace Management) ────────────────────
+  // ── Themes (Retired Marketplace — view tombstone kept for BE menu parity) ──
   THEMES_VIEW: "themes.view",
-  THEMES_CREATE: "themes.create",
-  THEMES_UPDATE: "themes.update",
-  THEMES_DELETE: "themes.delete",
 
   // ── Bundles ─────────────────────────────────────────────
   BUNDLES_VIEW: "bundles.view",
