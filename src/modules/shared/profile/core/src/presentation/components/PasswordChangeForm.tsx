@@ -4,6 +4,7 @@
  * PasswordChangeForm — Policy-driven password change with optional 2FA verification.
  */
 import { useForm, useWatch } from "react-hook-form";
+import { isPasswordChangedSignInRequired } from "@core/auth/auth-failure-classifier";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
@@ -109,8 +110,8 @@ export function PasswordChangeForm({
         twoFactorCode: isTwoFactorEnabled ? values.twoFactorCode : undefined,
       });
       form.reset(EMPTY_VALUES);
-    } catch {
-      // Error surfaced via parent submitError prop without clearing user input
+    } catch (error) {
+      if (isPasswordChangedSignInRequired(error)) form.reset(EMPTY_VALUES);
     }
   };
 

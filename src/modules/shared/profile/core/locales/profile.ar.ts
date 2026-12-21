@@ -68,6 +68,8 @@ export const ar = {
       wrongAccount: "حساب مختلف؟ تسجيل الخروج",
       updatePassword: "تحديث كلمة المرور",
       passwordChanged: "تم تغيير كلمة المرور بنجاح!",
+      passwordChangedSignInRequired:
+        "تم تغيير كلمة مرورك. سجّل الدخول مجددًا باستخدام كلمة المرور الجديدة.",
       passwordChangedSessionsRevoked:
         "تم تحديث كلمة المرور! تظل جلستك الحالية نشطة وتم تسجيل الخروج من جميع الجلسات الأخرى.",
       passwordMismatch: "كلمات المرور غير متطابقة",
