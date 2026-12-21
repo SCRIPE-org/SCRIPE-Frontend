@@ -680,32 +680,42 @@ export function useTenantOverviewViewModel() {
   const isLayoutFromOfflineCache =
     layoutProvenance === "offline-cache" || overviewLayoutUiState.isOfflineCache;
 
-  const widgetUiStates = useMemo<Record<string, ResolvedQueryUiState<unknown, unknown>>>(
-    () => ({
+  const mergeSummaryAndStatsUiState = useCallback(
+    (
+      summaryState: ResolvedQueryUiState<unknown, unknown>,
+      statsState: ResolvedQueryUiState<unknown, unknown>,
+    ): ResolvedQueryUiState<unknown, unknown> => {
+      if (summaryState.state === "scope-switch") return summaryState;
+      if (statsState.state === "scope-switch") return statsState;
+      if (summaryState.state === "denied" && statsState.state === "denied") return summaryState;
+      if (summaryState.state === "initial-loading") return summaryState;
+      if (statsState.state === "initial-loading") return statsState;
+      if (summaryState.safeData !== undefined) return summaryState;
+      if (statsState.safeData !== undefined) return statsState;
+      if (summaryState.state === "error") return summaryState;
+      if (statsState.state === "error") return statsState;
+      return summaryState.state === "confirmed-empty" ? summaryState : statsState;
+    },
+    [],
+  );
+
+  const widgetUiStates = useMemo<Record<string, ResolvedQueryUiState<unknown, unknown>>>(() => {
+    const mergedSummaryAndStats = mergeSummaryAndStatsUiState(summaryUiState, statsUiState);
+    return {
       heroBanner: summaryUiState,
-      kpiCards:
-        summaryUiState.state === "scope-switch" || statsUiState.state === "scope-switch"
-          ? summaryUiState.state === "scope-switch"
-            ? summaryUiState
-            : statsUiState
-          : summaryUiState.state === "denied" && statsUiState.state === "denied"
-            ? summaryUiState
-            : summaryUiState.state === "initial-loading" || statsUiState.state === "initial-loading"
-              ? summaryUiState.state === "initial-loading"
-                ? summaryUiState
-                : statsUiState
-              : summaryUiState.state === "error" && statsUiState.state === "error"
-                ? summaryUiState
-                : summaryUiState.safeData !== undefined
-                  ? summaryUiState
-                  : statsUiState,
+      kpiCards: mergedSummaryAndStats,
       needsAttention: summaryUiState,
-      usageGrid: statsUiState,
+      usageGrid: mergedSummaryAndStats,
       recentActivity: recentActivityUiState,
       activityCharts: loginActivityUiState,
-    }),
-    [summaryUiState, statsUiState, recentActivityUiState, loginActivityUiState],
-  );
+    };
+  }, [
+    mergeSummaryAndStatsUiState,
+    summaryUiState,
+    statsUiState,
+    recentActivityUiState,
+    loginActivityUiState,
+  ]);
 
   return {
     data: liveData,

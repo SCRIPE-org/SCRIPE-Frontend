@@ -973,8 +973,73 @@ describe("useTenantOverviewViewModel Customization", () => {
     expect(result.current.detailsUiState.state).toBe("initial-loading");
     expect(result.current.overviewLayoutUiState.state).toBe("background-refresh");
     expect(result.current.summaryUiState.state).toBe("error");
+    expect(result.current.widgetUiStates.kpiCards.state).toBe("error");
+    expect(result.current.widgetUiStates.usageGrid.state).toBe("error");
     expect(result.current.loginActivityUiState.state).toBe("confirmed-empty");
     expect(result.current.recentActivityUiState.state).toBe("initial-loading");
+  });
+
+  it("keeps usageGrid and kpiCards ready from summary fallback when stats fails", () => {
+    vi.mocked(useQuery).mockImplementation((options: any) => {
+      const key = Array.isArray(options?.queryKey) ? options.queryKey[1] : undefined;
+      if (key === "overview-stats") {
+        return {
+          status: "error",
+          fetchStatus: "idle",
+          data: undefined,
+          error: new Error("Stats unavailable"),
+          isLoading: false,
+          isFetching: false,
+          isRefetching: false,
+          refetch: vi.fn(),
+        } as any;
+      }
+      return {
+        status: "success",
+        fetchStatus: "idle",
+        data: key === "overview-layout" ? overviewLayoutData : null,
+        error: null,
+        isLoading: false,
+        isFetching: false,
+        isRefetching: false,
+        refetch: key === "overview-layout" ? overviewLayoutRefetch : vi.fn(),
+      } as any;
+    });
+
+    vi.mocked(useOverviewViewModel).mockReturnValue({
+      summary: {
+        status: "success",
+        fetchStatus: "idle",
+        data: { totalAdmins: 5, activeAdmins: 4, failedLogins24h: 0 },
+        error: null,
+        isFetching: false,
+        isRefetching: false,
+        refetch: vi.fn(),
+      },
+      loginActivity: {
+        status: "success",
+        fetchStatus: "idle",
+        data: [],
+        error: null,
+        isFetching: false,
+        refetch: vi.fn(),
+      },
+      recentActivity: {
+        status: "success",
+        fetchStatus: "idle",
+        data: [],
+        error: null,
+        isFetching: false,
+        refetch: vi.fn(),
+      },
+      hasDashboardPermission: true,
+      refetchAll: vi.fn(),
+    } as any);
+
+    const { result } = renderHook(() => useTenantOverviewViewModel());
+    expect(result.current.statsUiState.state).toBe("error");
+    expect(result.current.widgetUiStates.kpiCards.state).toBe("ready");
+    expect(result.current.widgetUiStates.usageGrid.state).toBe("ready");
   });
 
   it("treats locked workspaceGroups as disabled and unlocked matching workspaceKey as enabled in widgetAccess.isModuleEnabled", () => {

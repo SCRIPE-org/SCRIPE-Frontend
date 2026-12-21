@@ -62,7 +62,7 @@ export function TenantOverviewView() {
         </Alert>
       )}
 
-      {vm.isLayoutFromOfflineCache && (
+      {!vm.isScopeSwitching && vm.isLayoutFromOfflineCache && (
         <Alert variant="info" data-testid="overview-offline-cache-banner">
           <WifiOff className="h-4 w-4" aria-hidden="true" />
           <AlertTitle>{t("tenantCommandCenter.customization.offlineCacheTitle")}</AlertTitle>
@@ -72,15 +72,17 @@ export function TenantOverviewView() {
         </Alert>
       )}
 
-      {!vm.isLayoutFromOfflineCache && vm.overviewLayoutUiState.hasStaleError && (
-        <Alert variant="warning" data-testid="overview-stale-layout-banner">
-          <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-          <AlertTitle>{t("tenantCommandCenter.customization.layoutStaleTitle")}</AlertTitle>
-          <AlertDescription>
-            {t("tenantCommandCenter.customization.layoutStaleDesc")}
-          </AlertDescription>
-        </Alert>
-      )}
+      {!vm.isScopeSwitching &&
+        !vm.isLayoutFromOfflineCache &&
+        vm.overviewLayoutUiState.hasStaleError && (
+          <Alert variant="warning" data-testid="overview-stale-layout-banner">
+            <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+            <AlertTitle>{t("tenantCommandCenter.customization.layoutStaleTitle")}</AlertTitle>
+            <AlertDescription>
+              {t("tenantCommandCenter.customization.layoutStaleDesc")}
+            </AlertDescription>
+          </Alert>
+        )}
 
       {/* 2. Responsive Configurable 12-Column Dashboard Grid */}
       {vm.isScopeSwitching ? (

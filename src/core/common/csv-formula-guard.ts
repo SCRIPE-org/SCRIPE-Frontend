@@ -46,8 +46,7 @@ export function neutralizeCsvFormula(value: unknown): string {
     return "";
   }
 
-  for (let i = 0; i < text.length; i += 1) {
-    const ch = text[i];
+  for (const ch of text) {
     if (FORMULA_TRIGGER_CHARS.has(ch)) {
       return `'${text}`;
     }

@@ -172,25 +172,28 @@ export function TenantActivityCharts({
                     const step = (375 - 45) / Math.max(1, livePoints.length);
                     const x = 45 + i * step;
                     const count = (pt.successCount ?? pt.count ?? 0) + (pt.failedCount || 0);
-                    const height = Math.max(6, Math.round((count / maxCount) * 110));
+                    const scaled = Math.round((count / maxCount) * 110);
+                    const barHeight = Math.max(6, scaled);
                     return {
                       key: pt.date || String(i),
                       x,
-                      y: 160 - height,
-                      height,
+                      lineY: 160 - scaled,
+                      barY: 160 - barHeight,
+                      barHeight,
                       label: `${pt.date}: ${count} logins`,
                     };
                   })
                 : [32, 54, 40, 78, 92, 60, 68, 98].map((height, i) => ({
                     key: `showcase-${i}`,
                     x: 48 + i * 44,
-                    y: 160 - height,
-                    height,
+                    lineY: 160 - height,
+                    barY: 160 - height,
+                    barHeight: height,
                     label: "",
                   }));
 
               if (chartType === "line" || chartType === "area") {
-                const coords = points.map((p) => `${p.x + 9},${p.y}`).join(" ");
+                const coords = points.map((p) => `${p.x + 9},${p.lineY}`).join(" ");
                 const firstX = points[0]?.x + 9;
                 const lastX = points[points.length - 1]?.x + 9;
                 const areaPoints = `${firstX},160 ${coords} ${lastX},160`;
@@ -209,7 +212,13 @@ export function TenantActivityCharts({
                       points={coords}
                     />
                     {points.map((p) => (
-                      <circle key={p.key} cx={p.x + 9} cy={p.y} r="3.5" className="fill-success">
+                      <circle
+                        key={p.key}
+                        cx={p.x + 9}
+                        cy={p.lineY}
+                        r="3.5"
+                        className="fill-success"
+                      >
                         {p.label ? <title>{p.label}</title> : null}
                       </circle>
                     ))}
@@ -223,9 +232,9 @@ export function TenantActivityCharts({
                     <rect
                       key={p.key}
                       x={p.x}
-                      y={p.y}
+                      y={p.barY}
                       width={livePoints ? 16 : 18}
-                      height={p.height}
+                      height={p.barHeight}
                       rx={3}
                     >
                       {p.label ? <title>{p.label}</title> : null}

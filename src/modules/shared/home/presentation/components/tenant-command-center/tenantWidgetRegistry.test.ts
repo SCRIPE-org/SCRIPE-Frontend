@@ -215,9 +215,7 @@ describe("Tenant Widget Registry & Customization Domain", () => {
       expect(widget.requiredPermission).toBe(SYSTEM_PERMISSIONS.DASHBOARD_VIEW);
     }
 
-    expect(
-      getEligibleWidgetDefinitions({ hasPermission: () => false }),
-    ).toHaveLength(0);
+    expect(getEligibleWidgetDefinitions({ hasPermission: () => false })).toHaveLength(0);
     expect(
       getEligibleWidgetDefinitions({
         hasPermission: (p) => p === SYSTEM_PERMISSIONS.DASHBOARD_VIEW,

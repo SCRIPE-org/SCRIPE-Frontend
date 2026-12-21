@@ -73,10 +73,15 @@ function WidgetSettingsForm({
 
   const handleApply = () => {
     const finalSpan = clampColSpan(widgetItem.widgetId, colSpan);
+    let nextSettings: Record<string, unknown> | undefined;
+    if (definition.supportsChartType) {
+      nextSettings = { ...widgetItem.settings, chartType };
+      delete nextSettings.itemLimit;
+    }
     onSave(widgetItem.id, {
       customTitle: customTitle.trim() ? customTitle.trim() : undefined,
       colSpan: finalSpan,
-      ...(definition.supportsChartType ? { settings: { chartType } } : {}),
+      ...(nextSettings ? { settings: nextSettings } : {}),
     });
     onClose();
   };

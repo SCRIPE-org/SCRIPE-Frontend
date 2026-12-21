@@ -164,4 +164,37 @@ describe("TenantWidgetRenderer QueryUiStateFrame integration", () => {
     );
     expect(screen.getByTestId("chart-card-skeleton")).toBeInTheDocument();
   });
+
+  it("plots zero-count login points directly on the y=160 baseline in line/area modes while keeping min visible height in bar mode", () => {
+    const zeroPoint = [{ date: "2026-12-01", successCount: 0, failedCount: 0 }];
+    const { container, rerender } = render(
+      <TenantWidgetRenderer
+        item={{ ...widgetItem("activityCharts"), settings: { chartType: "line" } }}
+        data={BASE_DATA}
+        loginActivity={zeroPoint}
+        uiState={{ state: "ready", error: null }}
+      />,
+    );
+    expect(container.querySelector("circle")?.getAttribute("cy")).toBe("160");
+
+    rerender(
+      <TenantWidgetRenderer
+        item={{ ...widgetItem("activityCharts"), settings: { chartType: "area" } }}
+        data={BASE_DATA}
+        loginActivity={zeroPoint}
+        uiState={{ state: "ready", error: null }}
+      />,
+    );
+    expect(container.querySelector("circle")?.getAttribute("cy")).toBe("160");
+
+    rerender(
+      <TenantWidgetRenderer
+        item={{ ...widgetItem("activityCharts"), settings: { chartType: "bar" } }}
+        data={BASE_DATA}
+        loginActivity={zeroPoint}
+        uiState={{ state: "ready", error: null }}
+      />,
+    );
+    expect(container.querySelector("rect")?.getAttribute("height")).toBe("6");
+  });
 });

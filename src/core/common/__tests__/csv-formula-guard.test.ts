@@ -18,6 +18,7 @@ describe("csv-formula-guard (BE CsvFormulaGuard parity)", () => {
       "\uFEFF=1+1",
       "\u200B=1+1",
       "\u200F-CMD",
+      "\u{E0001}=1+1",
     ];
 
     for (const value of vectors) {
