@@ -4,7 +4,6 @@ import * as React from "react";
 import * as SwitchPrimitives from "@radix-ui/react-switch";
 import { cn } from "@core/common/utils";
 import { CONTROL_HIT_TARGET } from "@core/ui/checkbox";
-import { useSettings } from "@core/providers/settings-provider";
 import { useI18n } from "@core/providers/i18n-provider";
 
 interface SwitchProps extends React.ComponentPropsWithoutRef<typeof SwitchPrimitives.Root> {
@@ -95,11 +94,11 @@ const Switch = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Root>, 
     },
     ref,
   ) => {
-    const { switchStyle: settingsSwitchStyle } = useSettings();
     const { t } = useI18n();
 
-    // Use override style if provided, otherwise use settings
-    const skin = SWITCH_SKINS[resolveSwitchSkin(overrideSwitchStyle || settingsSwitchStyle)];
+    // The skin is the explicit `switchStyle` prop only (default geometry
+    // otherwise); the retired workspace switchStyle setting is not read.
+    const skin = SWITCH_SKINS[resolveSwitchSkin(overrideSwitchStyle)];
 
     // Default labels
     const defaultOnLabel = onLabel || t("common.yes");

@@ -136,51 +136,25 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const getButtonClasses = () => {
       let radiusClasses = "";
 
-      // The Settings buttonStyle values, mapped onto the nx radius ladder
-      // (sm 6 / control 8 / md 10 / lg 14 / full). The old free-floating
-      // Tailwind radii collapse onto the nearest step; unknown/legacy stored
-      // values fall through to the borderRadius mapping below — the
-      // stored-value migration itself is Wave C's job.
-      switch (settings.buttonStyle) {
-        case "sharp":
+      // Corner radius follows the workspace borderRadius setting, mapped onto
+      // the nx radius ladder (sm 6 / control 8 / lg 14 / full). The retired
+      // buttonStyle skin no longer overrides it, so buttons always share the
+      // radius of every other control.
+      switch (settings.borderRadius) {
+        case "none":
           radiusClasses = "rounded-none";
           break;
-        case "small-round":
+        case "small":
           radiusClasses = "rounded-nx-sm";
           break;
-        case "medium-round":
-          radiusClasses = "rounded-nx-control";
-          break;
-        case "large-round":
-        case "modern":
-          radiusClasses = "rounded-nx-md";
-          break;
-        case "extra-round":
+        case "large":
           radiusClasses = "rounded-nx-lg";
           break;
-        case "super-round":
-        case "rounded":
+        case "full":
           radiusClasses = "rounded-full";
           break;
         default:
-          // "default" (and any unknown value) defers to the borderRadius
-          // setting, mapped onto the same ladder.
-          switch (settings.borderRadius) {
-            case "none":
-              radiusClasses = "rounded-none";
-              break;
-            case "small":
-              radiusClasses = "rounded-nx-sm";
-              break;
-            case "large":
-              radiusClasses = "rounded-nx-lg";
-              break;
-            case "full":
-              radiusClasses = "rounded-full";
-              break;
-            default:
-              radiusClasses = "rounded-nx-control";
-          }
+          radiusClasses = "rounded-nx-control";
       }
 
       // The micro colour/edge shift lives in the base cva; animationLevel
