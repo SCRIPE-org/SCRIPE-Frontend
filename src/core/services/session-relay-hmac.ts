@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 
 export {
   clearRelayCookies,
@@ -247,7 +247,8 @@ export function buildSignedRelayHeaders(params: {
   const method = (params.method ?? "POST").toUpperCase();
   const bodySha256 = createHash("sha256").update(params.bodyJson, "utf8").digest("hex");
   const nonce = randomBytes(16).toString("hex");
-  const ts = Math.floor(Date.now() / 1000).toString();
+  const now = Date.now();
+  const ts = Math.floor(now / 1000).toString();
   const canonical = `${method}\n${params.canonicalPath}\n${bodySha256}\n${nonce}\n${ts}\n${params.ctx.clientIp}`;
   const sig = createHmac("sha256", params.ctx.hmacSecret).update(canonical, "utf8").digest("hex");
 
@@ -277,7 +278,14 @@ export function buildSignedRelayHeaders(params: {
     const auth = sanitizeHeaderValue(
       params.authorization ?? params.request.headers.get("authorization"),
     );
-    if (auth) headers.Authorization = auth;
+    if (auth) {
+      headers.Authorization = auth;
+      // Authenticated mutations also pass through the API's request replay checks.
+      if (method === "POST") {
+        headers["X-Request-Timestamp"] = now.toString();
+        headers["X-Request-Nonce"] = randomUUID();
+      }
+    }
   }
 
   if (params.forwardSudo || params.sudoToken) {

@@ -685,12 +685,42 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           host: "portal.club.com",
           origin: "https://portal.club.com",
           authorization: "Bearer current-jwt-1",
+          "x-request-nonce": "untrusted-browser-value",
+          "x-request-timestamp": "0",
           cookie: `${RELAY_COOKIE_PROD}=admin|cookie-rtok-1`,
         },
       ),
     );
     expect(logoutRes.status).toBe(200);
     expect(requests[4].headers.Authorization).toBe("Bearer current-jwt-1");
+    expect(requests[0].headers["X-Request-Nonce"]).toBeUndefined();
+    const mutations = requests.slice(2, 5);
+    for (const { headers } of mutations) {
+      expect(headers["X-Request-Nonce"]).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+      );
+      const signedSeconds = Number(headers["X-Scripe-Session-Relay-Ts"]);
+      expect(Math.floor(Number(headers["X-Request-Timestamp"]) / 1000)).toBe(signedSeconds);
+    }
+    expect(new Set(mutations.map(({ headers }) => headers["X-Request-Nonce"])).size).toBe(3);
+
+    const customerLogout = await logoutSession(
+      buildJsonPostRequest(
+        "https://portal.club.com/api/auth/session/logout",
+        { logoutScope: "app" },
+        {
+          host: "portal.club.com",
+          origin: "https://portal.club.com",
+          authorization: "Bearer current-customer",
+          cookie: `${RELAY_COOKIE_PROD}=customer_account|customer-rt`,
+        },
+      ),
+    );
+    expect(customerLogout.status).toBe(200);
+    expect(requests[5].url).toBe("https://api.scripe.org/api/v1/auth/customer-account/logout");
+    expect(requests[5].headers["X-Request-Nonce"]).toBeTruthy();
+    expect(requests[5].headers["X-Request-Timestamp"]).toMatch(/^\d{13}$/);
+    expect(JSON.parse(requests[5].body!).refreshToken).toBe("customer-rt");
   });
 
   it("prioritizes x-vercel-forwarded-for and ignores spoofed cf-connecting-ip unless SCRIPE_TRUST_CF_CONNECTING_IP=true (BFF-IP-SPOOF-01)", async () => {
