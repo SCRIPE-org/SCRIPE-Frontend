@@ -91,7 +91,7 @@ export function CrmEntityVisibilityDefaultsCard({
           </div>
           <Badge
             variant="outline"
-            className="text-[10px] border-nx-line bg-nx-raised text-nx-ink-2"
+            className="text-[11px] border-nx-line bg-nx-raised text-nx-ink-2"
           >
             {t("crm.settings.visibilityDefaults.badge")}
           </Badge>
@@ -131,6 +131,7 @@ export function CrmEntityVisibilityDefaultsCard({
 
           <div className="space-y-1.5">
             <Label
+              id="crm-owd-default-inbound-team-label"
               htmlFor="crm-owd-default-inbound-team"
               className="text-xs font-medium text-nx-ink"
             >
@@ -139,6 +140,7 @@ export function CrmEntityVisibilityDefaultsCard({
             <CrmEntitySearchSelect
               id="crm-owd-default-inbound-team"
               data-testid="crm-owd-default-inbound-team"
+              aria-labelledby="crm-owd-default-inbound-team-label"
               entityKind="team"
               value={settings.defaultInboundTeamId ?? ""}
               onChange={(val) =>
