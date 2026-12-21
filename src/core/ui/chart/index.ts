@@ -30,3 +30,23 @@ export {
   type ScripeBarChartProps,
   type ScripePieChartProps,
 } from "./ScripeChartPrimitives";
+export {
+  ChartInteractionProvider,
+  createScopeKey,
+  resolveLinkedGroupPropagation,
+  useChartInteraction,
+  validateDrilldownTarget,
+  type ChartDatumReference,
+  type ChartDrillRequest,
+  type ChartFilterMap,
+  type ChartFilterPrimitive,
+  type ChartInteractionContextValue,
+  type ChartInteractionProviderProps,
+  type ChartViewportRange,
+  type DrilldownValidationResult,
+  type EphemeralInteractionState,
+  type LinkedFilterEvent,
+  type LinkedGroupConfig,
+  type LinkedPropagationResult,
+  type LockedSecurityScope,
+} from "./interaction-context";
