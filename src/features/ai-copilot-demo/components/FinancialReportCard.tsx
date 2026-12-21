@@ -13,7 +13,7 @@ import {
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
-import { chartColor } from "@core/ui/chart";
+import { chartColor } from "@core/ui/chart-palette";
 import { Separator } from "@core/ui/separator";
 import { useCopilotI18n } from "../localization/useCopilotI18n";
 import {

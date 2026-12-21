@@ -24,12 +24,12 @@ interface TenantWidgetCardWrapperProps {
   children: React.ReactNode;
 }
 
-const WIDTH_PILLS: { span: TenantWidgetColSpan; label: string }[] = [
+const WIDTH_PILLS: { span: TenantWidgetColSpan; label: string; labelKey?: string }[] = [
   { span: 3, label: "1/4" },
   { span: 4, label: "1/3" },
   { span: 6, label: "1/2" },
   { span: 8, label: "2/3" },
-  { span: 12, label: "Full" },
+  { span: 12, label: "Full", labelKey: "tenantCommandCenter.customization.widthFull" },
 ];
 
 export function TenantWidgetCardWrapper({
@@ -138,9 +138,10 @@ export function TenantWidgetCardWrapper({
             {definition && (
               <Badge
                 variant="outline"
-                className="hidden shrink-0 border-nx-line px-1.5 py-0 text-[9px] capitalize text-nx-ink-3 sm:inline-flex"
+                className="hidden shrink-0 border-nx-line px-1.5 py-0 text-[11px] capitalize text-nx-ink-3 sm:inline-flex"
               >
-                {definition.category}
+                {t(`tenantCommandCenter.library.categories.${definition.category}`) ||
+                  definition.category}
               </Badge>
             )}
           </div>
@@ -149,10 +150,14 @@ export function TenantWidgetCardWrapper({
           <div className="widget-toolbar-actions-row flex shrink-0 items-center gap-1">
             {/* Width Selector Pills */}
             <div className="flex items-center rounded-nx-sm border border-nx-line bg-nx-surface p-0.5">
-              {WIDTH_PILLS.map(({ span, label }) => {
+              {WIDTH_PILLS.map(({ span, label, labelKey }) => {
                 const isAllowed =
                   definition && span >= definition.minColSpan && span <= definition.maxColSpan;
                 const isCurrent = item.colSpan === span;
+                const displayLabel = labelKey ? t(labelKey) : label;
+                const widthAria = t("tenantCommandCenter.customization.setWidthAria", {
+                  width: displayLabel,
+                });
 
                 if (!isAllowed) return null;
 
@@ -161,20 +166,21 @@ export function TenantWidgetCardWrapper({
                     key={span}
                     type="button"
                     variant="ghost"
+                    aria-pressed={isCurrent}
                     onClick={() => {
                       if (onResize && definition) {
                         onResize(item.id, clampColSpan(item.widgetId, span));
                       }
                     }}
-                    className={`h-auto rounded-nx-sm px-1.5 py-0.5 text-[10px] font-semibold transition-colors focus-visible:outline-none focus-visible:shadow-nx-focus ${
+                    className={`h-auto rounded-nx-sm px-1.5 py-0.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:shadow-nx-focus ${
                       isCurrent
-                        ? "bg-nx-accent-fill font-bold text-nx-on-fill hover:brightness-95"
+                        ? "border border-nx-accent/40 bg-nx-accent-wash font-semibold text-nx-accent hover:bg-nx-accent-wash"
                         : "text-nx-ink-3 hover:bg-nx-raised hover:text-nx-ink"
                     }`}
-                    title={`Set width to ${label}`}
-                    aria-label={`Set width to ${label}`}
+                    title={widthAria}
+                    aria-label={widthAria}
                   >
-                    {label}
+                    {displayLabel}
                   </Button>
                 );
               })}

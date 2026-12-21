@@ -33,7 +33,7 @@ import {
 } from "../viewmodels/usePaymentGatewaysViewModel";
 import { Button } from "@core/ui/button";
 import { Switch } from "@core/ui/switch";
-import { chartColor } from "@core/ui/chart";
+import { chartColor } from "@core/ui/chart-palette";
 
 // ── Gateway Icon Map ──
 function GatewayIcon({ gateway, size = 24 }: { gateway: string; size?: number }) {

@@ -21,6 +21,37 @@ import * as React from "react";
 import * as RechartsPrimitive from "recharts";
 
 import { cn } from "@core/common/utils";
+import { stripAsciiControlChars } from "@core/common/sanitize-css";
+import { CHART_TOKEN_PALETTE, chartColor, chartPalette } from "./chart-palette";
+
+export { CHART_TOKEN_PALETTE, chartColor, chartPalette };
+
+const SAFE_CHART_IDENT_RE = /^[A-Za-z0-9_-]+$/;
+const SAFE_CSS_VAR_RE = /^var\(\s*--[A-Za-z0-9_-]+\s*\)$/;
+const SAFE_HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+const SAFE_KEYWORD_COLOR_RE = /^(?:transparent|currentColor|inherit)$/i;
+const SAFE_FUNCTION_COLOR_RE =
+  /^(?:rgba?|hsla?|oklch|oklab|color-mix)\(\s*(?:var\(\s*--[A-Za-z0-9_-]+\s*\)|[0-9A-Za-z.%+\-/, \t])+\)$/;
+const UNSAFE_CSS_TOKEN_RE =
+  /[;{}<>\\]|\/\*|\*\/|@import|@charset|@namespace|(?:url|expression|image-set|-webkit-image-set|cross-fade)\s*\(|(?:javascript|vbscript)\s*:/i;
+
+/**
+ * Strictly validates a CSS color or token value before interpolating it into
+ * `<ChartStyle />`'s generated `<style>` rule.
+ */
+export function isSafeChartColorValue(raw: unknown): raw is string {
+  if (typeof raw !== "string") return false;
+  const cleaned = stripAsciiControlChars(raw).trim();
+  if (!cleaned || cleaned !== raw.trim()) return false;
+  if (UNSAFE_CSS_TOKEN_RE.test(cleaned)) return false;
+
+  return (
+    SAFE_HEX_COLOR_RE.test(cleaned) ||
+    SAFE_KEYWORD_COLOR_RE.test(cleaned) ||
+    SAFE_CSS_VAR_RE.test(cleaned) ||
+    SAFE_FUNCTION_COLOR_RE.test(cleaned)
+  );
+}
 
 // Format: { THEME_NAME: CSS_SELECTOR }. Dark mode is the `.dark` class on
 // <html> (the theme provider runs with attribute="class"); the `data-theme`
@@ -28,34 +59,6 @@ import { cn } from "@core/common/utils";
 // (`.dark[data-theme=…]` in globals.css), so ChartStyle's dark rules fire
 // under every data-theme value.
 const THEMES = { light: "", dark: ".dark" } as const;
-
-/**
- * Fixed, ordered reads over the global `--chart-1..8` tokens. These are
- * var() reads, not resolved literals, so SVG-rendered charts (Recharts)
- * follow theme flips with zero JS.
- */
-export const CHART_TOKEN_PALETTE = [
-  "hsl(var(--chart-1))",
-  "hsl(var(--chart-2))",
-  "hsl(var(--chart-3))",
-  "hsl(var(--chart-4))",
-  "hsl(var(--chart-5))",
-  "hsl(var(--chart-6))",
-  "hsl(var(--chart-7))",
-  "hsl(var(--chart-8))",
-] as const;
-
-/** Colour for a 1-based palette slot. Slots beyond 8 wrap around. */
-export function chartColor(slot: number): string {
-  const size = CHART_TOKEN_PALETTE.length;
-  const index = (((Math.trunc(slot) - 1) % size) + size) % size;
-  return CHART_TOKEN_PALETTE[index];
-}
-
-/** The first `count` slot colours, wrapping — for mapping over series. */
-export function chartPalette(count: number): string[] {
-  return Array.from({ length: count }, (_, i) => chartColor(i + 1));
-}
 
 export type ChartConfig = {
   [k in string]: {
@@ -146,7 +149,8 @@ const ChartContainer = React.forwardRef<
   }
 >(({ id, className, children, config, ...props }, ref) => {
   const uniqueId = React.useId();
-  const chartId = `chart-${id || uniqueId.replace(/:/g, "")}`;
+  const safeBaseId = id && SAFE_CHART_IDENT_RE.test(id) ? id : uniqueId.replace(/:/g, "");
+  const chartId = `chart-${safeBaseId}`;
 
   return (
     <ChartContext.Provider value={{ config }}>
@@ -167,28 +171,39 @@ const ChartContainer = React.forwardRef<
 ChartContainer.displayName = "Chart";
 
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
-  const colorConfig = Object.entries(config).filter(([, config]) => config.theme || config.color);
+  if (!SAFE_CHART_IDENT_RE.test(id)) {
+    return null;
+  }
+
+  const colorConfig = Object.entries(config).filter(
+    ([key, itemConfig]) =>
+      SAFE_CHART_IDENT_RE.test(key) && Boolean(itemConfig.theme || itemConfig.color),
+  );
 
   if (!colorConfig.length) {
     return null;
   }
 
-  // Generate safe CSS variables without dangerouslySetInnerHTML
+  // Generate safe CSS variables using strict identifier & color allowlists
   const generateCSSVariables = () => {
     const cssRules: string[] = [];
 
     Object.entries(THEMES).forEach(([theme, prefix]) => {
       const cssVars = colorConfig
         .map(([key, itemConfig]) => {
-          const color =
+          const candidate =
             itemConfig.theme?.[theme as keyof typeof itemConfig.theme] || itemConfig.color;
-          return color ? `--color-${key}: ${color};` : null;
+          if (!isSafeChartColorValue(candidate)) {
+            return null;
+          }
+          return `--color-${key}: ${candidate.trim()};`;
         })
         .filter(Boolean)
         .join("\n");
 
       if (cssVars) {
-        cssRules.push(`${prefix} [data-chart=${id}] { ${cssVars} }`);
+        const selectorPrefix = prefix ? `${prefix} ` : "";
+        cssRules.push(`${selectorPrefix}[data-chart="${id}"] { ${cssVars} }`);
       }
     });
 
@@ -196,6 +211,9 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
   };
 
   const cssContent = generateCSSVariables();
+  if (!cssContent) {
+    return null;
+  }
 
   return <style>{cssContent}</style>;
 };

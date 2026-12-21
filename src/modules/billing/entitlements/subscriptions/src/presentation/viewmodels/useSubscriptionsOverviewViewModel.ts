@@ -13,7 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useConvertedAmount } from "@core/hooks/useConvertedAmount";
 import { entitlementsContainer } from "@modules/entitlements/di";
-import { chartColor, chartPalette } from "@core/ui/chart";
+import { chartColor, chartPalette } from "@core/ui/chart-palette";
 import type { GlobalSubscriptionItem } from "../../domain/entities/Subscription";
 
 /**
