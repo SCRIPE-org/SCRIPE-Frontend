@@ -737,8 +737,6 @@ export const en = {
       themeDark: "Tactical Dark",
       themeLight: "Clean Light",
       themeSystem: "System Automatic",
-      accentHueTitle: "Brand Accent Hue",
-      accentHueDesc: "Select the high-visibility committed accent color across the console.",
       densityTitle: "Interface Density",
       densityDesc: "Adjust typography padding and data grid row heights.",
       densityComfortable: "Comfortable (Standard)",

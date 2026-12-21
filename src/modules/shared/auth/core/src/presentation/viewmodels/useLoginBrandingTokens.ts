@@ -93,7 +93,6 @@ export interface LoginBrandingTokensResult {
  */
 export interface LoginBrandingTokensInput {
   loginBrandingJson: string | null | undefined;
-  slotConfigJson: string | null | undefined;
   isSafeMode: boolean;
 }
 
@@ -103,7 +102,6 @@ export interface LoginBrandingTokensInput {
  */
 export function useLoginBrandingTokens({
   loginBrandingJson,
-  slotConfigJson,
   isSafeMode,
 }: LoginBrandingTokensInput): LoginBrandingTokensResult {
   // ── Parse configs (memoized) ───────────────────────────────────────────
@@ -111,10 +109,8 @@ export function useLoginBrandingTokens({
     () => (isSafeMode ? parseLoginBrandingJson(null) : parseLoginBrandingJson(loginBrandingJson)),
     [loginBrandingJson, isSafeMode],
   );
-  const slotConfig = useMemo(
-    () => (isSafeMode ? parseSlotConfig(null) : parseSlotConfig(slotConfigJson)),
-    [slotConfigJson, isSafeMode],
-  );
+  // SlotConfigJson is retired (SCRIPE-834); return empty slot overrides to keep governed Auth Shell layouts safe.
+  const slotConfig = useMemo(() => parseSlotConfig(null), []);
 
   // ── Inject ALL CSS in ONE <style> tag (preserves :root / .dark cascade) ─
   const tokens = config.tokens;

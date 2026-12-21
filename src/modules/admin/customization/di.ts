@@ -3,7 +3,7 @@
  * Customization Module DI Container
  *
  * Provides dependency injection for customization submodules:
- * Branding, Customizer Studio, Tenant Settings
+ * Branding, Tenant Settings
  *
  * Aligns with the Customization microservice backend.
  * Backend API: CUSTOMIZATION

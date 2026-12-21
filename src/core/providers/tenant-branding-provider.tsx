@@ -35,10 +35,7 @@ export interface TenantBrandingData {
   secondaryColor: string | null;
   // Customization system (login-relevant, safe for pre-auth)
   loginBrandingJson: string | null;
-  authPagesBrandingJson?: string | null;
   loginTextOverridesJson: string | null;
-  customFeaturesJson: string | null;
-  slotConfigJson: string | null;
   dashboardThemeJson: string | null;
   termsOfServiceUrl: string | null;
   privacyPolicyUrl: string | null;

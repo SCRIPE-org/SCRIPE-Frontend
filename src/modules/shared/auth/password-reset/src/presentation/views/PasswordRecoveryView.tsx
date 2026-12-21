@@ -50,7 +50,6 @@ export function PasswordRecoveryView({ mode }: PasswordRecoveryViewProps) {
 
   useLoginBrandingTokens({
     loginBrandingJson: branding?.loginBrandingJson ?? null,
-    slotConfigJson: branding?.slotConfigJson ?? null,
     isSafeMode: branding?.isSafeMode ?? false,
   });
 

@@ -105,8 +105,6 @@ export interface TenantCustomizationSettings {
   loginBrandingJson?: string;
   /** Dashboard theme JSON blob */
   dashboardThemeJson?: string;
-  /** Allowed layout slugs JSON */
-  allowedLayoutsJson?: string;
   /** Whether admins can override dashboard theme */
   allowAdminThemeOverride: boolean;
   /** Path whitelist for admin overrides */
@@ -115,10 +113,6 @@ export interface TenantCustomizationSettings {
   draftBrandingJson?: string;
   /** Login text overrides JSON */
   loginTextOverridesJson?: string;
-  /** Custom feature cards JSON */
-  customFeaturesJson?: string;
-  /** Slot configuration JSON (block/widget assignments) */
-  slotConfigJson?: string;
   /** Terms of Service URL */
   termsOfServiceUrl?: string;
   /** Privacy Policy URL */
@@ -181,13 +175,10 @@ export const DEFAULT_TENANT_SETTINGS: TenantSettings = {
   customization: {
     loginBrandingJson: undefined,
     dashboardThemeJson: undefined,
-    allowedLayoutsJson: undefined,
     allowAdminThemeOverride: false,
     allowedAdminSettingsJson: undefined,
     draftBrandingJson: undefined,
     loginTextOverridesJson: undefined,
-    customFeaturesJson: undefined,
-    slotConfigJson: undefined,
     termsOfServiceUrl: undefined,
     privacyPolicyUrl: undefined,
     settingsVersion: 0,

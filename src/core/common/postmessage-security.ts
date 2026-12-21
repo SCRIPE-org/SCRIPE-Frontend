@@ -15,7 +15,6 @@ const SAFE_PLUGIN_SCOPE_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 export interface ValidStudioDraftPayload {
   loginBrandingJson?: string;
-  slotConfigJson?: string;
   activeAuthPage?: string;
 }
 
@@ -154,16 +153,6 @@ export function parseStudioDraftUpdateMessage(data: unknown): ValidStudioDraftPa
       return null;
     }
     result.loginBrandingJson = raw.loginBrandingJson;
-  }
-
-  if (raw.slotConfigJson !== undefined) {
-    if (
-      typeof raw.slotConfigJson !== "string" ||
-      raw.slotConfigJson.length > MAX_STUDIO_JSON_BYTES
-    ) {
-      return null;
-    }
-    result.slotConfigJson = raw.slotConfigJson;
   }
 
   if (raw.activeAuthPage !== undefined) {

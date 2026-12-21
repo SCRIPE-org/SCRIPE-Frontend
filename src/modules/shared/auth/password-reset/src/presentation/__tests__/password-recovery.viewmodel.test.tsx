@@ -129,7 +129,6 @@ vi.mock("@modules/auth/core/src/presentation/viewmodels/useTenantResolution", ()
       code: "AHLY",
       passwordPolicy: null,
       loginBrandingJson: null,
-      slotConfigJson: null,
       isSafeMode: false,
     },
   }),

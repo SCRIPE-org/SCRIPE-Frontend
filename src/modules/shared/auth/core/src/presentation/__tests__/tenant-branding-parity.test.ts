@@ -21,9 +21,7 @@ describe("TenantBranding BE #241 parity and display helpers", () => {
       primaryColor: "#112233",
       secondaryColor: "#445566",
       governedThemeMode: "DARK",
-      authPagesBrandingJson: '{"pages":{"forgot":{"headline":"Reset"}}}',
       loginTextOverridesJson: '{"submit":"Sign In"}',
-      customFeaturesJson: '{"passkeys":true}',
       termsOfServiceUrl: "https://ahly.scripe.org/terms",
       privacyPolicyUrl: "https://ahly.scripe.org/privacy",
       settingsVersion: 7,
@@ -37,9 +35,7 @@ describe("TenantBranding BE #241 parity and display helpers", () => {
     expect(domain.darkLogoUrl).toBe("/files/dark.png");
     expect(domain.verifiedDomain).toBe("ahly.scripe.org");
     expect(domain.governedThemeMode).toBe("dark");
-    expect(domain.authPagesBrandingJson).toBe('{"pages":{"forgot":{"headline":"Reset"}}}');
     expect(domain.loginTextOverridesJson).toBe('{"submit":"Sign In"}');
-    expect(domain.customFeaturesJson).toBe('{"passkeys":true}');
     expect(domain.termsOfServiceUrl).toBe("https://ahly.scripe.org/terms");
     expect(domain.privacyPolicyUrl).toBe("https://ahly.scripe.org/privacy");
     expect(domain.settingsVersion).toBe(7);

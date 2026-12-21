@@ -703,8 +703,6 @@ export const ar = {
       themeDark: "الوضع الليلي التكتيكي",
       themeLight: "الوضع الفاتح النقي",
       themeSystem: "تلقائي حسب النظام",
-      accentHueTitle: "لون تمييز الهوية",
-      accentHueDesc: "اختر لون التمييز عالي الوضوح المعتمد عبر لوحة التحكم.",
       densityTitle: "كثافة الواجهة",
       densityDesc: "ضبط هوامش النصوص وارتفاع صفوف جداول البيانات.",
       densityComfortable: "مريح (الافتراضي)",

@@ -109,7 +109,6 @@ describe("Login branding URL, CSS injection, and contrast security regressions",
           customCss:
             '@import url("https://evil.com/x.css"); </style><script>alert(1)</script> .login-card { border-radius: 12px; background: expression(alert(1)); }',
         }),
-        slotConfigJson: null,
         isSafeMode: false,
       }),
     );
