@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { PieChart } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
+import { ScripePieChart } from "@core/ui/chart";
 import type { Booking360Status } from "@modules/venue/types";
 import type { VenueOverviewAtAGlanceItem } from "../../domain/entities/VenueOverview";
 
@@ -11,64 +12,48 @@ interface Props {
   t: (key: string, values?: Record<string, string | number>) => string;
 }
 
-const STATUS_COLORS: Record<Booking360Status, { bg: string; text: string }> = {
-  Confirmed: { bg: "bg-nx-accent-fill", text: "text-nx-accent" },
-  CheckedIn: { bg: "bg-success", text: "text-success" },
-  Held: { bg: "bg-warning", text: "text-warning" },
-  Completed: { bg: "bg-nx-raised", text: "text-nx-ink-3" },
-  Cancelled: { bg: "bg-destructive", text: "text-destructive" },
-  NoShow: { bg: "bg-warning", text: "text-warning" },
-  Draft: { bg: "bg-nx-raised-2", text: "text-nx-ink-3" },
-  Requested: { bg: "bg-info", text: "text-info" },
-  PendingApproval: { bg: "bg-warning", text: "text-warning" },
-  PartiallyFulfilled: { bg: "bg-info", text: "text-info" },
-  Rejected: { bg: "bg-destructive", text: "text-destructive" },
-  Expired: { bg: "bg-nx-raised-2", text: "text-nx-ink-3" },
+const STATUS_COLORS: Record<Booking360Status, { bg: string; canvasColor: string }> = {
+  Confirmed: { bg: "bg-nx-accent-fill", canvasColor: "var(--nx-accent)" },
+  CheckedIn: { bg: "bg-success", canvasColor: "hsl(var(--success))" },
+  Held: { bg: "bg-warning", canvasColor: "hsl(var(--warning))" },
+  Completed: { bg: "bg-nx-raised", canvasColor: "var(--nx-ink-3)" },
+  Cancelled: { bg: "bg-destructive", canvasColor: "hsl(var(--destructive))" },
+  NoShow: { bg: "bg-warning", canvasColor: "hsl(var(--warning))" },
+  Draft: { bg: "bg-nx-raised-2", canvasColor: "var(--nx-ink-3)" },
+  Requested: { bg: "bg-info", canvasColor: "hsl(var(--info))" },
+  PendingApproval: { bg: "bg-warning", canvasColor: "hsl(var(--warning))" },
+  PartiallyFulfilled: { bg: "bg-info", canvasColor: "hsl(var(--info))" },
+  Rejected: { bg: "bg-destructive", canvasColor: "hsl(var(--destructive))" },
+  Expired: { bg: "bg-nx-raised-2", canvasColor: "var(--nx-ink-3)" },
 };
 
-/** Human-readable labels for booking statuses — avoids cross-module i18n dependency */
-const STATUS_LABELS: Record<Booking360Status, string> = {
-  Confirmed: "Confirmed",
-  CheckedIn: "Checked In",
-  Held: "Held",
-  Completed: "Completed",
-  Cancelled: "Cancelled",
-  NoShow: "No Show",
-  Draft: "Draft",
-  Requested: "Requested",
-  PendingApproval: "Pending Approval",
-  PartiallyFulfilled: "Partially Fulfilled",
-  Rejected: "Rejected",
-  Expired: "Expired",
-};
+function getLocalizedStatusLabel(status: Booking360Status, t: Props["t"]): string {
+  return t(`venueOverview.statusDonut.statuses.${status}`, { defaultValue: status });
+}
 
 /**
- * Documentation for module export
+ * Today's booking lifecycle status donut chart rendered via governed Apache ECharts Canvas.
+ * Localizes all 12 Booking360Status labels and preserves zero-count Confirmed/CheckedIn/Held legend rows.
  */
 export function VenueOverviewStatusDonut({ items, t }: Props) {
   const totalCount = items.reduce((acc, item) => acc + item.count, 0);
 
-  // Calculate donut segments
-  const radius = 38;
-  const circumference = 2 * Math.PI * radius;
-  const filteredItems = items.filter((item) => item.count > 0);
+  const pieData = useMemo(
+    () =>
+      items
+        .filter((item) => item.count > 0)
+        .map((item) => {
+          const colors = STATUS_COLORS[item.status] || STATUS_COLORS.Confirmed;
+          return {
+            name: getLocalizedStatusLabel(item.status, t),
+            value: item.count,
+            color: colors.canvasColor,
+          };
+        }),
+    [items, t],
+  );
 
-  const segments = filteredItems.map((item, index) => {
-    const percentage = totalCount > 0 ? (item.count / totalCount) * 100 : 0;
-    const strokeDasharray = `${(percentage / 100) * circumference} ${circumference}`;
-    const previousPercentageSum = filteredItems
-      .slice(0, index)
-      .reduce((sum, prev) => sum + (totalCount > 0 ? (prev.count / totalCount) * 100 : 0), 0);
-    const strokeDashoffset = -((previousPercentageSum / 100) * circumference);
-
-    return {
-      ...item,
-      percentage: Math.round(percentage),
-      strokeDasharray,
-      strokeDashoffset,
-      color: STATUS_COLORS[item.status] || STATUS_COLORS.Confirmed,
-    };
-  });
+  const title = t("venueOverview.statusDonut.title", { defaultValue: "Today’s Booking Status" });
 
   return (
     <Card className="border-nx-line bg-nx-surface" data-testid="today-booking-status-card">
@@ -79,9 +64,7 @@ export function VenueOverviewStatusDonut({ items, t }: Props) {
               <PieChart className="size-4" aria-hidden="true" />
             </div>
             <div>
-              <CardTitle className="text-sm font-bold text-nx-ink">
-                {t("venueOverview.statusDonut.title", { defaultValue: "Today’s Booking Status" })}
-              </CardTitle>
+              <CardTitle className="text-sm font-bold text-nx-ink">{title}</CardTitle>
               <CardDescription className="text-xs text-nx-ink-2">
                 {t("venueOverview.statusDonut.subtitle", {
                   defaultValue: "Lifecycle status distribution of today’s reservations.",
@@ -90,7 +73,8 @@ export function VenueOverviewStatusDonut({ items, t }: Props) {
             </div>
           </div>
           <span className="font-mono text-xs font-bold tabular-nums text-nx-ink">
-            {totalCount} {t("venueOverview.demandChart.totalBookings", { defaultValue: "total" })}
+            <bdi dir="ltr">{totalCount}</bdi>{" "}
+            {t("venueOverview.demandChart.totalBookings", { defaultValue: "total" })}
           </span>
         </div>
       </CardHeader>
@@ -104,46 +88,26 @@ export function VenueOverviewStatusDonut({ items, t }: Props) {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-between gap-6 py-2 sm:flex-row">
-            {/* SVG Donut Chart */}
-            <div className="relative flex size-36 shrink-0 items-center justify-center">
-              <svg className="size-full -rotate-90" viewBox="0 0 100 100">
-                {/* Background Ring */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r={radius}
-                  fill="none"
-                  stroke="currentColor"
-                  className="text-nx-line"
-                  strokeWidth="12"
-                />
-                {/* Colored Segments */}
-                {segments.map((seg) => (
-                  <circle
-                    key={seg.status}
-                    cx="50"
-                    cy="50"
-                    r={radius}
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="12"
-                    strokeDasharray={seg.strokeDasharray}
-                    strokeDashoffset={seg.strokeDashoffset}
-                    strokeLinecap="round"
-                    className={`transition-all duration-nx-standard ${seg.color.text}`}
-                  />
-                ))}
-              </svg>
-
-              {/* Center Metrics */}
-              <div className="absolute flex flex-col items-center justify-center text-center">
-                <span className="text-xl font-bold tabular-nums leading-none text-nx-ink">
-                  {totalCount}
-                </span>
-                <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-nx-ink-3">
-                  {t("venueOverview.statusDonut.bookings", { defaultValue: "Bookings" })}
-                </span>
-              </div>
+            {/* ECharts Canvas Donut Chart */}
+            <div className="relative size-36 shrink-0">
+              <ScripePieChart
+                ariaLabel={title}
+                data={pieData}
+                height={144}
+                innerRadius="62%"
+                outerRadius="88%"
+                padAngle={2}
+                centerOverlay={
+                  <>
+                    <span className="text-xl font-bold tabular-nums leading-none text-nx-ink">
+                      {totalCount}
+                    </span>
+                    <span className="mt-0.5 text-[11px] font-semibold uppercase tracking-wide text-nx-ink-3">
+                      {t("venueOverview.statusDonut.bookings", { defaultValue: "Bookings" })}
+                    </span>
+                  </>
+                }
+              />
             </div>
 
             {/* Breakdown Legend List */}
@@ -159,7 +123,7 @@ export function VenueOverviewStatusDonut({ items, t }: Props) {
                 .map((item) => {
                   const colors = STATUS_COLORS[item.status] || STATUS_COLORS.Confirmed;
                   const pct = totalCount > 0 ? Math.round((item.count / totalCount) * 100) : 0;
-                  const label = STATUS_LABELS[item.status] || item.status;
+                  const label = getLocalizedStatusLabel(item.status, t);
 
                   return (
                     <div
@@ -167,7 +131,10 @@ export function VenueOverviewStatusDonut({ items, t }: Props) {
                       className="rounded-nx-xs hover:bg-nx-surface-subtle flex items-center justify-between p-1.5 text-xs transition-colors"
                     >
                       <div className="flex min-w-0 items-center gap-2">
-                        <span className={`size-2.5 rounded-full ${colors.bg} shrink-0`} />
+                        <span
+                          className={`size-2.5 rounded-full ${colors.bg} shrink-0`}
+                          aria-hidden="true"
+                        />
                         <span className="truncate font-medium text-nx-ink">{label}</span>
                       </div>
                       <div className="flex shrink-0 items-center gap-3 tabular-nums">

@@ -3046,6 +3046,25 @@ export const en = {
       emptySubtitle:
         "Add widgets from the widget library to customize your organization control center.",
     },
+    charts: {
+      growthTitle: "Organization Growth",
+      growthSubtitle: "Members, bookings and active staff over the last 30 days.",
+      members: "Members",
+      bookings: "Bookings",
+      staff: "Staff",
+      growthUnavailableTitle: "Growth series unavailable",
+      growthUnavailableDesc:
+        "Connect live organization growth telemetry to display 30-day trends here.",
+      loginTitle: "Login Activity",
+      loginSubtitle: "Admin sign-ins over the last 14 days.",
+      loginsSeries: "Logins",
+      dateLabel: "Date",
+      loginEmptyTitle: "No login activity recorded",
+      loginEmptyDesc: "Sign-in events will appear here once recorded.",
+      loginUnavailablePresentation:
+        "Live login activity is hidden in presentation mode until a verified series is available.",
+      viewAll: "View all",
+    },
     widgets: {
       heroBannerTitle: "Organization Readiness",
       heroBannerDesc: "High-level status banner with readiness ring and operational checks.",
