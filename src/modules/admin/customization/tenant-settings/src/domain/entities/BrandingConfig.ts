@@ -25,11 +25,9 @@ export interface BrandingConfigProps {
   dashboardThemeJson: string | null;
 
   // Feature flags
-  allowedLayoutsJson: string | null;
   allowAdminThemeOverride: boolean;
   allowedAdminSettingsJson: string | null;
   loginTextOverridesJson: string | null;
-  customFeaturesJson: string | null;
 
   // Legal
   termsOfServiceUrl: string | null;
@@ -87,9 +85,6 @@ export class BrandingConfig {
     return this.props.dashboardThemeJson;
   }
 
-  get allowedLayoutsJson(): string | null {
-    return this.props.allowedLayoutsJson;
-  }
   get allowAdminThemeOverride(): boolean {
     return this.props.allowAdminThemeOverride;
   }
@@ -98,9 +93,6 @@ export class BrandingConfig {
   }
   get loginTextOverridesJson(): string | null {
     return this.props.loginTextOverridesJson;
-  }
-  get customFeaturesJson(): string | null {
-    return this.props.customFeaturesJson;
   }
 
   get termsOfServiceUrl(): string | null {

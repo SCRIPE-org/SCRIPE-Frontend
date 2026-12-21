@@ -9,11 +9,6 @@
  */
 
 export interface SystemDefaultsProps {
-  // Theme & layout catalog
-  defaultThemeJson: string | null;
-  layoutCatalogJson: string | null;
-  slotRegistryJson: string | null;
-
   // Login branding defaults
   loginBrandingJson: string | null;
   slotConfigJson: string | null;
@@ -42,16 +37,6 @@ export class SystemDefaults {
   }
 
   // ===== Getters =====
-
-  get defaultThemeJson(): string | null {
-    return this.props.defaultThemeJson;
-  }
-  get layoutCatalogJson(): string | null {
-    return this.props.layoutCatalogJson;
-  }
-  get slotRegistryJson(): string | null {
-    return this.props.slotRegistryJson;
-  }
 
   get loginBrandingJson(): string | null {
     return this.props.loginBrandingJson;

@@ -1483,7 +1483,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     verifyHook.unmount();
   });
 
-  it("hides Publish/Discard/Restore and blocks mutations for view-only and impersonated sessions, and gates systemSettingsQuery on system_settings.view", async () => {
+  it("hides Publish/Discard/Restore and blocks mutations for view-only and impersonated sessions", async () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
@@ -1504,16 +1504,13 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     });
 
     try {
-      // 1. View-only auditor (lacks tenant_settings.update and system_settings.view)
+      // 1. View-only auditor (lacks tenant_settings.update)
       mockPermissionOverrides.map.set("tenant_settings.update", false);
-      mockPermissionOverrides.map.set("system_settings.view", false);
       mockAdminContext.isImpersonating = false;
 
       const viewOnlyHook = renderHook(() => useCustomizationViewModel(), { wrapper });
       await waitFor(() => expect(viewOnlyHook.result.current.isAuditLogLoading).toBe(false));
       expect(viewOnlyHook.result.current.canUpdateSettings).toBe(false);
-      expect(viewOnlyHook.result.current.canViewSystemSettings).toBe(false);
-      expect(mockCustomizationService.getSystemSettings).not.toHaveBeenCalled();
 
       act(() => {
         viewOnlyHook.result.current.publishBranding(3);
@@ -1546,14 +1543,10 @@ describe("Branding partial-update preservation and security-policy endpoint isol
       expect(
         viewOnlyRender.queryByRole("button", { name: "tenantSettings.customization.restore" }),
       ).not.toBeInTheDocument();
-      expect(
-        viewOnlyRender.queryByText("tenantSettings.customization.systemSettings"),
-      ).not.toBeInTheDocument();
       viewOnlyRender.unmount();
 
       // 2. Impersonating admin with permissions -> still fails closed on all mutations
       mockPermissionOverrides.map.set("tenant_settings.update", true);
-      mockPermissionOverrides.map.set("system_settings.view", true);
       mockAdminContext.isImpersonating = true;
 
       const impHook = renderHook(() => useCustomizationViewModel(), { wrapper });
@@ -1570,7 +1563,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
       expect(mockCustomizationService.saveTenantDisplayPrefs).not.toHaveBeenCalled();
       impHook.unmount();
 
-      // 3. Authorized non-impersonated admin -> sees Publish, Discard Draft, Restore & System Settings
+      // 3. Authorized non-impersonated admin -> sees Publish, Discard Draft & Restore
       mockAdminContext.isImpersonating = false;
       const authorizedRender = render(
         <CustomizationSection
@@ -1593,9 +1586,6 @@ describe("Branding partial-update preservation and security-policy endpoint isol
       ).toBeInTheDocument();
       expect(
         authorizedRender.getByRole("button", { name: "tenantSettings.customization.discardDraft" }),
-      ).toBeInTheDocument();
-      expect(
-        authorizedRender.getByText("tenantSettings.customization.systemSettings"),
       ).toBeInTheDocument();
       authorizedRender.unmount();
     } finally {

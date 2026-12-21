@@ -50,12 +50,10 @@ export interface TenantSettings {
   // Customization System
   loginBrandingJson: string | null;
   dashboardThemeJson: string | null;
-  allowedLayoutsJson: string | null;
   allowAdminThemeOverride: boolean;
   allowedAdminSettingsJson: string | null;
   draftBrandingJson: string | null;
   loginTextOverridesJson: string | null;
-  customFeaturesJson: string | null;
   slotConfigJson: string | null;
   termsOfServiceUrl: string | null;
   privacyPolicyUrl: string | null;
@@ -101,12 +99,10 @@ export const DEFAULT_TENANT_SETTINGS: TenantSettings = {
   // Customization System
   loginBrandingJson: null,
   dashboardThemeJson: null,
-  allowedLayoutsJson: null,
   allowAdminThemeOverride: false,
   allowedAdminSettingsJson: null,
   draftBrandingJson: null,
   loginTextOverridesJson: null,
-  customFeaturesJson: null,
   slotConfigJson: null,
   termsOfServiceUrl: null,
   privacyPolicyUrl: null,

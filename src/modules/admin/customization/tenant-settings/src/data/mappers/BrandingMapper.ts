@@ -34,11 +34,9 @@ export class BrandingMapper {
       draftBrandingJson: model.draftBrandingJson,
       slotConfigJson: model.slotConfigJson,
       dashboardThemeJson: model.dashboardThemeJson,
-      allowedLayoutsJson: model.allowedLayoutsJson,
       allowAdminThemeOverride: model.allowAdminThemeOverride,
       allowedAdminSettingsJson: model.allowedAdminSettingsJson,
       loginTextOverridesJson: model.loginTextOverridesJson,
-      customFeaturesJson: model.customFeaturesJson,
       termsOfServiceUrl: model.termsOfServiceUrl,
       privacyPolicyUrl: model.privacyPolicyUrl,
       settingsVersion: model.settingsVersion,
@@ -56,9 +54,6 @@ export class BrandingMapper {
 
   static toSystemDefaultsEntity(model: SystemSettingsModel): SystemDefaults {
     const props: SystemDefaultsProps = {
-      defaultThemeJson: model.defaultThemeJson,
-      layoutCatalogJson: model.layoutCatalogJson,
-      slotRegistryJson: model.slotRegistryJson,
       loginBrandingJson: model.loginBrandingJson,
       slotConfigJson: model.slotConfigJson,
       draftBrandingJson: model.draftBrandingJson,

@@ -11,9 +11,6 @@
 
 /** Raw JSON from GET /tenants/system/settings */
 export interface SystemSettingsJson {
-  defaultThemeJson: string | null;
-  layoutCatalogJson: string | null;
-  slotRegistryJson: string | null;
   loginBrandingJson: string | null;
   slotConfigJson: string | null;
   draftBrandingJson: string | null;
@@ -32,9 +29,6 @@ export interface SystemSettingsJson {
 
 /** Request body for PUT /tenants/system/settings */
 export interface UpdateSystemSettingsJson {
-  defaultThemeJson?: string | null;
-  layoutCatalogJson?: string | null;
-  slotRegistryJson?: string | null;
   loginBrandingJson?: string | null;
   slotConfigJson?: string | null;
   draftBrandingJson?: string | null;
@@ -57,9 +51,6 @@ export interface UpdateSystemSettingsJson {
  */
 export class SystemSettingsModel {
   constructor(
-    public readonly defaultThemeJson: string | null,
-    public readonly layoutCatalogJson: string | null,
-    public readonly slotRegistryJson: string | null,
     public readonly loginBrandingJson: string | null,
     public readonly slotConfigJson: string | null,
     public readonly draftBrandingJson: string | null,
@@ -78,9 +69,6 @@ export class SystemSettingsModel {
 
   static fromJson(json: SystemSettingsJson): SystemSettingsModel {
     return new SystemSettingsModel(
-      json.defaultThemeJson,
-      json.layoutCatalogJson,
-      json.slotRegistryJson,
       json.loginBrandingJson,
       json.slotConfigJson,
       json.draftBrandingJson,
@@ -100,9 +88,6 @@ export class SystemSettingsModel {
 
   toJson(): SystemSettingsJson {
     return {
-      defaultThemeJson: this.defaultThemeJson,
-      layoutCatalogJson: this.layoutCatalogJson,
-      slotRegistryJson: this.slotRegistryJson,
       loginBrandingJson: this.loginBrandingJson,
       slotConfigJson: this.slotConfigJson,
       draftBrandingJson: this.draftBrandingJson,

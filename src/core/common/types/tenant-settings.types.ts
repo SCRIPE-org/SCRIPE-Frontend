@@ -60,12 +60,10 @@ export interface TenantSettingsModel {
 
   loginBrandingJson: string | null;
   dashboardThemeJson: string | null;
-  allowedLayoutsJson: string | null;
   allowAdminThemeOverride: boolean;
   allowedAdminSettingsJson: string | null;
   draftBrandingJson: string | null;
   loginTextOverridesJson: string | null;
-  customFeaturesJson: string | null;
   slotConfigJson: string | null;
   termsOfServiceUrl: string | null;
   privacyPolicyUrl: string | null;
@@ -151,12 +149,10 @@ export interface UpdateTenantSettingsRequest {
   companyName?: string | null;
   loginBrandingJson?: string | null;
   dashboardThemeJson?: string | null;
-  allowedLayoutsJson?: string | null;
   allowAdminThemeOverride?: boolean;
   allowedAdminSettingsJson?: string | null;
   draftBrandingJson?: string | null;
   loginTextOverridesJson?: string | null;
-  customFeaturesJson?: string | null;
   slotConfigJson?: string | null;
   termsOfServiceUrl?: string | null;
   privacyPolicyUrl?: string | null;

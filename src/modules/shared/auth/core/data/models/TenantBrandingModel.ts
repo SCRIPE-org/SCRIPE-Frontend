@@ -19,9 +19,7 @@ export interface TenantBrandingModel {
   status?: string | null;
   statusReason?: string | null;
   loginBrandingJson?: string | null;
-  authPagesBrandingJson?: string | null;
   loginTextOverridesJson?: string | null;
-  customFeaturesJson?: string | null;
   slotConfigJson?: string | null;
   dashboardThemeJson?: string | null;
   termsOfServiceUrl?: string | null;

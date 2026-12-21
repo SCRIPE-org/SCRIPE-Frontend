@@ -40,12 +40,6 @@ export interface AuditLogPagedResultJson {
  * The full schema configuration returned by GET /tenants/system/settings.
  */
 export interface SystemSettingsJson {
-  /** Theme configuration mapping */
-  defaultThemeJson: string | null;
-  /** Supported layout components list */
-  layoutCatalogJson: string | null;
-  /** List of registered slot zones */
-  slotRegistryJson: string | null;
   /** Active branding configuration */
   loginBrandingJson: string | null;
   /** Custom form field structure configurations */
@@ -81,9 +75,6 @@ export interface SystemSettingsJson {
  * Request schema payload for updating system settings (PUT /tenants/system/settings).
  */
 export interface UpdateSystemSettingsJson {
-  defaultThemeJson?: string | null;
-  layoutCatalogJson?: string | null;
-  slotRegistryJson?: string | null;
   loginBrandingJson?: string | null;
   slotConfigJson?: string | null;
   draftBrandingJson?: string | null;
@@ -115,11 +106,9 @@ export interface BrandingResponseJson {
   draftBrandingJson: string | null;
   slotConfigJson: string | null;
   dashboardThemeJson: string | null;
-  allowedLayoutsJson: string | null;
   allowAdminThemeOverride: boolean;
   allowedAdminSettingsJson: string | null;
   loginTextOverridesJson: string | null;
-  customFeaturesJson: string | null;
   termsOfServiceUrl: string | null;
   privacyPolicyUrl: string | null;
   settingsVersion: number;

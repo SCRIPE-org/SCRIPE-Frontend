@@ -21,7 +21,6 @@ import {
 import { customizationContainer } from "@modules/customization/di";
 import { tenantSettingsKeys } from "./useTenantSettingsViewModel";
 import type { AuditLogPagedResultJson as AuditLogPagedResult } from "@core/domain/entities";
-import type { SystemSettingsJson as SystemSettingsResponse } from "@core/domain/entities";
 
 // Query keys
 /**
@@ -31,8 +30,6 @@ export const customizationKeys = {
   all: ["customization"] as const,
   auditLog: (page: number, tenantId?: string | null) =>
     [...customizationKeys.all, "audit-log", tenantId ?? null, page] as const,
-  systemSettings: (tenantId?: string | null) =>
-    [...customizationKeys.all, "system-settings", tenantId ?? null] as const,
 };
 
 // Structured preferences (user-friendly form)
@@ -68,7 +65,6 @@ export function useCustomizationViewModel() {
   const queryClient = useQueryClient();
   const tenantId = useCurrentTenantId();
   const { isImpersonating } = useAdminContext();
-  const canViewSystemSettings = usePermission(SYSTEM_PERMISSIONS.SYSTEM_SETTINGS_VIEW);
   const canUpdateSettingsPermission = usePermission(SYSTEM_PERMISSIONS.TENANT_SETTINGS_UPDATE);
   const canUpdateSettings = canUpdateSettingsPermission && !isImpersonating;
   const { setTheme } = useTheme();
@@ -85,15 +81,6 @@ export function useCustomizationViewModel() {
     queryKey: customizationKeys.auditLog(auditPage, tenantId),
     queryFn: () => customizationService.getAuditLog(auditPage, 10),
     staleTime: 30 * 1000,
-  });
-
-  // ─── System Settings Query ──────────────────────────
-  const systemSettingsQuery = useQuery<SystemSettingsResponse>({
-    queryKey: customizationKeys.systemSettings(tenantId),
-    queryFn: () => customizationService.getSystemSettings(),
-    enabled: canViewSystemSettings,
-    staleTime: 5 * 60 * 1000,
-    retry: false,
   });
 
   // ─── Read current DashboardThemeJson preferences safely post-mount ──
@@ -267,12 +254,6 @@ export function useCustomizationViewModel() {
     isAuditLogLoading: auditLogQuery.isLoading,
     auditPage,
     setAuditPage,
-    // System Settings
-    canViewSystemSettings,
-    systemSettings: systemSettingsQuery.data,
-    isSystemSettingsLoading:
-      canViewSystemSettings && systemSettingsQuery.isPending && systemSettingsQuery.isFetching,
-    systemSettingsError: systemSettingsQuery.error,
     // Authorization
     canUpdateSettings,
     // Tenant Display Preferences (DashboardThemeJson form)

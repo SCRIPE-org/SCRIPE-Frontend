@@ -7,7 +7,6 @@ import { useCustomizationViewModel } from "../viewmodels/useCustomizationViewMod
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
-import { Skeleton } from "@core/ui/skeleton";
 import { Switch } from "@core/ui/switch";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
@@ -35,7 +34,7 @@ function changeTypeTone(changeType: string): CellStatusDotTone {
 }
 
 /**
- * CustomizationSection — Unpublished Draft Lifecycle + Audit Log + Admin Preferences + System Settings.
+ * CustomizationSection — Unpublished Draft Lifecycle + Audit Log + Admin Preferences.
  * Basic branding saves directly via the main settings form (`SCRIPE-825` lean governed branding).
  */
 export function CustomizationSection({ settings }: CustomizationSectionProps) {
@@ -267,78 +266,6 @@ export function CustomizationSection({ settings }: CustomizationSectionProps) {
           </>
         </CardContent>
       </Card>
-
-      {/* ── System Settings (Platform Defaults) ──── */}
-      {vm.canViewSystemSettings && !vm.systemSettingsError && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Settings className="h-5 w-5" aria-hidden="true" />
-              {c("systemSettings")}
-            </CardTitle>
-            <CardDescription>{c("systemSettingsDesc")}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {vm.isSystemSettingsLoading ? (
-              <Skeleton className="h-[100px] w-full" />
-            ) : (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                <SystemSettingCard
-                  label={c("defaultTheme")}
-                  value={vm.systemSettings?.defaultThemeJson}
-                  emptyText={c("notConfigured")}
-                />
-                <SystemSettingCard
-                  label={c("layoutCatalog")}
-                  value={vm.systemSettings?.layoutCatalogJson}
-                  emptyText={c("notConfigured")}
-                />
-                <SystemSettingCard
-                  label={c("slotRegistry")}
-                  value={vm.systemSettings?.slotRegistryJson}
-                  emptyText={c("notConfigured")}
-                />
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-    </div>
-  );
-}
-
-/** Renders a system setting value or a friendly "not configured" message */
-function SystemSettingCard({
-  label,
-  value,
-  emptyText,
-}: {
-  label: string;
-  value?: string | null;
-  emptyText: string;
-}) {
-  const displayValue = (() => {
-    if (!value) return null;
-    try {
-      return JSON.stringify(JSON.parse(value), null, 2);
-    } catch {
-      return value;
-    }
-  })();
-
-  return (
-    <div>
-      <p className="mb-1 text-sm font-medium text-nx-ink">{label}</p>
-      {displayValue ? (
-        <pre className="max-h-32 overflow-auto rounded-nx-sm bg-nx-raised p-2 text-xs text-nx-ink-2">
-          {displayValue}
-        </pre>
-      ) : (
-        <div className="flex items-center gap-2 rounded-nx-sm border border-dashed border-nx-line p-3 text-xs text-nx-ink-3">
-          <Info className="h-3 w-3 shrink-0" aria-hidden="true" />
-          {emptyText}
-        </div>
-      )}
     </div>
   );
 }
