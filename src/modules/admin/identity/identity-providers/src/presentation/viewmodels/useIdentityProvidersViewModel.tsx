@@ -243,8 +243,8 @@ export function useIdentityProvidersViewModel() {
           type: "switch" as const,
         },
         {
-          name: "enabledForUsers",
-          label: t("identityProviders.enabledForUsers"),
+          name: "enabledForCustomerAccounts",
+          label: t("identityProviders.enabledForCustomerAccounts"),
           type: "switch" as const,
         },
         {
@@ -297,8 +297,8 @@ export function useIdentityProvidersViewModel() {
           type: "switch" as const,
         },
         {
-          name: "enabledForUsers",
-          label: t("identityProviders.enabledForUsers"),
+          name: "enabledForCustomerAccounts",
+          label: t("identityProviders.enabledForCustomerAccounts"),
           type: "switch" as const,
         },
         {
@@ -321,7 +321,7 @@ export function useIdentityProvidersViewModel() {
         clientSecret: "",
         scopes: "openid profile email",
         enabledForAdmins: true,
-        enabledForUsers: true,
+        enabledForCustomerAccounts: true,
         buttonColor: "",
         buttonLabel: "",
       },
@@ -330,7 +330,7 @@ export function useIdentityProvidersViewModel() {
         name: item.name,
         slug: item.slug,
         enabledForAdmins: item.enabledForAdmins,
-        enabledForUsers: item.enabledForUsers,
+        enabledForCustomerAccounts: item.enabledForCustomerAccounts,
         buttonColor: item.buttonColor || "",
       }),
       getItemDisplayName: (item: IdentityProviderListItem) => item.name,
@@ -431,16 +431,16 @@ export function useIdentityProvidersViewModel() {
                 {t("identityProviders.badgeAdmin")}
               </Badge>
             )}
-            {item.enabledForUsers && (
+            {item.enabledForCustomerAccounts && (
               <Badge
                 variant="outline"
                 className="gap-1 border-info/30 bg-info/10 text-xs text-info"
               >
                 <Users className="h-3 w-3" aria-hidden="true" />
-                {t("identityProviders.badgeUser")}
+                {t("identityProviders.badgeCustomerAccount")}
               </Badge>
             )}
-            {!item.enabledForAdmins && !item.enabledForUsers && (
+            {!item.enabledForAdmins && !item.enabledForCustomerAccounts && (
               <span className="text-xs text-nx-ink-3">{t("identityProviders.scopeNone")}</span>
             )}
           </div>

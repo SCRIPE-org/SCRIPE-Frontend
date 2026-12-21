@@ -3006,7 +3006,7 @@ export const en = {
       "party.organization": "Organizations",
       "party.relationship": "Relationships",
       "party.contact-point": "Contact Points",
-      "identity.user": "Users",
+      "identity.customer-account": "Customer accounts",
     },
     confirmExit: {
       title: "Discard Unsaved Import Progress?",

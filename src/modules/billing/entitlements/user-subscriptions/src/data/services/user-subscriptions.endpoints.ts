@@ -12,5 +12,5 @@ export const USER_SUBSCRIPTIONS_ENDPOINTS = {
   CURRENT: `${V1}/user-subscriptions/current`,
   CANCEL_CURRENT: `${V1}/user-subscriptions/current/cancel`,
   CHANGE_PLAN: (id: string) => `${V1}/user-subscriptions/${id}/change-plan`,
-  USERS_LIST: `${V1}/Users`,
+  CUSTOMER_ACCOUNTS_LIST: `${V1}/customer-accounts`,
 } as const;

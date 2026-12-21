@@ -2,7 +2,7 @@
  * TenantIdentityProviderDialog — Create/Edit dialog for Platform-Admin Tenant-Scoped IdPs.
  *
  * Supports OIDC, OAuth 2.0, and SAML 2.0 providers with IsActive, TrustIdpMfa,
- * EnabledForAdmins, EnabledForUsers, and optimistic concurrency (RowVersion).
+ * EnabledForAdmins, EnabledForCustomerAccounts, and optimistic concurrency (RowVersion).
  *
  * @module tenants/presentation/components/dialogs
  */

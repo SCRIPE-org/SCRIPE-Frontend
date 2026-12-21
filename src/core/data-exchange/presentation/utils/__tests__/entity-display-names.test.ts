@@ -122,19 +122,19 @@ describe("getEntityDisplayName", () => {
         displayNameAr: "أفراد عالميون",
       },
       {
-        entityKey: "identity.user",
+        entityKey: "identity.customer-account",
         displayNameEn: "Platform Accounts",
         displayNameAr: "حسابات المنصة",
       },
     ]);
 
     expect(getEntityDisplayName("party.person", null, false)).toBe("Global Individuals");
-    expect(getEntityDisplayName("identity.user", null, true)).toBe("حسابات المنصة");
+    expect(getEntityDisplayName("identity.customer-account", null, true)).toBe("حسابات المنصة");
 
     clearEntityDisplayNameCache();
 
     // After clearing cache, falls back to t(...) or capitalized name
     expect(getEntityDisplayName("party.person", mockT, false)).toBe("Persons");
-    expect(getEntityDisplayName("identity.user", null, false)).toBe("User");
+    expect(getEntityDisplayName("identity.customer-account", null, false)).toBe("Customer Account");
   });
 });

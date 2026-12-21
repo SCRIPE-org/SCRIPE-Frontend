@@ -1,11 +1,11 @@
 /**
- * Users Domain Entity
+ * CustomerAccounts Domain Entity
  *
  * Rich domain entity with computed properties.
  * Used in the presentation layer — never raw DTOs.
  */
 
-export interface UsersEntityData {
+export interface CustomerAccountsEntityData {
   id: string;
   username: string;
   firstName: string;
@@ -27,11 +27,11 @@ export interface UsersEntityData {
 }
 
 /**
- * Domain model representing a Users Entity structure.
+ * Domain model representing a CustomerAccounts Entity structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
  */
-export class UsersEntity {
-  constructor(private readonly data: UsersEntityData) {}
+export class CustomerAccountsEntity {
+  constructor(private readonly data: CustomerAccountsEntityData) {}
 
   get id() {
     return this.data.id;
@@ -106,7 +106,7 @@ export class UsersEntity {
   }
 
   /** Immutable update */
-  copyWith(updates: Partial<UsersEntityData>): UsersEntity {
-    return new UsersEntity({ ...this.data, ...updates });
+  copyWith(updates: Partial<CustomerAccountsEntityData>): CustomerAccountsEntity {
+    return new CustomerAccountsEntity({ ...this.data, ...updates });
   }
 }

@@ -95,12 +95,15 @@ export function useGuardRecovery(
 
     // Fence BEFORE dispatching upstream /logout if a sibling tab currently holds a live session cookie.
     const { diverged: preSignOutDiverged, persistedKey: preSignOutPersistedKey } =
-      detectPrincipalDivergence({ storeUser: appState.user });
+      detectPrincipalDivergence({
+        storeUser: appState.user,
+        storePrincipalType: appState.principalType,
+      });
     const tabOwnerKey =
       getActivePrincipalKey() ??
       (appState.user?.id
         ? formatActivePrincipalKey({
-            principalType: "admin",
+            principalType: useAppStore.getState().principalType,
             tenantId: appState.user.tenantId ?? null,
             principalId: String(appState.user.id),
           })
@@ -156,7 +159,7 @@ export function useGuardRecovery(
       tenantId: appState.user?.tenantId ?? null,
       tenantCode: appState.tenantCode ?? null,
       principalId: appState.user?.id ? String(appState.user.id) : null,
-      principalType: "admin",
+      principalType: useAppStore.getState().principalType,
       sessionInstanceId: capturedSessionInstanceId,
       logoutScope: "app",
     };

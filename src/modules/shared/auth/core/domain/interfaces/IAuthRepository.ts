@@ -22,7 +22,7 @@ export interface PostMfaHandoffResult {
 export interface Verify2FAOptions {
   returnOrigin?: string | null;
   returnPath?: string | null;
-  principalType?: "admin" | "user";
+  principalType?: "admin" | "customer_account";
 }
 
 /** Result of a successful login, carrying subscription metadata alongside the User */
@@ -51,7 +51,10 @@ export interface IAuthRepository {
     options?: Verify2FAOptions,
   ): Promise<LoginResult>;
   logout(logoutScope?: "app" | "central"): Promise<void>;
-  getCurrentPrincipal(): Promise<User>;
+  getCurrentPrincipal(
+    principalType?: "admin" | "customer_account",
+    accessToken?: string,
+  ): Promise<User>;
   hasToken(): boolean;
   refreshToken(options?: {
     skipAdapterCleanupMarker?: boolean;

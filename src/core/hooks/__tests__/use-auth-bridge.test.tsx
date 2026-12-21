@@ -118,6 +118,7 @@ describe("use-auth-bridge (FE-039 decoupled hooks)", () => {
       },
     });
     useAppStore.setState({
+      principalType: "admin",
       user: {
         id: "user-1",
         username: "admin",
@@ -257,6 +258,7 @@ describe("use-auth-bridge (FE-039 decoupled hooks)", () => {
     secureTokenService.setAccessToken("active-jwt-token");
     setActivePrincipalKey("admin:tenant-1:user-1");
     useAppStore.setState({
+      principalType: "admin",
       user: {
         id: "user-1",
         tenantId: "tenant-1",

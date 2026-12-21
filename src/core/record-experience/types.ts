@@ -46,7 +46,7 @@ export interface RecordDisplayPreferencesState {
 export type RecordComplexity = "simple" | "standard" | "rich";
 
 export interface RecordExperienceCapability {
-  /** Stable, explicit registry identifier (e.g. `"identity.users"`, `"crm.leads"`). */
+  /** Stable, explicit registry identifier (e.g. `"identity.customer-accounts"`, `"crm.leads"`). */
   registryKey: string;
   /** Domain-supported presentation hosts for viewing a record. */
   allowedViewModes: readonly RecordViewMode[];

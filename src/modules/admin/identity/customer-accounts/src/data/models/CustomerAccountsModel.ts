@@ -1,12 +1,12 @@
 /**
- * Users Data Models
+ * CustomerAccounts Data Models
  *
  * Raw DTO types matching backend response shapes exactly.
  * These are used only in the data layer — never in presentation.
  */
 
-/** Matches backend UserListResponse */
-export interface UsersListModel {
+/** Matches backend CustomerAccountListResponse */
+export interface CustomerAccountsListModel {
   id: string;
   username: string;
   firstName: string | null;
@@ -15,8 +15,8 @@ export interface UsersListModel {
   isActive: boolean;
 }
 
-/** Matches backend UserResponse (full detail) */
-export interface UsersDetailModel {
+/** Matches backend CustomerAccountResponse (full detail) */
+export interface CustomerAccountsDetailModel {
   id: string;
   username: string;
   firstName: string | null;
@@ -37,8 +37,8 @@ export interface UsersDetailModel {
   createdAt: string;
 }
 
-/** Matches backend UpdateUserRequest */
-export interface UpdateUserModel {
+/** Matches backend UpdateCustomerAccountRequest */
+export interface UpdateCustomerAccountModel {
   firstName?: string | null;
   lastName?: string | null;
   middleName?: string | null;

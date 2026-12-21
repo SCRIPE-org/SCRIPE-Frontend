@@ -103,6 +103,62 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     }
   });
 
+  it("refreshes a customer session without adopting inline admin grants", async () => {
+    const serviceRefresh = vi.fn().mockResolvedValue(
+      LoginResponseModel.fromJson({
+        success: true,
+        accessToken: VALID_ROTATED_JWT,
+        userProfile: { id: "u-1", username: "admin", permissions: ["roles.view"] } as never,
+      }),
+    );
+    const repo = new AuthRepository(makeAuthService(serviceRefresh));
+    useAppStore.setState({ principalType: "customer_account" });
+    try {
+      const result = await repo.refreshToken();
+      expect(serviceRefresh).toHaveBeenCalledWith(expect.anything(), "customer_account");
+      expect(result.kind).toBe("ok");
+      if (result.kind === "ok") {
+        expect(result.value.isSuccessful).toBe(true);
+        expect(result.value.userProfile).toBeNull();
+      }
+    } finally {
+      useAppStore.setState({ principalType: null });
+    }
+  });
+
+  it("keeps policy-less customer adoption blocked without querying the admin profile", async () => {
+    const getCurrentPrincipal = vi.fn();
+    const repo = new AuthRepository({
+      refreshToken: vi.fn(),
+      getCurrentPrincipal,
+    } as unknown as IAuthService);
+    useAppStore.setState({ principalType: "customer_account" });
+    storageMap.set(
+      "scr_auth_refresh_lease",
+      JSON.stringify({ owner: "other-tab", expiresAt: Date.now() + 5000 }),
+    );
+    try {
+      const refresh = repo.refreshToken();
+      setTimeout(() => {
+        storageMap.delete("scr_auth_refresh_lease");
+        (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
+          type: "TOKEN_REFRESHED",
+          accessToken: VALID_ROTATED_JWT,
+          scope: { tenantId: "t-1", principalUsername: "admin", principalType: "customer_account" },
+        });
+      }, 10);
+      const result = await refresh;
+      expect(result.kind).toBe("err");
+      if (result.kind === "err") {
+        expect(result.error).toBeInstanceOf(TransientSessionRefreshError);
+      }
+      expect(hasPendingAdoptedPolicyVerification(VALID_ROTATED_JWT)).toBe(true);
+      expect(getCurrentPrincipal).not.toHaveBeenCalled();
+    } finally {
+      useAppStore.setState({ principalType: null });
+    }
+  });
+
   it("coalesces concurrent RouteGuard AuthRepository + ApiService 401 refresh calls into one network flight", async () => {
     let resolveService!: (model: LoginResponseModel) => void;
     const serviceRefresh = vi.fn(

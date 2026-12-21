@@ -32,7 +32,11 @@ import type {
 } from "../../domain/types/AuthTypes";
 import { AuthMapper } from "../mappers/AuthMapper";
 import { appLogger } from "@core/common/logger";
-import { LoginRequestModel, type UserProfileJson } from "../models/AuthModel";
+import {
+  LoginRequestModel,
+  type CustomerAccountProfileJson,
+  type UserProfileJson,
+} from "../models/AuthModel";
 import { getBrowserDeviceInfo } from "../utils/browser-device-info";
 import { Verify2FARequestModel } from "../models/TwoFactorModels";
 import type { IAuthService } from "../../domain/interfaces/IAuthService";
@@ -126,7 +130,7 @@ export class AuthRepository implements IAuthRepository {
       if (mappedUser) {
         user = mappedUser;
       } else {
-        user = await this.getCurrentPrincipal();
+        user = await this.getCurrentPrincipal("admin");
       }
 
       return {
@@ -167,12 +171,15 @@ export class AuthRepository implements IAuthRepository {
       options?.principalType ?? "admin",
     );
     const responseModel = await this.service.verify2FA(requestModel);
+    const isCustomer = requestModel.principalType === "customer_account";
 
     appLogger.auth("2FA verification successful");
 
     if (responseModel.handoffCode && responseModel.handoffState && responseModel.returnOrigin) {
       return {
-        user: AuthMapper.userFromUnknown(responseModel.userProfile) ?? (null as unknown as User),
+        user:
+          (isCustomer ? null : AuthMapper.userFromUnknown(responseModel.userProfile)) ??
+          (null as unknown as User),
         mustChangePassword: responseModel.mustChangePassword ?? false,
         requireMfaEnrollment: responseModel.requireMfaEnrollment ?? false,
         subscriptionStatus: responseModel.subscriptionStatus ?? null,
@@ -189,18 +196,15 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
+      // Check the customer self profile before publishing the token or rotating a session.
+      const profile = isCustomer
+        ? await this.getCurrentPrincipal("customer_account", responseModel.accessToken)
+        : AuthMapper.userFromUnknown(responseModel.userProfile);
       this.refreshMarkers.clear();
       authBroadcast.rotateSessionInstanceId?.();
       recordRefreshSuccess();
       secureTokenService.setAccessToken(responseModel.accessToken);
-
-      let user: User;
-      const mappedUser = AuthMapper.userFromUnknown(responseModel.userProfile);
-      if (mappedUser) {
-        user = mappedUser;
-      } else {
-        user = await this.getCurrentPrincipal();
-      }
+      const user = profile ?? (await this.getCurrentPrincipal("admin"));
 
       return {
         user,
@@ -235,12 +239,14 @@ export class AuthRepository implements IAuthRepository {
       tenantId: appState.user?.tenantId ?? null,
       tenantCode: appState.tenantCode ?? null,
       principalId: appState.user?.id ? String(appState.user.id) : null,
-      principalType: "admin" as const,
+      principalType: appState.principalType,
       sessionInstanceId: authBroadcast.getSessionInstanceId?.() ?? null,
       logoutScope,
     };
     try {
-      await this.service.logout(logoutScope);
+      if (appState.principalType === "customer_account")
+        await this.service.logout(logoutScope, "customer_account");
+      else await this.service.logout(logoutScope);
     } catch (error) {
       appLogger.warn("Logout API call failed, clearing tokens locally:", error);
     } finally {
@@ -261,8 +267,21 @@ export class AuthRepository implements IAuthRepository {
     }
   }
 
-  async getCurrentPrincipal(): Promise<User> {
+  async getCurrentPrincipal(
+    principalType: "admin" | "customer_account" = useAppStore.getState().principalType ?? "admin",
+    accessToken?: string,
+  ): Promise<User> {
     try {
+      if (principalType === "customer_account") {
+        const profile = await this.service.getCurrentPrincipal<CustomerAccountProfileJson | string>(
+          {
+            principalType,
+            ...(accessToken !== undefined ? { skipAuthRefresh: true, accessToken } : {}),
+          },
+        );
+        return AuthMapper.customerAccountFromJson(profile);
+      }
+      if (principalType !== "admin") throw new Error("invalid_principal_type");
       const response = await this.service.getCurrentPrincipal<UserProfileJson | string>();
       return AuthMapper.userFromJson(response);
     } catch (error) {
@@ -510,7 +529,7 @@ export class AuthRepository implements IAuthRepository {
       if (mappedUser) {
         user = mappedUser;
       } else {
-        user = await this.getCurrentPrincipal();
+        user = await this.getCurrentPrincipal("admin");
       }
 
       return {
@@ -543,6 +562,7 @@ export class AuthRepository implements IAuthRepository {
     );
     const { diverged, persistedKey } = detectPrincipalDivergence({
       storeUser: useAppStore.getState().user,
+      storePrincipalType: useAppStore.getState().principalType,
     });
     const siblingOwnsPersistedStore = Boolean(diverged && persistedKey !== null);
 

@@ -11,7 +11,7 @@
  *
  * WHAT THIS FILE IS GUARDING, in order of how expensive the mistake is:
  *
- *  1. USERREFERENCE MUST NOT GET A PICKER. Its target allowlist is exactly one key (`identity.user`)
+ *  1. USERREFERENCE MUST NOT GET A PICKER. Its target allowlist is exactly one key (`identity.customer-account`)
  *     and its handler already resolves that target for an unpinned field. A dropdown offering one
  *     choice implies a decision the admin does not have.
  *  2. AN EMPTY AVAILABLE-TYPES LIST IS NOT AN ERROR, and is not a silently blank dropdown either. The
@@ -66,12 +66,12 @@ globalThis.ResizeObserver ??= class {
 
 /**
  * Real registry shapes, transcribed from the backend's own `registry.Register(...)` calls:
- * `identity.user` is ("Identity", "User", "المستخدم"), and the module prefixes are what make the
+ * `identity.customer-account` is ("Identity", "User", "المستخدم"), and the module prefixes are what make the
  * owningModule sort read as a grouping.
  */
 const TYPES: EntityLookupType[] = [
   {
-    key: "identity.user",
+    key: "identity.customer-account",
     owningModule: "Identity",
     displayNameEn: "User",
     displayNameAr: "المستخدم",
@@ -200,9 +200,9 @@ describe("reference target picker field config", () => {
       "entitlements.lead",
       "entitlements.tenant-plan",
       "hrms.staff-member",
-      "identity.user",
+      "identity.customer-account",
     ]);
-    expect(options[4].label).toBe("User (identity.user)");
+    expect(options[4].label).toBe("User (identity.customer-account)");
   });
 
   it("groups by owning module through sort order, since there is no optgroup primitive here", () => {
@@ -227,7 +227,7 @@ describe("reference target picker field config", () => {
     // must not be looked for there.
     const options = build({}, "ar").options!;
     expect(options[0].label).toBe(ar.customField.referenceTarget.unpinned);
-    expect(options.map((option) => option.label)).toContain("المستخدم (identity.user)");
+    expect(options.map((option) => option.label)).toContain("المستخدم (identity.customer-account)");
   });
 
   it("explains the pin on the create form and adds the re-point consequence on the edit form", () => {
@@ -325,7 +325,10 @@ describe("reference target picker through the real GenericForm", () => {
   });
 
   it("draws nothing at all for a UserReference definition", () => {
-    renderField({ valueType: "UserReference", referenceTargetEntityTypeKey: "identity.user" });
+    renderField({
+      valueType: "UserReference",
+      referenceTargetEntityTypeKey: "identity.customer-account",
+    });
 
     expect(screen.queryByRole("combobox", { name: PICKER_NAME })).not.toBeInTheDocument();
   });
@@ -342,7 +345,7 @@ describe("reference target picker through the real GenericForm", () => {
     // and the update command full-replaces the column. If the hidden field dropped the key, editing
     // this definition's label would unpin it.
     const { container } = renderField(
-      { valueType: "UserReference", referenceTargetEntityTypeKey: "identity.user" },
+      { valueType: "UserReference", referenceTargetEntityTypeKey: "identity.customer-account" },
       onSubmit,
     );
 
@@ -354,7 +357,7 @@ describe("reference target picker through the real GenericForm", () => {
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
     expect(onSubmit.mock.calls[0][0]).toMatchObject({
-      referenceTargetEntityTypeKey: "identity.user",
+      referenceTargetEntityTypeKey: "identity.customer-account",
     });
   });
 
@@ -546,7 +549,7 @@ describe("reference target picker with incomplete wire data", () => {
       { value: "entitlements.lead", label: "Lead (entitlements.lead)" },
       { value: "entitlements.tenant-plan", label: "Tenant Plan (entitlements.tenant-plan)" },
       { value: "hrms.staff-member", label: "Staff Member (hrms.staff-member)" },
-      { value: "identity.user", label: "User (identity.user)" },
+      { value: "identity.customer-account", label: "User (identity.customer-account)" },
     ]);
 
     // Arabic is NOT the English order with Arabic labels: `خطة المستأجر` collates before `عميل محتمل` under
@@ -558,7 +561,7 @@ describe("reference target picker with incomplete wire data", () => {
       { value: "entitlements.tenant-plan", label: "خطة المستأجر (entitlements.tenant-plan)" },
       { value: "entitlements.lead", label: "عميل محتمل (entitlements.lead)" },
       { value: "hrms.staff-member", label: "عضو الفريق (hrms.staff-member)" },
-      { value: "identity.user", label: "المستخدم (identity.user)" },
+      { value: "identity.customer-account", label: "المستخدم (identity.customer-account)" },
     ]);
   });
 

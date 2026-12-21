@@ -3,7 +3,7 @@ import { parseCookie, stringifySetCookie } from "cookie";
 export const RELAY_COOKIE_PROD = "__Host-scripe_refresh_token";
 export const RELAY_COOKIE_DEV_HTTP = "scripe_custom_refresh_token";
 
-export type RelayPrincipalType = "admin" | "user";
+export type RelayPrincipalType = "admin" | "customer_account";
 
 export interface ParsedRelayCookie {
   principalType: RelayPrincipalType;
@@ -11,7 +11,7 @@ export interface ParsedRelayCookie {
 }
 
 export function isValidPrincipalType(value: unknown): value is RelayPrincipalType {
-  return value === "admin" || value === "user";
+  return value === "admin" || value === "customer_account";
 }
 
 export function readRelayCookie(
@@ -144,8 +144,17 @@ export function extractRelaySessionTokens(
       ? (bodyObj.data as Record<string, unknown>)
       : bodyObj;
 
-  const candidateType = headerPrincipal ?? unwrapped?.principalType ?? unwrapped?.type;
-  const principalType = isValidPrincipalType(candidateType) ? candidateType : null;
+  const declarations = [
+    headerPrincipal,
+    unwrapped?.principalType,
+    unwrapped?.principal_type,
+    unwrapped?.type,
+  ].filter((value) => value !== undefined && value !== null);
+  const candidateType = declarations[0];
+  const principalType =
+    isValidPrincipalType(candidateType) && declarations.every((value) => value === candidateType)
+      ? candidateType
+      : null;
 
   const rawMaxAge = upstreamResponse.headers.get("x-scripe-relay-refresh-maxage");
   const parsedMaxAge = rawMaxAge ? Number.parseInt(rawMaxAge, 10) : NaN;

@@ -56,11 +56,14 @@ export async function refreshAuthSession(
         tenantCode: appState.tenantCode ?? null,
         principalId: appState.user?.id ? String(appState.user.id) : null,
         principalUsername: appState.user?.username ?? null,
-        principalType: "admin",
+        principalType: appState.principalType,
         sessionInstanceId: authBroadcast.getSessionInstanceId?.() ?? null,
       },
       executeRefresh: async (signal) => {
-        const responseModel = await service.refreshToken(signal);
+        const responseModel =
+          appState.principalType === "customer_account"
+            ? await service.refreshToken(signal, "customer_account")
+            : await service.refreshToken(signal);
         if (!responseModel.isSuccessful || !responseModel.accessToken) {
           const rejected = new Error("Refresh failed") as Error & {
             isTerminalAuthFailure?: boolean;
@@ -158,7 +161,12 @@ export async function refreshAuthSession(
           requireMfaEnrollment = jwtRequireMfa;
           hasAuthoritativeMfaPolicy = true;
         }
-        if (typeof service.getCurrentPrincipal === "function") {
+        // Customer self profiles carry no MFA policy. A policy-less customer broadcast
+        // must rely on explicit token claims or remain behind the recovery gate.
+        if (
+          appState.principalType !== "customer_account" &&
+          typeof service.getCurrentPrincipal === "function"
+        ) {
           if (!isAdoptedTokenStillCurrent()) {
             throw createSessionSupersededError();
           }
@@ -300,7 +308,10 @@ export async function refreshAuthSession(
     if (!isNetworkTokenStillCurrent()) {
       throw createSessionSupersededError();
     }
-    const loginResponse = AuthMapper.loginResponseFromModel(coordinated.value);
+    const loginResponse = AuthMapper.loginResponseFromModel(
+      coordinated.value,
+      appState.principalType ?? "admin",
+    );
     const networkPolicySnapshot = {
       subscriptionStatus: loginResponse.subscriptionStatus ?? null,
       gracePhase: loginResponse.gracePhase ?? null,

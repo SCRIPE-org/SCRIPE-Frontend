@@ -257,13 +257,13 @@ export function IdentityProviderCard({
           )}
 
           {/* User Scope Badge */}
-          {item.enabledForUsers && (
+          {item.enabledForCustomerAccounts && (
             <Badge
               variant="outline"
               className="h-5 gap-1 border-info/30 bg-info/10 text-[10px] font-medium text-info"
             >
               <Users className="h-3 w-3" aria-hidden="true" />
-              {t("identityProviders.badgeUser")}
+              {t("identityProviders.badgeCustomerAccount")}
             </Badge>
           )}
 

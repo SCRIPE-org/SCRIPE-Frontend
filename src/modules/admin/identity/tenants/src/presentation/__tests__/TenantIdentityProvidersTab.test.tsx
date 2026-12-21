@@ -77,7 +77,7 @@ const sampleProvider: TenantIdentityProviderListItem = {
   slug: "ahly-okta",
   protocol: "oidc",
   enabledForAdmins: true,
-  enabledForUsers: false,
+  enabledForCustomerAccounts: false,
   isActive: true,
   trustIdpMfa: true,
   displayOrder: 1,

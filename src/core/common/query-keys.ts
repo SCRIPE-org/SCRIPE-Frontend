@@ -80,11 +80,11 @@ const tenants = {
   tree: () => ["tenants", "tree"] as const,
 };
 
-/** Identity — Users */
-const users = {
-  ...domain("users"),
-  profile: () => ["users", "profile"] as const,
-  byTenant: (tenantId: string) => ["users", "by-tenant", tenantId] as const,
+/** Identity — Customer accounts */
+const customerAccounts = {
+  ...domain("customer-accounts"),
+  profile: () => ["customer-accounts", "profile"] as const,
+  byTenant: (tenantId: string) => ["customer-accounts", "by-tenant", tenantId] as const,
 };
 
 /** Identity — User Groups */
@@ -416,7 +416,7 @@ export const qk = {
   admins,
   roles,
   tenants,
-  users,
+  customerAccounts,
   userGroups,
   permissions,
   identityProviders,

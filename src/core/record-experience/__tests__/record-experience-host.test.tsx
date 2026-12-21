@@ -32,14 +32,14 @@ vi.mock("@core/providers/i18n-provider", () => ({
 }));
 
 const USERS_CAP: RecordExperienceCapability = {
-  registryKey: "identity.users",
+  registryKey: "identity.customer-accounts",
   allowedViewModes: ["full_page", "side_sheet", "split_view", "expanded_row", "dialog"],
   allowedEditModes: ["full_page", "side_sheet", "dialog"],
   domainDefaultView: "side_sheet",
   domainDefaultEdit: "side_sheet",
   minSplitWidth: 940,
   minExpandedRowWidth: 640,
-  getCanonicalHref: (id) => `/admin/users/${id}`,
+  getCanonicalHref: (id) => `/customer-accounts/${id}`,
 };
 
 interface SampleRecord {
@@ -184,7 +184,7 @@ describe("RecordActionMenu, RecordActionBar & RecordExperienceHost — SCRIPE-82
   it("renders Split View on desktop, falls back non-destructively to Side Sheet on narrow width, restores Split View on widen, and preserves focus on close", () => {
     const splitPrefs: RecordDisplayPreferencesState = updateRegistryRecordOverride(
       createDefaultRecordDisplayPreferences(),
-      "identity.users",
+      "identity.customer-accounts",
       { viewMode: "split_view" },
     );
 
@@ -231,7 +231,7 @@ describe("RecordActionMenu, RecordActionBar & RecordExperienceHost — SCRIPE-82
     expect(screen.queryByTestId("record-host-split-view")).not.toBeInTheDocument();
     expect(screen.getByTestId("record-host-side-sheet-body")).toHaveTextContent("Omar Hassan");
     expect(screen.getByTestId("record-host-fallback-notice")).toBeInTheDocument();
-    expect(splitPrefs.registries["identity.users"]?.viewMode).toBe("split_view");
+    expect(splitPrefs.registries["identity.customer-accounts"]?.viewMode).toBe("split_view");
 
     // 3. Desktop widen (1440px): immediately restores Split View and focus returns to row trigger on close
     rerender(<Harness width={1440} />);
@@ -289,7 +289,7 @@ describe("RecordActionMenu, RecordActionBar & RecordExperienceHost — SCRIPE-82
     // 3. Expanded Row host
     const expandedPrefs = updateRegistryRecordOverride(
       createDefaultRecordDisplayPreferences(),
-      "identity.users",
+      "identity.customer-accounts",
       { viewMode: "expanded_row" },
     );
     rerender(
@@ -325,7 +325,7 @@ describe("RecordActionMenu, RecordActionBar & RecordExperienceHost — SCRIPE-82
         renderRecordContent={() => <div>Escalated</div>}
       />,
     );
-    expect(onNavigateFullPage).toHaveBeenCalledWith(record, "/admin/users/u-9");
+    expect(onNavigateFullPage).toHaveBeenCalledWith(record, "/customer-accounts/u-9");
   });
 
   it("binds pending confirmation strictly to the originating record and distinguishes records when activeRecordId is omitted", async () => {
@@ -358,7 +358,7 @@ describe("RecordActionMenu, RecordActionBar & RecordExperienceHost — SCRIPE-82
     const onNavigate = vi.fn();
     const fullPagePrefs = updateRegistryRecordOverride(
       createDefaultRecordDisplayPreferences(),
-      "identity.users",
+      "identity.customer-accounts",
       { viewMode: "full_page" },
     );
     const { rerender: rerenderHost } = render(

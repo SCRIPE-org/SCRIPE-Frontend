@@ -49,7 +49,7 @@ export interface AuthBroadcastScope {
   tenantCode?: string | null;
   principalId?: string | null;
   principalUsername?: string | null;
-  principalType?: "admin" | "user" | string | null;
+  principalType?: "admin" | "customer_account" | string | null;
   sessionInstanceId?: string | null;
   logoutScope?: "app" | "central";
 }
@@ -149,7 +149,7 @@ class AuthBroadcastService {
     if (tabKey) return tabKey;
     return appState.user?.id
       ? formatActivePrincipalKey({
-          principalType: "admin",
+          principalType: appState.principalType,
           tenantId: appState.user.tenantId ?? null,
           principalId: String(appState.user.id),
         })
@@ -167,9 +167,10 @@ class AuthBroadcastService {
 
     const appState = useAppStore.getState();
     const effectiveKey = this.getCurrentPrincipalKeyFromState();
-    const [, currentTenantIdRaw, currentPrincipalId] = effectiveKey
+    const [currentType, currentTenantIdRaw, currentPrincipalId] = effectiveKey
       ? effectiveKey.split(":")
       : [null, null, null];
+    if (scope.principalType && currentType && scope.principalType !== currentType) return false;
     const currentTenantId = currentTenantIdRaw === "platform" ? null : currentTenantIdRaw;
     const currentTenantCode = appState.tenantCode?.toUpperCase() ?? null;
 

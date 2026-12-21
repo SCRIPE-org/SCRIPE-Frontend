@@ -96,7 +96,7 @@ export interface Verify2FARequestJson {
 }
 
 export interface Verify2FARequestModel {
-  principalType?: "admin" | "user";
+  principalType?: "admin" | "customer_account";
   toJson(): Verify2FARequestJson;
 }
 

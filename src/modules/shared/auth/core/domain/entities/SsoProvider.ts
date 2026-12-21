@@ -82,7 +82,7 @@ export interface SsoCallbackResult {
   protocol?: string | null;
   returnOrigin?: string | null;
   returnPath?: string | null;
-  type?: "admin" | "user" | "unknown";
+  type?: "admin" | "customer_account" | "unknown";
   linked?: boolean;
   handoffCode?: string | null;
   handoffState?: string | null;

@@ -1,18 +1,21 @@
 /**
- * Users Mapper
+ * CustomerAccounts Mapper
  *
  * Converts raw DTOs from the API to domain entities.
  * Null-coalesces all nullable fields to safe defaults.
  */
 
-import { UsersEntity } from "../../domain/entities/UsersEntity";
-import type { UsersListModel, UsersDetailModel } from "../models/UsersModel";
+import { CustomerAccountsEntity } from "../../domain/entities/CustomerAccountsEntity";
+import type {
+  CustomerAccountsListModel,
+  CustomerAccountsDetailModel,
+} from "../models/CustomerAccountsModel";
 import { z } from "zod";
 import { safeParseApiResponse, uuidField, optionalString } from "@core/common/zod-utils";
 
 // ─── Zod Schemas ─────────────────────────────────────────────────────────────
 
-const UsersListModelSchema = z.object({
+const CustomerAccountsListModelSchema = z.object({
   id: uuidField(),
   username: optionalString(),
   firstName: optionalString(),
@@ -21,7 +24,7 @@ const UsersListModelSchema = z.object({
   isActive: z.boolean().optional().default(false),
 });
 
-const UsersDetailModelSchema = z.object({
+const CustomerAccountsDetailModelSchema = z.object({
   id: uuidField(),
   username: optionalString(),
   firstName: optionalString(),
@@ -45,12 +48,16 @@ const UsersDetailModelSchema = z.object({
 /**
  * Bidirectional data mapper orchestrating conversion between database DTO formats and frontend domain entities, enforcing null-safe defaults.
  */
-export class UsersMapper {
+export class CustomerAccountsMapper {
   /** Map list-level DTO → domain entity (subset of fields) */
-  static toEntity(dto: UsersListModel): UsersEntity {
-    const validated = safeParseApiResponse(UsersListModelSchema, dto, "UsersListItem");
+  static toEntity(dto: CustomerAccountsListModel): CustomerAccountsEntity {
+    const validated = safeParseApiResponse(
+      CustomerAccountsListModelSchema,
+      dto,
+      "CustomerAccountsListItem",
+    );
 
-    return new UsersEntity({
+    return new CustomerAccountsEntity({
       id: validated.id,
       username: validated.username ?? "",
       firstName: validated.firstName ?? "",
@@ -73,10 +80,14 @@ export class UsersMapper {
   }
 
   /** Map detail-level DTO → domain entity (all fields) */
-  static toDetailEntity(dto: UsersDetailModel): UsersEntity {
-    const validated = safeParseApiResponse(UsersDetailModelSchema, dto, "UsersDetail");
+  static toDetailEntity(dto: CustomerAccountsDetailModel): CustomerAccountsEntity {
+    const validated = safeParseApiResponse(
+      CustomerAccountsDetailModelSchema,
+      dto,
+      "CustomerAccountsDetail",
+    );
 
-    return new UsersEntity({
+    return new CustomerAccountsEntity({
       id: validated.id,
       username: validated.username ?? "",
       firstName: validated.firstName ?? "",

@@ -20,7 +20,7 @@ interface TenantIdpAccessAppearanceFieldsProps {
 }
 
 /**
- * Renders lifecycle/MFA switches (`isActive`, `trustIdpMfa`, `enabledForAdmins`, `enabledForUsers`)
+ * Renders lifecycle/MFA switches (`isActive`, `trustIdpMfa`, `enabledForAdmins`, `enabledForCustomerAccounts`)
  * and visual button settings (`iconUrl`, `buttonColor`, `displayOrder`).
  */
 export function TenantIdpAccessAppearanceFields({
@@ -76,15 +76,15 @@ export function TenantIdpAccessAppearanceFields({
 
         <div className="flex items-center justify-between rounded-nx-md border border-nx-line bg-nx-surface p-3">
           <div>
-            <Label htmlFor="tenant-idp-users" className="text-sm font-medium">
-              {t("tenant.idpEnabledForUsers")}
+            <Label htmlFor="tenant-idp-customer-accounts" className="text-sm font-medium">
+              {t("tenant.idpEnabledForCustomerAccounts")}
             </Label>
-            <p className="text-xs text-nx-ink-3">{t("tenant.idpEnabledForUsersHelp")}</p>
+            <p className="text-xs text-nx-ink-3">{t("tenant.idpEnabledForCustomerAccountsHelp")}</p>
           </div>
           <Switch
-            id="tenant-idp-users"
-            checked={form.enabledForUsers}
-            onCheckedChange={(checked) => onUpdateField("enabledForUsers", checked)}
+            id="tenant-idp-customer-accounts"
+            checked={form.enabledForCustomerAccounts}
+            onCheckedChange={(checked) => onUpdateField("enabledForCustomerAccounts", checked)}
           />
         </div>
       </div>

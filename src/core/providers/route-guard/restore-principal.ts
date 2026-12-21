@@ -82,7 +82,7 @@ export async function restoreGuardPrincipal(
       appLogger.debug("[RouteGuard] Session restored");
       if (!getActivePrincipalKey()) {
         syncActivePrincipalKey({
-          principalType: "admin",
+          principalType: useAppStore.getState().principalType,
           tenantId: user.tenantId ?? null,
           principalId: String(user.id),
         });

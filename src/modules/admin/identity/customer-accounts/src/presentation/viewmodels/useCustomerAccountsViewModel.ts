@@ -1,10 +1,10 @@
 /**
- * Users ViewModel
+ * CustomerAccounts ViewModel
  *
- * Handles all state management for the Users view using the generic CRUD pattern.
+ * Handles all state management for the CustomerAccounts view using the generic CRUD pattern.
  * Uses useCrudViewModel for standard CRUD + custom operations for toggle active and unlock.
  *
- * NOTE: No create operation — users self-register via UserAuthController.
+ * NOTE: No create operation — customer accounts self-register via CustomerAccountAuthController.
  */
 "use client";
 
@@ -12,8 +12,8 @@ import { useCallback } from "react";
 import { identityContainer } from "@modules/identity/di";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
-import type { UsersEntity } from "../../domain/entities/UsersEntity";
-import type { UpdateUserRequest } from "../../domain/interfaces/IUsersRepository";
+import type { CustomerAccountsEntity } from "../../domain/entities/CustomerAccountsEntity";
+import type { UpdateCustomerAccountRequest } from "../../domain/interfaces/ICustomerAccountsRepository";
 import type { CrudConfig } from "@core/crud/components/generic-crud-view";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
@@ -21,24 +21,24 @@ import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { qk } from "@core/common/query-keys";
 
 /**
- * React hook/ViewModel orchestrating state and data flows for users view model.
+ * React hook/ViewModel orchestrating state and data flows for customer accounts view model.
  * Manages TanStack Query hooks, query cache keys, and repository fetch requests.
  */
-export function useUsersViewModel() {
-  const { usersRepository } = identityContainer;
+export function useCustomerAccountsViewModel() {
+  const { customerAccountsRepository } = identityContainer;
   const { t } = useI18n();
   const queryClient = useQueryClient();
   const { success, error: toastError } = useEnhancedToast();
 
-  const queryKey = [...qk.users.all];
+  const queryKey = [...qk.customerAccounts.all];
 
   // ============ Core CRUD ViewModel ============
-  // No create (users self-register). Update + Delete only.
-  const vm = useCrudViewModel<UsersEntity, never, UpdateUserRequest>(
+  // No create (customer accounts self-register). Update + Delete only.
+  const vm = useCrudViewModel<CustomerAccountsEntity, never, UpdateCustomerAccountRequest>(
     queryKey,
     {
       getAll: async (params) => {
-        const res = await usersRepository.getAll({
+        const res = await customerAccountsRepository.getAll({
           page: params.page,
           pageSize: params.pageSize,
           search: params.search,
@@ -56,17 +56,17 @@ export function useUsersViewModel() {
         };
       },
       update: async (id, data) => {
-        await usersRepository.update(id, data);
+        await customerAccountsRepository.update(id, data);
         // No manual success() here on purpose -- deferSuccessEffects (below) holds
         // the toast until GenericCrudView confirms the custom-field save (if any)
         // also succeeded; firing it here unconditionally would defeat that.
-        return {} as UsersEntity;
+        return {} as CustomerAccountsEntity;
       },
       delete: async (id) => {
-        await usersRepository.delete(id);
+        await customerAccountsRepository.delete(id);
         success({
-          title: t("users.deleted"),
-          description: t("users.deletedDesc"),
+          title: t("customerAccounts.deleted"),
+          description: t("customerAccounts.deletedDesc"),
         });
       },
     },
@@ -76,9 +76,9 @@ export function useUsersViewModel() {
   // ============ Toggle Active Status ============
   const toggleActiveMutation = useMutation({
     mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
-      usersRepository.setActive(id, isActive),
+      customerAccountsRepository.setActive(id, isActive),
     onMutate: async ({ id, isActive }) => {
-      await queryClient.cancelQueries({ queryKey: qk.users.all });
+      await queryClient.cancelQueries({ queryKey: qk.customerAccounts.all });
       const previous = queryClient.getQueryData(queryKey);
       queryClient.setQueryData(queryKey, (old: unknown) => {
         if (!old || typeof old !== "object") return old;
@@ -94,23 +94,25 @@ export function useUsersViewModel() {
     },
     onSuccess: (_, { isActive }) => {
       success({
-        title: isActive ? t("users.activated") : t("users.deactivated"),
-        description: isActive ? t("users.activatedDesc") : t("users.deactivatedDesc"),
+        title: isActive ? t("customerAccounts.activated") : t("customerAccounts.deactivated"),
+        description: isActive
+          ? t("customerAccounts.activatedDesc")
+          : t("customerAccounts.deactivatedDesc"),
       });
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: qk.users.all });
+      queryClient.invalidateQueries({ queryKey: qk.customerAccounts.all });
     },
   });
 
   // ============ Unlock Account ============
   const unlockMutation = useMutation({
-    mutationFn: (id: string) => usersRepository.unlock(id),
+    mutationFn: (id: string) => customerAccountsRepository.unlock(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: qk.users.all });
+      queryClient.invalidateQueries({ queryKey: qk.customerAccounts.all });
       success({
-        title: t("users.unlocked"),
-        description: t("users.unlockedDesc"),
+        title: t("customerAccounts.unlocked"),
+        description: t("customerAccounts.unlockedDesc"),
       });
     },
     onError: (err: Error) => {
@@ -120,12 +122,12 @@ export function useUsersViewModel() {
 
   // ============ Bulk Operations ============
   const bulkActivateMutation = useMutation({
-    mutationFn: (ids: string[]) => usersRepository.bulkActivate(ids),
+    mutationFn: (ids: string[]) => customerAccountsRepository.bulkActivate(ids),
     onSuccess: (count) => {
-      queryClient.invalidateQueries({ queryKey: qk.users.all });
+      queryClient.invalidateQueries({ queryKey: qk.customerAccounts.all });
       success({
-        title: t("users.bulkActivated"),
-        description: `${count} ${t("users.usersActivated")}.`,
+        title: t("customerAccounts.bulkActivated"),
+        description: `${count} ${t("customerAccounts.customerAccountsActivated")}.`,
       });
     },
     onError: (err: Error) => {
@@ -134,12 +136,12 @@ export function useUsersViewModel() {
   });
 
   const bulkDeactivateMutation = useMutation({
-    mutationFn: (ids: string[]) => usersRepository.bulkDeactivate(ids),
+    mutationFn: (ids: string[]) => customerAccountsRepository.bulkDeactivate(ids),
     onSuccess: (count) => {
-      queryClient.invalidateQueries({ queryKey: qk.users.all });
+      queryClient.invalidateQueries({ queryKey: qk.customerAccounts.all });
       success({
-        title: t("users.bulkDeactivated"),
-        description: `${count} ${t("users.usersDeactivated")}.`,
+        title: t("customerAccounts.bulkDeactivated"),
+        description: `${count} ${t("customerAccounts.customerAccountsDeactivated")}.`,
       });
     },
     onError: (err: Error) => {
@@ -148,12 +150,12 @@ export function useUsersViewModel() {
   });
 
   const bulkDeleteMutation = useMutation({
-    mutationFn: (ids: string[]) => usersRepository.bulkDelete(ids),
+    mutationFn: (ids: string[]) => customerAccountsRepository.bulkDelete(ids),
     onSuccess: (count) => {
-      queryClient.invalidateQueries({ queryKey: qk.users.all });
+      queryClient.invalidateQueries({ queryKey: qk.customerAccounts.all });
       success({
-        title: t("users.bulkDeleted"),
-        description: `${count} ${t("users.usersDeleted")}.`,
+        title: t("customerAccounts.bulkDeleted"),
+        description: `${count} ${t("customerAccounts.customerAccountsDeleted")}.`,
       });
     },
     onError: (err: Error) => {
@@ -189,74 +191,74 @@ export function useUsersViewModel() {
 
   // ============ Config Base ============
   const getConfigBase = useCallback(
-    (): Partial<CrudConfig<UsersEntity>> => ({
-      // No createFields — users self-register
+    (): Partial<CrudConfig<CustomerAccountsEntity>> => ({
+      // No createFields — customer accounts self-register
       editFields: [
         {
           name: "firstName",
-          label: t("users.columns.firstName"),
+          label: t("customerAccounts.columns.firstName"),
           type: "text" as const,
-          placeholder: t("users.placeholders.firstName"),
+          placeholder: t("customerAccounts.placeholders.firstName"),
         },
         {
           name: "lastName",
-          label: t("users.columns.lastName"),
+          label: t("customerAccounts.columns.lastName"),
           type: "text" as const,
-          placeholder: t("users.placeholders.lastName"),
+          placeholder: t("customerAccounts.placeholders.lastName"),
         },
         {
           name: "middleName",
-          label: t("users.columns.middleName"),
+          label: t("customerAccounts.columns.middleName"),
           type: "text" as const,
-          placeholder: t("users.placeholders.middleName"),
+          placeholder: t("customerAccounts.placeholders.middleName"),
         },
         {
           name: "country",
-          label: t("users.columns.country"),
+          label: t("customerAccounts.columns.country"),
           type: "text" as const,
-          placeholder: t("users.placeholders.country"),
+          placeholder: t("customerAccounts.placeholders.country"),
         },
         {
           name: "government",
-          label: t("users.columns.government"),
+          label: t("customerAccounts.columns.government"),
           type: "text" as const,
-          placeholder: t("users.placeholders.government"),
+          placeholder: t("customerAccounts.placeholders.government"),
         },
         {
           name: "city",
-          label: t("users.columns.city"),
+          label: t("customerAccounts.columns.city"),
           type: "text" as const,
-          placeholder: t("users.placeholders.city"),
+          placeholder: t("customerAccounts.placeholders.city"),
         },
         {
           name: "notes",
-          label: t("users.columns.notes"),
+          label: t("customerAccounts.columns.notes"),
           type: "textarea" as const,
-          placeholder: t("users.placeholders.notes"),
+          placeholder: t("customerAccounts.placeholders.notes"),
         },
         { name: "id", type: "hidden" as const, required: true },
       ],
-      editInitialValues: (user: UsersEntity) => ({
-        id: user.id,
-        firstName: user.firstName || "",
-        lastName: user.lastName || "",
-        middleName: user.middleName || "",
-        country: user.country || "",
-        government: user.government || "",
-        city: user.city || "",
+      editInitialValues: (customerAccount: CustomerAccountsEntity) => ({
+        id: customerAccount.id,
+        firstName: customerAccount.firstName || "",
+        lastName: customerAccount.lastName || "",
+        middleName: customerAccount.middleName || "",
+        country: customerAccount.country || "",
+        government: customerAccount.government || "",
+        city: customerAccount.city || "",
         notes: "",
       }),
-      getItemDisplayName: (user: UsersEntity) => user.displayName,
+      getItemDisplayName: (customerAccount: CustomerAccountsEntity) => customerAccount.displayName,
       enableBulkActions: true,
       deleteService: async (id: string) => {
-        await usersRepository.delete(id);
+        await customerAccountsRepository.delete(id);
       },
       permissions: {
-        canUpdate: SYSTEM_PERMISSIONS.USERS_UPDATE,
-        canDelete: SYSTEM_PERMISSIONS.USERS_DELETE,
+        canUpdate: SYSTEM_PERMISSIONS.CUSTOMER_ACCOUNTS_UPDATE,
+        canDelete: SYSTEM_PERMISSIONS.CUSTOMER_ACCOUNTS_DELETE,
       },
     }),
-    [t, usersRepository],
+    [t, customerAccountsRepository],
   );
 
   return {

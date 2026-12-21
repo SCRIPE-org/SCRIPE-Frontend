@@ -113,7 +113,7 @@ const PROVIDER_TEMPLATES: ProviderTemplate[] = [
       displayOrder: 3,
       isActive: true,
       enabledForAdmins: true,
-      enabledForUsers: true,
+      enabledForCustomerAccounts: true,
       claimMappingJson: JSON.stringify({
         email: "email",
         firstName: "name",
@@ -519,7 +519,7 @@ export function WellKnownProviderGallery({ onSelect, selectedId }: WellKnownProv
               onClick={() => {
                 onSelect({
                   enabledForAdmins: true,
-                  enabledForUsers: true,
+                  enabledForCustomerAccounts: true,
                   ...tpl.preset,
                   name: tpl.name,
                   slug: tpl.id,

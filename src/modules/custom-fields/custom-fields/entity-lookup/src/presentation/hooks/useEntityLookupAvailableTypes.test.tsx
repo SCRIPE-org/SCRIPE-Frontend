@@ -29,7 +29,7 @@ vi.mock("@core/providers/tenant-context-provider", () => ({
 
 const getAvailableTypes = vi.fn();
 
-/** Real registry shapes: `identity.user` is registered as ("Identity", "User", "المستخدم", "users"). */
+/** Real registry shapes: `identity.customer-account` is registered as ("Identity", "User", "المستخدم", "users"). */
 const TYPES: EntityLookupType[] = [
   {
     key: "hrms.staff-member",
@@ -38,7 +38,7 @@ const TYPES: EntityLookupType[] = [
     displayNameAr: "عضو الفريق",
   },
   {
-    key: "identity.user",
+    key: "identity.customer-account",
     owningModule: "Identity",
     displayNameEn: "User",
     displayNameAr: "المستخدم",

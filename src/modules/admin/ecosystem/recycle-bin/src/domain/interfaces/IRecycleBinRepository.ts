@@ -15,7 +15,7 @@ import type { DeletedItem } from "../entities/DeletedItem";
 export interface DeletedItemsGrouped {
   tenants: DeletedItem[];
   admins: DeletedItem[];
-  users: DeletedItem[];
+  customerAccounts: DeletedItem[];
   roles: DeletedItem[];
   userGroups: DeletedItem[];
   totalCount: number;

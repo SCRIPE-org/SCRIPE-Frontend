@@ -21,7 +21,7 @@ import type { CrudCalendarLayout } from "./views/CrudCalendarSection";
 
 /** Opt-in config wiring `GenericCrudView` to `RecordExperienceHost` and scoped Table Preferences. */
 export interface CrudRecordExperienceConfig<TItem = any> {
-  /** Stable explicit registry key (`e.g. "crm.leads"`, `"identity.users"`). */
+  /** Stable explicit registry key (`e.g. "crm.leads"`, `"identity.customer-accounts"`). */
   registryKey: string;
   /** Localized label shown inside the Table Preferences Record display sheet. */
   registryLabel?: string;

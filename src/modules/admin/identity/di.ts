@@ -20,7 +20,7 @@ import { TenantService } from "./tenants/src/data/services/TenantService";
 import { UserGroupService } from "./user-groups/src/data/services/UserGroupService";
 import { IdentityProviderService } from "./identity-providers/src/data/services/IdentityProviderService";
 import { OAuthAppService } from "./oauth-apps/src/data/services/OAuthAppService";
-import { UsersService } from "./users/src/data/services/UsersService";
+import { CustomerAccountsService } from "./customer-accounts/src/data/services/CustomerAccountsService";
 
 // Repositories
 import { AdminRepository } from "./admin/src/data/repositories/AdminRepository";
@@ -30,7 +30,7 @@ import { TenantRepository } from "./tenants/src/data/repositories/TenantReposito
 import { UserGroupRepository } from "./user-groups/src/data/repositories/UserGroupRepository";
 import { IdentityProviderRepository } from "./identity-providers/src/data/repositories/IdentityProviderRepository";
 import { OAuthAppRepository } from "./oauth-apps/src/data/repositories/OAuthAppRepository";
-import { UsersRepository } from "./users/src/data/repositories/UsersRepository";
+import { CustomerAccountsRepository } from "./customer-accounts/src/data/repositories/CustomerAccountsRepository";
 
 // Interfaces - Repositories
 import type { IAdminRepository } from "./admin/src/domain/interfaces/IAdminRepository";
@@ -40,7 +40,7 @@ import type { ITenantRepository } from "./tenants/src/domain/interfaces/ITenantR
 import type { IUserGroupRepository } from "./user-groups/src/domain/interfaces/IUserGroupRepository";
 import type { IIdentityProviderRepository } from "./identity-providers/src/domain/interfaces/IIdentityProviderRepository";
 import type { IOAuthAppRepository } from "./oauth-apps/src/domain/interfaces/IOAuthAppRepository";
-import type { IUsersRepository } from "./users/src/domain/interfaces/IUsersRepository";
+import type { ICustomerAccountsRepository } from "./customer-accounts/src/domain/interfaces/ICustomerAccountsRepository";
 
 // Interfaces - Services (from domain/interfaces, NOT data/services)
 import type { IAdminService } from "./admin/src/domain/interfaces/IAdminService";
@@ -62,7 +62,7 @@ export interface IdentityContainer {
   userGroupRepository: IUserGroupRepository;
   identityProviderRepository: IIdentityProviderRepository;
   oauthAppRepository: IOAuthAppRepository;
-  usersRepository: IUsersRepository;
+  customerAccountsRepository: ICustomerAccountsRepository;
 }
 
 let _container: IdentityContainer | null = null;
@@ -90,7 +90,7 @@ export function getIdentityContainer(): IdentityContainer {
         userGroupRepository: dummyProxy,
         identityProviderRepository: dummyProxy,
         oauthAppRepository: dummyProxy,
-        usersRepository: dummyProxy,
+        customerAccountsRepository: dummyProxy,
       };
     }
 
@@ -119,7 +119,9 @@ export function getIdentityContainer(): IdentityContainer {
         new IdentityProviderService(apiService),
       ),
       oauthAppRepository: new OAuthAppRepository(new OAuthAppService(apiService)),
-      usersRepository: new UsersRepository(new UsersService(apiService)),
+      customerAccountsRepository: new CustomerAccountsRepository(
+        new CustomerAccountsService(apiService),
+      ),
     };
   }
 
@@ -168,7 +170,7 @@ export const identityContainer = {
   get oauthAppRepository() {
     return getIdentityContainer().oauthAppRepository;
   },
-  get usersRepository() {
-    return getIdentityContainer().usersRepository;
+  get customerAccountsRepository() {
+    return getIdentityContainer().customerAccountsRepository;
   },
 };

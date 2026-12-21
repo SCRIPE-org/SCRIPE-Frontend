@@ -53,14 +53,16 @@ export class AuthService implements IAuthService {
   }
 
   async verify2FA(request: Verify2FARequestModel): Promise<Verify2FAResponseModel> {
-    const isUser = request.principalType === "user";
-    const endpoint = isUser
-      ? AUTH_CORE_ENDPOINTS.TWO_FA.USER_VERIFY
+    if (request.principalType !== "admin" && request.principalType !== "customer_account")
+      throw new Error("invalid_principal_type");
+    const isCustomerAccount = request.principalType === "customer_account";
+    const endpoint = isCustomerAccount
+      ? AUTH_CORE_ENDPOINTS.TWO_FA.CUSTOMER_ACCOUNT_VERIFY
       : AUTH_CORE_ENDPOINTS.TWO_FA.VERIFY;
     const payload = request.toJson();
     const json = isExternalCustomDomain()
       ? await postCustomDomainSessionRelay<Verify2FAResponseJson>("/api/auth/session/establish", {
-          mode: isUser ? "user-2fa" : "admin-2fa",
+          mode: isCustomerAccount ? "customer-account-2fa" : "admin-2fa",
           ...payload,
         })
       : await this.api.postPublic<Verify2FAResponseJson>(endpoint, payload);
@@ -71,34 +73,66 @@ export class AuthService implements IAuthService {
    * Logout — clears same-site httpOnly cookies directly, or forwards revocation + cookie
    * clearing through `/api/auth/session/logout` on verified external custom domains.
    */
-  async logout(logoutScope: "app" | "central" = "app"): Promise<void> {
+  async logout(
+    logoutScope: "app" | "central" = "app",
+    principalType: "admin" | "customer_account" = "admin",
+  ): Promise<void> {
     if (isExternalCustomDomain()) {
       await postCustomDomainSessionRelay("/api/auth/session/logout", { logoutScope });
       return;
     }
-    await this.api.post(AUTH_CORE_ENDPOINTS.LOGOUT, { logoutScope });
+    await this.api.post(
+      principalType === "customer_account"
+        ? AUTH_CORE_ENDPOINTS.CUSTOMER_ACCOUNT_LOGOUT
+        : AUTH_CORE_ENDPOINTS.LOGOUT,
+      { logoutScope },
+    );
   }
 
   /**
    * Refresh — reads same-site httpOnly cookie directly, or relays via first-party
    * `__Host-scripe_refresh_token` on verified external custom domains.
    */
-  async refreshToken(signal?: AbortSignal): Promise<LoginResponseModel> {
+  async refreshToken(
+    signal?: AbortSignal,
+    principalType: "admin" | "customer_account" = "admin",
+  ): Promise<LoginResponseModel> {
     const json = isExternalCustomDomain()
       ? await postCustomDomainSessionRelay<LoginResponseJson>(
           "/api/auth/session/refresh",
           {},
           signal ? { signal } : {},
         )
-      : await this.api.postPublic<LoginResponseJson>(AUTH_CORE_ENDPOINTS.REFRESH, {}, signal);
+      : await this.api.postPublic<LoginResponseJson>(
+          principalType === "customer_account"
+            ? AUTH_CORE_ENDPOINTS.CUSTOMER_ACCOUNT_REFRESH
+            : AUTH_CORE_ENDPOINTS.REFRESH,
+          {},
+          signal,
+        );
     return LoginResponseModel.fromJson(json);
   }
 
   async getCurrentPrincipal<T>(options?: {
+    principalType?: "admin" | "customer_account";
     skipAuthRefresh?: boolean;
     accessToken?: string;
     signal?: AbortSignal;
   }): Promise<T> {
+    const family = options?.principalType ?? "admin";
+    if (family !== "customer_account" && family !== "admin")
+      throw new Error("invalid_principal_type");
+    const endpoint =
+      family === "customer_account"
+        ? AUTH_CORE_ENDPOINTS.CUSTOMER_ACCOUNT_CURRENT
+        : AUTH_CORE_ENDPOINTS.PRINCIPAL;
+    if (
+      family === "customer_account" &&
+      options?.skipAuthRefresh &&
+      (!options.accessToken || typeof this.api.getPublic !== "function")
+    ) {
+      throw new Error("missing_customer_account_token");
+    }
     if (options?.skipAuthRefresh && typeof this.api.getPublic === "function") {
       const token = options.accessToken ?? secureTokenService.getAccessToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
@@ -116,7 +150,7 @@ export class AuthService implements IAuthService {
         : null;
       try {
         return await this.api.getPublic<T>(
-          AUTH_CORE_ENDPOINTS.PRINCIPAL,
+          endpoint,
           undefined,
           effectiveSignal,
           headers ? { headers } : undefined,
@@ -131,7 +165,7 @@ export class AuthService implements IAuthService {
         if (timer !== null) clearTimeout(timer);
       }
     }
-    return this.api.get<T>(AUTH_CORE_ENDPOINTS.PRINCIPAL);
+    return this.api.get<T>(endpoint);
   }
 
   async discoverWorkspaces(email: string): Promise<DiscoverWorkspacesResponseDto> {

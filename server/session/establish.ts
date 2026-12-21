@@ -2,7 +2,6 @@ import {
   buildSignedRelayHeaders,
   extractRelaySessionTokens,
   noStoreJson,
-  readRelayCookie,
   resolveUpstreamUrl,
   sanitizeRelayJsonPayload,
   setRelayCookie,
@@ -102,10 +101,10 @@ export async function establishSession(request: Request) {
       }
 
       if (refreshToken) {
-        const existingCookie = readRelayCookie(request, validation.ctx.isSecureTransport);
-        const resolvedPrincipalType =
-          principalType ?? plan.defaultPrincipalType ?? existingCookie?.principalType ?? null;
-        if (!resolvedPrincipalType) {
+        if (
+          !principalType ||
+          (plan.defaultPrincipalType && principalType !== plan.defaultPrincipalType)
+        ) {
           const failRes = noStoreJson({ error: "invalid_principal_type" }, 502);
           if (plan.consumeSsoNonce) {
             clearSsoBindingCookie(failRes, validation.ctx.isSecureTransport);
@@ -113,7 +112,7 @@ export async function establishSession(request: Request) {
           return failRes;
         }
         setRelayCookie(response, {
-          principalType: resolvedPrincipalType,
+          principalType,
           refreshToken,
           isSecureTransport: validation.ctx.isSecureTransport,
           maxAgeSeconds,

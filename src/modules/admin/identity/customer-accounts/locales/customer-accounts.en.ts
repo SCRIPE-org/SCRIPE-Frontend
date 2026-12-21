@@ -1,10 +1,10 @@
 export const en = {
-  users: {
-    title: "Users",
-    description: "Manage client users who self-registered or were bulk-imported via Data Exchange",
-    empty: "No users yet",
-    emptyDesc: "Client users appear here after self-registration or Data Exchange bulk import",
-    searchPlaceholder: "Search users...",
+  customerAccounts: {
+    title: "Customer accounts",
+    description: "Manage customer accounts created through self-registration or Data Exchange",
+    empty: "No customer accounts yet",
+    emptyDesc: "Customer accounts appear here after self-registration or Data Exchange bulk import",
+    searchPlaceholder: "Search customer accounts...",
 
     // Column headers
     columns: {
@@ -57,30 +57,31 @@ export const en = {
     },
 
     // Toast messages
-    updated: "User Updated",
-    updatedDesc: "User profile updated successfully.",
-    deleted: "User Deleted",
-    deletedDesc: "User has been deleted successfully.",
-    activated: "User Activated",
-    activatedDesc: "User has been activated.",
-    deactivated: "User Deactivated",
-    deactivatedDesc: "User has been deactivated.",
+    updated: "Customer account Updated",
+    updatedDesc: "Customer account profile updated successfully.",
+    deleted: "Customer account Deleted",
+    deletedDesc: "Customer account has been deleted successfully.",
+    activated: "Customer account Activated",
+    activatedDesc: "Customer account has been activated.",
+    deactivated: "Customer account Deactivated",
+    deactivatedDesc: "Customer account has been deactivated.",
     unlocked: "Account Unlocked",
-    unlockedDesc: "User account has been unlocked.",
+    unlockedDesc: "Customer account has been unlocked.",
     bulkActivated: "Bulk Activated",
-    usersActivated: "users activated",
+    customerAccountsActivated: "customer accounts activated",
     bulkDeactivated: "Bulk Deactivated",
-    usersDeactivated: "users deactivated",
+    customerAccountsDeactivated: "customer accounts deactivated",
     bulkDeleted: "Bulk Deleted",
-    usersDeleted: "users deleted",
+    customerAccountsDeleted: "customer accounts deleted",
 
     // Dialog titles
-    editTitle: "Edit User Profile",
-    deleteTitle: "Delete User",
-    deleteConfirm: "Are you sure you want to delete this user? This action cannot be undone.",
+    editTitle: "Edit Customer account Profile",
+    deleteTitle: "Delete Customer account",
+    deleteConfirm:
+      "Are you sure you want to delete this customer account? This action cannot be undone.",
 
     // Stats
-    totalUsers: "Total Users",
-    activeUsers: "Active",
+    totalCustomerAccounts: "Total Customer accounts",
+    activeCustomerAccounts: "Active",
   },
 };

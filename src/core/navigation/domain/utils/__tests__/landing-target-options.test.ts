@@ -565,10 +565,10 @@ describe("landing-target-options — lazy catalog merging, scope filtering, and 
           workspaceNameEn: "Administration",
           workspaceNameAr: "الإدارة",
           contextScope: "Both",
-          slug: "users",
-          nameEn: "Users",
+          slug: "customer-accounts",
+          nameEn: "Customer accounts",
           nameAr: "المستخدمون",
-          route: "/users",
+          route: "/customer-accounts",
           breadcrumbEn: ["Management"],
           breadcrumbAr: ["الإدارة"],
         },
@@ -593,7 +593,7 @@ describe("landing-target-options — lazy catalog merging, scope filtering, and 
       currentTarget: "menu:overview",
       labels: baseLabels,
     });
-    expect(adminScoped.map((o) => o.value)).toEqual(["menu:overview", "menu:users"]);
+    expect(adminScoped.map((o) => o.value)).toEqual(["menu:overview", "menu:customer-accounts"]);
     expect(adminScoped.some((o) => o.isUnavailable)).toBe(false);
     expect(adminScoped[0]).toMatchObject({
       value: "menu:overview",

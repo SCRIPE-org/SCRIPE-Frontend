@@ -284,7 +284,7 @@ describe("mapValueToFieldConfig — referenceTargetEntityTypeKey (Wave 4 follow-
     ).toBeUndefined();
   });
 
-  it("carries UserReference's server-resolved identity.user pin, which needs no admin configuration", () => {
+  it("carries UserReference's server-resolved identity.customer-account pin, which needs no admin configuration", () => {
     // UserReference's allowlist has exactly one member, so the backend fills the pin from code
     // (UserReferenceValueTypeHandler.ImplicitTargetEntityTypeKey). It travels on the same property as
     // an EntityReference pin precisely so this mapper needs no value-type branch.
@@ -293,13 +293,13 @@ describe("mapValueToFieldConfig — referenceTargetEntityTypeKey (Wave 4 follow-
         ...reference,
         key: "owner",
         valueType: "UserReference",
-        referenceTargetEntityTypeKey: "identity.user",
+        referenceTargetEntityTypeKey: "identity.customer-account",
       },
       "en",
     );
 
     expect(config.type).toBe("entity-reference");
-    expect(config.referenceTargetEntityTypeKey).toBe("identity.user");
+    expect(config.referenceTargetEntityTypeKey).toBe("identity.customer-account");
   });
 
   it("adds no pin to a non-reference field, and does so WITHOUT a value-type branch of its own", () => {
@@ -373,11 +373,17 @@ describe("customFieldsCrudIntegration.saveValues — reference wire property nam
     // base64 this code may tidy up, not something with a canonical form. What
     // came off the wire is exactly what goes back.
     await customFieldsCrudIntegration.saveValues("hrms.admin", "OWNER-1", {
-      assignee: { entityTypeKey: "identity.user", entityId: "gAAAAABm_x3Q==/weird+chars " },
+      assignee: {
+        entityTypeKey: "identity.customer-account",
+        entityId: "gAAAAABm_x3Q==/weird+chars ",
+      },
     });
 
     expect(saveSpy).toHaveBeenCalledWith("hrms.admin", "OWNER-1", {
-      assignee: { entityTypeKey: "identity.user", entityId: "gAAAAABm_x3Q==/weird+chars " },
+      assignee: {
+        entityTypeKey: "identity.customer-account",
+        entityId: "gAAAAABm_x3Q==/weird+chars ",
+      },
     });
   });
 
@@ -433,14 +439,14 @@ describe("customFieldsCrudIntegration.saveValues — reference wire property nam
     // one, and a loop that mangles values is as likely to mangle all of them as
     // one -- so the count is pinned, not assumed from the single-field test.
     await customFieldsCrudIntegration.saveValues("hrms.admin", "OWNER-1", {
-      assignee: { entityTypeKey: "identity.user", entityId: "ENC-1" },
-      reviewer: { entityTypeKey: "identity.user", entityId: "ENC-2" },
+      assignee: { entityTypeKey: "identity.customer-account", entityId: "ENC-1" },
+      reviewer: { entityTypeKey: "identity.customer-account", entityId: "ENC-2" },
       nickname: "Mo",
     });
 
     expect(saveSpy).toHaveBeenCalledWith("hrms.admin", "OWNER-1", {
-      assignee: { entityTypeKey: "identity.user", entityId: "ENC-1" },
-      reviewer: { entityTypeKey: "identity.user", entityId: "ENC-2" },
+      assignee: { entityTypeKey: "identity.customer-account", entityId: "ENC-1" },
+      reviewer: { entityTypeKey: "identity.customer-account", entityId: "ENC-2" },
       nickname: "Mo",
     });
   });

@@ -33,7 +33,7 @@ const ADMIN_WORKSPACE_MODULES = new Set([
   "admins",
   "roles",
   "tenants",
-  "users",
+  "customer-accounts",
   "usergroups",
   "user-groups",
   "permissions",

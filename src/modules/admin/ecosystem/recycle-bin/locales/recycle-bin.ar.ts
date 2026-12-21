@@ -6,7 +6,7 @@ export const ar = {
     tabs: {
       tenants: "المستأجرون",
       admins: "المشرفون",
-      users: "المستخدمون",
+      customerAccounts: "حسابات العملاء",
       roles: "الأدوار",
       userGroups: "مجموعات المستخدمين",
     },

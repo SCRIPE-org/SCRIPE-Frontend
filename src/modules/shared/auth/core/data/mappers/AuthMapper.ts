@@ -17,6 +17,7 @@ import { LoginRequest, LoginResponse } from "../../domain/entities/Auth";
 import { User } from "../../domain/entities/User";
 import type { AdminRole, PermissionCode } from "@core/common/types/permissions";
 import {
+  type CustomerAccountProfileJson,
   type LoginRequestJson,
   type LoginResponseJson,
   type UserProfileJson,
@@ -85,7 +86,10 @@ export class AuthMapper {
   /**
    * Convert LoginResponseModel to LoginResponse entity
    */
-  static loginResponseFromModel(model: LoginResponseLike): LoginResponse {
+  static loginResponseFromModel(
+    model: LoginResponseLike,
+    principalType: "admin" | "customer_account" = "admin",
+  ): LoginResponse {
     return new LoginResponse({
       success: model.isSuccessful,
       accessToken: model.accessToken,
@@ -94,7 +98,8 @@ export class AuthMapper {
       subscriptionStatus: model.subscriptionStatus,
       gracePhase: model.gracePhase,
       editionName: model.editionName,
-      userProfile: AuthMapper.userFromUnknown(model.userProfile),
+      userProfile:
+        principalType === "customer_account" ? null : AuthMapper.userFromUnknown(model.userProfile),
       defaultRedirectPath: model.defaultRedirectPath ?? "/",
       lastWorkspaceKey: model.lastWorkspaceKey ?? null,
     });
@@ -156,6 +161,44 @@ export class AuthMapper {
           : undefined,
       tenantId: data.tenantId ?? null,
       restrictedFields: data.restrictedFields ?? undefined,
+    });
+  }
+
+  static customerAccountFromJson(raw: CustomerAccountProfileJson | string): User {
+    const profile: CustomerAccountProfileJson = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (
+      !profile ||
+      typeof profile.id !== "string" ||
+      !profile.id.trim() ||
+      typeof profile.tenantId !== "string" ||
+      !profile.tenantId.trim() ||
+      typeof profile.username !== "string" ||
+      !profile.username.trim() ||
+      profile.isActive !== true ||
+      typeof profile.isEmailVerified !== "boolean" ||
+      typeof profile.isPhoneVerified !== "boolean" ||
+      "adminTypeName" in profile ||
+      "roles" in profile ||
+      "permissions" in profile ||
+      "isSuperAdmin" in profile ||
+      "isTenantSuperAdmin" in profile
+    ) {
+      throw new Error("invalid_customer_account_profile");
+    }
+    return new User({
+      id: profile.id,
+      tenantId: profile.tenantId,
+      username: profile.username,
+      firstName: profile.firstName ?? "",
+      lastName: profile.lastName ?? "",
+      phoneNumber: profile.phoneNumber ?? "",
+      email: profile.email,
+      profileImageUrl: profile.imageUrl,
+      adminTypeName: "",
+      roles: [],
+      permissions: [],
+      isSuperAdmin: false,
+      isTenantSuperAdmin: false,
     });
   }
 

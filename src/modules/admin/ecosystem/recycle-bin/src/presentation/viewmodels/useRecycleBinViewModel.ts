@@ -24,7 +24,7 @@ import type { DeletedItemsGrouped } from "../../domain/interfaces/IRecycleBinRep
 /**
  * Exported type defining parameters and fields for tab type configurations.
  */
-export type TabType = "tenants" | "admins" | "users" | "roles" | "userGroups";
+export type TabType = "tenants" | "admins" | "customerAccounts" | "roles" | "userGroups";
 
 const RECYCLE_BIN_QUERY_KEY = ["recycle-bin"] as const;
 const DEFAULT_PAGE_SIZE = 10;
@@ -47,7 +47,7 @@ export function useRecycleBinViewModel() {
   const [tabPages, setTabPages] = useState<Record<TabType, number>>({
     tenants: 1,
     admins: 1,
-    users: 1,
+    customerAccounts: 1,
     roles: 1,
     userGroups: 1,
   });
@@ -126,7 +126,7 @@ export function useRecycleBinViewModel() {
     () => ({
       tenants: data?.tenants?.length ?? 0,
       admins: data?.admins?.length ?? 0,
-      users: data?.users?.length ?? 0,
+      customerAccounts: data?.customerAccounts?.length ?? 0,
       roles: data?.roles?.length ?? 0,
       userGroups: data?.userGroups?.length ?? 0,
     }),
@@ -176,7 +176,7 @@ export function useRecycleBinViewModel() {
   const changePageSize = useCallback((size: number) => {
     setPageSize(size);
     // Reset all tabs to page 1 when page size changes
-    setTabPages({ tenants: 1, admins: 1, users: 1, roles: 1, userGroups: 1 });
+    setTabPages({ tenants: 1, admins: 1, customerAccounts: 1, roles: 1, userGroups: 1 });
   }, []);
 
   const handleTabChange = useCallback((tab: TabType) => {

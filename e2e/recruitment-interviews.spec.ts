@@ -135,17 +135,17 @@ function cleanupSyntheticRecruitmentData(): void {
   runPsql(sql);
 }
 
-function getIdentityBaselineCounts(): { users: number; admins: number } | null {
+function getIdentityBaselineCounts(): { customerAccounts: number; admins: number } | null {
   if (!process.env.PGPASSWORD || process.env.E2E_DB_HARD_CLEANUP !== "1") {
     return null;
   }
-  const users = Number(
-    runPsql(`SELECT count(*) FROM identity.users WHERE tenant_id = '${TENANT_ID}';`),
+  const customerAccounts = Number(
+    runPsql(`SELECT count(*) FROM identity.customer_accounts WHERE tenant_id = '${TENANT_ID}';`),
   );
   const admins = Number(
     runPsql(`SELECT count(*) FROM identity.admins WHERE tenant_id = '${TENANT_ID}';`),
   );
-  return { users, admins };
+  return { customerAccounts, admins };
 }
 
 function getFutureDateIso(daysAhead: number): string {
@@ -774,7 +774,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     // Verify Identity account & admin counts unchanged (zero auto-provisioning!)
     const identityAfter = getIdentityBaselineCounts();
     if (identityBaseline && identityAfter) {
-      expect(identityAfter.users).toBe(identityBaseline.users);
+      expect(identityAfter.customerAccounts).toBe(identityBaseline.customerAccounts);
       expect(identityAfter.admins).toBe(identityBaseline.admins);
     }
 

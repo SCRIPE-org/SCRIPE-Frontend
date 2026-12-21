@@ -150,11 +150,13 @@ export function useSsoCallbackHandler(kind: SsoCallbackKind) {
       }
       // Resolve central hybrid-2FA BEFORE forwarding to any cross-origin custom domain (#227/#228).
       if (result.requires2FA && result.twoFactorPendingToken) {
+        if (result.type !== "admin" && result.type !== "customer_account")
+          throw new Error("invalid_principal_type");
         setTwoFactorPending({
           token: result.twoFactorPendingToken,
           staySignedIn: Boolean(result.staySignedIn),
           email: result.email,
-          principalType: result.type === "user" ? "user" : "admin",
+          principalType: result.type,
           returnOrigin,
           returnPath,
         });
@@ -175,7 +177,7 @@ export function useSsoCallbackHandler(kind: SsoCallbackKind) {
         setTimeout(() => navigateToTarget(crossOrigin), 150);
         return;
       }
-      if ((result.type === "admin" || result.type === "user") && result.accessToken) {
+      if ((result.type === "admin" || result.type === "customer_account") && result.accessToken) {
         await completePrincipalLogin(
           result.type,
           result.accessToken,

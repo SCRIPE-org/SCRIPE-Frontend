@@ -54,9 +54,9 @@ describe("the reference wire shape", () => {
 
 describe("isEntityReferenceValue", () => {
   it("accepts `{ entityTypeKey, entityId }` -- the shape the wire uses in both directions", () => {
-    expect(isEntityReferenceValue({ entityTypeKey: "identity.user", entityId: "ENC-1" })).toBe(
-      true,
-    );
+    expect(
+      isEntityReferenceValue({ entityTypeKey: "identity.customer-account", entityId: "ENC-1" }),
+    ).toBe(true);
   });
 
   it("accepts a blank `entityId` -- it is a SHAPE guard, not a completeness check", () => {
@@ -66,7 +66,9 @@ describe("isEntityReferenceValue", () => {
     // answers with its own localized `referenceIncomplete` 422 instead of the
     // client second-guessing it into a null -- which is the wire's "clear this
     // field", i.e. a silent delete.
-    expect(isEntityReferenceValue({ entityTypeKey: "identity.user", entityId: "" })).toBe(true);
+    expect(
+      isEntityReferenceValue({ entityTypeKey: "identity.customer-account", entityId: "" }),
+    ).toBe(true);
   });
 
   it("rejects an object whose id is spelled `encryptedEntityId`, because no such wire name exists", () => {
@@ -74,7 +76,10 @@ describe("isEntityReferenceValue", () => {
     // missing `entityId`, and the guard treats it as what it is so a stray
     // renamed payload can never be rendered as a readable reference.
     expect(
-      isEntityReferenceValue({ entityTypeKey: "identity.user", encryptedEntityId: "ENC-1" }),
+      isEntityReferenceValue({
+        entityTypeKey: "identity.customer-account",
+        encryptedEntityId: "ENC-1",
+      }),
     ).toBe(false);
   });
 
@@ -84,14 +89,16 @@ describe("isEntityReferenceValue", () => {
     expect(isEntityReferenceValue([])).toBe(false);
     expect(isEntityReferenceValue("ENC-1")).toBe(false);
     expect(isEntityReferenceValue(42)).toBe(false);
-    expect(isEntityReferenceValue({ entityTypeKey: "identity.user" })).toBe(false);
+    expect(isEntityReferenceValue({ entityTypeKey: "identity.customer-account" })).toBe(false);
     expect(isEntityReferenceValue({ entityId: "ENC-1" })).toBe(false);
   });
 
   it("rejects a non-string `entityId` or `entityTypeKey` -- no JSON number can be an encrypted id", () => {
     // Mirrors the handler's own fail-closed posture: Parse rejects the whole
     // payload for a non-string entityId rather than coercing it.
-    expect(isEntityReferenceValue({ entityTypeKey: "identity.user", entityId: 7 })).toBe(false);
+    expect(
+      isEntityReferenceValue({ entityTypeKey: "identity.customer-account", entityId: 7 }),
+    ).toBe(false);
     expect(isEntityReferenceValue({ entityTypeKey: 7, entityId: "ENC-1" })).toBe(false);
   });
 });

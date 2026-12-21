@@ -128,7 +128,7 @@ export interface TenantIdentityProviderListItemDto {
   slug: string;
   protocol: string;
   enabledForAdmins: boolean;
-  enabledForUsers: boolean;
+  enabledForCustomerAccounts: boolean;
   isActive: boolean;
   trustIdpMfa?: boolean;
   displayOrder: number;
@@ -187,7 +187,7 @@ export interface CreateTenantIdentityProviderDto {
   samlCertificate?: string | null;
   claimMappingJson?: string | null;
   enabledForAdmins: boolean;
-  enabledForUsers: boolean;
+  enabledForCustomerAccounts: boolean;
   iconUrl?: string | null;
   buttonColor?: string | null;
   buttonLabel?: string | null;

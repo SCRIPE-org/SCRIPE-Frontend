@@ -73,6 +73,7 @@ export function useGuardBroadcast(
     const handlePrincipalDivergence = (incomingScope?: AuthBroadcastScope) => {
       const { diverged, persistedKey } = detectPrincipalDivergence({
         storeUser: useAppStore.getState().user,
+        storePrincipalType: useAppStore.getState().principalType,
         incoming: incomingScope,
       });
       if (!diverged) {

@@ -415,7 +415,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     expect(getSafeRedirectPath("http://localhost:5035/evil-path")).toBe("/overview");
   });
 
-  it("handleOidcCallback routes user SSO logins through buildPostAuthEntryUrl and preserves safe ?redirect=", async () => {
+  it("handleOidcCallback routes customer account SSO logins through buildPostAuthEntryUrl and preserves safe ?redirect=", async () => {
     vi.useFakeTimers();
     const originalUrl = window.location.href;
     window.history.replaceState({}, "", "/sso/callback?redirect=%2Fportal%2Fbookings");
@@ -427,7 +427,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
       roles: ["Member"],
     } as unknown as User);
     ctx.completeCallback.mockResolvedValueOnce({
-      type: "user",
+      type: "customer_account",
       accessToken: "user-sso-jwt",
       mustChangePassword: false,
       subscriptionStatus: "Active",
@@ -440,6 +440,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     );
     await vi.advanceTimersByTimeAsync(350);
 
+    expect(ctx.getCurrentPrincipal).toHaveBeenCalledWith("customer_account", "user-sso-jwt");
     expect(ctx.redirectTo).toHaveBeenCalledWith(
       `/?redirect=${encodeURIComponent("/portal/bookings")}`,
     );
@@ -453,7 +454,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     const ctx = buildDeps();
     ctx.getCurrentPrincipal.mockResolvedValueOnce({
       id: "admin-1",
-      permissions: ["Identity.Users.Read"],
+      permissions: ["customer-accounts.view"],
       roles: ["TenantAdmin"],
     } as unknown as User);
     ctx.completeCallback.mockResolvedValueOnce({

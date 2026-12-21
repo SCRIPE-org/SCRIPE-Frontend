@@ -30,6 +30,21 @@ export interface LoginRequestJson {
   breakGlass?: boolean;
 }
 
+/** Self profile returned by GET /customer-accounts/current. No operational grants. */
+export interface CustomerAccountProfileJson {
+  id: string;
+  tenantId: string;
+  username: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  phoneNumber?: string | null;
+  email?: string | null;
+  imageUrl?: string | null;
+  isActive: boolean;
+  isEmailVerified: boolean;
+  isPhoneVerified: boolean;
+}
+
 export interface UserProfileJson {
   id: string;
   username: string;
@@ -102,6 +117,7 @@ export interface LoginResponseJson {
   subscriptionStatus?: string | null;
   gracePhase?: string | null;
   editionName?: string | null;
+  customerAccount?: UserProfileJson | null;
   userProfile?: UserProfileJson | null;
   /** Backend-authoritative redirect path: "/" for dashboard, "/hub" for workspace picker */
   defaultRedirectPath?: string | null;
@@ -183,7 +199,7 @@ export class LoginResponseModel {
       json.subscriptionStatus ?? null,
       json.gracePhase ?? null,
       json.editionName ?? null,
-      json.userProfile ?? null,
+      json.customerAccount ?? json.userProfile ?? null,
       json.defaultRedirectPath ?? "/",
       json.lastWorkspaceKey ?? null,
       json.twoFactorPendingToken ?? null,

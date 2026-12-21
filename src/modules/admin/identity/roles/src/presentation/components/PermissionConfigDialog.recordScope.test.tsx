@@ -112,10 +112,10 @@ describe("PermissionConfigDialog split RecordScope and tenant boundary controls"
         open
         onOpenChange={vi.fn()}
         permission={{
-          id: "perm-users-delete",
-          code: "users.delete",
-          displayName: "Delete Users",
-          resource: "users",
+          id: "perm-customer-accounts-delete",
+          code: "customer-accounts.delete",
+          displayName: "Delete Customer Accounts",
+          resource: "customer-accounts",
         }}
         allowAllTenants={false}
         onSave={onSave}

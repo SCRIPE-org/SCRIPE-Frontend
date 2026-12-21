@@ -195,9 +195,10 @@ try {
     const page = await context.newPage();
     page.on("pageerror", (error) => results.failures.push(error.message.slice(0, 200)));
     page.setDefaultTimeout(dev ? 180000 : 60000);
-    const first = await page.goto(base + "/users?filter=001&filter=002");
+    const protectedPath = "/customer-accounts?filter=001&filter=002";
+    const first = await page.goto(base + protectedPath);
     await page.locator("input:visible").first().waitFor();
-    assert.equal(new URL(page.url()).searchParams.get("redirect"), "/users?filter=001&filter=002");
+    assert.equal(new URL(page.url()).searchParams.get("redirect"), protectedPath);
     const firstNonce = await verifyDocument(page, first, language);
     const forgot = page.locator('a[href*="/forgot-password"]').first();
     const label = (await forgot.innerText()).trim();

@@ -1186,7 +1186,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
   // =========================================================================
   // QA-05: Public Signup, Reserved Subdomains, Register Guard & KPI Exclusion
   // =========================================================================
-  test("QA-05 — Public signup editions/subdomain guards, /auth/user/register SCRIPE uniform rejection, and billing/analytics KPI exclusion", async ({
+  test("QA-05 — Public signup editions/subdomain guards, /auth/customer-account/register SCRIPE uniform rejection, and billing/analytics KPI exclusion", async ({
     browser,
     request,
   }) => {
@@ -1224,9 +1224,9 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
     };
     expect(unicodeSubJson.available).toBe(false);
 
-    // Uniform rejection on POST /api/v1/auth/user/register for tenantCode: "SCRIPE"
+    // Uniform rejection on POST /api/v1/auth/customer-account/register for tenantCode: "SCRIPE"
     const regExistingRes = await sendSkippingRateLimit(() =>
-      request.post(`${API_URL}/api/v1/auth/user/register`, {
+      request.post(`${API_URL}/api/v1/auth/customer-account/register`, {
         data: {
           username: SCRIPE_ADMIN_USERNAME,
           password: `${password}Aa1!99`,
@@ -1237,7 +1237,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       }),
     );
     const regFakeRes = await sendSkippingRateLimit(() =>
-      request.post(`${API_URL}/api/v1/auth/user/register`, {
+      request.post(`${API_URL}/api/v1/auth/customer-account/register`, {
         data: {
           username: `nonexistent_${runTag}`,
           password: `${password}Aa1!99`,

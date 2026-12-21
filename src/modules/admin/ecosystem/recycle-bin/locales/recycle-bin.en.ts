@@ -5,7 +5,7 @@ export const en = {
     tabs: {
       tenants: "Tenants",
       admins: "Admins",
-      users: "Users",
+      customerAccounts: "Customer accounts",
       roles: "Roles",
       userGroups: "User Groups",
     },

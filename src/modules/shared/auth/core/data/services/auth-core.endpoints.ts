@@ -2,8 +2,11 @@ import { V1 } from "@/core/config/api-endpoints/_shared";
 
 export const AUTH_CORE_ENDPOINTS = {
   LOGIN: `${V1}/auth/admin/login`,
+  CUSTOMER_ACCOUNT_LOGOUT: `${V1}/auth/customer-account/logout`,
+  CUSTOMER_ACCOUNT_REFRESH: `${V1}/auth/customer-account/refresh`,
   LOGOUT: `${V1}/auth/admin/logout`,
   REFRESH: `${V1}/auth/admin/refresh`,
+  CUSTOMER_ACCOUNT_CURRENT: `${V1}/customer-accounts/current`,
   PRINCIPAL: `${V1}/auth/admin/principal`,
   DOSSIER: `${V1}/account/dossier`,
   IMPERSONATE: (id: string) => `${V1}/auth/admin/impersonate/${id}`,
@@ -18,7 +21,7 @@ export const AUTH_CORE_ENDPOINTS = {
   DISCOVER_WORKSPACES: `${V1}/auth/admin/discover-workspaces`,
   TWO_FA: {
     VERIFY: `${V1}/auth/admin/2fa/verify`,
-    USER_VERIFY: `${V1}/auth/user/2fa/verify`,
+    CUSTOMER_ACCOUNT_VERIFY: `${V1}/auth/customer-account/2fa/verify`,
   },
   // ── Passwordless magic-link login ─────────────────────────────
   MAGIC_LINK: {

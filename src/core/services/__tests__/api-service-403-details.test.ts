@@ -85,7 +85,7 @@ function responseRejectedHandler(service: ApiService): RejectedHandler {
 
 /** A minimal `AxiosError` carrying a 403 and the given parsed body. */
 function forbiddenError(data: unknown): AxiosError {
-  const config = { headers: {}, method: "get", url: "/v1/entity-lookup/identity.user" };
+  const config = { headers: {}, method: "get", url: "/v1/entity-lookup/identity.customer-account" };
   return {
     isAxiosError: true,
     name: "AxiosError",
@@ -162,7 +162,7 @@ describe("ApiService 403 handling", () => {
     const lookupDenialBody = {
       statusCode: 403,
       errorCode: "AUTH_FORBIDDEN",
-      message: "Permission 'identity.user.view' is required.",
+      message: "Permission 'customer-accounts.view' is required.",
     };
 
     it("attaches the parsed body as `details`, the same channel every sibling path uses", async () => {
@@ -194,7 +194,7 @@ describe("ApiService 403 handling", () => {
     it("still surfaces the server's own localized message", async () => {
       const rejection = await rejectionOf(handler, forbiddenError(lookupDenialBody));
 
-      expect(rejection.message).toBe("Permission 'identity.user.view' is required.");
+      expect(rejection.message).toBe("Permission 'customer-accounts.view' is required.");
     });
 
     it("does not navigate the user away from what they were doing", async () => {

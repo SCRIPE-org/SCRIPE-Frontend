@@ -1356,7 +1356,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await closeStudioWithConfirmIfNeeded(page, cpDialog);
 
     // -------------------------------------------------------------------------
-    // 12. Sovereign Tenant Guard (/tenants) & Identity Onboarding Mode (/users)
+    // 12. Sovereign Tenant Guard (/tenants) & Identity Onboarding Mode (/customer-accounts)
     //     Screenshot 21
     // -------------------------------------------------------------------------
     await page.goto("/tenants");
@@ -1364,33 +1364,37 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
       page.locator('[data-testid^="dx-trigger-"], [data-testid^="dx-import-"]'),
     ).toHaveCount(0);
 
-    await page.goto("/users");
-    const userTrigger = page.getByTestId("dx-trigger-identity.user").first();
-    await expect(userTrigger).toBeVisible({ timeout: 25_000 });
-    await openDxDropdownAndClick(page, "identity.user", "dx-import-identity.user");
+    await page.goto("/customer-accounts");
+    const customerAccountTrigger = page.getByTestId("dx-trigger-identity.customer-account").first();
+    await expect(customerAccountTrigger).toBeVisible({ timeout: 25_000 });
+    await openDxDropdownAndClick(
+      page,
+      "identity.customer-account",
+      "dx-import-identity.customer-account",
+    );
 
-    const userDialog = page.getByTestId("data-exchange-studio-overlay").first();
-    await expect(userDialog).toBeVisible({ timeout: 15_000 });
+    const customerAccountDialog = page.getByTestId("data-exchange-studio-overlay").first();
+    await expect(customerAccountDialog).toBeVisible({ timeout: 15_000 });
 
-    const userInspectWait = page.waitForResponse(
+    const customerAccountInspectWait = page.waitForResponse(
       (res) =>
         res.url().includes("/data-transfer/inspect") &&
         res.request().method() === "POST" &&
         res.status() === 200,
       { timeout: 30_000 },
     );
-    const userCsv = [
+    const customerAccountCsv = [
       "Email,Username,FirstName,LastName",
       `"onboard.${uniqueSuffix}@ahly-uat.local","onboard_${uniqueSuffix}","Youssef","Mansour"`,
     ].join("\n");
     await page.locator("#dx-file-upload-input").setInputFiles({
-      name: `users-onboarding-${uniqueSuffix}.csv`,
+      name: `customer-accounts-onboarding-${uniqueSuffix}.csv`,
       mimeType: "text/csv",
-      buffer: Buffer.from(userCsv, "utf-8"),
+      buffer: Buffer.from(customerAccountCsv, "utf-8"),
     });
-    await userInspectWait;
+    await customerAccountInspectWait;
 
-    const onboardingLabel = userDialog
+    const onboardingLabel = customerAccountDialog
       .getByText(/Identity Account Onboarding|وضع تفعيل حسابات الهوية/i)
       .first();
     await expect(onboardingLabel).toBeVisible({ timeout: 15_000 });
@@ -1400,7 +1404,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
       "21-identity-onboarding-and-sovereign-guard.png",
       onboardingLabel,
     );
-    await closeStudioWithConfirmIfNeeded(page, userDialog);
+    await closeStudioWithConfirmIfNeeded(page, customerAccountDialog);
 
     // -------------------------------------------------------------------------
     // 13. Dark Theme Verification (/crm/leads + Studio & /data-exchange/jobs)

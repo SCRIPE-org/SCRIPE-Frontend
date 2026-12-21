@@ -22,8 +22,8 @@ export async function refreshSession(request: Request) {
   }
 
   const canonicalPath =
-    parsedCookie.principalType === "user"
-      ? "/api/v1/auth/user/refresh"
+    parsedCookie.principalType === "customer_account"
+      ? "/api/v1/auth/customer-account/refresh"
       : "/api/v1/auth/admin/refresh";
   const forwardBody = JSON.stringify({ refreshToken: parsedCookie.refreshToken });
   const headers = buildSignedRelayHeaders({
@@ -70,9 +70,14 @@ export async function refreshSession(request: Request) {
         upstreamResponse,
         rawJson,
       );
+      if (principalType !== parsedCookie.principalType) {
+        const invalid = noStoreJson({ error: "invalid_principal_type" }, 502);
+        clearRelayCookies(invalid, validation.ctx.isSecureTransport);
+        return invalid;
+      }
       if (refreshToken) {
         setRelayCookie(response, {
-          principalType: principalType ?? parsedCookie.principalType,
+          principalType,
           refreshToken,
           isSecureTransport: validation.ctx.isSecureTransport,
           maxAgeSeconds,

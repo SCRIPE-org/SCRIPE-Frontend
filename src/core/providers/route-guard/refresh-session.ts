@@ -147,7 +147,7 @@ export async function refreshGuardSession(
         }
         if (!getActivePrincipalKey()) {
           syncActivePrincipalKey({
-            principalType: "admin",
+            principalType: useAppStore.getState().principalType,
             tenantId: user.tenantId ?? null,
             principalId: String(user.id),
           });

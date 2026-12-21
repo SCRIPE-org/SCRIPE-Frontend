@@ -27,7 +27,7 @@ export interface PartyData {
   createdAt: string;
   modifiedAt?: string;
   linkedAdminId?: string;
-  linkedUserId?: string;
+  linkedCustomerAccountId?: string;
   fullName?: string | null;
   legalName?: string | null;
   primaryPhone?: string | null;
@@ -65,8 +65,8 @@ export class Party {
     return this.data.linkedAdminId;
   }
 
-  get linkedUserId(): string | undefined {
-    return this.data.linkedUserId;
+  get linkedCustomerAccountId(): string | undefined {
+    return this.data.linkedCustomerAccountId;
   }
 
   get fullName(): string | null {

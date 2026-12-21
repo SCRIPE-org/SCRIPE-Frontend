@@ -305,7 +305,7 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
     const quotaMap = new Map(planDto.quotas.map((q) => [q.quotaCode, q]));
     for (const requiredCode of [
       "Identity.Admins.MaxPerTenant",
-      "Identity.Users.MaxPerTenant",
+      "Identity.CustomerAccounts.MaxPerTenant",
       "Identity.Roles.MaxPerTenant",
       "OrganizationCore.Branches.MaxPerTenant",
       "Integrations.ApiKeys.MaxPerTenant",
@@ -412,7 +412,7 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
         data: {
           actionType: "DelegateAuthority",
           targetDelegateEmailOrId: "city.assistant@scripe-dev.local",
-          permissions: ["users.view"],
+          permissions: ["customer-accounts.view"],
           justification: "QA Milestone 9 disabled feature check",
         },
       },

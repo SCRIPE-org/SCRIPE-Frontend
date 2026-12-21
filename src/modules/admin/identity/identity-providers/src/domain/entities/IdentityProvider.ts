@@ -32,7 +32,7 @@ export interface IdentityProviderData {
   samlCertificate: string | null;
   claimMappingJson: string | null;
   enabledForAdmins: boolean;
-  enabledForUsers: boolean;
+  enabledForCustomerAccounts: boolean;
   iconUrl: string | null;
   buttonColor: string | null;
   buttonLabel: string | null;
@@ -104,8 +104,8 @@ export class IdentityProvider {
   get enabledForAdmins(): boolean {
     return this.data.enabledForAdmins;
   }
-  get enabledForUsers(): boolean {
-    return this.data.enabledForUsers;
+  get enabledForCustomerAccounts(): boolean {
+    return this.data.enabledForCustomerAccounts;
   }
   get iconUrl(): string | null {
     return this.data.iconUrl;
@@ -155,7 +155,7 @@ export class IdentityProvider {
   get scopeLabel(): string {
     const scopes: string[] = [];
     if (this.enabledForAdmins) scopes.push("Admin");
-    if (this.enabledForUsers) scopes.push("User");
+    if (this.enabledForCustomerAccounts) scopes.push("User");
     return scopes.length > 0 ? scopes.join(" & ") : "None";
   }
 
@@ -184,7 +184,7 @@ export interface IdentityProviderListItemData {
   slug: string;
   protocol: string;
   enabledForAdmins: boolean;
-  enabledForUsers: boolean;
+  enabledForCustomerAccounts: boolean;
   isActive: boolean;
   trustIdpMfa: boolean;
   displayOrder: number;
@@ -214,8 +214,8 @@ export class IdentityProviderListItem {
   get enabledForAdmins(): boolean {
     return this.data.enabledForAdmins;
   }
-  get enabledForUsers(): boolean {
-    return this.data.enabledForUsers;
+  get enabledForCustomerAccounts(): boolean {
+    return this.data.enabledForCustomerAccounts;
   }
   get isActive(): boolean {
     return this.data.isActive;
@@ -254,7 +254,7 @@ export class IdentityProviderListItem {
   get scopeLabel(): string {
     const scopes: string[] = [];
     if (this.enabledForAdmins) scopes.push("Admin");
-    if (this.enabledForUsers) scopes.push("User");
+    if (this.enabledForCustomerAccounts) scopes.push("User");
     return scopes.length > 0 ? scopes.join(" & ") : "None";
   }
 
@@ -316,7 +316,7 @@ export interface CreateIdentityProviderRequest {
   samlCertificate?: string;
   claimMappingJson?: string;
   enabledForAdmins: boolean;
-  enabledForUsers: boolean;
+  enabledForCustomerAccounts: boolean;
   iconUrl?: string;
   buttonColor?: string;
   buttonLabel?: string;
@@ -346,7 +346,7 @@ export interface UpdateIdentityProviderRequest {
   samlCertificate?: string;
   claimMappingJson?: string;
   enabledForAdmins?: boolean;
-  enabledForUsers?: boolean;
+  enabledForCustomerAccounts?: boolean;
   iconUrl?: string;
   buttonColor?: string;
   buttonLabel?: string;
