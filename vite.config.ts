@@ -137,6 +137,7 @@ export default defineConfig(({ mode, command, isPreview }) => {
                 test: /\/node_modules\/(?:@tiptap\/|prosemirror-|rope-sequence\/|orderedmap\/)/,
               },
               { ...split, name: "flow", test: /\/node_modules\/@xyflow\// },
+              { ...split, name: "charts", test: /\/node_modules\/(?:echarts|zrender)\// },
             ],
           },
         },
