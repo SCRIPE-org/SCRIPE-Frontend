@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
+import { Ban } from "lucide-react";
 import { cn } from "@core/common/utils";
 import { Button } from "@core/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
@@ -41,7 +42,7 @@ function statusClass(block: OperationsCalendarBlock) {
     return "border-destructive/60 bg-destructive/15 font-semibold text-destructive";
   }
   if (block.status === "Cancelled") {
-    return "border-nx-line bg-nx-raised text-nx-ink-3 line-through opacity-70";
+    return "border-nx-line-hi bg-nx-raised text-nx-ink-2 line-through";
   }
   return "border-success/50 bg-success/15 text-success";
 }
@@ -91,9 +92,22 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
               {slots.map((slot) => (
                 <div
                   key={slot.instantUtc}
+                  data-dst-duplicate={slot.isDstDuplicate ? "true" : undefined}
+                  title={
+                    slot.isDstDuplicate
+                      ? props.t("operationsCalendar.timeline.dstDuplicateHint", {
+                          defaultValue: "Second occurrence of repeated daylight saving hour",
+                        })
+                      : undefined
+                  }
                   className="w-[76px] shrink-0 border-e border-nx-line px-2 py-3 text-xs tabular-nums text-nx-ink-2"
                 >
-                  {slot.label}
+                  <span>{slot.label}</span>
+                  {slot.isDstDuplicate && (
+                    <span className="ms-1 text-[11px] font-medium text-nx-ink-3">
+                      ({props.t("operationsCalendar.timeline.dstSecondOccurrence", { defaultValue: "2nd" })})
+                    </span>
+                  )}
                 </div>
               ))}
             </div>
@@ -157,27 +171,28 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
                               Date.parse(block.startUtc) < sub.end &&
                               sub.start < Date.parse(block.endUtc),
                           );
+                          const slotTimeLabel = slot.isDstDuplicate
+                            ? `${sub.label} (${props.t("operationsCalendar.timeline.dstSecondOccurrence", { defaultValue: "2nd" })})`
+                            : sub.label;
                           return (
                             <Button
                               variant="ghost"
                               type="button"
                               key={sub.instantUtc}
-                              className="h-full w-[38px] shrink-0 rounded-none border-e border-dashed border-nx-line p-0 text-transparent outline-none last:border-e-0 hover:bg-nx-hover focus-visible:z-20 focus-visible:shadow-nx-focus"
+                              className="h-full w-[38px] shrink-0 rounded-none border-e border-dashed border-nx-line p-0 outline-none last:border-e-0 hover:bg-nx-hover focus-visible:z-20 focus-visible:shadow-nx-focus"
                               aria-label={
                                 occupied
                                   ? undefined
                                   : props.t("operationsCalendar.timeline.emptySlot", {
                                       resource: resource.name,
-                                      time: sub.label,
+                                      time: slotTimeLabel,
                                     })
                               }
                               aria-hidden={occupied || undefined}
                               tabIndex={occupied ? -1 : undefined}
                               disabled={!props.canCreate || occupied}
                               onClick={() => props.onEmptySlot(resource, sub.instantUtc)}
-                            >
-                              {sub.label}
-                            </Button>
+                            />
                           );
                         })}
                       </div>
@@ -193,7 +208,7 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
                     const pixelWidth = (position.widthPercent / 100) * timelineWidth;
                     const isCompact = pixelWidth < 60;
                     const compactRef = closure
-                      ? "⊘"
+                      ? null
                       : `#${block.reservationNumber.replace(/^RES-?/i, "") || block.reservationNumber}`;
 
                     const blockButton = (
@@ -225,15 +240,26 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
                         }}
                       >
                         {isCompact ? (
-                          <div className="flex h-full w-full items-center justify-center font-mono text-[10px] font-bold">
-                            <span className="truncate">{compactRef}</span>
+                          <div className="flex h-full w-full items-center justify-center font-mono text-[11px] font-bold">
+                            {closure ? (
+                              <Ban className="size-3 shrink-0" aria-hidden="true" />
+                            ) : (
+                              <span className="truncate">{compactRef}</span>
+                            )}
                           </div>
                         ) : (
                           <div className="flex h-full w-full flex-col justify-center">
-                            <span className="block truncate font-semibold">
-                              {closure ? `⊘ ${status}` : block.reservationNumber}
+                            <span className="flex items-center gap-1 truncate font-semibold">
+                              {closure ? (
+                                <>
+                                  <Ban className="size-3 shrink-0" aria-hidden="true" />
+                                  <span className="truncate">{status}</span>
+                                </>
+                              ) : (
+                                block.reservationNumber
+                              )}
                             </span>
-                            <span className="block truncate text-[10px]">
+                            <span className="block truncate text-[11px]">
                               {status} · {start}–{end}
                             </span>
                           </div>
@@ -246,10 +272,17 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
                         <Tooltip key={block.reservationId}>
                           <TooltipTrigger asChild>{blockButton}</TooltipTrigger>
                           <TooltipContent side="top" className="text-xs">
-                            <div className="font-semibold">
-                              {closure ? `⊘ ${status}` : block.reservationNumber}
+                            <div className="flex items-center gap-1 font-semibold">
+                              {closure ? (
+                                <>
+                                  <Ban className="size-3 shrink-0" aria-hidden="true" />
+                                  <span>{status}</span>
+                                </>
+                              ) : (
+                                block.reservationNumber
+                              )}
                             </div>
-                            <div className="text-[10px] text-nx-ink-2">
+                            <div className="text-[11px] text-nx-ink-2">
                               {status} · {start}–{end}
                             </div>
                           </TooltipContent>

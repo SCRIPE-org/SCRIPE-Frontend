@@ -30,6 +30,8 @@ export const en = {
       noOccupancy:
         "No active occupancy for this day. Select an empty time slot to start a booking.",
       currentTime: "Current time",
+      dstSecondOccurrence: "2nd",
+      dstDuplicateHint: "Second occurrence of repeated daylight saving hour",
       truncatedResources:
         "Only the first 50 courts and spaces are shown. Select one to narrow the view.",
       truncatedBlocks:
