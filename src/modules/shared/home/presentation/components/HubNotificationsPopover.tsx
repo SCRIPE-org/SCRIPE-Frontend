@@ -111,7 +111,6 @@ export function HubNotificationsPopover({
           variant="ghost"
           size="icon"
           data-testid="hub-notifications-trigger"
-          aria-label={triggerLabel}
           className="relative min-h-[44px] min-w-[44px] shrink-0 rounded-nx-control border border-nx-line bg-nx-surface text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink min-[1181px]:h-9 min-[1181px]:w-9 min-[1181px]:min-h-0 min-[1181px]:min-w-0 [@media(hover:none)_and_(pointer:coarse)]:min-h-[44px] [@media(hover:none)_and_(pointer:coarse)]:min-w-[44px]"
         >
           <Bell className="h-4 w-4" aria-hidden="true" />
@@ -123,6 +122,7 @@ export function HubNotificationsPopover({
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           )}
+          <span className="sr-only">{triggerLabel}</span>
         </Button>
       </PopoverTrigger>
 

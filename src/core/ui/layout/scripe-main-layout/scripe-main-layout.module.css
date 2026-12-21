@@ -1344,6 +1344,24 @@
   }
 }
 
+/* Prevent tenant-scope button / logo collision at 320px reflow (QA-835-12) */
+@media (max-width: 380px) {
+  .brandZone {
+    padding-inline: 4px;
+    gap: 2px;
+  }
+
+  .topControls {
+    padding-inline: 4px;
+    gap: 2px;
+  }
+
+  .contextTrigger,
+  .contextIndicator {
+    display: none;
+  }
+}
+
 /* ── Reduced Motion Guarantee (UX-GAP-13) ───────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {

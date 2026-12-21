@@ -182,7 +182,7 @@ export function AdaptiveTopbar({
         ) : canSwitchContext ? (
           <button
             type="button"
-            aria-label={`${orgRoleMeta}: ${orgLabel}`}
+            aria-label={`${orgLabel} ${orgRoleMeta}`}
             data-testid="adaptive-context-trigger"
             onClick={() => setSwitcherOpen(true)}
             className={styles.contextTrigger}
@@ -206,8 +206,8 @@ export function AdaptiveTopbar({
                 type="button"
                 data-testid="adaptive-context-indicator"
                 className={styles.contextIndicator}
-                aria-label={`${orgRoleMeta}: ${orgLabel}`}
-                title={`${orgRoleMeta}: ${orgLabel}`}
+                aria-label={`${orgLabel} ${orgRoleMeta}`}
+                title={`${orgLabel} ${orgRoleMeta}`}
               >
                 <span className={styles.contextIconBox} aria-hidden="true">
                   <Building2 className="h-4 w-4" />
@@ -237,7 +237,7 @@ export function AdaptiveTopbar({
         >
           <Search className="h-4 w-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
           <span className={styles.searchTriggerText}>{t("nav.search")}</span>
-          <kbd className={styles.searchKbd}>
+          <kbd className={styles.searchKbd} aria-hidden="true">
             <bdi dir="ltr">Ctrl K</bdi>
           </kbd>
         </button>
@@ -270,6 +270,40 @@ export function AdaptiveTopbar({
               className="w-auto max-w-[calc(100vw-24px)] border-nx-line bg-nx-surface p-2 text-nx-ink"
             >
               <div className="flex flex-wrap items-center gap-1.5">
+                {!isContextLoading &&
+                  (canSwitchContext ? (
+                    <button
+                      type="button"
+                      data-testid="adaptive-mobile-context-trigger"
+                      onClick={() => {
+                        setMobileUtilitiesOpen(false);
+                        setSwitcherOpen(true);
+                      }}
+                      className="flex min-h-[44px] w-full items-center gap-2 rounded-nx-control border border-nx-line bg-nx-raised px-2.5 py-1.5 text-start text-nx-ink hover:border-nx-line-hi hover:bg-nx-hover min-[381px]:hidden"
+                    >
+                      <Building2 className="h-4 w-4 shrink-0 text-nx-ink-2" aria-hidden="true" />
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <strong className="truncate text-xs font-semibold text-nx-ink">
+                          {orgLabel}
+                        </strong>
+                        <span className="truncate text-[11px] text-nx-ink-3">{orgRoleMeta}</span>
+                      </span>
+                      <ChevronDown className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <div
+                      data-testid="adaptive-mobile-context-indicator"
+                      className="flex min-h-[44px] w-full items-center gap-2 rounded-nx-control border border-nx-line bg-nx-raised px-2.5 py-1.5 text-start min-[381px]:hidden"
+                    >
+                      <Building2 className="h-4 w-4 shrink-0 text-nx-ink-2" aria-hidden="true" />
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <strong className="truncate text-xs font-semibold text-nx-ink">
+                          {orgLabel}
+                        </strong>
+                        <span className="truncate text-[11px] text-nx-ink-3">{orgRoleMeta}</span>
+                      </span>
+                    </div>
+                  ))}
                 {extraActions}
                 <LanguageSwitcher
                   buttonClassName="min-h-[44px] min-w-[44px] rounded-nx-control border border-nx-line bg-nx-raised px-2.5 text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-hover hover:text-nx-ink"

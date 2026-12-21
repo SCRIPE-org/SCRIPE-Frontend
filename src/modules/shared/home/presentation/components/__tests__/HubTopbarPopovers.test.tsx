@@ -148,6 +148,8 @@ describe("HubNotificationsPopover — All/Unread tabs, unread chip contrast, mar
     );
 
     const trigger = screen.getByTestId("hub-notifications-trigger");
+    expect(trigger).not.toHaveAttribute("aria-label");
+    expect(trigger).toHaveAccessibleName("workspaceHub.notifications.triggerUnread:1");
     const chip = trigger.querySelector("span");
     expect(chip?.className).toContain("bg-nx-accent-fill");
     expect(chip?.className).toContain("text-nx-on-fill");
