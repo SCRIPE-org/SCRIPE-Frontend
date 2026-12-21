@@ -86,26 +86,17 @@ export function mapNotificationsSlice(raw: any): SovereignNotificationsSlice {
       }))
     : [];
 
-  let routingMatrixObj: Record<
+  const routingMatrixObj: Record<
     string,
     { inApp: boolean; email: boolean; push: boolean; sms: boolean }
   > = {};
-  if (categoryRules.length > 0) {
-    for (const rule of categoryRules) {
-      routingMatrixObj[rule.category] = {
-        inApp: rule.inAppEnabled,
-        email: rule.emailEnabled,
-        push: rule.pushEnabled,
-        sms: rule.smsEnabled,
-      };
-    }
-  } else if (typeof raw.notificationMatrixJson === "string") {
-    try {
-      const parsed = JSON.parse(raw.notificationMatrixJson);
-      routingMatrixObj = parsed.channels ?? parsed;
-    } catch {
-      routingMatrixObj = {};
-    }
+  for (const rule of categoryRules) {
+    routingMatrixObj[rule.category] = {
+      inApp: rule.inAppEnabled,
+      email: rule.emailEnabled,
+      push: rule.pushEnabled,
+      sms: rule.smsEnabled,
+    };
   }
 
   return {

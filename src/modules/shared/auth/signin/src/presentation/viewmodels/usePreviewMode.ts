@@ -12,7 +12,6 @@ import {
  */
 export interface PreviewOverrides {
   loginBrandingJson?: string;
-  slotConfigJson?: string;
 }
 
 /**
@@ -43,7 +42,6 @@ export function usePreviewMode() {
       if (validDraft) {
         setPreviewOverrides({
           loginBrandingJson: validDraft.loginBrandingJson,
-          slotConfigJson: validDraft.slotConfigJson,
         });
         return;
       }

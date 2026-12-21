@@ -478,7 +478,6 @@ export interface LoginBrandingConfig {
   _schemaVersion: number;
   layout: LoginLayout;
   tokens: Partial<LoginDesignTokens>;
-  // Slots are in SlotConfigJson (separate blob on TenantSettings)
 }
 
 // ─── CTA URL Validation (§19 — Threat #4) ──────────────

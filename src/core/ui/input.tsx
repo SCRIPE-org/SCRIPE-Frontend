@@ -1,6 +1,5 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { useSettings } from "@core/providers/settings-provider";
 import { cn } from "@core/common/utils";
 
 // THE field surface — Input, Textarea and the Select trigger render the same
@@ -48,7 +47,9 @@ const fieldVariants = cva(
   ),
   {
     variants: {
-      // The Settings inputStyle values, mapped onto token-backed styles.
+      // Explicit per-field skins, mapped onto token-backed styles. The
+      // workspace inputStyle setting was retired: fields render `default`
+      // unless a caller opts into another skin through the `inputStyle` prop.
       inputStyle: {
         default:
           "rounded-nx-control border border-nx-line-hi bg-nx-ground hover:border-nx-ink-3 focus-visible:border-nx-accent focus-visible:shadow-nx-focus",
@@ -68,9 +69,8 @@ const fieldVariants = cva(
   },
 );
 
-// Stored settings can hold legacy values the variant map no longer knows;
-// cva would silently apply NO style for those, so unknowns fall back to
-// default here. The stored-value migration itself is Wave C's job.
+// cva would silently apply NO style for an unknown skin key, so unknowns fall
+// back to default here (used by callers that forward an untyped skin value).
 const KNOWN_FIELD_STYLES = ["default", "rounded", "underlined", "filled"] as const;
 type FieldStyle = (typeof KNOWN_FIELD_STYLES)[number];
 
@@ -105,8 +105,6 @@ export interface InputProps
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, inputStyle, ...props }, ref) => {
-    const settings = useSettings();
-
     return (
       <input
         type={type}
@@ -120,9 +118,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           // pseudo-class BEFORE the pseudo-element, which CSS requires.
           "file:me-3 file:cursor-pointer file:rounded-nx-sm file:border-0 file:bg-nx-raised file:px-3 file:py-1 file:text-sm file:font-medium file:text-nx-ink-2 hover:file:bg-nx-raised-2 disabled:file:cursor-not-allowed disabled:file:bg-nx-raised-2 disabled:file:text-nx-ink-3",
           type && NUMERIC_INPUT_TYPES.has(type) && "tabular-nums",
-          fieldVariants({
-            inputStyle: inputStyle ?? resolveFieldStyle(settings.inputStyle),
-          }),
+          fieldVariants({ inputStyle: resolveFieldStyle(inputStyle) }),
           READ_ONLY_FIELD,
           className,
         )}

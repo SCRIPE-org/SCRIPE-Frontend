@@ -226,7 +226,7 @@ export function GenericForm({
     }
   };
 
-  const layout = resolveFormLayout(settings);
+  const layout = resolveFormLayout({ spacingSize: settings.spacingSize });
 
   // Visibility and permission rules are unchanged; they run before section grouping
   const visibleFields = fields.filter((field) => {

@@ -1,12 +1,19 @@
+import * as React from "react";
 import { Input } from "@core/ui/input";
 import { Textarea } from "@core/ui/textarea";
 import { useI18n } from "@core/providers/i18n-provider";
-import { RichTextEditor } from "@core/ui/rich-text-editor";
 import { PasswordInput } from "@core/ui/password-input";
 import { PasswordWithPolicyField } from "@core/ui/password-policy-field";
-import { PhoneInput } from "@core/ui/phone-input";
+import { Skeleton } from "@core/ui/skeleton";
 import { cn } from "@core/common/utils";
 import type { FormControlProps } from "./form-control-props";
+
+const LazyPhoneInput = React.lazy(() =>
+  import("@core/ui/phone-input").then((mod) => ({ default: mod.PhoneInput })),
+);
+const LazyRichTextEditor = React.lazy(() =>
+  import("@core/ui/rich-text-editor").then((mod) => ({ default: mod.RichTextEditor })),
+);
 export function FormTextControl({
   field,
   value,
@@ -23,19 +30,21 @@ export function FormTextControl({
   const { direction, t } = useI18n();
   if (field.type === "phone" || field.type === "tel")
     return (
-      <PhoneInput
-        id={field.name}
-        value={value ?? ""}
-        onChange={(value) => onChange(value)}
-        placeholder={field.placeholder}
-        disabled={inert}
-        required={required}
-        aria-invalid={invalid || undefined}
-        aria-describedby={describedBy}
-        defaultCountry={field.defaultCountry as any}
-        error={error}
-        className={cn(inputHeight, "text-start")}
-      />
+      <React.Suspense fallback={<Skeleton shape="control" className={cn(inputHeight, "w-full")} />}>
+        <LazyPhoneInput
+          id={field.name}
+          value={value ?? ""}
+          onChange={(value) => onChange(value)}
+          placeholder={field.placeholder}
+          disabled={inert}
+          required={required}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          defaultCountry={field.defaultCountry as any}
+          error={error}
+          className={cn(inputHeight, "text-start")}
+        />
+      </React.Suspense>
     );
   if (field.type === "textarea")
     return (
@@ -56,25 +65,33 @@ export function FormTextControl({
         dir={direction}
       />
     );
-  if (field.type === "richtext")
+  if (field.type === "richtext") {
+    const editorMinHeight = field.rows ? `${field.rows * 20}px` : "200px";
     return (
-      <RichTextEditor
-        id={field.name}
-        ariaLabel={field.label ?? field.name}
-        ariaDescribedBy={describedBy}
-        ariaInvalid={invalid || undefined}
-        error={invalid}
-        value={value ?? ""}
-        onChange={(value) => onChange(value)}
-        placeholder={field.placeholder}
-        // TipTap editor exposes readOnly (not disabled); honour both the
-        // per-field flag and the form-level read-only mode
-        readOnly={fieldDisabled || readOnly}
-        // px string — the editor feeds this into a CSS custom property
-        minHeight={field.rows ? `${field.rows * 20}px` : "200px"}
-        className="text-start"
-      />
+      <React.Suspense
+        fallback={
+          <Skeleton shape="control" className="w-full" style={{ minHeight: editorMinHeight }} />
+        }
+      >
+        <LazyRichTextEditor
+          id={field.name}
+          ariaLabel={field.label ?? field.name}
+          ariaDescribedBy={describedBy}
+          ariaInvalid={invalid || undefined}
+          error={invalid}
+          value={value ?? ""}
+          onChange={(value) => onChange(value)}
+          placeholder={field.placeholder}
+          // TipTap editor exposes readOnly (not disabled); honour both the
+          // per-field flag and the form-level read-only mode
+          readOnly={fieldDisabled || readOnly}
+          // px string — the editor feeds this into a CSS custom property
+          minHeight={editorMinHeight}
+          className="text-start"
+        />
+      </React.Suspense>
     );
+  }
   if (field.type === "password" && field.passwordPolicy !== undefined)
     return (
       <div className="relative w-full">

@@ -3,12 +3,13 @@
 import * as React from "react";
 import * as AvatarPrimitive from "@radix-ui/react-avatar";
 import { cva, type VariantProps } from "class-variance-authority";
-import { useSettings } from "@core/providers/settings-provider";
 import { cn } from "@core/common/utils";
 
 // The radius (or hexagon clip) lives on the ROOT with overflow-hidden, so the
 // image and the fallback inherit one clipped shape — the fallback used to
-// hardcode rounded-full and ignored the square/rounded settings entirely.
+// hardcode rounded-full and ignored the explicit shape entirely. The shape is
+// an explicit `avatarStyle` prop (default: circle); the workspace avatarStyle
+// setting was retired, so the primitive no longer subscribes to settings.
 //
 // The ::after overlay is the hairline inner ring: an inset shadow on the root
 // itself would paint underneath the image, so the ring rides a pseudo element
@@ -44,33 +45,16 @@ const avatarVariants = cva(
   },
 );
 
-// Stored settings can hold a legacy avatarStyle the variant map no longer
-// knows; cva applies NO shape at all for an unknown key, which silently drops
-// the clip and the radius together. Same guard the badge already carries.
-const KNOWN_AVATAR_STYLES = ["default", "rounded", "square", "hexagon"] as const;
-type KnownAvatarStyle = (typeof KNOWN_AVATAR_STYLES)[number];
-
-const resolveAvatarStyle = (value: string | undefined | null): KnownAvatarStyle =>
-  (KNOWN_AVATAR_STYLES as readonly string[]).includes(value ?? "")
-    ? (value as KnownAvatarStyle)
-    : "default";
-
 const Avatar = React.forwardRef<
   React.ElementRef<typeof AvatarPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Root> & VariantProps<typeof avatarVariants>
->(({ className, size, ...props }, ref) => {
-  const settings = useSettings();
-
-  return (
-    <AvatarPrimitive.Root
-      ref={ref}
-      className={cn(
-        avatarVariants({ size, avatarStyle: resolveAvatarStyle(settings.avatarStyle), className }),
-      )}
-      {...props}
-    />
-  );
-});
+>(({ className, size, avatarStyle, ...props }, ref) => (
+  <AvatarPrimitive.Root
+    ref={ref}
+    className={cn(avatarVariants({ size, avatarStyle, className }))}
+    {...props}
+  />
+));
 Avatar.displayName = AvatarPrimitive.Root.displayName;
 
 const AvatarImage = React.forwardRef<

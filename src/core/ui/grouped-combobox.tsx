@@ -4,11 +4,10 @@ import * as React from "react";
 import { AlertTriangle, Check, ChevronsUpDown, SearchX } from "lucide-react";
 import { cn } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useSettings } from "@core/providers/settings-provider";
 import { Button } from "@core/ui/button";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@core/ui/command";
 import { EmptyState } from "@core/ui/empty-state";
-import { fieldVariants, resolveFieldStyle } from "@core/ui/input";
+import { fieldVariants } from "@core/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 import { Skeleton } from "@core/ui/skeleton";
 
@@ -117,7 +116,6 @@ export function GroupedCombobox({
   className,
 }: GroupedComboboxProps) {
   const { t, direction } = useI18n();
-  const settings = useSettings();
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const triggerRef = React.useRef<HTMLButtonElement>(null);
@@ -175,7 +173,7 @@ export function GroupedCombobox({
             }
           }}
           className={cn(
-            fieldVariants({ inputStyle: resolveFieldStyle(settings.inputStyle) }),
+            fieldVariants(),
             "flex h-10 w-full items-center justify-between gap-2 px-3 py-2 text-start text-sm font-normal hover:bg-nx-surface hover:text-nx-ink",
             open && "border-nx-accent shadow-nx-focus",
             disabled && "border-nx-line bg-nx-raised text-nx-ink-3 shadow-none",

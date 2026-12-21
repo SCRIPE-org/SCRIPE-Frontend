@@ -40,7 +40,7 @@ export interface LoginLayoutRouterProps {
  *
  * Runtime authentication and preview surfaces always render one governed, responsive
  * showroom split-panel Auth Shell (`VaultLayout`) with empty slot overrides so legacy
- * `canvasMode: "builder"` payloads, `slotConfigJson` freeform blocks, and historical
+ * `canvasMode: "builder"` payloads and historical
  * multi-template layout keys gracefully degrade without executing arbitrary block views.
  * Legacy layout/builder files remain on disk pending `SCRIPE-825 -> 833 -> 834`.
  */

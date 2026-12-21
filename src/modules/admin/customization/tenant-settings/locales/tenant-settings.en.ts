@@ -153,13 +153,6 @@ export const en = {
       savingPreferences: "Saving...",
       prefsSaved: "Preferences saved",
       prefsFailed: "Save failed",
-      systemSettings: "Platform System Settings",
-      systemSettingsDesc:
-        "Platform-wide defaults (system admin only). This controls default themes and layout catalogs.",
-      defaultTheme: "Default Theme",
-      layoutCatalog: "Layout Catalog",
-      slotRegistry: "Slot Registry",
-      notConfigured: "Not configured yet. Will use platform defaults.",
       noDraftTitle: "No Draft Pending",
       noDraftDesc:
         "Basic branding changes (logo, colors, headline) save instantly. This draft system is for advanced login customization (layouts, design tokens, content blocks) - created from the Customizer Studio.",

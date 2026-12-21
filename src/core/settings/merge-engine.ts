@@ -56,11 +56,12 @@ export const DEFAULT_OVERRIDE_CONTROL: OverrideControl = {
 //      This covers the Wave C culls (headerStyle, sidebarStyle,
 //      sidebarPosition, customPrimaryColor, customSecondaryColor,
 //      customLightBgColor, customDarkBgColor, showToastIcons, toastDuration,
-//      compactMode) and any future cull for free.
-//   2. MAP retired variant values to their survivors — mirrors of the
-//      component-level fallbacks published by Wave A (checkbox/radio/switch),
-//      Wave B (loadingStyle in loading-spinner.tsx, toastStyle in
-//      enhanced-toast.tsx), and the backgroundMode "custom" cull.
+//      compactMode) and the 15 retired SCRIPE-818 component skin fields
+//      (buttonStyle, navigationStyle, iconStyle, inputStyle, badgeStyle,
+//      avatarStyle, formStyle, loadingStyle, modalStyle, treeStyle,
+//      datePickerStyle, calendarStyle, switchStyle, checkboxStyle, radioStyle).
+//   2. MAP retired variant values to their survivors — toastStyle and
+//      backgroundMode "custom".
 
 /**
  * The 26 retired select skins.
@@ -106,18 +107,6 @@ const RETIRED_SELECT_STYLES = [
 
 /** Per-field nearest-survivor maps for retired variant values. */
 const LEGACY_VALUE_MAP: Partial<Record<keyof Settings, Record<string, string>>> = {
-  // Wave B2 — 12 loader variants collapsed to spinner/dots/pulse
-  loadingStyle: {
-    bars: "dots",
-    wave: "dots",
-    matrix: "dots",
-    orbit: "spinner",
-    gradient: "spinner",
-    helix: "spinner",
-    ripple: "pulse",
-    quantum: "pulse",
-    morphing: "pulse",
-  },
   // Wave B1 — 10 toast designs collapsed to classic/minimal/modern
   toastStyle: {
     neon: "modern",
@@ -130,39 +119,6 @@ const LEGACY_VALUE_MAP: Partial<Record<keyof Settings, Record<string, string>>> 
   },
   // Wave C — the "custom" background mode died with its colour fields
   backgroundMode: { custom: "preset" },
-  // Wave C4 — 12 tree skins collapsed to lines/cards (mirrors
-  // resolveTreeVariant in tree-view.tsx): the retired skins were card panels
-  // with different wallpaper, so they read nearest to "cards"; "minimal" was
-  // pixel-identical to "lines" bar a dashed connector.
-  treeStyle: {
-    minimal: "lines",
-    bubble: "cards",
-    modern: "cards",
-    glass: "cards",
-    elegant: "cards",
-    professional: "cards",
-    gradient: "cards",
-    neon: "cards",
-    organic: "cards",
-    corporate: "cards",
-  },
-  // Wave C4 — 7 date-picker skins collapsed to default/elegant (mirrors
-  // resolveDatePickerVariant in date-picker.tsx)
-  datePickerStyle: {
-    modern: "default",
-    glass: "default",
-    outlined: "default",
-    filled: "default",
-    minimal: "default",
-  },
-  // Wave C4 — 6 calendar skins collapsed to default/elegant (mirrors
-  // resolveCalendarVariant in custom-calendar.tsx)
-  calendarStyle: {
-    modern: "default",
-    glass: "default",
-    minimal: "default",
-    dark: "default",
-  },
   // 26 select skins collapsed to the one token surface. There is no "nearest"
   // survivor to pick between: every retired skin was the same control wearing
   // different wallpaper, so they all read to "default".
@@ -172,19 +128,10 @@ const LEGACY_VALUE_MAP: Partial<Record<keyof Settings, Record<string, string>>> 
 /**
  * Fields whose value must be one of the listed survivors; anything else maps
  * through LEGACY_VALUE_MAP first and then falls back to the field's default.
- * Wave A collapsed checkbox/radio to default/minimal and switch to
- * default/ios/android — every other retired skin reads nearest to "default".
  */
 const SURVIVOR_VALUES: Partial<Record<keyof Settings, readonly string[]>> = {
-  loadingStyle: ["spinner", "dots", "pulse"],
   toastStyle: ["classic", "minimal", "modern"],
-  checkboxStyle: ["default", "minimal"],
-  radioStyle: ["default", "minimal"],
-  switchStyle: ["default", "ios", "android"],
   backgroundMode: ["preset", "gradient"],
-  treeStyle: ["lines", "cards"],
-  datePickerStyle: ["default", "elegant"],
-  calendarStyle: ["default", "elegant"],
   // Wave G — the multi-layout system was retired; nexus is the only shell.
   // No per-value LEGACY_VALUE_MAP entry is needed: every retired layout name
   // ("modern", "scripe", "classic", … ~50 in all) falls through to the field

@@ -3,7 +3,6 @@
 import * as React from "react";
 import * as LabelPrimitive from "@radix-ui/react-label";
 import { cva, type VariantProps } from "class-variance-authority";
-import { useSettings } from "@core/providers/settings-provider";
 import { cn } from "@core/common/utils";
 
 // Field anatomy, top to bottom: LABEL → control → hint/error. The label is the
@@ -51,23 +50,19 @@ const resolveFontSize = (value: string | undefined | null): LabelFontSize =>
     ? (value as LabelFontSize)
     : "default";
 
+// Root `html { font-size: var(--font-size-base) }` scales rem directly, so
+// Label no longer reads settings.fontSize (avoiding double scaling). Callers
+// may still pass an explicit `fontSize` override.
 const Label = React.forwardRef<
   React.ElementRef<typeof LabelPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root> & VariantProps<typeof labelVariants>
->(({ className, fontSize, ...props }, ref) => {
-  const settings = useSettings();
-
-  return (
-    <LabelPrimitive.Root
-      ref={ref}
-      className={cn(
-        labelVariants({ fontSize: fontSize ?? resolveFontSize(settings.fontSize) }),
-        className,
-      )}
-      {...props}
-    />
-  );
-});
+>(({ className, fontSize, ...props }, ref) => (
+  <LabelPrimitive.Root
+    ref={ref}
+    className={cn(labelVariants({ fontSize: resolveFontSize(fontSize) }), className)}
+    {...props}
+  />
+));
 Label.displayName = LabelPrimitive.Root.displayName;
 
 export { Label };

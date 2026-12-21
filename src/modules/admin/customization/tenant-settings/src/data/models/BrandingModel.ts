@@ -20,13 +20,10 @@ export interface BrandingResponseJson {
   secondaryColor: string | null;
   loginBrandingJson: string | null;
   draftBrandingJson: string | null;
-  slotConfigJson: string | null;
   dashboardThemeJson: string | null;
-  allowedLayoutsJson: string | null;
   allowAdminThemeOverride: boolean;
   allowedAdminSettingsJson: string | null;
   loginTextOverridesJson: string | null;
-  customFeaturesJson: string | null;
   termsOfServiceUrl: string | null;
   privacyPolicyUrl: string | null;
   settingsVersion: number;
@@ -70,13 +67,10 @@ export class BrandingModel {
     public readonly secondaryColor: string | null,
     public readonly loginBrandingJson: string | null,
     public readonly draftBrandingJson: string | null,
-    public readonly slotConfigJson: string | null,
     public readonly dashboardThemeJson: string | null,
-    public readonly allowedLayoutsJson: string | null,
     public readonly allowAdminThemeOverride: boolean,
     public readonly allowedAdminSettingsJson: string | null,
     public readonly loginTextOverridesJson: string | null,
-    public readonly customFeaturesJson: string | null,
     public readonly termsOfServiceUrl: string | null,
     public readonly privacyPolicyUrl: string | null,
     public readonly settingsVersion: number,
@@ -94,13 +88,10 @@ export class BrandingModel {
       json.secondaryColor,
       json.loginBrandingJson,
       json.draftBrandingJson,
-      json.slotConfigJson,
       json.dashboardThemeJson,
-      json.allowedLayoutsJson,
       json.allowAdminThemeOverride ?? false,
       json.allowedAdminSettingsJson,
       json.loginTextOverridesJson,
-      json.customFeaturesJson,
       json.termsOfServiceUrl,
       json.privacyPolicyUrl,
       json.settingsVersion ?? 0,
@@ -119,13 +110,10 @@ export class BrandingModel {
       secondaryColor: this.secondaryColor,
       loginBrandingJson: this.loginBrandingJson,
       draftBrandingJson: this.draftBrandingJson,
-      slotConfigJson: this.slotConfigJson,
       dashboardThemeJson: this.dashboardThemeJson,
-      allowedLayoutsJson: this.allowedLayoutsJson,
       allowAdminThemeOverride: this.allowAdminThemeOverride,
       allowedAdminSettingsJson: this.allowedAdminSettingsJson,
       loginTextOverridesJson: this.loginTextOverridesJson,
-      customFeaturesJson: this.customFeaturesJson,
       termsOfServiceUrl: this.termsOfServiceUrl,
       privacyPolicyUrl: this.privacyPolicyUrl,
       settingsVersion: this.settingsVersion,

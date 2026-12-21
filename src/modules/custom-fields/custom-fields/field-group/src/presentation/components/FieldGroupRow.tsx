@@ -8,9 +8,8 @@
  * also be achievable with a single pointer activation, and a keyboard user has
  * no drag gesture at all.
  *
- * The `@dnd-kit` reorder implementations elsewhere in this codebase
- * (`useBuilderDnd.ts`, `DashboardBuilderPanel.tsx`) register a PointerSensor
- * only, with no KeyboardSensor and no click alternative. They are NOT the
+ * Legacy `@dnd-kit` reorder patterns that register a PointerSensor
+ * only, with no KeyboardSensor and no click alternative, are NOT the
  * pattern to copy here.
  *
  * A row the caller may not mutate (a platform-owned group seen from tenant

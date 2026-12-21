@@ -136,7 +136,7 @@ describe("Table primitives", () => {
     expect(nameHeader).toHaveAttribute("aria-sort", "none");
     expect(nameHeader.className).toContain("text-[13px]");
     expect(nameHeader.className).toContain("text-nx-ink-2");
-    expect(nameHeader.className).toContain("h-9");
+    expect(nameHeader.className).toContain("h-[var(--nx-th-h,2.75rem)]");
     expect(nameHeader.className).not.toContain("uppercase");
 
     const amountHeader = screen.getByRole("columnheader", { name: "Amount" });
@@ -148,7 +148,7 @@ describe("Table primitives", () => {
     const numericCell = screen.getByText("42,500").closest("td");
     expect(numericCell?.className).toContain("text-end");
     expect(numericCell?.className).toContain("tabular-nums");
-    expect(numericCell?.className).toContain("py-2");
+    expect(numericCell?.className).toContain("py-[var(--nx-td-py,0.75rem)]");
   });
 
   it("keeps globals.css table styles scoped to [data-scripe-grid-surface] table/cells without stripping toolbar or footer borders", () => {
@@ -167,6 +167,10 @@ describe("Table primitives", () => {
     expect(normalizedTableCss).toContain(
       ':where(:not(html))[data-table-style="compact"] [data-scripe-grid-surface]:where(:not([data-density="comfortable"])) table td',
     );
+    // Root :where(html[data-spacing]) defaults stay zero-specificity so table-level [data-density] wins
+    expect(css).toContain(':where(html[data-spacing="compact"])');
+    expect(css).toContain("--nx-th-h: 2.25rem;");
+    expect(css).toContain("--nx-td-py: 0.5rem;");
     // Must support table-level density override without being outranked by :not(html)
     expect(normalizedTableCss).toContain('[data-scripe-grid-surface][data-density="compact"]');
     expect(normalizedTableCss).toContain('[data-scripe-grid-surface][data-density="comfortable"]');

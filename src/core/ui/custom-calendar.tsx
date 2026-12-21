@@ -2,7 +2,6 @@
 import { useState, useCallback, useMemo, useId } from "react";
 import { ChevronLeft, ChevronRight, Calendar, Clock } from "lucide-react";
 import { cn } from "@core/common/utils";
-import { useSettings } from "@core/providers/settings-provider";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "./button";
 import { Input } from "./input";
@@ -51,6 +50,8 @@ interface CustomCalendarProps {
    * stage renders a calendar permanently inline as page content; grabbing focus
    * on mount there would hijack the page on every visit.
    */
+  /** Optional visual variant override (defaults to "default"). */
+  variant?: CalendarVariant;
   autoFocus?: boolean;
 }
 
@@ -68,12 +69,12 @@ export function CustomCalendar({
   minDate,
   maxDate,
   isDateDisabled,
+  variant: variantProp,
   autoFocus = false,
 }: CustomCalendarProps) {
-  const { calendarStyle, borderRadius } = useSettings();
   const { t, direction } = useI18n();
 
-  const variant = resolveCalendarVariant(calendarStyle);
+  const variant = resolveCalendarVariant(variantProp);
 
   const [selectedDate, setSelectedDate] = useState(() => parseDateSafe(value));
   const [currentDate, setCurrentDate] = useState(() => selectedDate ?? new Date());
@@ -135,21 +136,8 @@ export function CustomCalendar({
     ],
     [t],
   );
-  // The Settings borderRadius, mapped onto the nx radius ladder — same ladder
-  // as the trigger it drops out of, so the two corners agree.
-  const borderRadiusClass = useMemo(() => {
-    switch (borderRadius) {
-      case "none":
-        return "rounded-none";
-      case "small":
-        return "rounded-nx-sm";
-      case "large":
-      case "full":
-        return "rounded-nx-lg";
-      default:
-        return "rounded-nx-md";
-    }
-  }, [borderRadius]);
+  // Corner radius rides the CSS variable mapped from data-radius on :root.
+  const borderRadiusClass = "rounded-[var(--nx-radius-panel-dynamic,var(--nx-radius-md,0.625rem))]";
 
   // The calendar surface. Border and shadow belong to the popover wrapper in
   // date-picker (the only consumer) — doubling them here drew a seam.

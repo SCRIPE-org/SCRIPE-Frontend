@@ -27,10 +27,6 @@ export const TENANTS_ENDPOINTS = {
     RESET_BRANDING: `${V1}/customization/settings/reset`,
     SYSTEM_SETTINGS: `${V1}/customization/system/settings`,
     ADMIN_PREFERENCES: `${V1}/customization/admins/settings`,
-    // ── M11: Dashboard Builder ──
-    DASHBOARD_PRESETS: `${V1}/customization/dashboard-presets`,
-    APPLY_PRESET: `${V1}/customization/dashboard-presets/apply`,
-    SAVE_PRESET: `${V1}/customization/dashboard-presets/save`,
     SAFE_MODE: (id: string) => `${V1}/customization/${id}/safe-mode`,
     PERMISSIONS: (id: string) => `${V1}/tenants/${id}/permissions`,
     PERMISSIONS_GROUPED: (id: string) => `${V1}/tenants/${id}/permissions/grouped`,

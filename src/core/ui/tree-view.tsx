@@ -24,7 +24,6 @@ import {
   Minus,
 } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useSettings } from "@core/providers/settings-provider";
 
 /**
  * TreeView — hierarchy, two ways.
@@ -99,7 +98,7 @@ export interface TreeViewProps<T> {
   defaultExpanded?: boolean;
   onExpandChange?: (expandedIds: string[]) => void;
   className?: string;
-  variant?: TreeVariant; // override; otherwise uses settings.treeStyle
+  variant?: TreeVariant; // explicit structure override (defaults to "lines")
   headerComponent?: React.ReactNode;
   footerComponent?: React.ReactNode;
   aboveTreeComponent?: React.ReactNode;
@@ -189,13 +188,12 @@ export function TreeView<T>({
   expandOnCardClick = false, // Default to false for backward compatibility
 }: TreeViewProps<T>) {
   const { direction, t } = useI18n();
-  const settings = useSettings();
   const tr = (key: string, defaultValue: string) => {
     const resolved = t(key, { defaultValue });
     return resolved === key ? defaultValue : resolved;
   };
 
-  const computedVariant: TreeVariant = resolveTreeVariant(variant ?? settings.treeStyle);
+  const computedVariant: TreeVariant = resolveTreeVariant(variant);
 
   const [expandedOverrides, setExpandedOverrides] = useState<Record<string, boolean>>({});
 
@@ -338,29 +336,14 @@ export function TreeView<T>({
     onSelectionChange(newSelection);
   };
 
-  const spacingSize = settings.spacingSize;
-  const density =
-    spacingSize === "compact"
-      ? { pad: "px-2 py-1.5", childPad: "ps-4" }
-      : spacingSize === "spacious"
-        ? { pad: "px-4 py-3", childPad: "ps-8" }
-        : spacingSize === "comfortable"
-          ? { pad: "px-3 py-2.5", childPad: "ps-6" }
-          : { pad: "px-3 py-2", childPad: "ps-6" };
-
-  // The borderRadius setting, mapped onto the nx ladder — the same mapping
-  // Button uses, so a tree row and a button never disagree about a corner.
-  const borderRadiusSetting = settings.borderRadius;
-  const radius =
-    borderRadiusSetting === "none"
-      ? "rounded-none"
-      : borderRadiusSetting === "small"
-        ? "rounded-nx-sm"
-        : borderRadiusSetting === "large"
-          ? "rounded-nx-lg"
-          : borderRadiusSetting === "full"
-            ? "rounded-full"
-            : "rounded-nx-control";
+  // Density and corner radius ride CSS variables emitted on :root by
+  // dom-applicator (data-spacing / data-radius), so TreeView no longer
+  // subscribes to workspace settings.
+  const density = {
+    pad: "px-[var(--nx-tree-px,0.75rem)] py-[var(--nx-tree-py,0.5rem)]",
+    childPad: "ps-[var(--nx-tree-child-ps,1.5rem)]",
+  };
+  const radius = "rounded-[var(--nx-radius-control-dynamic,var(--nx-radius-control,0.5rem))]";
 
   const searchInputRef = search?.inputRef;
   const searchValue = search?.value;

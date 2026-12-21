@@ -4,26 +4,17 @@ import * as React from "react";
 import { ChevronUp, ChevronsUpDown } from "lucide-react";
 
 import { cn } from "@core/common/utils";
-import { useSettings } from "@core/providers/settings-provider";
 import { useI18n } from "@core/providers/i18n-provider";
 
 /**
  * The nexus table — quiet surfaces, hairline row edges, light collects on
- * the sorted column and the selected row. Density rides the Settings
- * spacingSize; sorting, sticky headers, numeric alignment and row states
- * live here so consumers stop hand-rolling them.
+ * the sorted column and the selected row. Density rides CSS custom properties
+ * (`--nx-th-*`, `--nx-td-*`) declared via `:where(html[data-spacing])` in
+ * globals.css, overridden cleanly by table-level
+ * `[data-scripe-grid-surface][data-density]`.
  */
-
-// Density — two deliberate steps off the Settings spacingSize, decoupled from
-// the table skin. "compact" tightens the ladder (36px header, 8/12px cells);
-// every other value (default / comfortable / spacious) resolves to the one
-// comfortable step (44px header, 12/16px cells, ~48px rows). The stored-value
-// migration itself is Wave C's job.
-const getHeadDensity = (spacing: string | undefined) =>
-  spacing === "compact" ? "h-9 px-3" : "h-11 px-4";
-
-const getCellDensity = (spacing: string | undefined) =>
-  spacing === "compact" ? "py-2 px-3" : "py-3 px-4";
+const HEAD_DENSITY_CLASSES = "h-[var(--nx-th-h,2.75rem)] px-[var(--nx-th-px,1rem)]";
+const CELL_DENSITY_CLASSES = "py-[var(--nx-td-py,0.75rem)] px-[var(--nx-td-px,1rem)]";
 
 /**
  * Table component with automatic RTL/LTR support
@@ -157,8 +148,6 @@ interface TableHeadProps extends React.ThHTMLAttributes<HTMLTableCellElement> {
 
 const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
   ({ className, sortable, sortDirection, variant = "default", children, ...props }, ref) => {
-    const settings = useSettings();
-
     const ariaSort = sortable
       ? sortDirection === "asc"
         ? "ascending"
@@ -177,7 +166,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
           // reads as chrome, not data. Sentence case — no uppercase, no
           // tracking. text-start (not text-left) keeps it RTL-correct.
           "text-start align-middle text-[13px] font-medium text-nx-ink-2 [&:has([role=checkbox])]:pe-0",
-          getHeadDensity(settings.spacingSize),
+          HEAD_DENSITY_CLASSES,
           sortable &&
             "group cursor-pointer select-none transition-colors duration-nx-micro ease-nx-enter hover:text-nx-ink motion-reduce:transition-none",
           // The sorted column is the lit one — its label steps up to full ink.
@@ -227,23 +216,19 @@ interface TableCellProps extends React.TdHTMLAttributes<HTMLTableCellElement> {
 }
 
 const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
-  ({ className, variant = "default", ...props }, ref) => {
-    const settings = useSettings();
-
-    return (
-      <td
-        ref={ref}
-        className={cn(
-          // Using ps/pe (padding-start/end) instead of pl/pr for RTL support
-          "text-start align-middle [&:has([role=checkbox])]:pe-0 [&:has([role=checkbox])]:ps-4",
-          getCellDensity(settings.spacingSize),
-          variant === "numeric" && "text-end tabular-nums",
-          className,
-        )}
-        {...props}
-      />
-    );
-  },
+  ({ className, variant = "default", ...props }, ref) => (
+    <td
+      ref={ref}
+      className={cn(
+        // Using ps/pe (padding-start/end) instead of pl/pr for RTL support
+        "text-start align-middle [&:has([role=checkbox])]:pe-0 [&:has([role=checkbox])]:ps-4",
+        CELL_DENSITY_CLASSES,
+        variant === "numeric" && "text-end tabular-nums",
+        className,
+      )}
+      {...props}
+    />
+  ),
 );
 TableCell.displayName = "TableCell";
 

@@ -5,8 +5,7 @@ import * as React from "react";
 import { ChevronDown, X } from "lucide-react";
 import { cn } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useSettings } from "@core/providers/settings-provider";
-import { fieldVariants, resolveFieldStyle } from "@core/ui/input";
+import { fieldVariants } from "@core/ui/input";
 import { PopoverTrigger, Popover, PopoverContent } from "@core/ui/popover";
 import { Badge } from "@core/ui/badge";
 import type { GenericSelectOption } from "../generic-select";
@@ -46,9 +45,9 @@ export interface SelectTriggerProps {
  * The field half of the select.
  *
  * It wears the SAME surface as Input and Textarea — `fieldVariants` from
- * input.tsx — so the workspace `inputStyle` setting applies to it. Previously
- * GenericSelect hand-rolled its own trigger chrome, so switching the workspace
- * to `underlined` turned every Input into a bottom rule while every
+ * input.tsx — so every field on a form reads as one control. Previously
+ * GenericSelect hand-rolled its own trigger chrome, so an underlined Input
+ * skin turned every Input into a bottom rule while every
  * GenericSelect stayed a box, on the same form.
  *
  * THE WHOLE FIELD is the combobox, not a button nested inside it. That matters
@@ -123,7 +122,6 @@ export const SelectTrigger = React.forwardRef<HTMLDivElement, SelectTriggerProps
     ref,
   ) => {
     const { t } = useI18n();
-    const settings = useSettings();
     const [overflowOpen, setOverflowOpen] = React.useState(false);
 
     const visibleChips = multi ? selectedOptions.slice(0, maxSelectedDisplay) : [];
@@ -164,7 +162,7 @@ export const SelectTrigger = React.forwardRef<HTMLDivElement, SelectTriggerProps
           aria-labelledby={ariaLabelledBy}
           tabIndex={interactive ? 0 : -1}
           className={cn(
-            fieldVariants({ inputStyle: resolveFieldStyle(settings.inputStyle) }),
+            fieldVariants(),
             "flex min-h-10 w-full flex-wrap items-center gap-1 px-3 py-1.5 text-sm",
             interactive ? "cursor-pointer" : "cursor-default",
             // while its list is up the field stays the active thing

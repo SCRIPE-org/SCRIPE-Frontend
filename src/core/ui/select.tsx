@@ -6,8 +6,7 @@ import { Check, ChevronDown, ChevronUp } from "lucide-react";
 
 import { cn } from "@/core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useSettings } from "@core/providers/settings-provider";
-import { fieldVariants, resolveFieldStyle } from "@core/ui/input";
+import { fieldVariants } from "@core/ui/input";
 
 /**
  * RTL-aware Select wrapper.
@@ -28,8 +27,6 @@ const SelectTrigger = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
 >(({ className, children, ...props }, ref) => {
-  const settings = useSettings();
-
   return (
     <SelectPrimitive.Trigger
       ref={ref}
@@ -37,13 +34,12 @@ const SelectTrigger = React.forwardRef<
         // A select trigger is a field. Sizing and trigger chrome live here; the
         // surface (hairline rest, hover lift, lit-edge focus-visible, error and
         // disabled) is the SAME fieldVariants Input and Textarea wear, so all
-        // three read as one control — including the Settings inputStyle
-        // variants.
+        // three read as one control.
         "group flex h-10 w-full items-center justify-between gap-2 px-3 py-2 text-sm data-[placeholder]:text-nx-ink-3 [&>span]:line-clamp-1 [&>span]:text-start",
         // while its list is up the trigger stays the active thing: it keeps the
         // lit edge instead of dropping back to a hairline behind the popover
         "data-[state=open]:border-nx-accent data-[state=open]:shadow-nx-focus",
-        fieldVariants({ inputStyle: resolveFieldStyle(settings.inputStyle) }),
+        fieldVariants(),
         className,
       )}
       {...props}

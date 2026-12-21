@@ -263,7 +263,7 @@ describe("GenericForm & @core/ui/form Phase C accessibility & invariants", () =>
 
     render(<GenericForm fields={fields} onSubmit={async () => {}} onCancel={() => {}} />);
 
-    const dropzone = screen.getByRole("button", { name: /Avatar/i });
+    const dropzone = await screen.findByRole("button", { name: /Avatar/i });
     expect(dropzone).toHaveAttribute("id", "avatar");
     expect(dropzone.getAttribute("aria-describedby") ?? "").toContain("avatar-hint");
 

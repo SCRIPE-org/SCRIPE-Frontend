@@ -5,7 +5,6 @@ import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
 import { Check, Minus } from "lucide-react";
 
 import { cn } from "@core/common/utils";
-import { useSettings } from "@core/providers/settings-provider";
 
 // The legacy design union stays intact: Settings still stores any of these
 // values and sibling files type against it. Every value that is not a
@@ -81,13 +80,9 @@ interface CheckboxProps extends React.ComponentPropsWithoutRef<typeof CheckboxPr
 
 const Checkbox = React.forwardRef<React.ElementRef<typeof CheckboxPrimitive.Root>, CheckboxProps>(
   ({ className, design = "default", ...props }, ref) => {
-    // Read the workspace setting directly instead of the old document-level
-    // root-attribute effect — the first paint is correct, no post-mount
-    // design flip.
-    const settings = useSettings();
-    const effectiveDesign = resolveControlSurface(
-      design !== "default" ? design : settings.checkboxStyle,
-    );
+    // The surface is the explicit `design` prop only; the retired workspace
+    // checkboxStyle setting no longer leaks into the shared primitive.
+    const effectiveDesign = resolveControlSurface(design);
 
     return (
       <CheckboxPrimitive.Root

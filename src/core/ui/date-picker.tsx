@@ -4,7 +4,6 @@ import React, { useState, useRef, useEffect, useMemo, useCallback } from "react"
 import { createPortal } from "react-dom";
 import { CalendarDays, Clock } from "lucide-react";
 import { cn, resolveIntlLocale } from "@core/common/utils";
-import { useSettings } from "@core/providers/settings-provider";
 import { useI18n } from "@core/providers/i18n-provider";
 import { parseDateSafe } from "./calendar-dates";
 import { CustomCalendar } from "./custom-calendar";
@@ -50,6 +49,8 @@ interface DatePickerProps {
   maxDate?: string;
   /** Per-day veto for booking-style rules the min/max window cannot express. */
   isDateDisabled?: (date: Date) => boolean;
+  /** Optional visual variant override (defaults to "default"). */
+  variant?: DatePickerVariant;
   "aria-invalid"?: boolean | "true" | "false";
   "aria-label"?: string;
   "aria-describedby"?: string;
@@ -141,11 +142,11 @@ export function DatePicker({
   minDate,
   maxDate,
   isDateDisabled,
+  variant: variantProp,
   "aria-invalid": ariaInvalid,
   "aria-label": ariaLabelProp,
   "aria-describedby": ariaDescribedByProp,
 }: DatePickerProps) {
-  const { datePickerStyle, borderRadius } = useSettings();
   const { t, language, direction } = useI18n();
   const [showCalendar, setShowCalendar] = useState(false);
   const [animateOpen, setAnimateOpen] = useState(false);
@@ -170,7 +171,7 @@ export function DatePicker({
     };
   }, []);
 
-  const variant = resolveDatePickerVariant(datePickerStyle);
+  const variant = resolveDatePickerVariant(variantProp);
 
   // Validate and handle input change
   const handleChange = useCallback(
@@ -424,23 +425,9 @@ export function DatePicker({
 
   const IconComponent = type === "datetime-local" ? Clock : CalendarDays;
 
-  // The Settings borderRadius, mapped onto the nx radius ladder — the same
-  // ladder Input and Button ride, so a date field and a text field in the same
-  // row have identical corners.
-  const borderRadiusClass = useMemo(() => {
-    switch (borderRadius) {
-      case "none":
-        return "rounded-none";
-      case "small":
-        return "rounded-nx-sm";
-      case "large":
-        return "rounded-nx-lg";
-      case "full":
-        return "rounded-full";
-      default:
-        return "rounded-nx-control";
-    }
-  }, [borderRadius]);
+  // Corner radius rides the CSS variable mapped from data-radius on :root.
+  const borderRadiusClass =
+    "rounded-[var(--nx-radius-control-dynamic,var(--nx-radius-control,0.5rem))]";
 
   const isInvalid = ariaInvalid === true || ariaInvalid === "true";
 
