@@ -21,37 +21,12 @@ import * as React from "react";
 import * as RechartsPrimitive from "recharts";
 
 import { cn } from "@core/common/utils";
-import { stripAsciiControlChars } from "@core/common/sanitize-css";
 import { CHART_TOKEN_PALETTE, chartColor, chartPalette } from "./chart-palette";
+import { isSafeChartColorValue } from "./chart/css-color-resolver";
 
-export { CHART_TOKEN_PALETTE, chartColor, chartPalette };
+export { CHART_TOKEN_PALETTE, chartColor, chartPalette, isSafeChartColorValue };
 
 const SAFE_CHART_IDENT_RE = /^[A-Za-z0-9_-]+$/;
-const SAFE_CSS_VAR_RE = /^var\(\s*--[A-Za-z0-9_-]+\s*\)$/;
-const SAFE_HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
-const SAFE_KEYWORD_COLOR_RE = /^(?:transparent|currentColor|inherit)$/i;
-const SAFE_FUNCTION_COLOR_RE =
-  /^(?:rgba?|hsla?|oklch|oklab|color-mix)\(\s*(?:var\(\s*--[A-Za-z0-9_-]+\s*\)|[0-9A-Za-z.%+\-/, \t])+\)$/;
-const UNSAFE_CSS_TOKEN_RE =
-  /[;{}<>\\]|\/\*|\*\/|@import|@charset|@namespace|(?:url|expression|image-set|-webkit-image-set|cross-fade)\s*\(|(?:javascript|vbscript)\s*:/i;
-
-/**
- * Strictly validates a CSS color or token value before interpolating it into
- * `<ChartStyle />`'s generated `<style>` rule.
- */
-export function isSafeChartColorValue(raw: unknown): raw is string {
-  if (typeof raw !== "string") return false;
-  const cleaned = stripAsciiControlChars(raw).trim();
-  if (!cleaned || cleaned !== raw.trim()) return false;
-  if (UNSAFE_CSS_TOKEN_RE.test(cleaned)) return false;
-
-  return (
-    SAFE_HEX_COLOR_RE.test(cleaned) ||
-    SAFE_KEYWORD_COLOR_RE.test(cleaned) ||
-    SAFE_CSS_VAR_RE.test(cleaned) ||
-    SAFE_FUNCTION_COLOR_RE.test(cleaned)
-  );
-}
 
 // Format: { THEME_NAME: CSS_SELECTOR }. Dark mode is the `.dark` class on
 // <html> (the theme provider runs with attribute="class"); the `data-theme`
@@ -516,3 +491,25 @@ export {
   ChartLegendContent,
   ChartStyle,
 };
+export {
+  resolveCanvasColor,
+  withAlpha,
+  observeChartThemeChanges,
+  escapeTooltipHtml,
+  createVerticalAreaGradient,
+  ScripeChartSurface,
+  ScripeLineChart,
+  ScripeAreaChart,
+  ScripeBarChart,
+  ScripeComposedChart,
+  ScripePieChart,
+  toFiniteOrNull,
+  type ChartAccessibleTable,
+  type ChartThemeContext,
+  type ScripeChartSurfaceProps,
+  type CartesianSeriesSpec,
+  type ChartDatum,
+  type PieSliceDatum,
+  type ScripeBarChartProps,
+  type ScripePieChartProps,
+} from "./chart/index";

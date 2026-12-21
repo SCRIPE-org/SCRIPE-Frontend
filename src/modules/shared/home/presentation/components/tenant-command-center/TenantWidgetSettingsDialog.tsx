@@ -142,7 +142,10 @@ function WidgetSettingsForm({
           <Label className="text-xs font-semibold text-nx-ink">
             {t("tenantCommandCenter.settings.columnWidth") || "Grid Width"}
           </Label>
-          <div className="grid grid-cols-5 gap-1.5">
+          <fieldset className="grid grid-cols-5 gap-1.5 border-0 p-0">
+            <legend className="sr-only">
+              {t("tenantCommandCenter.settings.columnWidth") || "Grid Width"}
+            </legend>
             {AVAILABLE_SPANS.map(({ span, labelKey, defaultLabel }) => {
               const isAllowed = span >= definition.minColSpan && span <= definition.maxColSpan;
               const isSelected = colSpan === span;
@@ -153,6 +156,7 @@ function WidgetSettingsForm({
                   type="button"
                   variant="ghost"
                   disabled={!isAllowed}
+                  aria-pressed={isSelected}
                   onClick={() => setColSpan(span)}
                   className={`h-auto flex-col items-center justify-center rounded-nx-md border p-2 text-center transition-all ${
                     isSelected
@@ -164,12 +168,17 @@ function WidgetSettingsForm({
                 >
                   <span className="text-xs">{t(labelKey) || defaultLabel}</span>
                   <span className="text-[11px] text-nx-ink-3">
-                    {t("tenantCommandCenter.settings.colsCount", { count: span })}
+                    {t(
+                      span <= 10
+                        ? "tenantCommandCenter.settings.colsCount_few"
+                        : "tenantCommandCenter.settings.colsCount_many",
+                      { count: span },
+                    )}
                   </span>
                 </Button>
               );
             })}
-          </div>
+          </fieldset>
           <p className="text-[11px] text-nx-ink-3">
             {t("tenantCommandCenter.settings.widthHelp") ||
               "Controls how many columns this widget occupies on a 12-column desktop layout."}
