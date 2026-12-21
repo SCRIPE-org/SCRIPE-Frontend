@@ -403,7 +403,7 @@ describe("RecordActionMenu, RecordActionBar & RecordExperienceHost — SCRIPE-82
     for (const viewMode of modes) {
       const prefs = updateRegistryRecordOverride(
         createDefaultRecordDisplayPreferences(),
-        "identity.users",
+        USERS_CAP.registryKey,
         { viewMode },
       );
       const { unmount } = render(
@@ -419,6 +419,10 @@ describe("RecordActionMenu, RecordActionBar & RecordExperienceHost — SCRIPE-82
           onRequestClose={vi.fn()}
           renderRecordContent={() => <div>Body</div>}
         />,
+      );
+      expect(screen.getByTestId("record-experience-host")).toHaveAttribute(
+        "data-resolved-mode",
+        viewMode,
       );
       const bdiMatches = screen
         .getAllByText(mixedTitle)
