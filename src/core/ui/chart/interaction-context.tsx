@@ -4,7 +4,7 @@ import React, {
   createContext,
   useCallback,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -332,6 +332,7 @@ export function ChartInteractionProvider({
   );
   const revisionCounterRef = useRef<Record<string, number>>({});
   const lastScopeRef = useRef(scopeKey);
+  const activeScopeKeyRef = useRef(scopeKey);
 
   // Persist the cleared snapshot when `scopeKey` transitions so an A -> B -> A
   // round-trip with no writes in B never silently restores Scope A's stale state.
@@ -339,7 +340,8 @@ export function ChartInteractionProvider({
     setRawState(createEmptyScopedState(scopeKey));
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    activeScopeKeyRef.current = scopeKey;
     if (lastScopeRef.current !== scopeKey) {
       revisionCounterRef.current = {};
       lastScopeRef.current = scopeKey;
@@ -352,8 +354,12 @@ export function ChartInteractionProvider({
   const updateScoped = useCallback(
     (updater: (prev: ScopedStateSnapshot) => ScopedStateSnapshot) => {
       setRawState((prev) => {
-        const base = prev.scopeKey === scopeKey ? prev : createEmptyScopedState(scopeKey);
-        return updater(base);
+        // Ignore stale setters retained from an earlier scope so they can never
+        // overwrite or wipe the active scope's snapshot.
+        if (prev.scopeKey !== scopeKey) {
+          return prev;
+        }
+        return updater(prev);
       });
     },
     [scopeKey],
@@ -441,6 +447,10 @@ export function ChartInteractionProvider({
         readonly revision?: number;
       },
     ): LinkedPropagationResult => {
+      if (scopeKey !== activeScopeKeyRef.current) {
+        return { accepted: false, reason: "scope_mismatch" };
+      }
+
       if (lastScopeRef.current !== scopeKey) {
         revisionCounterRef.current = {};
         lastScopeRef.current = scopeKey;
@@ -483,6 +493,9 @@ export function ChartInteractionProvider({
 
   const executeDrilldown = useCallback(
     (request: ChartDrillRequest): DrilldownValidationResult => {
+      if (scopeKey !== activeScopeKeyRef.current) {
+        return { allowed: false, reason: "unauthorized" };
+      }
       const validation = validateDrilldownTarget(request.targetRoute, allowedRoutePrefixes, {
         requiredPermission: request.requiredPermission,
         hasPermission,
@@ -497,7 +510,7 @@ export function ChartInteractionProvider({
       onValidatedDrill?.(validation.sanitizedRoute, request);
       return validation;
     },
-    [allowedRoutePrefixes, hasPermission, onValidatedDrill, updateScoped],
+    [allowedRoutePrefixes, hasPermission, onValidatedDrill, scopeKey, updateScoped],
   );
 
   const clearEphemeral = useCallback(() => {

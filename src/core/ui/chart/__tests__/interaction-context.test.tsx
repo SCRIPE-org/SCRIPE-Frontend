@@ -270,4 +270,82 @@ describe("ChartInteractionProvider four-tier isolation and scope switch reset", 
     expect(result.current.ephemeral.appliedFilters).toEqual({});
     expect(result.current.ephemeral.lastDrill).toBeNull();
   });
+
+  it("ignores stale setters, linked broadcasts, and drilldowns captured before a scope switch", () => {
+    const onValidatedDrill = vi.fn();
+    let activeScope = { tenantId: "tenant-A", branchId: "br-1", actorId: "usr-1" };
+
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <ChartInteractionProvider
+        lockedScope={activeScope}
+        linkedGroups={[{ groupId: "g1", allowedDimensionKeys: ["facilityId"], maxHops: 1 }]}
+        allowedRoutePrefixes={["/venue/bookings"]}
+        hasPermission={(p) => p === "bookings.view"}
+        onValidatedDrill={onValidatedDrill}
+      >
+        {children}
+      </ChartInteractionProvider>
+    );
+
+    const { result, rerender } = renderHook(() => useChartInteraction(), { wrapper });
+
+    const staleSetGlobalFilter = result.current.setGlobalFilter;
+    const staleSetWidgetLocalFilter = result.current.setWidgetLocalFilter;
+    const stalePropagateLinkedFilter = result.current.propagateLinkedFilter;
+    const staleExecuteDrilldown = result.current.executeDrilldown;
+
+    activeScope = { tenantId: "tenant-B", branchId: "br-2", actorId: "usr-2" };
+    rerender();
+
+    act(() => {
+      result.current.setGlobalFilter("range", "7d");
+      result.current.setWidgetLocalFilter("widget-b", "metric", "bookings");
+      result.current.propagateLinkedFilter({
+        groupId: "g1",
+        originWidgetId: "widget-b",
+        dimensionKey: "facilityId",
+        value: "court-b",
+      });
+    });
+
+    let staleLinkResult;
+    let staleDrillResult;
+    act(() => {
+      staleSetGlobalFilter("range", "365d");
+      staleSetWidgetLocalFilter("widget-b", "metric", "evil");
+      staleLinkResult = stalePropagateLinkedFilter({
+        groupId: "g1",
+        originWidgetId: "widget-a",
+        dimensionKey: "facilityId",
+        value: "court-evil",
+      });
+      staleDrillResult = staleExecuteDrilldown({
+        originWidgetId: "widget-a",
+        targetRoute: "/venue/bookings/999",
+        requiredPermission: "bookings.view",
+      });
+    });
+
+    expect(staleLinkResult).toEqual({ accepted: false, reason: "scope_mismatch" });
+    expect(staleDrillResult).toEqual({ allowed: false, reason: "unauthorized" });
+    expect(onValidatedDrill).not.toHaveBeenCalled();
+
+    expect(result.current.globalFilters).toEqual({ range: "7d" });
+    expect(result.current.localFilters["widget-b"]).toEqual({ metric: "bookings" });
+    expect(result.current.linkedFilters.g1).toEqual({ facilityId: "court-b" });
+
+    // Confirm Scope B's monotonic revision counter was not reset by the stale call.
+    let staleRevResult;
+    act(() => {
+      staleRevResult = result.current.propagateLinkedFilter({
+        groupId: "g1",
+        originWidgetId: "widget-c",
+        dimensionKey: "facilityId",
+        value: "court-stale",
+        revision: 1,
+      });
+    });
+    expect(staleRevResult).toEqual({ accepted: false, reason: "stale_revision" });
+    expect(result.current.linkedFilters.g1).toEqual({ facilityId: "court-b" });
+  });
 });
