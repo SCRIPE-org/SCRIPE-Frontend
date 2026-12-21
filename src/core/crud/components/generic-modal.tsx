@@ -14,7 +14,6 @@ import {
 } from "@core/ui/dialog";
 import { ScrollArea } from "@core/ui/scroll-area";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useSettings } from "@core/providers/settings-provider";
 import { useSudoStore } from "@core/store/useSudoStore";
 import { cn } from "@core/common/utils";
 
@@ -56,18 +55,12 @@ function GenericModalInner({
   contentClassName,
 }: GenericModalProps) {
   const { t } = useI18n();
-  const settings = useSettings();
-  const isDrawerSurface =
-    surface === "SlideOverDrawer" || (!surface && settings.modalStyle === "drawer");
+  const isDrawerSurface = surface === "SlideOverDrawer";
 
   const lockScrimScroll = useScrimScrollLock();
 
-  // The explicit width ladder behind the `size` prop. The prop was dead —
-  // nothing called this function, so the 19 call sites asking for sm/lg/xl
-  // silently received the settings.modalStyle width instead. An explicit
-  // size now wins over the settings-derived footprint; omitting it keeps
-  // the modalStyle footprint exactly as before (the old `= "md"` default is
-  // gone so absence stays distinguishable from a caller asking for md).
+  // Explicit `size` supplies the width; absent size falls back to the
+  // standard centered footprint (the retired modalStyle setting is no longer read).
   const getSizeClasses = () => {
     if (!size) return undefined;
     const widths = {
@@ -77,17 +70,10 @@ function GenericModalInner({
       xl: "sm:max-w-xl",
       full: "sm:max-w-4xl",
     } as const;
-    // A sized drawer keeps its edge-pinned height and takes only the width;
-    // every other style collapses to the standard centered footprint.
     return cn(isDrawerSurface ? "h-[95dvh] max-h-none" : "w-[95vw] max-h-[90dvh]", widths[size]);
   };
 
-  // Footprint only. The surface itself — popover fill behind a hairline, the
-  // modal step of the shadow ladder, the large radius token — is
-  // DialogContent's nx recipe, and the old per-style skins (glass
-  // backdrop-blur, border-4 success frames, warning glow, rotate-1) fought it
-  // with literal colours and shadows. They are gone: every modalStyle keeps
-  // its geometry and inherits the one surface.
+  // Footprint only. Surface chrome comes from DialogContent's nx recipe.
   const getModalClasses = () => {
     const baseClasses = "p-0 overflow-hidden flex flex-col";
 
@@ -104,41 +90,9 @@ function GenericModalInner({
       return cn(baseClasses, "w-[95vw] max-w-3xl max-h-[90dvh]");
     }
 
-    // Explicit size supplies the footprint — see getSizeClasses at the
-    // render site — so the settings-derived footprint stands down entirely.
     if (size) return baseClasses;
 
-    switch (settings.modalStyle) {
-      case "centered":
-        // Keep default centering behavior
-        return cn(
-          baseClasses,
-          "w-[95vw] max-w-md sm:max-w-lg md:max-w-xl lg:max-w-2xl max-h-[90dvh]",
-        );
-      case "fullscreen":
-        // Responsive fullscreen - full on mobile, large on desktop
-        return cn(
-          baseClasses,
-          "w-[98vw] h-[95dvh] max-w-none max-h-none sm:w-[95vw] sm:h-[90dvh] md:w-[90vw] md:h-[85dvh]",
-        );
-      case "drawer":
-        // Drawer from the inline-end edge - responsive width. Position, slide
-        // and radius come from DialogContent's explicit variant="drawer" (see
-        // below); the old !important overrides existed only to fight the
-        // centered layout from outside.
-        return cn(baseClasses, "w-full h-[95dvh] max-w-md sm:max-w-lg md:max-w-xl max-h-none");
-      case "glass":
-        return cn(baseClasses, "w-[85vw] max-w-2xl max-h-[80dvh]");
-      case "floating":
-        return cn(baseClasses, "w-[70vw] max-w-sm max-h-[60dvh]");
-      case "card":
-        return cn(baseClasses, "w-[95vw] max-w-4xl max-h-[85dvh]");
-      case "overlay":
-        return cn(baseClasses, "w-[98vw] h-[95dvh] max-w-none max-h-none");
-      default:
-        // Default modal with responsive sizing
-        return cn(baseClasses, "w-[95vw] max-h-[90dvh]");
-    }
+    return cn(baseClasses, "w-[95vw] max-h-[90dvh]");
   };
 
   const handleOpenChange = React.useCallback(

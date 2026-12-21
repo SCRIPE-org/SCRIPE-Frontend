@@ -1,7 +1,6 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import { useSettings } from "@core/providers/settings-provider";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
 import { cn } from "@core/common/utils";
 
@@ -113,7 +112,6 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref,
   ) => {
-    const settings = useSettings();
     const effectiveLoading = Boolean(loading || isLoading);
     const isInert = Boolean(disabled || effectiveLoading);
     const canUseSlot =
@@ -133,37 +131,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       onClick?.(event);
     };
 
-    const getButtonClasses = () => {
-      let radiusClasses = "";
-
-      // Corner radius follows the workspace borderRadius setting, mapped onto
-      // the nx radius ladder (sm 6 / control 8 / lg 14 / full). The retired
-      // buttonStyle skin no longer overrides it, so buttons always share the
-      // radius of every other control.
-      switch (settings.borderRadius) {
-        case "none":
-          radiusClasses = "rounded-none";
-          break;
-        case "small":
-          radiusClasses = "rounded-nx-sm";
-          break;
-        case "large":
-          radiusClasses = "rounded-nx-lg";
-          break;
-        case "full":
-          radiusClasses = "rounded-full";
-          break;
-        default:
-          radiusClasses = "rounded-nx-control";
-      }
-
-      // The micro colour/edge shift lives in the base cva; animationLevel
-      // "none" switches it off entirely. Every other level rides the token
-      // motion — there is no scale tier anymore.
-      const animationClasses = settings.animationLevel === "none" ? "transition-none" : "";
-
-      return cn(radiusClasses, animationClasses);
-    };
+    // Corner radius rides `--nx-radius-control-dynamic` mapped from
+    // `:where(html[data-radius])` in globals.css; motion disabling rides
+    // `:root[data-animation="none"] *` and `[data-reduced-motion="true"] *`.
+    const buttonRadiusClass =
+      "rounded-[var(--nx-radius-control-dynamic,var(--nx-radius-control,0.5rem))]";
 
     const hasExplicitHeight =
       typeof className === "string" && /(?:^|\s)!?h-(?:\d+|px|auto|fit|\[)/.test(className);
@@ -177,7 +149,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           className={cn(
             buttonVariants({ variant, size }),
             hasExplicitHeight && "min-h-0",
-            getButtonClasses(),
+            buttonRadiusClass,
             className,
           )}
           ref={ref}

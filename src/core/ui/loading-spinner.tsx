@@ -22,30 +22,9 @@
  */
 
 import { useI18n } from "@core/providers/i18n-provider";
-import { useSettings } from "@core/providers/settings-provider";
-import type { LoadingStyle } from "@core/providers/settings-provider";
 import { cn } from "@core/common/utils";
 
-type LoaderVariant = "spinner" | "dots" | "pulse";
-
-// The Settings loadingStyle values, collapsed onto the three honest loaders.
-// Each legacy stored value falls back to its nearest survivor; the
-// LoadingStyle type itself is untouched, so stored settings keep
-// deserialising. Unknown values fall through to "spinner" at the lookup.
-const LEGACY_STYLE: Record<LoadingStyle, LoaderVariant> = {
-  spinner: "spinner",
-  dots: "dots",
-  bars: "dots",
-  pulse: "pulse",
-  wave: "dots",
-  orbit: "spinner",
-  ripple: "pulse",
-  gradient: "spinner",
-  matrix: "dots",
-  helix: "spinner",
-  quantum: "pulse",
-  morphing: "pulse",
-};
+export type LoaderVariant = "spinner" | "dots" | "pulse";
 
 type SpinnerSize = "sm" | "md" | "lg" | "inline";
 
@@ -70,6 +49,7 @@ const DOT_DELAYS = [0, 160, 320] as const;
 
 interface LoadingSpinnerProps {
   size?: SpinnerSize;
+  variant?: LoaderVariant;
   showText?: boolean;
   /** Opt-in full-viewport centring (the old hardcoded default). */
   fullHeight?: boolean;
@@ -78,14 +58,12 @@ interface LoadingSpinnerProps {
 
 export function LoadingSpinner({
   size = "md",
+  variant = "spinner",
   showText = true,
   fullHeight = false,
   className,
 }: LoadingSpinnerProps) {
   const { t } = useI18n();
-  const settings = useSettings();
-
-  const variant: LoaderVariant = LEGACY_STYLE[settings.loadingStyle] ?? "spinner";
   // Inline rides currentColor so it reads the button ink; blocks wear the
   // workspace accent — the loader is the active thing on the screen.
   const inline = size === "inline";
