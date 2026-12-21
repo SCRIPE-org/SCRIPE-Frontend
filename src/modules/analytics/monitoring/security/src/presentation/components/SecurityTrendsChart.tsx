@@ -4,13 +4,7 @@ import React, { useMemo, memo } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
 import { SectionState } from "@core/ui/section-state";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "@core/ui/chart";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid } from "recharts";
+import { ScripeAreaChart } from "@core/ui/chart";
 import { Activity } from "lucide-react";
 import { formatDateUtc } from "@core/common/utils";
 import type { LoginActivityPoint } from "../../domain/entities/SecurityEntities";
@@ -33,17 +27,25 @@ export const SecurityTrendsChart = memo(function SecurityTrendsChart({
 }: SecurityTrendsChartProps) {
   const { t } = useI18n();
 
-  const chartConfig = useMemo<ChartConfig>(
-    () => ({
-      failed: {
-        label: t("security.trends.failedLogins") || "Failed Logins",
-        color: "hsl(var(--destructive))",
-      },
-      success: {
+  const series = useMemo(
+    () => [
+      {
+        key: "success",
         label: t("security.trends.successLogins") || "Successful Logins",
         color: "hsl(var(--primary))",
+        areaOpacity: 0.25,
+        areaEndOpacity: 0,
+        lineWidth: 2,
       },
-    }),
+      {
+        key: "failed",
+        label: t("security.trends.failedLogins") || "Failed Logins",
+        color: "hsl(var(--destructive))",
+        areaOpacity: 0.35,
+        areaEndOpacity: 0,
+        lineWidth: 2,
+      },
+    ],
     [t],
   );
 
@@ -101,50 +103,14 @@ export const SecurityTrendsChart = memo(function SecurityTrendsChart({
           }
           height={260}
         >
-          <ChartContainer config={chartConfig} className="h-[260px] w-full">
-            <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
-              <defs>
-                <linearGradient id="secTrendSuccess" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--color-success)" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="var(--color-success)" stopOpacity={0.0} />
-                </linearGradient>
-                <linearGradient id="secTrendFailed" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--color-failed)" stopOpacity={0.35} />
-                  <stop offset="95%" stopColor="var(--color-failed)" stopOpacity={0.0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid vertical={false} strokeDasharray="3 3" className="stroke-border/40" />
-              <XAxis
-                dataKey="date"
-                tickLine={false}
-                axisLine={false}
-                className="fill-nx-ink-3 text-[11px]"
-              />
-              <YAxis
-                allowDecimals={false}
-                tickLine={false}
-                axisLine={false}
-                className="fill-nx-ink-3 text-[11px]"
-              />
-              <ChartTooltip content={<ChartTooltipContent />} />
-              <Area
-                type="monotone"
-                dataKey="success"
-                stroke="var(--color-success)"
-                strokeWidth={2}
-                fillOpacity={1}
-                fill="url(#secTrendSuccess)"
-              />
-              <Area
-                type="monotone"
-                dataKey="failed"
-                stroke="var(--color-failed)"
-                strokeWidth={2}
-                fillOpacity={1}
-                fill="url(#secTrendFailed)"
-              />
-            </AreaChart>
-          </ChartContainer>
+          <ScripeAreaChart
+            ariaLabel={t("security.trends.title") || "Security Trends"}
+            data={chartData}
+            xKey="date"
+            height={260}
+            allowDecimals={false}
+            series={series}
+          />
         </SectionState>
       </CardContent>
     </Card>

@@ -10,14 +10,7 @@ import type { EventTypeCount } from "../../domain/entities/DashboardEntities";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
 import { SectionState } from "@core/ui/section-state";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  chartColor,
-  type ChartConfig,
-} from "@core/ui/chart";
-import { Pie, PieChart, Cell } from "recharts";
+import { ScripePieChart, chartColor } from "@core/ui/chart";
 import { PieChartIcon } from "lucide-react";
 
 interface Props {
@@ -48,23 +41,12 @@ export const EventDistributionChart = memo(function EventDistributionChart({
   // Use theme palette if provided, otherwise default COLORS
   const colors = chartPalette && chartPalette.length >= 5 ? chartPalette : COLORS;
 
-  const chartConfig = useMemo<ChartConfig>(() => {
-    const config: ChartConfig = {};
-    data.forEach((item, index) => {
-      config[item.eventType] = {
-        label: item.eventType,
-        color: colors[index % colors.length],
-      };
-    });
-    return config;
-  }, [data, colors]);
-
   const chartData = useMemo(
     () =>
       data.map((item, index) => ({
         name: item.eventType,
         value: item.count,
-        fill: colors[index % colors.length],
+        color: colors[index % colors.length],
       })),
     [data, colors],
   );
@@ -91,24 +73,14 @@ export const EventDistributionChart = memo(function EventDistributionChart({
           height={300}
         >
           <div className="space-y-4">
-            <ChartContainer config={chartConfig} className="h-[200px]">
-              <PieChart>
-                <Pie
-                  data={chartData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={50}
-                  outerRadius={80}
-                  paddingAngle={2}
-                  dataKey="value"
-                >
-                  {chartData.map((entry) => (
-                    <Cell key={entry.name} fill={entry.fill} />
-                  ))}
-                </Pie>
-                <ChartTooltip content={<ChartTooltipContent />} />
-              </PieChart>
-            </ChartContainer>
+            <ScripePieChart
+              ariaLabel={t("dashboard.eventDistribution.title")}
+              data={chartData}
+              height={200}
+              innerRadius={50}
+              outerRadius={80}
+              padAngle={2}
+            />
             <div className="space-y-1.5">
               {data.slice(0, 5).map((item, index) => {
                 const percentage =
@@ -133,7 +105,7 @@ export const EventDistributionChart = memo(function EventDistributionChart({
                 );
               })}
               {data.length > 5 && (
-                <p className="text-center text-[10px] text-nx-ink-3">
+                <p className="text-center text-[11px] text-nx-ink-3">
                   {t("dashboard.eventDistribution.moreCount", { count: data.length - 5 })}
                 </p>
               )}

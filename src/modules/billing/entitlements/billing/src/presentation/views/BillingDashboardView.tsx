@@ -2,8 +2,8 @@
 /**
  * @file BillingDashboardView.tsx
  * @description View component for the billing dashboard. Displays key financial KPIs,
- * operational statistics, MRR trends, and subscription status. Uses recharts and the core
- * ui chart wrappers.
+ * operational statistics, MRR trends, and subscription status. Uses governed
+ * Apache ECharts Canvas chart primitives from `@core/ui/chart`.
  */
 
 "use client";
@@ -21,11 +21,7 @@ import { CellNumeric } from "@core/crud";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import { StatCard } from "@core/ui/stat-card";
 import { EmptyState } from "@core/ui/empty-state";
-import * as ChartPrimitives from "@core/ui/chart";
-
-const { ChartContainer, ChartTooltip, ChartTooltipContent } = ChartPrimitives;
-
-import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts";
+import { ScripeAreaChart, ScripeBarChart } from "@core/ui/chart";
 import {
   DollarSign,
   TrendingUp,
@@ -62,7 +58,7 @@ function DashboardSkeleton() {
 /** Revenue Trend area chart card */
 interface RevenueTrendCardProps {
   data: { month: string; revenue: number }[];
-  chartConfig: Record<string, { label: string; color: string }>;
+  revenueLabel: string;
   formatCurrency: (val: number) => string;
   noDataLabel: string;
   title: string;
@@ -71,7 +67,7 @@ interface RevenueTrendCardProps {
 
 function RevenueTrendCard({
   data,
-  chartConfig,
+  revenueLabel,
   formatCurrency,
   noDataLabel,
   title,
@@ -88,32 +84,24 @@ function RevenueTrendCard({
       </CardHeader>
       <CardContent>
         {data.length > 0 ? (
-          <ChartContainer config={chartConfig} className="h-[280px] w-full">
-            <AreaChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="month" className="text-xs" tickLine={false} axisLine={false} />
-              <YAxis
-                className="text-xs"
-                tickLine={false}
-                axisLine={false}
-                tickFormatter={(v: number) => formatCurrency(v)}
-              />
-              <ChartTooltip content={<ChartTooltipContent />} />
-              <defs>
-                <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="hsl(var(--chart-1))" stopOpacity={0.4} />
-                  <stop offset="100%" stopColor="hsl(var(--chart-1))" stopOpacity={0.05} />
-                </linearGradient>
-              </defs>
-              <Area
-                type="monotone"
-                dataKey="revenue"
-                stroke="hsl(var(--chart-1))"
-                strokeWidth={2}
-                fill="url(#revenueGradient)"
-              />
-            </AreaChart>
-          </ChartContainer>
+          <ScripeAreaChart
+            ariaLabel={title}
+            data={data}
+            xKey="month"
+            height={280}
+            yTickFormatter={formatCurrency}
+            valueFormatter={formatCurrency}
+            series={[
+              {
+                key: "revenue",
+                label: revenueLabel,
+                color: "hsl(var(--chart-1))",
+                areaOpacity: 0.4,
+                areaEndOpacity: 0.05,
+                lineWidth: 2,
+              },
+            ]}
+          />
         ) : (
           <div className="flex h-[280px] items-center justify-center text-nx-ink-2">
             {noDataLabel}
@@ -127,7 +115,7 @@ function RevenueTrendCard({
 /** Edition breakdown bar chart card */
 interface EditionBreakdownChartProps {
   data: { editionId: string; editionName: string; activeCount: number; revenue: number }[];
-  chartConfig: Record<string, { label: string; color: string }>;
+  revenueLabel: string;
   formatCurrency: (val: number) => string;
   noDataLabel: string;
   title: string;
@@ -135,7 +123,7 @@ interface EditionBreakdownChartProps {
 
 function EditionBreakdownChart({
   data,
-  chartConfig,
+  revenueLabel,
   formatCurrency,
   noDataLabel,
   title,
@@ -150,20 +138,22 @@ function EditionBreakdownChart({
       </CardHeader>
       <CardContent>
         {data.length > 0 ? (
-          <ChartContainer config={chartConfig} className="h-[280px] w-full">
-            <BarChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="editionName" className="text-xs" tickLine={false} axisLine={false} />
-              <YAxis
-                className="text-xs"
-                tickLine={false}
-                axisLine={false}
-                tickFormatter={(v: number) => formatCurrency(v)}
-              />
-              <ChartTooltip content={<ChartTooltipContent />} />
-              <Bar dataKey="revenue" fill="hsl(var(--chart-2))" radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ChartContainer>
+          <ScripeBarChart
+            ariaLabel={title}
+            data={data}
+            xKey="editionName"
+            height={280}
+            yTickFormatter={formatCurrency}
+            valueFormatter={formatCurrency}
+            series={[
+              {
+                key: "revenue",
+                label: revenueLabel,
+                color: "hsl(var(--chart-2))",
+                barRadius: [6, 6, 0, 0],
+              },
+            ]}
+          />
         ) : (
           <div className="flex h-[280px] items-center justify-center text-nx-ink-2">
             {noDataLabel}
@@ -237,19 +227,7 @@ export function BillingDashboardView() {
   const { t } = useI18n();
   const { dashboard, isLoading, isError, refetch } = useBillingDashboardViewModel();
 
-  const chartConfig = useMemo(
-    () => ({
-      revenue: {
-        label: t("billing.dashboard.revenue"),
-        color: "hsl(var(--chart-1))",
-      },
-      newSubscriptions: {
-        label: t("billing.dashboard.newSubs"),
-        color: "hsl(var(--chart-2))",
-      },
-    }),
-    [t],
-  );
+  const revenueLabel = useMemo(() => t("billing.dashboard.revenue"), [t]);
 
   const dashboardCurrency = dashboard?.currency;
   const formatCurrency = useCallback(
@@ -378,7 +356,7 @@ export function BillingDashboardView() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <RevenueTrendCard
           data={dashboard.revenueTrend}
-          chartConfig={chartConfig}
+          revenueLabel={revenueLabel}
           formatCurrency={formatCurrency}
           noDataLabel={t("billing.dashboard.noData")}
           title={t("billing.dashboard.revenueTrend")}
@@ -386,7 +364,7 @@ export function BillingDashboardView() {
         />
         <EditionBreakdownChart
           data={dashboard.editionBreakdown}
-          chartConfig={chartConfig}
+          revenueLabel={revenueLabel}
           formatCurrency={formatCurrency}
           noDataLabel={t("billing.dashboard.noData")}
           title={t("billing.dashboard.editionBreakdown")}

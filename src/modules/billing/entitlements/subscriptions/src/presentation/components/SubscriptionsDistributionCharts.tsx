@@ -1,9 +1,8 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
-import { ChartContainer, ChartTooltip, ChartTooltipContent, chartColor } from "@core/ui/chart";
+import { ScripeBarChart, ScripePieChart, chartColor } from "@core/ui/chart";
 import { Users, CreditCard, BarChart3 } from "lucide-react";
-import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis } from "recharts";
 
 interface DistItem {
   status?: string;
@@ -51,9 +50,8 @@ const TYPE_SLOT: Record<string, number> = {
 
 /**
  * Presentation UI component rendering the subscriptions distribution charts.
- * Status/type donuts plus a revenue-by-edition bar, all through
- * ChartContainer so chrome (axes, grids, tooltip, focus ring) is token-driven
- * rather than hand-styled per chart.
+ * Status/type donuts plus a revenue-by-edition horizontal bar through governed
+ * Apache ECharts Canvas primitives so chrome is token-driven and RTL-safe.
  */
 export function SubscriptionsDistributionCharts({
   statusDistribution,
@@ -65,7 +63,7 @@ export function SubscriptionsDistributionCharts({
 }: SubscriptionsDistributionChartsProps) {
   const statusPieData = statusDistribution.map((item) => ({
     status: item.status,
-    name: t(`tenant.statusLabel.${item.status?.toLowerCase()}`) || item.status,
+    name: t(`tenant.statusLabel.${item.status?.toLowerCase()}`) || item.status || "",
     value: item.count,
     percentage: item.percentage,
     color: chartColor(item.status ? (STATUS_SLOT[item.status] ?? 8) : 8),
@@ -73,25 +71,17 @@ export function SubscriptionsDistributionCharts({
 
   const typePieData = typeDistribution.map((item) => ({
     type: item.type,
-    name: t(`tenant.typeLabel.${item.type?.toLowerCase()}`) || item.type,
+    name: t(`tenant.typeLabel.${item.type?.toLowerCase()}`) || item.type || "",
     value: item.count,
     percentage: item.percentage,
     color: chartColor(item.type ? (TYPE_SLOT[item.type] ?? 8) : 8),
   }));
 
-  const revenueBars = revenueByEdition.slice(0, 5).map((item, index) => ({
-    ...item,
-    color: chartColor(index + 1),
+  const revenueBars = revenueByEdition.slice(0, 5).map((item) => ({
+    edition: item.edition,
+    revenue: item.revenue,
+    percentage: item.percentage,
   }));
-
-  const revenueFormatter = (value: unknown, name: unknown) => (
-    <div className="flex flex-1 items-center justify-between gap-4">
-      <span className="text-nx-ink-2">{String(name)}</span>
-      <span className="font-medium tabular-nums text-nx-ink">
-        {formatDisplay(Number(value), "USD")}
-      </span>
-    </div>
-  );
 
   return (
     <div className="grid gap-4 md:grid-cols-3">
@@ -106,33 +96,24 @@ export function SubscriptionsDistributionCharts({
         <CardContent className="p-6">
           <div className="flex flex-col items-center gap-6 sm:flex-row">
             <div className="relative h-[120px] w-[120px] shrink-0">
-              <ChartContainer config={{}} className="h-full w-full">
-                <PieChart>
-                  <Pie
-                    data={statusPieData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={36}
-                    outerRadius={56}
-                    paddingAngle={3}
-                    dataKey="value"
-                    nameKey="name"
-                  >
-                    {statusPieData.map((entry) => (
-                      <Cell key={entry.status ?? entry.name} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <ChartTooltip content={<ChartTooltipContent hideLabel />} />
-                </PieChart>
-              </ChartContainer>
-              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-lg font-semibold tabular-nums tracking-tight text-nx-ink">
-                  {totalCount}
-                </span>
-                <span className="text-[10px] font-semibold uppercase text-nx-ink-3">
-                  {t("common.total")}
-                </span>
-              </div>
+              <ScripePieChart
+                ariaLabel={t("dashboard.chart.statusDist")}
+                data={statusPieData}
+                height={120}
+                innerRadius={36}
+                outerRadius={56}
+                padAngle={3}
+                centerOverlay={
+                  <>
+                    <span className="text-lg font-semibold tabular-nums tracking-tight text-nx-ink">
+                      {totalCount}
+                    </span>
+                    <span className="text-[11px] font-semibold uppercase text-nx-ink-3">
+                      {t("common.total")}
+                    </span>
+                  </>
+                }
+              />
             </div>
 
             <div className="w-full flex-1 space-y-2.5">
@@ -151,7 +132,7 @@ export function SubscriptionsDistributionCharts({
                   </div>
                   <div className="flex items-center gap-2 tabular-nums">
                     <span className="text-nx-ink">{item.value}</span>
-                    <span className="w-12 text-end text-[10px] text-nx-ink-3">
+                    <span className="w-12 text-end text-[11px] text-nx-ink-3">
                       {item.percentage}%
                     </span>
                   </div>
@@ -173,33 +154,24 @@ export function SubscriptionsDistributionCharts({
         <CardContent className="p-6">
           <div className="flex flex-col items-center gap-6 sm:flex-row">
             <div className="relative h-[120px] w-[120px] shrink-0">
-              <ChartContainer config={{}} className="h-full w-full">
-                <PieChart>
-                  <Pie
-                    data={typePieData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={36}
-                    outerRadius={56}
-                    paddingAngle={3}
-                    dataKey="value"
-                    nameKey="name"
-                  >
-                    {typePieData.map((entry) => (
-                      <Cell key={entry.type ?? entry.name} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <ChartTooltip content={<ChartTooltipContent hideLabel />} />
-                </PieChart>
-              </ChartContainer>
-              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-lg font-semibold tabular-nums tracking-tight text-nx-ink">
-                  {totalCount}
-                </span>
-                <span className="text-[10px] font-semibold uppercase text-nx-ink-3">
-                  {t("common.total")}
-                </span>
-              </div>
+              <ScripePieChart
+                ariaLabel={t("dashboard.chart.typeDist")}
+                data={typePieData}
+                height={120}
+                innerRadius={36}
+                outerRadius={56}
+                padAngle={3}
+                centerOverlay={
+                  <>
+                    <span className="text-lg font-semibold tabular-nums tracking-tight text-nx-ink">
+                      {totalCount}
+                    </span>
+                    <span className="text-[11px] font-semibold uppercase text-nx-ink-3">
+                      {t("common.total")}
+                    </span>
+                  </>
+                }
+              />
             </div>
 
             <div className="w-full flex-1 space-y-2.5">
@@ -218,7 +190,7 @@ export function SubscriptionsDistributionCharts({
                   </div>
                   <div className="flex items-center gap-2 tabular-nums">
                     <span className="text-nx-ink">{item.value}</span>
-                    <span className="w-12 text-end text-[10px] text-nx-ink-3">
+                    <span className="w-12 text-end text-[11px] text-nx-ink-3">
                       {item.percentage}%
                     </span>
                   </div>
@@ -244,31 +216,25 @@ export function SubscriptionsDistributionCharts({
             </div>
           ) : (
             <div className="h-[140px] w-full">
-              <ChartContainer
-                config={{ revenue: { label: t("entSubscriptions.amount") } }}
-                className="h-full w-full"
-              >
-                <BarChart
-                  data={revenueBars}
-                  layout="vertical"
-                  margin={{ top: 5, right: 10, left: -20, bottom: 5 }}
-                >
-                  <XAxis type="number" hide />
-                  <YAxis
-                    type="category"
-                    dataKey="edition"
-                    fontSize={10}
-                    tickLine={false}
-                    axisLine={false}
-                  />
-                  <ChartTooltip content={<ChartTooltipContent formatter={revenueFormatter} />} />
-                  <Bar dataKey="revenue" radius={[0, 4, 4, 0]}>
-                    {revenueBars.map((entry) => (
-                      <Cell key={entry.edition} fill={entry.color} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ChartContainer>
+              <ScripeBarChart
+                ariaLabel={t("dashboard.chart.revenueByEdition")}
+                data={revenueBars}
+                xKey="edition"
+                orientation="horizontal"
+                showValueAxis={false}
+                showGrid={false}
+                height={140}
+                gridPadding={{ left: 12, right: 16, top: 8, bottom: 8 }}
+                valueFormatter={(v) => formatDisplay(v, "USD")}
+                series={[
+                  {
+                    key: "revenue",
+                    label: t("entSubscriptions.amount"),
+                    color: chartColor(1),
+                    barRadius: [0, 4, 4, 0],
+                  },
+                ]}
+              />
             </div>
           )}
         </CardContent>

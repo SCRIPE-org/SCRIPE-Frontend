@@ -4,16 +4,7 @@ import React, { useMemo } from "react";
 import { TrendingUp } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@core/ui/card";
 import { useI18n } from "@core/providers/i18n-provider";
-import {
-  ResponsiveContainer,
-  ComposedChart,
-  Area,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-} from "recharts";
+import { ScripeComposedChart } from "@core/ui/chart";
 import type { TenantGrowthPoint } from "../../domain/entities/AnalyticsEntities";
 
 interface TenantGrowthChartProps {
@@ -30,10 +21,10 @@ export function TenantGrowthChart({ data, isLoading, timeRangeLabel }: TenantGro
 
   const formattedData = useMemo(() => {
     return data.map((d) => {
-      const parts = d.date.split("-");
+      const parsed = /^\d{4}-\d{2}-\d{2}/.test(d.date) ? new Date(d.date) : null;
       const shortDate =
-        parts.length === 3
-          ? `${new Date(d.date).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`
+        parsed && !Number.isNaN(parsed.getTime())
+          ? parsed.toLocaleDateString(undefined, { month: "short", day: "numeric" })
           : d.date;
       return {
         ...d,
@@ -82,85 +73,35 @@ export function TenantGrowthChart({ data, isLoading, timeRangeLabel }: TenantGro
           </div>
         ) : (
           <div className="h-[220px] w-full flex-1">
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart
-                data={formattedData}
-                margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-              >
-                <defs>
-                  <linearGradient id="growthAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0.0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="var(--nx-line)"
-                  opacity={0.4}
-                  vertical={false}
-                />
-                <XAxis
-                  dataKey="displayDate"
-                  tickLine={false}
-                  axisLine={{ stroke: "var(--nx-line)", opacity: 0.5 }}
-                  tick={{ fill: "var(--nx-ink-3)", fontSize: 10 }}
-                  interval="preserveStartEnd"
-                />
-                <YAxis
-                  allowDecimals={false}
-                  tickLine={false}
-                  axisLine={false}
-                  tick={{ fill: "var(--nx-ink-3)", fontSize: 10 }}
-                />
-                <Tooltip
-                  content={({ active, payload, label }) => {
-                    if (active && payload && payload.length) {
-                      return (
-                        <div className="rounded-lg border border-nx-line bg-nx-surface p-2.5 backdrop-blur-md">
-                          <p className="mb-1 text-[11px] font-semibold text-nx-ink">{label}</p>
-                          {payload.map((entry, idx) => (
-                            <div
-                              key={idx}
-                              className="flex items-center justify-between gap-4 text-xs"
-                            >
-                              <span className="flex items-center gap-1.5 text-nx-ink-3">
-                                <span
-                                  className="h-2 w-2 rounded-full"
-                                  style={{ backgroundColor: entry.color }}
-                                />
-                                {entry.name}:
-                              </span>
-                              <span className="font-bold text-nx-ink">{entry.value}</span>
-                            </div>
-                          ))}
-                        </div>
-                      );
-                    }
-                    return null;
-                  }}
-                />
-                {/* Bar for new tenants */}
-                <Bar
-                  dataKey="newTenants"
-                  name={t("tenantAnalytics.growth.newTenants") || "New Tenants"}
-                  fill="hsl(var(--info))"
-                  radius={[3, 3, 0, 0]}
-                  maxBarSize={16}
-                  opacity={0.85}
-                />
-                {/* Line / Area for total cumulative tenants */}
-                <Area
-                  type="monotone"
-                  dataKey="totalTenants"
-                  name={t("tenantAnalytics.growth.totalTenants") || "Total Tenants"}
-                  stroke="hsl(var(--primary))"
-                  strokeWidth={2.5}
-                  fill="url(#growthAreaGradient)"
-                  dot={{ r: 2.5, fill: "hsl(var(--primary))" }}
-                  activeDot={{ r: 4, strokeWidth: 2, stroke: "hsl(var(--background))" }}
-                />
-              </ComposedChart>
-            </ResponsiveContainer>
+            <ScripeComposedChart
+              ariaLabel={t("tenantAnalytics.growth.title") || "Tenant Growth"}
+              data={formattedData}
+              xKey="displayDate"
+              height={220}
+              allowDecimals={false}
+              series={[
+                {
+                  key: "newTenants",
+                  label: t("tenantAnalytics.growth.newTenants") || "New Tenants",
+                  color: "hsl(var(--info))",
+                  type: "bar",
+                  barMaxWidth: 16,
+                  barOpacity: 0.85,
+                  barRadius: [3, 3, 0, 0],
+                },
+                {
+                  key: "totalTenants",
+                  label: t("tenantAnalytics.growth.totalTenants") || "Total Tenants",
+                  color: "hsl(var(--primary))",
+                  type: "area",
+                  smooth: true,
+                  lineWidth: 2.5,
+                  showSymbol: true,
+                  areaOpacity: 0.25,
+                  areaEndOpacity: 0,
+                },
+              ]}
+            />
           </div>
         )}
       </CardContent>

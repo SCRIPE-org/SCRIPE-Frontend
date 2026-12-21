@@ -17,20 +17,11 @@ import {
   TrendingUp,
   Wallet,
 } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
-import {
-  ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
-  ChartTooltip,
-  ChartTooltipContent,
-  chartColor,
-  type ChartConfig,
-} from "@core/ui/chart";
+import { ScripeBarChart, chartColor } from "@core/ui/chart";
 import {
   Dialog,
   DialogContent,
@@ -79,17 +70,6 @@ export function FinancialIntelligenceWorkspace({
     revenue: item.revenueM,
     expenses: item.expensesM,
   }));
-
-  const monthlyChartConfig: ChartConfig = {
-    revenue: {
-      label: tc("financial.seriesRevenue"),
-      color: chartColor(1),
-    },
-    expenses: {
-      label: tc("financial.seriesExpenses"),
-      color: chartColor(3),
-    },
-  };
 
   return (
     <div
@@ -221,32 +201,33 @@ export function FinancialIntelligenceWorkspace({
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="pt-2">
-                  <ChartContainer config={monthlyChartConfig} className="h-[220px] w-full">
-                    <BarChart data={monthlyChartData} barGap={8}>
-                      <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                      <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-                      <YAxis
-                        tickLine={false}
-                        axisLine={false}
-                        width={46}
-                        tickFormatter={(v) => `${v}M`}
-                      />
-                      <ChartTooltip content={<ChartTooltipContent />} />
-                      <ChartLegend content={<ChartLegendContent />} />
-                      <Bar
-                        dataKey="revenue"
-                        fill="var(--color-revenue)"
-                        radius={[4, 4, 0, 0]}
-                        maxBarSize={42}
-                      />
-                      <Bar
-                        dataKey="expenses"
-                        fill="var(--color-expenses)"
-                        radius={[4, 4, 0, 0]}
-                        maxBarSize={42}
-                      />
-                    </BarChart>
-                  </ChartContainer>
+                  <ScripeBarChart
+                    ariaLabel={tc("financial.chartMonthlyTitle")}
+                    direction={direction}
+                    data={monthlyChartData}
+                    xKey="month"
+                    height={220}
+                    barGap="20%"
+                    showLegend
+                    yTickFormatter={(v) => `${v}M`}
+                    valueFormatter={(v) => `${v}M`}
+                    series={[
+                      {
+                        key: "revenue",
+                        label: tc("financial.seriesRevenue"),
+                        color: chartColor(1),
+                        barMaxWidth: 42,
+                        barRadius: [4, 4, 0, 0],
+                      },
+                      {
+                        key: "expenses",
+                        label: tc("financial.seriesExpenses"),
+                        color: chartColor(3),
+                        barMaxWidth: 42,
+                        barRadius: [4, 4, 0, 0],
+                      },
+                    ]}
+                  />
                 </CardContent>
               </Card>
 

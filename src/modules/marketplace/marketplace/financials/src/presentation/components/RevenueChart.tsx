@@ -1,16 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
-import { XAxis, YAxis, CartesianGrid, Area, AreaChart } from "recharts";
 import { Card, CardContent, CardHeader } from "@core/ui/card";
 import { EmptyState } from "@core/ui/empty-state";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  chartColor,
-  type ChartConfig,
-} from "@core/ui/chart";
+import { ScripeAreaChart, chartColor } from "@core/ui/chart";
 import { useI18n } from "@core/providers/i18n-provider";
 import { TrendingUp, BarChart3 } from "lucide-react";
 
@@ -41,9 +34,7 @@ interface RevenueChartProps {
  * RevenueChart
  *
  * Area chart for developer/marketplace revenue over time, composed from the
- * shared Recharts foundation (@core/ui/chart) — axes, grid and tooltip chrome
- * come from ChartContainer, so this file only supplies the series colour and
- * the data.
+ * governed Apache ECharts Canvas foundation (@core/ui/chart).
  *
  * Pure presentational — data is provided by the parent ViewModel.
  * No direct data fetching inside this component.
@@ -68,9 +59,17 @@ export function RevenueChart({
 
   const trendColor = trend >= 0 ? "text-success" : "text-destructive";
 
-  const chartConfig: ChartConfig = {
-    revenue: { label: t("marketplace.financialsRevenueLabel"), color: chartColor(2) },
-  };
+  const series = [
+    {
+      key: "revenue",
+      label: t("marketplace.financialsRevenueLabel"),
+      color: chartColor(2),
+      areaOpacity: 0.3,
+      areaEndOpacity: 0,
+      lineWidth: 2,
+      showSymbol: false,
+    },
+  ];
 
   if (data.length === 0) {
     return (
@@ -118,52 +117,17 @@ export function RevenueChart({
         </div>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig} className="h-[220px]">
-          <AreaChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
-            <defs>
-              <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--color-revenue)" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="var(--color-revenue)" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid vertical={false} strokeDasharray="3 3" />
-            <XAxis dataKey="label" axisLine={false} tickLine={false} />
-            <YAxis
-              axisLine={false}
-              tickLine={false}
-              tickFormatter={(v) => `${currencySymbol}${v.toLocaleString()}`}
-            />
-            <ChartTooltip
-              content={
-                <ChartTooltipContent
-                  formatter={(value) => {
-                    const num = typeof value === "number" ? value : 0;
-                    return (
-                      <div className="flex flex-1 items-center justify-between gap-4">
-                        <span className="text-nx-ink-2">
-                          {t("marketplace.financialsRevenueLabel")}
-                        </span>
-                        <span className="font-medium tabular-nums text-nx-ink">
-                          {currencySymbol}
-                          {num.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                        </span>
-                      </div>
-                    );
-                  }}
-                />
-              }
-            />
-            <Area
-              type="monotone"
-              dataKey="revenue"
-              stroke="var(--color-revenue)"
-              strokeWidth={2}
-              fill="url(#revenueGradient)"
-              dot={false}
-              activeDot={{ r: 4 }}
-            />
-          </AreaChart>
-        </ChartContainer>
+        <ScripeAreaChart
+          ariaLabel={chartTitle}
+          data={data.map((point) => ({ ...point }))}
+          xKey="label"
+          height={220}
+          yTickFormatter={(v) => `${currencySymbol}${v.toLocaleString()}`}
+          valueFormatter={(v) =>
+            `${currencySymbol}${v.toLocaleString(undefined, { minimumFractionDigits: 2 })}`
+          }
+          series={series}
+        />
       </CardContent>
     </Card>
   );

@@ -5,34 +5,20 @@
  *
  * There is no chart *setting*: series colour comes from the eight fixed
  * `--chart-N` slots, which the workspace accent and the light/dark theme drive.
- * So this group is a reference — the real Recharts foundation from
- * `@core/ui/chart` drawing those tokens, which means it doubles as the living
- * check that the palette still reads correctly under every accent and theme.
+ * So this group is a reference — the governed Apache ECharts Canvas foundation
+ * from `@core/ui/chart` drawing those tokens, which means it doubles as the
+ * living check that the palette still reads correctly under every accent and theme.
  */
 
 import { useEffectiveReducedMotion } from "@core/hooks/use-effective-reduced-motion";
 import { useI18n } from "@core/providers/i18n-provider";
 import {
   CHART_TOKEN_PALETTE,
-  ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
-  ChartTooltip,
-  ChartTooltipContent,
+  ScripeAreaChart,
+  ScripeBarChart,
+  ScripePieChart,
   chartColor,
-  type ChartConfig,
 } from "@core/ui/chart";
-import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
-  XAxis,
-} from "recharts";
 import { GroupPanel, Row } from "../controls";
 import { ROW } from "../settings-map";
 
@@ -68,29 +54,15 @@ export function ChartsGroup() {
     quarter: t(`charts.common.${key}`),
     ...TREND_VALUES[index],
   }));
-  const trendConfig = {
-    revenue: { label: t("charts.common.revenue"), color: chartColor(1) },
-    profit: { label: t("charts.common.profit"), color: chartColor(2) },
-  } satisfies ChartConfig;
-
   const barData = QUARTER_KEYS.map((key, index) => ({
     quarter: t(`charts.common.${key}`),
     ...BAR_VALUES[index],
   }));
-  const barConfig = {
-    sales: { label: t("charts.common.sales"), color: chartColor(3) },
-    users: { label: t("charts.common.users"), color: chartColor(4) },
-  } satisfies ChartConfig;
-
   const deviceData = DEVICE_SLICES.map((slice, index) => ({
     name: t(`charts.common.${slice.key}`),
     value: slice.value,
-    fill: chartColor(index + 1),
+    color: chartColor(index + 1),
   }));
-  const deviceConfig = deviceData.reduce<ChartConfig>((config, slice) => {
-    config[slice.name] = { label: slice.name, color: slice.fill };
-    return config;
-  }, {});
 
   return (
     <GroupPanel title={t("settings.tabs.charts")}>
@@ -109,7 +81,7 @@ export function ChartsGroup() {
                     className="block h-9 w-9 rounded-nx-sm ring-1 ring-nx-line"
                     style={{ backgroundColor: color }}
                   />
-                  <span className="font-mono text-[0.625rem] tabular-nums text-nx-ink-3">
+                  <span className="font-mono text-[11px] tabular-nums text-nx-ink-3">
                     {index + 1}
                   </span>
                 </div>
@@ -127,34 +99,34 @@ export function ChartsGroup() {
                   {t("settings.charts.area.description")}
                 </span>
               </figcaption>
-              <ChartContainer config={trendConfig} className="h-[220px] w-full">
-                <AreaChart data={trendData}>
-                  <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                  <XAxis dataKey="quarter" tickLine={false} axisLine={false} />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <ChartLegend content={<ChartLegendContent />} />
-                  <Area
-                    dataKey="revenue"
-                    type="monotone"
-                    stroke="var(--color-revenue)"
-                    fill="var(--color-revenue)"
-                    fillOpacity={0.2}
-                    strokeWidth={2}
-                    isAnimationActive={!reducedMotion}
-                    animationDuration={200}
-                  />
-                  <Area
-                    dataKey="profit"
-                    type="monotone"
-                    stroke="var(--color-profit)"
-                    fill="var(--color-profit)"
-                    fillOpacity={0.2}
-                    strokeWidth={2}
-                    isAnimationActive={!reducedMotion}
-                    animationDuration={200}
-                  />
-                </AreaChart>
-              </ChartContainer>
+              <ScripeAreaChart
+                ariaLabel={t("settings.charts.area.title")}
+                data={trendData}
+                xKey="quarter"
+                height={220}
+                reducedMotion={reducedMotion}
+                showLegend
+                series={[
+                  {
+                    key: "revenue",
+                    label: t("charts.common.revenue"),
+                    color: chartColor(1),
+                    smooth: true,
+                    areaOpacity: 0.2,
+                    areaEndOpacity: 0.04,
+                    lineWidth: 2,
+                  },
+                  {
+                    key: "profit",
+                    label: t("charts.common.profit"),
+                    color: chartColor(2),
+                    smooth: true,
+                    areaOpacity: 0.2,
+                    areaEndOpacity: 0.04,
+                    lineWidth: 2,
+                  },
+                ]}
+              />
             </figure>
 
             <figure className="min-w-0">
@@ -166,28 +138,28 @@ export function ChartsGroup() {
                   {t("settings.charts.bar.description")}
                 </span>
               </figcaption>
-              <ChartContainer config={barConfig} className="h-[220px] w-full">
-                <BarChart data={barData}>
-                  <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                  <XAxis dataKey="quarter" tickLine={false} axisLine={false} />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <ChartLegend content={<ChartLegendContent />} />
-                  <Bar
-                    dataKey="sales"
-                    fill="var(--color-sales)"
-                    radius={[4, 4, 0, 0]}
-                    isAnimationActive={!reducedMotion}
-                    animationDuration={200}
-                  />
-                  <Bar
-                    dataKey="users"
-                    fill="var(--color-users)"
-                    radius={[4, 4, 0, 0]}
-                    isAnimationActive={!reducedMotion}
-                    animationDuration={200}
-                  />
-                </BarChart>
-              </ChartContainer>
+              <ScripeBarChart
+                ariaLabel={t("settings.charts.bar.title")}
+                data={barData}
+                xKey="quarter"
+                height={220}
+                reducedMotion={reducedMotion}
+                showLegend
+                series={[
+                  {
+                    key: "sales",
+                    label: t("charts.common.sales"),
+                    color: chartColor(3),
+                    barRadius: [4, 4, 0, 0],
+                  },
+                  {
+                    key: "users",
+                    label: t("charts.common.users"),
+                    color: chartColor(4),
+                    barRadius: [4, 4, 0, 0],
+                  },
+                ]}
+              />
             </figure>
 
             <figure className="min-w-0">
@@ -199,26 +171,16 @@ export function ChartsGroup() {
                   {t("charts.common.deviceUsage")}
                 </span>
               </figcaption>
-              <ChartContainer config={deviceConfig} className="h-[220px] w-full">
-                <PieChart>
-                  <ChartTooltip content={<ChartTooltipContent hideLabel />} />
-                  <Pie
-                    data={deviceData}
-                    dataKey="value"
-                    nameKey="name"
-                    innerRadius={55}
-                    outerRadius={85}
-                    paddingAngle={2}
-                    isAnimationActive={!reducedMotion}
-                    animationDuration={200}
-                  >
-                    {deviceData.map((entry) => (
-                      <Cell key={entry.name} fill={entry.fill} />
-                    ))}
-                  </Pie>
-                  <ChartLegend content={<ChartLegendContent nameKey="name" />} />
-                </PieChart>
-              </ChartContainer>
+              <ScripePieChart
+                ariaLabel={t("settings.charts.pie.donut.title")}
+                data={deviceData}
+                height={220}
+                innerRadius={55}
+                outerRadius={85}
+                padAngle={2}
+                reducedMotion={reducedMotion}
+                showLegend
+              />
             </figure>
           </div>
         </div>

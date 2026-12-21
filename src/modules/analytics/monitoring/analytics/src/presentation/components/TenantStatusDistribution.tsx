@@ -5,7 +5,7 @@ import React, { useMemo } from "react";
 import { Activity } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@core/ui/card";
 import { useI18n } from "@core/providers/i18n-provider";
-import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from "recharts";
+import { ScripePieChart } from "@core/ui/chart";
 
 interface StatusItem {
   status: string;
@@ -49,8 +49,7 @@ export function TenantStatusDistribution({
     return data.map((d) => ({
       name: getStatusLabel(d.status),
       value: d.count,
-      fill: d.fill,
-      percentage: d.percentage,
+      color: d.fill,
     }));
   }, [data, t]);
 
@@ -80,44 +79,24 @@ export function TenantStatusDistribution({
           <div className="flex items-center justify-between gap-3">
             {/* Donut chart */}
             <div className="relative h-[126px] w-[126px] shrink-0">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Tooltip
-                    content={({ active, payload }) => {
-                      if (active && payload && payload.length) {
-                        const item = payload[0];
-                        return (
-                          <div className="rounded-lg border border-nx-line bg-nx-surface p-2 text-xs backdrop-blur-md">
-                            <span className="font-semibold text-nx-ink">{item.name}: </span>
-                            <span className="font-bold text-primary">{item.value}</span>
-                          </div>
-                        );
-                      }
-                      return null;
-                    }}
-                  />
-                  <Pie
-                    data={chartData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={38}
-                    outerRadius={54}
-                    paddingAngle={3}
-                    dataKey="value"
-                  >
-                    {chartData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.fill} stroke="transparent" />
-                    ))}
-                  </Pie>
-                </PieChart>
-              </ResponsiveContainer>
-              {/* Center count display */}
-              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-lg font-black text-nx-ink">{totalTenants}</span>
-                <span className="text-[9px] font-bold uppercase tracking-wider text-nx-ink-3">
-                  {t("tenantAnalytics.status.tenants") || "Tenants"}
-                </span>
-              </div>
+              <ScripePieChart
+                ariaLabel={t("tenantAnalytics.status.title") || "Tenant Status"}
+                data={chartData}
+                height={126}
+                innerRadius={38}
+                outerRadius={54}
+                padAngle={3}
+                centerOverlay={
+                  <>
+                    <span className="text-lg font-black tabular-nums text-nx-ink">
+                      {totalTenants}
+                    </span>
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-nx-ink-3">
+                      {t("tenantAnalytics.status.tenants") || "Tenants"}
+                    </span>
+                  </>
+                }
+              />
             </div>
 
             {/* Legend list */}
@@ -135,7 +114,7 @@ export function TenantStatusDistribution({
                   </div>
                   <div className="flex shrink-0 items-center gap-1 font-mono text-[11px] text-nx-ink-3">
                     <span className="font-bold text-nx-ink">{item.count}</span>
-                    <span className="text-[10px] text-nx-ink-3">({item.percentage}%)</span>
+                    <span className="text-[11px] text-nx-ink-3">({item.percentage}%)</span>
                   </div>
                 </div>
               ))}
