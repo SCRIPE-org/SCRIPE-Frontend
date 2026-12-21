@@ -23,7 +23,6 @@ import {
   resolveProfileSaveErrorMessage,
 } from "../utils/concurrency";
 import {
-  applyDefaultErgonomicsDom,
   applyDensityDom,
   applyFontSizeScaleDom,
   applyHighContrastDom,
@@ -33,6 +32,9 @@ import {
   detectDefaultTimezone,
   hydrateErgonomicsFromPreferences,
   normalizeUiDensity,
+  readStoredDensity,
+  readStoredFontSizeScale,
+  readStoredHighContrast,
   type FontSizeScale,
   type UiDensity,
 } from "../utils/preferences-ergonomics.utils";
@@ -58,20 +60,13 @@ export function useWorkstationPreferencesViewModel() {
   const [persistError, setPersistError] = useState<string | null>(null);
   const hasHydratedFromDbRef = useRef(false);
 
-  const [density, setDensityState] = useState<UiDensity>(() => {
-    if (typeof window !== "undefined") {
-      const normalized = normalizeUiDensity(localStorage.getItem(STORAGE_KEYS.PREF_DENSITY));
-      if (normalized) return normalized;
-    }
-    return normalizeUiDensity(useAppStore.getState().density) ?? "comfortable";
-  });
-  const [timezone, setTimezoneState] = useState<string>(detectDefaultTimezone);
-  const [highContrast, setHighContrastState] = useState<boolean>(() =>
-    typeof window !== "undefined"
-      ? document.documentElement.getAttribute("data-high-contrast") === "true"
-      : false,
+  const [density, setDensityState] = useState<UiDensity>(
+    () =>
+      readStoredDensity() ?? normalizeUiDensity(useAppStore.getState().density) ?? "comfortable",
   );
-  const [fontSizeScale, setFontSizeScaleState] = useState<FontSizeScale>("medium");
+  const [timezone, setTimezoneState] = useState<string>(detectDefaultTimezone);
+  const [highContrast, setHighContrastState] = useState<boolean>(readStoredHighContrast);
+  const [fontSizeScale, setFontSizeScaleState] = useState<FontSizeScale>(readStoredFontSizeScale);
   const [reducedMotion, setReducedMotionState] = useState<boolean>(() =>
     typeof window !== "undefined"
       ? document.documentElement.getAttribute("data-reduced-motion") === "true"
@@ -118,84 +113,94 @@ export function useWorkstationPreferencesViewModel() {
     });
   }, [preferences, setAppStoreDensity]);
 
+  const isImpersonationSession = useCallback(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return window.sessionStorage.getItem(STORAGE_KEYS.IMPERSONATING) === "true";
+    } catch {
+      return false;
+    }
+  }, []);
+
   const persistSettingsToBackend = useCallback(
     (patch: Partial<SovereignPreferencesSlice>) => {
+      if (isImpersonationSession()) return Promise.resolve(null);
       setPersistError(null);
       clearQueueError();
       return enqueue(patch);
     },
-    [enqueue, clearQueueError],
-  );
-
-  const isImpersonationSession = useCallback(
-    () =>
-      typeof window !== "undefined" &&
-      sessionStorage.getItem(STORAGE_KEYS.IMPERSONATING) === "true",
-    [],
+    [isImpersonationSession, enqueue, clearQueueError],
   );
 
   const setTheme = useCallback(
     (newTheme: string) => {
+      if (isImpersonationSession()) return;
       setClientTheme(newTheme);
       const mode =
         newTheme === "light" || newTheme === "dark" || newTheme === "system" ? newTheme : "system";
       void persistSettingsToBackend({ themeMode: mode });
     },
-    [setClientTheme, persistSettingsToBackend],
+    [isImpersonationSession, setClientTheme, persistSettingsToBackend],
   );
 
   const setDensity = useCallback(
     (newDensity: UiDensity) => {
+      if (isImpersonationSession()) return;
       setDensityState(newDensity);
       setAppStoreDensity(newDensity);
       applyDensityDom(newDensity);
       void persistSettingsToBackend({ density: newDensity });
     },
-    [setAppStoreDensity, persistSettingsToBackend],
+    [isImpersonationSession, setAppStoreDensity, persistSettingsToBackend],
   );
 
   const setHighContrast = useCallback(
     (checked: boolean) => {
+      if (isImpersonationSession()) return;
       setHighContrastState(checked);
       applyHighContrastDom(checked);
       void persistSettingsToBackend({ highContrastEnabled: checked });
     },
-    [persistSettingsToBackend],
+    [isImpersonationSession, persistSettingsToBackend],
   );
 
   const setFontSizeScale = useCallback(
     (scale: FontSizeScale) => {
+      if (isImpersonationSession()) return;
       setFontSizeScaleState(scale);
       applyFontSizeScaleDom(scale);
       void persistSettingsToBackend({ fontSizeScale: scale });
     },
-    [persistSettingsToBackend],
+    [isImpersonationSession, persistSettingsToBackend],
   );
 
   const setLanguage = useCallback(
     (newLang: "en" | "ar") => {
+      if (isImpersonationSession()) return;
       setI18nLanguage(newLang);
       void persistSettingsToBackend({ languageCode: newLang });
     },
-    [setI18nLanguage, persistSettingsToBackend],
+    [isImpersonationSession, setI18nLanguage, persistSettingsToBackend],
   );
 
   const setTimezone = useCallback(
     (newTz: string) => {
+      if (isImpersonationSession()) return;
       setTimezoneState(newTz);
       applyTimezoneDom(newTz);
       void persistSettingsToBackend({ operatingTimezone: newTz });
     },
-    [persistSettingsToBackend],
+    [isImpersonationSession, persistSettingsToBackend],
   );
 
   const setReducedMotion = useCallback(
     (checked: boolean) => {
+      if (isImpersonationSession()) return;
       setReducedMotionState(checked);
       applyReducedMotionDom(checked);
       void persistSettingsToBackend({ reducedMotionEnabled: checked });
     },
-    [persistSettingsToBackend],
+    [isImpersonationSession, persistSettingsToBackend],
   );
 
   const isStartupMutationBlocked = useCallback(
@@ -229,13 +234,14 @@ export function useWorkstationPreferencesViewModel() {
       buildDefaultPreferencesResetPatch(isStartupLocked),
     );
     if (!updated) return false;
-    applyDefaultErgonomicsDom({
-      setClientTheme,
+    setClientTheme(updated.themeMode || "system");
+    hydrateErgonomicsFromPreferences(updated, {
       setDensityState,
       setAppStoreDensity,
-      setReducedMotionState,
+      setTimezoneState,
       setHighContrastState,
       setFontSizeScaleState,
+      setReducedMotionState,
     });
     toast.success(tRef.current("profile.preferences.resetDefaultsSuccess"));
     return true;

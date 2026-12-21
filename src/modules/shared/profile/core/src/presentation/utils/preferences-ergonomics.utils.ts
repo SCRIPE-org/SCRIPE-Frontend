@@ -58,11 +58,53 @@ export function normalizeFontSizeScale(value: unknown): FontSizeScale | null {
   return null;
 }
 
+/** Safely reads the stored UI density preference, returning `null` if unset, invalid, or blocked. */
+export function readStoredDensity(): UiDensity | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return normalizeUiDensity(window.localStorage.getItem(STORAGE_KEYS.PREF_DENSITY));
+  } catch {
+    return null;
+  }
+}
+
+/** Safely reads the stored high-contrast mirror, falling back to `<html data-high-contrast="true">`. */
+export function readStoredHighContrast(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEYS.PREF_HIGH_CONTRAST);
+    if (raw === "true") return true;
+    if (raw === "false") return false;
+  } catch {
+    // ignore storage restrictions
+  }
+  return (
+    typeof document !== "undefined" &&
+    document.documentElement.getAttribute("data-high-contrast") === "true"
+  );
+}
+
+/** Safely reads the stored font-size scale preference, defaulting to `"medium"`. */
+export function readStoredFontSizeScale(): FontSizeScale {
+  if (typeof window === "undefined") return "medium";
+  try {
+    return (
+      normalizeFontSizeScale(window.localStorage.getItem(STORAGE_KEYS.PREF_FONT_SIZE)) ?? "medium"
+    );
+  } catch {
+    return "medium";
+  }
+}
+
 /** Detects the initial operating timezone from localStorage or the browser Intl API. */
 export function detectDefaultTimezone(): string {
   if (typeof window !== "undefined") {
-    const stored = localStorage.getItem(STORAGE_KEYS.PREF_TIMEZONE);
-    if (stored) return stored;
+    try {
+      const stored = window.localStorage.getItem(STORAGE_KEYS.PREF_TIMEZONE);
+      if (stored) return stored;
+    } catch {
+      // ignore storage restrictions
+    }
     try {
       const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
       if (detected) return detected;
@@ -75,20 +117,30 @@ export function detectDefaultTimezone(): string {
 
 /** Applies UI density to localStorage and `<html data-density>`. */
 export function applyDensityDom(next: UiDensity): void {
-  if (typeof window !== "undefined") {
-    localStorage.setItem(STORAGE_KEYS.PREF_DENSITY, next);
+  if (typeof document !== "undefined") {
     document.documentElement.setAttribute("data-density", next);
+  }
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.PREF_DENSITY, next);
+    } catch {
+      // ignore storage restrictions
+    }
   }
 }
 
 /** Persists operating timezone to localStorage. */
 export function applyTimezoneDom(next: string): void {
   if (typeof window !== "undefined") {
-    localStorage.setItem(STORAGE_KEYS.PREF_TIMEZONE, next);
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.PREF_TIMEZONE, next);
+    } catch {
+      // ignore storage restrictions
+    }
   }
 }
 
-/** Applies or clears `<html data-high-contrast="true">` in the browser document. */
+/** Applies or clears `<html data-high-contrast="true">` and persists explicit `"true"`/`"false"` mirror. */
 export function applyHighContrastDom(checked: boolean): void {
   if (typeof document !== "undefined") {
     if (checked) {
@@ -97,12 +149,26 @@ export function applyHighContrastDom(checked: boolean): void {
       document.documentElement.removeAttribute("data-high-contrast");
     }
   }
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.PREF_HIGH_CONTRAST, checked ? "true" : "false");
+    } catch {
+      // ignore storage restrictions
+    }
+  }
 }
 
-/** Applies root `--font-size-base` corresponding to the selected `FontSizeScale`. */
+/** Applies root `--font-size-base` and persists its pre-paint storage mirror. */
 export function applyFontSizeScaleDom(scale: FontSizeScale): void {
   if (typeof document !== "undefined") {
     document.documentElement.style.setProperty("--font-size-base", FONT_SIZE_SCALE_MAP[scale]);
+  }
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.PREF_FONT_SIZE, scale);
+    } catch {
+      // ignore storage restrictions
+    }
   }
 }
 
@@ -181,22 +247,4 @@ export function buildDefaultPreferencesResetPatch(
     typographyScale: 100,
     ...(isStartupLocked ? {} : { clearStartupTarget: true, startupTarget: null }),
   };
-}
-
-/** Applies canonical workstation preference defaults to React state and DOM attributes. */
-export function applyDefaultErgonomicsDom(
-  setters: Omit<ErgonomicsHydrationSetters, "setTimezoneState"> & {
-    setClientTheme: (theme: string) => void;
-  },
-): void {
-  setters.setClientTheme("system");
-  setters.setDensityState("comfortable");
-  setters.setAppStoreDensity("comfortable");
-  applyDensityDom("comfortable");
-  setters.setReducedMotionState(false);
-  applyReducedMotionDom(false);
-  setters.setHighContrastState(false);
-  applyHighContrastDom(false);
-  setters.setFontSizeScaleState("medium");
-  applyFontSizeScaleDom("medium");
 }

@@ -53,6 +53,8 @@ export const STORAGE_KEYS = {
   PREF_SIDEBAR_COLLAPSED: "scr_pref_sidebar",
   PREF_TIMEZONE: "scr_pref_timezone",
   PREF_DENSITY: "scr_pref_density",
+  PREF_HIGH_CONTRAST: "scr_pref_high_contrast",
+  PREF_FONT_SIZE: "scr_pref_font_size",
   PREF_REDUCED_MOTION: "scr_pref_reduced_motion",
   PREF_DASHBOARD_SETTINGS: "scr_pref_dash",
   /** Tenant/user-scoped prefix (`scr_pref_*` auto-purged on logout) for recent Command Palette pages. */
@@ -111,6 +113,8 @@ export const CONTEXT_PREFERENCE_STORAGE_KEYS: readonly StorageKey[] = [
   STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED,
   STORAGE_KEYS.PREF_TIMEZONE,
   STORAGE_KEYS.PREF_DENSITY,
+  STORAGE_KEYS.PREF_HIGH_CONTRAST,
+  STORAGE_KEYS.PREF_FONT_SIZE,
   STORAGE_KEYS.PREF_REDUCED_MOTION,
   STORAGE_KEYS.VENUE_MANAGEMENT_MODE,
   STORAGE_KEYS.CURRENCY_PREFERENCE,

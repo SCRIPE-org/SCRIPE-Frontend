@@ -141,6 +141,8 @@ export function sweepScopedPreferenceStorage(): void {
 
   if (typeof document !== "undefined" && document.documentElement) {
     document.documentElement.removeAttribute("data-reduced-motion");
+    document.documentElement.removeAttribute("data-high-contrast");
+    document.documentElement.style.removeProperty("--font-size-base");
     document.documentElement.setAttribute("data-density", "comfortable");
   }
 }

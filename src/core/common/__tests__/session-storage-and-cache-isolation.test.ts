@@ -340,10 +340,14 @@ describe("Logout, cross-tab broadcast, cookie & module storage isolation (SS-01,
     expect(getSavedFacilityId([{ id: "fac-1" }, { id: "fac-2" }])).toBe("fac-2");
   });
 
-  it("resets data-reduced-motion and data-density on logout cleanup and keeps versioned static-only SW caches", async () => {
+  it("resets data-reduced-motion, data-high-contrast, --font-size-base, and data-density on logout cleanup and keeps versioned static-only SW caches", async () => {
     document.documentElement.setAttribute("data-reduced-motion", "true");
+    document.documentElement.setAttribute("data-high-contrast", "true");
+    document.documentElement.style.setProperty("--font-size-base", "20px");
     document.documentElement.setAttribute("data-density", "compact");
     window.localStorage.setItem(STORAGE_KEYS.PREF_REDUCED_MOTION, "true");
+    window.localStorage.setItem(STORAGE_KEYS.PREF_HIGH_CONTRAST, "true");
+    window.localStorage.setItem(STORAGE_KEYS.PREF_FONT_SIZE, "large");
     window.localStorage.setItem(
       "scr_tenant_overview_layout_tenant-ahly",
       '{"version":1,"widgets":[{"id":"w1","widgetId":"heroBanner","colSpan":12,"visible":true}]}',
@@ -352,8 +356,12 @@ describe("Logout, cross-tab broadcast, cookie & module storage isolation (SS-01,
     sweepScopedPreferenceStorage();
 
     expect(window.localStorage.getItem(STORAGE_KEYS.PREF_REDUCED_MOTION)).toBeNull();
+    expect(window.localStorage.getItem(STORAGE_KEYS.PREF_HIGH_CONTRAST)).toBeNull();
+    expect(window.localStorage.getItem(STORAGE_KEYS.PREF_FONT_SIZE)).toBeNull();
     expect(window.localStorage.getItem("scr_tenant_overview_layout_tenant-ahly")).toBeNull();
     expect(document.documentElement.hasAttribute("data-reduced-motion")).toBe(false);
+    expect(document.documentElement.hasAttribute("data-high-contrast")).toBe(false);
+    expect(document.documentElement.style.getPropertyValue("--font-size-base")).toBe("");
     expect(document.documentElement.getAttribute("data-density")).toBe("comfortable");
 
     const deleted: string[] = [];

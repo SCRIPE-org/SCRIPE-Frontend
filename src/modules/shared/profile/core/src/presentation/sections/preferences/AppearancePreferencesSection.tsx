@@ -71,6 +71,7 @@ export function AppearancePreferencesSection({
                 type="button"
                 variant={isSelected ? "default" : "outline"}
                 size="sm"
+                aria-pressed={isSelected}
                 onClick={() => onThemeChange(item.id)}
                 data-testid={`theme-mode-${item.id}`}
                 className="min-h-16 h-auto py-2 px-2 min-w-0 flex flex-col items-center justify-center gap-1.5 text-xs overflow-hidden"
@@ -118,6 +119,7 @@ export function AppearancePreferencesSection({
                   type="button"
                   variant={isSelected ? "default" : "outline"}
                   size="sm"
+                  aria-pressed={isSelected}
                   onClick={() => onFontSizeScaleChange(scale)}
                   data-testid={`font-scale-${scale}`}
                   className="min-h-9 h-auto py-1.5 px-2 min-w-0 flex flex-col items-center gap-0.5 text-xs"

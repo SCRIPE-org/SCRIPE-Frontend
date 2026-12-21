@@ -127,4 +127,28 @@ describe("PRE_PAINT_INIT_SCRIPT (SCRIPE-816 B1/B5)", () => {
       runPrePaint({ [STORAGE_KEYS.PREF_REDUCED_MOTION]: "false" }).attrs.has("data-reduced-motion"),
     ).toBe(false);
   });
+
+  it("prefers explicit scr_pref_high_contrast and scr_pref_font_size mirrors over cfg defaults", () => {
+    const enabled = runPrePaint({
+      [STORAGE_KEYS.PREF_HIGH_CONTRAST]: "true",
+      [STORAGE_KEYS.PREF_FONT_SIZE]: "xl",
+      [STORAGE_KEYS.DASHBOARD_SETTINGS]: JSON.stringify({ highContrast: false, fontSize: "small" }),
+    });
+    expect(enabled.attrs.get("data-high-contrast")).toBe("true");
+    expect(enabled.styles.get("--font-size-base")).toBe("22px");
+
+    const disabled = runPrePaint({
+      [STORAGE_KEYS.PREF_HIGH_CONTRAST]: "false",
+      [STORAGE_KEYS.PREF_FONT_SIZE]: "xs",
+      [STORAGE_KEYS.DASHBOARD_SETTINGS]: JSON.stringify({ highContrast: true, fontSize: "large" }),
+    });
+    expect(disabled.attrs.has("data-high-contrast")).toBe(false);
+    expect(disabled.styles.get("--font-size-base")).toBe("13px");
+
+    const invalidScale = runPrePaint({
+      [STORAGE_KEYS.PREF_FONT_SIZE]: "invalid-scale",
+      [STORAGE_KEYS.DASHBOARD_SETTINGS]: JSON.stringify({ fontSize: "large" }),
+    });
+    expect(invalidScale.styles.get("--font-size-base")).toBe("20px");
+  });
 });

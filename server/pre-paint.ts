@@ -81,8 +81,11 @@ export const PRE_PAINT_INIT_SCRIPT = `(function() {
     root.removeAttribute("data-secondary-theme");
     root.removeAttribute("data-theme");
 
-    if (cfg.highContrast === true) {
+    var rawHighContrast = ls.getItem(${JSON.stringify(STORAGE_KEYS.PREF_HIGH_CONTRAST)});
+    if (rawHighContrast === "true" || (rawHighContrast === null && cfg.highContrast === true)) {
       root.setAttribute("data-high-contrast", "true");
+    } else if (rawHighContrast === "false") {
+      root.removeAttribute("data-high-contrast");
     }
     if (
       cfg.reducedMotion === true ||
@@ -100,8 +103,13 @@ export const PRE_PAINT_INIT_SCRIPT = `(function() {
           : "comfortable";
     root.setAttribute("data-density", effectiveDensity);
 
-    if (typeof cfg.fontSize === "string" && hasOwn.call(fontSizes, cfg.fontSize)) {
-      root.style.setProperty("--font-size-base", fontSizes[cfg.fontSize]);
+    var rawFontSize = ls.getItem(${JSON.stringify(STORAGE_KEYS.PREF_FONT_SIZE)});
+    var effectiveFontSize =
+      typeof rawFontSize === "string" && hasOwn.call(fontSizes, rawFontSize)
+        ? rawFontSize
+        : cfg.fontSize;
+    if (typeof effectiveFontSize === "string" && hasOwn.call(fontSizes, effectiveFontSize)) {
+      root.style.setProperty("--font-size-base", fontSizes[effectiveFontSize]);
     }
   } catch (e) {}
 })();`;

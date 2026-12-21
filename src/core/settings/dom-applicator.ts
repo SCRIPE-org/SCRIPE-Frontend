@@ -119,6 +119,28 @@ function safeReadReducedMotionMirror(): boolean {
   }
 }
 
+function safeReadHighContrastMirror(): boolean | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEYS.PREF_HIGH_CONTRAST);
+    if (raw === "true") return true;
+    if (raw === "false") return false;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function safeReadFontSizeMirror(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEYS.PREF_FONT_SIZE);
+    return raw && Object.prototype.hasOwnProperty.call(FONT_SIZE_MAP, raw) ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
 export function applySettingsToDOM(settings: Settings): void {
   if (typeof document === "undefined") return;
 
@@ -131,6 +153,16 @@ export function applySettingsToDOM(settings: Settings): void {
     //    gradient attributes while keeping spacing/radius/a11y/motion active.
     for (const [key, attr] of Object.entries(DATA_ATTR_MAP)) {
       if (isAdaptiveShell && LEGACY_COSMETIC_KEYS.has(key as keyof Settings)) {
+        continue;
+      }
+      if (key === "highContrast") {
+        const effectiveHighContrast =
+          safeReadHighContrastMirror() ?? Boolean(settings.highContrast);
+        if (effectiveHighContrast) {
+          root.setAttribute(attr, "true");
+        } else {
+          root.removeAttribute(attr);
+        }
         continue;
       }
       const value =
@@ -177,7 +209,8 @@ export function applySettingsToDOM(settings: Settings): void {
 
     // 3. Computed CSS values (unknown stored values fall back to the
     //    platform-default value of each map)
-    root.style.setProperty("--font-size-base", FONT_SIZE_MAP[settings.fontSize] || "16px");
+    const effectiveFontSize = safeReadFontSizeMirror() ?? settings.fontSize;
+    root.style.setProperty("--font-size-base", FONT_SIZE_MAP[effectiveFontSize] || "16px");
     root.style.setProperty("--spacing-unit", SPACING_MAP[settings.spacingSize] || "1rem");
     root.style.setProperty(
       "--shadow-intensity",

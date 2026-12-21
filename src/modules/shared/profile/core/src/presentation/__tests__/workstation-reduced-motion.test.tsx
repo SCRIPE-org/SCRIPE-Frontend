@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  applyFontSizeScaleDom,
+  applyHighContrastDom,
   applyReducedMotionDom,
   hydrateErgonomicsFromPreferences,
   normalizeFontSizeScale,
@@ -109,6 +111,32 @@ describe("data-reduced-motion DOM & ViewModel contract", () => {
     expect(window.localStorage.removeItem).toHaveBeenCalledWith("scr_pref_reduced_motion");
   });
 
+  it("mirrors highContrast ('true'/'false') and fontSizeScale to localStorage and DOM safely", () => {
+    applyHighContrastDom(true);
+    expect(document.documentElement.getAttribute("data-high-contrast")).toBe("true");
+    expect(window.localStorage.setItem).toHaveBeenCalledWith("scr_pref_high_contrast", "true");
+
+    applyHighContrastDom(false);
+    expect(document.documentElement.hasAttribute("data-high-contrast")).toBe(false);
+    expect(window.localStorage.setItem).toHaveBeenCalledWith("scr_pref_high_contrast", "false");
+
+    applyFontSizeScaleDom("xl");
+    expect(document.documentElement.style.getPropertyValue("--font-size-base")).toBe("22px");
+    expect(window.localStorage.setItem).toHaveBeenCalledWith("scr_pref_font_size", "xl");
+
+    const setItemSpy = vi.spyOn(window.localStorage, "setItem").mockImplementation(() => {
+      throw new DOMException("Access denied", "SecurityError");
+    });
+    try {
+      expect(() => applyHighContrastDom(true)).not.toThrow();
+      expect(() => applyFontSizeScaleDom("small")).not.toThrow();
+    } finally {
+      setItemSpy.mockRestore();
+      document.documentElement.removeAttribute("data-high-contrast");
+      document.documentElement.style.removeProperty("--font-size-base");
+    }
+  });
+
   it("normalizes canonical 3-step densities and maps legacy spacious to comfortable", () => {
     expect(normalizeUiDensity("compact")).toBe("compact");
     expect(normalizeUiDensity("default")).toBe("default");
@@ -163,7 +191,7 @@ describe("data-reduced-motion DOM & ViewModel contract", () => {
     expect(normalizeFontSizeScale("invalid")).toBeNull();
   });
 
-  it("resets display/motion/density/startup defaults via PUT while preserving locale/timezone and blocking impersonation", async () => {
+  it("resets display/motion/density/startup defaults via PUT, reconciles from server response, and blocks impersonation writes", async () => {
     const { result } = renderHook(() => useWorkstationPreferencesViewModel(), {
       wrapper: createWrapper(),
     });
@@ -173,12 +201,40 @@ describe("data-reduced-motion DOM & ViewModel contract", () => {
       let blocked = true;
       await act(async () => {
         blocked = await result.current.resetPreferencesToDefaults();
+        result.current.setHighContrast(true);
+        result.current.setFontSizeScale("xl");
+        result.current.setDensity("compact");
+        result.current.setReducedMotion(true);
+        result.current.setTheme("light");
+        result.current.setLanguage("ar");
+        result.current.setTimezone("Africa/Cairo");
       });
       expect(blocked).toBe(false);
+      expect(result.current.highContrast).toBe(false);
+      expect(result.current.fontSizeScale).toBe("medium");
+      expect(result.current.density).toBe("comfortable");
+      expect(result.current.reducedMotion).toBe(false);
+      expect(document.documentElement.hasAttribute("data-high-contrast")).toBe(false);
       expect(mockUpdatePreferences).not.toHaveBeenCalled();
     } finally {
       window.sessionStorage.removeItem("scr_impersonating");
     }
+
+    mockUpdatePreferences.mockResolvedValueOnce({
+      themeMode: "light" as const,
+      density: "default" as const,
+      defaultLandingRoute: "/overview",
+      sidebarCollapsedByDefault: false,
+      reducedMotionEnabled: false,
+      highContrastEnabled: false,
+      fontSizeScale: "small" as const,
+      languageCode: "en" as const,
+      operatingTimezone: "Africa/Cairo",
+      firstDayOfWeek: "monday",
+      customHotkeysJson: "{}",
+      savedFilterPresetsJson: "[]",
+      rowVersion: "rv-3",
+    });
 
     let ok = false;
     await act(async () => {
@@ -198,6 +254,30 @@ describe("data-reduced-motion DOM & ViewModel contract", () => {
     });
     expect(payload).not.toHaveProperty("languageCode");
     expect(payload).not.toHaveProperty("operatingTimezone");
+    // Reconciles state/DOM from the authoritative server response rather than hardcoded defaults
+    expect(result.current.density).toBe("default");
+    expect(result.current.fontSizeScale).toBe("small");
+    expect(result.current.timezone).toBe("Africa/Cairo");
+    expect(document.documentElement.style.getPropertyValue("--font-size-base")).toBe("14px");
+  });
+
+  it("handles throwing sessionStorage inside isImpersonationSession without crashing", async () => {
+    const getItemSpy = vi.spyOn(window.sessionStorage, "getItem").mockImplementation(() => {
+      throw new DOMException("Access denied", "SecurityError");
+    });
+    try {
+      const { result } = renderHook(() => useWorkstationPreferencesViewModel(), {
+        wrapper: createWrapper(),
+      });
+      await act(async () => {
+        result.current.setHighContrast(true);
+      });
+      expect(result.current.highContrast).toBe(true);
+      expect(mockUpdatePreferences).toHaveBeenCalledTimes(1);
+    } finally {
+      getItemSpy.mockRestore();
+      document.documentElement.removeAttribute("data-high-contrast");
+    }
   });
 
   it("reads === 'true' in useWorkstationPreferencesViewModel without false positives from data-reduced-motion='false'", async () => {
