@@ -181,8 +181,15 @@ export function formatFiscalPeriod(
   return `FY${String(fiscalYear).slice(-2)} Q${quarter}`;
 }
 
+const RTL_SCRIPT_RE = /[\u0590-\u08FF]/;
+
 function wrapLtrIsolate(text: string, direction: "ltr" | "rtl"): string {
-  return direction === "rtl" ? `\u2066\u200E${text}\u2069` : `\u200E${text}`;
+  if (direction !== "rtl") {
+    return `\u200E${text}`;
+  }
+  // Preserve natural Arabic/RTL word ordering with First-Strong Isolate (FSI/PDI)
+  // while forcing LTR isolation (LRI+LRM/PDI) on pure numeric/Latin timestamps & offsets.
+  return RTL_SCRIPT_RE.test(text) ? `\u2068${text}\u2069` : `\u2066\u200E${text}\u2069`;
 }
 
 /** Formats a UTC instant for compact axis ticks with explicit timezone & calendar/fiscal separation. */

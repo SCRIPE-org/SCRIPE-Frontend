@@ -71,7 +71,7 @@ export function TenantStatusDistribution({
 
       <CardContent className="flex min-h-[240px] flex-1 flex-col justify-center p-4 pt-2 sm:p-5">
         {isLoading ? (
-          <ChartCardSkeleton height={180} showHeaderAction={false} />
+          <ChartCardSkeleton bare variant="donut" height={126} />
         ) : chartData.length === 0 ? (
           <div className="flex flex-1 items-center justify-center text-xs text-nx-ink-3">
             {t("tenantAnalytics.status.noData") || "No status data available"}

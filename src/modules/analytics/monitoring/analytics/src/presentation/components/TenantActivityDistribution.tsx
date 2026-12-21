@@ -68,7 +68,7 @@ export function TenantActivityDistribution({
 
       <CardContent className="flex min-h-[220px] flex-1 flex-col justify-center p-4 pt-2 sm:p-5">
         {isLoading ? (
-          <ChartCardSkeleton height={180} showHeaderAction={false} />
+          <ChartCardSkeleton bare variant="donut" height={126} />
         ) : chartData.length === 0 ? (
           <div className="flex flex-1 items-center justify-center text-xs text-nx-ink-3">
             {t("tenantAnalytics.activity.noData") || "No activity data available"}

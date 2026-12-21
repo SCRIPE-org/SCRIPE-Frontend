@@ -67,7 +67,7 @@ export function TenantGrowthChart({ data, isLoading, timeRangeLabel }: TenantGro
 
       <CardContent className="flex min-h-[220px] flex-1 flex-col justify-between p-4 pt-2 sm:p-5">
         {isLoading ? (
-          <ChartCardSkeleton height={200} showHeaderAction={false} />
+          <ChartCardSkeleton bare variant="bar" height={220} />
         ) : formattedData.length === 0 ? (
           <div className="flex h-[220px] flex-1 items-center justify-center text-xs text-nx-ink-3">
             {t("tenantAnalytics.growth.noData") || "No tenant growth data in this time range"}

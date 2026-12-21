@@ -40,6 +40,18 @@ describe("temporal-format (M1/T1 timezone, fiscal, DST, and BiDi)", () => {
     });
     expect(calendarTick).toContain("Jul 2025");
     expect(calendarTick.startsWith("\u200E")).toBe(true);
+
+    const arabicMonthTick = formatTemporalTick("2026-12-15T12:00:00Z", {
+      timeZone: "Africa/Cairo",
+      bucket: "month",
+      calendarSystem: "calendar",
+      locale: "ar",
+      direction: "rtl",
+    });
+    expect(arabicMonthTick.startsWith("\u2068")).toBe(true);
+    expect(arabicMonthTick.endsWith("\u2069")).toBe(true);
+    expect(arabicMonthTick.includes("\u2066")).toBe(false);
+    expect(arabicMonthTick.includes("\u200E")).toBe(false);
   });
 
   it("detects DST fall-back duplicate hours and spring-forward gaps with distinct BiDi offset labels", () => {

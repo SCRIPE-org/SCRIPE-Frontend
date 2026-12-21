@@ -272,9 +272,7 @@ export function ScripeChartSurface({
   return (
     <QueryUiStateFrame
       state={frameState}
-      skeleton={
-        <ChartCardSkeleton height={Math.max(120, numericHeight - 40)} showHeaderAction={false} />
-      }
+      skeleton={<ChartCardSkeleton bare height={Math.max(120, numericHeight)} />}
       onRetry={onRetry}
       emptyTitle={emptyTitle}
       emptyDescription={emptyDescription}
