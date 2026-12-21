@@ -70,6 +70,7 @@ export function TenantOverviewView() {
         onLayoutChange={vm.updateDraftLayout}
         isLibraryOpen={vm.isLibraryOpen}
         setIsLibraryOpen={vm.setIsLibraryOpen}
+        widgetAccess={vm.widgetAccess}
       />
     </div>
   );

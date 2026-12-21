@@ -7,19 +7,23 @@ import { useAdminContext } from "@core/hooks/useAdminContext";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermission, usePermissions } from "@core/hooks/use-permission";
+import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import {
   getTenantOverviewLayout,
   getTenantRepository,
   updateTenantOverviewLayout,
 } from "@core/services/module-bridges";
-import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
+import { SYSTEM_PERMISSIONS, type PermissionCode } from "@core/common/types/permissions";
 import type { TenantOverviewLayoutDto } from "@core/common/types/tenant-settings.types";
 import { useOverviewViewModel } from "./useOverviewViewModel";
 import { usePresentationMode } from "./usePresentationMode";
 import { buildTenantOverviewLiveData } from "./tenantOverviewMapper";
 import {
   DEFAULT_TENANT_OVERVIEW_LAYOUT,
+  getWidgetDefinition,
+  isWidgetEligible,
   sanitizeOverviewWidgetsForApi,
+  type WidgetAccessContext,
 } from "../components/tenant-command-center/tenantWidgetRegistry";
 import type { TenantOverviewLayout } from "../components/tenant-command-center/tenantCustomizationTypes";
 
@@ -118,6 +122,22 @@ export function useTenantOverviewViewModel() {
   const { isPresentationMode, togglePresentationMode } = usePresentationMode();
 
   const { has: can } = usePermissions();
+  const workspaceGroups = useNavigationStore((s) => s.workspaceGroups);
+  const isModuleEnabled = useCallback(
+    (moduleKey: string): boolean => {
+      const normalized = moduleKey.trim().toLowerCase();
+      if (!normalized) return false;
+      return workspaceGroups.some((group) => group.key.trim().toLowerCase() === normalized);
+    },
+    [workspaceGroups],
+  );
+  const widgetAccess = useMemo<WidgetAccessContext>(
+    () => ({
+      hasPermission: (permission: PermissionCode) => can(permission),
+      isModuleEnabled,
+    }),
+    [can, isModuleEnabled],
+  );
   const hasDashboardPermission = can("dashboard.view");
   const hasTenantViewPermission =
     can("tenants.view_self") || can("tenants.view_details") || can("tenants.view");
@@ -478,6 +498,17 @@ export function useTenantOverviewViewModel() {
     handleLayoutWriteError,
   ]);
 
+  const rawActiveLayout = isEditing ? draftLayout : layout;
+  const activeLayout = useMemo<TenantOverviewLayout>(
+    () => ({
+      ...rawActiveLayout,
+      widgets: rawActiveLayout.widgets.filter((item) =>
+        isWidgetEligible(getWidgetDefinition(item.widgetId), widgetAccess),
+      ),
+    }),
+    [rawActiveLayout, widgetAccess],
+  );
+
   return {
     data: liveData,
     isPresentationMode,
@@ -490,10 +521,11 @@ export function useTenantOverviewViewModel() {
       statsQuery.isRefetching ||
       overviewLayoutQuery.isRefetching,
     hasDashboardPermission: overviewVm.hasDashboardPermission,
+    widgetAccess,
     // Customization interface
     canCustomize,
     isEditing,
-    activeLayout: isEditing ? draftLayout : layout,
+    activeLayout,
     hasUnsavedChanges,
     isSavingLayout,
     isLibraryOpen,

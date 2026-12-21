@@ -1,3 +1,4 @@
+import { SYSTEM_PERMISSIONS, type PermissionCode } from "@core/common/types/permissions";
 import type {
   TenantWidgetDefinition,
   TenantWidgetId,
@@ -5,6 +6,14 @@ import type {
   TenantOverviewWidgetItem,
   TenantWidgetColSpan,
 } from "./tenantCustomizationTypes";
+
+/**
+ * Runtime authorization and module-entitlement context used to gate overview widgets.
+ */
+export interface WidgetAccessContext {
+  hasPermission: (permission: PermissionCode) => boolean;
+  isModuleEnabled?: (moduleKey: string) => boolean;
+}
 
 /**
  * 12-Column Responsive Tailwind grid classes.
@@ -33,6 +42,7 @@ export const TENANT_WIDGET_REGISTRY: TenantWidgetDefinition[] = [
     minColSpan: 4,
     maxColSpan: 12,
     singleton: true,
+    requiredPermission: SYSTEM_PERMISSIONS.DASHBOARD_VIEW,
     supportsCustomTitle: true,
   },
   {
@@ -45,6 +55,7 @@ export const TENANT_WIDGET_REGISTRY: TenantWidgetDefinition[] = [
     minColSpan: 4,
     maxColSpan: 12,
     singleton: true,
+    requiredPermission: SYSTEM_PERMISSIONS.DASHBOARD_VIEW,
     supportsCustomTitle: true,
   },
   {
@@ -57,6 +68,7 @@ export const TENANT_WIDGET_REGISTRY: TenantWidgetDefinition[] = [
     minColSpan: 4,
     maxColSpan: 12,
     singleton: true,
+    requiredPermission: SYSTEM_PERMISSIONS.DASHBOARD_VIEW,
     supportsCustomTitle: true,
   },
   {
@@ -69,6 +81,7 @@ export const TENANT_WIDGET_REGISTRY: TenantWidgetDefinition[] = [
     minColSpan: 3,
     maxColSpan: 12,
     singleton: true,
+    requiredPermission: SYSTEM_PERMISSIONS.DASHBOARD_VIEW,
     supportsCustomTitle: true,
   },
   {
@@ -81,6 +94,7 @@ export const TENANT_WIDGET_REGISTRY: TenantWidgetDefinition[] = [
     minColSpan: 4,
     maxColSpan: 12,
     singleton: true,
+    requiredPermission: SYSTEM_PERMISSIONS.DASHBOARD_VIEW,
     supportsCustomTitle: true,
   },
   {
@@ -93,6 +107,7 @@ export const TENANT_WIDGET_REGISTRY: TenantWidgetDefinition[] = [
     minColSpan: 3,
     maxColSpan: 12,
     singleton: true,
+    requiredPermission: SYSTEM_PERMISSIONS.DASHBOARD_VIEW,
     supportsCustomTitle: true,
   },
   {
@@ -105,6 +120,7 @@ export const TENANT_WIDGET_REGISTRY: TenantWidgetDefinition[] = [
     minColSpan: 4,
     maxColSpan: 12,
     singleton: true,
+    requiredPermission: SYSTEM_PERMISSIONS.DASHBOARD_VIEW,
     supportsCustomTitle: true,
   },
   {
@@ -117,6 +133,7 @@ export const TENANT_WIDGET_REGISTRY: TenantWidgetDefinition[] = [
     minColSpan: 3,
     maxColSpan: 12,
     singleton: true,
+    requiredPermission: SYSTEM_PERMISSIONS.DASHBOARD_VIEW,
     supportsCustomTitle: true,
   },
   {
@@ -129,6 +146,7 @@ export const TENANT_WIDGET_REGISTRY: TenantWidgetDefinition[] = [
     minColSpan: 4,
     maxColSpan: 12,
     singleton: true,
+    requiredPermission: SYSTEM_PERMISSIONS.DASHBOARD_VIEW,
     supportsCustomTitle: true,
     supportsChartType: true,
   },
@@ -142,6 +160,7 @@ export const TENANT_WIDGET_REGISTRY: TenantWidgetDefinition[] = [
     minColSpan: 3,
     maxColSpan: 12,
     singleton: true,
+    requiredPermission: SYSTEM_PERMISSIONS.DASHBOARD_VIEW,
     supportsCustomTitle: true,
   },
   {
@@ -154,6 +173,7 @@ export const TENANT_WIDGET_REGISTRY: TenantWidgetDefinition[] = [
     minColSpan: 3,
     maxColSpan: 12,
     singleton: true,
+    requiredPermission: SYSTEM_PERMISSIONS.DASHBOARD_VIEW,
     supportsCustomTitle: true,
   },
 ];
@@ -184,6 +204,42 @@ export const DEFAULT_TENANT_OVERVIEW_LAYOUT: TenantOverviewLayout = {
  */
 export function getWidgetDefinition(widgetId: TenantWidgetId): TenantWidgetDefinition | undefined {
   return TENANT_WIDGET_REGISTRY.find((w) => w.id === widgetId);
+}
+
+/**
+ * Fail-closed eligibility check enforcing declared `requiredPermission` and
+ * `requiredModule` constraints on a tenant overview widget definition.
+ */
+export function isWidgetEligible(
+  definition: TenantWidgetDefinition | undefined,
+  access: WidgetAccessContext,
+): boolean {
+  if (!definition) return false;
+
+  if (
+    definition.requiredPermission &&
+    !access.hasPermission(definition.requiredPermission as PermissionCode)
+  ) {
+    return false;
+  }
+
+  if (definition.requiredModule) {
+    if (!access.isModuleEnabled || !access.isModuleEnabled(definition.requiredModule)) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+/**
+ * Returns registered widget definitions authorized for the supplied access context.
+ */
+export function getEligibleWidgetDefinitions(
+  access: WidgetAccessContext,
+  registry: readonly TenantWidgetDefinition[] = TENANT_WIDGET_REGISTRY,
+): TenantWidgetDefinition[] {
+  return registry.filter((def) => isWidgetEligible(def, access));
 }
 
 /**

@@ -33,7 +33,15 @@ import { TenantWidgetCardWrapper } from "./TenantWidgetCardWrapper";
 import { TenantWidgetRenderer } from "./TenantWidgetRenderer";
 import { TenantWidgetSettingsDialog } from "./TenantWidgetSettingsDialog";
 import { TenantWidgetLibraryDialog } from "./TenantWidgetLibraryDialog";
-import { getWidgetDefinition } from "./tenantWidgetRegistry";
+import {
+  getWidgetDefinition,
+  isWidgetEligible,
+  type WidgetAccessContext,
+} from "./tenantWidgetRegistry";
+
+const FAIL_CLOSED_WIDGET_ACCESS: WidgetAccessContext = {
+  hasPermission: () => false,
+};
 
 interface TenantDashboardGridProps {
   layout: TenantOverviewLayout;
@@ -44,6 +52,8 @@ interface TenantDashboardGridProps {
   onLayoutChange: (newLayout: TenantOverviewLayout) => void;
   isLibraryOpen: boolean;
   setIsLibraryOpen: (open: boolean) => void;
+  /** Authorization & module entitlement context (fails closed when omitted). */
+  widgetAccess?: WidgetAccessContext;
 }
 
 export function TenantDashboardGrid({
@@ -55,6 +65,7 @@ export function TenantDashboardGrid({
   onLayoutChange,
   isLibraryOpen,
   setIsLibraryOpen,
+  widgetAccess = FAIL_CLOSED_WIDGET_ACCESS,
 }: TenantDashboardGridProps) {
   const { t } = useI18n();
 
@@ -169,7 +180,7 @@ export function TenantDashboardGrid({
 
   const handleAddWidget = (widgetId: Parameters<typeof getWidgetDefinition>[0]) => {
     const definition = getWidgetDefinition(widgetId);
-    if (!definition) return;
+    if (!definition || !isWidgetEligible(definition, widgetAccess)) return;
 
     const newInstanceId = `widget-${widgetId}-${Date.now()}`;
     const newWidget: TenantOverviewWidgetItem = {
@@ -192,7 +203,13 @@ export function TenantDashboardGrid({
     }
   };
 
-  const visibleWidgets = layout.widgets.filter((w) => w.visible);
+  const visibleWidgets = useMemo(
+    () =>
+      layout.widgets.filter(
+        (w) => w.visible && isWidgetEligible(getWidgetDefinition(w.widgetId), widgetAccess),
+      ),
+    [layout.widgets, widgetAccess],
+  );
 
   return (
     <>
@@ -283,6 +300,7 @@ export function TenantDashboardGrid({
         currentWidgets={layout.widgets}
         onAddWidget={handleAddWidget}
         onRemoveWidget={handleRemoveByWidgetId}
+        widgetAccess={widgetAccess}
       />
     </>
   );

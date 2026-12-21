@@ -1,8 +1,11 @@
 import { describe, it, expect } from "vitest";
+import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import {
   TENANT_WIDGET_REGISTRY,
   DEFAULT_TENANT_OVERVIEW_LAYOUT,
   getWidgetDefinition,
+  getEligibleWidgetDefinitions,
+  isWidgetEligible,
   clampColSpan,
   COL_SPAN_CLASSES,
   getEstimatedRowSpan,
@@ -205,5 +208,51 @@ describe("Tenant Widget Registry & Customization Domain", () => {
       },
     ]);
     expect("settings" in sanitized[0]).toBe(false);
+  });
+
+  it("declares dashboard.view permission on every core overview widget and enforces fail-closed eligibility", () => {
+    for (const widget of TENANT_WIDGET_REGISTRY) {
+      expect(widget.requiredPermission).toBe(SYSTEM_PERMISSIONS.DASHBOARD_VIEW);
+    }
+
+    expect(
+      getEligibleWidgetDefinitions({ hasPermission: () => false }),
+    ).toHaveLength(0);
+    expect(
+      getEligibleWidgetDefinitions({
+        hasPermission: (p) => p === SYSTEM_PERMISSIONS.DASHBOARD_VIEW,
+      }),
+    ).toHaveLength(11);
+
+    const moduleGatedDef = {
+      ...TENANT_WIDGET_REGISTRY[0],
+      requiredPermission: SYSTEM_PERMISSIONS.DASHBOARD_VIEW,
+      requiredModule: "venue",
+    };
+
+    expect(
+      isWidgetEligible(moduleGatedDef, {
+        hasPermission: (p) => p === SYSTEM_PERMISSIONS.DASHBOARD_VIEW,
+      }),
+    ).toBe(false);
+    expect(
+      isWidgetEligible(moduleGatedDef, {
+        hasPermission: (p) => p === SYSTEM_PERMISSIONS.DASHBOARD_VIEW,
+        isModuleEnabled: (mod) => mod === "academy",
+      }),
+    ).toBe(false);
+    expect(
+      isWidgetEligible(moduleGatedDef, {
+        hasPermission: (p) => p === SYSTEM_PERMISSIONS.DASHBOARD_VIEW,
+        isModuleEnabled: (mod) => mod === "venue",
+      }),
+    ).toBe(true);
+    expect(
+      isWidgetEligible(moduleGatedDef, {
+        hasPermission: () => false,
+        isModuleEnabled: (mod) => mod === "venue",
+      }),
+    ).toBe(false);
+    expect(isWidgetEligible(undefined, { hasPermission: () => true })).toBe(false);
   });
 });

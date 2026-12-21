@@ -31,7 +31,15 @@ import type {
   TenantWidgetCategory,
   TenantOverviewWidgetItem,
 } from "./tenantCustomizationTypes";
-import { TENANT_WIDGET_REGISTRY } from "./tenantWidgetRegistry";
+import {
+  TENANT_WIDGET_REGISTRY,
+  getEligibleWidgetDefinitions,
+  type WidgetAccessContext,
+} from "./tenantWidgetRegistry";
+
+const FAIL_CLOSED_WIDGET_ACCESS: WidgetAccessContext = {
+  hasPermission: () => false,
+};
 
 const ICON_MAP: Record<string, React.ElementType> = {
   Sparkles,
@@ -53,6 +61,8 @@ interface TenantWidgetLibraryDialogProps {
   currentWidgets: TenantOverviewWidgetItem[];
   onAddWidget: (widgetId: TenantWidgetId) => void;
   onRemoveWidget?: (widgetId: TenantWidgetId) => void;
+  /** Authorization & module entitlement context (fails closed when omitted). */
+  widgetAccess?: WidgetAccessContext;
 }
 
 type StatusFilter = "all" | "available" | "added";
@@ -72,23 +82,39 @@ export function TenantWidgetLibraryDialog({
   currentWidgets,
   onAddWidget,
   onRemoveWidget,
+  widgetAccess = FAIL_CLOSED_WIDGET_ACCESS,
 }: TenantWidgetLibraryDialogProps) {
   const { t } = useI18n();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<TenantWidgetCategory | "all">("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
-  const existingWidgetIds = useMemo(
-    () => new Set(currentWidgets.map((w) => w.widgetId)),
-    [currentWidgets],
+  const eligibleWidgets = useMemo(
+    () => getEligibleWidgetDefinitions(widgetAccess, TENANT_WIDGET_REGISTRY),
+    [widgetAccess],
   );
 
-  const totalCount = TENANT_WIDGET_REGISTRY.length;
+  const eligibleWidgetIds = useMemo(
+    () => new Set(eligibleWidgets.map((w) => w.id)),
+    [eligibleWidgets],
+  );
+
+  const existingWidgetIds = useMemo(
+    () =>
+      new Set(
+        currentWidgets
+          .filter((w) => eligibleWidgetIds.has(w.widgetId))
+          .map((w) => w.widgetId),
+      ),
+    [currentWidgets, eligibleWidgetIds],
+  );
+
+  const totalCount = eligibleWidgets.length;
   const addedCount = existingWidgetIds.size;
   const availableCount = Math.max(0, totalCount - addedCount);
 
   const filteredWidgets = useMemo(() => {
-    return TENANT_WIDGET_REGISTRY.filter((def) => {
+    return eligibleWidgets.filter((def) => {
       const isAdded = def.singleton && existingWidgetIds.has(def.id);
 
       // Status filter
@@ -118,9 +144,10 @@ export function TenantWidgetLibraryDialog({
       }
       return 0;
     });
-  }, [searchQuery, selectedCategory, statusFilter, existingWidgetIds, t]);
+  }, [eligibleWidgets, searchQuery, selectedCategory, statusFilter, existingWidgetIds, t]);
 
   const handleAdd = (widgetId: TenantWidgetId) => {
+    if (!eligibleWidgetIds.has(widgetId)) return;
     onAddWidget(widgetId);
   };
 

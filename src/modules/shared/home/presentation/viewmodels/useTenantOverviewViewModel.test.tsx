@@ -770,4 +770,17 @@ describe("useTenantOverviewViewModel Customization", () => {
       "rv-fast-restore",
     );
   });
+
+  it("filters activeLayout widgets fail-closed when the user lacks dashboard.view permission", () => {
+    vi.mocked(usePermissions).mockReturnValue({
+      has: vi.fn((perm: string) => perm === "tenants.view_self"),
+      hasPermission: vi.fn((perm: string) => perm === "tenants.view_self"),
+      canAccessPage: vi.fn(() => true),
+    } as any);
+
+    const { result } = renderHook(() => useTenantOverviewViewModel());
+    expect(result.current.activeLayout.widgets).toHaveLength(0);
+    expect(result.current.widgetAccess.hasPermission("dashboard.view")).toBe(false);
+    expect(result.current.widgetAccess.isModuleEnabled?.("venue")).toBe(false);
+  });
 });
