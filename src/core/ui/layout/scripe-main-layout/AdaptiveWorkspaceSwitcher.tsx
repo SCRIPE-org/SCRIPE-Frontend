@@ -213,7 +213,7 @@ export function AdaptiveWorkspaceSwitcher({
           type="button"
           aria-expanded={open}
           aria-haspopup="menu"
-          aria-label={t("chrome.adaptiveShell.switchWorkspace")}
+          aria-label={`${activeLabel} — ${t("chrome.adaptiveShell.switchWorkspace")}`}
           data-testid={
             compact ? "adaptive-drawer-workspace-switcher" : "adaptive-workspace-switcher"
           }

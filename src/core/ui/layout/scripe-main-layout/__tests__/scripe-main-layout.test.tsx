@@ -866,7 +866,7 @@ describe("ScripeMainLayout — Single Operational SCRIPE Layout Shell (SCRIPE-82
     expect(roContextBtn.tagName).toBe("BUTTON");
     expect(roContextBtn).toHaveAttribute(
       "aria-label",
-      "chrome.section.organization: Al-Ahly Sports Club",
+      "Al-Ahly Sports Club chrome.section.organization",
     );
 
     // 4. Drill-down moves focus to Back button and restores focus to trigger on exit

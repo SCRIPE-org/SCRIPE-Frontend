@@ -29,6 +29,8 @@ export const ar = {
       bookingLabel: "فتح {{reference}}، {{status}}، من {{start}} إلى {{end}} على {{resource}}",
       noOccupancy: "لا يوجد إشغال نشط لهذا اليوم. اختر موعدًا فارغًا لبدء حجز.",
       currentTime: "الوقت الحالي",
+      dstSecondOccurrence: "ثانية",
+      dstDuplicateHint: "الظهور الثاني للساعة المكررة أثناء التوقيت الصيفي",
       truncatedResources: "يتم عرض أول 50 ملعبًا ومساحة فقط. حدد عنصرًا لتضييق العرض.",
       truncatedBlocks: "بلغت نتيجة التقويم الحد الأقصى وهو 500 حجز. تصفية حسب الملعب أو المساحة.",
     },

@@ -16,6 +16,7 @@ export default function ModulesNotFound() {
 
   return (
     <div className="flex min-h-[60vh] items-center justify-center p-4">
+      <h1 className="sr-only">{t("common.pageNotFound")}</h1>
       <EmptyState
         icon={SearchX}
         title={t("common.pageNotFound")}

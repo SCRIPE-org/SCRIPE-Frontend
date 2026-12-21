@@ -188,4 +188,29 @@ describe("SCRIPE-828 Responsive Touch-Floor, Banner Offset & Focus-Order Contrac
     const transitionSource = readRepoFile("src/core/ui/layout/shared/use-workspace-transition.ts");
     expect(transitionSource).toContain(".filter((ws) => ws.isAdminWorkspace && !ws.isLocked)");
   });
+
+  it("QA-835-12 / QA-835-05: folds tenant context below 380px and keeps SC 2.5.3 accessible names aligned", () => {
+    const shellCss = readRepoFile(
+      "src/core/ui/layout/scripe-main-layout/scripe-main-layout.module.css",
+    );
+    const narrow380Start = shellCss.indexOf("@media (max-width: 380px)");
+    expect(narrow380Start).toBeGreaterThan(-1);
+    const narrow380Block = shellCss.slice(narrow380Start, shellCss.indexOf("/* ── Reduced Motion"));
+    expect(narrow380Block).toContain(".contextTrigger");
+    expect(narrow380Block).toContain(".contextIndicator");
+    expect(narrow380Block).toContain("display: none;");
+
+    const topbarSource = readRepoFile("src/core/ui/layout/scripe-main-layout/AdaptiveTopbar.tsx");
+    expect(topbarSource).toContain('data-testid="adaptive-mobile-context-trigger"');
+    expect(topbarSource).toContain('data-testid="adaptive-mobile-context-indicator"');
+    expect(topbarSource).toContain('<kbd className={styles.searchKbd} aria-hidden="true">');
+    expect(topbarSource).toContain("aria-label={`${orgLabel} ${orgRoleMeta}`}");
+
+    const switcherSource = readRepoFile(
+      "src/core/ui/layout/scripe-main-layout/AdaptiveWorkspaceSwitcher.tsx",
+    );
+    expect(switcherSource).toContain(
+      'aria-label={`${activeLabel} — ${t("chrome.adaptiveShell.switchWorkspace")}`}',
+    );
+  });
 });

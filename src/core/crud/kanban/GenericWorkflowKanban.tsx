@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useCallback, useMemo } from "react";
 import { DndContext, type Active, type Over } from "@dnd-kit/core";
 import { EmptyState } from "@core/ui/empty-state";
 import { LoadingRegion } from "@core/ui/loading-region";
@@ -15,8 +15,8 @@ import { GenericWorkflowKanbanToolbar, KanbanBoardStatusBar } from "./GenericWor
 import { GenericWorkflowKanbanDragOverlay } from "./GenericWorkflowKanbanDragOverlay";
 import { useGenericWorkflowKanbanState, useIsMobileKanban } from "./useGenericWorkflowKanbanState";
 import { resolveKanbanItemTitle } from "./kanbanStageStyleUtils";
-import { extractTargetStageKey } from "./kanbanStateHelpers";
-import type { WorkflowKanbanConfig } from "./types";
+import { extractTargetStageKey, UNASSIGNED_STAGE_KEY } from "./kanbanStateHelpers";
+import type { DropEvaluationResult, WorkflowKanbanConfig } from "./types";
 import type { CrudColumn } from "../crud-columns-actions";
 
 export interface GenericWorkflowKanbanProps<TItem = any> {
@@ -76,6 +76,37 @@ export function GenericWorkflowKanban<TItem = any>({
 
   const state = useGenericWorkflowKanbanState(config, items);
   const activeError = errorMessage || state.localError;
+  const hasUnassignedItems = (state.stageItemsMap.get(UNASSIGNED_STAGE_KEY)?.length ?? 0) > 0;
+  const effectiveStages = useMemo(
+    () =>
+      hasUnassignedItems && !stages.some((stage) => stage.stageKey === UNASSIGNED_STAGE_KEY)
+        ? [
+            ...stages,
+            {
+              stageKey: UNASSIGNED_STAGE_KEY,
+              label: t("crud.kanban.unassigned", { defaultValue: "Unassigned" }),
+              category: "todo" as const,
+            },
+          ]
+        : stages,
+    [hasUnassignedItems, stages, t],
+  );
+  const resolvedEvaluateDropTarget = useCallback(
+    (item: TItem, targetStageKey: string): DropEvaluationResult => {
+      if (targetStageKey === UNASSIGNED_STAGE_KEY) {
+        return {
+          state: "blocked",
+          reason: t("crud.kanban.cannotMoveToUnassigned", {
+            defaultValue: "Choose a workflow stage.",
+          }),
+        };
+      }
+      return evaluateDropTarget
+        ? evaluateDropTarget(item, targetStageKey)
+        : { state: "allowed_instant" };
+    },
+    [evaluateDropTarget, t],
+  );
 
   const accessibilityConfig = useMemo(() => {
     const getCardLabel = (active: Active): string => {
@@ -150,8 +181,17 @@ export function GenericWorkflowKanban<TItem = any>({
 
   return (
     <div dir={direction} className={cn("flex flex-col gap-3 w-full", className)}>
+      <output
+        aria-live="polite"
+        aria-atomic="true"
+        data-testid="kanban-wip-announcement"
+        className="sr-only"
+      >
+        {state.wipAnnouncement ?? ""}
+      </output>
+
       <GenericWorkflowKanbanToolbar
-        stageCount={stages.length}
+        stageCount={effectiveStages.length}
         itemCount={items.length}
         currentDensity={state.currentDensity}
         onDensityChange={state.setCurrentDensity}
@@ -163,22 +203,22 @@ export function GenericWorkflowKanban<TItem = any>({
         }}
       />
 
-      {items.length === 0 && stages.length > 0 && emptyState && (
+      {items.length === 0 && effectiveStages.length > 0 && emptyState && (
         <div className="rounded-nx-lg border border-nx-line bg-nx-surface p-6">{emptyState}</div>
       )}
 
-      {stages.length === 0 ? (
+      {effectiveStages.length === 0 ? (
         <div className="rounded-nx-lg border border-nx-line bg-nx-surface p-8">
           {emptyState || <EmptyState bare icon={Inbox} title={resolvedEmptyLabel} />}
         </div>
       ) : isMobile ? (
         <KanbanMobileStageView
-          stages={stages}
+          stages={effectiveStages}
           stageItemsMap={state.stageItemsMap}
           itemCount={items.length}
           cardDensity={state.currentDensity}
           disabled={isReadOnly}
-          evaluateDropTarget={evaluateDropTarget}
+          evaluateDropTarget={resolvedEvaluateDropTarget}
           onMoveToStage={state.moveItemToStage}
           renderCard={renderCard}
           renderActionButtons={renderRowActionButtons}
@@ -211,14 +251,14 @@ export function GenericWorkflowKanban<TItem = any>({
                   <KanbanSwimlaneSection
                     key={swimlane.id}
                     swimlane={swimlane}
-                    stages={stages}
+                    stages={effectiveStages}
                     items={swimlaneItems}
                     getStageKey={state.getStageKey}
                     activeItem={state.activeItem}
                     activeStageKey={state.activeStageKey}
                     overStageKey={state.overStageKey}
                     overSwimlaneKey={state.overSwimlaneKey}
-                    evaluateDropTarget={evaluateDropTarget}
+                    evaluateDropTarget={resolvedEvaluateDropTarget}
                     cardDensity={state.currentDensity}
                     virtualizationThreshold={virtualizationThreshold}
                     disabled={isReadOnly}
@@ -245,7 +285,7 @@ export function GenericWorkflowKanban<TItem = any>({
               data-testid="kanban-desktop-board"
               className="flex items-stretch gap-3 overflow-x-auto pb-2 pt-1 min-h-[260px]"
             >
-              {stages.map((stage) => (
+              {effectiveStages.map((stage) => (
                 <KanbanStageColumn
                   key={stage.stageKey}
                   stage={stage}
@@ -253,7 +293,7 @@ export function GenericWorkflowKanban<TItem = any>({
                   activeItem={state.activeItem}
                   activeStageKey={state.activeStageKey}
                   isOverStage={state.overStageKey === stage.stageKey}
-                  evaluateDropTarget={evaluateDropTarget}
+                  evaluateDropTarget={resolvedEvaluateDropTarget}
                   cardDensity={state.currentDensity}
                   virtualizationThreshold={virtualizationThreshold}
                   disabled={isReadOnly}
@@ -261,9 +301,11 @@ export function GenericWorkflowKanban<TItem = any>({
                   renderActionButtons={renderRowActionButtons}
                   renderStageHeaderExtra={renderStageHeaderExtra}
                   renderStageActions={renderStageActions}
-                  onAddItemToStage={onAddItemToStage}
+                  onAddItemToStage={
+                    stage.stageKey === UNASSIGNED_STAGE_KEY ? undefined : onAddItemToStage
+                  }
                   addItemLabel={addItemLabel}
-                  stages={stages}
+                  stages={effectiveStages}
                   selectedIdSet={selectedIdSet}
                   onToggleSelectItem={onToggleSelectItem}
                   pendingMoveIdSet={pendingMoveIdSet}
@@ -286,7 +328,7 @@ export function GenericWorkflowKanban<TItem = any>({
 
           <KanbanBoardStatusBar
             itemCount={items.length}
-            stageCount={stages.length}
+            stageCount={effectiveStages.length}
             itemLabel={itemLabel}
             rightLabel={t("crud.kanban.groupedByStage", { defaultValue: "Grouped by stage" })}
           />

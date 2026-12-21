@@ -76,7 +76,10 @@ export function CrmWorkspaceScopeBar({
         />
 
         {showNarrowingControls && (
-          <div className="inline-flex flex-wrap items-center gap-1 rounded-full border border-nx-line bg-nx-ground p-0.5">
+          <div
+            data-testid="crm-scope-tabs"
+            className="flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-full border border-nx-line bg-nx-ground p-0.5"
+          >
             {tabs
               .filter((tab) => tab.visible)
               .map((tab) => (
@@ -87,7 +90,7 @@ export function CrmWorkspaceScopeBar({
                   variant={scopeFilter === tab.key ? "default" : "ghost"}
                   onClick={() => onScopeFilterChange(tab.key)}
                   data-testid={`crm-scope-tab-${tab.key}`}
-                  className="h-7 rounded-full px-3 text-xs font-medium"
+                  className="h-7 shrink-0 whitespace-nowrap rounded-full px-3 text-xs font-medium"
                 >
                   {tab.label}
                 </Button>
@@ -106,6 +109,7 @@ export function CrmWorkspaceScopeBar({
                 value={ownerUserId ?? ""}
                 onChange={onOwnerUserIdChange}
                 placeholder={t("crm.scope.filterOwnerPlaceholder")}
+                aria-label={t("crm.scope.filterOwnerPlaceholder")}
                 allowClear
               />
             </div>
@@ -118,6 +122,7 @@ export function CrmWorkspaceScopeBar({
                 value={ownerTeamId ?? ""}
                 onChange={onOwnerTeamIdChange}
                 placeholder={t("crm.scope.filterTeamPlaceholder")}
+                aria-label={t("crm.scope.filterTeamPlaceholder")}
                 allowClear
               />
             </div>

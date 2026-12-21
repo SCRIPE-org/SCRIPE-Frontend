@@ -40,9 +40,15 @@ describe("core crud locale parity", () => {
       const arValue = arMap.get(key);
       expect(enValue.trim().length, `en.crud.${key}`).toBeGreaterThan(0);
       expect(arValue?.trim().length ?? 0, `ar.crud.${key}`).toBeGreaterThan(0);
-      expect(extractPlaceholders(arValue ?? ""), `placeholders:${key}`).toEqual(
-        extractPlaceholders(enValue),
-      );
+      const enPlaceholders = extractPlaceholders(enValue);
+      const arPlaceholders = extractPlaceholders(arValue ?? "");
+      // Arabic CLDR zero, one, and dual (two) forms may express quantity lexically without `{count}`.
+      const isLexicalArabicPlural = /_(zero|one|two)$/.test(key);
+      const expectedArPlaceholders =
+        isLexicalArabicPlural && !arPlaceholders.includes("count")
+          ? enPlaceholders.filter((name) => name !== "count")
+          : enPlaceholders;
+      expect(arPlaceholders, `placeholders:${key}`).toEqual(expectedArPlaceholders);
       expect(enValue.startsWith("+ "), `double-plus en.crud.${key}`).toBe(false);
       expect(arValue?.startsWith("+ "), `double-plus ar.crud.${key}`).toBe(false);
     }

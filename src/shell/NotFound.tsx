@@ -14,6 +14,7 @@ export default function NotFound() {
   return (
     <DashboardLayout>
       <div className="flex min-h-[60vh] items-center justify-center">
+        <h1 className="sr-only">{t("common.pageNotFound")}</h1>
         <EmptyState
           size="lg"
           icon={SearchX}

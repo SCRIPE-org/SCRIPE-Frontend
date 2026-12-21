@@ -95,6 +95,9 @@ const t = (key: string, values?: Record<string, string | number>) => {
     "operationsCalendar.timeline.bookingLabel":
       "Open {{reference}}, {{status}}, {{start}} to {{end}} on {{resource}}",
     "operationsCalendar.timeline.emptySlot": "Create booking for {{resource}} at {{time}}",
+    "operationsCalendar.timeline.dstSecondOccurrence": "2nd",
+    "operationsCalendar.timeline.dstDuplicateHint":
+      "Second occurrence of repeated daylight saving hour",
   };
   return Object.entries(values ?? {}).reduce(
     (text, [name, value]) => text.replace(`{{${name}}}`, String(value)),
@@ -275,5 +278,65 @@ describe("ResourceTimeline", () => {
     expect(nameEl.className).toContain("line-clamp-2");
     expect(profileEl.className).toContain("line-clamp-2");
     expect(nameEl.className).not.toContain("truncate");
+  });
+
+  it("renders empty text on disabled slot buttons, Lucide icon for closures, >=11px typography, and DST duplicate markers", () => {
+    const dstDay: OperationsCalendarDay = {
+      ...day,
+      dateLocal: "2026-11-01",
+      timeZoneId: "America/New_York",
+      fromUtc: "2026-11-01T04:00:00Z", // 00:00 EDT
+      toUtc: "2026-11-01T09:00:00Z", // 04:00 EST (includes repeated 01:00)
+      asOfUtc: "2026-11-01T05:00:00Z",
+      blocks: [
+        {
+          reservationId: "maint-dst",
+          reservationNumber: "MAINT-DST",
+          resourceId: "resource-1",
+          status: "Maintenance",
+          startUtc: "2026-11-01T04:00:00Z",
+          endUtc: "2026-11-01T05:00:00Z",
+          quantity: 1,
+          customerPartyId: "",
+          holdExpiresAtUtc: null,
+        },
+      ],
+    };
+
+    const { container } = render(
+      <ResourceTimeline
+        day={dstDay}
+        resources={[resource]}
+        locale="en"
+        direction="ltr"
+        canCreate={false}
+        t={t}
+        onOpen={vi.fn()}
+        onEmptySlot={vi.fn()}
+      />,
+    );
+
+    // Zero raw text inside disabled sub-slot buttons (prevents text bleeding through booking pills)
+    const lane = document.querySelector<HTMLElement>('[data-resource-id="resource-1"]')!;
+    const disabledSlots = Array.from(lane.querySelectorAll("button[disabled]"));
+    expect(disabledSlots.length).toBeGreaterThan(0);
+    for (const btn of disabledSlots) {
+      expect(btn.textContent).toBe("");
+    }
+
+    // No sub-11px classes and no raw Unicode circle-slash glyph
+    expect(container.innerHTML).not.toContain("text-[10px]");
+    expect(container.textContent).not.toContain("⊘");
+    expect(
+      within(lane)
+        .getByRole("button", { name: /MAINT-DST/ })
+        .querySelector("svg"),
+    ).not.toBeNull();
+
+    // Fall-back repeated DST hour is marked explicitly
+    const dstHeader = container.querySelector('[data-dst-duplicate="true"]');
+    expect(dstHeader).not.toBeNull();
+    expect(dstHeader).toHaveTextContent("01:00");
+    expect(dstHeader).toHaveTextContent("(2nd)");
   });
 });

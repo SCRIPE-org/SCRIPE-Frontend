@@ -185,7 +185,8 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
                 <span className="hidden md:inline">{t("profile.commandBar.triggerLabel")}</span>
                 <Badge
                   variant="outline"
-                  className="hidden sm:inline-flex text-[10px] font-mono border-nx-line text-nx-ink-3 px-1 py-0"
+                  aria-hidden="true"
+                  className="hidden sm:inline-flex text-[11px] font-mono border-nx-line text-nx-ink-3 px-1 py-0"
                 >
                   ⌘K
                 </Badge>

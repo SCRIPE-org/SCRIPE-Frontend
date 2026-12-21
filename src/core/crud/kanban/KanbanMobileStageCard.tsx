@@ -86,11 +86,11 @@ export const KanbanMobileStageCard = memo(function KanbanMobileStageCard({
   const overlayCount = [pendingIndicator, selectionCheckbox, moveTrigger].filter(Boolean).length;
   const headerClearanceClass =
     overlayCount >= 3
-      ? "[&>*>*:first-child]:pe-24"
+      ? "[&>*>*:first-child]:pe-28"
       : overlayCount === 2
-        ? "[&>*>*:first-child]:pe-16"
+        ? "[&>*>*:first-child]:pe-24"
         : overlayCount === 1
-          ? "[&>*>*:first-child]:pe-11"
+          ? "[&>*>*:first-child]:pe-14"
           : undefined;
 
   return (

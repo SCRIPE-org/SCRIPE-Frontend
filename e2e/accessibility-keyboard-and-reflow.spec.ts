@@ -14,7 +14,7 @@ import { getDevAdminPassword } from "./helpers/auth-credentials";
  *   or `@axe-core/playwright` rule auditing (not installed in `package.json`).
  */
 
-const PLATFORM_ADMIN_EMAIL = "admin-seif@scripe.org";
+const PLATFORM_ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? "city.admin@scripe-dev.local";
 
 async function waitForAppSettled(page: Page) {
   await page.waitForLoadState("domcontentloaded");

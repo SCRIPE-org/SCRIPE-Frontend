@@ -572,4 +572,67 @@ describe("GenericWorkflowKanban", () => {
     expect(screen.queryByTestId("kanban-stage-quick-add-backlog")).toBeNull();
     expect(screen.queryByTestId("kanban-stage-add-btn-backlog")).toBeNull();
   });
+
+  it("renders unassigned bucket column for unknown stage keys, blocks moving into it, and announces WIP limit warnings politely", async () => {
+    const onMoveItem = vi.fn();
+    const onAddItemToStage = vi.fn();
+    const workflowStages: WorkflowKanbanStageConfig<TestItem>[] = [
+      { stageKey: "todo", label: "To Do", category: "todo" },
+      { stageKey: "doing", label: "Doing", category: "in_progress", wipLimit: 1 },
+    ];
+    const itemsWithUnknown: TestItem[] = [
+      { id: "wip-1", title: "Active Card", stageKey: "doing" },
+      { id: "orphan-1", title: "Legacy Status Card", stageKey: "legacy_unknown" },
+    ];
+
+    render(
+      <GenericWorkflowKanban
+        config={{
+          stages: workflowStages,
+          stageField: "stageKey",
+          onMoveItem,
+          onAddItemToStage,
+        }}
+        items={itemsWithUnknown}
+      />,
+    );
+
+    // Unknown stage card stays visible in appended Unassigned column without Add button
+    const unassignedCol = screen.getByTestId("kanban-column-__scripe_unassigned__");
+    expect(unassignedCol).toBeInTheDocument();
+    expect(unassignedCol).toHaveTextContent("Legacy Status Card");
+    expect(screen.queryByTestId("kanban-stage-add-btn-__scripe_unassigned__")).toBeNull();
+    expect(screen.getByText("3 Stages")).toBeInTheDocument();
+    expect(screen.getByText("2 Cards")).toBeInTheDocument();
+
+    // Moving INTO Unassigned is blocked from another stage
+    const activeMoveTrigger = screen.getByTestId("kanban-card-move-trigger-wip-1");
+    fireEvent.pointerDown(activeMoveTrigger);
+    fireEvent.click(activeMoveTrigger);
+    const blockedUnassigned = await screen.findByTestId(
+      "kanban-move-option-wip-1-__scripe_unassigned__",
+    );
+    expect(blockedUnassigned).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(blockedUnassigned);
+    expect(onMoveItem).not.toHaveBeenCalled();
+
+    // Close menu and move orphan card OUT of Unassigned into WIP-full "doing"
+    fireEvent.keyDown(blockedUnassigned, { key: "Escape" });
+    const orphanMoveTrigger = screen.getByTestId("kanban-card-move-trigger-orphan-1");
+    fireEvent.pointerDown(orphanMoveTrigger);
+    fireEvent.click(orphanMoveTrigger);
+    const doingOption = await screen.findByTestId("kanban-move-option-orphan-1-doing");
+    fireEvent.click(doingOption);
+
+    expect(onMoveItem).toHaveBeenCalledWith(
+      itemsWithUnknown[1],
+      "doing",
+      expect.objectContaining({ state: "allowed_instant" }),
+    );
+    const liveRegion = screen.getByTestId("kanban-wip-announcement");
+    expect(liveRegion.tagName).toBe("OUTPUT");
+    expect(liveRegion).toHaveAttribute("aria-live", "polite");
+    expect(liveRegion).toHaveAttribute("aria-atomic", "true");
+    expect(liveRegion).toHaveTextContent(/2 \/ 1/);
+  });
 });
