@@ -1,22 +1,12 @@
-/**
- * ICustomerAccountsService — Domain Interface
- *
- * Contract for all HTTP operations on the CustomerAccounts resource.
- * Matches the backend CustomerAccountsController endpoints 1:1.
- */
-
 import type {
   CustomerAccountsListModel,
   CustomerAccountsDetailModel,
 } from "../../data/models/CustomerAccountsModel";
 import type { UpdateCustomerAccountRequest } from "./ICustomerAccountsRepository";
 
-/**
- * Http API network service for i customerAccounts.
- * Maps request properties to core endpoint paths and delegates HTTP client fetching calls.
- */
+/** Customer management operations exposed by the admin portal. */
 export interface ICustomerAccountsService {
-  /** GET /api/v1/CustomerAccounts — paginated list */
+  /** GET /api/v1/customer-accounts — paginated list */
   getAll(
     params?: Record<string, unknown>,
   ): Promise<{ items: CustomerAccountsListModel[]; totalCount: number }>;
