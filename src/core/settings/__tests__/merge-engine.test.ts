@@ -36,4 +36,48 @@ describe("migrateStoredSettings", () => {
 
     expect(migrated.colorThemeCustomized).toBeUndefined();
   });
+
+  it("drops the 15 retired component skin keys from legacy persisted blobs without failing", () => {
+    const raw: Record<string, unknown> = {
+      tableStyle: "compact",
+      buttonStyle: "sharp",
+      navigationStyle: "pills",
+      iconStyle: "filled",
+      inputStyle: "underlined",
+      badgeStyle: "neon",
+      avatarStyle: "hexagon",
+      formStyle: "glass",
+      loadingStyle: "dots",
+      modalStyle: "drawer",
+      treeStyle: "cards",
+      datePickerStyle: "elegant",
+      calendarStyle: "elegant",
+      switchStyle: "ios",
+      checkboxStyle: "minimal",
+      radioStyle: "minimal",
+    };
+
+    const migrated = migrateStoredSettings(raw) as Record<string, unknown>;
+
+    expect(migrated.tableStyle).toBe("compact");
+    for (const retiredKey of [
+      "buttonStyle",
+      "navigationStyle",
+      "iconStyle",
+      "inputStyle",
+      "badgeStyle",
+      "avatarStyle",
+      "formStyle",
+      "loadingStyle",
+      "modalStyle",
+      "treeStyle",
+      "datePickerStyle",
+      "calendarStyle",
+      "switchStyle",
+      "checkboxStyle",
+      "radioStyle",
+    ]) {
+      expect(migrated).not.toHaveProperty(retiredKey);
+    }
+  });
 });

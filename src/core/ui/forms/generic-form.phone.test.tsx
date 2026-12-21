@@ -29,11 +29,11 @@ if (typeof Element.prototype.scrollIntoView !== "function") {
 }
 
 describe("GenericForm PhoneInput integration", () => {
-  it("renders PhoneInput component with accessible name for type: 'phone'", () => {
+  it("renders PhoneInput component with accessible name for type: 'phone'", async () => {
     const fields: FieldConfig[] = [{ name: "phoneNumber", label: "Phone Number", type: "phone" }];
     render(<GenericForm fields={fields} onSubmit={async () => {}} onCancel={() => {}} />);
 
-    const input = screen.getByRole("textbox", { name: "Phone Number" });
+    const input = await screen.findByRole("textbox", { name: "Phone Number" });
     expect(input).toBeInTheDocument();
     expect(input.tagName).toBe("INPUT");
 
@@ -46,15 +46,15 @@ describe("GenericForm PhoneInput integration", () => {
     expect(countryButton).toBeInTheDocument();
   });
 
-  it("renders PhoneInput component for type: 'tel'", () => {
+  it("renders PhoneInput component for type: 'tel'", async () => {
     const fields: FieldConfig[] = [{ name: "phoneNumber", label: "Telephone", type: "tel" }];
     render(<GenericForm fields={fields} onSubmit={async () => {}} onCancel={() => {}} />);
 
-    const input = screen.getByRole("textbox", { name: "Telephone" });
+    const input = await screen.findByRole("textbox", { name: "Telephone" });
     expect(input).toBeInTheDocument();
   });
 
-  it("pre-populates with existing international phone number and displays national digits", () => {
+  it("pre-populates with existing international phone number and displays national digits", async () => {
     const fields: FieldConfig[] = [{ name: "phoneNumber", label: "Phone Number", type: "phone" }];
     render(
       <GenericForm
@@ -65,7 +65,9 @@ describe("GenericForm PhoneInput integration", () => {
       />,
     );
 
-    const input = screen.getByRole("textbox", { name: "Phone Number" }) as HTMLInputElement;
+    const input = (await screen.findByRole("textbox", {
+      name: "Phone Number",
+    })) as HTMLInputElement;
     expect(input).toBeInTheDocument();
     // Egyptian mobile national number (formatted with spaces in input view)
     expect(input.value.replace(/\s+/g, "")).toContain("1555186702");
@@ -184,7 +186,7 @@ describe("GenericForm PhoneInput integration", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("disables input and country picker when readOnly is true", () => {
+  it("disables input and country picker when readOnly is true", async () => {
     const fields: FieldConfig[] = [{ name: "phoneNumber", label: "Phone Number", type: "phone" }];
     render(
       <GenericForm
@@ -196,7 +198,7 @@ describe("GenericForm PhoneInput integration", () => {
       />,
     );
 
-    const input = screen.getByRole("textbox", { name: "Phone Number" });
+    const input = await screen.findByRole("textbox", { name: "Phone Number" });
     expect(input).toBeDisabled();
 
     const countryButton =

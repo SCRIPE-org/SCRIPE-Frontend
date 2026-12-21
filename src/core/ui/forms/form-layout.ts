@@ -1,4 +1,5 @@
-import type { useSettings } from "@core/providers/settings-provider";
+import type { SpacingSize } from "@core/settings";
+
 const density = {
   compact: {
     formSpacing: "space-y-3",
@@ -29,32 +30,20 @@ const density = {
     separatorSpacing: "pt-6 mt-6",
   },
 } as const;
+
 const fieldStyles: Record<string, string> = {
   compact: "space-y-1",
   spacious: "space-y-4",
-  inline: "flex items-center gap-4",
-  modern: "space-y-3",
-  glass: "space-y-3",
-  minimal: "space-y-2",
-  card: "space-y-3",
 };
-export function resolveFormLayout({
-  spacingSize,
-  formStyle,
-}: Pick<ReturnType<typeof useSettings>, "spacingSize" | "formStyle">) {
+
+export function resolveFormLayout({ spacingSize }: { spacingSize: SpacingSize }) {
   const size =
     spacingSize === "compact" || spacingSize === "comfortable" || spacingSize === "spacious"
       ? spacingSize
       : "default";
-  const card = formStyle === "card" || formStyle === "modern" || formStyle === "glass";
   return {
     ...density[size],
-    fieldSpacing:
-      fieldStyles[formStyle || spacingSize] ?? (size === "comfortable" ? "space-y-3" : "space-y-2"),
-    container: card
-      ? "rounded-nx-lg border border-nx-line bg-nx-surface p-6"
-      : formStyle === "minimal"
-        ? "p-4"
-        : "p-6",
+    fieldSpacing: fieldStyles[spacingSize] ?? (size === "comfortable" ? "space-y-3" : "space-y-2"),
+    container: "p-6",
   };
 }

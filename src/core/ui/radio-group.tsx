@@ -5,7 +5,6 @@ import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
 import { Circle } from "lucide-react";
 
 import { cn } from "@core/common/utils";
-import { useSettings } from "@core/providers/settings-provider";
 import {
   CONTROL_DISABLED,
   CONTROL_HIT_TARGET,
@@ -72,13 +71,9 @@ const RadioGroupItem = React.forwardRef<
   React.ElementRef<typeof RadioGroupPrimitive.Item>,
   RadioGroupItemProps
 >(({ className, design = "default", ...props }, ref) => {
-  // Read the workspace setting directly instead of the old document-level
-  // root-attribute effect — the first paint is correct, no post-mount
-  // design flip.
-  const settings = useSettings();
-  const effectiveDesign = resolveControlSurface(
-    design !== "default" ? design : settings.radioStyle,
-  );
+  // The surface is the explicit `design` prop only; the retired workspace
+  // radioStyle setting no longer leaks into the shared primitive.
+  const effectiveDesign = resolveControlSurface(design);
 
   return (
     <RadioGroupPrimitive.Item

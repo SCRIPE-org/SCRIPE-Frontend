@@ -9,8 +9,9 @@
  * selector in globals.css or a declared downstream reader (data-table-style
  * and the hover-effect pair are consumed by the Wave-D container work).
  * Attribute writes with no CSS and no JS reader were dropped (data-logo-*,
- * data-form/loading/tooltip/modal/tree-style, data-checkbox/radio-design,
- * data-sticky-header, data-font-size) along with the culled fields' writes.
+ * data-button/navigation/icon/input/badge/avatar/form/loading/tooltip/modal/
+ * tree-style, data-checkbox/radio-design, data-sticky-header, data-font-size)
+ * along with the culled fields' writes.
  */
 
 import { STORAGE_KEYS } from "@core/config/storage-keys";
@@ -27,14 +28,8 @@ const DATA_ATTR_MAP: Partial<Record<keyof Settings, string>> = {
   cardStyle: "data-card-style",
   animationLevel: "data-animation",
   borderRadius: "data-radius",
-  buttonStyle: "data-button-style",
-  navigationStyle: "data-navigation-style",
   spacingSize: "data-spacing",
-  iconStyle: "data-icon-style",
-  inputStyle: "data-input-style",
   tableStyle: "data-table-style",
-  badgeStyle: "data-badge-style",
-  avatarStyle: "data-avatar-style",
   highContrast: "data-high-contrast",
   reducedMotion: "data-reduced-motion",
   hoverEffectType: "data-hover-effect-type",

@@ -138,21 +138,7 @@ export type Theme = "light" | "dark" | "system";
 export type FontSize = "xs" | "small" | "medium" | "default" | "large" | "xl";
 export type BorderRadius = "none" | "small" | "default" | "large" | "full";
 
-export type ButtonStyle =
-  | "default"
-  | "small-round"
-  | "medium-round"
-  | "large-round"
-  | "extra-round"
-  | "super-round"
-  | "rounded"
-  | "sharp"
-  | "modern";
-
-export type NavigationStyle = "default" | "pills" | "underline" | "sidebar";
 export type SpacingSize = "compact" | "default" | "comfortable" | "spacious";
-export type IconStyle = "outline" | "filled" | "duotone" | "minimal";
-export type InputStyle = "default" | "rounded" | "underlined" | "filled";
 
 export type TableStyle =
   | "default"
@@ -169,50 +155,9 @@ export type TableStyle =
   | "matrix"
   | "diamond";
 
-export type BadgeStyle =
-  | "default"
-  | "modern"
-  | "glass"
-  | "neon"
-  | "gradient"
-  | "outlined"
-  | "filled"
-  | "minimal"
-  | "pill"
-  | "square";
-
-export type AvatarStyle = "default" | "rounded" | "square" | "hexagon";
 export type LogoType = "sparkles" | "shield" | "image" | "custom";
 export type LogoAnimation = "none" | "spin" | "pulse" | "fancy";
 export type LogoSize = "xs" | "sm" | "md" | "lg" | "xl";
-
-export type FormStyle =
-  | "default"
-  | "compact"
-  | "spacious"
-  | "inline"
-  | "modern"
-  | "glass"
-  | "minimal"
-  | "card"
-  | "neon"
-  | "elegant"
-  | "organic"
-  | "retro";
-
-export type LoadingStyle =
-  | "spinner"
-  | "dots"
-  | "bars"
-  | "pulse"
-  | "wave"
-  | "orbit"
-  | "ripple"
-  | "gradient"
-  | "matrix"
-  | "helix"
-  | "quantum"
-  | "morphing";
 
 export type TooltipStyle =
   | "default"
@@ -223,41 +168,7 @@ export type TooltipStyle =
   | "neon"
   | "minimal"
   | "elegant";
-export type ModalStyle =
-  | "default"
-  | "centered"
-  | "fullscreen"
-  | "drawer"
-  | "glass"
-  | "floating"
-  | "card"
-  | "overlay";
-
-export type TreeStyle =
-  | "lines"
-  | "cards"
-  | "minimal"
-  | "bubble"
-  | "modern"
-  | "glass"
-  | "elegant"
-  | "professional"
-  | "gradient"
-  | "neon"
-  | "organic"
-  | "corporate";
-
 export type ToastDesign = "minimal" | "modern" | "gradient" | "outlined" | "filled";
-
-export type DatePickerStyle =
-  | "default"
-  | "modern"
-  | "glass"
-  | "outlined"
-  | "filled"
-  | "minimal"
-  | "elegant";
-export type CalendarStyle = "default" | "modern" | "glass" | "elegant" | "minimal" | "dark";
 
 // Twenty-six invented skins collapsed to one token surface — the select now
 // renders the same field language as Input, which is the whole point of a
@@ -265,75 +176,6 @@ export type CalendarStyle = "default" | "modern" | "glass" | "elegant" | "minima
 // retired name is normalised to "default" by the merge-engine migration
 // (RETIRED_SELECT_STYLES) before it can reach a merge.
 export type SelectStyle = "default";
-
-export type SwitchStyle =
-  | "default"
-  | "modern"
-  | "ios"
-  | "android"
-  | "toggle"
-  | "slider"
-  | "neon"
-  | "neumorphism"
-  | "liquid"
-  | "cyberpunk"
-  | "glassmorphism"
-  | "aurora"
-  | "matrix"
-  | "cosmic"
-  | "retro";
-
-export type CheckboxStyle =
-  | "default"
-  | "modern"
-  | "glass"
-  | "neon"
-  | "gradient"
-  | "neumorphism"
-  | "cyberpunk"
-  | "luxury"
-  | "aurora"
-  | "cosmic"
-  | "minimal"
-  | "elegant"
-  | "organic"
-  | "retro"
-  | "matrix"
-  | "diamond"
-  | "liquid"
-  | "crystal"
-  | "plasma"
-  | "quantum"
-  | "holographic"
-  | "stellar"
-  | "vortex"
-  | "phoenix";
-
-export type RadioStyle =
-  | "default"
-  | "modern"
-  | "glass"
-  | "neon"
-  | "gradient"
-  | "neumorphism"
-  | "cyberpunk"
-  | "luxury"
-  | "aurora"
-  | "cosmic"
-  | "minimal"
-  | "elegant"
-  | "organic"
-  | "retro"
-  | "matrix"
-  | "diamond"
-  | "liquid"
-  | "crystal"
-  | "plasma"
-  | "quantum"
-  | "holographic"
-  | "stellar"
-  | "vortex"
-  | "phoenix";
 
 export type ToastStyle =
   | "classic"
@@ -366,6 +208,13 @@ export type HoverEffectIntensity = "none" | "small" | "medium" | "strong";
 // migration (see its cull list), so stale persisted JSON still deserialises
 // cleanly.
 
+// SCRIPE-818 cull: the 15 unstyled / retired component skin fields
+// (buttonStyle, navigationStyle, iconStyle, inputStyle, badgeStyle,
+// avatarStyle, formStyle, loadingStyle, modalStyle, treeStyle,
+// datePickerStyle, calendarStyle, switchStyle, checkboxStyle, radioStyle) were
+// removed; migrateStoredSettings discards stale persisted copies via
+// KNOWN_KEYS so existing user/tenant blobs keep loading cleanly.
+
 export interface Settings {
   // Color and theme
   colorTheme: ColorTheme;
@@ -394,14 +243,8 @@ export interface Settings {
   borderRadius: BorderRadius;
 
   // Component styles
-  buttonStyle: ButtonStyle;
-  navigationStyle: NavigationStyle;
   spacingSize: SpacingSize;
-  iconStyle: IconStyle;
-  inputStyle: InputStyle;
   tableStyle: TableStyle;
-  badgeStyle: BadgeStyle;
-  avatarStyle: AvatarStyle;
 
   // Logo
   logoType: LogoType;
@@ -422,17 +265,8 @@ export interface Settings {
   showLogo: boolean;
 
   // Additional component styles
-  formStyle: FormStyle;
-  loadingStyle: LoadingStyle;
   tooltipStyle: TooltipStyle;
-  modalStyle: ModalStyle;
-  treeStyle: TreeStyle;
-  datePickerStyle: DatePickerStyle;
-  calendarStyle: CalendarStyle;
   selectStyle: SelectStyle;
-  switchStyle: SwitchStyle;
-  checkboxStyle: CheckboxStyle;
-  radioStyle: RadioStyle;
 
   // Toast
   toastStyle: ToastStyle;

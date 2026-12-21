@@ -42,14 +42,8 @@ export const defaultSettings: Settings = {
   fontSize: "medium",
   showDetailPanel: true,
   borderRadius: "default",
-  buttonStyle: "default",
-  navigationStyle: "default",
   spacingSize: "default",
-  iconStyle: "outline",
-  inputStyle: "default",
   tableStyle: "default",
-  badgeStyle: "default",
-  avatarStyle: "default",
   logoType: "image",
   logoAnimation: "none",
   logoSize: "xl",
@@ -70,25 +64,11 @@ export const defaultSettings: Settings = {
   showFooter: true,
   autoSave: true,
   showLogo: true,
-  formStyle: "default",
-  loadingStyle: "spinner",
   tooltipStyle: "default",
-  modalStyle: "default",
-  // "modern" was a retired skin for all three — the Wave C4 collapse kept
-  // lines/cards for the tree and default/elegant for the date picker and
-  // calendar, so the platform defaults are now survivor values.
-  treeStyle: "lines",
-  datePickerStyle: "default",
-  calendarStyle: "default",
   // The only member SelectStyle still has: the 26 invented skins collapsed to
   // one token surface. Stored copies of the retired names normalise here via
   // the merge-engine migration.
   selectStyle: "default",
-  // "modern" was a retired switch skin — the Wave A collapse kept
-  // default/ios/android, so the platform default is now a survivor value.
-  switchStyle: "default",
-  checkboxStyle: "default",
-  radioStyle: "default",
   toastStyle: "classic",
   hoverEffectType: "elevate",
   hoverEffectIntensity: "none",

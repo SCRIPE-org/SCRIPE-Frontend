@@ -14,9 +14,8 @@ import * as React from "react";
 import { Check, ChevronsUpDown, Plus, X } from "lucide-react";
 import { cn } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useSettings } from "@core/providers/settings-provider";
 import { Button } from "@core/ui/button";
-import { fieldVariants, resolveFieldStyle } from "@core/ui/input";
+import { fieldVariants } from "@core/ui/input";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
 import {
   Command,
@@ -74,7 +73,6 @@ export function CreatableCombobox({
   "aria-invalid": ariaInvalid,
 }: CreatableComboboxProps) {
   const { t, direction } = useI18n();
-  const settings = useSettings();
   const isRTL = direction === "rtl";
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
@@ -166,7 +164,7 @@ export function CreatableCombobox({
             disabled={disabled || loading}
             variant="outline"
             className={cn(
-              fieldVariants({ inputStyle: resolveFieldStyle(settings.inputStyle) }),
+              fieldVariants(),
               "h-9 min-h-9 w-full justify-between px-3 text-start text-xs font-normal hover:bg-nx-ground hover:text-nx-ink",
               !value && "text-nx-ink-3",
               className,

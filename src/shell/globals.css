@@ -2219,44 +2219,6 @@ html {
 }
 
 /* ========================================
-   LAYOUT TEMPLATES & CONFIGURATION
-   ======================================== */
-:root[data-layout="modern"] {
-  --sidebar-width: 5rem;
-  --header-height: 5rem;
-}
-
-:root[data-layout="minimal"] {
-  --sidebar-width: 0;
-  --header-height: 4rem;
-}
-
-:root[data-layout="classic"] {
-  --sidebar-width: 20rem;
-  --header-height: 4rem;
-}
-
-:root[data-layout="compact"] {
-  --sidebar-width: 4rem;
-  --header-height: 3rem;
-}
-
-:root[data-layout="floating"] {
-  --sidebar-width: 0;
-  --header-height: 5rem;
-}
-
-:root[data-layout="elegant"] {
-  --sidebar-width: 18rem;
-  --header-height: 5rem;
-}
-
-:root[data-layout="navigation"] {
-  --sidebar-width: 16rem;
-  --header-height: 4rem;
-}
-
-/* ========================================
    CARD STYLES
    ======================================== */
 :root[data-card-style="glass"] .card,
@@ -2635,130 +2597,6 @@ html[lang="ar"],
 /* Theme transitions are intentionally scoped to explicit interactive components
    and @property --workspace-hue/--workspace-chroma on :root rather than `*`
    to prevent mass DOM transition recalc and theme-switch flicker. */
-
-/* ========================================
-   LAYOUT TEMPLATE SPECIFIC STYLES
-   ======================================== */
-
-/* Modern Layout */
-[data-layout="modern"] .sidebar {
-  width: var(--sidebar-width);
-  overflow: hidden;
-}
-
-[data-layout="modern"] .sidebar:hover {
-  width: 16rem;
-  overflow: visible;
-}
-
-[data-layout="modern"] .sidebar-text {
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-[data-layout="modern"] .sidebar:hover .sidebar-text {
-  opacity: 1;
-}
-
-[data-layout="modern"] .sidebar nav {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-[data-layout="modern"] .sidebar nav a {
-  margin: 0 auto;
-}
-
-[data-layout="modern"] .header {
-  height: var(--header-height);
-  padding: 1.5rem;
-}
-
-/* Minimal Layout */
-[data-layout="minimal"] .sidebar {
-  display: none;
-}
-
-[data-layout="minimal"] .header {
-  height: var(--header-height);
-  border-bottom: 2px solid hsl(var(--border));
-}
-
-[data-layout="minimal"] .main-content {
-  margin-left: 0 !important;
-  margin-right: 0 !important;
-}
-
-/* Classic Layout */
-[data-layout="classic"] .sidebar {
-  width: var(--sidebar-width);
-  border-right: 2px solid hsl(var(--border));
-}
-
-[data-layout="classic"] .sidebar-item {
-  padding: 1rem;
-  margin-bottom: 0.5rem;
-}
-
-[data-layout="classic"] .sidebar-icon {
-  width: 1.5rem;
-  height: 1.5rem;
-}
-
-/* Compact Layout */
-[data-layout="compact"] .sidebar {
-  width: var(--sidebar-width);
-}
-
-[data-layout="compact"] .header {
-  height: var(--header-height);
-}
-
-[data-layout="compact"] .main-content {
-  padding: 0.75rem;
-}
-
-/* Floating Layout */
-[data-layout="floating"] .floating-nav {
-  position: fixed;
-  top: 1.5rem;
-  left: 1.5rem;
-  z-index: 50;
-}
-
-[data-layout="floating"] .floating-header {
-  position: fixed;
-  top: 1.5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 40;
-}
-
-/* Elegant Layout */
-[data-layout="elegant"] .sidebar {
-  width: var(--sidebar-width);
-  backdrop-filter: blur(20px);
-}
-
-[data-layout="elegant"] .header {
-  height: var(--header-height);
-  backdrop-filter: blur(20px);
-}
-
-/* Navigation Layout */
-[data-layout="navigation"] .navigation-main-sidebar {
-  box-shadow: var(--shadow-lg);
-}
-
-[data-layout="navigation"] .navigation-panel-sidebar {
-  box-shadow: var(--shadow-md);
-}
-
-[data-layout="navigation"] .navigation-header {
-  box-shadow: var(--shadow-sm);
-}
 
 /* ========================================
    BEHAVIOR TOGGLES & ACCESSIBILITY
@@ -4762,6 +4600,83 @@ a.bg-nx-accent-fill:not([aria-disabled="true"]),
   tr,
 [data-table-style="compact"] > div:where(:not([data-density="comfortable"])) table tbody tr {
   min-height: 2.25rem; /* 36px row vs ~44px comfortable */
+}
+
+/* Root-level spacing and radius custom properties consumed by shared primitives
+   (Card, Separator, TableHead/TableCell, TreeView, Button, DatePicker, CustomCalendar).
+   Wrapped in :where(...) so table-level [data-scripe-grid-surface][data-density]
+   and explicit component overrides always win cleanly (M2 precedence rule). */
+:where(html[data-spacing="compact"]) {
+  --nx-card-pad: 1rem;
+  --nx-sep-gap: 0.5rem;
+  --nx-th-h: 2.25rem;
+  --nx-th-px: 0.75rem;
+  --nx-td-py: 0.5rem;
+  --nx-td-px: 0.75rem;
+  --nx-tree-py: 0.375rem;
+  --nx-tree-px: 0.5rem;
+  --nx-tree-child-ps: 1rem;
+}
+
+:where(html[data-spacing="default"]) {
+  --nx-card-pad: 1.5rem;
+  --nx-sep-gap: 1rem;
+  --nx-th-h: 2.75rem;
+  --nx-th-px: 1rem;
+  --nx-td-py: 0.75rem;
+  --nx-td-px: 1rem;
+  --nx-tree-py: 0.5rem;
+  --nx-tree-px: 0.75rem;
+  --nx-tree-child-ps: 1.5rem;
+}
+
+:where(html[data-spacing="comfortable"]) {
+  --nx-card-pad: 2rem;
+  --nx-sep-gap: 1.5rem;
+  --nx-th-h: 2.75rem;
+  --nx-th-px: 1rem;
+  --nx-td-py: 0.75rem;
+  --nx-td-px: 1rem;
+  --nx-tree-py: 0.625rem;
+  --nx-tree-px: 0.75rem;
+  --nx-tree-child-ps: 1.5rem;
+}
+
+:where(html[data-spacing="spacious"]) {
+  --nx-card-pad: 2.5rem;
+  --nx-sep-gap: 2rem;
+  --nx-th-h: 2.75rem;
+  --nx-th-px: 1rem;
+  --nx-td-py: 0.75rem;
+  --nx-td-px: 1rem;
+  --nx-tree-py: 0.75rem;
+  --nx-tree-px: 1rem;
+  --nx-tree-child-ps: 2rem;
+}
+
+:where(html[data-radius="none"]) {
+  --nx-radius-control-dynamic: 0px;
+  --nx-radius-panel-dynamic: 0px;
+}
+
+:where(html[data-radius="small"]) {
+  --nx-radius-control-dynamic: var(--nx-radius-sm, 0.375rem);
+  --nx-radius-panel-dynamic: var(--nx-radius-sm, 0.375rem);
+}
+
+:where(html[data-radius="default"]) {
+  --nx-radius-control-dynamic: var(--nx-radius-control, 0.5rem);
+  --nx-radius-panel-dynamic: var(--nx-radius-md, 0.625rem);
+}
+
+:where(html[data-radius="large"]) {
+  --nx-radius-control-dynamic: var(--nx-radius-lg, 0.875rem);
+  --nx-radius-panel-dynamic: var(--nx-radius-lg, 0.875rem);
+}
+
+:where(html[data-radius="full"]) {
+  --nx-radius-control-dynamic: 9999px;
+  --nx-radius-panel-dynamic: var(--nx-radius-lg, 0.875rem);
 }
 
 /* Canonical 3-step density ladder in rem (scales proportionally with --font-size-base;

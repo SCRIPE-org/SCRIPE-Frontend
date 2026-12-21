@@ -22,10 +22,8 @@ import {
   CommandList,
 } from "@core/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
-import { resolveFieldStyle } from "@core/ui/input";
 import { cn } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useSettings } from "@core/providers/settings-provider";
 
 import en from "react-phone-number-input/locale/en.json";
 import ar from "react-phone-number-input/locale/ar.json";
@@ -212,7 +210,6 @@ function getEnteredLength(value: string, displayText: string, country?: RPNInput
 const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
   ({ className, onChange, value = "", error, defaultCountry, ...props }, ref) => {
     const { language, direction, t } = useI18n();
-    const settings = useSettings();
     const isRTL = direction === "rtl";
     const labels = React.useMemo(() => (language === "ar" ? ar : en), [language]);
 
@@ -389,28 +386,12 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
       [activeCountry, onChange],
     );
 
-    const inputStyle = settings.inputStyle;
-    const resolvedStyle = resolveFieldStyle(inputStyle);
-    const containerRoundedClass =
-      resolvedStyle === "underlined"
-        ? "rounded-none border-0 border-b border-nx-line-hi bg-transparent px-0"
-        : resolvedStyle === "rounded"
-          ? "rounded-full px-1"
-          : resolvedStyle === "filled"
-            ? "rounded-nx-control border-nx-line-hi bg-nx-raised hover:bg-nx-raised-2 hover:border-nx-ink-3"
-            : "rounded-nx-control";
-
-    const focusClasses =
-      resolvedStyle === "underlined"
-        ? "focus-within:border-nx-accent"
-        : "focus-within:border-nx-accent focus-within:shadow-nx-focus";
-
-    const selectRoundedClass =
-      resolvedStyle === "underlined"
-        ? "rounded-none"
-        : resolvedStyle === "rounded"
-          ? "rounded-s-full"
-          : "rounded-s-nx-control";
+    // The composite wears the default field skin (the workspace inputStyle
+    // setting was retired), so the container, focus edge and country button
+    // corners match a plain Input on the same form.
+    const containerRoundedClass = "rounded-nx-control";
+    const focusClasses = "focus-within:border-nx-accent focus-within:shadow-nx-focus";
+    const selectRoundedClass = "rounded-s-nx-control";
 
     const placeholder =
       props.placeholder ||
