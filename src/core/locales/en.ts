@@ -2575,7 +2575,8 @@ export const en = {
     kanban: {
       unassigned: "Unassigned",
       cannotMoveToUnassigned: "Choose a workflow stage.",
-      wipExceededWarning: "Moving this card exceeds the stage WIP limit ({{count}} / {{limit}} loaded).",
+      wipExceededWarning:
+        "Moving this card exceeds the stage WIP limit ({{count}} / {{limit}} loaded).",
       density: "Density:",
       density_compact: "Compact",
       density_standard: "Standard",

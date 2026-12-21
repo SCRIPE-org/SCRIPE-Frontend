@@ -181,15 +181,14 @@ export function GenericWorkflowKanban<TItem = any>({
 
   return (
     <div dir={direction} className={cn("flex flex-col gap-3 w-full", className)}>
-      <div
-        role="status"
+      <output
         aria-live="polite"
         aria-atomic="true"
         data-testid="kanban-wip-announcement"
         className="sr-only"
       >
         {state.wipAnnouncement ?? ""}
-      </div>
+      </output>
 
       <GenericWorkflowKanbanToolbar
         stageCount={effectiveStages.length}

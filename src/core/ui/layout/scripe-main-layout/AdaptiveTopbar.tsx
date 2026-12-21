@@ -288,7 +288,10 @@ export function AdaptiveTopbar({
                         </strong>
                         <span className="truncate text-[11px] text-nx-ink-3">{orgRoleMeta}</span>
                       </span>
-                      <ChevronDown className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
+                      <ChevronDown
+                        className="h-3.5 w-3.5 shrink-0 text-nx-ink-3"
+                        aria-hidden="true"
+                      />
                     </button>
                   ) : (
                     <div

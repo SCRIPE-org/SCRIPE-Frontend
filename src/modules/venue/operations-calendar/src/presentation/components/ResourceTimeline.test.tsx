@@ -327,7 +327,11 @@ describe("ResourceTimeline", () => {
     // No sub-11px classes and no raw Unicode circle-slash glyph
     expect(container.innerHTML).not.toContain("text-[10px]");
     expect(container.textContent).not.toContain("⊘");
-    expect(within(lane).getByRole("button", { name: /MAINT-DST/ }).querySelector("svg")).not.toBeNull();
+    expect(
+      within(lane)
+        .getByRole("button", { name: /MAINT-DST/ })
+        .querySelector("svg"),
+    ).not.toBeNull();
 
     // Fall-back repeated DST hour is marked explicitly
     const dstHeader = container.querySelector('[data-dst-duplicate="true"]');

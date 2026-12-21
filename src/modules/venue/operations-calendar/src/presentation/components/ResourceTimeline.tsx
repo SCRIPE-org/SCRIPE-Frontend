@@ -105,7 +105,11 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
                   <span>{slot.label}</span>
                   {slot.isDstDuplicate && (
                     <span className="ms-1 text-[11px] font-medium text-nx-ink-3">
-                      ({props.t("operationsCalendar.timeline.dstSecondOccurrence", { defaultValue: "2nd" })})
+                      (
+                      {props.t("operationsCalendar.timeline.dstSecondOccurrence", {
+                        defaultValue: "2nd",
+                      })}
+                      )
                     </span>
                   )}
                 </div>

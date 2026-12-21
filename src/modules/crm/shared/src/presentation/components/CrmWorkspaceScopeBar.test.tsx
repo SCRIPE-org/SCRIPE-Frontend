@@ -18,9 +18,12 @@ vi.mock("./CrmEntitySearchSelect", () => ({
     "aria-label"?: string;
     "aria-labelledby"?: string;
   }) => (
+    // Mirrors GenericSelect's <div role="combobox"> contract so accessible-name binding is verified.
     <div
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
       role="combobox"
       aria-expanded="false"
+      aria-controls={`${props.id ?? "select"}-listbox`}
       id={props.id}
       aria-label={props["aria-label"]}
       aria-labelledby={props["aria-labelledby"]}

@@ -630,7 +630,7 @@ describe("GenericWorkflowKanban", () => {
       expect.objectContaining({ state: "allowed_instant" }),
     );
     const liveRegion = screen.getByTestId("kanban-wip-announcement");
-    expect(liveRegion).toHaveAttribute("role", "status");
+    expect(liveRegion.tagName).toBe("OUTPUT");
     expect(liveRegion).toHaveAttribute("aria-live", "polite");
     expect(liveRegion).toHaveAttribute("aria-atomic", "true");
     expect(liveRegion).toHaveTextContent(/2 \/ 1/);
