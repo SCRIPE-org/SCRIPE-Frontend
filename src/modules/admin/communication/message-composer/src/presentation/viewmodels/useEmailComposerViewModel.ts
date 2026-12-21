@@ -21,6 +21,12 @@ import type { VariableDefinition } from "@core/ui/rich-text-editor/VariablePicke
 
 const HISTORY_QUERY_KEY = ["emails", "history"];
 
+const RECIPIENT_TYPES = {
+  admin: "Admin",
+  customerAccount: "CustomerAccount",
+  custom: "Custom",
+} satisfies Record<EmailRecipient["type"], SendManualEmailPayload["recipientType"]>;
+
 /**
  * Resolve `{{ variableKey }}` and `{{ variableKey | "fallback" }}` patterns
  * using the provided values map. Unresolved variables use sample values or stay as-is.
@@ -310,20 +316,6 @@ export function useEmailComposerViewModel() {
     setBccRecipients((prev) => prev.filter((r) => r.email !== email));
   }, []);
 
-  // ─── Helper: convert frontend recipient type to backend enum ─
-  const toBackendRecipientType = (type: EmailRecipient["type"] | string): string => {
-    switch ((type ?? "").toLowerCase()) {
-      case "admin":
-        return "Admin";
-      case "user":
-        return "User";
-      case "custom":
-        return "Custom";
-      default:
-        return "Custom";
-    }
-  };
-
   // ─── Send ──────────────────────────────────────────────────
   const sendMutation = useMutation({
     mutationFn: async (allRecipients: EmailRecipient[]) => {
@@ -337,6 +329,14 @@ export function useEmailComposerViewModel() {
       const currentTemplateKey = selectedTemplateKeyRef.current;
       const currentTemplateLanguage = selectedTemplateLanguageRef.current;
       const currentAttachments = attachmentsRef.current;
+
+      if (
+        [...allRecipients, ...currentCc, ...currentBcc].some(
+          (r) => !Object.hasOwn(RECIPIENT_TYPES, r.type),
+        )
+      ) {
+        throw new Error(t("messaging.email.unsupportedRecipient"));
+      }
 
       // Resolve any {{variable}} placeholders before sending
       const resolvedSubject = resolveTemplateVariables(currentSubject, currentValues, allVariables);
@@ -386,7 +386,7 @@ export function useEmailComposerViewModel() {
 
         const includeCcBcc = index === 0;
         const payload: SendManualEmailPayload = {
-          recipientType: toBackendRecipientType(r.type),
+          recipientType: RECIPIENT_TYPES[r.type],
           recipientId: r.type === "custom" ? null : r.id,
           recipientEmail: r.email,
           subject: resolvedSubject,

@@ -23,10 +23,21 @@ export class EmailMapper {
   /**
    * Convert EmailRecipientJson → EmailRecipient Entity
    */
-  static toRecipientEntity(json: EmailRecipientJson): EmailRecipient {
-    const rawType = (json.type ?? "").toLowerCase();
-    const normalizedType: EmailRecipientData["type"] =
-      rawType === "admin" ? "admin" : rawType === "user" ? "user" : "custom";
+  static toRecipientEntity(json: EmailRecipientJson): EmailRecipient | null {
+    let normalizedType: EmailRecipientData["type"];
+    switch (json.type?.toLowerCase()) {
+      case "admin":
+        normalizedType = "admin";
+        break;
+      case "customeraccount":
+        normalizedType = "customerAccount";
+        break;
+      case "custom":
+        normalizedType = "custom";
+        break;
+      default:
+        return null;
+    }
     const email = (json.email ?? "").trim();
     const name = (json.name || json.username || email).trim();
     const data: EmailRecipientData = {

@@ -7,6 +7,8 @@
  * @module email-composer/data
  */
 
+import type { SendManualEmailPayload } from "../../domain/entities/EmailRequests";
+
 // ===== JSON Shapes (API contracts) =====
 
 /**
@@ -17,7 +19,7 @@ export interface EmailRecipientJson {
   email?: string | null;
   name?: string;
   username?: string;
-  type: "admin" | "user" | "custom" | string;
+  type: string;
 }
 
 /**
@@ -83,7 +85,7 @@ export interface EmailTemplateListResponseJson {
  * Interface defining property specifications, keys types, and structural contract rules for send manual email json.
  */
 export interface SendManualEmailJson {
-  recipientType: string;
+  recipientType: SendManualEmailPayload["recipientType"];
   recipientId: string | null;
   recipientEmail: string;
   subject: string;

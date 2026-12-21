@@ -153,6 +153,7 @@ export const en = {
       searchRecipients: "Type to search recipients...",
       sendSuccess: "Email sent successfully",
       sendError: "Failed to send email",
+      unsupportedRecipient: "Remove the unsupported recipient and add them again before sending.",
       validationError: "Please fill in all required fields",
       sentAt: "Sent At",
       statusSent: "Sent",

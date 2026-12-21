@@ -26,7 +26,7 @@ export class EmailRepository implements IEmailRepository {
     const jsonList = await this.service.searchRecipients(query);
     return jsonList
       .map((json) => EmailMapper.toRecipientEntity(json))
-      .filter((recipient) => Boolean(recipient.email));
+      .filter((recipient): recipient is EmailRecipient => Boolean(recipient?.email));
   }
 
   async send(data: SendManualEmailPayload): Promise<void> {
