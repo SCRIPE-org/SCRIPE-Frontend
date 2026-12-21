@@ -81,17 +81,17 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
       >
         <div className="min-w-max" dir="ltr">
           <div className="flex border-b border-nx-line bg-nx-raised">
-            <div
-              className="sticky left-0 z-30 flex w-56 shrink-0 items-center border-r border-nx-line bg-nx-raised px-4 text-sm font-semibold"
-              dir={props.direction}
-            >
-              {props.t("operationsCalendar.timeline.courtOrSpace")}
+            {/* Keep positioning box aligned with parent dir="ltr" time axis so sticky start-0 / border-e stay anchored left. */}
+            <div className="sticky start-0 z-30 flex w-56 shrink-0 items-center border-e border-nx-line bg-nx-raised px-4 text-sm font-semibold">
+              <span dir={props.direction} className="w-full text-start">
+                {props.t("operationsCalendar.timeline.courtOrSpace")}
+              </span>
             </div>
             <div className="flex" style={{ width: timelineWidth }}>
               {slots.map((slot) => (
                 <div
                   key={slot.instantUtc}
-                  className="w-[76px] shrink-0 border-r border-nx-line px-2 py-3 text-xs tabular-nums text-nx-ink-2"
+                  className="w-[76px] shrink-0 border-e border-nx-line px-2 py-3 text-xs tabular-nums text-nx-ink-2"
                 >
                   {slot.label}
                 </div>
@@ -113,16 +113,15 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
                 style={{ minHeight: laneHeight }}
                 data-resource-id={resource.id}
               >
-                <div
-                  className="sticky left-0 z-30 w-56 shrink-0 border-r border-nx-line bg-nx-surface px-4 py-3"
-                  dir={props.direction}
-                >
-                  <p dir="auto" className="line-clamp-2 text-sm font-semibold text-nx-ink">
-                    {resource.name}
-                  </p>
-                  <p dir="auto" className="line-clamp-2 text-xs text-nx-ink-3">
-                    {resource.profileName}
-                  </p>
+                <div className="sticky start-0 z-30 w-56 shrink-0 border-e border-nx-line bg-nx-surface px-4 py-3">
+                  <div dir={props.direction}>
+                    <p dir="auto" className="line-clamp-2 text-sm font-semibold text-nx-ink">
+                      {resource.name}
+                    </p>
+                    <p dir="auto" className="line-clamp-2 text-xs text-nx-ink-3">
+                      {resource.profileName}
+                    </p>
+                  </div>
                 </div>
 
                 <div className="relative flex" style={{ width: timelineWidth, height: laneHeight }}>
@@ -150,7 +149,7 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
                     return (
                       <div
                         key={slot.instantUtc}
-                        className="flex h-full w-[76px] shrink-0 border-r border-nx-line"
+                        className="flex h-full w-[76px] shrink-0 border-e border-nx-line"
                       >
                         {subSlots.map((sub) => {
                           const occupied = placed.some(
@@ -163,7 +162,7 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
                               variant="ghost"
                               type="button"
                               key={sub.instantUtc}
-                              className="h-full w-[38px] shrink-0 rounded-none border-r border-dashed border-nx-line p-0 text-transparent outline-none last:border-r-0 hover:bg-nx-hover focus-visible:z-20 focus-visible:shadow-nx-focus"
+                              className="h-full w-[38px] shrink-0 rounded-none border-e border-dashed border-nx-line p-0 text-transparent outline-none last:border-e-0 hover:bg-nx-hover focus-visible:z-20 focus-visible:shadow-nx-focus"
                               aria-label={
                                 occupied
                                   ? undefined

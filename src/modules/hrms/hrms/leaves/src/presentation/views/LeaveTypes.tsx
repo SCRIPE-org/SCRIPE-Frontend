@@ -4,6 +4,7 @@ import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import type { LeaveType } from "../../domain/entities/LeaveType";
 import type { LeavePanelProps } from "./LeavePanelProps";
+import { LEAVE_CATEGORY_LABEL_KEYS } from "../components/LeaveTypeModal";
 export function LeaveTypes({ vm }: LeavePanelProps) {
   const { t } = useI18n();
   const { canManageLeaveTypes } = vm.permissions;
@@ -37,7 +38,9 @@ export function LeaveTypes({ vm }: LeavePanelProps) {
             label: t("leaves.types.columns.category"),
             render: (_v, item) => (
               <Badge className="border-nx-line bg-nx-raised text-[10px] text-nx-ink">
-                {t("leaves.types.categories." + item.category.toLowerCase())}
+                {Object.prototype.hasOwnProperty.call(LEAVE_CATEGORY_LABEL_KEYS, item.category)
+                  ? t(LEAVE_CATEGORY_LABEL_KEYS[item.category])
+                  : item.category}
               </Badge>
             ),
           },

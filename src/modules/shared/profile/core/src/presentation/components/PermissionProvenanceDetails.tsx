@@ -84,8 +84,9 @@ export function PermissionDomainAccordionList({
                   />
                 ) : (
                   <ChevronRight
-                    className="h-4 w-4 text-nx-ink-3"
+                    className="h-4 w-4 text-nx-ink-3 rtl:rotate-180"
                     style={{ minWidth: 16, minHeight: 16 }}
+                    aria-hidden="true"
                   />
                 )}
               </div>

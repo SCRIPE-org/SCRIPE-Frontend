@@ -181,7 +181,10 @@ export function PatConsoleListSection({
                         className="inline-flex items-center gap-1 text-sm font-bold text-nx-ink hover:text-nx-accent transition-colors"
                       >
                         <span>{pat.name}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
+                        <ArrowUpRight
+                          className="h-3.5 w-3.5 opacity-60 rtl:-scale-x-100"
+                          aria-hidden="true"
+                        />
                       </Link>
                       <Badge
                         variant="outline"

@@ -525,6 +525,13 @@ describe("Tenant Context & Navigation Security Gates", () => {
         .getByTestId("feature-unavailable-gate")
         .querySelector('[class*="max-w-xl"]');
       expect(featureCard).not.toBeNull();
+
+      expect(screen.getByTestId("navigation-error-signout").querySelector("svg")).toHaveClass(
+        "rtl:rotate-180",
+      );
+      expect(screen.getByTestId("gate-sign-out").querySelector("svg")).toHaveClass(
+        "rtl:rotate-180",
+      );
     });
   });
 });

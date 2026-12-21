@@ -256,7 +256,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
                     onClick={handleSignOut}
                     className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
                   >
-                    <LogOut className="me-2 h-4 w-4" aria-hidden="true" />
+                    <LogOut className="me-2 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                     <span>{t("profile.accountPortal.signOut")}</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>

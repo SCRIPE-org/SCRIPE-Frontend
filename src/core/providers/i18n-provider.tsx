@@ -8,6 +8,7 @@ import { en as coreEn } from "@core/locales/en";
 import { authLocales } from "@/shell/auth-registry";
 import { deepMerge } from "@core/utils/deep-merge";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
+import { interpolateI18nParams, resolveI18nEntry } from "./utils/i18n-plural";
 
 // ─── TYPES ──────────────────────────────────────────────────
 export type Language = "ar" | "en";
@@ -63,20 +64,6 @@ function reportMissingKey(key: string, language: Language): string {
     console.warn(`[i18n] missing key: "${key}" (language: "${language}")`);
   }
   return key;
-}
-
-/**
- * Interpolates `{{param}}` and `{param}` placeholders in a single pass using
- * own properties on `params` to avoid prototype property leakage.
- */
-function interpolateParams(template: string, params?: Record<string, any>): string {
-  if (!params) return template;
-  return template.replace(/\{\{(\w+)\}\}|\{(\w+)\}/g, (match, doubleKey, singleKey) => {
-    const paramKey = doubleKey ?? singleKey;
-    return Object.prototype.hasOwnProperty.call(params, paramKey) && params[paramKey] !== undefined
-      ? String(params[paramKey])
-      : match;
-  });
 }
 
 export interface I18nProviderProps {
@@ -143,33 +130,14 @@ export function I18nProvider({
   const t = useCallback(
     (key: string, params?: Record<string, any>): string => {
       if (!key || typeof key !== "string") return key || "";
-      const keys = key.split(".");
-      let value: any = registry[language];
-
-      for (const k of keys) {
-        if (
-          value !== null &&
-          typeof value === "object" &&
-          Object.prototype.hasOwnProperty.call(value, k)
-        ) {
-          value = value[k];
-        } else {
-          reportMissingKey(key, language);
-          if (params && typeof params.defaultValue === "string") {
-            return interpolateParams(params.defaultValue, params);
-          }
-          return key;
-        }
+      const resolved = resolveI18nEntry(registry[language], key, language, params);
+      if (resolved !== null) {
+        return interpolateI18nParams(resolved, params);
       }
 
-      if (typeof value === "string") {
-        return interpolateParams(value, params);
-      }
-
-      // Resolved to a non-string leaf (object/array) — treat as a miss.
       reportMissingKey(key, language);
       if (params && typeof params.defaultValue === "string") {
-        return interpolateParams(params.defaultValue, params);
+        return interpolateI18nParams(params.defaultValue, params);
       }
       return key;
     },
@@ -296,7 +264,7 @@ export function useI18n() {
       setLanguage: () => {},
       t: (key: string, params?: Record<string, string | number>) => {
         if (params && typeof params.defaultValue === "string") {
-          return interpolateParams(params.defaultValue, params);
+          return interpolateI18nParams(params.defaultValue, params);
         }
         return key;
       },

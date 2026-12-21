@@ -3104,7 +3104,7 @@ html[dir="rtl"][data-hover-effect-type="slide"] .card:hover {
 .custom-tree .tree-node::before {
   content: "";
   position: absolute;
-  left: calc(var(--tree-indent) / 2);
+  inset-inline-start: calc(var(--tree-indent) / 2);
   top: 0;
   bottom: 0;
   width: var(--tree-line-width);
@@ -3119,7 +3119,7 @@ html[dir="rtl"][data-hover-effect-type="slide"] .card:hover {
 .custom-tree .tree-node::after {
   content: "";
   position: absolute;
-  left: calc(var(--tree-indent) / 2);
+  inset-inline-start: calc(var(--tree-indent) / 2);
   top: 50%;
   width: calc(var(--tree-indent) / 2);
   height: var(--tree-line-width);

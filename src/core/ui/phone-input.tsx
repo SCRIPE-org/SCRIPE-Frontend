@@ -567,7 +567,7 @@ const CountrySelect = ({
           className={cn(
             "flex h-full shrink-0 items-center gap-2 rounded-none border-0 bg-transparent px-3 text-nx-ink hover:bg-nx-hover focus-visible:z-raised disabled:text-nx-ink-3",
             roundedClass,
-            "border-r border-nx-line",
+            "border-e border-nx-line",
           )}
           disabled={disabled}
           aria-label={countryName || t("components.phoneInput.searchPlaceholder")}

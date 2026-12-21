@@ -151,6 +151,18 @@ describe("ResourceTimeline", () => {
     fireEvent.click(screen.getByRole("button", { name: /Create booking for Court 1 at 00:00/ }));
     expect(onEmptySlot).toHaveBeenCalledWith(resource, "2026-09-08T21:00:00.000Z");
     expect(screen.getByTestId("resource-timeline").firstElementChild).toHaveAttribute("dir", "ltr");
+
+    const headerLabel = screen.getByText("operationsCalendar.timeline.courtOrSpace");
+    expect(headerLabel).toHaveAttribute("dir", "rtl");
+    expect(headerLabel).toHaveClass("w-full", "text-start");
+    expect(headerLabel.parentElement).not.toHaveAttribute("dir");
+    expect(headerLabel.parentElement).toHaveClass("sticky", "start-0", "border-e");
+
+    const lane = document.querySelector<HTMLElement>('[data-resource-id="resource-1"]')!;
+    const stickyLaneCell = lane.firstElementChild as HTMLElement;
+    expect(stickyLaneCell).not.toHaveAttribute("dir");
+    expect(stickyLaneCell).toHaveClass("sticky", "start-0", "border-e");
+    expect(stickyLaneCell.firstElementChild).toHaveAttribute("dir", "rtl");
   });
 
   it("renders Maintenance closures distinctly and marks overlapping slots occupied", () => {
