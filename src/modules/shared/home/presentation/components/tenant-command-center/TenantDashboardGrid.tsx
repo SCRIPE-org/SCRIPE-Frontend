@@ -285,8 +285,8 @@ export function TenantDashboardGrid({
                     getWidgetDefinition(activeDragItem.widgetId)?.titleKey ||
                     activeDragItem.widgetId}
                 </span>
-                <span className="rounded-nx-sm bg-nx-accent-wash px-1.5 py-0.5 text-[10px] font-semibold text-nx-accent">
-                  Moving
+                <span className="rounded-nx-sm bg-nx-accent-wash px-1.5 py-0.5 text-[11px] font-semibold text-nx-accent">
+                  {t("tenantCommandCenter.customization.moving")}
                 </span>
               </div>
             </div>

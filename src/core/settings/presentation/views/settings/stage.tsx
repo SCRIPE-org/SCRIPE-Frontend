@@ -53,7 +53,7 @@ import { TanStackCrudTable } from "@core/crud/table/TanStackCrudTable";
 import GenericSelect from "@core/crud/components/generic-select";
 import { GenericModal } from "@core/crud/components/generic-modal";
 import { GenericForm, type FieldConfig } from "@core/ui/forms/generic-form";
-import { CHART_TOKEN_PALETTE } from "@core/ui/chart";
+import { CHART_TOKEN_PALETTE } from "@core/ui/chart-palette";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { StageCaption } from "./controls";
 import { useStage } from "./stage-context";

@@ -13,7 +13,7 @@ import { useModuleQueryScope } from "@core/cache";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
-import { chartColor } from "@core/ui/chart";
+import { chartColor } from "@core/ui/chart-palette";
 /**
  * Interface defining property specifications, keys types, and structural contract rules for gateway info.
  */

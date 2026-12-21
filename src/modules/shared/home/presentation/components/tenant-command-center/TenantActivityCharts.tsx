@@ -10,11 +10,13 @@ import type { TenantLoginActivityItem } from "./tenantTypes";
 interface TenantActivityChartsProps {
   loginActivity?: TenantLoginActivityItem[];
   isPresentationMode?: boolean;
+  chartType?: "area" | "bar" | "line";
 }
 
 export function TenantActivityCharts({
   loginActivity,
   isPresentationMode = false,
+  chartType = "bar",
 }: TenantActivityChartsProps) {
   const { t } = useI18n();
 
@@ -153,8 +155,8 @@ export function TenantActivityCharts({
           </Link>
         </div>
 
-        {/* Login Activity Bar SVG */}
-        <div className="h-44 w-full pt-1">
+        {/* Login Activity Chart */}
+        <div className="h-44 w-full pt-1" data-chart-type={chartType}>
           <svg className="h-full w-full overflow-visible" viewBox="0 0 420 190">
             <g className="stroke-nx-line" strokeWidth="1">
               <line x1="30" y1="25" x2="405" y2="25" strokeDasharray="3 3" />
@@ -163,35 +165,75 @@ export function TenantActivityCharts({
               <line x1="30" y1="160" x2="405" y2="160" />
             </g>
 
-            {/* Dynamic Live Bars or Showcase Mockup */}
-            {livePoints ? (
-              <g className="fill-success transition-opacity hover:opacity-85">
-                {livePoints.map((pt, i) => {
-                  const barWidth = 16;
-                  const step = (375 - 45) / Math.max(1, livePoints.length);
-                  const x = 45 + i * step;
-                  const count = (pt.successCount ?? pt.count ?? 0) + (pt.failedCount || 0);
-                  const height = Math.max(6, Math.round((count / maxCount) * 110));
-                  const y = 160 - height;
-                  return (
-                    <rect key={pt.date || i} x={x} y={y} width={barWidth} height={height} rx={3}>
-                      <title>{`${pt.date}: ${count} logins`}</title>
+            {/* Dynamic Live Series or Showcase Mockup */}
+            {(() => {
+              const points = livePoints
+                ? livePoints.map((pt, i) => {
+                    const step = (375 - 45) / Math.max(1, livePoints.length);
+                    const x = 45 + i * step;
+                    const count = (pt.successCount ?? pt.count ?? 0) + (pt.failedCount || 0);
+                    const height = Math.max(6, Math.round((count / maxCount) * 110));
+                    return {
+                      key: pt.date || String(i),
+                      x,
+                      y: 160 - height,
+                      height,
+                      label: `${pt.date}: ${count} logins`,
+                    };
+                  })
+                : [32, 54, 40, 78, 92, 60, 68, 98].map((height, i) => ({
+                    key: `showcase-${i}`,
+                    x: 48 + i * 44,
+                    y: 160 - height,
+                    height,
+                    label: "",
+                  }));
+
+              if (chartType === "line" || chartType === "area") {
+                const coords = points.map((p) => `${p.x + 9},${p.y}`).join(" ");
+                const firstX = points[0]?.x + 9;
+                const lastX = points[points.length - 1]?.x + 9;
+                const areaPoints = `${firstX},160 ${coords} ${lastX},160`;
+                return (
+                  <g>
+                    {chartType === "area" && (
+                      <polygon
+                        points={areaPoints}
+                        style={{ fill: "color-mix(in oklch, var(--success) 18%, transparent)" }}
+                      />
+                    )}
+                    <polyline
+                      fill="none"
+                      stroke="var(--success)"
+                      strokeWidth="2.4"
+                      points={coords}
+                    />
+                    {points.map((p) => (
+                      <circle key={p.key} cx={p.x + 9} cy={p.y} r="3.5" className="fill-success">
+                        {p.label ? <title>{p.label}</title> : null}
+                      </circle>
+                    ))}
+                  </g>
+                );
+              }
+
+              return (
+                <g className="fill-success transition-opacity hover:opacity-85">
+                  {points.map((p) => (
+                    <rect
+                      key={p.key}
+                      x={p.x}
+                      y={p.y}
+                      width={livePoints ? 16 : 18}
+                      height={p.height}
+                      rx={3}
+                    >
+                      {p.label ? <title>{p.label}</title> : null}
                     </rect>
-                  );
-                })}
-              </g>
-            ) : (
-              <g className="fill-success transition-opacity hover:opacity-85">
-                <rect x="48" y="128" width="18" height="32" rx="3" />
-                <rect x="92" y="106" width="18" height="54" rx="3" />
-                <rect x="136" y="120" width="18" height="40" rx="3" />
-                <rect x="180" y="82" width="18" height="78" rx="3" />
-                <rect x="224" y="68" width="18" height="92" rx="3" />
-                <rect x="268" y="100" width="18" height="60" rx="3" />
-                <rect x="312" y="92" width="18" height="68" rx="3" />
-                <rect x="356" y="62" width="18" height="98" rx="3" />
-              </g>
-            )}
+                  ))}
+                </g>
+              );
+            })()}
           </svg>
         </div>
       </Card>

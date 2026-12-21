@@ -67,13 +67,37 @@ interface TenantWidgetLibraryDialogProps {
 
 type StatusFilter = "all" | "available" | "added";
 
-const CATEGORIES: { id: TenantWidgetCategory | "all"; label: string }[] = [
-  { id: "all", label: "All Categories" },
-  { id: "overview", label: "Overview" },
-  { id: "analytics", label: "Analytics" },
-  { id: "operations", label: "Operations" },
-  { id: "productivity", label: "Productivity" },
-  { id: "people", label: "People & Support" },
+const CATEGORIES: { id: TenantWidgetCategory | "all"; labelKey: string; defaultLabel: string }[] = [
+  {
+    id: "all",
+    labelKey: "tenantCommandCenter.library.categories.all",
+    defaultLabel: "All Categories",
+  },
+  {
+    id: "overview",
+    labelKey: "tenantCommandCenter.library.categories.overview",
+    defaultLabel: "Overview",
+  },
+  {
+    id: "analytics",
+    labelKey: "tenantCommandCenter.library.categories.analytics",
+    defaultLabel: "Analytics",
+  },
+  {
+    id: "operations",
+    labelKey: "tenantCommandCenter.library.categories.operations",
+    defaultLabel: "Operations",
+  },
+  {
+    id: "productivity",
+    labelKey: "tenantCommandCenter.library.categories.productivity",
+    defaultLabel: "Productivity",
+  },
+  {
+    id: "people",
+    labelKey: "tenantCommandCenter.library.categories.people",
+    defaultLabel: "People & Support",
+  },
 ];
 
 export function TenantWidgetLibraryDialog({
@@ -102,9 +126,7 @@ export function TenantWidgetLibraryDialog({
   const existingWidgetIds = useMemo(
     () =>
       new Set(
-        currentWidgets
-          .filter((w) => eligibleWidgetIds.has(w.widgetId))
-          .map((w) => w.widgetId),
+        currentWidgets.filter((w) => eligibleWidgetIds.has(w.widgetId)).map((w) => w.widgetId),
       ),
     [currentWidgets, eligibleWidgetIds],
   );
@@ -114,36 +136,38 @@ export function TenantWidgetLibraryDialog({
   const availableCount = Math.max(0, totalCount - addedCount);
 
   const filteredWidgets = useMemo(() => {
-    return eligibleWidgets.filter((def) => {
-      const isAdded = def.singleton && existingWidgetIds.has(def.id);
+    return eligibleWidgets
+      .filter((def) => {
+        const isAdded = def.singleton && existingWidgetIds.has(def.id);
 
-      // Status filter
-      if (statusFilter === "available" && isAdded) return false;
-      if (statusFilter === "added" && !isAdded) return false;
+        // Status filter
+        if (statusFilter === "available" && isAdded) return false;
+        if (statusFilter === "added" && !isAdded) return false;
 
-      // Category match
-      if (selectedCategory !== "all" && def.category !== selectedCategory) {
-        return false;
-      }
+        // Category match
+        if (selectedCategory !== "all" && def.category !== selectedCategory) {
+          return false;
+        }
 
-      // Search match
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase();
-        const title = (t(def.titleKey) || def.id).toLowerCase();
-        const desc = (t(def.descriptionKey) || "").toLowerCase();
-        return title.includes(query) || desc.includes(query);
-      }
+        // Search match
+        if (searchQuery.trim()) {
+          const query = searchQuery.toLowerCase();
+          const title = (t(def.titleKey) || def.id).toLowerCase();
+          const desc = (t(def.descriptionKey) || "").toLowerCase();
+          return title.includes(query) || desc.includes(query);
+        }
 
-      return true;
-    }).sort((a, b) => {
-      // In "all" mode, sort available widgets first so users easily discover what to add
-      if (statusFilter === "all") {
-        const aAdded = existingWidgetIds.has(a.id);
-        const bAdded = existingWidgetIds.has(b.id);
-        if (aAdded !== bAdded) return aAdded ? 1 : -1;
-      }
-      return 0;
-    });
+        return true;
+      })
+      .sort((a, b) => {
+        // In "all" mode, sort available widgets first so users easily discover what to add
+        if (statusFilter === "all") {
+          const aAdded = existingWidgetIds.has(a.id);
+          const bAdded = existingWidgetIds.has(b.id);
+          if (aAdded !== bAdded) return aAdded ? 1 : -1;
+        }
+        return 0;
+      });
   }, [eligibleWidgets, searchQuery, selectedCategory, statusFilter, existingWidgetIds, t]);
 
   const handleAdd = (widgetId: TenantWidgetId) => {
@@ -229,7 +253,7 @@ export function TenantWidgetLibraryDialog({
               }`}
             >
               <span>{t("tenantCommandCenter.library.allWidgets") || "All Widgets"}</span>
-              <Badge variant="secondary" className="h-4 px-1.5 py-0 text-[10px]">
+              <Badge variant="secondary" className="h-4 px-1.5 py-0 text-[11px]">
                 {totalCount}
               </Badge>
             </Button>
@@ -240,16 +264,16 @@ export function TenantWidgetLibraryDialog({
               onClick={() => setStatusFilter("available")}
               className={`h-auto flex-1 cursor-pointer gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                 statusFilter === "available"
-                  ? "bg-nx-accent-fill font-bold text-nx-on-fill hover:brightness-95"
+                  ? "border border-nx-accent/40 bg-nx-accent-wash font-semibold text-nx-accent hover:bg-nx-accent-wash"
                   : "text-nx-ink-3 hover:bg-nx-raised hover:text-nx-ink"
               }`}
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t("tenantCommandCenter.library.readyToAdd") || "Available to Add"}</span>
               <span
-                className={`rounded-full px-1.5 py-0 text-[10px] font-bold ${
+                className={`rounded-full px-1.5 py-0 text-[11px] font-bold ${
                   statusFilter === "available"
-                    ? "bg-[color:color-mix(in_srgb,var(--nx-on-fill)_18%,transparent)] text-nx-on-fill"
+                    ? "bg-nx-accent/15 text-nx-accent"
                     : "bg-nx-accent-wash text-nx-accent"
                 }`}
               >
@@ -270,7 +294,7 @@ export function TenantWidgetLibraryDialog({
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t("tenantCommandCenter.library.inDashboard") || "In Dashboard"}</span>
               <span
-                className={`rounded-full px-1.5 py-0 text-[10px] font-bold ${
+                className={`rounded-full px-1.5 py-0 text-[11px] font-bold ${
                   statusFilter === "added"
                     ? "bg-[color:color-mix(in_srgb,var(--nx-ground)_20%,transparent)] text-nx-ground"
                     : "bg-success/15 text-success"
@@ -291,11 +315,11 @@ export function TenantWidgetLibraryDialog({
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`h-auto cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
                   selectedCategory === cat.id
-                    ? "border border-nx-accent bg-nx-accent-wash font-semibold text-nx-accent hover:bg-nx-accent-wash"
+                    ? "border border-nx-accent/40 bg-nx-accent-wash font-semibold text-nx-accent hover:bg-nx-accent-wash"
                     : "text-nx-ink-3 hover:bg-nx-raised hover:text-nx-ink"
                 }`}
               >
-                {cat.label}
+                {t(cat.labelKey) || cat.defaultLabel}
               </Button>
             ))}
           </div>
@@ -324,12 +348,12 @@ export function TenantWidgetLibraryDialog({
 
                 const widthLabel =
                   def.defaultColSpan === 12
-                    ? "Full width"
+                    ? t("tenantCommandCenter.library.widthFull")
                     : def.defaultColSpan === 8
-                      ? "2/3 width"
+                      ? t("tenantCommandCenter.library.widthTwoThirds")
                       : def.defaultColSpan === 6
-                        ? "1/2 width"
-                        : "1/3 width";
+                        ? t("tenantCommandCenter.library.widthHalf")
+                        : t("tenantCommandCenter.library.widthThird");
 
                 // Visual State 1: ALREADY ADDED TO DASHBOARD
                 if (isAlreadyAdded) {
@@ -348,8 +372,9 @@ export function TenantWidgetLibraryDialog({
                               <h4 className="flex items-center gap-1.5 text-xs font-bold leading-tight text-nx-ink">
                                 <span>{title}</span>
                               </h4>
-                              <span className="text-[10px] font-medium capitalize text-success/80">
-                                {def.category}
+                              <span className="text-[11px] font-medium capitalize text-success/80">
+                                {t(`tenantCommandCenter.library.categories.${def.category}`) ||
+                                  def.category}
                               </span>
                             </div>
                           </div>
@@ -357,11 +382,11 @@ export function TenantWidgetLibraryDialog({
                           <div className="flex shrink-0 items-center gap-1.5">
                             <Badge
                               variant="outline"
-                              className="border-nx-line bg-nx-raised px-1.5 py-0 text-[10px] font-normal text-nx-ink-3"
+                              className="border-nx-line bg-nx-raised px-1.5 py-0 text-[11px] font-normal text-nx-ink-3"
                             >
                               {widthLabel}
                             </Badge>
-                            <Badge className="flex items-center gap-1 border border-success/40 bg-success/20 px-2 py-0.5 text-[10px] font-semibold text-success">
+                            <Badge className="flex items-center gap-1 border border-success/40 bg-success/20 px-2 py-0.5 text-[11px] font-semibold text-success">
                               <Check className="h-3 w-3 text-success" />
                               <span>
                                 {t("tenantCommandCenter.library.alreadyAdded") || "Added"}
@@ -376,7 +401,7 @@ export function TenantWidgetLibraryDialog({
                       </div>
 
                       <div className="flex items-center justify-between border-t border-success/20 pt-2.5">
-                        <span className="flex items-center gap-1 text-[10px] font-medium text-success/80">
+                        <span className="flex items-center gap-1 text-[11px] font-medium text-success/80">
                           <CheckCircle2 className="h-3.5 w-3.5 text-success" />
                           <span>
                             {t("tenantCommandCenter.library.inWorkspace") || "Active in Workspace"}
@@ -421,15 +446,16 @@ export function TenantWidgetLibraryDialog({
                           </div>
                           <div>
                             <h4 className="text-xs font-bold leading-tight text-nx-ink">{title}</h4>
-                            <span className="text-[10px] capitalize text-nx-ink-3">
-                              {def.category}
+                            <span className="text-[11px] capitalize text-nx-ink-3">
+                              {t(`tenantCommandCenter.library.categories.${def.category}`) ||
+                                def.category}
                             </span>
                           </div>
                         </div>
 
                         <Badge
                           variant="outline"
-                          className="shrink-0 border-nx-line bg-nx-raised px-1.5 py-0 text-[10px] font-normal text-nx-ink-3"
+                          className="shrink-0 border-nx-line bg-nx-raised px-1.5 py-0 text-[11px] font-normal text-nx-ink-3"
                         >
                           {widthLabel}
                         </Badge>
@@ -441,8 +467,10 @@ export function TenantWidgetLibraryDialog({
                     </div>
 
                     <div className="flex items-center justify-between border-t border-nx-line pt-2.5">
-                      <span className="text-[10px] text-nx-ink-3">
-                        {def.singleton ? "Singleton widget" : "Customizable widget"}
+                      <span className="text-[11px] text-nx-ink-3">
+                        {def.singleton
+                          ? t("tenantCommandCenter.library.singletonWidget")
+                          : t("tenantCommandCenter.library.customizableWidget")}
                       </span>
 
                       <Button
@@ -465,11 +493,11 @@ export function TenantWidgetLibraryDialog({
 
         {/* Footer Summary & Done Button */}
         <div className="flex shrink-0 items-center justify-between border-t border-nx-line pt-3">
-          <div className="flex items-center gap-1.5 text-xs text-nx-ink-3">
-            <span className="font-semibold text-nx-ink">{addedCount}</span>
-            <span>of</span>
-            <span className="font-semibold text-nx-ink">{totalCount}</span>
-            <span>widgets active in workspace</span>
+          <div className="text-xs text-nx-ink-3">
+            {t("tenantCommandCenter.library.activeSummary", {
+              active: addedCount,
+              total: totalCount,
+            })}
           </div>
 
           <Button

@@ -32,6 +32,7 @@ import { TenantSuccessPartnerCard } from "./TenantSuccessPartnerCard";
  */
 interface WidgetErrorBoundaryProps {
   widgetTitle: string;
+  errorFallbackMessage: string;
   children: ReactNode;
 }
 
@@ -63,9 +64,7 @@ class WidgetErrorBoundary extends Component<WidgetErrorBoundaryProps, WidgetErro
         <Card className="flex min-h-[140px] flex-col items-center justify-center gap-2 border-destructive/20 bg-destructive/5 p-4 text-center">
           <AlertTriangle className="h-5 w-5 text-destructive" />
           <p className="text-xs font-semibold text-destructive">{this.props.widgetTitle}</p>
-          <p className="text-[11px] text-nx-ink-3">
-            This widget encountered an error while rendering.
-          </p>
+          <p className="text-[11px] text-nx-ink-3">{this.props.errorFallbackMessage}</p>
         </Card>
       );
     }
@@ -153,13 +152,23 @@ export function TenantWidgetRenderer({
       case "recentActivity":
         return <TenantRecentActivityFeed activityFeed={data.activityFeed} />;
 
-      case "activityCharts":
+      case "activityCharts": {
+        const rawChartType =
+          typeof item.settings?.chartType === "string"
+            ? item.settings.chartType.trim().toLowerCase()
+            : "";
+        const resolvedChartType =
+          rawChartType === "area" || rawChartType === "bar" || rawChartType === "line"
+            ? rawChartType
+            : "bar";
         return (
           <TenantActivityCharts
             loginActivity={loginActivity}
             isPresentationMode={isPresentationMode}
+            chartType={resolvedChartType}
           />
         );
+      }
 
       case "systemNotices":
         return <TenantSystemNotices notices={data.systemNotices} />;
@@ -194,7 +203,10 @@ export function TenantWidgetRenderer({
       : uiState;
 
   return (
-    <WidgetErrorBoundary widgetTitle={title}>
+    <WidgetErrorBoundary
+      widgetTitle={title}
+      errorFallbackMessage={t("tenantCommandCenter.widgets.renderError")}
+    >
       {isAsyncWidget && frameState ? (
         <QueryUiStateFrame
           state={frameState}
