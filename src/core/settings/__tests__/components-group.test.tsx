@@ -86,7 +86,7 @@ describe("ComponentsGroup settings", () => {
       "Loading Style",
       "Checkbox Design",
       "Radio Button Design",
-      "Switch Style",
+      "Switch Styles",
     ]) {
       expect(screen.queryByRole("radiogroup", { name: retiredLabel })).toBeNull();
     }

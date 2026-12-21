@@ -42,7 +42,15 @@ export function FormMediaDateControl({
     );
   if (field.type === "image")
     return (
-      <React.Suspense fallback={<Skeleton shape="control" className="h-24 w-full" />}>
+      <React.Suspense
+        fallback={
+          <Skeleton
+            shape="block"
+            className={cn("w-full rounded-nx-control", !field.aspectRatio && "min-h-60")}
+            style={field.aspectRatio ? { aspectRatio: field.aspectRatio } : undefined}
+          />
+        }
+      >
         <LazyImageUploader
           id={field.name}
           value={value ?? ""}
