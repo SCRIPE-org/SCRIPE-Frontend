@@ -3,7 +3,7 @@
  * Tenant Tree Service
  *
  * Wraps the TenantRepository to implement TreeService interface
- * for use with GenericTreeView and useTreeViewModel.
+ * for use with TreeView and useTreeViewModel.
  */
 import type { TreeService } from "@core/hooks/use-tree-view-model";
 import type { TenantTreeNode } from "../../domain/entities/Tenant";

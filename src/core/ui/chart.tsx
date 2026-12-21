@@ -3,10 +3,8 @@
 /**
  * The nexus chart foundation (Recharts).
  *
- * Recharts through this file is PRIMARY for all new chart work — module
- * surfaces compose ChartContainer/ChartTooltipContent directly. The
- * Chart.js wrapper in ./charts/generic-chart.tsx is LEGACY: kept working,
- * not extended.
+ * Recharts through this file is PRIMARY for all chart work — module
+ * surfaces compose ChartContainer/ChartTooltipContent directly.
  *
  * Colour comes from the global `--chart-1..8` categorical tokens
  * (globals.css defines both themes; the slot ORDER is the CVD-safety
@@ -34,8 +32,7 @@ const THEMES = { light: "", dark: ".dark" } as const;
 /**
  * Fixed, ordered reads over the global `--chart-1..8` tokens. These are
  * var() reads, not resolved literals, so SVG-rendered charts (Recharts)
- * follow theme flips with zero JS. Chart.js call sites cannot use these —
- * canvas needs resolved colours; see ./charts/generic-chart.tsx.
+ * follow theme flips with zero JS.
  */
 export const CHART_TOKEN_PALETTE = [
   "hsl(var(--chart-1))",
@@ -170,7 +167,7 @@ const ChartContainer = React.forwardRef<
 ChartContainer.displayName = "Chart";
 
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
-  const colorConfig = Object.entries(config).filter(([_, config]) => config.theme || config.color);
+  const colorConfig = Object.entries(config).filter(([, config]) => config.theme || config.color);
 
   if (!colorConfig.length) {
     return null;

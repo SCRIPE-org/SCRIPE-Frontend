@@ -4,7 +4,7 @@
 import React, { useState } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@core/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@core/ui/tooltip";
 import { useAppStore } from "@core/store/useAppStore";
 import {
   hasPermission,
@@ -116,37 +116,35 @@ export function MaskedCustomFieldCell({
         {formatted}
       </span>
       {entityTypeKey && getCustomFieldsExtension()?.revealValue && (
-        <TooltipProvider delayDuration={200}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="inline-flex">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={handleToggle}
-                  disabled={loading || !isAuthorized}
-                  className="h-8 w-8 rounded-nx-sm p-1 text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink"
-                  aria-label={tooltipLabel}
-                >
-                  {loading ? (
-                    <Loader2
-                      className="h-3.5 w-3.5 animate-spin text-nx-accent motion-reduce:animate-none"
-                      aria-hidden="true"
-                    />
-                  ) : isRevealed ? (
-                    <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-                  ) : (
-                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                </Button>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent side="top" align="center">
-              {tooltipLabel}
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+        <Tooltip delayDuration={200}>
+          <TooltipTrigger asChild>
+            <span className="inline-flex">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={handleToggle}
+                disabled={loading || !isAuthorized}
+                className="h-8 w-8 rounded-nx-sm p-1 text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink"
+                aria-label={tooltipLabel}
+              >
+                {loading ? (
+                  <Loader2
+                    className="h-3.5 w-3.5 animate-spin text-nx-accent motion-reduce:animate-none"
+                    aria-hidden="true"
+                  />
+                ) : isRevealed ? (
+                  <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent side="top" align="center">
+            {tooltipLabel}
+          </TooltipContent>
+        </Tooltip>
       )}
       {error && <span className="ms-1 text-[10px] text-nx-danger">{error}</span>}
     </div>

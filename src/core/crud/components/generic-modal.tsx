@@ -9,6 +9,8 @@ import {
   DialogTitle,
   DialogDescription,
   DialogPortal,
+  overlayScrimClasses,
+  useScrimScrollLock,
 } from "@core/ui/dialog";
 import { ScrollArea } from "@core/ui/scroll-area";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -39,15 +41,6 @@ interface GenericModalProps {
 // rem-based, so they already scale with the --font-size-base root token.
 const sectionPaddingClasses = "px-[calc(var(--spacing-unit)*1.5)] py-[var(--spacing-unit)]";
 
-// The scrim is DialogOverlay's exact recipe (see @core/ui/dialog). Radix only
-// mounts its own overlay in modal mode, and modal mode is off here (see the
-// render), so the same treatment renders explicitly: the token scrim at the
-// overlay step of the z ladder, fading on the token pair — 200ms enter, ~2/3
-// exit. A fade is the one movement reduced motion keeps, so no motion-safe
-// split is needed.
-const scrimClasses =
-  "fixed inset-0 z-overlay bg-scrim duration-nx-standard ease-nx-enter data-[state=closed]:duration-nx-micro data-[state=closed]:ease-nx-exit data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0";
-
 function GenericModalInner({
   open,
   onOpenChange,
@@ -67,19 +60,7 @@ function GenericModalInner({
   const isDrawerSurface =
     surface === "SlideOverDrawer" || (!surface && settings.modalStyle === "drawer");
 
-  // The scrim swallows pointer interaction by existing, but wheel and touch
-  // moves over it would still scroll-chain into the page. The old code cut
-  // that chain by setting overflow:hidden on <html> — exactly the global-DOM
-  // reach this remaster bans — so the lock lives on the scrim node instead:
-  // React's root-delegated wheel/touch handlers are passive and cannot cancel,
-  // so a non-passive pair attaches directly, and it dies with the node when
-  // the portal unmounts.
-  const lockScrimScroll = React.useCallback((node: HTMLDivElement | null) => {
-    if (!node) return;
-    const cancelScroll = (event: Event) => event.preventDefault();
-    node.addEventListener("wheel", cancelScroll, { passive: false });
-    node.addEventListener("touchmove", cancelScroll, { passive: false });
-  }, []);
+  const lockScrimScroll = useScrimScrollLock();
 
   // The explicit width ladder behind the `size` prop. The prop was dead —
   // nothing called this function, so the 19 call sites asking for sm/lg/xl
@@ -186,7 +167,7 @@ function GenericModalInner({
           ref={lockScrimScroll}
           aria-hidden="true"
           data-state={open ? "open" : "closed"}
-          className={scrimClasses}
+          className={overlayScrimClasses}
         />
       </DialogPortal>
       <DialogContent

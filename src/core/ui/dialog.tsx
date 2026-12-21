@@ -29,11 +29,10 @@ const DialogClose = DialogPrimitive.Close;
  */
 
 /** ONE scrim for the whole app: the token wash on the named overlay step of
- *  the z ladder. Split out from the animated variant below because vaul's
- *  drawer fades the scrim itself, tracking the drag — it needs the paint
- *  without the keyframes, and `animate-none` cannot switch the keyframes off
- *  (the `data-[state=open]:` variant carries an extra attribute selector, so
- *  it outranks a bare utility). */
+ *  the z ladder. Split out from the animated variant below so non-animated
+ *  hosts can apply the paint without the keyframes (`animate-none` cannot
+ *  switch the keyframes off because `data-[state=open]:` carries an extra
+ *  attribute selector and outranks a bare utility). */
 export const overlayScrimSurfaceClasses = "fixed inset-0 z-overlay bg-scrim";
 
 export const overlayScrimMotionClasses =
@@ -136,27 +135,19 @@ export function NonModalScrim({ open }: { open: boolean }) {
 const DialogOverlay = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Overlay>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
->(({ className, ...props }, ref) => {
-  // twMerge does not know custom Tailwind zIndex keys (z-overlay, z-sudo-overlay),
-  // so omit z-overlay whenever an explicit z-* token is supplied.
-  const hasCustomZ = typeof className === "string" && /(?:^|\s)!?z-/.test(className);
-  return (
-    <DialogPrimitive.Overlay
-      ref={ref}
-      // The scrim pushes the page back by taking light away, not by blurring it.
-      // This previously applied backdrop-blur twice — once through Tailwind and
-      // once through an inline style added to survive purging — which is the
-      // single most expensive thing to put under a modal on a low-end device,
-      // and an explicit ban in DESIGN.md ("no glassmorphism as default").
-      className={cn(
-        hasCustomZ ? "fixed inset-0 bg-scrim" : overlayScrimSurfaceClasses,
-        overlayScrimMotionClasses,
-        className,
-      )}
-      {...props}
-    />
-  );
-});
+>(({ className, ...props }, ref) => (
+  <DialogPrimitive.Overlay
+    ref={ref}
+    // The scrim pushes the page back by taking light away, not by blurring it.
+    // This previously applied backdrop-blur twice — once through Tailwind and
+    // once through an inline style added to survive purging — which is the
+    // single most expensive thing to put under a modal on a low-end device,
+    // and an explicit ban in DESIGN.md ("no glassmorphism as default").
+    // customTwMerge resolves explicit caller z-* overrides (e.g. z-sudo-overlay).
+    className={cn(overlayScrimSurfaceClasses, overlayScrimMotionClasses, className)}
+    {...props}
+  />
+));
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 interface DialogContentProps extends React.ComponentPropsWithoutRef<
@@ -195,13 +186,13 @@ const DialogContent = React.forwardRef<
   ) => {
     const { t, direction } = useI18n();
     const isRtl = (dir || direction) === "rtl";
-    const hasCustomZ = typeof className === "string" && /(?:^|\s)!?z-/.test(className);
 
     const positionClasses =
       variant === "drawer"
         ? cn(
             "fixed inset-y-0 end-0 grid max-h-[100dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-s-nx-lg border-s",
-            !hasCustomZ && "z-modal",
+            // customTwMerge resolves explicit caller z-* overrides (e.g. z-sudo-modal).
+            "z-modal",
             modalSurfaceClasses,
             modalMotionClasses,
             // tailwindcss-animate slides are physical, so the logical end edge
@@ -217,7 +208,7 @@ const DialogContent = React.forwardRef<
             // square below sm. With 16px of air on each side the large radius
             // token applies at every width and the panel reads as an object.
             "fixed left-[50%] top-[50%] grid max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] overflow-y-auto overscroll-contain rounded-nx-lg border",
-            !hasCustomZ && "z-modal",
+            "z-modal",
             modalSurfaceClasses,
             modalMotionClasses,
             // The 1/2 and 48% "slides" are the centering, not decoration: while

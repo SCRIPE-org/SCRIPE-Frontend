@@ -16,7 +16,7 @@ import {
 import { useSettings } from "@core/providers/settings-provider";
 import { PageHeader } from "@core/ui/page-header";
 import { Button } from "@core/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@core/ui/tooltip";
 import { cn } from "@core/common/utils";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import type { BulkAction, CustomAction } from "../crud-columns-actions";
@@ -189,20 +189,18 @@ export function CrudPageHeader({
             }
 
             return (
-              <TooltipProvider key={index} delayDuration={200}>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span
-                      className="inline-flex flex-1 sm:flex-none"
-                      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-                      tabIndex={action.disabled ? 0 : undefined}
-                    >
-                      {buttonNode}
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent>{action.tooltip}</TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+              <Tooltip key={index} delayDuration={200}>
+                <TooltipTrigger asChild>
+                  <span
+                    className="inline-flex flex-1 sm:flex-none"
+                    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+                    tabIndex={action.disabled ? 0 : undefined}
+                  >
+                    {buttonNode}
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>{action.tooltip}</TooltipContent>
+              </Tooltip>
             );
           })}
           {!ownsBulkBarInTable &&

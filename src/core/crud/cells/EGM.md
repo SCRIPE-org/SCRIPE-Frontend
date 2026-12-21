@@ -19,7 +19,7 @@ Domain-independent composable cell primitives (`CellIdentity`, `CellStatusDot`, 
 
 - **Arbitrary React Composition**: Consumers are never locked into rigid column templates. Any `CrudColumn.render(value, item, index)` can compose `Cell*` primitives with custom badges/chips/actions (`leading`, `trailing`, `secondary`, `prefix`, `suffix` all accept `React.ReactNode`) or return bespoke module JSX while keeping domain logic inside `src/modules/<module>/`.
 - **Zero Domain Leakage**: `@core/crud/cells` contains zero `@modules/*` imports and zero CRM, Venue, Academy, Finance, or Billing domain assumptions.
-- **Tailwind 3.4.17 & `FE-037` Clean**: Uses `--nx-*` and semantic HSL tokens (`success/15`, `warning/15`, `destructive/15`, `info/15`, `color-mix(in srgb, var(--nx-accent) 30%, transparent)`) with zero `nx-*/<alpha>` modifiers or native HTML interactive bypasses.
+- **Tailwind v4.3.5 & `FE-037` Clean**: Uses `--nx-*` and semantic HSL tokens (`success/15`, `warning/15`, `destructive/15`, `info/15`, Tailwind v4.3.5 slash-opacity syntax, `color-mix(in srgb, var(--nx-accent) 30%, transparent)`) with zero deprecated `<utility>-opacity-*` utilities or native HTML interactive bypasses.
 
 ## Verification
 

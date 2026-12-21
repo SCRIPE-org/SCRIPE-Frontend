@@ -77,35 +77,30 @@ export function AdminDashboard() {
 
 ---
 
-## 3. Using `<PermissionGate>` Component
+## 3. Conditional Rendering with `usePermissions`
 
-Declarative permission-based rendering:
+Use `usePermission` / `usePermissions` from `@core/hooks/use-permissions`:
 
 ```tsx
-import { PermissionGate } from "@core/components/permission-gate";
+import { usePermission, usePermissions } from "@core/hooks/use-permissions";
 
 export function ProductPage() {
+  const canCreate = usePermission("products.create");
+  const { hasAny, hasAll } = usePermissions();
+
   return (
     <div>
       {/* Single permission */}
-      <PermissionGate permission="products.create">
-        <Button>Create Product</Button>
-      </PermissionGate>
+      {canCreate && <Button>Create Product</Button>}
 
       {/* Multiple permissions - ANY required */}
-      <PermissionGate permissions={["products.update", "products.delete"]}>
-        <ActionButtons />
-      </PermissionGate>
+      {hasAny(["products.update", "products.delete"]) && <ActionButtons />}
 
       {/* Multiple permissions - ALL required */}
-      <PermissionGate permissions={["analytics.view", "analytics.export"]} requireAll>
-        <AnalyticsExport />
-      </PermissionGate>
+      {hasAll(["analytics.view", "analytics.export"]) && <AnalyticsExport />}
 
       {/* With fallback */}
-      <PermissionGate permission="premium.feature" fallback={<UpgradePrompt />}>
-        <PremiumFeature />
-      </PermissionGate>
+      {hasAll(["premium.feature"]) ? <PremiumFeature /> : <UpgradePrompt />}
     </div>
   );
 }

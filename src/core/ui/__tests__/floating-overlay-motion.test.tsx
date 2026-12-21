@@ -17,14 +17,6 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../tooltip";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../select";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "../hover-card";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger,
-} from "../context-menu";
-import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarTrigger } from "../menubar";
 import { CreatableCombobox } from "../creatable-combobox";
 import { DatePicker } from "../date-picker";
 import { NotificationBell } from "../notification/NotificationBell";
@@ -197,59 +189,6 @@ describe("Floating overlay trigger-origin motion & positioning invariants", () =
       "origin-[var(--radix-popover-content-transform-origin)]",
     );
     expect(comboboxDialog.className).toContain("w-[var(--radix-popover-trigger-width)]");
-  });
-
-  it("renders HoverCardContent with explicit hover-card origin and micro zoom motion", () => {
-    render(
-      <HoverCard open>
-        <HoverCardTrigger asChild>
-          <a href="#coach">Coach</a>
-        </HoverCardTrigger>
-        <HoverCardContent>Coach stats</HoverCardContent>
-      </HoverCard>,
-    );
-
-    const hoverCard = screen.getByText("Coach stats");
-    expectCommonOverlayMotion(
-      hoverCard,
-      "origin-[var(--radix-hover-card-content-transform-origin)]",
-    );
-    expect(hoverCard.className).toContain("motion-safe:data-[side=left]:slide-in-from-right-0.5");
-  });
-
-  it("renders ContextMenuContent with explicit context-menu origin and RTL propagation", () => {
-    mockDirection = "rtl";
-    render(
-      <ContextMenu>
-        <ContextMenuTrigger>Right click area</ContextMenuTrigger>
-        <ContextMenuContent>
-          <ContextMenuItem>Inspect</ContextMenuItem>
-        </ContextMenuContent>
-      </ContextMenu>,
-    );
-
-    fireEvent.contextMenu(screen.getByText("Right click area"), { clientX: 60, clientY: 60 });
-    const menu = screen.getByRole("menu");
-    expect(menu).toHaveAttribute("dir", "rtl");
-    expectCommonOverlayMotion(menu, "origin-[var(--radix-context-menu-content-transform-origin)]");
-    expect(menu.className).toContain("motion-safe:data-[side=right]:slide-in-from-left-0.5");
-  });
-
-  it("renders MenubarContent with explicit menubar origin and zoom-in-95/zoom-out-95", () => {
-    render(
-      <Menubar value="actions">
-        <MenubarMenu value="actions">
-          <MenubarTrigger>Actions</MenubarTrigger>
-          <MenubarContent>
-            <MenubarItem>Export</MenubarItem>
-          </MenubarContent>
-        </MenubarMenu>
-      </Menubar>,
-    );
-
-    const menu = screen.getByRole("menu");
-    expectCommonOverlayMotion(menu, "origin-[var(--radix-menubar-content-transform-origin)]");
-    expect(menu.className).toContain("motion-safe:data-[side=top]:slide-in-from-bottom-0.5");
   });
 
   it("locks coordinate transitions on NotificationBell and DatePicker while unfolding from trigger origin", () => {
