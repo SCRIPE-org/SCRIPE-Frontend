@@ -424,3 +424,9 @@ export function commitSessionPolicyToRestoredStore(
     storagePersistenceError,
   };
 }
+
+/** True when a committed password change requires the user to establish a new session. */
+export function isPasswordChangedSignInRequired(error: unknown): boolean {
+  const { code, status } = classifyAuthSessionFailure(error);
+  return status === 401 && code === "PASSWORD_CHANGED_SIGN_IN_REQUIRED";
+}

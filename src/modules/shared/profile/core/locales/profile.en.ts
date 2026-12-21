@@ -71,6 +71,8 @@ export const en = {
       wrongAccount: "Wrong account? Sign out",
       updatePassword: "Update Password",
       passwordChanged: "Password changed successfully!",
+      passwordChangedSignInRequired:
+        "Your password was changed. Sign in again with your new password.",
       passwordChangedSessionsRevoked:
         "Password updated! Your current session remains active and all other sessions were signed out.",
       passwordMismatch: "Passwords do not match",

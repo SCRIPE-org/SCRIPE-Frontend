@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   invalidateQueries: vi.fn().mockResolvedValue(undefined),
   clearQueries: vi.fn(),
   operationSuccess: vi.fn(),
+  toastSuccess: vi.fn(),
   operationError: vi.fn(),
   forceChangePassword: vi.fn(),
   refreshToken: vi.fn(),
@@ -57,6 +58,11 @@ vi.mock("@core/hooks/use-enhanced-toast", () => ({
   }),
 }));
 
+vi.mock("@core/ui/sileo-toast", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@core/ui/sileo-toast")>();
+  return { ...actual, toast: { ...actual.toast, success: mocks.toastSuccess } };
+});
+
 vi.mock("@modules/profile/di", () => ({
   container: {
     profileRepository: {
@@ -83,7 +89,12 @@ vi.mock("@core/store/useAppStore", () => {
     logout: mocks.logout,
   };
   return {
-    useAppStore: (selector: (s: typeof storeState) => unknown) => selector(storeState),
+    useAppStore: Object.assign(
+      (selector: (s: typeof storeState) => unknown) => selector(storeState),
+      {
+        getState: () => storeState,
+      },
+    ),
   };
 });
 
@@ -208,6 +219,37 @@ describe("ForceChangePasswordViewModel (Dynamic PasswordPolicy & Session Rotatio
     expect(mocks.logout).not.toHaveBeenCalled();
     expect(mocks.operationSuccess).toHaveBeenCalledWith("profile.security.passwordChanged");
     expect(mocks.replace).toHaveBeenCalledWith("/");
+  });
+
+  it("clears the forced password form and prompts sign-in when the change committed", async () => {
+    mocks.forceChangePassword.mockRejectedValueOnce(
+      Object.assign(new Error("Session relay request failed (401)"), {
+        status: 401,
+        details: { errorCode: "PASSWORD_CHANGED_SIGN_IN_REQUIRED" },
+      }),
+    );
+    const { wrapper } = createTestWrapper();
+    const { result } = renderHook(() => useForceChangePasswordViewModel(), { wrapper });
+
+    await waitFor(() => expect(result.current.policy).toEqual(STRICT_POLICY));
+    act(() => {
+      result.current.setNewPassword("StrongPass#2026");
+      result.current.setConfirmPassword("StrongPass#2026");
+    });
+    await act(async () => result.current.handleSubmit());
+
+    expect(mocks.forceChangePassword).toHaveBeenCalledTimes(1);
+    expect(mocks.refreshToken).not.toHaveBeenCalled();
+    expect(mocks.authLogout).not.toHaveBeenCalled();
+    expect(mocks.logout).toHaveBeenCalledTimes(1);
+    expect(mocks.toastSuccess).toHaveBeenCalledWith(
+      "profile.security.passwordChangedSignInRequired",
+    );
+    expect(mocks.operationError).not.toHaveBeenCalled();
+    expect(mocks.replace).toHaveBeenCalledWith("/login?logged_out=1");
+    expect(result.current.newPassword).toBe("");
+    expect(result.current.confirmPassword).toBe("");
+    expect(result.current.canSubmit).toBe(false);
   });
 
   it("blocks submit without weak fallback when policy fails to load or passwords mismatch", async () => {

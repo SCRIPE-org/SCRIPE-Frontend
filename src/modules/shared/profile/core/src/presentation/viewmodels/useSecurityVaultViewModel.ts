@@ -8,6 +8,7 @@
  * Password Rotation, and Emergency Lockdown.
  */
 import { useState, useEffect, useCallback, useRef } from "react";
+import { isPasswordChangedSignInRequired } from "@core/auth/auth-failure-classifier";
 import { useRouter } from "@core/routing/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
@@ -27,6 +28,7 @@ import type { ChangePasswordRequest } from "../../domain/interfaces/IProfileRepo
 import type { PasskeyCredential } from "../../domain/entities/PasskeyCredential";
 import { sovereignAccountKeys } from "./useSovereignAccountSlicesViewModel";
 import { useSecurityPasskeyActions } from "./useSecurityPasskeyActions";
+import { usePasswordChangeRecovery } from "./usePasswordChangeRecovery";
 import { isSudoCancelledError } from "../utils/sudoElevation";
 
 /** React Query key factory for security vault queries (passkeys & 2FA status). */
@@ -48,6 +50,7 @@ export function useSecurityVaultViewModel() {
   const { authRepository } = useServices();
   const queryClient = useQueryClient();
   const router = useRouter();
+  const recoverPasswordChange = usePasswordChangeRecovery();
   const tenantScope = useActiveTenantScopeKey();
   const requireMfaEnrollment = useAppStore((s) => s.requireMfaEnrollment);
   const hasConfirmed2FaRef = useRef(false);
@@ -185,6 +188,10 @@ export function useSecurityVaultViewModel() {
   });
 
   const changePasswordMutation = useMutation({
+    retry: false,
+    onError: (error) => {
+      recoverPasswordChange(error);
+    },
     mutationFn: (data: ChangePasswordRequest) =>
       securityRepo.changePassword(data, useSudoStore.getState().getValidSudoToken() ?? undefined),
     onSuccess: (result) => {
@@ -279,7 +286,9 @@ export function useSecurityVaultViewModel() {
     regenerateCodesError: errorMessageIfNotCancelled(regenerateBackupCodesMutation.error),
     changePassword: changePasswordMutation.mutateAsync,
     isChangingPassword: changePasswordMutation.isPending,
-    changePasswordError: errorMessageIfNotCancelled(changePasswordMutation.error),
+    changePasswordError: isPasswordChangedSignInRequired(changePasswordMutation.error)
+      ? null
+      : errorMessageIfNotCancelled(changePasswordMutation.error),
     passwordPolicy,
     isLoadingPasswordPolicy,
     passwordPolicyError: passwordPolicyErrorObj?.message ?? null,

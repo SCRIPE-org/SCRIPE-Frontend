@@ -268,6 +268,117 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
     expect(responseCookie(expiredRes, RELAY_COOKIE_PROD)?.maxAge).toBe(0);
   });
 
+  it.each([
+    {
+      mode: "change-password",
+      status: 401,
+      errorCode: "PASSWORD_CHANGED_SIGN_IN_REQUIRED",
+      clears: true,
+    },
+    {
+      mode: "force-change-password",
+      status: 401,
+      errorCode: "PASSWORD_CHANGED_SIGN_IN_REQUIRED",
+      clears: true,
+    },
+    { mode: "change-password", status: 401, errorCode: "INVALID_CURRENT_PASSWORD", clears: false },
+    {
+      mode: "force-change-password",
+      status: 502,
+      errorCode: "PASSWORD_CHANGED_SIGN_IN_REQUIRED",
+      clears: false,
+    },
+    {
+      mode: "admin-login",
+      status: 401,
+      errorCode: "PASSWORD_CHANGED_SIGN_IN_REQUIRED",
+      clears: false,
+    },
+  ])(
+    "handles $mode cookie expiry for $status $errorCode",
+    async ({ mode, status, errorCode, clears }) => {
+      vi.stubEnv("NODE_ENV", "production");
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => Response.json({ errorCode }, { status })),
+      );
+
+      const response = await establishSession(
+        buildJsonPostRequest(
+          "https://portal.club.com/api/auth/session/establish",
+          { mode, adminId: "fixture-admin", currentPassword: "old", newPassword: "new" },
+          {
+            host: "portal.club.com",
+            origin: "https://portal.club.com",
+            authorization: "Bearer fixture-access",
+            cookie: `${RELAY_COOKIE_PROD}=admin|fixture-refresh`,
+          },
+        ),
+      );
+
+      expect(response.status).toBe(status);
+      expect(await response.json()).toEqual({ errorCode });
+      if (clears) {
+        expect(responseCookie(response, RELAY_COOKIE_PROD)).toMatchObject({ value: "", maxAge: 0 });
+      } else {
+        expect(response.headers.has("set-cookie")).toBe(false);
+      }
+    },
+  );
+
+  it.each(["admin", "customer_account"])(
+    "expires the %s relay cookie when refresh requires a new sign-in",
+    async (principalType) => {
+      vi.stubEnv("NODE_ENV", "production");
+      const errorCode = "SESSION_ROTATED_SIGN_IN_REQUIRED";
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => Response.json({ errorCode }, { status: 401 })),
+      );
+
+      const response = await refreshSession(
+        buildJsonPostRequest(
+          "https://portal.club.com/api/auth/session/refresh",
+          {},
+          {
+            host: "portal.club.com",
+            origin: "https://portal.club.com",
+            cookie: `${RELAY_COOKIE_PROD}=${principalType}|fixture-refresh`,
+          },
+        ),
+      );
+
+      expect(response.status).toBe(401);
+      expect(await response.json()).toEqual({ errorCode });
+      expect(responseCookie(response, RELAY_COOKIE_PROD)).toMatchObject({ value: "", maxAge: 0 });
+    },
+  );
+
+  it("retains the relay cookie when refresh encounters a temporary failure", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const errorCode = "SERVICE_UNAVAILABLE";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ errorCode }, { status: 503 })),
+    );
+
+    const response = await refreshSession(
+      buildJsonPostRequest(
+        "https://portal.club.com/api/auth/session/refresh",
+        {},
+        {
+          host: "portal.club.com",
+          origin: "https://portal.club.com",
+          cookie: `${RELAY_COOKIE_PROD}=admin|fixture-refresh`,
+        },
+      ),
+    );
+
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ errorCode });
+    expect(response.headers.has("set-cookie")).toBe(false);
+  });
+
   it("forwards logoutScope on /logout and allows dev HTTP cookie fallback ONLY outside production", async () => {
     vi.stubEnv("NODE_ENV", "development");
     const calls: Array<{ url: string; body: string }> = [];
@@ -685,12 +796,42 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           host: "portal.club.com",
           origin: "https://portal.club.com",
           authorization: "Bearer current-jwt-1",
+          "x-request-nonce": "untrusted-browser-value",
+          "x-request-timestamp": "0",
           cookie: `${RELAY_COOKIE_PROD}=admin|cookie-rtok-1`,
         },
       ),
     );
     expect(logoutRes.status).toBe(200);
     expect(requests[4].headers.Authorization).toBe("Bearer current-jwt-1");
+    expect(requests[0].headers["X-Request-Nonce"]).toBeUndefined();
+    const mutations = requests.slice(2, 5);
+    for (const { headers } of mutations) {
+      expect(headers["X-Request-Nonce"]).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+      );
+      const signedSeconds = Number(headers["X-Scripe-Session-Relay-Ts"]);
+      expect(Math.floor(Number(headers["X-Request-Timestamp"]) / 1000)).toBe(signedSeconds);
+    }
+    expect(new Set(mutations.map(({ headers }) => headers["X-Request-Nonce"])).size).toBe(3);
+
+    const customerLogout = await logoutSession(
+      buildJsonPostRequest(
+        "https://portal.club.com/api/auth/session/logout",
+        { logoutScope: "app" },
+        {
+          host: "portal.club.com",
+          origin: "https://portal.club.com",
+          authorization: "Bearer current-customer",
+          cookie: `${RELAY_COOKIE_PROD}=customer_account|customer-rt`,
+        },
+      ),
+    );
+    expect(customerLogout.status).toBe(200);
+    expect(requests[5].url).toBe("https://api.scripe.org/api/v1/auth/customer-account/logout");
+    expect(requests[5].headers["X-Request-Nonce"]).toBeTruthy();
+    expect(requests[5].headers["X-Request-Timestamp"]).toMatch(/^\d{13}$/);
+    expect(JSON.parse(requests[5].body!).refreshToken).toBe("customer-rt");
   });
 
   it("prioritizes x-vercel-forwarded-for and ignores spoofed cf-connecting-ip unless SCRIPE_TRUST_CF_CONNECTING_IP=true (BFF-IP-SPOOF-01)", async () => {

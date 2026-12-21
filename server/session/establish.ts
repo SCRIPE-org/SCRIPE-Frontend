@@ -1,5 +1,6 @@
 import {
   buildSignedRelayHeaders,
+  clearRelayCookies,
   extractRelaySessionTokens,
   noStoreJson,
   resolveUpstreamUrl,
@@ -82,6 +83,14 @@ export async function establishSession(request: Request) {
     const response = noStoreJson(sanitized, upstreamResponse.status);
     if (plan.consumeSsoNonce && !(upstreamResponse.ok && isPendingContinuation)) {
       clearSsoBindingCookie(response, validation.ctx.isSecureTransport);
+    }
+
+    if (
+      upstreamResponse.status === 401 &&
+      bodyObj?.errorCode === "PASSWORD_CHANGED_SIGN_IN_REQUIRED" &&
+      (plan.mode === "change-password" || plan.mode === "force-change-password")
+    ) {
+      clearRelayCookies(response, validation.ctx.isSecureTransport);
     }
 
     if (upstreamResponse.ok) {

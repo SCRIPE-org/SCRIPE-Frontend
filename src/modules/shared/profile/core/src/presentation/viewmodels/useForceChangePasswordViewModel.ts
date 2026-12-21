@@ -20,6 +20,7 @@ import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { buildPostAuthEntryUrl } from "@core/common/redirect-safety";
 import { evaluatePasswordPolicy, findFirstPolicyViolation } from "@core/common/password-policy";
 import { container } from "@modules/profile/di";
+import { usePasswordChangeRecovery } from "./usePasswordChangeRecovery";
 
 /** ViewModel orchestrating mandatory first-login password rotation without session loss. */
 export function useForceChangePasswordViewModel() {
@@ -39,6 +40,7 @@ export function useForceChangePasswordViewModel() {
   const setDefaultRedirectPath = useAppStore((state) => state.setDefaultRedirectPath);
   const logout = useAppStore((state) => state.logout);
 
+  const recoverPasswordChange = usePasswordChangeRecovery();
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -156,6 +158,11 @@ export function useForceChangePasswordViewModel() {
           router.replace(targetUrl);
         }
       } catch (err: unknown) {
+        if (recoverPasswordChange(err)) {
+          setNewPassword("");
+          setConfirmPassword("");
+          return;
+        }
         const msg = err instanceof Error ? err.message : t("profile.common.error");
         setSubmitError(msg);
         operationError(t("profile.security.updatePassword"), undefined, msg);
@@ -179,6 +186,7 @@ export function useForceChangePasswordViewModel() {
       queryClient,
       operationSuccess,
       operationError,
+      recoverPasswordChange,
       router,
       t,
     ],

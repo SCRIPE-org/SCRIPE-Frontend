@@ -12,6 +12,7 @@ import { useSovereignAccountContextSlice } from "../viewmodels/useSovereignConte
 
 const mocks = vi.hoisted(() => ({
   replace: vi.fn(),
+  toastSuccess: vi.fn(),
   getPasswordPolicy: vi.fn(),
   changePassword: vi.fn(),
   enable2FA: vi.fn(),
@@ -40,6 +41,11 @@ vi.mock("@core/providers/i18n-provider", () => ({
     direction: "ltr" as const,
   }),
 }));
+
+vi.mock("@core/ui/sileo-toast", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@core/ui/sileo-toast")>();
+  return { ...actual, toast: { ...actual.toast, success: mocks.toastSuccess } };
+});
 
 vi.mock("@core/providers/service-provider", () => ({
   useServices: () => ({
@@ -132,6 +138,83 @@ describe("PasswordChangeForm & SecurityVault rotated token handling", () => {
     });
 
     expect(secureTokenService.getAccessToken()).toBe("hdr.payload.rotatedsig");
+  });
+
+  it.each([
+    { errorCode: "PASSWORD_CHANGED_SIGN_IN_REQUIRED", needsSignIn: true },
+    { errorCode: "INVALID_CURRENT_PASSWORD", needsSignIn: false },
+  ])(
+    "handles $errorCode after submitting a password change",
+    async ({ errorCode, needsSignIn }) => {
+      const oldToken = "hdr.payload.previoussig";
+      secureTokenService.setAccessToken(oldToken);
+      const failure = Object.assign(new Error("Session relay request failed (401)"), {
+        status: 401,
+        details: { errorCode },
+      });
+      mocks.changePassword.mockRejectedValueOnce(failure);
+      const wrapper = createWrapper();
+      const { result } = renderHook(() => useSecurityVaultViewModel(), { wrapper });
+
+      await waitFor(() => expect(result.current.passwordPolicy).toEqual(POLICY));
+      await act(async () => {
+        await expect(
+          result.current.changePassword({
+            currentPassword: "OldPassword1",
+            newPassword: "NewPassword123",
+          }),
+        ).rejects.toBe(failure);
+      });
+
+      expect(mocks.changePassword).toHaveBeenCalledTimes(1);
+      expect(mocks.refreshToken).not.toHaveBeenCalled();
+      if (needsSignIn) {
+        expect(result.current.changePasswordError).toBeNull();
+        expect(secureTokenService.getAccessToken()).toBeNull();
+        expect(mocks.toastSuccess).toHaveBeenCalledWith(
+          "profile.security.passwordChangedSignInRequired",
+        );
+        expect(mocks.replace).toHaveBeenCalledWith("/login?logged_out=1");
+      } else {
+        await waitFor(() => expect(result.current.changePasswordError).toBe(failure.message));
+        expect(secureTokenService.getAccessToken()).toBe(oldToken);
+        expect(mocks.toastSuccess).not.toHaveBeenCalled();
+        expect(mocks.replace).not.toHaveBeenCalled();
+      }
+    },
+  );
+
+  it("clears entered credentials when a committed change requires sign-in", async () => {
+    const onSubmit = vi.fn().mockRejectedValue(
+      Object.assign(new Error("Session relay request failed (401)"), {
+        status: 401,
+        details: { errorCode: "PASSWORD_CHANGED_SIGN_IN_REQUIRED" },
+      }),
+    );
+    render(
+      <PasswordChangeForm
+        policy={POLICY}
+        isTwoFactorEnabled={false}
+        onSubmit={onSubmit}
+        isSubmitting={false}
+        submitError={null}
+        success={false}
+      />,
+    );
+
+    const current = screen.getByLabelText("profile.security.currentPassword");
+    const next = screen.getByLabelText("profile.security.newPassword");
+    const confirm = screen.getByLabelText("profile.security.confirmPassword");
+    fireEvent.change(current, { target: { value: "OldPassword1" } });
+    fireEvent.change(next, { target: { value: "NewPassword123" } });
+    fireEvent.change(confirm, { target: { value: "NewPassword123" } });
+    fireEvent.click(screen.getByRole("button", { name: "profile.security.updatePassword" }));
+
+    await waitFor(() => expect(current).toHaveValue(""));
+    expect(next).toHaveValue("");
+    expect(confirm).toHaveValue("");
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("password-change-success")).not.toBeInTheDocument();
   });
 
   it("renders sibling-session sign-out confirmation on success and fail-closed error when policy missing", () => {
