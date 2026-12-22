@@ -545,4 +545,65 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
     expect(projected?.governedThemeMode).toBe("system");
     expect(projected?.settingsVersion).toBe(0);
   });
+
+  it("discards stale in-flight branding responses on context transition and refetches in place while keeping logout fetch-free", async () => {
+    let resolveStale!: (value: Record<string, unknown>) => void;
+    const stalePromise = new Promise<Record<string, unknown>>((resolve) => {
+      resolveStale = resolve;
+    });
+
+    mockApiGet.mockReturnValueOnce(stalePromise).mockResolvedValueOnce({
+      tenantId: "enc-fresh",
+      name: "Fresh Club",
+      companyName: "Fresh Club",
+      displayName: "Fresh Club",
+      primaryColor: "#0EA5E9",
+      isSafeMode: false,
+      allowAdminThemeOverride: true,
+      settingsVersion: 2,
+    });
+
+    render(
+      <TenantBrandingProvider>
+        <BrandingProbe />
+      </TenantBrandingProvider>,
+    );
+
+    await waitFor(() => {
+      expect(mockApiGet).toHaveBeenCalledTimes(1);
+    });
+
+    // Fire an in-place context transition while username/tenantCode/hasToken stay identical
+    await act(async () => {
+      for (const cb of contextCleanupListeners) cb();
+    });
+
+    await waitFor(() => {
+      expect(mockApiGet).toHaveBeenCalledTimes(2);
+      expect(screen.getByTestId("app-name").textContent).toBe("Fresh Club");
+    });
+
+    // Late resolution of pre-transition request MUST NOT overwrite Fresh Club
+    await act(async () => {
+      resolveStale({
+        tenantId: "enc-stale",
+        name: "Stale Club",
+        companyName: "Stale Club",
+        displayName: "Stale Club",
+        primaryColor: "#EF4444",
+        isSafeMode: false,
+      });
+      await Promise.resolve();
+    });
+
+    expect(screen.getByTestId("app-name").textContent).toBe("Fresh Club");
+
+    // Session logout cleanup clears branding WITHOUT triggering any refetch
+    const callsBeforeLogout = mockApiGet.mock.calls.length;
+    await act(async () => {
+      for (const cb of sessionCleanupListeners) cb();
+    });
+    expect(screen.getByTestId("app-name").textContent).toBe(BRAND.name);
+    expect(mockApiGet).toHaveBeenCalledTimes(callsBeforeLogout);
+  });
 });

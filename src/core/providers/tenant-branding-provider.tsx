@@ -138,10 +138,12 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
   );
   const [isLoading, setIsLoading] = useState(true);
   const [refreshNonce, setRefreshNonce] = useState(0);
+  const generationRef = useRef(0);
   const preMfaCacheRef = useRef<Map<string, TenantBrandingData | null>>(new Map());
 
   useEffect(() => {
     const handleRefresh = () => {
+      generationRef.current += 1;
       preMfaCacheRef.current.clear();
       setRefreshNonce((n) => n + 1);
     };
@@ -151,12 +153,20 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
 
   useEffect(() => {
     const clearBrandingState = () => {
+      generationRef.current += 1;
       preMfaCacheRef.current.clear();
       setBranding(null);
       setBrandingSource("none");
     };
+    const handleContextTransition = () => {
+      clearBrandingState();
+      // In-place realm/permission transitions may keep username/tenantCode/hasToken
+      // identical; bump refreshNonce so branding refetches under the new generation
+      // while session logout stays strictly fetch-free.
+      setRefreshNonce((n) => n + 1);
+    };
     const unsubSession = registerSessionCleanupCallback(clearBrandingState);
-    const unsubContext = registerContextTransitionCleanupCallback(clearBrandingState);
+    const unsubContext = registerContextTransitionCleanupCallback(handleContextTransition);
     return () => {
       unsubSession();
       unsubContext();
@@ -170,6 +180,7 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
       const nextHasToken = secureTokenService.hasToken();
       setHasToken(nextHasToken);
       if (!nextHasToken) {
+        generationRef.current += 1;
         preMfaCacheRef.current.clear();
         setBranding(null);
         setBrandingSource("none");
@@ -197,6 +208,8 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
     }
 
     let cancelled = false;
+    const requestGeneration = generationRef.current;
+    const isStale = () => cancelled || generationRef.current !== requestGeneration;
 
     // SCRIPE-1120: While mandatory MFA enrollment (`mfa_enroll=true`) or forced password
     // change (`mcp=true`) is active, NEVER call the protected authenticated
@@ -251,19 +264,19 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
               : await api.get<Record<string, unknown>>(resolveUrl);
           const projected = projectSafePublicBranding(raw);
 
-          if (!cancelled) {
+          if (!isStale()) {
             preMfaCacheRef.current.set(realmScopeKey, projected);
             setBranding(projected);
             setBrandingSource(projected ? "pre-mfa-public" : "none");
           }
         } catch {
           // Unverified/unknown domain or transient error → fail safely to platform BRAND defaults
-          if (!cancelled) {
+          if (!isStale()) {
             setBranding(null);
             setBrandingSource("none");
           }
         } finally {
-          if (!cancelled) {
+          if (!isStale()) {
             setIsLoading(false);
             window.dispatchEvent(new Event("tenant-branding-loaded"));
           }
@@ -281,7 +294,7 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
         const api = getModuleApiService("IDENTITY");
         const data = await api.get<TenantBrandingData>(TENANTS_ENDPOINTS.TENANTS.CURRENT_BRANDING);
 
-        if (!cancelled) {
+        if (!isStale()) {
           if (data) {
             setBranding(data);
             setBrandingSource("authenticated");
@@ -292,12 +305,12 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
         }
       } catch {
         // System admin or error → use platform defaults
-        if (!cancelled) {
+        if (!isStale()) {
           setBranding(null);
           setBrandingSource("none");
         }
       } finally {
-        if (!cancelled) {
+        if (!isStale()) {
           setIsLoading(false);
           // Signal SettingsProvider that branding fetch is done
           // (even if dashboardThemeJson is null — SettingsProvider should finalize)
