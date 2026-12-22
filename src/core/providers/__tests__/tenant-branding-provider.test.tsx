@@ -1,27 +1,68 @@
 import React from "react";
-import { act, cleanup, render, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { BRAND } from "@core/config/branding";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
+import { TENANTS_ENDPOINTS } from "@core/config/api-endpoints";
 
-const { mockApiGet, mockAppState } = vi.hoisted(() => ({
+const {
+  mockApiGet,
+  mockApiGetPublic,
+  mockAppState,
+  tokenState,
+  tokenListeners,
+  sessionCleanupListeners,
+  contextCleanupListeners,
+} = vi.hoisted(() => ({
   mockApiGet: vi.fn(),
+  mockApiGetPublic: vi.fn(),
   mockAppState: {
     isAuthenticated: true,
-    user: { username: "admin@club.org" },
+    user: { username: "admin@club.org" } as { username: string; tenantCode?: string | null } | null,
+    requireMfaEnrollment: false,
+    mustChangePassword: false,
+    tenantCode: null as string | null,
     setSidebarOpen: vi.fn(),
   },
+  tokenState: {
+    hasToken: true,
+  },
+  tokenListeners: new Set<() => void>(),
+  sessionCleanupListeners: new Set<() => void>(),
+  contextCleanupListeners: new Set<() => void>(),
 }));
 
 vi.mock("@core/common/secure-token-service", () => ({
   secureTokenService: {
-    hasToken: () => true,
-    subscribe: () => () => {},
+    hasToken: () => tokenState.hasToken,
+    subscribe: (listener: () => void) => {
+      tokenListeners.add(listener);
+      return () => {
+        tokenListeners.delete(listener);
+      };
+    },
+  },
+}));
+
+vi.mock("@core/common/session-cleanup-registry", () => ({
+  registerSessionCleanupCallback: (cb: () => void) => {
+    sessionCleanupListeners.add(cb);
+    return () => {
+      sessionCleanupListeners.delete(cb);
+    };
+  },
+  registerContextTransitionCleanupCallback: (cb: () => void) => {
+    contextCleanupListeners.add(cb);
+    return () => {
+      contextCleanupListeners.delete(cb);
+    };
   },
 }));
 
 vi.mock("@core/services/api-factory", () => ({
   getModuleApiService: () => ({
     get: mockApiGet,
+    getPublic: mockApiGetPublic,
   }),
 }));
 
@@ -30,25 +71,57 @@ vi.mock("@core/store/useAppStore", () => ({
 }));
 
 vi.mock("@core/hooks/use-resolved-file-url", () => ({
-  useResolvedFileUrl: (url: string | null | undefined) => url ?? null,
+  useResolvedFileUrl: (url: string | null | undefined) => url ?? "",
 }));
 
 vi.mock("@core/providers/theme-provider", () => ({
-  useTheme: () => ({ setTheme: vi.fn() }),
+  useTheme: () => ({ setTheme: vi.fn(), resolvedTheme: "light" }),
 }));
 
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({ setLanguage: vi.fn() }),
 }));
 
-import { TenantBrandingProvider } from "../tenant-branding-provider";
+import { TenantBrandingProvider, useTenantBranding } from "../tenant-branding-provider";
+import {
+  normalizeSafeTenantCode,
+  normalizeSafeTenantDomain,
+  projectSafePublicBranding,
+  resolvePreMfaBrandingLookup,
+} from "../pre-mfa-branding";
 
-describe("TenantBrandingProvider refresh metadata & null mirror clearing", () => {
+function BrandingProbe() {
+  const ctx = useTenantBranding();
+  return (
+    <div>
+      <span data-testid="app-name">{ctx.appName}</span>
+      <span data-testid="logo-url">{ctx.vectorLogoUrl}</span>
+      <span data-testid="primary-color">{ctx.primaryColor ?? "none"}</span>
+      <span data-testid="theme-mode">{ctx.governedThemeMode}</span>
+      <span data-testid="is-tenant">{String(ctx.isTenantContext)}</span>
+      <span data-testid="is-loading">{String(ctx.isLoading)}</span>
+      <span data-testid="dashboard-theme">{ctx.dashboardThemeJson ?? "none"}</span>
+    </div>
+  );
+}
+
+describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre-MFA governance", () => {
   const storageBacking = new Map<string, string>();
 
   beforeEach(() => {
     vi.clearAllMocks();
     storageBacking.clear();
+    tokenListeners.clear();
+    sessionCleanupListeners.clear();
+    contextCleanupListeners.clear();
+    tokenState.hasToken = true;
+    mockAppState.isAuthenticated = true;
+    mockAppState.user = { username: "admin@club.org" };
+    mockAppState.requireMfaEnrollment = false;
+    mockAppState.mustChangePassword = false;
+    mockAppState.tenantCode = null;
+    window.history.replaceState({}, "", "/");
+
     vi.spyOn(window.localStorage, "getItem").mockImplementation(
       (key: string) => storageBacking.get(key) ?? null,
     );
@@ -156,5 +229,320 @@ describe("TenantBrandingProvider refresh metadata & null mirror clearing", () =>
       expect(cleared.layoutTemplate).toBeUndefined();
       expect(cleared._allowAdminOverride).toBe(true);
     });
+  });
+
+  it("suppresses authenticated CURRENT_BRANDING fetch during MFA enrollment and renders strictly allowlisted public projection from /customization/resolve", async () => {
+    mockAppState.requireMfaEnrollment = true;
+    mockAppState.tenantCode = "ahly";
+    mockApiGetPublic.mockResolvedValueOnce({
+      tenantId: "enc-ahly",
+      name: "Al-Ahly SC",
+      companyName: "Al-Ahly Sports Club",
+      displayName: "Al-Ahly SC",
+      logoUrl: "https://cdn.scripe.org/ahly/logo.png",
+      darkLogoUrl: "https://cdn.scripe.org/ahly/logo-dark.png",
+      faviconUrl: "https://cdn.scripe.org/ahly/favicon.ico",
+      verifiedDomain: "ahly.scripe.org",
+      primaryColor: "#C8102E",
+      secondaryColor: "#111111",
+      governedThemeMode: "dark",
+      termsOfServiceUrl: "https://ahly.scripe.org/terms",
+      privacyPolicyUrl: "https://ahly.scripe.org/privacy",
+      // Non-public / policy / draft / dashboard-theme fields MUST be stripped pre-MFA:
+      draftBrandingJson: '{"secret":"unpublished-draft"}',
+      dashboardThemeJson: '{"theme":"dark","layoutTemplate":"sidebar"}',
+      allowAdminThemeOverride: false,
+      allowedAdminSettingsJson: '["colorTheme"]',
+      passwordPolicy: { minLength: 16 },
+      authenticationMode: "SsoOnly",
+      status: "suspended",
+      statusReason: "internal-billing-note",
+      isSafeMode: false,
+    });
+
+    const loadedSpy = vi.fn();
+    window.addEventListener("tenant-branding-loaded", loadedSpy);
+
+    render(
+      <TenantBrandingProvider>
+        <BrandingProbe />
+      </TenantBrandingProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("is-loading").textContent).toBe("false");
+    });
+
+    // Protected authenticated branding endpoint MUST NOT be called under MFA wall (zero 403s)
+    expect(mockApiGet).not.toHaveBeenCalled();
+    expect(mockApiGetPublic).toHaveBeenCalledTimes(1);
+    expect(mockApiGetPublic).toHaveBeenCalledWith(`${TENANTS_ENDPOINTS.TENANTS.RESOLVE}?code=AHLY`);
+
+    expect(screen.getByTestId("app-name").textContent).toBe("Al-Ahly SC");
+    expect(screen.getByTestId("logo-url").textContent).toBe("https://cdn.scripe.org/ahly/logo.png");
+    expect(screen.getByTestId("primary-color").textContent).toBe("#C8102E");
+    expect(screen.getByTestId("theme-mode").textContent).toBe("dark");
+    expect(screen.getByTestId("is-tenant").textContent).toBe("true");
+    // Dashboard theme JSON and localStorage preference sync MUST remain stripped pre-MFA
+    expect(screen.getByTestId("dashboard-theme").textContent).toBe("none");
+    expect(storageBacking.get(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS)).toBeUndefined();
+    expect(loadedSpy).toHaveBeenCalled();
+
+    window.removeEventListener("tenant-branding-loaded", loadedSpy);
+  });
+
+  it("falls back safely to platform BRAND defaults without network errors when MFA enrollment is pending on a platform host with no tenant code", async () => {
+    mockAppState.requireMfaEnrollment = true;
+    mockAppState.tenantCode = null;
+
+    render(
+      <TenantBrandingProvider>
+        <BrandingProbe />
+      </TenantBrandingProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("is-loading").textContent).toBe("false");
+    });
+
+    expect(mockApiGet).not.toHaveBeenCalled();
+    expect(mockApiGetPublic).not.toHaveBeenCalled();
+    expect(screen.getByTestId("app-name").textContent).toBe(BRAND.name);
+    expect(screen.getByTestId("is-tenant").textContent).toBe("false");
+  });
+
+  it("fails closed to platform BRAND defaults when /customization/resolve rejects an unverified/unknown domain during MFA enrollment and upgrades cleanly after MFA completes", async () => {
+    mockAppState.requireMfaEnrollment = true;
+    mockAppState.tenantCode = "UNKNOWN";
+    mockApiGetPublic.mockRejectedValueOnce({ status: 404 });
+
+    const { rerender } = render(
+      <TenantBrandingProvider>
+        <BrandingProbe />
+      </TenantBrandingProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("is-loading").textContent).toBe("false");
+    });
+
+    expect(mockApiGet).not.toHaveBeenCalled();
+    expect(mockApiGetPublic).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("app-name").textContent).toBe(BRAND.name);
+    expect(screen.getByTestId("is-tenant").textContent).toBe("false");
+
+    // Once MFA enrollment completes, provider MUST fetch authenticated CURRENT_BRANDING
+    mockAppState.requireMfaEnrollment = false;
+    mockApiGet.mockResolvedValueOnce({
+      tenantId: "enc-ahly",
+      name: "Al-Ahly SC",
+      companyName: "Al-Ahly Sports Club",
+      displayName: "Al-Ahly SC",
+      logoUrl: "https://cdn.scripe.org/ahly/logo.png",
+      faviconUrl: null,
+      primaryColor: "#C8102E",
+      secondaryColor: null,
+      loginBrandingJson: null,
+      loginTextOverridesJson: null,
+      dashboardThemeJson: JSON.stringify({ colorTheme: "lime" }),
+      termsOfServiceUrl: null,
+      privacyPolicyUrl: null,
+      isSafeMode: false,
+      allowAdminThemeOverride: true,
+      allowedAdminSettingsJson: null,
+      settingsVersion: 4,
+    });
+
+    rerender(
+      <TenantBrandingProvider>
+        <BrandingProbe />
+      </TenantBrandingProvider>,
+    );
+
+    await waitFor(() => {
+      expect(mockApiGet).toHaveBeenCalledWith(TENANTS_ENDPOINTS.TENANTS.CURRENT_BRANDING);
+      expect(screen.getByTestId("app-name").textContent).toBe("Al-Ahly SC");
+    });
+    const synced = JSON.parse(storageBacking.get(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS) || "{}");
+    expect(synced._settingsVersion).toBe(4);
+    expect(synced.colorTheme).toBe("lime");
+  });
+
+  it("suppresses protected branding fetch while mustChangePassword wall is active too", async () => {
+    mockAppState.mustChangePassword = true;
+    mockAppState.tenantCode = "CITY";
+    mockApiGetPublic.mockResolvedValueOnce({
+      tenantId: "enc-city",
+      name: "City Club",
+      companyName: "City Club",
+      logoUrl: null,
+      faviconUrl: null,
+      primaryColor: "#0055AA",
+      isSafeMode: false,
+    });
+
+    render(
+      <TenantBrandingProvider>
+        <BrandingProbe />
+      </TenantBrandingProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("app-name").textContent).toBe("City Club");
+    });
+    expect(mockApiGet).not.toHaveBeenCalled();
+    expect(mockApiGetPublic).toHaveBeenCalledWith(`${TENANTS_ENDPOINTS.TENANTS.RESOLVE}?code=CITY`);
+  });
+
+  it("clears pre-MFA branding cache and resets to platform defaults on logout, token expiry, and tenant context transition", async () => {
+    mockAppState.requireMfaEnrollment = true;
+    mockAppState.tenantCode = "AHLY";
+    mockApiGetPublic
+      .mockResolvedValueOnce({
+        tenantId: "enc-ahly",
+        name: "Al-Ahly SC",
+        companyName: "Al-Ahly SC",
+        primaryColor: "#C8102E",
+        isSafeMode: false,
+      })
+      .mockResolvedValueOnce({
+        tenantId: "enc-city",
+        name: "City Club",
+        companyName: "City Club",
+        primaryColor: "#0055AA",
+        isSafeMode: false,
+      });
+
+    const { rerender } = render(
+      <TenantBrandingProvider>
+        <BrandingProbe />
+      </TenantBrandingProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("app-name").textContent).toBe("Al-Ahly SC");
+    });
+
+    // Session expiry (token cleared) MUST immediately wipe branding & cache
+    await act(async () => {
+      tokenState.hasToken = false;
+      for (const listener of tokenListeners) listener();
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId("app-name").textContent).toBe(BRAND.name);
+      expect(screen.getByTestId("is-tenant").textContent).toBe("false");
+    });
+
+    // Switch tenant/user realm and re-authenticate under MFA wall -> must NOT leak AHLY branding
+    tokenState.hasToken = true;
+    mockAppState.user = { username: "admin@city.org" };
+    mockAppState.tenantCode = "CITY";
+    await act(async () => {
+      for (const cb of contextCleanupListeners) cb();
+      for (const listener of tokenListeners) listener();
+    });
+    rerender(
+      <TenantBrandingProvider>
+        <BrandingProbe />
+      </TenantBrandingProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("app-name").textContent).toBe("City Club");
+    });
+
+    // Full logout cleanup callback MUST clear branding immediately
+    await act(async () => {
+      mockAppState.isAuthenticated = false;
+      mockAppState.user = null;
+      for (const cb of sessionCleanupListeners) cb();
+    });
+    rerender(
+      <TenantBrandingProvider>
+        <BrandingProbe />
+      </TenantBrandingProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("app-name").textContent).toBe(BRAND.name);
+      expect(screen.getByTestId("primary-color").textContent).toBe("none");
+    });
+  });
+
+  it("enforces strict domain/code sanitization, strips unsafe URLs/colors, and rejects safe-mode/draft payloads in projectSafePublicBranding", () => {
+    expect(normalizeSafeTenantCode("ahly_01")).toBe("AHLY_01");
+    expect(normalizeSafeTenantCode("../evil")).toBeNull();
+    expect(normalizeSafeTenantCode("ahly\r\nX-Injected: 1")).toBeNull();
+
+    expect(normalizeSafeTenantDomain("ahly.scripe.org")).toBe("ahly.scripe.org");
+    expect(normalizeSafeTenantDomain("localhost")).toBeNull();
+    expect(normalizeSafeTenantDomain("admin.scripe.org")).toBeNull();
+    expect(normalizeSafeTenantDomain("evil.com/path")).toBeNull();
+    expect(normalizeSafeTenantDomain("ahly.scripe.org\n")).toBeNull();
+
+    expect(
+      resolvePreMfaBrandingLookup({
+        tenantCode: null,
+        hostname: "localhost",
+        search: "?_tenant=city",
+      }),
+    ).toEqual({ code: "CITY", scopeKey: "code:CITY" });
+    expect(
+      resolvePreMfaBrandingLookup({
+        tenantCode: null,
+        hostname: "ahly.scripe.org",
+        search: "",
+      }),
+    ).toEqual({ domain: "ahly.scripe.org", scopeKey: "domain:ahly.scripe.org" });
+    expect(
+      resolvePreMfaBrandingLookup({
+        tenantCode: null,
+        hostname: "localhost",
+        search: "?_tenant=../bad",
+      }),
+    ).toBeNull();
+
+    // Safe mode fails closed to platform defaults
+    expect(
+      projectSafePublicBranding({
+        name: "Al-Ahly",
+        isSafeMode: true,
+      }),
+    ).toBeNull();
+
+    // Unsafe script-scheme URLs, CSS injection colors, and draft/policy fields are stripped
+    const unsafeScriptLogo = ["java", "script:alert(1)"].join("");
+    const unsafeScriptTerms = ["java", "script:void(0)"].join("");
+    const projected = projectSafePublicBranding({
+      tenantId: "enc-1",
+      name: "Acme Club",
+      logoUrl: unsafeScriptLogo,
+      darkLogoUrl: "//evil.example/logo.png",
+      faviconUrl: "/api/v1/downloads/session-123",
+      primaryColor: "red; background:url(https://evil.example)",
+      secondaryColor: "#22C55E",
+      termsOfServiceUrl: unsafeScriptTerms,
+      privacyPolicyUrl: "https://acme.example/privacy",
+      dashboardThemeJson: '{"theme":"dark"}',
+      draftBrandingJson: '{"unpublished":true}',
+      allowAdminThemeOverride: false,
+      allowedAdminSettingsJson: '["theme"]',
+      governedThemeMode: "invalid-mode",
+      isSafeMode: false,
+    });
+
+    expect(projected).not.toBeNull();
+    expect(projected?.logoUrl).toBeNull();
+    expect(projected?.darkLogoUrl).toBeNull();
+    expect(projected?.faviconUrl).toBe("/api/v1/downloads/session-123");
+    expect(projected?.primaryColor).toBeNull();
+    expect(projected?.secondaryColor).toBe("#22C55E");
+    expect(projected?.termsOfServiceUrl).toBeNull();
+    expect(projected?.privacyPolicyUrl).toBe("https://acme.example/privacy");
+    expect(projected?.dashboardThemeJson).toBeNull();
+    expect(projected?.allowedAdminSettingsJson).toBeNull();
+    expect(projected?.allowAdminThemeOverride).toBe(true);
+    expect(projected?.governedThemeMode).toBe("system");
+    expect(projected?.settingsVersion).toBe(0);
   });
 });
