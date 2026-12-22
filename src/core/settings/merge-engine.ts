@@ -56,10 +56,11 @@ export const DEFAULT_OVERRIDE_CONTROL: OverrideControl = {
 //      This covers the Wave C culls (headerStyle, sidebarStyle,
 //      sidebarPosition, customPrimaryColor, customSecondaryColor,
 //      customLightBgColor, customDarkBgColor, showToastIcons, toastDuration,
-//      compactMode) and the 15 retired SCRIPE-818 component skin fields
+//      compactMode) and the 16 retired component skin fields
 //      (buttonStyle, navigationStyle, iconStyle, inputStyle, badgeStyle,
-//      avatarStyle, formStyle, loadingStyle, modalStyle, treeStyle,
-//      datePickerStyle, calendarStyle, switchStyle, checkboxStyle, radioStyle).
+//      avatarStyle, formStyle, loadingStyle, tooltipStyle, modalStyle,
+//      treeStyle, datePickerStyle, calendarStyle, switchStyle, checkboxStyle,
+//      radioStyle).
 //   2. MAP retired variant values to their survivors — toastStyle and
 //      backgroundMode "custom".
 

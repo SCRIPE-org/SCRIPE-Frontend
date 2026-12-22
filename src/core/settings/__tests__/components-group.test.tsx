@@ -79,6 +79,7 @@ describe("ComponentsGroup settings", () => {
       "Badge Style",
       "Avatar Style",
       "Form Style",
+      "Tooltip Style",
       "Modal Style",
       "Tree Style",
       "Date Picker Style",

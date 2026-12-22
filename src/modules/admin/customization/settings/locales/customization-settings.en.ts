@@ -1401,44 +1401,6 @@ export const en = {
         },
       },
     },
-    tooltipStyle: {
-      title: "Tooltip Style",
-      description: "Choose how tooltips should appear",
-      options: {
-        default: {
-          name: "Default",
-          description: "Standard tooltip",
-        },
-        rounded: {
-          name: "Rounded",
-          description: "Rounded corners",
-        },
-        sharp: {
-          name: "Sharp",
-          description: "Sharp corners",
-        },
-        bubble: {
-          name: "Bubble",
-          description: "Speech bubble style",
-        },
-        glass: {
-          name: "Glass",
-          description: "Glassmorphism with blur effect",
-        },
-        neon: {
-          name: "Neon",
-          description: "Glowing neon style",
-        },
-        minimal: {
-          name: "Minimal",
-          description: "Clean minimal design",
-        },
-        elegant: {
-          name: "Elegant",
-          description: "Sophisticated gradient style",
-        },
-      },
-    },
     badgeStyle: {
       title: "Badge Style",
       description: "Choose the style for badges and status indicators",

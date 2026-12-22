@@ -37,7 +37,7 @@ describe("migrateStoredSettings", () => {
     expect(migrated.colorThemeCustomized).toBeUndefined();
   });
 
-  it("drops the 15 retired component skin keys from legacy persisted blobs without failing", () => {
+  it("drops the 16 retired component skin keys from legacy persisted blobs without failing", () => {
     const raw: Record<string, unknown> = {
       tableStyle: "compact",
       buttonStyle: "sharp",
@@ -48,6 +48,7 @@ describe("migrateStoredSettings", () => {
       avatarStyle: "hexagon",
       formStyle: "glass",
       loadingStyle: "dots",
+      tooltipStyle: "neon",
       modalStyle: "drawer",
       treeStyle: "cards",
       datePickerStyle: "elegant",
@@ -69,6 +70,7 @@ describe("migrateStoredSettings", () => {
       "avatarStyle",
       "formStyle",
       "loadingStyle",
+      "tooltipStyle",
       "modalStyle",
       "treeStyle",
       "datePickerStyle",

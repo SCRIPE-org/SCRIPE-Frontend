@@ -37,7 +37,6 @@ export {
   type LogoType,
   type LogoAnimation,
   type LogoSize,
-  type TooltipStyle,
   type ToastDesign,
   type SelectStyle,
   type ToastStyle,
