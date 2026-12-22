@@ -22,7 +22,7 @@ export function useEmployeePersonalRecord(id: string, isCurrent: () => boolean) 
   const [editPersonalForm, setEditPersonalForm] = useState({
     dateOfBirth: "",
     gender: "",
-    nationality: "Egyptian",
+    nationality: "",
     maritalStatus: "Single",
     militaryStatus: "NotApplicable",
     nationalId: "",
@@ -64,7 +64,7 @@ export function useEmployeePersonalRecord(id: string, isCurrent: () => boolean) 
     setEditPersonalForm({
       dateOfBirth: personalRecord?.dateOfBirth ? personalRecord.dateOfBirth.split("T")[0] : "",
       gender: personalRecord?.gender || "",
-      nationality: personalRecord?.nationality || "Egyptian",
+      nationality: personalRecord?.nationality || "",
       maritalStatus: personalRecord?.maritalStatus || "Single",
       militaryStatus: personalRecord?.militaryStatus || "NotApplicable",
       nationalId: masked ? "" : personalRecord?.nationalId || "",

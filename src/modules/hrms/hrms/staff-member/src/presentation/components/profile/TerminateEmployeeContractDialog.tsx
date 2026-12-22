@@ -55,6 +55,11 @@ export function TerminateEmployeeContractDialog({ vm }: Props) {
             <Input
               id="contract-term-date"
               type="date"
+              min={
+                vm.selectedContract?.startDate
+                  ? vm.selectedContract.startDate.split("T")[0]
+                  : undefined
+              }
               value={vm.terminateContractForm.terminationDate}
               onChange={(e) =>
                 vm.setTerminateContractForm((prev) => ({

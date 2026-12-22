@@ -121,10 +121,16 @@ export function useJobGradesViewModel() {
     setSaveError(null);
 
     try {
+      const normalizedSortOrder = Number(formData.level);
+      const sortOrder =
+        Number.isFinite(normalizedSortOrder) && normalizedSortOrder >= 0
+          ? Math.trunc(normalizedSortOrder)
+          : 1;
       if (editingItem) {
         await repo.update(editingItem.id, {
+          code: formData.code.trim(),
           label: formData.label.trim(),
-          level: Number(formData.level) || 1,
+          sortOrder,
           description: formData.description.trim() || null,
           isActive: formData.isActive,
         });
@@ -132,7 +138,7 @@ export function useJobGradesViewModel() {
         await repo.create({
           code: formData.code.trim(),
           label: formData.label.trim(),
-          level: Number(formData.level) || 1,
+          sortOrder,
           description: formData.description.trim() || null,
           isActive: formData.isActive,
         });

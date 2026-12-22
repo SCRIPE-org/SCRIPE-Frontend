@@ -860,6 +860,7 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
               <Input
                 id="terminate-date"
                 type="date"
+                min={vm.employee?.hireDate ? vm.employee.hireDate.split("T")[0] : undefined}
                 value={vm.terminateForm.endDate}
                 onChange={(e) =>
                   vm.setTerminateForm((prev) => ({ ...prev, endDate: e.target.value }))

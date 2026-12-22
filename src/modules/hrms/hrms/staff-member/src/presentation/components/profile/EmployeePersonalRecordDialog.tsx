@@ -6,9 +6,27 @@ import { PhoneInput } from "@core/ui/phone-input";
 import { Label } from "@core/ui/label";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import { isEgyptianNationality } from "@core/common/egypt-validation";
+import { isEgyptianNationality, validateEgyptNationalId } from "@core/common/egypt-validation";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { EmployeeProfileVm } from "./profile-types";
+
+function parseEgyptianNationalIdMeta(
+  nid: string,
+): { dateOfBirth: string; gender: "Male" | "Female" } | null {
+  const trimmed = nid.trim();
+  if (!validateEgyptNationalId(trimmed, "Egyptian").isValid || trimmed.length !== 14) {
+    return null;
+  }
+  const century = trimmed[0] === "2" ? 1900 : 2000;
+  const year = century + Number(trimmed.slice(1, 3));
+  const month = trimmed.slice(3, 5);
+  const day = trimmed.slice(5, 7);
+  const genderDigit = Number(trimmed[12]);
+  return {
+    dateOfBirth: `${year}-${month}-${day}`,
+    gender: genderDigit % 2 === 1 ? "Male" : "Female",
+  };
+}
 type Props = {
   vm: Pick<
     EmployeeProfileVm,
@@ -92,6 +110,7 @@ export function EmployeePersonalRecordDialog({ vm }: Props) {
               <Input
                 id="pers-nationality"
                 value={vm.editPersonalForm.nationality}
+                placeholder={t("staffMember.profile.nationalityPlaceholder")}
                 onChange={(e) =>
                   vm.setEditPersonalForm((p) => ({ ...p, nationality: e.target.value }))
                 }
@@ -176,9 +195,20 @@ export function EmployeePersonalRecordDialog({ vm }: Props) {
                     : "2900101..."
                 }
                 value={vm.editPersonalForm.nationalId}
-                onChange={(e) =>
-                  vm.setEditPersonalForm((p) => ({ ...p, nationalId: e.target.value }))
-                }
+                onChange={(e) => {
+                  const nextNid = e.target.value;
+                  vm.setEditPersonalForm((p) => {
+                    const updated = { ...p, nationalId: nextNid };
+                    if (isEgyptianNationality(p.nationality)) {
+                      const meta = parseEgyptianNationalIdMeta(nextNid);
+                      if (meta) {
+                        if (!p.dateOfBirth) updated.dateOfBirth = meta.dateOfBirth;
+                        if (!p.gender) updated.gender = meta.gender;
+                      }
+                    }
+                    return updated;
+                  });
+                }}
                 className="mt-1 border-nx-line bg-nx-surface text-nx-ink font-mono text-start"
               />
               {vm.personalRecord?.isMasked && vm.personalRecord.nationalId && (

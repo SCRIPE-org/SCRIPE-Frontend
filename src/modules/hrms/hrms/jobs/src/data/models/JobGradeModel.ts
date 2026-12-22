@@ -5,7 +5,8 @@ export interface JobGradeJson {
   id: string;
   code: string;
   label: string;
-  level: number;
+  sortOrder?: number;
+  level?: number;
   description?: string | null;
   isActive: boolean;
   createdAt: string;
@@ -35,11 +36,12 @@ export class JobGradeModel {
   ) {}
 
   static fromJson(json: JobGradeJson): JobGradeModel {
+    const resolvedSortOrder = json.sortOrder ?? json.level ?? 0;
     return new JobGradeModel(
       json.id,
       json.code,
       json.label,
-      json.level,
+      resolvedSortOrder,
       json.description ?? null,
       json.isActive,
       json.createdAt,
@@ -52,6 +54,7 @@ export class JobGradeModel {
       id: this.id,
       code: this.code,
       label: this.label,
+      sortOrder: this.level,
       level: this.level,
       description: this.description,
       isActive: this.isActive,
