@@ -9,7 +9,7 @@
  * System admins (no tenant) receive null → uses platform defaults.
  */
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { TENANTS_ENDPOINTS } from "@core/config/api-endpoints";
 import { getModuleApiService } from "@core/services/api-factory";
 import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
@@ -19,6 +19,15 @@ import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useTheme } from "@core/providers/theme-provider";
 import { useI18n } from "@core/providers/i18n-provider";
 import { secureTokenService } from "@core/common/secure-token-service";
+import {
+  registerContextTransitionCleanupCallback,
+  registerSessionCleanupCallback,
+} from "@core/common/session-cleanup-registry";
+import {
+  buildPreMfaBrandingResolveUrl,
+  projectSafePublicBranding,
+  resolvePreMfaBrandingLookup,
+} from "./pre-mfa-branding";
 
 // ─── Types ────────────────────────────────────────────────
 
@@ -117,54 +126,175 @@ interface TenantBrandingProviderProps {
 export function TenantBrandingProvider({ children }: TenantBrandingProviderProps) {
   const isAuthenticated = useAppStore((s) => s.isAuthenticated);
   const user = useAppStore((s) => s.user);
+  const requireMfaEnrollment = useAppStore((s) => Boolean(s.requireMfaEnrollment));
+  const mustChangePassword = useAppStore((s) => Boolean(s.mustChangePassword));
+  const tenantCode = useAppStore((s) => s.tenantCode);
   const setSidebarOpen = useAppStore((s) => s.setSidebarOpen);
   const { setTheme, resolvedTheme } = useTheme();
   const { setLanguage } = useI18n();
   const [branding, setBranding] = useState<TenantBrandingData | null>(null);
+  const [brandingSource, setBrandingSource] = useState<"none" | "pre-mfa-public" | "authenticated">(
+    "none",
+  );
   const [isLoading, setIsLoading] = useState(true);
   const [refreshNonce, setRefreshNonce] = useState(0);
+  const preMfaCacheRef = useRef<Map<string, TenantBrandingData | null>>(new Map());
 
   useEffect(() => {
-    const handleRefresh = () => setRefreshNonce((n) => n + 1);
+    const handleRefresh = () => {
+      preMfaCacheRef.current.clear();
+      setRefreshNonce((n) => n + 1);
+    };
     window.addEventListener("tenant-branding-refresh", handleRefresh);
     return () => window.removeEventListener("tenant-branding-refresh", handleRefresh);
+  }, []);
+
+  useEffect(() => {
+    const clearBrandingState = () => {
+      preMfaCacheRef.current.clear();
+      setBranding(null);
+      setBrandingSource("none");
+    };
+    const unsubSession = registerSessionCleanupCallback(clearBrandingState);
+    const unsubContext = registerContextTransitionCleanupCallback(clearBrandingState);
+    return () => {
+      unsubSession();
+      unsubContext();
+    };
   }, []);
 
   const [hasToken, setHasToken] = useState(() => secureTokenService.hasToken());
 
   useEffect(() => {
     const unsubscribe = secureTokenService.subscribe(() => {
-      setHasToken(secureTokenService.hasToken());
+      const nextHasToken = secureTokenService.hasToken();
+      setHasToken(nextHasToken);
+      if (!nextHasToken) {
+        preMfaCacheRef.current.clear();
+        setBranding(null);
+        setBrandingSource("none");
+      }
     });
     return unsubscribe;
   }, []);
 
   const username = user?.username;
+  const userTenantCode = (user as { tenantCode?: string | null } | null)?.tenantCode ?? null;
+  const effectiveTenantCode = userTenantCode ?? tenantCode ?? null;
+  const isAuthWallGated = requireMfaEnrollment || mustChangePassword;
 
   useEffect(() => {
     if (!isAuthenticated || !user || !hasToken) {
-      if (!isAuthenticated || !user) {
-        queueMicrotask(() => {
+      preMfaCacheRef.current.clear();
+      queueMicrotask(() => {
+        setBranding(null);
+        setBrandingSource("none");
+        if (!isAuthenticated || !user) {
           setIsLoading(false);
-        });
-      }
+        }
+      });
       return;
     }
 
     let cancelled = false;
+
+    // SCRIPE-1120: While mandatory MFA enrollment (`mfa_enroll=true`) or forced password
+    // change (`mcp=true`) is active, NEVER call the protected authenticated
+    // `/v1/customization/branding` endpoint (which backend middleware intentionally fails
+    // closed with HTTP 403). Instead, render a strictly allowlisted published-only public
+    // branding projection via `/v1/customization/resolve`, or fail safely to platform BRAND
+    // defaults with zero authenticated preference/storage mutations.
+    if (isAuthWallGated) {
+      const lookup = resolvePreMfaBrandingLookup({
+        tenantCode: effectiveTenantCode,
+        hostname: typeof window !== "undefined" ? window.location.hostname : null,
+        search: typeof window !== "undefined" ? window.location.search : null,
+      });
+
+      if (!lookup) {
+        queueMicrotask(() => {
+          if (!cancelled) {
+            setBranding(null);
+            setBrandingSource("none");
+            setIsLoading(false);
+            window.dispatchEvent(new Event("tenant-branding-loaded"));
+          }
+        });
+        return () => {
+          cancelled = true;
+        };
+      }
+
+      const realmScopeKey = `${username ?? "anon"}::${lookup.scopeKey}`;
+      if (preMfaCacheRef.current.has(realmScopeKey)) {
+        const cached = preMfaCacheRef.current.get(realmScopeKey) ?? null;
+        queueMicrotask(() => {
+          if (!cancelled) {
+            setBranding(cached);
+            setBrandingSource(cached ? "pre-mfa-public" : "none");
+            setIsLoading(false);
+            window.dispatchEvent(new Event("tenant-branding-loaded"));
+          }
+        });
+        return () => {
+          cancelled = true;
+        };
+      }
+
+      async function fetchPreMfaPublicBranding(targetLookup: NonNullable<typeof lookup>) {
+        try {
+          const api = getModuleApiService("IDENTITY");
+          const resolveUrl = buildPreMfaBrandingResolveUrl(targetLookup);
+          const raw =
+            typeof api.getPublic === "function"
+              ? await api.getPublic<Record<string, unknown>>(resolveUrl)
+              : await api.get<Record<string, unknown>>(resolveUrl);
+          const projected = projectSafePublicBranding(raw);
+
+          if (!cancelled) {
+            preMfaCacheRef.current.set(realmScopeKey, projected);
+            setBranding(projected);
+            setBrandingSource(projected ? "pre-mfa-public" : "none");
+          }
+        } catch {
+          // Unverified/unknown domain or transient error → fail safely to platform BRAND defaults
+          if (!cancelled) {
+            setBranding(null);
+            setBrandingSource("none");
+          }
+        } finally {
+          if (!cancelled) {
+            setIsLoading(false);
+            window.dispatchEvent(new Event("tenant-branding-loaded"));
+          }
+        }
+      }
+
+      fetchPreMfaPublicBranding(lookup);
+      return () => {
+        cancelled = true;
+      };
+    }
 
     async function fetchBranding() {
       try {
         const api = getModuleApiService("IDENTITY");
         const data = await api.get<TenantBrandingData>(TENANTS_ENDPOINTS.TENANTS.CURRENT_BRANDING);
 
-        if (!cancelled && data) {
-          setBranding(data);
+        if (!cancelled) {
+          if (data) {
+            setBranding(data);
+            setBrandingSource("authenticated");
+          } else {
+            setBranding(null);
+            setBrandingSource("none");
+          }
         }
       } catch {
         // System admin or error → use platform defaults
         if (!cancelled) {
           setBranding(null);
+          setBrandingSource("none");
         }
       } finally {
         if (!cancelled) {
@@ -188,7 +318,7 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
     // refresh instead of settling (same bug as navigation-provider.tsx's
     // contextKey). Drill-down tenant switches are unaffected: enterTenantWorld
     // already forces a full page reload, which remounts this provider anyway.
-  }, [isAuthenticated, username, hasToken, refreshNonce]);
+  }, [isAuthenticated, username, hasToken, isAuthWallGated, effectiveTenantCode, refreshNonce]);
 
   // Build the context value with fallbacks.
   // Hooks run unconditionally regardless of `branding` — each already
@@ -224,13 +354,24 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
 
   // ── Gap 2: Swap browser favicon when tenant branding is available ──
   useEffect(() => {
-    if (typeof document === "undefined" || !faviconUrl) return;
+    if (typeof document === "undefined") return;
     let link = document.querySelector("link[rel~='icon']") as HTMLLinkElement | null;
+    if (!faviconUrl) {
+      if (link && link.dataset.scripeTenantFavicon === "true") {
+        link.href = link.dataset.scripeDefaultFavicon || "/favicon.ico";
+        delete link.dataset.scripeTenantFavicon;
+      }
+      return;
+    }
     if (!link) {
       link = document.createElement("link");
       link.rel = "icon";
       document.head.appendChild(link);
     }
+    if (!link.dataset.scripeDefaultFavicon) {
+      link.dataset.scripeDefaultFavicon = link.getAttribute("href") || "/favicon.ico";
+    }
+    link.dataset.scripeTenantFavicon = "true";
     link.href = faviconUrl;
   }, [faviconUrl]);
 
@@ -274,7 +415,9 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
   const allowedAdminSettingsJson = branding?.allowedAdminSettingsJson;
   const settingsVersion = branding?.settingsVersion;
   useEffect(() => {
-    if (typeof window === "undefined" || !branding) return;
+    // Only authenticated post-MFA branding is allowed to synchronize dashboard theme
+    // defaults and admin-override policy metadata into browser storage.
+    if (typeof window === "undefined" || !branding || brandingSource !== "authenticated") return;
 
     try {
       let prefs: Record<string, unknown> = {};
@@ -348,6 +491,7 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
     }
   }, [
     branding,
+    brandingSource,
     dashboardThemeJson,
     governedThemeMode,
     allowAdminThemeOverride,
