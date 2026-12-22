@@ -18,6 +18,8 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
 import { resolveIntlLocale } from "@core/common/utils";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
+import { searchStaffFieldOptions } from "../../../../shared/components/staffLookupOptions";
+import { useStaffDirectoryLookup } from "../../../../shared/components/StaffMemberSearchPicker";
 
 // P5.4: React.memo prevents unnecessary re-renders
 /**
@@ -28,6 +30,7 @@ export const QualificationListView = React.memo(function QualificationListView()
   const { vm } = useQualificationViewModel();
   const { t, language } = useI18n();
   const locale = resolveIntlLocale(language);
+  const { staffOptions, formatStaffLabel } = useStaffDirectoryLookup();
 
   const columns: DataGridColumn<Qualification>[] = [
     {
@@ -51,6 +54,9 @@ export const QualificationListView = React.memo(function QualificationListView()
       label: t("qualification.fields.staffMemberId"),
       sortable: true,
       priority: "secondary",
+      render: (value: string) => (
+        <span className="font-medium text-nx-ink">{formatStaffLabel(value)}</span>
+      ),
     },
     {
       key: "awardedOn",
@@ -85,7 +91,11 @@ export const QualificationListView = React.memo(function QualificationListView()
       {
         name: "staffMemberId",
         label: t("qualification.fields.staffMemberId"),
-        type: "text" as const,
+        type: "server-select" as const,
+        searchType: "server" as const,
+        options: staffOptions,
+        onServerSearch: searchStaffFieldOptions,
+        debounceMs: 250,
         placeholder: t("qualification.placeholders.staffMemberId"),
         required: true,
       },
@@ -114,7 +124,11 @@ export const QualificationListView = React.memo(function QualificationListView()
       {
         name: "staffMemberId",
         label: t("qualification.fields.staffMemberId"),
-        type: "text" as const,
+        type: "server-select" as const,
+        searchType: "server" as const,
+        options: staffOptions,
+        onServerSearch: searchStaffFieldOptions,
+        debounceMs: 250,
         placeholder: t("qualification.placeholders.staffMemberId"),
         required: true,
       },

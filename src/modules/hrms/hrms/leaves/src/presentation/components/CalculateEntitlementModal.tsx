@@ -8,6 +8,7 @@ import { Label } from "@core/ui/label";
 import { Checkbox } from "@core/ui/checkbox";
 import { Badge } from "@core/ui/badge";
 import { useI18n } from "@core/providers/i18n-provider";
+import { StaffMemberSearchPicker } from "../../../../shared/components/StaffMemberSearchPicker";
 import type { LeaveBalance } from "../../domain/entities/LeaveBalance";
 import type {
   CalculateEntitlementPayload,
@@ -16,9 +17,10 @@ import type {
 
 interface Props {
   staffBalance: LeaveBalance | null;
+  year?: number;
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (payload: CalculateEntitlementPayload) => void;
+  onSubmit: (payload: CalculateEntitlementPayload, staffMemberId?: string) => void;
   onPreview: (
     staffMemberId: string,
     year: number,
@@ -29,6 +31,7 @@ interface Props {
 
 export function CalculateEntitlementModal({
   staffBalance,
+  year,
   isOpen,
   onClose,
   onSubmit,
@@ -36,6 +39,9 @@ export function CalculateEntitlementModal({
   isLoading,
 }: Props) {
   const { t } = useI18n();
+  const [selectedStaffId, setSelectedStaffId] = useState<string>(
+    staffBalance?.staffMemberId ?? "",
+  );
   const [priorYears, setPriorYears] = useState<string>("0");
   const [disability, setDisability] = useState<boolean>(false);
   const [hazardous, setHazardous] = useState<boolean>(false);
@@ -45,7 +51,8 @@ export function CalculateEntitlementModal({
   );
   const [isPreviewing, setIsPreviewing] = useState<boolean>(false);
 
-  if (!staffBalance) return null;
+  const resolvedStaffId = staffBalance?.staffMemberId ?? selectedStaffId;
+  const resolvedYear = staffBalance?.leaveYear ?? year ?? new Date().getFullYear();
 
   const getPayload = (): CalculateEntitlementPayload => {
     const prior = parseInt(priorYears, 10);
@@ -59,9 +66,10 @@ export function CalculateEntitlementModal({
   };
 
   const handlePreview = async () => {
+    if (!resolvedStaffId) return;
     setIsPreviewing(true);
     try {
-      const res = await onPreview(staffBalance.staffMemberId, staffBalance.leaveYear, getPayload());
+      const res = await onPreview(resolvedStaffId, resolvedYear, getPayload());
       setPreviewResult(res);
     } catch {
       // preview error handled by api interceptor
@@ -72,7 +80,8 @@ export function CalculateEntitlementModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(getPayload());
+    if (!resolvedStaffId) return;
+    onSubmit(getPayload(), resolvedStaffId);
   };
 
   return (
@@ -83,15 +92,38 @@ export function CalculateEntitlementModal({
             {t("leaves.modals.entitlement.title")}
           </DialogTitle>
           <p className="text-xs text-nx-ink-3">{t("leaves.modals.entitlement.subtitle")}</p>
-          <div className="mt-2 rounded-lg border border-nx-line bg-nx-raised p-3">
-            <span className="font-mono text-xs text-primary font-bold">
-              {staffBalance.employeeCode}
-            </span>{" "}
-            <span className="text-sm font-medium text-nx-ink">{staffBalance.staffFullName}</span>
-          </div>
+          {staffBalance ? (
+            <div className="mt-2 rounded-lg border border-nx-line bg-nx-raised p-3">
+              <span className="font-mono text-xs text-primary font-bold">
+                {staffBalance.employeeCode}
+              </span>{" "}
+              <span className="text-sm font-medium text-nx-ink">{staffBalance.staffFullName}</span>
+            </div>
+          ) : (
+            <p className="text-[11px] font-mono text-nx-ink-3">
+              {t("leaves.year")}: {resolvedYear}
+            </p>
+          )}
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-1">
+          {!staffBalance && (
+            <div className="space-y-1">
+              <Label className="text-xs text-nx-ink-2">
+                {t("leaves.modals.submitRequest.staffMember")}
+              </Label>
+              <StaffMemberSearchPicker
+                value={selectedStaffId}
+                onChange={(val) => {
+                  setSelectedStaffId(val);
+                  setPreviewResult(null);
+                }}
+                activeOnly
+                aria-label={t("leaves.modals.submitRequest.staffMember")}
+                placeholder={t("leaves.modals.submitRequest.selectStaff")}
+              />
+            </div>
+          )}
           <div className="space-y-1">
             <Label htmlFor="ent-prior" className="text-xs text-nx-ink-2">
               {t("leaves.modals.entitlement.priorYears")}
@@ -191,7 +223,7 @@ export function CalculateEntitlementModal({
               type="button"
               variant="outline"
               onClick={handlePreview}
-              disabled={isPreviewing || isLoading}
+              disabled={!resolvedStaffId || isPreviewing || isLoading}
               className="border-nx-line text-nx-ink hover:bg-nx-raised"
             >
               {isPreviewing ? t("common.loading") : t("leaves.actions.preview")}
@@ -206,7 +238,7 @@ export function CalculateEntitlementModal({
               >
                 {t("leaves.actions.cancel")}
               </Button>
-              <Button type="submit" disabled={isLoading} className="font-medium">
+              <Button type="submit" disabled={!resolvedStaffId || isLoading} className="font-medium">
                 {isLoading ? t("common.saving") : t("leaves.actions.apply")}
               </Button>
             </div>

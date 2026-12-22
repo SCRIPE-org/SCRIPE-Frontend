@@ -140,7 +140,7 @@ export function LeaveBalances({ vm }: LeavePanelProps) {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => vm.setEntitlementModalStaff(item)}
+                    onClick={() => vm.openEntitlementModal(item)}
                     className="h-7 text-[11px] border-nx-line text-nx-ink hover:bg-nx-raised px-2"
                   >
                     {t("leaves.actions.calculateEntitlement")}
@@ -148,7 +148,7 @@ export function LeaveBalances({ vm }: LeavePanelProps) {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => vm.setAdjustModalStaff(item)}
+                    onClick={() => vm.openAdjustModal(item)}
                     className="h-7 text-[11px] border-nx-line text-nx-ink hover:bg-nx-raised px-2"
                   >
                     {t("leaves.actions.adjustBalance")}
@@ -156,7 +156,7 @@ export function LeaveBalances({ vm }: LeavePanelProps) {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => vm.setOpeningModalStaff(item)}
+                    onClick={() => vm.openOpeningModal(item)}
                     className="h-7 text-[11px] border-nx-line text-nx-ink hover:bg-nx-raised px-2"
                   >
                     {t("leaves.actions.setOpening")}

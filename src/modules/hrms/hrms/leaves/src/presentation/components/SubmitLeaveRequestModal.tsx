@@ -15,6 +15,7 @@ import { Label } from "@core/ui/label";
 import { Badge } from "@core/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
+import { StaffMemberSearchPicker } from "../../../../shared/components/StaffMemberSearchPicker";
 import type { LeaveType } from "../../domain/entities/LeaveType";
 import type {
   CreateLeaveRequestPayload,
@@ -109,10 +110,13 @@ export function SubmitLeaveRequestModal({
     return Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
   }, [startDate, endDate]);
 
+  const resolvedScheduleDays =
+    scheduleCalc && (scheduleCalc.hasAssignedSchedule || scheduleCalc.workingDaysCount > 0)
+      ? scheduleCalc.workingDaysCount
+      : calculatedDays;
+
   const effectiveTotalDays =
-    customTotalDays !== ""
-      ? parseFloat(customTotalDays)
-      : (scheduleCalc?.workingDaysCount ?? calculatedDays);
+    customTotalDays !== "" ? parseFloat(customTotalDays) : resolvedScheduleDays;
 
   const isAttachmentMissing = Boolean(
     selectedLeaveType?.requiresAttachment &&
@@ -167,7 +171,13 @@ export function SubmitLeaveRequestModal({
             <Label className="text-xs text-nx-ink-2">
               {t("leaves.modals.submitRequest.staffMember")}
             </Label>
-            {staffList && staffList.length > 0 ? (
+            {initialStaffMemberId ? (
+              <div className="rounded-md border border-nx-line bg-nx-raised px-3 py-2 text-xs text-nx-ink">
+                {staffList?.find((s) => s.id === initialStaffMemberId)
+                  ? `[${staffList.find((s) => s.id === initialStaffMemberId)!.employeeCode}] ${staffList.find((s) => s.id === initialStaffMemberId)!.fullName}`
+                  : t("leaves.modals.submitRequest.staffMember")}
+              </div>
+            ) : staffList && staffList.length > 0 ? (
               <Select value={staffMemberId} onValueChange={setStaffMemberId}>
                 <SelectTrigger
                   aria-label={t("leaves.modals.submitRequest.staffMember")}
@@ -184,13 +194,12 @@ export function SubmitLeaveRequestModal({
                 </SelectContent>
               </Select>
             ) : (
-              <Input
-                aria-label={t("leaves.modals.submitRequest.staffMember")}
-                placeholder={t("leaves.common.employeeId")}
+              <StaffMemberSearchPicker
                 value={staffMemberId}
-                onChange={(e) => setStaffMemberId(e.target.value)}
-                className="border-nx-line bg-nx-surface text-nx-ink text-sm"
-                required
+                onChange={setStaffMemberId}
+                activeOnly
+                aria-label={t("leaves.modals.submitRequest.staffMember")}
+                placeholder={t("leaves.modals.submitRequest.selectStaff")}
               />
             )}
           </div>

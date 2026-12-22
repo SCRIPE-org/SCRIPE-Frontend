@@ -6,10 +6,14 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Checkbox } from "@core/ui/checkbox";
-import { Textarea } from "@core/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@core/ui/tabs";
 import { useI18n } from "@core/providers/i18n-provider";
+import {
+  ShiftTemplateSearchPicker,
+  StaffMemberSearchPicker,
+  WorkScheduleSearchPicker,
+} from "../../../../shared/components/StaffMemberSearchPicker";
 import type {
   CreateScheduleAssignmentDto,
   BulkAssignScheduleDto,
@@ -44,7 +48,7 @@ export function ScheduleAssignmentModal({
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   // Schedule Assignment Fields
-  const [scheduleStaffIds, setScheduleStaffIds] = useState("");
+  const [scheduleStaffIds, setScheduleStaffIds] = useState<string[]>([]);
   const [workScheduleId, setWorkScheduleId] = useState("");
   const [scheduleStartDate, setScheduleStartDate] = useState(
     () => new Date().toISOString().split("T")[0],
@@ -54,7 +58,7 @@ export function ScheduleAssignmentModal({
   const [scheduleNotes, setScheduleNotes] = useState("");
 
   // Shift Assignment Fields
-  const [shiftStaffIds, setShiftStaffIds] = useState("");
+  const [shiftStaffIds, setShiftStaffIds] = useState<string[]>([]);
   const [shiftTemplateId, setShiftTemplateId] = useState("");
   const [shiftStartDate, setShiftStartDate] = useState(
     () => new Date().toISOString().split("T")[0],
@@ -67,10 +71,7 @@ export function ScheduleAssignmentModal({
     setError(null);
     setSuccessMessage(null);
 
-    const ids = scheduleStaffIds
-      .split(/[\n,]/)
-      .map((s) => s.trim())
-      .filter(Boolean);
+    const ids = scheduleStaffIds.map((s) => s.trim()).filter(Boolean);
 
     if (ids.length === 0) {
       setError(t("attendance.assignmentModal.staffRequired"));
@@ -125,10 +126,7 @@ export function ScheduleAssignmentModal({
     setError(null);
     setSuccessMessage(null);
 
-    const ids = shiftStaffIds
-      .split(/[\n,]/)
-      .map((s) => s.trim())
-      .filter(Boolean);
+    const ids = shiftStaffIds.map((s) => s.trim()).filter(Boolean);
 
     if (ids.length === 0) {
       setError(t("attendance.assignmentModal.staffRequired"));
@@ -215,13 +213,12 @@ export function ScheduleAssignmentModal({
                 <Label className="text-xs font-medium text-nx-ink-2">
                   {t("attendance.assignmentModal.staffIdsLabel")}
                 </Label>
-                <Textarea
-                  dir="ltr"
+                <StaffMemberSearchPicker
+                  multiple
+                  activeOnly
                   value={scheduleStaffIds}
-                  onChange={(e) => setScheduleStaffIds(e.target.value)}
-                  placeholder="UUID..."
-                  rows={2}
-                  className="font-mono text-xs border-nx-line bg-nx-ground text-nx-ink resize-none text-start"
+                  onChange={setScheduleStaffIds}
+                  aria-label={t("attendance.assignmentModal.staffIdsLabel")}
                 />
               </div>
 
@@ -229,12 +226,10 @@ export function ScheduleAssignmentModal({
                 <Label className="text-xs font-medium text-nx-ink-2">
                   {t("attendance.assignmentModal.scheduleIdLabel")}
                 </Label>
-                <Input
-                  dir="ltr"
+                <WorkScheduleSearchPicker
                   value={workScheduleId}
-                  onChange={(e) => setWorkScheduleId(e.target.value)}
-                  placeholder="e.g. 00000000-0000-0000-0000-000000000000"
-                  className="font-mono text-xs border-nx-line bg-nx-ground text-nx-ink text-start"
+                  onChange={setWorkScheduleId}
+                  aria-label={t("attendance.assignmentModal.scheduleIdLabel")}
                 />
               </div>
 
@@ -314,13 +309,12 @@ export function ScheduleAssignmentModal({
                 <Label className="text-xs font-medium text-nx-ink-2">
                   {t("attendance.assignmentModal.staffIdsLabel")}
                 </Label>
-                <Textarea
-                  dir="ltr"
+                <StaffMemberSearchPicker
+                  multiple
+                  activeOnly
                   value={shiftStaffIds}
-                  onChange={(e) => setShiftStaffIds(e.target.value)}
-                  placeholder="UUID..."
-                  rows={2}
-                  className="font-mono text-xs border-nx-line bg-nx-ground text-nx-ink resize-none text-start"
+                  onChange={setShiftStaffIds}
+                  aria-label={t("attendance.assignmentModal.staffIdsLabel")}
                 />
               </div>
 
@@ -328,12 +322,10 @@ export function ScheduleAssignmentModal({
                 <Label className="text-xs font-medium text-nx-ink-2">
                   {t("attendance.assignmentModal.shiftTemplateIdLabel")}
                 </Label>
-                <Input
-                  dir="ltr"
+                <ShiftTemplateSearchPicker
                   value={shiftTemplateId}
-                  onChange={(e) => setShiftTemplateId(e.target.value)}
-                  placeholder="e.g. 00000000-0000-0000-0000-000000000000"
-                  className="font-mono text-xs border-nx-line bg-nx-ground text-nx-ink text-start"
+                  onChange={setShiftTemplateId}
+                  aria-label={t("attendance.assignmentModal.shiftTemplateIdLabel")}
                 />
               </div>
 

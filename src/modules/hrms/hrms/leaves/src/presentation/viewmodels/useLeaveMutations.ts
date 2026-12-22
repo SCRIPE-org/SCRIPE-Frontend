@@ -54,8 +54,11 @@ export function useLeaveMutations(
   modals: ReturnType<typeof useLeaveModals>,
 ) {
   const {
+    setAdjustModalOpen,
     setAdjustModalStaff,
+    setOpeningModalOpen,
     setOpeningModalStaff,
+    setEntitlementModalOpen,
     setEntitlementModalStaff,
     setLeaveTypeModalOpen,
     setEditingLeaveType,
@@ -89,6 +92,7 @@ export function useLeaveMutations(
       payload: AdjustBalancePayload;
     }) => repo.adjustBalance(staffMemberId, year, payload),
     () => {
+      setAdjustModalOpen(false);
       setAdjustModalStaff(null);
       toastSuccess({
         title: t("common.success"),
@@ -110,6 +114,7 @@ export function useLeaveMutations(
       payload: SetOpeningBalancePayload;
     }) => repo.setOpeningBalance(staffMemberId, year, payload),
     () => {
+      setOpeningModalOpen(false);
       setOpeningModalStaff(null);
       toastSuccess({
         title: t("common.success"),
@@ -131,6 +136,7 @@ export function useLeaveMutations(
       payload: CalculateEntitlementPayload;
     }) => repo.calculateEntitlement(staffMemberId, year, payload),
     () => {
+      setEntitlementModalOpen(false);
       setEntitlementModalStaff(null);
       toastSuccess({
         title: t("common.success"),

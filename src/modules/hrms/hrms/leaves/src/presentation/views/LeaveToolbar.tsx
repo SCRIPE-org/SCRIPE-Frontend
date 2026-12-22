@@ -48,6 +48,34 @@ export function LeaveToolbar({ vm }: LeavePanelProps) {
           </div>
         )}
 
+        {vm.activeTab === "balances" && canAdjustBalance && (
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => vm.openEntitlementModal(null)}
+              className="border-nx-line text-xs text-nx-ink hover:bg-nx-raised"
+            >
+              {t("leaves.actions.calculateEntitlement")}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => vm.openOpeningModal(null)}
+              className="border-nx-line text-xs text-nx-ink hover:bg-nx-raised"
+            >
+              {t("leaves.actions.setOpening")}
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => vm.openAdjustModal(null)}
+              className="text-xs font-semibold"
+            >
+              {t("leaves.actions.adjustBalance")}
+            </Button>
+          </>
+        )}
+
         {vm.activeTab === "reports" && canAdjustBalance && (
           <Button
             size="sm"

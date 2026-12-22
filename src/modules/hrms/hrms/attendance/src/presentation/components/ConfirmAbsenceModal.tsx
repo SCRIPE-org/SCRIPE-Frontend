@@ -9,6 +9,7 @@ import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
 import { Badge } from "@core/ui/badge";
 import { useI18n } from "@core/providers/i18n-provider";
+import { StaffMemberSearchPicker } from "../../../../shared/components/StaffMemberSearchPicker";
 import type { ConfirmAbsenceRequest } from "../../domain/entities/AttendanceRecord";
 
 interface ConfirmAbsenceModalProps {
@@ -118,14 +119,11 @@ export function ConfirmAbsenceModal({
               <Label className="text-xs text-nx-ink-2">
                 {t("attendance.absenceModal.staffIdLabel")}
               </Label>
-              <Input
-                dir="ltr"
-                type="text"
+              <StaffMemberSearchPicker
+                activeOnly
                 value={staffMemberId}
-                onChange={(e) => setStaffMemberId(e.target.value)}
-                placeholder="UUID"
-                required
-                className="border-nx-line bg-nx-raised text-nx-ink text-xs font-mono text-start"
+                onChange={setStaffMemberId}
+                aria-label={t("attendance.absenceModal.staffIdLabel")}
               />
             </div>
           )}

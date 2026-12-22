@@ -34,29 +34,35 @@ export function LeaveDialogs({ vm }: LeavePanelProps) {
           request={vm.decisionModalRequest}
         />
       )}
-      {vm.adjustModalStaff && (
+      {vm.adjustModalOpen && (
         <AdjustBalanceModal
+          key={vm.adjustModalStaff?.staffMemberId ?? "pick-staff"}
           staffBalance={vm.adjustModalStaff}
-          isOpen={!!vm.adjustModalStaff}
-          onClose={() => vm.setAdjustModalStaff(null)}
+          year={vm.selectedYear}
+          isOpen={vm.adjustModalOpen}
+          onClose={vm.closeAdjustModal}
           onSubmit={vm.adjustBalance}
           isLoading={vm.isAdjusting}
         />
       )}
-      {vm.openingModalStaff && (
+      {vm.openingModalOpen && (
         <OpeningBalanceModal
+          key={vm.openingModalStaff?.staffMemberId ?? "pick-staff"}
           staffBalance={vm.openingModalStaff}
-          isOpen={!!vm.openingModalStaff}
-          onClose={() => vm.setOpeningModalStaff(null)}
+          year={vm.selectedYear}
+          isOpen={vm.openingModalOpen}
+          onClose={vm.closeOpeningModal}
           onSubmit={vm.setOpeningBalance}
           isLoading={vm.isSettingOpening}
         />
       )}
-      {vm.entitlementModalStaff && (
+      {vm.entitlementModalOpen && (
         <CalculateEntitlementModal
+          key={vm.entitlementModalStaff?.staffMemberId ?? "pick-staff"}
           staffBalance={vm.entitlementModalStaff}
-          isOpen={!!vm.entitlementModalStaff}
-          onClose={() => vm.setEntitlementModalStaff(null)}
+          year={vm.selectedYear}
+          isOpen={vm.entitlementModalOpen}
+          onClose={vm.closeEntitlementModal}
           onSubmit={vm.calculateEntitlement}
           onPreview={vm.previewEntitlement}
           isLoading={vm.isCalculatingEntitlement}

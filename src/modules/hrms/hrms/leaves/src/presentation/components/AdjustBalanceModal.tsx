@@ -6,35 +6,50 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { useI18n } from "@core/providers/i18n-provider";
+import { StaffMemberSearchPicker } from "../../../../shared/components/StaffMemberSearchPicker";
 import type { LeaveBalance } from "../../domain/entities/LeaveBalance";
 import type { AdjustBalancePayload } from "../../domain/interfaces/ILeaveService";
 
 interface Props {
   staffBalance: LeaveBalance | null;
+  year?: number;
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (payload: AdjustBalancePayload) => void;
+  onSubmit: (payload: AdjustBalancePayload, staffMemberId?: string) => void;
   isLoading: boolean;
 }
 
-export function AdjustBalanceModal({ staffBalance, isOpen, onClose, onSubmit, isLoading }: Props) {
+export function AdjustBalanceModal({
+  staffBalance,
+  year,
+  isOpen,
+  onClose,
+  onSubmit,
+  isLoading,
+}: Props) {
   const { t } = useI18n();
+  const [selectedStaffId, setSelectedStaffId] = useState<string>(
+    staffBalance?.staffMemberId ?? "",
+  );
   const [amount, setAmount] = useState<string>("0");
   const [reason, setReason] = useState<string>("");
   const [idempotencyKey, setIdempotencyKey] = useState<string>(() => `ADJ-${Date.now()}`);
 
-  if (!staffBalance) return null;
+  const resolvedStaffId = staffBalance?.staffMemberId ?? selectedStaffId;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const parsedAmount = parseFloat(amount);
-    if (isNaN(parsedAmount) || parsedAmount === 0 || !reason.trim()) return;
+    if (!resolvedStaffId || isNaN(parsedAmount) || parsedAmount === 0 || !reason.trim()) return;
 
-    onSubmit({
-      amountDays: parsedAmount,
-      reason: reason.trim(),
-      idempotencyKey: idempotencyKey.trim() || undefined,
-    });
+    onSubmit(
+      {
+        amountDays: parsedAmount,
+        reason: reason.trim(),
+        idempotencyKey: idempotencyKey.trim() || undefined,
+      },
+      resolvedStaffId,
+    );
   };
 
   return (
@@ -45,21 +60,44 @@ export function AdjustBalanceModal({ staffBalance, isOpen, onClose, onSubmit, is
             {t("leaves.modals.adjust.title")}
           </DialogTitle>
           <p className="text-xs text-nx-ink-3">{t("leaves.modals.adjust.description")}</p>
-          <div className="mt-2 rounded-lg border border-nx-line bg-nx-raised p-3">
-            <span className="font-mono text-xs text-primary font-bold">
-              {staffBalance.employeeCode}
-            </span>{" "}
-            <span className="text-sm font-medium text-nx-ink">{staffBalance.staffFullName}</span>
-            <div className="mt-1 flex items-center justify-between text-xs text-nx-ink-2">
-              <span>Current Remaining:</span>
-              <span className="font-mono font-semibold text-nx-ink">
-                {staffBalance.remainingDays} days
-              </span>
+          {staffBalance ? (
+            <div className="mt-2 rounded-lg border border-nx-line bg-nx-raised p-3">
+              <span className="font-mono text-xs text-primary font-bold">
+                {staffBalance.employeeCode}
+              </span>{" "}
+              <span className="text-sm font-medium text-nx-ink">{staffBalance.staffFullName}</span>
+              <div className="mt-1 flex items-center justify-between text-xs text-nx-ink-2">
+                <span>Current Remaining:</span>
+                <span className="font-mono font-semibold text-nx-ink">
+                  {staffBalance.remainingDays} days
+                </span>
+              </div>
             </div>
-          </div>
+          ) : (
+            year !== undefined && (
+              <p className="text-[11px] font-mono text-nx-ink-3">
+                {t("leaves.year")}: {year}
+              </p>
+            )
+          )}
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+          {!staffBalance && (
+            <div className="space-y-1">
+              <Label className="text-xs text-nx-ink-2">
+                {t("leaves.modals.submitRequest.staffMember")}
+              </Label>
+              <StaffMemberSearchPicker
+                value={selectedStaffId}
+                onChange={setSelectedStaffId}
+                activeOnly
+                aria-label={t("leaves.modals.submitRequest.staffMember")}
+                placeholder={t("leaves.modals.submitRequest.selectStaff")}
+              />
+            </div>
+          )}
+
           <div className="space-y-1">
             <Label htmlFor="adj-amount" className="text-xs text-nx-ink-2">
               {t("leaves.modals.adjust.amount")}
@@ -114,7 +152,9 @@ export function AdjustBalanceModal({ staffBalance, isOpen, onClose, onSubmit, is
             </Button>
             <Button
               type="submit"
-              disabled={isLoading || !reason.trim() || parseFloat(amount) === 0}
+              disabled={
+                isLoading || !resolvedStaffId || !reason.trim() || parseFloat(amount) === 0
+              }
               className="font-medium"
             >
               {isLoading ? t("common.saving") : t("leaves.actions.apply")}

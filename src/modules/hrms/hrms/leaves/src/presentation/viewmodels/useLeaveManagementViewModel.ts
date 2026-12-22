@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { hrmsContainer } from "../../../../di";
+import type { LeaveBalance } from "../../domain/entities/LeaveBalance";
 import type { LeaveRequest } from "../../domain/entities/LeaveRequest";
 import type {
   AdjustBalancePayload,
@@ -237,30 +238,57 @@ export function useLeaveWorkspace({
     isHolidaysLoading: holidaysQuery.isLoading,
 
     ...modals,
-    adjustBalance: (payload: AdjustBalancePayload) => {
-      if (!adjustModalStaff) return;
+    openAdjustModal: (staff: LeaveBalance | null) => {
+      modals.setAdjustModalStaff(staff);
+      modals.setAdjustModalOpen(true);
+    },
+    closeAdjustModal: () => {
+      modals.setAdjustModalOpen(false);
+      modals.setAdjustModalStaff(null);
+    },
+    openOpeningModal: (staff: LeaveBalance | null) => {
+      modals.setOpeningModalStaff(staff);
+      modals.setOpeningModalOpen(true);
+    },
+    closeOpeningModal: () => {
+      modals.setOpeningModalOpen(false);
+      modals.setOpeningModalStaff(null);
+    },
+    openEntitlementModal: (staff: LeaveBalance | null) => {
+      modals.setEntitlementModalStaff(staff);
+      modals.setEntitlementModalOpen(true);
+    },
+    closeEntitlementModal: () => {
+      modals.setEntitlementModalOpen(false);
+      modals.setEntitlementModalStaff(null);
+    },
+    adjustBalance: (payload: AdjustBalancePayload, staffMemberId?: string) => {
+      const targetId = staffMemberId ?? adjustModalStaff?.staffMemberId;
+      if (!targetId) return;
       adjustBalanceMutation.mutate({
-        staffMemberId: adjustModalStaff.staffMemberId,
+        staffMemberId: targetId,
         year: selectedYear,
         payload,
       });
     },
     isAdjusting: adjustBalanceMutation.isPending,
 
-    setOpeningBalance: (payload: SetOpeningBalancePayload) => {
-      if (!openingModalStaff) return;
+    setOpeningBalance: (payload: SetOpeningBalancePayload, staffMemberId?: string) => {
+      const targetId = staffMemberId ?? openingModalStaff?.staffMemberId;
+      if (!targetId) return;
       setOpeningBalanceMutation.mutate({
-        staffMemberId: openingModalStaff.staffMemberId,
+        staffMemberId: targetId,
         year: selectedYear,
         payload,
       });
     },
     isSettingOpening: setOpeningBalanceMutation.isPending,
 
-    calculateEntitlement: (payload: CalculateEntitlementPayload) => {
-      if (!entitlementModalStaff) return;
+    calculateEntitlement: (payload: CalculateEntitlementPayload, staffMemberId?: string) => {
+      const targetId = staffMemberId ?? entitlementModalStaff?.staffMemberId;
+      if (!targetId) return;
       calculateEntitlementMutation.mutate({
-        staffMemberId: entitlementModalStaff.staffMemberId,
+        staffMemberId: targetId,
         year: selectedYear,
         payload,
       });

@@ -5,8 +5,11 @@ import type { LeaveBalance } from "../../domain/entities/LeaveBalance";
 import type { LeaveRequest } from "../../domain/entities/LeaveRequest";
 
 export function useLeaveModals() {
+  const [adjustModalOpen, setAdjustModalOpen] = useState<boolean>(false);
   const [adjustModalStaff, setAdjustModalStaff] = useState<LeaveBalance | null>(null);
+  const [openingModalOpen, setOpeningModalOpen] = useState<boolean>(false);
   const [openingModalStaff, setOpeningModalStaff] = useState<LeaveBalance | null>(null);
+  const [entitlementModalOpen, setEntitlementModalOpen] = useState<boolean>(false);
   const [entitlementModalStaff, setEntitlementModalStaff] = useState<LeaveBalance | null>(null);
 
   const [leaveTypeModalOpen, setLeaveTypeModalOpen] = useState<boolean>(false);
@@ -30,10 +33,16 @@ export function useLeaveModals() {
     year: number;
   } | null>(null);
   return {
+    adjustModalOpen,
+    setAdjustModalOpen,
     adjustModalStaff,
     setAdjustModalStaff,
+    openingModalOpen,
+    setOpeningModalOpen,
     openingModalStaff,
     setOpeningModalStaff,
+    entitlementModalOpen,
+    setEntitlementModalOpen,
     entitlementModalStaff,
     setEntitlementModalStaff,
     leaveTypeModalOpen,
