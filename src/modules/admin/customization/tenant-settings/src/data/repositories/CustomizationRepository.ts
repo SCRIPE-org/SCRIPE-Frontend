@@ -9,12 +9,10 @@
 import type { ICustomizationRepository } from "../../domain/interfaces/ICustomizationRepository";
 import type { ICustomizationService } from "../../domain/interfaces/ICustomizationService";
 import type { BrandingConfig } from "../../domain/entities/BrandingConfig";
-import type { SystemDefaults } from "../../domain/entities/SystemDefaults";
 import type { AuditLogEntry } from "../../domain/entities/AuditLogEntry";
 import type { PagedResult } from "@core/interfaces/common.interface";
 import { BrandingMapper } from "../mappers/BrandingMapper";
 import { BrandingModel, AuditLogEntryModel } from "../models/BrandingModel";
-import { SystemSettingsModel } from "../models/SystemSettingsModel";
 
 /**
  * Repository layer implementing client request queries for customization.
@@ -61,18 +59,6 @@ export class CustomizationRepository implements ICustomizationRepository {
 
   async updateTenantSettingsById(tenantId: string, data: Record<string, unknown>): Promise<void> {
     await this.service.updateTenantSettingsById(tenantId, data);
-  }
-
-  // ── System Settings ──
-
-  async getSystemDefaults(): Promise<SystemDefaults> {
-    const json = await this.service.getSystemSettings();
-    const model = SystemSettingsModel.fromJson(json);
-    return BrandingMapper.toSystemDefaultsEntity(model);
-  }
-
-  async updateSystemDefaults(data: Record<string, unknown>): Promise<void> {
-    await this.service.updateSystemSettings(data);
   }
 
   // ── Audit Log ──

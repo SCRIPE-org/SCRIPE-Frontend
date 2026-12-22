@@ -11,7 +11,6 @@
 import type { IApiService } from "@core/interfaces/api.interface";
 import type { ICustomizationService } from "../../domain/interfaces/ICustomizationService";
 import type { BrandingResponseJson, AuditLogPagedResultJson } from "../models/BrandingModel";
-import type { SystemSettingsJson, UpdateSystemSettingsJson } from "../models/SystemSettingsModel";
 import { BRANDING_ENDPOINTS } from "./branding.endpoints";
 
 /**
@@ -67,20 +66,6 @@ export class CustomizationService implements ICustomizationService {
 
   async updateTenantSettingsById(tenantId: string, data: Record<string, unknown>): Promise<void> {
     await this.apiService.put(BRANDING_ENDPOINTS.TENANTS.SETTINGS(tenantId), data);
-  }
-
-  // ── System Settings ──
-
-  async getSystemSettings(): Promise<SystemSettingsJson> {
-    return this.apiService.get<SystemSettingsJson>(BRANDING_ENDPOINTS.TENANTS.SYSTEM_SETTINGS);
-  }
-
-  async updateSystemSettings(request: UpdateSystemSettingsJson): Promise<void> {
-    await this.apiService.put(BRANDING_ENDPOINTS.TENANTS.SYSTEM_SETTINGS, request);
-  }
-
-  async saveSystemBranding(data: UpdateSystemSettingsJson): Promise<void> {
-    await this.apiService.put(BRANDING_ENDPOINTS.TENANTS.SYSTEM_SETTINGS, data);
   }
 
   // ── Audit Log ──

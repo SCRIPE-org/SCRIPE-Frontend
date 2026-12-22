@@ -139,8 +139,9 @@ export const en = {
       noHistory: "No version history yet. Publish your first change to see it here.",
       page: "Page",
       totalEntries: "total entries",
-      adminPrefs: "My Admin Preferences",
-      adminPrefsDesc: "Personal dashboard settings. Only visible to you.",
+      adminPrefs: "Tenant Default Preferences",
+      adminPrefsDesc:
+        "Default dashboard settings for this tenant. Users can override them in Account Preferences.",
       theme: "Dashboard Theme",
       themeDark: "Dark",
       themeLight: "Light",
@@ -155,7 +156,7 @@ export const en = {
       prefsFailed: "Save failed",
       noDraftTitle: "No Draft Pending",
       noDraftDesc:
-        "Basic branding changes (logo, colors, headline) save instantly. This draft system is for advanced login customization (layouts, design tokens, content blocks) - created from the Customizer Studio.",
+        "Basic branding changes (logo, colors, headline) save instantly. This draft system is for advanced login branding customization.",
       prefsInfo:
         "These preferences are set as tenant defaults. Users can override them individually (e.g. toggle theme in the header). Clearing browser storage restores these defaults.",
       studioTitle: "Login Customizer Studio",

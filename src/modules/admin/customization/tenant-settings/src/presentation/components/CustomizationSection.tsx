@@ -175,7 +175,7 @@ export function CustomizationSection({ settings }: CustomizationSectionProps) {
         </CardContent>
       </Card>
 
-      {/* ── Admin Preferences (User-Friendly Controls) ── */}
+      {/* ── Tenant Default Display Preferences (DashboardThemeJson) ── */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
