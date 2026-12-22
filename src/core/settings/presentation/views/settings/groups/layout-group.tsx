@@ -56,9 +56,8 @@ const SPACINGS: { value: SpacingSize; gapClass: string }[] = [
   { value: "spacious", gapClass: "gap-4" },
 ];
 
-// The card-style samples mirror the five treatments globals.css applies at
-// :root[data-card-style]. They are miniatures, not the real Card — the real
-// Card is what the Stage shows, and it changes the moment you commit.
+// Card surface style presets persisted in settings.cardStyle (still consumed
+// by topbar backdrop surfaces while canonical Card stays matte-tokenized).
 const CARD_STYLES: { value: CardStyle; labelKey: string; sampleClass: string }[] = [
   {
     value: "default",

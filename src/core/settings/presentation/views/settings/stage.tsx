@@ -696,10 +696,10 @@ function ChromeSurface({ t }: { t: T }) {
   );
 }
 
-/** Cards are what card style, shadow and hover effects land on. */
+/** Cards are what shadow and hover effects land on. */
 function CardSurface({ t }: { t: T }) {
   return (
-    <Card className="cursor-pointer">
+    <Card interactive className="cursor-pointer">
       <CardHeader>
         <CardTitle className="text-base">{t("settings.preview.card.title")}</CardTitle>
       </CardHeader>

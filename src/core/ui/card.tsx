@@ -5,10 +5,9 @@ import { cn } from "@core/common/utils";
  * Card — the matte slab
  *
  * A card is structure, not furniture: a hairline edge on a surface step, and
- * nothing else at rest. Corner/surface/spacing variations ride root CSS
- * attributes (`[data-card-style]`, `[data-spacing]`, `[data-hover-effect-*]`)
- * emitted by `dom-applicator.ts`, so Card no longer subscribes to workspace
- * settings directly.
+ * nothing else at rest. Spacing and hover variations ride root CSS attributes
+ * (`[data-spacing]`, `[data-hover-effect-*]`) emitted by `dom-applicator.ts`,
+ * so Card no longer subscribes to workspace settings directly.
  */
 
 const CARD_BASE = "card rounded-nx-lg text-nx-ink";
@@ -51,13 +50,15 @@ const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
 CardHeader.displayName = "CardHeader";
 
 const CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
-  ({ className, ...props }, ref) => (
+  ({ className, children, ...props }, ref) => (
     // Scales via root `html { font-size: var(--font-size-base) }` (no double fontSize read).
     <h3
       ref={ref}
       className={cn("text-balance text-lg font-semibold leading-none tracking-tight", className)}
       {...props}
-    />
+    >
+      {children}
+    </h3>
   ),
 );
 CardTitle.displayName = "CardTitle";
