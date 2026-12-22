@@ -104,7 +104,7 @@ describe("useEntityLookupSearch", () => {
     search.mockReturnValue(response.promise);
 
     const { result } = renderHook(
-      () => useEntityLookupSearch({ entityTypeKey: "identity.admin" }),
+      () => useEntityLookupSearch({ entityTypeKey: "identity.user" }),
       { wrapper: strictModeWrapper, reactStrictMode: true },
     );
 

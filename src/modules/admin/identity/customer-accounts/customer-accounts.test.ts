@@ -13,7 +13,7 @@ describe("Customer account namespace", () => {
     expect(PAGE_PERMISSIONS["/users"]).toContain("users.view");
     expect(CUSTOMER_ACCOUNTS_ENDPOINTS.LIST).toMatch(/\/customer-accounts$/);
     expect(CUSTOMER_ACCOUNTS_ENDPOINTS.UNLOCK("abc")).toMatch(/\/customer-accounts\/abc\/unlock$/);
-    expect(qk.customerAccounts.all).not.toEqual(qk.admins.all);
+    expect(qk.customerAccounts.all).not.toEqual(qk.users.all);
     expect(Object.keys(ar.customerAccounts).sort()).toEqual(
       Object.keys(en.customerAccounts).sort(),
     );

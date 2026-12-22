@@ -12,15 +12,15 @@
  *
  * // In a viewmodel:
  * const { data } = useQuery({
- *   queryKey: qk.admins.list({ tenantId, page: 1 }),
+ *   queryKey: qk.users.list({ tenantId, page: 1 }),
  *   queryFn: () => adminRepo.getAll({ tenantId, page: 1 }),
  * });
  *
  * // Invalidation (all admin queries):
- * queryClient.invalidateQueries({ queryKey: qk.admins.all });
+ * queryClient.invalidateQueries({ queryKey: qk.users.all });
  *
  * // Invalidation (specific admin):
- * queryClient.invalidateQueries({ queryKey: qk.admins.detail(id) });
+ * queryClient.invalidateQueries({ queryKey: qk.users.detail(id) });
  */
 
 // ─── Factory Helper ───────────────────────────────────────────────────────────
@@ -52,11 +52,11 @@ const auth = {
   branding: (domain?: string) => ["auth", "branding", domain ?? ""] as const,
 };
 
-/** Identity — Admins */
-const admins = {
-  ...domain("admins"),
-  roles: (adminId: string) => ["admins", "roles", adminId] as const,
-  active: (tenantId: string) => ["admins", "active", tenantId] as const,
+/** Identity — Operational users */
+const users = {
+  ...domain("operational-users"),
+  roles: (userId: string) => ["operational-users", "roles", userId] as const,
+  active: (tenantId: string) => ["operational-users", "active", tenantId] as const,
 };
 
 /** Identity — Roles */
@@ -403,7 +403,7 @@ const dataTransfer = {
  *
  * @example
  * import { qk } from '@core/common/query-keys';
- * queryKey: qk.admins.list({ tenantId })
+ * queryKey: qk.users.list({ tenantId })
  */
 export type CrmPipelineQueryVariant = "all" | "lead" | "deal" | "settings" | "studio";
 export type CrmAccountLookupVariant = "contacts" | "contact-detail" | "activities-desk";
@@ -413,7 +413,7 @@ export const qk = {
   auth,
 
   // Identity
-  admins,
+  users,
   roles,
   tenants,
   customerAccounts,

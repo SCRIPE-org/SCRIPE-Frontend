@@ -1,3 +1,4 @@
+import { qk } from "@core/common/query-keys";
 import { describe, expect, it } from "vitest";
 import { AUTH_CORE_ENDPOINTS } from "../../shared/auth/core/data/services/auth-core.endpoints";
 import { IDENTITY_ENDPOINTS } from "@core/config/api-endpoints/identity.endpoints";
@@ -15,6 +16,12 @@ describe("operational user contracts", () => {
       "/v1/auth/customer-account/2fa/verify",
     );
     expect(AUTH_CORE_ENDPOINTS.CUSTOMER_ACCOUNT_REFRESH).toBe("/v1/auth/customer-account/refresh");
+  });
+
+  it("isolates operational queries from legacy and current customer caches", () => {
+    expect(qk.users.all).toEqual(["operational-users"]);
+    expect(qk.users.roles("abc")).toEqual(["operational-users", "roles", "abc"]);
+    expect(qk.users.all).not.toEqual(qk.customerAccounts.all);
   });
 
   it("binds the user page and API to the operational grant", () => {

@@ -55,10 +55,10 @@ export function useAdminsViewModel(options: AdminsViewModelOptions = {}) {
 
   const queryKey: string[] = useMemo(() => {
     return tenantId
-      ? [...qk.admins.active(tenantId)]
+      ? [...qk.users.active(tenantId)]
       : useMyTenant
-        ? [...qk.admins.all, "currentTenant"]
-        : [...qk.admins.all];
+        ? [...qk.users.all, "currentTenant"]
+        : [...qk.users.all];
   }, [tenantId, useMyTenant]);
 
   // deferSuccessEffects holds toast/close until GenericCrudView finishes custom-field save (W0-1)

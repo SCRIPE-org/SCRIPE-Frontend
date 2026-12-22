@@ -51,8 +51,8 @@ export const PAGE_REGISTRY: PageDefinition[] = [
   // ── System ─────────────────────────────────────────────────────
   {
     href: "/users",
-    labelEn: "Admin Management",
-    labelAr: "إدارة المشرفين",
+    labelEn: "User Management",
+    labelAr: "إدارة المستخدمين",
     icon: "Users",
     resource: "users",
     category: "system",

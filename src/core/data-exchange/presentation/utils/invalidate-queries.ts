@@ -2,7 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { qk } from "@core/common/query-keys";
 
 const ENTITY_QUERY_KEY_PREFIXES: Record<string, ReadonlyArray<readonly unknown[]>> = {
-  "identity.admin": [qk.admins.all],
+  "identity.user": [qk.users.all],
   "identity.customer-account": [qk.customerAccounts.all],
   "party.person": [
     ["parties-directory"],

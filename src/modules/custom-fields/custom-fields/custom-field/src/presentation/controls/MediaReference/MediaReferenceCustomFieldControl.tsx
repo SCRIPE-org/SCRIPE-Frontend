@@ -40,7 +40,7 @@
  * `tenantId: null` and leans on that same filter. The read gate therefore does
  * NOT fence a media value to the caller's tenant; the owner-pair check does,
  * because a tenant-global file has a null owner pair and can never match any
- * record. (This is the same disqualifying property that keeps `identity.admin`
+ * record. (This is the same disqualifying property that keeps `identity.user`
  * off `UserReferenceValueTypeHandler`'s allowlist -- `Admin.TenantId` is
  * nullable too.)
  *

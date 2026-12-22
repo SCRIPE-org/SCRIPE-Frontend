@@ -161,7 +161,7 @@ export function useCreateTenantViewModel(params: UseCreateTenantViewModelParams 
   const [result, setResult] = useState<CreateTenantResult | null>(null);
 
   // ── Administrator Custom Fields ──
-  const adminCustomFieldsQuery = useCustomFieldsFormFields("identity.admin", undefined);
+  const adminCustomFieldsQuery = useCustomFieldsFormFields("identity.user", undefined);
   const [adminCustomFieldValues, setAdminCustomFieldValues] = useState<Record<string, unknown>>({});
   const [deferAdminCustomFieldsToSetup, setDeferAdminCustomFieldsToSetup] = useState(true);
 

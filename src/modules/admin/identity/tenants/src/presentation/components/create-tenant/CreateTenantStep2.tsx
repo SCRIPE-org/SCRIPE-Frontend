@@ -271,7 +271,7 @@ export function CreateTenantStep2({ vm, t }: CreateTenantStep2Props) {
               errors={customFieldErrors}
               touched={touched}
               emptyMessage={t("tenant.noAdminCustomFields")}
-              entityTypeKey="identity.admin"
+              entityTypeKey="identity.user"
               entityDisplayName={t("tenant.administrator")}
               onFieldCreated={vm.adminCustomFieldsQuery.refetch}
               className="space-y-4"

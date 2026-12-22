@@ -299,9 +299,9 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
         },
       ],
       // Spread configBase with defaults to satisfy required fields
-      entityTypeKey: "identity.admin",
+      entityTypeKey: "identity.user",
       stickyActions: true,
-      dataExchange: { entityKey: "identity.admin" },
+      dataExchange: { entityKey: "identity.user" },
       createFields: configBase.createFields || [],
       editFields: configBase.editFields || [],
       createInitialValues: configBase.createInitialValues,

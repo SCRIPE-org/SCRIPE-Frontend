@@ -12,7 +12,7 @@ import { FEATURE_CATEGORY_ORDER } from "../../domain/constants/signupConstants";
 // ─── Feature name formatting ──────────────────────────────────────────────────
 
 /**
- * Converts raw feature names like "Identity.Admins.MaxPerTenant" to
+ * Converts raw feature names like "Identity.Users.MaxPerTenant" to
  * a human-readable "Max Admins Per Tenant" display label.
  *
  * Used in the comparison table when no displayLabelEn is provided.
@@ -26,7 +26,7 @@ export function formatFeatureName(raw: string): string {
   // MIME-type-like strings — return as-is
   if (raw.includes("/") && raw.includes("*")) return raw;
 
-  // Dotted names: "Identity.Admins.MaxPerTenant" → take last 1–2 meaningful segments
+  // Dotted names: "Identity.Users.MaxPerTenant" → take last 1–2 meaningful segments
   if (raw.includes(".")) {
     const segments = raw.split(".");
     const lastTwo = segments.slice(-2);
