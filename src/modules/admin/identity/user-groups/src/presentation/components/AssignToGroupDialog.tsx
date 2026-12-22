@@ -122,7 +122,14 @@ export function AssignToGroupDialog({
       title={t("userGroups.assignToGroups")}
       description={
         isBulk
-          ? `${t("userGroups.assignBulkDesc")} ${bulkCount} ${mode === "admin" ? t("admin.admins") : t("roles.roles")}`
+          ? t(
+              mode === "admin"
+                ? "userGroups.assignBulkUsersDesc"
+                : "userGroups.assignBulkRolesDesc",
+              {
+                count: bulkCount,
+              },
+            )
           : `${t("userGroups.assignToGroupDesc")} ${entityName}`
       }
       size="md"
