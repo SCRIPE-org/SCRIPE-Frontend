@@ -14,8 +14,8 @@ export const en = {
       level: "Proficiency Level",
     },
     placeholders: {
-      staffMemberId: "Enter the staff member's ID",
-      competencyName: "e.g. First Aid, Goalkeeping, Leadership",
+      staffMemberId: "Search employee by name or code",
+      competencyName: "e.g. Project Management, First Aid, Leadership",
       level: "e.g. Beginner, Intermediate, Expert",
     },
   },

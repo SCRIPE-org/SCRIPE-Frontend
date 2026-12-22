@@ -62,7 +62,7 @@ export const ar = {
       lastName: "أحمد",
       email: "sara.ahmed@company.com",
       phone: "+966 50 123 4567",
-      jobTitle: "مثال: مدرب رئيسي",
+      jobTitle: "مثال: مدير مشروع",
       employeeCode: "توليد تلقائي (EMP-000001)",
     },
     descriptions: {
@@ -76,7 +76,7 @@ export const ar = {
       pendingStart: "في انتظار المباشرة",
       onLeave: "في إجازة",
       inactive: "غير نشط",
-      ended: "منتهي الخدمة",
+      ended: "انتهى العقد",
       terminated: "منتهي الخدمة",
     },
     lifecycle: {
@@ -194,6 +194,7 @@ export const ar = {
         dateOfBirth: "تاريخ الميلاد",
         gender: "النوع",
         nationality: "الجنسية",
+      nationalityPlaceholder: "مثال: مصري",
         maritalStatus: "الحالة الاجتماعية",
         militaryStatus: "الموقف من التجنيد (مصر)",
         nationalId: "الرقم القومي (14 رقم)",
@@ -527,6 +528,7 @@ export const ar = {
       dateOfBirth: "تاريخ الميلاد",
       gender: "النوع",
       nationality: "الجنسية",
+      nationalityPlaceholder: "مثال: مصري",
       maritalStatus: "الحالة الاجتماعية",
       militaryStatus: "الموقف التجنيدي",
       statutoryTitle: "البيانات التأمينية والضريبية",

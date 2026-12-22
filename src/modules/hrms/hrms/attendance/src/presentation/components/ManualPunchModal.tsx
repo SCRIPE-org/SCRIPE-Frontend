@@ -8,6 +8,8 @@ import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { useI18n } from "@core/providers/i18n-provider";
+import { StaffMemberSearchPicker } from "../../../../shared/components/StaffMemberSearchPicker";
+import { resolveDefaultAttendanceTimezone } from "../../../../shared/utils/attendanceTimezone";
 import type { AttendanceRecord } from "../../domain/entities/AttendanceRecord";
 import type {
   CreateManualPunchDto,
@@ -40,14 +42,14 @@ export function ManualPunchModal({
   isSaving,
   error,
 }: ManualPunchModalProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const isEditing = Boolean(editingItem);
 
   const [staffMemberId, setStaffMemberId] = useState("");
   const [date, setDate] = useState("");
   const [checkInTime, setCheckInTime] = useState("");
   const [checkOutTime, setCheckOutTime] = useState("");
-  const [timezone, setTimezone] = useState("UTC");
+  const [timezone, setTimezone] = useState(() => resolveDefaultAttendanceTimezone(language));
   const [notes, setNotes] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -57,7 +59,7 @@ export function ManualPunchModal({
       setDate(editingItem.date);
       setCheckInTime(editingItem.checkInTime ? formatTimeValue(editingItem.checkInTime) : "");
       setCheckOutTime(editingItem.checkOutTime ? formatTimeValue(editingItem.checkOutTime) : "");
-      setTimezone(editingItem.timezone || "UTC");
+      setTimezone(editingItem.timezone || resolveDefaultAttendanceTimezone(language));
       setNotes(editingItem.notes || "");
     } else {
       const today = new Date().toISOString().split("T")[0];
@@ -65,11 +67,11 @@ export function ManualPunchModal({
       setDate(today);
       setCheckInTime("09:00");
       setCheckOutTime("17:00");
-      setTimezone("UTC");
+      setTimezone(resolveDefaultAttendanceTimezone(language));
       setNotes("");
     }
     setFormError(null);
-  }, [editingItem, open]);
+  }, [editingItem, open, language]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,12 +142,11 @@ export function ManualPunchModal({
               <Label className="text-xs font-medium text-nx-ink-2">
                 {t("attendance.punchModal.staffIdLabel")}
               </Label>
-              <Input
-                dir="ltr"
+              <StaffMemberSearchPicker
+                activeOnly
                 value={staffMemberId}
-                onChange={(e) => setStaffMemberId(e.target.value)}
-                placeholder="e.g. 00000000-0000-0000-0000-000000000000"
-                className="border-nx-line bg-nx-ground text-nx-ink font-mono text-start"
+                onChange={setStaffMemberId}
+                aria-label={t("attendance.punchModal.staffIdLabel")}
               />
             </div>
           ) : (

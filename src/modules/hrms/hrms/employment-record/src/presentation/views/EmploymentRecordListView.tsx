@@ -30,7 +30,7 @@ const EMPLOYMENT_TYPE_KEYS = [
 
 export const EmploymentRecordListView = React.memo(function EmploymentRecordListView() {
   useModuleLocales(() => import("../../../locales"), "hrms-employment-record");
-  const { vm, staffOptions } = useEmploymentRecordViewModel();
+  const { vm, staffOptions, activeStaffOptions } = useEmploymentRecordViewModel();
   const { t, language } = useI18n();
   const locale = resolveIntlLocale(language);
 
@@ -116,7 +116,7 @@ export const EmploymentRecordListView = React.memo(function EmploymentRecordList
         name: "staffMemberId",
         label: t("employmentRecord.fields.staffMemberId"),
         type: "searchable-select" as const,
-        options: staffOptions,
+        options: activeStaffOptions,
         placeholder: t("employmentRecord.placeholders.staffMemberId"),
         searchPlaceholder: t("employmentRecord.placeholders.staffSearch"),
         required: true,

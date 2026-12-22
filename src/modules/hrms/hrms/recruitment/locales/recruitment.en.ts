@@ -143,7 +143,7 @@ export const en = {
       jobPosition: "Applied Job Position",
       selectJobPosition: "Select job position...",
       appliedJobTitle: "Applied Job Title (Optional)",
-      appliedJobTitlePlaceholder: "e.g. Academy Goalkeeper Coach",
+      appliedJobTitlePlaceholder: "e.g. Senior Project Engineer",
       jobGrade: "Target Job Grade",
       selectJobGrade: "Select job grade...",
       intendedBranch: "Intended Branch",

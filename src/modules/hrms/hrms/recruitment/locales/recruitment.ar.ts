@@ -143,7 +143,7 @@ export const ar = {
       jobPosition: "الوظيفة المتقدم لها",
       selectJobPosition: "اختر المسمى الوظيفي...",
       appliedJobTitle: "المسمى الوظيفي المقترح (اختياري)",
-      appliedJobTitlePlaceholder: "مثال: مدرب حراس مرمى الأكاديمية",
+      appliedJobTitlePlaceholder: "مثال: مهندس مشاريع أول",
       jobGrade: "الدرجة الوظيفية المستهدفة",
       selectJobGrade: "اختر الدرجة الوظيفية...",
       intendedBranch: "الفرع المستهدف",

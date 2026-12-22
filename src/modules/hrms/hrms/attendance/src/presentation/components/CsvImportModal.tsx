@@ -11,6 +11,7 @@ import { Checkbox } from "@core/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { TanStackCrudTable, type DataGridColumn } from "@core/crud";
 import { useI18n } from "@core/providers/i18n-provider";
+import { resolveDefaultAttendanceTimezone } from "../../../../shared/utils/attendanceTimezone";
 import type {
   CsvPreviewResult,
   CsvImportExecutionResult,
@@ -136,9 +137,9 @@ export function CsvImportModal({
   result,
   error,
 }: CsvImportModalProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [csvContent, setCsvContent] = useState(SAMPLE_CSV);
-  const [timezone, setTimezone] = useState("UTC");
+  const [timezone, setTimezone] = useState(() => resolveDefaultAttendanceTimezone(language));
   const [overwrite, setOverwrite] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -211,6 +212,15 @@ export function CsvImportModal({
                   </div>
                 </div>
               </div>
+              {result.errors && result.errors.length > 0 && (
+                <div className="max-h-40 overflow-y-auto rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-start">
+                  <ul className="list-disc ps-4 space-y-1 text-xs text-destructive">
+                    {result.errors.map((err, idx) => (
+                      <li key={idx}>{err}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           ) : (
             <>

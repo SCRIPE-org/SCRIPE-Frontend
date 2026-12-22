@@ -155,7 +155,7 @@ export function CreateEmployeeContractDialog({ vm }: Props) {
               </Label>
               <Input
                 id="contract-employer"
-                placeholder="e.g. SCRIPE Sports Academy LLC"
+                placeholder="e.g. Acme Contracting LLC"
                 value={vm.createContractForm.legalEmployerName}
                 onChange={(e) =>
                   vm.setCreateContractForm((prev) => ({
@@ -173,7 +173,7 @@ export function CreateEmployeeContractDialog({ vm }: Props) {
               </Label>
               <Input
                 id="contract-role"
-                placeholder="e.g. Senior Football Coach"
+                placeholder="e.g. Senior Site Engineer"
                 value={vm.createContractForm.jobTitle}
                 onChange={(e) =>
                   vm.setCreateContractForm((prev) => ({ ...prev, jobTitle: e.target.value }))

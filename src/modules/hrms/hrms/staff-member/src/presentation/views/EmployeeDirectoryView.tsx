@@ -210,8 +210,24 @@ export function EmployeeDirectoryView() {
         sortable: true,
         priority: "core",
         render: (_value, emp) => {
-          const tone = EMPLOYEE_STATUS_TONES[emp.status?.toLowerCase() ?? ""] ?? "neutral";
-          return <CellStatusDot label={resolveStatusLabel(emp.status, t)} tone={tone} />;
+          const statusLower = emp.status?.toLowerCase() ?? "";
+          const tone = EMPLOYEE_STATUS_TONES[statusLower] ?? "neutral";
+          const todayIso = new Date().toISOString().split("T")[0];
+          const probEnd = emp.probationEndDate ? emp.probationEndDate.split("T")[0] : null;
+          const isInProbation =
+            emp.isActive &&
+            statusLower !== "probation" &&
+            probEnd !== null &&
+            probEnd >= todayIso &&
+            emp.probationOutcome !== "Passed";
+          return (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <CellStatusDot label={resolveStatusLabel(emp.status, t)} tone={tone} />
+              {isInProbation && (
+                <CellStatusDot label={t("hrms.overview.statusProbation")} tone="warning" />
+              )}
+            </div>
+          );
         },
       },
       {
@@ -308,8 +324,9 @@ export function EmployeeDirectoryView() {
         setInspectingEmployee(null);
       }
       toastSuccess(t("staffMember.directory.deleteSuccess"));
-    } catch {
-      toastError(t("staffMember.directory.deleteFailed"));
+    } catch (err: unknown) {
+      const detail = err instanceof Error && err.message.trim() ? err.message : null;
+      toastError(detail ?? t("staffMember.directory.deleteFailed"));
     }
   };
 
