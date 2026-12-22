@@ -167,7 +167,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
       tableId: tenantId ? `admin.admins.${tenantId}` : "admin.admins",
       titleKey: "admin.title",
       subtitleKey: "admin.description",
-      resource: "admins", // Checks permissions (admins.view, admins.create, etc.)
+      resource: "users", // Checks permissions (users.view, users.create, etc.)
       integratedToolbar: true,
       columns: [
         {
@@ -324,7 +324,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
             onClick: (item: Admin) => vmInstance.openEditModal(item),
             variant: "ghost" as const,
             icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
-            requiredPermission: SYSTEM_PERMISSIONS.ADMINS_UPDATE,
+            requiredPermission: SYSTEM_PERMISSIONS.USERS_UPDATE,
             show: (item: Admin) =>
               !item.hasGuardianProtection || currentUser?.id === item.id || !!tenantId,
           },
@@ -333,7 +333,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
             onClick: (item: Admin) => handleImpersonate(item.id),
             variant: "ghost" as const,
             icon: <UserCheck className="h-4 w-4" aria-hidden="true" />,
-            requiredPermission: SYSTEM_PERMISSIONS.ADMINS_IMPERSONATE,
+            requiredPermission: SYSTEM_PERMISSIONS.USERS_IMPERSONATE,
             show: (item: Admin) =>
               !item.hasGuardianProtection || currentUser?.id === item.id || !!tenantId,
           },
@@ -342,7 +342,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
             onClick: (item: Admin) => handleOpenTransfer(item),
             variant: "ghost" as const,
             icon: <ArrowRightLeft className="h-4 w-4" aria-hidden="true" />,
-            requiredPermission: SYSTEM_PERMISSIONS.ADMINS_TRANSFER,
+            requiredPermission: SYSTEM_PERMISSIONS.USERS_TRANSFER,
             show: (item: Admin) => !item.hasGuardianProtection || currentUser?.id === item.id,
           },
           // Transfer Protection: shown if the logged in user is the protected admin OR if viewing a specific tenant's admins (upper admin)
@@ -354,7 +354,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
                 onClick: (item: Admin) => handleTransferProtection(item.id),
                 variant: "ghost" as const,
                 icon: <ShieldCheck className="h-4 w-4" aria-hidden="true" />,
-                requiredPermission: SYSTEM_PERMISSIONS.ADMINS_UPDATE,
+                requiredPermission: SYSTEM_PERMISSIONS.USERS_UPDATE,
                 // Only show for admins who are NOT the protected one and are editable
                 show: (item: Admin) => item.id !== currentUser?.id && item.canModify,
                 confirmTitle: tFn("admin.transferProtection"),
@@ -369,7 +369,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
             onClick: (item: Admin) => handleToggleActive(item.id, !item.isActive),
             variant: "ghost" as const,
             icon: <UserCheck className="h-4 w-4" aria-hidden="true" />,
-            requiredPermission: SYSTEM_PERMISSIONS.ADMINS_UPDATE,
+            requiredPermission: SYSTEM_PERMISSIONS.USERS_UPDATE,
             // Cannot toggle status if they are protected (even upper admin shouldn't deactivate the last super admin)
             show: (item: Admin) => !item.hasGuardianProtection,
           },
@@ -378,7 +378,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
             onClick: (item: Admin) => handleOpenManageRoles(item),
             variant: "ghost" as const,
             icon: <Shield className="h-4 w-4" aria-hidden="true" />,
-            requiredPermission: SYSTEM_PERMISSIONS.ADMINS_ASSIGN_ROLES,
+            requiredPermission: SYSTEM_PERMISSIONS.USERS_ASSIGN_ROLES,
             show: (item: Admin) =>
               !item.hasGuardianProtection || currentUser?.id === item.id || !!tenantId,
           },
@@ -388,7 +388,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
             variant: "ghost" as const,
             className: "text-warning hover:text-warning/90",
             icon: <Settings className="h-4 w-4" aria-hidden="true" />,
-            requiredPermission: SYSTEM_PERMISSIONS.ADMINS_RESET_PASSWORD,
+            requiredPermission: SYSTEM_PERMISSIONS.USERS_RESET_PASSWORD,
             show: (item: Admin) =>
               !item.hasGuardianProtection || currentUser?.id === item.id || !!tenantId,
           },
@@ -398,7 +398,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
             variant: "ghost" as const,
             className: "text-warning hover:text-warning/90",
             icon: <ShieldAlert className="h-4 w-4" aria-hidden="true" />,
-            requiredPermission: SYSTEM_PERMISSIONS.ADMINS_UPDATE,
+            requiredPermission: SYSTEM_PERMISSIONS.USERS_UPDATE,
             show: (item: Admin) =>
               !item.hasGuardianProtection || currentUser?.id === item.id || !!tenantId,
           },
@@ -415,7 +415,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
             onClick: (item: Admin) => handleResendSetupEmail(item.id),
             variant: "ghost" as const,
             icon: <Mail className="h-4 w-4" aria-hidden="true" />,
-            requiredPermission: SYSTEM_PERMISSIONS.ADMINS_UPDATE,
+            requiredPermission: SYSTEM_PERMISSIONS.USERS_UPDATE,
             // Only show for admins who haven't activated their account yet
             show: (item: Admin) => item.needsAccountSetup,
             confirmTitle: tFn("admin.resendSetupEmail"),
@@ -433,7 +433,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
             variant: "ghost" as const,
             className: "text-destructive hover:text-destructive/90",
             icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
-            requiredPermission: SYSTEM_PERMISSIONS.ADMINS_DELETE,
+            requiredPermission: SYSTEM_PERMISSIONS.USERS_DELETE,
             // Cannot delete protected admin ever, and must satisfy canModify
             show: (item: Admin) => !item.hasGuardianProtection && item.canModify,
           },

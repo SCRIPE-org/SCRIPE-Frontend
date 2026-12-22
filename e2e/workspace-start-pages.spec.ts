@@ -126,7 +126,7 @@ async function loginViaApi(
   options: { isPlatformAdmin?: boolean; tenantId?: string } = {},
 ): Promise<ApiLoginResult> {
   const res = await sendWithRateLimitRetry(() =>
-    request.post(`${API_URL}/api/v1/auth/admin/login`, {
+    request.post(`${API_URL}/api/v1/auth/user/login`, {
       data: {
         identifier,
         password,
@@ -195,7 +195,7 @@ async function loginViaUi(
 
     const loginResPromise = page.waitForResponse(
       (res) =>
-        res.url().toLowerCase().includes("/api/v1/auth/admin/login") &&
+        res.url().toLowerCase().includes("/api/v1/auth/user/login") &&
         res.request().method() === "POST",
       { timeout: 25_000 },
     );
@@ -473,7 +473,7 @@ async function createEphemeralAdmin(
   const email = `${username}@scripe-dev.local`;
 
   const res = await sendWithRateLimitRetry(() =>
-    request.post(`${API_URL}/api/v1/admins`, {
+    request.post(`${API_URL}/api/v1/users`, {
       headers: mutationHeaders(token, extraHeaders),
       data: {
         username,
@@ -582,7 +582,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
     }
     for (const adminId of createdAdminIds.splice(0)) {
       await sendWithRateLimitRetry(() =>
-        request.delete(`${API_URL}/api/v1/admins/${adminId}`, {
+        request.delete(`${API_URL}/api/v1/users/${adminId}`, {
           headers: mutationHeaders(ahlyToken),
         }),
       ).catch(() => undefined);
@@ -1415,7 +1415,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       await setTheme(page, "dark");
       await loginViaUi(page, AHLY_SUPER_ADMIN_EMAIL, adminPwd);
 
-      await page.goto("/admins", { waitUntil: "domcontentloaded" });
+      await page.goto("/users", { waitUntil: "domcontentloaded" });
       await waitForAppSettled(page);
 
       const searchBox = page.locator("input[type='search'], input[placeholder*='Search']").first();
@@ -1429,7 +1429,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
 
       const impResPromise = page.waitForResponse(
         (res) =>
-          res.url().includes("/api/v1/auth/admin/impersonate/") &&
+          res.url().includes("/api/v1/auth/user/impersonate/") &&
           res.request().method() === "POST",
         { timeout: 15_000 },
       );
@@ -1506,7 +1506,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
 
       // Obtain impersonated token directly via API context to test 403 server-side guards cleanly
       const directImpRes = await sendWithRateLimitRetry(() =>
-        request.post(`${API_URL}/api/v1/auth/admin/impersonate/${multiWsTarget.id}`, {
+        request.post(`${API_URL}/api/v1/auth/user/impersonate/${multiWsTarget.id}`, {
           headers: mutationHeaders(ahlyToken),
         }),
       );

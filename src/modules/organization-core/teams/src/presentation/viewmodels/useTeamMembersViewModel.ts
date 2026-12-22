@@ -23,7 +23,7 @@ export function useTeamMembersViewModel(teamId: string | null) {
   const [mutationError, setMutationError] = useState<string | null>(null);
 
   const canReadAdmins =
-    isPlatformSuperAdmin || hasPermission(SYSTEM_PERMISSIONS.ADMINS_VIEW ?? "admins.view");
+    isPlatformSuperAdmin || hasPermission(SYSTEM_PERMISSIONS.USERS_VIEW ?? "users.view");
 
   const membersQuery = useQuery<TeamMember[]>({
     queryKey: ["organization-team-members", tenantScope, teamId],

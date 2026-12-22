@@ -98,7 +98,7 @@ test.describe("Accessibility, keyboard workflows, reflow, and motion preferences
     await signInIfNeeded(page);
 
     // /admins: single <main>, button-based sortable headers, human-readable row checkbox labels
-    await page.goto("/admins");
+    await page.goto("/users");
     await waitForAppSettled(page);
     await expect(page.locator("main")).toHaveCount(1);
     const sortButtons = page.locator("thead th button");

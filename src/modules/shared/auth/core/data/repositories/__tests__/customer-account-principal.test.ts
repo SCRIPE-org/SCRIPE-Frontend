@@ -70,7 +70,7 @@ describe("customer account self profile", () => {
     useAppStore.setState({ principalType: "customer_account" });
     const { api, repo } = fixture({ id: "admin", username: "admin", permissions: ["roles.view"] });
     expect((await repo.getCurrentPrincipal("admin")).permissions).toEqual(["roles.view"]);
-    expect(api.get).toHaveBeenCalledWith("/v1/auth/admin/principal");
+    expect(api.get).toHaveBeenCalledWith("/v1/auth/user/principal");
   });
 
   it.each([

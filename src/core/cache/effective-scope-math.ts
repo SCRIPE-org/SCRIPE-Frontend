@@ -69,7 +69,7 @@ export function readJwtTenantClaim(token: string | null | undefined): string | n
 }
 
 /**
- * Resolves a stable home-tenant cache segment that does not rotate when `/auth/admin/principal`
+ * Resolves a stable home-tenant cache segment that does not rotate when `/auth/user/principal`
  * refreshes re-encrypt `user.tenantId` with a fresh AES-GCM IV, while preserving drill-down
  * (`contextTenantId`), genuine tenant-switch isolation, and non-JWT `user.tenantId` callers.
  */

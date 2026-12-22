@@ -309,7 +309,7 @@ async function loginViaUi(
 
   const loginResPromise = page.waitForResponse(
     (res) =>
-      res.url().toLowerCase().includes("/api/v1/auth/admin/login") &&
+      res.url().toLowerCase().includes("/api/v1/auth/user/login") &&
       res.request().method() === "POST",
     { timeout: 25_000 },
   );
@@ -338,7 +338,7 @@ async function logoutViaUi(page: Page): Promise<void> {
 
   const logoutPromise = page.waitForResponse(
     (res) =>
-      res.url().toLowerCase().includes("/api/v1/auth/admin/logout") &&
+      res.url().toLowerCase().includes("/api/v1/auth/user/logout") &&
       res.request().method() === "POST",
     { timeout: 20_000 },
   );
@@ -600,7 +600,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         await page.locator("#password").fill(wrongCandidate);
         const failResPromise = page.waitForResponse(
           (res) =>
-            res.url().toLowerCase().includes("/api/v1/auth/admin/login") &&
+            res.url().toLowerCase().includes("/api/v1/auth/user/login") &&
             res.request().method() === "POST",
           { timeout: 20_000 },
         );
@@ -657,7 +657,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       await expect(unknownOtpBtn).toBeVisible({ timeout: 10_000 });
       const unknownReqPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/auth/admin/request-password-reset") &&
+          res.url().toLowerCase().includes("/api/v1/auth/user/request-password-reset") &&
           res.request().method() === "POST",
         { timeout: 20_000 },
       );
@@ -682,7 +682,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
 
       const validReqPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/auth/admin/request-password-reset") &&
+          res.url().toLowerCase().includes("/api/v1/auth/user/request-password-reset") &&
           res.request().method() === "POST",
         { timeout: 20_000 },
       );
@@ -726,7 +726,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       // Submit real OTP (triggers onComplete -> verify-reset-otp)
       const verifyOtpPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/auth/admin/verify-reset-otp") &&
+          res.url().toLowerCase().includes("/api/v1/auth/user/verify-reset-otp") &&
           res.request().method() === "POST",
         { timeout: 20_000 },
       );
@@ -777,7 +777,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
 
       const failedResetPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/auth/admin/reset-password") &&
+          res.url().toLowerCase().includes("/api/v1/auth/user/reset-password") &&
           res.request().method() === "POST",
         { timeout: 20_000 },
       );
@@ -812,7 +812,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
 
       const successResetPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/auth/admin/reset-password") &&
+          res.url().toLowerCase().includes("/api/v1/auth/user/reset-password") &&
           res.request().method() === "POST",
         { timeout: 20_000 },
       );
@@ -872,7 +872,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       await expect(magicBtn).toBeVisible({ timeout: 10_000 });
       const magicReqPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/auth/admin/request-password-reset") &&
+          res.url().toLowerCase().includes("/api/v1/auth/user/request-password-reset") &&
           res.request().method() === "POST",
         { timeout: 20_000 },
       );
@@ -903,7 +903,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       await page.setViewportSize({ width: 390, height: 844 });
       const magicVerifyPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/auth/admin/verify-reset-otp") &&
+          res.url().toLowerCase().includes("/api/v1/auth/user/verify-reset-otp") &&
           res.request().method() === "POST",
         { timeout: 20_000 },
       );
@@ -931,7 +931,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       await page.locator("#fp-confirm-password").fill(magicNewPwd);
       const magicResetPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/auth/admin/reset-password") &&
+          res.url().toLowerCase().includes("/api/v1/auth/user/reset-password") &&
           res.request().method() === "POST",
         { timeout: 20_000 },
       );
@@ -984,7 +984,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
 
       const changeResPromise = page.waitForResponse(
         (res) =>
-          /\/api\/v1\/admins\/[^/]+\/change-password/i.test(res.url()) &&
+          /\/api\/v1\/users\/[^/]+\/change-password/i.test(res.url()) &&
           res.request().method() === "POST" &&
           res.status() !== 403,
         { timeout: 25_000 },
@@ -1089,7 +1089,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
     }
   });
 
-  test("5. Admin management dialog (/admins) enforces dynamic tenant password policy without hardcoded defaults", async ({
+  test("5. Admin management dialog (/users) enforces dynamic tenant password policy without hardcoded defaults", async ({
     page,
   }) => {
     const monitor = attachRuntimeErrorMonitor(page);
@@ -1100,11 +1100,11 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
 
       const policyResPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/auth/admin/password-policy") &&
+          res.url().toLowerCase().includes("/api/v1/auth/user/password-policy") &&
           res.request().method() === "GET",
         { timeout: 20_000 },
       );
-      await page.goto("/admins", { waitUntil: "domcontentloaded" });
+      await page.goto("/users", { waitUntil: "domcontentloaded" });
       await waitForAppSettled(page);
       const policyRes = await policyResPromise;
       expect(policyRes.status()).toBe(200);
@@ -1120,7 +1120,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
 
       const searchResPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/admins") &&
+          res.url().toLowerCase().includes("/api/v1/users") &&
           res.request().method() === "GET" &&
           res.url().toLowerCase().includes("opsadmin"),
         { timeout: 20_000 },

@@ -84,7 +84,7 @@ export function buildTenantOverviewLiveData({
       title: t("tenantCommandCenter.attention.inviteTeamTitle"),
       description: t("tenantCommandCenter.attention.inviteTeamDesc"),
       severity: "warning",
-      href: "/admins",
+      href: "/users",
     });
   }
 
@@ -109,7 +109,7 @@ export function buildTenantOverviewLiveData({
       description: t("tenantCommandCenter.getStarted.steps.team.desc"),
       status: hasAdminCount && totalAdmins > 1 ? "done" : "current",
       actionLabel: t("tenantCommandCenter.getStarted.start"),
-      href: "/admins",
+      href: "/users",
     },
   ];
 

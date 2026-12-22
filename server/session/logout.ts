@@ -40,7 +40,7 @@ export async function logoutSession(request: Request) {
   const canonicalPath =
     parsedCookie?.principalType === "customer_account"
       ? "/api/v1/auth/customer-account/logout"
-      : "/api/v1/auth/admin/logout";
+      : "/api/v1/auth/user/logout";
   const forwardBody = JSON.stringify({
     ...(parsedCookie ? { refreshToken: parsedCookie.refreshToken } : {}),
     logoutScope,

@@ -194,7 +194,7 @@ async function loginViaApi(
   const cacheKey = `${identifier}::${isPlatformAdmin ? "1" : "0"}::${options.tenantId ?? ""}`;
   const cached = !options.skipCache ? apiLoginCache.get(cacheKey) : undefined;
   if (cached && !cached.mustChangePassword) {
-    const probe = await request.get(`${API_URL}/api/v1/auth/admin/principal`, {
+    const probe = await request.get(`${API_URL}/api/v1/auth/user/principal`, {
       headers: { Authorization: `Bearer ${cached.accessToken}` },
     });
     if (probe.ok()) {
@@ -204,7 +204,7 @@ async function loginViaApi(
   }
 
   for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await request.post(`${API_URL}/api/v1/auth/admin/login`, {
+    const res = await request.post(`${API_URL}/api/v1/auth/user/login`, {
       data: {
         identifier,
         password,
@@ -246,7 +246,7 @@ async function loginViaUi(
 
     const loginResPromise = page.waitForResponse(
       (res) =>
-        res.url().toLowerCase().includes("/api/v1/auth/admin/login") &&
+        res.url().toLowerCase().includes("/api/v1/auth/user/login") &&
         res.request().method() === "POST",
       { timeout: 25_000 },
     );
@@ -409,7 +409,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       try {
         const ahlySession = await loginViaApi(request, AHLY_ADMIN_EMAIL, password);
         for (const id of createdAhlyAdminIds) {
-          await request.delete(`${API_URL}/api/v1/admins/${id}`, {
+          await request.delete(`${API_URL}/api/v1/users/${id}`, {
             headers: mutationHeaders(ahlySession.accessToken),
           });
         }
@@ -1026,7 +1026,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
 
       const mcpUsername = `qa_mcp_${runTag}`;
       const mcpEmail = `qa.mcp.${runTag}@scripe-dev.local`;
-      const createRes = await request.post(`${API_URL}/api/v1/admins/current-tenant`, {
+      const createRes = await request.post(`${API_URL}/api/v1/users/current-tenant`, {
         headers: mutationHeaders(ahlySession.accessToken),
         data: {
           username: mcpUsername,
@@ -1144,14 +1144,14 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       expect(refreshCookie, "Refresh token cookie must be cleared on logout").toBeUndefined();
 
       // Verify browser refresh call using cleared context fails (400/401 — no cookie sent)
-      const emptyRefreshRes = await context.request.post(`${API_URL}/api/v1/auth/admin/refresh`, {
+      const emptyRefreshRes = await context.request.post(`${API_URL}/api/v1/auth/user/refresh`, {
         data: {},
       });
       expect([400, 401]).toContain(emptyRefreshRes.status());
 
       // Verify replaying the old refresh token directly fails with 401 (server-side revocation)
       if (preLogoutRefreshCookie?.value) {
-        const replayRefreshRes = await request.post(`${API_URL}/api/v1/auth/admin/refresh`, {
+        const replayRefreshRes = await request.post(`${API_URL}/api/v1/auth/user/refresh`, {
           data: { refreshToken: preLogoutRefreshCookie.value },
         });
         expect(
@@ -1173,7 +1173,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       if (createdId) {
         try {
           const ahlySession = await loginViaApi(request, AHLY_ADMIN_EMAIL, password);
-          await request.delete(`${API_URL}/api/v1/admins/${createdId}`, {
+          await request.delete(`${API_URL}/api/v1/users/${createdId}`, {
             headers: mutationHeaders(ahlySession.accessToken),
           });
         } catch {

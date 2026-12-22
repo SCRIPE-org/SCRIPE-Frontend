@@ -243,7 +243,7 @@ async function loginViaApi(
   options: { isPlatformAdmin?: boolean; tenantId?: string } = {},
 ): Promise<ApiLoginResult> {
   const res = await sendWithRateLimitRetry(() =>
-    request.post(`${API_URL}/api/v1/auth/admin/login`, {
+    request.post(`${API_URL}/api/v1/auth/user/login`, {
       data: {
         identifier,
         password,
@@ -275,7 +275,7 @@ async function loginViaUi(
 
     const loginResPromise = page.waitForResponse(
       (res) =>
-        res.url().toLowerCase().includes("/api/v1/auth/admin/login") &&
+        res.url().toLowerCase().includes("/api/v1/auth/user/login") &&
         res.request().method() === "POST",
       { timeout: 25_000 },
     );
@@ -448,7 +448,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
     // Clean up ephemeral admins first
     for (const adminId of ephemeralAdminIds) {
       await sendWithRateLimitRetry(() =>
-        request.delete(`${API_URL}/api/v1/admins/${adminId}`, {
+        request.delete(`${API_URL}/api/v1/users/${adminId}`, {
           headers: mutationHeaders(ahlyToken),
         }),
       ).catch(() => {});
@@ -655,7 +655,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
     },
   ): Promise<string> {
     const createRes = await sendWithRateLimitRetry(() =>
-      request.post(`${API_URL}/api/v1/admins/current-tenant`, {
+      request.post(`${API_URL}/api/v1/users/current-tenant`, {
         headers: mutationHeaders(ahlyToken),
         data: {
           username: opts.username,
@@ -1398,9 +1398,9 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await loginViaUi(page, enforcedUserEmail, adminPwd, "/login?redirect=%2Ftenants");
       await expect(page).toHaveURL(/\/party-kernel(?:\?.*)?$/, { timeout: 20_000 });
 
-      // Super Admin immunity: assign enforced role as secondary role via POST /admins/{id}/roles (BUG-05) -> still lands on /hub (not enforced CRM Leads).
+      // Super Admin immunity: assign enforced role as secondary role via POST /users/{id}/roles (BUG-05) -> still lands on /hub (not enforced CRM Leads).
       const ahlySaRes = await request.get(
-        `${API_URL}/api/v1/admins/current-tenant?page=1&pageSize=50&search=ahly.admin`,
+        `${API_URL}/api/v1/users/current-tenant?page=1&pageSize=50&search=ahly.admin`,
         {
           headers: { Authorization: `Bearer ${ahlyToken}` },
         },
@@ -1412,7 +1412,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       expect(ahlySaItem).toBeTruthy();
 
       const assignRoleRes = await sendWithRateLimitRetry(() =>
-        request.post(`${API_URL}/api/v1/admins/${ahlySaItem!.id}/roles`, {
+        request.post(`${API_URL}/api/v1/users/${ahlySaItem!.id}/roles`, {
           headers: mutationHeaders(platformToken, { "X-Tenant-Context": ahlyTenantId }),
           data: {
             roleId: borrowedRoleId,
@@ -1423,7 +1423,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       );
       expect(
         assignRoleRes.ok(),
-        `POST /admins/{id}/roles failed: ${assignRoleRes.status()} ${await assignRoleRes.text().catch(() => "")}`,
+        `POST /users/{id}/roles failed: ${assignRoleRes.status()} ${await assignRoleRes.text().catch(() => "")}`,
       ).toBeTruthy();
       assignedToSa = true;
 
@@ -1435,7 +1435,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
     } finally {
       if (assignedToSa && borrowedRoleId) {
         const ahlySaRes = await request
-          .get(`${API_URL}/api/v1/admins/current-tenant?page=1&pageSize=50&search=ahly.admin`, {
+          .get(`${API_URL}/api/v1/users/current-tenant?page=1&pageSize=50&search=ahly.admin`, {
             headers: { Authorization: `Bearer ${ahlyToken}` },
           })
           .catch(() => null);
@@ -1445,7 +1445,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
           ).find((a) => a.email.toLowerCase() === AHLY_SUPER_ADMIN_EMAIL);
           if (ahlySaItem) {
             const curRes = await request
-              .get(`${API_URL}/api/v1/admins/${ahlySaItem.id}/roles`, {
+              .get(`${API_URL}/api/v1/users/${ahlySaItem.id}/roles`, {
                 headers: { Authorization: `Bearer ${ahlyToken}` },
               })
               .catch(() => null);
@@ -1461,7 +1461,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
                   inheritToChildren: Boolean(r.inheritToChildren),
                 }));
               await sendWithRateLimitRetry(() =>
-                request.post(`${API_URL}/api/v1/admins/${ahlySaItem.id}/roles/sync`, {
+                request.post(`${API_URL}/api/v1/users/${ahlySaItem.id}/roles/sync`, {
                   headers: mutationHeaders(platformToken, { "X-Tenant-Context": ahlyTenantId }),
                   data: { scopeTenantId: ahlyTenantId, assignments: restored },
                 }),
@@ -1687,7 +1687,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
     try {
       await resetBrowserSession(page);
       await loginViaUi(page, AHLY_SUPER_ADMIN_EMAIL, adminPwd);
-      await page.goto("/admins");
+      await page.goto("/users");
       await waitForAppSettled(page);
 
       const searchInput = page.locator("input[placeholder*='Search']").first();
@@ -1697,7 +1697,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       }
 
       const targetRes = await request.get(
-        `${API_URL}/api/v1/admins/current-tenant?page=1&pageSize=20&search=ahly.front_desk`,
+        `${API_URL}/api/v1/users/current-tenant?page=1&pageSize=20&search=ahly.front_desk`,
         { headers: { Authorization: `Bearer ${ahlyToken}` } },
       );
       expect(targetRes.ok()).toBeTruthy();
@@ -1708,7 +1708,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
 
       const impResPromise = page.waitForResponse(
         (r) =>
-          r.url().includes("/api/v1/auth/admin/impersonate/") && r.request().method() === "POST",
+          r.url().includes("/api/v1/auth/user/impersonate/") && r.request().method() === "POST",
         { timeout: 20_000 },
       );
       await openRowActionInCrudTable(page, "ahly.front_desk", /^Impersonate$/i);
@@ -1777,7 +1777,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       // Stop impersonation directly from /account/preferences restores original admin session cleanly
       const stopPromise = page.waitForResponse(
         (r) =>
-          r.url().includes("/api/v1/auth/admin/stop-impersonation") &&
+          r.url().includes("/api/v1/auth/user/stop-impersonation") &&
           r.request().method() === "POST",
         { timeout: 20_000 },
       );
@@ -1789,7 +1789,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
 
       // Server-side 403 verification for impersonated writes (isolated via APIRequestContext)
       const apiImpRes = await sendWithRateLimitRetry(() =>
-        request.post(`${API_URL}/api/v1/auth/admin/impersonate/${targetAdmin!.id}`, {
+        request.post(`${API_URL}/api/v1/auth/user/impersonate/${targetAdmin!.id}`, {
           headers: mutationHeaders(ahlyToken),
         }),
       );
@@ -1826,7 +1826,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         ).toBe(403);
       } finally {
         await sendWithRateLimitRetry(() =>
-          request.post(`${API_URL}/api/v1/auth/admin/stop-impersonation`, {
+          request.post(`${API_URL}/api/v1/auth/user/stop-impersonation`, {
             headers: mutationHeaders(impersonatedToken),
           }),
         ).catch(() => {});
@@ -1839,7 +1839,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
   });
 
   // ── Scenario 10: Revoked Permission Fallback, Entitlement Gate, WorkManagement "own" Scope & Effective Landing API ──
-  test("10: Revoked permission fallback, WorkManagement feature/tenant/'own' guards & GET /admins/{id}/effective-landing", async ({
+  test("10: Revoked permission fallback, WorkManagement feature/tenant/'own' guards & GET /users/{id}/effective-landing", async ({
     page,
     request,
   }) => {
@@ -1907,8 +1907,8 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
           p.resource === "workspaces.venue.access",
       }));
 
-      // Verify GET /api/v1/admins/{id}/effective-landing reflects graceful fallback cleanly
-      const effRes = await request.get(`${API_URL}/api/v1/admins/${revAdminId}/effective-landing`, {
+      // Verify GET /api/v1/users/{id}/effective-landing reflects graceful fallback cleanly
+      const effRes = await request.get(`${API_URL}/api/v1/users/${revAdminId}/effective-landing`, {
         headers: { Authorization: `Bearer ${ahlyToken}` },
       });
       expect(effRes.ok(), `effective-landing failed: ${effRes.status()}`).toBeTruthy();

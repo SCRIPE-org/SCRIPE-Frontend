@@ -37,12 +37,12 @@ interface StaticModeConfig {
 
 const STATIC_MODES: Partial<Record<SessionEstablishMode, StaticModeConfig>> = {
   "admin-login": {
-    canonicalPath: "/api/v1/auth/admin/login",
+    canonicalPath: "/api/v1/auth/user/login",
     method: "POST",
     defaultPrincipalType: "admin",
   },
   "admin-2fa": {
-    canonicalPath: "/api/v1/auth/admin/2fa/verify",
+    canonicalPath: "/api/v1/auth/user/2fa/verify",
     method: "POST",
     defaultPrincipalType: "admin",
   },
@@ -72,21 +72,21 @@ const STATIC_MODES: Partial<Record<SessionEstablishMode, StaticModeConfig>> = {
     defaultPrincipalType: "admin",
   },
   "force-change-password": {
-    canonicalPath: "/api/v1/auth/admin/force-change-password",
+    canonicalPath: "/api/v1/auth/user/force-change-password",
     method: "POST",
     defaultPrincipalType: "admin",
     requiresRefreshInjection: true,
     forwardAuth: true,
   },
   "stop-impersonation": {
-    canonicalPath: "/api/v1/auth/admin/stop-impersonation",
+    canonicalPath: "/api/v1/auth/user/stop-impersonation",
     method: "POST",
     defaultPrincipalType: "admin",
     requiresRefreshInjection: true,
     forwardAuth: true,
   },
   "revoke-other-sessions": {
-    canonicalPath: "/api/v1/auth/admin/sessions/revoke-all",
+    canonicalPath: "/api/v1/auth/user/sessions/revoke-all",
     method: "POST",
     defaultPrincipalType: "admin",
     requiresRefreshInjection: true,
@@ -220,7 +220,7 @@ export function resolveSessionEstablishPlan(
       ok: true,
       plan: {
         mode: "change-password",
-        canonicalPath: `/api/v1/admins/${adminId}/change-password`,
+        canonicalPath: `/api/v1/users/${adminId}/change-password`,
         method: "POST",
         bodyJson: JSON.stringify(cleanBody),
         defaultPrincipalType: "admin",
@@ -240,7 +240,7 @@ export function resolveSessionEstablishPlan(
       ok: true,
       plan: {
         mode: "impersonate",
-        canonicalPath: `/api/v1/auth/admin/impersonate/${adminId}`,
+        canonicalPath: `/api/v1/auth/user/impersonate/${adminId}`,
         method: "POST",
         bodyJson: JSON.stringify({}),
         defaultPrincipalType: "admin",

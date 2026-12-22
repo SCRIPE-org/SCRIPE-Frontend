@@ -159,7 +159,7 @@ describe("restriction-resource-label & SetRestrictionsDialog", () => {
     mockVmState.availablePermissions = [
       { code: "crm.opportunities.view", resource: "crm.opportunities" },
       { code: "crm.opportunities.update", resource: "crm.opportunities" },
-      { code: "admins.view", resource: "admins" },
+      { code: "users.view", resource: "admins" },
     ];
     mockVmState.canReadCustomFields = true;
     mockCustomFieldKeys.keys = [

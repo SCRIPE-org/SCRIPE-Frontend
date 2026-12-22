@@ -38,7 +38,7 @@ export interface EnterpriseSsoConnectDialogProps {
 
 /**
  * Sudo-gated federated identity handshake dialog for connecting a live DB-configured
- * Enterprise SSO provider via `POST /api/v1/auth/admin/external-logins/initiate-link`.
+ * Enterprise SSO provider via `POST /api/v1/auth/user/external-logins/initiate-link`.
  */
 export function EnterpriseSsoConnectDialog({
   provider,

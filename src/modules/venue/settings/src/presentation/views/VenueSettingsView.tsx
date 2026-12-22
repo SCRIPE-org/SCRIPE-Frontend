@@ -273,7 +273,7 @@ export function VenueSettingsView() {
                     </div>
                   </div>
                   <Button asChild size="sm" className="gap-1.5 text-xs font-bold">
-                    <Link href="/admins">
+                    <Link href="/users">
                       <ShieldCheck className="size-3.5" />
                       <span>{t("venueSettings.team.openTeam")}</span>
                     </Link>

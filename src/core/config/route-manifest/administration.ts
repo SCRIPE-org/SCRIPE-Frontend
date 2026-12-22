@@ -3,7 +3,7 @@ import type { AppRouteManifestEntry } from "./types.ts";
 export const administrationRoutes: readonly AppRouteManifestEntry[] = [
   // ── Menu-Bound Module Routes ──────────────────────────────────────────────
   // Identity & Admin Workspace
-  { pattern: "/admins", binding: "menu_bound", menuRouteKey: "/admins" },
+  { pattern: "/users", binding: "menu_bound", menuRouteKey: "/users" },
   { pattern: "/analytics", binding: "menu_bound", menuRouteKey: "/analytics" },
   { pattern: "/analytics/events", binding: "menu_bound", menuRouteKey: "/analytics/events" },
   { pattern: "/audit", binding: "menu_bound", menuRouteKey: "/audit" },

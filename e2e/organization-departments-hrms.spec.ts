@@ -630,7 +630,7 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
 
     // 5B. Auditor negative auth check (T_AHLY_AUDITOR lacks departments.*)
     // First test API enforcement directly via Auditor login + CSRF + replay headers
-    const auditorApiLogin = await page.request.post(`${BACKEND_URL}/api/v1/auth/admin/login`, {
+    const auditorApiLogin = await page.request.post(`${BACKEND_URL}/api/v1/auth/user/login`, {
       headers: {
         "Content-Type": "application/json",
         "X-Request-Timestamp": Date.now().toString(),
@@ -646,7 +646,7 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
     const auditorToken = auditorLoginJson.accessToken ?? auditorLoginJson.token;
     expect(auditorToken).toBeTruthy();
 
-    const meRes = await page.request.get(`${BACKEND_URL}/api/v1/Admins/me`, {
+    const meRes = await page.request.get(`${BACKEND_URL}/api/v1/users/me`, {
       headers: { Authorization: `Bearer ${auditorToken}` },
     });
     expect(meRes.status()).toBe(200);

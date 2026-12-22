@@ -5,7 +5,7 @@ const BASE_URL = process.env.E2E_BASE_URL || "http://localhost:3000";
 const PLATFORM_ADMIN_EMAIL = process.env.E2E_PLATFORM_ADMIN_EMAIL || "admin-seif@scripe.org";
 
 async function mockAuthenticatedSession(page: Page) {
-  await page.route("**/api/v1/auth/admin/me**", async (route: Route) => {
+  await page.route("**/api/v1/auth/user/me**", async (route: Route) => {
     await route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -20,10 +20,10 @@ async function mockAuthenticatedSession(page: Page) {
           isSuperAdmin: true,
           isSystemProtectedAdmin: true,
           permissions: [
-            "admins.view",
-            "admins.create",
-            "admins.update",
-            "admins.reset_password",
+            "users.view",
+            "users.create",
+            "users.update",
+            "users.reset_password",
             "tenants.view",
             "tenants.update",
           ],
@@ -41,7 +41,7 @@ test.describe("Identity Security Remediation E2E Coverage", () => {
     await mockAuthenticatedSession(page);
 
     let capturedCreateBody: Record<string, unknown> | null = null;
-    await page.route("**/api/v1/admins**", async (route: Route) => {
+    await page.route("**/api/v1/users**", async (route: Route) => {
       if (route.request().method() === "POST") {
         capturedCreateBody = route.request().postDataJSON() as Record<string, unknown>;
         await route.fulfill({
@@ -62,7 +62,7 @@ test.describe("Identity Security Remediation E2E Coverage", () => {
       });
     });
 
-    await page.goto(`${BASE_URL}/admins`);
+    await page.goto(`${BASE_URL}/users`);
     await expect(page.getByText(/Manual Setup/i)).toHaveCount(0);
     await expect(page.locator('input[name="initialPassword"]')).toHaveCount(0);
     await expect(page.locator('input[name="sendSetupEmail"]')).toHaveCount(0);
@@ -74,7 +74,7 @@ test.describe("Identity Security Remediation E2E Coverage", () => {
   }) => {
     await mockAuthenticatedSession(page);
 
-    await page.route("**/api/v1/admins**", async (route: Route) => {
+    await page.route("**/api/v1/users**", async (route: Route) => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -102,7 +102,7 @@ test.describe("Identity Security Remediation E2E Coverage", () => {
       });
     });
 
-    await page.goto(`${BASE_URL}/admins`);
+    await page.goto(`${BASE_URL}/users`);
     await expect(page.locator('input[name="newPassword"]')).toHaveCount(0);
   });
 
@@ -174,7 +174,7 @@ test.describe("Identity Security Remediation E2E Coverage", () => {
 
   test("Admin MFA reset route uses explicit POST /reset-mfa contract", async ({ page }) => {
     await mockAuthenticatedSession(page);
-    await page.route("**/api/v1/admins/*/reset-mfa", async (route: Route) => {
+    await page.route("**/api/v1/users/*/reset-mfa", async (route: Route) => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",

@@ -318,7 +318,7 @@ async function loginViaUi(
 
   const loginResPromise = page.waitForResponse(
     (res) =>
-      res.url().toLowerCase().includes("/api/v1/auth/admin/login") &&
+      res.url().toLowerCase().includes("/api/v1/auth/user/login") &&
       res.request().method() === "POST",
     { timeout: 25_000 },
   );
@@ -347,7 +347,7 @@ async function logoutViaUi(page: Page): Promise<{ requestBody: string | null; st
 
   const logoutPromise = page.waitForResponse(
     (res) =>
-      res.url().toLowerCase().includes("/api/v1/auth/admin/logout") &&
+      res.url().toLowerCase().includes("/api/v1/auth/user/logout") &&
       res.request().method() === "POST",
     { timeout: 20_000 },
   );
@@ -934,7 +934,7 @@ test.describe
 
       // Create a real second active session in an isolated browser context so Revoke All Others has a live peer session
       const secondaryLoginRes = await secondaryContext.request.post(
-        `${API_BASE_URL}/api/v1/auth/admin/login`,
+        `${API_BASE_URL}/api/v1/auth/user/login`,
         {
           data: { identifier: PRO_ADMIN_EMAIL, password: devPassword },
         },
@@ -957,7 +957,7 @@ test.describe
 
       const revokeAllPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/auth/admin/sessions/revoke-all") &&
+          res.url().toLowerCase().includes("/api/v1/auth/user/sessions/revoke-all") &&
           res.request().method() === "POST" &&
           res.status() !== 403,
         { timeout: 25_000 },
@@ -978,7 +978,7 @@ test.describe
 
       // Cookie-bearing /refresh without Origin header must fail closed with 403 (#256 #5 CSRF guard)
       const originlessRefreshAttempt = await secondaryContext.request.post(
-        `${API_BASE_URL}/api/v1/auth/admin/refresh`,
+        `${API_BASE_URL}/api/v1/auth/user/refresh`,
         {
           data: { refreshToken: secondaryRefreshCookie!.value },
         },
@@ -987,7 +987,7 @@ test.describe
 
       // With valid Origin header, the revoked secondary refresh token must return 401 Unauthorized
       const secondaryRefreshAttempt = await secondaryContext.request.post(
-        `${API_BASE_URL}/api/v1/auth/admin/refresh`,
+        `${API_BASE_URL}/api/v1/auth/user/refresh`,
         {
           headers: {
             Origin: "http://localhost:3000",
@@ -1006,7 +1006,7 @@ test.describe
 
       const enable2FaPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/auth/admin/2fa/enable") &&
+          res.url().toLowerCase().includes("/api/v1/auth/user/2fa/enable") &&
           res.request().method() === "POST",
         { timeout: 20_000 },
       );
@@ -1037,7 +1037,7 @@ test.describe
 
       const confirm2FaPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/auth/admin/2fa/confirm") &&
+          res.url().toLowerCase().includes("/api/v1/auth/user/2fa/confirm") &&
           res.request().method() === "POST",
         { timeout: 20_000 },
       );
@@ -1094,7 +1094,7 @@ test.describe
     }
   });
 
-  test("3. Global SudoVerificationModal (SUDO-02) across /admins, /settings/identity-providers, and /account/security with toast-free cancellation", async ({
+  test("3. Global SudoVerificationModal (SUDO-02) across /users, /settings/identity-providers, and /account/security with toast-free cancellation", async ({
     page,
   }) => {
     const monitor = attachRuntimeErrorMonitor(page);
@@ -1104,8 +1104,8 @@ test.describe
       await resetBrowserSession(page, "en");
       await loginViaUi(page, PLATFORM_ADMIN_EMAIL, devPassword);
 
-      // Route 1: /admins ((modules)/layout) — Transfer Protection triggers Sudo, cancel yields zero toast spam
-      await page.goto("/admins", { waitUntil: "domcontentloaded" });
+      // Route 1: /users ((modules)/layout) — Transfer Protection triggers Sudo, cancel yields zero toast spam
+      await page.goto("/users", { waitUntil: "domcontentloaded" });
       await waitForAppSettled(page);
 
       const searchInput = page
@@ -1114,7 +1114,7 @@ test.describe
       await expect(searchInput).toBeVisible({ timeout: 20_000 });
       const searchPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/admins") &&
+          res.url().toLowerCase().includes("/api/v1/users") &&
           res.request().method() === "GET" &&
           res.url().toLowerCase().includes("opsadmin"),
         { timeout: 20_000 },
@@ -1145,7 +1145,7 @@ test.describe
       );
       await capturePng(page, "track2-06-global-sudo-admins-cancel-en-desktop.png");
       await cancelSudoModal(page);
-      await assertNoSpuriousErrorToasts(page, "/admins Transfer Protection Sudo cancel");
+      await assertNoSpuriousErrorToasts(page, "/users Transfer Protection Sudo cancel");
 
       // Route 2: /settings/identity-providers ((modules)/layout) — Toggle active switch triggers Sudo, cancel rolls back without error toast, then verify completes cleanly
       await page.goto("/settings/identity-providers", { waitUntil: "domcontentloaded" });
@@ -1277,7 +1277,7 @@ test.describe
 
       // #227/#228 guardrail: POST /2fa/verify with cross-origin returnOrigin without pending ticket must fail closed (400/422/403)
       const unboundHandoff2FaRes = await page.request.post(
-        `${API_BASE_URL}/api/v1/auth/admin/2fa/verify`,
+        `${API_BASE_URL}/api/v1/auth/user/2fa/verify`,
         {
           data: {
             identifier: PRO_ADMIN_EMAIL,
@@ -1306,7 +1306,7 @@ test.describe
       expect(activeRefreshCookie?.path).toBe("/");
 
       const evilOriginCsrfRes = await page.request.post(
-        `${API_BASE_URL}/api/v1/auth/admin/refresh`,
+        `${API_BASE_URL}/api/v1/auth/user/refresh`,
         {
           headers: {
             Origin: "https://evil.example.com",
@@ -1382,7 +1382,7 @@ test.describe
       await tabB.close();
 
       // Explicit central logoutScope clears BOTH scr_refresh_token and scr.oidc.session
-      const centralLogoutRes = await page.request.post(`${API_BASE_URL}/api/v1/auth/admin/logout`, {
+      const centralLogoutRes = await page.request.post(`${API_BASE_URL}/api/v1/auth/user/logout`, {
         headers: {
           Origin: "http://localhost:3000",
           Cookie: `${cfg.oidcSessionCookieName}=e2e-central-oidc-session`,

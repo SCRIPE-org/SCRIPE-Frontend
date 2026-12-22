@@ -21,22 +21,22 @@
 // controller action:
 //   GET/PUT   /v1/account/dossier                      AccountController.GetDossier / UpdateDossier
 //   POST/DEL  /v1/account/dossier/avatar               AccountController.UploadAvatar / RemoveAvatar
-//   POST      /v1/admins/{id}/change-password          AdminsController.ChangePassword
-//   GET       /v1/auth/admin/sessions                  AdminAuthController.GetSessions
-//   DELETE    /v1/auth/admin/sessions/{tokenId}        AdminAuthController.RevokeSession
-//   POST      /v1/auth/admin/sessions/revoke-all       AdminAuthController.RevokeAllSessions
-//   POST      /v1/auth/admin/2fa/backup-codes/regenerate AdminAuthController.RegenerateBackupCodes
-//   GET       /v1/auth/admin/security-log              AdminAuthController.GetSecurityLog
-//   GET       /v1/auth/admin/external-logins           AdminAuthController.GetExternalLogins
-//   POST      /v1/auth/admin/external-logins/link      AdminAuthController.LinkExternalAccount
-//   DELETE    /v1/auth/admin/external-logins/{id}      AdminAuthController.UnlinkExternalAccount
+//   POST      /v1/users/{id}/change-password          AdminsController.ChangePassword
+//   GET       /v1/auth/user/sessions                  AdminAuthController.GetSessions
+//   DELETE    /v1/auth/user/sessions/{tokenId}        AdminAuthController.RevokeSession
+//   POST      /v1/auth/user/sessions/revoke-all       AdminAuthController.RevokeAllSessions
+//   POST      /v1/auth/user/2fa/backup-codes/regenerate AdminAuthController.RegenerateBackupCodes
+//   GET       /v1/auth/user/security-log              AdminAuthController.GetSecurityLog
+//   GET       /v1/auth/user/external-logins           AdminAuthController.GetExternalLogins
+//   POST      /v1/auth/user/external-logins/link      AdminAuthController.LinkExternalAccount
+//   DELETE    /v1/auth/user/external-logins/{id}      AdminAuthController.UnlinkExternalAccount
 //
 // This test pins ProfileService to call those real endpoints (with the
 // correct HTTP verb) instead of the dead `/v1/profile/*` family, so the
 // LEGACY block cannot silently come back.
 //
 // `changePassword` needs the current admin's id to hit
-// `/v1/admins/{id}/change-password` — ProfileService resolves it via a
+// `/v1/users/{id}/change-password` — ProfileService resolves it via a
 // GET to PROFILE_ENDPOINTS.DOSSIER first (that response DTO already carries
 // `id` — see AdminProfileDto in ../models/ProfileModels.ts).
 //
@@ -66,8 +66,8 @@ function mockApiService(overrides: Partial<IApiService> = {}): IApiService {
   } as unknown as IApiService;
 }
 
-describe("ProfileService — no call site targets the dead /v1/profile/* or legacy /admins/me family", () => {
-  it("getProfile() GETs /v1/account/dossier, not /v1/profile or /v1/admins/me", async () => {
+describe("ProfileService — no call site targets the dead /v1/profile/* or legacy /users/me family", () => {
+  it("getProfile() GETs /v1/account/dossier, not /v1/profile or /v1/users/me", async () => {
     const api = mockApiService();
     await new ProfileService(api).getProfile();
     expect(api.get).toHaveBeenCalledWith(PROFILE_ENDPOINTS.DOSSIER);
@@ -102,7 +102,7 @@ describe("ProfileService — no call site targets the dead /v1/profile/* or lega
     expect(api.delete).toHaveBeenCalledWith(PROFILE_ENDPOINTS.AVATAR);
   });
 
-  it("changePassword() resolves adminId (or legacy id fallback) via DOSSIER then POSTs /v1/admins/{id}/change-password", async () => {
+  it("changePassword() resolves adminId (or legacy id fallback) via DOSSIER then POSTs /v1/users/{id}/change-password", async () => {
     const data = { currentPassword: "old", newPassword: "new" };
 
     const apiWithAdminId = mockApiService({
@@ -133,25 +133,25 @@ describe("ProfileService — no call site targets the dead /v1/profile/* or lega
     expect(apiMissingId.post).not.toHaveBeenCalled();
   });
 
-  it("getSessions() GETs /v1/auth/admin/sessions, not /v1/profile/sessions", async () => {
+  it("getSessions() GETs /v1/auth/user/sessions, not /v1/profile/sessions", async () => {
     const api = mockApiService();
     await new ProfileService(api).getSessions();
     expect(api.get).toHaveBeenCalledWith(PROFILE_ENDPOINTS.SESSIONS);
   });
 
-  it("revokeSession() DELETEs /v1/auth/admin/sessions/{tokenId}, not /v1/profile/sessions/{id}", async () => {
+  it("revokeSession() DELETEs /v1/auth/user/sessions/{tokenId}, not /v1/profile/sessions/{id}", async () => {
     const api = mockApiService();
     await new ProfileService(api).revokeSession("tok-1");
     expect(api.delete).toHaveBeenCalledWith(PROFILE_ENDPOINTS.REVOKE_SESSION("tok-1"));
   });
 
-  it("revokeAllSessions() POSTs /v1/auth/admin/sessions/revoke-all (not a DELETE on /v1/profile/sessions)", async () => {
+  it("revokeAllSessions() POSTs /v1/auth/user/sessions/revoke-all (not a DELETE on /v1/profile/sessions)", async () => {
     const api = mockApiService();
     await new ProfileService(api).revokeAllSessions();
     expect(api.post).toHaveBeenCalledWith(PROFILE_ENDPOINTS.REVOKE_ALL_SESSIONS, {});
   });
 
-  it("regenerateBackupCodes() POSTs { code } to /v1/auth/admin/2fa/backup-codes/regenerate and unwraps backupCodes[]", async () => {
+  it("regenerateBackupCodes() POSTs { code } to /v1/auth/user/2fa/backup-codes/regenerate and unwraps backupCodes[]", async () => {
     const api = mockApiService({
       post: vi.fn().mockResolvedValue({ backupCodes: ["CODE-1", "CODE-2"] }),
     });
@@ -213,7 +213,7 @@ describe("ProfileService — no call site targets the dead /v1/profile/* or lega
     expect(completed.id).toBe("pk-1");
   });
 
-  it("getSecurityLog() GETs /v1/auth/admin/security-log, not /v1/profile/security-log", async () => {
+  it("getSecurityLog() GETs /v1/auth/user/security-log, not /v1/profile/security-log", async () => {
     const api = mockApiService();
     await new ProfileService(api).getSecurityLog(1, 10);
     expect((api.get as ReturnType<typeof vi.fn>).mock.calls[0][0]).toContain(
@@ -221,13 +221,13 @@ describe("ProfileService — no call site targets the dead /v1/profile/* or lega
     );
   });
 
-  it("getExternalLogins() GETs /v1/auth/admin/external-logins, not /v1/profile/external-logins", async () => {
+  it("getExternalLogins() GETs /v1/auth/user/external-logins, not /v1/profile/external-logins", async () => {
     const api = mockApiService();
     await new ProfileService(api).getExternalLogins();
     expect(api.get).toHaveBeenCalledWith(PROFILE_ENDPOINTS.EXTERNAL_LOGINS);
   });
 
-  it("initiateExternalLoginLink() POSTs /v1/auth/admin/external-logins/initiate-link with optional X-Sudo-Token header", async () => {
+  it("initiateExternalLoginLink() POSTs /v1/auth/user/external-logins/initiate-link with optional X-Sudo-Token header", async () => {
     const api = mockApiService();
     const data = {
       identityProviderId: "enc-idp-1",
@@ -242,7 +242,7 @@ describe("ProfileService — no call site targets the dead /v1/profile/* or lega
     );
   });
 
-  it("unlinkExternalLogin() DELETEs /v1/auth/admin/external-logins/{id} with optional X-Sudo-Token header", async () => {
+  it("unlinkExternalLogin() DELETEs /v1/auth/user/external-logins/{id} with optional X-Sudo-Token header", async () => {
     const api = mockApiService();
     await new ProfileService(api).unlinkExternalLogin("ext-1", "sudo-tok-456");
     expect(api.delete).toHaveBeenCalledWith(

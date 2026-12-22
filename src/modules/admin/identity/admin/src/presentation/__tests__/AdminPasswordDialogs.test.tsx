@@ -237,12 +237,12 @@ describe("Admin security recovery dialogs (PWD-02 link-only password reset & PWD
     const repo = new AdminRepository(service);
 
     await repo.resetPassword("adm-1", "Support verified identity");
-    expect(mockPost).toHaveBeenCalledWith("/v1/Admins/adm-1/reset-password", {
+    expect(mockPost).toHaveBeenCalledWith("/v1/users/adm-1/reset-password", {
       reason: "Support verified identity",
     });
 
     await repo.resetMfa("adm-1", { reason: "Hardware lost", revokePasskeys: true });
-    expect(mockPost).toHaveBeenCalledWith("/v1/Admins/adm-1/reset-mfa", {
+    expect(mockPost).toHaveBeenCalledWith("/v1/users/adm-1/reset-mfa", {
       reason: "Hardware lost",
       revokePasskeys: true,
     });

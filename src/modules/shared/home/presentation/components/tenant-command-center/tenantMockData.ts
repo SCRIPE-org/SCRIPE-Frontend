@@ -176,7 +176,7 @@ export const TENANT_MOCK_DATA: TenantOverviewData = {
       title: "2 staff invitations expired",
       description: "Resend invitations to activate accounts",
       severity: "critical",
-      href: "/admins",
+      href: "/users",
     },
     {
       id: "alt-3",
@@ -200,7 +200,7 @@ export const TENANT_MOCK_DATA: TenantOverviewData = {
       description: "Add a team member",
       icon: "👤",
       color: "var(--success)",
-      href: "/admins",
+      href: "/users",
     },
     {
       id: "qa-2",

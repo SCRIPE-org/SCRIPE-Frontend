@@ -148,7 +148,7 @@ describe("Role picker priority sorting and tenant scoping", () => {
     useAppStore.setState({
       isAuthenticated: true,
       user: { id: "u1", username: "tenant.admin", tenantId: "tenant-1" } as never,
-      permissions: [SYSTEM_PERMISSIONS.ADMINS_ASSIGN_ROLES] as never,
+      permissions: [SYSTEM_PERMISSIONS.USERS_ASSIGN_ROLES] as never,
       roles: [],
     });
   });

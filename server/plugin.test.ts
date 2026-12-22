@@ -84,7 +84,7 @@ describe("local first-party HTTP bridge", () => {
   );
 
   it("preserves the general proxy for other API paths", async () => {
-    expect((await fetch(origin + "/api/v1/auth/admin/login")).status).toBe(418);
+    expect((await fetch(origin + "/api/v1/auth/user/login")).status).toBe(418);
   });
 
   it("enforces origin checks and sends multiple Set-Cookie values independently", async () => {

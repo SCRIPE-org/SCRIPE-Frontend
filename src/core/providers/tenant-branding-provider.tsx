@@ -326,7 +326,7 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
     // Depend on username, not tenantId: CURRENT_BRANDING is resolved server-side from
     // the auth token (no tenantId param sent), so this array only needs to detect
     // "different session, please refetch" -- and user.tenantId is
-    // IIdEncryptionService.Encrypt(guid), a fresh ciphertext on every /auth/admin/principal
+    // IIdEncryptionService.Encrypt(guid), a fresh ciphertext on every /auth/user/principal
     // response for the SAME tenant, which retriggers this effect on every user
     // refresh instead of settling (same bug as navigation-provider.tsx's
     // contextKey). Drill-down tenant switches are unaffected: enterTenantWorld

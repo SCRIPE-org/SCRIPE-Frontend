@@ -190,7 +190,7 @@ try {
   assert.equal(calls[2].data.refreshToken, "rotation-2");
   assert.deepEqual(
     calls.map((c) => c.path),
-    ["login", "refresh", "logout"].map((p) => "/api/v1/auth/admin/" + p),
+    ["login", "refresh", "logout"].map((p) => "/api/v1/auth/user/" + p),
   );
   const bind = await post("sso/bind");
   const consumed = await post("sso/consume-binding", {}, readCookie(bind));

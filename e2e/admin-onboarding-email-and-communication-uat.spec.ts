@@ -307,7 +307,7 @@ async function loginTenantAdminViaUi(
 
     const loginResPromise = page.waitForResponse(
       (res) =>
-        res.url().toLowerCase().includes("/api/v1/auth/admin/login") &&
+        res.url().toLowerCase().includes("/api/v1/auth/user/login") &&
         res.request().method() === "POST",
       { timeout: 30_000 },
     );
@@ -563,11 +563,11 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     page.on("request", onReq);
 
     try {
-      await page.goto(`${BASE_URL}/admins`, { waitUntil: "domcontentloaded" });
+      await page.goto(`${BASE_URL}/users`, { waitUntil: "domcontentloaded" });
       await waitForAppSettled(page);
       await applyDarkEnglishTheme(page);
 
-      // Click primary "Add" button on /admins
+      // Click primary "Add" button on /users
       const addButton = page.getByRole("button", { name: /^Add$/i }).first();
       await expect(addButton).toBeVisible({ timeout: 15_000 });
       await addButton.click();
@@ -614,7 +614,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
 
       const createResPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/admins") && res.request().method() === "POST",
+          res.url().toLowerCase().includes("/api/v1/users") && res.request().method() === "POST",
         { timeout: 25_000 },
       );
 
@@ -835,8 +835,8 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       await loginCheck.context.close();
     }
 
-    // Hard reload /admins as tenant SA and verify Pending Setup badge cleared to Active
-    await adminPage.goto(`${BASE_URL}/admins`, { waitUntil: "domcontentloaded" });
+    // Hard reload /users as tenant SA and verify Pending Setup badge cleared to Active
+    await adminPage.goto(`${BASE_URL}/users`, { waitUntil: "domcontentloaded" });
     await waitForAppSettled(adminPage);
     await applyDarkEnglishTheme(adminPage);
 
@@ -877,7 +877,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     expect(targetRole?.id).toBeTruthy();
 
     const seedResendTargetRes = await sendWithRateLimitRetry(() =>
-      saContext!.request.post(`${API_URL}/api/v1/admins/current-tenant`, {
+      saContext!.request.post(`${API_URL}/api/v1/users/current-tenant`, {
         headers: mutationHeaders(sharedSession!.accessToken),
         data: {
           username: resendUsername,

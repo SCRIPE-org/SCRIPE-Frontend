@@ -372,7 +372,7 @@ async function loginViaUi(
     await expect(submitBtn).toBeEnabled({ timeout: 5_000 });
 
     const loginResPromise = page.waitForResponse(
-      (res) => res.url().includes("/api/v1/auth/admin/login") && res.request().method() === "POST",
+      (res) => res.url().includes("/api/v1/auth/user/login") && res.request().method() === "POST",
     );
     await submitBtn.click();
     const loginRes = await loginResPromise;
@@ -1067,7 +1067,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
         `Real backend POST .../logout failed: ${logoutRes.status()}`,
       ).toBeTruthy();
 
-      // Step 4.4: Verify POST /api/v1/auth/admin/logout expires/clears scripe_sudo_token cookie
+      // Step 4.4: Verify POST /api/v1/auth/user/logout expires/clears scripe_sudo_token cookie
       const logoutAllHeaders = await logoutRes.headersArray();
       const sudoSetCookieHeaders = logoutAllHeaders
         .filter(
@@ -1185,7 +1185,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
     // Obtain fresh tokens if not already cached (e.g. if test run solo)
     async function ensureApiToken(identifier: string, isPlatformAdmin: boolean): Promise<string> {
       const res = await sendSkippingRateLimit(() =>
-        request.post(`${API_URL}/api/v1/auth/admin/login`, {
+        request.post(`${API_URL}/api/v1/auth/user/login`, {
           data: { identifier, password, isPlatformAdmin },
         }),
       );

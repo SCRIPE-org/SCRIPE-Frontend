@@ -719,9 +719,9 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       }
       return { status: 200, statusText: "OK", headers: {}, config: cfg, data: {} } as never;
     };
-    await publicInst.post("/auth/admin/refresh", {}, { timeout: 0 });
+    await publicInst.post("/auth/user/refresh", {}, { timeout: 0 });
     await publicInst.post(
-      "/auth/admin/refresh",
+      "/auth/user/refresh",
       {},
       { timeout: 4_321, headers: { "X-Test": "override" } },
     );

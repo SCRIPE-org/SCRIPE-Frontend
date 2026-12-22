@@ -124,7 +124,7 @@ describe("PasswordChangeForm & SecurityVault rotated token handling", () => {
     });
   });
 
-  it("stores rotated accessToken from /admins/{id}/change-password without logging out the active session", async () => {
+  it("stores rotated accessToken from /users/{id}/change-password without logging out the active session", async () => {
     const wrapper = createWrapper();
     const { result } = renderHook(() => useSecurityVaultViewModel(), { wrapper });
 

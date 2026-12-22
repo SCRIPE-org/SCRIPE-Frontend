@@ -643,7 +643,7 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
 
     // ── Scenario C: Double-Booking Prevention (409 Conflict) ──
     // Login as Ahly admin to acquire access token (no spoofed headers)
-    const loginRes = await request.post(`${apiBase}/auth/admin/login?tenantId=${tenantId}`, {
+    const loginRes = await request.post(`${apiBase}/auth/user/login?tenantId=${tenantId}`, {
       data: {
         identifier: adminEmail,
         password: adminPassword,
@@ -729,7 +729,7 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
 
     // ── Scenario D: Tenant Isolation Enforcement (Cross-Tenant 404 Rejection) ──
     const cityLoginRes = await request.post(
-      `${apiBase}/auth/admin/login?tenantId=${cityTenantId}`,
+      `${apiBase}/auth/user/login?tenantId=${cityTenantId}`,
       {
         data: {
           identifier: cityAdminEmail,
@@ -919,7 +919,7 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     // 6. Provision an isolated financial test fixture in SCRIPE_UAT for Refund Workflow verification
     // 6.1 Authenticate via API to obtain admin access token for API operations
     const apiLoginRes = await page.request.post(
-      `http://127.0.0.1:5035/api/v1/auth/admin/login?tenantId=${tenantId}`,
+      `http://127.0.0.1:5035/api/v1/auth/user/login?tenantId=${tenantId}`,
       {
         data: {
           identifier: adminEmail,

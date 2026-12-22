@@ -184,7 +184,7 @@ it("keeps a canceled public refresh transient when the abort reason is a string"
     return { config, headers: new AxiosHeaders(), status: 200, statusText: "OK", data: {} };
   };
   await expect(
-    service.postPublic("/auth/admin/refresh", {}, controller.signal),
+    service.postPublic("/auth/user/refresh", {}, controller.signal),
   ).rejects.toMatchObject({ name: "TransientSessionRefreshError" });
 });
 

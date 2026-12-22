@@ -136,7 +136,7 @@ async function loginViaUi(page: Page, identifier: string, password: string) {
     const loginResPromise = page
       .waitForResponse(
         (res) =>
-          res.url().includes("/api/v1/auth/admin/login") && res.request().method() === "POST",
+          res.url().includes("/api/v1/auth/user/login") && res.request().method() === "POST",
         { timeout: 15_000 },
       )
       .catch(() => null);
@@ -173,7 +173,7 @@ async function loginViaApi(
   isPlatformAdmin = false,
 ): Promise<{ accessToken: string }> {
   for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await request.post(`${API_URL}/api/v1/auth/admin/login`, {
+    const res = await request.post(`${API_URL}/api/v1/auth/user/login`, {
       data: { identifier, password, isPlatformAdmin },
     });
     if (res.status() === 429 && attempt < 2) {
@@ -490,7 +490,7 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
     expect(await blockedPatRes.text()).toContain("Entitlements.FeatureDisabled");
 
     // Fail-closed 2FA enable check
-    const blocked2faRes = await request.post(`${API_URL}/api/v1/auth/admin/2fa/enable`, {
+    const blocked2faRes = await request.post(`${API_URL}/api/v1/auth/user/2fa/enable`, {
       headers: mutationHeaders(commSession.accessToken),
     });
     expect(blocked2faRes.status()).toBe(403);

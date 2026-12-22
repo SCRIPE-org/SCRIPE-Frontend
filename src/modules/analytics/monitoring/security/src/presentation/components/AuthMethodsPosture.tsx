@@ -53,7 +53,7 @@ export const AuthMethodsPosture = memo(function AuthMethodsPosture({
           </div>
 
           <Button variant="ghost" size="sm" asChild className="h-7 gap-1 text-xs text-primary">
-            <Link href="/admins">
+            <Link href="/users">
               <span>{t("security.manage") || "Manage"}</span>
               <ExternalLink className="h-3 w-3" />
             </Link>

@@ -506,7 +506,7 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
     }
   });
 
-  test("Part A — Sovereign API Endpoints (/auth/admin/principal, /menus/navigation*) & Session Permanence", async () => {
+  test("Part A — Sovereign API Endpoints (/auth/user/principal, /menus/navigation*) & Session Permanence", async () => {
     const page = sharedPage;
     const observer = attachNetworkObserver(page);
     await ensureAuthenticatedSession(page);
@@ -565,7 +565,7 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
       await expect(page.getByTestId("crm-shell")).toBeVisible({ timeout: 15_000 });
     }
 
-    // Trigger visibilitychange refresh explicitly and verify GET /api/v1/auth/admin/principal returns 200 OK
+    // Trigger visibilitychange refresh explicitly and verify GET /api/v1/auth/user/principal returns 200 OK
     const principalPromise = page.waitForResponse(
       (res) =>
         res.request().method() === "GET" && /\/api\/v1\/auth\/admin\/principal/.test(res.url()),

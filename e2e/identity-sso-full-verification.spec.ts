@@ -129,7 +129,7 @@ async function loginViaUi(
     await expect(submitBtn).toBeEnabled({ timeout: 5_000 });
 
     const loginResPromise = page.waitForResponse(
-      (res) => res.url().includes("/api/v1/auth/admin/login") && res.request().method() === "POST",
+      (res) => res.url().includes("/api/v1/auth/user/login") && res.request().method() === "POST",
     );
     await submitBtn.click();
     const loginRes = await loginResPromise;
@@ -194,7 +194,7 @@ async function loginViaApi(
   if (cached?.accessToken) return cached;
 
   for (let attempt = 0; attempt < 4; attempt++) {
-    const res = await request.post(`${API_URL}/api/v1/auth/admin/login`, {
+    const res = await request.post(`${API_URL}/api/v1/auth/user/login`, {
       data: { identifier, password, isPlatformAdmin },
     });
     if (res.status() === 429 && attempt < 3) {
@@ -629,7 +629,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
     expect(appleRes.status()).not.toBe(200);
 
     // 5B. Legacy direct link endpoint must return 410 Gone
-    const legacyLinkRes = await request.post(`${API_URL}/api/v1/auth/admin/external-logins/link`, {
+    const legacyLinkRes = await request.post(`${API_URL}/api/v1/auth/user/external-logins/link`, {
       headers: mutationHeaders(ahlySession.accessToken),
       data: { provider: "google", providerKey: "forged-sub", email: AHLY_ADMIN_EMAIL },
     });
@@ -637,7 +637,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
 
     // 5C. initiate-link without X-Sudo-Token must return 401 or 403
     const initNoSudoRes = await request.post(
-      `${API_URL}/api/v1/auth/admin/external-logins/initiate-link`,
+      `${API_URL}/api/v1/auth/user/external-logins/initiate-link`,
       {
         headers: mutationHeaders(ahlySession.accessToken),
         data: { identityProviderId: "fake-id", redirectUri: "http://localhost:3000/sso/callback" },

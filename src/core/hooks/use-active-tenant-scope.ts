@@ -66,7 +66,7 @@ export function useActiveTenantIdSafe(): string | null {
 
 /**
  * Resolves a stable tenant cache-scope segment (`currentTenant?.id`, else immutable JWT
- * `tenantId` claim, else `user?.tenantId`) so periodic `/auth/admin/principal`
+ * `tenantId` claim, else `user?.tenantId`) so periodic `/auth/user/principal`
  * ciphertext rotations never churn query keys or reset active CRUD dialogs.
  */
 export function useStableTenantScopeIdSafe(): string | null {

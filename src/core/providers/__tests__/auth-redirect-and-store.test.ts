@@ -31,7 +31,7 @@ describe("redirect-safety hardening", () => {
     expect(extractEligibleDeepLink("/login")).toBeNull();
     expect(extractEligibleDeepLink("/change-password")).toBeNull();
     expect(extractEligibleDeepLink("/activate-workspace")).toBeNull();
-    expect(extractEligibleDeepLink("/api/v1/admins")).toBeNull();
+    expect(extractEligibleDeepLink("/api/v1/users")).toBeNull();
 
     expect(
       buildPostAuthEntryUrl({

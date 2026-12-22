@@ -93,7 +93,7 @@ const crmGroup = new WorkspaceGroup({
 });
 
 const defaultNavData = new NavigationData({
-  routes: ["/overview", "/admins"],
+  routes: ["/overview", "/users"],
   menuItems: [
     {
       id: "admin-overview",
@@ -174,7 +174,7 @@ describe("WorkspaceProvider, workspaceSlice & useActiveRootSync — /hub null-wo
     useNavigationStore.setState({
       workspaceGroups: [adminGroup, crmGroup],
       workspaceRouteMap: {
-        admin: ["/overview", "/admins"],
+        admin: ["/overview", "/users"],
         crm: ["/crm", "/crm/leads"],
       },
       defaultWorkspace: defaultNavData,
@@ -200,7 +200,7 @@ describe("WorkspaceProvider, workspaceSlice & useActiveRootSync — /hub null-wo
     useNavigationStore.setState({
       workspaceGroups: [adminGroup, crmGroup],
       workspaceRouteMap: {
-        admin: ["/overview", "/admins"],
+        admin: ["/overview", "/users"],
         crm: ["/crm", "/crm/leads"],
       },
       workspaces: new Map<string, NavigationData>([["crm", crmNavData]]),
@@ -222,7 +222,7 @@ describe("WorkspaceProvider, workspaceSlice & useActiveRootSync — /hub null-wo
     useNavigationStore.setState({
       workspaceGroups: [adminGroup, crmGroup],
       workspaceRouteMap: {
-        admin: ["/overview", "/admins"],
+        admin: ["/overview", "/users"],
         crm: ["/crm", "/crm/leads"],
       },
       workspaces: new Map<string, NavigationData>([["crm", crmNavData]]),

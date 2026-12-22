@@ -264,7 +264,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
     });
     const expiredRes = await refreshSession(expiredReq);
     expect(expiredRes.status).toBe(401);
-    expect(calls[1].url).toBe("https://api.scripe.org/api/v1/auth/admin/refresh");
+    expect(calls[1].url).toBe("https://api.scripe.org/api/v1/auth/user/refresh");
     expect(responseCookie(expiredRes, RELAY_COOKIE_PROD)?.maxAge).toBe(0);
   });
 
@@ -401,7 +401,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
     });
     const devRes = await logoutSession(devReq);
     expect(devRes.status).toBe(200);
-    expect(calls[0].url).toBe("https://api.scripe.org/api/v1/auth/admin/logout");
+    expect(calls[0].url).toBe("https://api.scripe.org/api/v1/auth/user/logout");
     expect(JSON.parse(calls[0].body)).toEqual({
       refreshToken: "dev-rtok",
       logoutScope: "central",
@@ -757,7 +757,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
     );
     expect(chgRes.status).toBe(200);
     expect(requests[2].url).toBe(
-      "https://api.scripe.org/api/v1/admins/enc_admin_12345/change-password",
+      "https://api.scripe.org/api/v1/users/enc_admin_12345/change-password",
     );
     expect(requests[2].headers.Authorization).toBe("Bearer current-jwt-1");
     expect(requests[2].headers["X-Sudo-Token"]).toBe("sudo-tok-1");
@@ -783,7 +783,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       ),
     );
     expect(revokeRes.status).toBe(200);
-    expect(requests[3].url).toBe("https://api.scripe.org/api/v1/auth/admin/sessions/revoke-all");
+    expect(requests[3].url).toBe("https://api.scripe.org/api/v1/auth/user/sessions/revoke-all");
     expect(requests[3].headers["X-Sudo-Token"]).toBe("sudo-tok-revoke");
     expect(JSON.parse(requests[3].body!)).toEqual({ refreshToken: "cookie-rtok-1" });
 

@@ -165,7 +165,7 @@ describe("SEC-FE-05 unified context purge, Zustand store reset & F-SEC-006 stora
       window.localStorage.setItem("scr_pref_layout", "compact");
       const epochBefore = getContextCacheEpoch();
 
-      // Periodic /auth/admin/principal refresh rotates AES-GCM ciphertext for the SAME tenant
+      // Periodic /auth/user/principal refresh rotates AES-GCM ciphertext for the SAME tenant
       useAppStore.setState({
         user: new User({
           id: "enc-user-2",

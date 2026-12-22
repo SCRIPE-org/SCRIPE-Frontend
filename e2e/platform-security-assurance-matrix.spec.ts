@@ -49,7 +49,7 @@ async function apiLogin(
   password: string,
   isPlatformAdmin = false,
 ) {
-  const res = await request.post(`${API_BASE}/api/v1/auth/admin/login`, {
+  const res = await request.post(`${API_BASE}/api/v1/auth/user/login`, {
     data: { identifier, password, isPlatformAdmin },
   });
   const body = await res.json().catch(() => ({}));
@@ -220,7 +220,7 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
     await page.locator("#identifier").fill(CITY_ADMIN);
     await page.locator("#password").fill(getDevAdminPassword());
     const loginResPromise = page.waitForResponse(
-      (r) => r.url().includes("/api/v1/auth/admin/login") && r.request().method() === "POST",
+      (r) => r.url().includes("/api/v1/auth/user/login") && r.request().method() === "POST",
     );
     await page.locator("form button[type='submit']").first().click();
     const loginRes = await loginResPromise;
@@ -245,7 +245,7 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
     await expect(userMenu).toBeVisible({ timeout: 15_000 });
     await userMenu.click();
     const logoutPromise = page.waitForResponse(
-      (r) => r.url().includes("/api/v1/auth/admin/logout") && r.request().method() === "POST",
+      (r) => r.url().includes("/api/v1/auth/user/logout") && r.request().method() === "POST",
     );
     await page
       .getByRole("menuitem", { name: /sign out|logout|تسجيل الخروج/i })
@@ -326,7 +326,7 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
     expect(cityLogin.status).toBe(200);
     expect(
       (
-        await request.get(`${API_BASE}/api/v1/admins`, {
+        await request.get(`${API_BASE}/api/v1/users`, {
           headers: {
             Authorization: `Bearer ${cityLogin.token}`,
             "X-Tenant-Context": AHLY_TENANT_ID,
@@ -336,7 +336,7 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
     ).toBe(403);
     expect(
       (
-        await request.get(`${API_BASE}/api/v1/admins?page=-5&pageSize=-10`, {
+        await request.get(`${API_BASE}/api/v1/users?page=-5&pageSize=-10`, {
           headers: { Authorization: `Bearer ${cityLogin.token}` },
         })
       ).status(),

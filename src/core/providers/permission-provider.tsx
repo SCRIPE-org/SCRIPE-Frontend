@@ -127,7 +127,7 @@ function getRequiredPermissionsForPath(pathname: string): PermissionCode[] | und
  *
  * // In component
  * const { hasPermission } = usePermissions();
- * if (hasPermission('admins.create')) { ... }
+ * if (hasPermission('users.create')) { ... }
  */
 export function PermissionProvider({ children }: PermissionProviderProps) {
   const permissions = useAppStore((state) => state.permissions);
@@ -237,11 +237,11 @@ export function PermissionProvider({ children }: PermissionProviderProps) {
  * @example
  * const { hasPermission, hasAnyPermission, canAccessPage, isSuperAdmin } = usePermissions();
  *
- * if (hasPermission('admins.create')) {
+ * if (hasPermission('users.create')) {
  *   // Show create button
  * }
  *
- * if (canAccessPage('/system/admins')) {
+ * if (canAccessPage('/system/users')) {
  *   // Allow access
  * }
  */
@@ -261,11 +261,11 @@ export function usePermissions(): PermissionContextType {
  * Conditionally renders children based on permissions.
  *
  * @example
- * <PermissionGate permission="admins.create">
+ * <PermissionGate permission="users.create">
  *   <Button>Create Admin</Button>
  * </PermissionGate>
  *
- * <PermissionGate permissions={['admins.update', 'admins.delete']} requireAll={false}>
+ * <PermissionGate permissions={['users.update', 'users.delete']} requireAll={false}>
  *   <ActionsMenu />
  * </PermissionGate>
  */

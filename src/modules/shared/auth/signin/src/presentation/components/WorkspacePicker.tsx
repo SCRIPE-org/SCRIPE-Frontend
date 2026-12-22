@@ -22,7 +22,7 @@ interface WorkspacePickerProps {
  *
  * Flow:
  * 1. User enters their email
- * 2. POST /auth/admin/discover-workspaces → list of tenants for that email
+ * 2. POST /auth/user/discover-workspaces → list of tenants for that email
  * 3. Single result → auto-navigate
  * 4. Multiple results → card list to choose from
  * 5. Empty → neutral "not found" (no email enumeration)

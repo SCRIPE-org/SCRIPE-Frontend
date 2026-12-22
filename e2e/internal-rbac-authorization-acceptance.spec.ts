@@ -451,7 +451,7 @@ async function openPersonaContext(
 
   if (isPlatformAdmin && !options.uiLogin) {
     const res = await sendWithRateLimitRetry(() =>
-      context.request.post(`${API_URL}/api/v1/auth/admin/login`, {
+      context.request.post(`${API_URL}/api/v1/auth/user/login`, {
         data: { identifier, password, isPlatformAdmin: true },
       }),
     );
@@ -487,7 +487,7 @@ async function openPersonaContext(
     const loginRes = await monitor.runAllowingHttpStatuses([429], async () => {
       const loginResPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/auth/admin/login") &&
+          res.url().toLowerCase().includes("/api/v1/auth/user/login") &&
           res.request().method() === "POST",
         { timeout: 30_000 },
       );
@@ -535,7 +535,7 @@ async function openPersonaContext(
 
       const selectResPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/auth/admin/") &&
+          res.url().toLowerCase().includes("/api/v1/auth/user/") &&
           res.request().method() === "POST",
         { timeout: 30_000 },
       );
@@ -1588,7 +1588,7 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
     }
   });
 
-  test("Finance SoD separates Staff Accountant from Controller and IT Security accesses /admins", async ({
+  test("Finance SoD separates Staff Accountant from Controller and IT Security accesses /users", async ({
     browser,
   }) => {
     test.setTimeout(420_000);
@@ -1621,7 +1621,7 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
 
     const itSec = await openPersonaContext(browser, SCRIPE_ACCOUNTS.itSecurity, adminPassword);
     try {
-      await itSec.page.goto(`${BASE_URL}/admins`);
+      await itSec.page.goto(`${BASE_URL}/users`);
       await waitForAppSettled(itSec.page);
       itSec.monitor.assertClean("IT Security");
     } finally {
@@ -1650,9 +1650,9 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
       );
 
       await monitor.runAllowingHttpStatuses([403, 404], async () => {
-        await page.goto(`${BASE_URL}/admins`);
+        await page.goto(`${BASE_URL}/users`);
         await waitForAppSettled(page);
-        expect(page.url()).not.toContain("/admins");
+        expect(page.url()).not.toContain("/users");
 
         await page.goto(`${BASE_URL}/entitlements/editions`);
         await waitForAppSettled(page);
@@ -1666,7 +1666,7 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
         await saveDualScreenshot(
           page,
           "17-unauthorized-gate-en-desktop.png",
-          "CRM SDR clean refusal gate when visiting disabled /entitlements/editions after /admins redirect",
+          "CRM SDR clean refusal gate when visiting disabled /entitlements/editions after /users redirect",
         );
       });
 
@@ -2033,7 +2033,7 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
     // MR-02 (CRM Director + Finance Accountant): Finance SoD still omits approval authority
     const mrCrmFin = await openPersonaContext(browser, SCRIPE_ACCOUNTS.mrCrmFinance, adminPassword);
     try {
-      const meRes = await request.get(`${API_URL}/api/v1/auth/admin/principal`, {
+      const meRes = await request.get(`${API_URL}/api/v1/auth/user/principal`, {
         headers: authHeaders(mrCrmFin.session.accessToken),
       });
       expect(meRes.ok()).toBeTruthy();
