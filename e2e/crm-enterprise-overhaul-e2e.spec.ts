@@ -36,7 +36,6 @@ function attachStrictObservers(page: Page) {
   const onResponse = (res: Response) => {
     const status = res.status();
     const url = res.url();
-    if (url.includes("/api/v1/customization/admins/settings")) return;
     if (status === 404 && !url.includes("/api/")) {
       nonApi404s.push(`${res.request().method()} ${url}`);
     }
