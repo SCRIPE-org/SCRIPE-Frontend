@@ -5,6 +5,7 @@ import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDateTime } from "../../../../shared/utils/hrmsDateFormat";
 import type { EmployeePayslip } from "../../domain/entities/PayrollEntities";
 import { Printer, ShieldCheck, Building2, CheckCircle2 } from "lucide-react";
 
@@ -16,7 +17,7 @@ interface Props {
 }
 
 export function PayslipModal({ payslip, isOpen, onClose, isLoading }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
 
   if (!isOpen) return null;
 
@@ -275,7 +276,7 @@ export function PayslipModal({ payslip, isOpen, onClose, isLoading }: Props) {
             {/* Disclaimer & Footer */}
             <div className="border-t border-nx-line pt-4 text-center text-[11px] text-nx-ink-3">
               {t("hrms.payroll.generatedSecurelyFooter", {
-                date: new Date(payslip.generatedAtUtc).toLocaleString(),
+                date: formatHrmsDateTime(payslip.generatedAtUtc, language),
               })}
             </div>
 

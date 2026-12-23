@@ -16,7 +16,7 @@ export const ar = {
       validTo: "ساري حتى",
     },
     placeholders: {
-      staffMemberId: "أدخل معرف الموظف",
+      staffMemberId: "اختر الموظف...",
       organizationUnitId: "أدخل معرف الوحدة التنظيمية",
       assignmentType: "مثال: أساسي، مؤقت، بالإنابة",
       validFrom: "اختر تاريخ البدء",

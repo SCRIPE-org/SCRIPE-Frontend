@@ -16,7 +16,7 @@ export const en = {
       validTo: "Valid To",
     },
     placeholders: {
-      staffMemberId: "Enter the staff member's ID",
+      staffMemberId: "Select employee...",
       organizationUnitId: "Enter the organization unit's ID",
       assignmentType: "e.g. Primary, Temporary, Interim",
       validFrom: "Select the start date",

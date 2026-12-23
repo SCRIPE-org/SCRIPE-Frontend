@@ -225,7 +225,7 @@ export function CsvImportModal({
           ) : (
             <>
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-1">
                   <Label className="text-xs font-medium text-nx-ink-2">
                     {t("attendance.csvModal.pasteLabel")}
                   </Label>
@@ -244,7 +244,7 @@ export function CsvImportModal({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-4">
                   <div className="flex items-center gap-2">
                     <Checkbox
                       id="overwrite-cb"
@@ -256,7 +256,7 @@ export function CsvImportModal({
                     </Label>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Label htmlFor="tz-input" className="text-xs text-nx-ink-3">
+                    <Label htmlFor="tz-input" className="text-xs text-nx-ink-3 shrink-0">
                       {t("attendance.csvModal.tzLabel")}
                     </Label>
                     <Input
@@ -264,7 +264,7 @@ export function CsvImportModal({
                       dir="ltr"
                       value={timezone}
                       onChange={(e) => setTimezone(e.target.value)}
-                      className="h-7 w-20 rounded border border-nx-line bg-nx-ground px-1.5 text-xs text-nx-ink font-mono"
+                      className="h-7 w-44 min-w-[10.5rem] max-w-full rounded border border-nx-line bg-nx-ground px-2 text-xs text-nx-ink font-mono text-start"
                     />
                   </div>
                 </div>

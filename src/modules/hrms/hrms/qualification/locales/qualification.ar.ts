@@ -15,7 +15,7 @@ export const ar = {
       awardedOn: "تاريخ الحصول عليه",
     },
     placeholders: {
-      staffMemberId: "أدخل معرف الموظف",
+      staffMemberId: "اختر الموظف...",
       title: "مثال: بكالوريوس في علوم الرياضة",
       institution: "مثال: جامعة لندن",
       awardedOn: "اختر تاريخ الحصول على المؤهل",

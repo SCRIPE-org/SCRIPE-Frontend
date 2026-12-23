@@ -337,7 +337,7 @@ export class PayrollRun {
   }
 
   get isDraft(): boolean {
-    return this.data.status === "Draft";
+    return this.data.status !== "Finalized";
   }
 
   get isFinalized(): boolean {

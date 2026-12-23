@@ -102,7 +102,10 @@ describe("employee profile", () => {
           }),
       )
       .mockResolvedValueOnce([{ id: "new", name: "New" }]);
-    act(() => result.current.handleBranchChange("old"));
+    act(() => {
+      result.current.setIsEditOpen(true);
+      result.current.handleBranchChange("old");
+    });
     act(() => result.current.handleBranchChange("new"));
     await waitFor(() => expect(result.current.departments[0]?.id).toBe("new"));
     await act(async () => resolveOld([{ id: "old", name: "Old" }]));

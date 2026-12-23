@@ -20,11 +20,12 @@ import { AttendanceSnapshotCard } from "../components/AttendanceSnapshotCard";
 import { CompensationOverviewCard } from "../components/CompensationOverviewCard";
 import { OperationalReportsModal } from "../components/OperationalReportsModal";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsTime } from "../../../../shared/utils/hrmsDateFormat";
 import { usePermission } from "@core/hooks/use-permission";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 
 export function HrmsOverviewView() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const canViewReports = usePermission(HRMS_PERMISSIONS.HRMS_REPORT_VIEW);
   const vm = useHrmsOverviewViewModel();
 
@@ -46,7 +47,7 @@ export function HrmsOverviewView() {
             </p>
             {vm.lastUpdated && (
               <span className="inline-block mt-0.5 text-[11px] font-mono text-nx-ink-3">
-                {t("hrms.overview.lastUpdated") || "Updated"}: {vm.lastUpdated.toLocaleTimeString()}
+                {t("hrms.overview.lastUpdated") || "Updated"}: {formatHrmsTime(vm.lastUpdated, language)}
               </span>
             )}
           </div>

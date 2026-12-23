@@ -16,7 +16,7 @@ export const en = {
       expiresOn: "Expires On",
     },
     placeholders: {
-      staffMemberId: "Enter the staff member's ID",
+      staffMemberId: "Select employee...",
       name: "e.g. AWS Certified Solutions Architect",
       issuer: "e.g. Amazon Web Services",
       issuedOn: "Select the issue date",

@@ -115,7 +115,7 @@ export function ConfirmAbsenceModal({
           </div>
 
           {!defaultStaffMemberId && (
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 min-w-0">
               <Label className="text-xs text-nx-ink-2">
                 {t("attendance.absenceModal.staffIdLabel")}
               </Label>
@@ -124,6 +124,7 @@ export function ConfirmAbsenceModal({
                 value={staffMemberId}
                 onChange={setStaffMemberId}
                 aria-label={t("attendance.absenceModal.staffIdLabel")}
+                className="w-full min-w-0"
               />
             </div>
           )}

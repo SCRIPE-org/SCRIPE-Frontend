@@ -8,6 +8,7 @@ import { Badge } from "@core/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { CellStatusDot, TanStackCrudTable, type DataGridColumn } from "@core/crud";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDateTime } from "../../../../shared/utils/hrmsDateFormat";
 import { usePermission } from "@core/hooks/use-permission";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import type { PayrollEmployeeSummary } from "../../domain/entities/PayrollEntities";
@@ -39,7 +40,7 @@ import {
 } from "lucide-react";
 
 export function PayrollManagementView() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const vm = usePayrollViewModel();
   const canCalculate = usePermission(HRMS_PERMISSIONS.PAYROLL_CALCULATE);
   const canApprove = usePermission(HRMS_PERMISSIONS.PAYROLL_APPROVE);
@@ -145,7 +146,7 @@ export function PayrollManagementView() {
             </Button>
           )}
 
-          {canCalculate && currentPeriod && (
+          {canCalculate && currentPeriod && currentPeriod.isOpen && !vm.selectedRun && (
             <Button size="sm" onClick={() => vm.setIsGenerateRunOpen(true)} className="font-medium">
               <RotateCw className="me-1.5 h-3.5 w-3.5" />
               {t("hrms.payroll.generateDraft")}
@@ -155,8 +156,9 @@ export function PayrollManagementView() {
           {canApprove && vm.selectedRun && vm.selectedRun.isDraft && (
             <Button
               size="sm"
+              variant="outline"
               onClick={() => vm.setIsFinalizeOpen(true)}
-              className="bg-warning text-nx-on-fill hover:bg-warning/90 font-medium"
+              className="border-warning/40 bg-warning/10 text-warning hover:bg-warning/20 font-medium"
             >
               <Lock className="me-1.5 h-3.5 w-3.5" />
               {t("hrms.payroll.finalize")}
@@ -254,7 +256,7 @@ export function PayrollManagementView() {
                 {vm.selectedRun.isFinalized
                   ? `${t("hrms.payroll.finalizedSnapshotTitle")}${
                       vm.selectedRun.finalizedAtUtc
-                        ? ` (${new Date(vm.selectedRun.finalizedAtUtc).toLocaleString()})`
+                        ? ` (${formatHrmsDateTime(vm.selectedRun.finalizedAtUtc, language)})`
                         : ""
                     }`
                   : t("hrms.payroll.notYetStatutorilyFinal")}
@@ -394,7 +396,7 @@ export function PayrollManagementView() {
                 onClick={() => vm.setFilterReviewOnly(!vm.filterReviewOnly)}
                 className={
                   vm.filterReviewOnly
-                    ? "bg-warning text-nx-on-fill hover:bg-warning/90 text-xs"
+                    ? "border-warning/50 bg-warning/15 text-warning hover:bg-warning/25 text-xs font-medium"
                     : "border-nx-line text-nx-ink hover:bg-nx-raised text-xs"
                 }
               >

@@ -165,11 +165,13 @@ export function useEmployeeProfileViewModel(id: string) {
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  // Options
+  // Options (loaded lazily when an edit or lifecycle dialog opens)
   const [branches, setBranches] = useState<OptionItem[]>([]);
   const [jobDefinitions, setJobDefinitions] = useState<OptionItem[]>([]);
   const [jobGrades, setJobGrades] = useState<OptionItem[]>([]);
   const [managers, setManagers] = useState<OptionItem[]>([]);
+  const optionsLoadedForTenantRef = useRef<string | null>(null);
+  const [needsLookupOptions, setNeedsLookupOptions] = useState(false);
 
   // Edit Form
   const [formData, setFormData] = useState<EditEmployeeFormData>({
@@ -196,7 +198,7 @@ export function useEmployeeProfileViewModel(id: string) {
     };
   }, []);
   const isCurrent = useCallback(() => mounted.current, []);
-  const departments = useEmployeeDepartments(formData.homeBranchId);
+  const departments = useEmployeeDepartments(isEditOpen ? formData.homeBranchId : "");
   const latestProfileRequest = useRef(0);
   const requestEmployee = useCallback(async () => {
     if (!id || !isCurrent()) return;
@@ -234,8 +236,13 @@ export function useEmployeeProfileViewModel(id: string) {
   useEffect(() => {
     fetchProfile();
   }, [id, tenantId]);
-  // Load common lookup options
+  // Load lookup options lazily when an edit or lifecycle modal needs them (avoids 5 eager requests on view).
   useEffect(() => {
+    if (!needsLookupOptions) return;
+    const scopeKey = `${tenantScope}:${id}`;
+    if (optionsLoadedForTenantRef.current === scopeKey) return;
+    optionsLoadedForTenantRef.current = scopeKey;
+
     const loadOptions = async () => {
       try {
         const [branchList, jobDefList, jobGradeList, mgrList] = await Promise.all([
@@ -244,17 +251,19 @@ export function useEmployeeProfileViewModel(id: string) {
           repo.getJobGradeOptions(),
           repo.getManagerOptions(),
         ]);
+        if (!isCurrent()) return;
         setBranches(branchList);
         setJobDefinitions(jobDefList);
         setJobGrades(jobGradeList);
         setManagers(mgrList.filter((m: OptionItem) => m.id !== id));
       } catch (err) {
+        optionsLoadedForTenantRef.current = null;
         console.error("Failed to load options:", err);
       }
     };
 
-    loadOptions();
-  }, [id, repo]);
+    void loadOptions();
+  }, [needsLookupOptions, tenantScope, id, repo, isCurrent]);
 
   const employee = resolveProfileNames(
     record,
@@ -434,7 +443,24 @@ export function useEmployeeProfileViewModel(id: string) {
     activeTab === "history" ? loadHistory : undefined,
     isCurrent,
   );
-  const transferDepartments = useEmployeeDepartments(lifecycle.transferForm.newHomeBranchId);
+  useEffect(() => {
+    if (
+      isEditOpen ||
+      lifecycle.isTransferOpen ||
+      lifecycle.isJobChangeOpen ||
+      lifecycle.isManagerChangeOpen
+    ) {
+      setNeedsLookupOptions(true);
+    }
+  }, [
+    isEditOpen,
+    lifecycle.isTransferOpen,
+    lifecycle.isJobChangeOpen,
+    lifecycle.isManagerChangeOpen,
+  ]);
+  const transferDepartments = useEmployeeDepartments(
+    lifecycle.isTransferOpen ? lifecycle.transferForm.newHomeBranchId : "",
+  );
   const contracts = useEmployeeContracts(id, isCurrent, employee);
   const personal = useEmployeePersonalRecord(id, isCurrent);
   const documents = useEmployeeDocuments(id, isCurrent);

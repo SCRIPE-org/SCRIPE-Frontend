@@ -119,8 +119,8 @@ export function ManualPunchModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto border-nx-line bg-nx-surface text-nx-ink">
-        <DialogHeader>
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden border-nx-line bg-nx-surface text-nx-ink">
+        <DialogHeader className="min-w-0">
           <DialogTitle className="flex items-center gap-2 text-lg font-semibold text-nx-ink">
             <Clock className="h-5 w-5 text-primary" />
             {isEditing
@@ -129,7 +129,7 @@ export function ManualPunchModal({
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 py-2">
+        <form onSubmit={handleSubmit} className="space-y-4 py-2 min-w-0">
           {(formError || error) && (
             <div className="flex items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
               <AlertCircle className="h-4 w-4 shrink-0" />
@@ -138,7 +138,7 @@ export function ManualPunchModal({
           )}
 
           {!isEditing ? (
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 min-w-0">
               <Label className="text-xs font-medium text-nx-ink-2">
                 {t("attendance.punchModal.staffIdLabel")}
               </Label>
@@ -147,6 +147,7 @@ export function ManualPunchModal({
                 value={staffMemberId}
                 onChange={setStaffMemberId}
                 aria-label={t("attendance.punchModal.staffIdLabel")}
+                className="w-full min-w-0"
               />
             </div>
           ) : (

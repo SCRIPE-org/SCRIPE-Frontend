@@ -45,6 +45,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { isEgyptianNationality } from "@core/common/egypt-validation";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDate } from "../../../../../shared/utils/hrmsDateFormat";
 import { renderEmployeeStatusBadge, type EmployeeProfileVm } from "./profile-types";
 
 interface Props {
@@ -52,7 +53,7 @@ interface Props {
 }
 
 export function EmployeePersonalAndDocsTabs({ vm }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   return (
     <>
       {vm.activeTab === "personal" && (
@@ -104,7 +105,7 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                     <span className="text-nx-ink-3">{t("staffMember.profile.dateOfBirth")}</span>
                     <span className="font-medium text-nx-ink">
                       {vm.personalRecord?.dateOfBirth
-                        ? new Date(vm.personalRecord.dateOfBirth).toLocaleDateString()
+                        ? formatHrmsDate(vm.personalRecord.dateOfBirth, language)
                         : "—"}
                     </span>
                   </div>
@@ -308,9 +309,10 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                     </span>
                     <span className="font-medium text-nx-ink">
                       {vm.personalRecord?.medicalCertificateExpiryDate
-                        ? new Date(
+                        ? formatHrmsDate(
                             vm.personalRecord.medicalCertificateExpiryDate,
-                          ).toLocaleDateString()
+                            language,
+                          )
                         : t("staffMember.profile.noCertRecorded")}
                     </span>
                   </div>
@@ -420,13 +422,13 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                         {doc.issueDate && (
                           <span>
                             • {t("staffMember.documentsSection.issuedLabel")}:{" "}
-                            {new Date(doc.issueDate).toLocaleDateString()}
+                            {formatHrmsDate(doc.issueDate, language)}
                           </span>
                         )}
                         {doc.expiryDate && (
                           <span>
                             • {t("staffMember.documentsSection.expiresLabel")}:{" "}
-                            {new Date(doc.expiryDate).toLocaleDateString()}
+                            {formatHrmsDate(doc.expiryDate, language)}
                           </span>
                         )}
                       </div>

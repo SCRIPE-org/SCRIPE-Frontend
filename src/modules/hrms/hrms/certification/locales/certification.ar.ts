@@ -16,7 +16,7 @@ export const ar = {
       expiresOn: "تاريخ الانتهاء",
     },
     placeholders: {
-      staffMemberId: "أدخل معرف الموظف",
+      staffMemberId: "اختر الموظف...",
       name: "مثال: شهادة PMP في إدارة المشاريع",
       issuer: "مثال: معهد إدارة المشاريع",
       issuedOn: "اختر تاريخ الإصدار",

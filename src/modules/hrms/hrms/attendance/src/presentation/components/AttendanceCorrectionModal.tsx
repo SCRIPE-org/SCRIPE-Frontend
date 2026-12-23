@@ -9,6 +9,7 @@ import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
 import { Badge } from "@core/ui/badge";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDateTime } from "../../../../shared/utils/hrmsDateFormat";
 import type {
   AttendanceRecord,
   AttendanceCorrectionHistory,
@@ -36,7 +37,7 @@ export function AttendanceCorrectionModal({
   isSubmitting,
   error,
 }: AttendanceCorrectionModalProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [newCheckInTime, setNewCheckInTime] = useState("");
   const [newCheckOutTime, setNewCheckOutTime] = useState("");
   const [reason, setReason] = useState("");
@@ -229,7 +230,7 @@ export function AttendanceCorrectionModal({
                           {item.correctedByUserName ?? "Operator"}
                         </span>
                       </span>
-                      <span>{new Date(item.createdAt).toLocaleString()}</span>
+                      <span>{formatHrmsDateTime(item.createdAt, language)}</span>
                     </div>
                     <p className="text-nx-ink">
                       <span className="text-nx-ink-3">

@@ -6,6 +6,7 @@ import { Label } from "@core/ui/label";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDate } from "../../../../../shared/utils/hrmsDateFormat";
 import type { EmployeeProfileVm } from "./profile-types";
 type Props = {
   vm: Pick<
@@ -21,7 +22,7 @@ type Props = {
   >;
 };
 export function RenewEmployeeContractDialog({ vm }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   return (
     <Dialog open={vm.isRenewContractOpen} onOpenChange={vm.setIsRenewContractOpen}>
       <DialogContent className="max-w-2xl border-nx-line bg-nx-surface text-nx-ink">
@@ -55,7 +56,7 @@ export function RenewEmployeeContractDialog({ vm }: Props) {
               <span>
                 {t("staffMember.contracts.priorEnd")}:{" "}
                 {vm.selectedContract.endDate
-                  ? new Date(vm.selectedContract.endDate).toLocaleDateString()
+                  ? formatHrmsDate(vm.selectedContract.endDate, language)
                   : t("staffMember.contracts.indefinite")}
               </span>
             </div>
