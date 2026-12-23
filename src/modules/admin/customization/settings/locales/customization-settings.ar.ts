@@ -1369,44 +1369,6 @@ export const ar = {
         },
       },
     },
-    tooltipStyle: {
-      title: "نمط التلميحات",
-      description: "اختر كيفية ظهور التلميحات",
-      options: {
-        default: {
-          name: "افتراضي",
-          description: "تلميح قياسي",
-        },
-        rounded: {
-          name: "مدور",
-          description: "زوايا مستديرة",
-        },
-        sharp: {
-          name: "حاد",
-          description: "زوايا حادة",
-        },
-        bubble: {
-          name: "فقاعي",
-          description: "شكل فقاعة",
-        },
-        glass: {
-          name: "زجاجي",
-          description: "تأثير زجاجي مع ضبابية",
-        },
-        neon: {
-          name: "نيون",
-          description: "نمط نيون متوهج",
-        },
-        minimal: {
-          name: "بسيط",
-          description: "تصميم بسيط ونظيف",
-        },
-        elegant: {
-          name: "أنيق",
-          description: "نمط متطور مع تدرج",
-        },
-      },
-    },
     modalStyle: {
       title: "نمط النوافذ",
       description: "اختر كيفية ظهور النوافذ المنبثقة",

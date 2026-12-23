@@ -9,9 +9,9 @@
  * selector in globals.css or a declared downstream reader (data-table-style
  * and the hover-effect pair are consumed by the Wave-D container work).
  * Attribute writes with no CSS and no JS reader were dropped (data-logo-*,
- * data-button/navigation/icon/input/badge/avatar/form/loading/tooltip/modal/
- * tree-style, data-checkbox/radio-design, data-sticky-header, data-font-size)
- * along with the culled fields' writes.
+ * data-card-style, data-button/navigation/icon/input/badge/avatar/form/loading/
+ * tooltip/modal/tree-style, data-checkbox/radio-design, data-sticky-header,
+ * data-font-size) along with the culled fields' writes.
  */
 
 import { STORAGE_KEYS } from "@core/config/storage-keys";
@@ -25,7 +25,8 @@ const DATA_ATTR_MAP: Partial<Record<keyof Settings, string>> = {
   shadowIntensity: "data-shadow",
   // layoutTemplate is intentionally NOT mapped here — data-layout is written
   // unconditionally as "nexus" below (belt-and-suspenders, see applySettingsToDOM).
-  cardStyle: "data-card-style",
+  // cardStyle is NOT written as data-card-style — Card renders canonically via
+  // tokenized utilities, while topbar backdrops still read settings.cardStyle.
   animationLevel: "data-animation",
   borderRadius: "data-radius",
   spacingSize: "data-spacing",
@@ -173,6 +174,8 @@ export function applySettingsToDOM(settings: Settings): void {
     //     bypassed the merge-engine migration lands on the one real shell. The
     //     --nx- tokens are global, so this is defence in depth.
     root.setAttribute("data-layout", "nexus");
+    // Strip any stale retired data-card-style attribute from previous sessions.
+    root.removeAttribute("data-card-style");
 
     if (isAdaptiveShell) {
       // Strip stale legacy cosmetic attributes and inline --bg-override so

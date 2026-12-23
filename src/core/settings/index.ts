@@ -29,7 +29,6 @@ export type {
   LogoType,
   LogoAnimation,
   LogoSize,
-  TooltipStyle,
   ToastDesign,
   SelectStyle,
   ToastStyle,

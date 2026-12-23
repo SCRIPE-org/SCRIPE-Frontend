@@ -70,7 +70,7 @@ export function FormTextControl({
     return (
       <React.Suspense
         fallback={
-          <Skeleton shape="control" className="w-full" style={{ minHeight: editorMinHeight }} />
+          <Skeleton shape="block" className="w-full" style={{ minHeight: editorMinHeight }} />
         }
       >
         <LazyRichTextEditor

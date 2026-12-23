@@ -2219,42 +2219,6 @@ html {
 }
 
 /* ========================================
-   CARD STYLES
-   ======================================== */
-:root[data-card-style="glass"] .card,
-:root[data-card-style="glass"] .glass-effect {
-  backdrop-filter: blur(20px);
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: var(--shadow-lg);
-}
-
-.dark[data-card-style="glass"] .card,
-.dark[data-card-style="glass"] .glass-effect {
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: var(--shadow-lg);
-}
-
-:root[data-card-style="solid"] .card {
-  background: hsl(var(--primary) / 0.1);
-  border: 1px solid hsl(var(--primary) / 0.2);
-  box-shadow: var(--shadow-md);
-}
-
-:root[data-card-style="bordered"] .card {
-  background: transparent;
-  border: 2px solid hsl(var(--border));
-  box-shadow: var(--shadow-sm);
-}
-
-:root[data-card-style="elevated"] .card {
-  background: hsl(var(--card));
-  border: 1px solid hsl(var(--border));
-  box-shadow: var(--shadow-xl);
-}
-
-/* ========================================
    FLOATING WRAPPERS — Instant Positioning Lock
    Radix Popper positions floating containers via inline transform/coords;
    never animate or transition wrapper coordinates across the viewport.
