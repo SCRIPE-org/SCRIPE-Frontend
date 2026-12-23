@@ -16,7 +16,6 @@ const {
 } = vi.hoisted(() => ({
   mockCustomizationService: {
     getAuditLog: vi.fn().mockResolvedValue({ items: [], totalCount: 0 }),
-    getSystemSettings: vi.fn().mockResolvedValue({}),
     publishBranding: vi.fn().mockResolvedValue(undefined),
     discardDraft: vi.fn().mockResolvedValue(undefined),
     rollback: vi.fn().mockResolvedValue(undefined),

@@ -7,7 +7,6 @@
  * @module customization/domain
  */
 import type { BrandingConfig } from "../entities/BrandingConfig";
-import type { SystemDefaults } from "../entities/SystemDefaults";
 import type { AuditLogEntry } from "../entities/AuditLogEntry";
 import type { PagedResult } from "@core/interfaces/common.interface";
 
@@ -43,14 +42,6 @@ export interface ICustomizationRepository {
 
   /** Update a specific tenant's settings (super admin drilldown) */
   updateTenantSettingsById(tenantId: string, data: Record<string, unknown>): Promise<void>;
-
-  // ── System Settings ──
-
-  /** Get platform-wide system defaults */
-  getSystemDefaults(): Promise<SystemDefaults>;
-
-  /** Update platform-wide system defaults */
-  updateSystemDefaults(data: Record<string, unknown>): Promise<void>;
 
   // ── Audit Log ──
 

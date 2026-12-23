@@ -10,10 +10,6 @@ import type {
   BrandingResponseJson,
   AuditLogPagedResultJson,
 } from "../types/CustomizationServiceTypes";
-import type {
-  SystemSettingsJson,
-  UpdateSystemSettingsJson,
-} from "../types/CustomizationServiceTypes";
 
 /**
  * Http API network service for i customization.
@@ -34,11 +30,6 @@ export interface ICustomizationService {
   // ── Tenant-Scoped (Drilldown) ──
   getTenantSettingsById(tenantId: string): Promise<BrandingResponseJson>;
   updateTenantSettingsById(tenantId: string, data: Record<string, unknown>): Promise<void>;
-
-  // ── System Settings ──
-  getSystemSettings(): Promise<SystemSettingsJson>;
-  updateSystemSettings(request: UpdateSystemSettingsJson): Promise<void>;
-  saveSystemBranding(data: UpdateSystemSettingsJson): Promise<void>;
 
   // ── Audit Log ──
   getAuditLog(page: number, pageSize: number): Promise<AuditLogPagedResultJson>;
