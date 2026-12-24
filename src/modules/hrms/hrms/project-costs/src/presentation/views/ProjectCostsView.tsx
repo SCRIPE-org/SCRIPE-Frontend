@@ -12,6 +12,11 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import { useProjectCostsViewModel } from "../viewmodels/useProjectCostsViewModel";
+import {
+  ALLOCATION_BASIS_MAP,
+  COST_BATCH_STATUS_MAP,
+  resolveEnumCode,
+} from "../../../../shared/utils/enumNormalize";
 
 export function ProjectCostsView() {
   const { t } = useI18n();
@@ -75,7 +80,7 @@ export function ProjectCostsView() {
               {vm.batches.map((b) => (
                 <SelectItem key={b.id} value={b.id}>
                   {b.runNumber} ({b.periodName}) —{" "}
-                  {b.status === 1
+                  {resolveEnumCode(b.status, COST_BATCH_STATUS_MAP) === 1
                     ? t("projectCosts.statuses.finalized")
                     : t("projectCosts.statuses.draft")}
                 </SelectItem>
@@ -88,7 +93,7 @@ export function ProjectCostsView() {
                 <Download className="me-1.5 h-4 w-4" /> {t("projectCosts.actions.exportCsv")}
               </Button>
             )}
-            {batch && batch.status === 0 && canApprove && (
+            {batch && resolveEnumCode(batch.status, COST_BATCH_STATUS_MAP) === 0 && canApprove && (
               <Button onClick={() => vm.finalizeBatch(batch.id)}>
                 <CheckCircle2 className="me-1.5 h-4 w-4" /> {t("projectCosts.actions.finalize")}
               </Button>
@@ -244,7 +249,8 @@ export function ProjectCostsView() {
                     label: t("projectCosts.fields.basis"),
                     render: (_v, r) => (
                       <Badge variant="outline">
-                        {basisLabel[r.allocationBasis] ?? r.allocationBasis}
+                        {basisLabel[resolveEnumCode(r.allocationBasis, ALLOCATION_BASIS_MAP)] ??
+                          r.allocationBasis}
                       </Badge>
                     ),
                   },

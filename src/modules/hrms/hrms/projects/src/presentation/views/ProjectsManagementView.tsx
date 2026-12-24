@@ -26,6 +26,11 @@ import { usePermission } from "@core/hooks/use-permission";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import { StaffMemberSearchPicker } from "../../../../shared/components/StaffMemberSearchPicker";
 import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
+import {
+  PROJECT_STATUS_MAP,
+  SITE_STATUS_MAP,
+  resolveEnumCode,
+} from "../../../../shared/utils/enumNormalize";
 import type {
   ConstructionSiteDto,
   HrmsProjectDto,
@@ -91,7 +96,8 @@ export function ProjectsManagementView() {
         key: "status",
         label: t("hrmsProjects.fields.status"),
         render: (_v, r) => {
-          const st = projectStatusMeta[r.status] ?? {
+          const code = resolveEnumCode(r.status, PROJECT_STATUS_MAP);
+          const st = projectStatusMeta[code] ?? {
             label: String(r.status),
             variant: "outline" as const,
           };
@@ -116,10 +122,11 @@ export function ProjectsManagementView() {
       {
         key: "id",
         label: "",
-        render: (_v, r) =>
-          canUpdate || canDelete ? (
+        render: (_v, r) => {
+          const code = resolveEnumCode(r.status, PROJECT_STATUS_MAP);
+          return canUpdate || canDelete ? (
             <div className="flex items-center justify-end gap-1">
-              {canUpdate && r.status !== 1 && r.status !== 4 && (
+              {canUpdate && code !== 1 && code !== 4 && (
                 <Button
                   size="sm"
                   variant="ghost"
@@ -129,7 +136,7 @@ export function ProjectsManagementView() {
                   <CheckCircle2 className="h-4 w-4" />
                 </Button>
               )}
-              {canUpdate && r.status === 1 && (
+              {canUpdate && code === 1 && (
                 <Button
                   size="sm"
                   variant="ghost"
@@ -139,7 +146,7 @@ export function ProjectsManagementView() {
                   <PauseCircle className="h-4 w-4" />
                 </Button>
               )}
-              {canUpdate && r.status !== 4 && (
+              {canUpdate && code !== 4 && (
                 <Button
                   size="sm"
                   variant="ghost"
@@ -160,7 +167,8 @@ export function ProjectsManagementView() {
                 </Button>
               )}
             </div>
-          ) : null,
+          ) : null;
+        },
       },
     ],
     [t, language, canUpdate, canDelete, projectStatusMeta, vm],
@@ -222,7 +230,9 @@ export function ProjectsManagementView() {
         key: "status",
         label: t("hrmsProjects.fields.status"),
         render: (_v, r) => (
-          <Badge variant="secondary">{siteStatusLabel[r.status] ?? r.status}</Badge>
+          <Badge variant="secondary">
+            {siteStatusLabel[resolveEnumCode(r.status, SITE_STATUS_MAP)] ?? r.status}
+          </Badge>
         ),
       },
     ],
@@ -325,7 +335,7 @@ export function ProjectsManagementView() {
         <Card className="p-4">
           <div className="text-xs text-nx-ink-3">{t("hrmsProjects.statuses.active")}</div>
           <div className="mt-1 font-mono text-2xl font-bold text-nx-ink">
-            {vm.projects.filter((p) => p.status === 1).length}
+            {vm.projects.filter((p) => resolveEnumCode(p.status, PROJECT_STATUS_MAP) === 1).length}
           </div>
         </Card>
         <Card className="p-4">

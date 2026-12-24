@@ -15,6 +15,7 @@ import { usePermission } from "@core/hooks/use-permission";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import { StaffMemberSearchPicker } from "../../../../shared/components/StaffMemberSearchPicker";
 import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
+import { DAILY_WAGE_STATUS_MAP, resolveEnumCode } from "../../../../shared/utils/enumNormalize";
 import { useDailyWagesViewModel } from "../viewmodels/useDailyWagesViewModel";
 
 export function DailyWagesView() {
@@ -90,7 +91,7 @@ export function DailyWagesView() {
         key: "status",
         label: t("dailyWages.fields.status"),
         render: (_v, r) => {
-          const s = statusMeta[r.status] ?? {
+          const s = statusMeta[resolveEnumCode(r.status, DAILY_WAGE_STATUS_MAP)] ?? {
             label: String(r.status),
             variant: "outline" as const,
           };
@@ -100,40 +101,43 @@ export function DailyWagesView() {
       {
         key: "id",
         label: "",
-        render: (_v, r) => (
-          <div className="flex items-center justify-end gap-1">
-            {canCreate && r.status === 0 && (
-              <Button
-                size="sm"
-                variant="ghost"
-                title={t("dailyWages.actions.submit")}
-                onClick={() => vm.runAction(r.id, "submit")}
-              >
-                <Send className="h-4 w-4" />
-              </Button>
-            )}
-            {canApprove && (r.status === 0 || r.status === 1) && (
-              <Button
-                size="sm"
-                variant="ghost"
-                title={t("dailyWages.actions.approve")}
-                onClick={() => vm.runAction(r.id, "approve")}
-              >
-                <CheckCircle2 className="h-4 w-4 text-success" />
-              </Button>
-            )}
-            {canApprove && r.status !== 4 && r.status !== 3 && (
-              <Button
-                size="sm"
-                variant="ghost"
-                title={t("dailyWages.actions.reject")}
-                onClick={() => vm.runAction(r.id, "reject")}
-              >
-                <XCircle className="h-4 w-4 text-destructive" />
-              </Button>
-            )}
-          </div>
-        ),
+        render: (_v, r) => {
+          const st = resolveEnumCode(r.status, DAILY_WAGE_STATUS_MAP);
+          return (
+            <div className="flex items-center justify-end gap-1">
+              {canCreate && st === 0 && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  title={t("dailyWages.actions.submit")}
+                  onClick={() => vm.runAction(r.id, "submit")}
+                >
+                  <Send className="h-4 w-4" />
+                </Button>
+              )}
+              {canApprove && (st === 0 || st === 1) && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  title={t("dailyWages.actions.approve")}
+                  onClick={() => vm.runAction(r.id, "approve")}
+                >
+                  <CheckCircle2 className="h-4 w-4 text-success" />
+                </Button>
+              )}
+              {canApprove && st !== 4 && st !== 3 && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  title={t("dailyWages.actions.reject")}
+                  onClick={() => vm.runAction(r.id, "reject")}
+                >
+                  <XCircle className="h-4 w-4 text-destructive" />
+                </Button>
+              )}
+            </div>
+          );
+        },
       },
     ],
     [t, language, canCreate, canApprove, statusMeta, vm],

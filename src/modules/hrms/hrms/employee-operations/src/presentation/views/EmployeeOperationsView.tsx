@@ -15,6 +15,12 @@ import { usePermission } from "@core/hooks/use-permission";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import { StaffMemberSearchPicker } from "../../../../shared/components/StaffMemberSearchPicker";
 import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
+import {
+  ADVANCE_STATUS_MAP,
+  CUSTODY_STATUS_MAP,
+  PENALTY_STATUS_MAP,
+  resolveEnumCode,
+} from "../../../../shared/utils/enumNormalize";
 import { useEmployeeOperationsViewModel } from "../viewmodels/useEmployeeOperationsViewModel";
 
 export function EmployeeOperationsView() {
@@ -152,7 +158,9 @@ export function EmployeeOperationsView() {
                 key: "status",
                 label: t("employeeOps.fields.status"),
                 render: (_v, r) => (
-                  <Badge variant="secondary">{advStatus[Number(r.status)] ?? String(r.status)}</Badge>
+                  <Badge variant="secondary">
+                    {advStatus[resolveEnumCode(r.status, ADVANCE_STATUS_MAP)] ?? String(r.status)}
+                  </Badge>
                 ),
               },
               {
@@ -160,7 +168,7 @@ export function EmployeeOperationsView() {
                 label: "",
                 render: (_v, r) => {
                   const id = String(r.id);
-                  const st = Number(r.status);
+                  const st = resolveEnumCode(r.status, ADVANCE_STATUS_MAP);
                   return (
                     <div className="flex justify-end gap-1">
                       {canAdvCreate && st === 0 && (
@@ -270,7 +278,9 @@ export function EmployeeOperationsView() {
                 key: "status",
                 label: t("employeeOps.fields.status"),
                 render: (_v, r) => (
-                  <Badge variant="secondary">{penStatus[Number(r.status)] ?? String(r.status)}</Badge>
+                  <Badge variant="secondary">
+                    {penStatus[resolveEnumCode(r.status, PENALTY_STATUS_MAP)] ?? String(r.status)}
+                  </Badge>
                 ),
               },
               {
@@ -278,7 +288,7 @@ export function EmployeeOperationsView() {
                 label: "",
                 render: (_v, r) => {
                   const id = String(r.id);
-                  const st = Number(r.status);
+                  const st = resolveEnumCode(r.status, PENALTY_STATUS_MAP);
                   return (
                     <div className="flex justify-end gap-1">
                       {canPenApprove && (st === 0 || st === 1) && (
@@ -361,17 +371,20 @@ export function EmployeeOperationsView() {
               {
                 key: "status",
                 label: t("employeeOps.fields.status"),
-                render: (_v, r) => (
-                  <Badge variant={Number(r.status) === 0 ? "default" : "secondary"}>
-                    {cstStatus[Number(r.status)] ?? String(r.status)}
-                  </Badge>
-                ),
+                render: (_v, r) => {
+                  const st = resolveEnumCode(r.status, CUSTODY_STATUS_MAP);
+                  return (
+                    <Badge variant={st === 0 ? "default" : "secondary"}>
+                      {cstStatus[st] ?? String(r.status)}
+                    </Badge>
+                  );
+                },
               },
               {
                 key: "id",
                 label: "",
                 render: (_v, r) =>
-                  canCustManage && Number(r.status) === 0 ? (
+                  canCustManage && resolveEnumCode(r.status, CUSTODY_STATUS_MAP) === 0 ? (
                     <Button size="sm" variant="outline" onClick={() => vm.setRetOpen(String(r.id))}>
                       <RotateCcw className="me-1.5 h-3.5 w-3.5" />{" "}
                       {t("employeeOps.actions.markReturned")}

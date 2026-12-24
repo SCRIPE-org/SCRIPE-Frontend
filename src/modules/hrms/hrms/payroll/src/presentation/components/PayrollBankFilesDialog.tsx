@@ -12,6 +12,13 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import { usePayrollBankFilesViewModel } from "../viewmodels/usePayrollBankFilesViewModel";
+import {
+  BANK_BATCH_STATUS_MAP,
+  BANK_FILE_FORMAT_MAP,
+  BANK_ITEM_STATUS_MAP,
+  PAYMENT_CHANNEL_MAP,
+  resolveEnumCode,
+} from "../../../../shared/utils/enumNormalize";
 
 interface Props {
   open: boolean;
@@ -150,7 +157,7 @@ export function PayrollBankFilesDialog({ open, onOpenChange, payrollRunId, runNu
                 label: t("hrms.payrollBankFiles.colChannel"),
                 render: (_v, r) => (
                   <Badge variant="outline">
-                    {Number(r.paymentChannel) === 2
+                    {resolveEnumCode(r.paymentChannel, PAYMENT_CHANNEL_MAP) === 2
                       ? t("hrms.payrollBankFiles.channelCash")
                       : t("hrms.payrollBankFiles.channelBank")}
                   </Badge>
@@ -198,7 +205,7 @@ export function PayrollBankFilesDialog({ open, onOpenChange, payrollRunId, runNu
                 key: "validationStatus",
                 label: t("hrms.payrollBankFiles.colStatus"),
                 render: (_v, r) => {
-                  const meta = statusMeta[Number(r.validationStatus)] ?? {
+                  const meta = statusMeta[resolveEnumCode(r.validationStatus, BANK_ITEM_STATUS_MAP)] ?? {
                     label: String(r.validationStatus),
                     variant: "secondary" as const,
                   };
@@ -225,7 +232,7 @@ export function PayrollBankFilesDialog({ open, onOpenChange, payrollRunId, runNu
                 {vm.batches.map((b) => {
                   const id = String(b.id);
                   const batchNumber = String(b.batchNumber);
-                  const isVoided = Number(b.status) === 3;
+                  const isVoided = resolveEnumCode(b.status, BANK_BATCH_STATUS_MAP) === 3;
                   return (
                     <Card key={id} className="flex flex-wrap items-center justify-between gap-2 p-3">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -238,7 +245,7 @@ export function PayrollBankFilesDialog({ open, onOpenChange, payrollRunId, runNu
                             : t("hrms.payrollBankFiles.statusGenerated")}
                         </Badge>
                         <Badge variant="outline">
-                          {Number(b.format) === 2 ? "XLSX" : "CSV"}
+                          {resolveEnumCode(b.format, BANK_FILE_FORMAT_MAP) === 2 ? "XLSX" : "CSV"}
                         </Badge>
                         <span className="text-nx-ink-3">
                           {t("hrms.payrollBankFiles.eligible")}: {String(b.eligibleCount ?? 0)}
