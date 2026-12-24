@@ -1,0 +1,45 @@
+export const ar = {
+  statutoryCompliance: {
+    title: "الضرائب والتأمينات الاجتماعية",
+    subtitle: "تقارير مطابقة للهيئة القومية للتأمينات وضريبة كسب العمل وصندوق الشهداء من مسيرات الرواتب المعتمدة",
+    tabs: {
+      socialInsurance: "التأمينات الاجتماعية",
+      incomeTax: "ضريبة الدخل وصندوق الشهداء",
+    },
+    actions: {
+      exportCsv: "تصدير CSV",
+      exportXlsx: "تصدير Excel",
+      exportPdf: "تصدير PDF",
+    },
+    fields: {
+      payrollRun: "مسير الرواتب المعتمد",
+      employeeCode: "الكود",
+      employeeName: "الموظف",
+      nationalId: "الرقم القومي",
+      siNumber: "الرقم التأميني",
+      taxId: "الرقم الضريبي",
+      insurableWage: "الأجر التأميني",
+      employeeShare: "حصة العامل (11%)",
+      employerShare: "حصة الشركة (18.75%)",
+      totalContribution: "الإجمالي (29.75%)",
+      grossEarnings: "الأجر الإجمالي",
+      annualTaxable: "الوعاء الضريبي السنوي",
+      incomeTax: "ضريبة الدخل",
+      martyrsFund: "صندوق الشهداء",
+      netPayable: "صافي المستحق",
+      missingIds: "أرقام ناقصة",
+      variance: "فرق المطابقة",
+      status: "الامتثال",
+    },
+    empty: "اختر مسير رواتب معتمد لعرض التقارير القانونية.",
+    formulaNote: "مستخرج مباشرة من محرك الرواتب المصري المعتمد (قانون 148 لسنة 2019 للتأمينات وقانون 7 لسنة 2024 للضرائب).",
+    statuses: {
+      missingId: "رقم ناقص",
+      compliant: "مكتمل",
+    },
+    messages: {
+      exported: "تم تصدير {format}",
+      exportFailed: "فشل التصدير",
+    },
+  },
+};

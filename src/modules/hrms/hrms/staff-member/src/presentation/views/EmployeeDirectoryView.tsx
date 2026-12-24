@@ -24,6 +24,7 @@ import { usePermission } from "@core/hooks/use-permission";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useCustomFieldColumns } from "@core/crud/customFieldsExtension";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { DataExchangeToolbarActions } from "@core/data-exchange";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import type { StaffMember } from "../../domain/entities/StaffMember";
 import { useEmployeeDirectoryViewModel } from "../viewmodels/useEmployeeDirectoryViewModel";
@@ -339,8 +340,14 @@ export function EmployeeDirectoryView() {
           </h1>
           <p className="mt-1 text-sm text-nx-ink-3">{t("staffMember.directory.description")}</p>
         </div>
-        {canCreate && (
-          <div>
+        <div className="flex flex-wrap items-center gap-2">
+          <DataExchangeToolbarActions
+            entityKey="hrms.staff-members"
+            enableMultiSheetMigration={false}
+            activeSearch={vm.search || undefined}
+            onImportComplete={() => void vm.refetch()}
+          />
+          {canCreate && (
             <Button
               onClick={() => vm.setIsQuickAddOpen(true)}
               className="w-full sm:w-auto font-medium gap-2"
@@ -348,8 +355,8 @@ export function EmployeeDirectoryView() {
               <UserPlus className="h-4 w-4" />
               {t("staffMember.directory.addEmployee")}
             </Button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       <KpiCompactStrip items={kpiItems} collapsible defaultCollapsed={false} />

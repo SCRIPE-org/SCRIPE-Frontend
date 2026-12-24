@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Card } from "@core/ui/card";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
@@ -22,6 +22,7 @@ import {
   PayslipModal,
   EmployeeBreakdownDrawer,
 } from "../components";
+import { PayrollBankFilesDialog } from "../components/PayrollBankFilesDialog";
 import {
   Calendar,
   DollarSign,
@@ -35,6 +36,7 @@ import {
   FileSpreadsheet,
   Lock,
   CreditCard,
+  Landmark,
   Printer,
   ShieldCheck,
 } from "lucide-react";
@@ -45,6 +47,9 @@ export function PayrollManagementView() {
   const canCalculate = usePermission(HRMS_PERMISSIONS.PAYROLL_CALCULATE);
   const canApprove = usePermission(HRMS_PERMISSIONS.PAYROLL_APPROVE);
   const canViewSensitive = usePermission(HRMS_PERMISSIONS.PAYROLL_VIEW_SENSITIVE);
+  const canViewBankFiles = usePermission(HRMS_PERMISSIONS.PAYROLL_BANK_FILE_VIEW);
+  const canExportBankFiles = usePermission(HRMS_PERMISSIONS.PAYROLL_BANK_FILE_EXPORT);
+  const [isBankFilesOpen, setIsBankFilesOpen] = useState(false);
 
   const localizeStatus = useCallback(
     (status: string) => {
@@ -162,6 +167,18 @@ export function PayrollManagementView() {
             >
               <Lock className="me-1.5 h-3.5 w-3.5" />
               {t("hrms.payroll.finalize")}
+            </Button>
+          )}
+
+          {(canViewBankFiles || canExportBankFiles) && vm.selectedRun && vm.selectedRun.isFinalized && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setIsBankFilesOpen(true)}
+              className="border-nx-line text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
+            >
+              <Landmark className="me-1.5 h-3.5 w-3.5" />
+              {t("hrms.payrollBankFiles.button")}
             </Button>
           )}
 
@@ -624,6 +641,15 @@ export function PayrollManagementView() {
         isLoading={false}
         runNumber={vm.selectedRun?.runNumber}
       />
+
+      {isBankFilesOpen && (
+        <PayrollBankFilesDialog
+          open={isBankFilesOpen}
+          onOpenChange={setIsBankFilesOpen}
+          payrollRunId={vm.selectedRun?.id}
+          runNumber={vm.selectedRun?.runNumber}
+        />
+      )}
 
       <PayslipModal
         payslip={vm.selectedPayslip}

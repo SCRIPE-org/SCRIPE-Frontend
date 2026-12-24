@@ -1,0 +1,45 @@
+export const en = {
+  statutoryCompliance: {
+    title: "Tax & Social Insurance Compliance",
+    subtitle: "Reconciled NOSI social insurance and ETA salary income tax & Martyrs Fund reports from finalized payroll runs",
+    tabs: {
+      socialInsurance: "Social Insurance (NOSI)",
+      incomeTax: "Income Tax & Martyrs Fund",
+    },
+    actions: {
+      exportCsv: "Export CSV",
+      exportXlsx: "Export Excel",
+      exportPdf: "Export PDF",
+    },
+    fields: {
+      payrollRun: "Finalized Payroll Run",
+      employeeCode: "Code",
+      employeeName: "Employee",
+      nationalId: "National ID",
+      siNumber: "SI Number",
+      taxId: "Tax ID",
+      insurableWage: "Insurable Wage",
+      employeeShare: "Employee (11%)",
+      employerShare: "Employer (18.75%)",
+      totalContribution: "Total (29.75%)",
+      grossEarnings: "Gross Earnings",
+      annualTaxable: "Annual Taxable",
+      incomeTax: "Income Tax",
+      martyrsFund: "Martyrs Fund",
+      netPayable: "Net Payable",
+      missingIds: "Missing IDs",
+      variance: "Variance",
+      status: "Compliance",
+    },
+    empty: "Select a finalized payroll run to view statutory compliance reports.",
+    formulaNote: "Calculated directly from SCRIPE's verified Egyptian Law 148/2019 (NOSI) & Law 7/2024 (Income Tax) engine.",
+    statuses: {
+      missingId: "Missing ID",
+      compliant: "OK",
+    },
+    messages: {
+      exported: "Exported {format}",
+      exportFailed: "Export failed",
+    },
+  },
+};
