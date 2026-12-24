@@ -9,7 +9,7 @@ import { Switch } from "@core/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
-import { StaffMemberSearchPicker } from "@modules/hrms/shared/components/StaffMemberSearchPicker";
+import { StaffMemberSearchPicker } from "../../../../shared/components/StaffMemberSearchPicker";
 import { useGpsPunchViewModel } from "../viewmodels/useGpsPunchViewModel";
 
 interface Props {

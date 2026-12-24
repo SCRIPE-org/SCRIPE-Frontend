@@ -24,13 +24,13 @@ import { TanStackCrudTable, type DataGridColumn } from "@core/crud";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
-import { StaffMemberSearchPicker } from "@modules/hrms/shared/components/StaffMemberSearchPicker";
-import { formatHrmsDate } from "@modules/hrms/shared/utils/hrmsDateFormat";
+import { StaffMemberSearchPicker } from "../../../../shared/components/StaffMemberSearchPicker";
+import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
 import type {
   ConstructionSiteDto,
   HrmsProjectDto,
   ProjectStaffAssignmentDto,
-} from "../../data/ProjectsData";
+} from "../../domain/entities/ProjectsEntities";
 import { useProjectsManagementViewModel } from "../viewmodels/useProjectsManagementViewModel";
 
 export function ProjectsManagementView() {
