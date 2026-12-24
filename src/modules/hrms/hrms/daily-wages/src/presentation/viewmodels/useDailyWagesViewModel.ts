@@ -1,0 +1,128 @@
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useI18n } from "@core/providers/i18n-provider";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
+import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { hrmsContainer } from "@modules/hrms/di";
+
+export interface DailyWageFormState {
+  staffMemberId: string;
+  projectId: string;
+  constructionSiteId: string;
+  workDate: string;
+  payableUnits: string;
+  overtimeUnits: string;
+  dailyRateOverride: string;
+  notes: string;
+}
+
+const createInitialForm = (): DailyWageFormState => ({
+  staffMemberId: "",
+  projectId: "",
+  constructionSiteId: "",
+  workDate: new Date().toISOString().slice(0, 10),
+  payableUnits: "1",
+  overtimeUnits: "0",
+  dailyRateOverride: "",
+  notes: "",
+});
+
+export function useDailyWagesViewModel() {
+  const { t } = useI18n();
+  const tenantScope = useCurrentTenantId() ?? "platform";
+  const toast = useEnhancedToast();
+  const qc = useQueryClient();
+
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState<DailyWageFormState>(createInitialForm);
+
+  const entriesQ = useQuery({
+    queryKey: ["hrms-daily-wages", tenantScope],
+    queryFn: () => hrmsContainer.contractingFinanceOpsRepository.listDailyWages(),
+  });
+  const summaryQ = useQuery({
+    queryKey: ["hrms-daily-wages-summary", tenantScope],
+    queryFn: () => hrmsContainer.contractingFinanceOpsRepository.getDailyWageSummary(),
+  });
+  const projectsQ = useQuery({
+    queryKey: ["hrms-projects", tenantScope, "dw"],
+    queryFn: () => hrmsContainer.projectsRepository.listProjects({ pageSize: 100 }),
+  });
+  const sitesQ = useQuery({
+    queryKey: ["hrms-sites", tenantScope, "dw"],
+    queryFn: () => hrmsContainer.projectsRepository.listSites(),
+  });
+
+  const invalidate = () => {
+    void qc.invalidateQueries({ queryKey: ["hrms-daily-wages", tenantScope] });
+    void qc.invalidateQueries({ queryKey: ["hrms-daily-wages-summary", tenantScope] });
+  };
+
+  const createM = useMutation({
+    mutationFn: () =>
+      hrmsContainer.contractingFinanceOpsRepository.createDailyWage({
+        staffMemberId: form.staffMemberId,
+        projectId: form.projectId || undefined,
+        constructionSiteId: form.constructionSiteId || undefined,
+        workDate: form.workDate,
+        payableUnits: Number(form.payableUnits || 1),
+        overtimeUnits: Number(form.overtimeUnits || 0),
+        dailyRateOverride: form.dailyRateOverride ? Number(form.dailyRateOverride) : undefined,
+        notes: form.notes || undefined,
+      }),
+    onSuccess: () => {
+      toast.success(t("dailyWages.messages.created"));
+      setOpen(false);
+      setForm(createInitialForm());
+      invalidate();
+    },
+    onError: (e: unknown) =>
+      toast.error(e instanceof Error ? e.message : t("dailyWages.messages.error")),
+  });
+
+  const actionM = useMutation({
+    mutationFn: async ({ id, action }: { id: string; action: "submit" | "approve" | "reject" }) => {
+      if (action === "submit") {
+        return hrmsContainer.contractingFinanceOpsRepository.submitDailyWage(id);
+      }
+      if (action === "approve") {
+        return hrmsContainer.contractingFinanceOpsRepository.approveDailyWage(id);
+      }
+      return hrmsContainer.contractingFinanceOpsRepository.rejectDailyWage(
+        id,
+        t("dailyWages.messages.rejectedReasonDefault"),
+      );
+    },
+    onSuccess: (_d, vars) => {
+      const key =
+        vars.action === "submit"
+          ? "submitted"
+          : vars.action === "approve"
+            ? "approved"
+            : "rejected";
+      toast.success(t(`dailyWages.messages.${key}`));
+      invalidate();
+    },
+    onError: (e: unknown) =>
+      toast.error(e instanceof Error ? e.message : t("dailyWages.messages.error")),
+  });
+
+  const projects = projectsQ.data?.items ?? [];
+  const sites = (sitesQ.data ?? []).filter((s) => !form.projectId || s.projectId === form.projectId);
+
+  return {
+    open,
+    setOpen,
+    form,
+    setForm,
+    entries: entriesQ.data ?? [],
+    isLoadingEntries: entriesQ.isLoading,
+    summary: summaryQ.data,
+    projects,
+    sites,
+    createEntry: () => createM.mutate(),
+    isCreating: createM.isPending,
+    runAction: (id: string, action: "submit" | "approve" | "reject") =>
+      actionM.mutate({ id, action }),
+  };
+}

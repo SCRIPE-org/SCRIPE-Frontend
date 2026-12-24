@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Clock,
   Plus,
+  MapPin,
   FileSpreadsheet,
   CalendarCheck,
   CheckCircle2,
@@ -32,6 +33,7 @@ import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import type { AttendanceRecord } from "../../domain/entities/AttendanceRecord";
 import { useAttendanceWorkspaceViewModel } from "../viewmodels/useAttendanceWorkspaceViewModel";
 import { ManualPunchModal } from "../components/ManualPunchModal";
+import { GpsPunchModal } from "../components/GpsPunchModal";
 import { CsvImportModal } from "../components/CsvImportModal";
 import { ScheduleAssignmentModal } from "../components/ScheduleAssignmentModal";
 import { AttendanceCorrectionModal } from "../components/AttendanceCorrectionModal";
@@ -59,6 +61,7 @@ export function AttendanceWorkspaceView() {
   const canApproveOvertime = usePermission(HRMS_PERMISSIONS.ATTENDANCE_RECORD_APPROVE_OVERTIME);
   const canConfirmAbsence = usePermission(HRMS_PERMISSIONS.ATTENDANCE_RECORD_CONFIRM_ABSENCE);
   const canAssignSchedule = usePermission(HRMS_PERMISSIONS.SCHEDULE_ASSIGNMENT_CREATE);
+  const [isGpsModalOpen, setIsGpsModalOpen] = useState(false);
 
   const columns = useMemo<DataGridColumn<AttendanceRecord>[]>(
     () => [
@@ -305,10 +308,20 @@ export function AttendanceWorkspaceView() {
           )}
 
           {canCreatePunch && (
-            <Button onClick={vm.openCreatePunch} className="font-medium">
-              <Plus className="me-1.5 h-4 w-4" />
-              {t("attendance.recordPunch")}
-            </Button>
+            <>
+              <Button
+                variant="outline"
+                onClick={() => setIsGpsModalOpen(true)}
+                className="border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
+              >
+                <MapPin className="me-1.5 h-4 w-4 text-primary" />
+                {t("attendance.gps.button")}
+              </Button>
+              <Button onClick={vm.openCreatePunch} className="font-medium">
+                <Plus className="me-1.5 h-4 w-4" />
+                {t("attendance.recordPunch")}
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -572,6 +585,12 @@ export function AttendanceWorkspaceView() {
         onSave={vm.savePunch}
         isSaving={vm.isSavingPunch}
         error={vm.punchError}
+      />
+
+      <GpsPunchModal
+        open={isGpsModalOpen}
+        onOpenChange={setIsGpsModalOpen}
+        onSuccess={vm.refresh}
       />
 
       <CsvImportModal

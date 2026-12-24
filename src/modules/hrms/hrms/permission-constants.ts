@@ -154,4 +154,28 @@ export const HRMS_PERMISSIONS = {
 
   // ── Organization Core Cross-Module Lookup ─────────────────
   DEPARTMENT_VIEW: "departments.view",
+
+  // ── Contracting Industry Operations ──────────────────────
+  HRMS_PROJECT_VIEW: "hrms-projects.view",
+  HRMS_PROJECT_CREATE: "hrms-projects.create",
+  HRMS_PROJECT_UPDATE: "hrms-projects.update",
+  HRMS_PROJECT_DELETE: "hrms-projects.delete",
+  DAILY_WAGE_VIEW: "daily-wages.view",
+  DAILY_WAGE_CREATE: "daily-wages.create",
+  DAILY_WAGE_APPROVE: "daily-wages.approve",
+  PROJECT_COST_VIEW: "project-cost-allocations.view",
+  PROJECT_COST_CALCULATE: "project-cost-allocations.calculate",
+  PROJECT_COST_APPROVE: "project-cost-allocations.approve",
+  EMPLOYEE_ADVANCE_VIEW: "employee-advances.view",
+  EMPLOYEE_ADVANCE_CREATE: "employee-advances.create",
+  EMPLOYEE_ADVANCE_APPROVE: "employee-advances.approve",
+  EMPLOYEE_PENALTY_VIEW: "employee-penalties.view",
+  EMPLOYEE_PENALTY_CREATE: "employee-penalties.create",
+  EMPLOYEE_PENALTY_APPROVE: "employee-penalties.approve",
+  EMPLOYEE_CUSTODY_VIEW: "employee-custody.view",
+  EMPLOYEE_CUSTODY_MANAGE: "employee-custody.manage",
+  STATUTORY_COMPLIANCE_VIEW: "statutory-compliance.view",
+  STATUTORY_COMPLIANCE_EXPORT: "statutory-compliance.export",
+  PAYROLL_BANK_FILE_VIEW: "payroll-bank-files.view",
+  PAYROLL_BANK_FILE_EXPORT: "payroll-bank-files.export",
 } as const;
