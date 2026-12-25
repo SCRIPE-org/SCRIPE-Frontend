@@ -32,7 +32,7 @@ import { APP_ROUTE_MANIFEST } from "@core/config/app-route-manifest";
 describe("SYSTEM_PERMISSIONS RBAC Integrity & Route Manifest Parity", () => {
   it("preserves ORGANIZATION_CORE_PERMISSIONS.TEAM_VIEW without Venue collision", () => {
     expect(SYSTEM_PERMISSIONS.TEAM_VIEW).toBe("teams.view");
-    expect(VENUE_PERMISSIONS.VENUE_TEAM_VIEW).toBe("admins.view");
+    expect(VENUE_PERMISSIONS.VENUE_TEAM_VIEW).toBe("users.view");
     expect(PAGE_PERMISSIONS["/organization/teams"]).toEqual(["teams.view"]);
   });
 

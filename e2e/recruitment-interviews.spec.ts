@@ -143,7 +143,7 @@ function getIdentityBaselineCounts(): { customerAccounts: number; admins: number
     runPsql(`SELECT count(*) FROM identity.customer_accounts WHERE tenant_id = '${TENANT_ID}';`),
   );
   const admins = Number(
-    runPsql(`SELECT count(*) FROM identity.admins WHERE tenant_id = '${TENANT_ID}';`),
+    runPsql(`SELECT count(*) FROM identity.users WHERE tenant_id = '${TENANT_ID}';`),
   );
   return { customerAccounts, admins };
 }
@@ -201,7 +201,7 @@ async function loginAs(
 }
 
 async function apiLogin(page: Page, email: string, password: string) {
-  const loginRes = await page.request.post(`${BACKEND_URL}/api/v1/auth/admin/login`, {
+  const loginRes = await page.request.post(`${BACKEND_URL}/api/v1/auth/user/login`, {
     headers: {
       "Content-Type": "application/json",
       "X-Request-Timestamp": Date.now().toString(),
@@ -214,7 +214,7 @@ async function apiLogin(page: Page, email: string, password: string) {
   const token: string = json.accessToken ?? json.token;
   expect(token).toBeTruthy();
 
-  const meRes = await page.request.get(`${BACKEND_URL}/api/v1/Admins/me`, {
+  const meRes = await page.request.get(`${BACKEND_URL}/api/v1/users/me`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   expect(meRes.status()).toBe(200);

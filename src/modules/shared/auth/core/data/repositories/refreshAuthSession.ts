@@ -310,7 +310,7 @@ export async function refreshAuthSession(
     }
     const loginResponse = AuthMapper.loginResponseFromModel(
       coordinated.value,
-      appState.principalType ?? "admin",
+      appState.principalType ?? "user",
     );
     const networkPolicySnapshot = {
       subscriptionStatus: loginResponse.subscriptionStatus ?? null,

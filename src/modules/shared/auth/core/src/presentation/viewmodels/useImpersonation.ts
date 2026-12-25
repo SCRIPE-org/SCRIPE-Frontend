@@ -12,13 +12,13 @@
  *
  * Flow:
  * 1. startImpersonation(adminId) → repo.impersonate(adminId)
- *    → AuthService.impersonate() → POST /v1/auth/admin/impersonate/{id}
+ *    → AuthService.impersonate() → POST /v1/auth/user/impersonate/{id}
  *    → CookieAuthMiddleware sets httpOnly cookie for refresh token
  *    → AuthRepository stores access token + sets sessionStorage flag
  *    → Page reload → refresh works via httpOnly cookie → banner shows
  *
  * 2. stopImpersonation() → repo.stopImpersonation()
- *    → AuthService.stopImpersonation() → POST /v1/auth/admin/stop-impersonation
+ *    → AuthService.stopImpersonation() → POST /v1/auth/user/stop-impersonation
  *    → Backend reads ImpersonatorAdminId from current refresh token
  *    → Generates new tokens for original admin
  *    → CookieAuthMiddleware replaces httpOnly cookie

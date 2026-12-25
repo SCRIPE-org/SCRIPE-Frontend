@@ -452,7 +452,7 @@ describe("GenericCrudView + entityTypeKey", () => {
           { name: "firstName", label: "First Name", type: "text" },
         ],
         createInitialValues: { sendSetupEmail: true, firstName: "" },
-        entityTypeKey: "identity.admin",
+        entityTypeKey: "identity.user",
       };
 
       await act(async () => {
@@ -480,7 +480,7 @@ describe("GenericCrudView + entityTypeKey", () => {
           { name: "firstName", label: "First Name", type: "text" },
         ],
         createInitialValues: { sendSetupEmail: true, firstName: "" },
-        entityTypeKey: "identity.admin",
+        entityTypeKey: "identity.user",
       };
 
       await act(async () => {
@@ -534,7 +534,7 @@ describe("GenericCrudView + entityTypeKey", () => {
           firstName: "",
           deferCustomFieldsToSetup: true,
         },
-        entityTypeKey: "identity.admin",
+        entityTypeKey: "identity.user",
       };
 
       await act(async () => {
@@ -624,7 +624,7 @@ describe("GenericCrudView + entityTypeKey", () => {
           { name: "firstName", label: "First Name", type: "text" },
         ],
         createInitialValues: { sendSetupEmail: true, firstName: "" },
-        entityTypeKey: "identity.admin",
+        entityTypeKey: "identity.user",
       };
 
       await act(async () => {
@@ -675,7 +675,7 @@ describe("GenericCrudView + entityTypeKey", () => {
           },
         ],
         createInitialValues: { sendSetupEmail: true, firstName: "" },
-        entityTypeKey: "identity.admin",
+        entityTypeKey: "identity.user",
       };
 
       await act(async () => {

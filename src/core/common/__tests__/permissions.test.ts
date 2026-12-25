@@ -34,7 +34,7 @@ describe("permissions helpers & PAGE_PERMISSIONS contracts", () => {
       expect(extractPermissionResource("crm.opportunities.stage.override")).toBe(
         "crm.opportunities",
       );
-      expect(extractPermissionResource("admins.view")).toBe("admins");
+      expect(extractPermissionResource("users.view")).toBe("users");
       expect(extractPermissionResource("   ")).toBe("");
     });
   });

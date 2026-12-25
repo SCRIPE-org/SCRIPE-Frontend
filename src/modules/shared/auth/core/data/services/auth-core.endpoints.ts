@@ -1,26 +1,26 @@
 import { V1 } from "@/core/config/api-endpoints/_shared";
 
 export const AUTH_CORE_ENDPOINTS = {
-  LOGIN: `${V1}/auth/admin/login`,
+  LOGIN: `${V1}/auth/user/login`,
   CUSTOMER_ACCOUNT_LOGOUT: `${V1}/auth/customer-account/logout`,
   CUSTOMER_ACCOUNT_REFRESH: `${V1}/auth/customer-account/refresh`,
-  LOGOUT: `${V1}/auth/admin/logout`,
-  REFRESH: `${V1}/auth/admin/refresh`,
+  LOGOUT: `${V1}/auth/user/logout`,
+  REFRESH: `${V1}/auth/user/refresh`,
   CUSTOMER_ACCOUNT_CURRENT: `${V1}/customer-accounts/current`,
-  PRINCIPAL: `${V1}/auth/admin/principal`,
+  PRINCIPAL: `${V1}/auth/user/principal`,
   DOSSIER: `${V1}/account/dossier`,
-  IMPERSONATE: (id: string) => `${V1}/auth/admin/impersonate/${id}`,
-  STOP_IMPERSONATION: `${V1}/auth/admin/stop-impersonation`,
+  IMPERSONATE: (id: string) => `${V1}/auth/user/impersonate/${id}`,
+  STOP_IMPERSONATION: `${V1}/auth/user/stop-impersonation`,
   // ── Effective Password Policy ──
-  PASSWORD_POLICY: `${V1}/auth/admin/password-policy`,
-  // ── Admin Password Reset (targets Admins table, not Users) ──
-  ADMIN_REQUEST_PASSWORD_RESET: `${V1}/auth/admin/request-password-reset`,
-  ADMIN_VERIFY_RESET_OTP: `${V1}/auth/admin/verify-reset-otp`,
-  ADMIN_RESET_PASSWORD: `${V1}/auth/admin/reset-password`,
+  PASSWORD_POLICY: `${V1}/auth/user/password-policy`,
+  // ── Operational user password reset ──
+  ADMIN_REQUEST_PASSWORD_RESET: `${V1}/auth/user/request-password-reset`,
+  ADMIN_VERIFY_RESET_OTP: `${V1}/auth/user/verify-reset-otp`,
+  ADMIN_RESET_PASSWORD: `${V1}/auth/user/reset-password`,
   // ── Workspace Discovery — returns all tenants for an email ──
-  DISCOVER_WORKSPACES: `${V1}/auth/admin/discover-workspaces`,
+  DISCOVER_WORKSPACES: `${V1}/auth/user/discover-workspaces`,
   TWO_FA: {
-    VERIFY: `${V1}/auth/admin/2fa/verify`,
+    VERIFY: `${V1}/auth/user/2fa/verify`,
     CUSTOMER_ACCOUNT_VERIFY: `${V1}/auth/customer-account/2fa/verify`,
   },
   // ── Passwordless magic-link login ─────────────────────────────
@@ -29,7 +29,7 @@ export const AUTH_CORE_ENDPOINTS = {
     VERIFY: `${V1}/auth/magic-link/verify`,
   },
   OIDC: {
-    ADMIN_PROVIDERS: `${V1}/auth/oidc/providers/admin`,
+    ADMIN_PROVIDERS: `${V1}/auth/oidc/providers/user`,
     START: `${V1}/auth/oidc/start`,
     CHALLENGE: `${V1}/auth/oidc/challenge`,
     CALLBACK: `${V1}/auth/oidc/callback`,

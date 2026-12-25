@@ -279,7 +279,7 @@ describe("Logout, cross-tab broadcast, cookie & module storage isolation (SS-01,
     const logoutEvtSpy = vi.fn();
     window.addEventListener("scripe:auth-logout", logoutEvtSpy);
     document.cookie = `${STORAGE_KEYS.scr_auth_state}=true; path=/`;
-    window.sessionStorage.setItem("scr_active_principal_key", "admin:t1:u1");
+    window.sessionStorage.setItem("scr_active_principal_key", "v2:user:t1:u1");
     window.sessionStorage.setItem(STORAGE_KEYS.JUST_LOGGED_IN, "1");
     window.sessionStorage.setItem("sso_code_verifier", "pkce-secret");
     window.sessionStorage.setItem(

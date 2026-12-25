@@ -28,7 +28,7 @@ import { useAdminOperations } from "./useAdminOperations";
 interface AdminsViewModelOptions {
   /** Optional tenant ID to filter admins for a specific tenant */
   tenantId?: string;
-  /** If true, uses /admins/current-tenant endpoint */
+  /** If true, uses /users/current-tenant endpoint */
   useMyTenant?: boolean;
 }
 
@@ -55,10 +55,10 @@ export function useAdminsViewModel(options: AdminsViewModelOptions = {}) {
 
   const queryKey: string[] = useMemo(() => {
     return tenantId
-      ? [...qk.admins.active(tenantId)]
+      ? [...qk.users.active(tenantId)]
       : useMyTenant
-        ? [...qk.admins.all, "currentTenant"]
-        : [...qk.admins.all];
+        ? [...qk.users.all, "currentTenant"]
+        : [...qk.users.all];
   }, [tenantId, useMyTenant]);
 
   // deferSuccessEffects holds toast/close until GenericCrudView finishes custom-field save (W0-1)
@@ -191,9 +191,9 @@ export function useAdminsViewModel(options: AdminsViewModelOptions = {}) {
         await adminRepository.delete(id);
       },
       permissions: {
-        canCreate: SYSTEM_PERMISSIONS.ADMINS_CREATE,
-        canUpdate: SYSTEM_PERMISSIONS.ADMINS_UPDATE,
-        canDelete: SYSTEM_PERMISSIONS.ADMINS_DELETE,
+        canCreate: SYSTEM_PERMISSIONS.USERS_CREATE,
+        canUpdate: SYSTEM_PERMISSIONS.USERS_UPDATE,
+        canDelete: SYSTEM_PERMISSIONS.USERS_DELETE,
       },
     }),
     [fieldsConfig, adminRepository],

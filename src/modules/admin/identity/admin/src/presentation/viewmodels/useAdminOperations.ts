@@ -98,7 +98,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
     mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
       adminRepository.setActive(id, isActive),
     onMutate: async ({ id, isActive }) => {
-      await queryClient.cancelQueries({ queryKey: qk.admins.all });
+      await queryClient.cancelQueries({ queryKey: qk.users.all });
       const previous = queryClient.getQueryData(queryKey);
       queryClient.setQueryData(queryKey, (old: any) => {
         if (!old || typeof old !== "object") return old;
@@ -124,7 +124,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
       });
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: qk.admins.all });
+      queryClient.invalidateQueries({ queryKey: qk.users.all });
     },
   });
 
@@ -133,7 +133,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
     mutationFn: ({ adminId, request }: { adminId: string; request: AssignRoleRequest }) =>
       adminRepository.assignRole(adminId, request),
     onSuccess: async () => {
-      queryClient.invalidateQueries({ queryKey: qk.admins.all });
+      queryClient.invalidateQueries({ queryKey: qk.users.all });
       await syncSessionSafely();
       success({
         title: t("admin.role.assigned"),
@@ -155,7 +155,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
       tenantId?: string;
     }) => adminRepository.removeRole(adminId, roleId, rTenantId),
     onSuccess: async () => {
-      queryClient.invalidateQueries({ queryKey: qk.admins.all });
+      queryClient.invalidateQueries({ queryKey: qk.users.all });
       await syncSessionSafely();
       success({
         title: t("admin.role.removed"),
@@ -170,7 +170,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
     mutationFn: ({ adminId, reason }: { adminId: string; reason?: string }) =>
       adminRepository.resetPassword(adminId, reason),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: qk.admins.all });
+      queryClient.invalidateQueries({ queryKey: qk.users.all });
       success({
         title: t("admin.passwordResetLinkSent"),
         description: t("admin.passwordResetLinkSentDesc"),
@@ -185,7 +185,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
     mutationFn: ({ adminId, request }: { adminId: string; request: ResetAdminMfaRequest }) =>
       adminRepository.resetMfa(adminId, request),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: qk.admins.all });
+      queryClient.invalidateQueries({ queryKey: qk.users.all });
       success({
         title: t("admin.mfaResetSuccess"),
         description: t("admin.mfaResetSuccessDesc"),
@@ -204,7 +204,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
     mutationFn: ({ id, request }: { id: string; request: TransferAdminRequest }) =>
       adminRepository.transfer(id, request),
     onSuccess: async () => {
-      queryClient.invalidateQueries({ queryKey: qk.admins.all });
+      queryClient.invalidateQueries({ queryKey: qk.users.all });
       await syncSessionSafely();
       success({
         title: t("admin.transferred"),
@@ -219,7 +219,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
     mutationFn: ({ targetAdminId }: { targetAdminId: string }) =>
       adminRepository.transferProtection({ targetAdminId }),
     onSuccess: async () => {
-      queryClient.invalidateQueries({ queryKey: qk.admins.all });
+      queryClient.invalidateQueries({ queryKey: qk.users.all });
       await syncSessionSafely(true);
       success({
         title: t("admin.protectionTransferred"),
@@ -233,7 +233,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
   const resendSetupEmailMutation = useMutation({
     mutationFn: ({ adminId }: { adminId: string }) => adminRepository.resendSetupEmail(adminId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: qk.admins.all });
+      queryClient.invalidateQueries({ queryKey: qk.users.all });
       success({
         title: t("admin.setupEmailResent"),
         description: t("admin.setupEmailResentDesc"),
@@ -276,7 +276,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
   const bulkActivateMutation = useMutation({
     mutationFn: (ids: string[]) => adminRepository.bulkActivate(ids),
     onSuccess: (count) => {
-      queryClient.invalidateQueries({ queryKey: qk.admins.all });
+      queryClient.invalidateQueries({ queryKey: qk.users.all });
       success({
         title: t("admin.bulk.activated"),
         description: t("admin.bulk.activatedDesc", { count }),
@@ -288,7 +288,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
   const bulkDeactivateMutation = useMutation({
     mutationFn: (ids: string[]) => adminRepository.bulkDeactivate(ids),
     onSuccess: (count) => {
-      queryClient.invalidateQueries({ queryKey: qk.admins.all });
+      queryClient.invalidateQueries({ queryKey: qk.users.all });
       success({
         title: t("admin.bulk.deactivated"),
         description: t("admin.bulk.deactivatedDesc", { count }),
@@ -300,7 +300,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
   const bulkDeleteMutation = useMutation({
     mutationFn: (ids: string[]) => adminRepository.bulkDelete(ids),
     onSuccess: async (count) => {
-      queryClient.invalidateQueries({ queryKey: qk.admins.all });
+      queryClient.invalidateQueries({ queryKey: qk.users.all });
       await syncSessionSafely();
       success({
         title: t("admin.bulk.deleted"),
@@ -314,7 +314,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
   const handleDelete = useCallback(
     async (admin: Admin) => {
       await adminRepository.delete(admin.id);
-      queryClient.invalidateQueries({ queryKey: qk.admins.all });
+      queryClient.invalidateQueries({ queryKey: qk.users.all });
       await syncSessionSafely();
       await refreshItems();
     },

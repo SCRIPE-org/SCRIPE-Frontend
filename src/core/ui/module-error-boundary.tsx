@@ -10,7 +10,7 @@ import { appLogger } from "../common/logger";
 interface ModuleErrorBoundaryProps {
   children: ReactNode;
   /**
-   * Translation key naming the guarded section, e.g. "identity.admins".
+   * Translation key naming the guarded section, e.g. "nav.users".
    * A key rather than a display string: the fallback resolves it through t(),
    * so the crash screen speaks the reader's language. An unregistered key
    * resolves to itself, which is why legacy display-string call sites still
@@ -80,7 +80,7 @@ export function ModuleErrorFallback({ moduleName, error, onRetry }: ModuleErrorF
  * Prevents a single module's error from crashing the entire app.
  *
  * @example
- * <ModuleErrorBoundary moduleName="identity.admins">
+ * <ModuleErrorBoundary moduleName="nav.users">
  *   <AdminsView />
  * </ModuleErrorBoundary>
  */
@@ -136,7 +136,7 @@ export class ModuleErrorBoundary extends Component<
  * Wraps a component with ModuleErrorBoundary.
  *
  * @example
- * export default withModuleErrorBoundary(AdminsView, "identity.admins");
+ * export default withModuleErrorBoundary(AdminsView, "nav.users");
  */
 export function withModuleErrorBoundary<P extends object>(
   WrappedComponent: React.ComponentType<P>,

@@ -71,7 +71,7 @@ export function useWorkItemViewModel() {
   );
 
   // Server search backing the "Assigned To" picker (createFields/editFields
-  // server-select). Reuses the same GET /api/v1/Admins search the Leads
+  // server-select). Reuses the same GET /api/v1/users search the Leads
   // module's assignable-admins picker calls -- see WorkItemService
   // .searchAssignableAdmins. Folds display name + email into the option
   // label because the generic form's server-select bridge only forwards

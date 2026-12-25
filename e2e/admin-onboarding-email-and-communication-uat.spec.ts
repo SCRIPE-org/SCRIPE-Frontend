@@ -307,7 +307,7 @@ async function loginTenantAdminViaUi(
 
     const loginResPromise = page.waitForResponse(
       (res) =>
-        res.url().toLowerCase().includes("/api/v1/auth/admin/login") &&
+        res.url().toLowerCase().includes("/api/v1/auth/user/login") &&
         res.request().method() === "POST",
       { timeout: 30_000 },
     );
@@ -518,9 +518,9 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       try {
         execPg(
           pgEnv,
-          `DELETE FROM identity.admin_roles WHERE admin_id IN (SELECT id FROM identity.admins WHERE lower(email) = lower(${sqlLiteral(targetEmail)}));
-           DELETE FROM identity.refresh_tokens WHERE admin_id IN (SELECT id FROM identity.admins WHERE lower(email) = lower(${sqlLiteral(targetEmail)}));
-           DELETE FROM identity.admins WHERE lower(email) = lower(${sqlLiteral(targetEmail)});`,
+          `DELETE FROM identity.user_roles WHERE user_id IN (SELECT id FROM identity.users WHERE lower(email) = lower(${sqlLiteral(targetEmail)}));
+           DELETE FROM identity.refresh_tokens WHERE user_id IN (SELECT id FROM identity.users WHERE lower(email) = lower(${sqlLiteral(targetEmail)}));
+           DELETE FROM identity.users WHERE lower(email) = lower(${sqlLiteral(targetEmail)});`,
         );
       } catch {
         // ignore cleanup failures
@@ -563,11 +563,11 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     page.on("request", onReq);
 
     try {
-      await page.goto(`${BASE_URL}/admins`, { waitUntil: "domcontentloaded" });
+      await page.goto(`${BASE_URL}/users`, { waitUntil: "domcontentloaded" });
       await waitForAppSettled(page);
       await applyDarkEnglishTheme(page);
 
-      // Click primary "Add" button on /admins
+      // Click primary "Add" button on /users
       const addButton = page.getByRole("button", { name: /^Add$/i }).first();
       await expect(addButton).toBeVisible({ timeout: 15_000 });
       await addButton.click();
@@ -614,7 +614,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
 
       const createResPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/admins") && res.request().method() === "POST",
+          res.url().toLowerCase().includes("/api/v1/users") && res.request().method() === "POST",
         { timeout: 25_000 },
       );
 
@@ -681,7 +681,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       expect(hfResult.setupUrl).toContain("setup-account");
       createdSetupUrl = hfResult.setupUrl;
 
-      // Out-of-band PostgreSQL check on identity.admins
+      // Out-of-band PostgreSQL check on identity.users
       const dbAdmins = queryPgJson<{
         id: string;
         is_account_activated: boolean;
@@ -690,7 +690,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       }>(
         pgEnv,
         `SELECT id::text, is_account_activated, account_setup_token_hash, account_setup_token_expiry::text
-           FROM identity.admins
+           FROM identity.users
           WHERE lower(email) = lower(${sqlLiteral(invitedEmail)})`,
       );
       expect(dbAdmins).toHaveLength(1);
@@ -819,7 +819,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     }>(
       pgEnv,
       `SELECT is_account_activated, account_setup_token_hash
-         FROM identity.admins
+         FROM identity.users
         WHERE lower(email) = lower(${sqlLiteral(invitedEmail)})`,
     );
     expect(activatedRows).toHaveLength(1);
@@ -835,8 +835,8 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       await loginCheck.context.close();
     }
 
-    // Hard reload /admins as tenant SA and verify Pending Setup badge cleared to Active
-    await adminPage.goto(`${BASE_URL}/admins`, { waitUntil: "domcontentloaded" });
+    // Hard reload /users as tenant SA and verify Pending Setup badge cleared to Active
+    await adminPage.goto(`${BASE_URL}/users`, { waitUntil: "domcontentloaded" });
     await waitForAppSettled(adminPage);
     await applyDarkEnglishTheme(adminPage);
 
@@ -877,7 +877,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     expect(targetRole?.id).toBeTruthy();
 
     const seedResendTargetRes = await sendWithRateLimitRetry(() =>
-      saContext!.request.post(`${API_URL}/api/v1/admins/current-tenant`, {
+      saContext!.request.post(`${API_URL}/api/v1/users/current-tenant`, {
         headers: mutationHeaders(sharedSession!.accessToken),
         data: {
           username: resendUsername,
@@ -897,7 +897,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     const beforeResendRows = queryPgJson<{ account_setup_token_hash: string | null }>(
       pgEnv,
       `SELECT account_setup_token_hash
-         FROM identity.admins
+         FROM identity.users
         WHERE lower(email) = lower(${sqlLiteral(resendEmail)})`,
     );
     const beforeResendHash = beforeResendRows[0]?.account_setup_token_hash ?? "";
@@ -939,7 +939,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     const rotatedRows = queryPgJson<{ account_setup_token_hash: string | null }>(
       pgEnv,
       `SELECT account_setup_token_hash
-         FROM identity.admins
+         FROM identity.users
         WHERE lower(email) = lower(${sqlLiteral(resendEmail)})`,
     );
     const afterResendHash = rotatedRows[0]?.account_setup_token_hash ?? "";
@@ -1409,7 +1409,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       const seifTenantRows = queryPgJson<{ tenant_id: string; admin_id: string }>(
         pgEnv,
         `SELECT tenant_id::text, id::text AS admin_id
-           FROM identity.admins
+           FROM identity.users
           WHERE lower(email) = lower(${sqlLiteral(TENANT_SUPER_ADMIN_EMAIL)})`,
       );
       expect(seifTenantRows).toHaveLength(1);

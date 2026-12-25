@@ -166,7 +166,7 @@ function cleanupQualityGateSyntheticData(): void {
 }
 
 async function apiLogin(page: Page, email: string, password: string) {
-  const loginRes = await page.request.post(`${BACKEND_URL}/api/v1/auth/admin/login`, {
+  const loginRes = await page.request.post(`${BACKEND_URL}/api/v1/auth/user/login`, {
     headers: {
       "Content-Type": "application/json",
       "X-Request-Timestamp": Date.now().toString(),
@@ -177,7 +177,7 @@ async function apiLogin(page: Page, email: string, password: string) {
   expect(loginRes.status(), `Login failed for ${email}`).toBe(200);
   const json = await loginRes.json();
   const token: string = json.accessToken ?? json.token;
-  const meRes = await page.request.get(`${BACKEND_URL}/api/v1/Admins/me`, {
+  const meRes = await page.request.get(`${BACKEND_URL}/api/v1/users/me`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   expect(meRes.status()).toBe(200);

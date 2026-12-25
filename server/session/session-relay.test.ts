@@ -4,8 +4,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { establishSession } from "./establish";
 import { refreshSession } from "./refresh";
 import { logoutSession } from "./logout";
-import { RELAY_COOKIE_DEV_HTTP, RELAY_COOKIE_PROD } from "@core/services/session-relay-hmac";
+import {
+  LEGACY_RELAY_COOKIE_DEV_HTTP,
+  LEGACY_RELAY_COOKIE_PROD,
+  RELAY_COOKIE_DEV_HTTP,
+  RELAY_COOKIE_PROD,
+} from "@core/services/session-relay-hmac";
 import { SSO_BINDING_COOKIE_PROD } from "@core/services/session-relay-sso-binding";
+
+function makeBearerJwt(principalType: unknown): string {
+  const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
+  const payload = Buffer.from(
+    JSON.stringify(
+      principalType === undefined ? { sub: "u-1" } : { sub: "u-1", principal_type: principalType },
+    ),
+  ).toString("base64url");
+  return `${header}.${payload}.sig`;
+}
 
 const TEST_RELAY_SECRET = "test-relay-hmac-secret-at-least-32-characters-long-1234";
 
@@ -97,7 +112,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("signs S2S /establish request with HMAC-SHA256, sets __Host-scripe_refresh_token for admin/customer account, and strips refreshToken JSON", async () => {
+  it("signs S2S /establish request with HMAC-SHA256, sets __Host-scripe_refresh_v2 for operational user/customer account, and strips refreshToken JSON", async () => {
     vi.stubEnv("NODE_ENV", "production");
     let capturedUrl = "";
     let capturedHeaders: Record<string, string> = {};
@@ -109,7 +124,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       capturedBody = String(init?.body ?? "");
       return new Response(
         JSON.stringify({
-          type: "admin",
+          type: "user",
           accessToken: "jwt-access-1",
           refreshToken: "should-be-stripped-if-present",
           staySignedIn: true,
@@ -120,8 +135,8 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           status: 200,
           headers: {
             "content-type": "application/json",
-            "x-scripe-relay-refresh-token": "srv-refresh-tok-admin",
-            "x-scripe-relay-principal-type": "admin",
+            "x-scripe-relay-refresh-token": "srv-refresh-tok-user",
+            "x-scripe-relay-principal-type": "user",
             "x-scripe-relay-refresh-maxage": "3600",
           },
         },
@@ -166,9 +181,9 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
     expect(json.refreshToken).toBeUndefined();
     expect(json.staySignedIn).toBeUndefined();
 
-    // First-party __Host- cookie set cleanly with no Domain
+    // First-party __Host- v2 cookie set cleanly with no Domain
     const cookie = responseCookie(res, RELAY_COOKIE_PROD);
-    expect(cookie?.value).toBe("admin|srv-refresh-tok-admin");
+    expect(cookie?.value).toBe("user|srv-refresh-tok-user");
     expect(cookie?.httpOnly).toBe(true);
     expect(cookie?.secure).toBe(true);
     expect(cookie?.sameSite).toBe("lax");
@@ -179,13 +194,18 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
   });
 
   it.each([
-    ["user", "admin", 401],
-    ["customer_account", "admin", 502],
-    ["admin", "customer_account", 502],
-    ["customer_account", "", 502],
+    [LEGACY_RELAY_COOKIE_PROD, "user", "user", 401],
+    [LEGACY_RELAY_COOKIE_PROD, "admin", "user", 401],
+    [RELAY_COOKIE_PROD, "admin", "user", 401],
+    [RELAY_COOKIE_PROD, "customer_account", "user", 502],
+    [RELAY_COOKIE_PROD, "customer_account", "admin", 502],
+    [RELAY_COOKIE_PROD, "user", "customer_account", 502],
+    [RELAY_COOKIE_PROD, "user", "admin", 502],
+    [RELAY_COOKIE_PROD, "customer_account", "", 502],
+    [RELAY_COOKIE_PROD, "user", "", 502],
   ] as const)(
-    "rejects obsolete or inconsistent refresh identity %s → %s",
-    async (cookieType, nextType, expected) => {
+    "rejects legacy or inconsistent refresh cookie %s=%s → %s",
+    async (cookieName, cookieType, nextType, expected) => {
       vi.stubEnv("NODE_ENV", "production");
       const upstream = vi.fn(
         async () =>
@@ -204,18 +224,100 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
             "x-forwarded-host": "portal.club.com",
             "x-forwarded-proto": "https",
             origin: "https://portal.club.com",
-            cookie: RELAY_COOKIE_PROD + "=" + cookieType + "|test-token",
+            cookie: `${cookieName}=${cookieType}|test-token`,
           },
         }),
       );
       expect(response.status).toBe(expected);
       expect(upstream).toHaveBeenCalledTimes(expected === 401 ? 0 : 1);
       expect(responseCookie(response, RELAY_COOKIE_PROD)?.maxAge).toBe(0);
+      expect(responseCookie(response, LEGACY_RELAY_COOKIE_PROD)?.maxAge).toBe(0);
       expect(await response.text()).not.toContain("rejected");
     },
   );
 
-  it("dispatches /refresh for customer account and admin principals accurately, rotates cookie, and clears on 401", async () => {
+  it.each([
+    {
+      label: "missing header and body principal",
+      mode: "sso-handoff",
+      body: { accessToken: "jwt-bad" },
+      headerType: "",
+      withNonce: true,
+    },
+    {
+      label: "legacy admin discriminator",
+      mode: "sso-handoff",
+      body: { accessToken: "jwt-bad", type: "admin" },
+      headerType: "admin",
+      withNonce: true,
+    },
+    {
+      label: "case-mismatch User discriminator",
+      mode: "sso-handoff",
+      body: { accessToken: "jwt-bad", type: "User" },
+      headerType: "User",
+      withNonce: true,
+    },
+    {
+      label: "body vs header conflict",
+      mode: "sso-handoff",
+      body: { accessToken: "jwt-bad", type: "customer_account" },
+      headerType: "user",
+      withNonce: true,
+    },
+    {
+      label: "defaultPrincipalType mismatch on admin-login",
+      mode: "admin-login",
+      body: { accessToken: "jwt-bad", type: "customer_account" },
+      headerType: "customer_account",
+      withNonce: false,
+    },
+    {
+      label: "defaultPrincipalType mismatch on customer-account-2fa",
+      mode: "customer-account-2fa",
+      body: { accessToken: "jwt-bad", type: "user" },
+      headerType: "user",
+      withNonce: false,
+    },
+  ])(
+    "fails closed 502 on /establish when upstream returns $label",
+    async ({ mode, body, headerType, withNonce }) => {
+      vi.stubEnv("NODE_ENV", "production");
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(
+          async () =>
+            new Response(JSON.stringify(body), {
+              status: 200,
+              headers: {
+                "content-type": "application/json",
+                "x-scripe-relay-refresh-token": "untrusted-rtok",
+                ...(headerType ? { "x-scripe-relay-principal-type": headerType } : {}),
+              },
+            }),
+        ),
+      );
+
+      const nonceVal = "B".repeat(43);
+      const reqPayload =
+        mode === "sso-handoff" ? { code: "c-bad", state: "s-bad" } : { mode, code: "123456" };
+      const res = await establishSession(
+        buildJsonPostRequest("https://portal.club.com/api/auth/session/establish", reqPayload, {
+          host: "portal.club.com",
+          origin: "https://portal.club.com",
+          ...(withNonce ? { cookie: `${SSO_BINDING_COOKIE_PROD}=${nonceVal}` } : {}),
+        }),
+      );
+      expect(res.status).toBe(502);
+      expect(await res.json()).toEqual({ error: "invalid_principal_type" });
+      expect(responseCookie(res, RELAY_COOKIE_PROD)).toBeUndefined();
+      if (withNonce) {
+        expect(responseCookie(res, SSO_BINDING_COOKIE_PROD)?.maxAge).toBe(0);
+      }
+    },
+  );
+
+  it("dispatches /refresh for customer account and operational user principals accurately, rotates cookie, and clears on 401", async () => {
     vi.stubEnv("NODE_ENV", "production");
     const calls: Array<{ url: string; body: string }> = [];
     vi.stubGlobal(
@@ -252,20 +354,21 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       "customer_account|rotated-user-refresh",
     );
 
-    // 401 expires __Host-scripe_refresh_token
+    // 401 expires __Host-scripe_refresh_v2 and legacy v1 cookie
     const expiredReq = new Request("https://portal.club.com/api/auth/session/refresh", {
       method: "POST",
       headers: {
         "x-forwarded-host": "portal.club.com",
         "x-forwarded-proto": "https",
         origin: "https://portal.club.com",
-        cookie: `${RELAY_COOKIE_PROD}=admin|revoked-tok`,
+        cookie: `${RELAY_COOKIE_PROD}=user|revoked-tok`,
       },
     });
     const expiredRes = await refreshSession(expiredReq);
     expect(expiredRes.status).toBe(401);
-    expect(calls[1].url).toBe("https://api.scripe.org/api/v1/auth/admin/refresh");
+    expect(calls[1].url).toBe("https://api.scripe.org/api/v1/auth/user/refresh");
     expect(responseCookie(expiredRes, RELAY_COOKIE_PROD)?.maxAge).toBe(0);
+    expect(responseCookie(expiredRes, LEGACY_RELAY_COOKIE_PROD)?.maxAge).toBe(0);
   });
 
   it.each([
@@ -311,7 +414,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
             host: "portal.club.com",
             origin: "https://portal.club.com",
             authorization: "Bearer fixture-access",
-            cookie: `${RELAY_COOKIE_PROD}=admin|fixture-refresh`,
+            cookie: `${RELAY_COOKIE_PROD}=user|fixture-refresh`,
           },
         ),
       );
@@ -320,13 +423,17 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       expect(await response.json()).toEqual({ errorCode });
       if (clears) {
         expect(responseCookie(response, RELAY_COOKIE_PROD)).toMatchObject({ value: "", maxAge: 0 });
+        expect(responseCookie(response, LEGACY_RELAY_COOKIE_PROD)).toMatchObject({
+          value: "",
+          maxAge: 0,
+        });
       } else {
         expect(response.headers.has("set-cookie")).toBe(false);
       }
     },
   );
 
-  it.each(["admin", "customer_account"])(
+  it.each(["user", "customer_account"])(
     "expires the %s relay cookie when refresh requires a new sign-in",
     async (principalType) => {
       vi.stubEnv("NODE_ENV", "production");
@@ -369,7 +476,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
         {
           host: "portal.club.com",
           origin: "https://portal.club.com",
-          cookie: `${RELAY_COOKIE_PROD}=admin|fixture-refresh`,
+          cookie: `${RELAY_COOKIE_PROD}=user|fixture-refresh`,
         },
       ),
     );
@@ -379,7 +486,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
     expect(response.headers.has("set-cookie")).toBe(false);
   });
 
-  it("forwards logoutScope on /logout and allows dev HTTP cookie fallback ONLY outside production", async () => {
+  it("forwards logoutScope on /logout and allows dev HTTP v2 cookie fallback ONLY outside production", async () => {
     vi.stubEnv("NODE_ENV", "development");
     const calls: Array<{ url: string; body: string }> = [];
     vi.stubGlobal(
@@ -395,18 +502,34 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       headers: {
         host: "portal.club.test",
         origin: "http://portal.club.test",
-        cookie: `${RELAY_COOKIE_DEV_HTTP}=admin|dev-rtok`,
+        cookie: `${RELAY_COOKIE_DEV_HTTP}=user|dev-rtok`,
       },
       body: JSON.stringify({ logoutScope: "central" }),
     });
     const devRes = await logoutSession(devReq);
     expect(devRes.status).toBe(200);
-    expect(calls[0].url).toBe("https://api.scripe.org/api/v1/auth/admin/logout");
+    expect(calls[0].url).toBe("https://api.scripe.org/api/v1/auth/user/logout");
     expect(JSON.parse(calls[0].body)).toEqual({
       refreshToken: "dev-rtok",
       logoutScope: "central",
     });
     expect(responseCookie(devRes, RELAY_COOKIE_DEV_HTTP)?.maxAge).toBe(0);
+    expect(responseCookie(devRes, LEGACY_RELAY_COOKIE_DEV_HTTP)?.maxAge).toBe(0);
+
+    // Outside prod HTTP, legacy v1 dev cookie MUST be ignored -> /refresh returns 401 and expires both
+    const legacyDevRes = await refreshSession(
+      new Request("http://portal.club.test/api/auth/session/refresh", {
+        method: "POST",
+        headers: {
+          host: "portal.club.test",
+          origin: "http://portal.club.test",
+          cookie: `${LEGACY_RELAY_COOKIE_DEV_HTTP}=user|legacy-dev-rtok`,
+        },
+      }),
+    );
+    expect(legacyDevRes.status).toBe(401);
+    expect(responseCookie(legacyDevRes, RELAY_COOKIE_DEV_HTTP)?.maxAge).toBe(0);
+    expect(responseCookie(legacyDevRes, LEGACY_RELAY_COOKIE_DEV_HTTP)?.maxAge).toBe(0);
 
     // Outside HTTP dev (Production), dev cookie MUST be ignored -> /refresh returns 401
     vi.stubEnv("NODE_ENV", "production");
@@ -416,11 +539,79 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
         "x-forwarded-host": "portal.club.com",
         "x-forwarded-proto": "https",
         origin: "https://portal.club.com",
-        cookie: `${RELAY_COOKIE_DEV_HTTP}=admin|dev-rtok`,
+        cookie: `${RELAY_COOKIE_DEV_HTTP}=user|dev-rtok`,
       },
     });
     const rejectedRes = await refreshSession(prodWithDevCookie);
     expect(rejectedRes.status).toBe(401);
+  });
+
+  it("routes Bearer-only /logout by validated principal_type and fails closed on legacy/conflicting hints", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const calls: Array<{ url: string; auth: string }> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const hdrs = (init?.headers ?? {}) as Record<string, string>;
+        calls.push({ url: String(url), auth: hdrs.Authorization ?? "" });
+        return new Response(JSON.stringify({ success: true }), { status: 200 });
+      }),
+    );
+
+    const customerJwt = makeBearerJwt("customer_account");
+    const userJwt = makeBearerJwt("user");
+    const legacyAdminJwt = makeBearerJwt("admin");
+
+    const custRes = await logoutSession(
+      buildJsonPostRequest(
+        "https://portal.club.com/api/auth/session/logout",
+        { logoutScope: "app" },
+        {
+          host: "portal.club.com",
+          origin: "https://portal.club.com",
+          authorization: `Bearer ${customerJwt}`,
+        },
+      ),
+    );
+    expect(custRes.status).toBe(200);
+    expect(calls[0]).toEqual({
+      url: "https://api.scripe.org/api/v1/auth/customer-account/logout",
+      auth: `Bearer ${customerJwt}`,
+    });
+
+    const userRes = await logoutSession(
+      buildJsonPostRequest(
+        "https://portal.club.com/api/auth/session/logout",
+        { logoutScope: "central" },
+        {
+          host: "portal.club.com",
+          origin: "https://portal.club.com",
+          authorization: `Bearer ${userJwt}`,
+        },
+      ),
+    );
+    expect(userRes.status).toBe(200);
+    expect(calls[1].url).toBe("https://api.scripe.org/api/v1/auth/user/logout");
+
+    // Legacy admin JWT, conflicting body/JWT principalType, and malformed token MUST NOT dispatch
+    for (const [auth, body] of [
+      [`Bearer ${legacyAdminJwt}`, {}],
+      [`Bearer ${customerJwt}`, { principalType: "user" }],
+      ["Bearer not-a-jwt", {}],
+      [`Bearer ${customerJwt}`, { principalType: "admin" }],
+    ] as const) {
+      const failClosed = await logoutSession(
+        buildJsonPostRequest("https://portal.club.com/api/auth/session/logout", body, {
+          host: "portal.club.com",
+          origin: "https://portal.club.com",
+          authorization: auth,
+        }),
+      );
+      expect(failClosed.status).toBe(200);
+      expect(responseCookie(failClosed, RELAY_COOKIE_PROD)?.maxAge).toBe(0);
+      expect(responseCookie(failClosed, LEGACY_RELAY_COOKIE_PROD)?.maxAge).toBe(0);
+    }
+    expect(calls).toHaveLength(2);
   });
 
   it("enforces FE-RELAY-01..03 & #256/#258: non-spoofable IP/authority, placeholder secret guard, ephemeral cookie (maxAge=0), 502 missing refresh cookie, security headers, and manual redirect", async () => {
@@ -472,7 +663,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       "fetch",
       vi.fn(
         async () =>
-          new Response(JSON.stringify({ accessToken: "orphan-jwt", type: "admin" }), {
+          new Response(JSON.stringify({ accessToken: "orphan-jwt", type: "user" }), {
             status: 200,
             headers: { "content-type": "application/json" },
           }),
@@ -498,12 +689,12 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
         capturedClientIp = hdrs["X-Scripe-Session-Relay-Client-Ip"] ?? "";
         capturedRedirect = init?.redirect;
         hasSignal = Boolean(init?.signal);
-        return new Response(JSON.stringify({ accessToken: "ephemeral-jwt", type: "admin" }), {
+        return new Response(JSON.stringify({ accessToken: "ephemeral-jwt", type: "user" }), {
           status: 200,
           headers: {
             "content-type": "application/json",
             "x-scripe-relay-refresh-token": "ephemeral-rtok",
-            "x-scripe-relay-principal-type": "admin",
+            "x-scripe-relay-principal-type": "user",
             "x-scripe-relay-refresh-maxage": "0",
           },
         });
@@ -543,12 +734,12 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
             { status: 200, headers: { "content-type": "application/json" } },
           );
         }
-        return new Response(JSON.stringify({ accessToken: "jwt-final", type: "admin" }), {
+        return new Response(JSON.stringify({ accessToken: "jwt-final", type: "user" }), {
           status: 200,
           headers: {
             "content-type": "application/json",
             "x-scripe-relay-refresh-token": "srv-rtok-final",
-            "x-scripe-relay-principal-type": "admin",
+            "x-scripe-relay-principal-type": "user",
           },
         });
       }),
@@ -596,12 +787,12 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       "fetch",
       vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
         capturedBody = String(init?.body ?? "");
-        return new Response(JSON.stringify({ accessToken: "jwt-sso", type: "admin" }), {
+        return new Response(JSON.stringify({ accessToken: "jwt-sso", type: "user" }), {
           status: 200,
           headers: {
             "content-type": "application/json",
             "x-scripe-relay-refresh-token": "srv-rtok",
-            "x-scripe-relay-principal-type": "admin",
+            "x-scripe-relay-principal-type": "user",
           },
         });
       }),
@@ -694,7 +885,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           status: 200,
           headers: {
             "x-scripe-relay-refresh-token": "rotated-rtok-1",
-            "x-scripe-relay-principal-type": "admin",
+            "x-scripe-relay-principal-type": "user",
           },
         });
       }),
@@ -735,7 +926,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       "customer_account|user-rtok-1",
     );
 
-    // 3. change-password injects __Host-scripe_refresh_token (overriding client refreshToken) and forwards Authorization + X-Sudo-Token
+    // 3. change-password injects __Host-scripe_refresh_v2 (overriding client refreshToken) and forwards Authorization + X-Sudo-Token
     const chgRes = await establishSession(
       buildJsonPostRequest(
         "https://portal.club.com/api/auth/session/establish",
@@ -751,13 +942,13 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           origin: "https://portal.club.com",
           authorization: "Bearer current-jwt-1",
           "x-sudo-token": "sudo-tok-1",
-          cookie: `${RELAY_COOKIE_PROD}=admin|cookie-rtok-1`,
+          cookie: `${RELAY_COOKIE_PROD}=user|cookie-rtok-1`,
         },
       ),
     );
     expect(chgRes.status).toBe(200);
     expect(requests[2].url).toBe(
-      "https://api.scripe.org/api/v1/admins/enc_admin_12345/change-password",
+      "https://api.scripe.org/api/v1/users/enc_admin_12345/change-password",
     );
     expect(requests[2].headers.Authorization).toBe("Bearer current-jwt-1");
     expect(requests[2].headers["X-Sudo-Token"]).toBe("sudo-tok-1");
@@ -766,7 +957,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       newPassword: "new",
       refreshToken: "cookie-rtok-1",
     });
-    expect(responseCookie(chgRes, RELAY_COOKIE_PROD)?.value).toBe("admin|rotated-rtok-1");
+    expect(responseCookie(chgRes, RELAY_COOKIE_PROD)?.value).toBe("user|rotated-rtok-1");
 
     // 4. revoke-other-sessions injects refreshToken, forwards X-Sudo-Token (FE-RELAY-SUDO-01), & returns 200 without requiring rotated refresh cookie
     const revokeRes = await establishSession(
@@ -778,12 +969,12 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           origin: "https://portal.club.com",
           authorization: "Bearer current-jwt-1",
           "x-sudo-token": "sudo-tok-revoke",
-          cookie: `${RELAY_COOKIE_PROD}=admin|cookie-rtok-1`,
+          cookie: `${RELAY_COOKIE_PROD}=user|cookie-rtok-1`,
         },
       ),
     );
     expect(revokeRes.status).toBe(200);
-    expect(requests[3].url).toBe("https://api.scripe.org/api/v1/auth/admin/sessions/revoke-all");
+    expect(requests[3].url).toBe("https://api.scripe.org/api/v1/auth/user/sessions/revoke-all");
     expect(requests[3].headers["X-Sudo-Token"]).toBe("sudo-tok-revoke");
     expect(JSON.parse(requests[3].body!)).toEqual({ refreshToken: "cookie-rtok-1" });
 
@@ -798,7 +989,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           authorization: "Bearer current-jwt-1",
           "x-request-nonce": "untrusted-browser-value",
           "x-request-timestamp": "0",
-          cookie: `${RELAY_COOKIE_PROD}=admin|cookie-rtok-1`,
+          cookie: `${RELAY_COOKIE_PROD}=user|cookie-rtok-1`,
         },
       ),
     );
@@ -842,12 +1033,12 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
         const hdrs = (init?.headers ?? {}) as Record<string, string>;
         capturedIps.push(hdrs["X-Scripe-Session-Relay-Client-Ip"] ?? "");
-        return new Response(JSON.stringify({ accessToken: "jwt-ip", type: "admin" }), {
+        return new Response(JSON.stringify({ accessToken: "jwt-ip", type: "user" }), {
           status: 200,
           headers: {
             "content-type": "application/json",
             "x-scripe-relay-refresh-token": "rtok-ip",
-            "x-scripe-relay-principal-type": "admin",
+            "x-scripe-relay-principal-type": "user",
           },
         });
       }),

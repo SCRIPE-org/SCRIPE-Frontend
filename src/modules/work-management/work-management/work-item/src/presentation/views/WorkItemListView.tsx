@@ -211,7 +211,7 @@ export const WorkItemListView = React.memo(function WorkItemListView() {
           name: "assignedToId",
           label: t("workItem.fields.assignedToId"),
           // Server-searched admin picker instead of a raw-GUID text field —
-          // reuses the same GET /api/v1/Admins search the Leads module's
+          // reuses the same GET /api/v1/users search the Leads module's
           // assignable-admins picker calls (see useWorkItemViewModel
           // .searchAssignableAdmins / WorkItemService.searchAssignableAdmins).
           type: "server-select" as const,

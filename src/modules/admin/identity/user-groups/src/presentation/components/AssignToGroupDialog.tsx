@@ -122,18 +122,26 @@ export function AssignToGroupDialog({
       title={t("userGroups.assignToGroups")}
       description={
         isBulk
-          ? `${t("userGroups.assignBulkDesc")} ${bulkCount} ${mode === "admin" ? t("admin.admins") : t("roles.roles")}`
+          ? t(
+              mode === "admin"
+                ? "userGroups.assignBulkUsersDesc"
+                : "userGroups.assignBulkRolesDesc",
+              {
+                count: bulkCount,
+              },
+            )
           : `${t("userGroups.assignToGroupDesc")} ${entityName}`
       }
       size="md"
     >
       <div className="space-y-4 py-2">
         <div className="space-y-2">
-          <Label className="flex items-center gap-2">
+          <Label id="assign-group-select-label" className="flex items-center gap-2">
             <Users className="h-4 w-4" aria-hidden="true" />
             {t("userGroups.selectGroups")} *
           </Label>
           <GenericSelect
+            aria-labelledby="assign-group-select-label"
             options={searchOptions}
             value={selectedGroupIds}
             onValueChange={(val: string | string[]) =>

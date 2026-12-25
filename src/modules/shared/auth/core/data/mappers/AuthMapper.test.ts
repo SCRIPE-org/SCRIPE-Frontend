@@ -47,7 +47,7 @@ describe("AuthMapper", () => {
     },
   };
 
-  it("maps /auth/admin/principal profile JSON into User entity with full roles and permissions preservation", () => {
+  it("maps /auth/user/principal profile JSON into User entity with full roles and permissions preservation", () => {
     const user = AuthMapper.userFromJson(samplePrincipalJson);
 
     expect(user).toBeInstanceOf(User);

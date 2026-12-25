@@ -5,7 +5,7 @@ export const ar = {
     description: "عرض واستعادة العناصر المحذوفة مؤخراً قبل الحذف النهائي",
     tabs: {
       tenants: "المستأجرون",
-      admins: "المشرفون",
+      admins: "المستخدمون",
       customerAccounts: "حسابات العملاء",
       roles: "الأدوار",
       userGroups: "مجموعات المستخدمين",

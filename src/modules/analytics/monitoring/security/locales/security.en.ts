@@ -18,9 +18,9 @@ export const en = {
       authHealthRate: "Auth Health Rate",
       authHealthDesc: "{count} logins evaluated",
       mfaCoverage: "MFA Coverage",
-      mfaCoverageDesc: "{enrolled} of {total} eligible admins",
+      mfaCoverageDesc: "{enrolled} of {total} eligible users",
       activeSessions: "Active Sessions",
-      activeSessionsDesc: "Live authenticated admin sessions",
+      activeSessionsDesc: "Live authenticated user sessions",
       failedLogins: "Failed Logins & Blocks",
       failedLoginsDesc: "{count} security events recorded",
     },
@@ -42,6 +42,12 @@ export const en = {
     authMethods: {
       title: "Authentication Methods",
       description: "Credential policies and authentication factor adoption",
+      statuses: {
+        enforced: "Enforced",
+        active: "Active",
+        supported: "Supported",
+        optional: "Optional",
+      },
     },
     sessions: {
       title: "Active Sessions & Access",

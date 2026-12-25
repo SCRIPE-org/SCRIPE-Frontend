@@ -28,7 +28,7 @@ export function useAdminFieldsConfig(
       onServerSearch: handleRoleSearch,
       searchType: "server" as const,
       noResultsText: t("roles.noRolesFound"),
-      requiredPermission: SYSTEM_PERMISSIONS.ADMINS_ASSIGN_ROLES,
+      requiredPermission: SYSTEM_PERMISSIONS.USERS_ASSIGN_ROLES,
     },
     {
       name: "userGroupIds",
@@ -118,7 +118,7 @@ export function useAdminFieldsConfig(
       name: "isActive",
       label: t("admin.isActive"),
       type: "switch" as const,
-      requiredPermission: SYSTEM_PERMISSIONS.ADMINS_UPDATE,
+      requiredPermission: SYSTEM_PERMISSIONS.USERS_UPDATE,
     },
     { name: "id", type: "hidden" as const, required: true },
   ];

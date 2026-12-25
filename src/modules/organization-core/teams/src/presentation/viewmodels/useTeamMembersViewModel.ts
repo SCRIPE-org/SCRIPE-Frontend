@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { useAdminContext } from "@core/hooks/useAdminContext";
 import { usePermissions } from "@core/providers/permission-provider";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
@@ -15,15 +15,14 @@ import type {
 
 export function useTeamMembersViewModel(teamId: string | null) {
   const queryClient = useQueryClient();
-  const tenantId = useCurrentTenantId();
-  const tenantScope = tenantId ?? "platform";
+  const tenantScope = useActiveTenantScopeKey();
   const { activeTenantId } = useAdminContext();
   const { isPlatformSuperAdmin, hasPermission } = usePermissions();
   const repo = organizationCoreContainer.teamRepository;
   const [mutationError, setMutationError] = useState<string | null>(null);
 
   const canReadAdmins =
-    isPlatformSuperAdmin || hasPermission(SYSTEM_PERMISSIONS.ADMINS_VIEW ?? "admins.view");
+    isPlatformSuperAdmin || hasPermission(SYSTEM_PERMISSIONS.USERS_VIEW ?? "users.view");
 
   const membersQuery = useQuery<TeamMember[]>({
     queryKey: ["organization-team-members", tenantScope, teamId],

@@ -52,7 +52,7 @@ describe("useAuthRefresh — role and permission preservation", () => {
     });
   });
 
-  it("preserves permissions, roles, tenantId, and isSuperAdmin on successful /auth/admin/principal refresh", async () => {
+  it("preserves permissions, roles, tenantId, and isSuperAdmin on successful /auth/user/principal refresh", async () => {
     const refreshedUser = new User({
       id: "user-123",
       username: "test.admin",
@@ -109,7 +109,7 @@ describe("useAuthRefresh — role and permission preservation", () => {
     expect(storeState.permissions).toEqual([]);
   });
 
-  it("clears auth state and navigation when /auth/admin/principal returns 401 or 403", async () => {
+  it("clears auth state and navigation when /auth/user/principal returns 401 or 403", async () => {
     mockGetCurrentPrincipal.mockRejectedValueOnce({ status: 403, message: "Forbidden" });
 
     const { result } = renderHook(() => useAuthRefresh({ enabled: false }));

@@ -11,6 +11,8 @@ import { useState, useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { identityContainer } from "@modules/identity/di";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
+import { qk } from "@core/common/query-keys";
 import type { Admin, AdminRoleData } from "../../domain/entities/Admin";
 import type { AssignRoleRequest } from "../../domain/entities/AdminRequests";
 import type { GenericSelectOption } from "@core/crud/components/generic-select";
@@ -27,6 +29,7 @@ export function useAdminRolesViewModel(
   forcedTenantId?: string,
 ) {
   const { t, language } = useI18n();
+  const tenantScope = useActiveTenantScopeKey();
   const { roleRepository, tenantRepository, adminRepository } = identityContainer;
 
   // Effective tenant context: explicit force > admin's own tenant
@@ -45,7 +48,7 @@ export function useAdminRolesViewModel(
   const targetTenantId = effectiveTenantId || assignTenantId;
 
   const { data: rolesData, isLoading: isLoadingRoles } = useQuery({
-    queryKey: ["roles-for-select", targetTenantId],
+    queryKey: ["roles-for-select", tenantScope, targetTenantId],
     queryFn: () =>
       roleRepository.getAll({
         page: 1,
@@ -58,7 +61,7 @@ export function useAdminRolesViewModel(
 
   // Fetch tenants for dropdown (only if no tenant context determined)
   const { data: tenantsTree, isLoading: isLoadingTenants } = useQuery({
-    queryKey: ["tenants-tree-for-select"],
+    queryKey: ["tenants-tree-for-select", tenantScope],
     queryFn: () => tenantRepository.getTree(),
     enabled: !!admin && !effectiveTenantId,
   });
@@ -133,7 +136,7 @@ export function useAdminRolesViewModel(
     isLoading: isLoadingCurrentRoles,
     refetch: refetchRoles,
   } = useQuery({
-    queryKey: ["admin-roles", admin?.id],
+    queryKey: [...qk.users.roles(admin?.id ?? ""), tenantScope],
     queryFn: async (): Promise<AdminRoleData[]> => {
       if (!admin?.id) return [];
       return adminRepository.getRoles(admin.id);

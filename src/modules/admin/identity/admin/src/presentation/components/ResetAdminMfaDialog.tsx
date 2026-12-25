@@ -30,7 +30,7 @@ export interface ResetAdminMfaDialogProps {
 }
 
 /**
- * Confirmation modal for resetting an administrator's MFA factors (`POST /api/v1/admins/{id}/reset-mfa`).
+ * Confirmation modal for resetting an administrator's MFA factors (`POST /api/v1/users/{id}/reset-mfa`).
  * Uses `@core/ui/*` primitives and `GenericModal` (preserving dialog state during Sudo step-up elevation).
  */
 export function ResetAdminMfaDialog({

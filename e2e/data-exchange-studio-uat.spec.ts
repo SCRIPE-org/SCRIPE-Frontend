@@ -1553,7 +1553,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     page.on("response", async (res) => {
       if (
-        res.url().includes("/data-transfer/entities/identity.admin/descriptor") &&
+        res.url().includes("/data-transfer/entities/identity.user/descriptor") &&
         res.request().method() === "GET" &&
         res.status() === 200
       ) {
@@ -1566,12 +1566,12 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
       }
     });
 
-    await loginRealSession(page, "/admins", "city.admin@scripe-dev.local");
-    if (!page.url().includes("/admins")) {
-      await page.goto("/admins");
+    await loginRealSession(page, "/users", "city.admin@scripe-dev.local");
+    if (!page.url().includes("/users")) {
+      await page.goto("/users");
     }
 
-    await openDxDropdownAndClick(page, "identity.admin", "dx-import-identity.admin");
+    await openDxDropdownAndClick(page, "identity.user", "dx-import-identity.user");
 
     const studioDialog = page.getByTestId("data-exchange-studio-overlay").first();
     await expect(studioDialog).toBeVisible({ timeout: 15_000 });

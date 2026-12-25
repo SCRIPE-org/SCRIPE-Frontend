@@ -60,7 +60,7 @@ interface NexusTopbarProps {
 const KNOWN_ENTITY_SINGULAR_SEGMENTS = new Set([
   "roles",
   "customer-accounts",
-  "admins",
+  "users",
   "tenants",
   "editions",
   "user-groups",

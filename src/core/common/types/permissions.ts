@@ -2,7 +2,7 @@
  * Permission Types - Dynamic RBAC System
  *
  * Permissions are loaded dynamically from the backend.
- * Format: "resource.action" (e.g., "admins.create", "roles.view")
+ * Format: "resource.action" (e.g., "users.create", "roles.view")
  *
  * ╔══════════════════════════════════════════════════════════════╗
  * ║  MODULAR ARCHITECTURE: Each parent module defines its own   ║
@@ -66,7 +66,7 @@ export {
 
 /**
  * Permission code format: "resource.action"
- * Examples: "admins.view", "admins.create", "roles.manage_permissions"
+ * Examples: "users.view", "users.create", "roles.manage_permissions"
  */
 export type PermissionCode = string;
 
@@ -77,7 +77,7 @@ export interface Permission {
   id: string;
   resource: string;
   action: string;
-  code: string; // "admins.create"
+  code: string; // "users.create"
   defaultScope: string;
   description?: string;
   category?: string; // "Admin Management"
@@ -213,7 +213,7 @@ export function extractPermissionResource(code: string, explicitResource?: strin
 
 /**
  * Check if a permission code matches a pattern
- * Supports wildcards: "admins.*" matches "admins.view", "admins.create", etc.
+ * Supports wildcards: "users.*" matches "users.view", "users.create", etc.
  */
 export function matchesPermission(
   userPermission: PermissionCode,
@@ -225,7 +225,7 @@ export function matchesPermission(
   // Exact match
   if (userPermission === requiredPermission) return true;
 
-  // Wildcard pattern: "admins.*" matches "admins.view"
+  // Wildcard pattern: "users.*" matches "users.view"
   if (userPermission.endsWith(".*")) {
     const resource = userPermission.slice(0, -2);
     return requiredPermission.startsWith(resource + ".");
@@ -360,7 +360,7 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   "/account/integrations/[id]": [],
 
   // Identity & Access
-  "/admins": [SYSTEM_PERMISSIONS.ADMINS_VIEW],
+  "/users": [SYSTEM_PERMISSIONS.USERS_VIEW],
   "/roles": [SYSTEM_PERMISSIONS.ROLES_VIEW],
   "/roles/[id]": [SYSTEM_PERMISSIONS.ROLES_VIEW],
   "/settings/permissions": [SYSTEM_PERMISSIONS.PERMISSIONS_VIEW],

@@ -53,9 +53,9 @@ export const AuthMethodsPosture = memo(function AuthMethodsPosture({
           </div>
 
           <Button variant="ghost" size="sm" asChild className="h-7 gap-1 text-xs text-primary">
-            <Link href="/admins">
+            <Link href="/users">
               <span>{t("security.manage") || "Manage"}</span>
-              <ExternalLink className="h-3 w-3" />
+              <ExternalLink className="h-3 w-3 rtl:scale-x-[-1]" aria-hidden="true" />
             </Link>
           </Button>
         </div>
@@ -74,7 +74,7 @@ export const AuthMethodsPosture = memo(function AuthMethodsPosture({
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5">
                     <div className="rounded-md bg-nx-raised p-2 text-nx-ink">
-                      <Icon className="h-4 w-4" />
+                      <Icon className="h-4 w-4" aria-hidden="true" />
                     </div>
                     <div>
                       <p className="text-xs font-semibold text-nx-ink">{method.name}</p>
@@ -94,14 +94,18 @@ export const AuthMethodsPosture = memo(function AuthMethodsPosture({
                     }
                     className="shrink-0 text-[10px] font-bold uppercase"
                   >
-                    {method.status}
+                    {t(`security.authMethods.statuses.${method.status}`) || method.status}
                   </Badge>
                 </div>
 
                 {/* Optional progress bar for percentage based adoption */}
                 {typeof method.adoptionPercentage === "number" && (
                   <div className="space-y-1">
-                    <Progress value={method.adoptionPercentage} className="h-1.5" />
+                    <Progress
+                      value={method.adoptionPercentage}
+                      aria-label={method.name}
+                      className="h-1.5"
+                    />
                   </div>
                 )}
 

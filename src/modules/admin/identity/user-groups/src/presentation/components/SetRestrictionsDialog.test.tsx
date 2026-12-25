@@ -159,7 +159,7 @@ describe("restriction-resource-label & SetRestrictionsDialog", () => {
     mockVmState.availablePermissions = [
       { code: "crm.opportunities.view", resource: "crm.opportunities" },
       { code: "crm.opportunities.update", resource: "crm.opportunities" },
-      { code: "admins.view", resource: "admins" },
+      { code: "users.view", resource: "users" },
     ];
     mockVmState.canReadCustomFields = true;
     mockCustomFieldKeys.keys = [
@@ -206,7 +206,7 @@ describe("restriction-resource-label & SetRestrictionsDialog", () => {
   it("keeps currentRestrictions immutable, blocks case-insensitive duplicate fields, and preserves independent row state", () => {
     const initialRestrictions = [
       { permissionCode: "crm.opportunities", restrictedFields: ["internalNotes"] },
-      { permissionCode: "admins", restrictedFields: [] },
+      { permissionCode: "users", restrictedFields: [] },
     ];
     const onSubmit = vi.fn();
 
@@ -239,8 +239,8 @@ describe("restriction-resource-label & SetRestrictionsDialog", () => {
       ),
     ).toBeTruthy();
 
-    // Independent row draft input (admins row stays independent)
-    const adminInput = screen.getByTestId("restriction-field-input-admins") as HTMLInputElement;
+    // Independent row draft input (users row stays independent)
+    const adminInput = screen.getByTestId("restriction-field-input-users") as HTMLInputElement;
     fireEvent.change(adminInput, { target: { value: "salary" } });
     expect(
       (screen.getByTestId("restriction-field-input-crm.opportunities") as HTMLInputElement).value,
@@ -254,11 +254,11 @@ describe("restriction-resource-label & SetRestrictionsDialog", () => {
         permissionCode: "crm.opportunities",
         restrictedFields: ["internalNotes", "estimatedAmount"],
       },
-      { permissionCode: "admins", restrictedFields: ["salary"] },
+      { permissionCode: "users", restrictedFields: ["salary"] },
     ]);
     expect(initialRestrictions).toEqual([
       { permissionCode: "crm.opportunities", restrictedFields: ["internalNotes"] },
-      { permissionCode: "admins", restrictedFields: [] },
+      { permissionCode: "users", restrictedFields: [] },
     ]);
   });
 

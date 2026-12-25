@@ -22,7 +22,7 @@ interface WorkspacePickerProps {
  *
  * Flow:
  * 1. User enters their email
- * 2. POST /auth/admin/discover-workspaces → list of tenants for that email
+ * 2. POST /auth/user/discover-workspaces → list of tenants for that email
  * 3. Single result → auto-navigate
  * 4. Multiple results → card list to choose from
  * 5. Empty → neutral "not found" (no email enumeration)
@@ -94,16 +94,21 @@ export function WorkspacePicker({
             onClick={handleDiscover}
             disabled={isLoading || !email.trim()}
             aria-busy={isLoading}
+            aria-label={
+              isLoading
+                ? t("auth.workspacePicker.searching") || "Searching…"
+                : t("auth.workspacePicker.find") || "Find"
+            }
             className="h-9 shrink-0 gap-1.5"
           >
             {isLoading ? (
               <Loader2
                 size={14}
                 className="animate-spin motion-reduce:animate-none"
-                aria-label="Searching…"
+                aria-hidden="true"
               />
             ) : (
-              <ArrowRight size={14} className="rtl:rotate-180" aria-hidden />
+              <ArrowRight size={14} className="rtl:rotate-180" aria-hidden="true" />
             )}
             <span className="hidden sm:inline">
               {isLoading

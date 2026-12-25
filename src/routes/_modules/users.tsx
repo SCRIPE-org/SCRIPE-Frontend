@@ -6,21 +6,21 @@ import NotFound from "@/shell/modules/NotFound";
 import { AdminsView } from "@modules/identity/admin";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
-export const Route = createFileRoute("/_modules/admins")({
-  component: AdminsPage,
+export const Route = createFileRoute("/_modules/users")({
+  component: UsersPage,
   head: () =>
     routeHead({
-      title: "Admins",
-      description: "Manage system administrators and their access levels",
+      title: "Users",
+      description: "Manage operational users and their access.",
     }),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });
 
-function AdminsPage() {
+function UsersPage() {
   return (
-    <ModuleErrorBoundary moduleName="admin.title">
+    <ModuleErrorBoundary moduleName="nav.users">
       <AdminsView />
     </ModuleErrorBoundary>
   );

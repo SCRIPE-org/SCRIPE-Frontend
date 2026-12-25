@@ -83,7 +83,7 @@ interface TrackedStoreSnapshot {
 }
 
 /**
- * Resolves a tenant identity guaranteed not to rotate across `/auth/admin/principal` responses.
+ * Resolves a tenant identity guaranteed not to rotate across `/auth/user/principal` responses.
  * Uses the immutable raw GUID claim from the active in-memory JWT when available, falling back
  * to `tenantCode` rather than the randomized AES-GCM `user.tenantId` ciphertext.
  */

@@ -26,7 +26,7 @@ interface AppState {
 
   // Auth State
   user: CoreAuthUser | null;
-  principalType: "admin" | "customer_account" | null;
+  principalType: "user" | "customer_account" | null;
   isAuthenticated: boolean;
   isAuthTransitioning: boolean;
   permissions: PermissionCode[];
@@ -38,7 +38,7 @@ interface AppState {
     permissions: PermissionCode[],
     roles: AdminRole[],
     isFreshLogin?: boolean,
-    principalType?: "admin" | "customer_account",
+    principalType?: "user" | "customer_account",
   ) => void;
   beginSessionTransition: () => void;
   logout: () => void;
@@ -99,7 +99,7 @@ export const useAppStore = create<AppState>()(
         permissions,
         roles,
         isFreshLogin = false,
-        principalType = isFreshLogin ? "admin" : (get().principalType ?? "admin"),
+        principalType = isFreshLogin ? "user" : (get().principalType ?? "user"),
       ) => {
         writeAuthStateHintCookie(true);
         // Mark this as a fresh login session — DashboardLayout uses this to
@@ -223,6 +223,44 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: "app-storage",
+      version: 2,
+      migrate: (persistedState, version) => {
+        const persisted = { ...((persistedState as Partial<AppState> | null) ?? {}) };
+        if (version < 2) {
+          return {
+            sidebarOpen: persisted.sidebarOpen ?? true,
+            density: persisted.density ?? "comfortable",
+            user: null,
+            principalType: null,
+            isAuthenticated: false,
+            permissions: [],
+            roles: [],
+            restrictedFields: {},
+            tenantCode: null,
+            subscriptionStatus: null,
+            gracePhase: null,
+            editionName: null,
+            mustChangePassword: false,
+            requireMfaEnrollment: false,
+          };
+        }
+        return {
+          sidebarOpen: persisted.sidebarOpen ?? true,
+          density: persisted.density ?? "comfortable",
+          user: persisted.user ?? null,
+          principalType: persisted.principalType ?? null,
+          isAuthenticated: persisted.isAuthenticated ?? false,
+          permissions: persisted.permissions ?? [],
+          roles: persisted.roles ?? [],
+          restrictedFields: persisted.restrictedFields ?? {},
+          tenantCode: persisted.tenantCode ?? null,
+          subscriptionStatus: persisted.subscriptionStatus ?? null,
+          gracePhase: persisted.gracePhase ?? null,
+          editionName: persisted.editionName ?? null,
+          mustChangePassword: persisted.mustChangePassword ?? false,
+          requireMfaEnrollment: persisted.requireMfaEnrollment ?? false,
+        };
+      },
       partialize: (state) => ({
         // Persist these fields (never persist defaultRedirectPath so stale routes never leak)
         sidebarOpen: state.sidebarOpen,
@@ -244,7 +282,7 @@ export const useAppStore = create<AppState>()(
         const persisted = { ...((persistedState as Partial<AppState> | null) ?? {}) };
         if (
           persisted.isAuthenticated &&
-          persisted.principalType !== "admin" &&
+          persisted.principalType !== "user" &&
           persisted.principalType !== "customer_account"
         ) {
           return {

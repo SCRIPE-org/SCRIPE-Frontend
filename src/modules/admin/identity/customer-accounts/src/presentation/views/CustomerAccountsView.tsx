@@ -155,7 +155,7 @@ export function CustomerAccountsView() {
                 href={`mailto:${customerAccount.email}`}
                 className="text-sm text-nx-accent hover:underline"
               >
-                {customerAccount.email}
+                <bdi dir="ltr">{customerAccount.email}</bdi>
               </a>
             ) : (
               <span className="text-nx-ink-3">—</span>
@@ -217,7 +217,7 @@ export function CustomerAccountsView() {
               handleToggleActive(customerAccount.id, false),
             show: (customerAccount: CustomerAccountsEntity) => customerAccount.isActive,
             confirmTitle: t("customerAccounts.actions.deactivate"),
-            confirmDescription: t("customerAccounts.deactivatedDesc"),
+            confirmDescription: t("customerAccounts.deactivateConfirmDesc"),
             loading: isTogglingActive,
             requiredPermission: SYSTEM_PERMISSIONS.CUSTOMER_ACCOUNTS_UPDATE,
           },

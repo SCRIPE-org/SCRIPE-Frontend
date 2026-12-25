@@ -9,7 +9,7 @@
  * @example
  * const { hasPermission, hasAnyPermission, canAccessPage } = usePermissions();
  *
- * if (hasPermission('admins.create')) {
+ * if (hasPermission('users.create')) {
  *   // Show create button
  * }
  */

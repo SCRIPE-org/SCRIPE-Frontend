@@ -53,7 +53,7 @@ export class AuthService implements IAuthService {
   }
 
   async verify2FA(request: Verify2FARequestModel): Promise<Verify2FAResponseModel> {
-    if (request.principalType !== "admin" && request.principalType !== "customer_account")
+    if (request.principalType !== "user" && request.principalType !== "customer_account")
       throw new Error("invalid_principal_type");
     const isCustomerAccount = request.principalType === "customer_account";
     const endpoint = isCustomerAccount
@@ -75,10 +75,10 @@ export class AuthService implements IAuthService {
    */
   async logout(
     logoutScope: "app" | "central" = "app",
-    principalType: "admin" | "customer_account" = "admin",
+    principalType: "user" | "customer_account" = "user",
   ): Promise<void> {
     if (isExternalCustomDomain()) {
-      await postCustomDomainSessionRelay("/api/auth/session/logout", { logoutScope });
+      await postCustomDomainSessionRelay("/api/auth/session/logout", { logoutScope, principalType });
       return;
     }
     await this.api.post(
@@ -91,11 +91,11 @@ export class AuthService implements IAuthService {
 
   /**
    * Refresh — reads same-site httpOnly cookie directly, or relays via first-party
-   * `__Host-scripe_refresh_token` on verified external custom domains.
+   * `__Host-scripe_refresh_v2` on verified external custom domains.
    */
   async refreshToken(
     signal?: AbortSignal,
-    principalType: "admin" | "customer_account" = "admin",
+    principalType: "user" | "customer_account" = "user",
   ): Promise<LoginResponseModel> {
     const json = isExternalCustomDomain()
       ? await postCustomDomainSessionRelay<LoginResponseJson>(
@@ -114,13 +114,13 @@ export class AuthService implements IAuthService {
   }
 
   async getCurrentPrincipal<T>(options?: {
-    principalType?: "admin" | "customer_account";
+    principalType?: "user" | "customer_account";
     skipAuthRefresh?: boolean;
     accessToken?: string;
     signal?: AbortSignal;
   }): Promise<T> {
-    const family = options?.principalType ?? "admin";
-    if (family !== "customer_account" && family !== "admin")
+    const family = options?.principalType ?? "user";
+    if (family !== "customer_account" && family !== "user")
       throw new Error("invalid_principal_type");
     const endpoint =
       family === "customer_account"

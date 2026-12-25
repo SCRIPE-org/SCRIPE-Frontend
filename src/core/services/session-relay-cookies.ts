@@ -1,9 +1,11 @@
 import { parseCookie, stringifySetCookie } from "cookie";
 
-export const RELAY_COOKIE_PROD = "__Host-scripe_refresh_token";
-export const RELAY_COOKIE_DEV_HTTP = "scripe_custom_refresh_token";
+export const RELAY_COOKIE_PROD = "__Host-scripe_refresh_v2";
+export const RELAY_COOKIE_DEV_HTTP = "scripe_custom_refresh_v2";
+export const LEGACY_RELAY_COOKIE_PROD = "__Host-scripe_refresh_token";
+export const LEGACY_RELAY_COOKIE_DEV_HTTP = "scripe_custom_refresh_token";
 
-export type RelayPrincipalType = "admin" | "customer_account";
+export type RelayPrincipalType = "user" | "customer_account";
 
 export interface ParsedRelayCookie {
   principalType: RelayPrincipalType;
@@ -11,7 +13,7 @@ export interface ParsedRelayCookie {
 }
 
 export function isValidPrincipalType(value: unknown): value is RelayPrincipalType {
-  return value === "admin" || value === "customer_account";
+  return value === "user" || value === "customer_account";
 }
 
 export function readRelayCookie(
@@ -71,37 +73,41 @@ export function setRelayCookie(
 
 export function clearRelayCookies(response: Response, isSecureTransport: boolean): void {
   const isProd = process.env.NODE_ENV === "production";
-  response.headers.append(
-    "Set-Cookie",
-    stringifySetCookie(
-      {
-        name: RELAY_COOKIE_PROD,
-        value: "",
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        secure: true,
-        maxAge: 0,
-      },
-      { encode: encodeURIComponent },
-    ),
-  );
-  if (!isProd && !isSecureTransport) {
+  for (const name of [RELAY_COOKIE_PROD, LEGACY_RELAY_COOKIE_PROD]) {
     response.headers.append(
       "Set-Cookie",
       stringifySetCookie(
         {
-          name: RELAY_COOKIE_DEV_HTTP,
+          name,
           value: "",
           httpOnly: true,
           sameSite: "lax",
           path: "/",
-          secure: false,
+          secure: true,
           maxAge: 0,
         },
         { encode: encodeURIComponent },
       ),
     );
+  }
+  if (!isProd && !isSecureTransport) {
+    for (const name of [RELAY_COOKIE_DEV_HTTP, LEGACY_RELAY_COOKIE_DEV_HTTP]) {
+      response.headers.append(
+        "Set-Cookie",
+        stringifySetCookie(
+          {
+            name,
+            value: "",
+            httpOnly: true,
+            sameSite: "lax",
+            path: "/",
+            secure: false,
+            maxAge: 0,
+          },
+          { encode: encodeURIComponent },
+        ),
+      );
+    }
   }
 }
 

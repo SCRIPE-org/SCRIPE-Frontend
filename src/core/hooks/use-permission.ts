@@ -6,14 +6,14 @@
  *
  * @example
  * // Single permission check
- * const canCreate = usePermission("admins.create");
+ * const canCreate = usePermission("users.create");
  * if (canCreate) { showCreateButton(); }
  *
  * @example
  * // Multiple permission checks
  * const { has, hasAny, hasAll } = usePermissions();
  * if (has("reports.print")) { showPrintButton(); }
- * if (hasAny(["customer-accounts.view", "admins.view"])) { showUserSection(); }
+ * if (hasAny(["customer-accounts.view", "users.view"])) { showUserSection(); }
  */
 
 import { useAppStore } from "@core/store/useAppStore";

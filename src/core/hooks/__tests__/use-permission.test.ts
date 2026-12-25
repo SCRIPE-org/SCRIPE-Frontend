@@ -54,7 +54,7 @@ describe("usePermission — deny-by-default", () => {
   });
 
   it("denies an unknown/unrecognized permission key when the user has no matching permission", () => {
-    mockAppState.permissions = ["admins.view", "roles.view"];
+    mockAppState.permissions = ["users.view", "roles.view"];
 
     const { result } = renderHook(() => usePermission("some.totally.unknown.permission"));
 
@@ -70,7 +70,7 @@ describe("usePermission — deny-by-default", () => {
   });
 
   it("does not throw for an unrecognized permission key", () => {
-    mockAppState.permissions = ["admins.view"];
+    mockAppState.permissions = ["users.view"];
 
     expect(() => renderHook(() => usePermission("not.a.real.permission"))).not.toThrow();
   });
@@ -84,9 +84,9 @@ describe("usePermission — deny-by-default", () => {
   });
 
   it("grants access when the user holds the exact permission", () => {
-    mockAppState.permissions = ["admins.view"];
+    mockAppState.permissions = ["users.view"];
 
-    const { result } = renderHook(() => usePermission("admins.view"));
+    const { result } = renderHook(() => usePermission("users.view"));
 
     expect(result.current).toBe(true);
   });
@@ -100,7 +100,7 @@ describe("usePermissions().has — deny-by-default", () => {
   });
 
   it("returns false for an unrecognized permission key rather than throwing or defaulting to true", () => {
-    mockAppState.permissions = ["admins.view", "roles.view"];
+    mockAppState.permissions = ["users.view", "roles.view"];
 
     const { result } = renderHook(() => usePermissions());
 
@@ -109,7 +109,7 @@ describe("usePermissions().has — deny-by-default", () => {
   });
 
   it("does not grant an unrecognized key via a wildcard unless the user actually holds one", () => {
-    mockAppState.permissions = ["admins.view"];
+    mockAppState.permissions = ["users.view"];
 
     const { result } = renderHook(() => usePermissions());
 
@@ -140,10 +140,10 @@ describe("usePermission & usePermissions — tenant vs platform superadmin isola
       isTenantSuperAdmin: true,
     };
     mockAppState.roles = [makeRole("TENANT_SUPER_ADMIN", "superadmin", true)];
-    mockAppState.permissions = ["admins.view"];
+    mockAppState.permissions = ["users.view"];
 
     const { result: canCreateTenant } = renderHook(() => usePermission("tenants.create"));
-    const { result: canViewAdmins } = renderHook(() => usePermission("admins.view"));
+    const { result: canViewAdmins } = renderHook(() => usePermission("users.view"));
     const { result: helpers } = renderHook(() => usePermissions());
 
     expect(helpers.current.isPlatformSuperAdmin).toBe(false);
@@ -198,10 +198,10 @@ describe("usePermission & usePermissions — tenant vs platform superadmin isola
       isTenantSuperAdmin: false,
     };
     mockAppState.roles = [];
-    mockAppState.permissions = ["admins.view"];
+    mockAppState.permissions = ["users.view"];
 
     const { result: canCreateTenant } = renderHook(() => usePermission("tenants.create"));
-    const { result: canViewAdmins } = renderHook(() => usePermission("admins.view"));
+    const { result: canViewAdmins } = renderHook(() => usePermission("users.view"));
     const { result: helpers } = renderHook(() => usePermissions());
 
     expect(helpers.current.isPlatformSuperAdmin).toBe(false);

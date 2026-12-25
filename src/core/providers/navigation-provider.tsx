@@ -180,7 +180,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
   // ── Context key — identifies this user+tenant combination ─────────────────
   // MUST be username, not user.id: id is IIdEncryptionService.Encrypt(guid),
   // which is randomized-IV AEAD ciphertext — a fresh, different string on
-  // every /auth/admin/principal response for the SAME underlying admin. Keying the nav
+  // every /auth/user/principal response for the SAME underlying admin. Keying the nav
   // queries (and the store's own persisted contextKey guard above) off a
   // value that never repeats for "the same user" means the eager routes/
   // default-workspace queries restart under a brand new cache key on every

@@ -10,10 +10,10 @@ import { en, ar } from "./locales";
 describe("Customer account namespace", () => {
   it("uses the customer route and permissions independently of operational administrators", () => {
     expect(PAGE_PERMISSIONS["/customer-accounts"]).toContain("customer-accounts.view");
-    expect(PAGE_PERMISSIONS["/admins"]).toContain("admins.view");
+    expect(PAGE_PERMISSIONS["/users"]).toContain("users.view");
     expect(CUSTOMER_ACCOUNTS_ENDPOINTS.LIST).toMatch(/\/customer-accounts$/);
     expect(CUSTOMER_ACCOUNTS_ENDPOINTS.UNLOCK("abc")).toMatch(/\/customer-accounts\/abc\/unlock$/);
-    expect(qk.customerAccounts.all).not.toEqual(qk.admins.all);
+    expect(qk.customerAccounts.all).not.toEqual(qk.users.all);
     expect(Object.keys(ar.customerAccounts).sort()).toEqual(
       Object.keys(en.customerAccounts).sort(),
     );
@@ -48,14 +48,14 @@ describe("Customer account namespace", () => {
     ]);
   });
 
-  it("isolates identical tenant and subject IDs by principal and rejects legacy selectors", () => {
+  it("isolates identical tenant and subject IDs by versioned principal and rejects legacy selectors", () => {
     const scope = { tenantId: "tenant", principalId: "same-id" };
     expect(formatActivePrincipalKey({ ...scope, principalType: "customer_account" })).toBe(
-      "customer_account:tenant:same-id",
+      "v2:customer_account:tenant:same-id",
     );
-    expect(formatActivePrincipalKey({ ...scope, principalType: "admin" })).toBe(
-      "admin:tenant:same-id",
+    expect(formatActivePrincipalKey({ ...scope, principalType: "user" })).toBe(
+      "v2:user:tenant:same-id",
     );
-    expect(formatActivePrincipalKey({ ...scope, principalType: "user" })).toBeNull();
+    expect(formatActivePrincipalKey({ ...scope, principalType: "admin" })).toBeNull();
   });
 });

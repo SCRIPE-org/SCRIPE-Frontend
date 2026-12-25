@@ -315,7 +315,7 @@ export function useSecurityDashboardViewModel() {
         name: "MFA (TOTP / Authenticator)",
         coverage: `${kpis.mfaAdoptionRate}%`,
         adoptionPercentage: kpis.mfaAdoptionRate,
-        details: `${kpis.mfaEnabledCount} of ${kpis.totalAdmins} eligible administrators enrolled`,
+        details: `${kpis.mfaEnabledCount} of ${kpis.totalAdmins} eligible users enrolled`,
         status: "active",
       },
       {

@@ -21,7 +21,7 @@ export interface SsoTwoFactorExecutionParams {
     permissions: PermissionCode[],
     roles: AdminRole[],
     isFreshLogin?: boolean,
-    principalType?: "admin" | "customer_account",
+    principalType?: "user" | "customer_account",
   ) => void;
   setSubscriptionInfo: (
     status: string | null,
@@ -66,7 +66,7 @@ export async function executeSsoTwoFactorVerification(
       ? {
           returnOrigin: isCrossOriginReturn ? resolvedOrigin : null,
           returnPath: isCrossOriginReturn ? resolvedPath : null,
-          principalType: twoFactorPending.principalType ?? "admin",
+          principalType: twoFactorPending.principalType ?? "user",
         }
       : undefined;
 
@@ -114,7 +114,7 @@ export async function executeSsoTwoFactorVerification(
     true,
     twoFactorPending.principalType,
   );
-  emitSsoLoginBroadcast(user, twoFactorPending.principalType ?? "admin");
+  emitSsoLoginBroadcast(user, twoFactorPending.principalType ?? "user");
   params.setSubscriptionInfo(result.subscriptionStatus, result.gracePhase, result.editionName);
   const mustChange = Boolean(result.mustChangePassword);
   const requireMfa = Boolean(result.requireMfaEnrollment);

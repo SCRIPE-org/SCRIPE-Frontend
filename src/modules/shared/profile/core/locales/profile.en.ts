@@ -38,7 +38,7 @@ export const en = {
       username: "Username",
       usernameHint: "Username cannot be changed",
       role: "Role",
-      roleDefault: "Admin",
+      roleDefault: "User",
     },
     general: {
       title: "General",
@@ -223,7 +223,7 @@ export const en = {
         desc: "Regularly updating your account security password lowers risks of compromise.",
         update: "Update Password",
         modalTitle: "Change Account Password",
-        modalDesc: "Update your administrator security password. Requires your current password.",
+        modalDesc: "Update your account security password. Requires your current password.",
       },
       connectedAccounts: {
         title: "Connected Accounts",
@@ -283,7 +283,7 @@ export const en = {
       ssoErrorEmailMismatch:
         "The email returned by the identity provider does not match your account policy.",
       ssoErrorAlreadyLinked:
-        "This external identity is already linked to another administrator account.",
+        "This external identity is already linked to another user account.",
       ssoErrorInvalidState:
         "The SSO linking session expired or failed CSRF state verification. Please try again.",
       ssoFeatureDisabledDesc: "Enterprise Single Sign-On is disabled for your organization tier.",
@@ -334,7 +334,7 @@ export const en = {
       description:
         "Inspect concurrent logins across devices on the live OpenStreetMap geolocation radar and terminate unverified sessions.",
       sectionTitle: "Active Device Connections",
-      sectionDesc: "Monitor and manage active logins to your SCRIPE administrator account.",
+      sectionDesc: "Monitor and manage active logins to your SCRIPE user account.",
       currentSectionTitle: "Current Workstation",
       otherSectionTitle: "Other Active Workstations",
       current: "Current",
@@ -1059,7 +1059,7 @@ export const en = {
     phone: "Phone Number",
     phonePlaceholder: "+20 100 000 0000",
     role: "Administrative Role",
-    roleDefault: "Admin",
+    roleDefault: "User",
     personalInfo: "Personal & Enterprise Profile Information",
     personalInfoDescription:
       "Core identity details and organization-mandated profile attributes. Click Edit Profile to update.",
@@ -1127,10 +1127,10 @@ export const en = {
       deactivateTitle: "Deactivate / Delete My Account",
       sudoProtectedBadge: "STEP-UP + OWNER GUARDRAIL",
       deactivateDesc:
-        "Permanently deactivate your administrator account and revoke all active sessions and developer tokens.",
+        "Permanently deactivate your user account and revoke all active sessions and developer tokens.",
       soleOwnerGuardrailShort: "Protected by Sole Organization Owner Guardrail",
       deactivateBtn: "Deactivate Account…",
-      modalTitle: "Deactivate Administrator Account",
+      modalTitle: "Deactivate User Account",
       modalSubtitle:
         "This action revokes all active sessions, passkeys, and personal access tokens.",
       soleOwnerGuardrailTitle: "B2B Sole Organization Owner Guardrail Active",
@@ -1246,7 +1246,7 @@ export const en = {
       },
       assignedRolesTitle: "Assigned RBAC Roles & Branch Scope",
       assignedRolesDesc:
-        "Roles and organizational branches currently assigned to your administrator identity.",
+        "Roles and organizational branches currently assigned to your user identity.",
       branchesScopeLabel: "Allowed Organizational Branches",
       whyDoIHaveAccess: "Permission Provenance Lineage",
       effectiveGrant: "Effective Grant",
@@ -1550,7 +1550,7 @@ export const en = {
       enterpriseSso: {
         title: "Connected Enterprise SSO Identity Providers",
         whatItDoes:
-          "Binds verified corporate OpenID Connect, OAuth 2.0, or SAML 2.0 identities configured by your platform or organization to your administrator account.",
+          "Binds verified corporate OpenID Connect, OAuth 2.0, or SAML 2.0 identities configured by your platform or organization to your user account.",
         whenToUse:
           "Link your official work IdP account to sign in via corporate Single Sign-On, or disconnect legacy external bindings.",
         securityImpact:

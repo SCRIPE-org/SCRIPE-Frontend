@@ -17,7 +17,7 @@ const ipHeader = "x-scripe-client-ip";
 const secretHeader = "x-scripe-proxy-secret";
 const valid = { [ipHeader]: ["203.0.113.14"], [secretHeader]: [proxySecret] };
 const upstream = vi.fn(async (_url: string, _init: RequestInit) =>
-  Response.json({ success: true }, { headers: { "X-Scripe-Relay-Principal-Type": "admin" } }),
+  Response.json({ success: true }, { headers: { "X-Scripe-Relay-Principal-Type": "user" } }),
 );
 
 // Simulate parsed Node headers without opening a listener or making an API call.
@@ -31,7 +31,7 @@ async function relay(
     host: new URL(origin).host,
     origin,
     "sec-fetch-site": "same-origin",
-    cookie: "__Host-scripe_refresh_token=admin%7Ctest",
+    cookie: "__Host-scripe_refresh_v2=user%7Ctest",
     "x-forwarded-for": "198.51.100.7",
     "x-real-ip": "198.51.100.8",
     "x-vercel-forwarded-for": "198.51.100.9",

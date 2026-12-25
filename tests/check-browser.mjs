@@ -232,7 +232,7 @@ try {
     assert.equal((await forgot.innerText()).trim(), label);
     Object.assign(results[language], { label, firstPaintLocale: true, nonceRotation: true });
     // Exercise DI in the compiled bundle. Intercept before any credentials reach a server.
-    const login = /\/api\/v1\/auth\/admin\/login(?:\?|$)/;
+    const login = /\/api\/v1\/auth\/user\/login(?:\?|$)/;
     await page.route(login, (route) => route.fulfill({ status: 401, json: {} }));
     await page
       .locator('input[type="text"]:visible, input[type="email"]:visible')

@@ -41,7 +41,7 @@ const api = createServer(async (req, res) => {
   res.setHeader("Content-Type", "application/json");
   if (req.url.endsWith("/logout")) return res.end('{"success":true}');
   res.setHeader("X-Scripe-Relay-Refresh-Token", "rotation-" + calls.length);
-  res.setHeader("X-Scripe-Relay-Principal-Type", "admin");
+  res.setHeader("X-Scripe-Relay-Principal-Type", "user");
   res.end(JSON.stringify({ data: { accessToken: "synthetic", refreshToken: "private" } }));
 });
 const listen = async (server) => {
@@ -172,16 +172,21 @@ try {
   assert.equal((await post("session/refresh")).status, 401);
   assert.equal(calls.length, 0);
   const login = await post("session/establish", { mode: "admin-login", refreshToken: "ignored" });
-  const first = readCookie(login, "__Host-scripe_refresh_token=");
+  const first = readCookie(login, "__Host-scripe_refresh_v2=user");
   assert.equal(calls[0].data.refreshToken, undefined);
   const second = readCookie(
     await post("session/refresh", {}, first),
-    "__Host-scripe_refresh_token=",
+    "__Host-scripe_refresh_v2=user",
   );
   assert.notEqual(second, first);
   assert.equal(calls[1].data.refreshToken, "rotation-1");
   const logout = await post("session/logout", {}, second);
   assert.equal(logout.status, 200);
+  assert.ok(
+    logout.cookies.some(
+      (c) => c.startsWith("__Host-scripe_refresh_v2=") && /Max-Age=0/i.test(c),
+    ),
+  );
   assert.ok(
     logout.cookies.some(
       (c) => c.startsWith("__Host-scripe_refresh_token=") && /Max-Age=0/i.test(c),
@@ -190,7 +195,7 @@ try {
   assert.equal(calls[2].data.refreshToken, "rotation-2");
   assert.deepEqual(
     calls.map((c) => c.path),
-    ["login", "refresh", "logout"].map((p) => "/api/v1/auth/admin/" + p),
+    ["login", "refresh", "logout"].map((p) => "/api/v1/auth/user/" + p),
   );
   const bind = await post("sso/bind");
   const consumed = await post("sso/consume-binding", {}, readCookie(bind));

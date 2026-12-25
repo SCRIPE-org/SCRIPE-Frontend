@@ -33,7 +33,7 @@ export interface PartyTableSectionProps {
 }
 
 /**
- * Table presentation for Party Directory with compact ⋯ actions matching /admins.
+ * Table presentation for Party Directory with compact ⋯ actions matching /users.
  */
 export const PartyTableSection = memo(function PartyTableSection({
   parties,

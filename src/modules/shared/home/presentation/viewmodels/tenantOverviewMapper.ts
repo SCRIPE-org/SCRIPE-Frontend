@@ -59,8 +59,8 @@ export function buildTenantOverviewLiveData({
     recentActivity && recentActivity.length > 0
       ? recentActivity.slice(0, 5).map((log) => ({
           id: log.id,
-          author: log.username || "Admin",
-          avatarText: (log.username || "AD").slice(0, 2).toUpperCase(),
+          author: log.username || "User",
+          avatarText: (log.username || "US").slice(0, 2).toUpperCase(),
           action: log.entityType ? `${log.eventType}: ${log.entityType}` : log.eventType,
           timeAgo: t("tenantCommandCenter.activity.recent"),
         }))
@@ -84,7 +84,7 @@ export function buildTenantOverviewLiveData({
       title: t("tenantCommandCenter.attention.inviteTeamTitle"),
       description: t("tenantCommandCenter.attention.inviteTeamDesc"),
       severity: "warning",
-      href: "/admins",
+      href: "/users",
     });
   }
 
@@ -109,7 +109,7 @@ export function buildTenantOverviewLiveData({
       description: t("tenantCommandCenter.getStarted.steps.team.desc"),
       status: hasAdminCount && totalAdmins > 1 ? "done" : "current",
       actionLabel: t("tenantCommandCenter.getStarted.start"),
-      href: "/admins",
+      href: "/users",
     },
   ];
 

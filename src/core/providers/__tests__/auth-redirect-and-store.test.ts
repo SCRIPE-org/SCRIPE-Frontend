@@ -31,7 +31,7 @@ describe("redirect-safety hardening", () => {
     expect(extractEligibleDeepLink("/login")).toBeNull();
     expect(extractEligibleDeepLink("/change-password")).toBeNull();
     expect(extractEligibleDeepLink("/activate-workspace")).toBeNull();
-    expect(extractEligibleDeepLink("/api/v1/admins")).toBeNull();
+    expect(extractEligibleDeepLink("/api/v1/users")).toBeNull();
 
     expect(
       buildPostAuthEntryUrl({
@@ -73,7 +73,7 @@ describe("useAppStore defaultRedirectPath non-persistence", () => {
   it("does not persist defaultRedirectPath in app-storage partialize and ignores legacy persisted values", () => {
     useAppStore.getState().setDefaultRedirectPath("/stale-route");
     const partialize = useAppStore.persist.getOptions().partialize!;
-    const persistedSlice = partialize(useAppStore.getState()) as Record<string, unknown>;
+    const persistedSlice = partialize(useAppStore.getState()) as unknown as Record<string, unknown>;
     expect(persistedSlice.defaultRedirectPath).toBeUndefined();
     expect("defaultRedirectPath" in persistedSlice).toBe(false);
 
@@ -85,6 +85,29 @@ describe("useAppStore defaultRedirectPath non-persistence", () => {
     );
     expect(merged.defaultRedirectPath).toBe("/");
     expect(merged.tenantCode).toBe("AHLY");
+  });
+
+  it("drops v1/unversioned auth state when migrating app-storage to schema version 2", () => {
+    const migrate = useAppStore.persist.getOptions().migrate!;
+    const migrated = migrate(
+      {
+        sidebarOpen: false,
+        density: "compact",
+        isAuthenticated: true,
+        principalType: "user",
+        user: { id: "legacy-customer-id", tenantId: "t-1" },
+        permissions: ["users.view"],
+        mustChangePassword: true,
+      },
+      1,
+    ) as unknown as Record<string, unknown>;
+    expect(migrated.sidebarOpen).toBe(false);
+    expect(migrated.density).toBe("compact");
+    expect(migrated.isAuthenticated).toBe(false);
+    expect(migrated.principalType).toBeNull();
+    expect(migrated.user).toBeNull();
+    expect(migrated.permissions).toEqual([]);
+    expect(migrated.mustChangePassword).toBe(false);
   });
 });
 

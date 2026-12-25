@@ -75,13 +75,13 @@ const ALL_ACTIONS: QuickAction[] = [
     permission: SYSTEM_PERMISSIONS.ANALYTICS_VIEW,
   },
   {
-    href: "/admins",
+    href: "/users",
     labelKey: "overview.actions.admins",
     icon: Users,
     color: "text-warning",
     bgColor: "bg-warning/10",
     description: "overview.actions.adminsDesc",
-    permission: SYSTEM_PERMISSIONS.ADMINS_VIEW,
+    permission: SYSTEM_PERMISSIONS.USERS_VIEW,
   },
   {
     href: "/tenants",

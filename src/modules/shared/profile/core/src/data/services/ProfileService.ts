@@ -42,7 +42,7 @@ export class ProfileService implements IProfileService {
   }
 
   /**
-   * AdminsController.ChangePassword is `POST /v1/admins/{id}/change-password` — it needs
+   * AdminsController.ChangePassword is `POST /v1/users/{id}/change-password` — it needs
    * the current admin's own id, which this service doesn't otherwise hold. Resolve it via
    * GET /v1/account/dossier (`AccountDossierDto` returns `adminId`; legacy DTOs return `id`).
    */

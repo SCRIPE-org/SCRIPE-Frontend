@@ -57,14 +57,15 @@ export const en = {
     },
 
     // Toast messages
-    updated: "Customer account Updated",
+    updated: "Customer Account Updated",
     updatedDesc: "Customer account profile updated successfully.",
-    deleted: "Customer account Deleted",
+    deleted: "Customer Account Deleted",
     deletedDesc: "Customer account has been deleted successfully.",
-    activated: "Customer account Activated",
+    activated: "Customer Account Activated",
     activatedDesc: "Customer account has been activated.",
-    deactivated: "Customer account Deactivated",
+    deactivated: "Customer Account Deactivated",
     deactivatedDesc: "Customer account has been deactivated.",
+    deactivateConfirmDesc: "Are you sure you want to deactivate this customer account?",
     unlocked: "Account Unlocked",
     unlockedDesc: "Customer account has been unlocked.",
     bulkActivated: "Bulk Activated",
@@ -75,13 +76,13 @@ export const en = {
     customerAccountsDeleted: "customer accounts deleted",
 
     // Dialog titles
-    editTitle: "Edit Customer account Profile",
-    deleteTitle: "Delete Customer account",
+    editTitle: "Edit Customer Account Profile",
+    deleteTitle: "Delete Customer Account",
     deleteConfirm:
       "Are you sure you want to delete this customer account? This action cannot be undone.",
 
     // Stats
-    totalCustomerAccounts: "Total Customer accounts",
+    totalCustomerAccounts: "Total Customer Accounts",
     activeCustomerAccounts: "Active",
   },
 };

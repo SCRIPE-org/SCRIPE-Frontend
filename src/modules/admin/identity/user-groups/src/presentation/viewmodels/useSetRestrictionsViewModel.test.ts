@@ -87,7 +87,7 @@ describe("useSetRestrictionsViewModel — permission gating & platformOnly defen
   it("falls back to permissionRepository.getEffectivePermissions without firing 403 probes when user lacks roles.view/permissions.view", async () => {
     mockAuthState.permissions = ["user_groups.update", "custom-fields.view"];
     mockIdentityRepos.permissionRepository.getEffectivePermissions.mockResolvedValue([
-      { code: "admins.view", resource: "admins", platformOnly: false },
+      { code: "users.view", resource: "users", platformOnly: false },
     ]);
 
     const { result } = renderHook(() => useSetRestrictionsViewModel({ open: true }), {
@@ -111,7 +111,7 @@ describe("useSetRestrictionsViewModel — permission gating & platformOnly defen
     mockAuthState.isPlatformSuperAdmin = true;
     mockIdentityRepos.tenantRepository.getCreationPermissions.mockResolvedValue([
       { code: "tenants.create", resource: "tenants", platformOnly: true },
-      { code: "admins.view", resource: "admins", platformOnly: false },
+      { code: "users.view", resource: "users", platformOnly: false },
     ]);
 
     const { result } = renderHook(() => useSetRestrictionsViewModel({ open: true }), {

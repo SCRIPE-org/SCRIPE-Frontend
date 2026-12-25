@@ -1090,7 +1090,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
   });
 
   it("holds loading without redirecting to /login while isAuthTransitioning is true during impersonation handoff", () => {
-    currentPathname = "/admins";
+    currentPathname = "/users";
     mockHasToken.mockReturnValue(false);
     mockUseAppStore.getState().isAuthenticated = true;
     mockUseAppStore.getState().isAuthTransitioning = true;

@@ -265,7 +265,7 @@ export interface CrudConfig<TItem = any> {
    *
    * @example
    * // Dynamic permissions (checks user's effective permissions)
-   * permissions: { canCreate: "admins.create", canDelete: "admins.delete" }
+   * permissions: { canCreate: "users.create", canDelete: "users.delete" }
    */
   permissions?: CrudPermissions;
 
@@ -277,7 +277,7 @@ export interface CrudConfig<TItem = any> {
    * - canDelete: `{resource}.delete`
    *
    * @example
-   * resource: "admins" // Auto-checks admins.create, admins.update, admins.delete
+   * resource: "users" // Auto-checks users.create, users.update, users.delete
    */
   resource?: string;
 

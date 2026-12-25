@@ -2229,8 +2229,8 @@ export const en = {
       securityDesc: "Security",
       analytics: "Analytics",
       analyticsDesc: "Analytics",
-      admins: "Admins",
-      adminsDesc: "Admins",
+      admins: "Users",
+      adminsDesc: "Users",
       tenants: "Tenants",
       tenantsDesc: "Tenants",
       roles: "Roles",
@@ -2352,6 +2352,7 @@ export const en = {
     entitySingulars: {
       roles: "Role",
       users: "User",
+      "customer-accounts": "Customer Account",
       admins: "Admin",
       tenants: "Tenant",
       editions: "Edition",

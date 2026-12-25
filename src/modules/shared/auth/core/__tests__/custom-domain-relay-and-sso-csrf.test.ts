@@ -106,7 +106,7 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
         true,
         null,
         null,
-        "admin",
+        "user",
       ),
     );
     expect(tfaAdminRes.accessToken).toBe("jwt-admin-2fa");
@@ -218,7 +218,7 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
 
     const apiPost = vi.fn().mockResolvedValue({
       purpose: "login",
-      type: "admin",
+      type: "user",
       accessToken: "handoff-jwt",
     });
     const ssoService = new SsoService({
@@ -246,7 +246,7 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
     // Handoff redemption on platform origin preserves nonce when requires2FA is true, and clears on terminal completion (#518 F-CSR-01)
     apiPost.mockResolvedValueOnce({
       purpose: "login",
-      type: "admin",
+      type: "user",
       requires2FA: true,
       twoFactorPendingToken: "pend-tfa-1",
     });

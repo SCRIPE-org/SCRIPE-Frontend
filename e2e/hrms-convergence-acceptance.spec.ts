@@ -79,7 +79,7 @@ async function apiLogin(_page: Page, email: string, password: string) {
   // Isolated APIRequestContext ensures API probes NEVER mutate BrowserContext cookies/refresh tokens
   const apiCtx = await pwRequest.newContext();
   try {
-    let res = await apiCtx.post(`${BACKEND_URL}/api/v1/auth/admin/login`, {
+    let res = await apiCtx.post(`${BACKEND_URL}/api/v1/auth/user/login`, {
       headers: {
         "Content-Type": "application/json",
         "X-Request-Timestamp": Date.now().toString(),
@@ -90,7 +90,7 @@ async function apiLogin(_page: Page, email: string, password: string) {
     if (res.status() === 409) {
       // Transient Admin.RowVersion optimistic concurrency with overlapping UpdateCurrentAdminSettingsCommand
       await new Promise((r) => setTimeout(r, 350));
-      res = await apiCtx.post(`${BACKEND_URL}/api/v1/auth/admin/login`, {
+      res = await apiCtx.post(`${BACKEND_URL}/api/v1/auth/user/login`, {
         headers: {
           "Content-Type": "application/json",
           "X-Request-Timestamp": Date.now().toString(),

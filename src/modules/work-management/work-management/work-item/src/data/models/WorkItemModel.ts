@@ -49,7 +49,7 @@ export interface WorkItemListResponseJson {
 }
 
 /**
- * Raw shape of one row from GET /api/v1/Admins (Identity module) -- the same
+ * Raw shape of one row from GET /api/v1/users (Identity module) -- the same
  * endpoint/shape the Leads module's assignable-admins picker consumes
  * (AssignableAdminResponseModel in leads.models.ts). Kept as a local copy
  * rather than a cross-module import: each module owns its own DTOs.

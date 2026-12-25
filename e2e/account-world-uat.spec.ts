@@ -220,7 +220,7 @@ async function loginViaApi(
   }
 
   for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await request.post(`${API_URL}/api/v1/auth/admin/login`, {
+    const res = await request.post(`${API_URL}/api/v1/auth/user/login`, {
       data: { identifier, password, isPlatformAdmin },
     });
     if (res.status() === 429 && attempt < 2) {
@@ -271,7 +271,7 @@ async function createEphemeralTenantAdmin(
     }
   }
 
-  const createRes = await request.post(`${API_URL}/api/v1/admins/current-tenant`, {
+  const createRes = await request.post(`${API_URL}/api/v1/users/current-tenant`, {
     headers: mutationHeaders(ahlyToken),
     data: {
       username: opts.username,
@@ -320,7 +320,7 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
     try {
       const login = await loginViaApi(request, ahlyAdminEmail, standardPassword);
       for (const id of createdAdminIds) {
-        await request.delete(`${API_URL}/api/v1/admins/${id}`, {
+        await request.delete(`${API_URL}/api/v1/users/${id}`, {
           headers: mutationHeaders(login.accessToken),
         });
       }

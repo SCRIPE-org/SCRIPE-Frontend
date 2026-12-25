@@ -1,6 +1,6 @@
 /**
  * SsoProviderButtons — Dynamic SSO provider buttons below the credentials form.
- * Reads provider list from the backend (GET /auth/oidc/providers/admin or /user).
+ * Reads provider list from the backend (GET /auth/oidc/providers/user or /customer-account).
  * Uses Nexus/Vault surface tokens — no hardcoded theme-breaking colors.
  */
 "use client";

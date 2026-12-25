@@ -2215,8 +2215,8 @@ export const ar = {
       securityDesc: "الأمان",
       analytics: "التحليلات",
       analyticsDesc: "التحليلات",
-      admins: "المسؤولين",
-      adminsDesc: "المسؤولين",
+      admins: "المستخدمين",
+      adminsDesc: "المستخدمين",
       tenants: "المستأجرين",
       tenantsDesc: "المستأجرين",
       roles: "الأدوار",
@@ -2338,6 +2338,7 @@ export const ar = {
     entitySingulars: {
       roles: "الدور",
       users: "المستخدم",
+      "customer-accounts": "حساب العميل",
       admins: "المشرف",
       tenants: "المستأجر",
       editions: "الباقة",

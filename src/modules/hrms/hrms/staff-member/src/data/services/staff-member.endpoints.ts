@@ -19,6 +19,6 @@ export const STAFF_MEMBER_ENDPOINTS = {
   DEPARTMENTS: `${V1}/Departments`,
   JOB_DEFINITIONS: `${V1}/job-definitions`,
   JOB_GRADES: `${V1}/job-grades`,
-  ADMINS_SEARCH: `${V1}/Admins`,
+  ADMINS_SEARCH: `${V1}/users`,
   CUSTOMER_ACCOUNTS_SEARCH: `${V1}/customer-accounts`,
 } as const;

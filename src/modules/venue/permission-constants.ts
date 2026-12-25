@@ -98,5 +98,5 @@ export const VENUE_PERMISSIONS = {
 
   // Cross-module read consumed by the Venue composition layer for Team management
   // Prefixed to avoid colliding with ORGANIZATION_CORE_PERMISSIONS.TEAM_VIEW ("teams.view")
-  VENUE_TEAM_VIEW: "admins.view",
+  VENUE_TEAM_VIEW: "users.view",
 } as const;

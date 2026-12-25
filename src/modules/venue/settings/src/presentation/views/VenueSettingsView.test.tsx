@@ -93,7 +93,7 @@ describe("VenueSettingsView", () => {
     expect(localStorage.getItem("scripe_venue_management_mode")).toBe("team");
     expect(screen.getByRole("link", { name: /open team management/i })).toHaveAttribute(
       "href",
-      "/admins",
+      "/users",
     );
   });
 

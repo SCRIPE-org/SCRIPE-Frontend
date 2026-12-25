@@ -17,9 +17,9 @@ export const ar = {
       authHealthRate: "معدل صحة المصادقة",
       authHealthDesc: "تم تقييم {count} عملية تسجيل دخول",
       mfaCoverage: "تغطية التحقق بخطوتين",
-      mfaCoverageDesc: "{enrolled} من {total} مسؤول مؤهل",
+      mfaCoverageDesc: "{enrolled} من {total} مستخدم مؤهل",
       activeSessions: "الجلسات النشطة",
-      activeSessionsDesc: "جلسات المسؤولين المعتمدة النشطة حالياً",
+      activeSessionsDesc: "جلسات المستخدمين المعتمدة النشطة حالياً",
       failedLogins: "محاولات الفشل والحظر",
       failedLoginsDesc: "تم تسجيل {count} حدث أمني",
     },
@@ -41,6 +41,12 @@ export const ar = {
     authMethods: {
       title: "طرق المصادقة",
       description: "سياسات بيانات الاعتماد ومعدلات اعتماد عوامل المصادقة",
+      statuses: {
+        enforced: "مفروضة",
+        active: "نشطة",
+        supported: "مدعومة",
+        optional: "اختيارية",
+      },
     },
     sessions: {
       title: "الجلسات النشطة والوصول",

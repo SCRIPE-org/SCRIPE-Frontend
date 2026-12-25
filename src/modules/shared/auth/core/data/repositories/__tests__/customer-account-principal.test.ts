@@ -54,7 +54,7 @@ describe("customer account self profile", () => {
   });
 
   it("checks the incoming customer token before replacing an admin session", async () => {
-    useAppStore.setState({ principalType: "admin" });
+    useAppStore.setState({ principalType: "user" });
     const { api, repo } = fixture();
     await repo.getCurrentPrincipal("customer_account", "incoming");
     expect(api.getPublic).toHaveBeenCalledWith(
@@ -69,8 +69,8 @@ describe("customer account self profile", () => {
   it("preserves the operational principal route on a fresh admin entry", async () => {
     useAppStore.setState({ principalType: "customer_account" });
     const { api, repo } = fixture({ id: "admin", username: "admin", permissions: ["roles.view"] });
-    expect((await repo.getCurrentPrincipal("admin")).permissions).toEqual(["roles.view"]);
-    expect(api.get).toHaveBeenCalledWith("/v1/auth/admin/principal");
+    expect((await repo.getCurrentPrincipal("user")).permissions).toEqual(["roles.view"]);
+    expect(api.get).toHaveBeenCalledWith("/v1/auth/user/principal");
   });
 
   it.each([
@@ -99,9 +99,9 @@ describe("customer account self profile", () => {
     expect(api.get).not.toHaveBeenCalled();
   });
 
-  it("never routes an unknown family to admin", async () => {
+  it("never routes an unknown or legacy family to user", async () => {
     const { repo, api } = fixture();
-    await expect(repo.getCurrentPrincipal("user" as never)).rejects.toThrow(
+    await expect(repo.getCurrentPrincipal("admin" as never)).rejects.toThrow(
       "invalid_principal_type",
     );
     expect(api.get).not.toHaveBeenCalled();

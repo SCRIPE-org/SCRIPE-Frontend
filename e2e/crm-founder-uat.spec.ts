@@ -538,7 +538,7 @@ test.describe("SCRIPE CRM Founder UAT & Live Capability Verification (Dark + Lig
   test("Role-Based UAT: Persona access, FLS response masking, D4/B visibility, and 403 authorization denials", async ({
     request,
   }) => {
-    const repLoginRes = await request.post("http://127.0.0.1:5035/api/v1/auth/admin/login", {
+    const repLoginRes = await request.post("http://127.0.0.1:5035/api/v1/auth/user/login", {
       data: {
         identifier: "ahly.crm_sales_rep@scripe-dev.local",
         password: getDevCrmRepPassword(),
@@ -581,7 +581,7 @@ test.describe("SCRIPE CRM Founder UAT & Live Capability Verification (Dark + Lig
     );
     expect(repPipelineMutateRes.status()).toBe(403);
 
-    const mgrLoginRes = await request.post("http://127.0.0.1:5035/api/v1/auth/admin/login", {
+    const mgrLoginRes = await request.post("http://127.0.0.1:5035/api/v1/auth/user/login", {
       data: {
         identifier: "ahly.crm_manager@scripe-dev.local",
         password: getDevCrmManagerPassword(),

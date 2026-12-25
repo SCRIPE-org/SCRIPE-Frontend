@@ -66,8 +66,8 @@ export function useTokenLogin(options?: UseTokenLoginOptions) {
         // 1. Persist the access token
         secureTokenService.setAccessToken(result.accessToken);
 
-        // 2. Fetch user profile from /auth/admin/principal — returns permissions and roles
-        const user = await authRepository.getCurrentPrincipal("admin");
+        // 2. Fetch user profile from /auth/user/principal — returns permissions and roles
+        const user = await authRepository.getCurrentPrincipal("user");
 
         // 3. Hydrate full auth store including explicit roles, subscription, and password/MFA gates
         setAuth(user, user.permissions || [], user.roles || [], true);

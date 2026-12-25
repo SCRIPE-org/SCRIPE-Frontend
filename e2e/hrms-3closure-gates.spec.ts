@@ -137,7 +137,7 @@ interface AuthSession {
 }
 
 async function loginApi(page: Page, email: string, password: string): Promise<AuthSession> {
-  const loginRes = await page.request.post(`${BACKEND_URL}/api/v1/auth/admin/login`, {
+  const loginRes = await page.request.post(`${BACKEND_URL}/api/v1/auth/user/login`, {
     headers: {
       "Content-Type": "application/json",
       "X-Request-Timestamp": Date.now().toString(),
@@ -148,7 +148,7 @@ async function loginApi(page: Page, email: string, password: string): Promise<Au
   expect(loginRes.status(), `API login failed for ${email}`).toBe(200);
   const json = await loginRes.json();
   const token: string = json.accessToken ?? json.token;
-  const meRes = await page.request.get(`${BACKEND_URL}/api/v1/Admins/me`, {
+  const meRes = await page.request.get(`${BACKEND_URL}/api/v1/users/me`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   expect(meRes.status()).toBe(200);
