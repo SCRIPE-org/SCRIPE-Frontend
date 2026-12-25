@@ -111,7 +111,7 @@ function TenantSubscriptions({ tenantId }: SubscriptionsViewProps) {
           onClick={() => router.back()}
           aria-label={t("common.back")}
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
         </Button>
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-nx-ink">

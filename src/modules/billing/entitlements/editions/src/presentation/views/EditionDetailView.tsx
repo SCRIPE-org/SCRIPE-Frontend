@@ -55,7 +55,7 @@ export function EditionDetailView({ editionId }: EditionDetailViewProps) {
         </p>
         <Link href="/entitlements/editions">
           <Button variant="ghost" className="mt-4">
-            <ArrowLeft className="me-2 h-4 w-4" />
+            <ArrowLeft className="me-2 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
             {t("common.back")}
           </Button>
         </Link>
@@ -98,7 +98,7 @@ export function EditionDetailView({ editionId }: EditionDetailViewProps) {
       <div className="flex items-start gap-3">
         <Link href="/entitlements/editions">
           <Button variant="ghost" size="icon" className="mt-1 shrink-0">
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
           </Button>
         </Link>
         <div className="min-w-0 flex-1">

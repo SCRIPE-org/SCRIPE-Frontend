@@ -260,7 +260,8 @@ function GatewayCard({
                 {gateway.isTestMode && (
                   <Badge
                     variant="outline"
-                    className="px-1.5 py-0 font-mono text-[10px] uppercase tracking-wider"
+                    dir="ltr"
+                    className="px-1.5 py-0 font-mono text-[10px] uppercase"
                   >
                     Test
                   </Badge>

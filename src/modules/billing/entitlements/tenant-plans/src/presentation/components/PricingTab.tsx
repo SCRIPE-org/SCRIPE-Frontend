@@ -333,7 +333,7 @@ export const PricingTab = memo(function PricingTab(props: PricingTabProps) {
                     max={90}
                   />
                   <span className="text-xs text-success">%</span>
-                  <ArrowRight className="h-3 w-3 text-success" aria-hidden="true" />
+                  <ArrowRight className="h-3 w-3 text-success rtl:rotate-180" aria-hidden="true" />
                   <span className="text-xs font-semibold tabular-nums text-success">
                     ${suggestedYearly.toFixed(2)}/yr
                   </span>

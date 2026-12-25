@@ -209,7 +209,7 @@ export function VersionsTab({ editionId, readOnly = false }: VersionsTabProps) {
                     )}
 
                     {/* Strategy description */}
-                    <p className="text-xs italic text-nx-ink-3">
+                    <p className="text-xs text-nx-ink-3">
                       {vm.rolloutStrategy === "Immediate" &&
                         t("entitlements.editions.versions.strategyHints.Immediate")}
                       {vm.rolloutStrategy === "AtRenewal" &&

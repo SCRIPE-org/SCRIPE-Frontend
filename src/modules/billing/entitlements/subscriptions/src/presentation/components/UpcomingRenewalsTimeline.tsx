@@ -118,7 +118,7 @@ export function UpcomingRenewalsTimeline({
                       : `${sub.daysLeft} ${t("dashboard.renewal.daysLeft")}`}
                   </div>
                 </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-nx-ink-3 rtl:rotate-180" aria-hidden="true" />
               </div>
             </div>
           ))}

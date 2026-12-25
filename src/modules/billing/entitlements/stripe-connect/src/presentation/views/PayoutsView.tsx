@@ -27,7 +27,7 @@ export function PayoutsView() {
   if (vm.isAccountLoading) return <PayoutsLoadingSkeleton />;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       <PayoutsHeader account={vm.account} />
 
       {vm.isNotOnboarded && <PayoutsEmptyState />}
