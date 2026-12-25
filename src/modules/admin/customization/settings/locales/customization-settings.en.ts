@@ -286,7 +286,8 @@ export const en = {
     },
     cardStyle: {
       title: "Card Style",
-      description: "Choose the card appearance",
+      description:
+        "Topbar backdrop preference (glass or solid); canonical Card surfaces stay matte-tokenized",
     },
     cardStyleOptions: {
       elevated: "Elevated",

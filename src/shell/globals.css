@@ -4900,3 +4900,11 @@ html[data-density="compact"] {
     page-break-before: always;
   }
 }
+
+/* Global forced-colors keyboard focus ring parity (SCRIPE-1121) */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
+}

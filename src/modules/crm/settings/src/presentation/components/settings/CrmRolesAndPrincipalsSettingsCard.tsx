@@ -113,7 +113,7 @@ export function CrmRolesAndPrincipalsSettingsCard({
             <h2 className="text-sm font-bold text-nx-ink">{t("crm.settings.rolesCard.title")}</h2>
             <Badge
               variant="outline"
-              className="text-[10px] font-mono border-primary/40 text-nx-accent"
+              className="text-[11px] font-mono border-primary/40 text-nx-accent"
             >
               {t("crm.settings.rolesCard.badge")}
             </Badge>
@@ -128,7 +128,7 @@ export function CrmRolesAndPrincipalsSettingsCard({
             <span className="text-xs font-semibold text-nx-ink">
               {t("crm.settings.rolesCard.section1Title")}
             </span>
-            <Badge variant="outline" className="text-[10px] font-mono">
+            <Badge variant="outline" className="text-[11px] font-mono">
               {scopedRoles.length} {t("crm.settings.rolesCard.queuesSuffix")}
             </Badge>
           </div>
@@ -146,7 +146,7 @@ export function CrmRolesAndPrincipalsSettingsCard({
                   >
                     {isRtl ? role.nameAr || role.nameEn : role.nameEn}
                   </div>
-                  <div className="flex items-center justify-between gap-2 text-[9px] font-mono text-nx-ink-3 min-w-0">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-nx-ink-3 min-w-0">
                     <span className="text-nx-ink-2 truncate">
                       {role.key.replace(/^pipe_role:/, "")}
                     </span>
@@ -257,7 +257,7 @@ export function CrmRolesAndPrincipalsSettingsCard({
                   <span className="font-semibold text-nx-ink">
                     {isRtl ? p.nameAr || p.nameEn : p.nameEn}
                   </span>
-                  <Badge variant="outline" className="font-mono text-[9px] shrink-0 px-1.5 py-0">
+                  <Badge variant="outline" className="font-mono text-[11px] shrink-0 px-1.5 py-0">
                     {p.key.replace("principal:", "")}
                   </Badge>
                 </div>
@@ -273,13 +273,13 @@ export function CrmRolesAndPrincipalsSettingsCard({
                   {t("crm.settings.rolesCard.section3Title")}
                 </span>
               </div>
-              <Badge variant="outline" className="text-[9px] font-mono">
+              <Badge variant="outline" className="text-[11px] font-mono">
                 {committeeRoles.length}
               </Badge>
             </div>
             <div className="flex flex-wrap gap-1">
               {committeeRoles.map((r) => (
-                <Badge key={r.key} variant="outline" className="text-[10px] bg-nx-surface">
+                <Badge key={r.key} variant="outline" className="text-[11px] bg-nx-surface">
                   {isRtl ? r.labelAr || r.labelEn : r.labelEn}
                 </Badge>
               ))}

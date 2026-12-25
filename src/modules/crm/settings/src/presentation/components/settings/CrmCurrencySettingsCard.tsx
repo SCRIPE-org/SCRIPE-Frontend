@@ -77,7 +77,7 @@ export function CrmCurrencySettingsCard({
           {settings.userOverrideCurrency && (
             <Badge
               variant="outline"
-              className="border-nx-line bg-nx-raised text-nx-ink-2 font-mono text-[10px]"
+              className="border-nx-line bg-nx-raised text-nx-ink-2 font-mono text-[11px]"
             >
               {t("crm.settings.currency.userOverrideBadge")}
             </Badge>
@@ -319,13 +319,13 @@ export function CrmCurrencySettingsCard({
             className="rounded-nx-md border border-primary/30 bg-nx-accent-wash px-3 py-1.5"
             data-testid="crm-sim-result-box"
           >
-            <span className="text-[10px] text-nx-ink-3 uppercase font-semibold block">
+            <span className="text-[11px] text-nx-ink-3 uppercase font-semibold block">
               {t("crm.settings.currency.convertedOutput")} ({baseCurrency})
             </span>
             <span className="text-sm font-bold text-nx-accent font-mono tabular-nums block">
               {baseCurrency} {convertedSim.toLocaleString()}
             </span>
-            <span className="text-[10px] font-mono text-nx-ink-2">
+            <span className="text-[11px] font-mono text-nx-ink-2">
               1 {simFromCurrency} = {crossRate.toFixed(4)} {baseCurrency}
             </span>
           </div>

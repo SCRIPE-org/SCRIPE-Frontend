@@ -33,12 +33,12 @@ export function LeadDetailLinkageCards({ lead }: LeadDetailLinkageCardsProps) {
           {lead.organizationPartyId || lead.personPartyId ? (
             <Badge
               variant="outline"
-              className="border-success/40 bg-success/10 text-success text-[10px] gap-1"
+              className="border-success/40 bg-success/10 text-success text-[11px] gap-1"
             >
               <ShieldCheck className="size-3" /> {t("crmLeads.detail.accountLinkedBadge")}
             </Badge>
           ) : (
-            <Badge variant="outline" className="border-nx-line text-nx-ink-3 text-[10px]">
+            <Badge variant="outline" className="border-nx-line text-nx-ink-3 text-[11px]">
               {t("crmLeads.detail.unlinkedPreConversionBadge")}
             </Badge>
           )}
@@ -54,7 +54,7 @@ export function LeadDetailLinkageCards({ lead }: LeadDetailLinkageCardsProps) {
                 {lead.companyName || t("crmLeads.detail.noOrgName")}
               </span>
             </div>
-            <Badge variant="outline" className="font-mono text-[10px] border-nx-line">
+            <Badge variant="outline" className="font-mono text-[11px] border-nx-line">
               {lead.organizationPartyId
                 ? t("crmLeads.detail.linkedBadge")
                 : t("crmLeads.detail.pendingBadge")}
@@ -70,7 +70,7 @@ export function LeadDetailLinkageCards({ lead }: LeadDetailLinkageCardsProps) {
                 {lead.fullName || t("crmLeads.detail.noContactName")}
               </span>
             </div>
-            <Badge variant="outline" className="font-mono text-[10px] border-nx-line">
+            <Badge variant="outline" className="font-mono text-[11px] border-nx-line">
               {lead.personPartyId
                 ? t("crmLeads.detail.linkedBadge")
                 : t("crmLeads.detail.pendingBadge")}
@@ -120,7 +120,7 @@ export function LeadDetailLinkageCards({ lead }: LeadDetailLinkageCardsProps) {
                 {t("crmLeads.detail.readyForConversionDesc")}
               </span>
             </div>
-            <Badge variant="outline" className="text-[10px] font-mono border-nx-line shrink-0">
+            <Badge variant="outline" className="text-[11px] font-mono border-nx-line shrink-0">
               {lead.status === "Qualified"
                 ? t("crmLeads.status.qualified")
                 : t("crmLeads.status.new")}

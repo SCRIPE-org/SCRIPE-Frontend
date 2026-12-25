@@ -177,7 +177,7 @@ export function LeadsKanbanCardItem({
                 variant="outline"
                 size="sm"
                 data-testid={`lead-claim-btn-${lead.id}`}
-                className="h-6 px-1.5 text-[10px] border-nx-accent bg-nx-surface text-nx-accent hover:bg-nx-raised gap-1 font-semibold"
+                className="h-6 px-1.5 text-[11px] border-nx-accent bg-nx-surface text-nx-accent hover:bg-nx-raised gap-1 font-semibold"
                 title={t("crmLeads.actions.claimLead", { defaultValue: "Claim Lead" })}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
@@ -194,7 +194,7 @@ export function LeadsKanbanCardItem({
               type="button"
               variant="outline"
               size="sm"
-              className="h-6 px-1.5 text-[10px] border-nx-line bg-nx-surface text-nx-ink-2 hover:text-nx-ink gap-1"
+              className="h-6 px-1.5 text-[11px] border-nx-line bg-nx-surface text-nx-ink-2 hover:text-nx-ink gap-1"
               title={t("crmLeads.actions.assignOwner")}
               aria-label={t("crmLeads.actions.assignOwner")}
               onPointerDown={(e) => e.stopPropagation()}
@@ -211,7 +211,7 @@ export function LeadsKanbanCardItem({
               type="button"
               variant="outline"
               size="sm"
-              className="h-6 px-1.5 text-[10px] border-nx-line bg-nx-surface text-nx-ink-2 hover:text-nx-ink gap-1"
+              className="h-6 px-1.5 text-[11px] border-nx-line bg-nx-surface text-nx-ink-2 hover:text-nx-ink gap-1"
               title={t("crmLeads.actions.linkParty")}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => {
@@ -229,7 +229,7 @@ export function LeadsKanbanCardItem({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-6 px-1.5 text-[10px] border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi gap-1 font-medium"
+                className="h-6 px-1.5 text-[11px] border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi gap-1 font-medium"
                 title={t("crmLeads.actions.convert")}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => {

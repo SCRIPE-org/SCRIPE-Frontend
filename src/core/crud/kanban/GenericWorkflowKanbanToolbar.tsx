@@ -132,9 +132,9 @@ export function KanbanBoardStatusBar({
   const singularItem = itemLabel?.singular || t("common.item", { defaultValue: "item" });
   const pluralItem = itemLabel?.plural || t("common.items", { defaultValue: "items" });
   const itemWord = itemCount === 1 ? singularItem : pluralItem;
-  const stageWord = t("crud.kanban.stageUnit", {
+  const stageSummary = t("crud.kanban.stageCount", {
     count: stageCount,
-    defaultValue: stageCount === 1 ? "stage" : "stages",
+    defaultValue: stageCount === 1 ? `${stageCount} stage` : `${stageCount} stages`,
   }).toLocaleLowerCase();
 
   return (
@@ -143,7 +143,7 @@ export function KanbanBoardStatusBar({
       className="flex items-center justify-between gap-2 border-t border-nx-line pt-2.5 px-1 text-xs text-nx-ink-3 tabular-nums"
     >
       <span className="truncate">
-        {itemCount} {itemWord} · {stageCount} {stageWord}
+        {itemCount} {itemWord} · {stageSummary}
       </span>
       <span className="shrink-0">{rightLabel}</span>
     </div>

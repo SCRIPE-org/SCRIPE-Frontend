@@ -161,7 +161,12 @@ export function VaultLayout({
               aria-hidden="true"
             />
             <div className="lg:hidden">
-              <MobileLogo logoSrc={logoSrc} logoAlt={logoAlt} companyName={companyName} />
+              <MobileLogo
+                logoSrc={logoSrc}
+                logoAlt={logoAlt}
+                companyName={companyName}
+                asBrandText
+              />
             </div>
             {formContent}
             {footer}

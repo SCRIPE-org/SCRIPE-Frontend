@@ -178,7 +178,7 @@ export function HubAppSquircle({
         <Badge
           id={descId}
           variant="warning"
-          className="pointer-events-none relative z-10 mt-1 px-2 py-0 text-[10px]"
+          className="pointer-events-none relative z-10 mt-1 px-2 py-0 text-[11px]"
         >
           {upgradeBadgeText}
         </Badge>

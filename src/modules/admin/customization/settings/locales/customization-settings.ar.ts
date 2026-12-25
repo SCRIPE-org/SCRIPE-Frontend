@@ -1017,7 +1017,7 @@ export const ar = {
     },
     cardStyle: {
       title: "نمط البطاقات",
-      description: "اختر مظهر البطاقات",
+      description: "تفضيل خلفية الشريط العلوي (زجاجي أو صلب)؛ تبقى البطاقات الأساسية بنمطها الموحد",
     },
     cardStyleOptions: {
       elevated: "بارز",
