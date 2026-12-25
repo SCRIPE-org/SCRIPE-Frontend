@@ -53,12 +53,12 @@ export function TwoFactorForm({
             style={{ color: "var(--sx-accent-text, hsl(var(--primary)))" }}
           />
         </div>
-        <h2
+        <h1
           className="text-[22px] font-semibold leading-tight tracking-[-0.025em]"
           style={{ color: "var(--sx-text, hsl(var(--foreground)))" }}
         >
           {t("auth.twoFactor.title")}
-        </h2>
+        </h1>
         <p
           className="mt-1.5 text-[13px] leading-relaxed"
           style={{ color: "var(--sx-text-mute, hsl(var(--muted-foreground)))" }}

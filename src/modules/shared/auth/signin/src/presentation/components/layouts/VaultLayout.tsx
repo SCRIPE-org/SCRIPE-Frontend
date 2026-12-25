@@ -80,7 +80,7 @@ export function VaultLayout({
               <VaultMonument />
             </div>
 
-            <h1
+            <p
               className="m-0 mt-6 text-center font-bold"
               style={{
                 fontSize: "clamp(40px, 4.2vw, 64px)",
@@ -102,7 +102,7 @@ export function VaultLayout({
                   </span>
                 </>
               )}
-            </h1>
+            </p>
 
             <p
               className="m-0 mt-5 max-w-[46ch] text-center text-[16px] leading-relaxed"

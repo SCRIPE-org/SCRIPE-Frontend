@@ -41,9 +41,9 @@ export function PasskeyPrompt({
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 border border-destructive/20 text-nx-danger">
           <ShieldX className="h-7 w-7" style={{ minWidth: 28, minHeight: 28 }} />
         </div>
-        <h2 className="text-base font-bold text-nx-ink">
+        <h1 className="text-base font-bold text-nx-ink">
           {t("auth.passkey.notSupportedTitle") || "Passkeys not supported"}
-        </h2>
+        </h1>
         <p className="text-xs text-nx-ink-2 max-w-xs mx-auto">
           {t("auth.passkey.notSupportedDesc") ||
             "Your browser doesn't support passkeys. Please use a different sign-in method."}
@@ -80,9 +80,9 @@ export function PasskeyPrompt({
 
       {/* Title & subtitle */}
       <div>
-        <h2 className="text-base font-bold text-nx-ink">
+        <h1 className="text-base font-bold text-nx-ink">
           {t("auth.passkey.title") || "Sign in with passkey"}
-        </h2>
+        </h1>
         <p className="mt-1 text-xs text-nx-ink-2">
           {vm.isLoading
             ? t("auth.passkey.waiting") || "Waiting for your biometric sensor or key…"

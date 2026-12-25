@@ -64,9 +64,9 @@ export function QrSignInView({ onSuccess, onBack, isRTL, tenantId }: QrSignInVie
     <div className="sx-screen-anim w-full space-y-5 text-center" dir={isRTL ? "rtl" : "ltr"}>
       {/* Header */}
       <div>
-        <h2 className="text-lg font-bold" style={{ color: "var(--sx-text)" }}>
+        <h1 className="text-lg font-bold" style={{ color: "var(--sx-text)" }}>
           {t("auth.qr.title") || "Sign in with QR code"}
-        </h2>
+        </h1>
         <p className="mt-1 text-sm" style={{ color: "var(--sx-text-mute)" }}>
           {t("auth.qr.subtitle") || "Scan from your mobile device to sign in instantly"}
         </p>

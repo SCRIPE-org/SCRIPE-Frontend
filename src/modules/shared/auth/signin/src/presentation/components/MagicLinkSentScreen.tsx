@@ -92,12 +92,12 @@ export function MagicLinkSentScreen({ email, onBack, onResend, isRTL }: MagicLin
 
       {/* Heading */}
       <div className="space-y-1.5">
-        <h2
+        <h1
           className="text-[22px] font-semibold leading-tight tracking-[-0.025em]"
           style={{ color: "var(--sx-text, hsl(var(--foreground)))" }}
         >
           {t("auth.magicLink.sentTitle")}
-        </h2>
+        </h1>
         <p
           className="text-[13px] leading-relaxed"
           style={{ color: "var(--sx-text-mute, hsl(var(--muted-foreground)))" }}
