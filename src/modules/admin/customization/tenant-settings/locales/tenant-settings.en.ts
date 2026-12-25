@@ -141,7 +141,7 @@ export const en = {
       totalEntries: "total entries",
       adminPrefs: "Tenant Default Preferences",
       adminPrefsDesc:
-        "Default dashboard settings for this tenant. Users can override them in Account Preferences.",
+        "Default dashboard settings for this tenant. Users can override theme and language in Account Preferences.",
       theme: "Dashboard Theme",
       themeDark: "Dark",
       themeLight: "Light",

@@ -102,15 +102,18 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
                   }
                   className="w-[76px] shrink-0 border-e border-nx-line px-2 py-3 text-xs tabular-nums text-nx-ink-2"
                 >
-                  <span>{slot.label}</span>
+                  <bdi dir="ltr">{slot.label}</bdi>
                   {slot.isDstDuplicate && (
-                    <span className="ms-1 text-[11px] font-medium text-nx-ink-3">
+                    <bdi
+                      dir={props.direction}
+                      className="block whitespace-nowrap text-[11px] font-medium leading-tight text-nx-ink-3"
+                    >
                       (
                       {props.t("operationsCalendar.timeline.dstSecondOccurrence", {
                         defaultValue: "2nd",
                       })}
                       )
-                    </span>
+                    </bdi>
                   )}
                 </div>
               ))}
@@ -176,7 +179,7 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
                               sub.start < Date.parse(block.endUtc),
                           );
                           const slotTimeLabel = slot.isDstDuplicate
-                            ? `${sub.label} (${props.t("operationsCalendar.timeline.dstSecondOccurrence", { defaultValue: "2nd" })})`
+                            ? `\u2066\u200E${sub.label}\u2069 (\u2068${props.t("operationsCalendar.timeline.dstSecondOccurrence", { defaultValue: "2nd" })}\u2069)`
                             : sub.label;
                           return (
                             <Button
