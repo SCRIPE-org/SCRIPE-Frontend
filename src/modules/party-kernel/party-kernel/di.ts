@@ -83,7 +83,7 @@ let _container: PartyKernelContainer | null = null;
  */
 export function getPartyKernelContainer(): PartyKernelContainer {
   if (!_container) {
-    const apiService = getModuleApiService("PARTYKERNEL");
+    const apiService = getModuleApiService("CONTACTS");
 
     // Create Service (wraps IApiService)
     const partyService = new PartyService(apiService);
