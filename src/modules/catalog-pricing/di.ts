@@ -53,7 +53,7 @@ export function getCatalogPricingContainer(): CatalogPricingContainer {
   if (!_container) {
     const catalogPricingApi = getModuleApiService("CATALOGPRICING");
     const organizationCoreApi = getModuleApiService("ORGANIZATIONCORE");
-    const partyKernelApi = getModuleApiService("PARTYKERNEL");
+    const partyKernelApi = getModuleApiService("CONTACTS");
 
     wireModuleApiLifecycle(catalogPricingApi);
     wireModuleApiLifecycle(organizationCoreApi);

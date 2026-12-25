@@ -10,8 +10,8 @@ export const Route = createFileRoute("/_modules/contacts/directory/$id")({
   component: PartyProfilePage,
   head: () =>
     routeHead({
-      title: "Party Profile | SCRIPE",
-      description: "Comprehensive party identity, contacts, roles, and relationships.",
+      title: "Contact Profile | SCRIPE",
+      description: "Comprehensive contact identity, channels, roles, and relationships.",
     }),
   pendingComponent: DetailRecordPending,
   errorComponent: PageError,

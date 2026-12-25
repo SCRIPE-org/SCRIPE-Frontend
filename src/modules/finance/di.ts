@@ -58,7 +58,7 @@ export function getFinanceContainer(): FinanceContainer {
 
   const financeApi = getModuleApiService("FINANCE");
   const orgApi = getModuleApiService("ORGANIZATIONCORE");
-  const partyApi = getModuleApiService("PARTYKERNEL");
+  const partyApi = getModuleApiService("CONTACTS");
   wireModuleApiLifecycle(financeApi);
   wireModuleApiLifecycle(orgApi);
   wireModuleApiLifecycle(partyApi);

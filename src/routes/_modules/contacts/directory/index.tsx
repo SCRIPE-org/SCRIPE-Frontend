@@ -15,8 +15,8 @@ export const Route = createFileRoute("/_modules/contacts/directory/")({
   component: PartiesPage,
   head: () =>
     routeHead({
-      title: "Parties",
-      description: "Manage Parties",
+      title: "Contacts Directory",
+      description: "Manage people and organizations in the Contacts directory.",
     }),
   pendingComponent: Loading,
   errorComponent: PageError,
