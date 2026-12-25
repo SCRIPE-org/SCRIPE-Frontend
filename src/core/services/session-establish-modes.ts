@@ -39,12 +39,12 @@ const STATIC_MODES: Partial<Record<SessionEstablishMode, StaticModeConfig>> = {
   "admin-login": {
     canonicalPath: "/api/v1/auth/user/login",
     method: "POST",
-    defaultPrincipalType: "admin",
+    defaultPrincipalType: "user",
   },
   "admin-2fa": {
     canonicalPath: "/api/v1/auth/user/2fa/verify",
     method: "POST",
-    defaultPrincipalType: "admin",
+    defaultPrincipalType: "user",
   },
   "customer-account-2fa": {
     canonicalPath: "/api/v1/auth/customer-account/2fa/verify",
@@ -54,41 +54,41 @@ const STATIC_MODES: Partial<Record<SessionEstablishMode, StaticModeConfig>> = {
   "magic-link-verify": {
     canonicalPath: "/api/v1/auth/magic-link/verify",
     method: "POST",
-    defaultPrincipalType: "admin",
+    defaultPrincipalType: "user",
   },
   "phone-otp-verify": {
     canonicalPath: "/api/v1/auth/phone-otp/verify",
     method: "POST",
-    defaultPrincipalType: "admin",
+    defaultPrincipalType: "user",
   },
   "passkey-verify": {
     canonicalPath: "/api/v1/auth/passkeys/authentication/verify",
     method: "POST",
-    defaultPrincipalType: "admin",
+    defaultPrincipalType: "user",
   },
   "workspace-selection": {
     canonicalPath: "/api/v1/auth/oidc/complete-workspace-selection",
     method: "POST",
-    defaultPrincipalType: "admin",
+    defaultPrincipalType: "user",
   },
   "force-change-password": {
     canonicalPath: "/api/v1/auth/user/force-change-password",
     method: "POST",
-    defaultPrincipalType: "admin",
+    defaultPrincipalType: "user",
     requiresRefreshInjection: true,
     forwardAuth: true,
   },
   "stop-impersonation": {
     canonicalPath: "/api/v1/auth/user/stop-impersonation",
     method: "POST",
-    defaultPrincipalType: "admin",
+    defaultPrincipalType: "user",
     requiresRefreshInjection: true,
     forwardAuth: true,
   },
   "revoke-other-sessions": {
     canonicalPath: "/api/v1/auth/user/sessions/revoke-all",
     method: "POST",
-    defaultPrincipalType: "admin",
+    defaultPrincipalType: "user",
     requiresRefreshInjection: true,
     forwardAuth: true,
     forwardSudo: true,
@@ -195,7 +195,7 @@ export function resolveSessionEstablishPlan(
         canonicalPath: `/api/v1/auth/qr-login/session/${sessionId}/status`,
         method: "GET",
         bodyJson: "",
-        defaultPrincipalType: "admin",
+        defaultPrincipalType: "user",
         forwardAuth: false,
         forwardSudo: false,
         consumeSsoNonce: false,
@@ -209,7 +209,7 @@ export function resolveSessionEstablishPlan(
       return { ok: false, response: noStoreJson({ error: "invalid_target_identifier" }, 400) };
     }
     const parsedCookie = readRelayCookie(request, ctx.isSecureTransport);
-    if (!parsedCookie || parsedCookie.principalType !== "admin") {
+    if (!parsedCookie || parsedCookie.principalType !== "user") {
       const unauthorized = noStoreJson({ error: "missing_refresh_session" }, 401);
       clearRelayCookies(unauthorized, ctx.isSecureTransport);
       return { ok: false, response: unauthorized };
@@ -223,7 +223,7 @@ export function resolveSessionEstablishPlan(
         canonicalPath: `/api/v1/users/${adminId}/change-password`,
         method: "POST",
         bodyJson: JSON.stringify(cleanBody),
-        defaultPrincipalType: "admin",
+        defaultPrincipalType: "user",
         forwardAuth: true,
         forwardSudo: true,
         consumeSsoNonce: false,
@@ -243,7 +243,7 @@ export function resolveSessionEstablishPlan(
         canonicalPath: `/api/v1/auth/user/impersonate/${adminId}`,
         method: "POST",
         bodyJson: JSON.stringify({}),
-        defaultPrincipalType: "admin",
+        defaultPrincipalType: "user",
         forwardAuth: true,
         forwardSudo: true,
         consumeSsoNonce: false,
@@ -265,7 +265,7 @@ export function resolveSessionEstablishPlan(
 
   if (staticSpec.requiresRefreshInjection) {
     const parsedCookie = readRelayCookie(request, ctx.isSecureTransport);
-    if (!parsedCookie || parsedCookie.principalType !== "admin") {
+    if (!parsedCookie || parsedCookie.principalType !== "user") {
       const unauthorized = noStoreJson({ error: "missing_refresh_session" }, 401);
       clearRelayCookies(unauthorized, ctx.isSecureTransport);
       return { ok: false, response: unauthorized };
