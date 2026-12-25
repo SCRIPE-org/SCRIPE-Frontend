@@ -21,7 +21,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
       const map: Record<string, string> = {
         "venueNav.resources": "Resources & Spaces",
         "venueNav.allResources": "Resources & Spaces",
-        "venueNav.addCourt": "+ Add Resource / Space",
+        "venueNav.addCourt": "Add Resource / Space",
         "venueNav.advancedSetup": "Settings",
         "venueNav.money": "Money",
         "venueNav.receivables": "Receivables",
@@ -67,7 +67,7 @@ describe("VenueNav", () => {
     expect(resourcesLinks.length).toBeGreaterThanOrEqual(1);
     expect(resourcesLinks[0]).toHaveAttribute("href", "/venue/resources");
 
-    const addCourtLink = screen.getByRole("link", { name: /\+ add resource \/ space/i });
+    const addCourtLink = screen.getByRole("link", { name: /add resource \/ space/i });
     expect(addCourtLink).toHaveAttribute("href", "/venue/resources?setup=new");
 
     const settingsLink = screen.getByRole("link", { name: /settings/i });

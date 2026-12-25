@@ -236,7 +236,7 @@ export function VenueNav({ attentionCount = 0, className = "", hidePrimaryBar = 
       },
       {
         href: "/venue/resources?setup=new",
-        label: t("venueNav.addCourt", { defaultValue: "+ Add Resource / Space" }),
+        label: t("venueNav.addCourt", { defaultValue: "Add Resource / Space" }),
         icon: Plus,
         active: false,
       },
