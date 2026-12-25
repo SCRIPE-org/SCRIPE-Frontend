@@ -61,11 +61,7 @@ describe("UI/UX craft, heading hierarchy, locale, and primitive contracts", () =
 
   it("renders UnactivatedAccountAlert title without skipping heading levels", () => {
     const { container } = render(
-      <UnactivatedAccountAlert
-        t={(key) => key}
-        isLoading={false}
-        onResendSetupEmail={vi.fn()}
-      />,
+      <UnactivatedAccountAlert t={(key) => key} isLoading={false} onResendSetupEmail={vi.fn()} />,
     );
 
     expect(screen.getByRole("alert")).toBeInTheDocument();
@@ -117,9 +113,7 @@ describe("UI/UX craft, heading hierarchy, locale, and primitive contracts", () =
   });
 
   it("renders CreatableCombobox trigger at h-10 with a hit-area-safe clear button", () => {
-    render(
-      <CreatableCombobox options={["Maadi", "Zamalek"]} value="Maadi" onChange={vi.fn()} />,
-    );
+    render(<CreatableCombobox options={["Maadi", "Zamalek"]} value="Maadi" onChange={vi.fn()} />);
 
     const combobox = screen.getByRole("combobox");
     expect(combobox.className).toContain("h-10");
@@ -132,7 +126,9 @@ describe("UI/UX craft, heading hierarchy, locale, and primitive contracts", () =
 
   it("guards Arabic glyphs against synthetic italics in globals.css and raises profile SVG labels to 11", () => {
     const css = readFileSync(resolve(process.cwd(), "src/shell/globals.css"), "utf8");
-    expect(css).toMatch(/:is\(html\[lang="ar"\],\s*\[lang="ar"\],\s*:lang\(ar\)\)\s*\.italic\s*\{\s*font-style:\s*normal;\s*\}/);
+    expect(css).toMatch(
+      /:is\(html\[lang="ar"\],\s*\[lang="ar"\],\s*:lang\(ar\)\)\s*\.italic\s*\{\s*font-style:\s*normal;\s*\}/,
+    );
 
     const svgOverlay = readFileSync(
       resolve(

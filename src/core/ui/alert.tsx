@@ -11,8 +11,7 @@ import { cn } from "@core/common/utils";
  * directions in the icon layout (`left-4`, `pl-7`), so every alert in the
  * product put its glyph on the WRONG side in Arabic and overlapped its own
  * text. It also carried a `[&>svg+div]:translate-y-[-3px]` nudge that matched
- * nothing: AlertTitle renders an h5, so the adjacent-sibling selector never
- * fired.
+ * nothing when AlertTitle previously rendered an h5 (it now defaults to div).
  *
  * What changed:
  *  • logical properties throughout — `start-4` / `ps-7` — so RTL is correct by

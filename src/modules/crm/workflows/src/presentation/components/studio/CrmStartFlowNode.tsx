@@ -15,8 +15,7 @@ export interface StartNodeData extends Record<string, unknown> {
 export type StartFlowNode = Node<StartNodeData, "startNode">;
 
 function CrmStartFlowNodeComponent({ id, data, selected }: NodeProps<StartFlowNode>) {
-  const { t, language } = useI18n();
-  const isAr = data?.isAr ?? language === "ar";
+  const { t } = useI18n();
   const label = data?.label || t("crmWorkflows.workflowStudio.startNode");
 
   return (
@@ -49,9 +48,7 @@ function CrmStartFlowNodeComponent({ id, data, selected }: NodeProps<StartFlowNo
         <span className="relative inline-flex rounded-full h-2 w-2 bg-success" />
       </span>
 
-      <span
-        className={`text-[11px] font-bold text-nx-ink select-none ${!isAr ? "font-mono tracking-wider uppercase" : ""}`}
-      >
+      <span className="text-[11px] font-bold text-nx-ink select-none ltr:font-mono ltr:tracking-wider ltr:uppercase">
         {label}
       </span>
 

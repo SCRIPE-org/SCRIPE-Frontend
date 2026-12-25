@@ -63,9 +63,7 @@ export function CrmWorkflowTransitionRulesSection({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between pt-1">
-        <span
-          className={`text-[11px] text-nx-ink-2 font-semibold ${!isAr ? "font-mono uppercase tracking-wider" : ""}`}
-        >
+        <span className="text-[11px] text-nx-ink-2 font-semibold ltr:font-mono ltr:uppercase ltr:tracking-wider">
           {t("crmWorkflows.pipelinesPage.rulesFourCategoriesHeader")}
         </span>
         <Button
