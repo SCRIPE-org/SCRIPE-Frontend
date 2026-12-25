@@ -5,14 +5,14 @@ import { PartyPerson } from "../../../../party-person/src/domain/entities/PartyP
 import { ContactPoint } from "@modules/contacts/contact-point/src/domain/entities/ContactPoint";
 import { PartyRole } from "../../../../party-role/src/domain/entities/PartyRole";
 import { PartyRelationship } from "../../../../party-relationship/src/domain/entities/PartyRelationship";
-import { MergeCandidate } from "../../../../merge-candidate/src/domain/entities/MergeCandidate";
+import { MergeCandidate } from "@modules/contacts/merge-candidate/src/domain/entities/MergeCandidate";
 import type { IPartyService } from "../../domain/interfaces/IPartyService";
 import type { IPartyPersonRepository } from "../../../../party-person/src/domain/interfaces/IPartyPersonRepository";
 import type { IPartyOrganizationRepository } from "../../../../party-organization/src/domain/interfaces/IPartyOrganizationRepository";
 import type { IContactPointRepository } from "@modules/contacts/contact-point/src/domain/interfaces/IContactPointRepository";
 import type { IPartyRoleRepository } from "../../../../party-role/src/domain/interfaces/IPartyRoleRepository";
 import type { IPartyRelationshipRepository } from "../../../../party-relationship/src/domain/interfaces/IPartyRelationshipRepository";
-import type { IMergeCandidateRepository } from "../../../../merge-candidate/src/domain/interfaces/IMergeCandidateRepository";
+import type { IMergeCandidateRepository } from "@modules/contacts/merge-candidate/src/domain/interfaces/IMergeCandidateRepository";
 
 describe("PartyRepository", () => {
   const partyService = {
@@ -273,8 +273,8 @@ describe("PartyRepository", () => {
         items: [
           new MergeCandidate({
             id: "mc-1",
-            primaryPartyId: "p-1",
-            duplicatePartyId: "p-legacy-9",
+            primaryContactId: "p-1",
+            duplicateContactId: "p-legacy-9",
             status: "Pending",
             reason: "Phone match",
             matchScore: 0.95,
@@ -755,7 +755,7 @@ describe("PartyRepository", () => {
         expect.objectContaining({ partyId: "p-scale-150" }),
       );
       expect(mergeCandidateRepo.getAll).toHaveBeenCalledWith(
-        expect.objectContaining({ partyId: "p-scale-150" }),
+        expect.objectContaining({ contactId: "p-scale-150" }),
       );
     });
   });

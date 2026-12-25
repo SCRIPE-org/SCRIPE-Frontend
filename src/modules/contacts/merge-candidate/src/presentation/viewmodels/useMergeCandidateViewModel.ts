@@ -7,7 +7,8 @@
 "use client";
 
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
-import { getPartyKernelContainer } from "../../../../di";
+import { qk } from "@core/common/query-keys";
+import { getPartyKernelContainer } from "@modules/party-kernel/di";
 import type { MergeCandidate } from "../../domain/entities/MergeCandidate";
 import { useCallback } from "react";
 
@@ -18,7 +19,7 @@ export function useMergeCandidateViewModel() {
   const { mergeCandidateRepository, partyRepository } = getPartyKernelContainer();
 
   const vm = useCrudViewModel(
-    ["mergeCandidate"],
+    [...qk.contacts.crud("merge-candidate")],
     {
       getAll: async (params) => {
         const res = await mergeCandidateRepository.getAll({
@@ -51,7 +52,7 @@ export function useMergeCandidateViewModel() {
     { deferSuccessEffects: true },
   );
 
-  const lookupParties = useCallback(
+  const lookupContacts = useCallback(
     async (query: string) => {
       const res = await partyRepository.lookupContacts({
         search: query,
@@ -66,5 +67,5 @@ export function useMergeCandidateViewModel() {
     [partyRepository],
   );
 
-  return { vm, lookupParties };
+  return { vm, lookupContacts };
 }

@@ -122,7 +122,7 @@ export function usePartyProfileWorkspace(
       }
     }
     for (const mc of canViewHistory ? (profile.mergeCandidates ?? []) : []) {
-      const otherId = mc.primaryPartyId === partyId ? mc.duplicatePartyId : mc.primaryPartyId;
+      const otherId = mc.primaryContactId === partyId ? mc.duplicateContactId : mc.primaryContactId;
       if (otherId && otherId !== partyId) {
         otherIds.add(otherId);
       }

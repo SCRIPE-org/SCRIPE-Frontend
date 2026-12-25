@@ -2,7 +2,7 @@ import { renderHook, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useContactsOverviewViewModel } from "./useContactsOverviewViewModel";
 import { Party } from "../../domain/entities/Party";
-import { MergeCandidate } from "../../../../merge-candidate/src/domain/entities/MergeCandidate";
+import { MergeCandidate } from "@modules/contacts/merge-candidate/src/domain/entities/MergeCandidate";
 
 const mockPartyRepo = {
   getAll: vi.fn(),
@@ -54,8 +54,8 @@ vi.mock("@tanstack/react-query", () => ({
         mergeCandidates: [
           new MergeCandidate({
             id: "mc-1",
-            primaryPartyId: "p-recent-1",
-            duplicatePartyId: "p-dup-2",
+            primaryContactId: "p-recent-1",
+            duplicateContactId: "p-dup-2",
             status: "Pending",
             reason: "Phone match",
             matchScore: 0.92,

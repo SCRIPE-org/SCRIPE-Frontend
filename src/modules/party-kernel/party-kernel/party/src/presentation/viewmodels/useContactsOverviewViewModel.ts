@@ -10,7 +10,7 @@ import type {
   CreateOrganizationParams,
 } from "../../domain/interfaces/IPartyRepository";
 import type { Party } from "../../domain/entities/Party";
-import type { MergeCandidate } from "../../../../merge-candidate/src/domain/entities/MergeCandidate";
+import type { MergeCandidate } from "@modules/contacts/merge-candidate/src/domain/entities/MergeCandidate";
 
 /**
  * Aggregated statistics and recent contacts for the Contacts Overview page.

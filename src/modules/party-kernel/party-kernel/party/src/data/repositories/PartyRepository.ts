@@ -20,7 +20,7 @@ import type { IPartyOrganizationRepository } from "../../../../party-organizatio
 import type { IContactPointRepository } from "@modules/contacts/contact-point/src/domain/interfaces/IContactPointRepository";
 import type { IPartyRoleRepository } from "../../../../party-role/src/domain/interfaces/IPartyRoleRepository";
 import type { IPartyRelationshipRepository } from "../../../../party-relationship/src/domain/interfaces/IPartyRelationshipRepository";
-import type { IMergeCandidateRepository } from "../../../../merge-candidate/src/domain/interfaces/IMergeCandidateRepository";
+import type { IMergeCandidateRepository } from "@modules/contacts/merge-candidate/src/domain/interfaces/IMergeCandidateRepository";
 
 import { Party } from "../../domain/entities/Party";
 import { PartyProfile } from "../../domain/entities/PartyProfile";
@@ -95,7 +95,7 @@ export class PartyRepository implements IPartyRepository {
         ? this.relationshipRepo.getAll({ page: 1, pageSize: 100, partyId: id })
         : Promise.resolve({ items: [] }),
       options?.includeMergeCandidates !== false && this.mergeCandidateRepo
-        ? this.mergeCandidateRepo.getAll({ page: 1, pageSize: 100, partyId: id })
+        ? this.mergeCandidateRepo.getAll({ page: 1, pageSize: 100, contactId: id })
         : Promise.resolve({ items: [] }),
     ]);
 
@@ -129,7 +129,7 @@ export class PartyRepository implements IPartyRepository {
     const mergeCandidates =
       mergeCandidatesResult.status === "fulfilled"
         ? mergeCandidatesResult.value.items.filter(
-            (m) => m.primaryPartyId === id || m.duplicatePartyId === id,
+            (m) => m.primaryContactId === id || m.duplicateContactId === id,
           )
         : [];
 

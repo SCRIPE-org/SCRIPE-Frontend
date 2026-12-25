@@ -9,7 +9,7 @@ import NotFound from "@/shell/modules/NotFound";
  * TanStack route that imports and renders the MergeCandidate list view.
  */
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
-import { MergeCandidateListView } from "@modules/party-kernel/merge-candidate/src/presentation/views/MergeCandidateListView";
+import { MergeCandidateListView } from "@modules/contacts/merge-candidate/src/presentation/views/MergeCandidateListView";
 
 export const Route = createFileRoute("/_modules/party-kernel/merge-candidates")({
   component: MergeCandidatesPage,

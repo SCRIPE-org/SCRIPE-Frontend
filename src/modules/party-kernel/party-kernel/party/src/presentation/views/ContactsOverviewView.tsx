@@ -332,7 +332,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
                         size="sm"
                         className="h-7 w-full text-xs"
                         onClick={() =>
-                          router.push(`/party-kernel/parties/${candidate.primaryPartyId}`)
+                          router.push(`/party-kernel/parties/${candidate.primaryContactId}`)
                         }
                       >
                         {t("party.profile.reviewMerge")}

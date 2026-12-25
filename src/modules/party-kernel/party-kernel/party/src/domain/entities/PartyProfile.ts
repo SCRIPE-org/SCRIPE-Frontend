@@ -10,7 +10,7 @@ import type { PartyOrganization } from "../../../../party-organization/src/domai
 import type { ContactPoint } from "@modules/contacts/contact-point/src/domain/entities/ContactPoint";
 import type { PartyRole } from "../../../../party-role/src/domain/entities/PartyRole";
 import type { PartyRelationship } from "../../../../party-relationship/src/domain/entities/PartyRelationship";
-import type { MergeCandidate } from "../../../../merge-candidate/src/domain/entities/MergeCandidate";
+import type { MergeCandidate } from "@modules/contacts/merge-candidate/src/domain/entities/MergeCandidate";
 
 /**
  * Underlying composite data for a PartyProfile

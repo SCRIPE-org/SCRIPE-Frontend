@@ -17,8 +17,8 @@ export class MergeCandidateMapper {
   static toEntity(model: MergeCandidateModel): MergeCandidate {
     const data: MergeCandidateData = {
       id: model.id,
-      primaryPartyId: model.primaryPartyId,
-      duplicatePartyId: model.duplicatePartyId,
+      primaryContactId: model.primaryContactId,
+      duplicateContactId: model.duplicateContactId,
       status: model.status,
       reason: model.reason,
       createdAt: model.createdAt,
@@ -34,8 +34,8 @@ export class MergeCandidateMapper {
   static toModel(entity: MergeCandidate): MergeCandidateModel {
     return new MergeCandidateModel(
       entity.id,
-      entity.primaryPartyId,
-      entity.duplicatePartyId,
+      entity.primaryContactId,
+      entity.duplicateContactId,
       entity.status,
       entity.reason,
       entity.createdAt,

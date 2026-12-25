@@ -276,7 +276,7 @@ import {
 import {
   en as mergeCandidateEn,
   ar as mergeCandidateAr,
-} from "@modules/party-kernel/merge-candidate/locales";
+} from "@modules/contacts/merge-candidate/locales";
 
 // ─── Venue (9 sub-modules) ──────────────────────────────────────────────────
 import { en as venueProfileEn, ar as venueProfileAr } from "@modules/venue/venue-profile/locales";

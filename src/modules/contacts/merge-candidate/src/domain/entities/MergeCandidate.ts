@@ -9,8 +9,8 @@
  */
 export interface MergeCandidateData {
   id: string;
-  primaryPartyId: string;
-  duplicatePartyId: string;
+  primaryContactId: string;
+  duplicateContactId: string;
   status: string;
   reason: string;
   /** Confidence score (0-1) that the two parties are the same entity. */
@@ -29,12 +29,12 @@ export class MergeCandidate {
     return this.data.id;
   }
 
-  get primaryPartyId(): string {
-    return this.data.primaryPartyId;
+  get primaryContactId(): string {
+    return this.data.primaryContactId;
   }
 
-  get duplicatePartyId(): string {
-    return this.data.duplicatePartyId;
+  get duplicateContactId(): string {
+    return this.data.duplicateContactId;
   }
 
   get status(): string {

@@ -11,8 +11,8 @@
  */
 export interface MergeCandidateJson {
   id: string;
-  primaryPartyId: string;
-  duplicatePartyId: string;
+  primaryContactId: string;
+  duplicateContactId: string;
   status: string;
   reason: string;
   matchScore?: number;
@@ -41,8 +41,8 @@ export interface MergeCandidateListResponseJson {
 export class MergeCandidateModel {
   constructor(
     public readonly id: string,
-    public readonly primaryPartyId: string,
-    public readonly duplicatePartyId: string,
+    public readonly primaryContactId: string,
+    public readonly duplicateContactId: string,
     public readonly status: string,
     public readonly reason: string,
     public readonly createdAt: string,
@@ -56,8 +56,8 @@ export class MergeCandidateModel {
   static fromJson(json: MergeCandidateJson): MergeCandidateModel {
     return new MergeCandidateModel(
       json.id,
-      json.primaryPartyId,
-      json.duplicatePartyId,
+      json.primaryContactId,
+      json.duplicateContactId,
       json.status,
       json.reason,
       json.createdAt,
@@ -72,8 +72,8 @@ export class MergeCandidateModel {
   toJson(): MergeCandidateJson {
     return {
       id: this.id,
-      primaryPartyId: this.primaryPartyId,
-      duplicatePartyId: this.duplicatePartyId,
+      primaryContactId: this.primaryContactId,
+      duplicateContactId: this.duplicateContactId,
       status: this.status,
       reason: this.reason,
       createdAt: this.createdAt,

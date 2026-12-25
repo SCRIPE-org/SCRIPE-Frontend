@@ -27,7 +27,7 @@ const STATUS_TONE: Record<string, "warning" | "success" | "danger" | "info" | "n
   Merged: "info",
 };
 
-// Party IDs are raw GUIDs with no denormalized name on this entity (or on the backend
+// Contact IDs are raw GUIDs with no denormalized name on this entity (or on the backend
 // DTO) to fall back to — shorten for table legibility, keep the full value in a tooltip.
 function shortId(id: string | undefined): string {
   if (!id) return "-";
@@ -39,8 +39,8 @@ function shortId(id: string | undefined): string {
  * Documentation for module export
  */
 export const MergeCandidateListView = React.memo(function MergeCandidateListView() {
-  useModuleLocales(() => import("../../../locales"), "party-kernel.mergeCandidate");
-  const { vm, lookupParties } = useMergeCandidateViewModel();
+  useModuleLocales(() => import("../../../locales"), "contacts.mergeCandidate");
+  const { vm, lookupContacts } = useMergeCandidateViewModel();
   const { t, language } = useI18n();
 
   const STATUS_OPTIONS = [
@@ -52,8 +52,8 @@ export const MergeCandidateListView = React.memo(function MergeCandidateListView
 
   const columns: DataGridColumn<MergeCandidate>[] = [
     {
-      key: "primaryPartyId",
-      label: t("mergeCandidate.columns.primaryPartyId"),
+      key: "primaryContactId",
+      label: t("mergeCandidate.columns.primaryContactId"),
       sortable: true,
       locked: true,
       priority: "core",
@@ -64,8 +64,8 @@ export const MergeCandidateListView = React.memo(function MergeCandidateListView
       ),
     },
     {
-      key: "duplicatePartyId",
-      label: t("mergeCandidate.columns.duplicatePartyId"),
+      key: "duplicateContactId",
+      label: t("mergeCandidate.columns.duplicateContactId"),
       sortable: true,
       priority: "core",
       render: (value: string) => (
@@ -129,30 +129,30 @@ export const MergeCandidateListView = React.memo(function MergeCandidateListView
     integratedToolbar: true,
     kpiStyle: "compact",
     enableDensityToggle: true,
-    tableId: "party-kernel.merge-candidates",
+    tableId: "contacts.merge-candidates",
     defaultSummaryCollapsed: true,
     titleKey: "mergeCandidate.title",
     subtitleKey: "mergeCandidate.description",
     resource: "merge-candidates",
-    entityTypeKey: "party.merge-candidate",
+    entityTypeKey: "contacts.merge-candidate",
     columns,
     createFields: [
       {
-        name: "primaryPartyId",
-        label: t("mergeCandidate.form.primaryPartyId"),
+        name: "primaryContactId",
+        label: t("mergeCandidate.form.primaryContactId"),
         type: "server-select" as const,
         searchType: "server" as const,
-        onServerSearch: lookupParties,
-        placeholder: t("mergeCandidate.form.primaryPartyIdPlaceholder"),
+        onServerSearch: lookupContacts,
+        placeholder: t("mergeCandidate.form.primaryContactIdPlaceholder"),
         required: true,
       },
       {
-        name: "duplicatePartyId",
-        label: t("mergeCandidate.form.duplicatePartyId"),
+        name: "duplicateContactId",
+        label: t("mergeCandidate.form.duplicateContactId"),
         type: "server-select" as const,
         searchType: "server" as const,
-        onServerSearch: lookupParties,
-        placeholder: t("mergeCandidate.form.duplicatePartyIdPlaceholder"),
+        onServerSearch: lookupContacts,
+        placeholder: t("mergeCandidate.form.duplicateContactIdPlaceholder"),
         required: true,
       },
       {
@@ -173,21 +173,21 @@ export const MergeCandidateListView = React.memo(function MergeCandidateListView
     editFields: [
       { name: "id", type: "hidden" as const, required: true },
       {
-        name: "primaryPartyId",
-        label: t("mergeCandidate.form.primaryPartyId"),
+        name: "primaryContactId",
+        label: t("mergeCandidate.form.primaryContactId"),
         type: "server-select" as const,
         searchType: "server" as const,
-        onServerSearch: lookupParties,
-        placeholder: t("mergeCandidate.form.primaryPartyIdPlaceholder"),
+        onServerSearch: lookupContacts,
+        placeholder: t("mergeCandidate.form.primaryContactIdPlaceholder"),
         required: true,
       },
       {
-        name: "duplicatePartyId",
-        label: t("mergeCandidate.form.duplicatePartyId"),
+        name: "duplicateContactId",
+        label: t("mergeCandidate.form.duplicateContactId"),
         type: "server-select" as const,
         searchType: "server" as const,
-        onServerSearch: lookupParties,
-        placeholder: t("mergeCandidate.form.duplicatePartyIdPlaceholder"),
+        onServerSearch: lookupContacts,
+        placeholder: t("mergeCandidate.form.duplicateContactIdPlaceholder"),
         required: true,
       },
       {
@@ -206,15 +206,15 @@ export const MergeCandidateListView = React.memo(function MergeCandidateListView
       },
     ],
     createInitialValues: {
-      primaryPartyId: "",
-      duplicatePartyId: "",
+      primaryContactId: "",
+      duplicateContactId: "",
       status: "",
       reason: "",
     },
     editInitialValues: (item: MergeCandidate) => ({
       id: item.id,
-      primaryPartyId: item.primaryPartyId,
-      duplicatePartyId: item.duplicatePartyId,
+      primaryContactId: item.primaryContactId,
+      duplicateContactId: item.duplicateContactId,
       status: item.status,
       reason: item.reason,
     }),

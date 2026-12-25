@@ -81,7 +81,7 @@ export function ProfileHistory({ profile, vm }: PartyProfilePanel) {
                 <div className="space-y-3">
                   {profile.mergeCandidates.map((m) => {
                     const otherDuplicateId =
-                      m.primaryPartyId === partyId ? m.duplicatePartyId : m.primaryPartyId;
+                      m.primaryContactId === partyId ? m.duplicateContactId : m.primaryContactId;
                     const dupInfo = otherDuplicateId
                       ? vm.relatedPartiesMap[otherDuplicateId]
                       : undefined;

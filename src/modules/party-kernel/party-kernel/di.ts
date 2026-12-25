@@ -47,10 +47,10 @@ import type { IContactPointService } from "@modules/contacts/contact-point/src/d
 import type { IContactPointRepository } from "@modules/contacts/contact-point/src/domain/interfaces/IContactPointRepository";
 
 // MergeCandidate
-import { MergeCandidateService } from "./merge-candidate/src/data/services/MergeCandidateService";
-import { MergeCandidateRepository } from "./merge-candidate/src/data/repositories/MergeCandidateRepository";
-import type { IMergeCandidateService } from "./merge-candidate/src/domain/interfaces/IMergeCandidateService";
-import type { IMergeCandidateRepository } from "./merge-candidate/src/domain/interfaces/IMergeCandidateRepository";
+import { MergeCandidateService } from "@modules/contacts/merge-candidate/src/data/services/MergeCandidateService";
+import { MergeCandidateRepository } from "@modules/contacts/merge-candidate/src/data/repositories/MergeCandidateRepository";
+import type { IMergeCandidateService } from "@modules/contacts/merge-candidate/src/domain/interfaces/IMergeCandidateService";
+import type { IMergeCandidateRepository } from "@modules/contacts/merge-candidate/src/domain/interfaces/IMergeCandidateRepository";
 
 export interface PartyKernelContainer {
   // Party
