@@ -8,7 +8,7 @@
 
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
 import { qk } from "@core/common/query-keys";
-import { getPartyKernelContainer } from "@modules/party-kernel/di";
+import { getPartyKernelContainer } from "@modules/contacts/di";
 import type { MergeCandidate } from "../../domain/entities/MergeCandidate";
 import { useCallback } from "react";
 

@@ -4,7 +4,7 @@ import DetailRecordPending from "@/shell/modules/pending/DetailRecordPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
-import { PartyProfileView } from "@modules/party-kernel/party/src/presentation/views/PartyProfileView";
+import { PartyProfileView } from "@modules/contacts/contact/src/presentation/views/PartyProfileView";
 
 export const Route = createFileRoute("/_modules/party-kernel/parties/$id")({
   component: PartyProfilePage,

@@ -9,7 +9,7 @@ import NotFound from "@/shell/modules/NotFound";
  * TanStack route that imports and renders the Party list view.
  */
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
-import { PartyListView } from "@modules/party-kernel/party/src/presentation/views/PartyListView";
+import { PartyListView } from "@modules/contacts/contact/src/presentation/views/PartyListView";
 
 export const Route = createFileRoute("/_modules/party-kernel/parties/")({
   component: PartiesPage,

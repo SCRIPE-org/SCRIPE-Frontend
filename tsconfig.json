@@ -57,8 +57,6 @@
       "@modules/organization-core/*": ["./src/modules/organization-core/*"],
       "@modules/contacts": ["./src/modules/contacts"],
       "@modules/contacts/*": ["./src/modules/contacts/*"],
-      "@modules/party-kernel": ["./src/modules/party-kernel/party-kernel"],
-      "@modules/party-kernel/*": ["./src/modules/party-kernel/party-kernel/*"],
       "@modules/plugins": ["./src/modules/plugins/plugins"],
       "@modules/plugins/*": ["./src/modules/plugins/plugins/*"],
       "@modules/profile": ["./src/modules/shared/profile"],

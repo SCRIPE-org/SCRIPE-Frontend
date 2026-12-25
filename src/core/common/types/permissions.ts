@@ -24,7 +24,7 @@ import { COMPLIANCE_PERMISSIONS } from "@modules/compliance/permission-constants
 import { PLUGINS_PERMISSIONS } from "@modules/plugins/permission-constants";
 import { MARKETPLACE_PERMISSIONS } from "@modules/marketplace/permission-constants";
 
-import { PARTY_KERNEL_PERMISSIONS } from "@modules/party-kernel/permission-constants";
+import { PARTY_KERNEL_PERMISSIONS } from "@modules/contacts/permission-constants";
 import { ORGANIZATION_CORE_PERMISSIONS } from "@modules/organization-core/permission-constants";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import { WORK_MANAGEMENT_PERMISSIONS } from "@modules/work-management/permission-constants";

@@ -255,7 +255,7 @@ import { en as catalogPricingEn, ar as catalogPricingAr } from "@modules/catalog
 import { en as financeEn, ar as financeAr } from "@modules/finance/locales";
 
 // ─── Party Kernel (7 sub-modules) ───────────────────────────────────────────
-import { en as partyEn, ar as partyAr } from "@modules/party-kernel/party/locales";
+import { en as partyEn, ar as partyAr } from "@modules/contacts/contact/locales";
 import { en as partyRoleEn, ar as partyRoleAr } from "@modules/contacts/contact-role/locales";
 import {
   en as personProfileEn,

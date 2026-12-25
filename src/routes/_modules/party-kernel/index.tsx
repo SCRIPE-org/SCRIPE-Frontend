@@ -9,7 +9,7 @@ import NotFound from "@/shell/modules/NotFound";
  * TanStack route that imports and renders the ContactsOverviewView workspace.
  */
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
-import { ContactsOverviewView } from "@modules/party-kernel/party/src/presentation/views/ContactsOverviewView";
+import { ContactsOverviewView } from "@modules/contacts/contact/src/presentation/views/ContactsOverviewView";
 
 export const Route = createFileRoute("/_modules/party-kernel/")({
   component: PartyKernelPage,

@@ -11,10 +11,10 @@
 import { getModuleApiService } from "@/core/services/api-factory";
 
 // Party
-import { PartyService } from "./party/src/data/services/PartyService";
-import { PartyRepository } from "./party/src/data/repositories/PartyRepository";
-import type { IPartyService } from "./party/src/domain/interfaces/IPartyService";
-import type { IPartyRepository } from "./party/src/domain/interfaces/IPartyRepository";
+import { PartyService } from "./contact/src/data/services/PartyService";
+import { PartyRepository } from "./contact/src/data/repositories/PartyRepository";
+import type { IPartyService } from "./contact/src/domain/interfaces/IPartyService";
+import type { IPartyRepository } from "./contact/src/domain/interfaces/IPartyRepository";
 
 // PersonProfile
 import { PersonProfileService } from "@modules/contacts/person-profile/src/data/services/PersonProfileService";
