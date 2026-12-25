@@ -17,8 +17,8 @@ import {
   placeBlocksOnTracks,
 } from "../viewmodels/useCalendarLayout";
 
-const SLOT_WIDTH = 76;
-const BLOCK_HEIGHT = 38;
+const SLOT_WIDTH = 80;
+const BLOCK_HEIGHT = 40;
 
 interface ResourceTimelineProps {
   day: OperationsCalendarDay;
@@ -83,7 +83,7 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
         <div className="min-w-max" dir="ltr">
           <div className="flex border-b border-nx-line bg-nx-raised">
             {/* Keep positioning box aligned with parent dir="ltr" time axis so sticky start-0 / border-e stay anchored left. */}
-            <div className="sticky start-0 z-30 flex w-56 shrink-0 items-center border-e border-nx-line bg-nx-raised px-4 text-sm font-semibold">
+            <div className="sticky start-0 z-30 flex w-32 shrink-0 items-center border-e border-nx-line bg-nx-raised px-2.5 text-sm font-semibold sm:w-44 sm:px-4 md:w-56">
               <span dir={props.direction} className="w-full text-start">
                 {props.t("operationsCalendar.timeline.courtOrSpace")}
               </span>
@@ -100,7 +100,7 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
                         })
                       : undefined
                   }
-                  className="w-[76px] shrink-0 border-e border-nx-line px-2 py-3 text-xs tabular-nums text-nx-ink-2"
+                  className="w-20 shrink-0 border-e border-nx-line px-2 py-3 text-xs tabular-nums text-nx-ink-2"
                 >
                   <bdi dir="ltr">{slot.label}</bdi>
                   {slot.isDstDuplicate && (
@@ -125,7 +125,7 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
               props.day.blocks.filter((block) => block.resourceId === resource.id),
             );
             const trackCount = Math.max(1, ...placed.map((item) => item.track + 1));
-            const laneHeight = Math.max(64, trackCount * BLOCK_HEIGHT + 14);
+            const laneHeight = Math.max(64, trackCount * BLOCK_HEIGHT + 16);
 
             return (
               <div
@@ -134,7 +134,7 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
                 style={{ minHeight: laneHeight }}
                 data-resource-id={resource.id}
               >
-                <div className="sticky start-0 z-30 w-56 shrink-0 border-e border-nx-line bg-nx-surface px-4 py-3">
+                <div className="sticky start-0 z-30 w-32 shrink-0 border-e border-nx-line bg-nx-surface px-2.5 py-3 sm:w-44 sm:px-4 md:w-56">
                   <div dir={props.direction}>
                     <p dir="auto" className="line-clamp-2 text-sm font-semibold text-nx-ink">
                       {resource.name}
@@ -170,7 +170,7 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
                     return (
                       <div
                         key={slot.instantUtc}
-                        className="flex h-full w-[76px] shrink-0 border-e border-nx-line"
+                        className="flex h-full w-20 shrink-0 border-e border-nx-line"
                       >
                         {subSlots.map((sub) => {
                           const occupied = placed.some(
@@ -186,7 +186,7 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
                               variant="ghost"
                               type="button"
                               key={sub.instantUtc}
-                              className="h-full w-[38px] shrink-0 rounded-none border-e border-dashed border-nx-line p-0 outline-none last:border-e-0 hover:bg-nx-hover focus-visible:z-20 focus-visible:shadow-nx-focus"
+                              className="h-full w-10 shrink-0 rounded-none border-e border-dashed border-nx-line p-0 outline-none last:border-e-0 hover:bg-nx-hover focus-visible:z-20 focus-visible:shadow-nx-focus"
                               aria-label={
                                 occupied
                                   ? undefined

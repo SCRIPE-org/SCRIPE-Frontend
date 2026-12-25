@@ -819,7 +819,7 @@ export const Booking360View = React.memo(function Booking360View({
                           {vm.state.customer.phone}
                         </a>
                       ) : (
-                        <span className="italic text-nx-ink-3">
+                        <span className="text-nx-ink-3">
                           {t("booking360.customer.noPhone", { defaultValue: "No phone recorded" })}
                         </span>
                       )}
@@ -835,7 +835,7 @@ export const Booking360View = React.memo(function Booking360View({
                           {vm.state.customer.email}
                         </a>
                       ) : (
-                        <span className="italic text-nx-ink-3">
+                        <span className="text-nx-ink-3">
                           {t("booking360.customer.noEmail", { defaultValue: "No email recorded" })}
                         </span>
                       )}

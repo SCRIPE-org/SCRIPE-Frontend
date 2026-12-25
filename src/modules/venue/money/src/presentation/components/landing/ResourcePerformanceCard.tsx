@@ -48,7 +48,7 @@ export function ResourcePerformanceCard({
           ) : error ? (
             <div className="py-6 text-center text-xs text-nx-ink-3">{error}</div>
           ) : resourcePerformance.length === 0 ? (
-            <div className="py-8 text-center text-xs italic text-nx-ink-3">
+            <div className="py-8 text-center text-xs text-nx-ink-3">
               {t("money.landing.byCourt.noData")}
             </div>
           ) : (

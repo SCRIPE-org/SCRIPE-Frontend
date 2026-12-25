@@ -98,7 +98,7 @@ export function AvailabilityView({
                       defaultValue: "Open Operations Calendar",
                     })}
                   </span>
-                  <ArrowRight className="size-3.5" />
+                  <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
                 </Button>
               </Link>
             </div>

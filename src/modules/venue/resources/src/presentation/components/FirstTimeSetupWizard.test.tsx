@@ -36,7 +36,7 @@ describe("FirstTimeSetupWizard", () => {
     // Step 2: WHAT (Sport & Courts)
     expect(screen.getByText("2. WHAT")).toBeInTheDocument();
     expect(screen.getByDisplayValue("Padel Court 1")).toBeInTheDocument();
-    fireEvent.click(screen.getByText("+ Add Another Court / Space"));
+    fireEvent.click(screen.getByText("Add Another Court / Space"));
     expect(screen.getByDisplayValue("Padel Court 4")).toBeInTheDocument();
 
     // Click Next Step

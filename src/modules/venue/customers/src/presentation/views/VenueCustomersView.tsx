@@ -512,7 +512,7 @@ export function VenueCustomersView() {
 
                   {/* Phone */}
                   <div className="flex items-center gap-2 pt-1 text-nx-ink-2">
-                    <Phone className="size-3.5 text-nx-ink-3" />
+                    <Phone className="size-3.5 text-nx-ink-3" aria-hidden="true" />
                     <span className="text-nx-ink-3">{t("venueCustomers.contact.phone")}:</span>
                     {selectedCustomer.phone ? (
                       <a
@@ -529,7 +529,7 @@ export function VenueCustomersView() {
 
                   {/* Email */}
                   <div className="flex items-center gap-2 text-nx-ink-2">
-                    <Mail className="size-3.5 text-nx-ink-3" />
+                    <Mail className="size-3.5 text-nx-ink-3" aria-hidden="true" />
                     <span className="text-nx-ink-3">{t("venueCustomers.contact.email")}:</span>
                     {selectedCustomer.email ? (
                       <a
@@ -553,7 +553,7 @@ export function VenueCustomersView() {
                       selectedCustomer.id,
                     )}`}
                   >
-                    <CalendarDays className="size-4" />
+                    <CalendarDays className="size-4" aria-hidden="true" />
                     <span>{t("venueCustomers.bookForCustomerCTA")}</span>
                   </Link>
                 </Button>
