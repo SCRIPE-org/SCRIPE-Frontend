@@ -1,27 +1,27 @@
 /**
- * PartyRole Model (DTO)
+ * ContactRole Model (DTO)
  *
- * Represents the API data transfer object for PartyRole.
+ * Represents the API data transfer object for ContactRole.
  * Service uses this for API communication.
- * Mapper converts between PartyRoleModel <-> PartyRole Entity.
+ * Mapper converts between ContactRoleModel <-> ContactRole Entity.
  */
 
 /**
- * PartyRole JSON shape from API
+ * ContactRole JSON shape from API
  */
-export interface PartyRoleJson {
+export interface ContactRoleJson {
   id: string;
-  partyId: string;
+  contactId: string;
   roleType: string;
   createdAt: string;
   modifiedAt?: string;
 }
 
 /**
- * Paginated PartyRole list response from API
+ * Paginated ContactRole list response from API
  */
-export interface PartyRoleListResponseJson {
-  items: PartyRoleJson[];
+export interface ContactRoleListResponseJson {
+  items: ContactRoleJson[];
   totalCount: number;
   pageNumber: number;
   pageSize: number;
@@ -31,26 +31,26 @@ export interface PartyRoleListResponseJson {
 }
 
 /**
- * PartyRole Model class
+ * ContactRole Model class
  *
  * Wraps API JSON with fromJson/toJson methods.
  */
-export class PartyRoleModel {
+export class ContactRoleModel {
   constructor(
     public readonly id: string,
-    public readonly partyId: string,
+    public readonly contactId: string,
     public readonly roleType: string,
     public readonly createdAt: string,
     public readonly modifiedAt?: string,
   ) {}
 
   /**
-   * Create PartyRoleModel from API JSON
+   * Create ContactRoleModel from API JSON
    */
-  static fromJson(json: PartyRoleJson): PartyRoleModel {
-    return new PartyRoleModel(
+  static fromJson(json: ContactRoleJson): ContactRoleModel {
+    return new ContactRoleModel(
       json.id,
-      json.partyId,
+      json.contactId,
       json.roleType,
       json.createdAt,
       json.modifiedAt,
@@ -58,12 +58,12 @@ export class PartyRoleModel {
   }
 
   /**
-   * Convert PartyRoleModel to API JSON
+   * Convert ContactRoleModel to API JSON
    */
-  toJson(): PartyRoleJson {
+  toJson(): ContactRoleJson {
     return {
       id: this.id,
-      partyId: this.partyId,
+      contactId: this.contactId,
       roleType: this.roleType,
       createdAt: this.createdAt,
       modifiedAt: this.modifiedAt,

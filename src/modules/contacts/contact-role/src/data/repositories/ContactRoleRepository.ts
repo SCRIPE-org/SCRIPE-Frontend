@@ -1,8 +1,8 @@
 /**
- * PartyRole Repository Implementation
+ * ContactRole Repository Implementation
  *
- * Implements IPartyRoleRepository using the PartyRoleService.
- * Uses PartyRoleMapper to convert between Models (DTOs) and Entities.
+ * Implements IContactRoleRepository using the ContactRoleService.
+ * Uses ContactRoleMapper to convert between Models (DTOs) and Entities.
  *
  * Clean Architecture Pattern:
  * - Service handles API calls, returns Models
@@ -10,24 +10,24 @@
  * - ViewModel uses Repository, works with Entities
  */
 import type {
-  IPartyRoleRepository,
-  PartyRoleListParams,
-} from "../../domain/interfaces/IPartyRoleRepository";
-import type { IPartyRoleService } from "../../domain/interfaces/IPartyRoleService";
-import type { PartyRole } from "../../domain/entities/PartyRole";
-import { PartyRoleMapper } from "../mappers/PartyRoleMapper";
+  IContactRoleRepository,
+  ContactRoleListParams,
+} from "../../domain/interfaces/IContactRoleRepository";
+import type { IContactRoleService } from "../../domain/interfaces/IContactRoleService";
+import type { ContactRole } from "../../domain/entities/ContactRole";
+import { ContactRoleMapper } from "../mappers/ContactRoleMapper";
 
 /**
  * Documentation for module export
  */
-export class PartyRoleRepository implements IPartyRoleRepository {
-  constructor(private readonly service: IPartyRoleService) {}
+export class ContactRoleRepository implements IContactRoleRepository {
+  constructor(private readonly service: IContactRoleService) {}
 
-  async getAll(params: PartyRoleListParams) {
+  async getAll(params: ContactRoleListParams) {
     const result = await this.service.getAll(params);
 
     return {
-      items: result.items.map((model) => PartyRoleMapper.toEntity(model)),
+      items: result.items.map((model) => ContactRoleMapper.toEntity(model)),
       totalCount: result.totalCount,
       page: result.page,
       pageSize: result.pageSize,
@@ -37,9 +37,9 @@ export class PartyRoleRepository implements IPartyRoleRepository {
     };
   }
 
-  async getById(id: string): Promise<PartyRole> {
+  async getById(id: string): Promise<ContactRole> {
     const model = await this.service.getById(id);
-    return PartyRoleMapper.toEntity(model);
+    return ContactRoleMapper.toEntity(model);
   }
 
   async create(data: Record<string, unknown>): Promise<string> {

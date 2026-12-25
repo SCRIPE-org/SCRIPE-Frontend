@@ -1,13 +1,13 @@
 /**
- * IPartyRoleService Interface
+ * IContactRoleService Interface
  *
- * Defines the contract for PartyRole API operations.
- * Implemented by PartyRoleService in the data layer.
+ * Defines the contract for ContactRole API operations.
+ * Implemented by ContactRoleService in the data layer.
  */
-import type { PartyRoleModel } from "../../data/models/PartyRoleModel";
+import type { ContactRoleModel } from "../../data/models/ContactRoleModel";
 
-export interface PartyRoleListResult {
-  items: PartyRoleModel[];
+export interface ContactRoleListResult {
+  items: ContactRoleModel[];
   totalCount: number;
   page: number;
   pageSize: number;
@@ -19,14 +19,14 @@ export interface PartyRoleListResult {
 /**
  * Documentation for module export
  */
-export interface IPartyRoleService {
+export interface IContactRoleService {
   getAll(params: {
     page: number;
     pageSize: number;
     search?: string;
-    partyId?: string;
-  }): Promise<PartyRoleListResult>;
-  getById(id: string): Promise<PartyRoleModel>;
+    contactId?: string;
+  }): Promise<ContactRoleListResult>;
+  getById(id: string): Promise<ContactRoleModel>;
   create(data: Record<string, unknown>): Promise<{ id: string }>;
   update(id: string, data: Record<string, unknown>): Promise<void>;
   delete(id: string): Promise<void>;

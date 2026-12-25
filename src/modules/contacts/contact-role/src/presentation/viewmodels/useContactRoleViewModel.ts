@@ -1,27 +1,28 @@
 /**
- * PartyRole ViewModel
+ * ContactRole ViewModel
  *
- * Handles all state management for the PartyRole list view.
+ * Handles all state management for the ContactRole list view.
  * Uses useCrudViewModel for standard CRUD operations.
  */
 "use client";
 
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
-import { getPartyKernelContainer } from "../../../../di";
-import type { PartyRole } from "../../domain/entities/PartyRole";
+import { qk } from "@core/common/query-keys";
+import { getPartyKernelContainer } from "@modules/party-kernel/di";
+import type { ContactRole } from "../../domain/entities/ContactRole";
 import { useCallback } from "react";
 
 /**
  * Documentation for module export
  */
-export function usePartyRoleViewModel() {
-  const { partyRoleRepository, partyRepository } = getPartyKernelContainer();
+export function useContactRoleViewModel() {
+  const { contactRoleRepository, partyRepository } = getPartyKernelContainer();
 
   const vm = useCrudViewModel(
-    ["partyRole"],
+    [...qk.contacts.crud("contact-role")],
     {
       getAll: async (params) => {
-        const res = await partyRoleRepository.getAll({
+        const res = await contactRoleRepository.getAll({
           page: params.page,
           pageSize: params.pageSize,
           search: params.search,
@@ -37,21 +38,21 @@ export function usePartyRoleViewModel() {
         };
       },
       create: async (data) => {
-        const id = await partyRoleRepository.create(data as Record<string, unknown>);
-        return { id } as unknown as PartyRole;
+        const id = await contactRoleRepository.create(data as Record<string, unknown>);
+        return { id } as unknown as ContactRole;
       },
       update: async (id, data) => {
-        await partyRoleRepository.update(id, data as Record<string, unknown>);
-        return { id } as unknown as PartyRole;
+        await contactRoleRepository.update(id, data as Record<string, unknown>);
+        return { id } as unknown as ContactRole;
       },
       delete: async (id) => {
-        await partyRoleRepository.delete(id);
+        await contactRoleRepository.delete(id);
       },
     },
     { deferSuccessEffects: true },
   );
 
-  const lookupParties = useCallback(
+  const lookupContacts = useCallback(
     async (query: string) => {
       const res = await partyRepository.lookupContacts({
         search: query,
@@ -66,5 +67,5 @@ export function usePartyRoleViewModel() {
     [partyRepository],
   );
 
-  return { vm, lookupParties };
+  return { vm, lookupContacts };
 }

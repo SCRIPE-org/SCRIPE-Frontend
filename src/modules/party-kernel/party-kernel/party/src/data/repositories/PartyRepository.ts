@@ -18,7 +18,7 @@ import type { IPartyService } from "../../domain/interfaces/IPartyService";
 import type { IPersonProfileRepository } from "@modules/contacts/person-profile/src/domain/interfaces/IPersonProfileRepository";
 import type { IOrganizationProfileRepository } from "@modules/contacts/organization-profile/src/domain/interfaces/IOrganizationProfileRepository";
 import type { IContactPointRepository } from "@modules/contacts/contact-point/src/domain/interfaces/IContactPointRepository";
-import type { IPartyRoleRepository } from "../../../../party-role/src/domain/interfaces/IPartyRoleRepository";
+import type { IContactRoleRepository } from "@modules/contacts/contact-role/src/domain/interfaces/IContactRoleRepository";
 import type { IPartyRelationshipRepository } from "../../../../party-relationship/src/domain/interfaces/IPartyRelationshipRepository";
 import type { IMergeCandidateRepository } from "@modules/contacts/merge-candidate/src/domain/interfaces/IMergeCandidateRepository";
 
@@ -35,7 +35,7 @@ export class PartyRepository implements IPartyRepository {
     private readonly personRepo?: IPersonProfileRepository,
     private readonly organizationRepo?: IOrganizationProfileRepository,
     private readonly contactPointRepo?: IContactPointRepository,
-    private readonly roleRepo?: IPartyRoleRepository,
+    private readonly roleRepo?: IContactRoleRepository,
     private readonly relationshipRepo?: IPartyRelationshipRepository,
     private readonly mergeCandidateRepo?: IMergeCandidateRepository,
   ) {}
@@ -89,7 +89,7 @@ export class PartyRepository implements IPartyRepository {
         ? this.contactPointRepo.getAll({ page: 1, pageSize: 100, contactId: id })
         : Promise.resolve({ items: [] }),
       options?.includeRoles !== false && this.roleRepo
-        ? this.roleRepo.getAll({ page: 1, pageSize: 100, partyId: id })
+        ? this.roleRepo.getAll({ page: 1, pageSize: 100, contactId: id })
         : Promise.resolve({ items: [] }),
       options?.includeRelationships !== false && this.relationshipRepo
         ? this.relationshipRepo.getAll({ page: 1, pageSize: 100, partyId: id })
@@ -116,7 +116,7 @@ export class PartyRepository implements IPartyRepository {
 
     const roles =
       rolesResult.status === "fulfilled"
-        ? rolesResult.value.items.filter((r) => r.partyId === id)
+        ? rolesResult.value.items.filter((r) => r.contactId === id)
         : [];
 
     const relationships =
@@ -664,7 +664,7 @@ export class PartyRepository implements IPartyRepository {
       throw new Error("PartyRole repository is not wired");
     }
     return this.roleRepo.create({
-      partyId: params.partyId,
+      contactId: params.partyId,
       roleType: params.roleType,
       validFrom: params.validFrom || new Date().toISOString(),
       validTo: params.validTo,

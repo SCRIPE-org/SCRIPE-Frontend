@@ -1,7 +1,7 @@
 export const ar = {
-  partyRole: {
-    title: "أدوار الأطراف",
-    description: "إدارة أدوار الأطراف",
+  contactRole: {
+    title: "أدوار جهات الاتصال",
+    description: "إدارة أدوار جهات الاتصال",
     addNew: "إضافة",
     editTitle: "تعديل",
     deleteTitle: "حذف",
@@ -9,13 +9,13 @@ export const ar = {
     noItems: "لا توجد سجلات",
     searchPlaceholder: "بحث...",
     columns: {
-      partyId: "معرف الطرف",
+      contactId: "معرف جهة الاتصال",
       roleType: "نوع الدور",
       createdAt: "تاريخ الإنشاء",
     },
     form: {
-      partyId: "معرف الطرف",
-      partyIdPlaceholder: "أدخل معرف الطرف المرتبط",
+      contactId: "معرف جهة الاتصال",
+      contactIdPlaceholder: "أدخل معرف جهة الاتصال المرتبطة",
       roleType: "نوع الدور",
       roleTypePlaceholder: "اختر نوع الدور",
     },

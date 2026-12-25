@@ -1,7 +1,7 @@
 export const en = {
-  partyRole: {
-    title: "Party Roles",
-    description: "Manage Party Roles",
+  contactRole: {
+    title: "Contact Roles",
+    description: "Manage Contact Roles",
     addNew: "Add",
     editTitle: "Edit",
     deleteTitle: "Delete",
@@ -9,13 +9,13 @@ export const en = {
     noItems: "No records found",
     searchPlaceholder: "Search...",
     columns: {
-      partyId: "Party ID",
+      contactId: "Contact ID",
       roleType: "Role Type",
       createdAt: "Created",
     },
     form: {
-      partyId: "Party ID",
-      partyIdPlaceholder: "Enter the linked party's ID",
+      contactId: "Contact ID",
+      contactIdPlaceholder: "Enter the linked contact's ID",
       roleType: "Role Type",
       roleTypePlaceholder: "Select a role type",
     },

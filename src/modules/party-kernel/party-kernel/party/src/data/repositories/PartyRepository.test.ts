@@ -3,14 +3,14 @@ import { PartyRepository } from "./PartyRepository";
 import { PartyModel } from "../models/PartyModel";
 import { PersonProfile } from "@modules/contacts/person-profile/src/domain/entities/PersonProfile";
 import { ContactPoint } from "@modules/contacts/contact-point/src/domain/entities/ContactPoint";
-import { PartyRole } from "../../../../party-role/src/domain/entities/PartyRole";
+import { ContactRole } from "@modules/contacts/contact-role/src/domain/entities/ContactRole";
 import { PartyRelationship } from "../../../../party-relationship/src/domain/entities/PartyRelationship";
 import { MergeCandidate } from "@modules/contacts/merge-candidate/src/domain/entities/MergeCandidate";
 import type { IPartyService } from "../../domain/interfaces/IPartyService";
 import type { IPersonProfileRepository } from "@modules/contacts/person-profile/src/domain/interfaces/IPersonProfileRepository";
 import type { IOrganizationProfileRepository } from "@modules/contacts/organization-profile/src/domain/interfaces/IOrganizationProfileRepository";
 import type { IContactPointRepository } from "@modules/contacts/contact-point/src/domain/interfaces/IContactPointRepository";
-import type { IPartyRoleRepository } from "../../../../party-role/src/domain/interfaces/IPartyRoleRepository";
+import type { IContactRoleRepository } from "@modules/contacts/contact-role/src/domain/interfaces/IContactRoleRepository";
 import type { IPartyRelationshipRepository } from "../../../../party-relationship/src/domain/interfaces/IPartyRelationshipRepository";
 import type { IMergeCandidateRepository } from "@modules/contacts/merge-candidate/src/domain/interfaces/IMergeCandidateRepository";
 
@@ -87,7 +87,7 @@ describe("PartyRepository", () => {
       personRepo as unknown as IPersonProfileRepository,
       organizationRepo as unknown as IOrganizationProfileRepository,
       contactPointRepo as unknown as IContactPointRepository,
-      roleRepo as unknown as IPartyRoleRepository,
+      roleRepo as unknown as IContactRoleRepository,
       relationshipRepo as unknown as IPartyRelationshipRepository,
       mergeCandidateRepo as unknown as IMergeCandidateRepository,
     );
@@ -250,9 +250,9 @@ describe("PartyRepository", () => {
       });
       roleRepo.getAll.mockResolvedValue({
         items: [
-          new PartyRole({
+          new ContactRole({
             id: "pr-1",
-            partyId: "p-1",
+            contactId: "p-1",
             roleType: "Head Coach",
             createdAt: "2026-02-01T10:00:00Z",
           }),
@@ -749,7 +749,7 @@ describe("PartyRepository", () => {
         expect.objectContaining({ contactId: "p-scale-150" }),
       );
       expect(roleRepo.getAll).toHaveBeenCalledWith(
-        expect.objectContaining({ partyId: "p-scale-150" }),
+        expect.objectContaining({ contactId: "p-scale-150" }),
       );
       expect(relationshipRepo.getAll).toHaveBeenCalledWith(
         expect.objectContaining({ partyId: "p-scale-150" }),

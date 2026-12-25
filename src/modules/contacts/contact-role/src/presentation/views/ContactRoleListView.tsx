@@ -1,7 +1,7 @@
 /**
- * PartyRole List View
+ * ContactRole List View
  *
- * Pure UI component for displaying PartyRole list with CRUD.
+ * Pure UI component for displaying ContactRole list with CRUD.
  * Uses GenericCrudView for standard CRUD table UI.
  */
 "use client";
@@ -12,13 +12,13 @@ import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
 import type { DataGridColumn } from "@core/crud/table";
 import { Pencil, Trash2 } from "lucide-react";
-import { usePartyRoleViewModel } from "../viewmodels/usePartyRoleViewModel";
-import type { PartyRole } from "../../domain/entities/PartyRole";
+import { useContactRoleViewModel } from "../viewmodels/useContactRoleViewModel";
+import type { ContactRole } from "../../domain/entities/ContactRole";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
 import { resolveIntlLocale } from "@core/common/utils";
 
-// PartyRoleType (backend enum, serialized as its string name): Customer, Booker, Payer,
+// ContactRoleType (backend enum, serialized as its string name): Customer, Booker, Payer,
 // Partner, Vendor, AcademyOrganization.
 const TYPE_STATUS_TONE: Record<string, "neutral" | "info" | "success"> = {
   Customer: "neutral",
@@ -41,24 +41,24 @@ function shortId(id: string | undefined): string {
 /**
  * Documentation for module export
  */
-export const PartyRoleListView = React.memo(function PartyRoleListView() {
-  useModuleLocales(() => import("../../../locales"), "party-kernel.partyRole");
-  const { vm, lookupParties } = usePartyRoleViewModel();
+export const ContactRoleListView = React.memo(function ContactRoleListView() {
+  useModuleLocales(() => import("../../../locales"), "contacts.contactRole");
+  const { vm, lookupContacts } = useContactRoleViewModel();
   const { t, language } = useI18n();
 
   const TYPE_OPTIONS = [
-    { value: "Customer", label: t("partyRole.types.Customer") },
-    { value: "Booker", label: t("partyRole.types.Booker") },
-    { value: "Payer", label: t("partyRole.types.Payer") },
-    { value: "Partner", label: t("partyRole.types.Partner") },
-    { value: "Vendor", label: t("partyRole.types.Vendor") },
-    { value: "AcademyOrganization", label: t("partyRole.types.AcademyOrganization") },
+    { value: "Customer", label: t("contactRole.types.Customer") },
+    { value: "Booker", label: t("contactRole.types.Booker") },
+    { value: "Payer", label: t("contactRole.types.Payer") },
+    { value: "Partner", label: t("contactRole.types.Partner") },
+    { value: "Vendor", label: t("contactRole.types.Vendor") },
+    { value: "AcademyOrganization", label: t("contactRole.types.AcademyOrganization") },
   ];
 
-  const columns: DataGridColumn<PartyRole>[] = [
+  const columns: DataGridColumn<ContactRole>[] = [
     {
-      key: "partyId",
-      label: t("partyRole.columns.partyId"),
+      key: "contactId",
+      label: t("contactRole.columns.contactId"),
       sortable: true,
       locked: true,
       priority: "core",
@@ -70,19 +70,19 @@ export const PartyRoleListView = React.memo(function PartyRoleListView() {
     },
     {
       key: "roleType",
-      label: t("partyRole.columns.roleType"),
+      label: t("contactRole.columns.roleType"),
       sortable: true,
       priority: "core",
       render: (value: string) => (
         <CellStatusDot
-          label={t(`partyRole.types.${value}`) || value}
+          label={t(`contactRole.types.${value}`) || value}
           tone={TYPE_STATUS_TONE[value] ?? "neutral"}
         />
       ),
     },
     {
       key: "createdAt",
-      label: t("partyRole.columns.createdAt"),
+      label: t("contactRole.columns.createdAt"),
       priority: "detail",
       render: (value: string) => (
         <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
@@ -90,79 +90,79 @@ export const PartyRoleListView = React.memo(function PartyRoleListView() {
     },
   ];
 
-  const config: CrudConfig<PartyRole> = {
+  const config: CrudConfig<ContactRole> = {
     stickyActions: true,
     integratedToolbar: true,
     kpiStyle: "compact",
     enableDensityToggle: true,
-    tableId: "party-kernel.party-roles",
+    tableId: "contacts.contact-roles",
     defaultSummaryCollapsed: true,
-    titleKey: "partyRole.title",
-    subtitleKey: "partyRole.description",
-    resource: "party-roles",
-    entityTypeKey: "party.role",
+    titleKey: "contactRole.title",
+    subtitleKey: "contactRole.description",
+    resource: "contact-roles",
+    entityTypeKey: "contacts.role",
     columns,
     createFields: [
       {
-        name: "partyId",
-        label: t("partyRole.form.partyId"),
+        name: "contactId",
+        label: t("contactRole.form.contactId"),
         type: "server-select" as const,
         searchType: "server" as const,
-        onServerSearch: lookupParties,
-        placeholder: t("partyRole.form.partyIdPlaceholder"),
+        onServerSearch: lookupContacts,
+        placeholder: t("contactRole.form.contactIdPlaceholder"),
         required: true,
       },
       {
         name: "roleType",
-        label: t("partyRole.form.roleType"),
+        label: t("contactRole.form.roleType"),
         type: "select" as const,
         options: TYPE_OPTIONS,
-        placeholder: t("partyRole.form.roleTypePlaceholder"),
+        placeholder: t("contactRole.form.roleTypePlaceholder"),
         required: true,
       },
     ],
     editFields: [
       { name: "id", type: "hidden" as const, required: true },
       {
-        name: "partyId",
-        label: t("partyRole.form.partyId"),
+        name: "contactId",
+        label: t("contactRole.form.contactId"),
         type: "server-select" as const,
         searchType: "server" as const,
-        onServerSearch: lookupParties,
-        placeholder: t("partyRole.form.partyIdPlaceholder"),
+        onServerSearch: lookupContacts,
+        placeholder: t("contactRole.form.contactIdPlaceholder"),
         required: true,
       },
       {
         name: "roleType",
-        label: t("partyRole.form.roleType"),
+        label: t("contactRole.form.roleType"),
         type: "select" as const,
         options: TYPE_OPTIONS,
-        placeholder: t("partyRole.form.roleTypePlaceholder"),
+        placeholder: t("contactRole.form.roleTypePlaceholder"),
         required: true,
       },
     ],
     createInitialValues: {
-      partyId: "",
+      contactId: "",
       roleType: "",
     },
-    editInitialValues: (item: PartyRole) => ({
+    editInitialValues: (item: ContactRole) => ({
       id: item.id,
-      partyId: item.partyId,
+      contactId: item.contactId,
       roleType: item.roleType,
     }),
-    getItemDisplayName: (item: PartyRole) =>
-      `${t(`partyRole.types.${item.roleType}`) || item.roleType} — ${shortId(item.partyId)}`,
+    getItemDisplayName: (item: ContactRole) =>
+      `${t(`contactRole.types.${item.roleType}`) || item.roleType} — ${shortId(item.contactId)}`,
     deleteService: (id: string) => vm.deleteItem(id),
-    getActions: (_vmInstance, tFn, handleDeleteFn): CrudAction<PartyRole>[] => [
+    getActions: (_vmInstance, tFn, handleDeleteFn): CrudAction<ContactRole>[] => [
       {
         label: tFn("common.edit"),
-        onClick: (item: PartyRole) => vm.openEditModal(item),
+        onClick: (item: ContactRole) => vm.openEditModal(item),
         variant: "ghost" as const,
         icon: <Pencil className="h-4 w-4" />,
       },
       {
         label: tFn("common.delete"),
-        onClick: (item: PartyRole) => handleDeleteFn?.(item),
+        onClick: (item: ContactRole) => handleDeleteFn?.(item),
         variant: "ghost" as const,
         className: "text-destructive hover:text-destructive/80",
         icon: <Trash2 className="h-4 w-4" />,

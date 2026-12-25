@@ -1,32 +1,32 @@
 /**
- * PartyRole Entity
+ * ContactRole Entity
  *
- * Domain entity representing a PartyRole.
+ * Domain entity representing a ContactRole.
  */
 
 /**
- * PartyRole data from API
+ * ContactRole data from API
  */
-export interface PartyRoleData {
+export interface ContactRoleData {
   id: string;
-  partyId: string;
+  contactId: string;
   roleType: string;
   createdAt: string;
   modifiedAt?: string;
 }
 
 /**
- * PartyRole entity class
+ * ContactRole entity class
  */
-export class PartyRole {
-  constructor(public readonly data: PartyRoleData) {}
+export class ContactRole {
+  constructor(public readonly data: ContactRoleData) {}
 
   get id(): string {
     return this.data.id;
   }
 
-  get partyId(): string {
-    return this.data.partyId;
+  get contactId(): string {
+    return this.data.contactId;
   }
 
   get roleType(): string {
@@ -45,9 +45,9 @@ export class PartyRole {
    * Creates an immutable copy of the entity with updated party role data.
    *
    * @param updates - Partial properties to merge into the entity.
-   * @returns A new PartyRole instance with updated values.
+   * @returns A new ContactRole instance with updated values.
    */
-  copyWith(updates: Partial<PartyRoleData>): PartyRole {
-    return new PartyRole({ ...this.data, ...updates });
+  copyWith(updates: Partial<ContactRoleData>): ContactRole {
+    return new ContactRole({ ...this.data, ...updates });
   }
 }

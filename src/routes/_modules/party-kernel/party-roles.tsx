@@ -9,14 +9,14 @@ import NotFound from "@/shell/modules/NotFound";
  * TanStack route that imports and renders the PartyRole list view.
  */
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
-import { PartyRoleListView } from "@modules/party-kernel/party-role/src/presentation/views/PartyRoleListView";
+import { ContactRoleListView } from "@modules/contacts/contact-role/src/presentation/views/ContactRoleListView";
 
 export const Route = createFileRoute("/_modules/party-kernel/party-roles")({
   component: PartyRolesPage,
   head: () =>
     routeHead({
-      title: "Party Roles",
-      description: "Manage Party Roles",
+      title: "Contact Roles",
+      description: "Manage Contact Roles",
     }),
   pendingComponent: Loading,
   errorComponent: PageError,
@@ -25,8 +25,8 @@ export const Route = createFileRoute("/_modules/party-kernel/party-roles")({
 
 function PartyRolesPage() {
   return (
-    <ModuleErrorBoundary moduleName="partyRole.title">
-      <PartyRoleListView />
+    <ModuleErrorBoundary moduleName="contactRole.title">
+      <ContactRoleListView />
     </ModuleErrorBoundary>
   );
 }
