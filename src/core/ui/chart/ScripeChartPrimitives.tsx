@@ -298,7 +298,8 @@ function buildCartesianOption(
       right: gridPadding?.right ?? (isHorizontal ? 16 : ctx.isRtl ? 8 : 16),
       top: gridPadding?.top ?? (showLegend ? 32 : 12),
       bottom: gridPadding?.bottom ?? 8,
-      containLabel: true,
+      outerBoundsMode: "same" as const,
+      outerBoundsContain: "axisLabel" as const,
     },
     legend: showLegend
       ? {

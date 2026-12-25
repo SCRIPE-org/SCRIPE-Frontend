@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react";
 import { TrendingUp } from "lucide-react";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@core/ui/card";
+import { Card, CardHeader, CardDescription, CardContent } from "@core/ui/card";
 import { ChartCardSkeleton } from "@core/ui/skeleton-composites";
 import { useI18n } from "@core/providers/i18n-provider";
 import { ScripeComposedChart } from "@core/ui/chart";
@@ -41,9 +41,9 @@ export function TenantGrowthChart({ data, isLoading, timeRangeLabel }: TenantGro
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-primary" />
-              <CardTitle className="text-sm font-bold text-nx-ink">
+              <h2 className="text-balance text-sm font-bold leading-none tracking-tight text-nx-ink">
                 {t("tenantAnalytics.growth.title") || "Tenant Growth"}
-              </CardTitle>
+              </h2>
             </div>
             <CardDescription className="text-xs text-nx-ink-3">
               {t("tenantAnalytics.growth.subtitle") ||
