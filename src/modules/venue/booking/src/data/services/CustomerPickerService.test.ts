@@ -17,7 +17,7 @@ describe("CustomerPickerService", () => {
 
     const result = await new CustomerPickerService(api).search("Mona");
 
-    expect(api.get).toHaveBeenCalledWith("/v1/Parties?page=1&pageSize=20&search=Mona");
+    expect(api.get).toHaveBeenCalledWith("/v1/contacts?page=1&pageSize=20&search=Mona");
     expect(result).toEqual([{ id: "party-1", type: "Person", displayName: "Mona Hassan" }]);
   });
 
@@ -30,13 +30,13 @@ describe("CustomerPickerService", () => {
 
     const result = await new CustomerPickerService(api).getById("party-1");
 
-    expect(api.get).toHaveBeenCalledWith("/v1/Parties/party-1");
+    expect(api.get).toHaveBeenCalledWith("/v1/contacts/party-1");
     expect(result.displayName).toBe("Mona Hassan");
   });
 
   it("creates customer Organization atomically and creates primary phone contact point when provided", async () => {
     const postMock = vi.fn().mockImplementation((url: string) => {
-      if (url === "/v1/Parties/organizations") return Promise.resolve({ id: "party-org-1" });
+      if (url === "/v1/contacts/organizations") return Promise.resolve({ id: "party-org-1" });
       if (url === "/v1/contact-points") return Promise.resolve({ id: "contact-1" });
       return Promise.resolve({});
     });
@@ -57,7 +57,7 @@ describe("CustomerPickerService", () => {
     );
 
     expect(postMock).toHaveBeenCalledWith(
-      "/v1/Parties/organizations",
+      "/v1/contacts/organizations",
       {
         legalName: "Al-Amal Club",
         displayName: "Al-Amal Club",
@@ -72,7 +72,7 @@ describe("CustomerPickerService", () => {
     expect(postMock).toHaveBeenCalledWith(
       "/v1/contact-points",
       {
-        partyId: "party-org-1",
+        contactId: "party-org-1",
         type: "Phone",
         value: "+966551122334",
         isPrimary: true,
@@ -89,7 +89,7 @@ describe("CustomerPickerService", () => {
 
   it("creates customer Person atomically and attaches primary phone contact point when provided", async () => {
     const postMock = vi.fn().mockImplementation((url: string) => {
-      if (url === "/v1/Parties/people") return Promise.resolve({ id: "party-person-1" });
+      if (url === "/v1/contacts/people") return Promise.resolve({ id: "party-person-1" });
       if (url === "/v1/contact-points") return Promise.resolve({ id: "contact-1" });
       return Promise.resolve({});
     });
@@ -110,7 +110,7 @@ describe("CustomerPickerService", () => {
     );
 
     expect(postMock).toHaveBeenCalledWith(
-      "/v1/Parties/people",
+      "/v1/contacts/people",
       {
         fullName: "Sami Al-Harbi",
         displayName: "Sami Al-Harbi",
@@ -128,7 +128,7 @@ describe("CustomerPickerService", () => {
     expect(postMock).toHaveBeenCalledWith(
       "/v1/contact-points",
       {
-        partyId: "party-person-1",
+        contactId: "party-person-1",
         type: "Phone",
         value: "+966551122334",
         isPrimary: true,
@@ -145,7 +145,7 @@ describe("CustomerPickerService", () => {
 
   it("reuses caller-provided idempotency key across retries of the same intent", async () => {
     const postMock = vi.fn().mockImplementation((url: string) => {
-      if (url === "/v1/Parties/organizations") return Promise.resolve({ id: "party-org-1" });
+      if (url === "/v1/contacts/organizations") return Promise.resolve({ id: "party-org-1" });
       if (url === "/v1/contact-points") return Promise.resolve({ id: "contact-1" });
       return Promise.resolve({});
     });
@@ -168,7 +168,7 @@ describe("CustomerPickerService", () => {
     );
 
     expect(postMock).toHaveBeenCalledWith(
-      "/v1/Parties/organizations",
+      "/v1/contacts/organizations",
       expect.anything(),
       undefined,
       { headers: { "Idempotency-Key": callerKey } },
@@ -180,7 +180,7 @@ describe("CustomerPickerService", () => {
 
   it("surfaces partial save error by throwing PartialCustomerSaveError when no callback is provided", async () => {
     const postMock = vi.fn().mockImplementation((url: string) => {
-      if (url === "/v1/Parties/people") return Promise.resolve({ id: "party-p-failed-phone" });
+      if (url === "/v1/contacts/people") return Promise.resolve({ id: "party-p-failed-phone" });
       if (url === "/v1/contact-points")
         return Promise.reject(new Error("ContactPoint service timeout"));
       return Promise.resolve({});
@@ -199,7 +199,7 @@ describe("CustomerPickerService", () => {
 
   it("reconciles partial contact point failure via onContactPointFailure callback without swallowing error", async () => {
     const postMock = vi.fn().mockImplementation((url: string) => {
-      if (url === "/v1/Parties/people") return Promise.resolve({ id: "party-p-callback" });
+      if (url === "/v1/contacts/people") return Promise.resolve({ id: "party-p-callback" });
       if (url === "/v1/contact-points") return Promise.reject(new Error("Network glitch"));
       return Promise.resolve({});
     });
@@ -227,7 +227,7 @@ describe("CustomerPickerService", () => {
 
   it("creates email contact point when options.email is provided", async () => {
     const postMock = vi.fn().mockImplementation((url: string) => {
-      if (url === "/v1/Parties/people") return Promise.resolve({ id: "party-person-email" });
+      if (url === "/v1/contacts/people") return Promise.resolve({ id: "party-person-email" });
       if (url === "/v1/contact-points") return Promise.resolve({ id: "contact-1" });
       return Promise.resolve({});
     });
@@ -252,7 +252,7 @@ describe("CustomerPickerService", () => {
     expect(postMock).toHaveBeenCalledWith(
       "/v1/contact-points",
       {
-        partyId: "party-person-email",
+        contactId: "party-person-email",
         type: "Phone",
         value: "+201012345678",
         isPrimary: true,
@@ -266,7 +266,7 @@ describe("CustomerPickerService", () => {
     expect(postMock).toHaveBeenCalledWith(
       "/v1/contact-points",
       {
-        partyId: "party-person-email",
+        contactId: "party-person-email",
         type: "Email",
         value: "layla@example.com",
         isPrimary: true,

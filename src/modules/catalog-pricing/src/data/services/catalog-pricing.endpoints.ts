@@ -19,5 +19,5 @@ export const CATALOG_PRICING_ENDPOINTS = {
   ORGANIZATION_BRANCHES: `${V1}/branches`,
   ORGANIZATION_DEPARTMENTS: `${V1}/departments`,
   ORGANIZATION_SITES: `${V1}/sites`,
-  PARTIES: `${V1}/parties`,
+  PARTIES: `${V1}/contacts`,
 } as const;

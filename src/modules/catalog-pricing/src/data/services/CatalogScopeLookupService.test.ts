@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CatalogScopeLookupService } from "./CatalogScopeLookupService";
 
 describe("CatalogScopeLookupService", () => {
-  it("queries OrganizationCore branches, sites, departments and PartyKernel parties via kebab-case routes", async () => {
+  it("queries OrganizationCore branches, sites, departments and Contacts parties via kebab-case routes", async () => {
     const orgGet = vi
       .fn()
       .mockResolvedValueOnce({ items: [{ id: "br-1", nameEn: "Cairo", code: "CAI" }] })
@@ -30,7 +30,7 @@ describe("CatalogScopeLookupService", () => {
       3,
       "/v1/departments?page=1&pageSize=100&branchId=br-1&isActive=true",
     );
-    expect(partyGet).toHaveBeenCalledWith("/v1/parties?page=1&pageSize=20&search=Acme");
+    expect(partyGet).toHaveBeenCalledWith("/v1/contacts?page=1&pageSize=20&search=Acme");
     expect(branches[0].name).toBe("Cairo");
     expect(sites[0].name).toBe("Nasr City");
     expect(departments[0].branchId).toBe("br-1");

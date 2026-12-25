@@ -16,9 +16,9 @@ export const BOOKING_ENDPOINTS = {
   RESCHEDULE: (id: string) => `${V1}/Reservations/${id}/reschedule`,
   CHANGE_RESOURCE: (id: string) => `${V1}/Reservations/${id}/change-resource`,
   HOLDS: `${V1}/booking-holds`,
-  PARTIES: `${V1}/Parties`,
-  PARTY_BY_ID: (id: string) => `${V1}/Parties/${id}`,
-  ORGANIZATIONS: `${V1}/Parties/organizations`,
-  PEOPLE: `${V1}/Parties/people`,
+  PARTIES: `${V1}/contacts`,
+  PARTY_BY_ID: (id: string) => `${V1}/contacts/${id}`,
+  ORGANIZATIONS: `${V1}/contacts/organizations`,
+  PEOPLE: `${V1}/contacts/people`,
   CONTACT_POINTS: `${V1}/contact-points`,
 } as const;
