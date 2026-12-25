@@ -19,7 +19,11 @@ export function FeesSummaryCards({ summaries, items, loading }: FeesSummaryCards
   const { t, language } = useI18n();
   const locale = language === "ar" ? "ar-EG-u-nu-latn" : "en-US";
 
-  const primaryCurrency = summaries[0]?.currencyCode || items[0]?.priceCurrency || "SAR";
+  const rawPrimaryCurrency = (summaries[0]?.currencyCode || items[0]?.priceCurrency || "")
+    .trim()
+    .toUpperCase();
+  const primaryCurrency =
+    rawPrimaryCurrency && /^[A-Z]{3}$/.test(rawPrimaryCurrency) ? rawPrimaryCurrency : "";
 
   const totals = useMemo(() => {
     if (summaries.length > 0) {
@@ -72,7 +76,9 @@ export function FeesSummaryCards({ summaries, items, loading }: FeesSummaryCards
       <span>
         {val.toLocaleString(locale, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
       </span>
-      <span className="text-sm font-medium text-nx-ink-3">{primaryCurrency}</span>
+      {primaryCurrency && (
+        <span className="text-sm font-medium text-nx-ink-3">{primaryCurrency}</span>
+      )}
     </span>
   );
 

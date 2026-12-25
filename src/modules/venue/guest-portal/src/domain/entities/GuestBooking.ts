@@ -8,10 +8,10 @@
 
 export interface GuestFinancialSummary {
   invoiceNumber?: string | null;
-  currencyCode: string;
-  totalAmount: number;
-  paidAmount: number;
-  outstandingAmount: number;
+  currencyCode: string | null;
+  totalAmount: number | null;
+  paidAmount: number | null;
+  outstandingAmount: number | null;
   status: string;
 }
 

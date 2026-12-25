@@ -182,12 +182,19 @@ export function useClickToBookPayment({
           : remainingBalance > 0
             ? remainingBalance
             : quote.grandTotal;
+      const currencyCode = quote.currencyCode?.trim().toUpperCase();
+      if (!currencyCode || !/^[A-Z]{3}$/.test(currencyCode)) {
+        setPaymentErrorMessage(
+          tRef.current("operationsCalendar.clickToBook.pricing.invalidCurrency"),
+        );
+        return;
+      }
       await recordAndAllocatePayment({
         targetReservationId: reservationId,
         resource: selectedResource,
         customerId: selectedCustomer.id,
         amount: toPay,
-        currencyCode: quote.currencyCode || "EGP",
+        currencyCode,
         reason: tRef.current("operationsCalendar.clickToBook.payment.manualAuditNote"),
         accumulatePaid: true,
       });

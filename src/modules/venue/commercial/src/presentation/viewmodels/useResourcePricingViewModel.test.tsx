@@ -209,4 +209,56 @@ describe("useResourcePricingViewModel", () => {
     expect(value.commercialPricingRepository.getTaxCategories).toHaveBeenCalledTimes(1);
     expect(result.current.error).toBeNull();
   });
+
+  it("clears form state cleanly with no error banner when server returns configured=false", async () => {
+    const value = container();
+    value.commercialPricingRepository.getResourceConfiguration.mockResolvedValue({
+      configured: false,
+      resourceRentalOfferingId: null,
+      schedulableResourceId: "resource-1",
+      offeringId: null,
+      priceBookId: null,
+      priceBookVersionId: null,
+      displayName: null,
+      currencyCode: null,
+      unitPrice: null,
+      effectiveFromUtc: null,
+      minDurationMinutes: null,
+      maxDurationMinutes: null,
+      incrementMinutes: null,
+      taxCategoryId: null,
+    });
+    vi.mocked(getVenueContainer).mockReturnValue(value as never);
+
+    const { result } = renderHook(() =>
+      useResourcePricingViewModel({
+        messages: { fallbackError: "unavailable", validation: "invalid" },
+      }),
+    );
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await waitFor(() => expect(result.current.configurationLoading).toBe(false));
+    expect(result.current.configuration).toBeNull();
+    expect(result.current.currencyCode).toBe("");
+    expect(result.current.unitPrice).toBe("");
+    expect(result.current.error).toBeNull();
+  });
+
+  it("surfaces 404/403/500/503 errors honestly instead of swallowing 404 as unconfigured", async () => {
+    const value = container();
+    const err = Object.assign(new Error("Resource not found"), { details: { statusCode: 404 } });
+    value.commercialPricingRepository.getResourceConfiguration.mockRejectedValue(err);
+    vi.mocked(getVenueContainer).mockReturnValue(value as never);
+
+    const { result } = renderHook(() =>
+      useResourcePricingViewModel({
+        messages: { fallbackError: "unavailable", validation: "invalid" },
+      }),
+    );
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await waitFor(() => expect(result.current.configurationLoading).toBe(false));
+    expect(result.current.configuration).toBeNull();
+    expect(result.current.error).toBe("Resource not found");
+  });
 });

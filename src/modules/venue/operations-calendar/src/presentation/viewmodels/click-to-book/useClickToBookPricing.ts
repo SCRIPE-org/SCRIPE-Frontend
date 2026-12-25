@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MutableRefObject } from "react";
 import type { CustomerSummary } from "@modules/venue/shared";
-import type { PriceQuote } from "@modules/venue/types";
+import { normalizeIsoCurrencyCode, type PriceQuote } from "@modules/venue/types";
 import type { getVenueContainer } from "@modules/venue/di";
 import type { CalendarResource } from "../../../domain/entities/OperationsCalendar";
 import { getIntentKey, getQuoteIntent } from "./clickToBookIntents";
@@ -58,6 +58,7 @@ export function useClickToBookPricing({
     expiresAtUtc: string;
   } | null>(null);
   const overrideIntentRef = useRef<{ fingerprint: string; key: string } | null>(null);
+  const requestGenerationRef = useRef(0);
 
   const onQuoteLoadedRef = useRef(onQuoteLoaded);
   useEffect(() => {
@@ -65,6 +66,7 @@ export function useClickToBookPricing({
   }, [onQuoteLoaded]);
 
   const resetPricingState = useCallback(() => {
+    requestGenerationRef.current += 1;
     previousQuoteRef.current = null;
     setPriceChangeNotice(null);
     setQuote(null);
@@ -81,6 +83,7 @@ export function useClickToBookPricing({
 
   const fetchAuthoritativeQuote = useCallback(async () => {
     if (!selectedResource || !selectedCustomer) return;
+    const generation = ++requestGenerationRef.current;
     if (!catalogPricingEnabled) {
       setQuote(null);
       setQuoteError(null);
@@ -94,7 +97,27 @@ export function useClickToBookPricing({
       const config = await commercialPricingRepository.getResourceConfiguration(
         selectedResource.id,
       );
-      if (config?.effectiveFromUtc && Date.parse(config.effectiveFromUtc) > Date.now()) {
+      if (generation !== requestGenerationRef.current) return;
+
+      if (
+        !config ||
+        config.configured === false ||
+        typeof config.offeringId !== "string" ||
+        config.offeringId.trim().length === 0
+      ) {
+        setQuote(null);
+        setQuoteError(tRef.current("operationsCalendar.clickToBook.pricing.notConfigured"));
+        return;
+      }
+
+      const currencyCode = normalizeIsoCurrencyCode(config.currencyCode);
+      if (!currencyCode) {
+        setQuote(null);
+        setQuoteError(tRef.current("operationsCalendar.clickToBook.pricing.invalidCurrency"));
+        return;
+      }
+
+      if (config.effectiveFromUtc && Date.parse(config.effectiveFromUtc) > Date.now()) {
         setQuote(null);
         setQuoteError(tRef.current("operationsCalendar.clickToBook.pricing.activating"));
         return;
@@ -106,7 +129,7 @@ export function useClickToBookPricing({
           selectedResource.id,
           selectedCustomer.id,
           config.offeringId,
-          config.currencyCode || "EGP",
+          currencyCode,
           startUtc,
           endUtc,
           1,
@@ -120,26 +143,40 @@ export function useClickToBookPricing({
         quantity: 1,
         requestedStartUtc: startUtc,
         requestedEndUtc: endUtc,
-        currencyCode: config.currencyCode || "EGP",
+        currencyCode,
         expiresAtUtc: quoteIntent.expiresAtUtc,
         idempotencyKey: quoteIntent.key,
       });
+      if (generation !== requestGenerationRef.current) return;
+
+      const quoteCurrency = normalizeIsoCurrencyCode(calcQuote.currencyCode);
+      if (!quoteCurrency) {
+        setQuote(null);
+        setQuoteError(tRef.current("operationsCalendar.clickToBook.pricing.invalidCurrency"));
+        return;
+      }
+
+      const normalizedQuote: PriceQuote = {
+        ...calcQuote,
+        currencyCode: quoteCurrency,
+      };
 
       if (
         previousQuoteRef.current &&
-        calcQuote.grandTotal !== previousQuoteRef.current.grandTotal
+        normalizedQuote.grandTotal !== previousQuoteRef.current.grandTotal
       ) {
         setPriceChangeNotice({
           oldPrice: previousQuoteRef.current.grandTotal,
-          newPrice: calcQuote.grandTotal,
-          currency: calcQuote.currencyCode || "EGP",
+          newPrice: normalizedQuote.grandTotal,
+          currency: quoteCurrency,
         });
       }
 
-      previousQuoteRef.current = calcQuote;
-      setQuote(calcQuote);
-      onQuoteLoadedRef.current(calcQuote.grandTotal);
+      previousQuoteRef.current = normalizedQuote;
+      setQuote(normalizedQuote);
+      onQuoteLoadedRef.current(normalizedQuote.grandTotal);
     } catch (err) {
+      if (generation !== requestGenerationRef.current) return;
       setQuote(null);
       setQuoteError(
         err instanceof Error
@@ -147,7 +184,9 @@ export function useClickToBookPricing({
           : tRef.current("operationsCalendar.clickToBook.pricing.failed"),
       );
     } finally {
-      setQuoteLoading(false);
+      if (generation === requestGenerationRef.current) {
+        setQuoteLoading(false);
+      }
     }
   }, [
     catalogPricingEnabled,

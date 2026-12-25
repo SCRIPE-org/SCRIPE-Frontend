@@ -1,20 +1,61 @@
 /**
- * Documentation for module export
+ * Rental price configuration returned by `GET /v1/catalog-pricing/resource-rental-prices/{id}`.
+ *
+ * `configured === true` guarantees an active published price entry (including explicit valid `0`)
+ * with a 3-letter ISO currency code. `configured === false` represents an authorized resource that
+ * has no rental rate configured yet (nullable pricing fields — never fabricated `0` or `"SAR"`).
  */
 export interface ResourceRentalPriceConfiguration {
-  resourceRentalOfferingId: string;
+  configured?: boolean;
+  resourceRentalOfferingId: string | null;
   schedulableResourceId: string;
-  offeringId: string;
-  priceBookId: string;
-  priceBookVersionId: string;
-  displayName: string;
-  currencyCode: string;
-  unitPrice: number;
-  effectiveFromUtc: string;
+  offeringId: string | null;
+  priceBookId: string | null;
+  priceBookVersionId: string | null;
+  displayName: string | null;
+  currencyCode: string | null;
+  unitPrice: number | null;
+  effectiveFromUtc: string | null;
   minDurationMinutes: number | null;
   maxDurationMinutes: number | null;
   incrementMinutes: number | null;
   taxCategoryId: string | null;
+}
+
+/** Narrowed configured rental price with verified non-null ISO currency and finite unit price. */
+export interface ConfiguredResourceRentalPriceConfiguration extends ResourceRentalPriceConfiguration {
+  configured: true;
+  offeringId: string;
+  displayName: string;
+  currencyCode: string;
+  unitPrice: number;
+  effectiveFromUtc: string;
+}
+
+const ISO_CURRENCY_CODE_PATTERN = /^[A-Z]{3}$/;
+
+/** Normalizes and validates a 3-letter uppercase ISO 4217 currency code, returning `null` if invalid. */
+export function normalizeIsoCurrencyCode(value: string | null | undefined): string | null {
+  if (typeof value !== "string") return null;
+  const normalized = value.trim().toUpperCase();
+  return ISO_CURRENCY_CODE_PATTERN.test(normalized) ? normalized : null;
+}
+
+/**
+ * Type guard verifying a resource rental price payload represents a real configured rate.
+ * Explicit valid `unitPrice === 0` is accepted when paired with `offeringId` and a valid ISO currency.
+ */
+export function isConfiguredRentalPrice(
+  config: ResourceRentalPriceConfiguration | null | undefined,
+): config is ConfiguredResourceRentalPriceConfiguration {
+  if (!config || config.configured === false) return false;
+  if (typeof config.offeringId !== "string" || config.offeringId.trim().length === 0) return false;
+  if (typeof config.effectiveFromUtc !== "string" || config.effectiveFromUtc.trim().length === 0) {
+    return false;
+  }
+  if (typeof config.unitPrice !== "number" || !Number.isFinite(config.unitPrice)) return false;
+  if (!normalizeIsoCurrencyCode(config.currencyCode)) return false;
+  return true;
 }
 
 /**

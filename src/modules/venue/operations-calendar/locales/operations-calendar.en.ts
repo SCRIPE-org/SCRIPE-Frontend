@@ -245,6 +245,10 @@ export const en = {
         missingQuote:
           "Pricing quote is unavailable. Please wait for pricing to load or reselect the court.",
         failed: "Failed to calculate price quote.",
+        notConfigured:
+          "Rental pricing is not configured for this court yet. Configure a rate before accepting priced bookings.",
+        invalidCurrency:
+          "Pricing currency is missing or invalid. Please review the resource rate configuration.",
         activating:
           "Authoritative pricing for this court is still activating. Bookings cannot be accepted until activation completes.",
         retry: "Retry Quote",
@@ -275,6 +279,8 @@ export const en = {
         courtBooked: "This time slot is already reserved by another booking.",
         pricingActivating:
           "Authoritative pricing for this court is still activating. Bookings cannot be accepted until activation completes.",
+        pricingNotConfigured:
+          "Rental pricing is not configured for this court yet. Configure a rate in Courts & Spaces before booking.",
       },
       payment: {
         title: "Payment & Settlement",
