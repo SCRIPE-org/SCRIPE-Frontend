@@ -8,7 +8,7 @@ export const en = {
       activationUnexpected: "An unexpected error occurred during activation.",
       validating: "Validating your setup link...",
       invalidTitle: "Invalid Setup Link",
-      successTitle: "Account Activated!",
+      successTitle: "Account Activated",
       successDescription:
         "Your password has been set successfully. You can now sign in with your credentials.",
       activationFailedTitle: "Activation Failed",

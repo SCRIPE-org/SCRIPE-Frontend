@@ -270,7 +270,7 @@ export const ar = {
 
     // الخطوة 7 — الإكمال
     complete: {
-      welcomeTitle: "مرحباً بك في سكرايب! 🎉",
+      welcomeTitle: "مرحباً بك في سكرايب",
       workspaceReady: "مساحة العمل {{name}} جاهزة. يتم تحويلك إلى لوحة التحكم…",
       inviteTeam: "ادعُ أعضاء فريقك",
       customizeBranding: "خصّص هوية العلامة التجارية",

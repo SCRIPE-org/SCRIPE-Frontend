@@ -247,7 +247,7 @@ export const en = {
       backToLogin: "Back to login",
       openEmail: "Open email app",
       verifying: "Verifying your link…",
-      successTitle: "You're signed in!",
+      successTitle: "You're signed in",
       expiredTitle: "Link expired",
       expiredDesc: "This sign-in link has expired or already been used. Request a new one.",
       requestNew: "Request a new link",
@@ -302,7 +302,7 @@ export const en = {
       activationUnexpected: "An unexpected error occurred during activation.",
       validating: "Validating your setup link...",
       invalidTitle: "Invalid Setup Link",
-      successTitle: "Account Activated!",
+      successTitle: "Account Activated",
       successDescription:
         "Your password has been set successfully. You can now sign in with your credentials.",
       activationFailedTitle: "Activation Failed",

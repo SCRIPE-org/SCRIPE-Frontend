@@ -2060,8 +2060,8 @@ export const ar = {
     resetToNative: "إعادة للأصلية",
     convertedFrom: "محوّل من {{from}}",
     approximateDisclaimer: "≈ أسعار تقريبية للعرض فقط",
-    liveRates: "✓ أسعار مباشرة من الخادم",
-    fallbackRates: "⚠ استخدام أسعار محفوظة (غير متصل)",
+    liveRates: "أسعار مباشرة من الخادم",
+    fallbackRates: "استخدام أسعار محفوظة (غير متصل)",
     refreshRates: "تحديث الأسعار",
   },
   toast: {
@@ -2601,6 +2601,7 @@ export const ar = {
       expandSwimlane: "توسيع خط التقسيم",
       dropToMove: "أفلت للنقل",
       dropHere: "أفلت هنا",
+      collapsedStageRail: "{{label}} ({{count}}) — توسيع العمود",
       dismissError: "تجاهل الخطأ",
       dragCard: "سحب {name}",
       collapseStage: "طي {label}",
@@ -2719,6 +2720,8 @@ export const ar = {
     split: {
       selectRecord: "اختر سجلاً للمعاينة",
       itemDetails: "تفاصيل العنصر",
+      selectionMissing: "العنصر المحدد غير موجود في العرض الحالي",
+      selectFirst: "عرض العنصر الأول",
     },
   },
   editor: {

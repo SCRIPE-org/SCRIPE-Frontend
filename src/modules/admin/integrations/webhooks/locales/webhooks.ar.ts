@@ -145,7 +145,7 @@ export const ar = {
       endpointAutoDisabled: "تم تعطيل نقطة نهاية تلقائياً بسبب فشل متتالي",
       endpointsAutoDisabled: "تم تعطيل نقاط نهاية تلقائياً بسبب فشل متتالي",
       disabledCount: "{{count}} معطّل",
-      deliveredFailedBreakdown: "{{delivered}} ✓ · {{failed}} ✗",
+      deliveredFailedBreakdown: "{{delivered}} تم تسليمها · {{failed}} فشل",
       avgLatency: "~{{ms}} مللي ثانية بالمتوسط",
     },
     analytics: {

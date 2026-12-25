@@ -677,7 +677,7 @@ export const en = {
     // Inline "+ Add custom field" trigger, opened from inside another
     // screen's create/edit form (not the /custom-fields definitions screen).
     inlineAdd: {
-      trigger: "+ Add custom field",
+      trigger: "Add custom field",
       dialogTitle: "Add custom field — {entity}",
     },
 

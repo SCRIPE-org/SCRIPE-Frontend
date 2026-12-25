@@ -122,7 +122,7 @@ export const en = {
           backupTitle: "Save Your Backup Codes",
           backupDescription:
             "These are your one-time-use backup codes. Each code can only be used once.",
-          backupWarning: "⚠️ Store these codes in a safe place. They will not be shown again.",
+          backupWarning: "Store these codes in a safe place. They will not be shown again.",
           copyCodes: "Copy All Codes",
           download: "Download Codes",
           qrAlt: "Two-factor authentication QR code",
