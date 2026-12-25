@@ -225,7 +225,7 @@ export function useOpportunitiesCrudConfig(params: UseOpportunitiesCrudConfigPar
           ? [
               {
                 label: t("crmOpportunities.bulk.changeStage", { defaultValue: "Change stage" }),
-                icon: <ArrowRight className="size-3.5" />,
+                icon: <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />,
                 requiredPermission: CRM_PERMISSIONS.OPPORTUNITIES_STAGE,
                 onClick: async (ids: string[]) => onBulkStage(ids),
               },
@@ -416,7 +416,7 @@ export function useOpportunitiesCrudConfig(params: UseOpportunitiesCrudConfigPar
         },
         {
           label: tFn("crmOpportunities.actions.moveStage") || "Move Stage",
-          icon: <ArrowRight className="size-3.5" />,
+          icon: <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />,
           requiredPermission: CRM_PERMISSIONS.OPPORTUNITIES_STAGE,
           show: (opp: CrmOpportunity) => opp.status === "Open",
           onClick: (opp: CrmOpportunity) => {

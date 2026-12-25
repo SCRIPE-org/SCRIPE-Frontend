@@ -81,7 +81,7 @@ export function CrmWorkflowClassicFlowView({
                 </p>
               </div>
               {idx < ordered.length - 1 && (
-                <ArrowRight className="w-4 h-4 text-nx-ink-3 shrink-0" />
+                <ArrowRight className="w-4 h-4 text-nx-ink-3 shrink-0 rtl:rotate-180" aria-hidden="true" />
               )}
             </React.Fragment>
           );

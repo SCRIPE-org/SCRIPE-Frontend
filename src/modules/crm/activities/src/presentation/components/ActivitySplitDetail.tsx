@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveIntlLocale } from "@core/common/utils";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
@@ -69,7 +70,7 @@ export function ActivitySplitDetail({
 
   const dateStr = activity.occurredAtUtc;
   const formattedDate = dateStr
-    ? new Date(dateStr).toLocaleDateString(isAr ? "ar-SA" : "en-US", {
+    ? new Date(dateStr).toLocaleDateString(resolveIntlLocale(language), {
         month: "short",
         day: "numeric",
         year: "numeric",

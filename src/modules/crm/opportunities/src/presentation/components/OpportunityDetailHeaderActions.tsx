@@ -44,7 +44,7 @@ export function OpportunityDetailHeaderActions({
               className="gap-1.5 text-xs"
               onClick={onOpenMoveStage}
             >
-              <ArrowRight className="size-3.5" />
+              <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
               {t("crmOpportunities.actions.moveStage")}
             </Button>
           )}

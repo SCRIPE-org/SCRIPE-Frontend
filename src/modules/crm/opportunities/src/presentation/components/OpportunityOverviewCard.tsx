@@ -212,7 +212,7 @@ export function OpportunityOverviewCard({ opp }: OpportunityOverviewCardProps) {
             )}
           </div>
           {opp.closeNotes && (
-            <p className="text-nx-ink mt-1 italic">&ldquo;{opp.closeNotes}&rdquo;</p>
+            <p className="text-nx-ink mt-1">&ldquo;{opp.closeNotes}&rdquo;</p>
           )}
         </div>
       )}
