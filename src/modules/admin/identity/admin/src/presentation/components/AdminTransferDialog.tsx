@@ -140,8 +140,9 @@ export function AdminTransferDialog({
         <div className="grid gap-4 py-4">
           {/* Tenant Selection */}
           <div className="space-y-2">
-            <Label>{t("admin.targetTenant")}</Label>
+            <Label id="admin-transfer-tenant-label">{t("admin.targetTenant")}</Label>
             <GenericSelect
+              aria-labelledby="admin-transfer-tenant-label"
               options={[]}
               type="searchable"
               searchType="server"
@@ -159,8 +160,9 @@ export function AdminTransferDialog({
 
           {/* Role Selection */}
           <div className="space-y-2">
-            <Label>{t("admin.targetRole")}</Label>
+            <Label id="admin-transfer-role-label">{t("admin.targetRole")}</Label>
             <GenericSelect
+              aria-labelledby="admin-transfer-role-label"
               key={targetTenantId} // Force re-render/reset when tenant changes
               options={[]}
               type="searchable"

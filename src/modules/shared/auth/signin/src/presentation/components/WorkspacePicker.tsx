@@ -94,16 +94,21 @@ export function WorkspacePicker({
             onClick={handleDiscover}
             disabled={isLoading || !email.trim()}
             aria-busy={isLoading}
+            aria-label={
+              isLoading
+                ? t("auth.workspacePicker.searching") || "Searching…"
+                : t("auth.workspacePicker.find") || "Find"
+            }
             className="h-9 shrink-0 gap-1.5"
           >
             {isLoading ? (
               <Loader2
                 size={14}
                 className="animate-spin motion-reduce:animate-none"
-                aria-label="Searching…"
+                aria-hidden="true"
               />
             ) : (
-              <ArrowRight size={14} className="rtl:rotate-180" aria-hidden />
+              <ArrowRight size={14} className="rtl:rotate-180" aria-hidden="true" />
             )}
             <span className="hidden sm:inline">
               {isLoading

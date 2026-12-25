@@ -1,6 +1,5 @@
 export const ar = {
   admin: {
-    protectionTransfered: "تم نقل الحماية",
     transferProtection: "نقل الحماية",
     transferProtectionDesc: "نقل حماية الحساب إلى هذا المستخدم.",
     targetRole: "الدور المستهدف",

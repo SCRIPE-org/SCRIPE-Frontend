@@ -136,11 +136,12 @@ export function AssignToGroupDialog({
     >
       <div className="space-y-4 py-2">
         <div className="space-y-2">
-          <Label className="flex items-center gap-2">
+          <Label id="assign-group-select-label" className="flex items-center gap-2">
             <Users className="h-4 w-4" aria-hidden="true" />
             {t("userGroups.selectGroups")} *
           </Label>
           <GenericSelect
+            aria-labelledby="assign-group-select-label"
             options={searchOptions}
             value={selectedGroupIds}
             onValueChange={(val: string | string[]) =>

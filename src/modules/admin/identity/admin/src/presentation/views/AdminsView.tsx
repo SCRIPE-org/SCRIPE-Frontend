@@ -20,6 +20,7 @@ import { useAppStore } from "@core/store/useAppStore";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { cn } from "@core/common/utils";
 import { Badge } from "@core/ui/badge";
+import { Button } from "@core/ui/button";
 import {
   UserCheck,
   Shield,
@@ -184,13 +185,20 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-6 w-6 shrink-0 p-0"
+                        aria-label={t("guardian.protectedAdminTooltip")}
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         {admin.isSuperAdmin ? (
                           <Crown className="h-4 w-4 text-warning" aria-hidden="true" />
                         ) : (
                           <Shield className="h-4 w-4 text-info" aria-hidden="true" />
                         )}
-                      </span>
+                      </Button>
                     </TooltipTrigger>
                     <TooltipContent>{t("guardian.protectedAdminTooltip")}</TooltipContent>
                   </Tooltip>

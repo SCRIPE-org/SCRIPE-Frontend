@@ -117,7 +117,6 @@ export const en = {
       removeConfirmDescription:
         'Remove the "{{role}}" role from {{admin}}? They will immediately lose any permissions granted only by this role.',
     },
-    protectionTransfered: "Protection Transfered",
     impersonating: "Impersonating",
     isActive: "Is Active",
     inActive: "In Active",

@@ -26,6 +26,7 @@ import type { Admin, AdminRoleData } from "../../domain/entities/Admin";
 import type { AssignRoleRequest } from "../../domain/entities/AdminRequests";
 import { useAdminRolesViewModel } from "../viewmodels/useAdminRolesViewModel";
 import { useI18n } from "@core/providers/i18n-provider"; // Keep simple hook for simple dialogs
+import { resolveBilingualLabel } from "@core/common/utils";
 
 // ========== Assign Role Dialog ==========
 
@@ -91,8 +92,9 @@ export function AssignRoleDialog({
         {/* Only show if we don't have a forced effective tenant context */}
         {!vm.effectiveTenantId && (
           <div className="space-y-2">
-            <Label>{vm.t("admin.role.tenantScope")}</Label>
+            <Label id="assign-role-tenant-scope-label">{vm.t("admin.role.tenantScope")}</Label>
             <GenericSelect
+              aria-labelledby="assign-role-tenant-scope-label"
               options={vm.tenantOptions}
               value={vm.assignTenantId}
               onValueChange={(val: string | string[]) => vm.setAssignTenantId(val as string)}
@@ -106,8 +108,9 @@ export function AssignRoleDialog({
 
         {/* Role Selection */}
         <div className="space-y-2">
-          <Label>{vm.t("admin.role.selectRole")} *</Label>
+          <Label id="assign-role-select-label">{vm.t("admin.role.selectRole")} *</Label>
           <GenericSelect
+            aria-labelledby="assign-role-select-label"
             options={vm.roleOptions}
             value={vm.assignRoleIds}
             onValueChange={(val: string | string[]) =>
@@ -243,7 +246,9 @@ export function ViewRolesDialog({
                     <Shield className="h-4 w-4 text-nx-accent" />
                   </div>
                   <div>
-                    <div className="font-medium">{role.roleNameEn}</div>
+                    <div className="font-medium">
+                      {resolveBilingualLabel(role.roleNameEn, role.roleNameAr, vm.language)}
+                    </div>
                     <div className="mt-0.5 flex items-center gap-2 text-xs text-nx-ink-3">
                       {role.tenantName ? (
                         <Badge variant="outline" className="gap-1">
@@ -294,7 +299,13 @@ export function ViewRolesDialog({
         variant="destructive"
         title={vm.t("admin.role.removeConfirmTitle")}
         description={vm.t("admin.role.removeConfirmDescription", {
-          role: roleToRemove?.roleNameEn ?? "",
+          role: roleToRemove
+            ? resolveBilingualLabel(
+                roleToRemove.roleNameEn,
+                roleToRemove.roleNameAr,
+                vm.language,
+              )
+            : "",
           admin: admin?.displayName ?? "",
         })}
         confirmText={vm.t("common.delete")}

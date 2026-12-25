@@ -191,7 +191,10 @@ export function CreateTenantStep2({ vm, t }: CreateTenantStep2Props) {
             </p>
           )}
           {emailFormatError && !emailEmpty && (
-            <p className="flex items-center gap-1 text-xs text-destructive">
+            <p
+              id="tenant-admin-email-error"
+              className="flex items-center gap-1 text-xs text-destructive"
+            >
               <AlertCircle className="h-3.5 w-3.5 shrink-0" />
               <span>{t("validation.invalidEmail")}</span>
             </p>
