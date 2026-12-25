@@ -329,7 +329,7 @@ export const ar = {
         jobGrade: "الدرجة الوظيفية",
         selectGrade: "اختر الدرجة...",
         jobTitle: "المسمى الوظيفي الفعلي",
-        jobTitlePlaceholder: "مثال: مدرب لياقة الفريق الأول",
+        jobTitlePlaceholder: "مثال: مهندس موقع أول",
         directManager: "المدير المباشر",
         selectManager: "اختر المدير المباشر...",
         requiredFields: "الاسم القانوني الكامل وتاريخ التعيين والفرع الأساسي حقول مطلوبة للتحويل.",
