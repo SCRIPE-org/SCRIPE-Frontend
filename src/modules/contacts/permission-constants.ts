@@ -1,51 +1,51 @@
 /**
- * PartyKernel Module Permissions
+ * Contacts Module Permissions (formerly PartyKernel)
  *
- * Covers: Party, PartyPerson, PartyOrganization, PartyRole,
- * PartyRelationship, ContactPoint, MergeCandidate.
+ * Covers: Contact, PersonProfile, OrganizationProfile, ContactRole,
+ * ContactRelationship, ContactPoint, ContactMergeCandidate.
  *
- * Keys MUST match the backend PartyKernelPermissionProvider resource keys
+ * Keys MUST match the backend ContactsPermissionProvider resource keys
  * ({resource}.{action}, kebab-case plural) exactly for permission parity.
- * The backend emits only these 7 resources x CRUD — there is no module-level
- * "partyKernel.view", so the module landing route reuses parties.view.
+ * JS constant keys use singular CONTACT_* to avoid collision with
+ * CRM_PERMISSIONS.CONTACTS_* (which govern /crm/contacts).
  */
-export const PARTY_KERNEL_PERMISSIONS = {
-  // ── Parties ─────────────────────────────────────────────
-  PARTY_VIEW: "parties.view",
-  PARTY_CREATE: "parties.create",
-  PARTY_UPDATE: "parties.update",
-  PARTY_DELETE: "parties.delete",
-  PARTY_AUDIT: "parties.audit",
-  PARTY_IMPORT: "parties.import",
-  PARTY_EXPORT: "parties.export",
+export const CONTACTS_PERMISSIONS = {
+  // ── Contacts ────────────────────────────────────────────
+  CONTACT_VIEW: "contacts.view",
+  CONTACT_CREATE: "contacts.create",
+  CONTACT_UPDATE: "contacts.update",
+  CONTACT_DELETE: "contacts.delete",
+  CONTACT_AUDIT: "contacts.audit",
+  CONTACT_IMPORT: "contacts.import",
+  CONTACT_EXPORT: "contacts.export",
 
-  // ── Party People ────────────────────────────────────────
-  PARTY_PERSON_VIEW: "party-people.view",
-  PARTY_PERSON_CREATE: "party-people.create",
-  PARTY_PERSON_UPDATE: "party-people.update",
-  PARTY_PERSON_DELETE: "party-people.delete",
-  PARTY_PERSON_IMPORT: "party-people.import",
-  PARTY_PERSON_EXPORT: "party-people.export",
+  // ── Person Profiles ─────────────────────────────────────
+  PERSON_PROFILE_VIEW: "person-profiles.view",
+  PERSON_PROFILE_CREATE: "person-profiles.create",
+  PERSON_PROFILE_UPDATE: "person-profiles.update",
+  PERSON_PROFILE_DELETE: "person-profiles.delete",
+  PERSON_PROFILE_IMPORT: "person-profiles.import",
+  PERSON_PROFILE_EXPORT: "person-profiles.export",
 
-  // ── Party Organizations ─────────────────────────────────
-  PARTY_ORGANIZATION_VIEW: "party-organizations.view",
-  PARTY_ORGANIZATION_CREATE: "party-organizations.create",
-  PARTY_ORGANIZATION_UPDATE: "party-organizations.update",
-  PARTY_ORGANIZATION_DELETE: "party-organizations.delete",
-  PARTY_ORGANIZATION_IMPORT: "party-organizations.import",
-  PARTY_ORGANIZATION_EXPORT: "party-organizations.export",
+  // ── Organization Profiles ───────────────────────────────
+  ORGANIZATION_PROFILE_VIEW: "organization-profiles.view",
+  ORGANIZATION_PROFILE_CREATE: "organization-profiles.create",
+  ORGANIZATION_PROFILE_UPDATE: "organization-profiles.update",
+  ORGANIZATION_PROFILE_DELETE: "organization-profiles.delete",
+  ORGANIZATION_PROFILE_IMPORT: "organization-profiles.import",
+  ORGANIZATION_PROFILE_EXPORT: "organization-profiles.export",
 
-  // ── Party Roles ─────────────────────────────────────────
-  PARTY_ROLE_VIEW: "party-roles.view",
-  PARTY_ROLE_CREATE: "party-roles.create",
-  PARTY_ROLE_UPDATE: "party-roles.update",
-  PARTY_ROLE_DELETE: "party-roles.delete",
+  // ── Contact Roles ───────────────────────────────────────
+  CONTACT_ROLE_VIEW: "contact-roles.view",
+  CONTACT_ROLE_CREATE: "contact-roles.create",
+  CONTACT_ROLE_UPDATE: "contact-roles.update",
+  CONTACT_ROLE_DELETE: "contact-roles.delete",
 
-  // ── Party Relationships ─────────────────────────────────
-  PARTY_RELATIONSHIP_VIEW: "party-relationships.view",
-  PARTY_RELATIONSHIP_CREATE: "party-relationships.create",
-  PARTY_RELATIONSHIP_UPDATE: "party-relationships.update",
-  PARTY_RELATIONSHIP_DELETE: "party-relationships.delete",
+  // ── Contact Relationships ───────────────────────────────
+  CONTACT_RELATIONSHIP_VIEW: "contact-relationships.view",
+  CONTACT_RELATIONSHIP_CREATE: "contact-relationships.create",
+  CONTACT_RELATIONSHIP_UPDATE: "contact-relationships.update",
+  CONTACT_RELATIONSHIP_DELETE: "contact-relationships.delete",
 
   // ── Contact Points ──────────────────────────────────────
   CONTACT_POINT_VIEW: "contact-points.view",

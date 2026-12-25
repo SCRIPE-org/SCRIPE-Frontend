@@ -45,7 +45,7 @@ export function useFinanceReceivablesViewModel(messages: FinanceReceivablesMessa
   const canCreatePayment = usePermission(FINANCE_PERMISSIONS.PAYMENTS_CREATE);
   const canAllocatePayment = usePermission(FINANCE_PERMISSIONS.PAYMENT_ALLOCATIONS_UPDATE);
   const canRecordPayment = canCreatePayment && canAllocatePayment;
-  const canSearchParties = usePermission(SYSTEM_PERMISSIONS.PARTY_VIEW);
+  const canSearchParties = usePermission(SYSTEM_PERMISSIONS.CONTACT_VIEW);
 
   const venueEnabled = useNavigationFeatureEnabled({
     workspaceKey: "venue",

@@ -86,7 +86,7 @@ function PartyWorkspace({
           action={
             <Button
               variant="outline"
-              onClick={() => router.push("/party-kernel/parties")}
+              onClick={() => router.push("/contacts/directory")}
               className="gap-2"
             >
               <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
@@ -105,7 +105,7 @@ function PartyWorkspace({
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => router.push("/party-kernel/parties")}
+          onClick={() => router.push("/contacts/directory")}
           className="gap-1.5 text-xs text-nx-ink-2 hover:text-nx-ink"
         >
           <ArrowLeft className="h-4 w-4 rtl:rotate-180" />

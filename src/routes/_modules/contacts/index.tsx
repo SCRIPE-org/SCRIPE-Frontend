@@ -4,15 +4,15 @@ import DashboardOverviewPending from "@/shell/modules/pending/DashboardOverviewP
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 /**
- * Contacts Overview Page (/party-kernel)
+ * Contacts Overview Page (/contacts)
  *
  * TanStack route that imports and renders the ContactsOverviewView workspace.
  */
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { ContactsOverviewView } from "@modules/contacts/contact/src/presentation/views/ContactsOverviewView";
 
-export const Route = createFileRoute("/_modules/party-kernel/")({
-  component: PartyKernelPage,
+export const Route = createFileRoute("/_modules/contacts/")({
+  component: ContactsOverviewPage,
   head: () =>
     routeHead({
       title: "Contacts Overview",
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_modules/party-kernel/")({
   notFoundComponent: NotFound,
 });
 
-function PartyKernelPage() {
+function ContactsOverviewPage() {
   return (
     <ModuleErrorBoundary moduleName="party.overview.title">
       <ContactsOverviewView />

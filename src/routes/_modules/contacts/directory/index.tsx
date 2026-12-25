@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-party-kernel/Loading";
+import Loading from "@/shell/modules/workspace-contacts/Loading";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 /**
@@ -11,7 +11,7 @@ import NotFound from "@/shell/modules/NotFound";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { PartyListView } from "@modules/contacts/contact/src/presentation/views/PartyListView";
 
-export const Route = createFileRoute("/_modules/party-kernel/parties/")({
+export const Route = createFileRoute("/_modules/contacts/directory/")({
   component: PartiesPage,
   head: () =>
     routeHead({

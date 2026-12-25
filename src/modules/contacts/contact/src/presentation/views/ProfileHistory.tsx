@@ -121,7 +121,7 @@ export function ProfileHistory({ profile, vm }: PartyProfilePanel) {
                             variant="outline"
                             size="sm"
                             className="gap-1 self-start text-xs sm:self-auto"
-                            onClick={() => router.push(`/party-kernel/parties/${otherDuplicateId}`)}
+                            onClick={() => router.push(`/contacts/directory/${otherDuplicateId}`)}
                           >
                             <span>{t("party.profile.reviewMerge")}</span>
                           </Button>

@@ -37,7 +37,7 @@ export function ProfileDialogs({ profile, vm }: PartyProfilePanel) {
         open={vm.isDeleteConfirmOpen}
         onOpenChange={vm.setIsDeleteConfirmOpen}
         onConfirm={vm.handleDeleteParty}
-        onSuccess={() => router.push("/party-kernel/parties")}
+        onSuccess={() => router.push("/contacts/directory")}
       />
       <AddContactDialog
         open={vm.isAddContactOpen}

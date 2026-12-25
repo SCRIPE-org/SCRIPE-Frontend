@@ -83,7 +83,7 @@ export function ProfileRelationships({ profile, vm }: PartyProfilePanel) {
                       size="sm"
                       className="h-8 gap-1 text-xs"
                       data-testid="relationship-navigate-btn"
-                      onClick={() => router.push(`/party-kernel/parties/${otherPartyId}`)}
+                      onClick={() => router.push(`/contacts/directory/${otherPartyId}`)}
                     >
                       <span>{t("party.profile.openRelatedProfile")}</span>
                       <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />

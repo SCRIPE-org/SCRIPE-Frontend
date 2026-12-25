@@ -5,7 +5,7 @@ import { useSearchParams } from "@core/routing/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ContextScopeStaleError, useModuleQueryScope } from "@core/cache";
 import { getPartyKernelContainer } from "../../../../di";
-import { PARTY_KERNEL_PERMISSIONS } from "../../../../permission-constants";
+import { CONTACTS_PERMISSIONS } from "../../../../permission-constants";
 import { usePermission } from "@core/hooks/use-permission";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -48,14 +48,14 @@ export function usePartyDirectoryViewModel() {
 
   // Permissions (authoritative checks enforced on server, UX guards in client)
   // Backend requires BOTH parties.create AND party-people.create / party-organizations.create
-  const canPartiesCreate = usePermission(PARTY_KERNEL_PERMISSIONS.PARTY_CREATE);
-  const canPersonCreate = usePermission(PARTY_KERNEL_PERMISSIONS.PARTY_PERSON_CREATE);
-  const canOrgCreate = usePermission(PARTY_KERNEL_PERMISSIONS.PARTY_ORGANIZATION_CREATE);
+  const canPartiesCreate = usePermission(CONTACTS_PERMISSIONS.CONTACT_CREATE);
+  const canPersonCreate = usePermission(CONTACTS_PERMISSIONS.PERSON_PROFILE_CREATE);
+  const canOrgCreate = usePermission(CONTACTS_PERMISSIONS.ORGANIZATION_PROFILE_CREATE);
 
   const canCreatePerson = canPartiesCreate && canPersonCreate;
   const canCreateOrg = canPartiesCreate && canOrgCreate;
-  const canEdit = usePermission(PARTY_KERNEL_PERMISSIONS.PARTY_UPDATE);
-  const canDelete = usePermission(PARTY_KERNEL_PERMISSIONS.PARTY_DELETE);
+  const canEdit = usePermission(CONTACTS_PERMISSIONS.CONTACT_UPDATE);
+  const canDelete = usePermission(CONTACTS_PERMISSIONS.CONTACT_DELETE);
 
   // Filter and Layout States
   const [selectedType, setSelectedType] = useState<PartyDirectoryTypeFilter>(initialType);

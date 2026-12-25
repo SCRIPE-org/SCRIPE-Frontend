@@ -117,7 +117,7 @@ export function ProfileRepresentatives({ profile, vm, representativesList }: Rep
                     variant="ghost"
                     size="sm"
                     disabled={!relatedId || relatedId === profile.id}
-                    onClick={() => router.push(`/party-kernel/parties/${relatedId}`)}
+                    onClick={() => router.push(`/contacts/directory/${relatedId}`)}
                     className="h-8 w-full justify-between text-xs text-nx-accent hover:text-nx-accent"
                   >
                     <span>{t("party.profile.showPerson")}</span>

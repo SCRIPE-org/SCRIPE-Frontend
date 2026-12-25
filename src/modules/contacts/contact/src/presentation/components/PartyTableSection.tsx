@@ -153,7 +153,7 @@ export const PartyTableSection = memo(function PartyTableSection({
       sortDirection={sortDirection}
       onSortChange={onSortChange}
       onRowClick={(party) => onNavigateToProfile(party.id)}
-      getRowHref={(party) => `/party-kernel/parties/${encodeURIComponent(party.id)}`}
+      getRowHref={(party) => `/contacts/directory/${encodeURIComponent(party.id)}`}
       hideToolbar
       hidePagination
       enableColumnVisibility={false}

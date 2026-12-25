@@ -24,7 +24,7 @@ import { COMPLIANCE_PERMISSIONS } from "@modules/compliance/permission-constants
 import { PLUGINS_PERMISSIONS } from "@modules/plugins/permission-constants";
 import { MARKETPLACE_PERMISSIONS } from "@modules/marketplace/permission-constants";
 
-import { PARTY_KERNEL_PERMISSIONS } from "@modules/contacts/permission-constants";
+import { CONTACTS_PERMISSIONS } from "@modules/contacts/permission-constants";
 import { ORGANIZATION_CORE_PERMISSIONS } from "@modules/organization-core/permission-constants";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import { WORK_MANAGEMENT_PERMISSIONS } from "@modules/work-management/permission-constants";
@@ -50,7 +50,7 @@ export {
   PLUGINS_PERMISSIONS,
   MARKETPLACE_PERMISSIONS,
   ORGANIZATION_CORE_PERMISSIONS,
-  PARTY_KERNEL_PERMISSIONS,
+  CONTACTS_PERMISSIONS,
   HRMS_PERMISSIONS,
   WORK_MANAGEMENT_PERMISSIONS,
   CUSTOM_FIELDS_PERMISSIONS,
@@ -322,7 +322,7 @@ export const SYSTEM_PERMISSIONS = {
   ...COMPLIANCE_PERMISSIONS,
   ...PLUGINS_PERMISSIONS,
   ...MARKETPLACE_PERMISSIONS,
-  ...PARTY_KERNEL_PERMISSIONS,
+  ...CONTACTS_PERMISSIONS,
   ...HRMS_PERMISSIONS,
   ...WORK_MANAGEMENT_PERMISSIONS,
   ...CUSTOM_FIELDS_PERMISSIONS,
@@ -494,30 +494,30 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   "/marketplace/my-submissions": [SYSTEM_PERMISSIONS.APP_SUBMISSIONS_VIEW],
   "/marketplace/my-earnings": [SYSTEM_PERMISSIONS.APP_PURCHASES_VIEW],
 
-  // PartyKernel Module
-  "/party-kernel": [SYSTEM_PERMISSIONS.PARTY_VIEW],
+  // Contacts Module (formerly PartyKernel; distinct from /crm/contacts)
+  "/contacts": [SYSTEM_PERMISSIONS.CONTACT_VIEW],
 
-  // Party Feature
-  "/party-kernel/parties": [SYSTEM_PERMISSIONS.PARTY_VIEW],
-  "/party-kernel/parties/[id]": [SYSTEM_PERMISSIONS.PARTY_VIEW],
+  // Contacts Directory Feature
+  "/contacts/directory": [SYSTEM_PERMISSIONS.CONTACT_VIEW],
+  "/contacts/directory/[id]": [SYSTEM_PERMISSIONS.CONTACT_VIEW],
 
-  // PartyPerson Feature
-  "/party-kernel/party-people": [SYSTEM_PERMISSIONS.PARTY_PERSON_VIEW],
+  // PersonProfile Feature
+  "/contacts/person-profiles": [SYSTEM_PERMISSIONS.PERSON_PROFILE_VIEW],
 
-  // PartyOrganization Feature
-  "/party-kernel/party-organizations": [SYSTEM_PERMISSIONS.PARTY_ORGANIZATION_VIEW],
+  // OrganizationProfile Feature
+  "/contacts/organization-profiles": [SYSTEM_PERMISSIONS.ORGANIZATION_PROFILE_VIEW],
 
-  // PartyRole Feature
-  "/party-kernel/party-roles": [SYSTEM_PERMISSIONS.PARTY_ROLE_VIEW],
+  // ContactRole Feature
+  "/contacts/contact-roles": [SYSTEM_PERMISSIONS.CONTACT_ROLE_VIEW],
 
-  // PartyRelationship Feature
-  "/party-kernel/party-relationships": [SYSTEM_PERMISSIONS.PARTY_RELATIONSHIP_VIEW],
+  // ContactRelationship Feature
+  "/contacts/contact-relationships": [SYSTEM_PERMISSIONS.CONTACT_RELATIONSHIP_VIEW],
 
   // ContactPoint Feature
-  "/party-kernel/contact-points": [SYSTEM_PERMISSIONS.CONTACT_POINT_VIEW],
+  "/contacts/contact-points": [SYSTEM_PERMISSIONS.CONTACT_POINT_VIEW],
 
   // MergeCandidate Feature
-  "/party-kernel/merge-candidates": [SYSTEM_PERMISSIONS.MERGE_CANDIDATE_VIEW],
+  "/contacts/merge-candidates": [SYSTEM_PERMISSIONS.MERGE_CANDIDATE_VIEW],
 
   // Hrms Module (accepts hrms-overview.view or any HRMS leaf view permission; WorkManagement is sovereign)
   "/hrms": [

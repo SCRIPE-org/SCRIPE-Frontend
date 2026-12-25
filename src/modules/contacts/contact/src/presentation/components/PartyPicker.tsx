@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useId } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { PARTY_KERNEL_PERMISSIONS } from "../../../../permission-constants";
+import { CONTACTS_PERMISSIONS } from "../../../../permission-constants";
 import { usePermission } from "@core/hooks/use-permission";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
@@ -103,9 +103,9 @@ export const PartyPicker = React.memo(function PartyPicker({
   }, [filterType]);
 
   // Authorization checks
-  const canPartiesCreate = usePermission(PARTY_KERNEL_PERMISSIONS.PARTY_CREATE);
-  const canPersonCreate = usePermission(PARTY_KERNEL_PERMISSIONS.PARTY_PERSON_CREATE);
-  const canOrgCreate = usePermission(PARTY_KERNEL_PERMISSIONS.PARTY_ORGANIZATION_CREATE);
+  const canPartiesCreate = usePermission(CONTACTS_PERMISSIONS.CONTACT_CREATE);
+  const canPersonCreate = usePermission(CONTACTS_PERMISSIONS.PERSON_PROFILE_CREATE);
+  const canOrgCreate = usePermission(CONTACTS_PERMISSIONS.ORGANIZATION_PROFILE_CREATE);
 
   const canAddPerson =
     allowCreate && canPartiesCreate && canPersonCreate && filterType !== "Organization";

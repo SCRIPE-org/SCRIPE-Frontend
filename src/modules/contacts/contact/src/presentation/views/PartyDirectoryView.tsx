@@ -37,7 +37,7 @@ export const PartyDirectoryView = memo(function PartyDirectoryView() {
 
   const handleNavigateToProfile = useCallback(
     (partyId: string) => {
-      router.push(`/party-kernel/parties/${partyId}`);
+      router.push(`/contacts/directory/${partyId}`);
     },
     [router],
   );

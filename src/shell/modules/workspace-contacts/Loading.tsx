@@ -4,11 +4,11 @@ import { Skeleton } from "@core/ui/skeleton";
 import { useI18n } from "@core/providers/i18n-provider";
 
 /**
- * Route-level loading fallback for the workspace-party-kernel group — a
+ * Route-level loading fallback for the workspace-contacts group — a
  * list/table page, so the placeholder is a page-header shape over a stack
  * of row slabs. Static fill steps only; absence of data does not pulse.
  */
-export default function WorkspacePartyKernelLoading() {
+export default function WorkspaceContactsLoading() {
   const { t } = useI18n();
 
   return (

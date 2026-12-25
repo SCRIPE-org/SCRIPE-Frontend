@@ -15,7 +15,7 @@ const repo = vi.hoisted(() => ({
     id,
     party: { type: id === "org" ? "Organization" : "Person" },
     relationships: id === "a" ? [{ sourceContactId: "a", targetContactId: "other" }] : [],
-    mergeCandidates: [{ primaryPartyId: id, duplicatePartyId: "private" }],
+    mergeCandidates: [{ primaryContactId: id, duplicateContactId: "private" }],
   })),
   getById: vi.fn(async (id: string) => ({ displayName: id, type: "Person" })),
   removeContactPoint: vi.fn(async () => {}),
@@ -49,7 +49,7 @@ function setup() {
   });
 }
 it("does not load a profile without parties.view", async () => {
-  ctx.denied.add("parties.view");
+  ctx.denied.add("contacts.view");
   const { result } = setup();
   await act(async () => {});
   expect(repo.getProfile).not.toHaveBeenCalled();
@@ -75,8 +75,8 @@ it("rejects edit and delete independently of create access", async () => {
   for (const permission of [
     "contact-points.update",
     "contact-points.delete",
-    "party-roles.delete",
-    "party-relationships.delete",
+    "contact-roles.delete",
+    "contact-relationships.delete",
   ])
     ctx.denied.add(permission);
   const { result } = setup();
@@ -113,9 +113,9 @@ it("does not show the previous scope's success after a tenant switch", async () 
 });
 
 it.each([
-  ["a", "party-people.update"],
-  ["org", "party-organizations.update"],
-  ["a", "parties.update"],
+  ["a", "person-profiles.update"],
+  ["org", "organization-profiles.update"],
+  ["a", "contacts.update"],
 ])("requires the canonical edit grant for %s (%s)", async (id, permission) => {
   ctx.denied.add(permission);
   const { result, rerender } = setup();
@@ -127,7 +127,7 @@ it.each([
   });
 });
 it("keeps person editing available without organization permissions", async () => {
-  ctx.denied.add("party-organizations.update");
+  ctx.denied.add("organization-profiles.update");
   const { result } = setup();
   await waitFor(() => expect(result.current.permissions.canEditParty).toBe(true));
 });
@@ -139,7 +139,7 @@ it("requests fresh restricted data when role access is revoked", async () => {
     "a",
     expect.objectContaining({ includeRoles: true }),
   );
-  ctx.denied.add("party-roles.view");
+  ctx.denied.add("contact-roles.view");
   rerender("a");
   await waitFor(() =>
     expect(repo.getProfile).toHaveBeenCalledWith(

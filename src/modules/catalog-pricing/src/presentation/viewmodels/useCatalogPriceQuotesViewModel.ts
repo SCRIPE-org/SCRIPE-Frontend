@@ -31,7 +31,7 @@ export function useCatalogPriceQuotesViewModel(messages: CatalogPriceQuotesMessa
   const canCalculateQuote = usePermission(CATALOG_PRICING_PERMISSIONS.CALCULATE_QUOTE);
   const canViewCommercials = usePermission(CATALOG_PRICING_PERMISSIONS.VIEW_COMMERCIALS);
   const canOverridePrice = usePermission(CATALOG_PRICING_PERMISSIONS.OVERRIDE_PRICE);
-  const canSearchParties = usePermission(SYSTEM_PERMISSIONS.PARTY_VIEW);
+  const canSearchParties = usePermission(SYSTEM_PERMISSIONS.CONTACT_VIEW);
 
   const venueEnabled = useNavigationFeatureEnabled({
     workspaceKey: "venue",

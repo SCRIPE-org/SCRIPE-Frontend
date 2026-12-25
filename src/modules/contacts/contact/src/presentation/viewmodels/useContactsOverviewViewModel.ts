@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getPartyKernelContainer } from "../../../../di";
-import { PARTY_KERNEL_PERMISSIONS } from "../../../../permission-constants";
+import { CONTACTS_PERMISSIONS } from "../../../../permission-constants";
 import { usePermission } from "@core/hooks/use-permission";
 import type {
   CreatePersonParams,
@@ -25,17 +25,17 @@ export interface ContactsOverviewStats {
 }
 
 /**
- * ViewModel for the Contacts Overview page (/party-kernel).
+ * ViewModel for the Contacts Overview page (/contacts).
  * Adheres strictly to MVVM: View -> ViewModel -> Repository -> Service -> IApiService.
  */
 export function useContactsOverviewViewModel() {
   const { partyRepository, mergeCandidateRepository } = getPartyKernelContainer();
   const queryClient = useQueryClient();
 
-  const canPartiesCreate = usePermission(PARTY_KERNEL_PERMISSIONS.PARTY_CREATE);
-  const canPersonCreate = usePermission(PARTY_KERNEL_PERMISSIONS.PARTY_PERSON_CREATE);
-  const canOrgCreate = usePermission(PARTY_KERNEL_PERMISSIONS.PARTY_ORGANIZATION_CREATE);
-  const canViewMergeCandidates = usePermission(PARTY_KERNEL_PERMISSIONS.MERGE_CANDIDATE_VIEW);
+  const canPartiesCreate = usePermission(CONTACTS_PERMISSIONS.CONTACT_CREATE);
+  const canPersonCreate = usePermission(CONTACTS_PERMISSIONS.PERSON_PROFILE_CREATE);
+  const canOrgCreate = usePermission(CONTACTS_PERMISSIONS.ORGANIZATION_PROFILE_CREATE);
+  const canViewMergeCandidates = usePermission(CONTACTS_PERMISSIONS.MERGE_CANDIDATE_VIEW);
 
   const permissions = {
     canCreatePerson: canPartiesCreate && canPersonCreate,

@@ -6,7 +6,7 @@ import NotFound from "@/shell/modules/NotFound";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { PartyProfileView } from "@modules/contacts/contact/src/presentation/views/PartyProfileView";
 
-export const Route = createFileRoute("/_modules/party-kernel/parties/$id")({
+export const Route = createFileRoute("/_modules/contacts/directory/$id")({
   component: PartyProfilePage,
   head: () =>
     routeHead({

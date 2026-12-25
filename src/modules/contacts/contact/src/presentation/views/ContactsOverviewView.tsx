@@ -35,7 +35,7 @@ import {
 } from "lucide-react";
 
 /**
- * Contacts Overview workspace view (/party-kernel).
+ * Contacts Overview workspace view (/contacts).
  * Provides live operational KPIs, recent contacts, duplicate alerts, and quick creation actions.
  */
 export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
@@ -117,7 +117,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
           <Button
             variant="secondary"
             size="sm"
-            onClick={() => router.push("/party-kernel/parties")}
+            onClick={() => router.push("/contacts/directory")}
             className="gap-1.5 text-xs"
           >
             <FolderOpen className="h-4 w-4" />
@@ -130,7 +130,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card
           className="border-nx-line cursor-pointer bg-nx-surface transition-colors hover:border-nx-line-hi"
-          onClick={() => router.push("/party-kernel/parties")}
+          onClick={() => router.push("/contacts/directory")}
         >
           <CardContent className="flex items-center justify-between p-5">
             <div className="space-y-1">
@@ -149,7 +149,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
 
         <Card
           className="border-nx-line cursor-pointer bg-nx-surface transition-colors hover:border-nx-line-hi"
-          onClick={() => router.push("/party-kernel/parties?partyType=Person")}
+          onClick={() => router.push("/contacts/directory?partyType=Person")}
         >
           <CardContent className="flex items-center justify-between p-5">
             <div className="space-y-1">
@@ -166,7 +166,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
 
         <Card
           className="border-nx-line cursor-pointer bg-nx-surface transition-colors hover:border-nx-line-hi"
-          onClick={() => router.push("/party-kernel/parties?partyType=Organization")}
+          onClick={() => router.push("/contacts/directory?partyType=Organization")}
         >
           <CardContent className="flex items-center justify-between p-5">
             <div className="space-y-1">
@@ -219,7 +219,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => router.push("/party-kernel/parties")}
+              onClick={() => router.push("/contacts/directory")}
               className="gap-1 text-xs text-nx-accent"
             >
               <span>{t("party.overview.viewAllDirectory")}</span>
@@ -279,7 +279,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => router.push(`/party-kernel/parties/${party.id}`)}
+                      onClick={() => router.push(`/contacts/directory/${party.id}`)}
                       className="gap-1 self-start text-xs sm:self-auto"
                     >
                       <span>{t("party.directory.openProfile")}</span>
@@ -332,7 +332,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
                         size="sm"
                         className="h-7 w-full text-xs"
                         onClick={() =>
-                          router.push(`/party-kernel/parties/${candidate.primaryContactId}`)
+                          router.push(`/contacts/directory/${candidate.primaryContactId}`)
                         }
                       >
                         {t("party.profile.reviewMerge")}
@@ -384,7 +384,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
               <Button
                 variant="outline"
                 className="w-full justify-between text-xs"
-                onClick={() => router.push("/party-kernel/parties")}
+                onClick={() => router.push("/contacts/directory")}
               >
                 <span className="inline-flex items-center gap-2">
                   <FolderOpen className="h-4 w-4 text-nx-ink-2" />
@@ -404,7 +404,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
         onSubmit={async (input) => {
           const newId = await vm.handleCreatePerson(input);
           if (newId) {
-            router.push(`/party-kernel/parties/${newId}`);
+            router.push(`/contacts/directory/${newId}`);
           }
           return newId;
         }}
@@ -416,7 +416,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
         onSubmit={async (input) => {
           const newId = await vm.handleCreateOrganization(input);
           if (newId) {
-            router.push(`/party-kernel/parties/${newId}`);
+            router.push(`/contacts/directory/${newId}`);
           }
           return newId;
         }}
