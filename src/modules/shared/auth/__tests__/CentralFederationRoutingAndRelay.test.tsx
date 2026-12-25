@@ -188,7 +188,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
       const urlStr = String(url);
       if (urlStr === "/api/auth/session/establish") {
         return new Response(
-          JSON.stringify({ type: "admin", accessToken: "custom-dom-jwt", returnPath: "/crm" }),
+          JSON.stringify({ type: "user", accessToken: "custom-dom-jwt", returnPath: "/crm" }),
           { status: 200 },
         );
       }
@@ -232,7 +232,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
       expect.objectContaining({
         method: "POST",
         credentials: "same-origin",
-        body: JSON.stringify({ logoutScope: "app" }),
+        body: JSON.stringify({ logoutScope: "app", principalType: "user" }),
       }),
     );
   });
@@ -245,7 +245,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
     });
     const redeemHandoff = vi.fn().mockResolvedValue({
       purpose: "login",
-      type: "admin",
+      type: "user",
       accessToken: "sso-jwt",
       returnPath: "/portal/bookings",
     });
@@ -438,7 +438,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
     useAppStore.getState().setTenantCode("AHLY");
     expect(getActivePrincipalKey()).toBe(
       formatActivePrincipalKey({
-        principalType: "admin",
+        principalType: "user",
         tenantId: "t-ahly",
         principalId: "adm-1",
       }),
@@ -485,7 +485,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
 
   it("emits scoped logout broadcast from AuthRepository.logout and verifies buildPostAuthEntryUrl order", async () => {
     setBrowserUrl("https://admin.scripe.org/overview");
-    syncActivePrincipalKey({ principalType: "admin", tenantId: "t-1", principalId: "adm-9" });
+    syncActivePrincipalKey({ principalType: "user", tenantId: "t-1", principalId: "adm-9" });
     useAppStore
       .getState()
       .setAuth(
@@ -528,9 +528,10 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
 
     // Verify per-tab principal divergence detection when another tab mutates localStorage["app-storage"]
     const { detectPrincipalDivergence } = await import("@core/common/active-principal");
-    syncActivePrincipalKey({ principalType: "admin", tenantId: "t-1", principalId: "adm-1" });
+    syncActivePrincipalKey({ principalType: "user", tenantId: "t-1", principalId: "adm-1" });
     vi.mocked(window.localStorage.getItem).mockReturnValueOnce(
       JSON.stringify({
+        version: 2,
         state: { isAuthenticated: true, user: { id: "adm-other", tenantId: "t-2" } },
       }),
     );
@@ -538,7 +539,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
       storeUser: { id: "adm-1", tenantId: "t-1" },
     });
     expect(div.diverged).toBe(true);
-    expect(div.persistedKey).toBe("admin:t-2:adm-other");
+    expect(div.persistedKey).toBe("v2:user:t-2:adm-other");
 
     // Verify divergence also triggers when another tab signs out via Zustand logout() (non-null logged-out JSON)
     const loggedOutJson = JSON.stringify({ state: { isAuthenticated: false, user: null } });
@@ -591,7 +592,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
 
     mockRedeemCallback.mockResolvedValueOnce({
       purpose: "login",
-      type: "admin",
+      type: "user",
       requires2FA: true,
       twoFactorPendingToken: "2fa-pend-tok",
       staySignedIn: true,
@@ -645,7 +646,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
       ],
     });
     mockCompleteWorkspaceSelection.mockResolvedValueOnce({
-      type: "admin",
+      type: "user",
       accessToken: "jwt-ws-2",
       subscriptionStatus: "Active",
       returnOrigin: "https://ahly.admin.scripe.org",
@@ -702,7 +703,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
 
     // Even if a legacy payload included handoffCode alongside requires2FA, 2FA MUST win centrally on auth.scripe.org
     mockCompleteWorkspaceSelection.mockResolvedValueOnce({
-      type: "admin",
+      type: "user",
       requires2FA: true,
       twoFactorPendingToken: "pending-mfa-cd",
       staySignedIn: true,
@@ -757,7 +758,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
       {
         returnOrigin: "https://portal.cluba.com",
         returnPath: "/billing?tab=invoices",
-        principalType: "admin",
+        principalType: "user",
       },
     );
     await waitFor(() => expect(result.current.state).toBe("success"));
@@ -908,7 +909,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
 
     // Backend explicitly clears returnOrigin/returnPath to null for cross-tenant selection
     mockCompleteWorkspaceSelection.mockResolvedValueOnce({
-      type: "admin",
+      type: "user",
       requires2FA: true,
       twoFactorPendingToken: "pending-clubb-mfa",
       staySignedIn: false,

@@ -190,8 +190,8 @@ it("keeps a canceled public refresh transient when the abort reason is a string"
 
 describe("public session probe timeout and abort classification", () => {
   it.each([
-    "/v1/auth/admin/refresh",
-    "/v1/auth/admin/principal",
+    "/v1/auth/user/refresh",
+    "/v1/auth/user/principal",
     "/v1/auth/customer-account/refresh",
     "/v1/auth/customer-account/refresh?source=boot",
     "/v1/customer-accounts/current",
@@ -218,11 +218,11 @@ describe("public session probe timeout and abort classification", () => {
   });
 
   it.each([
-    "/v1/auth/user/refresh",
-    "/v1/auth/user/principal",
+    "/v1/auth/admin/refresh",
+    "/v1/auth/admin/principal",
     "/v1/auth/customer-account/principal",
     "/v1/auth/customer-account/login",
-    "/v1/auth/admin/refresh-other",
+    "/v1/auth/user/refresh-other",
     "/v1/customer-accounts/current-other",
   ])("does not treat legacy or non-probe path %s as a session probe", async (url) => {
     const service = new ApiService("/api");

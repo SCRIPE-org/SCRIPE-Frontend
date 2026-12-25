@@ -598,6 +598,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
       window.localStorage.setItem(
         "app-storage",
         JSON.stringify({
+          version: 2,
           state: {
             isAuthenticated: true,
             user: { id: "user-successor", tenantId: "tenant-2" },
@@ -730,6 +731,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     mockAppState.isAuthenticated = true;
     mockAppState.user = { id: "user-b", username: "bob", tenantId: "tenant-1" };
     const charlieStorage = JSON.stringify({
+      version: 2,
       state: { isAuthenticated: true, user: { id: "user-c", tenantId: "tenant-1" } },
     });
     localStorageMap.set("app-storage", charlieStorage);
@@ -759,7 +761,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     expect(mockForceLogout).not.toHaveBeenCalled();
     expect(mockBroadcastLogout).not.toHaveBeenCalled();
     expect(localStorageMap.get("app-storage")).toBe(charlieStorage);
-    expect(sessionStorage.getItem("scr_active_principal_key")).toBe("admin:tenant-1:user-c");
+    expect(sessionStorage.getItem("scr_active_principal_key")).toBe("v2:user:tenant-1:user-c");
     expect(mockSetSessionInstance).toHaveBeenCalledWith("3.charlie");
   });
 

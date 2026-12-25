@@ -48,14 +48,14 @@ describe("Customer account namespace", () => {
     ]);
   });
 
-  it("isolates identical tenant and subject IDs by principal and rejects legacy selectors", () => {
+  it("isolates identical tenant and subject IDs by versioned principal and rejects legacy selectors", () => {
     const scope = { tenantId: "tenant", principalId: "same-id" };
     expect(formatActivePrincipalKey({ ...scope, principalType: "customer_account" })).toBe(
-      "customer_account:tenant:same-id",
+      "v2:customer_account:tenant:same-id",
     );
-    expect(formatActivePrincipalKey({ ...scope, principalType: "admin" })).toBe(
-      "admin:tenant:same-id",
+    expect(formatActivePrincipalKey({ ...scope, principalType: "user" })).toBe(
+      "v2:user:tenant:same-id",
     );
-    expect(formatActivePrincipalKey({ ...scope, principalType: "user" })).toBeNull();
+    expect(formatActivePrincipalKey({ ...scope, principalType: "admin" })).toBeNull();
   });
 });

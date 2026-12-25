@@ -86,6 +86,29 @@ describe("useAppStore defaultRedirectPath non-persistence", () => {
     expect(merged.defaultRedirectPath).toBe("/");
     expect(merged.tenantCode).toBe("AHLY");
   });
+
+  it("drops v1/unversioned auth state when migrating app-storage to schema version 2", () => {
+    const migrate = useAppStore.persist.getOptions().migrate!;
+    const migrated = migrate(
+      {
+        sidebarOpen: false,
+        density: "compact",
+        isAuthenticated: true,
+        principalType: "user",
+        user: { id: "legacy-customer-id", tenantId: "t-1" },
+        permissions: ["users.view"],
+        mustChangePassword: true,
+      },
+      1,
+    ) as Record<string, unknown>;
+    expect(migrated.sidebarOpen).toBe(false);
+    expect(migrated.density).toBe("compact");
+    expect(migrated.isAuthenticated).toBe(false);
+    expect(migrated.principalType).toBeNull();
+    expect(migrated.user).toBeNull();
+    expect(migrated.permissions).toEqual([]);
+    expect(migrated.mustChangePassword).toBe(false);
+  });
 });
 
 describe("useAppStore.setAuth empty array preservation", () => {

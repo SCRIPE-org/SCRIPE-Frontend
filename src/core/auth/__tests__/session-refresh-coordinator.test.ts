@@ -697,7 +697,10 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     window.localStorage.setItem("scr_auth_session_instance", "5.b");
     window.localStorage.setItem(
       "app-storage",
-      JSON.stringify({ state: { isAuthenticated: true, user: { id: "u-1", tenantId: "t-1" } } }),
+      JSON.stringify({
+        version: 2,
+        state: { isAuthenticated: true, user: { id: "u-1", tenantId: "t-1" } },
+      }),
     );
     const loginGenBeforeHydration = coord.getSessionLoginGeneration();
     authBroadcast.syncInstanceIdFromOriginIfCompatible();
@@ -772,13 +775,14 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     window.localStorage.setItem(
       "app-storage",
       JSON.stringify({
+        version: 2,
         state: {
           isAuthenticated: true,
           user: { id: "enc_admin_ciphertext_01", tenantId: "enc_tenant_ciphertext_01" },
         },
       }),
     );
-    setActivePrincipalKey("admin:enc_tenant_ciphertext_01:enc_admin_ciphertext_01");
+    setActivePrincipalKey("v2:user:enc_tenant_ciphertext_01:enc_admin_ciphertext_01");
     const encryptedAdminScopeToken = [
       toB64Url({ alg: "HS256" }),
       toB64Url({

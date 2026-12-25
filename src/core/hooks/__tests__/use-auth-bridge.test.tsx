@@ -118,7 +118,7 @@ describe("use-auth-bridge (FE-039 decoupled hooks)", () => {
       },
     });
     useAppStore.setState({
-      principalType: "admin",
+      principalType: "user",
       user: {
         id: "user-1",
         username: "admin",
@@ -256,9 +256,9 @@ describe("use-auth-bridge (FE-039 decoupled hooks)", () => {
     optionalAuthRepository = null;
     mockBridgeRepo.mockResolvedValue(null);
     secureTokenService.setAccessToken("active-jwt-token");
-    setActivePrincipalKey("admin:tenant-1:user-1");
+    setActivePrincipalKey("v2:user:tenant-1:user-1");
     useAppStore.setState({
-      principalType: "admin",
+      principalType: "user",
       user: {
         id: "user-1",
         tenantId: "tenant-1",
@@ -293,7 +293,7 @@ describe("use-auth-bridge (FE-039 decoupled hooks)", () => {
         tenantId: "tenant-1",
         tenantCode: "ahly",
         principalId: "user-1",
-        principalType: "admin",
+        principalType: "user",
         logoutScope: "app",
       });
       expect(useAppStore.getState().user).toBeNull();

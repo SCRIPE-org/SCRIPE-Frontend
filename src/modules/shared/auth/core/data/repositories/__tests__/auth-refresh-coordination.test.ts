@@ -672,7 +672,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     //    axiosPublic applies 15s refresh timeout when Axios defaults timeout=0, and getWithRetry honors Retry-After.
     resetSessionRefreshCoordinator();
     const { setActivePrincipalKey } = await import("@core/common/active-principal");
-    setActivePrincipalKey("admin:t-1:u-1");
+    setActivePrincipalKey("v2:user:t-1:u-1");
     secureTokenService.setAccessToken(VALID_INITIAL_JWT);
     const termApi = new ApiService("/api");
     const termLogoutSpy = vi.fn();
@@ -730,7 +730,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
 
     // getWithRetry honors preserved retryAfterMs (e.g. 5000ms) after 401 -> 503 refresh error.
     resetSessionRefreshCoordinator();
-    setActivePrincipalKey("admin:t-1:u-1");
+    setActivePrincipalKey("v2:user:t-1:u-1");
     secureTokenService.setAccessToken(VALID_INITIAL_JWT);
     const retryAfterApi = new ApiService("/api");
     let refreshAttempt = 0;
@@ -785,7 +785,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
 
     // 7. AuthRepository.clearSessionOnLoginMount invalidates older in-flight API requests so null-principal does not admit stale 401 refresh.
     resetSessionRefreshCoordinator();
-    setActivePrincipalKey("admin:t-1:u-1");
+    setActivePrincipalKey("v2:user:t-1:u-1");
     secureTokenService.setAccessToken(VALID_INITIAL_JWT);
     const staleMountApi = new ApiService("/api");
     const staleMountRefresh = vi.fn(async () => VALID_ROTATED_JWT);
@@ -822,6 +822,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     storageMap.set(
       STORAGE_KEYS.APP_STORE,
       JSON.stringify({
+        version: 2,
         state: { isAuthenticated: true, user: { id: "u-other", tenantId: "t-1" } },
       }),
     );
@@ -846,6 +847,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     storageMap.set(
       STORAGE_KEYS.APP_STORE,
       JSON.stringify({
+        version: 2,
         state: { isAuthenticated: true, user: { id: "u-other", tenantId: "t-1" } },
       }),
     );
@@ -870,7 +872,10 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     storageMap.set("scr_auth_session_instance", "2.new");
     storageMap.set(
       STORAGE_KEYS.APP_STORE,
-      JSON.stringify({ state: { isAuthenticated: true, user: { id: "u-1", tenantId: "t-1" } } }),
+      JSON.stringify({
+        version: 2,
+        state: { isAuthenticated: true, user: { id: "u-1", tenantId: "t-1" } },
+      }),
     );
     secureTokenService.setAccessToken(VALID_INITIAL_JWT);
     const supersededServiceLogout = vi.fn();
@@ -887,7 +892,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     // 10. Successor-session 401 while an older generation refresh is still pending gets its own refresh flight
     //     rather than queueing onto the old session's failedQueue and being dropped when the old flight finishes.
     resetSessionRefreshCoordinator();
-    setActivePrincipalKey("admin:t-1:u-1");
+    setActivePrincipalKey("v2:user:t-1:u-1");
     secureTokenService.setAccessToken(VALID_INITIAL_JWT);
     const queuedOverlapApi = new ApiService("/api");
     let resolveG1Refresh!: (token: string | null) => void;
@@ -929,7 +934,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
 
     // Replacement session G2 arrives and fires two concurrent G2 requests while G1 refresh is still pending.
     recordRefreshSuccess();
-    setActivePrincipalKey("admin:t-1:u-2");
+    setActivePrincipalKey("v2:user:t-1:u-2");
     secureTokenService.setAccessToken(freshToken);
     const g2RequestA = queuedOverlapApi.get<{ ok: string }>("/v1/g2-item");
     const g2RequestB = queuedOverlapApi.get<{ ok: string }>("/v1/g2-item");

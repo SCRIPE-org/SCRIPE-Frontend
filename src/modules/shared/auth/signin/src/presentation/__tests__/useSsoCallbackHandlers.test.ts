@@ -163,7 +163,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
   it("handles OIDC hybrid MFA (requires2FA + twoFactorPendingToken) without storing tokens", async () => {
     const ctx = buildDeps();
     ctx.completeCallback.mockResolvedValueOnce({
-      type: "admin",
+      type: "user",
       accessToken: "",
       requires2FA: true,
       twoFactorPendingToken: "pending-oidc-2fa-ticket",
@@ -181,7 +181,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
       token: "pending-oidc-2fa-ticket",
       staySignedIn: true,
       email: "admin@ahly.club",
-      principalType: "admin",
+      principalType: "user",
     });
     expect(ctx.setState).toHaveBeenCalledWith("two_factor");
     expect(mockSetAccessToken).not.toHaveBeenCalled();
@@ -191,7 +191,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
   it("handles SAML hybrid MFA (requires2FA + twoFactorPendingToken) without storing tokens", async () => {
     const ctx = buildDeps();
     ctx.completeSamlCallback.mockResolvedValueOnce({
-      type: "admin",
+      type: "user",
       accessToken: "",
       requires2FA: true,
       twoFactorPendingToken: "pending-saml-2fa-ticket",
@@ -209,7 +209,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
       token: "pending-saml-2fa-ticket",
       staySignedIn: false,
       email: "saml@ahly.club",
-      principalType: "admin",
+      principalType: "user",
     });
     expect(ctx.setState).toHaveBeenCalledWith("two_factor");
     expect(mockSetAccessToken).not.toHaveBeenCalled();
@@ -219,7 +219,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     sessionStorage.setItem("sso_linking", "true");
     const ctx = buildDeps();
     ctx.completeCallback.mockResolvedValueOnce({
-      type: "admin",
+      type: "user",
       accessToken: "",
       linked: true,
       providerName: "Google",
@@ -458,7 +458,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
       roles: ["TenantAdmin"],
     } as unknown as User);
     ctx.completeCallback.mockResolvedValueOnce({
-      type: "admin",
+      type: "user",
       accessToken: "admin-sso-jwt",
       mustChangePassword: false,
       requireMfaEnrollment: true,

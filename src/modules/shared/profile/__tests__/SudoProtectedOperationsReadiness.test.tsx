@@ -638,7 +638,7 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
       expect(useAppStore.getState().isAuthenticated).toBe(false);
       expect(secureTokenService.getAccessToken()).toBeNull();
       expect(broadcastLogoutSpy).toHaveBeenCalledWith(
-        expect.objectContaining({ principalType: "admin", logoutScope: "app" }),
+        expect.objectContaining({ principalType: "user", logoutScope: "app" }),
       );
       expect(mockReplace).toHaveBeenCalledWith("/login");
     });
