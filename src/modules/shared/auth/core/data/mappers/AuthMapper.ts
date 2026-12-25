@@ -88,7 +88,7 @@ export class AuthMapper {
    */
   static loginResponseFromModel(
     model: LoginResponseLike,
-    principalType: "admin" | "customer_account" = "admin",
+    principalType: "user" | "customer_account" = "user",
   ): LoginResponse {
     return new LoginResponse({
       success: model.isSuccessful,

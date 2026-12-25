@@ -29,7 +29,7 @@ export const AUTH_CORE_ENDPOINTS = {
     VERIFY: `${V1}/auth/magic-link/verify`,
   },
   OIDC: {
-    ADMIN_PROVIDERS: `${V1}/auth/oidc/providers/admin`,
+    ADMIN_PROVIDERS: `${V1}/auth/oidc/providers/user`,
     START: `${V1}/auth/oidc/start`,
     CHALLENGE: `${V1}/auth/oidc/challenge`,
     CALLBACK: `${V1}/auth/oidc/callback`,

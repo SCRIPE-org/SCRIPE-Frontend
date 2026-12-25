@@ -60,7 +60,7 @@ export class Verify2FARequestModel {
     public readonly staySignedIn: boolean = false,
     public readonly returnOrigin?: string | null,
     public readonly returnPath?: string | null,
-    public readonly principalType: "admin" | "customer_account" = "admin",
+    public readonly principalType: "user" | "customer_account" = "user",
   ) {}
 
   toJson(): Verify2FARequestJson {

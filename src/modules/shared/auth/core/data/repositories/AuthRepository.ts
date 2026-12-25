@@ -168,7 +168,7 @@ export class AuthRepository implements IAuthRepository {
       staySignedIn,
       options?.returnOrigin ?? null,
       options?.returnPath ?? null,
-      options?.principalType ?? "admin",
+      options?.principalType ?? "user",
     );
     const responseModel = await this.service.verify2FA(requestModel);
     const isCustomer = requestModel.principalType === "customer_account";
@@ -204,7 +204,7 @@ export class AuthRepository implements IAuthRepository {
       authBroadcast.rotateSessionInstanceId?.();
       recordRefreshSuccess();
       secureTokenService.setAccessToken(responseModel.accessToken);
-      const user = profile ?? (await this.getCurrentPrincipal("admin"));
+      const user = profile ?? (await this.getCurrentPrincipal("user"));
 
       return {
         user,
@@ -268,7 +268,7 @@ export class AuthRepository implements IAuthRepository {
   }
 
   async getCurrentPrincipal(
-    principalType: "admin" | "customer_account" = useAppStore.getState().principalType ?? "admin",
+    principalType: "user" | "customer_account" = useAppStore.getState().principalType ?? "user",
     accessToken?: string,
   ): Promise<User> {
     try {
@@ -281,7 +281,7 @@ export class AuthRepository implements IAuthRepository {
         );
         return AuthMapper.customerAccountFromJson(profile);
       }
-      if (principalType !== "admin") throw new Error("invalid_principal_type");
+      if (principalType !== "user") throw new Error("invalid_principal_type");
       const response = await this.service.getCurrentPrincipal<UserProfileJson | string>();
       return AuthMapper.userFromJson(response);
     } catch (error) {

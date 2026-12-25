@@ -18,6 +18,7 @@ import { useAppStore } from "@core/store/useAppStore";
 import {
   formatActivePrincipalKey,
   getActivePrincipalKey,
+  parseActivePrincipalKey,
   readPersistedAppPrincipalKey,
 } from "./active-principal";
 import { commitSessionPolicyToRestoredStore } from "@core/auth/auth-failure-classifier";
@@ -49,7 +50,7 @@ export interface AuthBroadcastScope {
   tenantCode?: string | null;
   principalId?: string | null;
   principalUsername?: string | null;
-  principalType?: "admin" | "customer_account" | string | null;
+  principalType?: "user" | "customer_account" | string | null;
   sessionInstanceId?: string | null;
   logoutScope?: "app" | "central";
 }
@@ -167,11 +168,11 @@ class AuthBroadcastService {
 
     const appState = useAppStore.getState();
     const effectiveKey = this.getCurrentPrincipalKeyFromState();
-    const [currentType, currentTenantIdRaw, currentPrincipalId] = effectiveKey
-      ? effectiveKey.split(":")
-      : [null, null, null];
+    const parsedKey = parseActivePrincipalKey(effectiveKey);
+    const currentType = parsedKey?.principalType ?? null;
+    const currentTenantId = parsedKey?.tenantId ?? null;
+    const currentPrincipalId = parsedKey?.principalId ?? null;
     if (scope.principalType && currentType && scope.principalType !== currentType) return false;
-    const currentTenantId = currentTenantIdRaw === "platform" ? null : currentTenantIdRaw;
     const currentTenantCode = appState.tenantCode?.toUpperCase() ?? null;
 
     if (scope.tenantId && currentTenantId && scope.tenantId !== currentTenantId) {

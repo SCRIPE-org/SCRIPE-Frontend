@@ -22,14 +22,14 @@ export interface IAuthService {
   verify2FA(request: Verify2FARequestModel): Promise<Verify2FAResponseModel>;
   logout(
     logoutScope?: "app" | "central",
-    principalType?: "admin" | "customer_account",
+    principalType?: "user" | "customer_account",
   ): Promise<void>;
   refreshToken(
     signal?: AbortSignal,
-    principalType?: "admin" | "customer_account",
+    principalType?: "user" | "customer_account",
   ): Promise<LoginResponseModel>;
   getCurrentPrincipal<T>(options?: {
-    principalType?: "admin" | "customer_account";
+    principalType?: "user" | "customer_account";
     skipAuthRefresh?: boolean;
     accessToken?: string;
     signal?: AbortSignal;

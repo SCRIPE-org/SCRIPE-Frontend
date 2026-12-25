@@ -42,7 +42,7 @@ import { SessionReplay, type TrackedAuthRequestConfig } from "./api/session-repl
 import { handleForbidden } from "./api/forbidden";
 
 const AUTH_SESSION_BOOTSTRAP_RE =
-  /(?:\/auth\/(?:admin|customer-account)\/refresh|\/auth\/admin\/principal|\/customer-accounts\/current)(?:\?|$)/i;
+  /(?:\/auth\/(?:user\/(?:refresh|principal)|customer-account\/refresh)|\/customer-accounts\/current)(?:\?|$)/i;
 
 /**
  * API Service Implementation using Axios

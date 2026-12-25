@@ -408,7 +408,7 @@ export async function coordinateSessionRefresh<TResult>(
       const tabPrincipalNow = getActivePrincipalKey();
       const expectedScopeKey = deps.scope?.principalId
         ? formatActivePrincipalKey({
-            principalType: deps.scope.principalType ?? "admin",
+            principalType: deps.scope.principalType ?? "user",
             tenantId: deps.scope.tenantId ?? null,
             principalId: deps.scope.principalId,
           })
