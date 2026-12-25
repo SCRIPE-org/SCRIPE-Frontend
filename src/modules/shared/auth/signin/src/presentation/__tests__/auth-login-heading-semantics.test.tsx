@@ -1,4 +1,6 @@
 import React from "react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
@@ -118,7 +120,9 @@ describe("Login heading semantics across breakpoints and auth steps (SCRIPE-1121
     const ltr = renderInVault(<CredentialsFormHeader t={(k) => k} />, "ltr");
     const ltrH1 = expectSingleVisibleH1WithoutSkips(ltr.container);
     expect(ltrH1).toHaveTextContent("auth.signInHeading");
-    expect(ltr.container.querySelector(".hidden.lg\\:flex p")).toHaveTextContent("Hero Headline");
+    const hero = ltr.container.querySelector(".hidden.lg\\:flex p.vault-hero-headline");
+    expect(hero).toHaveTextContent("Hero Headline");
+    expect(hero).not.toHaveClass("login-heading");
     expect(ltr.container.querySelector(".lg\\:hidden p.login-heading")).toHaveTextContent(
       "SCRIPE Club",
     );
@@ -222,5 +226,23 @@ describe("Login heading semantics across breakpoints and auth steps (SCRIPE-1121
       />,
     );
     expect(expectSingleVisibleH1WithoutSkips(tfa.container)).toHaveTextContent("auth.twoFactor.title");
+  });
+
+  it("keeps auth form heading clamps and max-height hero scale aligned in globals.css after h1/p swaps", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/shell/globals.css"), "utf8").replace(
+      /\r\n/g,
+      "\n",
+    );
+
+    expect(css).toContain(".vault-stage h1 {\n  font-size: clamp(20px, 3vw, 28px);\n}");
+    expect(css).toContain(
+      "@media (max-width: 375px) {\n  .vault-stage .sx-screen {\n    max-width: 100%;\n    padding: 1.25rem;\n    border-radius: 14px;\n  }\n  .vault-stage .sx-screen h1,\n  .vault-stage .sx-screen h2 {\n    font-size: 18px;\n  }",
+    );
+    expect(css).toContain(
+      "@media (max-width: 320px) {\n  .vault-stage .sx-screen {\n    padding: 1rem;\n    border-radius: 12px;\n  }\n  .vault-stage .sx-screen h1,\n  .vault-stage .sx-screen h2 {\n    font-size: 16px;\n  }",
+    );
+    expect(css).toMatch(
+      /\.login-page h1,\s*\.login-page \.login-heading,\s*\.login-page \.vault-hero-headline\s*\{\s*font-size:\s*1\.375rem !important;/,
+    );
   });
 });

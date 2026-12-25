@@ -81,7 +81,7 @@ export function VaultLayout({
             </div>
 
             <p
-              className="m-0 mt-6 text-center font-bold"
+              className="vault-hero-headline m-0 mt-6 text-center font-bold"
               style={{
                 fontSize: "clamp(40px, 4.2vw, 64px)",
                 letterSpacing: "-0.03em",
