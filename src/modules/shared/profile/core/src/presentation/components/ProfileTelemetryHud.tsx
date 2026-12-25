@@ -161,7 +161,7 @@ export function ProfileTelemetryHud({
                 {secondaryBadgeText && (
                   <Badge
                     variant="outline"
-                    className="border-primary/30 text-nx-accent text-[10px] font-medium py-0 px-1.5 flex items-center gap-1 shrink-0 whitespace-nowrap"
+                    className="border-primary/30 text-nx-accent text-[11px] font-medium py-0 px-1.5 flex items-center gap-1 shrink-0 whitespace-nowrap"
                   >
                     <ShieldCheck
                       className="h-3 w-3 shrink-0"
@@ -192,7 +192,7 @@ export function ProfileTelemetryHud({
                 <span className="text-[11px] font-semibold text-nx-ink leading-tight">
                   {isAvailable ? t("profile.hud.activeStatus") : t("profile.hud.standbyStatus")}
                 </span>
-                <span className="text-[10px] text-nx-ink-3">
+                <span className="text-[11px] text-nx-ink-3">
                   {isAvailable ? t("profile.hud.inSession") : t("profile.hud.offDuty")}
                 </span>
               </div>

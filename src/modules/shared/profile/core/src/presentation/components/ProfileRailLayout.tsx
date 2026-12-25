@@ -86,7 +86,7 @@ export function ProfileRailLayout({
             >
               {categories.map((cat) => (
                 <div key={cat.id} className="space-y-1">
-                  <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-nx-ink-3">
+                  <div className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-nx-ink-3">
                     {cat.title}
                   </div>
                   {cat.items.map((item) => {
@@ -116,7 +116,7 @@ export function ProfileRailLayout({
                           <div className="truncate">{item.label}</div>
                           <div
                             className={cn(
-                              "text-[10px] truncate leading-tight",
+                              "text-[11px] truncate leading-tight",
                               active ? "text-nx-accent" : "text-nx-ink-3",
                             )}
                           >

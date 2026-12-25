@@ -99,7 +99,7 @@ export function ProfileInfoReadonlyGrid({
               {item.required && <span className="text-destructive ms-1">*</span>}
             </span>
             {item.required && (
-              <span className="text-[10px] font-medium text-nx-ink-3">
+              <span className="text-[11px] font-medium text-nx-ink-3">
                 {t("profile.requiredFieldIndicator")}
               </span>
             )}

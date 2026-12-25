@@ -139,7 +139,7 @@ export function ProfilePostureChecklistDialog({
                 {item.weight && (
                   <Badge
                     variant="outline"
-                    className="text-[10px] font-mono border-nx-line text-nx-ink-2"
+                    className="text-[11px] font-mono border-nx-line text-nx-ink-2"
                   >
                     {item.weight}
                   </Badge>
