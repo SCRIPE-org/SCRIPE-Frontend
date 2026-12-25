@@ -390,11 +390,11 @@ export const en = {
       checks: {
         coreHealthy: "Core configuration healthy",
         productsActive: "{{count}} products active",
-        invitationsPending: "{{count}} admin invitations pending",
+        invitationsPending: "{{count}} user invitations pending",
       },
       meta: {
         branches: "{{count}} Branches",
-        admins: "{{count}} Admins",
+        admins: "{{count}} Users",
         athletes: "{{count}} Athletes",
         activeSince: "Active since {{date}}",
       },
@@ -402,7 +402,7 @@ export const en = {
     kpis: {
       setupCompletion: "Setup completion",
       setupRemaining: "{{count}} essential step remaining",
-      adminsAndUsers: "Admins & users",
+      adminsAndUsers: "Operational users",
       invitationsPending: "{{count}} invitations pending",
       activeAdminsSub: "{{active}} active · {{total}} total",
       branchesAndSites: "Branches & sites",
@@ -431,7 +431,7 @@ export const en = {
         },
         team: {
           title: "Invite Your Team",
-          desc: "Invite administrators and set up roles.",
+          desc: "Invite users and set up roles.",
         },
         integrations: {
           title: "Configure Integrations",
@@ -490,7 +490,7 @@ export const en = {
       bookings: "Bookings",
       staff: "Staff",
       loginTitle: "Login Activity",
-      loginSubtitle: "Admin sign-ins over the last 14 days.",
+      loginSubtitle: "User sign-ins over the last 14 days.",
       viewAll: "View all",
       noLogins: "No login activity recorded",
     },
@@ -501,7 +501,7 @@ export const en = {
       failedLoginsTitle: "Failed login attempts",
       failedLoginsDesc: "{{count}} failed attempts in the last 24 hours.",
       inviteTeamTitle: "Complete team onboarding",
-      inviteTeamDesc: "Add administrators to collaborate in your workspace.",
+      inviteTeamDesc: "Add users to collaborate in your workspace.",
       addBranchTitle: "Configure operational sites",
       addBranchDesc: "Add at least one branch or facility site.",
     },
@@ -509,7 +509,7 @@ export const en = {
       title: "Quick Actions",
       subtitle: "Common workspace tasks.",
       customize: "Customize",
-      inviteAdmin: "Invite Admin",
+      inviteAdmin: "Invite User",
       inviteAdminDesc: "Add a team member",
       createBranch: "Create Branch",
       createBranchDesc: "Add a new site",

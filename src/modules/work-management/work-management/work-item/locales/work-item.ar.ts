@@ -32,13 +32,13 @@ export const ar = {
     // about, Assigned To is WHO does it.
     help: {
       owner: "ما تتعلق به هذه المهمة — سجل موجود مثل شخص أو حجز. اتركه فارغًا لمهمة مستقلة.",
-      assignedTo: "الشخص المسؤول عن تنفيذ هذه المهمة. ابحث بالاسم للعثور على أحد مشرفي المستأجر.",
+      assignedTo: "الشخص المسؤول عن تنفيذ هذه المهمة. ابحث بالاسم للعثور على أحد مستخدمي المستأجر.",
     },
 
     // Assigned To search-select states
     search: {
-      noAdminsFound: "لم يتم العثور على مشرفين مطابقين",
-      searchingAdmins: "جارٍ البحث عن المشرفين...",
+      noAdminsFound: "لم يتم العثور على مستخدمين مطابقين",
+      searchingAdmins: "جارٍ البحث عن المستخدمين...",
     },
 
     // WorkItemStatus enum (0..4)

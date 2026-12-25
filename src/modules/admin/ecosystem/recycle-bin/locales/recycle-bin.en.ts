@@ -4,7 +4,7 @@ export const en = {
     description: "View and restore recently deleted items before permanent removal",
     tabs: {
       tenants: "Tenants",
-      admins: "Admins",
+      admins: "Users",
       customerAccounts: "Customer accounts",
       roles: "Roles",
       userGroups: "User Groups",

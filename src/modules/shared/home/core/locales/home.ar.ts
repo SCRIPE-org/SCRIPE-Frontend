@@ -382,11 +382,11 @@ export const ar = {
       checks: {
         coreHealthy: "الإعدادات الأساسية سليمة",
         productsActive: "{{count}} منتجات نشطة",
-        invitationsPending: "{{count}} دعوات مسؤولين قيد الانتظار",
+        invitationsPending: "{{count}} دعوات مستخدمين قيد الانتظار",
       },
       meta: {
         branches: "{{count}} فروع",
-        admins: "{{count}} مسؤولين",
+        admins: "{{count}} مستخدمين",
         athletes: "{{count}} رياضيين",
         activeSince: "نشط منذ {{date}}",
       },
@@ -394,7 +394,7 @@ export const ar = {
     kpis: {
       setupCompletion: "اكتمال الإعداد",
       setupRemaining: "تبقى خطوة أساسية واحدة",
-      adminsAndUsers: "المسؤولون والمستخدمون",
+      adminsAndUsers: "المستخدمون التشغيليون",
       invitationsPending: "{{count}} دعوات معلقة",
       activeAdminsSub: "{{active}} نشط · {{total}} إجمالي",
       branchesAndSites: "الفروع والمواقع",
@@ -423,7 +423,7 @@ export const ar = {
         },
         team: {
           title: "دعوة فريق العمل",
-          desc: "دعوة المسؤولين وتعيين الأدوار.",
+          desc: "دعوة المستخدمين وتعيين الأدوار.",
         },
         integrations: {
           title: "تهيئة عمليات التكامل",
@@ -482,7 +482,7 @@ export const ar = {
       bookings: "الحجوزات",
       staff: "فريق العمل",
       loginTitle: "نشاط تسجيل الدخول",
-      loginSubtitle: "تسجيلات دخول المسؤولين خلال آخر 14 يوماً.",
+      loginSubtitle: "تسجيلات دخول المستخدمين خلال آخر 14 يوماً.",
       viewAll: "عرض الكل",
       noLogins: "لم يتم تسجيل نشاط دخول",
     },
@@ -493,7 +493,7 @@ export const ar = {
       failedLoginsTitle: "محاولات تسجيل دخول فاشلة",
       failedLoginsDesc: "{{count}} محاولات فاشلة خلال آخر 24 ساعة.",
       inviteTeamTitle: "إكمال دعوة الفريق",
-      inviteTeamDesc: "أضف مسؤولين للتعاون في مساحة العمل الخاصة بك.",
+      inviteTeamDesc: "أضف مستخدمين للتعاون في مساحة العمل الخاصة بك.",
       addBranchTitle: "تهيئة المواقع التشغيلية",
       addBranchDesc: "أضف فرعاً أو موقع منشأة واحداً على الأقل.",
     },
@@ -501,7 +501,7 @@ export const ar = {
       title: "إجراءات سريعة",
       subtitle: "المهام الشائعة في مساحة العمل.",
       customize: "تخصيص",
-      inviteAdmin: "دعوة مسؤول",
+      inviteAdmin: "دعوة مستخدم",
       inviteAdminDesc: "إضافة عضو للفريق",
       createBranch: "إنشاء فرع",
       createBranchDesc: "إضافة موقع جديد",
