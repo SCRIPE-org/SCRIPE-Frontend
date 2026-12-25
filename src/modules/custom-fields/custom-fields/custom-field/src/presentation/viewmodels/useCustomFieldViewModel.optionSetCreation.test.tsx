@@ -44,7 +44,7 @@ describe("useCustomFieldViewModel — option set creation binding", () => {
 
     await act(async () => {
       await result.current.vm.createItem({
-        entityTypeKey: "party.person",
+        entityTypeKey: "contacts.person",
         key: "jersey_size",
         labelEn: "Jersey Size",
         valueType: "Select",
@@ -69,7 +69,7 @@ describe("useCustomFieldViewModel — option set creation binding", () => {
 
     await act(async () => {
       await result.current.vm.createItem({
-        entityTypeKey: "party.person",
+        entityTypeKey: "contacts.person",
         key: "custom_select",
         labelEn: "Custom Select",
         valueType: "Select",

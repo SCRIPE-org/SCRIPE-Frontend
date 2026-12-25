@@ -25,7 +25,7 @@ vi.mock("../../../../di", () => ({ getCustomFieldsContainer: vi.fn() }));
 function entityType(key: string, permissionResource?: string): EntityTypeInfo {
   return {
     key,
-    owningModule: "PartyKernel",
+    owningModule: "Contacts",
     displayNameEn: key,
     displayNameAr: key,
     permissionResource,
@@ -35,7 +35,7 @@ function entityType(key: string, permissionResource?: string): EntityTypeInfo {
 function definition(key: string, isRequired = false) {
   return new CustomField({
     id: `id-${key}`,
-    entityTypeKey: "party.person",
+    entityTypeKey: "contacts.person",
     key,
     labelEn: `${key} label`,
     valueType: "Text",
@@ -81,11 +81,11 @@ describe("useRestrictableCustomFieldKeys", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("offers the keys defined on the entity type behind a permission resource", async () => {
-    setup([entityType("party.person", "party-people")], {
-      "party.person": { items: [definition("salary"), definition("nickname")] },
+    setup([entityType("contacts.person", "person-profiles")], {
+      "contacts.person": { items: [definition("salary"), definition("nickname")] },
     });
 
-    const { result } = renderHook(() => useRestrictableCustomFieldKeys("party-people"), {
+    const { result } = renderHook(() => useRestrictableCustomFieldKeys("person-profiles"), {
       wrapper,
     });
 
@@ -113,11 +113,11 @@ describe("useRestrictableCustomFieldKeys", () => {
     // permissions save down. Hiding it would leave the admin unable to see why their
     // save keeps failing; offering it unmarked would make that failure more likely
     // than blind typing did.
-    setup([entityType("party.person", "party-people")], {
-      "party.person": { items: [definition("salary", true), definition("nickname", false)] },
+    setup([entityType("contacts.person", "person-profiles")], {
+      "contacts.person": { items: [definition("salary", true), definition("nickname", false)] },
     });
 
-    const { result } = renderHook(() => useRestrictableCustomFieldKeys("party-people"), {
+    const { result } = renderHook(() => useRestrictableCustomFieldKeys("person-profiles"), {
       wrapper,
     });
 
@@ -142,11 +142,11 @@ describe("useRestrictableCustomFieldKeys", () => {
   });
 
   it("matches the resource case-insensitively", async () => {
-    setup([entityType("party.person", "Party-People")], {
-      "party.person": { items: [definition("salary")] },
+    setup([entityType("contacts.person", "Person-Profiles")], {
+      "contacts.person": { items: [definition("salary")] },
     });
 
-    const { result } = renderHook(() => useRestrictableCustomFieldKeys("party-people"), {
+    const { result } = renderHook(() => useRestrictableCustomFieldKeys("person-profiles"), {
       wrapper,
     });
 
@@ -154,12 +154,12 @@ describe("useRestrictableCustomFieldKeys", () => {
   });
 
   it("fires nothing and reports unavailable when the caller cannot read custom fields", async () => {
-    const { getEntityTypes, getAll } = setup([entityType("party.person", "party-people")], {
-      "party.person": { items: [definition("salary")] },
+    const { getEntityTypes, getAll } = setup([entityType("contacts.person", "person-profiles")], {
+      "contacts.person": { items: [definition("salary")] },
     });
 
     const { result } = renderHook(
-      () => useRestrictableCustomFieldKeys("party-people", { enabled: false }),
+      () => useRestrictableCustomFieldKeys("person-profiles", { enabled: false }),
       { wrapper },
     );
 
@@ -176,11 +176,11 @@ describe("useRestrictableCustomFieldKeys", () => {
     // The field was added in slice 7, and both the server response and this client
     // cache are held for an hour — so a warm session keeps serving the resource-less
     // shape well after it ships. The fallback has to be real, not theoretical.
-    setup([entityType("party.person", undefined)], {
-      "party.person": { items: [definition("salary")] },
+    setup([entityType("contacts.person", undefined)], {
+      "contacts.person": { items: [definition("salary")] },
     });
 
-    const { result } = renderHook(() => useRestrictableCustomFieldKeys("party-people"), {
+    const { result } = renderHook(() => useRestrictableCustomFieldKeys("person-profiles"), {
       wrapper,
     });
 
@@ -190,8 +190,8 @@ describe("useRestrictableCustomFieldKeys", () => {
   });
 
   it("reports unavailable for a resource no entity type carries", async () => {
-    setup([entityType("party.person", "party-people")], {
-      "party.person": { items: [definition("salary")] },
+    setup([entityType("contacts.person", "person-profiles")], {
+      "contacts.person": { items: [definition("salary")] },
     });
 
     const { result } = renderHook(() => useRestrictableCustomFieldKeys("roles"), { wrapper });
@@ -203,11 +203,11 @@ describe("useRestrictableCustomFieldKeys", () => {
   it("surfaces truncation instead of silently offering a partial list", async () => {
     // A picker that quietly omits a field teaches an admin the field cannot be
     // restricted. The endpoint caps pageSize at 100 server-side.
-    setup([entityType("party.person", "party-people")], {
-      "party.person": { items: [definition("salary")], totalCount: 250 },
+    setup([entityType("contacts.person", "person-profiles")], {
+      "contacts.person": { items: [definition("salary")], totalCount: 250 },
     });
 
-    const { result } = renderHook(() => useRestrictableCustomFieldKeys("party-people"), {
+    const { result } = renderHook(() => useRestrictableCustomFieldKeys("person-profiles"), {
       wrapper,
     });
 
@@ -218,17 +218,17 @@ describe("useRestrictableCustomFieldKeys", () => {
     // NOT the values route: that one self-censors, stripping the CALLER's own
     // restricted fields (slice 3's filter), so a restricted admin would find the field
     // simply missing with no explanation and could never restrict it for anyone else.
-    const { getAll } = setup([entityType("party.person", "party-people")], {
-      "party.person": { items: [definition("salary")] },
+    const { getAll } = setup([entityType("contacts.person", "person-profiles")], {
+      "contacts.person": { items: [definition("salary")] },
     });
 
-    const { result } = renderHook(() => useRestrictableCustomFieldKeys("party-people"), {
+    const { result } = renderHook(() => useRestrictableCustomFieldKeys("person-profiles"), {
       wrapper,
     });
 
     await waitFor(() => expect(result.current.keys).toHaveLength(1));
     expect(getAll).toHaveBeenCalledWith(
-      expect.objectContaining({ entityTypeKey: "party.person", pageSize: 100 }),
+      expect.objectContaining({ entityTypeKey: "contacts.person", pageSize: 100 }),
     );
   });
 });

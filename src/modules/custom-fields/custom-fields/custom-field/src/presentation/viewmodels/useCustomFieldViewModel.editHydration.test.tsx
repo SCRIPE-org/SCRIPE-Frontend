@@ -79,7 +79,7 @@ const FIELD_ID = "enc-field-1";
  */
 const LIST_ROW_JSON = {
   id: FIELD_ID,
-  entityTypeKey: "party.person",
+  entityTypeKey: "contacts.person",
   key: "bank_account",
   labelEn: "Bank Account",
   labelAr: "الحساب البنكي",

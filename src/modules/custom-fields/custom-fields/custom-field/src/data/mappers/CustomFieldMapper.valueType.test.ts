@@ -13,7 +13,7 @@ import { CustomFieldModel, type CustomFieldListItemJson } from "../models/Custom
 function listRow(valueType: CustomFieldListItemJson["valueType"]): CustomFieldListItemJson {
   return {
     id: "id1",
-    entityTypeKey: "party.person",
+    entityTypeKey: "contacts.person",
     key: "size",
     labelEn: "Size",
     valueType,

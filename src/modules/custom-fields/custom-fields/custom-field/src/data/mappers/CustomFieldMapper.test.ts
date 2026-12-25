@@ -12,7 +12,7 @@ import { CustomFieldModel, type CustomFieldListItemJson } from "../models/Custom
 function listRow(isGlobal: boolean): CustomFieldListItemJson {
   return {
     id: "id1",
-    entityTypeKey: "party.person",
+    entityTypeKey: "contacts.person",
     key: "shirt_size",
     labelEn: "Shirt Size",
     valueType: "Text",

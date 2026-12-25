@@ -50,7 +50,7 @@
  *      `search`/`page`/`pageSize` and no owner filter. There is nowhere to
  *      express the owner pair.
  *   2. No `IEntityLookupProvider` is registered for `media.file` at all --
- *      Identity, Hrms, OrganizationCore and PartyKernel register theirs; Media
+ *      Identity, Hrms, OrganizationCore and Contacts register theirs; Media
  *      registers none. So `media.file` can be neither SEARCHED nor RESOLVED
  *      through that registry, which is also why this control shows no file name:
  *      there is no endpoint that would return one.

@@ -34,7 +34,7 @@ import { CustomField, type CustomFieldData } from "../domain/entities/CustomFiel
  */
 const BASE_CUSTOM_FIELD_DATA: CustomFieldData = {
   id: "cf-fixture-1",
-  entityTypeKey: "party.person",
+  entityTypeKey: "contacts.person",
   key: "fixture_field",
   labelEn: "Fixture Field",
   labelAr: "حقل تجريبي",

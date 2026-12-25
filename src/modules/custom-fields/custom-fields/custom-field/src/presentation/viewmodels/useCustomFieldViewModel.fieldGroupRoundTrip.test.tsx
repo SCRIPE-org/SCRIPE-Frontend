@@ -51,7 +51,7 @@ const GROUP_ID = "enc-group-7";
 /** A real CustomFieldListResponse row — note the absent fieldGroupId. */
 const LIST_ROW_JSON = {
   id: FIELD_ID,
-  entityTypeKey: "party.person",
+  entityTypeKey: "contacts.person",
   key: "shirt_size",
   labelEn: "Shirt Size",
   labelAr: "مقاس القميص",
@@ -191,7 +191,7 @@ describe("custom-field fieldGroupId round trip", () => {
 
     await act(async () => {
       await result.current.vm.createItem({
-        entityTypeKey: "party.person",
+        entityTypeKey: "contacts.person",
         key: "shirt_size",
         labelEn: "Shirt Size",
         valueType: "Text",

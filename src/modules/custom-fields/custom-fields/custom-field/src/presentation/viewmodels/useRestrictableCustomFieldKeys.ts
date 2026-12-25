@@ -9,8 +9,8 @@
  * WHY A RESOURCE GOES TO SEVERAL ENTITY TYPES
  * ------------------------------------------
  * Field-level security straddles two vocabularies: restrictions are recorded per
- * permission resource (`party-people`), custom fields are defined per entity type
- * (`party.person`). The mapping is **one-to-many** -- `media.medias` and `media.file`
+ * permission resource (`person-profiles`), custom fields are defined per entity type
+ * (`contacts.person`). The mapping is **one-to-many** -- `media.medias` and `media.file`
  * both register `medias` -- so this hook unions across every entity type reporting the
  * resource. Stopping at the first match would silently offer half the fields, and the
  * backend's own `CustomFieldRequiredFieldsQueryService` iterates the same way.
