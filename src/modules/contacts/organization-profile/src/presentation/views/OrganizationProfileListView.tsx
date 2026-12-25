@@ -1,7 +1,7 @@
 /**
- * PartyOrganization List View
+ * OrganizationProfile List View
  *
- * Pure UI component for displaying PartyOrganization list with CRUD.
+ * Pure UI component for displaying OrganizationProfile list with CRUD.
  * Uses GenericCrudView for standard CRUD table UI.
  */
 "use client";
@@ -12,8 +12,8 @@ import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
 import type { DataGridColumn } from "@core/crud/table";
 import { Pencil, Trash2 } from "lucide-react";
-import { usePartyOrganizationViewModel } from "../viewmodels/usePartyOrganizationViewModel";
-import type { PartyOrganization } from "../../domain/entities/PartyOrganization";
+import { useOrganizationProfileViewModel } from "../viewmodels/useOrganizationProfileViewModel";
+import type { OrganizationProfile } from "../../domain/entities/OrganizationProfile";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
 import { resolveIntlLocale } from "@core/common/utils";
@@ -29,15 +29,15 @@ function shortId(id: string | undefined): string {
 /**
  * Documentation for module export
  */
-export const PartyOrganizationListView = React.memo(function PartyOrganizationListView() {
-  useModuleLocales(() => import("../../../locales"), "party-kernel.partyOrganization");
-  const { vm, lookupOrganizations } = usePartyOrganizationViewModel();
+export const OrganizationProfileListView = React.memo(function OrganizationProfileListView() {
+  useModuleLocales(() => import("../../../locales"), "contacts.organizationProfile");
+  const { vm, lookupOrganizations } = useOrganizationProfileViewModel();
   const { t, language } = useI18n();
 
-  const columns: DataGridColumn<PartyOrganization>[] = [
+  const columns: DataGridColumn<OrganizationProfile>[] = [
     {
-      key: "partyId",
-      label: t("partyOrganization.columns.partyId"),
+      key: "contactId",
+      label: t("organizationProfile.columns.contactId"),
       sortable: true,
       priority: "secondary",
       render: (value: string) => (
@@ -48,7 +48,7 @@ export const PartyOrganizationListView = React.memo(function PartyOrganizationLi
     },
     {
       key: "legalName",
-      label: t("partyOrganization.columns.legalName"),
+      label: t("organizationProfile.columns.legalName"),
       sortable: true,
       locked: true,
       priority: "core",
@@ -56,14 +56,14 @@ export const PartyOrganizationListView = React.memo(function PartyOrganizationLi
     },
     {
       key: "taxId",
-      label: t("partyOrganization.columns.taxId"),
+      label: t("organizationProfile.columns.taxId"),
       sortable: true,
       priority: "secondary",
       render: (value: string) => value || "—",
     },
     {
       key: "createdAt",
-      label: t("partyOrganization.columns.createdAt"),
+      label: t("organizationProfile.columns.createdAt"),
       priority: "detail",
       render: (value: string) => (
         <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
@@ -71,91 +71,91 @@ export const PartyOrganizationListView = React.memo(function PartyOrganizationLi
     },
   ];
 
-  const config: CrudConfig<PartyOrganization> = {
+  const config: CrudConfig<OrganizationProfile> = {
     stickyActions: true,
     integratedToolbar: true,
     kpiStyle: "compact",
     enableDensityToggle: true,
-    tableId: "party-kernel.party-organizations",
+    tableId: "contacts.organization-profiles",
     defaultSummaryCollapsed: true,
-    titleKey: "partyOrganization.title",
-    subtitleKey: "partyOrganization.description",
-    resource: "party-organizations",
-    entityTypeKey: "party.organization",
-    dataExchange: { entityKey: "party.organization" },
+    titleKey: "organizationProfile.title",
+    subtitleKey: "organizationProfile.description",
+    resource: "organization-profiles",
+    entityTypeKey: "contacts.organization",
+    dataExchange: { entityKey: "contacts.organization" },
     columns,
     createFields: [
       {
-        name: "partyId",
-        label: t("partyOrganization.form.partyId"),
+        name: "contactId",
+        label: t("organizationProfile.form.contactId"),
         type: "server-select" as const,
         searchType: "server" as const,
         onServerSearch: lookupOrganizations,
-        placeholder: t("partyOrganization.form.partyIdPlaceholder"),
+        placeholder: t("organizationProfile.form.contactIdPlaceholder"),
         required: true,
       },
       {
         name: "legalName",
-        label: t("partyOrganization.form.legalName"),
+        label: t("organizationProfile.form.legalName"),
         type: "text" as const,
-        placeholder: t("partyOrganization.form.legalNamePlaceholder"),
+        placeholder: t("organizationProfile.form.legalNamePlaceholder"),
         required: true,
       },
       {
         name: "taxId",
-        label: t("partyOrganization.form.taxId"),
+        label: t("organizationProfile.form.taxId"),
         type: "text" as const,
-        placeholder: t("partyOrganization.form.taxIdPlaceholder"),
+        placeholder: t("organizationProfile.form.taxIdPlaceholder"),
       },
     ],
     editFields: [
       { name: "id", type: "hidden" as const, required: true },
       {
-        name: "partyId",
-        label: t("partyOrganization.form.partyId"),
+        name: "contactId",
+        label: t("organizationProfile.form.contactId"),
         type: "server-select" as const,
         searchType: "server" as const,
         onServerSearch: lookupOrganizations,
-        placeholder: t("partyOrganization.form.partyIdPlaceholder"),
+        placeholder: t("organizationProfile.form.contactIdPlaceholder"),
         required: true,
       },
       {
         name: "legalName",
-        label: t("partyOrganization.form.legalName"),
+        label: t("organizationProfile.form.legalName"),
         type: "text" as const,
-        placeholder: t("partyOrganization.form.legalNamePlaceholder"),
+        placeholder: t("organizationProfile.form.legalNamePlaceholder"),
         required: true,
       },
       {
         name: "taxId",
-        label: t("partyOrganization.form.taxId"),
+        label: t("organizationProfile.form.taxId"),
         type: "text" as const,
-        placeholder: t("partyOrganization.form.taxIdPlaceholder"),
+        placeholder: t("organizationProfile.form.taxIdPlaceholder"),
       },
     ],
     createInitialValues: {
-      partyId: "",
+      contactId: "",
       legalName: "",
       taxId: "",
     },
-    editInitialValues: (item: PartyOrganization) => ({
+    editInitialValues: (item: OrganizationProfile) => ({
       id: item.id,
-      partyId: item.partyId,
+      contactId: item.contactId,
       legalName: item.legalName,
       taxId: item.taxId,
     }),
-    getItemDisplayName: (item: PartyOrganization) => item.legalName || "—",
+    getItemDisplayName: (item: OrganizationProfile) => item.legalName || "—",
     deleteService: (id: string) => vm.deleteItem(id),
-    getActions: (_vmInstance, tFn, handleDeleteFn): CrudAction<PartyOrganization>[] => [
+    getActions: (_vmInstance, tFn, handleDeleteFn): CrudAction<OrganizationProfile>[] => [
       {
         label: tFn("common.edit"),
-        onClick: (item: PartyOrganization) => vm.openEditModal(item),
+        onClick: (item: OrganizationProfile) => vm.openEditModal(item),
         variant: "ghost" as const,
         icon: <Pencil className="h-4 w-4" />,
       },
       {
         label: tFn("common.delete"),
-        onClick: (item: PartyOrganization) => handleDeleteFn?.(item),
+        onClick: (item: OrganizationProfile) => handleDeleteFn?.(item),
         variant: "ghost" as const,
         className: "text-destructive hover:text-destructive/80",
         icon: <Trash2 className="h-4 w-4" />,

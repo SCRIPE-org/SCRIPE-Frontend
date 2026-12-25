@@ -16,7 +16,7 @@ import type {
 } from "../../domain/interfaces/IPartyRepository";
 import type { IPartyService } from "../../domain/interfaces/IPartyService";
 import type { IPersonProfileRepository } from "@modules/contacts/person-profile/src/domain/interfaces/IPersonProfileRepository";
-import type { IPartyOrganizationRepository } from "../../../../party-organization/src/domain/interfaces/IPartyOrganizationRepository";
+import type { IOrganizationProfileRepository } from "@modules/contacts/organization-profile/src/domain/interfaces/IOrganizationProfileRepository";
 import type { IContactPointRepository } from "@modules/contacts/contact-point/src/domain/interfaces/IContactPointRepository";
 import type { IPartyRoleRepository } from "../../../../party-role/src/domain/interfaces/IPartyRoleRepository";
 import type { IPartyRelationshipRepository } from "../../../../party-relationship/src/domain/interfaces/IPartyRelationshipRepository";
@@ -33,7 +33,7 @@ export class PartyRepository implements IPartyRepository {
   constructor(
     private readonly service: IPartyService,
     private readonly personRepo?: IPersonProfileRepository,
-    private readonly organizationRepo?: IPartyOrganizationRepository,
+    private readonly organizationRepo?: IOrganizationProfileRepository,
     private readonly contactPointRepo?: IContactPointRepository,
     private readonly roleRepo?: IPartyRoleRepository,
     private readonly relationshipRepo?: IPartyRelationshipRepository,
@@ -83,7 +83,7 @@ export class PartyRepository implements IPartyRepository {
         ? this.personRepo.getAll({ page: 1, pageSize: 100, contactId: id })
         : Promise.resolve({ items: [] }),
       party.isOrganization && options?.includeOrganization !== false && this.organizationRepo
-        ? this.organizationRepo.getAll({ page: 1, pageSize: 100, partyId: id })
+        ? this.organizationRepo.getAll({ page: 1, pageSize: 100, contactId: id })
         : Promise.resolve({ items: [] }),
       options?.includeContacts !== false && this.contactPointRepo
         ? this.contactPointRepo.getAll({ page: 1, pageSize: 100, contactId: id })
@@ -106,7 +106,7 @@ export class PartyRepository implements IPartyRepository {
 
     const organization =
       organizationResult.status === "fulfilled"
-        ? (organizationResult.value.items.find((o) => o.partyId === id) ?? null)
+        ? (organizationResult.value.items.find((o) => o.contactId === id) ?? null)
         : null;
 
     const contactPoints =

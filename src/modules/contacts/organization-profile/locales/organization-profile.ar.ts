@@ -1,7 +1,7 @@
 export const ar = {
-  partyOrganization: {
-    title: "أطراف المؤسسات",
-    description: "إدارة أطراف المؤسسات",
+  organizationProfile: {
+    title: "ملفات المؤسسات",
+    description: "إدارة ملفات المؤسسات",
     addNew: "إضافة",
     editTitle: "تعديل",
     deleteTitle: "حذف",
@@ -9,14 +9,14 @@ export const ar = {
     noItems: "لا توجد سجلات",
     searchPlaceholder: "بحث...",
     columns: {
-      partyId: "معرف الطرف",
+      contactId: "معرف جهة الاتصال",
       legalName: "الاسم القانوني",
       taxId: "الرقم الضريبي",
       createdAt: "تاريخ الإنشاء",
     },
     form: {
-      partyId: "الطرف",
-      partyIdPlaceholder: "اختر الطرف المرتبط...",
+      contactId: "جهة الاتصال",
+      contactIdPlaceholder: "اختر جهة الاتصال المرتبطة...",
       legalName: "الاسم القانوني",
       legalNamePlaceholder: "مثال: شركة نادي أكمي الرياضي",
       taxId: "الرقم الضريبي",

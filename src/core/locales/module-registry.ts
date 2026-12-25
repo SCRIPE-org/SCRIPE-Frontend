@@ -264,7 +264,7 @@ import {
 import {
   en as partyOrgEn,
   ar as partyOrgAr,
-} from "@modules/party-kernel/party-organization/locales";
+} from "@modules/contacts/organization-profile/locales";
 import {
   en as partyRelEn,
   ar as partyRelAr,

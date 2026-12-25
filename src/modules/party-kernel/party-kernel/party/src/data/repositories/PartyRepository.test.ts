@@ -8,7 +8,7 @@ import { PartyRelationship } from "../../../../party-relationship/src/domain/ent
 import { MergeCandidate } from "@modules/contacts/merge-candidate/src/domain/entities/MergeCandidate";
 import type { IPartyService } from "../../domain/interfaces/IPartyService";
 import type { IPersonProfileRepository } from "@modules/contacts/person-profile/src/domain/interfaces/IPersonProfileRepository";
-import type { IPartyOrganizationRepository } from "../../../../party-organization/src/domain/interfaces/IPartyOrganizationRepository";
+import type { IOrganizationProfileRepository } from "@modules/contacts/organization-profile/src/domain/interfaces/IOrganizationProfileRepository";
 import type { IContactPointRepository } from "@modules/contacts/contact-point/src/domain/interfaces/IContactPointRepository";
 import type { IPartyRoleRepository } from "../../../../party-role/src/domain/interfaces/IPartyRoleRepository";
 import type { IPartyRelationshipRepository } from "../../../../party-relationship/src/domain/interfaces/IPartyRelationshipRepository";
@@ -85,7 +85,7 @@ describe("PartyRepository", () => {
     repository = new PartyRepository(
       partyService as unknown as IPartyService,
       personRepo as unknown as IPersonProfileRepository,
-      organizationRepo as unknown as IPartyOrganizationRepository,
+      organizationRepo as unknown as IOrganizationProfileRepository,
       contactPointRepo as unknown as IContactPointRepository,
       roleRepo as unknown as IPartyRoleRepository,
       relationshipRepo as unknown as IPartyRelationshipRepository,

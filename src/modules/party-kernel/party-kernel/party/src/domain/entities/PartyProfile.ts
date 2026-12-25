@@ -6,7 +6,7 @@
  */
 import { Party } from "./Party";
 import type { PersonProfile } from "@modules/contacts/person-profile/src/domain/entities/PersonProfile";
-import type { PartyOrganization } from "../../../../party-organization/src/domain/entities/PartyOrganization";
+import type { OrganizationProfile } from "@modules/contacts/organization-profile/src/domain/entities/OrganizationProfile";
 import type { ContactPoint } from "@modules/contacts/contact-point/src/domain/entities/ContactPoint";
 import type { PartyRole } from "../../../../party-role/src/domain/entities/PartyRole";
 import type { PartyRelationship } from "../../../../party-relationship/src/domain/entities/PartyRelationship";
@@ -18,7 +18,7 @@ import type { MergeCandidate } from "@modules/contacts/merge-candidate/src/domai
 export interface PartyProfileData {
   party: Party;
   person?: PersonProfile | null;
-  organization?: PartyOrganization | null;
+  organization?: OrganizationProfile | null;
   contactPoints: ContactPoint[];
   roles: PartyRole[];
   relationships: PartyRelationship[];
@@ -94,7 +94,7 @@ export class PartyProfile {
     return this.data.person;
   }
 
-  get organization(): PartyOrganization | null | undefined {
+  get organization(): OrganizationProfile | null | undefined {
     return this.data.organization;
   }
 

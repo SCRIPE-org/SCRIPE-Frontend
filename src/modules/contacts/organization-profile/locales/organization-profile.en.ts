@@ -1,7 +1,7 @@
 export const en = {
-  partyOrganization: {
-    title: "Party Organizations",
-    description: "Manage Party Organizations",
+  organizationProfile: {
+    title: "Organization Profiles",
+    description: "Manage Organization Profiles",
     addNew: "Add",
     editTitle: "Edit",
     deleteTitle: "Delete",
@@ -9,14 +9,14 @@ export const en = {
     noItems: "No records found",
     searchPlaceholder: "Search...",
     columns: {
-      partyId: "Party ID",
+      contactId: "Contact ID",
       legalName: "Legal Name",
       taxId: "Tax ID",
       createdAt: "Created",
     },
     form: {
-      partyId: "Party",
-      partyIdPlaceholder: "Select linked party...",
+      contactId: "Contact",
+      contactIdPlaceholder: "Select linked contact...",
       legalName: "Legal Name",
       legalNamePlaceholder: "e.g. Acme Sports Club LLC",
       taxId: "Tax ID",

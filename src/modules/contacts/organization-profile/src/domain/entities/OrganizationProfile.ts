@@ -1,15 +1,15 @@
 /**
- * PartyOrganization Entity
+ * OrganizationProfile Entity
  *
- * Domain entity representing a PartyOrganization.
+ * Domain entity representing a OrganizationProfile.
  */
 
 /**
- * PartyOrganization data from API
+ * OrganizationProfile data from API
  */
-export interface PartyOrganizationData {
+export interface OrganizationProfileData {
   id: string;
-  partyId: string;
+  contactId: string;
   legalName: string;
   taxId: string;
   createdAt: string;
@@ -17,17 +17,17 @@ export interface PartyOrganizationData {
 }
 
 /**
- * PartyOrganization entity class
+ * OrganizationProfile entity class
  */
-export class PartyOrganization {
-  constructor(public readonly data: PartyOrganizationData) {}
+export class OrganizationProfile {
+  constructor(public readonly data: OrganizationProfileData) {}
 
   get id(): string {
     return this.data.id;
   }
 
-  get partyId(): string {
-    return this.data.partyId;
+  get contactId(): string {
+    return this.data.contactId;
   }
 
   get legalName(): string {
@@ -50,9 +50,9 @@ export class PartyOrganization {
    * Creates an immutable copy of the entity with updated party organization data.
    *
    * @param updates - Partial properties to merge into the entity.
-   * @returns A new PartyOrganization instance with updated values.
+   * @returns A new OrganizationProfile instance with updated values.
    */
-  copyWith(updates: Partial<PartyOrganizationData>): PartyOrganization {
-    return new PartyOrganization({ ...this.data, ...updates });
+  copyWith(updates: Partial<OrganizationProfileData>): OrganizationProfile {
+    return new OrganizationProfile({ ...this.data, ...updates });
   }
 }

@@ -1,17 +1,17 @@
 /**
- * PartyOrganization Model (DTO)
+ * OrganizationProfile Model (DTO)
  *
- * Represents the API data transfer object for PartyOrganization.
+ * Represents the API data transfer object for OrganizationProfile.
  * Service uses this for API communication.
- * Mapper converts between PartyOrganizationModel <-> PartyOrganization Entity.
+ * Mapper converts between OrganizationProfileModel <-> OrganizationProfile Entity.
  */
 
 /**
- * PartyOrganization JSON shape from API
+ * OrganizationProfile JSON shape from API
  */
-export interface PartyOrganizationJson {
+export interface OrganizationProfileJson {
   id: string;
-  partyId: string;
+  contactId: string;
   legalName: string;
   taxId: string;
   createdAt: string;
@@ -19,10 +19,10 @@ export interface PartyOrganizationJson {
 }
 
 /**
- * Paginated PartyOrganization list response from API
+ * Paginated OrganizationProfile list response from API
  */
-export interface PartyOrganizationListResponseJson {
-  items: PartyOrganizationJson[];
+export interface OrganizationProfileListResponseJson {
+  items: OrganizationProfileJson[];
   totalCount: number;
   pageNumber: number;
   pageSize: number;
@@ -32,14 +32,14 @@ export interface PartyOrganizationListResponseJson {
 }
 
 /**
- * PartyOrganization Model class
+ * OrganizationProfile Model class
  *
  * Wraps API JSON with fromJson/toJson methods.
  */
-export class PartyOrganizationModel {
+export class OrganizationProfileModel {
   constructor(
     public readonly id: string,
-    public readonly partyId: string,
+    public readonly contactId: string,
     public readonly legalName: string,
     public readonly taxId: string,
     public readonly createdAt: string,
@@ -47,12 +47,12 @@ export class PartyOrganizationModel {
   ) {}
 
   /**
-   * Create PartyOrganizationModel from API JSON
+   * Create OrganizationProfileModel from API JSON
    */
-  static fromJson(json: PartyOrganizationJson): PartyOrganizationModel {
-    return new PartyOrganizationModel(
+  static fromJson(json: OrganizationProfileJson): OrganizationProfileModel {
+    return new OrganizationProfileModel(
       json.id,
-      json.partyId,
+      json.contactId,
       json.legalName,
       json.taxId,
       json.createdAt,
@@ -61,12 +61,12 @@ export class PartyOrganizationModel {
   }
 
   /**
-   * Convert PartyOrganizationModel to API JSON
+   * Convert OrganizationProfileModel to API JSON
    */
-  toJson(): PartyOrganizationJson {
+  toJson(): OrganizationProfileJson {
     return {
       id: this.id,
-      partyId: this.partyId,
+      contactId: this.contactId,
       legalName: this.legalName,
       taxId: this.taxId,
       createdAt: this.createdAt,

@@ -9,14 +9,14 @@ import NotFound from "@/shell/modules/NotFound";
  * TanStack route that imports and renders the PartyOrganization list view.
  */
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
-import { PartyOrganizationListView } from "@modules/party-kernel/party-organization/src/presentation/views/PartyOrganizationListView";
+import { OrganizationProfileListView } from "@modules/contacts/organization-profile/src/presentation/views/OrganizationProfileListView";
 
 export const Route = createFileRoute("/_modules/party-kernel/party-organizations")({
   component: PartyOrganizationsPage,
   head: () =>
     routeHead({
-      title: "Party Organizations",
-      description: "Manage Party Organizations",
+      title: "Organization Profiles",
+      description: "Manage Organization Profiles",
     }),
   pendingComponent: Loading,
   errorComponent: PageError,
@@ -25,8 +25,8 @@ export const Route = createFileRoute("/_modules/party-kernel/party-organizations
 
 function PartyOrganizationsPage() {
   return (
-    <ModuleErrorBoundary moduleName="partyOrganization.title">
-      <PartyOrganizationListView />
+    <ModuleErrorBoundary moduleName="organizationProfile.title">
+      <OrganizationProfileListView />
     </ModuleErrorBoundary>
   );
 }
