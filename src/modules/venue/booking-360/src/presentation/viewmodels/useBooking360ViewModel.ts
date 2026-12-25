@@ -237,12 +237,22 @@ export function useBooking360ViewModel(
     ): Promise<string> => {
       // Quote calculation persists a row; keep both the key and expiry stable through retries.
       const configuration = await commercialPricingRepository.getResourceConfiguration(resourceId);
+      if (
+        !configuration ||
+        configuration.configured === false ||
+        !configuration.offeringId ||
+        !configuration.currencyCode ||
+        !/^[A-Z]{3}$/.test(configuration.currencyCode.trim().toUpperCase())
+      ) {
+        throw new Error("Rental pricing is not configured for this resource.");
+      }
+      const currencyCode = configuration.currencyCode.trim().toUpperCase();
       const fingerprint = JSON.stringify([
         reservation.id,
         reservation.payerPartyId,
         resourceId,
         configuration.offeringId,
-        configuration.currencyCode,
+        currencyCode,
         reservation.quantity,
         requestedStartUtc,
         requestedEndUtc,
@@ -263,7 +273,7 @@ export function useBooking360ViewModel(
         quantity: reservation.quantity,
         requestedStartUtc,
         requestedEndUtc,
-        currencyCode: configuration.currencyCode,
+        currencyCode,
         expiresAtUtc: intent.expiresAtUtc,
         idempotencyKey: intent.key,
       });

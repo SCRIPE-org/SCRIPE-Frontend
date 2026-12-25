@@ -56,8 +56,14 @@ export function useClickToBookStep0({
           const pricingConfig = await commercialPricingRepository.getResourceConfiguration(
             selectedResource.id,
           );
+          if (!pricingConfig || pricingConfig.configured === false) {
+            setStep0Error(
+              tRef.current("operationsCalendar.clickToBook.step0.pricingNotConfigured"),
+            );
+            return;
+          }
           if (
-            pricingConfig?.effectiveFromUtc &&
+            pricingConfig.effectiveFromUtc &&
             Date.parse(pricingConfig.effectiveFromUtc) > Date.now()
           ) {
             setStep0Error(tRef.current("operationsCalendar.clickToBook.step0.pricingActivating"));

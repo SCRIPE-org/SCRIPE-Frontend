@@ -435,11 +435,25 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
         const configuration = await commercialPricingRepository.getResourceConfiguration(
           candidate.resourceId,
         );
+        if (
+          !configuration ||
+          configuration.configured === false ||
+          !configuration.offeringId ||
+          !configuration.currencyCode ||
+          !/^[A-Z]{3}$/.test(configuration.currencyCode.trim().toUpperCase())
+        ) {
+          if (generation === quoteGenerationRef.current) {
+            setPriceQuote(null);
+            setPriceQuoteError("Pricing is not configured for this resource.");
+          }
+          return;
+        }
+        const currencyCode = configuration.currencyCode.trim().toUpperCase();
         const quoteFingerprint = JSON.stringify([
           customer.id,
           candidate.resourceId,
           configuration.offeringId,
-          configuration.currencyCode,
+          currencyCode,
           candidate.requestedQuantity,
           candidate.startUtc,
           candidate.endUtc,
@@ -462,7 +476,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
           quantity: candidate.requestedQuantity,
           requestedStartUtc: candidate.startUtc,
           requestedEndUtc: candidate.endUtc,
-          currencyCode: configuration.currencyCode,
+          currencyCode,
           expiresAtUtc: quoteIntent.expiresAtUtc,
           idempotencyKey: quoteIntent.key,
         });

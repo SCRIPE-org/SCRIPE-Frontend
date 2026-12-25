@@ -105,10 +105,18 @@ export function useResourcesWorkspaceViewModel() {
         resourcePage.items.map(async (r) => {
           try {
             const config = await commercialPricingRepository.getResourceConfiguration(r.id);
-            if (config && config.unitPrice != null) {
+            const normalizedCurrency = config?.currencyCode?.trim().toUpperCase();
+            if (
+              config &&
+              config.configured !== false &&
+              config.unitPrice != null &&
+              Number.isFinite(config.unitPrice) &&
+              normalizedCurrency &&
+              /^[A-Z]{3}$/.test(normalizedCurrency)
+            ) {
               priceMap.set(r.id, {
                 unitPrice: config.unitPrice,
-                currencyCode: config.currencyCode || "EGP",
+                currencyCode: normalizedCurrency,
                 effectiveFromUtc: config.effectiveFromUtc || null,
               });
             }

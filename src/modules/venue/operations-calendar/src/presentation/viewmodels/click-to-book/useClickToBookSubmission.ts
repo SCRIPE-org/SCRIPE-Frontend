@@ -207,14 +207,16 @@ export function useClickToBookSubmission({
         paymentChoice === "now" &&
         canRecordPayment &&
         settlementMode === "NativeFinance" &&
-        payNowAmount > 0
+        payNowAmount > 0 &&
+        quote?.currencyCode &&
+        /^[A-Z]{3}$/.test(quote.currencyCode.trim().toUpperCase())
       ) {
         await recordAndAllocatePayment({
           targetReservationId: draft.id,
           resource,
           customerId: customer.id,
           amount: payNowAmount,
-          currencyCode: quote?.currencyCode || "EGP",
+          currencyCode: quote.currencyCode.trim().toUpperCase(),
           reason: tRef.current("operationsCalendar.clickToBook.payment.initialAuditNote"),
           accumulatePaid: false,
         });

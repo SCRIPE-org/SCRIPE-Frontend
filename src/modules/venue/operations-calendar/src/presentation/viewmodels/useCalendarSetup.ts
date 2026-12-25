@@ -121,7 +121,10 @@ export function useCalendarSetup({
                   const cfg = await commercialPricingRepository.getResourceConfiguration(
                     resource.id,
                   );
-                  return [resource.id, cfg?.effectiveFromUtc ?? null] as const;
+                  return [
+                    resource.id,
+                    cfg && cfg.configured !== false ? (cfg.effectiveFromUtc ?? null) : null,
+                  ] as const;
                 } catch {
                   return [resource.id, null] as const;
                 }
