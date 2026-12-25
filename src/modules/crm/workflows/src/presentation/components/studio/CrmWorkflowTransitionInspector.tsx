@@ -71,7 +71,9 @@ export function CrmWorkflowTransitionInspector({
     >
       <div className="flex items-center justify-between pb-2 border-b border-nx-line">
         <div>
-          <span className="text-[10px] font-mono uppercase tracking-wider text-nx-ink-3 block">
+          <span
+            className={`text-[10px] text-nx-ink-3 block ${!isAr ? "font-mono uppercase tracking-wider" : "font-semibold"}`}
+          >
             {t("crmWorkflows.pipelinesPage.transitionInspectorEyebrow")}
           </span>
           <h3 className="text-sm font-bold text-nx-ink flex items-center gap-1.5">
@@ -105,7 +107,7 @@ export function CrmWorkflowTransitionInspector({
               </Badge>
             ))}
           </div>
-          <ArrowRight className="w-3.5 h-3.5 text-nx-ink-3 shrink-0" />
+          <ArrowRight className="w-3.5 h-3.5 text-nx-ink-3 shrink-0 rtl:rotate-180" aria-hidden="true" />
           <Badge variant="secondary" className="text-[10px] text-nx-ink font-semibold truncate">
             {vm.stageLabel(selectedTransition.toStageKey)}
           </Badge>
@@ -229,7 +231,9 @@ export function CrmWorkflowTransitionInspector({
       <div className="rounded-md border border-nx-line bg-nx-raised p-2.5 space-y-2">
         <div className="space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-nx-ink-2">
+            <span
+              className={`text-[10px] text-nx-ink-2 ${!isAr ? "font-mono uppercase tracking-wider" : "font-semibold"}`}
+            >
               {t("crmWorkflows.pipelinesPage.triggersHeader")} ({vm.triggers.length})
             </span>
             <Button
@@ -284,7 +288,9 @@ export function CrmWorkflowTransitionInspector({
         </div>
 
         <div className="space-y-1 pt-1.5 border-t border-nx-line">
-          <Label className="text-[10px] font-mono uppercase tracking-wider text-nx-ink-2">
+          <Label
+            className={`text-[10px] text-nx-ink-2 ${!isAr ? "font-mono uppercase tracking-wider" : "font-semibold"}`}
+          >
             {t("crmWorkflows.pipelinesPage.domainEventLabel")}
           </Label>
           <Select

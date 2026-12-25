@@ -167,7 +167,9 @@ export function CrmWorkflowInspectorPanel({
     >
       <div className="flex items-center justify-between pb-2.5 border-b border-nx-line">
         <div>
-          <span className="text-[10px] font-mono uppercase tracking-wider text-nx-ink-3 block">
+          <span
+            className={`text-[10px] text-nx-ink-3 block ${!isAr ? "font-mono uppercase tracking-wider" : "font-semibold"}`}
+          >
             {t("crmWorkflows.pipelinesPage.statusInspectorEyebrow")}
           </span>
           <h3 className="text-sm font-bold text-nx-ink">
