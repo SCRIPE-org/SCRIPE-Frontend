@@ -26,7 +26,7 @@ export function buildA11yTypographyCss(
   if (rawMinFontSize !== undefined && minFontSize > 14) {
     css.push(`/* ═══ Accessibility: Min Font Size (${minFontSize}px) ═══ */
 .login-page { font-size: max(${minFontSize}px, 1rem) !important; }
-.login-page :is(input, button, label, .text-xs, .text-sm, .text-base):not(.text-lg, .text-xl, .text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl, .text-7xl, .text-8xl, .text-9xl), .login-page :is(p, span, a):not([class*="text-"], .text-lg *, .text-xl *, .text-2xl *, .text-3xl *, .text-4xl *, .text-5xl *, .text-6xl *, .text-7xl *, .text-8xl *, .text-9xl *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *) { font-size: max(${minFontSize}px, 1rem) !important; }
+.login-page :is(input, button, label, .text-xs, .text-sm, .text-base):not(.text-lg, .text-xl, .text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl, .text-7xl, .text-8xl, .text-9xl), .login-page :is(p, span, a):not([class*="text-"], .text-lg *, .text-xl *, .text-2xl *, .text-3xl *, .text-4xl *, .text-5xl *, .text-6xl *, .text-7xl *, .text-8xl *, .text-9xl *, .vault-hero-headline, .vault-hero-headline *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *) { font-size: max(${minFontSize}px, 1rem) !important; }
 .login-page .login-subtitle, .login-page .login-footer { font-size: max(${minFontSize - 2}px, 0.75rem) !important; }`);
   }
 

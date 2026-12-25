@@ -4,11 +4,20 @@ import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { WorkspaceI18nProvider } from "@core/providers/workspace-i18n-provider";
 import { VaultLayout } from "@modules/auth/signin/src/presentation/components/layouts/VaultLayout";
+import { CredentialsFormHeader } from "@modules/auth/signin/src/presentation/components/CredentialsFormHeader";
 import { KanbanBoardStatusBar } from "@core/crud/kanban/GenericWorkflowKanbanToolbar";
 import { CrmWorkspaceScopeBar } from "@modules/crm/shared/src/presentation/components/CrmWorkspaceScopeBar";
 
+vi.mock("@core/ui/layout/common/language-switcher", () => ({
+  LanguageSwitcher: () => <button type="button">Lang</button>,
+}));
+
+vi.mock("@core/ui/layout/common/theme-switcher", () => ({
+  ThemeSwitcher: () => <button type="button">Theme</button>,
+}));
+
 describe("SCRIPE-1121 accessibility residuals", () => {
-  it("renders exactly one <h1> in VaultLayout so mobile logo wordmark does not duplicate the hero heading", () => {
+  it("renders a single breakpoint-agnostic <h1> inside VaultLayout <main> while keeping hero and mobile wordmark as <p>", () => {
     const { container } = render(
       <WorkspaceI18nProvider initialLanguage="en">
         <VaultLayout
@@ -21,7 +30,7 @@ describe("SCRIPE-1121 accessibility residuals", () => {
           logoAlt="SCRIPE logo"
           direction="ltr"
           loginStep="credentials"
-          formContent={<form aria-label="Sign in form" />}
+          formContent={<CredentialsFormHeader t={(key) => key} />}
           topActions={null}
           footer={null}
           footerSlot={null}
@@ -32,7 +41,13 @@ describe("SCRIPE-1121 accessibility residuals", () => {
 
     const h1s = container.querySelectorAll("h1");
     expect(h1s).toHaveLength(1);
-    expect(h1s[0]).toHaveTextContent("Sign in to workspace");
+    expect(container.querySelector("main h1")).toBe(h1s[0]);
+    expect(h1s[0]).toHaveTextContent("auth.signInHeading");
+    expect(container.querySelectorAll(".hidden.lg\\:flex h1")).toHaveLength(0);
+    expect(container.querySelectorAll(".lg\\:hidden h1")).toHaveLength(0);
+    expect(container.querySelector(".hidden.lg\\:flex p")).toHaveTextContent(
+      "Sign in to workspace",
+    );
     expect(container.querySelector(".lg\\:hidden p.login-heading")).toHaveTextContent(
       "SCRIPE Club",
     );

@@ -40,12 +40,12 @@ export function MagicLinkRequestForm({
   return (
     <div className="sx-screen-anim w-full space-y-5" dir={isRTL ? "rtl" : "ltr"}>
       <div className="text-center">
-        <h2
+        <h1
           className="text-lg font-bold"
           style={{ color: "var(--sx-text, rgba(245,242,255,0.95))" }}
         >
           {t("auth.magicLink.title") || "Sign in with magic link"}
-        </h2>
+        </h1>
         <p className="mt-1 text-sm" style={{ color: "var(--sx-text-mute)" }}>
           {t("auth.magicLink.description") ||
             "Enter your email address and we will send you a sign-in link."}

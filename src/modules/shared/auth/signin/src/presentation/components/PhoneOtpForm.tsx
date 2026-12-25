@@ -58,12 +58,12 @@ export function PhoneOtpForm({
     return (
       <div className="sx-screen-anim w-full space-y-5" dir={isRTL ? "rtl" : "ltr"}>
         <div className="text-center">
-          <h2
+          <h1
             className="text-lg font-bold"
             style={{ color: "var(--sx-text, rgba(245,242,255,0.95))" }}
           >
             {t("auth.phoneOtp.title") || "Sign in with phone"}
-          </h2>
+          </h1>
           <p className="mt-1 text-sm" style={{ color: "var(--sx-text-mute)" }}>
             {t("auth.phoneOtp.subtitle") || "We'll send you a verification code via SMS"}
           </p>
@@ -146,12 +146,12 @@ export function PhoneOtpForm({
   return (
     <div className="sx-screen-anim w-full space-y-5" dir={isRTL ? "rtl" : "ltr"}>
       <div className="text-center">
-        <h2
+        <h1
           className="text-lg font-bold"
           style={{ color: "var(--sx-text, rgba(245,242,255,0.95))" }}
         >
           {t("auth.phoneOtp.verifyTitle") || "Enter verification code"}
-        </h2>
+        </h1>
         <p className="mt-1 text-sm" style={{ color: "var(--sx-text-mute)" }}>
           {t("auth.phoneOtp.codeSent") || "We sent a 6-digit code to"}{" "}
           <span className="font-semibold" style={{ color: "var(--sx-text)" }}>
