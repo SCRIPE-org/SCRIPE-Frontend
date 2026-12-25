@@ -7,7 +7,8 @@
 "use client";
 
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
-import { getPartyKernelContainer } from "../../../../di";
+import { qk } from "@core/common/query-keys";
+import { getPartyKernelContainer } from "@modules/party-kernel/di";
 import type { ContactPoint } from "../../domain/entities/ContactPoint";
 import { useCallback } from "react";
 
@@ -18,7 +19,7 @@ export function useContactPointViewModel() {
   const { contactPointRepository, partyRepository } = getPartyKernelContainer();
 
   const vm = useCrudViewModel(
-    ["contactPoint"],
+    [...qk.contacts.crud("contact-point")],
     {
       getAll: async (params) => {
         const res = await contactPointRepository.getAll({
@@ -51,7 +52,7 @@ export function useContactPointViewModel() {
     { deferSuccessEffects: true },
   );
 
-  const lookupParties = useCallback(
+  const lookupContacts = useCallback(
     async (query: string) => {
       const res = await partyRepository.lookupContacts({
         search: query,
@@ -66,5 +67,5 @@ export function useContactPointViewModel() {
     [partyRepository],
   );
 
-  return { vm, lookupParties };
+  return { vm, lookupContacts };
 }

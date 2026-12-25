@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PartyRepository } from "./PartyRepository";
 import { PartyModel } from "../models/PartyModel";
 import { PartyPerson } from "../../../../party-person/src/domain/entities/PartyPerson";
-import { ContactPoint } from "../../../../contact-point/src/domain/entities/ContactPoint";
+import { ContactPoint } from "@modules/contacts/contact-point/src/domain/entities/ContactPoint";
 import { PartyRole } from "../../../../party-role/src/domain/entities/PartyRole";
 import { PartyRelationship } from "../../../../party-relationship/src/domain/entities/PartyRelationship";
 import { MergeCandidate } from "../../../../merge-candidate/src/domain/entities/MergeCandidate";
 import type { IPartyService } from "../../domain/interfaces/IPartyService";
 import type { IPartyPersonRepository } from "../../../../party-person/src/domain/interfaces/IPartyPersonRepository";
 import type { IPartyOrganizationRepository } from "../../../../party-organization/src/domain/interfaces/IPartyOrganizationRepository";
-import type { IContactPointRepository } from "../../../../contact-point/src/domain/interfaces/IContactPointRepository";
+import type { IContactPointRepository } from "@modules/contacts/contact-point/src/domain/interfaces/IContactPointRepository";
 import type { IPartyRoleRepository } from "../../../../party-role/src/domain/interfaces/IPartyRoleRepository";
 import type { IPartyRelationshipRepository } from "../../../../party-relationship/src/domain/interfaces/IPartyRelationshipRepository";
 import type { IMergeCandidateRepository } from "../../../../merge-candidate/src/domain/interfaces/IMergeCandidateRepository";
@@ -146,13 +146,13 @@ describe("PartyRepository", () => {
         expect.any(String),
       );
       expect(contactPointRepo.create).toHaveBeenCalledWith({
-        partyId: "person-party-1",
+        contactId: "person-party-1",
         type: "Phone",
         value: "+966501234567",
         isPrimary: true,
       });
       expect(contactPointRepo.create).toHaveBeenCalledWith({
-        partyId: "person-party-1",
+        contactId: "person-party-1",
         type: "Email",
         value: "fatima.zahra@scripe.com",
         isPrimary: true,
@@ -191,7 +191,7 @@ describe("PartyRepository", () => {
         expect.any(String),
       );
       expect(contactPointRepo.create).toHaveBeenCalledWith({
-        partyId: "org-party-200",
+        contactId: "org-party-200",
         type: "Phone",
         value: "+966114445555",
         isPrimary: true,
@@ -240,7 +240,7 @@ describe("PartyRepository", () => {
         items: [
           new ContactPoint({
             id: "cp-1",
-            partyId: "p-1",
+            contactId: "p-1",
             type: "phone",
             value: "+966550001122",
             isPrimary: true,
@@ -421,7 +421,7 @@ describe("PartyRepository", () => {
       expect(partyId).toBe("idempotent-person-2");
       expect(contactPointRepo.create).toHaveBeenCalledWith(
         expect.objectContaining({
-          partyId: "idempotent-person-2",
+          contactId: "idempotent-person-2",
           type: "Phone",
           value: "+966551122334",
         }),
@@ -429,7 +429,7 @@ describe("PartyRepository", () => {
       );
       expect(contactPointRepo.create).toHaveBeenCalledWith(
         expect.objectContaining({
-          partyId: "idempotent-person-2",
+          contactId: "idempotent-person-2",
           type: "Email",
           value: "yousef@harbi.sa",
         }),
@@ -559,7 +559,7 @@ describe("PartyRepository", () => {
 
       expect(contactPointRepo.create).toHaveBeenCalledWith(
         {
-          partyId: "existing-party-123",
+          contactId: "existing-party-123",
           type: "phone",
           value: "+966509998877",
           isPrimary: true,
@@ -583,7 +583,7 @@ describe("PartyRepository", () => {
 
       expect(contactPointRepo.create).toHaveBeenCalledWith(
         {
-          partyId: "existing-party-456",
+          contactId: "existing-party-456",
           type: "email",
           value: "info@example.com",
           isPrimary: true,
@@ -746,7 +746,7 @@ describe("PartyRepository", () => {
         expect.objectContaining({ partyId: "p-scale-150" }),
       );
       expect(contactPointRepo.getAll).toHaveBeenCalledWith(
-        expect.objectContaining({ partyId: "p-scale-150" }),
+        expect.objectContaining({ contactId: "p-scale-150" }),
       );
       expect(roleRepo.getAll).toHaveBeenCalledWith(
         expect.objectContaining({ partyId: "p-scale-150" }),

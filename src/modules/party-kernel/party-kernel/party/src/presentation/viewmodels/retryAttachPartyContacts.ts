@@ -21,7 +21,7 @@ export async function retryAttachPartyContacts(
   try {
     if (contactPointRepository) {
       const res = await contactPointRepository.getAll({ page: 1, pageSize: 50 });
-      existingContacts = res.items.filter((c) => c.partyId === input.partyId);
+      existingContacts = res.items.filter((c) => c.contactId === input.partyId);
     }
   } catch {
     // Fall back to idempotent write replay

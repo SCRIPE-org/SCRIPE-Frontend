@@ -9,7 +9,7 @@
  */
 export interface ContactPointData {
   id: string;
-  partyId: string;
+  contactId: string;
   type: string;
   value: string;
   isPrimary: boolean;
@@ -27,8 +27,8 @@ export class ContactPoint {
     return this.data.id;
   }
 
-  get partyId(): string {
-    return this.data.partyId;
+  get contactId(): string {
+    return this.data.contactId;
   }
 
   get type(): string {

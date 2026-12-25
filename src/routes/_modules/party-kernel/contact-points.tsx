@@ -9,7 +9,7 @@ import NotFound from "@/shell/modules/NotFound";
  * TanStack route that imports and renders the ContactPoint list view.
  */
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
-import { ContactPointListView } from "@modules/party-kernel/contact-point/src/presentation/views/ContactPointListView";
+import { ContactPointListView } from "@modules/contacts/contact-point/src/presentation/views/ContactPointListView";
 
 export const Route = createFileRoute("/_modules/party-kernel/contact-points")({
   component: ContactPointsPage,

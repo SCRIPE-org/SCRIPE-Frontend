@@ -27,13 +27,13 @@ export class ContactPointService implements IContactPointService {
     page: number;
     pageSize: number;
     search?: string;
-    partyId?: string;
+    contactId?: string;
   }): Promise<ContactPointListResult> {
     const url = buildUrl(CONTACT_POINT_ENDPOINTS.LIST, {
       page: params.page,
       pageSize: params.pageSize,
       search: params.search,
-      partyId: params.partyId,
+      contactId: params.contactId,
     });
 
     const response = await this.api.get<ContactPointListResponseJson>(url);

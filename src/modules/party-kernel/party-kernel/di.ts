@@ -41,10 +41,10 @@ import type { IPartyRelationshipService } from "./party-relationship/src/domain/
 import type { IPartyRelationshipRepository } from "./party-relationship/src/domain/interfaces/IPartyRelationshipRepository";
 
 // ContactPoint
-import { ContactPointService } from "./contact-point/src/data/services/ContactPointService";
-import { ContactPointRepository } from "./contact-point/src/data/repositories/ContactPointRepository";
-import type { IContactPointService } from "./contact-point/src/domain/interfaces/IContactPointService";
-import type { IContactPointRepository } from "./contact-point/src/domain/interfaces/IContactPointRepository";
+import { ContactPointService } from "@modules/contacts/contact-point/src/data/services/ContactPointService";
+import { ContactPointRepository } from "@modules/contacts/contact-point/src/data/repositories/ContactPointRepository";
+import type { IContactPointService } from "@modules/contacts/contact-point/src/domain/interfaces/IContactPointService";
+import type { IContactPointRepository } from "@modules/contacts/contact-point/src/domain/interfaces/IContactPointRepository";
 
 // MergeCandidate
 import { MergeCandidateService } from "./merge-candidate/src/data/services/MergeCandidateService";

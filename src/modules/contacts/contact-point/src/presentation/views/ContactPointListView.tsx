@@ -28,7 +28,7 @@ const TYPE_STATUS_TONE: Record<string, "info" | "success" | "neutral"> = {
   Other: "neutral",
 };
 
-// Party IDs are raw GUIDs with no denormalized name on this entity (or on the backend
+// Contact IDs are raw GUIDs with no denormalized name on this entity (or on the backend
 // DTO) to fall back to — shorten for table legibility, keep the full value in a tooltip.
 function shortId(id: string | undefined): string {
   if (!id) return "-";
@@ -40,8 +40,8 @@ function shortId(id: string | undefined): string {
  * Documentation for module export
  */
 export const ContactPointListView = React.memo(function ContactPointListView() {
-  useModuleLocales(() => import("../../../locales"), "party-kernel.contactPoint");
-  const { vm, lookupParties } = useContactPointViewModel();
+  useModuleLocales(() => import("../../../locales"), "contacts.contactPoint");
+  const { vm, lookupContacts } = useContactPointViewModel();
   const { t, language } = useI18n();
 
   const TYPE_OPTIONS = [
@@ -53,8 +53,8 @@ export const ContactPointListView = React.memo(function ContactPointListView() {
 
   const columns: DataGridColumn<ContactPoint>[] = [
     {
-      key: "partyId",
-      label: t("contactPoint.columns.partyId"),
+      key: "contactId",
+      label: t("contactPoint.columns.contactId"),
       sortable: true,
       priority: "secondary",
       render: (value: string) => (
@@ -109,21 +109,21 @@ export const ContactPointListView = React.memo(function ContactPointListView() {
     integratedToolbar: true,
     kpiStyle: "compact",
     enableDensityToggle: true,
-    tableId: "party-kernel.contact-points",
+    tableId: "contacts.contact-points",
     defaultSummaryCollapsed: true,
     titleKey: "contactPoint.title",
     subtitleKey: "contactPoint.description",
     resource: "contact-points",
-    entityTypeKey: "party.contact-point",
+    entityTypeKey: "contacts.contact-point",
     columns,
     createFields: [
       {
-        name: "partyId",
-        label: t("contactPoint.form.partyId"),
+        name: "contactId",
+        label: t("contactPoint.form.contactId"),
         type: "server-select" as const,
         searchType: "server" as const,
-        onServerSearch: lookupParties,
-        placeholder: t("contactPoint.form.partyIdPlaceholder"),
+        onServerSearch: lookupContacts,
+        placeholder: t("contactPoint.form.contactIdPlaceholder"),
         required: true,
       },
       {
@@ -151,12 +151,12 @@ export const ContactPointListView = React.memo(function ContactPointListView() {
     editFields: [
       { name: "id", type: "hidden" as const, required: true },
       {
-        name: "partyId",
-        label: t("contactPoint.form.partyId"),
+        name: "contactId",
+        label: t("contactPoint.form.contactId"),
         type: "server-select" as const,
         searchType: "server" as const,
-        onServerSearch: lookupParties,
-        placeholder: t("contactPoint.form.partyIdPlaceholder"),
+        onServerSearch: lookupContacts,
+        placeholder: t("contactPoint.form.contactIdPlaceholder"),
         required: true,
       },
       {
@@ -182,14 +182,14 @@ export const ContactPointListView = React.memo(function ContactPointListView() {
       },
     ],
     createInitialValues: {
-      partyId: "",
+      contactId: "",
       type: "",
       value: "",
       isPrimary: false,
     },
     editInitialValues: (item: ContactPoint) => ({
       id: item.id,
-      partyId: item.partyId,
+      contactId: item.contactId,
       type: item.type,
       value: item.value,
       isPrimary: item.isPrimary,

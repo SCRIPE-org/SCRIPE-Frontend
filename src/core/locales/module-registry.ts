@@ -272,7 +272,7 @@ import {
 import {
   en as contactPointEn,
   ar as contactPointAr,
-} from "@modules/party-kernel/contact-point/locales";
+} from "@modules/contacts/contact-point/locales";
 import {
   en as mergeCandidateEn,
   ar as mergeCandidateAr,

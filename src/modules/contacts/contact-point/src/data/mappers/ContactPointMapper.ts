@@ -17,7 +17,7 @@ export class ContactPointMapper {
   static toEntity(model: ContactPointModel): ContactPoint {
     const data: ContactPointData = {
       id: model.id,
-      partyId: model.partyId,
+      contactId: model.contactId,
       type: model.type,
       value: model.value,
       isPrimary: model.isPrimary,
@@ -33,7 +33,7 @@ export class ContactPointMapper {
   static toModel(entity: ContactPoint): ContactPointModel {
     return new ContactPointModel(
       entity.id,
-      entity.partyId,
+      entity.contactId,
       entity.type,
       entity.value,
       entity.isPrimary,

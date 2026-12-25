@@ -9,7 +9,7 @@ import { PARTY_PERSON_ENDPOINTS } from "./party-person/src/data/services/party-p
 import { PARTY_ORGANIZATION_ENDPOINTS } from "./party-organization/src/data/services/party-organization.endpoints";
 import { PARTY_ROLE_ENDPOINTS } from "./party-role/src/data/services/party-role.endpoints";
 import { PARTY_RELATIONSHIP_ENDPOINTS } from "./party-relationship/src/data/services/party-relationship.endpoints";
-import { CONTACT_POINT_ENDPOINTS } from "./contact-point/src/data/services/contact-point.endpoints";
+import { CONTACT_POINT_ENDPOINTS } from "@modules/contacts/contact-point/src/data/services/contact-point.endpoints";
 import { MERGE_CANDIDATE_ENDPOINTS } from "./merge-candidate/src/data/services/merge-candidate.endpoints";
 
 export const PARTYKERNEL_ENDPOINTS = {

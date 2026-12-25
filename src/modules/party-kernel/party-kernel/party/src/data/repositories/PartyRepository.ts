@@ -17,7 +17,7 @@ import type {
 import type { IPartyService } from "../../domain/interfaces/IPartyService";
 import type { IPartyPersonRepository } from "../../../../party-person/src/domain/interfaces/IPartyPersonRepository";
 import type { IPartyOrganizationRepository } from "../../../../party-organization/src/domain/interfaces/IPartyOrganizationRepository";
-import type { IContactPointRepository } from "../../../../contact-point/src/domain/interfaces/IContactPointRepository";
+import type { IContactPointRepository } from "@modules/contacts/contact-point/src/domain/interfaces/IContactPointRepository";
 import type { IPartyRoleRepository } from "../../../../party-role/src/domain/interfaces/IPartyRoleRepository";
 import type { IPartyRelationshipRepository } from "../../../../party-relationship/src/domain/interfaces/IPartyRelationshipRepository";
 import type { IMergeCandidateRepository } from "../../../../merge-candidate/src/domain/interfaces/IMergeCandidateRepository";
@@ -86,7 +86,7 @@ export class PartyRepository implements IPartyRepository {
         ? this.organizationRepo.getAll({ page: 1, pageSize: 100, partyId: id })
         : Promise.resolve({ items: [] }),
       options?.includeContacts !== false && this.contactPointRepo
-        ? this.contactPointRepo.getAll({ page: 1, pageSize: 100, partyId: id })
+        ? this.contactPointRepo.getAll({ page: 1, pageSize: 100, contactId: id })
         : Promise.resolve({ items: [] }),
       options?.includeRoles !== false && this.roleRepo
         ? this.roleRepo.getAll({ page: 1, pageSize: 100, partyId: id })
@@ -111,7 +111,7 @@ export class PartyRepository implements IPartyRepository {
 
     const contactPoints =
       contactPointsResult.status === "fulfilled"
-        ? contactPointsResult.value.items.filter((c) => c.partyId === id)
+        ? contactPointsResult.value.items.filter((c) => c.contactId === id)
         : [];
 
     const roles =
@@ -242,7 +242,7 @@ export class PartyRepository implements IPartyRepository {
     if (params.phone && this.contactPointRepo) {
       try {
         const payload = {
-          partyId,
+          contactId: partyId,
           type: "Phone",
           value: params.phone.trim(),
           isPrimary: true,
@@ -265,7 +265,7 @@ export class PartyRepository implements IPartyRepository {
     if (params.email && this.contactPointRepo) {
       try {
         const payload = {
-          partyId,
+          contactId: partyId,
           type: "Email",
           value: params.email.trim(),
           isPrimary: true,
@@ -345,7 +345,7 @@ export class PartyRepository implements IPartyRepository {
     if (params.phone && this.contactPointRepo) {
       try {
         const payload = {
-          partyId,
+          contactId: partyId,
           type: "Phone",
           value: params.phone.trim(),
           isPrimary: true,
@@ -368,7 +368,7 @@ export class PartyRepository implements IPartyRepository {
     if (params.email && this.contactPointRepo) {
       try {
         const payload = {
-          partyId,
+          contactId: partyId,
           type: "Email",
           value: params.email.trim(),
           isPrimary: true,
@@ -623,7 +623,7 @@ export class PartyRepository implements IPartyRepository {
     }
     return this.contactPointRepo.create(
       {
-        partyId: params.partyId,
+        contactId: params.partyId,
         type: params.type,
         value: params.value.trim(),
         isPrimary: params.isPrimary ?? false,
@@ -645,7 +645,7 @@ export class PartyRepository implements IPartyRepository {
       throw new Error("ContactPoint repository is not wired");
     }
     await this.contactPointRepo.update(id, {
-      partyId: params.partyId,
+      contactId: params.partyId,
       type: params.type,
       value: params.value.trim(),
       isPrimary: params.isPrimary ?? false,

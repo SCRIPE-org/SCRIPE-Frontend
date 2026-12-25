@@ -11,7 +11,7 @@
  */
 export interface ContactPointJson {
   id: string;
-  partyId: string;
+  contactId: string;
   type: string;
   value: string;
   isPrimary: boolean;
@@ -40,7 +40,7 @@ export interface ContactPointListResponseJson {
 export class ContactPointModel {
   constructor(
     public readonly id: string,
-    public readonly partyId: string,
+    public readonly contactId: string,
     public readonly type: string,
     public readonly value: string,
     public readonly isPrimary: boolean,
@@ -54,7 +54,7 @@ export class ContactPointModel {
   static fromJson(json: ContactPointJson): ContactPointModel {
     return new ContactPointModel(
       json.id,
-      json.partyId,
+      json.contactId,
       json.type,
       json.value,
       json.isPrimary,
@@ -69,7 +69,7 @@ export class ContactPointModel {
   toJson(): ContactPointJson {
     return {
       id: this.id,
-      partyId: this.partyId,
+      contactId: this.contactId,
       type: this.type,
       value: this.value,
       isPrimary: this.isPrimary,

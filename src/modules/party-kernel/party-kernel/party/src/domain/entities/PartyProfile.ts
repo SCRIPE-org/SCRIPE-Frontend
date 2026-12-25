@@ -7,7 +7,7 @@
 import { Party } from "./Party";
 import type { PartyPerson } from "../../../../party-person/src/domain/entities/PartyPerson";
 import type { PartyOrganization } from "../../../../party-organization/src/domain/entities/PartyOrganization";
-import type { ContactPoint } from "../../../../contact-point/src/domain/entities/ContactPoint";
+import type { ContactPoint } from "@modules/contacts/contact-point/src/domain/entities/ContactPoint";
 import type { PartyRole } from "../../../../party-role/src/domain/entities/PartyRole";
 import type { PartyRelationship } from "../../../../party-relationship/src/domain/entities/PartyRelationship";
 import type { MergeCandidate } from "../../../../merge-candidate/src/domain/entities/MergeCandidate";

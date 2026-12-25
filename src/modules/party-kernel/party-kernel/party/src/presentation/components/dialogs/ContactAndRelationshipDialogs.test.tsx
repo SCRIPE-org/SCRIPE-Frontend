@@ -5,7 +5,7 @@ import "@testing-library/jest-dom/vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { EditContactDialog } from "./EditContactDialog";
 import { AddRelationshipDialog } from "./AddRelationshipDialog";
-import { ContactPoint } from "../../../../../contact-point/src/domain/entities/ContactPoint";
+import { ContactPoint } from "@modules/contacts/contact-point/src/domain/entities/ContactPoint";
 
 // Polyfill ResizeObserver for Radix Dialog in jsdom
 if (typeof global.ResizeObserver === "undefined") {
@@ -70,7 +70,7 @@ describe("EditContactDialog Component", () => {
 
   const testContact = new ContactPoint({
     id: "cp-1",
-    partyId: "party-1",
+    contactId: "party-1",
     type: "Phone",
     value: "+966500000000",
     isPrimary: true,
