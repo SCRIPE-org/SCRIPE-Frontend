@@ -11,7 +11,7 @@ import { useMemo, useState } from "react";
 import { Checkbox } from "@core/ui/checkbox";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
-import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@core/ui/tooltip";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@core/ui/tooltip";
 import { useI18n } from "@core/providers/i18n-provider";
 import { cn } from "@core/common/utils";
 import type { Permission } from "@modules/identity/permissions";
@@ -201,55 +201,51 @@ export function FlatPermRow({
         {permission.getLocalizedName(language)}
       </span>
 
-      <TooltipProvider delayDuration={150}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span className="hidden shrink-0 cursor-help font-mono text-xs text-nx-ink-3 sm:inline">
-              <bdi dir="ltr">{permission.code}</bdi>
-            </span>
-          </TooltipTrigger>
-          <TooltipContent side="top">
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span className="hidden shrink-0 cursor-help font-mono text-xs text-nx-ink-3 sm:inline">
             <bdi dir="ltr">{permission.code}</bdi>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+          </span>
+        </TooltipTrigger>
+        <TooltipContent side="top">
+          <bdi dir="ltr">{permission.code}</bdi>
+        </TooltipContent>
+      </Tooltip>
 
       {isSelected && onUpdateConfig && (
         <>
-          <TooltipProvider delayDuration={150}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowConfig(true)}
-                  aria-label={scopeButtonLabel}
-                  className={cn(
-                    "h-6 shrink-0 gap-1 rounded-nx-sm px-2 py-0.5 text-[11px] font-normal transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-                    "focus-visible:shadow-nx-focus focus-visible:outline-none",
-                    custom
-                      ? "bg-nx-accent-wash hover:bg-nx-accent-wash border-nx-accent text-nx-accent"
-                      : "border-nx-line text-nx-ink-3 hover:border-nx-line-hi hover:text-nx-ink-2",
-                  )}
-                >
-                  {hasRestrictions && (
-                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-nx-accent" />
-                  )}
-                  <span>{currentScopeText}</span>
-                  {hasRestrictions && (
-                    <Badge
-                      variant="default"
-                      className="h-4 px-1 text-[10px] font-medium leading-none"
-                    >
-                      {assignment!.restrictedFields!.length}
-                    </Badge>
-                  )}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="top">{scopeButtonLabel}</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setShowConfig(true)}
+                aria-label={scopeButtonLabel}
+                className={cn(
+                  "h-6 shrink-0 gap-1 rounded-nx-sm px-2 py-0.5 text-[11px] font-normal transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
+                  "focus-visible:shadow-nx-focus focus-visible:outline-none",
+                  custom
+                    ? "bg-nx-accent-wash hover:bg-nx-accent-wash border-nx-accent text-nx-accent"
+                    : "border-nx-line text-nx-ink-3 hover:border-nx-line-hi hover:text-nx-ink-2",
+                )}
+              >
+                {hasRestrictions && (
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-nx-accent" />
+                )}
+                <span>{currentScopeText}</span>
+                {hasRestrictions && (
+                  <Badge
+                    variant="default"
+                    className="h-4 px-1 text-[10px] font-medium leading-none"
+                  >
+                    {assignment!.restrictedFields!.length}
+                  </Badge>
+                )}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top">{scopeButtonLabel}</TooltipContent>
+          </Tooltip>
 
           {showConfig && (
             <PermissionConfigDialog

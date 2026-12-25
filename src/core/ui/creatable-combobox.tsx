@@ -165,12 +165,12 @@ export function CreatableCombobox({
             variant="outline"
             className={cn(
               fieldVariants(),
-              "h-9 min-h-9 w-full justify-between px-3 text-start text-xs font-normal hover:bg-nx-ground hover:text-nx-ink",
+              "h-10 min-h-10 w-full justify-between px-3 py-2 text-start text-base md:text-sm font-normal hover:bg-nx-ground hover:text-nx-ink",
               !value && "text-nx-ink-3",
               className,
             )}
           >
-            <span className={cn("truncate", hasClear && "pe-7")}>
+            <span className={cn("truncate", hasClear && "pe-9")}>
               {selectedLabel || resolvedPlaceholder}
             </span>
             {loading ? (
@@ -188,7 +188,7 @@ export function CreatableCombobox({
             onClick={handleClear}
             aria-label={clearLabel}
             title={clearLabel}
-            className="absolute end-8 top-1/2 z-raised h-6 w-6 -translate-y-1/2 rounded-full p-0 text-nx-ink-3 hover:bg-nx-raised hover:text-nx-ink"
+            className="absolute end-9 top-1/2 z-raised h-8 w-8 -translate-y-1/2 rounded-full p-0 text-nx-ink-3 hover:bg-nx-raised hover:text-nx-ink"
           >
             <X className="h-3 w-3" aria-hidden="true" />
           </Button>

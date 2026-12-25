@@ -57,7 +57,7 @@ const tabsTriggerVariants = cva(
           "-mb-px h-full border-b-2 border-transparent hover:border-nx-line-hi hover:text-nx-ink data-[state=active]:border-nx-accent data-[state=active]:text-nx-ink disabled:border-transparent",
         // The active pill is a raised surface behind an inset hairline, not a
         // drop shadow: it sits IN the track, it does not float above it.
-        pill: "min-h-8 rounded-nx-sm hover:text-nx-ink data-[state=active]:bg-nx-surface data-[state=active]:text-nx-ink data-[state=active]:shadow-[inset_0_0_0_1px_var(--nx-line-hi)] disabled:bg-transparent disabled:shadow-none",
+        pill: "min-h-8 rounded-[4px] hover:text-nx-ink data-[state=active]:bg-nx-surface data-[state=active]:text-nx-ink data-[state=active]:shadow-[inset_0_0_0_1px_var(--nx-line-hi)] disabled:bg-transparent disabled:shadow-none",
       },
     },
     defaultVariants: {

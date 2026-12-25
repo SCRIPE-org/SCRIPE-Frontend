@@ -726,7 +726,7 @@ function AdaptiveShellBody({ children, workspace, transitionBridge }: AdaptiveSh
 
   const renderShell = (copilotTrigger: React.ReactNode, copilotPanel: React.ReactNode) => (
     <WorkspaceTransitionContext.Provider value={transitionContextValue}>
-      <TooltipProvider delayDuration={200}>
+      <TooltipProvider delayDuration={400} skipDelayDuration={300}>
         {controller.startPageObserverNode}
         <div
           data-testid="adaptive-shell-layout"
