@@ -1,27 +1,28 @@
 /**
- * PartyPerson ViewModel
+ * PersonProfile ViewModel
  *
- * Handles all state management for the PartyPerson list view.
+ * Handles all state management for the PersonProfile list view.
  * Uses useCrudViewModel for standard CRUD operations.
  */
 "use client";
 
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
-import { getPartyKernelContainer } from "../../../../di";
-import type { PartyPerson } from "../../domain/entities/PartyPerson";
+import { qk } from "@core/common/query-keys";
+import { getPartyKernelContainer } from "@modules/party-kernel/di";
+import type { PersonProfile } from "../../domain/entities/PersonProfile";
 import { useCallback } from "react";
 
 /**
  * Documentation for module export
  */
-export function usePartyPersonViewModel() {
-  const { partyPersonRepository, partyRepository } = getPartyKernelContainer();
+export function usePersonProfileViewModel() {
+  const { personProfileRepository, partyRepository } = getPartyKernelContainer();
 
   const vm = useCrudViewModel(
-    ["partyPerson"],
+    [...qk.contacts.crud("person-profile")],
     {
       getAll: async (params) => {
-        const res = await partyPersonRepository.getAll({
+        const res = await personProfileRepository.getAll({
           page: params.page,
           pageSize: params.pageSize,
           search: params.search,
@@ -37,21 +38,21 @@ export function usePartyPersonViewModel() {
         };
       },
       create: async (data) => {
-        const id = await partyPersonRepository.create(data as Record<string, unknown>);
-        return { id } as unknown as PartyPerson;
+        const id = await personProfileRepository.create(data as Record<string, unknown>);
+        return { id } as unknown as PersonProfile;
       },
       update: async (id, data) => {
-        await partyPersonRepository.update(id, data as Record<string, unknown>);
-        return { id } as unknown as PartyPerson;
+        await personProfileRepository.update(id, data as Record<string, unknown>);
+        return { id } as unknown as PersonProfile;
       },
       delete: async (id) => {
-        await partyPersonRepository.delete(id);
+        await personProfileRepository.delete(id);
       },
     },
     { deferSuccessEffects: true },
   );
 
-  const lookupParties = useCallback(
+  const lookupContacts = useCallback(
     async (query: string) => {
       const res = await partyRepository.lookupContacts({
         search: query,
@@ -66,5 +67,5 @@ export function usePartyPersonViewModel() {
     [partyRepository],
   );
 
-  return { vm, lookupParties };
+  return { vm, lookupContacts };
 }

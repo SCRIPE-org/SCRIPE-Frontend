@@ -5,7 +5,7 @@
  * aggregating contact methods, business roles, relationships, and subtype specifics.
  */
 import { Party } from "./Party";
-import type { PartyPerson } from "../../../../party-person/src/domain/entities/PartyPerson";
+import type { PersonProfile } from "@modules/contacts/person-profile/src/domain/entities/PersonProfile";
 import type { PartyOrganization } from "../../../../party-organization/src/domain/entities/PartyOrganization";
 import type { ContactPoint } from "@modules/contacts/contact-point/src/domain/entities/ContactPoint";
 import type { PartyRole } from "../../../../party-role/src/domain/entities/PartyRole";
@@ -17,7 +17,7 @@ import type { MergeCandidate } from "@modules/contacts/merge-candidate/src/domai
  */
 export interface PartyProfileData {
   party: Party;
-  person?: PartyPerson | null;
+  person?: PersonProfile | null;
   organization?: PartyOrganization | null;
   contactPoints: ContactPoint[];
   roles: PartyRole[];
@@ -90,7 +90,7 @@ export class PartyProfile {
     );
   }
 
-  get person(): PartyPerson | null | undefined {
+  get person(): PersonProfile | null | undefined {
     return this.data.person;
   }
 

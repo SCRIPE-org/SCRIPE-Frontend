@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PartyRepository } from "./PartyRepository";
 import { PartyModel } from "../models/PartyModel";
-import { PartyPerson } from "../../../../party-person/src/domain/entities/PartyPerson";
+import { PersonProfile } from "@modules/contacts/person-profile/src/domain/entities/PersonProfile";
 import { ContactPoint } from "@modules/contacts/contact-point/src/domain/entities/ContactPoint";
 import { PartyRole } from "../../../../party-role/src/domain/entities/PartyRole";
 import { PartyRelationship } from "../../../../party-relationship/src/domain/entities/PartyRelationship";
 import { MergeCandidate } from "@modules/contacts/merge-candidate/src/domain/entities/MergeCandidate";
 import type { IPartyService } from "../../domain/interfaces/IPartyService";
-import type { IPartyPersonRepository } from "../../../../party-person/src/domain/interfaces/IPartyPersonRepository";
+import type { IPersonProfileRepository } from "@modules/contacts/person-profile/src/domain/interfaces/IPersonProfileRepository";
 import type { IPartyOrganizationRepository } from "../../../../party-organization/src/domain/interfaces/IPartyOrganizationRepository";
 import type { IContactPointRepository } from "@modules/contacts/contact-point/src/domain/interfaces/IContactPointRepository";
 import type { IPartyRoleRepository } from "../../../../party-role/src/domain/interfaces/IPartyRoleRepository";
@@ -84,7 +84,7 @@ describe("PartyRepository", () => {
     vi.clearAllMocks();
     repository = new PartyRepository(
       partyService as unknown as IPartyService,
-      personRepo as unknown as IPartyPersonRepository,
+      personRepo as unknown as IPersonProfileRepository,
       organizationRepo as unknown as IPartyOrganizationRepository,
       contactPointRepo as unknown as IContactPointRepository,
       roleRepo as unknown as IPartyRoleRepository,
@@ -226,9 +226,9 @@ describe("PartyRepository", () => {
       });
       personRepo.getAll.mockResolvedValue({
         items: [
-          new PartyPerson({
+          new PersonProfile({
             id: "pp-1",
-            partyId: "p-1",
+            contactId: "p-1",
             firstName: "Tariq",
             lastName: "Aziz",
             isMinor: false,
@@ -743,7 +743,7 @@ describe("PartyRepository", () => {
       await repository.getProfile("p-scale-150");
 
       expect(personRepo.getAll).toHaveBeenCalledWith(
-        expect.objectContaining({ partyId: "p-scale-150" }),
+        expect.objectContaining({ contactId: "p-scale-150" }),
       );
       expect(contactPointRepo.getAll).toHaveBeenCalledWith(
         expect.objectContaining({ contactId: "p-scale-150" }),

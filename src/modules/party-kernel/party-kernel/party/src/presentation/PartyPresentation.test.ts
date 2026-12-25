@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { Party } from "../domain/entities/Party";
 import { PartyProfile } from "../domain/entities/PartyProfile";
-import { PartyPerson } from "../../../party-person/src/domain/entities/PartyPerson";
+import { PersonProfile } from "@modules/contacts/person-profile/src/domain/entities/PersonProfile";
 import { en } from "../../locales/party.en";
 import { ar } from "../../locales/party.ar";
 
@@ -50,10 +50,10 @@ describe("Party Invariants & Presentation Gates", () => {
   });
 
   describe("Zero Raw Token Leakage Invariants", () => {
-    it("ensures PartyPerson never falls back to raw partyId when names are empty or null", () => {
-      const emptyPerson = new PartyPerson({
+    it("ensures PersonProfile never falls back to raw contactId when names are empty or null", () => {
+      const emptyPerson = new PersonProfile({
         id: "person-id-1",
-        partyId: "encrypted-party-token-xyz9876543210",
+        contactId: "encrypted-party-token-xyz9876543210",
         firstName: "",
         lastName: "",
         fullName: "",
@@ -61,16 +61,16 @@ describe("Party Invariants & Presentation Gates", () => {
         createdAt: "2026-03-01T00:00:00Z",
       });
 
-      // Must NOT leak partyId token
+      // Must NOT leak contactId token
       expect(emptyPerson.displayName).toBe("—");
       expect(emptyPerson.displayName).not.toContain("encrypted-party-token");
-      expect(emptyPerson.displayName).not.toBe(emptyPerson.partyId);
+      expect(emptyPerson.displayName).not.toBe(emptyPerson.contactId);
     });
 
     it("uses fullName if present, or joins firstName and lastName when fullName is absent", () => {
-      const personWithFullName = new PartyPerson({
+      const personWithFullName = new PersonProfile({
         id: "p1",
-        partyId: "token-1",
+        contactId: "token-1",
         fullName: "Dr. Fatima Zahra",
         firstName: "Fatima",
         lastName: "Zahra",
@@ -79,9 +79,9 @@ describe("Party Invariants & Presentation Gates", () => {
       });
       expect(personWithFullName.displayName).toBe("Dr. Fatima Zahra");
 
-      const personPartsOnly = new PartyPerson({
+      const personPartsOnly = new PersonProfile({
         id: "p2",
-        partyId: "token-2",
+        contactId: "token-2",
         firstName: "Tariq",
         lastName: "Aziz",
         isMinor: false,

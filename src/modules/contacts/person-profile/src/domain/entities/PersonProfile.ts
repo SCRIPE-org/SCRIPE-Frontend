@@ -1,15 +1,15 @@
 /**
- * PartyPerson Entity
+ * PersonProfile Entity
  *
- * Domain entity representing a PartyPerson.
+ * Domain entity representing a PersonProfile.
  */
 
 /**
- * PartyPerson data from API
+ * PersonProfile data from API
  */
-export interface PartyPersonData {
+export interface PersonProfileData {
   id: string;
-  partyId: string;
+  contactId: string;
   firstName?: string | null;
   lastName?: string | null;
   fullName?: string | null;
@@ -23,17 +23,17 @@ export interface PartyPersonData {
 }
 
 /**
- * PartyPerson entity class
+ * PersonProfile entity class
  */
-export class PartyPerson {
-  constructor(public readonly data: PartyPersonData) {}
+export class PersonProfile {
+  constructor(public readonly data: PersonProfileData) {}
 
   get id(): string {
     return this.data.id;
   }
 
-  get partyId(): string {
-    return this.data.partyId;
+  get contactId(): string {
+    return this.data.contactId;
   }
 
   get firstName(): string {
@@ -88,9 +88,9 @@ export class PartyPerson {
    * Creates an immutable copy of the entity with updated party person data.
    *
    * @param updates - Partial properties to merge into the entity.
-   * @returns A new PartyPerson instance with updated values.
+   * @returns A new PersonProfile instance with updated values.
    */
-  copyWith(updates: Partial<PartyPersonData>): PartyPerson {
-    return new PartyPerson({ ...this.data, ...updates });
+  copyWith(updates: Partial<PersonProfileData>): PersonProfile {
+    return new PersonProfile({ ...this.data, ...updates });
   }
 }

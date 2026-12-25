@@ -16,11 +16,11 @@ import { PartyRepository } from "./party/src/data/repositories/PartyRepository";
 import type { IPartyService } from "./party/src/domain/interfaces/IPartyService";
 import type { IPartyRepository } from "./party/src/domain/interfaces/IPartyRepository";
 
-// PartyPerson
-import { PartyPersonService } from "./party-person/src/data/services/PartyPersonService";
-import { PartyPersonRepository } from "./party-person/src/data/repositories/PartyPersonRepository";
-import type { IPartyPersonService } from "./party-person/src/domain/interfaces/IPartyPersonService";
-import type { IPartyPersonRepository } from "./party-person/src/domain/interfaces/IPartyPersonRepository";
+// PersonProfile
+import { PersonProfileService } from "@modules/contacts/person-profile/src/data/services/PersonProfileService";
+import { PersonProfileRepository } from "@modules/contacts/person-profile/src/data/repositories/PersonProfileRepository";
+import type { IPersonProfileService } from "@modules/contacts/person-profile/src/domain/interfaces/IPersonProfileService";
+import type { IPersonProfileRepository } from "@modules/contacts/person-profile/src/domain/interfaces/IPersonProfileRepository";
 
 // PartyOrganization
 import { PartyOrganizationService } from "./party-organization/src/data/services/PartyOrganizationService";
@@ -56,9 +56,9 @@ export interface PartyKernelContainer {
   // Party
   partyService: IPartyService;
   partyRepository: IPartyRepository;
-  // PartyPerson
-  partyPersonService: IPartyPersonService;
-  partyPersonRepository: IPartyPersonRepository;
+  // PersonProfile
+  personProfileService: IPersonProfileService;
+  personProfileRepository: IPersonProfileRepository;
   // PartyOrganization
   partyOrganizationService: IPartyOrganizationService;
   partyOrganizationRepository: IPartyOrganizationRepository;
@@ -87,13 +87,13 @@ export function getPartyKernelContainer(): PartyKernelContainer {
 
     // Create Service (wraps IApiService)
     const partyService = new PartyService(apiService);
-    const partyPersonService = new PartyPersonService(apiService);
+    const personProfileService = new PersonProfileService(apiService);
     const partyOrganizationService = new PartyOrganizationService(apiService);
     const partyRoleService = new PartyRoleService(apiService);
     const partyRelationshipService = new PartyRelationshipService(apiService);
     const contactPointService = new ContactPointService(apiService);
     const mergeCandidateService = new MergeCandidateService(apiService);
-    const partyPersonRepository = new PartyPersonRepository(partyPersonService);
+    const personProfileRepository = new PersonProfileRepository(personProfileService);
     const partyOrganizationRepository = new PartyOrganizationRepository(partyOrganizationService);
     const partyRoleRepository = new PartyRoleRepository(partyRoleService);
     const partyRelationshipRepository = new PartyRelationshipRepository(partyRelationshipService);
@@ -101,7 +101,7 @@ export function getPartyKernelContainer(): PartyKernelContainer {
     const mergeCandidateRepository = new MergeCandidateRepository(mergeCandidateService);
     const partyRepository = new PartyRepository(
       partyService,
-      partyPersonRepository,
+      personProfileRepository,
       partyOrganizationRepository,
       contactPointRepository,
       partyRoleRepository,
@@ -113,9 +113,9 @@ export function getPartyKernelContainer(): PartyKernelContainer {
       // Party
       partyService,
       partyRepository,
-      // PartyPerson
-      partyPersonService,
-      partyPersonRepository,
+      // PersonProfile
+      personProfileService,
+      personProfileRepository,
       // PartyOrganization
       partyOrganizationService,
       partyOrganizationRepository,
@@ -145,9 +145,9 @@ export const partyKernelContainer = {
   get partyRepository() {
     return getPartyKernelContainer().partyRepository;
   },
-  // PartyPerson
-  get partyPersonRepository() {
-    return getPartyKernelContainer().partyPersonRepository;
+  // PersonProfile
+  get personProfileRepository() {
+    return getPartyKernelContainer().personProfileRepository;
   },
   // PartyOrganization
   get partyOrganizationRepository() {

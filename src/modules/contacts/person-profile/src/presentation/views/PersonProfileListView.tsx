@@ -1,7 +1,7 @@
 /**
- * PartyPerson List View
+ * PersonProfile List View
  *
- * Pure UI component for displaying PartyPerson list with CRUD.
+ * Pure UI component for displaying PersonProfile list with CRUD.
  * Uses GenericCrudView for standard CRUD table UI.
  */
 "use client";
@@ -12,8 +12,8 @@ import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
 import type { DataGridColumn } from "@core/crud/table";
 import { Pencil, Trash2 } from "lucide-react";
-import { usePartyPersonViewModel } from "../viewmodels/usePartyPersonViewModel";
-import type { PartyPerson } from "../../domain/entities/PartyPerson";
+import { usePersonProfileViewModel } from "../viewmodels/usePersonProfileViewModel";
+import type { PersonProfile } from "../../domain/entities/PersonProfile";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
 import { resolveIntlLocale } from "@core/common/utils";
@@ -29,23 +29,23 @@ function shortId(id: string | undefined): string {
 /**
  * Documentation for module export
  */
-export const PartyPersonListView = React.memo(function PartyPersonListView() {
-  useModuleLocales(() => import("../../../locales"), "party-kernel.partyPerson");
-  const { vm, lookupParties } = usePartyPersonViewModel();
+export const PersonProfileListView = React.memo(function PersonProfileListView() {
+  useModuleLocales(() => import("../../../locales"), "contacts.personProfile");
+  const { vm, lookupContacts } = usePersonProfileViewModel();
   const { t, language } = useI18n();
 
-  const columns: DataGridColumn<PartyPerson>[] = [
+  const columns: DataGridColumn<PersonProfile>[] = [
     {
       key: "fullName",
-      label: t("partyPerson.columns.fullName"),
+      label: t("personProfile.columns.fullName"),
       sortable: true,
       locked: true,
       priority: "core",
-      render: (_value: string, item: PartyPerson) => <CellIdentity primary={item.displayName} />,
+      render: (_value: string, item: PersonProfile) => <CellIdentity primary={item.displayName} />,
     },
     {
-      key: "partyId",
-      label: t("partyPerson.columns.partyId"),
+      key: "contactId",
+      label: t("personProfile.columns.contactId"),
       sortable: true,
       priority: "detail",
       render: (value: string) => (
@@ -56,31 +56,31 @@ export const PartyPersonListView = React.memo(function PartyPersonListView() {
     },
     {
       key: "firstName",
-      label: t("partyPerson.columns.firstName"),
+      label: t("personProfile.columns.firstName"),
       sortable: true,
       priority: "secondary",
     },
     {
       key: "lastName",
-      label: t("partyPerson.columns.lastName"),
+      label: t("personProfile.columns.lastName"),
       sortable: true,
       priority: "secondary",
     },
     {
       key: "isMinor",
-      label: t("partyPerson.columns.isMinor"),
+      label: t("personProfile.columns.isMinor"),
       sortable: true,
       priority: "core",
       render: (value: boolean) => (
         <CellStatusDot
-          label={value ? t("partyPerson.badges.minor") : t("partyPerson.badges.adult")}
+          label={value ? t("personProfile.badges.minor") : t("personProfile.badges.adult")}
           tone={value ? "warning" : "neutral"}
         />
       ),
     },
     {
       key: "createdAt",
-      label: t("partyPerson.columns.createdAt"),
+      label: t("personProfile.columns.createdAt"),
       priority: "detail",
       render: (value: string) => (
         <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
@@ -88,107 +88,107 @@ export const PartyPersonListView = React.memo(function PartyPersonListView() {
     },
   ];
 
-  const config: CrudConfig<PartyPerson> = {
+  const config: CrudConfig<PersonProfile> = {
     stickyActions: true,
     integratedToolbar: true,
     kpiStyle: "compact",
     enableDensityToggle: true,
-    tableId: "party-kernel.party-people",
+    tableId: "contacts.person-profiles",
     defaultSummaryCollapsed: true,
-    titleKey: "partyPerson.title",
-    subtitleKey: "partyPerson.description",
-    resource: "party-people",
-    entityTypeKey: "party.person",
-    dataExchange: { entityKey: "party.person" },
+    titleKey: "personProfile.title",
+    subtitleKey: "personProfile.description",
+    resource: "person-profiles",
+    entityTypeKey: "contacts.person",
+    dataExchange: { entityKey: "contacts.person" },
     columns,
     createFields: [
       {
-        name: "partyId",
-        label: t("partyPerson.form.partyId"),
+        name: "contactId",
+        label: t("personProfile.form.contactId"),
         type: "server-select" as const,
         searchType: "server" as const,
-        onServerSearch: lookupParties,
-        placeholder: t("partyPerson.form.partyIdPlaceholder"),
+        onServerSearch: lookupContacts,
+        placeholder: t("personProfile.form.contactIdPlaceholder"),
         required: true,
       },
       {
         name: "firstName",
-        label: t("partyPerson.form.firstName"),
+        label: t("personProfile.form.firstName"),
         type: "text" as const,
-        placeholder: t("partyPerson.form.firstNamePlaceholder"),
+        placeholder: t("personProfile.form.firstNamePlaceholder"),
         required: true,
       },
       {
         name: "lastName",
-        label: t("partyPerson.form.lastName"),
+        label: t("personProfile.form.lastName"),
         type: "text" as const,
-        placeholder: t("partyPerson.form.lastNamePlaceholder"),
+        placeholder: t("personProfile.form.lastNamePlaceholder"),
         required: true,
       },
       {
         name: "isMinor",
-        label: t("partyPerson.form.isMinor"),
+        label: t("personProfile.form.isMinor"),
         type: "switch" as const,
-        placeholder: t("partyPerson.form.isMinorPlaceholder"),
+        placeholder: t("personProfile.form.isMinorPlaceholder"),
       },
     ],
     editFields: [
       { name: "id", type: "hidden" as const, required: true },
       {
-        name: "partyId",
-        label: t("partyPerson.form.partyId"),
+        name: "contactId",
+        label: t("personProfile.form.contactId"),
         type: "server-select" as const,
         searchType: "server" as const,
-        onServerSearch: lookupParties,
-        placeholder: t("partyPerson.form.partyIdPlaceholder"),
+        onServerSearch: lookupContacts,
+        placeholder: t("personProfile.form.contactIdPlaceholder"),
         required: true,
       },
       {
         name: "firstName",
-        label: t("partyPerson.form.firstName"),
+        label: t("personProfile.form.firstName"),
         type: "text" as const,
-        placeholder: t("partyPerson.form.firstNamePlaceholder"),
+        placeholder: t("personProfile.form.firstNamePlaceholder"),
         required: true,
       },
       {
         name: "lastName",
-        label: t("partyPerson.form.lastName"),
+        label: t("personProfile.form.lastName"),
         type: "text" as const,
-        placeholder: t("partyPerson.form.lastNamePlaceholder"),
+        placeholder: t("personProfile.form.lastNamePlaceholder"),
         required: true,
       },
       {
         name: "isMinor",
-        label: t("partyPerson.form.isMinor"),
+        label: t("personProfile.form.isMinor"),
         type: "switch" as const,
-        placeholder: t("partyPerson.form.isMinorPlaceholder"),
+        placeholder: t("personProfile.form.isMinorPlaceholder"),
       },
     ],
     createInitialValues: {
-      partyId: "",
+      contactId: "",
       firstName: "",
       lastName: "",
       isMinor: false,
     },
-    editInitialValues: (item: PartyPerson) => ({
+    editInitialValues: (item: PersonProfile) => ({
       id: item.id,
-      partyId: item.partyId,
+      contactId: item.contactId,
       firstName: item.firstName,
       lastName: item.lastName,
       isMinor: item.isMinor,
     }),
-    getItemDisplayName: (item: PartyPerson) => item.displayName || "—",
+    getItemDisplayName: (item: PersonProfile) => item.displayName || "—",
     deleteService: (id: string) => vm.deleteItem(id),
-    getActions: (_vmInstance, tFn, handleDeleteFn): CrudAction<PartyPerson>[] => [
+    getActions: (_vmInstance, tFn, handleDeleteFn): CrudAction<PersonProfile>[] => [
       {
         label: tFn("common.edit"),
-        onClick: (item: PartyPerson) => vm.openEditModal(item),
+        onClick: (item: PersonProfile) => vm.openEditModal(item),
         variant: "ghost" as const,
         icon: <Pencil className="h-4 w-4" />,
       },
       {
         label: tFn("common.delete"),
-        onClick: (item: PartyPerson) => handleDeleteFn?.(item),
+        onClick: (item: PersonProfile) => handleDeleteFn?.(item),
         variant: "ghost" as const,
         className: "text-destructive hover:text-destructive/80",
         icon: <Trash2 className="h-4 w-4" />,

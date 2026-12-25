@@ -1,7 +1,7 @@
 export const en = {
-  partyPerson: {
-    title: "Party People",
-    description: "Manage Party People",
+  personProfile: {
+    title: "Person Profiles",
+    description: "Manage Person Profiles",
     addNew: "Add",
     editTitle: "Edit",
     deleteTitle: "Delete",
@@ -10,15 +10,15 @@ export const en = {
     searchPlaceholder: "Search...",
     columns: {
       fullName: "Full Name",
-      partyId: "Party ID",
+      contactId: "Contact ID",
       firstName: "First Name",
       lastName: "Last Name",
       isMinor: "Minor",
       createdAt: "Created",
     },
     form: {
-      partyId: "Party",
-      partyIdPlaceholder: "Select linked party...",
+      contactId: "Contact",
+      contactIdPlaceholder: "Select linked contact...",
       firstName: "First Name",
       firstNamePlaceholder: "Jane",
       lastName: "Last Name",

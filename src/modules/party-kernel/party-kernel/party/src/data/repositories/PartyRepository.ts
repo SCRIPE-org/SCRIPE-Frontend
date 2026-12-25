@@ -15,7 +15,7 @@ import type {
   AddPartyRelationshipParams,
 } from "../../domain/interfaces/IPartyRepository";
 import type { IPartyService } from "../../domain/interfaces/IPartyService";
-import type { IPartyPersonRepository } from "../../../../party-person/src/domain/interfaces/IPartyPersonRepository";
+import type { IPersonProfileRepository } from "@modules/contacts/person-profile/src/domain/interfaces/IPersonProfileRepository";
 import type { IPartyOrganizationRepository } from "../../../../party-organization/src/domain/interfaces/IPartyOrganizationRepository";
 import type { IContactPointRepository } from "@modules/contacts/contact-point/src/domain/interfaces/IContactPointRepository";
 import type { IPartyRoleRepository } from "../../../../party-role/src/domain/interfaces/IPartyRoleRepository";
@@ -32,7 +32,7 @@ import { PartyMapper } from "../mappers/PartyMapper";
 export class PartyRepository implements IPartyRepository {
   constructor(
     private readonly service: IPartyService,
-    private readonly personRepo?: IPartyPersonRepository,
+    private readonly personRepo?: IPersonProfileRepository,
     private readonly organizationRepo?: IPartyOrganizationRepository,
     private readonly contactPointRepo?: IContactPointRepository,
     private readonly roleRepo?: IPartyRoleRepository,
@@ -80,7 +80,7 @@ export class PartyRepository implements IPartyRepository {
     ] = await Promise.allSettled([
       this.service.getProfile ? this.service.getProfile(id) : Promise.resolve(null),
       party.isPerson && options?.includePerson !== false && this.personRepo
-        ? this.personRepo.getAll({ page: 1, pageSize: 100, partyId: id })
+        ? this.personRepo.getAll({ page: 1, pageSize: 100, contactId: id })
         : Promise.resolve({ items: [] }),
       party.isOrganization && options?.includeOrganization !== false && this.organizationRepo
         ? this.organizationRepo.getAll({ page: 1, pageSize: 100, partyId: id })
@@ -101,7 +101,7 @@ export class PartyRepository implements IPartyRepository {
 
     const person =
       personResult.status === "fulfilled"
-        ? (personResult.value.items.find((p) => p.partyId === id) ?? null)
+        ? (personResult.value.items.find((p) => p.contactId === id) ?? null)
         : null;
 
     const organization =

@@ -1,17 +1,17 @@
 /**
- * PartyPerson Model (DTO)
+ * PersonProfile Model (DTO)
  *
- * Represents the API data transfer object for PartyPerson.
+ * Represents the API data transfer object for PersonProfile.
  * Service uses this for API communication.
- * Mapper converts between PartyPersonModel <-> PartyPerson Entity.
+ * Mapper converts between PersonProfileModel <-> PersonProfile Entity.
  */
 
 /**
- * PartyPerson JSON shape from API
+ * PersonProfile JSON shape from API
  */
-export interface PartyPersonJson {
+export interface PersonProfileJson {
   id: string;
-  partyId?: string;
+  contactId?: string;
   firstName?: string | null;
   lastName?: string | null;
   fullName?: string | null;
@@ -25,10 +25,10 @@ export interface PartyPersonJson {
 }
 
 /**
- * Paginated PartyPerson list response from API
+ * Paginated PersonProfile list response from API
  */
-export interface PartyPersonListResponseJson {
-  items: PartyPersonJson[];
+export interface PersonProfileListResponseJson {
+  items: PersonProfileJson[];
   totalCount: number;
   pageNumber: number;
   pageSize: number;
@@ -38,14 +38,14 @@ export interface PartyPersonListResponseJson {
 }
 
 /**
- * PartyPerson Model class
+ * PersonProfile Model class
  *
  * Wraps API JSON with fromJson/toJson methods.
  */
-export class PartyPersonModel {
+export class PersonProfileModel {
   constructor(
     public readonly id: string,
-    public readonly partyId: string,
+    public readonly contactId: string,
     public readonly firstName: string,
     public readonly lastName: string,
     public readonly isMinor: boolean,
@@ -59,12 +59,12 @@ export class PartyPersonModel {
   ) {}
 
   /**
-   * Create PartyPersonModel from API JSON
+   * Create PersonProfileModel from API JSON
    */
-  static fromJson(json: PartyPersonJson): PartyPersonModel {
-    return new PartyPersonModel(
+  static fromJson(json: PersonProfileJson): PersonProfileModel {
+    return new PersonProfileModel(
       json.id,
-      json.partyId ?? "",
+      json.contactId ?? "",
       json.firstName ?? "",
       json.lastName ?? "",
       json.isMinor ?? false,
@@ -79,12 +79,12 @@ export class PartyPersonModel {
   }
 
   /**
-   * Convert PartyPersonModel to API JSON
+   * Convert PersonProfileModel to API JSON
    */
-  toJson(): PartyPersonJson {
+  toJson(): PersonProfileJson {
     return {
       id: this.id,
-      partyId: this.partyId,
+      contactId: this.contactId,
       firstName: this.firstName,
       lastName: this.lastName,
       fullName: this.fullName,

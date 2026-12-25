@@ -5,7 +5,7 @@
  * This file aggregates them for module-level reference and backward compatibility.
  */
 import { PARTY_ENDPOINTS } from "./party/src/data/services/party.endpoints";
-import { PARTY_PERSON_ENDPOINTS } from "./party-person/src/data/services/party-person.endpoints";
+import { PERSON_PROFILE_ENDPOINTS } from "@modules/contacts/person-profile/src/data/services/person-profile.endpoints";
 import { PARTY_ORGANIZATION_ENDPOINTS } from "./party-organization/src/data/services/party-organization.endpoints";
 import { PARTY_ROLE_ENDPOINTS } from "./party-role/src/data/services/party-role.endpoints";
 import { PARTY_RELATIONSHIP_ENDPOINTS } from "./party-relationship/src/data/services/party-relationship.endpoints";
@@ -14,7 +14,7 @@ import { MERGE_CANDIDATE_ENDPOINTS } from "@modules/contacts/merge-candidate/src
 
 export const PARTYKERNEL_ENDPOINTS = {
   PARTIES: PARTY_ENDPOINTS,
-  PARTY_PEOPLE: PARTY_PERSON_ENDPOINTS,
+  PARTY_PEOPLE: PERSON_PROFILE_ENDPOINTS,
   PARTY_ORGANIZATIONS: PARTY_ORGANIZATION_ENDPOINTS,
   PARTY_ROLES: PARTY_ROLE_ENDPOINTS,
   PARTY_RELATIONSHIPS: PARTY_RELATIONSHIP_ENDPOINTS,
@@ -24,7 +24,7 @@ export const PARTYKERNEL_ENDPOINTS = {
 
 export {
   PARTY_ENDPOINTS,
-  PARTY_PERSON_ENDPOINTS,
+  PERSON_PROFILE_ENDPOINTS,
   PARTY_ORGANIZATION_ENDPOINTS,
   PARTY_ROLE_ENDPOINTS,
   PARTY_RELATIONSHIP_ENDPOINTS,

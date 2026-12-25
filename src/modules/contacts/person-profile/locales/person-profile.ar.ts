@@ -1,7 +1,7 @@
 export const ar = {
-  partyPerson: {
-    title: "أطراف الأفراد",
-    description: "إدارة أطراف الأفراد",
+  personProfile: {
+    title: "ملفات الأفراد",
+    description: "إدارة ملفات الأفراد",
     addNew: "إضافة",
     editTitle: "تعديل",
     deleteTitle: "حذف",
@@ -10,15 +10,15 @@ export const ar = {
     searchPlaceholder: "بحث...",
     columns: {
       fullName: "الاسم الكامل",
-      partyId: "معرف الطرف",
+      contactId: "معرف جهة الاتصال",
       firstName: "الاسم الأول",
       lastName: "اسم العائلة",
       isMinor: "قاصر",
       createdAt: "تاريخ الإنشاء",
     },
     form: {
-      partyId: "الطرف",
-      partyIdPlaceholder: "اختر الطرف المرتبط...",
+      contactId: "جهة الاتصال",
+      contactIdPlaceholder: "اختر جهة الاتصال المرتبطة...",
       firstName: "الاسم الأول",
       firstNamePlaceholder: "جين",
       lastName: "اسم العائلة",

@@ -258,9 +258,9 @@ import { en as financeEn, ar as financeAr } from "@modules/finance/locales";
 import { en as partyEn, ar as partyAr } from "@modules/party-kernel/party/locales";
 import { en as partyRoleEn, ar as partyRoleAr } from "@modules/party-kernel/party-role/locales";
 import {
-  en as partyPersonEn,
-  ar as partyPersonAr,
-} from "@modules/party-kernel/party-person/locales";
+  en as personProfileEn,
+  ar as personProfileAr,
+} from "@modules/contacts/person-profile/locales";
 import {
   en as partyOrgEn,
   ar as partyOrgAr,
@@ -498,7 +498,7 @@ export const allModulesEn: Record<string, unknown> = deepMerge(
   // Party Kernel
   partyEn,
   partyRoleEn,
-  partyPersonEn,
+  personProfileEn,
   partyOrgEn,
   partyRelEn,
   contactPointEn,
@@ -658,7 +658,7 @@ export const allModulesAr: Record<string, unknown> = deepMerge(
   // Party Kernel
   partyAr,
   partyRoleAr,
-  partyPersonAr,
+  personProfileAr,
   partyOrgAr,
   partyRelAr,
   contactPointAr,
