@@ -97,3 +97,42 @@ html[data-shell="adaptive"][data-reduced-motion="true"] [data-shell-host="adapti
   transition-duration: 0.01ms !important;
   animation-duration: 0.01ms !important;
 }
+
+/* Windows High Contrast / Forced Colors parity for Adaptive Shell chrome (SCRIPE-1121) */
+@media (forced-colors: active) {
+  html[data-shell="adaptive"] [data-shell-host="adaptive"],
+  html[data-shell="adaptive"] [data-nav-chrome="dark"],
+  html[data-shell="adaptive"][data-high-contrast="true"] [data-nav-chrome="dark"] {
+    forced-color-adjust: auto;
+    --nx-ground: Canvas;
+    --nx-surface: Canvas;
+    --nx-popover: Canvas;
+    --nx-raised: Canvas;
+    --nx-raised-2: Canvas;
+    --nx-ink: CanvasText;
+    --nx-ink-2: CanvasText;
+    --nx-ink-3: CanvasText;
+    --nx-line: ButtonBorder;
+    --nx-line-hi: CanvasText;
+    --nx-accent: Highlight;
+    --adaptive-nav-ink: CanvasText;
+    --adaptive-nav-ink-muted: CanvasText;
+    background-color: Canvas;
+    color: CanvasText;
+    border-color: ButtonBorder;
+  }
+
+  html[data-shell="adaptive"] [data-shell-host="adaptive"] :focus-visible,
+  html[data-shell="adaptive"] [data-nav-chrome="dark"] :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+    box-shadow: none !important;
+  }
+
+  html[data-shell="adaptive"] [data-nav-chrome="dark"] [aria-current="page"],
+  html[data-shell="adaptive"] [data-nav-chrome="dark"] [data-active="true"] {
+    background-color: Highlight;
+    color: HighlightText;
+    border: 1px solid Highlight;
+  }
+}
