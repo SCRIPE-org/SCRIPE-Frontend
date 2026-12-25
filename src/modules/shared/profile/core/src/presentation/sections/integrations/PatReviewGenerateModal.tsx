@@ -130,7 +130,7 @@ export function PatReviewGenerateModal({
                         <span className="text-nx-ink font-medium truncate">
                           {getLocalizedPatScopeName(item, language)}
                         </span>
-                        <Badge variant="outline" className="text-[10px] shrink-0">
+                        <Badge variant="outline" className="text-[11px] shrink-0">
                           {tierLabel}
                         </Badge>
                       </div>

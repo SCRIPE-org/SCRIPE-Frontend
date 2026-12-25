@@ -18,7 +18,7 @@ export const en = {
     },
     quickLookup: {
       searchPlaceholder: "Search player by name, phone or email...",
-      createPlayer: "+ Quick Add Player",
+      createPlayer: "Quick Add Player",
       individual: "Player / Individual",
       organization: "Corporate / Org",
       noResults: "No players found",

@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveIntlLocale } from "@core/common/utils";
 import { Badge } from "@core/ui/badge";
 import {
   CalendarClock,
@@ -89,7 +90,7 @@ export function formatActivityTimestamp(timestamp: string, language: string): st
   try {
     const parsed = new Date(timestamp);
     if (Number.isNaN(parsed.getTime())) return timestamp;
-    return new Intl.DateTimeFormat(language === "ar" ? "ar-SA" : "en-US", {
+    return new Intl.DateTimeFormat(resolveIntlLocale(language), {
       year: "numeric",
       month: "short",
       day: "numeric",

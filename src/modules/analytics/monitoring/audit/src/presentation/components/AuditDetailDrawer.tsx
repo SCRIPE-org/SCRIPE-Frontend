@@ -518,10 +518,10 @@ export function AuditDetailDrawer({
                             </div>
                           </TableCell>
                           <TableCell className="select-all break-all px-3 py-2 text-nx-ink-2">
-                            {row.oldVal ?? <span className="italic text-nx-ink-3">null</span>}
+                            {row.oldVal ?? <span className="text-nx-ink-3">null</span>}
                           </TableCell>
                           <TableCell className="select-all break-all px-3 py-2 font-semibold text-nx-ink">
-                            {row.newVal ?? <span className="italic text-nx-ink-3">null</span>}
+                            {row.newVal ?? <span className="text-nx-ink-3">null</span>}
                           </TableCell>
                         </TableRow>
                       ))}

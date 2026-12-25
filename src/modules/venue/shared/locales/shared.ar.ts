@@ -18,7 +18,7 @@ export const ar = {
     },
     quickLookup: {
       searchPlaceholder: "البحث عن لاعب بالاسم أو الهاتف أو البريد...",
-      createPlayer: "+ إضافة سريعة للاعب",
+      createPlayer: "إضافة سريعة للاعب",
       individual: "لاعب / فرد",
       organization: "شركة / مؤسسة",
       noResults: "لم يتم العثور على لاعبين",

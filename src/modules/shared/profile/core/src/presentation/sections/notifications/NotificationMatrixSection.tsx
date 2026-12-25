@@ -148,7 +148,7 @@ export function NotificationMatrixSection({
                   {rule.isCriticalLocked && (
                     <Badge
                       variant="outline"
-                      className="text-[10px] font-mono border-warning/40 text-warning bg-warning/10 gap-1"
+                      className="text-[11px] font-mono border-warning/40 text-warning bg-warning/10 gap-1"
                     >
                       <Lock className="h-2.5 w-2.5" />
                       <span>{t("profile.notifications.criticalLockedBadge")}</span>
@@ -172,7 +172,7 @@ export function NotificationMatrixSection({
                     variant={rule[ch.key] ? "default" : "outline"}
                     size="sm"
                     onClick={() => onToggleChannel(rule.category, ch.key)}
-                    className="h-7 px-2.5 text-[10px] font-mono"
+                    className="h-7 px-2.5 text-[11px] font-mono"
                   >
                     {t(ch.labelKey)}
                   </Button>

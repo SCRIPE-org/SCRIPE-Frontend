@@ -418,7 +418,7 @@ export function ProgramOfferingsView() {
   return (
     <AcademyWorkspaceGate routePattern="/academy/offerings">
       {!vm.canView ? (
-        <div className="mx-auto my-12 max-w-xl p-6" dir={direction}>
+        <div className="mx-auto my-12 max-w-xl" dir={direction}>
           <Alert variant="destructive">
             <ShieldAlert className="size-4" aria-hidden="true" />
             <AlertTitle className="font-semibold text-nx-ink">
@@ -430,7 +430,7 @@ export function ProgramOfferingsView() {
           </Alert>
         </div>
       ) : (
-        <div className="mx-auto max-w-[1440px] space-y-6 p-4 sm:p-6" dir={direction}>
+        <div className="mx-auto max-w-[1440px] space-y-6" dir={direction}>
           <PageHeader
             icon={CalendarDays}
             title={t("academyOfferings.title")}
@@ -439,7 +439,7 @@ export function ProgramOfferingsView() {
               <div className="flex flex-wrap items-center gap-2">
                 <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs">
                   <Link href="/academy">
-                    <ArrowLeft className="size-3.5" aria-hidden="true" />
+                    <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden="true" />
                     {t("academyOfferings.operationsHub")}
                   </Link>
                 </Button>

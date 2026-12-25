@@ -107,7 +107,7 @@ export function PatMetadataConfigCard({
               </div>
               <Badge
                 variant="outline"
-                className="text-[10px] border-nx-line text-nx-ink-3 shrink-0"
+                className="text-[11px] border-nx-line text-nx-ink-3 shrink-0"
               >
                 {isPlatformAdmin
                   ? t("profile.integrations.ownerKindPlatform")

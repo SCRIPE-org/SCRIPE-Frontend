@@ -10,6 +10,7 @@
  * 4. Under-age athletes (CompetitionAge < minAge): Eligible ONLY if playing-up override permission is held AND a non-empty justification is provided.
  */
 
+import { resolveIntlLocale } from "@core/common/utils";
 import { computeExactAge } from "@core/utils/date";
 
 export function exactAge(
@@ -26,7 +27,22 @@ export function formatExactAge(
 ): string {
   const age = exactAge(dateOfBirth, asOfDate);
   if (age === null) return "—";
-  return lang === "ar" ? `${age} سنة` : `${age} years`;
+  const category = new Intl.PluralRules(resolveIntlLocale(lang)).select(age);
+  if (lang === "ar") {
+    switch (category) {
+      case "zero":
+        return "أقل من سنة";
+      case "one":
+        return "سنة واحدة";
+      case "two":
+        return "سنتان";
+      case "few":
+        return `${age} سنوات`;
+      default:
+        return `${age} سنة`;
+    }
+  }
+  return category === "one" ? `${age} year` : `${age} years`;
 }
 
 export function competitionAge(

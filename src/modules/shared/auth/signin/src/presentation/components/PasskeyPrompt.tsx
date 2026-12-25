@@ -39,7 +39,7 @@ export function PasskeyPrompt({
     return (
       <div className="w-full space-y-5 text-center" dir={isRTL ? "rtl" : "ltr"}>
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 border border-destructive/20 text-nx-danger">
-          <ShieldX className="h-7 w-7" style={{ minWidth: 28, minHeight: 28 }} />
+          <ShieldX className="h-7 w-7" style={{ minWidth: 28, minHeight: 28 }} aria-hidden="true" />
         </div>
         <h1 className="text-base font-bold text-nx-ink">
           {t("auth.passkey.notSupportedTitle") || "Passkeys not supported"}
@@ -54,7 +54,7 @@ export function PasskeyPrompt({
           onClick={onBack}
           className="mx-auto text-xs text-nx-accent hover:underline gap-1.5"
         >
-          <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
+          <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
           <span>{t("signup.common.back") || "Back to sign in"}</span>
         </Button>
       </div>
@@ -71,9 +71,9 @@ export function PasskeyPrompt({
         )}
         <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-nx-accent-wash border border-nx-line-hi text-nx-accent">
           {vm.isLoading ? (
-            <Loader2 className="h-8 w-8 animate-spin motion-reduce:animate-none" />
+            <Loader2 className="h-8 w-8 animate-spin motion-reduce:animate-none" aria-hidden="true" />
           ) : (
-            <Fingerprint className="h-8 w-8" style={{ minWidth: 32, minHeight: 32 }} />
+            <Fingerprint className="h-8 w-8" style={{ minWidth: 32, minHeight: 32 }} aria-hidden="true" />
           )}
         </div>
       </div>
@@ -97,7 +97,7 @@ export function PasskeyPrompt({
           className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-start flex items-center gap-2 text-xs text-nx-danger"
           role="alert"
         >
-          <AlertCircle className="h-4 w-4 shrink-0" style={{ minWidth: 16, minHeight: 16 }} />
+          <AlertCircle className="h-4 w-4 shrink-0" style={{ minWidth: 16, minHeight: 16 }} aria-hidden="true" />
           <p className="font-medium">{vm.error}</p>
         </div>
       )}
@@ -113,12 +113,12 @@ export function PasskeyPrompt({
         >
           {vm.isLoading ? (
             <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
               <span>{t("auth.passkey.authenticating") || "Authenticating…"}</span>
             </>
           ) : (
             <>
-              <Fingerprint className="h-3.5 w-3.5" />
+              <Fingerprint className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t("auth.passkey.cta") || "Use passkey"}</span>
             </>
           )}

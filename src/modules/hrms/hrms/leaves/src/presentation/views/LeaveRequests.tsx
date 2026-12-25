@@ -154,7 +154,7 @@ export function LeaveRequests({ vm }: LeavePanelProps) {
                 <div className="max-w-xs text-nx-ink-2">
                   <p className="truncate text-xs">{item.reason}</p>
                   {item.decisionReason && (
-                    <p className="text-[10px] text-nx-ink-3 italic mt-0.5">{item.decisionReason}</p>
+                    <p className="text-[10px] text-nx-ink-3 mt-0.5">{item.decisionReason}</p>
                   )}
                 </div>
               ),

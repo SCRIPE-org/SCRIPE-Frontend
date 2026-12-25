@@ -219,7 +219,7 @@ function EnrollmentWorkspace() {
   if (!vm.canView) {
     return (
       <AcademyWorkspaceGate>
-        <div dir={direction} className="p-6">
+        <div dir={direction}>
           <Alert variant="destructive">
             <ShieldAlert className="h-4 w-4" aria-hidden="true" />
             <AlertTitle>{t("academyEnrollments.unauthorizedTitle")}</AlertTitle>
@@ -232,7 +232,7 @@ function EnrollmentWorkspace() {
 
   return (
     <AcademyWorkspaceGate>
-      <div dir={direction} className="p-4 md:p-6">
+      <div dir={direction}>
         <GenericCrudView<AcademyEnrollment>
           config={crudConfig}
           viewModel={crudViewModel}

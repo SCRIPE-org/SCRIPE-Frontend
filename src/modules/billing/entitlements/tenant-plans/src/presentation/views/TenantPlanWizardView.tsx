@@ -52,7 +52,7 @@ export function TenantPlanWizardView() {
       <div className="flex items-start gap-4">
         <Link href="/entitlements/tenant-plans">
           <Button variant="outline" size="icon" className="mt-1 shrink-0">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
             <span className="sr-only">{t("common.back")}</span>
           </Button>
         </Link>

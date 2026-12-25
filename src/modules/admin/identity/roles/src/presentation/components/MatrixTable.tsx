@@ -7,7 +7,7 @@
 "use client";
 
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "@core/ui/table";
-import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@core/ui/tooltip";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@core/ui/tooltip";
 import { useI18n } from "@core/providers/i18n-provider";
 import { cn } from "@core/common/utils";
 import type { Permission } from "@modules/identity/permissions";
@@ -135,22 +135,20 @@ export function MatrixTable({
                 >
                   <div className="flex flex-col items-center gap-1.5">
                     <span className="text-xs font-semibold text-nx-ink-2">{label}</span>
-                    <TooltipProvider delayDuration={150}>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <div className="inline-flex">
-                            <TriStateCheckbox
-                              total={perms.length}
-                              selected={selected}
-                              disabled={disabled || perms.length === 0}
-                              onToggle={() => onToggleGroup(perms)}
-                              label={tooltip}
-                            />
-                          </div>
-                        </TooltipTrigger>
-                        <TooltipContent side="top">{tooltip}</TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <div className="inline-flex">
+                          <TriStateCheckbox
+                            total={perms.length}
+                            selected={selected}
+                            disabled={disabled || perms.length === 0}
+                            onToggle={() => onToggleGroup(perms)}
+                            label={tooltip}
+                          />
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent side="top">{tooltip}</TooltipContent>
+                    </Tooltip>
                   </div>
                 </TableHead>
               );

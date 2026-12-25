@@ -148,8 +148,8 @@ export function PatScopeToolbarSection({
                     variant="outline"
                     className={
                       isAct
-                        ? "h-4 px-1 text-[10px] border-current text-current"
-                        : "h-4 px-1 text-[10px] border-primary/40 text-nx-accent"
+                        ? "h-4 px-1 text-[11px] border-current text-current"
+                        : "h-4 px-1 text-[11px] border-primary/40 text-nx-accent"
                     }
                   >
                     {counts.selected}

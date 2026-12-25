@@ -743,7 +743,7 @@ export const ar = {
     optionalTag: "اختياري",
     enterDivision: "أدخل {division}...",
     cityEmptyText: "لا توجد نتائج مطابقة، يمكنك استخدام ما كتبته أعلاه",
-    cityCreateLabel: '+ استخدام "{query}"',
+    cityCreateLabel: 'استخدام "{query}"',
     postalOptionalUnused: "اختياري / غير معتمد",
     invalidPostalFormat: "صيغة الرمز البريدي غير متوافقة مع معايير {country}",
   },

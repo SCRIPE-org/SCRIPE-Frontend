@@ -25,7 +25,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
         "resources.workingHours.open247": "Open 24 Hours (24/7)",
         "resources.bookingRules.slotDuration": "Slot Duration",
         "resources.pricing.pricePerSlot": "Price per Slot",
-        "resources.closures.blockTimeBtn": "+ Block Time",
+        "resources.closures.blockTimeBtn": "Block Time",
       };
       return map[key] ?? opts?.defaultValue ?? key;
     },
@@ -180,7 +180,7 @@ describe("ResourceDetailView", () => {
 
     // Switch to Closures
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Closures" }));
-    expect(screen.getByText("+ Block Time")).toBeInTheDocument();
+    expect(screen.getByText("Block Time")).toBeInTheDocument();
   });
 
   it("shows Setup Required badge and warning alert when court has no pricing configured", () => {

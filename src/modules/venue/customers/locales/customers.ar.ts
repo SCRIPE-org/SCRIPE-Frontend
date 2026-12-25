@@ -2,9 +2,9 @@ export const ar = {
   venueCustomers: {
     title: "العملاء",
     description: "عرض وإدارة عملاء المنشأة وبيانات الاتصال وسجل الحجوزات.",
-    newCustomer: "+ عميل جديد",
+    newCustomer: "عميل جديد",
     bookForCustomer: "حجز جديد للعميل",
-    bookForCustomerCTA: "+ حجز جديد للعميل",
+    bookForCustomerCTA: "حجز جديد للعميل",
     dismiss: "إلغاء التحديد",
     types: {
       organization: "مؤسسة / شركة",

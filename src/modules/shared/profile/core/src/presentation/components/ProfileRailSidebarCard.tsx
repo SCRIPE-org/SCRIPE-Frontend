@@ -214,7 +214,7 @@ export function ProfileRailIdentityCard({
               aria-hidden="true"
               className="h-1.5 w-1.5 rounded-full bg-success animate-pulse motion-reduce:animate-none"
             />
-            <span className="text-[10px] font-medium text-success">
+            <span className="text-[11px] font-medium text-success">
               {t("profile.hud.inSession")}
             </span>
           </div>
@@ -243,7 +243,7 @@ export function ProfileRailIdentityCard({
           </div>
           <Badge
             variant="outline"
-            className="border-primary/30 text-nx-accent text-[10px] py-0 px-1.5 shrink-0"
+            className="border-primary/30 text-nx-accent text-[11px] py-0 px-1.5 shrink-0"
           >
             {t("profile.hud.soleRootGuard")}
           </Badge>

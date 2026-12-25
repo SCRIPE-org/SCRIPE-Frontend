@@ -10,7 +10,7 @@
 import { useState } from "react";
 import { Checkbox } from "@core/ui/checkbox";
 import { Button } from "@core/ui/button";
-import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@core/ui/tooltip";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@core/ui/tooltip";
 import { useI18n } from "@core/providers/i18n-provider";
 import { cn } from "@core/common/utils";
 import type { Permission } from "@modules/identity/permissions";
@@ -94,32 +94,30 @@ export function MatrixCell({
         aria-label={permission.getLocalizedName(language)}
       />
       {isSelected && onUpdateConfig && (
-        <TooltipProvider delayDuration={150}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => setShowConfig(true)}
-                aria-label={label}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => setShowConfig(true)}
+              aria-label={label}
+              className={cn(
+                "h-7 w-7 shrink-0 rounded-nx-sm p-0 hover:bg-nx-hover",
+                "focus-visible:shadow-nx-focus focus-visible:outline-none",
+              )}
+            >
+              <span
                 className={cn(
-                  "h-7 w-7 shrink-0 rounded-nx-sm p-0 hover:bg-nx-hover",
-                  "focus-visible:shadow-nx-focus focus-visible:outline-none",
+                  "h-2 w-2 rounded-full border transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
+                  custom ? "border-nx-accent bg-nx-accent-fill" : "border-nx-line",
                 )}
-              >
-                <span
-                  className={cn(
-                    "h-2 w-2 rounded-full border transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-                    custom ? "border-nx-accent bg-nx-accent-fill" : "border-nx-line",
-                  )}
-                  aria-hidden="true"
-                />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="top">{label}</TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+                aria-hidden="true"
+              />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="top">{label}</TooltipContent>
+        </Tooltip>
       )}
       {showConfig && (
         <PermissionConfigDialog

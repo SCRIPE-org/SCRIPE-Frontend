@@ -70,7 +70,7 @@ export function ProfileOverview({ profile, vm, representativesList }: Representa
                   ) : profile.person !== null ? (
                     <span className="text-nx-ink-3">—</span>
                   ) : (
-                    <span className="text-xs italic text-nx-ink-3">
+                    <span className="text-xs text-nx-ink-3">
                       {t("party.profile.dobRestricted")}
                     </span>
                   )}

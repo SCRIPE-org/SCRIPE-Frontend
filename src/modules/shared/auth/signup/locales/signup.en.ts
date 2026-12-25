@@ -271,7 +271,7 @@ export const en = {
 
     // Step 7 — Complete
     complete: {
-      welcomeTitle: "Welcome to Scripe! 🎉",
+      welcomeTitle: "Welcome to Scripe",
       workspaceReady: "Your workspace {{name}} is ready. Redirecting you to your dashboard…",
       inviteTeam: "Invite your team members",
       customizeBranding: "Customize your branding",

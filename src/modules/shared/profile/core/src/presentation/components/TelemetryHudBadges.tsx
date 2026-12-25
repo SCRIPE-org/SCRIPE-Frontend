@@ -73,7 +73,7 @@ export function TelemetryHudBadges({
               strokeLinecap="round"
             />
           </svg>
-          <span className="absolute text-[10px] font-bold font-mono text-nx-ink">
+          <span className="absolute text-[11px] font-bold font-mono text-nx-ink">
             {securityScore}%
           </span>
         </div>
@@ -83,7 +83,7 @@ export function TelemetryHudBadges({
           </span>
           <span
             className={
-              securityScore >= 75 ? "text-[10px] text-success" : "text-[10px] text-warning"
+              securityScore >= 75 ? "text-[11px] text-success" : "text-[11px] text-warning"
             }
           >
             {securityScore >= 75 ? t("profile.hud.hardened") : t("profile.hud.needsAttention")}
@@ -108,7 +108,7 @@ export function TelemetryHudBadges({
             <span className="text-[11px] font-semibold text-nx-ink leading-tight">
               {effectiveSudoActive ? t("profile.hud.sudoActive") : t("profile.hud.sudoElevate")}
             </span>
-            <span className="text-[10px] text-nx-ink-3 font-mono">
+            <span className="text-[11px] text-nx-ink-3 font-mono">
               {effectiveSudoActive && remainingSeconds > 0
                 ? t("profile.hud.sudoCountdown", {
                     time: formatSudoRemainingTime(remainingSeconds),
@@ -148,7 +148,7 @@ export function TelemetryHudBadges({
                 : t("profile.hud.sessionPlural")}
             </span>
           </div>
-          <span className="text-[10px] text-nx-ink-3">{t("profile.hud.fleetActive")}</span>
+          <span className="text-[11px] text-nx-ink-3">{t("profile.hud.fleetActive")}</span>
         </div>
       </div>
     </>

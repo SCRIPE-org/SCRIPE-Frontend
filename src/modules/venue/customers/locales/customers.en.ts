@@ -2,9 +2,9 @@ export const en = {
   venueCustomers: {
     title: "Customers",
     description: "View and manage venue customers, contact details, and bookings.",
-    newCustomer: "+ New Customer",
+    newCustomer: "New Customer",
     bookForCustomer: "Book for Customer",
-    bookForCustomerCTA: "+ Book for Customer",
+    bookForCustomerCTA: "Book for Customer",
     dismiss: "Dismiss",
     types: {
       organization: "Organization",

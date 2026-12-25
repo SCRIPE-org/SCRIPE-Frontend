@@ -471,7 +471,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
             aria-label={ariaLabel}
             aria-describedby={ariaDescribedBy}
             className={cn(
-              "h-full w-full flex-1 bg-transparent px-3 py-2 text-left text-base tabular-nums [unicode-bidi:plaintext] placeholder:text-nx-ink-3 focus:outline-none disabled:cursor-not-allowed disabled:text-nx-ink-3 md:text-sm",
+              "h-full w-full flex-1 bg-transparent px-3 py-2 text-left rtl:text-right text-base tabular-nums [unicode-bidi:plaintext] placeholder:text-nx-ink-3 focus:outline-none disabled:cursor-not-allowed disabled:text-nx-ink-3 md:text-sm",
             )}
           />
         </div>

@@ -23,7 +23,7 @@
 
 import { ChevronDown, Layers } from "lucide-react";
 import { Button } from "@core/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@core/ui/tooltip";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -104,18 +104,16 @@ export function BulkScopeMenu({
 
   if (disabled) {
     return (
-      <TooltipProvider delayDuration={150}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span tabIndex={0} className="inline-flex">
-              {triggerButton}
-            </span>
-          </TooltipTrigger>
-          <TooltipContent side="top">
-            {disabledReason || t("role.bulkScopeSelectHint")}
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span tabIndex={0} className="inline-flex">
+            {triggerButton}
+          </span>
+        </TooltipTrigger>
+        <TooltipContent side="top">
+          {disabledReason || t("role.bulkScopeSelectHint")}
+        </TooltipContent>
+      </Tooltip>
     );
   }
 

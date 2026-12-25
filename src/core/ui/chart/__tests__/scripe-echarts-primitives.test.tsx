@@ -303,6 +303,11 @@ describe("ScripeChartSurface and ECharts Canvas primitives", () => {
     const option = setOptionMock.mock.calls[0][0] as {
       animation: boolean;
       animationDuration: number;
+      grid: {
+        containLabel?: boolean;
+        outerBoundsMode?: string;
+        outerBoundsContain?: string;
+      };
       yAxis: { position: string };
       tooltip: {
         renderMode: string;
@@ -314,6 +319,9 @@ describe("ScripeChartSurface and ECharts Canvas primitives", () => {
 
     expect(option.animation).toBe(false);
     expect(option.animationDuration).toBe(0);
+    expect(option.grid.containLabel).toBeUndefined();
+    expect(option.grid.outerBoundsMode).toBe("same");
+    expect(option.grid.outerBoundsContain).toBe("axisLabel");
     expect(option.yAxis.position).toBe("right");
     expect(option.tooltip.renderMode).toBe("html");
     expect(option.tooltip.confine).toBe(true);

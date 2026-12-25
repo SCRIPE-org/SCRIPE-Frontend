@@ -85,7 +85,7 @@ export function SovereignSessionRadar({
             <CardTitle className="text-base font-bold text-nx-ink">
               {t("profile.sessions.radarTitle")}
             </CardTitle>
-            <Badge variant="outline" className="border-nx-line text-nx-ink-2 text-[10px] font-mono">
+            <Badge variant="outline" className="border-nx-line text-nx-ink-2 text-[11px] font-mono">
               OpenStreetMap • CARTO
             </Badge>
           </div>

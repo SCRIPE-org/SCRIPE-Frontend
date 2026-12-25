@@ -203,14 +203,14 @@ export function GenericWorkflowKanban<TItem = any>({
         }}
       />
 
-      {items.length === 0 && effectiveStages.length > 0 && emptyState && (
-        <div className="rounded-nx-lg border border-nx-line bg-nx-surface p-6">{emptyState}</div>
-      )}
+      {items.length === 0 && effectiveStages.length > 0 && emptyState}
 
       {effectiveStages.length === 0 ? (
-        <div className="rounded-nx-lg border border-nx-line bg-nx-surface p-8">
-          {emptyState || <EmptyState bare icon={Inbox} title={resolvedEmptyLabel} />}
-        </div>
+        emptyState || (
+          <div className="rounded-nx-lg border border-nx-line bg-nx-surface p-8">
+            <EmptyState bare icon={Inbox} title={resolvedEmptyLabel} />
+          </div>
+        )
       ) : isMobile ? (
         <KanbanMobileStageView
           stages={effectiveStages}

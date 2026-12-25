@@ -62,7 +62,7 @@ export function TenantSettingsBrandingCard({ settings, onEdit }: TenantSettingsB
         <div className="space-y-1.5">
           <p className="font-semibold text-nx-ink">
             {settings.companyName || (
-              <span className="italic text-nx-ink-2">{t("tenant.noCompanyName")}</span>
+              <span className="text-nx-ink-2">{t("tenant.noCompanyName")}</span>
             )}
           </p>
           <div className="flex items-center gap-3">

@@ -75,7 +75,9 @@ export function CreateTenantLocationFields({ vm, t }: CreateTenantLocationFields
     () =>
       states.map((s) => ({
         value: s.code,
-        label: isAr ? `${s.nameAr} (${s.name})` : `${s.name} (${s.nameAr})`,
+        label: isAr
+          ? `\u2068${s.nameAr}\u2069 (\u2068${s.name}\u2069)`
+          : `\u2068${s.name}\u2069 (\u2068${s.nameAr}\u2069)`,
       })),
     [states, isAr],
   );

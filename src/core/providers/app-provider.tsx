@@ -128,7 +128,7 @@ export function AppProvider({
     <>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider nonce={nonce}>
-          <TooltipProvider>
+          <TooltipProvider delayDuration={400} skipDelayDuration={300}>
             <RoutingProgressBar />
             <ServiceProvider>
               <SettingsProvider>

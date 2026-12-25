@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveIntlLocale } from "@core/common/utils";
 import { Card } from "@core/ui/card";
 import { Mail, Phone, User } from "lucide-react";
 import type { CrmContactContext } from "../../domain/entities/ContactEntity";
@@ -15,7 +16,7 @@ interface ContactDetailProfileCardProps {
 export function ContactDetailProfileCard({
   contact,
   language,
-  isRtl,
+  isRtl: _isRtl,
   t,
 }: ContactDetailProfileCardProps) {
   const roleSubtitle = [contact.jobTitleSnapshot, contact.departmentName]
@@ -49,7 +50,7 @@ export function ContactDetailProfileCard({
               {t("crmContacts.detail.dealsTitle")}
             </span>
             <span className="text-base font-bold text-nx-ink font-mono">
-              {Number(contact.opportunities?.length ?? 0).toLocaleString(isRtl ? "ar-SA" : "en-US")}
+              {Number(contact.opportunities?.length ?? 0).toLocaleString(resolveIntlLocale(language))}
             </span>
           </div>
         </div>

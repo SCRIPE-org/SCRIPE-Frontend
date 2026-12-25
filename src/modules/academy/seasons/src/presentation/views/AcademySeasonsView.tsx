@@ -71,7 +71,7 @@ function SeasonsWorkspace() {
   };
 
   return !vm.canView ? (
-    <div className="mx-auto my-12 max-w-xl p-6" dir={direction}>
+    <div className="mx-auto my-12 max-w-xl" dir={direction}>
       <Alert variant="destructive">
         <ShieldAlert className="size-4" aria-hidden="true" />
         <AlertTitle>{t("academySeasons.accessRestrictedTitle")}</AlertTitle>
@@ -82,7 +82,7 @@ function SeasonsWorkspace() {
     </div>
   ) : (
     <div
-      className="mx-auto min-h-[calc(100vh-3.5rem)] max-w-[1600px] space-y-6 p-4 text-nx-ink md:p-6"
+      className="mx-auto max-w-[1600px] space-y-6 text-nx-ink"
       dir={direction}
     >
       <PageHeader

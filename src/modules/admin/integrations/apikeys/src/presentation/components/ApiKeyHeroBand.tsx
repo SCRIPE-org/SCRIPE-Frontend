@@ -57,8 +57,8 @@ export function ApiKeyHeroBand({
   const BackIcon = direction === "rtl" ? ArrowRight : ArrowLeft;
 
   return (
-    <div className="sticky top-0 z-sticky border-b border-nx-line bg-nx-surface">
-      <div className="flex items-center gap-4 px-6 py-3">
+    <div className="sticky -top-3 z-sticky -mx-[var(--adaptive-canvas-pad,24px)] -mt-3 border-b border-nx-line bg-nx-surface lg:-top-4 lg:-mt-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-[var(--adaptive-canvas-pad,24px)] py-3">
         <Button
           variant="ghost"
           size="sm"
@@ -74,7 +74,7 @@ export function ApiKeyHeroBand({
         <div className="flex flex-1 items-center gap-3">
           <h1 className="max-w-xs truncate text-base font-semibold text-nx-ink">{detail.name}</h1>
 
-          <div className="flex items-center gap-1.5 rounded-nx-sm border border-nx-line bg-nx-raised px-2 py-1 font-mono text-xs">
+          <div className="flex items-center gap-1.5 rounded-nx-sm border border-nx-line bg-nx-raised ps-2.5 pe-0.5 py-0.5 font-mono text-xs">
             <code className="text-nx-ink-2">sc_live_</code>
             <code className="font-semibold text-nx-ink">{detail.prefix}</code>
             <Button
@@ -83,7 +83,7 @@ export function ApiKeyHeroBand({
               size="icon"
               onClick={handleCopy}
               aria-label={t("apikeys.copyPrefix")}
-              className="ms-1 h-4 w-4 p-0 text-nx-ink-3 transition-colors duration-nx-micro ease-nx-enter hover:text-nx-ink motion-reduce:transition-none"
+              className="ms-1 h-11 w-11 shrink-0 p-0 text-nx-ink-3 transition-colors duration-nx-micro ease-nx-enter hover:text-nx-ink motion-reduce:transition-none md:h-9 md:w-9"
             >
               {copied ? (
                 <Check className="h-3 w-3 text-success" aria-hidden="true" />

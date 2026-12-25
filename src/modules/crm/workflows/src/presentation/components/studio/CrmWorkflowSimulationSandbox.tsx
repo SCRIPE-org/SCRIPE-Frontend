@@ -163,7 +163,7 @@ export function CrmWorkflowSimulationSandbox({
 
   return (
     <div
-      className="px-4 py-2.5 border-b border-nx-line bg-nx-raised backdrop-blur-sm space-y-2 z-20"
+      className="px-4 py-2.5 border-b border-nx-line bg-nx-raised space-y-2 z-20"
       data-testid="workflow-simulation-sandbox"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">

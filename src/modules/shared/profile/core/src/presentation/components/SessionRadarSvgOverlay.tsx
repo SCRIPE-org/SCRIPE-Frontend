@@ -168,7 +168,7 @@ export function SessionRadarSvgOverlay({
                 x={node.lx + 8}
                 y={node.ly + 2.5}
                 fill="var(--nx-ink)"
-                fontSize="9.5"
+                fontSize="11"
                 fontFamily="monospace"
                 fontWeight="700"
               >
@@ -179,7 +179,7 @@ export function SessionRadarSvgOverlay({
         })}
       </svg>
 
-      <div className="absolute top-3 right-3 z-20 flex flex-col gap-1 rounded-lg border border-nx-line bg-nx-surface text-nx-ink p-1">
+      <div className="absolute top-3 end-3 z-20 flex flex-col gap-1 rounded-lg border border-nx-line bg-nx-surface text-nx-ink p-1">
         <Button
           type="button"
           variant="ghost"
@@ -215,7 +215,7 @@ export function SessionRadarSvgOverlay({
         </Button>
       </div>
 
-      <div className="absolute bottom-2.5 left-3 right-3 z-20 flex items-center justify-between text-[10px] font-mono text-nx-ink bg-nx-surface px-2.5 py-1 rounded-md border border-nx-line">
+      <div className="absolute bottom-2.5 left-3 right-3 z-20 flex items-center justify-between text-[11px] font-mono text-nx-ink bg-nx-surface px-2.5 py-1 rounded-md border border-nx-line">
         <span className="flex items-center gap-1.5">
           <Navigation className="h-3 w-3 text-nx-accent" style={{ minWidth: 12, minHeight: 12 }} />
           <span>{t("profile.sessions.radarLegendCurrent")}</span>

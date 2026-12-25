@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Layers } from "lucide-react";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@core/ui/card";
+import { Card, CardHeader, CardDescription, CardContent } from "@core/ui/card";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { EditionDistributionItem } from "../../domain/entities/AnalyticsEntities";
 
@@ -24,9 +24,9 @@ export function TenantEditionDistribution({ data, isLoading }: TenantEditionDist
       <CardHeader className="p-4 pb-2 sm:p-5">
         <div className="flex items-center gap-2">
           <Layers className="h-4 w-4 text-primary" />
-          <CardTitle className="text-sm font-bold text-nx-ink">
+          <h2 className="text-balance text-sm font-bold leading-none tracking-tight text-nx-ink">
             {t("tenantAnalytics.editions.title") || "Tenants by Edition"}
-          </CardTitle>
+          </h2>
         </div>
         <CardDescription className="text-xs text-nx-ink-3">
           {t("tenantAnalytics.editions.subtitle") ||

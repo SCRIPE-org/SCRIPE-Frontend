@@ -210,7 +210,7 @@ export function IdentityChangeVerificationModal({
                 )}
               </DialogTitle>
             </div>
-            <Badge className="bg-nx-accent-fill text-nx-on-fill text-[10px] font-bold">
+            <Badge className="bg-nx-accent-fill text-nx-on-fill text-[11px] font-bold">
               {t("profile.identityModal.stepIndicator", { step, total: 3 })}
             </Badge>
           </div>

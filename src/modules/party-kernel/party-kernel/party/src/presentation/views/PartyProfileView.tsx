@@ -68,7 +68,7 @@ function PartyWorkspace({
 
   if (vm.isLoading) {
     return (
-      <div className="space-y-6 p-4 sm:p-6 lg:p-8">
+      <div className="space-y-6">
         <Skeleton className="h-10 w-48 rounded-lg" />
         <Skeleton className="h-48 w-full rounded-2xl" />
         <Skeleton className="h-72 w-full rounded-2xl" />
@@ -78,7 +78,7 @@ function PartyWorkspace({
 
   if (vm.isError || !profile) {
     return (
-      <div className="p-8">
+      <div className="py-8">
         <EmptyState
           icon={AlertTriangle}
           title={t("party.profile.loadTitle")}
@@ -99,7 +99,7 @@ function PartyWorkspace({
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
+    <div className="mx-auto max-w-7xl space-y-6">
       {/* ── Back Navigation ────────────────────────────────────────── */}
       <div>
         <Button

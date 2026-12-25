@@ -9,9 +9,9 @@ vi.mock("@core/providers/i18n-provider", () => ({
     t: (key: string) => {
       const translations: Record<string, string> = {
         "venueCustomers.title": "Customers",
-        "venueCustomers.newCustomer": "+ New Customer",
+        "venueCustomers.newCustomer": "New Customer",
         "venueCustomers.bookForCustomer": "Book for Customer",
-        "venueCustomers.bookForCustomerCTA": "+ Book for Customer",
+        "venueCustomers.bookForCustomerCTA": "Book for Customer",
         "venueCustomers.search.placeholder": "Search customers by name, phone or email...",
         "venueCustomers.empty.title": "No customers found",
         "venueCustomers.empty.action": "Add Customer",
@@ -108,7 +108,7 @@ describe("VenueCustomersView", () => {
     render(<VenueCustomersView />);
 
     expect(screen.getByText("Customers")).toBeInTheDocument();
-    expect(screen.getByText("+ New Customer")).toBeInTheDocument();
+    expect(screen.getByText("New Customer")).toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByText("Ahmed Ali")).toBeInTheDocument();
@@ -152,17 +152,18 @@ describe("VenueCustomersView", () => {
       expect(screen.getByText("cust-1")).toBeInTheDocument();
       expect(screen.getByText("RES-AHLY-1009")).toBeInTheDocument();
       expect(screen.getByText("View Booking 360")).toBeInTheDocument();
-      expect(screen.getByText("+ Book for Customer")).toBeInTheDocument();
+      expect(screen.getAllByText("Book for Customer").length).toBeGreaterThanOrEqual(1);
     });
 
     const booking360Link = screen.getByText("View Booking 360").closest("a");
     expect(booking360Link).toHaveAttribute("href", "/venue/bookings/res-1009");
 
-    const bookLink = screen.getByText("+ Book for Customer").closest("a");
-    expect(bookLink).toHaveAttribute(
-      "href",
-      "/venue/calendar?newBooking=true&customerPartyId=cust-1",
-    );
+    const bookLinks = screen.getAllByRole("link", { name: "Book for Customer" });
+    expect(
+      bookLinks.some(
+        (link) => link.getAttribute("href") === "/venue/calendar?newBooking=true&customerPartyId=cust-1",
+      ),
+    ).toBe(true);
   });
 
   it("shows empty state when no customers exist", async () => {
@@ -195,7 +196,7 @@ describe("VenueCustomersView", () => {
     render(<VenueCustomersView />);
 
     await waitFor(() => {
-      expect(screen.getByText("Book for Customer")).toBeInTheDocument();
+      expect(screen.getAllByText("Book for Customer").length).toBeGreaterThanOrEqual(1);
     });
   });
 

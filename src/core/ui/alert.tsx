@@ -11,8 +11,7 @@ import { cn } from "@core/common/utils";
  * directions in the icon layout (`left-4`, `pl-7`), so every alert in the
  * product put its glyph on the WRONG side in Arabic and overlapped its own
  * text. It also carried a `[&>svg+div]:translate-y-[-3px]` nudge that matched
- * nothing: AlertTitle renders an h5, so the adjacent-sibling selector never
- * fired.
+ * nothing when AlertTitle previously rendered an h5 (it now defaults to div).
  *
  * What changed:
  *  • logical properties throughout — `start-4` / `ps-7` — so RTL is correct by
@@ -63,17 +62,23 @@ const Alert = React.forwardRef<
 ));
 Alert.displayName = "Alert";
 
-const AlertTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
-  ({ className, ...props }, ref) => (
-    <h5
-      ref={ref}
-      className={cn(
+type AlertTitleElement = "div" | "h2" | "h3" | "h4" | "h5";
+
+export interface AlertTitleProps extends React.HTMLAttributes<HTMLElement> {
+  /** Semantic element to render. Defaults to `"div"` so alerts never skip heading levels. */
+  as?: AlertTitleElement;
+}
+
+const AlertTitle = React.forwardRef<HTMLElement, AlertTitleProps>(
+  ({ as = "div", className, ...props }, ref) =>
+    React.createElement(as, {
+      ref,
+      className: cn(
         "mb-1 text-balance text-sm font-semibold leading-tight tracking-tight text-nx-ink",
         className,
-      )}
-      {...props}
-    />
-  ),
+      ),
+      ...props,
+    }),
 );
 AlertTitle.displayName = "AlertTitle";
 

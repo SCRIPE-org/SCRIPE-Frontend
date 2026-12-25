@@ -299,7 +299,7 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
                     </span>
                   </>
                 ) : (
-                  <span className="text-sm italic text-nx-ink-3">
+                  <span className="text-sm text-nx-ink-3">
                     {t("staffMember.compensation.noRateAssigned") || "None specified"}
                   </span>
                 )

@@ -16,7 +16,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
         "resources.title": "Resources & Spaces",
         "resources.subtitle":
           "Manage your resources, spaces, working hours, booking slots, and pricing.",
-        "resources.addCourt": "+ Add Resource / Space",
+        "resources.addCourt": "Add Resource / Space",
         "resources.advancedSetup": "Settings",
         "resources.empty.title": "No courts or spaces yet",
         "resources.empty.action": "Start Setup Journey",
@@ -145,7 +145,7 @@ describe("ResourcesWorkspaceView", () => {
     expect(screen.getByText("Start Setup Journey")).toBeInTheDocument();
   });
 
-  it("opens wizard when + Add Court / Space button is clicked", () => {
+  it("opens wizard when Add Court / Space button is clicked", () => {
     vi.mocked(useResourcesWorkspaceViewModel).mockReturnValue({
       loading: false,
       error: null,
@@ -175,7 +175,7 @@ describe("ResourcesWorkspaceView", () => {
 
     render(<ResourcesWorkspaceView />);
 
-    const addButtons = screen.getAllByRole("button", { name: /\+ Add Resource/i });
+    const addButtons = screen.getAllByRole("button", { name: /Add Resource/i });
     fireEvent.click(addButtons[0]);
     expect(screen.getByText("1. WHERE")).toBeInTheDocument();
   });

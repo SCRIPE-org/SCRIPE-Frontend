@@ -85,10 +85,10 @@ export function PatSummaryRailCard({
               variant="outline"
               className={
                 hasSensitive
-                  ? "text-[10px] border-destructive/35 text-destructive"
+                  ? "text-[11px] border-destructive/35 text-destructive"
                   : hasWrite
-                    ? "text-[10px] border-warning-strong/35 text-warning-strong"
-                    : "text-[10px] border-success/35 text-success"
+                    ? "text-[11px] border-warning-strong/35 text-warning-strong"
+                    : "text-[11px] border-success/35 text-success"
               }
             >
               {hasSensitive
@@ -150,7 +150,7 @@ export function PatSummaryRailCard({
             <div className="max-h-60 overflow-y-auto space-y-2.5 pe-1">
               {Array.from(groupedByModule.entries()).map(([modKey, items]) => (
                 <div key={modKey} className="space-y-1">
-                  <span className="text-[10px] font-semibold text-nx-ink-3 block px-0.5">
+                  <span className="text-[11px] font-semibold text-nx-ink-3 block px-0.5">
                     {modKey} ({items.length})
                   </span>
                   {items.map((item) => (

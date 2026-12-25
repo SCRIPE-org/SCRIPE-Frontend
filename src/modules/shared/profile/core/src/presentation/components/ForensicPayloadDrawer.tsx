@@ -90,7 +90,7 @@ export function ForensicPayloadDrawer({ isOpen, onClose, entry }: ForensicPayloa
         <div className="py-4 space-y-3 flex-1 overflow-y-auto">
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div className="p-3 rounded-lg border border-nx-line bg-nx-raised">
-              <div className="flex items-center gap-1.5 text-nx-ink-3 text-[10px]">
+              <div className="flex items-center gap-1.5 text-nx-ink-3 text-[11px]">
                 <Clock className="h-3 w-3" />
                 <span>{t("profile.audit.timestamp")}</span>
               </div>
@@ -100,7 +100,7 @@ export function ForensicPayloadDrawer({ isOpen, onClose, entry }: ForensicPayloa
             </div>
 
             <div className="p-3 rounded-lg border border-nx-line bg-nx-raised">
-              <div className="flex items-center gap-1.5 text-nx-ink-3 text-[10px]">
+              <div className="flex items-center gap-1.5 text-nx-ink-3 text-[11px]">
                 <Globe className="h-3 w-3" />
                 <span>{t("profile.audit.networkIp")}</span>
               </div>
@@ -115,8 +115,8 @@ export function ForensicPayloadDrawer({ isOpen, onClose, entry }: ForensicPayloa
               variant="outline"
               className={
                 entry.isSuccess
-                  ? "border-success/30 text-success text-[10px]"
-                  : "border-destructive/30 text-destructive text-[10px]"
+                  ? "border-success/30 text-success text-[11px]"
+                  : "border-destructive/30 text-destructive text-[11px]"
               }
             >
               {entry.isSuccess
@@ -124,14 +124,14 @@ export function ForensicPayloadDrawer({ isOpen, onClose, entry }: ForensicPayloa
                 : t("profile.audit.statusFailure")}
             </Badge>
 
-            <Badge variant="outline" className="border-nx-line text-nx-ink-2 text-[10px]">
+            <Badge variant="outline" className="border-nx-line text-nx-ink-2 text-[11px]">
               {entry.eventType}
             </Badge>
 
             {entry.impersonatedBy && (
               <Badge
                 variant="outline"
-                className="border-warning/40 text-warning text-[10px] flex items-center gap-1"
+                className="border-warning/40 text-warning text-[11px] flex items-center gap-1"
               >
                 <UserCheck className="h-3 w-3" />
                 <span>{t("profile.audit.impersonatedBy", { name: entry.impersonatedBy })}</span>
@@ -141,8 +141,8 @@ export function ForensicPayloadDrawer({ isOpen, onClose, entry }: ForensicPayloa
 
           {/* User Agent */}
           <div className="p-3 rounded-lg border border-nx-line bg-nx-raised text-xs">
-            <div className="text-[10px] text-nx-ink-3">{t("profile.audit.userAgent")}</div>
-            <div className="font-mono text-[10px] text-nx-ink-2 mt-0.5 break-all">
+            <div className="text-[11px] text-nx-ink-3">{t("profile.audit.userAgent")}</div>
+            <div className="font-mono text-[11px] text-nx-ink-2 mt-0.5 break-all">
               {entry.userAgent}
             </div>
           </div>
@@ -159,7 +159,7 @@ export function ForensicPayloadDrawer({ isOpen, onClose, entry }: ForensicPayloa
                   variant="outline"
                   size="sm"
                   onClick={handleCopy}
-                  className="h-7 px-2 text-[10px] gap-1"
+                  className="h-7 px-2 text-[11px] gap-1"
                 >
                   {copied ? (
                     <Check className="h-3 w-3 text-success" />
@@ -173,7 +173,7 @@ export function ForensicPayloadDrawer({ isOpen, onClose, entry }: ForensicPayloa
                   variant="outline"
                   size="sm"
                   onClick={handleDownload}
-                  className="h-7 px-2 text-[10px] gap-1"
+                  className="h-7 px-2 text-[11px] gap-1"
                 >
                   <Download className="h-3 w-3" />
                   <span>JSON</span>

@@ -10,6 +10,7 @@
 "use client";
 
 import * as React from "react";
+import { Globe } from "lucide-react";
 import flags from "react-phone-number-input/flags";
 import { cn } from "@core/common/utils";
 
@@ -45,7 +46,7 @@ export const CountryFlag = React.forwardRef<HTMLSpanElement, CountryFlagProps>(
           title={countryName || code || "Unknown Country"}
           {...props}
         >
-          {code ? code.slice(0, 2) : "🌐"}
+          {code ? code.slice(0, 2) : <Globe className="h-3 w-3 shrink-0" aria-hidden="true" />}
         </span>
       );
     }

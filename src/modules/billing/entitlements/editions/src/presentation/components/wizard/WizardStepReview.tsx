@@ -140,7 +140,7 @@ export function WizardStepReview({ form, prices }: WizardStepReviewProps) {
                 ))}
               </div>
             ) : (
-              <span className="italic text-nx-ink-3">
+              <span className="text-nx-ink-3">
                 {t("entitlements.editions.wizard.noneFree")}
               </span>
             )

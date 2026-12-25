@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { resolveIntlLocale } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
 import { CrmEntitySearchSelect } from "@modules/crm/shared";
 import { Button } from "@core/ui/button";
@@ -127,7 +128,7 @@ export function CreateFollowUpModal({
                 <span className="text-[10px] text-nx-ink-3 font-mono mt-0.5 block">
                   {activity.actorDisplaySnapshot} •{" "}
                   {new Date(activity.occurredAtUtc).toLocaleDateString(
-                    language === "ar" ? "ar-SA" : "en-US",
+                    resolveIntlLocale(language),
                     { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" },
                   )}
                 </span>

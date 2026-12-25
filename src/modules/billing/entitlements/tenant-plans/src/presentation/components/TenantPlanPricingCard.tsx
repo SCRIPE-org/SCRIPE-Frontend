@@ -182,7 +182,7 @@ export function TenantPlanPricingCard({
             </div>
           ))}
           {highlights.length === 0 && !previousPlanName && (
-            <p className="text-xs italic text-nx-ink-3">
+            <p className="text-xs text-nx-ink-3">
               {t("entitlements.tenantPlans.comparison.corePlanLabel")}
             </p>
           )}

@@ -147,7 +147,7 @@ export function EmployeeOverviewAndEmploymentTabs({
                     ))}
                   </div>
                 ) : (
-                  <span className="text-nx-ink-3 text-xs italic">
+                  <span className="text-nx-ink-3 text-xs">
                     {t("staffMember.profile.noneAssigned")}
                   </span>
                 )}
@@ -311,7 +311,7 @@ export function EmployeeOverviewAndEmploymentTabs({
                     </div>
                   )}
                   {employee.probationNotes && (
-                    <p className="text-xs text-nx-ink-3 italic mt-1">{employee.probationNotes}</p>
+                    <p className="text-xs text-nx-ink-3 mt-1">{employee.probationNotes}</p>
                   )}
                 </div>
 
@@ -333,7 +333,7 @@ export function EmployeeOverviewAndEmploymentTabs({
                       </p>
                     )}
                     {employee.terminationNotes && (
-                      <p className="text-xs text-nx-ink-3 italic">{employee.terminationNotes}</p>
+                      <p className="text-xs text-nx-ink-3">{employee.terminationNotes}</p>
                     )}
                   </div>
                 )}

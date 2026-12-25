@@ -63,7 +63,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
 
   if (vm.isLoading) {
     return (
-      <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-7xl space-y-6">
         <Skeleton className="h-12 w-64 rounded-lg" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, idx) => (
@@ -79,7 +79,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
+    <div className="mx-auto max-w-7xl space-y-6">
       {/* ── Page Header & Quick Actions ─────────────────────────────── */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="space-y-1">

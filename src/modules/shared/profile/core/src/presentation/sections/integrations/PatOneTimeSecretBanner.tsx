@@ -75,7 +75,7 @@ export function PatOneTimeSecretBanner({
                   ? t("profile.integrations.secretRotatedBannerTitle", { name: receipt.tokenName })
                   : t("profile.integrations.secretReadyBannerTitle", { name: receipt.tokenName })}
               </p>
-              <Badge variant="outline" className="text-[10px] border-success/40 text-success">
+              <Badge variant="outline" className="text-[11px] border-success/40 text-success">
                 {t("profile.integrations.shownOnceBadge")}
               </Badge>
             </div>

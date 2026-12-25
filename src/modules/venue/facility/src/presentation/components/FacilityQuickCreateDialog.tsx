@@ -176,7 +176,7 @@ export function FacilityQuickCreateDialog({
                       className="hover:text-nx-accent hover:opacity-80 h-6 px-1.5 text-xs text-nx-accent"
                       onClick={() => setVenueProfileQuickCreateOpen(true)}
                     >
-                      <Plus className="mr-1 size-3" />
+                      <Plus className="me-1 size-3" />
                       {t("facility.quickCreateVenueProfile") || "New Venue Profile"}
                     </Button>
                   )}

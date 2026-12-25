@@ -194,7 +194,7 @@ export function ContactDetailView({ contactId }: ContactDetailViewProps) {
               </div>
             ) : (
               <div className="py-6 text-center space-y-2.5">
-                <p className="text-xs text-nx-ink-3 italic">
+                <p className="text-xs text-nx-ink-3">
                   {t("crmContacts.detail.noPrimaryAccount")}
                 </p>
                 <Button

@@ -756,7 +756,7 @@ export const en = {
     optionalTag: "Optional",
     enterDivision: "Enter {division}...",
     cityEmptyText: "No preset match. You can use typed entry above.",
-    cityCreateLabel: '+ Use "{query}"',
+    cityCreateLabel: 'Use "{query}"',
     postalOptionalUnused: "Optional / Not in use",
     invalidPostalFormat: "Invalid postal code format for {country}",
   },

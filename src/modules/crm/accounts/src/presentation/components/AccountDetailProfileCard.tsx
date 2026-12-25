@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveIntlLocale } from "@core/common/utils";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { Building2 } from "lucide-react";
@@ -17,7 +18,7 @@ interface AccountDetailProfileCardProps {
 export function AccountDetailProfileCard({
   account,
   language,
-  isRtl,
+  isRtl: _isRtl,
   t,
 }: AccountDetailProfileCardProps) {
   return (
@@ -54,7 +55,7 @@ export function AccountDetailProfileCard({
             </span>
             <span className="text-base font-bold text-nx-ink font-mono">
               {Number(account.contacts?.length ?? account.linkedContactsCount ?? 0).toLocaleString(
-                isRtl ? "ar-SA" : "en-US",
+                resolveIntlLocale(language),
               )}
             </span>
           </div>
@@ -65,7 +66,7 @@ export function AccountDetailProfileCard({
             <span className="text-base font-bold text-nx-ink font-mono">
               {Number(
                 account.opportunities?.length ?? account.activeOpportunitiesCount ?? 0,
-              ).toLocaleString(isRtl ? "ar-SA" : "en-US")}
+              ).toLocaleString(resolveIntlLocale(language))}
             </span>
           </div>
         </div>

@@ -74,7 +74,7 @@ export function GuestBookingPortalView() {
   if (stage === "missing-token" || stage === "error" || !booking) {
     return (
       <div className="bg-nx-surface-subtle min-h-screen" dir={direction}>
-        <header className="bg-nx-surface-subtle border-nx-line sticky top-0 z-30 w-full border-b px-4 py-3 backdrop-blur-md sm:px-6">
+        <header className="bg-nx-surface border-nx-line sticky top-0 z-30 w-full border-b px-4 py-3 sm:px-6">
           <div className="mx-auto flex max-w-2xl items-center justify-end">
             <Button
               variant="ghost"
@@ -104,7 +104,7 @@ export function GuestBookingPortalView() {
 
   return (
     <div
-      className="from-nx-surface-subtle to-nx-surface-subtle min-h-screen bg-gradient-to-b via-nx-surface pb-16"
+      className="bg-nx-ground min-h-screen pb-16"
       dir={direction}
       data-testid="guest-booking-portal"
     >

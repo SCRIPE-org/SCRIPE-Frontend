@@ -141,7 +141,7 @@ export function AccountLifecycleCard({
           </div>
           <Badge
             variant="outline"
-            className="border-nx-line text-nx-ink-2 text-[10px] font-mono w-fit"
+            className="border-nx-line text-nx-ink-2 text-[11px] font-mono w-fit"
           >
             {t("profile.lifecycle.complianceBadge")}
           </Badge>
@@ -154,7 +154,7 @@ export function AccountLifecycleCard({
                 <span className="text-xs font-bold text-nx-ink">
                   {t("profile.lifecycle.exportTitle")}
                 </span>
-                <Badge className="bg-nx-accent-wash text-nx-accent border border-primary/30 text-[10px]">
+                <Badge className="bg-nx-accent-wash text-nx-accent border border-primary/30 text-[11px]">
                   JSON
                 </Badge>
               </div>
@@ -205,7 +205,7 @@ export function AccountLifecycleCard({
                 </span>
                 <Badge
                   variant="outline"
-                  className="border-destructive/40 text-destructive text-[10px]"
+                  className="border-destructive/40 text-destructive text-[11px]"
                 >
                   {t("profile.lifecycle.sudoProtectedBadge")}
                 </Badge>

@@ -8,6 +8,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import {
+  AlertTriangle,
   ChevronRight,
   ChevronLeft,
   Check,
@@ -99,8 +100,11 @@ export function EditionWizardView() {
 
       {/* ── Error ── */}
       {vm.error && (
-        <div className="flex items-center gap-2 border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-          <span className="shrink-0">⚠</span>
+        <div
+          role="alert"
+          className="flex items-center gap-2 border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+        >
+          <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
           {vm.error}
         </div>
       )}

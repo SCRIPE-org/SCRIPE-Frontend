@@ -580,7 +580,7 @@ export const ar = {
     // Inline "+ Add custom field" trigger, opened from inside another
     // screen's create/edit form (not the /custom-fields definitions screen).
     inlineAdd: {
-      trigger: "+ إضافة حقل مخصص",
+      trigger: "إضافة حقل مخصص",
       dialogTitle: "إضافة حقل مخصص — {entity}",
     },
 

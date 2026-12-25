@@ -71,18 +71,18 @@ export function EnrollPasskeySelectStep({
               <Fingerprint className="h-4 w-4 text-nx-accent" />
             </div>
             <div>
-              <span className="text-nx-ink-3 text-[10px] block">
+              <span className="text-nx-ink-3 text-[11px] block">
                 {t("profile.passkeys.detectedStationLabel")}
               </span>
               <span className="font-semibold text-nx-ink text-xs">{deviceInfo.deviceLabel}</span>
             </div>
           </div>
           {deviceInfo.isPlatformAvailable ? (
-            <Badge className="bg-success/15 text-success border border-success/30 text-[10px] font-semibold py-0.5 px-2">
+            <Badge className="bg-success/15 text-success border border-success/30 text-[11px] font-semibold py-0.5 px-2">
               {t("profile.passkeys.biometricsReadyBadge")}
             </Badge>
           ) : (
-            <Badge variant="outline" className="border-nx-line text-nx-ink-3 text-[10px]">
+            <Badge variant="outline" className="border-nx-line text-nx-ink-3 text-[11px]">
               {t("profile.passkeys.fidoSupportedBadge")}
             </Badge>
           )}
@@ -111,13 +111,13 @@ export function EnrollPasskeySelectStep({
                       {opt.title}
                     </span>
                     {opt.isRecommended && (
-                      <Badge className="bg-nx-accent-wash text-nx-accent border border-primary/40 text-[9px] font-semibold py-0 px-1.5 flex items-center gap-1">
+                      <Badge className="bg-nx-accent-wash text-nx-accent border border-primary/40 text-[11px] font-semibold py-0 px-1.5 flex items-center gap-1">
                         <Sparkles className="h-2.5 w-2.5" />
                         <span>{t("profile.passkeys.recommendedBadge")}</span>
                       </Badge>
                     )}
                   </div>
-                  <span className="text-[10px] font-mono text-nx-ink-3 px-1.5 py-0.5 rounded bg-nx-surface border border-nx-line shrink-0">
+                  <span className="text-[11px] font-mono text-nx-ink-3 px-1.5 py-0.5 rounded bg-nx-surface border border-nx-line shrink-0">
                     {opt.subtitle}
                   </span>
                 </div>

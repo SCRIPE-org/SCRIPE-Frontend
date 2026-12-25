@@ -20,7 +20,7 @@ import { Badge } from "@core/ui/badge";
 import { GenericSelect } from "@core/crud/components/generic-select";
 import type { GenericSelectOption } from "@core/crud/components/generic-select";
 import { SUPPORTED_CURRENCIES } from "@core/constants/currencies";
-import { CreditCard, AlertTriangle, ShieldCheck, Sparkles, AlertCircle } from "lucide-react";
+import { CreditCard, AlertTriangle, ShieldCheck, Sparkles, AlertCircle, Star } from "lucide-react";
 import { cn } from "@core/common/utils";
 import type { CreateTenantVM } from "../../viewmodels/useCreateTenantViewModel";
 import { CreateTenantPromoField } from "./CreateTenantPromoField";
@@ -79,13 +79,16 @@ export function CreateTenantStep3({ vm, t }: CreateTenantStep3Props) {
     });
   }, [cachedEditions, isSportsOrg]);
 
-  // Edition options from cached editions — recommended editions flagged with ⭐
+  // Edition options from cached editions — recommended editions flagged with Star icon
   const editionOptions: GenericSelectOption[] = useMemo(() => {
     return cachedEditions.map((ed) => {
       const isRec = recommendedEditions.some((r) => r.id === ed.id);
       return {
         value: ed.id,
-        label: isRec ? `⭐ ${ed.name}` : ed.name,
+        label: ed.name,
+        icon: isRec ? (
+          <Star className="h-3.5 w-3.5 shrink-0 fill-nx-accent text-nx-accent" aria-hidden="true" />
+        ) : undefined,
       };
     });
   }, [cachedEditions, recommendedEditions]);
@@ -177,7 +180,13 @@ export function CreateTenantStep3({ vm, t }: CreateTenantStep3Props) {
                             : "hover:border-primary/40 border-nx-line bg-nx-ground text-nx-ink hover:bg-nx-raised",
                         )}
                       >
-                        <span className="text-[11px]">⭐</span>
+                        <Star
+                          className={cn(
+                            "h-3 w-3 shrink-0",
+                            isSelected ? "fill-current" : "fill-nx-accent text-nx-accent",
+                          )}
+                          aria-hidden="true"
+                        />
                         <span>{ed.name}</span>
                       </Button>
                     );

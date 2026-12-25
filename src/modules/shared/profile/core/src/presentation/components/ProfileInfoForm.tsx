@@ -116,8 +116,8 @@ export function ProfileInfoForm({
             data-testid="profile-mode-badge"
             className={
               isEditing
-                ? "border-nx-accent text-nx-accent bg-nx-accent-wash text-[10px] font-semibold"
-                : "border-nx-line text-nx-ink-2 text-[10px] font-semibold"
+                ? "border-nx-accent text-nx-accent bg-nx-accent-wash text-[11px] font-semibold"
+                : "border-nx-line text-nx-ink-2 text-[11px] font-semibold"
             }
           >
             {isEditing ? t("profile.editingModeBadge") : t("profile.readOnlyModeBadge")}

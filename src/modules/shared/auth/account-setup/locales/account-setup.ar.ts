@@ -8,7 +8,7 @@ export const ar = {
       activationUnexpected: "حدث خطأ غير متوقع أثناء التفعيل.",
       validating: "جارٍ التحقق من رابط الإعداد...",
       invalidTitle: "رابط إعداد غير صالح",
-      successTitle: "تم تفعيل الحساب!",
+      successTitle: "تم تفعيل الحساب",
       successDescription: "تم تعيين كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول ببياناتك.",
       activationFailedTitle: "فشل التفعيل",
       tryAgain: "حاول مرة أخرى",

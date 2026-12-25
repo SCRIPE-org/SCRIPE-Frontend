@@ -91,7 +91,7 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
                 ))}
               </div>
             ) : (
-              <p className="mt-3 text-xs text-nx-ink-3 italic">
+              <p className="mt-3 text-xs text-nx-ink-3">
                 {t("hrms.overview.noExpiringContracts") ||
                   "No contracts expiring in the next 60 days."}
               </p>
@@ -107,7 +107,7 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
                 onClick={onOpenContractsReport}
               >
                 <span>{t("hrms.overview.viewReport") || "Full Report"}</span>
-                <ArrowRight className="h-3 w-3 ms-1" />
+                <ArrowRight className="h-3 w-3 ms-1 rtl:rotate-180" aria-hidden="true" />
               </Button>
             )}
             <Link
@@ -160,7 +160,7 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
                 ))}
               </div>
             ) : (
-              <p className="mt-3 text-xs text-nx-ink-3 italic">
+              <p className="mt-3 text-xs text-nx-ink-3">
                 {t("hrms.overview.noPendingLeaves") ||
                   "Zero pending leave requests requiring review."}
               </p>
@@ -175,7 +175,7 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
                 className="text-xs h-7 border-nx-line hover:bg-nx-raised text-nx-ink"
               >
                 <span>{t("hrms.overview.manageLeaves") || "Review in Leaves"}</span>
-                <ArrowRight className="h-3 w-3 ms-1" />
+                <ArrowRight className="h-3 w-3 ms-1 rtl:rotate-180" aria-hidden="true" />
               </Button>
             </Link>
           </div>
@@ -231,7 +231,7 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
                 className="text-xs h-7 border-nx-line hover:bg-nx-raised text-nx-ink"
               >
                 <span>{t("hrms.overview.viewStaffDirectory") || "Open Directory"}</span>
-                <ArrowRight className="h-3 w-3 ms-1" />
+                <ArrowRight className="h-3 w-3 ms-1 rtl:rotate-180" aria-hidden="true" />
               </Button>
             </Link>
           </div>

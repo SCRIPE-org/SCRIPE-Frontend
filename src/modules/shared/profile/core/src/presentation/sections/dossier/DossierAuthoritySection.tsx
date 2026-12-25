@@ -68,14 +68,14 @@ export function DossierAuthoritySection({
             </div>
             <div className="flex items-center gap-2 flex-wrap">
               {isSolePrimaryOwner && (
-                <Badge className="bg-nx-accent-wash text-nx-accent border border-primary/30 text-[10px] py-0 px-2">
+                <Badge className="bg-nx-accent-wash text-nx-accent border border-primary/30 text-[11px] py-0 px-2">
                   {t("profile.rail.soleRootGuard")}
                 </Badge>
               )}
               {adminTypeName && (
                 <Badge
                   variant="outline"
-                  className="text-[10px] font-mono border-nx-line text-nx-ink-2"
+                  className="text-[11px] font-mono border-nx-line text-nx-ink-2"
                 >
                   {adminTypeName}
                 </Badge>
@@ -115,7 +115,7 @@ export function DossierAuthoritySection({
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-bold text-nx-ink">{m.clubName}</span>
                     {editionName && (
-                      <Badge className="bg-nx-accent-wash text-nx-accent border border-primary/30 text-[10px] py-0 px-1.5 flex items-center gap-1">
+                      <Badge className="bg-nx-accent-wash text-nx-accent border border-primary/30 text-[11px] py-0 px-1.5 flex items-center gap-1">
                         <ShieldCheck
                           className="h-2.5 w-2.5"
                           style={{ minWidth: 10, minHeight: 10 }}
@@ -136,7 +136,7 @@ export function DossierAuthoritySection({
                 </div>
                 <Badge
                   variant="outline"
-                  className="text-[10px] font-mono border-nx-line text-nx-ink-2 shrink-0"
+                  className="text-[11px] font-mono border-nx-line text-nx-ink-2 shrink-0"
                 >
                   {m.roleTitle ?? m.roleName ?? ""}
                 </Badge>

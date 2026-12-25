@@ -47,14 +47,14 @@ export function OrphanedExternalLoginTile({
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-xs font-bold text-nx-ink truncate">{login.providerName}</span>
-            <Badge className="bg-warning/15 text-warning border border-warning/30 text-[10px] font-semibold py-0">
+            <Badge className="bg-warning/15 text-warning border border-warning/30 text-[11px] font-semibold py-0">
               {t("profile.security.ssoProviderDisabledBadge")}
             </Badge>
           </div>
           <p className="text-[11px] font-mono text-nx-ink truncate" dir="ltr">
             <bdi>{login.email || login.displayName || login.providerKey}</bdi>
           </p>
-          <p className="text-[10px] text-nx-ink-3">
+          <p className="text-[11px] text-nx-ink-3">
             {t("profile.security.ssoProviderDisabledDesc")}
             {linkedTimestamp
               ? ` • ${t("profile.security.ssoLinkedAtLabel", { date: linkedTimestamp })}`
@@ -66,7 +66,7 @@ export function OrphanedExternalLoginTile({
       <div className="flex items-center gap-2 shrink-0">
         {confirmUnlink ? (
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] text-destructive font-medium">
+            <span className="text-[11px] text-destructive font-medium">
               {t("profile.security.ssoConfirmDisconnectPrompt")}
             </span>
             <Button
@@ -83,7 +83,7 @@ export function OrphanedExternalLoginTile({
                   // Errors & Sudo cancellations handled safely by ViewModel mutation callbacks
                 }
               }}
-              className="h-7 text-[10px] px-2 font-semibold"
+              className="h-7 text-[11px] px-2 font-semibold"
             >
               {isUnlinking ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -97,7 +97,7 @@ export function OrphanedExternalLoginTile({
               size="sm"
               disabled={isUnlinking}
               onClick={() => setConfirmUnlink(false)}
-              className="h-7 text-[10px] px-2 border-nx-line text-nx-ink-2"
+              className="h-7 text-[11px] px-2 border-nx-line text-nx-ink-2"
             >
               {t("profile.common.cancel")}
             </Button>

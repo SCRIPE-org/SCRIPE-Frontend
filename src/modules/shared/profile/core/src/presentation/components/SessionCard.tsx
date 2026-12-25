@@ -72,7 +72,7 @@ export function SessionCard({ session, onRevoke, isRevoking }: SessionCardProps)
               {isCurrent && (
                 <Badge
                   variant="outline"
-                  className="border-success/30 text-success text-[10px] py-0 px-1.5 flex items-center gap-1 font-semibold"
+                  className="border-success/30 text-success text-[11px] py-0 px-1.5 flex items-center gap-1 font-semibold"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
                   <span>{t("profile.sessions.currentDevice")}</span>
@@ -82,7 +82,7 @@ export function SessionCard({ session, onRevoke, isRevoking }: SessionCardProps)
               {session.isImpersonated && (
                 <Badge
                   variant="outline"
-                  className="border-warning/40 text-warning text-[10px] py-0 px-1.5 flex items-center gap-1"
+                  className="border-warning/40 text-warning text-[11px] py-0 px-1.5 flex items-center gap-1"
                 >
                   <UserCheck className="h-3 w-3" />
                   <span>{t("profile.sessions.impersonated")}</span>
@@ -92,7 +92,7 @@ export function SessionCard({ session, onRevoke, isRevoking }: SessionCardProps)
 
             <p className="text-[11px] text-nx-ink-2 mt-0.5 truncate">{session.deviceInfo}</p>
 
-            <div className="flex items-center gap-3 mt-2 text-[10px] text-nx-ink-3 font-mono flex-wrap">
+            <div className="flex items-center gap-3 mt-2 text-[11px] text-nx-ink-3 font-mono flex-wrap">
               <div className="flex items-center gap-1">
                 <Globe className="h-3 w-3" />
                 <span>{session.ipAddress}</span>

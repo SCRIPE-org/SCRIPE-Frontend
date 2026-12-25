@@ -241,8 +241,8 @@ export const en = {
     resetToNative: "Reset to native",
     convertedFrom: "Converted from {{from}}",
     approximateDisclaimer: "≈ Approximate rates for preview only",
-    liveRates: "✓ Live rates from server",
-    fallbackRates: "⚠ Using cached rates (offline)",
+    liveRates: "Live rates from server",
+    fallbackRates: "Using cached rates (offline)",
     refreshRates: "Refresh rates",
   },
   role: {
@@ -2618,6 +2618,7 @@ export const en = {
       expandSwimlane: "Expand swimlane",
       dropToMove: "Drop to Move",
       dropHere: "Drop here",
+      collapsedStageRail: "{{label}} ({{count}}) — expand column",
       dismissError: "Dismiss error",
       dragCard: "Drag {name}",
       collapseStage: "Collapse {label}",
@@ -2736,6 +2737,8 @@ export const en = {
     split: {
       selectRecord: "Select a record to inspect",
       itemDetails: "Item Details",
+      selectionMissing: "Selected item is not in the current view",
+      selectFirst: "View first item",
     },
   },
   editor: {

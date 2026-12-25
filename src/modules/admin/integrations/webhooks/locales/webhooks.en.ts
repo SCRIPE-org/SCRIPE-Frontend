@@ -144,7 +144,7 @@ export const en = {
       endpointAutoDisabled: "endpoint was auto-disabled due to consecutive failures",
       endpointsAutoDisabled: "endpoints were auto-disabled due to consecutive failures",
       disabledCount: "{{count}} disabled",
-      deliveredFailedBreakdown: "{{delivered}} ✓ · {{failed}} ✗",
+      deliveredFailedBreakdown: "{{delivered}} delivered · {{failed}} failed",
       avgLatency: "~{{ms}}ms avg",
     },
     analytics: {
