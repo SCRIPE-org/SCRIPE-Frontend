@@ -78,7 +78,7 @@ function mapModuleNameToWorkspaceKey(moduleName: string): string {
   ) {
     return "admin";
   }
-  if (normalized === "partykernel") return "party-kernel";
+  if (normalized === "contacts") return "contacts";
   if (normalized === "workmanagement") return "hrms";
   return normalized;
 }

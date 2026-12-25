@@ -89,11 +89,11 @@ describe("DataExchangeService", () => {
 
     await service.downloadTemplate(
       {
-        entityKey: "party.person",
+        entityKey: "contacts.person",
         format: "csv",
         locale: "ar",
         multiSheet: true,
-        entityKeys: ["party.person", "party.contact-point"],
+        entityKeys: ["contacts.person", "contacts.contact-point"],
       },
       controller.signal,
     );
@@ -101,7 +101,7 @@ describe("DataExchangeService", () => {
     expect(url2).toContain("format=csv");
     expect(url2).toContain("locale=ar");
     expect(url2).toContain("multiSheet=true");
-    expect(url2).toContain("entityKeys=party.person%2Cparty.contact-point");
+    expect(url2).toContain("entityKeys=contacts.person%2Ccontacts.contact-point");
     expect(vi.mocked(apiService.getBlob).mock.calls[1][1]).toBe(controller.signal);
   });
 

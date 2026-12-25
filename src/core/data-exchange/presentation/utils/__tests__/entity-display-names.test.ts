@@ -19,14 +19,14 @@ describe("getEntityDisplayName", () => {
       "dataExchange.entities.crm.lead": "Leads",
       "dataExchange.entities.crm.opportunity": "Opportunities",
       "dataExchange.entities.crm.account": "Accounts",
-      "dataExchange.entities.party.person": "Persons",
+      "dataExchange.entities.contacts.person": "Persons",
     };
     return dict[key] || key;
   };
 
   const mockTAr = (key: string) => {
     const dict: Record<string, string> = {
-      "dataExchange.entities.party.person": "الأفراد",
+      "dataExchange.entities.contacts.person": "الأفراد",
     };
     return dict[key] || key;
   };
@@ -97,8 +97,8 @@ describe("getEntityDisplayName", () => {
   it("falls back to localized translation or known entity mapping when descriptor is absent", () => {
     expect(getEntityDisplayName("crm.lead", mockT, false, null)).toBe("Leads");
     expect(getEntityDisplayName("crm.opportunity", mockT, false, null)).toBe("Opportunities");
-    expect(getEntityDisplayName("party.person", mockT, false, null)).toBe("Persons");
-    expect(getEntityDisplayName("party.person", mockTAr, true, null)).toBe("الأفراد");
+    expect(getEntityDisplayName("contacts.person", mockT, false, null)).toBe("Persons");
+    expect(getEntityDisplayName("contacts.person", mockTAr, true, null)).toBe("الأفراد");
   });
 
   it("cleans unmapped dotted key to readable capitalized name", () => {
@@ -117,7 +117,7 @@ describe("getEntityDisplayName", () => {
   it("supports bulk registration and clearing of runtime catalog names", () => {
     registerEntityDisplayNames([
       {
-        entityKey: "party.person",
+        entityKey: "contacts.person",
         displayNameEn: "Global Individuals",
         displayNameAr: "أفراد عالميون",
       },
@@ -128,13 +128,13 @@ describe("getEntityDisplayName", () => {
       },
     ]);
 
-    expect(getEntityDisplayName("party.person", null, false)).toBe("Global Individuals");
+    expect(getEntityDisplayName("contacts.person", null, false)).toBe("Global Individuals");
     expect(getEntityDisplayName("identity.customer-account", null, true)).toBe("حسابات المنصة");
 
     clearEntityDisplayNameCache();
 
     // After clearing cache, falls back to t(...) or capitalized name
-    expect(getEntityDisplayName("party.person", mockT, false)).toBe("Persons");
+    expect(getEntityDisplayName("contacts.person", mockT, false)).toBe("Persons");
     expect(getEntityDisplayName("identity.customer-account", null, false)).toBe("Customer Account");
   });
 });

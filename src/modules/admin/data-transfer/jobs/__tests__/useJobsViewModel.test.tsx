@@ -195,7 +195,7 @@ describe("useJobsViewModel & StudioEntityPickerDialog", () => {
     // Simulate runtime undefined totalCount in a malformed payload
     await act(async () => {
       resolveJobs({
-        items: [makeJob("j-1", "party.person"), makeJob("j-2", "party.person")],
+        items: [makeJob("j-1", "contacts.person"), makeJob("j-2", "contacts.person")],
         totalCount: undefined as unknown as number,
         pageNumber: Number.NaN,
         pageSize: Number.NaN,
@@ -267,7 +267,7 @@ describe("useJobsViewModel & StudioEntityPickerDialog", () => {
         onOpenChange={onOpenChange}
         entities={[
           makeCatalogEntity("academy.athlete", "Academy Athletes", "رياضيو الأكاديمية", true),
-          makeCatalogEntity("party.person", "Party Persons", "الأفراد", true),
+          makeCatalogEntity("contacts.person", "Person Profiles", "الأفراد", true),
         ]}
         isLoading={false}
         onConfirm={onConfirm}
@@ -287,7 +287,7 @@ describe("useJobsViewModel & StudioEntityPickerDialog", () => {
     const onConfirm = vi.fn();
     const entities = [
       makeCatalogEntity("academy.athlete", "Academy Athletes", "رياضيو الأكاديمية", true),
-      makeCatalogEntity("party.person", "Party Persons", "الأفراد", true),
+      makeCatalogEntity("contacts.person", "Person Profiles", "الأفراد", true),
     ];
 
     const { rerender } = render(
@@ -301,7 +301,7 @@ describe("useJobsViewModel & StudioEntityPickerDialog", () => {
       />,
     );
     fireEvent.click(screen.getByTestId("jobs-studio-entity-select"));
-    fireEvent.click(screen.getByText("Party Persons"));
+    fireEvent.click(screen.getByText("Person Profiles"));
 
     rerender(
       <StudioEntityPickerDialog

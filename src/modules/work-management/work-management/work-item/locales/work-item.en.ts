@@ -21,7 +21,7 @@ export const en = {
 
     // Form placeholders
     placeholders: {
-      ownerEntityTypeKey: "e.g. party.person",
+      ownerEntityTypeKey: "e.g. contacts.person",
       ownerEntityId: "ID of the record this task is about (optional)",
       assignedToId: "Select an assignee (optional)",
       assignedToSearch: "Search users by name, username or email...",
