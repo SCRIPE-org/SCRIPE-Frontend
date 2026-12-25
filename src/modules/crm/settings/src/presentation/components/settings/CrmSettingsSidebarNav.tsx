@@ -94,7 +94,7 @@ export function CrmSettingsSidebarNav({
         <span className="text-[11px] font-bold uppercase tracking-wider text-nx-ink-2">
           {t("crm.settings.sidebar.controlCenterTitle")}
         </span>
-        <Badge variant="outline" className="text-[9px] font-mono">
+        <Badge variant="outline" className="text-[11px] font-mono">
           {t("crm.settings.sidebar.modulesBadge")}
         </Badge>
       </div>
@@ -128,7 +128,7 @@ export function CrmSettingsSidebarNav({
         if (filtered.length === 0) return null;
         return (
           <div key={group.groupKey} className="space-y-1 pt-1 border-t border-nx-line">
-            <div className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-nx-ink-3">
+            <div className="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-nx-ink-3">
               {t(group.groupKey)}
             </div>
             {filtered.map((item) => {

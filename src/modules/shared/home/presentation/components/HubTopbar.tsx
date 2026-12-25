@@ -238,7 +238,7 @@ export function HubTopbar({
             <span className="hidden truncate sm:inline">
               {t("workspaceHub.launchpad.returnToWorkspace", { name: previousWorkspaceName })}
             </span>
-            <kbd className="hidden rounded-nx-sm border border-nx-line bg-nx-raised px-1.5 py-0.5 font-mono text-[10px] font-semibold text-nx-ink-3 md:inline-block">
+            <kbd className="hidden rounded-nx-sm border border-nx-line bg-nx-raised px-1.5 py-0.5 font-mono text-[11px] font-semibold text-nx-ink-3 md:inline-block">
               <bdi dir="ltr">Esc</bdi>
             </kbd>
           </Button>
@@ -258,7 +258,7 @@ export function HubTopbar({
         >
           <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="hidden lg:inline">{t("workspaceHub.launchpad.searchShort")}</span>
-          <kbd className="hidden rounded-nx-sm border border-nx-line bg-nx-raised px-1.5 py-0.5 font-mono text-[10px] font-semibold text-nx-ink-3 sm:inline-block">
+          <kbd className="hidden rounded-nx-sm border border-nx-line bg-nx-raised px-1.5 py-0.5 font-mono text-[11px] font-semibold text-nx-ink-3 sm:inline-block">
             <bdi dir="ltr">⌘K</bdi>
           </kbd>
         </Button>

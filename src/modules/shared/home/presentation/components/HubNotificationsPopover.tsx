@@ -117,7 +117,7 @@ export function HubNotificationsPopover({
           {unreadCount > 0 && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-nx-accent-fill px-1 text-[9px] font-bold tabular-nums leading-none text-nx-on-fill"
+              className="pointer-events-none absolute -end-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-nx-accent-fill px-1 text-[11px] font-bold tabular-nums leading-none text-nx-on-fill"
             >
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
@@ -139,7 +139,7 @@ export function HubNotificationsPopover({
               {t("workspaceHub.notifications.title")}
             </h2>
             {unreadCount > 0 && (
-              <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-nx-accent-fill px-1.5 text-[10px] font-bold tabular-nums text-nx-on-fill">
+              <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-nx-accent-fill px-1.5 text-[11px] font-bold tabular-nums text-nx-on-fill">
                 {unreadCount > 99 ? "99+" : unreadCount}
               </span>
             )}

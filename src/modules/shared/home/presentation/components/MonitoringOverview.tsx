@@ -10,7 +10,6 @@ import {
   RotateCw,
   ScrollText,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
@@ -289,7 +288,7 @@ function ExploreDestination({
         <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-nx-line-hi bg-nx-accent-wash text-nx-accent transition-transform group-hover:scale-105">
           <Icon className="h-4 w-4" aria-hidden="true" />
         </div>
-        <span className="flex items-center gap-0.5 text-[10px] text-nx-ink-3 transition-colors group-hover:text-nx-accent">
+        <span className="flex items-center gap-0.5 text-[11px] text-nx-ink-3 transition-colors group-hover:text-nx-accent">
           <span>{t("common.open", { defaultValue: "Open" })}</span>
           <ChevronRight
             className="h-3 w-3 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"

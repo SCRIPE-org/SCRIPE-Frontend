@@ -37,9 +37,9 @@ export function LeadDetailProfileCards({
   refetchLeadCustomFields,
   editCustomFields,
   onCustomFieldChange,
-  canQualifyLead,
-  canCreateOpp,
-  onOpenConvert,
+  canQualifyLead: _canQualifyLead,
+  canCreateOpp: _canCreateOpp,
+  onOpenConvert: _onOpenConvert,
   mode = "all",
 }: LeadDetailProfileCardsProps) {
   const { t } = useI18n();
@@ -162,7 +162,7 @@ export function LeadDetailProfileCards({
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
               <div className="rounded border border-nx-line bg-nx-surface px-2.5 py-1.5">
-                <span className="text-[10px] text-nx-ink-3 block">
+                <span className="text-[11px] text-nx-ink-3 block">
                   {t("crmLeads.detail.bantBudget")}
                 </span>
                 <span className="font-mono font-semibold text-nx-ink">
@@ -172,7 +172,7 @@ export function LeadDetailProfileCards({
                 </span>
               </div>
               <div className="rounded border border-nx-line bg-nx-surface px-2.5 py-1.5">
-                <span className="text-[10px] text-nx-ink-3 block">
+                <span className="text-[11px] text-nx-ink-3 block">
                   {t("crmLeads.detail.bantAuthority")}
                 </span>
                 <span className="font-semibold text-nx-ink truncate block">
@@ -180,7 +180,7 @@ export function LeadDetailProfileCards({
                 </span>
               </div>
               <div className="rounded border border-nx-line bg-nx-surface px-2.5 py-1.5">
-                <span className="text-[10px] text-nx-ink-3 block">
+                <span className="text-[11px] text-nx-ink-3 block">
                   {t("crmLeads.detail.bantNeed")}
                 </span>
                 <span className="font-semibold text-nx-ink truncate block">
@@ -188,7 +188,7 @@ export function LeadDetailProfileCards({
                 </span>
               </div>
               <div className="rounded border border-nx-line bg-nx-surface px-2.5 py-1.5">
-                <span className="text-[10px] text-nx-ink-3 block">
+                <span className="text-[11px] text-nx-ink-3 block">
                   {t("crmLeads.detail.bantTimeline")}
                 </span>
                 <span
