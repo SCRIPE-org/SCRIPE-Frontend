@@ -242,9 +242,24 @@ export const useAppStore = create<AppState>()(
             editionName: null,
             mustChangePassword: false,
             requireMfaEnrollment: false,
-          } as Partial<AppState>;
+          };
         }
-        return persisted;
+        return {
+          sidebarOpen: persisted.sidebarOpen ?? true,
+          density: persisted.density ?? "comfortable",
+          user: persisted.user ?? null,
+          principalType: persisted.principalType ?? null,
+          isAuthenticated: persisted.isAuthenticated ?? false,
+          permissions: persisted.permissions ?? [],
+          roles: persisted.roles ?? [],
+          restrictedFields: persisted.restrictedFields ?? {},
+          tenantCode: persisted.tenantCode ?? null,
+          subscriptionStatus: persisted.subscriptionStatus ?? null,
+          gracePhase: persisted.gracePhase ?? null,
+          editionName: persisted.editionName ?? null,
+          mustChangePassword: persisted.mustChangePassword ?? false,
+          requireMfaEnrollment: persisted.requireMfaEnrollment ?? false,
+        };
       },
       partialize: (state) => ({
         // Persist these fields (never persist defaultRedirectPath so stale routes never leak)

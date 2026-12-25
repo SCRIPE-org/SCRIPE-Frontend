@@ -130,7 +130,7 @@ export class AuthRepository implements IAuthRepository {
       if (mappedUser) {
         user = mappedUser;
       } else {
-        user = await this.getCurrentPrincipal("admin");
+        user = await this.getCurrentPrincipal("user");
       }
 
       return {
@@ -529,7 +529,7 @@ export class AuthRepository implements IAuthRepository {
       if (mappedUser) {
         user = mappedUser;
       } else {
-        user = await this.getCurrentPrincipal("admin");
+        user = await this.getCurrentPrincipal("user");
       }
 
       return {

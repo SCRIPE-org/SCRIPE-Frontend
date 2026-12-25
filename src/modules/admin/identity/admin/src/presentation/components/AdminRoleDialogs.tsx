@@ -192,6 +192,7 @@ export function ViewRolesDialog({
 }: ViewRolesDialogProps) {
   // ViewModel handles fetching roles
   const vm = useAdminRolesViewModel(admin, async () => {}, onRemoveRole);
+  const { language } = useI18n();
   const [removingId, setRemovingId] = useState<string | null>(null);
   // Removal used to fire on the first Trash2 click — the same missing
   // confirmation step as AssignRoleDialog/ManageRolesDialog, now closed with
@@ -247,7 +248,7 @@ export function ViewRolesDialog({
                   </div>
                   <div>
                     <div className="font-medium">
-                      {resolveBilingualLabel(role.roleNameEn, role.roleNameAr, vm.language)}
+                      {resolveBilingualLabel(role.roleNameEn, role.roleNameAr, language)}
                     </div>
                     <div className="mt-0.5 flex items-center gap-2 text-xs text-nx-ink-3">
                       {role.tenantName ? (
@@ -303,7 +304,7 @@ export function ViewRolesDialog({
             ? resolveBilingualLabel(
                 roleToRemove.roleNameEn,
                 roleToRemove.roleNameAr,
-                vm.language,
+                language,
               )
             : "",
           admin: admin?.displayName ?? "",

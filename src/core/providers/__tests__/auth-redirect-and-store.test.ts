@@ -73,7 +73,7 @@ describe("useAppStore defaultRedirectPath non-persistence", () => {
   it("does not persist defaultRedirectPath in app-storage partialize and ignores legacy persisted values", () => {
     useAppStore.getState().setDefaultRedirectPath("/stale-route");
     const partialize = useAppStore.persist.getOptions().partialize!;
-    const persistedSlice = partialize(useAppStore.getState()) as Record<string, unknown>;
+    const persistedSlice = partialize(useAppStore.getState()) as unknown as Record<string, unknown>;
     expect(persistedSlice.defaultRedirectPath).toBeUndefined();
     expect("defaultRedirectPath" in persistedSlice).toBe(false);
 
@@ -100,7 +100,7 @@ describe("useAppStore defaultRedirectPath non-persistence", () => {
         mustChangePassword: true,
       },
       1,
-    ) as Record<string, unknown>;
+    ) as unknown as Record<string, unknown>;
     expect(migrated.sidebarOpen).toBe(false);
     expect(migrated.density).toBe("compact");
     expect(migrated.isAuthenticated).toBe(false);
