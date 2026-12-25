@@ -86,8 +86,8 @@ export function PatCidrAllowlistCard({
               variant="outline"
               className={
                 entries.length > 0 && !invalidEntry
-                  ? "text-[10px] border-info/40 bg-info/10 text-info"
-                  : "text-[10px] border-nx-line text-nx-ink-3"
+                  ? "text-[11px] border-info/40 bg-info/10 text-info"
+                  : "text-[11px] border-nx-line text-nx-ink-3"
               }
             >
               {entries.length > 0

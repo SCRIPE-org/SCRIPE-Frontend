@@ -47,7 +47,7 @@ export function TrustedCidrSubnetRow({
             </span>
             <Badge
               variant="outline"
-              className={`font-mono text-[9px] py-0 px-1.5 ${
+              className={`font-mono text-[11px] py-0 px-1.5 ${
                 isIpv6
                   ? "border-info/30 bg-info/10 text-info font-semibold"
                   : "border-nx-line text-nx-ink-3"
@@ -55,7 +55,7 @@ export function TrustedCidrSubnetRow({
             >
               {isIpv6 ? "IPv6" : "IPv4"}
             </Badge>
-            <Badge className="bg-success/15 text-success border border-success/30 text-[9px] font-semibold py-0 px-1.5 flex items-center gap-1">
+            <Badge className="bg-success/15 text-success border border-success/30 text-[11px] font-semibold py-0 px-1.5 flex items-center gap-1">
               <span className="h-1.5 w-1.5 rounded-full bg-success" />
               <span>{t("profile.security.cidrAllowedStatus")}</span>
             </Badge>

@@ -166,7 +166,7 @@ export function GovernanceBreakGlassSection({
                   {selectedScopes.length > 0 && (
                     <Badge
                       variant="outline"
-                      className="text-[10px] font-mono border-nx-line text-nx-ink-2"
+                      className="text-[11px] font-mono border-nx-line text-nx-ink-2"
                     >
                       {selectedScopes.length} / 15
                     </Badge>

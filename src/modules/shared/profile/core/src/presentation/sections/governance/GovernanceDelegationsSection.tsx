@@ -122,13 +122,13 @@ export function GovernanceDelegationsSection({
                       <Badge
                         className={
                           isActiveStatus
-                            ? "bg-success/15 text-success border border-success/30 text-[10px]"
-                            : "bg-nx-raised text-nx-ink-3 border border-nx-line text-[10px]"
+                            ? "bg-success/15 text-success border border-success/30 text-[11px]"
+                            : "bg-nx-raised text-nx-ink-3 border border-nx-line text-[11px]"
                         }
                       >
                         {del.status}
                       </Badge>
-                      <Badge variant="outline" className="text-[10px] border-nx-line text-nx-ink-2">
+                      <Badge variant="outline" className="text-[11px] border-nx-line text-nx-ink-2">
                         {del.delegationType}
                       </Badge>
                     </div>
@@ -149,7 +149,7 @@ export function GovernanceDelegationsSection({
                           <Badge
                             key={scope}
                             variant="outline"
-                            className="text-[10px] font-mono border-nx-line bg-nx-surface text-nx-ink-2"
+                            className="text-[11px] font-mono border-nx-line bg-nx-surface text-nx-ink-2"
                           >
                             {scope}
                           </Badge>
