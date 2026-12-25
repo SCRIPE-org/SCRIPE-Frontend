@@ -34,11 +34,11 @@ import { ContactRoleRepository } from "@modules/contacts/contact-role/src/data/r
 import type { IContactRoleService } from "@modules/contacts/contact-role/src/domain/interfaces/IContactRoleService";
 import type { IContactRoleRepository } from "@modules/contacts/contact-role/src/domain/interfaces/IContactRoleRepository";
 
-// PartyRelationship
-import { PartyRelationshipService } from "./party-relationship/src/data/services/PartyRelationshipService";
-import { PartyRelationshipRepository } from "./party-relationship/src/data/repositories/PartyRelationshipRepository";
-import type { IPartyRelationshipService } from "./party-relationship/src/domain/interfaces/IPartyRelationshipService";
-import type { IPartyRelationshipRepository } from "./party-relationship/src/domain/interfaces/IPartyRelationshipRepository";
+// ContactRelationship
+import { ContactRelationshipService } from "@modules/contacts/contact-relationship/src/data/services/ContactRelationshipService";
+import { ContactRelationshipRepository } from "@modules/contacts/contact-relationship/src/data/repositories/ContactRelationshipRepository";
+import type { IContactRelationshipService } from "@modules/contacts/contact-relationship/src/domain/interfaces/IContactRelationshipService";
+import type { IContactRelationshipRepository } from "@modules/contacts/contact-relationship/src/domain/interfaces/IContactRelationshipRepository";
 
 // ContactPoint
 import { ContactPointService } from "@modules/contacts/contact-point/src/data/services/ContactPointService";
@@ -65,9 +65,9 @@ export interface PartyKernelContainer {
   // ContactRole
   contactRoleService: IContactRoleService;
   contactRoleRepository: IContactRoleRepository;
-  // PartyRelationship
-  partyRelationshipService: IPartyRelationshipService;
-  partyRelationshipRepository: IPartyRelationshipRepository;
+  // ContactRelationship
+  contactRelationshipService: IContactRelationshipService;
+  contactRelationshipRepository: IContactRelationshipRepository;
   // ContactPoint
   contactPointService: IContactPointService;
   contactPointRepository: IContactPointRepository;
@@ -90,13 +90,13 @@ export function getPartyKernelContainer(): PartyKernelContainer {
     const personProfileService = new PersonProfileService(apiService);
     const organizationProfileService = new OrganizationProfileService(apiService);
     const contactRoleService = new ContactRoleService(apiService);
-    const partyRelationshipService = new PartyRelationshipService(apiService);
+    const contactRelationshipService = new ContactRelationshipService(apiService);
     const contactPointService = new ContactPointService(apiService);
     const mergeCandidateService = new MergeCandidateService(apiService);
     const personProfileRepository = new PersonProfileRepository(personProfileService);
     const organizationProfileRepository = new OrganizationProfileRepository(organizationProfileService);
     const contactRoleRepository = new ContactRoleRepository(contactRoleService);
-    const partyRelationshipRepository = new PartyRelationshipRepository(partyRelationshipService);
+    const contactRelationshipRepository = new ContactRelationshipRepository(contactRelationshipService);
     const contactPointRepository = new ContactPointRepository(contactPointService);
     const mergeCandidateRepository = new MergeCandidateRepository(mergeCandidateService);
     const partyRepository = new PartyRepository(
@@ -105,7 +105,7 @@ export function getPartyKernelContainer(): PartyKernelContainer {
       organizationProfileRepository,
       contactPointRepository,
       contactRoleRepository,
-      partyRelationshipRepository,
+      contactRelationshipRepository,
       mergeCandidateRepository,
     );
 
@@ -122,9 +122,9 @@ export function getPartyKernelContainer(): PartyKernelContainer {
       // ContactRole
       contactRoleService,
       contactRoleRepository,
-      // PartyRelationship
-      partyRelationshipService,
-      partyRelationshipRepository,
+      // ContactRelationship
+      contactRelationshipService,
+      contactRelationshipRepository,
       // ContactPoint
       contactPointService,
       contactPointRepository,
@@ -157,9 +157,9 @@ export const partyKernelContainer = {
   get contactRoleRepository() {
     return getPartyKernelContainer().contactRoleRepository;
   },
-  // PartyRelationship
-  get partyRelationshipRepository() {
-    return getPartyKernelContainer().partyRelationshipRepository;
+  // ContactRelationship
+  get contactRelationshipRepository() {
+    return getPartyKernelContainer().contactRelationshipRepository;
   },
   // ContactPoint
   get contactPointRepository() {

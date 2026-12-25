@@ -14,7 +14,7 @@ const repo = vi.hoisted(() => ({
   getProfile: vi.fn(async (id: string) => ({
     id,
     party: { type: id === "org" ? "Organization" : "Person" },
-    relationships: id === "a" ? [{ sourcePartyId: "a", targetPartyId: "other" }] : [],
+    relationships: id === "a" ? [{ sourceContactId: "a", targetContactId: "other" }] : [],
     mergeCandidates: [{ primaryPartyId: id, duplicatePartyId: "private" }],
   })),
   getById: vi.fn(async (id: string) => ({ displayName: id, type: "Person" })),

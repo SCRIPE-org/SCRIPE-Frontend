@@ -45,8 +45,8 @@ export function ProfileRelationships({ profile, vm }: PartyProfilePanel) {
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {profile.relationships.map((rel) => {
-            const isOutbound = rel.sourcePartyId === partyId;
-            const otherPartyId = isOutbound ? rel.targetPartyId : rel.sourcePartyId;
+            const isOutbound = rel.sourceContactId === partyId;
+            const otherPartyId = isOutbound ? rel.targetContactId : rel.sourceContactId;
             const relatedInfo = otherPartyId ? vm.relatedPartiesMap[otherPartyId] : undefined;
             const canNavigate = Boolean(otherPartyId && otherPartyId !== partyId);
 

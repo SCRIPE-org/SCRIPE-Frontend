@@ -1,7 +1,7 @@
 export const en = {
-  partyRelationship: {
-    title: "Party Relationships",
-    description: "Manage Party Relationships",
+  contactRelationship: {
+    title: "Contact Relationships",
+    description: "Manage Contact Relationships",
     addNew: "Add",
     editTitle: "Edit",
     deleteTitle: "Delete",
@@ -9,16 +9,16 @@ export const en = {
     noItems: "No records found",
     searchPlaceholder: "Search...",
     columns: {
-      sourcePartyId: "Source Party ID",
-      targetPartyId: "Target Party ID",
+      sourceContactId: "Source Contact ID",
+      targetContactId: "Target Contact ID",
       relationshipType: "Relationship Type",
       createdAt: "Created",
     },
     form: {
-      sourcePartyId: "Source Party ID",
-      sourcePartyIdPlaceholder: "Enter the source party's ID",
-      targetPartyId: "Target Party ID",
-      targetPartyIdPlaceholder: "Enter the target party's ID",
+      sourceContactId: "Source Contact ID",
+      sourceContactIdPlaceholder: "Enter the source contact's ID",
+      targetContactId: "Target Contact ID",
+      targetContactIdPlaceholder: "Enter the target contact's ID",
       relationshipType: "Relationship Type",
       relationshipTypePlaceholder: "Select a relationship type",
     },

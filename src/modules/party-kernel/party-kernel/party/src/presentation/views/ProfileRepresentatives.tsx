@@ -73,7 +73,7 @@ export function ProfileRepresentatives({ profile, vm, representativesList }: Rep
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {representativesList.map((rep) => {
-            const relatedId = otherPartyId(profile.id, rep.sourcePartyId, rep.targetPartyId);
+            const relatedId = otherPartyId(profile.id, rep.sourceContactId, rep.targetContactId);
             return (
               <Card
                 key={rep.id}

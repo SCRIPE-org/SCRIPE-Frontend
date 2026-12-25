@@ -268,7 +268,7 @@ import {
 import {
   en as partyRelEn,
   ar as partyRelAr,
-} from "@modules/party-kernel/party-relationship/locales";
+} from "@modules/contacts/contact-relationship/locales";
 import {
   en as contactPointEn,
   ar as contactPointAr,

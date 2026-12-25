@@ -116,7 +116,7 @@ export function usePartyProfileWorkspace(
 
     const otherIds = new Set<string>();
     for (const rel of profile.relationships ?? []) {
-      const otherId = rel.sourcePartyId === partyId ? rel.targetPartyId : rel.sourcePartyId;
+      const otherId = rel.sourceContactId === partyId ? rel.targetContactId : rel.sourceContactId;
       if (otherId && otherId !== partyId) {
         otherIds.add(otherId);
       }

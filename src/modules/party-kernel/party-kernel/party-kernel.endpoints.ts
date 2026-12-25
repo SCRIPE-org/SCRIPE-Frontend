@@ -8,7 +8,7 @@ import { PARTY_ENDPOINTS } from "./party/src/data/services/party.endpoints";
 import { PERSON_PROFILE_ENDPOINTS } from "@modules/contacts/person-profile/src/data/services/person-profile.endpoints";
 import { ORGANIZATION_PROFILE_ENDPOINTS } from "@modules/contacts/organization-profile/src/data/services/organization-profile.endpoints";
 import { CONTACT_ROLE_ENDPOINTS } from "@modules/contacts/contact-role/src/data/services/contact-role.endpoints";
-import { PARTY_RELATIONSHIP_ENDPOINTS } from "./party-relationship/src/data/services/party-relationship.endpoints";
+import { CONTACT_RELATIONSHIP_ENDPOINTS } from "@modules/contacts/contact-relationship/src/data/services/contact-relationship.endpoints";
 import { CONTACT_POINT_ENDPOINTS } from "@modules/contacts/contact-point/src/data/services/contact-point.endpoints";
 import { MERGE_CANDIDATE_ENDPOINTS } from "@modules/contacts/merge-candidate/src/data/services/merge-candidate.endpoints";
 
@@ -17,7 +17,7 @@ export const PARTYKERNEL_ENDPOINTS = {
   PARTY_PEOPLE: PERSON_PROFILE_ENDPOINTS,
   PARTY_ORGANIZATIONS: ORGANIZATION_PROFILE_ENDPOINTS,
   PARTY_ROLES: CONTACT_ROLE_ENDPOINTS,
-  PARTY_RELATIONSHIPS: PARTY_RELATIONSHIP_ENDPOINTS,
+  PARTY_RELATIONSHIPS: CONTACT_RELATIONSHIP_ENDPOINTS,
   CONTACT_POINTS: CONTACT_POINT_ENDPOINTS,
   MERGE_CANDIDATES: MERGE_CANDIDATE_ENDPOINTS,
 } as const;
@@ -27,7 +27,7 @@ export {
   PERSON_PROFILE_ENDPOINTS,
   ORGANIZATION_PROFILE_ENDPOINTS,
   CONTACT_ROLE_ENDPOINTS,
-  PARTY_RELATIONSHIP_ENDPOINTS,
+  CONTACT_RELATIONSHIP_ENDPOINTS,
   CONTACT_POINT_ENDPOINTS,
   MERGE_CANDIDATE_ENDPOINTS,
 };

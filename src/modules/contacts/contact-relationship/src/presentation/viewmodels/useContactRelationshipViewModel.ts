@@ -1,27 +1,28 @@
 /**
- * PartyRelationship ViewModel
+ * ContactRelationship ViewModel
  *
- * Handles all state management for the PartyRelationship list view.
+ * Handles all state management for the ContactRelationship list view.
  * Uses useCrudViewModel for standard CRUD operations.
  */
 "use client";
 
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
-import { getPartyKernelContainer } from "../../../../di";
-import type { PartyRelationship } from "../../domain/entities/PartyRelationship";
+import { qk } from "@core/common/query-keys";
+import { getPartyKernelContainer } from "@modules/party-kernel/di";
+import type { ContactRelationship } from "../../domain/entities/ContactRelationship";
 import { useCallback } from "react";
 
 /**
  * Documentation for module export
  */
-export function usePartyRelationshipViewModel() {
-  const { partyRelationshipRepository, partyRepository } = getPartyKernelContainer();
+export function useContactRelationshipViewModel() {
+  const { contactRelationshipRepository, partyRepository } = getPartyKernelContainer();
 
   const vm = useCrudViewModel(
-    ["partyRelationship"],
+    [...qk.contacts.crud("contact-relationship")],
     {
       getAll: async (params) => {
-        const res = await partyRelationshipRepository.getAll({
+        const res = await contactRelationshipRepository.getAll({
           page: params.page,
           pageSize: params.pageSize,
           search: params.search,
@@ -37,21 +38,21 @@ export function usePartyRelationshipViewModel() {
         };
       },
       create: async (data) => {
-        const id = await partyRelationshipRepository.create(data as Record<string, unknown>);
-        return { id } as unknown as PartyRelationship;
+        const id = await contactRelationshipRepository.create(data as Record<string, unknown>);
+        return { id } as unknown as ContactRelationship;
       },
       update: async (id, data) => {
-        await partyRelationshipRepository.update(id, data as Record<string, unknown>);
-        return { id } as unknown as PartyRelationship;
+        await contactRelationshipRepository.update(id, data as Record<string, unknown>);
+        return { id } as unknown as ContactRelationship;
       },
       delete: async (id) => {
-        await partyRelationshipRepository.delete(id);
+        await contactRelationshipRepository.delete(id);
       },
     },
     { deferSuccessEffects: true },
   );
 
-  const lookupParties = useCallback(
+  const lookupContacts = useCallback(
     async (query: string) => {
       const res = await partyRepository.lookupContacts({
         search: query,
@@ -66,5 +67,5 @@ export function usePartyRelationshipViewModel() {
     [partyRepository],
   );
 
-  return { vm, lookupParties };
+  return { vm, lookupContacts };
 }
