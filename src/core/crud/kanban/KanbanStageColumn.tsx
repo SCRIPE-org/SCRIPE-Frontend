@@ -4,7 +4,7 @@ import React, { memo, useMemo, useState } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { Button } from "@core/ui/button";
 import { cn } from "@core/common/utils";
-import { Plus } from "lucide-react";
+import { ChevronsRight, Plus } from "lucide-react";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { KanbanStageColumnHeader } from "./KanbanStageColumnHeader";
 import { KanbanStageColumnList } from "./KanbanStageColumnList";
@@ -144,14 +144,19 @@ export const KanbanStageColumn = memo(function KanbanStageColumn({
             count: items.length,
             defaultValue: `${stage.label} (${items.length} items) — expand column`,
           })}
+          title={stage.label}
           data-testid={`kanban-collapsed-rail-${stage.stageKey}`}
           onClick={() => setIsCollapsed(false)}
           className="flex flex-1 w-full cursor-pointer flex-col items-center gap-3 py-3 px-1 text-nx-ink-2 hover:bg-nx-hover focus-visible:outline-none focus-visible:shadow-nx-focus rounded-b-nx-lg transition-colors duration-nx-micro motion-reduce:transition-none select-none"
         >
+          <ChevronsRight
+            className="size-3.5 shrink-0 text-nx-ink-3 rtl:rotate-180"
+            aria-hidden="true"
+          />
           <span className="rounded-full border border-nx-line bg-nx-raised px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-nx-ink-2">
             {items.length}
           </span>
-          <span className="text-xs font-semibold tracking-wide text-nx-ink-2 [writing-mode:vertical-rl] rotate-180 truncate max-h-48">
+          <span className="text-xs font-semibold text-nx-ink-2 ltr:tracking-wide ltr:[writing-mode:vertical-rl] ltr:rotate-180 ltr:truncate ltr:max-h-48 rtl:[writing-mode:horizontal-tb] rtl:rotate-0 rtl:w-full rtl:px-0.5 rtl:text-center rtl:text-[11px] rtl:leading-tight rtl:break-words">
             {stage.label}
           </span>
         </button>

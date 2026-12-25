@@ -66,7 +66,7 @@ export function CurrencyDisplayToggle({ className }: CurrencyDisplayToggleProps)
     setOpen(false);
   }
 
-  const currentFlag = DISPLAY_CURRENCIES.find((c) => c.code === displayCurrency)?.flag || "💱";
+  const currentFlag = DISPLAY_CURRENCIES.find((c) => c.code === displayCurrency)?.flag;
 
   return (
     <Popover
@@ -85,7 +85,11 @@ export function CurrencyDisplayToggle({ className }: CurrencyDisplayToggleProps)
         >
           <Globe className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="text-xs tabular-nums">
-            {isConverting ? `${currentFlag} ${displayCurrency}` : t("currency.displayToggle")}
+            {isConverting
+              ? currentFlag
+                ? `${currentFlag} ${displayCurrency}`
+                : displayCurrency
+              : t("currency.displayToggle")}
           </span>
         </Button>
       </PopoverTrigger>
@@ -113,7 +117,7 @@ export function CurrencyDisplayToggle({ className }: CurrencyDisplayToggleProps)
               aria-hidden="true"
             />
           </span>
-          <span aria-hidden="true">🌐</span>
+          <Globe className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
           <span className="flex-1 text-start">{t("currency.native")}</span>
         </button>
 

@@ -79,7 +79,7 @@ export function resolveBilingualLabel(en: string, ar: string, language: string):
   return language === "ar" ? ar : en;
 }
 
-export function formatDate(date: string | Date | null | undefined, locale: string = "ar-SA") {
+export function formatDate(date: string | Date | null | undefined, locale: string = "ar-EG-u-nu-latn") {
   try {
     // Handle null/undefined cases
     if (date === null || date === undefined || date === "") {
@@ -102,7 +102,7 @@ export function formatDate(date: string | Date | null | undefined, locale: strin
   }
 }
 
-export function formatDateTime(date: string | Date | null | undefined, locale: string = "ar-SA") {
+export function formatDateTime(date: string | Date | null | undefined, locale: string = "ar-EG-u-nu-latn") {
   try {
     // Handle null/undefined cases
     if (date === null || date === undefined || date === "") {

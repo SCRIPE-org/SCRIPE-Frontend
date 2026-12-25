@@ -40,7 +40,10 @@ function formatDaysList(days: number[], locale: "en" | "ar"): string {
   const names = sorted
     .filter((d) => d >= 0 && d <= 6)
     .map((d) => intl.format(new Date(Date.UTC(2026, 0, 4 + d))));
-  return names.join(locale === "ar" ? "، " : ", ");
+  return new Intl.ListFormat(resolveIntlLocale(locale), {
+    style: "short",
+    type: "unit",
+  }).format(names);
 }
 
 export function formatWeeklyScheduleEn(

@@ -63,17 +63,23 @@ const Alert = React.forwardRef<
 ));
 Alert.displayName = "Alert";
 
-const AlertTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
-  ({ className, ...props }, ref) => (
-    <h5
-      ref={ref}
-      className={cn(
+type AlertTitleElement = "div" | "h2" | "h3" | "h4" | "h5";
+
+export interface AlertTitleProps extends React.HTMLAttributes<HTMLElement> {
+  /** Semantic element to render. Defaults to `"div"` so alerts never skip heading levels. */
+  as?: AlertTitleElement;
+}
+
+const AlertTitle = React.forwardRef<HTMLElement, AlertTitleProps>(
+  ({ as = "div", className, ...props }, ref) =>
+    React.createElement(as, {
+      ref,
+      className: cn(
         "mb-1 text-balance text-sm font-semibold leading-tight tracking-tight text-nx-ink",
         className,
-      )}
-      {...props}
-    />
-  ),
+      ),
+      ...props,
+    }),
 );
 AlertTitle.displayName = "AlertTitle";
 
