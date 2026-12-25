@@ -5,9 +5,11 @@ import { useNavigationFeatureEnabled } from "@core/navigation";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { getVenueContainer } from "@modules/venue/di";
 import type { SchedulableResource } from "@modules/venue/types";
-import type {
-  ResourceRentalPriceConfiguration,
-  TaxCategory,
+import {
+  isConfiguredRentalPrice,
+  normalizeIsoCurrencyCode,
+  type ResourceRentalPriceConfiguration,
+  type TaxCategory,
 } from "../../domain/entities/CommercialPricing";
 
 function asUtc(value: string): string | null {
@@ -20,11 +22,6 @@ function asOptionalPositiveInteger(value: string): number | null | "invalid" {
   if (!value.trim()) return null;
   const parsed = Number(value);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : "invalid";
-}
-
-function isNotFound(error: unknown): boolean {
-  if (!(error instanceof Error)) return false;
-  return (error as Error & { details?: { statusCode?: number } }).details?.statusCode === 404;
 }
 
 /**
@@ -124,9 +121,26 @@ export function useResourcePricingViewModel({
       setSuccess(false);
       try {
         const value = await commercialPricingRepository.getResourceConfiguration(resourceId);
+        if (!value || value.configured === false) {
+          setConfiguration(null);
+          setDisplayName("");
+          setCurrencyCode("");
+          setUnitPrice("");
+          setEffectiveFromUtc("");
+          setMinDuration("");
+          setMaxDuration("");
+          setIncrement("");
+          setTaxCategoryId("");
+          return;
+        }
+        if (!isConfiguredRentalPrice(value)) {
+          setConfiguration(null);
+          setError(messages.fallbackError);
+          return;
+        }
         setConfiguration(value);
-        setDisplayName(value.displayName);
-        setCurrencyCode(value.currencyCode);
+        setDisplayName(value.displayName ?? "");
+        setCurrencyCode(normalizeIsoCurrencyCode(value.currencyCode) ?? "");
         setUnitPrice(String(value.unitPrice));
         setEffectiveFromUtc(value.effectiveFromUtc.slice(0, 16));
         setMinDuration(value.minDurationMinutes?.toString() ?? "");
@@ -134,8 +148,8 @@ export function useResourcePricingViewModel({
         setIncrement(value.incrementMinutes?.toString() ?? "");
         setTaxCategoryId(value.taxCategoryId ?? "");
       } catch (caught) {
-        if (!isNotFound(caught))
-          setError(caught instanceof Error ? caught.message : messages.fallbackError);
+        setConfiguration(null);
+        setError(caught instanceof Error ? caught.message : messages.fallbackError);
       } finally {
         setConfigurationLoading(false);
       }
