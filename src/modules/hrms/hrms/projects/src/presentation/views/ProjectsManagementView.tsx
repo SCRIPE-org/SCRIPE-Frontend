@@ -351,7 +351,7 @@ export function ProjectsManagementView() {
       </div>
 
       <Tabs value={vm.activeTab} onValueChange={vm.setActiveTab} className="space-y-4">
-        <TabsList>
+        <TabsList className="max-w-full overflow-x-auto flex-nowrap justify-start">
           <TabsTrigger value="projects">
             <HardHat className="me-1.5 h-4 w-4" /> {t("hrmsProjects.tabs.projects")}
           </TabsTrigger>

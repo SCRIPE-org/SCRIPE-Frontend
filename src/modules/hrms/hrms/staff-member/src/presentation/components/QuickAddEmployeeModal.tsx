@@ -67,6 +67,12 @@ export function QuickAddEmployeeModal({
   const [directManagerId, setDirectManagerId] = useState("");
   const [hireDate, setHireDate] = useState(() => new Date().toISOString().split("T")[0]);
   const [isActive, setIsActive] = useState(true);
+  const [showContracting, setShowContracting] = useState(false);
+  const [workerCategory, setWorkerCategory] = useState("0");
+  const [tradeSpecialty, setTradeSpecialty] = useState("");
+  const [subcontractorName, setSubcontractorName] = useState("");
+  const [subcontractReference, setSubcontractReference] = useState("");
+  const [isSubjectToSocialInsurance, setIsSubjectToSocialInsurance] = useState(true);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -124,6 +130,11 @@ export function QuickAddEmployeeModal({
         directManagerId: directManagerId || null,
         hireDate: new Date(hireDate).toISOString(),
         isActive,
+        workerCategory: Number(workerCategory),
+        tradeSpecialty: tradeSpecialty.trim() || null,
+        subcontractorName: workerCategory === "2" ? subcontractorName.trim() || null : null,
+        subcontractReference: workerCategory === "2" ? subcontractReference.trim() || null : null,
+        isSubjectToSocialInsurance,
       };
 
       if (!onCreateEmployee) {
@@ -337,6 +348,95 @@ export function QuickAddEmployeeModal({
                   </p>
                 </div>
                 <Switch checked={isActive} onCheckedChange={setIsActive} />
+              </div>
+
+              {/* Optional Collapsible Contracting Classification */}
+              <div className="sm:col-span-2 rounded-lg border border-nx-line">
+                <button
+                  type="button"
+                  onClick={() => setShowContracting((v) => !v)}
+                  className="flex w-full items-center justify-between px-3 py-2.5 text-start text-xs font-medium text-nx-ink hover:bg-nx-raised"
+                >
+                  <span>{t("staffMember.quickAdd.contractingSection")}</span>
+                  <span className="text-nx-ink-3">{showContracting ? "−" : "+"}</span>
+                </button>
+                {showContracting && (
+                  <div className="grid grid-cols-1 gap-3 border-t border-nx-line p-3 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs text-nx-ink-2">
+                        {t("staffMember.quickAdd.workerCategory")}
+                      </Label>
+                      <Select value={workerCategory} onValueChange={setWorkerCategory}>
+                        <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
+                          <SelectItem value="0">
+                            {t("staffMember.quickAdd.workerCategories.regular")}
+                          </SelectItem>
+                          <SelectItem value="1">
+                            {t("staffMember.quickAdd.workerCategories.dailyWage")}
+                          </SelectItem>
+                          <SelectItem value="2">
+                            {t("staffMember.quickAdd.workerCategories.contractor")}
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs text-nx-ink-2">
+                        {t("staffMember.quickAdd.tradeSpecialty")}
+                      </Label>
+                      <Input
+                        value={tradeSpecialty}
+                        onChange={(e) => setTradeSpecialty(e.target.value)}
+                        placeholder={t("staffMember.quickAdd.tradeSpecialtyPlaceholder")}
+                        dir="auto"
+                        maxLength={120}
+                        className="border-nx-line bg-nx-surface text-nx-ink"
+                      />
+                    </div>
+                    {workerCategory === "2" && (
+                      <>
+                        <div className="space-y-1.5">
+                          <Label className="text-xs text-nx-ink-2">
+                            {t("staffMember.quickAdd.subcontractorName")}
+                          </Label>
+                          <Input
+                            value={subcontractorName}
+                            onChange={(e) => setSubcontractorName(e.target.value)}
+                            placeholder={t("staffMember.quickAdd.subcontractorNamePlaceholder")}
+                            dir="auto"
+                            maxLength={150}
+                            className="border-nx-line bg-nx-surface text-nx-ink"
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-xs text-nx-ink-2">
+                            {t("staffMember.quickAdd.subcontractReference")}
+                          </Label>
+                          <Input
+                            value={subcontractReference}
+                            onChange={(e) => setSubcontractReference(e.target.value)}
+                            placeholder={t("staffMember.quickAdd.subcontractReferencePlaceholder")}
+                            dir="ltr"
+                            maxLength={80}
+                            className="border-nx-line bg-nx-surface text-nx-ink"
+                          />
+                        </div>
+                      </>
+                    )}
+                    <div className="sm:col-span-2 flex items-center justify-between rounded border border-nx-line px-3 py-2">
+                      <span className="text-xs text-nx-ink">
+                        {t("staffMember.quickAdd.subjectToSocialInsurance")}
+                      </span>
+                      <Switch
+                        checked={isSubjectToSocialInsurance}
+                        onCheckedChange={setIsSubjectToSocialInsurance}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>

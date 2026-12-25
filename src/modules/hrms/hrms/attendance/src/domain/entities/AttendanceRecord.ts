@@ -238,6 +238,7 @@ export interface SubmitAttendanceCorrectionRequest {
 export interface ApproveOvertimeRequest {
   approvedMinutes: number;
   notes?: string | null;
+  overtimeCategory?: number | null;
 }
 
 export interface ConfirmAbsenceRequest {

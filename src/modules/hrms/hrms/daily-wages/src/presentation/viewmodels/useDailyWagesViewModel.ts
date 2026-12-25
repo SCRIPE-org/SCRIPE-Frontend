@@ -34,7 +34,15 @@ export function useDailyWagesViewModel() {
   const qc = useQueryClient();
 
   const [open, setOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("entries");
   const [form, setForm] = useState<DailyWageFormState>(createInitialForm);
+  const [musterProjectId, setMusterProjectId] = useState("");
+  const [musterSiteId, setMusterSiteId] = useState("");
+  const [musterDate, setMusterDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [musterAutoSubmit, setMusterAutoSubmit] = useState(true);
+  const [musterDraft, setMusterDraft] = useState<
+    Record<string, { state: number; overtimeUnits: string; notes: string }>
+  >({});
 
   const entriesQ = useQuery({
     queryKey: ["hrms-daily-wages", tenantScope],
@@ -52,11 +60,57 @@ export function useDailyWagesViewModel() {
     queryKey: ["hrms-sites", tenantScope, "dw"],
     queryFn: () => hrmsContainer.projectsRepository.listSites(),
   });
+  const musterCrewQ = useQuery({
+    queryKey: ["hrms-daily-wages-muster", tenantScope, musterProjectId, musterSiteId, musterDate],
+    queryFn: () =>
+      hrmsContainer.contractingFinanceOpsRepository.getMusterCrew(
+        musterProjectId,
+        musterSiteId,
+        musterDate,
+      ),
+    enabled: activeTab === "muster" && Boolean(musterProjectId && musterSiteId && musterDate),
+  });
 
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: ["hrms-daily-wages", tenantScope] });
     void qc.invalidateQueries({ queryKey: ["hrms-daily-wages-summary", tenantScope] });
+    void qc.invalidateQueries({ queryKey: ["hrms-daily-wages-muster", tenantScope] });
   };
+
+  const musterSubmitM = useMutation({
+    mutationFn: () => {
+      const crew = musterCrewQ.data ?? [];
+      const rows = crew.map((c) => {
+        const d = musterDraft[c.staffMemberId];
+        return {
+          staffMemberId: c.staffMemberId,
+          state: d?.state ?? 1,
+          overtimeUnits: Number(d?.overtimeUnits ?? c.existingOvertimeUnits ?? 0),
+          notes: d?.notes || c.notes || undefined,
+        };
+      });
+      return hrmsContainer.contractingFinanceOpsRepository.submitMuster({
+        projectId: musterProjectId,
+        constructionSiteId: musterSiteId,
+        workDate: musterDate,
+        autoSubmit: musterAutoSubmit,
+        rows,
+      });
+    },
+    onSuccess: (res) => {
+      toast.success(
+        t("dailyWages.muster.batchSaved", {
+          batch: res.musterBatchRef,
+          created: res.createdCount,
+          updated: res.updatedCount,
+          skipped: res.absentSkippedCount,
+        }),
+      );
+      invalidate();
+    },
+    onError: (e: unknown) =>
+      toast.error(e instanceof Error ? e.message : t("dailyWages.messages.error")),
+  });
 
   const createM = useMutation({
     mutationFn: () =>
@@ -109,10 +163,15 @@ export function useDailyWagesViewModel() {
 
   const projects = projectsQ.data?.items ?? [];
   const sites = (sitesQ.data ?? []).filter((s) => !form.projectId || s.projectId === form.projectId);
+  const musterSites = (sitesQ.data ?? []).filter(
+    (s) => !musterProjectId || s.projectId === musterProjectId,
+  );
 
   return {
     open,
     setOpen,
+    activeTab,
+    setActiveTab,
     form,
     setForm,
     entries: entriesQ.data ?? [],
@@ -120,6 +179,21 @@ export function useDailyWagesViewModel() {
     summary: summaryQ.data,
     projects,
     sites,
+    musterProjectId,
+    setMusterProjectId,
+    musterSiteId,
+    setMusterSiteId,
+    musterDate,
+    setMusterDate,
+    musterAutoSubmit,
+    setMusterAutoSubmit,
+    musterSites,
+    musterCrew: musterCrewQ.data ?? [],
+    isLoadingMusterCrew: musterCrewQ.isLoading,
+    musterDraft,
+    setMusterDraft,
+    submitMuster: () => musterSubmitM.mutate(),
+    isSubmittingMuster: musterSubmitM.isPending,
     createEntry: () => createM.mutate(),
     isCreating: createM.isPending,
     runAction: (id: string, action: "submit" | "approve" | "reject") =>

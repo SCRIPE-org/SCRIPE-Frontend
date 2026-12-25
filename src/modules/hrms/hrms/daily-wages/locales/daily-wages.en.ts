@@ -2,6 +2,27 @@ export const en = {
   dailyWages: {
     title: "Daily-Wage Labour",
     subtitle: "Manage daily payable units, site overtime, approvals, and payroll sheet integration",
+    tabs: {
+      entries: "Wage Entries",
+      muster: "Foreman Crew Muster",
+    },
+    muster: {
+      title: "Daily Crew Muster Roll",
+      subtitle: "Mark assigned site crew attendance in bulk and generate daily-wage sheets",
+      selectPrompt: "Select a project, construction site, and date to load the assigned crew.",
+      emptyCrew: "No active workers are assigned to this construction site.",
+      autoSubmit: "Auto-submit entries for approval",
+      submitBatch: "Save Muster Roll",
+      saving: "Saving...",
+      present: "Present (1.0)",
+      halfDay: "Half Day (0.5)",
+      absent: "Absent (Skip)",
+      overtimeHrs: "OT Hrs",
+      subcontractor: "Subcontractor",
+      directLabour: "Direct",
+      batchSaved: "Muster batch {batch}: {created} created, {updated} updated, {skipped} absent skipped.",
+      lockedPaid: "Locked",
+    },
     actions: {
       addEntry: "Record Daily Wage",
       submit: "Submit",

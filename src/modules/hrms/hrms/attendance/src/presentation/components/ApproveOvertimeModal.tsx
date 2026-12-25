@@ -7,6 +7,7 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Badge } from "@core/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
 import type {
   AttendanceRecord,
@@ -32,12 +33,14 @@ export function ApproveOvertimeModal({
 }: ApproveOvertimeModalProps) {
   const { t } = useI18n();
   const [approvedMinutes, setApprovedMinutes] = useState<number>(0);
+  const [overtimeCategory, setOvertimeCategory] = useState<string>("1");
   const [notes, setNotes] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
 
   React.useEffect(() => {
     if (record) {
       setApprovedMinutes(record.approvedOvertimeMinutes || record.recordedOvertimeMinutes || 0);
+      setOvertimeCategory("1");
       setNotes(record.overtimeApprovalNotes ?? "");
       setLocalError(null);
     }
@@ -67,6 +70,7 @@ export function ApproveOvertimeModal({
       await onApprove({
         approvedMinutes: Number(approvedMinutes),
         notes: notes.trim() || null,
+        overtimeCategory: overtimeCategory === "0" ? null : Number(overtimeCategory),
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Approval failed";
@@ -149,6 +153,24 @@ export function ApproveOvertimeModal({
                 String(record.recordedOvertimeMinutes),
               )}
             </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold text-nx-ink">
+              {t("attendance.overtimeModal.categoryLabel")}
+            </Label>
+            <Select value={overtimeCategory} onValueChange={setOvertimeCategory}>
+              <SelectTrigger className="border-nx-line bg-nx-raised text-nx-ink text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
+                <SelectItem value="1">{t("attendance.overtimeModal.categories.daytime")}</SelectItem>
+                <SelectItem value="2">{t("attendance.overtimeModal.categories.nighttime")}</SelectItem>
+                <SelectItem value="3">{t("attendance.overtimeModal.categories.weeklyRestDay")}</SelectItem>
+                <SelectItem value="4">{t("attendance.overtimeModal.categories.publicHoliday")}</SelectItem>
+                <SelectItem value="0">{t("attendance.overtimeModal.categories.none")}</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="space-y-1.5">

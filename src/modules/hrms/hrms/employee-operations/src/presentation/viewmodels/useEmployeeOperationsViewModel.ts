@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { downloadBlobFile } from "@core/common/file-download";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { hrmsContainer } from "@modules/hrms/di";
+import type { EndOfServiceSettlementDto } from "../../../../projects/src/data/ContractingFinanceOpsData";
 
 export function useEmployeeOperationsViewModel() {
   const { t } = useI18n();
@@ -16,6 +18,8 @@ export function useEmployeeOperationsViewModel() {
   const [cstOpen, setCstOpen] = useState(false);
   const [retOpen, setRetOpen] = useState<string | null>(null);
   const [outstandingOnly, setOutstandingOnly] = useState(false);
+  const [eosbOpen, setEosbOpen] = useState(false);
+  const [clrItem, setClrItem] = useState<EndOfServiceSettlementDto | null>(null);
 
   const now = new Date();
   const [advForm, setAdvForm] = useState({
@@ -53,6 +57,23 @@ export function useEmployeeOperationsViewModel() {
     conditionAtReturn: "Good",
     returnNotes: "",
   });
+  const [eosbForm, setEosbForm] = useState({
+    staffMemberId: "",
+    terminationDate: now.toISOString().slice(0, 10),
+    reason: "1",
+    lastMonthlySalaryOverride: "",
+    unusedLeaveDaysOverride: "",
+    unpaidWagesAmount: "0",
+    otherAdjustments: "0",
+    notes: "",
+  });
+  const [clrForm, setClrForm] = useState({
+    custodyCleared: false,
+    financeCleared: false,
+    hrCleared: false,
+    siteManagerCleared: false,
+    clearanceOverrideReason: "",
+  });
 
   const advQ = useQuery({
     queryKey: ["hrms-advances", tenantScope],
@@ -66,11 +87,16 @@ export function useEmployeeOperationsViewModel() {
     queryKey: ["hrms-custody", tenantScope, outstandingOnly],
     queryFn: () => hrmsContainer.contractingFinanceOpsRepository.listCustody(outstandingOnly),
   });
+  const eosbQ = useQuery({
+    queryKey: ["hrms-eosb", tenantScope],
+    queryFn: () => hrmsContainer.contractingFinanceOpsRepository.listEndOfService(),
+  });
 
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ["hrms-advances", tenantScope] });
     void qc.invalidateQueries({ queryKey: ["hrms-penalties", tenantScope] });
     void qc.invalidateQueries({ queryKey: ["hrms-custody", tenantScope] });
+    void qc.invalidateQueries({ queryKey: ["hrms-eosb", tenantScope] });
   };
 
   const runOp = async (fn: () => Promise<unknown>) => {
@@ -145,6 +171,55 @@ export function useEmployeeOperationsViewModel() {
       toast.error(e instanceof Error ? e.message : t("employeeOps.messages.error")),
   });
 
+  const eosbCalcM = useMutation({
+    mutationFn: () =>
+      hrmsContainer.contractingFinanceOpsRepository.calculateEndOfService({
+        staffMemberId: eosbForm.staffMemberId,
+        terminationDate: eosbForm.terminationDate,
+        reason: Number(eosbForm.reason),
+        lastMonthlySalaryOverride: eosbForm.lastMonthlySalaryOverride
+          ? Number(eosbForm.lastMonthlySalaryOverride)
+          : undefined,
+        unusedLeaveDaysOverride: eosbForm.unusedLeaveDaysOverride
+          ? Number(eosbForm.unusedLeaveDaysOverride)
+          : undefined,
+        unpaidWagesAmount: Number(eosbForm.unpaidWagesAmount || 0),
+        otherAdjustments: Number(eosbForm.otherAdjustments || 0),
+        notes: eosbForm.notes || undefined,
+      }),
+    onSuccess: () => {
+      toast.success(t("employeeOps.messages.saved"));
+      setEosbOpen(false);
+      refresh();
+    },
+    onError: (e: unknown) =>
+      toast.error(e instanceof Error ? e.message : t("employeeOps.messages.error")),
+  });
+
+  const openClearance = (s: EndOfServiceSettlementDto) => {
+    setClrItem(s);
+    setClrForm({
+      custodyCleared: s.custodyCleared,
+      financeCleared: s.financeCleared,
+      hrCleared: s.hrCleared,
+      siteManagerCleared: s.siteManagerCleared,
+      clearanceOverrideReason: s.clearanceOverrideReason ?? "",
+    });
+  };
+
+  const downloadEosbPdf = async (id: string, kind: "statement" | "certificate", code: string) => {
+    try {
+      const blob =
+        kind === "statement"
+          ? await hrmsContainer.contractingFinanceOpsRepository.downloadEndOfServiceStatementPdf(id)
+          : await hrmsContainer.contractingFinanceOpsRepository.downloadExperienceCertificatePdf(id);
+      downloadBlobFile(blob, `${kind === "statement" ? "eosb-settlement" : "experience-cert"}-${code}.pdf`);
+      toast.success(t("employeeOps.messages.updated"));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t("employeeOps.messages.error"));
+    }
+  };
+
   return {
     advOpen,
     setAdvOpen,
@@ -154,6 +229,10 @@ export function useEmployeeOperationsViewModel() {
     setCstOpen,
     retOpen,
     setRetOpen,
+    eosbOpen,
+    setEosbOpen,
+    clrItem,
+    setClrItem,
     outstandingOnly,
     setOutstandingOnly,
     advForm,
@@ -164,12 +243,39 @@ export function useEmployeeOperationsViewModel() {
     setCstForm,
     retForm,
     setRetForm,
+    eosbForm,
+    setEosbForm,
+    clrForm,
+    setClrForm,
     advances: advQ.data ?? [],
     isLoadingAdvances: advQ.isLoading,
     penalties: penQ.data ?? [],
     isLoadingPenalties: penQ.isLoading,
     custody: cstQ.data ?? [],
     isLoadingCustody: cstQ.isLoading,
+    settlements: eosbQ.data ?? [],
+    isLoadingSettlements: eosbQ.isLoading,
+    calculateEosb: () => eosbCalcM.mutate(),
+    isCalculatingEosb: eosbCalcM.isPending,
+    openClearance,
+    saveClearance: () => {
+      if (!clrItem) return;
+      const targetId = clrItem.id;
+      void runOp(async () => {
+        await hrmsContainer.contractingFinanceOpsRepository.updateEndOfServiceClearance(targetId, {
+          ...clrForm,
+          clearanceOverrideReason: clrForm.clearanceOverrideReason || undefined,
+        });
+        setClrItem(null);
+      });
+    },
+    approveEosb: (id: string) =>
+      void runOp(() => hrmsContainer.contractingFinanceOpsRepository.approveEndOfService(id)),
+    finalizeEosb: (id: string) =>
+      void runOp(() => hrmsContainer.contractingFinanceOpsRepository.finalizeEndOfService(id)),
+    cancelEosb: (id: string) =>
+      void runOp(() => hrmsContainer.contractingFinanceOpsRepository.cancelEndOfService(id)),
+    downloadEosbPdf,
     createAdvance: () => advCreateM.mutate(),
     isCreatingAdvance: advCreateM.isPending,
     submitAdvance: (id: string) =>

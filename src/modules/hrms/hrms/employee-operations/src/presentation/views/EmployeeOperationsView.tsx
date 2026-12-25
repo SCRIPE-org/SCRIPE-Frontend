@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Wallet, Plus, CheckCircle2, XCircle, Send, Banknote, RotateCcw, Package } from "lucide-react";
+import { Wallet, Plus, CheckCircle2, XCircle, Send, Banknote, RotateCcw, Package, FileCheck2, Download, ShieldCheck, AlertTriangle } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
+import { Card } from "@core/ui/card";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
+import { Switch } from "@core/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
@@ -18,6 +20,7 @@ import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
 import {
   ADVANCE_STATUS_MAP,
   CUSTODY_STATUS_MAP,
+  EOSB_STATUS_MAP,
   PENALTY_STATUS_MAP,
   resolveEnumCode,
 } from "../../../../shared/utils/enumNormalize";
@@ -32,6 +35,8 @@ export function EmployeeOperationsView() {
   const canPenCreate = usePermission(HRMS_PERMISSIONS.EMPLOYEE_PENALTY_CREATE);
   const canPenApprove = usePermission(HRMS_PERMISSIONS.EMPLOYEE_PENALTY_APPROVE);
   const canCustManage = usePermission(HRMS_PERMISSIONS.EMPLOYEE_CUSTODY_MANAGE);
+  const canEosbCalc = usePermission(HRMS_PERMISSIONS.EOSB_CALCULATE);
+  const canEosbApprove = usePermission(HRMS_PERMISSIONS.EOSB_APPROVE);
 
   const advStatus = useMemo(
     (): Record<number, string> => ({
@@ -70,6 +75,17 @@ export function EmployeeOperationsView() {
     [t],
   );
 
+  const eosbStatus = useMemo(
+    (): Record<number, string> => ({
+      0: t("employeeOps.eosb.statuses.draft"),
+      1: t("employeeOps.eosb.statuses.pendingClearance"),
+      2: t("employeeOps.eosb.statuses.approved"),
+      3: t("employeeOps.eosb.statuses.finalized"),
+      4: t("employeeOps.eosb.statuses.cancelled"),
+    }),
+    [t],
+  );
+
   return (
     <div className="space-y-6 p-4 md:p-6">
       <div>
@@ -80,7 +96,7 @@ export function EmployeeOperationsView() {
       </div>
 
       <Tabs defaultValue="advances" className="space-y-4">
-        <TabsList>
+        <TabsList className="max-w-full overflow-x-auto flex-nowrap justify-start">
           <TabsTrigger value="advances">
             <Banknote className="me-1.5 h-4 w-4" /> {t("employeeOps.tabs.advances")}
           </TabsTrigger>
@@ -89,6 +105,9 @@ export function EmployeeOperationsView() {
           </TabsTrigger>
           <TabsTrigger value="custody">
             <Package className="me-1.5 h-4 w-4" /> {t("employeeOps.tabs.custody")}
+          </TabsTrigger>
+          <TabsTrigger value="eosb">
+            <FileCheck2 className="me-1.5 h-4 w-4" /> {t("employeeOps.tabs.eosb")}
           </TabsTrigger>
         </TabsList>
 
@@ -390,6 +409,113 @@ export function EmployeeOperationsView() {
                       {t("employeeOps.actions.markReturned")}
                     </Button>
                   ) : null,
+              },
+            ]}
+          />
+        </TabsContent>
+        <TabsContent value="eosb" className="space-y-3">
+          {canEosbCalc && (
+            <div className="flex justify-end">
+              <Button onClick={() => vm.setEosbOpen(true)}>
+                <Plus className="me-1.5 h-4 w-4" /> {t("employeeOps.eosb.calculate")}
+              </Button>
+            </div>
+          )}
+          <TanStackCrudTable
+            tableId="hrms.ops.eosb"
+            data={vm.settlements}
+            loading={vm.isLoadingSettlements}
+            hideToolbar
+            hidePagination
+            emptyMessage={t("employeeOps.eosb.empty")}
+            columns={[
+              {
+                key: "settlementNumber",
+                label: t("employeeOps.fields.number"),
+                render: (_v, r) => (
+                  <span className="font-mono text-xs font-semibold" dir="ltr">
+                    {r.settlementNumber}
+                  </span>
+                ),
+              },
+              {
+                key: "employeeName",
+                label: t("employeeOps.fields.employee"),
+                render: (_v, r) => (
+                  <div>
+                    <div className="font-medium">{r.employeeName}</div>
+                    <div className="font-mono text-xs text-nx-ink-3" dir="ltr">
+                      {r.employeeCode} · {r.serviceYears.toFixed(2)}y
+                    </div>
+                  </div>
+                ),
+              },
+              {
+                key: "terminationDate",
+                label: t("employeeOps.eosb.terminationDate"),
+                render: (_v, r) => <span>{formatHrmsDate(r.terminationDate, language)}</span>,
+              },
+              {
+                key: "netSettlementAmount",
+                label: t("employeeOps.eosb.netSettlement"),
+                render: (_v, r) => (
+                  <span className="font-mono font-semibold" dir="ltr">
+                    {r.isRedacted
+                      ? "•••"
+                      : `${r.currency} ${Number(r.netSettlementAmount ?? 0).toFixed(2)}`}
+                  </span>
+                ),
+              },
+              {
+                key: "outstandingCustodyCount",
+                label: t("employeeOps.tabs.custody"),
+                render: (_v, r) =>
+                  r.outstandingCustodyCount > 0 ? (
+                    <Badge variant="destructive">{r.outstandingCustodyCount}</Badge>
+                  ) : (
+                    <Badge variant="default">OK</Badge>
+                  ),
+              },
+              {
+                key: "status",
+                label: t("employeeOps.fields.status"),
+                render: (_v, r) => (
+                  <Badge variant="secondary">
+                    {eosbStatus[resolveEnumCode(r.status, EOSB_STATUS_MAP)] ?? String(r.status)}
+                  </Badge>
+                ),
+              },
+              {
+                key: "id",
+                label: "",
+                render: (_v, r) => {
+                  const st = resolveEnumCode(r.status, EOSB_STATUS_MAP);
+                  return (
+                    <div className="flex flex-wrap justify-end gap-1">
+                      {canEosbCalc && (st === 0 || st === 1) && (
+                        <Button size="sm" variant="outline" onClick={() => vm.openClearance(r)}>
+                          <ShieldCheck className="me-1 h-3.5 w-3.5" /> {t("employeeOps.eosb.clearance")}
+                        </Button>
+                      )}
+                      {canEosbApprove && (st === 0 || st === 1) && (
+                        <Button size="sm" variant="ghost" title={t("employeeOps.eosb.approve")} onClick={() => vm.approveEosb(r.id)}>
+                          <CheckCircle2 className="h-4 w-4 text-success" />
+                        </Button>
+                      )}
+                      {canEosbApprove && st === 2 && (
+                        <Button size="sm" variant="outline" onClick={() => vm.finalizeEosb(r.id)}>
+                          {t("employeeOps.eosb.finalize")}
+                        </Button>
+                      )}
+                      <Button size="sm" variant="ghost" title={t("employeeOps.eosb.statementPdf")} onClick={() => void vm.downloadEosbPdf(r.id, "statement", r.settlementNumber)}>
+                        <Download className="h-4 w-4" />
+                      </Button>
+                      <Button size="sm" variant="ghost" title={t("employeeOps.eosb.experienceCertPdf")} onClick={() => void vm.downloadEosbPdf(r.id, "certificate", r.employeeCode || r.settlementNumber)}>
+                        <FileCheck2 className="h-4 w-4 text-primary" />
+                      </Button>
+                    </div>
+                  );
+                },
               },
             ]}
           />
@@ -721,6 +847,182 @@ export function EmployeeOperationsView() {
               {t("employeeOps.actions.cancel")}
             </Button>
             <Button onClick={vm.returnCustody}>{t("employeeOps.actions.markReturned")}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Calculate EOSB Dialog */}
+      <Dialog open={vm.eosbOpen} onOpenChange={vm.setEosbOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{t("employeeOps.eosb.calculate")}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label>{t("employeeOps.fields.employee")} *</Label>
+              <StaffMemberSearchPicker
+                value={vm.eosbForm.staffMemberId}
+                onChange={(v) =>
+                  vm.setEosbForm({ ...vm.eosbForm, staffMemberId: typeof v === "string" ? v : "" })
+                }
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>{t("employeeOps.eosb.terminationDate")} *</Label>
+                <Input
+                  type="date"
+                  value={vm.eosbForm.terminationDate}
+                  onChange={(e) => vm.setEosbForm({ ...vm.eosbForm, terminationDate: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>{t("employeeOps.eosb.reason")} *</Label>
+                <Select
+                  value={vm.eosbForm.reason}
+                  onValueChange={(v) => vm.setEosbForm({ ...vm.eosbForm, reason: v })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="1">{t("employeeOps.eosb.reasons.resignation")}</SelectItem>
+                    <SelectItem value="2">{t("employeeOps.eosb.reasons.employerTermination")}</SelectItem>
+                    <SelectItem value="3">{t("employeeOps.eosb.reasons.contractExpiry")}</SelectItem>
+                    <SelectItem value="4">{t("employeeOps.eosb.reasons.retirement")}</SelectItem>
+                    <SelectItem value="5">{t("employeeOps.eosb.reasons.mutualAgreement")}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label>{t("employeeOps.eosb.salaryOverride")}</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  dir="ltr"
+                  value={vm.eosbForm.lastMonthlySalaryOverride}
+                  onChange={(e) =>
+                    vm.setEosbForm({ ...vm.eosbForm, lastMonthlySalaryOverride: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <Label>{t("employeeOps.eosb.leaveOverride")}</Label>
+                <Input
+                  type="number"
+                  step="0.5"
+                  min="0"
+                  dir="ltr"
+                  value={vm.eosbForm.unusedLeaveDaysOverride}
+                  onChange={(e) =>
+                    vm.setEosbForm({ ...vm.eosbForm, unusedLeaveDaysOverride: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <Label>{t("employeeOps.eosb.unpaidWages")}</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  dir="ltr"
+                  value={vm.eosbForm.unpaidWagesAmount}
+                  onChange={(e) =>
+                    vm.setEosbForm({ ...vm.eosbForm, unpaidWagesAmount: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <Label>{t("employeeOps.eosb.otherAdjustments")}</Label>
+                <Input
+                  type="number"
+                  dir="ltr"
+                  value={vm.eosbForm.otherAdjustments}
+                  onChange={(e) =>
+                    vm.setEosbForm({ ...vm.eosbForm, otherAdjustments: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => vm.setEosbOpen(false)}>
+              {t("employeeOps.actions.cancel")}
+            </Button>
+            <Button
+              disabled={!vm.eosbForm.staffMemberId || vm.isCalculatingEosb}
+              onClick={vm.calculateEosb}
+            >
+              {t("employeeOps.eosb.calculate")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Clearance Checklist Dialog */}
+      <Dialog open={Boolean(vm.clrItem)} onOpenChange={(o) => !o && vm.setClrItem(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t("employeeOps.eosb.clearance")}</DialogTitle>
+          </DialogHeader>
+          {vm.clrItem && (
+            <div className="space-y-3">
+              {vm.clrItem.outstandingCustodyCount > 0 && (
+                <Card className="flex items-start gap-2 border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                  <span>
+                    {t("employeeOps.eosb.custodyWarning", {
+                      count: vm.clrItem.outstandingCustodyCount,
+                    })}
+                  </span>
+                </Card>
+              )}
+              <div className="flex items-center justify-between rounded border border-nx-line p-2.5 text-sm">
+                <span>{t("employeeOps.eosb.custodyCleared")}</span>
+                <Switch
+                  checked={vm.clrForm.custodyCleared}
+                  onCheckedChange={(v) => vm.setClrForm({ ...vm.clrForm, custodyCleared: v })}
+                />
+              </div>
+              <div className="flex items-center justify-between rounded border border-nx-line p-2.5 text-sm">
+                <span>{t("employeeOps.eosb.financeCleared")}</span>
+                <Switch
+                  checked={vm.clrForm.financeCleared}
+                  onCheckedChange={(v) => vm.setClrForm({ ...vm.clrForm, financeCleared: v })}
+                />
+              </div>
+              <div className="flex items-center justify-between rounded border border-nx-line p-2.5 text-sm">
+                <span>{t("employeeOps.eosb.hrCleared")}</span>
+                <Switch
+                  checked={vm.clrForm.hrCleared}
+                  onCheckedChange={(v) => vm.setClrForm({ ...vm.clrForm, hrCleared: v })}
+                />
+              </div>
+              <div className="flex items-center justify-between rounded border border-nx-line p-2.5 text-sm">
+                <span>{t("employeeOps.eosb.siteManagerCleared")}</span>
+                <Switch
+                  checked={vm.clrForm.siteManagerCleared}
+                  onCheckedChange={(v) => vm.setClrForm({ ...vm.clrForm, siteManagerCleared: v })}
+                />
+              </div>
+              {vm.clrItem.outstandingCustodyCount > 0 && (
+                <div>
+                  <Label className="text-xs">{t("employeeOps.eosb.overrideReason")}</Label>
+                  <Input
+                    value={vm.clrForm.clearanceOverrideReason}
+                    onChange={(e) =>
+                      vm.setClrForm({ ...vm.clrForm, clearanceOverrideReason: e.target.value })
+                    }
+                  />
+                </div>
+              )}
+              <p className="text-[11px] text-nx-ink-3">{vm.clrItem.legalDisclaimer}</p>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => vm.setClrItem(null)}>
+              {t("employeeOps.actions.cancel")}
+            </Button>
+            <Button onClick={vm.saveClearance}>{t("employeeOps.eosb.saveClearance")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

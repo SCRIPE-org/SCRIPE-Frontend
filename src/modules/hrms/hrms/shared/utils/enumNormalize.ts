@@ -107,3 +107,33 @@ export const BANK_ITEM_STATUS_MAP: Record<string, number> = {
   InvalidIban: 3,
   ZeroNetPayable: 4,
 };
+
+export const EGYPTIAN_OT_CATEGORY_MAP: Record<string, number> = {
+  None: 0,
+  Daytime: 1,
+  Nighttime: 2,
+  WeeklyRestDay: 3,
+  PublicHoliday: 4,
+};
+
+export const EOSB_REASON_MAP: Record<string, number> = {
+  Resignation: 1,
+  EmployerTermination: 2,
+  ContractExpiry: 3,
+  Retirement: 4,
+  MutualAgreement: 5,
+};
+
+export const EOSB_STATUS_MAP: Record<string, number> = {
+  Draft: 0,
+  PendingClearance: 1,
+  Approved: 2,
+  Finalized: 3,
+  Cancelled: 4,
+};
+
+export const MUSTER_STATE_MAP: Record<string, number> = {
+  Present: 1,
+  HalfDay: 2,
+  Absent: 3,
+};

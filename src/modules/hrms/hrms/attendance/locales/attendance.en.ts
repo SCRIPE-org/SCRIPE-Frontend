@@ -85,7 +85,15 @@ export const attendanceEn = {
       notesLabel: "Authorization Notes (Optional)",
       notesPlaceholder: "E.g., Approved for inventory reconciliation deadline.",
       disclaimer:
-        "Approval records authorized operational overtime for reporting. It explicitly does not generate payroll transactions or statutory payout rates.",
+        "Categorized overtime applies Egyptian Labor Law multipliers automatically in payroll (1.35x Daytime, 1.70x Nighttime, 2.00x Rest Day / Public Holiday). Legacy mode preserves manual review.",
+      categoryLabel: "Statutory Overtime Policy",
+      categories: {
+        none: "Default (Legacy / Manual Review)",
+        daytime: "Daytime Overtime (1.35x)",
+        nighttime: "Nighttime Overtime (1.70x)",
+        weeklyRestDay: "Weekly Rest Day (2.00x)",
+        publicHoliday: "Public Holiday (2.00x)",
+      },
       submitting: "Authorizing...",
       submit: "Authorize Overtime",
       negativeError: "Approved overtime minutes cannot be negative.",
