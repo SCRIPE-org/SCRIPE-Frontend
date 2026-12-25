@@ -549,7 +549,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
 
     permMap = await fetchAhlyPermissions(request, ahlyToken);
     for (const code of [
-      "parties.view",
+      "contacts.view",
       "crm.overview.read",
       "crm.leads.read",
       "crm.accounts.read",
@@ -675,7 +675,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       ahlyToken,
       snap,
       [
-        permMap.get("parties.view")!,
+        permMap.get("contacts.view")!,
         permMap.get("crm.leads.read")!,
         permMap.get("crm.accounts.read")!,
       ],
@@ -695,7 +695,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       await resetBrowserSession(page);
       await loginViaUi(page, admin.email, adminPwd);
 
-      // Multi-workspace (party-kernel + crm) -> lands on /hub
+      // Multi-workspace (contacts + crm) -> lands on /hub
       await page.waitForURL((url) => url.pathname === "/hub", { timeout: 20_000 });
       const crmTile = page.getByRole("button", { name: /^CRM/i }).first();
       await expect(crmTile).toBeVisible({ timeout: 15_000 });
@@ -748,7 +748,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       request,
       ahlyToken,
       snap,
-      [permMap.get("parties.view")!, permMap.get("employment-records.view")!],
+      [permMap.get("contacts.view")!, permMap.get("employment-records.view")!],
       [],
     );
     const admin = await createEphemeralAdmin(
@@ -808,7 +808,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       ahlyToken,
       snap,
       [
-        permMap.get("parties.view")!,
+        permMap.get("contacts.view")!,
         permMap.get("crm.overview.read")!,
         permMap.get("crm.leads.read")!,
         permMap.get("crm.accounts.read")!,
@@ -971,7 +971,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       ahlyToken,
       snap,
       [
-        permMap.get("parties.view")!,
+        permMap.get("contacts.view")!,
         permMap.get("crm.overview.read")!,
         permMap.get("crm.leads.read")!,
         permMap.get("crm.accounts.read")!,
@@ -1393,7 +1393,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       ahlyToken,
       snap,
       [
-        permMap.get("parties.view")!,
+        permMap.get("contacts.view")!,
         permMap.get("crm.overview.read")!,
         permMap.get("crm.leads.read")!,
         permMap.get("crm.accounts.read")!,
@@ -1554,7 +1554,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       ahlyToken,
       snap,
       [
-        permMap.get("parties.view")!,
+        permMap.get("contacts.view")!,
         permMap.get("crm.overview.read")!,
         permMap.get("crm.leads.read")!,
         permMap.get("crm.accounts.read")!,

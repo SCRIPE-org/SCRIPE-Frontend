@@ -1096,7 +1096,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     );
     await page.keyboard.press("Escape");
 
-    await page.goto("/party-kernel/parties");
+    await page.goto("/contacts/directory");
     const partyMenuBtn = await assertTableRowHasCompactDropdownAndZeroOverlap(page);
     await partyMenuBtn.click();
     const partyMenuContent = page.locator('[role="menu"]').first();
@@ -1310,16 +1310,16 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await expect(msDialog).toBeHidden({ timeout: 10_000 });
 
     // -------------------------------------------------------------------------
-    // 11. Zero-Config Contact Points Auto-Discovery (/party-kernel/contact-points)
+    // 11. Zero-Config Contact Points Auto-Discovery (/contacts/contact-points)
     //     Screenshot 20
     // -------------------------------------------------------------------------
-    await page.goto("/party-kernel/contact-points");
-    await expect(page).toHaveURL(/\/party-kernel\/contact-points/, {
+    await page.goto("/contacts/contact-points");
+    await expect(page).toHaveURL(/\/contacts\/contact-points/, {
       timeout: 15_000,
     });
-    const cpTrigger = page.getByTestId("dx-trigger-party.contact-point").first();
+    const cpTrigger = page.getByTestId("dx-trigger-contacts.contact-point").first();
     await expect(cpTrigger).toBeVisible({ timeout: 25_000 });
-    await openDxDropdownAndClick(page, "party.contact-point", "dx-import-party.contact-point");
+    await openDxDropdownAndClick(page, "contacts.contact-point", "dx-import-contacts.contact-point");
 
     const cpDialog = page.getByTestId("data-exchange-studio-overlay").first();
     await expect(cpDialog).toBeVisible({ timeout: 15_000 });
@@ -1344,13 +1344,13 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     const cpMappingRow = cpDialog.locator("table tbody tr").first();
     await expect(cpMappingRow).toBeVisible({ timeout: 15_000 });
-    await expect(cpDialog.getByText(/party\.contact-point/i).first()).toBeVisible({
+    await expect(cpDialog.getByText(/contacts\.contact-point/i).first()).toBeVisible({
       timeout: 10_000,
     });
 
     await captureSteadyScreenshot(
       page,
-      "20-party-kernel-contact-points-data-exchange.png",
+      "20-contacts-contact-points-data-exchange.png",
       cpMappingRow,
     );
     await closeStudioWithConfirmIfNeeded(page, cpDialog);
@@ -2008,10 +2008,10 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     // -------------------------------------------------------------------------
     // Flow 4: Automatic Backend-Driven Multi-Sheet Migration Discovery
-    //         (/crm/leads 5-sheet, /party-kernel/parties 3-sheet, /data-exchange row action)
+    //         (/crm/leads 5-sheet, /contacts/directory 3-sheet, /data-exchange row action)
     //         Screenshots 40 & 41
     // -------------------------------------------------------------------------
-    await page.goto("/party-kernel/parties");
+    await page.goto("/contacts/directory");
     const partyDxTrigger = page.locator('[data-testid^="dx-trigger-"]').first();
     await expect(partyDxTrigger).toBeVisible({ timeout: 25_000 });
     await partyDxTrigger.click();
@@ -2020,7 +2020,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     await captureSteadyScreenshot(
       page,
-      "40-party-kernel-auto-multisheet-dropdown.png",
+      "40-contacts-auto-multisheet-dropdown.png",
       partyMultiSheetItem,
     );
     await page.keyboard.press("Escape");

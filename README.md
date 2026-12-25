@@ -35,7 +35,7 @@ src/
 
 | Domain Group                 | Sub-Modules (`src/modules/`)                                              |
 | ---------------------------- | ------------------------------------------------------------------------- |
-| **Platform Core & Identity** | `admin`, `organization-core`, `party-kernel`, `shared`                    |
+| **Platform Core & Identity** | `admin`, `organization-core`, `contacts`, `shared`                    |
 | **Commercial & Operations**  | `billing`, `catalog-pricing`, `crm`, `finance`, `hrms`, `work-management` |
 | **Extensibility & Insights** | `analytics`, `custom-fields`, `marketplace`, `media`, `plugins`           |
 | **Sports & Verticals**       | `academy`, `venue`                                                        |
