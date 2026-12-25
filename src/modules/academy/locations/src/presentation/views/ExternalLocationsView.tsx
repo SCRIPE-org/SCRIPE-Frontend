@@ -368,7 +368,7 @@ export function ExternalLocationsView() {
   return (
     <AcademyWorkspaceGate routePattern="/academy/locations">
       {!vm.canView ? (
-        <div className="mx-auto my-12 max-w-xl p-6" dir={direction}>
+        <div className="mx-auto my-12 max-w-xl" dir={direction}>
           <Alert variant="destructive">
             <ShieldAlert className="size-4" aria-hidden="true" />
             <AlertTitle className="font-semibold text-nx-ink">
@@ -380,7 +380,7 @@ export function ExternalLocationsView() {
           </Alert>
         </div>
       ) : (
-        <div className="mx-auto max-w-[1600px] space-y-6 p-4 text-nx-ink sm:p-6" dir={direction}>
+        <div className="mx-auto max-w-[1600px] space-y-6 text-nx-ink" dir={direction}>
           <PageHeader
             icon={MapPin}
             title={t("academyLocations.title")}
@@ -389,7 +389,7 @@ export function ExternalLocationsView() {
               <div className="flex flex-wrap items-center gap-2">
                 <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs">
                   <Link href="/academy">
-                    <ArrowLeft className="size-3.5" aria-hidden="true" />
+                    <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden="true" />
                     {t("academyLocations.operationsHub")}
                   </Link>
                 </Button>

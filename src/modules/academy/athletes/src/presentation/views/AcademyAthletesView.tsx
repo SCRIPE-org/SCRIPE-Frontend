@@ -31,7 +31,7 @@ function AthletesWorkspace() {
   const vm = useAcademyAthletesViewModel();
   if (!vm.canView) {
     return (
-      <div dir={direction} className="p-6">
+      <div dir={direction}>
         <Alert variant="destructive">
           <ShieldAlert className="h-4 w-4" aria-hidden="true" />
           <AlertTitle>{t("academyAthletes.unauthorizedTitle")}</AlertTitle>
@@ -55,7 +55,7 @@ function AthletesPage({ vm }: { vm: AthleteModel }) {
   if (!vm.canUpdate && addSportTargetAthlete) setAddSportTargetAthlete(null);
   const openIntake = useCallback(() => setShowIntakeWizard(true), []);
   return (
-    <div dir={direction} className="space-y-4 p-4 md:p-6">
+    <div dir={direction} className="space-y-4">
       <PageHeader
         compact
         icon={Users}

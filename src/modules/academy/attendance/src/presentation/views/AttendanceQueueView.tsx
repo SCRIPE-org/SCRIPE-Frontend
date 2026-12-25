@@ -74,7 +74,7 @@ export function AttendanceQueueView() {
     <AcademyWorkspaceGate>
       <div
         dir={direction}
-        className="relative min-h-[calc(100vh-3.5rem)] w-full bg-nx-surface text-nx-ink p-4 md:p-6 space-y-6"
+        className="relative w-full text-nx-ink space-y-6"
       >
         <div className="rounded-2xl border border-nx-line bg-nx-raised p-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

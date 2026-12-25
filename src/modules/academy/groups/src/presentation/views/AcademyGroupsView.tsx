@@ -500,7 +500,7 @@ export function AcademyGroupsView() {
   if (!vm.canView) {
     return (
       <AcademyWorkspaceGate>
-        <div dir={direction} className="p-6">
+        <div dir={direction}>
           <Alert variant="destructive">
             <ShieldAlert className="h-4 w-4" aria-hidden="true" />
             <AlertTitle>{t("academyGroups.unauthorizedTitle")}</AlertTitle>
@@ -513,7 +513,7 @@ export function AcademyGroupsView() {
 
   return (
     <AcademyWorkspaceGate>
-      <div dir={direction} className="p-4 md:p-6 space-y-4">
+      <div dir={direction} className="space-y-4">
         {seasonFilter && (
           <div className="flex items-center justify-between p-3 rounded-xl border border-nx-accent bg-nx-accent-wash text-xs">
             <span className="font-semibold text-nx-ink">

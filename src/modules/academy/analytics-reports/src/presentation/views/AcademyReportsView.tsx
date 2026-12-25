@@ -28,7 +28,7 @@ export function AcademyReportsView() {
   if (!vm.canView) {
     return (
       <AcademyWorkspaceGate routePattern="/academy/reports">
-        <div className="mx-auto my-12 max-w-xl p-6" dir={direction}>
+        <div className="mx-auto my-12 max-w-xl" dir={direction}>
           <Alert variant="destructive">
             <ShieldAlert className="h-4 w-4" aria-hidden="true" />
             <AlertTitle>{t("academy.reports.unauthorized.title")}</AlertTitle>
@@ -54,7 +54,7 @@ export function AcademyReportsView() {
 
   return (
     <AcademyWorkspaceGate routePattern="/academy/reports">
-      <div dir={direction} className="mx-auto max-w-[1600px] space-y-6 p-4 text-nx-ink sm:p-6">
+      <div dir={direction} className="mx-auto max-w-[1600px] space-y-6 text-nx-ink">
         <PageHeader
           title={t("academy.reports.title")}
           description={t("academy.reports.subtitle")}

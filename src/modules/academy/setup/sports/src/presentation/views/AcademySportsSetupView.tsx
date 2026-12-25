@@ -69,7 +69,7 @@ export function AcademySportsSetupView() {
   if (!vm.canView) {
     return (
       <AcademyWorkspaceGate routePattern="/academy/setup/sports">
-        <div className="p-6" dir={direction}>
+        <div dir={direction}>
           <Alert variant="destructive">
             <ShieldAlert className="h-4 w-4" />
             <AlertTitle>{t("academy.sportsSetup.unauthorized.title")}</AlertTitle>
@@ -82,7 +82,7 @@ export function AcademySportsSetupView() {
 
   return (
     <AcademyWorkspaceGate routePattern="/academy/setup/sports">
-      <div className="mx-auto max-w-[1600px] space-y-6 p-4 text-nx-ink sm:p-6" dir={direction}>
+      <div className="mx-auto max-w-[1600px] space-y-6 text-nx-ink" dir={direction}>
         <PageHeader
           title={t("academy.sportsSetup.title")}
           description={t("academy.sportsSetup.subtitle")}

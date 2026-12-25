@@ -561,7 +561,7 @@ export function SessionsListView({ initialGroupId }: { initialGroupId?: string }
   if (!canView) {
     return (
       <AcademyWorkspaceGate>
-        <div dir={direction} className="p-4 md:p-6">
+        <div dir={direction}>
           <SessionFailure error="forbidden" copy={copy} />
         </div>
       </AcademyWorkspaceGate>
@@ -570,7 +570,7 @@ export function SessionsListView({ initialGroupId }: { initialGroupId?: string }
 
   return (
     <AcademyWorkspaceGate>
-      <div dir={direction} className="space-y-4 p-4 md:p-6">
+      <div dir={direction} className="space-y-4">
         {vmInput.group && (
           <div className="flex items-center justify-between p-3 rounded-xl border border-nx-accent bg-nx-accent-wash text-xs">
             <div className="flex items-center gap-2">
