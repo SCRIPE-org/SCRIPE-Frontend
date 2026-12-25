@@ -89,7 +89,7 @@ describe("InlineAddCustomFieldDialog", () => {
     const { usePermission } = await import("@core/hooks/use-permission");
     vi.mocked(usePermission).mockReturnValueOnce(false);
 
-    render(<InlineAddCustomFieldDialog entityTypeKey="party.person" onCreated={vi.fn()} />);
+    render(<InlineAddCustomFieldDialog entityTypeKey="contacts.person" onCreated={vi.fn()} />);
 
     // Outside a loaded I18nProvider, t() returns the raw key (same convention
     // used throughout this codebase's component tests, e.g. "common.save"
@@ -100,7 +100,7 @@ describe("InlineAddCustomFieldDialog", () => {
 
   it("opens a dialog, submits with entityTypeKey pre-set, and calls onCreated on success", async () => {
     const onCreated = vi.fn();
-    render(<InlineAddCustomFieldDialog entityTypeKey="party.person" onCreated={onCreated} />);
+    render(<InlineAddCustomFieldDialog entityTypeKey="contacts.person" onCreated={onCreated} />);
 
     fireEvent.click(screen.getByText("customField.inlineAdd.trigger"));
 
@@ -115,7 +115,7 @@ describe("InlineAddCustomFieldDialog", () => {
     await waitFor(() =>
       expect(createMock).toHaveBeenCalledWith(
         expect.objectContaining({
-          entityTypeKey: "party.person",
+          entityTypeKey: "contacts.person",
           key: "nationality",
           labelEn: "Nationality",
         }),
@@ -125,7 +125,7 @@ describe("InlineAddCustomFieldDialog", () => {
   });
 
   it("submits placeholder text for a Text-type field", async () => {
-    render(<InlineAddCustomFieldDialog entityTypeKey="party.person" onCreated={vi.fn()} />);
+    render(<InlineAddCustomFieldDialog entityTypeKey="contacts.person" onCreated={vi.fn()} />);
     fireEvent.click(screen.getByText("customField.inlineAdd.trigger"));
 
     fireEvent.change(screen.getByLabelText("customField.fields.key"), {
@@ -174,7 +174,7 @@ describe("InlineAddCustomFieldDialog", () => {
     });
 
     it("offers isGlobal switch in pure platform context, defaulting safely to false", () => {
-      render(<InlineAddCustomFieldDialog entityTypeKey="party.person" onCreated={vi.fn()} />);
+      render(<InlineAddCustomFieldDialog entityTypeKey="contacts.person" onCreated={vi.fn()} />);
       fireEvent.click(screen.getByText("customField.inlineAdd.trigger"));
 
       const isGlobalSwitch = screen.getByRole("switch", { name: "customField.fields.isGlobal" });
@@ -182,7 +182,7 @@ describe("InlineAddCustomFieldDialog", () => {
     });
 
     it("submits isGlobal:true only after toggling the isGlobal switch", async () => {
-      render(<InlineAddCustomFieldDialog entityTypeKey="party.person" onCreated={vi.fn()} />);
+      render(<InlineAddCustomFieldDialog entityTypeKey="contacts.person" onCreated={vi.fn()} />);
       fireEvent.click(screen.getByText("customField.inlineAdd.trigger"));
 
       fireEvent.click(screen.getByRole("switch", { name: "customField.fields.isGlobal" }));
@@ -207,7 +207,7 @@ describe("InlineAddCustomFieldDialog", () => {
         isInTenantWorld: true,
       } as any);
 
-      render(<InlineAddCustomFieldDialog entityTypeKey="party.person" onCreated={vi.fn()} />);
+      render(<InlineAddCustomFieldDialog entityTypeKey="contacts.person" onCreated={vi.fn()} />);
       fireEvent.click(screen.getByText("customField.inlineAdd.trigger"));
 
       expect(
@@ -262,7 +262,7 @@ describe("InlineAddCustomFieldDialog", () => {
 
       const { unmount } = render(
         <FreshDialog
-          entityTypeKey="party.person"
+          entityTypeKey="contacts.person"
           entityDisplayName="Party People"
           onCreated={vi.fn()}
         />,
@@ -274,10 +274,10 @@ describe("InlineAddCustomFieldDialog", () => {
       unmount();
 
       tSpy.mockClear();
-      render(<FreshDialog entityTypeKey="party.person" onCreated={vi.fn()} />);
+      render(<FreshDialog entityTypeKey="contacts.person" onCreated={vi.fn()} />);
       fireEvent.click(screen.getByText("customField.inlineAdd.trigger"));
       expect(tSpy).toHaveBeenCalledWith("customField.inlineAdd.dialogTitle", {
-        entity: "party.person",
+        entity: "contacts.person",
       });
     });
   });

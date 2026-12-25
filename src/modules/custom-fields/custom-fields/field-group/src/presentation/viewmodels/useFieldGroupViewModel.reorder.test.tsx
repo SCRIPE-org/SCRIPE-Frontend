@@ -50,7 +50,7 @@ vi.mock("@core/providers/tenant-context-provider", () => ({
   useTenantContext: () => tenantState,
 }));
 
-const ENTITY_TYPE = "party.person";
+const ENTITY_TYPE = "contacts.person";
 
 function group(id: string, labelEn: string, sortOrder: number, isGlobal = false): FieldGroupJson {
   return {

@@ -45,7 +45,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({ t: (key: string) => key, language: i18nState.language }),
 }));
 
-const ENTITY_TYPE = "party.person";
+const ENTITY_TYPE = "contacts.person";
 
 function group(
   id: string,

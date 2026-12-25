@@ -58,11 +58,11 @@ vi.mock("@core/hooks/use-enhanced-toast", () => ({
 
 const ENTITY_TYPES: EntityTypeInfo[] = [
   {
-    key: "party.person",
+    key: "contacts.person",
     owningModule: "Party",
     displayNameEn: "Person",
     displayNameAr: "شخص",
-    permissionResource: "party-people",
+    permissionResource: "person-profiles",
   },
   {
     key: "media.file",
@@ -173,7 +173,7 @@ describe("useValueExportViewModel — permission filtering", () => {
   });
 
   it("withholds exactly ONE entity type's view permission, grants the rest -- only that one is excluded", async () => {
-    // party-people withheld; media.file granted. This is the test the definitions export's own
+    // person-profiles withheld; media.file granted. This is the test the definitions export's own
     // permission gate cannot need: granting nothing, or granting everything, cannot tell "the gate
     // checks the right resource" apart from "the gate always passes" or "always fails".
     setup(workbook());
@@ -184,7 +184,7 @@ describe("useValueExportViewModel — permission filtering", () => {
 
     const keys = result.current.entityTypes.map((item) => item.key);
     expect(keys).toContain("media.file");
-    expect(keys).not.toContain("party.person");
+    expect(keys).not.toContain("contacts.person");
     // The resource-less entity type is excluded regardless of any permission, not offered on faith.
     expect(keys).not.toContain("sales.order");
     expect(result.current.hasNoViewableEntityTypes).toBe(false);
@@ -198,7 +198,7 @@ describe("useValueExportViewModel — permission filtering", () => {
     await waitFor(() => expect(result.current.isEntityTypesLoading).toBe(false));
 
     const keys = result.current.entityTypes.map((item) => item.key);
-    expect(keys).toContain("party.person");
+    expect(keys).toContain("contacts.person");
     expect(keys).toContain("media.file");
     // Still excluded: a wildcard permission cannot make up for a resource this client never learned.
     expect(keys).not.toContain("sales.order");
@@ -211,7 +211,7 @@ describe("useValueExportViewModel — the happy path", () => {
     useAppStore.setState({ permissions: ["*"] as never });
     const { result } = renderHook(() => useValueExportViewModel(), { wrapper });
 
-    act(() => result.current.setEntityTypeKey("party.person"));
+    act(() => result.current.setEntityTypeKey("contacts.person"));
     await act(async () => {
       result.current.exportValues();
     });
@@ -219,7 +219,7 @@ describe("useValueExportViewModel — the happy path", () => {
     await waitFor(() => expect(result.current.lastExport).not.toBeNull());
 
     expect(createObjectURL).toHaveBeenCalledTimes(1);
-    expect(lastAnchor?.download).toMatch(/^custom-field-values-party\.person-\d{8}-\d{6}\.xlsx$/);
+    expect(lastAnchor?.download).toMatch(/^custom-field-values-contacts\.person-\d{8}-\d{6}\.xlsx$/);
     expect(anchorClick).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(1000);
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:values");
@@ -233,7 +233,7 @@ describe("useValueExportViewModel — the happy path", () => {
     useAppStore.setState({ permissions: ["*"] as never });
     const { result } = renderHook(() => useValueExportViewModel(), { wrapper });
 
-    act(() => result.current.setEntityTypeKey("party.person"));
+    act(() => result.current.setEntityTypeKey("contacts.person"));
     await act(async () => {
       result.current.exportValues();
     });
@@ -263,13 +263,13 @@ describe("useValueExportViewModel — the happy path", () => {
     useAppStore.setState({ permissions: ["*"] as never });
     const { result } = renderHook(() => useValueExportViewModel(), { wrapper });
 
-    act(() => result.current.setEntityTypeKey("party.person"));
+    act(() => result.current.setEntityTypeKey("contacts.person"));
     await act(async () => {
       result.current.exportValues();
     });
     await waitFor(() => expect(getBlob).toHaveBeenCalled());
 
-    expect(getBlob).toHaveBeenCalledWith("/v1/custom-fields/values/party.person/export");
+    expect(getBlob).toHaveBeenCalledWith("/v1/custom-fields/values/contacts.person/export");
   });
 });
 
@@ -286,7 +286,7 @@ describe("useValueExportViewModel — the row-cap REFUSAL", () => {
     useAppStore.setState({ permissions: ["*"] as never });
     const { result } = renderHook(() => useValueExportViewModel(), { wrapper });
 
-    act(() => result.current.setEntityTypeKey("party.person"));
+    act(() => result.current.setEntityTypeKey("contacts.person"));
     await act(async () => {
       result.current.exportValues();
     });
@@ -310,7 +310,7 @@ describe("useValueExportViewModel — FORBIDDEN", () => {
         {
           statusCode: 403,
           errorCode: FORBIDDEN_ERROR_CODE,
-          message: "You do not have permission to view party.person records.",
+          message: "You do not have permission to view contacts.person records.",
           errors: null,
         },
         403,
@@ -319,7 +319,7 @@ describe("useValueExportViewModel — FORBIDDEN", () => {
     useAppStore.setState({ permissions: ["*"] as never });
     const { result } = renderHook(() => useValueExportViewModel(), { wrapper });
 
-    act(() => result.current.setEntityTypeKey("party.person"));
+    act(() => result.current.setEntityTypeKey("contacts.person"));
     await act(async () => {
       result.current.exportValues();
     });
@@ -348,7 +348,7 @@ describe("useValueExportViewModel — an unknown entity type", () => {
     useAppStore.setState({ permissions: ["*"] as never });
     const { result } = renderHook(() => useValueExportViewModel(), { wrapper });
 
-    act(() => result.current.setEntityTypeKey("party.person"));
+    act(() => result.current.setEntityTypeKey("contacts.person"));
     await act(async () => {
       result.current.exportValues();
     });
@@ -369,7 +369,7 @@ describe("useValueExportViewModel — the error path", () => {
     useAppStore.setState({ permissions: ["*"] as never });
     const { result } = renderHook(() => useValueExportViewModel(), { wrapper });
 
-    act(() => result.current.setEntityTypeKey("party.person"));
+    act(() => result.current.setEntityTypeKey("contacts.person"));
     await act(async () => {
       result.current.exportValues();
     });
@@ -385,7 +385,7 @@ describe("useValueExportViewModel — the error path", () => {
     useAppStore.setState({ permissions: ["*"] as never });
     const { result } = renderHook(() => useValueExportViewModel(), { wrapper });
 
-    act(() => result.current.setEntityTypeKey("party.person"));
+    act(() => result.current.setEntityTypeKey("contacts.person"));
     await act(async () => {
       result.current.exportValues();
     });
@@ -403,7 +403,7 @@ describe("useValueExportViewModel — a body that is not a workbook", () => {
     useAppStore.setState({ permissions: ["*"] as never });
     const { result } = renderHook(() => useValueExportViewModel(), { wrapper });
 
-    act(() => result.current.setEntityTypeKey("party.person"));
+    act(() => result.current.setEntityTypeKey("contacts.person"));
     await act(async () => {
       result.current.exportValues();
     });
@@ -422,7 +422,7 @@ describe("useValueExportViewModel — an external download manager", () => {
     useAppStore.setState({ permissions: ["*"] as never });
     const { result } = renderHook(() => useValueExportViewModel(), { wrapper });
 
-    act(() => result.current.setEntityTypeKey("party.person"));
+    act(() => result.current.setEntityTypeKey("contacts.person"));
     await act(async () => {
       result.current.exportValues();
     });
@@ -440,7 +440,7 @@ describe("useValueExportViewModel — reset", () => {
     useAppStore.setState({ permissions: ["*"] as never });
     const { result } = renderHook(() => useValueExportViewModel(), { wrapper });
 
-    act(() => result.current.setEntityTypeKey("party.person"));
+    act(() => result.current.setEntityTypeKey("contacts.person"));
     await act(async () => {
       result.current.exportValues();
     });

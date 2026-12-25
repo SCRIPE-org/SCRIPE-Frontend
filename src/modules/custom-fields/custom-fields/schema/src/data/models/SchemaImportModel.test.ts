@@ -61,14 +61,14 @@ describe("ImportSchemaBundleResultModel / SchemaImportMapper — the result mapp
   const RESPONSE: ImportSchemaBundleResponseJson = {
     groups: [
       {
-        entityTypeKey: "party.person",
+        entityTypeKey: "contacts.person",
         stableKey: "hr_basics",
         outcome: "Created",
         reason: null,
         fieldsCreated: 3,
       },
       {
-        entityTypeKey: "party.person",
+        entityTypeKey: "contacts.person",
         stableKey: "legal_info",
         outcome: "Skipped",
         reason: "A field group with this key already exists.",
@@ -90,7 +90,7 @@ describe("ImportSchemaBundleResultModel / SchemaImportMapper — the result mapp
     expect(entity.groups).toHaveLength(3);
 
     expect(entity.groups[0]).toEqual({
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
       stableKey: "hr_basics",
       outcome: "Created",
       reason: null,

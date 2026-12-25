@@ -5,7 +5,7 @@
 //
 // generic-crud-view.tsx:1090-1168/1171-1229 mount exactly this pair for
 // EVERY CrudConfig with an entityTypeKey (~30 screens across Identity, HRMS,
-// PartyKernel, Entitlements, Communication, Compliance, Facility and
+// Contacts, Entitlements, Communication, Compliance, Facility and
 // WorkManagement): a GenericModal-hosted create/edit form with
 // InlineAddCustomFieldDialog's trigger inside it. generic-crud-view.customfields.test.tsx
 // covers that wiring but always fakes InlineAddTrigger away (`() => null` or
@@ -93,7 +93,7 @@ function renderNested() {
   return render(
     <GenericModal open title="crud.modal.createTitle" onOpenChange={vi.fn()}>
       <div>host-form-field</div>
-      <InlineAddCustomFieldDialog entityTypeKey="party.person" onCreated={vi.fn()} />
+      <InlineAddCustomFieldDialog entityTypeKey="contacts.person" onCreated={vi.fn()} />
     </GenericModal>,
   );
 }
