@@ -29,7 +29,7 @@ export const en = {
       enterDivision: "Enter {{label}}...",
       searchOrTypeCity: "Search or type {{label}}...",
       noCityMatch: "No preset match. You can use typed entry above.",
-      useTypedCity: '+ Use "{{query}}"',
+      useTypedCity: 'Use "{{query}}"',
       districtPlaceholder: "e.g. New Maadi, Al Olaya, etc.",
     },
     createdSuccess: "Site created successfully",
