@@ -48,7 +48,7 @@ export function usePartyDirectoryViewModel() {
     partyTypeParam === "Person" || partyTypeParam === "Organization" ? partyTypeParam : "all";
 
   // Permissions (authoritative checks enforced on server, UX guards in client)
-  // Backend requires BOTH parties.create AND party-people.create / party-organizations.create
+  // Backend requires BOTH contacts.create AND person-profiles.create / organization-profiles.create
   const canPartiesCreate = usePermission(CONTACTS_PERMISSIONS.CONTACT_CREATE);
   const canPersonCreate = usePermission(CONTACTS_PERMISSIONS.PERSON_PROFILE_CREATE);
   const canOrgCreate = usePermission(CONTACTS_PERMISSIONS.ORGANIZATION_PROFILE_CREATE);

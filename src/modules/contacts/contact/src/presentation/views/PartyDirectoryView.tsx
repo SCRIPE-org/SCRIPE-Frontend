@@ -95,7 +95,9 @@ export const PartyDirectoryView = memo(function PartyDirectoryView() {
           </Button>
 
           <DataExchangeToolbarActions
-            entityKey={vm.selectedType === "Organization" ? "party.organization" : "party.person"}
+            entityKey={
+              vm.selectedType === "Organization" ? "contacts.organization" : "contacts.person"
+            }
             enableMultiSheetMigration
             onImportComplete={() => vm.refetch()}
           />

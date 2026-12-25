@@ -15,7 +15,7 @@ export function useProfileMutation<T = void, R = unknown>(
       throw new DOMException("Profile action unavailable", "AbortError");
   }
   const mutation = useMutation({
-    mutationKey: ["party-profile-write", scope.key],
+    mutationKey: ["contacts-module", "profile-write", scope.key],
     mutationFn: async (data: T) => {
       check();
       const result = await config.mutationFn(data);
