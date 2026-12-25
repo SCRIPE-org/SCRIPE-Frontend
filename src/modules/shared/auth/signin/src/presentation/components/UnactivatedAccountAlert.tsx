@@ -42,9 +42,9 @@ export function UnactivatedAccountAlert({
           <Mail className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="flex-1 space-y-1">
-          <h4 className="text-sm font-semibold text-nx-ink">
+          <p className="text-sm font-semibold text-nx-ink">
             {t("auth.accountSetup.activationRequiredTitle")}
-          </h4>
+          </p>
           <p className="text-xs leading-relaxed text-nx-ink-2">
             {accountNotActivatedMessage || t("auth.accountSetup.activationRequiredDesc")}
           </p>

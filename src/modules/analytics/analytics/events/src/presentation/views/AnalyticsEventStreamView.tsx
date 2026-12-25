@@ -94,7 +94,7 @@ export const AnalyticsEventStreamView = React.memo(function AnalyticsEventStream
   );
 
   return (
-    <div className="space-y-6 p-6" dir={direction}>
+    <div className="space-y-6" dir={direction}>
       {/* Header */}
       <div className="space-y-1.5">
         <h1 className="text-2xl font-semibold text-nx-ink">{t("analyticsEvents.title")}</h1>

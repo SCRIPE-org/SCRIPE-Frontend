@@ -183,7 +183,7 @@ export const ActiveSessionsTable = memo(function ActiveSessionsTable({
 
                       <TableCell className="py-2.5 text-end">
                         {sess.isCurrent ? (
-                          <span className="text-xs italic text-nx-ink-3">
+                          <span className="text-xs text-nx-ink-3">
                             {t("security.sessions.thisDevice") || "This Device"}
                           </span>
                         ) : (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Plus } from "lucide-react";
 import { NonModalScrim } from "@core/ui/dialog";
 import { Sheet, SheetContent, SheetHeader, SheetPortal, SheetTitle } from "@core/ui/sheet";
 import { ScrollArea } from "@core/ui/scroll-area";
@@ -91,6 +92,7 @@ export function InlineAddCustomFieldDialog({
   return (
     <>
       <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)}>
+        <Plus className="size-3.5" aria-hidden="true" />
         {t("customField.inlineAdd.trigger")}
       </Button>
       {/*

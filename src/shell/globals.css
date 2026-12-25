@@ -2437,6 +2437,11 @@ html[lang="ar"],
   letter-spacing: 0 !important;
 }
 
+/* Arabic has no true italic; avoid synthetic oblique slanting of joined glyphs. */
+:is(html[lang="ar"], [lang="ar"], :lang(ar)) .italic {
+  font-style: normal;
+}
+
 /* ========================================
    UTILITY CLASSES - SCROLLBAR
    ======================================== */
