@@ -8,7 +8,7 @@
 
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
 import { qk } from "@core/common/query-keys";
-import { getPartyKernelContainer } from "@modules/contacts/di";
+import { getContactsContainer } from "@modules/contacts/di";
 import type { PersonProfile } from "../../domain/entities/PersonProfile";
 import { useCallback } from "react";
 
@@ -16,7 +16,7 @@ import { useCallback } from "react";
  * Documentation for module export
  */
 export function usePersonProfileViewModel() {
-  const { personProfileRepository, partyRepository } = getPartyKernelContainer();
+  const { personProfileRepository, partyRepository } = getContactsContainer();
 
   const vm = useCrudViewModel(
     [...qk.contacts.crud("person-profile")],

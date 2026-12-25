@@ -23,7 +23,7 @@ import { Search, UserPlus, Building2, Users, RefreshCw } from "lucide-react";
  * Strict FE-V001 compliance (<= 280 lines) with modularized presentation sub-components.
  */
 export const PartyDirectoryView = memo(function PartyDirectoryView() {
-  useModuleLocales(() => import("../../../locales"), "party-kernel.party");
+  useModuleLocales(() => import("../../../locales"), "contacts.party");
   const router = useRouter();
   const { t, language } = useI18n();
   const intlLocale = resolveIntlLocale(language);

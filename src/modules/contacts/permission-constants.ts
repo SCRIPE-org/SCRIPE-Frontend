@@ -1,5 +1,5 @@
 /**
- * Contacts Module Permissions (formerly PartyKernel)
+ * Contacts Module Permissions (formerly Contacts)
  *
  * Covers: Contact, PersonProfile, OrganizationProfile, ContactRole,
  * ContactRelationship, ContactPoint, ContactMergeCandidate.

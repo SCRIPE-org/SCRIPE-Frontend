@@ -7,17 +7,18 @@
 "use client";
 
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
-import { getPartyKernelContainer } from "../../../../di";
+import { qk } from "@core/common/query-keys";
+import { getContactsContainer } from "../../../../di";
 import type { Party } from "../../domain/entities/Party";
 
 /**
  * Documentation for module export
  */
 export function usePartyViewModel() {
-  const { partyRepository } = getPartyKernelContainer();
+  const { partyRepository } = getContactsContainer();
 
   const vm = useCrudViewModel(
-    ["party"],
+    [...qk.contacts.crud("contact")],
     {
       getAll: async (params) => {
         const res = await partyRepository.getAll({

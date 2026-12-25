@@ -73,8 +73,8 @@ export const en = {
       noPreview: "Select a contact to preview details",
     },
     profile: {
-      loadTitle: "Party Profile Not Found",
-      loadFailed: "The requested party profile could not be loaded.",
+      loadTitle: "Contact Profile Not Found",
+      loadFailed: "The requested contact profile could not be loaded.",
       shortReference: "Ref:",
       summaryPhone: "Telephone",
       summaryEmail: "Email",
@@ -95,7 +95,7 @@ export const en = {
       representativesContractPending:
         "Authorized Representative contract pending backend enablement in V1",
       representativesContractPendingDesc:
-        "Corporate affiliation and authorized signatory contracts are currently pending in the PartyKernel backend. Guardian and Emergency Contact relations are not repurposed for corporate representation.",
+        "Corporate affiliation and authorized signatory contracts are currently pending in the Contacts backend. Guardian and Emergency Contact relations are not repurposed for corporate representation.",
       addRepresentativeDisabledTooltip:
         "Representative affiliation persistence contract pending backend delivery in V1.",
       planned: "Upcoming",
@@ -167,8 +167,8 @@ export const en = {
       viewRelatedProfile: "View Related Contact",
       openRelatedProfile: "View Related Contact",
       assignedOn: "Assigned",
-      canonicalPartyId: "Canonical Party ID",
-      partyType: "Party Type",
+      canonicalPartyId: "Canonical Contact ID",
+      partyType: "Contact Type",
       createdAtLabel: "Created At",
       lastModifiedLabel: "Last Modified",
       mergeCandidatesTitle: "Identity Merge Candidates",
@@ -350,7 +350,7 @@ export const en = {
       typeFilterOrg: "Organizations",
       searchError: "Unable to load contacts",
       retry: "Retry",
-      permissionDenied: "Permission denied: viewing contacts requires parties.view",
+      permissionDenied: "Permission denied: viewing contacts requires contacts.view",
     },
   },
 };

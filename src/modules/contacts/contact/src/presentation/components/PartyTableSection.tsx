@@ -146,7 +146,7 @@ export const PartyTableSection = memo(function PartyTableSection({
 
   return (
     <TanStackCrudTable<PartyDirectoryItem>
-      tableId="party-kernel.parties"
+      tableId="contacts.directory"
       data={parties}
       columns={columns}
       sortColumn={sortColumn}

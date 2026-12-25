@@ -1,7 +1,7 @@
 /**
  * Party List View
  *
- * Enterprise-grade People & Organizations directory workspace for PartyKernel.
+ * Enterprise-grade People & Organizations directory workspace for Contacts.
  * Renders PartyDirectoryView with full backwards compatibility.
  */
 "use client";
@@ -13,8 +13,8 @@ import { PartyDirectoryView } from "./PartyDirectoryView";
  * Screen metadata for FLS and custom fields governance.
  */
 export const PARTY_SCREEN_CONFIG = {
-  resource: "parties",
-  entityTypeKey: "party.party",
+  resource: "contacts",
+  entityTypeKey: "contacts.contact",
 } as const;
 
 /**

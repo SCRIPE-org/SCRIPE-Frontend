@@ -31,7 +31,6 @@ export interface IPartyService {
   getProfile?(
     id: string,
   ): Promise<import("../../data/models/PartyModel").PartyProfileResponseJson | null>;
-  create(data: Record<string, unknown>): Promise<{ id: string }>;
   createPerson?(
     data: import("../../data/models/PartyModel").CreatePersonRequestJson,
     idempotencyKey?: string,

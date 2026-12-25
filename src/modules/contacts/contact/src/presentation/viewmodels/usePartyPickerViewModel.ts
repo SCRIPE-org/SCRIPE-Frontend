@@ -2,7 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useModuleQueryScope } from "@core/cache";
-import { getPartyKernelContainer } from "../../../../di";
+import { qk } from "@core/common/query-keys";
+import { getContactsContainer } from "../../../../di";
 import type {
   CreatePersonParams,
   CreateOrganizationParams,
@@ -26,11 +27,11 @@ export function usePartyPickerViewModel({
   typeFilter,
   isOpen,
 }: UsePartyPickerViewModelParams) {
-  const { partyRepository } = getPartyKernelContainer();
+  const { partyRepository } = getContactsContainer();
   const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   const lookupQuery = useQuery({
-    queryKey: ["party-picker-lookup", debouncedSearch, typeFilter, tenantScope],
+    queryKey: qk.contacts.pickerLookup(tenantScope, debouncedSearch, typeFilter),
     queryFn: () =>
       partyRepository.lookupContacts({
         search: debouncedSearch.trim() || undefined,

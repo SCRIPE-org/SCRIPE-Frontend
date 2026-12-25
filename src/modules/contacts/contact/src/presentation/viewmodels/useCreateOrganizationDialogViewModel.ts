@@ -2,7 +2,7 @@
 
 import { useState, useRef } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { getPartyKernelContainer } from "../../../../di";
+import { getContactsContainer } from "../../../../di";
 import type { CreateOrganizationParams } from "../../domain/interfaces/IPartyRepository";
 import { retryAttachPartyContacts } from "./retryAttachPartyContacts";
 
@@ -23,7 +23,7 @@ export interface UseCreateOrganizationDialogViewModelArgs {
 
 /**
  * ViewModel managing CreateOrganizationDialog form state, idempotency keys,
- * and partial contact-point recovery retries via PartyKernel DI.
+ * and partial contact-point recovery retries via Contacts DI.
  */
 export function useCreateOrganizationDialogViewModel({
   onOpenChange,

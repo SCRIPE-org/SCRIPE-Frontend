@@ -63,10 +63,6 @@ export class PartyService implements IPartyService {
     }
   }
 
-  async create(data: Record<string, unknown>): Promise<{ id: string }> {
-    return this.api.post<{ id: string }>(PARTY_ENDPOINTS.CREATE, data);
-  }
-
   async createPerson(
     data: {
       fullName: string;

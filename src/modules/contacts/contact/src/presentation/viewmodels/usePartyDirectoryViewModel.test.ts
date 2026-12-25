@@ -14,7 +14,7 @@ const mockPartyRepo = {
 };
 
 vi.mock("../../../../di", () => ({
-  getPartyKernelContainer: () => ({
+  getContactsContainer: () => ({
     partyRepository: mockPartyRepo,
   }),
 }));
@@ -50,7 +50,7 @@ vi.mock("@tanstack/react-query", () => {
       invalidateQueries: mockInvalidateQueries,
     }),
     useQuery: ({ queryKey }: { queryKey: readonly unknown[] }) => {
-      if (queryKey[0] === "parties-stats-summary") {
+      if (queryKey[1] === "stats-summary") {
         return {
           data: { total: 2, people: 1, organizations: 1 },
           isLoading: false,
@@ -60,9 +60,9 @@ vi.mock("@tanstack/react-query", () => {
           refetch: vi.fn(),
         };
       }
-      if (queryKey[0] === "party-profile") {
+      if (queryKey[1] === "profile") {
         return {
-          data: queryKey[1]
+          data: queryKey[3]
             ? {
                 fullName: "Dr. Fatima Zahra Legal",
                 rowVersion: "AAAAAAAAAAAAAAAAAAAAAA==",
@@ -278,8 +278,8 @@ describe("usePartyDirectoryViewModel", () => {
       fullName: "Dr. Fatima Zahra Updated",
       rowVersion: "AAAAAAAAAAAAAAAAAAAAAA==",
     });
-    expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: ["parties-directory"] });
-    expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: ["party-profile"] });
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: ["contacts-module", "directory"] });
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: ["contacts-module", "profile"] });
     expect(mockShowError).toHaveBeenCalledWith(
       expect.objectContaining({
         title: "party.toast.concurrencyConflict",

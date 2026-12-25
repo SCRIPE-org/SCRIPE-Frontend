@@ -415,7 +415,7 @@ export const PartyPicker = React.memo(function PartyPicker({
               <p className="text-xs text-destructive">
                 {queryError instanceof Error && queryError.message.includes("403")
                   ? t("party.picker.permissionDenied") ||
-                    "Permission denied: viewing contacts requires parties.view"
+                    "Permission denied: viewing contacts requires contacts.view"
                   : t("party.picker.searchError") || "Unable to load contacts"}
               </p>
               <Button

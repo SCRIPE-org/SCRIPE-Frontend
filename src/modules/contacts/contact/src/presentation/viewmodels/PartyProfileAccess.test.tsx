@@ -23,7 +23,7 @@ const repo = vi.hoisted(() => ({
   removeRelationship: vi.fn(async () => {}),
   updateContactPoint: vi.fn(async () => {}),
 }));
-vi.mock("../../../../di", () => ({ getPartyKernelContainer: () => ({ partyRepository: repo }) }));
+vi.mock("../../../../di", () => ({ getContactsContainer: () => ({ partyRepository: repo }) }));
 vi.mock("@core/cache", () => ({
   useModuleQueryScope: () => ({ tenantScope: ctx.scope, isScopeReady: true }),
 }));
@@ -48,7 +48,7 @@ function setup() {
     ),
   });
 }
-it("does not load a profile without parties.view", async () => {
+it("does not load a profile without contacts.view", async () => {
   ctx.denied.add("contacts.view");
   const { result } = setup();
   await act(async () => {});

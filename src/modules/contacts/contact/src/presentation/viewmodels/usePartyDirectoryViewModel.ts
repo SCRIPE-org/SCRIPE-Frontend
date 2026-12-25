@@ -4,7 +4,8 @@ import { useCallback, useState, useTransition } from "react";
 import { useSearchParams } from "@core/routing/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ContextScopeStaleError, useModuleQueryScope } from "@core/cache";
-import { getPartyKernelContainer } from "../../../../di";
+import { qk } from "@core/common/query-keys";
+import { getContactsContainer } from "../../../../di";
 import { CONTACTS_PERMISSIONS } from "../../../../permission-constants";
 import { usePermission } from "@core/hooks/use-permission";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
@@ -34,7 +35,7 @@ export type PartyDirectorySort = "name_asc" | "name_desc" | "newest" | "oldest";
  * Hook providing state, data, and mutations for the Party Directory view.
  */
 export function usePartyDirectoryViewModel() {
-  const { partyRepository } = getPartyKernelContainer();
+  const { partyRepository } = getContactsContainer();
   const queryClient = useQueryClient();
   const { success, error: showError, warning } = useEnhancedToast();
   const { t } = useI18n();
@@ -89,7 +90,7 @@ export function usePartyDirectoryViewModel() {
 
   const editingPartyId = editingParty?.id ?? "";
   const editingProfileQuery = useQuery({
-    queryKey: ["party-profile", editingPartyId, tenantScope],
+    queryKey: qk.contacts.profile(tenantScope, editingPartyId),
     queryFn: async () => partyRepository.getProfile(editingPartyId),
     enabled: isScopeReady && Boolean(editingPartyId),
     staleTime: 15_000,
@@ -97,7 +98,7 @@ export function usePartyDirectoryViewModel() {
 
   const previewPartyId = previewParty?.id ?? "";
   const previewProfileQuery = useQuery({
-    queryKey: ["party-profile", previewPartyId, tenantScope],
+    queryKey: qk.contacts.profile(tenantScope, previewPartyId),
     queryFn: async () => partyRepository.getProfile(previewPartyId),
     enabled: isScopeReady && Boolean(previewPartyId),
     staleTime: 15_000,
@@ -105,7 +106,7 @@ export function usePartyDirectoryViewModel() {
 
   // Data Query (server-side sorting via sortBy)
   const query = useQuery({
-    queryKey: ["parties-directory", selectedType, searchTerm, page, pageSize, sortBy, tenantScope],
+    queryKey: [...qk.contacts.directory(tenantScope, selectedType, searchTerm, page, pageSize), sortBy],
     queryFn: async () => {
       if (!isScopeReady) {
         throw new ContextScopeStaleError(
@@ -139,7 +140,7 @@ export function usePartyDirectoryViewModel() {
 
   // Global counts query for stats chips
   const statsQuery = useQuery({
-    queryKey: ["parties-stats-summary", tenantScope],
+    queryKey: qk.contacts.statsSummary(tenantScope),
     enabled: isScopeReady,
     queryFn: async () => {
       const [totalRes, peopleRes, orgsRes] = await Promise.allSettled([
@@ -178,8 +179,8 @@ export function usePartyDirectoryViewModel() {
       }));
     },
     onSuccess: ({ partyId, contactFailed }) => {
-      queryClient.invalidateQueries({ queryKey: ["parties-directory"] });
-      queryClient.invalidateQueries({ queryKey: ["parties-stats-summary"] });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.directoryRoot });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.statsSummaryRoot });
       if (contactFailed) {
         warning({
           title: t("party.toast.partialContactSave") || "Contact created with warnings",
@@ -220,8 +221,8 @@ export function usePartyDirectoryViewModel() {
       }));
     },
     onSuccess: ({ partyId, contactFailed }) => {
-      queryClient.invalidateQueries({ queryKey: ["parties-directory"] });
-      queryClient.invalidateQueries({ queryKey: ["parties-stats-summary"] });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.directoryRoot });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.statsSummaryRoot });
       if (contactFailed) {
         warning({
           title: t("party.toast.partialContactSave") || "Contact created with warnings",
@@ -321,8 +322,8 @@ export function usePartyDirectoryViewModel() {
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["parties-directory"] });
-      queryClient.invalidateQueries({ queryKey: ["party-profile"] });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.directoryRoot });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.profileRoot });
       setEditingParty(null);
       success({
         title: t("party.toast.updated") || "Party updated successfully",
@@ -341,8 +342,8 @@ export function usePartyDirectoryViewModel() {
           err.message || "",
         );
       if (isConflict) {
-        queryClient.invalidateQueries({ queryKey: ["parties-directory"] });
-        queryClient.invalidateQueries({ queryKey: ["party-profile"] });
+        queryClient.invalidateQueries({ queryKey: qk.contacts.directoryRoot });
+        queryClient.invalidateQueries({ queryKey: qk.contacts.profileRoot });
       }
       showError({
         title: isConflict
@@ -356,8 +357,8 @@ export function usePartyDirectoryViewModel() {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => partyRepository.delete(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["parties-directory"] });
-      queryClient.invalidateQueries({ queryKey: ["parties-stats-summary"] });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.directoryRoot });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.statsSummaryRoot });
       setDeletingParty(null);
       success({
         title: t("party.toast.deleted") || "Party removed successfully",

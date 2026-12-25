@@ -1,7 +1,7 @@
 /**
- * PartyKernel Module DI Container
+ * Contacts Module DI Container
  *
- * Provides dependency injection for the PartyKernel module.
+ * Provides dependency injection for the Contacts module.
  *
  * Clean Architecture Pattern:
  * - Services wrap IApiService (API calls only)
@@ -52,7 +52,7 @@ import { MergeCandidateRepository } from "@modules/contacts/merge-candidate/src/
 import type { IMergeCandidateService } from "@modules/contacts/merge-candidate/src/domain/interfaces/IMergeCandidateService";
 import type { IMergeCandidateRepository } from "@modules/contacts/merge-candidate/src/domain/interfaces/IMergeCandidateRepository";
 
-export interface PartyKernelContainer {
+export interface ContactsContainer {
   // Party
   partyService: IPartyService;
   partyRepository: IPartyRepository;
@@ -76,12 +76,12 @@ export interface PartyKernelContainer {
   mergeCandidateRepository: IMergeCandidateRepository;
 }
 
-let _container: PartyKernelContainer | null = null;
+let _container: ContactsContainer | null = null;
 
 /**
- * Get the PartyKernel container (lazy initialization)
+ * Get the Contacts container (lazy initialization)
  */
-export function getPartyKernelContainer(): PartyKernelContainer {
+export function getContactsContainer(): ContactsContainer {
   if (!_container) {
     const apiService = getModuleApiService("CONTACTS");
 
@@ -138,35 +138,35 @@ export function getPartyKernelContainer(): PartyKernelContainer {
 }
 
 /**
- * PartyKernel container accessor (for use in components)
+ * Contacts container accessor (for use in components)
  */
-export const partyKernelContainer = {
+export const contactsContainer = {
   // Party
   get partyRepository() {
-    return getPartyKernelContainer().partyRepository;
+    return getContactsContainer().partyRepository;
   },
   // PersonProfile
   get personProfileRepository() {
-    return getPartyKernelContainer().personProfileRepository;
+    return getContactsContainer().personProfileRepository;
   },
   // OrganizationProfile
   get organizationProfileRepository() {
-    return getPartyKernelContainer().organizationProfileRepository;
+    return getContactsContainer().organizationProfileRepository;
   },
   // ContactRole
   get contactRoleRepository() {
-    return getPartyKernelContainer().contactRoleRepository;
+    return getContactsContainer().contactRoleRepository;
   },
   // ContactRelationship
   get contactRelationshipRepository() {
-    return getPartyKernelContainer().contactRelationshipRepository;
+    return getContactsContainer().contactRelationshipRepository;
   },
   // ContactPoint
   get contactPointRepository() {
-    return getPartyKernelContainer().contactPointRepository;
+    return getContactsContainer().contactPointRepository;
   },
   // MergeCandidate
   get mergeCandidateRepository() {
-    return getPartyKernelContainer().mergeCandidateRepository;
+    return getContactsContainer().mergeCandidateRepository;
   },
 };

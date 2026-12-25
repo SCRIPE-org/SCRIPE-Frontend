@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getPartyKernelContainer } from "../../../../di";
+import { qk } from "@core/common/query-keys";
+import { getContactsContainer } from "../../../../di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { PartyProfile } from "../../domain/entities/PartyProfile";
@@ -63,7 +64,7 @@ export function usePartyProfileWorkspace(
     };
   }, [key]);
   const scope = { key, isCurrent: () => enabled && active.current === key };
-  const { partyRepository } = getPartyKernelContainer();
+  const { partyRepository } = getContactsContainer();
   const queryClient = useQueryClient();
   const { success, error: showError } = useEnhancedToast();
   const { t } = useI18n();
@@ -87,7 +88,7 @@ export function usePartyProfileWorkspace(
     names: Names;
   } | null>(null);
   const profileQuery = useQuery({
-    queryKey: ["party-profile", partyId, tenantScope, access.reads],
+    queryKey: qk.contacts.profile(tenantScope, partyId, access.reads),
     queryFn: async (): Promise<PartyProfile> => {
       return partyRepository.getProfile(partyId, access.reads);
     },
@@ -212,8 +213,8 @@ export function usePartyProfileWorkspace(
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["party-profile", partyId] });
-      queryClient.invalidateQueries({ queryKey: ["parties-directory"] });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, partyId) });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.directoryRoot });
       setIsEditNameOpen(false);
       success({
         title: t("party.toast.updated") || "Party updated successfully",
@@ -232,8 +233,8 @@ export function usePartyProfileWorkspace(
           err.message || "",
         );
       if (isConflict) {
-        queryClient.invalidateQueries({ queryKey: ["party-profile", partyId] });
-        queryClient.invalidateQueries({ queryKey: ["parties-directory"] });
+        queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, partyId) });
+        queryClient.invalidateQueries({ queryKey: qk.contacts.directoryRoot });
       }
       showError({
         title: isConflict
@@ -248,7 +249,7 @@ export function usePartyProfileWorkspace(
     mutationFn: (data: Omit<AddContactPointParams, "partyId">) =>
       partyRepository.addContactPoint({ ...data, partyId }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["party-profile", partyId] });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, partyId) });
       setIsAddContactOpen(false);
       success({
         title: t("party.toast.contactAdded") || "Contact method added",
@@ -271,7 +272,7 @@ export function usePartyProfileWorkspace(
         isPrimary: data.isPrimary,
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["party-profile", partyId] });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, partyId) });
       setIsEditContactOpen(false);
       setEditingContact(null);
       success({
@@ -289,7 +290,7 @@ export function usePartyProfileWorkspace(
   const removeContactMutation = useProfileMutation(scope, permissions.canRemoveContact, {
     mutationFn: (contactId: string) => partyRepository.removeContactPoint(contactId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["party-profile", partyId] });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, partyId) });
       success({
         title: t("party.toast.contactRemoved") || "Contact method removed",
       });
@@ -306,7 +307,7 @@ export function usePartyProfileWorkspace(
     mutationFn: (data: Omit<AddPartyRoleParams, "partyId">) =>
       partyRepository.addRole({ ...data, partyId }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["party-profile", partyId] });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, partyId) });
       setIsAddRoleOpen(false);
       success({
         title: t("party.toast.roleAdded") || "Role assigned successfully",
@@ -323,7 +324,7 @@ export function usePartyProfileWorkspace(
   const removeRoleMutation = useProfileMutation(scope, permissions.canRemoveRole, {
     mutationFn: (roleId: string) => partyRepository.removeRole(roleId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["party-profile", partyId] });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, partyId) });
       success({
         title: t("party.toast.roleRemoved") || "Role removed",
       });
@@ -351,7 +352,7 @@ export function usePartyProfileWorkspace(
         validTo: data.validTo,
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["party-profile", partyId] });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, partyId) });
       setIsAddRelationshipOpen(false);
       success({
         title: t("party.toast.relAdded") || "Relationship established",
@@ -368,7 +369,7 @@ export function usePartyProfileWorkspace(
   const removeRelationshipMutation = useProfileMutation(scope, permissions.canRemoveRelationship, {
     mutationFn: (relId: string) => partyRepository.removeRelationship(relId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["party-profile", partyId] });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, partyId) });
       success({
         title: t("party.toast.relRemoved") || "Relationship removed",
       });
@@ -384,7 +385,7 @@ export function usePartyProfileWorkspace(
   const deletePartyMutation = useProfileMutation(scope, permissions.canDeleteParty, {
     mutationFn: () => partyRepository.delete(partyId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["parties-directory"] });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.directoryRoot });
       setIsDeleteConfirmOpen(false);
       success({
         title: t("party.toast.deleted") || "Party deleted",

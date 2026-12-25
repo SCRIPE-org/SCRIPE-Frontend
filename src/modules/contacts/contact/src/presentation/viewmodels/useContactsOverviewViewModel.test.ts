@@ -15,7 +15,7 @@ const mockMergeCandidateRepo = {
 };
 
 vi.mock("../../../../di", () => ({
-  getPartyKernelContainer: () => ({
+  getContactsContainer: () => ({
     partyRepository: mockPartyRepo,
     mergeCandidateRepository: mockMergeCandidateRepo,
   }),
@@ -25,6 +25,10 @@ const { mockUsePermissionImpl, capturedQueryFnRef, mockInvalidateQueries } = vi.
   mockUsePermissionImpl: vi.fn((_perm: string) => true),
   capturedQueryFnRef: { current: null as null | (() => Promise<unknown>) },
   mockInvalidateQueries: vi.fn(),
+}));
+
+vi.mock("@core/cache", () => ({
+  useModuleQueryScope: () => ({ tenantScope: "test-tenant", isScopeReady: true }),
 }));
 
 vi.mock("@core/hooks/use-permission", () => ({
@@ -111,7 +115,7 @@ describe("useContactsOverviewViewModel", () => {
     expect(createdPersonId).toBe("new-person-id");
     expect(result.current.isCreatePersonOpen).toBe(false);
     expect(mockInvalidateQueries).toHaveBeenCalledWith({
-      queryKey: ["party-overview-stats"],
+      queryKey: ["contacts-module", "overview-stats", "test-tenant"],
     });
 
     act(() => {

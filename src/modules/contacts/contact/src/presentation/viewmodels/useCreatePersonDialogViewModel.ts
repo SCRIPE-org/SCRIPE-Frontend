@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useRef } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { getPartyKernelContainer } from "../../../../di";
+import { getContactsContainer } from "../../../../di";
 import type { CreatePersonParams } from "../../domain/interfaces/IPartyRepository";
 import { retryAttachPartyContacts } from "./retryAttachPartyContacts";
 

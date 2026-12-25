@@ -8,7 +8,7 @@
 
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
 import { qk } from "@core/common/query-keys";
-import { getPartyKernelContainer } from "@modules/contacts/di";
+import { getContactsContainer } from "@modules/contacts/di";
 import type { ContactPoint } from "../../domain/entities/ContactPoint";
 import { useCallback } from "react";
 
@@ -16,7 +16,7 @@ import { useCallback } from "react";
  * Documentation for module export
  */
 export function useContactPointViewModel() {
-  const { contactPointRepository, partyRepository } = getPartyKernelContainer();
+  const { contactPointRepository, partyRepository } = getContactsContainer();
 
   const vm = useCrudViewModel(
     [...qk.contacts.crud("contact-point")],

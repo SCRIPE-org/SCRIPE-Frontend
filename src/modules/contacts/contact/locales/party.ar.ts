@@ -95,7 +95,7 @@ export const ar = {
       representativesContractPending:
         "عقد التمثيل المعتمد قيد التفعيل في الواجهة الخلفية في الإصدار الأول",
       representativesContractPendingDesc:
-        "عقود انتساب الشركات والأشخاص المفوضين بالتوقيع قيد التطوير في الواجهة الخلفية لنواة جهات الاتصال. لا يتم استخدام علاقات ولي الأمر أو جهة الاتصال في حالات الطوارئ للتمثيل المؤسسي.",
+        "عقود انتساب الشركات والأشخاص المفوضين بالتوقيع قيد التطوير في الواجهة الخلفية لوحدة جهات الاتصال. لا يتم استخدام علاقات ولي الأمر أو جهة الاتصال في حالات الطوارئ للتمثيل المؤسسي.",
       addRepresentativeDisabledTooltip:
         "عقد التمثيل النظامي بانتظار الاعتماد والتفعيل في الواجهة الخلفية.",
       planned: "قريباً",
@@ -163,9 +163,9 @@ export const ar = {
       totalMethods: "إجمالي وسائل التواصل",
       outboundRelation: "صادرة",
       inboundRelation: "واردة",
-      relatedContact: "الطرف المرتبط",
-      viewRelatedProfile: "عرض ملف الطرف المرتبط",
-      openRelatedProfile: "عرض ملف الطرف المرتبط",
+      relatedContact: "جهة الاتصال المرتبطة",
+      viewRelatedProfile: "عرض ملف جهة الاتصال المرتبطة",
+      openRelatedProfile: "عرض ملف جهة الاتصال المرتبطة",
       assignedOn: "تاريخ التعيين",
       canonicalPartyId: "المعرف المرجعي لجهة الاتصال",
       partyType: "نوع جهة الاتصال",
@@ -174,7 +174,7 @@ export const ar = {
       mergeCandidatesTitle: "مرشحو دمج الهوية",
       duplicateReason: "السبب",
       reason: "السبب",
-      duplicateContact: "الطرف المكرر",
+      duplicateContact: "جهة الاتصال المكررة",
     },
     overview: {
       title: "جهات الاتصال",
@@ -346,7 +346,7 @@ export const ar = {
       typeFilterOrg: "المؤسسات",
       searchError: "تعذر تحميل جهات الاتصال",
       retry: "إعادة المحاولة",
-      permissionDenied: "تم رفض الإذن: عرض جهات الاتصال يتطلب parties.view",
+      permissionDenied: "تم رفض الإذن: عرض جهات الاتصال يتطلب contacts.view",
     },
   },
 };

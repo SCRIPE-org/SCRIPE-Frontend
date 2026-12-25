@@ -39,7 +39,7 @@ interface PartyProfileViewProps {
 export const PartyProfileView = React.memo(function PartyProfileView({
   partyId,
 }: PartyProfileViewProps) {
-  useModuleLocales(() => import("../../../locales"), "party-kernel.party");
+  useModuleLocales(() => import("../../../locales"), "contacts.party");
 
   const access = usePartyProfileAccess(partyId);
   return <PartyWorkspace key={access.key} partyId={partyId} access={access} />;

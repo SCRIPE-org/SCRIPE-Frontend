@@ -2,7 +2,9 @@
 
 import { useState, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getPartyKernelContainer } from "../../../../di";
+import { useModuleQueryScope } from "@core/cache";
+import { qk } from "@core/common/query-keys";
+import { getContactsContainer } from "../../../../di";
 import { CONTACTS_PERMISSIONS } from "../../../../permission-constants";
 import { usePermission } from "@core/hooks/use-permission";
 import type {
@@ -29,8 +31,9 @@ export interface ContactsOverviewStats {
  * Adheres strictly to MVVM: View -> ViewModel -> Repository -> Service -> IApiService.
  */
 export function useContactsOverviewViewModel() {
-  const { partyRepository, mergeCandidateRepository } = getPartyKernelContainer();
+  const { partyRepository, mergeCandidateRepository } = getContactsContainer();
   const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope();
 
   const canPartiesCreate = usePermission(CONTACTS_PERMISSIONS.CONTACT_CREATE);
   const canPersonCreate = usePermission(CONTACTS_PERMISSIONS.PERSON_PROFILE_CREATE);
@@ -47,7 +50,8 @@ export function useContactsOverviewViewModel() {
   const [isCreateOrgOpen, setIsCreateOrgOpen] = useState(false);
 
   const overviewQuery = useQuery<ContactsOverviewStats>({
-    queryKey: ["party-overview-stats", canViewMergeCandidates],
+    queryKey: qk.contacts.overviewStats(tenantScope, canViewMergeCandidates),
+    enabled: isScopeReady,
     queryFn: async () => {
       const [recentRes, peopleRes, orgsRes, duplicatesRes] = await Promise.all([
         partyRepository.getAll({
@@ -86,11 +90,11 @@ export function useContactsOverviewViewModel() {
 
   const invalidateAll = useCallback(async () => {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["party-overview-stats"] }),
-      queryClient.invalidateQueries({ queryKey: ["parties-directory"] }),
-      queryClient.invalidateQueries({ queryKey: ["parties-stats-summary"] }),
+      queryClient.invalidateQueries({ queryKey: qk.contacts.overviewStats(tenantScope) }),
+      queryClient.invalidateQueries({ queryKey: qk.contacts.directoryRoot }),
+      queryClient.invalidateQueries({ queryKey: qk.contacts.statsSummaryRoot }),
     ]);
-  }, [queryClient]);
+  }, [queryClient, tenantScope]);
 
   const handleCreatePerson = useCallback(
     async (input: CreatePersonParams) => {

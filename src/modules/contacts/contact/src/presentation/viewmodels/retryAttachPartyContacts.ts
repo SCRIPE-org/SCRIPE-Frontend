@@ -1,4 +1,4 @@
-import { getPartyKernelContainer } from "../../../../di";
+import { getContactsContainer } from "../../../../di";
 
 export interface RetryAttachPartyContactsInput {
   partyId: string;
@@ -15,7 +15,7 @@ export interface RetryAttachPartyContactsInput {
 export async function retryAttachPartyContacts(
   input: RetryAttachPartyContactsInput,
 ): Promise<void> {
-  const { partyRepository, contactPointRepository } = getPartyKernelContainer();
+  const { partyRepository, contactPointRepository } = getContactsContainer();
 
   let existingContacts: { value: string; type: string }[] = [];
   try {

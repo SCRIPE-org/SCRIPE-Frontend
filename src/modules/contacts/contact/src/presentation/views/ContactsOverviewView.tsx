@@ -39,7 +39,7 @@ import {
  * Provides live operational KPIs, recent contacts, duplicate alerts, and quick creation actions.
  */
 export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
-  useModuleLocales(() => import("../../../locales"), "party-kernel.party");
+  useModuleLocales(() => import("../../../locales"), "contacts.party");
   const router = useRouter();
   const { t, language } = useI18n();
   const intlLocale = resolveIntlLocale(language);

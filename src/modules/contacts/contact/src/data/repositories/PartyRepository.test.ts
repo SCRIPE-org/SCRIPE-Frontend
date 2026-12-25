@@ -19,7 +19,6 @@ describe("PartyRepository", () => {
     getAll: vi.fn(),
     getById: vi.fn(),
     getProfile: vi.fn(),
-    create: vi.fn(),
     createPerson: vi.fn(),
     createOrganization: vi.fn(),
     lookupPeople: vi.fn(),
@@ -208,7 +207,6 @@ describe("PartyRepository", () => {
         }),
       ).rejects.toThrow("Organization quota exceeded");
 
-      expect(partyService.create).not.toHaveBeenCalled();
     });
   });
 
@@ -372,7 +370,6 @@ describe("PartyRepository", () => {
         }),
       ).rejects.toThrow("Organization creation requires legalName");
 
-      expect(partyService.create).not.toHaveBeenCalled();
       expect(partyService.createOrganization).not.toHaveBeenCalled();
     });
 
@@ -384,7 +381,6 @@ describe("PartyRepository", () => {
         }),
       ).rejects.toThrow("Person creation requires fullName");
 
-      expect(partyService.create).not.toHaveBeenCalled();
       expect(partyService.createPerson).not.toHaveBeenCalled();
     });
 

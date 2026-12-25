@@ -24,7 +24,7 @@ const mockContactPointRepository = {
 };
 
 vi.mock("../../../../../di", () => ({
-  getPartyKernelContainer: () => ({
+  getContactsContainer: () => ({
     partyRepository: mockPartyRepository,
     contactPointRepository: mockContactPointRepository,
   }),
