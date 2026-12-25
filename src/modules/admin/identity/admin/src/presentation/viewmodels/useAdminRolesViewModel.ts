@@ -48,7 +48,7 @@ export function useAdminRolesViewModel(
   const targetTenantId = effectiveTenantId || assignTenantId;
 
   const { data: rolesData, isLoading: isLoadingRoles } = useQuery({
-    queryKey: ["roles-for-select", targetTenantId],
+    queryKey: ["roles-for-select", tenantScope, targetTenantId],
     queryFn: () =>
       roleRepository.getAll({
         page: 1,
@@ -61,7 +61,7 @@ export function useAdminRolesViewModel(
 
   // Fetch tenants for dropdown (only if no tenant context determined)
   const { data: tenantsTree, isLoading: isLoadingTenants } = useQuery({
-    queryKey: ["tenants-tree-for-select"],
+    queryKey: ["tenants-tree-for-select", tenantScope],
     queryFn: () => tenantRepository.getTree(),
     enabled: !!admin && !effectiveTenantId,
   });

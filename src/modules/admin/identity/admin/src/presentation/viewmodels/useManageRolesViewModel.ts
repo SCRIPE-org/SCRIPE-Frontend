@@ -135,7 +135,7 @@ export function useManageRolesViewModel({
 
   const { data: resolvedExtraRoles = EMPTY_RESOLVED_ROLES, isLoading: isResolvingExtraRoles } =
     useQuery({
-      queryKey: ["roles-for-manage-resolve", scopeTenantId, missingRoleCodes],
+      queryKey: ["roles-for-manage-resolve", tenantScope, scopeTenantId, missingRoleCodes],
       queryFn: async () => {
         const found = await Promise.all(
           missingRoleCodes.map(async (code) => {
