@@ -15,12 +15,14 @@ import type {
   AddPartyRelationshipParams,
 } from "../../domain/interfaces/IPartyRepository";
 import type { IPartyService } from "../../domain/interfaces/IPartyService";
-import type { IPersonProfileRepository } from "@modules/contacts/person-profile/src/domain/interfaces/IPersonProfileRepository";
-import type { IOrganizationProfileRepository } from "@modules/contacts/organization-profile/src/domain/interfaces/IOrganizationProfileRepository";
-import type { IContactPointRepository } from "@modules/contacts/contact-point/src/domain/interfaces/IContactPointRepository";
-import type { IContactRoleRepository } from "@modules/contacts/contact-role/src/domain/interfaces/IContactRoleRepository";
-import type { IContactRelationshipRepository } from "@modules/contacts/contact-relationship/src/domain/interfaces/IContactRelationshipRepository";
-import type { IMergeCandidateRepository } from "@modules/contacts/merge-candidate/src/domain/interfaces/IMergeCandidateRepository";
+import type {
+  IPersonProfileRepository,
+  IOrganizationProfileRepository,
+  IContactPointRepository,
+  IContactRoleRepository,
+  IContactRelationshipRepository,
+  IMergeCandidateRepository,
+} from "@modules/contacts/shared";
 
 import { Party } from "../../domain/entities/Party";
 import { PartyProfile } from "../../domain/entities/PartyProfile";

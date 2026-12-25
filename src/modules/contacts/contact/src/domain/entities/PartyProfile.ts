@@ -5,12 +5,14 @@
  * aggregating contact methods, business roles, relationships, and subtype specifics.
  */
 import { Party } from "./Party";
-import type { PersonProfile } from "@modules/contacts/person-profile/src/domain/entities/PersonProfile";
-import type { OrganizationProfile } from "@modules/contacts/organization-profile/src/domain/entities/OrganizationProfile";
-import type { ContactPoint } from "@modules/contacts/contact-point/src/domain/entities/ContactPoint";
-import type { ContactRole } from "@modules/contacts/contact-role/src/domain/entities/ContactRole";
-import type { ContactRelationship } from "@modules/contacts/contact-relationship/src/domain/entities/ContactRelationship";
-import type { MergeCandidate } from "@modules/contacts/merge-candidate/src/domain/entities/MergeCandidate";
+import type {
+  PersonProfile,
+  OrganizationProfile,
+  ContactPoint,
+  ContactRole,
+  ContactRelationship,
+  MergeCandidate,
+} from "@modules/contacts/shared";
 
 /**
  * Underlying composite data for a PartyProfile

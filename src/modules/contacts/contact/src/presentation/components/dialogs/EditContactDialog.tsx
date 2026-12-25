@@ -9,7 +9,7 @@ import { Checkbox } from "@core/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Edit3, Loader2 } from "lucide-react";
-import type { ContactPoint } from "@modules/contacts/contact-point/src/domain/entities/ContactPoint";
+import type { ContactPoint } from "@modules/contacts/shared";
 
 interface EditContactDialogProps {
   contact: ContactPoint | null;
