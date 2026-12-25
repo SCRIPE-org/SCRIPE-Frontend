@@ -4,6 +4,7 @@
  * Pure formatting, reconciliation, and callback status helpers for live DB-backed
  * Enterprise SSO Identity Providers on /account/security.
  */
+import { resolveIntlLocale } from "@core/common/utils";
 import type { AvailableSsoProvider } from "../../domain/entities/SovereignAccountEntities";
 import type { ExternalLogin } from "../../domain/entities/ExternalLogin";
 
@@ -75,7 +76,7 @@ export function formatLinkedTimestamp(
   if (!isoUtc) return null;
   const date = isoUtc instanceof Date ? isoUtc : new Date(isoUtc);
   if (Number.isNaN(date.getTime())) return null;
-  const locale = language === "ar" ? "ar-SA" : "en-US";
+  const locale = resolveIntlLocale(language);
   return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",

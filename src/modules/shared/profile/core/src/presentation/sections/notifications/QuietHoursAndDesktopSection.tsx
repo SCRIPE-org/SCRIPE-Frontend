@@ -103,7 +103,7 @@ export function QuietHoursAndDesktopSection({
             />
             <Badge
               variant="outline"
-              className="text-[10px] font-mono border-nx-line bg-nx-raised text-nx-ink-3"
+              className="text-[11px] font-mono border-nx-line bg-nx-raised text-nx-ink-3"
             >
               UTC
             </Badge>
@@ -126,7 +126,7 @@ export function QuietHoursAndDesktopSection({
           )}
           <Badge
             variant="outline"
-            className="text-[10px] font-mono border-warning/40 text-warning bg-warning/10 gap-1"
+            className="text-[11px] font-mono border-warning/40 text-warning bg-warning/10 gap-1"
           >
             <ShieldAlert className="h-3 w-3" />
             <span>{t("profile.notifications.securityBypassLawBadge")}</span>

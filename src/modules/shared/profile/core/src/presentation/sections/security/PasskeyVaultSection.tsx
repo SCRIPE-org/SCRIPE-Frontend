@@ -110,14 +110,14 @@ export function PasskeyVaultSection({
                       </span>
                       <Badge
                         variant="outline"
-                        className="border-nx-line text-nx-ink-2 text-[10px] py-0 px-1.5"
+                        className="border-nx-line text-nx-ink-2 text-[11px] py-0 px-1.5"
                       >
                         {pk.modelName || badge.name}
                       </Badge>
                       {typeof pk.isBackedUp === "boolean" && (
                         <Badge
                           variant="outline"
-                          className={`text-[10px] py-0 px-1.5 ${
+                          className={`text-[11px] py-0 px-1.5 ${
                             pk.isBackedUp
                               ? "border-info/30 text-info bg-info/10"
                               : "border-primary/30 text-nx-accent bg-nx-accent-wash"
@@ -131,13 +131,13 @@ export function PasskeyVaultSection({
                       {pk.attachmentMode && (
                         <Badge
                           variant="outline"
-                          className="border-nx-line text-nx-ink-3 text-[10px] font-mono py-0 px-1.5"
+                          className="border-nx-line text-nx-ink-3 text-[11px] font-mono py-0 px-1.5"
                         >
                           {pk.attachmentMode}
                         </Badge>
                       )}
                     </div>
-                    <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-[10px] text-nx-ink-3 font-mono">
+                    <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-[11px] text-nx-ink-3 font-mono">
                       <span dir="ltr">
                         <bdi>{pk.credentialIdMasked}</bdi>
                       </span>
