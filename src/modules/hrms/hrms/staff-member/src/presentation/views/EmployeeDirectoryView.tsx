@@ -8,7 +8,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import {
   CellAvatar,
-  CellDate,
   CellStatusDot,
   CrudDetailDrawer,
   CrudStatusTabs,
@@ -18,8 +17,8 @@ import {
   type CrudStatusTabItem,
   type DataGridColumn,
 } from "@core/crud";
-import { resolveIntlLocale } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
 import { usePermission } from "@core/hooks/use-permission";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useCustomFieldColumns } from "@core/crud/customFieldsExtension";
@@ -88,7 +87,6 @@ function mapColumnKeyToServerSort(columnKey: string): string {
 export function EmployeeDirectoryView() {
   const router = useRouter();
   const { t, language, direction } = useI18n();
-  const locale = resolveIntlLocale(language);
   const { success: toastSuccess, error: toastError } = useEnhancedToast();
   const canCreate = usePermission(HRMS_PERMISSIONS.STAFF_MEMBER_CREATE);
   const canDelete = usePermission(HRMS_PERMISSIONS.STAFF_MEMBER_DELETE);
@@ -214,13 +212,18 @@ export function EmployeeDirectoryView() {
           const statusLower = emp.status?.toLowerCase() ?? "";
           const tone = EMPLOYEE_STATUS_TONES[statusLower] ?? "neutral";
           const todayIso = new Date().toISOString().split("T")[0];
+          const endIso = emp.endDate ? emp.endDate.split("T")[0] : null;
           const probEnd = emp.probationEndDate ? emp.probationEndDate.split("T")[0] : null;
           const isInProbation =
             emp.isActive &&
             statusLower !== "probation" &&
+            statusLower !== "ended" &&
+            statusLower !== "terminated" &&
+            (!endIso || endIso > todayIso) &&
             probEnd !== null &&
             probEnd >= todayIso &&
-            emp.probationOutcome !== "Passed";
+            emp.probationOutcome !== "Passed" &&
+            emp.probationOutcome !== "Failed";
           return (
             <div className="flex flex-wrap items-center gap-1.5">
               <CellStatusDot label={resolveStatusLabel(emp.status, t)} tone={tone} />
@@ -237,11 +240,16 @@ export function EmployeeDirectoryView() {
         sortable: true,
         priority: "detail",
         render: (_value, emp) => (
-          <CellDate value={emp.hireDate ?? undefined} format="medium" locale={locale} muted />
+          <time
+            dateTime={emp.hireDate ?? undefined}
+            className="whitespace-nowrap text-sm tabular-nums text-nx-ink-3"
+          >
+            {formatHrmsDate(emp.hireDate, language)}
+          </time>
         ),
       },
     ],
-    [isFieldRestricted, language, locale, t],
+    [isFieldRestricted, language, t],
   );
 
   const columns: DataGridColumn<StaffMember>[] = useMemo(() => {
@@ -521,11 +529,12 @@ export function EmployeeDirectoryView() {
                 <span className="text-xs text-nx-ink-3 block">
                   {t("staffMember.fields.hireDate")}
                 </span>
-                <CellDate
-                  value={inspectingEmployee.hireDate ?? undefined}
-                  format="medium"
-                  locale={locale}
-                />
+                <time
+                  dateTime={inspectingEmployee.hireDate ?? undefined}
+                  className="whitespace-nowrap text-sm tabular-nums text-nx-ink-2"
+                >
+                  {formatHrmsDate(inspectingEmployee.hireDate, language)}
+                </time>
               </div>
             </div>
             {inspectingEmployee.email && !isFieldRestricted("email") && (

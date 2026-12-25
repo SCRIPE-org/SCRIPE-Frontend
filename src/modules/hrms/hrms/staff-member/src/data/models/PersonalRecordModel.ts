@@ -47,4 +47,5 @@ export interface UpsertPersonalRecordModel {
   medicalCertificateExpiryDate?: string | null;
   medicalRestrictions?: string | null;
   notes?: string | null;
+  clearFields?: string[];
 }

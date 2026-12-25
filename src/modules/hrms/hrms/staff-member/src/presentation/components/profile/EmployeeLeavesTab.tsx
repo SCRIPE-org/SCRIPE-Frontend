@@ -5,14 +5,13 @@ import { AlertCircle, Calendar, Plus, RefreshCw } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import {
-  CellDate,
   CellStatusDot,
   TanStackCrudTable,
   type CellStatusDotTone,
   type DataGridColumn,
 } from "@core/crud";
-import { resolveIntlLocale } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDate } from "../../../../../shared/utils/hrmsDateFormat";
 import type { LeaveRequest } from "../../../../../leaves/src/domain/entities/LeaveRequest";
 import type { EmployeeProfileVm } from "./profile-types";
 
@@ -22,7 +21,6 @@ interface EmployeeLeavesTabProps {
 
 export function EmployeeLeavesTab({ vm }: EmployeeLeavesTabProps) {
   const { t, language } = useI18n();
-  const locale = resolveIntlLocale(language);
 
   const columns: DataGridColumn<LeaveRequest>[] = useMemo(
     () => [
@@ -46,9 +44,8 @@ export function EmployeeLeavesTab({ vm }: EmployeeLeavesTabProps) {
         sortable: true,
         priority: "core",
         render: (_v, req) => (
-          <span className="font-mono text-[11px] text-nx-ink" dir="ltr">
-            {new Date(req.startDate).toLocaleDateString(locale)} →{" "}
-            {new Date(req.endDate).toLocaleDateString(locale)}
+          <span className="font-mono text-[11px] text-nx-ink tabular-nums" dir="ltr">
+            {formatHrmsDate(req.startDate, language)} → {formatHrmsDate(req.endDate, language)}
           </span>
         ),
       },
@@ -102,11 +99,16 @@ export function EmployeeLeavesTab({ vm }: EmployeeLeavesTabProps) {
         sortable: true,
         priority: "detail",
         render: (_v, req) => (
-          <CellDate value={req.createdAt} format="medium" locale={locale} muted />
+          <time
+            dateTime={req.createdAt ?? undefined}
+            className="whitespace-nowrap text-sm tabular-nums text-nx-ink-3"
+          >
+            {formatHrmsDate(req.createdAt, language)}
+          </time>
         ),
       },
     ],
-    [language, locale, t],
+    [language, t],
   );
 
   return (

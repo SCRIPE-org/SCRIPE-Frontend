@@ -7,7 +7,7 @@
 "use client";
 
 import React from "react";
-import { CellDate, CellStatusDot } from "@core/crud/cells";
+import { CellStatusDot } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
 import type { DataGridColumn } from "@core/crud/table";
@@ -16,7 +16,7 @@ import { useEmploymentRecordViewModel } from "../viewmodels/useEmploymentRecordV
 import type { EmploymentRecord } from "../../domain/entities/EmploymentRecord";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
-import { resolveIntlLocale } from "@core/common/utils";
+import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 
 const EMPLOYMENT_TYPE_KEYS = [
@@ -32,7 +32,6 @@ export const EmploymentRecordListView = React.memo(function EmploymentRecordList
   useModuleLocales(() => import("../../../locales"), "hrms-employment-record");
   const { vm, staffOptions, activeStaffOptions } = useEmploymentRecordViewModel();
   const { t, language } = useI18n();
-  const locale = resolveIntlLocale(language);
 
   const employmentTypeOptions = EMPLOYMENT_TYPE_KEYS.map((typeKey) => ({
     value: typeKey,
@@ -79,21 +78,33 @@ export const EmploymentRecordListView = React.memo(function EmploymentRecordList
       key: "startDate",
       label: t("employmentRecord.fields.startDate"),
       priority: "core",
-      render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
+      render: (value: string) => (
+        <span className="whitespace-nowrap text-sm tabular-nums text-nx-ink-2">
+          {formatHrmsDate(value, language)}
+        </span>
+      ),
       sortable: true,
     },
     {
       key: "endDate",
       label: t("employmentRecord.fields.endDate"),
       priority: "secondary",
-      render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
+      render: (value: string) => (
+        <span className="whitespace-nowrap text-sm tabular-nums text-nx-ink-2">
+          {formatHrmsDate(value, language)}
+        </span>
+      ),
       sortable: true,
     },
     {
       key: "createdAt",
       label: t("common.createdAt"),
       priority: "detail",
-      render: (value: string) => <CellDate value={value} format="medium" locale={locale} muted />,
+      render: (value: string) => (
+        <span className="whitespace-nowrap text-sm tabular-nums text-nx-ink-3">
+          {formatHrmsDate(value, language)}
+        </span>
+      ),
     },
   ];
 

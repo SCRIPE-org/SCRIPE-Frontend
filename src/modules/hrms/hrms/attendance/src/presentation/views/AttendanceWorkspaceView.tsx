@@ -30,6 +30,7 @@ import {
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
+import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
 import type { AttendanceRecord } from "../../domain/entities/AttendanceRecord";
 import { useAttendanceWorkspaceViewModel } from "../viewmodels/useAttendanceWorkspaceViewModel";
 import { ManualPunchModal } from "../components/ManualPunchModal";
@@ -52,7 +53,7 @@ function formatTime(isoString?: string | null): string {
 }
 
 export function AttendanceWorkspaceView() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const vm = useAttendanceWorkspaceViewModel();
   const canCreatePunch = usePermission(HRMS_PERMISSIONS.ATTENDANCE_RECORD_CREATE);
   const canUpdatePunch = usePermission(HRMS_PERMISSIONS.ATTENDANCE_RECORD_UPDATE);
@@ -82,7 +83,11 @@ export function AttendanceWorkspaceView() {
         key: "date",
         label: t("attendance.date"),
         sortable: true,
-        render: (_v, r) => <span className="font-mono text-nx-ink-2">{r.date}</span>,
+        render: (_v, r) => (
+          <span className="font-mono text-nx-ink-2 tabular-nums">
+            {formatHrmsDate(r.date, language)}
+          </span>
+        ),
       },
       {
         key: "checkInTime",
@@ -259,7 +264,7 @@ export function AttendanceWorkspaceView() {
         ),
       },
     ],
-    [canApproveOvertime, t, vm],
+    [canApproveOvertime, language, t, vm],
   );
 
   return (

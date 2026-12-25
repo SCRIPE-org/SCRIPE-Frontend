@@ -1,10 +1,11 @@
 import { useI18n } from "@core/providers/i18n-provider";
 import { CellStatusDot, TanStackCrudTable, type DataGridColumn } from "@core/crud";
 import { Button } from "@core/ui/button";
+import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
 import type { PublicHoliday } from "../../domain/entities/PublicHoliday";
 import type { LeavePanelProps } from "./LeavePanelProps";
 export function LeaveHolidays({ vm }: LeavePanelProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { canManageHolidays } = vm.permissions;
   return (
     <TanStackCrudTable<PublicHoliday>
@@ -16,8 +17,8 @@ export function LeaveHolidays({ vm }: LeavePanelProps) {
             key: "date",
             label: t("leaves.holidays.columns.date"),
             render: (_v, item) => (
-              <span className="font-mono font-medium text-nx-ink" dir="ltr">
-                {item.date}
+              <span className="font-mono font-medium text-nx-ink tabular-nums" dir="ltr">
+                {formatHrmsDate(item.date, language)}
               </span>
             ),
           },

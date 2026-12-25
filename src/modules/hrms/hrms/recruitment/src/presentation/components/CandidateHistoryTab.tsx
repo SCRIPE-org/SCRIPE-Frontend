@@ -5,6 +5,7 @@ import { History } from "lucide-react";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDateTime } from "../../../../shared/utils/hrmsDateFormat";
 import type { CandidateActivity } from "../../domain/entities/Candidate";
 
 interface CandidateHistoryTabProps {
@@ -12,16 +13,7 @@ interface CandidateHistoryTabProps {
 }
 
 function formatUtcTimestamp(raw: string, locale: string): string {
-  const isoCandidate = raw.includes("T") ? raw : raw.replace(" ", "T");
-  const date = new Date(isoCandidate);
-  if (Number.isNaN(date.getTime())) return raw;
-  return date.toLocaleString(locale, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return formatHrmsDateTime(raw, locale.startsWith("ar") ? "ar" : "en", raw);
 }
 
 function formatLifecycleStatus(rawStatus: string, language: string): string {
@@ -166,17 +158,7 @@ export function CandidateHistoryTab({ activities }: CandidateHistoryTabProps) {
   const { t, language } = useI18n();
   const locale = language === "ar" ? "ar-EG" : "en-GB";
 
-  const formatTimestamp = (iso: string) => {
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) return iso;
-    return date.toLocaleString(locale, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
+  const formatTimestamp = (iso: string) => formatHrmsDateTime(iso, language, iso);
 
   return (
     <div className="space-y-4">

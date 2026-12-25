@@ -7,7 +7,7 @@
 "use client";
 
 import React from "react";
-import { CellDate, CellStatusDot } from "@core/crud/cells";
+import { CellStatusDot } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
 import type { DataGridColumn } from "@core/crud/table";
@@ -16,7 +16,7 @@ import { useStaffCompetencyViewModel } from "../viewmodels/useStaffCompetencyVie
 import type { StaffCompetency } from "../../domain/entities/StaffCompetency";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
-import { resolveIntlLocale } from "@core/common/utils";
+import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import { searchStaffFieldOptions } from "../../../../shared/components/staffLookupOptions";
 import { useStaffDirectoryLookup } from "../../../../shared/components/StaffMemberSearchPicker";
@@ -29,7 +29,6 @@ export const StaffCompetencyListView = React.memo(function StaffCompetencyListVi
   useModuleLocales(() => import("../../../locales"), "hrms-staff-competency");
   const { vm } = useStaffCompetencyViewModel();
   const { t, language } = useI18n();
-  const locale = resolveIntlLocale(language);
   const { staffOptions, formatStaffLabel } = useStaffDirectoryLookup();
 
   const columns: DataGridColumn<StaffCompetency>[] = [
@@ -60,7 +59,11 @@ export const StaffCompetencyListView = React.memo(function StaffCompetencyListVi
       key: "createdAt",
       label: t("common.createdAt"),
       priority: "detail",
-      render: (value: string) => <CellDate value={value} format="medium" locale={locale} muted />,
+      render: (value: string) => (
+        <span className="whitespace-nowrap text-sm tabular-nums text-nx-ink-3">
+          {formatHrmsDate(value, language)}
+        </span>
+      ),
     },
   ];
 

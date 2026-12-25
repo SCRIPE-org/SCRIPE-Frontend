@@ -7,7 +7,7 @@
 "use client";
 
 import React from "react";
-import { CellDate, CellIdentity } from "@core/crud/cells";
+import { CellIdentity } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
 import type { DataGridColumn } from "@core/crud/table";
@@ -16,7 +16,7 @@ import { useQualificationViewModel } from "../viewmodels/useQualificationViewMod
 import type { Qualification } from "../../domain/entities/Qualification";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
-import { resolveIntlLocale } from "@core/common/utils";
+import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import { searchStaffFieldOptions } from "../../../../shared/components/staffLookupOptions";
 import { useStaffDirectoryLookup } from "../../../../shared/components/StaffMemberSearchPicker";
@@ -29,7 +29,6 @@ export const QualificationListView = React.memo(function QualificationListView()
   useModuleLocales(() => import("../../../locales"), "hrms-qualification");
   const { vm } = useQualificationViewModel();
   const { t, language } = useI18n();
-  const locale = resolveIntlLocale(language);
   const { staffOptions, formatStaffLabel } = useStaffDirectoryLookup();
 
   const columns: DataGridColumn<Qualification>[] = [
@@ -62,14 +61,22 @@ export const QualificationListView = React.memo(function QualificationListView()
       key: "awardedOn",
       label: t("qualification.fields.awardedOn"),
       priority: "core",
-      render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
+      render: (value: string) => (
+        <span className="whitespace-nowrap text-sm tabular-nums text-nx-ink-2">
+          {formatHrmsDate(value, language)}
+        </span>
+      ),
       sortable: true,
     },
     {
       key: "createdAt",
       label: t("common.createdAt"),
       priority: "detail",
-      render: (value: string) => <CellDate value={value} format="medium" locale={locale} muted />,
+      render: (value: string) => (
+        <span className="whitespace-nowrap text-sm tabular-nums text-nx-ink-3">
+          {formatHrmsDate(value, language)}
+        </span>
+      ),
     },
   ];
 

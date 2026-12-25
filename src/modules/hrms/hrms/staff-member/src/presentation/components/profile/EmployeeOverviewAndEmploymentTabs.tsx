@@ -44,6 +44,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { isEgyptianNationality } from "@core/common/egypt-validation";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDate } from "../../../../../shared/utils/hrmsDateFormat";
 import { renderEmployeeStatusBadge, type EmployeeProfileVm } from "./profile-types";
 
 interface Props {
@@ -55,11 +56,11 @@ interface Props {
 
 export function EmployeeOverviewAndEmploymentTabs({
   vm,
-  dateLocale,
+  dateLocale: _dateLocale,
   localizedPrimaryDepartment,
   officialJobPositionTitle,
 }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { employee } = vm;
   if (!employee) return null;
   const getStatusBadge = (status: string) => renderEmployeeStatusBadge(status, t);
@@ -169,12 +170,12 @@ export function EmployeeOverviewAndEmploymentTabs({
                 <div className="mt-3 flex flex-wrap gap-4 text-xs text-nx-ink-3">
                   <span dir="ltr">
                     {t("staffMember.profile.recordCreated")}:{" "}
-                    {new Date(employee.createdAt).toLocaleDateString(dateLocale)}
+                    {formatHrmsDate(employee.createdAt, language)}
                   </span>
                   {employee.modifiedAt && (
                     <span dir="ltr">
                       {t("staffMember.profile.lastUpdated")}:{" "}
-                      {new Date(employee.modifiedAt).toLocaleDateString(dateLocale)}
+                      {formatHrmsDate(employee.modifiedAt, language)}
                     </span>
                   )}
                 </div>
@@ -249,9 +250,7 @@ export function EmployeeOverviewAndEmploymentTabs({
                   <span className="text-nx-ink-3">{t("staffMember.profile.hireDate")}</span>
                   <span className="font-medium text-nx-ink flex items-center gap-1.5" dir="ltr">
                     <Calendar className="h-3.5 w-3.5 text-nx-ink-3" />
-                    {employee.hireDate
-                      ? new Date(employee.hireDate).toLocaleDateString(dateLocale)
-                      : "—"}
+                    {formatHrmsDate(employee.hireDate, language)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center py-2">
@@ -299,13 +298,13 @@ export function EmployeeOverviewAndEmploymentTabs({
                     <div className="text-xs text-nx-ink-2 flex items-center gap-2 mt-1" dir="ltr">
                       <span>
                         {employee.probationStartDate
-                          ? new Date(employee.probationStartDate).toLocaleDateString(dateLocale)
+                          ? formatHrmsDate(employee.probationStartDate, language)
                           : t("staffMember.profile.probationStartFallback")}
                       </span>
                       <span>→</span>
                       <span>
                         {employee.probationEndDate
-                          ? new Date(employee.probationEndDate).toLocaleDateString(dateLocale)
+                          ? formatHrmsDate(employee.probationEndDate, language)
                           : t("staffMember.profile.probationEndFallback")}
                       </span>
                     </div>
@@ -323,7 +322,7 @@ export function EmployeeOverviewAndEmploymentTabs({
                         {t("staffMember.profile.terminationDate")}
                       </span>
                       <span className="font-medium text-destructive" dir="ltr">
-                        {new Date(employee.endDate).toLocaleDateString(dateLocale)}
+                        {formatHrmsDate(employee.endDate, language)}
                       </span>
                     </div>
                     {employee.terminationReason && (

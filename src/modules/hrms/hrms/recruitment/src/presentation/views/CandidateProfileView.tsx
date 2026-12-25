@@ -27,6 +27,7 @@ import { Label } from "@core/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
 import { usePermission } from "@core/hooks/use-permission";
 import { useBreadcrumbOverride } from "@core/hooks/use-breadcrumb-override";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
@@ -60,16 +61,7 @@ export function CandidateProfileView({ candidateId }: CandidateProfileViewProps)
 
   useBreadcrumbOverride(vm.candidate ? vm.candidate.fullName : t("recruitment.profile.title"));
 
-  const formatDate = (iso?: string | null) => {
-    if (!iso) return "—";
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return iso;
-    return d.toLocaleDateString(language === "ar" ? "ar-EG" : "en-GB", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
+  const formatDate = (iso?: string | null) => formatHrmsDate(iso, language);
 
   if (vm.isLoading) {
     return (

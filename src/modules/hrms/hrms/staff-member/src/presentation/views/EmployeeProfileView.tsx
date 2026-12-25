@@ -52,6 +52,7 @@ function EmployeeProfileContent({ id }: EmployeeProfileViewProps) {
 
   const officialJobPositionTitle =
     vm.jobDefinitions.find((j) => j.id === vm.employee?.jobDefinitionId)?.name ||
+    vm.employee?.jobTitle ||
     t("staffMember.profile.unassigned");
 
   const canViewCompensation = usePermission(HRMS_PERMISSIONS.COMPENSATION_VIEW);

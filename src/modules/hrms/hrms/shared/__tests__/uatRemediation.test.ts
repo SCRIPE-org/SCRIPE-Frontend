@@ -9,6 +9,8 @@ import { en as recruitmentEn } from "../../recruitment/locales/recruitment.en";
 import { ar as recruitmentAr } from "../../recruitment/locales/recruitment.ar";
 import { en as compEn } from "../../staff-competency/locales/staff-competency.en";
 import { ar as compAr } from "../../staff-competency/locales/staff-competency.ar";
+import { en as qualEn } from "../../qualification/locales/qualification.en";
+import { ar as qualAr } from "../../qualification/locales/qualification.ar";
 
 describe("HRMS UAT Remediation Regressions", () => {
   it("H1: JobGradeModel maps backend sortOrder into frontend level cleanly", () => {
@@ -42,6 +44,8 @@ describe("HRMS UAT Remediation Regressions", () => {
     expect(recruitmentAr.recruitment.form.appliedJobTitlePlaceholder).not.toMatch(/مرمى|أكاديمية/);
     expect(compEn.staffCompetency.placeholders.competencyName).not.toMatch(/goalkeeping/i);
     expect(compAr.staffCompetency.placeholders.competencyName).not.toMatch(/حراسة المرمى/);
+    expect(qualEn.qualification.placeholders.title).not.toMatch(/sport|coach|football/i);
+    expect(qualAr.qualification.placeholders.title).not.toMatch(/رياض|مدرب|كرة/);
   });
 
   it("H5: Nationality placeholder locale keys exist in both EN and AR", () => {
