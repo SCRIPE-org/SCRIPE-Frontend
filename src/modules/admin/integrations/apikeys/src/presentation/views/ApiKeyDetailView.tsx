@@ -71,7 +71,7 @@ export default function ApiKeyDetailView() {
 
   if (vm.isDetailLoading) {
     return (
-      <div className="flex-1 space-y-6 p-6">
+      <div className="flex-1 space-y-6">
         <Skeleton className="h-10 w-1/3" />
         <Skeleton className="h-24" />
         <div className="grid gap-6 md:grid-cols-3">
@@ -84,7 +84,7 @@ export default function ApiKeyDetailView() {
 
   if (vm.detailError || !vm.detail) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center space-y-4 p-8 text-center">
+      <div className="flex flex-1 flex-col items-center justify-center space-y-4 py-8 text-center">
         <div className="font-semibold text-destructive">{t("apikeys.error.notFound")}</div>
         <Button
           variant="link"
@@ -122,7 +122,7 @@ export default function ApiKeyDetailView() {
         canRevoke={canDelete}
       />
 
-      <div className="space-y-6 p-6">
+      <div className="space-y-6">
         {vm.stats && <ApiKeyStatsCards stats={vm.stats} isLoading={vm.isStatsLoading} />}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

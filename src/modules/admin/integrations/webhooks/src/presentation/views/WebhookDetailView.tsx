@@ -115,7 +115,7 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
           description={vm.error?.message || t("webhooks.notFoundDesc")}
           action={
             <Button variant="outline" onClick={() => router.push("/integrations/webhooks")}>
-              <ArrowLeft className="me-2 h-4 w-4" aria-hidden="true" />
+              <ArrowLeft className="me-2 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
               {t("common.back")}
             </Button>
           }
@@ -141,7 +141,7 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
         icon={WebhookIcon}
         eyebrow={
           <Button variant="ghost" size="sm" onClick={() => router.push("/integrations/webhooks")}>
-            <ArrowLeft className="me-2 h-4 w-4 shrink-0" aria-hidden="true" />
+            <ArrowLeft className="me-2 h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
             {t("common.back")}
           </Button>
         }

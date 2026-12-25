@@ -86,7 +86,7 @@ export function TemplateFormView({ templateId: _templateId }: { templateId?: str
           onClick={vm.handleCancel}
           aria-label={vm.t("common.back")}
         >
-          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+          <ArrowLeft className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
         </Button>
         <div>
           <h1 className="text-balance text-xl font-bold leading-tight tracking-tight text-nx-ink">

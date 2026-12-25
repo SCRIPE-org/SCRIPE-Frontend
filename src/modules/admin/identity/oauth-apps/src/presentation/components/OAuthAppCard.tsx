@@ -147,7 +147,7 @@ export function OAuthAppCard({
               {item.description ? (
                 <p className="line-clamp-1 max-w-md text-xs text-nx-ink-2">{item.description}</p>
               ) : (
-                <p className="text-xs italic text-nx-ink-3">{t("oauthApps.noDescription")}</p>
+                <p className="text-xs text-nx-ink-3">{t("oauthApps.noDescription")}</p>
               )}
             </div>
           </div>

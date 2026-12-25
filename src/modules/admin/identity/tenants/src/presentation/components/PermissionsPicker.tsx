@@ -288,7 +288,7 @@ export function PermissionsPicker({
                       {isExpanded ? (
                         <ChevronDown className="h-4 w-4" aria-hidden="true" />
                       ) : (
-                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                        <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                       )}
                       {category}
                       <Badge variant="outline" className="ms-auto text-xs tabular-nums">

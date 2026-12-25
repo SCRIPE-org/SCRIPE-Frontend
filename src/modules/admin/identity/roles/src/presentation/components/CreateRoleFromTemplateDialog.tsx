@@ -122,7 +122,7 @@ export function CreateRoleFromTemplateDialog({
             </Alert>
           )}
 
-          <div className="grid grid-cols-1 gap-2 max-h-64 overflow-y-auto pr-1">
+          <div className="grid grid-cols-1 gap-2 max-h-64 overflow-y-auto pe-1">
             {templates.map((tpl) => {
               const isSelected = activeTemplate?.key === tpl.key;
               const tplTitle = resolveBilingualLabel(tpl.nameEn, tpl.nameAr, language);
