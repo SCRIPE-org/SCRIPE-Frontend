@@ -297,7 +297,7 @@ describe("Admin onboarding setup email, status badges, resend error handling & l
       () =>
         useAdminOperations({
           tenantId: "tenant-1",
-          queryKey: ["admins", "tenant-1"],
+          queryKey: ["operational-users", "tenant-1"],
           refreshItems: vi.fn(),
         }),
       { wrapper },

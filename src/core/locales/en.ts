@@ -2352,6 +2352,7 @@ export const en = {
     entitySingulars: {
       roles: "Role",
       users: "User",
+      "customer-accounts": "Customer Account",
       admins: "Admin",
       tenants: "Tenant",
       editions: "Edition",

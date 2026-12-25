@@ -277,7 +277,7 @@ export interface CrudConfig<TItem = any> {
    * - canDelete: `{resource}.delete`
    *
    * @example
-   * resource: "admins" // Auto-checks users.create, users.update, users.delete
+   * resource: "users" // Auto-checks users.create, users.update, users.delete
    */
   resource?: string;
 

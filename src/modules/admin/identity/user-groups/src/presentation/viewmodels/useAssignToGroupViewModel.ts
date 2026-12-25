@@ -8,6 +8,7 @@ import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useSessionAuthorizationSync } from "@core/hooks/use-session-authorization-sync";
 import { isSudoCancelledError } from "@core/store/useSudoStore";
 import { userGroupKeys } from "./useUserGroupsViewModel";
+import { qk } from "@core/common/query-keys";
 import { appLogger } from "@/core/common/logger";
 import { resolveBilingualLabel } from "@core/common/utils";
 import type { GenericSelectOption } from "@core/crud/components/generic-select";
@@ -161,7 +162,7 @@ export function useAssignToGroupViewModel({
         handleAssignError(err);
         return false;
       } finally {
-        await finalizePartialOrFullCommit(progress.committedCount, ["admins"]);
+        await finalizePartialOrFullCommit(progress.committedCount, [...qk.users.all]);
       }
     },
     addRoles: async (roleIds: string[], selectedGroupIds: string[]): Promise<boolean> => {

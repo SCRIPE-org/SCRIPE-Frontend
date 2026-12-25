@@ -253,7 +253,7 @@ describe("Admin security recovery dialogs (PWD-02 link-only password reset & PWD
       () =>
         useAdminOperations({
           tenantId: "tenant-1",
-          queryKey: ["admins", "tenant-1"],
+          queryKey: ["operational-users", "tenant-1"],
           refreshItems: vi.fn(),
         }),
       { wrapper: createWrapper() },

@@ -11,6 +11,6 @@ export const WORK_ITEM_ENDPOINTS = {
   DELETE: (id: string) => `${V1}/work-items/${id}`,
   // Reuses Identity's admin list endpoint for the "Assigned To" picker's
   // server search -- same endpoint the Leads module's assignable-admins
-  // picker calls (LEADS_ENDPOINTS.ADMINS_LIST). Requires admins.view.
+  // picker calls (LEADS_ENDPOINTS.ADMINS_LIST). Requires users.view.
   ADMINS_LIST: `${V1}/users`,
 } as const;

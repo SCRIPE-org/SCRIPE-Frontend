@@ -833,7 +833,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
     });
-    const adminListKey = ["admins", "list"];
+    const adminListKey = ["operational-users", "list"];
     client.setQueryData(adminListKey, { items: [{ id: "adm-2", isActive: true }] });
     const wrapper = ({ children }: { children: React.ReactNode }) => (
       <QueryClientProvider client={client}>{children}</QueryClientProvider>

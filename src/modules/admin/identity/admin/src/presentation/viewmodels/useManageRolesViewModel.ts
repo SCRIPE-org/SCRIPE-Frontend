@@ -6,6 +6,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermission } from "@core/hooks/use-permission";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
+import { qk } from "@core/common/query-keys";
 import { useAppStore } from "@core/store/useAppStore";
 import { isSudoCancelledError } from "@core/store/useSudoStore";
 import { useOptionalNavigation } from "@core/providers/navigation-provider";
@@ -46,6 +48,7 @@ export function useManageRolesViewModel({
   const queryClient = useQueryClient();
   const nav = useOptionalNavigation();
   const user = useAppStore((s) => s.user);
+  const tenantScope = useActiveTenantScopeKey();
   const userTenantId = user?.tenantId ?? null;
   const isPlatformSuperAdmin = isPlatformSuperAdminUser(user);
   const canViewTenants = usePermission(SYSTEM_PERMISSIONS.TENANTS_VIEW);
@@ -77,6 +80,7 @@ export function useManageRolesViewModel({
   const { data: rolesData, isLoading: isLoadingRoles } = useQuery({
     queryKey: [
       "roles-for-manage",
+      tenantScope,
       useCurrentTenantRolesEndpoint ? "current-tenant" : scopeTenantId,
     ],
     queryFn: () =>
@@ -96,7 +100,7 @@ export function useManageRolesViewModel({
 
   // Fetch current roles
   const { data: currentRoles, isLoading: isLoadingCurrentRoles } = useQuery({
-    queryKey: ["admin-roles", adminId],
+    queryKey: [...qk.users.roles(adminId ?? ""), tenantScope],
     queryFn: async () => {
       if (!adminId) return [];
       return adminRepository.getRoles(adminId);
@@ -217,8 +221,8 @@ export function useManageRolesViewModel({
       try {
         await syncMutation.mutateAsync({ selectedRoleIds, inheritToChildren });
         toast.success({ title: t("admin.role.syncSuccess") });
-        queryClient.invalidateQueries({ queryKey: ["admin-roles", adminId] });
-        queryClient.invalidateQueries({ queryKey: ["admins"] });
+        queryClient.invalidateQueries({ queryKey: qk.users.roles(adminId ?? "") });
+        queryClient.invalidateQueries({ queryKey: qk.users.all });
         try {
           await syncCurrentSessionAuthorization({
             queryClient,

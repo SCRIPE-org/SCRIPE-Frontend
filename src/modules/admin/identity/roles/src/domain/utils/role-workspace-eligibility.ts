@@ -30,7 +30,7 @@ export interface RoleWorkspaceRulePermissionWarning {
 
 const ADMIN_WORKSPACE_MODULES = new Set([
   "identity",
-  "admins",
+  "users",
   "roles",
   "tenants",
   "customer-accounts",

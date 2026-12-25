@@ -9,6 +9,7 @@ import { SetRolesDialog } from "./SetRolesDialog";
 import { AssignToGroupDialog } from "./AssignToGroupDialog";
 import { useAssignToGroupViewModel } from "../viewmodels/useAssignToGroupViewModel";
 import { userGroupKeys } from "../viewmodels/useUserGroupsViewModel";
+import { qk } from "@core/common/query-keys";
 
 const {
   mockGroupRepo,
@@ -362,7 +363,7 @@ describe("UserGroupDetail dialogs, Sudo step-up cancellation & optimistic concur
     });
     expect(ok).toBe(false);
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: userGroupKeys.lists() });
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["admins"] });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: qk.users.all });
     expect(mockSyncAuthorization).toHaveBeenCalledWith("tenant-42");
   });
 });

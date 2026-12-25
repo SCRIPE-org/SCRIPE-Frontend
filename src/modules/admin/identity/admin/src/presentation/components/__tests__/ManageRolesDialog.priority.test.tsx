@@ -224,7 +224,7 @@ describe("Role picker priority sorting and tenant scoping", () => {
       () =>
         useAdminOperations({
           tenantId: "tenant-1",
-          queryKey: ["admins"],
+          queryKey: ["operational-users"],
           refreshItems: vi.fn().mockResolvedValue(undefined),
         }),
       { wrapper },

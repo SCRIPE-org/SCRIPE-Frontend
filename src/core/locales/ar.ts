@@ -2338,6 +2338,7 @@ export const ar = {
     entitySingulars: {
       roles: "الدور",
       users: "المستخدم",
+      "customer-accounts": "حساب العميل",
       admins: "المشرف",
       tenants: "المستأجر",
       editions: "الباقة",
