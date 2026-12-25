@@ -41,6 +41,9 @@ import { withRetry } from "./api/request-retry";
 import { SessionReplay, type TrackedAuthRequestConfig } from "./api/session-replay";
 import { handleForbidden } from "./api/forbidden";
 
+const AUTH_SESSION_BOOTSTRAP_RE =
+  /(?:\/auth\/(?:admin|customer-account)\/refresh|\/auth\/admin\/principal|\/customer-accounts\/current)(?:\?|$)/i;
+
 /**
  * API Service Implementation using Axios
  *
@@ -254,7 +257,7 @@ export class ApiService implements IApiService {
       config.withCredentials = this.resolveRequestWithCredentials(config.url);
       if (
         (!config.timeout || config.timeout <= 0) &&
-        /\/auth\/(?:admin|user)\/(?:refresh|principal)(?:\?|$)/i.test(config.url ?? "")
+        AUTH_SESSION_BOOTSTRAP_RE.test(config.url ?? "")
       ) {
         config.timeout = 15_000;
       }
@@ -289,7 +292,7 @@ export class ApiService implements IApiService {
         if (axios.isCancel(error) || error.config?.signal?.aborted) {
           if (
             error.config?.signal?.aborted &&
-            /\/auth\/(?:admin|user)\/(?:refresh|principal)(?:\?|$)/i.test(error.config?.url ?? "")
+            AUTH_SESSION_BOOTSTRAP_RE.test(error.config?.url ?? "")
           ) {
             const reason = (error.config.signal as { reason?: unknown }).reason;
             if (reason instanceof Error) {

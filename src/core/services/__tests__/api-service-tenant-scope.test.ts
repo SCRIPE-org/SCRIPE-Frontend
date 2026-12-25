@@ -187,3 +187,62 @@ it("keeps a canceled public refresh transient when the abort reason is a string"
     service.postPublic("/auth/admin/refresh", {}, controller.signal),
   ).rejects.toMatchObject({ name: "TransientSessionRefreshError" });
 });
+
+describe("public session probe timeout and abort classification", () => {
+  it.each([
+    "/v1/auth/admin/refresh",
+    "/v1/auth/admin/principal",
+    "/v1/auth/customer-account/refresh",
+    "/v1/auth/customer-account/refresh?source=boot",
+    "/v1/customer-accounts/current",
+    "/v1/customer-accounts/current?expand=profile",
+  ])("applies 15s default timeout and transient abort classification to %s", async (url) => {
+    const service = new ApiService("/api");
+    const client = (service as unknown as { axiosPublic: AxiosInstance }).axiosPublic;
+    let seenTimeout: number | undefined;
+    client.defaults.adapter = async (config) => {
+      seenTimeout = config.timeout;
+      return { config, headers: new AxiosHeaders(), status: 200, statusText: "OK", data: {} };
+    };
+    await service.getPublic(url);
+    expect(seenTimeout).toBe(15_000);
+
+    const controller = new AbortController();
+    client.defaults.adapter = async (config) => {
+      controller.abort("timeout");
+      return { config, headers: new AxiosHeaders(), status: 200, statusText: "OK", data: {} };
+    };
+    await expect(service.postPublic(url, {}, controller.signal)).rejects.toMatchObject({
+      name: "TransientSessionRefreshError",
+    });
+  });
+
+  it.each([
+    "/v1/auth/user/refresh",
+    "/v1/auth/user/principal",
+    "/v1/auth/customer-account/principal",
+    "/v1/auth/customer-account/login",
+    "/v1/auth/admin/refresh-other",
+    "/v1/customer-accounts/current-other",
+  ])("does not treat legacy or non-probe path %s as a session probe", async (url) => {
+    const service = new ApiService("/api");
+    const client = (service as unknown as { axiosPublic: AxiosInstance }).axiosPublic;
+    let seenTimeout: number | undefined = -1;
+    client.defaults.adapter = async (config) => {
+      seenTimeout = config.timeout;
+      return { config, headers: new AxiosHeaders(), status: 200, statusText: "OK", data: {} };
+    };
+    await service.getPublic(url);
+    expect(seenTimeout).toBe(0);
+
+    const controller = new AbortController();
+    client.defaults.adapter = async (config) => {
+      controller.abort("timeout");
+      return { config, headers: new AxiosHeaders(), status: 200, statusText: "OK", data: {} };
+    };
+    await expect(service.postPublic(url, {}, controller.signal)).rejects.toMatchObject({
+      name: "CanceledError",
+      code: "ERR_CANCELED",
+    });
+  });
+});
