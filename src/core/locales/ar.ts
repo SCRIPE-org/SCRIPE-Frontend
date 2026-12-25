@@ -118,6 +118,7 @@ export const ar = {
       "data-inventory": "جرد البيانات",
       definitions: "التعريفات",
       developers: "المطورون",
+      directory: "الدليل",
       domains: "النطاقات",
       dossier: "الملف الأمني",
       dsr: "طلبات أصحاب البيانات",

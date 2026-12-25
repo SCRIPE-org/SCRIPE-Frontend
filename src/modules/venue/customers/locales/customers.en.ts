@@ -32,7 +32,7 @@ export const en = {
       email: "Email",
       noPhone: "No phone provided",
       noEmail: "No email provided",
-      partyId: "Party Kernel ID",
+      partyId: "Contact ID",
       copyPartyId: "Copy ID",
       copiedPartyId: "Copied!",
     },

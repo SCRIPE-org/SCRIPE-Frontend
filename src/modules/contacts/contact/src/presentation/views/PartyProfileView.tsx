@@ -89,7 +89,7 @@ function PartyWorkspace({
               onClick={() => router.push("/contacts/directory")}
               className="gap-2"
             >
-              <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+              <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
               {t("party.profile.backToDirectory")}
             </Button>
           }
@@ -108,7 +108,7 @@ function PartyWorkspace({
           onClick={() => router.push("/contacts/directory")}
           className="gap-1.5 text-xs text-nx-ink-2 hover:text-nx-ink"
         >
-          <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+          <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
           <span>{t("party.profile.backToDirectory")}</span>
         </Button>
       </div>

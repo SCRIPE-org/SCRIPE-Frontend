@@ -75,7 +75,7 @@ export const en = {
       typeOrganization: "Organization",
       noPhone: "No phone recorded",
       noEmail: "No email recorded",
-      partyKernelId: "Party Kernel ID",
+      partyKernelId: "Contact ID",
     },
     hold: {
       title: "Hold and confirmation",

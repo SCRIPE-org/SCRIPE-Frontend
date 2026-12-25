@@ -75,7 +75,7 @@ export const ar = {
       typeOrganization: "منشأة",
       noPhone: "لا يوجد هاتف مسجل",
       noEmail: "لا يوجد بريد إلكتروني مسجل",
-      partyKernelId: "معرّف سجل الأطراف",
+      partyKernelId: "معرّف جهة الاتصال",
     },
     hold: {
       title: "الحجز المؤقت والتأكيد",

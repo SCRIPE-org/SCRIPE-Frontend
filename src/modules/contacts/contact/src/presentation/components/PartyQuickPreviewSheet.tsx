@@ -233,7 +233,13 @@ export function PartyQuickPreviewSheet({
                   ) : (
                     <Building className="h-3.5 w-3.5 text-success" />
                   )}
-                  <span>{party.type}</span>
+                  <span>
+                    {party.isPerson
+                      ? t("party.types.Person")
+                      : party.isOrganization
+                        ? t("party.types.Organization")
+                        : party.type}
+                  </span>
                 </div>
               </div>
 
@@ -282,7 +288,7 @@ export function PartyQuickPreviewSheet({
             }}
             className="w-full gap-2"
           >
-            <ExternalLink className="h-4 w-4" />
+            <ExternalLink className="h-4 w-4 rtl:scale-x-[-1]" aria-hidden="true" />
             <span>{t("party.quickPreview.viewProfile")}</span>
           </Button>
 

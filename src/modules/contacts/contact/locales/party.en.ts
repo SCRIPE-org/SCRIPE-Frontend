@@ -48,6 +48,9 @@ export const en = {
       emptyDesc: "Try adjusting your search criteria or register a new person or organization.",
       emptySubtitle: "Try adjusting your search criteria or register a new person or organization.",
       emptyAction: "Clear Filters",
+      loadErrorTitle: "Unable to load contacts directory",
+      loadErrorDesc: "An unexpected error occurred while loading contacts. Please try again.",
+      retry: "Retry",
       viewProfile: "View Profile",
       openProfile: "View Profile",
       totalParties: "All Contacts",
@@ -206,6 +209,16 @@ export const en = {
       gettingStartedTitle: "Build Your Contacts Directory",
       gettingStartedDesc:
         "Register athletes, parents, coaches, clubs, and corporate sponsors to unify operations.",
+      loadErrorTitle: "Unable to load contacts overview",
+      loadErrorDesc: "An unexpected error occurred while loading summary metrics. Please try again.",
+      retry: "Retry",
+      mergeStatuses: {
+        Pending: "Pending",
+        Confirmed: "Confirmed",
+        Resolved: "Resolved",
+        Dismissed: "Dismissed",
+        Merged: "Merged",
+      },
     },
     dialog: {
       createPersonTitle: "New Person",
@@ -271,7 +284,7 @@ export const en = {
       save: "Save Changes",
       create: "Create",
       deleteConfirmBtn: "Confirm Deletion",
-      partialSaveTitle: "Party Identity Created",
+      partialSaveTitle: "Contact Identity Created",
       partialSaveDesc:
         "The contact record was created with canonical ID, but secondary contact points failed to attach.",
       retryAttachContact: "Retry Attach Contact Details",
@@ -280,7 +293,7 @@ export const en = {
       enterIdManually: "Enter ID Manually",
       usePicker: "Search Directory",
       enterEncryptedIdHint:
-        "Enter canonical encrypted Party ID of the target person or organization.",
+        "Enter canonical encrypted Contact ID of the target person or organization.",
       selectTargetPartyPlaceholder: "Search contacts by name...",
       targetPartyRequired: "Please select a target contact or enter an ID",
       operationalRoleTag: "Operational Role",

@@ -118,6 +118,7 @@ export const en = {
       "data-inventory": "Data Inventory",
       definitions: "Definitions",
       developers: "Developers",
+      directory: "Directory",
       domains: "Domains",
       dossier: "Security Dossier",
       dsr: "Data Subject Requests",

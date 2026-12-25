@@ -16,7 +16,7 @@ import { PartyToolbar } from "../components/PartyToolbar";
 import { PartyTableSection } from "../components/PartyTableSection";
 import { PartyGridSection } from "../components/PartyGridSection";
 import { PartyDirectoryDialogs } from "../components/PartyDirectoryDialogs";
-import { Search, UserPlus, Building2, Users, RefreshCw } from "lucide-react";
+import { Search, UserPlus, Building2, Users, RefreshCw, AlertTriangle } from "lucide-react";
 
 /**
  * Enterprise party directory view supporting table/grid slicing, search, filtering, and create dialogs.
@@ -146,6 +146,17 @@ export const PartyDirectoryView = memo(function PartyDirectoryView() {
             <Skeleton key={i} className="h-16 w-full rounded-xl" />
           ))}
         </div>
+      ) : vm.isError ? (
+        <EmptyState
+          icon={AlertTriangle}
+          title={t("party.directory.loadErrorTitle")}
+          description={vm.error?.message || t("party.directory.loadErrorDesc")}
+          action={
+            <Button variant="outline" onClick={() => void vm.refetch()}>
+              {t("party.directory.retry")}
+            </Button>
+          }
+        />
       ) : vm.parties.length === 0 ? (
         <EmptyState
           icon={Users}

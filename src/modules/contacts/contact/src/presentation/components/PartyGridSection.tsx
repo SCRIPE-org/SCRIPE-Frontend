@@ -121,7 +121,7 @@ export const PartyGridSection = memo(function PartyGridSection({
                         onClick={() => onNavigateToProfile(party.id)}
                         className="cursor-pointer gap-2"
                       >
-                        <ExternalLink className="h-4 w-4 text-nx-accent" aria-hidden="true" />
+                        <ExternalLink className="h-4 w-4 text-nx-accent rtl:scale-x-[-1]" aria-hidden="true" />
                         <span>{t("party.directory.viewProfile")}</span>
                       </DropdownMenuItem>
 

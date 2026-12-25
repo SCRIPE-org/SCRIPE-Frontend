@@ -110,8 +110,10 @@ export const PartyTableSection = memo(function PartyTableSection({
                     onClick={(e) => e.stopPropagation()}
                     className="inline-flex items-center gap-1 truncate font-mono text-nx-ink hover:text-nx-accent"
                   >
-                    <Phone className="h-3 w-3 shrink-0 text-nx-ink-3" />
-                    <span className="truncate">{party.primaryPhone}</span>
+                    <Phone className="h-3 w-3 shrink-0 text-nx-ink-3" aria-hidden="true" />
+                    <bdi dir="ltr" className="truncate">
+                      {party.primaryPhone}
+                    </bdi>
                   </a>
                 )}
                 {party.primaryEmail && (
@@ -120,8 +122,10 @@ export const PartyTableSection = memo(function PartyTableSection({
                     onClick={(e) => e.stopPropagation()}
                     className="inline-flex max-w-[200px] items-center gap-1 truncate text-nx-ink-2 hover:text-nx-accent"
                   >
-                    <Mail className="h-3 w-3 shrink-0 text-nx-ink-3" />
-                    <span className="truncate">{party.primaryEmail}</span>
+                    <Mail className="h-3 w-3 shrink-0 text-nx-ink-3" aria-hidden="true" />
+                    <bdi dir="ltr" className="truncate">
+                      {party.primaryEmail}
+                    </bdi>
                   </a>
                 )}
               </div>
@@ -187,7 +191,7 @@ export const PartyTableSection = memo(function PartyTableSection({
                 onClick={() => onNavigateToProfile(party.id)}
                 className="cursor-pointer gap-2"
               >
-                <ExternalLink className="h-4 w-4 text-nx-accent" aria-hidden="true" />
+                <ExternalLink className="h-4 w-4 text-nx-accent rtl:scale-x-[-1]" aria-hidden="true" />
                 <span>{t("party.directory.viewProfile")}</span>
               </DropdownMenuItem>
 

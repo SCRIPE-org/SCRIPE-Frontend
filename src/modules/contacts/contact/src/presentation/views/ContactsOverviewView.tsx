@@ -78,6 +78,40 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
     );
   }
 
+  if (vm.isError) {
+    return (
+      <div className="mx-auto max-w-7xl py-8">
+        <EmptyState
+          icon={AlertTriangle}
+          title={t("party.overview.loadErrorTitle")}
+          description={t("party.overview.loadErrorDesc")}
+          action={
+            <Button variant="outline" onClick={() => void vm.refetch()}>
+              {t("party.overview.retry")}
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
+
+  const formatMergeStatus = (status: string): string => {
+    switch (status) {
+      case "Pending":
+        return t("party.overview.mergeStatuses.Pending");
+      case "Confirmed":
+        return t("party.overview.mergeStatuses.Confirmed");
+      case "Resolved":
+        return t("party.overview.mergeStatuses.Resolved");
+      case "Dismissed":
+        return t("party.overview.mergeStatuses.Dismissed");
+      case "Merged":
+        return t("party.overview.mergeStatuses.Merged");
+      default:
+        return status;
+    }
+  };
+
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       {/* ── Page Header & Quick Actions ─────────────────────────────── */}
@@ -128,59 +162,85 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
 
       {/* ── KPI Summary Cards ──────────────────────────────────────── */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card
-          className="border-nx-line cursor-pointer bg-nx-surface transition-colors hover:border-nx-line-hi"
-          onClick={() => router.push("/contacts/directory")}
-        >
-          <CardContent className="flex items-center justify-between p-5">
-            <div className="space-y-1">
-              <p className="text-xs font-medium text-nx-ink-3">
+        <Card className="border-nx-line overflow-hidden bg-nx-surface transition-colors hover:border-nx-line-hi">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => router.push("/contacts/directory")}
+            className="h-auto w-full justify-between whitespace-normal rounded-xl p-5 text-start font-normal hover:bg-transparent"
+          >
+            <span className="space-y-1">
+              <span className="block text-xs font-medium text-nx-ink-3">
                 {t("party.overview.totalContacts")}
-              </p>
-              <p className="text-2xl font-bold text-nx-ink" data-testid="kpi-total-contacts">
+              </span>
+              <span
+                className="block text-2xl font-bold text-nx-ink tabular-nums"
+                data-testid="kpi-total-contacts"
+              >
                 {vm.totalContacts}
-              </p>
-            </div>
-            <div className="bg-nx-accent-wash flex h-11 w-11 items-center justify-center rounded-xl text-nx-accent">
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              className="bg-nx-accent-wash flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-nx-accent"
+            >
               <Users className="h-5 w-5" />
-            </div>
-          </CardContent>
+            </span>
+          </Button>
         </Card>
 
-        <Card
-          className="border-nx-line cursor-pointer bg-nx-surface transition-colors hover:border-nx-line-hi"
-          onClick={() => router.push("/contacts/directory?partyType=Person")}
-        >
-          <CardContent className="flex items-center justify-between p-5">
-            <div className="space-y-1">
-              <p className="text-xs font-medium text-nx-ink-3">{t("party.overview.peopleCount")}</p>
-              <p className="text-2xl font-bold text-nx-ink" data-testid="kpi-people-count">
+        <Card className="border-nx-line overflow-hidden bg-nx-surface transition-colors hover:border-nx-line-hi">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => router.push("/contacts/directory?partyType=Person")}
+            className="h-auto w-full justify-between whitespace-normal rounded-xl p-5 text-start font-normal hover:bg-transparent"
+          >
+            <span className="space-y-1">
+              <span className="block text-xs font-medium text-nx-ink-3">
+                {t("party.overview.peopleCount")}
+              </span>
+              <span
+                className="block text-2xl font-bold text-nx-ink tabular-nums"
+                data-testid="kpi-people-count"
+              >
                 {vm.peopleCount}
-              </p>
-            </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-info/10 text-info">
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-info/10 text-info"
+            >
               <User className="h-5 w-5" />
-            </div>
-          </CardContent>
+            </span>
+          </Button>
         </Card>
 
-        <Card
-          className="border-nx-line cursor-pointer bg-nx-surface transition-colors hover:border-nx-line-hi"
-          onClick={() => router.push("/contacts/directory?partyType=Organization")}
-        >
-          <CardContent className="flex items-center justify-between p-5">
-            <div className="space-y-1">
-              <p className="text-xs font-medium text-nx-ink-3">
+        <Card className="border-nx-line overflow-hidden bg-nx-surface transition-colors hover:border-nx-line-hi">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => router.push("/contacts/directory?partyType=Organization")}
+            className="h-auto w-full justify-between whitespace-normal rounded-xl p-5 text-start font-normal hover:bg-transparent"
+          >
+            <span className="space-y-1">
+              <span className="block text-xs font-medium text-nx-ink-3">
                 {t("party.overview.organizationsCount")}
-              </p>
-              <p className="text-2xl font-bold text-nx-ink" data-testid="kpi-organizations-count">
+              </span>
+              <span
+                className="block text-2xl font-bold text-nx-ink tabular-nums"
+                data-testid="kpi-organizations-count"
+              >
                 {vm.organizationsCount}
-              </p>
-            </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-success/10 text-success">
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-success/10 text-success"
+            >
               <Building className="h-5 w-5" />
-            </div>
-          </CardContent>
+            </span>
+          </Button>
         </Card>
 
         <Card className="border-nx-line bg-nx-surface">
@@ -189,11 +249,14 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
               <p className="text-xs font-medium text-nx-ink-3">
                 {t("party.overview.duplicateAlerts")}
               </p>
-              <p className="text-2xl font-bold text-nx-ink" data-testid="kpi-duplicate-alerts">
+              <p className="text-2xl font-bold text-nx-ink tabular-nums" data-testid="kpi-duplicate-alerts">
                 {vm.duplicateAlertsCount}
               </p>
             </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-warning/10 text-nx-warning-strong">
+            <div
+              aria-hidden="true"
+              className="flex h-11 w-11 items-center justify-center rounded-xl bg-warning/10 text-nx-warning-strong"
+            >
               <AlertTriangle className="h-5 w-5" />
             </div>
           </CardContent>
@@ -223,7 +286,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
               className="gap-1 text-xs text-nx-accent"
             >
               <span>{t("party.overview.viewAllDirectory")}</span>
-              <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+              <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
             </Button>
           </CardHeader>
           <CardContent>
@@ -261,14 +324,14 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
                         <div className="mt-0.5 flex flex-wrap items-center gap-3 text-xs text-nx-ink-3">
                           {party.primaryPhone && (
                             <span className="inline-flex items-center gap-1">
-                              <Phone className="h-3 w-3" />
-                              {party.primaryPhone}
+                              <Phone className="h-3 w-3" aria-hidden="true" />
+                              <bdi dir="ltr">{party.primaryPhone}</bdi>
                             </span>
                           )}
                           {party.primaryEmail && (
                             <span className="inline-flex max-w-[200px] items-center gap-1 truncate">
-                              <Mail className="h-3 w-3" />
-                              {party.primaryEmail}
+                              <Mail className="h-3 w-3" aria-hidden="true" />
+                              <bdi dir="ltr">{party.primaryEmail}</bdi>
                             </span>
                           )}
                           <span>{formatDate(party.createdAt)}</span>
@@ -283,7 +346,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
                       className="gap-1 self-start text-xs sm:self-auto"
                     >
                       <span>{t("party.directory.openProfile")}</span>
-                      <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+                      <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
                     </Button>
                   </div>
                 ))}
@@ -321,7 +384,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
                       className="space-y-2 rounded-lg border border-warning/30 bg-warning/5 p-3 text-xs"
                     >
                       <div className="flex items-center justify-between">
-                        <Badge variant="warning">{candidate.status}</Badge>
+                        <Badge variant="warning">{formatMergeStatus(candidate.status)}</Badge>
                         <span className="font-semibold text-nx-ink">
                           {Math.round((candidate.matchScore ?? 0) * 100)}%
                         </span>
@@ -363,7 +426,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
                     <UserPlus className="h-4 w-4 text-nx-accent" />
                     <span>{t("party.directory.addPerson")}</span>
                   </span>
-                  <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+                  <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
                 </Button>
               )}
 
@@ -377,7 +440,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
                     <Building2 className="h-4 w-4 text-success" />
                     <span>{t("party.directory.addOrganization")}</span>
                   </span>
-                  <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+                  <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
                 </Button>
               )}
 
@@ -390,7 +453,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
                   <FolderOpen className="h-4 w-4 text-nx-ink-2" />
                   <span>{t("party.overview.openDirectory")}</span>
                 </span>
-                <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+                <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
               </Button>
             </CardContent>
           </Card>

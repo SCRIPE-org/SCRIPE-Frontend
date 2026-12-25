@@ -86,7 +86,7 @@ export function ProfileRelationships({ profile, vm }: PartyProfilePanel) {
                       onClick={() => router.push(`/contacts/directory/${otherPartyId}`)}
                     >
                       <span>{t("party.profile.openRelatedProfile")}</span>
-                      <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+                      <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
                     </Button>
                   )}
                   {vm.permissions.canRemoveRelationship && (

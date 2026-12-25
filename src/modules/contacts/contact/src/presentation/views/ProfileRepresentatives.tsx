@@ -121,7 +121,7 @@ export function ProfileRepresentatives({ profile, vm, representativesList }: Rep
                     className="h-8 w-full justify-between text-xs text-nx-accent hover:text-nx-accent"
                   >
                     <span>{t("party.profile.showPerson")}</span>
-                    <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+                    <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
                   </Button>
                 </div>
               </Card>
