@@ -172,7 +172,7 @@ test.describe.serial("SSO Login CSRF Binding & Custom-Domain First-Party Session
     request,
   }) => {
     const pgEnv = loadPgEnv();
-    const providersRes = await request.get(`${API_BASE}/api/v1/auth/oidc/providers/admin`);
+    const providersRes = await request.get(`${API_BASE}/api/v1/auth/oidc/providers/user`);
     expect(providersRes.status()).toBe(200);
     const providers = (await providersRes.json()) as Array<{ id: string; slug: string }>;
     const targetProvider = providers.find((p) => p.slug === "microsoft") ?? providers[0]!;
@@ -222,9 +222,9 @@ test.describe.serial("SSO Login CSRF Binding & Custom-Domain First-Party Session
       execPg(
         pgEnv,
         `DELETE FROM identity.external_logins WHERE provider_key = 'e2e-oauth2-city-admin-sub';
-         INSERT INTO identity.external_logins (id, admin_id, provider_name, provider_key, email, display_name, identity_provider_id, linked_at, is_deleted, is_active, created_at)
+         INSERT INTO identity.external_logins (id, user_id, provider_name, provider_key, email, display_name, identity_provider_id, linked_at, is_deleted, is_active, created_at)
          SELECT gen_random_uuid(), a.id, '${targetProvider.slug}', 'e2e-oauth2-city-admin-sub', a.email, 'City Admin', '${snap!.id}', NOW(), false, true, NOW()
-         FROM identity.admins a WHERE a.email = '${CITY_ADMIN}' LIMIT 1;
+         FROM identity.users a WHERE a.email = '${CITY_ADMIN}' LIMIT 1;
          UPDATE identity.identity_providers SET protocol = 'oauth2', authorization_endpoint = '${mockBase}/authorize', token_endpoint = '${mockBase}/token', user_information_endpoint = '${mockBase}/userinfo', client_id = COALESCE(NULLIF(client_id, ''), 'e2e-client'), client_secret_encrypted = NULL, redirect_uri = '${API_BASE}/api/v1/auth/oidc/callback' WHERE id = '${snap!.id}';`,
       );
 

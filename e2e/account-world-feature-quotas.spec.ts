@@ -304,7 +304,7 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
 
     const quotaMap = new Map(planDto.quotas.map((q) => [q.quotaCode, q]));
     for (const requiredCode of [
-      "Identity.Admins.MaxPerTenant",
+      "Identity.Users.MaxPerTenant",
       "Identity.CustomerAccounts.MaxPerTenant",
       "Identity.Roles.MaxPerTenant",
       "OrganizationCore.Branches.MaxPerTenant",
@@ -375,7 +375,7 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
     const planDto = (await planRes.json()) as AccountPlanApiDto;
 
     const quotaMap = new Map(planDto.quotas.map((q) => [q.quotaCode, q]));
-    const adminsQuota = quotaMap.get("Identity.Admins.MaxPerTenant");
+    const adminsQuota = quotaMap.get("Identity.Users.MaxPerTenant");
     const rolesQuota = quotaMap.get("Identity.Roles.MaxPerTenant");
     const branchesQuota = quotaMap.get("OrganizationCore.Branches.MaxPerTenant");
     const patQuotaRow = quotaMap.get("Integrations.ApiKeys.MaxPerTenant");

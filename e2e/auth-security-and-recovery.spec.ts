@@ -441,7 +441,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
     const rows = queryPgJson<AdminCredentialSnapshot>(
       cfg,
       `SELECT id::text, lower(email) AS email, password_hash, password_last_changed::text, failed_login_attempts, lockout_end::text
-       FROM identity.admins
+       FROM identity.users
        WHERE lower(email) IN (${targetEmails.map(sqlLiteral).join(", ")}) AND is_deleted = false`,
     );
 
@@ -456,7 +456,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
     // Ensure clean pre-test baseline for accounts mutated during lockout/recovery checks
     execPg(
       cfg,
-      `UPDATE identity.admins
+      `UPDATE identity.users
        SET failed_login_attempts = 0, lockout_end = NULL
        WHERE lower(email) IN (${targetEmails.map(sqlLiteral).join(", ")});`,
     );
@@ -483,7 +483,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         : "NULL";
       execPg(
         cfg,
-        `UPDATE identity.admins
+        `UPDATE identity.users
          SET password_hash = ${sqlLiteral(snap.password_hash)},
              password_last_changed = ${lastChangedClause},
              failed_login_attempts = 0,
@@ -498,7 +498,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
 
     execPg(
       cfg,
-      `UPDATE identity.admins
+      `UPDATE identity.users
        SET failed_login_attempts = 0, lockout_end = NULL
        WHERE lower(email) IN (${touchedEmails.map(sqlLiteral).join(", ")});`,
     );
@@ -513,7 +513,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
     if (touchedIds.length > 0) {
       execPg(
         cfg,
-        `DELETE FROM identity.refresh_tokens WHERE admin_id IN (${touchedIds.join(", ")});`,
+        `DELETE FROM identity.refresh_tokens WHERE user_id IN (${touchedIds.join(", ")});`,
       );
     }
   });
@@ -578,7 +578,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       const activeTokensAfterLogout = queryPgJson<{ cnt: number }>(
         cfg,
         `SELECT count(*)::int AS cnt FROM identity.refresh_tokens
-         WHERE admin_id = ${sqlLiteral(platformSnap.id)}::uuid AND revoked_at IS NULL`,
+         WHERE user_id = ${sqlLiteral(platformSnap.id)}::uuid AND revoked_at IS NULL`,
       );
       expect(activeTokensAfterLogout[0]?.cnt ?? -1).toBe(0);
 
@@ -587,7 +587,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       // while staying within the production RateLimiting__LoginLimit=10 budget across all 5 tests (9/10 Login calls).
       execPg(
         cfg,
-        `UPDATE identity.admins SET failed_login_attempts = 2, lockout_end = NULL WHERE lower(email) = ${sqlLiteral(LOCKOUT_ADMIN_EMAIL)};`,
+        `UPDATE identity.users SET failed_login_attempts = 2, lockout_end = NULL WHERE lower(email) = ${sqlLiteral(LOCKOUT_ADMIN_EMAIL)};`,
       );
       await resetBrowserSession(page, "en");
       await page.goto("/login", { waitUntil: "domcontentloaded" });
@@ -628,7 +628,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
 
       const lockoutDb = queryPgJson<{ failed_login_attempts: number; lockout_end: string | null }>(
         cfg,
-        `SELECT failed_login_attempts, lockout_end::text FROM identity.admins WHERE lower(email) = ${sqlLiteral(LOCKOUT_ADMIN_EMAIL)}`,
+        `SELECT failed_login_attempts, lockout_end::text FROM identity.users WHERE lower(email) = ${sqlLiteral(LOCKOUT_ADMIN_EMAIL)}`,
       );
       expect(lockoutDb[0]?.failed_login_attempts).toBeGreaterThanOrEqual(5);
       expect(lockoutDb[0]?.lockout_end).toBeTruthy();
@@ -738,7 +738,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       const multiTenantCount = queryPgJson<{ cnt: number }>(
         cfg,
         `SELECT count(*)::int AS cnt FROM (
-           SELECT lower(email) FROM identity.admins
+           SELECT lower(email) FROM identity.users
            WHERE is_deleted = false AND is_active = true AND is_account_activated = true
            GROUP BY lower(email) HAVING count(*) > 1
          ) sub`,

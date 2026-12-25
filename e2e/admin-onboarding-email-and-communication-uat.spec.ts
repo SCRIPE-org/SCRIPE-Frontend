@@ -518,9 +518,9 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       try {
         execPg(
           pgEnv,
-          `DELETE FROM identity.admin_roles WHERE admin_id IN (SELECT id FROM identity.admins WHERE lower(email) = lower(${sqlLiteral(targetEmail)}));
-           DELETE FROM identity.refresh_tokens WHERE admin_id IN (SELECT id FROM identity.admins WHERE lower(email) = lower(${sqlLiteral(targetEmail)}));
-           DELETE FROM identity.admins WHERE lower(email) = lower(${sqlLiteral(targetEmail)});`,
+          `DELETE FROM identity.user_roles WHERE user_id IN (SELECT id FROM identity.users WHERE lower(email) = lower(${sqlLiteral(targetEmail)}));
+           DELETE FROM identity.refresh_tokens WHERE user_id IN (SELECT id FROM identity.users WHERE lower(email) = lower(${sqlLiteral(targetEmail)}));
+           DELETE FROM identity.users WHERE lower(email) = lower(${sqlLiteral(targetEmail)});`,
         );
       } catch {
         // ignore cleanup failures
@@ -681,7 +681,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       expect(hfResult.setupUrl).toContain("setup-account");
       createdSetupUrl = hfResult.setupUrl;
 
-      // Out-of-band PostgreSQL check on identity.admins
+      // Out-of-band PostgreSQL check on identity.users
       const dbAdmins = queryPgJson<{
         id: string;
         is_account_activated: boolean;
@@ -690,7 +690,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       }>(
         pgEnv,
         `SELECT id::text, is_account_activated, account_setup_token_hash, account_setup_token_expiry::text
-           FROM identity.admins
+           FROM identity.users
           WHERE lower(email) = lower(${sqlLiteral(invitedEmail)})`,
       );
       expect(dbAdmins).toHaveLength(1);
@@ -819,7 +819,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     }>(
       pgEnv,
       `SELECT is_account_activated, account_setup_token_hash
-         FROM identity.admins
+         FROM identity.users
         WHERE lower(email) = lower(${sqlLiteral(invitedEmail)})`,
     );
     expect(activatedRows).toHaveLength(1);
@@ -897,7 +897,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     const beforeResendRows = queryPgJson<{ account_setup_token_hash: string | null }>(
       pgEnv,
       `SELECT account_setup_token_hash
-         FROM identity.admins
+         FROM identity.users
         WHERE lower(email) = lower(${sqlLiteral(resendEmail)})`,
     );
     const beforeResendHash = beforeResendRows[0]?.account_setup_token_hash ?? "";
@@ -939,7 +939,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     const rotatedRows = queryPgJson<{ account_setup_token_hash: string | null }>(
       pgEnv,
       `SELECT account_setup_token_hash
-         FROM identity.admins
+         FROM identity.users
         WHERE lower(email) = lower(${sqlLiteral(resendEmail)})`,
     );
     const afterResendHash = rotatedRows[0]?.account_setup_token_hash ?? "";
@@ -1409,7 +1409,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       const seifTenantRows = queryPgJson<{ tenant_id: string; admin_id: string }>(
         pgEnv,
         `SELECT tenant_id::text, id::text AS admin_id
-           FROM identity.admins
+           FROM identity.users
           WHERE lower(email) = lower(${sqlLiteral(TENANT_SUPER_ADMIN_EMAIL)})`,
       );
       expect(seifTenantRows).toHaveLength(1);

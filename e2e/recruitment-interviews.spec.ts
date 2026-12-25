@@ -143,7 +143,7 @@ function getIdentityBaselineCounts(): { customerAccounts: number; admins: number
     runPsql(`SELECT count(*) FROM identity.customer_accounts WHERE tenant_id = '${TENANT_ID}';`),
   );
   const admins = Number(
-    runPsql(`SELECT count(*) FROM identity.admins WHERE tenant_id = '${TENANT_ID}';`),
+    runPsql(`SELECT count(*) FROM identity.users WHERE tenant_id = '${TENANT_ID}';`),
   );
   return { customerAccounts, admins };
 }

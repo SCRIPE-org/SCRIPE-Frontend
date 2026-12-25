@@ -94,7 +94,7 @@ const EXPECTED_PII_MASKED_RESOURCES = [
   "employment-records",
   "finance.payments",
   "parties",
-  "admins",
+  "users",
 ] as const;
 
 const RAW_LOCALE_KEY_REGEX =
@@ -1387,12 +1387,12 @@ test.describe("SCRIPE User Group Restrictions & Additive Composition Acceptance"
         "SetRestrictionsDialog EN Desktop",
       );
 
-      // Test both committed (+) and uncommitted draft restricted fields + hard reload persistence on "admins"
-      const adminsInput = dialog.getByTestId("restriction-field-input-admins");
-      await adminsInput.fill("tempAuditMarker");
-      await dialog.getByTestId("restriction-field-add-admins").click();
-      await expect(dialog.getByTestId("restriction-row-admins")).toContainText("tempAuditMarker");
-      await adminsInput.fill("tempDraftMarker");
+      // Test both committed (+) and uncommitted draft restricted fields + hard reload persistence on "users"
+      const usersInput = dialog.getByTestId("restriction-field-input-users");
+      await usersInput.fill("tempAuditMarker");
+      await dialog.getByTestId("restriction-field-add-users").click();
+      await expect(dialog.getByTestId("restriction-row-users")).toContainText("tempAuditMarker");
+      await usersInput.fill("tempDraftMarker");
       await dialog.getByTestId("save-restrictions-button").click();
       await expect(dialog).toBeHidden({ timeout: 15_000 });
 
@@ -1409,8 +1409,8 @@ test.describe("SCRIPE User Group Restrictions & Additive Composition Acceptance"
         .first()
         .click();
       await expect(page.getByTestId("set-restrictions-dialog")).toBeVisible({ timeout: 10_000 });
-      await expect(page.getByTestId("restriction-row-admins")).toContainText("tempAuditMarker");
-      await expect(page.getByTestId("restriction-row-admins")).toContainText("tempDraftMarker");
+      await expect(page.getByTestId("restriction-row-users")).toContainText("tempAuditMarker");
+      await expect(page.getByTestId("restriction-row-users")).toContainText("tempDraftMarker");
 
       await setLanguageAndDirection(page, "ar");
       await page

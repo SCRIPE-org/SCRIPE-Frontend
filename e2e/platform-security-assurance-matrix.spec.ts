@@ -303,7 +303,7 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
         `${API_BASE}/api/v1/customization/resolve?domain=${encodeURIComponent(sqli)}`,
       );
       const r2 = await request.get(
-        `${API_BASE}/api/v1/auth/oidc/providers/admin?tenantId=${encodeURIComponent(sqli)}`,
+        `${API_BASE}/api/v1/auth/oidc/providers/user?tenantId=${encodeURIComponent(sqli)}`,
       );
       expect([400, 404]).toContain(r1.status());
       expect([400, 404]).toContain(r2.status());

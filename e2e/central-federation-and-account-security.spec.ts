@@ -60,7 +60,7 @@ interface AdminSecuritySnapshot {
 
 interface PasskeyDbRow {
   id: string;
-  admin_id: string;
+  user_id: string;
   credential_id: string;
   device_name: string;
   rp_id: string | null;
@@ -581,19 +581,19 @@ test.describe
         const keepClause = baselinePasskeyIds.map((id) => `${sqlLiteral(id)}::uuid`).join(", ");
         execPg(
           cfg,
-          `DELETE FROM identity.admin_passkeys WHERE admin_id IN (${touchedIds.join(", ")}) AND id NOT IN (${keepClause});`,
+          `DELETE FROM identity.user_passkeys WHERE user_id IN (${touchedIds.join(", ")}) AND id NOT IN (${keepClause});`,
         );
       } else {
         execPg(
           cfg,
-          `DELETE FROM identity.admin_passkeys WHERE admin_id IN (${touchedIds.join(", ")});`,
+          `DELETE FROM identity.user_passkeys WHERE user_id IN (${touchedIds.join(", ")});`,
         );
       }
 
       execPg(
         cfg,
-        `DELETE FROM identity.web_authn_challenges WHERE admin_id IN (${touchedIds.join(", ")});
-           DELETE FROM identity.refresh_tokens WHERE admin_id IN (${touchedIds.join(", ")});`,
+        `DELETE FROM identity.web_authn_challenges WHERE user_id IN (${touchedIds.join(", ")});
+           DELETE FROM identity.refresh_tokens WHERE user_id IN (${touchedIds.join(", ")});`,
       );
     }
 
@@ -618,7 +618,7 @@ test.describe
 
       execPg(
         cfg,
-        `UPDATE identity.admins
+        `UPDATE identity.users
            SET is_two_factor_enabled = ${snap.is_two_factor_enabled ? "true" : "false"},
                two_factor_secret = ${twoFaSecretClause},
                backup_codes_json = ${backupCodesClause},
@@ -668,7 +668,7 @@ test.describe
                 is_active,
                 password_hash,
                 password_last_changed::text
-         FROM identity.admins
+         FROM identity.users
          WHERE lower(email) IN (${targetEmails.map(sqlLiteral).join(", ")}) AND is_deleted = false`,
     );
     for (const row of rows) {
@@ -684,7 +684,7 @@ test.describe
     const ids = Object.values(adminSnapshots).map((s) => `${sqlLiteral(s.id)}::uuid`);
     const existingPasskeys = queryPgJson<{ id: string }>(
       cfg,
-      `SELECT id::text FROM identity.admin_passkeys WHERE admin_id IN (${ids.join(", ")})`,
+      `SELECT id::text FROM identity.user_passkeys WHERE user_id IN (${ids.join(", ")})`,
     );
     baselinePasskeyIds = existingPasskeys.map((row) => row.id);
 
@@ -774,9 +774,9 @@ test.describe
       const proAdminId = adminSnapshots[PRO_ADMIN_EMAIL.toLowerCase()].id;
       const activeRows = queryPgJson<PasskeyDbRow>(
         cfg,
-        `SELECT id::text, admin_id::text, credential_id, device_name, rp_id, registration_origin, is_deleted
-           FROM identity.admin_passkeys
-           WHERE admin_id = ${sqlLiteral(proAdminId)}::uuid AND is_deleted = false`,
+        `SELECT id::text, user_id::text, credential_id, device_name, rp_id, registration_origin, is_deleted
+           FROM identity.user_passkeys
+           WHERE user_id = ${sqlLiteral(proAdminId)}::uuid AND is_deleted = false`,
       );
       expect(activeRows.length).toBe(1);
       expect(activeRows[0].device_name).toBe("E2E Workstation Passkey");
@@ -868,9 +868,9 @@ test.describe
 
       const deletedRows = queryPgJson<PasskeyDbRow>(
         cfg,
-        `SELECT id::text, admin_id::text, credential_id, device_name, rp_id, registration_origin, is_deleted
-           FROM identity.admin_passkeys
-           WHERE admin_id = ${sqlLiteral(proAdminId)}::uuid AND is_deleted = true`,
+        `SELECT id::text, user_id::text, credential_id, device_name, rp_id, registration_origin, is_deleted
+           FROM identity.user_passkeys
+           WHERE user_id = ${sqlLiteral(proAdminId)}::uuid AND is_deleted = true`,
       );
       expect(deletedRows.length).toBeGreaterThanOrEqual(1);
 
@@ -906,9 +906,9 @@ test.describe
 
       const postReEnrollRows = queryPgJson<PasskeyDbRow>(
         cfg,
-        `SELECT id::text, admin_id::text, credential_id, device_name, rp_id, registration_origin, is_deleted
-           FROM identity.admin_passkeys
-           WHERE admin_id = ${sqlLiteral(proAdminId)}::uuid`,
+        `SELECT id::text, user_id::text, credential_id, device_name, rp_id, registration_origin, is_deleted
+           FROM identity.user_passkeys
+           WHERE user_id = ${sqlLiteral(proAdminId)}::uuid`,
       );
       expect(postReEnrollRows.filter((r) => !r.is_deleted).length).toBe(1);
       expect(postReEnrollRows.filter((r) => r.is_deleted).length).toBeGreaterThanOrEqual(1);
