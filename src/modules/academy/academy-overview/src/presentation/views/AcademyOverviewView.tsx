@@ -129,12 +129,16 @@ export function AcademyOverviewView() {
   const overdueItemsCount = metrics?.financialReceivables.totalOverdueCount ?? 0;
   const pendingReceivablesCount = metrics?.financialReceivables.totalPendingCount ?? 0;
   const primarySummary = metrics?.financialReceivables.summariesByCurrency[0];
-  const receivablesCurrency = primarySummary?.currencyCode || "SAR";
+  const rawReceivablesCurrency = primarySummary?.currencyCode?.trim().toUpperCase() ?? "";
+  const receivablesCurrency =
+    rawReceivablesCurrency && /^[A-Z]{3}$/.test(rawReceivablesCurrency)
+      ? rawReceivablesCurrency
+      : "";
   const receivablesAmountFormatted = primarySummary
     ? new Intl.NumberFormat(language === "ar" ? "ar-EG-u-nu-latn" : "en-US", {
         maximumFractionDigits: 0,
       }).format(primarySummary.totalOutstanding)
-    : "0";
+    : "—";
 
   const attentionItems = [
     {

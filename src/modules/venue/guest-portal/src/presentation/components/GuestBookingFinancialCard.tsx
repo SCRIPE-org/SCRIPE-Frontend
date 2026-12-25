@@ -16,15 +16,25 @@ export function GuestBookingFinancialCard({
   language,
   t,
 }: GuestBookingFinancialCardProps) {
-  const formatCurrency = (amount: number) => {
+  const normalizedCurrency =
+    typeof financialSummary.currencyCode === "string" &&
+    /^[A-Z]{3}$/.test(financialSummary.currencyCode.trim().toUpperCase())
+      ? financialSummary.currencyCode.trim().toUpperCase()
+      : null;
+
+  const formatCurrency = (amount: number | null | undefined) => {
+    if (amount == null || !Number.isFinite(amount)) return "—";
+    if (!normalizedCurrency) {
+      return new Intl.NumberFormat(language, { maximumFractionDigits: 2 }).format(amount);
+    }
     try {
       return new Intl.NumberFormat(language, {
         style: "currency",
-        currency: financialSummary.currencyCode || "USD",
+        currency: normalizedCurrency,
         maximumFractionDigits: 2,
       }).format(amount);
     } catch {
-      return `${amount} ${financialSummary.currencyCode}`;
+      return `${amount} ${normalizedCurrency}`;
     }
   };
 
@@ -33,12 +43,16 @@ export function GuestBookingFinancialCard({
   const isPendingExternal = status === "PendingExternalReference";
   const isExternallyConfirmed = status === "ExternallyConfirmed";
   const isExternalSettlement = isPendingExternal || isExternallyConfirmed;
+  const outstandingAmount = financialSummary.outstandingAmount ?? 0;
+  const paidAmount = financialSummary.paidAmount ?? 0;
   const isFullyPaid =
     status === "Paid" ||
     (!isUnavailable &&
       !isExternalSettlement &&
-      financialSummary.paidAmount > 0 &&
-      financialSummary.outstandingAmount <= 0);
+      financialSummary.paidAmount != null &&
+      financialSummary.outstandingAmount != null &&
+      paidAmount > 0 &&
+      outstandingAmount <= 0);
 
   return (
     <Card className="border-nx-line overflow-hidden border bg-nx-surface shadow-sm">
@@ -124,21 +138,21 @@ export function GuestBookingFinancialCard({
 
             <div
               className={`rounded-nx-md border p-2.5 sm:p-3 ${
-                financialSummary.outstandingAmount > 0
+                outstandingAmount > 0
                   ? "border-warning/20 bg-warning/10"
                   : "bg-nx-surface-subtle border-nx-line"
               }`}
             >
               <span
                 className={`block text-[11px] font-semibold uppercase tracking-wider ${
-                  financialSummary.outstandingAmount > 0 ? "text-warning" : "text-nx-ink-3"
+                  outstandingAmount > 0 ? "text-warning" : "text-nx-ink-3"
                 }`}
               >
                 {t("guestPortal.finance.outstandingAmount")}
               </span>
               <span
                 className={`mt-1 block text-sm font-bold sm:text-base ${
-                  financialSummary.outstandingAmount > 0 ? "text-warning" : "text-nx-ink-3"
+                  outstandingAmount > 0 ? "text-warning" : "text-nx-ink-3"
                 }`}
               >
                 {formatCurrency(financialSummary.outstandingAmount)}
