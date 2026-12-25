@@ -260,7 +260,7 @@ export function AttendanceWorkspaceView() {
   );
 
   return (
-    <div className="space-y-6 p-4 sm:p-6 bg-nx-ground min-h-screen text-nx-ink">
+    <div className="space-y-6 text-nx-ink">
       {/* ── Page Header ────────────────────────────────────── */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>

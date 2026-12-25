@@ -1,4 +1,5 @@
 import { useI18n } from "@core/providers/i18n-provider";
+import { Alert, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { useLeaveWorkspace } from "../viewmodels/useLeaveManagementViewModel";
 import { LeaveToolbar } from "./LeaveToolbar";
@@ -19,9 +20,11 @@ function LeaveWorkspace({ access }: { access: ReturnType<typeof useLeaveAccess> 
   const { t } = useI18n();
   const vm = useLeaveWorkspace(access);
   return (
-    <div className="space-y-6 p-4 sm:p-6 bg-nx-ground min-h-screen text-nx-ink">
+    <div className="space-y-6 text-nx-ink">
       {!vm.activeTab ? (
-        <p role="alert">{t("errors.auth.unauthorized")}</p>
+        <Alert variant="destructive">
+          <AlertDescription>{t("errors.auth.unauthorized")}</AlertDescription>
+        </Alert>
       ) : (
         <>
           <LeaveToolbar vm={vm} />
@@ -32,13 +35,13 @@ function LeaveWorkspace({ access }: { access: ReturnType<typeof useLeaveAccess> 
                 <Button
                   key={tab}
                   aria-pressed={vm.activeTab === tab}
-                  variant={vm.activeTab === tab ? "default" : "outline"}
+                  variant={vm.activeTab === tab ? "secondary" : "ghost"}
                   size="sm"
                   onClick={() => vm.setActiveTab(tab)}
                   className={
                     vm.activeTab === tab
-                      ? "bg-nx-raised text-nx-ink border-primary font-semibold text-xs"
-                      : "border-transparent text-nx-ink-3 hover:text-nx-ink text-xs"
+                      ? "border-nx-line-hi font-semibold text-xs text-nx-ink"
+                      : "text-xs text-nx-ink-3 hover:text-nx-ink"
                   }
                 >
                   {t(labels[tab])}
