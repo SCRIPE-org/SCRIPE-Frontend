@@ -389,7 +389,7 @@ export function StatutoryComplianceView() {
               <AlertTriangle className="h-4 w-4 shrink-0 text-warning mt-0.5" />
               <div>
                 <div className="font-semibold">{t("statutoryCompliance.workingSheetLabel")}</div>
-                <div className="text-nx-ink-2">{String(form2?.filingDisclaimer ?? "")}</div>
+                <div className="text-nx-ink-2">{t("statutoryCompliance.disclaimers.nosiForm2")}</div>
               </div>
             </Card>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -477,7 +477,7 @@ export function StatutoryComplianceView() {
               <AlertTriangle className="h-4 w-4 shrink-0 text-warning mt-0.5" />
               <div>
                 <div className="font-semibold">{t("statutoryCompliance.workingSheetLabel")}</div>
-                <div className="text-nx-ink-2">{String(eta?.filingDisclaimer ?? "")}</div>
+                <div className="text-nx-ink-2">{t("statutoryCompliance.disclaimers.etaQuarterly")}</div>
               </div>
             </Card>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

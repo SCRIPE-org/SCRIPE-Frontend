@@ -357,8 +357,28 @@ describe("HRMS Recruitment & Interviews", () => {
       expect((uploadBody as FormData).get("documentType")).toBe("CV");
       expect((uploadBody as FormData).get("title")).toBe("My CV");
 
-      const downloadUrl = await repo.getDocumentDownloadUrl("cand-1", "doc-1");
-      expect(downloadUrl).toBe("/api/v1/downloads/session/sess-1");
+      const savedHrmsApiUrl = process.env.VITE_HRMS_API_URL;
+      const savedApiUrl = process.env.VITE_API_URL;
+      try {
+        process.env.VITE_HRMS_API_URL = "";
+        process.env.VITE_API_URL = "";
+        const downloadUrl = await repo.getDocumentDownloadUrl("cand-1", "doc-1");
+        expect(downloadUrl).toBe("/api/v1/downloads/session/sess-1");
+
+        (api.post as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+          sessionId: "sess-2",
+          downloadUrl: "/api/v1/downloads/session/sess-2",
+          expiresAt: "2026-11-26T12:00:00Z",
+        });
+        process.env.VITE_API_URL = "http://localhost:5095/api";
+        const absoluteDownloadUrl = await repo.getDocumentDownloadUrl("cand-1", "doc-1");
+        expect(absoluteDownloadUrl).toBe("http://localhost:5095/api/v1/downloads/session/sess-2");
+      } finally {
+        if (savedHrmsApiUrl === undefined) delete process.env.VITE_HRMS_API_URL;
+        else process.env.VITE_HRMS_API_URL = savedHrmsApiUrl;
+        if (savedApiUrl === undefined) delete process.env.VITE_API_URL;
+        else process.env.VITE_API_URL = savedApiUrl;
+      }
     });
   });
 

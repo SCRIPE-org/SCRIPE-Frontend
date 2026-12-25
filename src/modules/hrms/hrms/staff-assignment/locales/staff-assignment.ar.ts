@@ -17,10 +17,15 @@ export const ar = {
     },
     placeholders: {
       staffMemberId: "اختر الموظف...",
-      organizationUnitId: "أدخل معرف الوحدة التنظيمية",
+      organizationUnitId: "ابحث واختر الفرع أو القسم",
       assignmentType: "مثال: أساسي، مؤقت، بالإنابة",
       validFrom: "اختر تاريخ البدء",
       validTo: "اختر تاريخ الانتهاء",
+    },
+    unitLabels: {
+      branchTag: "فرع",
+      departmentTag: "قسم",
+      unknownUnit: "وحدة تنظيمية",
     },
   },
 };

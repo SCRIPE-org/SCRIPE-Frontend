@@ -17,10 +17,15 @@ export const en = {
     },
     placeholders: {
       staffMemberId: "Select employee...",
-      organizationUnitId: "Enter the organization unit's ID",
+      organizationUnitId: "Search and select branch or department",
       assignmentType: "e.g. Primary, Temporary, Interim",
       validFrom: "Select the start date",
       validTo: "Select the end date",
+    },
+    unitLabels: {
+      branchTag: "Branch",
+      departmentTag: "Department",
+      unknownUnit: "Organization Unit",
     },
   },
 };

@@ -27,7 +27,8 @@ import { useStaffDirectoryLookup } from "../../../../shared/components/StaffMemb
  */
 export const StaffAssignmentListView = React.memo(function StaffAssignmentListView() {
   useModuleLocales(() => import("../../../locales"), "hrms-staff-assignment");
-  const { vm } = useStaffAssignmentViewModel();
+  const { vm, orgUnitOptions, searchOrgUnitOptions, formatOrgUnitLabel } =
+    useStaffAssignmentViewModel();
   const { t, language } = useI18n();
   const locale = resolveIntlLocale(language);
   const { staffOptions, formatStaffLabel } = useStaffDirectoryLookup();
@@ -48,6 +49,9 @@ export const StaffAssignmentListView = React.memo(function StaffAssignmentListVi
       label: t("staffAssignment.fields.organizationUnitId"),
       sortable: true,
       priority: "secondary",
+      render: (value: string) => (
+        <span className="font-medium text-nx-ink">{formatOrgUnitLabel(value)}</span>
+      ),
     },
     {
       key: "assignmentType",
@@ -107,7 +111,11 @@ export const StaffAssignmentListView = React.memo(function StaffAssignmentListVi
       {
         name: "organizationUnitId",
         label: t("staffAssignment.fields.organizationUnitId"),
-        type: "text" as const,
+        type: "server-select" as const,
+        searchType: "server" as const,
+        options: orgUnitOptions,
+        onServerSearch: searchOrgUnitOptions,
+        debounceMs: 200,
         placeholder: t("staffAssignment.placeholders.organizationUnitId"),
         required: true,
       },
@@ -148,7 +156,11 @@ export const StaffAssignmentListView = React.memo(function StaffAssignmentListVi
       {
         name: "organizationUnitId",
         label: t("staffAssignment.fields.organizationUnitId"),
-        type: "text" as const,
+        type: "server-select" as const,
+        searchType: "server" as const,
+        options: orgUnitOptions,
+        onServerSearch: searchOrgUnitOptions,
+        debounceMs: 200,
         placeholder: t("staffAssignment.placeholders.organizationUnitId"),
         required: true,
       },
@@ -191,7 +203,8 @@ export const StaffAssignmentListView = React.memo(function StaffAssignmentListVi
     // StaffAssignment is a pure join between a staff member and an org unit —
     // it has no name-shaped field of its own, so the FK remains the most
     // identifying value available.
-    getItemDisplayName: (item: StaffAssignment) => item.staffMemberId,
+    getItemDisplayName: (item: StaffAssignment) =>
+      `${formatStaffLabel(item.staffMemberId)} — ${formatOrgUnitLabel(item.organizationUnitId)}`,
     deleteService: (id: string) => vm.deleteItem(id),
     getActions: (_vmInstance, tFn, handleDeleteFn): CrudAction<StaffAssignment>[] => [
       {

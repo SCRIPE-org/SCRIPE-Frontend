@@ -1015,7 +1015,7 @@ export function EmployeeOperationsView() {
                   />
                 </div>
               )}
-              <p className="text-[11px] text-nx-ink-3">{vm.clrItem.legalDisclaimer}</p>
+              <p className="text-[11px] text-nx-ink-3">{t("employeeOps.eosb.legalDisclaimer")}</p>
             </div>
           )}
           <DialogFooter>

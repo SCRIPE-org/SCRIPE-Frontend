@@ -48,7 +48,7 @@ export function PayrollBankFilesDialog({ open, onOpenChange, payrollRunId, runNu
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="w-[95vw] max-w-6xl max-h-[90vh] overflow-y-auto overflow-x-hidden">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Landmark className="h-5 w-5 text-primary" />
@@ -133,91 +133,101 @@ export function PayrollBankFilesDialog({ open, onOpenChange, payrollRunId, runNu
             </div>
           )}
 
-          <TanStackCrudTable
-            tableId="hrms.payroll.bank-preview"
-            data={items}
-            loading={vm.isLoadingPreview}
-            hideToolbar
-            hidePagination
-            columns={[
-              {
-                key: "employeeName",
-                label: t("hrms.payrollBankFiles.colEmployee"),
-                render: (_v, r) => (
-                  <div>
-                    <div className="font-medium text-nx-ink">{String(r.employeeName)}</div>
-                    <div className="font-mono text-xs text-nx-ink-3" dir="ltr">
-                      {String(r.employeeCode)}
+          <div className="w-full overflow-x-auto">
+            <TanStackCrudTable
+              tableId="hrms.payroll.bank-preview"
+              data={items}
+              loading={vm.isLoadingPreview}
+              hideToolbar
+              hidePagination
+              columns={[
+                {
+                  key: "employeeName",
+                  label: t("hrms.payrollBankFiles.colEmployee"),
+                  render: (_v, r) => (
+                    <div className="min-w-[150px] whitespace-nowrap">
+                      <div className="font-medium text-nx-ink whitespace-nowrap">
+                        {String(r.employeeName)}
+                      </div>
+                      <div className="font-mono text-xs text-nx-ink-3 whitespace-nowrap" dir="ltr">
+                        {String(r.employeeCode)}
+                      </div>
                     </div>
-                  </div>
-                ),
-              },
-              {
-                key: "paymentChannel",
-                label: t("hrms.payrollBankFiles.colChannel"),
-                render: (_v, r) => (
-                  <Badge variant="outline">
-                    {resolveEnumCode(r.paymentChannel, PAYMENT_CHANNEL_MAP) === 2
-                      ? t("hrms.payrollBankFiles.channelCash")
-                      : t("hrms.payrollBankFiles.channelBank")}
-                  </Badge>
-                ),
-              },
-              {
-                key: "bankName",
-                label: t("hrms.payrollBankFiles.colBank"),
-                render: (_v, r) => (
-                  <span className="text-xs text-nx-ink-2">
-                    {r.bankName ? `${String(r.bankName)}${r.bankBranchCode ? ` / ${String(r.bankBranchCode)}` : ""}` : "—"}
-                  </span>
-                ),
-              },
-              {
-                key: "maskedAccountNumber",
-                label: t("hrms.payrollBankFiles.colAccount"),
-                render: (_v, r) => (
-                  <span className="font-mono text-xs" dir="ltr">
-                    {String(r.maskedAccountNumber ?? "—")}
-                  </span>
-                ),
-              },
-              {
-                key: "maskedIban",
-                label: t("hrms.payrollBankFiles.colIban"),
-                render: (_v, r) => (
-                  <span className="font-mono text-xs" dir="ltr">
-                    {String(r.maskedIban ?? "—")}
-                  </span>
-                ),
-              },
-              {
-                key: "netPayableAmount",
-                label: t("hrms.payrollBankFiles.colNet"),
-                render: (_v, r) => (
-                  <span className="font-mono font-semibold" dir="ltr">
-                    {preview?.isRedacted
-                      ? "•••"
-                      : `${String(r.currency ?? "EGP")} ${Number(r.netPayableAmount ?? 0).toFixed(2)}`}
-                  </span>
-                ),
-              },
-              {
-                key: "validationStatus",
-                label: t("hrms.payrollBankFiles.colStatus"),
-                render: (_v, r) => {
-                  const meta = statusMeta[resolveEnumCode(r.validationStatus, BANK_ITEM_STATUS_MAP)] ?? {
-                    label: String(r.validationStatus),
-                    variant: "secondary" as const,
-                  };
-                  return (
-                    <Badge variant={meta.variant} title={String(r.validationMessage ?? "")}>
-                      {meta.label}
-                    </Badge>
-                  );
+                  ),
                 },
-              },
-            ]}
-          />
+                {
+                  key: "paymentChannel",
+                  label: t("hrms.payrollBankFiles.colChannel"),
+                  render: (_v, r) => (
+                    <Badge variant="outline" className="whitespace-nowrap">
+                      {resolveEnumCode(r.paymentChannel, PAYMENT_CHANNEL_MAP) === 2
+                        ? t("hrms.payrollBankFiles.channelCash")
+                        : t("hrms.payrollBankFiles.channelBank")}
+                    </Badge>
+                  ),
+                },
+                {
+                  key: "bankName",
+                  label: t("hrms.payrollBankFiles.colBank"),
+                  render: (_v, r) => (
+                    <span className="text-xs text-nx-ink-2 whitespace-nowrap">
+                      {r.bankName
+                        ? `${String(r.bankName)}${r.bankBranchCode ? ` / ${String(r.bankBranchCode)}` : ""}`
+                        : "—"}
+                    </span>
+                  ),
+                },
+                {
+                  key: "maskedAccountNumber",
+                  label: t("hrms.payrollBankFiles.colAccount"),
+                  render: (_v, r) => (
+                    <span className="font-mono text-xs whitespace-nowrap" dir="ltr">
+                      {String(r.maskedAccountNumber ?? "—")}
+                    </span>
+                  ),
+                },
+                {
+                  key: "maskedIban",
+                  label: t("hrms.payrollBankFiles.colIban"),
+                  render: (_v, r) => (
+                    <span className="font-mono text-xs whitespace-nowrap" dir="ltr">
+                      {String(r.maskedIban ?? "—")}
+                    </span>
+                  ),
+                },
+                {
+                  key: "netPayableAmount",
+                  label: t("hrms.payrollBankFiles.colNet"),
+                  render: (_v, r) => (
+                    <span className="font-mono font-semibold whitespace-nowrap" dir="ltr">
+                      {preview?.isRedacted
+                        ? "•••"
+                        : `${String(r.currency ?? "EGP")} ${Number(r.netPayableAmount ?? 0).toFixed(2)}`}
+                    </span>
+                  ),
+                },
+                {
+                  key: "validationStatus",
+                  label: t("hrms.payrollBankFiles.colStatus"),
+                  render: (_v, r) => {
+                    const meta = statusMeta[resolveEnumCode(r.validationStatus, BANK_ITEM_STATUS_MAP)] ?? {
+                      label: String(r.validationStatus),
+                      variant: "secondary" as const,
+                    };
+                    return (
+                      <Badge
+                        variant={meta.variant}
+                        className="whitespace-nowrap"
+                        title={String(r.validationMessage ?? "")}
+                      >
+                        {meta.label}
+                      </Badge>
+                    );
+                  },
+                },
+              ]}
+            />
+          </div>
 
           <div className="space-y-2 pt-2">
             <h3 className="text-sm font-semibold text-nx-ink">
@@ -236,15 +246,15 @@ export function PayrollBankFilesDialog({ open, onOpenChange, payrollRunId, runNu
                   return (
                     <Card key={id} className="flex flex-wrap items-center justify-between gap-2 p-3">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="font-mono font-semibold text-nx-ink" dir="ltr">
+                        <span className="font-mono font-semibold text-nx-ink whitespace-nowrap" dir="ltr">
                           {batchNumber}
                         </span>
-                        <Badge variant={isVoided ? "destructive" : "default"}>
+                        <Badge variant={isVoided ? "destructive" : "default"} className="whitespace-nowrap">
                           {isVoided
                             ? t("hrms.payrollBankFiles.statusVoided")
                             : t("hrms.payrollBankFiles.statusGenerated")}
                         </Badge>
-                        <Badge variant="outline">
+                        <Badge variant="outline" className="whitespace-nowrap">
                           {resolveEnumCode(b.format, BANK_FILE_FORMAT_MAP) === 2 ? "XLSX" : "CSV"}
                         </Badge>
                         <span className="text-nx-ink-3">

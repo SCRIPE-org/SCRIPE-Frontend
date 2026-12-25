@@ -48,6 +48,12 @@ export const en = {
     empty: "Select a finalized payroll run to view statutory compliance reports.",
     formulaNote: "Calculated directly from SCRIPE's verified Egyptian Law 148/2019 (NOSI) & Law 7/2024 (Income Tax) engine.",
     workingSheetLabel: "Working Preparation Sheet — Not an Official Certified Portal Submission File",
+    disclaimers: {
+      nosiForm2:
+        "Working preparation sheet aligned with Egyptian Social Insurance Law 148/2019 (11% employee / 18.75% employer). Official NOSI Form 2 portal filing requires employer certification and official submission via the NOSI e-portal.",
+      etaQuarterly:
+        "Working preparation sheet aligned with Egyptian Income Tax Law 91/2005 (amended 2024) and Martyrs Fund (0.05%). Official ETA Form 4 quarterly filing requires employer tax registration submission via the ETA e-Tax portal.",
+    },
     statuses: {
       missingId: "Missing ID",
       compliant: "OK",

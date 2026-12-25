@@ -36,6 +36,8 @@ export const en = {
       siteManagerCleared: "Site Manager Cleared",
       overrideReason: "Clearance Override Reason (if unreturned custody exists)",
       saveClearance: "Save Clearance",
+      legalDisclaimer:
+        "Advisory calculation worksheet aligned with Egyptian Labor Law No. 12 of 2003. Final entitlement figures require HR and Legal review before disbursement.",
       empty: "No end-of-service settlements calculated yet.",
       reasons: {
         resignation: "Resignation",
