@@ -22,11 +22,11 @@ import type {
   ForceChangePasswordRequest,
   ForceChangePasswordResult,
 } from "../../domain/interfaces/IProfileRepository";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import type { ActiveSession } from "../../domain/entities/ActiveSession";
 import type { SecurityLogEntry } from "../../domain/entities/SecurityLogEntry";
 import type {
-  AdminProfileDto,
+  UserProfileDto,
   ActiveSessionDto,
   SecurityLogEntryDto,
   Enable2FAResultDto,
@@ -52,18 +52,18 @@ export class ProfileRepository implements IProfileRepository {
 
   // ── Profile ──────────────────────────────────────────
 
-  async getProfile(): Promise<AdminProfile> {
-    const dto = await this.api.get<AdminProfileDto>(PROFILE_ENDPOINTS.DOSSIER);
-    return ProfileMapper.toAdminProfile(dto);
+  async getProfile(): Promise<UserProfile> {
+    const dto = await this.api.get<UserProfileDto>(PROFILE_ENDPOINTS.DOSSIER);
+    return ProfileMapper.toUserProfile(dto);
   }
 
-  async updateProfile(data: UpdateProfileRequest): Promise<AdminProfile> {
+  async updateProfile(data: UpdateProfileRequest): Promise<UserProfile> {
     const payload: UpdateProfileRequest = {
       ...data,
       ...(data.rowVersion !== undefined ? { rowVersion: data.rowVersion } : {}),
     };
-    const dto = await this.api.put<AdminProfileDto>(PROFILE_ENDPOINTS.UPDATE_DOSSIER, payload);
-    return ProfileMapper.toAdminProfile(dto);
+    const dto = await this.api.put<UserProfileDto>(PROFILE_ENDPOINTS.UPDATE_DOSSIER, payload);
+    return ProfileMapper.toUserProfile(dto);
   }
 
   // ── Avatar ───────────────────────────────────────────

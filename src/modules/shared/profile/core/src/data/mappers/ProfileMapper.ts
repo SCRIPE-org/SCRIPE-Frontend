@@ -4,12 +4,12 @@
  * Transforms API DTOs ↔ Domain Entities.
  * Single responsibility: data transformation only.
  */
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import type { ActiveSession } from "../../domain/entities/ActiveSession";
 import type { SecurityLogEntry } from "../../domain/entities/SecurityLogEntry";
 import type { ExternalLogin } from "../../domain/entities/ExternalLogin";
 import type {
-  AdminProfileDto,
+  UserProfileDto,
   ActiveSessionDto,
   SecurityLogEntryDto,
   ExternalLoginDto,
@@ -20,7 +20,7 @@ import { mapPrincipalContext } from "./SovereignAccountIdentityMapper";
  * Bidirectional data mapper orchestrating conversion between database DTO formats and frontend domain entities, enforcing null-safe defaults.
  */
 export const ProfileMapper = {
-  toAdminProfile(dto: AdminProfileDto): AdminProfile {
+  toUserProfile(dto: UserProfileDto): UserProfile {
     const principalContext = mapPrincipalContext(dto.principalContext);
     const availableBranches = principalContext
       ? principalContext.availableBranches.map((b) => ({

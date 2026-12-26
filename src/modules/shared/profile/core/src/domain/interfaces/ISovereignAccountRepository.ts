@@ -5,7 +5,7 @@ import type {
   SovereignSecuritySlice,
   SovereignSessionsSlice,
   SovereignGovernanceSlice,
-  AdminDelegationItem,
+  UserDelegationItem,
   SovereignActivityQuery,
   SovereignActivitySlice,
   SovereignPreferencesSlice,
@@ -72,8 +72,8 @@ export interface ISovereignAccountRepository {
     startsAtUtc: string;
     expiresAtUtc: string;
     successionCustodianAdminId?: string | null;
-  }): Promise<AdminDelegationItem>;
-  requestBreakGlass(data: RequestBreakGlassPayload): Promise<AdminDelegationItem>;
+  }): Promise<UserDelegationItem>;
+  requestBreakGlass(data: RequestBreakGlassPayload): Promise<UserDelegationItem>;
   revokeDelegation(id: string): Promise<void>;
   getActivity(countOrQuery?: number | SovereignActivityQuery): Promise<SovereignActivitySlice>;
   getPreferences(): Promise<SovereignPreferencesSlice>;

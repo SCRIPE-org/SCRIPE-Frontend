@@ -4,7 +4,7 @@ import { mapAccountContext, mapDossierSlice } from "../SovereignAccountIdentityM
 
 describe("Profile neutral organization alias mapping", () => {
   it("maps organizationAffiliation and organizationMemberships ahead of legacy club fields", () => {
-    const profile = ProfileMapper.toAdminProfile({
+    const profile = ProfileMapper.toUserProfile({
       id: "adm-1",
       username: "admin1",
       firstName: "Tariq",
@@ -33,7 +33,7 @@ describe("Profile neutral organization alias mapping", () => {
     // Tenant memberships must never fabricate operational branches in availableAcademies
     expect(profile.availableAcademies).toEqual([]);
 
-    const profileWithPrincipal = ProfileMapper.toAdminProfile({
+    const profileWithPrincipal = ProfileMapper.toUserProfile({
       id: "adm-1b",
       username: "admin1b",
       firstName: "Tariq",

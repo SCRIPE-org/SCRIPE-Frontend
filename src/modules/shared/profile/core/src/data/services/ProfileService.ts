@@ -4,7 +4,7 @@ import type { PasswordPolicyDto } from "@core/common/password-policy";
 import type { IApiService } from "@core/interfaces/api.interface";
 import { postCustomDomainSessionRelay } from "@core/services/custom-domain-relay-client";
 import type { IProfileService } from "../../domain/interfaces/IProfileService";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import type { ActiveSession } from "../../domain/entities/ActiveSession";
 import type { SecurityLogEntry } from "../../domain/entities/SecurityLogEntry";
 import type { ExternalLogin } from "../../domain/entities/ExternalLogin";
@@ -25,12 +25,12 @@ import { PROFILE_ENDPOINTS } from "./profile.endpoints";
 export class ProfileService implements IProfileService {
   constructor(private readonly api: IApiService) {}
 
-  async getProfile(): Promise<AdminProfile> {
-    return this.api.get<AdminProfile>(PROFILE_ENDPOINTS.DOSSIER);
+  async getProfile(): Promise<UserProfile> {
+    return this.api.get<UserProfile>(PROFILE_ENDPOINTS.DOSSIER);
   }
 
-  async updateProfile(data: UpdateProfileRequest): Promise<AdminProfile> {
-    return this.api.put<AdminProfile>(PROFILE_ENDPOINTS.UPDATE_DOSSIER, data);
+  async updateProfile(data: UpdateProfileRequest): Promise<UserProfile> {
+    return this.api.put<UserProfile>(PROFILE_ENDPOINTS.UPDATE_DOSSIER, data);
   }
 
   async removeAvatar(): Promise<void> {

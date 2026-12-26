@@ -1,5 +1,5 @@
 import type { PasswordPolicyDto } from "@core/common/password-policy";
-import type { AdminProfile } from "../entities/AdminProfile";
+import type { UserProfile } from "../entities/UserProfile";
 import type { ActiveSession } from "../entities/ActiveSession";
 import type { SecurityLogEntry } from "../entities/SecurityLogEntry";
 import type { ExternalLogin } from "../entities/ExternalLogin";
@@ -17,8 +17,8 @@ import type {
  * Maps request properties to core endpoint paths and delegates HTTP client fetching calls.
  */
 export interface IProfileService {
-  getProfile(): Promise<AdminProfile>;
-  updateProfile(data: UpdateProfileRequest): Promise<AdminProfile>;
+  getProfile(): Promise<UserProfile>;
+  updateProfile(data: UpdateProfileRequest): Promise<UserProfile>;
   removeAvatar(): Promise<void>;
   getPasswordPolicy(): Promise<PasswordPolicyDto>;
   changePassword(

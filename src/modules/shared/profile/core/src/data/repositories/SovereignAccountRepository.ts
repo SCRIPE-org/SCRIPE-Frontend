@@ -15,7 +15,7 @@ import type {
   SendEmailVerificationResponse,
 } from "../../domain/interfaces/ISovereignAccountRepository";
 import type {
-  AdminDelegationItem,
+  UserDelegationItem,
   SovereignAccountContext,
   SovereignActivityQuery,
   SovereignActivitySlice,
@@ -128,7 +128,7 @@ export class SovereignAccountRepository implements ISovereignAccountRepository {
 
   async createDelegation(
     data: Parameters<ISovereignAccountRepository["createDelegation"]>[0],
-  ): Promise<AdminDelegationItem> {
+  ): Promise<UserDelegationItem> {
     const res = await this.api.post<unknown>(
       PROFILE_ENDPOINTS.ACCOUNT.DELEGATIONS,
       buildCreateDelegationPayload(data),
@@ -136,7 +136,7 @@ export class SovereignAccountRepository implements ISovereignAccountRepository {
     return mapCreatedDelegation(res, data);
   }
 
-  async requestBreakGlass(data: RequestBreakGlassPayload): Promise<AdminDelegationItem> {
+  async requestBreakGlass(data: RequestBreakGlassPayload): Promise<UserDelegationItem> {
     const payload = buildBreakGlassPayload(data);
     const res = await this.api.post<unknown>(PROFILE_ENDPOINTS.ACCOUNT.DELEGATIONS, payload);
     return mapCreatedDelegation(res, {

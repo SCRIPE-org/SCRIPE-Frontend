@@ -38,7 +38,7 @@
 // `changePassword` needs the current admin's id to hit
 // `/v1/users/{id}/change-password` — ProfileService resolves it via a
 // GET to PROFILE_ENDPOINTS.DOSSIER first (that response DTO already carries
-// `id` — see AdminProfileDto in ../models/ProfileModels.ts).
+// `id` — see UserProfileDto in ../models/ProfileModels.ts).
 //
 // `revokeAllSessions` posts an empty body: AdminAuthController's
 // RevokeAllSessions/Logout/RefreshToken actions all bind
@@ -256,7 +256,7 @@ describe("ProfileService — no call site targets the dead /v1/profile/* or lega
     expect((PROFILE_ENDPOINTS as Record<string, unknown>).LEGACY).toBeUndefined();
   });
 
-  it("getProfile() and updateProfile() preserve rowVersion across AdminProfileDto -> AdminProfile round-trips", async () => {
+  it("getProfile() and updateProfile() preserve rowVersion across UserProfileDto -> UserProfile round-trips", async () => {
     const api = mockApiService();
     (api.get as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
       id: "u1",

@@ -4,7 +4,7 @@
  * Typed domain models for the B2B Account Console (/account/*) and
  * the consolidated Telemetry HUD & Security Posture Ring context.
  */
-import type { AdminCustomFieldItem } from "./AdminProfile";
+import type { UserCustomFieldItem } from "./UserProfile";
 
 export * from "./SovereignAccountWorkstationEntities";
 
@@ -123,7 +123,7 @@ export interface SovereignDossierSlice {
   isAvailableForOperations: boolean;
   securityScore: number;
   clubMemberships: ClubMembershipSummary[];
-  customFields: AdminCustomFieldItem[];
+  customFields: UserCustomFieldItem[];
   principalContext?: AccountPrincipalContext;
   rowVersion?: string;
 }
@@ -214,9 +214,9 @@ export interface PermissionProvenanceNode {
 }
 
 /**
- * Time-bounded authority delegation record between administrators.
+ * Time-bounded authority delegation record between operational users.
  */
-export interface AdminDelegationItem {
+export interface UserDelegationItem {
   id: string;
   principalAdminId: string;
   delegateAdminId: string;
@@ -258,7 +258,7 @@ export interface SovereignGovernanceSlice {
   }>;
   effectivePermissions: string[];
   provenanceGraph: PermissionProvenanceNode[];
-  delegations: AdminDelegationItem[];
+  delegations: UserDelegationItem[];
   successionCustodianAdminId?: string | null;
   successionCustodianName?: string | null;
   simulatorPersonas: GovernancePersonaOption[];

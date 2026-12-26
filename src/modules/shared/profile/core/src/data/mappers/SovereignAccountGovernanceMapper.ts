@@ -6,7 +6,7 @@
  */
 import type {
   AccountColleagueOption,
-  AdminDelegationItem,
+  UserDelegationItem,
   SovereignActivityQuery,
   SovereignActivitySlice,
   SovereignGovernanceSlice,
@@ -107,12 +107,12 @@ export function mapGovernanceSlice(raw: any): SovereignGovernanceSlice {
 }
 
 /**
- * Maps a delegation creation response into `AdminDelegationItem`.
+ * Maps a delegation creation response into `UserDelegationItem`.
  */
 export function mapCreatedDelegation(
   res: any,
   input: Parameters<ISovereignAccountRepository["createDelegation"]>[0],
-): AdminDelegationItem {
+): UserDelegationItem {
   return {
     id: String(res?.id ?? ""),
     principalAdminId: String(res?.grantorAdminId ?? ""),
