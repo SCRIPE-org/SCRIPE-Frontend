@@ -36,7 +36,7 @@ modules/system/
 
 ## Sub-Module Details
 
-### Admin Management (`/admins`)
+### User Management (`/users`)
 
 | Feature    | Implementation                                       |
 | ---------- | ---------------------------------------------------- |
@@ -48,7 +48,7 @@ modules/system/
 
 **Key ViewModels**:
 
-- `useAdminManagementViewModel` — Orchestrator
+- `useUsersViewModel` — Orchestrator
 - `useStatisticsViewModel` — KPI cards
 - `useFilterViewModel` — Search + filters
 

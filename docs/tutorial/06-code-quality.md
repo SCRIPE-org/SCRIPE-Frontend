@@ -24,7 +24,7 @@ If an identifier fails to typecheck, compare the route filename with its `create
 
 Oxlint uses `.oxlintrc.json`. Oxfmt uses `.oxfmtrc.json` with double quotes, semicolons, trailing commas and a print width of 100. The formatter excludes generated output, including `src/routeTree.gen.ts`.
 
-Use `pnpm exec oxfmt --check src/routes` to check route formatting. For focused fixes, run `pnpm exec oxfmt src/routes/_modules/admins.tsx` or `pnpm exec oxlint --fix src/routes/_modules/admins.tsx` on the file you own. Review the resulting diff before staging.
+Use `pnpm exec oxfmt --check src/routes` to check route formatting. For focused fixes, run `pnpm exec oxfmt src/routes/_modules/users.tsx` or `pnpm exec oxlint --fix src/routes/_modules/users.tsx` on the file you own. Review the resulting diff before staging.
 
 The `lint-staged` configuration in `package.json` covers selected files. Run the verification commands above even when a local hook succeeds.
 

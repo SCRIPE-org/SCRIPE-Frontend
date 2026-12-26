@@ -842,10 +842,10 @@ export const Booking360View = React.memo(function Booking360View({
                     </div>
                   </div>
 
-                  {/* Party Kernel authoritative identity */}
+                  {/* Contacts authoritative identity */}
                   <div className="flex items-center justify-between rounded-nx-sm border border-nx-line bg-nx-raised px-2.5 py-1.5 text-xs">
                     <span className="font-medium text-nx-ink-3">
-                      {t("booking360.customer.partyKernelId", { defaultValue: "Party Kernel ID" })}:
+                      {t("booking360.customer.partyKernelId", { defaultValue: "Contact ID" })}:
                     </span>
                     <span
                       data-testid="customer-party-id"

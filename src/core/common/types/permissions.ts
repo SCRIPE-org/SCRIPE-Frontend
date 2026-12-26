@@ -494,7 +494,7 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   "/marketplace/my-submissions": [SYSTEM_PERMISSIONS.APP_SUBMISSIONS_VIEW],
   "/marketplace/my-earnings": [SYSTEM_PERMISSIONS.APP_PURCHASES_VIEW],
 
-  // Contacts Module (formerly PartyKernel; distinct from /crm/contacts)
+  // Contacts Module (distinct from /crm/contacts)
   "/contacts": [SYSTEM_PERMISSIONS.CONTACT_VIEW],
 
   // Contacts Directory Feature

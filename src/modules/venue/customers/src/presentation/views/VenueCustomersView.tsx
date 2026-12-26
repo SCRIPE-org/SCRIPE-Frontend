@@ -483,7 +483,7 @@ export function VenueCustomersView() {
                 </h3>
 
                 <div className="space-y-2 text-xs">
-                  {/* Party Kernel ID with copy button */}
+                  {/* Contact ID with copy button */}
                   <div className="flex items-center justify-between gap-2 rounded bg-nx-raised p-2 font-mono">
                     <div className="min-w-0">
                       <span className="text-nx-ink-3">{t("venueCustomers.contact.partyId")}:</span>{" "}

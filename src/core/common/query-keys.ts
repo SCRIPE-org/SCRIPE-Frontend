@@ -548,7 +548,7 @@ export const qk = {
   },
 
   /**
-   * Foundation Contacts module query keys (formerly PartyKernel).
+   * Foundation Contacts module query keys (distinct from `qk.crm.contacts`).
    * Rooted under `"contacts-module"` so it never collides with `qk.crm.contacts`
    * or CRM's bare `["contacts"]` cache invalidations.
    */
