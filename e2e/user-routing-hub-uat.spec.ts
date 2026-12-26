@@ -1913,7 +1913,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       });
       expect(effRes.ok(), `effective-landing failed: ${effRes.status()}`).toBeTruthy();
       const effBody = unwrapApiData<{
-        adminId: string;
+        userId: string;
         activeContextKey: string;
         landing: { route: string; wasFallbackApplied: boolean; fallbackReason?: string | null };
       }>(await effRes.json());

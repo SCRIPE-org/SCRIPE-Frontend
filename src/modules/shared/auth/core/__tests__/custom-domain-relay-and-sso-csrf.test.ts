@@ -83,7 +83,7 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
     vi.stubGlobal("fetch", fetchMock);
 
     const mockApi = {
-      get: vi.fn().mockResolvedValue({ adminId: "adm-custom-1" }),
+      get: vi.fn().mockResolvedValue({ userId: "adm-custom-1" }),
       post: vi.fn(),
       postPublic: vi.fn(),
       getPublic: vi.fn(),

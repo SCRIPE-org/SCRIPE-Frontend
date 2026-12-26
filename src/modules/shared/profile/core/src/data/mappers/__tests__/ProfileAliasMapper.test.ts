@@ -66,16 +66,17 @@ describe("Profile neutral organization alias mapping", () => {
 
   it("maps Sovereign account context and dossier using organization aliases with legacy fallback", () => {
     const context = mapAccountContext({
-      admin: {
-        id: "adm-2",
+      user: {
+        id: "usr-2",
         username: "ops",
         organizationAffiliation: "Commercial Tenant Co",
       },
     });
+    expect(context.userId).toBe("usr-2");
     expect(context.clubAffiliation).toBe("Commercial Tenant Co");
 
     const dossier = mapDossierSlice({
-      id: "adm-2",
+      userId: "usr-2",
       username: "ops",
       organizationAffiliation: "Commercial Tenant Co",
       organizationMemberships: [

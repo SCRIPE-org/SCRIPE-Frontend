@@ -38,7 +38,7 @@ export const ProfileMapper = {
           : []);
 
     return {
-      id: dto.id ?? dto.adminId ?? "",
+      id: dto.userId ?? dto.id ?? "",
       username: dto.username ?? "",
       firstName: dto.firstName ?? "",
       lastName: dto.lastName ?? "",

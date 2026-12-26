@@ -217,7 +217,7 @@ describe("ORG-NART-14 & OSEC-15 Account real-branch parity", () => {
 
     // Next attempt rejected by backend 403 -> must rollback UI selection + cached profile & context and surface error toast
     client.setQueryData(sovereignAccountKeys.context("tenant-a"), {
-      adminId: "adm-1",
+      userId: "adm-1",
       activeBranchName: "Zamalek HQ",
       principalContext: {
         principalKind: "TenantUser",

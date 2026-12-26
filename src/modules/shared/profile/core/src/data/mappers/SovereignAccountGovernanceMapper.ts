@@ -185,7 +185,7 @@ export function mapActivitySlice(
 export function mapColleagueOptions(raw: any): AccountColleagueOption[] {
   const list = Array.isArray(raw) ? raw : (raw?.items ?? []);
   return list.map((c: any) => ({
-    id: String(c.id ?? ""),
+    id: String(c.userId ?? c.id ?? ""),
     displayName: c.displayName ?? c.username ?? "",
     email: c.email ?? "",
     username: c.username ?? "",

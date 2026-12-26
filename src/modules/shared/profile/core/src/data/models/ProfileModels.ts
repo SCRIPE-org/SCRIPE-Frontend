@@ -12,7 +12,7 @@
  */
 export interface UserProfileDto {
   id?: string;
-  adminId?: string;
+  userId?: string;
   username: string;
   firstName: string;
   lastName: string;

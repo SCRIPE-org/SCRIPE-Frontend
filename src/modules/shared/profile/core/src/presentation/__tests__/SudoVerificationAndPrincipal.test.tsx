@@ -324,7 +324,7 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
   it("keeps tenant SuperAdmins as TenantUser in SovereignAccountRepository & ProfileRailLayout, while isolating PlatformAdmin", async () => {
     const api = {
       get: vi.fn().mockResolvedValue({
-        adminId: "t-super-1",
+        userId: "t-super-1",
         username: "club.owner",
         principalContext: {
           principalKind: "TenantUser",
@@ -435,7 +435,7 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
 
   it("exposes context featureFlags, security 2FA/SSO feature gates, and integrations patQuota through ViewModels", async () => {
     mockGetAccountContext.mockResolvedValue({
-      adminId: "adm-city",
+      userId: "adm-city",
       username: "city.admin",
       fullName: "City Admin",
       staffCode: "STF-2",

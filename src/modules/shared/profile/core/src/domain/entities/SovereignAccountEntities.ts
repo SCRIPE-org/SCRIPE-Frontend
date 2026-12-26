@@ -71,7 +71,7 @@ export interface SovereignAccountFeatureFlags {
  * Shared console telemetry context consumed by the account rail, HUD, and pages.
  */
 export interface SovereignAccountContext {
-  adminId: string;
+  userId: string;
   tenantId?: string | null;
   username: string;
   fullName: string;

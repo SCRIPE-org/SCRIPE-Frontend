@@ -102,16 +102,16 @@ describe("ProfileService — no call site targets the dead /v1/profile/* or lega
     expect(api.delete).toHaveBeenCalledWith(PROFILE_ENDPOINTS.AVATAR);
   });
 
-  it("changePassword() resolves adminId (or legacy id fallback) via DOSSIER then POSTs /v1/users/{id}/change-password", async () => {
+  it("changePassword() resolves userId (or legacy id fallback) via DOSSIER then POSTs /v1/users/{id}/change-password", async () => {
     const data = { currentPassword: "old", newPassword: "new" };
 
-    const apiWithAdminId = mockApiService({
-      get: vi.fn().mockResolvedValue({ adminId: "admin-123" }),
+    const apiWithUserId = mockApiService({
+      get: vi.fn().mockResolvedValue({ userId: "user-123" }),
     });
-    await new ProfileService(apiWithAdminId).changePassword(data);
-    expect(apiWithAdminId.get).toHaveBeenCalledWith(PROFILE_ENDPOINTS.DOSSIER);
-    expect(apiWithAdminId.post).toHaveBeenCalledWith(
-      PROFILE_ENDPOINTS.CHANGE_PASSWORD("admin-123"),
+    await new ProfileService(apiWithUserId).changePassword(data);
+    expect(apiWithUserId.get).toHaveBeenCalledWith(PROFILE_ENDPOINTS.DOSSIER);
+    expect(apiWithUserId.post).toHaveBeenCalledWith(
+      PROFILE_ENDPOINTS.CHANGE_PASSWORD("user-123"),
       data,
     );
 
@@ -128,7 +128,7 @@ describe("ProfileService — no call site targets the dead /v1/profile/* or lega
       get: vi.fn().mockResolvedValue({}),
     });
     await expect(new ProfileService(apiMissingId).changePassword(data)).rejects.toThrow(
-      "Unable to resolve administrator identifier",
+      "Unable to resolve user identifier",
     );
     expect(apiMissingId.post).not.toHaveBeenCalled();
   });
