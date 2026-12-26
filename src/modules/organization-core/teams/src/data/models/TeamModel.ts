@@ -14,7 +14,7 @@ export interface TeamDetailDto {
 export interface TeamMemberDto {
   id: string;
   teamId: string;
-  adminId: string;
+  userId: string;
   staffMemberId?: string | null;
   isLead: boolean;
   validFromUtc: string;

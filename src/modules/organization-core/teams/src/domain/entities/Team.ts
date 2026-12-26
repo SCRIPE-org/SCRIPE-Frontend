@@ -14,7 +14,7 @@ export interface TeamDetail {
 export interface TeamMember {
   id: string;
   teamId: string;
-  adminId: string;
+  userId: string;
   staffMemberId: string | null;
   isLead: boolean;
   validFromUtc: string;
@@ -41,7 +41,7 @@ export interface UpdateTeamPayload {
 }
 
 export interface UpsertTeamMemberPayload {
-  adminId: string;
+  userId: string;
   staffMemberId?: string | null;
   isLead: boolean;
   validFromUtc?: string | null;

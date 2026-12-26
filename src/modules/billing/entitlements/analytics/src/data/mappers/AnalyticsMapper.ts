@@ -225,12 +225,12 @@ export class AnalyticsMapper {
   }
 
   // ── Report Preference ──
-  // Backend: ReportPreferenceResponse (flat, no id/adminId/includeOverview/includeMrr/etc.)
+  // Backend: ReportPreferenceResponse (flat, no id/userId/includeOverview/includeMrr/etc.)
   // Domain: ReportPreference (rich with computed props)
   static toReportPreference(dto: ReportPreferenceModel): ReportPreference {
     return new ReportPreference({
       id: "",
-      adminId: "",
+      userId: "",
       cadence: dto.cadence ?? "None",
       email: dto.email ?? "",
       includeOverview: true,

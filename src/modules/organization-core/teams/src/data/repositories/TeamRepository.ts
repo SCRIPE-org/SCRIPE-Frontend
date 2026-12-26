@@ -64,8 +64,8 @@ export class TeamRepository implements ITeamRepository {
     return res.id;
   }
 
-  async revokeMember(teamId: string, adminId: string): Promise<void> {
-    await this.service.revokeMember(teamId, adminId);
+  async revokeMember(teamId: string, userId: string): Promise<void> {
+    await this.service.revokeMember(teamId, userId);
   }
 
   async getTenantAdminOptions(tenantId?: string | null): Promise<TeamAdminOption[]> {

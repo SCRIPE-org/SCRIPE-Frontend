@@ -63,7 +63,7 @@ export function useTeamMembersViewModel(teamId: string | null) {
   });
 
   const revokeMutation = useMutation({
-    mutationFn: (adminId: string) => repo.revokeMember(teamId!, adminId),
+    mutationFn: (userId: string) => repo.revokeMember(teamId!, userId),
     onSuccess: async () => {
       setMutationError(null);
       await queryClient.invalidateQueries({
@@ -89,7 +89,7 @@ export function useTeamMembersViewModel(teamId: string | null) {
     mutationError,
     clearMutationError: () => setMutationError(null),
     upsertMember: (payload: UpsertTeamMemberPayload) => upsertMutation.mutateAsync(payload),
-    revokeMember: (adminId: string) => revokeMutation.mutateAsync(adminId),
+    revokeMember: (userId: string) => revokeMutation.mutateAsync(userId),
     isSavingMember: upsertMutation.isPending,
     isRevokingMember: revokeMutation.isPending,
   };

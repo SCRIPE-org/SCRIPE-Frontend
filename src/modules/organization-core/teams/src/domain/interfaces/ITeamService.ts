@@ -30,6 +30,6 @@ export interface ITeamService {
   delete(id: string): Promise<void>;
   getMembers(teamId: string): Promise<TeamMemberDto[]>;
   upsertMember(teamId: string, payload: UpsertTeamMemberPayload): Promise<{ id: string }>;
-  revokeMember(teamId: string, adminId: string): Promise<void>;
+  revokeMember(teamId: string, userId: string): Promise<void>;
   getTenantAdmins(tenantId?: string | null): Promise<TeamAdminListDto>;
 }

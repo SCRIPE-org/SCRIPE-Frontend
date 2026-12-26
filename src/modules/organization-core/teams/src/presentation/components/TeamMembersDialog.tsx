@@ -62,7 +62,7 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
 
     try {
       await vm.upsertMember({
-        adminId: selectedAdminId,
+        userId: selectedAdminId,
         isLead,
         validFromUtc,
         validToUtc,
@@ -77,9 +77,9 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
     }
   };
 
-  const handleRevoke = async (adminId: string) => {
+  const handleRevoke = async (userId: string) => {
     try {
-      await vm.revokeMember(adminId);
+      await vm.revokeMember(userId);
       toastSuccess(t("teams.memberRevokedSuccess"));
     } catch {
       toastError(t("teams.memberActionFailed"));
@@ -201,7 +201,7 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
               </p>
             ) : (
               vm.members.map((member) => {
-                const resolvedAdmin = vm.adminLookup.get(member.adminId);
+                const resolvedAdmin = vm.adminLookup.get(member.userId);
                 return (
                   <div
                     key={member.id}
@@ -237,7 +237,7 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
                         variant="outline"
                         size="sm"
                         disabled={vm.isRevokingMember}
-                        onClick={() => void handleRevoke(member.adminId)}
+                        onClick={() => void handleRevoke(member.userId)}
                         className="gap-1.5 border-destructive/30 text-destructive hover:bg-destructive/10"
                       >
                         <Trash2 className="h-3.5 w-3.5" />

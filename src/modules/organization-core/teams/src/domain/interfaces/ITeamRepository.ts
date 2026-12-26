@@ -27,6 +27,6 @@ export interface ITeamRepository {
   delete(id: string): Promise<void>;
   getMembers(teamId: string): Promise<TeamMember[]>;
   upsertMember(teamId: string, payload: UpsertTeamMemberPayload): Promise<string>;
-  revokeMember(teamId: string, adminId: string): Promise<void>;
+  revokeMember(teamId: string, userId: string): Promise<void>;
   getTenantAdminOptions(tenantId?: string | null): Promise<TeamAdminOption[]>;
 }

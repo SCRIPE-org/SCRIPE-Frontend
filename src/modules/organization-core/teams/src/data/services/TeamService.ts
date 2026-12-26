@@ -51,8 +51,8 @@ export class TeamService implements ITeamService {
     return this.api.post<{ id: string }>(TEAM_ENDPOINTS.UPSERT_MEMBER(teamId), payload);
   }
 
-  async revokeMember(teamId: string, adminId: string): Promise<void> {
-    await this.api.delete(TEAM_ENDPOINTS.REVOKE_MEMBER(teamId, adminId));
+  async revokeMember(teamId: string, userId: string): Promise<void> {
+    await this.api.delete(TEAM_ENDPOINTS.REVOKE_MEMBER(teamId, userId));
   }
 
   async getTenantAdmins(tenantId?: string | null): Promise<TeamAdminListDto> {
