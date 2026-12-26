@@ -52,9 +52,10 @@
 
   --color-nx-ground: var(--nx-ground, hsl(var(--background)));
   --color-nx-surface: var(--nx-surface, hsl(var(--card)));
-  --color-nx-surface-subtle: var(--nx-raised, hsl(var(--muted)));
+  --color-nx-surface-subtle: var(--scripe-surface-subtle, var(--nx-raised));
   --color-nx-raised: var(--nx-raised, hsl(var(--muted)));
   --color-nx-raised-2: var(--nx-raised-2, hsl(var(--accent)));
+  --color-nx-active: var(--nx-active, var(--nx-raised-2));
   --color-nx-line: var(--nx-line, hsl(var(--border)));
   --color-nx-line-hi: var(--nx-line-hi, hsl(var(--border)));
   --color-nx-ink: var(--nx-ink, hsl(var(--foreground)));
@@ -64,6 +65,7 @@
   --color-nx-accent-fill: var(--nx-accent-fill, hsl(var(--primary)));
   --color-nx-accent-fill-border: var(--nx-accent-fill-border, var(--nx-accent-fill));
   --color-nx-accent-fill-hover: var(--nx-accent-fill-hover, var(--nx-accent-fill));
+  --color-nx-accent-fill-active: var(--nx-accent-fill-active, var(--nx-accent-fill));
   --color-nx-accent-wash: var(--nx-accent-wash, hsl(var(--primary) / 0.14));
   --color-nx-selected: var(--nx-selected, var(--nx-accent-wash));
   --color-nx-on-fill: var(--nx-on-fill, hsl(var(--primary-foreground)));
@@ -617,21 +619,21 @@ html[data-reduced-motion="true"] {
 }
 
 .dark {
-  --scripe-bg: #0b0d10;
-  --scripe-surface: #15181c;
-  --scripe-surface-raised: #1f242b;
-  --scripe-surface-raised-2: #272d36;
-  --scripe-surface-subtle: #272d36;
-  --scripe-border: #30363d;
-  --scripe-border-strong: #6e7681;
-  --scripe-text: #f7f8f5;
-  --scripe-text-muted: #b9bdb8;
-  --scripe-text-faint: #909691;
+  --scripe-bg: #000000;
+  --scripe-surface: #000000;
+  --scripe-surface-raised: #0a0a0a;
+  --scripe-surface-raised-2: #1f1f1f;
+  --scripe-surface-subtle: #000000;
+  --scripe-border: #292929;
+  --scripe-border-strong: #808080;
+  --scripe-text: #f5f5f5;
+  --scripe-text-muted: #c2c2c2;
+  --scripe-text-faint: #a3a3a3;
 
   --scripe-accent: #c6ff00;
-  --scripe-accent-fg: #0b0d10;
+  --scripe-accent-fg: #101010;
   --scripe-accent-text: #c6ff00;
-  --scripe-focus: #c6ff00;
+  --scripe-focus: #ffffff;
 
   --scripe-success: #61d49a;
   --scripe-warning: #f2c94c;
@@ -640,7 +642,7 @@ html[data-reduced-motion="true"] {
   --scripe-destructive: #ff6b6b;
 
   --scripe-shadow-raised: 0 14px 38px rgba(0, 0, 0, 0.34), 0 2px 0 rgba(255, 255, 255, 0.025) inset;
-  --scripe-shadow-hard: 0 7px 0 #0b0d10;
+  --scripe-shadow-hard: 0 7px 0 #000000;
 }
 
 /* Auth cinematic brand stage — Obsidian/Carbon ground with restrained Lime
@@ -1441,36 +1443,36 @@ html {
    DARK THEME BASE COLORS
    ======================================== */
 .dark {
-  --background: 216 19% 5%;
-  --foreground: 80 18% 97%;
-  --card: 214 14% 10%;
-  --card-foreground: 80 18% 97%;
-  --popover: 215 16% 15%;
-  --popover-foreground: 80 18% 97%;
-  /* RELAY vNEXT: Signal Lime (#C6FF00) on Obsidian Ink (#0B0D10 — 16.40:1). */
+  --background: 0 0% 0%;
+  --foreground: 0 0% 96%;
+  --card: 0 0% 0%;
+  --card-foreground: 0 0% 96%;
+  --popover: 0 0% 4%;
+  --popover-foreground: 0 0% 96%;
+  /* RELAY vNEXT: Signal Lime (#C6FF00) on Ink (#101010). */
   --primary: 73 100% 50%;
-  --primary-foreground: 216 19% 5%;
-  --secondary: 215 16% 15%;
-  --secondary-foreground: 80 18% 97%;
-  --muted: 216 16% 18%;
-  --muted-foreground: 130 3% 58%;
-  --accent: 215 16% 15%;
-  --accent-foreground: 80 18% 97%;
-  /* Unified with --scripe-destructive (#ff6b6b — 6.42:1 on #15181c, 7.01:1 w/ #0b0d10 fg). */
+  --primary-foreground: 0 0% 6%;
+  --secondary: 0 0% 8%;
+  --secondary-foreground: 0 0% 96%;
+  --muted: 0 0% 8%;
+  --muted-foreground: 0 0% 64%;
+  --accent: 0 0% 8%;
+  --accent-foreground: 0 0% 96%;
+  /* Unified with --scripe-destructive (#ff6b6b). */
   --destructive: 0 100% 71%;
-  --destructive-foreground: 216 19% 5%;
-  --border: 212 12% 21%;
-  --input: 215 8% 47%;
-  --ring: 73 100% 50%;
+  --destructive-foreground: 0 0% 6%;
+  --border: 0 0% 16%;
+  --input: 0 0% 50%;
+  --ring: 0 0% 100%;
 
-  --sidebar: 214 14% 10%;
-  --sidebar-foreground: 80 18% 97%;
+  --sidebar: 0 0% 0%;
+  --sidebar-foreground: 0 0% 96%;
   --sidebar-primary: 73 100% 50%;
-  --sidebar-primary-foreground: 216 19% 5%;
-  --sidebar-accent: 215 16% 15%;
-  --sidebar-accent-foreground: 80 18% 97%;
-  --sidebar-border: 212 12% 21%;
-  --sidebar-ring: 73 100% 50%;
+  --sidebar-primary-foreground: 0 0% 6%;
+  --sidebar-accent: 0 0% 8%;
+  --sidebar-accent-foreground: 0 0% 96%;
+  --sidebar-border: 0 0% 16%;
+  --sidebar-ring: 0 0% 100%;
 
   /* Chart colors (dark — the SAME eight hues re-stepped for the dark
      surface, not an automatic flip; slot order matches the light block).
@@ -3123,8 +3125,8 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
 .vault-stage input:-webkit-autofill,
 .vault-stage input:-webkit-autofill:hover,
 .vault-stage input:-webkit-autofill:focus {
-  -webkit-box-shadow: inset 0 0 0 1000px #15181c;
-  -webkit-text-fill-color: var(--sx-text, #f7f8f5);
+  -webkit-box-shadow: inset 0 0 0 1000px #000000;
+  -webkit-text-fill-color: var(--sx-text, #f5f5f5);
   caret-color: var(--sx-accent, #c6ff00);
   transition: background-color 9999s ease-out;
 }
@@ -4137,33 +4139,28 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
    Reduced motion strips position/scale movement and keeps crossfades.
    ============================================================================ */
 :root {
-  /* evolved dark ladder — cures #050506 black crush while preserving obsidian depth */
-  --nx-ground: var(--scripe-bg, #0b0d10);
-  --nx-surface: var(--scripe-surface, #15181c);
-  --nx-raised: var(
-    --scripe-surface-raised,
-    #1f242b
-  ); /* stepped clearly above #15181c for nested cards/headers */
-  --nx-raised-2: var(
-    --scripe-surface-raised-2,
-    #272d36
-  ); /* subtle container/popover elevation tier */
+  /* true black dark ladder — SCRIPE-1130 */
+  --nx-ground: var(--scripe-bg, #000000);
+  --nx-surface: var(--scripe-surface, #000000);
+  --nx-raised: var(--scripe-surface-raised, #0a0a0a);
+  --nx-raised-2: var(--scripe-surface-raised-2, #1f1f1f);
 
-  /* ink — dark text/muted/faint (>= 4.59:1 even on --nx-raised-2) */
-  --nx-ink: var(--scripe-text, #f7f8f5);
-  --nx-ink-2: var(--scripe-text-muted, #b9bdb8);
-  --nx-ink-3: var(--scripe-text-faint, #909691);
+  /* ink — dark text/muted/faint (AAA on #000000 and #0a0a0a) */
+  --nx-ink: var(--scripe-text, #f5f5f5);
+  --nx-ink-2: var(--scripe-text-muted, #c2c2c2);
+  --nx-ink-3: var(--scripe-text-faint, #a3a3a3);
 
-  /* hairlines — subtle structural border + >= 3.0:1 interactive border across all 4 surfaces */
-  --nx-line: var(--scripe-border, #30363d);
-  --nx-line-hi: var(--scripe-border-strong, #6e7681);
+  /* hairlines — card outline (#292929 passive) + essential control border (#808080 >= 3.0:1) */
+  --nx-line: var(--scripe-border, #292929);
+  --nx-line-hi: var(--scripe-border-strong, #808080);
 
   /* accent — Signal Lime invariant across themes */
   --nx-accent: var(--scripe-accent-text, #c6ff00);
   --nx-accent-fill: var(--scripe-signal, #c6ff00);
   --nx-accent-fill-border: var(--scripe-signal, #c6ff00);
-  --nx-accent-fill-hover: #b5e700;
-  --nx-on-fill: var(--scripe-accent-fg, #0b0d10);
+  --nx-accent-fill-hover: #e1ff80;
+  --nx-accent-fill-active: #bde63d;
+  --nx-on-fill: var(--scripe-accent-fg, #101010);
   --nx-accent-wash: color-mix(in oklch, var(--nx-accent-fill) 14%, transparent);
   --nx-selected: var(--nx-accent-wash);
 
@@ -4186,8 +4183,8 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
   --nx-radius-md: 10px; /* popovers, dropdown panels */
   --nx-radius-lg: 14px; /* cards, dialogs */
 
-  /* overlay surface + depth ladder — popover sits above surface & raised cards */
-  --nx-popover: var(--nx-raised-2);
+  /* overlay surface + depth ladder — neutral elevated popover (#0a0a0a) */
+  --nx-popover: #0a0a0a;
   --nx-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
   --nx-shadow-popover: 0 8px 24px -8px rgb(0 0 0 / 0.6), 0 2px 8px -2px rgb(0 0 0 / 0.4);
   --nx-shadow-modal: 0 24px 64px -16px rgb(0 0 0 / 0.7), 0 8px 24px -8px rgb(0 0 0 / 0.5);
@@ -4196,11 +4193,12 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
   /* the modal scrim — alias of the global --scrim; ONE scrim system */
   --nx-scrim: var(--scrim);
 
-  /* hover tint — clearly perceptible lift over #15181c / #1f242b */
-  --nx-hover: color-mix(in srgb, var(--nx-ink) 7%, transparent);
+  /* hover & active states — neutral True Black ladder */
+  --nx-hover: #141414;
+  --nx-active: #1f1f1f;
 
-  /* focus — accessible high-contrast 2px ring separated by a 2px ground gap (>= 3.0:1 everywhere) */
-  --nx-focus: 0 0 0 2px var(--nx-ground), 0 0 0 4px var(--scripe-focus, #c6ff00);
+  /* focus — two-tone high-contrast ring separated by a 2px black gap */
+  --nx-focus: 0 0 0 2px #000000, 0 0 0 4px #ffffff;
 
   /* status — aliases of the global measured status tokens + AA washes/borders */
   --nx-danger: hsl(var(--destructive));
@@ -4235,7 +4233,8 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
   --nx-accent: var(--scripe-accent-text, #4c6200);
   /* Light CTA perimeter clears SC 1.4.11 (>= 3.0:1) on white (~6.07:1, #586921). */
   --nx-accent-fill-border: color-mix(in srgb, #4c6200 72%, #767c75);
-  --nx-accent-fill-hover: #b5e700;
+  --nx-accent-fill-hover: #d7ff49;
+  --nx-accent-fill-active: #b4e600;
   /* Light accent wash uses a warm olive-lime tint (~1.20:1 surface step on white)
      rather than 10% #C6FF00 (which measured 1.03:1 invisible on white). */
   --nx-accent-wash: color-mix(in srgb, #6b8c00 16%, transparent);
@@ -4254,6 +4253,7 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
 
   --nx-popover: var(--nx-surface);
   --nx-hover: color-mix(in srgb, var(--nx-ink) 5.5%, transparent);
+  --nx-active: color-mix(in srgb, var(--nx-ink) 9%, transparent);
   --nx-focus: 0 0 0 2px var(--nx-surface), 0 0 0 4px var(--scripe-focus, #4c6200);
   --nx-shadow-sm: 0 1px 2px rgb(13 13 14 / 0.08);
   --nx-shadow-popover: 0 8px 24px -8px rgb(13 13 14 / 0.16), 0 2px 8px -2px rgb(13 13 14 / 0.08);
@@ -4289,8 +4289,9 @@ html[data-shell="adaptive"]:not(.dark):not([data-high-contrast="true"]) {
   --nx-accent: var(--scripe-accent-text);
   --nx-accent-fill: #c6ff00;
   --nx-accent-fill-border: color-mix(in srgb, #4c6200 72%, #767c75);
-  --nx-accent-fill-hover: #b5e700;
-  --nx-on-fill: #0b0d10;
+  --nx-accent-fill-hover: #d7ff49;
+  --nx-accent-fill-active: #b4e600;
+  --nx-on-fill: #101010;
   --nx-glow: none;
   --hover-glow: none;
   --background: 80 18% 97%;
@@ -4322,22 +4323,25 @@ html[data-shell="adaptive"]:not(.dark):not([data-high-contrast="true"]) {
 }
 
 html.dark[data-shell="adaptive"]:not([data-high-contrast="true"]) {
-  --scripe-bg: #0b0d10;
-  --scripe-surface: #15181c;
-  --scripe-surface-raised: #1f242b;
-  --scripe-surface-raised-2: #272d36;
-  --scripe-surface-subtle: #272d36;
-  --scripe-border: #30363d;
-  --scripe-border-strong: #6e7681;
-  --scripe-text: #f7f8f5;
-  --scripe-text-muted: #b9bdb8;
-  --scripe-text-faint: #909691;
+  --scripe-bg: #000000;
+  --scripe-surface: #000000;
+  --scripe-surface-raised: #0a0a0a;
+  --scripe-surface-raised-2: #1f1f1f;
+  --scripe-surface-subtle: #000000;
+  --scripe-border: #292929;
+  --scripe-border-strong: #808080;
+  --scripe-text: #f5f5f5;
+  --scripe-text-muted: #c2c2c2;
+  --scripe-text-faint: #a3a3a3;
   --scripe-accent-text: #c6ff00;
-  --scripe-focus: #c6ff00;
+  --scripe-focus: #ffffff;
   --nx-ground: var(--scripe-bg);
   --nx-surface: var(--scripe-surface);
   --nx-raised: var(--scripe-surface-raised);
   --nx-raised-2: var(--scripe-surface-raised-2);
+  --nx-popover: #0a0a0a;
+  --nx-hover: #141414;
+  --nx-active: #1f1f1f;
   --nx-ink: var(--scripe-text);
   --nx-ink-2: var(--scripe-text-muted);
   --nx-ink-3: var(--scripe-text-faint);
@@ -4346,35 +4350,37 @@ html.dark[data-shell="adaptive"]:not([data-high-contrast="true"]) {
   --nx-accent: var(--scripe-accent-text);
   --nx-accent-fill: #c6ff00;
   --nx-accent-fill-border: #c6ff00;
-  --nx-accent-fill-hover: #b5e700;
-  --nx-on-fill: #0b0d10;
+  --nx-accent-fill-hover: #e1ff80;
+  --nx-accent-fill-active: #bde63d;
+  --nx-on-fill: #101010;
+  --nx-focus: 0 0 0 2px #000000, 0 0 0 4px #ffffff;
   --nx-glow: none;
   --hover-glow: none;
-  --background: 216 19% 5%;
-  --foreground: 80 18% 97%;
-  --card: 214 14% 10%;
-  --card-foreground: 80 18% 97%;
-  --popover: 215 16% 15%;
-  --popover-foreground: 80 18% 97%;
+  --background: 0 0% 0%;
+  --foreground: 0 0% 96%;
+  --card: 0 0% 0%;
+  --card-foreground: 0 0% 96%;
+  --popover: 0 0% 4%;
+  --popover-foreground: 0 0% 96%;
   --primary: 73 100% 50%;
-  --primary-foreground: 216 19% 5%;
-  --secondary: 215 16% 15%;
-  --secondary-foreground: 80 18% 97%;
-  --muted: 216 16% 18%;
-  --muted-foreground: 130 3% 58%;
-  --accent: 215 16% 15%;
-  --accent-foreground: 80 18% 97%;
-  --border: 212 12% 21%;
-  --input: 215 8% 47%;
-  --ring: 73 100% 50%;
-  --sidebar: 214 14% 10%;
-  --sidebar-foreground: 80 18% 97%;
+  --primary-foreground: 0 0% 6%;
+  --secondary: 0 0% 8%;
+  --secondary-foreground: 0 0% 96%;
+  --muted: 0 0% 8%;
+  --muted-foreground: 0 0% 64%;
+  --accent: 0 0% 8%;
+  --accent-foreground: 0 0% 96%;
+  --border: 0 0% 16%;
+  --input: 0 0% 50%;
+  --ring: 0 0% 100%;
+  --sidebar: 0 0% 0%;
+  --sidebar-foreground: 0 0% 96%;
   --sidebar-primary: 73 100% 50%;
-  --sidebar-primary-foreground: 216 19% 5%;
-  --sidebar-accent: 215 16% 15%;
-  --sidebar-accent-foreground: 80 18% 97%;
-  --sidebar-border: 212 12% 21%;
-  --sidebar-ring: 73 100% 50%;
+  --sidebar-primary-foreground: 0 0% 6%;
+  --sidebar-accent: 0 0% 8%;
+  --sidebar-accent-foreground: 0 0% 96%;
+  --sidebar-border: 0 0% 16%;
+  --sidebar-ring: 0 0% 100%;
   --shadow-primary: 240 4% 5%;
 }
 

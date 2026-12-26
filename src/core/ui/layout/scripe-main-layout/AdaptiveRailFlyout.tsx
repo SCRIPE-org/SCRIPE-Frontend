@@ -240,7 +240,6 @@ export function AdaptiveRailFlyout({
         side={flyoutSide}
         align="start"
         sideOffset={8}
-        data-nav-chrome="dark"
         data-testid={`adaptive-rail-flyout-${node.slug}`}
         role="menu"
         aria-label={node.label}
@@ -251,7 +250,7 @@ export function AdaptiveRailFlyout({
           e.preventDefault();
           triggerRef.current?.focus();
         }}
-        className={cn(styles.flyoutPanel, styles.darkChrome, "p-1.5")}
+        className={cn(styles.flyoutPanel, "p-1.5")}
       >
         <div className={styles.flyoutTitle}>{node.label}</div>
         <div className="flex flex-col gap-0.5">

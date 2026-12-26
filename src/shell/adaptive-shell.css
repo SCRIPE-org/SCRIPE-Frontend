@@ -28,33 +28,42 @@ html[data-shell="adaptive"] [data-shell-host="adaptive"] :focus-visible {
   box-shadow: var(--shadow-nx-focus, var(--nx-focus));
 }
 
-/* Always-dark nav chrome & portaled flyouts (no :not([data-high-contrast="true"])
-   so HC Light keeps high-contrast #c6ff00 focus and visible borders on #11141b).
-   Rebinds full surface/ink/accent token island so portaled Radix DropdownMenus
-   stay dark in Light, Dark, and High-Contrast modes (SCRIPE-816 P1 / SC 1.4.3, 1.4.11). */
+/* Navigation rail chrome token island (Light Forest Green #203824 / Dark True Black #000000).
+   No :not([data-high-contrast="true"]) so HC keeps crisp #ffffff focus and visible borders.
+   Body-mounted portaled menus/popovers no longer carry this attribute so Light overlays stay #ffffff
+   and Dark overlays stay #0a0a0a (SCRIPE-1130). */
 html[data-shell="adaptive"] [data-nav-chrome="dark"] {
-  --nx-popover: #11141b;
-  --nx-surface: #11141b;
-  --nx-raised: #20252c;
-  --nx-raised-2: #2a303a;
-  --nx-hover: #20252c;
-  --nx-ink: #f6f7f8;
-  --nx-ink-2: #c4c8ce;
-  --nx-ink-3: #909691;
+  --nx-popover: #ffffff;
+  --nx-surface: #203824;
+  --nx-raised: #2b452f;
+  --nx-raised-2: #36523a;
+  --nx-hover: #2b452f;
+  --nx-active: #36523a;
+  --nx-ink: #ffffff;
+  --nx-ink-2: #dce8de;
+  --nx-ink-3: #b9cdbd;
   --nx-accent: #c6ff00;
   --nx-accent-wash: color-mix(in oklch, #c6ff00 14%, transparent);
   --nx-selected: var(--nx-accent-wash);
-  --nx-line: #343941;
-  --nx-line-hi: #6e7681;
-  --nx-focus: 0 0 0 2px #11141b, 0 0 0 4px #c6ff00;
+  --nx-line: #2f4b34;
+  --nx-line-hi: #91ab95;
+  --nx-focus: 0 0 0 2px #203824, 0 0 0 4px #ffffff;
   --shadow-nx-focus: var(--nx-focus);
 }
 
 html[data-shell="adaptive"].dark [data-nav-chrome="dark"] {
-  --nx-popover: #0d0f12;
-  --nx-surface: #0d0f12;
-  --nx-raised-2: #1f242c;
-  --nx-focus: 0 0 0 2px #0d0f12, 0 0 0 4px #c6ff00;
+  --nx-popover: #0a0a0a;
+  --nx-surface: #000000;
+  --nx-raised: #0a0a0a;
+  --nx-raised-2: #1f1f1f;
+  --nx-hover: #141414;
+  --nx-active: #1f1f1f;
+  --nx-ink: #f5f5f5;
+  --nx-ink-2: #c2c2c2;
+  --nx-ink-3: #a3a3a3;
+  --nx-line: #222222;
+  --nx-line-hi: #808080;
+  --nx-focus: 0 0 0 2px #000000, 0 0 0 4px #ffffff;
   --shadow-nx-focus: var(--nx-focus);
 }
 
