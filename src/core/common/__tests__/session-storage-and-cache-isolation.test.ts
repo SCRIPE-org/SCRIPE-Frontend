@@ -13,9 +13,9 @@ import { usePatOneTimeSecretStore } from "@core/store/usePatOneTimeSecretStore";
 import { authBroadcast } from "@core/common/broadcast-auth";
 import { broadcastTenantContext } from "@core/services/api-factory";
 import {
-  consumeDeferredAdminSettingsFlush,
-  stageDeferredAdminSettingsFlush,
-} from "@core/providers/admin-settings-deferred-flush";
+  consumeDeferredUserSettingsFlush,
+  stageDeferredUserSettingsFlush,
+} from "@core/providers/user-settings-deferred-flush";
 import {
   clearAllLocalStorage,
   clearSessionOnLoginMount,
@@ -230,14 +230,14 @@ describe("Principal & tenant-bound deferred admin settings flush (LS-01)", () =>
       isAuthenticated: true,
       user: { id: "admin-alpha", tenantId: "tenant-1" } as never,
     });
-    expect(stageDeferredAdminSettingsFlush('{"theme":"dark"}')).toBe(true);
+    expect(stageDeferredUserSettingsFlush('{"theme":"dark"}')).toBe(true);
 
     // Different principal on same browser -> must discard without returning payload
     useAppStore.setState({
       isAuthenticated: true,
       user: { id: "admin-beta", tenantId: "tenant-1" } as never,
     });
-    expect(consumeDeferredAdminSettingsFlush()).toBeNull();
+    expect(consumeDeferredUserSettingsFlush()).toBeNull();
     expect(window.localStorage.getItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH)).toBeNull();
 
     // Same principal but switched into a different tenant context -> must discard
@@ -245,18 +245,18 @@ describe("Principal & tenant-bound deferred admin settings flush (LS-01)", () =>
       isAuthenticated: true,
       user: { id: "admin-alpha", tenantId: "tenant-1" } as never,
     });
-    stageDeferredAdminSettingsFlush('{"density":"compact"}');
+    stageDeferredUserSettingsFlush('{"density":"compact"}');
     broadcastTenantContext("tenant-2");
-    expect(consumeDeferredAdminSettingsFlush()).toBeNull();
+    expect(consumeDeferredUserSettingsFlush()).toBeNull();
 
     // Legacy raw unscoped JSON -> must discard
     broadcastTenantContext(null);
     window.localStorage.setItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH, '{"theme":"light"}');
-    expect(consumeDeferredAdminSettingsFlush()).toBeNull();
+    expect(consumeDeferredUserSettingsFlush()).toBeNull();
 
     // Matching principal + matching tenant -> succeeds and removes envelope
-    stageDeferredAdminSettingsFlush('{"theme":"dark","density":"compact"}');
-    expect(consumeDeferredAdminSettingsFlush()).toBe('{"theme":"dark","density":"compact"}');
+    stageDeferredUserSettingsFlush('{"theme":"dark","density":"compact"}');
+    expect(consumeDeferredUserSettingsFlush()).toBe('{"theme":"dark","density":"compact"}');
     expect(window.localStorage.getItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH)).toBeNull();
   });
 });

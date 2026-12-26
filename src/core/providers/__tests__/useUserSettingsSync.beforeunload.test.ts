@@ -28,9 +28,9 @@ vi.mock("@core/services/api-factory", async (importOriginal) => {
   };
 });
 
-import { useAdminSettingsSync } from "../useAdminSettingsSync";
+import { useUserSettingsSync } from "../useUserSettingsSync";
 
-describe("useAdminSettingsSync beforeunload keepalive headers (BUG-03)", () => {
+describe("useUserSettingsSync beforeunload keepalive headers (BUG-03)", () => {
   const originalFetch = global.fetch;
   const originalLocalGetItem = window.localStorage.getItem;
   const originalLocalSetItem = window.localStorage.setItem;
@@ -77,7 +77,7 @@ describe("useAdminSettingsSync beforeunload keepalive headers (BUG-03)", () => {
 
     broadcastTenantContext("tenant-ctx-42");
 
-    renderHook(() => useAdminSettingsSync());
+    renderHook(() => useUserSettingsSync());
 
     localStorage.setItem(STORAGE_KEYS.DASHBOARD_SETTINGS, JSON.stringify({ theme: "dark" }));
     window.dispatchEvent(
@@ -113,7 +113,7 @@ describe("useAdminSettingsSync beforeunload keepalive headers (BUG-03)", () => {
     });
 
     try {
-      renderHook(() => useAdminSettingsSync());
+      renderHook(() => useUserSettingsSync());
 
       localStorage.setItem(
         STORAGE_KEYS.DASHBOARD_SETTINGS,

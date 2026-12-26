@@ -11,8 +11,8 @@ import {
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({ t: (k: string) => k, direction: "ltr", locale: "en" }),
 }));
-vi.mock("@core/providers/useAdminSettingsSync", () => ({
-  useAdminSettingsSync: () => ({ isSettingsReady: true, isTransitioning: false }),
+vi.mock("@core/providers/useUserSettingsSync", () => ({
+  useUserSettingsSync: () => ({ isSettingsReady: true, isTransitioning: false }),
 }));
 vi.mock("@core/providers/tenant-branding-provider", () => ({
   TenantBrandingProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,

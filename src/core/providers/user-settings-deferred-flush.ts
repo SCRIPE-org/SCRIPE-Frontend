@@ -18,11 +18,12 @@ import { useAppStore } from "@core/store/useAppStore";
 const DEFERRED_FLUSH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const FUTURE_CLOCK_SKEW_MS = 5 * 60 * 1000;
 
-export interface DeferredAdminSettingsEnvelope {
+export interface DeferredUserSettingsEnvelope {
   __scripeDeferredFlushV1: true;
   principalId: string;
   tenantId: string | null;
-  adminSettingsJson: string;
+  userSettingsJson?: string;
+  adminSettingsJson?: string;
   savedAt: number;
 }
 
@@ -49,16 +50,16 @@ function resolveCurrentPrincipalAndTenant(): {
  * Stages `adminSettingsJson` in `localStorage` bound to the active principal and tenant scope.
  * Refuses to stage when no authenticated principal ID is present.
  */
-export function stageDeferredAdminSettingsFlush(adminSettingsJson: string): boolean {
-  if (typeof window === "undefined" || !adminSettingsJson) return false;
+export function stageDeferredUserSettingsFlush(userSettingsJson: string): boolean {
+  if (typeof window === "undefined" || !userSettingsJson) return false;
   const { principalId, tenantId } = resolveCurrentPrincipalAndTenant();
   if (!principalId) return false;
 
-  const envelope: DeferredAdminSettingsEnvelope = {
+  const envelope: DeferredUserSettingsEnvelope = {
     __scripeDeferredFlushV1: true,
     principalId,
     tenantId,
-    adminSettingsJson,
+    userSettingsJson,
     savedAt: Date.now(),
   };
 
@@ -74,7 +75,7 @@ export function stageDeferredAdminSettingsFlush(adminSettingsJson: string): bool
  * Reads and immediately clears `PENDING_SETTINGS_FLUSH`, returning `adminSettingsJson` ONLY
  * when the envelope matches the currently authenticated `principalId` and `tenantId` within TTL.
  */
-export function consumeDeferredAdminSettingsFlush(): string | null {
+export function consumeDeferredUserSettingsFlush(): string | null {
   if (typeof window === "undefined") return null;
 
   let raw: string | null = null;
@@ -95,14 +96,20 @@ export function consumeDeferredAdminSettingsFlush(): string | null {
   if (!principalId) return null;
 
   try {
-    const parsed = JSON.parse(raw) as Partial<DeferredAdminSettingsEnvelope> | null;
+    const parsed = JSON.parse(raw) as Partial<DeferredUserSettingsEnvelope> | null;
+    const settingsJson =
+      typeof parsed?.userSettingsJson === "string"
+        ? parsed.userSettingsJson
+        : typeof parsed?.adminSettingsJson === "string"
+          ? parsed.adminSettingsJson
+          : null;
     if (
       !parsed ||
       typeof parsed !== "object" ||
       parsed.__scripeDeferredFlushV1 !== true ||
       typeof parsed.principalId !== "string" ||
-      typeof parsed.adminSettingsJson !== "string" ||
-      !parsed.adminSettingsJson.trim() ||
+      !settingsJson ||
+      !settingsJson.trim() ||
       typeof parsed.savedAt !== "number"
     ) {
       return null;
@@ -126,7 +133,7 @@ export function consumeDeferredAdminSettingsFlush(): string | null {
       return null;
     }
 
-    return parsed.adminSettingsJson;
+    return settingsJson;
   } catch {
     return null;
   }

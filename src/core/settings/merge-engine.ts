@@ -4,7 +4,7 @@
  * Pure function implementing the 4-layer settings merge:
  *   Layer 1: Platform defaults (defaultSettings)
  *   Layer 3: Tenant defaults (from DashboardThemeJson)
- *   Layer 4: Admin overrides (from AdminSettingsJson, filtered by allowed paths)
+ *   Layer 4: User overrides (from AdminSettingsJson, filtered by allowed paths)
  *
  * Gap #10: Includes version-based stale cache detection.
  *

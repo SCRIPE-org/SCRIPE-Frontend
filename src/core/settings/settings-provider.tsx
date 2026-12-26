@@ -173,7 +173,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     const changedField = pendingEntries[pendingEntries.length - 1]?.field ?? null;
 
     writeAdminOverrides(settings);
-    // M11: Include which specific field(s) changed — used by useAdminSettingsSync for 409 merge
+    // M11: Include which specific field(s) changed — used by useUserSettingsSync for 409 merge
     window.dispatchEvent(
       new CustomEvent("settings-changed", {
         detail: {

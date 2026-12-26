@@ -2,7 +2,7 @@
 "use client";
 
 /**
- * useAdminSettingsSync — Production-grade server-first admin preferences
+ * useUserSettingsSync — Production-grade server-first user preferences
  *
  * ARCHITECTURE NOTE: This is a core infrastructure hook, not a module ViewModel.
  * Direct getModuleApiService usage is accepted for cross-cutting core concerns
@@ -35,9 +35,9 @@ import { buildRequestSecurityHeaders } from "@core/services/api.service";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { appLogger } from "@core/common/logger";
 import {
-  consumeDeferredAdminSettingsFlush,
-  stageDeferredAdminSettingsFlush,
-} from "./admin-settings-deferred-flush";
+  consumeDeferredUserSettingsFlush,
+  stageDeferredUserSettingsFlush,
+} from "./user-settings-deferred-flush";
 
 // ── Constants ──
 const DEBOUNCE_MS = 2000;
@@ -49,7 +49,7 @@ const SAVE_ENDPOINT = TENANTS_ENDPOINTS.TENANTS.USER_PREFERENCES;
  * mirroring api-factory.ts (`VITE_IDENTITY_API_URL` -> `VITE_API_URL` -> `/api`)
  * and refusing stringified `"undefined"` / `"null"` URLs.
  */
-function resolveAdminSettingsSaveUrl(): string | null {
+function resolveUserSettingsSaveUrl(): string | null {
   const candidates = [process.env.VITE_IDENTITY_API_URL, process.env.VITE_API_URL, "/api"];
   const rawBase = candidates
     .map((candidate) => candidate?.trim() ?? "")
@@ -75,16 +75,16 @@ function resolveAdminSettingsSaveUrl(): string | null {
 }
 
 // ── Types ──
-interface AdminSettingsPayload {
+interface UserSettingsPayload {
   adminSettingsJson: string;
 }
 
 /**
- * Hook that manages the full admin settings lifecycle with 5 critical edge case protections.
+ * Hook that manages the full user settings lifecycle with 5 critical edge case protections.
  *
  * Must be mounted in the authenticated layout (above SettingsProvider consumption points).
  */
-export function useAdminSettingsSync() {
+export function useUserSettingsSync() {
   const isAuthenticated = useAppStore((s) => s.isAuthenticated);
   // MustChangePasswordMiddleware 403s every backend route except a tiny whitelist —
   // syncing preferences while mcp=true is a guaranteed rejection (confirmed live).
@@ -140,7 +140,7 @@ export function useAdminSettingsSync() {
       const api = getModuleApiService("IDENTITY");
 
       // Edge Case 5: Check for principal+tenant-bound deferred flush from a previous session (LS-01)
-      const pendingFlush = consumeDeferredAdminSettingsFlush();
+      const pendingFlush = consumeDeferredUserSettingsFlush();
       if (pendingFlush) {
         try {
           await api.put<void>(SAVE_ENDPOINT, {
@@ -212,7 +212,7 @@ export function useAdminSettingsSync() {
         const api = getModuleApiService("IDENTITY");
         await api.put<void>(SAVE_ENDPOINT, {
           adminSettingsJson: payload,
-        } satisfies AdminSettingsPayload);
+        } satisfies UserSettingsPayload);
 
         // Success — clear the changed fields tracker
         changedFieldsSinceLastSync.current.clear();
@@ -382,10 +382,10 @@ export function useAdminSettingsSync() {
 
       const payloadBody = JSON.stringify({
         adminSettingsJson: latestPayload.current,
-      } satisfies AdminSettingsPayload);
-      const url = resolveAdminSettingsSaveUrl();
+      } satisfies UserSettingsPayload);
+      const url = resolveUserSettingsSaveUrl();
       if (!url) {
-        stageDeferredAdminSettingsFlush(latestPayload.current);
+        stageDeferredUserSettingsFlush(latestPayload.current);
         return;
       }
 
@@ -412,11 +412,11 @@ export function useAdminSettingsSync() {
           });
         } catch {
           // fetch with keepalive failed — fall through to principal-bound deferred flush
-          stageDeferredAdminSettingsFlush(latestPayload.current);
+          stageDeferredUserSettingsFlush(latestPayload.current);
         }
       } else {
         // JWT is missing/expired — store principal+tenant-bound payload for deferred flush on next login.
-        stageDeferredAdminSettingsFlush(latestPayload.current);
+        stageDeferredUserSettingsFlush(latestPayload.current);
         appLogger.warn(
           "beforeunload: JWT expired — payload stored for deferred flush on next login",
         );

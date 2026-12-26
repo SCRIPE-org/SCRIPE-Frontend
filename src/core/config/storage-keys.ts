@@ -125,7 +125,7 @@ export const CONTEXT_PREFERENCE_STORAGE_KEYS: readonly StorageKey[] = [
 /**
  * All auth, context, and preference keys cleared on logout (v2).
  * Note: `PENDING_SETTINGS_FLUSH` (`scr_pending_settings`) is intentionally excluded
- * because `admin-settings-deferred-flush` binds it to principal+tenant envelopes.
+ * because `user-settings-deferred-flush` binds it to principal+tenant envelopes.
  * Pre-auth Stripe signup keys (`SIGNUP_WIZARD`, `SIGNUP_REF`, `SIGNUP_CHECKOUT_SESSION`)
  * are intentionally preserved across unauthenticated redirects.
  */
