@@ -83,7 +83,12 @@ describe("operational user contracts", () => {
   });
 
   it("rejects unversioned active-principal keys and v1 app-storage auth state", () => {
-    for (const legacyKey of ["user:t1:u1", "admin:t1:u1", "customer_account:t1:u1", "v2:admin:t1:u1"]) {
+    for (const legacyKey of [
+      "user:t1:u1",
+      "admin:t1:u1",
+      "customer_account:t1:u1",
+      "v2:admin:t1:u1",
+    ]) {
       setActivePrincipalKey(legacyKey);
       expect(getActivePrincipalKey()).toBeNull();
     }

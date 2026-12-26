@@ -261,14 +261,8 @@ import {
   en as personProfileEn,
   ar as personProfileAr,
 } from "@modules/contacts/person-profile/locales";
-import {
-  en as partyOrgEn,
-  ar as partyOrgAr,
-} from "@modules/contacts/organization-profile/locales";
-import {
-  en as partyRelEn,
-  ar as partyRelAr,
-} from "@modules/contacts/contact-relationship/locales";
+import { en as partyOrgEn, ar as partyOrgAr } from "@modules/contacts/organization-profile/locales";
+import { en as partyRelEn, ar as partyRelAr } from "@modules/contacts/contact-relationship/locales";
 import {
   en as contactPointEn,
   ar as contactPointAr,

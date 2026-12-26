@@ -210,7 +210,8 @@ export const en = {
       gettingStartedDesc:
         "Register athletes, parents, coaches, clubs, and corporate sponsors to unify operations.",
       loadErrorTitle: "Unable to load contacts overview",
-      loadErrorDesc: "An unexpected error occurred while loading summary metrics. Please try again.",
+      loadErrorDesc:
+        "An unexpected error occurred while loading summary metrics. Please try again.",
       retry: "Retry",
       mergeStatuses: {
         Pending: "Pending",

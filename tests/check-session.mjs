@@ -183,9 +183,7 @@ try {
   const logout = await post("session/logout", {}, second);
   assert.equal(logout.status, 200);
   assert.ok(
-    logout.cookies.some(
-      (c) => c.startsWith("__Host-scripe_refresh_v2=") && /Max-Age=0/i.test(c),
-    ),
+    logout.cookies.some((c) => c.startsWith("__Host-scripe_refresh_v2=") && /Max-Age=0/i.test(c)),
   );
   assert.ok(
     logout.cookies.some(

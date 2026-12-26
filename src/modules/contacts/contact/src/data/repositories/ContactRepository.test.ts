@@ -206,7 +206,6 @@ describe("ContactRepository", () => {
           legalName: "Riyadh Sports Hub LLC",
         }),
       ).rejects.toThrow("Organization quota exceeded");
-
     });
   });
 

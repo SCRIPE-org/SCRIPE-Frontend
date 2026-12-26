@@ -106,7 +106,10 @@ export function useContactsDirectoryViewModel() {
 
   // Data Query (server-side sorting via sortBy)
   const query = useQuery({
-    queryKey: [...qk.contacts.directory(tenantScope, selectedType, searchTerm, page, pageSize), sortBy],
+    queryKey: [
+      ...qk.contacts.directory(tenantScope, selectedType, searchTerm, page, pageSize),
+      sortBy,
+    ],
     queryFn: async () => {
       if (!isScopeReady) {
         throw new ContextScopeStaleError(

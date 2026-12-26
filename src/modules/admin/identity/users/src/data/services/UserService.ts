@@ -197,10 +197,7 @@ export class UserService implements IUserService {
     return this.api.post<number>(USER_ENDPOINTS.BULK.DELETE_ALL, filter);
   }
 
-  async transfer(
-    id: string,
-    json: import("../models/UserModel").TransferUserJson,
-  ): Promise<void> {
+  async transfer(id: string, json: import("../models/UserModel").TransferUserJson): Promise<void> {
     await this.api.post(USER_ENDPOINTS.TRANSFER(id), json);
   }
 

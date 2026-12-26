@@ -588,11 +588,8 @@ export const qk = {
           ? (["contacts-module", "profile", tenantScope, contactId, reads] as const)
           : (["contacts-module", "profile", tenantScope, contactId] as const),
     pickerLookupRoot: ["contacts-module", "picker-lookup"] as const,
-    pickerLookup: (
-      tenantScope: string,
-      search?: string,
-      typeFilter?: string,
-    ) => ["contacts-module", "picker-lookup", tenantScope, search ?? "", typeFilter ?? ""] as const,
+    pickerLookup: (tenantScope: string, search?: string, typeFilter?: string) =>
+      ["contacts-module", "picker-lookup", tenantScope, search ?? "", typeFilter ?? ""] as const,
     crud: (
       entity:
         | "contact"

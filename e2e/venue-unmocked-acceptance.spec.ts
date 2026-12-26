@@ -728,15 +728,12 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     }
 
     // ── Scenario D: Tenant Isolation Enforcement (Cross-Tenant 404 Rejection) ──
-    const cityLoginRes = await request.post(
-      `${apiBase}/auth/user/login?tenantId=${cityTenantId}`,
-      {
-        data: {
-          identifier: cityAdminEmail,
-          password: cityAdminPassword,
-        },
+    const cityLoginRes = await request.post(`${apiBase}/auth/user/login?tenantId=${cityTenantId}`, {
+      data: {
+        identifier: cityAdminEmail,
+        password: cityAdminPassword,
       },
-    );
+    });
     expect(cityLoginRes.status()).toBe(200);
     const cityToken = (await cityLoginRes.json()).accessToken;
 

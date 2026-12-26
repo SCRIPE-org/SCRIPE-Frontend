@@ -278,8 +278,12 @@ describe("useContactsDirectoryViewModel", () => {
       fullName: "Dr. Fatima Zahra Updated",
       rowVersion: "AAAAAAAAAAAAAAAAAAAAAA==",
     });
-    expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: ["contacts-module", "directory"] });
-    expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: ["contacts-module", "profile"] });
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["contacts-module", "directory"],
+    });
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["contacts-module", "profile"],
+    });
     expect(mockShowError).toHaveBeenCalledWith(
       expect.objectContaining({
         title: "party.toast.concurrencyConflict",

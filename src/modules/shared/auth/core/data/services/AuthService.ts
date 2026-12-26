@@ -78,7 +78,10 @@ export class AuthService implements IAuthService {
     principalType: "user" | "customer_account" = "user",
   ): Promise<void> {
     if (isExternalCustomDomain()) {
-      await postCustomDomainSessionRelay("/api/auth/session/logout", { logoutScope, principalType });
+      await postCustomDomainSessionRelay("/api/auth/session/logout", {
+        logoutScope,
+        principalType,
+      });
       return;
     }
     await this.api.post(

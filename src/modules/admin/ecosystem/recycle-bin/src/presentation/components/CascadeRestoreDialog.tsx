@@ -66,10 +66,7 @@ export function CascadeRestoreDialog({
             onCheckedChange={(checked) => setCascadeUsers(checked === true)}
             disabled={isPending}
           />
-          <Label
-            htmlFor="cascadeUsers"
-            className="cursor-pointer text-sm font-normal leading-snug"
-          >
+          <Label htmlFor="cascadeUsers" className="cursor-pointer text-sm font-normal leading-snug">
             {t("userGroups.alsoRestoreAdmins")}
           </Label>
         </div>

@@ -301,11 +301,7 @@ export function ViewRolesDialog({
         title={vm.t("admin.role.removeConfirmTitle")}
         description={vm.t("admin.role.removeConfirmDescription", {
           role: roleToRemove
-            ? resolveBilingualLabel(
-                roleToRemove.roleNameEn,
-                roleToRemove.roleNameAr,
-                language,
-              )
+            ? resolveBilingualLabel(roleToRemove.roleNameEn, roleToRemove.roleNameAr, language)
             : "",
           admin: admin?.displayName ?? "",
         })}

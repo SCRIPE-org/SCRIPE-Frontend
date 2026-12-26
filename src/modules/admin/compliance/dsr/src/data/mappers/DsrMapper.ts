@@ -76,7 +76,8 @@ export class DsrMapper {
     const data: DataSubjectRequestData = {
       id: validated.id,
       subjectEmail: validated.subjectEmail ?? "",
-      subjectType: (validated.subjectType ?? "CustomerAccount") as DataSubjectRequestData["subjectType"],
+      subjectType: (validated.subjectType ??
+        "CustomerAccount") as DataSubjectRequestData["subjectType"],
       requestType: (validated.requestType ?? "Export") as DataSubjectRequestData["requestType"],
       status: (validated.status ?? "Pending") as DataSubjectRequestData["status"],
       regulationCode: validated.regulationCode ?? "",
@@ -99,7 +100,8 @@ export class DsrMapper {
     const data: DataSubjectRequestData = {
       id: validated.id,
       subjectEmail: validated.subjectEmail ?? "",
-      subjectType: (validated.subjectType ?? "CustomerAccount") as DataSubjectRequestData["subjectType"],
+      subjectType: (validated.subjectType ??
+        "CustomerAccount") as DataSubjectRequestData["subjectType"],
       requestType: (validated.requestType ?? "Export") as DataSubjectRequestData["requestType"],
       status: (validated.status ?? "Pending") as DataSubjectRequestData["status"],
       regulationCode: validated.regulationCode ?? "",

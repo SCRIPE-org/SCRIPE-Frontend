@@ -453,7 +453,8 @@ export function useContactProfileWorkspace(
     handleRemoveContact: (id: string) => removeContactMutation.mutateAsync(id),
     isRemovingContact: removeContactMutation.isPending,
 
-    handleAddRole: (data: Omit<AddContactRoleParams, "partyId">) => addRoleMutation.mutateAsync(data),
+    handleAddRole: (data: Omit<AddContactRoleParams, "partyId">) =>
+      addRoleMutation.mutateAsync(data),
     isAddingRole: addRoleMutation.isPending,
 
     handleRemoveRole: (id: string) => removeRoleMutation.mutateAsync(id),

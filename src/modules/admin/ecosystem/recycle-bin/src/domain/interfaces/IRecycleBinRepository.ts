@@ -39,7 +39,5 @@ export interface IRecycleBinRepository {
    * Bulk restore multiple deleted items
    * @returns Count of items successfully restored
    */
-  bulkRestore(
-    items: { entityType: string; id: string; restoreUsers?: boolean }[],
-  ): Promise<number>;
+  bulkRestore(items: { entityType: string; id: string; restoreUsers?: boolean }[]): Promise<number>;
 }

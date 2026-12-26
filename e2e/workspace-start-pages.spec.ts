@@ -1429,8 +1429,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
 
       const impResPromise = page.waitForResponse(
         (res) =>
-          res.url().includes("/api/v1/auth/user/impersonate/") &&
-          res.request().method() === "POST",
+          res.url().includes("/api/v1/auth/user/impersonate/") && res.request().method() === "POST",
         { timeout: 15_000 },
       );
       await row

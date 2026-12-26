@@ -184,8 +184,7 @@ export function useUsersViewModel(options: UsersViewModelOptions = {}) {
       editFields: fieldsConfig.editFields,
       createInitialValues: fieldsConfig.createInitialValues,
       editInitialValues: fieldsConfig.editInitialValues,
-      getItemDisplayName: (admin: User) =>
-        admin.displayName || admin.username || admin.email || "",
+      getItemDisplayName: (admin: User) => admin.displayName || admin.username || admin.email || "",
       enableBulkActions: false,
       deleteService: async (id: string) => {
         await userRepository.delete(id);

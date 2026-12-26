@@ -292,8 +292,12 @@ describe("useContactProfileViewModel", () => {
       fullName: "Nasser Conflict Full",
       rowVersion: "AAAAAAAAAAAAAAAAAAAAAA==",
     });
-    expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: ["contacts-module", "profile", "test-tenant", "test-p1"] });
-    expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: ["contacts-module", "directory"] });
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["contacts-module", "profile", "test-tenant", "test-p1"],
+    });
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["contacts-module", "directory"],
+    });
     expect(mockShowError).toHaveBeenCalledWith(
       expect.objectContaining({
         title: "party.toast.concurrencyConflict",

@@ -11,9 +11,7 @@ export const RECIPIENT_WIRE_TYPES = {
 } satisfies Record<EmailRecipient["type"], SendManualEmailPayload["recipientType"]>;
 
 /** Type guard verifying that a recipient carries a supported canonical wire type. */
-export function isSupportedRecipientType(
-  type: string,
-): type is keyof typeof RECIPIENT_WIRE_TYPES {
+export function isSupportedRecipientType(type: string): type is keyof typeof RECIPIENT_WIRE_TYPES {
   return Object.hasOwn(RECIPIENT_WIRE_TYPES, type);
 }
 

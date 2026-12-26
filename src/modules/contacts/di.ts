@@ -94,9 +94,13 @@ export function getContactsContainer(): ContactsContainer {
     const contactPointService = new ContactPointService(apiService);
     const mergeCandidateService = new MergeCandidateService(apiService);
     const personProfileRepository = new PersonProfileRepository(personProfileService);
-    const organizationProfileRepository = new OrganizationProfileRepository(organizationProfileService);
+    const organizationProfileRepository = new OrganizationProfileRepository(
+      organizationProfileService,
+    );
     const contactRoleRepository = new ContactRoleRepository(contactRoleService);
-    const contactRelationshipRepository = new ContactRelationshipRepository(contactRelationshipService);
+    const contactRelationshipRepository = new ContactRelationshipRepository(
+      contactRelationshipService,
+    );
     const contactPointRepository = new ContactPointRepository(contactPointService);
     const mergeCandidateRepository = new MergeCandidateRepository(mergeCandidateService);
     const contactRepository = new ContactRepository(

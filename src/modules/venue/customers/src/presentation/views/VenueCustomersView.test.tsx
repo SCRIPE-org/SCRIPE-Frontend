@@ -161,7 +161,8 @@ describe("VenueCustomersView", () => {
     const bookLinks = screen.getAllByRole("link", { name: "Book for Customer" });
     expect(
       bookLinks.some(
-        (link) => link.getAttribute("href") === "/venue/calendar?newBooking=true&customerPartyId=cust-1",
+        (link) =>
+          link.getAttribute("href") === "/venue/calendar?newBooking=true&customerPartyId=cust-1",
       ),
     ).toBe(true);
   });
