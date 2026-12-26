@@ -10,8 +10,8 @@ import { usePermission } from "@core/hooks/use-permission";
 import type {
   CreatePersonParams,
   CreateOrganizationParams,
-} from "../../domain/interfaces/IPartyRepository";
-import type { Party } from "../../domain/entities/Party";
+} from "../../domain/interfaces/IContactRepository";
+import type { Contact } from "../../domain/entities/Contact";
 import type { MergeCandidate } from "@modules/contacts/shared";
 
 /**
@@ -22,7 +22,7 @@ export interface ContactsOverviewStats {
   peopleCount: number;
   organizationsCount: number;
   duplicateAlertsCount: number;
-  recentContacts: Party[];
+  recentContacts: Contact[];
   mergeCandidates: MergeCandidate[];
 }
 
@@ -31,7 +31,7 @@ export interface ContactsOverviewStats {
  * Adheres strictly to MVVM: View -> ViewModel -> Repository -> Service -> IApiService.
  */
 export function useContactsOverviewViewModel() {
-  const { partyRepository, mergeCandidateRepository } = getContactsContainer();
+  const { contactRepository, mergeCandidateRepository } = getContactsContainer();
   const queryClient = useQueryClient();
   const { tenantScope, isScopeReady } = useModuleQueryScope();
 
@@ -54,17 +54,17 @@ export function useContactsOverviewViewModel() {
     enabled: isScopeReady,
     queryFn: async () => {
       const [recentRes, peopleRes, orgsRes, duplicatesRes] = await Promise.all([
-        partyRepository.getAll({
+        contactRepository.getAll({
           page: 1,
           pageSize: 6,
           sortBy: "newest",
         }),
-        partyRepository.getAll({
+        contactRepository.getAll({
           page: 1,
           pageSize: 1,
           type: "Person",
         }),
-        partyRepository.getAll({
+        contactRepository.getAll({
           page: 1,
           pageSize: 1,
           type: "Organization",
@@ -98,22 +98,22 @@ export function useContactsOverviewViewModel() {
 
   const handleCreatePerson = useCallback(
     async (input: CreatePersonParams) => {
-      const id = await partyRepository.createPerson(input);
+      const id = await contactRepository.createPerson(input);
       await invalidateAll();
       setIsCreatePersonOpen(false);
       return id;
     },
-    [partyRepository, invalidateAll],
+    [contactRepository, invalidateAll],
   );
 
   const handleCreateOrganization = useCallback(
     async (input: CreateOrganizationParams) => {
-      const id = await partyRepository.createOrganization(input);
+      const id = await contactRepository.createOrganization(input);
       await invalidateAll();
       setIsCreateOrgOpen(false);
       return id;
     },
-    [partyRepository, invalidateAll],
+    [contactRepository, invalidateAll],
   );
 
   const data = overviewQuery.data;

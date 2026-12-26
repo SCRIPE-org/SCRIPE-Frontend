@@ -3,8 +3,8 @@
 import { useState, useRef } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { getContactsContainer } from "../../../../di";
-import type { CreateOrganizationParams } from "../../domain/interfaces/IPartyRepository";
-import { retryAttachPartyContacts } from "./retryAttachPartyContacts";
+import type { CreateOrganizationParams } from "../../domain/interfaces/IContactRepository";
+import { retryAttachContactPoints } from "../utils/retryAttachContactPoints";
 
 export interface OrgPartialSaveState {
   partyId: string;
@@ -72,7 +72,7 @@ export function useCreateOrganizationDialogViewModel({
     try {
       setIsRetrying(true);
       setRetryError(null);
-      await retryAttachPartyContacts(partialSaveState);
+      await retryAttachContactPoints(partialSaveState);
 
       const partyId = partialSaveState.partyId;
       handleClose();

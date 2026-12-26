@@ -21,7 +21,7 @@ import {
   AlertTriangle,
   RefreshCw,
 } from "lucide-react";
-import type { CreateOrganizationParams } from "../../../domain/interfaces/IPartyRepository";
+import type { CreateOrganizationParams } from "../../../domain/interfaces/IContactRepository";
 import { useCreateOrganizationDialogViewModel } from "../../viewmodels/useCreateOrganizationDialogViewModel";
 
 interface CreateOrganizationDialogProps {
@@ -74,7 +74,7 @@ export function CreateOrganizationDialog({
               </div>
               <div>
                 <DialogTitle>
-                  {t("party.dialog.partialSaveTitle") || "Party Identity Created"}
+                  {t("party.dialog.partialSaveTitle") || "Contact Identity Created"}
                 </DialogTitle>
                 <DialogDescription>
                   {t("party.dialog.partialSaveDesc") ||
@@ -87,7 +87,7 @@ export function CreateOrganizationDialog({
           <div className="grid gap-4 py-4">
             <div className="border-nx-line bg-nx-raised space-y-2.5 rounded-lg border p-4">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-nx-ink-3">Canonical Party ID</span>
+                <span className="text-nx-ink-3">Canonical Contact ID</span>
                 <span className="font-mono font-semibold text-nx-ink">
                   {partialSaveState.partyId}
                 </span>

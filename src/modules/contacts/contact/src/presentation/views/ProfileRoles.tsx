@@ -4,10 +4,10 @@ import { Card } from "@core/ui/card";
 import { TabsContent } from "@core/ui/tabs";
 import { EmptyState } from "@core/ui/empty-state";
 import { Briefcase, Plus, Trash2 } from "lucide-react";
-import type { PartyProfilePanel } from "./PartyProfilePanel";
-import { profileDate } from "./partyProfileDisplay";
+import type { ContactProfilePanel } from "./ContactProfilePanel";
+import { profileDate } from "./contactProfileDisplay";
 import { localizeContactRole } from "../utils/localizeContactRole";
-export function ProfileRoles({ profile, vm }: PartyProfilePanel) {
+export function ProfileRoles({ profile, vm }: ContactProfilePanel) {
   const { t, language } = useI18n();
   const formatDate = (value?: string) => profileDate(value, language);
   return (

@@ -2,8 +2,8 @@ import React from "react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { localizeContactRole } from "./localizeContactRole";
-import { PartyStatsCards } from "../components/PartyStatsCards";
-import { ar as partyAr } from "../../../locales/party.ar";
+import { ContactStatsCards } from "../components/ContactStatsCards";
+import { ar as partyAr } from "../../../locales/contact.ar";
 
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({
@@ -38,7 +38,7 @@ describe("Contacts directory localization and KPI error consistency", () => {
 
   it("renders a placeholder dash instead of 0 when total contacts count fails while sub-counts succeed", () => {
     render(
-      <PartyStatsCards
+      <ContactStatsCards
         stats={{ total: null, people: 313, organizations: 53 }}
         selectedType="all"
         onSelectType={vi.fn()}

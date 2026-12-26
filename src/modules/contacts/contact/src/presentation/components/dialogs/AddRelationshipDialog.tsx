@@ -16,7 +16,7 @@ import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Users, Loader2, Check } from "lucide-react";
-import { PartyPicker, type PartySelectionResult } from "../PartyPicker";
+import { ContactPicker, type ContactSelectionResult } from "../ContactPicker";
 
 interface AddRelationshipDialogProps {
   open: boolean;
@@ -52,7 +52,7 @@ export function AddRelationshipDialog({
   };
 
   const [targetPartyId, setTargetPartyId] = useState("");
-  const [selectedParty, setSelectedParty] = useState<PartySelectionResult | null>(null);
+  const [selectedParty, setSelectedParty] = useState<ContactSelectionResult | null>(null);
   const [isManualInput, setIsManualInput] = useState(false);
   const [relationshipType, setRelationshipType] = useState(defaultRelationshipType || "Guardian");
   const [validFrom, setValidFrom] = useState("");
@@ -194,12 +194,12 @@ export function AddRelationshipDialog({
                   <p className="text-[11px] text-nx-ink-3">
                     {tr(
                       "party.dialog.enterEncryptedIdHint",
-                      "Enter canonical encrypted Party ID of the target person or organization.",
+                      "Enter canonical encrypted Contact ID of the target person or organization.",
                     )}
                   </p>
                 </div>
               ) : (
-                <PartyPicker
+                <ContactPicker
                   value={selectedParty}
                   onSelect={(party) => {
                     setSelectedParty(party);

@@ -13,7 +13,7 @@ import { Input } from "@core/ui/input";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { useI18n } from "@core/providers/i18n-provider";
-import { usePartyPickerViewModel } from "../../viewmodels/usePartyPickerViewModel";
+import { useContactPickerViewModel } from "../../viewmodels/useContactPickerViewModel";
 import {
   Search,
   User,
@@ -25,7 +25,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { cn } from "@core/common/utils";
-import type { PartyContactLookup } from "../../../domain/entities/Party";
+import type { ContactLookup } from "../../../domain/entities/Contact";
 
 export interface QuickContactLookupDialogProps {
   open: boolean;
@@ -71,14 +71,14 @@ export function QuickContactLookupDialog({
     }
   }, [open]);
 
-  // Query contacts via PartyPicker lookup viewmodel
-  const { data, isLoading, queryError, refetch } = usePartyPickerViewModel({
+  // Query contacts via ContactPicker lookup viewmodel
+  const { data, isLoading, queryError, refetch } = useContactPickerViewModel({
     debouncedSearch,
     typeFilter,
     isOpen: open,
   });
 
-  const parties: PartyContactLookup[] = data?.items ?? [];
+  const parties: ContactLookup[] = data?.items ?? [];
 
   // Derive effective highlighted index: default to 0 when actively searching, -1 on initial open
   const activeIndex =

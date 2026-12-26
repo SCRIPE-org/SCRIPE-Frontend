@@ -36,7 +36,7 @@ const mockLookupContacts = vi.fn();
 
 vi.mock("../../../../../di", () => ({
   getContactsContainer: () => ({
-    partyRepository: {
+    contactRepository: {
       lookupContacts: mockLookupContacts,
       lookupPeople: vi.fn(),
       lookupOrganizations: vi.fn(),

@@ -1,2 +1,2 @@
-export { en } from "./party.en";
-export { ar } from "./party.ar";
+export { en } from "./contact.en";
+export { ar } from "./contact.ar";

@@ -1,18 +1,18 @@
 import { useRouter } from "@core/routing/navigation";
-import { EditPartyDialog } from "../components/dialogs/EditPartyDialog";
-import { DeletePartyDialog } from "../components/dialogs/DeletePartyDialog";
+import { EditContactProfileDialog } from "../components/dialogs/EditContactProfileDialog";
+import { DeleteContactDialog } from "../components/dialogs/DeleteContactDialog";
 import { AddContactDialog } from "../components/dialogs/AddContactDialog";
 import { EditContactDialog } from "../components/dialogs/EditContactDialog";
 import { AddRoleDialog } from "../components/dialogs/AddRoleDialog";
 import { AddRelationshipDialog } from "../components/dialogs/AddRelationshipDialog";
-import type { PartyProfilePanel } from "./PartyProfilePanel";
-export function ProfileDialogs({ profile, vm }: PartyProfilePanel) {
+import type { ContactProfilePanel } from "./ContactProfilePanel";
+export function ProfileDialogs({ profile, vm }: ContactProfilePanel) {
   const router = useRouter();
   const partyId = profile.id;
   return (
     <>
       {" "}
-      <EditPartyDialog
+      <EditContactProfileDialog
         party={profile.party}
         profile={profile}
         initialFullName={profile.fullName}
@@ -32,7 +32,7 @@ export function ProfileDialogs({ profile, vm }: PartyProfilePanel) {
           });
         }}
       />
-      <DeletePartyDialog
+      <DeleteContactDialog
         party={profile.party}
         open={vm.isDeleteConfirmOpen}
         onOpenChange={vm.setIsDeleteConfirmOpen}

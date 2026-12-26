@@ -8,12 +8,12 @@ import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Briefcase, Loader2 } from "lucide-react";
-import type { AddPartyRoleParams } from "../../../domain/interfaces/IPartyRepository";
+import type { AddContactRoleParams } from "../../../domain/interfaces/IContactRepository";
 
 interface AddRoleDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: Omit<AddPartyRoleParams, "partyId">) => Promise<string>;
+  onSubmit: (data: Omit<AddContactRoleParams, "partyId">) => Promise<string>;
 }
 
 /**
