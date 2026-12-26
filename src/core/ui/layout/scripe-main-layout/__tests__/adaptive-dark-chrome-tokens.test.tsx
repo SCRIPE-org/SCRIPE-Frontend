@@ -28,6 +28,11 @@ const ADAPTIVE_MODULE_CSS = readFileSync(
   "utf8",
 );
 
+const SKELETON_COMPOSITES = readFileSync(
+  resolve(process.cwd(), "src/core/ui/skeleton-composites.tsx"),
+  "utf8",
+);
+
 describe("adaptive-dark-chrome-tokens (SCRIPE-1130 Light Forest Green / Dark True Black)", () => {
   it("defines Light Forest Green rail tokens, two-tone focus ring, and Light #ffffff popover surface", () => {
     expect(ADAPTIVE_CSS).toContain('html[data-shell="adaptive"] [data-nav-chrome="dark"]');
@@ -104,5 +109,10 @@ describe("adaptive-dark-chrome-tokens (SCRIPE-1130 Light Forest Green / Dark Tru
     expect(ADAPTIVE_CSS).toContain(
       'html[data-shell="adaptive"][data-high-contrast="true"] [data-nav-chrome="dark"] [data-skeleton]',
     );
+    // Standalone ShellBootstrapSkeleton renders before ScripeMainLayout mounts,
+    // so it must bind to --nx-surface (adaptive-shell.css) rather than CSS-module --adaptive-nav-bg.
+    expect(SKELETON_COMPOSITES).not.toContain("--adaptive-nav-bg");
+    expect(SKELETON_COMPOSITES).toContain("bg-[var(--nx-surface,#203824)]");
+    expect(SKELETON_COMPOSITES).toContain("dark:bg-[var(--nx-surface,#000000)]");
   });
 });

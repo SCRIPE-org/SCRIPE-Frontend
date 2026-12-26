@@ -630,7 +630,7 @@ export function ShellBootstrapSkeleton({
         <div
           data-nav-chrome="dark"
           data-testid="shell-bootstrap-brand-zone"
-          className="flex w-48 shrink-0 items-center gap-2.5 bg-[var(--adaptive-nav-bg,#203824)] px-3.5 sm:w-64 lg:w-[320px]"
+          className="flex w-48 shrink-0 items-center gap-2.5 bg-[var(--nx-surface,#203824)] px-3.5 dark:bg-[var(--nx-surface,#000000)] sm:w-64 lg:w-[320px]"
         >
           <Skeleton shape="block" className="h-8 w-8 shrink-0 rounded-lg" />
           <Skeleton shape="text" className="h-4 w-20" />
@@ -655,7 +655,7 @@ export function ShellBootstrapSkeleton({
         <aside
           data-nav-chrome="dark"
           data-testid="shell-bootstrap-sidebar"
-          className="hidden w-16 shrink-0 flex-col bg-[var(--adaptive-nav-bg,#203824)] p-3 md:flex xl:w-[260px]"
+          className="hidden w-16 shrink-0 flex-col bg-[var(--nx-surface,#203824)] p-3 dark:bg-[var(--nx-surface,#000000)] md:flex xl:w-[260px]"
         >
           <div className="flex items-center gap-2.5 pb-4 xl:px-1.5">
             <Skeleton shape="block" className="h-10 w-10 shrink-0 rounded-[10px]" />
