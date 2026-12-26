@@ -33,7 +33,7 @@ import {
 } from "@modules/monitoring/platform-health/locales";
 
 // ─── Identity ──────────────────────────────────────────
-import { en as adminEn, ar as adminAr } from "@modules/identity/admin/locales";
+import { en as adminEn, ar as adminAr } from "@modules/identity/users/locales";
 import { en as idpEn, ar as idpAr } from "@modules/identity/identity-providers/locales";
 import { en as oauthEn, ar as oauthAr } from "@modules/identity/oauth-apps/locales";
 import { en as permissionsEn, ar as permissionsAr } from "@modules/identity/permissions/locales";

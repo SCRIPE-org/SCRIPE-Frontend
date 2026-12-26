@@ -24,12 +24,12 @@ export function useAddMembersViewModel({ groupId, tenantId, open }: UseAddMember
     queryKey: ["admins-for-group", groupId, tenantId ?? activeTenantScope],
     queryFn: () =>
       tenantId
-        ? identityContainer.adminRepository.getByTenantId(tenantId, {
+        ? identityContainer.userRepository.getByTenantId(tenantId, {
             page: 1,
             pageSize: 100,
             isActive: true,
           })
-        : identityContainer.adminRepository.getAll({
+        : identityContainer.userRepository.getAll({
             page: 1,
             pageSize: 100,
             isActive: true,
