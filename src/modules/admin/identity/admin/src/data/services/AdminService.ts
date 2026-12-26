@@ -204,11 +204,11 @@ export class AdminService implements IAdminService {
     await this.api.post(ADMIN_ENDPOINTS.TRANSFER(id), json);
   }
 
-  async transferProtection(targetAdminId: string): Promise<void> {
-    await this.api.post(ADMIN_ENDPOINTS.TRANSFER_PROTECTION, { targetAdminId });
+  async transferProtection(targetUserId: string): Promise<void> {
+    await this.api.post(ADMIN_ENDPOINTS.TRANSFER_PROTECTION, { targetUserId });
   }
 
-  async resendSetupEmail(adminId: string): Promise<void> {
-    await this.api.post(ADMIN_ENDPOINTS.RESEND_SETUP_EMAIL, { adminId });
+  async resendSetupEmail(userId: string): Promise<void> {
+    await this.api.post(ADMIN_ENDPOINTS.RESEND_SETUP_EMAIL, { userId });
   }
 }

@@ -86,5 +86,5 @@ export interface TransferAdminRequest {
  * Transfer protection request
  */
 export interface TransferProtectionRequest {
-  targetAdminId: string;
+  targetUserId: string;
 }

@@ -172,12 +172,12 @@ export interface IAdminService {
   transfer(id: string, json: TransferAdminJson): Promise<void>;
 
   /**
-   * Transfer IsProtected flag from the current protected admin to another
+   * Transfer IsProtected flag from the current protected user to another
    */
-  transferProtection(targetAdminId: string): Promise<void>;
+  transferProtection(targetUserId: string): Promise<void>;
 
   /**
-   * Resend the account setup email to an unactivated admin
+   * Resend the account setup email to an unactivated user
    */
-  resendSetupEmail(adminId: string): Promise<void>;
+  resendSetupEmail(userId: string): Promise<void>;
 }

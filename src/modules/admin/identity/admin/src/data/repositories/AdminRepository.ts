@@ -176,10 +176,10 @@ export class AdminRepository implements IAdminRepository {
   }
 
   async transferProtection(request: TransferProtectionRequest): Promise<void> {
-    return this.service.transferProtection(request.targetAdminId);
+    return this.service.transferProtection(request.targetUserId);
   }
 
-  async resendSetupEmail(adminId: string): Promise<void> {
-    return this.service.resendSetupEmail(adminId);
+  async resendSetupEmail(userId: string): Promise<void> {
+    return this.service.resendSetupEmail(userId);
   }
 }

@@ -28,6 +28,7 @@ import type {
 } from "../../domain/entities/AdminRequests";
 import type { Admin } from "../../domain/entities/Admin";
 import { resolveBilingualLabel } from "@core/common/utils";
+import { classifySetupEmailError } from "./adminSecurityErrorHelpers";
 
 /**
  * Parameters for the useAdminOperations hook.
@@ -216,8 +217,8 @@ export function useAdminOperations(params: AdminOperationsParams) {
 
   // Transfer Protection mutation
   const transferProtectionMutation = useMutation({
-    mutationFn: ({ targetAdminId }: { targetAdminId: string }) =>
-      adminRepository.transferProtection({ targetAdminId }),
+    mutationFn: ({ targetUserId }: { targetUserId: string }) =>
+      adminRepository.transferProtection({ targetUserId }),
     onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey: qk.users.all });
       await syncSessionSafely(true);
@@ -231,7 +232,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
 
   // Resend Setup Email mutation
   const resendSetupEmailMutation = useMutation({
-    mutationFn: ({ adminId }: { adminId: string }) => adminRepository.resendSetupEmail(adminId),
+    mutationFn: ({ userId }: { userId: string }) => adminRepository.resendSetupEmail(userId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: qk.users.all });
       success({
@@ -247,26 +248,16 @@ export function useAdminOperations(params: AdminOperationsParams) {
         });
         return;
       }
-      const typedErr = err as Error & { code?: string; status?: number; statusCode?: number };
-      const errCode = (typedErr.code ?? "").toUpperCase();
-      const errStatus = typedErr.status ?? typedErr.statusCode;
-      const isCooldownOrRateLimit =
-        errCode === "RATE_LIMIT_EXCEEDED" ||
-        errStatus === 429 ||
-        /wait\s+\d+\s+seconds|maximum resend limit|cooldown|rate[\s_-]?limit/i.test(err.message);
-      if (isCooldownOrRateLimit) {
+      const failureKind = classifySetupEmailError(err);
+      if (failureKind === "cooldown") {
         toastError({
           title: t("admin.setupEmailCooldownTitle"),
           description: err.message,
         });
         return;
       }
-      const isDeliveryFailure =
-        errCode === "SERVICE_UNAVAILABLE" ||
-        errStatus === 503 ||
-        /delivery|dispatch|unavailable|smtp|email.*fail/i.test(err.message);
       toastError({
-        title: isDeliveryFailure ? t("admin.setupEmailFailedTitle") : t("common.error"),
+        title: failureKind === "delivery" ? t("admin.setupEmailFailedTitle") : t("common.error"),
         description: err.message,
       });
     },
@@ -451,9 +442,9 @@ export function useAdminOperations(params: AdminOperationsParams) {
     handleImpersonate: (id: string) => startImpersonation(id),
     handleTransfer: (id: string, request: TransferAdminRequest) =>
       transferMutation.mutateAsync({ id, request }),
-    handleTransferProtection: (targetAdminId: string) =>
-      transferProtectionMutation.mutateAsync({ targetAdminId }),
-    handleResendSetupEmail: (adminId: string) => resendSetupEmailMutation.mutateAsync({ adminId }),
+    handleTransferProtection: (targetUserId: string) =>
+      transferProtectionMutation.mutateAsync({ targetUserId }),
+    handleResendSetupEmail: (userId: string) => resendSetupEmailMutation.mutateAsync({ userId }),
     handleBulkActivate: (ids: string[]) => bulkActivateMutation.mutateAsync(ids),
     handleBulkDeactivate: (ids: string[]) => bulkDeactivateMutation.mutateAsync(ids),
     handleBulkDelete: (ids: string[]) => bulkDeleteMutation.mutateAsync(ids),

@@ -163,7 +163,7 @@ export interface IAdminRepository {
   transferProtection(request: TransferProtectionRequest): Promise<void>;
 
   /**
-   * Resend the account setup email to an unactivated admin
+   * Resend the account setup email to an unactivated user
    */
-  resendSetupEmail(adminId: string): Promise<void>;
+  resendSetupEmail(userId: string): Promise<void>;
 }
