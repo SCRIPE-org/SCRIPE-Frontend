@@ -122,8 +122,8 @@ vi.mock("../../../../di", () => ({
     customFieldRepository: {
       getEntityTypes: vi.fn().mockResolvedValue([
         {
-          key: "party.person",
-          owningModule: "PartyKernel",
+          key: "contacts.person",
+          owningModule: "Contacts",
           displayNameEn: "Person",
           displayNameAr: "شخص",
         },
@@ -138,7 +138,7 @@ import { FieldGroup } from "../../domain/entities/FieldGroup";
 function makeGroup(id: string, labelEn: string, sortOrder: number, isGlobal = false) {
   return new FieldGroup({
     id,
-    entityTypeKey: "party.person",
+    entityTypeKey: "contacts.person",
     stableKey: "group_1",
     labelEn,
     labelAr: null,
@@ -162,7 +162,7 @@ async function renderWithEntityType() {
   await waitFor(() =>
     expect(within(entityTypeSelect).getAllByRole("option").length).toBeGreaterThan(1),
   );
-  fireEvent.change(entityTypeSelect, { target: { value: "party.person" } });
+  fireEvent.change(entityTypeSelect, { target: { value: "contacts.person" } });
   // Wait for ROWS, not for the <ul>: the list element renders while the query
   // is still in flight, so awaiting it alone would let assertions run against
   // an empty list.
@@ -307,7 +307,7 @@ describe("FieldGroupListView — inline create/edit panel", () => {
 
     await waitFor(() => expect(repository.create).toHaveBeenCalledTimes(1));
     expect(repository.create).toHaveBeenCalledWith({
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
       stableKey: "contact_details",
       labelEn: "Contact details",
       labelAr: "بيانات الاتصال",

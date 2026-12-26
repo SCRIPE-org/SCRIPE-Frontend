@@ -992,9 +992,9 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         .getByRole("button", { name: /^Contacts/i })
         .first()
         .click();
-      await page.waitForURL(/\/party-kernel(?:\/.*)?$/, { timeout: 20_000 });
+      await page.waitForURL(/\/contacts(?:\/.*)?$/, { timeout: 20_000 });
       await waitForAppSettled(page);
-      await assertSingleMainLandmark(page, "Front-desk /party-kernel");
+      await assertSingleMainLandmark(page, "Front-desk /contacts");
 
       await page.getByRole("button", { name: "Go to Home" }).first().click();
       await page.waitForURL(/\/hub(?:\?.*)?$/, { timeout: 15_000 });
@@ -1017,9 +1017,9 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
 
       // Clicking Return pill navigates back to Contacts
       await returnBtn.click();
-      await page.waitForURL(/\/party-kernel(?:\/.*)?$/, { timeout: 20_000 });
+      await page.waitForURL(/\/contacts(?:\/.*)?$/, { timeout: 20_000 });
       await waitForAppSettled(page);
-      await assertSingleMainLandmark(page, "Returned to /party-kernel via pill click");
+      await assertSingleMainLandmark(page, "Returned to /contacts via pill click");
 
       // Return via PrimaryRailLogo -> pressing Escape returns cleanly to Contacts
       await page.getByRole("button", { name: "Go to Home" }).first().click();
@@ -1027,9 +1027,9 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await waitForAppSettled(page);
       await expect(page.getByTestId("hub-return-workspace-btn")).toBeVisible({ timeout: 10_000 });
       await page.keyboard.press("Escape");
-      await page.waitForURL(/\/party-kernel(?:\/.*)?$/, { timeout: 20_000 });
+      await page.waitForURL(/\/contacts(?:\/.*)?$/, { timeout: 20_000 });
       await waitForAppSettled(page);
-      await assertSingleMainLandmark(page, "Returned to /party-kernel via Escape");
+      await assertSingleMainLandmark(page, "Returned to /contacts via Escape");
 
       // ── Part B: Tenant SA (/hub) 1280px Dark/Light, Popovers (Mark Read/All), Type-Anywhere <bdi>, RTL & Mobile 390px ──
       const initialNotifRes = await request.get(`${API_URL}/api/v1/account/notifications`, {
@@ -1378,10 +1378,10 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       expect(updateRoleRes.ok(), `Role PUT failed: ${updateRoleRes.status()}`).toBeTruthy();
       await expect(modal).toBeHidden({ timeout: 10_000 });
 
-      // Enforced non-SA admin lands on configured target (/party-kernel)
+      // Enforced non-SA admin lands on configured target (/contacts)
       await resetBrowserSession(page);
       await loginViaUi(page, enforcedUserEmail, adminPwd);
-      await expect(page).toHaveURL(/\/party-kernel(?:\?.*)?$/, { timeout: 20_000 });
+      await expect(page).toHaveURL(/\/contacts(?:\?.*)?$/, { timeout: 20_000 });
 
       // Tier 1 ?redirect= beats Role IsLandingEnforced
       await resetBrowserSession(page);
@@ -1391,12 +1391,12 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       // Unauthorized / external ?redirect= falls back safely without loop
       await resetBrowserSession(page);
       await loginViaUi(page, enforcedUserEmail, adminPwd, "/login?redirect=https%3A%2F%2Fevil.com");
-      await expect(page).toHaveURL(/\/party-kernel(?:\?.*)?$/, { timeout: 20_000 });
+      await expect(page).toHaveURL(/\/contacts(?:\?.*)?$/, { timeout: 20_000 });
       expect(page.url()).toContain("localhost:3000");
 
       await resetBrowserSession(page);
       await loginViaUi(page, enforcedUserEmail, adminPwd, "/login?redirect=%2Ftenants");
-      await expect(page).toHaveURL(/\/party-kernel(?:\?.*)?$/, { timeout: 20_000 });
+      await expect(page).toHaveURL(/\/contacts(?:\?.*)?$/, { timeout: 20_000 });
 
       // Super Admin immunity: assign enforced role as secondary role via POST /users/{id}/roles (BUG-05) -> still lands on /hub (not enforced CRM Leads).
       const ahlySaRes = await request.get(
@@ -1544,10 +1544,10 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         timeout: 10_000,
       });
 
-      // Re-login & confirm lands on personal preference (/party-kernel)
+      // Re-login & confirm lands on personal preference (/contacts)
       await resetBrowserSession(page);
       await loginViaUi(page, prefUserEmail, adminPwd);
-      await expect(page).toHaveURL(/\/party-kernel(?:\?.*)?$/, { timeout: 20_000 });
+      await expect(page).toHaveURL(/\/contacts(?:\?.*)?$/, { timeout: 20_000 });
 
       // Scenario 8: Multi-tenant context switching isolation (Platform SA -> AHLY -> Platform)
       await resetBrowserSession(page);

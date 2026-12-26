@@ -1,7 +1,7 @@
 import { V1 } from "@/core/config/api-endpoints/_shared";
 
 /**
- * Sovereign Finance API routes plus kebab-case OrganizationCore and PartyKernel lookups.
+ * Sovereign Finance API routes plus kebab-case OrganizationCore and Contacts lookups.
  */
 export const FINANCE_ENDPOINTS = {
   INVOICES: `${V1}/finance/customer-invoices`,
@@ -20,5 +20,5 @@ export const FINANCE_ENDPOINTS = {
   BRANCHES: `${V1}/branches`,
   SITES: `${V1}/sites`,
   DEPARTMENTS: `${V1}/departments`,
-  PARTIES: `${V1}/parties`,
+  PARTIES: `${V1}/contacts`,
 };

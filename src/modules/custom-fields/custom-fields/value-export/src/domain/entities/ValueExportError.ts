@@ -9,7 +9,7 @@
  * VIEW-PERMISSION refusal, because unlike the definitions export (gated on the single admin
  * permission `custom-fields.export`, which is exactly what the export BUTTON already requires to
  * render), this route is gated on `{PermissionResource}.view` — a permission that varies by which
- * entity type the admin picked in the dialog. A caller who can view "party.person" records but not
+ * entity type the admin picked in the dialog. A caller who can view "contacts.person" records but not
  * "media.file" ones will hit this refusal choosing the second without it being a bug in anything.
  *
  *  1. **Row-cap REFUSAL** (`VALIDATION_RANGE`) — past the handler's cell-count ceiling

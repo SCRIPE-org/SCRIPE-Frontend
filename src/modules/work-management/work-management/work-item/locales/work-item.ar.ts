@@ -21,7 +21,7 @@ export const ar = {
 
     // Form placeholders
     placeholders: {
-      ownerEntityTypeKey: "مثال: party.person",
+      ownerEntityTypeKey: "مثال: contacts.person",
       ownerEntityId: "معرّف السجل المرتبط بهذه المهمة (اختياري)",
       assignedToId: "اختر المسؤول عن المهمة (اختياري)",
       assignedToSearch: "ابحث بالاسم أو اسم المستخدم أو البريد الإلكتروني...",

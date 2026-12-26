@@ -16,7 +16,7 @@ import type { FieldGroupJson } from "../models/FieldGroupModel";
 
 const GROUP_JSON: FieldGroupJson = {
   id: "enc-group-1",
-  entityTypeKey: "party.person",
+  entityTypeKey: "contacts.person",
   stableKey: "group_1",
   labelEn: "Contact details",
   labelAr: "بيانات الاتصال",
@@ -42,11 +42,11 @@ describe("FieldGroupService", () => {
   });
 
   it("sends entityTypeKey as a query parameter on the list read", async () => {
-    await harness.service.getByEntityType("party.person");
+    await harness.service.getByEntityType("contacts.person");
 
     expect(harness.api.get).toHaveBeenCalledTimes(1);
     const url = harness.api.get.mock.calls[0][0] as string;
-    expect(url).toBe("/v1/custom-fields/field-groups?entityTypeKey=party.person");
+    expect(url).toBe("/v1/custom-fields/field-groups?entityTypeKey=contacts.person");
   });
 
   it("URL-encodes an entity type key containing characters that are unsafe in a query string", async () => {
@@ -57,7 +57,7 @@ describe("FieldGroupService", () => {
   });
 
   it("maps the bare array response into models — the endpoint has no PagedResult envelope", async () => {
-    const models = await harness.service.getByEntityType("party.person");
+    const models = await harness.service.getByEntityType("contacts.person");
 
     expect(models).toHaveLength(1);
     expect(models[0].id).toBe("enc-group-1");
@@ -72,12 +72,12 @@ describe("FieldGroupService", () => {
     // this guard would assert nothing.
     const { service } = makeApi(undefined);
 
-    await expect(service.getByEntityType("party.person")).resolves.toEqual([]);
+    await expect(service.getByEntityType("contacts.person")).resolves.toEqual([]);
   });
 
   it("posts a create to the collection route and returns the new id", async () => {
     const result = await harness.service.create({
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
       stableKey: "contact_details",
       labelEn: "Contact details",
       labelAr: null,
@@ -86,7 +86,7 @@ describe("FieldGroupService", () => {
     });
 
     expect(harness.api.post).toHaveBeenCalledWith("/v1/custom-fields/field-groups", {
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
       stableKey: "contact_details",
       labelEn: "Contact details",
       labelAr: null,

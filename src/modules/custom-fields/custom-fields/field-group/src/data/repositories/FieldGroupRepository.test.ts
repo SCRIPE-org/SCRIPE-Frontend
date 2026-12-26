@@ -33,8 +33,8 @@ describe("FieldGroupRepository", () => {
         .mockResolvedValue([
           new FieldGroupModel(
             "enc-1",
-            "party.person",
-            "stable_party.person",
+            "contacts.person",
+            "stable_contacts.person",
             "Contact",
             2,
             false,
@@ -43,7 +43,7 @@ describe("FieldGroupRepository", () => {
         ]),
     });
 
-    const groups = await new FieldGroupRepository(service).getByEntityType("party.person");
+    const groups = await new FieldGroupRepository(service).getByEntityType("contacts.person");
 
     expect(groups).toHaveLength(1);
     expect(groups[0].id).toBe("enc-1");
@@ -60,8 +60,8 @@ describe("FieldGroupRepository", () => {
         .mockResolvedValue([
           new FieldGroupModel(
             "enc-1",
-            "party.person",
-            "stable_party.person",
+            "contacts.person",
+            "stable_contacts.person",
             "Contact",
             0,
             false,
@@ -70,7 +70,7 @@ describe("FieldGroupRepository", () => {
         ]),
     });
 
-    const [group] = await new FieldGroupRepository(service).getByEntityType("party.person");
+    const [group] = await new FieldGroupRepository(service).getByEntityType("contacts.person");
 
     expect(group.displayLabel("ar")).toBe("Contact");
   });
@@ -84,7 +84,7 @@ describe("FieldGroupRepository", () => {
       labelEn: "Renamed",
       labelAr: null,
       sortOrder: 1,
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
       stableKey: "contact",
       isGlobal: true,
       id: "enc-1",
@@ -104,7 +104,7 @@ describe("FieldGroupRepository", () => {
     const repository = new FieldGroupRepository(service);
 
     await repository.create({
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
       stableKey: "contact",
       labelEn: "Contact",
       sortOrder: 0,

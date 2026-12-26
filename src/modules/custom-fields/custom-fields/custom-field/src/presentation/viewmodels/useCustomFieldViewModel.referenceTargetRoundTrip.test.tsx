@@ -55,7 +55,7 @@ const TARGET_KEY = "hrms.staff-member";
 /** A real CustomFieldListResponse row — note the absent referenceTargetEntityTypeKey. */
 const LIST_ROW_JSON = {
   id: FIELD_ID,
-  entityTypeKey: "party.person",
+  entityTypeKey: "contacts.person",
   key: "reports_to",
   labelEn: "Reports To",
   labelAr: "يتبع",
@@ -217,7 +217,7 @@ describe("custom-field referenceTargetEntityTypeKey round trip", () => {
 
     await act(async () => {
       await result.current.vm.createItem({
-        entityTypeKey: "party.person",
+        entityTypeKey: "contacts.person",
         key: "reports_to",
         labelEn: "Reports To",
         valueType: "EntityReference",
@@ -245,7 +245,7 @@ describe("custom-field referenceTargetEntityTypeKey round trip", () => {
       // A plain Text field created from the same form: the picker is hidden, but createInitialValues
       // still seeds the key, so this is what actually goes over the wire.
       await result.current.vm.createItem({
-        entityTypeKey: "party.person",
+        entityTypeKey: "contacts.person",
         key: "nickname",
         labelEn: "Nickname",
         valueType: "Text",

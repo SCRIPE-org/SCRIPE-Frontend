@@ -79,7 +79,7 @@ test.describe("SCRIPE Venue: End-to-End Real Browser Acceptance", () => {
       await route.fulfill({ json });
     });
 
-    await page.route("**/api/v1/Parties**", async (route) => {
+    await page.route("**/api/v1/contacts**", async (route) => {
       const url = new URL(route.request().url());
       const search = url.searchParams.get("search") || "";
       if (search.toLowerCase().includes("fail")) {
@@ -178,7 +178,7 @@ test.describe("SCRIPE Venue: End-to-End Real Browser Acceptance", () => {
         "reservations.create",
         "reservations.cancel",
         "booking-holds.create",
-        "parties.view",
+        "contacts.view",
         "finance.receivables.view",
       ];
       sessionStorage.setItem("dev_access_token", "test-mock-token-venue-operator");

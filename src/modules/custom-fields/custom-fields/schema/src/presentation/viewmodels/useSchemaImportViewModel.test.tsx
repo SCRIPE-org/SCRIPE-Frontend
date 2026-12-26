@@ -75,7 +75,7 @@ const GOOD_BUNDLE = {
   entityTypeKey: null,
   groups: [
     {
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
       stableKey: "hr_basics",
       labelEn: "HR Basics",
       labelAr: null,
@@ -85,7 +85,7 @@ const GOOD_BUNDLE = {
   ],
   definitions: [
     {
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
       key: "employee_id",
       labelEn: "Employee Id",
       labelAr: null,
@@ -234,7 +234,7 @@ describe("useSchemaImportViewModel — a successful response", () => {
     setup(async () => ({
       groups: [
         {
-          entityTypeKey: "party.person",
+          entityTypeKey: "contacts.person",
           stableKey: "hr_basics",
           outcome: "Created",
           reason: null,

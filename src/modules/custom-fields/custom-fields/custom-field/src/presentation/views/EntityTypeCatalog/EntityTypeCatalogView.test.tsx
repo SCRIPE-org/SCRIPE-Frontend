@@ -51,7 +51,7 @@ import { EntityTypeCatalogView } from "./EntityTypeCatalogView";
  * stops carrying them this file fails on its own premise instead of quietly
  * testing the wrong case.
  */
-const IN_MANIFEST_A = "party.person";
+const IN_MANIFEST_A = "contacts.person";
 const IN_MANIFEST_B = "identity.user";
 const NOT_IN_MANIFEST = "media.medias";
 

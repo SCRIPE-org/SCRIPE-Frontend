@@ -89,7 +89,7 @@ describe("InlineAddCustomFieldDialog — non-modal container", () => {
 
   it("exposes exactly one overlay/scrim when open — the hand-rolled NonModalScrim, not a second Radix-rendered one", () => {
     const { baseElement } = render(
-      <InlineAddCustomFieldDialog entityTypeKey="party.person" onCreated={vi.fn()} />,
+      <InlineAddCustomFieldDialog entityTypeKey="contacts.person" onCreated={vi.fn()} />,
     );
 
     fireEvent.click(screen.getByText("customField.inlineAdd.trigger"));
@@ -107,7 +107,7 @@ describe("InlineAddCustomFieldDialog — non-modal container", () => {
   it("renders the panel with an accessible dialog role and name reachable via getByRole, not a raw getByLabelText probe", () => {
     render(
       <InlineAddCustomFieldDialog
-        entityTypeKey="party.person"
+        entityTypeKey="contacts.person"
         entityDisplayName="Administrators"
         onCreated={vi.fn()}
       />,
@@ -129,7 +129,7 @@ describe("InlineAddCustomFieldDialog — non-modal container", () => {
     render(
       <div>
         <button type="button">host-form-cancel</button>
-        <InlineAddCustomFieldDialog entityTypeKey="party.person" onCreated={vi.fn()} />
+        <InlineAddCustomFieldDialog entityTypeKey="contacts.person" onCreated={vi.fn()} />
       </div>,
     );
 
@@ -148,7 +148,7 @@ describe("InlineAddCustomFieldDialog — non-modal container", () => {
   });
 
   it("lets focus reach a field inside the panel without being pulled back by a competing focus trap", () => {
-    render(<InlineAddCustomFieldDialog entityTypeKey="party.person" onCreated={vi.fn()} />);
+    render(<InlineAddCustomFieldDialog entityTypeKey="contacts.person" onCreated={vi.fn()} />);
 
     fireEvent.click(screen.getByText("customField.inlineAdd.trigger"));
 

@@ -11,7 +11,7 @@ const mockPermissions = new Set<string>([
   "catalog-pricing.view-commercials.view",
   "catalog-pricing.override-price.manage",
   "branches.view",
-  "parties.view",
+  "contacts.view",
 ]);
 
 vi.mock("@core/hooks/use-permission", () => ({

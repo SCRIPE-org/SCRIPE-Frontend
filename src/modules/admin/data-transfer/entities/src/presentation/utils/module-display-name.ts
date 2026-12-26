@@ -1,5 +1,5 @@
 /**
- * Translates a backend module identifier (e.g. "CRM", "Identity", "PartyKernel")
+ * Translates a backend module identifier (e.g. "CRM", "Identity", "Contacts")
  * into its localized label using the Data Transfer Entities dictionary.
  */
 export function resolveModuleDisplayName(

@@ -107,7 +107,7 @@ describe("GenericCrudView + entityTypeKey", () => {
       subtitleKey: "s",
       columns: [{ key: "id", label: "Id" }],
       createFields: [{ name: "firstName", label: "First Name", type: "text" }],
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
     };
 
     await act(async () => {
@@ -129,7 +129,7 @@ describe("GenericCrudView + entityTypeKey", () => {
       expect.objectContaining({ __cf__nationality: expect.anything() }),
     );
     await waitFor(() =>
-      expect(extension.saveValues).toHaveBeenCalledWith("party.person", "new-record-id", {
+      expect(extension.saveValues).toHaveBeenCalledWith("contacts.person", "new-record-id", {
         nationality: "Egyptian",
       }),
     );
@@ -176,7 +176,7 @@ describe("GenericCrudView + entityTypeKey", () => {
       subtitleKey: "s",
       columns: [{ key: "id", label: "Id" }],
       createFields: [{ name: "firstName", label: "First Name", type: "text" }],
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
     };
 
     await act(async () => {
@@ -202,7 +202,7 @@ describe("GenericCrudView + entityTypeKey", () => {
       expect.objectContaining({ __cf__nationality: expect.anything() }),
     );
     await waitFor(() =>
-      expect(extension.saveValues).toHaveBeenCalledWith("party.person", "existing-record-id", {
+      expect(extension.saveValues).toHaveBeenCalledWith("contacts.person", "existing-record-id", {
         nationality: "Egyptian",
       }),
     );
@@ -227,7 +227,7 @@ describe("GenericCrudView + entityTypeKey", () => {
       subtitleKey: "s",
       columns: [{ key: "id", label: "Id" }],
       createFields: [{ name: "firstName", label: "First Name", type: "text" }],
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
     };
 
     await act(async () => {
@@ -256,7 +256,7 @@ describe("GenericCrudView + entityTypeKey", () => {
       subtitleKey: "s",
       columns: [{ key: "id", label: "Id" }],
       createFields: [{ name: "firstName", label: "First Name", type: "text" }],
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
     };
 
     await act(async () => {
@@ -273,7 +273,7 @@ describe("GenericCrudView + entityTypeKey", () => {
     fireEvent.click(screen.getByText("common.save"));
 
     await waitFor(() =>
-      expect(extension.saveValues).toHaveBeenCalledWith("party.person", "existing-record-id", {
+      expect(extension.saveValues).toHaveBeenCalledWith("contacts.person", "existing-record-id", {
         nationality: null,
       }),
     );
@@ -289,7 +289,7 @@ describe("GenericCrudView + entityTypeKey", () => {
       subtitleKey: "s",
       columns: [{ key: "id", label: "Id" }],
       createFields: [{ name: "firstName", label: "First Name", type: "text" }],
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
     };
 
     await act(async () => {
@@ -323,7 +323,7 @@ describe("GenericCrudView + entityTypeKey", () => {
       subtitleKey: "s",
       columns: [{ key: "id", label: "Id" }],
       createFields: [{ name: "firstName", label: "First Name", type: "text" }],
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
     };
 
     await act(async () => {
@@ -380,7 +380,7 @@ describe("GenericCrudView + entityTypeKey", () => {
       subtitleKey: "s",
       columns: [{ key: "id", label: "Id" }],
       createFields: [{ name: "firstName", label: "First Name", type: "text" }],
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
     };
 
     await act(async () => {
@@ -420,7 +420,7 @@ describe("GenericCrudView + entityTypeKey", () => {
       subtitleKey: "s",
       columns: [{ key: "id", label: "Id" }],
       createFields: [{ name: "firstName", label: "First Name", type: "text" }],
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
     };
 
     await act(async () => {
@@ -435,7 +435,7 @@ describe("GenericCrudView + entityTypeKey", () => {
     // guarantees is that a THIRD call exists, keyed on the view item's own
     // id — before the fix, no call anywhere used "viewed-record-id".
     await waitFor(() =>
-      expect(extension.getFormFields).toHaveBeenCalledWith("party.person", "viewed-record-id"),
+      expect(extension.getFormFields).toHaveBeenCalledWith("contacts.person", "viewed-record-id"),
     );
   });
 
@@ -746,7 +746,7 @@ describe("GenericCrudView + dynamic custom-field table columns", () => {
         { key: "id", label: "Id" },
         { key: "firstName", label: "First Name" },
       ],
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
     };
 
     await act(async () => {
@@ -756,7 +756,7 @@ describe("GenericCrudView + dynamic custom-field table columns", () => {
 
     // Dependent bulk fetch: keyed on the current page's row ids.
     await waitFor(() =>
-      expect(extension.getBulkColumnValues).toHaveBeenCalledWith("party.person", [
+      expect(extension.getBulkColumnValues).toHaveBeenCalledWith("contacts.person", [
         "row-1",
         "row-2",
       ]),
@@ -854,12 +854,12 @@ describe("GenericCrudView + field-level security on custom-field columns (Tier 1
     return {
       titleKey: "t",
       subtitleKey: "s",
-      resource: "party-people",
+      resource: "person-profiles",
       columns: [
         { key: "id", label: "Id" },
         { key: "firstName", label: "First Name" },
       ],
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
     };
   }
 
@@ -880,7 +880,7 @@ describe("GenericCrudView + field-level security on custom-field columns (Tier 1
     // assert on at all.
     useAppStore.setState({
       restrictedFields,
-      permissions: ["party-people.view"] as never,
+      permissions: ["person-profiles.view"] as never,
     });
     registerColumns(
       [
@@ -914,7 +914,7 @@ describe("GenericCrudView + field-level security on custom-field columns (Tier 1
   }
 
   it("hides a restricted custom-field column while keeping the unrestricted ones", async () => {
-    const headers = await headersFor({ "party-people": ["salary"] });
+    const headers = await headersFor({ "person-profiles": ["salary"] });
 
     expect(headers).toEqual(["Id", "First Name", "Shirt Size"]);
     expect(headers).not.toContain("Salary");
@@ -924,13 +924,13 @@ describe("GenericCrudView + field-level security on custom-field columns (Tier 1
     // The server matches OrdinalIgnoreCase, so the client must too — otherwise the
     // column renders against a server that is already withholding the value, and
     // the blank cells look like missing data rather than security.
-    const headers = await headersFor({ "party-people": ["Salary"] });
+    const headers = await headersFor({ "person-profiles": ["Salary"] });
 
     expect(headers).toEqual(["Id", "First Name", "Shirt Size"]);
   });
 
   it("hides a restricted STATIC column and a restricted custom-field column together", async () => {
-    const headers = await headersFor({ "party-people": ["firstName", "salary"] });
+    const headers = await headersFor({ "person-profiles": ["firstName", "salary"] });
 
     expect(headers).toEqual(["Id", "Shirt Size"]);
   });

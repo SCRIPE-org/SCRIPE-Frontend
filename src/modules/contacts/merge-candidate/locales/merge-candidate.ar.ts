@@ -1,0 +1,36 @@
+export const ar = {
+  mergeCandidate: {
+    title: "مرشحو الدمج",
+    description: "إدارة مرشحو الدمج",
+    addNew: "إضافة",
+    editTitle: "تعديل",
+    deleteTitle: "حذف",
+    deleteConfirm: "هل أنت متأكد من حذف هذا السجل؟",
+    noItems: "لا توجد سجلات",
+    searchPlaceholder: "بحث...",
+    columns: {
+      primaryContactId: "معرف جهة الاتصال الأساسية",
+      duplicateContactId: "معرف جهة الاتصال المكررة",
+      matchScore: "نسبة التطابق",
+      status: "الحالة",
+      reason: "السبب",
+      createdAt: "تاريخ الإنشاء",
+    },
+    form: {
+      primaryContactId: "معرف جهة الاتصال الأساسية",
+      primaryContactIdPlaceholder: "أدخل معرف جهة الاتصال الأساسية (التي ستبقى)",
+      duplicateContactId: "معرف جهة الاتصال المكررة",
+      duplicateContactIdPlaceholder: "أدخل معرف جهة الاتصال المشتبه بأنها مكررة",
+      status: "الحالة",
+      statusPlaceholder: "اختر حالة المراجعة",
+      reason: "السبب",
+      reasonPlaceholder: "لماذا يُشتبه في أن هاتين الجهتين مكررتان؟",
+    },
+    statuses: {
+      Pending: "قيد الانتظار",
+      Confirmed: "مؤكد",
+      Rejected: "مرفوض",
+      Merged: "تم الدمج",
+    },
+  },
+};

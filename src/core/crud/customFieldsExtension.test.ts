@@ -66,12 +66,12 @@ describe("useCustomFieldsFormFields", () => {
     const api = makeApi({ getFormFields: vi.fn().mockResolvedValue(fields) });
     registerCustomFieldsExtension(api);
 
-    const { result } = renderHook(() => useCustomFieldsFormFields("party.person", undefined));
+    const { result } = renderHook(() => useCustomFieldsFormFields("contacts.person", undefined));
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.fieldConfigs).toEqual(fields);
     expect(result.current.error).toBeNull();
-    expect(api.getFormFields).toHaveBeenCalledWith("party.person", undefined);
+    expect(api.getFormFields).toHaveBeenCalledWith("contacts.person", undefined);
   });
 
   it("captures a getFormFields rejection into `error` instead of letting it escape unhandled", async () => {
@@ -79,7 +79,7 @@ describe("useCustomFieldsFormFields", () => {
     const api = makeApi({ getFormFields: vi.fn().mockRejectedValue(failure) });
     registerCustomFieldsExtension(api);
 
-    const { result } = renderHook(() => useCustomFieldsFormFields("party.person", undefined));
+    const { result } = renderHook(() => useCustomFieldsFormFields("contacts.person", undefined));
 
     await waitFor(() => expect(result.current.error).toBe(failure));
     expect(result.current.isLoading).toBe(false);
@@ -195,7 +195,7 @@ describe("useCustomFieldColumns", () => {
     const api = makeApi();
     registerCustomFieldsExtension(api);
 
-    const { result } = renderHook(() => useCustomFieldColumns("party.person", []));
+    const { result } = renderHook(() => useCustomFieldColumns("contacts.person", []));
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.columns).toEqual([]);
@@ -227,10 +227,10 @@ describe("useCustomFieldColumns", () => {
     const api = makeApi({ getBulkColumnValues: vi.fn().mockResolvedValue(response) });
     registerCustomFieldsExtension(api);
 
-    const { result } = renderHook(() => useCustomFieldColumns("party.person", ["owner-1"]));
+    const { result } = renderHook(() => useCustomFieldColumns("contacts.person", ["owner-1"]));
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(api.getBulkColumnValues).toHaveBeenCalledWith("party.person", ["owner-1"]);
+    expect(api.getBulkColumnValues).toHaveBeenCalledWith("contacts.person", ["owner-1"]);
     expect(result.current.columns.map((c) => String(c.key))).toEqual(["nationality", "shirt_size"]);
     expect(result.current.columns[0].label).toBe("Nationality");
     expect(result.current.error).toBeNull();
@@ -241,7 +241,7 @@ describe("useCustomFieldColumns", () => {
     const api = makeApi({ getBulkColumnValues: vi.fn().mockRejectedValue(failure) });
     registerCustomFieldsExtension(api);
 
-    const { result } = renderHook(() => useCustomFieldColumns("party.person", ["owner-1"]));
+    const { result } = renderHook(() => useCustomFieldColumns("contacts.person", ["owner-1"]));
 
     await waitFor(() => expect(result.current.error).toBe(failure));
     expect(result.current.isLoading).toBe(false);
@@ -287,7 +287,7 @@ describe("useCustomFieldColumns — per-record visibility (Wave 5 row 5.3)", () 
     registerCustomFieldsExtension(api);
 
     const { result } = renderHook(() =>
-      useCustomFieldColumns("party.person", ["owner-a", "owner-b"]),
+      useCustomFieldColumns("contacts.person", ["owner-a", "owner-b"]),
     );
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -306,7 +306,7 @@ describe("useCustomFieldColumns — per-record visibility (Wave 5 row 5.3)", () 
     registerCustomFieldsExtension(api);
 
     const { result } = renderHook(() =>
-      useCustomFieldColumns("party.person", ["owner-a", "owner-b"]),
+      useCustomFieldColumns("contacts.person", ["owner-a", "owner-b"]),
     );
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -327,7 +327,7 @@ describe("useCustomFieldColumns — per-record visibility (Wave 5 row 5.3)", () 
     registerCustomFieldsExtension(makeApi({ getBulkColumnValues }));
 
     const { result, rerender } = renderHook(
-      ({ ids }: { ids: string[] }) => useCustomFieldColumns("party.person", ids),
+      ({ ids }: { ids: string[] }) => useCustomFieldColumns("contacts.person", ids),
       { initialProps: { ids: ["owner-a", "owner-b"] } },
     );
     await waitFor(() => expect(result.current.isLoading).toBe(false));
@@ -354,7 +354,7 @@ describe("useCustomFieldColumns — per-record visibility (Wave 5 row 5.3)", () 
     registerCustomFieldsExtension(api);
 
     const { result } = renderHook(() =>
-      useCustomFieldColumns("party.person", ["owner-a", "owner-b"]),
+      useCustomFieldColumns("contacts.person", ["owner-a", "owner-b"]),
     );
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 

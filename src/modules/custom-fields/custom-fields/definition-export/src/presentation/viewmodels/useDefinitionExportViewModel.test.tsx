@@ -370,7 +370,7 @@ describe("useDefinitionExportViewModel — the error path", () => {
     await waitFor(() => expect(result.current.lastExport).not.toBeNull());
 
     act(() => {
-      result.current.setEntityTypeKey("party.person");
+      result.current.setEntityTypeKey("contacts.person");
     });
 
     // A line naming a file from a DIFFERENT scope reads as a report about the new one.
@@ -453,19 +453,19 @@ describe("useDefinitionExportViewModel — the scope reaches the wire", () => {
     const { result } = renderHook(() => useDefinitionExportViewModel(), { wrapper });
 
     act(() => {
-      result.current.setEntityTypeKey("party.person");
+      result.current.setEntityTypeKey("contacts.person");
     });
     await act(async () => {
       result.current.exportDefinitions();
     });
     await waitFor(() => expect(getBlob).toHaveBeenCalled());
 
-    expect(getBlob).toHaveBeenCalledWith("/v1/custom-fields/export?entityTypeKey=party.person");
+    expect(getBlob).toHaveBeenCalledWith("/v1/custom-fields/export?entityTypeKey=contacts.person");
     await waitFor(() => expect(result.current.lastExport).not.toBeNull());
     // The scope is echoed from the request, because a file body has nowhere to carry it.
-    expect(result.current.lastExport?.entityTypeKey).toBe("party.person");
+    expect(result.current.lastExport?.entityTypeKey).toBe("contacts.person");
     expect(result.current.lastExport?.isScoped).toBe(true);
-    expect(lastAnchor?.download).toMatch(/^custom-field-definitions-party\.person-/);
+    expect(lastAnchor?.download).toMatch(/^custom-field-definitions-contacts\.person-/);
   });
 });
 
@@ -475,7 +475,7 @@ describe("useDefinitionExportViewModel — reset", () => {
     const { result } = renderHook(() => useDefinitionExportViewModel(), { wrapper });
 
     act(() => {
-      result.current.setEntityTypeKey("party.person");
+      result.current.setEntityTypeKey("contacts.person");
     });
     await act(async () => {
       result.current.exportDefinitions();

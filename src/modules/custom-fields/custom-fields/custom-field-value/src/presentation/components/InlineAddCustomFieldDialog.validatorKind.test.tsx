@@ -103,7 +103,7 @@ describe("InlineAddCustomFieldDialog — validator picker", () => {
   });
 
   it("shows the validator picker by default (valueType defaults to Text) and hides it once a non-Text type is chosen", async () => {
-    render(<InlineAddCustomFieldDialog entityTypeKey="party.person" onCreated={vi.fn()} />);
+    render(<InlineAddCustomFieldDialog entityTypeKey="contacts.person" onCreated={vi.fn()} />);
     fireEvent.click(screen.getByText("customField.inlineAdd.trigger"));
 
     expect(
@@ -119,7 +119,7 @@ describe("InlineAddCustomFieldDialog — validator picker", () => {
   });
 
   it("TRAP 1: explicitly selecting 'No validator' normalizes to null, never submitting an empty string", async () => {
-    render(<InlineAddCustomFieldDialog entityTypeKey="party.person" onCreated={vi.fn()} />);
+    render(<InlineAddCustomFieldDialog entityTypeKey="contacts.person" onCreated={vi.fn()} />);
     openDialogWithRequiredFields("iban", "IBAN");
 
     fireEvent.click(screen.getByRole("combobox", { name: "customField.fields.validatorKind" }));
@@ -134,7 +134,7 @@ describe("InlineAddCustomFieldDialog — validator picker", () => {
   });
 
   it("submits a real validatorKind selection untouched, with no validatorParam field for a non-parameterized kind", async () => {
-    render(<InlineAddCustomFieldDialog entityTypeKey="party.person" onCreated={vi.fn()} />);
+    render(<InlineAddCustomFieldDialog entityTypeKey="contacts.person" onCreated={vi.fn()} />);
     openDialogWithRequiredFields("swift", "SWIFT Code");
 
     fireEvent.click(screen.getByRole("combobox", { name: "customField.fields.validatorKind" }));
@@ -152,7 +152,7 @@ describe("InlineAddCustomFieldDialog — validator picker", () => {
   });
 
   it("reveals a text validatorParam input with the per-kind hint for a parameterized kind, and submits it", async () => {
-    render(<InlineAddCustomFieldDialog entityTypeKey="party.person" onCreated={vi.fn()} />);
+    render(<InlineAddCustomFieldDialog entityTypeKey="contacts.person" onCreated={vi.fn()} />);
     openDialogWithRequiredFields("age", "Age Range");
 
     fireEvent.click(screen.getByRole("combobox", { name: "customField.fields.validatorKind" }));
@@ -177,7 +177,7 @@ describe("InlineAddCustomFieldDialog — validator picker", () => {
   });
 
   it("renders PostalCode's validatorParam as a closed-set country picker sourced from the catalog (not free text)", async () => {
-    render(<InlineAddCustomFieldDialog entityTypeKey="party.person" onCreated={vi.fn()} />);
+    render(<InlineAddCustomFieldDialog entityTypeKey="contacts.person" onCreated={vi.fn()} />);
     openDialogWithRequiredFields("zip", "ZIP");
 
     fireEvent.click(screen.getByRole("combobox", { name: "customField.fields.validatorKind" }));

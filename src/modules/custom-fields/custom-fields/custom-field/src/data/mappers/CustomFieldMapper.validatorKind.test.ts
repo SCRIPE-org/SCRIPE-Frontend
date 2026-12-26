@@ -23,7 +23,7 @@ import {
 function detailJson(validatorKind: string | null, validatorParam: string | null): CustomFieldJson {
   return {
     id: "id1",
-    entityTypeKey: "party.person",
+    entityTypeKey: "contacts.person",
     key: "iban",
     labelEn: "IBAN",
     valueType: "Text",
@@ -39,7 +39,7 @@ function detailJson(validatorKind: string | null, validatorParam: string | null)
 function listRow(): CustomFieldListItemJson {
   return {
     id: "id2",
-    entityTypeKey: "party.person",
+    entityTypeKey: "contacts.person",
     key: "shirt_size",
     labelEn: "Shirt Size",
     valueType: "Text",

@@ -38,7 +38,7 @@ export interface EntityTypeItemJson {
    */
   hasFrontendScreen?: boolean;
   /**
-   * The permission resource protecting this entity type's records (e.g. `party-people`).
+   * The permission resource protecting this entity type's records (e.g. `person-profiles`).
    */
   permissionResource?: string;
 }

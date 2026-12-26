@@ -151,7 +151,7 @@ export const en = {
       optionsEmpty: "No options yet — add the first one below.",
       optionAr: "Arabic label",
       optionEn: "English label",
-      entityTypeKey: "e.g. party.person",
+      entityTypeKey: "e.g. contacts.person",
       key: "e.g. shirt_size",
       labelEn: "Enter English label",
       labelAr: "Enter Arabic label",

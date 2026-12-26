@@ -77,7 +77,7 @@ describe("useCustomFieldViewModel — validatorKind/validatorParam '' -> null no
 
     await act(async () => {
       await result.current.vm.createItem({
-        entityTypeKey: "party.person",
+        entityTypeKey: "contacts.person",
         key: "iban",
         labelEn: "IBAN",
         valueType: "Text",
@@ -119,7 +119,7 @@ describe("useCustomFieldViewModel — validatorKind/validatorParam '' -> null no
 
     await act(async () => {
       await result.current.vm.createItem({
-        entityTypeKey: "party.person",
+        entityTypeKey: "contacts.person",
         key: "shipping_zip",
         labelEn: "Shipping ZIP",
         valueType: "Text",
@@ -138,7 +138,7 @@ describe("useCustomFieldViewModel — validatorKind/validatorParam '' -> null no
 
     await act(async () => {
       await result.current.vm.createItem({
-        entityTypeKey: "party.person",
+        entityTypeKey: "contacts.person",
         key: "is_vip",
         labelEn: "VIP",
         valueType: "Boolean",

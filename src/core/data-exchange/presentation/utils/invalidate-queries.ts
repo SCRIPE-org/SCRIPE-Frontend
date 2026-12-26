@@ -4,29 +4,29 @@ import { qk } from "@core/common/query-keys";
 const ENTITY_QUERY_KEY_PREFIXES: Record<string, ReadonlyArray<readonly unknown[]>> = {
   "identity.user": [qk.users.all],
   "identity.customer-account": [qk.customerAccounts.all],
-  "party.person": [
-    ["parties-directory"],
-    ["parties-stats-summary"],
-    ["party-overview-stats"],
-    ["party-profile"],
-    ["party-picker-lookup"],
+  "contacts.person": [
+    qk.contacts.directoryRoot,
+    qk.contacts.statsSummaryRoot,
+    ["contacts-module", "overview-stats"],
+    qk.contacts.profileRoot,
+    qk.contacts.pickerLookupRoot,
   ],
-  "party.organization": [
-    ["parties-directory"],
-    ["parties-stats-summary"],
-    ["party-overview-stats"],
-    ["party-profile"],
-    ["party-picker-lookup"],
+  "contacts.organization": [
+    qk.contacts.directoryRoot,
+    qk.contacts.statsSummaryRoot,
+    ["contacts-module", "overview-stats"],
+    qk.contacts.profileRoot,
+    qk.contacts.pickerLookupRoot,
   ],
-  "party.contact-point": [
-    ["parties-directory"],
-    ["parties-stats-summary"],
-    ["party-overview-stats"],
-    ["party-profile"],
+  "contacts.contact-point": [
+    qk.contacts.directoryRoot,
+    qk.contacts.statsSummaryRoot,
+    ["contacts-module", "overview-stats"],
+    qk.contacts.profileRoot,
   ],
   "crm.lead": [["crm"], ["leads"]],
-  "crm.account": [["crm"], ["accounts"], ["parties-directory"], ["parties-stats-summary"]],
-  "crm.contact": [["crm"], ["contacts"], ["parties-directory"], ["parties-stats-summary"]],
+  "crm.account": [["crm"], ["accounts"], qk.contacts.directoryRoot, qk.contacts.statsSummaryRoot],
+  "crm.contact": [["crm"], ["contacts"], qk.contacts.directoryRoot, qk.contacts.statsSummaryRoot],
   "crm.opportunity": [["crm"], ["opportunities"]],
   "crm.activity": [["crm"], ["activities"]],
 };

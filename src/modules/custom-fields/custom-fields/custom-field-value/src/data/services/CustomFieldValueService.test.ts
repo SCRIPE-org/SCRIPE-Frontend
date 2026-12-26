@@ -24,9 +24,9 @@ describe("CustomFieldValueService", () => {
     const api = mockApiService([]);
     const service = new CustomFieldValueService(api);
 
-    await service.getDefinitions("party.person");
+    await service.getDefinitions("contacts.person");
 
-    expect(api.get).toHaveBeenCalledWith("/v1/custom-fields/values/party.person");
+    expect(api.get).toHaveBeenCalledWith("/v1/custom-fields/values/contacts.person");
   });
 
   it("getValues calls the owner-scoped route and returns the merged list", async () => {
@@ -44,10 +44,10 @@ describe("CustomFieldValueService", () => {
     const api = mockApiService(wireResponse);
     const service = new CustomFieldValueService(api);
 
-    const result = await service.getValues("party.person", "encrypted-owner-id");
+    const result = await service.getValues("contacts.person", "encrypted-owner-id");
 
     expect(api.get).toHaveBeenCalledWith(
-      "/v1/custom-fields/values/party.person/encrypted-owner-id",
+      "/v1/custom-fields/values/contacts.person/encrypted-owner-id",
     );
     expect(result[0].value).toBe("M");
   });
@@ -56,10 +56,10 @@ describe("CustomFieldValueService", () => {
     const api = mockApiService([]);
     const service = new CustomFieldValueService(api);
 
-    await service.saveValues("party.person", "encrypted-owner-id", { shirt_size: "L" });
+    await service.saveValues("contacts.person", "encrypted-owner-id", { shirt_size: "L" });
 
     expect(api.put).toHaveBeenCalledWith(
-      "/v1/custom-fields/values/party.person/encrypted-owner-id",
+      "/v1/custom-fields/values/contacts.person/encrypted-owner-id",
       { values: { shirt_size: "L" } },
     );
   });
@@ -84,9 +84,9 @@ describe("CustomFieldValueService", () => {
     const api = mockApiServiceForPost(wireResponse);
     const service = new CustomFieldValueService(api);
 
-    const result = await service.getBulkValues("party.person", ["encrypted-owner-id"]);
+    const result = await service.getBulkValues("contacts.person", ["encrypted-owner-id"]);
 
-    expect(api.post).toHaveBeenCalledWith("/v1/custom-fields/values/party.person/bulk", {
+    expect(api.post).toHaveBeenCalledWith("/v1/custom-fields/values/contacts.person/bulk", {
       ownerIds: ["encrypted-owner-id"],
     });
     expect(result).toBe(wireResponse);

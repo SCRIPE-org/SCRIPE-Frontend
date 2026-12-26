@@ -22,7 +22,7 @@ import { buildCustomFieldEditInitialValues } from "./customFieldEditInitialValue
 
 const DETAIL_JSON = {
   id: "enc-1",
-  entityTypeKey: "party.person",
+  entityTypeKey: "contacts.person",
   key: "bank_account",
   labelEn: "Bank Account",
   labelAr: "الحساب البنكي",
@@ -42,7 +42,7 @@ const DETAIL_JSON = {
 
 const LIST_ROW_JSON = {
   id: "enc-1",
-  entityTypeKey: "party.person",
+  entityTypeKey: "contacts.person",
   key: "bank_account",
   labelEn: "Bank Account",
   labelAr: "الحساب البنكي",

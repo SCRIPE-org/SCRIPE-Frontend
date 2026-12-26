@@ -120,7 +120,7 @@ describe("isFieldGroupPickerVisible (create-form guard)", () => {
   });
 
   it("shows the picker once an entity type is chosen", () => {
-    expect(isFieldGroupPickerVisible({ entityTypeKey: "party.person" })).toBe(true);
+    expect(isFieldGroupPickerVisible({ entityTypeKey: "contacts.person" })).toBe(true);
   });
 
   // Two separate mounts rather than a rerender: GenericForm re-seeds its form
@@ -138,7 +138,7 @@ describe("isFieldGroupPickerVisible (create-form guard)", () => {
 
   it("really is what GenericForm shows the field with, once an entity type is set", () => {
     const field: FieldConfig = { ...buildField(), isVisible: isFieldGroupPickerVisible };
-    renderField(field, { entityTypeKey: "party.person" });
+    renderField(field, { entityTypeKey: "contacts.person" });
 
     expect(
       screen.getByRole("combobox", { name: "customField.fields.fieldGroup" }),
@@ -164,8 +164,8 @@ describe("makeFieldGroupPickerVisibility (permission gate)", () => {
     const editForm = makeFieldGroupPickerVisibility({ canView: false, requireEntityType: false });
     const createForm = makeFieldGroupPickerVisibility({ canView: false, requireEntityType: true });
 
-    expect(editForm({ entityTypeKey: "party.person" })).toBe(false);
-    expect(createForm({ entityTypeKey: "party.person" })).toBe(false);
+    expect(editForm({ entityTypeKey: "contacts.person" })).toBe(false);
+    expect(createForm({ entityTypeKey: "contacts.person" })).toBe(false);
   });
 
   it("still requires an entity type on the create form when the admin CAN read groups", () => {
@@ -173,7 +173,7 @@ describe("makeFieldGroupPickerVisibility (permission gate)", () => {
 
     expect(createForm({})).toBe(false);
     expect(createForm({ entityTypeKey: "" })).toBe(false);
-    expect(createForm({ entityTypeKey: "party.person" })).toBe(true);
+    expect(createForm({ entityTypeKey: "contacts.person" })).toBe(true);
   });
 
   it("needs no entity type on the edit form, where the key is immutable and known", () => {

@@ -83,7 +83,7 @@ describe("CustomFieldDetailDialog", () => {
     vi.clearAllMocks();
     mockGetEntityTypes.mockResolvedValue([
       {
-        key: "party.person",
+        key: "contacts.person",
         owningModule: "party",
         displayNameEn: "Person",
         displayNameAr: "شخص",
@@ -98,7 +98,7 @@ describe("CustomFieldDetailDialog", () => {
     mockGetByEntityType.mockResolvedValue([
       {
         id: "group-1",
-        entityTypeKey: "party.person",
+        entityTypeKey: "contacts.person",
         stableKey: "personal_info",
         labelEn: "Personal Info",
         labelAr: "المعلومات الشخصية",
@@ -127,7 +127,7 @@ describe("CustomFieldDetailDialog", () => {
   it("renders full details for a Text custom field with validator", async () => {
     const textEntity = new CustomField({
       id: "field-text-1",
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
       key: "national_id",
       labelEn: "National ID",
       labelAr: "الرقم القومي",
@@ -165,7 +165,7 @@ describe("CustomFieldDetailDialog", () => {
 
     // Check entity type display
     expect(screen.getByText("Person")).toBeInTheDocument();
-    expect(screen.getByText("(party.person)")).toBeInTheDocument();
+    expect(screen.getByText("(contacts.person)")).toBeInTheDocument();
 
     // Check field group
     expect(screen.getByText("Personal Info")).toBeInTheDocument();
@@ -183,7 +183,7 @@ describe("CustomFieldDetailDialog", () => {
   it("renders options table for a Select field with bilingual options", async () => {
     const selectEntity = new CustomField({
       id: "field-select-1",
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
       key: "t_shirt_size",
       labelEn: "T-Shirt Size",
       labelAr: "مقاس القميص",
@@ -223,7 +223,7 @@ describe("CustomFieldDetailDialog", () => {
   it("renders pinned reference target for an EntityReference field", async () => {
     const refEntity = new CustomField({
       id: "field-ref-1",
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
       key: "assigned_coach",
       labelEn: "Assigned Coach",
       valueType: "EntityReference",
@@ -248,7 +248,7 @@ describe("CustomFieldDetailDialog", () => {
   it("calls onEdit when Edit button is clicked", async () => {
     const fieldEntity = new CustomField({
       id: "field-editable-1",
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
       key: "test_field",
       labelEn: "Test Field",
       valueType: "Text",
@@ -283,7 +283,7 @@ describe("CustomFieldDetailDialog", () => {
   it("closes dialog when Close button is clicked", async () => {
     const fieldEntity = new CustomField({
       id: "field-1",
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
       key: "test_field",
       labelEn: "Test Field",
       valueType: "Text",

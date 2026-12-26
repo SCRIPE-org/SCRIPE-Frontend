@@ -32,7 +32,7 @@ export const ar = {
       email: "البريد الإلكتروني",
       noPhone: "لا يوجد رقم هاتف",
       noEmail: "لا يوجد بريد إلكتروني",
-      partyId: "معرّف الهوية المركزي",
+      partyId: "معرّف جهة الاتصال",
       copyPartyId: "نسخ المعرّف",
       copiedPartyId: "تم النسخ!",
     },

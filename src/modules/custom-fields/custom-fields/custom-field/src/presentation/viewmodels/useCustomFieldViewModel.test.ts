@@ -69,7 +69,7 @@ describe("useCustomFieldViewModel", () => {
     mockUseQuery.mockReturnValue({
       data: [
         {
-          key: "party.person",
+          key: "contacts.person",
           owningModule: "party",
           displayNameEn: "Person",
           displayNameAr: "شخص",

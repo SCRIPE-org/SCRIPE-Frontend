@@ -29,8 +29,8 @@ import {
 
 /** A descriptor with no null anywhere -- there is no nullable member on this contract at all. */
 const FILE: ValueExportFileJson = {
-  entityTypeKey: "party.person",
-  fileName: "custom-field-values-party.person-20260821-101500.xlsx",
+  entityTypeKey: "contacts.person",
+  fileName: "custom-field-values-contacts.person-20260821-101500.xlsx",
   contentType: XLSX_CONTENT_TYPE,
   byteSize: 20_480,
 };
@@ -68,8 +68,8 @@ describe("ValueExportMapper — the file round trip", () => {
   it("carries every descriptor field through, one assertion per field", () => {
     const entity = ValueExportMapper.fromJsonToEntity(FILE, bytes());
 
-    expect(entity.entityTypeKey).toBe("party.person");
-    expect(entity.fileName).toBe("custom-field-values-party.person-20260821-101500.xlsx");
+    expect(entity.entityTypeKey).toBe("contacts.person");
+    expect(entity.fileName).toBe("custom-field-values-contacts.person-20260821-101500.xlsx");
     expect(entity.contentType).toBe(XLSX_CONTENT_TYPE);
     expect(entity.byteSize).toBe(20_480);
   });
@@ -153,7 +153,7 @@ describe("ValueExportMapper — the error round trip", () => {
     const forbidden = ValueExportMapper.fromJsonToError({
       statusCode: 403,
       errorCode: FORBIDDEN_ERROR_CODE,
-      message: "You do not have permission to view party.person records.",
+      message: "You do not have permission to view contacts.person records.",
       errors: null,
     });
     expect(forbidden.isRowCapRefusal).toBe(false);
@@ -239,8 +239,8 @@ describe("the filename mirrors the handler's own rule", () => {
   });
 
   it("always includes the sanitised entity-type key -- there is no unscoped form", () => {
-    expect(buildValueExportFileName("party.person", at)).toBe(
-      "custom-field-values-party.person-20260821-101500.xlsx",
+    expect(buildValueExportFileName("contacts.person", at)).toBe(
+      "custom-field-values-contacts.person-20260821-101500.xlsx",
     );
   });
 
@@ -255,14 +255,14 @@ describe("ValueExportFileModel.fromResponse", () => {
     const blob = bytes(4096);
     const model = ValueExportFileModel.fromResponse(
       blob,
-      "party.person",
+      "contacts.person",
       new Date(Date.UTC(2026, 7, 21, 10, 15, 0)),
     );
 
     expect(model.byteSize).toBe(4096);
     expect(model.contentType).toBe(XLSX_CONTENT_TYPE);
-    expect(model.entityTypeKey).toBe("party.person");
-    expect(model.fileName).toBe("custom-field-values-party.person-20260821-101500.xlsx");
+    expect(model.entityTypeKey).toBe("contacts.person");
+    expect(model.fileName).toBe("custom-field-values-contacts.person-20260821-101500.xlsx");
     expect(model.blob).toBe(blob);
   });
 });

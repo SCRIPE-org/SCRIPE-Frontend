@@ -26,9 +26,9 @@ export interface DataExchangeEntitySummaryView {
  * Domain entity representing an exchange-capable entity in the catalog.
  */
 export class DataExchangeEntity implements DataExchangeEntitySummaryView {
-  /** Unique entity key, e.g. "crm.lead", "party.person". */
+  /** Unique entity key, e.g. "crm.lead", "contacts.person". */
   readonly entityKey: string;
-  /** Owning module name, e.g. "CRM", "PartyKernel". */
+  /** Owning module name, e.g. "CRM", "Contacts". */
   readonly owningModule: string;
   /** English display name. */
   readonly displayNameEn: string;

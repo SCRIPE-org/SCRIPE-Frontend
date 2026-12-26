@@ -45,7 +45,7 @@ export function useFinancePaymentsViewModel({
   const canRecord = canCreatePayment && canUpdateAllocations;
   const canIssueReceipt = usePermission(FINANCE_PERMISSIONS.RECEIPTS_CREATE);
   const canRefund = usePermission(FINANCE_PERMISSIONS.REFUNDS_APPROVE);
-  const canSearchParties = usePermission(SYSTEM_PERMISSIONS.PARTY_VIEW);
+  const canSearchParties = usePermission(SYSTEM_PERMISSIONS.CONTACT_VIEW);
   const { validation } = messages;
 
   const venueEnabled = useNavigationFeatureEnabled({

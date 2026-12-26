@@ -20,7 +20,8 @@ import { customizationRoutes } from "./route-manifest/customization.ts";
 import { billingRoutes } from "./route-manifest/billing.ts";
 import { workforceRoutes } from "./route-manifest/workforce.ts";
 import { extensionsRoutes } from "./route-manifest/extensions.ts";
-import { partiesRoutes } from "./route-manifest/parties.ts";
+import { contactsRoutes } from "./route-manifest/contacts.ts";
+import { pluginsRoutes } from "./route-manifest/plugins.ts";
 import { venueRoutes } from "./route-manifest/venue.ts";
 import { academyRoutes } from "./route-manifest/academy.ts";
 import type { AppRouteManifestEntry, RouteAvailability } from "./route-manifest/types.ts";
@@ -106,7 +107,8 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
   ...billingRoutes,
   ...workforceRoutes,
   ...extensionsRoutes,
-  ...partiesRoutes,
+  ...contactsRoutes,
+  ...pluginsRoutes,
   ...venueRoutes,
   ...academyRoutes,
 ] as const;

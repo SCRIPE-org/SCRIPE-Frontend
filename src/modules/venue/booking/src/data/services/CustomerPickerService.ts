@@ -188,7 +188,7 @@ export class CustomerPickerService implements ICustomerPickerService {
         await this.api.post(
           BOOKING_ENDPOINTS.CONTACT_POINTS,
           {
-            partyId,
+            contactId: partyId,
             type: "Phone",
             value: phone.trim(),
             isPrimary: true,
@@ -218,7 +218,7 @@ export class CustomerPickerService implements ICustomerPickerService {
         await this.api.post(
           BOOKING_ENDPOINTS.CONTACT_POINTS,
           {
-            partyId,
+            contactId: partyId,
             type: "Email",
             value: options.email.trim(),
             isPrimary: true,

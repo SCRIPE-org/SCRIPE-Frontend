@@ -14,7 +14,7 @@ export const en = {
     modules: {
       CRM: "CRM",
       Identity: "Identity & Access",
-      PartyKernel: "Contacts & Parties",
+      Contacts: "Contacts",
       Academy: "Academy",
       Venue: "Venue & Facilities",
       Finance: "Finance",

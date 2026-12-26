@@ -1,0 +1,36 @@
+export const en = {
+  mergeCandidate: {
+    title: "Merge Candidates",
+    description: "Manage Merge Candidates",
+    addNew: "Add",
+    editTitle: "Edit",
+    deleteTitle: "Delete",
+    deleteConfirm: "Are you sure you want to delete this record?",
+    noItems: "No records found",
+    searchPlaceholder: "Search...",
+    columns: {
+      primaryContactId: "Primary Contact ID",
+      duplicateContactId: "Duplicate Contact ID",
+      matchScore: "Match Confidence",
+      status: "Status",
+      reason: "Reason",
+      createdAt: "Created",
+    },
+    form: {
+      primaryContactId: "Primary Contact ID",
+      primaryContactIdPlaceholder: "Enter the primary (surviving) contact's ID",
+      duplicateContactId: "Duplicate Contact ID",
+      duplicateContactIdPlaceholder: "Enter the suspected duplicate contact's ID",
+      status: "Status",
+      statusPlaceholder: "Select a review status",
+      reason: "Reason",
+      reasonPlaceholder: "Why are these contacts suspected duplicates?",
+    },
+    statuses: {
+      Pending: "Pending",
+      Confirmed: "Confirmed",
+      Rejected: "Rejected",
+      Merged: "Merged",
+    },
+  },
+};

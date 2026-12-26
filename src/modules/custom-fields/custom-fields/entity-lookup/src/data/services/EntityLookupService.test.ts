@@ -123,14 +123,14 @@ describe("EntityLookupService", () => {
       });
       const service = new EntityLookupService(api);
 
-      const result = await service.search("party.person", {
+      const result = await service.search("contacts.person", {
         search: "مريم",
         page: 1,
         pageSize: 20,
       });
 
       expect(api.get).toHaveBeenCalledWith(
-        "/v1/entity-lookup/party.person",
+        "/v1/entity-lookup/contacts.person",
         { search: "مريم", page: 1, pageSize: 20 },
         undefined,
       );

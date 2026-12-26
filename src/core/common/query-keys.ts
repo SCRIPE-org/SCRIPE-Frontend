@@ -546,6 +546,64 @@ export const qk = {
     assignees: (tenantScope: string, query?: string) =>
       ["crm", "assignees", tenantScope, query ?? ""] as const,
   },
+
+  /**
+   * Foundation Contacts module query keys (formerly PartyKernel).
+   * Rooted under `"contacts-module"` so it never collides with `qk.crm.contacts`
+   * or CRM's bare `["contacts"]` cache invalidations.
+   */
+  contacts: {
+    all: ["contacts-module"] as const,
+    overviewStats: (tenantScope: string, canViewMergeCandidates?: boolean) =>
+      canViewMergeCandidates !== undefined
+        ? (["contacts-module", "overview-stats", tenantScope, canViewMergeCandidates] as const)
+        : (["contacts-module", "overview-stats", tenantScope] as const),
+    directoryRoot: ["contacts-module", "directory"] as const,
+    directory: (
+      tenantScope: string,
+      selectedType?: string,
+      searchTerm?: string,
+      page?: number,
+      pageSize?: number,
+    ) =>
+      selectedType !== undefined
+        ? ([
+            "contacts-module",
+            "directory",
+            tenantScope,
+            selectedType,
+            searchTerm ?? "",
+            page ?? 1,
+            pageSize ?? 20,
+          ] as const)
+        : (["contacts-module", "directory", tenantScope] as const),
+    statsSummaryRoot: ["contacts-module", "stats-summary"] as const,
+    statsSummary: (tenantScope: string) =>
+      ["contacts-module", "stats-summary", tenantScope] as const,
+    profileRoot: ["contacts-module", "profile"] as const,
+    profile: (tenantScope: string, contactId?: string, reads?: unknown) =>
+      contactId === undefined
+        ? (["contacts-module", "profile", tenantScope] as const)
+        : reads !== undefined
+          ? (["contacts-module", "profile", tenantScope, contactId, reads] as const)
+          : (["contacts-module", "profile", tenantScope, contactId] as const),
+    pickerLookupRoot: ["contacts-module", "picker-lookup"] as const,
+    pickerLookup: (
+      tenantScope: string,
+      search?: string,
+      typeFilter?: string,
+    ) => ["contacts-module", "picker-lookup", tenantScope, search ?? "", typeFilter ?? ""] as const,
+    crud: (
+      entity:
+        | "contact"
+        | "person-profile"
+        | "organization-profile"
+        | "contact-role"
+        | "contact-relationship"
+        | "contact-point"
+        | "merge-candidate",
+    ) => ["contacts-module", entity] as const,
+  },
 };
 
 // Backwards-compatible named export (used by existing code referencing `queryKeys`)

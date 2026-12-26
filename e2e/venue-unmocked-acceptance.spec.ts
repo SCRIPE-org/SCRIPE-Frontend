@@ -671,7 +671,7 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
       }
     }
     if (!targetPartyId) {
-      const partiesRes = await request.get(`${apiBase}/Parties?pageSize=1`, {
+      const partiesRes = await request.get(`${apiBase}/contacts?pageSize=1`, {
         headers: { Authorization: `Bearer ${token}`, "x-tenant-id": tenantId },
       });
       if (partiesRes.status() === 200) {
@@ -947,7 +947,7 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
       )?.id ?? resItems[0].id;
 
     const fixturePartiesRes = await page.request.get(
-      "http://127.0.0.1:5035/api/v1/Parties?pageSize=1",
+      "http://127.0.0.1:5035/api/v1/contacts?pageSize=1",
       {
         headers: { Authorization: `Bearer ${apiAdminToken}`, "x-tenant-id": tenantId },
       },

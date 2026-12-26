@@ -255,28 +255,28 @@ import { en as catalogPricingEn, ar as catalogPricingAr } from "@modules/catalog
 import { en as financeEn, ar as financeAr } from "@modules/finance/locales";
 
 // ─── Party Kernel (7 sub-modules) ───────────────────────────────────────────
-import { en as partyEn, ar as partyAr } from "@modules/party-kernel/party/locales";
-import { en as partyRoleEn, ar as partyRoleAr } from "@modules/party-kernel/party-role/locales";
+import { en as partyEn, ar as partyAr } from "@modules/contacts/contact/locales";
+import { en as partyRoleEn, ar as partyRoleAr } from "@modules/contacts/contact-role/locales";
 import {
-  en as partyPersonEn,
-  ar as partyPersonAr,
-} from "@modules/party-kernel/party-person/locales";
+  en as personProfileEn,
+  ar as personProfileAr,
+} from "@modules/contacts/person-profile/locales";
 import {
   en as partyOrgEn,
   ar as partyOrgAr,
-} from "@modules/party-kernel/party-organization/locales";
+} from "@modules/contacts/organization-profile/locales";
 import {
   en as partyRelEn,
   ar as partyRelAr,
-} from "@modules/party-kernel/party-relationship/locales";
+} from "@modules/contacts/contact-relationship/locales";
 import {
   en as contactPointEn,
   ar as contactPointAr,
-} from "@modules/party-kernel/contact-point/locales";
+} from "@modules/contacts/contact-point/locales";
 import {
   en as mergeCandidateEn,
   ar as mergeCandidateAr,
-} from "@modules/party-kernel/merge-candidate/locales";
+} from "@modules/contacts/merge-candidate/locales";
 
 // ─── Venue (9 sub-modules) ──────────────────────────────────────────────────
 import { en as venueProfileEn, ar as venueProfileAr } from "@modules/venue/venue-profile/locales";
@@ -498,7 +498,7 @@ export const allModulesEn: Record<string, unknown> = deepMerge(
   // Party Kernel
   partyEn,
   partyRoleEn,
-  partyPersonEn,
+  personProfileEn,
   partyOrgEn,
   partyRelEn,
   contactPointEn,
@@ -658,7 +658,7 @@ export const allModulesAr: Record<string, unknown> = deepMerge(
   // Party Kernel
   partyAr,
   partyRoleAr,
-  partyPersonAr,
+  personProfileAr,
   partyOrgAr,
   partyRelAr,
   contactPointAr,

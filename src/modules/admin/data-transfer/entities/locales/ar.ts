@@ -14,7 +14,7 @@ export const ar = {
     modules: {
       CRM: "إدارة علاقات العملاء",
       Identity: "الهوية والصلاحيات",
-      PartyKernel: "جهات الاتصال والأطراف",
+      Contacts: "جهات الاتصال",
       Academy: "الأكاديمية",
       Venue: "المنشآت والملاعب",
       Finance: "المالية",

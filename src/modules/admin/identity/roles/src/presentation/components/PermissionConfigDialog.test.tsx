@@ -125,7 +125,7 @@ function renderDialog(currentAssignment?: { permissionId: string; restrictedFiel
     <PermissionConfigDialog
       open={open}
       onOpenChange={() => {}}
-      permission={{ id: "perm-1", code: "party-people.view", displayName: "View People" }}
+      permission={{ id: "perm-1", code: "person-profiles.view", displayName: "View People" }}
       currentAssignment={currentAssignment as never}
       onSave={onSave}
     />
@@ -244,7 +244,7 @@ describe("PermissionConfigDialog — restricted fields", () => {
 
     renderDialog();
 
-    // `party-people.view` -> resource `party-people`. The dialog is publicly exported
+    // `person-profiles.view` -> resource `person-profiles`. The dialog is publicly exported
     // and mounted from two places in the matrix, so a required prop would have been a
     // breaking signature change for no gain.
     await waitFor(() => expect(getEntityTypes).toHaveBeenCalled());

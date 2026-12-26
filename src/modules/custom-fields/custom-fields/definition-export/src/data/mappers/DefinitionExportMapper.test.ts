@@ -40,8 +40,8 @@ import {
  * real key, so a mapper that dropped it produces `null` and fails.
  */
 const FILE: DefinitionExportFileJson = {
-  entityTypeKey: "party.person",
-  fileName: "custom-field-definitions-party.person-20260821-101500.xlsx",
+  entityTypeKey: "contacts.person",
+  fileName: "custom-field-definitions-contacts.person-20260821-101500.xlsx",
   contentType: XLSX_CONTENT_TYPE,
   byteSize: 20_480,
 };
@@ -80,8 +80,8 @@ describe("DefinitionExportMapper — the file round trip", () => {
   it("carries every descriptor field through, one assertion per field", () => {
     const entity = DefinitionExportMapper.fromJsonToEntity(FILE, bytes());
 
-    expect(entity.entityTypeKey).toBe("party.person");
-    expect(entity.fileName).toBe("custom-field-definitions-party.person-20260821-101500.xlsx");
+    expect(entity.entityTypeKey).toBe("contacts.person");
+    expect(entity.fileName).toBe("custom-field-definitions-contacts.person-20260821-101500.xlsx");
     expect(entity.contentType).toBe(XLSX_CONTENT_TYPE);
     expect(entity.byteSize).toBe(20_480);
   });
@@ -288,8 +288,8 @@ describe("the filename mirrors the server's own rule", () => {
   });
 
   it("includes the sanitised entity-type key for a scoped export", () => {
-    expect(buildDefinitionExportFileName("party.person", at)).toBe(
-      "custom-field-definitions-party.person-20260821-101500.xlsx",
+    expect(buildDefinitionExportFileName("contacts.person", at)).toBe(
+      "custom-field-definitions-contacts.person-20260821-101500.xlsx",
     );
   });
 
@@ -319,15 +319,15 @@ describe("DefinitionExportFileModel.fromResponse", () => {
     const blob = bytes(4096);
     const model = DefinitionExportFileModel.fromResponse(
       blob,
-      "party.person",
+      "contacts.person",
       new Date(Date.UTC(2026, 7, 21, 10, 15, 0)),
     );
 
     // The size reported to the admin is the size of the bytes that were really written.
     expect(model.byteSize).toBe(4096);
     expect(model.contentType).toBe(XLSX_CONTENT_TYPE);
-    expect(model.entityTypeKey).toBe("party.person");
-    expect(model.fileName).toBe("custom-field-definitions-party.person-20260821-101500.xlsx");
+    expect(model.entityTypeKey).toBe("contacts.person");
+    expect(model.fileName).toBe("custom-field-definitions-contacts.person-20260821-101500.xlsx");
     expect(model.blob).toBe(blob);
   });
 });

@@ -50,7 +50,7 @@ describe("useRestrictedFields", () => {
     setRestrictions({ admins: ["email"] });
 
     const noResource = renderHook(() => useRestrictedFields(undefined));
-    const otherResource = renderHook(() => useRestrictedFields("party-people"));
+    const otherResource = renderHook(() => useRestrictedFields("person-profiles"));
 
     expect(noResource.result.current).toEqual([]);
     expect(otherResource.result.current).toEqual([]);
@@ -109,7 +109,7 @@ describe("useIsFieldRestricted", () => {
 
   it("is a stable predicate when nothing is restricted", () => {
     const first = renderHook(() => useIsFieldRestricted("admins"));
-    const second = renderHook(() => useIsFieldRestricted("party-people"));
+    const second = renderHook(() => useIsFieldRestricted("person-profiles"));
 
     expect(first.result.current("anything")).toBe(false);
     // Shared no-op identity, so a consumer memoising over this predicate is not

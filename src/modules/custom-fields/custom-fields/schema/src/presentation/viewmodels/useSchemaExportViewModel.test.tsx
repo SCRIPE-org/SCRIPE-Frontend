@@ -56,10 +56,10 @@ vi.mock("@core/hooks/use-enhanced-toast", () => ({
 
 const BUNDLE: SchemaBundleJson = {
   formatVersion: 1,
-  entityTypeKey: "party.person",
+  entityTypeKey: "contacts.person",
   groups: [
     {
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
       stableKey: "contact_details",
       labelEn: "Contact details",
       labelAr: "بيانات الاتصال",
@@ -69,7 +69,7 @@ const BUNDLE: SchemaBundleJson = {
   ],
   definitions: [
     {
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
       key: "jersey_size",
       labelEn: "Jersey size",
       labelAr: null,
@@ -94,7 +94,7 @@ const BUNDLE: SchemaBundleJson = {
 
 const EMPTY_BUNDLE: SchemaBundleJson = {
   formatVersion: 1,
-  entityTypeKey: "party.person",
+  entityTypeKey: "contacts.person",
   groups: [],
   definitions: [],
 };
@@ -196,7 +196,7 @@ describe("useSchemaExportViewModel — the happy path", () => {
 
     expect(createObjectURL).toHaveBeenCalledTimes(1);
     expect(lastBlob?.type).toBe("application/json");
-    expect(lastAnchor?.download).toBe("custom-field-schema.party.person.v1.json");
+    expect(lastAnchor?.download).toBe("custom-field-schema.contacts.person.v1.json");
     expect(anchorClick).toHaveBeenCalledTimes(1);
     // Released after the canonical 1000ms downloadBlobFile grace timer.
     vi.advanceTimersByTime(1000);
@@ -280,7 +280,7 @@ describe("useSchemaExportViewModel — the error path", () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
 
     act(() => {
-      result.current.setEntityTypeKey("party.person");
+      result.current.setEntityTypeKey("contacts.person");
     });
 
     // A result line describing a bundle from a DIFFERENT scope reads as a report about the new one.
@@ -330,13 +330,13 @@ describe("useSchemaExportViewModel — the scope reaches the wire", () => {
     const { result } = renderHook(() => useSchemaExportViewModel(), { wrapper });
 
     act(() => {
-      result.current.setEntityTypeKey("party.person");
+      result.current.setEntityTypeKey("contacts.person");
     });
     await act(async () => {
       result.current.exportSchema();
     });
     await waitFor(() => expect(schemaGet).toHaveBeenCalled());
 
-    expect(schemaGet).toHaveBeenCalledWith("/v1/custom-fields/schema?entityTypeKey=party.person");
+    expect(schemaGet).toHaveBeenCalledWith("/v1/custom-fields/schema?entityTypeKey=contacts.person");
   });
 });

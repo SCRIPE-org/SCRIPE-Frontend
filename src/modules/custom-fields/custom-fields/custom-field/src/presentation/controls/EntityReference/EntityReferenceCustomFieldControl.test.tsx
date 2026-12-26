@@ -86,7 +86,7 @@ if (typeof Element.prototype.scrollIntoView !== "function") {
 
 const USER_TYPE = "identity.customer-account";
 const STAFF_TYPE = "hrms.staff-member";
-const PARTY_PERSON_TYPE = "party.person";
+const PARTY_PERSON_TYPE = "contacts.person";
 
 const AHMED = {
   id: "enc-ahmed",

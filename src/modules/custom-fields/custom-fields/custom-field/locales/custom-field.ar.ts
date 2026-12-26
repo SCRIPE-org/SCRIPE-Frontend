@@ -137,7 +137,7 @@ export const ar = {
       optionsEmpty: "لا توجد خيارات بعد — أضف الأول أدناه.",
       optionAr: "التسمية بالعربية",
       optionEn: "التسمية بالإنجليزية",
-      entityTypeKey: "مثال: party.person",
+      entityTypeKey: "مثال: contacts.person",
       key: "مثال: shirt_size",
       labelEn: "أدخل التسمية بالإنجليزية",
       labelAr: "أدخل التسمية بالعربية",

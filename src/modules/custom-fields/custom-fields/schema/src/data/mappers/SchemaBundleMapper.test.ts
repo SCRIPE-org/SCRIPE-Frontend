@@ -31,7 +31,7 @@ import {
 
 /** A group with no null anywhere. */
 const GROUP: SchemaGroupJson = {
-  entityTypeKey: "party.person",
+  entityTypeKey: "contacts.person",
   stableKey: "contact_details",
   labelEn: "Contact details",
   labelAr: "بيانات الاتصال",
@@ -44,7 +44,7 @@ const GROUP: SchemaGroupJson = {
  * value, so a mapper that drops one produces `null` and fails rather than matching a null fixture.
  */
 const DEFINITION: SchemaDefinitionJson = {
-  entityTypeKey: "party.person",
+  entityTypeKey: "contacts.person",
   key: "jersey_size",
   labelEn: "Jersey size",
   labelAr: "مقاس القميص",
@@ -62,12 +62,12 @@ const DEFINITION: SchemaDefinitionJson = {
   isExportable: false,
   groupStableKey: "contact_details",
   isGlobal: true,
-  referenceTargetEntityTypeKey: "party.organization",
+  referenceTargetEntityTypeKey: "contacts.organization",
 };
 
 const BUNDLE: SchemaBundleJson = {
   formatVersion: SUPPORTED_SCHEMA_FORMAT_VERSION,
-  entityTypeKey: "party.person",
+  entityTypeKey: "contacts.person",
   groups: [GROUP],
   definitions: [DEFINITION],
 };
@@ -94,7 +94,7 @@ describe("SchemaBundleMapper round trip", () => {
   it("carries every definition field through, one assertion per field", () => {
     const [definition] = SchemaBundleMapper.fromJsonToEntity(BUNDLE).definitions;
 
-    expect(definition.entityTypeKey).toBe("party.person");
+    expect(definition.entityTypeKey).toBe("contacts.person");
     expect(definition.key).toBe("jersey_size");
     expect(definition.labelEn).toBe("Jersey size");
     expect(definition.labelAr).toBe("مقاس القميص");
@@ -115,13 +115,13 @@ describe("SchemaBundleMapper round trip", () => {
     expect(definition.isExportable).toBe(false);
     expect(definition.groupStableKey).toBe("contact_details");
     expect(definition.isGlobal).toBe(true);
-    expect(definition.referenceTargetEntityTypeKey).toBe("party.organization");
+    expect(definition.referenceTargetEntityTypeKey).toBe("contacts.organization");
   });
 
   it("carries every group field through, one assertion per field", () => {
     const [group] = SchemaBundleMapper.fromJsonToEntity(BUNDLE).groups;
 
-    expect(group.entityTypeKey).toBe("party.person");
+    expect(group.entityTypeKey).toBe("contacts.person");
     expect(group.stableKey).toBe("contact_details");
     expect(group.labelEn).toBe("Contact details");
     expect(group.labelAr).toBe("بيانات الاتصال");
@@ -207,7 +207,7 @@ describe("SchemaBundleMapper null and absence handling", () => {
   it("survives a body with no groups and no definitions at all", () => {
     const bundle = SchemaBundleMapper.fromJsonToEntity({
       formatVersion: SUPPORTED_SCHEMA_FORMAT_VERSION,
-      entityTypeKey: "party.person",
+      entityTypeKey: "contacts.person",
     } as unknown as SchemaBundleJson);
 
     expect(bundle.groups).toEqual([]);
@@ -221,7 +221,7 @@ describe("SchemaBundle entity behaviour", () => {
     const scoped = SchemaBundleMapper.fromJsonToEntity(BUNDLE);
     const unscoped = SchemaBundleMapper.fromJsonToEntity({ ...BUNDLE, entityTypeKey: null });
 
-    expect(scoped.suggestedFileName()).toBe("custom-field-schema.party.person.v1.json");
+    expect(scoped.suggestedFileName()).toBe("custom-field-schema.contacts.person.v1.json");
     expect(unscoped.suggestedFileName()).toBe("custom-field-schema.all.v1.json");
     // Deterministic: the bundle exists to be diffed, so the same schema must produce the same
     // filename on every export rather than piling up clock-stamped copies.
@@ -239,7 +239,7 @@ describe("SchemaBundle entity behaviour", () => {
     // Still fully readable and still exportable -- an exporter only moves bytes. Refusing here would
     // withhold a perfectly good file.
     expect(future.definitionCount).toBe(1);
-    expect(future.suggestedFileName()).toBe("custom-field-schema.party.person.v99.json");
+    expect(future.suggestedFileName()).toBe("custom-field-schema.contacts.person.v99.json");
     expect(SchemaBundleMapper.fromJsonToEntity(BUNDLE).isFormatSupported).toBe(true);
   });
 
