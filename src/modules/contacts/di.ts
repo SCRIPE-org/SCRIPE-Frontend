@@ -10,11 +10,15 @@
  */
 import { getModuleApiService } from "@/core/services/api-factory";
 
-// Party
+// Contact (aggregate root)
 import { PartyService } from "./contact/src/data/services/PartyService";
 import { PartyRepository } from "./contact/src/data/repositories/PartyRepository";
 import type { IPartyService } from "./contact/src/domain/interfaces/IPartyService";
 import type { IPartyRepository } from "./contact/src/domain/interfaces/IPartyRepository";
+import { ContactService } from "./contact/src/data/services/ContactService";
+import { ContactRepository } from "./contact/src/data/repositories/ContactRepository";
+import type { IContactService } from "./contact/src/domain/interfaces/IContactService";
+import type { IContactRepository } from "./contact/src/domain/interfaces/IContactRepository";
 
 // PersonProfile
 import { PersonProfileService } from "@modules/contacts/person-profile/src/data/services/PersonProfileService";
@@ -53,9 +57,11 @@ import type { IMergeCandidateService } from "@modules/contacts/merge-candidate/s
 import type { IMergeCandidateRepository } from "@modules/contacts/merge-candidate/src/domain/interfaces/IMergeCandidateRepository";
 
 export interface ContactsContainer {
-  // Party
+  // Contact (aggregate root)
   partyService: IPartyService;
   partyRepository: IPartyRepository;
+  contactService: IContactService;
+  contactRepository: IContactRepository;
   // PersonProfile
   personProfileService: IPersonProfileService;
   personProfileRepository: IPersonProfileRepository;
@@ -87,6 +93,7 @@ export function getContactsContainer(): ContactsContainer {
 
     // Create Service (wraps IApiService)
     const partyService = new PartyService(apiService);
+    const contactService = new ContactService(apiService);
     const personProfileService = new PersonProfileService(apiService);
     const organizationProfileService = new OrganizationProfileService(apiService);
     const contactRoleService = new ContactRoleService(apiService);
@@ -108,11 +115,22 @@ export function getContactsContainer(): ContactsContainer {
       contactRelationshipRepository,
       mergeCandidateRepository,
     );
+    const contactRepository = new ContactRepository(
+      contactService,
+      personProfileRepository,
+      organizationProfileRepository,
+      contactPointRepository,
+      contactRoleRepository,
+      contactRelationshipRepository,
+      mergeCandidateRepository,
+    );
 
     _container = {
-      // Party
+      // Contact (aggregate root)
       partyService,
       partyRepository,
+      contactService,
+      contactRepository,
       // PersonProfile
       personProfileService,
       personProfileRepository,
@@ -144,6 +162,9 @@ export const contactsContainer = {
   // Party
   get partyRepository() {
     return getContactsContainer().partyRepository;
+  },
+  get contactRepository() {
+    return getContactsContainer().contactRepository;
   },
   // PersonProfile
   get personProfileRepository() {
