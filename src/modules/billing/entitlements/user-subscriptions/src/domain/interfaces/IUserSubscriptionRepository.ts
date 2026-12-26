@@ -10,6 +10,7 @@ import type { PagedResult, PaginationParams } from "@core/interfaces/common.inte
 export interface UserSearchResult {
   id: string;
   name: string;
+  username: string;
   email: string;
 }
 
