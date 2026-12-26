@@ -60,7 +60,7 @@ export class CrmAccountService implements ICrmAccountService {
     return response as CrmAccount360;
   }
 
-  /** Searches candidate PartyKernel organizations or persons available for account creation. */
+  /** Searches candidate Contacts organizations or persons available for account creation. */
   async lookupCandidateParties(
     search?: string,
     partyKind?: string,

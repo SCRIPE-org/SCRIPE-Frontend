@@ -126,7 +126,7 @@ export interface CrmWorkflowTransitionSubmitPayload {
   expectedRowVersion?: string;
 }
 
-/** Lightweight PartyKernel option displayed in the transition modal party selector. */
+/** Lightweight Contacts option displayed in the transition modal party selector. */
 export interface PartyOption {
   id: string;
   name: string;

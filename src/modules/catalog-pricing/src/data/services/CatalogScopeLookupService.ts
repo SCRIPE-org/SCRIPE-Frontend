@@ -46,12 +46,12 @@ interface ItemsEnvelope<T> {
 
 /**
  * Read-only lookup adapter for OrganizationCore scope selectors (Branch, Site, Department)
- * and PartyKernel customer search in standalone CatalogPricing flows.
+ * and Contacts customer search in standalone CatalogPricing flows.
  */
 export class CatalogScopeLookupService implements ICatalogScopeLookupService {
   constructor(
     private readonly organizationCoreApi: IApiService,
-    private readonly partyKernelApi: IApiService,
+    private readonly contactsApi: IApiService,
   ) {}
 
   async listBranches(): Promise<CatalogScopeOption[]> {
@@ -98,7 +98,7 @@ export class CatalogScopeLookupService implements ICatalogScopeLookupService {
       pageSize: 20,
       search: query.trim() || undefined,
     });
-    const response = await this.partyKernelApi.get<ItemsEnvelope<PartyItemJson> | PartyItemJson[]>(
+    const response = await this.contactsApi.get<ItemsEnvelope<PartyItemJson> | PartyItemJson[]>(
       url,
     );
     const items = Array.isArray(response) ? response : (response?.items ?? []);

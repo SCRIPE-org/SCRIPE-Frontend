@@ -254,7 +254,7 @@ import {
 import { en as catalogPricingEn, ar as catalogPricingAr } from "@modules/catalog-pricing/locales";
 import { en as financeEn, ar as financeAr } from "@modules/finance/locales";
 
-// ─── Party Kernel (7 sub-modules) ───────────────────────────────────────────
+// ─── Contacts (7 sub-modules) ───────────────────────────────────────────────
 import { en as partyEn, ar as partyAr } from "@modules/contacts/contact/locales";
 import { en as partyRoleEn, ar as partyRoleAr } from "@modules/contacts/contact-role/locales";
 import {
@@ -495,7 +495,7 @@ export const allModulesEn: Record<string, unknown> = deepMerge(
   keyManagementEn,
   workManagementEn,
   analyticsEventsEn,
-  // Party Kernel
+  // Contacts
   partyEn,
   partyRoleEn,
   personProfileEn,
@@ -655,7 +655,7 @@ export const allModulesAr: Record<string, unknown> = deepMerge(
   keyManagementAr,
   workManagementAr,
   analyticsEventsAr,
-  // Party Kernel
+  // Contacts
   partyAr,
   partyRoleAr,
   personProfileAr,

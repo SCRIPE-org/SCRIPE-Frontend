@@ -1,12 +1,12 @@
 /**
  * CRM Commercial Account Domain Types
- * Governed by PartyKernel organization bridge, commercial tiers, and 360 overview.
+ * Governed by Contacts organization bridge, commercial tiers, and 360 overview.
  */
 
-/** PartyKernel entity classification snapshot stored on CRM Accounts. */
+/** Contacts entity classification snapshot stored on CRM Accounts. */
 export type PartyTypeSnapshot = "Organization" | "Person";
 
-/** Commercial CRM Account linked to a verified or candidate PartyKernel record. */
+/** Commercial CRM Account linked to a verified or candidate Contacts record. */
 export interface CrmAccount {
   id: string;
   partyId: string;
@@ -56,7 +56,7 @@ export interface CrmAccount360 extends CrmAccount {
   opportunities: CrmAccountOpportunityItem[];
 }
 
-/** Candidate PartyKernel organization or person lookup item for account onboarding. */
+/** Candidate Contacts organization or person lookup item for account onboarding. */
 export interface CrmCandidatePartyLookup {
   partyId: string;
   legalNameEn: string;
@@ -65,7 +65,7 @@ export interface CrmCandidatePartyLookup {
   isVerified: boolean;
 }
 
-/** Input payload for creating a CRM Account from a PartyKernel party or inline organization. */
+/** Input payload for creating a CRM Account from a Contacts party or inline organization. */
 export interface CreateAccountInput {
   partyId?: string;
   commercialTierCode?: string;

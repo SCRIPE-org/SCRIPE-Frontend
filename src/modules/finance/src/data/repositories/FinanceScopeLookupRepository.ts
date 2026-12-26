@@ -5,7 +5,7 @@ import type {
 } from "../../domain/interfaces/IFinanceScopeLookupService";
 
 /**
- * Clean Architecture repository mediating OrganizationCore/PartyKernel lookups for Finance.
+ * Clean Architecture repository mediating OrganizationCore/Contacts lookups for Finance.
  */
 export class FinanceScopeLookupRepository implements IFinanceScopeLookupRepository {
   constructor(private readonly service: IFinanceScopeLookupService) {}

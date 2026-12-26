@@ -122,7 +122,7 @@ export class CrmLeadService implements ICrmLeadService {
     return normalizeCrmLeadDto(this.unwrap(response));
   }
 
-  /** Links PartyKernel organization/person and Account records to a CRM Lead. */
+  /** Links Contacts organization/person and Account records to a CRM Lead. */
   async linkParty(input: LinkPartyToLeadInput): Promise<CrmLead> {
     const payload = {
       organizationPartyId: input.organizationPartyId,

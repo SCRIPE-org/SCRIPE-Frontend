@@ -12,12 +12,12 @@ export class AccountEntity {
     return this.data.id;
   }
 
-  /** Linked PartyKernel organization or person identifier. */
+  /** Linked Contacts organization or person identifier. */
   get partyId(): string {
     return this.data.partyId;
   }
 
-  /** Primary English legal name resolved from the linked PartyKernel record. */
+  /** Primary English legal name resolved from the linked Contacts record. */
   get partyLegalNameEn(): string {
     return this.data.partyLegalNameEn;
   }

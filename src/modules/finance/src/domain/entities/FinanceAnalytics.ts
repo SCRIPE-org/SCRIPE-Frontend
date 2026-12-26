@@ -123,7 +123,7 @@ export interface FinanceScopeOption {
 }
 
 /**
- * Lightweight Party lookup option from PartyKernel for invoice/payment payers.
+ * Lightweight Party lookup option from Contacts for invoice/payment payers.
  */
 export interface FinancePartyLookupOption {
   id: string;

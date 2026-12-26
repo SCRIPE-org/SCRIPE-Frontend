@@ -40,7 +40,7 @@ function createEmptyDraftLine(): DraftInvoiceLine {
 }
 
 /**
- * Manages Finance customer invoice issuance dialog state, PartyKernel search,
+ * Manages Finance customer invoice issuance dialog state, Contacts search,
  * scope selection (`Tenant`/`Branch`/`Site`/`Department`/`Consolidated`), and idempotent creation.
  */
 export function useFinanceIssueInvoice({

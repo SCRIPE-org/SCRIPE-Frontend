@@ -7,7 +7,7 @@ import type {
   ICatalogScopeLookupService,
 } from "../../domain/interfaces/ICatalogScopeLookupService";
 
-/** Repository for read-only OrganizationCore & PartyKernel selectors in CatalogPricing. */
+/** Repository for read-only OrganizationCore & Contacts selectors in CatalogPricing. */
 export class CatalogScopeLookupRepository implements ICatalogScopeLookupRepository {
   constructor(private readonly service: ICatalogScopeLookupService) {}
 
