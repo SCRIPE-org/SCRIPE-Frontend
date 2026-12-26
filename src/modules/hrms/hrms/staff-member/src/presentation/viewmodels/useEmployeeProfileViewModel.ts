@@ -4,6 +4,7 @@ import { useRouter } from "@core/routing/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
+import { fromDateInputValue } from "@core/common/utils";
 import { hrmsContainer } from "../../../../di";
 import type { StaffMember } from "../../domain/entities/StaffMember";
 import type { EmploymentLifecycleChange } from "../../domain/entities/EmploymentLifecycleChange";
@@ -327,13 +328,21 @@ export function useEmployeeProfileViewModel(id: string) {
         (deptId) => deptId !== formData.primaryDepartmentId,
       );
 
+      const initialHireDate = employee.hireDate ? employee.hireDate.split("T")[0] : "";
+      const hireDateChanged = formData.hireDate !== initialHireDate;
+      const nextHireDateIso = hireDateChanged
+        ? formData.hireDate
+          ? fromDateInputValue(formData.hireDate)
+          : null
+        : employee.hireDate;
+
       await repo.update(employee.id, {
         fullName: updatedFullName,
         firstName: updatedFirstName,
         lastName: updatedLastName,
         email: formData.email.trim() || null,
         phone: formData.phone.trim() ? (phoneValidation.normalized ?? "") : "",
-        hireDate: formData.hireDate ? new Date(formData.hireDate).toISOString() : null,
+        ...(hireDateChanged ? { hireDate: nextHireDateIso } : {}),
         homeBranchId: formData.homeBranchId || "",
         primaryDepartmentId: formData.primaryDepartmentId || "",
         additionalDepartmentIds: filteredAdditionalDepartmentIds,
@@ -374,7 +383,7 @@ export function useEmployeeProfileViewModel(id: string) {
                     phone: formData.phone.trim()
                       ? (phoneValidation.normalized ?? formData.phone.trim())
                       : null,
-                    hireDate: formData.hireDate ? new Date(formData.hireDate).toISOString() : null,
+                    hireDate: nextHireDateIso,
                     homeBranchId: formData.homeBranchId || null,
                     homeBranchName: formData.homeBranchId
                       ? (selectedBranch?.name ?? item.homeBranchName)

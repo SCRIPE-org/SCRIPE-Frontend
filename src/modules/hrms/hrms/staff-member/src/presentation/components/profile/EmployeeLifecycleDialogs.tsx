@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
+import { DatePicker } from "@core/ui/date-picker";
 import { PhoneInput } from "@core/ui/phone-input";
 import { Label } from "@core/ui/label";
 import { Badge } from "@core/ui/badge";
@@ -44,6 +45,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { isEgyptianNationality } from "@core/common/egypt-validation";
 import { useI18n } from "@core/providers/i18n-provider";
+import { getHrmsDateLocale } from "../../../../../shared/utils/hrmsDateFormat";
 import { renderEmployeeStatusBadge, type EmployeeProfileVm } from "./profile-types";
 
 interface Props {
@@ -123,13 +125,15 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
               <Label htmlFor="edit-hire-date" className="text-xs font-medium text-nx-ink-2">
                 {t("staffMember.profile.hireDate")}
               </Label>
-              <Input
-                id="edit-hire-date"
-                type="date"
-                value={vm.formData.hireDate}
-                onChange={(e) => vm.setFormData((prev) => ({ ...prev, hireDate: e.target.value }))}
-                className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
-              />
+              <div className="mt-1">
+                <DatePicker
+                  id="edit-hire-date"
+                  value={vm.formData.hireDate}
+                  onChange={(val) => vm.setFormData((prev) => ({ ...prev, hireDate: val }))}
+                  locale={getHrmsDateLocale(language)}
+                  aria-label={t("staffMember.profile.hireDate")}
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

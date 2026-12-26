@@ -860,7 +860,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
         />
 
         {/* Desktop Table View (>= md) */}
-        <div ref={tableContainerRef} className="relative hidden min-w-0 md:block">
+        <div ref={tableContainerRef} className="relative isolate hidden min-w-0 md:block">
           <div className="relative [&>div]:max-h-[70dvh]">
             {showStartShadow && (
               <div

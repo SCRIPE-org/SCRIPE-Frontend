@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { EmployeeContractsAndPersonalDialogs } from "../components/profile/EmployeeContractsAndPersonalDialogs";
+import { EmployeeLifecycleDialogs } from "../components/profile/EmployeeLifecycleDialogs";
 import React from "react";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -60,7 +61,19 @@ function translate(key: string) {
       language === "en" ? en : ar,
     );
 }
-vi.mock("@core/providers/i18n-provider", () => ({ useI18n: () => ({ language, t: translate }) }));
+vi.mock("@core/providers/i18n-provider", () => ({
+  useI18n: () => ({ language, direction: language === "ar" ? "rtl" : "ltr", t: translate }),
+}));
+vi.mock("@core/providers/settings-provider", () => ({
+  useSettings: () => ({
+    calendarStyle: "default",
+    datePickerStyle: "default",
+    borderRadius: "default",
+    inputStyle: "default",
+    buttonStyle: "default",
+    animationLevel: "default",
+  }),
+}));
 function staff(fullName: string) {
   return new StaffMember({ id: "shared", isActive: true, createdAt: "2025-01-01", fullName });
 }
@@ -239,6 +252,82 @@ describe("employee profile", () => {
           ui.rerender(<EmployeeContractsAndPersonalDialogs vm={result.current} />);
           expect(screen.queryByRole("dialog")).toBeNull();
         }
+      } finally {
+        language = "en";
+      }
+    },
+  );
+
+  it("omits hireDate when editing only fullName and sends UTC-midnight ISO when explicitly changed", async () => {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+    });
+    const originalHireDate = "2026-12-26T00:00:00.000Z";
+    repo.getById.mockResolvedValue(
+      new StaffMember({
+        id: "emp-11",
+        isActive: true,
+        createdAt: "2026-12-26T00:00:00.000Z",
+        fullName: "Ahmed HRMS Test Updated",
+        hireDate: originalHireDate,
+      }),
+    );
+    repo.update.mockResolvedValue(undefined);
+
+    const { result } = renderHook(() => useEmployeeProfileViewModel("emp-11"), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+    await waitFor(() => expect(result.current.employee?.hireDate).toBe(originalHireDate));
+
+    // Name-only edit omits hireDate so backend preserves persisted value
+    act(() => result.current.setFormData((form) => ({ ...form, fullName: "Ahmed Renamed" })));
+    await act(() => result.current.handleSave());
+    const nameOnlyPayload = repo.update.mock.calls.at(-1)?.[1] as Record<string, unknown>;
+    expect(nameOnlyPayload.fullName).toBe("Ahmed Renamed");
+    expect(Object.prototype.hasOwnProperty.call(nameOnlyPayload, "hireDate")).toBe(false);
+
+    // Explicit hire date change sends UTC-midnight ISO via fromDateInputValue
+    act(() => result.current.setFormData((form) => ({ ...form, hireDate: "2026-12-28" })));
+    await act(() => result.current.handleSave());
+    const dateChangedPayload = repo.update.mock.calls.at(-1)?.[1] as Record<string, unknown>;
+    expect(dateChangedPayload.hireDate).toBe("2026-12-28T00:00:00.000Z");
+  });
+
+  it.each([
+    ["en", "26/12/2026"],
+    ["ar", new Intl.DateTimeFormat("ar-EG", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(2026, 11, 26))],
+  ] as const)(
+    "renders Edit Employee hire date with localized DatePicker (%s -> %s)",
+    async (locale, expected) => {
+      language = locale;
+      const client = new QueryClient({
+        defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+      });
+      repo.getById.mockResolvedValue(
+        new StaffMember({
+          id: "emp-11",
+          isActive: true,
+          createdAt: "2026-12-26T00:00:00.000Z",
+          fullName: "Ahmed HRMS Test Updated",
+          hireDate: "2026-12-26T00:00:00.000Z",
+        }),
+      );
+      const { result } = renderHook(() => useEmployeeProfileViewModel("emp-11"), {
+        wrapper: ({ children }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        ),
+      });
+      try {
+        await waitFor(() => expect(result.current.employee).toBeTruthy());
+        act(() => result.current.openEditModal());
+        render(<EmployeeLifecycleDialogs vm={result.current} />);
+        const trigger = document.getElementById("edit-hire-date")!;
+        expect(trigger).toBeTruthy();
+        expect(trigger.getAttribute("role")).toBe("combobox");
+        expect(trigger.textContent).toContain(expected);
+        expect(trigger.textContent).not.toMatch(/Dec/i);
       } finally {
         language = "en";
       }
