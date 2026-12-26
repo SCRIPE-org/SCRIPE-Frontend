@@ -13,7 +13,6 @@ import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useAppStore } from "@core/store/useAppStore";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import {
-  mergeDashboardThemePrefsJson,
   readSafeStorageItem,
   writeDashboardThemeStorageMirror,
   writeSafeStorageItem,
@@ -46,18 +45,17 @@ const DEFAULT_PREFS: PrefsForm = {
 };
 
 /**
- * PREFS ARCHITECTURE (final — correct)
+ * PREFS ARCHITECTURE (typed tenant defaults)
  *
- * Source of truth: TenantSettings.DashboardThemeJson (tenant-level)
- * Returned by: GET /tenants/my/branding (post-auth), GET /tenants/resolve (pre-auth)
+ * Source of truth: TenantSettings.{DefaultThemeMode, DefaultLanguage, DefaultSidebarCollapsed}
+ * Returned by: GET /customization/branding (post-auth), GET /customization/resolve (pre-auth)
  * Read globally: TenantBrandingProvider → writes scr_pref_* localStorage keys
  * Applied by: theme-provider (preseed), i18n-provider (fallback), useAppStore (rehydrate)
  *
  * This viewmodel:
- *   - Reads current DashboardThemeJson from TenantBranding context (already fetched globally)
- *   - Shows form to edit prefs
- *   - Saves to DashboardThemeJson on TenantSettings via PUT /tenants/my/settings
- *   - On save: also applies immediately + writes scr_pref_* keys
+ *   - Shows form to edit tenant default display prefs
+ *   - Saves ONLY typed fields via PUT /customization/settings (zero DashboardThemeJson writes)
+ *   - On save: applies immediately + writes scr_pref_* mirror keys
  */
 export function useCustomizationViewModel() {
   const { t, setLanguage } = useI18n();
@@ -83,7 +81,7 @@ export function useCustomizationViewModel() {
     staleTime: 30 * 1000,
   });
 
-  // ─── Read current DashboardThemeJson preferences safely post-mount ──
+  // ─── Read current tenant display preferences safely post-mount ──
   useEffect(() => {
     let cancelled = false;
     const theme = readSafeStorageItem(STORAGE_KEYS.PREF_THEME);
@@ -188,7 +186,7 @@ export function useCustomizationViewModel() {
     },
   });
 
-  // ─── Save Tenant Display Prefs (Partial-Update Merge into Live Server DashboardThemeJson) ──
+  // ─── Save Tenant Display Prefs (typed fields only — zero legacy DashboardThemeJson writes) ──
   const saveDisplayPrefsMutation = useMutation({
     mutationFn: async (prefs: PrefsForm) => {
       const liveResult = await customizationContainer.tenantSettingsRepository.getMySettings();
@@ -198,28 +196,35 @@ export function useCustomizationViewModel() {
       const liveSettings = liveResult.value;
       queryClient.setQueryData(tenantSettingsKeys.my(), liveSettings);
 
-      const { json } = mergeDashboardThemePrefsJson(liveSettings.dashboardThemeJson, {
-        theme: prefs.theme,
-        language: prefs.language,
-        sidebarCollapsed: prefs.sidebarCollapsed,
-      });
-      await customizationService.saveTenantDisplayPrefs(json, liveSettings.rowVersion);
-      return json;
+      const typedPayload = {
+        defaultThemeMode: prefs.theme,
+        defaultLanguage: prefs.language,
+        defaultSidebarCollapsed: prefs.sidebarCollapsed,
+      };
+      await customizationService.saveTenantDisplayPrefs(typedPayload, liveSettings.rowVersion);
+      return typedPayload;
     },
-    onSuccess: (mergedJson, savedPrefs) => {
+    onSuccess: (typedPayload, savedPrefs) => {
       toastSuccess({ title: t("tenantSettings.customization.prefsSaved") });
 
-      // 1. Write scr_pref_* keys (tenant fallback defaults) without wiping DashboardThemeJson
+      // 1. Write scr_pref_* keys (tenant fallback defaults) and preserve client lock metadata
       writeSafeStorageItem(STORAGE_KEYS.PREF_THEME, savedPrefs.theme);
       writeSafeStorageItem(STORAGE_KEYS.PREF_LANG, savedPrefs.language);
       writeSafeStorageItem(
         STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED,
         String(savedPrefs.sidebarCollapsed),
       );
-      writeDashboardThemeStorageMirror(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, mergedJson);
+      writeDashboardThemeStorageMirror(
+        STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
+        JSON.stringify({
+          theme: savedPrefs.theme,
+          language: savedPrefs.language,
+          sidebarCollapsed: savedPrefs.sidebarCollapsed,
+        }),
+      );
       queryClient.setQueryData<Record<string, unknown> | undefined>(
         tenantSettingsKeys.my(),
-        (prev) => (prev ? { ...prev, dashboardThemeJson: mergedJson } : prev),
+        (prev) => (prev ? { ...prev, ...typedPayload } : prev),
       );
 
       // 2. Apply immediately to UI
@@ -256,7 +261,7 @@ export function useCustomizationViewModel() {
     setAuditPage,
     // Authorization
     canUpdateSettings,
-    // Tenant Display Preferences (DashboardThemeJson form)
+    // Tenant Display Preferences (typed tenant defaults form)
     prefsForm,
     updatePrefsField,
     isPrefsChanged,

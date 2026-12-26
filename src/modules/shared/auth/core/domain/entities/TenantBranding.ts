@@ -23,7 +23,11 @@ export interface TenantBrandingData {
   statusReason: string | null;
   loginBrandingJson: string | null;
   loginTextOverridesJson?: string | null;
-  dashboardThemeJson: string | null;
+  defaultThemeMode?: GovernedThemeMode | null;
+  defaultLanguage?: "en" | "ar" | null;
+  defaultSidebarCollapsed?: boolean | null;
+  /** Legacy read-only fallback (never written by FE). */
+  dashboardThemeJson?: string | null;
   termsOfServiceUrl?: string | null;
   privacyPolicyUrl?: string | null;
   governedThemeMode?: GovernedThemeMode;
@@ -92,8 +96,17 @@ export class TenantBranding {
   get loginTextOverridesJson(): string | null {
     return this.data.loginTextOverridesJson ?? null;
   }
-  get dashboardThemeJson() {
-    return this.data.dashboardThemeJson;
+  get defaultThemeMode(): GovernedThemeMode | null {
+    return this.data.defaultThemeMode ?? null;
+  }
+  get defaultLanguage(): "en" | "ar" | null {
+    return this.data.defaultLanguage ?? null;
+  }
+  get defaultSidebarCollapsed(): boolean | null {
+    return this.data.defaultSidebarCollapsed ?? null;
+  }
+  get dashboardThemeJson(): string | null {
+    return this.data.dashboardThemeJson ?? null;
   }
   get termsOfServiceUrl(): string | null {
     return this.data.termsOfServiceUrl ?? null;

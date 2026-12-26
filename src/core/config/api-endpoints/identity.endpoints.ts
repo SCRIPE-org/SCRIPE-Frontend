@@ -107,4 +107,8 @@ export const IDENTITY_ENDPOINTS = {
     SWITCH: `${V1}/identity-context/switch`,
     ACTORS: `${V1}/identity-context/actors`,
   },
+
+  ACCOUNT: {
+    PREFERENCES: `${V1}/account/preferences`,
+  },
 };

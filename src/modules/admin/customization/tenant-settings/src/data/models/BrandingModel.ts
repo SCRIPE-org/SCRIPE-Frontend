@@ -20,9 +20,17 @@ export interface BrandingResponseJson {
   secondaryColor: string | null;
   loginBrandingJson: string | null;
   draftBrandingJson: string | null;
-  dashboardThemeJson: string | null;
-  allowAdminThemeOverride: boolean;
-  allowedAdminSettingsJson: string | null;
+  defaultThemeMode?: "light" | "dark" | "system" | null;
+  defaultLanguage?: "en" | "ar" | null;
+  defaultSidebarCollapsed?: boolean | null;
+  allowUserPreferenceOverride?: boolean;
+  allowedUserPreferencePathsJson?: string | null;
+  /** Legacy read-only fallback (never written by FE). */
+  dashboardThemeJson?: string | null;
+  /** Legacy read-only fallback (never written by FE). */
+  allowAdminThemeOverride?: boolean;
+  /** Legacy read-only fallback (never written by FE). */
+  allowedAdminSettingsJson?: string | null;
   loginTextOverridesJson: string | null;
   termsOfServiceUrl: string | null;
   privacyPolicyUrl: string | null;
@@ -67,6 +75,11 @@ export class BrandingModel {
     public readonly secondaryColor: string | null,
     public readonly loginBrandingJson: string | null,
     public readonly draftBrandingJson: string | null,
+    public readonly defaultThemeMode: "light" | "dark" | "system" | null,
+    public readonly defaultLanguage: "en" | "ar" | null,
+    public readonly defaultSidebarCollapsed: boolean | null,
+    public readonly allowUserPreferenceOverride: boolean,
+    public readonly allowedUserPreferencePathsJson: string | null,
     public readonly dashboardThemeJson: string | null,
     public readonly allowAdminThemeOverride: boolean,
     public readonly allowedAdminSettingsJson: string | null,
@@ -88,9 +101,14 @@ export class BrandingModel {
       json.secondaryColor,
       json.loginBrandingJson,
       json.draftBrandingJson,
-      json.dashboardThemeJson,
+      json.defaultThemeMode ?? null,
+      json.defaultLanguage ?? null,
+      typeof json.defaultSidebarCollapsed === "boolean" ? json.defaultSidebarCollapsed : null,
+      json.allowUserPreferenceOverride ?? json.allowAdminThemeOverride ?? false,
+      json.allowedUserPreferencePathsJson ?? json.allowedAdminSettingsJson ?? null,
+      json.dashboardThemeJson ?? null,
       json.allowAdminThemeOverride ?? false,
-      json.allowedAdminSettingsJson,
+      json.allowedAdminSettingsJson ?? null,
       json.loginTextOverridesJson,
       json.termsOfServiceUrl,
       json.privacyPolicyUrl,
@@ -110,6 +128,11 @@ export class BrandingModel {
       secondaryColor: this.secondaryColor,
       loginBrandingJson: this.loginBrandingJson,
       draftBrandingJson: this.draftBrandingJson,
+      defaultThemeMode: this.defaultThemeMode,
+      defaultLanguage: this.defaultLanguage,
+      defaultSidebarCollapsed: this.defaultSidebarCollapsed,
+      allowUserPreferenceOverride: this.allowUserPreferenceOverride,
+      allowedUserPreferencePathsJson: this.allowedUserPreferencePathsJson,
       dashboardThemeJson: this.dashboardThemeJson,
       allowAdminThemeOverride: this.allowAdminThemeOverride,
       allowedAdminSettingsJson: this.allowedAdminSettingsJson,

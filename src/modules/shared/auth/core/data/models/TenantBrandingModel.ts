@@ -20,6 +20,10 @@ export interface TenantBrandingModel {
   statusReason?: string | null;
   loginBrandingJson?: string | null;
   loginTextOverridesJson?: string | null;
+  defaultThemeMode?: "light" | "dark" | "system" | string | null;
+  defaultLanguage?: "en" | "ar" | string | null;
+  defaultSidebarCollapsed?: boolean | null;
+  /** Legacy read-only fallback (never written by FE). */
   dashboardThemeJson?: string | null;
   termsOfServiceUrl?: string | null;
   privacyPolicyUrl?: string | null;

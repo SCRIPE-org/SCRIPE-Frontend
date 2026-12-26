@@ -1,18 +1,183 @@
 /**
- * SSR-safe partial-update helpers for merging `DashboardThemeJson` / `PREF_DASHBOARD_SETTINGS`
- * payloads without wiping sibling customization keys (overview layout, typography, cards, etc.).
+ * SSR-safe helpers for resolving typed tenant display defaults & override policies
+ * (with read-only fallback to legacy `DashboardThemeJson` / `AllowAdminThemeOverride` /
+ * `AllowedAdminSettingsJson` when an older backend omits the typed fields).
  */
 
 /**
- * Shared React Query key for the authenticated tenant's own settings record (`GET /tenants/my/settings`).
+ * Shared React Query key for the authenticated tenant's own settings record (`GET /customization/settings`).
  * Placed in `@core/common` so both `customization` and `dashboard` can consult the authoritative
- * `dashboardThemeJson` cache without violating cross-module `FE-018` boundaries.
+ * settings cache without violating cross-module `FE-018` boundaries.
  */
 export const TENANT_SETTINGS_MY_QUERY_KEY = ["tenantSettings", "my"] as const;
 
+export type TenantDefaultThemeMode = "light" | "dark" | "system";
+export type TenantDefaultLanguage = "en" | "ar";
+
+export interface TenantDisplayDefaultsInput {
+  defaultThemeMode?: string | null;
+  defaultLanguage?: string | null;
+  defaultSidebarCollapsed?: boolean | null;
+  governedThemeMode?: string | null;
+  /** Legacy fallback read only (never written by FE). */
+  dashboardThemeJson?: string | null;
+}
+
+export interface ResolvedTenantDisplayDefaults {
+  theme: TenantDefaultThemeMode | null;
+  language: TenantDefaultLanguage | null;
+  sidebarCollapsed: boolean | undefined;
+  /** Legacy extra appearance keys read from `dashboardThemeJson` when present (read-only). */
+  legacyAppearance: Record<string, unknown>;
+  /** True when either typed fields or legacy `dashboardThemeJson` carried values. */
+  hasAnySource: boolean;
+}
+
+export interface TenantOverridePolicyInput {
+  allowUserPreferenceOverride?: boolean | null;
+  allowedUserPreferencePathsJson?: string | null;
+  /** Legacy fallback read only (never written by FE). */
+  allowAdminThemeOverride?: boolean | null;
+  /** Legacy fallback read only (never written by FE). */
+  allowedAdminSettingsJson?: string | null;
+}
+
+export interface ResolvedTenantOverridePolicy {
+  allowUserPreferenceOverride: boolean;
+  allowedUserPreferencePathsJson: string | null;
+  allowedPaths: string[] | null;
+}
+
+function normalizeThemeMode(value: unknown): TenantDefaultThemeMode | null {
+  if (typeof value !== "string") return null;
+  const normalized = value.trim().toLowerCase();
+  if (normalized === "light" || normalized === "dark" || normalized === "system") {
+    return normalized;
+  }
+  return null;
+}
+
+function normalizeLanguage(value: unknown): TenantDefaultLanguage | null {
+  if (typeof value !== "string") return null;
+  const normalized = value.trim().toLowerCase();
+  if (normalized === "en" || normalized === "ar") {
+    return normalized;
+  }
+  return null;
+}
+
+/**
+ * Safely parses a JSON array of allowed preference path strings, failing closed to `null`.
+ */
+export function parseAllowedUserPreferencePaths(raw: string | null | undefined): string[] | null {
+  if (!raw || typeof raw !== "string") return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return null;
+    const valid = parsed.filter(
+      (item): item is string => typeof item === "string" && item.trim().length > 0,
+    );
+    return valid;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Resolves tenant display defaults preferring typed `defaultThemeMode`, `defaultLanguage`,
+ * and `defaultSidebarCollapsed` over legacy `dashboardThemeJson` (read-only fallback).
+ */
+export function resolveTenantDisplayDefaults(
+  input: TenantDisplayDefaultsInput | null | undefined,
+): ResolvedTenantDisplayDefaults {
+  if (!input) {
+    return {
+      theme: null,
+      language: null,
+      sidebarCollapsed: undefined,
+      legacyAppearance: {},
+      hasAnySource: false,
+    };
+  }
+
+  const parsedLegacy = parsePlainJsonObjectOrNull(input.dashboardThemeJson);
+  const cleanLegacy = parsedLegacy ? stripDashboardThemeClientMetadata(parsedLegacy) : {};
+
+  const typedTheme = normalizeThemeMode(input.defaultThemeMode);
+  const legacyTheme = normalizeThemeMode(cleanLegacy.theme);
+  const governedTheme = normalizeThemeMode(input.governedThemeMode);
+  const theme =
+    typedTheme ??
+    legacyTheme ??
+    (governedTheme === "light" || governedTheme === "dark" ? governedTheme : null);
+
+  const typedLanguage = normalizeLanguage(input.defaultLanguage);
+  const legacyLanguage = normalizeLanguage(cleanLegacy.language);
+  const language = typedLanguage ?? legacyLanguage ?? null;
+
+  const sidebarCollapsed =
+    typeof input.defaultSidebarCollapsed === "boolean"
+      ? input.defaultSidebarCollapsed
+      : typeof cleanLegacy.sidebarCollapsed === "boolean"
+        ? cleanLegacy.sidebarCollapsed
+        : undefined;
+
+  const hasAnySource = Boolean(
+    typedTheme !== null ||
+    typedLanguage !== null ||
+    typeof input.defaultSidebarCollapsed === "boolean" ||
+    parsedLegacy !== null,
+  );
+
+  return {
+    theme,
+    language,
+    sidebarCollapsed,
+    legacyAppearance: cleanLegacy,
+    hasAnySource,
+  };
+}
+
+/**
+ * Resolves tenant preference override policy preferring typed `allowUserPreferenceOverride`
+ * and `allowedUserPreferencePathsJson` over legacy `allowAdminThemeOverride` / `allowedAdminSettingsJson`.
+ */
+export function resolveTenantOverridePolicy(
+  input: TenantOverridePolicyInput | null | undefined,
+): ResolvedTenantOverridePolicy {
+  if (!input) {
+    return {
+      allowUserPreferenceOverride: true,
+      allowedUserPreferencePathsJson: null,
+      allowedPaths: null,
+    };
+  }
+
+  const allowUserPreferenceOverride =
+    typeof input.allowUserPreferenceOverride === "boolean"
+      ? input.allowUserPreferenceOverride
+      : typeof input.allowAdminThemeOverride === "boolean"
+        ? input.allowAdminThemeOverride
+        : true;
+
+  const allowedUserPreferencePathsJson =
+    input.allowedUserPreferencePathsJson !== undefined &&
+    input.allowedUserPreferencePathsJson !== null
+      ? input.allowedUserPreferencePathsJson
+      : input.allowedAdminSettingsJson !== undefined && input.allowedAdminSettingsJson !== null
+        ? input.allowedAdminSettingsJson
+        : null;
+
+  return {
+    allowUserPreferenceOverride,
+    allowedUserPreferencePathsJson,
+    allowedPaths: parseAllowedUserPreferencePaths(allowedUserPreferencePathsJson),
+  };
+}
+
 /**
  * Client-side override/cache metadata injected into `PREF_DASHBOARD_SETTINGS` by
- * `TenantBrandingProvider` for `SettingsProvider` — MUST NEVER be persisted into server `DashboardThemeJson`.
+ * `TenantBrandingProvider` for `SettingsProvider` — MUST NEVER be persisted to the server.
  */
 const CLIENT_ENFORCEMENT_METADATA_KEYS = [
   "_allowAdminOverride",
@@ -72,7 +237,7 @@ export function writeSafeStorageItem(key: string, value: string): void {
 }
 
 /**
- * Persists a clean server `DashboardThemeJson` payload to the browser mirror while
+ * Persists a clean server tenant-defaults payload to the browser mirror while
  * keeping any existing local client-enforcement flags intact for `SettingsProvider`.
  */
 export function writeDashboardThemeStorageMirror(storageKey: string, cleanJson: string): void {
@@ -87,11 +252,8 @@ export function writeDashboardThemeStorageMirror(storageKey: string, cleanJson: 
 }
 
 /**
- * Merges `patch` into the live server `DashboardThemeJson` document (or `{}` when no
- * server document exists yet), stripping client-only enforcement metadata.
- *
- * Tenant-wide writes MUST NEVER use the browser `localStorage` mirror as a merge base,
- * preventing stale local mirror state from resurrecting deleted or older tenant settings.
+ * Merges `patch` into an existing JSON object (or `{}` when absent), stripping client-only
+ * enforcement metadata. Retained for backwards-compatible callers during transition.
  */
 export function mergeDashboardThemePrefsJson(
   serverExistingRaw: string | null | undefined,

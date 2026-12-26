@@ -53,12 +53,14 @@ export function buildActivityQueryParams(
 
 /**
  * Builds the `PUT /v1/account/preferences` request body from partial preferences state.
- * Retired fields (`accentHue`, `privacyBlurEnabled`, `numeralSystem`, `toastPosition`) are omitted.
  */
 export function buildPreferencesUpdatePayload(data: Partial<SovereignPreferencesSlice>) {
   return {
     ...(data.themeMode !== undefined ? { themeMode: data.themeMode } : {}),
     ...(data.density !== undefined ? { interfaceDensity: data.density } : {}),
+    ...(data.sidebarCollapsedByDefault !== undefined
+      ? { sidebarCollapsedByDefault: data.sidebarCollapsedByDefault }
+      : {}),
     ...(data.reducedMotionEnabled !== undefined
       ? { reducedMotionEnabled: data.reducedMotionEnabled }
       : {}),

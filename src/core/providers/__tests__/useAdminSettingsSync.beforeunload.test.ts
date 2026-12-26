@@ -13,8 +13,17 @@ vi.mock("@core/common/secure-token-service", () => ({
 }));
 
 const { mockApiGet, mockApiPut } = vi.hoisted(() => ({
-  mockApiGet: vi.fn().mockResolvedValue({ adminSettingsJson: null }),
-  mockApiPut: vi.fn().mockResolvedValue(undefined),
+  mockApiGet: vi.fn().mockResolvedValue({
+    themeMode: "light",
+    languageCode: "en",
+    highContrastEnabled: false,
+    reducedMotionEnabled: false,
+    fontSizeScale: "medium",
+    interfaceDensity: "default",
+    sidebarCollapsedByDefault: false,
+    rowVersion: "rv-init",
+  }),
+  mockApiPut: vi.fn().mockResolvedValue({ rowVersion: "rv-next" }),
 }));
 
 vi.mock("@core/services/api-factory", async (importOriginal) => {
@@ -71,7 +80,7 @@ describe("useAdminSettingsSync beforeunload keepalive headers (BUG-03)", () => {
     broadcastTenantContext(null);
   });
 
-  it("includes X-Request-Timestamp, X-Request-Nonce, and X-Tenant-Context on keepalive PUT", () => {
+  it("includes X-Request-Timestamp, X-Request-Nonce, and X-Tenant-Context on keepalive PUT to /v1/account/preferences", () => {
     const fetchSpy = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
     global.fetch = fetchSpy as typeof fetch;
 
@@ -79,6 +88,7 @@ describe("useAdminSettingsSync beforeunload keepalive headers (BUG-03)", () => {
 
     renderHook(() => useAdminSettingsSync());
 
+    localStorage.setItem("theme", "dark");
     localStorage.setItem(STORAGE_KEYS.DASHBOARD_SETTINGS, JSON.stringify({ theme: "dark" }));
     window.dispatchEvent(
       new CustomEvent("settings-changed", { detail: { changedField: "theme" } }),
@@ -86,10 +96,14 @@ describe("useAdminSettingsSync beforeunload keepalive headers (BUG-03)", () => {
     window.dispatchEvent(new Event("beforeunload"));
 
     expect(fetchSpy).toHaveBeenCalledTimes(1);
-    const [, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
+    const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
+    expect(url).toContain("/v1/account/preferences");
     expect(init.method).toBe("PUT");
     expect(init.keepalive).toBe(true);
     expect(init.credentials).toBe("include");
+    const parsedBody = JSON.parse(String(init.body)) as Record<string, unknown>;
+    expect(parsedBody.themeMode).toBe("dark");
+    expect("adminSettingsJson" in parsedBody).toBe(false);
 
     const headers = init.headers as Record<string, string>;
     expect(headers["Content-Type"]).toBe("application/json");
@@ -99,17 +113,16 @@ describe("useAdminSettingsSync beforeunload keepalive headers (BUG-03)", () => {
     expect(headers["X-Tenant-Context"]).toBe("tenant-ctx-42");
   });
 
-  it("preserves all changedFields from reset/import events during 409 conflict resolution", async () => {
+  it("preserves all changed personal fields and fresh RowVersion during 409 conflict resolution without sending adminSettingsJson", async () => {
     vi.useFakeTimers();
     mockApiPut
       .mockRejectedValueOnce(Object.assign(new Error("409 Conflict"), { status: 409 }))
-      .mockResolvedValueOnce(undefined);
+      .mockResolvedValueOnce({ rowVersion: "rv-resolved" });
     mockApiGet.mockResolvedValue({
-      adminSettingsJson: JSON.stringify({
-        colorTheme: "rose",
-        fontSize: "large",
-        sidebarMode: "rail",
-      }),
+      fontSizeScale: "large",
+      interfaceDensity: "comfortable",
+      sidebarCollapsedByDefault: true,
+      rowVersion: "rv-server-fresh",
     });
 
     try {
@@ -117,13 +130,18 @@ describe("useAdminSettingsSync beforeunload keepalive headers (BUG-03)", () => {
 
       localStorage.setItem(
         STORAGE_KEYS.DASHBOARD_SETTINGS,
-        JSON.stringify({ colorTheme: "lime", fontSize: "medium", sidebarMode: "rail" }),
+        JSON.stringify({
+          fontSize: "medium",
+          spacingSize: "compact",
+          colorTheme: "lime",
+        }),
       );
+      localStorage.setItem("app-storage", JSON.stringify({ state: { sidebarOpen: false } }));
       window.dispatchEvent(
         new CustomEvent("settings-changed", {
           detail: {
-            changedField: "colorTheme",
-            changedFields: ["colorTheme", "fontSize"],
+            changedField: "fontSize",
+            changedFields: ["fontSize", "spacingSize", "sidebarCollapsedByDefault", "colorTheme"],
             source: "user",
           },
         }),
@@ -132,19 +150,39 @@ describe("useAdminSettingsSync beforeunload keepalive headers (BUG-03)", () => {
       await vi.advanceTimersByTimeAsync(2100);
 
       expect(mockApiPut).toHaveBeenCalledTimes(2);
-      const secondPutArg = mockApiPut.mock.calls[1]?.[1] as
-        | { adminSettingsJson?: string }
-        | undefined;
-      expect(secondPutArg?.adminSettingsJson).toBeDefined();
-      const mergedBody = JSON.parse(secondPutArg?.adminSettingsJson ?? "{}") as Record<
-        string,
-        unknown
-      >;
-      expect(mergedBody.colorTheme).toBe("lime");
-      expect(mergedBody.fontSize).toBe("medium");
-      expect(mergedBody.sidebarMode).toBe("rail");
+      expect(mockApiPut.mock.calls[0]?.[0]).toBe("/v1/account/preferences");
+      const secondPutArg = mockApiPut.mock.calls[1]?.[1] as Record<string, unknown> | undefined;
+      expect(secondPutArg).toBeDefined();
+      expect("adminSettingsJson" in (secondPutArg ?? {})).toBe(false);
+      expect("colorTheme" in (secondPutArg ?? {})).toBe(false);
+      expect(secondPutArg?.fontSizeScale).toBe("medium");
+      expect(secondPutArg?.interfaceDensity).toBe("compact");
+      expect(secondPutArg?.sidebarCollapsedByDefault).toBe(true);
+      expect(secondPutArg?.rowVersion).toBe("rv-server-fresh");
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("never clobbers Layer-3 tenant-default scr_pref_* keys when hydrating personal preferences", async () => {
+    localStorage.setItem(STORAGE_KEYS.PREF_THEME, "light");
+    localStorage.setItem(STORAGE_KEYS.PREF_LANG, "en");
+    localStorage.setItem(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED, "false");
+    mockApiGet.mockResolvedValue({
+      themeMode: "dark",
+      languageCode: "ar",
+      sidebarCollapsedByDefault: true,
+      fontSizeScale: "large",
+      rowVersion: "rv-personal-1",
+    });
+
+    renderHook(() => useAdminSettingsSync());
+    await vi.waitFor(() => {
+      expect(mockApiGet).toHaveBeenCalledWith("/v1/account/preferences");
+    });
+
+    expect(localStorage.getItem(STORAGE_KEYS.PREF_THEME)).toBe("light");
+    expect(localStorage.getItem(STORAGE_KEYS.PREF_LANG)).toBe("en");
+    expect(localStorage.getItem(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED)).toBe("false");
   });
 });

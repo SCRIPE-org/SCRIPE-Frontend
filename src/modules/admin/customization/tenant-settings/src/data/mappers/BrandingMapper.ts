@@ -8,12 +8,9 @@
  */
 
 import { BrandingConfig, type BrandingConfigProps } from "../../domain/entities/BrandingConfig";
-import { SystemDefaults, type SystemDefaultsProps } from "../../domain/entities/SystemDefaults";
 import { AuditLogEntry, type AuditLogEntryProps } from "../../domain/entities/AuditLogEntry";
 import { BrandingModel, AuditLogEntryModel } from "../models/BrandingModel";
 import type { BrandingResponseJson, AuditLogEntryJson } from "../models/BrandingModel";
-import { SystemSettingsModel } from "../models/SystemSettingsModel";
-import type { SystemSettingsJson } from "../models/SystemSettingsModel";
 
 /**
  * Bidirectional data mapper orchestrating conversion between database DTO formats and frontend domain entities, enforcing null-safe defaults.
@@ -32,6 +29,11 @@ export class BrandingMapper {
       secondaryColor: model.secondaryColor,
       loginBrandingJson: model.loginBrandingJson,
       draftBrandingJson: model.draftBrandingJson,
+      defaultThemeMode: model.defaultThemeMode,
+      defaultLanguage: model.defaultLanguage,
+      defaultSidebarCollapsed: model.defaultSidebarCollapsed,
+      allowUserPreferenceOverride: model.allowUserPreferenceOverride,
+      allowedUserPreferencePathsJson: model.allowedUserPreferencePathsJson,
       dashboardThemeJson: model.dashboardThemeJson,
       allowAdminThemeOverride: model.allowAdminThemeOverride,
       allowedAdminSettingsJson: model.allowedAdminSettingsJson,
@@ -47,32 +49,6 @@ export class BrandingMapper {
   /** Shortcut: raw JSON → BrandingConfig entity */
   static jsonToBrandingEntity(json: BrandingResponseJson): BrandingConfig {
     return BrandingMapper.toBrandingEntity(BrandingModel.fromJson(json));
-  }
-
-  // ── SystemSettingsModel → SystemDefaults Entity ──
-
-  static toSystemDefaultsEntity(model: SystemSettingsModel): SystemDefaults {
-    const props: SystemDefaultsProps = {
-      loginBrandingJson: model.loginBrandingJson,
-      draftBrandingJson: model.draftBrandingJson,
-      defaultCompanyName: model.defaultCompanyName,
-      defaultLogoUrl: model.defaultLogoUrl,
-      defaultFaviconUrl: model.defaultFaviconUrl,
-      defaultLoginHeadline: model.defaultLoginHeadline,
-      defaultLoginSubtitle: model.defaultLoginSubtitle,
-      defaultPrimaryColor: model.defaultPrimaryColor,
-      defaultSecondaryColor: model.defaultSecondaryColor,
-      defaultTermsOfServiceUrl: model.defaultTermsOfServiceUrl,
-      defaultPrivacyPolicyUrl: model.defaultPrivacyPolicyUrl,
-      dashboardThemeJson: model.dashboardThemeJson,
-      settingsVersion: model.settingsVersion,
-    };
-    return new SystemDefaults(props);
-  }
-
-  /** Shortcut: raw JSON → SystemDefaults entity */
-  static jsonToSystemDefaultsEntity(json: SystemSettingsJson): SystemDefaults {
-    return BrandingMapper.toSystemDefaultsEntity(SystemSettingsModel.fromJson(json));
   }
 
   // ── AuditLogEntryModel → AuditLogEntry Entity ──

@@ -69,40 +69,48 @@ export async function downloadSubscriptionReceipt(
 }
 
 /**
- * Fetches the authenticated tenant's live `DashboardThemeJson` and concurrency `rowVersion`
- * directly from the customization settings endpoint so tenant-wide theme writes never rely on
+ * Fetches the authenticated tenant's live typed display defaults and concurrency `rowVersion`
+ * directly from the customization settings endpoint so tenant-wide updates never rely on
  * an invalidated cache entry or local browser mirror.
  */
 export async function getMyTenantSettingsSnapshot(): Promise<{
-  dashboardThemeJson: string | null;
+  defaultThemeMode: "light" | "dark" | "system" | null;
+  defaultLanguage: "en" | "ar" | null;
+  defaultSidebarCollapsed: boolean | null;
   rowVersion: string | null;
 }> {
   const { customizationContainer } = await import("@modules/customization/di");
+  const { resolveTenantDisplayDefaults } = await import("@core/common/dashboard-theme-prefs");
   const result = await customizationContainer.tenantSettingsRepository.getMySettings();
   if (result.kind === "err") {
     throw result.error;
   }
+  const resolved = resolveTenantDisplayDefaults(result.value);
   return {
-    dashboardThemeJson: result.value.dashboardThemeJson ?? null,
+    defaultThemeMode: resolved.theme,
+    defaultLanguage: resolved.language,
+    defaultSidebarCollapsed:
+      resolved.sidebarCollapsed !== undefined ? resolved.sidebarCollapsed : null,
     rowVersion: result.value.rowVersion ?? null,
   };
 }
 
 /**
- * Persists the tenant display preferences JSON through the customization module.
+ * Persists typed tenant display defaults through the customization module.
  *
- * @param preferencesJson The serialized display-preferences payload.
+ * @param prefs Typed default display preferences (never writes legacy `DashboardThemeJson`).
  * @param rowVersion Optional optimistic concurrency token from live settings.
  */
 export async function saveTenantDisplayPrefs(
-  preferencesJson: string,
+  prefs: {
+    defaultThemeMode: string;
+    defaultLanguage: string;
+    defaultSidebarCollapsed: boolean;
+  },
   rowVersion?: string | null,
 ): Promise<void> {
   const { customizationContainer } = await import("@modules/customization/di");
-  await customizationContainer.customizationService.saveTenantDisplayPrefs(
-    preferencesJson,
-    rowVersion,
-  );
+  await customizationContainer.customizationService.saveTenantDisplayPrefs(prefs, rowVersion);
 }
 
 /**
