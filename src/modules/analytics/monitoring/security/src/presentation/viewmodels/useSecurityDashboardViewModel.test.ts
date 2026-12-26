@@ -142,7 +142,7 @@ describe("useSecurityDashboardViewModel", () => {
           refetch: vi.fn(),
         } as any;
       }
-      if (key.includes("admins")) {
+      if (key.includes("users")) {
         return {
           data: {
             items: [
