@@ -35,7 +35,7 @@ export interface SentEmailJson {
   sentAt: string | null;
   scheduledAt: string;
   errorMessage: string | null;
-  sentByAdminId: string;
+  sentByUserId: string;
   templateKey: string | null;
   recipientType: string;
   recipientId: string | null;

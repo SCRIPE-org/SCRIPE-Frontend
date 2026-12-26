@@ -26,8 +26,8 @@ export class EmailMapper {
   static toRecipientEntity(json: EmailRecipientJson): EmailRecipient | null {
     let normalizedType: EmailRecipientData["type"];
     switch (json.type?.toLowerCase()) {
-      case "admin":
-        normalizedType = "admin";
+      case "user":
+        normalizedType = "user";
         break;
       case "customeraccount":
         normalizedType = "customerAccount";
@@ -63,7 +63,7 @@ export class EmailMapper {
       sentAt: json.sentAt,
       scheduledAt: json.scheduledAt,
       errorMessage: json.errorMessage,
-      sentByAdminId: json.sentByAdminId,
+      sentByUserId: json.sentByUserId,
       templateKey: json.templateKey,
       recipientType: json.recipientType,
       recipientId: json.recipientId,
