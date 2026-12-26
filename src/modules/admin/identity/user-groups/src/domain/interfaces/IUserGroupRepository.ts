@@ -33,13 +33,13 @@ export interface IUserGroupRepository {
   create(request: CreateUserGroupRequest): Promise<string>;
   createInCurrentTenant(request: Omit<CreateUserGroupRequest, "tenantId">): Promise<string>;
   update(id: string, request: UpdateUserGroupRequest): Promise<void>;
-  delete(id: string, cascadeAdmins?: boolean): Promise<void>;
+  delete(id: string, cascadeUsers?: boolean): Promise<void>;
   addMembers(groupId: string, request: AddMembersRequest): Promise<void>;
-  removeMember(groupId: string, adminId: string): Promise<void>;
+  removeMember(groupId: string, userId: string): Promise<void>;
   setRoles(groupId: string, request: SetGroupRolesRequest): Promise<void>;
   setRestrictions(groupId: string, request: SetGroupRestrictionsRequest): Promise<void>;
-  toggleStatus(id: string, isActive: boolean, cascadeAdmins?: boolean): Promise<void>;
-  bulkActivate(ids: string[], cascadeAdmins?: boolean): Promise<number>;
-  bulkDeactivate(ids: string[], cascadeAdmins?: boolean): Promise<number>;
-  bulkDelete(ids: string[], cascadeAdmins?: boolean): Promise<number>;
+  toggleStatus(id: string, isActive: boolean, cascadeUsers?: boolean): Promise<void>;
+  bulkActivate(ids: string[], cascadeUsers?: boolean): Promise<number>;
+  bulkDeactivate(ids: string[], cascadeUsers?: boolean): Promise<number>;
+  bulkDelete(ids: string[], cascadeUsers?: boolean): Promise<number>;
 }

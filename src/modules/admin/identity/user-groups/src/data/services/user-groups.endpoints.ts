@@ -13,7 +13,7 @@ export const USER_GROUPS_ENDPOINTS = {
   UPDATE: (id: string) => `${V1}/user-groups/${id}`,
   DELETE: (id: string) => `${V1}/user-groups/${id}`,
   ADD_MEMBERS: (id: string) => `${V1}/user-groups/${id}/members`,
-  REMOVE_MEMBER: (id: string, adminId: string) => `${V1}/user-groups/${id}/members/${adminId}`,
+  REMOVE_MEMBER: (id: string, userId: string) => `${V1}/user-groups/${id}/members/${userId}`,
   SET_ROLES: (id: string) => `${V1}/user-groups/${id}/roles`,
   SET_RESTRICTIONS: (id: string) => `${V1}/user-groups/${id}/restrictions`,
   BULK: {

@@ -23,7 +23,7 @@ interface AddMembersDialogProps {
   onOpenChange: (open: boolean) => void;
   groupId: string;
   existingMemberIds: string[];
-  onSubmit: (adminIds: string[]) => Promise<unknown> | void;
+  onSubmit: (userIds: string[]) => Promise<unknown> | void;
   isSubmitting?: boolean;
   tenantId?: string;
 }

@@ -79,20 +79,20 @@ export class UserGroupRepository implements IUserGroupRepository {
     await this.service.update(id, request);
   }
 
-  async delete(id: string, cascadeAdmins?: boolean): Promise<void> {
-    await this.service.delete(id, cascadeAdmins);
+  async delete(id: string, cascadeUsers?: boolean): Promise<void> {
+    await this.service.delete(id, cascadeUsers);
   }
 
-  async toggleStatus(id: string, isActive: boolean, cascadeAdmins?: boolean): Promise<void> {
-    await this.service.toggleStatus(id, isActive, cascadeAdmins);
+  async toggleStatus(id: string, isActive: boolean, cascadeUsers?: boolean): Promise<void> {
+    await this.service.toggleStatus(id, isActive, cascadeUsers);
   }
 
   async addMembers(groupId: string, request: AddMembersRequest): Promise<void> {
     await this.service.addMembers(groupId, request);
   }
 
-  async removeMember(groupId: string, adminId: string): Promise<void> {
-    await this.service.removeMember(groupId, adminId);
+  async removeMember(groupId: string, userId: string): Promise<void> {
+    await this.service.removeMember(groupId, userId);
   }
 
   async setRoles(groupId: string, request: SetGroupRolesRequest): Promise<void> {
@@ -103,15 +103,15 @@ export class UserGroupRepository implements IUserGroupRepository {
     await this.service.setRestrictions(groupId, request);
   }
 
-  async bulkActivate(ids: string[], cascadeAdmins?: boolean): Promise<number> {
-    return this.service.bulkActivate(ids, cascadeAdmins);
+  async bulkActivate(ids: string[], cascadeUsers?: boolean): Promise<number> {
+    return this.service.bulkActivate(ids, cascadeUsers);
   }
 
-  async bulkDeactivate(ids: string[], cascadeAdmins?: boolean): Promise<number> {
-    return this.service.bulkDeactivate(ids, cascadeAdmins);
+  async bulkDeactivate(ids: string[], cascadeUsers?: boolean): Promise<number> {
+    return this.service.bulkDeactivate(ids, cascadeUsers);
   }
 
-  async bulkDelete(ids: string[], cascadeAdmins?: boolean): Promise<number> {
-    return this.service.bulkDelete(ids, cascadeAdmins);
+  async bulkDelete(ids: string[], cascadeUsers?: boolean): Promise<number> {
+    return this.service.bulkDelete(ids, cascadeUsers);
   }
 }

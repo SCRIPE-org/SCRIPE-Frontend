@@ -95,8 +95,8 @@ export function AssignToGroupDialog({
 
   const handleSave = async () => {
     if (mode === "admin") {
-      const targetAdminIds = adminIds ?? (adminId ? [adminId] : []);
-      await vm.addMembers(targetAdminIds, selectedGroupIds);
+      const targetUserIds = adminIds ?? (adminId ? [adminId] : []);
+      await vm.addMembers(targetUserIds, selectedGroupIds);
     } else {
       const targetRoleIds = roleIds ?? (roleId ? [roleId] : []);
       await vm.addRoles(targetRoleIds, selectedGroupIds);

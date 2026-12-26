@@ -93,7 +93,7 @@ vi.mock("../viewmodels/useUserGroupDetailViewModel", () => ({
       rowVersion: "AAAAAQ==",
       members: [
         {
-          adminId: "admin-1",
+          userId: "admin-1",
           firstName: "Ada",
           lastName: "Lovelace",
           username: "ada",
