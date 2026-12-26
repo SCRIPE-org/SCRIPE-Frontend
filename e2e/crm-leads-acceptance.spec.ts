@@ -157,7 +157,7 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
     });
 
     // Step 3: Link/Create Party
-    // Click Link Party, submit LinkPartyDialog (createMissingParties = true) -> POST /api/v1/crm/leads/{id}/link-party (200)
+    // Click Link Party, submit LinkContactDialog (createMissingParties = true) -> POST /api/v1/crm/leads/{id}/link-party (200)
     const linkPartyActionBtn = leadCard.getByRole("button", { name: "Link Party" });
     await expect(linkPartyActionBtn).toBeVisible({ timeout: 5_000 });
     await linkPartyActionBtn.click();

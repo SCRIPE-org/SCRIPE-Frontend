@@ -25,7 +25,7 @@ import type { DropEvaluationResult } from "@core/crud/components/generic-crud-vi
 import { DataExchangeToolbarActions } from "@core/data-exchange";
 import { CreateLeadDialog } from "../components/CreateLeadDialog";
 import { QualifyLeadDialog } from "../components/QualifyLeadDialog";
-import { LinkPartyDialog } from "../components/LinkPartyDialog";
+import { LinkContactDialog } from "../components/LinkContactDialog";
 import { ConvertLeadDialog } from "../components/ConvertLeadDialog";
 import { AssignLeadOwnerDialog } from "../components/AssignLeadOwnerDialog";
 import { stageToLeadStatusValue } from "../components/LeadsKanbanCardItem";
@@ -348,7 +348,7 @@ export function LeadsView() {
         isSubmitting={isSubmitting}
         submitError={submitError}
       />
-      <LinkPartyDialog
+      <LinkContactDialog
         open={isLinkPartyOpen}
         onOpenChange={setIsLinkPartyOpen}
         lead={activeLead}

@@ -10,7 +10,7 @@ import { CustomFieldsSection } from "@core/crud/customFieldsExtension";
 import { CrmEntitySearchSelect, type CrmEntitySearchItem } from "@modules/crm/shared";
 import type { CreateOpportunityInput, DealKind } from "../../domain/entities/OpportunityEntity";
 
-/** Lookup option representing a PartyKernel organization/account for an Opportunity. */
+/** Lookup option representing a Contacts organization/account for an Opportunity. */
 export interface OpportunityPartyOption {
   partyId: string;
   accountId?: string;
@@ -26,8 +26,8 @@ export interface OpportunityStageOption {
   requiresParty?: boolean;
 }
 
-/** Props for `CreateOpportunityPartyStageFields`. */
-export interface CreateOpportunityPartyStageFieldsProps {
+/** Props for `CreateOpportunityContactStageFields`. */
+export interface CreateOpportunityContactStageFieldsProps {
   t: (key: string, params?: Record<string, any>) => string;
   isRtl: boolean;
   formData: CreateOpportunityInput;
@@ -43,7 +43,7 @@ export interface CreateOpportunityPartyStageFieldsProps {
 }
 
 /** Party linkage, stage selection, and custom field controls inside `CreateOpportunityDialog`. */
-export function CreateOpportunityPartyStageFields({
+export function CreateOpportunityContactStageFields({
   t,
   isRtl,
   formData,
@@ -56,7 +56,7 @@ export function CreateOpportunityPartyStageFields({
   customFieldValues,
   onCustomFieldChange,
   isSubmitting,
-}: CreateOpportunityPartyStageFieldsProps) {
+}: CreateOpportunityContactStageFieldsProps) {
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

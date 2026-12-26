@@ -19,7 +19,7 @@ import { AlertCircle, Building2, UserCheck } from "lucide-react";
 import type { CrmLead, LinkPartyToLeadInput } from "../../domain/entities/LeadEntity";
 import { buildLeadQuickCreateDefaults } from "../utils/leadTransitionHelpers";
 
-/** Candidate PartyKernel organization or person lookup projection for lead linking. */
+/** Candidate Contacts organization or person lookup projection for lead linking. */
 export interface LeadCandidatePartyOption {
   partyId: string;
   legalNameEn: string;
@@ -28,7 +28,7 @@ export interface LeadCandidatePartyOption {
   isVerified: boolean;
 }
 
-interface LinkPartyDialogProps {
+interface LinkContactDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   lead: CrmLead | null;
@@ -41,15 +41,15 @@ interface LinkPartyDialogProps {
   submitError?: string | null;
 }
 
-/** Modal dialog for linking a verified PartyKernel organization, person, or account to a Lead. */
-export function LinkPartyDialog({
+/** Modal dialog for linking a verified Contacts organization, person, or account to a Lead. */
+export function LinkContactDialog({
   open,
   onOpenChange,
   lead,
   onSubmit,
   isSubmitting = false,
   submitError,
-}: LinkPartyDialogProps) {
+}: LinkContactDialogProps) {
   const { t, language } = useI18n();
   const isRtl = language === "ar";
 

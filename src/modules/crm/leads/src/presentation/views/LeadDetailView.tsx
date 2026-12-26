@@ -18,7 +18,7 @@ import {
   type EvaluatedWorkflowTransition,
 } from "@modules/crm/types";
 import { QualifyLeadDialog } from "../components/QualifyLeadDialog";
-import { LinkPartyDialog } from "../components/LinkPartyDialog";
+import { LinkContactDialog } from "../components/LinkContactDialog";
 import { ConvertLeadDialog } from "../components/ConvertLeadDialog";
 import { AssignLeadOwnerDialog } from "../components/AssignLeadOwnerDialog";
 import { LeadDetailProfileCards } from "../components/LeadDetailProfileCards";
@@ -377,7 +377,7 @@ export function LeadDetailView({ leadId }: LeadDetailViewProps) {
           isSubmitting={isSubmitting}
           submitError={submitError}
         />
-        <LinkPartyDialog
+        <LinkContactDialog
           open={isLinkPartyOpen}
           onOpenChange={setIsLinkPartyOpen}
           lead={lead}
