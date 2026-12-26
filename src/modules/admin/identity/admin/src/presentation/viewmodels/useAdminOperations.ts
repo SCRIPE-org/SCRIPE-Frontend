@@ -28,7 +28,7 @@ import type {
 } from "../../domain/entities/AdminRequests";
 import type { Admin } from "../../domain/entities/Admin";
 import { resolveBilingualLabel } from "@core/common/utils";
-import { classifySetupEmailError } from "./adminSecurityErrorHelpers";
+import { classifySetupEmailError } from "../utils/adminSecurityErrorHelpers";
 
 /**
  * Parameters for the useAdminOperations hook.

@@ -8,6 +8,10 @@ export const ar = {
     subject: "موضوع البيانات",
     subjectEmail: "البريد الإلكتروني",
     subjectType: "نوع الموضوع",
+    subjectTypes: {
+      user: "مستخدم",
+      customerAccount: "حساب عميل",
+    },
     deadline: "الموعد النهائي",
     daysRemaining: "الأيام المتبقية",
     remaining: "متبقية",

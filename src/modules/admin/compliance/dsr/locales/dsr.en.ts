@@ -8,6 +8,10 @@ export const en = {
     subject: "Data Subject",
     subjectEmail: "Subject Email",
     subjectType: "Subject Type",
+    subjectTypes: {
+      user: "User",
+      customerAccount: "Customer Account",
+    },
     deadline: "Deadline",
     daysRemaining: "Days Remaining",
     remaining: "remaining",

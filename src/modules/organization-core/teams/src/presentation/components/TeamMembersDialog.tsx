@@ -93,7 +93,7 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
       <DialogContent dir={direction} className="max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-nx-accent" />
+            <Users className="h-5 w-5 text-nx-accent" aria-hidden="true" />
             {t("teams.membersTitle")}
             {team ? <span className="text-nx-ink-2">— {team.name}</span> : null}
           </DialogTitle>
@@ -106,7 +106,7 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
               role="alert"
               className="flex items-start gap-2 rounded-nx-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{errorBanner}</span>
             </div>
           )}
@@ -117,7 +117,7 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
               className="space-y-3 rounded-nx-md border border-nx-line bg-nx-surface p-3.5"
             >
               <div className="flex items-center gap-2 text-xs font-semibold text-nx-ink">
-                <UserPlus className="h-4 w-4 text-nx-accent" />
+                <UserPlus className="h-4 w-4 text-nx-accent" aria-hidden="true" />
                 <span>{t("teams.addMemberTitle")}</span>
               </div>
 
@@ -214,7 +214,7 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
                         </span>
                         {member.isLead ? (
                           <Badge variant="default" className="gap-1 text-[10px]">
-                            <Crown className="h-3 w-3" />
+                            <Crown className="h-3 w-3" aria-hidden="true" />
                             {t("teams.leadBadge")}
                           </Badge>
                         ) : (
@@ -240,7 +240,7 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
                         onClick={() => void handleRevoke(member.userId)}
                         className="gap-1.5 border-destructive/30 text-destructive hover:bg-destructive/10"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         {t("teams.revokeMemberBtn")}
                       </Button>
                     )}

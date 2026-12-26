@@ -25,7 +25,7 @@ import {
   buildTemplatePlaceholders,
   isSupportedRecipientType,
   resolveTemplateVariables,
-} from "./emailComposerHelpers";
+} from "../utils/emailComposerHelpers";
 
 const HISTORY_QUERY_KEY = ["emails", "history"];
 

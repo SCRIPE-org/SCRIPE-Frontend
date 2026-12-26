@@ -44,10 +44,10 @@ export const en = {
     defaultLandingTarget: "Default Landing Page",
     defaultLandingTargetPlaceholder: "Select default landing target...",
     defaultLandingTargetHint:
-      "Determines where administrators assigned to this role land immediately after signing in.",
+      "Determines where users assigned to this role land immediately after signing in.",
     isLandingEnforced: "Enforce Role Landing Policy",
     isLandingEnforcedHint:
-      "Overrides each administrator's personal startup preference. Available only when Overview, a Workspace, or a Menu page is selected.",
+      "Overrides each user's personal startup preference. Available only when Overview, a Workspace, or a Menu page is selected.",
     landingTargetDefault: "Default (System Automatic)",
     landingTargetOverview: "Overview (/overview)",
     landingTargetHub: "Workspace Hub (/hub)",
@@ -152,8 +152,8 @@ export const en = {
   },
   role: {
     deleteConfirm: "Are you sure you want to delete the role “{{name}}”?",
-    hasAdmins: "This role is currently assigned to {{count}} administrator(s).",
-    selectFallback: "Choose a fallback role to move those administrators to before deleting.",
+    hasAdmins: "This role is currently assigned to {{count}} user(s).",
+    selectFallback: "Choose a fallback role to move those users to before deleting.",
     selectFallbackPlaceholder: "Select a role...",
     permissionsSaved: "Permissions saved",
     permissionsSaveError: "Permissions could not be saved",
