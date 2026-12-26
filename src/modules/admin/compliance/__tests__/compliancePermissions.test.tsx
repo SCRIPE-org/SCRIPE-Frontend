@@ -31,6 +31,8 @@ vi.mock("@core/hooks/use-permissions", () => ({
 vi.mock("@core/store/useAppStore", () => ({
   useAppStore: (selector: (s: unknown) => unknown) =>
     selector({
+      tenantCode: "ahly",
+      restrictedFields: { compliance_data_inventory: ["IsErasable"] },
       user: { activeTenantCode: "ahly", activeTenantId: "t-1", tenantCode: "ahly" },
     }),
 }));
@@ -75,6 +77,8 @@ describe("Compliance viewModels explicit canView permission resolution", () => {
     grantedPermissions.add(SYSTEM_PERMISSIONS.COMPLIANCE_DATA_INVENTORY_VIEW);
     const allowed = renderHook(() => useInventoryViewModel(), { wrapper });
     expect(allowed.result.current.getConfigBase().permissions?.canView).toBe(true);
+    expect(allowed.result.current.getConfigBase().permissions?.canCreate).toBe(false);
+    expect(allowed.result.current.getConfigBase().permissions?.canUpdate).toBe(false);
   });
 
   it("gates DSR canView with COMPLIANCE_DSR_VIEW instead of non-existent compliance.view", () => {

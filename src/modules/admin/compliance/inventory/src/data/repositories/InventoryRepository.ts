@@ -10,7 +10,7 @@ import { InventoryMapper } from "../mappers/InventoryMapper";
 import type {
   CreateDataInventoryRequest,
   UpdateDataInventoryRequest,
-} from "../models/InventoryModels";
+} from "../../domain/entities/InventoryItem";
 
 /**
  * Repository layer implementing client request queries for inventory.
@@ -28,11 +28,11 @@ export class InventoryRepository implements IInventoryRepository {
   }
 
   create(data: CreateDataInventoryRequest): Promise<string> {
-    return this.service.create(data);
+    return this.service.create(InventoryMapper.toCreate(data));
   }
 
   update(id: string, data: UpdateDataInventoryRequest): Promise<void> {
-    return this.service.update(id, data);
+    return this.service.update(id, InventoryMapper.toUpdate(data));
   }
 
   delete(id: string): Promise<void> {

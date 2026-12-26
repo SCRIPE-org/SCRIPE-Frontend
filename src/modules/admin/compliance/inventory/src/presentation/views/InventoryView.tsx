@@ -25,7 +25,6 @@ export function InventoryView() {
     () => ({
       titleKey: "compliance.dataInventory",
       subtitleKey: "compliance.dataInventoryDesc",
-      resource: "compliance",
       integratedToolbar: true,
       // Registered in the backend's ComplianceEntityTypeCatalog -- must match
       // exactly. Create/edit both route through GenericCrudView's own modal
@@ -74,17 +73,19 @@ export function InventoryView() {
           key: "isAnonymizedOnErasure",
           label: t("compliance.isAnonymized"),
           priority: "detail",
-          render: (_val: unknown, item: InventoryItem) => (
-            <span>{item.isAnonymizedOnErasure ? t("common.yes") : t("common.no")}</span>
-          ),
+          render: (_val: unknown, item: InventoryItem) =>
+            item.isAnonymizedOnErasure === undefined ? null : (
+              <span>{item.isAnonymizedOnErasure ? t("common.yes") : t("common.no")}</span>
+            ),
         },
         {
           key: "isIncludedInExport",
           label: t("compliance.isExported"),
           priority: "detail",
-          render: (_val: unknown, item: InventoryItem) => (
-            <span>{item.isIncludedInExport ? t("common.yes") : t("common.no")}</span>
-          ),
+          render: (_val: unknown, item: InventoryItem) =>
+            item.isIncludedInExport === undefined ? null : (
+              <span>{item.isIncludedInExport ? t("common.yes") : t("common.no")}</span>
+            ),
         },
         {
           key: "isGlobal",
