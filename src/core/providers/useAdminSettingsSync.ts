@@ -42,7 +42,7 @@ import {
 // ── Constants ──
 const DEBOUNCE_MS = 2000;
 const MAX_PAYLOAD_BYTES = 8000; // 8KB soft limit (column is 10KB)
-const SAVE_ENDPOINT = TENANTS_ENDPOINTS.TENANTS.ADMIN_PREFERENCES;
+const SAVE_ENDPOINT = TENANTS_ENDPOINTS.TENANTS.USER_PREFERENCES;
 
 /**
  * Resolve the identity API base URL cleanly for keepalive beforeunload beacons,

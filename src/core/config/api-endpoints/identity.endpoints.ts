@@ -1,7 +1,7 @@
 import { V1 } from "./_shared";
 
 export const IDENTITY_ENDPOINTS = {
-  ADMINS: {
+  USERS: {
     LIST: `${V1}/users`,
     BY_ID: (id: string) => `${V1}/users/${id}`,
     BY_TENANT_ID: (tenantId: string) => `${V1}/users/byTenantId/${tenantId}`,
@@ -12,7 +12,7 @@ export const IDENTITY_ENDPOINTS = {
     DELETE: (id: string) => `${V1}/users/${id}`,
     SET_ACTIVE: (id: string) => `${V1}/users/${id}/active`,
     ROLES: (id: string) => `${V1}/users/${id}/roles`,
-    REMOVE_ROLE: (adminId: string, roleId: string) => `${V1}/users/${adminId}/roles/${roleId}`,
+    REMOVE_ROLE: (userId: string, roleId: string) => `${V1}/users/${userId}/roles/${roleId}`,
     RESET_PASSWORD: (id: string) => `${V1}/users/${id}/reset-password`,
     RESET_MFA: (id: string) => `${V1}/users/${id}/reset-mfa`,
     CHANGE_PASSWORD: (id: string) => `${V1}/users/${id}/change-password`,

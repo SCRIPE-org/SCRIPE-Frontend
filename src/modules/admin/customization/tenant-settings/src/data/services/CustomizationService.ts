@@ -76,13 +76,13 @@ export class CustomizationService implements ICustomizationService {
     );
   }
 
-  // ── Admin Preferences ──
+  // ── User Preferences ──
 
   async getAdminPreferences(): Promise<{ adminSettingsJson: string | null }> {
-    return this.apiService.get(BRANDING_ENDPOINTS.TENANTS.ADMIN_PREFERENCES);
+    return this.apiService.get(BRANDING_ENDPOINTS.TENANTS.USER_PREFERENCES);
   }
 
   async updateAdminPreferences(request: { adminSettingsJson?: string | null }): Promise<void> {
-    await this.apiService.put(BRANDING_ENDPOINTS.TENANTS.ADMIN_PREFERENCES, request);
+    await this.apiService.put(BRANDING_ENDPOINTS.TENANTS.USER_PREFERENCES, request);
   }
 }

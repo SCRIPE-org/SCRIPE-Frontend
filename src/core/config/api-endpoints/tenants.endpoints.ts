@@ -26,7 +26,7 @@ export const TENANTS_ENDPOINTS = {
     AUDIT_LOG: `${V1}/customization/settings/audit-log`,
     RESET_BRANDING: `${V1}/customization/settings/reset`,
     SYSTEM_SETTINGS: `${V1}/customization/system/settings`,
-    ADMIN_PREFERENCES: `${V1}/customization/users/settings`,
+    USER_PREFERENCES: `${V1}/customization/users/settings`,
     SAFE_MODE: (id: string) => `${V1}/customization/${id}/safe-mode`,
     PERMISSIONS: (id: string) => `${V1}/tenants/${id}/permissions`,
     PERMISSIONS_GROUPED: (id: string) => `${V1}/tenants/${id}/permissions/grouped`,

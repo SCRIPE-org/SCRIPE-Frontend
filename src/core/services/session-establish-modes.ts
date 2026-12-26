@@ -12,8 +12,8 @@ const SAFE_TARGET_ID_RE = /^[A-Za-z0-9_-]{8,128}$/;
 /** Supported first-party custom-domain session establish relay modes. */
 export type SessionEstablishMode =
   | "sso-handoff"
-  | "admin-login"
-  | "admin-2fa"
+  | "user-login"
+  | "user-2fa"
   | "customer-account-2fa"
   | "magic-link-verify"
   | "phone-otp-verify"
@@ -36,12 +36,12 @@ interface StaticModeConfig {
 }
 
 const STATIC_MODES: Partial<Record<SessionEstablishMode, StaticModeConfig>> = {
-  "admin-login": {
+  "user-login": {
     canonicalPath: "/api/v1/auth/user/login",
     method: "POST",
     defaultPrincipalType: "user",
   },
-  "admin-2fa": {
+  "user-2fa": {
     canonicalPath: "/api/v1/auth/user/2fa/verify",
     method: "POST",
     defaultPrincipalType: "user",
@@ -204,8 +204,8 @@ export function resolveSessionEstablishPlan(
   }
 
   if (mode === "change-password") {
-    const adminId = readSafeTargetId(payload, ["adminId", "id"]);
-    if (!adminId) {
+    const userId = readSafeTargetId(payload, ["userId", "adminId", "id"]);
+    if (!userId) {
       return { ok: false, response: noStoreJson({ error: "invalid_target_identifier" }, 400) };
     }
     const parsedCookie = readRelayCookie(request, ctx.isSecureTransport);
@@ -214,13 +214,13 @@ export function resolveSessionEstablishPlan(
       clearRelayCookies(unauthorized, ctx.isSecureTransport);
       return { ok: false, response: unauthorized };
     }
-    const cleanBody = stripEnvelopeKeys(payload, ["adminId", "id"]);
+    const cleanBody = stripEnvelopeKeys(payload, ["userId", "adminId", "id"]);
     cleanBody.refreshToken = parsedCookie.refreshToken;
     return {
       ok: true,
       plan: {
         mode: "change-password",
-        canonicalPath: `/api/v1/users/${adminId}/change-password`,
+        canonicalPath: `/api/v1/users/${userId}/change-password`,
         method: "POST",
         bodyJson: JSON.stringify(cleanBody),
         defaultPrincipalType: "user",
@@ -232,15 +232,15 @@ export function resolveSessionEstablishPlan(
   }
 
   if (mode === "impersonate") {
-    const adminId = readSafeTargetId(payload, ["adminId", "id"]);
-    if (!adminId) {
+    const userId = readSafeTargetId(payload, ["userId", "adminId", "id"]);
+    if (!userId) {
       return { ok: false, response: noStoreJson({ error: "invalid_target_identifier" }, 400) };
     }
     return {
       ok: true,
       plan: {
         mode: "impersonate",
-        canonicalPath: `/api/v1/auth/user/impersonate/${adminId}`,
+        canonicalPath: `/api/v1/auth/user/impersonate/${userId}`,
         method: "POST",
         bodyJson: JSON.stringify({}),
         defaultPrincipalType: "user",
@@ -260,7 +260,7 @@ export function resolveSessionEstablishPlan(
 
   const cleanBody = stripEnvelopeKeys(
     payload,
-    mode === "admin-2fa" || mode === "customer-account-2fa" ? ["principalType"] : [],
+    mode === "user-2fa" || mode === "customer-account-2fa" ? ["principalType"] : [],
   );
 
   if (staticSpec.requiresRefreshInjection) {

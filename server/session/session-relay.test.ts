@@ -266,8 +266,8 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       withNonce: true,
     },
     {
-      label: "defaultPrincipalType mismatch on admin-login",
-      mode: "admin-login",
+      label: "defaultPrincipalType mismatch on user-login",
+      mode: "user-login",
       body: { accessToken: "jwt-bad", type: "customer_account" },
       headerType: "customer_account",
       withNonce: false,
@@ -392,7 +392,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       clears: false,
     },
     {
-      mode: "admin-login",
+      mode: "user-login",
       status: 401,
       errorCode: "PASSWORD_CHANGED_SIGN_IN_REQUIRED",
       clears: false,

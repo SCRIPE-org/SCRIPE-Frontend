@@ -7,9 +7,9 @@ import { TENANTS_ENDPOINTS } from "../tenants.endpoints";
 
 describe("user settings endpoint contract", () => {
   it.each([
-    ["core tenants", TENANTS_ENDPOINTS.TENANTS.ADMIN_PREFERENCES],
-    ["customization branding", BRANDING_ENDPOINTS.TENANTS.ADMIN_PREFERENCES],
-    ["identity tenants", IDENTITY_TENANTS_ENDPOINTS.ADMIN_PREFERENCES],
+    ["core tenants", TENANTS_ENDPOINTS.TENANTS.USER_PREFERENCES],
+    ["customization branding", BRANDING_ENDPOINTS.TENANTS.USER_PREFERENCES],
+    ["identity tenants", IDENTITY_TENANTS_ENDPOINTS.USER_PREFERENCES],
   ])("uses the user settings route for %s", (_consumer, endpoint) => {
     expect(endpoint).toBe("/v1/customization/users/settings");
   });

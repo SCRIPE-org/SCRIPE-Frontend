@@ -58,7 +58,7 @@ export class SecurityService implements ISecurityService {
   async getAdmins(
     pageSize: number = 100,
   ): Promise<{ items: Array<{ id: string; isTwoFactorEnabled?: boolean }>; totalCount: number }> {
-    const url = buildUrl(SECURITY_ENDPOINTS.ADMINS, { page: 1, pageSize });
+    const url = buildUrl(SECURITY_ENDPOINTS.USERS, { page: 1, pageSize });
     return this.api.get<{
       items: Array<{ id: string; isTwoFactorEnabled?: boolean }>;
       totalCount: number;

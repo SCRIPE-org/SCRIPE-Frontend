@@ -40,7 +40,7 @@ export const securityKeys = {
     [...securityKeys.all(tenantId), "recent-changes", limit] as const,
   sessions: (tenantId: string | null) => [...securityKeys.all(tenantId), "sessions"] as const,
   summary: (tenantId: string | null) => [...securityKeys.all(tenantId), "summary"] as const,
-  admins: (tenantId: string | null) => [...securityKeys.all(tenantId), "admins"] as const,
+  users: (tenantId: string | null) => [...securityKeys.all(tenantId), "users"] as const,
 };
 
 /**
@@ -121,9 +121,9 @@ export function useSecurityDashboardViewModel() {
     retry: 2,
   });
 
-  // 7. Admins list for MFA adoption verification
+  // 7. Users list for MFA adoption verification
   const adminsQuery = useQuery({
-    queryKey: securityKeys.admins(tenantId),
+    queryKey: securityKeys.users(tenantId),
     queryFn: () => repo.getAdmins(100),
     staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false,

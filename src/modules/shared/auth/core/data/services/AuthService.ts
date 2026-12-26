@@ -45,7 +45,7 @@ export class AuthService implements IAuthService {
     const payload = request.toJson();
     const json = isExternalCustomDomain()
       ? await postCustomDomainSessionRelay<LoginResponseJson>("/api/auth/session/establish", {
-          mode: "admin-login",
+          mode: "user-login",
           ...payload,
         })
       : await this.api.postPublic<LoginResponseJson>(AUTH_CORE_ENDPOINTS.LOGIN, payload);
@@ -62,7 +62,7 @@ export class AuthService implements IAuthService {
     const payload = request.toJson();
     const json = isExternalCustomDomain()
       ? await postCustomDomainSessionRelay<Verify2FAResponseJson>("/api/auth/session/establish", {
-          mode: isCustomerAccount ? "customer-account-2fa" : "admin-2fa",
+          mode: isCustomerAccount ? "customer-account-2fa" : "user-2fa",
           ...payload,
         })
       : await this.api.postPublic<Verify2FAResponseJson>(endpoint, payload);

@@ -171,7 +171,7 @@ try {
   );
   assert.equal((await post("session/refresh")).status, 401);
   assert.equal(calls.length, 0);
-  const login = await post("session/establish", { mode: "admin-login", refreshToken: "ignored" });
+  const login = await post("session/establish", { mode: "user-login", refreshToken: "ignored" });
   const first = readCookie(login, "__Host-scripe_refresh_v2=user");
   assert.equal(calls[0].data.refreshToken, undefined);
   const second = readCookie(
