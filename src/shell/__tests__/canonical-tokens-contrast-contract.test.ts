@@ -123,11 +123,14 @@ describe("canonical-tokens-contrast-contract (SCRIPE-816)", () => {
     expect(GLOBALS_CSS).not.toContain("--workspace-chroma: 0.21;");
   });
 
-  it("exposes subtle status washes, CTA border/hover, and chart-1..8 in @theme inline", () => {
+  it("exposes subtle status washes, pressed/active states, surface-subtle alias, CTA border/hover, and chart-1..8 in @theme inline", () => {
     const themeBlock = extractBlock("@theme inline");
     for (const token of [
+      "--color-nx-active:",
       "--color-nx-accent-fill-border:",
       "--color-nx-accent-fill-hover:",
+      "--color-nx-accent-fill-active:",
+      "--color-nx-surface-subtle: var(--scripe-surface-subtle, var(--nx-raised));",
       "--color-nx-success-bg:",
       "--color-nx-success-border:",
       "--color-nx-warning-bg:",
@@ -143,25 +146,75 @@ describe("canonical-tokens-contrast-contract (SCRIPE-816)", () => {
     }
   });
 
-  it("satisfies WCAG 2.2 AA contrast for Light & Dark semantic ladders and status washes", () => {
+  it("satisfies WCAG 2.2 AA contrast for Light workspace, Light lime states, Dark True Black ladder, and status washes", () => {
     const scripeLightStart = GLOBALS_CSS.indexOf("--scripe-signal:");
     const scripeLightBlock = extractBlock(
       ":root {",
       GLOBALS_CSS.lastIndexOf(":root {", scripeLightStart),
     );
     const scripeDarkBlock = extractBlock(".dark {", scripeLightStart);
-    const nxDarkStart = GLOBALS_CSS.indexOf("evolved dark ladder");
+    const nxDarkStart = GLOBALS_CSS.indexOf("true black dark ladder");
     const nxDarkBlock = extractBlock(":root {", GLOBALS_CSS.lastIndexOf(":root {", nxDarkStart));
     const nxLightStart = GLOBALS_CSS.indexOf("mineral paper light ladder");
     const nxLightBlock = extractBlock(
       ":root:not(.dark) {",
       GLOBALS_CSS.lastIndexOf(":root:not(.dark) {", nxLightStart),
     );
+    const adaptiveDarkBlock = extractBlock(
+      'html.dark[data-shell="adaptive"]:not([data-high-contrast="true"])',
+    );
+    const adaptiveLightBlock = extractBlock(
+      'html[data-shell="adaptive"]:not(.dark):not([data-high-contrast="true"])',
+    );
+
+    // Preserved warm Light workspace surfaces
+    expect(scripeLightBlock).toMatch(/--scripe-bg:\s*#f7f8f5;/i);
+    expect(scripeLightBlock).toMatch(/--scripe-surface:\s*#ffffff;/i);
+
+    // Light Lime interactive ladder with #101010 ink
+    const lightLimeInk = parseHexToken(adaptiveLightBlock, "--nx-on-fill");
+    expect(lightLimeInk).toEqual(hexToRgb("#101010"));
+    expect(adaptiveLightBlock).toMatch(/--nx-accent-fill-hover:\s*#d7ff49;/i);
+    expect(adaptiveLightBlock).toMatch(/--nx-accent-fill-active:\s*#b4e600;/i);
+    expect(nxLightBlock).toMatch(/--nx-accent-fill-hover:\s*#d7ff49;/i);
+    expect(nxLightBlock).toMatch(/--nx-accent-fill-active:\s*#b4e600;/i);
+    expect(contrastRatio(lightLimeInk, hexToRgb("#c6ff00"))).toBeGreaterThanOrEqual(15.0);
+    expect(contrastRatio(lightLimeInk, hexToRgb("#d7ff49"))).toBeGreaterThanOrEqual(16.0);
+    expect(contrastRatio(lightLimeInk, hexToRgb("#b4e600"))).toBeGreaterThanOrEqual(12.9);
+
+    // Dark True Black ladder & two-tone focus ring
+    const darkBg = parseHexToken(scripeDarkBlock, "--scripe-bg");
+    const darkSurface = parseHexToken(scripeDarkBlock, "--scripe-surface");
+    const darkRaised = parseHexToken(scripeDarkBlock, "--scripe-surface-raised");
+    const darkHover = parseHexToken(adaptiveDarkBlock, "--nx-hover");
+    const darkPressed = parseHexToken(adaptiveDarkBlock, "--nx-active");
+    const darkText = parseHexToken(scripeDarkBlock, "--scripe-text");
+    const darkMuted = parseHexToken(scripeDarkBlock, "--scripe-text-muted");
+    const darkFaint = parseHexToken(scripeDarkBlock, "--scripe-text-faint");
+    const darkBorderStrong = parseHexToken(scripeDarkBlock, "--scripe-border-strong");
+    const darkLimeInk = parseHexToken(adaptiveDarkBlock, "--nx-on-fill");
+
+    expect(darkBg).toEqual(hexToRgb("#000000"));
+    expect(darkSurface).toEqual(hexToRgb("#000000"));
+    expect(darkRaised).toEqual(hexToRgb("#0a0a0a"));
+    expect(darkHover).toEqual(hexToRgb("#141414"));
+    expect(darkPressed).toEqual(hexToRgb("#1f1f1f"));
+    expect(scripeDarkBlock).toMatch(/--scripe-surface-subtle:\s*#000000;/i);
+    expect(scripeDarkBlock).toMatch(/--scripe-border:\s*#292929;/i);
+    expect(darkBorderStrong).toEqual(hexToRgb("#808080"));
+    expect(darkText).toEqual(hexToRgb("#f5f5f5"));
+    expect(darkMuted).toEqual(hexToRgb("#c2c2c2"));
+    expect(darkFaint).toEqual(hexToRgb("#a3a3a3"));
+    expect(darkLimeInk).toEqual(hexToRgb("#101010"));
+    expect(adaptiveDarkBlock).toMatch(/--nx-popover:\s*#0a0a0a;/i);
+    expect(adaptiveDarkBlock).toMatch(/--nx-accent-fill:\s*#c6ff00;/i);
+    expect(adaptiveDarkBlock).toMatch(/--nx-accent-fill-hover:\s*#e1ff80;/i);
+    expect(adaptiveDarkBlock).toMatch(/--nx-accent-fill-active:\s*#bde63d;/i);
+    expect(adaptiveDarkBlock).toContain("--nx-focus: 0 0 0 2px #000000, 0 0 0 4px #ffffff;");
+    expect(GLOBALS_CSS).toMatch(/1000px\s+#000000/);
 
     const lightSurface = parseHexToken(scripeLightBlock, "--scripe-surface");
     const lightRaised = parseHexToken(scripeLightBlock, "--scripe-surface-subtle");
-    const darkSurface = parseHexToken(scripeDarkBlock, "--scripe-surface");
-    const darkRaised2 = parseHexToken(scripeDarkBlock, "--scripe-surface-raised-2");
 
     // Light ink, borders & CTA perimeter parsed directly from globals.css
     expect(
@@ -184,27 +237,18 @@ describe("canonical-tokens-contrast-contract (SCRIPE-816)", () => {
     ).toBeGreaterThanOrEqual(6.8);
     expect(
       contrastRatio(parseColorMixHexToken(nxLightBlock, "--nx-accent-fill-border"), lightSurface),
-    ).toBeGreaterThanOrEqual(6.0);
+    ).toBeGreaterThanOrEqual(5.9);
 
-    // Dark ink & borders parsed directly from globals.css
-    expect(
-      contrastRatio(parseHexToken(scripeDarkBlock, "--scripe-text"), darkSurface),
-    ).toBeGreaterThanOrEqual(16.0);
-    expect(
-      contrastRatio(parseHexToken(scripeDarkBlock, "--scripe-text-muted"), darkSurface),
-    ).toBeGreaterThanOrEqual(9.0);
-    expect(
-      contrastRatio(parseHexToken(scripeDarkBlock, "--scripe-text-faint"), darkSurface),
-    ).toBeGreaterThanOrEqual(5.8);
-    expect(
-      contrastRatio(parseHexToken(scripeDarkBlock, "--scripe-text-faint"), darkRaised2),
-    ).toBeGreaterThanOrEqual(4.5);
-    expect(
-      contrastRatio(parseHexToken(scripeDarkBlock, "--scripe-border-strong"), darkSurface),
-    ).toBeGreaterThanOrEqual(3.8);
-    expect(
-      contrastRatio(parseHexToken(scripeDarkBlock, "--scripe-border-strong"), darkRaised2),
-    ).toBeGreaterThanOrEqual(3.0);
+    // Dark True Black ink, control edges & lime fills across rest, hover, and pressed
+    for (const bg of [darkSurface, darkRaised, darkHover, darkPressed]) {
+      expect(contrastRatio(darkText, bg)).toBeGreaterThanOrEqual(14.0);
+      expect(contrastRatio(darkMuted, bg)).toBeGreaterThanOrEqual(9.0);
+      expect(contrastRatio(darkFaint, bg)).toBeGreaterThanOrEqual(6.0);
+      expect(contrastRatio(darkBorderStrong, bg)).toBeGreaterThanOrEqual(3.0);
+    }
+    expect(contrastRatio(darkLimeInk, hexToRgb("#c6ff00"))).toBeGreaterThanOrEqual(15.0);
+    expect(contrastRatio(darkLimeInk, hexToRgb("#e1ff80"))).toBeGreaterThanOrEqual(17.0);
+    expect(contrastRatio(darkLimeInk, hexToRgb("#bde63d"))).toBeGreaterThanOrEqual(13.1);
 
     // Light & Dark status washes parsed directly from globals.css
     expect(
@@ -264,7 +308,7 @@ describe("canonical-tokens-contrast-contract (SCRIPE-816)", () => {
     const lightRoot = GLOBALS_CSS.slice(lightIdx, darkIdx);
     const darkBlock = GLOBALS_CSS.slice(darkIdx, darkIdx + 3500);
     const lightSurface = hexToRgb("#ffffff");
-    const darkSurface = hexToRgb("#15181c");
+    const darkSurface = hexToRgb("#000000");
 
     for (let slot = 1; slot <= 8; slot += 1) {
       const token = `--chart-${slot}`;

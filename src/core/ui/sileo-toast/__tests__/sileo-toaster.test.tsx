@@ -62,7 +62,7 @@ describe("SileoToaster — Component Viewport", () => {
     expect(mockToaster).toHaveBeenLastCalledWith(
       expect.objectContaining({
         options: expect.objectContaining({
-          fill: "#15181c",
+          fill: "#0a0a0a",
           styles: expect.objectContaining({
             description: expect.stringContaining("text-[#c5ccc6]"),
           }),

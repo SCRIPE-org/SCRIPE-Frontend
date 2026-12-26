@@ -683,7 +683,7 @@ describe("ScripeMainLayout — Single Operational SCRIPE Layout Shell (SCRIPE-82
     }
 
     // 2. CSS module uses 100% logical CSS (zero physical left/right margins/padding/radius)
-    //    and preserves opaque drawer surface, dark-chrome #c6ff00 focus ring, and RTL letter-spacing guard.
+    //    and preserves opaque drawer surface, two-tone nav chrome focus ring, and RTL letter-spacing guard.
     const cssSrc = fs.readFileSync(path.join(layoutDir, "scripe-main-layout.module.css"), "utf-8");
     expect(cssSrc).not.toMatch(
       /\b(margin-left|margin-right|padding-left|padding-right|border-top-left-radius)\b/,
@@ -692,7 +692,8 @@ describe("ScripeMainLayout — Single Operational SCRIPE Layout Shell (SCRIPE-82
       "height: calc(100dvh - var(--adaptive-top-h) - var(--tenant-banner-height, 0px))",
     );
     expect(cssSrc).toContain("border-start-start-radius: 16px");
-    expect(cssSrc).toContain("outline: 2px solid #c6ff00");
+    expect(cssSrc).toContain("0 0 0 2px var(--adaptive-nav-focus-gap)");
+    expect(cssSrc).toContain("0 0 0 4px var(--adaptive-nav-focus-ring)");
     expect(cssSrc).toContain("letter-spacing: 0 !important");
     expect(cssSrc).toContain("prefers-reduced-motion: reduce");
     expect(cssSrc).toContain('[data-reduced-motion="true"]');
