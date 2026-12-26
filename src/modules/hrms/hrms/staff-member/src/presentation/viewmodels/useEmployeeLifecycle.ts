@@ -2,6 +2,9 @@
 import { useState, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { fromDateInputValue } from "@core/common/utils";
+import { formatDateLocal } from "@core/ui/calendar-dates";
 import { hrmsContainer } from "../../../../di";
 import type { StaffMember } from "../../domain/entities/StaffMember";
 
@@ -13,6 +16,7 @@ export function useEmployeeLifecycle(
   isCurrent: () => boolean,
 ) {
   const { t } = useI18n();
+  const { success: toastSuccess } = useEnhancedToast();
   const queryClient = useQueryClient();
   const repo = hrmsContainer.staffMemberRepository;
   // Lifecycle Action Dialogs
@@ -29,7 +33,7 @@ export function useEmployeeLifecycle(
     newHomeBranchId: "",
     newPrimaryDepartmentId: "",
     newAdditionalDepartmentIds: [] as string[],
-    effectiveDate: new Date().toISOString().split("T")[0],
+    effectiveDate: formatDateLocal(new Date()),
     reason: "",
     notes: "",
   }));
@@ -38,7 +42,7 @@ export function useEmployeeLifecycle(
     newJobDefinitionId: "",
     newJobGradeId: "",
     newJobTitle: "",
-    effectiveDate: new Date().toISOString().split("T")[0],
+    effectiveDate: formatDateLocal(new Date()),
     isPromotion: false,
     reason: "",
     notes: "",
@@ -46,7 +50,7 @@ export function useEmployeeLifecycle(
 
   const [managerChangeForm, setManagerChangeForm] = useState(() => ({
     newDirectManagerId: "",
-    effectiveDate: new Date().toISOString().split("T")[0],
+    effectiveDate: formatDateLocal(new Date()),
     reason: "",
     notes: "",
   }));
@@ -58,7 +62,7 @@ export function useEmployeeLifecycle(
   });
 
   const [terminateForm, setTerminateForm] = useState(() => ({
-    endDate: new Date().toISOString().split("T")[0],
+    endDate: formatDateLocal(new Date()),
     terminationReason: "Resignation",
     terminationNotes: "",
   }));
@@ -69,7 +73,7 @@ export function useEmployeeLifecycle(
       newHomeBranchId: employee?.homeBranchId || "",
       newPrimaryDepartmentId: "",
       newAdditionalDepartmentIds: [],
-      effectiveDate: new Date().toISOString().split("T")[0],
+      effectiveDate: formatDateLocal(new Date()),
       reason: "",
       notes: "",
     });
@@ -91,6 +95,10 @@ export function useEmployeeLifecycle(
       setActionError(t("staffMember.profileErrors.targetBranch"));
       return;
     }
+    if (!transferForm.effectiveDate) {
+      setActionError(t("staffMember.profileErrors.effectiveDateRequired"));
+      return;
+    }
     setIsSubmittingAction(true);
     setActionError(null);
     try {
@@ -101,11 +109,12 @@ export function useEmployeeLifecycle(
         newHomeBranchId: transferForm.newHomeBranchId,
         newPrimaryDepartmentId: transferForm.newPrimaryDepartmentId || null,
         newAdditionalDepartmentIds: filteredTransferAdditionalIds,
-        effectiveDate: new Date(transferForm.effectiveDate).toISOString(),
+        effectiveDate: fromDateInputValue(transferForm.effectiveDate),
         reason: transferForm.reason.trim() || null,
         notes: transferForm.notes.trim() || null,
       });
       setIsTransferOpen(false);
+      toastSuccess?.(t("staffMember.profile.transferSuccess"));
       if (!isCurrent()) return;
       await queryClient.invalidateQueries({
         queryKey: ["employees", tenantScope],
@@ -127,6 +136,10 @@ export function useEmployeeLifecycle(
 
   const handleExecuteJobChange = async () => {
     if (!employee) return;
+    if (!jobChangeForm.effectiveDate) {
+      setActionError(t("staffMember.profileErrors.effectiveDateRequired"));
+      return;
+    }
     setIsSubmittingAction(true);
     setActionError(null);
     try {
@@ -134,12 +147,13 @@ export function useEmployeeLifecycle(
         newJobDefinitionId: jobChangeForm.newJobDefinitionId || null,
         newJobGradeId: jobChangeForm.newJobGradeId || null,
         newJobTitle: jobChangeForm.newJobTitle.trim() || null,
-        effectiveDate: new Date(jobChangeForm.effectiveDate).toISOString(),
+        effectiveDate: fromDateInputValue(jobChangeForm.effectiveDate),
         isPromotion: jobChangeForm.isPromotion,
         reason: jobChangeForm.reason.trim() || null,
         notes: jobChangeForm.notes.trim() || null,
       });
       setIsJobChangeOpen(false);
+      toastSuccess?.(t("staffMember.profile.jobChangeSuccess"));
       if (!isCurrent()) return;
       await queryClient.invalidateQueries({
         queryKey: ["employees", tenantScope],
@@ -156,16 +170,21 @@ export function useEmployeeLifecycle(
 
   const handleExecuteManagerChange = async () => {
     if (!employee) return;
+    if (!managerChangeForm.effectiveDate) {
+      setActionError(t("staffMember.profileErrors.effectiveDateRequired"));
+      return;
+    }
     setIsSubmittingAction(true);
     setActionError(null);
     try {
       await repo.changeManager(employee.id, {
         newDirectManagerId: managerChangeForm.newDirectManagerId || null,
-        effectiveDate: new Date(managerChangeForm.effectiveDate).toISOString(),
+        effectiveDate: fromDateInputValue(managerChangeForm.effectiveDate),
         reason: managerChangeForm.reason.trim() || null,
         notes: managerChangeForm.notes.trim() || null,
       });
       setIsManagerChangeOpen(false);
+      toastSuccess?.(t("staffMember.profile.managerChangeSuccess"));
       if (!isCurrent()) return;
       await queryClient.invalidateQueries({
         queryKey: ["employees", tenantScope],
@@ -196,11 +215,12 @@ export function useEmployeeLifecycle(
       await repo.evaluateProbation(employee.id, {
         outcome: probationForm.outcome,
         newProbationEndDate: probationForm.newProbationEndDate
-          ? new Date(probationForm.newProbationEndDate).toISOString()
+          ? fromDateInputValue(probationForm.newProbationEndDate)
           : null,
         notes: probationForm.notes.trim() || null,
       });
       setIsProbationOpen(false);
+      toastSuccess?.(t("staffMember.profile.probationSuccess"));
       if (!isCurrent()) return;
       await queryClient.invalidateQueries({
         queryKey: ["employees", tenantScope],
@@ -224,11 +244,12 @@ export function useEmployeeLifecycle(
     setActionError(null);
     try {
       await repo.terminate(employee.id, {
-        endDate: new Date(terminateForm.endDate).toISOString(),
+        endDate: fromDateInputValue(terminateForm.endDate),
         terminationReason: terminateForm.terminationReason,
         terminationNotes: terminateForm.terminationNotes.trim() || null,
       });
       setIsTerminateOpen(false);
+      toastSuccess?.(t("staffMember.profile.terminateSuccess"));
       if (!isCurrent()) return;
       await queryClient.invalidateQueries({
         queryKey: ["employees", tenantScope],

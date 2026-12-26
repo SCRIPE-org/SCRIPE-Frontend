@@ -10,11 +10,17 @@ import { useEmployeeProfileViewModel } from "./useEmployeeProfileViewModel";
 import { en } from "../../../locales/staff-member.en";
 import { ar } from "../../../locales/staff-member.ar";
 
+const toastSuccess = vi.hoisted(() => vi.fn());
 const repo = vi.hoisted(() => ({
   upsert: vi.fn(),
   getHistory: vi.fn().mockResolvedValue([{ id: "change" }]),
   getById: vi.fn(),
   update: vi.fn(),
+  transfer: vi.fn(),
+  changeJob: vi.fn(),
+  changeManager: vi.fn(),
+  evaluateProbation: vi.fn(),
+  terminate: vi.fn(),
   getBranchOptions: vi.fn().mockResolvedValue([]),
   getJobDefinitionOptions: vi.fn().mockResolvedValue([]),
   getJobGradeOptions: vi.fn().mockResolvedValue([]),
@@ -51,7 +57,9 @@ vi.mock("@core/providers/tenant-context-provider", () => ({
   useCurrentTenantId: () => "tenant-a",
 }));
 vi.mock("@core/routing/navigation", () => ({ useRouter: () => ({}) }));
-vi.mock("@core/hooks/use-enhanced-toast", () => ({ useEnhancedToast: () => ({}) }));
+vi.mock("@core/hooks/use-enhanced-toast", () => ({
+  useEnhancedToast: () => ({ success: toastSuccess }),
+}));
 let language: "ar" | "en" = "en";
 function translate(key: string) {
   return key
@@ -333,4 +341,190 @@ describe("employee profile", () => {
       }
     },
   );
+
+  it.each(["en", "ar"] as const)(
+    "renders all five lifecycle dialogs localized in %s with DD/MM/YYYY DatePickers and zero English leaks in Arabic",
+    async (locale) => {
+      language = locale;
+      const dict = (locale === "ar" ? ar : en).staffMember.profile;
+      const expectedDate =
+        locale === "ar"
+          ? new Intl.DateTimeFormat("ar-EG", {
+              day: "2-digit",
+              month: "2-digit",
+              year: "numeric",
+            }).format(new Date(2026, 11, 26))
+          : "26/12/2026";
+      const client = new QueryClient({
+        defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+      });
+      repo.getById.mockResolvedValue(
+        new StaffMember({
+          id: "emp-11",
+          isActive: true,
+          createdAt: "2026-12-26T00:00:00.000Z",
+          fullName: "Ahmed HRMS Test Updated",
+          hireDate: "2026-12-26T00:00:00.000Z",
+        }),
+      );
+      const { result } = renderHook(() => useEmployeeProfileViewModel("emp-11"), {
+        wrapper: ({ children }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        ),
+      });
+      try {
+        await waitFor(() => expect(result.current.employee).toBeTruthy());
+        act(() => {
+          result.current.setTransferForm((f) => ({ ...f, effectiveDate: "2026-12-26" }));
+          result.current.setJobChangeForm((f) => ({ ...f, effectiveDate: "2026-12-26" }));
+          result.current.setManagerChangeForm((f) => ({ ...f, effectiveDate: "2026-12-26" }));
+          result.current.setProbationForm((f) => ({
+            ...f,
+            outcome: "Extended",
+            newProbationEndDate: "2026-12-26",
+          }));
+          result.current.setTerminateForm((f) => ({ ...f, endDate: "2026-12-26" }));
+        });
+
+        const ui = render(<EmployeeLifecycleDialogs vm={result.current} />);
+        const dialogs = [
+          [result.current.setIsTransferOpen, dict.transferModalTitle, "transfer-effective-date"],
+          [result.current.setIsJobChangeOpen, dict.jobChangeModalTitle, "job-effective-date"],
+          [result.current.setIsManagerChangeOpen, dict.managerChangeModalTitle, "mgr-effective-date"],
+          [result.current.setIsProbationOpen, dict.probationModalTitle, "probation-extended-date"],
+          [result.current.setIsTerminateOpen, dict.terminateModalTitle, "terminate-date"],
+        ] as const;
+
+        for (const [toggle, title, dateId] of dialogs) {
+          act(() => toggle(true));
+          ui.rerender(<EmployeeLifecycleDialogs vm={result.current} />);
+          const dialog = screen.getByRole("dialog", { name: title });
+          expect(dialog).toBeTruthy();
+
+          const dateTrigger = document.getElementById(dateId)!;
+          expect(dateTrigger).toBeTruthy();
+          expect(dateTrigger.getAttribute("role")).toBe("combobox");
+          expect(dateTrigger.textContent).toContain(expectedDate);
+          expect(dateTrigger.textContent).not.toMatch(/Dec/i);
+
+          if (locale === "ar") {
+            const text = dialog.textContent ?? "";
+            for (const leaked of [
+              "Change Job Definition",
+              "Classify as Official Promotion",
+              "Change Direct Manager",
+              "Evaluate Probation Outcome",
+              "Terminate Employment",
+              "Processing...",
+              "Update Position",
+              "Assign Manager",
+              "Save Evaluation",
+              "Confirm Termination",
+              "Select Job",
+              "Select Grade",
+              "Select Outcome",
+              "Select Reason",
+            ]) {
+              expect(text).not.toContain(leaked);
+            }
+          }
+
+          act(() => toggle(false));
+          ui.rerender(<EmployeeLifecycleDialogs vm={result.current} />);
+        }
+      } finally {
+        language = "en";
+      }
+    },
+  );
+
+  it("validates effective date, sends UTC-midnight ISO payloads, and fires localized success toasts", async () => {
+    toastSuccess.mockClear();
+    language = "ar";
+    repo.transfer.mockResolvedValue(undefined);
+    repo.changeJob.mockResolvedValue(undefined);
+    repo.changeManager.mockResolvedValue(undefined);
+    repo.evaluateProbation.mockResolvedValue(undefined);
+    repo.terminate.mockResolvedValue(undefined);
+
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+    });
+    repo.getById.mockResolvedValue(
+      new StaffMember({
+        id: "emp-11",
+        isActive: true,
+        createdAt: "2026-12-26T00:00:00.000Z",
+        fullName: "Ahmed HRMS Test Updated",
+        hireDate: "2026-12-26T00:00:00.000Z",
+      }),
+    );
+    const { result } = renderHook(() => useEmployeeProfileViewModel("emp-11"), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+
+    try {
+      await waitFor(() => expect(result.current.employee).toBeTruthy());
+
+      // 1. Missing effectiveDate blocked on Change Job
+      act(() => result.current.setJobChangeForm((f) => ({ ...f, effectiveDate: "" })));
+      await act(() => result.current.handleExecuteJobChange());
+      expect(result.current.actionError).toBe(ar.staffMember.profileErrors.effectiveDateRequired);
+      expect(repo.changeJob).not.toHaveBeenCalled();
+
+      // 2. Missing effectiveDate blocked on Change Manager
+      act(() => result.current.setManagerChangeForm((f) => ({ ...f, effectiveDate: "" })));
+      await act(() => result.current.handleExecuteManagerChange());
+      expect(result.current.actionError).toBe(ar.staffMember.profileErrors.effectiveDateRequired);
+      expect(repo.changeManager).not.toHaveBeenCalled();
+
+      // 3. Missing effectiveDate blocked on Transfer
+      act(() =>
+        result.current.setTransferForm((f) => ({
+          ...f,
+          newHomeBranchId: "branch-1",
+          effectiveDate: "",
+        })),
+      );
+      await act(() => result.current.handleExecuteTransfer());
+      expect(result.current.actionError).toBe(ar.staffMember.profileErrors.effectiveDateRequired);
+      expect(repo.transfer).not.toHaveBeenCalled();
+
+      // 4. Probation Extended without end date blocked
+      act(() =>
+        result.current.setProbationForm({
+          outcome: "Extended",
+          newProbationEndDate: "",
+          notes: "",
+        }),
+      );
+      await act(() => result.current.handleExecuteProbation());
+      expect(result.current.actionError).toBe(ar.staffMember.profileErrors.probationEnd);
+      expect(repo.evaluateProbation).not.toHaveBeenCalled();
+
+      // 5. Valid Change Job submits UTC-midnight ISO and triggers Arabic success toast
+      act(() =>
+        result.current.setJobChangeForm((f) => ({
+          ...f,
+          newJobTitle: "Lead Engineer",
+          effectiveDate: "2026-12-28",
+          isPromotion: true,
+        })),
+      );
+      await act(() => result.current.handleExecuteJobChange());
+      expect(repo.changeJob).toHaveBeenCalledWith(
+        "emp-11",
+        expect.objectContaining({
+          newJobTitle: "Lead Engineer",
+          effectiveDate: "2026-12-28T00:00:00.000Z",
+          isPromotion: true,
+        }),
+      );
+      expect(toastSuccess).toHaveBeenCalledWith(ar.staffMember.profile.jobChangeSuccess);
+    } finally {
+      language = "en";
+    }
+  });
 });
