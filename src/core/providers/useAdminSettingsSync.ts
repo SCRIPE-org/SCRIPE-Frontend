@@ -229,37 +229,6 @@ function applyServerPreferencesToLocalCache(server: AccountPreferencesDto): bool
     localStorage.setItem(STORAGE_KEYS.DASHBOARD_SETTINGS, JSON.stringify(next));
   }
 
-  if (typeof server.sidebarCollapsedByDefault === "boolean") {
-    try {
-      localStorage.setItem(
-        STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED,
-        String(server.sidebarCollapsedByDefault),
-      );
-    } catch {
-      /* ignore restricted storage */
-    }
-  }
-  if (typeof server.themeMode === "string") {
-    const normalizedTheme = server.themeMode.trim().toLowerCase();
-    if (normalizedTheme === "light" || normalizedTheme === "dark" || normalizedTheme === "system") {
-      try {
-        localStorage.setItem(STORAGE_KEYS.PREF_THEME, normalizedTheme);
-      } catch {
-        /* ignore restricted storage */
-      }
-    }
-  }
-  if (typeof server.languageCode === "string") {
-    const normalizedLang = server.languageCode.trim().toLowerCase();
-    if (LANGUAGE_CODE_PATTERN.test(normalizedLang)) {
-      try {
-        localStorage.setItem(STORAGE_KEYS.PREF_LANG, normalizedLang);
-      } catch {
-        /* ignore restricted storage */
-      }
-    }
-  }
-
   return changed;
 }
 

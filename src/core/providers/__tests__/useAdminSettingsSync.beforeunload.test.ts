@@ -163,4 +163,26 @@ describe("useAdminSettingsSync beforeunload keepalive headers (BUG-03)", () => {
       vi.useRealTimers();
     }
   });
+
+  it("never clobbers Layer-3 tenant-default scr_pref_* keys when hydrating personal preferences", async () => {
+    localStorage.setItem(STORAGE_KEYS.PREF_THEME, "light");
+    localStorage.setItem(STORAGE_KEYS.PREF_LANG, "en");
+    localStorage.setItem(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED, "false");
+    mockApiGet.mockResolvedValue({
+      themeMode: "dark",
+      languageCode: "ar",
+      sidebarCollapsedByDefault: true,
+      fontSizeScale: "large",
+      rowVersion: "rv-personal-1",
+    });
+
+    renderHook(() => useAdminSettingsSync());
+    await vi.waitFor(() => {
+      expect(mockApiGet).toHaveBeenCalledWith("/v1/account/preferences");
+    });
+
+    expect(localStorage.getItem(STORAGE_KEYS.PREF_THEME)).toBe("light");
+    expect(localStorage.getItem(STORAGE_KEYS.PREF_LANG)).toBe("en");
+    expect(localStorage.getItem(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED)).toBe("false");
+  });
 });
