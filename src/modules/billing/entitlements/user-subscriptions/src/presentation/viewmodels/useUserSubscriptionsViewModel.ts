@@ -83,17 +83,19 @@ export function useUserSubscriptionsViewModel() {
       label: `${p.name} (${p.supportedCycles.join(", ") || "No cycles"} · ${p.formattedStartingPrice})`,
     }));
 
-  // ── Server-Search for Users (debounced combobox in Create form) ──────────────
-  // Queries the Users endpoint with a search term; returns FieldOption[] for the
-  // generic-form "server-select" field type.
+  // Keep the customer account ID unchanged when displaying the search results.
   const searchUsers = async (query: string): Promise<FieldOption[]> => {
     if (!query || query.trim().length < 2) return [];
     try {
-      const res = await userSubscriptionRepository.searchUsers(query);
-      return (res ?? []).map((u) => ({
-        value: u.id, // encrypted user ID — sent as-is to backend
-        label: `${u.name} (${u.email})`,
-      }));
+      const accounts = await userSubscriptionRepository.searchUsers(query);
+      return accounts.map(({ id, name, username, email }) => {
+        const title = name || username || email;
+        const detail = email || username;
+        return {
+          value: id,
+          label: detail && detail !== title ? `${title} (${detail})` : title,
+        };
+      });
     } catch {
       return [];
     }

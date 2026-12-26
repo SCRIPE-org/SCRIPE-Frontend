@@ -74,24 +74,14 @@ export class UserSubscriptionService implements IUserSubscriptionService {
     return this.api.post<{ id: string }>(USER_SUBSCRIPTIONS_ENDPOINTS.CHANGE_PLAN(id), data);
   }
 
-  /**
-   * Search users by name or email for the Create form user combobox.
-   * Queries the existing CUSTOMER_ACCOUNTS.LIST endpoint — returns the encrypted user ID
-   * plus display name and email.
-   */
+  /** Search customer accounts for the subscription form. */
   async searchUsers(query: string): Promise<UserSearchDto[]> {
     const url = buildUrl(USER_SUBSCRIPTIONS_ENDPOINTS.CUSTOMER_ACCOUNTS_LIST, {
       search: query,
       page: 1,
       pageSize: 20,
     });
-    const result = await this.api.get<{
-      items: { id: string; name: string; email: string }[];
-    }>(url);
-    return (result.items ?? []).map((u) => ({
-      id: u.id,
-      name: u.name ?? "",
-      email: u.email ?? "",
-    }));
+    const result = await this.api.get<PagedResult<UserSearchDto>>(url);
+    return result.items ?? [];
   }
 }

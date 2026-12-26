@@ -79,10 +79,11 @@ export class UserSubscriptionRepository implements IUserSubscriptionRepository {
    */
   async searchUsers(query: string): Promise<UserSearchResult[]> {
     const dtos = await this.service.searchUsers(query);
-    return dtos.map((u) => ({
-      id: u.id,
-      name: u.name,
-      email: u.email,
+    return dtos.map((account) => ({
+      id: account.id,
+      name: [account.firstName?.trim(), account.lastName?.trim()].filter(Boolean).join(" "),
+      username: account.username.trim(),
+      email: account.email?.trim() ?? "",
     }));
   }
 }

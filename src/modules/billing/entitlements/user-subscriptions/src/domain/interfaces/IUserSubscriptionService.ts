@@ -13,11 +13,14 @@ import type {
 import type { CreateUserSubscriptionRequest } from "../entities/UserSubscriptionRequests";
 import type { PagedResult, PaginationParams } from "@core/interfaces/common.interface";
 
-/** Lightweight user result for the searchable user combobox. */
+/** CustomerAccountListResponse returned by the subscription account search. */
 export interface UserSearchDto {
   id: string;
-  name: string;
-  email: string;
+  username: string;
+  firstName: string | null;
+  lastName: string | null;
+  email: string | null;
+  isActive: boolean;
 }
 
 /**
