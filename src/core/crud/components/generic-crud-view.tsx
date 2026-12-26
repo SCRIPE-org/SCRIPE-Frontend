@@ -207,6 +207,12 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     viewModel.items,
   );
 
+  // Screens can supply extra field-policy aliases. Apply the same predicate to
+  // dialog discovery and submission, including stale values from a saved draft.
+  const dialogFieldRestricted = config?.customTableProps?.restrictedFields?.length
+    ? effectiveIsFieldRestricted
+    : isFieldRestricted;
+
   // Wrap actions to use the generic individual action handler
   const rawActions = config?.getActions
     ? config.getActions(viewModel, t, handleDelete)
@@ -239,7 +245,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     model: viewModel,
     hostRecord: recordExperienceConfig ? activeDetailDrawerItem : null,
     intent: recordHostIntent,
-    isFieldRestricted,
+    isFieldRestricted: dialogFieldRestricted,
     effectiveIsFieldRestricted,
   });
   const { customFieldsForEdit } = dialogFields;
@@ -892,7 +898,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         entity={entity}
         title={title}
         {...dialogFields}
-        isFieldRestricted={isFieldRestricted}
+        isFieldRestricted={dialogFieldRestricted}
       />
 
       {!recordExperienceConfig && (

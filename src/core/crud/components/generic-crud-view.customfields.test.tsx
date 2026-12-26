@@ -99,6 +99,49 @@ function registerFakeCustomFieldsExtension(): CustomFieldsExtensionApi {
 }
 
 describe("GenericCrudView + entityTypeKey", () => {
+  it.each(["create", "edit"])(
+    "applies merged custom field restrictions to the %s dialog and submission",
+    async (mode) => {
+      const extension = registerFakeCustomFieldsExtension();
+      vi.mocked(extension.getFormFields).mockResolvedValue([
+        { name: "__cf__auditNote", label: "Audit note", type: "text" },
+        { name: "__cf__visible", label: "Visible note", type: "text" },
+      ]);
+      const editing = mode === "edit";
+      const vm = makeViewModel({
+        isCreateModalOpen: !editing,
+        isEditModalOpen: editing,
+        editingItem: editing ? { id: "existing-record-id" } : null,
+      });
+      // A stale draft can retain keys even when the corresponding input is hidden.
+      const draft = { __cf__auditNote: "private" };
+      const config: CrudConfig<{ id: string }> = {
+        titleKey: "t",
+        subtitleKey: "s",
+        columns: [{ key: "id", label: "Id" }],
+        resource: "compliance_data_inventory",
+        permissions: { canView: true, canCreate: true, canUpdate: true },
+        entityTypeKey: "compliance.data-inventory",
+        createFields: [{ name: "fieldName", label: "Field name", type: "text" }],
+        createInitialValues: draft,
+        editInitialValues: () => draft,
+        customTableProps: { restrictedFields: ["AUDITNOTE"] },
+      };
+      render(<GenericCrudView viewModel={vm} config={config} />);
+      fireEvent.change(await screen.findByLabelText("Visible note"), {
+        target: { value: "allowed" },
+      });
+      expect.soft(screen.queryByLabelText("Audit note")).not.toBeInTheDocument();
+      fireEvent.click(screen.getByText("common.save"));
+      await waitFor(() => expect(extension.saveValues).toHaveBeenCalled());
+      expect(extension.saveValues).toHaveBeenCalledWith(
+        "compliance.data-inventory",
+        editing ? "existing-record-id" : "new-record-id",
+        { visible: "allowed" },
+      );
+    },
+  );
+
   it("appends the custom field to the create form and saves its value after a successful create", async () => {
     const extension = registerFakeCustomFieldsExtension();
     const vm = makeViewModel();
