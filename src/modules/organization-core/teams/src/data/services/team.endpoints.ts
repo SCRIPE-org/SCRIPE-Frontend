@@ -10,6 +10,6 @@ export const TEAM_ENDPOINTS = {
   UPSERT_MEMBER: (id: string) => `${V1}/Teams/${encodeURIComponent(id)}/members`,
   REVOKE_MEMBER: (id: string, userId: string) =>
     `${V1}/Teams/${encodeURIComponent(id)}/members/${encodeURIComponent(userId)}`,
-  CURRENT_TENANT_ADMINS: `${V1}/users/current-tenant`,
-  TENANT_ADMINS: (tenantId: string) => `${V1}/users/byTenantId/${encodeURIComponent(tenantId)}`,
+  CURRENT_TENANT_USERS: `${V1}/users/current-tenant`,
+  TENANT_USERS: (tenantId: string) => `${V1}/users/byTenantId/${encodeURIComponent(tenantId)}`,
 } as const;

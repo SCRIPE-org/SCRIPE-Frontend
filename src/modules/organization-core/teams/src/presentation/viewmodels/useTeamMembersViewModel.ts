@@ -8,7 +8,7 @@ import { usePermissions } from "@core/providers/permission-provider";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { organizationCoreContainer } from "../../../../di";
 import type {
-  TeamAdminOption,
+  TeamUserOption,
   TeamMember,
   UpsertTeamMemberPayload,
 } from "../../domain/entities/Team";
@@ -21,7 +21,7 @@ export function useTeamMembersViewModel(teamId: string | null) {
   const repo = organizationCoreContainer.teamRepository;
   const [mutationError, setMutationError] = useState<string | null>(null);
 
-  const canReadAdmins =
+  const canReadUsers =
     isPlatformSuperAdmin || hasPermission(SYSTEM_PERMISSIONS.USERS_VIEW ?? "users.view");
 
   const membersQuery = useQuery<TeamMember[]>({
@@ -30,22 +30,22 @@ export function useTeamMembersViewModel(teamId: string | null) {
     enabled: Boolean(teamId),
   });
 
-  const adminsQuery = useQuery<TeamAdminOption[]>({
-    queryKey: ["organization-team-admin-options", tenantScope, activeTenantId],
-    queryFn: () => repo.getTenantAdminOptions(activeTenantId),
-    enabled: Boolean(teamId) && canReadAdmins,
+  const usersQuery = useQuery<TeamUserOption[]>({
+    queryKey: ["organization-team-user-options", tenantScope, activeTenantId],
+    queryFn: () => repo.getTenantUserOptions(activeTenantId),
+    enabled: Boolean(teamId) && canReadUsers,
     staleTime: 60_000,
   });
 
-  const adminOptions = useMemo(() => adminsQuery.data ?? [], [adminsQuery.data]);
+  const userOptions = useMemo(() => usersQuery.data ?? [], [usersQuery.data]);
 
-  const adminLookup = useMemo(() => {
-    const map = new Map<string, TeamAdminOption>();
-    for (const opt of adminOptions) {
+  const userLookup = useMemo(() => {
+    const map = new Map<string, TeamUserOption>();
+    for (const opt of userOptions) {
       map.set(opt.id, opt);
     }
     return map;
-  }, [adminOptions]);
+  }, [userOptions]);
 
   const upsertMutation = useMutation({
     mutationFn: (payload: UpsertTeamMemberPayload) => repo.upsertMember(teamId!, payload),
@@ -82,10 +82,10 @@ export function useTeamMembersViewModel(teamId: string | null) {
     isLoadingMembers: membersQuery.isLoading,
     membersError: membersQuery.error instanceof Error ? membersQuery.error.message : null,
     refetchMembers: membersQuery.refetch,
-    adminOptions,
-    adminLookup,
-    isLoadingAdmins: adminsQuery.isLoading,
-    canReadAdmins,
+    userOptions,
+    userLookup,
+    isLoadingUsers: usersQuery.isLoading,
+    canReadUsers,
     mutationError,
     clearMutationError: () => setMutationError(null),
     upsertMember: (payload: UpsertTeamMemberPayload) => upsertMutation.mutateAsync(payload),

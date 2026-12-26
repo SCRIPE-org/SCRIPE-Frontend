@@ -6,7 +6,7 @@ import type {
   UpdateTeamPayload,
   UpsertTeamMemberPayload,
 } from "../../domain/entities/Team";
-import type { ITeamService, TeamAdminListDto } from "../../domain/interfaces/ITeamService";
+import type { ITeamService, TeamUserListDto } from "../../domain/interfaces/ITeamService";
 import type { TeamDetailDto, TeamListResponseDto, TeamMemberDto } from "../models/TeamModel";
 import { TEAM_ENDPOINTS } from "./team.endpoints";
 
@@ -55,11 +55,11 @@ export class TeamService implements ITeamService {
     await this.api.delete(TEAM_ENDPOINTS.REVOKE_MEMBER(teamId, userId));
   }
 
-  async getTenantAdmins(tenantId?: string | null): Promise<TeamAdminListDto> {
+  async getTenantUsers(tenantId?: string | null): Promise<TeamUserListDto> {
     const base = tenantId
-      ? TEAM_ENDPOINTS.TENANT_ADMINS(tenantId)
-      : TEAM_ENDPOINTS.CURRENT_TENANT_ADMINS;
+      ? TEAM_ENDPOINTS.TENANT_USERS(tenantId)
+      : TEAM_ENDPOINTS.CURRENT_TENANT_USERS;
     const url = buildUrl(base, { page: 1, pageSize: 100 });
-    return this.api.get<TeamAdminListDto>(url);
+    return this.api.get<TeamUserListDto>(url);
   }
 }

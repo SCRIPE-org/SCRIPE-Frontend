@@ -614,7 +614,7 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
 
   // Operations Calendar — action permissions are checked independently.
   "/venue/calendar": [SYSTEM_PERMISSIONS.RESERVATION_VIEW],
-  "/venue/customers": [SYSTEM_PERMISSIONS.CUSTOMER_PARTY_VIEW],
+  "/venue/customers": [SYSTEM_PERMISSIONS.CUSTOMER_CONTACT_VIEW],
 
   // Canonical operational detail — enrichment and action permissions are checked independently.
   "/venue/bookings/[reservationId]": [SYSTEM_PERMISSIONS.RESERVATION_VIEW],

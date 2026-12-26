@@ -48,7 +48,7 @@ export interface UpsertTeamMemberPayload {
   validToUtc?: string | null;
 }
 
-export interface TeamAdminOption {
+export interface TeamUserOption {
   id: string;
   label: string;
   email?: string;

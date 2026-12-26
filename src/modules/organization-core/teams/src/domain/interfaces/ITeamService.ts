@@ -10,7 +10,7 @@ import type {
   TeamMemberDto,
 } from "../../data/models/TeamModel";
 
-export interface TeamAdminOptionDto {
+export interface TeamUserOptionDto {
   id: string;
   username?: string;
   firstName?: string | null;
@@ -18,8 +18,8 @@ export interface TeamAdminOptionDto {
   email?: string | null;
 }
 
-export interface TeamAdminListDto {
-  items: TeamAdminOptionDto[];
+export interface TeamUserListDto {
+  items: TeamUserOptionDto[];
 }
 
 export interface ITeamService {
@@ -31,5 +31,5 @@ export interface ITeamService {
   getMembers(teamId: string): Promise<TeamMemberDto[]>;
   upsertMember(teamId: string, payload: UpsertTeamMemberPayload): Promise<{ id: string }>;
   revokeMember(teamId: string, userId: string): Promise<void>;
-  getTenantAdmins(tenantId?: string | null): Promise<TeamAdminListDto>;
+  getTenantUsers(tenantId?: string | null): Promise<TeamUserListDto>;
 }

@@ -1,7 +1,7 @@
 import type {
   CreateTeamPayload,
   Team,
-  TeamAdminOption,
+  TeamUserOption,
   TeamDetail,
   TeamListParams,
   TeamMember,
@@ -28,5 +28,5 @@ export interface ITeamRepository {
   getMembers(teamId: string): Promise<TeamMember[]>;
   upsertMember(teamId: string, payload: UpsertTeamMemberPayload): Promise<string>;
   revokeMember(teamId: string, userId: string): Promise<void>;
-  getTenantAdminOptions(tenantId?: string | null): Promise<TeamAdminOption[]>;
+  getTenantUserOptions(tenantId?: string | null): Promise<TeamUserOption[]>;
 }

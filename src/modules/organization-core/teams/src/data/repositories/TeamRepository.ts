@@ -1,6 +1,6 @@
 import type {
   CreateTeamPayload,
-  TeamAdminOption,
+  TeamUserOption,
   TeamDetail,
   TeamListParams,
   TeamMember,
@@ -68,17 +68,17 @@ export class TeamRepository implements ITeamRepository {
     await this.service.revokeMember(teamId, userId);
   }
 
-  async getTenantAdminOptions(tenantId?: string | null): Promise<TeamAdminOption[]> {
-    const res = await this.service.getTenantAdmins(tenantId);
-    return (res.items ?? []).map((admin) => {
-      const fullName = [admin.firstName, admin.lastName].filter(Boolean).join(" ").trim();
-      const display = fullName || admin.username || admin.email || "Administrator";
-      const suffix = admin.email ? ` (${admin.email})` : "";
+  async getTenantUserOptions(tenantId?: string | null): Promise<TeamUserOption[]> {
+    const res = await this.service.getTenantUsers(tenantId);
+    return (res.items ?? []).map((user) => {
+      const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ").trim();
+      const display = fullName || user.username || user.email || "User";
+      const suffix = user.email ? ` (${user.email})` : "";
       return {
-        id: admin.id,
+        id: user.id,
         label: `${display}${suffix}`,
-        email: admin.email ?? undefined,
-        username: admin.username ?? display,
+        email: user.email ?? undefined,
+        username: user.username ?? display,
       };
     });
   }

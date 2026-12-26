@@ -34,7 +34,7 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
   const canUpdate = usePermission(ORGANIZATION_CORE_PERMISSIONS.TEAM_UPDATE);
   const vm = useTeamMembersViewModel(team?.id ?? null);
 
-  const [selectedAdminId, setSelectedAdminId] = useState("");
+  const [selectedUserId, setSelectedUserId] = useState("");
   const [isLead, setIsLead] = useState(false);
   const [validFromDate, setValidFromDate] = useState("");
   const [validToDate, setValidToDate] = useState("");
@@ -45,7 +45,7 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
     setValidationError(null);
     vm.clearMutationError();
 
-    if (!selectedAdminId) {
+    if (!selectedUserId) {
       setValidationError(t("teams.validation.adminRequired"));
       return;
     }
@@ -62,13 +62,13 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
 
     try {
       await vm.upsertMember({
-        userId: selectedAdminId,
+        userId: selectedUserId,
         isLead,
         validFromUtc,
         validToUtc,
       });
       toastSuccess(t("teams.memberSavedSuccess"));
-      setSelectedAdminId("");
+      setSelectedUserId("");
       setIsLead(false);
       setValidFromDate("");
       setValidToDate("");
@@ -125,17 +125,17 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
                 <div className="space-y-1 sm:col-span-3">
                   <Label>{t("teams.fields.admin")}</Label>
                   <Select
-                    value={selectedAdminId}
-                    onValueChange={setSelectedAdminId}
-                    disabled={vm.isSavingMember || vm.isLoadingAdmins}
+                    value={selectedUserId}
+                    onValueChange={setSelectedUserId}
+                    disabled={vm.isSavingMember || vm.isLoadingUsers}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder={t("teams.placeholders.selectAdmin")} />
                     </SelectTrigger>
                     <SelectContent>
-                      {vm.adminOptions.map((admin) => (
-                        <SelectItem key={admin.id} value={admin.id}>
-                          {admin.label}
+                      {vm.userOptions.map((user) => (
+                        <SelectItem key={user.id} value={user.id}>
+                          {user.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -201,7 +201,7 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
               </p>
             ) : (
               vm.members.map((member) => {
-                const resolvedAdmin = vm.adminLookup.get(member.userId);
+                const resolvedUser = vm.userLookup.get(member.userId);
                 return (
                   <div
                     key={member.id}
@@ -210,7 +210,7 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="truncate text-sm font-medium text-nx-ink">
-                          {resolvedAdmin ? resolvedAdmin.label : t("teams.adminUnavailable")}
+                          {resolvedUser ? resolvedUser.label : t("teams.adminUnavailable")}
                         </span>
                         {member.isLead ? (
                           <Badge variant="default" className="gap-1 text-[10px]">
