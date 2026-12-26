@@ -225,12 +225,12 @@ describe("Principal & tenant-bound deferred admin settings flush (LS-01)", () =>
     restoreBackingLocalStorage();
   });
 
-  it("consumes deferred settings ONLY when both principalId and tenantId match the active session", () => {
+  it("consumes deferred typed account preferences ONLY when both principalId and tenantId match the active session", () => {
     useAppStore.setState({
       isAuthenticated: true,
       user: { id: "admin-alpha", tenantId: "tenant-1" } as never,
     });
-    expect(stageDeferredAdminSettingsFlush('{"theme":"dark"}')).toBe(true);
+    expect(stageDeferredAdminSettingsFlush({ themeMode: "dark" })).toBe(true);
 
     // Different principal on same browser -> must discard without returning payload
     useAppStore.setState({
@@ -245,18 +245,39 @@ describe("Principal & tenant-bound deferred admin settings flush (LS-01)", () =>
       isAuthenticated: true,
       user: { id: "admin-alpha", tenantId: "tenant-1" } as never,
     });
-    stageDeferredAdminSettingsFlush('{"density":"compact"}');
+    stageDeferredAdminSettingsFlush({ interfaceDensity: "compact" });
     broadcastTenantContext("tenant-2");
     expect(consumeDeferredAdminSettingsFlush()).toBeNull();
 
-    // Legacy raw unscoped JSON -> must discard
+    // Legacy raw unscoped JSON -> must discard fail-closed
     broadcastTenantContext(null);
     window.localStorage.setItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH, '{"theme":"light"}');
     expect(consumeDeferredAdminSettingsFlush()).toBeNull();
 
+    // Legacy adminSettingsJson envelope -> must discard fail-closed
+    window.localStorage.setItem(
+      STORAGE_KEYS.PENDING_SETTINGS_FLUSH,
+      JSON.stringify({
+        __scripeDeferredFlushV1: true,
+        principalId: "admin-alpha",
+        tenantId: "tenant-1",
+        adminSettingsJson: '{"theme":"dark"}',
+        savedAt: Date.now(),
+      }),
+    );
+    expect(consumeDeferredAdminSettingsFlush()).toBeNull();
+
     // Matching principal + matching tenant -> succeeds and removes envelope
-    stageDeferredAdminSettingsFlush('{"theme":"dark","density":"compact"}');
-    expect(consumeDeferredAdminSettingsFlush()).toBe('{"theme":"dark","density":"compact"}');
+    stageDeferredAdminSettingsFlush({
+      themeMode: "dark",
+      interfaceDensity: "compact",
+      sidebarCollapsedByDefault: true,
+    });
+    expect(consumeDeferredAdminSettingsFlush()).toEqual({
+      themeMode: "dark",
+      interfaceDensity: "compact",
+      sidebarCollapsedByDefault: true,
+    });
     expect(window.localStorage.getItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH)).toBeNull();
   });
 });
