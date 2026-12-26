@@ -4,7 +4,6 @@
  * Each submodule defines its own co-located *.endpoints.ts file in src/data/services/.
  * This file aggregates them for module-level reference and backward compatibility.
  */
-import { PARTY_ENDPOINTS } from "./contact/src/data/services/party.endpoints";
 import { CONTACT_ENDPOINTS } from "./contact/src/data/services/contact.endpoints";
 import { PERSON_PROFILE_ENDPOINTS } from "@modules/contacts/person-profile/src/data/services/person-profile.endpoints";
 import { ORGANIZATION_PROFILE_ENDPOINTS } from "@modules/contacts/organization-profile/src/data/services/organization-profile.endpoints";
@@ -24,7 +23,6 @@ export const CONTACTS_ENDPOINTS = {
 } as const;
 
 export {
-  PARTY_ENDPOINTS,
   CONTACT_ENDPOINTS,
   PERSON_PROFILE_ENDPOINTS,
   ORGANIZATION_PROFILE_ENDPOINTS,
