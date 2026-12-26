@@ -26,7 +26,7 @@ const {
     getAll: vi.fn(),
     getCurrentTenantRoles: vi.fn(),
     getById: vi.fn(),
-    getAdminCount: vi.fn().mockResolvedValue(0),
+    getUserCount: vi.fn().mockResolvedValue(0),
     create: vi.fn(),
     createInCurrentTenant: vi.fn(),
     update: vi.fn(),
@@ -256,7 +256,7 @@ describe("Role mapper, service 204 safety & CRUD Sudo/toast behavior", () => {
 
   it("RoleDeleteDialog stays open on Confirm-click rejection / SudoCancelledError and only closes when onConfirm succeeds", async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    mockRoleRepo.getAdminCount.mockResolvedValue(0);
+    mockRoleRepo.getUserCount.mockResolvedValue(0);
     const onOpenChange = vi.fn();
     const onConfirm = vi
       .fn<(fallbackRoleId?: string) => Promise<void>>()

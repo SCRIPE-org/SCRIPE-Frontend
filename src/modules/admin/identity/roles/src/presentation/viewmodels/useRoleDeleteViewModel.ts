@@ -5,6 +5,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { useActiveTenantIdSafe } from "@core/hooks/use-active-tenant-scope";
 import { usePermissions } from "@core/hooks/use-permission";
 import { identityContainer } from "@modules/identity/di";
+import { useRoleUserCountQuery } from "./useRoleUserCountQuery";
 
 interface UseRoleDeleteViewModelProps {
   roleId?: string;
@@ -22,14 +23,11 @@ export function useRoleDeleteViewModel({ roleId, tenantId, open }: UseRoleDelete
   const scopeKey = tenantId ?? userTenantId ?? "platform";
   const { isPlatformSuperAdmin } = usePermissions();
 
-  // Fetch admin count for this role
-  const { data: adminCount = 0, isLoading: isLoadingCount } = useQuery({
-    queryKey: ["role-admin-count", roleId, scopeKey],
-    queryFn: async () => {
-      if (!roleId) return 0;
-      return identityContainer.roleRepository.getAdminCount(roleId);
-    },
-    enabled: open && !!roleId,
+  // Fetch user count for this role
+  const { data: userCount = 0, isLoading: isLoadingCount } = useRoleUserCountQuery({
+    roleId,
+    scopeKey,
+    enabled: open,
   });
 
   // Fetch other roles in the same tenant for fallback selection (sorted ascending by priority: 0 = highest)
@@ -56,14 +54,14 @@ export function useRoleDeleteViewModel({ roleId, tenantId, open }: UseRoleDelete
             (a.priority ?? Number.MAX_SAFE_INTEGER) - (b.priority ?? Number.MAX_SAFE_INTEGER),
         );
     },
-    enabled: open && !!roleId && adminCount > 0,
+    enabled: open && !!roleId && userCount > 0,
   });
 
   return {
     t,
     language,
-    adminCount,
+    userCount,
     availableRoles,
-    isLoading: isLoadingCount || (adminCount > 0 && isLoadingRoles),
+    isLoading: isLoadingCount || (userCount > 0 && isLoadingRoles),
   };
 }

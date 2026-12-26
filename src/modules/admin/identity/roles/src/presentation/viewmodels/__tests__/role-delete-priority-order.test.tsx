@@ -8,7 +8,7 @@ import { Role } from "../../../domain/entities/Role";
 
 const { mockRoleRepository } = vi.hoisted(() => ({
   mockRoleRepository: {
-    getAdminCount: vi.fn(),
+    getUserCount: vi.fn(),
     getCurrentTenantRoles: vi.fn(),
     getAll: vi.fn(),
   },
@@ -60,7 +60,7 @@ describe("useRoleDeleteViewModel fallback picker scoping and priority sorting", 
     queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
-    mockRoleRepository.getAdminCount.mockResolvedValue(2);
+    mockRoleRepository.getUserCount.mockResolvedValue(2);
     const unorderedRoles = [
       makeRole("r-emp", "Employee", 900),
       makeRole("r-target", "Deleted Role", 50),

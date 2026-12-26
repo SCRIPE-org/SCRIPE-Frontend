@@ -27,7 +27,7 @@ export interface RoleInfoCardProps {
   isLoading: boolean;
   selectedCount: number;
   totalCount: number;
-  adminCount?: number;
+  userCount?: number;
   className?: string;
 }
 
@@ -40,7 +40,7 @@ export function RoleInfoCard({
   isLoading,
   selectedCount,
   totalCount,
-  adminCount,
+  userCount,
   className = "lg:sticky lg:top-4 lg:self-start",
 }: RoleInfoCardProps) {
   const { t, language } = useI18n();
@@ -135,7 +135,7 @@ export function RoleInfoCard({
                 </div>
               </div>
 
-              {adminCount !== undefined && adminCount > 0 && (
+              {userCount !== undefined && userCount > 0 && (
                 <div>
                   <p className="text-xs font-medium uppercase tracking-wide text-nx-ink-3">
                     {t("roles.activeUsers") || "Assigned Users"}
@@ -145,7 +145,7 @@ export function RoleInfoCard({
                     className="mt-1.5 flex w-fit items-center gap-1.5 tabular-nums"
                   >
                     <Users className="h-3 w-3" aria-hidden="true" />
-                    <span>{adminCount}</span>
+                    <span>{userCount}</span>
                   </Badge>
                 </div>
               )}

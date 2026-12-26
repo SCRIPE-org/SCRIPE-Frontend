@@ -155,8 +155,8 @@ export class RoleRepository implements IRoleRepository {
     return this.service.bulkDelete(ids);
   }
 
-  async getAdminCount(roleId: string): Promise<number> {
-    return this.service.getAdminCount(roleId);
+  async getUserCount(roleId: string): Promise<number> {
+    return this.service.getUserCount(roleId);
   }
 
   async clone(roleId: string, request: CloneRoleRequest): Promise<string> {

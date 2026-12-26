@@ -19,7 +19,7 @@ const {
   mockRoleRepository: {
     getById: vi.fn(),
     getRolePermissions: vi.fn(),
-    getAdminCount: vi.fn().mockResolvedValue(0),
+    getUserCount: vi.fn().mockResolvedValue(0),
     getCurrentTenantAvailablePermissionsGrouped: vi.fn(),
     getTenantAvailablePermissionsGrouped: vi.fn(),
     assignPermissions: vi.fn().mockResolvedValue(undefined),
