@@ -612,6 +612,88 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
     expect(mirrored._settingsVersion).toBe(5);
   });
 
+  it("fails closed when allowUserPreferenceOverride is true but allowedUserPreferencePathsJson is malformed, while preserving absent allowlists", async () => {
+    mockApiGet
+      .mockResolvedValueOnce({
+        tenantId: "t-malformed",
+        name: "Malformed Policy Club",
+        companyName: "Malformed Policy Club",
+        allowUserPreferenceOverride: true,
+        allowedUserPreferencePathsJson: "{broken-json",
+        isSafeMode: false,
+        settingsVersion: 2,
+      })
+      .mockResolvedValueOnce({
+        tenantId: "t-malformed",
+        name: "Malformed Policy Club",
+        companyName: "Malformed Policy Club",
+        allowUserPreferenceOverride: true,
+        allowedUserPreferencePathsJson: null,
+        allowedAdminSettingsJson: null,
+        isSafeMode: false,
+        settingsVersion: 3,
+      });
+
+    render(
+      <TenantBrandingProvider>
+        <BrandingProbe />
+      </TenantBrandingProvider>,
+    );
+
+    await waitFor(() => {
+      const mirrored = JSON.parse(storageBacking.get(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS) || "{}");
+      expect(mirrored._settingsVersion).toBe(2);
+      expect(mirrored._allowAdminOverride).toBe(false);
+      expect(mirrored._allowedAdminPaths).toBeNull();
+    });
+
+    await act(async () => {
+      window.dispatchEvent(new Event("tenant-branding-refresh"));
+    });
+
+    await waitFor(() => {
+      const mirrored = JSON.parse(storageBacking.get(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS) || "{}");
+      expect(mirrored._settingsVersion).toBe(3);
+      expect(mirrored._allowAdminOverride).toBe(true);
+      expect(mirrored._allowedAdminPaths).toBeNull();
+    });
+  });
+
+  it("clears each missing scr_pref_* tenant default independently while preserving valid sibling values including false", async () => {
+    storageBacking.set(STORAGE_KEYS.PREF_THEME, "light");
+    storageBacking.set(STORAGE_KEYS.PREF_LANG, "ar");
+    storageBacking.set(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED, "true");
+
+    mockApiGet.mockResolvedValueOnce({
+      tenantId: "t-partial-defaults",
+      name: "Partial Defaults Club",
+      companyName: "Partial Defaults Club",
+      defaultThemeMode: "dark",
+      defaultLanguage: null,
+      defaultSidebarCollapsed: false,
+      dashboardThemeJson: null,
+      allowUserPreferenceOverride: true,
+      isSafeMode: false,
+      settingsVersion: 4,
+    });
+
+    render(
+      <TenantBrandingProvider>
+        <BrandingProbe />
+      </TenantBrandingProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("default-theme").textContent).toBe("dark");
+      expect(screen.getByTestId("default-lang").textContent).toBe("none");
+      expect(screen.getByTestId("default-sidebar").textContent).toBe("false");
+    });
+
+    expect(storageBacking.get(STORAGE_KEYS.PREF_THEME)).toBe("dark");
+    expect(storageBacking.get(STORAGE_KEYS.PREF_LANG)).toBeUndefined();
+    expect(storageBacking.get(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED)).toBe("false");
+  });
+
   it("discards stale in-flight branding responses on context transition and refetches in place while keeping logout fetch-free", async () => {
     let resolveStale!: (value: Record<string, unknown>) => void;
     const stalePromise = new Promise<Record<string, unknown>>((resolve) => {

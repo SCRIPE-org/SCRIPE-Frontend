@@ -1579,4 +1579,77 @@ describe("Branding partial-update preservation and security-policy endpoint isol
       mockAdminContext.isImpersonating = false;
     }
   });
+
+  it("preserves unrelated legacy defaults in PREF_DASHBOARD_SETTINGS mirror while sending typed-only display prefs payload", async () => {
+    const storageBacking = new Map<string, string>();
+    storageBacking.set(
+      STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
+      JSON.stringify({
+        spacingSize: "spacious",
+        _allowAdminOverride: false,
+        _allowedAdminPaths: ["colorTheme"],
+        _settingsVersion: 7,
+      }),
+    );
+    const getSpy = vi
+      .spyOn(window.localStorage, "getItem")
+      .mockImplementation((key: string) => storageBacking.get(key) ?? null);
+    const setSpy = vi
+      .spyOn(window.localStorage, "setItem")
+      .mockImplementation((key: string, val: string) => {
+        storageBacking.set(key, val);
+      });
+
+    mockTenantSettingsRepo.getMySettings.mockResolvedValueOnce({
+      kind: "ok",
+      value: {
+        ...DEFAULT_TENANT_SETTINGS,
+        dashboardThemeJson: JSON.stringify({ spacingSize: "spacious", theme: "light" }),
+        rowVersion: "rv-legacy-1",
+      },
+    });
+    mockCustomizationService.saveTenantDisplayPrefs.mockResolvedValueOnce(undefined);
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = createQueryWrapper(client);
+    try {
+      const { result } = renderHook(() => useCustomizationViewModel(), { wrapper });
+      act(() => {
+        result.current.updatePrefsField("theme", "dark");
+        result.current.updatePrefsField("language", "ar");
+        result.current.updatePrefsField("sidebarCollapsed", true);
+      });
+      act(() => {
+        result.current.saveAdminPrefs();
+      });
+
+      await waitFor(() => {
+        expect(mockCustomizationService.saveTenantDisplayPrefs).toHaveBeenCalledTimes(1);
+      });
+      expect(mockCustomizationService.saveTenantDisplayPrefs).toHaveBeenCalledWith(
+        {
+          defaultThemeMode: "dark",
+          defaultLanguage: "ar",
+          defaultSidebarCollapsed: true,
+        },
+        "rv-legacy-1",
+      );
+
+      await waitFor(() => {
+        const mirrored = JSON.parse(
+          storageBacking.get(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS) || "{}",
+        );
+        expect(mirrored.theme).toBe("dark");
+        expect(mirrored.language).toBe("ar");
+        expect(mirrored.sidebarCollapsed).toBe(true);
+        expect(mirrored.spacingSize).toBe("spacious");
+        expect(mirrored._allowAdminOverride).toBe(false);
+        expect(mirrored._allowedAdminPaths).toEqual(["colorTheme"]);
+        expect(mirrored._settingsVersion).toBe(7);
+      });
+    } finally {
+      getSpy.mockRestore();
+      setSpy.mockRestore();
+    }
+  });
 });

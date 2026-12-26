@@ -13,6 +13,7 @@ import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useAppStore } from "@core/store/useAppStore";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import {
+  mergeDashboardThemePrefsJson,
   readSafeStorageItem,
   writeDashboardThemeStorageMirror,
   writeSafeStorageItem,
@@ -202,26 +203,28 @@ export function useCustomizationViewModel() {
         defaultSidebarCollapsed: prefs.sidebarCollapsed,
       };
       await customizationService.saveTenantDisplayPrefs(typedPayload, liveSettings.rowVersion);
-      return typedPayload;
+      return {
+        typedPayload,
+        existingLegacyThemeJson: liveSettings.dashboardThemeJson ?? null,
+      };
     },
-    onSuccess: (typedPayload, savedPrefs) => {
+    onSuccess: ({ typedPayload, existingLegacyThemeJson }, savedPrefs) => {
       toastSuccess({ title: t("tenantSettings.customization.prefsSaved") });
 
-      // 1. Write scr_pref_* keys (tenant fallback defaults) and preserve client lock metadata
+      // 1. Write scr_pref_* keys (tenant fallback defaults) and preserve unrelated legacy
+      //    appearance defaults + client lock metadata in the local storage mirror.
       writeSafeStorageItem(STORAGE_KEYS.PREF_THEME, savedPrefs.theme);
       writeSafeStorageItem(STORAGE_KEYS.PREF_LANG, savedPrefs.language);
       writeSafeStorageItem(
         STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED,
         String(savedPrefs.sidebarCollapsed),
       );
-      writeDashboardThemeStorageMirror(
-        STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
-        JSON.stringify({
-          theme: savedPrefs.theme,
-          language: savedPrefs.language,
-          sidebarCollapsed: savedPrefs.sidebarCollapsed,
-        }),
-      );
+      const { json: mirroredDefaultsJson } = mergeDashboardThemePrefsJson(existingLegacyThemeJson, {
+        theme: savedPrefs.theme,
+        language: savedPrefs.language,
+        sidebarCollapsed: savedPrefs.sidebarCollapsed,
+      });
+      writeDashboardThemeStorageMirror(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, mirroredDefaultsJson);
       queryClient.setQueryData<Record<string, unknown> | undefined>(
         tenantSettingsKeys.my(),
         (prev) => (prev ? { ...prev, ...typedPayload } : prev),

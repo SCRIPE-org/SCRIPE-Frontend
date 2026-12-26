@@ -449,22 +449,22 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
     if (typeof window === "undefined" || !branding || brandingSource !== "authenticated") return;
 
     try {
-      // 1. Write basic pref keys (or clear stale tenant keys when tenant defaults are empty)
+      // 1. Write basic pref keys (or clear each stale tenant key independently when unset)
       const effectiveDefaultTheme =
         defaultThemeMode ?? (governedThemeMode !== "system" ? governedThemeMode : null);
       if (effectiveDefaultTheme) {
         localStorage.setItem(STORAGE_KEYS.PREF_THEME, effectiveDefaultTheme);
-      } else if (!resolvedDefaults.hasAnySource) {
+      } else {
         localStorage.removeItem(STORAGE_KEYS.PREF_THEME);
       }
       if (defaultLanguage) {
         localStorage.setItem(STORAGE_KEYS.PREF_LANG, defaultLanguage);
-      } else if (!resolvedDefaults.hasAnySource) {
+      } else {
         localStorage.removeItem(STORAGE_KEYS.PREF_LANG);
       }
       if (defaultSidebarCollapsed !== null) {
         localStorage.setItem(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED, String(defaultSidebarCollapsed));
-      } else if (!resolvedDefaults.hasAnySource) {
+      } else {
         localStorage.removeItem(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED);
       }
 
@@ -516,7 +516,6 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
     defaultThemeMode,
     defaultLanguage,
     defaultSidebarCollapsed,
-    resolvedDefaults.hasAnySource,
     legacyAppearanceKey,
     governedThemeMode,
     resolvedPolicy.allowUserPreferenceOverride,

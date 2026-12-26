@@ -66,21 +66,53 @@ function normalizeLanguage(value: unknown): TenantDefaultLanguage | null {
   return null;
 }
 
-/**
- * Safely parses a JSON array of allowed preference path strings, failing closed to `null`.
- */
-export function parseAllowedUserPreferencePaths(raw: string | null | undefined): string[] | null {
-  if (!raw || typeof raw !== "string") return null;
+type ParsedAllowedPathsPolicy =
+  | { kind: "absent" }
+  | { kind: "valid"; paths: string[] }
+  | { kind: "invalid" };
+
+function parseAllowedPathsPolicy(raw: string | null | undefined): ParsedAllowedPathsPolicy {
+  if (raw === null || raw === undefined) return { kind: "absent" };
+  if (typeof raw !== "string") return { kind: "invalid" };
+  if (raw.trim().length === 0) return { kind: "absent" };
+
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return null;
-    const valid = parsed.filter(
-      (item): item is string => typeof item === "string" && item.trim().length > 0,
-    );
-    return valid;
+    let candidateArray: unknown;
+    if (Array.isArray(parsed)) {
+      candidateArray = parsed;
+    } else if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      const obj = parsed as Record<string, unknown>;
+      const keys = Object.keys(obj);
+      if (keys.length === 1 && keys[0] === "allowedPaths" && Array.isArray(obj.allowedPaths)) {
+        candidateArray = obj.allowedPaths;
+      } else {
+        return { kind: "invalid" };
+      }
+    } else {
+      return { kind: "invalid" };
+    }
+
+    const paths: string[] = [];
+    for (const item of candidateArray as unknown[]) {
+      if (typeof item !== "string" || item.trim().length === 0) {
+        return { kind: "invalid" };
+      }
+      paths.push(item);
+    }
+    return { kind: "valid", paths };
   } catch {
-    return null;
+    return { kind: "invalid" };
   }
+}
+
+/**
+ * Safely parses a JSON array (or documented `{ allowedPaths: string[] }` object) of allowed
+ * preference path strings, failing closed to `null` when absent or malformed.
+ */
+export function parseAllowedUserPreferencePaths(raw: string | null | undefined): string[] | null {
+  const result = parseAllowedPathsPolicy(raw);
+  return result.kind === "valid" ? result.paths : null;
 }
 
 /**
@@ -168,10 +200,21 @@ export function resolveTenantOverridePolicy(
         ? input.allowedAdminSettingsJson
         : null;
 
+  const parsedPolicy = parseAllowedPathsPolicy(allowedUserPreferencePathsJson);
+  if (parsedPolicy.kind === "invalid") {
+    // Fail closed: malformed JSON or invalid shape must disable user overrides rather than
+    // collapsing to `null` / `[]` (which mergeSettings treats as unrestricted).
+    return {
+      allowUserPreferenceOverride: false,
+      allowedUserPreferencePathsJson,
+      allowedPaths: null,
+    };
+  }
+
   return {
     allowUserPreferenceOverride,
     allowedUserPreferencePathsJson,
-    allowedPaths: parseAllowedUserPreferencePaths(allowedUserPreferencePathsJson),
+    allowedPaths: parsedPolicy.kind === "valid" ? parsedPolicy.paths : null,
   };
 }
 
