@@ -51,6 +51,8 @@ interface DatePickerProps {
   isDateDisabled?: (date: Date) => boolean;
   /** Optional visual variant override (defaults to "default"). */
   variant?: DatePickerVariant;
+  /** Explicit BCP-47 locale override for display formatting; defaults to `resolveIntlLocale(language)`. */
+  locale?: string;
   "aria-invalid"?: boolean | "true" | "false";
   "aria-label"?: string;
   "aria-describedby"?: string;
@@ -143,6 +145,7 @@ export function DatePicker({
   maxDate,
   isDateDisabled,
   variant: variantProp,
+  locale: localeProp,
   "aria-invalid": ariaInvalid,
   "aria-label": ariaLabelProp,
   "aria-describedby": ariaDescribedByProp,
@@ -259,7 +262,7 @@ export function DatePicker({
       }
 
       try {
-        const locale = resolveIntlLocale(language);
+        const locale = localeProp ?? resolveIntlLocale(language);
         const options: Intl.DateTimeFormatOptions = {
           day: "2-digit",
           month: "2-digit",
@@ -276,7 +279,7 @@ export function DatePicker({
         return t("common.invalidDate");
       }
     },
-    [language, type, t],
+    [language, localeProp, type, t],
   );
 
   const calendarId = `calendar-${id || "datepicker"}`;

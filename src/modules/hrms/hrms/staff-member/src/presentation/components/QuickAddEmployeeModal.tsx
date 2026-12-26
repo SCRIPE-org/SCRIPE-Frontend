@@ -15,6 +15,9 @@ import {
 } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
+import { DatePicker } from "@core/ui/date-picker";
+import { formatDateLocal } from "@core/ui/calendar-dates";
+import { fromDateInputValue } from "@core/common/utils";
 import { PhoneInput } from "@core/ui/phone-input";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
@@ -22,6 +25,7 @@ import { Switch } from "@core/ui/switch";
 import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { OptionItem } from "../../domain/interfaces/IStaffMemberService";
+import { getHrmsDateLocale } from "../../../../shared/utils/hrmsDateFormat";
 import {
   validateHrmsPhone,
   getValidationErrorText,
@@ -65,7 +69,7 @@ export function QuickAddEmployeeModal({
   const [jobDefinitionId, setJobDefinitionId] = useState("");
   const [jobGradeId, setJobGradeId] = useState("");
   const [directManagerId, setDirectManagerId] = useState("");
-  const [hireDate, setHireDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [hireDate, setHireDate] = useState(() => formatDateLocal(new Date()));
   const [isActive, setIsActive] = useState(true);
   const [showContracting, setShowContracting] = useState(false);
   const [workerCategory, setWorkerCategory] = useState("0");
@@ -128,7 +132,7 @@ export function QuickAddEmployeeModal({
         jobDefinitionId: jobDefinitionId || null,
         jobGradeId: jobGradeId || null,
         directManagerId: directManagerId || null,
-        hireDate: new Date(hireDate).toISOString(),
+        hireDate: fromDateInputValue(hireDate),
         isActive,
         workerCategory: Number(workerCategory),
         tradeSpecialty: tradeSpecialty.trim() || null,
@@ -325,15 +329,16 @@ export function QuickAddEmployeeModal({
 
               {/* Hire Date */}
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-nx-ink-2">
+                <Label htmlFor="quick-add-hire-date" className="text-xs font-medium text-nx-ink-2">
                   {t("staffMember.quickAdd.hireDate")} <span className="text-destructive">*</span>
                 </Label>
-                <Input
-                  type="date"
+                <DatePicker
+                  id="quick-add-hire-date"
                   value={hireDate}
-                  onChange={(e) => setHireDate(e.target.value)}
+                  onChange={setHireDate}
+                  locale={getHrmsDateLocale(language)}
                   required
-                  className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi"
+                  aria-label={t("staffMember.quickAdd.hireDate")}
                 />
               </div>
 

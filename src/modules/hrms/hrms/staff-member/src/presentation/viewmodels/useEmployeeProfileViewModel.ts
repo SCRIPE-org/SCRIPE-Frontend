@@ -371,7 +371,9 @@ export function useEmployeeProfileViewModel(id: string) {
                     firstName: updatedFirstName,
                     lastName: updatedLastName,
                     email: formData.email.trim() || null,
-                    phone: formData.phone.trim() || null,
+                    phone: formData.phone.trim()
+                      ? (phoneValidation.normalized ?? formData.phone.trim())
+                      : null,
                     hireDate: formData.hireDate ? new Date(formData.hireDate).toISOString() : null,
                     homeBranchId: formData.homeBranchId || null,
                     homeBranchName: formData.homeBranchId
