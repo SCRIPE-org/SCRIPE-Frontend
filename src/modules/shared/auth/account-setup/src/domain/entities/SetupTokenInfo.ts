@@ -10,7 +10,7 @@ import { mapLegacySetupPolicy, type PasswordPolicyModel } from "@core/common/pas
 
 /** Raw hydrated account-setup invitation payload returned by the backend validation endpoint. */
 export interface SetupTokenInfoData {
-  adminUsername: string;
+  username: string;
   tenantName: string;
   email: string;
   isValid: boolean;
@@ -21,7 +21,7 @@ export interface SetupTokenInfoData {
   passwordRequireNumber?: boolean;
   passwordRequireSpecial?: boolean;
   passwordPolicy?: import("@core/common/password-policy").PasswordPolicyModel | null;
-  adminId?: string;
+  userId?: string;
   firstName?: string;
   lastName?: string;
   phoneNumber?: string;
@@ -37,8 +37,8 @@ export interface SetupTokenInfoData {
 export class SetupTokenInfo {
   constructor(private readonly data: SetupTokenInfoData) {}
 
-  get adminUsername(): string {
-    return this.data.adminUsername ?? "";
+  get username(): string {
+    return this.data.username ?? "";
   }
 
   get tenantName(): string {
@@ -96,8 +96,8 @@ export class SetupTokenInfo {
     });
   }
 
-  get adminId(): string | undefined {
-    return this.data.adminId;
+  get userId(): string | undefined {
+    return this.data.userId;
   }
 
   get firstName(): string {
@@ -133,7 +133,7 @@ export class SetupTokenInfo {
    */
   get displayName(): string {
     const full = `${this.firstName} ${this.lastName}`.trim();
-    return full.length > 0 ? full : this.adminUsername;
+    return full.length > 0 ? full : this.username;
   }
 
   /**

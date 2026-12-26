@@ -9,7 +9,7 @@ import { useRouter } from "@core/routing/navigation";
 
 interface StateViewProps {
   errorMessage?: string;
-  tokenData?: { adminUsername?: string } | null;
+  tokenData?: { username?: string } | null;
   onRetry?: () => void;
 }
 
@@ -80,7 +80,7 @@ export function SetupSuccessView({ tokenData }: StateViewProps) {
           {t("auth.accountSetup.successDescription")}
         </p>
         <div className="mt-2 rounded-lg border border-nx-line bg-nx-raised px-4 py-2 text-sm text-nx-ink-2">
-          <span className="font-medium text-nx-ink">{tokenData?.adminUsername}</span>
+          <span className="font-medium text-nx-ink">{tokenData?.username}</span>
         </div>
         <Button className="mt-4 w-full max-w-[200px]" onClick={() => router.push("/login")}>
           {t("auth.loginButton")}

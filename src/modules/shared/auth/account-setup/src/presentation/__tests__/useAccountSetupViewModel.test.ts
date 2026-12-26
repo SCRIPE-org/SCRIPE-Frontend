@@ -40,7 +40,7 @@ describe("useAccountSetupViewModel", () => {
   const sampleTokenData = new SetupTokenInfo({
     isValid: true,
     email: "superadmin@acme.com",
-    adminUsername: "acme_admin",
+    username: "acme_admin",
     tenantName: "Acme Sports Academy",
     firstName: "Alexander",
     lastName: "Wright",
@@ -76,7 +76,7 @@ describe("useAccountSetupViewModel", () => {
     mockValidateToken.mockResolvedValue(sampleTokenData);
     mockGetCustomFields.mockResolvedValue(sampleCustomFields);
     mockActivateAccount.mockResolvedValue(
-      new AccountActivationResult({ success: true, adminUsername: "acme_admin" }),
+      new AccountActivationResult({ success: true, username: "acme_admin" }),
     );
   });
 

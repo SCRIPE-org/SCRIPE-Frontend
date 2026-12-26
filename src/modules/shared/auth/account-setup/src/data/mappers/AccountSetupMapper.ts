@@ -22,7 +22,7 @@ export class AccountSetupMapper {
    */
   static toTokenInfoEntity(dto: ValidateTokenResponse): SetupTokenInfo {
     return new SetupTokenInfo({
-      adminUsername: dto.adminUsername ?? "",
+      username: dto.username ?? "",
       tenantName: dto.tenantName ?? "",
       email: dto.email ?? dto.adminEmail ?? "",
       isValid: Boolean(dto.isValid),
@@ -33,7 +33,7 @@ export class AccountSetupMapper {
       passwordRequireLowercase: dto.passwordRequireLowercase ?? false,
       passwordRequireSpecial: dto.passwordRequireSpecial ?? false,
       passwordPolicy: mapLegacySetupPolicy(dto),
-      adminId: dto.adminId,
+      userId: dto.userId,
       firstName: dto.firstName ?? "",
       lastName: dto.lastName ?? "",
       phoneNumber: dto.phoneNumber ?? "",
@@ -70,7 +70,7 @@ export class AccountSetupMapper {
   static toActivationResultEntity(dto: ActivateAccountResponse): AccountActivationResult {
     return new AccountActivationResult({
       success: Boolean(dto.success),
-      adminUsername: dto.adminUsername ?? "",
+      username: dto.username ?? dto.adminUsername ?? "",
       tenantName: dto.tenantName ?? "",
       errorMessage: dto.errorMessage,
     });

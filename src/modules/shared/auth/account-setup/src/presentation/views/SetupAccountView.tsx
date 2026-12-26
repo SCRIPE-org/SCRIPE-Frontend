@@ -129,8 +129,8 @@ export function SetupAccountView() {
         <LaunchCelebrationCard
           tenantName={vm.tokenData?.tenantName}
           tenantCode={vm.tokenData?.tenantCode}
-          adminUsername={vm.tokenData?.adminUsername}
-          adminName={adminFullName || vm.tokenData?.adminUsername || ""}
+          username={vm.tokenData?.username}
+          adminName={adminFullName || vm.tokenData?.username || ""}
           adminEmail={vm.tokenData?.adminEmail}
           profileImageUrl={vm.profileImageUrl}
         />
@@ -151,7 +151,7 @@ export function SetupAccountView() {
             hasCustomFields={hasCustomFields}
             tenantName={vm.tokenData?.tenantName}
             tenantCode={vm.tokenData?.tenantCode}
-            adminUsername={vm.tokenData?.adminUsername}
+            username={vm.tokenData?.username}
             adminEmail={vm.tokenData?.adminEmail}
             onStepClick={vm.goToStep}
           />

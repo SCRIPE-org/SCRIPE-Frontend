@@ -5,7 +5,7 @@
  */
 
 export interface ValidateTokenResponse {
-  adminUsername: string;
+  username: string;
   tenantName: string;
   tenantCode?: string;
   email: string;
@@ -18,7 +18,7 @@ export interface ValidateTokenResponse {
   passwordRequireNumber?: boolean;
   passwordRequireSpecial?: boolean;
   passwordPolicy?: import("@core/common/password-policy").PasswordPolicyDto | null;
-  adminId?: string;
+  userId?: string;
   firstName?: string;
   lastName?: string;
   phoneNumber?: string;
@@ -64,6 +64,8 @@ export interface ActivateAccountRequest {
  */
 export interface ActivateAccountResponse {
   success: boolean;
+  username?: string;
+  /** Backend `ActivateAccountResult.cs` still returns `adminUsername` in Bucket 1B. */
   adminUsername?: string;
   tenantName?: string;
   errorMessage?: string;

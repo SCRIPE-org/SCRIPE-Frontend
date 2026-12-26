@@ -17,7 +17,7 @@ export interface DesktopSetupSidebarProps {
   hasCustomFields: boolean;
   tenantName?: string;
   tenantCode?: string;
-  adminUsername?: string;
+  username?: string;
   adminEmail?: string;
   onStepClick?: (step: SetupStep) => void;
 }
@@ -30,7 +30,7 @@ export function DesktopSetupSidebar({
   hasCustomFields,
   tenantName,
   tenantCode,
-  adminUsername,
+  username,
   adminEmail,
   onStepClick,
 }: DesktopSetupSidebarProps) {
@@ -106,7 +106,7 @@ export function DesktopSetupSidebar({
         </div>
 
         {/* Administrator Context Pill */}
-        {(adminEmail || adminUsername) && (
+        {(adminEmail || username) && (
           <div className="min-w-0 space-y-1.5 rounded-2xl border border-nx-line bg-nx-raised p-3.5">
             <div className="flex items-center justify-between text-[11px] text-nx-ink-2">
               <span>Setup Operator</span>
@@ -115,8 +115,8 @@ export function DesktopSetupSidebar({
               </Badge>
             </div>
             <div className="truncate text-xs font-semibold text-nx-ink">{adminEmail}</div>
-            {adminUsername && (
-              <div className="truncate font-mono text-[11px] text-nx-ink-3">@{adminUsername}</div>
+            {username && (
+              <div className="truncate font-mono text-[11px] text-nx-ink-3">@{username}</div>
             )}
           </div>
         )}
