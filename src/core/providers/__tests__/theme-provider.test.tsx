@@ -88,3 +88,38 @@ it("keeps sandboxed preview overrides in memory", () => {
   expect(localStorage.getItem).not.toHaveBeenCalled();
   expect(localStorage.setItem).not.toHaveBeenCalled();
 });
+
+it("ignores OS matchMedia changes when explicit light or dark is stored and degrades cleanly when storage throws", () => {
+  const media = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal("matchMedia", () => media);
+  vi.spyOn(localStorage, "getItem").mockImplementation((key) => (key === "theme" ? "dark" : null));
+  const darkHook = renderHook(useTheme, { wrapper: ThemeProvider });
+  expect(darkHook.result.current.resolvedTheme).toBe("dark");
+  act(() => {
+    media.matches = false;
+    media.dispatchEvent(new Event("change"));
+  });
+  expect(darkHook.result.current.resolvedTheme).toBe("dark");
+  darkHook.unmount();
+
+  vi.spyOn(localStorage, "getItem").mockImplementation(() => {
+    throw new Error("storage unavailable");
+  });
+  vi.spyOn(localStorage, "setItem").mockImplementation(() => {
+    throw new Error("storage unavailable");
+  });
+  const fallbackHook = renderHook(useTheme, { wrapper: ThemeProvider });
+  expect(fallbackHook.result.current.theme).toBe("system");
+  act(() => {
+    media.matches = true;
+    media.dispatchEvent(new Event("change"));
+  });
+  expect(fallbackHook.result.current.resolvedTheme).toBe("dark");
+  act(() => fallbackHook.result.current.setTheme("light"));
+  expect(fallbackHook.result.current.resolvedTheme).toBe("light");
+  act(() => {
+    media.matches = true;
+    media.dispatchEvent(new Event("change"));
+  });
+  expect(fallbackHook.result.current.resolvedTheme).toBe("light");
+});

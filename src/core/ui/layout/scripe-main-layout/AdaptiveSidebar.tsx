@@ -884,10 +884,10 @@ export function AdaptiveSidebar({
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
-              data-nav-chrome="dark"
               side="top"
               align="start"
               sideOffset={8}
+              data-adaptive-overlay="true"
               className="w-60"
             >
               <DropdownMenuItem

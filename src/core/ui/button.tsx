@@ -52,23 +52,23 @@ const buttonVariants = cva(
         // seamless Signal Lime in Dark mode. Hover uses --nx-accent-fill-hover
         // (#b5e700) without dropping ink contrast.
         default:
-          "border-nx-accent-fill-border bg-nx-accent-fill text-nx-on-fill shadow-[inset_0_1px_0_0_color-mix(in_srgb,var(--nx-on-fill)_22%,transparent)] hover:bg-nx-accent-fill-hover hover:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--nx-on-fill)_38%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--nx-on-fill)_35%,transparent)] active:shadow-[inset_0_0_0_1px_var(--nx-on-fill),inset_0_1px_2px_0_var(--nx-scrim)] aria-disabled:border-nx-line aria-disabled:bg-nx-raised aria-disabled:shadow-none aria-disabled:hover:bg-nx-raised",
+          "border-nx-accent-fill-border bg-nx-accent-fill text-nx-on-fill shadow-[inset_0_1px_0_0_color-mix(in_srgb,var(--nx-on-fill)_22%,transparent)] hover:bg-nx-accent-fill-hover hover:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--nx-on-fill)_38%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--nx-on-fill)_35%,transparent)] active:bg-nx-accent-fill-active active:shadow-[inset_0_0_0_1px_var(--nx-on-fill),inset_0_1px_2px_0_var(--nx-scrim)] aria-disabled:border-nx-line aria-disabled:bg-nx-raised aria-disabled:shadow-none aria-disabled:hover:bg-nx-raised",
         // Same weight as primary, its own hue all the way down. Destructive
         // presses in its own colour — the shared accent inset would light a
         // violet edge on a red button, exactly the wrong signal on a delete.
         destructive:
           "border-destructive bg-destructive text-destructive-foreground shadow-[inset_0_1px_0_0_hsl(var(--destructive-foreground)/0.22)] hover:bg-destructive/90 hover:shadow-[inset_0_1px_0_0_hsl(var(--destructive-foreground)/0.38)] active:shadow-[inset_0_0_0_1px_hsl(var(--destructive-foreground)/0.45),inset_0_1px_2px_0_var(--nx-scrim)] aria-disabled:border-nx-line aria-disabled:bg-nx-raised aria-disabled:shadow-none",
         outline:
-          "border-nx-line-hi bg-transparent text-nx-ink hover:border-nx-ink-3 hover:bg-nx-hover disabled:border-nx-line disabled:bg-transparent aria-disabled:border-nx-line aria-disabled:bg-transparent",
+          "border-nx-line-hi bg-transparent text-nx-ink hover:border-nx-ink-3 hover:bg-nx-hover active:bg-nx-active disabled:border-nx-line disabled:bg-transparent aria-disabled:border-nx-line aria-disabled:bg-transparent",
         // The old `default`: a real fill, one step of ground, deliberately
         // neutral. Hover steps UP the ladder in both themes (raised → raised-2
         // is lighter in dark and darker in light — "more" either way).
         secondary:
-          "border-nx-line bg-nx-raised text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised-2 aria-disabled:border-nx-line aria-disabled:bg-nx-raised",
+          "border-nx-line bg-nx-raised text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised-2 active:bg-nx-active aria-disabled:border-nx-line aria-disabled:bg-nx-raised",
         // Quietest interactive rung: nothing at rest, ink promotes on hover so
         // a toolbar reads as one calm row until you reach for it.
         ghost:
-          "bg-transparent text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink disabled:border-transparent disabled:bg-transparent aria-disabled:bg-transparent",
+          "bg-transparent text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink active:bg-nx-active disabled:border-transparent disabled:bg-transparent aria-disabled:bg-transparent",
         link: "bg-transparent text-nx-accent underline-offset-4 hover:underline active:shadow-none disabled:border-transparent disabled:bg-transparent disabled:no-underline aria-disabled:bg-transparent aria-disabled:no-underline",
       },
       size: {

@@ -229,14 +229,14 @@ export function AdaptiveWorkspaceSwitcher({
       <PopoverContent
         align="start"
         sideOffset={8}
-        data-nav-chrome="dark"
+        data-adaptive-overlay="true"
         data-testid="adaptive-workspace-menu"
         onKeyDown={handleMenuKeyDown}
         onCloseAutoFocus={(e) => {
           e.preventDefault();
           triggerRef.current?.focus();
         }}
-        className={cn(styles.flyoutPanel, styles.darkChrome, "w-72 p-2")}
+        className={cn(styles.flyoutPanel, "w-72 p-2")}
       >
         <div className={styles.flyoutTitle}>{t("chrome.allWorkspaces")}</div>
 
