@@ -2,7 +2,7 @@ import type { InventoryItemModel } from "../../data/models/InventoryModels";
 import type {
   CreateDataInventoryRequest,
   UpdateDataInventoryRequest,
-} from "../entities/InventoryItem";
+} from "../../data/models/InventoryModels";
 import type { PagedResult } from "@core/interfaces/common.interface";
 
 /**

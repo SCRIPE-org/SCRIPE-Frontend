@@ -2,6 +2,9 @@ export const en = {
   compliance: {
     dataInventory: "Data Inventory",
     dataInventoryDesc: "Manage and track data fields across all platform modules.",
+    inventoryCreateRestricted:
+      "You can edit existing records. Creating one requires access to both erasure and export settings.",
+    inventoryWriteRestricted: "You need access to all required fields to create or edit records.",
     module: "Module",
     entity: "Entity",
     field: "Field",
