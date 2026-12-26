@@ -44,10 +44,10 @@ export const ar = {
     defaultLandingTarget: "صفحة البدء الافتراضية",
     defaultLandingTargetPlaceholder: "اختر صفحة البدء الافتراضية...",
     defaultLandingTargetHint:
-      "تحدد الوجهة التي ينتقل إليها المسؤولون المعيَّن لهم هذا الدور مباشرة بعد تسجيل الدخول.",
+      "تحدد الوجهة التي ينتقل إليها المستخدمون المعيَّن لهم هذا الدور مباشرة بعد تسجيل الدخول.",
     isLandingEnforced: "فرض سياسة صفحة البدء",
     isLandingEnforcedHint:
-      "يتجاوز تفضيل البدء الشخصي لكل مسؤول، ويتاح فقط عند اختيار نظرة عامة أو مساحة عمل أو صفحة محددة.",
+      "يتجاوز تفضيل البدء الشخصي لكل مستخدم، ويتاح فقط عند اختيار نظرة عامة أو مساحة عمل أو صفحة محددة.",
     landingTargetDefault: "الافتراضي (تلقائي حسب النظام)",
     landingTargetOverview: "نظرة عامة (/overview)",
     landingTargetHub: "مركز مساحات العمل (/hub)",
@@ -148,8 +148,8 @@ export const ar = {
   },
   role: {
     deleteConfirm: "هل أنت متأكد من حذف الدور «{{name}}»؟",
-    hasAdmins: "هذا الدور معيَّن حالياً لـ {{count}} مسؤول.",
-    selectFallback: "اختر دوراً بديلاً لنقل هؤلاء المسؤولين إليه قبل الحذف.",
+    hasAdmins: "هذا الدور معيَّن حالياً لـ {{count}} مستخدم.",
+    selectFallback: "اختر دوراً بديلاً لنقل هؤلاء المستخدمين إليه قبل الحذف.",
     selectFallbackPlaceholder: "اختر دوراً...",
     permissionsSaved: "تم حفظ الصلاحيات",
     permissionsSaveError: "تعذّر حفظ الصلاحيات",

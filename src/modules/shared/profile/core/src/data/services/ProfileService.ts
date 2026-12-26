@@ -4,7 +4,7 @@ import type { PasswordPolicyDto } from "@core/common/password-policy";
 import type { IApiService } from "@core/interfaces/api.interface";
 import { postCustomDomainSessionRelay } from "@core/services/custom-domain-relay-client";
 import type { IProfileService } from "../../domain/interfaces/IProfileService";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import type { ActiveSession } from "../../domain/entities/ActiveSession";
 import type { SecurityLogEntry } from "../../domain/entities/SecurityLogEntry";
 import type { ExternalLogin } from "../../domain/entities/ExternalLogin";
@@ -25,12 +25,12 @@ import { PROFILE_ENDPOINTS } from "./profile.endpoints";
 export class ProfileService implements IProfileService {
   constructor(private readonly api: IApiService) {}
 
-  async getProfile(): Promise<AdminProfile> {
-    return this.api.get<AdminProfile>(PROFILE_ENDPOINTS.DOSSIER);
+  async getProfile(): Promise<UserProfile> {
+    return this.api.get<UserProfile>(PROFILE_ENDPOINTS.DOSSIER);
   }
 
-  async updateProfile(data: UpdateProfileRequest): Promise<AdminProfile> {
-    return this.api.put<AdminProfile>(PROFILE_ENDPOINTS.UPDATE_DOSSIER, data);
+  async updateProfile(data: UpdateProfileRequest): Promise<UserProfile> {
+    return this.api.put<UserProfile>(PROFILE_ENDPOINTS.UPDATE_DOSSIER, data);
   }
 
   async removeAvatar(): Promise<void> {
@@ -42,26 +42,26 @@ export class ProfileService implements IProfileService {
   }
 
   /**
-   * AdminsController.ChangePassword is `POST /v1/users/{id}/change-password` — it needs
-   * the current admin's own id, which this service doesn't otherwise hold. Resolve it via
-   * GET /v1/account/dossier (`AccountDossierDto` returns `adminId`; legacy DTOs return `id`).
+   * UsersController.ChangePassword is `POST /v1/users/{id}/change-password` — it needs
+   * the current user's own id, which this service doesn't otherwise hold. Resolve it via
+   * GET /v1/account/dossier (`AccountDossierDto` returns `userId`; legacy DTOs return `id`).
    */
   async changePassword(
     data: ChangePasswordRequest,
     sudoToken?: string,
   ): Promise<ChangePasswordSessionResult | void> {
-    const me = await this.api.get<{ adminId?: string; id?: string }>(PROFILE_ENDPOINTS.DOSSIER);
-    const adminId = (me?.adminId ?? me?.id ?? "").trim();
-    if (!adminId) {
-      throw new Error("Unable to resolve administrator identifier for password change.");
+    const me = await this.api.get<{ userId?: string; id?: string }>(PROFILE_ENDPOINTS.DOSSIER);
+    const userId = (me?.userId ?? me?.id ?? "").trim();
+    if (!userId) {
+      throw new Error("Unable to resolve user identifier for password change.");
     }
     if (isExternalCustomDomain()) {
       return postCustomDomainSessionRelay<ChangePasswordSessionResult | void>(
         "/api/auth/session/establish",
         {
           mode: "change-password",
-          adminId,
-          id: adminId,
+          userId,
+          id: userId,
           ...data,
         },
         { includeAuth: true, sudoToken },
@@ -69,14 +69,14 @@ export class ProfileService implements IProfileService {
     }
     if (sudoToken) {
       return this.api.post<ChangePasswordSessionResult | void>(
-        PROFILE_ENDPOINTS.CHANGE_PASSWORD(adminId),
+        PROFILE_ENDPOINTS.CHANGE_PASSWORD(userId),
         data,
         undefined,
         { headers: { "X-Sudo-Token": sudoToken } },
       );
     }
     return this.api.post<ChangePasswordSessionResult | void>(
-      PROFILE_ENDPOINTS.CHANGE_PASSWORD(adminId),
+      PROFILE_ENDPOINTS.CHANGE_PASSWORD(userId),
       data,
     );
   }

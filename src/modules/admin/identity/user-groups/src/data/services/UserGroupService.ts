@@ -128,14 +128,14 @@ export class UserGroupService {
     await this.api.put(USER_GROUPS_ENDPOINTS.UPDATE(id), request);
   }
 
-  async delete(id: string, cascadeAdmins?: boolean): Promise<void> {
-    const url = cascadeAdmins
-      ? `${USER_GROUPS_ENDPOINTS.DELETE(id)}?cascadeAdmins=true`
+  async delete(id: string, cascadeUsers?: boolean): Promise<void> {
+    const url = cascadeUsers
+      ? `${USER_GROUPS_ENDPOINTS.DELETE(id)}?cascadeUsers=true`
       : USER_GROUPS_ENDPOINTS.DELETE(id);
     await this.api.delete(url);
   }
 
-  async toggleStatus(id: string, isActive: boolean, cascadeAdmins?: boolean): Promise<void> {
+  async toggleStatus(id: string, isActive: boolean, cascadeUsers?: boolean): Promise<void> {
     // Note: Single toggle is handled via Update endpoint in the backend for now,
     // but we can pass it as a special small payload or we might need to rely on the bulk endpoints
     // Wait, looking at the UserGroupsController from earlier, there isn't a single toggle endpoint.
@@ -144,15 +144,15 @@ export class UserGroupService {
     const url = isActive
       ? USER_GROUPS_ENDPOINTS.BULK.ACTIVATE
       : USER_GROUPS_ENDPOINTS.BULK.DEACTIVATE;
-    await this.api.post(url, { ids: [id], cascadeAdmins });
+    await this.api.post(url, { ids: [id], cascadeUsers });
   }
 
   async addMembers(groupId: string, request: AddMembersRequest): Promise<void> {
     await this.api.post(USER_GROUPS_ENDPOINTS.ADD_MEMBERS(groupId), request);
   }
 
-  async removeMember(groupId: string, adminId: string): Promise<void> {
-    await this.api.delete(USER_GROUPS_ENDPOINTS.REMOVE_MEMBER(groupId, adminId));
+  async removeMember(groupId: string, userId: string): Promise<void> {
+    await this.api.delete(USER_GROUPS_ENDPOINTS.REMOVE_MEMBER(groupId, userId));
   }
 
   async setRoles(groupId: string, request: SetGroupRolesRequest): Promise<void> {
@@ -163,28 +163,28 @@ export class UserGroupService {
     await this.api.put(USER_GROUPS_ENDPOINTS.SET_RESTRICTIONS(groupId), request);
   }
 
-  async bulkActivate(ids: string[], cascadeAdmins?: boolean): Promise<number> {
+  async bulkActivate(ids: string[], cascadeUsers?: boolean): Promise<number> {
     const response = await this.api.post<{ affectedRows?: number } | number | null>(
       USER_GROUPS_ENDPOINTS.BULK.ACTIVATE,
-      { ids, cascadeAdmins },
+      { ids, cascadeUsers },
     );
     if (typeof response === "number") return response;
     return response?.affectedRows ?? ids.length;
   }
 
-  async bulkDeactivate(ids: string[], cascadeAdmins?: boolean): Promise<number> {
+  async bulkDeactivate(ids: string[], cascadeUsers?: boolean): Promise<number> {
     const response = await this.api.post<{ affectedRows?: number } | number | null>(
       USER_GROUPS_ENDPOINTS.BULK.DEACTIVATE,
-      { ids, cascadeAdmins },
+      { ids, cascadeUsers },
     );
     if (typeof response === "number") return response;
     return response?.affectedRows ?? ids.length;
   }
 
-  async bulkDelete(ids: string[], cascadeAdmins?: boolean): Promise<number> {
+  async bulkDelete(ids: string[], cascadeUsers?: boolean): Promise<number> {
     const response = await this.api.post<{ affectedRows?: number } | number | null>(
       USER_GROUPS_ENDPOINTS.BULK.DELETE,
-      { ids, cascadeAdmins },
+      { ids, cascadeUsers },
     );
     if (typeof response === "number") return response;
     return response?.affectedRows ?? ids.length;

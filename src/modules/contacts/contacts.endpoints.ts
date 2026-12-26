@@ -4,7 +4,7 @@
  * Each submodule defines its own co-located *.endpoints.ts file in src/data/services/.
  * This file aggregates them for module-level reference and backward compatibility.
  */
-import { PARTY_ENDPOINTS } from "./contact/src/data/services/party.endpoints";
+import { CONTACT_ENDPOINTS } from "./contact/src/data/services/contact.endpoints";
 import { PERSON_PROFILE_ENDPOINTS } from "@modules/contacts/person-profile/src/data/services/person-profile.endpoints";
 import { ORGANIZATION_PROFILE_ENDPOINTS } from "@modules/contacts/organization-profile/src/data/services/organization-profile.endpoints";
 import { CONTACT_ROLE_ENDPOINTS } from "@modules/contacts/contact-role/src/data/services/contact-role.endpoints";
@@ -13,7 +13,7 @@ import { CONTACT_POINT_ENDPOINTS } from "@modules/contacts/contact-point/src/dat
 import { MERGE_CANDIDATE_ENDPOINTS } from "@modules/contacts/merge-candidate/src/data/services/merge-candidate.endpoints";
 
 export const CONTACTS_ENDPOINTS = {
-  CONTACTS: PARTY_ENDPOINTS,
+  CONTACTS: CONTACT_ENDPOINTS,
   PERSON_PROFILES: PERSON_PROFILE_ENDPOINTS,
   ORGANIZATION_PROFILES: ORGANIZATION_PROFILE_ENDPOINTS,
   CONTACT_ROLES: CONTACT_ROLE_ENDPOINTS,
@@ -23,7 +23,7 @@ export const CONTACTS_ENDPOINTS = {
 } as const;
 
 export {
-  PARTY_ENDPOINTS,
+  CONTACT_ENDPOINTS,
   PERSON_PROFILE_ENDPOINTS,
   ORGANIZATION_PROFILE_ENDPOINTS,
   CONTACT_ROLE_ENDPOINTS,

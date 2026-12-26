@@ -13,9 +13,9 @@ import { usePatOneTimeSecretStore } from "@core/store/usePatOneTimeSecretStore";
 import { authBroadcast } from "@core/common/broadcast-auth";
 import { broadcastTenantContext } from "@core/services/api-factory";
 import {
-  consumeDeferredAdminSettingsFlush,
-  stageDeferredAdminSettingsFlush,
-} from "@core/providers/admin-settings-deferred-flush";
+  consumeDeferredUserSettingsFlush,
+  stageDeferredUserSettingsFlush,
+} from "@core/providers/user-settings-deferred-flush";
 import {
   clearAllLocalStorage,
   clearSessionOnLoginMount,
@@ -212,7 +212,7 @@ function restoreBackingLocalStorage(): void {
   }
 }
 
-describe("Principal & tenant-bound deferred admin settings flush (LS-01)", () => {
+describe("Principal & tenant-bound deferred user settings flush (LS-01)", () => {
   beforeEach(() => {
     installBackingLocalStorage();
     window.localStorage.clear();
@@ -225,34 +225,87 @@ describe("Principal & tenant-bound deferred admin settings flush (LS-01)", () =>
     restoreBackingLocalStorage();
   });
 
-  it("consumes deferred typed account preferences ONLY when both principalId and tenantId match the active session", () => {
+  it("rejects a deferred preference envelope when the principal family changes but ID and tenant match", () => {
+    useAppStore
+      .getState()
+      .setAuth({ id: "shared-guid", tenantId: "tenant-1" } as never, [], [], true, "user");
+    expect(stageDeferredUserSettingsFlush({ themeMode: "dark" })).toBe(true);
+
+    useAppStore
+      .getState()
+      .setAuth(
+        { id: "shared-guid", tenantId: "tenant-1" } as never,
+        [],
+        [],
+        true,
+        "customer_account",
+      );
+
+    expect(stageDeferredUserSettingsFlush({ themeMode: "light" })).toBe(false);
+    expect(consumeDeferredUserSettingsFlush()).toBeNull();
+    expect(window.localStorage.getItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH)).toBeNull();
+  });
+
+  it("does not stage an envelope when the authenticated principal family is missing", () => {
     useAppStore.setState({
       isAuthenticated: true,
+      principalType: null,
+      user: { id: "shared-guid", tenantId: "tenant-1" } as never,
+    });
+
+    expect(stageDeferredUserSettingsFlush({ themeMode: "dark" })).toBe(false);
+    expect(window.localStorage.getItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH)).toBeNull();
+  });
+
+  it("rejects a v2 envelope with no explicit tenant scope", () => {
+    useAppStore
+      .getState()
+      .setAuth({ id: "admin-alpha", tenantId: null } as never, [], [], true, "user");
+    expect(stageDeferredUserSettingsFlush({ themeMode: "dark" })).toBe(true);
+    expect(
+      JSON.parse(window.localStorage.getItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH) ?? "{}"),
+    ).toMatchObject({ tenantId: null });
+    const envelope = JSON.parse(
+      window.localStorage.getItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH) ?? "{}",
+    ) as Record<string, unknown>;
+    delete envelope.tenantId;
+    window.localStorage.setItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH, JSON.stringify(envelope));
+
+    expect(consumeDeferredUserSettingsFlush()).toBeNull();
+    expect(stageDeferredUserSettingsFlush({ themeMode: "dark" })).toBe(true);
+    expect(consumeDeferredUserSettingsFlush()).toEqual({ themeMode: "dark" });
+  });
+  it("consumes deferred typed account preferences only for a matching user principal and tenant", () => {
+    useAppStore.setState({
+      isAuthenticated: true,
+      principalType: "user",
       user: { id: "admin-alpha", tenantId: "tenant-1" } as never,
     });
-    expect(stageDeferredAdminSettingsFlush({ themeMode: "dark" })).toBe(true);
+    expect(stageDeferredUserSettingsFlush({ themeMode: "dark" })).toBe(true);
 
     // Different principal on same browser -> must discard without returning payload
     useAppStore.setState({
       isAuthenticated: true,
+      principalType: "user",
       user: { id: "admin-beta", tenantId: "tenant-1" } as never,
     });
-    expect(consumeDeferredAdminSettingsFlush()).toBeNull();
+    expect(consumeDeferredUserSettingsFlush()).toBeNull();
     expect(window.localStorage.getItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH)).toBeNull();
 
     // Same principal but switched into a different tenant context -> must discard
     useAppStore.setState({
       isAuthenticated: true,
+      principalType: "user",
       user: { id: "admin-alpha", tenantId: "tenant-1" } as never,
     });
-    stageDeferredAdminSettingsFlush({ interfaceDensity: "compact" });
+    stageDeferredUserSettingsFlush({ interfaceDensity: "compact" });
     broadcastTenantContext("tenant-2");
-    expect(consumeDeferredAdminSettingsFlush()).toBeNull();
+    expect(consumeDeferredUserSettingsFlush()).toBeNull();
 
     // Legacy raw unscoped JSON -> must discard fail-closed
     broadcastTenantContext(null);
     window.localStorage.setItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH, '{"theme":"light"}');
-    expect(consumeDeferredAdminSettingsFlush()).toBeNull();
+    expect(consumeDeferredUserSettingsFlush()).toBeNull();
 
     // Legacy adminSettingsJson envelope -> must discard fail-closed
     window.localStorage.setItem(
@@ -261,19 +314,27 @@ describe("Principal & tenant-bound deferred admin settings flush (LS-01)", () =>
         __scripeDeferredFlushV1: true,
         principalId: "admin-alpha",
         tenantId: "tenant-1",
-        adminSettingsJson: '{"theme":"dark"}',
+        preferences: { themeMode: "dark" },
         savedAt: Date.now(),
       }),
     );
-    expect(consumeDeferredAdminSettingsFlush()).toBeNull();
+    expect(consumeDeferredUserSettingsFlush()).toBeNull();
 
     // Matching principal + matching tenant -> succeeds and removes envelope
-    stageDeferredAdminSettingsFlush({
+    stageDeferredUserSettingsFlush({
       themeMode: "dark",
       interfaceDensity: "compact",
       sidebarCollapsedByDefault: true,
     });
-    expect(consumeDeferredAdminSettingsFlush()).toEqual({
+    expect(
+      JSON.parse(window.localStorage.getItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH) ?? "{}"),
+    ).toMatchObject({
+      __scripeDeferredFlushV2: true,
+      principalType: "user",
+      principalId: "admin-alpha",
+      tenantId: "tenant-1",
+    });
+    expect(consumeDeferredUserSettingsFlush()).toEqual({
       themeMode: "dark",
       interfaceDensity: "compact",
       sidebarCollapsedByDefault: true,

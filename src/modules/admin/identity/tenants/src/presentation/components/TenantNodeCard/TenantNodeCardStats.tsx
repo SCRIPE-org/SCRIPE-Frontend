@@ -9,7 +9,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 interface TenantNodeCardStatsProps {
   stats:
     | {
-        adminsCount?: number;
+        usersCount?: number;
         rolesCount?: number;
         subTenantsCount?: number;
         permissionsCount?: number;
@@ -26,7 +26,7 @@ export function TenantNodeCardStats({ stats, statsLoading }: TenantNodeCardStats
   const { t } = useI18n();
 
   const statItems = [
-    { key: "admins", label: t("tenant.statsAdmins"), value: stats?.adminsCount, icon: Users },
+    { key: "admins", label: t("tenant.statsAdmins"), value: stats?.usersCount, icon: Users },
     { key: "roles", label: t("tenant.statsRoles"), value: stats?.rolesCount, icon: Shield },
     {
       key: "children",

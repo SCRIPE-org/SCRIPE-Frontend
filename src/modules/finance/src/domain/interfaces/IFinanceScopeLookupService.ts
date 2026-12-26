@@ -1,7 +1,7 @@
 import type { FinancePartyLookupOption, FinanceScopeOption } from "../entities/Finance";
 
 /**
- * HTTP service contract for OrganizationCore scope lookups and PartyKernel payer search.
+ * HTTP service contract for OrganizationCore scope lookups and Contacts payer search.
  */
 export interface IFinanceScopeLookupService {
   listBranches(): Promise<FinanceScopeOption[]>;
@@ -11,7 +11,7 @@ export interface IFinanceScopeLookupService {
 }
 
 /**
- * Repository contract for OrganizationCore scope lookups and PartyKernel payer search.
+ * Repository contract for OrganizationCore scope lookups and Contacts payer search.
  */
 export interface IFinanceScopeLookupRepository {
   listBranches(): Promise<FinanceScopeOption[]>;

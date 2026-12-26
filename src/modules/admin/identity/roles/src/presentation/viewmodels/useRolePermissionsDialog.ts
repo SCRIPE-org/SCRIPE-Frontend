@@ -30,6 +30,7 @@ import { useOptionalNavigation } from "@core/providers/navigation-provider";
 import { syncCurrentSessionAuthorization } from "@core/hooks/use-authorization-sync";
 import { SYSTEM_PERMISSIONS, isPlatformSuperAdminUser } from "@core/common/types/permissions";
 import { identityContainer } from "@modules/identity/di";
+import { useRoleUserCountQuery } from "./useRoleUserCountQuery";
 import type { Role } from "../../domain/entities/Role";
 import type { Permission, PermissionModuleGroup } from "@modules/identity/core";
 import type { PermissionAssignmentJson } from "../../domain/types/PermissionTypes";
@@ -79,7 +80,7 @@ export interface UseRolePermissionsDialogResult {
   totalCount: number;
   selectedCount: number;
   isLoading: boolean;
-  adminCount: number;
+  userCount: number;
   changesCount: { added: number; removed: number; modified: number };
   isDirty: boolean;
   allowAllTenants: boolean;
@@ -229,11 +230,11 @@ export function useRolePermissionsDialog({
     enabled: open && !!roleId,
   });
 
-  // ── Blast Radius: Count of Admins holding this role ──
-  const { data: adminCount = 0 } = useQuery({
-    queryKey: ["role-admin-count", roleId, dialogScopeKey],
-    queryFn: () => (roleId ? identityContainer.roleRepository.getAdminCount(roleId) : 0),
-    enabled: open && !!roleId,
+  // ── Blast Radius: Count of Users holding this role ──
+  const { data: userCount = 0 } = useRoleUserCountQuery({
+    roleId,
+    scopeKey: dialogScopeKey,
+    enabled: open,
   });
 
   // ── Initialize assignments from role's permissions (once per role) ──
@@ -533,7 +534,7 @@ export function useRolePermissionsDialog({
     totalCount: allPermissions.length,
     selectedCount: assignments.size,
     isLoading: loadingTenant || loadingRole,
-    adminCount,
+    userCount,
     changesCount,
     isDirty,
     allowAllTenants,

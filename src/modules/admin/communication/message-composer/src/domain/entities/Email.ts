@@ -17,7 +17,7 @@ export interface EmailRecipientData {
   id: string;
   email: string;
   name: string;
-  type: "admin" | "customerAccount" | "custom";
+  type: "user" | "customerAccount" | "custom";
 }
 
 /**
@@ -74,7 +74,7 @@ export interface SentEmailData {
   sentAt: string | null;
   scheduledAt: string;
   errorMessage: string | null;
-  sentByAdminId: string;
+  sentByUserId: string;
   templateKey: string | null;
   recipientType: string;
   recipientId: string | null;
@@ -117,8 +117,8 @@ export class SentEmail {
   get errorMessage(): string | null {
     return this.data.errorMessage;
   }
-  get sentByAdminId(): string {
-    return this.data.sentByAdminId;
+  get sentByUserId(): string {
+    return this.data.sentByUserId;
   }
   get templateKey(): string | null {
     return this.data.templateKey;

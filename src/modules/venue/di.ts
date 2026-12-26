@@ -163,13 +163,13 @@ export function getVenueContainer(): VenueContainer {
   // Sites (for the Venue Profile picker) live in OrganizationCore — a separate
   // backend module this workspace only ever reads from.
   const organizationCoreApi = getModuleApiService("ORGANIZATIONCORE");
-  const partyKernelApi = getModuleApiService("CONTACTS");
+  const contactsApi = getModuleApiService("CONTACTS");
   const catalogPricingApi = getModuleApiService("CATALOGPRICING");
   const financeApi = getModuleApiService("FINANCE");
 
   wireModuleApiLifecycle(venueApi);
   wireModuleApiLifecycle(organizationCoreApi);
-  wireModuleApiLifecycle(partyKernelApi);
+  wireModuleApiLifecycle(contactsApi);
   wireModuleApiLifecycle(catalogPricingApi);
   wireModuleApiLifecycle(financeApi);
 
@@ -182,7 +182,7 @@ export function getVenueContainer(): VenueContainer {
   );
   const availabilityService: IAvailabilityService = new AvailabilityService(venueApi);
   const bookingService: IBookingService = new BookingService(venueApi);
-  const customerPickerService: ICustomerPickerService = new CustomerPickerService(partyKernelApi);
+  const customerPickerService: ICustomerPickerService = new CustomerPickerService(contactsApi);
   const operationsCalendarService: IOperationsCalendarService = new OperationsCalendarService(
     venueApi,
   );

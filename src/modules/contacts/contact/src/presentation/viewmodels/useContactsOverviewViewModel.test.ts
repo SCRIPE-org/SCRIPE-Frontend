@@ -1,10 +1,10 @@
 import { renderHook, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useContactsOverviewViewModel } from "./useContactsOverviewViewModel";
-import { Party } from "../../domain/entities/Party";
+import { Contact } from "../../domain/entities/Contact";
 import { MergeCandidate } from "@modules/contacts/merge-candidate/src/domain/entities/MergeCandidate";
 
-const mockPartyRepo = {
+const mockContactRepo = {
   getAll: vi.fn(),
   createPerson: vi.fn(),
   createOrganization: vi.fn(),
@@ -16,7 +16,7 @@ const mockMergeCandidateRepo = {
 
 vi.mock("../../../../di", () => ({
   getContactsContainer: () => ({
-    partyRepository: mockPartyRepo,
+    contactRepository: mockContactRepo,
     mergeCandidateRepository: mockMergeCandidateRepo,
   }),
 }));
@@ -48,7 +48,7 @@ vi.mock("@tanstack/react-query", () => ({
         organizationsCount: 12,
         duplicateAlertsCount: 1,
         recentContacts: [
-          new Party({
+          new Contact({
             id: "p-recent-1",
             type: "Person",
             displayName: "Dr. Fatima Zahra",
@@ -95,8 +95,8 @@ describe("useContactsOverviewViewModel", () => {
   });
 
   it("creates person and organization from overview quick actions and invalidates queries", async () => {
-    mockPartyRepo.createPerson.mockResolvedValue("new-person-id");
-    mockPartyRepo.createOrganization.mockResolvedValue("new-org-id");
+    mockContactRepo.createPerson.mockResolvedValue("new-person-id");
+    mockContactRepo.createOrganization.mockResolvedValue("new-org-id");
 
     const { result } = renderHook(() => useContactsOverviewViewModel());
 
@@ -136,7 +136,7 @@ describe("useContactsOverviewViewModel", () => {
   });
 
   it("gates mergeCandidateRepository.getAll behind merge-candidates.view permission (BUG-02)", async () => {
-    mockPartyRepo.getAll.mockResolvedValue({ items: [], totalCount: 0 });
+    mockContactRepo.getAll.mockResolvedValue({ items: [], totalCount: 0 });
     mockMergeCandidateRepo.getAll.mockResolvedValue({ items: [], totalCount: 3 });
 
     mockUsePermissionImpl.mockImplementation((perm) => perm !== "merge-candidates.view");

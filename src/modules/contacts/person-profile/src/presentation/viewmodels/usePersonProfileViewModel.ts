@@ -16,7 +16,7 @@ import { useCallback } from "react";
  * Documentation for module export
  */
 export function usePersonProfileViewModel() {
-  const { personProfileRepository, partyRepository } = getContactsContainer();
+  const { personProfileRepository, contactRepository } = getContactsContainer();
 
   const vm = useCrudViewModel(
     [...qk.contacts.crud("person-profile")],
@@ -54,7 +54,7 @@ export function usePersonProfileViewModel() {
 
   const lookupContacts = useCallback(
     async (query: string) => {
-      const res = await partyRepository.lookupContacts({
+      const res = await contactRepository.lookupContacts({
         search: query,
         type: "Person",
         pageSize: 20,
@@ -64,7 +64,7 @@ export function usePersonProfileViewModel() {
         label: p.displayName || p.fullName || "—",
       }));
     },
-    [partyRepository],
+    [contactRepository],
   );
 
   return { vm, lookupContacts };

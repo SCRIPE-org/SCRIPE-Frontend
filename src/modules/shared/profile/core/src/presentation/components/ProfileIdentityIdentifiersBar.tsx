@@ -4,14 +4,14 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { Send, Mail, AtSign } from "lucide-react";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 
 /**
  * Props for {@link ProfileIdentityIdentifiersBar}.
  */
 export interface ProfileIdentityIdentifiersBarProps {
   /** Current administrator profile containing email, username, and verification status. */
-  profile: AdminProfile;
+  profile: UserProfile;
   /** Optional handler to resend email verification link. */
   onSendEmailVerification?: () => Promise<unknown>;
   /** Indicates whether an email verification request is in flight. */

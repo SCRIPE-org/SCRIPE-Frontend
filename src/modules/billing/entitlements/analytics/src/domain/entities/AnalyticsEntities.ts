@@ -508,7 +508,7 @@ export interface TenantHealthScoresResponse {
  */
 export interface ReportPreferenceData {
   id: string;
-  adminId: string;
+  userId: string;
   cadence: string;
   email: string;
   includeOverview: boolean;
@@ -536,8 +536,8 @@ export class ReportPreference {
   get id() {
     return this.data.id;
   }
-  get adminId() {
-    return this.data.adminId;
+  get userId() {
+    return this.data.userId;
   }
   get cadence() {
     return this.data.cadence;

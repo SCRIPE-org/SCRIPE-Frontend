@@ -68,7 +68,7 @@ export const en = {
     descriptions: {
       isActive: "Whether this staff member's profile is currently active.",
       identityUserId:
-        "Search for the Identity Admin or User account this staff profile should link to.",
+        "Search for the Identity User or Customer Account this staff profile should link to.",
     },
     status: {
       linked: "Linked",

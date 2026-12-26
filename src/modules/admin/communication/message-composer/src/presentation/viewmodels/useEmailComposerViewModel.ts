@@ -16,38 +16,18 @@ import type {
   VariableValuesMap,
   TypeOverridesMap,
 } from "@core/ui/rich-text-editor/VariableValuesPanel";
-import { DEFAULT_VARIABLES } from "@core/ui/rich-text-editor/VariablePicker";
-import type { VariableDefinition } from "@core/ui/rich-text-editor/VariablePicker";
+import {
+  DEFAULT_VARIABLES,
+  type VariableDefinition,
+} from "@core/ui/rich-text-editor/VariablePicker";
+import {
+  RECIPIENT_WIRE_TYPES,
+  buildTemplatePlaceholders,
+  isSupportedRecipientType,
+  resolveTemplateVariables,
+} from "../utils/emailComposerHelpers";
 
 const HISTORY_QUERY_KEY = ["emails", "history"];
-
-const RECIPIENT_TYPES = {
-  admin: "Admin",
-  customerAccount: "CustomerAccount",
-  custom: "Custom",
-} satisfies Record<EmailRecipient["type"], SendManualEmailPayload["recipientType"]>;
-
-/**
- * Resolve `{{ variableKey }}` and `{{ variableKey | "fallback" }}` patterns
- * using the provided values map. Unresolved variables use sample values or stay as-is.
- */
-function resolveTemplateVariables(
-  text: string,
-  values: VariableValuesMap,
-  variables: VariableDefinition[],
-): string {
-  if (!text) return text;
-  return text.replace(
-    /\{\{\s*(\w+)(?:\s*\|\s*"([^"]*)")?\s*\}\}/g,
-    (_match, key: string, fallback?: string) => {
-      if (values[key]?.trim()) return values[key];
-      if (fallback) return fallback;
-      const def = variables.find((v) => v.key === key);
-      if (def?.sample) return def.sample;
-      return `{{${key}}}`;
-    },
-  );
-}
 
 /**
  * React hook/ViewModel orchestrating state and data flows for email composer view model.
@@ -332,7 +312,7 @@ export function useEmailComposerViewModel() {
 
       if (
         [...allRecipients, ...currentCc, ...currentBcc].some(
-          (r) => !Object.hasOwn(RECIPIENT_TYPES, r.type),
+          (r) => !isSupportedRecipientType(r.type),
         )
       ) {
         throw new Error(t("messaging.email.unsupportedRecipient"));
@@ -364,29 +344,13 @@ export function useEmailComposerViewModel() {
         // Build templatePlaceholders for backend Scriban rendering
         // When templateKey is set, the backend re-renders the template from DB
         // using these placeholders — without them, all variables are empty!
-        let templatePlaceholders: Record<string, unknown> | undefined;
-        if (currentTemplateKey) {
-          const placeholders: Record<string, unknown> = {};
-          // Include all user-set variable values
-          for (const [key, value] of Object.entries(currentValues)) {
-            if (value?.trim()) {
-              placeholders[key] = value;
-            }
-          }
-          // Fill in any remaining variables with their sample/default values
-          for (const varDef of allVariables) {
-            if (!placeholders[varDef.key] && (varDef.sample || varDef.defaultValue)) {
-              placeholders[varDef.key] = varDef.defaultValue || varDef.sample;
-            }
-          }
-          if (Object.keys(placeholders).length > 0) {
-            templatePlaceholders = placeholders;
-          }
-        }
+        const templatePlaceholders = currentTemplateKey
+          ? buildTemplatePlaceholders(currentValues, allVariables)
+          : undefined;
 
         const includeCcBcc = index === 0;
         const payload: SendManualEmailPayload = {
-          recipientType: RECIPIENT_TYPES[r.type],
+          recipientType: RECIPIENT_WIRE_TYPES[r.type],
           recipientId: r.type === "custom" ? null : r.id,
           recipientEmail: r.email,
           subject: resolvedSubject,

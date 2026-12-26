@@ -34,7 +34,7 @@ export class CrmAccountRepository implements ICrmAccountRepository {
     };
   }
 
-  /** Looks up candidate PartyKernel records eligible for CRM Account linking. */
+  /** Looks up candidate Contacts records eligible for CRM Account linking. */
   lookupCandidateParties(search?: string, partyKind?: string): Promise<CrmCandidatePartyLookup[]> {
     return this.service.lookupCandidateParties(search, partyKind);
   }

@@ -5,6 +5,7 @@ import { DetailRow } from "@core/ui/detail-row";
 import { Info } from "lucide-react";
 import { formatDateTimeUtc } from "@core/common/utils";
 import type { DataSubjectRequest } from "../../domain/entities/DataSubjectRequest";
+import { localizeDsrSubjectType } from "../utils/localizeDsrSubjectType";
 
 interface DsrDetailInfoProps {
   dsr: DataSubjectRequest;
@@ -27,7 +28,11 @@ export function DsrDetailInfo({ dsr, t }: DsrDetailInfoProps) {
       <CardContent className="space-y-4">
         <DetailRow
           label={t("compliance.columns.subjectEmail")}
-          value={`${dsr.subjectEmail} (${dsr.subjectType})`}
+          value={
+            <>
+              <bdi dir="ltr">{dsr.subjectEmail}</bdi> ({localizeDsrSubjectType(dsr.subjectType, t)})
+            </>
+          }
         />
         <DetailRow label={t("compliance.submittedAt")} value={formatDateTimeUtc(dsr.submittedAt)} />
         {dsr.completedAt && (
@@ -36,12 +41,12 @@ export function DsrDetailInfo({ dsr, t }: DsrDetailInfoProps) {
             value={formatDateTimeUtc(dsr.completedAt)}
           />
         )}
-        {dsr.assignedToAdminId && (
+        {dsr.assignedToUserId && (
           <DetailRow
-            label={t("compliance.assignedAdmin")}
-            value={dsr.assignedToAdminId}
+            label={t("compliance.assignedUser")}
+            value={dsr.assignedToUserId}
             mono
-            copyable={dsr.assignedToAdminId}
+            copyable={dsr.assignedToUserId}
           />
         )}
         {dsr.requestType === "Export" &&

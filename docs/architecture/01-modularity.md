@@ -81,14 +81,14 @@ modules/admin/
 ├── index.ts                       # Public API (barrel exports)
 └── src/
     ├── domain/                    # Pure TypeScript — NO imports from React
-    │   ├── entities/              # Zod schemas (Admin, CreateAdminInput)
-    │   └── interfaces/            # Repository contracts (IAdminRepository)
+    │   ├── entities/              # Zod schemas (User, CreateUserInput)
+    │   └── interfaces/            # Repository contracts (IUserRepository)
     ├── data/                      # Implementation layer
-    │   ├── models/                # API DTOs (AdminDto, AdminListDto)
+    │   ├── models/                # API DTOs (UserDto, UserListDto)
     │   ├── mappers/               # DTO ↔ Entity mapping functions
-    │   └── repositories/          # API calls (AdminRepository)
+    │   └── repositories/          # API calls (UserRepository)
     └── presentation/              # React UI (SOLID pattern)
-        ├── viewmodels/            # All state & logic (useAdminViewModel)
+        ├── viewmodels/            # All state & logic (useUserViewModel)
         ├── views/                 # Pure UI (~300 lines max, zero useState)
         └── components/            # Section components (FiltersSection)
 ```
@@ -110,7 +110,7 @@ When modules need to interact:
 
 ```typescript
 // Inside auth module — FORBIDDEN
-import { AdminRepository } from "@modules/admin/src/data/repositories/AdminRepository";
+import { UserRepository } from "@modules/identity/users/src/data/repositories/UserRepository";
 ```
 
 ### ✅ Instead

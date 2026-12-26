@@ -20,7 +20,7 @@ import {
 } from "../viewmodels/useSovereignAccountSlicesViewModel";
 import { useIntegrationsFederationViewModel } from "../viewmodels/useIntegrationsFederationViewModel";
 import type { IApiService } from "@core/interfaces/api.interface";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import type { AccountPrincipalContext } from "../../domain/entities/SovereignAccountEntities";
 
 const mockBeginSudoPasskey = vi.fn();
@@ -324,7 +324,7 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
   it("keeps tenant SuperAdmins as TenantUser in SovereignAccountRepository & ProfileRailLayout, while isolating PlatformAdmin", async () => {
     const api = {
       get: vi.fn().mockResolvedValue({
-        adminId: "t-super-1",
+        userId: "t-super-1",
         username: "club.owner",
         principalContext: {
           principalKind: "TenantUser",
@@ -354,7 +354,7 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
       username: "club.owner",
       staffCode: "STF-10",
       availableAcademies: [{ id: "branch-1", name: "North Facility", isCurrent: true }],
-    } as unknown as AdminProfile;
+    } as unknown as UserProfile;
 
     const { rerender } = render(
       <ProfileRailLayout
@@ -435,7 +435,7 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
 
   it("exposes context featureFlags, security 2FA/SSO feature gates, and integrations patQuota through ViewModels", async () => {
     mockGetAccountContext.mockResolvedValue({
-      adminId: "adm-city",
+      userId: "adm-city",
       username: "city.admin",
       fullName: "City Admin",
       staffCode: "STF-2",
@@ -622,7 +622,7 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
       firstName: "Exec",
       lastName: "Admin",
       isEmailVerified: true,
-    } as unknown as AdminProfile;
+    } as unknown as UserProfile;
 
     render(
       <AccountLifecycleCard

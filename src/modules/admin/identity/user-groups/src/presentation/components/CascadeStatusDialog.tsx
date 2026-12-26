@@ -13,7 +13,7 @@ import { Label } from "@core/ui/label";
 interface CascadeStatusDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onConfirm: (cascadeAdmins: boolean) => void;
+  onConfirm: (cascadeUsers: boolean) => void;
   isPending: boolean;
   isActive: boolean; // What status are we setting to? true for Activate, false for Deactivate
   title?: string;
@@ -36,21 +36,21 @@ export function CascadeStatusDialog({
   itemName,
 }: CascadeStatusDialogProps) {
   const { t } = useI18n();
-  const [cascadeAdmins, setCascadeAdmins] = useState(false);
+  const [cascadeUsers, setCascadeUsers] = useState(false);
   const [prevOpen, setPrevOpen] = useState(open);
 
   if (open !== prevOpen) {
     setPrevOpen(open);
-    if (!open) setCascadeAdmins(false);
+    if (!open) setCascadeUsers(false);
   }
 
   const handleConfirm = () => {
-    onConfirm(cascadeAdmins);
+    onConfirm(cascadeUsers);
   };
 
   const handleClose = (v: boolean) => {
     if (!v && useSudoStore.getState().modalOpen) return;
-    if (!v) setCascadeAdmins(false);
+    if (!v) setCascadeUsers(false);
     onOpenChange(v);
   };
 
@@ -82,12 +82,12 @@ export function CascadeStatusDialog({
 
         <div className="flex items-start gap-2 pt-2">
           <Checkbox
-            id="cascadeAdminsStatus"
-            checked={cascadeAdmins}
-            onCheckedChange={(checked) => setCascadeAdmins(!!checked)}
+            id="cascadeUsersStatus"
+            checked={cascadeUsers}
+            onCheckedChange={(checked) => setCascadeUsers(!!checked)}
           />
           <div className="grid gap-1.5 leading-none">
-            <Label htmlFor="cascadeAdminsStatus" className="cursor-pointer font-medium">
+            <Label htmlFor="cascadeUsersStatus" className="cursor-pointer font-medium">
               {t("userGroups.alsoStatusAdmins", { status: actionTextToLower })}
             </Label>
             <p className="text-xs text-nx-ink-3">

@@ -21,7 +21,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
         "venueCustomers.pagination.customersCount": "customers",
         "venueCustomers.pagination.previous": "Previous",
         "venueCustomers.pagination.next": "Next",
-        "venueCustomers.contact.partyId": "Party Kernel ID",
+        "venueCustomers.contact.partyId": "Contact ID",
         "venueCustomers.bookingHistory.title": "Booking History",
         "venueCustomers.bookingHistory.viewBooking360": "View Booking 360",
       };
@@ -138,7 +138,7 @@ describe("VenueCustomersView", () => {
     });
   });
 
-  it("opens DetailSheet with Party Kernel ID and booking history when a customer is clicked", async () => {
+  it("opens DetailSheet with Contact ID and booking history when a customer is clicked", async () => {
     render(<VenueCustomersView />);
 
     await waitFor(() => {
@@ -148,7 +148,7 @@ describe("VenueCustomersView", () => {
     fireEvent.click(screen.getByText("Ahmed Ali"));
 
     await waitFor(() => {
-      expect(screen.getByText("Party Kernel ID:")).toBeInTheDocument();
+      expect(screen.getByText("Contact ID:")).toBeInTheDocument();
       expect(screen.getByText("cust-1")).toBeInTheDocument();
       expect(screen.getByText("RES-AHLY-1009")).toBeInTheDocument();
       expect(screen.getByText("View Booking 360")).toBeInTheDocument();
@@ -161,7 +161,8 @@ describe("VenueCustomersView", () => {
     const bookLinks = screen.getAllByRole("link", { name: "Book for Customer" });
     expect(
       bookLinks.some(
-        (link) => link.getAttribute("href") === "/venue/calendar?newBooking=true&customerPartyId=cust-1",
+        (link) =>
+          link.getAttribute("href") === "/venue/calendar?newBooking=true&customerPartyId=cust-1",
       ),
     ).toBe(true);
   });

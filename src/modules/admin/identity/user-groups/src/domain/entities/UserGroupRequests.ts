@@ -31,7 +31,7 @@ export interface UpdateUserGroupRequest {
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
  */
 export interface AddMembersRequest {
-  adminIds: string[];
+  userIds: string[];
 }
 
 /**
@@ -67,7 +67,7 @@ export interface SetGroupRestrictionsRequest {
  */
 export interface BulkUserGroupsActionRequest {
   ids: string[];
-  cascadeAdmins?: boolean;
+  cascadeUsers?: boolean;
 }
 
 /**
@@ -78,5 +78,5 @@ export interface BulkUserGroupsFilterRequest {
   tenantId?: string;
   search?: string;
   isActive?: boolean;
-  cascadeAdmins?: boolean;
+  cascadeUsers?: boolean;
 }

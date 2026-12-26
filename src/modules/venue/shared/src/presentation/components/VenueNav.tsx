@@ -59,7 +59,7 @@ export function VenueNav({ attentionCount = 0, className = "", hidePrimaryBar = 
     fallbackWhenUnloadedAndUnauthenticated: true,
   });
   const canViewMoney = financeEnabled && (canViewReceivables || canViewPayments);
-  const canViewCustomers = usePermission(VENUE_PERMISSIONS.CUSTOMER_PARTY_VIEW);
+  const canViewCustomers = usePermission(VENUE_PERMISSIONS.CUSTOMER_CONTACT_VIEW);
   const canViewFacilities = usePermission(VENUE_PERMISSIONS.FACILITY_VIEW);
   const canViewResources = usePermission(VENUE_PERMISSIONS.SCHEDULABLE_RESOURCE_VIEW);
   const hasPricingPermission = usePermission(CATALOG_PRICING_PERMISSIONS.VIEW_COMMERCIALS);

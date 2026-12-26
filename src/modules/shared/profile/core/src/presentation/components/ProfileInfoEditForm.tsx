@@ -8,7 +8,7 @@ import { Badge } from "@core/ui/badge";
 import { PhoneInput } from "@core/ui/phone-input";
 import { Textarea } from "@core/ui/textarea";
 import { AlertCircle } from "lucide-react";
-import type { AdminCustomFieldItem } from "../../domain/entities/AdminProfile";
+import type { UserCustomFieldItem } from "../../domain/entities/UserProfile";
 
 /** Props for {@link ProfileInfoEditForm}. */
 export interface ProfileInfoEditFormProps {
@@ -27,7 +27,7 @@ export interface ProfileInfoEditFormProps {
   /** True while save mutation is in flight. */
   isSubmitting: boolean;
   /** Enterprise custom dossier field definitions. */
-  customFields: AdminCustomFieldItem[];
+  customFields: UserCustomFieldItem[];
   /** Controlled values for enterprise custom fields keyed by field key. */
   customFieldValues: Record<string, string>;
   /** Updates first name input. */

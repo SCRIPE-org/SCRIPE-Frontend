@@ -4,9 +4,10 @@ import { Card } from "@core/ui/card";
 import { TabsContent } from "@core/ui/tabs";
 import { EmptyState } from "@core/ui/empty-state";
 import { Briefcase, Plus, Trash2 } from "lucide-react";
-import type { PartyProfilePanel } from "./PartyProfilePanel";
-import { profileDate } from "./partyProfileDisplay";
-export function ProfileRoles({ profile, vm }: PartyProfilePanel) {
+import type { ContactProfilePanel } from "./ContactProfilePanel";
+import { profileDate } from "./contactProfileDisplay";
+import { localizeContactRole } from "../utils/localizeContactRole";
+export function ProfileRoles({ profile, vm }: ContactProfilePanel) {
   const { t, language } = useI18n();
   const formatDate = (value?: string) => profileDate(value, language);
   return (
@@ -42,7 +43,9 @@ export function ProfileRoles({ profile, vm }: PartyProfilePanel) {
               className="border-nx-line flex items-center justify-between bg-nx-surface p-4"
             >
               <div className="space-y-1">
-                <div className="text-sm font-semibold text-nx-ink">{role.roleType}</div>
+                <div className="text-sm font-semibold text-nx-ink">
+                  {localizeContactRole(role.roleType, t)}
+                </div>
                 <div className="text-xs text-nx-ink-3">
                   {t("party.profile.assignedOn")}: {formatDate(role.createdAt)}
                 </div>
@@ -54,7 +57,7 @@ export function ProfileRoles({ profile, vm }: PartyProfilePanel) {
                   variant="ghost"
                   size="icon"
                   className="h-8 w-8 text-nx-ink-3 hover:text-destructive"
-                  aria-label={`${t("party.deleteTitle")}: ${role.roleType}`}
+                  aria-label={`${t("party.deleteTitle")}: ${localizeContactRole(role.roleType, t)}`}
                   onClick={() =>
                     vm.handleRemoveRole(role.id).catch(() => {
                       /* Error already shown by the profile model. */

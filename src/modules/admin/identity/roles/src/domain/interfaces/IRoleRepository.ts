@@ -128,9 +128,9 @@ export interface IRoleRepository {
   ): Promise<PermissionModuleGroup[]>;
 
   /**
-   * Get count of admins assigned to this role
+   * Get count of users assigned to this role
    */
-  getAdminCount(roleId: string): Promise<number>;
+  getUserCount(roleId: string): Promise<number>;
 
   /**
    * Clone a role (copies permissions filtered to cloner's own permissions)

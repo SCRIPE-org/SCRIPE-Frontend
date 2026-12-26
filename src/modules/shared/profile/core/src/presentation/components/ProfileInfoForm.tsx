@@ -9,7 +9,7 @@ import { ProfileIdentityIdentifiersBar } from "./ProfileIdentityIdentifiersBar";
 import { ProfileInfoReadonlyGrid } from "./ProfileInfoReadonlyGrid";
 import { ProfileInfoEditForm } from "./ProfileInfoEditForm";
 import { isSudoCancelledError } from "../utils/sudoElevation";
-import type { AdminProfile, AdminCustomFieldItem } from "../../domain/entities/AdminProfile";
+import type { UserProfile, UserCustomFieldItem } from "../../domain/entities/UserProfile";
 import type { UpdateProfileRequest } from "../../domain/interfaces/IProfileRepository";
 
 /**
@@ -17,7 +17,7 @@ import type { UpdateProfileRequest } from "../../domain/interfaces/IProfileRepos
  */
 export interface ProfileInfoFormProps {
   /** Administrator profile data rendered in the personal dossier. */
-  profile: AdminProfile;
+  profile: UserProfile;
   /** Submit handler invoked when saving updated profile fields. */
   onSubmit: (data: UpdateProfileRequest) => Promise<unknown>;
   /** Indicates whether a profile save request is in flight. */
@@ -31,7 +31,7 @@ export interface ProfileInfoFormProps {
   /** True when email verification has been sent in the current session. */
   verificationSent?: boolean;
   /** Enterprise custom dossier fields to render and edit. */
-  customFields?: AdminCustomFieldItem[];
+  customFields?: UserCustomFieldItem[];
   /** Controlled values for enterprise custom fields keyed by field key. */
   customFieldValues?: Record<string, string>;
   /** Change handler for enterprise custom field inputs. */

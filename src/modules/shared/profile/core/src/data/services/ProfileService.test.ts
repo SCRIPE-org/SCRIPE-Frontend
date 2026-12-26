@@ -22,14 +22,14 @@
 //   GET/PUT   /v1/account/dossier                      AccountController.GetDossier / UpdateDossier
 //   POST/DEL  /v1/account/dossier/avatar               AccountController.UploadAvatar / RemoveAvatar
 //   POST      /v1/users/{id}/change-password          AdminsController.ChangePassword
-//   GET       /v1/auth/user/sessions                  AdminAuthController.GetSessions
-//   DELETE    /v1/auth/user/sessions/{tokenId}        AdminAuthController.RevokeSession
-//   POST      /v1/auth/user/sessions/revoke-all       AdminAuthController.RevokeAllSessions
-//   POST      /v1/auth/user/2fa/backup-codes/regenerate AdminAuthController.RegenerateBackupCodes
-//   GET       /v1/auth/user/security-log              AdminAuthController.GetSecurityLog
-//   GET       /v1/auth/user/external-logins           AdminAuthController.GetExternalLogins
-//   POST      /v1/auth/user/external-logins/link      AdminAuthController.LinkExternalAccount
-//   DELETE    /v1/auth/user/external-logins/{id}      AdminAuthController.UnlinkExternalAccount
+//   GET       /v1/auth/user/sessions                  UserAuthController.GetSessions
+//   DELETE    /v1/auth/user/sessions/{tokenId}        UserAuthController.RevokeSession
+//   POST      /v1/auth/user/sessions/revoke-all       UserAuthController.RevokeAllSessions
+//   POST      /v1/auth/user/2fa/backup-codes/regenerate UserAuthController.RegenerateBackupCodes
+//   GET       /v1/auth/user/security-log              UserAuthController.GetSecurityLog
+//   GET       /v1/auth/user/external-logins           UserAuthController.GetExternalLogins
+//   POST      /v1/auth/user/external-logins/link      UserAuthController.LinkExternalAccount
+//   DELETE    /v1/auth/user/external-logins/{id}      UserAuthController.UnlinkExternalAccount
 //
 // This test pins ProfileService to call those real endpoints (with the
 // correct HTTP verb) instead of the dead `/v1/profile/*` family, so the
@@ -38,7 +38,7 @@
 // `changePassword` needs the current admin's id to hit
 // `/v1/users/{id}/change-password` — ProfileService resolves it via a
 // GET to PROFILE_ENDPOINTS.DOSSIER first (that response DTO already carries
-// `id` — see AdminProfileDto in ../models/ProfileModels.ts).
+// `id` — see UserProfileDto in ../models/ProfileModels.ts).
 //
 // `revokeAllSessions` posts an empty body: AdminAuthController's
 // RevokeAllSessions/Logout/RefreshToken actions all bind
@@ -102,16 +102,16 @@ describe("ProfileService — no call site targets the dead /v1/profile/* or lega
     expect(api.delete).toHaveBeenCalledWith(PROFILE_ENDPOINTS.AVATAR);
   });
 
-  it("changePassword() resolves adminId (or legacy id fallback) via DOSSIER then POSTs /v1/users/{id}/change-password", async () => {
+  it("changePassword() resolves userId (or legacy id fallback) via DOSSIER then POSTs /v1/users/{id}/change-password", async () => {
     const data = { currentPassword: "old", newPassword: "new" };
 
-    const apiWithAdminId = mockApiService({
-      get: vi.fn().mockResolvedValue({ adminId: "admin-123" }),
+    const apiWithUserId = mockApiService({
+      get: vi.fn().mockResolvedValue({ userId: "user-123" }),
     });
-    await new ProfileService(apiWithAdminId).changePassword(data);
-    expect(apiWithAdminId.get).toHaveBeenCalledWith(PROFILE_ENDPOINTS.DOSSIER);
-    expect(apiWithAdminId.post).toHaveBeenCalledWith(
-      PROFILE_ENDPOINTS.CHANGE_PASSWORD("admin-123"),
+    await new ProfileService(apiWithUserId).changePassword(data);
+    expect(apiWithUserId.get).toHaveBeenCalledWith(PROFILE_ENDPOINTS.DOSSIER);
+    expect(apiWithUserId.post).toHaveBeenCalledWith(
+      PROFILE_ENDPOINTS.CHANGE_PASSWORD("user-123"),
       data,
     );
 
@@ -128,7 +128,7 @@ describe("ProfileService — no call site targets the dead /v1/profile/* or lega
       get: vi.fn().mockResolvedValue({}),
     });
     await expect(new ProfileService(apiMissingId).changePassword(data)).rejects.toThrow(
-      "Unable to resolve administrator identifier",
+      "Unable to resolve user identifier",
     );
     expect(apiMissingId.post).not.toHaveBeenCalled();
   });
@@ -256,7 +256,7 @@ describe("ProfileService — no call site targets the dead /v1/profile/* or lega
     expect((PROFILE_ENDPOINTS as Record<string, unknown>).LEGACY).toBeUndefined();
   });
 
-  it("getProfile() and updateProfile() preserve rowVersion across AdminProfileDto -> AdminProfile round-trips", async () => {
+  it("getProfile() and updateProfile() preserve rowVersion across UserProfileDto -> UserProfile round-trips", async () => {
     const api = mockApiService();
     (api.get as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
       id: "u1",

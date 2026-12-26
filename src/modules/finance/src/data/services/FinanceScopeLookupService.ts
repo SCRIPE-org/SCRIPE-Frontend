@@ -48,7 +48,7 @@ function mapScopeOptions(payload: unknown): FinanceScopeOption[] {
 
 /**
  * Queries OrganizationCore operational scopes (`/branches`, `/sites`, `/departments`)
- * and PartyKernel (`/parties`) directly for sovereign Finance filters and invoice issuance.
+ * and Contacts (`/parties`) directly for sovereign Finance filters and invoice issuance.
  */
 export class FinanceScopeLookupService implements IFinanceScopeLookupService {
   constructor(

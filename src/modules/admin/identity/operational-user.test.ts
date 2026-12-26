@@ -34,8 +34,8 @@ describe("operational user contracts", () => {
   });
 
   it("binds the user page and API to the operational grant", () => {
-    expect(IDENTITY_ENDPOINTS.ADMINS.LIST).toBe("/v1/users");
-    expect(IDENTITY_ENDPOINTS.ADMINS.REMOVE_ROLE("u", "r")).toBe("/v1/users/u/roles/r");
+    expect(IDENTITY_ENDPOINTS.USERS.LIST).toBe("/v1/users");
+    expect(IDENTITY_ENDPOINTS.USERS.REMOVE_ROLE("u", "r")).toBe("/v1/users/u/roles/r");
     expect(PAGE_PERMISSIONS["/users"]).toEqual(["users.view"]);
     expect(PAGE_PERMISSIONS["/customer-accounts"]).not.toContain("users.view");
     expect(
@@ -83,7 +83,12 @@ describe("operational user contracts", () => {
   });
 
   it("rejects unversioned active-principal keys and v1 app-storage auth state", () => {
-    for (const legacyKey of ["user:t1:u1", "admin:t1:u1", "customer_account:t1:u1", "v2:admin:t1:u1"]) {
+    for (const legacyKey of [
+      "user:t1:u1",
+      "admin:t1:u1",
+      "customer_account:t1:u1",
+      "v2:admin:t1:u1",
+    ]) {
       setActivePrincipalKey(legacyKey);
       expect(getActivePrincipalKey()).toBeNull();
     }

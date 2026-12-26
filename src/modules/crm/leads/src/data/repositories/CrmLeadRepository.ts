@@ -70,7 +70,7 @@ export class CrmLeadRepository implements ICrmLeadRepository {
     return CrmLeadMapper.toEntity(item).toDto();
   }
 
-  /** Links or provisions PartyKernel and Account records for a CRM Lead. */
+  /** Links or provisions Contacts and Account records for a CRM Lead. */
   async linkParty(input: LinkPartyToLeadInput): Promise<CrmLead> {
     const item = await this.service.linkParty(input);
     return CrmLeadMapper.toEntity(item).toDto();

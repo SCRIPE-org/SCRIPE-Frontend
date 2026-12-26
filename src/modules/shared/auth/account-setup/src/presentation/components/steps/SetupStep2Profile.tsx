@@ -94,7 +94,7 @@ export function SetupStep2Profile({
           <span className="text-nx-ink-2">{t("auth.accountSetup.username")}</span>
           <div className="flex min-w-0 items-center gap-1.5 font-medium text-nx-ink">
             <User className="h-3.5 w-3.5 shrink-0 text-nx-ink-2" />
-            <span className="min-w-0 truncate font-mono">@{vm.tokenData?.adminUsername}</span>
+            <span className="min-w-0 truncate font-mono">@{vm.tokenData?.username}</span>
           </div>
         </div>
       </div>

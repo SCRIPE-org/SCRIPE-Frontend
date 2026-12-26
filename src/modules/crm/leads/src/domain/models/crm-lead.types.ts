@@ -9,7 +9,7 @@ export type QualificationDecision = "Qualified" | "Disqualified";
 /** Commercial deal classification assigned when converting a CRM Lead. */
 export type DealKind = "NewBusiness" | "Expansion" | "Renewal" | "Services";
 
-/** Core CRM Lead domain record with PartyKernel linkages and pipeline stage metadata. */
+/** Core CRM Lead domain record with Contacts linkages and pipeline stage metadata. */
 export interface CrmLead {
   id: string;
   title: string;

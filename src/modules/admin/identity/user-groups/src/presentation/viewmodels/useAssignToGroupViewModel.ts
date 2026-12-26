@@ -71,17 +71,17 @@ export function useAssignToGroupViewModel({
 
   const addMembers = useMutation({
     mutationFn: async ({
-      adminIds,
+      userIds,
       selectedGroupIds,
       progress,
     }: {
-      adminIds: string[];
+      userIds: string[];
       selectedGroupIds: string[];
       progress: { committedCount: number };
     }) => {
       for (const groupId of selectedGroupIds) {
         await identityContainer.userGroupRepository.addMembers(groupId, {
-          adminIds,
+          userIds,
         });
         progress.committedCount += 1;
       }
@@ -145,14 +145,14 @@ export function useAssignToGroupViewModel({
     t,
     language,
     fetchGroups,
-    addMembers: async (adminIds: string[], selectedGroupIds: string[]): Promise<boolean> => {
+    addMembers: async (userIds: string[], selectedGroupIds: string[]): Promise<boolean> => {
       const progress = { committedCount: 0 };
       try {
-        await addMembers.mutateAsync({ adminIds, selectedGroupIds, progress });
+        await addMembers.mutateAsync({ userIds, selectedGroupIds, progress });
         success({
           title: t("userGroups.assignAction"),
           description: t("userGroups.multiAssignSuccess", {
-            admins: adminIds.length,
+            admins: userIds.length,
             groups: selectedGroupIds.length,
           }),
         });

@@ -548,7 +548,7 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
       timeout: 10_000,
     });
 
-    // 2. Customer identity card & Party Kernel ID
+    // 2. Customer identity card & Contact ID
     await expect(page.locator("[data-testid='customer-identity-card']").first()).toBeVisible({
       timeout: 10_000,
     });
@@ -728,15 +728,12 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     }
 
     // ── Scenario D: Tenant Isolation Enforcement (Cross-Tenant 404 Rejection) ──
-    const cityLoginRes = await request.post(
-      `${apiBase}/auth/user/login?tenantId=${cityTenantId}`,
-      {
-        data: {
-          identifier: cityAdminEmail,
-          password: cityAdminPassword,
-        },
+    const cityLoginRes = await request.post(`${apiBase}/auth/user/login?tenantId=${cityTenantId}`, {
+      data: {
+        identifier: cityAdminEmail,
+        password: cityAdminPassword,
       },
-    );
+    });
     expect(cityLoginRes.status()).toBe(200);
     const cityToken = (await cityLoginRes.json()).accessToken;
 
@@ -817,10 +814,10 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     const drawer = page.locator("[role='dialog']").first();
     await expect(drawer).toBeVisible({ timeout: 10_000 });
     await expect(
-      drawer.locator("text=Party Kernel ID").or(drawer.locator("text=معرّف الهوية")),
+      drawer.locator("text=Contact ID").or(drawer.locator("text=معرّف جهة الاتصال")),
     ).toBeVisible({ timeout: 10_000 });
 
-    // Verify Copy Party Kernel ID action
+    // Verify Copy Contact ID action
     const copyBtn = drawer.locator("button:has-text('Copy ID'), button:has-text('نسخ')").first();
     await expect(copyBtn).toBeVisible({ timeout: 5_000 });
 

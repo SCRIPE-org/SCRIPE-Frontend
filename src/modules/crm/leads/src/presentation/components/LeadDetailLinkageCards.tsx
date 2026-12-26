@@ -12,7 +12,7 @@ interface LeadDetailLinkageCardsProps {
   lead: CrmLead;
 }
 
-/** Displays PartyKernel organization/contact verification linkage and Deal conversion status cards. */
+/** Displays Contacts organization/contact verification linkage and Deal conversion status cards. */
 export function LeadDetailLinkageCards({ lead }: LeadDetailLinkageCardsProps) {
   const router = useRouter();
   const { t } = useI18n();

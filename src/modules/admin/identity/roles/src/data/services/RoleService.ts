@@ -162,8 +162,8 @@ export class RoleService implements IRoleService {
     return this.api.get(url);
   }
 
-  async getAdminCount(roleId: string): Promise<number> {
-    return this.api.get<number>(`${ROLES_ENDPOINTS.BY_ID(roleId)}/admin-count`);
+  async getUserCount(roleId: string): Promise<number> {
+    return this.api.get<number>(`${ROLES_ENDPOINTS.BY_ID(roleId)}/user-count`);
   }
 
   async clone(

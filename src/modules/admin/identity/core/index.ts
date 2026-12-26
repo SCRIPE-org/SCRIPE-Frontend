@@ -43,6 +43,6 @@ export { CascadeDeleteDialog } from "../user-groups/src/presentation/components/
 export { CascadeStatusDialog } from "../user-groups/src/presentation/components/CascadeStatusDialog";
 export { AssignToGroupDialog } from "../user-groups/src/presentation/components/AssignToGroupDialog";
 
-// Admins
-export { AdminsView } from "../admin/src/presentation/views/AdminsView";
-export { useAdminsViewModel } from "../admin/src/presentation/viewmodels/useAdminsViewModel";
+// Users
+export { UsersView } from "../users/src/presentation/views/UsersView";
+export { useUsersViewModel } from "../users/src/presentation/viewmodels/useUsersViewModel";

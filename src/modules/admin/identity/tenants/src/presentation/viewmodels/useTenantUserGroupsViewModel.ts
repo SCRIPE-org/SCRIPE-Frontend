@@ -72,8 +72,8 @@ export interface TenantUserGroupsViewModelResult {
   setStatusDialog: React.Dispatch<
     React.SetStateAction<{ open: boolean; ids: string[]; isActive: boolean; isPending: boolean }>
   >;
-  confirmDelete: (cascadeAdmins: boolean) => Promise<void>;
-  confirmStatus: (cascadeAdmins: boolean) => Promise<void>;
+  confirmDelete: (cascadeUsers: boolean) => Promise<void>;
+  confirmStatus: (cascadeUsers: boolean) => Promise<void>;
 }
 
 /**

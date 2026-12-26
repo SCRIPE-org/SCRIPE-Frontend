@@ -30,7 +30,7 @@ import {
 import { cn } from "@core/common/utils";
 
 // Tab components
-import { TenantAdminsTab } from "./tabs/TenantAdminsTab";
+import { TenantUsersTab } from "./tabs/TenantUsersTab";
 import { TenantRolesTab } from "./tabs/TenantRolesTab";
 import { TenantUserGroupsTab } from "./tabs/TenantUserGroupsTab";
 import { SubTenantsTab } from "./tabs/SubTenantsTab";
@@ -131,7 +131,7 @@ export function TenantTabs({
             </TabsContent>
 
             <TabsContent value="admins">
-              <TenantAdminsTab tenantId={tenantId} tenantName={tenantName} />
+              <TenantUsersTab tenantId={tenantId} tenantName={tenantName} />
             </TabsContent>
 
             <TabsContent value="roles">

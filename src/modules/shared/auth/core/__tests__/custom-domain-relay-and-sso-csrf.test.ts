@@ -83,7 +83,7 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
     vi.stubGlobal("fetch", fetchMock);
 
     const mockApi = {
-      get: vi.fn().mockResolvedValue({ adminId: "adm-custom-1" }),
+      get: vi.fn().mockResolvedValue({ userId: "adm-custom-1" }),
       post: vi.fn(),
       postPublic: vi.fn(),
       getPublic: vi.fn(),
@@ -94,7 +94,7 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
     const loginRes = await authService.login(
       new LoginRequestModel("admin@club.com", "StrongP@ss12", "t-1", "Chrome", true),
     );
-    expect(loginRes.accessToken).toBe("jwt-admin-login");
+    expect(loginRes.accessToken).toBe("jwt-user-login");
 
     const tfaAdminRes = await authService.verify2FA(
       new Verify2FARequestModel(
@@ -109,7 +109,7 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
         "user",
       ),
     );
-    expect(tfaAdminRes.accessToken).toBe("jwt-admin-2fa");
+    expect(tfaAdminRes.accessToken).toBe("jwt-user-2fa");
 
     const tfaUserRes = await authService.verify2FA(
       new Verify2FARequestModel(
@@ -181,8 +181,8 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
     expect(revokeRes.revokedCount).toBe(3);
 
     expect(relayBodies.map((b) => b.mode)).toEqual([
-      "admin-login",
-      "admin-2fa",
+      "user-login",
+      "user-2fa",
       "customer-account-2fa",
       "magic-link-verify",
       "phone-otp-verify",

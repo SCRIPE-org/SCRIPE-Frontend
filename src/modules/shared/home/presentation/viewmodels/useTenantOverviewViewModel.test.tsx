@@ -848,7 +848,7 @@ describe("useTenantOverviewViewModel Customization", () => {
 
     const { result, rerender } = renderHook(() => useTenantOverviewViewModel());
     expect(result.current.summaryUiState.state).toBe("ready");
-    expect(result.current.data.kpis.adminsAndUsers.value).toBe(7);
+    expect(result.current.data.kpis.operationalUsers.value).toBe(7);
 
     // Switch tenant while prior query payload is still in transit (placeholder/stale)
     vi.mocked(useCurrentTenantId).mockReturnValue("tenant-999");
@@ -895,7 +895,7 @@ describe("useTenantOverviewViewModel Customization", () => {
     expect(result.current.isScopeSwitching).toBe(true);
     expect(result.current.summaryUiState.state).toBe("scope-switch");
     expect(result.current.summaryUiState.safeData).toBeUndefined();
-    expect(result.current.data.kpis.adminsAndUsers.value).toBe(0);
+    expect(result.current.data.kpis.operationalUsers.value).toBe(0);
     expect(result.current.safeLoginActivity).toBeUndefined();
   });
 

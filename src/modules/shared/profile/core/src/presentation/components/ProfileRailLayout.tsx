@@ -11,7 +11,7 @@ import { usePathname } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useAppStore } from "@core/store/useAppStore";
 import { cn } from "@core/common/utils";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import type {
   AccountPrincipalContext,
   SovereignAccountFeatureFlags,
@@ -20,7 +20,7 @@ import { ProfileRailSidebarSkeleton } from "./AccountSkeletons";
 import { ProfileRailIdentityCard, buildProfileRailCategories } from "./ProfileRailSidebarCard";
 
 interface ProfileRailLayoutProps {
-  profile?: AdminProfile | null;
+  profile?: UserProfile | null;
   principalContext?: AccountPrincipalContext | null;
   featureFlags?: SovereignAccountFeatureFlags | null;
   selectedAcademyId?: string;

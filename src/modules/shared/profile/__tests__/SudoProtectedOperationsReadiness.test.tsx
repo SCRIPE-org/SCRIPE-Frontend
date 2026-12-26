@@ -205,7 +205,7 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
           return {
             status: 200,
             data: {
-              adminId: "adm-42",
+              userId: "adm-42",
               username: "exec.admin",
               email: "exec@scripe.org",
               firstName: "Exec",
@@ -247,7 +247,7 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
         return { status: 200, data: { revokedCount: 3 } };
       }
       if (req.url === "/v1/account/dossier" && req.method === "PUT") {
-        return { status: 200, data: { adminId: "adm-42", firstName: "Updated" } };
+        return { status: 200, data: { userId: "adm-42", firstName: "Updated" } };
       }
       return { status: 200, data: { ok: true } };
     });
@@ -341,7 +341,7 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
           return {
             status: 200,
             data: {
-              adminId: "adm-42",
+              userId: "adm-42",
               username: "exec.admin",
               email: "exec@scripe.org",
               firstName: "Exec",
@@ -360,7 +360,7 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
         return {
           status: 200,
           data: {
-            adminId: "adm-42",
+            userId: "adm-42",
             username: "exec.admin",
             principalContext: {
               principalKind: "TenantUser",
@@ -508,7 +508,7 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
         return {
           status: 200,
           data: {
-            adminId: "adm-42",
+            userId: "adm-42",
             username: "exec.admin",
             principalContext: {
               principalKind: "TenantUser",
@@ -525,7 +525,7 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
         return {
           status: 200,
           data: {
-            adminId: "adm-42",
+            userId: "adm-42",
             username: "exec.admin",
             email: "exec@scripe.org",
             firstName: "Exec",
@@ -652,7 +652,7 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
         return {
           status: 200,
           data: {
-            adminId: "plat-1",
+            userId: "plat-1",
             principalContext: {
               principalKind: "PlatformAdmin",
               isSuperAdmin: true,

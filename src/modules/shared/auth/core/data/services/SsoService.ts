@@ -47,7 +47,7 @@ export class SsoService implements ISsoService {
     tenantId?: string | null;
     mode?: string | null;
   }): Promise<SsoProviderDto[]> {
-    const url = buildUrl(AUTH_CORE_ENDPOINTS.OIDC.ADMIN_PROVIDERS, {
+    const url = buildUrl(AUTH_CORE_ENDPOINTS.OIDC.USER_PROVIDERS, {
       tenantId: params.tenantId ?? undefined,
       mode: params.tenantId ? (params.mode ?? undefined) : undefined,
     });

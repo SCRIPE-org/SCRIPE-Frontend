@@ -108,7 +108,7 @@ export class TenantRepository implements ITenantRepository {
     const response = await this.service.create(model.toJson());
     return {
       tenantId: response.tenantId,
-      adminId: response.adminId,
+      userId: response.userId,
       adminUsername: response.adminUsername,
       adminEmail: response.adminEmail,
       accountSetupUrl: response.accountSetupUrl,

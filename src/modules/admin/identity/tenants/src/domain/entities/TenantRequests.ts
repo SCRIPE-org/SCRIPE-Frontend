@@ -43,7 +43,7 @@ export interface CreateTenantRequest {
  */
 export interface CreateTenantResult {
   tenantId: string;
-  adminId: string;
+  userId: string;
   adminUsername: string;
   adminEmail: string;
   accountSetupUrl: string;

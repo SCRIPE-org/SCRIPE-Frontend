@@ -76,7 +76,7 @@ export const Booking360View = React.memo(function Booking360View({
   const canCancel = usePermission(VENUE_PERMISSIONS.RESERVATION_CANCEL);
   const canReschedule = usePermission(VENUE_PERMISSIONS.RESERVATION_RESCHEDULE);
   const canChangeResource = usePermission(VENUE_PERMISSIONS.RESERVATION_CHANGE_RESOURCE);
-  const canViewCustomer = usePermission(VENUE_PERMISSIONS.CUSTOMER_PARTY_VIEW);
+  const canViewCustomer = usePermission(VENUE_PERMISSIONS.CUSTOMER_CONTACT_VIEW);
   const canViewResource = usePermission(VENUE_PERMISSIONS.SCHEDULABLE_RESOURCE_VIEW);
   const canViewProfile = usePermission(VENUE_PERMISSIONS.FACILITY_RESOURCE_PROFILE_VIEW);
   const canViewFacility = usePermission(VENUE_PERMISSIONS.FACILITY_VIEW);
@@ -842,10 +842,10 @@ export const Booking360View = React.memo(function Booking360View({
                     </div>
                   </div>
 
-                  {/* Party Kernel authoritative identity */}
+                  {/* Contacts authoritative identity */}
                   <div className="flex items-center justify-between rounded-nx-sm border border-nx-line bg-nx-raised px-2.5 py-1.5 text-xs">
                     <span className="font-medium text-nx-ink-3">
-                      {t("booking360.customer.partyKernelId", { defaultValue: "Party Kernel ID" })}:
+                      {t("booking360.customer.partyKernelId", { defaultValue: "Contact ID" })}:
                     </span>
                     <span
                       data-testid="customer-party-id"

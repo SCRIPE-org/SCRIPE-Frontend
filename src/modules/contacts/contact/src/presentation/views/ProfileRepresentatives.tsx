@@ -7,9 +7,9 @@ import { TabsContent } from "@core/ui/tabs";
 import { EmptyState } from "@core/ui/empty-state";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
 import { ArrowRight, AlertCircle, Plus, Trash2, Building } from "lucide-react";
-import type { RepresentativeProps } from "./PartyProfilePanel";
-import { profileDate } from "./partyProfileDisplay";
-import { otherPartyId } from "./partyProfileDisplay";
+import type { RepresentativeProps } from "./ContactProfilePanel";
+import { profileDate } from "./contactProfileDisplay";
+import { otherPartyId } from "./contactProfileDisplay";
 export function ProfileRepresentatives({ profile, vm, representativesList }: RepresentativeProps) {
   const { t, language } = useI18n();
   const formatDate = (value?: string) => profileDate(value, language);

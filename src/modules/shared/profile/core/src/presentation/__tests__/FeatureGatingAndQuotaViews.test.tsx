@@ -2,7 +2,7 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import { ProfileRailLayout } from "../components/ProfileRailLayout";
 import { SovereignCommandBar } from "../components/SovereignCommandBar";
 import { IntegrationsTelemetryStrip } from "../sections/integrations/IntegrationsTelemetryStrip";
@@ -80,7 +80,7 @@ const baseProfile = {
   username: "tariq",
   staffCode: "STF-10",
   availableAcademies: [],
-} as unknown as AdminProfile;
+} as unknown as UserProfile;
 
 describe("Milestone 9 Feature, Quota & Nav Rail Zero-Phantom-Feature Gating", () => {
   beforeEach(() => {

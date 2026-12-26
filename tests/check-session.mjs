@@ -171,7 +171,7 @@ try {
   );
   assert.equal((await post("session/refresh")).status, 401);
   assert.equal(calls.length, 0);
-  const login = await post("session/establish", { mode: "admin-login", refreshToken: "ignored" });
+  const login = await post("session/establish", { mode: "user-login", refreshToken: "ignored" });
   const first = readCookie(login, "__Host-scripe_refresh_v2=user");
   assert.equal(calls[0].data.refreshToken, undefined);
   const second = readCookie(
@@ -183,9 +183,7 @@ try {
   const logout = await post("session/logout", {}, second);
   assert.equal(logout.status, 200);
   assert.ok(
-    logout.cookies.some(
-      (c) => c.startsWith("__Host-scripe_refresh_v2=") && /Max-Age=0/i.test(c),
-    ),
+    logout.cookies.some((c) => c.startsWith("__Host-scripe_refresh_v2=") && /Max-Age=0/i.test(c)),
   );
   assert.ok(
     logout.cookies.some(

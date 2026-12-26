@@ -33,7 +33,7 @@ import {
 } from "@modules/monitoring/platform-health/locales";
 
 // ─── Identity ──────────────────────────────────────────
-import { en as adminEn, ar as adminAr } from "@modules/identity/admin/locales";
+import { en as adminEn, ar as adminAr } from "@modules/identity/users/locales";
 import { en as idpEn, ar as idpAr } from "@modules/identity/identity-providers/locales";
 import { en as oauthEn, ar as oauthAr } from "@modules/identity/oauth-apps/locales";
 import { en as permissionsEn, ar as permissionsAr } from "@modules/identity/permissions/locales";
@@ -254,21 +254,15 @@ import {
 import { en as catalogPricingEn, ar as catalogPricingAr } from "@modules/catalog-pricing/locales";
 import { en as financeEn, ar as financeAr } from "@modules/finance/locales";
 
-// ─── Party Kernel (7 sub-modules) ───────────────────────────────────────────
+// ─── Contacts (7 sub-modules) ───────────────────────────────────────────────
 import { en as partyEn, ar as partyAr } from "@modules/contacts/contact/locales";
 import { en as partyRoleEn, ar as partyRoleAr } from "@modules/contacts/contact-role/locales";
 import {
   en as personProfileEn,
   ar as personProfileAr,
 } from "@modules/contacts/person-profile/locales";
-import {
-  en as partyOrgEn,
-  ar as partyOrgAr,
-} from "@modules/contacts/organization-profile/locales";
-import {
-  en as partyRelEn,
-  ar as partyRelAr,
-} from "@modules/contacts/contact-relationship/locales";
+import { en as partyOrgEn, ar as partyOrgAr } from "@modules/contacts/organization-profile/locales";
+import { en as partyRelEn, ar as partyRelAr } from "@modules/contacts/contact-relationship/locales";
 import {
   en as contactPointEn,
   ar as contactPointAr,
@@ -495,7 +489,7 @@ export const allModulesEn: Record<string, unknown> = deepMerge(
   keyManagementEn,
   workManagementEn,
   analyticsEventsEn,
-  // Party Kernel
+  // Contacts
   partyEn,
   partyRoleEn,
   personProfileEn,
@@ -655,7 +649,7 @@ export const allModulesAr: Record<string, unknown> = deepMerge(
   keyManagementAr,
   workManagementAr,
   analyticsEventsAr,
-  // Party Kernel
+  // Contacts
   partyAr,
   partyRoleAr,
   personProfileAr,

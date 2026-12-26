@@ -26,7 +26,7 @@ export const TeamMapper = {
     return {
       id: dto.id,
       teamId: dto.teamId,
-      adminId: dto.adminId,
+      userId: dto.userId,
       staffMemberId: dto.staffMemberId ?? null,
       isLead: dto.isLead,
       validFromUtc: dto.validFromUtc,

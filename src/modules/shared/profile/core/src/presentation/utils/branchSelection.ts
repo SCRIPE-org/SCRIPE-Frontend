@@ -1,7 +1,7 @@
 /**
  * Pure state-transition helpers for validated operational branch selection in Account caches.
  */
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import type { SovereignAccountContext } from "../../domain/entities/SovereignAccountEntities";
 
 /** Resolved selectable branch item normalized across principalContext and profile caches. */
@@ -12,7 +12,7 @@ export interface AuthorizedBranchOption {
 }
 
 /** Resolves authorized branch options strictly from principalContext (when present) or profile branches. */
-export function resolveAuthorizedBranches(profile?: AdminProfile | null): AuthorizedBranchOption[] {
+export function resolveAuthorizedBranches(profile?: UserProfile | null): AuthorizedBranchOption[] {
   if (!profile) return [];
   if (profile.principalContext) {
     return profile.principalContext.availableBranches.map((b) => ({
@@ -24,12 +24,12 @@ export function resolveAuthorizedBranches(profile?: AdminProfile | null): Author
   return profile.availableAcademies ?? [];
 }
 
-/** Applies an authorized branch selection onto cached AdminProfile without altering memberships. */
+/** Applies an authorized branch selection onto cached UserProfile without altering memberships. */
 export function applyBranchSelectionToProfile(
-  prev: AdminProfile | undefined,
+  prev: UserProfile | undefined,
   selected: AuthorizedBranchOption,
   updatedAcademies: AuthorizedBranchOption[],
-): AdminProfile | undefined {
+): UserProfile | undefined {
   if (!prev) return prev;
   return {
     ...prev,
@@ -79,9 +79,9 @@ export function applyBranchSelectionToContext(
 
 /** Merges an updated profile DTO back into React Query cache while preserving synced principal branches. */
 export function mergeUpdatedProfileWithPrincipal(
-  prev: AdminProfile | undefined,
-  updated: AdminProfile,
-): AdminProfile {
+  prev: UserProfile | undefined,
+  updated: UserProfile,
+): UserProfile {
   const merged = { ...prev, ...updated };
   if (updated.principalContext) return merged;
   if (prev?.principalContext && updated.activeBranchId) {

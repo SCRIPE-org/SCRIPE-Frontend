@@ -6,8 +6,8 @@ import { Card } from "@core/ui/card";
 import { TabsContent } from "@core/ui/tabs";
 import { EmptyState } from "@core/ui/empty-state";
 import { ArrowRight, Users, Plus, Trash2 } from "lucide-react";
-import type { PartyProfilePanel } from "./PartyProfilePanel";
-export function ProfileRelationships({ profile, vm }: PartyProfilePanel) {
+import type { ContactProfilePanel } from "./ContactProfilePanel";
+export function ProfileRelationships({ profile, vm }: ContactProfilePanel) {
   const { t } = useI18n();
   const router = useRouter();
   const partyId = profile.id;

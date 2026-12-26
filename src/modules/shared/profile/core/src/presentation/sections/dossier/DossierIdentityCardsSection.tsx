@@ -3,7 +3,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
 import { AvatarUpload } from "../../components/AvatarUpload";
 import { ProfileInfoForm } from "../../components/ProfileInfoForm";
-import type { AdminCustomFieldItem, AdminProfile } from "../../../domain/entities/AdminProfile";
+import type { UserCustomFieldItem, UserProfile } from "../../../domain/entities/UserProfile";
 import type { UpdateProfileRequest } from "../../../domain/interfaces/IProfileRepository";
 import { User } from "lucide-react";
 
@@ -12,7 +12,7 @@ import { User } from "lucide-react";
  */
 export interface DossierIdentityCardsSectionProps {
   t: (key: string, params?: Record<string, string | number>) => string;
-  profile: AdminProfile;
+  profile: UserProfile;
   initials: string;
   isEmailVerified: boolean;
   isUpdating: boolean;
@@ -21,7 +21,7 @@ export interface DossierIdentityCardsSectionProps {
   isRemovingAvatar: boolean;
   isSendingVerification: boolean;
   verificationSent: boolean;
-  customFields: AdminCustomFieldItem[];
+  customFields: UserCustomFieldItem[];
   customFieldValues: Record<string, string>;
   onUploadAvatar: (file: File) => Promise<void>;
   onRemoveAvatar: () => Promise<void>;

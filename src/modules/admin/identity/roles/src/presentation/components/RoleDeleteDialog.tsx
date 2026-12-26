@@ -47,7 +47,7 @@ export function RoleDeleteDialog({
   isDeleting,
 }: RoleDeleteDialogProps) {
   const vm = useRoleDeleteViewModel({ roleId: role?.id, tenantId, open });
-  const { t, language, adminCount, availableRoles, isLoading } = vm;
+  const { t, language, userCount, availableRoles, isLoading } = vm;
   const [fallbackRoleId, setFallbackRoleId] = useState<string>("");
 
   // Reset fallback selection when dialog opens
@@ -67,11 +67,11 @@ export function RoleDeleteDialog({
     }));
   }, [availableRoles, language]);
 
-  const hasAdmins = adminCount > 0;
+  const hasUsers = userCount > 0;
   const roleName = resolveBilingualLabel(role?.nameEn ?? "", role?.nameAr ?? "", language);
 
   const handleConfirm = async () => {
-    await onConfirm(hasAdmins ? fallbackRoleId : undefined);
+    await onConfirm(hasUsers ? fallbackRoleId : undefined);
   };
 
   return (
@@ -88,21 +88,21 @@ export function RoleDeleteDialog({
       cancelText={t("common.cancel")}
       onConfirm={handleConfirm}
       isLoading={isDeleting || isLoading}
-      disableConfirm={hasAdmins && !fallbackRoleId}
+      disableConfirm={hasUsers && !fallbackRoleId}
       preventAutoClose={true}
     >
       {isLoading ? (
         <LoadingRegion loading={true}>
           <FormSkeleton fields={2} columns={1} showActions={false} />
         </LoadingRegion>
-      ) : hasAdmins ? (
+      ) : hasUsers ? (
         // The banner states the blocking condition; the control that resolves it
         // sits below rather than inside, because Alert is an assertive live
         // region and a combobox nested in one gets re-announced on every pick.
         <div className="space-y-3">
           <Alert variant="warning">
             <Users className="h-4 w-4" aria-hidden="true" />
-            <AlertTitle>{t("role.hasAdmins", { count: adminCount })}</AlertTitle>
+            <AlertTitle>{t("role.hasAdmins", { count: userCount })}</AlertTitle>
             <AlertDescription>{t("role.selectFallback")}</AlertDescription>
           </Alert>
 

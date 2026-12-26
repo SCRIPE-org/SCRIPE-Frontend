@@ -12,7 +12,7 @@ interface LeadVerificationStatusBannerProps {
   t: (key: string) => string;
 }
 
-/** Displays lead qualification eligibility and PartyKernel verification status inside ConvertLeadDialog. */
+/** Displays lead qualification eligibility and Contacts verification status inside ConvertLeadDialog. */
 export function LeadVerificationStatusBanner({
   lead,
   isConvertible,

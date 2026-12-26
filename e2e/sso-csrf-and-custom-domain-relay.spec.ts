@@ -307,7 +307,7 @@ test.describe.serial("SSO Login CSRF Binding & Custom-Domain First-Party Session
     const establishRes = await request.post(`${FE_BASE}/api/auth/session/establish`, {
       headers: { Origin: FE_BASE, "Sec-Fetch-Site": "same-origin" },
       data: {
-        mode: "admin-login",
+        mode: "user-login",
         identifier: CITY_ADMIN,
         password: getDevAdminPassword(),
         isPlatformAdmin: false,

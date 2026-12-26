@@ -17,10 +17,10 @@ import { useCrmCurrency, type CrmEntitySearchItem } from "@modules/crm/shared";
 import { useCrmWorkflowsStore } from "@modules/crm/types";
 import type { CreateOpportunityInput } from "../../domain/entities/OpportunityEntity";
 import {
-  CreateOpportunityPartyStageFields,
+  CreateOpportunityContactStageFields,
   type OpportunityPartyOption,
   type OpportunityStageOption,
-} from "./CreateOpportunityPartyStageFields";
+} from "./CreateOpportunityContactStageFields";
 import { CreateOpportunityTitleAmountFields } from "./CreateOpportunityTitleAmountFields";
 import { OpportunityConversionPreviewBanner } from "./OpportunityConversionPreviewBanner";
 
@@ -222,7 +222,7 @@ export function CreateOpportunityDialog({
             />
           )}
 
-          <CreateOpportunityPartyStageFields
+          <CreateOpportunityContactStageFields
             t={t}
             isRtl={isRtl}
             formData={formData}

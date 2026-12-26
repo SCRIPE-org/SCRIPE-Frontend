@@ -195,7 +195,7 @@ export interface CatalogScopeOption {
   branchId?: string | null;
 }
 
-/** Minimal PartyKernel customer lookup result for quote calculation. */
+/** Minimal Contacts customer lookup result for quote calculation. */
 export interface CatalogPartyLookupOption {
   id: string;
   displayName: string;

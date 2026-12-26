@@ -12,6 +12,6 @@ export const SECURITY_ENDPOINTS = {
   SESSIONS: `${V1}/auth/user/sessions`,
   REVOKE_SESSION: (tokenId: string) => `${V1}/auth/user/sessions/${tokenId}`,
   REVOKE_ALL_SESSIONS: `${V1}/auth/user/sessions/revoke-all`,
-  ADMINS: `${V1}/users`,
+  USERS: `${V1}/users`,
   EXPORT_SECURITY: `${V1}/Dashboard/export/security`,
 } as const;

@@ -27,7 +27,7 @@ export interface DsrModel {
 export interface DsrStatusHistoryModel {
   fromStatus: string;
   toStatus: string;
-  changedByAdminId?: string;
+  changedByUserId?: string;
   notes?: string;
   occurredAt: string;
 }
@@ -49,7 +49,7 @@ export interface DsrModuleExecutionModel {
  */
 export interface DsrDetailModel extends DsrModel {
   dsrDeadlineDays: number;
-  assignedToAdminId?: string;
+  assignedToUserId?: string;
   exportFileUrl?: string;
   erasureConfirmed: boolean;
   erasureExecuteAfter?: string;

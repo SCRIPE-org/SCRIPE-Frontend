@@ -27,6 +27,7 @@ import { useOptionalNavigation } from "@core/providers/navigation-provider";
 import { syncCurrentSessionAuthorization } from "@core/hooks/use-authorization-sync";
 import { SYSTEM_PERMISSIONS, isPlatformSuperAdminUser } from "@core/common/types/permissions";
 import { identityContainer } from "@modules/identity/di";
+import { useRoleUserCountQuery } from "./useRoleUserCountQuery";
 import type {
   Permission,
   PermissionModuleGroup,
@@ -73,7 +74,7 @@ export interface RoleInfoCardProps {
   isLoading: boolean;
   selectedCount: number;
   totalCount: number;
-  adminCount?: number;
+  userCount?: number;
 }
 
 /**
@@ -261,11 +262,11 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
       .filter((mg) => mg.categories.length > 0);
   }, [allModuleGroups, searchQuery, language]);
 
-  // ── Blast Radius: Count of Admins holding this role ──
-  const { data: adminCount = 0 } = useQuery({
-    queryKey: ["role-admin-count", roleId, scopeKey],
-    queryFn: () => (roleId ? roleRepository.getAdminCount(roleId) : 0),
-    enabled: !!roleId,
+  // ── Blast Radius: Count of Users holding this role ──
+  const { data: userCount = 0 } = useRoleUserCountQuery({
+    roleId,
+    scopeKey,
+    roleRepository,
   });
 
   const selectedPermissionCodes = new Set(assignments.keys());
@@ -618,7 +619,7 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
       isLoading: roleLoading,
       selectedCount: assignments.size,
       totalCount: totalPermCount,
-      adminCount,
+      userCount,
     } as RoleInfoCardProps,
 
     permissions: {

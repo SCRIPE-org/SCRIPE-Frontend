@@ -26,9 +26,9 @@ export interface OptionItem {
   isActive?: boolean;
 }
 
-/** One Identity Admin or User match for the Linked User Account picker (F-86). */
+/** One Identity User or Customer Account match for the Linked User Account picker (F-86). */
 export interface IdentityUserSearchResult {
-  /** Encrypted Identity Admin/User id — sent as-is to the backend. */
+  /** Encrypted Identity User or Customer Account id — sent as-is to the backend. */
   id: string;
   name: string;
   email: string;

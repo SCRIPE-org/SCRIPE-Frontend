@@ -15,7 +15,8 @@ import type {
   CreateUserGroupRequest,
   UpdateUserGroupRequest,
 } from "../../domain/entities/UserGroupRequests";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { useUserGroupCascadeMutations } from "./useUserGroupCascadeMutations";
 import { resolveBilingualLabel } from "@core/common/utils";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useActiveTenantIdSafe } from "@core/hooks/use-active-tenant-scope";
@@ -435,52 +436,21 @@ export function useUserGroupsViewModel(options?: { useMyTenant?: boolean; tenant
     [repo, queryClient, syncAuthorizationSafely, success, handleMutationError, t],
   );
 
-  const bulkActivateMutation = useMutation({
-    mutationFn: ({ ids, cascadeAdmins }: { ids: string[]; cascadeAdmins: boolean }) =>
-      repo.bulkActivate(ids, cascadeAdmins),
-    onSuccess: async (count) => {
-      queryClient.invalidateQueries({ queryKey: userGroupKeys.lists() });
-      await syncAuthorizationSafely();
-      success({
-        title: t("userGroups.bulkActivatedTitle"),
-        description: t("userGroups.bulkActivatedDesc", { count }),
-      });
-    },
-    onError: handleMutationError,
-  });
+  const { bulkActivateMutation, bulkDeactivateMutation, bulkDeleteMutation } =
+    useUserGroupCascadeMutations({
+      repo,
+      queryClient,
+      listsQueryKey: userGroupKeys.lists(),
+      syncAuthorizationSafely,
+      handleMutationError,
+      success,
+      t,
+    });
 
-  const bulkDeactivateMutation = useMutation({
-    mutationFn: ({ ids, cascadeAdmins }: { ids: string[]; cascadeAdmins: boolean }) =>
-      repo.bulkDeactivate(ids, cascadeAdmins),
-    onSuccess: async (count) => {
-      queryClient.invalidateQueries({ queryKey: userGroupKeys.lists() });
-      await syncAuthorizationSafely();
-      success({
-        title: t("userGroups.bulkDeactivatedTitle"),
-        description: t("userGroups.bulkDeactivatedDesc", { count }),
-      });
-    },
-    onError: handleMutationError,
-  });
-
-  const bulkDeleteMutation = useMutation({
-    mutationFn: ({ ids, cascadeAdmins }: { ids: string[]; cascadeAdmins: boolean }) =>
-      repo.bulkDelete(ids, cascadeAdmins),
-    onSuccess: async (count) => {
-      queryClient.invalidateQueries({ queryKey: userGroupKeys.lists() });
-      await syncAuthorizationSafely();
-      success({
-        title: t("userGroups.bulkDeletedTitle"),
-        description: t("userGroups.bulkDeletedDesc", { count }),
-      });
-    },
-    onError: handleMutationError,
-  });
-
-  const confirmDelete = async (cascadeAdmins: boolean) => {
+  const confirmDelete = async (cascadeUsers: boolean) => {
     setDeleteDialog((s) => ({ ...s, isPending: true }));
     try {
-      await bulkDeleteMutation.mutateAsync({ ids: deleteDialog.ids, cascadeAdmins });
+      await bulkDeleteMutation.mutateAsync({ ids: deleteDialog.ids, cascadeUsers });
       setDeleteDialog({ open: false, ids: [], isPending: false });
     } catch {
       // Mutation onError already handles error or Sudo cancellation toasts; keep dialog open.
@@ -488,13 +458,13 @@ export function useUserGroupsViewModel(options?: { useMyTenant?: boolean; tenant
     }
   };
 
-  const confirmStatus = async (cascadeAdmins: boolean) => {
+  const confirmStatus = async (cascadeUsers: boolean) => {
     setStatusDialog((s) => ({ ...s, isPending: true }));
     try {
       if (statusDialog.isActive) {
-        await bulkActivateMutation.mutateAsync({ ids: statusDialog.ids, cascadeAdmins });
+        await bulkActivateMutation.mutateAsync({ ids: statusDialog.ids, cascadeUsers });
       } else {
-        await bulkDeactivateMutation.mutateAsync({ ids: statusDialog.ids, cascadeAdmins });
+        await bulkDeactivateMutation.mutateAsync({ ids: statusDialog.ids, cascadeUsers });
       }
       setStatusDialog({ open: false, ids: [], isActive: false, isPending: false });
     } catch {

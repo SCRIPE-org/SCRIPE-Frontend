@@ -136,7 +136,7 @@ export const en = {
     },
     email: {
       title: "Email Composer",
-      description: "Compose and send emails to administrators and users.",
+      description: "Compose and send emails to users and customer accounts.",
       compose: "Compose",
       history: "Sent History",
       composeTitle: "Compose Email",
@@ -279,11 +279,11 @@ export const en = {
     },
     notifications: {
       title: "Notification Sender",
-      description: "Send push notifications to admins, roles, or tenants.",
+      description: "Send push notifications to users, roles, or tenants.",
       sendTitle: "Send Notification",
       sendDescription: "Compose and send a notification to selected targets.",
       targets: "Targets",
-      searchTargets: "Type to search admins, roles, or tenants...",
+      searchTargets: "Type to search users, roles, or tenants...",
       notifTitle: "Notification Title",
       titlePlaceholder: "Enter notification title...",
       message: "Message",

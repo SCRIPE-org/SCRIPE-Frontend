@@ -66,20 +66,20 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
     vi.clearAllMocks();
   });
 
-  it("EmailMapper and EmailRepository normalize backend RecipientSearchResult (username + PascalCase 'Admin') and filter empty emails", async () => {
+  it("EmailMapper and EmailRepository normalize backend RecipientSearchResult (username + PascalCase 'User') and filter empty emails", async () => {
     const mockService = {
       searchRecipients: vi.fn().mockResolvedValue([
         {
-          id: "enc-admin-1",
+          id: "enc-user-1",
           username: "ahly.superadmin",
           email: "admin@ahly.com",
-          type: "Admin",
+          type: "User",
         },
         {
-          id: "enc-admin-no-email",
-          username: "noemail.admin",
+          id: "enc-user-no-email",
+          username: "noemail.user",
           email: "",
-          type: "Admin",
+          type: "User",
         },
       ]),
     } as unknown as IEmailService;
@@ -88,10 +88,10 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
     const recipients = await repo.searchRecipients("ahly");
 
     expect(recipients).toHaveLength(1);
-    expect(recipients[0].id).toBe("enc-admin-1");
+    expect(recipients[0].id).toBe("enc-user-1");
     expect(recipients[0].name).toBe("ahly.superadmin");
     expect(recipients[0].email).toBe("admin@ahly.com");
-    expect(recipients[0].type).toBe("admin");
+    expect(recipients[0].type).toBe("user");
 
     const directMapped = EmailMapper.toRecipientEntity({
       id: "enc-customer-account-2",
@@ -103,10 +103,10 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
     expect(directMapped?.type).toBe("customerAccount");
   });
 
-  it("keeps recognized customer accounts and explicit custom recipients; excludes legacy or unknown results", async () => {
+  it("keeps recognized users, customer accounts, and custom recipients; rejects legacy 'Admin' and unknown types", async () => {
     const mockService = {
       searchRecipients: vi.fn().mockResolvedValue(
-        ["Admin", "CustomerAccount", "Custom", "User", "unknown"].map((type) => ({
+        ["User", "CustomerAccount", "Custom", "Admin", "unknown"].map((type) => ({
           id: type,
           username: type,
           email: "recipient@example.test",
@@ -118,14 +118,14 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
     const recipients = await new EmailRepository(mockService).searchRecipients("recipient");
 
     expect(recipients.map(({ id, type }) => [id, type])).toEqual([
-      ["Admin", "admin"],
+      ["User", "user"],
       ["CustomerAccount", "customerAccount"],
       ["Custom", "custom"],
     ]);
   });
 
   it.each([
-    { recipientType: "admin", wireType: "Admin", recipientId: "fixture-id" },
+    { recipientType: "user", wireType: "User", recipientId: "fixture-id" },
     { recipientType: "customerAccount", wireType: "CustomerAccount", recipientId: "fixture-id" },
     { recipientType: "custom", wireType: "Custom", recipientId: null },
   ] as const)(
@@ -168,10 +168,10 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
       act(() => {
         result.current.addRecipient(
           new EmailRecipient({
-            id: "fixture-admin",
-            email: "admin@example.test",
-            name: "Admin",
-            type: "admin",
+            id: "fixture-user",
+            email: "user@example.test",
+            name: "User",
+            type: "user",
           }),
         );
         result.current[addRecipient](
@@ -179,7 +179,7 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
             id: "legacy-id",
             email: "legacy@example.test",
             name: "Legacy recipient",
-            type: "user" as EmailRecipient["type"],
+            type: "admin" as EmailRecipient["type"],
           }),
         );
         result.current.setSubject("Message");
@@ -207,18 +207,18 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
     act(() => {
       result.current.addRecipient(
         new EmailRecipient({
-          id: "enc-admin-1",
+          id: "enc-user-1",
           email: "to@ahly.com",
-          name: "Primary Admin",
-          type: "admin",
+          name: "Primary User",
+          type: "user",
         }),
       );
       result.current.addCcRecipient(
         new EmailRecipient({
-          id: "enc-admin-2",
+          id: "enc-user-2",
           email: "cc@ahly.com",
-          name: "CC Admin",
-          type: "admin",
+          name: "CC User",
+          type: "user",
         }),
       );
       result.current.addBccRecipient(
@@ -243,8 +243,8 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
 
     expect(mockEmailRepo.send).toHaveBeenCalledWith(
       expect.objectContaining({
-        recipientType: "Admin",
-        recipientId: "enc-admin-1",
+        recipientType: "User",
+        recipientId: "enc-user-1",
         recipientEmail: "to@ahly.com",
         subject: "Quarterly Security Bulletin",
         cc: ["cc@ahly.com"],
@@ -261,26 +261,26 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
     act(() => {
       result.current.addRecipient(
         new EmailRecipient({
-          id: "enc-admin-1",
+          id: "enc-user-1",
           email: "to1@ahly.com",
-          name: "First To Admin",
-          type: "admin",
+          name: "First To User",
+          type: "user",
         }),
       );
       result.current.addRecipient(
         new EmailRecipient({
-          id: "enc-admin-2",
+          id: "enc-user-2",
           email: "to2@ahly.com",
-          name: "Second To Admin",
-          type: "admin",
+          name: "Second To User",
+          type: "user",
         }),
       );
       result.current.addCcRecipient(
         new EmailRecipient({
           id: "enc-cc-1",
           email: "cc@ahly.com",
-          name: "CC Admin",
-          type: "admin",
+          name: "CC User",
+          type: "user",
         }),
       );
       result.current.addBccRecipient(
@@ -335,10 +335,10 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
       sentAt: "2026-01-01T00:01:00Z",
       scheduledAt: "2026-01-01T00:00:00Z",
       errorMessage: null,
-      sentByAdminId: "enc-admin-1",
+      sentByUserId: "enc-user-1",
       templateKey: null,
-      recipientType: "Admin",
-      recipientId: "enc-admin-2",
+      recipientType: "User",
+      recipientId: "enc-user-2",
       cc: null,
       bcc: null,
       retryCount: 0,
@@ -371,10 +371,10 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
     act(() => {
       result.current.addRecipient(
         new EmailRecipient({
-          id: "enc-admin-1",
+          id: "enc-user-1",
           email: "to@ahly.com",
-          name: "Primary Admin",
-          type: "admin",
+          name: "Primary User",
+          type: "user",
         }),
       );
       result.current.setSubject("Quota Test");

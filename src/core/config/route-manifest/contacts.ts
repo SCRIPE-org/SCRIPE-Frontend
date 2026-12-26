@@ -1,7 +1,7 @@
 import type { AppRouteManifestEntry } from "./types.ts";
 
 export const contactsRoutes: readonly AppRouteManifestEntry[] = [
-  // Contacts (formerly PartyKernel)
+  // Contacts Module (distinct from /crm/contacts)
   { pattern: "/contacts", binding: "menu_bound", menuRouteKey: "/contacts" },
   { pattern: "/contacts/contact-points", binding: "menu_bound", menuRouteKey: "/contacts" },
   {

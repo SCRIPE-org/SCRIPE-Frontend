@@ -12,7 +12,7 @@ const PLATFORM_SUPER_ADMIN_EMAIL = "admin-seif@scripe.org";
 const AHLY_SUPER_ADMIN_EMAIL = "ahly.admin@scripe-dev.local";
 const AHLY_CRM_SALES_REP_EMAIL = "ahly.crm_sales_rep@scripe-dev.local";
 
-// Distinct unused AHLY seeded roles — never collide with admin-routing-hub-uat.spec.ts
+// Distinct unused AHLY seeded roles — never collide with user-routing-hub-uat.spec.ts
 const ROLE_CODE_RESTRICTED_CRM = "T_AHLY_CALL_CENTER";
 const ROLE_CODE_RESTRICTED_HRMS = "T_AHLY_REHAB_SPEC";
 const ROLE_CODE_PERSONAL_PREF = "T_AHLY_VIP_RELATIONS";
@@ -1429,8 +1429,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
 
       const impResPromise = page.waitForResponse(
         (res) =>
-          res.url().includes("/api/v1/auth/user/impersonate/") &&
-          res.request().method() === "POST",
+          res.url().includes("/api/v1/auth/user/impersonate/") && res.request().method() === "POST",
         { timeout: 15_000 },
       );
       await row

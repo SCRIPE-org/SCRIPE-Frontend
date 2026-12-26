@@ -4,8 +4,8 @@ import { Badge } from "@core/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { TabsContent } from "@core/ui/tabs";
 import { User, Phone, MapPin, Plus, Building, Info } from "lucide-react";
-import type { RepresentativeProps } from "./PartyProfilePanel";
-import { profileDate } from "./partyProfileDisplay";
+import type { RepresentativeProps } from "./ContactProfilePanel";
+import { profileDate } from "./contactProfileDisplay";
 export function ProfileOverview({ profile, vm, representativesList }: RepresentativeProps) {
   const { t, language } = useI18n();
   const formatDate = (value?: string) => profileDate(value, language);

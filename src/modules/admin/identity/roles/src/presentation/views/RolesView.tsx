@@ -275,7 +275,7 @@ export function RolesView() {
         useMyTenant={!isPlatformSuperAdmin && !activeTenantId}
       />
 
-      {/* Delete Dialog — admin-count-aware, forces a fallback role pick before deleting */}
+      {/* Delete Dialog — user-count-aware, forces a fallback role pick before deleting */}
       <RoleDeleteDialog
         open={deleteDialogOpen}
         onOpenChange={(open) => {

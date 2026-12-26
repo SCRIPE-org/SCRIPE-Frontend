@@ -11,22 +11,13 @@ describe("user settings endpoint contract", () => {
     expect(IDENTITY_ENDPOINTS.ACCOUNT.PREFERENCES).toBe("/v1/account/preferences");
   });
 
-  it("removes retired ADMIN_PREFERENCES and SYSTEM_SETTINGS endpoint aliases", () => {
-    expect("ADMIN_PREFERENCES" in (TENANTS_ENDPOINTS.TENANTS as Record<string, unknown>)).toBe(
-      false,
-    );
-    expect("SYSTEM_SETTINGS" in (TENANTS_ENDPOINTS.TENANTS as Record<string, unknown>)).toBe(false);
-    expect("ADMIN_PREFERENCES" in (BRANDING_ENDPOINTS.TENANTS as Record<string, unknown>)).toBe(
-      false,
-    );
-    expect("SYSTEM_SETTINGS" in (BRANDING_ENDPOINTS.TENANTS as Record<string, unknown>)).toBe(
-      false,
-    );
-    expect("ADMIN_PREFERENCES" in (IDENTITY_TENANTS_ENDPOINTS as Record<string, unknown>)).toBe(
-      false,
-    );
-    expect("SYSTEM_SETTINGS" in (IDENTITY_TENANTS_ENDPOINTS as Record<string, unknown>)).toBe(
-      false,
-    );
+  it.each([
+    ["core tenants", TENANTS_ENDPOINTS.TENANTS],
+    ["customization branding", BRANDING_ENDPOINTS.TENANTS],
+    ["identity tenants", IDENTITY_TENANTS_ENDPOINTS],
+  ])("omits retired settings aliases from %s", (_consumer, endpoints) => {
+    expect(endpoints).not.toHaveProperty("ADMIN_PREFERENCES");
+    expect(endpoints).not.toHaveProperty("USER_PREFERENCES");
+    expect(endpoints).not.toHaveProperty("SYSTEM_SETTINGS");
   });
 });

@@ -497,7 +497,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
     const gatedCtxRepo = new SovereignAccountRepository(
       createMockApi({
         get: vi.fn().mockResolvedValue({
-          adminId: "starter-1",
+          userId: "starter-1",
           featureFlags: {
             integrationsEnabled: false,
             twoFactorEnabled: false,

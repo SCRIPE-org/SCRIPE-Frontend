@@ -494,7 +494,7 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   "/marketplace/my-submissions": [SYSTEM_PERMISSIONS.APP_SUBMISSIONS_VIEW],
   "/marketplace/my-earnings": [SYSTEM_PERMISSIONS.APP_PURCHASES_VIEW],
 
-  // Contacts Module (formerly PartyKernel; distinct from /crm/contacts)
+  // Contacts Module (distinct from /crm/contacts)
   "/contacts": [SYSTEM_PERMISSIONS.CONTACT_VIEW],
 
   // Contacts Directory Feature
@@ -614,7 +614,7 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
 
   // Operations Calendar — action permissions are checked independently.
   "/venue/calendar": [SYSTEM_PERMISSIONS.RESERVATION_VIEW],
-  "/venue/customers": [SYSTEM_PERMISSIONS.CUSTOMER_PARTY_VIEW],
+  "/venue/customers": [SYSTEM_PERMISSIONS.CUSTOMER_CONTACT_VIEW],
 
   // Canonical operational detail — enrichment and action permissions are checked independently.
   "/venue/bookings/[reservationId]": [SYSTEM_PERMISSIONS.RESERVATION_VIEW],

@@ -85,10 +85,10 @@ export function mapPrincipalContext(raw: any): AccountPrincipalContext | undefin
  * Maps `/v1/account/context` payload into `SovereignAccountContext`.
  */
 export function mapAccountContext(raw: any): SovereignAccountContext {
-  const p = raw.admin ?? raw.profile ?? {};
+  const p = raw.user ?? raw.profile ?? {};
   const hud = raw.telemetryHud ?? raw;
   return {
-    adminId: String(p.id ?? raw.adminId ?? ""),
+    userId: String(p.id ?? p.userId ?? raw.userId ?? ""),
     tenantId: p.tenantId ?? raw.tenantId ?? null,
     username: p.username ?? raw.username ?? "",
     fullName:
@@ -131,7 +131,7 @@ export function mapDossierSlice(raw: any): SovereignDossierSlice {
       ? raw.clubMemberships
       : [];
   return {
-    id: String(raw.adminId ?? raw.id ?? ""),
+    id: String(raw.userId ?? raw.id ?? ""),
     username: raw.username ?? "",
     firstName: raw.firstName ?? "",
     lastName: raw.lastName ?? "",

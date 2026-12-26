@@ -34,7 +34,7 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
   const canUpdate = usePermission(ORGANIZATION_CORE_PERMISSIONS.TEAM_UPDATE);
   const vm = useTeamMembersViewModel(team?.id ?? null);
 
-  const [selectedAdminId, setSelectedAdminId] = useState("");
+  const [selectedUserId, setSelectedUserId] = useState("");
   const [isLead, setIsLead] = useState(false);
   const [validFromDate, setValidFromDate] = useState("");
   const [validToDate, setValidToDate] = useState("");
@@ -45,7 +45,7 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
     setValidationError(null);
     vm.clearMutationError();
 
-    if (!selectedAdminId) {
+    if (!selectedUserId) {
       setValidationError(t("teams.validation.adminRequired"));
       return;
     }
@@ -62,13 +62,13 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
 
     try {
       await vm.upsertMember({
-        adminId: selectedAdminId,
+        userId: selectedUserId,
         isLead,
         validFromUtc,
         validToUtc,
       });
       toastSuccess(t("teams.memberSavedSuccess"));
-      setSelectedAdminId("");
+      setSelectedUserId("");
       setIsLead(false);
       setValidFromDate("");
       setValidToDate("");
@@ -77,9 +77,9 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
     }
   };
 
-  const handleRevoke = async (adminId: string) => {
+  const handleRevoke = async (userId: string) => {
     try {
-      await vm.revokeMember(adminId);
+      await vm.revokeMember(userId);
       toastSuccess(t("teams.memberRevokedSuccess"));
     } catch {
       toastError(t("teams.memberActionFailed"));
@@ -93,7 +93,7 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
       <DialogContent dir={direction} className="max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-nx-accent" />
+            <Users className="h-5 w-5 text-nx-accent" aria-hidden="true" />
             {t("teams.membersTitle")}
             {team ? <span className="text-nx-ink-2">— {team.name}</span> : null}
           </DialogTitle>
@@ -106,7 +106,7 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
               role="alert"
               className="flex items-start gap-2 rounded-nx-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{errorBanner}</span>
             </div>
           )}
@@ -117,7 +117,7 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
               className="space-y-3 rounded-nx-md border border-nx-line bg-nx-surface p-3.5"
             >
               <div className="flex items-center gap-2 text-xs font-semibold text-nx-ink">
-                <UserPlus className="h-4 w-4 text-nx-accent" />
+                <UserPlus className="h-4 w-4 text-nx-accent" aria-hidden="true" />
                 <span>{t("teams.addMemberTitle")}</span>
               </div>
 
@@ -125,17 +125,17 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
                 <div className="space-y-1 sm:col-span-3">
                   <Label>{t("teams.fields.admin")}</Label>
                   <Select
-                    value={selectedAdminId}
-                    onValueChange={setSelectedAdminId}
-                    disabled={vm.isSavingMember || vm.isLoadingAdmins}
+                    value={selectedUserId}
+                    onValueChange={setSelectedUserId}
+                    disabled={vm.isSavingMember || vm.isLoadingUsers}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder={t("teams.placeholders.selectAdmin")} />
                     </SelectTrigger>
                     <SelectContent>
-                      {vm.adminOptions.map((admin) => (
-                        <SelectItem key={admin.id} value={admin.id}>
-                          {admin.label}
+                      {vm.userOptions.map((user) => (
+                        <SelectItem key={user.id} value={user.id}>
+                          {user.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -201,7 +201,7 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
               </p>
             ) : (
               vm.members.map((member) => {
-                const resolvedAdmin = vm.adminLookup.get(member.adminId);
+                const resolvedUser = vm.userLookup.get(member.userId);
                 return (
                   <div
                     key={member.id}
@@ -210,11 +210,11 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="truncate text-sm font-medium text-nx-ink">
-                          {resolvedAdmin ? resolvedAdmin.label : t("teams.adminUnavailable")}
+                          {resolvedUser ? resolvedUser.label : t("teams.adminUnavailable")}
                         </span>
                         {member.isLead ? (
                           <Badge variant="default" className="gap-1 text-[10px]">
-                            <Crown className="h-3 w-3" />
+                            <Crown className="h-3 w-3" aria-hidden="true" />
                             {t("teams.leadBadge")}
                           </Badge>
                         ) : (
@@ -237,10 +237,10 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
                         variant="outline"
                         size="sm"
                         disabled={vm.isRevokingMember}
-                        onClick={() => void handleRevoke(member.adminId)}
+                        onClick={() => void handleRevoke(member.userId)}
                         className="gap-1.5 border-destructive/30 text-destructive hover:bg-destructive/10"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         {t("teams.revokeMemberBtn")}
                       </Button>
                     )}

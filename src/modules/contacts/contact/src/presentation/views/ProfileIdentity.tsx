@@ -4,8 +4,8 @@ import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { Card } from "@core/ui/card";
 import { Calendar, Lock, Trash2, Edit3, Copy, Check } from "lucide-react";
-import type { RepresentativeProps } from "./PartyProfilePanel";
-import { profileDate } from "./partyProfileDisplay";
+import type { RepresentativeProps } from "./ContactProfilePanel";
+import { profileDate } from "./contactProfileDisplay";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 export function ProfileIdentity({ profile, vm, representativesList }: RepresentativeProps) {
   const { t, language } = useI18n();

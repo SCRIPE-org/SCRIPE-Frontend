@@ -402,7 +402,7 @@ export const en = {
     kpis: {
       setupCompletion: "Setup completion",
       setupRemaining: "{{count}} essential step remaining",
-      adminsAndUsers: "Operational users",
+      operationalUsers: "Operational users",
       invitationsPending: "{{count}} invitations pending",
       activeAdminsSub: "{{active}} active · {{total}} total",
       branchesAndSites: "Branches & sites",

@@ -189,7 +189,7 @@ export function UserGroupDetailView({ groupId }: Props) {
                 <div className="space-y-2">
                   {group.members.map((member) => (
                     <div
-                      key={member.adminId}
+                      key={member.userId}
                       className="flex flex-wrap items-center justify-between gap-3 rounded-nx-md border border-nx-line p-3"
                     >
                       <div className="flex min-w-0 items-center gap-3">
@@ -218,7 +218,7 @@ export function UserGroupDetailView({ groupId }: Props) {
                           className="text-destructive hover:text-destructive/90"
                           disabled={isRemovingMember}
                           onClick={() => {
-                            void removeMember(member.adminId).catch(() => undefined);
+                            void removeMember(member.userId).catch(() => undefined);
                           }}
                           aria-label={`${t("userGroups.membersTab.removeMember")}: ${member.firstName} ${member.lastName}`}
                         >
@@ -384,7 +384,7 @@ export function UserGroupDetailView({ groupId }: Props) {
         open={showAddMembers}
         onOpenChange={setShowAddMembers}
         groupId={groupId}
-        existingMemberIds={group.members.map((m) => m.adminId)}
+        existingMemberIds={group.members.map((m) => m.userId)}
         onSubmit={async (ids) => {
           await addMembers(ids);
           setShowAddMembers(false);

@@ -19,7 +19,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 export interface LaunchCelebrationCardProps {
   tenantName?: string;
   tenantCode?: string;
-  adminUsername?: string;
+  username?: string;
   adminName: string;
   adminEmail?: string;
   profileImageUrl?: string;
@@ -31,7 +31,7 @@ export interface LaunchCelebrationCardProps {
 export function LaunchCelebrationCard({
   tenantName,
   tenantCode,
-  adminUsername,
+  username,
   adminName,
   adminEmail,
   profileImageUrl,
@@ -112,12 +112,12 @@ export function LaunchCelebrationCard({
                 <span className="truncate text-sm font-semibold text-nx-ink">
                   {adminName || t("auth.accountSetup.administrator")}
                 </span>
-                {adminUsername && (
+                {username && (
                   <Badge
                     variant="secondary"
                     className="max-w-[140px] shrink-0 truncate px-1.5 py-0 font-mono text-[10px]"
                   >
-                    @{adminUsername}
+                    @{username}
                   </Badge>
                 )}
               </div>

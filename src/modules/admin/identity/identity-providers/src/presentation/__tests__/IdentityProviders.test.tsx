@@ -21,7 +21,7 @@ import { useAppStore } from "@core/store/useAppStore";
 import { useIdentityProvidersViewModel } from "../viewmodels/useIdentityProvidersViewModel";
 import { TenantIdentityProviderDialog } from "../../../../tenants/src/presentation/components/dialogs/TenantIdentityProviderDialog";
 import type { TenantIdentityProviderDetail } from "../../../../tenants/src/domain/entities/TenantIdentityProvider";
-import { useAdminOperations } from "../../../../admin/src/presentation/viewmodels/useAdminOperations";
+import { useUserOperations } from "../../../../users/src/presentation/viewmodels/useUserOperations";
 import { useTenantIdentityProvidersViewModel } from "../../../../tenants/src/presentation/viewmodels/useTenantIdentityProvidersViewModel";
 import { useOAuthAppsViewModel } from "../../../../oauth-apps/src/presentation/viewmodels/useOAuthAppsViewModel";
 import { useOAuthAppDetailViewModel } from "../../../../oauth-apps/src/presentation/viewmodels/useOAuthAppDetailViewModel";
@@ -56,7 +56,7 @@ vi.mock("@modules/identity/di", () => ({
       remove: (id: string) => mockRemove(id),
       testConnection: (id: string) => mockTestConnection(id),
     },
-    adminRepository: {
+    userRepository: {
       transferProtection: (payload: unknown) => mockAdminTransferProtection(payload),
       setActive: (id: string, isActive: boolean) => mockAdminSetActive(id, isActive),
     },
@@ -804,7 +804,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
     }
   });
 
-  it("suppresses false error toasts on Sudo cancellation across useAdminOperations, useTenantIdentityProvidersViewModel, and OAuth App ViewModels", async () => {
+  it("suppresses false error toasts on Sudo cancellation across useUserOperations, useTenantIdentityProvidersViewModel, and OAuth App ViewModels", async () => {
     const cancelErr = new Error("Sudo verification was cancelled.");
     mockAdminTransferProtection.mockRejectedValue(cancelErr);
     mockAdminSetActive.mockRejectedValue(cancelErr);
@@ -841,7 +841,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
 
     const { result: adminOps } = renderHook(
       () =>
-        useAdminOperations({
+        useUserOperations({
           queryKey: adminListKey,
           refreshItems: vi.fn().mockResolvedValue(undefined),
         }),

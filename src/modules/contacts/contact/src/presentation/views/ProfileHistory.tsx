@@ -6,9 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { TabsContent } from "@core/ui/tabs";
 import { EmptyState } from "@core/ui/empty-state";
 import { ShieldCheck, AlertTriangle } from "lucide-react";
-import type { PartyProfilePanel } from "./PartyProfilePanel";
-import { profileDate } from "./partyProfileDisplay";
-export function ProfileHistory({ profile, vm }: PartyProfilePanel) {
+import type { ContactProfilePanel } from "./ContactProfilePanel";
+import { profileDate } from "./contactProfileDisplay";
+export function ProfileHistory({ profile, vm }: ContactProfilePanel) {
   const { t, language } = useI18n();
   const formatDate = (value?: string) => profileDate(value, language);
   const router = useRouter();

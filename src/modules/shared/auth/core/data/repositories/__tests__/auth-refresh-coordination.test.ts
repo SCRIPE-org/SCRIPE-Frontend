@@ -572,7 +572,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       if (url === "/api/auth/session/establish") {
         const parsedBody = init?.body ? (JSON.parse(String(init.body)) as { mode?: string }) : {};
         callOrder.push(`establish:${parsedBody.mode ?? "unknown"}`);
-        if (parsedBody.mode === "admin-login-pending-2fa") {
+        if (parsedBody.mode === "user-login-pending-2fa") {
           return Promise.resolve(
             new Response(
               JSON.stringify({ requires2FA: true, twoFactorPendingToken: "mfa-pending" }),
@@ -648,7 +648,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     // Login establish serializes cleanly until pending logout settles (zero cookie clobbering, zero aborted revocation).
     let establishCompleted = false;
     const establishFlight = postCustomDomainSessionRelay("/api/auth/session/establish", {
-      mode: "admin-login",
+      mode: "user-login",
     }).then(() => {
       establishCompleted = true;
     });
@@ -664,7 +664,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       "logout:start",
       "establish:revoke-other-sessions",
       "logout:settled",
-      "establish:admin-login",
+      "establish:user-login",
     ]);
     fetchSpy.mockRestore();
 

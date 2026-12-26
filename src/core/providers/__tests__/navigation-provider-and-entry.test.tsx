@@ -99,8 +99,8 @@ vi.mock("@core/providers/i18n-provider", () => ({
   }),
 }));
 
-vi.mock("@core/providers/useAdminSettingsSync", () => ({
-  useAdminSettingsSync: () => ({
+vi.mock("@core/providers/useUserSettingsSync", () => ({
+  useUserSettingsSync: () => ({
     isSettingsReady: false,
     isTransitioning: false,
   }),

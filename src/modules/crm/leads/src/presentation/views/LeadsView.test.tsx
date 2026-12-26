@@ -349,7 +349,7 @@ describe("LeadsView Component", () => {
     });
   });
 
-  it("opens LinkPartyDialog and calls linkParty on submit", async () => {
+  it("opens LinkContactDialog and calls linkParty on submit", async () => {
     mockGetLeads.mockResolvedValue({
       items: mockLeads,
       totalCount: 3,

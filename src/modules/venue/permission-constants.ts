@@ -94,7 +94,7 @@ export const VENUE_PERMISSIONS = {
 
   // Cross-module read consumed by the Venue composition layer. Contacts
   // remains the owner of the permission and customer data.
-  CUSTOMER_PARTY_VIEW: "contacts.view",
+  CUSTOMER_CONTACT_VIEW: "contacts.view",
 
   // Cross-module read consumed by the Venue composition layer for Team management
   // Prefixed to avoid colliding with ORGANIZATION_CORE_PERMISSIONS.TEAM_VIEW ("teams.view")

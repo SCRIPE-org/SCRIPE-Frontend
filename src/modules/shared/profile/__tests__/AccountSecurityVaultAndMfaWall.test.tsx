@@ -38,7 +38,7 @@ import { EnrollPasskeyNameStep } from "@modules/profile/core/src/presentation/co
 import { EnterpriseSsoProviderTile } from "@modules/profile/core/src/presentation/components/EnterpriseSsoProviderTile";
 import { ProfileInfoEditForm } from "@modules/profile/core/src/presentation/components/ProfileInfoEditForm";
 import { Dialog, DialogContent } from "@core/ui/dialog";
-import type { AdminProfile } from "@modules/profile/core/src/domain/entities/AdminProfile";
+import type { UserProfile } from "@modules/profile/core/src/domain/entities/UserProfile";
 import type { PasskeyCredential } from "@modules/profile/core/src/domain/entities/PasskeyCredential";
 import type { PasswordPolicyModel } from "@core/common/password-policy";
 
@@ -485,7 +485,7 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
         isTwoFactorEnabled: false,
         email: "karim@ahly.test",
         phoneNumber: "+201000000000",
-      } as AdminProfile,
+      } as UserProfile,
       (key) => key,
       { isTwoFactorEnabled: true, postureChecklist: [], isPasswordExpired: false },
     );

@@ -13,7 +13,7 @@ import { Info } from "lucide-react";
 export interface CascadeRestoreDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onConfirm: (cascadeAdmins: boolean) => void;
+  onConfirm: (cascadeUsers: boolean) => void;
   isPending: boolean;
   itemName: string;
 }
@@ -30,19 +30,19 @@ export function CascadeRestoreDialog({
   itemName,
 }: CascadeRestoreDialogProps) {
   const { t } = useI18n();
-  const [cascadeAdmins, setCascadeAdmins] = useState(false);
+  const [cascadeUsers, setCascadeUsers] = useState(false);
 
-  // Reset cascadeAdmins when dialog opens
+  // Reset cascadeUsers when dialog opens
   const [prevOpen, setPrevOpen] = useState(open);
   if (open !== prevOpen) {
     setPrevOpen(open);
     if (open) {
-      setCascadeAdmins(false);
+      setCascadeUsers(false);
     }
   }
 
   const handleConfirm = () => {
-    onConfirm(cascadeAdmins);
+    onConfirm(cascadeUsers);
   };
 
   return (
@@ -61,15 +61,12 @@ export function CascadeRestoreDialog({
 
         <div className="flex items-start gap-2 pt-2">
           <Checkbox
-            id="cascadeAdmins"
-            checked={cascadeAdmins}
-            onCheckedChange={(checked) => setCascadeAdmins(checked === true)}
+            id="cascadeUsers"
+            checked={cascadeUsers}
+            onCheckedChange={(checked) => setCascadeUsers(checked === true)}
             disabled={isPending}
           />
-          <Label
-            htmlFor="cascadeAdmins"
-            className="cursor-pointer text-sm font-normal leading-snug"
-          >
+          <Label htmlFor="cascadeUsers" className="cursor-pointer text-sm font-normal leading-snug">
             {t("userGroups.alsoRestoreAdmins")}
           </Label>
         </div>

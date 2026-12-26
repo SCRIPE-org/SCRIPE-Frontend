@@ -59,7 +59,7 @@ describe("Account setup security, mapper policy & URL hygiene", () => {
     const entity = AccountSetupMapper.toTokenInfoEntity({
       isValid: true,
       email: "ops@club.test",
-      adminUsername: "ops",
+      username: "ops",
       tenantName: "Club",
       tenantCode: "club",
       passwordMinLength: 10,
@@ -88,7 +88,7 @@ describe("Account setup security, mapper policy & URL hygiene", () => {
       new SetupTokenInfo({
         isValid: true,
         email: "ops@club.test",
-        adminUsername: "ops",
+        username: "ops",
         tenantName: "Club",
         tenantCode: "club",
         passwordMinLength: 12,
@@ -115,7 +115,7 @@ describe("Account setup security, mapper policy & URL hygiene", () => {
       new SetupTokenInfo({
         isValid: true,
         email: "invited@scripe.test",
-        adminUsername: "invited.admin",
+        username: "invited.admin",
         tenantName: "SCRIPE",
         tenantCode: "SCRIPE",
         passwordMinLength: 12,
@@ -146,7 +146,7 @@ describe("Account setup security, mapper policy & URL hygiene", () => {
       <LaunchCelebrationCard
         tenantName="Ahly Club"
         tenantCode="ahly"
-        adminUsername="admin.ahly"
+        username="admin.ahly"
         adminName="Admin Ahly"
         adminEmail="admin@ahly.test"
       />,
@@ -166,7 +166,7 @@ describe("Account setup security, mapper policy & URL hygiene", () => {
       new SetupTokenInfo({
         isValid: true,
         email: "ops@club.test",
-        adminUsername: "ops",
+        username: "ops",
         tenantName: "Club",
         tenantCode: "SCRIPE",
         passwordMinLength: 12,

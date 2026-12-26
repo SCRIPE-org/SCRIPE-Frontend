@@ -88,7 +88,7 @@ modules/system/messaging/
 | Template picker  | Select from database templates, auto-fill placeholders |
 | Attachments      | Upload files via `IFileService` (max 10 MB each)       |
 | Image embedding  | Upload inline images via `IFileService` (max 5 MB)     |
-| Recipient search | Autocomplete search for admins/users                   |
+| Recipient search | Autocomplete search for users and customer accounts |
 | Schedule         | Date/time picker for delayed delivery                  |
 | Preview          | Preview rendered email before sending                  |
 | History          | Paginated sent email log with status tracking          |

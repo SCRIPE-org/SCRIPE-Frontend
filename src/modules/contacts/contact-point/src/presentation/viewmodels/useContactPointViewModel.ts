@@ -16,7 +16,7 @@ import { useCallback } from "react";
  * Documentation for module export
  */
 export function useContactPointViewModel() {
-  const { contactPointRepository, partyRepository } = getContactsContainer();
+  const { contactPointRepository, contactRepository } = getContactsContainer();
 
   const vm = useCrudViewModel(
     [...qk.contacts.crud("contact-point")],
@@ -54,7 +54,7 @@ export function useContactPointViewModel() {
 
   const lookupContacts = useCallback(
     async (query: string) => {
-      const res = await partyRepository.lookupContacts({
+      const res = await contactRepository.lookupContacts({
         search: query,
         type: "all",
         pageSize: 20,
@@ -64,7 +64,7 @@ export function useContactPointViewModel() {
         label: p.displayName || p.fullName || "—",
       }));
     },
-    [partyRepository],
+    [contactRepository],
   );
 
   return { vm, lookupContacts };

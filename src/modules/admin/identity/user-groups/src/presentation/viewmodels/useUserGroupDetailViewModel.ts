@@ -69,7 +69,7 @@ export function useUserGroupDetailViewModel(groupId: string) {
 
   // ─── Add Members Mutation ───────────────────────────
   const addMembersMutation = useMutation({
-    mutationFn: (adminIds: string[]) => repo.addMembers(groupId, { adminIds }),
+    mutationFn: (userIds: string[]) => repo.addMembers(groupId, { userIds }),
     onSuccess: async () => {
       success({ title: t("common.success"), description: t("userGroups.membersAdded") });
       invalidateGroupQueries();
@@ -80,7 +80,7 @@ export function useUserGroupDetailViewModel(groupId: string) {
 
   // ─── Remove Member Mutation ─────────────────────────
   const removeMemberMutation = useMutation({
-    mutationFn: (adminId: string) => repo.removeMember(groupId, adminId),
+    mutationFn: (userId: string) => repo.removeMember(groupId, userId),
     onSuccess: async () => {
       success({ title: t("common.success"), description: t("userGroups.memberRemoved") });
       invalidateGroupQueries();

@@ -26,7 +26,7 @@ interface LeadDetailProfileCardsProps {
   mode?: "all" | "profile" | "linkage";
 }
 
-/** Renders CRM Lead profile summary, custom fields, and PartyKernel linkage cards. */
+/** Renders CRM Lead profile summary, custom fields, and Contacts linkage cards. */
 export function LeadDetailProfileCards({
   lead,
   baseCurrency,

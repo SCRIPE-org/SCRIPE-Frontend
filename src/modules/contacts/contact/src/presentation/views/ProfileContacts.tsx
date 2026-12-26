@@ -5,8 +5,8 @@ import { Card } from "@core/ui/card";
 import { TabsContent } from "@core/ui/tabs";
 import { EmptyState } from "@core/ui/empty-state";
 import { Phone, Mail, MapPin, Globe, Plus, Trash2, Pencil } from "lucide-react";
-import type { PartyProfilePanel } from "./PartyProfilePanel";
-export function ProfileContacts({ profile, vm }: PartyProfilePanel) {
+import type { ContactProfilePanel } from "./ContactProfilePanel";
+export function ProfileContacts({ profile, vm }: ContactProfilePanel) {
   const { t } = useI18n();
   const getContactIcon = (type?: string) => {
     const t = type?.toLowerCase() || "";

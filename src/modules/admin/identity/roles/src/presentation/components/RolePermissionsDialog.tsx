@@ -123,11 +123,11 @@ export function RolePermissionsDialog(props: RolePermissionsDialogProps) {
                     {t("roles.lockedBadge")}
                   </Badge>
                 )}
-                {vm.adminCount > 0 && (
+                {vm.userCount > 0 && (
                   <Badge variant="warning" className="flex shrink-0 items-center gap-1 text-[11px]">
                     <Users className="h-3 w-3" aria-hidden="true" />
                     <span>
-                      {vm.adminCount} {t("roles.activeUsers") || "users"}
+                      {vm.userCount} {t("roles.activeUsers") || "users"}
                     </span>
                   </Badge>
                 )}

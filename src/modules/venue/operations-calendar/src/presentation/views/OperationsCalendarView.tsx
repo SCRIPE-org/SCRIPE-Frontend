@@ -47,7 +47,7 @@ export const OperationsCalendarView = React.memo(function OperationsCalendarView
     usePermission(VENUE_PERMISSIONS.RESERVATION_CREATE) &&
     usePermission(VENUE_PERMISSIONS.BOOKING_HOLD_CREATE) &&
     usePermission(VENUE_PERMISSIONS.AVAILABILITY_SEARCH_VIEW) &&
-    usePermission(VENUE_PERMISSIONS.CUSTOMER_PARTY_VIEW);
+    usePermission(VENUE_PERMISSIONS.CUSTOMER_CONTACT_VIEW);
   const canCreateMaintenanceBlock = usePermission(VENUE_PERMISSIONS.MAINTENANCE_BLOCK_CREATE);
 
   const [clickToBookOpen, setClickToBookOpen] = React.useState(false);

@@ -77,7 +77,7 @@ export interface IRoleService {
     search?: string,
   ): Promise<PermissionModuleGroupJson[]>;
 
-  getAdminCount(roleId: string): Promise<number>;
+  getUserCount(roleId: string): Promise<number>;
   clone(
     id: string,
     json: { nameEn: string; nameAr: string; descriptionEn?: string; descriptionAr?: string },

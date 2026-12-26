@@ -11,7 +11,7 @@ import { identityContainer } from "./di";
 registerComponent("tenantRepository", identityContainer.tenantRepository);
 
 // Re-export submodules
-export * from "./admin";
+export * from "./users";
 export * from "./roles";
 export * from "./permissions";
 export * from "./tenants";

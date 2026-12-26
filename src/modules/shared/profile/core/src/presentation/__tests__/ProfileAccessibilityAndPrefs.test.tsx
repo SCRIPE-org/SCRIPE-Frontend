@@ -2,7 +2,7 @@ import React from "react";
 import { render, renderHook, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import "@testing-library/jest-dom";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import { ProfileRailLayout } from "../components/ProfileRailLayout";
 import { AccountNotificationsView } from "../views/AccountNotificationsView";
 import { AppearancePreferencesSection } from "../sections/preferences/AppearancePreferencesSection";
@@ -107,7 +107,7 @@ describe("Profile accessibility labels and workstation preference hardening", ()
         hasStandingRootAuthority: false,
         availableBranches: [{ branchId: "ac-1", branchName: "Main Campus", isCurrent: true }],
       },
-    } as unknown as AdminProfile;
+    } as unknown as UserProfile;
 
     render(
       <ProfileRailLayout

@@ -25,7 +25,7 @@ import {
   Sliders,
   User,
 } from "lucide-react";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import type { AccountPrincipalContext } from "../../domain/entities/SovereignAccountEntities";
 
 /** Branch selector option displayed in the account rail. */
@@ -150,7 +150,7 @@ export function buildProfileRailCategories(
 }
 
 interface ProfileRailIdentityCardProps {
-  profile?: AdminProfile | null;
+  profile?: UserProfile | null;
   principalContext?: AccountPrincipalContext | null;
   isPlatformAdmin: boolean;
   branchOptions: RailBranchOption[];
