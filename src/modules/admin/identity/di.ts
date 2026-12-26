@@ -14,6 +14,7 @@ import { getModuleApiService } from "@core/services/api-factory";
 
 // Services
 import { AdminService } from "./admin/src/data/services/AdminService";
+import { UserService } from "./users/src/data/services/UserService";
 import { PermissionService } from "./permissions/src/data/services/PermissionService";
 import { RoleService } from "./roles/src/data/services/RoleService";
 import { TenantService } from "./tenants/src/data/services/TenantService";
@@ -24,6 +25,7 @@ import { CustomerAccountsService } from "./customer-accounts/src/data/services/C
 
 // Repositories
 import { AdminRepository } from "./admin/src/data/repositories/AdminRepository";
+import { UserRepository } from "./users/src/data/repositories/UserRepository";
 import { RoleRepository } from "./roles/src/data/repositories/RoleRepository";
 import { PermissionRepository } from "./permissions/src/data/repositories/PermissionRepository";
 import { TenantRepository } from "./tenants/src/data/repositories/TenantRepository";
@@ -34,6 +36,7 @@ import { CustomerAccountsRepository } from "./customer-accounts/src/data/reposit
 
 // Interfaces - Repositories
 import type { IAdminRepository } from "./admin/src/domain/interfaces/IAdminRepository";
+import type { IUserRepository } from "./users/src/domain/interfaces/IUserRepository";
 import type { IRoleRepository } from "./roles/src/domain/interfaces/IRoleRepository";
 import type { IPermissionRepository } from "./permissions/src/domain/interfaces/IPermissionRepository";
 import type { ITenantRepository } from "./tenants/src/domain/interfaces/ITenantRepository";
@@ -44,6 +47,7 @@ import type { ICustomerAccountsRepository } from "./customer-accounts/src/domain
 
 // Interfaces - Services (from domain/interfaces, NOT data/services)
 import type { IAdminService } from "./admin/src/domain/interfaces/IAdminService";
+import type { IUserService } from "./users/src/domain/interfaces/IUserService";
 import type { IPermissionService } from "./permissions/src/domain/interfaces/IPermissionService";
 import type { IRoleService } from "./roles/src/domain/interfaces/IRoleService";
 import type { ITenantService } from "./tenants/src/domain/interfaces/ITenantService";
@@ -51,11 +55,13 @@ import type { ITenantService } from "./tenants/src/domain/interfaces/ITenantServ
 export interface IdentityContainer {
   // Services (directly exposed for cross-module use)
   adminService: IAdminService;
+  userService: IUserService;
   permissionService: IPermissionService;
   roleService: IRoleService;
   tenantService: ITenantService;
   // Repositories
   adminRepository: IAdminRepository;
+  userRepository: IUserRepository;
   roleRepository: IRoleRepository;
   permissionRepository: IPermissionRepository;
   tenantRepository: ITenantRepository;
@@ -80,10 +86,12 @@ export function getIdentityContainer(): IdentityContainer {
       });
       return {
         adminService: dummyProxy,
+        userService: dummyProxy,
         permissionService: dummyProxy,
         roleService: dummyProxy,
         tenantService: dummyProxy,
         adminRepository: dummyProxy,
+        userRepository: dummyProxy,
         roleRepository: dummyProxy,
         permissionRepository: dummyProxy,
         tenantRepository: dummyProxy,
@@ -98,6 +106,7 @@ export function getIdentityContainer(): IdentityContainer {
 
     // Create Services (wrap IApiService)
     const adminService = new AdminService(apiService);
+    const userService = new UserService(apiService);
     const permissionService = new PermissionService(apiService);
     const roleService = new RoleService(apiService);
     const tenantService = new TenantService(apiService);
@@ -106,11 +115,13 @@ export function getIdentityContainer(): IdentityContainer {
     _container = {
       // Services
       adminService,
+      userService,
       permissionService,
       roleService,
       tenantService,
       // Repositories
       adminRepository: new AdminRepository(adminService),
+      userRepository: new UserRepository(userService),
       roleRepository: new RoleRepository(roleService),
       permissionRepository: new PermissionRepository(permissionService),
       tenantRepository: new TenantRepository(tenantService),
@@ -139,6 +150,9 @@ export const identityContainer = {
   get adminService() {
     return getIdentityContainer().adminService;
   },
+  get userService() {
+    return getIdentityContainer().userService;
+  },
   get permissionService() {
     return getIdentityContainer().permissionService;
   },
@@ -151,6 +165,9 @@ export const identityContainer = {
   // Repositories
   get adminRepository() {
     return getIdentityContainer().adminRepository;
+  },
+  get userRepository() {
+    return getIdentityContainer().userRepository;
   },
   get roleRepository() {
     return getIdentityContainer().roleRepository;
