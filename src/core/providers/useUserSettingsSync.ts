@@ -26,10 +26,15 @@ import { useTheme } from "@core/providers/theme-provider";
 import { useI18n } from "@core/providers/i18n-provider";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { IDENTITY_ENDPOINTS } from "@core/config/api-endpoints";
-import { getActiveTenantContextId, getModuleApiService } from "@core/services/api-factory";
+import {
+  getActiveTenantContextId,
+  getModuleApiService,
+  subscribeTenantContextChange,
+} from "@core/services/api-factory";
 import { buildRequestSecurityHeaders } from "@core/services/api.service";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { appLogger } from "@core/common/logger";
+import { registerContextTransitionCleanupCallback } from "@core/common/session-cleanup-registry";
 import {
   consumeDeferredUserSettingsFlush,
   stageDeferredUserSettingsFlush,
@@ -66,6 +71,19 @@ function isImpersonatingSession(): boolean {
   } catch {
     return false;
   }
+}
+
+function isCurrentUserSettingsSession(signal: AbortSignal, impersonating = false): boolean {
+  const state = useAppStore.getState();
+  return (
+    !signal.aborted &&
+    state.isAuthenticated &&
+    Boolean(state.user?.id) &&
+    !state.isAuthTransitioning &&
+    !state.mustChangePassword &&
+    !state.requireMfaEnrollment &&
+    isImpersonatingSession() === impersonating
+  );
 }
 
 function isHttpConflictError(err: unknown): boolean {
@@ -427,13 +445,12 @@ function resolveAccountPreferencesSaveUrl(): string | null {
  */
 export function useUserSettingsSync() {
   const isAuthenticated = useAppStore((s) => s.isAuthenticated);
-  const mustChangePassword = useAppStore((s) => s.mustChangePassword);
-  const requireMfaEnrollment = useAppStore((s) => s.requireMfaEnrollment);
   const setSidebarOpen = useAppStore((s) => s.setSidebarOpen);
   const { setTheme } = useTheme();
   const { setLanguage } = useI18n();
 
   const [hasToken, setHasToken] = useState(() => secureTokenService.hasToken());
+  const [contextRevision, setContextRevision] = useState(0);
 
   useEffect(() => {
     const unsubscribe = secureTokenService.subscribe(() => {
@@ -449,6 +466,7 @@ export function useUserSettingsSync() {
   const [isSettingsReady, setIsSettingsReady] = useState(hasInitialCache);
   const [isTransitioning, setIsTransitioning] = useState(!hasInitialCache);
 
+  const syncController = useRef<AbortController | null>(null);
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasPendingChanges = useRef(false);
   const latestPayload = useRef<DeferredAccountPreferencesPayload | null>(null);
@@ -461,6 +479,50 @@ export function useUserSettingsSync() {
     ownersRef.current = { setTheme, setLanguage, setSidebarOpen };
   }, [setTheme, setLanguage, setSidebarOpen]);
 
+  const getSyncSignal = useCallback(() => {
+    syncController.current ??= new AbortController();
+    return syncController.current.signal;
+  }, []);
+
+  useEffect(() => {
+    // These callbacks run synchronously before the new context can use pending edits.
+    const resetSync = () => {
+      syncController.current?.abort();
+      syncController.current = null;
+      if (debounceTimer.current) clearTimeout(debounceTimer.current);
+      debounceTimer.current = null;
+      rowVersionRef.current = null;
+      pendingFieldGenerations.current.clear();
+      latestSentGenerations.current.clear();
+      latestPayload.current = null;
+      hasPendingChanges.current = false;
+    };
+    const invalidateSync = () => {
+      resetSync();
+      setContextRevision((revision) => revision + 1);
+    };
+    const unregisterTransition = registerContextTransitionCleanupCallback(invalidateSync);
+    const unsubscribeTenant = subscribeTenantContextChange(invalidateSync);
+    const unsubscribeStore = useAppStore.subscribe((state, previous) => {
+      if (
+        state.user?.id !== previous.user?.id ||
+        state.user?.tenantId !== previous.user?.tenantId ||
+        state.isAuthenticated !== previous.isAuthenticated ||
+        state.isAuthTransitioning !== previous.isAuthTransitioning ||
+        state.mustChangePassword !== previous.mustChangePassword ||
+        state.requireMfaEnrollment !== previous.requireMfaEnrollment
+      ) {
+        invalidateSync();
+      }
+    });
+    return () => {
+      unregisterTransition();
+      unsubscribeTenant();
+      unsubscribeStore();
+      resetSync();
+    };
+  }, []);
+
   const acknowledgeSentFields = useCallback((sentGenerations: Map<string, number>) => {
     for (const [field, sentGen] of sentGenerations.entries()) {
       if ((pendingFieldGenerations.current.get(field) ?? 0) <= sentGen) {
@@ -471,8 +533,10 @@ export function useUserSettingsSync() {
   }, []);
 
   // ── Load typed preferences from /api/v1/account/preferences (with deferred flush check) ──
-  const loadAdminSettings = useCallback(async () => {
-    if (!isAuthenticated || !hasToken || mustChangePassword || requireMfaEnrollment) return;
+  const loadUserSettings = useCallback(async (signal: AbortSignal) => {
+    const impersonating = isImpersonatingSession();
+    const isCurrent = () => isCurrentUserSettingsSession(signal, impersonating);
+    if (!isCurrent()) return;
 
     const hasCache = !!localStorage.getItem(STORAGE_KEYS.DASHBOARD_SETTINGS);
     if (!hasCache) {
@@ -485,38 +549,48 @@ export function useUserSettingsSync() {
       const api = getModuleApiService("IDENTITY");
 
       // Edge Case 5: Flush principal+tenant-bound deferred typed payload from prior tab close (LS-01)
-      const pendingFlush = consumeDeferredUserSettingsFlush();
+      const pendingFlush = impersonating ? null : consumeDeferredUserSettingsFlush();
       if (pendingFlush && hasMutationFields(pendingFlush)) {
         let flushBody: DeferredAccountPreferencesPayload = pendingFlush;
         try {
           if (!flushBody.rowVersion) {
-            const current = await api.get<AccountPreferencesDto>(SAVE_ENDPOINT);
+            const current = await api.get<AccountPreferencesDto>(SAVE_ENDPOINT, undefined, signal);
+            if (!isCurrent()) return;
             flushBody = {
               ...pendingFlush,
               ...(current?.rowVersion ? { rowVersion: current.rowVersion } : {}),
             };
           }
-          const updated = await api.put<AccountPreferencesDto>(SAVE_ENDPOINT, flushBody);
+          const updated = await api.put<AccountPreferencesDto>(SAVE_ENDPOINT, flushBody, signal);
+          if (!isCurrent()) return;
           if (updated?.rowVersion !== undefined) {
             rowVersionRef.current = updated.rowVersion ?? null;
           }
           appLogger.info("Deferred preferences flush successful — cleared PENDING_SETTINGS_FLUSH");
         } catch (flushErr) {
+          if (!isCurrent()) return;
           if (isHttpConflictError(flushErr)) {
             try {
-              const fresh = await api.get<AccountPreferencesDto>(SAVE_ENDPOINT);
+              const fresh = await api.get<AccountPreferencesDto>(SAVE_ENDPOINT, undefined, signal);
+              if (!isCurrent()) return;
               const retryBody: DeferredAccountPreferencesPayload = { ...pendingFlush };
               if (fresh?.rowVersion) {
                 retryBody.rowVersion = fresh.rowVersion;
               } else {
                 delete retryBody.rowVersion;
               }
-              const retried = await api.put<AccountPreferencesDto>(SAVE_ENDPOINT, retryBody);
+              const retried = await api.put<AccountPreferencesDto>(
+                SAVE_ENDPOINT,
+                retryBody,
+                signal,
+              );
+              if (!isCurrent()) return;
               if (retried?.rowVersion !== undefined) {
                 rowVersionRef.current = retried.rowVersion ?? null;
               }
               appLogger.info("Deferred preferences flush 409 resolved via refetch-and-retry");
             } catch (retryErr) {
+              if (!isCurrent()) return;
               stageDeferredUserSettingsFlush(pendingFlush);
               for (const key of Object.keys(pendingFlush)) {
                 if (key !== "rowVersion") unsavedReplayFields.add(key);
@@ -536,7 +610,8 @@ export function useUserSettingsSync() {
         }
       }
 
-      const response = await api.get<AccountPreferencesDto>(SAVE_ENDPOINT);
+      const response = await api.get<AccountPreferencesDto>(SAVE_ENDPOINT, undefined, signal);
+      if (!isCurrent()) return;
       if (response) {
         rowVersionRef.current = response.rowVersion ?? null;
         const skipFields = unsavedReplayFields.size > 0 ? unsavedReplayFields : undefined;
@@ -548,25 +623,31 @@ export function useUserSettingsSync() {
         }
       }
     } catch (err) {
-      appLogger.warn("Failed to fetch personal preferences from /account/preferences", err);
+      if (isCurrent()) {
+        appLogger.warn("Failed to fetch personal preferences from /account/preferences", err);
+      }
     } finally {
-      setIsSettingsReady(true);
-      if (!hasCache) {
-        if (typeof requestAnimationFrame === "function") {
-          requestAnimationFrame(() => setIsTransitioning(false));
+      if (isCurrent()) {
+        setIsSettingsReady(true);
+        if (!hasCache && typeof requestAnimationFrame === "function") {
+          requestAnimationFrame(() => {
+            if (isCurrent()) setIsTransitioning(false);
+          });
         } else {
           setIsTransitioning(false);
         }
-      } else {
-        setIsTransitioning(false);
       }
     }
-  }, [isAuthenticated, hasToken, mustChangePassword, requireMfaEnrollment]);
+  }, []);
 
   // ── Save typed personal preferences to /api/v1/account/preferences (debounced) ──
   const saveToServer = useCallback(
-    async (payload: DeferredAccountPreferencesPayload, sentGenerations: Map<string, number>) => {
-      if (!isAuthenticated || mustChangePassword || requireMfaEnrollment) return;
+    async (
+      payload: DeferredAccountPreferencesPayload,
+      sentGenerations: Map<string, number>,
+      signal: AbortSignal,
+    ) => {
+      if (!isCurrentUserSettingsSession(signal)) return;
       if (!hasMutationFields(payload)) {
         acknowledgeSentFields(sentGenerations);
         return;
@@ -593,18 +674,29 @@ export function useUserSettingsSync() {
 
       try {
         const api = getModuleApiService("IDENTITY");
-        const updated = await api.put<AccountPreferencesDto>(SAVE_ENDPOINT, bodyWithVersion);
+        const updated = await api.put<AccountPreferencesDto>(
+          SAVE_ENDPOINT,
+          bodyWithVersion,
+          signal,
+        );
+        if (!isCurrentUserSettingsSession(signal)) return;
         if (updated?.rowVersion !== undefined) {
           rowVersionRef.current = updated.rowVersion ?? null;
         }
         acknowledgeSentFields(sentGenerations);
         appLogger.info("Personal preferences synced to /account/preferences");
       } catch (err: unknown) {
+        if (!isCurrentUserSettingsSession(signal)) return;
         // Edge Case 3: 409 Concurrency Conflict — refetch fresh RowVersion & merge changed personal fields
         if (isHttpConflictError(err)) {
           try {
             const api = getModuleApiService("IDENTITY");
-            const serverResponse = await api.get<AccountPreferencesDto>(SAVE_ENDPOINT);
+            const serverResponse = await api.get<AccountPreferencesDto>(
+              SAVE_ENDPOINT,
+              undefined,
+              signal,
+            );
+            if (!isCurrentUserSettingsSession(signal)) return;
             if (serverResponse) {
               rowVersionRef.current = serverResponse.rowVersion ?? null;
               const mergedBody: DeferredAccountPreferencesPayload = {
@@ -615,7 +707,12 @@ export function useUserSettingsSync() {
                 (key) => key !== "rowVersion",
               );
 
-              const retryUpdated = await api.put<AccountPreferencesDto>(SAVE_ENDPOINT, mergedBody);
+              const retryUpdated = await api.put<AccountPreferencesDto>(
+                SAVE_ENDPOINT,
+                mergedBody,
+                signal,
+              );
+              if (!isCurrentUserSettingsSession(signal)) return;
               if (retryUpdated?.rowVersion !== undefined) {
                 rowVersionRef.current = retryUpdated.rowVersion ?? null;
               }
@@ -647,6 +744,7 @@ export function useUserSettingsSync() {
               );
             }
           } catch (mergeErr) {
+            if (!isCurrentUserSettingsSession(signal)) return;
             appLogger.error("Failed to resolve 409 conflict — local changes may be lost", mergeErr);
           }
         } else {
@@ -654,7 +752,7 @@ export function useUserSettingsSync() {
         }
       }
     },
-    [isAuthenticated, mustChangePassword, requireMfaEnrollment, acknowledgeSentFields],
+    [acknowledgeSentFields],
   );
 
   // ── Listen for SettingsProvider changes ──
@@ -677,8 +775,8 @@ export function useUserSettingsSync() {
 
       if (changedFields.length === 0 || (source !== undefined && source !== "user")) return;
 
-      // Never overwrite user preferences server-side during an active impersonation session
-      if (isImpersonatingSession()) return;
+      const signal = getSyncSignal();
+      if (!isCurrentUserSettingsSession(signal)) return;
 
       const syncedChangedFields = changedFields.filter((field) => SERVER_SYNCED_FIELDS.has(field));
       if (syncedChangedFields.length === 0) return;
@@ -720,8 +818,9 @@ export function useUserSettingsSync() {
 
       if (debounceTimer.current) clearTimeout(debounceTimer.current);
       debounceTimer.current = setTimeout(() => {
+        debounceTimer.current = null;
         if (latestPayload.current) {
-          saveToServer(latestPayload.current, new Map(latestSentGenerations.current));
+          void saveToServer(latestPayload.current, new Map(latestSentGenerations.current), signal);
         }
       }, DEBOUNCE_MS);
     };
@@ -731,16 +830,17 @@ export function useUserSettingsSync() {
       window.removeEventListener("settings-changed", handleSettingsChanged);
       if (debounceTimer.current) clearTimeout(debounceTimer.current);
     };
-  }, [isAuthenticated, saveToServer]);
+  }, [isAuthenticated, getSyncSignal, saveToServer]);
 
   // ── Initial load on authentication & token availability ──
   useEffect(() => {
     if (isAuthenticated && hasToken) {
+      const signal = getSyncSignal();
       queueMicrotask(() => {
-        loadAdminSettings();
+        void loadUserSettings(signal);
       });
     }
-  }, [isAuthenticated, hasToken, loadAdminSettings]);
+  }, [isAuthenticated, hasToken, contextRevision, getSyncSignal, loadUserSettings]);
 
   // ── Edge Case 2 & 5: beforeunload flush ──
   useEffect(() => {
@@ -748,8 +848,11 @@ export function useUserSettingsSync() {
 
     const handleBeforeUnload = () => {
       if (!hasPendingChanges.current || !latestPayload.current) return;
-      if (!hasMutationFields(latestPayload.current)) return;
+      const signal = getSyncSignal();
+      if (!isCurrentUserSettingsSession(signal) || !hasMutationFields(latestPayload.current))
+        return;
 
+      const tenantContextId = getActiveTenantContextId();
       if (debounceTimer.current) clearTimeout(debounceTimer.current);
 
       const pendingWithVersion: DeferredAccountPreferencesPayload = {
@@ -764,6 +867,7 @@ export function useUserSettingsSync() {
       }
 
       const token = secureTokenService.getAccessToken();
+      if (!isCurrentUserSettingsSession(signal)) return;
 
       if (token) {
         try {
@@ -773,7 +877,7 @@ export function useUserSettingsSync() {
               "Content-Type": "application/json",
               Authorization: `Bearer ${token}`,
               ...buildRequestSecurityHeaders({
-                tenantContextId: getActiveTenantContextId(),
+                tenantContextId,
                 isMutating: true,
               }),
             },
@@ -796,7 +900,7 @@ export function useUserSettingsSync() {
 
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [isAuthenticated]);
+  }, [isAuthenticated, getSyncSignal]);
 
   return { isSettingsReady, isTransitioning };
 }
