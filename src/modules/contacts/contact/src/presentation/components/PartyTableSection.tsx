@@ -15,6 +15,7 @@ import {
 import { useI18n } from "@core/providers/i18n-provider";
 import { MoreHorizontal, ExternalLink, Edit3, Trash2, Eye, Phone, Mail } from "lucide-react";
 import type { usePartyDirectoryViewModel } from "../viewmodels/usePartyDirectoryViewModel";
+import { localizeContactRole } from "../utils/localizeContactRole";
 
 type PartyDirectoryItem = ReturnType<typeof usePartyDirectoryViewModel>["parties"][number];
 
@@ -90,7 +91,7 @@ export const PartyTableSection = memo(function PartyTableSection({
             />
             {party.roles.slice(0, 2).map((role) => (
               <Badge key={role} variant="secondary" className="text-[11px]">
-                {role}
+                {localizeContactRole(role, t)}
               </Badge>
             ))}
           </div>

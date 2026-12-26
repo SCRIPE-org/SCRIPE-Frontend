@@ -149,9 +149,9 @@ export function usePartyDirectoryViewModel() {
         partyRepository.lookupOrganizations({ page: 1, pageSize: 1 }),
       ]);
 
-      const total = totalRes.status === "fulfilled" ? totalRes.value.totalCount : 0;
-      const people = peopleRes.status === "fulfilled" ? peopleRes.value.totalCount : 0;
-      const organizations = orgsRes.status === "fulfilled" ? orgsRes.value.totalCount : 0;
+      const total = totalRes.status === "fulfilled" ? totalRes.value.totalCount : null;
+      const people = peopleRes.status === "fulfilled" ? peopleRes.value.totalCount : null;
+      const organizations = orgsRes.status === "fulfilled" ? orgsRes.value.totalCount : null;
 
       return {
         total,
@@ -422,9 +422,14 @@ export function usePartyDirectoryViewModel() {
 
     // Stats
     stats: {
-      total: statsQuery.data?.total ?? query.data?.totalCount ?? 0,
-      people: statsQuery.data?.people ?? 0,
-      organizations: statsQuery.data?.organizations ?? 0,
+      total:
+        statsQuery.data !== undefined
+          ? statsQuery.data.total
+          : !query.isError && selectedType === "all" && !searchTerm.trim()
+            ? (query.data?.totalCount ?? null)
+            : null,
+      people: statsQuery.data?.people ?? null,
+      organizations: statsQuery.data?.organizations ?? null,
     },
 
     // Filter & Presentation controls

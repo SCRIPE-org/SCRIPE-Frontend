@@ -8,9 +8,9 @@ import { Users, User, Building } from "lucide-react";
 
 export interface PartyStatsCardsProps {
   stats: {
-    total: number;
-    people: number;
-    organizations: number;
+    total: number | null;
+    people: number | null;
+    organizations: number | null;
   };
   selectedType: "all" | "Person" | "Organization";
   onSelectType: (type: "all" | "Person" | "Organization") => void;
@@ -77,7 +77,7 @@ export const PartyStatsCards = memo(function PartyStatsCards({
               <span className="space-y-1">
                 <span className="block text-xs font-medium text-nx-ink-2">{card.label}</span>
                 <span className="block text-2xl font-bold text-nx-ink tabular-nums">
-                  {card.value}
+                  {card.value ?? "—"}
                 </span>
               </span>
               <span

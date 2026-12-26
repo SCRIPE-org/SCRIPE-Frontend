@@ -15,6 +15,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { resolveIntlLocale } from "@core/common/utils";
 import type { Party } from "../../domain/entities/Party";
 import type { PartyProfile } from "../../domain/entities/PartyProfile";
+import { localizeContactRole } from "../utils/localizeContactRole";
 import {
   User,
   Building,
@@ -211,7 +212,7 @@ export function PartyQuickPreviewSheet({
               <div className="flex flex-wrap gap-1.5">
                 {activeRoles.map((role) => (
                   <Badge key={role} variant="secondary" className="text-xs">
-                    {role}
+                    {localizeContactRole(role, t)}
                   </Badge>
                 ))}
               </div>

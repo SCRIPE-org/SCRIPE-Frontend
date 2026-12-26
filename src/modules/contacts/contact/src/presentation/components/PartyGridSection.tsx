@@ -24,6 +24,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import type { usePartyDirectoryViewModel } from "../viewmodels/usePartyDirectoryViewModel";
+import { localizeContactRole } from "../utils/localizeContactRole";
 
 type PartyDirectoryItem = ReturnType<typeof usePartyDirectoryViewModel>["parties"][number];
 
@@ -185,7 +186,7 @@ export const PartyGridSection = memo(function PartyGridSection({
                 <div className="flex flex-wrap gap-1">
                   {party.roles.map((role) => (
                     <Badge key={role} variant="secondary" className="text-[10px]">
-                      {role}
+                      {localizeContactRole(role, t)}
                     </Badge>
                   ))}
                 </div>

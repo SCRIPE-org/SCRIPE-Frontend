@@ -6,7 +6,6 @@ import { usePartyDirectoryViewModel } from "../viewmodels/usePartyDirectoryViewM
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
 import { resolveIntlLocale } from "@core/common/utils";
-import { useBreadcrumbOverride } from "@core/hooks/use-breadcrumb-override";
 import { Button } from "@core/ui/button";
 import { Skeleton } from "@core/ui/skeleton";
 import { EmptyState } from "@core/ui/empty-state";
@@ -30,10 +29,6 @@ export const PartyDirectoryView = memo(function PartyDirectoryView() {
 
   const vm = usePartyDirectoryViewModel();
   const [isQuickLookupOpen, setIsQuickLookupOpen] = useState(false);
-
-  useBreadcrumbOverride(
-    t("party.directory.breadcrumb") || t("party.directory.title") || "Contacts",
-  );
 
   const handleNavigateToProfile = useCallback(
     (partyId: string) => {
