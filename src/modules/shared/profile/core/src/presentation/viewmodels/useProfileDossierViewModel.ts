@@ -14,7 +14,7 @@ import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { useAppStore } from "@core/store/useAppStore";
 import { useI18n } from "@core/providers/i18n-provider";
 import { toast } from "@core/ui/sileo-toast";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import type { SovereignAccountContext } from "../../domain/entities/SovereignAccountEntities";
 import type { UpdateProfileRequest } from "../../domain/interfaces/IProfileRepository";
 import {
@@ -104,7 +104,7 @@ export function useProfileDossierViewModel() {
         rowVersion: data.rowVersion ?? profile?.rowVersion,
       }),
     onSuccess: (updated) => {
-      queryClient.setQueryData(profileQueryKey, (prev: AdminProfile | undefined) =>
+      queryClient.setQueryData(profileQueryKey, (prev: UserProfile | undefined) =>
         mergeUpdatedProfileWithPrincipal(prev, updated),
       );
       // Synchronize updated name/avatar with Zustand auth store
@@ -137,7 +137,7 @@ export function useProfileDossierViewModel() {
   const avatarMutation = useMutation({
     mutationFn: (file: File) => profileRepo.uploadAvatar(file),
     onSuccess: (res) => {
-      queryClient.setQueryData(profileQueryKey, (prev: AdminProfile | undefined) =>
+      queryClient.setQueryData(profileQueryKey, (prev: UserProfile | undefined) =>
         prev ? { ...prev, profileImageUrl: res.profileImageUrl } : prev,
       );
     },
@@ -147,7 +147,7 @@ export function useProfileDossierViewModel() {
   const removeAvatarMutation = useMutation({
     mutationFn: () => profileRepo.removeAvatar(),
     onSuccess: () => {
-      queryClient.setQueryData(profileQueryKey, (prev: AdminProfile | undefined) =>
+      queryClient.setQueryData(profileQueryKey, (prev: UserProfile | undefined) =>
         prev ? { ...prev, profileImageUrl: null } : prev,
       );
     },
@@ -155,9 +155,9 @@ export function useProfileDossierViewModel() {
 
   // Toggle operational availability & persist to DB
   const toggleAvailability = (available: boolean) => {
-    const previous = queryClient.getQueryData<AdminProfile>(profileQueryKey);
+    const previous = queryClient.getQueryData<UserProfile>(profileQueryKey);
     const current = previous ?? profile;
-    queryClient.setQueryData(profileQueryKey, (prev: AdminProfile | undefined) =>
+    queryClient.setQueryData(profileQueryKey, (prev: UserProfile | undefined) =>
       prev ? { ...prev, isAvailableForOperations: available } : prev,
     );
     if (current) {
@@ -187,7 +187,7 @@ export function useProfileDossierViewModel() {
 
   // Switch active operational branch & persist canonical branchId to DB
   const switchAcademy = (branchId: string) => {
-    const previous = queryClient.getQueryData<AdminProfile>(profileQueryKey);
+    const previous = queryClient.getQueryData<UserProfile>(profileQueryKey);
     const previousContext = queryClient.getQueryData<SovereignAccountContext>(contextQueryKey);
     const previousSelection = branchSelection;
     const current = previous ?? profile;
@@ -204,7 +204,7 @@ export function useProfileDossierViewModel() {
 
     startTransition(() => {
       setBranchSelection({ tenantScope, branchId: selected.id });
-      queryClient.setQueryData(profileQueryKey, (prev: AdminProfile | undefined) =>
+      queryClient.setQueryData(profileQueryKey, (prev: UserProfile | undefined) =>
         applyBranchSelectionToProfile(prev, selected, updatedAcademies),
       );
       queryClient.setQueryData(contextQueryKey, (prevCtx: SovereignAccountContext | undefined) =>

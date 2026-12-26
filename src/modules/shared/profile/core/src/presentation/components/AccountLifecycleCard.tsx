@@ -9,14 +9,14 @@ import { Badge } from "@core/ui/badge";
 import { Download, AlertTriangle, CheckCircle2, FileJson } from "lucide-react";
 import { AccountDeactivateDialog } from "./AccountDeactivateDialog";
 import { isSudoCancelledError } from "../utils/sudoElevation";
-import type { AdminProfile, AdminCustomFieldItem } from "../../domain/entities/AdminProfile";
+import type { UserProfile, UserCustomFieldItem } from "../../domain/entities/UserProfile";
 
 /** Props for {@link AccountLifecycleCard}. */
 export interface AccountLifecycleCardProps {
   /** Administrator profile data included in compliance JSON export. */
-  profile: AdminProfile;
+  profile: UserProfile;
   /** Enterprise custom fields included in exported archive. */
-  customFields?: AdminCustomFieldItem[];
+  customFields?: UserCustomFieldItem[];
   /** Whether the operator is the sole primary owner of their organization. */
   isSolePrimaryOwner?: boolean;
   /** Primary organization display name shown in sole-owner guardrail banner. */

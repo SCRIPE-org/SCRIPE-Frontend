@@ -2,7 +2,7 @@
 
 import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
-import type { AdminCustomFieldItem } from "../../domain/entities/AdminProfile";
+import type { UserCustomFieldItem } from "../../domain/entities/UserProfile";
 
 /**
  * Props for {@link ProfileInfoReadonlyGrid}.
@@ -19,7 +19,7 @@ export interface ProfileInfoReadonlyGridProps {
   /** Biography text to display. */
   bio: string;
   /** Enterprise custom dossier field definitions. */
-  customFields: AdminCustomFieldItem[];
+  customFields: UserCustomFieldItem[];
   /** Current custom dossier field values keyed by field key. */
   customFieldValues: Record<string, string>;
 }

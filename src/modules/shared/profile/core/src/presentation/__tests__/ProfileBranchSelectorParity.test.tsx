@@ -7,7 +7,7 @@ import { useAppStore } from "@core/store/useAppStore";
 import { ProfileRailLayout } from "../components/ProfileRailLayout";
 import { dossierKeys, useProfileDossierViewModel } from "../viewmodels/useProfileDossierViewModel";
 import { sovereignAccountKeys } from "../utils/sovereignAccountKeys";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import type { AccountPrincipalContext } from "../../domain/entities/SovereignAccountEntities";
 
 const { mockGetProfile, mockUpdateProfile, mockToastError, mockToastWarning } = vi.hoisted(() => ({
@@ -109,7 +109,7 @@ describe("ORG-NART-14 & OSEC-15 Account real-branch parity", () => {
       availableAcademies: [
         { id: "stale-club-id", name: "Tenant Conflated As Branch", isCurrent: true },
       ],
-    } as unknown as AdminProfile;
+    } as unknown as UserProfile;
 
     const emptyBranchesPrincipal: AccountPrincipalContext = {
       principalKind: "TenantUser",
@@ -170,7 +170,7 @@ describe("ORG-NART-14 & OSEC-15 Account real-branch parity", () => {
           { branchId: "enc-branch-2", branchName: "Zamalek HQ", isCurrent: false },
         ],
       },
-    } as unknown as AdminProfile;
+    } as unknown as UserProfile;
 
     mockGetProfile.mockResolvedValue(baseProfile);
     mockUpdateProfile.mockResolvedValueOnce({
@@ -244,7 +244,7 @@ describe("ORG-NART-14 & OSEC-15 Account real-branch parity", () => {
 
     await waitFor(() => expect(mockToastError).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(result.current.selectedAcademyId).toBe("enc-branch-2"));
-    const rolledBackProfile = client.getQueryData<AdminProfile>(dossierKeys.profile("tenant-a"));
+    const rolledBackProfile = client.getQueryData<UserProfile>(dossierKeys.profile("tenant-a"));
     expect(rolledBackProfile?.activeBranchName).toBe("Zamalek HQ");
   });
 });

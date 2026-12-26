@@ -15,7 +15,7 @@ import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { Switch } from "@core/ui/switch";
 import { Building2, ShieldCheck } from "lucide-react";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import type {
   SovereignAccountContext,
   SovereignSecuritySlice,
@@ -30,7 +30,7 @@ import { TelemetryHudBadges } from "./TelemetryHudBadges";
 /** Props for {@link ProfileTelemetryHud}. */
 export interface ProfileTelemetryHudProps {
   /** Legacy admin profile fallback used when sovereign context is not yet loaded. */
-  profile?: AdminProfile | null;
+  profile?: UserProfile | null;
   /** Sovereign account context containing tenant, staff code, posture score, and session counts. */
   accountContext?: SovereignAccountContext | null;
   /** Sovereign security slice fallback (accessible during mandatory MFA enrollment). */
