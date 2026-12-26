@@ -30,7 +30,7 @@ export class RecycleBinRepository implements IRecycleBinRepository {
 
     return {
       tenants: DeletedItemMapper.toEntityList(result.tenants),
-      admins: DeletedItemMapper.toEntityList(result.admins),
+      users: DeletedItemMapper.toEntityList(result.users),
       customerAccounts: DeletedItemMapper.toEntityList(result.customerAccounts),
       roles: DeletedItemMapper.toEntityList(result.roles),
       userGroups: DeletedItemMapper.toEntityList(result.userGroups),
@@ -38,12 +38,12 @@ export class RecycleBinRepository implements IRecycleBinRepository {
     };
   }
 
-  async restore(entityType: string, id: string, restoreAdmins?: boolean): Promise<void> {
-    await this.service.restore(entityType, id, restoreAdmins);
+  async restore(entityType: string, id: string, restoreUsers?: boolean): Promise<void> {
+    await this.service.restore(entityType, id, restoreUsers);
   }
 
   async bulkRestore(
-    items: { entityType: string; id: string; restoreAdmins?: boolean }[],
+    items: { entityType: string; id: string; restoreUsers?: boolean }[],
   ): Promise<number> {
     return this.service.bulkRestore(items);
   }

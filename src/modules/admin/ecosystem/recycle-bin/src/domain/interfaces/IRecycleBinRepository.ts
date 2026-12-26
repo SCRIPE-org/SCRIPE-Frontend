@@ -14,7 +14,7 @@ import type { DeletedItem } from "../entities/DeletedItem";
  */
 export interface DeletedItemsGrouped {
   tenants: DeletedItem[];
-  admins: DeletedItem[];
+  users: DeletedItem[];
   customerAccounts: DeletedItem[];
   roles: DeletedItem[];
   userGroups: DeletedItem[];
@@ -33,13 +33,13 @@ export interface IRecycleBinRepository {
   /**
    * Restore a single deleted item
    */
-  restore(entityType: string, id: string, restoreAdmins?: boolean): Promise<void>;
+  restore(entityType: string, id: string, restoreUsers?: boolean): Promise<void>;
 
   /**
    * Bulk restore multiple deleted items
    * @returns Count of items successfully restored
    */
   bulkRestore(
-    items: { entityType: string; id: string; restoreAdmins?: boolean }[],
+    items: { entityType: string; id: string; restoreUsers?: boolean }[],
   ): Promise<number>;
 }

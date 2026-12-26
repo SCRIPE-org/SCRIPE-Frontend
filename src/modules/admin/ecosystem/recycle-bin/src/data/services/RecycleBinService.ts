@@ -27,7 +27,7 @@ export class RecycleBinService implements IRecycleBinService {
 
     return {
       tenants: (response.tenants ?? []).map((json) => DeletedItemModel.fromJson(json)),
-      admins: (response.admins ?? []).map((json) => DeletedItemModel.fromJson(json)),
+      users: (response.users ?? []).map((json) => DeletedItemModel.fromJson(json)),
       customerAccounts: (response.customerAccounts ?? []).map((json) =>
         DeletedItemModel.fromJson(json),
       ),
@@ -37,19 +37,19 @@ export class RecycleBinService implements IRecycleBinService {
     };
   }
 
-  async restore(entityType: string, id: string, restoreAdmins?: boolean): Promise<void> {
+  async restore(entityType: string, id: string, restoreUsers?: boolean): Promise<void> {
     const url = buildUrl(RECYCLE_BIN_ENDPOINTS.RESTORE(entityType, id), {
-      restoreAdmins: restoreAdmins ? "true" : undefined,
+      restoreUsers: restoreUsers ? "true" : undefined,
     });
     await this.api.post(url, {});
   }
 
   async bulkRestore(
-    items: { entityType: string; id: string; restoreAdmins?: boolean }[],
+    items: { entityType: string; id: string; restoreUsers?: boolean }[],
   ): Promise<number> {
     const response = await this.api.post<{ restoredCount: number }>(
       RECYCLE_BIN_ENDPOINTS.BULK_RESTORE,
-      items.map((i) => ({ entityType: i.entityType, id: i.id, restoreAdmins: i.restoreAdmins })),
+      items.map((i) => ({ entityType: i.entityType, id: i.id, restoreUsers: i.restoreUsers })),
     );
     return response.restoredCount;
   }

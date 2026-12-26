@@ -35,7 +35,7 @@ export function RecycleBinView() {
 
   const tabs: { key: TabType; label: string; count: number }[] = [
     { key: "tenants", label: t("recycleBin.tabs.tenants"), count: vm.tabCounts.tenants },
-    { key: "admins", label: t("recycleBin.tabs.admins"), count: vm.tabCounts.admins },
+    { key: "users", label: t("recycleBin.tabs.users"), count: vm.tabCounts.users },
     {
       key: "customerAccounts",
       label: t("recycleBin.tabs.customerAccounts"),

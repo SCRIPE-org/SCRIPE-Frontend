@@ -24,7 +24,7 @@ import type { DeletedItemsGrouped } from "../../domain/interfaces/IRecycleBinRep
 /**
  * Exported type defining parameters and fields for tab type configurations.
  */
-export type TabType = "tenants" | "admins" | "customerAccounts" | "roles" | "userGroups";
+export type TabType = "tenants" | "users" | "customerAccounts" | "roles" | "userGroups";
 
 const RECYCLE_BIN_QUERY_KEY = ["recycle-bin"] as const;
 const DEFAULT_PAGE_SIZE = 10;
@@ -46,7 +46,7 @@ export function useRecycleBinViewModel() {
   // Per-tab pagination state
   const [tabPages, setTabPages] = useState<Record<TabType, number>>({
     tenants: 1,
-    admins: 1,
+    users: 1,
     customerAccounts: 1,
     roles: 1,
     userGroups: 1,
@@ -81,12 +81,12 @@ export function useRecycleBinViewModel() {
     mutationFn: ({
       entityType,
       id,
-      restoreAdmins,
+      restoreUsers,
     }: {
       entityType: string;
       id: string;
-      restoreAdmins?: boolean;
-    }) => recycleBinRepository.restore(entityType, id, restoreAdmins),
+      restoreUsers?: boolean;
+    }) => recycleBinRepository.restore(entityType, id, restoreUsers),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [...RECYCLE_BIN_QUERY_KEY] });
       success({
@@ -104,7 +104,7 @@ export function useRecycleBinViewModel() {
 
   // ============ Bulk Restore Mutation ============
   const bulkRestoreMutation = useMutation({
-    mutationFn: (items: { entityType: string; id: string; restoreAdmins?: boolean }[]) =>
+    mutationFn: (items: { entityType: string; id: string; restoreUsers?: boolean }[]) =>
       recycleBinRepository.bulkRestore(items),
     onSuccess: (count) => {
       queryClient.invalidateQueries({ queryKey: [...RECYCLE_BIN_QUERY_KEY] });
@@ -125,7 +125,7 @@ export function useRecycleBinViewModel() {
   const tabCounts = useMemo(
     () => ({
       tenants: data?.tenants?.length ?? 0,
-      admins: data?.admins?.length ?? 0,
+      users: data?.users?.length ?? 0,
       customerAccounts: data?.customerAccounts?.length ?? 0,
       roles: data?.roles?.length ?? 0,
       userGroups: data?.userGroups?.length ?? 0,
@@ -176,7 +176,7 @@ export function useRecycleBinViewModel() {
   const changePageSize = useCallback((size: number) => {
     setPageSize(size);
     // Reset all tabs to page 1 when page size changes
-    setTabPages({ tenants: 1, admins: 1, customerAccounts: 1, roles: 1, userGroups: 1 });
+    setTabPages({ tenants: 1, users: 1, customerAccounts: 1, roles: 1, userGroups: 1 });
   }, []);
 
   const handleTabChange = useCallback((tab: TabType) => {
@@ -238,20 +238,20 @@ export function useRecycleBinViewModel() {
   );
 
   const confirmRestore = useCallback(
-    async (restoreAdmins: boolean) => {
+    async (restoreUsers: boolean) => {
       setRestoreDialog((s) => ({ ...s, isPending: true }));
       try {
         if (restoreDialog.ids.length === 1) {
           await restoreMutation.mutateAsync({
             entityType: restoreDialog.entityType,
             id: restoreDialog.ids[0],
-            restoreAdmins,
+            restoreUsers,
           });
         } else {
           const items = restoreDialog.ids.map((id) => ({
             entityType: restoreDialog.entityType,
             id,
-            restoreAdmins,
+            restoreUsers,
           }));
           await bulkRestoreMutation.mutateAsync(items);
         }
