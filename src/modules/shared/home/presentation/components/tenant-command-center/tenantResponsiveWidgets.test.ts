@@ -62,7 +62,7 @@ describe("Tenant Responsive Widgets & Layout Hardening", () => {
   it("handles organization readiness semantics consistently", () => {
     // Incomplete setup (1 of 3 complete = 33%)
     const incomplete = buildTenantOverviewLiveData({
-      stats: { subTenantsCount: 0, adminsCount: 1 } as any,
+      stats: { subTenantsCount: 0, usersCount: 1 } as any,
       t: (key: string) => key,
     });
     expect(incomplete.readinessPercent).toBe(33);
@@ -70,7 +70,7 @@ describe("Tenant Responsive Widgets & Layout Hardening", () => {
 
     // Full setup (all complete = 100%)
     const complete = buildTenantOverviewLiveData({
-      stats: { subTenantsCount: 3, adminsCount: 4 } as any,
+      stats: { subTenantsCount: 3, usersCount: 4 } as any,
       details: { id: "tenant-1", name: "SCRIPE Test Tenant" } as any,
       t: (key: string) => key,
     });

@@ -48,7 +48,7 @@ export interface TenantListParams {
  * Tenant statistics data
  */
 export interface TenantStats {
-  adminsCount: number;
+  usersCount: number;
   rolesCount: number;
   subTenantsCount: number;
   permissionsCount: number;

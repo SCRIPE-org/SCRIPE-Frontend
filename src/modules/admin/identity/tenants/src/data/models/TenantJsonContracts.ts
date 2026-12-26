@@ -25,7 +25,7 @@ export interface TenantJson {
   modifiedAt?: string;
   children?: TenantJson[];
   childCount?: number;
-  adminCount?: number;
+  userCount?: number;
   address?: string;
   editionName?: string;
   editionEndDate?: string;
@@ -117,7 +117,7 @@ export interface CreateTenantJson {
  */
 export interface CreateTenantResultJson {
   tenantId: string;
-  adminId: string;
+  userId: string;
   adminUsername: string;
   adminEmail: string;
   accountSetupUrl: string;

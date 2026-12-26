@@ -28,7 +28,6 @@ describe("tenantOverviewMapper & Command Center Entry Points", () => {
       details: null,
       stats: {
         subTenantsCount: 12,
-        adminsCount: 2,
         usersCount: 50,
         rolesCount: 5,
         editionName: "Enterprise",

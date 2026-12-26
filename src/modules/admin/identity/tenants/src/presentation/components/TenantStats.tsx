@@ -36,7 +36,7 @@ export function TenantStats({ tenantId, onTabChange }: TenantStatsProps) {
     {
       key: "admins",
       label: t("tenant.statsAdmins"),
-      value: stats?.adminsCount ?? 0,
+      value: stats?.usersCount ?? 0,
       icon: Users,
       tone: "info",
     },

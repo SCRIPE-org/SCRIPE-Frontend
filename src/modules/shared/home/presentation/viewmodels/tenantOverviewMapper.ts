@@ -38,8 +38,8 @@ export function buildTenantOverviewLiveData({
   const location = details?.countryCode || "";
   const planName = stats?.editionName || "";
 
-  const hasAdminCount = summary?.totalAdmins != null || stats?.adminsCount != null;
-  const totalAdmins = summary?.totalAdmins ?? stats?.adminsCount ?? 0;
+  const hasAdminCount = summary?.totalAdmins != null || stats?.usersCount != null;
+  const totalAdmins = summary?.totalAdmins ?? stats?.usersCount ?? 0;
   // Subtenants represent independent child tenant organizations, NOT branches or physical sites.
   // Physical locations (OrganizationCore.Site) are managed at /venue/facilities?tab=sites.
   // Authoritative hierarchy: OrganizationCore.Branch -> OrganizationCore.Site -> VenueProfile -> Facility.

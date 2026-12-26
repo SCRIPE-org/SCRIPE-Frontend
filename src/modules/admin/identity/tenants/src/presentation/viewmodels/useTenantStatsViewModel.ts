@@ -22,7 +22,7 @@ export function useTenantStatsViewModel({ tenantId, enabled }: UseTenantStatsVie
     queryFn: async () => {
       const data = await identityContainer.tenantRepository.getStats(tenantId);
       return {
-        adminsCount: data.adminsCount,
+        usersCount: data.usersCount,
         rolesCount: data.rolesCount,
         subTenantsCount: data.subTenantsCount,
         permissionsCount: data.permissionsCount,
