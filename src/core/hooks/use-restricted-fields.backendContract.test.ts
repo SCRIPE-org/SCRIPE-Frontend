@@ -33,12 +33,6 @@
  * parser and skip mechanics this file reuses: with no `SCRIPE-Backend` beside this
  * repo the pin suite reports itself SKIPPED rather than passing vacuously. A
  * nonzero skip count is the signal.
- *
- * KNOWN DRIFT, RECORDED RATHER THAN HIDDEN
- * ----------------------------------------
- * DsrView still declares the generic compliance resource. Inventory now pairs
- * its registered entity type and resource in the same configuration. Keep the
- * exception list exact so a corrected screen cannot remain exempt.
  */
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
@@ -57,12 +51,6 @@ const COMPLIANCE_CATALOG = path.join(
   "src/Modules/Compliance/Compliance.Application/ComplianceEntityTypeCatalog.cs",
 );
 const backendAvailable = fs.existsSync(COMPLIANCE_CATALOG);
-
-/**
- * Screens whose `resource` does not match their entity type's registered
- * `PermissionResource`. Pre-existing, filed separately, NOT fixed here.
- */
-const KNOWN_DRIFT = new Set(["compliance.dsr"]);
 
 const SKIP_DIRS = new Set(["bin", "obj", "node_modules", ".git", ".tanstack", "dist"]);
 
@@ -178,12 +166,6 @@ describe.skipIf(!backendAvailable)(
       // so adding a screen does not fail the build, while a regex that stopped
       // matching does.
       expect(pairs.length).toBeGreaterThanOrEqual(30);
-      expect(pairs).toContainEqual(
-        expect.objectContaining({
-          entityTypeKey: "compliance.data-inventory",
-          resource: "compliance_data_inventory",
-        }),
-      );
     });
 
     it("parses the backend registry at all (same guard, other side)", () => {
@@ -191,7 +173,7 @@ describe.skipIf(!backendAvailable)(
       expect(parseBackendResources().size).toBeGreaterThanOrEqual(50);
     });
 
-    it("matches every screen's resource against the backend, or the screen is a known-drift exception", () => {
+    it("matches every paired screen's resource against the backend", () => {
       const backend = parseBackendResources();
       const { pairs } = scanFrontendScreens();
       const mismatches: string[] = [];
@@ -201,7 +183,6 @@ describe.skipIf(!backendAvailable)(
         // A screen wired to an unregistered entity type is a different defect, and
         // the entity-screen pin already covers it.
         if (registered === undefined) continue;
-        if (KNOWN_DRIFT.has(pair.entityTypeKey)) continue;
         // Case-insensitive: the server lowercases the map's keys when it builds
         // token data, so that is the comparison that decides whether the lookup hits.
         if (registered.toLowerCase() !== pair.resource.toLowerCase()) {
@@ -215,23 +196,14 @@ describe.skipIf(!backendAvailable)(
       expect(mismatches).toEqual([]);
     });
 
-    it("keeps the drift exceptions equal to the actual mismatches", () => {
-      const backend = parseBackendResources();
-      const { pairs } = scanFrontendScreens();
-
-      const actuallyDrifting = pairs
-        .filter((pair) => {
-          const registered = backend.get(pair.entityTypeKey);
-          return (
-            registered !== undefined && registered.toLowerCase() !== pair.resource.toLowerCase()
-          );
-        })
-        .map((pair) => pair.entityTypeKey)
-        .sort();
-
-      // If one is fixed, this fails and the allow-list above must shrink with it —
-      // which is the point: a stale exception is indistinguishable from a real one.
-      expect(actuallyDrifting).toEqual([...KNOWN_DRIFT].sort());
+    it.each([
+      ["compliance.data-inventory", "compliance_data_inventory"],
+      ["compliance.dsr", "compliance_dsr"],
+    ])("pairs %s with its registered permission resource", (entityTypeKey, resource) => {
+      expect(parseBackendResources().get(entityTypeKey)).toBe(resource);
+      expect(scanFrontendScreens().pairs).toContainEqual(
+        expect.objectContaining({ entityTypeKey, resource }),
+      );
     });
   },
 );
