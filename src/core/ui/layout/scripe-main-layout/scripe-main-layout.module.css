@@ -806,6 +806,23 @@
   color: var(--adaptive-nav-ink);
 }
 
+/* Body-portaled overlays (.flyoutPanel) omit .darkChrome so Light menus stay
+   #ffffff and Dark menus stay #0a0a0a; bind pin buttons inside them to semantic
+   overlay tokens instead of shell-scoped --adaptive-nav-* variables. */
+.flyoutPanel .disclosureBtn {
+  color: var(--nx-ink-2);
+}
+
+.flyoutPanel .disclosureBtn:hover {
+  background-color: var(--nx-hover);
+  color: var(--nx-ink);
+}
+
+.flyoutPanel .disclosureBtn:active:not(:disabled) {
+  background-color: var(--nx-active);
+  color: var(--nx-ink);
+}
+
 .navChildren {
   margin-block: 3px 10px;
   margin-inline-start: 16px;

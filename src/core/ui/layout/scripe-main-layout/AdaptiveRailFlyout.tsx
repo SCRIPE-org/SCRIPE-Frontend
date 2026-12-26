@@ -240,6 +240,7 @@ export function AdaptiveRailFlyout({
         side={flyoutSide}
         align="start"
         sideOffset={8}
+        data-adaptive-overlay="true"
         data-testid={`adaptive-rail-flyout-${node.slug}`}
         role="menu"
         aria-label={node.label}

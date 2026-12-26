@@ -100,6 +100,18 @@ describe("adaptive-dark-chrome-tokens (SCRIPE-1130 Light Forest Green / Dark Tru
     expect(ADAPTIVE_RAIL_FLYOUT).not.toMatch(/<PopoverContent[^>]*data-nav-chrome="dark"/);
     expect(ADAPTIVE_WORKSPACE_SWITCHER).not.toMatch(/<PopoverContent[^>]*data-nav-chrome="dark"/);
     expect(ADAPTIVE_WORKSPACE_SWITCHER).not.toMatch(/<PopoverContent[^>]*darkChrome/);
+
+    // Portaled Adaptive Shell overlays keep explicit focus-visible & forced-colors parity
+    expect(ADAPTIVE_SIDEBAR).toMatch(/<DropdownMenuContent[\s\S]*?data-adaptive-overlay="true"/);
+    expect(ADAPTIVE_RAIL_FLYOUT).toMatch(/<PopoverContent[\s\S]*?data-adaptive-overlay="true"/);
+    expect(ADAPTIVE_WORKSPACE_SWITCHER).toMatch(
+      /<PopoverContent[\s\S]*?data-adaptive-overlay="true"/,
+    );
+    expect(ADAPTIVE_CSS).toContain(
+      'html[data-shell="adaptive"] [data-adaptive-overlay="true"] :focus-visible',
+    );
+    // Pin buttons inside .flyoutPanel use semantic overlay tokens instead of shell --adaptive-nav-*
+    expect(ADAPTIVE_MODULE_CSS).toContain(".flyoutPanel .disclosureBtn");
   });
 
   it("preserves High-Contrast supremacy and dark-chrome Skeleton surface hooks", () => {

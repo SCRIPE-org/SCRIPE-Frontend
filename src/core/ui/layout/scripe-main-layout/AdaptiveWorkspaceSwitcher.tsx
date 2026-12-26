@@ -229,6 +229,7 @@ export function AdaptiveWorkspaceSwitcher({
       <PopoverContent
         align="start"
         sideOffset={8}
+        data-adaptive-overlay="true"
         data-testid="adaptive-workspace-menu"
         onKeyDown={handleMenuKeyDown}
         onCloseAutoFocus={(e) => {

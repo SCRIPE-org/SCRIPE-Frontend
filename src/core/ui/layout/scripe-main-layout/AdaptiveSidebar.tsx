@@ -883,7 +883,13 @@ export function AdaptiveSidebar({
                 )}
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent side="top" align="start" sideOffset={8} className="w-60">
+            <DropdownMenuContent
+              side="top"
+              align="start"
+              sideOffset={8}
+              data-adaptive-overlay="true"
+              className="w-60"
+            >
               <DropdownMenuItem
                 data-testid="adaptive-footer-focus-mode"
                 onSelect={() => {

@@ -23,7 +23,8 @@ html[data-shell="adaptive"] [data-shell-host="adaptive"] {
   color: var(--nx-ink);
 }
 
-html[data-shell="adaptive"] [data-shell-host="adaptive"] :focus-visible {
+html[data-shell="adaptive"] [data-shell-host="adaptive"] :focus-visible,
+html[data-shell="adaptive"] [data-adaptive-overlay="true"] :focus-visible {
   outline: none;
   box-shadow: var(--shadow-nx-focus, var(--nx-focus));
 }
@@ -110,6 +111,7 @@ html[data-shell="adaptive"][data-reduced-motion="true"] [data-shell-host="adapti
 /* Windows High Contrast / Forced Colors parity for Adaptive Shell chrome (SCRIPE-1121) */
 @media (forced-colors: active) {
   html[data-shell="adaptive"] [data-shell-host="adaptive"],
+  html[data-shell="adaptive"] [data-adaptive-overlay="true"],
   html[data-shell="adaptive"] [data-nav-chrome="dark"],
   html[data-shell="adaptive"][data-high-contrast="true"] [data-nav-chrome="dark"] {
     forced-color-adjust: auto;
@@ -132,6 +134,7 @@ html[data-shell="adaptive"][data-reduced-motion="true"] [data-shell-host="adapti
   }
 
   html[data-shell="adaptive"] [data-shell-host="adaptive"] :focus-visible,
+  html[data-shell="adaptive"] [data-adaptive-overlay="true"] :focus-visible,
   html[data-shell="adaptive"] [data-nav-chrome="dark"] :focus-visible {
     outline: 2px solid Highlight !important;
     outline-offset: 2px;
