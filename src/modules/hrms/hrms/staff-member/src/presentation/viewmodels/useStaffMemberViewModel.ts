@@ -56,9 +56,9 @@ export function useStaffMemberViewModel() {
   );
 
   // Linked User Account picker (F-86): identityUserId is now a server-select
-  // resolving to an Identity Admin or User, not a free-text field the caller
+  // resolving to an Identity User or Customer Account, not a free-text field the caller
   // has no way to fill in correctly (the backend requires it to decrypt to a
-  // real, tenant-scoped Admin/User and fails closed otherwise).
+  // real, tenant-scoped User/Customer Account and fails closed otherwise).
   const searchIdentityUsers = async (query: string): Promise<FieldOption[]> => {
     const results = await staffMemberRepository.searchIdentityUsers(query);
     return results.map((r) => ({

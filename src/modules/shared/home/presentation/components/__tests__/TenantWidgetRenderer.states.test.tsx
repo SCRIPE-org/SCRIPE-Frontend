@@ -43,7 +43,7 @@ const BASE_DATA: TenantOverviewData = {
   readinessChecks: [],
   kpis: {
     setupCompletion: { value: 100, sub: "Done", trend: "—" },
-    adminsAndUsers: { value: 4, sub: "4 active", trend: "—" },
+    operationalUsers: { value: 4, sub: "4 active", trend: "—" },
     branchesAndSites: { current: null, total: null, percent: null, sub: "—", trend: "—" },
     enabledProducts: { active: null, total: null, sub: "—", trend: "—" },
   },
@@ -121,7 +121,7 @@ describe("TenantWidgetRenderer QueryUiStateFrame integration", () => {
       />,
     );
     expect(screen.getByText("No data available")).toBeInTheDocument();
-    expect(screen.queryByText("tenantCommandCenter.kpis.adminsAndUsers")).not.toBeInTheDocument();
+    expect(screen.queryByText("tenantCommandCenter.kpis.operationalUsers")).not.toBeInTheDocument();
 
     rerender(
       <TenantWidgetRenderer

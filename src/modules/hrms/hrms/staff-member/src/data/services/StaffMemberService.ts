@@ -27,7 +27,7 @@ import type {
 } from "../../domain/interfaces/IStaffMemberService";
 import { STAFF_MEMBER_ENDPOINTS } from "./staff-member.endpoints";
 
-/** Shape shared by the Admins and Users list DTOs — enough to build a display label. */
+/** Shape shared by the Users and Customer Accounts list DTOs — enough to build a display label. */
 interface IdentityDirectoryEntryJson {
   id: string;
   username: string;

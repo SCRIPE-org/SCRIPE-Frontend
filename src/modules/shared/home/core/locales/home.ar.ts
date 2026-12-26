@@ -394,7 +394,7 @@ export const ar = {
     kpis: {
       setupCompletion: "اكتمال الإعداد",
       setupRemaining: "تبقى خطوة أساسية واحدة",
-      adminsAndUsers: "المستخدمون التشغيليون",
+      operationalUsers: "المستخدمون التشغيليون",
       invitationsPending: "{{count}} دعوات معلقة",
       activeAdminsSub: "{{active}} نشط · {{total}} إجمالي",
       branchesAndSites: "الفروع والمواقع",

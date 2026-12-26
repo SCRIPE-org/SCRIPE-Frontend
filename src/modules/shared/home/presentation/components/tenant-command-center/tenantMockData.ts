@@ -26,7 +26,7 @@ export const TENANT_MOCK_DATA: TenantOverviewData = {
       sub: "1 essential step remaining",
       trend: "↑ 8%",
     },
-    adminsAndUsers: {
+    operationalUsers: {
       value: 12,
       sub: "2 invitations pending",
       trend: "↑ 20%",

@@ -192,7 +192,7 @@ export function buildTenantOverviewLiveData({
         sub: t("tenantCommandCenter.kpis.setupRemaining", { count: 3 - completedCount }),
         trend: "—",
       },
-      adminsAndUsers: {
+      operationalUsers: {
         value: totalAdmins,
         sub: t("tenantCommandCenter.kpis.activeAdminsSub", {
           active: summary?.activeAdmins ?? totalAdmins,

@@ -22,14 +22,14 @@
 //   GET/PUT   /v1/account/dossier                      AccountController.GetDossier / UpdateDossier
 //   POST/DEL  /v1/account/dossier/avatar               AccountController.UploadAvatar / RemoveAvatar
 //   POST      /v1/users/{id}/change-password          AdminsController.ChangePassword
-//   GET       /v1/auth/user/sessions                  AdminAuthController.GetSessions
-//   DELETE    /v1/auth/user/sessions/{tokenId}        AdminAuthController.RevokeSession
-//   POST      /v1/auth/user/sessions/revoke-all       AdminAuthController.RevokeAllSessions
-//   POST      /v1/auth/user/2fa/backup-codes/regenerate AdminAuthController.RegenerateBackupCodes
-//   GET       /v1/auth/user/security-log              AdminAuthController.GetSecurityLog
-//   GET       /v1/auth/user/external-logins           AdminAuthController.GetExternalLogins
-//   POST      /v1/auth/user/external-logins/link      AdminAuthController.LinkExternalAccount
-//   DELETE    /v1/auth/user/external-logins/{id}      AdminAuthController.UnlinkExternalAccount
+//   GET       /v1/auth/user/sessions                  UserAuthController.GetSessions
+//   DELETE    /v1/auth/user/sessions/{tokenId}        UserAuthController.RevokeSession
+//   POST      /v1/auth/user/sessions/revoke-all       UserAuthController.RevokeAllSessions
+//   POST      /v1/auth/user/2fa/backup-codes/regenerate UserAuthController.RegenerateBackupCodes
+//   GET       /v1/auth/user/security-log              UserAuthController.GetSecurityLog
+//   GET       /v1/auth/user/external-logins           UserAuthController.GetExternalLogins
+//   POST      /v1/auth/user/external-logins/link      UserAuthController.LinkExternalAccount
+//   DELETE    /v1/auth/user/external-logins/{id}      UserAuthController.UnlinkExternalAccount
 //
 // This test pins ProfileService to call those real endpoints (with the
 // correct HTTP verb) instead of the dead `/v1/profile/*` family, so the
