@@ -294,6 +294,8 @@ export interface CrudConfig<TItem = any> {
    * error rather than silently dropping the values the user just typed.
    */
   entityTypeKey?: string;
+  /** Keep custom columns and record views, but skip custom-field editors and value writes. */
+  customFieldsReadOnly?: boolean;
 }
 
 export type GenericCrudConfig<TItem = any> = CrudConfig<TItem>;

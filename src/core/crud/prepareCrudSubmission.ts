@@ -1,4 +1,4 @@
-import { decodeCustomFieldName } from "./customFieldsExtension";
+import { decodeCustomFieldName, isCrudFieldRestricted } from "./customFieldsExtension";
 
 /** Apply field permissions to the decoded keys before either save operation. */
 export function prepareCrudSubmission(
@@ -8,8 +8,8 @@ export function prepareCrudSubmission(
   const entityData: Record<string, unknown> = {};
   const customFieldValues: Record<string, unknown> = {};
   for (const [name, value] of Object.entries(data)) {
+    if (value === "***" || isCrudFieldRestricted(name, isRestricted)) continue;
     const customKey = decodeCustomFieldName(name);
-    if (isRestricted(customKey ?? name) || value === "***") continue;
     if (customKey === null) {
       entityData[name] = value;
     } else {

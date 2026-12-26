@@ -105,6 +105,16 @@ export function decodeCustomFieldName(name: string): string | null {
     : null;
 }
 
+/** A typed cf: restriction must never hide a native field sharing its key. */
+export function isCrudFieldRestricted(
+  name: string,
+  isRestricted: (key: string) => boolean,
+): boolean {
+  if (isRestricted(name)) return true;
+  const key = decodeCustomFieldName(name);
+  return key !== null && (isRestricted(key) || isRestricted(`cf:${key}`));
+}
+
 /**
  * Normalizes a form custom-field values dictionary (which may use encoded `__cf__<key>`
  * names from `<CustomFieldsSection>` or plain field keys) into a plain-keyed dictionary

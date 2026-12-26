@@ -28,6 +28,13 @@ describe("prepareCrudSubmission", () => {
       customFieldValues: {},
     });
   });
+  it("keeps the entity value when only its namesake custom field is restricted", () => {
+    const data = { name: "Academy", [custom("name")]: "hidden", [custom("size")]: 0 };
+    expect(prepareCrudSubmission(data, (key) => key === "cf:name")).toEqual({
+      entityData: { name: "Academy" },
+      customFieldValues: { size: 0 },
+    });
+  });
   it("only converts custom field clears to null", () => {
     const data = {
       name: "",

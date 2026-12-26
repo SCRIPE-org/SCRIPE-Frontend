@@ -65,6 +65,23 @@ describe("Compliance viewModels explicit canView permission resolution", () => {
     grantedPermissions.clear();
   });
 
+  it.each([
+    { view: false, manage: true, update: false },
+    { view: false, manage: true, update: true },
+    { view: true, manage: false, update: true },
+    { view: true, manage: true, update: false },
+    { view: true, manage: true, update: true },
+  ])("gates inventory custom fields for %o", ({ view, manage, update }) => {
+    if (view) grantedPermissions.add(SYSTEM_PERMISSIONS.COMPLIANCE_DATA_INVENTORY_VIEW);
+    if (manage) grantedPermissions.add(SYSTEM_PERMISSIONS.COMPLIANCE_DATA_INVENTORY_MANAGE);
+    if (update) grantedPermissions.add(SYSTEM_PERMISSIONS.COMPLIANCE_DATA_INVENTORY_UPDATE);
+    const { result } = renderHook(useInventoryViewModel);
+    const config = result.current.getConfigBase();
+    expect(config.entityTypeKey).toBe(view ? "compliance.data-inventory" : undefined);
+    expect(config.customFieldsReadOnly).toBe(!(view && manage && update));
+    expect(config.permissions?.canUpdate).toBe(manage);
+  });
+
   it("gates Inventory canView with COMPLIANCE_DATA_INVENTORY_VIEW instead of non-existent compliance.view", () => {
     const queryClient = new QueryClient();
     const wrapper = ({ children }: { children: React.ReactNode }) => (

@@ -36,19 +36,9 @@
  *
  * KNOWN DRIFT, RECORDED RATHER THAN HIDDEN
  * ----------------------------------------
- * Two screens are already wrong, and this pin does not fix them — it fences them.
- * `DsrView` and `InventoryView` both declare `resource: "compliance"`, while the
- * backend registers `compliance_dsr` and `compliance_data_inventory`, and the
- * controllers gate on `compliance_dsr.view` / `compliance_data_inventory.view`. So
- * on those two screens the FLS filter can never fire AND the `canView` fallback
- * resolves to a permission that does not exist, which renders the Lock empty state
- * for every admin without a wildcard grant. See
- * `reports/SCRIPE_Compliance_Screen_Resource_Drift_Finding.md`.
- *
- * Fixing them changes a permission gate on two screens in another module, which is
- * not this slice's business. They are listed below by name, and **the allow-list is
- * asserted to be exactly these two** — so it cannot quietly grow, and removing a
- * fixed entry is a one-line change.
+ * DsrView still declares the generic compliance resource. Inventory now pairs
+ * its registered entity type and resource in the same configuration. Keep the
+ * exception list exact so a corrected screen cannot remain exempt.
  */
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
@@ -62,14 +52,17 @@ const BACKEND_ROOT = path.resolve(FRONTEND_ROOT, "../SCRIPE-Backend");
  * Availability anchor: probe a specific known file, not the directory, so a stray
  * empty `SCRIPE-Backend/` folder cannot be mistaken for a real checkout.
  */
-const CORE_CATALOG = path.join(BACKEND_ROOT, "src/Core/Core.Application/CoreEntityTypeCatalog.cs");
-const backendAvailable = fs.existsSync(CORE_CATALOG);
+const COMPLIANCE_CATALOG = path.join(
+  BACKEND_ROOT,
+  "src/Modules/Compliance/Compliance.Application/ComplianceEntityTypeCatalog.cs",
+);
+const backendAvailable = fs.existsSync(COMPLIANCE_CATALOG);
 
 /**
  * Screens whose `resource` does not match their entity type's registered
  * `PermissionResource`. Pre-existing, filed separately, NOT fixed here.
  */
-const KNOWN_DRIFT = new Set(["compliance.dsr", "compliance.data-inventory"]);
+const KNOWN_DRIFT = new Set(["compliance.dsr"]);
 
 const SKIP_DIRS = new Set(["bin", "obj", "node_modules", ".git", ".tanstack", "dist"]);
 
@@ -185,6 +178,12 @@ describe.skipIf(!backendAvailable)(
       // so adding a screen does not fail the build, while a regex that stopped
       // matching does.
       expect(pairs.length).toBeGreaterThanOrEqual(30);
+      expect(pairs).toContainEqual(
+        expect.objectContaining({
+          entityTypeKey: "compliance.data-inventory",
+          resource: "compliance_data_inventory",
+        }),
+      );
     });
 
     it("parses the backend registry at all (same guard, other side)", () => {
@@ -216,7 +215,7 @@ describe.skipIf(!backendAvailable)(
       expect(mismatches).toEqual([]);
     });
 
-    it("still has exactly the two known-drift screens, so the exception list cannot quietly grow", () => {
+    it("keeps the drift exceptions equal to the actual mismatches", () => {
       const backend = parseBackendResources();
       const { pairs } = scanFrontendScreens();
 

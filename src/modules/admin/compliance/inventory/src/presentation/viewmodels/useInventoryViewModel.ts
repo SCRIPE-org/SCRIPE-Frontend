@@ -37,7 +37,7 @@ export function useInventoryViewModel() {
           key.toLowerCase(),
         )
       ) {
-        for (const name of names) fields.add(name.toLowerCase());
+        for (const name of names) fields.add(name.trim().toLowerCase());
       }
     }
     if (fields.has("category")) fields.add("datacategory");
@@ -174,6 +174,7 @@ export function useInventoryViewModel() {
     ];
 
     const visible = baseFields.filter((field) => !restricted.has(field.name.toLowerCase()));
+    const canView = hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DATA_INVENTORY_VIEW);
     const canManage =
       !!tenantCode && hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DATA_INVENTORY_MANAGE);
     // Creation assigns both flags. Updates can omit flags, but still need all text fields.
@@ -186,6 +187,14 @@ export function useInventoryViewModel() {
 
     return {
       resource: "compliance_data_inventory",
+      // Reading values needs .view. The separate custom-field PUT needs .update
+      // even when .manage allows the inventory metadata save.
+      ...(canView && { entityTypeKey: "compliance.data-inventory" }),
+      customFieldsReadOnly: !(
+        canView &&
+        canManage &&
+        hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DATA_INVENTORY_UPDATE)
+      ),
       customTableProps: { restrictedFields: [...restricted] },
       customSubtitle:
         canManage && !canCreate
@@ -239,7 +248,7 @@ export function useInventoryViewModel() {
         },
       ],
       permissions: {
-        canView: hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DATA_INVENTORY_VIEW),
+        canView,
         canCreate,
         canUpdate,
         canDelete: canManage,

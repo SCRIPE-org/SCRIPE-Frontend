@@ -124,6 +124,16 @@ describe("inventory HTTP writes", () => {
     expect(api.put.mock.calls[0][1]).toStrictEqual({ ...text, isExportable: false });
   });
 
+  it.each(["compliance_data_inventory", "ComplianceDataInventory", "compliance"])(
+    "retains %s typed restrictions without blocking same-named inventory metadata",
+    (resource) => {
+      const { config } = openForm({ [resource]: [" CF:FieldName ", "AuditNote"] });
+      expect(config.customTableProps?.restrictedFields).toEqual(["cf:fieldname", "auditnote"]);
+      expect(config.permissions?.canCreate).toBe(true);
+      expect(config.permissions?.canUpdate).toBe(true);
+    },
+  );
+
   it("combines legacy and current keys without granting creation or writing hidden flags", async () => {
     const { config, services } = openForm({
       compliance_data_inventory: ["IsExportable"],
