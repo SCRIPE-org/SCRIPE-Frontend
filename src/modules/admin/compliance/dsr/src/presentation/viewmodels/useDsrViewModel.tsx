@@ -1,7 +1,7 @@
 // FILE-EXCEPTION: file length
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "@core/routing/navigation";
 import { Eye, ThumbsUp, XCircle } from "lucide-react";
 import { complianceContainer } from "@modules/compliance/di";
@@ -18,6 +18,7 @@ import {
   useCustomFieldsFormFields,
   getCustomFieldsExtension,
   decodeCustomFieldName,
+  isCrudFieldRestricted,
 } from "@core/crud/customFieldsExtension";
 import type {
   DataSubjectRequest,
@@ -77,6 +78,10 @@ export function useDsrViewModel() {
   // Super Admin (no tenantCode): read-only — can see all DSRs across tenants but cannot
   // submit, approve, or cancel any request. All write actions are tenant-scoped.
   const canCreate = !!tenantCode && hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DSR_CREATE);
+  const canUseCustomFields =
+    canCreate &&
+    hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DSR_VIEW) &&
+    hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DSR_UPDATE);
   const canReview = !!tenantCode && hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DSR_REVIEW);
   const canCancel = !!tenantCode && hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DSR_CANCEL);
 
@@ -118,21 +123,53 @@ export function useDsrViewModel() {
   // ── Custom Fields ─────────────────────────────────────────────────────────────
   // No ownerId — DSR has no edit form, so this is always the create-form
   // (definitions-only) shape. See DSR_ENTITY_TYPE_KEY's own comment above.
-  const customFieldsQuery = useCustomFieldsFormFields(DSR_ENTITY_TYPE_KEY, undefined);
+  const customFieldsQuery = useCustomFieldsFormFields(
+    canUseCustomFields ? DSR_ENTITY_TYPE_KEY : undefined,
+    undefined,
+  );
+  const policies = useAppStore((state) => state.restrictedFields);
+  const restricted = useMemo(() => {
+    const keys = new Set<string>();
+    for (const [resource, fields] of Object.entries(policies)) {
+      if (["compliance_dsr", "compliancedsr", "compliance"].includes(resource.toLowerCase())) {
+        for (const field of fields) keys.add(field.trim().toLowerCase());
+      }
+    }
+    return keys;
+  }, [policies]);
 
   // Keyed by the field's namespaced name (e.g. "__cf__nationality"), holding
   // only values the user has actively edited this session — mirrors
   // useTemplateFormViewModel's identical pattern (the other bespoke-form
   // integration point for this same extension).
-  const [customFieldValues, setCustomFieldValues] = useState<Record<string, unknown>>({});
+  const [draftValues, setCustomFieldValues] = useState<Record<string, unknown>>({});
 
   const updateCustomFieldValue = useCallback((name: string, value: unknown) => {
     setCustomFieldValues((prev) => ({ ...prev, [name]: value }));
   }, []);
 
-  const dsrFieldConfigs = customFieldsQuery.fieldConfigs;
+  const { fieldConfigs } = customFieldsQuery;
+  // The submit dialog owns its save outside GenericCrudView. Filter before
+  // applying defaults so a hidden field never becomes an explicit null.
+  const dsrFieldConfigs = useMemo(
+    () =>
+      fieldConfigs.filter(
+        (field) => !isCrudFieldRestricted(field.name, (key) => restricted.has(key.toLowerCase())),
+      ),
+    [fieldConfigs, restricted],
+  );
+  const customFieldValues = useMemo(
+    () =>
+      Object.fromEntries(
+        dsrFieldConfigs
+          .filter(({ name }) => Object.hasOwn(draftValues, name))
+          .map(({ name }) => [name, draftValues[name]]),
+      ),
+    [dsrFieldConfigs, draftValues],
+  );
   const saveCustomFieldValues = useCallback(
     async (ownerId: string) => {
+      if (!canUseCustomFields || dsrFieldConfigs.length === 0) return;
       // D5 (final whole-branch review, I3 follow-up): reject a stale/invalid
       // Select value client-side, with the real localized reason, BEFORE it
       // ever reaches saveValues and comes back as a 422 -- see
@@ -153,7 +190,7 @@ export function useDsrViewModel() {
       if (Object.keys(decoded).length === 0) return;
       await getCustomFieldsExtension()?.saveValues(DSR_ENTITY_TYPE_KEY, ownerId, decoded);
     },
-    [dsrFieldConfigs, customFieldValues, t],
+    [canUseCustomFields, dsrFieldConfigs, customFieldValues, t],
   );
 
   // ── Mutations ─────────────────────────────────────────────────────────────────
@@ -248,6 +285,7 @@ export function useDsrViewModel() {
   // ── GenericCrudView config ────────────────────────────────────────────────────
   const getConfigBase = useCallback(
     (): Partial<CrudConfig<DataSubjectRequest>> => ({
+      customTableProps: { restrictedFields: [...restricted] },
       // ── Filter bar above the table ──────────────────────────────────────────
       customHeaderContent: (
         <DsrFilterBar
@@ -384,6 +422,7 @@ export function useDsrViewModel() {
       statusFilter,
       typeFilter,
       canCreate,
+      restricted,
       canReview,
       canCancel,
       hasPermission,
@@ -406,7 +445,8 @@ export function useDsrViewModel() {
     handleSubmit,
     isSubmitting: submitMutation.isPending,
     // Custom fields (Submit modal only — DSR has no edit form)
-    customFieldConfigs: customFieldsQuery.fieldConfigs,
+    canUseCustomFields,
+    customFieldConfigs: dsrFieldConfigs,
     customFieldsLoading: customFieldsQuery.isLoading,
     customFieldValues,
     updateCustomFieldValue,
