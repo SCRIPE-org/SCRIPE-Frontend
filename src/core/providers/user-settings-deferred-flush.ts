@@ -34,7 +34,8 @@ export interface DeferredAccountPreferencesPayload {
 }
 
 export interface DeferredUserSettingsEnvelope {
-  __scripeDeferredFlushV1: true;
+  __scripeDeferredFlushV2: true;
+  principalType: "user";
   principalId: string;
   tenantId: string | null;
   preferences: DeferredAccountPreferencesPayload;
@@ -90,10 +91,12 @@ function sanitizeDeferredPreferences(raw: unknown): DeferredAccountPreferencesPa
 }
 
 function resolveCurrentPrincipalAndTenant(): {
+  principalType: "user" | null;
   principalId: string | null;
   tenantId: string | null;
 } {
   const state = useAppStore.getState();
+  const principalType = state.isAuthenticated && state.principalType === "user" ? "user" : null;
   const rawUserId = state?.user?.id;
   const principalId =
     rawUserId !== undefined && rawUserId !== null && String(rawUserId).trim().length > 0
@@ -105,7 +108,11 @@ function resolveCurrentPrincipalAndTenant(): {
       ? state.user.tenantId.trim()
       : null;
   const tenantId = activeContextTenantId ?? userTenantId ?? null;
-  return { principalId, tenantId };
+  return {
+    principalType,
+    principalId,
+    tenantId: tenantId?.trim() || null,
+  };
 }
 
 /**
@@ -118,11 +125,12 @@ export function stageDeferredUserSettingsFlush(
   if (typeof window === "undefined") return false;
   const sanitized = sanitizeDeferredPreferences(preferences);
   if (!sanitized) return false;
-  const { principalId, tenantId } = resolveCurrentPrincipalAndTenant();
-  if (!principalId) return false;
+  const { principalType, principalId, tenantId } = resolveCurrentPrincipalAndTenant();
+  if (!principalType || !principalId) return false;
 
   const envelope: DeferredUserSettingsEnvelope = {
-    __scripeDeferredFlushV1: true,
+    __scripeDeferredFlushV2: true,
+    principalType,
     principalId,
     tenantId,
     preferences: sanitized,
@@ -139,7 +147,7 @@ export function stageDeferredUserSettingsFlush(
 
 /**
  * Reads and immediately clears `PENDING_SETTINGS_FLUSH`, returning typed preferences ONLY
- * when the envelope matches the currently authenticated `principalId` and `tenantId` within TTL.
+ * when its principal family, ID and tenant match the current authenticated session within TTL.
  */
 export function consumeDeferredUserSettingsFlush(): DeferredAccountPreferencesPayload | null {
   if (typeof window === "undefined") return null;
@@ -158,15 +166,18 @@ export function consumeDeferredUserSettingsFlush(): DeferredAccountPreferencesPa
     // Ignore storage removal errors
   }
 
-  const { principalId, tenantId } = resolveCurrentPrincipalAndTenant();
-  if (!principalId) return null;
+  const { principalType, principalId, tenantId } = resolveCurrentPrincipalAndTenant();
+  if (!principalType || !principalId) return null;
 
   try {
     const parsed = JSON.parse(raw) as Partial<DeferredUserSettingsEnvelope> | null;
     if (
       !parsed ||
       typeof parsed !== "object" ||
-      parsed.__scripeDeferredFlushV1 !== true ||
+      parsed.__scripeDeferredFlushV2 !== true ||
+      parsed.principalType !== "user" ||
+      (parsed.tenantId !== null &&
+        (typeof parsed.tenantId !== "string" || parsed.tenantId.trim().length === 0)) ||
       typeof parsed.principalId !== "string" ||
       typeof parsed.savedAt !== "number"
     ) {
@@ -183,11 +194,13 @@ export function consumeDeferredUserSettingsFlush(): DeferredAccountPreferencesPa
     }
 
     const envelopeTenantId =
-      typeof parsed.tenantId === "string" && parsed.tenantId.trim().length > 0
-        ? parsed.tenantId.trim()
-        : null;
+      typeof parsed.tenantId === "string" ? parsed.tenantId.trim() : parsed.tenantId;
 
-    if (parsed.principalId.trim() !== principalId || envelopeTenantId !== tenantId) {
+    if (
+      parsed.principalType !== principalType ||
+      parsed.principalId.trim() !== principalId ||
+      envelopeTenantId !== tenantId
+    ) {
       return null;
     }
 

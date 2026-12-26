@@ -72,6 +72,7 @@ describe("useUserSettingsSync beforeunload keepalive headers (BUG-03)", () => {
     broadcastTenantContext(null);
     useAppStore.setState({
       isAuthenticated: true,
+      principalType: "user",
       mustChangePassword: false,
       requireMfaEnrollment: false,
       isAuthTransitioning: false,
@@ -221,7 +222,8 @@ describe("useUserSettingsSync beforeunload keepalive headers (BUG-03)", () => {
     storageMap.set(
       STORAGE_KEYS.PENDING_SETTINGS_FLUSH,
       JSON.stringify({
-        __scripeDeferredFlushV1: true,
+        __scripeDeferredFlushV2: true,
+        principalType: "user",
         principalId: "user-1",
         tenantId: "tenant-ctx-42",
         preferences: { highContrastEnabled: true, rowVersion: "rv-pending" },
@@ -251,10 +253,49 @@ describe("useUserSettingsSync beforeunload keepalive headers (BUG-03)", () => {
     expect(storageMap.has(STORAGE_KEYS.PENDING_SETTINGS_FLUSH)).toBe(false);
   });
 
+  it("aborts a deferred write when the principal family changes with the same ID and tenant", async () => {
+    broadcastTenantContext("tenant-ctx-42");
+    storageMap.set(
+      STORAGE_KEYS.PENDING_SETTINGS_FLUSH,
+      JSON.stringify({
+        __scripeDeferredFlushV2: true,
+        principalType: "user",
+        principalId: "user-1",
+        tenantId: "tenant-ctx-42",
+        preferences: { highContrastEnabled: true, rowVersion: "rv-pending" },
+        savedAt: Date.now(),
+      }),
+    );
+    let rejectPendingPut!: (error: Error) => void;
+    mockApiPut.mockImplementationOnce(
+      () =>
+        new Promise<never>((_resolve, reject) => {
+          rejectPendingPut = reject;
+        }),
+    );
+
+    renderHook(() => useUserSettingsSync());
+    await vi.waitFor(() => expect(mockApiPut).toHaveBeenCalledTimes(1));
+    const signal = mockApiPut.mock.calls[0]?.[2] as AbortSignal;
+
+    await act(async () => {
+      useAppStore.setState({
+        principalType: "customer_account",
+        user: { id: "user-1", username: "u1", tenantId: "tenant-ctx-42" } as never,
+      });
+      rejectPendingPut(new Error("request interrupted"));
+    });
+
+    expect(signal.aborted).toBe(true);
+    expect(mockApiPut).toHaveBeenCalledTimes(1);
+    expect(storageMap.has(STORAGE_KEYS.PENDING_SETTINGS_FLUSH)).toBe(false);
+  });
+
   it("loads impersonated preferences without replaying a deferred edit", async () => {
     sessionStorage.setItem(STORAGE_KEYS.IMPERSONATING, "true");
     const envelope = JSON.stringify({
-      __scripeDeferredFlushV1: true,
+      __scripeDeferredFlushV2: true,
+      principalType: "user",
       principalId: "user-1",
       tenantId: "tenant-ctx-42",
       preferences: { highContrastEnabled: true, rowVersion: "rv-pending" },
@@ -272,6 +313,47 @@ describe("useUserSettingsSync beforeunload keepalive headers (BUG-03)", () => {
     );
     expect(mockApiPut).not.toHaveBeenCalled();
     expect(storageMap.get(STORAGE_KEYS.PENDING_SETTINGS_FLUSH)).toBe(envelope);
+  });
+
+  it("does not load or save account preferences under a customer account principal", async () => {
+    vi.useFakeTimers();
+    useAppStore.setState({ principalType: "customer_account" });
+    try {
+      const { result } = renderHook(() => useUserSettingsSync());
+
+      await act(() => vi.advanceTimersByTimeAsync(2100));
+      storageMap.set(STORAGE_KEYS.DASHBOARD_SETTINGS, JSON.stringify({ highContrast: true }));
+      window.dispatchEvent(
+        new CustomEvent("settings-changed", {
+          detail: { changedField: "highContrast", source: "user" },
+        }),
+      );
+      await act(() => vi.advanceTimersByTimeAsync(2100));
+
+      expect(mockApiGet).not.toHaveBeenCalled();
+      expect(mockApiPut).not.toHaveBeenCalled();
+      expect(result.current.isSettingsReady).toBe(true);
+      expect(result.current.isTransitioning).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps settings pending for an authenticated session with no principal family", async () => {
+    vi.useFakeTimers();
+    useAppStore.setState({ principalType: null });
+    try {
+      const { result } = renderHook(() => useUserSettingsSync());
+
+      await act(() => vi.advanceTimersByTimeAsync(2100));
+
+      expect(mockApiGet).not.toHaveBeenCalled();
+      expect(mockApiPut).not.toHaveBeenCalled();
+      expect(result.current.isSettingsReady).toBe(false);
+      expect(result.current.isTransitioning).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("restarts initial hydration after context cleanup even when principal and tenant stay the same", async () => {
@@ -396,7 +478,8 @@ describe("useUserSettingsSync beforeunload keepalive headers (BUG-03)", () => {
     storageMap.set(
       STORAGE_KEYS.PENDING_SETTINGS_FLUSH,
       JSON.stringify({
-        __scripeDeferredFlushV1: true,
+        __scripeDeferredFlushV2: true,
+        principalType: "user",
         principalId: "user-1",
         tenantId: "tenant-ctx-42",
         preferences: { highContrastEnabled: true, rowVersion: "rv-stale" },
@@ -430,7 +513,8 @@ describe("useUserSettingsSync beforeunload keepalive headers (BUG-03)", () => {
     storageMap.set(
       STORAGE_KEYS.PENDING_SETTINGS_FLUSH,
       JSON.stringify({
-        __scripeDeferredFlushV1: true,
+        __scripeDeferredFlushV2: true,
+        principalType: "user",
         principalId: "user-1",
         tenantId: "tenant-ctx-42",
         preferences: { highContrastEnabled: true, rowVersion: "rv-stale-2" },

@@ -78,6 +78,7 @@ function isCurrentUserSettingsSession(signal: AbortSignal, impersonating = false
   return (
     !signal.aborted &&
     state.isAuthenticated &&
+    state.principalType === "user" &&
     Boolean(state.user?.id) &&
     !state.isAuthTransitioning &&
     !state.mustChangePassword &&
@@ -507,6 +508,7 @@ export function useUserSettingsSync() {
       if (
         state.user?.id !== previous.user?.id ||
         state.user?.tenantId !== previous.user?.tenantId ||
+        state.principalType !== previous.principalType ||
         state.isAuthenticated !== previous.isAuthenticated ||
         state.isAuthTransitioning !== previous.isAuthTransitioning ||
         state.mustChangePassword !== previous.mustChangePassword ||
@@ -536,7 +538,21 @@ export function useUserSettingsSync() {
   const loadUserSettings = useCallback(async (signal: AbortSignal) => {
     const impersonating = isImpersonatingSession();
     const isCurrent = () => isCurrentUserSettingsSession(signal, impersonating);
-    if (!isCurrent()) return;
+    if (!isCurrent()) {
+      const state = useAppStore.getState();
+      if (
+        !signal.aborted &&
+        state.isAuthenticated &&
+        state.principalType === "customer_account" &&
+        !state.isAuthTransitioning &&
+        !state.mustChangePassword &&
+        !state.requireMfaEnrollment
+      ) {
+        setIsSettingsReady(true);
+        setIsTransitioning(false);
+      }
+      return;
+    }
 
     const hasCache = !!localStorage.getItem(STORAGE_KEYS.DASHBOARD_SETTINGS);
     if (!hasCache) {
