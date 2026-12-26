@@ -4,10 +4,10 @@ import DetailRecordPending from "@/shell/modules/pending/DetailRecordPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
-import { PartyProfileView } from "@modules/contacts/contact/src/presentation/views/PartyProfileView";
+import { ContactProfileView } from "@modules/contacts/contact/src/presentation/views/ContactProfileView";
 
 export const Route = createFileRoute("/_modules/contacts/directory/$id")({
-  component: PartyProfilePage,
+  component: ContactProfilePage,
   head: () =>
     routeHead({
       title: "Contact Profile | SCRIPE",
@@ -18,13 +18,13 @@ export const Route = createFileRoute("/_modules/contacts/directory/$id")({
   notFoundComponent: NotFound,
 });
 
-function PartyProfilePage() {
+function ContactProfilePage() {
   const params = Route.useParams();
   const { id } = params;
 
   return (
     <ModuleErrorBoundary moduleName="party.profile.title">
-      <PartyProfileView partyId={id} />
+      <ContactProfileView partyId={id} />
     </ModuleErrorBoundary>
   );
 }

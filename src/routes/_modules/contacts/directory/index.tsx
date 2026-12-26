@@ -4,15 +4,15 @@ import Loading from "@/shell/modules/workspace-contacts/Loading";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 /**
- * Party Page
+ * Contacts Directory Page
  *
- * TanStack route that imports and renders the Party list view.
+ * TanStack route that imports and renders the Contact list view.
  */
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
-import { PartyListView } from "@modules/contacts/contact/src/presentation/views/PartyListView";
+import { ContactListView } from "@modules/contacts/contact/src/presentation/views/ContactListView";
 
 export const Route = createFileRoute("/_modules/contacts/directory/")({
-  component: PartiesPage,
+  component: ContactsDirectoryPage,
   head: () =>
     routeHead({
       title: "Contacts Directory",
@@ -23,10 +23,10 @@ export const Route = createFileRoute("/_modules/contacts/directory/")({
   notFoundComponent: NotFound,
 });
 
-function PartiesPage() {
+function ContactsDirectoryPage() {
   return (
     <ModuleErrorBoundary moduleName="party.title">
-      <PartyListView />
+      <ContactListView />
     </ModuleErrorBoundary>
   );
 }
