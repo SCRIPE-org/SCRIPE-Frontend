@@ -1,14 +1,14 @@
 /**
- * Principal- & Tenant-Bound Deferred Admin Settings Flush Envelope (`LS-01`)
+ * Principal- & Tenant-Bound Deferred Account Preferences Flush Envelope (`LS-01`)
  *
  * When a browser tab closes (`beforeunload`) after the in-memory JWT has expired,
- * pending admin preference edits are staged in `localStorage[STORAGE_KEYS.PENDING_SETTINGS_FLUSH]`
+ * pending typed personal preference edits are staged in `localStorage[STORAGE_KEYS.PENDING_SETTINGS_FLUSH]`
  * so they can be flushed once the SAME principal re-authenticates in the SAME tenant scope.
  *
  * Security Invariant:
- * Raw unscoped JSON or envelopes belonging to a different `principalId` or `tenantId`
- * MUST NEVER be `PUT` under another user's or tenant's bearer session; mismatches are
- * discarded immediately on read.
+ * Raw unscoped JSON, legacy `adminSettingsJson` envelopes, or envelopes belonging to a different
+ * `principalId` or `tenantId` MUST NEVER be `PUT` under another user's or tenant's bearer session;
+ * mismatches are discarded immediately on read.
  */
 
 import { STORAGE_KEYS } from "@core/config/storage-keys";
@@ -18,12 +18,75 @@ import { useAppStore } from "@core/store/useAppStore";
 const DEFERRED_FLUSH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const FUTURE_CLOCK_SKEW_MS = 5 * 60 * 1000;
 
+export type AccountThemeMode = "light" | "dark" | "system";
+export type AccountFontSizeScale = "xs" | "small" | "medium" | "large" | "xl";
+export type AccountInterfaceDensity = "compact" | "default" | "comfortable";
+
+export interface DeferredAccountPreferencesPayload {
+  themeMode?: AccountThemeMode;
+  languageCode?: string;
+  highContrastEnabled?: boolean;
+  reducedMotionEnabled?: boolean;
+  fontSizeScale?: AccountFontSizeScale;
+  interfaceDensity?: AccountInterfaceDensity;
+  sidebarCollapsedByDefault?: boolean;
+  rowVersion?: string | null;
+}
+
 export interface DeferredAdminSettingsEnvelope {
   __scripeDeferredFlushV1: true;
   principalId: string;
   tenantId: string | null;
-  adminSettingsJson: string;
+  preferences: DeferredAccountPreferencesPayload;
   savedAt: number;
+}
+
+const ALLOWED_THEME_MODES = new Set<string>(["light", "dark", "system"]);
+const ALLOWED_FONT_SIZE_SCALES = new Set<string>(["xs", "small", "medium", "large", "xl"]);
+const ALLOWED_DENSITIES = new Set<string>(["compact", "default", "comfortable"]);
+const LANGUAGE_CODE_PATTERN = /^[a-z]{2}(?:-[A-Za-z]{2,4})?$/;
+
+function sanitizeDeferredPreferences(raw: unknown): DeferredAccountPreferencesPayload | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const candidate = raw as Record<string, unknown>;
+  const cleaned: DeferredAccountPreferencesPayload = {};
+
+  if (typeof candidate.themeMode === "string" && ALLOWED_THEME_MODES.has(candidate.themeMode)) {
+    cleaned.themeMode = candidate.themeMode as AccountThemeMode;
+  }
+  if (
+    typeof candidate.languageCode === "string" &&
+    LANGUAGE_CODE_PATTERN.test(candidate.languageCode.trim())
+  ) {
+    cleaned.languageCode = candidate.languageCode.trim().toLowerCase();
+  }
+  if (typeof candidate.highContrastEnabled === "boolean") {
+    cleaned.highContrastEnabled = candidate.highContrastEnabled;
+  }
+  if (typeof candidate.reducedMotionEnabled === "boolean") {
+    cleaned.reducedMotionEnabled = candidate.reducedMotionEnabled;
+  }
+  if (
+    typeof candidate.fontSizeScale === "string" &&
+    ALLOWED_FONT_SIZE_SCALES.has(candidate.fontSizeScale)
+  ) {
+    cleaned.fontSizeScale = candidate.fontSizeScale as AccountFontSizeScale;
+  }
+  if (
+    typeof candidate.interfaceDensity === "string" &&
+    ALLOWED_DENSITIES.has(candidate.interfaceDensity)
+  ) {
+    cleaned.interfaceDensity = candidate.interfaceDensity as AccountInterfaceDensity;
+  }
+  if (typeof candidate.sidebarCollapsedByDefault === "boolean") {
+    cleaned.sidebarCollapsedByDefault = candidate.sidebarCollapsedByDefault;
+  }
+  if (typeof candidate.rowVersion === "string" && candidate.rowVersion.trim().length > 0) {
+    cleaned.rowVersion = candidate.rowVersion.trim();
+  }
+
+  const hasMutationField = Object.keys(cleaned).some((key) => key !== "rowVersion");
+  return hasMutationField ? cleaned : null;
 }
 
 function resolveCurrentPrincipalAndTenant(): {
@@ -46,11 +109,15 @@ function resolveCurrentPrincipalAndTenant(): {
 }
 
 /**
- * Stages `adminSettingsJson` in `localStorage` bound to the active principal and tenant scope.
- * Refuses to stage when no authenticated principal ID is present.
+ * Stages typed personal preference updates in `localStorage` bound to the active principal and tenant scope.
+ * Refuses to stage when no authenticated principal ID is present or no valid typed fields exist.
  */
-export function stageDeferredAdminSettingsFlush(adminSettingsJson: string): boolean {
-  if (typeof window === "undefined" || !adminSettingsJson) return false;
+export function stageDeferredAdminSettingsFlush(
+  preferences: DeferredAccountPreferencesPayload,
+): boolean {
+  if (typeof window === "undefined") return false;
+  const sanitized = sanitizeDeferredPreferences(preferences);
+  if (!sanitized) return false;
   const { principalId, tenantId } = resolveCurrentPrincipalAndTenant();
   if (!principalId) return false;
 
@@ -58,7 +125,7 @@ export function stageDeferredAdminSettingsFlush(adminSettingsJson: string): bool
     __scripeDeferredFlushV1: true,
     principalId,
     tenantId,
-    adminSettingsJson,
+    preferences: sanitized,
     savedAt: Date.now(),
   };
 
@@ -71,10 +138,10 @@ export function stageDeferredAdminSettingsFlush(adminSettingsJson: string): bool
 }
 
 /**
- * Reads and immediately clears `PENDING_SETTINGS_FLUSH`, returning `adminSettingsJson` ONLY
+ * Reads and immediately clears `PENDING_SETTINGS_FLUSH`, returning typed preferences ONLY
  * when the envelope matches the currently authenticated `principalId` and `tenantId` within TTL.
  */
-export function consumeDeferredAdminSettingsFlush(): string | null {
+export function consumeDeferredAdminSettingsFlush(): DeferredAccountPreferencesPayload | null {
   if (typeof window === "undefined") return null;
 
   let raw: string | null = null;
@@ -101,8 +168,6 @@ export function consumeDeferredAdminSettingsFlush(): string | null {
       typeof parsed !== "object" ||
       parsed.__scripeDeferredFlushV1 !== true ||
       typeof parsed.principalId !== "string" ||
-      typeof parsed.adminSettingsJson !== "string" ||
-      !parsed.adminSettingsJson.trim() ||
       typeof parsed.savedAt !== "number"
     ) {
       return null;
@@ -126,7 +191,7 @@ export function consumeDeferredAdminSettingsFlush(): string | null {
       return null;
     }
 
-    return parsed.adminSettingsJson;
+    return sanitizeDeferredPreferences(parsed.preferences);
   } catch {
     return null;
   }
