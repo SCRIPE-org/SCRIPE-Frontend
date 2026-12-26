@@ -89,7 +89,9 @@ vi.mock("@core/services/module-bridges", () => ({
       throw result?.error ?? new Error("Failed to fetch settings");
     }
     return {
-      dashboardThemeJson: result.value.dashboardThemeJson ?? null,
+      defaultThemeMode: result.value.defaultThemeMode ?? null,
+      defaultLanguage: result.value.defaultLanguage ?? null,
+      defaultSidebarCollapsed: result.value.defaultSidebarCollapsed ?? null,
       rowVersion: result.value.rowVersion ?? null,
     };
   },
@@ -143,22 +145,14 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     vi.restoreAllMocks();
   });
 
-  it("preserves unrelated server DashboardThemeJson keys instead of performing a 3-key wipe in saveAdminPrefs", async () => {
-    const richDashboardTheme = {
-      layoutTemplate: "minimal",
-      headerStyle: "floating",
-      cardRadius: "lg",
-      accentColor: "#FF5500",
-      overviewLayout: ["kpis", "charts"],
-      theme: "light",
-      language: "en",
-      sidebarCollapsed: false,
-    };
+  it("saves ONLY typed tenant display default fields in saveAdminPrefs without writing legacy DashboardThemeJson", async () => {
     mockTenantSettingsRepo.getMySettings.mockResolvedValue({
       kind: "ok",
       value: {
         ...DEFAULT_TENANT_SETTINGS,
-        dashboardThemeJson: JSON.stringify(richDashboardTheme),
+        defaultThemeMode: "light",
+        defaultLanguage: "en",
+        defaultSidebarCollapsed: false,
         rowVersion: "rv-1",
       },
     });
@@ -182,24 +176,19 @@ describe("Branding partial-update preservation and security-policy endpoint isol
       expect(mockCustomizationService.saveTenantDisplayPrefs).toHaveBeenCalledTimes(1);
     });
 
-    const sentJson = mockCustomizationService.saveTenantDisplayPrefs.mock.calls[0]?.[0] as string;
-    expect(mockCustomizationService.saveTenantDisplayPrefs.mock.calls[0]?.[1]).toBe("rv-1");
-    const sentObj = JSON.parse(sentJson) as Record<string, unknown>;
-    expect(sentObj).toMatchObject({
-      layoutTemplate: "minimal",
-      headerStyle: "floating",
-      cardRadius: "lg",
-      accentColor: "#FF5500",
-      overviewLayout: ["kpis", "charts"],
-      theme: "dark",
-      language: "en",
-      sidebarCollapsed: false,
-    });
+    expect(mockCustomizationService.saveTenantDisplayPrefs).toHaveBeenCalledWith(
+      {
+        defaultThemeMode: "dark",
+        defaultLanguage: "en",
+        defaultSidebarCollapsed: false,
+      },
+      "rv-1",
+    );
 
     const persisted = JSON.parse(storageBacking.get(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS) || "{}");
-    expect(persisted.layoutTemplate).toBe("minimal");
-    expect(persisted.overviewLayout).toEqual(["kpis", "charts"]);
     expect(persisted.theme).toBe("dark");
+    expect(persisted.language).toBe("en");
+    expect(persisted.sidebarCollapsed).toBe(false);
   });
 
   it("omits all security-policy fields from branding saves and routes security changes to security-policy endpoint with RowVersion refresh", async () => {
@@ -255,11 +244,29 @@ describe("Branding partial-update preservation and security-policy endpoint isol
       expect(generalPayload[secKey]).toBeUndefined();
     }
 
-    // Mapper also guarantees zero security fields in customization DTOs
-    const mappedDto = TenantSettingsMapper.toCustomizationRequest(serverSettings);
+    // Mapper also guarantees zero security fields AND zero legacy customization keys in outbound DTOs
+    const mappedDto = TenantSettingsMapper.toCustomizationRequest({
+      ...serverSettings,
+      defaultThemeMode: "dark",
+      defaultLanguage: "ar",
+      defaultSidebarCollapsed: true,
+      allowUserPreferenceOverride: false,
+      allowedUserPreferencePathsJson: '["themeMode"]',
+      dashboardThemeJson: '{"theme":"light"}',
+      allowAdminThemeOverride: true,
+      allowedAdminSettingsJson: '["colorTheme"]',
+    }) as Record<string, unknown>;
     for (const secKey of TENANT_SECURITY_POLICY_KEYS) {
-      expect((mappedDto as Record<string, unknown>)[secKey]).toBeUndefined();
+      expect(mappedDto[secKey]).toBeUndefined();
     }
+    expect("dashboardThemeJson" in mappedDto).toBe(false);
+    expect("allowAdminThemeOverride" in mappedDto).toBe(false);
+    expect("allowedAdminSettingsJson" in mappedDto).toBe(false);
+    expect(mappedDto.defaultThemeMode).toBe("dark");
+    expect(mappedDto.defaultLanguage).toBe("ar");
+    expect(mappedDto.defaultSidebarCollapsed).toBe(true);
+    expect(mappedDto.allowUserPreferenceOverride).toBe(false);
+    expect(mappedDto.allowedUserPreferencePathsJson).toBe('["themeMode"]');
 
     // Case 2: Both branding + security edit -> refreshes RowVersion before calling updateSecurityPolicy
     mockTenantSettingsRepo.getMySettings.mockReset();
@@ -331,20 +338,15 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     expect(fieldset).toHaveAttribute("disabled");
   });
 
-  it("fetches live DashboardThemeJson when localStorage is empty on fresh session", async () => {
+  it("saves typed defaults cleanly when localStorage is empty on fresh session", async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     mockTenantSettingsRepo.getMySettings.mockResolvedValue({
       kind: "ok",
       value: {
         ...DEFAULT_TENANT_SETTINGS,
-        dashboardThemeJson: JSON.stringify({
-          layoutTemplate: "split",
-          headerStyle: "sticky",
-          overviewLayout: ["alerts", "kpis"],
-          theme: "light",
-          language: "en",
-          sidebarCollapsed: false,
-        }),
+        defaultThemeMode: "light",
+        defaultLanguage: "en",
+        defaultSidebarCollapsed: false,
         rowVersion: "rv-fresh",
       },
     });
@@ -365,22 +367,20 @@ describe("Branding partial-update preservation and security-policy endpoint isol
       expect(mockCustomizationService.saveTenantDisplayPrefs).toHaveBeenCalledTimes(1);
     });
 
-    const sentObj = JSON.parse(
-      mockCustomizationService.saveTenantDisplayPrefs.mock.calls[0]?.[0] as string,
-    ) as Record<string, unknown>;
-    expect(sentObj).toMatchObject({
-      layoutTemplate: "split",
-      headerStyle: "sticky",
-      overviewLayout: ["alerts", "kpis"],
-      theme: "dark",
-      language: "en",
-      sidebarCollapsed: false,
-    });
+    expect(mockCustomizationService.saveTenantDisplayPrefs).toHaveBeenCalledWith(
+      {
+        defaultThemeMode: "dark",
+        defaultLanguage: "en",
+        defaultSidebarCollapsed: false,
+      },
+      "rv-fresh",
+    );
     expect(
       JSON.parse(storageBacking.get(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS) || "{}"),
     ).toMatchObject({
-      layoutTemplate: "split",
       theme: "dark",
+      language: "en",
+      sidebarCollapsed: false,
     });
   });
 
@@ -422,7 +422,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     expect(mockTenantSettingsRepo.updateSecurityPolicy).not.toHaveBeenCalled();
   });
 
-  it("prioritizes server DashboardThemeJson over stale storage and strips client enforcement metadata in both save paths", async () => {
+  it("never leaks client enforcement metadata into outbound typed saveTenantDisplayPrefs while keeping local mirror lock flags intact", async () => {
     storageBacking.set(
       STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
       JSON.stringify({
@@ -438,29 +438,13 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     );
 
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    // Even if an inactive settings cache holds an invalidated older snapshot ("split"/"blue"),
-    // live getMySettings ("minimal"/"green") wins and strips client enforcement metadata.
-    client.setQueryData(tenantSettingsKeys.my(), {
-      ...DEFAULT_TENANT_SETTINGS,
-      dashboardThemeJson: JSON.stringify({
-        layoutTemplate: "split",
-        colorTheme: "blue",
-      }),
-    });
-    await client.invalidateQueries({ queryKey: tenantSettingsKeys.my() });
-
     mockTenantSettingsRepo.getMySettings.mockResolvedValue({
       kind: "ok",
       value: {
         ...DEFAULT_TENANT_SETTINGS,
-        dashboardThemeJson: JSON.stringify({
-          layoutTemplate: "minimal",
-          colorTheme: "green",
-          overviewLayout: ["kpis"],
-          theme: "light",
-          language: "en",
-          sidebarCollapsed: false,
-        }),
+        defaultThemeMode: "light",
+        defaultLanguage: "en",
+        defaultSidebarCollapsed: false,
         rowVersion: "rv-live-2",
       },
     });
@@ -479,12 +463,15 @@ describe("Branding partial-update preservation and security-policy endpoint isol
       expect(mockCustomizationService.saveTenantDisplayPrefs).toHaveBeenCalledTimes(1);
     });
 
-    const custSent = JSON.parse(
-      mockCustomizationService.saveTenantDisplayPrefs.mock.calls[0]?.[0] as string,
-    ) as Record<string, unknown>;
-    expect(custSent.layoutTemplate).toBe("minimal");
-    expect(custSent.colorTheme).toBe("green");
-    expect(custSent.theme).toBe("dark");
+    const custSent = mockCustomizationService.saveTenantDisplayPrefs.mock.calls[0]?.[0] as Record<
+      string,
+      unknown
+    >;
+    expect(custSent).toEqual({
+      defaultThemeMode: "dark",
+      defaultLanguage: "en",
+      defaultSidebarCollapsed: false,
+    });
     expect(custSent.staleRemovedKey).toBeUndefined();
     expect(custSent._allowAdminOverride).toBeUndefined();
     expect(custSent._allowedAdminPaths).toBeUndefined();
@@ -1590,6 +1577,79 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     } finally {
       mockPermissionOverrides.map.clear();
       mockAdminContext.isImpersonating = false;
+    }
+  });
+
+  it("preserves unrelated legacy defaults in PREF_DASHBOARD_SETTINGS mirror while sending typed-only display prefs payload", async () => {
+    const storageBacking = new Map<string, string>();
+    storageBacking.set(
+      STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
+      JSON.stringify({
+        spacingSize: "spacious",
+        _allowAdminOverride: false,
+        _allowedAdminPaths: ["colorTheme"],
+        _settingsVersion: 7,
+      }),
+    );
+    const getSpy = vi
+      .spyOn(window.localStorage, "getItem")
+      .mockImplementation((key: string) => storageBacking.get(key) ?? null);
+    const setSpy = vi
+      .spyOn(window.localStorage, "setItem")
+      .mockImplementation((key: string, val: string) => {
+        storageBacking.set(key, val);
+      });
+
+    mockTenantSettingsRepo.getMySettings.mockResolvedValueOnce({
+      kind: "ok",
+      value: {
+        ...DEFAULT_TENANT_SETTINGS,
+        dashboardThemeJson: JSON.stringify({ spacingSize: "spacious", theme: "light" }),
+        rowVersion: "rv-legacy-1",
+      },
+    });
+    mockCustomizationService.saveTenantDisplayPrefs.mockResolvedValueOnce(undefined);
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = createQueryWrapper(client);
+    try {
+      const { result } = renderHook(() => useCustomizationViewModel(), { wrapper });
+      act(() => {
+        result.current.updatePrefsField("theme", "dark");
+        result.current.updatePrefsField("language", "ar");
+        result.current.updatePrefsField("sidebarCollapsed", true);
+      });
+      act(() => {
+        result.current.saveAdminPrefs();
+      });
+
+      await waitFor(() => {
+        expect(mockCustomizationService.saveTenantDisplayPrefs).toHaveBeenCalledTimes(1);
+      });
+      expect(mockCustomizationService.saveTenantDisplayPrefs).toHaveBeenCalledWith(
+        {
+          defaultThemeMode: "dark",
+          defaultLanguage: "ar",
+          defaultSidebarCollapsed: true,
+        },
+        "rv-legacy-1",
+      );
+
+      await waitFor(() => {
+        const mirrored = JSON.parse(
+          storageBacking.get(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS) || "{}",
+        );
+        expect(mirrored.theme).toBe("dark");
+        expect(mirrored.language).toBe("ar");
+        expect(mirrored.sidebarCollapsed).toBe(true);
+        expect(mirrored.spacingSize).toBe("spacious");
+        expect(mirrored._allowAdminOverride).toBe(false);
+        expect(mirrored._allowedAdminPaths).toEqual(["colorTheme"]);
+        expect(mirrored._settingsVersion).toBe(7);
+      });
+    } finally {
+      getSpy.mockRestore();
+      setSpy.mockRestore();
     }
   });
 });

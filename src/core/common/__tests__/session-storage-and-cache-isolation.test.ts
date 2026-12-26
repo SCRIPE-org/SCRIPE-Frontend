@@ -212,7 +212,7 @@ function restoreBackingLocalStorage(): void {
   }
 }
 
-describe("Principal & tenant-bound deferred admin settings flush (LS-01)", () => {
+describe("Principal & tenant-bound deferred user settings flush (LS-01)", () => {
   beforeEach(() => {
     installBackingLocalStorage();
     window.localStorage.clear();
@@ -225,12 +225,12 @@ describe("Principal & tenant-bound deferred admin settings flush (LS-01)", () =>
     restoreBackingLocalStorage();
   });
 
-  it("consumes deferred settings ONLY when both principalId and tenantId match the active session", () => {
+  it("consumes deferred typed account preferences ONLY when both principalId and tenantId match the active session", () => {
     useAppStore.setState({
       isAuthenticated: true,
       user: { id: "admin-alpha", tenantId: "tenant-1" } as never,
     });
-    expect(stageDeferredUserSettingsFlush('{"theme":"dark"}')).toBe(true);
+    expect(stageDeferredUserSettingsFlush({ themeMode: "dark" })).toBe(true);
 
     // Different principal on same browser -> must discard without returning payload
     useAppStore.setState({
@@ -245,18 +245,39 @@ describe("Principal & tenant-bound deferred admin settings flush (LS-01)", () =>
       isAuthenticated: true,
       user: { id: "admin-alpha", tenantId: "tenant-1" } as never,
     });
-    stageDeferredUserSettingsFlush('{"density":"compact"}');
+    stageDeferredUserSettingsFlush({ interfaceDensity: "compact" });
     broadcastTenantContext("tenant-2");
     expect(consumeDeferredUserSettingsFlush()).toBeNull();
 
-    // Legacy raw unscoped JSON -> must discard
+    // Legacy raw unscoped JSON -> must discard fail-closed
     broadcastTenantContext(null);
     window.localStorage.setItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH, '{"theme":"light"}');
     expect(consumeDeferredUserSettingsFlush()).toBeNull();
 
+    // Legacy adminSettingsJson envelope -> must discard fail-closed
+    window.localStorage.setItem(
+      STORAGE_KEYS.PENDING_SETTINGS_FLUSH,
+      JSON.stringify({
+        __scripeDeferredFlushV1: true,
+        principalId: "admin-alpha",
+        tenantId: "tenant-1",
+        adminSettingsJson: '{"theme":"dark"}',
+        savedAt: Date.now(),
+      }),
+    );
+    expect(consumeDeferredUserSettingsFlush()).toBeNull();
+
     // Matching principal + matching tenant -> succeeds and removes envelope
-    stageDeferredUserSettingsFlush('{"theme":"dark","density":"compact"}');
-    expect(consumeDeferredUserSettingsFlush()).toBe('{"theme":"dark","density":"compact"}');
+    stageDeferredUserSettingsFlush({
+      themeMode: "dark",
+      interfaceDensity: "compact",
+      sidebarCollapsedByDefault: true,
+    });
+    expect(consumeDeferredUserSettingsFlush()).toEqual({
+      themeMode: "dark",
+      interfaceDensity: "compact",
+      sidebarCollapsedByDefault: true,
+    });
     expect(window.localStorage.getItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH)).toBeNull();
   });
 });

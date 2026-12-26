@@ -109,7 +109,7 @@ export function useLoginBrandingTokens({
     () => (isSafeMode ? parseLoginBrandingJson(null) : parseLoginBrandingJson(loginBrandingJson)),
     [loginBrandingJson, isSafeMode],
   );
-  // SlotConfigJson is retired (SCRIPE-834); return empty slot overrides to keep governed Auth Shell layouts safe.
+  // Return empty slot overrides to keep governed Auth Shell layouts safe.
   const slotConfig = useMemo(() => parseSlotConfig(null), []);
 
   // ── Inject ALL CSS in ONE <style> tag (preserves :root / .dark cascade) ─

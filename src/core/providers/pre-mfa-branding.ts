@@ -121,8 +121,10 @@ function sanitizePublishedAssetUrl(raw: unknown): string | null {
  * Security invariants (`SCRIPE-1120`):
  * - Drops all unpublished draft fields (`draftBrandingJson`, etc.), policy fields
  *   (`passwordPolicy`, `authenticationMode`, `allowOwnerBreakGlassLocalLogin`),
- *   admin override metadata (`allowAdminThemeOverride`, `allowedAdminSettingsJson`),
- *   dashboard layout/theme JSON (`dashboardThemeJson`), and tenant status/membership
+ *   admin override metadata (`allowUserPreferenceOverride`, `allowedUserPreferencePathsJson`,
+ *   legacy `allowAdminThemeOverride`, `allowedAdminSettingsJson`),
+ *   dashboard layout/theme defaults (`defaultThemeMode`, `defaultLanguage`, `defaultSidebarCollapsed`,
+ *   legacy `dashboardThemeJson`), and tenant status/membership
  *   fields so pre-MFA branding never mutates dashboard preferences or leaks policy.
  * - Fails closed (`null`) if the payload is missing, marked `isSafeMode`, or lacks a
  *   published tenant identifier/name.
@@ -163,6 +165,9 @@ export function projectSafePublicBranding(
     // Explicitly strip non-public / post-MFA / draft / policy / dashboard-override fields:
     loginBrandingJson: null,
     loginTextOverridesJson: null,
+    defaultThemeMode: null,
+    defaultLanguage: null,
+    defaultSidebarCollapsed: null,
     dashboardThemeJson: null,
     termsOfServiceUrl: sanitizeHttpUrl(
       typeof raw.termsOfServiceUrl === "string" ? raw.termsOfServiceUrl : null,
@@ -172,6 +177,8 @@ export function projectSafePublicBranding(
     ),
     governedThemeMode: sanitizeGovernedThemeMode(raw.governedThemeMode),
     isSafeMode: false,
+    allowUserPreferenceOverride: true,
+    allowedUserPreferencePathsJson: null,
     allowAdminThemeOverride: true,
     allowedAdminSettingsJson: null,
     settingsVersion: 0,

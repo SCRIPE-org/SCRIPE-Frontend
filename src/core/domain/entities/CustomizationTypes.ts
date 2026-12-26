@@ -36,58 +36,6 @@ export interface AuditLogPagedResultJson {
 }
 
 /**
- * SystemSettingsJson
- * The full schema configuration returned by GET /tenants/system/settings.
- */
-export interface SystemSettingsJson {
-  /** Active branding configuration */
-  loginBrandingJson: string | null;
-  /** Active draft configurations pending publish */
-  draftBrandingJson: string | null;
-  /** Standard company visual fallback title */
-  defaultCompanyName: string | null;
-  /** Fallback URL for brand logo resource */
-  defaultLogoUrl: string | null;
-  /** Tab shortcut visual icon URL */
-  defaultFaviconUrl: string | null;
-  /** Welcome title layout preset */
-  defaultLoginHeadline: string | null;
-  /** Secondary informational statement below headline */
-  defaultLoginSubtitle: string | null;
-  /** Highlight color for primary call-to-actions */
-  defaultPrimaryColor: string | null;
-  /** Secondary highlight tone */
-  defaultSecondaryColor: string | null;
-  /** URL redirecting to terms of service document */
-  defaultTermsOfServiceUrl: string | null;
-  /** URL redirecting to privacy policy document */
-  defaultPrivacyPolicyUrl: string | null;
-  /** Dark/light customization variables */
-  dashboardThemeJson: string | null;
-  /** Entity version for optimistic concurrency checks */
-  settingsVersion: number;
-}
-
-/**
- * UpdateSystemSettingsJson
- * Request schema payload for updating system settings (PUT /tenants/system/settings).
- */
-export interface UpdateSystemSettingsJson {
-  loginBrandingJson?: string | null;
-  draftBrandingJson?: string | null;
-  defaultCompanyName?: string | null;
-  defaultLogoUrl?: string | null;
-  defaultFaviconUrl?: string | null;
-  defaultLoginHeadline?: string | null;
-  defaultLoginSubtitle?: string | null;
-  defaultPrimaryColor?: string | null;
-  defaultSecondaryColor?: string | null;
-  defaultTermsOfServiceUrl?: string | null;
-  defaultPrivacyPolicyUrl?: string | null;
-  dashboardThemeJson?: string | null;
-}
-
-/**
  * BrandingResponseJson
  * The schema configuration representing tenant specific branding values.
  */
@@ -101,9 +49,17 @@ export interface BrandingResponseJson {
   secondaryColor: string | null;
   loginBrandingJson: string | null;
   draftBrandingJson: string | null;
-  dashboardThemeJson: string | null;
-  allowAdminThemeOverride: boolean;
-  allowedAdminSettingsJson: string | null;
+  defaultThemeMode?: "light" | "dark" | "system" | null;
+  defaultLanguage?: "en" | "ar" | null;
+  defaultSidebarCollapsed?: boolean | null;
+  allowUserPreferenceOverride?: boolean;
+  allowedUserPreferencePathsJson?: string | null;
+  /** Legacy read-only fallback (never written by FE). */
+  dashboardThemeJson?: string | null;
+  /** Legacy read-only fallback (never written by FE). */
+  allowAdminThemeOverride?: boolean;
+  /** Legacy read-only fallback (never written by FE). */
+  allowedAdminSettingsJson?: string | null;
   loginTextOverridesJson: string | null;
   termsOfServiceUrl: string | null;
   privacyPolicyUrl: string | null;

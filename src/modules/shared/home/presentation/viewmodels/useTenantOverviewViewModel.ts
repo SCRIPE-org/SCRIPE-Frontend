@@ -239,7 +239,7 @@ export function useTenantOverviewViewModel() {
     retry: 1,
   });
 
-  // Fetch governed overview layout from dedicated server endpoint (decoupled from DashboardThemeJson)
+  // Fetch governed overview layout from dedicated server endpoint (decoupled from tenant display defaults)
   const overviewLayoutQuery = useQuery({
     queryKey: layoutQueryKey,
     queryFn: () => getTenantOverviewLayout(),

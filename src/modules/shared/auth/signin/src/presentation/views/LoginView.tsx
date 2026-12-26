@@ -22,6 +22,11 @@ import { useLoginViewModel } from "../viewmodels/use-login-viewmodel";
 import { useSsoProviders } from "../viewmodels/useSsoProviders";
 import { useTenantResolution, isPlatformDomain } from "../viewmodels/useTenantResolution";
 import { useLoginBrandingTokens } from "../viewmodels/useLoginBrandingTokens";
+import { STORAGE_KEYS } from "@core/config/storage-keys";
+import {
+  readSafeStorageItem,
+  resolveTenantDisplayDefaults,
+} from "@core/common/dashboard-theme-prefs";
 import { usePreviewMode } from "../viewmodels/usePreviewMode";
 
 import { SlotRenderer } from "../components/SlotRenderer";
@@ -63,19 +68,16 @@ export function LoginView() {
   // Studio preview mode (§22)
   const { isPreviewMode, previewOverrides } = usePreviewMode();
 
-  // One-time sync: apply resolved preferences only on initial load
+  // One-time sync: apply resolved tenant default language only when no explicit visitor choice exists
   const hasAppliedInitialPrefs = useRef(false);
-  const dashboardThemeJson = branding?.dashboardThemeJson;
+  const resolvedDefaultLanguage = resolveTenantDisplayDefaults(branding).language;
   useEffect(() => {
-    if (hasAppliedInitialPrefs.current || !dashboardThemeJson) return;
-    try {
-      const prefs = JSON.parse(dashboardThemeJson);
-      if (prefs.language === "ar" || prefs.language === "en") setLanguage(prefs.language);
-      hasAppliedInitialPrefs.current = true;
-    } catch {
-      /* ignore */
-    }
-  }, [dashboardThemeJson, setLanguage]);
+    if (hasAppliedInitialPrefs.current || !resolvedDefaultLanguage) return;
+    hasAppliedInitialPrefs.current = true;
+    const savedLang = readSafeStorageItem(STORAGE_KEYS.LANGUAGE);
+    if (savedLang === "en" || savedLang === "ar") return;
+    setLanguage(resolvedDefaultLanguage);
+  }, [resolvedDefaultLanguage, setLanguage]);
 
   // Honor BE #241 governedThemeMode strictly as a default when the visitor has no explicit local theme choice.
   const governedThemeMode = branding?.governedThemeMode;

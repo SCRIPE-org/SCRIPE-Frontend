@@ -59,9 +59,17 @@ export interface TenantSettingsModel {
   companyName: string | null;
 
   loginBrandingJson: string | null;
-  dashboardThemeJson: string | null;
-  allowAdminThemeOverride: boolean;
-  allowedAdminSettingsJson: string | null;
+  defaultThemeMode?: "light" | "dark" | "system" | null;
+  defaultLanguage?: "en" | "ar" | null;
+  defaultSidebarCollapsed?: boolean | null;
+  allowUserPreferenceOverride?: boolean;
+  allowedUserPreferencePathsJson?: string | null;
+  /** Legacy read-only fallback (never written by FE). */
+  dashboardThemeJson?: string | null;
+  /** Legacy read-only fallback (never written by FE). */
+  allowAdminThemeOverride?: boolean;
+  /** Legacy read-only fallback (never written by FE). */
+  allowedAdminSettingsJson?: string | null;
   draftBrandingJson: string | null;
   loginTextOverridesJson: string | null;
   termsOfServiceUrl: string | null;
@@ -147,9 +155,11 @@ export interface UpdateTenantSettingsRequest {
   loginSubtitle?: string | null;
   companyName?: string | null;
   loginBrandingJson?: string | null;
-  dashboardThemeJson?: string | null;
-  allowAdminThemeOverride?: boolean;
-  allowedAdminSettingsJson?: string | null;
+  defaultThemeMode?: "light" | "dark" | "system" | null;
+  defaultLanguage?: "en" | "ar" | null;
+  defaultSidebarCollapsed?: boolean;
+  allowUserPreferenceOverride?: boolean;
+  allowedUserPreferencePathsJson?: string | null;
   draftBrandingJson?: string | null;
   loginTextOverridesJson?: string | null;
   termsOfServiceUrl?: string | null;

@@ -11,8 +11,3 @@ export type {
   AuditLogPagedResultJson,
   PublishBrandingRequestJson,
 } from "./models/BrandingModel";
-export { SystemSettingsModel } from "./models/SystemSettingsModel";
-/**
- * Exported type in the customization/branding module.
- */
-export type { SystemSettingsJson, UpdateSystemSettingsJson } from "./models/SystemSettingsModel";

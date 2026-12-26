@@ -190,4 +190,33 @@ describe("useTenantResolution & isPlatformDomain (BAM-04, BAM-05)", () => {
     expect(storageBacking.get(STORAGE_KEYS.PREF_THEME)).toBe("light");
     expect(storageBacking.get(STORAGE_KEYS.PREF_LANG)).toBe("ar");
   });
+
+  it("prefers typed defaultThemeMode/defaultLanguage/defaultSidebarCollapsed over legacy dashboardThemeJson on tenant resolution", async () => {
+    const storageBacking = new Map<string, string>();
+    vi.mocked(window.localStorage.getItem).mockImplementation(
+      (key: string) => storageBacking.get(key) ?? null,
+    );
+    vi.mocked(window.localStorage.setItem).mockImplementation((key: string, value: string) => {
+      storageBacking.set(key, String(value));
+    });
+
+    setBrowserLocation("ahly.localhost", "");
+    mockResolveTenant.mockResolvedValueOnce({
+      tenantId: "enc_ahly_id",
+      companyName: "Al-Ahly Sporting Club",
+      defaultThemeMode: "dark",
+      defaultLanguage: "ar",
+      defaultSidebarCollapsed: true,
+      dashboardThemeJson: JSON.stringify({ theme: "light", language: "en" }),
+    } as TenantBranding);
+
+    const { result } = renderHook(() => useTenantResolution("login"));
+
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+
+    expect(storageBacking.get(STORAGE_KEYS.PREF_THEME)).toBe("dark");
+    expect(storageBacking.get(STORAGE_KEYS.PREF_LANG)).toBe("ar");
+  });
 });

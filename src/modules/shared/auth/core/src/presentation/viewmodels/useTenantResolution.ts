@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
+import { resolveTenantDisplayDefaults } from "@core/common/dashboard-theme-prefs";
 import { getAuthContainer } from "@modules/auth/di";
 import { isPlatformDomain } from "@core/common/origin-routing";
 import type { TenantBranding } from "../../../domain/entities/TenantBranding";
@@ -57,39 +58,21 @@ function getDevTenantCode(): string | null {
 function persistDashboardPreferences(branding: TenantBranding): void {
   if (typeof window === "undefined") return;
 
-  const governedMode = branding.governedThemeMode;
-  if (!branding.dashboardThemeJson) {
-    if (governedMode === "light" || governedMode === "dark") {
-      try {
-        if (!localStorage.getItem(STORAGE_KEYS.PREF_THEME)) {
-          localStorage.setItem(STORAGE_KEYS.PREF_THEME, governedMode);
-        }
-      } catch {
-        // Ignore restricted storage contexts.
-      }
-    }
-    return;
-  }
-
+  const defaults = resolveTenantDisplayDefaults(branding);
   try {
-    const prefs = JSON.parse(branding.dashboardThemeJson);
-    const defaultTheme =
-      typeof prefs.theme === "string" && prefs.theme
-        ? prefs.theme
-        : governedMode === "light" || governedMode === "dark"
-          ? governedMode
-          : null;
-    if (defaultTheme && !localStorage.getItem(STORAGE_KEYS.PREF_THEME)) {
-      localStorage.setItem(STORAGE_KEYS.PREF_THEME, defaultTheme);
+    if (defaults.theme && !localStorage.getItem(STORAGE_KEYS.PREF_THEME)) {
+      localStorage.setItem(STORAGE_KEYS.PREF_THEME, defaults.theme);
     }
-    if (prefs.language) localStorage.setItem(STORAGE_KEYS.PREF_LANG, prefs.language);
-    if (prefs.sidebarCollapsed !== undefined) {
-      localStorage.setItem(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED, String(prefs.sidebarCollapsed));
+    if (defaults.language) {
+      localStorage.setItem(STORAGE_KEYS.PREF_LANG, defaults.language);
+    }
+    if (defaults.sidebarCollapsed !== undefined) {
+      localStorage.setItem(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED, String(defaults.sidebarCollapsed));
     }
     // Do NOT overwrite PREF_DASHBOARD_SETTINGS pre-auth: TenantBrandingProvider enriches it
     // with _allowAdminOverride / _allowedAdminPaths / _settingsVersion after authentication.
   } catch {
-    // Invalid customization JSON should not block login.
+    // Ignore restricted storage contexts.
   }
 }
 

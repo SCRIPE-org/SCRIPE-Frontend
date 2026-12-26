@@ -29,6 +29,7 @@ import {
   readTenantDefaults,
   readAdminOverrides,
   writeAdminOverrides,
+  reconcileHydratedAdminOverridesVersion,
   clearStaleAdminOverrides,
 } from "./persistence";
 import { applySettingsToDOM } from "./dom-applicator";
@@ -52,10 +53,9 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<Settings>(() => {
     if (typeof window === "undefined") return defaultSettings;
     try {
-      const result = mergeSettings({
-        tenantRaw: readTenantDefaults(),
-        adminRaw: readAdminOverrides(),
-      });
+      const tenantRaw = readTenantDefaults();
+      const adminRaw = reconcileHydratedAdminOverridesVersion(tenantRaw, readAdminOverrides());
+      const result = mergeSettings({ tenantRaw, adminRaw });
       if (result.isStale) clearStaleAdminOverrides();
       return result.settings;
     } catch {
@@ -71,10 +71,9 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [overrideControl, setOverrideControl] = useState<OverrideControl>(() => {
     if (typeof window === "undefined") return DEFAULT_OVERRIDE_CONTROL;
     try {
-      const result = mergeSettings({
-        tenantRaw: readTenantDefaults(),
-        adminRaw: readAdminOverrides(),
-      });
+      const tenantRaw = readTenantDefaults();
+      const adminRaw = reconcileHydratedAdminOverridesVersion(tenantRaw, readAdminOverrides());
+      const result = mergeSettings({ tenantRaw, adminRaw });
       return result.overrideControl;
     } catch {
       return DEFAULT_OVERRIDE_CONTROL;
@@ -104,10 +103,9 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
   const mergeAndApplySettings = useCallback(() => {
     try {
-      const result = mergeSettings({
-        tenantRaw: readTenantDefaults(),
-        adminRaw: readAdminOverrides(),
-      });
+      const tenantRaw = readTenantDefaults();
+      const adminRaw = reconcileHydratedAdminOverridesVersion(tenantRaw, readAdminOverrides());
+      const result = mergeSettings({ tenantRaw, adminRaw });
 
       // If admin cache was stale, clear it
       if (result.isStale) {

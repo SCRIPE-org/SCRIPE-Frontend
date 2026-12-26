@@ -24,6 +24,12 @@ import {
   registerSessionCleanupCallback,
 } from "@core/common/session-cleanup-registry";
 import {
+  resolveTenantDisplayDefaults,
+  resolveTenantOverridePolicy,
+  type TenantDefaultLanguage,
+  type TenantDefaultThemeMode,
+} from "@core/common/dashboard-theme-prefs";
+import {
   buildPreMfaBrandingResolveUrl,
   projectSafePublicBranding,
   resolvePreMfaBrandingLookup,
@@ -45,14 +51,21 @@ export interface TenantBrandingData {
   // Customization system (login-relevant, safe for pre-auth)
   loginBrandingJson: string | null;
   loginTextOverridesJson: string | null;
-  dashboardThemeJson: string | null;
+  defaultThemeMode?: TenantDefaultThemeMode | null;
+  defaultLanguage?: TenantDefaultLanguage | null;
+  defaultSidebarCollapsed?: boolean | null;
+  allowUserPreferenceOverride?: boolean;
+  allowedUserPreferencePathsJson?: string | null;
+  /** Legacy read-only fallback (never written by FE). */
+  dashboardThemeJson?: string | null;
   termsOfServiceUrl: string | null;
   privacyPolicyUrl: string | null;
   governedThemeMode?: "light" | "dark" | "system" | null;
   isSafeMode: boolean;
-  // M11: Admin override control — determines which settings admins can customize
-  allowAdminThemeOverride: boolean;
-  allowedAdminSettingsJson: string | null;
+  /** Legacy read-only fallback (never written by FE). */
+  allowAdminThemeOverride?: boolean;
+  /** Legacy read-only fallback (never written by FE). */
+  allowedAdminSettingsJson?: string | null;
   // Gap #10: Version for stale-cache detection
   settingsVersion: number;
 }
@@ -87,8 +100,12 @@ export interface TenantBrandingContextValue {
   isLoading: boolean;
   /** Whether user is on a tenant (vs system admin) */
   isTenantContext: boolean;
-  /** Raw DashboardThemeJson fetched from server branding endpoint */
-  dashboardThemeJson?: string | null;
+  /** Typed tenant default theme mode ("light" | "dark" | "system") */
+  defaultThemeMode: TenantDefaultThemeMode | null;
+  /** Typed tenant default language ("en" | "ar") */
+  defaultLanguage: TenantDefaultLanguage | null;
+  /** Typed tenant default sidebar collapsed state */
+  defaultSidebarCollapsed: boolean | null;
 }
 
 // ─── Context ──────────────────────────────────────────────
@@ -108,7 +125,9 @@ const TenantBrandingContext = createContext<TenantBrandingContextValue>({
   privacyPolicyUrl: null,
   isLoading: true,
   isTenantContext: false,
-  dashboardThemeJson: null,
+  defaultThemeMode: null,
+  defaultLanguage: null,
+  defaultSidebarCollapsed: null,
 });
 
 // ─── Hook ─────────────────────────────────────────────────
@@ -313,7 +332,7 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
         if (!isStale()) {
           setIsLoading(false);
           // Signal SettingsProvider that branding fetch is done
-          // (even if dashboardThemeJson is null — SettingsProvider should finalize)
+          // (even if typed display defaults are null — SettingsProvider should finalize)
           window.dispatchEvent(new Event("tenant-branding-loaded"));
         }
       }
@@ -411,66 +430,55 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
   }, [primaryColor]);
 
   // ══════════════════════════════════════════════════════════
-  // GLOBAL PREFS SYNC — Parse DashboardThemeJson, sync to localStorage,
-  // and apply as defaults when no manual override exists.
-  //
-  // DashboardThemeJson contains two categories:
-  //   1. Basic prefs: { theme, language, sidebarCollapsed }
-  //   2. Dashboard appearance: { colorTheme, layoutTemplate, cardStyle, ... }
-  //
-  // Priority (4-layer merge per analysis Section 9):
-  //   Layer 1: Platform defaults (hardcoded defaultSettings)
-  //   Layer 3: Tenant defaults (DashboardThemeJson → scr_pref_dashboard_settings)
-  //   Layer 4: Admin overrides (localStorage dashboard-settings)
+  // GLOBAL PREFS SYNC — Resolve typed tenant display defaults & override policy
+  // (with read-only fallback to legacy blobs when absent), sync to localStorage,
+  // and apply as defaults when no manual user override exists.
   // ══════════════════════════════════════════════════════════
-  const dashboardThemeJson = branding?.dashboardThemeJson;
-  const allowAdminThemeOverride = branding?.allowAdminThemeOverride;
-  const allowedAdminSettingsJson = branding?.allowedAdminSettingsJson;
+  const resolvedDefaults = resolveTenantDisplayDefaults(branding);
+  const resolvedPolicy = resolveTenantOverridePolicy(branding);
+  const defaultThemeMode = brandingSource === "pre-mfa-public" ? null : resolvedDefaults.theme;
+  const defaultLanguage = resolvedDefaults.language;
+  const defaultSidebarCollapsed =
+    resolvedDefaults.sidebarCollapsed !== undefined ? resolvedDefaults.sidebarCollapsed : null;
   const settingsVersion = branding?.settingsVersion;
+  const legacyAppearanceKey = JSON.stringify(resolvedDefaults.legacyAppearance);
+  const allowedPathsKey = JSON.stringify(resolvedPolicy.allowedPaths);
   useEffect(() => {
-    // Only authenticated post-MFA branding is allowed to synchronize dashboard theme
-    // defaults and admin-override policy metadata into browser storage.
+    // Only authenticated post-MFA branding is allowed to synchronize tenant display
+    // defaults and override policy metadata into browser storage.
     if (typeof window === "undefined" || !branding || brandingSource !== "authenticated") return;
 
     try {
-      let prefs: Record<string, unknown> = {};
-      if (dashboardThemeJson) {
-        const parsed: unknown = JSON.parse(dashboardThemeJson);
-        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-          prefs = parsed as Record<string, unknown>;
-        }
-      }
-
-      // 1. Write basic pref keys (or clear stale tenant keys when refreshed JSON is null)
+      // 1. Write basic pref keys (or clear each stale tenant key independently when unset)
       const effectiveDefaultTheme =
-        typeof prefs.theme === "string" && prefs.theme
-          ? prefs.theme
-          : governedThemeMode !== "system"
-            ? governedThemeMode
-            : null;
+        defaultThemeMode ?? (governedThemeMode !== "system" ? governedThemeMode : null);
       if (effectiveDefaultTheme) {
         localStorage.setItem(STORAGE_KEYS.PREF_THEME, effectiveDefaultTheme);
-      } else if (!dashboardThemeJson) {
+      } else {
         localStorage.removeItem(STORAGE_KEYS.PREF_THEME);
       }
-      if (typeof prefs.language === "string" && prefs.language) {
-        localStorage.setItem(STORAGE_KEYS.PREF_LANG, prefs.language);
-      } else if (!dashboardThemeJson) {
+      if (defaultLanguage) {
+        localStorage.setItem(STORAGE_KEYS.PREF_LANG, defaultLanguage);
+      } else {
         localStorage.removeItem(STORAGE_KEYS.PREF_LANG);
       }
-      if (prefs.sidebarCollapsed !== undefined) {
-        localStorage.setItem(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED, String(prefs.sidebarCollapsed));
-      } else if (!dashboardThemeJson) {
+      if (defaultSidebarCollapsed !== null) {
+        localStorage.setItem(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED, String(defaultSidebarCollapsed));
+      } else {
         localStorage.removeItem(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED);
       }
 
-      // 2. Write the FULL DashboardThemeJson (or empty defaults when null) + override control
-      // M11: Enrich with AllowAdminThemeOverride + AllowedAdminSettingsJson so SettingsProvider
-      // can enforce path-level access control during the 4-layer merge.
+      // 2. Write tenant defaults + override policy metadata for SettingsProvider 4-layer merge.
+      const baseDefaults: Record<string, unknown> = {
+        ...resolvedDefaults.legacyAppearance,
+        ...(defaultThemeMode ? { theme: defaultThemeMode } : {}),
+        ...(defaultLanguage ? { language: defaultLanguage } : {}),
+        ...(defaultSidebarCollapsed !== null ? { sidebarCollapsed: defaultSidebarCollapsed } : {}),
+      };
       const enrichedDefaults = {
-        ...prefs,
-        _allowAdminOverride: allowAdminThemeOverride ?? true,
-        _allowedAdminPaths: allowedAdminSettingsJson ? JSON.parse(allowedAdminSettingsJson) : null,
+        ...baseDefaults,
+        _allowAdminOverride: resolvedPolicy.allowUserPreferenceOverride,
+        _allowedAdminPaths: resolvedPolicy.allowedPaths,
         // Gap #10: Include version so SettingsProvider can detect stale admin caches
         _settingsVersion: settingsVersion ?? 0,
       };
@@ -483,15 +491,15 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
       }
 
       const currentLang = localStorage.getItem(STORAGE_KEYS.LANGUAGE);
-      if (!currentLang && typeof prefs.language === "string" && prefs.language) {
-        setLanguage(prefs.language as "en" | "ar");
+      if (!currentLang && defaultLanguage) {
+        setLanguage(defaultLanguage);
       }
 
       try {
         const stored = localStorage.getItem("app-storage");
         const hasSidebar = stored && JSON.parse(stored).state?.sidebarOpen !== undefined;
-        if (!hasSidebar && prefs.sidebarCollapsed !== undefined) {
-          setSidebarOpen(!prefs.sidebarCollapsed);
+        if (!hasSidebar && defaultSidebarCollapsed !== null) {
+          setSidebarOpen(!defaultSidebarCollapsed);
         }
       } catch {
         /* ignore */
@@ -500,15 +508,18 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
       // 4. Signal SettingsProvider to re-merge with the now-populated tenant defaults & lock metadata
       window.dispatchEvent(new Event("tenant-branding-loaded"));
     } catch {
-      /* invalid JSON — skip */
+      /* invalid storage/JSON — skip */
     }
   }, [
     branding,
     brandingSource,
-    dashboardThemeJson,
+    defaultThemeMode,
+    defaultLanguage,
+    defaultSidebarCollapsed,
+    legacyAppearanceKey,
     governedThemeMode,
-    allowAdminThemeOverride,
-    allowedAdminSettingsJson,
+    resolvedPolicy.allowUserPreferenceOverride,
+    allowedPathsKey,
     settingsVersion,
     setTheme,
     setLanguage,
@@ -530,7 +541,9 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
     privacyPolicyUrl,
     isLoading,
     isTenantContext,
-    dashboardThemeJson: dashboardThemeJson ?? null,
+    defaultThemeMode,
+    defaultLanguage,
+    defaultSidebarCollapsed,
   };
 
   return <TenantBrandingContext.Provider value={value}>{children}</TenantBrandingContext.Provider>;
