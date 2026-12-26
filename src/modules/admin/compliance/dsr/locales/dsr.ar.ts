@@ -19,7 +19,7 @@ export const ar = {
     notes: "ملاحظات",
     resolution: "القرار",
     requesterNotes: "ملاحظات مقدم الطلب",
-    assignedAdmin: "المسؤول المكلّف",
+    assignedUser: "المستخدم المكلّف",
     exportFile: "ملف التصدير",
     exportFileReady: "جاهز للتحميل",
     exportFilePending: "لم يتم إنشاؤه بعد",

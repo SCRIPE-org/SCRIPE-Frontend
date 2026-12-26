@@ -23,7 +23,7 @@ import {
 const DsrModelSchema = z.object({
   id: uuidField(),
   subjectEmail: optionalString(),
-  subjectType: z.string().optional().default("User"),
+  subjectType: z.string().optional().default("CustomerAccount"),
   requestType: z.string().optional().default("Export"),
   status: z.string().optional().default("Pending"),
   regulationCode: optionalString(),
@@ -41,7 +41,7 @@ const DsrModelSchema = z.object({
 const DsrStatusHistoryModelSchema = z.object({
   fromStatus: z.string().optional().default(""),
   toStatus: z.string().optional().default(""),
-  changedByAdminId: z.string().optional().nullable(),
+  changedByUserId: z.string().optional().nullable(),
   notes: z.string().optional().nullable(),
   occurredAt: optionalIsoDate(),
 });
@@ -57,7 +57,7 @@ const DsrModuleExecutionModelSchema = z.object({
 
 const DsrDetailModelSchema = DsrModelSchema.extend({
   dsrDeadlineDays: z.number().int().optional().default(0),
-  assignedToAdminId: z.string().optional().nullable(),
+  assignedToUserId: z.string().optional().nullable(),
   exportFileUrl: z.string().optional().nullable(),
   erasureConfirmed: z.boolean().optional().default(false),
   erasureExecuteAfter: optionalIsoDate(),
@@ -76,7 +76,7 @@ export class DsrMapper {
     const data: DataSubjectRequestData = {
       id: validated.id,
       subjectEmail: validated.subjectEmail ?? "",
-      subjectType: (validated.subjectType ?? "User") as DataSubjectRequestData["subjectType"],
+      subjectType: (validated.subjectType ?? "CustomerAccount") as DataSubjectRequestData["subjectType"],
       requestType: (validated.requestType ?? "Export") as DataSubjectRequestData["requestType"],
       status: (validated.status ?? "Pending") as DataSubjectRequestData["status"],
       regulationCode: validated.regulationCode ?? "",
@@ -99,7 +99,7 @@ export class DsrMapper {
     const data: DataSubjectRequestData = {
       id: validated.id,
       subjectEmail: validated.subjectEmail ?? "",
-      subjectType: (validated.subjectType ?? "User") as DataSubjectRequestData["subjectType"],
+      subjectType: (validated.subjectType ?? "CustomerAccount") as DataSubjectRequestData["subjectType"],
       requestType: (validated.requestType ?? "Export") as DataSubjectRequestData["requestType"],
       status: (validated.status ?? "Pending") as DataSubjectRequestData["status"],
       regulationCode: validated.regulationCode ?? "",
@@ -113,7 +113,7 @@ export class DsrMapper {
       notes: validated.notes ?? undefined,
       resolution: validated.resolution ?? undefined,
       dsrDeadlineDays: validated.dsrDeadlineDays ?? 0,
-      assignedToAdminId: validated.assignedToAdminId ?? undefined,
+      assignedToUserId: validated.assignedToUserId ?? undefined,
       exportFileUrl: validated.exportFileUrl ?? undefined,
       erasureConfirmed: validated.erasureConfirmed ?? false,
       erasureExecuteAfter: validated.erasureExecuteAfter ?? undefined,
@@ -121,7 +121,7 @@ export class DsrMapper {
       statusHistory: (validated.statusHistory ?? []).map((h): DsrStatusHistoryModel => ({
         fromStatus: h.fromStatus ?? "",
         toStatus: h.toStatus ?? "",
-        changedByAdminId: h.changedByAdminId ?? undefined,
+        changedByUserId: h.changedByUserId ?? undefined,
         notes: h.notes ?? undefined,
         occurredAt: h.occurredAt ?? "",
       })),

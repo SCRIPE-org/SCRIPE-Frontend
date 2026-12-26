@@ -36,12 +36,12 @@ export function DsrDetailInfo({ dsr, t }: DsrDetailInfoProps) {
             value={formatDateTimeUtc(dsr.completedAt)}
           />
         )}
-        {dsr.assignedToAdminId && (
+        {dsr.assignedToUserId && (
           <DetailRow
-            label={t("compliance.assignedAdmin")}
-            value={dsr.assignedToAdminId}
+            label={t("compliance.assignedUser")}
+            value={dsr.assignedToUserId}
             mono
-            copyable={dsr.assignedToAdminId}
+            copyable={dsr.assignedToUserId}
           />
         )}
         {dsr.requestType === "Export" &&

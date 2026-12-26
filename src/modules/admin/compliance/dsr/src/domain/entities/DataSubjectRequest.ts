@@ -18,7 +18,7 @@ export type DsrStatus =
  * Domain model representing a Subject Type structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
  */
-export type SubjectType = "Admin" | "User";
+export type SubjectType = "User" | "CustomerAccount";
 
 /**
  * Domain model representing a Dsr Status History structure.
@@ -27,7 +27,7 @@ export type SubjectType = "Admin" | "User";
 export interface DsrStatusHistory {
   fromStatus: string;
   toStatus: string;
-  changedByAdminId?: string;
+  changedByUserId?: string;
   notes?: string;
   occurredAt: string;
 }
@@ -66,7 +66,7 @@ export interface DataSubjectRequestData {
   notes?: string;
   resolution?: string;
   dsrDeadlineDays?: number;
-  assignedToAdminId?: string;
+  assignedToUserId?: string;
   exportFileUrl?: string;
   erasureConfirmed?: boolean;
   erasureExecuteAfter?: string;
@@ -148,8 +148,8 @@ export class DataSubjectRequest {
   get dsrDeadlineDays() {
     return this.data.dsrDeadlineDays ?? 0;
   }
-  get assignedToAdminId() {
-    return this.data.assignedToAdminId ?? null;
+  get assignedToUserId() {
+    return this.data.assignedToUserId ?? null;
   }
   get exportFileUrl() {
     return this.data.exportFileUrl ?? null;

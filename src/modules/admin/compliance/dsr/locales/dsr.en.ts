@@ -19,7 +19,7 @@ export const en = {
     notes: "Notes",
     resolution: "Resolution",
     requesterNotes: "Requester Notes",
-    assignedAdmin: "Assigned Admin",
+    assignedUser: "Assigned User",
     exportFile: "Export File",
     exportFileReady: "Ready for download",
     exportFilePending: "Not yet generated",
