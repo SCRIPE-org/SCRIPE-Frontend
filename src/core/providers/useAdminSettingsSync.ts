@@ -22,6 +22,8 @@
 
 import { useEffect, useRef, useCallback, useState } from "react";
 import { useAppStore } from "@core/store/useAppStore";
+import { useTheme } from "@core/providers/theme-provider";
+import { useI18n } from "@core/providers/i18n-provider";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { IDENTITY_ENDPOINTS } from "@core/config/api-endpoints";
 import { getActiveTenantContextId, getModuleApiService } from "@core/services/api-factory";
@@ -43,6 +45,52 @@ const MAX_PAYLOAD_BYTES = 8000;
 const SAVE_ENDPOINT = IDENTITY_ENDPOINTS.ACCOUNT.PREFERENCES;
 
 const LANGUAGE_CODE_PATTERN = /^[a-z]{2}(?:-[A-Za-z]{2,4})?$/;
+
+const SERVER_SYNCED_FIELDS = new Set<string>([
+  "highContrast",
+  "reducedMotion",
+  "fontSize",
+  "spacingSize",
+  "sidebarCollapsedByDefault",
+  "sidebarCollapsed",
+  "theme",
+  "themeMode",
+  "language",
+  "languageCode",
+]);
+
+function isImpersonatingSession(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.sessionStorage.getItem(STORAGE_KEYS.IMPERSONATING) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function isHttpConflictError(err: unknown): boolean {
+  return Boolean(
+    err && typeof err === "object" && "status" in err && (err as { status: number }).status === 409,
+  );
+}
+
+function normalizeServerThemeMode(value: unknown): AccountThemeMode | undefined {
+  if (typeof value !== "string") return undefined;
+  const normalized = value.trim().toLowerCase();
+  if (normalized === "light" || normalized === "dark" || normalized === "system") {
+    return normalized;
+  }
+  return undefined;
+}
+
+function normalizeServerLanguage(value: unknown): "en" | "ar" | undefined {
+  if (typeof value !== "string") return undefined;
+  const normalized = value.trim().toLowerCase();
+  if (normalized === "en" || normalized === "ar") {
+    return normalized;
+  }
+  return undefined;
+}
 
 interface AccountPreferencesDto {
   themeMode?: string | null;
@@ -183,14 +231,19 @@ function extractPersonalPreferencesPayload(
   return payload;
 }
 
-function applyServerPreferencesToLocalCache(server: AccountPreferencesDto): boolean {
+function applyServerPreferencesToLocalCache(
+  server: AccountPreferencesDto,
+  skipFields?: ReadonlySet<string>,
+): boolean {
   let existing: Record<string, unknown> = {};
+  let hadExisting = false;
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.DASHBOARD_SETTINGS);
     if (raw) {
       const parsed = JSON.parse(raw) as unknown;
       if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
         existing = parsed as Record<string, unknown>;
+        hadExisting = true;
       }
     }
   } catch {
@@ -201,6 +254,7 @@ function applyServerPreferencesToLocalCache(server: AccountPreferencesDto): bool
   let changed = false;
 
   if (
+    !skipFields?.has("highContrastEnabled") &&
     typeof server.highContrastEnabled === "boolean" &&
     existing.highContrast !== server.highContrastEnabled
   ) {
@@ -208,6 +262,7 @@ function applyServerPreferencesToLocalCache(server: AccountPreferencesDto): bool
     changed = true;
   }
   if (
+    !skipFields?.has("reducedMotionEnabled") &&
     typeof server.reducedMotionEnabled === "boolean" &&
     existing.reducedMotion !== server.reducedMotionEnabled
   ) {
@@ -215,21 +270,124 @@ function applyServerPreferencesToLocalCache(server: AccountPreferencesDto): bool
     changed = true;
   }
   const fontSize = mapScaleToFontSize(server.fontSizeScale);
-  if (fontSize && existing.fontSize !== fontSize) {
+  if (!skipFields?.has("fontSizeScale") && fontSize && existing.fontSize !== fontSize) {
     next.fontSize = fontSize;
     changed = true;
   }
   const spacingSize = mapDensityToSpacing(server.interfaceDensity);
-  if (spacingSize && existing.spacingSize !== spacingSize) {
+  if (!skipFields?.has("interfaceDensity") && spacingSize && existing.spacingSize !== spacingSize) {
     next.spacingSize = spacingSize;
     changed = true;
   }
 
-  if (changed) {
+  // Coordinate fresh server hydration with tenant _settingsVersion so SettingsProvider does not
+  // misclassify newly fetched account preferences as stale (version 0 < tenantVersion).
+  let tenantVersion: number | null = null;
+  try {
+    const tenantRaw = localStorage.getItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS);
+    if (tenantRaw) {
+      const parsedTenant = JSON.parse(tenantRaw) as Record<string, unknown> | null;
+      if (
+        parsedTenant &&
+        typeof parsedTenant === "object" &&
+        typeof parsedTenant._settingsVersion === "number"
+      ) {
+        tenantVersion = parsedTenant._settingsVersion;
+      }
+    }
+  } catch {
+    tenantVersion = null;
+  }
+
+  let versionMetaChanged = false;
+  if (tenantVersion !== null) {
+    if (next._basedOnVersion !== tenantVersion) {
+      next._basedOnVersion = tenantVersion;
+      versionMetaChanged = true;
+    }
+    if ("_awaitingInitialTenantVersion" in next) {
+      delete next._awaitingInitialTenantVersion;
+      versionMetaChanged = true;
+    }
+  } else {
+    if (typeof next._basedOnVersion !== "number") {
+      next._basedOnVersion = 0;
+      versionMetaChanged = true;
+    }
+    if (next._awaitingInitialTenantVersion !== true) {
+      next._awaitingInitialTenantVersion = true;
+      versionMetaChanged = true;
+    }
+  }
+
+  if (changed || versionMetaChanged || !hadExisting) {
     localStorage.setItem(STORAGE_KEYS.DASHBOARD_SETTINGS, JSON.stringify(next));
   }
 
-  return changed;
+  return changed || versionMetaChanged;
+}
+
+function hydratePersonalOwnersFromServer(
+  server: AccountPreferencesDto,
+  owners: {
+    setTheme: (value: string) => void;
+    setLanguage: (lang: "en" | "ar") => void;
+    setSidebarOpen: (open: boolean) => void;
+  },
+  skipFields?: ReadonlySet<string>,
+): void {
+  if (typeof window === "undefined" || isImpersonatingSession()) return;
+
+  // Hydrate personal theme/language/sidebar owners ONLY — never touch Layer-3 scr_pref_* keys.
+  if (!skipFields?.has("themeMode")) {
+    const theme = normalizeServerThemeMode(server.themeMode);
+    if (theme) {
+      let currentTheme: string | null = null;
+      try {
+        currentTheme = localStorage.getItem("theme");
+      } catch {
+        currentTheme = null;
+      }
+      if (currentTheme !== theme) {
+        try {
+          localStorage.setItem("theme", theme);
+        } catch {
+          /* ignore restricted storage */
+        }
+        owners.setTheme(theme);
+      }
+    }
+  }
+
+  if (!skipFields?.has("languageCode")) {
+    const lang = normalizeServerLanguage(server.languageCode);
+    if (lang) {
+      let currentLang: string | null = null;
+      try {
+        currentLang = localStorage.getItem(STORAGE_KEYS.LANGUAGE);
+      } catch {
+        currentLang = null;
+      }
+      if (currentLang !== lang) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.LANGUAGE, lang);
+        } catch {
+          /* ignore restricted storage */
+        }
+        owners.setLanguage(lang);
+      }
+    }
+  }
+
+  if (
+    !skipFields?.has("sidebarCollapsedByDefault") &&
+    typeof server.sidebarCollapsedByDefault === "boolean"
+  ) {
+    const desiredOpen = !server.sidebarCollapsedByDefault;
+    if (useAppStore.getState().sidebarOpen !== desiredOpen) {
+      owners.setSidebarOpen(desiredOpen);
+    }
+  }
 }
 
 /**
@@ -271,6 +429,9 @@ export function useAdminSettingsSync() {
   const isAuthenticated = useAppStore((s) => s.isAuthenticated);
   const mustChangePassword = useAppStore((s) => s.mustChangePassword);
   const requireMfaEnrollment = useAppStore((s) => s.requireMfaEnrollment);
+  const setSidebarOpen = useAppStore((s) => s.setSidebarOpen);
+  const { setTheme } = useTheme();
+  const { setLanguage } = useI18n();
 
   const [hasToken, setHasToken] = useState(() => secureTokenService.hasToken());
 
@@ -292,7 +453,22 @@ export function useAdminSettingsSync() {
   const hasPendingChanges = useRef(false);
   const latestPayload = useRef<DeferredAccountPreferencesPayload | null>(null);
   const rowVersionRef = useRef<string | null>(null);
-  const changedFieldsSinceLastSync = useRef<Set<string>>(new Set());
+  const mutationGenRef = useRef(0);
+  const pendingFieldGenerations = useRef<Map<string, number>>(new Map());
+  const latestSentGenerations = useRef<Map<string, number>>(new Map());
+  const ownersRef = useRef({ setTheme, setLanguage, setSidebarOpen });
+  useEffect(() => {
+    ownersRef.current = { setTheme, setLanguage, setSidebarOpen };
+  }, [setTheme, setLanguage, setSidebarOpen]);
+
+  const acknowledgeSentFields = useCallback((sentGenerations: Map<string, number>) => {
+    for (const [field, sentGen] of sentGenerations.entries()) {
+      if ((pendingFieldGenerations.current.get(field) ?? 0) <= sentGen) {
+        pendingFieldGenerations.current.delete(field);
+      }
+    }
+    hasPendingChanges.current = pendingFieldGenerations.current.size > 0;
+  }, []);
 
   // ── Load typed preferences from /api/v1/account/preferences (with deferred flush check) ──
   const loadAdminSettings = useCallback(async () => {
@@ -303,14 +479,16 @@ export function useAdminSettingsSync() {
       setIsTransitioning(true);
     }
 
+    const unsavedReplayFields = new Set<string>();
+
     try {
       const api = getModuleApiService("IDENTITY");
 
       // Edge Case 5: Flush principal+tenant-bound deferred typed payload from prior tab close (LS-01)
       const pendingFlush = consumeDeferredAdminSettingsFlush();
       if (pendingFlush && hasMutationFields(pendingFlush)) {
+        let flushBody: DeferredAccountPreferencesPayload = pendingFlush;
         try {
-          let flushBody = pendingFlush;
           if (!flushBody.rowVersion) {
             const current = await api.get<AccountPreferencesDto>(SAVE_ENDPOINT);
             flushBody = {
@@ -324,14 +502,46 @@ export function useAdminSettingsSync() {
           }
           appLogger.info("Deferred preferences flush successful — cleared PENDING_SETTINGS_FLUSH");
         } catch (flushErr) {
-          appLogger.warn("Deferred preferences flush failed", flushErr);
+          if (isHttpConflictError(flushErr)) {
+            try {
+              const fresh = await api.get<AccountPreferencesDto>(SAVE_ENDPOINT);
+              const retryBody: DeferredAccountPreferencesPayload = { ...pendingFlush };
+              if (fresh?.rowVersion) {
+                retryBody.rowVersion = fresh.rowVersion;
+              } else {
+                delete retryBody.rowVersion;
+              }
+              const retried = await api.put<AccountPreferencesDto>(SAVE_ENDPOINT, retryBody);
+              if (retried?.rowVersion !== undefined) {
+                rowVersionRef.current = retried.rowVersion ?? null;
+              }
+              appLogger.info("Deferred preferences flush 409 resolved via refetch-and-retry");
+            } catch (retryErr) {
+              stageDeferredAdminSettingsFlush(pendingFlush);
+              for (const key of Object.keys(pendingFlush)) {
+                if (key !== "rowVersion") unsavedReplayFields.add(key);
+              }
+              appLogger.warn(
+                "Deferred preferences flush 409 retry failed — re-staged envelope",
+                retryErr,
+              );
+            }
+          } else {
+            stageDeferredAdminSettingsFlush(pendingFlush);
+            for (const key of Object.keys(pendingFlush)) {
+              if (key !== "rowVersion") unsavedReplayFields.add(key);
+            }
+            appLogger.warn("Deferred preferences flush failed — re-staged envelope", flushErr);
+          }
         }
       }
 
       const response = await api.get<AccountPreferencesDto>(SAVE_ENDPOINT);
       if (response) {
         rowVersionRef.current = response.rowVersion ?? null;
-        const updatedCache = applyServerPreferencesToLocalCache(response);
+        const skipFields = unsavedReplayFields.size > 0 ? unsavedReplayFields : undefined;
+        const updatedCache = applyServerPreferencesToLocalCache(response, skipFields);
+        hydratePersonalOwnersFromServer(response, ownersRef.current, skipFields);
         if (updatedCache) {
           window.dispatchEvent(new Event("admin-settings-loaded"));
           appLogger.info("Personal preferences reconciled from /account/preferences");
@@ -355,11 +565,10 @@ export function useAdminSettingsSync() {
 
   // ── Save typed personal preferences to /api/v1/account/preferences (debounced) ──
   const saveToServer = useCallback(
-    async (payload: DeferredAccountPreferencesPayload) => {
+    async (payload: DeferredAccountPreferencesPayload, sentGenerations: Map<string, number>) => {
       if (!isAuthenticated || mustChangePassword || requireMfaEnrollment) return;
       if (!hasMutationFields(payload)) {
-        changedFieldsSinceLastSync.current.clear();
-        hasPendingChanges.current = false;
+        acknowledgeSentFields(sentGenerations);
         return;
       }
 
@@ -388,17 +597,11 @@ export function useAdminSettingsSync() {
         if (updated?.rowVersion !== undefined) {
           rowVersionRef.current = updated.rowVersion ?? null;
         }
-        changedFieldsSinceLastSync.current.clear();
-        hasPendingChanges.current = false;
+        acknowledgeSentFields(sentGenerations);
         appLogger.info("Personal preferences synced to /account/preferences");
       } catch (err: unknown) {
         // Edge Case 3: 409 Concurrency Conflict — refetch fresh RowVersion & merge changed personal fields
-        if (
-          err &&
-          typeof err === "object" &&
-          "status" in err &&
-          (err as { status: number }).status === 409
-        ) {
+        if (isHttpConflictError(err)) {
           try {
             const api = getModuleApiService("IDENTITY");
             const serverResponse = await api.get<AccountPreferencesDto>(SAVE_ENDPOINT);
@@ -423,9 +626,9 @@ export function useAdminSettingsSync() {
               if (applyServerPreferencesToLocalCache(mergedServerState)) {
                 window.dispatchEvent(new Event("admin-settings-loaded"));
               }
+              hydratePersonalOwnersFromServer(mergedServerState, ownersRef.current);
 
-              changedFieldsSinceLastSync.current.clear();
-              hasPendingChanges.current = false;
+              acknowledgeSentFields(sentGenerations);
 
               if (overriddenFields.length > 0) {
                 window.dispatchEvent(
@@ -451,7 +654,7 @@ export function useAdminSettingsSync() {
         }
       }
     },
-    [isAuthenticated, mustChangePassword, requireMfaEnrollment],
+    [isAuthenticated, mustChangePassword, requireMfaEnrollment, acknowledgeSentFields],
   );
 
   // ── Listen for SettingsProvider changes ──
@@ -475,18 +678,14 @@ export function useAdminSettingsSync() {
       if (changedFields.length === 0 || (source !== undefined && source !== "user")) return;
 
       // Never overwrite user preferences server-side during an active impersonation session
-      if (typeof window !== "undefined") {
-        try {
-          if (window.sessionStorage.getItem(STORAGE_KEYS.IMPERSONATING) === "true") {
-            return;
-          }
-        } catch {
-          /* ignore restricted storage */
-        }
-      }
+      if (isImpersonatingSession()) return;
 
-      for (const field of changedFields) {
-        changedFieldsSinceLastSync.current.add(field);
+      const syncedChangedFields = changedFields.filter((field) => SERVER_SYNCED_FIELDS.has(field));
+      if (syncedChangedFields.length === 0) return;
+
+      const gen = ++mutationGenRef.current;
+      for (const field of syncedChangedFields) {
+        pendingFieldGenerations.current.set(field, gen);
       }
 
       const rawSettings = localStorage.getItem(STORAGE_KEYS.DASHBOARD_SETTINGS);
@@ -502,8 +701,9 @@ export function useAdminSettingsSync() {
         return;
       }
 
+      const activeFieldSet = new Set(pendingFieldGenerations.current.keys());
       const typedPayload = extractPersonalPreferencesPayload(
-        changedFieldsSinceLastSync.current,
+        activeFieldSet,
         parsedSettings,
         rowVersionRef.current,
       );
@@ -513,13 +713,15 @@ export function useAdminSettingsSync() {
         return;
       }
 
+      const sentGenerations = new Map(pendingFieldGenerations.current);
       latestPayload.current = typedPayload;
+      latestSentGenerations.current = sentGenerations;
       hasPendingChanges.current = true;
 
       if (debounceTimer.current) clearTimeout(debounceTimer.current);
       debounceTimer.current = setTimeout(() => {
         if (latestPayload.current) {
-          saveToServer(latestPayload.current);
+          saveToServer(latestPayload.current, new Map(latestSentGenerations.current));
         }
       }, DEBOUNCE_MS);
     };

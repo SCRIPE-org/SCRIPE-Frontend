@@ -325,4 +325,59 @@ describe("SettingsProvider mount, hydration, and reload PUT isolation", () => {
 
     window.removeEventListener("settings-changed", listener);
   });
+
+  it("promotes _awaitingInitialTenantVersion when tenant branding arrives later while still invalidating genuinely stale caches", async () => {
+    storageBacking.set(
+      STORAGE_KEYS.DASHBOARD_SETTINGS,
+      JSON.stringify({
+        fontSize: "large",
+        _basedOnVersion: 0,
+        _awaitingInitialTenantVersion: true,
+      }),
+    );
+
+    function FontSizeProbe() {
+      const { fontSize } = useSettings();
+      return <span data-testid="font-size">{fontSize}</span>;
+    }
+
+    render(
+      <SettingsProvider>
+        <FontSizeProbe />
+      </SettingsProvider>,
+    );
+
+    await waitFor(() => {
+      expect(document.querySelector('[data-testid="font-size"]')).toHaveTextContent("large");
+    });
+
+    // Tenant branding arrives with _settingsVersion: 5 -> fresh hydration survives & is promoted
+    storageBacking.set(
+      STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
+      JSON.stringify({ _settingsVersion: 5, _allowAdminOverride: true }),
+    );
+    await act(async () => {
+      window.dispatchEvent(new Event("tenant-branding-loaded"));
+    });
+
+    await waitFor(() => {
+      expect(document.querySelector('[data-testid="font-size"]')).toHaveTextContent("large");
+      const promoted = JSON.parse(storageBacking.get(STORAGE_KEYS.DASHBOARD_SETTINGS) || "{}");
+      expect(promoted._basedOnVersion).toBe(5);
+      expect(promoted._awaitingInitialTenantVersion).toBeUndefined();
+    });
+
+    // Subsequent tenant bump (5 -> 6) MUST still invalidate the now-stamped cache
+    storageBacking.set(
+      STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
+      JSON.stringify({ _settingsVersion: 6, _allowAdminOverride: true }),
+    );
+    await act(async () => {
+      window.dispatchEvent(new Event("tenant-branding-loaded"));
+    });
+
+    await waitFor(() => {
+      expect(storageBacking.get(STORAGE_KEYS.DASHBOARD_SETTINGS)).toBeUndefined();
+    });
+  });
 });

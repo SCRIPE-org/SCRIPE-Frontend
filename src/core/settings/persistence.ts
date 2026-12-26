@@ -59,6 +59,37 @@ export function writeAdminOverrides(settings: Settings): void {
 }
 
 /**
+ * Reconciles freshly hydrated server preferences that arrived before tenant branding
+ * (`_awaitingInitialTenantVersion: true`) once tenant defaults exist, promoting
+ * `_basedOnVersion` to the current tenant `_settingsVersion` without weakening
+ * genuine stale-cache invalidation for previously stamped caches.
+ */
+export function reconcileHydratedAdminOverridesVersion(
+  tenantRaw: Record<string, unknown> | null,
+  adminRaw: Record<string, unknown> | null,
+): Record<string, unknown> | null {
+  if (!adminRaw || adminRaw._awaitingInitialTenantVersion !== true || !tenantRaw) {
+    return adminRaw;
+  }
+
+  const tenantVersion =
+    typeof tenantRaw._settingsVersion === "number" ? tenantRaw._settingsVersion : 0;
+  const promoted: Record<string, unknown> = {
+    ...adminRaw,
+    _basedOnVersion: tenantVersion,
+  };
+  delete promoted._awaitingInitialTenantVersion;
+
+  try {
+    localStorage.setItem(STORAGE_KEYS.DASHBOARD_SETTINGS, JSON.stringify(promoted));
+  } catch {
+    /* keep promoted copy in memory if storage write fails */
+  }
+
+  return promoted;
+}
+
+/**
  * Remove stale admin overrides from localStorage (called when version mismatch detected).
  */
 export function clearStaleAdminOverrides(): void {
