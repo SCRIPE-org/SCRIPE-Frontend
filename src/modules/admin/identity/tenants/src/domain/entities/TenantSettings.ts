@@ -103,11 +103,21 @@ export interface TenantBrandingSettings {
 export interface TenantCustomizationSettings {
   /** Consolidated login branding JSON blob */
   loginBrandingJson?: string;
-  /** Dashboard theme JSON blob */
+  /** Typed default theme mode ("light" | "dark" | "system") */
+  defaultThemeMode?: "light" | "dark" | "system" | null;
+  /** Typed default language ("en" | "ar") */
+  defaultLanguage?: "en" | "ar" | null;
+  /** Typed default sidebar collapsed state */
+  defaultSidebarCollapsed?: boolean | null;
+  /** Whether users can override tenant default preferences */
+  allowUserPreferenceOverride?: boolean;
+  /** JSON array allowlist for user preference overrides */
+  allowedUserPreferencePathsJson?: string | null;
+  /** Legacy dashboard theme JSON blob (read-only fallback) */
   dashboardThemeJson?: string;
-  /** Whether admins can override dashboard theme */
-  allowAdminThemeOverride: boolean;
-  /** Path whitelist for admin overrides */
+  /** Legacy override flag (read-only fallback) */
+  allowAdminThemeOverride?: boolean;
+  /** Legacy path whitelist JSON (read-only fallback) */
   allowedAdminSettingsJson?: string;
   /** Unpublished draft branding JSON */
   draftBrandingJson?: string;
@@ -174,6 +184,11 @@ export const DEFAULT_TENANT_SETTINGS: TenantSettings = {
   },
   customization: {
     loginBrandingJson: undefined,
+    defaultThemeMode: null,
+    defaultLanguage: null,
+    defaultSidebarCollapsed: false,
+    allowUserPreferenceOverride: false,
+    allowedUserPreferencePathsJson: null,
     dashboardThemeJson: undefined,
     allowAdminThemeOverride: false,
     allowedAdminSettingsJson: undefined,

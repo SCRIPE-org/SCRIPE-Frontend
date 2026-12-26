@@ -12,8 +12,6 @@ export const BRANDING_ENDPOINTS = {
     ROLLBACK: (targetVersion: number) => `${V1}/customization/settings/rollback/${targetVersion}`,
     RESET_BRANDING: `${V1}/customization/settings/reset`,
     SETTINGS: (id: string) => `${V1}/Tenants/${id}/settings`,
-    SYSTEM_SETTINGS: `${V1}/customization/system/settings`,
     AUDIT_LOG: `${V1}/customization/settings/audit-log`,
-    ADMIN_PREFERENCES: `${V1}/customization/users/settings`,
   },
 } as const;

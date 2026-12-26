@@ -24,8 +24,15 @@ export interface ICustomizationService {
   resetBranding(type: "Published" | "GlobalDefault" | "FactoryDefault"): Promise<void>;
   rollback(targetVersion: number): Promise<void>;
 
-  // ── Tenant Display Prefs (DashboardThemeJson) ──
-  saveTenantDisplayPrefs(dashboardThemeJson: string, rowVersion?: string | null): Promise<void>;
+  // ── Tenant Display Prefs (typed fields only) ──
+  saveTenantDisplayPrefs(
+    prefs: {
+      defaultThemeMode: string;
+      defaultLanguage: string;
+      defaultSidebarCollapsed: boolean;
+    },
+    rowVersion?: string | null,
+  ): Promise<void>;
 
   // ── Tenant-Scoped (Drilldown) ──
   getTenantSettingsById(tenantId: string): Promise<BrandingResponseJson>;
@@ -33,8 +40,4 @@ export interface ICustomizationService {
 
   // ── Audit Log ──
   getAuditLog(page: number, pageSize: number): Promise<AuditLogPagedResultJson>;
-
-  // ── Admin Preferences ──
-  getAdminPreferences(): Promise<{ adminSettingsJson: string | null }>;
-  updateAdminPreferences(request: { adminSettingsJson?: string | null }): Promise<void>;
 }

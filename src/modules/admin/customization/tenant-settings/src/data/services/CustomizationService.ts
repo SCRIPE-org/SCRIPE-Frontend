@@ -46,14 +46,20 @@ export class CustomizationService implements ICustomizationService {
     await this.apiService.post(BRANDING_ENDPOINTS.TENANTS.RESET_BRANDING, { type });
   }
 
-  // ── Tenant Display Prefs (DashboardThemeJson) ──
+  // ── Tenant Display Prefs (typed fields only — zero legacy DashboardThemeJson writes) ──
 
   async saveTenantDisplayPrefs(
-    dashboardThemeJson: string,
+    prefs: {
+      defaultThemeMode: string;
+      defaultLanguage: string;
+      defaultSidebarCollapsed: boolean;
+    },
     rowVersion?: string | null,
   ): Promise<void> {
     await this.apiService.put(BRANDING_ENDPOINTS.TENANTS.CURRENT_SETTINGS, {
-      dashboardThemeJson,
+      defaultThemeMode: prefs.defaultThemeMode,
+      defaultLanguage: prefs.defaultLanguage,
+      defaultSidebarCollapsed: prefs.defaultSidebarCollapsed,
       ...(rowVersion ? { rowVersion } : {}),
     });
   }
@@ -74,15 +80,5 @@ export class CustomizationService implements ICustomizationService {
     return this.apiService.get<AuditLogPagedResultJson>(
       `${BRANDING_ENDPOINTS.TENANTS.AUDIT_LOG}?page=${page}&pageSize=${pageSize}`,
     );
-  }
-
-  // ── Admin Preferences ──
-
-  async getAdminPreferences(): Promise<{ adminSettingsJson: string | null }> {
-    return this.apiService.get(BRANDING_ENDPOINTS.TENANTS.ADMIN_PREFERENCES);
-  }
-
-  async updateAdminPreferences(request: { adminSettingsJson?: string | null }): Promise<void> {
-    await this.apiService.put(BRANDING_ENDPOINTS.TENANTS.ADMIN_PREFERENCES, request);
   }
 }

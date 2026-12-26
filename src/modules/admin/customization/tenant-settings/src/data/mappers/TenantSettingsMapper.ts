@@ -43,11 +43,19 @@ export const TenantSettingsMapper = {
       loginHeadline: model.loginHeadline,
       loginSubtitle: model.loginSubtitle,
       companyName: model.companyName,
-      // Customization System
+      // Customization System (typed fields preferred; legacy blobs retained read-only)
       loginBrandingJson: model.loginBrandingJson,
-      dashboardThemeJson: model.dashboardThemeJson,
-      allowAdminThemeOverride: model.allowAdminThemeOverride,
-      allowedAdminSettingsJson: model.allowedAdminSettingsJson,
+      defaultThemeMode: model.defaultThemeMode ?? null,
+      defaultLanguage: model.defaultLanguage ?? null,
+      defaultSidebarCollapsed:
+        typeof model.defaultSidebarCollapsed === "boolean" ? model.defaultSidebarCollapsed : null,
+      allowUserPreferenceOverride:
+        model.allowUserPreferenceOverride ?? model.allowAdminThemeOverride ?? false,
+      allowedUserPreferencePathsJson:
+        model.allowedUserPreferencePathsJson ?? model.allowedAdminSettingsJson ?? null,
+      dashboardThemeJson: model.dashboardThemeJson ?? null,
+      allowAdminThemeOverride: model.allowAdminThemeOverride ?? false,
+      allowedAdminSettingsJson: model.allowedAdminSettingsJson ?? null,
       draftBrandingJson: model.draftBrandingJson,
       loginTextOverridesJson: model.loginTextOverridesJson,
       termsOfServiceUrl: model.termsOfServiceUrl,
@@ -78,11 +86,19 @@ export const TenantSettingsMapper = {
       loginHeadline: entity.loginHeadline,
       loginSubtitle: entity.loginSubtitle,
       companyName: entity.companyName,
-      // Customization System
+      // Customization System (write ONLY typed fields — never write legacy JSON/override aliases)
       loginBrandingJson: entity.loginBrandingJson,
-      dashboardThemeJson: entity.dashboardThemeJson,
-      allowAdminThemeOverride: entity.allowAdminThemeOverride,
-      allowedAdminSettingsJson: entity.allowedAdminSettingsJson,
+      defaultThemeMode: entity.defaultThemeMode,
+      defaultLanguage: entity.defaultLanguage,
+      ...(typeof entity.defaultSidebarCollapsed === "boolean"
+        ? { defaultSidebarCollapsed: entity.defaultSidebarCollapsed }
+        : {}),
+      ...(typeof entity.allowUserPreferenceOverride === "boolean"
+        ? { allowUserPreferenceOverride: entity.allowUserPreferenceOverride }
+        : {}),
+      ...(entity.allowedUserPreferencePathsJson !== undefined
+        ? { allowedUserPreferencePathsJson: entity.allowedUserPreferencePathsJson }
+        : {}),
       draftBrandingJson: entity.draftBrandingJson,
       loginTextOverridesJson: entity.loginTextOverridesJson,
       termsOfServiceUrl: entity.termsOfServiceUrl,
