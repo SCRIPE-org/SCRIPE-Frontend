@@ -1,16 +1,16 @@
 import { test, expect } from "@playwright/test";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 test.describe("SCRIPE Venue: End-to-End Real Browser Acceptance", () => {
   test.describe.configure({ mode: "serial", timeout: 120_000 });
 
-  const venueAdminEmail = "ahly.booking@scripe-dev.local";
-  const standardPassword = getDevAdminPassword();
+  const venueUserEmail = "ahly.booking@scripe-dev.local";
+  const standardPassword = getDevUserPassword();
 
   // Mock API fixtures state
   const mockFacilityId = "fac-cairo-001";
   const mockResourceId = "res-padel-court-1";
-  const mockCustomerId = "party-cust-123";
+  const mockCustomerId = "contact-cust-123";
 
   test.beforeEach(async ({ context, page }) => {
     await context.clearCookies();
@@ -83,7 +83,7 @@ test.describe("SCRIPE Venue: End-to-End Real Browser Acceptance", () => {
       const url = new URL(route.request().url());
       const search = url.searchParams.get("search") || "";
       if (search.toLowerCase().includes("fail")) {
-        await route.fulfill({ status: 500, body: "Party service unavailable" });
+        await route.fulfill({ status: 500, body: "Contact service unavailable" });
         return;
       }
       const json = {

@@ -580,7 +580,7 @@ test.describe("SCRIPE HRMS — Final 3 Quality Closure Gates", () => {
       {
         category: "Deduction",
         frequency: "OneTime",
-        title: "CL Admin Deduction",
+        title: "CL User Deduction",
         amount: 500,
         isTaxable: false,
         isSubjectToSocialInsurance: false,
