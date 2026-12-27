@@ -77,7 +77,7 @@ function claimsDiffer(
   if (!trimmedBaseline) return false;
   const claimIsUuid = UUID_CLAIM_RE.test(jwtClaim);
   const baselineIsUuid = UUID_CLAIM_RE.test(trimmedBaseline);
-  // Backend AdminResponse ids are AES-GCM ciphertext while JWT claims carry raw GUIDs; skip cross-format comparison.
+  // Backend UserResponse ids are AES-GCM ciphertext while JWT claims carry raw GUIDs; skip cross-format comparison.
   if (requireSameIdentifierSpace && claimIsUuid !== baselineIsUuid) return false;
   return claimIsUuid && baselineIsUuid
     ? jwtClaim.toLowerCase() !== trimmedBaseline.toLowerCase()

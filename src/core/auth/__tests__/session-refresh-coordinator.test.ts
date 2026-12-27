@@ -242,7 +242,7 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     const { authBroadcast: receiver } = await import("@core/common/broadcast-auth");
     const { useAppStore } = await import("@core/store/useAppStore");
     useAppStore.setState({
-      user: { id: "aead-id-tab-b", tenantId: "tenant-1", username: "admin@scripe" } as never,
+      user: { id: "aead-id-tab-b", tenantId: "tenant-1", username: "user@scripe" } as never,
     });
 
     const received: string[] = [];
@@ -250,11 +250,11 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     sender.broadcastTokenRefreshed("tok-compatible", undefined, {
       tenantId: "tenant-1",
       principalId: "aead-id-tab-a",
-      principalUsername: "admin@scripe",
+      principalUsername: "user@scripe",
     });
     sender.broadcastTokenRefreshed("tok-wrong-tenant", undefined, {
       tenantId: "tenant-2",
-      principalUsername: "admin@scripe",
+      principalUsername: "user@scripe",
     });
     expect(received).toEqual(["tok-compatible"]);
     unsub();
@@ -754,7 +754,7 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     broadcastMismatchSpy.mockRestore();
 
     // Bootstrap (tokenBeforeWait === null) still detects same-space scope sub mismatch,
-    // while allowing raw-UUID JWT claims alongside AES-GCM encrypted AdminResponse scope ids.
+    // while allowing raw-UUID JWT claims alongside AES-GCM encrypted UserResponse scope ids.
     secureTokenService.clearTokens();
     const bootstrapMismatchBroadcast = vi.spyOn(authBroadcast, "broadcastTokenRefreshed");
     await expect(
@@ -778,12 +778,12 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
         version: 2,
         state: {
           isAuthenticated: true,
-          user: { id: "enc_admin_ciphertext_01", tenantId: "enc_tenant_ciphertext_01" },
+          user: { id: "enc_user_ciphertext_01", tenantId: "enc_tenant_ciphertext_01" },
         },
       }),
     );
-    setActivePrincipalKey("v2:user:enc_tenant_ciphertext_01:enc_admin_ciphertext_01");
-    const encryptedAdminScopeToken = [
+    setActivePrincipalKey("v2:user:enc_tenant_ciphertext_01:enc_user_ciphertext_01");
+    const encryptedUserScopeToken = [
       toB64Url({ alg: "HS256" }),
       toB64Url({
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier":
@@ -798,16 +798,16 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
         coord.coordinateSessionRefresh({
           scope: {
             tenantId: "enc_tenant_ciphertext_01",
-            principalId: "enc_admin_ciphertext_01",
+            principalId: "enc_user_ciphertext_01",
             sessionInstanceId: "2.new",
           },
           executeRefresh: async () => ({
-            accessToken: encryptedAdminScopeToken,
+            accessToken: encryptedUserScopeToken,
             value: "ok",
           }),
         }),
-      ).resolves.toMatchObject({ source: "network", accessToken: encryptedAdminScopeToken });
-      expect(secureTokenService.getAccessToken()).toBe(encryptedAdminScopeToken);
+      ).resolves.toMatchObject({ source: "network", accessToken: encryptedUserScopeToken });
+      expect(secureTokenService.getAccessToken()).toBe(encryptedUserScopeToken);
       secureTokenService.clearTokens();
       // Clearing local tokens immediately in the same millisecond must never re-adopt the wiped self-token.
       const postClearRefresh = vi.fn(async () => ({
@@ -817,7 +817,7 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
       const postClearRes = await coord.coordinateSessionRefresh({
         scope: {
           tenantId: "enc_tenant_ciphertext_01",
-          principalId: "enc_admin_ciphertext_01",
+          principalId: "enc_user_ciphertext_01",
           sessionInstanceId: "2.new",
         },
         executeRefresh: postClearRefresh,
