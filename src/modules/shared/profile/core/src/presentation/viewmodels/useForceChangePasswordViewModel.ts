@@ -44,6 +44,7 @@ export function useForceChangePasswordViewModel() {
   const logout = useAppStore((state) => state.logout);
 
   const recoverPasswordChange = usePasswordChangeRecovery();
+  const [generation] = useState(getSessionAuthGeneration);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -99,7 +100,6 @@ export function useForceChangePasswordViewModel() {
         return;
       }
 
-      const generation = getSessionAuthGeneration();
       const isCurrentSession = () => {
         const current = useAppStore.getState();
         return (
@@ -209,6 +209,7 @@ export function useForceChangePasswordViewModel() {
       }
     },
     [
+      generation,
       policy,
       policyError,
       newPassword,

@@ -1,6 +1,8 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { renderHook, act, waitFor } from "@testing-library/react";
+import { render, fireEvent, renderHook, act, waitFor } from "@testing-library/react";
+import { recordRefreshSuccess } from "@core/auth/session-refresh-coordinator";
+import { ForceChangePasswordView } from "../views/ForceChangePasswordView";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { evaluatePasswordPolicy, type PasswordPolicyModel } from "@core/common/password-policy";
 import { useSudoStore } from "@core/store/useSudoStore";
@@ -9,6 +11,8 @@ import { useForceChangePasswordViewModel } from "../viewmodels/useForceChangePas
 
 const mocks = vi.hoisted(() => ({
   principalType: "user" as "user" | "customer_account" | null,
+  userId: "adm-1",
+  tenantId: undefined as string | undefined,
   replace: vi.fn(),
   invalidateQueries: vi.fn().mockResolvedValue(undefined),
   clearQueries: vi.fn(),
@@ -29,6 +33,10 @@ const mocks = vi.hoisted(() => ({
   clearRouteData: vi.fn(),
   resetNavigation: vi.fn(),
 }));
+
+vi.mock("@core/ui/logo", () => ({ Logo: () => null }));
+vi.mock("@core/ui/layout/common/theme-switcher", () => ({ NxThemeSwitcher: () => null }));
+vi.mock("@core/ui/layout/common/language-switcher", () => ({ LanguageSwitcher: () => null }));
 
 vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ replace: mocks.replace, push: vi.fn() }),
@@ -78,7 +86,12 @@ vi.mock("@core/store/useAppStore", () => {
       return mocks.principalType;
     },
     user: {
-      id: "adm-1",
+      get id() {
+        return mocks.userId;
+      },
+      get tenantId() {
+        return mocks.tenantId;
+      },
       username: "platform.user",
       email: "user@scripe.test",
       permissions: ["customer-accounts.view"],
@@ -139,6 +152,8 @@ describe("ForceChangePasswordViewModel (Dynamic PasswordPolicy & Session Rotatio
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.principalType = "user";
+    mocks.userId = "adm-1";
+    mocks.tenantId = undefined;
     mocks.getPasswordPolicy.mockResolvedValue(STRICT_POLICY);
     mocks.forceChangePassword.mockResolvedValue({
       defaultRedirectPath: "/",
@@ -262,6 +277,48 @@ describe("ForceChangePasswordViewModel (Dynamic PasswordPolicy & Session Rotatio
     );
     expect(mocks.setRequireMfaEnrollment).toHaveBeenCalledWith(true);
     expect(mocks.replace).toHaveBeenCalledWith(expect.stringContaining("/account/security"));
+  });
+
+  it.each(["account", "tenant", "family", "new login"])(
+    "discards unsent password fields on a change of %s",
+    async (change) => {
+      mocks.tenantId = "tenant-a";
+      const { wrapper } = createTestWrapper();
+      const view = render(React.createElement(ForceChangePasswordView), { wrapper });
+      const field = (name: string) => view.getByTestId(name) as HTMLInputElement;
+      const submit = () => view.getByTestId("force-change-submit") as HTMLButtonElement;
+      const input = { target: { value: "StrongPass#2026" } };
+      fireEvent.change(field("force-new-password"), input);
+      fireEvent.change(field("force-confirm-password"), input);
+      await waitFor(() => expect(submit().disabled).toBe(false));
+
+      if (change === "account") mocks.userId = "other-account";
+      if (change === "tenant") mocks.tenantId = "tenant-b";
+      if (change === "family") mocks.principalType = "customer_account";
+      if (change === "new login") recordRefreshSuccess();
+      view.rerender(React.createElement(ForceChangePasswordView));
+
+      expect(field("force-new-password").value).toBe("");
+      expect(field("force-confirm-password").value).toBe("");
+      expect(submit().disabled).toBe(true);
+      fireEvent.click(submit());
+      expect(mocks.forceChangePassword).not.toHaveBeenCalled();
+    },
+  );
+
+  it("rejects the previous form's submit handler after a replacement login", async () => {
+    const { wrapper } = createTestWrapper();
+    const { result } = renderHook(() => useForceChangePasswordViewModel(), { wrapper });
+    await waitFor(() => expect(result.current.policy).toEqual(STRICT_POLICY));
+    act(() => {
+      result.current.setNewPassword("StrongPass#2026");
+      result.current.setConfirmPassword("StrongPass#2026");
+    });
+    expect(result.current.canSubmit).toBe(true);
+    const submit = result.current.handleSubmit;
+    recordRefreshSuccess();
+    await act(async () => submit());
+    expect(mocks.forceChangePassword).not.toHaveBeenCalled();
   });
 
   it("ignores a late customer password response after switching accounts", async () => {
