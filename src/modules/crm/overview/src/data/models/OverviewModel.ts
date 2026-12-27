@@ -8,7 +8,7 @@ export interface RawOverviewPipelineStageDto {
   labelEn: string;
   labelAr?: string;
   probabilityPercent?: number;
-  requiresVerifiedParty?: boolean;
+  requiresVerifiedContact?: boolean;
 }
 
 /** Raw default pipeline response DTO. */
@@ -24,11 +24,11 @@ export interface RawOverviewPipelineResponseDto {
 export interface RawOverviewOpportunityItemDto {
   id: string;
   title: string;
-  partyId?: string;
-  partyDisplayName?: string;
+  canonicalContactId?: string;
+  canonicalContactDisplayName?: string;
   accountDisplayName?: string;
   primaryContactName?: string;
-  partyName?: string;
+  contactName?: string;
   ownerDisplayName?: string;
   ownerName?: string;
   stageKey: string;

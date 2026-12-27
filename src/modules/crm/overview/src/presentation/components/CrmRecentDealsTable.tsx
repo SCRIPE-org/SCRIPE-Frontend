@@ -69,7 +69,7 @@ export function CrmRecentDealsTable({ deals, className }: CrmRecentDealsTablePro
               <TableHead className="px-4 py-2.5 text-start">
                 {t("crm.recentDeals.dealName")}
               </TableHead>
-              <TableHead className="px-4 py-2.5 text-start">{t("crm.recentDeals.party")}</TableHead>
+              <TableHead className="px-4 py-2.5 text-start">{t("crm.recentDeals.contact")}</TableHead>
               <TableHead className="px-4 py-2.5 text-start">{t("crm.recentDeals.stage")}</TableHead>
               <TableHead variant="numeric" className="px-4 py-2.5">
                 {t("crm.recentDeals.value")} (
@@ -113,8 +113,8 @@ export function CrmRecentDealsTable({ deals, className }: CrmRecentDealsTablePro
                   <TableCell className="px-4 py-2.5">
                     <CellStatusDot
                       variant="inline"
-                      tone={deal.partyVerified ? "success" : "warning"}
-                      label={deal.partyName || t("crm.recentDeals.unlinkedParty")}
+                      tone={deal.contactVerified ? "success" : "warning"}
+                      label={deal.contactName || t("crm.recentDeals.unlinkedContact")}
                     />
                   </TableCell>
 

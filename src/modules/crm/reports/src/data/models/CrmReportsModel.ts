@@ -6,7 +6,7 @@ export interface CrmStageReportRawDto {
   sortOrder?: number;
   probabilityPercent?: number;
   winProbabilityPercent?: number;
-  requiresVerifiedParty?: boolean;
+  requiresVerifiedContact?: boolean;
   dealCount?: number;
   totalAmount?: number | null;
   weightedForecastAmount?: number | null;

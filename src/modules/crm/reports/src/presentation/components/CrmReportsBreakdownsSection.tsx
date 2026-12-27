@@ -106,7 +106,7 @@ export function CrmReportsBreakdownsSection({
                       >
                         {stage.probabilityPercent}% {t("crm.reports.winProbSuffix")}
                       </Badge>
-                      {stage.requiresVerifiedParty && (
+                      {stage.requiresVerifiedContact && (
                         <Badge
                           variant="outline"
                           className="text-[10px] border-warning-strong/40 bg-warning/10 text-nx-warning-strong gap-1"
