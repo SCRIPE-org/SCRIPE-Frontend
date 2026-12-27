@@ -45,7 +45,7 @@ export const ProfileMapper = {
       phoneNumber: dto.phoneNumber ?? "",
       email: dto.email ?? "",
       isEmailVerified: dto.isEmailVerified ?? true,
-      adminTypeName: dto.adminTypeName ?? "",
+      userTypeName: dto.userTypeName ?? "",
       profileImageUrl: dto.profileImageUrl ?? null,
       roles: dto.roles ?? [],
       permissions: dto.permissions ?? [],
