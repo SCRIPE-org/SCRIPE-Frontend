@@ -15,7 +15,7 @@ export interface StudioEphemeralCredentialsCardProps {
 }
 
 /**
- * Sensitive one-time auto-generated credentials vault displayed upon User/Admin onboarding import.
+ * Sensitive one-time auto-generated credentials vault displayed upon User/User onboarding import.
  */
 export function StudioEphemeralCredentialsCard({
   credentials,

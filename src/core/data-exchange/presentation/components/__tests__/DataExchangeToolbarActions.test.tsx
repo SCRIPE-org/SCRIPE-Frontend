@@ -23,7 +23,7 @@ vi.mock("@core/providers/permission-provider", () => ({
     hasAllPermissions: () => true,
     canAccessPage: () => true,
     roleNames: [],
-    isSuperAdmin: false,
+    isSuperUser: false,
   }),
 }));
 
