@@ -68,7 +68,7 @@ export function useNotificationSenderViewModel() {
     target: NotificationTarget,
   ): { target: NotificationTargetType; userId: string | null; tenantId: string | null } => {
     switch (target.type) {
-      case "admin":
+      case "user":
         return { target: "User", userId: target.id, tenantId: null };
       case "role":
         return { target: "Role", userId: target.id, tenantId: null };

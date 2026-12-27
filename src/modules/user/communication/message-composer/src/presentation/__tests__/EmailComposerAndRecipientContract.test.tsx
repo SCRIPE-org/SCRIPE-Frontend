@@ -71,8 +71,8 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
       searchRecipients: vi.fn().mockResolvedValue([
         {
           id: "enc-user-1",
-          username: "ahly.superadmin",
-          email: "admin@ahly.com",
+          username: "ahly.superuser",
+          email: "user@ahly.com",
           type: "User",
         },
         {
@@ -89,8 +89,8 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
 
     expect(recipients).toHaveLength(1);
     expect(recipients[0].id).toBe("enc-user-1");
-    expect(recipients[0].name).toBe("ahly.superadmin");
-    expect(recipients[0].email).toBe("admin@ahly.com");
+    expect(recipients[0].name).toBe("ahly.superuser");
+    expect(recipients[0].email).toBe("user@ahly.com");
     expect(recipients[0].type).toBe("user");
 
     const directMapped = EmailMapper.toRecipientEntity({
@@ -103,10 +103,10 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
     expect(directMapped?.type).toBe("customerAccount");
   });
 
-  it("keeps recognized users, customer accounts, and custom recipients; rejects legacy 'Admin' and unknown types", async () => {
+  it("keeps recognized users, customer accounts, and custom recipients; rejects stale and unknown recipient types", async () => {
     const mockService = {
       searchRecipients: vi.fn().mockResolvedValue(
-        ["User", "CustomerAccount", "Custom", "Admin", "unknown"].map((type) => ({
+        ["User", "CustomerAccount", "Custom", "RetiredPrincipal", "unknown"].map((type) => ({
           id: type,
           username: type,
           email: "recipient@example.test",
@@ -179,7 +179,7 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
             id: "legacy-id",
             email: "legacy@example.test",
             name: "Legacy recipient",
-            type: "admin" as EmailRecipient["type"],
+            type: "retiredPrincipal" as EmailRecipient["type"],
           }),
         );
         result.current.setSubject("Message");

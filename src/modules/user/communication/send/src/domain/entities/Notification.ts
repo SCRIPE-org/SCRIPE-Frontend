@@ -34,7 +34,7 @@ export type NotificationTargetType = "User" | "Role" | "Tenant" | "Broadcast";
 export interface NotificationTargetData {
   id: string;
   name: string;
-  type: "admin" | "role" | "tenant";
+  type: "user" | "role" | "tenant";
 }
 
 /**
@@ -49,7 +49,7 @@ export class NotificationTarget {
   get name(): string {
     return this.data.name;
   }
-  get type(): "admin" | "role" | "tenant" {
+  get type(): "user" | "role" | "tenant" {
     return this.data.type;
   }
 

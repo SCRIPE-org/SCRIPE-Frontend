@@ -9,7 +9,7 @@
 export interface NotificationTargetJson {
   id: string;
   name: string;
-  type: "admin" | "role" | "tenant";
+  type: "user" | "role" | "tenant";
 }
 
 /**

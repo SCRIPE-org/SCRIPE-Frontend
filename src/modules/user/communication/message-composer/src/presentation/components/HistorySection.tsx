@@ -30,10 +30,10 @@ import type { SentEmail } from "../../domain/entities/Email";
 
 // ─── Preview Canvas Skins ───────────────────────────────────
 // Mirrors the Dark/Light skins in Core.Application/Emails/ScripeEmailTheme.cs so
-// admins previewing a sent email here see the same canvas the backend actually
+// users previewing a sent email here see the same canvas the backend actually
 // ships — a dark canvas by default (`EmailCanvas.Dark`), with Light reserved
 // for print-intended mail. Kept as literal values (not design tokens) because
-// this simulates a fixed, backend-owned email canvas, not the admin app's own.
+// this simulates a fixed, backend-owned email canvas, not the user app's own.
 const EMAIL_CANVAS_SKIN = {
   dark: { surface: "#0D0D0E", text: "#F7F8F5", link: "#C6FF00" },
   light: { surface: "#F7F8F5", text: "#0D0D0E", link: "#4C6200" },

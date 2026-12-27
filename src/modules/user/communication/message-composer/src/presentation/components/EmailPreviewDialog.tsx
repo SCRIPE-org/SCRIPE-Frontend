@@ -45,10 +45,10 @@ type DeviceId = (typeof DEVICES)[number]["id"];
 
 // ─── Preview Canvas Skins ───────────────────────────────────
 // Mirrors the Dark/Light skins in Core.Application/Emails/ScripeEmailTheme.cs so
-// admins previewing here see the same canvas the backend actually ships — a dark
+// users previewing here see the same canvas the backend actually ships — a dark
 // canvas by default (`EmailCanvas.Dark`), with Light reserved for print-intended
 // mail. Kept as literal values (not design tokens) because this is a simulation
-// of a fixed, backend-owned email canvas, not the admin app's own theme.
+// of a fixed, backend-owned email canvas, not the user app's own theme.
 const EMAIL_CANVAS_SKIN = {
   dark: { surface: "#0D0D0E", text: "#F7F8F5", link: "#C6FF00" },
   light: { surface: "#F7F8F5", text: "#0D0D0E", link: "#4C6200" },
@@ -158,7 +158,7 @@ export function EmailPreviewDialog({
   const [device, setDevice] = useState<DeviceId>("desktop");
   const [showVariables, setShowVariables] = useState(false);
   // Defaults to dark: that's what EmailCanvas.Dark ships to recipients by
-  // default (see ScripeEmailTheme.cs) — the toggle lets admins also check the
+  // default (see ScripeEmailTheme.cs) — the toggle lets users also check the
   // Light variant reserved for print-intended mail.
   const [canvasTheme, setCanvasTheme] = useState<CanvasTheme>("dark");
   // Use controlled values from parent if provided, otherwise local state

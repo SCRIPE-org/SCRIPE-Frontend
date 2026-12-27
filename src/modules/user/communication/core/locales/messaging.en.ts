@@ -291,7 +291,7 @@ export const en = {
       category: "Category",
       categorySystem: "System",
       actionUrl: "Action URL",
-      actionUrlPlaceholder: "Optional: /admin/dashboard",
+      actionUrlPlaceholder: "Optional: /user/dashboard",
       send: "Send Notification",
       sendSuccess: "Notification sent successfully",
       sendError: "Failed to send notification",

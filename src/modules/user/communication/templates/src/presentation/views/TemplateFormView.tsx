@@ -63,7 +63,7 @@ export function TemplateFormView({ templateId: _templateId }: { templateId?: str
   // failed fetch must show an error with a retry — never fall through to the
   // form's default empty values, which would look like a legitimate blank
   // edit and silently create a duplicate on submit instead of updating the
-  // template the admin thought they were editing.
+  // template the user thought they were editing.
   if (vm.mode === "edit" && vm.isFetching) {
     return (
       <LoadingRegion loading={true}>

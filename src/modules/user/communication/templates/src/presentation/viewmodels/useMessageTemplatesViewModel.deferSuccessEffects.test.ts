@@ -10,7 +10,7 @@
 // mocking the full DI graph, since useMessageTemplatesViewModel pulls in
 // communicationContainer, i18n, and react-query that a unit test would
 // otherwise have to stub end-to-end for no behavioral gain over a direct
-// source assertion. Same pattern as useAdminsViewModel's equivalent test
+// source assertion. Same pattern as useUsersViewModel's equivalent test
 // (W0-1).
 //
 // The "opts into deferSuccessEffects" assertion below matches the option

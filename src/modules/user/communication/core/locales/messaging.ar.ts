@@ -298,7 +298,7 @@ export const ar = {
       category: "الفئة",
       categorySystem: "نظام",
       actionUrl: "رابط الإجراء",
-      actionUrlPlaceholder: "اختياري: /admin/dashboard",
+      actionUrlPlaceholder: "اختياري: /user/dashboard",
       send: "إرسال الإشعار",
       sendSuccess: "تم إرسال الإشعار بنجاح",
       sendError: "فشل في إرسال الإشعار",
