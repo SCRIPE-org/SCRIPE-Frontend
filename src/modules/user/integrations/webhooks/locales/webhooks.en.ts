@@ -191,18 +191,18 @@ export const en = {
       optionsSection: "Options",
       optionsSectionDesc: "Additional delivery and retry settings",
       customFieldsSection: "Custom Fields",
-      customFieldsSectionDesc: "Extra fields defined by your workspace admin",
+      customFieldsSectionDesc: "Extra fields defined by your workspace user",
       searchEvents: "Search events...",
       noEventsFound: "No events match your search",
     },
     eventNames: {
-      admin: {
-        created: "Admin Created",
-        updated: "Admin Updated",
-        deleted: "Admin Deleted",
-        blocked: "Admin Blocked",
-        unblocked: "Admin Unblocked",
-        invited: "Admin Invited",
+      user: {
+        created: "User Created",
+        updated: "User Updated",
+        deleted: "User Deleted",
+        blocked: "User Blocked",
+        unblocked: "User Unblocked",
+        invited: "User Invited",
       },
       role: {
         created: "Role Created",
@@ -217,8 +217,8 @@ export const en = {
         reactivated: "Tenant Reactivated",
         permissions_updated: "Tenant Permissions Updated",
       },
-      user: {
-        created: "User Registered",
+      customer_account: {
+        created: "Customer account registered",
         updated: "User Updated",
         deleted: "User Deleted",
         blocked: "User Blocked",
@@ -291,11 +291,11 @@ export const en = {
         paid: "Payout Paid",
         failed: "Payout Failed",
       },
-      user_subscription: {
-        created: "User Subscription Created",
-        renewed: "User Subscription Renewed",
-        cancelled: "User Subscription Cancelled",
-        expired: "User Subscription Expired",
+      customer_account_subscription: {
+        created: "Customer Account Subscription Created",
+        renewed: "Customer Account Subscription Renewed",
+        cancelled: "Customer Account Subscription Cancelled",
+        expired: "Customer Account Subscription Expired",
         plan_changed: "User Plan Changed",
       },
       edition: {

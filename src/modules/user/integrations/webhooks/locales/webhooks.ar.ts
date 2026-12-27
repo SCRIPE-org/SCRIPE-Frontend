@@ -198,7 +198,7 @@ export const ar = {
       noEventsFound: "لا توجد أحداث تطابق بحثك",
     },
     eventNames: {
-      admin: {
+      user: {
         created: "تم إنشاء مدير",
         updated: "تم تحديث المدير",
         deleted: "تم حذف المدير",
@@ -219,7 +219,7 @@ export const ar = {
         reactivated: "تمت إعادة تفعيل المستأجر",
         permissions_updated: "تم تحديث صلاحيات المستأجر",
       },
-      user: {
+      customer_account: {
         created: "تم تسجيل مستخدم",
         updated: "تم تحديث المستخدم",
         deleted: "تم حذف المستخدم",
@@ -293,7 +293,7 @@ export const ar = {
         paid: "تم دفع الدفعة",
         failed: "فشلت الدفعة",
       },
-      user_subscription: {
+      customer_account_subscription: {
         created: "تم إنشاء اشتراك المستخدم",
         renewed: "تم تجديد اشتراك المستخدم",
         cancelled: "تم إلغاء اشتراك المستخدم",

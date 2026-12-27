@@ -182,7 +182,7 @@ export function ApiKeyActivityLog({
         {/* DataGrid Table + Pagination */}
         <div className="flex-1 p-4">
           <TanStackCrudTable<ApiKeyActivityEntry>
-            tableId="admin.apikeys.activity"
+            tableId="user.apikeys.activity"
             data={items}
             columns={columns}
             loading={isLoading}
