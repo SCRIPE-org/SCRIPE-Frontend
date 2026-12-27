@@ -601,6 +601,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
           version: 2,
           state: {
             isAuthenticated: true,
+            principalType: "user",
             user: { id: "user-successor", tenantId: "tenant-2" },
           },
         }),
@@ -732,7 +733,11 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     mockAppState.user = { id: "user-b", username: "bob", tenantId: "tenant-1" };
     const charlieStorage = JSON.stringify({
       version: 2,
-      state: { isAuthenticated: true, user: { id: "user-c", tenantId: "tenant-1" } },
+      state: {
+        isAuthenticated: true,
+        principalType: "user",
+        user: { id: "user-c", tenantId: "tenant-1" },
+      },
     });
     localStorageMap.set("app-storage", charlieStorage);
     mockRefreshToken.mockRejectedValueOnce(
