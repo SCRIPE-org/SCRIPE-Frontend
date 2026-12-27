@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_modules/communication/message-composer")
   head: () =>
     routeHead({
       title: "Email Composer",
-      description: "Compose and send emails to administrators and users",
+      description: "Compose and send emails to users and customer accounts",
     }),
   pendingComponent: ComposerFormPending,
   errorComponent: PageError,

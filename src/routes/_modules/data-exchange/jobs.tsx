@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_modules/data-exchange/jobs")({
 
 function DataExchangeJobsPage() {
   return (
-    <ModuleErrorBoundary moduleName="adminDataTransferJobs.title">
+    <ModuleErrorBoundary moduleName="userDataTransferJobs.title">
       <JobsExecutionView />
     </ModuleErrorBoundary>
   );

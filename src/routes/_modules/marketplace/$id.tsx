@@ -13,7 +13,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
  *  - Screenshot carousel
  *  - Pricing card
  *  - Reviews tab with moderation
- *  - Admin actions (publish/unpublish/feature)
+ *  - User actions (publish/unpublish/feature)
  *
  * Phase 5.1: App Detail Page UX polish.
  */

@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_modules/communication/notifications")({
   head: () =>
     routeHead({
       title: "Notification Sender",
-      description: "Send push notifications to admins, roles, or tenants",
+      description: "Send push notifications to users, roles, or tenants",
     }),
   pendingComponent: ComposerFormPending,
   errorComponent: PageError,

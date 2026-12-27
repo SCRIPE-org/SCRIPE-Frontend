@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_modules/data-exchange/presets")({
 
 function DataExchangePresetsPage() {
   return (
-    <ModuleErrorBoundary moduleName="adminDataTransferPresets.title">
+    <ModuleErrorBoundary moduleName="userDataTransferPresets.title">
       <PresetsView />
     </ModuleErrorBoundary>
   );

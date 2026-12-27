@@ -6,7 +6,7 @@ import NotFound from "@/shell/modules/NotFound";
 /**
  * Field Groups Page -- Wave 5 row 5.2
  *
- * Route component that renders the Field Groups admin screen. A plain route,
+ * Route component that renders the Field Groups user screen. A plain route,
  * not a dialog opened from the definitions list -- see FieldGroupListView.tsx
  * for the container reasoning.
  */

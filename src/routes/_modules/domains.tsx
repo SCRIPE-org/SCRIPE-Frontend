@@ -6,7 +6,7 @@ import NotFound from "@/shell/modules/NotFound";
 /**
  * Tenant Domains Workspace Page
  *
- * Dedicated route (`/domains`) for tenant and workspace administrators to manage
+ * Dedicated route (`/domains`) for tenant and workspace operators to manage
  * vanity custom domains, DNS verification challenges, routing targets, and SSL/TLS status.
  *
  * Protected under the `tenants.view` system permission mapping.

@@ -6,9 +6,9 @@ import NotFound from "@/shell/modules/NotFound";
 /**
  * Option Sets Page -- P-4 (shared, versioned option sets)
  *
- * Route component that renders the Option Sets admin screen. A plain route rather than a dialog
+ * Route component that renders the Option Sets user screen. A plain route rather than a dialog
  * over the definitions list, for the same reason /custom-fields/field-groups is one: the screen owns
- * a second surface (the version chain, and inside it the options table) that an admin works in for
+ * a second surface (the version chain, and inside it the options table) that a user works in for
  * minutes at a time, and nesting that under a modal is what Wave 5 row 5.6 removed from this module.
  * See OptionSetListView.tsx for the full page-shape reasoning.
  *

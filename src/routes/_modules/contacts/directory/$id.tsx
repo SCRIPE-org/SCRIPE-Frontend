@@ -23,8 +23,8 @@ function ContactProfilePage() {
   const { id } = params;
 
   return (
-    <ModuleErrorBoundary moduleName="party.profile.title">
-      <ContactProfileView partyId={id} />
+    <ModuleErrorBoundary moduleName="contact.profile.title">
+      <ContactProfileView contactId={id} />
     </ModuleErrorBoundary>
   );
 }
