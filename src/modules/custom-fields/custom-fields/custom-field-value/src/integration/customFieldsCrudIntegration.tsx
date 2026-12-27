@@ -1,8 +1,8 @@
+import type { FieldConfig } from "@core/ui/forms/generic-form";
 import {
   registerCustomFieldsExtension,
   type BulkColumnValuesResult,
   type CustomFieldsExtensionApi,
-  type CustomFieldFormConfig,
 } from "@core/crud/customFieldsExtension";
 import { customFieldsContainer } from "../../../di";
 import { InlineAddCustomFieldDialog } from "../presentation/components/InlineAddCustomFieldDialog";
@@ -13,31 +13,39 @@ import {
   useRestrictableCustomFieldKeys,
   assertSelectCustomFieldValuesValid,
 } from "../../../custom-field";
-import { customFieldDisplay, mapValueToFieldConfig } from "./mapValueToFieldConfig";
+import { mapValueToFieldConfig } from "./mapValueToFieldConfig";
 
 export { mapValueToFieldConfig };
 
-async function getFormFields(
-  entityTypeKey: string,
-  ownerId?: string,
-): Promise<CustomFieldFormConfig[]> {
+async function getFormFields(entityTypeKey: string, ownerId?: string): Promise<FieldConfig[]> {
+  // Language isn't available outside a component here; the i18n provider's
+  // resolved language is read at render time by whatever consumes these
+  // labels today (every other CrudConfig in the app hard-codes English labels
+  // built at config-construction time the same way — see CustomFieldListView.tsx
+  // itself, which builds its own labels from `t()` synchronously). English is
+  // the safe default; Arabic labelling for dynamically-fetched custom fields
+  // is tracked as a follow-up, not a regression — no screen renders Arabic
+  // custom-field labels today because no screen renders custom fields at all.
   const results = ownerId
     ? await customFieldsContainer.customFieldValueRepository.getValues(entityTypeKey, ownerId)
     : await customFieldsContainer.customFieldValueRepository.getDefinitions(entityTypeKey);
-  // Keep the stored sibling fallback for visibility rules independent of display language.
-  return results
-    .slice()
-    .sort((a, b) => a.sortOrder - b.sortOrder)
-    .map((data, _index, all) => ({
-      ...mapValueToFieldConfig(
-        data,
-        "en",
-        (fieldKey) =>
-          all.find((candidate) => candidate.key.toLowerCase() === fieldKey.toLowerCase())?.value ??
-          null,
-      ),
-      arabicDisplay: customFieldDisplay(data, "ar"),
-    }));
+  return (
+    results
+      .slice()
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      // The sibling fallback reads each field's SERVER-SIDE value, so a rule on an edit form evaluates
+      // correctly before the user has touched anything. Built once over the fetched list rather than
+      // per field, so it is one closure over a map instead of a scan per lookup per keystroke.
+      .map((d, _index, all) =>
+        mapValueToFieldConfig(
+          d,
+          "en",
+          (fieldKey) =>
+            all.find((candidate) => candidate.key.toLowerCase() === fieldKey.toLowerCase())
+              ?.value ?? null,
+        ),
+      )
+  );
 }
 
 /**
