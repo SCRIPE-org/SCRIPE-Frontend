@@ -30,11 +30,11 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     return val.trim();
   }
 
-  const adminEmail =
-    process.env.E2E_AHLY_ADMIN_EMAIL ?? process.env.ADMIN_EMAIL ?? "ahly.admin@scripe-dev.local";
-  const adminPassword = requireEnv("E2E_AHLY_ADMIN_PASSWORD", process.env.ADMIN_PASSWORD);
-  const cityAdminEmail = process.env.E2E_CITY_ADMIN_EMAIL ?? "city.admin@scripe-dev.local";
-  const cityAdminPassword = requireEnv("E2E_CITY_ADMIN_PASSWORD", process.env.ADMIN_PASSWORD);
+  const userEmail =
+    process.env.E2E_AHLY_USER_EMAIL ?? process.env.USER_EMAIL ?? "ahly.admin@scripe-dev.local";
+  const userPassword = requireEnv("E2E_AHLY_USER_PASSWORD", process.env.USER_PASSWORD);
+  const cityUserEmail = process.env.E2E_CITY_USER_EMAIL ?? "city.admin@scripe-dev.local";
+  const cityUserPassword = requireEnv("E2E_CITY_USER_PASSWORD", process.env.USER_PASSWORD);
   const tenantId = "944caec0-f3fd-454c-878a-da833a3c7c6c";
   const cityTenantId = "2b59128b-1205-4381-95a6-345bf3453e0b";
 
@@ -65,7 +65,7 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
   let bookedStartUtc = "";
   let bookedEndUtc = "";
   let encryptedBookedResourceId = "";
-  let encryptedCustomerPartyId = "";
+  let encryptedCustomerContactId = "";
 
   /** Helper to generate mandatory replay protection and auth headers for mutating requests */
   function authMutationHeaders(token: string, tenantId?: string) {
@@ -251,8 +251,8 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     await expect(identifierInput).toBeVisible({ timeout: 20_000 });
     await expect(passwordInput).toBeVisible({ timeout: 20_000 });
 
-    await identifierInput.fill(adminEmail);
-    await passwordInput.fill(adminPassword);
+    await identifierInput.fill(userEmail);
+    await passwordInput.fill(userPassword);
 
     const submitBtn = page.locator("form button[type='submit']").first();
     await expect(submitBtn).toBeEnabled({ timeout: 5000 });
@@ -277,8 +277,8 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     await expect(identifierInput).toBeVisible({ timeout: 15_000 });
     await expect(passwordInput).toBeVisible({ timeout: 15_000 });
 
-    await identifierInput.fill(adminEmail);
-    await passwordInput.fill(adminPassword);
+    await identifierInput.fill(userEmail);
+    await passwordInput.fill(userPassword);
 
     const submitBtn = page.locator("form button[type='submit']").first();
     await expect(submitBtn).toBeEnabled({ timeout: 5_000 });
@@ -327,10 +327,10 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
               `[Network Intercept] Captured encryptedBookedResourceId: ${encryptedBookedResourceId}`,
             );
           }
-          if (postData?.customerPartyId) {
-            encryptedCustomerPartyId = postData.customerPartyId;
+          if (postData?.customerContactId) {
+            encryptedCustomerContactId = postData.customerContactId;
             console.log(
-              `[Network Intercept] Captured encryptedCustomerPartyId: ${encryptedCustomerPartyId}`,
+              `[Network Intercept] Captured encryptedCustomerContactId: ${encryptedCustomerContactId}`,
             );
           }
         } catch {}
@@ -552,7 +552,7 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     await expect(page.locator("[data-testid='customer-identity-card']").first()).toBeVisible({
       timeout: 10_000,
     });
-    await expect(page.locator("[data-testid='customer-party-id']").first()).toBeVisible({
+    await expect(page.locator("[data-testid='customer-contact-id']").first()).toBeVisible({
       timeout: 10_000,
     });
 
@@ -642,11 +642,11 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     expect(dbStatusCheck).toMatch(/\b4\b/);
 
     // ── Scenario C: Double-Booking Prevention (409 Conflict) ──
-    // Login as Ahly admin to acquire access token (no spoofed headers)
+    // Login as Ahly user to acquire access token (no spoofed headers)
     const loginRes = await request.post(`${apiBase}/auth/user/login?tenantId=${tenantId}`, {
       data: {
-        identifier: adminEmail,
-        password: adminPassword,
+        identifier: userEmail,
+        password: userPassword,
       },
     });
     expect(loginRes.status()).toBe(200);
@@ -659,7 +659,7 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     expect(bookedEndUtc).toBeTruthy();
 
     let targetResourceId = encryptedBookedResourceId;
-    let targetPartyId = encryptedCustomerPartyId;
+    let targetContactId = encryptedCustomerContactId;
 
     if (!targetResourceId) {
       const resListRes = await request.get(`${apiBase}/schedulable-resources?pageSize=100`, {
@@ -670,13 +670,13 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
         targetResourceId = resListData.items[0]?.id;
       }
     }
-    if (!targetPartyId) {
-      const partiesRes = await request.get(`${apiBase}/contacts?pageSize=1`, {
+    if (!targetContactId) {
+      const contactsRes = await request.get(`${apiBase}/contacts?pageSize=1`, {
         headers: { Authorization: `Bearer ${token}`, "x-tenant-id": tenantId },
       });
-      if (partiesRes.status() === 200) {
-        const partiesData = await partiesRes.json();
-        targetPartyId = partiesData.items[0]?.id;
+      if (contactsRes.status() === 200) {
+        const contactsData = await contactsRes.json();
+        targetContactId = contactsData.items[0]?.id;
       }
     }
 
@@ -686,9 +686,9 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
       headers: authMutationHeaders(token, tenantId),
       data: {
         resourceId: targetResourceId,
-        customerPartyId: targetPartyId,
-        bookerPartyId: targetPartyId,
-        payerPartyId: targetPartyId,
+        customerContactId: targetContactId,
+        bookerContactId: targetContactId,
+        payerContactId: targetContactId,
         requestedStartUtc: bookedStartUtc,
         requestedEndUtc: bookedEndUtc,
         quantity: 1,
@@ -730,8 +730,8 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     // ── Scenario D: Tenant Isolation Enforcement (Cross-Tenant 404 Rejection) ──
     const cityLoginRes = await request.post(`${apiBase}/auth/user/login?tenantId=${cityTenantId}`, {
       data: {
-        identifier: cityAdminEmail,
-        password: cityAdminPassword,
+        identifier: cityUserEmail,
+        password: cityUserPassword,
       },
     });
     expect(cityLoginRes.status()).toBe(200);
@@ -842,7 +842,7 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
       .first();
     await expect(bookCta).toBeVisible({ timeout: 10_000 });
     const bookHref = await bookCta.getAttribute("href");
-    expect(bookHref).toContain("/venue/calendar?newBooking=true&customerPartyId=");
+    expect(bookHref).toContain("/venue/calendar?newBooking=true&customerContactId=");
 
     // 9. Follow CTA to Operations Calendar and verify modal opens prefilled
     await bookCta.click();
@@ -914,25 +914,25 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     expect(bookingHref).toContain("/venue/bookings/");
 
     // 6. Provision an isolated financial test fixture in SCRIPE_UAT for Refund Workflow verification
-    // 6.1 Authenticate via API to obtain admin access token for API operations
+    // 6.1 Authenticate via API to obtain user access token for API operations
     const apiLoginRes = await page.request.post(
       `http://127.0.0.1:5035/api/v1/auth/user/login?tenantId=${tenantId}`,
       {
         data: {
-          identifier: adminEmail,
-          password: adminPassword,
+          identifier: userEmail,
+          password: userPassword,
         },
       },
     );
     expect(apiLoginRes.status()).toBe(200);
-    const apiAdminToken = (await apiLoginRes.json()).accessToken;
+    const apiUserToken = (await apiLoginRes.json()).accessToken;
 
     // 6.2 Create a dedicated reservation via API to acquire a valid server-encrypted ID
     const fixtureDraftKey = `e2e-refund-draft-${Date.now()}`;
     const fixtureResListRes = await page.request.get(
       "http://127.0.0.1:5035/api/v1/schedulable-resources?pageSize=50",
       {
-        headers: { Authorization: `Bearer ${apiAdminToken}`, "x-tenant-id": tenantId },
+        headers: { Authorization: `Bearer ${apiUserToken}`, "x-tenant-id": tenantId },
       },
     );
     expect(fixtureResListRes.status()).toBe(200);
@@ -943,14 +943,14 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
           r.name?.toLowerCase().includes("court") || r.name?.toLowerCase().includes("padel"),
       )?.id ?? resItems[0].id;
 
-    const fixturePartiesRes = await page.request.get(
+    const fixtureContactsRes = await page.request.get(
       "http://127.0.0.1:5035/api/v1/contacts?pageSize=1",
       {
-        headers: { Authorization: `Bearer ${apiAdminToken}`, "x-tenant-id": tenantId },
+        headers: { Authorization: `Bearer ${apiUserToken}`, "x-tenant-id": tenantId },
       },
     );
-    expect(fixturePartiesRes.status()).toBe(200);
-    const fixturePartyId = (await fixturePartiesRes.json()).items[0].id;
+    expect(fixtureContactsRes.status()).toBe(200);
+    const fixtureContactId = (await fixtureContactsRes.json()).items[0].id;
 
     const futureDate = new Date();
     futureDate.setUTCDate(futureDate.getUTCDate() + 10);
@@ -958,12 +958,12 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     const futureEnd = new Date(futureDate.getTime() + 60 * 60 * 1000);
 
     const fixtureDraftRes = await page.request.post("http://127.0.0.1:5035/api/v1/Reservations", {
-      headers: authMutationHeaders(apiAdminToken, tenantId),
+      headers: authMutationHeaders(apiUserToken, tenantId),
       data: {
         resourceId: fixtureResourceId,
-        customerPartyId: fixturePartyId,
-        bookerPartyId: fixturePartyId,
-        payerPartyId: fixturePartyId,
+        customerContactId: fixtureContactId,
+        bookerContactId: fixtureContactId,
+        payerContactId: fixtureContactId,
         requestedStartUtc: futureDate.toISOString(),
         requestedEndUtc: futureEnd.toISOString(),
         quantity: 1,
@@ -1003,7 +1003,7 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
 
     queryPostgres(`
       INSERT INTO finance.customer_invoices (
-        id, tenant_id, invoice_number, status, customer_party_id, payer_party_id,
+        id, tenant_id, invoice_number, status, customer_contact_id, payer_contact_id,
         currency_code, subtotal_amount, discount_amount, tax_amount, total_amount,
         adjustment_amount, paid_amount, reservation_id, issued_at_utc, due_at_utc,
         source, source_reference, is_deleted, is_active, created_at
@@ -1027,7 +1027,7 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
 
       INSERT INTO finance.recorded_payments (
         id, tenant_id, payment_number, status, method,
-        currency_code, amount, allocated_amount, payer_party_id,
+        currency_code, amount, allocated_amount, payer_contact_id,
         reservation_id, recorded_at_utc, recorded_by_actor_id,
         idempotency_key, reason, is_deleted, is_active, created_at
       ) VALUES (
@@ -1120,7 +1120,7 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     const getPaymentRes = await page.request.get(
       `http://127.0.0.1:5035/api/v1/finance/recorded-payments?reservationId=${fixtureEncryptedResId}`,
       {
-        headers: { Authorization: `Bearer ${apiAdminToken}`, "x-tenant-id": tenantId },
+        headers: { Authorization: `Bearer ${apiUserToken}`, "x-tenant-id": tenantId },
       },
     );
     expect(getPaymentRes.status()).toBe(200);
@@ -1130,7 +1130,7 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     const getInvoiceRes = await page.request.get(
       `http://127.0.0.1:5035/api/v1/finance/customer-invoices?reservationId=${fixtureEncryptedResId}`,
       {
-        headers: { Authorization: `Bearer ${apiAdminToken}`, "x-tenant-id": tenantId },
+        headers: { Authorization: `Bearer ${apiUserToken}`, "x-tenant-id": tenantId },
       },
     );
     expect(getInvoiceRes.status()).toBe(200);
@@ -1143,7 +1143,7 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     const dupRefundRes = await page.request.post(
       `http://127.0.0.1:5035/api/v1/finance/recorded-payments/${encryptedPaymentId}/refunds`,
       {
-        headers: authMutationHeaders(apiAdminToken, tenantId),
+        headers: authMutationHeaders(apiUserToken, tenantId),
         data: {
           invoiceId: encryptedInvoiceId,
           amount: 1500.0,

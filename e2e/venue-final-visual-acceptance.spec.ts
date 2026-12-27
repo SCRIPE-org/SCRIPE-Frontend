@@ -2,7 +2,7 @@ import { test, expect, Page, BrowserContext } from "@playwright/test";
 import { execSync } from "child_process";
 import * as path from "path";
 import * as fs from "fs";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 /**
  * SCRIPE VENUE — FINAL REAL-BROWSER VISUAL ACCEPTANCE & OPERATIONAL WALKTHROUGH
@@ -58,10 +58,10 @@ function queryPostgresUat(sql: string): string {
 test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough", () => {
   test.describe.configure({ mode: "serial", timeout: 600_000 });
 
-  const adminEmail = "ahly.admin@scripe-dev.local";
-  const adminPassword = getDevAdminPassword();
+  const userEmail = "ahly.admin@scripe-dev.local";
+  const userPassword = getDevUserPassword();
   const bookingEmail = "ahly.booking@scripe-dev.local";
-  const bookingPassword = getDevAdminPassword();
+  const bookingPassword = getDevUserPassword();
 
   const runTimestamp = Date.now().toString().slice(-5);
   const newCourtName = `Ahly Center Court ${runTimestamp}`;
@@ -199,8 +199,8 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
       await route.continue({ headers });
     });
 
-    // Perform primary Admin authentication once
-    console.log("[SETUP] Authenticating as Admin (ahly.admin@scripe-dev.local)...");
+    // Perform primary User authentication once
+    console.log("[SETUP] Authenticating as User (ahly.admin@scripe-dev.local)...");
     await page.goto("/login?_tenant=AHLY&redirect=%2Fvenue");
     await page.waitForLoadState("domcontentloaded");
 
@@ -209,8 +209,8 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await expect(identifierInput).toBeVisible({ timeout: 25_000 });
     await expect(passwordInput).toBeVisible({ timeout: 25_000 });
 
-    await identifierInput.fill(adminEmail);
-    await passwordInput.fill(adminPassword);
+    await identifierInput.fill(userEmail);
+    await passwordInput.fill(userPassword);
 
     const submitBtn = page.locator("form button[type='submit']").first();
     await expect(submitBtn).toBeEnabled({ timeout: 10_000 });
@@ -222,7 +222,7 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
       .waitFor({ state: "detached", timeout: 40_000 })
       .catch(() => {});
     await page.waitForLoadState("networkidle");
-    console.log("[SETUP] Admin authentication successful!");
+    console.log("[SETUP] User authentication successful!");
   });
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1375,7 +1375,7 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     markdown += `| **A** | Create & configure court via First-Time Setup Wizard | **PASSED** | Persisted in \`venue.schedulable_resources\` | [18_workflow_A_court_creation_wizard.png](./18_workflow_A_court_creation_wizard.png) |\n`;
     markdown += `| **B** | Available slot selection & real reservation creation | **PASSED** | Persisted in \`venue.reservations\` | [21_workflow_B_booking_created_calendar.png](./21_workflow_B_booking_created_calendar.png) |\n`;
     markdown += `| **C** | Booking 360 inspection (operational & financial badges) | **PASSED** | Verified in UI & DB entity | [22_workflow_C_booking_360_operational_financial.png](./22_workflow_C_booking_360_operational_financial.png) |\n`;
-    markdown += `| **D** | Customer directory search & customer booking history | **PASSED** | Verified party & reservation history | [23_workflow_D_customer_search_history.png](./23_workflow_D_customer_search_history.png) |\n`;
+    markdown += `| **D** | Customer directory search & customer booking history | **PASSED** | Verified contact & reservation history | [23_workflow_D_customer_search_history.png](./23_workflow_D_customer_search_history.png) |\n`;
     markdown += `| **E** | Money receivables overview & linked reservation drilldown | **PASSED** | Verified financial navigation link | [24_workflow_E_money_receivables_linked_reservation.png](./24_workflow_E_money_receivables_linked_reservation.png) |\n`;
     markdown += `| **F** | Facilities registry & Venue Settings inspection | **PASSED** | Verified facilities & settings views | [25_workflow_F_facilities_and_settings_inspection.png](./25_workflow_F_facilities_and_settings_inspection.png) |\n`;
     markdown += `| **G** | Booking Desk operator permission boundaries | **PASSED** | Verified role access & permissions | [26_workflow_G_operator_permissions_booking_desk.png](./26_workflow_G_operator_permissions_booking_desk.png) |\n`;
