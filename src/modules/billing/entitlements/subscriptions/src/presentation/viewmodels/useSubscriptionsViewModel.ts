@@ -73,10 +73,10 @@ export function useSubscriptionsViewModel(tenantId: string) {
     enabled: !!tenantId,
   });
 
-  // ─── Fetch tenant detail (for admin email) ─────────
+  // ─── Fetch tenant detail (for user email) ─────────
   // Resolved through the core bridge. This used to read the runtime component registry, whose
   // `tenantRepository` key is registered by the `@modules/identity` barrel — a barrel no route
-  // imports — so the guard below was permanently false and the admin email never loaded.
+  // imports — so the guard below was permanently false and the user email never loaded.
   const tenantQuery = useQuery({
     queryKey: ["tenant", tenantId],
     queryFn: async () => {
@@ -85,7 +85,7 @@ export function useSubscriptionsViewModel(tenantId: string) {
     },
     enabled: !!tenantId,
   });
-  const tenantAdminEmail = tenantQuery.data?.adminEmail;
+  const tenantUserEmail = tenantQuery.data?.userEmail;
   const isInternalTenant = Boolean(tenantQuery.data?.isInternal);
 
   const items = subscriptionsQuery.data ?? [];
@@ -399,7 +399,7 @@ export function useSubscriptionsViewModel(tenantId: string) {
 
   const gateway = useSubscriptionGateway({
     tenantId,
-    tenantAdminEmail,
+    tenantUserEmail,
     targetSubscription: activeSubscription ?? pendingPaymentSubscription,
     invalidate,
   });

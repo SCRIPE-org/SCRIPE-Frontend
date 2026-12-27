@@ -1,7 +1,7 @@
 /**
  * Convert Trial Dialog
  *
- * Allows admins to convert a trial subscription into a paid plan.
+ * Allows users to convert a trial subscription into a paid plan.
  * Shows billing cycle options filtered by the trial edition's billing controls.
  */
 "use client";

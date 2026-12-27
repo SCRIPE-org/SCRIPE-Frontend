@@ -25,7 +25,7 @@ vi.mock("@modules/entitlements/di", () => ({
 }));
 vi.mock("@core/services/module-bridges", () => ({
   getTenantRepository: async () => ({
-    getById: async () => ({ adminEmail: "admin@example.test" }),
+    getById: async () => ({ userEmail: "user@example.test" }),
   }),
 }));
 vi.mock("@core/hooks/use-enhanced-toast", () => ({ useEnhancedToast: () => api }));
@@ -88,14 +88,14 @@ describe("tenant subscription gateway", () => {
     );
   });
 
-  it("retains the selected gateway, admin email and pending subscription terms", async () => {
+  it("retains the selected gateway, user email and pending subscription terms", async () => {
     api.createCheckoutSession.mockResolvedValueOnce({
       url: "https://billing.example.test/link",
       qrCodeBase64: "qr",
       emailSent: true,
     });
     const { result } = setup();
-    await waitFor(() => expect(result.current.tenantAdminEmail).toBe("admin@example.test"));
+    await waitFor(() => expect(result.current.tenantUserEmail).toBe("user@example.test"));
     await waitFor(() => expect(result.current.hasPendingPaymentSubscription).toBe(true));
     act(() => result.current.openGatewaySelection("send"));
     act(() => result.current.handleGatewaySelected("selected"));
@@ -107,7 +107,7 @@ describe("tenant subscription gateway", () => {
         currency: "EGP",
         subscriptionType: "Monthly",
         gatewayOverride: "selected",
-        sendToEmail: "admin@example.test",
+        sendToEmail: "user@example.test",
         generateQrCode: true,
       }),
     );

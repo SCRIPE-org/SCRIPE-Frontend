@@ -75,7 +75,7 @@ export const ar = {
         compareAll: "مقارنة جميع الميزات",
         allPreviousPlus: "جميع ميزات {prev}، بالإضافة إلى:",
         customPricing: "مخصص",
-        adminPreview: "معاينة المدير فقط",
+        userPreview: "معاينة المدير فقط",
         matrixTitle: "مقارنة الميزات",
         showAllFeatures: "عرض جميع الميزات",
         hideFeatures: "إخفاء تفاصيل الميزات",
