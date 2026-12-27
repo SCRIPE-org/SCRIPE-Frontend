@@ -155,7 +155,7 @@ export interface TenantHealthScoreModel {
   growthScore: number;
   currentMrr: number;
   activeSubscriptions: number;
-  adminLoginCount: number;
+  userLoginCount: number;
   activeUserCount: number;
   totalUserCount: number;
   currency: string;
@@ -190,7 +190,7 @@ export interface TenantHealthDetailModel extends TenantHealthScoreModel {
   trialConversions: number;
   totalRevenue: number;
   arpu: number;
-  userLoginCount: number;
+  customerAccountLoginCount: number;
   apiCallCount: number;
   atRiskNotified: boolean;
 }

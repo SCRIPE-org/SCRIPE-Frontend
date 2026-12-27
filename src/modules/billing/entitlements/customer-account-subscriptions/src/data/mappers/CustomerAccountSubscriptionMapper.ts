@@ -1,12 +1,12 @@
 /**
- * UserSubscription Mapper — Model ↔ Entity conversion
+ * CustomerAccountSubscription Mapper — Model ↔ Entity conversion
  */
-import { UserSubscription } from "../../domain/entities/UserSubscription";
-import type { UserSubscriptionData } from "../../domain/entities/UserSubscription";
+import { CustomerAccountSubscription } from "../../domain/entities/CustomerAccountSubscription";
+import type { CustomerAccountSubscriptionData } from "../../domain/entities/CustomerAccountSubscription";
 import type {
-  UserSubscriptionModel,
-  UserSubscriptionListModel,
-} from "../models/UserSubscriptionModels";
+  CustomerAccountSubscriptionModel,
+  CustomerAccountSubscriptionListModel,
+} from "../models/CustomerAccountSubscriptionModels";
 import { z } from "zod";
 import {
   safeParseApiResponse,
@@ -17,11 +17,11 @@ import {
 
 // ─── Zod Schemas ─────────────────────────────────────────────────────────────
 
-const UserSubscriptionModelSchema = z.object({
+const CustomerAccountSubscriptionModelSchema = z.object({
   id: uuidField(),
-  userId: uuidField(),
-  userName: z.string().optional().nullable(),
-  userEmail: z.string().optional().nullable(),
+  customerAccountId: uuidField(),
+  customerAccountName: z.string().optional().nullable(),
+  customerAccountEmail: z.string().optional().nullable(),
   tenantId: uuidField(),
   tenantPlanId: uuidField(),
   planName: optionalString(),
@@ -51,11 +51,11 @@ const UserSubscriptionModelSchema = z.object({
   gracePeriodEndsAt: z.string().optional().nullable(),
 });
 
-const UserSubscriptionListModelSchema = z.object({
+const CustomerAccountSubscriptionListModelSchema = z.object({
   id: uuidField(),
-  userId: uuidField(),
-  userName: z.string().optional().nullable(),
-  userEmail: z.string().optional().nullable(),
+  customerAccountId: uuidField(),
+  customerAccountName: z.string().optional().nullable(),
+  customerAccountEmail: z.string().optional().nullable(),
   tenantPlanId: uuidField(),
   planName: optionalString(),
   status: z.string().optional().default("Active"),
@@ -72,15 +72,15 @@ const UserSubscriptionListModelSchema = z.object({
 /**
  * Bidirectional data mapper orchestrating conversion between database DTO formats and frontend domain entities, enforcing null-safe defaults.
  */
-export class UserSubscriptionMapper {
-  static toEntity(model: UserSubscriptionModel): UserSubscription {
-    const validated = safeParseApiResponse(UserSubscriptionModelSchema, model, "UserSubscription");
+export class CustomerAccountSubscriptionMapper {
+  static toEntity(model: CustomerAccountSubscriptionModel): CustomerAccountSubscription {
+    const validated = safeParseApiResponse(CustomerAccountSubscriptionModelSchema, model, "CustomerAccountSubscription");
 
-    const data: UserSubscriptionData = {
+    const data: CustomerAccountSubscriptionData = {
       id: validated.id,
-      userId: validated.userId ?? "",
-      userName: validated.userName ?? undefined,
-      userEmail: validated.userEmail ?? undefined,
+      customerAccountId: validated.customerAccountId ?? "",
+      customerAccountName: validated.customerAccountName ?? undefined,
+      customerAccountEmail: validated.customerAccountEmail ?? undefined,
       tenantId: validated.tenantId ?? "",
       tenantPlanId: validated.tenantPlanId ?? "",
       planName: validated.planName ?? "",
@@ -109,22 +109,22 @@ export class UserSubscriptionMapper {
       isSelfService: validated.isSelfService ?? false,
       gracePeriodEndsAt: validated.gracePeriodEndsAt ?? undefined,
     };
-    return new UserSubscription(data);
+    return new CustomerAccountSubscription(data);
   }
 
-  static toEntityFromList(model: UserSubscriptionListModel): UserSubscription {
+  static toEntityFromList(model: CustomerAccountSubscriptionListModel): CustomerAccountSubscription {
     const validated = safeParseApiResponse(
-      UserSubscriptionListModelSchema,
+      CustomerAccountSubscriptionListModelSchema,
       model,
-      "UserSubscriptionListItem",
+      "CustomerAccountSubscriptionListItem",
     );
     const status = validated.status ?? "Active";
 
-    const data: UserSubscriptionData = {
+    const data: CustomerAccountSubscriptionData = {
       id: validated.id,
-      userId: validated.userId ?? "",
-      userName: validated.userName ?? undefined,
-      userEmail: validated.userEmail ?? undefined,
+      customerAccountId: validated.customerAccountId ?? "",
+      customerAccountName: validated.customerAccountName ?? undefined,
+      customerAccountEmail: validated.customerAccountEmail ?? undefined,
       tenantId: "", // Not available in list DTO — omitted intentionally
       tenantPlanId: validated.tenantPlanId ?? "",
       planName: validated.planName ?? "",
@@ -141,6 +141,6 @@ export class UserSubscriptionMapper {
       isSelfService: validated.isSelfService ?? false,
       createdAt: validated.createdAt ?? "",
     };
-    return new UserSubscription(data);
+    return new CustomerAccountSubscription(data);
   }
 }

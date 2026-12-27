@@ -1,13 +1,13 @@
 /**
- * User Subscriptions Data Layer Barrel Exports
+ * Customer Account Subscriptions Data Layer Barrel Exports
  */
-export { UserSubscriptionService } from "./services/UserSubscriptionService";
-export { UserSubscriptionRepository } from "./repositories/UserSubscriptionRepository";
-export { UserSubscriptionMapper } from "./mappers/UserSubscriptionMapper";
+export { CustomerAccountSubscriptionService } from "./services/CustomerAccountSubscriptionService";
+export { CustomerAccountSubscriptionRepository } from "./repositories/CustomerAccountSubscriptionRepository";
+export { CustomerAccountSubscriptionMapper } from "./mappers/CustomerAccountSubscriptionMapper";
 /**
- * Exported type in the entitlements/user-subscriptions module.
+ * Exported type in the entitlements/customer-account-subscriptions module.
  */
 export type {
-  UserSubscriptionModel,
-  UserSubscriptionListModel,
-} from "./models/UserSubscriptionModels";
+  CustomerAccountSubscriptionModel,
+  CustomerAccountSubscriptionListModel,
+} from "./models/CustomerAccountSubscriptionModels";

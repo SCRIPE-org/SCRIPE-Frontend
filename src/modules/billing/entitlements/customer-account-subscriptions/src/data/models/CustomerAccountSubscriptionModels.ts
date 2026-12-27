@@ -1,14 +1,14 @@
 /**
- * UserSubscription Data Models — Raw DTO types matching backend API responses exactly.
+ * CustomerAccountSubscription Data Models — Raw DTO types matching backend API responses exactly.
  * These live in the data layer and are NEVER used in presentation.
  */
 
 /** Full detail response — GET by ID */
-export interface UserSubscriptionModel {
+export interface CustomerAccountSubscriptionModel {
   id: string;
-  userId: string;
-  userName?: string;
-  userEmail?: string;
+  customerAccountId: string;
+  customerAccountName?: string;
+  customerAccountEmail?: string;
   tenantId: string;
   tenantPlanId: string;
   planName: string;
@@ -39,11 +39,11 @@ export interface UserSubscriptionModel {
 }
 
 /** Lightweight list item — GET paginated */
-export interface UserSubscriptionListModel {
+export interface CustomerAccountSubscriptionListModel {
   id: string;
-  userId: string;
-  userName?: string;
-  userEmail?: string;
+  customerAccountId: string;
+  customerAccountName?: string;
+  customerAccountEmail?: string;
   tenantPlanId: string;
   planName: string;
   status: string;

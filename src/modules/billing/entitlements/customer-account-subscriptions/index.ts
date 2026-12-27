@@ -1,15 +1,15 @@
 /**
- * User Subscriptions Submodule Public Exports
+ * Customer Account Subscriptions Submodule Public Exports
  */
-export { UserSubscriptionsView } from "./src/presentation/views/UserSubscriptionsView";
+export { CustomerAccountSubscriptionsView } from "./src/presentation/views/CustomerAccountSubscriptionsView";
 export { CurrentTenantSubscriptionView } from "./src/presentation/views/CurrentTenantSubscriptionView";
-export { UserSubscription } from "./src/domain/entities/UserSubscription";
+export { CustomerAccountSubscription } from "./src/domain/entities/CustomerAccountSubscription";
 export type {
-  UserSubscriptionData,
-  UserSubscriptionFeatureData,
-} from "./src/domain/entities/UserSubscription";
+  CustomerAccountSubscriptionData,
+  CustomerAccountSubscriptionFeatureData,
+} from "./src/domain/entities/CustomerAccountSubscription";
 export type {
-  CreateUserSubscriptionRequest,
-  CancelUserSubscriptionRequest,
-} from "./src/domain/entities/UserSubscriptionRequests";
-export type { IUserSubscriptionRepository } from "./src/domain/interfaces/IUserSubscriptionRepository";
+  CreateCustomerAccountSubscriptionRequest,
+  CancelCustomerAccountSubscriptionRequest,
+} from "./src/domain/entities/CustomerAccountSubscriptionRequests";
+export type { ICustomerAccountSubscriptionRepository } from "./src/domain/interfaces/ICustomerAccountSubscriptionRepository";

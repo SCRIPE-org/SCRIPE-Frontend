@@ -1,14 +1,14 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { IApiService } from "@core/interfaces/api.interface";
-import { UserSubscriptionRepository } from "../src/data/repositories/UserSubscriptionRepository";
-import { UserSubscriptionService } from "../src/data/services/UserSubscriptionService";
-import { useUserSubscriptionsViewModel } from "../src/presentation/viewmodels/useUserSubscriptionsViewModel";
+import { CustomerAccountSubscriptionRepository } from "../src/data/repositories/CustomerAccountSubscriptionRepository";
+import { CustomerAccountSubscriptionService } from "../src/data/services/CustomerAccountSubscriptionService";
+import { useCustomerAccountSubscriptionsViewModel } from "../src/presentation/viewmodels/useCustomerAccountSubscriptionsViewModel";
 
-const { searchUsers } = vi.hoisted(() => ({ searchUsers: vi.fn() }));
+const { searchCustomerAccounts } = vi.hoisted(() => ({ searchCustomerAccounts: vi.fn() }));
 
 vi.mock("@modules/entitlements/di", () => ({
-  entitlementsContainer: { userSubscriptionRepository: { searchUsers } },
+  entitlementsContainer: { customerAccountSubscriptionRepository: { searchCustomerAccounts } },
 }));
 vi.mock("@core/crud/hooks/useCrudViewModel", () => ({ useCrudViewModel: () => ({}) }));
 vi.mock("@core/hooks/use-enhanced-toast", () => ({ useEnhancedToast: () => ({}) }));
@@ -21,11 +21,11 @@ vi.mock("@tanstack/react-query", () => ({
 
 function picker(items: unknown[]) {
   const get = vi.fn().mockResolvedValue({ items });
-  const service = new UserSubscriptionService({ get } as unknown as IApiService);
-  const repository = new UserSubscriptionRepository(service);
-  searchUsers.mockImplementation((query: string) => repository.searchUsers(query));
-  const { result } = renderHook(useUserSubscriptionsViewModel);
-  return { get, search: result.current.searchUsers };
+  const service = new CustomerAccountSubscriptionService({ get } as unknown as IApiService);
+  const repository = new CustomerAccountSubscriptionRepository(service);
+  searchCustomerAccounts.mockImplementation((query: string) => repository.searchCustomerAccounts(query));
+  const { result } = renderHook(useCustomerAccountSubscriptionsViewModel);
+  return { get, search: result.current.searchCustomerAccounts };
 }
 
 describe("subscription customer account picker", () => {

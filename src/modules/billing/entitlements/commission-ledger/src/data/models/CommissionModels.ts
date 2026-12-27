@@ -12,7 +12,7 @@ export interface PagedResultModel<T> {
 export interface CommissionLedgerEntryModel {
   id: string;
   tenantId: string;
-  userSubscriptionId: string | null;
+  customerAccountSubscriptionId: string | null;
   paymentTransactionId: string | null;
   commissionInvoiceId: string | null;
   gateway: string; // e.g. "StripeConnect" | "PayPal" | "Paymob"

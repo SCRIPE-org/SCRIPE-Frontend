@@ -1,2 +1,2 @@
-export { en } from "./user-subscriptions.en";
-export { ar } from "./user-subscriptions.ar";
+export { en } from "./customer-account-subscriptions.en";
+export { ar } from "./customer-account-subscriptions.ar";
