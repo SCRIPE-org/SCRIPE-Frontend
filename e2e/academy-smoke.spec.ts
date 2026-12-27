@@ -12,13 +12,13 @@ function resolveUatPassword(): string {
   const pwd =
     process.env.UAT_PASSWORD ||
     process.env.SCRIPE_UAT_PASSWORD ||
-    process.env.E2E_ADMIN_PASSWORD ||
-    process.env.ADMIN_PASSWORD ||
+    process.env.E2E_USER_PASSWORD ||
+    process.env.USER_PASSWORD ||
     process.env.DEV_SEED_PASSWORD ||
     "";
   if (!pwd) {
     throw new Error(
-      "UAT_PASSWORD, SCRIPE_UAT_PASSWORD, E2E_ADMIN_PASSWORD, ADMIN_PASSWORD, or DEV_SEED_PASSWORD must be configured.",
+      "UAT_PASSWORD, SCRIPE_UAT_PASSWORD, E2E_USER_PASSWORD, USER_PASSWORD, or DEV_SEED_PASSWORD must be configured.",
     );
   }
   return pwd;
@@ -36,7 +36,7 @@ async function waitForPageSettled(page: Page): Promise<void> {
 test.describe("SCRIPE Academy Real Browser Smoke Acceptance", () => {
   test.describe.configure({ mode: "serial", timeout: 240_000 });
 
-  const adminEmail =
+  const userEmail =
     process.env.UAT_USERNAME || process.env.SCRIPE_UAT_USERNAME || "uat.tenantadmin@hilal.local";
 
   test("1. Health Check: Backend API is live and responds 200 OK", async ({ request }) => {
@@ -50,7 +50,7 @@ test.describe("SCRIPE Academy Real Browser Smoke Acceptance", () => {
     request,
   }) => {
     const protectedEndpoints = [
-      "/api/v1/academy/admin/uat/status",
+      "/api/v1/academy/users/uat/status",
       "/api/v1/academy/enrollments",
       "/api/v1/academy/athletes",
       "/api/v1/academy/sessions",
@@ -64,11 +64,11 @@ test.describe("SCRIPE Academy Real Browser Smoke Acceptance", () => {
     }
   });
 
-  test("3. Authenticated Journey: Login as uat.tenantadmin and verify converged Academy routes and DB persistence", async ({
+  test("3. Authenticated Journey: Login as uat.tenantuser and verify converged Academy routes and DB persistence", async ({
     page,
   }) => {
     test.setTimeout(240_000);
-    const adminPassword = resolveUatPassword();
+    const userPassword = resolveUatPassword();
 
     const pageErrors: string[] = [];
     const serverErrors: string[] = [];
@@ -87,8 +87,8 @@ test.describe("SCRIPE Academy Real Browser Smoke Acceptance", () => {
     await expect(identifierInput).toBeVisible({ timeout: 15_000 });
     await expect(passwordInput).toBeVisible({ timeout: 15_000 });
 
-    await identifierInput.fill(adminEmail);
-    await passwordInput.fill(adminPassword);
+    await identifierInput.fill(userEmail);
+    await passwordInput.fill(userPassword);
 
     const submitBtn = page.locator("form button[type='submit']").first();
     await expect(submitBtn).toBeEnabled({ timeout: 5_000 });

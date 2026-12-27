@@ -18,7 +18,7 @@ export interface PhoneOtpVerifyResponseDto {
     tenantCode: string;
     tenantName: string;
     logoUrl: string | null;
-    isPlatformAdmin: boolean;
+    isPlatformUser: boolean;
     isActivated: boolean;
     isDisabled?: boolean;
     disabledReason?: string | null;

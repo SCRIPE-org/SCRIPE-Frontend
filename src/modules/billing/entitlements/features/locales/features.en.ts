@@ -30,7 +30,7 @@ export const en = {
       displayNameAr: "Display Name (Arabic)",
       category: "Category",
       name: "Feature Name",
-      namePlaceholder: "e.g. Identity.MaxAdminsPerTenant",
+      namePlaceholder: "e.g. Identity.MaxUsersPerTenant",
       featureKeyHelp: "Use the exact dot-namespaced key referenced by application policies.",
       valueType: "Value Type",
       defaultValue: "Default Value",

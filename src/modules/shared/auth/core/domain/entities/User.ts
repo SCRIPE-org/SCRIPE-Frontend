@@ -6,7 +6,7 @@
  * purely on user data and business logic.
  */
 
-import type { AdminRole } from "@core/common/types/permissions";
+import type { UserRole } from "@core/common/types/permissions";
 import type { CoreAuthUser } from "@core/common/types/auth-user.types";
 
 export interface UserData {
@@ -15,15 +15,16 @@ export interface UserData {
   firstName: string;
   lastName: string;
   phoneNumber: string;
-  adminTypeName: string;
+  userTypeName: string;
   email?: string | null;
   profileImageUrl?: string | null;
   role?: string;
-  roles?: AdminRole[];
+  roles?: UserRole[];
   permissions?: string[];
   isProtected?: boolean;
-  isSuperAdmin?: boolean;
-  isTenantSuperAdmin?: boolean;
+  isOperationalUser?: boolean;
+  isSuperUser?: boolean;
+  isTenantSuperUser?: boolean;
   tenantId?: string | null;
   restrictedFields?: Record<string, string[]> | string[];
 }
@@ -34,15 +35,16 @@ export class User implements CoreAuthUser {
   public readonly firstName: string;
   public readonly lastName: string;
   public readonly phoneNumber: string;
-  public readonly adminTypeName: string;
+  public readonly userTypeName: string;
   public readonly email?: string | null;
   public readonly profileImageUrl?: string | null;
   public readonly role?: string;
-  public readonly roles?: AdminRole[];
+  public readonly roles?: UserRole[];
   public readonly permissions?: string[];
   public readonly isProtected: boolean;
-  public readonly isSuperAdmin?: boolean;
-  public readonly isTenantSuperAdmin?: boolean;
+  public readonly isOperationalUser: boolean;
+  public readonly isSuperUser?: boolean;
+  public readonly isTenantSuperUser?: boolean;
   public readonly tenantId?: string | null;
   public readonly restrictedFields?: Record<string, string[]> | string[];
 
@@ -52,15 +54,16 @@ export class User implements CoreAuthUser {
     this.firstName = data.firstName;
     this.lastName = data.lastName;
     this.phoneNumber = data.phoneNumber;
-    this.adminTypeName = data.adminTypeName;
+    this.userTypeName = data.userTypeName;
     this.email = data.email ?? null;
     this.profileImageUrl = data.profileImageUrl ?? null;
     this.role = data.role;
     this.roles = data.roles;
     this.permissions = data.permissions;
     this.isProtected = data.isProtected ?? false;
-    this.isSuperAdmin = data.isSuperAdmin;
-    this.isTenantSuperAdmin = data.isTenantSuperAdmin;
+    this.isOperationalUser = data.isOperationalUser === true;
+    this.isSuperUser = data.isSuperUser;
+    this.isTenantSuperUser = data.isTenantSuperUser;
     this.tenantId = data.tenantId ?? null;
     this.restrictedFields = data.restrictedFields;
   }
@@ -80,13 +83,6 @@ export class User implements CoreAuthUser {
   }
 
   /**
-   * Check if user is an administrator
-   */
-  get isAdmin(): boolean {
-    return this.adminTypeName.toLowerCase().includes("admin");
-  }
-
-  /**
    * Create a copy of the user with updated data
    */
   update(updates: Partial<UserData>): User {
@@ -96,14 +92,16 @@ export class User implements CoreAuthUser {
       firstName: this.firstName,
       lastName: this.lastName,
       phoneNumber: this.phoneNumber,
-      adminTypeName: this.adminTypeName,
+      userTypeName: this.userTypeName,
       email: this.email,
       profileImageUrl: this.profileImageUrl,
       role: this.role,
       roles: this.roles,
       permissions: this.permissions,
       isProtected: this.isProtected,
-      isSuperAdmin: this.isSuperAdmin,
+      isOperationalUser: this.isOperationalUser,
+      isSuperUser: this.isSuperUser,
+      isTenantSuperUser: this.isTenantSuperUser,
       tenantId: this.tenantId,
       restrictedFields: this.restrictedFields,
       ...updates,

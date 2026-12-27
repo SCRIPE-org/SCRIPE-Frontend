@@ -145,7 +145,7 @@ export function getContactsContainer(): ContactsContainer {
  * Contacts container accessor (for use in components)
  */
 export const contactsContainer = {
-  // Party
+  // Contact
   get contactRepository() {
     return getContactsContainer().contactRepository;
   },

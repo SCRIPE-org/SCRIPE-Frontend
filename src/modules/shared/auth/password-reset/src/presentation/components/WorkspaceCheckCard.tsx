@@ -57,7 +57,7 @@ export function WorkspaceCheckCard({ workspace, isSelected, onToggle }: Workspac
         <p className="truncate text-[14px] font-semibold" style={{ color: "var(--sx-text)" }}>
           {workspace.tenantName}
         </p>
-        {workspace.isPlatformAdmin && (
+        {workspace.isPlatformUser && (
           <p className="text-[11px]" style={{ color: "var(--sx-text-mute)" }}>
             {t("auth.workspaceSelection.platform")}
           </p>

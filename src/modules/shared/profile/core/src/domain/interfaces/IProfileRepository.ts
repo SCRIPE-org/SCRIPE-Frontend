@@ -117,7 +117,10 @@ export interface IProfileRepository {
     sudoToken?: string,
   ): Promise<InitiateExternalLoginLinkResponse>;
   unlinkExternalLogin(externalLoginId: string, sudoToken?: string): Promise<void>;
-  forceChangePassword(data: ForceChangePasswordRequest): Promise<ForceChangePasswordResult>;
+  forceChangePassword(
+    data: ForceChangePasswordRequest,
+    principalType: "user" | "customer_account",
+  ): Promise<ForceChangePasswordResult>;
 }
 
 /** Request payload for mandatory first-login password rotation. */

@@ -3,7 +3,7 @@
  * GenericForm (Wave 5 row 5.2).
  *
  * This is the config object `CustomFieldListView` puts on BOTH of its forms —
- * imported, not re-typed — so these assertions are about the control an admin
+ * imported, not re-typed — so these assertions are about the control a user
  * actually gets, not about a literal appearing somewhere in a source file.
  *
  * The accessible name is asserted with `getByRole("combobox", { name })`, never
@@ -31,7 +31,7 @@ vi.mock("@core/providers/permission-provider", () => ({
     hasAllPermissions: () => true,
     canAccessPage: () => true,
     roleNames: [],
-    isSuperAdmin: true,
+    isSuperUser: true,
   }),
   PermissionGate: ({ children }: { children: unknown }) => children,
 }));
@@ -151,7 +151,7 @@ describe("isFieldGroupPickerVisible (create-form guard)", () => {
  *
  * `GET /field-groups` is gated on `custom-field-groups.view` — a permission
  * introduced WITH this row, so every pre-existing role lacks it, including roles
- * holding the whole `custom-fields.*` set. Rendering the picker to such an admin
+ * holding the whole `custom-fields.*` set. Rendering the picker to such a user
  * meant a 403 on every create/edit modal open and a picker that could only ever
  * offer "no group".
  *
@@ -160,7 +160,7 @@ describe("isFieldGroupPickerVisible (create-form guard)", () => {
  * the Wave 2.5 C-1 defect (a field silently detached on every unrelated edit).
  */
 describe("makeFieldGroupPickerVisibility (permission gate)", () => {
-  it("hides the picker from an admin who cannot read field groups, on both forms", () => {
+  it("hides the picker from a user who cannot read field groups, on both forms", () => {
     const editForm = makeFieldGroupPickerVisibility({ canView: false, requireEntityType: false });
     const createForm = makeFieldGroupPickerVisibility({ canView: false, requireEntityType: true });
 
@@ -168,7 +168,7 @@ describe("makeFieldGroupPickerVisibility (permission gate)", () => {
     expect(createForm({ entityTypeKey: "contacts.person" })).toBe(false);
   });
 
-  it("still requires an entity type on the create form when the admin CAN read groups", () => {
+  it("still requires an entity type on the create form when the user CAN read groups", () => {
     const createForm = makeFieldGroupPickerVisibility({ canView: true, requireEntityType: true });
 
     expect(createForm({})).toBe(false);
@@ -211,7 +211,7 @@ describe("makeFieldGroupPickerVisibility (permission gate)", () => {
 
     // `isVisible` gates rendering and required-validation only. GenericForm
     // seeds formData from initialValues and submits a raw spread of it, so the
-    // key survives. If it did not, an admin without the new permission would
+    // key survives. If it did not, a user without the new permission would
     // silently ungroup every field they edited.
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
     expect(onSubmit.mock.calls[0][0]).toMatchObject({ fieldGroupId: "enc-group-1" });

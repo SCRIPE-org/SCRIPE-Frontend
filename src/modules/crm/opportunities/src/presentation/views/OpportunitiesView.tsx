@@ -48,7 +48,7 @@ export function OpportunitiesView() {
   const searchParams = useSearchParams();
   const shouldAutoOpenCreate = searchParams?.get("create") === "1";
   const queryAccountId = searchParams?.get("accountId") || "";
-  const queryPartyId = searchParams?.get("partyId") || "";
+  const queryContactId = searchParams?.get("canonicalContactId") || "";
   const [autoOpenedCreate, setAutoOpenedCreate] = useState(false);
   const { t, language } = useI18n();
   const isRtl = language === "ar";
@@ -402,7 +402,7 @@ export function OpportunitiesView() {
           }}
           onSubmit={handleCreateOpportunity}
           initialAccountId={queryAccountId || undefined}
-          initialPartyId={queryPartyId || undefined}
+          initialContactId={queryContactId || undefined}
           initialStageKey={createInitialStageKey}
           isSubmitting={isSubmitting}
           submitError={submitError}

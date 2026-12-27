@@ -18,7 +18,7 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
 import { resolveIntlLocale } from "@core/common/utils";
 
-// Party ID is a raw GUID with no denormalized name on this entity (or on the backend
+// Contact ID is a raw GUID with no denormalized name on this entity (or on the backend
 // DTO) to fall back to — shorten for table legibility, keep the full value in a tooltip.
 function shortId(id: string | undefined): string {
   if (!id) return "-";

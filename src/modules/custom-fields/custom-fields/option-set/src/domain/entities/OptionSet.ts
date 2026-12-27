@@ -12,7 +12,7 @@
  * TWO INDEPENDENT REASONS A SET MAY BE UNEDITABLE, AND THE ENTITY CAN ONLY ANSWER ONE
  * ----------------------------------------------------------------------------------
  *  1. `isSystemManaged` -- a platform-MAINTAINED set (the seeded ISO 3166 / ISO 4217 / BCP 47
- *     lists). Refused for everyone, Super Admin included, on all five mutating paths. This entity
+ *     lists). Refused for everyone, Super User included, on all five mutating paths. This entity
  *     answers it definitively, and `isContentEditable` below is that answer.
  *
  *  2. `isPlatformOwned` -- ownership, derived from `TenantId == null`. A tenant may READ a platform
@@ -21,8 +21,8 @@
  *     does not fold it into a single "editable" flag. A view must combine `isPlatformOwned` with
  *     whether the principal is platform-level, on top of the permission check.
  *
- * Collapsing the two would produce exactly the wrong UI in both directions: a Super Admin shown an
- * Edit button on an ISO list, or a tenant admin shown one on an inherited platform set.
+ * Collapsing the two would produce exactly the wrong UI in both directions: a Super User shown an
+ * Edit button on an ISO list, or a tenant user shown one on an inherited platform set.
  */
 import type { OptionSetVersion } from "./OptionSetVersion";
 
@@ -43,7 +43,7 @@ export interface OptionSetData {
   stableKey: string;
   labelEn: string;
   labelAr: string | null;
-  /** Admin-facing note on what the set is for. Optional, up to 1000 characters. */
+  /** User-facing note on what the set is for. Optional, up to 1000 characters. */
   description: string | null;
   /** See this file's header, reason 1. */
   isSystemManaged: boolean;

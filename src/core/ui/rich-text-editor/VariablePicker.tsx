@@ -226,7 +226,7 @@ export const DEFAULT_VARIABLES: VariableDefinition[] = [
     label: "Login URL",
     labelKey: "editorBlocks.variables.names.loginUrl",
     category: "system",
-    sample: "https://admin.scripe.org/login",
+    sample: "https://workspace.example/login",
     fieldType: "url",
   },
   {
@@ -234,7 +234,7 @@ export const DEFAULT_VARIABLES: VariableDefinition[] = [
     label: "Dashboard URL",
     labelKey: "editorBlocks.variables.names.dashboardUrl",
     category: "system",
-    sample: "https://admin.scripe.org/dashboard",
+    sample: "https://workspace.example/dashboard",
     fieldType: "url",
   },
   {
@@ -242,7 +242,7 @@ export const DEFAULT_VARIABLES: VariableDefinition[] = [
     label: "Unsubscribe URL",
     labelKey: "editorBlocks.variables.names.unsubscribeUrl",
     category: "system",
-    sample: "https://admin.scripe.org/unsubscribe",
+    sample: "https://workspace.example/unsubscribe",
     fieldType: "url",
   },
 ];

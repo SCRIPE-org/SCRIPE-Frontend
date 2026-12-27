@@ -201,7 +201,7 @@ export function useTenantAnalyticsViewModel() {
       suspendedTenants: suspendedCount,
       suspendedPercentage,
       churnRate: subscriptions?.churnRate30d ?? 0,
-      totalUsers: summary?.totalUsers ?? 0,
+      totalCustomerAccounts: summary?.totalCustomerAccounts ?? 0,
       loginsToday: summary?.loginsToday ?? 0,
     };
   }, [summary, rawTenants, days, subscriptions]);

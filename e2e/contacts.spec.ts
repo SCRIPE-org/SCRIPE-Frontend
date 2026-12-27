@@ -2,7 +2,7 @@ import { test, expect, Page } from "@playwright/test";
 import { execFileSync } from "child_process";
 import { randomUUID } from "crypto";
 
-interface DpapiTenantAdmin {
+interface DpapiTenantUser {
   tenantKey: string;
   email: string;
   password: string;
@@ -19,26 +19,26 @@ function mutationHeaders(accessToken: string, extra: Record<string, string> = {}
 }
 
 /**
- * Dynamically loads Tenant A and Tenant B admin credentials from the local
+ * Dynamically loads Tenant A and Tenant B user credentials from the local
  * Windows DPAPI CliXml fixture outside the repository. Zero credentials are
  * hardcoded in source files.
  */
-function loadDpapiTenantAdmins(): { alpha: DpapiTenantAdmin; beta: DpapiTenantAdmin } {
+function loadDpapiTenantUsers(): { alpha: DpapiTenantUser; beta: DpapiTenantUser } {
   const psScript = [
-    '$dirs = @((Join-Path $env:LOCALAPPDATA "SCRIPE\\PartyKernelE2E"))',
+    '$dirs = @((Join-Path $env:LOCALAPPDATA "SCRIPE\\ContactsE2E"))',
     '$pkgRoot = Join-Path $env:USERPROFILE "AppData\\Local\\Packages"',
     "if (Test-Path $pkgRoot) {",
     "  $dirs += Get-ChildItem -Path $pkgRoot -Directory -ErrorAction SilentlyContinue | ForEach-Object {",
-    '    Join-Path $_.FullName "LocalCache\\Local\\SCRIPE\\PartyKernelE2E"',
+    '    Join-Path $_.FullName "LocalCache\\Local\\SCRIPE\\ContactsE2E"',
     "  }",
     "}",
     "$files = foreach ($d in $dirs) {",
     "  if (Test-Path $d) {",
-    '    Get-ChildItem -Path $d -Filter "tenant-admins-c1-final-flow-*.xml" -File -ErrorAction SilentlyContinue',
+    '    Get-ChildItem -Path $d -Filter "tenant-users-c1-final-flow-*.xml" -File -ErrorAction SilentlyContinue',
     "  }",
     "}",
     "$latest = $files | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1",
-    'if (-not $latest) { throw "DPAPI tenant-admins fixture not found" }',
+    'if (-not $latest) { throw "DPAPI tenant-users fixture not found" }',
     "$items = Import-Clixml -Path $latest.FullName",
     "$out = foreach ($item in $items) {",
     "  [PSCustomObject]@{",
@@ -56,7 +56,7 @@ function loadDpapiTenantAdmins(): { alpha: DpapiTenantAdmin; beta: DpapiTenantAd
     ["-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
     { encoding: "utf8" },
   );
-  const items = JSON.parse(raw.trim()) as DpapiTenantAdmin[];
+  const items = JSON.parse(raw.trim()) as DpapiTenantUser[];
   const alphaKey = process.env.E2E_CONTACTS_TENANT_ALPHA ?? "contacts-e2e-alpha";
   const betaKey = process.env.E2E_CONTACTS_TENANT_BETA ?? "contacts-e2e-beta";
   const alpha = items.find((i) => i.tenantKey === alphaKey);
@@ -67,9 +67,9 @@ function loadDpapiTenantAdmins(): { alpha: DpapiTenantAdmin; beta: DpapiTenantAd
   return { alpha, beta };
 }
 
-const TENANT_ADMINS = loadDpapiTenantAdmins();
-const PARTY_API_BASE_URL = (
-  process.env.PARTY_E2E_API_BASE_URL ??
+const TENANT_USERS = loadDpapiTenantUsers();
+const CONTACT_API_BASE_URL = (
+  process.env.CONTACT_E2E_API_BASE_URL ??
   process.env.VITE_API_URL ??
   "http://localhost:5035/api"
 ).replace(/\/$/, "");
@@ -79,7 +79,7 @@ const PARTY_API_BASE_URL = (
  */
 async function loginViaUi(
   page: Page,
-  creds: DpapiTenantAdmin,
+  creds: DpapiTenantUser,
   redirectPath = "/contacts/directory",
 ) {
   const randomIp = `10.${Math.floor(Math.random() * 200) + 1}.${Math.floor(Math.random() * 200) + 1}.${Math.floor(Math.random() * 200) + 1}`;
@@ -123,7 +123,7 @@ test.describe("Contacts End-to-End Acceptance (Real UI Auth)", () => {
     page,
   }) => {
     // ── Step 1: Real UI Login as Tenant A ─────────────────────────────────────
-    await loginViaUi(page, TENANT_ADMINS.alpha);
+    await loginViaUi(page, TENANT_USERS.alpha);
 
     // Header & directory controls render truthfully
     await expect(page.locator("h1").first()).toBeVisible({ timeout: 10_000 });
@@ -214,7 +214,7 @@ test.describe("Contacts End-to-End Acceptance (Real UI Auth)", () => {
     await expect(editNameBtn).toBeVisible({ timeout: 10_000 });
     await editNameBtn.click();
 
-    const editFullNameInput = page.locator("#edit-party-fullname");
+    const editFullNameInput = page.locator("#edit-contact-fullname");
     await expect(editFullNameInput).toBeVisible({ timeout: 5_000 });
 
     // Fetch current Person rowVersion and execute an out-of-band concurrent update
@@ -240,9 +240,9 @@ test.describe("Contacts End-to-End Acceptance (Real UI Auth)", () => {
     );
     expect([200, 204]).toContain(concurrentUpdateRes.status());
 
-    // Now submit the open EditPartyDialog (which holds the stale rowVersion in profileQuery.data)
+    // Now submit the open EditContactDialog (which holds the stale rowVersion in profileQuery.data)
     await editFullNameInput.fill(`${personFullName} StaleAttempt`);
-    const editDisplayNameInput = page.locator("#edit-party-name");
+    const editDisplayNameInput = page.locator("#edit-contact-name");
     await editDisplayNameInput.fill(`Amira Stale ${uniqueTimestamp}`);
 
     const stalePutPromise = page.waitForResponse(
@@ -256,7 +256,7 @@ test.describe("Contacts End-to-End Acceptance (Real UI Auth)", () => {
     const stalePutRes = await stalePutPromise;
     expect(stalePutRes.status()).toBe(409);
 
-    // Verify inline conflict error banner remains visible inside EditPartyDialog even after profile refetch
+    // Verify inline conflict error banner remains visible inside EditContactDialog even after profile refetch
     await page.waitForLoadState("networkidle");
     await expect(
       page.locator("form").getByText(/changed after it was read|modified by another|conflict/i),
@@ -395,7 +395,7 @@ test.describe("Contacts End-to-End Acceptance (Real UI Auth)", () => {
 
     await expect(page.locator("text=Customer").first()).toBeVisible({ timeout: 10_000 });
 
-    // ── Step 7: Relationships Tab Lifecycle via Universal PartyPicker ─────────
+    // ── Step 7: Relationships Tab Lifecycle via Universal ContactPicker ─────────
     const relsTab = page
       .locator("[role='tab'][value='relationships'], [role='tab'][data-value='relationships']")
       .or(page.getByRole("tab", { name: /relationships|العلاقات/i }))
@@ -408,7 +408,7 @@ test.describe("Contacts End-to-End Acceptance (Real UI Auth)", () => {
     await addRelBtn.click();
 
     const pickerTrigger = page
-      .locator("[data-testid='party-picker-trigger'], [role='combobox']")
+      .locator("[data-testid='contact-picker-trigger'], [role='combobox']")
       .first();
     await expect(pickerTrigger).toBeVisible({ timeout: 5_000 });
     await pickerTrigger.click();
@@ -420,7 +420,7 @@ test.describe("Contacts End-to-End Acceptance (Real UI Auth)", () => {
     if (await pickerOption.isVisible({ timeout: 3_000 })) {
       await pickerOption.click();
     } else {
-      const pickerSearch = page.locator("[data-testid='party-picker-search-input']");
+      const pickerSearch = page.locator("[data-testid='contact-picker-search-input']");
       if (await pickerSearch.isVisible()) {
         await pickerSearch.fill(uniqueTimestamp);
         await page.waitForTimeout(500);
@@ -475,7 +475,7 @@ test.describe("Contacts End-to-End Acceptance (Real UI Auth)", () => {
 
     // Clear Tenant A session and log in via real /login UI as Tenant B
     await context.clearCookies();
-    await loginViaUi(page, TENANT_ADMINS.beta);
+    await loginViaUi(page, TENANT_USERS.beta);
 
     // Verify Tenant A's created Person and Organization are NOT visible in Tenant B directory
     await expect(page.locator(`text=${personFullName}`)).toHaveCount(0);
@@ -517,17 +517,17 @@ test.describe("Contacts End-to-End Acceptance (Real UI Auth)", () => {
       expect(crossTenantDeleteRes.status()).toBe(404);
 
       await page.goto(`/contacts/directory/${createdPersonId}`);
-      await expect(page.locator("text=Party Profile Not Found")).toBeVisible({
+      await expect(page.locator("text=Contact Profile Not Found")).toBeVisible({
         timeout: 15_000,
       });
     }
   });
 
-  test("3. Universal PartyPicker Self-Relationship Guard & Robustness", async ({ page }) => {
-    await loginViaUi(page, TENANT_ADMINS.alpha);
+  test("3. Universal ContactPicker Self-Relationship Guard & Robustness", async ({ page }) => {
+    await loginViaUi(page, TENANT_USERS.alpha);
 
     if (!createdPersonId) {
-      const firstRow = page.locator("tbody tr, [data-testid='party-row']").first();
+      const firstRow = page.locator("tbody tr, [data-testid='contact-row']").first();
       await firstRow.click();
       await page.waitForURL(
         (url) =>
@@ -572,7 +572,7 @@ test.describe("Contacts End-to-End Acceptance (Real UI Auth)", () => {
   test("4. Responsive Mobile Viewport & Arabic RTL Layout Verification", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
 
-    await loginViaUi(page, TENANT_ADMINS.alpha);
+    await loginViaUi(page, TENANT_USERS.alpha);
 
     const header = page.locator("h1").first();
     await expect(header).toBeVisible({ timeout: 10_000 });
@@ -607,7 +607,7 @@ test.describe("Contacts End-to-End Acceptance (Real UI Auth)", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await loginViaUi(page, TENANT_ADMINS.alpha);
+    await loginViaUi(page, TENANT_USERS.alpha);
 
     const accessToken = await page.evaluate(() => sessionStorage.getItem("dev_access_token"));
     expect(accessToken).toBeTruthy();
@@ -671,7 +671,7 @@ test.describe("Contacts End-to-End Acceptance (Real UI Auth)", () => {
     await expect(page.locator("text=Noor").first()).toBeVisible();
     await expect(page.locator("text=Al-Rashid").first()).toBeVisible();
 
-    // Edit Person DOB roundtrip via EditPartyDialog
+    // Edit Person DOB roundtrip via EditContactDialog
     const editPersonBtn = page.getByRole("button", { name: /edit name|تعديل الاسم/i });
     await expect(editPersonBtn).toBeVisible({ timeout: 5_000 });
     await editPersonBtn.click();
@@ -731,7 +731,7 @@ test.describe("Contacts End-to-End Acceptance (Real UI Auth)", () => {
     await expect(page.locator(`text=${c11OrgTaxId}`).first()).toBeVisible({ timeout: 10_000 });
     await expect(page.locator(`text=${c11OrgLegalName}`).first()).toBeVisible();
 
-    // Edit Organization LegalName and TaxId via EditPartyDialog
+    // Edit Organization LegalName and TaxId via EditContactDialog
     const editOrgBtn = page.getByRole("button", { name: /edit name|تعديل الاسم/i });
     await editOrgBtn.click();
 
@@ -785,7 +785,7 @@ test.describe("Contacts End-to-End Acceptance (Real UI Auth)", () => {
       .getByRole("button", { name: /save|إضافة|حفظ/i })
       .click();
 
-    // Client-side party-type compatibility guard blocks Guardian on Organization
+    // Client-side contact-type compatibility guard blocks Guardian on Organization
     await expect(page.getByRole("alert")).toContainText(
       /Guardian relationships can only be established between Person contacts/i,
     );
@@ -895,7 +895,7 @@ test.describe("Contacts End-to-End Acceptance (Real UI Auth)", () => {
     const postSeedCountJson = await postSeedCountRes.json();
     expect(postSeedCountJson.totalCount).toBeGreaterThanOrEqual(152);
 
-    // Create the >150th contact with ContactPoint and PartyRole
+    // Create the >150th contact with ContactPoint and ContactRole
     const deepCreateRes = await page.request.post("http://localhost:5179/api/v1/contacts/people", {
       headers: mutationHeaders(accessToken!, {
         "Idempotency-Key": `deep-contact-${uniqueTimestamp}`,
@@ -968,26 +968,26 @@ test.describe("Contacts End-to-End Acceptance (Real UI Auth)", () => {
   test("Quick Contact Lookup searches the authorized API result and opens its profile", async ({
     page,
   }) => {
-    await loginViaUi(page, TENANT_ADMINS.alpha);
+    await loginViaUi(page, TENANT_USERS.alpha);
     const accessToken = await page.evaluate(() => sessionStorage.getItem("dev_access_token"));
     expect(accessToken).toBeTruthy();
 
     const fullName = `Quick Lookup ${randomUUID()}`;
-    let encryptedPartyId = "";
+    let encryptedContactId = "";
     try {
-      const createResponse = await page.request.post(`${PARTY_API_BASE_URL}/v1/contacts/people`, {
+      const createResponse = await page.request.post(`${CONTACT_API_BASE_URL}/v1/contacts/people`, {
         headers: mutationHeaders(accessToken!, {
           "Idempotency-Key": `quick-lookup-${randomUUID()}`,
         }),
         data: { fullName },
       });
       expect([200, 201]).toContain(createResponse.status());
-      encryptedPartyId = (await createResponse.json()).id;
-      expect(encryptedPartyId).toBeTruthy();
+      encryptedContactId = (await createResponse.json()).id;
+      expect(encryptedContactId).toBeTruthy();
 
       await page.goto("/contacts/directory");
-      await expect(page.getByTestId("open-party-picker-btn")).toBeVisible();
-      await page.getByTestId("open-party-picker-btn").click();
+      await expect(page.getByTestId("open-contact-picker-btn")).toBeVisible();
+      await page.getByTestId("open-contact-picker-btn").click();
 
       const searchInput = page.locator("[role='combobox'][aria-controls='quick-lookup-listbox']");
       await expect(searchInput).toBeVisible();
@@ -1000,7 +1000,7 @@ test.describe("Contacts End-to-End Acceptance (Real UI Auth)", () => {
       const lookupResponse = await lookupResponsePromise;
       expect(lookupResponse.status()).toBe(200);
       const lookupBody = await lookupResponse.json();
-      expect(lookupBody.items.some((item: { id: string }) => item.id === encryptedPartyId)).toBe(
+      expect(lookupBody.items.some((item: { id: string }) => item.id === encryptedContactId)).toBe(
         true,
       );
 
@@ -1008,13 +1008,13 @@ test.describe("Contacts End-to-End Acceptance (Real UI Auth)", () => {
       await expect(matchingOption).toBeVisible();
       await matchingOption.click();
       await page.waitForURL((url) =>
-        url.pathname.endsWith(`/contacts/directory/${encryptedPartyId}`),
+        url.pathname.endsWith(`/contacts/directory/${encryptedContactId}`),
       );
       await expect(page.getByText(fullName, { exact: true }).first()).toBeVisible();
     } finally {
-      if (encryptedPartyId) {
+      if (encryptedContactId) {
         const deleteResponse = await page.request.delete(
-          `${PARTY_API_BASE_URL}/v1/contacts/${encryptedPartyId}`,
+          `${CONTACT_API_BASE_URL}/v1/contacts/${encryptedContactId}`,
           { headers: mutationHeaders(accessToken!) },
         );
         expect([200, 204]).toContain(deleteResponse.status());

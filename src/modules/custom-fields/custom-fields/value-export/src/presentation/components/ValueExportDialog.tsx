@@ -60,7 +60,7 @@ export function ValueExportDialog({ open, onOpenChange }: ValueExportDialogProps
 
   const handleOpenChange = React.useCallback(
     (next: boolean) => {
-      // Reset on CLOSE, not on open: a dialog that clears itself while the admin is reading which
+      // Reset on CLOSE, not on open: a dialog that clears itself while the user is reading which
       // file just landed would erase the only report of it.
       if (!next) vm.reset();
       onOpenChange(next);

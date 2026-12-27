@@ -31,7 +31,7 @@ import { useAppStore } from "@core/store/useAppStore";
 import { useServices } from "@core/providers/service-provider";
 import { usePermissions } from "@core/hooks/use-permissions";
 import { useNavigation } from "@core/providers/navigation-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import {
   ALL_AUTH_PAGES,
   type GuardOutcome,
@@ -85,6 +85,7 @@ function renderLoadingScreen() {
 }
 
 export function RouteGuard({ children }: RouteGuardProps) {
+  const principalType = useAppStore((state) => state.principalType);
   const isAuthenticated = useAppStore((state) => state.isAuthenticated);
   const isAuthTransitioning = useAppStore((state) => state.isAuthTransitioning ?? false);
   const hasHydrated = useAppStore((state) => state._hasHydrated);
@@ -94,7 +95,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
   const requireMfaEnrollment = useAppStore((state) => state.requireMfaEnrollment);
   const username = useAppStore((state) => state.user?.username ?? "");
 
-  const { activeTenantId } = useAdminContext();
+  const { activeTenantId } = useUserContext();
   const { refreshNavigation } = useNavigation();
   const { authRepository } = useServices();
   const { canAccessPage } = usePermissions();
@@ -157,6 +158,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
   const targetKey = [
     normalizedPath,
     contextKey,
+    principalType ?? "",
     permissionsKey,
     isAuthenticated ? "1" : "0",
     subscriptionStatus ?? "",
@@ -227,6 +229,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
           isUnknownRoute,
           contextKey,
           activeTenantId,
+          principalType,
           isAuthenticated,
           isAuthTransitioning,
           hasUser: Boolean(username),

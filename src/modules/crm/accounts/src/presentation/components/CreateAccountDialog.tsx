@@ -22,7 +22,7 @@ import { CustomFieldsSection } from "@core/crud/customFieldsExtension";
 import { CRM_CURRENCY_OPTIONS, CrmEntitySearchSelect } from "@modules/crm/shared";
 import type {
   CreateAccountInput,
-  CrmCandidatePartyLookup,
+  CrmCandidateContactLookup,
 } from "../../domain/entities/AccountEntity";
 
 interface CreateAccountDialogProps {
@@ -32,12 +32,12 @@ interface CreateAccountDialogProps {
     input: CreateAccountInput,
     customFieldValues?: Record<string, unknown>,
   ) => Promise<boolean>;
-  onLookupOrganizations?: (search?: string) => Promise<CrmCandidatePartyLookup[]>;
+  onLookupOrganizations?: (search?: string) => Promise<CrmCandidateContactLookup[]>;
   isSubmitting: boolean;
   error: string | null;
 }
 
-/** Modal dialog for creating a CRM Account from an existing Party or inline organization. */
+/** Modal dialog for creating a CRM Account from an existing Contact or inline organization. */
 export function CreateAccountDialog({
   open,
   onOpenChange,
@@ -49,7 +49,7 @@ export function CreateAccountDialog({
   const isRtl = language === "ar";
 
   const [mode, setMode] = useState<"create" | "select">("create");
-  const [partyId, setPartyId] = useState("");
+  const [canonicalContactId, setContactId] = useState("");
   const [organizationNameEn, setOrganizationNameEn] = useState("");
   const [organizationNameAr, setOrganizationNameAr] = useState("");
   const [email, setEmail] = useState("");
@@ -62,7 +62,7 @@ export function CreateAccountDialog({
 
   const resetForm = () => {
     setMode("create");
-    setPartyId("");
+    setContactId("");
     setOrganizationNameEn("");
     setOrganizationNameAr("");
     setEmail("");
@@ -82,7 +82,7 @@ export function CreateAccountDialog({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setValidationError(null);
-    if (mode === "select" && !partyId.trim()) {
+    if (mode === "select" && !canonicalContactId.trim()) {
       setValidationError(t("crmAccounts.create.organizationSelectRequired"));
       return;
     }
@@ -92,7 +92,7 @@ export function CreateAccountDialog({
     }
     const ok = await onSubmit(
       {
-        partyId: mode === "select" ? partyId.trim() : undefined,
+        canonicalContactId: mode === "select" ? canonicalContactId.trim() : undefined,
         organizationNameEn: mode === "create" ? organizationNameEn.trim() : undefined,
         organizationNameAr:
           mode === "create" && organizationNameAr.trim() ? organizationNameAr.trim() : undefined,
@@ -232,9 +232,9 @@ export function CreateAccountDialog({
               </Label>
               <CrmEntitySearchSelect
                 id="account-org-select"
-                entityKind="party"
-                value={partyId}
-                onChange={(val) => setPartyId(val)}
+                entityKind="canonicalContact"
+                value={canonicalContactId}
+                onChange={(val) => setContactId(val)}
                 placeholder={t("crmAccounts.create.chooseOrganization")}
                 allowClear
                 disabled={isSubmitting}

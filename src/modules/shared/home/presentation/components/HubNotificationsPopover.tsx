@@ -19,7 +19,7 @@ import type {
 
 /** Props for {@link HubNotificationsPopover}. */
 export interface HubNotificationsPopoverProps {
-  /** Whether the active session is an admin impersonation session. */
+  /** Whether the active session is a user impersonation session. */
   isImpersonating: boolean;
   /** Personal notifications feed returned by `useHubPersonalFeeds`. */
   notifications?: HubNotificationsFeed;

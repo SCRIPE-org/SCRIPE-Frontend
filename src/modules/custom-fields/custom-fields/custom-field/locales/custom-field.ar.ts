@@ -561,7 +561,7 @@ export const ar = {
       tenant:
         "هذا التعريف يخص المستأجر الذي تعرضه الآن فقط. تعرض نماذج المستأجر أيضًا الحقول العامة الموروثة.",
     },
-    // Shown on the definitions screen when a Super Admin has no tenant
+    // Shown on the definitions screen when a Super User has no tenant
     // context — the exact same form creates a GLOBAL definition here,
     // with no other visual difference from a tenant-scoped one.
     platformContext: {
@@ -570,7 +570,7 @@ export const ar = {
         "أي حقل تنشئه هنا يكون عامًا: يُطبَّق تلقائيًا على كل مستأجر، وليس مقتصرًا على واحد. إذا كنت تقصد إنشاء حقل خاص بمستأجر معيّن، ادخل إلى سياق ذلك المستأجر أولاً.",
     },
 
-    // يظهر بجانب مفتاح "عام" وقت الإنشاء — يُعرض فقط لمسؤول عام (Super Admin).
+    // يظهر بجانب مفتاح "عام" وقت الإنشاء — يُعرض فقط لمسؤول عام (Super User).
     isGlobalDescription: {
       platformContext: "لم يتم تحديد أي مستأجر، لذا هذا التعريف يكون عامًا دائمًا.",
       tenantContext:

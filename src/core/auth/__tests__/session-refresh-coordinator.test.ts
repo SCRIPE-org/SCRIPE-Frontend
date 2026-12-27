@@ -92,6 +92,24 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     restoreDescriptor(window, "localStorage", originalStorageDescriptor);
   });
 
+  it("releases session generation listeners on unmount and ignores repeated login events", async () => {
+    installSharedBroadcastChannelBus();
+    const coord = await import("@core/auth/session-refresh-coordinator");
+    const { authBroadcast } = await import("@core/common/broadcast-auth");
+    const notify = vi.fn();
+    const unsubscribe = coord.subscribeSessionAuthGeneration(notify);
+
+    authBroadcast.reconcileSessionInstanceId("2.user", { invalidateActiveFlights: true });
+    authBroadcast.reconcileSessionInstanceId("2.user", { invalidateActiveFlights: true });
+    expect(notify).toHaveBeenCalledTimes(1);
+    coord.resetSessionRefreshCoordinator();
+    expect(notify).toHaveBeenCalledTimes(2);
+
+    unsubscribe();
+    coord.recordRefreshSuccess();
+    expect(notify).toHaveBeenCalledTimes(2);
+  });
+
   it("deduplicates concurrent in-tab triggers onto a single network refresh", async () => {
     installSharedLockManager();
     installSharedBroadcastChannelBus();
@@ -242,7 +260,7 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     const { authBroadcast: receiver } = await import("@core/common/broadcast-auth");
     const { useAppStore } = await import("@core/store/useAppStore");
     useAppStore.setState({
-      user: { id: "aead-id-tab-b", tenantId: "tenant-1", username: "admin@scripe" } as never,
+      user: { id: "aead-id-tab-b", tenantId: "tenant-1", username: "user@scripe" } as never,
     });
 
     const received: string[] = [];
@@ -250,11 +268,11 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     sender.broadcastTokenRefreshed("tok-compatible", undefined, {
       tenantId: "tenant-1",
       principalId: "aead-id-tab-a",
-      principalUsername: "admin@scripe",
+      principalUsername: "user@scripe",
     });
     sender.broadcastTokenRefreshed("tok-wrong-tenant", undefined, {
       tenantId: "tenant-2",
-      principalUsername: "admin@scripe",
+      principalUsername: "user@scripe",
     });
     expect(received).toEqual(["tok-compatible"]);
     unsub();
@@ -692,6 +710,7 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     authBroadcast.setSessionInstanceId(null);
     useAppStore.setState({
       isAuthenticated: true,
+      principalType: "user",
       user: { id: "u-1", tenantId: "t-1", username: "alice" } as never,
     });
     window.localStorage.setItem("scr_auth_session_instance", "5.b");
@@ -703,6 +722,20 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
       }),
     );
     const loginGenBeforeHydration = coord.getSessionLoginGeneration();
+    // A v2 hint without an explicit account family cannot bind the tab to a session.
+    authBroadcast.syncInstanceIdFromOriginIfCompatible();
+    expect(authBroadcast.getSessionInstanceId()).toBeNull();
+    window.localStorage.setItem(
+      "app-storage",
+      JSON.stringify({
+        version: 2,
+        state: {
+          isAuthenticated: true,
+          principalType: "user",
+          user: { id: "u-1", tenantId: "t-1" },
+        },
+      }),
+    );
     authBroadcast.syncInstanceIdFromOriginIfCompatible();
     expect(authBroadcast.getSessionInstanceId()).toBe("5.b");
     expect(coord.getSessionLoginGeneration()).toBe(loginGenBeforeHydration);
@@ -754,7 +787,7 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     broadcastMismatchSpy.mockRestore();
 
     // Bootstrap (tokenBeforeWait === null) still detects same-space scope sub mismatch,
-    // while allowing raw-UUID JWT claims alongside AES-GCM encrypted AdminResponse scope ids.
+    // while allowing raw-UUID JWT claims alongside AES-GCM encrypted UserResponse scope ids.
     secureTokenService.clearTokens();
     const bootstrapMismatchBroadcast = vi.spyOn(authBroadcast, "broadcastTokenRefreshed");
     await expect(
@@ -778,12 +811,13 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
         version: 2,
         state: {
           isAuthenticated: true,
-          user: { id: "enc_admin_ciphertext_01", tenantId: "enc_tenant_ciphertext_01" },
+          principalType: "user",
+          user: { id: "enc_user_ciphertext_01", tenantId: "enc_tenant_ciphertext_01" },
         },
       }),
     );
-    setActivePrincipalKey("v2:user:enc_tenant_ciphertext_01:enc_admin_ciphertext_01");
-    const encryptedAdminScopeToken = [
+    setActivePrincipalKey("v2:user:enc_tenant_ciphertext_01:enc_user_ciphertext_01");
+    const encryptedUserScopeToken = [
       toB64Url({ alg: "HS256" }),
       toB64Url({
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier":
@@ -798,16 +832,16 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
         coord.coordinateSessionRefresh({
           scope: {
             tenantId: "enc_tenant_ciphertext_01",
-            principalId: "enc_admin_ciphertext_01",
+            principalId: "enc_user_ciphertext_01",
             sessionInstanceId: "2.new",
           },
           executeRefresh: async () => ({
-            accessToken: encryptedAdminScopeToken,
+            accessToken: encryptedUserScopeToken,
             value: "ok",
           }),
         }),
-      ).resolves.toMatchObject({ source: "network", accessToken: encryptedAdminScopeToken });
-      expect(secureTokenService.getAccessToken()).toBe(encryptedAdminScopeToken);
+      ).resolves.toMatchObject({ source: "network", accessToken: encryptedUserScopeToken });
+      expect(secureTokenService.getAccessToken()).toBe(encryptedUserScopeToken);
       secureTokenService.clearTokens();
       // Clearing local tokens immediately in the same millisecond must never re-adopt the wiped self-token.
       const postClearRefresh = vi.fn(async () => ({
@@ -817,7 +851,7 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
       const postClearRes = await coord.coordinateSessionRefresh({
         scope: {
           tenantId: "enc_tenant_ciphertext_01",
-          principalId: "enc_admin_ciphertext_01",
+          principalId: "enc_user_ciphertext_01",
           sessionInstanceId: "2.new",
         },
         executeRefresh: postClearRefresh,

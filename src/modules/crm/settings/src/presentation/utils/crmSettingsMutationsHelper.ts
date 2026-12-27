@@ -25,7 +25,7 @@ export function buildTenantSettingsUpdatePayload(
     allowUserCurrencyOverride: next.allowUserCurrencyOverride,
     snapshotExchangeRateOnDealCreation: next.snapshotExchangeRateOnDealCreation,
     stageGateStrictness: next.stageGateStrictness,
-    requireVerifiedPartyOnProposal: next.requirePartyOnProposal,
+    requireVerifiedContactOnProposal: next.requireContactOnProposal,
     requireCloseNotesOnWin: next.requireCloseNotesOnWin,
     defaultLeadSource: stripHtmlTags(next.defaultLeadSource).trim(),
     slaLeadResponseHours: next.slaLeadResponseHours,
@@ -36,7 +36,7 @@ export function buildTenantSettingsUpdatePayload(
     enableVenueAcademyCommercialHandoff: next.enableVenueAcademyCommercialHandoff,
     autoCreateWorkItemsOnStageMove: next.autoCreateWorkItemsOnStageMove,
     defaultCommunicationChannel: next.defaultCommunicationChannel,
-    autoSyncPartyKernelOnConvert: next.autoSyncPartyKernelOnConvert,
+    autoSyncContactsOnConvert: next.autoSyncContactsOnConvert,
     leadVisibilityDefault: next.leadVisibilityDefault,
     opportunityVisibilityDefault: next.opportunityVisibilityDefault,
     accountVisibilityDefault: next.accountVisibilityDefault,
@@ -184,8 +184,8 @@ export function buildSettingsCardModel(params: {
       updateSettings({ showOriginalCurrencyOnConverted: enabled }),
     setStageGateStrictness: (mode: CrmStageGateStrictness) =>
       patchDraft({ stageGateStrictness: mode }),
-    setRequirePartyOnProposal: (required: boolean) =>
-      patchDraft({ requirePartyOnProposal: required }),
+    setRequireContactOnProposal: (required: boolean) =>
+      patchDraft({ requireContactOnProposal: required }),
     setRequireCloseNotesOnWin: (required: boolean) =>
       patchDraft({ requireCloseNotesOnWin: required }),
     setDefaultLeadSource: (source: string) => patchDraft({ defaultLeadSource: source }),

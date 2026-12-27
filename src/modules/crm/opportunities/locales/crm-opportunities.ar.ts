@@ -42,7 +42,7 @@ export const ar = {
       activity: "النشاط",
       dealKind: "نوع الصفقة",
       targetClose: "تاريخ الإغلاق المستهدف",
-      party: "الحساب / جهة الاتصال",
+      contact: "الحساب / جهة الاتصال",
       owner: "المسؤول",
       createdAt: "تاريخ الإنشاء",
       boardApprovalRef: "مرجع موافقة المجلس",
@@ -87,8 +87,8 @@ export const ar = {
       viewMode: "نمط العرض",
       viewTable: "جدول",
       viewKanban: "كانبان",
-      partyVerified: "مرتبط",
-      partyUnlinked: "غير مرتبط",
+      contactVerified: "مرتبط",
+      contactUnlinked: "غير مرتبط",
       moveForward: "تقديم للمرحلة التالية",
       moveBackward: "إرجاع للمرحلة السابقة",
       proposalGateWarning: "يتطلب ربط حساب أو جهة اتصال قبل الانتقال لمرحلة عرض السعر",
@@ -97,12 +97,12 @@ export const ar = {
       totalValue: "الإجمالي",
       stageMoveFailed: "تم رفض تغيير المرحلة",
       stageMoveSuccess: "تم تحديث مرحلة الصفقة بنجاح",
-      unlinkedPartyAlert:
+      unlinkedContactAlert:
         "لا يمكن نقل الصفقة إلى مرحلة العرض أو ما بعدها بدون ربط حساب أو جهة اتصال.",
       cantMoveHere: "لا يمكن النقل إلى هنا",
       currentStage: "المرحلة الحالية",
       pillDirectMove: "انتقال مباشر",
-      pillStageGateParty: "بوابة المرحلة: يتطلب حساب أو جهة اتصال",
+      pillStageGateContact: "بوابة المرحلة: يتطلب حساب أو جهة اتصال",
       pillStageGatePrompt: "بوابة المرحلة: مراجعة مطلوبة",
       reasonNoUpdatePermission: "صلاحية تحديث الفرص مطلوبة لنقل الصفقات.",
       reasonBackwardOverride: "الانتقال العكسي يتطلب صلاحية تجاوز المرحلة.",
@@ -123,10 +123,10 @@ export const ar = {
       swimlaneOwnerPrefix: "المسؤول:",
       swimlaneUnassigned: "غير معين",
       swimlaneAccountPrefix: "الحساب:",
-      swimlanePartyPrefix: "الطرف:",
+      swimlaneContactPrefix: "الطرف:",
       swimlaneUnlinkedAccount: "حساب غير مرتبط / عميل محتمل",
       assignedOwnerFallback: "ممثل المبيعات المسؤول",
-      linkedPartyFallback: "حساب عميل مرتبط",
+      linkedContactFallback: "حساب عميل مرتبط",
       approachingSlaTooltip: "تقترب من حد SLA: {{ageDays}} يوم / {{slaDays}} يوم",
       swimlaneDealsAcross: "صفقات عبر",
       swimlaneCountUnit: "خطوط تقسيم",
@@ -139,7 +139,7 @@ export const ar = {
       dropHere: "أفلت هنا",
       addDeal: "إضافة فرصة",
     },
-    admin: {
+    user: {
       labelEn: "اسم الحالة (EN)",
       labelAr: "اسم الحالة (AR)",
       sortOrder: "الترتيب",
@@ -155,7 +155,7 @@ export const ar = {
         amountLabel: "القيمة التقديرية",
         amountPlaceholder: "150000",
         amountRequired: "مطلوب إدخال قيمة تقديرية صالحة (0 أو أكثر)",
-        partyRequiredError:
+        contactRequiredError:
           "يلزم ربط حساب أو جهة اتصال عند إنشاء صفقة في مرحلة عرض السعر أو التفاوض.",
         currencyLabel: "العملة",
         dealKindLabel: "نوع الصفقة",
@@ -166,11 +166,11 @@ export const ar = {
         directRationalePlaceholder: "ملاحظات حول مصدر الصفقة أو السياق التجاري...",
         rationaleLabel: "سياق الصفقة والملاحظات",
         rationalePlaceholder: "ملاحظات حول متطلبات الصفقة أو السياق التجاري...",
-        partyIdLabel: "الحساب أو جهة الاتصال المرتبطة",
-        partyIdPlaceholder: "اختر حساباً أو جهة اتصال...",
-        partySearchPlaceholder: "تصفية الحسابات أو جهات الاتصال...",
+        contactIdLabel: "الحساب أو جهة الاتصال المرتبطة",
+        contactIdPlaceholder: "اختر حساباً أو جهة اتصال...",
+        contactSearchPlaceholder: "تصفية الحسابات أو جهات الاتصال...",
         noAccountOption: "بدون ربط حالياً (الربط لاحقاً)",
-        partyRequiredHint: "يتطلب الانتقال إلى مرحلة عرض السعر أو التفاوض ربط حساب أو جهة اتصال.",
+        contactRequiredHint: "يتطلب الانتقال إلى مرحلة عرض السعر أو التفاوض ربط حساب أو جهة اتصال.",
         autoConvertedToBase: "تم التحويل تلقائياً لعملة النظام الأساسية",
         submit: "إنشاء الفرصة",
       },
@@ -184,7 +184,7 @@ export const ar = {
         transitionNoteLabel: "ملاحظات الانتقال للمرحلة التالية",
         transitionNotePlaceholder: "سجل أبرز المخرجات أو ملاحظات العميل أو متطلبات المرحلة...",
         overrideNotice: "يتطلب الإرجاع للخلف أو تخطي المراحل تدوين سبب الانتقال في سجل تدقيق الصفقة.",
-        partyNotice: "يتطلب الانتقال إلى مرحلة عرض السعر أو التفاوض اختيار حساب أو جهة اتصال أدناه.",
+        contactNotice: "يتطلب الانتقال إلى مرحلة عرض السعر أو التفاوض اختيار حساب أو جهة اتصال أدناه.",
         selectStakeholderRole: "اختر دور صاحب المصلحة...",
         submit: "تأكيد تغيير المرحلة",
         accountContactRequired: "الحساب / جهة الاتصال مطلوبة",
@@ -236,9 +236,9 @@ export const ar = {
         lossReasonPlaceholder: "مثال: تقليص الميزانية، المنافس، التوقيت",
         competitorLabel: "اسم المنافس",
         competitorPlaceholder: "مطلوب في حال كانت الخسارة لصالح منافس...",
-        partyRequiredNotice: "الإغلاق كفوز يتطلب ربط حساب أو جهة اتصال معتمدة بالفرصة.",
-        partyRequiredAlertTitle: "يتطلب التحقق من الحساب أو جهة الاتصال:",
-        partyRequiredAlertBody:
+        contactRequiredNotice: "الإغلاق كفوز يتطلب ربط حساب أو جهة اتصال معتمدة بالفرصة.",
+        contactRequiredAlertTitle: "يتطلب التحقق من الحساب أو جهة الاتصال:",
+        contactRequiredAlertBody:
           "يجب ربط حساب معتمد أو جهة اتصال قبل إغلاق هذه الفرصة كرابحة. اربط حساباً أو جهة اتصال أولاً، أو أغلقها كخاسرة.",
         closeNotesRequiredWon: "ملاحظات الإغلاق مطلوبة عند إغلاق الفرصة كرابحة.",
         lossReasonRequiredLost: "رمز سبب الخسارة مطلوب عند الإغلاق كخاسرة.",
@@ -299,7 +299,7 @@ export const ar = {
           team4: "الحسابات الإقليمية الرئيسية",
         },
       },
-      pipelineAdmin: {
+      pipelineUser: {
         title: "إدارة مسار المبيعات الافتراضي",
         description:
           "تخصيص مسميات المراحل وترتيبها ونسب الفوز وحقول الانتقال الإلزامية للمسار التجاري.",
@@ -314,14 +314,14 @@ export const ar = {
         preProposalRuleWarning:
           "يجب أن تسبق مرحلة واحدة على الأقل من مراحل ما قبل المقترح (الاستكشاف أو التأهيل أو ملاءمة الحل) مرحلة عرض السعر.",
         invalidOrderWarning: "يجب أن يكون ترتيب المراحل تسلسلياً فريداً من 1 إلى 5.",
-        partyReorderWarning:
+        contactReorderWarning:
           "لا يمكن إعادة ترتيب المراحل طالما توجد صفقات مفتوحة غير مرتبطة بحسابات في مرحلة العرض أو بعدها.",
         save: "حفظ المسار",
         saving: "جارٍ الحفظ...",
         exitFields: {
           estimatedAmount: "القيمة التقديرية للصفقة",
           targetCloseDate: "تاريخ الإغلاق المستهدف",
-          partyId: "ربط الحساب أو جهة الاتصال",
+          canonicalContactId: "ربط الحساب أو جهة الاتصال",
           primaryContactRole: "دور جهة الاتصال الرئيسية",
           solutionFitConfirmed: "تأكيد ملاءمة الحل",
         },
@@ -415,7 +415,7 @@ export const ar = {
       commercial: "البنود التجارية ولجنة الشراء",
       activity: "سجل الأنشطة والتدقيق",
     },
-    pipelineAdmin: {
+    pipelineUser: {
       moveUp: "تقديم المرحلة للأعلى",
       moveDown: "تأخير المرحلة للأسفل",
       optionalPlaceholder: "اختياري",

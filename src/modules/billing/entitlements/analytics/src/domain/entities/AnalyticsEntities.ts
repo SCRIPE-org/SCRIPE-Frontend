@@ -416,7 +416,7 @@ export interface TenantHealthScoreData {
   activeSubscriptions: number;
   activeUserCount: number;
   totalUserCount: number;
-  adminLoginCount: number;
+  userLoginCount: number;
   lastSnapshotMonth: string;
 }
 
@@ -457,8 +457,8 @@ export class TenantHealthScore {
   get totalUserCount() {
     return this.data.totalUserCount;
   }
-  get adminLoginCount() {
-    return this.data.adminLoginCount;
+  get userLoginCount() {
+    return this.data.userLoginCount;
   }
   get lastSnapshotMonth() {
     return this.data.lastSnapshotMonth;

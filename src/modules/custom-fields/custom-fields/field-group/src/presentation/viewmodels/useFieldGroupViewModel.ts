@@ -1,7 +1,7 @@
 /**
  * FieldGroup ViewModel
  *
- * State management for the Field Groups admin screen: entity type discovery,
+ * State management for the Field Groups user screen: entity type discovery,
  * entity-type scoped group lists, and CRUD operations (create, update, delete, reorder).
  */
 "use client";
@@ -38,19 +38,19 @@ export function useFieldGroupViewModel(entityTypeKey: string) {
   const { fieldGroupRepository, customFieldRepository } = getCustomFieldsContainer();
   const { t } = useI18n();
   const queryClient = useQueryClient();
-  const { isSuperAdmin } = usePermissions();
+  const { isSuperUser } = usePermissions();
   const { isInTenantWorld, currentTenant } = useTenantContext();
   const tenantId = currentTenant?.id ?? null;
 
   /**
-   * Super Admins operating outside a tenant scope act in platform context.
+   * Super Users operating outside a tenant scope act in platform context.
    * Entities created in this context are platform-owned.
    */
-  const isPlatformContext = isSuperAdmin && !isInTenantWorld;
+  const isPlatformContext = isSuperUser && !isInTenantWorld;
 
   /**
    * Determines whether the current user has permission to mutate a given group.
-   * Tenant administrators can mutate tenant-owned groups, while platform groups require platform context.
+   * Tenant operators can mutate tenant-owned groups, while platform groups require platform context.
    */
   const canMutate = useCallback(
     (group: FieldGroup) => isPlatformContext || !group.isGlobal,
@@ -165,7 +165,7 @@ export function useFieldGroupViewModel(entityTypeKey: string) {
     refetchGroups,
 
     isPlatformContext,
-    isSuperAdmin,
+    isSuperUser,
     canMutate,
     canMoveUp,
     canMoveDown,

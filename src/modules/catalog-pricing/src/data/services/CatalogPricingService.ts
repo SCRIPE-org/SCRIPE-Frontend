@@ -90,7 +90,7 @@ export class CatalogPricingService implements ICatalogPricingService {
       {
         offeringId: input.offeringId,
         schedulableResourceId: input.schedulableResourceId || null,
-        partyId: input.partyId,
+        contactId: input.contactId,
         quantity: input.quantity,
         requestedStartUtc: input.requestedStartUtc,
         requestedEndUtc: input.requestedEndUtc,

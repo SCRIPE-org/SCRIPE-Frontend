@@ -52,7 +52,7 @@ export interface AvailabilityCandidate {
  */
 export interface CreateBookingDraftInput {
   resourceId: string;
-  customerPartyId: string;
+  customerContactId: string;
   requestedStartUtc: string;
   requestedEndUtc: string;
   quantity: number;
@@ -110,7 +110,7 @@ export interface ReservationDetails {
   requestedStartUtc: string;
   requestedEndUtc: string;
   quantity: number;
-  customerPartyId: string;
+  customerContactId: string;
   settlementMode?: CommercialSettlementMode;
   externalSettlementStatus?: ExternalSettlementStatus;
   externalSettlementReference?: string | null;

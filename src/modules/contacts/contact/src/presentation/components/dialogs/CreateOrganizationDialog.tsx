@@ -28,11 +28,11 @@ interface CreateOrganizationDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (params: CreateOrganizationParams) => Promise<string>;
-  onSuccessNavigate?: (partyId: string) => void;
+  onSuccessNavigate?: (contactId: string) => void;
 }
 
 /**
- * Modal dialog for creating a new Organization party with primary contact details.
+ * Modal dialog for creating a new Organization contact with primary contact details.
  */
 export function CreateOrganizationDialog({
   open,
@@ -74,10 +74,10 @@ export function CreateOrganizationDialog({
               </div>
               <div>
                 <DialogTitle>
-                  {t("party.dialog.partialSaveTitle") || "Contact Identity Created"}
+                  {t("contact.dialog.partialSaveTitle") || "Contact Identity Created"}
                 </DialogTitle>
                 <DialogDescription>
-                  {t("party.dialog.partialSaveDesc") ||
+                  {t("contact.dialog.partialSaveDesc") ||
                     "The contact record was created with canonical ID, but secondary contact points failed to attach."}
                 </DialogDescription>
               </div>
@@ -89,7 +89,7 @@ export function CreateOrganizationDialog({
               <div className="flex items-center justify-between text-xs">
                 <span className="text-nx-ink-3">Canonical Contact ID</span>
                 <span className="font-mono font-semibold text-nx-ink">
-                  {partialSaveState.partyId}
+                  {partialSaveState.contactId}
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs">
@@ -126,26 +126,26 @@ export function CreateOrganizationDialog({
               type="button"
               variant="outline"
               onClick={() => {
-                const partyId = partialSaveState.partyId;
+                const contactId = partialSaveState.contactId;
                 handleClose();
-                if (onSuccessNavigate && partyId) {
-                  onSuccessNavigate(partyId);
+                if (onSuccessNavigate && contactId) {
+                  onSuccessNavigate(contactId);
                 }
               }}
               disabled={isRetrying}
             >
-              {t("party.dialog.continueToProfile") || "Continue to Profile"}
+              {t("contact.dialog.continueToProfile") || "Continue to Profile"}
             </Button>
             <Button type="button" onClick={handleRetryAttach} disabled={isRetrying}>
               {isRetrying ? (
                 <>
                   <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                  {t("party.dialog.retryAttachContact") || "Retrying..."}
+                  {t("contact.dialog.retryAttachContact") || "Retrying..."}
                 </>
               ) : (
                 <>
                   <RefreshCw className="me-2 h-4 w-4" />
-                  {t("party.dialog.retryAttachContact") || "Retry Attach Contact Details"}
+                  {t("contact.dialog.retryAttachContact") || "Retry Attach Contact Details"}
                 </>
               )}
             </Button>
@@ -165,8 +165,8 @@ export function CreateOrganizationDialog({
                 <Building2 className="h-5 w-5" />
               </div>
               <div>
-                <DialogTitle>{t("party.dialog.createOrgTitle")}</DialogTitle>
-                <DialogDescription>{t("party.dialog.createOrgDesc")}</DialogDescription>
+                <DialogTitle>{t("contact.dialog.createOrgTitle")}</DialogTitle>
+                <DialogDescription>{t("contact.dialog.createOrgDesc")}</DialogDescription>
               </div>
             </div>
           </DialogHeader>
@@ -184,7 +184,7 @@ export function CreateOrganizationDialog({
             {/* Legal Name */}
             <div className="grid gap-2">
               <Label htmlFor="org-legal-name" className="font-medium text-nx-ink">
-                {t("party.dialog.legalName")} <span className="text-destructive">*</span>
+                {t("contact.dialog.legalName")} <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="org-legal-name"
@@ -193,7 +193,7 @@ export function CreateOrganizationDialog({
                   setLegalName(e.target.value);
                   if (error) setError(null);
                 }}
-                placeholder={t("party.dialog.legalNamePlaceholder")}
+                placeholder={t("contact.dialog.legalNamePlaceholder")}
                 disabled={isSubmitting}
                 required
               />
@@ -202,13 +202,13 @@ export function CreateOrganizationDialog({
             {/* Display / Commercial Name */}
             <div className="grid gap-2">
               <Label htmlFor="org-display-name" className="font-medium text-nx-ink">
-                {t("party.dialog.displayName")}
+                {t("contact.dialog.displayName")}
               </Label>
               <Input
                 id="org-display-name"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                placeholder={t("party.dialog.displayNamePlaceholder")}
+                placeholder={t("contact.dialog.displayNamePlaceholder")}
                 disabled={isSubmitting}
               />
             </div>
@@ -217,18 +217,18 @@ export function CreateOrganizationDialog({
             <div className="grid gap-2">
               <Label htmlFor="org-tax-id" className="flex items-center gap-1.5 text-nx-ink">
                 <FileText className="h-3.5 w-3.5 text-nx-ink-3" />
-                {t("party.dialog.taxId")}
+                {t("contact.dialog.taxId")}
               </Label>
               <Input
                 id="org-tax-id"
                 value={taxId}
                 onChange={(e) => setTaxId(e.target.value)}
-                placeholder={t("party.dialog.taxIdPlaceholder")}
+                placeholder={t("contact.dialog.taxIdPlaceholder")}
                 disabled={isSubmitting}
               />
               <div className="flex items-start gap-1.5 text-xs text-nx-ink-3">
                 <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-nx-ink-3" />
-                <span>{t("party.dialog.taxIdHelp")}</span>
+                <span>{t("contact.dialog.taxIdHelp")}</span>
               </div>
             </div>
 
@@ -237,14 +237,14 @@ export function CreateOrganizationDialog({
               <div className="grid gap-2">
                 <Label htmlFor="org-phone" className="flex items-center gap-1.5 text-nx-ink">
                   <Phone className="h-3.5 w-3.5 text-nx-ink-3" />
-                  {t("party.dialog.phone")}
+                  {t("contact.dialog.phone")}
                 </Label>
                 <Input
                   id="org-phone"
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder={t("party.dialog.phonePlaceholder")}
+                  placeholder={t("contact.dialog.phonePlaceholder")}
                   disabled={isSubmitting}
                 />
               </div>
@@ -252,14 +252,14 @@ export function CreateOrganizationDialog({
               <div className="grid gap-2">
                 <Label htmlFor="org-email" className="flex items-center gap-1.5 text-nx-ink">
                   <Mail className="h-3.5 w-3.5 text-nx-ink-3" />
-                  {t("party.dialog.email")}
+                  {t("contact.dialog.email")}
                 </Label>
                 <Input
                   id="org-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t("party.dialog.emailPlaceholder")}
+                  placeholder={t("contact.dialog.emailPlaceholder")}
                   disabled={isSubmitting}
                 />
               </div>
@@ -268,16 +268,16 @@ export function CreateOrganizationDialog({
 
           <DialogFooter className="gap-2 sm:gap-0">
             <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
-              {t("party.dialog.cancel")}
+              {t("contact.dialog.cancel")}
             </Button>
             <Button type="submit" disabled={isSubmitting || !legalName.trim()}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                  {t("party.dialog.create")}...
+                  {t("contact.dialog.create")}...
                 </>
               ) : (
-                t("party.dialog.create")
+                t("contact.dialog.create")
               )}
             </Button>
           </DialogFooter>

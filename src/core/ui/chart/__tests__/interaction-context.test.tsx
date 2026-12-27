@@ -29,7 +29,7 @@ describe("validateDrilldownTarget (open-redirect & permission gate)", () => {
       ["java", "script:alert(1)"].join(""),
       "data:text/html,<script>alert(1)</script>",
       "/\\evil.example",
-      "/analytics/%2e%2e/admin",
+      "/analytics/%2e%2e/user",
       "/%2f%2fevil.example",
       "/analytics\r\nSet-Cookie: evil=1",
     ];

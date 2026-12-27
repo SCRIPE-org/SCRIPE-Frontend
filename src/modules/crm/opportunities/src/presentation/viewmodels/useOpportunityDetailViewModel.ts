@@ -21,7 +21,7 @@ import type {
   RecordOpportunityApprovalInput,
 } from "../../domain/entities/OpportunityEntity";
 import {
-  lookupOpportunityPartyOptions,
+  lookupOpportunityContactOptions,
   persistOpportunityContactRole,
 } from "../utils/opportunityViewModelHelpers";
 
@@ -215,7 +215,7 @@ export function useOpportunityDetailViewModel(opportunityId: string, enabled = t
   };
 
   const handleAddContactRole = async (input: {
-    contactPartyId: string;
+    canonicalContactId: string;
     contactName: string;
     stakeholderRole: DealContactRole["stakeholderRole"];
     isPrimary: boolean;
@@ -274,8 +274,8 @@ export function useOpportunityDetailViewModel(opportunityId: string, enabled = t
     contactRoles: rolesQuery.data ?? [],
     approvals: approvalsQuery.data ?? [],
     loadData: () => detailQuery.refetch().then(() => undefined),
-    lookupPartyOptions: (query?: string) =>
-      lookupOpportunityPartyOptions(getCrmContainer().accountRepository, query),
+    lookupContactOptions: (query?: string) =>
+      lookupOpportunityContactOptions(getCrmContainer().accountRepository, query),
     isAssignOwnerOpen,
     setIsAssignOwnerOpen,
     fulfillmentRequested: fulfillmentOverride || Boolean(fulfillmentQuery.data),

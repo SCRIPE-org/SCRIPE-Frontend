@@ -15,8 +15,8 @@ export interface WorkspaceGroupDto {
   workspaceSortOrder?: number;
   colorHue?: number | null;
   colorChroma?: number | null;
-  /** "Admin" | "Module" — absent in legacy responses */
-  workspaceType?: "Admin" | "Module";
+  /** "User" | "Module" — absent in legacy responses */
+  workspaceType?: "User" | "Module";
   menuItems?: MenuItemDto[];
   /** True when this workspace is visible but not licensed for the current tenant. Backend-authoritative. */
   isLocked?: boolean;
@@ -26,11 +26,11 @@ export interface WorkspaceGroupDto {
   platformHomeRoute?: string | null;
   /** Context scope: 'Both' | 'PlatformOnly' | 'TenantOnly'. Backend filters by context. */
   contextScope?: "Both" | "PlatformOnly" | "TenantOnly";
-  /** Whether the current admin has pinned this workspace. Backend-authoritative. */
+  /** Whether the current user has pinned this workspace. Backend-authoritative. */
   isPinned?: boolean;
   /** Sort order for pinned workspaces. Null when not pinned. */
   pinSortOrder?: number | null;
-  /** Number of menu items accessible to this admin in this workspace. */
+  /** Number of menu items accessible to this user in this workspace. */
   accessibleItemCount?: number;
   /** Server-resolved home route for the active context (`platformHomeRoute ?? homeRoute ?? firstLeaf`). */
   effectiveHomeRoute?: string | null;
@@ -72,11 +72,11 @@ export interface WorkspaceStubDto {
   platformHomeRoute?: string | null;
   /** Context scope: 'Both' | 'PlatformOnly' | 'TenantOnly'. Backend filters by context. */
   contextScope?: "Both" | "PlatformOnly" | "TenantOnly";
-  /** Whether the current admin has pinned this workspace. Backend-authoritative. */
+  /** Whether the current user has pinned this workspace. Backend-authoritative. */
   isPinned?: boolean;
   /** Sort order for pinned workspaces. Null when not pinned. */
   pinSortOrder?: number | null;
-  /** Number of menu items accessible to this admin in this workspace. */
+  /** Number of menu items accessible to this user in this workspace. */
   accessibleItemCount?: number;
   /** Server-resolved home route for the active context. */
   effectiveHomeRoute?: string | null;

@@ -6,7 +6,7 @@ import { useOverviewViewModel } from "./useOverviewViewModel";
 
 const mocks = vi.hoisted(() => ({
   tenant: "first",
-  getSummary: vi.fn().mockResolvedValue({ totalUsers: 2 }),
+  getSummary: vi.fn().mockResolvedValue({ totalCustomerAccounts: 2 }),
   getRecentChanges: vi.fn().mockResolvedValue([]),
   getLoginActivity: vi.fn().mockResolvedValue([]),
 }));
@@ -35,15 +35,15 @@ it("defers dashboard reads until permitted and separates tenant results", async 
   expect(mocks.getRecentChanges).not.toHaveBeenCalled();
   expect(mocks.getLoginActivity).not.toHaveBeenCalled();
   rerender(true);
-  await waitFor(() => expect(result.current.summary.data?.totalUsers).toBe(2));
+  await waitFor(() => expect(result.current.summary.data?.totalCustomerAccounts).toBe(2));
   expect(mocks.getRecentChanges).toHaveBeenCalledWith(5);
   expect(mocks.getLoginActivity).toHaveBeenCalledWith(14);
 
   mocks.tenant = "second";
-  mocks.getSummary.mockResolvedValue({ totalUsers: 5 });
+  mocks.getSummary.mockResolvedValue({ totalCustomerAccounts: 5 });
   rerender(true);
-  await waitFor(() => expect(result.current.summary.data?.totalUsers).toBe(5));
-  expect(client.getQueryData(["overview", "summary", "first"])).toEqual({ totalUsers: 2 });
+  await waitFor(() => expect(result.current.summary.data?.totalCustomerAccounts).toBe(5));
+  expect(client.getQueryData(["overview", "summary", "first"])).toEqual({ totalCustomerAccounts: 2 });
   unmount();
   client.clear();
 });

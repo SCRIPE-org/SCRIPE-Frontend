@@ -2,7 +2,7 @@
  * Minimal core-owned shape of a user's active subscription feature entry
  * used by {@link useUserFeatures} without importing module internals.
  */
-export interface UserSubscriptionFeatureEntry {
+export interface CustomerAccountSubscriptionFeatureEntry {
   featureKey: string;
   value: string;
   valueType: string;
@@ -13,25 +13,25 @@ export interface UserSubscriptionFeatureEntry {
 /**
  * Minimal core-owned shape of the current user's subscription payload.
  */
-export interface UserSubscriptionSnapshot {
+export interface CustomerAccountSubscriptionSnapshot {
   planName?: string;
-  features?: UserSubscriptionFeatureEntry[];
+  features?: CustomerAccountSubscriptionFeatureEntry[];
 }
 
-export type UserSubscriptionFetcher = () => Promise<UserSubscriptionSnapshot | null>;
+export type CustomerAccountSubscriptionFetcher = () => Promise<CustomerAccountSubscriptionSnapshot | null>;
 
-let registeredFetcher: UserSubscriptionFetcher | null = null;
+let registeredFetcher: CustomerAccountSubscriptionFetcher | null = null;
 
 /**
  * Registers the active Entitlements subscription fetcher during module bootstrap.
  */
-export function registerUserSubscriptionFetcher(fetcher: UserSubscriptionFetcher | null): void {
+export function registerCustomerAccountSubscriptionFetcher(fetcher: CustomerAccountSubscriptionFetcher | null): void {
   registeredFetcher = fetcher;
 }
 
 /**
  * Retrieves the registered subscription fetcher, or `null` before module bootstrap.
  */
-export function getUserSubscriptionFetcher(): UserSubscriptionFetcher | null {
+export function getCustomerAccountSubscriptionFetcher(): CustomerAccountSubscriptionFetcher | null {
   return registeredFetcher;
 }

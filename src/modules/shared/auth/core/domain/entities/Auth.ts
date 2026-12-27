@@ -18,12 +18,12 @@ export interface LoginRequestData {
   deviceInfo?: string;
   staySignedIn?: boolean;
   /**
-   * Set to true when the user explicitly selects the Platform Administration
+   * Set to true when the user explicitly selects the Platform Operations
    * workspace from the workspace picker. Prevents the workspace discovery
    * infinite loop by telling the backend to authenticate directly as
-   * platform admin (TenantId = null) rather than re-running CASE B discovery.
+   * platform user (TenantId = null) rather than re-running CASE B discovery.
    */
-  isPlatformAdmin?: boolean;
+  isPlatformUser?: boolean;
   /** Explicit break-glass emergency local sign-in flag for eligible workspace owners under SsoOnly. */
   breakGlass?: boolean;
 }
@@ -48,7 +48,7 @@ export class LoginRequest {
   public readonly password: string;
   public readonly tenantId?: string;
   public readonly deviceInfo?: string;
-  public readonly isPlatformAdmin: boolean;
+  public readonly isPlatformUser: boolean;
   public readonly staySignedIn: boolean;
   public readonly breakGlass: boolean;
 
@@ -56,7 +56,7 @@ export class LoginRequest {
     this.identifier = data.identifier;
     this.password = data.password;
     this.tenantId = data.tenantId;
-    this.isPlatformAdmin = data.isPlatformAdmin ?? false;
+    this.isPlatformUser = data.isPlatformUser ?? false;
     this.staySignedIn = data.staySignedIn ?? false;
     this.breakGlass = data.breakGlass ?? false;
     this.deviceInfo = data.deviceInfo;

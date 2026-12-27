@@ -20,7 +20,7 @@ const crmWorkspace = new WorkspaceGroup({
   workspaceSortOrder: 2,
   colorHue: 180,
   colorChroma: 0.14,
-  workspaceType: "Admin",
+  workspaceType: "User",
   menuItems: [],
   isLocked: false,
   homeRoute: "/crm/leads",

@@ -62,7 +62,7 @@ describe("useOpportunitiesBulkAndFilterState CSV export", () => {
       makeOpportunity({
         id: "opp-1",
         title: "=CMD|' /C calc'!A0",
-        ownerDisplayName: "\uFEFF\u202E+Admin",
+        ownerDisplayName: "\uFEFF\u202E+User",
         directCreateSource: "\tInboundWeb",
       }),
       makeOpportunity({
@@ -96,7 +96,7 @@ describe("useOpportunitiesBulkAndFilterState CSV export", () => {
 
     const csvText = new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes);
     expect(csvText).toContain("\"'=CMD|' /C calc'!A0\"");
-    expect(csvText).toContain('"\'\uFEFF\u202E+Admin"');
+    expect(csvText).toContain('"\'\uFEFF\u202E+User"');
     expect(csvText).toContain('"\'\tInboundWeb"');
     expect(csvText).toContain('"شراكة نادي الأهلي"');
 

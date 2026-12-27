@@ -83,7 +83,7 @@ function CrmTransitionFlowEdgeComponent({
     transition.requireNote ||
     (transition.promptFields && transition.promptFields.length > 0) ||
     (transition.requiredFields && transition.requiredFields.length > 0) ||
-    transition.requireVerifiedParty ||
+    transition.requireVerifiedContact ||
     transition.requireEstimatedAmountPositive,
   );
   const noRollback = transition.allowRollback === false;

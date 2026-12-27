@@ -26,7 +26,7 @@ describe("validatorKind picker visibility (hand-duplicated logic)", () => {
     expect(isValidatorKindVisible({ valueType })).toBe(false);
   });
 
-  it("hides for an unset/undefined valueType (before the admin has picked one yet)", () => {
+  it("hides for an unset/undefined valueType (before the user has picked one yet)", () => {
     expect(isValidatorKindVisible({})).toBe(false);
     expect(isValidatorKindVisible({ valueType: undefined })).toBe(false);
   });

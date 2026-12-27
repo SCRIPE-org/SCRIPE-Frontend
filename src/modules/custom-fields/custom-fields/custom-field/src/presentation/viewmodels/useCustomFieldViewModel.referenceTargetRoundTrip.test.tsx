@@ -185,7 +185,7 @@ describe("custom-field referenceTargetEntityTypeKey round trip", () => {
     expect(apiPut.mock.calls[0][0]).toContain(`/custom-fields/${FIELD_ID}`);
   });
 
-  it("submits an explicit empty string when the admin deliberately unpins", async () => {
+  it("submits an explicit empty string when the user deliberately unpins", async () => {
     const row = await firstListRow();
     const { result } = renderHook(() => useCustomFieldViewModel(), { wrapper });
 

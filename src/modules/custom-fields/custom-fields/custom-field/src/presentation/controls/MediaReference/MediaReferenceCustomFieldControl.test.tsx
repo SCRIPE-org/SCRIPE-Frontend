@@ -173,7 +173,7 @@ describe("MediaReferenceCustomFieldControl -- what it shows and what it refuses 
   });
 
   it("says the field is not pointed at anything only when it genuinely is not", () => {
-    // Two states with two different remedies: `notConfigured` is an admin's job
+    // Two states with two different remedies: `notConfigured` is a user's job
     // (the definition has no target), `attachUnavailable` is nobody's (the
     // product has no attach affordance yet). Collapsing them would send an
     // operator to reconfigure a field that is configured correctly.

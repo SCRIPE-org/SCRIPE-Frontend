@@ -8,7 +8,7 @@
  *   1. Invalidates TanStack Query caches (auto-refresh)
  *   2. Shows a throttled toast notification
  *
- * All authenticated admin users join the global group.
+ * All authenticated operational users join the global group.
  */
 
 import { useEffect, useCallback, useState, useRef } from "react";

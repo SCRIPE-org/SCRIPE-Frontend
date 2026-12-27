@@ -7,7 +7,7 @@
  * ranks a literal segment above a parameter segment regardless of declaration order.
  *
  * NOT the same controller as the definitions/schema exports. `CustomFieldsController`'s two export
- * routes are gated on the single admin permission `custom-fields.export`; this one is gated on
+ * routes are gated on the single user permission `custom-fields.export`; this one is gated on
  * `{PermissionResource}.view` for whichever entity type the caller names, resolved per request —
  * there is no static permission string for this route, which is why this file (unlike its
  * `definition-export` and `schema` siblings) declares none.

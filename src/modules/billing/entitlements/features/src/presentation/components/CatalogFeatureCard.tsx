@@ -1,7 +1,7 @@
 /**
  * CatalogFeatureCard Component
  *
- * Renders an individual feature entitlement card in the admin feature catalog.
+ * Renders an individual feature entitlement card in the user feature catalog.
  * Displays category and module badges, value type variants, display names,
  * descriptions, default values, inline marketing toggle, and edit/delete actions.
  */

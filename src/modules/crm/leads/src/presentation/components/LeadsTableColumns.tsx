@@ -110,9 +110,9 @@ export function buildLeadsTableColumns({
               size="sm"
               className="min-w-0 flex-1"
             />
-            {lead.personPartyId && (
+            {lead.personContactId && (
               <span
-                title={t("crmLeads.partyLink.partyLinked")}
+                title={t("crmLeads.contactLink.contactLinked")}
                 className="inline-flex items-center justify-center size-4 rounded-full bg-nx-accent-wash text-nx-accent shrink-0"
               >
                 <LinkIcon className="size-2.5" aria-hidden="true" />

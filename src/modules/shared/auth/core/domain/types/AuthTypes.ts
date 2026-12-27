@@ -8,7 +8,7 @@ export interface LoginRequestJson {
   password: string;
   tenantId?: string;
   deviceInfo?: string;
-  isPlatformAdmin?: boolean;
+  isPlatformUser?: boolean;
 }
 
 export interface LoginRequestModel {
@@ -30,7 +30,7 @@ export interface LoginResponseJson {
     tenantCode: string;
     tenantName: string;
     logoUrl: string | null;
-    isPlatformAdmin: boolean;
+    isPlatformUser: boolean;
     isActivated: boolean;
     isDisabled?: boolean;
     disabledReason?: string | null;
@@ -62,7 +62,7 @@ export interface LoginResponseModel extends LoginResponseJson {
     tenantCode: string;
     tenantName: string;
     logoUrl: string | null;
-    isPlatformAdmin: boolean;
+    isPlatformUser: boolean;
     isActivated: boolean;
     isDisabled?: boolean;
     disabledReason?: string | null;
@@ -133,7 +133,7 @@ export interface WorkspaceInfoDto {
   tenantCode: string;
   tenantName: string;
   logoUrl: string | null;
-  isPlatformAdmin: boolean;
+  isPlatformUser: boolean;
   isActivated: boolean;
 }
 

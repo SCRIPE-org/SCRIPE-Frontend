@@ -10,7 +10,7 @@ function makeInvoice(overrides: Partial<FinanceInvoiceListItem> = {}): FinanceIn
     id: "inv-1",
     invoiceNumber: "INV-001",
     status: "Issued",
-    payerPartyId: "party-1",
+    payerContactId: "contact-1",
     payerDisplayName: "Member One",
     reservationId: "res-1",
     schedulableResourceId: "sched-1",

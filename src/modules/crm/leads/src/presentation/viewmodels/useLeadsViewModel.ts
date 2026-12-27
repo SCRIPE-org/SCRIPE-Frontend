@@ -17,7 +17,7 @@ import type {
   CreateLeadInput,
   LeadStatus,
   AssignLeadOwnerInput,
-  LinkPartyToLeadInput,
+  LinkContactToLeadInput,
   PagedLeadsResult,
 } from "../../domain/models/crm-lead.types";
 import { buildLeadsPagination } from "../utils/leadTransitionHelpers";
@@ -26,7 +26,7 @@ import {
   executeClaimLeadMutation,
   executeCreateLeadMutation,
   executeLeadTransitionMutation,
-  executeLinkLeadPartyMutation,
+  executeLinkLeadContactMutation,
 } from "../utils/leadMutationHelpers";
 import { useLeadWorkflowActions } from "./useLeadWorkflowActions";
 import { useLeadModalState } from "./useLeadModalState";
@@ -287,12 +287,12 @@ export function useLeadsViewModel(initialSearch?: string) {
     [runMutation, t, toast],
   );
 
-  const linkPartyBeforeConvert = useCallback(
-    async (input: LinkPartyToLeadInput): Promise<CrmLead | null> => {
+  const linkContactBeforeConvert = useCallback(
+    async (input: LinkContactToLeadInput): Promise<CrmLead | null> => {
       setIsSubmitting(true);
       setSubmitError(null);
       try {
-        const updated = await executeLinkLeadPartyMutation(getCrmContainer().leadRepository, input);
+        const updated = await executeLinkLeadContactMutation(getCrmContainer().leadRepository, input);
         setIsSubmitting(false);
         return updated;
       } catch (err) {
@@ -320,12 +320,12 @@ export function useLeadsViewModel(initialSearch?: string) {
     isPending,
     isQualifyOpen: wfActions.isQualifyOpen,
     qualifyDefaultDecision: wfActions.qualifyDefaultDecision,
-    isLinkPartyOpen: wfActions.isLinkPartyOpen,
+    isLinkContactOpen: wfActions.isLinkContactOpen,
     isConvertOpen: wfActions.isConvertOpen,
     activeLead: wfActions.activeLead,
     setIsCreateOpen: handleSetIsCreateOpen,
     setIsQualifyOpen: wfActions.setIsQualifyOpen,
-    setIsLinkPartyOpen: wfActions.setIsLinkPartyOpen,
+    setIsLinkContactOpen: wfActions.setIsLinkContactOpen,
     setIsConvertOpen: wfActions.setIsConvertOpen,
     setActiveLead: wfActions.setActiveLead,
     handleSearchChange,
@@ -339,18 +339,18 @@ export function useLeadsViewModel(initialSearch?: string) {
     sortDirection,
     handleSortChange,
     handleQualifyLead: wfActions.handleQualifyLead,
-    handleLinkParty: wfActions.handleLinkParty,
+    handleLinkContact: wfActions.handleLinkContact,
     handleConvertLead: wfActions.handleConvertLead,
     handleAssignLeadOwner,
     handleClaimLead,
-    linkPartyBeforeConvert,
+    linkContactBeforeConvert,
     openQualifyDialog: wfActions.openQualifyDialog,
-    openLinkPartyDialog: wfActions.openLinkPartyDialog,
+    openLinkContactDialog: wfActions.openLinkContactDialog,
     openConvertDialog: wfActions.openConvertDialog,
     openAssignOwnerDialog,
     handleUpdateLeadStatus: wfActions.handleUpdateLeadStatus,
     handleTransitionSubmit,
-    lookupCandidateParties: wfActions.lookupCandidateParties,
+    lookupCandidateContacts: wfActions.lookupCandidateContacts,
     refresh,
     items,
     loading: state.stage === "loading",

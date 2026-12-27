@@ -14,8 +14,8 @@ export interface AuditLogEntryJson {
   versionNumber: number;
   /** The operation performed (e.g. Publish, Rollback, Discard) */
   changeType: string;
-  /** The display name of the system administrator who executed the change */
-  changedByAdminName: string | null;
+  /** The display name of the system operator who executed the change */
+  changedByUserName: string | null;
   /** ISO timestamp when the change occurred */
   changedAt: string;
 }
@@ -57,9 +57,9 @@ export interface BrandingResponseJson {
   /** Legacy read-only fallback (never written by FE). */
   dashboardThemeJson?: string | null;
   /** Legacy read-only fallback (never written by FE). */
-  allowAdminThemeOverride?: boolean;
+  allowUserThemeOverride?: boolean;
   /** Legacy read-only fallback (never written by FE). */
-  allowedAdminSettingsJson?: string | null;
+  allowedUserSettingsJson?: string | null;
   loginTextOverridesJson: string | null;
   termsOfServiceUrl: string | null;
   privacyPolicyUrl: string | null;

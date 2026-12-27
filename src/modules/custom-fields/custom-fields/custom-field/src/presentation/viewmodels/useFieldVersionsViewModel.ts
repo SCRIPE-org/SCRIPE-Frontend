@@ -2,7 +2,7 @@
 /**
  * Custom Field Definition Versions & Drafts ViewModel (Step 1.3)
  *
- * Drives the FieldVersionHistoryDrawer administration surface.
+ * Drives the FieldVersionHistoryDrawer operations surface.
  * Wires query and mutation operations for definition version lifecycle:
  * - View version chain (Draft, Published, Deprecated, Archived)
  * - Mint new draft from published live version

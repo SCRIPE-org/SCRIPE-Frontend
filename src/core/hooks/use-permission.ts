@@ -21,8 +21,8 @@ import {
   hasPermission,
   hasAnyPermission,
   hasAllPermissions,
-  isPlatformSuperAdminUser,
-  isTenantSuperAdminUser,
+  hasPlatformSuperUserAccess,
+  hasTenantSuperUserAccess,
   type PermissionCode,
 } from "@core/common/types/permissions";
 
@@ -38,8 +38,8 @@ export function usePermission(requiredPermission?: PermissionCode): boolean {
   // No permission required = always allowed
   if (!requiredPermission) return true;
 
-  // Platform superadmin bypass (strictly requires !user?.tenantId)
-  if (isPlatformSuperAdminUser(user, permissions, roles)) {
+  // Platform superuser bypass (strictly requires !user?.tenantId)
+  if (hasPlatformSuperUserAccess(user, permissions, roles)) {
     return true;
   }
 
@@ -56,9 +56,9 @@ export function usePermissions() {
   const roles = useAppStore((state) => state.roles) ?? [];
   const user = useAppStore((state) => state.user);
 
-  const isPlatformSuperAdmin = isPlatformSuperAdminUser(user, permissions, roles);
-  const isTenantSuperAdmin = isTenantSuperAdminUser(user, roles);
-  const isSuperAdmin = isPlatformSuperAdmin;
+  const isPlatformSuperUser = hasPlatformSuperUserAccess(user, permissions, roles);
+  const isTenantSuperUser = hasTenantSuperUserAccess(user, roles);
+  const isSuperUser = isPlatformSuperUser;
 
   return {
     /**
@@ -75,7 +75,7 @@ export function usePermissions() {
      * Check if user has a specific permission
      */
     has: (permission: PermissionCode): boolean => {
-      if (isSuperAdmin) return true;
+      if (isSuperUser) return true;
       return hasPermission(permissions, permission);
     },
 
@@ -83,7 +83,7 @@ export function usePermissions() {
      * Check if user has ANY of the specified permissions
      */
     hasAny: (requiredPermissions: PermissionCode[]): boolean => {
-      if (isSuperAdmin) return true;
+      if (isSuperUser) return true;
       return hasAnyPermission(permissions, requiredPermissions);
     },
 
@@ -91,7 +91,7 @@ export function usePermissions() {
      * Check if user has ALL of the specified permissions
      */
     hasAll: (requiredPermissions: PermissionCode[]): boolean => {
-      if (isSuperAdmin) return true;
+      if (isSuperUser) return true;
       return hasAllPermissions(permissions, requiredPermissions);
     },
 
@@ -99,9 +99,9 @@ export function usePermissions() {
      * Check if user is authenticated
      */
     isAuthenticated: !!user,
-    isPlatformSuperAdmin,
-    isTenantSuperAdmin,
-    isSuperAdmin,
+    isPlatformSuperUser,
+    isTenantSuperUser,
+    isSuperUser,
   };
 }
 

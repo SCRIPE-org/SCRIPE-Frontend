@@ -472,7 +472,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
         const quote = await commercialPricingRepository.calculateQuote({
           offeringId: configuration.offeringId,
           resourceId: candidate.resourceId,
-          partyId: customer.id,
+          contactId: customer.id,
           quantity: candidate.requestedQuantity,
           requestedStartUtc: candidate.startUtc,
           requestedEndUtc: candidate.endUtc,
@@ -565,7 +565,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
       if (!reservationId) {
         const draft = await bookingRepository.createDraft({
           resourceId: state.selectedCandidate.resourceId,
-          customerPartyId: customer.id,
+          customerContactId: customer.id,
           requestedStartUtc: state.selectedCandidate.startUtc,
           requestedEndUtc: state.selectedCandidate.endUtc,
           quantity: state.selectedCandidate.requestedQuantity,

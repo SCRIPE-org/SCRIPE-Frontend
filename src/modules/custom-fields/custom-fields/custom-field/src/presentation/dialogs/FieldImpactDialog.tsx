@@ -28,7 +28,7 @@ import type { FieldUsage } from "../../domain/entities/FieldInsight";
  * ------------------------------------
  * 1. **Counts are labelled from `isPlatformWideScope`, never assumed.** For a platform-owned field
  *    the caller-scoped and platform-wide totals differ by orders of magnitude, and nothing about the
- *    number itself says which one arrived. Labelling it wrong tells an admin their organisation has
+ *    number itself says which one arrived. Labelling it wrong tells a user their organisation has
  *    40,000 values when 300 are theirs, or the reverse.
  * 2. **The destructive warning is gated on `wouldDestroyDataOnDelete`, never re-derived from the
  *    counts.** That flag and the server's 409 are decided by one expression, so reading it makes
@@ -114,7 +114,7 @@ export function FieldImpactDialog({
               </li>
 
               {/* Rendered only when non-zero. A permanent "0 legacy values" line trains people to
-                  ignore the row, and this table is the one an admin is least likely to expect. */}
+                  ignore the row, and this table is the one a user is least likely to expect. */}
               {usage.legacyValueCount > 0 && (
                 <li className="flex items-center gap-2">
                   <Database className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />

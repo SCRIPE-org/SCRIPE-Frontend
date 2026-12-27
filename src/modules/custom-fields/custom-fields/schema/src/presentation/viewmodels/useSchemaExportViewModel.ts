@@ -10,7 +10,7 @@
  *
  * THE EXPORT IS A MUTATION EVEN THOUGH THE ENDPOINT IS A GET
  * ---------------------------------------------------------
- * It is modelled with `useMutation` rather than `useQuery` because it is a COMMAND the admin issues,
+ * It is modelled with `useMutation` rather than `useQuery` because it is a COMMAND the user issues,
  * with a side effect the user can see (a file lands on their disk). A query would re-run on window
  * focus, on remount and on cache invalidation, and each of those re-runs would silently download
  * another copy of the file. The backend handler is deliberately not `ICacheable` for the same
@@ -70,7 +70,7 @@ export function useSchemaExportViewModel() {
    * The last bundle handed over, so the dialog can report what was in it.
    *
    * Held separately from `exportMutation.data` because it must survive a scope change: switching the
-   * picker after an export should not blank the "exported N definitions" line the admin is reading.
+   * picker after an export should not blank the "exported N definitions" line the user is reading.
    */
   const [lastBundle, setLastBundle] = useState<SchemaBundle | null>(null);
 

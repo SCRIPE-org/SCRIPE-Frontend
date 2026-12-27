@@ -87,7 +87,7 @@ function pad(value: number): string {
  * The handler's `DateTime.UtcNow:yyyyMMdd-HHmmss`, in UTC.
  *
  * UTC and not local time, deliberately: the server stamps UTC, and a local stamp would make two
- * admins in different offices produce differently named exports of the same data.
+ * users in different offices produce differently named exports of the same data.
  */
 export function formatExportStamp(at: Date): string {
   return (
@@ -151,7 +151,7 @@ export class ValueExportFileModel {
    * Builds a model from what the transport actually hands back.
    *
    * `byteSize` and `contentType` are taken from the blob itself, not from a header, so what is
-   * reported to the admin is the size and type of the bytes that were really written.
+   * reported to the user is the size and type of the bytes that were really written.
    *
    * @param blob - The response body.
    * @param entityTypeKey - The requested (and only) scope.

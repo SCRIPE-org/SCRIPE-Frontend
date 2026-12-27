@@ -24,7 +24,7 @@ interface LeadDetailActionsBarProps {
   onBack: () => void;
   onOpenEdit: () => void;
   onOpenAssignOwner: () => void;
-  onOpenLinkParty: () => void;
+  onOpenLinkContact: () => void;
   onOpenQualify: (decision: "Qualified" | "Disqualified") => void;
   onOpenConvert: () => void;
   t: (key: string) => string;
@@ -42,7 +42,7 @@ export function LeadDetailActionsBar({
   onBack,
   onOpenEdit,
   onOpenAssignOwner,
-  onOpenLinkParty,
+  onOpenLinkContact,
   onOpenQualify,
   onOpenConvert,
   t,
@@ -92,12 +92,12 @@ export function LeadDetailActionsBar({
             type="button"
             variant="ghost"
             size="sm"
-            data-testid="lead-detail-link-party-btn"
-            onClick={onOpenLinkParty}
+            data-testid="lead-detail-link-contact-btn"
+            onClick={onOpenLinkContact}
             className="h-8 text-xs gap-1.5 text-nx-ink-2 hover:text-nx-ink"
           >
             <LinkIcon className="size-3.5" />
-            <span>{t("crmLeads.detail.linkPartyBtn")}</span>
+            <span>{t("crmLeads.detail.linkContactBtn")}</span>
           </Button>
         )}
         {canQualifyLead && lead.status !== "Converted" && (

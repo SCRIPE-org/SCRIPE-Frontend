@@ -10,7 +10,7 @@ import { GitBranch, ShieldCheck } from "lucide-react";
 export interface GovernanceRolesScopeSectionProps {
   t: (key: string, params?: Record<string, string | number>) => string;
   assignedRoleNames: string[];
-  isPlatformAdmin: boolean;
+  isPlatformUser: boolean;
   allowedBranches: string[];
   controlPlaneLabel: string | null | undefined;
 }
@@ -21,7 +21,7 @@ export interface GovernanceRolesScopeSectionProps {
 export function GovernanceRolesScopeSection({
   t,
   assignedRoleNames,
-  isPlatformAdmin,
+  isPlatformUser,
   allowedBranches,
   controlPlaneLabel,
 }: GovernanceRolesScopeSectionProps) {
@@ -60,7 +60,7 @@ export function GovernanceRolesScopeSection({
             <span>{t("profile.governance.branchesScopeLabel")}:</span>
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {isPlatformAdmin ? (
+            {isPlatformUser ? (
               <Badge variant="outline" className="text-[11px] border-primary/30 text-nx-accent">
                 {controlPlaneLabel || t("profile.rail.globalControlPlane")}
               </Badge>

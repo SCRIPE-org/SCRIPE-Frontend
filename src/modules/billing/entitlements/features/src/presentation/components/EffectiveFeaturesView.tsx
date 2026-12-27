@@ -2,7 +2,7 @@
  * EffectiveFeaturesView — Tenant's resolved features (edition + overrides).
  *
  * Groups features by category and displays edition, override, and effective values.
- * Used when the viewer is a tenant admin or during super admin drill-down.
+ * Used when the viewer is a tenant user or during super user drill-down.
  */
 "use client";
 

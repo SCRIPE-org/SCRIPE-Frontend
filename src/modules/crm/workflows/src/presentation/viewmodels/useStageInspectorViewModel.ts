@@ -9,7 +9,7 @@ import type {
 
 /** Core Opportunity exit-gate field keys selectable in the Stage Inspector. */
 export const DEAL_EXIT_FIELD_KEYS = [
-  "partyId",
+  "canonicalContactId",
   "estimatedAmount",
   "targetCloseDate",
   "primaryContactRole",

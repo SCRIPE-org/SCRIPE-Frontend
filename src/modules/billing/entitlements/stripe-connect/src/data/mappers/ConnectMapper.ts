@@ -69,7 +69,7 @@ export class ConnectMapper {
     return new Commission({
       id: dto.id ?? "",
       tenantId: dto.tenantId ?? "",
-      userSubscriptionId: dto.userSubscriptionId ?? "",
+      customerAccountSubscriptionId: dto.customerAccountSubscriptionId ?? "",
       stripePaymentIntentId: dto.stripePaymentIntentId ?? "",
       grossAmount: dto.grossAmount ?? 0,
       commissionAmount: dto.commissionAmount ?? 0,

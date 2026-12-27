@@ -9,7 +9,7 @@ import {
   type BrowserContext,
   type Page,
 } from "@playwright/test";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3000";
 const API_URL = (process.env.PLAYWRIGHT_API_URL || "http://localhost:5035").replace(/\/+$/, "");
@@ -41,7 +41,7 @@ const SCRIPE_ACCOUNTS = {
   mrPiiMasked: "mr.pii.masked@scripe-dev.local",
 } as const;
 
-const FORBIDDEN_TENANT_ADMIN_RESOURCES = new Set([
+const FORBIDDEN_TENANT_USER_RESOURCES = new Set([
   "editions",
   "edition-categories",
   "features",
@@ -93,7 +93,7 @@ const EXPECTED_PII_MASKED_RESOURCES = [
   "crm.opportunities",
   "employment-records",
   "finance.payments",
-  "parties",
+  "contacts",
   "users",
 ] as const;
 
@@ -412,15 +412,15 @@ async function openPersonaContext(
   browser: Browser,
   identifier: string,
   password: string,
-  options: { isPlatformAdmin?: boolean; skipCache?: boolean; uiLogin?: boolean } = {},
+  options: { isPlatformUser?: boolean; skipCache?: boolean; uiLogin?: boolean } = {},
 ): Promise<{
   context: BrowserContext;
   page: Page;
   session: AuthenticatedSession;
   monitor: ReturnType<typeof attachRuntimeMonitor>;
 }> {
-  const isPlatformAdmin = options.isPlatformAdmin ?? false;
-  const cacheKey = `${identifier}::${isPlatformAdmin ? "platform" : "tenant"}`;
+  const isPlatformUser = options.isPlatformUser ?? false;
+  const cacheKey = `${identifier}::${isPlatformUser ? "platform" : "tenant"}`;
 
   if (!options.skipCache && sessionCache.has(cacheKey)) {
     const cached = sessionCache.get(cacheKey)!;
@@ -449,13 +449,13 @@ async function openPersonaContext(
   await waitForAppSettled(page);
   await setDarkTheme(page);
 
-  if (isPlatformAdmin && !options.uiLogin) {
+  if (isPlatformUser && !options.uiLogin) {
     const res = await sendWithRateLimitRetry(() =>
       context.request.post(`${API_URL}/api/v1/auth/user/login`, {
-        data: { identifier, password, isPlatformAdmin: true },
+        data: { identifier, password, isPlatformUser: true },
       }),
     );
-    expect(res.ok(), `Platform admin login failed for ${identifier}: ${res.status()}`).toBeTruthy();
+    expect(res.ok(), `Platform user login failed for ${identifier}: ${res.status()}`).toBeTruthy();
     const loginPayload = (await res.json()) as {
       accessToken: string;
       editionName?: string | null;
@@ -523,7 +523,7 @@ async function openPersonaContext(
     if (rawBody.requiresWorkspaceSelection) {
       const workspaceList = page.locator('ul[aria-label*="Available workspaces" i]');
       await expect(workspaceList).toBeVisible({ timeout: 15_000 });
-      const targetChoice = isPlatformAdmin
+      const targetChoice = isPlatformUser
         ? workspaceList
             .locator("button, [role='button']")
             .filter({ hasText: /Platform/i })
@@ -608,7 +608,7 @@ async function completePasswordSudoModalIfVisible(page: Page, password: string) 
 
 // Playwright runs sequentially with workers=1; keep independent tests running so every domain slice reports results and captures screenshots cleanly.
 
-test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", () => {
+test.describe("SCRIPE Internal Tenant User RBAC & Permission Pool Acceptance", () => {
   test.afterAll(() => {
     if (capturedScreenshots.length > 0) {
       for (const shot of capturedScreenshots) {
@@ -617,16 +617,16 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
     }
   });
 
-  test("Tenant Super Admin verifies tenant-filtered roles, dotted permissions, scope options, and Sudo step-up persistence", async ({
+  test("Tenant Super User verifies tenant-filtered roles, dotted permissions, scope options, and Sudo step-up persistence", async ({
     browser,
     request,
   }) => {
     test.setTimeout(660_000);
-    const adminPassword = getDevAdminPassword();
+    const userPassword = getDevUserPassword();
     const { context, page, session, monitor } = await openPersonaContext(
       browser,
       SCRIPE_ACCOUNTS.tenantSa,
-      adminPassword,
+      userPassword,
     );
 
     let crmManagerRoleId = "";
@@ -678,8 +678,8 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
         expect(perm.isPlatformOnly, `PlatformOnly permission leaked: ${perm.code}`).not.toBe(true);
         const normalizedResource = (perm.resource || perm.code.split(".")[0] || "").toLowerCase();
         expect(
-          FORBIDDEN_TENANT_ADMIN_RESOURCES.has(normalizedResource) ||
-            FORBIDDEN_TENANT_ADMIN_RESOURCES.has(perm.code.toLowerCase()),
+          FORBIDDEN_TENANT_USER_RESOURCES.has(normalizedResource) ||
+            FORBIDDEN_TENANT_USER_RESOURCES.has(perm.code.toLowerCase()),
           `Non-entitled platform/marketplace permission leaked to tenant SA: ${perm.code} (resource=${perm.resource})`,
         ).toBe(false);
       }
@@ -943,7 +943,7 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
       // Now complete real password Sudo step-up -> visible Success Toast -> hard reload -> DB persistence
       await monitor.runAllowingHttpStatuses([403], async () => {
         await saveChangesBtn.click();
-        await completePasswordSudoModalIfVisible(page, adminPassword);
+        await completePasswordSudoModalIfVisible(page, userPassword);
       });
       await expect(page.locator("body")).toContainText(/Permissions saved/i, { timeout: 15_000 });
 
@@ -972,7 +972,7 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
         await expect(saveChangesBtn).toBeEnabled({ timeout: 10_000 });
         await monitor.runAllowingHttpStatuses([403], async () => {
           await saveChangesBtn.click();
-          await completePasswordSudoModalIfVisible(page, adminPassword);
+          await completePasswordSudoModalIfVisible(page, userPassword);
         });
         await expect(page.locator("body")).toContainText(/Permissions saved/i, { timeout: 15_000 });
         await page.reload();
@@ -986,14 +986,14 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
         );
       }
 
-      monitor.assertClean("Tenant Super Admin RBAC");
+      monitor.assertClean("Tenant Super User RBAC");
     } finally {
       // Restore coordinator role permissions deterministically via API Sudo if modified
       if (coordinatorRoleId && coordinatorBaselinePermissions.length > 0) {
         try {
           const sudoRes = await request.post(`${API_URL}/api/v1/auth/sudo/verify`, {
             headers: mutationHeaders(session.accessToken),
-            data: { method: "password", password: adminPassword },
+            data: { method: "password", password: userPassword },
             timeout: 8_000,
           });
           if (sudoRes.ok()) {
@@ -1020,14 +1020,14 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
     request,
   }) => {
     test.setTimeout(420_000);
-    const adminPassword = getDevAdminPassword();
-    const tenantSa = await openPersonaContext(browser, SCRIPE_ACCOUNTS.tenantSa, adminPassword);
+    const userPassword = getDevUserPassword();
+    const tenantSa = await openPersonaContext(browser, SCRIPE_ACCOUNTS.tenantSa, userPassword);
     const platformSa = await openPersonaContext(
       browser,
       SCRIPE_ACCOUNTS.platformRootSa,
-      adminPassword,
+      userPassword,
       {
-        isPlatformAdmin: true,
+        isPlatformUser: true,
         uiLogin: true,
       },
     );
@@ -1112,7 +1112,7 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
         const submitRoleBtn = tenantRoleDialog.locator("button[type='submit']").first();
         await submitRoleBtn.scrollIntoViewIfNeeded();
         await submitRoleBtn.click();
-        await completePasswordSudoModalIfVisible(platformSa.page, adminPassword);
+        await completePasswordSudoModalIfVisible(platformSa.page, userPassword);
       });
       await expect(tenantRoleDialog).toBeHidden({ timeout: 20_000 });
 
@@ -1240,7 +1240,7 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
           { timeout: 25_000 },
         );
         await saveDialogBtn.click();
-        await completePasswordSudoModalIfVisible(platformSa.page, adminPassword);
+        await completePasswordSudoModalIfVisible(platformSa.page, userPassword);
         const assignRes = await assignResPromise;
         expect(
           assignRes.ok(),
@@ -1281,7 +1281,7 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
         const sudoRes = await sendWithRateLimitRetry(() =>
           request.post(`${API_URL}/api/v1/auth/sudo/verify`, {
             headers: mutationHeaders(cleanup.token),
-            data: { method: "password", password: adminPassword },
+            data: { method: "password", password: userPassword },
           }),
         );
         const sudoToken = sudoRes.ok()
@@ -1306,11 +1306,11 @@ test.describe("SCRIPE User Group Restrictions & Additive Composition Acceptance"
     request,
   }) => {
     test.setTimeout(360_000);
-    const adminPassword = getDevAdminPassword();
+    const userPassword = getDevUserPassword();
     const { context, page, session, monitor } = await openPersonaContext(
       browser,
       SCRIPE_ACCOUNTS.tenantSa,
-      adminPassword,
+      userPassword,
     );
 
     let piiGroupId = "";
@@ -1471,11 +1471,11 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
     request,
   }) => {
     test.setTimeout(360_000);
-    const adminPassword = getDevAdminPassword();
+    const userPassword = getDevUserPassword();
     const { context, page, session, monitor } = await openPersonaContext(
       browser,
       SCRIPE_ACCOUNTS.auditor,
-      adminPassword,
+      userPassword,
     );
 
     try {
@@ -1555,16 +1555,16 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
     }
   });
 
-  test("Compliance DPO accesses compliance governance and exports audit logs while denied admin role creation", async ({
+  test("Compliance DPO accesses compliance governance and exports audit logs while denied user role creation", async ({
     browser,
     request,
   }) => {
     test.setTimeout(360_000);
-    const adminPassword = getDevAdminPassword();
+    const userPassword = getDevUserPassword();
     const { context, page, session, monitor } = await openPersonaContext(
       browser,
       SCRIPE_ACCOUNTS.complianceDpo,
-      adminPassword,
+      userPassword,
     );
 
     try {
@@ -1592,9 +1592,9 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
     browser,
   }) => {
     test.setTimeout(420_000);
-    const adminPassword = getDevAdminPassword();
+    const userPassword = getDevUserPassword();
 
-    const acct = await openPersonaContext(browser, SCRIPE_ACCOUNTS.finAccountant, adminPassword);
+    const acct = await openPersonaContext(browser, SCRIPE_ACCOUNTS.finAccountant, userPassword);
     try {
       await acct.page.waitForURL((url) => url.pathname.includes("/venue/money/payments"), {
         timeout: 20_000,
@@ -1608,7 +1608,7 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
       await acct.context.close();
     }
 
-    const ctrl = await openPersonaContext(browser, SCRIPE_ACCOUNTS.finController, adminPassword);
+    const ctrl = await openPersonaContext(browser, SCRIPE_ACCOUNTS.finController, userPassword);
     try {
       await ctrl.page.waitForURL((url) => url.pathname.includes("/venue/money"), {
         timeout: 20_000,
@@ -1619,7 +1619,7 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
       await ctrl.context.close();
     }
 
-    const itSec = await openPersonaContext(browser, SCRIPE_ACCOUNTS.itSecurity, adminPassword);
+    const itSec = await openPersonaContext(browser, SCRIPE_ACCOUNTS.itSecurity, userPassword);
     try {
       await itSec.page.goto(`${BASE_URL}/users`);
       await waitForAppSettled(itSec.page);
@@ -1629,15 +1629,15 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
     }
   });
 
-  test("CRM SDR lands on enforced /crm/leads and sees clean refusal gate on unauthorized admin routes", async ({
+  test("CRM SDR lands on enforced /crm/leads and sees clean refusal gate on unauthorized user routes", async ({
     browser,
   }) => {
     test.setTimeout(360_000);
-    const adminPassword = getDevAdminPassword();
+    const userPassword = getDevUserPassword();
     const { context, page, monitor } = await openPersonaContext(
       browser,
       SCRIPE_ACCOUNTS.crmSdr,
-      adminPassword,
+      userPassword,
     );
 
     try {
@@ -1683,10 +1683,10 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
     request,
   }) => {
     test.setTimeout(420_000);
-    const adminPassword = getDevAdminPassword();
+    const userPassword = getDevUserPassword();
 
     // 1. CRM Director (unmasked baseline)
-    const director = await openPersonaContext(browser, SCRIPE_ACCOUNTS.crmDirector, adminPassword);
+    const director = await openPersonaContext(browser, SCRIPE_ACCOUNTS.crmDirector, userPassword);
     let targetOppId = "";
     let originalDirectorUserId = "";
     let targetOppRowVersion = "";
@@ -1724,7 +1724,7 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
     }
 
     // 2. CRM Account Exec (FLS column stripping in table, masked •••••• in detail, write denial, export omission)
-    const rep = await openPersonaContext(browser, SCRIPE_ACCOUNTS.crmAccountExec, adminPassword);
+    const rep = await openPersonaContext(browser, SCRIPE_ACCOUNTS.crmAccountExec, userPassword);
     try {
       const repOppsRes = await request.get(
         `${API_URL}/api/v1/crm/opportunities?page=1&pageSize=20`,
@@ -1779,9 +1779,9 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
     const dirAssignSession = await openPersonaContext(
       browser,
       SCRIPE_ACCOUNTS.crmDirector,
-      adminPassword,
+      userPassword,
     );
-    const mrPii = await openPersonaContext(browser, SCRIPE_ACCOUNTS.mrPiiMasked, adminPassword);
+    const mrPii = await openPersonaContext(browser, SCRIPE_ACCOUNTS.mrPiiMasked, userPassword);
     let reassignedToMrPii = false;
 
     try {
@@ -1931,15 +1931,15 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
     request,
   }) => {
     test.setTimeout(450_000);
-    const adminPassword = getDevAdminPassword();
+    const userPassword = getDevUserPassword();
 
     // MR-04 (Rep + Director): cross-role FLS intersection unmasks estimatedAmount
     const dirAssignSession = await openPersonaContext(
       browser,
       SCRIPE_ACCOUNTS.crmDirector,
-      adminPassword,
+      userPassword,
     );
-    const mrRepMgr = await openPersonaContext(browser, SCRIPE_ACCOUNTS.mrRepManager, adminPassword);
+    const mrRepMgr = await openPersonaContext(browser, SCRIPE_ACCOUNTS.mrRepManager, userPassword);
     let reassignedOppId = "";
     let originalOwnerId = "";
 
@@ -2017,7 +2017,7 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
     }
 
     // MR-01 (CRM Rep + HR Coordinator): additive cross-module CRM + HRMS access
-    const mrCrmHr = await openPersonaContext(browser, SCRIPE_ACCOUNTS.mrCrmHr, adminPassword);
+    const mrCrmHr = await openPersonaContext(browser, SCRIPE_ACCOUNTS.mrCrmHr, userPassword);
     try {
       await mrCrmHr.page.goto(`${BASE_URL}/hrms/employment-records`);
       await waitForAppSettled(mrCrmHr.page);
@@ -2031,7 +2031,7 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
     }
 
     // MR-02 (CRM Director + Finance Accountant): Finance SoD still omits approval authority
-    const mrCrmFin = await openPersonaContext(browser, SCRIPE_ACCOUNTS.mrCrmFinance, adminPassword);
+    const mrCrmFin = await openPersonaContext(browser, SCRIPE_ACCOUNTS.mrCrmFinance, userPassword);
     try {
       const meRes = await request.get(`${API_URL}/api/v1/auth/user/principal`, {
         headers: authHeaders(mrCrmFin.session.accessToken),
@@ -2048,7 +2048,7 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
     const mrMgrEmp = await openPersonaContext(
       browser,
       SCRIPE_ACCOUNTS.mrMgrEmployee,
-      adminPassword,
+      userPassword,
     );
     try {
       await mrMgrEmp.page.goto(`${BASE_URL}/account/preferences`);
@@ -2129,18 +2129,18 @@ test.describe("SCRIPE Dynamic Entitlement Toggle & Stale Session Denial Acceptan
     request,
   }) => {
     test.setTimeout(450_000);
-    const adminPassword = getDevAdminPassword();
+    const userPassword = getDevUserPassword();
 
     const platformSa = await openPersonaContext(
       browser,
       SCRIPE_ACCOUNTS.platformRootSa,
-      adminPassword,
+      userPassword,
       {
-        isPlatformAdmin: true,
+        isPlatformUser: true,
       },
     );
-    const director = await openPersonaContext(browser, SCRIPE_ACCOUNTS.crmDirector, adminPassword);
-    const tenantSa = await openPersonaContext(browser, SCRIPE_ACCOUNTS.tenantSa, adminPassword);
+    const director = await openPersonaContext(browser, SCRIPE_ACCOUNTS.crmDirector, userPassword);
+    const tenantSa = await openPersonaContext(browser, SCRIPE_ACCOUNTS.tenantSa, userPassword);
 
     const scripeTenantId = director.session.tenantId!;
     expect(scripeTenantId).toBeTruthy();

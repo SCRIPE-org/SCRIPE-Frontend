@@ -300,7 +300,7 @@ const CANARY_FIELDS: FieldConfig[] = [
     section: "Details",
     colSpan: 1,
     options: [
-      { value: "admin", label: "Admin" },
+      { value: "user", label: "User" },
       { value: "member", label: "Member" },
     ],
   },

@@ -35,7 +35,7 @@ export class AuditMapper {
       entityType: dto.entityType,
       entityId: dto.entityId,
       username: dto.username,
-      isAdmin: dto.isAdmin ?? false,
+      isOperationalUser: dto.isOperationalUser ?? false,
       ipAddress: dto.ipAddress,
       isSuccess: dto.isSuccess ?? true,
       errorMessage: dto.errorMessage,
@@ -57,7 +57,7 @@ export class AuditMapper {
       changedProperties: dto.changedProperties,
       username: dto.username,
       userId: dto.userId,
-      isAdmin: dto.isAdmin ?? false,
+      isOperationalUser: dto.isOperationalUser ?? false,
       ipAddress: dto.ipAddress,
       userAgent: dto.userAgent,
       correlationId: dto.correlationId,
@@ -102,7 +102,7 @@ export class AuditMapper {
       username: dto.username ?? "",
       totalActions: dto.totalActions ?? 0,
       lastActivity: dto.lastActivity ?? "",
-      isAdmin: dto.isAdmin ?? false,
+      isOperationalUser: dto.isOperationalUser ?? false,
     };
   }
 

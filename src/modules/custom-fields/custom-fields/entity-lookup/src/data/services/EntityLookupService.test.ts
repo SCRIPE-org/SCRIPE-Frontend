@@ -105,9 +105,9 @@ describe("EntityLookupService", () => {
       );
     });
 
-    it("uses the Party Person shared-search route and preserves an Arabic query and returned DTO", async () => {
+    it("uses the Contact Person shared-search route and preserves an Arabic query and returned DTO", async () => {
       const item: EntityLookupItem = {
-        id: "party-person-encrypted-id",
+        id: "contact-person-encrypted-id",
         displayName: "مريم عبد النور",
         secondary: null,
         isActive: true,
@@ -300,7 +300,7 @@ describe("EntityLookupService", () => {
       );
 
       // A key this deployment does not have is a configuration fault, not a deleted record. Telling
-      // an admin their referenced record was deleted would send them looking for data loss that
+      // a user their referenced record was deleted would send them looking for data loss that
       // never happened.
       await expect(service.resolve("nope.nothing", "id")).rejects.toMatchObject({
         kind: "unavailable",

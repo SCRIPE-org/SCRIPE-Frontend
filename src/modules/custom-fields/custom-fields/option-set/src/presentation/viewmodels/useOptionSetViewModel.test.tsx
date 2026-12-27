@@ -9,7 +9,7 @@
  * WHAT IS PINNED, AND WHY EACH ONE CAN GO WRONG WITHOUT ANYONE NOTICING
  * --------------------------------------------------------------------
  *  1. NOTHING IS SENT FOR A SYSTEM-MANAGED SET. The backend refuses all five mutating paths for
- *     every caller, so a UI that lets the request go out still "works" -- it just tells the admin a
+ *     every caller, so a UI that lets the request go out still "works" -- it just tells the user a
  *     403 instead of telling them the platform maintains this list. The refusal has to happen before
  *     the request, and the only way to test that is to assert on the request list.
  *  2. NOTHING IS SENT FOR A PLATFORM-OWNED SET FROM TENANT CONTEXT, and everything is sent for the
@@ -25,7 +25,7 @@
  *     implementation that leaves a Deprecated version rendering as Published.
  *  6. EACH GATE READS ITS OWN PERMISSION. A gate wired to the WRONG permission still refuses when
  *     nothing is granted, so a denial test that grants nothing cannot tell `!canDelete` from
- *     `!canCreate` -- and the admin who holds `.create` but not `.delete` is then offered a Delete
+ *     `!canCreate` -- and the user who holds `.create` but not `.delete` is then offered a Delete
  *     button the server answers with a 403. Every denial case below therefore withholds exactly ONE
  *     key and grants the other five, via `grantAllExcept`.
  *
@@ -72,7 +72,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
   // Interpolated values ARE appended, the same way the sibling view tests do it, and for the same
   // reason. A param-discarding stub is not a harmless simplification here: `toast.published` is the
   // one message this hook interpolates, so dropping `{ number: … }` at the call site would still
-  // satisfy an assertion on the bare key while the admin read a literal "{number}" placeholder.
+  // satisfy an assertion on the bare key while the user read a literal "{number}" placeholder.
   useI18n: () => ({
     t: (key: string, params?: Record<string, string | number>) =>
       params ? `${key} ${Object.values(params).join(" ")}` : key,
@@ -80,12 +80,12 @@ vi.mock("@core/providers/i18n-provider", () => ({
   }),
 }));
 
-const permissionState = { granted: new Set<string>(), isSuperAdmin: false };
+const permissionState = { granted: new Set<string>(), isSuperUser: false };
 const tenantState = { isInTenantWorld: true };
 vi.mock("@core/providers/permission-provider", () => ({
   usePermissions: () => ({
     hasPermission: (permission: string) => permissionState.granted.has(permission),
-    isSuperAdmin: permissionState.isSuperAdmin,
+    isSuperUser: permissionState.isSuperUser,
   }),
 }));
 vi.mock("@core/providers/tenant-context-provider", () => ({
@@ -110,7 +110,7 @@ function grant(...permissions: string[]) {
  *
  * This is the shape a denial case has to take to be worth anything. Withholding everything proves
  * only that SOME permission is consulted: swap `refuseDelete`'s `!canDelete` for `!canCreate` and a
- * grant-nothing test stays green, while the admin who holds `.create` but not `.delete` is shown a
+ * grant-nothing test stays green, while the user who holds `.create` but not `.delete` is shown a
  * Delete control the backend refuses. Holding the other five is what makes the assertion name the
  * one key that matters.
  */
@@ -218,7 +218,7 @@ function detailReads(api: Wired["api"]) {
 describe("useOptionSetViewModel", () => {
   beforeEach(() => {
     grant(...ALL_PERMISSIONS);
-    permissionState.isSuperAdmin = false;
+    permissionState.isSuperUser = false;
     tenantState.isInTenantWorld = true;
     vi.clearAllMocks();
   });
@@ -260,7 +260,7 @@ describe("useOptionSetViewModel", () => {
     it("never reads anything without the view permission -- that permission is new, so old roles lack it", async () => {
       // The read gate gets the same treatment as the write gates: withhold exactly `.view` and hold
       // the other five. Granting only `.update` withheld five keys, so a read gated on any of them
-      // would have passed this case while still refusing the admin who holds `.view` alone.
+      // would have passed this case while still refusing the user who holds `.view` alone.
       grantAllExcept("custom-field-option-sets.view");
       const { api } = setup([setJson()]);
 
@@ -314,7 +314,7 @@ describe("useOptionSetViewModel", () => {
     it("sends nothing and names the missing permission when create is not granted", async () => {
       // grantAllExcept, not grant(".view"): this gate and createVersion's both read `.create`
       // through different predicates, and granting only `.view` withholds five keys at once — so
-      // rewriting this gate to read `.update` would leave the case green while an admin holding
+      // rewriting this gate to read `.update` would leave the case green while a user holding
       // `.update` but not `.create` is offered a create form the server refuses.
       grantAllExcept("custom-field-option-sets.create");
       const { result, api } = await renderReady([setJson()]);
@@ -383,8 +383,8 @@ describe("useOptionSetViewModel", () => {
       });
     });
 
-    it("refuses a system-managed set for a Super Admin in platform context too", async () => {
-      permissionState.isSuperAdmin = true;
+    it("refuses a system-managed set for a Super User in platform context too", async () => {
+      permissionState.isSuperUser = true;
       tenantState.isInTenantWorld = false;
       const { result, api } = await renderReady([
         setJson({ isSystemManaged: true, isPlatformOwned: true }),
@@ -431,7 +431,7 @@ describe("useOptionSetViewModel", () => {
       const { result, api } = await renderReady([setJson()]);
       const set = result.current.sets[0];
 
-      // The gate an admin is most likely to meet in this shape: a curator role that may create and
+      // The gate a user is most likely to meet in this shape: a curator role that may create and
       // rename sets but may not remove one. Deleting takes the whole version chain with it, so a
       // Delete control offered here is a 403 at best and a request nobody intended at worst.
       expect(result.current.canDeleteSet(set)).toBe(false);
@@ -474,7 +474,7 @@ describe("useOptionSetViewModel", () => {
     });
 
     it("allows the same writes from platform context -- otherwise nobody could ever maintain one", async () => {
-      permissionState.isSuperAdmin = true;
+      permissionState.isSuperUser = true;
       tenantState.isInTenantWorld = false;
       const { result, api } = await renderReady(PLATFORM_SET);
       const set = result.current.sets[0];
@@ -586,11 +586,11 @@ describe("useOptionSetViewModel", () => {
       expect(api.post.mock.calls[0][0]).toContain("/option-sets/versions/ver-3/publish");
       // The NUMBER, not just the key. `t` above appends its interpolation params, so this fails if
       // the hook stops passing `{ number }` -- the defect that would print the raw "{number}"
-      // placeholder from the dictionary to the admin who just published version 3.
+      // placeholder from the dictionary to the user who just published version 3.
       expect(toast.success).toHaveBeenCalledWith("optionSet.toast.published 3");
     });
 
-    it("tells an admin their version is ALREADY the published one, rather than 'only a draft can be published'", async () => {
+    it("tells a user their version is ALREADY the published one, rather than 'only a draft can be published'", async () => {
       const { result, api } = await renderReady(
         [setJson({ publishedVersionId: "ver-1", publishedVersionNumber: 1 })],
         "set-1",

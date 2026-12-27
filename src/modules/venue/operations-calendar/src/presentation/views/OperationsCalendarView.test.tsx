@@ -160,7 +160,7 @@ describe("OperationsCalendarView — Phase 3 Entry Points & Court Readiness", ()
     expect(
       options.search({
         newBooking: "true",
-        customerPartyId: "123",
+        customerContactId: "123",
         resourceId: "001",
         filter: ["x", "y"],
       }),

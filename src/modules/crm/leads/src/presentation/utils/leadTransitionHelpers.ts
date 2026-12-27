@@ -13,7 +13,7 @@ import type { CrmLead, LeadStatus, MoveLeadStageInput } from "../../domain/entit
 export function buildLeadConversionStageOptions(
   activeDealWorkflow: CrmWorkflowDefinition | null | undefined,
   isRtl: boolean,
-  partyReqSuffix: string,
+  contactReqSuffix: string,
   initialSuffix: string,
 ) {
   const baselineDealWorkflow = INITIAL_CRM_WORKFLOWS.find((w) => w.entityType === "deal");
@@ -26,15 +26,15 @@ export function buildLeadConversionStageOptions(
     .filter((s) => s.category !== "done" && s.category !== "lost")
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((s, idx) => {
-      const requiresParty = Boolean(
-        s.requiresVerifiedParty || s.requiredExitFields?.includes("partyId"),
+      const requiresContact = Boolean(
+        s.requiresVerifiedContact || s.requiredExitFields?.includes("canonicalContactId"),
       );
       const baseLabel = isRtl && s.labelAr ? s.labelAr : s.labelEn;
-      const suffix = requiresParty ? partyReqSuffix : idx === 0 ? initialSuffix : "";
+      const suffix = requiresContact ? contactReqSuffix : idx === 0 ? initialSuffix : "";
       return {
         key: s.stageKey,
         label: `${idx + 1}. ${baseLabel}${suffix ? ` (${suffix})` : ""}`,
-        requiresParty,
+        requiresContact,
       };
     });
 }
@@ -85,10 +85,10 @@ export function evaluateLeadStageTransition(
     customFields?: Record<string, unknown>;
   };
   return useCrmWorkflowsStore.getState().evaluateTransition("lead", fromStageKey, targetStageKey, {
-    hasVerifiedParty: Boolean(
-      lead.organizationPartyId || lead.personPartyId || lead.verifiedPartyId || lead.accountId,
+    hasVerifiedContact: Boolean(
+      lead.organizationContactId || lead.personContactId || lead.verifiedContactId || lead.accountId,
     ),
-    partyId: lead.verifiedPartyId || lead.organizationPartyId || lead.personPartyId || null,
+    canonicalContactId: lead.verifiedContactId || lead.organizationContactId || lead.personContactId || null,
     accountId: lead.accountId ?? null,
     ownerUserId: lead.ownerUserId ?? null,
     estimatedAmount: lead.estimatedValue ?? null,
@@ -119,15 +119,15 @@ export function buildLeadTransitionRecord(lead: CrmLead): TransitionRecordContex
     companyName: lead.companyName,
     email: lead.email,
     phone: lead.phone,
-    partyId: lead.verifiedPartyId || lead.organizationPartyId || lead.personPartyId,
-    partyDisplayName: lead.organizationDisplayName || lead.companyName || lead.fullName,
+    canonicalContactId: lead.verifiedContactId || lead.organizationContactId || lead.personContactId,
+    canonicalContactDisplayName: lead.organizationDisplayName || lead.companyName || lead.fullName,
     accountId: lead.accountId,
     accountDisplayName: lead.accountDisplayName || lead.companyName,
     contactDisplayName: lead.personDisplayName || lead.fullName,
     ownerUserId: lead.ownerUserId,
     ownerDisplayName: lead.ownerDisplayName,
-    organizationPartyId: lead.organizationPartyId,
-    personPartyId: lead.personPartyId,
+    organizationContactId: lead.organizationContactId,
+    personContactId: lead.personContactId,
     estimatedValue: lead.estimatedValue,
     estimatedAmount: lead.estimatedValue,
     currency: lead.currency,
@@ -159,7 +159,7 @@ export function mapLeadTransitionPayload(
     targetStageKey: payload.targetStageKey,
     transitionId: payload.transitionId,
     expectedRowVersion: payload.expectedRowVersion || fallbackRowVersion,
-    partyId: payload.partyId,
+    canonicalContactId: payload.canonicalContactId,
     accountId: payload.accountId,
     contactId: payload.contactId,
     ownerUserId: payload.ownerUserId,

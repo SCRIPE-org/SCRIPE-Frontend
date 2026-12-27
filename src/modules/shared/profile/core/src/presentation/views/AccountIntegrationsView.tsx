@@ -95,7 +95,7 @@ export function AccountIntegrationsView() {
     );
   }
 
-  const isPlatformAdmin = principalContext?.principalKind === "PlatformAdmin";
+  const isPlatformUser = principalContext?.principalKind === "PlatformUser";
   const cidrEnforcedCount = personalTokens.filter((p) => p.allowedCidrs.length > 0).length;
   const ownedPendingReceipt =
     pendingSecretReceipt &&
@@ -151,7 +151,7 @@ export function AccountIntegrationsView() {
         </div>
 
         <Badge variant="outline" className="text-xs font-mono border-nx-line text-nx-ink-2 w-fit">
-          {isPlatformAdmin
+          {isPlatformUser
             ? t("profile.rail.globalControlPlane")
             : principalContext?.activeTenantName || t("profile.integrations.tenantScopeBadge")}
         </Badge>

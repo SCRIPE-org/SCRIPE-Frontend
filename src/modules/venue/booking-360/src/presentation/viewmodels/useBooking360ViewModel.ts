@@ -140,7 +140,7 @@ export function useBooking360ViewModel(
 
       const [customerResult, resourceResult] = await Promise.allSettled([
         canViewCustomer
-          ? customerRepository.getById(reservation.customerPartyId)
+          ? customerRepository.getById(reservation.customerContactId)
           : Promise.resolve(null),
         canViewResource
           ? schedulableResourceRepository.getById(reservation.resourceId)
@@ -249,7 +249,7 @@ export function useBooking360ViewModel(
       const currencyCode = configuration.currencyCode.trim().toUpperCase();
       const fingerprint = JSON.stringify([
         reservation.id,
-        reservation.payerPartyId,
+        reservation.payerContactId,
         resourceId,
         configuration.offeringId,
         currencyCode,
@@ -269,7 +269,7 @@ export function useBooking360ViewModel(
       const quote = await commercialPricingRepository.calculateQuote({
         offeringId: configuration.offeringId,
         resourceId,
-        partyId: reservation.payerPartyId,
+        contactId: reservation.payerContactId,
         quantity: reservation.quantity,
         requestedStartUtc,
         requestedEndUtc,

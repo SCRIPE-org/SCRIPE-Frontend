@@ -93,7 +93,7 @@ describe("ContactRepository", () => {
   });
 
   describe("getAll", () => {
-    it("returns paginated parties and respects type filtering", async () => {
+    it("returns paginated contacts and respects type filtering", async () => {
       contactService.getAll.mockResolvedValue({
         items: [
           new ContactModel("p1", "Person", "Nora Al-Mansoor", "2026-01-01T00:00:00Z"),
@@ -124,16 +124,16 @@ describe("ContactRepository", () => {
 
   describe("createPerson", () => {
     it("creates person atomically via backend endpoint with contact points", async () => {
-      contactService.createPerson.mockResolvedValue({ id: "person-party-1" });
+      contactService.createPerson.mockResolvedValue({ id: "person-contact-1" });
       contactPointRepo.create.mockResolvedValue({ id: "cp-1" });
 
-      const partyId = await repository.createPerson({
+      const contactId = await repository.createPerson({
         fullName: "Dr. Fatima Zahra Al-Sayed",
         phone: "+966501234567",
         email: "fatima.zahra@scripe.com",
       });
 
-      expect(partyId).toBe("person-party-1");
+      expect(contactId).toBe("person-contact-1");
       expect(contactService.createPerson).toHaveBeenCalledWith(
         {
           fullName: "Dr. Fatima Zahra Al-Sayed",
@@ -145,13 +145,13 @@ describe("ContactRepository", () => {
         expect.any(String),
       );
       expect(contactPointRepo.create).toHaveBeenCalledWith({
-        contactId: "person-party-1",
+        contactId: "person-contact-1",
         type: "Phone",
         value: "+966501234567",
         isPrimary: true,
       });
       expect(contactPointRepo.create).toHaveBeenCalledWith({
-        contactId: "person-party-1",
+        contactId: "person-contact-1",
         type: "Email",
         value: "fatima.zahra@scripe.com",
         isPrimary: true,
@@ -171,17 +171,17 @@ describe("ContactRepository", () => {
 
   describe("createOrganization", () => {
     it("creates organization atomically via backend endpoint with primary contact point", async () => {
-      contactService.createOrganization.mockResolvedValue({ id: "org-party-200" });
+      contactService.createOrganization.mockResolvedValue({ id: "org-contact-200" });
       contactPointRepo.create.mockResolvedValue("contact-200");
 
-      const partyId = await repository.createOrganization({
+      const contactId = await repository.createOrganization({
         displayName: "Riyadh Sports Hub",
         legalName: "Riyadh Sports Hub LLC",
         taxId: "TAX-12345-SA",
         phone: "+966114445555",
       });
 
-      expect(partyId).toBe("org-party-200");
+      expect(contactId).toBe("org-contact-200");
       expect(contactService.createOrganization).toHaveBeenCalledWith(
         {
           legalName: "Riyadh Sports Hub LLC",
@@ -190,7 +190,7 @@ describe("ContactRepository", () => {
         expect.any(String),
       );
       expect(contactPointRepo.create).toHaveBeenCalledWith({
-        contactId: "org-party-200",
+        contactId: "org-contact-200",
         type: "Phone",
         value: "+966114445555",
         isPrimary: true,
@@ -313,9 +313,9 @@ describe("ContactRepository", () => {
     });
   });
 
-  describe("updatePartyName and immutability", () => {
-    it("updates only displayName while preserving PartyId and Contact.Type", async () => {
-      await repository.updatePartyName("p-1", "Tariq Aziz Updated");
+  describe("updateContactName and immutability", () => {
+    it("updates only displayName while preserving ContactId and Contact.Type", async () => {
+      await repository.updateContactName("p-1", "Tariq Aziz Updated");
       expect(contactService.update).toHaveBeenCalledWith("p-1", {
         displayName: "Tariq Aziz Updated",
       });
@@ -326,13 +326,13 @@ describe("ContactRepository", () => {
     it("routes typed person payloads with fullName to atomic createPerson", async () => {
       contactService.createPerson.mockResolvedValue({ id: "typed-person-1" });
 
-      const partyId = await repository.create({
+      const contactId = await repository.create({
         type: "Person",
         fullName: "Dr. Fatima Zahra",
         displayName: "Fatima Zahra",
       });
 
-      expect(partyId).toBe("typed-person-1");
+      expect(contactId).toBe("typed-person-1");
       expect(contactService.createPerson).toHaveBeenCalledWith(
         expect.objectContaining({
           fullName: "Dr. Fatima Zahra",
@@ -345,13 +345,13 @@ describe("ContactRepository", () => {
     it("routes typed organization payloads with explicit legalName to createOrganization", async () => {
       contactService.createOrganization.mockResolvedValue({ id: "typed-org-1" });
 
-      const partyId = await repository.create({
+      const contactId = await repository.create({
         type: "Organization",
         legalName: "Riyadh Falcons Sports Academy LLC",
         displayName: "Riyadh Falcons",
       });
 
-      expect(partyId).toBe("typed-org-1");
+      expect(contactId).toBe("typed-org-1");
       expect(contactService.createOrganization).toHaveBeenCalledWith(
         {
           legalName: "Riyadh Falcons Sports Academy LLC",
@@ -387,12 +387,12 @@ describe("ContactRepository", () => {
       contactService.createPerson.mockResolvedValue({ id: "idempotent-person-1" });
 
       const stableKey = "custom-idempotency-key-12345";
-      const partyId = await repository.createPerson({
+      const contactId = await repository.createPerson({
         fullName: "Ali Mansoor",
         idempotencyKey: stableKey,
       });
 
-      expect(partyId).toBe("idempotent-person-1");
+      expect(contactId).toBe("idempotent-person-1");
       expect(contactService.createPerson).toHaveBeenCalledWith(
         expect.objectContaining({
           fullName: "Ali Mansoor",
@@ -406,14 +406,14 @@ describe("ContactRepository", () => {
       contactPointRepo.create.mockResolvedValue("cp-id-1");
 
       const stableKey = "intent-uuid-456";
-      const partyId = await repository.createPerson({
+      const contactId = await repository.createPerson({
         fullName: "Yousef Al-Harbi",
         phone: "+966551122334",
         email: "yousef@harbi.sa",
         idempotencyKey: stableKey,
       });
 
-      expect(partyId).toBe("idempotent-person-2");
+      expect(contactId).toBe("idempotent-person-2");
       expect(contactPointRepo.create).toHaveBeenCalledWith(
         expect.objectContaining({
           contactId: "idempotent-person-2",
@@ -432,18 +432,18 @@ describe("ContactRepository", () => {
       );
     });
 
-    it("survives contact point failure and triggers onContactPointFailure without blocking party creation", async () => {
+    it("survives contact point failure and triggers onContactPointFailure without blocking contact creation", async () => {
       contactService.createPerson.mockResolvedValue({ id: "resilient-person-1" });
       contactPointRepo.create.mockRejectedValue(new Error("Contact point quota exceeded"));
 
       const failureCallback = vi.fn();
-      const partyId = await repository.createPerson({
+      const contactId = await repository.createPerson({
         fullName: "Maryam Khalid",
         phone: "+966500000000",
         onContactPointFailure: failureCallback,
       });
 
-      expect(partyId).toBe("resilient-person-1");
+      expect(contactId).toBe("resilient-person-1");
       expect(failureCallback).toHaveBeenCalledWith(expect.any(Error), "resilient-person-1");
     });
   });
@@ -542,11 +542,11 @@ describe("ContactRepository", () => {
   });
 
   describe("addContactPoint and partial-save recovery", () => {
-    it("attaches contact point to an existing party ID without re-invoking creation", async () => {
+    it("attaches contact point to an existing contact ID without re-invoking creation", async () => {
       contactPointRepo.create.mockResolvedValue({ id: "cp-recovery-1" });
 
       await repository.addContactPoint({
-        partyId: "existing-party-123",
+        contactId: "existing-contact-123",
         type: "phone",
         value: "+966509998877",
         isPrimary: true,
@@ -554,7 +554,7 @@ describe("ContactRepository", () => {
 
       expect(contactPointRepo.create).toHaveBeenCalledWith(
         {
-          contactId: "existing-party-123",
+          contactId: "existing-contact-123",
           type: "phone",
           value: "+966509998877",
           isPrimary: true,
@@ -569,7 +569,7 @@ describe("ContactRepository", () => {
       contactPointRepo.create.mockResolvedValue({ id: "cp-recovery-2" });
 
       await repository.addContactPoint({
-        partyId: "existing-party-456",
+        contactId: "existing-contact-456",
         type: "email",
         value: "info@example.com",
         isPrimary: true,
@@ -578,7 +578,7 @@ describe("ContactRepository", () => {
 
       expect(contactPointRepo.create).toHaveBeenCalledWith(
         {
-          contactId: "existing-party-456",
+          contactId: "existing-contact-456",
           type: "email",
           value: "info@example.com",
           isPrimary: true,
@@ -588,11 +588,11 @@ describe("ContactRepository", () => {
     });
   });
 
-  describe("updatePartyName and updatePerson concurrency rowVersion", () => {
+  describe("updateContactName and updatePerson concurrency rowVersion", () => {
     it("forwards explicit rowVersion to service.updatePerson without calling getProfile", async () => {
       contactService.updatePerson.mockResolvedValue(undefined);
 
-      await repository.updatePartyName("p-person-1", "Dr. Fatima Al-Zahra", {
+      await repository.updateContactName("p-person-1", "Dr. Fatima Al-Zahra", {
         type: "Person",
         fullName: "Dr. Fatima Bint Al-Zahra",
         rowVersion: "AAAAAAAAAAAAAAAAAAAAAA==",
@@ -617,7 +617,7 @@ describe("ContactRepository", () => {
       });
       contactService.updatePerson.mockResolvedValue(undefined);
 
-      await repository.updatePartyName("p-person-2", "Tariq Aziz Updated", {
+      await repository.updateContactName("p-person-2", "Tariq Aziz Updated", {
         type: "Person",
         fullName: "Tariq Aziz Full",
       });
@@ -633,13 +633,13 @@ describe("ContactRepository", () => {
     it("forwards dateOfBirth and isMinor when creating or updating a Person (C1.1)", async () => {
       contactService.createPerson.mockResolvedValue({ id: "person-dob-1" });
 
-      const partyId = await repository.createPerson({
+      const contactId = await repository.createPerson({
         fullName: "Layla Al-Rashid",
         dateOfBirth: "2014-05-15",
         isMinor: true,
       });
 
-      expect(partyId).toBe("person-dob-1");
+      expect(contactId).toBe("person-dob-1");
       expect(contactService.createPerson).toHaveBeenCalledWith(
         expect.objectContaining({
           fullName: "Layla Al-Rashid",
@@ -650,7 +650,7 @@ describe("ContactRepository", () => {
       );
 
       contactService.updatePerson.mockResolvedValue(undefined);
-      await repository.updatePartyName("person-dob-1", "Layla Al-Rashid", {
+      await repository.updateContactName("person-dob-1", "Layla Al-Rashid", {
         type: "Person",
         fullName: "Layla Al-Rashid",
         givenName: "Layla",
@@ -704,7 +704,7 @@ describe("ContactRepository", () => {
       });
 
       contactService.updateOrganization.mockClear();
-      await repository.updatePartyName("org-tax-1", "Al-Nassr Academy Pro", {
+      await repository.updateContactName("org-tax-1", "Al-Nassr Academy Pro", {
         type: "Organization",
         legalName: "Al-Nassr Academy Pro LLC",
         taxId: "300987654300999",
@@ -719,7 +719,7 @@ describe("ContactRepository", () => {
       });
     });
 
-    it("passes partyId filter to sub-repositories in getProfile for >100 contact scale (C1.1)", async () => {
+    it("passes contactId filter to sub-repositories in getProfile for >100 contact scale (C1.1)", async () => {
       contactService.getById.mockResolvedValue(
         new ContactModel("p-scale-150", "Person", "Scale Person", "2026-03-01T00:00:00Z"),
       );

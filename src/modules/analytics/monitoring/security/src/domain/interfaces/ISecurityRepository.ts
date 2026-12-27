@@ -26,7 +26,7 @@ export interface ISecurityRepository {
   getDashboardSummary(): Promise<DashboardSummaryDto>;
   getSessions(): Promise<ActiveSession[]>;
   revokeSession(tokenId: string): Promise<void>;
-  getAdmins(
+  getUsers(
     pageSize?: number,
   ): Promise<{ items: Array<{ id: string; isTwoFactorEnabled?: boolean }>; totalCount: number }>;
 }

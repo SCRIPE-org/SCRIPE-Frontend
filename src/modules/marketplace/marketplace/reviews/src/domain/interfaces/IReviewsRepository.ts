@@ -18,6 +18,6 @@ export interface IReviewsRepository {
     hasPreviousPage: boolean;
   }>;
 
-  /** Soft-delete a review by encrypted ID (admin moderation action). */
+  /** Soft-delete a review by encrypted ID (user moderation action). */
   delete(id: string): Promise<void>;
 }

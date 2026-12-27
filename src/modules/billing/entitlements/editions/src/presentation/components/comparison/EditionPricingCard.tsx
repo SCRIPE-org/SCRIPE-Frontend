@@ -42,7 +42,7 @@ function formatAmount(amount: number, language: string, currency = "USD"): strin
 
 /**
  * Read-only public-pricing preview. The CTA-like block intentionally uses
- * non-interactive semantics because this admin screen previews content and
+ * non-interactive semantics because this user screen previews content and
  * cannot perform checkout actions; its purpose is announced to screen readers
  * rather than hidden behind a `title`.
  *
@@ -201,7 +201,7 @@ export function EditionPricingCard({
         >
           {/* The block looks like a CTA but cannot be actioned here, so the
               preview framing is spoken rather than left to the visual context. */}
-          <span className="sr-only">{t("entitlements.editions.comparison.adminPreview")}: </span>
+          <span className="sr-only">{t("entitlements.editions.comparison.userPreview")}: </span>
           {priceInfo.isContactSales && <PhoneCall aria-hidden="true" className="h-4 w-4" />}
           {previewCta}
         </div>

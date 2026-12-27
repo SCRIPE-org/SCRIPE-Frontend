@@ -16,7 +16,7 @@ describe("BookingService", () => {
 
     const input = {
       resourceId: "resource-1",
-      customerPartyId: "party-1",
+      customerContactId: "contact-1",
       requestedStartUtc: "2026-09-10T07:00:00Z",
       requestedEndUtc: "2026-09-10T08:00:00Z",
       quantity: 2,
@@ -27,7 +27,7 @@ describe("BookingService", () => {
     const { idempotencyKey: _draftKey, ...expectedDraftPayload } = input;
     expect(api.postWithRetry).toHaveBeenCalledWith(
       "/v1/Reservations",
-      { ...expectedDraftPayload, bookerPartyId: null, payerPartyId: null },
+      { ...expectedDraftPayload, bookerContactId: null, payerContactId: null },
       undefined,
       { idempotencyKey: "draft-key" },
     );

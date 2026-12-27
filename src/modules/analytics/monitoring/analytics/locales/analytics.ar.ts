@@ -696,7 +696,7 @@ export const ar = {
       description: "المقاييس الرئيسية عبر المستأجرين",
       totalTenants: "إجمالي المستأجرين",
       activeTenants: "المستأجرون النشطون",
-      totalUsers: "إجمالي المستخدمين",
+      totalCustomerAccounts: "إجمالي حسابات العملاء",
       avgUsersPerTenant: "المتوسط/مستأجر",
     },
     hierarchy: {

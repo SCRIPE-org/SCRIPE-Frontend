@@ -18,7 +18,7 @@ export const financeKeys = {
   sites: (tenantId: string) => ["finance", tenantId, "sites"] as const,
   departments: (tenantId: string, branchId?: string) =>
     ["finance", tenantId, "departments", branchId ?? "all"] as const,
-  parties: (tenantId: string, search: string) => ["finance", tenantId, "parties", search] as const,
+  contacts: (tenantId: string, search: string) => ["finance", tenantId, "contacts", search] as const,
   invoices: (tenantId: string, filter?: FinanceListFilter) =>
     ["finance", tenantId, "invoices", normalizeFilter(filter)] as const,
   invoiceDetail: (tenantId: string, id: string) =>

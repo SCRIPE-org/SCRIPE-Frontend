@@ -20,7 +20,7 @@ import * as fs from "fs";
  * 4. Branch and facility management (/venue/facilities tabs "facilities" and "sites", nested header check).
  * 5. Venue Settings persistence (/venue/settings tabs, especially "profile" tab, nested header check, timezone).
  * 6. Legacy URL redirection with query and ID preservation (5 retired routes).
- * 7. Operator permission differences (Admin vs Booking Desk).
+ * 7. Operator permission differences (User vs Booking Desk).
  * 8. Dark Mode and Light Mode styling and contrast checks (signal lime text on fill, card borders).
  * 9. Arabic RTL layout and English LTR parity (dir attribute, chevron flip, zero English leakage).
  */
@@ -38,11 +38,11 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     return val.trim();
   }
 
-  const adminEmail =
-    process.env.E2E_AHLY_ADMIN_EMAIL ?? process.env.ADMIN_EMAIL ?? "ahly.admin@scripe-dev.local";
-  const adminPassword = requireEnv("E2E_AHLY_ADMIN_PASSWORD", process.env.ADMIN_PASSWORD);
+  const userEmail =
+    process.env.E2E_AHLY_USER_EMAIL ?? process.env.USER_EMAIL ?? "ahly.admin@scripe-dev.local";
+  const userPassword = requireEnv("E2E_AHLY_USER_PASSWORD", process.env.USER_PASSWORD);
   const bookingEmail = process.env.E2E_BOOKING_EMAIL ?? "ahly.booking@scripe-dev.local";
-  const bookingPassword = requireEnv("E2E_BOOKING_PASSWORD", process.env.ADMIN_PASSWORD);
+  const bookingPassword = requireEnv("E2E_BOOKING_PASSWORD", process.env.USER_PASSWORD);
   const tenantId = "944caec0-f3fd-454c-878a-da833a3c7c6c";
 
   const evidenceDir = path.resolve(process.cwd(), "e2e-evidence", "venue-consolidation");
@@ -224,8 +224,8 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
       { path: "/venue/money", name: "07_money", expectedText: /Money|Financial|المالية|الفواتير/i },
     ];
 
-    // Log in as Admin first
-    await loginAndNavigate(page, adminEmail, adminPassword, "/venue");
+    // Log in as User first
+    await loginAndNavigate(page, userEmail, userPassword, "/venue");
 
     for (const dest of destinations) {
       console.log(`[Scenario 1] Navigating to primary destination ${dest.path}...`);
@@ -293,7 +293,7 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     });
 
     // 2. Open /venue/resources to pick an active court card and get its live encrypted route
-    await loginAndNavigate(page, adminEmail, adminPassword, "/venue/resources");
+    await loginAndNavigate(page, userEmail, userPassword, "/venue/resources");
     await page.waitForLoadState("domcontentloaded");
     await page
       .locator("text=getting everything ready for you")
@@ -387,7 +387,7 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     page,
   }) => {
     // 1. Open /venue/resources to pick an active court card and get its live encrypted route
-    await loginAndNavigate(page, adminEmail, adminPassword, "/venue/resources");
+    await loginAndNavigate(page, userEmail, userPassword, "/venue/resources");
     await page.waitForLoadState("domcontentloaded");
     await page
       .locator("text=getting everything ready for you")
@@ -499,7 +499,7 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
   test("Scenario 4: Branch and facility management (/venue/facilities tabs 'facilities' and 'sites', nested header check)", async ({
     page,
   }) => {
-    await loginAndNavigate(page, adminEmail, adminPassword, "/venue/facilities");
+    await loginAndNavigate(page, userEmail, userPassword, "/venue/facilities");
 
     // 1. Verify "Facilities & Complexes" tab
     const facilitiesTabTrigger = page
@@ -556,7 +556,7 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
   test("Scenario 5: Venue Settings persistence (/venue/settings tabs, profile tab nested header check, timezone)", async ({
     page,
   }) => {
-    await loginAndNavigate(page, adminEmail, adminPassword, "/venue/settings");
+    await loginAndNavigate(page, userEmail, userPassword, "/venue/settings");
 
     // 1. Verify primary settings tabs: branch, booking, team, preferences, profile, advanced
     const branchTab = page.getByRole("tab", { name: /Branch & Venue|الفرع والمنشأة/i });
@@ -608,7 +608,7 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
   // SCENARIO 6: Legacy URL Redirection with Query and ID Preservation
   // ═══════════════════════════════════════════════════════════════════════════
   test("Scenario 6: Direct access to canonical consolidated workspaces", async ({ page }) => {
-    await loginAndNavigate(page, adminEmail, adminPassword, "/venue");
+    await loginAndNavigate(page, userEmail, userPassword, "/venue");
 
     const testResourceId = "bddb5176-47c5-41e5-bb57-dc6487a9de71";
 
@@ -687,26 +687,26 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
   // ═══════════════════════════════════════════════════════════════════════════
   // SCENARIO 7: Operator Permission Differences
   // ═══════════════════════════════════════════════════════════════════════════
-  test("Scenario 7: Operator permission differences (Admin vs Booking Desk)", async ({
+  test("Scenario 7: Operator permission differences (User vs Booking Desk)", async ({
     browser,
   }) => {
-    // ── Context A: Admin User (Full administrative control) ──
-    const adminContext = await browser.newContext();
-    const adminPage = await adminContext.newPage();
-    await loginAndNavigate(adminPage, adminEmail, adminPassword, "/venue/facilities");
+    // ── Context A: User User (Full operational control) ──
+    const userContext = await browser.newContext();
+    const userPage = await userContext.newPage();
+    await loginAndNavigate(userPage, userEmail, userPassword, "/venue/facilities");
 
-    // Admin should see creation and action buttons
-    const adminCreateBtn = adminPage
+    // User should see creation and action buttons
+    const userCreateBtn = userPage
       .locator(
         "button:has-text('New Facility'), button:has-text('إضافة منشأة'), button:has-text('Add'), button:has-text('Create'), button:has-text('إضافة')",
       )
       .first();
-    const adminHasCreateAccess = await adminCreateBtn.isVisible({ timeout: 8_000 });
-    console.log(`[Scenario 7] Admin can create facilities: ${adminHasCreateAccess}`);
-    expect(adminHasCreateAccess).toBe(true);
+    const userHasCreateAccess = await userCreateBtn.isVisible({ timeout: 8_000 });
+    console.log(`[Scenario 7] User can create facilities: ${userHasCreateAccess}`);
+    expect(userHasCreateAccess).toBe(true);
 
-    await captureEvidence(adminPage, "07_permissions_admin_facilities.png");
-    await adminContext.close();
+    await captureEvidence(userPage, "07_permissions_user_facilities.png");
+    await userContext.close();
 
     // ── Context B: Booking Desk User (Operational restricted control) ──
     const bookingContext = await browser.newContext();
@@ -749,7 +749,7 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
   test("Scenario 8: Dark Mode and Light Mode styling and contrast checks (signal lime text on fill, card borders)", async ({
     page,
   }) => {
-    await loginAndNavigate(page, adminEmail, adminPassword, "/venue/resources");
+    await loginAndNavigate(page, userEmail, userPassword, "/venue/resources");
 
     // ── 1. Light Mode Verification ──
     await page.evaluate(() => {
@@ -808,7 +808,7 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
       document.documentElement.setAttribute("lang", "ar");
     });
 
-    await loginAndNavigate(page, adminEmail, adminPassword, "/venue/facilities");
+    await loginAndNavigate(page, userEmail, userPassword, "/venue/facilities");
 
     // Assert document dir is 'rtl'
     const docDir = await page.evaluate(() => document.documentElement.getAttribute("dir"));

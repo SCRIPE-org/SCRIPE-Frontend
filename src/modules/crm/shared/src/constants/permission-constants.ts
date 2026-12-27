@@ -46,7 +46,7 @@ export const CRM_PERMISSIONS = {
   OPPORTUNITIES_IMPORT: "crm.opportunities.import",
   OPPORTUNITIES_EXPORT: "crm.opportunities.export",
 
-  // ── Administration & Records ───────────────────────────────────
+  // ── Operations & Records ───────────────────────────────────
   RECORDS_ASSIGN: "crm.records.assign",
 
   // ── Activities ─────────────────────────────────────────────────

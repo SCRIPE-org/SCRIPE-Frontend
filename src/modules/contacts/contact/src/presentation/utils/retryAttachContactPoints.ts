@@ -1,7 +1,7 @@
 import { getContactsContainer } from "../../../../di";
 
 export interface RetryAttachContactPointsInput {
-  partyId: string;
+  contactId: string;
   failedPhone?: string;
   failedEmail?: string;
   idempotencyKey?: string;
@@ -21,7 +21,7 @@ export async function retryAttachContactPoints(
   try {
     if (contactPointRepository) {
       const res = await contactPointRepository.getAll({ page: 1, pageSize: 50 });
-      existingContacts = res.items.filter((c) => c.contactId === input.partyId);
+      existingContacts = res.items.filter((c) => c.contactId === input.contactId);
     }
   } catch {
     // Fall back to idempotent write replay
@@ -29,7 +29,7 @@ export async function retryAttachContactPoints(
 
   if (input.failedPhone && !existingContacts.some((c) => c.value === input.failedPhone)) {
     await contactRepository.addContactPoint({
-      partyId: input.partyId,
+      contactId: input.contactId,
       type: "Phone",
       value: input.failedPhone,
       isPrimary: true,
@@ -39,7 +39,7 @@ export async function retryAttachContactPoints(
 
   if (input.failedEmail && !existingContacts.some((c) => c.value === input.failedEmail)) {
     await contactRepository.addContactPoint({
-      partyId: input.partyId,
+      contactId: input.contactId,
       type: "Email",
       value: input.failedEmail,
       isPrimary: true,

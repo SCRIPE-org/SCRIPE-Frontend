@@ -129,7 +129,7 @@ describe("useTenantContextSwitcher", () => {
       roles: [],
       user: {
         id: "user-1",
-        username: "hybrid.admin",
+        username: "hybrid.user",
         isProtected: false,
         tenantId: null,
       } as never,
@@ -174,7 +174,7 @@ describe("useTenantContextSwitcher", () => {
           {
             memberTenantId: "enc-t-1",
             memberTenantName: "Al Ahly SC Duplicate",
-            effectiveRoleCode: "CLUB_ADMIN",
+            effectiveRoleCode: "CLUB_USER",
           },
           {
             memberTenantId: "enc-t-2",
@@ -317,8 +317,8 @@ describe("useTenantContextSwitcher", () => {
       permissions: ["tenants.drill_down"],
       roles: [],
       user: {
-        id: "admin-1",
-        username: "platform.admin",
+        id: "user-1",
+        username: "platform.user",
         isProtected: false,
         tenantId: null,
       } as never,

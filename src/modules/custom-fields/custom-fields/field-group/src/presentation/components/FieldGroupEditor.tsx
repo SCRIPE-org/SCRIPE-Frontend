@@ -63,7 +63,7 @@ export interface FieldGroupEditorProps {
   /** The group being edited, or null for a create. */
   group: FieldGroup | null;
   labels: FieldGroupEditorLabels;
-  /** Only a Super Admin ever sees the scope switch; the backend re-checks. */
+  /** Only a Super User ever sees the scope switch; the backend re-checks. */
   canChooseScope: boolean;
   /** With no tenant selected the group is global regardless — shown on+inert. */
   isPlatformContext: boolean;
@@ -126,7 +126,7 @@ export function FieldGroupEditor({
             // Mirrors the server's own regex on CreateFieldGroupRequest, so an invalid key is caught
             // before a round trip rather than after one.
             pattern="[a-z][a-z0-9_]*"
-            // Read-only on edit, not hidden: the admin needs to SEE the key an export will carry, and
+            // Read-only on edit, not hidden: the user needs to SEE the key an export will carry, and
             // must not be able to change it. Hiding it would leave them unable to correlate a bundle
             // with the group it refers to.
             readOnly={isEdit}

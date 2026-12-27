@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 test.describe("Enterprise Access Foundation: Real Browser Acceptance", () => {
   test.describe.configure({ mode: "serial", timeout: 120_000 });
@@ -8,11 +8,11 @@ test.describe("Enterprise Access Foundation: Real Browser Acceptance", () => {
   const freeTenantPassword =
     process.env.E2E_FREE_TENANT_PASSWORD ||
     process.env.SCRIPE_TEST_FREE_PASSWORD ||
-    getDevAdminPassword();
-  const ahlyAdminEmail = "ahly.booking@scripe-dev.local";
+    getDevUserPassword();
+  const ahlyUserEmail = "ahly.booking@scripe-dev.local";
   const standardPassword =
-    process.env.SCRIPE_UAT_PASSWORD || process.env.UAT_PASSWORD || getDevAdminPassword();
-  const superAdminEmail = "admin-seif@scripe.org";
+    process.env.SCRIPE_UAT_PASSWORD || process.env.UAT_PASSWORD || getDevUserPassword();
+  const superUserEmail = "admin-seif@scripe.org";
 
   test.beforeEach(async ({ context, page }) => {
     await context.clearCookies();
@@ -93,19 +93,19 @@ test.describe("Enterprise Access Foundation: Real Browser Acceptance", () => {
     expect(bodyText.toLowerCase()).not.toContain("not authorized");
   });
 
-  test("4. Tenant Admin PBAC Enforcement: Tenant admin is blocked from Platform Admin routes", async ({
+  test("4. Tenant User PBAC Enforcement: Tenant user is blocked from Platform User routes", async ({
     page,
   }) => {
-    // Login as tenant-scoped admin (Ahly Booking Coordinator)
+    // Login as tenant-scoped user (Ahly Booking Coordinator)
     await page.goto("/login");
     await page.waitForLoadState("domcontentloaded");
 
-    await page.locator("#identifier").fill(ahlyAdminEmail);
+    await page.locator("#identifier").fill(ahlyUserEmail);
     await page.locator("#password").fill(standardPassword);
     await page.locator("form button[type='submit']").first().click();
     await page.waitForURL((url) => !url.pathname.includes("/login"), { timeout: 30_000 });
 
-    // Attempt direct navigation to platform-admin tenant management (/tenants, requires tenants.view)
+    // Attempt direct navigation to platform-user tenant management (/tenants, requires tenants.view)
     await page.goto("/tenants");
     await page.waitForLoadState("networkidle");
 
@@ -113,23 +113,23 @@ test.describe("Enterprise Access Foundation: Real Browser Acceptance", () => {
     expect(page.url()).not.toContain("/tenants");
   });
 
-  test("5. Superadmin Access: Platform Super Admin retains access across platform routes", async ({
+  test("5. Superuser Access: Platform Super User retains access across platform routes", async ({
     page,
   }) => {
-    // Login as system platform super admin
+    // Login as system platform super user
     await page.goto("/login");
     await page.waitForLoadState("domcontentloaded");
 
-    await page.locator("#identifier").fill(superAdminEmail);
+    await page.locator("#identifier").fill(superUserEmail);
     await page.locator("#password").fill(standardPassword);
     await page.locator("form button[type='submit']").first().click();
     await page.waitForURL((url) => !url.pathname.includes("/login"), { timeout: 30_000 });
 
-    // Super admin navigates to /tenants
+    // Super user navigates to /tenants
     await page.goto("/tenants");
     await page.waitForLoadState("networkidle");
 
-    // Superadmin has full permissions so /tenants is accessible
+    // Superuser has full permissions so /tenants is accessible
     expect(page.url()).toContain("/tenants");
     expect(page.url()).not.toContain("/not-authorized");
     expect(page.url()).not.toContain("/login");

@@ -24,7 +24,7 @@ export interface PermissionCatalogItem {
 export function usePermissionCatalog() {
   const { tenantScope, isScopeReady } = useModuleQueryScope({ requireAuth: true });
   const userTenantId = useAppStore((s) => s.user?.tenantId);
-  const { isPlatformSuperAdmin, has: hasPerm } = usePermissions();
+  const { isPlatformSuperUser, has: hasPerm } = usePermissions();
   const { currentTenant, isInTenantWorld } = useTenantContext();
   const isSystemCatalogMode = !userTenantId && !isInTenantWorld;
   const effectiveTenantId = isInTenantWorld ? currentTenant?.id : userTenantId;
@@ -32,7 +32,7 @@ export function usePermissionCatalog() {
   const useCrossTenantEndpoint = Boolean(
     !isSystemCatalogMode &&
     effectiveTenantId &&
-    (isPlatformSuperAdmin ||
+    (isPlatformSuperUser ||
       (effectiveTenantId !== userTenantId && hasPerm(SYSTEM_PERMISSIONS.TENANTS_VIEW))),
   );
 

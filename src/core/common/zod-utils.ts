@@ -18,7 +18,7 @@ import { appLogger } from "@core/common/logger";
  *   raw data unchanged so the app degrades gracefully rather than crashing.
  *
  * @example
- * const validated = safeParseApiResponse(AdminResponseSchema, raw, "Admin");
+ * const validated = safeParseApiResponse(UserResponseSchema, raw, "User");
  */
 export function safeParseApiResponse<T>(
   schema: z.ZodType<T>,

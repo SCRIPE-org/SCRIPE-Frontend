@@ -13,11 +13,11 @@ import type { AddContactRoleParams } from "../../../domain/interfaces/IContactRe
 interface AddRoleDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: Omit<AddContactRoleParams, "partyId">) => Promise<string>;
+  onSubmit: (data: Omit<AddContactRoleParams, "contactId">) => Promise<string>;
 }
 
 /**
- * Modal dialog for assigning a role to a party.
+ * Modal dialog for assigning a role to a contact.
  */
 export function AddRoleDialog({ open, onOpenChange, onSubmit }: AddRoleDialogProps) {
   const { t } = useI18n();
@@ -43,7 +43,7 @@ export function AddRoleDialog({ open, onOpenChange, onSubmit }: AddRoleDialogPro
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!roleType.trim()) {
-      setError(t("party.dialog.roleTypeRequired"));
+      setError(t("contact.dialog.roleTypeRequired"));
       return;
     }
 
@@ -57,7 +57,7 @@ export function AddRoleDialog({ open, onOpenChange, onSubmit }: AddRoleDialogPro
       });
       handleClose();
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : t("party.dialog.failedAssignRole");
+      const message = err instanceof Error ? err.message : t("contact.dialog.failedAssignRole");
       setError(message);
     } finally {
       setIsSubmitting(false);
@@ -82,7 +82,7 @@ export function AddRoleDialog({ open, onOpenChange, onSubmit }: AddRoleDialogPro
               <div className="bg-nx-accent-wash flex h-9 w-9 items-center justify-center rounded-lg text-nx-accent">
                 <Briefcase className="h-5 w-5" />
               </div>
-              <DialogTitle>{t("party.dialog.addRoleTitle")}</DialogTitle>
+              <DialogTitle>{t("contact.dialog.addRoleTitle")}</DialogTitle>
             </div>
           </DialogHeader>
 
@@ -99,10 +99,10 @@ export function AddRoleDialog({ open, onOpenChange, onSubmit }: AddRoleDialogPro
             <div className="grid gap-2">
               <div className="flex items-center justify-between">
                 <Label htmlFor="role-type" className="font-medium text-nx-ink">
-                  {t("party.dialog.roleType")} <span className="text-destructive">*</span>
+                  {t("contact.dialog.roleType")} <span className="text-destructive">*</span>
                 </Label>
                 <span className="text-[11px] text-nx-ink-3">
-                  {t("party.dialog.operationalRoleTag")}
+                  {t("contact.dialog.operationalRoleTag")}
                 </span>
               </div>
               {/* Standard Role Dropdown Selector */}
@@ -129,15 +129,15 @@ export function AddRoleDialog({ open, onOpenChange, onSubmit }: AddRoleDialogPro
                 disabled={isSubmitting}
               >
                 <SelectTrigger id="role-type-select" className="h-9 text-xs">
-                  <SelectValue placeholder={t("party.dialog.chooseStandardRole")} />
+                  <SelectValue placeholder={t("contact.dialog.chooseStandardRole")} />
                 </SelectTrigger>
                 <SelectContent>
                   {CANONICAL_ROLE_VALUES.map((val) => (
                     <SelectItem key={val} value={val}>
-                      {t(`party.dialog.canonicalRoles.${val}`)}
+                      {t(`contact.dialog.canonicalRoles.${val}`)}
                     </SelectItem>
                   ))}
-                  <SelectItem value="custom">{t("party.dialog.customOtherRole")}</SelectItem>
+                  <SelectItem value="custom">{t("contact.dialog.customOtherRole")}</SelectItem>
                 </SelectContent>
               </Select>
 
@@ -172,7 +172,7 @@ export function AddRoleDialog({ open, onOpenChange, onSubmit }: AddRoleDialogPro
                   setRoleType(e.target.value);
                   if (error) setError(null);
                 }}
-                placeholder={t("party.dialog.rolePlaceholder") || "e.g. Coach, Player, Vendor"}
+                placeholder={t("contact.dialog.rolePlaceholder") || "e.g. Coach, Player, Vendor"}
                 disabled={isSubmitting}
                 required
               />
@@ -184,7 +184,7 @@ export function AddRoleDialog({ open, onOpenChange, onSubmit }: AddRoleDialogPro
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
                 <Label htmlFor="role-from" className="text-xs text-nx-ink">
-                  {t("party.dialog.validFrom")}
+                  {t("contact.dialog.validFrom")}
                 </Label>
                 <Input
                   id="role-from"
@@ -197,7 +197,7 @@ export function AddRoleDialog({ open, onOpenChange, onSubmit }: AddRoleDialogPro
 
               <div className="grid gap-2">
                 <Label htmlFor="role-to" className="text-xs text-nx-ink">
-                  {t("party.dialog.validTo")}
+                  {t("contact.dialog.validTo")}
                 </Label>
                 <Input
                   id="role-to"
@@ -212,16 +212,16 @@ export function AddRoleDialog({ open, onOpenChange, onSubmit }: AddRoleDialogPro
 
           <DialogFooter className="gap-2 sm:gap-0">
             <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
-              {t("party.dialog.cancel")}
+              {t("contact.dialog.cancel")}
             </Button>
             <Button type="submit" disabled={isSubmitting || !roleType.trim()}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                  {t("party.dialog.save")}...
+                  {t("contact.dialog.save")}...
                 </>
               ) : (
-                t("party.dialog.save")
+                t("contact.dialog.save")
               )}
             </Button>
           </DialogFooter>

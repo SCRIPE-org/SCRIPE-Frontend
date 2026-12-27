@@ -7,7 +7,7 @@
  * wrong name or a wrong size in one sentence.
  *
  * The ERROR direction carries `errorCode`, and dropping it is not cosmetic at all: without the code
- * the row-cap REFUSAL is indistinguishable from "something broke", so an admin whose export was
+ * the row-cap REFUSAL is indistinguishable from "something broke", so a user whose export was
  * declined for size would be sent hunting a fault that does not exist while their real problem goes
  * unnamed. That is the defect this file exists to prevent.
  *
@@ -226,7 +226,7 @@ describe("DefinitionExport entity behaviour", () => {
   it("accepts a workbook whose content type a proxy stripped", () => {
     const stripped = DefinitionExportMapper.fromJsonToEntity({ ...FILE, contentType: "" }, bytes());
 
-    // An ABSENT type is not a wrong type. Refusing here would be a false alarm no admin could act
+    // An ABSENT type is not a wrong type. Refusing here would be a false alarm no user could act
     // on, over a file that is probably fine.
     expect(stripped.isUnexpectedContentType).toBe(false);
     expect(stripped.isUsable).toBe(true);
@@ -276,7 +276,7 @@ describe("the filename mirrors the server's own rule", () => {
 
   it("stamps yyyyMMdd-HHmmss in UTC, zero-padded", () => {
     expect(formatExportStamp(at)).toBe("20260821-101500");
-    // A local stamp would make two admins in different offices produce differently named exports of
+    // A local stamp would make two users in different offices produce differently named exports of
     // the same data.
     expect(formatExportStamp(new Date(Date.UTC(2026, 0, 2, 3, 4, 5)))).toBe("20260102-030405");
   });
@@ -299,7 +299,7 @@ describe("the filename mirrors the server's own rule", () => {
     // Both the slash AND the space vanish, leaving the remaining characters butted together -- which
     // is what `char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.'` does, and is the behaviour to
     // mirror rather than improve on.
-    expect(sanitizeEntityTypeKey("party/person org")).toBe("partypersonorg");
+    expect(sanitizeEntityTypeKey("contact/person org")).toBe("contactpersonorg");
     expect(sanitizeEntityTypeKey("a-b_c.d")).toBe("a-b_c.d");
     expect(buildDefinitionExportFileName("../etc/passwd", at)).toBe(
       "custom-field-definitions-..etcpasswd-20260821-101500.xlsx",
@@ -323,7 +323,7 @@ describe("DefinitionExportFileModel.fromResponse", () => {
       new Date(Date.UTC(2026, 7, 21, 10, 15, 0)),
     );
 
-    // The size reported to the admin is the size of the bytes that were really written.
+    // The size reported to the user is the size of the bytes that were really written.
     expect(model.byteSize).toBe(4096);
     expect(model.contentType).toBe(XLSX_CONTENT_TYPE);
     expect(model.entityTypeKey).toBe("contacts.person");

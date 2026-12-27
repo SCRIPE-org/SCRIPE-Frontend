@@ -16,7 +16,7 @@ import type { SignupWizardViewModel } from "../../viewmodels/useSignupWizard";
 // WorkspaceStep — the workspace phase (F7). Organization name + a subdomain
 // field with LIVE, debounced availability, a real-time `name.<domain>` preview,
 // and available / taken / reserved / invalid / checking states. The optional
-// admin username mirrors the legacy field. Continue is enabled only on a valid,
+// operational username mirrors the account field. Continue is enabled only on a valid,
 // available subdomain.
 //
 // Product-register calm: solid-ink heading (no gradient text), restrained
@@ -253,7 +253,7 @@ export function WorkspaceStep({ wizard }: WorkspaceStepProps) {
           )}
         </div>
 
-        {/* ── Admin username (optional) ── */}
+        {/* ── User username (optional) ── */}
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
             <Label
@@ -261,7 +261,7 @@ export function WorkspaceStep({ wizard }: WorkspaceStepProps) {
               className="text-[0.8125rem] font-medium"
               style={{ color: tokens.inkMuted }}
             >
-              {t("signup.workspace.adminUsername")}
+              {t("signup.workspace.operationalUsername")}
             </Label>
             <span className="text-[0.6875rem]" style={{ color: tokens.inkFaint }}>
               {t("signup.common.optional")}
@@ -271,7 +271,7 @@ export function WorkspaceStep({ wizard }: WorkspaceStepProps) {
             id="signup-username"
             type="text"
             autoComplete="username"
-            placeholder={t("signup.workspace.adminUsernamePlaceholder")}
+            placeholder={t("signup.workspace.operationalUsernamePlaceholder")}
             value={wizardData.username}
             onChange={(e) => updateField("username", e.target.value.replace(/[^a-zA-Z0-9_]/g, ""))}
             className="h-11"

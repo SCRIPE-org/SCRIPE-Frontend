@@ -36,6 +36,7 @@ interface ResolveRouteAccessParams {
   isUnknownRoute: boolean;
   contextKey: string;
   activeTenantId: string | null;
+  principalType?: "user" | "customer_account" | null;
   isAuthenticated: boolean;
   isAuthTransitioning?: boolean;
   hasUser?: boolean;
@@ -79,6 +80,7 @@ export function resolveRouteAccessSync({
   isUnknownRoute,
   contextKey,
   activeTenantId,
+  principalType,
   isAuthenticated,
   isAuthTransitioning = false,
   hasUser = true,
@@ -195,6 +197,20 @@ export function resolveRouteAccessSync({
   // 7b2. Mandatory MFA enrollment wall (runs after mcp=true so forced rotation completes first)
   if (requireMfaEnrollment && !MFA_ENROLL_ALLOWED_ROUTES.has(normalizedPath)) {
     return { kind: "redirect", reason: "require_mfa_enrollment" };
+  }
+
+  // Only the mandatory TOTP setup is shared with customers. The rest of the
+  // account console is backed by operational-only APIs.
+  if (
+    (normalizedPath === "/account" || normalizedPath.startsWith("/account/")) &&
+    principalType !== "user" &&
+    !(
+      principalType === "customer_account" &&
+      requireMfaEnrollment &&
+      normalizedPath === "/account/security"
+    )
+  ) {
+    return { kind: "redirect", reason: "shell_pbac_denied" };
   }
 
   // 7b3. Release lifecycle gate for deferred / inactive preview routes (after auth walls,

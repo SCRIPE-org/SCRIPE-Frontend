@@ -21,10 +21,10 @@ export interface DossierMembershipItem {
  */
 export interface DossierAuthoritySectionProps {
   t: (key: string, params?: Record<string, string | number>) => string;
-  isPlatformAdmin: boolean;
+  isPlatformUser: boolean;
   isSolePrimaryOwner: boolean;
   controlPlaneLabel: string | null | undefined;
-  adminTypeName: string | null | undefined;
+  userTypeName: string | null | undefined;
   editionName: string | null | undefined;
   memberships: DossierMembershipItem[];
 }
@@ -34,14 +34,14 @@ export interface DossierAuthoritySectionProps {
  */
 export function DossierAuthoritySection({
   t,
-  isPlatformAdmin,
+  isPlatformUser,
   isSolePrimaryOwner,
   controlPlaneLabel,
-  adminTypeName,
+  userTypeName,
   editionName,
   memberships,
 }: DossierAuthoritySectionProps) {
-  if (isPlatformAdmin) {
+  if (isPlatformUser) {
     return (
       <Card
         data-testid="dossier-platform-authority-card"
@@ -72,12 +72,12 @@ export function DossierAuthoritySection({
                   {t("profile.rail.soleRootGuard")}
                 </Badge>
               )}
-              {adminTypeName && (
+              {userTypeName && (
                 <Badge
                   variant="outline"
                   className="text-[11px] font-mono border-nx-line text-nx-ink-2"
                 >
-                  {adminTypeName}
+                  {userTypeName}
                 </Badge>
               )}
             </div>

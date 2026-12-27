@@ -43,7 +43,7 @@ export const en = {
       teamDescription:
         "Expose Team in the secondary sidebar to invite managers, receptionists, and assign roles.",
       manageTitle: "Manage Team Members & Permissions",
-      manageDescription: "Configure staff accounts, roles, and administrative access.",
+      manageDescription: "Configure staff accounts, roles, and operational access.",
       openTeam: "Open Team Management",
     },
     preferences: {
@@ -53,10 +53,10 @@ export const en = {
       languageDescription: "English and Arabic with native RTL support",
     },
     advanced: {
-      title: "Advanced Administrative Configuration",
+      title: "Advanced Operational Configuration",
       description:
-        "Technical registries and multi-campus configurations for power operators and administrators.",
-      badge: "Admin Only",
+        "Technical registries and multi-campus configurations for power operators and operators.",
+      badge: "User Only",
       registries: {
         facilitiesTitle: "Branch & Facility Registry",
         facilitiesDesc: "Physical facility branches and multi-location metadata.",

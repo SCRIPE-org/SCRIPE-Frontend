@@ -84,7 +84,7 @@ describe("CustomFieldDetailDialog", () => {
     mockGetEntityTypes.mockResolvedValue([
       {
         key: "contacts.person",
-        owningModule: "party",
+        owningModule: "contact",
         displayNameEn: "Person",
         displayNameAr: "شخص",
       },

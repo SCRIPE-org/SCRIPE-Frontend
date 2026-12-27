@@ -38,7 +38,7 @@ vi.mock("@core/providers/permission-provider", () => ({
     hasAllPermissions: () => true,
     canAccessPage: () => true,
     roleNames: [],
-    isSuperAdmin: true,
+    isSuperUser: true,
   }),
   PermissionGate: ({ children }: { children: unknown }) => children,
 }));
@@ -62,14 +62,14 @@ describe("OpportunityDetailView Component", () => {
       title: "Saudi Pro League Broadcast Rights Extension",
       leadId: null,
       accountId: null,
-      partyId: "party-corp-999",
+      canonicalContactId: "contact-corp-999",
       pipelineId: "pipe-001",
       stageId: "stage-003",
       stageKey: "default.solution_fit",
       stageLabelEnSnapshot: "Solution Fit",
       pipelineVersionSnapshot: 1,
       lastActiveStageKey: null,
-      ownerUserId: "user-admin",
+      ownerUserId: "user-user",
       ownerTeamId: null,
       dealKind: "Renewal",
       hqOutcomeKind: null,
@@ -100,7 +100,7 @@ describe("OpportunityDetailView Component", () => {
         transitionKind: OpportunityStageTransitionKind.Created,
         usedStageOverride: false,
         reason: "Initial direct opportunity intake",
-        actorUserId: "user-admin",
+        actorUserId: "user-user",
         occurredAtUtc: "2026-10-01T12:00:00Z",
       },
       {
@@ -117,7 +117,7 @@ describe("OpportunityDetailView Component", () => {
         transitionKind: OpportunityStageTransitionKind.OverrideSkipForward,
         usedStageOverride: true,
         reason: "Pre-approved solution architecture via previous contract renewal",
-        actorUserId: "user-admin",
+        actorUserId: "user-user",
         occurredAtUtc: "2026-10-15T09:30:00Z",
       },
     ],
@@ -209,15 +209,15 @@ describe("OpportunityDetailView Component", () => {
       expect(screen.getByText("Verified Account / Contact Linked")).toBeDefined();
     });
 
-    expect(screen.queryByTestId("committee-party-select")).toBeNull();
+    expect(screen.queryByTestId("committee-contact-select")).toBeNull();
     expect(
       screen.queryByText("Pre-approved solution architecture via previous contract renewal"),
     ).toBeNull();
 
     // Activate lazy Commercial tab before asserting Buying Committee controls
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Commercial & Committee" }));
-    const partySelect = await screen.findByTestId("committee-party-select");
-    expect(partySelect.textContent).toContain("Select Contact / Stakeholder...");
+    const contactSelect = await screen.findByTestId("committee-contact-select");
+    expect(contactSelect.textContent).toContain("Select Contact / Stakeholder...");
 
     // Activate lazy Activity tab before asserting stage audit timeline
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Sales Timeline & History" }));
@@ -269,7 +269,7 @@ describe("OpportunityDetailView Component", () => {
     mockRepo.addContactRole = vi.fn().mockResolvedValue({
       id: "role-new-1",
       opportunityId: "opp-123",
-      contactPartyId: "party-contact-9",
+      canonicalContactId: "contact-contact-9",
       contactName: "Khalid Al-Subaie",
       stakeholderRole: "DecisionMaker",
       isPrimary: true,
@@ -292,7 +292,7 @@ describe("OpportunityDetailView Component", () => {
 
     await act(async () => {
       await result.current.handleAddContactRole({
-        contactPartyId: "party-contact-9",
+        canonicalContactId: "contact-contact-9",
         contactName: "Khalid Al-Subaie",
         stakeholderRole: "DecisionMaker",
         isPrimary: true,

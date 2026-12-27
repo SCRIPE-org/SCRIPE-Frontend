@@ -24,10 +24,10 @@
  *     does not exist as a workflow. Deactivating is the withdrawal action -- a deactivated option
  *     stops being offered and still renders on records already using it.
  *
- *  5. Every mutating path refuses a SYSTEM-MANAGED set, for every caller including a Super Admin.
+ *  5. Every mutating path refuses a SYSTEM-MANAGED set, for every caller including a Super User.
  *     Check `OptionSet.isContentEditable` before offering any of update / delete / createVersion /
  *     updateVersion / publishVersion, so the refusal is a disabled control with an explanation
- *     rather than a 403 after the admin has typed a whole draft.
+ *     rather than a 403 after the user has typed a whole draft.
  */
 import type { OptionSet, OptionSetDetail } from "../entities/OptionSet";
 import type { OptionSetVersion } from "../entities/OptionSetVersion";
@@ -43,7 +43,7 @@ export interface CreateOptionSetInput {
   labelAr?: string | null;
   description?: string | null;
   /**
-   * Ask for platform ownership. Re-checked against super-admin status server-side and rejected with
+   * Ask for platform ownership. Re-checked against super-user status server-side and rejected with
    * 403 otherwise -- a request, never an assertion.
    */
   isGlobal: boolean;
@@ -82,8 +82,8 @@ export interface OptionSetItemInput {
  * so it belongs to the write contract.
  *
  * Every field is a count, not a list of ids. If a screen needs to know WHICH options changed, it has
- * to re-read the field's options -- these numbers exist so an admin can be told what happened, and
- * `deactivated > 0` in particular is the one an admin must see, since those are options a tenant was
+ * to re-read the field's options -- these numbers exist so a user can be told what happened, and
+ * `deactivated > 0` in particular is the one a user must see, since those are options a tenant was
  * offering a moment ago.
  */
 export interface OptionSetBindingOutcome {

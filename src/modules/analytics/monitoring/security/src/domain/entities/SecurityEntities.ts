@@ -36,7 +36,7 @@ export interface SecurityChange {
   entityType: string | null;
   entityId: string | null;
   username: string | null;
-  isAdmin: boolean;
+  isOperationalUser: boolean;
   ipAddress: string | null;
   isSuccess: boolean;
   errorMessage: string | null;
@@ -60,7 +60,7 @@ export interface SecurityPostureKpis {
   totalAuthentications: number;
   mfaAdoptionRate: number;
   mfaEnabledCount: number;
-  totalAdmins: number;
+  totalUsers: number;
   activeSessionsCount: number;
   failedLoginsCount: number;
   securityEventsCount: number;
@@ -68,7 +68,7 @@ export interface SecurityPostureKpis {
   statusLabel: string;
 }
 
-/** Signal requiring administrator attention (from security events / recent failures) */
+/** Signal requiring operator attention (from security events / recent failures) */
 export interface SecurityAttentionSignal {
   id: string;
   title: string;

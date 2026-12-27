@@ -5,7 +5,7 @@
  */
 import type { StaffMember } from "../entities/StaffMember";
 import type { EmploymentLifecycleChange } from "../entities/EmploymentLifecycleChange";
-import type { IdentityUserSearchResult, OptionItem } from "./IStaffMemberService";
+import type { IdentityAccountSearchResult, OptionItem } from "./IStaffMemberService";
 import type {
   TransferEmployeeRequestJson,
   ChangeEmployeeJobRequestJson,
@@ -51,7 +51,7 @@ export interface IStaffMemberRepository {
   evaluateProbation(id: string, data: EvaluateProbationRequestJson): Promise<void>;
   terminate(id: string, data: TerminateEmploymentRequestJson): Promise<void>;
   getHistory(id: string): Promise<EmploymentLifecycleChange[]>;
-  searchIdentityUsers(query: string): Promise<IdentityUserSearchResult[]>;
+  searchIdentityAccounts(query: string): Promise<IdentityAccountSearchResult[]>;
   getBranchOptions(): Promise<OptionItem[]>;
   getDepartmentOptions(branchId?: string, activeOnly?: boolean): Promise<OptionItem[]>;
   getJobDefinitionOptions(): Promise<OptionItem[]>;

@@ -69,7 +69,7 @@ export const en = {
     cardVerificationFailed: "Verification Failed",
     cardInvalidOrExpired: "Invalid or expired digital athlete pass. Verification failed.",
     cardInactiveHint:
-      "This pass reference is inactive, revoked, or invalid. Contact your academy administration.",
+      "This pass reference is inactive, revoked, or invalid. Contact your academy operations.",
     cardRetry: "Retry Verification",
     cardHome: "SCRIPE Home",
     cardVerifiedBanner: "Verified Academy Athlete",

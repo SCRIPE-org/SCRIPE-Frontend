@@ -1,8 +1,8 @@
 /**
  * useRestrictableCustomFieldKeys -- Tier 1 slice 7
  *
- * Lists the custom-field keys an admin could restrict for one PERMISSION RESOURCE, so
- * the restricted-field picker can offer real names instead of requiring the admin to
+ * Lists the custom-field keys a user could restrict for one PERMISSION RESOURCE, so
+ * the restricted-field picker can offer real names instead of requiring the user to
  * know a machine key and type it blind. A typo there is not a validation error -- it
  * silently protects nothing.
  *
@@ -15,20 +15,20 @@
  * resource. Stopping at the first match would silently offer half the fields, and the
  * backend's own `CustomFieldRequiredFieldsQueryService` iterates the same way.
  *
- * WHY THE ADMIN LIST ENDPOINT, NOT THE VALUES ROUTE
+ * WHY THE USER LIST ENDPOINT, NOT THE VALUES ROUTE
  * ------------------------------------------------
  * `GET /custom-fields/values/{entityTypeKey}` looks like the obvious source and is the
  * wrong one: it **self-censors**. Slice 3 made it omit the *caller's own* restricted
- * fields, so an admin who is themselves restricted from `salary` would find `salary`
+ * fields, so a user who is themselves restricted from `salary` would find `salary`
  * simply missing from the picker, with no explanation, and could never restrict it for
- * anyone else. The admin definitions list applies no such filter.
+ * anyone else. The user definitions list applies no such filter.
  *
  * WHY REQUIRED FIELDS ARE FLAGGED RATHER THAN HIDDEN
  * -------------------------------------------------
  * Restricting a required field is refused server-side (slice 4) and takes the WHOLE
  * permissions save down, not just that one tag. So a picker that offered required keys
  * unmarked would make that failure MORE likely than blind typing did. They are returned
- * with `isRequired` so the UI can mark them, not filtered out -- an admin may
+ * with `isRequired` so the UI can mark them, not filtered out -- a user may
  * legitimately want to make the field optional first.
  *
  * The flag is a SNAPSHOT and stays advisory: a field flipped to required after this
@@ -55,7 +55,7 @@ export interface RestrictableCustomFieldKey {
 export interface UseRestrictableCustomFieldKeysArgs {
   /**
    * Whether the caller may read custom-field definitions at all. Both candidate
-   * endpoints require `custom-fields.view`, and a role administrator holding
+   * endpoints require `custom-fields.view`, and a role operator holding
    * `roles.*` without it is an ordinary configuration. `false` keeps every query
    * idle so the dialog degrades to plain free text rather than firing a 403 on every
    * open -- the same reasoning, and the same shape, as `useFieldGroupOptions`.
@@ -161,7 +161,7 @@ export function useRestrictableCustomFieldKeys(
   /**
    * True when the list is known to be incomplete because an entity type has more
    * definitions than one page can carry. Surfaced rather than silently truncated: a
-   * picker that quietly omits a field teaches an admin the field cannot be
+   * picker that quietly omits a field teaches a user the field cannot be
    * restricted.
    */
   const isTruncated = useMemo(

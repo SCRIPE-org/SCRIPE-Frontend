@@ -3,7 +3,7 @@
 /**
  * Profile Page ViewModel (Orchestrator)
  *
- * Fetches admin profile data and composes sub-viewmodels.
+ * Fetches user profile data and composes sub-viewmodels.
  * Used by all profile pages via the shared layout.
  */
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";

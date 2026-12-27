@@ -13,12 +13,12 @@
  *
  *  1. USERREFERENCE MUST NOT GET A PICKER. Its target allowlist is exactly one key (`identity.customer-account`)
  *     and its handler already resolves that target for an unpinned field. A dropdown offering one
- *     choice implies a decision the admin does not have.
+ *     choice implies a decision the user does not have.
  *  2. AN EMPTY AVAILABLE-TYPES LIST IS NOT AN ERROR, and is not a silently blank dropdown either. The
  *     server answers "you may not reference anything" with a 200 and `[]`; the picker has to say so
  *     in words, keep the unpin sentinel selectable, and stay enabled.
  *  3. A FAILED FETCH AND AN EMPTY LIST MUST READ DIFFERENTLY. One is fixed by asking for permissions,
- *     the other by retrying. One message for both sends admins to the wrong place.
+ *     the other by retrying. One message for both sends users to the wrong place.
  */
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
@@ -52,7 +52,7 @@ vi.mock("@core/providers/permission-provider", () => ({
     hasAllPermissions: () => true,
     canAccessPage: () => true,
     roleNames: [],
-    isSuperAdmin: true,
+    isSuperUser: true,
   }),
   PermissionGate: ({ children }: { children: unknown }) => children,
 }));
@@ -145,7 +145,7 @@ describe("reference target picker visibility", () => {
     expect(shown).toEqual(["EntityReference"]);
   });
 
-  it("does not show before the admin has picked a value type at all", () => {
+  it("does not show before the user has picked a value type at all", () => {
     // The create form's state on first render. Degrades closed with no `??` fallback needed, unlike
     // the catalog-lookup guards on this same form.
     expect(isReferenceTargetPickerVisible({})).toBe(false);
@@ -236,7 +236,7 @@ describe("reference target picker field config", () => {
 
     expect(createDescription).toBe(en.customField.referenceTarget.description);
     expect(editDescription).toContain(en.customField.referenceTarget.description);
-    // The one sentence an admin re-pointing a live definition needs: old values keep working, the
+    // The one sentence a user re-pointing a live definition needs: old values keep working, the
     // next save of one is refused. Silence here is what leaves them to discover the refusal weeks
     // later from a record editor.
     expect(editDescription).toContain(en.customField.referenceTarget.repointWarning);
@@ -268,7 +268,7 @@ describe("reference target picker field config", () => {
 
   it("prefers the failure message when a stale empty result and an error coincide", () => {
     // react-query can report isError while an earlier empty answer is still in `data`. Describing
-    // that as "you may not reference anything" would send an admin to ask for permissions they hold.
+    // that as "you may not reference anything" would send a user to ask for permissions they hold.
     expect(build({ types: [], isError: true, isEmpty: true }).description).toBe(
       en.customField.referenceTarget.loadFailed,
     );
@@ -287,7 +287,7 @@ describe("reference target picker field config", () => {
 /**
  * The same real FieldConfig, through the real GenericForm.
  *
- * Everything above asserts the config OBJECT; this block asserts the control an admin actually gets,
+ * Everything above asserts the config OBJECT; this block asserts the control a user actually gets,
  * and one thing an object assertion cannot reach: that hiding the picker does not drop the pin from
  * the payload. That is the whole safety argument for keeping the key in form state for every value
  * type, and it is the exact shape of the Wave 2.5 C-1 defect if it is wrong.
@@ -453,7 +453,7 @@ describe("reference target picker with incomplete wire data", () => {
     ]);
   });
 
-  it("still renders the picker for the admin instead of taking the screen down", () => {
+  it("still renders the picker for the user instead of taking the screen down", () => {
     // The point of the defect is not the exception, it is what the exception costs: this builder runs
     // inside a render-phase `useMemo`, so throwing here unmounts the definitions list, the header
     // links and both export buttons -- not one dropdown row.

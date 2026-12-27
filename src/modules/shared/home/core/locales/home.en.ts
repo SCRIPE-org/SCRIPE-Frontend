@@ -29,7 +29,7 @@ export const en = {
       pinned: "Pinned",
       recent: "Recent",
       modules: "Workspaces",
-      administration: "Administration",
+      operations: "Operations",
       upgrade: "Available to Upgrade",
     },
     pinned: {
@@ -81,7 +81,7 @@ export const en = {
       moreActions: "More actions",
     },
     impersonationHidden:
-      "Personal notifications, sign-in activity, and pin updates are hidden while impersonating another administrator.",
+      "Personal notifications, sign-in activity, and pin updates are hidden while impersonating another operator.",
     items: {
       zero: "0 items",
       one: "1 item",
@@ -93,7 +93,7 @@ export const en = {
     noResults: "No workspaces match your search",
     emptyState: "No workspaces authorized",
     emptyStateHint:
-      "Your account currently has no unlocked workspaces in this context. Contact your administrator to request access.",
+      "Your account currently has no unlocked workspaces in this context. Contact your operator to request access.",
     hubBadge: "Hub",
     hero: {
       title: "Workspaces",
@@ -111,7 +111,7 @@ export const en = {
     categories: {
       label: "Category",
       all: "All categories",
-      admin: "Administration",
+      user: "Operations",
       module: "Modules",
     },
     recent: {
@@ -129,7 +129,7 @@ export const en = {
   },
   platformCommandCenter: {
     title: "Platform command center",
-    administration: "Administration",
+    operations: "Operations",
     monitoringOverview: {
       eyebrow: "Monitoring",
       title: "Platform Overview",
@@ -157,13 +157,13 @@ export const en = {
       noIssuesBody: "Everything currently monitored is operating normally.",
       activityTitle: "Recent activity",
       noActivity: "No recent platform activity",
-      noActivityBody: "New administrative events will appear here as they are recorded.",
+      noActivityBody: "New operational events will appear here as they are recorded.",
       viewAudit: "View audit log",
       footprintTitle: "Platform footprint",
       tenants: "Tenants",
       active: "Active",
       inactive: "Inactive",
-      admins: "Platform admins",
+      operationalUsers: "Platform users",
       failedLogins: "Failed logins",
       failedLoginsHint: "Last 24 hours",
       regions: "Regions",
@@ -173,7 +173,7 @@ export const en = {
       analyticsTitle: "Tenant analytics",
       analyticsBody: "Tenant-level usage and activity analysis",
       auditTitle: "Audit log",
-      auditBody: "Searchable operational and administrative activity history",
+      auditBody: "Searchable operational and operational activity history",
       securityTitle: "Security",
       securityBody: "Security events, access activity and security signals",
       retry: "Retry",
@@ -202,9 +202,9 @@ export const en = {
       tenants: "Total tenants",
       activeTenantsRatio: "{{active}} active · {{total}} total",
       noTenants: "No tenants provisioned",
-      platformAdmins: "Platform administrators",
-      activeAdminsRatio: "{{active}} active · {{total}} total",
-      noAdmins: "No administrators",
+      platformUsers: "Platform operators",
+      activeUsersRatio: "{{active}} active · {{total}} total",
+      noUsers: "No operators",
       securityIncidents: "Failed logins (24h)",
       securityNormal: "Normal · 0 failed attempts",
       securityWarning: "{{count}} failed login attempts",
@@ -227,7 +227,7 @@ export const en = {
       tenantsByRegion: "Tenants by Region",
       liveActivityLast5Min: "Live Activity (last 5 minutes)",
       apiRequests: "API Requests",
-      activeUsers: "Active Users",
+      activeCustomerAccounts: "Active Customer Accounts",
       backgroundJobs: "Background Jobs",
       dataSyncRate: "Data Sync Rate",
       regions: {
@@ -374,7 +374,7 @@ export const en = {
     },
   },
   tenantCommandCenter: {
-    administration: "Administration",
+    operations: "Operations",
     overview: "Overview",
     platformDrillDown: "Platform Drill-Down",
     demoMode: "Demo Mode",
@@ -394,7 +394,7 @@ export const en = {
       },
       meta: {
         branches: "{{count}} Branches",
-        admins: "{{count}} Users",
+        operationalUsers: "{{count}} Users",
         athletes: "{{count}} Athletes",
         activeSince: "Active since {{date}}",
       },
@@ -404,7 +404,7 @@ export const en = {
       setupRemaining: "{{count}} essential step remaining",
       operationalUsers: "Operational users",
       invitationsPending: "{{count}} invitations pending",
-      activeAdminsSub: "{{active}} active · {{total}} total",
+      activeUsersSub: "{{active}} active · {{total}} total",
       branchesAndSites: "Branches & sites",
       planCapacity: "{{percent}}% of plan capacity",
       enabledProducts: "Enabled products",
@@ -509,8 +509,8 @@ export const en = {
       title: "Quick Actions",
       subtitle: "Common workspace tasks.",
       customize: "Customize",
-      inviteAdmin: "Invite User",
-      inviteAdminDesc: "Add a team member",
+      inviteUser: "Invite User",
+      inviteUserDesc: "Add a team member",
       createBranch: "Create Branch",
       createBranchDesc: "Add a new site",
       manageRoles: "Manage Roles",
@@ -520,9 +520,9 @@ export const en = {
     },
     activity: {
       title: "Activity Feed",
-      subtitle: "Recent administrative changes.",
+      subtitle: "Recent operational changes.",
       viewAll: "View all",
-      noActivity: "No recent administrative activity recorded.",
+      noActivity: "No recent operational activity recorded.",
       recent: "recent",
     },
     notices: {

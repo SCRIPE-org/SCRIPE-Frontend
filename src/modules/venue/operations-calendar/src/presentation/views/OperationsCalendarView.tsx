@@ -264,7 +264,7 @@ export const OperationsCalendarView = React.memo(function OperationsCalendarView
         timeZoneId={vm.timeZoneId}
         durationMinutes={selectedDuration}
         resources={facilityResources}
-        initialCustomerId={searchParams?.get("customerPartyId") || searchParams?.get("customerId")}
+        initialCustomerId={searchParams?.get("customerContactId") || searchParams?.get("customerId")}
         onSuccess={() => void vm.refresh()}
         onBlockTime={(res, instant) => handleOpenBlockTime(res, instant)}
         onFindSlots={() => {

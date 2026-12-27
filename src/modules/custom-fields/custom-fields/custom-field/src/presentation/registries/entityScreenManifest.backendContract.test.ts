@@ -11,13 +11,13 @@
  * `entityScreenManifest.ts` this repo had no machine-readable statement of
  * which screens exist. So the flag could go stale in either direction the day
  * a screen shipped or was deleted, and the only symptom would be a Custom
- * Fields admin either warned about a screen that exists or NOT warned about
+ * Fields user either warned about a screen that exists or NOT warned about
  * a definition that renders nowhere.
  *
  * BOTH DIRECTIONS ARE CHECKED, deliberately. A one-directional check reads as
- * complete and is not: "backend says screen, frontend has none" (an admin
+ * complete and is not: "backend says screen, frontend has none" (a user
  * defines a field that silently renders nowhere) and "frontend has a screen,
- * backend says none" (an admin is warned off an entity type that works fine,
+ * backend says none" (a user is warned off an entity type that works fine,
  * and it is sorted into the API-only group in the picker) are different bugs
  * with different victims. A third check covers the case the flag cannot
  * express at all: a frontend screen wired to a key the registry does not

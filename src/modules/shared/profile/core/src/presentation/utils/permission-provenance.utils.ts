@@ -96,7 +96,7 @@ export function inferAccessLevel(permissionCode: string): AccessLevel {
     lower.endsWith(".manage") ||
     lower.endsWith(".delete") ||
     lower.endsWith(".override") ||
-    lower.endsWith(".admin") ||
+    lower.endsWith(".user") ||
     lower.endsWith(".execute") ||
     lower.endsWith(".approve") ||
     lower.endsWith(".grant") ||
@@ -136,7 +136,7 @@ export function buildMappedPermissions(params: {
   roles: string[];
   activeBranch: string;
   editionName: string;
-  isPlatformAdmin: boolean;
+  isPlatformUser: boolean;
   t: (key: string) => string;
 }): MappedPermissionItem[] {
   const {
@@ -145,7 +145,7 @@ export function buildMappedPermissions(params: {
     roles,
     activeBranch,
     editionName,
-    isPlatformAdmin,
+    isPlatformUser,
     t,
   } = params;
 
@@ -177,11 +177,11 @@ export function buildMappedPermissions(params: {
         node?.grantingRole || roles[0] || t("profile.governance.assignedRoleFallback"),
       branchScope:
         node?.branchScope ||
-        (isPlatformAdmin ? t("profile.rail.globalControlPlane") : activeBranch || "—"),
+        (isPlatformUser ? t("profile.rail.globalControlPlane") : activeBranch || "—"),
       editionSource:
         node?.editionSource ||
         editionName ||
-        (isPlatformAdmin ? t("profile.rail.globalControlPlane") : "—"),
+        (isPlatformUser ? t("profile.rail.globalControlPlane") : "—"),
       sourceDelegation: node?.delegationSource ?? undefined,
       restrictedFields: node?.restrictedFields ?? [],
       isFieldRestricted:

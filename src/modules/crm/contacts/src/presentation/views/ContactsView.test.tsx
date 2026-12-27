@@ -37,7 +37,7 @@ vi.mock("@core/providers/permission-provider", () => ({
     hasAllPermissions: () => true,
     canAccessPage: () => true,
     roleNames: [],
-    isSuperAdmin: true,
+    isSuperUser: true,
   }),
   PermissionGate: ({ children }: { children: unknown }) => children,
 }));
@@ -62,7 +62,7 @@ describe("ContactsView Component", () => {
   const mockContacts: CrmContact[] = [
     {
       id: "cont-001",
-      personPartyId: "party-pers-001",
+      personContactId: "contact-pers-001",
       primaryAccountId: "acc-001",
       primaryAccountNameEn: "Al Ahly Commercial",
       primaryAccountNameAr: "الأهلي التجاري",
@@ -81,7 +81,7 @@ describe("ContactsView Component", () => {
     },
     {
       id: "cont-002",
-      personPartyId: "party-pers-002",
+      personContactId: "contact-pers-002",
       primaryAccountId: undefined,
       primaryAccountNameEn: undefined,
       primaryAccountNameAr: undefined,

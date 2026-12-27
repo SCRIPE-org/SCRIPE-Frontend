@@ -57,7 +57,7 @@ describe("AcademyFinanceService", () => {
           dueAtUtc: "2026-11-15T10:00:00Z",
           isOverdue: false,
           daysOverdue: 0,
-          payerPartyId: "pty-1",
+          payerContactId: "pty-1",
           notes: undefined,
           allocations: [],
         },

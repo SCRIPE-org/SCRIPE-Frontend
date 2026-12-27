@@ -20,5 +20,5 @@ export const FINANCE_ENDPOINTS = {
   BRANCHES: `${V1}/branches`,
   SITES: `${V1}/sites`,
   DEPARTMENTS: `${V1}/departments`,
-  PARTIES: `${V1}/contacts`,
+  CONTACTS: `${V1}/contacts`,
 };

@@ -6,7 +6,7 @@ import { usePathname } from "@core/routing/navigation";
 import { useServices } from "@core/providers/service-provider";
 import { usePermissions } from "@core/providers/permission-provider";
 import { useOptionalTenantContext, type TenantInfo } from "@core/providers/tenant-context-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useAppStore } from "@core/store/useAppStore";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { TENANTS_ENDPOINTS } from "@core/config/api-endpoints/tenants.endpoints";
@@ -133,7 +133,7 @@ export function useTenantContextSwitcher(options?: UseTenantContextSwitcherOptio
   const { apiService, authRepository } = useServices();
   const { hasPermission } = usePermissions();
   const tenantContext = useOptionalTenantContext();
-  const { activeTenantId, activeTenantName, isImpersonating } = useAdminContext();
+  const { activeTenantId, activeTenantName, isImpersonating } = useUserContext();
   const isAuthenticated = useAppStore((s) => s.isAuthenticated);
   const hasHydrated = useAppStore((s) => s._hasHydrated);
   const principalCacheKey = useAppStore((s) => s.user?.username || s.user?.id || "");

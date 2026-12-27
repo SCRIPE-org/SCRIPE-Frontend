@@ -41,7 +41,7 @@ export interface SecurityChangeDto {
   entityType: string | null;
   entityId: string | null;
   username: string | null;
-  isAdmin: boolean;
+  isOperationalUser: boolean;
   ipAddress: string | null;
   isSuccess: boolean;
   errorMessage: string | null;
@@ -66,10 +66,10 @@ export interface ActiveSessionDto {
  * DashboardSummaryDto
  */
 export interface DashboardSummaryDto {
-  totalAdmins: number;
-  activeAdmins: number;
   totalUsers: number;
   activeUsers: number;
+  totalCustomerAccounts: number;
+  activeCustomerAccounts: number;
   totalTenants: number;
   activeTenants: number;
   totalRoles: number;

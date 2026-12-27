@@ -8,7 +8,7 @@
  *  2. The RESULT mapping (`ImportSchemaBundleResultModel.fromJson` -> `SchemaImportMapper.toEntity`)
  *     carries every field through, one assertion per field -- the same discipline every mapper test
  *     in this module follows, because a dropped field here would mean a Skipped group's `reason`
- *     silently reads as `null` on the one screen an admin needs it to be visible.
+ *     silently reads as `null` on the one screen a user needs it to be visible.
  */
 import { describe, it, expect } from "vitest";
 import {
@@ -98,7 +98,7 @@ describe("ImportSchemaBundleResultModel / SchemaImportMapper — the result mapp
     });
 
     // THE assertion this file exists for: the Skipped group's reason must survive intact, since it
-    // is the one thing an admin needs to see to act on it.
+    // is the one thing a user needs to see to act on it.
     expect(entity.groups[1].reason).toBe("A field group with this key already exists.");
     expect(entity.groups[1].outcome).toBe("Skipped");
 

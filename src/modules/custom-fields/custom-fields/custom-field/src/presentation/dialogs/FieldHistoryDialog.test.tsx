@@ -34,7 +34,7 @@ function entry(overrides: Partial<FieldHistoryEntry> = {}): FieldHistoryEntry {
     part: "Field",
     changedProperties: [],
     performedBy: "superadmin",
-    performedById: "enc-admin",
+    performedById: "enc-user",
     correlationId: "corr-1",
     ...overrides,
   };

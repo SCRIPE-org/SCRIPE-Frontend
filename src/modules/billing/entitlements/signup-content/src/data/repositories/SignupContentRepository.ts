@@ -1,6 +1,6 @@
 "use client";
 
-import type { AdminSignupContent } from "../../domain/entities/SignupContent";
+import type { UserSignupContent } from "../../domain/entities/SignupContent";
 import type {
   ISignupContentRepository,
   UpdateWelcomeParams,
@@ -20,8 +20,8 @@ import { SignupContentMapper } from "../mappers/SignupContentMapper";
 export class SignupContentRepository implements ISignupContentRepository {
   constructor(private readonly service: ISignupContentService) {}
 
-  async getAdminContent(): Promise<AdminSignupContent> {
-    const dto = await this.service.getAdminContent();
+  async getUserContent(): Promise<UserSignupContent> {
+    const dto = await this.service.getUserContent();
     return SignupContentMapper.toEntity(dto);
   }
 

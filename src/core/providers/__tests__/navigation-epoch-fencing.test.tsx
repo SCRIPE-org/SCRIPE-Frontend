@@ -40,8 +40,8 @@ vi.mock("@core/common/broadcast-auth", () => ({
   authBroadcast: { onImpersonation: () => () => {} },
 }));
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => ({
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => ({
     activeTenantId: navTestState.tenantId,
     isPlatform: navTestState.tenantId === null,
   }),
@@ -98,7 +98,7 @@ function buildBootstrapFixture() {
       targetKind: "workspace" as const,
       route: "/crm",
       workspaceKey: "crm",
-      sourceReason: "AdminPreference" as const,
+      sourceReason: "UserPreference" as const,
       isEnforced: false,
       enforcingRoleName: null,
       wasFallbackApplied: false,
@@ -115,7 +115,7 @@ function seedSession(permissions = ["CRM.Leads.Read"]) {
       firstName: "Alice",
       lastName: "User",
       phoneNumber: "+1000000000",
-      adminTypeName: "Admin",
+      userTypeName: "User",
       tenantId: "tenant-alpha",
     }),
     isAuthenticated: true,

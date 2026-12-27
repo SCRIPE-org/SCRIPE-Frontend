@@ -37,7 +37,7 @@ export const EGYPT_TERRITORY: GeoCountryTerritory = {
         "Helwan",
         "Shubra",
         "Ain Shams",
-        "New Administrative Capital",
+        "New Operational Capital",
         "Al Banafseg",
         "Al Narjis",
         "Al Tagamoa",

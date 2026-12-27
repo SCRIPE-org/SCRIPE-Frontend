@@ -2,7 +2,7 @@
 //
 // The translation function in this codebase has NO defaultValue support: a key that exists in `en`
 // and not in `ar` renders as the raw string "schemaExport.empty.description" to an Arabic-speaking
-// admin. Nothing else in the suite would notice, so structural parity is pinned here.
+// user. Nothing else in the suite would notice, so structural parity is pinned here.
 //
 // Two pieces of CONTENT are pinned as well, because both are promises the UI makes that a
 // well-meaning copy edit would quietly break:
@@ -61,12 +61,12 @@ describe("schemaExport placeholders", () => {
 });
 
 describe("schemaExport tells the truth about what is in the file", () => {
-  it("says no stored values are included, to an English admin", () => {
+  it("says no stored values are included, to an English user", () => {
     expect(en.schemaExport.description).toMatch(/no stored values/i);
     expect(en.schemaExport.contents).toMatch(/no stored values/i);
   });
 
-  it("says the same thing to an Arabic admin", () => {
+  it("says the same thing to an Arabic user", () => {
     // "قيم مخزّنة" = "stored values"; both strings deny them.
     expect(ar.schemaExport.description).toContain("قيم مخزّنة");
     expect(ar.schemaExport.contents).toContain("قيم مخزّنة");

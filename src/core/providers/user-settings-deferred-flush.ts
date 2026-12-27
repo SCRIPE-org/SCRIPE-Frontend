@@ -6,7 +6,7 @@
  * so they can be flushed once the SAME principal re-authenticates in the SAME tenant scope.
  *
  * Security Invariant:
- * Raw unscoped JSON, legacy `adminSettingsJson` envelopes, or envelopes belonging to a different
+ * Raw unscoped JSON, legacy `userSettingsJson` envelopes, or envelopes belonging to a different
  * `principalId` or `tenantId` MUST NEVER be `PUT` under another user's or tenant's bearer session;
  * mismatches are discarded immediately on read.
  */

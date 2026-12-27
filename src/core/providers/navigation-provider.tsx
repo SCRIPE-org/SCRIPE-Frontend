@@ -49,7 +49,7 @@ import { computePermissionFingerprint } from "@core/cache/effective-query-scope"
 import { unwrapStoreSelectorBool } from "@core/cache/effective-scope-math";
 import { useAppStore } from "@core/store/useAppStore";
 import { useServices } from "@core/providers/service-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { appLogger } from "@core/common/logger";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { extractEligibleDeepLink } from "@core/common/redirect-safety";
@@ -165,7 +165,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
     useAppStore((s) => s._hasHydrated),
     "_hasHydrated",
   );
-  const { activeTenantId } = useAdminContext();
+  const { activeTenantId } = useUserContext();
   const tenantId = activeTenantId;
   const queryClient = useQueryClient();
 
@@ -180,13 +180,13 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
   // ── Context key — identifies this user+tenant combination ─────────────────
   // MUST be username, not user.id: id is IIdEncryptionService.Encrypt(guid),
   // which is randomized-IV AEAD ciphertext — a fresh, different string on
-  // every /auth/user/principal response for the SAME underlying admin. Keying the nav
+  // every /auth/user/principal response for the SAME underlying user. Keying the nav
   // queries (and the store's own persisted contextKey guard above) off a
   // value that never repeats for "the same user" means the eager routes/
   // default-workspace queries restart under a brand new cache key on every
   // user-object refresh instead of ever settling — DashboardLayout's
   // isNavReady gate then waits forever and the welcome loader never clears.
-  // username is stable and unique per admin; tenantId is the raw JWT claim,
+  // username is stable and unique per user; tenantId is the raw JWT claim,
   // not encrypted, so it doesn't have this problem.
   const userId = useAppStore((s) => s.user?.username ?? "");
   const permissions = useAppStore((s) => s.permissions);

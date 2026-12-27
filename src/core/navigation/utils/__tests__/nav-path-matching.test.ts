@@ -10,8 +10,8 @@ import { cn } from "@core/common/utils";
 
 const sampleTree: NavigationItem[] = [
   {
-    name: "Administration",
-    href: "/admin",
+    name: "Operations",
+    href: "/user",
     icon: (() => null) as unknown as NavigationItem["icon"],
     children: [
       {
@@ -41,7 +41,7 @@ describe("nav-path-matching & navigation ESM resolution", () => {
     );
     expect(hasActiveChildWithFallback(sampleTree[0], "/tenants/abc-123", sampleTree)).toBe(true);
     expect(findActiveAncestry(sampleTree, "/tenants/abc-123")).toEqual([
-      "Administration",
+      "Operations",
       "Tenants",
     ]);
     expect(reExportedIsMatch).toBe(isMatchWithFallback);

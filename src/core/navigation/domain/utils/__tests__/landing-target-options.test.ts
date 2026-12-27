@@ -215,12 +215,12 @@ describe("landing-target-options — lazy catalog merging, scope filtering, and 
       overviewAuthorized: false,
       workspaces: [
         {
-          workspaceKey: "admin",
-          workspaceNameEn: "Admin",
+          workspaceKey: "user",
+          workspaceNameEn: "User",
           workspaceNameAr: "الإدارة",
           workspaceIcon: "Shield",
           workspaceSortOrder: 1,
-          workspaceType: "Admin",
+          workspaceType: "User",
           contextScope: "Both",
           effectiveHomeRoute: "/tenants",
         },
@@ -237,8 +237,8 @@ describe("landing-target-options — lazy catalog merging, scope filtering, and 
       ],
       items: [
         {
-          workspaceKey: "admin",
-          workspaceNameEn: "Admin",
+          workspaceKey: "user",
+          workspaceNameEn: "User",
           workspaceNameAr: "الإدارة",
           contextScope: "PlatformOnly",
           slug: "tenants",
@@ -271,7 +271,7 @@ describe("landing-target-options — lazy catalog merging, scope filtering, and 
       labels: baseLabels,
     }).map((o) => o.value);
 
-    expect(opts).toEqual(["default", "hub", "workspace:admin", "menu:tenants"]);
+    expect(opts).toEqual(["default", "hub", "workspace:user", "menu:tenants"]);
     expect(opts).not.toContain("overview");
     expect(opts).not.toContain("workspace:crm");
     expect(opts).not.toContain("menu:crm-leads");
@@ -394,12 +394,12 @@ describe("landing-target-options — lazy catalog merging, scope filtering, and 
       overviewAuthorized: true,
       workspaces: [
         {
-          workspaceKey: "admin",
-          workspaceNameEn: "Admin",
+          workspaceKey: "user",
+          workspaceNameEn: "User",
           workspaceNameAr: "الإدارة",
           workspaceIcon: "Shield",
           workspaceSortOrder: 1,
-          workspaceType: "Admin",
+          workspaceType: "User",
           contextScope: "Both",
           effectiveHomeRoute: "/tenants",
         },
@@ -416,8 +416,8 @@ describe("landing-target-options — lazy catalog merging, scope filtering, and 
       ],
       items: [
         {
-          workspaceKey: "admin",
-          workspaceNameEn: "Admin",
+          workspaceKey: "user",
+          workspaceNameEn: "User",
           workspaceNameAr: "الإدارة",
           contextScope: "Both",
           slug: "audit-logs",
@@ -455,7 +455,7 @@ describe("landing-target-options — lazy catalog merging, scope filtering, and 
       labels: baseLabels,
     }).map((o) => o.value);
 
-    expect(opts).toEqual(["default", "overview", "hub", "workspace:admin", "menu:audit-logs"]);
+    expect(opts).toEqual(["default", "overview", "hub", "workspace:user", "menu:audit-logs"]);
     expect(opts).not.toContain("workspace:crm");
     expect(opts).not.toContain("menu:crm-reports");
   });
@@ -530,27 +530,27 @@ describe("landing-target-options — lazy catalog merging, scope filtering, and 
     expect(crmScoped[0]?.label).toBe("Operations / Leads");
   });
 
-  it("keeps menu:overview deduplicated in top-level options while including it cleanly in Administration workspace-scoped pickers", () => {
-    const adminCatalog = new LandingTargetCatalog({
+  it("keeps menu:overview deduplicated in top-level options while including it cleanly in Operations workspace-scoped pickers", () => {
+    const userCatalog = new LandingTargetCatalog({
       scopeMode: "current_context",
       contextKey: "tenant:ahly",
       overviewAuthorized: true,
       workspaces: [
         {
-          workspaceKey: "admin",
-          workspaceNameEn: "Administration",
+          workspaceKey: "user",
+          workspaceNameEn: "Operations",
           workspaceNameAr: "الإدارة",
           workspaceIcon: "Shield",
           workspaceSortOrder: 0,
-          workspaceType: "Admin",
+          workspaceType: "User",
           contextScope: "Both",
           effectiveHomeRoute: "/overview",
         },
       ],
       items: [
         {
-          workspaceKey: "admin",
-          workspaceNameEn: "Administration",
+          workspaceKey: "user",
+          workspaceNameEn: "Operations",
           workspaceNameAr: "الإدارة",
           contextScope: "Both",
           slug: "overview",
@@ -561,8 +561,8 @@ describe("landing-target-options — lazy catalog merging, scope filtering, and 
           breadcrumbAr: [],
         },
         {
-          workspaceKey: "admin",
-          workspaceNameEn: "Administration",
+          workspaceKey: "user",
+          workspaceNameEn: "Operations",
           workspaceNameAr: "الإدارة",
           contextScope: "Both",
           slug: "customer-accounts",
@@ -578,24 +578,24 @@ describe("landing-target-options — lazy catalog merging, scope filtering, and 
     const topLevel = buildStructuredLandingTargetOptions({
       language: "en",
       workspaceGroups: [],
-      catalog: adminCatalog,
+      catalog: userCatalog,
       scopeMode: "current_context",
       labels: baseLabels,
     });
     expect(topLevel.map((o) => o.value)).not.toContain("menu:overview");
 
-    const adminScoped = buildWorkspaceScopedMenuOptions({
-      workspaceKey: "admin",
+    const userScoped = buildWorkspaceScopedMenuOptions({
+      workspaceKey: "user",
       language: "en",
       workspaceGroups: [],
-      catalog: adminCatalog,
+      catalog: userCatalog,
       scopeMode: "current_context",
       currentTarget: "menu:overview",
       labels: baseLabels,
     });
-    expect(adminScoped.map((o) => o.value)).toEqual(["menu:overview", "menu:customer-accounts"]);
-    expect(adminScoped.some((o) => o.isUnavailable)).toBe(false);
-    expect(adminScoped[0]).toMatchObject({
+    expect(userScoped.map((o) => o.value)).toEqual(["menu:overview", "menu:customer-accounts"]);
+    expect(userScoped.some((o) => o.isUnavailable)).toBe(false);
+    expect(userScoped[0]).toMatchObject({
       value: "menu:overview",
       label: "Overview",
       pathSegments: ["Overview"],

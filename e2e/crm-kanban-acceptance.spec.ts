@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 test.describe("CRM Kanban Board Lifecycle Acceptance (SCRIPE-738)", () => {
-  test("Renders 5 canonical columns, displays PD-1 party gate badges, moves deals across stages, tests optimistic rollback on rejection, and verifies WCAG accessibility", async ({
+  test("Renders 5 canonical columns, displays PD-1 contact gate badges, moves deals across stages, tests optimistic rollback on rejection, and verifies WCAG accessibility", async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -28,7 +28,7 @@ test.describe("CRM Kanban Board Lifecycle Acceptance (SCRIPE-738)", () => {
     await expect(passwordInput).toBeVisible({ timeout: 15_000 });
 
     await identifierInput.fill("ahly.admin@scripe-dev.local");
-    await passwordInput.fill(getDevAdminPassword());
+    await passwordInput.fill(getDevUserPassword());
 
     const submitBtn = page.locator("form button[type='submit']").first();
     await expect(submitBtn).toBeEnabled({ timeout: 5_000 });
@@ -65,7 +65,7 @@ test.describe("CRM Kanban Board Lifecycle Acceptance (SCRIPE-738)", () => {
     await expect(proposalCol).toBeVisible({ timeout: 10_000 });
     await expect(negotiationCol).toBeVisible({ timeout: 10_000 });
 
-    // 5. Verify Visual PD-1 Party Verification Gate Indicators
+    // 5. Verify Visual PD-1 Contact Verification Gate Indicators
     const proposalPd1Badge = page.getByTestId("pd1-badge-default.proposal");
     const negotiationPd1Badge = page.getByTestId("pd1-badge-default.negotiation");
     await expect(proposalPd1Badge).toBeVisible({ timeout: 10_000 });
@@ -110,7 +110,7 @@ test.describe("CRM Kanban Board Lifecycle Acceptance (SCRIPE-738)", () => {
     const oppCard = discoveryCol.locator("[role='article']", { hasText: dealTitle }).first();
     await expect(oppCard).toBeVisible({ timeout: 15_000 });
 
-    // Since partyId was not provided, verify Unlinked party indicator is visible
+    // Since contactId was not provided, verify Unlinked contact indicator is visible
     await expect(oppCard.getByText(/unlinked/i).first()).toBeVisible({ timeout: 5_000 });
 
     // 8. Test Stage Movement: Advance from Discovery to Qualification
@@ -144,7 +144,7 @@ test.describe("CRM Kanban Board Lifecycle Acceptance (SCRIPE-738)", () => {
     await expect(cardInSolFit).toBeVisible({ timeout: 10_000 });
 
     // 10. Test Optimistic Rollback: Attempt to move unlinked card to Proposal
-    // Backend will reject with 422 CRM_OPPORTUNITY_PARTY_REQUIRED
+    // Backend will reject with 422 CRM_OPPORTUNITY_CONTACT_REQUIRED
     const forwardToProposalBtn = cardInSolFit.getByLabel(/move forward/i).first();
     await expect(forwardToProposalBtn).toBeVisible({ timeout: 5_000 });
 
@@ -165,7 +165,7 @@ test.describe("CRM Kanban Board Lifecycle Acceptance (SCRIPE-738)", () => {
     // Verify Error Alert banner is rendered
     const alertBanner = page.locator("[role='alert']").first();
     await expect(alertBanner).toBeVisible({ timeout: 5_000 });
-    await expect(alertBanner.getByText(/party|required/i).first()).toBeVisible({ timeout: 5_000 });
+    await expect(alertBanner.getByText(/contact|required/i).first()).toBeVisible({ timeout: 5_000 });
 
     // 11. Toggle back to Table View and assert data integrity
     const tableToggle = page.getByTestId("toggle-table-view");

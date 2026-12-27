@@ -28,6 +28,8 @@ export interface TwoFactorWizardModalProps {
   onConfirm: (code: string) => Promise<unknown>;
   /** True while confirmation request is in flight. */
   isConfirming: boolean;
+  /** Require Done before leaving recovery codes during mandatory enrollment. */
+  requireBackupAcknowledgement?: boolean;
 }
 
 /**
@@ -39,6 +41,7 @@ export function TwoFactorWizardModal({
   setupData,
   onConfirm,
   isConfirming,
+  requireBackupAcknowledgement = false,
 }: TwoFactorWizardModalProps) {
   const { t } = useI18n();
   const [currentStep, setCurrentStep] = useState<"SCAN" | "VERIFY" | "BACKUP">("SCAN");
@@ -101,7 +104,7 @@ export function TwoFactorWizardModal({
     <Dialog
       open={isOpen}
       onOpenChange={(open) => {
-        if (!open && !isConfirming) {
+        if (!open && !isConfirming && !(requireBackupAcknowledgement && currentStep === "BACKUP")) {
           handleClose();
         }
       }}

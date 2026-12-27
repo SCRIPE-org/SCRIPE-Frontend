@@ -166,7 +166,7 @@ describe("SCRIPE-828 Responsive Touch-Floor, Banner Offset & Focus-Order Contrac
     expect(recCss).toContain(".deniedBox button");
   });
 
-  it("SH-04: keeps tablet rail drawer toggle, truncates ancestor breadcrumbs, and skips locked admin workspaces", () => {
+  it("SH-04: keeps tablet rail drawer toggle, truncates ancestor breadcrumbs, and skips locked user workspaces", () => {
     const sidebarSource = readRepoFile("src/core/ui/layout/scripe-main-layout/AdaptiveSidebar.tsx");
     expect(sidebarSource).toContain(
       "const showCollapseToggle = isDrawer || isRail || canCollapseSidebar;",
@@ -186,7 +186,7 @@ describe("SCRIPE-828 Responsive Touch-Floor, Banner Offset & Focus-Order Contrac
     );
 
     const transitionSource = readRepoFile("src/core/ui/layout/shared/use-workspace-transition.ts");
-    expect(transitionSource).toContain(".filter((ws) => ws.isAdminWorkspace && !ws.isLocked)");
+    expect(transitionSource).toContain(".filter((ws) => ws.isOperationalUserWorkspace && !ws.isLocked)");
   });
 
   it("QA-835-12 / QA-835-05: folds tenant context below 380px and keeps SC 2.5.3 accessible names aligned", () => {

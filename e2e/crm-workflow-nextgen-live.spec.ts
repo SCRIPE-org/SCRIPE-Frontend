@@ -1,7 +1,7 @@
 import { test, expect, Page } from "@playwright/test";
 import path from "path";
 import fs from "fs";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 const SCREENSHOT_DIRS = [
   path.resolve(__dirname, "../../SCRIPE-CRM/EXECUTION_REPORTS/CRM_WORKFLOW_NEXTGEN/screenshots"),
@@ -124,7 +124,7 @@ async function safelyCloseDialog(page: Page) {
 
 const STORAGE_STATE_PATH = path.resolve(__dirname, "helpers/.auth-storage-state.json");
 
-async function loginAsAdmin(page: Page) {
+async function loginAsUser(page: Page) {
   if (fs.existsSync(STORAGE_STATE_PATH)) {
     try {
       const state = JSON.parse(fs.readFileSync(STORAGE_STATE_PATH, "utf8"));
@@ -147,7 +147,7 @@ async function loginAsAdmin(page: Page) {
       }
       if (!page.url().includes("/login")) {
         console.log(
-          "[E2E QA] Restored active admin session & permissions from storage state without hitting /login!",
+          "[E2E QA] Restored active user session & permissions from storage state without hitting /login!",
         );
         return;
       }
@@ -165,8 +165,8 @@ async function loginAsAdmin(page: Page) {
   await expect(identifierInput).toBeVisible({ timeout: 30_000 });
   await expect(passwordInput).toBeVisible({ timeout: 30_000 });
 
-  await identifierInput.fill(process.env.E2E_ADMIN_EMAIL || "ahly.admin@scripe-dev.local");
-  await passwordInput.fill(process.env.E2E_ADMIN_PASSWORD || "P@ssw0rd");
+  await identifierInput.fill(process.env.E2E_USER_EMAIL || "ahly.admin@scripe-dev.local");
+  await passwordInput.fill(process.env.E2E_USER_PASSWORD || "P@ssw0rd");
 
   const submitBtn = page.locator("form button[type='submit']").first();
   await expect(submitBtn).toBeEnabled({ timeout: 5_000 });
@@ -183,7 +183,7 @@ async function loginAsAdmin(page: Page) {
     const helperDir = path.dirname(STORAGE_STATE_PATH);
     if (!fs.existsSync(helperDir)) fs.mkdirSync(helperDir, { recursive: true });
     await page.context().storageState({ path: STORAGE_STATE_PATH });
-    console.log("[E2E QA] Persisted admin storage state for session reuse.");
+    console.log("[E2E QA] Persisted user storage state for session reuse.");
   } catch {
     // Ignore storage state write failures
   }
@@ -201,7 +201,7 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
 
     // Step 0: Real Login
-    await loginAsAdmin(page);
+    await loginAsUser(page);
 
     // Reset cached workflows in browser localStorage to pick up latest definitions
     await page.evaluate(() => {

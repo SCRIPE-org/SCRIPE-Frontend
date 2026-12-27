@@ -2,7 +2,7 @@
 //
 // The list endpoint now marks GLOBAL definitions (backend TenantId == null) with
 // `isGlobal: true` so the list view can badge them (see CustomFieldListView.tsx) --
-// otherwise a tenant admin can't tell a platform-owned row from their own until a
+// otherwise a tenant user can't tell a platform-owned row from their own until a
 // confusing NotFound on edit/delete. This pins that the flag survives
 // JSON -> CustomFieldModel -> CustomField entity untouched.
 import { describe, it, expect } from "vitest";

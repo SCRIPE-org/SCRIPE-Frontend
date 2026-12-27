@@ -24,7 +24,7 @@ export class AccountSetupMapper {
     return new SetupTokenInfo({
       username: dto.username ?? "",
       tenantName: dto.tenantName ?? "",
-      email: dto.email ?? dto.adminEmail ?? "",
+      email: dto.email ?? dto.userEmail ?? "",
       isValid: Boolean(dto.isValid),
       errorMessage: dto.errorMessage,
       passwordMinLength: dto.passwordMinLength ?? 8,
@@ -70,7 +70,7 @@ export class AccountSetupMapper {
   static toActivationResultEntity(dto: ActivateAccountResponse): AccountActivationResult {
     return new AccountActivationResult({
       success: Boolean(dto.success),
-      username: dto.username ?? dto.adminUsername ?? "",
+      username: dto.username ?? dto.operationalUsername ?? "",
       tenantName: dto.tenantName ?? "",
       errorMessage: dto.errorMessage,
     });

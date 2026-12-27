@@ -6,7 +6,7 @@ import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@core/
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useTenantContextSwitcher } from "@core/hooks/useTenantContextSwitcher";
 import { useGateActions } from "./useGateActions";
 
@@ -23,7 +23,7 @@ export function PlatformContextRequiredGate({
   routePattern,
 }: PlatformContextRequiredGateProps): React.ReactElement {
   const { t, direction } = useI18n();
-  const { activeTenantName } = useAdminContext();
+  const { activeTenantName } = useUserContext();
   const { exitToPlatform, isSwitching, isInTenantWorld } = useTenantContextSwitcher({
     enabled: false,
   });

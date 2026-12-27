@@ -4,7 +4,7 @@
  * Consumed by PasskeyRepository only — never in presentation layer.
  */
 export interface IPasskeyService {
-  /** Fetch all passkeys for the current admin. */
+  /** Fetch all passkeys for the current user. */
   getAll(): Promise<PasskeyListResponseDto>;
 
   /** Begin passkey registration — get WebAuthn challenge from backend. */

@@ -50,11 +50,11 @@ export interface WorkItemListResponseJson {
 
 /**
  * Raw shape of one row from GET /api/v1/users (Identity module) -- the same
- * endpoint/shape the Leads module's assignable-admins picker consumes
- * (AssignableAdminResponseModel in leads.models.ts). Kept as a local copy
+ * endpoint/shape the Leads module's assignable-users picker consumes
+ * (AssignableUserResponseModel in leads.models.ts). Kept as a local copy
  * rather than a cross-module import: each module owns its own DTOs.
  */
-export interface AssignableAdminResponseModel {
+export interface AssignableUserResponseModel {
   id: string;
   username: string;
   firstName?: string;
@@ -63,14 +63,14 @@ export interface AssignableAdminResponseModel {
   isActive: boolean;
   tenantId?: string;
   tenantName?: string;
-  isSuperAdmin?: boolean;
+  isSuperUser?: boolean;
 }
 
 /**
  * Documentation for module export
  */
-export interface PagedAssignableAdminsModel {
-  items: AssignableAdminResponseModel[];
+export interface PagedAssignableUsersModel {
+  items: AssignableUserResponseModel[];
   totalCount: number;
   pageNumber: number;
   pageSize: number;

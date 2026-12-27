@@ -342,7 +342,7 @@ class AuthBroadcastService {
         this.clearSiblingSessionForImpersonation();
         if (typeof window !== "undefined") {
           sessionStorage.removeItem(STORAGE_KEYS.IMPERSONATING);
-          sessionStorage.removeItem(STORAGE_KEYS.admin_backup_token);
+          sessionStorage.removeItem(STORAGE_KEYS.user_backup_token);
         }
         for (const cb of this.onImpersonationCallbacks) {
           cb("stop");

@@ -120,7 +120,7 @@ export function ConnectOnboardingView() {
               options={[]}
               type="searchable"
               searchType="server"
-              placeholder={t("admin.selectTenant")}
+              placeholder={t("user.selectTenant")}
               searchPlaceholder={t("common.search")}
               onServerSearch={vm.handleTenantSearch}
               onValueChange={(val: string) => setTargetTenantId(val)}

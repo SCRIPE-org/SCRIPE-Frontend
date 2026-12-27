@@ -13,8 +13,8 @@ import {
   sanitizeCsvMinimalCell,
 } from "../sanitize";
 import { escapeCsvCell } from "@/modules/shared/profile/core/src/presentation/utils/activity-csv.utils";
-import { composePreviewDocument } from "@/modules/admin/communication/templates/src/presentation/components/templatePreviewHelpers";
-import { DEFAULT_DESIGN } from "@/modules/admin/communication/templates/src/presentation/components/designVariablesTypes";
+import { composePreviewDocument } from "@/modules/user/communication/templates/src/presentation/components/templatePreviewHelpers";
+import { DEFAULT_DESIGN } from "@/modules/user/communication/templates/src/presentation/components/designVariablesTypes";
 
 describe("Area B — CSS, HTML, URI & CSV XSS/injection hardening", () => {
   afterEach(() => {

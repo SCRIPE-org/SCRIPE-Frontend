@@ -17,17 +17,17 @@ import type {
 } from "../../domain/interfaces/IContactRepository";
 
 /**
- * Filter options for party directory list
+ * Filter options for contact directory list
  */
 export type ContactsDirectoryTypeFilter = "all" | "Person" | "Organization";
 
 /**
- * View mode for the party directory
+ * View mode for the contact directory
  */
 export type ContactsDirectoryViewMode = "table" | "grid";
 
 /**
- * Sort options for the party directory
+ * Sort options for the contact directory
  */
 export type ContactsDirectorySort = "name_asc" | "name_desc" | "newest" | "oldest";
 
@@ -42,19 +42,19 @@ export function useContactsDirectoryViewModel() {
   const [, startTransition] = useTransition();
 
   const searchParams = useSearchParams();
-  const partyTypeParam = searchParams?.get("partyType");
+  const contactTypeParam = searchParams?.get("contactType");
 
   const initialType: ContactsDirectoryTypeFilter =
-    partyTypeParam === "Person" || partyTypeParam === "Organization" ? partyTypeParam : "all";
+    contactTypeParam === "Person" || contactTypeParam === "Organization" ? contactTypeParam : "all";
 
   // Permissions (authoritative checks enforced on server, UX guards in client)
   // Backend requires BOTH contacts.create AND person-profiles.create / organization-profiles.create
-  const canPartiesCreate = usePermission(CONTACTS_PERMISSIONS.CONTACT_CREATE);
+  const canContactsCreate = usePermission(CONTACTS_PERMISSIONS.CONTACT_CREATE);
   const canPersonCreate = usePermission(CONTACTS_PERMISSIONS.PERSON_PROFILE_CREATE);
   const canOrgCreate = usePermission(CONTACTS_PERMISSIONS.ORGANIZATION_PROFILE_CREATE);
 
-  const canCreatePerson = canPartiesCreate && canPersonCreate;
-  const canCreateOrg = canPartiesCreate && canOrgCreate;
+  const canCreatePerson = canContactsCreate && canPersonCreate;
+  const canCreateOrg = canContactsCreate && canOrgCreate;
   const canEdit = usePermission(CONTACTS_PERMISSIONS.CONTACT_UPDATE);
   const canDelete = usePermission(CONTACTS_PERMISSIONS.CONTACT_DELETE);
 
@@ -66,16 +66,16 @@ export function useContactsDirectoryViewModel() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
 
-  // Synchronize filter when navigating with ?partyType= query parameter
-  const [prevPartyTypeParam, setPrevPartyTypeParam] = useState(partyTypeParam);
-  if (partyTypeParam !== prevPartyTypeParam) {
-    setPrevPartyTypeParam(partyTypeParam);
+  // Synchronize filter when navigating with ?contactType= query parameter
+  const [prevContactTypeParam, setPrevContactTypeParam] = useState(contactTypeParam);
+  if (contactTypeParam !== prevContactTypeParam) {
+    setPrevContactTypeParam(contactTypeParam);
     if (
-      partyTypeParam === "Person" ||
-      partyTypeParam === "Organization" ||
-      partyTypeParam === "all"
+      contactTypeParam === "Person" ||
+      contactTypeParam === "Organization" ||
+      contactTypeParam === "all"
     ) {
-      setSelectedType(partyTypeParam);
+      setSelectedType(contactTypeParam);
       setPage(1);
     }
   }
@@ -83,24 +83,24 @@ export function useContactsDirectoryViewModel() {
   // Dialog & Sheet States
   const [isCreatePersonOpen, setIsCreatePersonOpen] = useState(false);
   const [isCreateOrgOpen, setIsCreateOrgOpen] = useState(false);
-  const [editingParty, setEditingParty] = useState<Contact | null>(null);
-  const [deletingParty, setDeletingParty] = useState<Contact | null>(null);
-  const [previewParty, setPreviewParty] = useState<Contact | null>(null);
+  const [editingContact, setEditingContact] = useState<Contact | null>(null);
+  const [deletingContact, setDeletingContact] = useState<Contact | null>(null);
+  const [previewContact, setPreviewContact] = useState<Contact | null>(null);
   const { tenantScope, isScopeReady } = useModuleQueryScope();
 
-  const editingPartyId = editingParty?.id ?? "";
+  const editingContactId = editingContact?.id ?? "";
   const editingProfileQuery = useQuery({
-    queryKey: qk.contacts.profile(tenantScope, editingPartyId),
-    queryFn: async () => contactRepository.getProfile(editingPartyId),
-    enabled: isScopeReady && Boolean(editingPartyId),
+    queryKey: qk.contacts.profile(tenantScope, editingContactId),
+    queryFn: async () => contactRepository.getProfile(editingContactId),
+    enabled: isScopeReady && Boolean(editingContactId),
     staleTime: 15_000,
   });
 
-  const previewPartyId = previewParty?.id ?? "";
+  const previewContactId = previewContact?.id ?? "";
   const previewProfileQuery = useQuery({
-    queryKey: qk.contacts.profile(tenantScope, previewPartyId),
-    queryFn: async () => contactRepository.getProfile(previewPartyId),
-    enabled: isScopeReady && Boolean(previewPartyId),
+    queryKey: qk.contacts.profile(tenantScope, previewContactId),
+    queryFn: async () => contactRepository.getProfile(previewContactId),
+    enabled: isScopeReady && Boolean(previewContactId),
     staleTime: 15_000,
   });
 
@@ -135,7 +135,7 @@ export function useContactsDirectoryViewModel() {
     return query.refetch();
   }, [isScopeReady, query]);
 
-  const parties = query.data?.items ?? [];
+  const contacts = query.data?.items ?? [];
 
   const tableSortColumn = sortBy === "newest" || sortBy === "oldest" ? "createdAt" : "displayName";
   const tableSortDirection: "asc" | "desc" =
@@ -171,39 +171,39 @@ export function useContactsDirectoryViewModel() {
       let contactFailed = false;
       const effectiveParams: CreatePersonParams = {
         ...params,
-        onContactPointFailure: (err, partyId) => {
+        onContactPointFailure: (err, contactId) => {
           contactFailed = true;
-          params.onContactPointFailure?.(err, partyId);
+          params.onContactPointFailure?.(err, contactId);
         },
       };
-      return contactRepository.createPerson(effectiveParams).then((partyId) => ({
-        partyId,
+      return contactRepository.createPerson(effectiveParams).then((contactId) => ({
+        contactId,
         contactFailed,
       }));
     },
-    onSuccess: ({ partyId, contactFailed }) => {
+    onSuccess: ({ contactId, contactFailed }) => {
       queryClient.invalidateQueries({ queryKey: qk.contacts.directoryRoot });
       queryClient.invalidateQueries({ queryKey: qk.contacts.statsSummaryRoot });
       if (contactFailed) {
         warning({
-          title: t("party.toast.partialContactSave") || "Contact created with warnings",
+          title: t("contact.toast.partialContactSave") || "Contact created with warnings",
           description:
-            t("party.toast.partialContactSaveDesc") ||
+            t("contact.toast.partialContactSaveDesc") ||
             "The contact was created, but phone or email could not be linked. You can add them from the contact profile.",
         });
       } else {
         setIsCreatePersonOpen(false);
         success({
-          title: t("party.toast.personCreated") || "Person created successfully",
-          description: t("party.toast.personCreatedDesc") || "Navigating to profile workspace",
+          title: t("contact.toast.personCreated") || "Person created successfully",
+          description: t("contact.toast.personCreatedDesc") || "Navigating to profile workspace",
         });
       }
-      return partyId;
+      return contactId;
     },
     onError: (err: Error) => {
       showError({
         title: t("common.error") || "Error",
-        description: err.message || t("party.toast.errorCreating") || "Failed to create person",
+        description: err.message || t("contact.toast.errorCreating") || "Failed to create person",
       });
     },
   });
@@ -213,40 +213,40 @@ export function useContactsDirectoryViewModel() {
       let contactFailed = false;
       const effectiveParams: CreateOrganizationParams = {
         ...params,
-        onContactPointFailure: (err, partyId) => {
+        onContactPointFailure: (err, contactId) => {
           contactFailed = true;
-          params.onContactPointFailure?.(err, partyId);
+          params.onContactPointFailure?.(err, contactId);
         },
       };
-      return contactRepository.createOrganization(effectiveParams).then((partyId) => ({
-        partyId,
+      return contactRepository.createOrganization(effectiveParams).then((contactId) => ({
+        contactId,
         contactFailed,
       }));
     },
-    onSuccess: ({ partyId, contactFailed }) => {
+    onSuccess: ({ contactId, contactFailed }) => {
       queryClient.invalidateQueries({ queryKey: qk.contacts.directoryRoot });
       queryClient.invalidateQueries({ queryKey: qk.contacts.statsSummaryRoot });
       if (contactFailed) {
         warning({
-          title: t("party.toast.partialContactSave") || "Contact created with warnings",
+          title: t("contact.toast.partialContactSave") || "Contact created with warnings",
           description:
-            t("party.toast.partialContactSaveDesc") ||
+            t("contact.toast.partialContactSaveDesc") ||
             "The contact was created, but phone or email could not be linked. You can add them from the contact profile.",
         });
       } else {
         setIsCreateOrgOpen(false);
         success({
-          title: t("party.toast.orgCreated") || "Organization created successfully",
-          description: t("party.toast.orgCreatedDesc") || "Navigating to profile workspace",
+          title: t("contact.toast.orgCreated") || "Organization created successfully",
+          description: t("contact.toast.orgCreatedDesc") || "Navigating to profile workspace",
         });
       }
-      return partyId;
+      return contactId;
     },
     onError: (err: Error) => {
       showError({
         title: t("common.error") || "Error",
         description:
-          err.message || t("party.toast.errorCreating") || "Failed to create organization",
+          err.message || t("contact.toast.errorCreating") || "Failed to create organization",
       });
     },
   });
@@ -272,7 +272,7 @@ export function useContactsDirectoryViewModel() {
         rowVersion?: string | null;
       };
     }) => {
-      const type = options?.type ?? editingParty?.type;
+      const type = options?.type ?? editingContact?.type;
       const fullName = options?.fullName ?? editingProfileQuery.data?.fullName ?? undefined;
       const rowVersion =
         options?.rowVersion !== undefined
@@ -318,7 +318,7 @@ export function useContactsDirectoryViewModel() {
         });
       }
 
-      return contactRepository.updatePartyName(id, displayName, {
+      return contactRepository.updateContactName(id, displayName, {
         ...(type !== undefined ? { type } : {}),
         ...(fullName !== undefined ? { fullName } : {}),
         ...(rowVersion !== undefined && rowVersion !== null ? { rowVersion } : {}),
@@ -327,9 +327,9 @@ export function useContactsDirectoryViewModel() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: qk.contacts.directoryRoot });
       queryClient.invalidateQueries({ queryKey: qk.contacts.profileRoot });
-      setEditingParty(null);
+      setEditingContact(null);
       success({
-        title: t("party.toast.updated") || "Contact updated successfully",
+        title: t("contact.toast.updated") || "Contact updated successfully",
       });
     },
     onError: (err: Error) => {
@@ -350,9 +350,9 @@ export function useContactsDirectoryViewModel() {
       }
       showError({
         title: isConflict
-          ? t("party.toast.concurrencyConflict") || "Concurrent modification detected"
+          ? t("contact.toast.concurrencyConflict") || "Concurrent modification detected"
           : t("common.error") || "Error",
-        description: err.message || t("party.toast.errorUpdating") || "Failed to update party",
+        description: err.message || t("contact.toast.errorUpdating") || "Failed to update contact",
       });
     },
   });
@@ -362,15 +362,15 @@ export function useContactsDirectoryViewModel() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: qk.contacts.directoryRoot });
       queryClient.invalidateQueries({ queryKey: qk.contacts.statsSummaryRoot });
-      setDeletingParty(null);
+      setDeletingContact(null);
       success({
-        title: t("party.toast.deleted") || "Contact removed successfully",
+        title: t("contact.toast.deleted") || "Contact removed successfully",
       });
     },
     onError: (err: Error) => {
       showError({
         title: t("common.error") || "Error",
-        description: err.message || t("party.toast.errorDeleting") || "Failed to delete party",
+        description: err.message || t("contact.toast.errorDeleting") || "Failed to delete contact",
       });
     },
   });
@@ -410,7 +410,7 @@ export function useContactsDirectoryViewModel() {
 
   return {
     // Data & Slicing
-    parties,
+    contacts,
     rawCount: query.data?.totalCount ?? 0,
     totalCount: query.data?.totalCount ?? 0,
     totalPages: query.data?.totalPages ?? 1,
@@ -455,26 +455,26 @@ export function useContactsDirectoryViewModel() {
     setIsCreatePersonOpen,
     isCreateOrgOpen,
     setIsCreateOrgOpen,
-    editingParty,
-    setEditingParty,
-    editingPartyProfile: editingProfileQuery.data ?? null,
-    editingPartyFullName: editingProfileQuery.data?.fullName ?? null,
-    deletingParty,
-    setDeletingParty,
-    previewParty,
-    setPreviewParty,
-    previewPartyProfile: previewProfileQuery.data ?? null,
+    editingContact,
+    setEditingContact,
+    editingContactProfile: editingProfileQuery.data ?? null,
+    editingContactFullName: editingProfileQuery.data?.fullName ?? null,
+    deletingContact,
+    setDeletingContact,
+    previewContact,
+    setPreviewContact,
+    previewContactProfile: previewProfileQuery.data ?? null,
 
     // Actions & Handlers
     handleCreatePerson: async (params: CreatePersonParams): Promise<string> => {
       const res = await createPersonMutation.mutateAsync(params);
-      return res.partyId;
+      return res.contactId;
     },
     isCreatingPerson: createPersonMutation.isPending,
 
     handleCreateOrganization: async (params: CreateOrganizationParams): Promise<string> => {
       const res = await createOrgMutation.mutateAsync(params);
-      return res.partyId;
+      return res.contactId;
     },
     isCreatingOrg: createOrgMutation.isPending,
 

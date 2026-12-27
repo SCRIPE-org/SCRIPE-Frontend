@@ -87,7 +87,7 @@ export interface UseResolveEntityReferenceResult {
  * `unavailable` collapses into `error` on purpose: an unregistered entity type key, or a module not
  * composed into this deployment, is a configuration fault rather than anything the person looking at
  * the form can act on, so it reads the same as a server error to them. The distinction survives on
- * `EntityLookupError.errorCode` for logs and for a future admin-facing view — it is narrowed here,
+ * `EntityLookupError.errorCode` for logs and for a future user-facing view — it is narrowed here,
  * not discarded.
  *
  * `cancelled` is absent by design: a cancelled request is never a status, and the hook drops it

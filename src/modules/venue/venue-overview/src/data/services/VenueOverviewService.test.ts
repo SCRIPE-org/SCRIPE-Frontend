@@ -16,7 +16,7 @@ describe("VenueOverviewService", () => {
         startUtc: "2099-09-12T12:00:00Z",
         endUtc: "2099-09-12T13:00:00Z",
         quantity: 1,
-        customerPartyId: "party-1",
+        customerContactId: "contact-1",
         holdExpiresAtUtc: null,
       },
       {
@@ -27,7 +27,7 @@ describe("VenueOverviewService", () => {
         startUtc: "2020-01-01T09:00:00Z",
         endUtc: "2099-09-12T23:59:59Z", // Active now
         quantity: 1,
-        customerPartyId: "party-2",
+        customerContactId: "contact-2",
         holdExpiresAtUtc: null,
       },
       {
@@ -38,7 +38,7 @@ describe("VenueOverviewService", () => {
         startUtc: "2099-09-12T16:00:00Z",
         endUtc: "2099-09-12T17:00:00Z",
         quantity: 1,
-        customerPartyId: "party-1",
+        customerContactId: "contact-1",
         holdExpiresAtUtc: "2099-09-12T15:00:00Z",
       },
     ],
@@ -96,8 +96,8 @@ describe("VenueOverviewService", () => {
 
   const mockCustomerRepo = {
     getById: vi.fn().mockImplementation(async (id: string) => {
-      if (id === "party-1") return { id: "party-1", displayName: "Tarek Mansour" };
-      if (id === "party-2") return { id: "party-2", displayName: "Sherif Aly" };
+      if (id === "contact-1") return { id: "contact-1", displayName: "Tarek Mansour" };
+      if (id === "contact-2") return { id: "contact-2", displayName: "Sherif Aly" };
       return null;
     }),
   };
@@ -167,9 +167,9 @@ describe("VenueOverviewService", () => {
     expect(overview.timelineResources?.[0]?.name).toBe("Padel Court 1");
   });
 
-  it("isolates customer party enrichment failures so overview core remains fully functional", async () => {
+  it("isolates customer contact enrichment failures so overview core remains fully functional", async () => {
     const failingCustomerRepo = {
-      getById: vi.fn().mockRejectedValue(new Error("Party service network error")),
+      getById: vi.fn().mockRejectedValue(new Error("Contact service network error")),
     };
 
     const service = new VenueOverviewService(

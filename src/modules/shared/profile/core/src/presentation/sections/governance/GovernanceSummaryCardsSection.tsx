@@ -9,7 +9,7 @@ import { Badge } from "@core/ui/badge";
 export interface GovernanceSummaryCardsSectionProps {
   t: (key: string, params?: Record<string, string | number>) => string;
   assignedRoleNames: string[];
-  isPlatformAdmin: boolean;
+  isPlatformUser: boolean;
   allowedBranches: string[];
   activeBranchName: string | null | undefined;
   activeTenantName: string | null | undefined;
@@ -23,7 +23,7 @@ export interface GovernanceSummaryCardsSectionProps {
 export function GovernanceSummaryCardsSection({
   t,
   assignedRoleNames,
-  isPlatformAdmin,
+  isPlatformUser,
   allowedBranches,
   activeBranchName,
   activeTenantName,
@@ -67,11 +67,11 @@ export function GovernanceSummaryCardsSection({
             {t("profile.governance.summaryBranchesLabel")}
           </CardDescription>
           <CardTitle className="text-2xl font-bold font-mono text-nx-ink">
-            {isPlatformAdmin ? "1" : allowedBranches.length}
+            {isPlatformUser ? "1" : allowedBranches.length}
           </CardTitle>
         </CardHeader>
         <CardContent className="text-xs text-nx-ink-2">
-          {isPlatformAdmin
+          {isPlatformUser
             ? controlPlaneLabel || t("profile.rail.globalControlPlane")
             : allowedBranches.length > 0
               ? allowedBranches.join(" · ")
@@ -89,7 +89,7 @@ export function GovernanceSummaryCardsSection({
           </CardTitle>
         </CardHeader>
         <CardContent className="text-xs text-nx-ink-2">
-          {isPlatformAdmin
+          {isPlatformUser
             ? t("profile.governance.platformControlPlaneScope")
             : activeTenantName || t("profile.governance.tenantAuthorityScope")}
         </CardContent>

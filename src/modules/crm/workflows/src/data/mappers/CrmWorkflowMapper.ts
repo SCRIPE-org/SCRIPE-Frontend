@@ -46,7 +46,7 @@ export class CrmWorkflowMapper {
             slaTargetDays: s.slaTargetDays ?? s.slaDays ?? null,
             slaDays: s.slaDays ?? s.slaTargetDays ?? null,
             requiredExitFields: s.requiredExitFields ?? [],
-            requiresVerifiedParty: s.requiresVerifiedParty ?? false,
+            requiresVerifiedContact: s.requiresVerifiedContact ?? false,
             triggerDealConversion: Boolean(s.triggerDealConversion),
             propertiesJson: s.propertiesJson ?? null,
             canvasX: s.canvasX ?? null,

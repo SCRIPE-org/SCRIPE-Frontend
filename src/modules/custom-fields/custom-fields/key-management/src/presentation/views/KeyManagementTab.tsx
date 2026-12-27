@@ -46,7 +46,7 @@ export function KeyManagementTab() {
 
   const handleConfirmRevoke = () => {
     if (!status) return;
-    revokeKey({ reason: "Admin manual revocation", confirmationCode: status.tenantCode });
+    revokeKey({ reason: "User manual revocation", confirmationCode: status.tenantCode });
     setIsRevokeConfirmOpen(false);
   };
 

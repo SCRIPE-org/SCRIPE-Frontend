@@ -58,8 +58,8 @@ describe("usePlatformCommandCenterViewModel", () => {
           totalTenants: 120,
           activeTenants: 115,
           suspendedTenants: 5,
-          totalUsers: 1450,
-          activeAdmins: 42,
+          totalCustomerAccounts: 1450,
+          activeUsers: 42,
           loginsToday: 320,
           failedLogins24h: 3,
           systemHealth: "Operational",
@@ -73,7 +73,7 @@ describe("usePlatformCommandCenterViewModel", () => {
             id: "act-1",
             entityType: "Tenant",
             action: "Updated",
-            userEmail: "admin@scripe.com",
+            userEmail: "user@scripe.com",
             createdAt: new Date().toISOString(),
             tenantName: "Acme",
           },
@@ -116,7 +116,7 @@ describe("usePlatformCommandCenterViewModel", () => {
     const { result } = renderHook(() => usePlatformCommandCenterViewModel());
 
     expect(result.current.kpis.totalTenants).toBe(120);
-    expect(result.current.kpis.activeAdmins).toBe(42);
+    expect(result.current.kpis.activeUsers).toBe(42);
     expect(result.current.kpis.overallHealthScore).toBe("100%");
     expect(result.current.kpis.overallHealthStatus).toBe("platformCommandCenter.kpis.operational");
     expect(result.current.kpis.failedLogins24h).toBe(3);

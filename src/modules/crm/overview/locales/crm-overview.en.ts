@@ -17,9 +17,9 @@ export const en = {
     pipeline: {
       title: "Commercial Pipeline Velocity",
       subtitle: "5 Active Stages with Account & Contact Verification Gate on Proposal and beyond",
-      partyGate: "Account / Contact Required",
-      partyRequiredBadge: "Account / Contact Required",
-      partyRequiredNotice:
+      contactGate: "Account / Contact Required",
+      contactRequiredBadge: "Account / Contact Required",
+      contactRequiredNotice:
         "Entering Proposal or subsequent stages requires a linked Account or Contact.",
       totalValue: "Pipeline Value",
       dealsCount: "Deals",
@@ -28,7 +28,7 @@ export const en = {
       title: "Active Deals & Commercial Opportunities",
       subtitle: "Active pipeline opportunities across your commercial portfolio and assigned teams",
       dealName: "Deal / Subject",
-      party: "Account / Organization",
+      contact: "Account / Organization",
       stage: "Stage",
       value: "Value",
       owner: "Owner",
@@ -37,7 +37,7 @@ export const en = {
       viewDeal: "View",
       verified: "Linked",
       unverified: "Not Linked",
-      unlinkedParty: "Not Linked",
+      unlinkedContact: "Not Linked",
       unassignedOwner: "Unassigned",
       nativeCurrency: "Native",
       emptyTitle: "No deals found",

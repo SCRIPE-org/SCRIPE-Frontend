@@ -4,15 +4,15 @@ import Loading from "@/shell/modules/workspace-contacts/Loading";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 /**
- * PartyPerson Page
+ * ContactPerson Page
  *
- * TanStack route that imports and renders the PartyPerson list view.
+ * TanStack route that imports and renders the ContactPerson list view.
  */
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { PersonProfileListView } from "@modules/contacts/person-profile/src/presentation/views/PersonProfileListView";
 
 export const Route = createFileRoute("/_modules/contacts/person-profiles")({
-  component: PartyPeoplePage,
+  component: ContactPeoplePage,
   head: () =>
     routeHead({
       title: "Person Profiles",
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_modules/contacts/person-profiles")({
   notFoundComponent: NotFound,
 });
 
-function PartyPeoplePage() {
+function ContactPeoplePage() {
   return (
     <ModuleErrorBoundary moduleName="personProfile.title">
       <PersonProfileListView />

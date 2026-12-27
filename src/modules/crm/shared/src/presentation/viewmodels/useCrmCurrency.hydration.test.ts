@@ -94,7 +94,7 @@ describe("useCrmCurrency server settings hydration", () => {
         allowUserCurrencyOverride: true,
         snapshotExchangeRateOnDealCreation: true,
         stageGateStrictness: "strict",
-        requireVerifiedPartyOnProposal: true,
+        requireVerifiedContactOnProposal: true,
         requireCloseNotesOnWin: true,
         defaultLeadSource: "Referral",
         slaLeadResponseHours: 4,
@@ -105,7 +105,7 @@ describe("useCrmCurrency server settings hydration", () => {
         enableVenueAcademyCommercialHandoff: true,
         autoCreateWorkItemsOnStageMove: true,
         defaultCommunicationChannel: "email",
-        autoSyncPartyKernelOnConvert: true,
+        autoSyncContactsOnConvert: true,
         defaultDealViewMode: "Table",
       },
       userPreferences: {

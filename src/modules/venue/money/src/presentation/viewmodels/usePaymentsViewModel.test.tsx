@@ -10,7 +10,7 @@ const invoice = {
   id: "invoice-1",
   invoiceNumber: "INV-1",
   status: "Issued",
-  payerPartyId: "payer-1",
+  payerContactId: "payer-1",
   reservationId: "reservation-1",
   schedulableResourceId: "resource-1",
   currencyCode: "EGP",
@@ -32,7 +32,7 @@ const payment: MoneyPayment = {
   amount: 100,
   allocatedAmount: 100,
   unallocatedAmount: 0,
-  payerPartyId: "payer-1",
+  payerContactId: "payer-1",
   reservationId: "reservation-1",
   schedulableResourceId: "resource-1",
   facilityResourceProfileId: null,
@@ -113,7 +113,7 @@ describe("usePaymentsViewModel", () => {
 
     expect(value.moneyRepository.recordPayment).toHaveBeenCalledWith(
       expect.objectContaining({
-        payerPartyId: "payer-1",
+        payerContactId: "payer-1",
         reservationId: "reservation-1",
         amount: 100,
         reason: "desk payment",

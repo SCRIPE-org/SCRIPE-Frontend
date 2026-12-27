@@ -55,7 +55,7 @@ export function PostCredentialWorkspaceSelector({
   const [selectingId, setSelectingId] = useState<string | null>(null);
 
   const getWorkspaceKey = (ws: WorkspaceChoice): string =>
-    ws.isPlatformAdmin ? "__platform__" : ws.tenantId;
+    ws.isPlatformUser ? "__platform__" : ws.tenantId;
 
   const handleSelect = async (workspace: WorkspaceChoice) => {
     if (isLoading || selectingId !== null) return;

@@ -170,7 +170,7 @@ export function translateError(err: unknown): string {
       case "NotSupportedError":
         return "Passkeys or platform biometrics are not supported on this device/browser configuration.";
       case "SecurityError":
-        return "Origin security verification failed. Domain does not match relying party.";
+        return "Origin security verification failed. Domain does not match relying contact.";
       case "AbortError":
         return "The passkey operation was cancelled.";
       case "ConstraintError":

@@ -8,7 +8,7 @@
  * CONTAINER CHOICE: a `Dialog`, matching `FieldImpactDialog` and `FieldHistoryDialog` — the two
  * other things the definitions screen opens over itself. It is NOT the inline-panel shape
  * `FieldGroupEditor` uses: that panel exists because it is a four-input form on a route page of its
- * own, whereas this is a one-choice action launched from a header on a screen the admin wants to
+ * own, whereas this is a one-choice action launched from a header on a screen the user wants to
  * stay on. Nothing here nests a modal inside a modal, which is the constraint row 5.6 spent a commit
  * establishing for this module.
  *
@@ -79,7 +79,7 @@ export function SchemaExportDialog({ open, onOpenChange }: SchemaExportDialogPro
 
   const handleOpenChange = React.useCallback(
     (next: boolean) => {
-      // Reset on CLOSE, not on open: a dialog that clears itself while the admin is reading the
+      // Reset on CLOSE, not on open: a dialog that clears itself while the user is reading the
       // result line of the export they just ran would erase the only report of it.
       if (!next) vm.reset();
       onOpenChange(next);

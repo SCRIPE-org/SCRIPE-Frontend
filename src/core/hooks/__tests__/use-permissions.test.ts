@@ -11,7 +11,7 @@ vi.mock("@core/stores/auth-store", () => ({
     user: {
       id: "1",
       username: "testuser",
-      role: "admin",
+      role: "user",
       permissions: ["users:read", "users:write", "products:read"],
     },
     isAuthenticated: true,
@@ -24,16 +24,16 @@ describe("Permission System Patterns", () => {
   });
 
   describe("Role-based checks", () => {
-    it("should recognize admin role", () => {
-      const userRole = "admin";
-      const allowedRoles = ["admin", "superadmin"];
+    it("should recognize user role", () => {
+      const userRole = "user";
+      const allowedRoles = ["user", "superadmin"];
 
       expect(allowedRoles.includes(userRole)).toBe(true);
     });
 
     it("should reject unauthorized roles", () => {
       const userRole = "viewer";
-      const allowedRoles = ["admin", "superadmin"];
+      const allowedRoles = ["user", "superadmin"];
 
       expect(allowedRoles.includes(userRole)).toBe(false);
     });

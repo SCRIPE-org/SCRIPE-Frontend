@@ -22,15 +22,15 @@ import { AlertCircle, CheckCircle2 } from "lucide-react";
 
 /**
  * Tenant edition, quota consumption, and feature entitlements view (/account/plan).
- * PlatformAdmin principals are redirected to /account/dossier.
+ * PlatformUser principals are redirected to /account/dossier.
  */
 export function AccountPlanView() {
   const { t } = useI18n();
   const router = useRouter();
   const requireMfaEnrollment = useAppStore((s) => s.requireMfaEnrollment);
   const { principalContext, isLoadingContext } = useAccountContextSliceViewModel();
-  const isPlatformAdmin = principalContext?.principalKind === "PlatformAdmin";
-  const canQueryPlan = !requireMfaEnrollment && Boolean(principalContext) && !isPlatformAdmin;
+  const isPlatformUser = principalContext?.principalKind === "PlatformUser";
+  const canQueryPlan = !requireMfaEnrollment && Boolean(principalContext) && !isPlatformUser;
   const {
     plan,
     isLoadingPlan,
@@ -49,16 +49,16 @@ export function AccountPlanView() {
       router.replace("/account/security?mfa_enroll=1");
       return;
     }
-    if (isPlatformAdmin) {
+    if (isPlatformUser) {
       startRoutingProgress();
       router.replace("/account/dossier");
     }
-  }, [requireMfaEnrollment, isPlatformAdmin, router]);
+  }, [requireMfaEnrollment, isPlatformUser, router]);
 
   if (
     requireMfaEnrollment ||
     isLoadingContext ||
-    isPlatformAdmin ||
+    isPlatformUser ||
     (isLoadingPlan && !plan && !isPlanError)
   ) {
     return <PlanPageSkeleton />;

@@ -20,7 +20,7 @@ export interface ResetWorkspaceOptionDto {
   tenantName: string;
   tenantCode: string;
   logoUrl?: string | null;
-  isPlatformAdmin: boolean;
+  isPlatformUser: boolean;
   passwordPolicy?: PasswordPolicyDto | null;
 }
 

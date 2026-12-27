@@ -169,6 +169,6 @@ export const attendanceAr: Record<keyof typeof attendanceEn, string> = {
   errOverridePermission: "ليس لديك صلاحية تصحيح الحضور.",
   correctionSavedToast: "تم حفظ التصحيح وتوثيقه بنجاح في سجل التدقيق الرسمي.",
   correctionFailedGeneric: "تعذر حفظ التصحيح.",
-  adminCorrectionFallback: "تصحيح إداري",
+  userCorrectionFallback: "تصحيح إداري",
   actorShort: "المنفذ: {{actor}}",
 };

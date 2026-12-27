@@ -224,10 +224,10 @@ export function mergeBackendPipelinesIntoState(
             winProbabilityPercent: resolvedProb,
             slaDays: resolvedSla,
             requiredExitFields: s.requiredExitFields ? [...s.requiredExitFields] : [],
-            requiresVerifiedParty:
+            requiresVerifiedContact:
               category !== "lost" &&
               s.stageKey !== "terminal-lost" &&
-              Boolean(s.requiresVerifiedParty || s.requiredExitFields?.includes("partyId")),
+              Boolean(s.requiresVerifiedContact || s.requiredExitFields?.includes("canonicalContactId")),
             triggerDealConversion: Boolean(s.triggerDealConversion),
             triggersDealConversion: Boolean(s.triggerDealConversion),
             allowInboundFromAny: Boolean(

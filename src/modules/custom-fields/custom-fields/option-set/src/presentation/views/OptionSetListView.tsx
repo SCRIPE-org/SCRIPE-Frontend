@@ -32,7 +32,7 @@ function toEditorReadOnlyReason(reason: string | undefined): OptionSetEditorRead
 }
 
 /**
- * Presentation UI component rendering the Option Sets admin screen.
+ * Presentation UI component rendering the Option Sets user screen.
  */
 export function OptionSetListView() {
   useModuleLocales(() => import("../../../locales"), "customFieldOptionSets");
@@ -237,7 +237,7 @@ export function OptionSetListView() {
         }}
         optionSet={editorTarget}
         readOnlyReason={editorReadOnlyReason}
-        canChooseScope={vm.isSuperAdmin}
+        canChooseScope={vm.isSuperUser}
         isPlatformContext={vm.isPlatformContext}
         isSaving={vm.isSaving}
         errorMessage={null}

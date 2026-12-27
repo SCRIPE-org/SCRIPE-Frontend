@@ -33,8 +33,8 @@ vi.mock("../../../../../di", () => ({
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({
     t: (key: string) => {
-      if (key === "party.dialog.nameRequired") return "Full Name is required";
-      if (key === "party.dialog.legalNameRequired") return "Legal Business Name is required";
+      if (key === "contact.dialog.nameRequired") return "Full Name is required";
+      if (key === "contact.dialog.legalNameRequired") return "Legal Business Name is required";
       return key;
     },
     language: "en",
@@ -62,7 +62,7 @@ describe("CreatePersonDialog Component", () => {
   });
 
   it("submits person with phone, email, and idempotency key", async () => {
-    const onSubmit = vi.fn().mockResolvedValue("party-person-123");
+    const onSubmit = vi.fn().mockResolvedValue("contact-person-123");
     const onOpenChange = vi.fn();
 
     render(<CreatePersonDialog open={true} onOpenChange={onOpenChange} onSubmit={onSubmit} />);
@@ -96,9 +96,9 @@ describe("CreatePersonDialog Component", () => {
     const onSubmit = vi.fn().mockImplementation(async (params) => {
       params.onContactPointFailure?.(
         new Error("Network timeout on phone write"),
-        "party-recovered-456",
+        "contact-recovered-456",
       );
-      return "party-recovered-456";
+      return "contact-recovered-456";
     });
     mockContactRepository.addContactPoint.mockResolvedValue("cp-new-1");
 
@@ -115,7 +115,7 @@ describe("CreatePersonDialog Component", () => {
 
     // Dialog enters partial save state showing the recovered canonical Contact ID
     await waitFor(() => {
-      expect(screen.getByText("party-recovered-456")).toBeInTheDocument();
+      expect(screen.getByText("contact-recovered-456")).toBeInTheDocument();
     });
 
     const retryBtn = screen.getByRole("button", { name: /retryAttachContact/i });
@@ -124,7 +124,7 @@ describe("CreatePersonDialog Component", () => {
     await waitFor(() => {
       expect(mockContactRepository.addContactPoint).toHaveBeenCalledWith(
         expect.objectContaining({
-          partyId: "party-recovered-456",
+          contactId: "contact-recovered-456",
           type: "Phone",
           value: "+966509990000",
           idempotencyKey: expect.stringMatching(/:phone$/),
@@ -154,7 +154,7 @@ describe("CreateOrganizationDialog Component", () => {
   });
 
   it("submits organization with legalName, phone, and idempotency key", async () => {
-    const onSubmit = vi.fn().mockResolvedValue("org-party-789");
+    const onSubmit = vi.fn().mockResolvedValue("org-contact-789");
     render(<CreateOrganizationDialog open={true} onOpenChange={vi.fn()} onSubmit={onSubmit} />);
 
     const legalInput = document.getElementById("org-legal-name") as HTMLInputElement;
@@ -178,7 +178,7 @@ describe("CreateOrganizationDialog Component", () => {
   });
 
   it("submits organization with taxId when provided (C1.1)", async () => {
-    const onSubmit = vi.fn().mockResolvedValue("org-party-tax-999");
+    const onSubmit = vi.fn().mockResolvedValue("org-contact-tax-999");
     render(<CreateOrganizationDialog open={true} onOpenChange={vi.fn()} onSubmit={onSubmit} />);
 
     const legalInput = document.getElementById("org-legal-name") as HTMLInputElement;

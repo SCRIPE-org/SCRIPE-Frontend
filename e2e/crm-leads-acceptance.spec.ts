@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Acceptance", () => {
-  test("Performs login, creates lead, qualifies, links party, converts to opportunity, and verifies persistence across reload", async ({
+  test("Performs login, creates lead, qualifies, links contact, converts to opportunity, and verifies persistence across reload", async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -28,7 +28,7 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
     await expect(passwordInput).toBeVisible({ timeout: 15_000 });
 
     await identifierInput.fill("ahly.admin@scripe-dev.local");
-    await passwordInput.fill(getDevAdminPassword());
+    await passwordInput.fill(getDevUserPassword());
 
     const submitBtn = page.locator("form button[type='submit']").first();
     await expect(submitBtn).toBeEnabled({ timeout: 5_000 });
@@ -123,7 +123,7 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
       timeout: 10_000,
     });
 
-    // Switch to CardGrid for reliable direct action buttons (Qualify, Link Party, Convert)
+    // Switch to CardGrid for reliable direct action buttons (Qualify, Link Contact, Convert)
     await cardGridBtn.click();
     const leadCard = page.locator("main").locator(".rounded-nx-lg", { hasText: leadTitle }).first();
     await expect(leadCard).toBeVisible({ timeout: 10_000 });
@@ -156,29 +156,29 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
       timeout: 10_000,
     });
 
-    // Step 3: Link/Create Party
-    // Click Link Party, submit LinkContactDialog (createMissingParties = true) -> POST /api/v1/crm/leads/{id}/link-party (200)
-    const linkPartyActionBtn = leadCard.getByRole("button", { name: "Link Party" });
-    await expect(linkPartyActionBtn).toBeVisible({ timeout: 5_000 });
-    await linkPartyActionBtn.click();
+    // Step 3: Link/Create Contact
+    // Click Link Contact, submit LinkContactDialog (createMissingContacts = true) -> POST /api/v1/crm/leads/{id}/link-contact (200)
+    const linkContactActionBtn = leadCard.getByRole("button", { name: "Link Contact" });
+    await expect(linkContactActionBtn).toBeVisible({ timeout: 5_000 });
+    await linkContactActionBtn.click();
 
     const linkDialog = page.getByRole("dialog").first();
     await expect(linkDialog).toBeVisible({ timeout: 5_000 });
 
     const linkResponsePromise = page.waitForResponse(
       (res) =>
-        res.url().includes("/link-party") &&
+        res.url().includes("/link-contact") &&
         res.request().method() === "POST" &&
         res.status() === 200,
       { timeout: 15_000 },
     );
-    const saveLinkBtn = linkDialog.getByRole("button", { name: /link parties/i });
+    const saveLinkBtn = linkDialog.getByRole("button", { name: /link contacts/i });
     await saveLinkBtn.click();
     const linkRes = await linkResponsePromise;
     expect(linkRes.status()).toBe(200);
     const linkBody = await linkRes.json();
-    expect(linkBody.organizationPartyId).toBeTruthy();
-    expect(linkBody.personPartyId).toBeTruthy();
+    expect(linkBody.organizationContactId).toBeTruthy();
+    expect(linkBody.personContactId).toBeTruthy();
     await expect(linkDialog).not.toBeVisible({ timeout: 10_000 });
 
     // Step 4: Convert Lead to Opportunity
@@ -209,7 +209,7 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
     await expect(convertDialog).not.toBeVisible({ timeout: 10_000 });
 
     // Step 5: Refresh & Verify Persisted Relationships
-    // Reload /crm/leads (page.reload()), wait for GET /api/v1/crm/leads (200), and verify the lead still renders Converted status and linked Party badges after reload!
+    // Reload /crm/leads (page.reload()), wait for GET /api/v1/crm/leads (200), and verify the lead still renders Converted status and linked Contact badges after reload!
     const reloadLeadsPromise = page.waitForResponse(
       (res) =>
         res.url().includes("/crm/leads") &&
@@ -225,9 +225,9 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
     await expect(reloadedLeadRow).toBeVisible({ timeout: 15_000 });
     await expect(reloadedLeadRow.getByText("Converted").first()).toBeVisible({ timeout: 10_000 });
 
-    const partyBadges = reloadedLeadRow.locator('[title="Party Linked"], [title="مرتبط بالجهة"]');
-    await expect(partyBadges.first()).toBeVisible({ timeout: 10_000 });
-    expect(await partyBadges.count()).toBeGreaterThanOrEqual(1);
+    const contactBadges = reloadedLeadRow.locator('[title="Contact Linked"], [title="مرتبط بالجهة"]');
+    await expect(contactBadges.first()).toBeVisible({ timeout: 10_000 });
+    expect(await contactBadges.count()).toBeGreaterThanOrEqual(1);
 
     // 6. Assert no fatal react runtime exceptions occurred
     const fatalErrors = consoleErrors.filter(
@@ -240,7 +240,7 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
     expect(fatalErrors).toHaveLength(0);
   });
 
-  test("Explicitly converts a Qualified Lead WITHOUT a linked Party into initial Discovery stage (Closure Action 1)", async ({
+  test("Explicitly converts a Qualified Lead WITHOUT a linked Contact into initial Discovery stage (Closure Action 1)", async ({
     page,
   }) => {
     // 1. Log in via UI
@@ -253,7 +253,7 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
     await expect(passwordInput).toBeVisible({ timeout: 15_000 });
 
     await identifierInput.fill("ahly.admin@scripe-dev.local");
-    await passwordInput.fill(getDevAdminPassword());
+    await passwordInput.fill(getDevUserPassword());
 
     const loginSubmitBtn = page.locator("form button[type='submit']").first();
     await expect(loginSubmitBtn).toBeEnabled({ timeout: 5_000 });
@@ -326,7 +326,7 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
     await expect(qualifyDialog).toBeVisible({ timeout: 5_000 });
     await qualifyDialog
       .locator("#qualify-notes")
-      .fill("Direct qualification without pre-linked Party per PD-1 discovery phase.");
+      .fill("Direct qualification without pre-linked Contact per PD-1 discovery phase.");
 
     const qualifyResponsePromise = page.waitForResponse(
       (res) =>
@@ -338,8 +338,8 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
     expect(qualifyRes.status()).toBe(200);
     await expect(qualifyDialog).not.toBeVisible({ timeout: 10_000 });
 
-    // 4. Convert directly WITHOUT calling Link Party!
-    // Party linkage is optional at conversion per PD-1 for initial Discovery stage
+    // 4. Convert directly WITHOUT calling Link Contact!
+    // Contact linkage is optional at conversion per PD-1 for initial Discovery stage
     const convertActionBtn = leadCard.getByRole("button", { name: /convert/i });
     await expect(convertActionBtn).toBeVisible({ timeout: 5_000 });
     await convertActionBtn.click();
@@ -362,8 +362,8 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
     expect(convertBody.lead?.status).toBe("Converted");
     expect(convertBody.opportunity?.id).toBeTruthy();
     expect(convertBody.opportunity?.stageKey).toBe("default.discovery");
-    // Verify partyId is null on opportunity created without party
-    expect(convertBody.opportunity?.partyId).toBeNull();
+    // Verify contactId is null on opportunity created without contact
+    expect(convertBody.opportunity?.contactId).toBeNull();
     await expect(convertDialog).not.toBeVisible({ timeout: 10_000 });
   });
 });

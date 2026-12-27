@@ -12,7 +12,7 @@ import type {
   AssignLeadOwnerInput,
   QualifyLeadInput,
   QualificationDecision,
-  LinkPartyToLeadInput,
+  LinkContactToLeadInput,
   ConvertLeadInput,
   ConvertLeadResult,
   LeadStatus,
@@ -41,7 +41,7 @@ export function useLeadDetailViewModel(leadId: string) {
   const [isQualifyOpen, setIsQualifyOpen] = useState(false);
   const [qualifyDefaultDecision, setQualifyDefaultDecision] =
     useState<QualificationDecision>("Qualified");
-  const [isLinkPartyOpen, setIsLinkPartyOpen] = useState(false);
+  const [isLinkContactOpen, setIsLinkContactOpen] = useState(false);
   const [isConvertOpen, setIsConvertOpen] = useState(false);
   const [isAssignOwnerOpen, setIsAssignOwnerOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -177,11 +177,11 @@ export function useLeadDetailViewModel(leadId: string) {
     [runLeadUpdate],
   );
 
-  const linkPartyBeforeConvert = useCallback(
-    (input: LinkPartyToLeadInput) =>
+  const linkContactBeforeConvert = useCallback(
+    (input: LinkContactToLeadInput) =>
       runLeadUpdate(
-        () => getCrmContainer().leadRepository.linkParty(input),
-        "Failed to link party",
+        () => getCrmContainer().leadRepository.linkContact(input),
+        "Failed to link contact",
       ),
     [runLeadUpdate],
   );
@@ -198,13 +198,13 @@ export function useLeadDetailViewModel(leadId: string) {
     [runLeadUpdate],
   );
 
-  const handleLinkParty = useCallback(
-    async (input: LinkPartyToLeadInput) =>
+  const handleLinkContact = useCallback(
+    async (input: LinkContactToLeadInput) =>
       Boolean(
         await runLeadUpdate(
-          () => getCrmContainer().leadRepository.linkParty(input),
-          "Failed to link party",
-          () => setIsLinkPartyOpen(false),
+          () => getCrmContainer().leadRepository.linkContact(input),
+          "Failed to link contact",
+          () => setIsLinkContactOpen(false),
         ),
       ),
     [runLeadUpdate],
@@ -232,9 +232,9 @@ export function useLeadDetailViewModel(leadId: string) {
     [cacheScope, leadId, safeQueryClient],
   );
 
-  const lookupCandidateParties = useCallback(
-    (query?: string, partyKind?: "Organization" | "Person") =>
-      getCrmContainer().accountRepository.lookupCandidateParties(query, partyKind),
+  const lookupCandidateContacts = useCallback(
+    (query?: string, canonicalContactKind?: "Organization" | "Person") =>
+      getCrmContainer().accountRepository.lookupCandidateContacts(query, canonicalContactKind),
     [],
   );
 
@@ -246,8 +246,8 @@ export function useLeadDetailViewModel(leadId: string) {
     setIsQualifyOpen,
     qualifyDefaultDecision,
     setQualifyDefaultDecision,
-    isLinkPartyOpen,
-    setIsLinkPartyOpen,
+    isLinkContactOpen,
+    setIsLinkContactOpen,
     isConvertOpen,
     setIsConvertOpen,
     isAssignOwnerOpen,
@@ -259,11 +259,11 @@ export function useLeadDetailViewModel(leadId: string) {
     handleStatusProgression,
     handleTransitionSubmit,
     handleQualifyLead,
-    handleLinkParty,
+    handleLinkContact,
     handleConvertLead,
     handleAssignLeadOwner,
-    linkPartyBeforeConvert,
-    lookupCandidateParties,
+    linkContactBeforeConvert,
+    lookupCandidateContacts,
     refresh: () => detailQuery.refetch().then(() => undefined),
   };
 }

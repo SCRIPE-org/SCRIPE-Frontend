@@ -155,8 +155,8 @@ describe("useTenantResolution & isPlatformDomain (BAM-04, BAM-05)", () => {
   it("does not overwrite PREF_DASHBOARD_SETTINGS on unauthenticated tenant resolution (SCRIPE-1113)", async () => {
     const existingEnriched = JSON.stringify({
       theme: "dark",
-      _allowAdminOverride: false,
-      _allowedAdminPaths: ["theme"],
+      _allowUserOverride: false,
+      _allowedUserPaths: ["theme"],
       _settingsVersion: 7,
     });
     const storageBacking = new Map<string, string>([

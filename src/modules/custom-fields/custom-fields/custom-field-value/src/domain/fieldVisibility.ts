@@ -148,7 +148,7 @@ function isRuleSatisfied(rule: FieldVisibilityRuleData, getOperand: OperandLooku
   if (!isOperator(rule.operator)) {
     // An operator this build does not know — a newer backend, most likely. Hide, matching the
     // server's fail-closed policy: hiding destroys nothing (values are preserved on save) whereas
-    // showing would defeat a rule an administrator deliberately wrote.
+    // showing would defeat a rule an operator deliberately wrote.
     return false;
   }
 

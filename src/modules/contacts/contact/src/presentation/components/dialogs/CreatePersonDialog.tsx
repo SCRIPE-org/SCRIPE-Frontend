@@ -31,19 +31,19 @@ interface CreatePersonDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (params: CreatePersonParams) => Promise<string>;
-  onSuccessNavigate?: (partyId: string) => void;
-  existingPartyNames?: string[];
+  onSuccessNavigate?: (contactId: string) => void;
+  existingContactNames?: string[];
 }
 
 /**
- * Modal dialog for creating a new Person party with primary contact details.
+ * Modal dialog for creating a new Person contact with primary contact details.
  */
 export function CreatePersonDialog({
   open,
   onOpenChange,
   onSubmit,
   onSuccessNavigate,
-  existingPartyNames = [],
+  existingContactNames = [],
 }: CreatePersonDialogProps) {
   const {
     t,
@@ -81,7 +81,7 @@ export function CreatePersonDialog({
     onOpenChange,
     onSubmit,
     onSuccessNavigate,
-    existingPartyNames,
+    existingContactNames,
   });
 
   if (partialSaveState) {
@@ -95,10 +95,10 @@ export function CreatePersonDialog({
               </div>
               <div>
                 <DialogTitle>
-                  {t("party.dialog.partialSaveTitle") || "Contact Identity Created"}
+                  {t("contact.dialog.partialSaveTitle") || "Contact Identity Created"}
                 </DialogTitle>
                 <DialogDescription>
-                  {t("party.dialog.partialSaveDesc") ||
+                  {t("contact.dialog.partialSaveDesc") ||
                     "The contact record was created with canonical ID, but secondary contact points failed to attach."}
                 </DialogDescription>
               </div>
@@ -110,7 +110,7 @@ export function CreatePersonDialog({
               <div className="flex items-center justify-between text-xs">
                 <span className="text-nx-ink-3">Canonical Contact ID</span>
                 <span className="font-mono font-semibold text-nx-ink">
-                  {partialSaveState.partyId}
+                  {partialSaveState.contactId}
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs">
@@ -147,26 +147,26 @@ export function CreatePersonDialog({
               type="button"
               variant="outline"
               onClick={() => {
-                const partyId = partialSaveState.partyId;
+                const contactId = partialSaveState.contactId;
                 handleClose();
-                if (onSuccessNavigate && partyId) {
-                  onSuccessNavigate(partyId);
+                if (onSuccessNavigate && contactId) {
+                  onSuccessNavigate(contactId);
                 }
               }}
               disabled={isRetrying}
             >
-              {t("party.dialog.continueToProfile") || "Continue to Profile"}
+              {t("contact.dialog.continueToProfile") || "Continue to Profile"}
             </Button>
             <Button type="button" onClick={handleRetryAttach} disabled={isRetrying}>
               {isRetrying ? (
                 <>
                   <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                  {t("party.dialog.retryAttachContact") || "Retrying..."}
+                  {t("contact.dialog.retryAttachContact") || "Retrying..."}
                 </>
               ) : (
                 <>
                   <RefreshCw className="me-2 h-4 w-4" />
-                  {t("party.dialog.retryAttachContact") || "Retry Attach Contact Details"}
+                  {t("contact.dialog.retryAttachContact") || "Retry Attach Contact Details"}
                 </>
               )}
             </Button>
@@ -186,8 +186,8 @@ export function CreatePersonDialog({
                 <User className="h-5 w-5" />
               </div>
               <div>
-                <DialogTitle>{t("party.dialog.createPersonTitle")}</DialogTitle>
-                <DialogDescription>{t("party.dialog.createPersonDesc")}</DialogDescription>
+                <DialogTitle>{t("contact.dialog.createPersonTitle")}</DialogTitle>
+                <DialogDescription>{t("contact.dialog.createPersonDesc")}</DialogDescription>
               </div>
             </div>
           </DialogHeader>
@@ -205,7 +205,7 @@ export function CreatePersonDialog({
             {/* Full Name */}
             <div className="grid gap-2">
               <Label htmlFor="person-full-name" className="font-medium text-nx-ink">
-                {t("party.dialog.fullName")} <span className="text-destructive">*</span>
+                {t("contact.dialog.fullName")} <span className="text-destructive">*</span>
               </Label>
               <div className="relative">
                 <Input
@@ -215,18 +215,18 @@ export function CreatePersonDialog({
                     setFullName(e.target.value);
                     if (error) setError(null);
                   }}
-                  placeholder={t("party.dialog.fullNamePlaceholder")}
+                  placeholder={t("contact.dialog.fullNamePlaceholder")}
                   disabled={isSubmitting}
                   required
                 />
               </div>
-              <p className="text-xs text-nx-ink-3">{t("party.dialog.fullNameHelp")}</p>
+              <p className="text-xs text-nx-ink-3">{t("contact.dialog.fullNameHelp")}</p>
 
               {/* Duplicate Detection Warning */}
               {isPossibleDuplicate && (
                 <div className="flex items-center gap-2 rounded-md border border-warning/20 bg-warning/10 p-2.5 text-xs text-nx-warning-strong">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
-                  <span>{t("party.dialog.duplicateWarning")}</span>
+                  <span>{t("contact.dialog.duplicateWarning")}</span>
                 </div>
               )}
             </div>
@@ -239,7 +239,7 @@ export function CreatePersonDialog({
                 onClick={() => setShowAdditionalNames(!showAdditionalNames)}
                 className="flex h-auto w-full items-center justify-between p-0 text-xs font-medium text-nx-ink transition-colors hover:bg-transparent hover:text-nx-accent"
               >
-                <span>{t("party.dialog.additionalNames")}</span>
+                <span>{t("contact.dialog.additionalNames")}</span>
                 {showAdditionalNames ? (
                   <ChevronUp className="h-3.5 w-3.5 text-nx-ink-3" />
                 ) : (
@@ -251,13 +251,13 @@ export function CreatePersonDialog({
                 <div className="border-nx-line mt-2 grid gap-3 border-t pt-3">
                   <div className="grid gap-1.5">
                     <Label htmlFor="person-display-name" className="text-xs text-nx-ink-2">
-                      {t("party.dialog.displayName")}
+                      {t("contact.dialog.displayName")}
                     </Label>
                     <Input
                       id="person-display-name"
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
-                      placeholder={t("party.dialog.displayNamePlaceholder")}
+                      placeholder={t("contact.dialog.displayNamePlaceholder")}
                       disabled={isSubmitting}
                       className="h-8 text-xs"
                     />
@@ -266,7 +266,7 @@ export function CreatePersonDialog({
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                     <div className="grid gap-1.5">
                       <Label htmlFor="person-given-name" className="text-xs text-nx-ink-2">
-                        {t("party.dialog.givenName")}
+                        {t("contact.dialog.givenName")}
                       </Label>
                       <Input
                         id="person-given-name"
@@ -280,7 +280,7 @@ export function CreatePersonDialog({
 
                     <div className="grid gap-1.5">
                       <Label htmlFor="person-middle-names" className="text-xs text-nx-ink-2">
-                        {t("party.dialog.middleNames")}
+                        {t("contact.dialog.middleNames")}
                       </Label>
                       <Input
                         id="person-middle-names"
@@ -294,7 +294,7 @@ export function CreatePersonDialog({
 
                     <div className="grid gap-1.5">
                       <Label htmlFor="person-family-name" className="text-xs text-nx-ink-2">
-                        {t("party.dialog.familyName")}
+                        {t("contact.dialog.familyName")}
                       </Label>
                       <Input
                         id="person-family-name"
@@ -315,7 +315,7 @@ export function CreatePersonDialog({
               <div className="grid gap-2">
                 <Label htmlFor="person-dob" className="flex items-center gap-1.5 text-nx-ink">
                   <Calendar className="h-3.5 w-3.5 text-nx-ink-3" />
-                  {t("party.dialog.dob")}
+                  {t("contact.dialog.dob")}
                 </Label>
                 <Input
                   id="person-dob"
@@ -338,7 +338,7 @@ export function CreatePersonDialog({
                   className="flex cursor-pointer items-center gap-1 text-xs text-nx-ink"
                 >
                   <ShieldCheck className="h-3.5 w-3.5 text-nx-accent" />
-                  {t("party.dialog.isMinorLabel")}
+                  {t("contact.dialog.isMinorLabel")}
                 </Label>
               </div>
             </div>
@@ -348,14 +348,14 @@ export function CreatePersonDialog({
               <div className="grid gap-2">
                 <Label htmlFor="person-phone" className="flex items-center gap-1.5 text-nx-ink">
                   <Phone className="h-3.5 w-3.5 text-nx-ink-3" />
-                  {t("party.dialog.phone")}
+                  {t("contact.dialog.phone")}
                 </Label>
                 <Input
                   id="person-phone"
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder={t("party.dialog.phonePlaceholder")}
+                  placeholder={t("contact.dialog.phonePlaceholder")}
                   disabled={isSubmitting}
                 />
               </div>
@@ -363,14 +363,14 @@ export function CreatePersonDialog({
               <div className="grid gap-2">
                 <Label htmlFor="person-email" className="flex items-center gap-1.5 text-nx-ink">
                   <Mail className="h-3.5 w-3.5 text-nx-ink-3" />
-                  {t("party.dialog.email")}
+                  {t("contact.dialog.email")}
                 </Label>
                 <Input
                   id="person-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t("party.dialog.emailPlaceholder")}
+                  placeholder={t("contact.dialog.emailPlaceholder")}
                   disabled={isSubmitting}
                 />
               </div>
@@ -379,16 +379,16 @@ export function CreatePersonDialog({
 
           <DialogFooter className="gap-2 sm:gap-0">
             <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
-              {t("party.dialog.cancel")}
+              {t("contact.dialog.cancel")}
             </Button>
             <Button type="submit" disabled={isSubmitting || !fullName.trim()}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                  {t("party.dialog.create")}...
+                  {t("contact.dialog.create")}...
                 </>
               ) : (
-                t("party.dialog.create") || "Create Person"
+                t("contact.dialog.create") || "Create Person"
               )}
             </Button>
           </DialogFooter>

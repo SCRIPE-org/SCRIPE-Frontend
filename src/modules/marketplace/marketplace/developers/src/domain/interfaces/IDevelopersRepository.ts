@@ -51,6 +51,6 @@ export interface IDevelopersRepository {
     },
   ): Promise<void>;
 
-  /** Verify a developer profile (admin action). */
+  /** Verify a developer profile (user action). */
   verify(id: string): Promise<void>;
 }

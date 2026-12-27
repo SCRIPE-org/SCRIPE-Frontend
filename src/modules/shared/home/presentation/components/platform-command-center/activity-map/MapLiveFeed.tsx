@@ -30,7 +30,7 @@ export function MapLiveFeed({ recentActivity = [] }: MapLiveFeedProps) {
           {recentActivity.length > 0 ? (
             recentActivity.slice(0, 5).map((rc) => {
               const isErr = !rc.isSuccess;
-              const isAdm = rc.isAdmin;
+              const isAdm = rc.isOperationalUser;
               const dotClass = isErr ? "bg-destructive" : isAdm ? "bg-info" : "bg-success";
 
               return (

@@ -133,7 +133,7 @@ export function isSafeRedirectTarget(
       return ALLOWED_BACKEND_RESUME_PATHS.has(target.pathname);
     }
 
-    // Permit verified central auth <-> platform/tenant origin hops (e.g. auth.scripe.org <-> ahly.admin.scripe.org or verified custom domains).
+    // Permit verified central auth <-> platform/tenant origin hops (e.g. auth.scripe.org <-> ahly.workspace.example or verified custom domains).
     if (isAllowedCentralOrTenantOrigin(target.origin, options?.allowedOrigins)) {
       return true;
     }
@@ -219,7 +219,7 @@ export function extractEligibleDeepLink(
 }
 
 /**
- * Resolves the post-authentication destination across all admin sign-in channels.
+ * Resolves the post-authentication destination across all user sign-in channels.
  * Enforces Tier 0 gates (`mustChangePassword`, `PendingPayment`) first,
  * preserves allow-listed OIDC/SAML external resume and verified tenant targets directly, and routes
  * relative destinations through `"/"` (`/?redirect=...` or `"/"`) so the entry

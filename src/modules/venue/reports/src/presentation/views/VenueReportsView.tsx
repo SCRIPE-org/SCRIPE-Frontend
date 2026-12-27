@@ -174,7 +174,7 @@ export function VenueReportsView() {
         render: (_value: string | null | undefined, inv: MoneyInvoice) => {
           const payerName =
             inv.payerDisplayName?.trim() ||
-            customerLookup.get(inv.payerPartyId) ||
+            customerLookup.get(inv.payerContactId) ||
             t("venueReports.ui.payerUnavailable");
           return <CellIdentity primary={payerName} />;
         },
@@ -472,7 +472,7 @@ export function VenueReportsView() {
         render: (_value: string | null | undefined, p: MoneyPayment) => {
           const payerName =
             p.payerDisplayName?.trim() ||
-            customerLookup.get(p.payerPartyId) ||
+            customerLookup.get(p.payerContactId) ||
             t("venueReports.ui.payerUnavailable");
           return <CellIdentity primary={payerName} />;
         },

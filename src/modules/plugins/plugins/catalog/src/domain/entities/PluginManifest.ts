@@ -5,7 +5,7 @@
 export interface PluginManifestEntryPoint {
   main?: string;
   settings?: string;
-  admin?: string;
+  user?: string;
 }
 
 /**

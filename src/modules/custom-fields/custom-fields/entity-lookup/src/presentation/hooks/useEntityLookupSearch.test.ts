@@ -94,9 +94,9 @@ describe("useEntityLookupSearch", () => {
   });
 
   it("renders a successful lookup result after StrictMode replays the effect", async () => {
-    const superAdmin: EntityLookupItem = {
-      id: "super-admin-id",
-      displayName: "Super Admin",
+    const superUser: EntityLookupItem = {
+      id: "super-user-id",
+      displayName: "Super User",
       secondary: "superadmin",
       isActive: true,
     };
@@ -109,12 +109,12 @@ describe("useEntityLookupSearch", () => {
     );
 
     await act(async () => {
-      response.resolve({ ...page([]), items: [superAdmin], totalCount: 1 });
+      response.resolve({ ...page([]), items: [superUser], totalCount: 1 });
       await response.promise;
     });
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.items).toEqual([superAdmin]);
+    expect(result.current.items).toEqual([superUser]);
   });
 
   it("typing five characters fires ONE request, not five", async () => {

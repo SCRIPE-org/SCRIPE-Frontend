@@ -2,30 +2,30 @@ import { useModuleQueryScope } from "@core/cache";
 import { CONTACTS_PERMISSIONS } from "../../../../permission-constants";
 import { usePermission } from "@core/hooks/use-permission";
 
-export function useContactProfileAccess(partyId: string) {
-  const canEditParty = usePermission(CONTACTS_PERMISSIONS.CONTACT_UPDATE);
+export function useContactProfileAccess(contactId: string) {
+  const canEditContact = usePermission(CONTACTS_PERMISSIONS.CONTACT_UPDATE);
   const canEditPerson = usePermission(CONTACTS_PERMISSIONS.PERSON_PROFILE_UPDATE);
   const canEditOrganization = usePermission(CONTACTS_PERMISSIONS.ORGANIZATION_PROFILE_UPDATE);
-  const canDeleteParty = usePermission(CONTACTS_PERMISSIONS.CONTACT_DELETE);
+  const canDeleteContact = usePermission(CONTACTS_PERMISSIONS.CONTACT_DELETE);
   const canManageContacts = usePermission(CONTACTS_PERMISSIONS.CONTACT_POINT_CREATE);
   const canManageRoles = usePermission(CONTACTS_PERMISSIONS.CONTACT_ROLE_CREATE);
   const canManageRelationships = usePermission(CONTACTS_PERMISSIONS.CONTACT_RELATIONSHIP_CREATE);
   const canViewHistory = usePermission(CONTACTS_PERMISSIONS.MERGE_CANDIDATE_VIEW);
   const { tenantScope, isScopeReady } = useModuleQueryScope();
 
-  const canViewParty = usePermission(CONTACTS_PERMISSIONS.CONTACT_VIEW);
-  const canEditContact = usePermission(CONTACTS_PERMISSIONS.CONTACT_POINT_UPDATE);
+  const canViewContact = usePermission(CONTACTS_PERMISSIONS.CONTACT_VIEW);
+  const canEditContactPoint = usePermission(CONTACTS_PERMISSIONS.CONTACT_POINT_UPDATE);
   const canRemoveContact = usePermission(CONTACTS_PERMISSIONS.CONTACT_POINT_DELETE);
   const canRemoveRole = usePermission(CONTACTS_PERMISSIONS.CONTACT_ROLE_DELETE);
   const canRemoveRelationship = usePermission(CONTACTS_PERMISSIONS.CONTACT_RELATIONSHIP_DELETE);
   const permissions = {
-    canViewParty,
-    canEditParty,
+    canViewContact,
+    canEditContact,
     canEditPerson,
     canEditOrganization,
-    canDeleteParty,
+    canDeleteContact,
     canManageContacts,
-    canEditContact,
+    canEditContactPoint,
     canRemoveContact,
     canManageRoles,
     canRemoveRole,
@@ -41,12 +41,12 @@ export function useContactProfileAccess(partyId: string) {
     includeRoles: usePermission(CONTACTS_PERMISSIONS.CONTACT_ROLE_VIEW),
     includeRelationships: usePermission(CONTACTS_PERMISSIONS.CONTACT_RELATIONSHIP_VIEW),
   };
-  const key = JSON.stringify([partyId, tenantScope, isScopeReady, permissions, reads]);
+  const key = JSON.stringify([contactId, tenantScope, isScopeReady, permissions, reads]);
   return {
     key,
     reads,
     permissions,
     tenantScope,
-    enabled: canViewParty && isScopeReady && !!partyId,
+    enabled: canViewContact && isScopeReady && !!contactId,
   };
 }

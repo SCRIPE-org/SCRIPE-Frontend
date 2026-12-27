@@ -23,7 +23,7 @@ export interface OrphanedExternalLoginTileProps {
 
 /**
  * Renders a linked external login whose parent Identity Provider has been deactivated
- * or archived in the database, allowing the administrator to review and unlink it.
+ * or archived in the database, allowing the operator to review and unlink it.
  */
 export function OrphanedExternalLoginTile({
   login,

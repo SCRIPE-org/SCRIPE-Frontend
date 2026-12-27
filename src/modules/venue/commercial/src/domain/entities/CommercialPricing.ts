@@ -102,7 +102,7 @@ export interface CreateTaxCategoryInput {
 export interface CalculatePriceQuoteInput {
   offeringId: string;
   resourceId?: string | null;
-  partyId: string;
+  contactId: string;
   quantity: number;
   requestedStartUtc: string;
   requestedEndUtc: string;
@@ -144,7 +144,7 @@ export interface PriceQuote {
   quoteNumber: string;
   offeringId: string;
   schedulableResourceId: string | null;
-  partyId: string;
+  contactId: string;
   quantity: number;
   requestedStartUtc: string;
   requestedEndUtc: string;

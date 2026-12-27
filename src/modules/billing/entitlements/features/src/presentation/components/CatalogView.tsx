@@ -1,5 +1,5 @@
 /**
- * Premium system-admin feature catalog.
+ * Premium system-user feature catalog.
  *
  * The view receives the complete catalog from the ViewModel, then applies local
  * module/value/enforcement filters so counts and results never describe only one
@@ -48,7 +48,7 @@ export interface CatalogViewProps {
 }
 
 /**
- * Renders the full catalog administrative overview with KPIs, search/filter bar,
+ * Renders the full catalog operational overview with KPIs, search/filter bar,
  * feature cards grid, and create/edit drawer.
  */
 export function CatalogView({ vm, t, language }: CatalogViewProps) {

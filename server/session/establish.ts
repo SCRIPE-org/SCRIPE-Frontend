@@ -88,7 +88,9 @@ export async function establishSession(request: Request) {
     if (
       upstreamResponse.status === 401 &&
       bodyObj?.errorCode === "PASSWORD_CHANGED_SIGN_IN_REQUIRED" &&
-      (plan.mode === "change-password" || plan.mode === "force-change-password")
+      (plan.mode === "change-password" ||
+        plan.mode === "force-change-password" ||
+        plan.mode === "customer-account-force-change-password")
     ) {
       clearRelayCookies(response, validation.ctx.isSecureTransport);
     }

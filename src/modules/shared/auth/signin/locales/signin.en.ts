@@ -2,7 +2,7 @@ export const en = {
   tenantStatus: {
     suspendedTitle: "Organization Suspended",
     suspendedDescription:
-      "This organization has been temporarily suspended. Please contact your administrator.",
+      "This organization has been temporarily suspended. Please contact your operator.",
     canceledTitle: "Organization Canceled",
     canceledDescription:
       "This organization has been canceled. Contact support to reactivate your subscription.",

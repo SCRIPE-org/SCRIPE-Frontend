@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Custom Field Visibility Rules Administration Dialog (Wave 5 row 5.3)
+ * Custom Field Visibility Rules Operations Dialog (Wave 5 row 5.3)
  *
- * Allows administrators to view, create, edit, and delete data-driven visibility rules
+ * Allows operators to view, create, edit, and delete data-driven visibility rules
  * that show/hide a custom field on forms depending on sibling field values.
  */
 import * as React from "react";
@@ -22,7 +22,7 @@ import {
 } from "@core/ui/dialog";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { CustomField } from "../../domain/entities/CustomField";
-import type { FieldVisibilityRuleAdmin } from "../../domain/entities/FieldInsight";
+import type { FieldVisibilityRuleUser } from "../../domain/entities/FieldInsight";
 import { FieldVisibilityRuleEditor } from "./FieldVisibilityRuleEditor";
 import { FieldVisibilityRuleList } from "./FieldVisibilityRuleList";
 
@@ -42,7 +42,7 @@ export interface FieldVisibilityRulesDialogProps {
   canUpdate: boolean;
   canDelete: boolean;
 
-  rules: readonly FieldVisibilityRuleAdmin[];
+  rules: readonly FieldVisibilityRuleUser[];
   isRulesLoading: boolean;
   isRulesError: boolean;
   rulesErrorMessage?: string | null;
@@ -88,7 +88,7 @@ export function FieldVisibilityRulesDialog({
   const { t } = useI18n();
 
   const [isEditorOpen, setIsEditorOpen] = React.useState(false);
-  const [editingRule, setEditingRule] = React.useState<FieldVisibilityRuleAdmin | null>(null);
+  const [editingRule, setEditingRule] = React.useState<FieldVisibilityRuleUser | null>(null);
 
   React.useEffect(() => {
     if (!open) {
@@ -106,7 +106,7 @@ export function FieldVisibilityRulesDialog({
     setIsEditorOpen(true);
   };
 
-  const handleOpenEdit = (rule: FieldVisibilityRuleAdmin) => {
+  const handleOpenEdit = (rule: FieldVisibilityRuleUser) => {
     setEditingRule(rule);
     setIsEditorOpen(true);
   };

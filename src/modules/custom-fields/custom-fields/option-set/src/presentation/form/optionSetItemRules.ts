@@ -10,8 +10,8 @@
  * Both write the SAME wire shape (`OptionSetItemRequest[]`) to the same validator on the server. This
  * module exists because they used to each carry their own copy of the validation rules and their own
  * copy of the payload normalisation, and the copies had already drifted: one trimmed all five text
- * fields, the other trimmed two of them and sent `color` / `iconKey` with the admin's stray spaces
- * intact. Same admin action, two different bodies, decided by which button was pressed.
+ * fields, the other trimmed two of them and sent `color` / `iconKey` with the user's stray spaces
+ * intact. Same user action, two different bodies, decided by which button was pressed.
  *
  * So the rules and the normalisation live here and nowhere else. `OptionSetItemsEditor` and
  * `useOptionSetVersionEditor` re-export these functions so their existing import paths keep working,
@@ -151,8 +151,8 @@ export function toOptionSetItemInputs(rows: readonly OptionSetItemRuleRow[]): Op
  * THE DUPLICATE RULE IS CASE-INSENSITIVE. The backend's item validator refuses a list holding both
  * `u18` and `U18`, and the bind collision check uses the same comparison against a field's
  * hand-authored options. A case-sensitive check here would pass a list the server then rejects, with
- * the admin left staring at two rows that look different. Keys are NOT lowercased on input, though --
- * the server accepts mixed case, and silently rewriting what an admin typed is a worse surprise than
+ * the user left staring at two rows that look different. Keys are NOT lowercased on input, though --
+ * the server accepts mixed case, and silently rewriting what a user typed is a worse surprise than
  * explaining a collision.
  *
  * Empty keys are excluded from the duplicate check: two blank rows are two `keyRequired` problems,
@@ -198,7 +198,7 @@ export function collectOptionSetItemIssues(
           params: { max: OPTION_SET_ITEM_KEY_MAX_LENGTH },
         });
       }
-      // Reported on EVERY row in the colliding group, not just the second one. The admin has to
+      // Reported on EVERY row in the colliding group, not just the second one. The user has to
       // choose which of them keeps the key, and can only do that if both are marked.
       if ((keyCounts.get(key.toLowerCase()) ?? 0) > 1) {
         issues.push({

@@ -28,26 +28,26 @@ describe("useRestrictedFields", () => {
   beforeEach(() => setRestrictions({}));
 
   it("returns the resource's configured names verbatim", () => {
-    setRestrictions({ admins: ["email", "phoneNumber"] });
+    setRestrictions({ users: ["email", "phoneNumber"] });
 
-    const { result } = renderHook(() => useRestrictedFields("admins"));
+    const { result } = renderHook(() => useRestrictedFields("users"));
 
     expect(result.current).toEqual(["email", "phoneNumber"]);
   });
 
   it("looks the resource up case-insensitively, because the map's keys are lowercased server-side", () => {
-    setRestrictions({ admins: ["email"] });
+    setRestrictions({ users: ["email"] });
 
-    const { result } = renderHook(() => useRestrictedFields("Admins"));
+    const { result } = renderHook(() => useRestrictedFields("Users"));
 
     // Without the lowercase on the lookup key, a screen declaring `resource:
-    // "Admins"` would find nothing and its filter would be silently inert —
+    // "Users"` would find nothing and its filter would be silently inert —
     // the failure mode that looks exactly like "no restrictions configured".
     expect(result.current).toEqual(["email"]);
   });
 
   it("returns a stable empty array for no resource and for an unrestricted resource", () => {
-    setRestrictions({ admins: ["email"] });
+    setRestrictions({ users: ["email"] });
 
     const noResource = renderHook(() => useRestrictedFields(undefined));
     const otherResource = renderHook(() => useRestrictedFields("person-profiles"));
@@ -64,16 +64,16 @@ describe("useIsFieldRestricted", () => {
   beforeEach(() => setRestrictions({}));
 
   it("reports a restricted field as restricted", () => {
-    setRestrictions({ admins: ["email"] });
+    setRestrictions({ users: ["email"] });
 
-    const { result } = renderHook(() => useIsFieldRestricted("admins"));
+    const { result } = renderHook(() => useIsFieldRestricted("users"));
 
     expect(result.current("email")).toBe(true);
     expect(result.current("firstName")).toBe(false);
   });
 
   it("matches case-insensitively in both directions, so the client agrees with the server", () => {
-    // An admin types "Salary" into the tag input. The server restricts the value
+    // An user types "Salary" into the tag input. The server restricts the value
     // (OrdinalIgnoreCase). A case-sensitive client filter would keep drawing the
     // column and show blanks.
     setRestrictions({ employees: ["Salary"] });
@@ -86,7 +86,7 @@ describe("useIsFieldRestricted", () => {
   });
 
   it("does not leak one resource's restrictions into another", () => {
-    setRestrictions({ admins: ["salary"], employees: ["nationalId"] });
+    setRestrictions({ users: ["salary"], employees: ["nationalId"] });
 
     const { result } = renderHook(() => useIsFieldRestricted("employees"));
 
@@ -98,9 +98,9 @@ describe("useIsFieldRestricted", () => {
     // A table Column's key is typed `keyof T`, which widens to
     // string | number | symbol. A numeric or symbol key is not a restricted
     // field name, and must not crash the predicate.
-    setRestrictions({ admins: ["email"] });
+    setRestrictions({ users: ["email"] });
 
-    const { result } = renderHook(() => useIsFieldRestricted("admins"));
+    const { result } = renderHook(() => useIsFieldRestricted("users"));
 
     expect(result.current(42)).toBe(false);
     expect(result.current(Symbol("x"))).toBe(false);
@@ -108,7 +108,7 @@ describe("useIsFieldRestricted", () => {
   });
 
   it("is a stable predicate when nothing is restricted", () => {
-    const first = renderHook(() => useIsFieldRestricted("admins"));
+    const first = renderHook(() => useIsFieldRestricted("users"));
     const second = renderHook(() => useIsFieldRestricted("person-profiles"));
 
     expect(first.result.current("anything")).toBe(false);

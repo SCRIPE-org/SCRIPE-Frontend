@@ -1,5 +1,5 @@
 import type {
-  CatalogPartyLookupOption,
+  CatalogContactLookupOption,
   CatalogScopeOption,
 } from "../../domain/entities/CatalogPricing";
 import type {
@@ -23,7 +23,7 @@ export class CatalogScopeLookupRepository implements ICatalogScopeLookupReposito
     return this.service.listDepartments(branchId);
   }
 
-  searchParties(query: string): Promise<CatalogPartyLookupOption[]> {
-    return this.service.searchParties(query);
+  searchContacts(query: string): Promise<CatalogContactLookupOption[]> {
+    return this.service.searchContacts(query);
   }
 }

@@ -86,7 +86,7 @@ if (typeof Element.prototype.scrollIntoView !== "function") {
 
 const USER_TYPE = "identity.customer-account";
 const STAFF_TYPE = "hrms.staff-member";
-const PARTY_PERSON_TYPE = "contacts.person";
+const CONTACT_PERSON_TYPE = "contacts.person";
 
 const AHMED = {
   id: "enc-ahmed",
@@ -251,7 +251,7 @@ describe("EntityReferenceCustomFieldControl", () => {
   //
   // This is not an edge case: the definition form offers "Not pinned" first and
   // createInitialValues seeds exactly that, so an unpinned EntityReference is
-  // what an admin gets by default. It used to render a permanently disabled
+  // what a user gets by default. It used to render a permanently disabled
   // field -- unfillable, and, when the field was also required, unsatisfiable:
   // isRequiredFieldEmpty reported it empty and blocked the whole record's
   // submit with nothing the operator could do about it. So the assertions here
@@ -698,18 +698,18 @@ describe("EntityReferenceCustomFieldControl", () => {
       expect(emitted).toEqual({ entityTypeKey: USER_TYPE, entityId: AHMED.id });
     });
 
-    it("passes a Party Person search to the typed lookup and emits the selected encrypted reference", () => {
+    it("passes a Contact Person search to the typed lookup and emits the selected encrypted reference", () => {
       const maryam = {
-        id: "party-person-encrypted-id",
+        id: "contact-person-encrypted-id",
         displayName: "مريم عبد النور",
         secondary: null,
         isActive: true,
       };
       currentSearch = searchStub({ items: [maryam] });
-      const { onChange } = renderControl({ targetEntityTypeKey: PARTY_PERSON_TYPE });
+      const { onChange } = renderControl({ targetEntityTypeKey: CONTACT_PERSON_TYPE });
       openPanel();
 
-      expect(searchArgs.at(-1)).toMatchObject({ entityTypeKey: PARTY_PERSON_TYPE, enabled: true });
+      expect(searchArgs.at(-1)).toMatchObject({ entityTypeKey: CONTACT_PERSON_TYPE, enabled: true });
       const input = document.querySelector("[cmdk-input]") as HTMLInputElement;
       fireEvent.change(input, { target: { value: "مريم" } });
       expect(currentSearch.setQuery).toHaveBeenCalledWith("مريم");
@@ -717,7 +717,7 @@ describe("EntityReferenceCustomFieldControl", () => {
       fireEvent.click(screen.getByRole("option", { name: /مريم عبد النور/ }));
 
       expect(onChange).toHaveBeenCalledWith({
-        entityTypeKey: PARTY_PERSON_TYPE,
+        entityTypeKey: CONTACT_PERSON_TYPE,
         entityId: maryam.id,
       });
     });

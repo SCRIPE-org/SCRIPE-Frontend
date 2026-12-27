@@ -20,7 +20,7 @@ const permissionMock = {
   hasAllPermissions: () => true,
   canAccessPage: () => true,
   roleNames: [],
-  isSuperAdmin: true,
+  isSuperUser: true,
 };
 
 vi.mock("@core/providers/permission-provider", () => ({
@@ -144,8 +144,8 @@ describe("GenericCrudView loading containment, lazy custom fields, and row label
       <GenericCrudView
         viewModel={vm}
         config={{
-          titleKey: "Admins",
-          subtitleKey: "Admins Subtitle",
+          titleKey: "Users",
+          subtitleKey: "Users Subtitle",
           enableBulkActions: true,
           getItemDisplayName: (item: any) => item.displayName,
           columns: [{ key: "displayName", label: "Name" }],

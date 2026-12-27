@@ -36,7 +36,7 @@ export interface CrmSettingsDraftState {
   allowUserCurrencyOverride: boolean;
   snapshotExchangeRateOnDealCreation: boolean;
   stageGateStrictness: CrmStageGateStrictness;
-  requirePartyOnProposal: boolean;
+  requireContactOnProposal: boolean;
   requireCloseNotesOnWin: boolean;
   defaultLeadSource: string;
   slaLeadResponseHours: number;
@@ -47,7 +47,7 @@ export interface CrmSettingsDraftState {
   enableVenueAcademyCommercialHandoff: boolean;
   autoCreateWorkItemsOnStageMove: boolean;
   defaultCommunicationChannel: "email" | "whatsapp" | "in_app";
-  autoSyncPartyKernelOnConvert: boolean;
+  autoSyncContactsOnConvert: boolean;
   leadVisibilityDefault: string;
   opportunityVisibilityDefault: string;
   accountVisibilityDefault: string;
@@ -81,7 +81,7 @@ export const DEFAULT_CRM_SETTINGS_DRAFT: CrmSettingsDraftState = {
   allowUserCurrencyOverride: true,
   snapshotExchangeRateOnDealCreation: true,
   stageGateStrictness: "strict",
-  requirePartyOnProposal: true,
+  requireContactOnProposal: true,
   requireCloseNotesOnWin: true,
   defaultLeadSource: "Inbound",
   slaLeadResponseHours: 4,
@@ -92,7 +92,7 @@ export const DEFAULT_CRM_SETTINGS_DRAFT: CrmSettingsDraftState = {
   enableVenueAcademyCommercialHandoff: true,
   autoCreateWorkItemsOnStageMove: true,
   defaultCommunicationChannel: "email",
-  autoSyncPartyKernelOnConvert: true,
+  autoSyncContactsOnConvert: true,
   leadVisibilityDefault: "own",
   opportunityVisibilityDefault: "own",
   accountVisibilityDefault: "tenant_all",
@@ -126,7 +126,7 @@ export const DEFAULT_SETTINGS_ENTITY_DATA: CrmSettingsResponseData = {
     allowUserCurrencyOverride: true,
     snapshotExchangeRateOnDealCreation: true,
     stageGateStrictness: "strict",
-    requireVerifiedPartyOnProposal: true,
+    requireVerifiedContactOnProposal: true,
     requireCloseNotesOnWin: true,
     defaultLeadSource: "Inbound",
     slaLeadResponseHours: 4,
@@ -137,7 +137,7 @@ export const DEFAULT_SETTINGS_ENTITY_DATA: CrmSettingsResponseData = {
     enableVenueAcademyCommercialHandoff: true,
     autoCreateWorkItemsOnStageMove: true,
     defaultCommunicationChannel: "email",
-    autoSyncPartyKernelOnConvert: true,
+    autoSyncContactsOnConvert: true,
     leadVisibilityDefault: "own",
     opportunityVisibilityDefault: "own",
     accountVisibilityDefault: "tenant_all",

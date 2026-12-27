@@ -13,7 +13,7 @@ export interface MergeCandidateData {
   duplicateContactId: string;
   status: string;
   reason: string;
-  /** Confidence score (0-1) that the two parties are the same entity. */
+  /** Confidence score (0-1) that the two contacts are the same entity. */
   matchScore?: number;
   createdAt: string;
   modifiedAt?: string;

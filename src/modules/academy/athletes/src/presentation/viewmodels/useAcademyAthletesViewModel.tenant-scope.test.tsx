@@ -57,7 +57,7 @@ vi.mock("@modules/academy/di", () => ({
 function makeAthlete(overrides: Partial<AcademyAthlete>): AcademyAthlete {
   return {
     id: "ath-1",
-    partyId: "party-1",
+    contactId: "contact-1",
     athleteProfileId: "profile-1",
     membershipNumber: "ATH-00001",
     firstNameEn: "Tariq",
@@ -125,7 +125,7 @@ describe("useAcademyAthletesViewModel tenant isolation", () => {
 
   it("clears stale Tenant A athletes immediately when tenant switches to Tenant B and Tenant B fails with 403", async () => {
     scopeState.impersonatedTenantId = "tenant-a";
-    scopeState.user = { id: "admin-1", tenantId: null };
+    scopeState.user = { id: "user-1", tenantId: null };
 
     const repo = buildRepository();
     vi.mocked(repo.getAthletes)

@@ -72,8 +72,8 @@ export function OpportunityDetailDialogs({
             ? {
                 id: opp.id,
                 title: opp.title,
-                partyId: opp.partyId || opp.accountId,
-                partyDisplayName: opp.partyDisplayName,
+                canonicalContactId: opp.canonicalContactId || opp.accountId,
+                canonicalContactDisplayName: opp.canonicalContactDisplayName,
                 accountId: opp.accountId,
                 accountDisplayName: opp.accountDisplayName,
                 contactId: opp.contactId,

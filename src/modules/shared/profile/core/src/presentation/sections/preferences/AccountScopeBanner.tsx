@@ -9,17 +9,17 @@ import { Badge } from "@core/ui/badge";
 export interface AccountScopeBannerProps {
   t: (key: string, params?: Record<string, string | number>) => string;
   activeContextLabel: string;
-  isSuperAdmin: boolean;
+  isSuperUser: boolean;
 }
 
 /**
  * Displays which scope (`/platform` vs active tenant) personal startup and workspace
- * start-page preferences apply to, along with Super Admin lock-immunity guidance.
+ * start-page preferences apply to, along with Super User lock-immunity guidance.
  */
 export function AccountScopeBanner({
   t,
   activeContextLabel,
-  isSuperAdmin,
+  isSuperUser,
 }: AccountScopeBannerProps) {
   return (
     <section
@@ -41,14 +41,14 @@ export function AccountScopeBanner({
         </Badge>
       </div>
 
-      {isSuperAdmin && (
+      {isSuperUser && (
         <Badge
           variant="info"
           className="text-[11px] font-medium"
-          data-testid="scope-banner-superadmin-note"
+          data-testid="scope-banner-superuser-note"
         >
           <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>{t("profile.preferences.scopeBannerSuperAdminNote")}</span>
+          <span>{t("profile.preferences.scopeBannerSuperUserNote")}</span>
         </Badge>
       )}
     </section>

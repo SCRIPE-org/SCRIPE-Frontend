@@ -3,7 +3,7 @@
  *
  * WHY THIS FILE EXISTS
  * --------------------
- * The "no group" sentinel is the ONLY way an admin can clear an existing group
+ * The "no group" sentinel is the ONLY way a user can clear an existing group
  * assignment: `GenericSelect` is a Radix Select with no "unset" affordance, so
  * without a leading `""` option an assignment is one-way. That property lives
  * here, at `useFieldGroupOptions`, and it had zero test coverage — the only
@@ -144,7 +144,7 @@ describe("useFieldGroupOptions", () => {
       wrapper,
     });
 
-    // GET /field-groups is gated on `custom-field-groups.view`. An admin without
+    // GET /field-groups is gated on `custom-field-groups.view`. An user without
     // it would get a 403 on every modal open; the picker degrades to "no group"
     // instead, and the definition's stored group is preserved because the field
     // is hidden rather than removed (see fieldGroupFieldConfig.test.tsx).

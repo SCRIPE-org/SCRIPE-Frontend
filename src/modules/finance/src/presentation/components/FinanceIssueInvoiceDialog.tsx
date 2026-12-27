@@ -67,48 +67,48 @@ export function FinanceIssueInvoiceDialog({ model }: FinanceIssueInvoiceDialogPr
             </Alert>
           )}
 
-          {model.canSearchParties ? (
+          {model.canSearchContacts ? (
             <div className="space-y-2">
-              <Label htmlFor="finance-invoice-party-search">
-                {t("finance.receivables.issueDialog.partySearch")}
+              <Label htmlFor="finance-invoice-contact-search">
+                {t("finance.receivables.issueDialog.contactSearch")}
               </Label>
-              {model.selectedParty ? (
+              {model.selectedContact ? (
                 <div className="flex items-center justify-between gap-2 rounded-lg border border-nx-line bg-nx-raised p-2.5">
                   <span className="truncate text-sm font-medium text-nx-ink">
-                    {model.selectedParty.displayName}
+                    {model.selectedContact.displayName}
                   </span>
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    onClick={() => model.setSelectedParty(null)}
+                    onClick={() => model.setSelectedContact(null)}
                   >
                     <X className="size-4" />
-                    <span>{t("finance.receivables.issueDialog.clearParty")}</span>
+                    <span>{t("finance.receivables.issueDialog.clearContact")}</span>
                   </Button>
                 </div>
               ) : (
                 <>
                   <Input
-                    id="finance-invoice-party-search"
-                    placeholder={t("finance.receivables.issueDialog.partySearchPlaceholder")}
-                    value={model.partySearch}
-                    onChange={(e) => model.setPartySearch(e.target.value)}
+                    id="finance-invoice-contact-search"
+                    placeholder={t("finance.receivables.issueDialog.contactSearchPlaceholder")}
+                    value={model.contactSearch}
+                    onChange={(e) => model.setContactSearch(e.target.value)}
                   />
-                  {model.parties.length > 0 && (
+                  {model.contacts.length > 0 && (
                     <div className="max-h-32 divide-y divide-nx-line overflow-y-auto rounded-lg border border-nx-line">
-                      {model.parties.map((party) => (
+                      {model.contacts.map((contact) => (
                         <Button
-                          key={party.id}
+                          key={contact.id}
                           type="button"
                           variant="ghost"
                           className="h-auto w-full justify-between rounded-none px-3 py-2 text-start"
-                          onClick={() => model.setSelectedParty(party)}
+                          onClick={() => model.setSelectedContact(contact)}
                         >
-                          <span className="text-sm text-nx-ink">{party.displayName}</span>
-                          {party.email && (
+                          <span className="text-sm text-nx-ink">{contact.displayName}</span>
+                          {contact.email && (
                             <span className="text-xs text-nx-ink-2" dir="ltr">
-                              {party.email}
+                              {contact.email}
                             </span>
                           )}
                         </Button>
@@ -120,13 +120,13 @@ export function FinanceIssueInvoiceDialog({ model }: FinanceIssueInvoiceDialogPr
             </div>
           ) : (
             <div className="space-y-1.5">
-              <Label htmlFor="finance-manual-party-id">
-                {t("finance.receivables.issueDialog.manualPartyId")}
+              <Label htmlFor="finance-manual-contact-id">
+                {t("finance.receivables.issueDialog.manualContactId")}
               </Label>
               <Input
-                id="finance-manual-party-id"
-                value={model.manualPartyId}
-                onChange={(e) => model.setManualPartyId(e.target.value)}
+                id="finance-manual-contact-id"
+                value={model.manualContactId}
+                onChange={(e) => model.setManualContactId(e.target.value)}
               />
             </div>
           )}

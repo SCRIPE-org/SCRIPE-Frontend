@@ -47,7 +47,7 @@ export const generalSets = {
   SETTINGS_FORM: {
     appName: [required(), minLength(2), maxLength(100)],
     appUrl: [required(), url()],
-    adminEmail: [required(), email()],
+    userEmail: [required(), email()],
     supportEmail: [email()], // Optional
     phoneNumber: [phone()], // Optional
     maxFileSize: [required(), number(), minNumber(1), maxNumber(100)],

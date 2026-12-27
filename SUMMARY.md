@@ -15,7 +15,7 @@
 
 - [Auth Module](docs/features/auth-module.md) — Login, 2FA, JWT, route guards
 - [Profile Module](docs/features/profile-module.md) — Profile, security, sessions, activity
-- [System Module](docs/features/system-module.md) — Admin, roles, permissions, tenants, menus, dashboard, audit
+- [System Module](docs/features/system-module.md) — User, roles, permissions, tenants, menus, dashboard, audit
 
 ## Tutorials
 

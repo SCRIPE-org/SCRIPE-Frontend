@@ -13,7 +13,7 @@ const ctx = vi.hoisted(() => ({
 const repo = vi.hoisted(() => ({
   getProfile: vi.fn(async (id: string) => ({
     id,
-    party: { type: id === "org" ? "Organization" : "Person" },
+    contact: { type: id === "org" ? "Organization" : "Person" },
     relationships: id === "a" ? [{ sourceContactId: "a", targetContactId: "other" }] : [],
     mergeCandidates: [{ primaryContactId: id, duplicateContactId: "private" }],
   })),
@@ -58,16 +58,16 @@ it("does not load a profile without contacts.view", async () => {
 it("does not resolve duplicate names without the candidate permission", async () => {
   ctx.denied.add("merge-candidates.view");
   const { result } = setup();
-  await waitFor(() => expect(result.current.relatedPartiesMap.other).toBeDefined());
+  await waitFor(() => expect(result.current.relatedContactsMap.other).toBeDefined());
   expect(repo.getById).not.toHaveBeenCalledWith("private");
 });
-it("discards prior names and rejects an old callback after changing party", async () => {
+it("discards prior names and rejects an old callback after changing contact", async () => {
   const { result, rerender } = setup();
-  await waitFor(() => expect(result.current.relatedPartiesMap.other).toBeDefined());
+  await waitFor(() => expect(result.current.relatedContactsMap.other).toBeDefined());
   const remove = result.current.handleRemoveContact;
   rerender("b");
   await waitFor(() => expect(result.current.profile?.id).toBe("b"));
-  expect(result.current.relatedPartiesMap.other).toBeUndefined();
+  expect(result.current.relatedContactsMap.other).toBeUndefined();
   await expect(remove("contact")).rejects.toMatchObject({ name: "AbortError" });
   expect(repo.removeContactPoint).not.toHaveBeenCalled();
 });
@@ -121,7 +121,7 @@ it.each([
   const { result, rerender } = setup();
   rerender(id);
   await waitFor(() => expect(result.current.profile?.id).toBe(id));
-  expect(result.current.permissions.canEditParty).toBe(false);
+  expect(result.current.permissions.canEditContact).toBe(false);
   await expect(result.current.handleUpdateName("New name")).rejects.toMatchObject({
     name: "AbortError",
   });
@@ -129,7 +129,7 @@ it.each([
 it("keeps person editing available without organization permissions", async () => {
   ctx.denied.add("organization-profiles.update");
   const { result } = setup();
-  await waitFor(() => expect(result.current.permissions.canEditParty).toBe(true));
+  await waitFor(() => expect(result.current.permissions.canEditContact).toBe(true));
 });
 
 it("requests fresh restricted data when role access is revoked", async () => {

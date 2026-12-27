@@ -18,7 +18,7 @@ import type {
 } from "../../domain/entities/OpportunityEntity";
 import {
   buildOpportunitiesPagination,
-  lookupOpportunityPartyOptions,
+  lookupOpportunityContactOptions,
 } from "../utils/opportunityViewModelHelpers";
 import { useOpportunityLifecycleActions } from "./useOpportunityLifecycleActions";
 import { useOpportunityStageActions } from "./useOpportunityStageActions";
@@ -260,8 +260,8 @@ export function useOpportunitiesViewModel(initialSearch?: string, pipelineId?: s
     handleReopenOpportunity: lifecycle.handleReopenOpportunity,
     handleAssignOwner: lifecycle.handleAssignOwner,
     openAssignOwnerDialog: lifecycle.openAssignOwnerDialog,
-    lookupPartyOptions: (query?: string) =>
-      lookupOpportunityPartyOptions(getCrmContainer().accountRepository, query),
+    lookupContactOptions: (query?: string) =>
+      lookupOpportunityContactOptions(getCrmContainer().accountRepository, query),
     clearSubmitError: () => setSubmitError(null),
     refresh,
     items,

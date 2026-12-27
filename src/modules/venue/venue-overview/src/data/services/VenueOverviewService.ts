@@ -20,9 +20,9 @@ import type {
 } from "../../domain/entities/VenueOverview";
 
 /**
- * ICustomerPartyRepository
+ * ICustomerContactRepository
  */
-export interface ICustomerPartyRepository {
+export interface ICustomerContactRepository {
   getById(id: string): Promise<{ id: string; displayName: string } | null>;
 }
 
@@ -64,7 +64,7 @@ export class VenueOverviewService implements IVenueOverviewService {
   private readonly schedulableResourceRepo?: ISchedulableResourceRepository;
   private readonly profileRepo?: IFacilityResourceProfileRepository;
   private readonly facilityRepo?: IFacilityRepository;
-  private readonly customerRepo?: ICustomerPartyRepository;
+  private readonly customerRepo?: ICustomerContactRepository;
 
   constructor(
     apiOrOpsRepo?: IApiService | IOperationsCalendarRepository | null,
@@ -73,8 +73,8 @@ export class VenueOverviewService implements IVenueOverviewService {
       | IOperationsCalendarRepository,
     profileRepoOrSched?: IFacilityResourceProfileRepository | ISchedulableResourceRepository,
     facilityRepoOrProf?: IFacilityRepository | IFacilityResourceProfileRepository,
-    customerRepoOrFacility?: ICustomerPartyRepository | IFacilityRepository,
-    maybeCustomerRepo?: ICustomerPartyRepository,
+    customerRepoOrFacility?: ICustomerContactRepository | IFacilityRepository,
+    maybeCustomerRepo?: ICustomerContactRepository,
   ) {
     if (apiOrOpsRepo && "getDay" in apiOrOpsRepo) {
       this.operationsCalendarRepo = apiOrOpsRepo as IOperationsCalendarRepository;
@@ -82,7 +82,7 @@ export class VenueOverviewService implements IVenueOverviewService {
         schedulableResourceRepoOrOpsRepo as ISchedulableResourceRepository;
       this.profileRepo = profileRepoOrSched as IFacilityResourceProfileRepository;
       this.facilityRepo = facilityRepoOrProf as IFacilityRepository;
-      this.customerRepo = customerRepoOrFacility as ICustomerPartyRepository;
+      this.customerRepo = customerRepoOrFacility as ICustomerContactRepository;
     } else if (apiOrOpsRepo && typeof (apiOrOpsRepo as IApiService).get === "function") {
       this.api = apiOrOpsRepo as IApiService | null;
       this.operationsCalendarRepo = schedulableResourceRepoOrOpsRepo as
@@ -291,19 +291,19 @@ export class VenueOverviewService implements IVenueOverviewService {
     // Build resource ID to name lookup
     const resourceMap = new Map(resources.map((r) => [r.id, r.name]));
 
-    // 3. Deduplicate and enrich Party Customer Display Names with failure isolation
-    const partyIds = Array.from(
-      new Set(blocks.map((b) => b.customerPartyId).filter((id): id is string => Boolean(id))),
+    // 3. Deduplicate and enrich Contact Customer Display Names with failure isolation
+    const contactIds = Array.from(
+      new Set(blocks.map((b) => b.customerContactId).filter((id): id is string => Boolean(id))),
     );
     const customerMap = new Map<string, string>();
 
-    if (this.customerRepo && partyIds.length > 0) {
+    if (this.customerRepo && contactIds.length > 0) {
       await Promise.all(
-        partyIds.map(async (partyId) => {
+        contactIds.map(async (contactId) => {
           try {
-            const customer = await this.customerRepo!.getById(partyId);
+            const customer = await this.customerRepo!.getById(contactId);
             if (customer?.displayName) {
-              customerMap.set(partyId, customer.displayName);
+              customerMap.set(contactId, customer.displayName);
             }
           } catch {
             // Failure isolation: customer enrichment error must not fail overview
@@ -416,14 +416,14 @@ export class VenueOverviewService implements IVenueOverviewService {
 
     const upNext: VenueOverviewUpNextItem[] = upcomingBlocks.map((b) => {
       const rName = resourceMap.get(b.resourceId) || `Resource ${b.resourceId.slice(0, 6)}`;
-      const cName = b.customerPartyId ? (customerMap.get(b.customerPartyId) ?? null) : null;
+      const cName = b.customerContactId ? (customerMap.get(b.customerContactId) ?? null) : null;
 
       return {
         reservationId: b.reservationId,
         reservationNumber: b.reservationNumber,
         resourceId: b.resourceId,
         resourceName: rName,
-        customerPartyId: b.customerPartyId,
+        customerContactId: b.customerContactId,
         customerDisplayName: cName,
         status: b.status as Booking360Status,
         startUtc: b.startUtc,
@@ -447,8 +447,8 @@ export class VenueOverviewService implements IVenueOverviewService {
       );
 
       if (activeNowBlock) {
-        const cName = activeNowBlock.customerPartyId
-          ? (customerMap.get(activeNowBlock.customerPartyId) ?? null)
+        const cName = activeNowBlock.customerContactId
+          ? (customerMap.get(activeNowBlock.customerContactId) ?? null)
           : null;
         return {
           resourceId: res.id,
@@ -471,8 +471,8 @@ export class VenueOverviewService implements IVenueOverviewService {
         .sort((a, b) => a.startUtc.localeCompare(b.startUtc))[0];
 
       if (nextBlock) {
-        const cName = nextBlock.customerPartyId
-          ? (customerMap.get(nextBlock.customerPartyId) ?? null)
+        const cName = nextBlock.customerContactId
+          ? (customerMap.get(nextBlock.customerContactId) ?? null)
           : null;
         return {
           resourceId: res.id,

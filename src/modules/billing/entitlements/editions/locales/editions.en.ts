@@ -93,7 +93,7 @@ export const en = {
           "Tenants can subscribe instantly via Stripe Checkout without contacting sales.",
         contactSalesOnly: "Contact Sales Only",
         contactSalesOnlyDesc:
-          "Disable self-service checkout. Admins generate payment links manually.",
+          "Disable self-service checkout. Users generate payment links manually.",
         pricingSection: "Multi-Currency Pricing",
         pricingSectionDesc: "Set base prices for each currency and billing cycle combination.",
         pricingDesc:
@@ -177,10 +177,10 @@ export const en = {
       arabicLabelField: "Arabic label",
       // Field-locked example content, not UI chrome: the EN box always wants
       // an English example, the AR box always wants an Arabic one, regardless
-      // of the admin's own interface language — so these two hold the same
+      // of the user's own interface language — so these two hold the same
       // literal value in both locale files by design (mirrors the sign-in
       // vault's fixed-language fields, not a translation).
-      englishLabelPlaceholder: "e.g. Up to 25 Admins",
+      englishLabelPlaceholder: "e.g. Up to 25 Users",
       arabicLabelPlaceholder: "مثال: حتى 25 مشرف",
       removeFeature: "Remove Feature",
       featureRemoved: "Feature Removed",
@@ -212,7 +212,7 @@ export const en = {
         SoftDeactivate: "Soft Deactivate (LIFO)",
       },
       overflowPolicyHints: {
-        Block: "The admin must manually remove excess resources before downgrading.",
+        Block: "The user must manually remove excess resources before downgrading.",
         GracefulFreeze: "Excess resources become read-only until removed.",
         SoftDeactivate: "Most recently created excess resources are auto-deactivated.",
       },
@@ -346,7 +346,7 @@ export const en = {
         compareAll: "Compare all features",
         allPreviousPlus: "All {prev} features, plus:",
         customPricing: "Custom",
-        adminPreview: "Admin Preview Only",
+        userPreview: "User Preview Only",
         matrixTitle: "Feature Comparison",
         showAllFeatures: "Show all features",
         hideFeatures: "Hide detailed features",

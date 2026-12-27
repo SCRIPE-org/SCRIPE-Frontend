@@ -18,7 +18,7 @@ import type {
  * Underlying composite data for a ContactProfile
  */
 export interface ContactProfileData {
-  party: Contact;
+  contact: Contact;
   person?: PersonProfile | null;
   organization?: OrganizationProfile | null;
   contactPoints: ContactPoint[];
@@ -35,13 +35,13 @@ export interface ContactProfileData {
 }
 
 /**
- * Composite domain entity representing the complete 360-degree party profile
+ * Composite domain entity representing the complete 360-degree contact profile
  */
 export class ContactProfile {
   constructor(public readonly data: ContactProfileData) {}
 
-  get party(): Contact {
-    return this.data.party;
+  get contact(): Contact {
+    return this.data.contact;
   }
 
   get rowVersion(): string | null {
@@ -49,32 +49,32 @@ export class ContactProfile {
   }
 
   get id(): string {
-    return this.data.party.id;
+    return this.data.contact.id;
   }
 
   get type(): string {
-    return this.data.party.type;
+    return this.data.contact.type;
   }
 
   get displayName(): string {
-    return this.data.party.displayName;
+    return this.data.contact.displayName;
   }
 
   get isPerson(): boolean {
-    return this.data.party.isPerson;
+    return this.data.contact.isPerson;
   }
 
   get isOrganization(): boolean {
-    return this.data.party.isOrganization;
+    return this.data.contact.isOrganization;
   }
 
   get initials(): string {
-    return this.data.party.initials;
+    return this.data.contact.initials;
   }
 
   get createdAt(): string {
     return (
-      this.data.party.createdAt ||
+      this.data.contact.createdAt ||
       this.data.canonicalProfile?.createdAt ||
       this.data.person?.createdAt ||
       this.data.organization?.createdAt ||
@@ -84,7 +84,7 @@ export class ContactProfile {
 
   get modifiedAt(): string | undefined {
     return (
-      this.data.party.modifiedAt ||
+      this.data.contact.modifiedAt ||
       this.data.canonicalProfile?.modifiedAt ||
       this.data.person?.modifiedAt ||
       this.data.organization?.modifiedAt ||
@@ -160,7 +160,7 @@ export class ContactProfile {
     ) {
       return this.data.canonicalProfile.fullName.trim();
     }
-    return this.data.party.displayName;
+    return this.data.contact.displayName;
   }
 
   copyWith(updates: Partial<ContactProfileData>): ContactProfile {

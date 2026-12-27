@@ -7,7 +7,7 @@
  * D2/D3/S-1 -- tenants compose an existing member on a field definition;
  * they never author a pattern themselves, there is no tenant-raw-regex path
  * anywhere in this module). Task 10 is this catalog's first real consumer
- * (the admin-form picker in `CustomFieldListView.tsx` / `InlineAddCustomFieldDialog.tsx`).
+ * (the user-form picker in `CustomFieldListView.tsx` / `InlineAddCustomFieldDialog.tsx`).
  *
  * `ValidatorKindName` itself is re-exported from `CustomFieldModel.ts`
  * (Wave 2 Step 2.5 Task 10), the same data-layer-defines/presentation-
@@ -45,7 +45,7 @@ import type { ValidatorKindName } from "../../data/models/CustomFieldModel";
  */
 export interface ValidatorKindCatalogEntry {
   /**
-   * i18n key for this kind's display label in the admin picker, under the
+   * i18n key for this kind's display label in the user picker, under the
    * `customField.validatorKinds.*` namespace Task 10 adds alongside the
    * existing `customField.valueTypes.*` block (custom-field.en.ts:53-60).
    */
@@ -121,7 +121,7 @@ export interface ValidatorKindCatalogEntry {
  * so there is no union-typed value to mistakenly trust, and returns
  * `undefined` (not a crash) on a miss. Direct `VALIDATOR_KIND_CATALOG[type]`
  * indexing stays fine for call sites iterating the compile-time
- * `ALL_VALIDATOR_KINDS` array itself (e.g. building the admin picker's own
+ * `ALL_VALIDATOR_KINDS` array itself (e.g. building the user picker's own
  * option list) -- `type` there is genuinely guaranteed to be a real member.
  */
 export const VALIDATOR_KIND_CATALOG: Record<ValidatorKindName, ValidatorKindCatalogEntry> = {

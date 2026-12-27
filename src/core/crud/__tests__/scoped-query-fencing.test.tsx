@@ -59,7 +59,7 @@ function buildUser(id: string, username: string, tenantId: string | null): User 
     firstName: username,
     lastName: "User",
     phoneNumber: "+1000000000",
-    adminTypeName: "Admin",
+    userTypeName: "User",
     tenantId,
   });
 }
@@ -121,9 +121,9 @@ describe("useGenericQuery & useGenericMutations 5-plane cache fencing", () => {
       permissions: ["CRM.Leads.Read"],
       roles: [
         {
-          roleId: "r-admin",
-          roleName: "Tenant Admin",
-          roleCode: "TENANT_ADMIN",
+          roleId: "r-user",
+          roleName: "Tenant User",
+          roleCode: "TENANT_USER",
           inheritedPermissions: [],
         },
       ],

@@ -25,7 +25,7 @@ const TYPE_STATUS_TONE: Record<string, "info" | "warning"> = {
   EmergencyContact: "warning",
 };
 
-// The two linked parties are raw GUIDs — neither this entity nor the backend DTO carries
+// The two linked contacts are raw GUIDs — neither this entity nor the backend DTO carries
 // a denormalized name for either side, so a shortened, tooltip-bearing id is the most
 // identifying value available. Full ids are always in the title attribute.
 function shortId(id: string | undefined): string {

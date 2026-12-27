@@ -167,7 +167,7 @@ describe("useFieldVisibilityRulesViewModel", () => {
         id: "field-1",
         key: "notes",
         labelEn: "Notes",
-        entityTypeKey: "Admins",
+        entityTypeKey: "Users",
         isRequired: false,
       } as any);
     });
@@ -178,7 +178,7 @@ describe("useFieldVisibilityRulesViewModel", () => {
 
     expect(mockRepo.getVisibilityRules).toHaveBeenCalledWith("field-1");
     expect(mockRepo.getAll).toHaveBeenCalledWith({
-      entityTypeKey: "Admins",
+      entityTypeKey: "Users",
       page: 1,
       pageSize: 100,
     });
@@ -199,7 +199,7 @@ describe("useFieldVisibilityRulesViewModel", () => {
         id: "field-1",
         key: "notes",
         labelEn: "Notes",
-        entityTypeKey: "Admins",
+        entityTypeKey: "Users",
         isRequired: false,
       } as any);
     });
@@ -233,7 +233,7 @@ describe("useFieldVisibilityRulesViewModel", () => {
         id: "field-1",
         key: "notes",
         labelEn: "Notes",
-        entityTypeKey: "Admins",
+        entityTypeKey: "Users",
         isRequired: false,
       } as any);
     });
@@ -267,7 +267,7 @@ describe("useFieldVisibilityRulesViewModel", () => {
         id: "field-1",
         key: "notes",
         labelEn: "Notes",
-        entityTypeKey: "Admins",
+        entityTypeKey: "Users",
         isRequired: false,
       } as any);
     });

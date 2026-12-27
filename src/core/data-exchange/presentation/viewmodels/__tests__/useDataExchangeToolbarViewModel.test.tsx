@@ -16,8 +16,8 @@ const getEntityDescriptorMock = vi.fn();
 const downloadTemplateFileMock = vi.fn();
 const toastErrorMock = vi.fn();
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => ({ activeTenantId: mockActiveTenantId }),
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => ({ activeTenantId: mockActiveTenantId }),
 }));
 
 vi.mock("@core/providers/permission-provider", () => ({

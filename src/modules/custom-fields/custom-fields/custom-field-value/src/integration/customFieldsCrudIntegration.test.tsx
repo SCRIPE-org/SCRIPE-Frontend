@@ -284,7 +284,7 @@ describe("mapValueToFieldConfig — referenceTargetEntityTypeKey (Wave 4 follow-
     ).toBeUndefined();
   });
 
-  it("carries UserReference's server-resolved identity.customer-account pin, which needs no admin configuration", () => {
+  it("carries UserReference's server-resolved identity.customer-account pin, which needs no user configuration", () => {
     // UserReference's allowlist has exactly one member, so the backend fills the pin from code
     // (UserReferenceValueTypeHandler.ImplicitTargetEntityTypeKey). It travels on the same property as
     // an EntityReference pin precisely so this mapper needs no value-type branch.
@@ -351,11 +351,11 @@ describe("customFieldsCrudIntegration.saveValues — reference wire property nam
   // equality trivially true for an implementation that rewrote values IN PLACE,
   // which is a mutation this choke point must not make either.
   it("submits `entityId` under that exact name, and never `encryptedEntityId`", async () => {
-    await customFieldsCrudIntegration.saveValues("hrms.admin", "OWNER-1", {
+    await customFieldsCrudIntegration.saveValues("hrms.user", "OWNER-1", {
       assignee: { entityTypeKey: "hrms.staff-member", entityId: "ENC-abc" },
     });
 
-    expect(saveSpy).toHaveBeenCalledWith("hrms.admin", "OWNER-1", {
+    expect(saveSpy).toHaveBeenCalledWith("hrms.user", "OWNER-1", {
       assignee: { entityTypeKey: "hrms.staff-member", entityId: "ENC-abc" },
     });
     // Asserted as an ABSENT property rather than left to the equality above,
@@ -372,14 +372,14 @@ describe("customFieldsCrudIntegration.saveValues — reference wire property nam
     // It is another module's primary key under encryption: not a GUID, not
     // base64 this code may tidy up, not something with a canonical form. What
     // came off the wire is exactly what goes back.
-    await customFieldsCrudIntegration.saveValues("hrms.admin", "OWNER-1", {
+    await customFieldsCrudIntegration.saveValues("hrms.user", "OWNER-1", {
       assignee: {
         entityTypeKey: "identity.customer-account",
         entityId: "gAAAAABm_x3Q==/weird+chars ",
       },
     });
 
-    expect(saveSpy).toHaveBeenCalledWith("hrms.admin", "OWNER-1", {
+    expect(saveSpy).toHaveBeenCalledWith("hrms.user", "OWNER-1", {
       assignee: {
         entityTypeKey: "identity.customer-account",
         entityId: "gAAAAABm_x3Q==/weird+chars ",
@@ -392,11 +392,11 @@ describe("customFieldsCrudIntegration.saveValues — reference wire property nam
     // reference to null here would turn a UI bug into a silent delete. Sent
     // intact, the backend answers with its own localized `referenceIncomplete`
     // 422 -- loud, attributable, and fixable.
-    await customFieldsCrudIntegration.saveValues("hrms.admin", "OWNER-1", {
+    await customFieldsCrudIntegration.saveValues("hrms.user", "OWNER-1", {
       assignee: { entityTypeKey: "hrms.staff-member", entityId: "" },
     });
 
-    expect(saveSpy).toHaveBeenCalledWith("hrms.admin", "OWNER-1", {
+    expect(saveSpy).toHaveBeenCalledWith("hrms.user", "OWNER-1", {
       assignee: { entityTypeKey: "hrms.staff-member", entityId: "" },
     });
     const submitted = saveSpy.mock.calls[0][2] as Record<string, unknown>;
@@ -404,16 +404,16 @@ describe("customFieldsCrudIntegration.saveValues — reference wire property nam
   });
 
   it("submits null as null — clearing a reference must still clear it", async () => {
-    await customFieldsCrudIntegration.saveValues("hrms.admin", "OWNER-1", { assignee: null });
+    await customFieldsCrudIntegration.saveValues("hrms.user", "OWNER-1", { assignee: null });
 
-    expect(saveSpy).toHaveBeenCalledWith("hrms.admin", "OWNER-1", { assignee: null });
+    expect(saveSpy).toHaveBeenCalledWith("hrms.user", "OWNER-1", { assignee: null });
   });
 
   it("submits `amount`/`currencyCode` and `value`/`timeZoneId` envelopes byte-identical", async () => {
     // Currency and DateTime are the other two object-shaped value types, i.e.
     // the two a per-type rewrite loop would reach next. They pass through
     // untouched because nothing here inspects value types at all.
-    await customFieldsCrudIntegration.saveValues("hrms.admin", "OWNER-1", {
+    await customFieldsCrudIntegration.saveValues("hrms.user", "OWNER-1", {
       nickname: "Mo",
       score: 42,
       active: true,
@@ -423,7 +423,7 @@ describe("customFieldsCrudIntegration.saveValues — reference wire property nam
       cleared: null,
     });
 
-    expect(saveSpy).toHaveBeenCalledWith("hrms.admin", "OWNER-1", {
+    expect(saveSpy).toHaveBeenCalledWith("hrms.user", "OWNER-1", {
       nickname: "Mo",
       score: 42,
       active: true,
@@ -438,13 +438,13 @@ describe("customFieldsCrudIntegration.saveValues — reference wire property nam
     // A record with two reference fields is the ordinary case, not an exotic
     // one, and a loop that mangles values is as likely to mangle all of them as
     // one -- so the count is pinned, not assumed from the single-field test.
-    await customFieldsCrudIntegration.saveValues("hrms.admin", "OWNER-1", {
+    await customFieldsCrudIntegration.saveValues("hrms.user", "OWNER-1", {
       assignee: { entityTypeKey: "identity.customer-account", entityId: "ENC-1" },
       reviewer: { entityTypeKey: "identity.customer-account", entityId: "ENC-2" },
       nickname: "Mo",
     });
 
-    expect(saveSpy).toHaveBeenCalledWith("hrms.admin", "OWNER-1", {
+    expect(saveSpy).toHaveBeenCalledWith("hrms.user", "OWNER-1", {
       assignee: { entityTypeKey: "identity.customer-account", entityId: "ENC-1" },
       reviewer: { entityTypeKey: "identity.customer-account", entityId: "ENC-2" },
       nickname: "Mo",

@@ -4,15 +4,15 @@ import Loading from "@/shell/modules/workspace-contacts/Loading";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 /**
- * PartyOrganization Page
+ * ContactOrganization Page
  *
- * TanStack route that imports and renders the PartyOrganization list view.
+ * TanStack route that imports and renders the ContactOrganization list view.
  */
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { OrganizationProfileListView } from "@modules/contacts/organization-profile/src/presentation/views/OrganizationProfileListView";
 
 export const Route = createFileRoute("/_modules/contacts/organization-profiles")({
-  component: PartyOrganizationsPage,
+  component: ContactOrganizationsPage,
   head: () =>
     routeHead({
       title: "Organization Profiles",
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_modules/contacts/organization-profiles")
   notFoundComponent: NotFound,
 });
 
-function PartyOrganizationsPage() {
+function ContactOrganizationsPage() {
   return (
     <ModuleErrorBoundary moduleName="organizationProfile.title">
       <OrganizationProfileListView />

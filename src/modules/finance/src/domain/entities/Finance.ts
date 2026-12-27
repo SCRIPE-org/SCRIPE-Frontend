@@ -26,7 +26,7 @@ export interface FinanceInvoiceListItem {
   id: string;
   invoiceNumber: string;
   status: string;
-  payerPartyId: string;
+  payerContactId: string;
   payerDisplayName: string | null;
   reservationId: string | null;
   schedulableResourceId: string | null;
@@ -82,8 +82,8 @@ export interface FinanceInvoiceDetail {
   id: string;
   invoiceNumber: string;
   status: string;
-  customerPartyId: string;
-  payerPartyId: string;
+  customerContactId: string;
+  payerContactId: string;
   payerDisplayName: string | null;
   reservationId: string | null;
   priceSnapshotId: string | null;
@@ -139,8 +139,8 @@ export interface FinanceInvoiceLineInput {
  * or Consolidated scopes without requiring Venue.
  */
 export interface IssueFinanceInvoiceInput {
-  customerPartyId: string;
-  payerPartyId: string;
+  customerContactId: string;
+  payerContactId: string;
   reservationId?: string | null;
   priceSnapshotId?: string | null;
   schedulableResourceId?: string | null;
@@ -171,7 +171,7 @@ export interface FinancePayment {
   amount: number;
   allocatedAmount: number;
   unallocatedAmount: number;
-  payerPartyId: string;
+  payerContactId: string;
   payerDisplayName: string | null;
   reservationId: string | null;
   schedulableResourceId: string | null;
@@ -192,7 +192,7 @@ export interface FinancePayment {
  * Request payload to record a manual or external payment.
  */
 export interface RecordFinancePaymentInput {
-  payerPartyId: string;
+  payerContactId: string;
   reservationId: string | null;
   schedulableResourceId: string | null;
   facilityResourceProfileId: string | null;

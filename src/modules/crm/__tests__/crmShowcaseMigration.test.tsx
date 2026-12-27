@@ -56,8 +56,8 @@ describe("CRM Showcase Migration & Cell Primitives", () => {
     expect(byKey.estimatedAmount.numeric).toBe(true);
     expect(byKey.estimatedAmount.align).toBe("end");
     expect(byKey.ownerUserId.priority).toBe("secondary");
-    expect(byKey.partyId.priority).toBe("secondary");
-    expect(byKey.partyId.defaultHidden).toBe(true);
+    expect(byKey.canonicalContactId.priority).toBe("secondary");
+    expect(byKey.canonicalContactId.defaultHidden).toBe(true);
     expect(byKey.targetCloseDate.priority).toBe("secondary");
     expect(byKey.targetCloseDate.minWidth).toBeGreaterThanOrEqual(115);
     expect(byKey.createdAt.priority).toBe("detail");
@@ -132,8 +132,8 @@ describe("CRM Showcase Migration & Cell Primitives", () => {
       {
         id: "deal-1",
         title: "Al-Hilal Academy Licensing",
-        partyName: "Al-Hilal Sporting Club",
-        partyVerified: true,
+        contactName: "Al-Hilal Sporting Club",
+        contactVerified: true,
         stageKey: "default.proposal",
         amount: 640000,
         currency: "SAR",

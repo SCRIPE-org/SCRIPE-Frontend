@@ -21,7 +21,7 @@ export interface CrmWorkflowStage {
   customColorHex?: string;
   winProbabilityPercent: number;
   requiredExitFields: string[];
-  requiresVerifiedParty?: boolean;
+  requiresVerifiedContact?: boolean;
   triggerDealConversion?: boolean;
   triggersDealConversion?: boolean;
   allowInboundFromAny?: boolean;
@@ -54,7 +54,7 @@ export interface CrmWorkflowTransitionRules {
   blockRevertIfDealProgressed?: boolean;
   promptForComment: boolean;
   promptFields: string[];
-  requireVerifiedParty: boolean;
+  requireVerifiedContact: boolean;
   requireEstimatedAmountPositive: boolean;
   requireEstimatedAmount?: boolean;
   requireTargetCloseDate: boolean;
@@ -130,7 +130,7 @@ export interface EvaluatedWorkflowTransition {
   requiresScreen?: boolean;
   missingFields?: string[];
   promptFields?: string[];
-  requiresVerifiedParty?: boolean;
+  requiresVerifiedContact?: boolean;
   requiresLossReason?: boolean;
   requiresCloseNotes?: boolean;
   requiresReopenReason?: boolean;
@@ -171,7 +171,7 @@ export function makeWorkflowTransition(
       blockIfLinkedDealProgressed: opts?.blockIfLinkedDealProgressed ?? false,
       promptForComment: opts?.promptForComment ?? false,
       promptFields: opts?.promptFields ?? [],
-      requireVerifiedParty: opts?.requireVerifiedParty ?? false,
+      requireVerifiedContact: opts?.requireVerifiedContact ?? false,
       requireEstimatedAmountPositive: opts?.requireEstimatedAmountPositive ?? false,
       requireTargetCloseDate: opts?.requireTargetCloseDate ?? false,
       requiredFieldKeys: opts?.requiredFieldKeys ?? [],

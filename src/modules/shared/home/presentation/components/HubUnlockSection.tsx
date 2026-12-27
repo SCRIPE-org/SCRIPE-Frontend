@@ -26,7 +26,7 @@ export interface HubUnlockSectionProps {
 
 /**
  * Billing-only locked workspace row (`Available to unlock`) and associated `UpgradeDialog`
- * rendered beneath a quiet hairline divider on `/hub` for subscription administrators.
+ * rendered beneath a quiet hairline divider on `/hub` for subscription operators.
  */
 export function HubUnlockSection({
   lockedWorkspaces,

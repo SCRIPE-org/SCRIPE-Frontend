@@ -696,7 +696,7 @@ export const en = {
       description: "Key metrics across tenants",
       totalTenants: "Total Tenants",
       activeTenants: "Active Tenants",
-      totalUsers: "Total Users",
+      totalCustomerAccounts: "Total Customer Accounts",
       avgUsersPerTenant: "Avg Users/Tenant",
     },
     hierarchy: {
@@ -704,8 +704,8 @@ export const en = {
       description: "Organization tree structure",
     },
     distribution: {
-      title: "Admin Distribution",
-      description: "Admins per tenant breakdown",
+      title: "User Distribution",
+      description: "Users per tenant breakdown",
     },
     comparison: {
       title: "Login Comparison",

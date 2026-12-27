@@ -6,10 +6,10 @@
  * --------------------------------------------------------
  * `DefinitionExportError` carries a row-cap refusal and an unknown-entity-type refusal, because a
  * plain `Error` cannot tell either apart from a fault. This error carries a THIRD: a per-entity-type
- * VIEW-PERMISSION refusal, because unlike the definitions export (gated on the single admin
+ * VIEW-PERMISSION refusal, because unlike the definitions export (gated on the single user
  * permission `custom-fields.export`, which is exactly what the export BUTTON already requires to
  * render), this route is gated on `{PermissionResource}.view` — a permission that varies by which
- * entity type the admin picked in the dialog. A caller who can view "contacts.person" records but not
+ * entity type the user picked in the dialog. A caller who can view "contacts.person" records but not
  * "media.file" ones will hit this refusal choosing the second without it being a bug in anything.
  *
  *  1. **Row-cap REFUSAL** (`VALIDATION_RANGE`) — past the handler's cell-count ceiling
@@ -21,7 +21,7 @@
  *     one) passes a key from anywhere else.
  *  3. **Forbidden** (`AUTH_FORBIDDEN`) — the caller lacks `{PermissionResource}.view` for the entity
  *     type they picked. Worth its own flag for the same reason the other two are: "couldn't export"
- *     would send an admin looking for a fault in a system that is correctly refusing them, when the
+ *     would send a user looking for a fault in a system that is correctly refusing them, when the
  *     real remedy is either picking a different entity type or asking for access to this one.
  *
  * The flags are getters over `errorCode` rather than booleans set at construction, so there is
@@ -90,7 +90,7 @@ export class ValueExportError extends Error {
    *
    * THE REFUSAL THIS ERROR EXISTS TO NAME. Nothing here is a fault: the handler is doing exactly
    * what it should for a caller who cannot read this entity type's records at all. The remedy is
-   * either picking a different entity type or asking an administrator for view access to this one —
+   * either picking a different entity type or asking an operator for view access to this one —
    * never "retry", which is what the generic failure copy would imply.
    */
   get isForbidden(): boolean {

@@ -8,6 +8,7 @@
 
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
+import { useI18n } from "@core/providers/i18n-provider";
 import { getHrmsContainer } from "../../../../di";
 import type { StaffMember } from "../../domain/entities/StaffMember";
 import type { FieldOption } from "@core/ui/forms/generic-form";
@@ -16,6 +17,7 @@ import type { FieldOption } from "@core/ui/forms/generic-form";
  * Documentation for module export
  */
 export function useStaffMemberViewModel() {
+  const { t } = useI18n();
   const tenantScope = useCurrentTenantId() ?? "platform";
   const { staffMemberRepository } = getHrmsContainer();
 
@@ -55,17 +57,17 @@ export function useStaffMemberViewModel() {
     { deferSuccessEffects: true },
   );
 
-  // Linked User Account picker (F-86): identityUserId is now a server-select
-  // resolving to an Identity User or Customer Account, not a free-text field the caller
-  // has no way to fill in correctly (the backend requires it to decrypt to a
-  // real, tenant-scoped User/Customer Account and fails closed otherwise).
-  const searchIdentityUsers = async (query: string): Promise<FieldOption[]> => {
-    const results = await staffMemberRepository.searchIdentityUsers(query);
-    return results.map((r) => ({
-      value: r.id,
-      label: r.email ? `${r.name} (${r.email})` : r.name,
-    }));
+  // The server verifies the opaque ID belongs to exactly one account family in this tenant.
+  const searchIdentityAccounts = async (query: string): Promise<FieldOption[]> => {
+    const results = await staffMemberRepository.searchIdentityAccounts(query);
+    return results.map((account) => {
+      const family = account.kind === "customer_account"
+        ? t("staffMember.accountFamily.customerAccount")
+        : t("staffMember.accountFamily.user");
+      const identity = account.email ? `${account.name} (${account.email})` : account.name;
+      return { value: account.id, label: `${identity} · ${family}` };
+    });
   };
 
-  return { vm, searchIdentityUsers };
+  return { vm, searchIdentityAccounts };
 }

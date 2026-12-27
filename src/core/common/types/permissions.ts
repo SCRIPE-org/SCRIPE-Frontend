@@ -80,7 +80,7 @@ export interface Permission {
   code: string; // "users.create"
   defaultScope: string;
   description?: string;
-  category?: string; // "Admin Management"
+  category?: string; // "User Management"
   displayOrder: number;
 }
 
@@ -111,77 +111,53 @@ export interface RolePermission {
 }
 
 /**
- * Admin role assignment (for user's roles)
+ * User role assignment (for user's roles)
  */
-export interface AdminRole {
+export interface UserRole {
   roleId: string;
   roleName: string;
   roleCode: string;
   tenantId?: string;
   tenantName?: string;
   expiresAt?: string;
-  isTenantSuperAdmin?: boolean;
+  isTenantSuperUser?: boolean;
   priority?: number;
   inheritedPermissions: PermissionCode[];
 }
 
-/** Minimal user shape needed for super-admin privilege evaluation. */
-export interface SuperAdminPrincipalLike {
+/** Minimal user shape needed for super-user privilege evaluation. */
+export interface SuperUserPrincipalLike {
   tenantId?: string | null;
   isProtected?: boolean | null;
-  isSuperAdmin?: boolean | null;
-  isTenantSuperAdmin?: boolean | null;
-  adminTypeName?: string | null;
+  isSuperUser?: boolean | null;
+  isTenantSuperUser?: boolean | null;
+  userTypeName?: string | null;
 }
 
 /**
- * Evaluates whether the session principal is a platform-level super admin.
- * Strictly requires NO tenantId (tenant-scoped admins can never elevate to platform SA),
- * and never trusts username heuristics.
+ * The current principal already accounts for membership and token scope.
+ * Protection from deletion, role names and wildcard permissions do not identify a platform owner.
  */
-export function isPlatformSuperAdminUser(
-  user: SuperAdminPrincipalLike | null | undefined,
-  permissions: readonly PermissionCode[] = [],
-  roles: readonly AdminRole[] = [],
+export function hasPlatformSuperUserAccess(
+  user: SuperUserPrincipalLike | null | undefined,
+  _permissions: readonly PermissionCode[] = [],
+  _roles: readonly UserRole[] = [],
 ): boolean {
-  if (user?.tenantId) {
-    return false;
-  }
-
-  return (
-    permissions.includes("*") ||
-    roles.some((r) => r.roleCode === "SYSTEM_SUPER_ADMIN" || r.roleName === "System Super Admin") ||
-    user?.isProtected === true ||
-    user?.isSuperAdmin === true ||
-    user?.adminTypeName?.toLowerCase() === "system super admin"
-  );
+  return user?.tenantId === null && user.isSuperUser === true;
 }
 
-/**
- * Evaluates whether the session principal is a tenant-scoped super admin.
- * Uses authoritative backend flags (`isTenantSuperAdmin`) and exact super-admin role codes
- * rather than brittle `"super"` substring checks that falsely match `"Supervisor"` or `"Support"`.
- */
-export function isTenantSuperAdminUser(
-  user: SuperAdminPrincipalLike | null | undefined,
-  roles: readonly AdminRole[] = [],
+/** Membership responses explicitly clear the elevated role flag, even for a home owner. */
+export function hasTenantSuperUserAccess(
+  user: SuperUserPrincipalLike | null | undefined,
+  roles: readonly UserRole[] = [],
 ): boolean {
-  if (!user?.tenantId) {
-    return false;
-  }
-
-  if (user?.isTenantSuperAdmin === true) {
-    return true;
-  }
-
+  if (!user?.tenantId) return false;
+  if (user.isTenantSuperUser !== undefined) return user.isTenantSuperUser === true;
   return roles.some(
-    (r) =>
-      r.roleCode !== "SYSTEM_SUPER_ADMIN" &&
-      r.roleCode !== "PLATFORM_SUPER_ADMIN" &&
-      (r.isTenantSuperAdmin === true ||
-        r.roleCode === "TENANT_SUPER_ADMIN" ||
-        r.roleCode === "T_SCRIPE_SA" ||
-        Boolean(r.roleCode?.endsWith("_SUPER_ADMIN"))),
+    (role) =>
+      role.isTenantSuperUser === true &&
+      role.roleCode !== "SYSTEM_SUPER_USER" &&
+      role.roleCode !== "PLATFORM_SUPER_USER",
   );
 }
 
@@ -219,7 +195,7 @@ export function matchesPermission(
   userPermission: PermissionCode,
   requiredPermission: PermissionCode,
 ): boolean {
-  // Superadmin wildcard
+  // Superuser wildcard
   if (userPermission === "*") return true;
 
   // Exact match
@@ -425,7 +401,7 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   "/entitlements/tenant-feature-definitions/[id]/edit": [
     SYSTEM_PERMISSIONS.TENANT_FEATURE_DEFINITIONS_UPDATE,
   ],
-  "/entitlements/user-subscriptions": [SYSTEM_PERMISSIONS.USER_SUBSCRIPTIONS_VIEW],
+  "/entitlements/customer-account-subscriptions": [SYSTEM_PERMISSIONS.CUSTOMER_ACCOUNT_SUBSCRIPTIONS_VIEW],
   "/my-subscription": [], // User self-service — any authenticated user in tenant context
   "/my-plan": [], // User self-service — tenant plan & quota details
   "/my-stripe-account": [SYSTEM_PERMISSIONS.TENANT_STRIPE_CONNECT_VIEW],
@@ -656,20 +632,20 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   // reason value-types does. Gated on the PARENT's permission, not a new one:
   // its only data source is GET /custom-fields/entity-types, which the
   // backend's CustomFieldsController gates on `custom-fields.view` -- so an
-  // admin who can reach /custom-fields can already read exactly this list.
+  // user who can reach /custom-fields can already read exactly this list.
   "/custom-fields/entity-types": [SYSTEM_PERMISSIONS.CUSTOM_FIELD_VIEW],
-  // Field Groups admin screen (Wave 5 row 5.2). Needs its OWN entry for the
+  // Field Groups user screen (Wave 5 row 5.2). Needs its OWN entry for the
   // same reason value-types does — PAGE_PERMISSIONS matches by exact path, not
   // by prefix, so without this the page would fall through to "no entry = open
   // to any authenticated user". Gated on the field-group view permission
   // rather than the parent's: the backend's FieldGroupsController requires
-  // `custom-field-groups.view` on every read, so an admin holding only
+  // `custom-field-groups.view` on every read, so a user holding only
   // `custom-fields.view` would reach an empty screen and a 403.
   "/custom-fields/field-groups": [SYSTEM_PERMISSIONS.FIELD_GROUP_VIEW],
-  // Option Sets admin screen (P-4). Needs its OWN entry for the same exact-path
+  // Option Sets user screen (P-4). Needs its OWN entry for the same exact-path
   // reason value-types does. Gated on the option-set view permission rather than
   // the parent's: the backend's OptionSetsController requires
-  // `custom-field-option-sets.view` on every read, so an admin holding only
+  // `custom-field-option-sets.view` on every read, so a user holding only
   // `custom-fields.view` would reach an empty screen and a 403. Only `.view` is
   // listed -- the five write permissions gate CONTROLS inside the screen, not
   // arrival at it, and requiring them here would hide the read-only reference

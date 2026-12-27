@@ -64,7 +64,7 @@ export type CrmTabId =
   | "settings";
 
 /** Supported entity categories for server-backed searchable CRM selectors. */
-export type CrmEntitySearchKind = "party" | "account" | "contact" | "user" | "team" | "assignee";
+export type CrmEntitySearchKind = "canonicalContact" | "account" | "contact" | "user" | "team" | "assignee";
 
 /** Query descriptor for searching tenant CRM entities or commercial assignees. */
 export interface CrmEntitySearchRequest {
@@ -77,10 +77,10 @@ export interface CrmEntitySearchRequest {
 /** Normalized entity search option returned from tenant CRM endpoints. */
 export interface CrmEntitySearchItem {
   id: string;
-  partyId?: string;
+  canonicalContactId?: string;
   accountId?: string;
   contactId?: string;
-  kind: "party" | "account" | "contact" | "user" | "team";
+  kind: "canonicalContact" | "account" | "contact" | "user" | "team";
   label: string;
   labelAr?: string | null;
   description?: string | null;
@@ -91,7 +91,7 @@ export interface CrmEntitySearchItem {
 
 /** Input payload for inline quick creation inside searchable CRM selectors. */
 export interface CrmQuickCreateEntityInput {
-  kind: "account" | "contact" | "party";
+  kind: "account" | "contact" | "canonicalContact";
   entitySubKind?: "account" | "contact";
   nameEn: string;
   nameAr?: string;

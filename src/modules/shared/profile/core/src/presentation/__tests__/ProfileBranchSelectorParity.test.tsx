@@ -87,12 +87,12 @@ describe("ORG-NART-14 & OSEC-15 Account real-branch parity", () => {
     useAppStore.setState({
       user: {
         id: "adm-1",
-        username: "branch.admin",
+        username: "branch.user",
         email: "ops@ahly.test",
         firstName: "Omar",
         lastName: "Nabil",
         tenantId: "tenant-a",
-        roles: ["ADMIN"],
+        roles: ["USER"],
         permissions: [],
       } as unknown as ReturnType<typeof useAppStore.getState>["user"],
       tenantCode: "ahly",
@@ -103,7 +103,7 @@ describe("ORG-NART-14 & OSEC-15 Account real-branch parity", () => {
   it("hides branch selector when principalContext has empty availableBranches even if legacy profile.availableAcademies is non-empty", () => {
     const profileWithStaleAcademies = {
       id: "adm-1",
-      username: "branch.admin",
+      username: "branch.user",
       firstName: "Omar",
       lastName: "Nabil",
       availableAcademies: [
@@ -113,7 +113,7 @@ describe("ORG-NART-14 & OSEC-15 Account real-branch parity", () => {
 
     const emptyBranchesPrincipal: AccountPrincipalContext = {
       principalKind: "TenantUser",
-      isSuperAdmin: false,
+      isSuperUser: false,
       controlPlaneLabel: "Al-Ahly Sporting Club",
       activeTenantId: "tenant-a",
       activeTenantName: "Al-Ahly Sporting Club",
@@ -142,7 +142,7 @@ describe("ORG-NART-14 & OSEC-15 Account real-branch parity", () => {
   it("submits validated activeBranchId, scopes profile query keys per tenant, and refuses/rolls back unauthorized switches", async () => {
     const baseProfile = {
       id: "adm-1",
-      username: "branch.admin",
+      username: "branch.user",
       firstName: "Omar",
       lastName: "Nabil",
       phoneNumber: "+201000000001",
@@ -157,7 +157,7 @@ describe("ORG-NART-14 & OSEC-15 Account real-branch parity", () => {
       ],
       principalContext: {
         principalKind: "TenantUser",
-        isSuperAdmin: false,
+        isSuperUser: false,
         controlPlaneLabel: "Al-Ahly Sporting Club",
         activeTenantId: "tenant-a",
         activeTenantName: "Al-Ahly Sporting Club",
@@ -221,7 +221,7 @@ describe("ORG-NART-14 & OSEC-15 Account real-branch parity", () => {
       activeBranchName: "Zamalek HQ",
       principalContext: {
         principalKind: "TenantUser",
-        isSuperAdmin: false,
+        isSuperUser: false,
         controlPlaneLabel: "Al-Ahly Sporting Club",
         activeBranchId: "enc-branch-2",
         activeBranchName: "Zamalek HQ",

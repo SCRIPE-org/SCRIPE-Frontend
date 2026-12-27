@@ -104,7 +104,7 @@ function pad(value: number): string {
  * The handler's `DateTime.UtcNow:yyyyMMdd-HHmmss`, in UTC.
  *
  * UTC and not local time, deliberately: the server stamps UTC, and a local stamp would make two
- * admins in different offices produce differently named exports of the same data.
+ * users in different offices produce differently named exports of the same data.
  */
 export function formatExportStamp(at: Date): string {
   return (
@@ -177,7 +177,7 @@ export class DefinitionExportFileModel {
   /**
    * Builds a model from what the transport actually hands back.
    *
-   * `byteSize` is taken from the blob rather than from a header, so the size reported to the admin is
+   * `byteSize` is taken from the blob rather than from a header, so the size reported to the user is
    * the size of the bytes that were really written. `contentType` likewise comes from the blob,
    * which carries the response's own `Content-Type` — the one response header a `Blob` preserves.
    *
@@ -239,7 +239,7 @@ export class DefinitionExportFailureModel {
    *
    * Reached when the request never got a structured answer — offline, a 401 the interceptor turned
    * into a bare `Error`, a proxy's HTML 502. The code is deliberately NOT one of the real ones, so
-   * `isRowCapRefusal` cannot fire on a transport failure and tell an admin their export was refused
+   * `isRowCapRefusal` cannot fire on a transport failure and tell a user their export was refused
    * for size when in fact nothing reached the server.
    */
   static fromUnknown(message: string, statusCode = 0): DefinitionExportFailureModel {

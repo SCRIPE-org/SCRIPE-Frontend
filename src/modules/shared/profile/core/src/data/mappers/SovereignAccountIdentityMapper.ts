@@ -57,25 +57,24 @@ function mapPostureChecklist(raw: any): SecurityPostureCheckItem[] {
  */
 export function mapPrincipalContext(raw: any): AccountPrincipalContext | undefined {
   if (!raw || typeof raw !== "object") return undefined;
-  const rawKind = String(raw.principalKind ?? "");
-  const isSuperAdmin = Boolean(raw.isSuperAdmin);
-  const principalKind: "PlatformAdmin" | "TenantUser" =
-    rawKind === "PlatformAdmin" ? "PlatformAdmin" : "TenantUser";
+  const principalKind = raw.principalKind;
+  if (principalKind !== "PlatformUser" && principalKind !== "TenantUser") return undefined;
+  const isSuperUser = raw.isSuperUser === true;
   return {
     principalKind,
-    isSuperAdmin,
+    isSuperUser,
     controlPlaneLabel: String(raw.controlPlaneLabel ?? ""),
     activeTenantId: raw.activeTenantId ?? null,
     activeTenantName: raw.activeTenantName ?? null,
     activeBranchId: raw.activeBranchId ?? null,
     activeBranchName: raw.activeBranchName ?? null,
-    isSolePrimaryOwner: Boolean(raw.isSolePrimaryOwner),
-    hasStandingRootAuthority: Boolean(raw.hasStandingRootAuthority),
+    isSolePrimaryOwner: raw.isSolePrimaryOwner === true,
+    hasStandingRootAuthority: raw.hasStandingRootAuthority === true,
     availableBranches: Array.isArray(raw.availableBranches)
       ? raw.availableBranches.map((b: any) => ({
           branchId: String(b.branchId ?? b.id ?? ""),
           branchName: String(b.branchName ?? b.name ?? ""),
-          isCurrent: Boolean(b.isCurrent),
+          isCurrent: b.isCurrent === true,
         }))
       : [],
   };
@@ -113,7 +112,7 @@ export function mapAccountContext(raw: any): SovereignAccountContext {
     ),
     postureChecklist: mapPostureChecklist(raw),
     activeSessionsCount: Number(hud.activeSessionsCount ?? raw.activeSessionsCount ?? 1),
-    sudoActive: Boolean(hud.isSudoElevated ?? raw.sudoActive),
+    sudoActive: (hud.isSudoElevated ?? raw.sudoActive) === true,
     sudoExpiresAtUtc: hud.sudoExpiresAtUtc ?? raw.sudoExpiresAtUtc ?? null,
     supportVerificationPin: hud.supportVerificationPin ?? raw.supportVerificationPin ?? "",
     principalContext: mapPrincipalContext(raw.principalContext),

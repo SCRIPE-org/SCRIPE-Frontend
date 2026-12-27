@@ -5,7 +5,7 @@
  */
 
 /**
- * Safe Contact Lookup domain entity for party selection (ContactPicker, CRM, etc.)
+ * Safe Contact Lookup domain entity for contact selection (ContactPicker, CRM, etc.)
  * Strictly contains canonical encrypted Contact ID with safe name projections.
  * Sensitive fields (phone, email, DOB, minor status, tax identifiers) are omitted.
  */
@@ -105,7 +105,7 @@ export class Contact {
   }
 
   /**
-   * Creates an immutable copy of the entity with updated party data.
+   * Creates an immutable copy of the entity with updated contact data.
    *
    * @param updates - Partial properties to merge into the entity.
    * @returns A new Contact instance with updated values.

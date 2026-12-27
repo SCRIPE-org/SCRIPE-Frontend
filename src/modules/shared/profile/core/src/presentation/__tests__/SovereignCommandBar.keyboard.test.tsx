@@ -15,7 +15,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
 
 vi.mock("../viewmodels/useSovereignAccountSlicesViewModel", () => ({
   useAccountContextSliceViewModel: () => ({
-    principalContext: { principalKind: "TenantAdmin" },
+    principalContext: { principalKind: "TenantUser" },
     featureFlags: { planAndQuotasEnabled: true, integrationsEnabled: true },
   }),
 }));

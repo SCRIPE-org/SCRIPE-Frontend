@@ -33,7 +33,7 @@ export interface CustomFieldDetailDialogProps {
 
 /**
  * CustomFieldDetailDialog -- Comprehensive read-only inspector for custom field definitions.
- * Provides operators and administrators with a structured view of configuration,
+ * Provides operators and operators with a structured view of configuration,
  * behavioral rules, allowed options, data classification, and audit timestamps.
  */
 export function CustomFieldDetailDialog({

@@ -18,7 +18,7 @@ export function useAccountsCrudColumns(
   return useMemo<DataGridColumn<CrmAccount>[]>(
     () => [
       {
-        key: "partyLegalNameEn",
+        key: "contactLegalNameEn",
         label: t("crmAccounts.table.account"),
         locked: true,
         sortable: true,
@@ -26,12 +26,12 @@ export function useAccountsCrudColumns(
         minWidth: 220,
         render: (_val, account: CrmAccount) => {
           const displayName =
-            language === "ar" && account.partyLegalNameAr
-              ? account.partyLegalNameAr
-              : account.partyLegalNameEn;
+            language === "ar" && account.contactLegalNameAr
+              ? account.contactLegalNameAr
+              : account.contactLegalNameEn;
           const secondary =
-            language !== "ar" && account.partyLegalNameAr
-              ? account.partyLegalNameAr
+            language !== "ar" && account.contactLegalNameAr
+              ? account.contactLegalNameAr
               : account.commercialNotes || undefined;
           return (
             <CellIdentity

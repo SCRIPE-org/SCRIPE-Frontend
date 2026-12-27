@@ -1,7 +1,7 @@
 import { V1 } from "@/core/config/api-endpoints/_shared";
 
 /**
- * Contacts Aggregate API Endpoints (formerly Contact)
+ * Contacts Aggregate API Endpoints
  * Co-located with ContactService according to SCRIPE frontend architecture rules.
  * Untyped POST /contacts is retired (ADR-P03-08); creation uses /people or /organizations.
  */

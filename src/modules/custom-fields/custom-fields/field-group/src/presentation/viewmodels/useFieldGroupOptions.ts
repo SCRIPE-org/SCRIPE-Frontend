@@ -2,7 +2,7 @@
  * useFieldGroupOptions -- Wave 5 row 5.2
  *
  * Read-only hook backing the "Field Group" picker on the custom-field
- * definition form. Shares `useFieldGroupViewModel`'s query key, so the admin
+ * definition form. Shares `useFieldGroupViewModel`'s query key, so the user
  * screen and the picker never fetch the same list twice.
  *
  * WHY IT TAKES A KEY RATHER THAN READING THE FORM
@@ -21,7 +21,7 @@
  * -----------------------------
  * `GET /field-groups` is gated on `custom-field-groups.view`, a permission
  * introduced with this row and therefore absent from every role that predates
- * it. An admin holding the full `custom-fields.*` set without it would hit a
+ * it. An user holding the full `custom-fields.*` set without it would hit a
  * 403 on every create/edit modal open -- an avoidable, repeating error state
  * for a role that exists today. The caller passes `enabled: false` in that
  * case and the query never fires.
@@ -36,7 +36,7 @@ import { getCustomFieldsContainer } from "../../../../di";
 import { fieldGroupsQueryKey } from "./useFieldGroupViewModel";
 
 /**
- * Submitted when the admin picks "no group".
+ * Submitted when the user picks "no group".
  *
  * `""`, not `null`: `GenericForm` seeds and submits raw form state, and the
  * backend's `CreateCustomFieldCommandHandler`/`UpdateCustomFieldCommandHandler`

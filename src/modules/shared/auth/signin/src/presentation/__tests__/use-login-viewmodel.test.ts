@@ -289,17 +289,17 @@ describe("useLoginViewModel", () => {
   });
 
   it("prefills ?email=, exposes ?reset=success banner flag, and preserves context on forgotPasswordHref", () => {
-    mockEmailQuery = "admin@ahly.club";
+    mockEmailQuery = "user@ahly.club";
     mockResetQuery = "success";
     mockTenantQuery = "ahly";
     mockRedirectQuery = "/crm/leads";
 
     const { result } = renderHook(() => useLoginViewModel());
 
-    expect(result.current.formData.identifier).toBe("admin@ahly.club");
+    expect(result.current.formData.identifier).toBe("user@ahly.club");
     expect(result.current.isPasswordResetSuccess).toBe(true);
     expect(result.current.forgotPasswordHref).toBe(
-      "/forgot-password?email=admin%40ahly.club&_tenant=AHLY&redirect=%2Fcrm%2Fleads",
+      "/forgot-password?email=user%40ahly.club&_tenant=AHLY&redirect=%2Fcrm%2Fleads",
     );
 
     act(() => {

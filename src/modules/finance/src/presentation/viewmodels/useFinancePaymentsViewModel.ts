@@ -45,7 +45,7 @@ export function useFinancePaymentsViewModel({
   const canRecord = canCreatePayment && canUpdateAllocations;
   const canIssueReceipt = usePermission(FINANCE_PERMISSIONS.RECEIPTS_CREATE);
   const canRefund = usePermission(FINANCE_PERMISSIONS.REFUNDS_APPROVE);
-  const canSearchParties = usePermission(SYSTEM_PERMISSIONS.CONTACT_VIEW);
+  const canSearchContacts = usePermission(SYSTEM_PERMISSIONS.CONTACT_VIEW);
   const { validation } = messages;
 
   const venueEnabled = useNavigationFeatureEnabled({
@@ -113,14 +113,14 @@ export function useFinancePaymentsViewModel({
     selectInvoice,
     executeAllocation,
     executeRefund,
-    partySearch,
+    contactSearch,
     standaloneMode,
   } = ops;
 
-  const partiesQuery = useQuery({
-    queryKey: financeKeys.parties(tenantScope ?? "none", partySearch.trim()),
-    queryFn: () => scopeLookupRepository.searchParties(partySearch),
-    enabled: Boolean(tenantScope) && canSearchParties && (standaloneMode || !canUpdateAllocations),
+  const contactsQuery = useQuery({
+    queryKey: financeKeys.contacts(tenantScope ?? "none", contactSearch.trim()),
+    queryFn: () => scopeLookupRepository.searchContacts(contactSearch),
+    enabled: Boolean(tenantScope) && canSearchContacts && (standaloneMode || !canUpdateAllocations),
   });
 
   const workflow = useFinanceSettlementWorkflow({
@@ -167,7 +167,7 @@ export function useFinancePaymentsViewModel({
     canRecord,
     canIssueReceipt,
     canRefund,
-    canSearchParties,
+    canSearchContacts,
     venueEnabled,
     scopeOptions,
     branchFilter,
@@ -188,8 +188,8 @@ export function useFinancePaymentsViewModel({
     refetch: paymentsQuery.refetch,
     invoices,
     payments,
-    parties: partiesQuery.data ?? [],
-    partiesLoading: partiesQuery.isFetching,
+    contacts: contactsQuery.data ?? [],
+    contactsLoading: contactsQuery.isFetching,
     timeline: timelineQuery.data ?? null,
     timelineLoading: timelineQuery.isLoading,
     openTimeline: setTimelinePaymentId,

@@ -60,7 +60,7 @@ export const en = {
       downloadError: "Download Failed",
       downloadErrorDesc: "Failed to download invoice PDF.",
       emailSent: "Email Sent",
-      emailSentDesc: "Invoice email sent to the tenant admin.",
+      emailSentDesc: "Invoice email sent to the tenant user.",
       emailError: "Email Failed",
       emailErrorDesc: "Failed to send invoice email.",
       exportAllPdf: "Export All PDFs",
@@ -73,7 +73,7 @@ export const en = {
       checkoutTitle: "Payment Link Generated",
       checkoutDescription:
         "Share this payment link with the tenant to complete their subscription.",
-      emailSent: "Payment link has been emailed to the tenant admin.",
+      emailSent: "Payment link has been emailed to the tenant user.",
       scanQrCode: "Scan to open payment page",
       sessionExpired: "Session expired — generate a new link",
       expiresIn: "Expires in",
@@ -94,7 +94,7 @@ export const en = {
       noStripeSubscription: "No active gateway subscription for this tenant.",
       noPending: "No pending subscription. Assign an edition first.",
       priceNotFound: "No pricing configured for this edition/currency/billing cycle.",
-      noAdminEmail: "No admin email found for this tenant. Cannot send payment link.",
+      noUserEmail: "No user email found for this tenant. Cannot send payment link.",
       invalidPortalUrl: "Received an invalid billing portal URL.",
     },
     dashboard: {
@@ -126,7 +126,7 @@ export const en = {
     },
     paymentLink: {
       title: "Generate Payment Link",
-      description: "Create a shareable payment link for admin-assisted sales.",
+      description: "Create a shareable payment link for user-assisted sales.",
       generate: "Generate Link",
       generated: "Payment link generated successfully.",
     },
@@ -161,7 +161,7 @@ export const en = {
       paypalDesc: "Worldwide payment gateway with buyer protection and multi-currency support.",
       paymobDesc: "MENA-focused payment gateway with mobile wallet and local payment methods.",
       configNote:
-        "Gateway configuration is managed in server settings (appsettings.json). Contact your system administrator to enable or change gateways.",
+        "Gateway configuration is managed in server settings (appsettings.json). Contact your system operator to enable or change gateways.",
       selectForCheckout: "Select Gateway",
       autoDefault: "Auto (use default)",
       testConnection: "Test Connection",
