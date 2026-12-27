@@ -66,7 +66,7 @@ export function useInventoryViewModel() {
   // useCrudViewModel's onCreateSuccess/onUpdateSuccess fired the toast and
   // closed the modal the instant createItem's own promise resolved -- before
   // the custom-field save even started. Same pattern as
-  // useAdminsViewModel/useUsersViewModel/useWorkItemViewModel (W0-1).
+  // useUsersViewModel/useUsersViewModel/useWorkItemViewModel (W0-1).
   const vm = useCrudViewModel<InventoryItem, CreateDataInventoryRequest, InventoryEdit>(
     queryKey,
     {

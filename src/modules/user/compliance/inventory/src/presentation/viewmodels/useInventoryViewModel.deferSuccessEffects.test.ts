@@ -10,7 +10,7 @@
 // mocking the full DI graph, since useInventoryViewModel pulls in
 // complianceContainer, i18n, permission, and tenant-store providers that a
 // unit test would otherwise have to stub end-to-end for no behavioral gain
-// over a direct source assertion. Same pattern as useAdminsViewModel's
+// over a direct source assertion. Same pattern as useUsersViewModel's
 // equivalent test (W0-1).
 //
 // The "opts into deferSuccessEffects" assertion below matches the option

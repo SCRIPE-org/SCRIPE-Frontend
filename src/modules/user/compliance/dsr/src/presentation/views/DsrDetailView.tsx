@@ -204,7 +204,7 @@ export function DsrDetailView({ id }: { id: string }) {
 
       {/* R5 — the typed-erasure guard. Comparing against the literal word
           CONFIRM is the safeguard itself and is frozen: it is deliberately
-          NOT localized. Translating it would let an admin type the Arabic
+          NOT localized. Translating it would let a user type the Arabic
           word shown on screen and silently fail a check written against the
           English literal — or, if the check were translated too, defeat the
           point of a fixed token an operator must consciously reproduce. */}

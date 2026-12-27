@@ -35,8 +35,8 @@ export function RegulationView() {
   const BackIcon = direction === "rtl" ? ChevronRight : ChevronLeft;
 
   // RegulationProfile carries no TenantId — it's platform-global, seeded-once
-  // reference data shared by every tenant, so only platform admins (no
-  // tenantCode) may manage it; a tenant-scoped admin only views it.
+  // reference data shared by every tenant, so only platform users (no
+  // tenantCode) may manage it; a tenant-scoped user only views it.
   const { tenantCode } = useAppStore();
   const hasRegulationManage = usePermission(SYSTEM_PERMISSIONS.COMPLIANCE_REGULATIONS_MANAGE);
   const canCreate = hasRegulationManage && !tenantCode;

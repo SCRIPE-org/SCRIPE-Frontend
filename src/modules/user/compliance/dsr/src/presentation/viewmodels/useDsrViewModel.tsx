@@ -76,7 +76,7 @@ export function useDsrViewModel() {
   const queryClient = useQueryClient();
 
   // ── Permissions ───────────────────────────────────────────────────────────────
-  // Super Admin (no tenantCode): read-only — can see all DSRs across tenants but cannot
+  // Super User (no tenantCode): read-only — can see all DSRs across tenants but cannot
   // submit, approve, or cancel any request. All write actions are tenant-scoped.
   const canCreate = !!tenantCode && hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DSR_CREATE);
   const canView = hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DSR_VIEW);
