@@ -14,8 +14,8 @@ export interface ProfileInfoReadonlyGridProps {
   lastName: string;
   /** Phone number string to display. */
   phoneNumber: string;
-  /** Administrator type / role display name. */
-  adminTypeName?: string | null;
+  /** Operator type / role display name. */
+  userTypeName?: string | null;
   /** Biography text to display. */
   bio: string;
   /** Enterprise custom dossier field definitions. */
@@ -32,7 +32,7 @@ export function ProfileInfoReadonlyGrid({
   firstName,
   lastName,
   phoneNumber,
-  adminTypeName,
+  userTypeName,
   bio,
   customFields,
   customFieldValues,
@@ -64,7 +64,7 @@ export function ProfileInfoReadonlyGrid({
     },
     {
       label: t("profile.role"),
-      value: adminTypeName || "SuperAdmin",
+      value: userTypeName || "SuperUser",
       badge: true,
       required: false,
       mono: false,

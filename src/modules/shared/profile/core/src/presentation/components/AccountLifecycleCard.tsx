@@ -13,7 +13,7 @@ import type { UserProfile, UserCustomFieldItem } from "../../domain/entities/Use
 
 /** Props for {@link AccountLifecycleCard}. */
 export interface AccountLifecycleCardProps {
-  /** Administrator profile data included in compliance JSON export. */
+  /** Operator profile data included in compliance JSON export. */
   profile: UserProfile;
   /** Enterprise custom fields included in exported archive. */
   customFields?: UserCustomFieldItem[];
@@ -61,7 +61,7 @@ export function AccountLifecycleCard({
           firstName: profile.firstName,
           lastName: profile.lastName,
           phoneNumber: profile.phoneNumber,
-          role: profile.adminTypeName,
+          role: profile.userTypeName,
           bio: profile.bio,
           clubAffiliation: profile.clubAffiliation,
           activeBranchName: profile.activeBranchName,
@@ -82,7 +82,7 @@ export function AccountLifecycleCard({
       };
 
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      downloadBlobFile(blob, `scripe-account-dossier-${profile.username || "admin"}.json`);
+      downloadBlobFile(blob, `scripe-account-dossier-${profile.username || "user"}.json`);
       setExportStatus("done");
     } catch {
       setExportStatus("done");

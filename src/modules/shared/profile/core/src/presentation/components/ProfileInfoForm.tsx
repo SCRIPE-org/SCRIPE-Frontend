@@ -16,7 +16,7 @@ import type { UpdateProfileRequest } from "../../domain/interfaces/IProfileRepos
  * Props for {@link ProfileInfoForm}.
  */
 export interface ProfileInfoFormProps {
-  /** Administrator profile data rendered in the personal dossier. */
+  /** Operator profile data rendered in the personal dossier. */
   profile: UserProfile;
   /** Submit handler invoked when saving updated profile fields. */
   onSubmit: (data: UpdateProfileRequest) => Promise<unknown>;
@@ -183,7 +183,7 @@ export function ProfileInfoForm({
           firstName={firstName}
           lastName={lastName}
           phoneNumber={phoneNumber}
-          adminTypeName={profile.adminTypeName}
+          userTypeName={profile.userTypeName}
           bio={bio}
           customFields={customFields}
           customFieldValues={customFieldValues}
@@ -193,7 +193,7 @@ export function ProfileInfoForm({
           firstName={firstName}
           lastName={lastName}
           phoneNumber={phoneNumber}
-          adminTypeName={profile.adminTypeName}
+          userTypeName={profile.userTypeName}
           bio={bio}
           error={error || localError}
           isSubmitting={isSubmitting}

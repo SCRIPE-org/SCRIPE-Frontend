@@ -97,7 +97,7 @@ describe("Profile accessibility labels and workstation preference hardening", ()
       staffCode: "STF-01",
       principalContext: {
         principalKind: "TenantUser",
-        isSuperAdmin: false,
+        isSuperUser: false,
         controlPlaneLabel: "Club Alpha",
         activeTenantId: "t-1",
         activeTenantName: "Club Alpha",
