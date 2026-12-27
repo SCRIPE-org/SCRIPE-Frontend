@@ -84,12 +84,12 @@ export function EventDetailsDrawer({ event, open, onOpenChange }: EventDetailsDr
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-nx-ink">Actor</span>
-                {event.isAdmin && (
+                {event.isOperationalUser && (
                   <Badge
                     variant="outline"
                     className="border-nx-line px-1 py-0 text-[9px] text-nx-ink"
                   >
-                    Admin
+                    User
                   </Badge>
                 )}
               </div>

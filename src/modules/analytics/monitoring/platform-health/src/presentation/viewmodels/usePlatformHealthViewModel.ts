@@ -13,10 +13,10 @@ import { MONITORING_PERMISSIONS } from "../../../../permission-constants";
  */
 export function usePlatformHealthViewModel() {
   const { isPlatform } = useUserContext();
-  const { isSuperAdmin, isPlatformSuperAdmin } = usePermissions();
+  const { isSuperUser, isPlatformSuperUser } = usePermissions();
   const hasPerm = usePermission(MONITORING_PERMISSIONS.OBSERVABILITY_VIEW);
-  const canViewObservability = hasPerm || isSuperAdmin || isPlatformSuperAdmin;
-  const isAuthorized = (isPlatform || isSuperAdmin || isPlatformSuperAdmin) && canViewObservability;
+  const canViewObservability = hasPerm || isSuperUser || isPlatformSuperUser;
+  const isAuthorized = (isPlatform || isSuperUser || isPlatformSuperUser) && canViewObservability;
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [timeRange, setTimeRange] = useState<"1h" | "24h" | "7d">("24h");
   const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);

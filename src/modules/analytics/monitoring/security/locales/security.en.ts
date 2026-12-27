@@ -35,9 +35,9 @@ export const en = {
     },
     attention: {
       title: "Security Attention & Signals",
-      description: "Authoritative security signals and anomalies requiring administrator review",
+      description: "Authoritative security signals and anomalies requiring operator review",
       viewAll: "View All in Audit",
-      noSignals: "No security signals currently require administrator attention.",
+      noSignals: "No security signals currently require operator attention.",
     },
     authMethods: {
       title: "Authentication Methods",

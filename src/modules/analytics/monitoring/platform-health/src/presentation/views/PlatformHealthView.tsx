@@ -48,7 +48,7 @@ export function PlatformHealthView() {
           </CardTitle>
           <CardDescription className="text-nx-ink-3">
             {t("platformHealth.forbidden.description") ||
-              "Platform Observability is strictly restricted to global Platform SuperAdmins with observability.view permission."}
+              "Platform Observability is strictly restricted to global Platform SuperUsers with observability.view permission."}
           </CardDescription>
         </Card>
       </div>

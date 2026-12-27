@@ -57,7 +57,7 @@ export class SecurityMapper {
       entityType: dto.entityType,
       entityId: dto.entityId,
       username: dto.username,
-      isAdmin: dto.isAdmin ?? false,
+      isOperationalUser: dto.isOperationalUser ?? false,
       ipAddress: dto.ipAddress,
       isSuccess: dto.isSuccess ?? true,
       errorMessage: dto.errorMessage,
