@@ -12,7 +12,7 @@
  * `"HTTP 422"`. The server's own sentence and — far more importantly — its `errorCode` are still
  * there, sitting unread inside the blob it attached as `error.details`.
  *
- * Left alone, that turns the row-cap REFUSAL into `HTTP 422`. An admin with more than
+ * Left alone, that turns the row-cap REFUSAL into `HTTP 422`. An user with more than
  * `MaxExportRows` definitions would be told a number, when what the server actually said was "this
  * export was refused, narrow it to one entity type". That is the difference between an actionable
  * answer and a bug report, so this service reads the blob back into JSON and rebuilds the real
@@ -127,7 +127,7 @@ export class DefinitionExportService implements IDefinitionExportService {
     } catch (error) {
       // An external download manager that took the stream means the file WAS captured. Passed
       // through untranslated so the view model can report it as the success it is, rather than
-      // wrapped in a failure that would tell the admin their export failed while it sat in their
+      // wrapped in a failure that would tell the user their export failed while it sat in their
       // downloads folder.
       if (error instanceof DownloadInterceptedError) throw error;
       throw await toFailure(error);

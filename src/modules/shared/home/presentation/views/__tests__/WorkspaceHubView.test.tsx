@@ -94,8 +94,8 @@ vi.mock("@core/store/useAppStore", () => ({
     selector({ user: { firstName: "Seif", username: "seif" } }),
 }));
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => ({
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => ({
     activeTenantId: mockActiveTenantId,
     activeTenantName: mockActiveTenantId ? "Al Ahly SC" : null,
     isPlatform: mockActiveTenantId === null,
@@ -449,7 +449,7 @@ describe("WorkspaceHubView — V05.1 Adaptive Hub Launchpad", () => {
     expect(mockSwitchWorkspace).toHaveBeenCalledWith("academy");
   });
 
-  it("shows locked upgrade section for billing admins, renders impersonation notice, and shows toast on pin error", async () => {
+  it("shows locked upgrade section for billing users, renders impersonation notice, and shows toast on pin error", async () => {
     expect(homeEn.workspaceHub.launchpad.quickJumpTitle).toBe("Quick jump pages");
     expect(homeEn.workspaceHub.launchpad.availableToUnlock).toBe("Available to unlock");
 
@@ -494,15 +494,15 @@ describe("WorkspaceHubView — V05.1 Adaptive Hub Launchpad", () => {
     expect(screen.getByText("workspaceHub.emptyStateHint")).toBeInTheDocument();
   });
 
-  it("never renders TenantOnly workspaces, Upgrade badges, or Available to unlock section in Platform context even for billing admins", () => {
+  it("never renders TenantOnly workspaces, Upgrade badges, or Available to unlock section in Platform context even for billing users", () => {
     mockActiveTenantId = null;
     mockPermissions = [
       SYSTEM_PERMISSIONS.BILLING_DASHBOARD_VIEW,
       SYSTEM_PERMISSIONS.BILLING_MANAGE,
     ];
     mockWorkspaceGroups = [
-      makeWorkspace("admin", "Administration", {
-        workspaceType: "Admin",
+      makeWorkspace("user", "Operations", {
+        workspaceType: "User",
         contextScope: "Both",
         workspaceSortOrder: 1,
         isPinned: true,
@@ -527,7 +527,7 @@ describe("WorkspaceHubView — V05.1 Adaptive Hub Launchpad", () => {
 
     const cards = screen.getAllByTestId("hub-workspace-card");
     expect(cards).toHaveLength(1);
-    expect(cards[0]).toHaveTextContent("Administration");
+    expect(cards[0]).toHaveTextContent("Operations");
 
     expect(screen.queryByText("Venue")).not.toBeInTheDocument();
     expect(screen.queryByText("CRM")).not.toBeInTheDocument();

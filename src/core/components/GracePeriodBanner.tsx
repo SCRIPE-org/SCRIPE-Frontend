@@ -52,7 +52,7 @@ export function GracePeriodBanner() {
   const editionName = useAppStore((s) => s.editionName);
   const user = useAppStore((s) => s.user);
 
-  // System admins (tenantId=null) don't have subscriptions — never show
+  // System users (tenantId=null) don't have subscriptions — never show
   if (!user?.tenantId) return null;
 
   // Only show for PastDue with a grace phase

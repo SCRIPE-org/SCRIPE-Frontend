@@ -45,7 +45,7 @@ export function useContactDetailViewModel(contactId: string) {
         const res = await repo.getAccounts({ page: 1, pageSize: 50 }).catch(() => null);
         return (res?.items ?? []).map((a) => ({
           id: a.id,
-          displayName: a.partyLegalNameEn || a.partyLegalNameAr || "Commercial Account",
+          displayName: a.contactLegalNameEn || a.contactLegalNameAr || "Commercial Account",
         }));
       },
       enabled: isScopeReady,

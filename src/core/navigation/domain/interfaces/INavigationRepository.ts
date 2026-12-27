@@ -13,7 +13,7 @@ import type {
 } from "../entities/LandingTargetCatalog";
 import type { NavigationData } from "../entities/NavigationData";
 import type { WorkspaceGroupData } from "../entities/WorkspaceGroup";
-import type { AdminWorkspaceEntryPreference } from "../entities/WorkspaceEntryPreference";
+import type { UserWorkspaceEntryPreference } from "../entities/WorkspaceEntryPreference";
 
 export type RouteAccessState =
   | "authorized"
@@ -74,7 +74,7 @@ export interface INavigationRepository {
   /**
    * Phase 1 — Default workspace load (login / hard reload).
    *
-   * Fetches the default (admin) workspace menu tree + workspace group metadata.
+   * Fetches the default (user) workspace menu tree + workspace group metadata.
    * No workspace stubs are fetched separately — groups come in this response.
    *
    * Backend: GET /menus/navigation  (no workspace param)
@@ -121,7 +121,7 @@ export interface INavigationRepository {
   fetchLandingTargetCatalog(scopeMode?: LandingTargetScopeMode): Promise<LandingTargetCatalog>;
 
   /**
-   * Sets or updates the current admin's personal start page preference for a workspace
+   * Sets or updates the current user's personal start page preference for a workspace
    * inside the active context.
    *
    * Backend: PUT /account/preferences/workspace-entries/{workspaceKey}
@@ -130,10 +130,10 @@ export interface INavigationRepository {
     workspaceKey: string,
     target: string,
     rowVersion?: string | null,
-  ): Promise<AdminWorkspaceEntryPreference>;
+  ): Promise<UserWorkspaceEntryPreference>;
 
   /**
-   * Resets (deletes) the current admin's personal start page override for a workspace
+   * Resets (deletes) the current user's personal start page override for a workspace
    * inside the active context so role/default resolution applies again.
    *
    * Backend: DELETE /account/preferences/workspace-entries/{workspaceKey}

@@ -4,7 +4,7 @@
 export { SignupContentView } from "./src/presentation/views/SignupContentView";
 export { useSignupContentViewModel } from "./src/presentation/viewmodels/useSignupContentViewModel";
 export type {
-  AdminSignupContent,
+  UserSignupContent,
   TrustMark,
   CustomerLogo,
   WelcomeContent,

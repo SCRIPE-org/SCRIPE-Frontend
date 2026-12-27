@@ -99,8 +99,8 @@ export function PatCreatePageView() {
     (patQuota.remaining ?? Math.max(0, patQuota.maxLimit - patQuota.activeCount)) <= 0,
   );
 
-  const isPlatformAdmin = principalContext?.principalKind === "PlatformAdmin";
-  const ownerScopeLabel = isPlatformAdmin
+  const isPlatformUser = principalContext?.principalKind === "PlatformUser";
+  const ownerScopeLabel = isPlatformUser
     ? principalContext?.controlPlaneLabel || t("profile.rail.globalControlPlane")
     : principalContext?.activeTenantName || t("profile.integrations.tenantScopeBadge");
 
@@ -202,7 +202,7 @@ export function PatCreatePageView() {
               tokenName={tokenName}
               description={description}
               expiresInDays={expiresInDays}
-              isPlatformAdmin={isPlatformAdmin}
+              isPlatformUser={isPlatformUser}
               ownerScopeLabel={ownerScopeLabel}
               nameError={nameError}
               onTokenNameChange={(val) => {

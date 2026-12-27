@@ -1,7 +1,7 @@
 import { test, expect, Page } from "@playwright/test";
 import * as path from "path";
 import * as fs from "fs";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 const BRAIN_DIR =
   "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\bc0e2bae-b041-4251-886d-15b410eb0c42";
@@ -74,7 +74,7 @@ test.describe("CRM Kanban Drag-and-Drop Workflow Enforcement & Settings UAT (SCR
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    // 1. Super Admin Login
+    // 1. Super User Login
     await page.goto("/login");
     await page.waitForLoadState("domcontentloaded");
 
@@ -82,7 +82,7 @@ test.describe("CRM Kanban Drag-and-Drop Workflow Enforcement & Settings UAT (SCR
     const passwordInput = page.locator("#password");
     await expect(identifierInput).toBeVisible({ timeout: 15_000 });
     await identifierInput.fill("ahly.admin@scripe-dev.local");
-    await passwordInput.fill(getDevAdminPassword());
+    await passwordInput.fill(getDevUserPassword());
 
     for (let loginAttempt = 0; loginAttempt < 5; loginAttempt++) {
       const submitBtn = page.locator("form button[type='submit']").first();

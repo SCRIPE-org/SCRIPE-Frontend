@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
 import { resolveIntlLocale } from "@core/common/utils";
-import { otherPartyId, profileDate } from "./contactProfileDisplay";
+import { otherContactId, profileDate } from "./contactProfileDisplay";
 it("links the counterparty for either direction of representation", () => {
-  expect(otherPartyId("org", "person", "org")).toBe("person");
-  expect(otherPartyId("org", "org", "person")).toBe("person");
+  expect(otherContactId("org", "person", "org")).toBe("person");
+  expect(otherContactId("org", "org", "person")).toBe("person");
 });
 it.each(["en", "ar"])("keeps calendar birth dates in %s independent of local time", (lang) => {
   const expected = new Intl.DateTimeFormat(resolveIntlLocale(lang), {

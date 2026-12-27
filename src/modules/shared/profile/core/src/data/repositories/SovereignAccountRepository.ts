@@ -140,7 +140,7 @@ export class SovereignAccountRepository implements ISovereignAccountRepository {
     const payload = buildBreakGlassPayload(data);
     const res = await this.api.post<unknown>(PROFILE_ENDPOINTS.ACCOUNT.DELEGATIONS, payload);
     return mapCreatedDelegation(res, {
-      delegateAdminId: "",
+      delegateUserId: "",
       delegateDisplayName: "",
       delegationType: "BreakGlass",
       grantedScopes: data.permissions,

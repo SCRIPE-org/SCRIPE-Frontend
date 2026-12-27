@@ -70,8 +70,8 @@ describe("TenantContextProvider", () => {
       permissions: ["tenants.drill_down"],
       roles: [],
       user: {
-        id: "platform-admin-1",
-        username: "platform.admin",
+        id: "platform-user-1",
+        username: "platform.user",
         isProtected: false,
         tenantId: null,
       } as never,
@@ -246,14 +246,14 @@ describe("TenantContextProvider", () => {
       roles: [
         {
           roleId: "r1",
-          roleName: "System Super Admin",
-          roleCode: "SYSTEM_SUPER_ADMIN",
+          roleName: "System Super User",
+          roleCode: "SYSTEM_SUPER_USER",
           inheritedPermissions: [],
         },
       ],
       user: {
         id: "sa-1",
-        username: "admin",
+        username: "user",
         isProtected: true,
         tenantId: null,
       } as never,
@@ -261,7 +261,7 @@ describe("TenantContextProvider", () => {
 
     mockGetCurrentPrincipal.mockResolvedValue({
       id: "sa-1",
-      username: "admin",
+      username: "user",
       isProtected: true,
       tenantId: "holding-1",
       roles: [

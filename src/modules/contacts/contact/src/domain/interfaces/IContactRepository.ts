@@ -7,7 +7,7 @@ import type { Contact, ContactLookup } from "../entities/Contact";
 import type { ContactProfile } from "../entities/ContactProfile";
 
 /**
- * Parameters for listing parties
+ * Parameters for listing contacts
  */
 export interface ContactListParams {
   page: number;
@@ -18,7 +18,7 @@ export interface ContactListParams {
 }
 
 /**
- * Parameters for creating a person party
+ * Parameters for creating a person contact
  */
 export interface CreatePersonParams {
   fullName: string;
@@ -31,11 +31,11 @@ export interface CreatePersonParams {
   phone?: string;
   email?: string;
   idempotencyKey?: string;
-  onContactPointFailure?: (error: Error, partyId: string) => void;
+  onContactPointFailure?: (error: Error, contactId: string) => void;
 }
 
 /**
- * Parameters for creating an organization party
+ * Parameters for creating an organization contact
  */
 export interface CreateOrganizationParams {
   displayName?: string;
@@ -44,14 +44,14 @@ export interface CreateOrganizationParams {
   phone?: string;
   email?: string;
   idempotencyKey?: string;
-  onContactPointFailure?: (error: Error, partyId: string) => void;
+  onContactPointFailure?: (error: Error, contactId: string) => void;
 }
 
 /**
- * Parameters for adding a contact point to a party
+ * Parameters for adding a contact point to a contact
  */
 export interface AddContactPointParams {
-  partyId: string;
+  contactId: string;
   type: string;
   value: string;
   isPrimary?: boolean;
@@ -59,21 +59,21 @@ export interface AddContactPointParams {
 }
 
 /**
- * Parameters for adding a role to a party
+ * Parameters for adding a role to a contact
  */
 export interface AddContactRoleParams {
-  partyId: string;
+  contactId: string;
   roleType: string;
   validFrom?: string;
   validTo?: string;
 }
 
 /**
- * Parameters for adding a relationship between parties
+ * Parameters for adding a relationship between contacts
  */
 export interface AddContactRelationshipParams {
-  sourcePartyId: string;
-  targetPartyId: string;
+  sourceContactId: string;
+  targetContactId: string;
   relationshipType: string;
   validFrom?: string;
   validTo?: string;
@@ -130,7 +130,7 @@ export interface IContactRepository {
     totalCount: number;
   }>;
   update(id: string, data: Record<string, unknown>): Promise<void>;
-  updatePartyName(
+  updateContactName(
     id: string,
     displayName: string,
     options?: { type?: string; fullName?: string; rowVersion?: string | null },
@@ -162,7 +162,7 @@ export interface IContactRepository {
   updateContactPoint(
     id: string,
     params: {
-      partyId: string;
+      contactId: string;
       type: string;
       value: string;
       isPrimary?: boolean;

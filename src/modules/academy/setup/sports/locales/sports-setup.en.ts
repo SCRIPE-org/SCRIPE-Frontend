@@ -31,7 +31,7 @@ export const en = {
         searchPlaceholder: "Search sport or discipline...",
         emptySearch: "No sports match your search.",
         canonicalUnavailable:
-          "The canonical SportsCore registry is empty. Ask an administrator to run the approved SportsCore production seed before configuring Academy sports.",
+          "The canonical SportsCore registry is empty. Ask an operator to run the approved SportsCore production seed before configuring Academy sports.",
         disciplinesAndPrograms: "{disciplines} disciplines · {programs} programs",
       },
       config: {
@@ -69,7 +69,7 @@ export const en = {
         allEnabled: "All matching canonical sports are already enabled.",
         noMatches: "No canonical sports match this search.",
         canonicalUnavailable:
-          "No canonical sports are available. Refreshing cannot create global taxonomy; an administrator must run the approved SportsCore seed.",
+          "No canonical sports are available. Refreshing cannot create global taxonomy; an operator must run the approved SportsCore seed.",
         alreadyEnabledTitle: "Already Enabled ({count})",
         codeLabel: "Code: {code}",
       },

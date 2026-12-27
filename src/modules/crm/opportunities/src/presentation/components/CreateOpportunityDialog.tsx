@@ -18,37 +18,37 @@ import { useCrmWorkflowsStore } from "@modules/crm/types";
 import type { CreateOpportunityInput } from "../../domain/entities/OpportunityEntity";
 import {
   CreateOpportunityContactStageFields,
-  type OpportunityPartyOption,
+  type OpportunityContactOption,
   type OpportunityStageOption,
 } from "./CreateOpportunityContactStageFields";
 import { CreateOpportunityTitleAmountFields } from "./CreateOpportunityTitleAmountFields";
 import { OpportunityConversionPreviewBanner } from "./OpportunityConversionPreviewBanner";
 
-/** Re-exported party lookup option type for opportunity creation forms. */
-export type { OpportunityPartyOption };
+/** Re-exported contact lookup option type for opportunity creation forms. */
+export type { OpportunityContactOption };
 
 /** Props for `CreateOpportunityDialog`. */
 export interface CreateOpportunityDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (input: CreateOpportunityInput) => Promise<boolean>;
-  onLookupParties?: (search?: string) => Promise<OpportunityPartyOption[]>;
+  onLookupContacts?: (search?: string) => Promise<OpportunityContactOption[]>;
   initialAccountId?: string;
-  initialPartyId?: string;
-  initialPartyLabel?: string;
+  initialContactId?: string;
+  initialContactLabel?: string;
   initialStageKey?: string;
   isSubmitting?: boolean;
   submitError?: string | null;
 }
 
-/** Modal dialog for creating a new commercial Opportunity with party and currency preview. */
+/** Modal dialog for creating a new commercial Opportunity with contact and currency preview. */
 export function CreateOpportunityDialog({
   open,
   onOpenChange,
   onSubmit,
   initialAccountId,
-  initialPartyId,
-  initialPartyLabel,
+  initialContactId,
+  initialContactLabel,
   initialStageKey,
   isSubmitting = false,
   submitError,
@@ -65,7 +65,7 @@ export function CreateOpportunityDialog({
       stageKey: s.stageKey,
       labelEn: s.labelEn,
       labelAr: s.labelAr,
-      requiresParty: Boolean(s.requiresVerifiedParty || s.requiredExitFields?.includes("partyId")),
+      requiresContact: Boolean(s.requiresVerifiedContact || s.requiredExitFields?.includes("canonicalContactId")),
     }));
   const defaultStageKey = stageOptions[0]?.stageKey || "default.discovery";
 
@@ -77,17 +77,17 @@ export function CreateOpportunityDialog({
     targetCloseDate: "",
     dealKind: "NewBusiness",
     directCreateRationale: "",
-    partyId: initialPartyId || "",
+    canonicalContactId: initialContactId || "",
     accountId: initialAccountId || "",
   });
 
-  const [selectedPartyLabel, setSelectedPartyLabel] = useState(initialPartyLabel || "");
+  const [selectedContactLabel, setSelectedContactLabel] = useState(initialContactLabel || "");
   const [customFieldValues, setCustomFieldValues] = useState<Record<string, unknown>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [prevOpenSyncKey, setPrevOpenSyncKey] = useState("");
 
   const syncKey = open
-    ? `${defaultStageKey}:${initialStageKey ?? ""}:${defaultDealCurrency}:${baseCurrency}:${initialAccountId ?? ""}:${initialPartyId ?? ""}:${initialPartyLabel ?? ""}`
+    ? `${defaultStageKey}:${initialStageKey ?? ""}:${defaultDealCurrency}:${baseCurrency}:${initialAccountId ?? ""}:${initialContactId ?? ""}:${initialContactLabel ?? ""}`
     : "";
   if (syncKey && syncKey !== prevOpenSyncKey) {
     setPrevOpenSyncKey(syncKey);
@@ -100,17 +100,17 @@ export function CreateOpportunityDialog({
       ...prev,
       currencyCode: prev.currencyCode || defaultDealCurrency || baseCurrency || "SAR",
       targetStageKey: requestedStage ?? (hasStage ? prev.targetStageKey : defaultStageKey),
-      partyId: initialPartyId || prev.partyId || "",
+      canonicalContactId: initialContactId || prev.canonicalContactId || "",
       accountId: initialAccountId || prev.accountId || "",
     }));
-    if (initialPartyLabel) setSelectedPartyLabel(initialPartyLabel);
+    if (initialContactLabel) setSelectedContactLabel(initialContactLabel);
   } else if (!open && prevOpenSyncKey !== "") {
     setPrevOpenSyncKey("");
   }
 
   const selectedStage = stageOptions.find((s) => s.stageKey === formData.targetStageKey);
-  const isStagePartyRequired = Boolean(
-    selectedStage?.requiresParty ||
+  const isStageContactRequired = Boolean(
+    selectedStage?.requiresContact ||
     formData.targetStageKey === "default.proposal" ||
     formData.targetStageKey === "default.negotiation",
   );
@@ -125,23 +125,23 @@ export function CreateOpportunityDialog({
     ) {
       errs.estimatedAmount = t("crmOpportunities.dialogs.create.amountRequired");
     }
-    if (isStagePartyRequired && !formData.partyId?.trim() && !formData.accountId?.trim()) {
-      errs.partyId = t("crmOpportunities.dialogs.create.partyRequiredError");
+    if (isStageContactRequired && !formData.canonicalContactId?.trim() && !formData.accountId?.trim()) {
+      errs.canonicalContactId = t("crmOpportunities.dialogs.create.contactRequiredError");
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
-  const handleSelectParty = (selectedPartyId: string, item?: CrmEntitySearchItem) => {
-    if (!selectedPartyId) {
-      setSelectedPartyLabel("");
-      setFormData((prev) => ({ ...prev, partyId: "", accountId: "" }));
+  const handleSelectContact = (selectedContactId: string, item?: CrmEntitySearchItem) => {
+    if (!selectedContactId) {
+      setSelectedContactLabel("");
+      setFormData((prev) => ({ ...prev, canonicalContactId: "", accountId: "" }));
       return;
     }
-    setSelectedPartyLabel(item ? (isRtl && item.labelAr ? item.labelAr : item.label) : "");
+    setSelectedContactLabel(item ? (isRtl && item.labelAr ? item.labelAr : item.label) : "");
     setFormData((prev) => ({
       ...prev,
-      partyId: item?.partyId || selectedPartyId,
+      canonicalContactId: item?.canonicalContactId || selectedContactId,
       accountId: item?.accountId || undefined,
     }));
   };
@@ -161,7 +161,7 @@ export function CreateOpportunityDialog({
         : undefined,
       dealKind: formData.dealKind || "NewBusiness",
       directCreateRationale: formData.directCreateRationale?.trim() || undefined,
-      partyId: formData.partyId?.trim() || undefined,
+      canonicalContactId: formData.canonicalContactId?.trim() || undefined,
       accountId: formData.accountId?.trim() || undefined,
       customFieldValues,
     };
@@ -177,16 +177,16 @@ export function CreateOpportunityDialog({
         targetCloseDate: "",
         dealKind: "NewBusiness",
         directCreateRationale: "",
-        partyId: "",
+        canonicalContactId: "",
         accountId: "",
       });
-      setSelectedPartyLabel("");
+      setSelectedContactLabel("");
       setCustomFieldValues({});
       setErrors({});
     }
   };
 
-  const isProposalOrLater = isStagePartyRequired;
+  const isProposalOrLater = isStageContactRequired;
   const preview = getConversionPreview(formData.estimatedAmount || 0, formData.currencyCode);
 
   return (
@@ -228,8 +228,8 @@ export function CreateOpportunityDialog({
             formData={formData}
             onChangeFormData={setFormData}
             stageOptions={stageOptions}
-            selectedPartyLabel={selectedPartyLabel}
-            onSelectParty={handleSelectParty}
+            selectedContactLabel={selectedContactLabel}
+            onSelectContact={handleSelectContact}
             isProposalOrLater={isProposalOrLater}
             errors={errors}
             customFieldValues={customFieldValues}

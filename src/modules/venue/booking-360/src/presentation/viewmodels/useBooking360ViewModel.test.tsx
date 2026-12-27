@@ -13,8 +13,8 @@ const detail = {
   requestedStartUtc: "2026-09-10T07:00:00Z",
   requestedEndUtc: "2026-09-10T08:00:00Z",
   quantity: 2,
-  customerPartyId: "party-1",
-  payerPartyId: "payer-1",
+  customerContactId: "contact-1",
+  payerContactId: "payer-1",
   priceSnapshotId: null,
   createdAt: "2026-09-10T06:00:00Z",
   modifiedAt: null,
@@ -53,7 +53,7 @@ function container(overrides: Record<string, unknown> = {}) {
     customerRepository: {
       getById: vi
         .fn()
-        .mockResolvedValue({ id: "party-1", type: "Person", displayName: "Mona Hassan" }),
+        .mockResolvedValue({ id: "contact-1", type: "Person", displayName: "Mona Hassan" }),
     },
     schedulableResourceRepository: {
       getById: vi.fn().mockResolvedValue({
@@ -88,7 +88,7 @@ function container(overrides: Record<string, unknown> = {}) {
 describe("useBooking360ViewModel", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("loads one reservation and composes exact Party, resource, profile, and Facility identities", async () => {
+  it("loads one reservation and composes exact Contact, resource, profile, and Facility identities", async () => {
     const value = container();
     vi.mocked(getVenueContainer).mockReturnValue(value as never);
     const { result } = renderHook(() =>
@@ -110,14 +110,14 @@ describe("useBooking360ViewModel", () => {
     });
     expect(result.current.state.resource).toEqual({ name: "Court 1" });
     expect(result.current.state.facility).toEqual({ id: "facility-1", name: "Downtown" });
-    expect(value.customerRepository.getById).toHaveBeenCalledWith("party-1");
+    expect(value.customerRepository.getById).toHaveBeenCalledWith("contact-1");
     expect(value.schedulableResourceRepository.getById).toHaveBeenCalledWith("resource-1");
     expect(value.facilityResourceProfileRepository.getById).toHaveBeenCalledOnce();
   });
 
-  it("keeps the core booking usable when Party enrichment fails", async () => {
+  it("keeps the core booking usable when Contact enrichment fails", async () => {
     const value = container({
-      customerRepository: { getById: vi.fn().mockRejectedValue(new Error("party unavailable")) },
+      customerRepository: { getById: vi.fn().mockRejectedValue(new Error("contact unavailable")) },
     });
     vi.mocked(getVenueContainer).mockReturnValue(value as never);
     const { result } = renderHook(() =>
@@ -190,7 +190,7 @@ describe("useBooking360ViewModel", () => {
       expect.objectContaining({
         offeringId: "offering-1",
         resourceId: "resource-1",
-        partyId: "payer-1",
+        contactId: "payer-1",
       }),
     );
     expect(confirm).toHaveBeenCalledWith("reservation-1", expect.any(String), "quote-1");

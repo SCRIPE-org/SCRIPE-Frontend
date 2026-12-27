@@ -103,7 +103,7 @@ export function useSecurityDashboardViewModel() {
     retry: 2,
   });
 
-  // 5. Active admin sessions
+  // 5. Active user sessions
   const sessionsQuery = useQuery({
     queryKey: securityKeys.sessions(tenantId),
     queryFn: () => repo.getSessions(),
@@ -112,7 +112,7 @@ export function useSecurityDashboardViewModel() {
     retry: 2,
   });
 
-  // 6. Overall dashboard summary (total admins, active admins, logins today)
+  // 6. Overall dashboard summary (total users, active users, logins today)
   const summaryQuery = useQuery({
     queryKey: securityKeys.summary(tenantId),
     queryFn: () => repo.getDashboardSummary(),
@@ -122,9 +122,9 @@ export function useSecurityDashboardViewModel() {
   });
 
   // 7. Users list for MFA adoption verification
-  const adminsQuery = useQuery({
+  const usersQuery = useQuery({
     queryKey: securityKeys.users(tenantId),
-    queryFn: () => repo.getAdmins(100),
+    queryFn: () => repo.getUsers(100),
     staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false,
     retry: 1,
@@ -174,12 +174,12 @@ export function useSecurityDashboardViewModel() {
       }
     }
 
-    // Admins and MFA
-    const adminItems = adminsQuery.data?.items ?? [];
-    const totalAdmins =
-      adminsQuery.data?.totalCount || summaryQuery.data?.totalAdmins || adminItems.length || 1;
-    const mfaEnabledCount = adminItems.filter((a) => Boolean(a.isTwoFactorEnabled)).length;
-    const mfaAdoptionRate = totalAdmins > 0 ? Math.round((mfaEnabledCount / totalAdmins) * 100) : 0;
+    // Users and MFA
+    const userItems = usersQuery.data?.items ?? [];
+    const totalUsers =
+      usersQuery.data?.totalCount || summaryQuery.data?.totalUsers || userItems.length || 1;
+    const mfaEnabledCount = userItems.filter((a) => Boolean(a.isTwoFactorEnabled)).length;
+    const mfaAdoptionRate = totalUsers > 0 ? Math.round((mfaEnabledCount / totalUsers) * 100) : 0;
 
     const activeSessionsCount = sessionsQuery.data?.length ?? 0;
 
@@ -200,7 +200,7 @@ export function useSecurityDashboardViewModel() {
       totalAuthentications: totalAuth,
       mfaAdoptionRate,
       mfaEnabledCount,
-      totalAdmins,
+      totalUsers,
       activeSessionsCount,
       failedLoginsCount: totalFailed,
       securityEventsCount: totalSecurityEvents,
@@ -210,7 +210,7 @@ export function useSecurityDashboardViewModel() {
   }, [
     loginActivityQuery.data,
     securityEventsQuery.data,
-    adminsQuery.data,
+    usersQuery.data,
     summaryQuery.data,
     sessionsQuery.data,
   ]);
@@ -258,7 +258,7 @@ export function useSecurityDashboardViewModel() {
         signals.push({
           id: `evt-priv-${e.latestOccurrence}`,
           title: `Unauthorized privilege escalation intercepted`,
-          description: `${e.count} attempts to assume elevated administrative permissions were blocked.`,
+          description: `${e.count} attempts to assume elevated operational permissions were blocked.`,
           type: "PrivilegeEscalation",
           severity: "critical",
           timestamp: e.latestOccurrence || new Date().toISOString(),
@@ -315,7 +315,7 @@ export function useSecurityDashboardViewModel() {
         name: "MFA (TOTP / Authenticator)",
         coverage: `${kpis.mfaAdoptionRate}%`,
         adoptionPercentage: kpis.mfaAdoptionRate,
-        details: `${kpis.mfaEnabledCount} of ${kpis.totalAdmins} eligible users enrolled`,
+        details: `${kpis.mfaEnabledCount} of ${kpis.totalUsers} eligible users enrolled`,
         status: "active",
       },
       {
@@ -377,7 +377,7 @@ export function useSecurityDashboardViewModel() {
     recentChangesQuery.refetch();
     sessionsQuery.refetch();
     summaryQuery.refetch();
-    adminsQuery.refetch();
+    usersQuery.refetch();
   }, [
     securityEventsQuery,
     loginActivityQuery,
@@ -385,7 +385,7 @@ export function useSecurityDashboardViewModel() {
     recentChangesQuery,
     sessionsQuery,
     summaryQuery,
-    adminsQuery,
+    usersQuery,
   ]);
 
   const isRefetching =

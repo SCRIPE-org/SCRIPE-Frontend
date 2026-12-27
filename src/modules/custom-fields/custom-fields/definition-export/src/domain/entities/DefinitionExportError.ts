@@ -8,7 +8,7 @@
  * stops at row 10,000 reads as a complete answer to whoever opens it. That refusal arrives as a 422,
  * which is indistinguishable from "something broke" unless the client keeps the error CODE.
  *
- * An admin who hits the cap needs to know their export was refused and how to narrow it. Telling
+ * An user who hits the cap needs to know their export was refused and how to narrow it. Telling
  * them "couldn't export the definitions" would be a lie of omission about a working system, and
  * would send them looking for a fault that does not exist. So the code survives the trip from the
  * wire into the domain, and the view model branches on it.
@@ -51,7 +51,7 @@ export class DefinitionExportError extends Error {
    * True when the export was REFUSED for exceeding the row cap.
    *
    * The one failure that must never render as a generic error. Nothing is broken, no retry will
-   * help, and the remedy — narrow the scope to a single entity type — is something only the admin
+   * help, and the remedy — narrow the scope to a single entity type — is something only the user
    * can do.
    */
   get isRowCapRefusal(): boolean {

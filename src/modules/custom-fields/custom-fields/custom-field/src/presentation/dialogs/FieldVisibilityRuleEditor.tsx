@@ -5,7 +5,7 @@ import { Code } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { CustomField } from "../../domain/entities/CustomField";
-import type { FieldVisibilityRuleAdmin } from "../../domain/entities/FieldInsight";
+import type { FieldVisibilityRuleUser } from "../../domain/entities/FieldInsight";
 import { useFieldVisibilityRuleEditorState } from "./useFieldVisibilityRuleEditorState";
 import { FieldVisibilityRuleFormFields } from "./FieldVisibilityRuleFormFields";
 
@@ -13,7 +13,7 @@ import { FieldVisibilityRuleFormFields } from "./FieldVisibilityRuleFormFields";
  * Documentation for module export
  */
 export interface FieldVisibilityRuleEditorProps {
-  editingRule: FieldVisibilityRuleAdmin | null;
+  editingRule: FieldVisibilityRuleUser | null;
   siblingFields: readonly CustomField[];
   isSiblingFieldsLoading: boolean;
   isBusy: boolean;

@@ -16,7 +16,7 @@ import { AlertTriangle, Loader2 } from "lucide-react";
 import type { Contact } from "../../../domain/entities/Contact";
 
 interface DeleteContactDialogProps {
-  party: Contact | null;
+  contact: Contact | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: (id: string) => Promise<void>;
@@ -24,10 +24,10 @@ interface DeleteContactDialogProps {
 }
 
 /**
- * Confirmation dialog for soft-deleting a party record.
+ * Confirmation dialog for soft-deleting a contact record.
  */
 export function DeleteContactDialog({
-  party,
+  contact,
   open,
   onOpenChange,
   onConfirm,
@@ -38,17 +38,17 @@ export function DeleteContactDialog({
   const [error, setError] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  if (!party) return null;
+  if (!contact) return null;
 
   const handleConfirm = async () => {
     try {
       setIsDeleting(true);
       setError(null);
-      await onConfirm(party.id);
+      await onConfirm(contact.id);
       onOpenChange(false);
       if (onSuccess) onSuccess();
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Failed to delete party";
+      const message = err instanceof Error ? err.message : "Failed to delete contact";
       setError(message);
     } finally {
       setIsDeleting(false);
@@ -65,9 +65,9 @@ export function DeleteContactDialog({
             </div>
             <div>
               <DialogTitle className="text-destructive">
-                {t("party.dialog.deleteTitle")}
+                {t("contact.dialog.deleteTitle")}
               </DialogTitle>
-              <DialogDescription>{t("party.dialog.deleteWarning")}</DialogDescription>
+              <DialogDescription>{t("contact.dialog.deleteWarning")}</DialogDescription>
             </div>
           </div>
         </DialogHeader>
@@ -82,10 +82,10 @@ export function DeleteContactDialog({
           <div className="bg-nx-raised border-nx-line space-y-1.5 rounded-lg border p-3">
             <div className="text-xs text-nx-ink-3">Target Entity:</div>
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-nx-ink">{party.displayName}</span>
-              <Badge variant={party.isPerson ? "info" : "success"}>{party.type}</Badge>
+              <span className="font-semibold text-nx-ink">{contact.displayName}</span>
+              <Badge variant={contact.isPerson ? "info" : "success"}>{contact.type}</Badge>
             </div>
-            <div className="truncate font-mono text-xs text-nx-ink-3">ID: {party.id}</div>
+            <div className="truncate font-mono text-xs text-nx-ink-3">ID: {contact.id}</div>
           </div>
         </div>
 
@@ -96,16 +96,16 @@ export function DeleteContactDialog({
             onClick={() => onOpenChange(false)}
             disabled={isDeleting}
           >
-            {t("party.dialog.cancel")}
+            {t("contact.dialog.cancel")}
           </Button>
           <Button type="button" variant="destructive" onClick={handleConfirm} disabled={isDeleting}>
             {isDeleting ? (
               <>
                 <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                {t("party.dialog.deleteConfirmBtn")}...
+                {t("contact.dialog.deleteConfirmBtn")}...
               </>
             ) : (
-              t("party.dialog.deleteConfirmBtn")
+              t("contact.dialog.deleteConfirmBtn")
             )}
           </Button>
         </DialogFooter>

@@ -34,7 +34,7 @@ export interface GovernanceBreakGlassSectionProps {
 }
 
 /**
- * Role-aware Emergency Break-Glass card showing standing root notice for root admins
+ * Role-aware Emergency Break-Glass card showing standing root notice for root users
  * or policy-validated incident ticket, scope, and justification submission for eligible tenant operators.
  */
 export function GovernanceBreakGlassSection({

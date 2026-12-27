@@ -92,7 +92,7 @@ export function VenueCustomersView() {
 
   const [copiedId, setCopiedId] = useState(false);
 
-  const handleCopyPartyId = (id: string) => {
+  const handleCopyContactId = (id: string) => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       void navigator.clipboard.writeText(id);
       setCopiedId(true);
@@ -213,7 +213,7 @@ export function VenueCustomersView() {
               <div className="flex items-center gap-2">
                 <Button asChild size="sm" className="gap-1.5 font-semibold">
                   <Link
-                    href={`/venue/calendar?newBooking=true&customerPartyId=${encodeURIComponent(
+                    href={`/venue/calendar?newBooking=true&customerContactId=${encodeURIComponent(
                       selectedCustomer.id,
                     )}`}
                   >
@@ -345,7 +345,7 @@ export function VenueCustomersView() {
                         className="shrink-0 text-xs text-nx-accent"
                       >
                         <Link
-                          href={`/venue/calendar?newBooking=true&customerPartyId=${encodeURIComponent(
+                          href={`/venue/calendar?newBooking=true&customerContactId=${encodeURIComponent(
                             c.id,
                           )}`}
                           onClick={(e) => e.stopPropagation()}
@@ -476,7 +476,7 @@ export function VenueCustomersView() {
             </DetailSheetHeader>
 
             <DetailSheetBody className="space-y-6 p-6">
-              {/* Contact Information & Party ID */}
+              {/* Contact Information & Contact ID */}
               <div className="space-y-3 rounded-lg border border-nx-line bg-nx-surface p-4">
                 <h3 className="text-sm font-semibold text-nx-ink">
                   {t("venueCustomers.contact.title")}
@@ -486,25 +486,25 @@ export function VenueCustomersView() {
                   {/* Contact ID with copy button */}
                   <div className="flex items-center justify-between gap-2 rounded bg-nx-raised p-2 font-mono">
                     <div className="min-w-0">
-                      <span className="text-nx-ink-3">{t("venueCustomers.contact.partyId")}:</span>{" "}
+                      <span className="text-nx-ink-3">{t("venueCustomers.contact.contactId")}:</span>{" "}
                       <span className="font-semibold text-nx-ink">{selectedCustomer.id}</span>
                     </div>
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
-                      onClick={() => handleCopyPartyId(selectedCustomer.id)}
+                      onClick={() => handleCopyContactId(selectedCustomer.id)}
                       className="h-6 gap-1 px-2 text-[10px]"
                     >
                       {copiedId ? (
                         <>
                           <Check className="size-3 text-nx-accent" />
-                          <span>{t("venueCustomers.contact.copiedPartyId")}</span>
+                          <span>{t("venueCustomers.contact.copiedContactId")}</span>
                         </>
                       ) : (
                         <>
                           <Copy className="size-3 text-nx-ink-3" />
-                          <span>{t("venueCustomers.contact.copyPartyId")}</span>
+                          <span>{t("venueCustomers.contact.copyContactId")}</span>
                         </>
                       )}
                     </Button>
@@ -549,7 +549,7 @@ export function VenueCustomersView() {
               <div className="rounded-lg border border-nx-line bg-nx-surface p-4">
                 <Button asChild className="w-full gap-2 font-bold">
                   <Link
-                    href={`/venue/calendar?newBooking=true&customerPartyId=${encodeURIComponent(
+                    href={`/venue/calendar?newBooking=true&customerContactId=${encodeURIComponent(
                       selectedCustomer.id,
                     )}`}
                   >
@@ -596,7 +596,7 @@ export function VenueCustomersView() {
                       className="mt-2 text-xs text-nx-accent"
                     >
                       <Link
-                        href={`/venue/calendar?newBooking=true&customerPartyId=${encodeURIComponent(
+                        href={`/venue/calendar?newBooking=true&customerContactId=${encodeURIComponent(
                           selectedCustomer.id,
                         )}`}
                       >

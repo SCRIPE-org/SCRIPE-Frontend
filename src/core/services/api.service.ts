@@ -100,7 +100,7 @@ export class ApiService implements IApiService {
         Accept: "application/json",
         "ngrok-skip-browser-warning": "true",
       },
-      withCredentials: !isExternalCustomDomain(), // omit 3rd-party cookies on external custom domains
+      withCredentials: !isExternalCustomDomain(), // omit 3rd-contact cookies on external custom domains
     });
 
     // Public instance (no auth interceptors)

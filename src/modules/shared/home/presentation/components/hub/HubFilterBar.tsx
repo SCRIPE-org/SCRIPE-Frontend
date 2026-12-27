@@ -7,7 +7,7 @@
  *  - Always-visible search `<Input type="search">` filtering workspace cards live AND surfacing
  *    up to 6 deep Quick Jump pages (`<bdi dir="ltr">` routes) with keyboard Arrow/Enter/Escape.
  *  - Real Category `<Select>` (`@core/ui/select`, RTL-safe chevron) bound strictly to backend
- *    `workspaceType` (`"all" | "Admin" | "Module"`), rendered ONLY when both types are present.
+ *    `workspaceType` (`"all" | "User" | "Module"`), rendered ONLY when both types are present.
  *  - Reordered visually BEFORE Favorites on narrow screens (`<= 1180px`) via CSS Grid.
  */
 
@@ -21,7 +21,7 @@ import { DynamicIcon } from "@core/ui/layout/shared/dynamic-icon";
 import { cn } from "@core/common/utils";
 import styles from "./adaptive-hub.module.css";
 
-export type HubCategoryFilter = "all" | "Admin" | "Module";
+export type HubCategoryFilter = "all" | "User" | "Module";
 
 export interface HubFilterBarProps {
   query: string;
@@ -179,7 +179,7 @@ export function HubFilterBar({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t("workspaceHub.categories.all")}</SelectItem>
-            <SelectItem value="Admin">{t("workspaceHub.categories.admin")}</SelectItem>
+            <SelectItem value="User">{t("workspaceHub.categories.user")}</SelectItem>
             <SelectItem value="Module">{t("workspaceHub.categories.module")}</SelectItem>
           </SelectContent>
         </Select>

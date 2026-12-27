@@ -49,11 +49,11 @@ enum AuditEventType {
   RoleUnassigned = "RoleUnassigned",
   PermissionGranted = "PermissionGranted",
   PermissionRevoked = "PermissionRevoked",
-  AdminStatusChanged = "AdminStatusChanged",
-  BulkAdminDelete = "BulkAdminDelete",
-  BulkAdminStatusUpdate = "BulkAdminStatusUpdate",
+  UserStatusChanged = "UserStatusChanged",
+  BulkUserDelete = "BulkUserDelete",
+  BulkUserStatusUpdate = "BulkUserStatusUpdate",
   Impersonation = "Impersonation",
-  AdminTransfer = "AdminTransfer",
+  UserTransfer = "UserTransfer",
   TenantPermissionsUpdated = "TenantPermissionsUpdated",
   BulkTenantCascadeDelete = "BulkTenantCascadeDelete",
   Error = "Error",
@@ -61,11 +61,11 @@ enum AuditEventType {
 }
 
 enum EntityType {
-  Admin = "Admin",
+  User = "User",
   Role = "Role",
   Tenant = "Tenant",
   Menu = "Menu",
-  User = "User",
+  CustomerAccount = "CustomerAccount",
   Permission = "Permission",
   Auth = "Auth",
   AuditLog = "AuditLog",
@@ -114,13 +114,13 @@ const EVENT_TYPE_GROUPS: { key: string; members: AuditEventType[] }[] = [
     ],
   },
   {
-    key: "adminActions",
+    key: "userActions",
     members: [
-      AuditEventType.AdminStatusChanged,
-      AuditEventType.BulkAdminDelete,
-      AuditEventType.BulkAdminStatusUpdate,
+      AuditEventType.UserStatusChanged,
+      AuditEventType.BulkUserDelete,
+      AuditEventType.BulkUserStatusUpdate,
       AuditEventType.Impersonation,
-      AuditEventType.AdminTransfer,
+      AuditEventType.UserTransfer,
     ],
   },
   {

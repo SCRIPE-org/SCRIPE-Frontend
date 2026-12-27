@@ -58,7 +58,7 @@ export function renderOpportunityCardGridItem(
       <div className="border-t border-nx-line pt-3 flex items-center justify-between gap-2">
         <span className="text-xs text-nx-ink-3 truncate">
           {opp.accountDisplayName ||
-            opp.partyDisplayName ||
+            opp.canonicalContactDisplayName ||
             opp.primaryContactName ||
             (opp.dealKind === "NewBusiness" ? "New Business" : opp.dealKind)}
           {opp.ownerDisplayName ? ` · ${opp.ownerDisplayName}` : ""}
@@ -111,14 +111,14 @@ export function renderOpportunitySplitDetail(
           </div>
         </div>
         <div className="space-y-1">
-          <span className="text-nx-ink-3">{t("crmOpportunities.table.party")}</span>
+          <span className="text-nx-ink-3">{t("crmOpportunities.table.contact")}</span>
           <div className="font-medium text-nx-ink">
-            {opp.partyId || opp.accountId
+            {opp.canonicalContactId || opp.accountId
               ? opp.accountDisplayName ||
-                opp.partyDisplayName ||
+                opp.canonicalContactDisplayName ||
                 opp.primaryContactName ||
-                t("crmOpportunities.kanban.partyVerified")
-              : t("crmOpportunities.kanban.partyUnlinked")}
+                t("crmOpportunities.kanban.contactVerified")
+              : t("crmOpportunities.kanban.contactUnlinked")}
           </div>
         </div>
         {opp.ownerDisplayName && (

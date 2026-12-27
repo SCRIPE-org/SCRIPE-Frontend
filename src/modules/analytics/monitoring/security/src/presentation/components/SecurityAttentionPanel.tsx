@@ -95,7 +95,7 @@ export const SecurityAttentionPanel = memo(function SecurityAttentionPanel({
               </CardTitle>
               <CardDescription className="text-xs text-nx-ink-3">
                 {t("security.attention.description") ||
-                  "Authoritative security signals and anomalies requiring administrator review"}
+                  "Authoritative security signals and anomalies requiring operator review"}
               </CardDescription>
             </div>
           </div>
@@ -117,7 +117,7 @@ export const SecurityAttentionPanel = memo(function SecurityAttentionPanel({
           isEmpty={signals.length === 0}
           emptyMessage={
             t("security.attention.noSignals") ||
-            "No security signals currently require administrator attention."
+            "No security signals currently require operator attention."
           }
           emptyIcon={<CheckCircle2 className="h-8 w-8 text-success" />}
           skeletonType="rows"

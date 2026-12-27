@@ -9,8 +9,8 @@ This guide shows how to use the robust, enterprise-grade permission system that 
 ```
 ┌─────────────────────────────────────────────────────┐
 │  BACKEND (Source of Truth)                          │
-│  • Calculates permissions from Admin's roles        │
-│  • Returns flattened permissions[] in AdminResponse │
+│  • Calculates permissions from User's roles        │
+│  • Returns flattened permissions[] in UserResponse │
 │  • Enforces via [PermissionRequired] attributes     │
 └─────────────────────────────────────────────────────┘
                         ▼
@@ -57,16 +57,16 @@ When you need to check multiple permissions:
 ```tsx
 import { usePermissions } from "@core/hooks/use-permission";
 
-export function AdminDashboard() {
+export function UserDashboard() {
   const { has, hasAny, hasAll, permissions } = usePermissions();
 
   return (
     <div>
       {/* Single permission */}
-      {has("admins.create") && <CreateButton />}
+      {has("users.create") && <CreateButton />}
 
       {/* ANY of these permissions */}
-      {hasAny(["users.view", "admins.view"]) && <UserSection />}
+      {hasAny(["users.view", "users.view"]) && <UserSection />}
 
       {/* ALL of these permissions required */}
       {hasAll(["reports.view", "reports.export"]) && <ExportSection />}
@@ -113,15 +113,15 @@ export function ProductPage() {
 The easiest way - just specify the `resource` name:
 
 ```tsx
-const adminsConfig: CrudConfig<Admin> = {
-  titleKey: "admins.title",
-  subtitleKey: "admins.subtitle",
+const usersConfig: CrudConfig<User> = {
+  titleKey: "users.title",
+  subtitleKey: "users.subtitle",
   columns: [...],
   createFields: [...],
   editFields: [...],
 
-  // ✅ Auto-checks: admins.create, admins.update, admins.delete
-  resource: "admins",
+  // ✅ Auto-checks: users.create, users.update, users.delete
+  resource: "users",
 };
 ```
 
@@ -147,11 +147,11 @@ Permissions follow a `resource.action` format:
 
 | Permission            | Description            |
 | --------------------- | ---------------------- |
-| `admins.view`         | View admin list        |
-| `admins.create`       | Create new admins      |
-| `admins.update`       | Edit existing admins   |
-| `admins.delete`       | Delete admins          |
-| `admins.assign_roles` | Assign roles to admins |
+| `users.view`         | View user list        |
+| `users.create`       | Create new users      |
+| `users.update`       | Edit existing users   |
+| `users.delete`       | Delete users          |
+| `users.assign_roles` | Assign roles to users |
 | `reports.print`       | Print reports          |
 | `reports.export`      | Export reports to PDF  |
 
@@ -161,9 +161,9 @@ Permissions follow a `resource.action` format:
 
 ```
 1. Login
-   └─→ POST /api/auth/admin/login
-   └─→ GET /api/auth/admin/me
-       └─→ Returns: { user, permissions: ["admins.view", "reports.print", ...] }
+   └─→ POST /api/auth/user/login
+   └─→ GET /api/auth/user/me
+       └─→ Returns: { user, permissions: ["users.view", "reports.print", ...] }
        └─→ Saved to: useAppStore.permissions (Zustand + localStorage)
 
 2. Page Load
@@ -194,16 +194,16 @@ Permissions follow a `resource.action` format:
 
 ```tsx
 // Hook - single permission
-const canCreate = usePermission("admins.create");
+const canCreate = usePermission("users.create");
 
 // Hook - multiple checks
 const { has, hasAny, hasAll } = usePermissions();
 
 // Component - declarative
-<PermissionGate permission="admins.delete">
+<PermissionGate permission="users.delete">
   <DeleteButton />
 </PermissionGate>
 
 // GenericCrudView - automatic
-<GenericCrudView config={{ resource: "admins", ... }} />
+<GenericCrudView config={{ resource: "users", ... }} />
 ```

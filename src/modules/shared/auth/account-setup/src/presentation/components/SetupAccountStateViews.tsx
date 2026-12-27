@@ -14,7 +14,7 @@ interface StateViewProps {
 }
 
 /**
- * SetupAccountStateViews compiles a collection of localized state cards representing the status of admin registration.
+ * SetupAccountStateViews compiles a collection of localized state cards representing the status of user registration.
  * Includes loading, validation error, successfully activated, and retry card views.
  * Extracted from SetupAccountView to preserve file size limits.
  */
@@ -61,10 +61,10 @@ export function SetupInvalidView({ errorMessage }: StateViewProps) {
 }
 
 /**
- * SetupSuccessView renders a card view indicating that the administrator account has been successfully set up.
+ * SetupSuccessView renders a card view indicating that the operator account has been successfully set up.
  * Displays the verified username and provides an action button to navigate the user to the login screen.
  *
- * @param props.tokenData The validated token payload containing workspace/administrator information.
+ * @param props.tokenData The validated token payload containing workspace/operator information.
  */
 export function SetupSuccessView({ tokenData }: StateViewProps) {
   const { t } = useI18n();

@@ -173,12 +173,12 @@ describe("Password recovery helpers & consolidated ViewModel", () => {
 
   it("extractRecoveryUrlContext extracts #token= fragments cleanly, rejects unsafe redirects, and preserves _tenant", () => {
     const ctx = extractRecoveryUrlContext(
-      "https://scripe.app/reset-password?_tenant=ahly&redirect=https://evil.com#token=frag-secret&email=admin@ahly.club",
+      "https://scripe.app/reset-password?_tenant=ahly&redirect=https://evil.com#token=frag-secret&email=user@ahly.club",
       { stripEmailFromQuery: true },
     );
     expect(ctx.token).toBe("frag-secret");
     expect(ctx.otp).toBe("frag-secret");
-    expect(ctx.email).toBe("admin@ahly.club");
+    expect(ctx.email).toBe("user@ahly.club");
     expect(ctx.tenantCode).toBe("AHLY");
     expect(ctx.redirect).toBeNull();
     expect(ctx.hasSensitiveParams).toBe(true);
@@ -246,8 +246,8 @@ describe("Password recovery helpers & consolidated ViewModel", () => {
       resetGrantToken: "grant-xyz",
       passwordPolicy: ENTERPRISE_POLICY,
       workspaces: [
-        { tenantId: "t1", tenantName: "Al Ahly", tenantCode: "AHLY", isPlatformAdmin: false },
-        { tenantId: "t2", tenantName: "Ahly Youth", tenantCode: "AHLYY", isPlatformAdmin: false },
+        { tenantId: "t1", tenantName: "Al Ahly", tenantCode: "AHLY", isPlatformUser: false },
+        { tenantId: "t2", tenantName: "Ahly Youth", tenantCode: "AHLYY", isPlatformUser: false },
       ],
     });
     mockResetPassword
@@ -261,7 +261,7 @@ describe("Password recovery helpers & consolidated ViewModel", () => {
     );
 
     act(() => {
-      result.current.setEmail("admin@ahly.club");
+      result.current.setEmail("user@ahly.club");
     });
     await act(async () => {
       await result.current.submitEmail();
@@ -326,7 +326,7 @@ describe("Password recovery helpers & consolidated ViewModel", () => {
     expect(mockQueryClear).toHaveBeenCalled();
     expect(mockBroadcastLogout).toHaveBeenCalled();
     expect(result.current.loginHref).toBe(
-      "/login?reset=success&email=admin%40ahly.club&_tenant=AHLY&redirect=%2Fcrm%2Fleads",
+      "/login?reset=success&email=user%40ahly.club&_tenant=AHLY&redirect=%2Fcrm%2Fleads",
     );
   });
 

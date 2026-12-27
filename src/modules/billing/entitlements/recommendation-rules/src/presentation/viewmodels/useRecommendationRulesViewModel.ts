@@ -1,7 +1,7 @@
 /**
  * Recommendation Rules ViewModel
  *
- * Drives the admin CRUD table for recommendation rules.
+ * Drives the user CRUD table for recommendation rules.
  * Uses useCrudViewModel with the repository from entitlementsContainer.
  */
 "use client";
@@ -29,7 +29,7 @@ export function useRecommendationRulesViewModel() {
   // resolved -- before the custom-field save even started. create/update
   // here already return the real fetched entity (via getById), so only
   // this option was missing. Same pattern as
-  // useAdminsViewModel/useUsersViewModel/useWorkItemViewModel (W0-1).
+  // useUsersViewModel/useUsersViewModel/useWorkItemViewModel (W0-1).
   const vm = useCrudViewModel<
     RecommendationRule,
     CreateRecommendationRuleRequest,

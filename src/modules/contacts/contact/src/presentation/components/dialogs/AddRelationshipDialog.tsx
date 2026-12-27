@@ -22,19 +22,19 @@ interface AddRelationshipDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (data: {
-    targetPartyId: string;
+    targetContactId: string;
     relationshipType: string;
     validFrom?: string;
     validTo?: string;
   }) => Promise<string>;
   defaultRelationshipType?: string;
   title?: string;
-  currentPartyId?: string;
-  sourcePartyType?: string;
+  currentContactId?: string;
+  sourceContactType?: string;
 }
 
 /**
- * Modal dialog for establishing a typed relationship between parties.
+ * Modal dialog for establishing a typed relationship between contacts.
  */
 export function AddRelationshipDialog({
   open,
@@ -42,8 +42,8 @@ export function AddRelationshipDialog({
   onSubmit,
   defaultRelationshipType = "",
   title,
-  currentPartyId,
-  sourcePartyType,
+  currentContactId,
+  sourceContactType,
 }: AddRelationshipDialogProps) {
   const { t } = useI18n();
   const tr = (key: string, fallback: string) => {
@@ -51,8 +51,8 @@ export function AddRelationshipDialog({
     return !val || val === key ? fallback : val;
   };
 
-  const [targetPartyId, setTargetPartyId] = useState("");
-  const [selectedParty, setSelectedParty] = useState<ContactSelectionResult | null>(null);
+  const [targetContactId, setTargetContactId] = useState("");
+  const [selectedContact, setSelectedContact] = useState<ContactSelectionResult | null>(null);
   const [isManualInput, setIsManualInput] = useState(false);
   const [relationshipType, setRelationshipType] = useState(defaultRelationshipType || "Guardian");
   const [validFrom, setValidFrom] = useState("");
@@ -68,8 +68,8 @@ export function AddRelationshipDialog({
   }, [open, defaultRelationshipType]);
 
   const resetForm = () => {
-    setSelectedParty(null);
-    setTargetPartyId("");
+    setSelectedContact(null);
+    setTargetContactId("");
     setIsManualInput(false);
     setRelationshipType(defaultRelationshipType);
     setValidFrom("");
@@ -84,13 +84,13 @@ export function AddRelationshipDialog({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!targetPartyId.trim()) {
+    if (!targetContactId.trim()) {
       setError(
-        tr("party.dialog.targetPartyRequired", "Please select a target contact or enter an ID"),
+        tr("contact.dialog.targetContactRequired", "Please select a target contact or enter an ID"),
       );
       return;
     }
-    if (currentPartyId && targetPartyId.trim() === currentPartyId.trim()) {
+    if (currentContactId && targetContactId.trim() === currentContactId.trim()) {
       setError("A contact cannot have a relationship with itself.");
       return;
     }
@@ -100,11 +100,11 @@ export function AddRelationshipDialog({
     }
     if (
       relationshipType.trim().toLowerCase() === "guardian" &&
-      (sourcePartyType === "Organization" || selectedParty?.type === "Organization")
+      (sourceContactType === "Organization" || selectedContact?.type === "Organization")
     ) {
       setError(
         tr(
-          "party.dialog.guardianOrgError",
+          "contact.dialog.guardianOrgError",
           "Guardian relationships can only be established between Person contacts.",
         ),
       );
@@ -115,7 +115,7 @@ export function AddRelationshipDialog({
       setIsSubmitting(true);
       setError(null);
       await onSubmit({
-        targetPartyId: targetPartyId.trim(),
+        targetContactId: targetContactId.trim(),
         relationshipType: relationshipType.trim(),
         validFrom: validFrom || undefined,
         validTo: validTo || undefined,
@@ -142,7 +142,7 @@ export function AddRelationshipDialog({
                 <Users className="h-5 w-5" />
               </div>
               <DialogTitle>
-                {title || tr("party.dialog.addRelTitle", "Establish Relationship")}
+                {title || tr("contact.dialog.addRelTitle", "Establish Relationship")}
               </DialogTitle>
             </div>
           </DialogHeader>
@@ -163,7 +163,7 @@ export function AddRelationshipDialog({
                   htmlFor={isManualInput ? "rel-target" : undefined}
                   className="font-medium text-nx-ink"
                 >
-                  {tr("party.dialog.targetPartyId", "Target Contact / Organization")}{" "}
+                  {tr("contact.dialog.targetContactId", "Target Contact / Organization")}{" "}
                   <span className="text-destructive">*</span>
                 </Label>
                 <Button
@@ -174,8 +174,8 @@ export function AddRelationshipDialog({
                   className="h-6 px-2 text-[11px] font-normal text-nx-accent hover:text-nx-accent hover:opacity-80"
                 >
                   {isManualInput
-                    ? tr("party.dialog.usePicker", "Search Directory")
-                    : tr("party.dialog.enterIdManually", "Enter ID Manually")}
+                    ? tr("contact.dialog.usePicker", "Search Directory")
+                    : tr("contact.dialog.enterIdManually", "Enter ID Manually")}
                 </Button>
               </div>
 
@@ -183,9 +183,9 @@ export function AddRelationshipDialog({
                 <div className="space-y-1">
                   <Input
                     id="rel-target"
-                    value={targetPartyId}
+                    value={targetContactId}
                     onChange={(e) => {
-                      setTargetPartyId(e.target.value);
+                      setTargetContactId(e.target.value);
                       if (error) setError(null);
                     }}
                     placeholder="e.g. enc-org-1, enc-person-2"
@@ -193,34 +193,34 @@ export function AddRelationshipDialog({
                   />
                   <p className="text-[11px] text-nx-ink-3">
                     {tr(
-                      "party.dialog.enterEncryptedIdHint",
+                      "contact.dialog.enterEncryptedIdHint",
                       "Enter canonical encrypted Contact ID of the target person or organization.",
                     )}
                   </p>
                 </div>
               ) : (
                 <ContactPicker
-                  value={selectedParty}
-                  onSelect={(party) => {
-                    setSelectedParty(party);
-                    setTargetPartyId(party?.id ?? "");
+                  value={selectedContact}
+                  onSelect={(contact) => {
+                    setSelectedContact(contact);
+                    setTargetContactId(contact?.id ?? "");
                     if (error) setError(null);
                   }}
                   placeholder={tr(
-                    "party.dialog.selectTargetPartyPlaceholder",
+                    "contact.dialog.selectTargetContactPlaceholder",
                     "Search contacts by name...",
                   )}
                   disabled={isSubmitting}
                   allowCreate={false}
-                  excludeId={currentPartyId}
+                  excludeId={currentContactId}
                 />
               )}
 
-              {targetPartyId && !isManualInput && selectedParty && (
+              {targetContactId && !isManualInput && selectedContact && (
                 <div className="bg-nx-accent-wash border-[color:color-mix(in_srgb,var(--nx-accent)_25%,transparent)] flex items-center justify-between rounded-lg border px-3 py-1.5 text-xs">
                   <span className="text-nx-ink-2">
-                    {selectedParty.type}:{" "}
-                    <strong className="text-nx-ink">{selectedParty.displayName}</strong>
+                    {selectedContact.type}:{" "}
+                    <strong className="text-nx-ink">{selectedContact.displayName}</strong>
                   </span>
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-success">
                     <Check className="h-3 w-3" /> Selected
@@ -232,7 +232,7 @@ export function AddRelationshipDialog({
             <div className="grid gap-2">
               <div className="flex items-center justify-between">
                 <Label htmlFor="rel-type" className="font-medium text-nx-ink">
-                  {t("party.dialog.relType")} <span className="text-destructive">*</span>
+                  {t("contact.dialog.relType")} <span className="text-destructive">*</span>
                 </Label>
                 <span className="rounded border border-warning/20 bg-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-nx-warning-strong">
                   Supported Type
@@ -262,18 +262,18 @@ export function AddRelationshipDialog({
               >
                 <SelectTrigger id="rel-type-select" className="h-9 text-xs">
                   <SelectValue
-                    placeholder={tr("party.dialog.chooseRelType", "Choose relationship type")}
+                    placeholder={tr("contact.dialog.chooseRelType", "Choose relationship type")}
                   />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Guardian">
-                    {tr("party.dialog.relGuardian", "Guardian")}
+                    {tr("contact.dialog.relGuardian", "Guardian")}
                   </SelectItem>
                   <SelectItem value="EmergencyContact">
-                    {tr("party.dialog.relEmergencyContact", "Emergency Contact")}
+                    {tr("contact.dialog.relEmergencyContact", "Emergency Contact")}
                   </SelectItem>
                   <SelectItem value="custom">
-                    {tr("party.dialog.relCustomTyped", "Custom / Typed")}
+                    {tr("contact.dialog.relCustomTyped", "Custom / Typed")}
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -290,7 +290,7 @@ export function AddRelationshipDialog({
                   }}
                   className="h-7 rounded-lg px-3 text-xs"
                 >
-                  {tr("party.dialog.relGuardian", "Guardian")}
+                  {tr("contact.dialog.relGuardian", "Guardian")}
                 </Button>
                 <Button
                   type="button"
@@ -302,7 +302,7 @@ export function AddRelationshipDialog({
                   }}
                   className="h-7 rounded-lg px-3 text-xs"
                 >
-                  {tr("party.dialog.relEmergencyContact", "Emergency Contact")}
+                  {tr("contact.dialog.relEmergencyContact", "Emergency Contact")}
                 </Button>
               </div>
 
@@ -314,7 +314,7 @@ export function AddRelationshipDialog({
                   setRelationshipType(e.target.value);
                   if (error) setError(null);
                 }}
-                placeholder={t("party.dialog.relPlaceholder") || "Guardian or EmergencyContact"}
+                placeholder={t("contact.dialog.relPlaceholder") || "Guardian or EmergencyContact"}
                 disabled={isSubmitting}
                 required
               />
@@ -326,7 +326,7 @@ export function AddRelationshipDialog({
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
                 <Label htmlFor="rel-from" className="text-xs text-nx-ink">
-                  {t("party.dialog.validFrom")}
+                  {t("contact.dialog.validFrom")}
                 </Label>
                 <Input
                   id="rel-from"
@@ -339,7 +339,7 @@ export function AddRelationshipDialog({
 
               <div className="grid gap-2">
                 <Label htmlFor="rel-to" className="text-xs text-nx-ink">
-                  {t("party.dialog.validTo")}
+                  {t("contact.dialog.validTo")}
                 </Label>
                 <Input
                   id="rel-to"
@@ -354,19 +354,19 @@ export function AddRelationshipDialog({
 
           <DialogFooter className="gap-2 sm:gap-0">
             <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
-              {t("party.dialog.cancel")}
+              {t("contact.dialog.cancel")}
             </Button>
             <Button
               type="submit"
-              disabled={isSubmitting || !targetPartyId.trim() || !relationshipType.trim()}
+              disabled={isSubmitting || !targetContactId.trim() || !relationshipType.trim()}
             >
               {isSubmitting ? (
                 <>
                   <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                  {t("party.dialog.save")}...
+                  {t("contact.dialog.save")}...
                 </>
               ) : (
-                t("party.dialog.save")
+                t("contact.dialog.save")
               )}
             </Button>
           </DialogFooter>

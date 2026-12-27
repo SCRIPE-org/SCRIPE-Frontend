@@ -19,7 +19,7 @@ import { SIGNUP_CONTENT_ENDPOINTS } from "./signup-content.endpoints";
 export class SignupContentService implements ISignupContentService {
   constructor(private readonly api: IApiService) {}
 
-  async getAdminContent(): Promise<unknown> {
+  async getUserContent(): Promise<unknown> {
     return this.api.get<unknown>(SIGNUP_CONTENT_ENDPOINTS.GET);
   }
 

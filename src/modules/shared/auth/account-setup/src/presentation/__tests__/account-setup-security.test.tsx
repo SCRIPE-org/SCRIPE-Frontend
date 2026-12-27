@@ -115,7 +115,7 @@ describe("Account setup security, mapper policy & URL hygiene", () => {
       new SetupTokenInfo({
         isValid: true,
         email: "invited@scripe.test",
-        username: "invited.admin",
+        username: "invited.user",
         tenantName: "SCRIPE",
         tenantCode: "SCRIPE",
         passwordMinLength: 12,
@@ -146,14 +146,14 @@ describe("Account setup security, mapper policy & URL hygiene", () => {
       <LaunchCelebrationCard
         tenantName="Ahly Club"
         tenantCode="ahly"
-        username="admin.ahly"
-        adminName="Admin Ahly"
-        adminEmail="admin@ahly.test"
+        username="user.ahly"
+        userName="User Ahly"
+        userEmail="user@ahly.test"
       />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: /auth.accountSetup.enterWorkspace/i }));
-    expect(mockPush).toHaveBeenCalledWith("/login?email=admin%40ahly.test&_tenant=ahly");
+    expect(mockPush).toHaveBeenCalledWith("/login?email=user%40ahly.test&_tenant=ahly");
   });
 
   it("prioritizes #token= over ?token= when both are present and strips both via replaceState (SETUP-QUERY-TOK-01)", async () => {

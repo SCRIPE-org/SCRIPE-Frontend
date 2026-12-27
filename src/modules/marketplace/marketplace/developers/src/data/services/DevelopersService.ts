@@ -57,7 +57,7 @@ export class DevelopersService implements IDevelopersService {
     await this.api.put(DEVELOPERS_ENDPOINTS.DEVELOPER_BY_ID(id), payload);
   }
 
-  /** Verify a developer profile (admin action). */
+  /** Verify a developer profile (user action). */
   async verify(id: string): Promise<void> {
     await this.api.post(DEVELOPERS_ENDPOINTS.DEVELOPER_VERIFY(id), {});
   }

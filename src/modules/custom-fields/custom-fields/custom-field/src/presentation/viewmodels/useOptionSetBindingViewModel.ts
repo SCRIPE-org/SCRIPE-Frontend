@@ -19,14 +19,14 @@
  * straight from the read model, so `boundSet` below resolves a real answer instead of forcing the
  * dialog to offer Bind and Rebind as two blind buttons and let a 409 sort it out. `bind`/`rebind`/
  * `unbind` stay three separate actions -- the underlying handlers still have different preconditions
- * -- but the dialog can now pick the right one itself instead of asking the admin to guess.
+ * -- but the dialog can now pick the right one itself instead of asking the user to guess.
  *
  * WHICH FIELD VERSION A BIND ACTUALLY TARGETS
  * --------------------------------------------
  * Every `CustomField` created through the normal command gets a `FieldDefinition`/`FieldVersion`
  * twin, published immediately (`FieldDefinitionBundleBuilder`), and `UpdateCustomFieldCommandHandler`
  * edits that SAME published version in place rather than minting a new one -- there is no
- * draft/publish UI in this product yet for an admin to have moved it. So "the field's Published
+ * draft/publish UI in this product yet for a user to have moved it. So "the field's Published
  * version" is the one live target a binding action can mean today, and `activeFieldVersionId` below
  * resolves exactly that. A field with no twin (predates the backfill) or no Published version yet has
  * nothing to bind, and every action here refuses locally rather than sending a request with no
@@ -90,7 +90,7 @@ export function useOptionSetBindingViewModel() {
   /**
    * The caller's readable option sets, and the two permissions that gate this whole screen --
    * `.view` to list them, `.bind` to act on the picker. Reused rather than re-derived: this is the
-   * SAME hook the Option Sets admin screen runs, so a picker built on it can never disagree with that
+   * SAME hook the Option Sets user screen runs, so a picker built on it can never disagree with that
    * screen about which sets exist or what canBind means. See this hook's own header for the three
    * gates every option-set write already passes through.
    *
@@ -137,7 +137,7 @@ export function useOptionSetBindingViewModel() {
   const invalidateAfterBindingChange = useCallback(() => {
     if (!target) return;
     // The version chain's own optionCount is now stale, and so is the usage dialog's count if the
-    // admin opens it next -- both read through caches this hook does not own the only other copy of.
+    // user opens it next -- both read through caches this hook does not own the only other copy of.
     queryClient.invalidateQueries({ queryKey: fieldVersionsQueryKey(target.fieldId) });
     queryClient.invalidateQueries({ queryKey: ["customField", "usage", target.fieldId] });
   }, [queryClient, target]);

@@ -240,7 +240,7 @@ test.describe("SCRIPE HRMS — Final Release-Readiness Reconciliation, Security 
     expect(location).toContain("/login");
     expect(location).toContain("redirect=%2Fprofile");
 
-    // 2. Verify React Query & Tenant Session Isolation when switching admin accounts (Desert Falcons -> Al-Ahly)
+    // 2. Verify React Query & Tenant Session Isolation when switching user accounts (Desert Falcons -> Al-Ahly)
     await loginUi(page, "falcon.admin@scripe-dev.local", "P@ssw0rd", "en", "light");
     await page.goto(`${FRONTEND_URL}/hrms/employees`);
     await page.waitForLoadState("networkidle");

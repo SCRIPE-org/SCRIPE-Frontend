@@ -11,7 +11,7 @@
  * 1. Fetch list → get IDs + billing metadata + allowMonthly/Yearly/Lifetime flags
  * 2. Fetch each edition detail in parallel → get features[] + prices[]
  * 3. User selects a billing cycle → prices update for all cards simultaneously
- * 4. Build progressive feature highlights with VALUES (e.g. "Up to 25 admins")
+ * 4. Build progressive feature highlights with VALUES (e.g. "Up to 25 users")
  *
  * Architecture: View → ViewModel → Repository → Service → HTTP
  */

@@ -104,7 +104,7 @@ async function assertNoRawLocaleKeys(page: Page, routeName: string) {
 
 const STORAGE_STATE_PATH = path.resolve(__dirname, "helpers/.auth-storage-state.json");
 
-async function loginAsAdmin(page: Page) {
+async function loginAsUser(page: Page) {
   if (fs.existsSync(STORAGE_STATE_PATH)) {
     try {
       const state = JSON.parse(fs.readFileSync(STORAGE_STATE_PATH, "utf8"));
@@ -127,7 +127,7 @@ async function loginAsAdmin(page: Page) {
       }
       if (!page.url().includes("/login")) {
         console.log(
-          "[E2E QA v3.0] Restored active admin session & permissions from storage state without hitting /login!",
+          "[E2E QA v3.0] Restored active user session & permissions from storage state without hitting /login!",
         );
         return;
       }
@@ -145,8 +145,8 @@ async function loginAsAdmin(page: Page) {
   await expect(identifierInput).toBeVisible({ timeout: 30_000 });
   await expect(passwordInput).toBeVisible({ timeout: 30_000 });
 
-  const email = process.env.E2E_ADMIN_EMAIL || "ahly.admin@scripe-dev.local";
-  const password = process.env.E2E_ADMIN_PASSWORD || "P@ssw0rd";
+  const email = process.env.E2E_USER_EMAIL || "ahly.admin@scripe-dev.local";
+  const password = process.env.E2E_USER_PASSWORD || "P@ssw0rd";
 
   await identifierInput.fill(email);
   await passwordInput.fill(password);
@@ -166,7 +166,7 @@ async function loginAsAdmin(page: Page) {
     const helperDir = path.dirname(STORAGE_STATE_PATH);
     if (!fs.existsSync(helperDir)) fs.mkdirSync(helperDir, { recursive: true });
     await page.context().storageState({ path: STORAGE_STATE_PATH });
-    console.log("[E2E QA v3.0] Persisted admin storage state for session reuse.");
+    console.log("[E2E QA v3.0] Persisted user storage state for session reuse.");
   } catch {
     // Ignore storage state write failures
   }
@@ -190,7 +190,7 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio 
     });
 
     // Step 0: Real Login
-    await loginAsAdmin(page);
+    await loginAsUser(page);
 
     // ─────────────────────────────────────────────────────────────
     // ROUTE 1: /crm (Overview Dashboard)

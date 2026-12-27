@@ -9,7 +9,7 @@
 export interface TenantMetrics {
   totalTenants: number;
   activeTenants: number;
-  totalUsers: number;
+  totalCustomerAccounts: number;
   avgUsersPerTenant: number;
 }
 
@@ -28,10 +28,10 @@ export interface ComparisonDataPoint {
 
 /** Dashboard summary (used for KPI extraction) */
 export interface AnalyticsSummary {
-  totalAdmins: number;
-  activeAdmins: number;
   totalUsers: number;
   activeUsers: number;
+  totalCustomerAccounts: number;
+  activeCustomerAccounts: number;
   totalTenants: number;
   activeTenants: number;
   totalRoles: number;

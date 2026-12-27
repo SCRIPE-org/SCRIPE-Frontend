@@ -9,7 +9,7 @@
  *  - sourcing keys from the values route, which self-censors the caller's own
  *    restricted fields;
  *  - filtering required fields out instead of flagging them;
- *  - firing the query for an admin without `custom-fields.view`.
+ *  - firing the query for a user without `custom-fields.view`.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
@@ -110,7 +110,7 @@ describe("useRestrictableCustomFieldKeys", () => {
 
   it("flags a required field rather than hiding it", async () => {
     // Restricting a required field is refused server-side and takes the WHOLE
-    // permissions save down. Hiding it would leave the admin unable to see why their
+    // permissions save down. Hiding it would leave the user unable to see why their
     // save keeps failing; offering it unmarked would make that failure more likely
     // than blind typing did.
     setup([entityType("contacts.person", "person-profiles")], {
@@ -164,7 +164,7 @@ describe("useRestrictableCustomFieldKeys", () => {
     );
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
-    // A role admin holding roles.* without custom-fields.view is an ordinary
+    // A role user holding roles.* without custom-fields.view is an ordinary
     // configuration and must degrade to plain free text, never to a 403 per open.
     expect(getEntityTypes).not.toHaveBeenCalled();
     expect(getAll).not.toHaveBeenCalled();
@@ -201,7 +201,7 @@ describe("useRestrictableCustomFieldKeys", () => {
   });
 
   it("surfaces truncation instead of silently offering a partial list", async () => {
-    // A picker that quietly omits a field teaches an admin the field cannot be
+    // A picker that quietly omits a field teaches a user the field cannot be
     // restricted. The endpoint caps pageSize at 100 server-side.
     setup([entityType("contacts.person", "person-profiles")], {
       "contacts.person": { items: [definition("salary")], totalCount: 250 },
@@ -214,9 +214,9 @@ describe("useRestrictableCustomFieldKeys", () => {
     await waitFor(() => expect(result.current.isTruncated).toBe(true));
   });
 
-  it("requests definitions through the admin list endpoint, scoped by entity type", async () => {
+  it("requests definitions through the user list endpoint, scoped by entity type", async () => {
     // NOT the values route: that one self-censors, stripping the CALLER's own
-    // restricted fields (slice 3's filter), so a restricted admin would find the field
+    // restricted fields (slice 3's filter), so a restricted user would find the field
     // simply missing with no explanation and could never restrict it for anyone else.
     const { getAll } = setup([entityType("contacts.person", "person-profiles")], {
       "contacts.person": { items: [definition("salary")] },

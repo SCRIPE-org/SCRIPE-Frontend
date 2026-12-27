@@ -70,7 +70,7 @@ function persistDashboardPreferences(branding: TenantBranding): void {
       localStorage.setItem(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED, String(defaults.sidebarCollapsed));
     }
     // Do NOT overwrite PREF_DASHBOARD_SETTINGS pre-auth: TenantBrandingProvider enriches it
-    // with _allowAdminOverride / _allowedAdminPaths / _settingsVersion after authentication.
+    // with _allowUserOverride / _allowedUserPaths / _settingsVersion after authentication.
   } catch {
     // Ignore restricted storage contexts.
   }

@@ -68,7 +68,7 @@ export class ContactRepository implements IContactRepository {
   }
 
   async getProfile(id: string, options?: ContactProfileOptions): Promise<ContactProfile> {
-    const party = await this.getById(id);
+    const contact = await this.getById(id);
 
     // Concurrently fetch profile sub-resources with safe fallback
     const [
@@ -81,10 +81,10 @@ export class ContactRepository implements IContactRepository {
       mergeCandidatesResult,
     ] = await Promise.allSettled([
       this.service.getProfile ? this.service.getProfile(id) : Promise.resolve(null),
-      party.isPerson && options?.includePerson !== false && this.personRepo
+      contact.isPerson && options?.includePerson !== false && this.personRepo
         ? this.personRepo.getAll({ page: 1, pageSize: 100, contactId: id })
         : Promise.resolve({ items: [] }),
-      party.isOrganization && options?.includeOrganization !== false && this.organizationRepo
+      contact.isOrganization && options?.includeOrganization !== false && this.organizationRepo
         ? this.organizationRepo.getAll({ page: 1, pageSize: 100, contactId: id })
         : Promise.resolve({ items: [] }),
       options?.includeContacts !== false && this.contactPointRepo
@@ -141,7 +141,7 @@ export class ContactRepository implements IContactRepository {
         : null;
 
     return new ContactProfile({
-      party,
+      contact,
       person,
       organization,
       contactPoints,
@@ -199,7 +199,7 @@ export class ContactRepository implements IContactRepository {
     }
 
     throw new Error(
-      "Direct untyped party creation is deprecated. All Contacts must be created as either Person (with fullName) or Organization (with legalName).",
+      "Direct untyped contact creation is deprecated. All Contacts must be created as either Person (with fullName) or Organization (with legalName).",
     );
   }
 
@@ -234,7 +234,7 @@ export class ContactRepository implements IContactRepository {
       },
       idempotencyKey,
     );
-    const partyId = response.id;
+    const contactId = response.id;
 
     // Attach contact point if provided (separate non-blocking writes per ADR-002)
     const callerKey = explicitIdempotencyKey || params.idempotencyKey;
@@ -244,7 +244,7 @@ export class ContactRepository implements IContactRepository {
     if (params.phone && this.contactPointRepo) {
       try {
         const payload = {
-          contactId: partyId,
+          contactId: contactId,
           type: "Phone",
           value: params.phone.trim(),
           isPrimary: true,
@@ -258,7 +258,7 @@ export class ContactRepository implements IContactRepository {
         if (params.onContactPointFailure) {
           params.onContactPointFailure(
             err instanceof Error ? err : new Error(String(err)),
-            partyId,
+            contactId,
           );
         }
       }
@@ -267,7 +267,7 @@ export class ContactRepository implements IContactRepository {
     if (params.email && this.contactPointRepo) {
       try {
         const payload = {
-          contactId: partyId,
+          contactId: contactId,
           type: "Email",
           value: params.email.trim(),
           isPrimary: true,
@@ -281,13 +281,13 @@ export class ContactRepository implements IContactRepository {
         if (params.onContactPointFailure) {
           params.onContactPointFailure(
             err instanceof Error ? err : new Error(String(err)),
-            partyId,
+            contactId,
           );
         }
       }
     }
 
-    return partyId;
+    return contactId;
   }
 
   async createOrganization(
@@ -318,17 +318,17 @@ export class ContactRepository implements IContactRepository {
       },
       idempotencyKey,
     );
-    const partyId = response.id;
+    const contactId = response.id;
 
     // Persist taxId on the newly created organization subtype when provided
     if (params.taxId && params.taxId.trim().length > 0 && this.service.updateOrganization) {
       try {
         let rowVersion: string | undefined;
         if (typeof this.service.getProfile === "function") {
-          const profile = await this.service.getProfile(partyId);
+          const profile = await this.service.getProfile(contactId);
           rowVersion = profile?.rowVersion ?? undefined;
         }
-        await this.service.updateOrganization(partyId, {
+        await this.service.updateOrganization(contactId, {
           legalName,
           displayName,
           taxId: params.taxId.trim(),
@@ -347,7 +347,7 @@ export class ContactRepository implements IContactRepository {
     if (params.phone && this.contactPointRepo) {
       try {
         const payload = {
-          contactId: partyId,
+          contactId: contactId,
           type: "Phone",
           value: params.phone.trim(),
           isPrimary: true,
@@ -361,7 +361,7 @@ export class ContactRepository implements IContactRepository {
         if (params.onContactPointFailure) {
           params.onContactPointFailure(
             err instanceof Error ? err : new Error(String(err)),
-            partyId,
+            contactId,
           );
         }
       }
@@ -370,7 +370,7 @@ export class ContactRepository implements IContactRepository {
     if (params.email && this.contactPointRepo) {
       try {
         const payload = {
-          contactId: partyId,
+          contactId: contactId,
           type: "Email",
           value: params.email.trim(),
           isPrimary: true,
@@ -384,13 +384,13 @@ export class ContactRepository implements IContactRepository {
         if (params.onContactPointFailure) {
           params.onContactPointFailure(
             err instanceof Error ? err : new Error(String(err)),
-            partyId,
+            contactId,
           );
         }
       }
     }
 
-    return partyId;
+    return contactId;
   }
 
   async lookupPeople(params: { page?: number; pageSize?: number; search?: string } = {}) {
@@ -474,7 +474,7 @@ export class ContactRepository implements IContactRepository {
     await this.service.update(id, data);
   }
 
-  async updatePartyName(
+  async updateContactName(
     id: string,
     displayName: string,
     options?: {
@@ -538,7 +538,7 @@ export class ContactRepository implements IContactRepository {
       return;
     }
 
-    // Preserve Contact.Type and PartyId immutability per ADR-002
+    // Preserve Contact.Type and ContactId immutability per ADR-002
     await this.service.update(id, { displayName: displayName.trim() });
   }
 
@@ -625,7 +625,7 @@ export class ContactRepository implements IContactRepository {
     }
     return this.contactPointRepo.create(
       {
-        contactId: params.partyId,
+        contactId: params.contactId,
         type: params.type,
         value: params.value.trim(),
         isPrimary: params.isPrimary ?? false,
@@ -637,7 +637,7 @@ export class ContactRepository implements IContactRepository {
   async updateContactPoint(
     id: string,
     params: {
-      partyId: string;
+      contactId: string;
       type: string;
       value: string;
       isPrimary?: boolean;
@@ -647,7 +647,7 @@ export class ContactRepository implements IContactRepository {
       throw new Error("ContactPoint repository is not wired");
     }
     await this.contactPointRepo.update(id, {
-      contactId: params.partyId,
+      contactId: params.contactId,
       type: params.type,
       value: params.value.trim(),
       isPrimary: params.isPrimary ?? false,
@@ -666,7 +666,7 @@ export class ContactRepository implements IContactRepository {
       throw new Error("ContactRole repository is not wired");
     }
     return this.roleRepo.create({
-      contactId: params.partyId,
+      contactId: params.contactId,
       roleType: params.roleType,
       validFrom: params.validFrom || new Date().toISOString(),
       validTo: params.validTo,
@@ -685,8 +685,8 @@ export class ContactRepository implements IContactRepository {
       throw new Error("ContactRelationship repository is not wired");
     }
     return this.relationshipRepo.create({
-      sourceContactId: params.sourcePartyId,
-      targetContactId: params.targetPartyId,
+      sourceContactId: params.sourceContactId,
+      targetContactId: params.targetContactId,
       relationshipType: params.relationshipType,
       validFrom: params.validFrom || new Date().toISOString(),
       validTo: params.validTo,

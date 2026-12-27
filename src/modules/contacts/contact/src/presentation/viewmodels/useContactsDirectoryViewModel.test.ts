@@ -9,7 +9,7 @@ const mockContactRepo = {
   getAll: vi.fn(),
   createPerson: vi.fn(),
   createOrganization: vi.fn(),
-  updatePartyName: vi.fn(),
+  updateContactName: vi.fn(),
   delete: vi.fn(),
 };
 
@@ -137,7 +137,7 @@ describe("useContactsDirectoryViewModel", () => {
     expect(result.current.selectedType).toBe("all");
     expect(result.current.viewMode).toBe("table");
     expect(result.current.page).toBe(1);
-    expect(result.current.parties).toHaveLength(2);
+    expect(result.current.contacts).toHaveLength(2);
     expect(result.current.stats.total).toBe(2);
   });
 
@@ -155,10 +155,10 @@ describe("useContactsDirectoryViewModel", () => {
     expect(result.current.viewMode).toBe("grid");
   });
 
-  it("synchronizes partyType filter from search parameters (?partyType=Person / Organization)", () => {
+  it("synchronizes contactType filter from search parameters (?contactType=Person / Organization)", () => {
     const searchParamsSpy = vi.spyOn(nextNav, "useSearchParams");
     searchParamsSpy.mockReturnValue(
-      new URLSearchParams("partyType=Organization") as unknown as ReturnType<
+      new URLSearchParams("contactType=Organization") as unknown as ReturnType<
         typeof nextNav.useSearchParams
       >,
     );
@@ -168,7 +168,7 @@ describe("useContactsDirectoryViewModel", () => {
 
     // Dynamic param update
     searchParamsSpy.mockReturnValue(
-      new URLSearchParams("partyType=Person") as unknown as ReturnType<
+      new URLSearchParams("contactType=Person") as unknown as ReturnType<
         typeof nextNav.useSearchParams
       >,
     );
@@ -191,7 +191,7 @@ describe("useContactsDirectoryViewModel", () => {
     });
     expect(result.current.isCreateOrgOpen).toBe(true);
 
-    const testParty = new Contact({
+    const testContact = new Contact({
       id: "p1",
       type: "Person",
       displayName: "Dr. Fatima Zahra",
@@ -199,15 +199,15 @@ describe("useContactsDirectoryViewModel", () => {
     });
 
     act(() => {
-      result.current.setEditingParty(testParty);
+      result.current.setEditingContact(testContact);
     });
-    expect(result.current.editingParty).toBe(testParty);
-    expect(result.current.editingPartyFullName).toBe("Dr. Fatima Zahra Legal");
+    expect(result.current.editingContact).toBe(testContact);
+    expect(result.current.editingContactFullName).toBe("Dr. Fatima Zahra Legal");
 
     act(() => {
-      result.current.setDeletingParty(testParty);
+      result.current.setDeletingContact(testContact);
     });
-    expect(result.current.deletingParty).toBe(testParty);
+    expect(result.current.deletingContact).toBe(testContact);
   });
 
   it("dispatches person and organization creation mutations", async () => {
@@ -244,7 +244,7 @@ describe("useContactsDirectoryViewModel", () => {
   });
 
   it("threads profile rowVersion and fullName when editing a Person from the directory and invalidates queries on 409 conflict", async () => {
-    const testParty = new Contact({
+    const testContact = new Contact({
       id: "p1",
       type: "Person",
       displayName: "Dr. Fatima Zahra",
@@ -256,12 +256,12 @@ describe("useContactsDirectoryViewModel", () => {
     ) as Error & { status?: number; details?: { statusCode?: number; errorCode?: string } };
     conflictErr.status = 409;
     conflictErr.details = { statusCode: 409, errorCode: "ENTITY_CONCURRENCY_CONFLICT" };
-    mockContactRepo.updatePartyName.mockRejectedValueOnce(conflictErr);
+    mockContactRepo.updateContactName.mockRejectedValueOnce(conflictErr);
 
     const { result } = renderHook(() => useContactsDirectoryViewModel());
 
     act(() => {
-      result.current.setEditingParty(testParty);
+      result.current.setEditingContact(testContact);
     });
 
     await expect(
@@ -273,7 +273,7 @@ describe("useContactsDirectoryViewModel", () => {
       }),
     ).rejects.toThrow("The person record has been modified by another user or process");
 
-    expect(mockContactRepo.updatePartyName).toHaveBeenCalledWith("p1", "Dr. Fatima Updated", {
+    expect(mockContactRepo.updateContactName).toHaveBeenCalledWith("p1", "Dr. Fatima Updated", {
       type: "Person",
       fullName: "Dr. Fatima Zahra Updated",
       rowVersion: "AAAAAAAAAAAAAAAAAAAAAA==",
@@ -286,7 +286,7 @@ describe("useContactsDirectoryViewModel", () => {
     });
     expect(mockShowError).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: "party.toast.concurrencyConflict",
+        title: "contact.toast.concurrencyConflict",
       }),
     );
   });

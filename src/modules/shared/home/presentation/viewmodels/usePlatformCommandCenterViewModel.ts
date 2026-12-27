@@ -287,8 +287,8 @@ export function usePlatformCommandCenterViewModel() {
   const kpis = useMemo(() => {
     const totalTenants = summary?.totalTenants ?? 0;
     const activeTenants = summary?.activeTenants ?? 0;
-    const totalAdmins = summary?.totalAdmins ?? 0;
-    const activeAdmins = summary?.activeAdmins ?? 0;
+    const totalUsers = summary?.totalUsers ?? 0;
+    const activeUsers = summary?.activeUsers ?? 0;
     const failedLogins24h = summary?.failedLogins24h ?? 0;
 
     const modules = health?.modules ?? [];
@@ -309,8 +309,8 @@ export function usePlatformCommandCenterViewModel() {
     return {
       totalTenants,
       activeTenants,
-      totalAdmins,
-      activeAdmins,
+      totalUsers,
+      activeUsers,
       failedLogins24h,
       degradedCount,
       overallHealthScore,
@@ -575,7 +575,7 @@ export function usePlatformCommandCenterViewModel() {
   const operationalActivity = useMemo<OperationalActivityItem[]>(() => {
     if (recentChanges.length > 0) {
       return recentChanges.slice(0, 4).map((rc) => {
-        const isSec = !rc.isSuccess || rc.isAdmin;
+        const isSec = !rc.isSuccess || rc.isOperationalUser;
         return {
           id: rc.id,
           icon: isSec
@@ -583,7 +583,7 @@ export function usePlatformCommandCenterViewModel() {
             : rc.entityType?.toLowerCase().includes("user")
               ? UserPlus
               : RefreshCw,
-          iconTheme: !rc.isSuccess ? "destructive" : rc.isAdmin ? "info" : "primary",
+          iconTheme: !rc.isSuccess ? "destructive" : rc.isOperationalUser ? "info" : "primary",
           title: rc.entityType ? `${rc.eventType}: ${rc.entityType}` : rc.eventType,
           subtitle: rc.username
             ? `${rc.username} · ${rc.ipAddress || "system"}`

@@ -3,7 +3,7 @@ import type { CustomerSummary } from "../entities/Booking";
 export interface CustomerCreateOptions {
   idempotencyKey?: string;
   email?: string;
-  onContactPointFailure?: (error: unknown, partyId: string) => void;
+  onContactPointFailure?: (error: unknown, contactId: string) => void;
 }
 
 export interface PagedCustomerResult {

@@ -19,7 +19,7 @@
  *     than passing because "some string appeared".
  *  3. `Deleted` FALLS BACK TO THE WIRE VALUE, NOT TO A LOCALE PATH. `optionSet.items.status` has no
  *     `Deleted` key BY DESIGN -- this UI never authors that status -- so the component guards the
- *     lookup and passes the raw value through. Drop the guard and an admin reading an older version
+ *     lookup and passes the raw value through. Drop the guard and a user reading an older version
  *     sees "optionSet.items.status.Deleted", which is the one outcome worse than "Deleted".
  *  4. AN UNKNOWN VALUE STILL RENDERS. Both unions are closed on the wire TODAY. The status arrives
  *     from the network all the same, so a server that ships a fifth version status must not produce
@@ -29,7 +29,7 @@
  *     vocabulary the locale layer removed on purpose.
  *
  * Assertions are on TEXT, never on class names. The tone mapping is a design decision documented in
- * the component; the words are the contract with the administrator, and the words are also what a
+ * the component; the words are the contract with the operator, and the words are also what a
  * screen reader announces.
  */
 import { render, screen } from "@testing-library/react";
@@ -58,7 +58,7 @@ vi.mock("@core/providers/settings-provider", () => ({
  * Resolves a dotted key against the REAL English dictionary, returning the key on a miss.
  *
  * A key-echoing stub would let a mistyped locale path pass -- the assertion would just be pinning
- * the typo. Resolving the real dictionary means the expected value is the word an administrator
+ * the typo. Resolving the real dictionary means the expected value is the word an operator
  * actually reads, and a wrong (or deleted) key renders as its own path and fails loudly.
  *
  * Params are appended rather than discarded, matching the sibling view tests. No status or hint key
@@ -121,7 +121,7 @@ describe("OptionSetStatusBadge", () => {
     }
 
     it("keeps Deprecated and Archived textually DISTINCT, not one shared 'retired' word", () => {
-      // The pair the component header calls out: an admin who reads "Deprecated" as "Archived" goes
+      // The pair the component header calls out: a user who reads "Deprecated" as "Archived" goes
       // looking for data loss that never happened, because a deprecated version still interprets
       // stored values while an archived one is history only.
       const { unmount } = render(<OptionSetStatusBadge kind="version" status="Deprecated" />);
@@ -146,7 +146,7 @@ describe("OptionSetStatusBadge", () => {
 
     it("shows Deleted as the bare wire value, never as an unresolved locale path", () => {
       // The guard in `optionStatusLabel` is what this pins. Without it the dictionary miss returns
-      // the key, and the badge prints `optionSet.items.status.Deleted` to an administrator.
+      // the key, and the badge prints `optionSet.items.status.Deleted` to an operator.
       render(<OptionSetStatusBadge kind="option" status="Deleted" />);
 
       expect(screen.getByText("Deleted")).toBeInTheDocument();

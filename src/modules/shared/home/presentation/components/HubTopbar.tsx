@@ -6,7 +6,7 @@ import { ArrowLeft, MoreHorizontal, Search } from "lucide-react";
 import { BRAND } from "@core/config/branding";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { cn } from "@core/common/utils";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermissions } from "@core/providers/permission-provider";
 import { useSettings } from "@core/providers/settings-provider";
@@ -38,7 +38,7 @@ export interface HubTopbarProps {
   onOpenContextSwitcher: () => void;
   /** Optional AI Copilot trigger slot rendered when demo mode is enabled. */
   copilotTrigger?: React.ReactNode;
-  /** Whether the active session is an admin impersonation session. */
+  /** Whether the active session is a user impersonation session. */
   isImpersonating: boolean;
   /** Notifications feed from `useHubPersonalFeeds`. */
   notifications?: HubNotificationsFeed;
@@ -99,7 +99,7 @@ export function HubTopbar({
   const { t, direction } = useI18n();
   const { cardStyle } = useSettings();
   const { logoUrl, vectorLogoUrl, hasCustomLogo, appName, isTenantContext } = useTenantBranding();
-  const { activeTenantName, isPlatform } = useAdminContext();
+  const { activeTenantName, isPlatform } = useUserContext();
   const { hasPermission } = usePermissions();
   const user = useAppStore((s) => s.user);
 

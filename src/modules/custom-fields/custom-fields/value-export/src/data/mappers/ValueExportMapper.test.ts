@@ -134,7 +134,7 @@ describe("ValueExportMapper — the error round trip", () => {
 
   it("tells the row-cap refusal, the unknown-entity-type refusal and the forbidden refusal apart", () => {
     // THE assertion this file exists for. Lose the code and every one of these becomes "something
-    // broke", and an admin correctly refused for lacking view access would be told to retry.
+    // broke", and a user correctly refused for lacking view access would be told to retry.
     const rowCap = ValueExportMapper.fromJsonToError(FAILURE);
     expect(rowCap.isRowCapRefusal).toBe(true);
     expect(rowCap.isUnknownEntityType).toBe(false);
@@ -245,7 +245,7 @@ describe("the filename mirrors the handler's own rule", () => {
   });
 
   it("DROPS characters the handler drops, rather than substituting them", () => {
-    expect(sanitizeEntityTypeKey("party/person org")).toBe("partypersonorg");
+    expect(sanitizeEntityTypeKey("contact/person org")).toBe("contactpersonorg");
     expect(sanitizeEntityTypeKey("a-b_c.d")).toBe("a-b_c.d");
   });
 });

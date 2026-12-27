@@ -137,7 +137,7 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
     cleanupSyntheticUatRows();
   });
 
-  test("Check 1-4: Admin Auth, Sidebar Navigation, Department CRUD, HRMS Integration, and Arabic RTL", async ({
+  test("Check 1-4: User Auth, Sidebar Navigation, Department CRUD, HRMS Integration, and Arabic RTL", async ({
     page,
   }) => {
     const telemetry = attachTelemetry(page);
@@ -145,7 +145,7 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
     // ── CHECK 1: Auth, Menu & Navigation (EN) ────────────────────────────────
     await loginAs(page, "ahly.admin@scripe-dev.local", "P@ssw0rd", "en");
 
-    // Verify Administration -> Organization -> Departments sidebar link
+    // Verify Operations -> Organization -> Departments sidebar link
     const orgRootBtn = page.locator('button[aria-label="Organization"]').first();
     await expect(orgRootBtn).toBeVisible({ timeout: 15_000 });
     await orgRootBtn.click();
@@ -603,7 +603,7 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
   }) => {
     const telemetry = attachTelemetry(page);
 
-    // 5A. Duplicate Code validation as Admin
+    // 5A. Duplicate Code validation as User
     await loginAs(page, "ahly.admin@scripe-dev.local", "P@ssw0rd", "en");
     await page.goto(`${FRONTEND_URL}/organization/departments`);
     await page.waitForLoadState("networkidle");

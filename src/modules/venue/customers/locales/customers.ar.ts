@@ -32,9 +32,9 @@ export const ar = {
       email: "البريد الإلكتروني",
       noPhone: "لا يوجد رقم هاتف",
       noEmail: "لا يوجد بريد إلكتروني",
-      partyId: "معرّف جهة الاتصال",
-      copyPartyId: "نسخ المعرّف",
-      copiedPartyId: "تم النسخ!",
+      contactId: "معرّف جهة الاتصال",
+      copyContactId: "نسخ المعرّف",
+      copiedContactId: "تم النسخ!",
     },
     bookingHistory: {
       title: "سجل الحجوزات",

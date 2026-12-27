@@ -1,5 +1,5 @@
 import type { IApiService } from "@core/interfaces/api.interface";
-import type { FinancePartyLookupOption, FinanceScopeOption } from "../../domain/entities/Finance";
+import type { FinanceContactLookupOption, FinanceScopeOption } from "../../domain/entities/Finance";
 import type { IFinanceScopeLookupService } from "../../domain/interfaces/IFinanceScopeLookupService";
 import { FINANCE_ENDPOINTS } from "./finance.endpoints";
 
@@ -12,7 +12,7 @@ interface RawScopeRow {
   departmentName?: unknown;
 }
 
-interface RawPartyRow {
+interface RawContactRow {
   id?: unknown;
   displayName?: unknown;
   email?: unknown;
@@ -48,12 +48,12 @@ function mapScopeOptions(payload: unknown): FinanceScopeOption[] {
 
 /**
  * Queries OrganizationCore operational scopes (`/branches`, `/sites`, `/departments`)
- * and Contacts (`/parties`) directly for sovereign Finance filters and invoice issuance.
+ * and Contacts (`/contacts`) directly for sovereign Finance filters and invoice issuance.
  */
 export class FinanceScopeLookupService implements IFinanceScopeLookupService {
   constructor(
     private readonly orgApi: IApiService,
-    private readonly partyApi: IApiService,
+    private readonly contactApi: IApiService,
   ) {}
 
   async listBranches(): Promise<FinanceScopeOption[]> {
@@ -79,23 +79,23 @@ export class FinanceScopeLookupService implements IFinanceScopeLookupService {
     return mapScopeOptions(payload);
   }
 
-  async searchParties(search?: string): Promise<FinancePartyLookupOption[]> {
+  async searchContacts(search?: string): Promise<FinanceContactLookupOption[]> {
     const params = new URLSearchParams({ page: "1", pageSize: "20" });
     if (search?.trim()) params.set("search", search.trim());
-    const payload = await this.partyApi.get<unknown>(
-      `${FINANCE_ENDPOINTS.PARTIES}?${params.toString()}`,
+    const payload = await this.contactApi.get<unknown>(
+      `${FINANCE_ENDPOINTS.CONTACTS}?${params.toString()}`,
     );
-    const out: FinancePartyLookupOption[] = [];
+    const out: FinanceContactLookupOption[] = [];
     for (const row of readItems(payload)) {
-      const party = row as RawPartyRow;
-      const id = typeof party.id === "string" ? party.id.trim() : "";
+      const contact = row as RawContactRow;
+      const id = typeof contact.id === "string" ? contact.id.trim() : "";
       if (!id) continue;
       const displayName =
-        typeof party.displayName === "string" && party.displayName.trim()
-          ? party.displayName.trim()
+        typeof contact.displayName === "string" && contact.displayName.trim()
+          ? contact.displayName.trim()
           : id;
       const email =
-        typeof party.email === "string" && party.email.trim() ? party.email.trim() : null;
+        typeof contact.email === "string" && contact.email.trim() ? contact.email.trim() : null;
       out.push({ id, displayName, email });
     }
     return out;

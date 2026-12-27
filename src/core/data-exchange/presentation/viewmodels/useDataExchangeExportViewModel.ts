@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getCoreContainer } from "@core/di";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { toast } from "@core/ui/sileo-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useDataExchangeJobsStore } from "../store/useDataExchangeJobsStore";
@@ -69,7 +69,7 @@ export function useDataExchangeExportViewModel({
 }: UseDataExchangeExportOptions): UseDataExchangeExportReturn {
   const { direction, language, t } = useI18n();
   const isAr = language === "ar";
-  const { activeTenantId } = useAdminContext();
+  const { activeTenantId } = useUserContext();
 
   const [fetchedEntry, setFetchedEntry] = useState<{
     tenantId: string | null;

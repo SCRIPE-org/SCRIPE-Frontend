@@ -47,7 +47,7 @@ export class ContactRelationship {
   }
 
   /**
-   * Creates an immutable copy of the entity with updated party relationship data.
+   * Creates an immutable copy of the entity with updated contact relationship data.
    *
    * @param updates - Partial properties to merge into the entity.
    * @returns A new ContactRelationship instance with updated values.

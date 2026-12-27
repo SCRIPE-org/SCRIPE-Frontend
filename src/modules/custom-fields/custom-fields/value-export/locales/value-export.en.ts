@@ -42,7 +42,7 @@ export const en = {
     forbidden: {
       title: "You don't have view access to this entity type's records",
       description:
-        "Your access changed since this list loaded. Close and reopen this dialog, or ask an administrator for view access to this entity type.",
+        "Your access changed since this list loaded. Close and reopen this dialog, or ask an operator for view access to this entity type.",
     },
 
     // The payload was not a workbook.
@@ -67,7 +67,7 @@ export const en = {
     noViewableEntityTypes: {
       title: "Nothing here you can export yet",
       description:
-        "You don't have view access to any entity type's records. Ask an administrator to grant view access to at least one, then reopen this dialog.",
+        "You don't have view access to any entity type's records. Ask an operator to grant view access to at least one, then reopen this dialog.",
     },
 
     toast: {

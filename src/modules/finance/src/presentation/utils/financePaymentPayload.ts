@@ -55,7 +55,7 @@ export async function resolveInvoicePaymentReferences(
 export async function buildRecordPaymentDraft(params: {
   effectiveStandalone: boolean;
   selectedInvoice: FinanceInvoiceListItem | null;
-  standalonePartyId: string;
+  standaloneContactId: string;
   normalizedCurrency: string;
   method: FinancePaymentMethod;
   numericAmount: number;
@@ -73,7 +73,7 @@ export async function buildRecordPaymentDraft(params: {
   const {
     effectiveStandalone,
     selectedInvoice,
-    standalonePartyId,
+    standaloneContactId,
     normalizedCurrency,
     method,
     numericAmount,
@@ -99,7 +99,7 @@ export async function buildRecordPaymentDraft(params: {
     siteId,
     departmentId,
   );
-  const payerPartyId = effectiveStandalone ? standalonePartyId : selectedInvoice!.payerPartyId;
+  const payerContactId = effectiveStandalone ? standaloneContactId : selectedInvoice!.payerContactId;
 
   const { schedulableResourceId, facilityResourceProfileId } =
     !effectiveStandalone && selectedInvoice
@@ -108,7 +108,7 @@ export async function buildRecordPaymentDraft(params: {
 
   const fingerprint = JSON.stringify([
     effectiveStandalone ? null : (selectedInvoice?.id ?? null),
-    payerPartyId,
+    payerContactId,
     normalizedCurrency,
     method,
     numericAmount,
@@ -125,7 +125,7 @@ export async function buildRecordPaymentDraft(params: {
   return {
     fingerprint,
     payload: {
-      payerPartyId,
+      payerContactId,
       reservationId: effectiveStandalone ? null : (selectedInvoice?.reservationId ?? null),
       schedulableResourceId,
       facilityResourceProfileId,

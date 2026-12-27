@@ -11,7 +11,7 @@ describe("CommercialPricingService", () => {
     await service.calculateQuote({
       offeringId: "offering-1",
       resourceId: "resource-1",
-      partyId: "party-1",
+      contactId: "contact-1",
       quantity: 1,
       requestedStartUtc: "2026-10-01T09:00:00Z",
       requestedEndUtc: "2026-10-01T10:00:00Z",
@@ -26,7 +26,7 @@ describe("CommercialPricingService", () => {
       expect.objectContaining({
         offeringId: "offering-1",
         schedulableResourceId: "resource-1",
-        partyId: "party-1",
+        contactId: "contact-1",
       }),
       undefined,
       { idempotencyKey: "quote-key" },

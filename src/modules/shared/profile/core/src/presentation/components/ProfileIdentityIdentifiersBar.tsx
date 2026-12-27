@@ -10,7 +10,7 @@ import type { UserProfile } from "../../domain/entities/UserProfile";
  * Props for {@link ProfileIdentityIdentifiersBar}.
  */
 export interface ProfileIdentityIdentifiersBarProps {
-  /** Current administrator profile containing email, username, and verification status. */
+  /** Current operator profile containing email, username, and verification status. */
   profile: UserProfile;
   /** Optional handler to resend email verification link. */
   onSendEmailVerification?: () => Promise<unknown>;

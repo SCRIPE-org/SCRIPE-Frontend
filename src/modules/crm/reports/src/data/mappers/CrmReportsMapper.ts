@@ -25,7 +25,7 @@ export class CrmReportsMapper {
                 labelAr: s.labelAr ?? null,
                 sortOrder: s.sortOrder ?? 0,
                 probabilityPercent: s.probabilityPercent ?? s.winProbabilityPercent ?? 0,
-                requiresVerifiedParty: Boolean(s.requiresVerifiedParty),
+                requiresVerifiedContact: Boolean(s.requiresVerifiedContact),
                 dealCount: s.dealCount ?? 0,
                 totalAmount: s.totalAmount ?? 0,
                 weightedForecastAmount: s.weightedForecastAmount ?? s.weightedAmount ?? 0,

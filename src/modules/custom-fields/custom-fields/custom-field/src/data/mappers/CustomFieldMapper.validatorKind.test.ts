@@ -3,7 +3,7 @@
 // Wave 2 Step 2.5 Task 9. Task 10's edit form reads `item.validatorKind` for
 // its `initialValues` -- if these two fields don't survive
 // JSON -> CustomFieldModel -> CustomField -> CustomFieldModel -> JSON intact,
-// the edit form silently prefills empty and an admin editing an existing
+// the edit form silently prefills empty and a user editing an existing
 // validated field would wipe its validator on save (TRAP 12's whole stated
 // risk). This pins:
 //   1. the detail-JSON round trip preserves both fields through every hop

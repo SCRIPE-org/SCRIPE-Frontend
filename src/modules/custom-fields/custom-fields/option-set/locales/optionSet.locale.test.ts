@@ -3,18 +3,18 @@
  *
  * The translation function in this codebase has NO defaultValue support: a key that exists in `en`
  * and not in `ar` renders as the raw string "optionSet.versions.publishConfirm.title" to an
- * Arabic-speaking administrator. Nothing else in the suite would notice, so STRUCTURAL PARITY is the
+ * Arabic-speaking operator. Nothing else in the suite would notice, so STRUCTURAL PARITY is the
  * headline property pinned here.
  *
  * Beyond parity, this file pins the handful of pieces of CONTENT that are promises the UI makes about
  * backend behaviour. Each one would survive a well-meaning copy edit and each one, if broken, would
- * mislead an administrator into an irreversible-looking decision:
+ * mislead an operator into an irreversible-looking decision:
  *
  *  1. **Publishing is a swap.** Publishing a version deprecates the incumbent. The confirmation is
  *     the only place anyone is told that, so it must name both versions and must name the state the
  *     incumbent lands in.
  *  2. **Deactivating is not deleting.** A deactivated option stops being offered but still renders on
- *     records that already use it. Copy that read as erasure would stop admins pruning stale lists.
+ *     records that already use it. Copy that read as erasure would stop users pruning stale lists.
  *  3. **Deleting an option is not on offer at all.** The wire has a `Deleted` option status; this UI
  *     must never send it, because removing a value needs a per-record remap-or-blank decision. The
  *     status map is asserted to hold exactly Active and Deactivated — adding `Deleted` to the
@@ -98,7 +98,7 @@ describe("optionSet version statuses", () => {
 
   it("tells the reader a deprecated version is still readable, not gone", () => {
     // The one status whose plain-English reading ("removed") is wrong. Records that reference a
-    // deprecated version still render, and an admin who believes otherwise will report data loss.
+    // deprecated version still render, and a user who believes otherwise will report data loss.
     expect(en.optionSet.versions.statusHint.Deprecated).toMatch(/still readable/i);
     expect(ar.optionSet.versions.statusHint.Deprecated).toContain("لا يزال مقروءًا");
   });
@@ -106,7 +106,7 @@ describe("optionSet version statuses", () => {
 
 describe("optionSet publish confirmation", () => {
   it("names both the incoming and the outgoing version when one is already published", () => {
-    // Publishing is a swap, and {current} is the half an admin has not asked for. A translation that
+    // Publishing is a swap, and {current} is the half a user has not asked for. A translation that
     // dropped it would describe the swap without saying what gets superseded.
     expect(en.optionSet.versions.publishConfirm.description).toContain("{number}");
     expect(en.optionSet.versions.publishConfirm.description).toContain("{current}");
@@ -144,7 +144,7 @@ describe("optionSet publish confirmation", () => {
 describe("optionSet item statuses", () => {
   it("offers Active and Deactivated only — never the wire's Deleted", () => {
     // `Deleted` is a real FieldOptionStatus that this UI must never send: removing an option needs a
-    // per-value remap-or-blank decision that no screen can take on an admin's behalf. Copy for it is
+    // per-value remap-or-blank decision that no screen can take on a user's behalf. Copy for it is
     // the first thing a well-meaning contributor would add before wiring the action, so its absence
     // is pinned rather than left to review.
     const expected = ["Active", "Deactivated"];
@@ -162,7 +162,7 @@ describe("optionSet item statuses", () => {
     expect(ar.optionSet.items.deactivateDescription).toContain("لا تتغيّر أي قيمة مخزّنة");
   });
 
-  it("says the same thing on the status hint, where an admin reads it before acting", () => {
+  it("says the same thing on the status hint, where a user reads it before acting", () => {
     expect(en.optionSet.items.statusHint.Deactivated).toMatch(/already uses it/i);
     expect(ar.optionSet.items.statusHint.Deactivated).toContain("يستخدمه بالفعل");
   });
@@ -196,7 +196,7 @@ describe("optionSet items reorder controls", () => {
 
 describe("optionSet items validation", () => {
   it("names the offending key on the duplicate-key message", () => {
-    // Two options with the same key is the one validation failure an admin cannot locate by eye in a
+    // Two options with the same key is the one validation failure a user cannot locate by eye in a
     // long list, so the message has to carry the key itself.
     expect(en.optionSet.items.validation.duplicateKey).toContain("{key}");
     expect(ar.optionSet.items.validation.duplicateKey).toContain("{key}");
@@ -246,7 +246,7 @@ describe("optionSet delete confirmation", () => {
 
 describe("optionSet draft lifecycle copy", () => {
   it("distinguishes saving a draft from publishing it, on the success toast", () => {
-    // The moment an admin is most likely to assume the change went live is the moment the save
+    // The moment a user is most likely to assume the change went live is the moment the save
     // succeeds, so the toast repeats the distinction rather than saying only "saved".
     expect(en.optionSet.toast.versionSaved).toMatch(/isn't live until you publish/i);
     expect(ar.optionSet.toast.versionSaved).toContain("لن تصبح فعّالة قبل نشرها");

@@ -15,7 +15,7 @@ export const ar = {
       stageTransition: "انتقال المرحلة",
       documentGenerated: "تم إنشاء المستند",
       ownerAssigned: "تعيين المسؤول",
-      partyLinked: "ربط حساب العميل",
+      contactLinked: "ربط حساب العميل",
       closedWon: "صفقة رابحة",
       closedLost: "صفقة خاسرة",
       reopened: "إعادة فتح الصفقة",

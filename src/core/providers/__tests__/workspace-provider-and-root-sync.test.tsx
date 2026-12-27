@@ -34,8 +34,8 @@ vi.mock("@core/providers/permission-provider", () => ({
   }),
 }));
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => ({
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => ({
     isPlatform: false,
   }),
 }));
@@ -52,16 +52,16 @@ vi.mock("@core/ui/routing-progress-bar", () => ({
   startRoutingProgress: vi.fn(),
 }));
 
-const adminGroup = new WorkspaceGroup({
-  workspaceId: "ws-admin",
-  workspaceKey: "admin",
-  workspaceNameEn: "Admin",
+const userGroup = new WorkspaceGroup({
+  workspaceId: "ws-user",
+  workspaceKey: "user",
+  workspaceNameEn: "User",
   workspaceNameAr: "الإدارة",
   workspaceIcon: "Shield",
   workspaceSortOrder: 1,
   colorHue: null,
   colorChroma: null,
-  workspaceType: "Admin",
+  workspaceType: "User",
   menuItems: [],
   isLocked: false,
   homeRoute: "/overview",
@@ -96,7 +96,7 @@ const defaultNavData = new NavigationData({
   routes: ["/overview", "/users"],
   menuItems: [
     {
-      id: "admin-overview",
+      id: "user-overview",
       slug: "overview",
       name: "Overview",
       nameEn: "Overview",
@@ -109,7 +109,7 @@ const defaultNavData = new NavigationData({
       children: [],
     },
   ],
-  workspaceGroups: [adminGroup.toData(), crmGroup.toData()],
+  workspaceGroups: [userGroup.toData(), crmGroup.toData()],
 });
 
 const crmNavData = new NavigationData({
@@ -129,7 +129,7 @@ const crmNavData = new NavigationData({
       children: [],
     },
   ],
-  workspaceGroups: [adminGroup.toData(), crmGroup.toData()],
+  workspaceGroups: [userGroup.toData(), crmGroup.toData()],
 });
 
 describe("WorkspaceProvider, workspaceSlice & useActiveRootSync — /hub null-workspace invariants", () => {
@@ -143,11 +143,11 @@ describe("WorkspaceProvider, workspaceSlice & useActiveRootSync — /hub null-wo
 
   it("returns [] for rootMenuItems and null for getActiveWorkspaceGroup when activeWorkspaceKey is null even if __default__ is populated", () => {
     useNavigationStore.setState({
-      workspaceGroups: [adminGroup, crmGroup],
+      workspaceGroups: [userGroup, crmGroup],
       defaultWorkspace: defaultNavData,
       workspaces: new Map<string, NavigationData>([
         ["__default__", defaultNavData],
-        ["admin", defaultNavData],
+        ["user", defaultNavData],
       ]),
       activeWorkspaceKey: null,
       activeRootItemId: null,
@@ -169,18 +169,18 @@ describe("WorkspaceProvider, workspaceSlice & useActiveRootSync — /hub null-wo
     expect(result.current.activeRootItem).toBeNull();
   });
 
-  it("keeps activeWorkspaceKey and activeRootItemId null on /hub instead of falling back to admin workspace", () => {
+  it("keeps activeWorkspaceKey and activeRootItemId null on /hub instead of falling back to user workspace", () => {
     mockPathname = "/hub";
     useNavigationStore.setState({
-      workspaceGroups: [adminGroup, crmGroup],
+      workspaceGroups: [userGroup, crmGroup],
       workspaceRouteMap: {
-        admin: ["/overview", "/users"],
+        user: ["/overview", "/users"],
         crm: ["/crm", "/crm/leads"],
       },
       defaultWorkspace: defaultNavData,
       workspaces: new Map<string, NavigationData>([
         ["__default__", defaultNavData],
-        ["admin", defaultNavData],
+        ["user", defaultNavData],
       ]),
       activeWorkspaceKey: null,
       activeRootItemId: null,
@@ -198,9 +198,9 @@ describe("WorkspaceProvider, workspaceSlice & useActiveRootSync — /hub null-wo
   it("clears stale activeWorkspaceKey and activeRootItemId when navigating back to /hub", () => {
     mockPathname = "/hub/";
     useNavigationStore.setState({
-      workspaceGroups: [adminGroup, crmGroup],
+      workspaceGroups: [userGroup, crmGroup],
       workspaceRouteMap: {
-        admin: ["/overview", "/users"],
+        user: ["/overview", "/users"],
         crm: ["/crm", "/crm/leads"],
       },
       workspaces: new Map<string, NavigationData>([["crm", crmNavData]]),
@@ -217,12 +217,12 @@ describe("WorkspaceProvider, workspaceSlice & useActiveRootSync — /hub null-wo
     expect(mockFetchWorkspaceMenu).not.toHaveBeenCalled();
   });
 
-  it("clears activeWorkspaceKey and preserves previousWorkspaceKey on /hub/legacy without activating admin fallback", () => {
+  it("clears activeWorkspaceKey and preserves previousWorkspaceKey on /hub/legacy without activating user fallback", () => {
     mockPathname = "/hub/legacy";
     useNavigationStore.setState({
-      workspaceGroups: [adminGroup, crmGroup],
+      workspaceGroups: [userGroup, crmGroup],
       workspaceRouteMap: {
-        admin: ["/overview", "/users"],
+        user: ["/overview", "/users"],
         crm: ["/crm", "/crm/leads"],
       },
       workspaces: new Map<string, NavigationData>([["crm", crmNavData]]),
@@ -243,7 +243,7 @@ describe("WorkspaceProvider, workspaceSlice & useActiveRootSync — /hub null-wo
 
   it("uses router.push (preserving browser Back to /hub) on explicit workspace switch", async () => {
     useNavigationStore.setState({
-      workspaceGroups: [adminGroup, crmGroup],
+      workspaceGroups: [userGroup, crmGroup],
       workspaces: new Map<string, NavigationData>([["crm", crmNavData]]),
       activeWorkspaceKey: null,
       isInitialLoading: false,
@@ -261,7 +261,7 @@ describe("WorkspaceProvider, workspaceSlice & useActiveRootSync — /hub null-wo
 
   it("uses router.replace when preserveHistory is false and defaults to router.push when options are omitted", async () => {
     useNavigationStore.setState({
-      workspaceGroups: [adminGroup, crmGroup],
+      workspaceGroups: [userGroup, crmGroup],
       workspaces: new Map<string, NavigationData>([["crm", crmNavData]]),
       activeWorkspaceKey: null,
       isInitialLoading: false,
@@ -290,26 +290,26 @@ describe("WorkspaceProvider, workspaceSlice & useActiveRootSync — /hub null-wo
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it("initializeDefaultWorkspace keeps activeWorkspaceKey null on /hub and /hub/ instead of falling back to admin, and activates admin on /overview", () => {
+  it("initializeDefaultWorkspace keeps activeWorkspaceKey null on /hub and /hub/ instead of falling back to user, and activates user on /overview", () => {
     window.history.replaceState({}, "", "/hub");
     useNavigationStore
       .getState()
-      .initializeDefaultWorkspace(defaultNavData, [adminGroup, crmGroup]);
+      .initializeDefaultWorkspace(defaultNavData, [userGroup, crmGroup]);
     expect(useNavigationStore.getState().activeWorkspaceKey).toBeNull();
 
     useNavigationStore.getState().reset();
     window.history.replaceState({}, "", "/hub/");
     useNavigationStore
       .getState()
-      .initializeDefaultWorkspace(defaultNavData, [adminGroup, crmGroup]);
+      .initializeDefaultWorkspace(defaultNavData, [userGroup, crmGroup]);
     expect(useNavigationStore.getState().activeWorkspaceKey).toBeNull();
 
     useNavigationStore.getState().reset();
     window.history.replaceState({}, "", "/overview");
     useNavigationStore
       .getState()
-      .initializeDefaultWorkspace(defaultNavData, [adminGroup, crmGroup]);
-    expect(useNavigationStore.getState().activeWorkspaceKey).toBe("admin");
+      .initializeDefaultWorkspace(defaultNavData, [userGroup, crmGroup]);
+    expect(useNavigationStore.getState().activeWorkspaceKey).toBe("user");
   });
 
   it("navigates directly to venue effectiveHomeRoute (/venue) when canAccessPage permits it", async () => {
@@ -349,12 +349,12 @@ describe("WorkspaceProvider, workspaceSlice & useActiveRootSync — /hub null-wo
           children: [],
         },
       ],
-      workspaceGroups: [adminGroup.toData(), venueGroup.toData()],
+      workspaceGroups: [userGroup.toData(), venueGroup.toData()],
     });
 
     mockCanAccessPage.mockImplementation((path) => path === "/venue");
     useNavigationStore.setState({
-      workspaceGroups: [adminGroup, venueGroup],
+      workspaceGroups: [userGroup, venueGroup],
       workspaces: new Map<string, NavigationData>([["venue", venueNavData]]),
       activeWorkspaceKey: null,
       isInitialLoading: false,

@@ -46,7 +46,7 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
     vm.clearMutationError();
 
     if (!selectedUserId) {
-      setValidationError(t("teams.validation.adminRequired"));
+      setValidationError(t("teams.validation.userRequired"));
       return;
     }
 
@@ -123,14 +123,14 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="space-y-1 sm:col-span-3">
-                  <Label>{t("teams.fields.admin")}</Label>
+                  <Label>{t("teams.fields.user")}</Label>
                   <Select
                     value={selectedUserId}
                     onValueChange={setSelectedUserId}
                     disabled={vm.isSavingMember || vm.isLoadingUsers}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder={t("teams.placeholders.selectAdmin")} />
+                      <SelectValue placeholder={t("teams.placeholders.selectUser")} />
                     </SelectTrigger>
                     <SelectContent>
                       {vm.userOptions.map((user) => (
@@ -210,7 +210,7 @@ export function TeamMembersDialog({ team, onClose }: TeamMembersDialogProps) {
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="truncate text-sm font-medium text-nx-ink">
-                          {resolvedUser ? resolvedUser.label : t("teams.adminUnavailable")}
+                          {resolvedUser ? resolvedUser.label : t("teams.userUnavailable")}
                         </span>
                         {member.isLead ? (
                           <Badge variant="default" className="gap-1 text-[10px]">

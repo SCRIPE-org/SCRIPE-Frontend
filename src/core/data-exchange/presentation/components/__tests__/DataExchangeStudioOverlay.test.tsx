@@ -484,8 +484,8 @@ describe("DataExchangeStudioOverlay", () => {
       },
       {
         rowNumber: -2,
-        email: "+admin@scripe.org",
-        username: "@admin",
+        email: "+user@scripe.org",
+        username: "@user",
         oneTimePassword: "\tsecret",
       },
     ]);
@@ -494,7 +494,7 @@ describe("DataExchangeStudioOverlay", () => {
       [
         "rowNumber,email,username,oneTimePassword",
         '1,"omar@scripe.org","\'=HYPERLINK(""https://evil.example"")","Pass""123"',
-        '"\'-2","\'+admin@scripe.org","\'@admin","\'\tsecret"',
+        '"\'-2","\'+user@scripe.org","\'@user","\'\tsecret"',
       ].join("\n"),
     );
   });

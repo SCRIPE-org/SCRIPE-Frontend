@@ -37,8 +37,8 @@ export type {
   LandingTargetScopeMode,
   LandingTargetWorkspaceData,
 } from "./domain/entities/LandingTargetCatalog";
-export { AdminWorkspaceEntryPreference } from "./domain/entities/WorkspaceEntryPreference";
-export type { AdminWorkspaceEntryPreferenceData } from "./domain/entities/WorkspaceEntryPreference";
+export { UserWorkspaceEntryPreference } from "./domain/entities/WorkspaceEntryPreference";
+export type { UserWorkspaceEntryPreferenceData } from "./domain/entities/WorkspaceEntryPreference";
 export {
   buildStructuredLandingTargetOptions,
   buildWorkspaceScopedMenuOptions,

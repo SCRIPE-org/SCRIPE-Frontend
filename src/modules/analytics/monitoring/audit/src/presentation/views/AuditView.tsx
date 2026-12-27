@@ -3,7 +3,7 @@
 /**
  * Audit View
  *
- * Professional investigation-oriented platform audit console for SCRIPE Super Admins
+ * Professional investigation-oriented platform audit console for SCRIPE Super Users
  * and tenant compliance officers.
  * Conforms strictly to SCRIPE Monitoring Information Architecture:
  * Monitoring → Audit Log
@@ -14,7 +14,7 @@ import { useAuditViewModel } from "../viewmodels/useAuditViewModel";
 import { useAuditRealtime } from "../viewmodels/useAuditRealtime";
 import { resolveIntlLocale } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { usePermission } from "@core/hooks/use-permission";
 import { MONITORING_PERMISSIONS } from "../../../../permission-constants";
@@ -40,7 +40,7 @@ export function AuditView() {
   const realtime = useAuditRealtime();
   const { t, language } = useI18n();
   const intlLocale = resolveIntlLocale(language);
-  const { isPlatform, activeTenantName } = useAdminContext();
+  const { isPlatform, activeTenantName } = useUserContext();
   const canExportAudit = usePermission(
     `${MONITORING_PERMISSIONS.AUDIT_EXPORT}|${MONITORING_PERMISSIONS.AUDIT_EXPORT_PDF}`,
   );
@@ -78,7 +78,7 @@ export function AuditView() {
               </h2>
               <p className="text-xs text-nx-ink-3">
                 {t("audit.results.description") ||
-                  "Chronological ledger of security, administrative, and data mutations."}
+                  "Chronological ledger of security, operational, and data mutations."}
               </p>
             </div>
             {vm.logs.data && (

@@ -42,7 +42,7 @@ describe("OperationsCalendarMapper", () => {
       startUtc: "2026-10-23T10:00:00Z",
       endUtc: "2026-10-23T11:00:00Z",
       quantity: 1,
-      customerPartyId: "",
+      customerContactId: "",
       holdExpiresAtUtc: null,
     });
     expect(day.blocks[1]).toEqual({
@@ -53,7 +53,7 @@ describe("OperationsCalendarMapper", () => {
       startUtc: "",
       endUtc: "",
       quantity: 1,
-      customerPartyId: "",
+      customerContactId: "",
       holdExpiresAtUtc: null,
     });
   });

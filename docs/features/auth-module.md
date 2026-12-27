@@ -48,11 +48,11 @@ modules/auth/
 ```mermaid
 flowchart TB
     Start[Login Page] --> Form[Enter Username + Password]
-    Form --> API[POST /api/auth/admin/login]
+    Form --> API[POST /api/auth/user/login]
     API --> Check{Requires 2FA?}
     Check -->|No| Store[Store tokens in Zustand + localStorage]
     Check -->|Yes| TFA[Show 2FA Input]
-    TFA --> Verify[POST /api/auth/admin/2fa/verify]
+    TFA --> Verify[POST /api/auth/user/2fa/verify]
     Verify --> Store
     Store --> Redirect[Redirect to Dashboard]
 ```

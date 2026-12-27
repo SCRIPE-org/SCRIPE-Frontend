@@ -7,6 +7,10 @@
 import type { IApiService } from "@core/interfaces/api.interface";
 import { buildUrl } from "@/core/config/api-endpoints/_shared";
 import { isExternalCustomDomain } from "@core/common/origin-routing";
+import {
+  createSessionSupersededError,
+  getSessionAuthGeneration,
+} from "@core/auth/session-refresh-coordinator";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { postCustomDomainSessionRelay } from "@core/services/custom-domain-relay-client";
 import { PROFILE_ENDPOINTS } from "../services/profile.endpoints";
@@ -212,19 +216,29 @@ export class ProfileRepository implements IProfileRepository {
     await this.api.delete(PROFILE_ENDPOINTS.UNLINK_EXTERNAL_LOGIN(externalLoginId));
   }
 
-  async forceChangePassword(data: ForceChangePasswordRequest): Promise<ForceChangePasswordResult> {
+  async forceChangePassword(
+    data: ForceChangePasswordRequest,
+    principalType: "user" | "customer_account",
+  ): Promise<ForceChangePasswordResult> {
+    if (principalType !== "user" && principalType !== "customer_account")
+      throw new Error("invalid_principal_type");
+    const generation = getSessionAuthGeneration();
+    const isCustomer = principalType === "customer_account";
     const result = isExternalCustomDomain()
       ? await postCustomDomainSessionRelay<ForceChangePasswordResult>(
           "/api/auth/session/establish",
           {
-            mode: "force-change-password",
             ...data,
+            mode: isCustomer ? "customer-account-force-change-password" : "force-change-password",
           },
         )
       : await this.api.post<ForceChangePasswordResult>(
-          PROFILE_ENDPOINTS.FORCE_CHANGE_PASSWORD,
+          isCustomer
+            ? PROFILE_ENDPOINTS.CUSTOMER_ACCOUNT_FORCE_CHANGE_PASSWORD
+            : PROFILE_ENDPOINTS.FORCE_CHANGE_PASSWORD,
           data,
         );
+    if (generation !== getSessionAuthGeneration()) throw createSessionSupersededError();
     if (result?.accessToken) {
       secureTokenService.setAccessToken(result.accessToken);
     }

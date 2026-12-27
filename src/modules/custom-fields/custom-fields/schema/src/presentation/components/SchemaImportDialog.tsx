@@ -7,7 +7,7 @@
  *
  * THE BREAKDOWN TABLE IS THE POINT, AND IT NEVER COLLAPSES INTO A COUNT
  * -------------------------------------------------------------------------
- * "3 created, 1 skipped" tells an admin nothing about WHICH group collided or WHY. Every group in
+ * "3 created, 1 skipped" tells a user nothing about WHICH group collided or WHY. Every group in
  * the response gets its own row with its own reason, always -- the summary line above the table is
  * exactly that, a summary, never a substitute for reading the rows.
  *
@@ -62,7 +62,7 @@ export function SchemaImportDialog({ open, onOpenChange }: SchemaImportDialogPro
 
   const handleOpenChange = React.useCallback(
     (next: boolean) => {
-      // Reset on CLOSE, not on open: a dialog that clears itself while the admin is reading the
+      // Reset on CLOSE, not on open: a dialog that clears itself while the user is reading the
       // breakdown of the import they just ran would erase the only report of it.
       if (!next) vm.reset();
       onOpenChange(next);
@@ -204,7 +204,7 @@ export function SchemaImportDialog({ open, onOpenChange }: SchemaImportDialogPro
                         </TableCell>
                         <TableCell variant="numeric">{group.fieldsCreated}</TableCell>
                         {/* The reason is rendered PER ROW, never summarized away -- this is the one
-                            outcome an admin needs to act on (rename or delete the conflict, then
+                            outcome a user needs to act on (rename or delete the conflict, then
                             re-import). */}
                         <TableCell className="text-sm text-nx-ink-2">
                           {group.reason ?? "—"}

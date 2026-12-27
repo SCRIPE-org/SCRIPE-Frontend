@@ -7,7 +7,7 @@
 import { resolvePostAuthTargetForOrigin } from "@core/common/origin-routing";
 import {
   buildVerifiedCrossOriginCallbackUrl,
-  completeAdminLogin,
+  completeUserLogin,
   completePrincipalLogin,
   dispatchCallbackResult,
   emitSsoLoginBroadcast,
@@ -20,7 +20,7 @@ import {
 
 export {
   buildVerifiedCrossOriginCallbackUrl,
-  completeAdminLogin,
+  completeUserLogin,
   completePrincipalLogin,
   emitSsoLoginBroadcast,
   isNoLinkedAccountError,

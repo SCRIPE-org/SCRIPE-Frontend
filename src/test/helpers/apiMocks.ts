@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { createMockTokenResponse, createMockAdmin } from "./mockFactories";
+import { createMockTokenResponse, createMockUser } from "./mockFactories";
 
 /**
  * MSW server for intercepting API requests in tests.
@@ -37,13 +37,13 @@ export const handlers = [
 
   // Auth - Me
   http.get("*/api/v1/users/me", () => {
-    return HttpResponse.json(createMockAdmin());
+    return HttpResponse.json(createMockUser());
   }),
 
-  // Admins - List
+  // Users - List
   http.get("*/api/v1/users", () => {
     return HttpResponse.json({
-      items: [createMockAdmin(), createMockAdmin({ id: "2", username: "admin2" })],
+      items: [createMockUser(), createMockUser({ id: "2", username: "user2" })],
       totalCount: 2,
       page: 1,
       pageSize: 10,

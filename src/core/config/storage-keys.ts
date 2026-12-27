@@ -66,13 +66,13 @@ export const STORAGE_KEYS = {
 
   // ── Impersonation (sessionStorage — survives reload, not new tabs) ──────────
   IMPERSONATING: BRAND.impersonatingKey,
-  admin_backup_token: "scr_admin_bkp_token",
+  user_backup_token: "scr_user_bkp_token",
 
   // ── Deferred Flush ─────────────────────────────────────────────────────────
   /**
-   * Persists pending admin settings across logout/login.
+   * Persists pending user settings across logout/login.
    * ⚠️ Intentionally NOT in AUTH_STORAGE_KEYS_TO_CLEAR — must survive logout.
-   * Cleared ONLY after successful flush in loadAdminSettings().
+   * Cleared ONLY after successful flush in loadUserSettings().
    */
   PENDING_SETTINGS_FLUSH: "scr_pending_settings",
 

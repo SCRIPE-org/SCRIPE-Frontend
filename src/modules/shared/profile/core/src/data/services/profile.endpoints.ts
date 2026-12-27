@@ -18,10 +18,13 @@ export const PROFILE_ENDPOINTS = {
   INITIATE_EXTERNAL_LOGIN_LINK: `${V1}/auth/user/external-logins/initiate-link`,
   UNLINK_EXTERNAL_LOGIN: (id: string) => `${V1}/auth/user/external-logins/${id}`,
   TWO_FA: {
+    CUSTOMER_ACCOUNT_ENABLE: `${V1}/auth/customer-account/2fa/enable`,
+    CUSTOMER_ACCOUNT_CONFIRM: `${V1}/auth/customer-account/2fa/confirm`,
     ENABLE: `${V1}/auth/user/2fa/enable`,
     CONFIRM: `${V1}/auth/user/2fa/confirm`,
     DISABLE: `${V1}/auth/user/2fa/disable`,
   },
+  CUSTOMER_ACCOUNT_FORCE_CHANGE_PASSWORD: `${V1}/auth/customer-account/force-change-password`,
   FORCE_CHANGE_PASSWORD: `${V1}/auth/user/force-change-password`,
   PASSKEYS: {
     LIST: `${V1}/auth/passkeys`,

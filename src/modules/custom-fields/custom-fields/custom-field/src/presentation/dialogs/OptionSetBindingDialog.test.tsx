@@ -17,7 +17,7 @@ import { OptionSet } from "../../../../option-set/src/domain/entities/OptionSet"
  *    at once, because the caller no longer has to guess which applies -- see
  *    `useOptionSetBindingViewModel.attach` for the bind-vs-rebind choice this dialog no longer makes.
  *  - THE PERMISSION GATE disables the action when exactly `.bind` is withheld -- the picker itself
- *    stays usable (an admin who can only VIEW option sets can still see what exists).
+ *    stays usable (a user who can only VIEW option sets can still see what exists).
  *  - THE CURRENT-STATE BANNER says what's bound today, in real language, not a guess -- this is the
  *    exact fact the pre-fix dialog could never answer.
  */

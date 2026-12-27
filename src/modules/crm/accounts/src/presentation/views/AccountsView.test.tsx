@@ -37,7 +37,7 @@ vi.mock("@core/providers/permission-provider", () => ({
     hasAllPermissions: () => true,
     canAccessPage: () => true,
     roleNames: [],
-    isSuperAdmin: true,
+    isSuperUser: true,
   }),
   PermissionGate: ({ children }: { children: unknown }) => children,
 }));
@@ -62,10 +62,10 @@ describe("AccountsView Component", () => {
   const mockAccounts: CrmAccount[] = [
     {
       id: "acc-001",
-      partyId: "party-org-001",
-      partyTypeSnapshot: "Organization",
-      partyLegalNameEn: "Al Ahly Sporting Club Commercial",
-      partyLegalNameAr: "النادي الأهلي التجاري",
+      canonicalContactId: "contact-org-001",
+      contactTypeSnapshot: "Organization",
+      contactLegalNameEn: "Al Ahly Sporting Club Commercial",
+      contactLegalNameAr: "النادي الأهلي التجاري",
       commercialTierCode: "Enterprise",
       preferredCurrencyCode: "EGP",
       ownerUserId: "user-001",
@@ -79,10 +79,10 @@ describe("AccountsView Component", () => {
     },
     {
       id: "acc-002",
-      partyId: "party-org-002",
-      partyTypeSnapshot: "Organization",
-      partyLegalNameEn: "Telecom Egypt Academy Tech",
-      partyLegalNameAr: "المصرية للاتصالات",
+      canonicalContactId: "contact-org-002",
+      contactTypeSnapshot: "Organization",
+      contactLegalNameEn: "Telecom Egypt Academy Tech",
+      contactLegalNameAr: "المصرية للاتصالات",
       commercialTierCode: "Strategic",
       preferredCurrencyCode: "EGP",
       ownerUserId: "user-002",
@@ -136,7 +136,7 @@ describe("AccountsView Component", () => {
         }),
         createAccount: vi.fn().mockResolvedValue(mockAccounts[0]),
         updateAccount: vi.fn().mockResolvedValue(mockAccounts[0]),
-        lookupCandidateParties: vi.fn().mockResolvedValue([]),
+        lookupCandidateContacts: vi.fn().mockResolvedValue([]),
       },
       contactService: {} as any,
       contactRepository: {

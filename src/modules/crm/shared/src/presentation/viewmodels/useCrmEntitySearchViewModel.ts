@@ -22,17 +22,17 @@ export interface UseCrmEntitySearchViewModelOptions {
   initialLabel?: string | null;
   initialDescription?: string | null;
   accountId?: string;
-  valueMode?: "id" | "partyId";
+  valueMode?: "id" | "canonicalContactId";
   pageSize?: number;
 }
 
 function resolveOptionValue(
   item: CrmEntitySearchItem,
   entityKind: CrmEntitySearchKind,
-  valueMode?: "id" | "partyId",
+  valueMode?: "id" | "canonicalContactId",
 ): string {
-  if (valueMode === "partyId" || (!valueMode && entityKind === "party")) {
-    return item.partyId || item.id;
+  if (valueMode === "canonicalContactId" || (!valueMode && entityKind === "canonicalContact")) {
+    return item.canonicalContactId || item.id;
   }
   return item.id;
 }
@@ -71,7 +71,7 @@ export function useCrmEntitySearchViewModel({
       const optionValue = resolveOptionValue(
         item,
         entityKind,
-        resolvedValueMode === "id" || resolvedValueMode === "partyId"
+        resolvedValueMode === "id" || resolvedValueMode === "canonicalContactId"
           ? resolvedValueMode
           : undefined,
       );
@@ -130,11 +130,11 @@ export function useCrmEntitySearchViewModel({
         });
         items = (res.items ?? []).map((a) => ({
           id: a.id,
-          partyId: a.partyId,
+          canonicalContactId: a.canonicalContactId,
           accountId: a.id,
           kind: "account" as const,
-          label: a.partyLegalNameEn,
-          labelAr: a.partyLegalNameAr ?? null,
+          label: a.contactLegalNameEn,
+          labelAr: a.contactLegalNameAr ?? null,
           description:
             [a.commercialTierCode, a.preferredCurrencyCode].filter(Boolean).join(" · ") || null,
           isVerified: true,
@@ -151,7 +151,7 @@ export function useCrmEntitySearchViewModel({
         });
         items = (res.items ?? []).map((c) => ({
           id: c.id,
-          partyId: c.personPartyId,
+          canonicalContactId: c.personContactId,
           contactId: c.id,
           accountId: c.primaryAccountId ?? undefined,
           kind: "contact" as const,
@@ -161,14 +161,14 @@ export function useCrmEntitySearchViewModel({
             [c.jobTitleSnapshot, c.primaryAccountNameEn, c.email || c.phone]
               .filter(Boolean)
               .join(" · ") || null,
-          isVerified: Boolean(c.personPartyId),
+          isVerified: Boolean(c.personContactId),
           email: c.email ?? null,
           phone: c.phone ?? null,
         }));
       }
 
       const mode =
-        resolvedValueMode === "id" || resolvedValueMode === "partyId"
+        resolvedValueMode === "id" || resolvedValueMode === "canonicalContactId"
           ? resolvedValueMode
           : undefined;
       for (const item of items) {
@@ -198,7 +198,7 @@ export function useCrmEntitySearchViewModel({
         if (typeof container.entityLookup?.quickCreateEntity === "function") {
           created = await container.entityLookup.quickCreateEntity(input);
         } else {
-          const effKind = input.kind === "party" ? (input.entitySubKind ?? "contact") : input.kind;
+          const effKind = input.kind === "canonicalContact" ? (input.entitySubKind ?? "contact") : input.kind;
           if (
             effKind === "account" &&
             typeof container.accountRepository?.createAccount === "function"
@@ -210,11 +210,11 @@ export function useCrmEntitySearchViewModel({
             });
             created = {
               id: acc.id,
-              partyId: acc.partyId,
+              canonicalContactId: acc.canonicalContactId,
               accountId: acc.id,
               kind: "account",
-              label: acc.partyLegalNameEn || input.nameEn.trim(),
-              labelAr: acc.partyLegalNameAr ?? null,
+              label: acc.contactLegalNameEn || input.nameEn.trim(),
+              labelAr: acc.contactLegalNameAr ?? null,
               description:
                 [acc.commercialTierCode, acc.preferredCurrencyCode, input.email]
                   .filter(Boolean)
@@ -232,7 +232,7 @@ export function useCrmEntitySearchViewModel({
             });
             created = {
               id: contact.id,
-              partyId: contact.personPartyId,
+              canonicalContactId: contact.personContactId,
               contactId: contact.id,
               accountId: contact.primaryAccountId ?? undefined,
               kind: "contact",
@@ -242,7 +242,7 @@ export function useCrmEntitySearchViewModel({
                 [contact.jobTitleSnapshot, contact.email || contact.phone]
                   .filter(Boolean)
                   .join(" · ") || null,
-              isVerified: Boolean(contact.personPartyId),
+              isVerified: Boolean(contact.personContactId),
             };
           }
         }
@@ -252,7 +252,7 @@ export function useCrmEntitySearchViewModel({
         }
 
         const mode =
-          resolvedValueMode === "id" || resolvedValueMode === "partyId"
+          resolvedValueMode === "id" || resolvedValueMode === "canonicalContactId"
             ? resolvedValueMode
             : undefined;
         const optVal = resolveOptionValue(created, entityKind, mode);

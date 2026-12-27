@@ -85,7 +85,7 @@ export function AccountGovernanceView() {
     );
   }
 
-  const isPlatformAdmin = principalContext?.principalKind === "PlatformAdmin";
+  const isPlatformUser = principalContext?.principalKind === "PlatformUser";
   const hasStandingRoot = Boolean(principalContext?.hasStandingRootAuthority);
   const assignedRoleNames = (governance?.assignedRoles ?? []).map((r) => r.name).filter(Boolean);
   const allowedBranches = governance?.allowedBranches ?? [];
@@ -109,7 +109,7 @@ export function AccountGovernanceView() {
   });
   const delegations: GovernanceDelegationItem[] = governance?.delegations ?? [];
   const delegationAllowed =
-    isPlatformAdmin ||
+    isPlatformUser ||
     (governance?.isDelegationFeatureEnabled !== false &&
       featureFlags?.vacationDelegationEnabled !== false);
   const availableScopeCodes = Array.from(
@@ -190,7 +190,7 @@ export function AccountGovernanceView() {
       <GovernanceSummaryCardsSection
         t={t}
         assignedRoleNames={assignedRoleNames}
-        isPlatformAdmin={isPlatformAdmin}
+        isPlatformUser={isPlatformUser}
         allowedBranches={allowedBranches}
         activeBranchName={governance?.activeBranchName}
         activeTenantName={governance?.activeTenantName}
@@ -201,7 +201,7 @@ export function AccountGovernanceView() {
       <GovernanceRolesScopeSection
         t={t}
         assignedRoleNames={assignedRoleNames}
-        isPlatformAdmin={isPlatformAdmin}
+        isPlatformUser={isPlatformUser}
         allowedBranches={allowedBranches}
         controlPlaneLabel={principalContext?.controlPlaneLabel}
       />
@@ -212,7 +212,7 @@ export function AccountGovernanceView() {
         roles={assignedRoleNames}
         activeBranch={governance?.activeBranchName || principalContext?.activeBranchName || ""}
         editionName={governance?.activeTenantName || principalContext?.activeTenantName || ""}
-        isPlatformAdmin={isPlatformAdmin}
+        isPlatformUser={isPlatformUser}
       />
 
       {delegationAllowed && (

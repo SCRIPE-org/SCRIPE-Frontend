@@ -161,7 +161,7 @@ describe("custom-field fieldGroupId round trip", () => {
     expect(payload.fieldGroupId).toBe(GROUP_ID);
   });
 
-  it("submits an explicit empty string when the admin deliberately clears the group", async () => {
+  it("submits an explicit empty string when the user deliberately clears the group", async () => {
     const row = await firstListRow();
     const { result } = renderHook(() => useCustomFieldViewModel(), { wrapper });
 

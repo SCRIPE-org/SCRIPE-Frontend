@@ -8,7 +8,7 @@
  *  - ZERO mount/hydration writes — writes happen ONLY on explicit user `applyGlobalPreferences`,
  *    `applyRegistryOverride`, or `resetOverride` invocations.
  *  - Impersonation write-guard: when `isImpersonating === true`, mutations are safely ignored so
- *    an impersonating admin never corrupts the target actor's preferences.
+ *    an impersonating user never corrupts the target actor's preferences.
  *  - Live non-writing 4-tier resolution for both `view` and `edit` modes.
  */
 
@@ -44,7 +44,7 @@ export interface UseRecordPresentationPreferenceOptions {
   remotePreferences?: RecordDisplayPreferencesState | null;
   /** Optional explicit persistence callback (e.g. `PUT /api/v1/account/preferences` with `rowVersion`). */
   onPersist?: (next: RecordDisplayPreferencesState) => void | Promise<void>;
-  /** Blocks mutations during active admin impersonation (`UX-DEC-07-E`). */
+  /** Blocks mutations during active user impersonation (`UX-DEC-07-E`). */
   isImpersonating?: boolean;
 }
 

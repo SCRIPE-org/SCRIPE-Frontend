@@ -36,7 +36,7 @@ describe("CommissionHistoryCard row rendering", () => {
             new Commission({
               id: "comm-1",
               tenantId: "tenant-1",
-              userSubscriptionId: "usub-1",
+              customerAccountSubscriptionId: "usub-1",
               stripePaymentIntentId: "pi_3Qx8AbCdEfGhIjKlMnOp",
               grossAmount: 200,
               commissionAmount: 10,

@@ -210,8 +210,8 @@ export const CRM_SCOPED_PERMISSION_OPTIONS: CrmScopedPermissionOption[] = [
 /** Catalog of core Lead and Opportunity fields available for workflow exit gates and conditions. */
 export const CRM_WORKFLOW_SYSTEM_FIELDS: CrmWorkflowFieldCatalogItem[] = [
   {
-    key: "partyId",
-    labelEn: "Customer Account / Contact (Party)",
+    key: "canonicalContactId",
+    labelEn: "Customer Account / Contact (Contact)",
     labelAr: "حساب العميل / جهة الاتصال",
     entityType: "both",
     dataType: "text",

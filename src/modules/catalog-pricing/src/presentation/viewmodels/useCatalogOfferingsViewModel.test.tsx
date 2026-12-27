@@ -63,7 +63,7 @@ describe("useCatalogOfferingsViewModel", () => {
         listDepartments: vi
           .fn()
           .mockResolvedValue([{ id: "dept-1", name: "Coaching", branchId: "br-1" }]),
-        searchParties: vi.fn(),
+        searchContacts: vi.fn(),
       },
     } as never);
 

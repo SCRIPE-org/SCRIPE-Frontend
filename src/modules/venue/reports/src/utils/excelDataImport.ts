@@ -35,7 +35,7 @@ export const IMPORT_SCHEMAS: Record<
 > = {
   customers: {
     title: "Customer Directory Import",
-    description: "Import individual or corporate customers into the canonical Party Registry.",
+    description: "Import individual or corporate customers into the canonical Contact Registry.",
     fields: [
       {
         key: "name",
@@ -90,7 +90,7 @@ export const IMPORT_SCHEMAS: Record<
         label: "Sport / Category",
         required: false,
         type: "select",
-        options: ["Padel", "Football", "Tennis", "Basketball", "Badminton", "General"],
+        options: ["Padel", "Football", "Tennis", "Basketball", "Buserton", "General"],
         sample: "Padel",
         description: "Sport or facility discipline.",
       },

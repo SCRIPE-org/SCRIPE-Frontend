@@ -30,7 +30,7 @@ vi.mock("@core/hooks/use-permission", () => ({
 // GenericForm calls usePermissions() (the plural, RBAC-context hook) directly
 // and unconditionally — it throws outside a PermissionProvider, same reason
 // generic-crud-view.customfields.test.tsx mocks this module. Wrapped in
-// vi.fn() (not a bare arrow) so isSuperAdmin can be overridden per-test via
+// vi.fn() (not a bare arrow) so isSuperUser can be overridden per-test via
 // mockReturnValueOnce, same pattern as usePermission (singular) above.
 vi.mock("@core/providers/permission-provider", () => ({
   usePermissions: vi.fn(() => ({
@@ -40,13 +40,13 @@ vi.mock("@core/providers/permission-provider", () => ({
     hasAllPermissions: () => true,
     canAccessPage: () => true,
     roleNames: [],
-    isSuperAdmin: true,
+    isSuperUser: true,
   })),
   PermissionGate: ({ children }: { children: unknown }) => children,
 }));
 // The component computes isPlatformContext from useTenantContext() too —
 // same throws-outside-a-provider reason as usePermissions above. Default
-// isInTenantWorld: false pairs with isSuperAdmin: true above to give every
+// isInTenantWorld: false pairs with isSuperUser: true above to give every
 // existing test below true platform context unless overridden.
 vi.mock("@core/providers/tenant-context-provider", () => ({
   useTenantContext: vi.fn(() => ({
@@ -154,7 +154,7 @@ describe("InlineAddCustomFieldDialog", () => {
       hasAllPermissions: () => true,
       canAccessPage: () => true,
       roleNames: [],
-      isSuperAdmin: true,
+      isSuperUser: true,
     };
     const defaultTenantContext = {
       currentTenant: null,
@@ -263,13 +263,13 @@ describe("InlineAddCustomFieldDialog", () => {
       const { unmount } = render(
         <FreshDialog
           entityTypeKey="contacts.person"
-          entityDisplayName="Party People"
+          entityDisplayName="Contact People"
           onCreated={vi.fn()}
         />,
       );
       fireEvent.click(screen.getByText("customField.inlineAdd.trigger"));
       expect(tSpy).toHaveBeenCalledWith("customField.inlineAdd.dialogTitle", {
-        entity: "Party People",
+        entity: "Contact People",
       });
       unmount();
 

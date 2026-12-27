@@ -19,7 +19,7 @@ export const en = {
       "One row per definition, with its labels, value type, options, validator, sensitivity and scope. Fields you don't have access to are left out.",
 
     // The 'Included in exports' column is REPORTED, never used as a filter -- so this says plainly
-    // that a field with the setting off still appears. An admin auditing their configuration would
+    // that a field with the setting off still appears. An user auditing their configuration would
     // otherwise assume rows were missing.
     exportableNote:
       "The 'Included in exports' column shows each field's setting. It doesn't decide which rows appear — every definition you can see is listed, including ones with that setting off.",

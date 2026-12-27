@@ -115,7 +115,7 @@ export function AccountDetailView({ accountId }: AccountDetailViewProps) {
                 size="sm"
                 onClick={() =>
                   router.push(
-                    `/crm/opportunities?create=1&accountId=${accountId}${account.partyId ? `&partyId=${account.partyId}` : ""}`,
+                    `/crm/opportunities?create=1&accountId=${accountId}${account.canonicalContactId ? `&canonicalContactId=${account.canonicalContactId}` : ""}`,
                   )
                 }
                 className="h-8 text-xs gap-1.5 border-nx-line bg-nx-surface text-nx-ink hover:bg-nx-raised"
@@ -190,9 +190,9 @@ export function AccountDetailView({ accountId }: AccountDetailViewProps) {
           <ActivityTimeline
             accountId={accountId}
             targetLabel={
-              language === "ar" && account.partyLegalNameAr
-                ? account.partyLegalNameAr
-                : account.partyLegalNameEn
+              language === "ar" && account.contactLegalNameAr
+                ? account.contactLegalNameAr
+                : account.contactLegalNameEn
             }
           />
         </Card>

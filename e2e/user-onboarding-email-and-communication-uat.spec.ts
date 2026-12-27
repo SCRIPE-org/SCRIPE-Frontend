@@ -11,19 +11,19 @@ import {
   type Locator,
   type Page,
 } from "@playwright/test";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 /**
  * Unmocked Live E2E Acceptance Suite:
- * Admin Onboarding Setup Email Dispatch, Resend Cooldown, Account Activation & Communication Lifecycle.
+ * User Onboarding Setup Email Dispatch, Resend Cooldown, Account Activation & Communication Lifecycle.
  *
  * Invariants verified against live ASP.NET Core (:5035), PostgreSQL (SCRIPE_UAT), Hangfire, and Vite (:3000):
  * - Zero `page.route()` network stubs or mocks.
  * - Zero hardcoded or logged plaintext credentials/tokens.
- * - Create Admin (`sendSetupEmail: true`) dispatches `"AccountSetup"` automatically via `IEmailQueue` -> Hangfire
+ * - Create User (`sendSetupEmail: true`) dispatches `"AccountSetup"` automatically via `IEmailQueue` -> Hangfire
  *   `EmailJobProcessor` with ZERO calls to `POST /api/v1/account-setup/resend` and ZERO `ObjectDisposedException`s.
  * - Resend Setup Email enforces honest 60-second cooldown (`429` + cooldown toast) and rotates token hash.
- * - `/setup-account` strips `token` from the browser URL bar immediately, activates the admin atomically,
+ * - `/setup-account` strips `token` from the browser URL bar immediately, activates the user atomically,
  *   enables `/login` with the newly configured password, and clears `Pending Setup` to `Active`.
  * - `/communication/templates` Create, Edit, Clone, Publish (`v2`), and Archive (`Inactive`) use encrypted IDs
  *   and persist in `communication.message_templates` + `communication.message_template_versions` across hard reloads.
@@ -50,7 +50,7 @@ const DOCS_SCREENSHOT_DIR = path.resolve(
   "../../docs/architecture/authorization-remediation/screenshots",
 );
 
-const TENANT_SUPER_ADMIN_EMAIL = "seif@scripe.org";
+const TENANT_SUPER_USER_EMAIL = "seif@scripe.org";
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface PgConfig {
@@ -273,7 +273,7 @@ function attachServerErrorGuard(page: Page) {
   };
 }
 
-async function loginTenantAdminViaUi(
+async function loginTenantUserViaUi(
   browser: Browser,
   identifier: string,
   password: string,
@@ -463,15 +463,15 @@ function extractLatestSetupUrlFromHangfire(
   };
 }
 
-test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT", () => {
+test.describe("User Onboarding Setup Email, Activation & Communication Live UAT", () => {
   test.describe.configure({ mode: "serial", timeout: 360_000 });
 
   const pgEnv = loadPgConfig();
   const runSuffix = `${Date.now().toString().slice(-6)}${randomBytes(2).toString("hex")}`;
-  const adminPassword = getDevAdminPassword();
+  const userPassword = getDevUserPassword();
 
-  // Ephemeral runtime-generated password for the invited admin (never logged or persisted in source).
-  const invitedAdminPassword = `Uat#${randomBytes(6).toString("hex")}Aa9!`;
+  // Ephemeral runtime-generated password for the invited user (never logged or persisted in source).
+  const invitedUserPassword = `Uat#${randomBytes(6).toString("hex")}Aa9!`;
   const invitedUsername = `uat_inv_${runSuffix}`;
   const invitedEmail = `uat.invite.${runSuffix}@scripe-dev.local`;
   const invitedFirstName = "Nadia";
@@ -501,7 +501,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     if (fs.existsSync(BACKEND_DAEMON_LOG)) {
       daemonLogStartBytes = fs.statSync(BACKEND_DAEMON_LOG).size;
     }
-    const loggedIn = await loginTenantAdminViaUi(browser, TENANT_SUPER_ADMIN_EMAIL, adminPassword);
+    const loggedIn = await loginTenantUserViaUi(browser, TENANT_SUPER_USER_EMAIL, userPassword);
     saContext = loggedIn.context;
     saPage = loggedIn.page;
     saGuard = loggedIn.guard;
@@ -513,7 +513,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       await saContext.close().catch(() => {});
       saContext = null;
     }
-    // Clean up disposable test records so tenant admin/template quotas remain clean across reruns.
+    // Clean up disposable test records so tenant user/template quotas remain clean across reruns.
     for (const targetEmail of [invitedEmail, resendEmail]) {
       try {
         execPg(
@@ -549,7 +549,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     }
   });
 
-  test("1. Create Admin (sendSetupEmail: true) automatically dispatches AccountSetup via Hangfire with zero resend calls", async () => {
+  test("1. Create User (sendSetupEmail: true) automatically dispatches AccountSetup via Hangfire with zero resend calls", async () => {
     expect(saPage).not.toBeNull();
     const page = saPage!;
     const guard = saGuard!;
@@ -623,28 +623,28 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       const createBodyText = await createRes.text();
       expect(
         createRes.status(),
-        `Create Admin POST status (body: ${createBodyText.slice(0, 300)})`,
+        `Create User POST status (body: ${createBodyText.slice(0, 300)})`,
       ).toBe(201);
 
       const createPayload = JSON.parse(createBodyText) as { id?: string; data?: string };
-      const encryptedAdminId =
+      const encryptedUserId =
         typeof createPayload.id === "string"
           ? createPayload.id
           : typeof createPayload.data === "string"
             ? createPayload.data
             : "";
-      expect(encryptedAdminId.length).toBeGreaterThan(10);
-      expect(encryptedAdminId).not.toMatch(UUID_REGEX);
+      expect(encryptedUserId.length).toBeGreaterThan(10);
+      expect(encryptedUserId).not.toMatch(UUID_REGEX);
 
       // Assert mode-aware Sileo invitation toast (hover pill to reveal description if collapsed)
-      const createdToastTitle = page.getByText("Administrator Created", { exact: false }).first();
+      const createdToastTitle = page.getByText("Operator Created", { exact: false }).first();
       await expect(createdToastTitle).toBeVisible({ timeout: 10_000 });
       await createdToastTitle.hover().catch(() => {});
       await expect(
-        page.getByText(/account setup invitation email was sent|Administrator Created/i).first(),
+        page.getByText(/account setup invitation email was sent|Operator Created/i).first(),
       ).toBeVisible({ timeout: 5_000 });
 
-      // Search for the newly created admin so the row is guaranteed visible on page 1
+      // Search for the newly created user so the row is guaranteed visible on page 1
       const searchInput = page
         .locator('main input[type="search"], main input[placeholder*="Search" i]')
         .first();
@@ -653,16 +653,16 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
         await page.waitForTimeout(700);
       }
 
-      const adminRow = page.locator("tr").filter({ hasText: invitedEmail }).first();
-      await expect(adminRow).toBeVisible({ timeout: 15_000 });
-      const pendingBadge = adminRow.getByText("Pending Setup", { exact: true });
+      const userRow = page.locator("tr").filter({ hasText: invitedEmail }).first();
+      await expect(userRow).toBeVisible({ timeout: 15_000 });
+      const pendingBadge = userRow.getByText("Pending Setup", { exact: true });
       await pendingBadge.scrollIntoViewIfNeeded().catch(() => {});
       await expect(pendingBadge).toBeVisible({
         timeout: 10_000,
       });
 
-      // Network spy invariant: ZERO calls to /api/v1/account-setup/resend during Create Admin!
-      expect(resendRequests, "Create Admin must NOT call /account-setup/resend").toEqual([]);
+      // Network spy invariant: ZERO calls to /api/v1/account-setup/resend during Create User!
+      expect(resendRequests, "Create User must NOT call /account-setup/resend").toEqual([]);
 
       // Wait briefly for Hangfire worker on 'emails' queue to finish processing AccountSetup
       let hfResult = { jobCount: 0, succeededCount: 0, stateHistoryCount: 0, setupUrl: "" };
@@ -672,7 +672,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
         await page.waitForTimeout(500);
       }
 
-      expect(hfResult.jobCount, "Hangfire AccountSetup job count after Create Admin").toBe(1);
+      expect(hfResult.jobCount, "Hangfire AccountSetup job count after Create User").toBe(1);
       expect(hfResult.succeededCount, "Hangfire AccountSetup Succeeded state count").toBe(1);
       expect(
         hfResult.stateHistoryCount,
@@ -682,7 +682,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       createdSetupUrl = hfResult.setupUrl;
 
       // Out-of-band PostgreSQL check on identity.users
-      const dbAdmins = queryPgJson<{
+      const dbUsers = queryPgJson<{
         id: string;
         is_account_activated: boolean;
         account_setup_token_hash: string | null;
@@ -693,10 +693,10 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
            FROM identity.users
           WHERE lower(email) = lower(${sqlLiteral(invitedEmail)})`,
       );
-      expect(dbAdmins).toHaveLength(1);
-      expect(dbAdmins[0].is_account_activated).toBe(false);
-      expect(dbAdmins[0].account_setup_token_hash).toBeTruthy();
-      expect(dbAdmins[0].account_setup_token_expiry).toBeTruthy();
+      expect(dbUsers).toHaveLength(1);
+      expect(dbUsers[0].is_account_activated).toBe(false);
+      expect(dbUsers[0].account_setup_token_hash).toBeTruthy();
+      expect(dbUsers[0].account_setup_token_expiry).toBeTruthy();
 
       // Backend daemon log oracle: poll briefly for async Serilog stdout flush after Hangfire Succeeded
       if (fs.existsSync(BACKEND_DAEMON_LOG)) {
@@ -716,14 +716,14 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
           }
           await page.waitForTimeout(400);
         }
-        expect(recentLog).toContain("Queued account setup email for admin");
+        expect(recentLog).toContain("Queued account setup email for user");
         expect(recentLog).toMatch(/Set up your account|Template:\s*AccountSetup/i);
         expect(recentLog).toContain("Credential: [REDACTED]");
         expect(recentLog).not.toContain("ObjectDisposedException");
       }
 
-      await saveScreenshot(page, "29-admins-create-pending-setup.png");
-      guard.assertZeroServerErrors("Create Admin (sendSetupEmail: true)");
+      await saveScreenshot(page, "29-users-create-pending-setup.png");
+      guard.assertZeroServerErrors("Create User (sendSetupEmail: true)");
     } finally {
       page.off("request", onReq);
     }
@@ -736,10 +736,10 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     expect(saContext).not.toBeNull();
     expect(saPage).not.toBeNull();
     expect(createdSetupUrl).toContain("setup-account");
-    const adminPage = saPage!;
+    const userPage = saPage!;
     const guard = saGuard!;
 
-    // 2A. Complete /setup-account directly from CreateAdmin's automatic Hangfire SetupUrl (ZERO resend clicks!)
+    // 2A. Complete /setup-account directly from CreateUser's automatic Hangfire SetupUrl (ZERO resend clicks!)
     const parsedSetupUrl = new URL(createdSetupUrl);
     const localSetupUrl = `${BASE_URL}${parsedSetupUrl.pathname}${parsedSetupUrl.search}${parsedSetupUrl.hash}`;
 
@@ -756,17 +756,17 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       expect(setupPage.url()).toContain("/setup-account");
       expect(setupPage.url()).not.toContain("token=");
 
-      await setupPage.locator("#setup-password").fill(invitedAdminPassword);
-      await setupPage.locator("#setup-confirm").fill(invitedAdminPassword);
+      await setupPage.locator("#setup-password").fill(invitedUserPassword);
+      await setupPage.locator("#setup-confirm").fill(invitedUserPassword);
 
       const nextBtn = setupPage.getByRole("button", { name: /^Continue$|^Next$/i }).first();
       await expect(nextBtn).toBeEnabled({ timeout: 10_000 });
       await nextBtn.click();
 
       // Profile details
-      await expect(setupPage.locator("#admin-first-name")).toBeVisible({ timeout: 10_000 });
-      await setupPage.locator("#admin-first-name").fill(invitedFirstName);
-      await setupPage.locator("#admin-last-name").fill(invitedLastName);
+      await expect(setupPage.locator("#user-first-name")).toBeVisible({ timeout: 10_000 });
+      await setupPage.locator("#user-first-name").fill(invitedFirstName);
+      await setupPage.locator("#user-last-name").fill(invitedLastName);
       const setupPhoneInput = setupPage.locator('input[type="tel"]').first();
       if ((await setupPhoneInput.count()) > 0 && (await setupPhoneInput.isVisible())) {
         await setupPhoneInput.fill(`50${String(Math.floor(1000000 + Math.random() * 8999999))}`);
@@ -800,8 +800,8 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
         `Complete AccountSetup HTTP status (${completeSetupRes.status()})`,
       ).toContain(completeSetupRes.status());
 
-      // Wait for Stage 4 Launch Celebration view (Step 2 #admin-first-name unmounted)
-      await expect(setupPage.locator("#admin-first-name")).toHaveCount(0, { timeout: 20_000 });
+      // Wait for Stage 4 Launch Celebration view (Step 2 #user-first-name unmounted)
+      await expect(setupPage.locator("#user-first-name")).toHaveCount(0, { timeout: 20_000 });
       await expect(setupPage.getByText(invitedEmail, { exact: false }).first()).toBeVisible({
         timeout: 20_000,
       });
@@ -826,38 +826,38 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     expect(activatedRows[0].is_account_activated).toBe(true);
     expect(activatedRows[0].account_setup_token_hash).toBeNull();
 
-    // Verify newly activated admin can log in through real /login UI
-    const loginCheck = await loginTenantAdminViaUi(browser, invitedEmail, invitedAdminPassword);
+    // Verify newly activated user can log in through real /login UI
+    const loginCheck = await loginTenantUserViaUi(browser, invitedEmail, invitedUserPassword);
     try {
       expect(loginCheck.page.url()).not.toContain("/login");
-      loginCheck.guard.assertZeroServerErrors("Activated admin /login");
+      loginCheck.guard.assertZeroServerErrors("Activated user /login");
     } finally {
       await loginCheck.context.close();
     }
 
     // Hard reload /users as tenant SA and verify Pending Setup badge cleared to Active
-    await adminPage.goto(`${BASE_URL}/users`, { waitUntil: "domcontentloaded" });
-    await waitForAppSettled(adminPage);
-    await applyDarkEnglishTheme(adminPage);
+    await userPage.goto(`${BASE_URL}/users`, { waitUntil: "domcontentloaded" });
+    await waitForAppSettled(userPage);
+    await applyDarkEnglishTheme(userPage);
 
-    const searchInput = adminPage
+    const searchInput = userPage
       .locator('main input[type="search"], main input[placeholder*="Search" i]')
       .first();
     if ((await searchInput.count()) > 0 && (await searchInput.isVisible())) {
       await searchInput.fill(invitedEmail);
-      await adminPage.waitForTimeout(700);
+      await userPage.waitForTimeout(700);
     }
 
-    const refreshedRow = adminPage.locator("tr").filter({ hasText: invitedEmail }).first();
+    const refreshedRow = userPage.locator("tr").filter({ hasText: invitedEmail }).first();
     await expect(refreshedRow).toBeVisible({ timeout: 15_000 });
     const activeBadge = refreshedRow.getByText("Active", { exact: true });
     await activeBadge.scrollIntoViewIfNeeded().catch(() => {});
     await expect(activeBadge).toBeVisible();
     await expect(refreshedRow.getByText("Pending Setup", { exact: true })).toHaveCount(0);
 
-    await saveScreenshot(adminPage, "32-activated-admin-login-and-active-badge.png");
+    await saveScreenshot(userPage, "32-activated-user-login-and-active-badge.png");
 
-    // 2B. Resend Setup Email token rotation & 60s cooldown honesty on a pending invited admin
+    // 2B. Resend Setup Email token rotation & 60s cooldown honesty on a pending invited user
     const rolesRes = await saContext!.request.get(`${API_URL}/api/v1/roles/current-tenant`, {
       headers: { Authorization: `Bearer ${sharedSession!.accessToken}` },
     });
@@ -903,26 +903,26 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     const beforeResendHash = beforeResendRows[0]?.account_setup_token_hash ?? "";
     expect(beforeResendHash).toBeTruthy();
 
-    await adminPage.reload({ waitUntil: "domcontentloaded" });
-    await waitForAppSettled(adminPage);
+    await userPage.reload({ waitUntil: "domcontentloaded" });
+    await waitForAppSettled(userPage);
     if ((await searchInput.count()) > 0 && (await searchInput.isVisible())) {
       await searchInput.fill(resendEmail);
-      await adminPage.waitForTimeout(700);
+      await userPage.waitForTimeout(700);
     }
 
-    const resendRow = adminPage.locator("tr").filter({ hasText: resendEmail }).first();
+    const resendRow = userPage.locator("tr").filter({ hasText: resendEmail }).first();
     await expect(resendRow).toBeVisible({ timeout: 15_000 });
 
     // First Resend click -> succeeds (200) via synchronous IEmailSender & rotates token hash
-    const firstResendPromise = adminPage.waitForResponse(
+    const firstResendPromise = userPage.waitForResponse(
       (res) =>
         res.url().toLowerCase().includes("/api/v1/account-setup/resend") &&
         res.request().method() === "POST",
       { timeout: 20_000 },
     );
-    await clickRowAction(adminPage, resendRow, /Resend Setup Email/i);
+    await clickRowAction(userPage, resendRow, /Resend Setup Email/i);
 
-    const confirmDialog = adminPage.getByRole("dialog").or(adminPage.getByRole("alertdialog"));
+    const confirmDialog = userPage.getByRole("dialog").or(userPage.getByRole("alertdialog"));
     if ((await confirmDialog.count()) > 0 && (await confirmDialog.first().isVisible())) {
       await confirmDialog
         .first()
@@ -932,7 +932,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     const firstResendRes = await firstResendPromise;
     expect(firstResendRes.status(), "First manual Resend Setup Email status").toBe(200);
 
-    await expect(adminPage.getByText(/Setup Email Resent/i).first()).toBeVisible({
+    await expect(userPage.getByText(/Setup Email Resent/i).first()).toBeVisible({
       timeout: 10_000,
     });
 
@@ -947,13 +947,13 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     expect(afterResendHash).not.toBe(beforeResendHash);
 
     // Immediate second Resend within 60s -> backend returns 429 & UI shows "Setup Email Cooldown Active"
-    const secondResendPromise = adminPage.waitForResponse(
+    const secondResendPromise = userPage.waitForResponse(
       (res) =>
         res.url().toLowerCase().includes("/api/v1/account-setup/resend") &&
         res.request().method() === "POST",
       { timeout: 20_000 },
     );
-    await clickRowAction(adminPage, resendRow, /Resend Setup Email/i);
+    await clickRowAction(userPage, resendRow, /Resend Setup Email/i);
     if ((await confirmDialog.count()) > 0 && (await confirmDialog.first().isVisible())) {
       await confirmDialog
         .first()
@@ -968,13 +968,13 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     expect(cooldownBodyText).toMatch(/wait|cooldown|recently sent/i);
 
     await expect(
-      adminPage.getByText(/Setup Email Cooldown Active|Please wait/i).first(),
+      userPage.getByText(/Setup Email Cooldown Active|Please wait/i).first(),
     ).toBeVisible({ timeout: 10_000 });
 
-    await adminPage.keyboard.press("Escape");
-    await adminPage.waitForTimeout(250);
+    await userPage.keyboard.press("Escape");
+    await userPage.waitForTimeout(250);
 
-    await saveScreenshot(adminPage, "30-admins-resend-cooldown.png");
+    await saveScreenshot(userPage, "30-users-resend-cooldown.png");
     guard.assertZeroServerErrors("Zero-Resend Activation & Resend Cooldown");
   });
 
@@ -1406,18 +1406,18 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       });
 
       // 4D. Verify backend + UI cleanly refuse resending one-time auth token emails (AccountSetup / SenderRole.Auth = 1)
-      const seifTenantRows = queryPgJson<{ tenant_id: string; admin_id: string }>(
+      const seifTenantRows = queryPgJson<{ tenant_id: string; user_id: string }>(
         pgEnv,
-        `SELECT tenant_id::text, id::text AS admin_id
+        `SELECT tenant_id::text, id::text AS user_id
            FROM identity.users
-          WHERE lower(email) = lower(${sqlLiteral(TENANT_SUPER_ADMIN_EMAIL)})`,
+          WHERE lower(email) = lower(${sqlLiteral(TENANT_SUPER_USER_EMAIL)})`,
       );
       expect(seifTenantRows).toHaveLength(1);
       authProbeRowId = randomUUID();
       execPg(
         pgEnv,
         `INSERT INTO communication.sent_email_logs
-           (id, tenant_id, "to", subject, body, template_key, status, scheduled_at, sent_at, recipient_type, sender_role, retry_count, sent_by_admin_id, is_active, is_deleted, created_at)
+           (id, tenant_id, "to", subject, body, template_key, status, scheduled_at, sent_at, recipient_type, sender_role, retry_count, sent_by_user_id, is_active, is_deleted, created_at)
          VALUES
            (${sqlLiteral(authProbeRowId)}::uuid,
             ${sqlLiteral(seifTenantRows[0].tenant_id)}::uuid,
@@ -1431,7 +1431,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
             0,
             1,
             0,
-            ${sqlLiteral(seifTenantRows[0].admin_id)}::uuid,
+            ${sqlLiteral(seifTenantRows[0].user_id)}::uuid,
             true,
             false,
             NOW())`,

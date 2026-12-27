@@ -2,13 +2,13 @@ import { test, expect } from "@playwright/test";
 import { execSync } from "child_process";
 import * as path from "path";
 import * as fs from "fs";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 /**
  * SCRIPE VENUE — OWNER MANUAL UAT PREPARATION & FIRST-TIME COURT SETUP
  *
  * Real runtime unmocked browser journey:
- * 1. Log in to tenant AHLY (Al-Ahly) as ahly.admin@scripe-dev.local.
+ * 1. Sign in to the AHLY tenant as its designated operational user.
  * 2. Create a new Facility & completely new Court via First-Time Setup Wizard.
  * 3. Configure operating hours, slot policy, publication, and rental pricing.
  * 4. Verify Court reaches Ready state and inspect Court Details.
@@ -19,8 +19,8 @@ import { getDevAdminPassword } from "./helpers/auth-credentials";
 test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
   test.describe.configure({ mode: "serial", timeout: 240_000 });
 
-  const adminEmail = "ahly.admin@scripe-dev.local";
-  const adminPassword = getDevAdminPassword();
+  const userEmail = "ahly.admin@scripe-dev.local";
+  const userPassword = getDevUserPassword();
   const tenantId = "944caec0-f3fd-454c-878a-da833a3c7c6c";
 
   const runTimestamp = Date.now().toString().slice(-5);
@@ -65,8 +65,8 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
     await expect(identifierInput).toBeVisible({ timeout: 15_000 });
     await expect(passwordInput).toBeVisible({ timeout: 15_000 });
 
-    await identifierInput.fill(adminEmail);
-    await passwordInput.fill(adminPassword);
+    await identifierInput.fill(userEmail);
+    await passwordInput.fill(userPassword);
 
     const submitBtn = page.locator("form button[type='submit']").first();
     await submitBtn.click();
@@ -81,8 +81,8 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
 
   test("2. Create New Facility & Court via First-Time Setup Wizard", async ({ page }) => {
     await page.goto("/login?_tenant=AHLY&redirect=%2Fvenue%2Fresources");
-    await page.locator("#identifier").fill(adminEmail);
-    await page.locator("#password").fill(adminPassword);
+    await page.locator("#identifier").fill(userEmail);
+    await page.locator("#password").fill(userPassword);
     await page.locator("form button[type='submit']").first().click();
     await page.waitForURL((url) => url.pathname.includes("/venue/resources"), { timeout: 45_000 });
     await page.waitForLoadState("networkidle");
@@ -214,8 +214,8 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
     page,
   }) => {
     await page.goto("/login?_tenant=AHLY&redirect=%2Fvenue%2Fresources");
-    await page.locator("#identifier").fill(adminEmail);
-    await page.locator("#password").fill(adminPassword);
+    await page.locator("#identifier").fill(userEmail);
+    await page.locator("#password").fill(userPassword);
     await page.locator("form button[type='submit']").first().click();
     await page.waitForURL((url) => url.pathname.includes("/venue/resources"), { timeout: 45_000 });
     await page.waitForLoadState("networkidle");
@@ -276,8 +276,8 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
   test("4. Open Calendar & Create Real Reservation on New Court", async ({ page }) => {
     // Navigate directly to Calendar
     await page.goto("/login?_tenant=AHLY&redirect=%2Fvenue%2Fcalendar");
-    await page.locator("#identifier").fill(adminEmail);
-    await page.locator("#password").fill(adminPassword);
+    await page.locator("#identifier").fill(userEmail);
+    await page.locator("#password").fill(userPassword);
     await page.locator("form button[type='submit']").first().click();
     await page.waitForURL((url) => url.pathname.includes("/venue/calendar"), { timeout: 45_000 });
     await page.waitForLoadState("networkidle");
@@ -406,8 +406,8 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
     await page.goto(
       `/login?_tenant=AHLY&redirect=%2Fvenue%2Fbookings%2F${encodeURIComponent(createdReservationId)}`,
     );
-    await page.locator("#identifier").fill(adminEmail);
-    await page.locator("#password").fill(adminPassword);
+    await page.locator("#identifier").fill(userEmail);
+    await page.locator("#password").fill(userPassword);
     await page.locator("form button[type='submit']").first().click();
 
     await page.waitForURL((url) => url.pathname.includes("/venue/bookings/"), { timeout: 45_000 });

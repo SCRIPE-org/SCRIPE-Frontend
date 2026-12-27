@@ -40,7 +40,7 @@ export interface CrmPipelineAccessDialogProps {
 }
 
 /**
- * Pipeline Access Governance dialog allowing administrators to toggle Standard vs. Restricted
+ * Pipeline Access Governance dialog allowing operators to toggle Standard vs. Restricted
  * pipeline mode (Section 2B Mandatory Resource Gate) and manage explicit User/Team ACL entries.
  */
 export function CrmPipelineAccessDialog({

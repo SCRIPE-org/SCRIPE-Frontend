@@ -37,7 +37,7 @@
  * caller's role lacks the TARGET entity type's `view` permission.
  *
  * The one 403 that cannot reach here is a failure of the ASP.NET authorization POLICY itself — the
- * controller's coarse `[Authorize]`/`[AdminOnly]` — which returns an empty body and therefore no
+ * controller's coarse `[Authorize]`/`[UserOnly]` — which returns an empty body and therefore no
  * `errorCode`. `ApiService` treats that as "you have no business being on this page" and hard
  * redirects to `/not-authorized` before any classification happens. So it is not a state this
  * taxonomy has to name: by the time it would be classified, the page is already gone.

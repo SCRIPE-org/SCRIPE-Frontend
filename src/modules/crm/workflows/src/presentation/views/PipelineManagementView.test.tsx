@@ -27,7 +27,7 @@ vi.mock("@core/providers/permission-provider", () => ({
     hasAllPermissions: () => true,
     canAccessPage: () => true,
     roleNames: [],
-    isSuperAdmin: true,
+    isSuperUser: true,
   }),
   PermissionGate: ({ children }: { children: unknown }) => children,
 }));
@@ -356,7 +356,7 @@ describe("PipelineManagementView — Pipelines Directory & Full-Screen 2D Workfl
             labelAr: "استكشاف",
             sortOrder: 1,
             winProbabilityPercent: 50,
-            requiresVerifiedParty: false,
+            requiresVerifiedContact: false,
           },
           {
             stageKey: "default.qualification",
@@ -364,7 +364,7 @@ describe("PipelineManagementView — Pipelines Directory & Full-Screen 2D Workfl
             labelAr: "تأهيل",
             sortOrder: 2,
             winProbabilityPercent: 50,
-            requiresVerifiedParty: false,
+            requiresVerifiedContact: false,
           },
           {
             stageKey: "default.solution_fit",
@@ -372,7 +372,7 @@ describe("PipelineManagementView — Pipelines Directory & Full-Screen 2D Workfl
             labelAr: "ملاءمة الحل",
             sortOrder: 3,
             winProbabilityPercent: 50,
-            requiresVerifiedParty: false,
+            requiresVerifiedContact: false,
           },
           {
             stageKey: "default.proposal",
@@ -380,7 +380,7 @@ describe("PipelineManagementView — Pipelines Directory & Full-Screen 2D Workfl
             labelAr: "عرض السعر",
             sortOrder: 4,
             winProbabilityPercent: 50,
-            requiresVerifiedParty: true,
+            requiresVerifiedContact: true,
           },
           {
             stageKey: "default.negotiation",
@@ -388,7 +388,7 @@ describe("PipelineManagementView — Pipelines Directory & Full-Screen 2D Workfl
             labelAr: "تفاوض",
             sortOrder: 5,
             winProbabilityPercent: 50,
-            requiresVerifiedParty: true,
+            requiresVerifiedContact: true,
           },
         ],
       },

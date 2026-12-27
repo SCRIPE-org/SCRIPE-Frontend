@@ -72,8 +72,8 @@ export const SecurityPostureKpiCards = memo(function SecurityPostureKpiCards({
         subtitle={
           t("security.kpis.mfaCoverageDesc", {
             enrolled: kpis.mfaEnabledCount,
-            total: kpis.totalAdmins,
-          }) || `${kpis.mfaEnabledCount} of ${kpis.totalAdmins} eligible admins`
+            total: kpis.totalUsers,
+          }) || `${kpis.mfaEnabledCount} of ${kpis.totalUsers} eligible users`
         }
         icon={KeyRound}
         tone={mfaTone}
@@ -84,7 +84,7 @@ export const SecurityPostureKpiCards = memo(function SecurityPostureKpiCards({
       <StatCard
         label={t("security.kpis.activeSessions") || "Active Sessions"}
         value={kpis.activeSessionsCount.toString()}
-        subtitle={t("security.kpis.activeSessionsDesc") || "Live authenticated admin sessions"}
+        subtitle={t("security.kpis.activeSessionsDesc") || "Live authenticated user sessions"}
         icon={Laptop}
         tone={sessionsTone}
         className={cardClasses}

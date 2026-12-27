@@ -304,7 +304,7 @@ describe("HRMS Recruitment & Interviews", () => {
             id: "act-1",
             activityType: "InterviewEvaluated",
             summary: "Round 1 evaluated with 91/100",
-            performedByName: "HR Admin",
+            performedByName: "HR User",
             occurredAtUtc: "2026-11-12T11:30:00Z",
           },
         ],

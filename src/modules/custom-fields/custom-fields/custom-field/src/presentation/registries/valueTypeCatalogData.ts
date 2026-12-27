@@ -9,7 +9,7 @@ import type { FieldConfig } from "@core/ui/forms/generic-form";
 import type { CustomFieldValueTypeName } from "../../../../custom-field-value/src/data/models/CustomFieldValueModel";
 
 /**
- * Badge style tone for representing value types in administrative and read-only views.
+ * Badge style tone for representing value types in operational and read-only views.
  */
 export type ValueTypeBadgeVariant = "default" | "secondary" | "info" | "success" | "warning";
 

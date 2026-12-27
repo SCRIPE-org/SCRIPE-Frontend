@@ -81,7 +81,7 @@ export class AuthRepository implements IAuthRepository {
       credentials.password,
       credentials.tenantId,
       credentials.deviceInfo ?? getBrowserDeviceInfo(),
-      credentials.isPlatformAdmin,
+      credentials.isPlatformUser,
       credentials.staySignedIn,
       credentials.breakGlass,
     );
@@ -108,7 +108,7 @@ export class AuthRepository implements IAuthRepository {
           tenantCode: w.tenantCode,
           tenantName: w.tenantName,
           logoUrl: w.logoUrl,
-          isPlatformAdmin: w.isPlatformAdmin,
+          isPlatformUser: w.isPlatformUser,
           isActivated: w.isActivated,
           isDisabled: w.isDisabled ?? false,
           disabledReason: w.disabledReason ?? null,
@@ -316,9 +316,9 @@ export class AuthRepository implements IAuthRepository {
             tenantCode: workspace.tenantCode,
             tenantName: workspace.tenantName,
             logoUrl: workspace.logoUrl,
-            isPlatformAdmin: workspace.isPlatformAdmin,
+            isPlatformUser: workspace.isPlatformUser,
             isActivated: workspace.isActivated,
-            loginUrl: workspace.isPlatformAdmin
+            loginUrl: workspace.isPlatformUser
               ? "/login"
               : `/login?_tenant=${encodeURIComponent(workspace.tenantCode)}`,
           }),
@@ -335,8 +335,8 @@ export class AuthRepository implements IAuthRepository {
   }
 
   // ── Impersonation (delegated) ──────────────────────────────────────────
-  async impersonate(adminId: string): Promise<void> {
-    return this.impersonation.impersonate(adminId);
+  async impersonate(userId: string): Promise<void> {
+    return this.impersonation.impersonate(userId);
   }
 
   async stopImpersonation(): Promise<void> {
@@ -392,14 +392,14 @@ export class AuthRepository implements IAuthRepository {
     code: string,
     tenantId?: string | null,
     staySignedIn: boolean = false,
-    isPlatformAdmin: boolean = false,
+    isPlatformUser: boolean = false,
   ): Promise<import("../../domain/types/AuthTypes").LoginResponseModel> {
     const raw = await this.service.verifyPhoneOtp(
       identifier,
       code,
       tenantId,
       staySignedIn,
-      isPlatformAdmin,
+      isPlatformUser,
     );
     return {
       accessToken: raw.accessToken ?? "",
@@ -460,6 +460,7 @@ export class AuthRepository implements IAuthRepository {
 
   // ── Magic Link ───────────────────────────────────────────────────────────
   async getPasswordPolicy(params?: {
+    principalType?: "user" | "customer_account";
     tenantId?: string | null;
     tenantCode?: string | null;
     isPublic?: boolean;
@@ -476,14 +477,14 @@ export class AuthRepository implements IAuthRepository {
     token: string,
     tenantId?: string,
     staySignedIn: boolean = false,
-    isPlatformAdmin: boolean = false,
+    isPlatformUser: boolean = false,
   ) {
     const responseModel = await this.service.verifyMagicLink(
       token,
       tenantId,
       getBrowserDeviceInfo(),
       staySignedIn,
-      isPlatformAdmin,
+      isPlatformUser,
     );
 
     // Hybrid MFA challenge: passwordless 2FA pending token — no access token issued yet
@@ -581,7 +582,7 @@ export class AuthRepository implements IAuthRepository {
       clearNavigationCaches();
       if (typeof window !== "undefined") {
         sessionStorage.removeItem(STORAGE_KEYS.IMPERSONATING);
-        sessionStorage.removeItem(STORAGE_KEYS.admin_backup_token);
+        sessionStorage.removeItem(STORAGE_KEYS.user_backup_token);
         sessionStorage.removeItem(STORAGE_KEYS.tenant_context);
         sessionStorage.removeItem("scr_tenant_breadcrumbs");
       }

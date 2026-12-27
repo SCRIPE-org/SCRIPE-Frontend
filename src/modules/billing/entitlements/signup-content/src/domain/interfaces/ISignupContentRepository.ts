@@ -1,6 +1,6 @@
 "use client";
 
-import type { AdminSignupContent, ContentMode } from "../entities/SignupContent";
+import type { UserSignupContent, ContentMode } from "../entities/SignupContent";
 
 /**
  * Interface defining property specifications, keys types, and structural contract rules for update welcome params.
@@ -76,7 +76,7 @@ export interface UpdateCustomerLogoParams {
  * Calls base API service routines and resolves DTO objects mapping to domain entities.
  */
 export interface ISignupContentRepository {
-  getAdminContent(): Promise<AdminSignupContent>;
+  getUserContent(): Promise<UserSignupContent>;
   setMode(mode: ContentMode): Promise<void>;
   updateWelcome(data: UpdateWelcomeParams): Promise<void>;
   createTrustMark(data: CreateTrustMarkParams): Promise<string>;

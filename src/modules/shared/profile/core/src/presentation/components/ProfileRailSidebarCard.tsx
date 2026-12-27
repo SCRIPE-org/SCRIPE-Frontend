@@ -44,7 +44,7 @@ export interface ProfileRailFeatureVisibility {
 /** Builds categorized Sovereign Account navigation sections gated by principal type and features. */
 export function buildProfileRailCategories(
   t: (key: string) => string,
-  isPlatformAdmin: boolean,
+  isPlatformUser: boolean,
   featureFlags?: ProfileRailFeatureVisibility | null,
 ) {
   return [
@@ -114,7 +114,7 @@ export function buildProfileRailCategories(
         },
       ],
     },
-    ...(!isPlatformAdmin && featureFlags?.planAndQuotasEnabled !== false
+    ...(!isPlatformUser && featureFlags?.planAndQuotasEnabled !== false
       ? [
           {
             id: "commercial",
@@ -152,7 +152,7 @@ export function buildProfileRailCategories(
 interface ProfileRailIdentityCardProps {
   profile?: UserProfile | null;
   principalContext?: AccountPrincipalContext | null;
-  isPlatformAdmin: boolean;
+  isPlatformUser: boolean;
   branchOptions: RailBranchOption[];
   activeAcademy?: RailBranchOption;
   onSwitchAcademy?: (id: string) => void;
@@ -162,7 +162,7 @@ interface ProfileRailIdentityCardProps {
 export function ProfileRailIdentityCard({
   profile,
   principalContext,
-  isPlatformAdmin,
+  isPlatformUser,
   branchOptions,
   activeAcademy,
   onSwitchAcademy,
@@ -233,7 +233,7 @@ export function ProfileRailIdentityCard({
         </div>
       )}
 
-      {isPlatformAdmin ? (
+      {isPlatformUser ? (
         <div className="mt-3.5 pt-3 border-t border-nx-line flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-[11px] font-medium text-nx-ink-2">
             <ShieldCheck className="h-3.5 w-3.5 text-nx-accent shrink-0" aria-hidden="true" />

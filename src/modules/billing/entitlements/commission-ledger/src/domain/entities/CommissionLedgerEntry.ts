@@ -5,7 +5,7 @@
 export interface CommissionLedgerEntryData {
   id: string;
   tenantId: string;
-  userSubscriptionId: string | null;
+  customerAccountSubscriptionId: string | null;
   paymentTransactionId: string | null;
   commissionInvoiceId: string | null;
   gateway: string;
@@ -36,8 +36,8 @@ export class CommissionLedgerEntry {
   get tenantId() {
     return this.data.tenantId;
   }
-  get userSubscriptionId() {
-    return this.data.userSubscriptionId;
+  get customerAccountSubscriptionId() {
+    return this.data.customerAccountSubscriptionId;
   }
   get paymentTransactionId() {
     return this.data.paymentTransactionId;

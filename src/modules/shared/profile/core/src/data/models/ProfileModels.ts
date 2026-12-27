@@ -19,7 +19,7 @@ export interface UserProfileDto {
   phoneNumber: string;
   email: string;
   isEmailVerified?: boolean;
-  adminTypeName?: string;
+  userTypeName?: string;
   profileImageUrl: string | null;
   roles?: Array<{ roleCode?: string; roleName?: string }>;
   permissions?: string[];

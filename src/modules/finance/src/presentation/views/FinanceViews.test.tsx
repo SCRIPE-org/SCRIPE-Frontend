@@ -28,7 +28,7 @@ const mockScopeRepo = {
   listBranches: vi.fn(),
   listSites: vi.fn(),
   listDepartments: vi.fn(),
-  searchParties: vi.fn(),
+  searchContacts: vi.fn(),
 };
 
 let venueEnabledState = false;
@@ -124,7 +124,7 @@ describe("Sovereign Finance UI — Operational Scope and Line Settlement", () =>
     mockScopeRepo.listDepartments.mockResolvedValue([
       { id: "dept-1", name: "Commercial", code: "D1" },
     ]);
-    mockScopeRepo.searchParties.mockResolvedValue([]);
+    mockScopeRepo.searchContacts.mockResolvedValue([]);
   });
 
   it("renders FinanceOverviewView cleanly without Venue when Venue.Enabled is false", async () => {
@@ -169,7 +169,7 @@ describe("Sovereign Finance UI — Operational Scope and Line Settlement", () =>
           id: "inv-cons",
           invoiceNumber: "INV-CONS-01",
           status: "PartiallyPaid",
-          payerPartyId: "party-1",
+          payerContactId: "contact-1",
           payerDisplayName: "Al Ahly Client",
           reservationId: "res-1",
           schedulableResourceId: null,
@@ -197,8 +197,8 @@ describe("Sovereign Finance UI — Operational Scope and Line Settlement", () =>
       id: "inv-cons",
       invoiceNumber: "INV-CONS-01",
       status: "PartiallyPaid",
-      customerPartyId: "party-1",
-      payerPartyId: "party-1",
+      customerContactId: "contact-1",
+      payerContactId: "contact-1",
       payerDisplayName: "Al Ahly Client",
       reservationId: "res-1",
       priceSnapshotId: null,
@@ -300,7 +300,7 @@ describe("Sovereign Finance UI — Operational Scope and Line Settlement", () =>
           id: "inv-cons",
           invoiceNumber: "INV-CONS-01",
           status: "PartiallyPaid",
-          payerPartyId: "party-1",
+          payerContactId: "contact-1",
           payerDisplayName: "Client One",
           reservationId: null,
           schedulableResourceId: null,
@@ -334,7 +334,7 @@ describe("Sovereign Finance UI — Operational Scope and Line Settlement", () =>
           amount: 150,
           allocatedAmount: 0,
           unallocatedAmount: 150,
-          payerPartyId: "party-1",
+          payerContactId: "contact-1",
           payerDisplayName: "Client One",
           reservationId: null,
           schedulableResourceId: null,
@@ -356,8 +356,8 @@ describe("Sovereign Finance UI — Operational Scope and Line Settlement", () =>
       id: "inv-cons",
       invoiceNumber: "INV-CONS-01",
       status: "PartiallyPaid",
-      customerPartyId: "party-1",
-      payerPartyId: "party-1",
+      customerContactId: "contact-1",
+      payerContactId: "contact-1",
       payerDisplayName: "Client One",
       reservationId: null,
       priceSnapshotId: null,
@@ -496,7 +496,7 @@ describe("Sovereign Finance UI — Operational Scope and Line Settlement", () =>
           id: "inv-cons",
           invoiceNumber: "INV-CONS-01",
           status: "PartiallyPaid",
-          payerPartyId: "party-1",
+          payerContactId: "contact-1",
           payerDisplayName: "Client One",
           reservationId: null,
           schedulableResourceId: null,
@@ -530,7 +530,7 @@ describe("Sovereign Finance UI — Operational Scope and Line Settlement", () =>
           amount: 200,
           allocatedAmount: 200,
           unallocatedAmount: 0,
-          payerPartyId: "party-1",
+          payerContactId: "contact-1",
           payerDisplayName: "Client One",
           reservationId: null,
           schedulableResourceId: null,
@@ -552,8 +552,8 @@ describe("Sovereign Finance UI — Operational Scope and Line Settlement", () =>
       id: "inv-cons",
       invoiceNumber: "INV-CONS-01",
       status: "PartiallyPaid",
-      customerPartyId: "party-1",
-      payerPartyId: "party-1",
+      customerContactId: "contact-1",
+      payerContactId: "contact-1",
       payerDisplayName: "Client One",
       reservationId: null,
       priceSnapshotId: null,

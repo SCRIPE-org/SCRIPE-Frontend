@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 /**
  * Automated WCAG 2.2 AA structural, keyboard, focus, zoom/reflow, reduced-motion,
@@ -14,7 +14,7 @@ import { getDevAdminPassword } from "./helpers/auth-credentials";
  *   or `@axe-core/playwright` rule auditing (not installed in `package.json`).
  */
 
-const PLATFORM_ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? "city.admin@scripe-dev.local";
+const PLATFORM_USER_EMAIL = process.env.E2E_USER_EMAIL ?? "city.admin@scripe-dev.local";
 
 async function waitForAppSettled(page: Page) {
   await page.waitForLoadState("domcontentloaded");
@@ -30,11 +30,11 @@ async function signInIfNeeded(page: Page) {
   await waitForAppSettled(page);
   if (!page.url().includes("/login")) return;
 
-  const password = getDevAdminPassword();
+  const password = getDevUserPassword();
   await page
     .locator('input[autocomplete="username"], input[type="email"]')
     .first()
-    .fill(PLATFORM_ADMIN_EMAIL);
+    .fill(PLATFORM_USER_EMAIL);
   const nextBtn = page.getByRole("button", { name: /continue|next|متابعة/i });
   if (await nextBtn.isVisible().catch(() => false)) {
     await nextBtn.click();
@@ -87,17 +87,17 @@ test.describe("Accessibility, keyboard workflows, reflow, and motion preferences
   }) => {
     test.skip(
       !(
-        process.env.E2E_ADMIN_PASSWORD ||
-        process.env.E2E_AHLY_ADMIN_PASSWORD ||
-        process.env.ADMIN_PASSWORD ||
+        process.env.E2E_USER_PASSWORD ||
+        process.env.E2E_AHLY_USER_PASSWORD ||
+        process.env.USER_PASSWORD ||
         process.env.DEV_SEED_PASSWORD
       ),
-      "Live admin credentials not configured in environment.",
+      "Live user credentials not configured in environment.",
     );
 
     await signInIfNeeded(page);
 
-    // /admins: single <main>, button-based sortable headers, human-readable row checkbox labels
+    // /users: single <main>, button-based sortable headers, human-readable row checkbox labels
     await page.goto("/users");
     await waitForAppSettled(page);
     await expect(page.locator("main")).toHaveCount(1);

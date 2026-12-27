@@ -10,28 +10,28 @@ import type {
   PipelineStageConfig,
 } from "../../domain/entities/OpportunityEntity";
 
-/** Minimal account repository interface required for party option lookups. */
-export interface OpportunityPartyAccountLookupRepo {
+/** Minimal account repository interface required for contact option lookups. */
+export interface OpportunityContactAccountLookupRepo {
   getAccounts?: (params: { page: number; pageSize: number; search?: string }) => Promise<{
     items?: Array<{
       id: string;
-      partyId?: string | null;
-      partyLegalNameEn?: string | null;
+      canonicalContactId?: string | null;
+      contactLegalNameEn?: string | null;
       commercialTierCode?: string | null;
     }>;
   }>;
-  lookupCandidateParties?: (
+  lookupCandidateContacts?: (
     search?: string,
-  ) => Promise<Array<{ partyId: string; legalNameEn?: string | null; partyKind?: string | null }>>;
+  ) => Promise<Array<{ canonicalContactId: string; legalNameEn?: string | null; canonicalContactKind?: string | null }>>;
 }
 
-/** Looks up CRM accounts and candidate parties for opportunity linkage selectors. */
-export async function lookupOpportunityPartyOptions(
-  accountRepository: OpportunityPartyAccountLookupRepo | undefined,
+/** Looks up CRM accounts and candidate contacts for opportunity linkage selectors. */
+export async function lookupOpportunityContactOptions(
+  accountRepository: OpportunityContactAccountLookupRepo | undefined,
   searchQuery?: string,
 ): Promise<
   Array<{
-    partyId: string;
+    canonicalContactId: string;
     accountId?: string;
     label: string;
     subtitle?: string;
@@ -39,12 +39,12 @@ export async function lookupOpportunityPartyOptions(
 > {
   try {
     const options: Array<{
-      partyId: string;
+      canonicalContactId: string;
       accountId?: string;
       label: string;
       subtitle?: string;
     }> = [];
-    const seenPartyIds = new Set<string>();
+    const seenContactIds = new Set<string>();
 
     if (accountRepository?.getAccounts) {
       const accRes = await accountRepository
@@ -55,12 +55,12 @@ export async function lookupOpportunityPartyOptions(
         })
         .catch(() => ({ items: [] }));
       for (const acc of accRes?.items ?? []) {
-        if (acc.partyId && !seenPartyIds.has(acc.partyId)) {
-          seenPartyIds.add(acc.partyId);
+        if (acc.canonicalContactId && !seenContactIds.has(acc.canonicalContactId)) {
+          seenContactIds.add(acc.canonicalContactId);
           options.push({
-            partyId: acc.partyId,
+            canonicalContactId: acc.canonicalContactId,
             accountId: acc.id,
-            label: acc.partyLegalNameEn || acc.commercialTierCode || acc.id,
+            label: acc.contactLegalNameEn || acc.commercialTierCode || acc.id,
             subtitle: acc.commercialTierCode
               ? `Account • ${acc.commercialTierCode}`
               : "CRM Account",
@@ -69,21 +69,21 @@ export async function lookupOpportunityPartyOptions(
       }
     }
 
-    if (accountRepository?.lookupCandidateParties) {
+    if (accountRepository?.lookupCandidateContacts) {
       const candidates = await accountRepository
-        .lookupCandidateParties(searchQuery?.trim() || undefined)
+        .lookupCandidateContacts(searchQuery?.trim() || undefined)
         .catch(() => []);
       for (const p of candidates ?? []) {
-        if (p.partyId && !seenPartyIds.has(p.partyId)) {
-          seenPartyIds.add(p.partyId);
+        if (p.canonicalContactId && !seenContactIds.has(p.canonicalContactId)) {
+          seenContactIds.add(p.canonicalContactId);
           options.push({
-            partyId: p.partyId,
+            canonicalContactId: p.canonicalContactId,
             accountId: undefined,
-            label: p.legalNameEn || p.partyId,
+            label: p.legalNameEn || p.canonicalContactId,
             subtitle:
-              p.partyKind === "Organization"
+              p.canonicalContactKind === "Organization"
                 ? "Company / Organization"
-                : p.partyKind === "Person"
+                : p.canonicalContactKind === "Person"
                   ? "Individual Contact"
                   : "Customer Record",
           });
@@ -134,8 +134,8 @@ export function evaluateOptimisticDealStageMove(
   });
   const evalResult = wfStore.evaluateTransition("deal", opportunity.stageKey, targetStageKey, {
     ...actorCtx,
-    hasVerifiedParty: Boolean(opportunity.partyId || opportunity.accountId),
-    partyId: opportunity.partyId || opportunity.accountId || null,
+    hasVerifiedContact: Boolean(opportunity.canonicalContactId || opportunity.accountId),
+    canonicalContactId: opportunity.canonicalContactId || opportunity.accountId || null,
     estimatedAmount: opportunity.estimatedAmount ?? null,
     targetCloseDate: opportunity.targetCloseDate ?? null,
     lossReasonCode: opportunity.lossReasonCode ?? null,
@@ -194,7 +194,7 @@ export async function persistOpportunityContactRole(
     | undefined,
   opportunityId: string,
   input: {
-    contactPartyId: string;
+    canonicalContactId: string;
     contactName: string;
     stakeholderRole: DealContactRole["stakeholderRole"];
     isPrimary: boolean;
@@ -204,7 +204,7 @@ export async function persistOpportunityContactRole(
   if (typeof repo?.addContactRole !== "function") return null;
   const created = await repo.addContactRole({
     opportunityId,
-    contactPartyId: input.contactPartyId,
+    canonicalContactId: input.canonicalContactId,
     contactName: input.contactName,
     stakeholderRole: input.stakeholderRole,
     isPrimary: input.isPrimary,
@@ -214,7 +214,7 @@ export async function persistOpportunityContactRole(
     ...created,
     id: created?.id || `role-${Date.now()}`,
     opportunityId,
-    contactPartyId: created?.contactPartyId || input.contactPartyId,
+    canonicalContactId: created?.canonicalContactId || input.canonicalContactId,
     contactName: created?.contactName || input.contactName,
     stakeholderRole: created?.stakeholderRole || input.stakeholderRole,
     isPrimary: created?.isPrimary ?? input.isPrimary,

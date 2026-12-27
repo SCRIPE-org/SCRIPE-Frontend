@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getFinanceContainer } from "../../../di";
 import type {
   FinanceInvoiceLineType,
-  FinancePartyLookupOption,
+  FinanceContactLookupOption,
   FinanceScopeLevel,
 } from "../../domain/entities/Finance";
 import { financeKeys } from "../utils/financeKeys";
@@ -45,13 +45,13 @@ function createEmptyDraftLine(): DraftInvoiceLine {
  */
 export function useFinanceIssueInvoice({
   tenantScope,
-  canSearchParties,
+  canSearchContacts,
   fallbackError,
   validationMessage,
   onIssued,
 }: {
   tenantScope: string | null;
-  canSearchParties: boolean;
+  canSearchContacts: boolean;
   fallbackError: string;
   validationMessage: string;
   onIssued: (invoiceId: string) => void;
@@ -60,9 +60,9 @@ export function useFinanceIssueInvoice({
   const queryClient = useQueryClient();
 
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [partySearch, setPartySearch] = useState("");
-  const [selectedParty, setSelectedParty] = useState<FinancePartyLookupOption | null>(null);
-  const [manualPartyId, setManualPartyId] = useState("");
+  const [contactSearch, setContactSearch] = useState("");
+  const [selectedContact, setSelectedContact] = useState<FinanceContactLookupOption | null>(null);
+  const [manualContactId, setManualContactId] = useState("");
   const [currencyCode, setCurrencyCode] = useState("USD");
   const [dueAtUtc, setDueAtUtc] = useState("");
   const [scopeLevel, setScopeLevel] = useState<FinanceScopeLevel>("Tenant");
@@ -73,10 +73,10 @@ export function useFinanceIssueInvoice({
   const [formError, setFormError] = useState<string | null>(null);
   const intentKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
 
-  const partiesQuery = useQuery({
-    queryKey: financeKeys.parties(tenantScope ?? "none", partySearch.trim()),
-    queryFn: () => scopeLookupRepository.searchParties(partySearch),
-    enabled: Boolean(tenantScope) && canSearchParties && dialogOpen,
+  const contactsQuery = useQuery({
+    queryKey: financeKeys.contacts(tenantScope ?? "none", contactSearch.trim()),
+    queryFn: () => scopeLookupRepository.searchContacts(contactSearch),
+    enabled: Boolean(tenantScope) && canSearchContacts && dialogOpen,
   });
 
   const issueMutation = useMutation({
@@ -107,7 +107,7 @@ export function useFinanceIssueInvoice({
   }, []);
 
   const submitIssueInvoice = useCallback(async (): Promise<{ ok: boolean; error?: string }> => {
-    const partyId = (selectedParty?.id ?? manualPartyId).trim();
+    const contactId = (selectedContact?.id ?? manualContactId).trim();
     const normalizedCurrency = currencyCode.trim().toUpperCase();
     const parsedLines = lines.map((line) => ({
       description: line.description.trim(),
@@ -135,7 +135,7 @@ export function useFinanceIssueInvoice({
     );
 
     if (
-      !partyId ||
+      !contactId ||
       !/^[A-Z]{3}$/.test(normalizedCurrency) ||
       parsedLines.length === 0 ||
       hasInvalidLine
@@ -153,7 +153,7 @@ export function useFinanceIssueInvoice({
     const resolvedDeptId = isConsolidated ? null : departmentId || null;
 
     const fingerprint = JSON.stringify([
-      partyId,
+      contactId,
       normalizedCurrency,
       dueIso,
       scopeLevel,
@@ -169,8 +169,8 @@ export function useFinanceIssueInvoice({
     setFormError(null);
     try {
       await mutateIssue({
-        customerPartyId: partyId,
-        payerPartyId: partyId,
+        customerContactId: contactId,
+        payerContactId: contactId,
         currencyCode: normalizedCurrency,
         dueAtUtc: dueIso,
         scopeLevel,
@@ -197,10 +197,10 @@ export function useFinanceIssueInvoice({
     dueAtUtc,
     fallbackError,
     lines,
-    manualPartyId,
+    manualContactId,
     mutateIssue,
     scopeLevel,
-    selectedParty,
+    selectedContact,
     siteId,
     validationMessage,
   ]);
@@ -208,14 +208,14 @@ export function useFinanceIssueInvoice({
   return {
     issueDialogOpen: dialogOpen,
     setIssueDialogOpen: setDialogOpen,
-    parties: partiesQuery.data ?? [],
-    partiesLoading: partiesQuery.isFetching,
-    partySearch,
-    setPartySearch,
-    selectedParty,
-    setSelectedParty,
-    manualPartyId,
-    setManualPartyId,
+    contacts: contactsQuery.data ?? [],
+    contactsLoading: contactsQuery.isFetching,
+    contactSearch,
+    setContactSearch,
+    selectedContact,
+    setSelectedContact,
+    manualContactId,
+    setManualContactId,
     currencyCode,
     setCurrencyCode,
     dueAtUtc,

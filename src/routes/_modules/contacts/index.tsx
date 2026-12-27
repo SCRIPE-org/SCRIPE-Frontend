@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_modules/contacts/")({
 
 function ContactsOverviewPage() {
   return (
-    <ModuleErrorBoundary moduleName="party.overview.title">
+    <ModuleErrorBoundary moduleName="contact.overview.title">
       <ContactsOverviewView />
     </ModuleErrorBoundary>
   );

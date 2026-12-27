@@ -18,6 +18,6 @@ export const catalogPricingKeys = {
   sites: (tenantScope: string) => ["catalog-pricing", tenantScope, "sites"] as const,
   departments: (tenantScope: string, branchId?: string) =>
     ["catalog-pricing", tenantScope, "departments", branchId || "all"] as const,
-  parties: (tenantScope: string, search: string) =>
-    ["catalog-pricing", tenantScope, "parties", search] as const,
+  contacts: (tenantScope: string, search: string) =>
+    ["catalog-pricing", tenantScope, "contacts", search] as const,
 };

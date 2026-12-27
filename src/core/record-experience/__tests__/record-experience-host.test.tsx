@@ -101,7 +101,7 @@ describe("RecordActionMenu, RecordActionBar & RecordExperienceHost — SCRIPE-82
       },
       {
         id: "secret-action",
-        label: "Forbidden Admin Action",
+        label: "Forbidden User Action",
         kind: "utility",
         authorized: false,
         onExecute: vi.fn(),
@@ -144,7 +144,7 @@ describe("RecordActionMenu, RecordActionBar & RecordExperienceHost — SCRIPE-82
     // Inline RecordActionBar MUST enforce <= 1 primary CTA and strip prohibited modes + unauthorized actions
     const bar = screen.getByTestId("record-action-bar");
     expect(bar.querySelectorAll('[data-primary-cta="true"]')).toHaveLength(1);
-    expect(bar).not.toHaveTextContent(/Side Sheet|Full Page|Split View|Forbidden Admin Action/i);
+    expect(bar).not.toHaveTextContent(/Side Sheet|Full Page|Split View|Forbidden User Action/i);
 
     // Open RecordActionMenu via keyboard Enter on Radix DropdownMenuTrigger
     const trigger = screen.getByTestId("record-action-menu-trigger");
@@ -159,7 +159,7 @@ describe("RecordActionMenu, RecordActionBar & RecordExperienceHost — SCRIPE-82
     expect(menu).toHaveTextContent("Delete user");
     // ZERO presentation modes and ZERO unauthorized actions in DOM
     expect(menu).not.toHaveTextContent(/Side Sheet|Full Page|Split View|Expanded Row|Dialog/i);
-    expect(menu).not.toHaveTextContent("Forbidden Admin Action");
+    expect(menu).not.toHaveTextContent("Forbidden User Action");
 
     // Ineligible action has aria-describedby pointing to localized reason OUTSIDE role="menu"
     const archiveItem = screen.getByTestId("record-action-archive");

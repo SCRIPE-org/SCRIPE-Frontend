@@ -16,7 +16,7 @@
  *
  * The list is CALLER-SUPPLIED (`sets`), already filtered to `OptionSet.isBindable`, rather than
  * fetched in here -- unlike `ReferenceTypeOptions`, which owns its own fetch because it is the only
- * consumer of that endpoint on its screen. Here the same list is shared with the option-set admin
+ * consumer of that endpoint on its screen. Here the same list is shared with the option-set user
  * screen through `useOptionSetViewModel`'s cache, so owning a second fetch would only risk it
  * disagreeing with that cache about what "bindable" means.
  */
@@ -107,7 +107,7 @@ export function OptionSetPicker({
 
     if (sets.length === 0) {
       // A real, reachable state -- not every deployment has a published shared set yet, and this
-      // screen is one place an admin would come to notice that.
+      // screen is one place a user would come to notice that.
       return (
         <EmptyState
           bare

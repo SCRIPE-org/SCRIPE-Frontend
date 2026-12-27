@@ -15,7 +15,7 @@ import type { HubSignInActivityFeed } from "../../hub/src/domain/entities/HubPer
 
 /** Props for {@link HubActivityPopover}. */
 export interface HubActivityPopoverProps {
-  /** Whether the active session is an admin impersonation session. */
+  /** Whether the active session is a user impersonation session. */
   isImpersonating: boolean;
   /** Personal sign-in and account activity feed (`/api/v1/account/activity?pageSize=5`). */
   activity?: HubSignInActivityFeed;

@@ -1,7 +1,7 @@
 import { test, expect, type Page, type BrowserContext } from "@playwright/test";
 import * as path from "path";
 import * as fs from "fs";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 /**
  * SCRIPE VENUE — EXHAUSTIVE FULL MODULE TOUR & DEEP AUDIT E2E SUITE
@@ -33,8 +33,8 @@ import { getDevAdminPassword } from "./helpers/auth-credentials";
 test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
   test.describe.configure({ mode: "serial", timeout: 480_000 });
 
-  const adminEmail = "ahly.admin@scripe-dev.local";
-  const adminPassword = getDevAdminPassword();
+  const userEmail = "ahly.admin@scripe-dev.local";
+  const userPassword = getDevUserPassword();
 
   const evidenceDir = path.resolve(process.cwd(), "e2e-evidence", "full-venue-audit");
   if (!fs.existsSync(evidenceDir)) {
@@ -104,8 +104,8 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
       }
     });
 
-    // Authenticate as AHLY admin once for the entire tour
-    console.log("Authenticating as AHLY admin...");
+    // Authenticate as AHLY user once for the entire tour
+    console.log("Authenticating as AHLY user...");
     await page.goto("/login?_tenant=AHLY&redirect=%2Fvenue");
     await page.waitForLoadState("domcontentloaded");
 
@@ -114,8 +114,8 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     await expect(identifierInput).toBeVisible({ timeout: 20_000 });
     await expect(passwordInput).toBeVisible({ timeout: 20_000 });
 
-    await identifierInput.fill(adminEmail);
-    await passwordInput.fill(adminPassword);
+    await identifierInput.fill(userEmail);
+    await passwordInput.fill(userPassword);
 
     const submitBtn = page.locator("form button[type='submit']").first();
     await submitBtn.click();

@@ -1,7 +1,7 @@
 /**
  * SSR-safe helpers for resolving typed tenant display defaults & override policies
- * (with read-only fallback to legacy `DashboardThemeJson` / `AllowAdminThemeOverride` /
- * `AllowedAdminSettingsJson` when an older backend omits the typed fields).
+ * (with read-only fallback to legacy `DashboardThemeJson` / `AllowUserThemeOverride` /
+ * `AllowedUserSettingsJson` when an older backend omits the typed fields).
  */
 
 /**
@@ -37,9 +37,9 @@ export interface TenantOverridePolicyInput {
   allowUserPreferenceOverride?: boolean | null;
   allowedUserPreferencePathsJson?: string | null;
   /** Legacy fallback read only (never written by FE). */
-  allowAdminThemeOverride?: boolean | null;
+  allowUserThemeOverride?: boolean | null;
   /** Legacy fallback read only (never written by FE). */
-  allowedAdminSettingsJson?: string | null;
+  allowedUserSettingsJson?: string | null;
 }
 
 export interface ResolvedTenantOverridePolicy {
@@ -172,7 +172,7 @@ export function resolveTenantDisplayDefaults(
 
 /**
  * Resolves tenant preference override policy preferring typed `allowUserPreferenceOverride`
- * and `allowedUserPreferencePathsJson` over legacy `allowAdminThemeOverride` / `allowedAdminSettingsJson`.
+ * and `allowedUserPreferencePathsJson` over legacy `allowUserThemeOverride` / `allowedUserSettingsJson`.
  */
 export function resolveTenantOverridePolicy(
   input: TenantOverridePolicyInput | null | undefined,
@@ -188,16 +188,16 @@ export function resolveTenantOverridePolicy(
   const allowUserPreferenceOverride =
     typeof input.allowUserPreferenceOverride === "boolean"
       ? input.allowUserPreferenceOverride
-      : typeof input.allowAdminThemeOverride === "boolean"
-        ? input.allowAdminThemeOverride
+      : typeof input.allowUserThemeOverride === "boolean"
+        ? input.allowUserThemeOverride
         : true;
 
   const allowedUserPreferencePathsJson =
     input.allowedUserPreferencePathsJson !== undefined &&
     input.allowedUserPreferencePathsJson !== null
       ? input.allowedUserPreferencePathsJson
-      : input.allowedAdminSettingsJson !== undefined && input.allowedAdminSettingsJson !== null
-        ? input.allowedAdminSettingsJson
+      : input.allowedUserSettingsJson !== undefined && input.allowedUserSettingsJson !== null
+        ? input.allowedUserSettingsJson
         : null;
 
   const parsedPolicy = parseAllowedPathsPolicy(allowedUserPreferencePathsJson);
@@ -223,8 +223,8 @@ export function resolveTenantOverridePolicy(
  * `TenantBrandingProvider` for `SettingsProvider` — MUST NEVER be persisted to the server.
  */
 const CLIENT_ENFORCEMENT_METADATA_KEYS = [
-  "_allowAdminOverride",
-  "_allowedAdminPaths",
+  "_allowUserOverride",
+  "_allowedUserPaths",
   "_settingsVersion",
 ] as const;
 

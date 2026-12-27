@@ -37,7 +37,7 @@ export interface OperationsCalendarBlock {
   startUtc: string;
   endUtc: string;
   quantity: number;
-  customerPartyId: string;
+  customerContactId: string;
   holdExpiresAtUtc: string | null;
 }
 

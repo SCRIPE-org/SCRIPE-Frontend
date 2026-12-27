@@ -26,7 +26,7 @@ export type DelegationDurationPreset = "24h" | "3d" | "7d" | "custom";
  * Request payload submitted when creating a time-bounded delegation.
  */
 export interface CreateDelegationRequest {
-  delegateAdminId: string;
+  delegateUserId: string;
   delegateDisplayName: string;
   delegationType: string;
   grantedScopes: string[];
@@ -143,7 +143,7 @@ export function GrantDelegationModal({
 
     try {
       await onCreateDelegation({
-        delegateAdminId: selectedColleague.id,
+        delegateUserId: selectedColleague.id,
         delegateDisplayName: selectedColleague.displayName,
         delegationType,
         grantedScopes: selectedScopes,

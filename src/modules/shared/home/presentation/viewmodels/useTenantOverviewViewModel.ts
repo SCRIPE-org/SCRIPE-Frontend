@@ -3,7 +3,7 @@
 import { useMemo, useCallback, useState, useEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermission, usePermissions } from "@core/hooks/use-permission";
@@ -174,8 +174,8 @@ export function useTenantOverviewViewModel() {
   const queryClient = useQueryClient();
   const { success: toastSuccess, error: toastError } = useEnhancedToast();
   const contextTenantId = useCurrentTenantId();
-  const { activeTenantId: adminTenantId, activeTenantName, isImpersonating } = useAdminContext();
-  const tenantId = contextTenantId || adminTenantId;
+  const { activeTenantId: userTenantId, activeTenantName, isImpersonating } = useUserContext();
+  const tenantId = contextTenantId || userTenantId;
   const { isPresentationMode, togglePresentationMode } = usePresentationMode();
 
   const { has: can } = usePermissions();
@@ -483,7 +483,7 @@ export function useTenantOverviewViewModel() {
             "Local Settings Required",
           description:
             t("tenantCommandCenter.customization.localSettingsRequiredDesc") ||
-            "This sub-tenant inherits settings from its parent organization. An authorized administrator must initialize local tenant settings via a security policy update before saving a custom overview layout.",
+            "This sub-tenant inherits settings from its parent organization. An authorized operator must initialize local tenant settings via a security policy update before saving a custom overview layout.",
         });
         return;
       }

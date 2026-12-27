@@ -61,7 +61,7 @@ export interface IBookingRepository {
   ): Promise<ReservationLifecycleResult>;
   getReservation(reservationId: string): Promise<ReservationDetails>;
   getCustomerReservations(
-    customerPartyId: string,
+    customerContactId: string,
     page?: number,
     pageSize?: number,
   ): Promise<PagedCustomerReservations>;

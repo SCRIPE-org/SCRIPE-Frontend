@@ -79,7 +79,7 @@ export interface FieldUsage {
   /** How many rules can hide this field on some records. */
   rulesHidingThisField: number;
   /**
-   * How many OTHER fields' visibility depends on this one's value. The impact an admin will not
+   * How many OTHER fields' visibility depends on this one's value. The impact a user will not
    * anticipate: deactivating this field makes its value unresolvable, which hides every field
    * conditioned on it.
    */
@@ -148,9 +148,9 @@ export interface FieldVersionsResponse {
 
 /**
  * One visibility rule as the ADMINISTRATION surface sees it — Wave 5 row 5.3.
- * Matches FieldVisibilityRuleAdminResponse from backend.
+ * Matches FieldVisibilityRuleUserResponse from backend.
  */
-export interface FieldVisibilityRuleAdmin {
+export interface FieldVisibilityRuleUser {
   /** The rule's encrypted id. */
   id: string;
   /** The stored JSON payload verbatim, for round-tripping through an editor. */

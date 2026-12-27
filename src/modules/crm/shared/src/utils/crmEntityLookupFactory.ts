@@ -26,16 +26,16 @@ export function buildCrmEntityLookupProvider(
       const limit = Math.min(Math.max(request.pageSize ?? 25, 1), 50);
       const query = request.query?.trim() || undefined;
 
-      if (request.kind === "party") {
-        const parties = await accountRepository.lookupCandidateParties(query, "all");
-        return parties.slice(0, limit).map((party) => ({
-          id: party.partyId,
-          partyId: party.partyId,
-          kind: "party" as const,
-          label: party.legalNameEn,
-          labelAr: party.legalNameAr ?? null,
-          description: party.partyKind || null,
-          isVerified: Boolean(party.isVerified),
+      if (request.kind === "canonicalContact") {
+        const contacts = await accountRepository.lookupCandidateContacts(query, "all");
+        return contacts.slice(0, limit).map((contact) => ({
+          id: contact.canonicalContactId,
+          canonicalContactId: contact.canonicalContactId,
+          kind: "canonicalContact" as const,
+          label: contact.legalNameEn,
+          labelAr: contact.legalNameAr ?? null,
+          description: contact.canonicalContactKind || null,
+          isVerified: Boolean(contact.isVerified),
         }));
       }
 
@@ -47,11 +47,11 @@ export function buildCrmEntityLookupProvider(
         });
         return result.items.map((acc) => ({
           id: acc.id,
-          partyId: acc.partyId,
+          canonicalContactId: acc.canonicalContactId,
           accountId: acc.id,
           kind: "account" as const,
-          label: acc.partyLegalNameEn,
-          labelAr: acc.partyLegalNameAr ?? null,
+          label: acc.contactLegalNameEn,
+          labelAr: acc.contactLegalNameAr ?? null,
           description:
             [acc.commercialTierCode, acc.preferredCurrencyCode].filter(Boolean).join(" · ") || null,
           isVerified: true,
@@ -67,7 +67,7 @@ export function buildCrmEntityLookupProvider(
         });
         return result.items.map((contact) => ({
           id: contact.id,
-          partyId: contact.personPartyId,
+          canonicalContactId: contact.personContactId,
           contactId: contact.id,
           accountId: contact.primaryAccountId,
           kind: "contact" as const,
@@ -77,7 +77,7 @@ export function buildCrmEntityLookupProvider(
             [contact.jobTitleSnapshot, contact.primaryAccountNameEn, contact.email || contact.phone]
               .filter(Boolean)
               .join(" · ") || null,
-          isVerified: Boolean(contact.personPartyId),
+          isVerified: Boolean(contact.personContactId),
           email: contact.email ?? null,
           phone: contact.phone ?? null,
         }));
@@ -98,7 +98,7 @@ export function buildCrmEntityLookupProvider(
 
     async quickCreateEntity(input: CrmQuickCreateEntityInput): Promise<CrmEntitySearchItem> {
       const effectiveKind =
-        input.kind === "party" ? (input.entitySubKind ?? "contact") : input.kind;
+        input.kind === "canonicalContact" ? (input.entitySubKind ?? "contact") : input.kind;
       if (effectiveKind === "account") {
         const created = await accountRepository.createAccount({
           organizationNameEn: input.nameEn.trim(),
@@ -109,11 +109,11 @@ export function buildCrmEntityLookupProvider(
         });
         return {
           id: created.id,
-          partyId: created.partyId,
+          canonicalContactId: created.canonicalContactId,
           accountId: created.id,
           kind: "account",
-          label: created.partyLegalNameEn || input.nameEn.trim(),
-          labelAr: created.partyLegalNameAr ?? input.nameAr?.trim() ?? null,
+          label: created.contactLegalNameEn || input.nameEn.trim(),
+          labelAr: created.contactLegalNameAr ?? input.nameAr?.trim() ?? null,
           description: input.email?.trim() || null,
           isVerified: true,
           email: input.email?.trim() || null,
@@ -131,7 +131,7 @@ export function buildCrmEntityLookupProvider(
       });
       return {
         id: created.id,
-        partyId: created.personPartyId,
+        canonicalContactId: created.personContactId,
         contactId: created.id,
         accountId: created.primaryAccountId,
         kind: "contact",
@@ -145,7 +145,7 @@ export function buildCrmEntityLookupProvider(
           ]
             .filter(Boolean)
             .join(" · ") || null,
-        isVerified: Boolean(created.personPartyId),
+        isVerified: Boolean(created.personContactId),
         email: created.email ?? input.email ?? null,
         phone: created.phone ?? input.phone ?? null,
       };

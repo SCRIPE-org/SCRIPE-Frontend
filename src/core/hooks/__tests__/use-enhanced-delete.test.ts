@@ -34,17 +34,17 @@ describe("useEnhancedDelete — error surfacing on delete failure", () => {
   it("surfaces the real backend error message (response.data.message) instead of a generic fallback", async () => {
     const { result } = renderHook(() => useEnhancedDelete());
     const backendError = Object.assign(
-      new Error("Cannot delete this admin: protected super-admin account"),
+      new Error("Cannot delete this user: protected super-user account"),
       {
         response: {
-          data: { message: "Cannot delete this admin: protected super-admin account" },
+          data: { message: "Cannot delete this user: protected super-user account" },
         },
       },
     );
     const deleteFn = vi.fn().mockRejectedValue(backendError);
 
     await act(async () => {
-      await result.current.confirmDelete(deleteFn, { itemType: "Admin", itemName: "root-admin" });
+      await result.current.confirmDelete(deleteFn, { itemType: "User", itemName: "root-user" });
     });
     await act(async () => {
       await result.current.executeDelete();
@@ -52,8 +52,8 @@ describe("useEnhancedDelete — error surfacing on delete failure", () => {
 
     expect(mockOperationError).toHaveBeenCalledWith(
       "Delete",
-      "root-admin",
-      "Cannot delete this admin: protected super-admin account",
+      "root-user",
+      "Cannot delete this user: protected super-user account",
     );
   });
 

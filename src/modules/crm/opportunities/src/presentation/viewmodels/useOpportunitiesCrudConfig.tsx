@@ -267,7 +267,7 @@ export function useOpportunitiesCrudConfig(params: UseOpportunitiesCrudConfigPar
       detailDrawerTitle: (opp) => opp.title,
       detailDrawerSubtitle: (opp) =>
         [
-          opp.accountDisplayName || opp.partyDisplayName || opp.primaryContactName,
+          opp.accountDisplayName || opp.canonicalContactDisplayName || opp.primaryContactName,
           t("crmOpportunities.drawer.opportunityRef", { defaultValue: "Opportunity" }),
         ]
           .filter(Boolean)

@@ -3,12 +3,12 @@
 /**
  * HomeView (Overview Page Gateway)
  *
- * Resolves active administration context (Platform vs Tenant)
+ * Resolves active operations context (Platform vs Tenant)
  * and renders the corresponding view:
  * - Platform Context: PlatformOverviewView (Platform Command Center)
  * - Tenant Context: TenantOverviewView (Tenant Organization Control Center)
  */
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useBreadcrumbOverride } from "@core/hooks/use-breadcrumb-override";
 import { PlatformOverviewView } from "./PlatformOverviewView";
@@ -17,7 +17,7 @@ import { TenantOverviewView } from "./TenantOverviewView";
 export function HomeView() {
   const { t } = useI18n();
   useBreadcrumbOverride(t("nav.overview"));
-  const { isPlatform, isHydrated } = useAdminContext();
+  const { isPlatform, isHydrated } = useUserContext();
 
   if (!isHydrated) {
     return (

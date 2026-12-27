@@ -30,8 +30,8 @@ vi.mock("@core/hooks/use-module-locales", () => ({
   useModuleLocales: vi.fn(),
 }));
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => ({
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => ({
     isPlatform: false,
     activeTenantName: "Al Ahly SC",
   }),

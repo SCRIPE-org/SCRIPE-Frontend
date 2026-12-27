@@ -21,7 +21,7 @@ export interface CrmActivity {
   readonly leadId?: string | null;
   readonly accountId?: string | null;
   readonly opportunityId?: string | null;
-  readonly partyId?: string | null;
+  readonly canonicalContactId?: string | null;
   readonly activityKind: SalesActivityKind;
   readonly summary: string;
   readonly bodyText?: string | null;
@@ -41,7 +41,7 @@ export class CrmActivityEntity implements CrmActivity {
   readonly leadId?: string | null;
   readonly accountId?: string | null;
   readonly opportunityId?: string | null;
-  readonly partyId?: string | null;
+  readonly canonicalContactId?: string | null;
   readonly activityKind: SalesActivityKind;
   readonly summary: string;
   readonly bodyText?: string | null;
@@ -59,7 +59,7 @@ export class CrmActivityEntity implements CrmActivity {
     this.leadId = data.leadId;
     this.accountId = data.accountId;
     this.opportunityId = data.opportunityId;
-    this.partyId = data.partyId;
+    this.canonicalContactId = data.canonicalContactId;
     this.activityKind = data.activityKind;
     this.summary = data.summary;
     this.bodyText = data.bodyText;

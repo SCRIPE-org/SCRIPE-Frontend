@@ -1,12 +1,117 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from "vitest";
 import "@testing-library/jest-dom";
-import { getCustomFieldsExtension, encodeCustomFieldName } from "@core/crud/customFieldsExtension";
+import { I18nProvider, useI18n } from "@core/providers/i18n-provider";
+import {
+  getCustomFieldsExtension,
+  encodeCustomFieldName,
+  useCustomFieldsFormFields,
+} from "@core/crud/customFieldsExtension";
 import { mapValueToFieldConfig, customFieldsCrudIntegration } from "./customFieldsCrudIntegration";
 import { customFieldsContainer } from "../../../di";
 import { formatCustomFieldValue, GenericFormCustomFieldControl } from "../../../custom-field";
 import type { EntityCustomFieldValueData } from "../data/models/CustomFieldValueModel";
+
+describe("custom-field form language", () => {
+  it.each([
+    { mode: "create", ownerId: undefined, masked: false },
+    { mode: "edit", ownerId: "owner", masked: true },
+  ])(
+    "updates $mode labels without fetching again or exposing a masked value",
+    async ({ ownerId, masked }) => {
+      const field: EntityCustomFieldValueData = {
+        customFieldId: "id-reference",
+        key: "reference",
+        labelEn: "Reference",
+        labelAr: "المرجع",
+        placeholderEn: "Enter reference",
+        placeholderAr: "أدخل المرجع",
+        valueType: "Text",
+        isRequired: true,
+        options: null,
+        sortOrder: 0,
+        sensitivity: 2,
+        isMasked: masked,
+        visibilityRules: [
+          { operandFieldKey: "other", operator: "equals", value: "visible", priority: 0 },
+        ],
+        value: null,
+      };
+      const repo = customFieldsContainer.customFieldValueRepository;
+      const read = vi.spyOn(repo, ownerId ? "getValues" : "getDefinitions").mockResolvedValue([
+        field,
+        {
+          ...field,
+          customFieldId: "id-other",
+          key: "other",
+          labelAr: null,
+          labelEn: "Other",
+          sortOrder: 1,
+          isMasked: false,
+          sensitivity: 0,
+          visibilityRules: [],
+          value: ownerId ? "visible" : null,
+        },
+      ]);
+      const save = vi.spyOn(repo, "saveValues");
+      const attrs = [
+        document.documentElement.lang,
+        document.documentElement.dir,
+        document.body.className,
+      ];
+      try {
+        const { result } = renderHook(
+          () => ({
+            fields: useCustomFieldsFormFields("compliance.inventory", ownerId),
+            i18n: useI18n(),
+          }),
+          {
+            wrapper: ({ children }) => (
+              <I18nProvider initialLanguage="ar" isolatedPreview>
+                {children}
+              </I18nProvider>
+            ),
+          },
+        );
+        await waitFor(() => expect(result.current.fields.isReady).toBe(true));
+        const configs = () => result.current.fields.fieldConfigs;
+        expect(configs()[0]).toMatchObject({
+          name: encodeCustomFieldName("reference"),
+          label: "المرجع",
+          placeholder: masked ? "••••••••" : "أدخل المرجع",
+          required: true,
+        });
+        expect(configs()[1].label).toBe("Other");
+        expect(configs()[0]).not.toHaveProperty("arabicDisplay");
+        const visibility = configs()[0].isVisible;
+        expect(visibility?.({})).toBe(Boolean(ownerId));
+        expect(visibility?.({ [encodeCustomFieldName("other")]: "visible" })).toBe(true);
+        const arabicDescription = configs()[0].description;
+        expect(arabicDescription).toBeTruthy();
+        act(() => result.current.i18n.setLanguage("en"));
+        expect(configs()[0].label).toBe("Reference");
+        expect(configs()[0].placeholder).toBe(masked ? "••••••••" : "Enter reference");
+        expect(configs()[0].description).not.toBe(arabicDescription);
+        expect(configs()[0].isVisible).toBe(visibility);
+        expect(configs()[0].isVisible?.({ [encodeCustomFieldName("other")]: "hidden" })).toBe(
+          false,
+        );
+        act(() => result.current.i18n.setLanguage("ar"));
+        expect(configs()[0].label).toBe("المرجع");
+        expect(configs()[0].description).toBe(arabicDescription);
+        expect(configs()[0].defaultValue).toBeUndefined();
+        expect(read).toHaveBeenCalledTimes(1);
+        expect(save).not.toHaveBeenCalled();
+      } finally {
+        read.mockRestore();
+        save.mockRestore();
+        [document.documentElement.lang, document.documentElement.dir, document.body.className] =
+          attrs;
+      }
+    },
+  );
+});
 
 describe("mapValueToFieldConfig", () => {
   it("maps a Text field to a namespaced text FieldConfig carrying its current value", () => {
@@ -284,7 +389,7 @@ describe("mapValueToFieldConfig — referenceTargetEntityTypeKey (Wave 4 follow-
     ).toBeUndefined();
   });
 
-  it("carries UserReference's server-resolved identity.customer-account pin, which needs no admin configuration", () => {
+  it("carries UserReference's server-resolved identity.customer-account pin, which needs no user configuration", () => {
     // UserReference's allowlist has exactly one member, so the backend fills the pin from code
     // (UserReferenceValueTypeHandler.ImplicitTargetEntityTypeKey). It travels on the same property as
     // an EntityReference pin precisely so this mapper needs no value-type branch.
@@ -351,11 +456,11 @@ describe("customFieldsCrudIntegration.saveValues — reference wire property nam
   // equality trivially true for an implementation that rewrote values IN PLACE,
   // which is a mutation this choke point must not make either.
   it("submits `entityId` under that exact name, and never `encryptedEntityId`", async () => {
-    await customFieldsCrudIntegration.saveValues("hrms.admin", "OWNER-1", {
+    await customFieldsCrudIntegration.saveValues("hrms.user", "OWNER-1", {
       assignee: { entityTypeKey: "hrms.staff-member", entityId: "ENC-abc" },
     });
 
-    expect(saveSpy).toHaveBeenCalledWith("hrms.admin", "OWNER-1", {
+    expect(saveSpy).toHaveBeenCalledWith("hrms.user", "OWNER-1", {
       assignee: { entityTypeKey: "hrms.staff-member", entityId: "ENC-abc" },
     });
     // Asserted as an ABSENT property rather than left to the equality above,
@@ -372,14 +477,14 @@ describe("customFieldsCrudIntegration.saveValues — reference wire property nam
     // It is another module's primary key under encryption: not a GUID, not
     // base64 this code may tidy up, not something with a canonical form. What
     // came off the wire is exactly what goes back.
-    await customFieldsCrudIntegration.saveValues("hrms.admin", "OWNER-1", {
+    await customFieldsCrudIntegration.saveValues("hrms.user", "OWNER-1", {
       assignee: {
         entityTypeKey: "identity.customer-account",
         entityId: "gAAAAABm_x3Q==/weird+chars ",
       },
     });
 
-    expect(saveSpy).toHaveBeenCalledWith("hrms.admin", "OWNER-1", {
+    expect(saveSpy).toHaveBeenCalledWith("hrms.user", "OWNER-1", {
       assignee: {
         entityTypeKey: "identity.customer-account",
         entityId: "gAAAAABm_x3Q==/weird+chars ",
@@ -392,11 +497,11 @@ describe("customFieldsCrudIntegration.saveValues — reference wire property nam
     // reference to null here would turn a UI bug into a silent delete. Sent
     // intact, the backend answers with its own localized `referenceIncomplete`
     // 422 -- loud, attributable, and fixable.
-    await customFieldsCrudIntegration.saveValues("hrms.admin", "OWNER-1", {
+    await customFieldsCrudIntegration.saveValues("hrms.user", "OWNER-1", {
       assignee: { entityTypeKey: "hrms.staff-member", entityId: "" },
     });
 
-    expect(saveSpy).toHaveBeenCalledWith("hrms.admin", "OWNER-1", {
+    expect(saveSpy).toHaveBeenCalledWith("hrms.user", "OWNER-1", {
       assignee: { entityTypeKey: "hrms.staff-member", entityId: "" },
     });
     const submitted = saveSpy.mock.calls[0][2] as Record<string, unknown>;
@@ -404,16 +509,16 @@ describe("customFieldsCrudIntegration.saveValues — reference wire property nam
   });
 
   it("submits null as null — clearing a reference must still clear it", async () => {
-    await customFieldsCrudIntegration.saveValues("hrms.admin", "OWNER-1", { assignee: null });
+    await customFieldsCrudIntegration.saveValues("hrms.user", "OWNER-1", { assignee: null });
 
-    expect(saveSpy).toHaveBeenCalledWith("hrms.admin", "OWNER-1", { assignee: null });
+    expect(saveSpy).toHaveBeenCalledWith("hrms.user", "OWNER-1", { assignee: null });
   });
 
   it("submits `amount`/`currencyCode` and `value`/`timeZoneId` envelopes byte-identical", async () => {
     // Currency and DateTime are the other two object-shaped value types, i.e.
     // the two a per-type rewrite loop would reach next. They pass through
     // untouched because nothing here inspects value types at all.
-    await customFieldsCrudIntegration.saveValues("hrms.admin", "OWNER-1", {
+    await customFieldsCrudIntegration.saveValues("hrms.user", "OWNER-1", {
       nickname: "Mo",
       score: 42,
       active: true,
@@ -423,7 +528,7 @@ describe("customFieldsCrudIntegration.saveValues — reference wire property nam
       cleared: null,
     });
 
-    expect(saveSpy).toHaveBeenCalledWith("hrms.admin", "OWNER-1", {
+    expect(saveSpy).toHaveBeenCalledWith("hrms.user", "OWNER-1", {
       nickname: "Mo",
       score: 42,
       active: true,
@@ -438,13 +543,13 @@ describe("customFieldsCrudIntegration.saveValues — reference wire property nam
     // A record with two reference fields is the ordinary case, not an exotic
     // one, and a loop that mangles values is as likely to mangle all of them as
     // one -- so the count is pinned, not assumed from the single-field test.
-    await customFieldsCrudIntegration.saveValues("hrms.admin", "OWNER-1", {
+    await customFieldsCrudIntegration.saveValues("hrms.user", "OWNER-1", {
       assignee: { entityTypeKey: "identity.customer-account", entityId: "ENC-1" },
       reviewer: { entityTypeKey: "identity.customer-account", entityId: "ENC-2" },
       nickname: "Mo",
     });
 
-    expect(saveSpy).toHaveBeenCalledWith("hrms.admin", "OWNER-1", {
+    expect(saveSpy).toHaveBeenCalledWith("hrms.user", "OWNER-1", {
       assignee: { entityTypeKey: "identity.customer-account", entityId: "ENC-1" },
       reviewer: { entityTypeKey: "identity.customer-account", entityId: "ENC-2" },
       nickname: "Mo",

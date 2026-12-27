@@ -438,7 +438,7 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
             </div>
             <p className="mt-1 text-[11px] text-nx-ink-3">
               {t("staffMember.components.tileDeductionsDesc") ||
-                "Administrative advances & recoveries"}
+                "Operational advances & recoveries"}
             </p>
           </Card>
         </div>
@@ -455,7 +455,7 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
                 </h4>
                 <p className="text-xs text-nx-ink-3">
                   {t("staffMember.components.sectionSubtitle") ||
-                    "Explicit administrative line items. Does not automate attendance or statutory payroll tax."}
+                    "Explicit operational line items. Does not automate attendance or statutory payroll tax."}
                 </p>
               </div>
             </div>

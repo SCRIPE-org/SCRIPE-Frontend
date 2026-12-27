@@ -28,7 +28,7 @@ export function useFinancialsViewModel() {
 
   // Payouts are scoped to a single developer profile (backend requires it —
   // GetDeveloperPayoutsQuery has no "all developers" mode). The developers
-  // list below feeds the developer-picker so admins can select which
+  // list below feeds the developer-picker so users can select which
   // developer's payouts to view; without a selection the query stays disabled.
   const developersQuery = useQuery({
     queryKey: ["marketplace", "payouts-developer-options", tenantScope],

@@ -1,9 +1,9 @@
 import { test, expect, BrowserContext, Locator, Page, Response } from "@playwright/test";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
-const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || "ahly.admin@scripe-dev.local";
+const USER_EMAIL = process.env.E2E_USER_EMAIL || "ahly.admin@scripe-dev.local";
 const STORAGE_STATE_PATH = path.resolve(__dirname, "./helpers/.auth-storage-state.json");
 const ARTIFACT_DIR =
   "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\500d66cc-b4db-4996-ae8b-9d7b1184cf98";
@@ -157,8 +157,8 @@ async function ensureAuthenticated(page: Page, context: BrowserContext) {
   const identifierInput = page.locator("#identifier");
   const passwordInput = page.locator("#password");
   await expect(identifierInput).toBeVisible({ timeout: 15_000 });
-  await identifierInput.fill(ADMIN_EMAIL);
-  await passwordInput.fill(getDevAdminPassword());
+  await identifierInput.fill(USER_EMAIL);
+  await passwordInput.fill(getDevUserPassword());
 
   for (let attempt = 0; attempt < 4; attempt++) {
     if (!page.url().includes("/login")) break;
@@ -476,7 +476,7 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     await assignBtn.click();
     const assignDialog = page.getByRole("dialog").first();
     await expect(assignDialog).toBeVisible({ timeout: 5_000 });
-    await selectFromEntitySearch(page, "lead-assign-owner-select", "ahlyadmin");
+    await selectFromEntitySearch(page, "lead-assign-owner-select", "ahlyuser");
     const assignResPromise = page.waitForResponse(
       (res) =>
         res.url().includes("/owner") && ["POST", "PUT", "PATCH"].includes(res.request().method()),
@@ -487,12 +487,12 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     await expect(assignDialog).toBeHidden({ timeout: 10_000 });
     await page.waitForTimeout(400);
 
-    // Link Party using inline Quick-Create Contact & verify Lead data auto-prefill
+    // Link Contact using inline Quick-Create Contact & verify Lead data auto-prefill
     const linkBtn = newLeadCard.getByRole("button", { name: /link/i }).first();
     await linkBtn.click();
     const linkDialog = page.getByRole("dialog").first();
     await expect(linkDialog).toBeVisible({ timeout: 5_000 });
-    await page.getByTestId("link-party-person-select-quick-create-btn").click();
+    await page.getByTestId("link-contact-person-select-quick-create-btn").click();
     const qcName = page.getByTestId("crm-quick-create-name-en");
     await expect(qcName).toBeVisible({ timeout: 5_000 });
     await expect(qcName).toHaveValue("Sami Al-Jaber");
@@ -513,7 +513,7 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     await expect(qcName).toBeHidden({ timeout: 10_000 });
 
     const linkResPromise = page.waitForResponse(
-      (res) => res.url().includes("/link-party") && res.request().method() === "POST",
+      (res) => res.url().includes("/link-contact") && res.request().method() === "POST",
       { timeout: 20_000 },
     );
     await linkDialog.locator('button[type="submit"]').click();
@@ -628,7 +628,7 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     await d1.getByRole("button", { name: /cancel/i }).click();
     await expect(d1).toBeHidden({ timeout: 5_000 });
 
-    // Create an unlinked deal in default.solution_fit so dragging to default.proposal triggers requiresParty gate
+    // Create an unlinked deal in default.solution_fit so dragging to default.proposal triggers requiresContact gate
     const unlinkedTitle = `E2E Unlinked Deal ${Date.now().toString().slice(-5)}`;
     await page.getByTestId("create-opportunity-button").click();
     const createOppDlg = page.getByRole("dialog").first();
@@ -680,9 +680,9 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     await captureArtifact(page, "final_crm_opportunities_transition_dialog_ar.png", false);
 
     // Open searchable CrmEntitySearchSelect dropdown inside transition dialog
-    const partySearchSelect = transitionDialogAr.getByTestId("crm-transition-party-select");
-    if (await partySearchSelect.isVisible({ timeout: 5_000 }).catch(() => false)) {
-      await partySearchSelect.locator('[role="combobox"]').first().click();
+    const contactSearchSelect = transitionDialogAr.getByTestId("crm-transition-canonical-contact-select");
+    if (await contactSearchSelect.isVisible({ timeout: 5_000 }).catch(() => false)) {
+      await contactSearchSelect.locator('[role="combobox"]').first().click();
       await expect(page.locator('[role="option"]').first()).toBeVisible({ timeout: 10_000 });
       await captureArtifact(page, "final_crm_opportunities_entity_search_dropdown.png", false);
       await page.keyboard.press("Escape");
@@ -736,7 +736,7 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     await expect(page.getByTestId("deal-buying-committee-card")).toBeVisible({ timeout: 10_000 });
 
     // Quick-create a unique stakeholder contact so Buying Committee never hits 409 duplicate contact
-    await page.getByTestId("committee-party-select-quick-create-btn").click();
+    await page.getByTestId("committee-contact-select-quick-create-btn").click();
     const qcCommitteeName = page.getByTestId("crm-quick-create-name-en");
     await expect(qcCommitteeName).toBeVisible({ timeout: 5_000 });
     await qcCommitteeName.fill(`Committee Contact ${Date.now().toString().slice(-6)}`);
@@ -772,7 +772,7 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     await page.getByTestId("deal-detail-assign-owner-btn").click();
     const assignDlg = page.getByRole("dialog").first();
     await expect(assignDlg).toBeVisible({ timeout: 5_000 });
-    await selectFromEntitySearch(page, "#assign-owner-id", "ahlyadmin");
+    await selectFromEntitySearch(page, "#assign-owner-id", "ahlyuser");
     const assignOppRes = page.waitForResponse(
       (res) =>
         res.url().includes("/owner") && ["POST", "PUT", "PATCH"].includes(res.request().method()),

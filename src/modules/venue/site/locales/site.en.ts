@@ -10,7 +10,7 @@ export const en = {
     searchPlaceholder: "Search sites...",
     operatingTerritory: "Geographic Territory & Time Zone",
     operatingTerritoryDesc:
-      "Configure address, administrative territory, and authoritative time zone.",
+      "Configure address, operational territory, and authoritative time zone.",
     country: "Country / Jurisdiction",
     selectCountry: "Select country...",
     searchCountries: "Search countries...",

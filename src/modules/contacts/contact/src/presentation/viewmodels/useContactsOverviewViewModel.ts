@@ -35,14 +35,14 @@ export function useContactsOverviewViewModel() {
   const queryClient = useQueryClient();
   const { tenantScope, isScopeReady } = useModuleQueryScope();
 
-  const canPartiesCreate = usePermission(CONTACTS_PERMISSIONS.CONTACT_CREATE);
+  const canContactsCreate = usePermission(CONTACTS_PERMISSIONS.CONTACT_CREATE);
   const canPersonCreate = usePermission(CONTACTS_PERMISSIONS.PERSON_PROFILE_CREATE);
   const canOrgCreate = usePermission(CONTACTS_PERMISSIONS.ORGANIZATION_PROFILE_CREATE);
   const canViewMergeCandidates = usePermission(CONTACTS_PERMISSIONS.MERGE_CANDIDATE_VIEW);
 
   const permissions = {
-    canCreatePerson: canPartiesCreate && canPersonCreate,
-    canCreateOrganization: canPartiesCreate && canOrgCreate,
+    canCreatePerson: canContactsCreate && canPersonCreate,
+    canCreateOrganization: canContactsCreate && canOrgCreate,
     canViewMergeCandidates,
   };
 

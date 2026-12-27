@@ -139,7 +139,7 @@ export function useClickToBookPricing({
       const calcQuote = await commercialPricingRepository.calculateQuote({
         offeringId: config.offeringId,
         resourceId: selectedResource.id,
-        partyId: selectedCustomer.id,
+        contactId: selectedCustomer.id,
         quantity: 1,
         requestedStartUtc: startUtc,
         requestedEndUtc: endUtc,

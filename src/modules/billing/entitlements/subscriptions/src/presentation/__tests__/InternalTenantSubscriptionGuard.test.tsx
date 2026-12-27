@@ -317,7 +317,7 @@ describe("Entitlements Subscriptions — Internal Tenant Guards", () => {
       id: "tenant-int-1",
       isInternal: true,
       tenantKind: "Internal",
-      adminEmail: "root@scripe.io",
+      userEmail: "root@scripe.io",
     });
     mockSubscriptionsGetByTenant.mockResolvedValue([baseInternalSub]);
 

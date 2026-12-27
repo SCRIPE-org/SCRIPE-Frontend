@@ -39,7 +39,7 @@ describe("useAccountSetupViewModel", () => {
 
   const sampleTokenData = new SetupTokenInfo({
     isValid: true,
-    email: "superadmin@acme.com",
+    email: "superuser@acme.com",
     username: "acme_admin",
     tenantName: "Acme Sports Academy",
     firstName: "Alexander",
@@ -89,7 +89,7 @@ describe("useAccountSetupViewModel", () => {
       expect(result.current.pageState).toBe("valid");
     });
 
-    expect(result.current.tokenData?.adminEmail).toBe("superadmin@acme.com");
+    expect(result.current.tokenData?.userEmail).toBe("superuser@acme.com");
     expect(result.current.firstName).toBe("Alexander");
     expect(result.current.lastName).toBe("Wright");
     expect(result.current.phoneNumber).toBe("+966501234567");

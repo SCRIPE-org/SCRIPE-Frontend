@@ -38,7 +38,7 @@ export interface OptionSetVersionData {
   optionSetId: string | null;
   /**
    * Monotonic per set, and never reused: the next number is computed INCLUDING soft-deleted versions,
-   * because version numbers get quoted to admins and two different item lists must never answer to
+   * because version numbers get quoted to users and two different item lists must never answer to
    * the same one.
    */
   versionNumber: number;
@@ -144,7 +144,7 @@ export class OptionSetVersion {
    *
    * Draft only -- publish is the Draft -> Published transition, and the statuses past Published are
    * forward-only. Publishing demotes whatever was Published before it and moves NO bound field: every
-   * field stays pinned to the version it was bound to until an admin rebinds it, which is why
+   * field stays pinned to the version it was bound to until a user rebinds it, which is why
    * publishing is safe and rebinding is the operation that needs care.
    */
   get canPublish(): boolean {

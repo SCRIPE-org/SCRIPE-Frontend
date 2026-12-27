@@ -25,7 +25,7 @@ export interface WorkspaceStartPagesSectionProps {
   landingTargetCatalog?: LandingTargetCatalog | null;
   isCatalogLoading?: boolean;
   isImpersonating: boolean;
-  isSuperAdmin: boolean;
+  isSuperUser: boolean;
   mutatingWorkspaceKey: string | null;
   onSetWorkspaceStartPage: (workspaceKey: string, workspaceLabel: string, target: string) => void;
   onResetWorkspaceStartPage: (workspaceKey: string, workspaceLabel: string) => void;
@@ -54,12 +54,12 @@ function resolveCurrentWorkspaceMenuToken(
 
 function renderOriginBadge(
   ws: WorkspaceGroup,
-  isSuperAdmin: boolean,
+  isSuperUser: boolean,
   t: (key: string, params?: Record<string, string | number>) => string,
 ) {
   const isEnforced =
     (Boolean(ws.isEffectiveHomeEnforced) || ws.effectiveHomeSource === "RoleEnforced") &&
-    !isSuperAdmin;
+    !isSuperUser;
   if (isEnforced) {
     return (
       <Badge
@@ -118,8 +118,8 @@ function renderOriginBadge(
 /**
  * Per-workspace start page preferences card on `/account/preferences`.
  * Automatically hides when `<= 1` unlocked operational workspaces exist, surfaces
- * resolution origin badges, respects role enforcement locks (except Super Admins),
- * and stays read-only under admin impersonation.
+ * resolution origin badges, respects role enforcement locks (except Super Users),
+ * and stays read-only under user impersonation.
  */
 export function WorkspaceStartPagesSection({
   t,
@@ -129,7 +129,7 @@ export function WorkspaceStartPagesSection({
   landingTargetCatalog,
   isCatalogLoading = false,
   isImpersonating,
-  isSuperAdmin,
+  isSuperUser,
   mutatingWorkspaceKey,
   onSetWorkspaceStartPage,
   onResetWorkspaceStartPage,
@@ -201,7 +201,7 @@ export function WorkspaceStartPagesSection({
             const resolvedPageLabel = ws.getEffectiveHomeLabel(language);
             const isEnforcedLocked =
               (Boolean(ws.isEffectiveHomeEnforced) || ws.effectiveHomeSource === "RoleEnforced") &&
-              !isSuperAdmin;
+              !isSuperUser;
             const isMutatingRow = mutatingWorkspaceKey === wsKey;
             const isRowLocked = isImpersonating || isEnforcedLocked;
             const isCustomOverride = ws.effectiveHomeSource === "PersonalOverride";
@@ -217,7 +217,7 @@ export function WorkspaceStartPagesSection({
                     <span className="text-xs font-semibold text-nx-ink">
                       <bdi>{wsLabel}</bdi>
                     </span>
-                    {renderOriginBadge(ws, isSuperAdmin, t)}
+                    {renderOriginBadge(ws, isSuperUser, t)}
                   </div>
                   {(resolvedPageLabel || ws.effectiveHomeRoute) && (
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-nx-ink-3">

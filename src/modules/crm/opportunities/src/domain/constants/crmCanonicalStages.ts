@@ -8,7 +8,7 @@ export interface KanbanStageDef {
   labelAr?: string | null;
   sortOrder: number;
   winProbabilityPercent?: number | null;
-  requiresParty?: boolean;
+  requiresContact?: boolean;
   category?: CrmWorkflowStageCategory;
   color?: CrmStageColorToken;
   customColorHex?: string;
@@ -53,7 +53,7 @@ export const CANONICAL_KANBAN_STAGES: KanbanStageDef[] = [
     labelAr: "عرض تجاري",
     sortOrder: 4,
     winProbabilityPercent: 75,
-    requiresParty: true,
+    requiresContact: true,
     category: "in_progress",
     color: "violet",
   },
@@ -64,7 +64,7 @@ export const CANONICAL_KANBAN_STAGES: KanbanStageDef[] = [
     labelAr: "تفاوض",
     sortOrder: 5,
     winProbabilityPercent: 90,
-    requiresParty: true,
+    requiresContact: true,
     category: "in_progress",
     color: "amber",
   },

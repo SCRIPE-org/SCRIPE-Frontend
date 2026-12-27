@@ -8,7 +8,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@core/ui/tooltip";
 import { useAppStore } from "@core/store/useAppStore";
 import {
   hasPermission,
-  isPlatformSuperAdminUser,
+  hasPlatformSuperUserAccess,
   CUSTOM_FIELDS_PERMISSIONS,
 } from "@core/common/types/permissions";
 import {
@@ -49,10 +49,10 @@ export function MaskedCustomFieldCell({
   const roles = useAppStore((state) => state.roles);
   const user = useAppStore((state) => state.user);
 
-  const isSuperAdmin = isPlatformSuperAdminUser(user, permissions, roles);
+  const isSuperUser = hasPlatformSuperUserAccess(user, permissions, roles);
 
   const isAuthorized = Boolean(
-    isSuperAdmin || hasPermission(permissions, CUSTOM_FIELDS_PERMISSIONS.VIEW_SENSITIVE),
+    isSuperUser || hasPermission(permissions, CUSTOM_FIELDS_PERMISSIONS.VIEW_SENSITIVE),
   );
 
   const handleToggle = async (e: React.MouseEvent) => {

@@ -2,10 +2,10 @@ import { test, expect, type Page, type APIRequestContext, type Response } from "
 import { randomUUID } from "crypto";
 import * as fs from "fs";
 import * as path from "path";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 /**
- * Task 12 — SCRIPE Admin Post-Login Routing, Personal Operational Hub (/hub),
+ * Task 12 — SCRIPE User Post-Login Routing, Personal Operational Hub (/hub),
  * Role Landing Policy, Context Switching Isolation, Impersonation Guards &
  * WorkManagement Security Live Unmocked Playwright E2E Suite.
  *
@@ -19,18 +19,18 @@ const API_URL =
   process.env.VITE_API_URL?.replace(/\/api\/?$/, "") ||
   "http://localhost:5035";
 const SCREENSHOT_DIR = path.resolve(
-  "d:/01_PROJECTS/SCRIPE/SCRIPE-CRM/EXECUTION_REPORTS/ADMIN-ROUTING-HUB-LAUNCHPAD/screenshots",
+  "d:/01_PROJECTS/SCRIPE/SCRIPE-CRM/EXECUTION_REPORTS/USER-ROUTING-HUB-LAUNCHPAD/screenshots",
 );
 
 if (!fs.existsSync(SCREENSHOT_DIR)) {
   fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 }
 
-const PLATFORM_SUPER_ADMIN_EMAIL = "admin-seif@scripe.org";
-const AHLY_SUPER_ADMIN_EMAIL = "ahly.admin@scripe-dev.local";
+const PLATFORM_SUPER_USER_EMAIL = "admin-seif@scripe.org";
+const AHLY_SUPER_USER_EMAIL = "ahly.admin@scripe-dev.local";
 const AHLY_MULTI_WORKSPACE_EMAIL = "ahly.front_desk@scripe-dev.local";
 const AHLY_CRM_SALES_REP_EMAIL = "ahly.crm_sales_rep@scripe-dev.local";
-const COMMUNITY_ADMIN_EMAIL = "community.admin@scripe-dev.local";
+const COMMUNITY_USER_EMAIL = "community.admin@scripe-dev.local";
 
 interface RuntimeErrorMonitor {
   consoleErrors: string[];
@@ -240,14 +240,14 @@ async function loginViaApi(
   request: APIRequestContext,
   identifier: string,
   password: string,
-  options: { isPlatformAdmin?: boolean; tenantId?: string } = {},
+  options: { isPlatformUser?: boolean; tenantId?: string } = {},
 ): Promise<ApiLoginResult> {
   const res = await sendWithRateLimitRetry(() =>
     request.post(`${API_URL}/api/v1/auth/user/login`, {
       data: {
         identifier,
         password,
-        isPlatformAdmin: options.isPlatformAdmin ?? false,
+        isPlatformUser: options.isPlatformUser ?? false,
         ...(options.tenantId ? { tenantId: options.tenantId } : {}),
       },
     }),
@@ -379,11 +379,11 @@ function extractPagedItems<T>(json: unknown): T[] {
   return [];
 }
 
-test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & Guards Live UAT", () => {
+test.describe("Task 12 — User Routing, Personal Hub (/hub), Landing Policy & Guards Live UAT", () => {
   // Run sequentially via --workers=1 without mode:"serial" so real app bug failures do not skip remaining UAT scenarios.
   test.setTimeout(180_000);
 
-  let adminPwd = "";
+  let userPwd = "";
   let platformToken = "";
   let ahlyToken = "";
   let ahlyTenantId = "";
@@ -393,19 +393,19 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
 
   // Ephemeral test entities created under AHLY and snapshots of borrowed roles restored in afterAll
   const roleRestoreSnapshots: RoleSnapshot[] = [];
-  const ephemeralAdminIds: string[] = [];
+  const ephemeralUserIds: string[] = [];
   const ephemeralWorkItemIds: string[] = [];
   const runSuffix = Date.now().toString(36).slice(-6);
 
   test.beforeAll(async ({ request }) => {
-    adminPwd = getDevAdminPassword();
+    userPwd = getDevUserPassword();
 
-    const platformAuth = await loginViaApi(request, PLATFORM_SUPER_ADMIN_EMAIL, adminPwd, {
-      isPlatformAdmin: true,
+    const platformAuth = await loginViaApi(request, PLATFORM_SUPER_USER_EMAIL, userPwd, {
+      isPlatformUser: true,
     });
     platformToken = platformAuth.accessToken;
 
-    const ahlyAuth = await loginViaApi(request, AHLY_SUPER_ADMIN_EMAIL, adminPwd);
+    const ahlyAuth = await loginViaApi(request, AHLY_SUPER_USER_EMAIL, userPwd);
     ahlyToken = ahlyAuth.accessToken;
 
     const tenantsRes = await request.get(`${API_URL}/api/v1/tenants?page=1&pageSize=100`, {
@@ -445,10 +445,10 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       ).catch(() => {});
     }
 
-    // Clean up ephemeral admins first
-    for (const adminId of ephemeralAdminIds) {
+    // Clean up ephemeral users first
+    for (const userId of ephemeralUserIds) {
       await sendWithRateLimitRetry(() =>
-        request.delete(`${API_URL}/api/v1/users/${adminId}`, {
+        request.delete(`${API_URL}/api/v1/users/${userId}`, {
           headers: mutationHeaders(ahlyToken),
         }),
       ).catch(() => {});
@@ -644,7 +644,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
     expect(assignRes.ok(), `AssignPermissions failed: ${assignRes.status()}`).toBeTruthy();
   }
 
-  async function createTestAdmin(
+  async function createTestUser(
     request: APIRequestContext,
     opts: {
       username: string;
@@ -659,12 +659,12 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         headers: mutationHeaders(ahlyToken),
         data: {
           username: opts.username,
-          password: adminPwd,
+          password: userPwd,
           firstName: opts.firstName,
           lastName: opts.lastName,
           phoneNumber: `+2010${Math.floor(10000000 + Math.random() * 89999999)}`,
           email: opts.email,
-          notes: "Ephemeral Task 12 UAT admin",
+          notes: "Ephemeral Task 12 UAT user",
           roleIds: opts.roleIds,
           userGroupIds: [],
           sendSetupEmail: false,
@@ -674,35 +674,35 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
     );
     expect(
       createRes.ok(),
-      `CreateAdmin failed for ${opts.email}: ${createRes.status()}`,
+      `CreateUser failed for ${opts.email}: ${createRes.status()}`,
     ).toBeTruthy();
     const created = unwrapApiData<{ id: string }>(await createRes.json());
-    ephemeralAdminIds.push(created.id);
+    ephemeralUserIds.push(created.id);
     return created.id;
   }
 
-  // ── Scenario 1 & 2: Platform Super Admin & Tenant Super Admin ──────────────────────
-  test("01 & 02: Platform Super Admin and Tenant Super Admin land on /hub, no TenantOnly Upgrade in Platform, Administration navigates to /overview & logo returns to /hub", async ({
+  // ── Scenario 1 & 2: Platform Super User & Tenant Super User ──────────────────────
+  test("01 & 02: Platform Super User and Tenant Super User land on /hub, no TenantOnly Upgrade in Platform, Operations navigates to /overview & logo returns to /hub", async ({
     page,
   }) => {
     const monitor = attachRuntimeMonitor(page);
     try {
-      // 1. Platform Super Admin lands directly on standalone /hub Launchpad
+      // 1. Platform Super User lands directly on standalone /hub Launchpad
       await resetBrowserSession(page);
-      await loginViaUi(page, PLATFORM_SUPER_ADMIN_EMAIL, adminPwd);
+      await loginViaUi(page, PLATFORM_SUPER_USER_EMAIL, userPwd);
 
       await expect(page).toHaveURL(/\/hub(?:\?.*)?$/);
       await assertSingleHubLaunchpadLandmark(page, "Platform SA /hub");
       await setTheme(page, "dark");
       await assertNoHorizontalOverflow(page, "Platform SA /hub");
 
-      // Platform Super Admin without tenant context must NEVER see TenantOnly workspaces or Upgrade badges
+      // Platform Super User without tenant context must NEVER see TenantOnly workspaces or Upgrade badges
       await expect(page.getByRole("region", { name: /Available to unlock/i })).toHaveCount(0);
       await expect(page.getByText(/^Upgrade$/i)).toHaveCount(0);
 
-      // Launch Administration workspace -> /overview, then logo navigates back to standalone /hub Launchpad
+      // Launch Operations workspace -> /overview, then logo navigates back to standalone /hub Launchpad
       await page
-        .getByRole("button", { name: /^Administration$/i })
+        .getByRole("button", { name: /^Operations$/i })
         .first()
         .click();
       await page.waitForURL(/\/overview(?:\?.*)?$/, { timeout: 15_000 });
@@ -717,19 +717,19 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await assertSingleHubLaunchpadLandmark(page, "Platform SA return to /hub");
       await expect(page.getByTestId("hub-return-workspace-btn")).toBeVisible({ timeout: 10_000 });
 
-      monitor.assertClean("Scenario 1 Platform Super Admin");
+      monitor.assertClean("Scenario 1 Platform Super User");
 
-      // 2. Tenant Super Admin lands directly on standalone /hub Launchpad
+      // 2. Tenant Super User lands directly on standalone /hub Launchpad
       monitor.reset();
       await resetBrowserSession(page);
-      await loginViaUi(page, AHLY_SUPER_ADMIN_EMAIL, adminPwd);
+      await loginViaUi(page, AHLY_SUPER_USER_EMAIL, userPwd);
 
       await expect(page).toHaveURL(/\/hub(?:\?.*)?$/);
       await assertSingleHubLaunchpadLandmark(page, "Tenant SA /hub");
 
-      // Launch Administration -> /overview, return to /hub via logo, then Return-to-Workspace round-trip
+      // Launch Operations -> /overview, return to /hub via logo, then Return-to-Workspace round-trip
       await page
-        .getByRole("button", { name: /^Administration$/i })
+        .getByRole("button", { name: /^Operations$/i })
         .first()
         .click();
       await page.waitForURL(/\/overview(?:\?.*)?$/, { timeout: 15_000 });
@@ -743,20 +743,20 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await waitForAppSettled(page);
       await assertSingleHubLaunchpadLandmark(page, "Tenant SA return to /hub");
 
-      const returnToAdminBtn = page.getByTestId("hub-return-workspace-btn");
-      await expect(returnToAdminBtn).toBeVisible({ timeout: 10_000 });
-      await returnToAdminBtn.click();
+      const returnToUserBtn = page.getByTestId("hub-return-workspace-btn");
+      await expect(returnToUserBtn).toBeVisible({ timeout: 10_000 });
+      await returnToUserBtn.click();
       await page.waitForURL(/\/overview(?:\?.*)?$/, { timeout: 15_000 });
       await waitForAppSettled(page);
       await assertSingleMainLandmark(page, "Tenant SA return to /overview");
-      monitor.assertClean("Scenario 2 Tenant Super Admin");
+      monitor.assertClean("Scenario 2 Tenant Super User");
     } finally {
       monitor.detach();
     }
   });
 
-  // ── Scenario 3: Single-Workspace Admin auto-launches straight to sole unlocked workspace ──
-  test("03: Single-workspace Admin auto-launches directly to sole unlocked workspace without intermediate /hub", async ({
+  // ── Scenario 3: Single-Workspace User auto-launches straight to sole unlocked workspace ──
+  test("03: Single-workspace User auto-launches directly to sole unlocked workspace without intermediate /hub", async ({
     page,
     request,
   }) => {
@@ -770,7 +770,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
 
     try {
       // Check seeded AHLY CRM Sales Rep navigation payload first
-      const repAuth = await loginViaApi(request, AHLY_CRM_SALES_REP_EMAIL, adminPwd);
+      const repAuth = await loginViaApi(request, AHLY_CRM_SALES_REP_EMAIL, userPwd);
       const navRes = await request.get(`${API_URL}/api/v1/menus/navigation`, {
         headers: { Authorization: `Bearer ${repAuth.accessToken}` },
       });
@@ -784,19 +784,19 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       expect(unlockedWorkspaces[0].workspaceKey).toBe("crm");
 
       await resetBrowserSession(page);
-      await loginViaUi(page, AHLY_CRM_SALES_REP_EMAIL, adminPwd);
+      await loginViaUi(page, AHLY_CRM_SALES_REP_EMAIL, userPwd);
 
       await expect(page).toHaveURL(/\/crm(?:\/.*)?$/);
       expect(visitedUrls.some((p) => p === "/hub")).toBe(false);
       await expect(page.locator("main#nexus-content")).toHaveCount(1);
-      monitor.assertClean("Scenario 3 Single-Workspace Admin");
+      monitor.assertClean("Scenario 3 Single-Workspace User");
     } finally {
       monitor.detach();
     }
   });
 
   // ── Scenario 4 & 12: Standalone Launchpad (/hub), Single-Pass Bootstrap, Pins, Recents, Popovers, Type-Anywhere <bdi>, Themes, RTL & Mobile ──
-  test("04 & 12: Multi-workspace Admin lands on standalone /hub Launchpad, single bootstrap, unified squircles, pins, recents, popovers, Type-Anywhere <bdi>, Return pill, Dark/Light/AR-RTL/Mobile-390", async ({
+  test("04 & 12: Multi-workspace User lands on standalone /hub Launchpad, single bootstrap, unified squircles, pins, recents, popovers, Type-Anywhere <bdi>, Return pill, Dark/Light/AR-RTL/Mobile-390", async ({
     page,
     request,
   }) => {
@@ -825,7 +825,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
     try {
       // ── Part A: Front-desk multi-workspace direct login to /hub ───────────────
       await resetBrowserSession(page);
-      await loginViaUi(page, AHLY_MULTI_WORKSPACE_EMAIL, adminPwd);
+      await loginViaUi(page, AHLY_MULTI_WORKSPACE_EMAIL, userPwd);
 
       // Should land directly on standalone /hub without Nexus dual-rail chrome or Return pill
       await expect(page).toHaveURL(/\/hub(?:\?.*)?$/);
@@ -1069,7 +1069,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       }
 
       await resetBrowserSession(page);
-      await loginViaUi(page, AHLY_SUPER_ADMIN_EMAIL, adminPwd);
+      await loginViaUi(page, AHLY_SUPER_USER_EMAIL, userPwd);
       await page.goto("/hub");
       await waitForAppSettled(page);
       await assertSingleHubLaunchpadLandmark(page, "Tenant SA Launchpad /hub");
@@ -1248,10 +1248,10 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       expect(mobilePinOpacity, "Pin button must be visible on 390px mobile").toBeGreaterThan(0.9);
       await safeScreenshot(page, "08-hub-launchpad-mobile-390px.png");
 
-      // Verify Topbar pill shape on mobile 390px for switchable admin (Platform SA)
+      // Verify Topbar pill shape on mobile 390px for switchable user (Platform SA)
       await page.setViewportSize({ width: 1440, height: 900 });
       await resetBrowserSession(page);
-      await loginViaUi(page, PLATFORM_SUPER_ADMIN_EMAIL, adminPwd);
+      await loginViaUi(page, PLATFORM_SUPER_USER_EMAIL, userPwd);
       await page.setViewportSize({ width: 390, height: 844 });
       await page.waitForTimeout(300);
       await assertNoHorizontalOverflow(page, "Platform SA Topbar Mobile 390px");
@@ -1285,7 +1285,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
     }
   });
 
-  // ── Scenario 5 & 6: Roles Landing Policy, Super Admin Immunity & Tier 1 ?redirect= Precedence ──
+  // ── Scenario 5 & 6: Roles Landing Policy, Super User Immunity & Tier 1 ?redirect= Precedence ──
   test("05 & 06: Roles UI DefaultLandingTarget & IsLandingEnforced, SA immunity, and Tier 1 ?redirect= precedence + safe fallback", async ({
     page,
     request,
@@ -1309,12 +1309,12 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         match:
           ((p.resource === "venue-dashboard" ||
             p.resource === "facilities" ||
-            p.resource === "parties") &&
+            p.resource === "contacts") &&
             p.action === "view") ||
           p.resource === "workspaces.venue.access",
       }));
 
-      await createTestAdmin(request, {
+      await createTestUser(request, {
         username: enforcedUsername,
         email: enforcedUserEmail,
         firstName: "Enforced",
@@ -1322,9 +1322,9 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         roleIds: [borrowedRoleId],
       });
 
-      // Configure Role Landing Policy via Roles UI as AHLY Super Admin
+      // Configure Role Landing Policy via Roles UI as AHLY Super User
       await resetBrowserSession(page);
-      await loginViaUi(page, AHLY_SUPER_ADMIN_EMAIL, adminPwd);
+      await loginViaUi(page, AHLY_SUPER_USER_EMAIL, userPwd);
       await page.goto("/roles");
       await waitForAppSettled(page);
 
@@ -1378,29 +1378,29 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       expect(updateRoleRes.ok(), `Role PUT failed: ${updateRoleRes.status()}`).toBeTruthy();
       await expect(modal).toBeHidden({ timeout: 10_000 });
 
-      // Enforced non-SA admin lands on configured target (/contacts)
+      // Enforced non-SA user lands on configured target (/contacts)
       await resetBrowserSession(page);
-      await loginViaUi(page, enforcedUserEmail, adminPwd);
+      await loginViaUi(page, enforcedUserEmail, userPwd);
       await expect(page).toHaveURL(/\/contacts(?:\?.*)?$/, { timeout: 20_000 });
 
       // Tier 1 ?redirect= beats Role IsLandingEnforced
       await resetBrowserSession(page);
-      await loginViaUi(page, enforcedUserEmail, adminPwd, "/login?redirect=%2Fvenue%2Ffacilities");
+      await loginViaUi(page, enforcedUserEmail, userPwd, "/login?redirect=%2Fvenue%2Ffacilities");
       await expect(page).toHaveURL(/\/venue\/facilities(?:\?.*)?$/, { timeout: 20_000 });
 
       // Unauthorized / external ?redirect= falls back safely without loop
       await resetBrowserSession(page);
-      await loginViaUi(page, enforcedUserEmail, adminPwd, "/login?redirect=https%3A%2F%2Fevil.com");
+      await loginViaUi(page, enforcedUserEmail, userPwd, "/login?redirect=https%3A%2F%2Fevil.com");
       await expect(page).toHaveURL(/\/contacts(?:\?.*)?$/, { timeout: 20_000 });
       expect(page.url()).toContain("localhost:3000");
 
       await resetBrowserSession(page);
-      await loginViaUi(page, enforcedUserEmail, adminPwd, "/login?redirect=%2Ftenants");
+      await loginViaUi(page, enforcedUserEmail, userPwd, "/login?redirect=%2Ftenants");
       await expect(page).toHaveURL(/\/contacts(?:\?.*)?$/, { timeout: 20_000 });
 
-      // Super Admin immunity: assign enforced role as secondary role via POST /users/{id}/roles (BUG-05) -> still lands on /hub (not enforced CRM Leads).
+      // Super User immunity: assign enforced role as secondary role via POST /users/{id}/roles (BUG-05) -> still lands on /hub (not enforced CRM Leads).
       const ahlySaRes = await request.get(
-        `${API_URL}/api/v1/users/current-tenant?page=1&pageSize=50&search=ahly.admin`,
+        `${API_URL}/api/v1/users/current-tenant?page=1&pageSize=50&search=ahly.user`,
         {
           headers: { Authorization: `Bearer ${ahlyToken}` },
         },
@@ -1408,7 +1408,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       expect(ahlySaRes.ok()).toBeTruthy();
       const ahlySaItem = extractPagedItems<{ id: string; email: string }>(
         await ahlySaRes.json(),
-      ).find((a) => a.email.toLowerCase() === AHLY_SUPER_ADMIN_EMAIL);
+      ).find((a) => a.email.toLowerCase() === AHLY_SUPER_USER_EMAIL);
       expect(ahlySaItem).toBeTruthy();
 
       const assignRoleRes = await sendWithRateLimitRetry(() =>
@@ -1428,21 +1428,21 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       assignedToSa = true;
 
       await resetBrowserSession(page);
-      await loginViaUi(page, AHLY_SUPER_ADMIN_EMAIL, adminPwd);
+      await loginViaUi(page, AHLY_SUPER_USER_EMAIL, userPwd);
       await expect(page).toHaveURL(/\/hub(?:\?.*)?$/, { timeout: 20_000 });
 
       monitor.assertClean("Scenario 5 & 6 Role Policy + Redirect Precedence");
     } finally {
       if (assignedToSa && borrowedRoleId) {
         const ahlySaRes = await request
-          .get(`${API_URL}/api/v1/users/current-tenant?page=1&pageSize=50&search=ahly.admin`, {
+          .get(`${API_URL}/api/v1/users/current-tenant?page=1&pageSize=50&search=ahly.user`, {
             headers: { Authorization: `Bearer ${ahlyToken}` },
           })
           .catch(() => null);
         if (ahlySaRes && ahlySaRes.ok()) {
           const ahlySaItem = extractPagedItems<{ id: string; email: string }>(
             await ahlySaRes.json(),
-          ).find((a) => a.email.toLowerCase() === AHLY_SUPER_ADMIN_EMAIL);
+          ).find((a) => a.email.toLowerCase() === AHLY_SUPER_USER_EMAIL);
           if (ahlySaItem) {
             const curRes = await request
               .get(`${API_URL}/api/v1/users/${ahlySaItem.id}/roles`, {
@@ -1478,7 +1478,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
   });
 
   // ── Scenario 7 & 8: Personal Startup Preference & Multi-Tenant Context Switching Isolation ──
-  test("07 & 08: Personal startup preference persistence + multi-tenant context switching isolation & fetchWorkspaceMenu('admin')", async ({
+  test("07 & 08: Personal startup preference persistence + multi-tenant context switching isolation & fetchWorkspaceMenu('user')", async ({
     page,
     request,
   }) => {
@@ -1496,12 +1496,12 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         match:
           ((p.resource === "venue-dashboard" ||
             p.resource === "facilities" ||
-            p.resource === "parties") &&
+            p.resource === "contacts") &&
             p.action === "view") ||
           p.resource === "workspaces.venue.access",
       }));
 
-      await createTestAdmin(request, {
+      await createTestUser(request, {
         username: prefUsername,
         email: prefUserEmail,
         firstName: "Pref",
@@ -1511,7 +1511,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
 
       // Scenario 7: Personal Startup Preference
       await resetBrowserSession(page);
-      await loginViaUi(page, prefUserEmail, adminPwd);
+      await loginViaUi(page, prefUserEmail, userPwd);
       await expect(page).toHaveURL(/\/hub(?:\?.*)?$/, { timeout: 20_000 });
 
       await page.goto("/account/preferences");
@@ -1546,12 +1546,12 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
 
       // Re-login & confirm lands on personal preference (/contacts)
       await resetBrowserSession(page);
-      await loginViaUi(page, prefUserEmail, adminPwd);
+      await loginViaUi(page, prefUserEmail, userPwd);
       await expect(page).toHaveURL(/\/contacts(?:\?.*)?$/, { timeout: 20_000 });
 
       // Scenario 8: Multi-tenant context switching isolation (Platform SA -> AHLY -> Platform)
       await resetBrowserSession(page);
-      await loginViaUi(page, PLATFORM_SUPER_ADMIN_EMAIL, adminPwd);
+      await loginViaUi(page, PLATFORM_SUPER_USER_EMAIL, userPwd);
       await expect(page).toHaveURL(/\/hub(?:\?.*)?$/);
 
       // Save a personal preference in Platform context ("overview")
@@ -1590,7 +1590,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await expect(switchedCtxBadge).not.toContainText(ahlyContextKey);
       await expect(page.getByTestId("startup-target-select")).toContainText(/Default/i);
 
-      // Visit /hub in AHLY context -> open Venue -> verify admin sidebar loads when switching back to admin
+      // Visit /hub in AHLY context -> open Venue -> verify user sidebar loads when switching back to user
       await page.goto("/hub");
       await waitForAppSettled(page);
       await assertSingleHubLaunchpadLandmark(page, "Platform SA drilled-down /hub");
@@ -1601,17 +1601,17 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await page.waitForURL(/\/venue(?:\?.*)?$/, { timeout: 20_000 });
       await waitForAppSettled(page);
 
-      // Switch back to "admin" workspace via Back to Admin button -> verify admin menu loads (NOT Venue items!)
-      const adminNavPromise = page
+      // Switch back to "user" workspace via Back to User button -> verify user menu loads (NOT Venue items!)
+      const userNavPromise = page
         .waitForResponse(
-          (r) => r.url().includes("/api/v1/menus/navigation?workspace=admin") && r.status() === 200,
+          (r) => r.url().includes("/api/v1/menus/navigation?workspace=user") && r.status() === 200,
           { timeout: 10_000 },
         )
         .catch(() => null);
-      const backToAdminBtn = page.getByRole("button", { name: "Back to Admin" }).first();
-      await expect(backToAdminBtn).toBeVisible({ timeout: 10_000 });
-      await backToAdminBtn.click();
-      await adminNavPromise;
+      const backToUserBtn = page.getByRole("button", { name: "Back to User" }).first();
+      await expect(backToUserBtn).toBeVisible({ timeout: 10_000 });
+      await backToUserBtn.click();
+      await userNavPromise;
       await waitForAppSettled(page);
       await expect(page.locator("nav[aria-label='Primary navigation']")).toBeVisible();
       await expect(page).toHaveURL(/\/overview(?:\?.*)?$/);
@@ -1686,7 +1686,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
 
     try {
       await resetBrowserSession(page);
-      await loginViaUi(page, AHLY_SUPER_ADMIN_EMAIL, adminPwd);
+      await loginViaUi(page, AHLY_SUPER_USER_EMAIL, userPwd);
       await page.goto("/users");
       await waitForAppSettled(page);
 
@@ -1701,10 +1701,10 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         { headers: { Authorization: `Bearer ${ahlyToken}` } },
       );
       expect(targetRes.ok()).toBeTruthy();
-      const targetAdmin = extractPagedItems<{ id: string; email: string }>(
+      const targetUser = extractPagedItems<{ id: string; email: string }>(
         await targetRes.json(),
       ).find((a) => a.email.toLowerCase() === AHLY_MULTI_WORKSPACE_EMAIL);
-      expect(targetAdmin, "ahly.front_desk target admin must exist").toBeTruthy();
+      expect(targetUser, "ahly.front_desk target user must exist").toBeTruthy();
 
       const impResPromise = page.waitForResponse(
         (r) =>
@@ -1774,7 +1774,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await expect(page.getByTestId("startup-target-select")).toBeDisabled();
       await expect(page.getByTestId("startup-reset-btn")).toBeDisabled();
 
-      // Stop impersonation directly from /account/preferences restores original admin session cleanly
+      // Stop impersonation directly from /account/preferences restores original user session cleanly
       const stopPromise = page.waitForResponse(
         (r) =>
           r.url().includes("/api/v1/auth/user/stop-impersonation") &&
@@ -1789,7 +1789,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
 
       // Server-side 403 verification for impersonated writes (isolated via APIRequestContext)
       const apiImpRes = await sendWithRateLimitRetry(() =>
-        request.post(`${API_URL}/api/v1/auth/user/impersonate/${targetAdmin!.id}`, {
+        request.post(`${API_URL}/api/v1/auth/user/impersonate/${targetUser!.id}`, {
           headers: mutationHeaders(ahlyToken),
         }),
       );
@@ -1863,7 +1863,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         match:
           ((p.resource === "venue-dashboard" ||
             p.resource === "facilities" ||
-            p.resource === "parties") &&
+            p.resource === "contacts") &&
             p.action === "view") ||
           ((p.resource === "crm.overview" || p.resource === "crm.leads") &&
             (p.action === "read" || p.action === "view")) ||
@@ -1871,7 +1871,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
           p.resource === "workspaces.crm.access",
       }));
 
-      const revAdminId = await createTestAdmin(request, {
+      const revUserId = await createTestUser(request, {
         username: revUsername,
         email: revEmail,
         firstName: "Revoke",
@@ -1880,7 +1880,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       });
 
       // Save personal startup preference to workspace:crm while authorized
-      const revAuthBefore = await loginViaApi(request, revEmail, adminPwd);
+      const revAuthBefore = await loginViaApi(request, revEmail, userPwd);
       const revPrefGet = await request.get(`${API_URL}/api/v1/account/preferences`, {
         headers: { Authorization: `Bearer ${revAuthBefore.accessToken}` },
       });
@@ -1897,18 +1897,18 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         `setCrmPref failed: ${setCrmPref.status()} ${await setCrmPref.text().catch(() => "")}`,
       ).toBeTruthy();
 
-      // Now revoke CRM permissions from the role (keep Venue + Parties only)
+      // Now revoke CRM permissions from the role (keep Venue + Contacts only)
       await setRolePermissionsBySelector(request, revRoleId, (p) => ({
         match:
           ((p.resource === "venue-dashboard" ||
             p.resource === "facilities" ||
-            p.resource === "parties") &&
+            p.resource === "contacts") &&
             p.action === "view") ||
           p.resource === "workspaces.venue.access",
       }));
 
       // Verify GET /api/v1/users/{id}/effective-landing reflects graceful fallback cleanly
-      const effRes = await request.get(`${API_URL}/api/v1/users/${revAdminId}/effective-landing`, {
+      const effRes = await request.get(`${API_URL}/api/v1/users/${revUserId}/effective-landing`, {
         headers: { Authorization: `Bearer ${ahlyToken}` },
       });
       expect(effRes.ok(), `effective-landing failed: ${effRes.status()}`).toBeTruthy();
@@ -1923,7 +1923,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
 
       // UI login after revocation falls back gracefully to /hub without loop, and StartupPreferences shows fallback notice
       await resetBrowserSession(page);
-      await loginViaUi(page, revEmail, adminPwd);
+      await loginViaUi(page, revEmail, userPwd);
       await expect(page).toHaveURL(/\/hub(?:\?.*)?$/, { timeout: 20_000 });
       await assertSingleHubLaunchpadLandmark(page, "Revoked fallback /hub");
       await page.goto("/account/preferences");
@@ -1947,7 +1947,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         };
       });
 
-      await createTestAdmin(request, {
+      await createTestUser(request, {
         username: wmUsername,
         email: wmEmail,
         firstName: "OwnScope",
@@ -1955,17 +1955,17 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         roleIds: [wmRoleId],
       });
 
-      // AHLY Super Admin sees seeded AHLY work items (not owned by wmAdmin)
+      // AHLY Super User sees seeded AHLY work items (not owned by wmUser)
       const saWmRes = await request.get(`${API_URL}/api/v1/work-items?page=1&pageSize=20`, {
         headers: { Authorization: `Bearer ${ahlyToken}` },
       });
       expect(saWmRes.ok()).toBeTruthy();
       const saWorkItems = extractPagedItems<{ id: string; title: string }>(await saWmRes.json());
       expect(saWorkItems.length).toBeGreaterThan(0);
-      const otherAdminWorkItem = saWorkItems[0];
+      const otherUserWorkItem = saWorkItems[0];
 
-      // Own-scope admin initially sees 0 items and gets 403/404 fetching AHLY Super Admin's item
-      const wmAuth = await loginViaApi(request, wmEmail, adminPwd);
+      // Own-scope user initially sees 0 items and gets 403/404 fetching AHLY Super User's item
+      const wmAuth = await loginViaApi(request, wmEmail, userPwd);
       const wmInitialList = await request.get(`${API_URL}/api/v1/work-items?page=1&pageSize=20`, {
         headers: { Authorization: `Bearer ${wmAuth.accessToken}` },
       });
@@ -1973,19 +1973,19 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       expect(extractPagedItems(await wmInitialList.json())).toHaveLength(0);
 
       const wmCrossActorRead = await request.get(
-        `${API_URL}/api/v1/work-items/${otherAdminWorkItem.id}`,
+        `${API_URL}/api/v1/work-items/${otherUserWorkItem.id}`,
         { headers: { Authorization: `Bearer ${wmAuth.accessToken}` } },
       );
       expect([403, 404]).toContain(wmCrossActorRead.status());
 
-      // Create an own WorkItem via API -> visible ONLY to wmAdmin in /work-items UI
+      // Create an own WorkItem via API -> visible ONLY to wmUser in /work-items UI
       const ownTitle = `Own-Scope UAT Task ${runSuffix}`;
       const createOwnRes = await sendWithRateLimitRetry(() =>
         request.post(`${API_URL}/api/v1/work-items`, {
           headers: mutationHeaders(wmAuth.accessToken),
           data: {
             title: ownTitle,
-            description: "Created by own-scope admin for Task 12 UAT",
+            description: "Created by own-scope user for Task 12 UAT",
             status: 0,
             priority: 1,
           },
@@ -1995,14 +1995,14 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       const createdOwnId = unwrapApiData<{ id: string }>(await createOwnRes.json()).id;
       ephemeralWorkItemIds.push(createdOwnId);
 
-      // Platform admin without tenant context sees zero AHLY tenant-owned items and fails closed on tenant item read
+      // Platform user without tenant context sees zero AHLY tenant-owned items and fails closed on tenant item read
       const platWmRes = await request.get(`${API_URL}/api/v1/work-items?page=1&pageSize=20`, {
         headers: { Authorization: `Bearer ${platformToken}` },
       });
       if (platWmRes.ok()) {
         const platItems = extractPagedItems<{ id: string }>(await platWmRes.json());
         expect(
-          platItems.some((item) => item.id === createdOwnId || item.id === otherAdminWorkItem.id),
+          platItems.some((item) => item.id === createdOwnId || item.id === otherUserWorkItem.id),
         ).toBe(false);
         const platCrossRead = await request.get(`${API_URL}/api/v1/work-items/${createdOwnId}`, {
           headers: { Authorization: `Bearer ${platformToken}` },
@@ -2013,15 +2013,15 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       }
 
       await resetBrowserSession(page);
-      await loginViaUi(page, wmEmail, adminPwd);
+      await loginViaUi(page, wmEmail, userPwd);
       await page.goto("/work-items");
       await waitForAppSettled(page);
       await expect(page.locator("tbody")).toContainText(ownTitle, { timeout: 10_000 });
-      await expect(page.locator("tbody")).not.toContainText(otherAdminWorkItem.title);
+      await expect(page.locator("tbody")).not.toContainText(otherUserWorkItem.title);
 
       // 10c. Feature-disabled tenant gate check (COMMUNITY Free edition lacks WorkManagement.Access)
       await resetBrowserSession(page);
-      await loginViaUi(page, COMMUNITY_ADMIN_EMAIL, adminPwd);
+      await loginViaUi(page, COMMUNITY_USER_EMAIL, userPwd);
       await page.goto("/work-items");
       await waitForAppSettled(page);
       await expect(page.getByTestId("feature-unavailable-gate")).toBeVisible({ timeout: 15_000 });
@@ -2045,7 +2045,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
     const monitor = attachRuntimeMonitor(page);
     try {
       await resetBrowserSession(page);
-      await loginViaUi(page, PLATFORM_SUPER_ADMIN_EMAIL, adminPwd);
+      await loginViaUi(page, PLATFORM_SUPER_USER_EMAIL, userPwd);
       await expect(page).toHaveURL(/\/hub(?:\?.*)?$/);
 
       // Simulate HTTP 429 on navigation bootstrap (immediate fail-closed recovery without retry wait)
@@ -2109,13 +2109,13 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
   });
 
   // ── BUG-01 Regression Check: Hub Venue tile navigation for front-desk role holding venue-dashboard.view ──
-  test("BUG-01: Front-desk admin clicking authorized Venue workspace tile on /hub navigates to /venue", async ({
+  test("BUG-01: Front-desk user clicking authorized Venue workspace tile on /hub navigates to /venue", async ({
     page,
   }) => {
     const monitor = attachRuntimeMonitor(page);
     try {
       await resetBrowserSession(page);
-      await loginViaUi(page, AHLY_MULTI_WORKSPACE_EMAIL, adminPwd);
+      await loginViaUi(page, AHLY_MULTI_WORKSPACE_EMAIL, userPwd);
       await expect(page).toHaveURL(/\/hub(?:\?.*)?$/);
       await assertSingleHubLaunchpadLandmark(page, "BUG-01 /hub");
 

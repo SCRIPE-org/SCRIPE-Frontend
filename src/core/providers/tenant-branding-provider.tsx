@@ -6,7 +6,7 @@
  *
  * After authentication, fetches the current user's tenant branding
  * via GET /tenants/my/branding and exposes it to all layout components.
- * System admins (no tenant) receive null → uses platform defaults.
+ * System users (no tenant) receive null → uses platform defaults.
  */
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
@@ -63,9 +63,9 @@ export interface TenantBrandingData {
   governedThemeMode?: "light" | "dark" | "system" | null;
   isSafeMode: boolean;
   /** Legacy read-only fallback (never written by FE). */
-  allowAdminThemeOverride?: boolean;
+  allowUserThemeOverride?: boolean;
   /** Legacy read-only fallback (never written by FE). */
-  allowedAdminSettingsJson?: string | null;
+  allowedUserSettingsJson?: string | null;
   // Gap #10: Version for stale-cache detection
   settingsVersion: number;
 }
@@ -98,7 +98,7 @@ export interface TenantBrandingContextValue {
   privacyPolicyUrl: string | null;
   /** Whether branding has been fetched */
   isLoading: boolean;
-  /** Whether user is on a tenant (vs system admin) */
+  /** Whether user is on a tenant (vs system user) */
   isTenantContext: boolean;
   /** Typed tenant default theme mode ("light" | "dark" | "system") */
   defaultThemeMode: TenantDefaultThemeMode | null;
@@ -323,7 +323,7 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
           }
         }
       } catch {
-        // System admin or error → use platform defaults
+        // System user or error → use platform defaults
         if (!isStale()) {
           setBranding(null);
           setBrandingSource("none");
@@ -477,9 +477,9 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
       };
       const enrichedDefaults = {
         ...baseDefaults,
-        _allowAdminOverride: resolvedPolicy.allowUserPreferenceOverride,
-        _allowedAdminPaths: resolvedPolicy.allowedPaths,
-        // Gap #10: Include version so SettingsProvider can detect stale admin caches
+        _allowUserOverride: resolvedPolicy.allowUserPreferenceOverride,
+        _allowedUserPaths: resolvedPolicy.allowedPaths,
+        // Gap #10: Include version so SettingsProvider can detect stale user caches
         _settingsVersion: settingsVersion ?? 0,
       };
       localStorage.setItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, JSON.stringify(enrichedDefaults));

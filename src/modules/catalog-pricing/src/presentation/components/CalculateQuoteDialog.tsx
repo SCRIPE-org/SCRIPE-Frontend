@@ -87,20 +87,20 @@ export function CalculateQuoteDialog({ model, onSuccessToast }: CalculateQuoteDi
             </Select>
           </div>
 
-          {model.canSearchParties ? (
+          {model.canSearchContacts ? (
             <div className="space-y-2">
-              <Label htmlFor="quote-party-search">
-                {t("catalogPricing.quotes.fields.partySearch")}
+              <Label htmlFor="quote-contact-search">
+                {t("catalogPricing.quotes.fields.contactSearch")}
               </Label>
-              {model.selectedParty ? (
+              {model.selectedContact ? (
                 <div className="flex items-center justify-between gap-2 rounded-lg border border-nx-line bg-nx-raised p-2.5">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-nx-ink">
-                      {model.selectedParty.displayName}
+                      {model.selectedContact.displayName}
                     </p>
-                    {model.selectedParty.email && (
+                    {model.selectedContact.email && (
                       <p className="truncate text-xs text-nx-ink-2" dir="ltr">
-                        {model.selectedParty.email}
+                        {model.selectedContact.email}
                       </p>
                     )}
                   </div>
@@ -108,10 +108,10 @@ export function CalculateQuoteDialog({ model, onSuccessToast }: CalculateQuoteDi
                     type="button"
                     variant="ghost"
                     size="sm"
-                    onClick={() => model.setSelectedParty(null)}
+                    onClick={() => model.setSelectedContact(null)}
                   >
                     <X className="size-4" />
-                    <span>{t("catalogPricing.quotes.fields.clearParty")}</span>
+                    <span>{t("catalogPricing.quotes.fields.clearContact")}</span>
                   </Button>
                 </div>
               ) : (
@@ -122,39 +122,39 @@ export function CalculateQuoteDialog({ model, onSuccessToast }: CalculateQuoteDi
                       className="pointer-events-none absolute start-3 top-2.5 size-4 text-nx-ink-3"
                     />
                     <Input
-                      id="quote-party-search"
+                      id="quote-contact-search"
                       className="ps-9"
-                      placeholder={t("catalogPricing.quotes.fields.partyPlaceholder")}
-                      value={model.partySearchQuery}
+                      placeholder={t("catalogPricing.quotes.fields.contactPlaceholder")}
+                      value={model.contactSearchQuery}
                       disabled={model.isCalculating}
-                      onChange={(e) => model.setPartySearchQuery(e.target.value)}
+                      onChange={(e) => model.setContactSearchQuery(e.target.value)}
                     />
                   </div>
-                  {model.parties.length > 0 ? (
+                  {model.contacts.length > 0 ? (
                     <div className="max-h-36 overflow-y-auto rounded-lg border border-nx-line divide-y divide-nx-line">
-                      {model.parties.map((party) => (
+                      {model.contacts.map((contact) => (
                         <Button
-                          key={party.id}
+                          key={contact.id}
                           type="button"
                           variant="ghost"
-                          onClick={() => model.setSelectedParty(party)}
+                          onClick={() => model.setSelectedContact(contact)}
                           className="h-auto w-full justify-between rounded-none px-3 py-2 text-start font-normal"
                         >
                           <span className="truncate font-medium text-nx-ink">
-                            {party.displayName}
+                            {contact.displayName}
                           </span>
-                          {party.partyKind && (
+                          {contact.contactKind && (
                             <Badge variant="outline" className="ms-2 shrink-0 text-xs">
-                              {party.partyKind}
+                              {contact.contactKind}
                             </Badge>
                           )}
                         </Button>
                       ))}
                     </div>
                   ) : (
-                    !model.partiesLoading && (
+                    !model.contactsLoading && (
                       <p className="text-xs text-nx-ink-2">
-                        {t("catalogPricing.quotes.fields.noPartiesFound")}
+                        {t("catalogPricing.quotes.fields.noContactsFound")}
                       </p>
                     )
                   )}
@@ -163,15 +163,15 @@ export function CalculateQuoteDialog({ model, onSuccessToast }: CalculateQuoteDi
             </div>
           ) : (
             <div className="space-y-1.5">
-              <Label htmlFor="quote-party-manual">
-                {t("catalogPricing.quotes.fields.partyManualId")}
+              <Label htmlFor="quote-contact-manual">
+                {t("catalogPricing.quotes.fields.contactManualId")}
               </Label>
               <Input
-                id="quote-party-manual"
+                id="quote-contact-manual"
                 dir="ltr"
-                value={model.manualPartyId}
+                value={model.manualContactId}
                 disabled={model.isCalculating}
-                onChange={(e) => model.setManualPartyId(e.target.value)}
+                onChange={(e) => model.setManualContactId(e.target.value)}
               />
             </div>
           )}

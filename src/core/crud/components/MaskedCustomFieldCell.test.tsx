@@ -20,15 +20,15 @@ describe("MaskedCustomFieldCell", () => {
   beforeEach(() => {
     useAppStore.setState({
       permissions: [],
-      user: { isSuperAdmin: false } as any,
+      user: { isSuperUser: false } as any,
     });
   });
 
   it("renders masked placeholder by default", () => {
     render(
       <MaskedCustomFieldCell
-        entityTypeKey="admins"
-        ownerId="admin-1"
+        entityTypeKey="users"
+        ownerId="user-1"
         fieldKey="nationId"
         initialMaskedValue="••••••••"
         valueType="Text"
@@ -48,8 +48,8 @@ describe("MaskedCustomFieldCell", () => {
 
     render(
       <MaskedCustomFieldCell
-        entityTypeKey="admins"
-        ownerId="admin-1"
+        entityTypeKey="users"
+        ownerId="user-1"
         fieldKey="nationId"
         initialMaskedValue="••••••••"
         valueType="Text"
@@ -71,7 +71,7 @@ describe("MaskedCustomFieldCell", () => {
   it("enables reveal button and reveals plaintext when user has permission", async () => {
     useAppStore.setState({
       permissions: ["custom-fields.view-sensitive"],
-      user: { isSuperAdmin: false } as any,
+      user: { isSuperUser: false } as any,
     });
 
     const revealValueMock = vi.fn().mockResolvedValue("EGY-987654321");
@@ -81,8 +81,8 @@ describe("MaskedCustomFieldCell", () => {
 
     render(
       <MaskedCustomFieldCell
-        entityTypeKey="admins"
-        ownerId="admin-1"
+        entityTypeKey="users"
+        ownerId="user-1"
         fieldKey="nationId"
         initialMaskedValue="••••••••"
         valueType="Text"

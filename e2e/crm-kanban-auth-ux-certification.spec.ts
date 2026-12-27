@@ -1,9 +1,9 @@
 import { test, expect, BrowserContext, Locator, Page, Request, Response } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
-const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || "ahly.admin@scripe-dev.local";
+const USER_EMAIL = process.env.E2E_USER_EMAIL || "ahly.admin@scripe-dev.local";
 const STORAGE_STATE_PATH = path.resolve(__dirname, "./helpers/.auth-storage-state.json");
 const SCREENSHOT_DIR = path.resolve(
   __dirname,
@@ -169,8 +169,8 @@ async function ensureAuthenticatedSession(page: Page) {
   const identifierInput = page.locator("#identifier");
   const passwordInput = page.locator("#password");
   await expect(identifierInput).toBeVisible({ timeout: 15_000 });
-  await identifierInput.fill(ADMIN_EMAIL);
-  await passwordInput.fill(getDevAdminPassword());
+  await identifierInput.fill(USER_EMAIL);
+  await passwordInput.fill(getDevUserPassword());
 
   for (let attempt = 0; attempt < 5; attempt++) {
     if (!page.url().includes("/login")) break;

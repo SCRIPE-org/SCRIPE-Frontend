@@ -1,6 +1,6 @@
 /**
  * SetupTokenInfo — Domain Entity representing validated account setup token details.
- * Encapsulates tenant identity, assigned admin credentials, pre-filled profile details,
+ * Encapsulates tenant identity, assigned user credentials, pre-filled profile details,
  * and tenant-specific password complexity requirements.
  *
  * @module auth/account-setup/domain/entities
@@ -49,7 +49,7 @@ export class SetupTokenInfo {
     return this.data.email ?? "";
   }
 
-  get adminEmail(): string {
+  get userEmail(): string {
     return this.email;
   }
 

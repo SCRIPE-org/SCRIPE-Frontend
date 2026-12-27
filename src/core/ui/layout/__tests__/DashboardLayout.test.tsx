@@ -57,8 +57,8 @@ vi.mock("@core/providers/tenant-branding-provider", () => ({
   }),
 }));
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => ({
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => ({
     activeTenantName: "Al-Ahly SC",
     isPlatform: false,
   }),

@@ -9,8 +9,8 @@ const exportToFileMock = vi.fn();
 const enqueueExportMock = vi.fn();
 const trackJobMock = vi.fn();
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => ({ activeTenantId: mockActiveTenantId }),
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => ({ activeTenantId: mockActiveTenantId }),
 }));
 
 vi.mock("@core/providers/i18n-provider", () => ({

@@ -42,7 +42,7 @@ export const en = {
       activity: "Activity",
       dealKind: "Deal Type",
       targetClose: "Target Close",
-      party: "Account / Contact",
+      contact: "Account / Contact",
       owner: "Owner",
       createdAt: "Created",
       boardApprovalRef: "Board Approval Ref",
@@ -87,8 +87,8 @@ export const en = {
       viewMode: "View Mode",
       viewTable: "Table",
       viewKanban: "Kanban",
-      partyVerified: "Verified",
-      partyUnlinked: "Unlinked",
+      contactVerified: "Verified",
+      contactUnlinked: "Unlinked",
       moveForward: "Move forward",
       moveBackward: "Move backward",
       proposalGateWarning: "Verified Account or Contact required before advancing to Proposal",
@@ -97,12 +97,12 @@ export const en = {
       totalValue: "Total",
       stageMoveFailed: "Stage Transition Rejected",
       stageMoveSuccess: "Deal stage updated successfully",
-      unlinkedPartyAlert:
+      unlinkedContactAlert:
         "Cannot move deal to Proposal or later without a linked Account or Contact.",
       cantMoveHere: "Can't move here",
       currentStage: "Current Stage",
       pillDirectMove: "Direct Transition",
-      pillStageGateParty: "Stage Gate: Account & Contact Required",
+      pillStageGateContact: "Stage Gate: Account & Contact Required",
       pillStageGatePrompt: "Stage Gate: Review Required",
       reasonNoUpdatePermission: "Opportunity update permission required to move deals.",
       reasonBackwardOverride: "Backward move requires stage override permission.",
@@ -123,10 +123,10 @@ export const en = {
       swimlaneOwnerPrefix: "Owner:",
       swimlaneUnassigned: "Unassigned",
       swimlaneAccountPrefix: "Account:",
-      swimlanePartyPrefix: "Party:",
+      swimlaneContactPrefix: "Contact:",
       swimlaneUnlinkedAccount: "Unlinked Account / Prospect",
       assignedOwnerFallback: "Assigned Sales Rep",
-      linkedPartyFallback: "Linked Customer Account",
+      linkedContactFallback: "Linked Customer Account",
       approachingSlaTooltip: "Approaching SLA threshold: {{ageDays}}d / {{slaDays}}d",
       swimlaneDealsAcross: "deals across",
       swimlaneCountUnit: "swimlanes",
@@ -139,7 +139,7 @@ export const en = {
       dropHere: "Drop here",
       addDeal: "Add opportunity",
     },
-    admin: {
+    user: {
       labelEn: "Status Name (EN)",
       labelAr: "Status Name (AR)",
       sortOrder: "Order",
@@ -156,7 +156,7 @@ export const en = {
         amountLabel: "Estimated Amount",
         amountPlaceholder: "150000",
         amountRequired: "Valid estimated amount is required (>= 0)",
-        partyRequiredError:
+        contactRequiredError:
           "A linked Account or Contact is required when creating a deal in Proposal or Negotiation stage.",
         currencyLabel: "Currency",
         dealKindLabel: "Deal Kind",
@@ -167,11 +167,11 @@ export const en = {
         directRationalePlaceholder: "Notes on deal origin or commercial context...",
         rationaleLabel: "Deal Context & Notes",
         rationalePlaceholder: "Notes on deal origin, requirements, or commercial context...",
-        partyIdLabel: "Linked Account / Contact",
-        partyIdPlaceholder: "Select an Account or Contact...",
-        partySearchPlaceholder: "Filter Accounts or Contacts...",
+        contactIdLabel: "Linked Account / Contact",
+        contactIdPlaceholder: "Select an Account or Contact...",
+        contactSearchPlaceholder: "Filter Accounts or Contacts...",
         noAccountOption: "No linked Account / Contact yet (Link later)",
-        partyRequiredHint:
+        contactRequiredHint:
           "Advancing to Proposal or Negotiation requires a linked Account or Contact.",
         autoConvertedToBase: "Auto-Converted to CRM Base",
         submit: "Create Opportunity",
@@ -189,7 +189,7 @@ export const en = {
           "Record key takeaways, stakeholder feedback, or stage exit notes...",
         overrideNotice:
           "Moving backward or skipping stages requires a transition reason for the deal audit history.",
-        partyNotice:
+        contactNotice:
           "Advancing to Proposal or Negotiation requires linking an Account or Contact below.",
         selectStakeholderRole: "Select stakeholder role...",
         submit: "Confirm Stage Move",
@@ -250,10 +250,10 @@ export const en = {
         lossReasonPlaceholder: "e.g., budget_cut, competitor, timing",
         competitorLabel: "Competitor Name",
         competitorPlaceholder: "Required if lost to competitor...",
-        partyRequiredNotice:
+        contactRequiredNotice:
           "Closing as Won requires a linked Account or Contact on this opportunity.",
-        partyRequiredAlertTitle: "Account / Contact Verification Required:",
-        partyRequiredAlertBody:
+        contactRequiredAlertTitle: "Account / Contact Verification Required:",
+        contactRequiredAlertBody:
           "A verified Account or Contact must be linked before closing this opportunity as Won. Link an Account or Contact first, or close as Lost.",
         closeNotesRequiredWon: "Close notes are required when closing an opportunity as Won.",
         lossReasonRequiredLost: "A loss reason code is required when closing as Lost.",
@@ -317,8 +317,8 @@ export const en = {
           team4: "Regional Key Accounts",
         },
       },
-      pipelineAdmin: {
-        title: "Default Pipeline Administration",
+      pipelineUser: {
+        title: "Default Pipeline Operations",
         description:
           "Configure stage names, ordering, win probabilities, and required stage gate fields for the commercial pipeline.",
         stageKey: "Stage Key",
@@ -332,14 +332,14 @@ export const en = {
         preProposalRuleWarning:
           "At least one pre-proposal stage (Discovery, Qualification, or Solution Fit) must precede Proposal.",
         invalidOrderWarning: "Stages must have unique contiguous sort orders from 1 to 5.",
-        partyReorderWarning:
+        contactReorderWarning:
           "Cannot advance stage order while open unlinked deals reside on this stage without a verified Account or Contact. Link deals to an Account/Contact or move them backward before saving.",
         save: "Save Pipeline",
         saving: "Saving...",
         exitFields: {
           estimatedAmount: "Estimated Deal Value",
           targetCloseDate: "Target Close Date",
-          partyId: "Linked Account / Contact",
+          canonicalContactId: "Linked Account / Contact",
           primaryContactRole: "Primary Contact Role",
           solutionFitConfirmed: "Solution Fit Confirmed",
         },
@@ -433,7 +433,7 @@ export const en = {
       commercial: "Commercial & Committee",
       activity: "Sales Timeline & History",
     },
-    pipelineAdmin: {
+    pipelineUser: {
       moveUp: "Move Stage Earlier",
       moveDown: "Move Stage Later",
       optionalPlaceholder: "Optional",

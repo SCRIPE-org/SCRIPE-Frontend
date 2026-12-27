@@ -3,7 +3,7 @@
  *
  * The load-bearing case is `an empty list is an ANSWER, not a failure`. If `isEmpty` and `isError`
  * ever collapse into one flag, "you may not reference anything" — a correct authorization outcome the
- * endpoint returns as a 200 — starts rendering as a broken screen, and the admin's actual remedy (ask
+ * endpoint returns as a 200 — starts rendering as a broken screen, and the user's actual remedy (ask
  * for view access to the record types they need) is nowhere on it.
  *
  * The second load-bearing case is that `isEmpty` is FALSE while the request is in flight. `[]` is the

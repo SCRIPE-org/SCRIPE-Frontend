@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND } from "@core/config/branding";
 import React from "react";
 import {
   Analytics,
@@ -47,7 +48,7 @@ export function sanitizeTelemetryUrl(rawUrl: string): string | null {
   }
 
   try {
-    const parsed = new URL(rawUrl, "https://admin.scripe.org");
+    const parsed = new URL(rawUrl, `https://${BRAND.domain}`);
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
       return null;
     }

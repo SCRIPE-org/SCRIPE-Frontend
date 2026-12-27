@@ -33,7 +33,7 @@ export interface BuildFieldGroupFieldArgs {
   t: (key: string) => string;
   /**
    * Sentinel-first option list from `useFieldGroupOptions`. The leading `""`
-   * entry is what lets an admin pick "no group" AND clear an existing
+   * entry is what lets a user pick "no group" AND clear an existing
    * assignment.
    */
   options: FieldOption[];
@@ -90,13 +90,13 @@ export interface FieldGroupPickerVisibilityArgs {
    * The picker's option list comes from `GET /field-groups`, which the backend
    * gates on that permission -- it is a NEW permission (Wave 5 row 5.2), so
    * every role that predates the row lacks it, including roles holding the full
-   * `custom-fields.*` set. Rendering the picker to such an admin means a 403 on
+   * `custom-fields.*` set. Rendering the picker to such a user means a 403 on
    * every modal open and a picker that can only ever offer "no group".
    *
    * Hiding the field is safe for the stored value: `GenericForm` seeds
    * `formData` from `initialValues` and submits a raw spread of that state,
    * and `isVisible` gates rendering and required-validation only -- it never
-   * removes the key. So an edit save by an admin who cannot see the picker
+   * removes the key. So an edit save by a user who cannot see the picker
    * still carries the field's existing `fieldGroupId` unchanged. Pinned by
    * `fieldGroupFieldConfig.test.tsx`; removing the field from the `fields`
    * array instead would NOT be safe on the create form, whose

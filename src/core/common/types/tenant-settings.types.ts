@@ -26,7 +26,7 @@ export function normalizeTenantAuthenticationMode(value: unknown): TenantAuthent
  * Raw API model shape for tenant security, quota, audit, and branding settings.
  */
 export interface TenantSettingsModel {
-  maxAdmins: number;
+  maxUsers: number;
   maxRoles: number;
   maxSubTenants: number;
 
@@ -67,9 +67,9 @@ export interface TenantSettingsModel {
   /** Legacy read-only fallback (never written by FE). */
   dashboardThemeJson?: string | null;
   /** Legacy read-only fallback (never written by FE). */
-  allowAdminThemeOverride?: boolean;
+  allowUserThemeOverride?: boolean;
   /** Legacy read-only fallback (never written by FE). */
-  allowedAdminSettingsJson?: string | null;
+  allowedUserSettingsJson?: string | null;
   draftBrandingJson: string | null;
   loginTextOverridesJson: string | null;
   termsOfServiceUrl: string | null;
@@ -128,7 +128,7 @@ export interface UpdateTenantSecurityPolicyRequest {
 
 /** Request payload for updating tenant quota, audit, and branding settings. */
 export interface UpdateTenantSettingsRequest {
-  maxAdmins?: number;
+  maxUsers?: number;
   maxRoles?: number;
   maxSubTenants?: number;
   passwordMinLength?: number;

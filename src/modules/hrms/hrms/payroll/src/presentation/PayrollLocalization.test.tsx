@@ -69,7 +69,7 @@ function buildMockRun(needsReviewCount: number, status: string) {
       needsReviewCount,
       calculatedAtUtc: "2026-11-28T13:44:00Z",
       finalizedAtUtc: status === "Finalized" ? "2026-11-28T13:44:50Z" : undefined,
-      finalizedBy: status === "Finalized" ? "ahlyadmin" : undefined,
+      finalizedBy: status === "Finalized" ? "ahlyuser" : undefined,
       paymentReference: "CLOSURE-BANK-2026-11",
       paymentMethod: "BankTransfer",
     },

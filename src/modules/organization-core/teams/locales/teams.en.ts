@@ -33,12 +33,12 @@ export const en = {
     memberSavedSuccess: "Team membership saved successfully",
     memberRevokedSuccess: "Team membership revoked successfully",
     memberActionFailed: "Failed to update team membership.",
-    adminUnavailable: "User account",
+    userUnavailable: "User account",
     fields: {
       name: "Team Name",
       department: "Department",
       actions: "Actions",
-      admin: "Team Member (User)",
+      user: "Team Member (User)",
       isLead: "Designate as Team Lead",
       validFrom: "Valid From (UTC)",
       validTo: "Valid To (Optional UTC)",
@@ -47,7 +47,7 @@ export const en = {
     placeholders: {
       name: "e.g. Enterprise Commercial Pod",
       selectDepartment: "Select department...",
-      selectAdmin: "Select team member...",
+      selectUser: "Select team member...",
     },
     hints: {
       isLead:
@@ -58,7 +58,7 @@ export const en = {
       nameRequired: "Team name is required.",
       nameMaxLength: "Team name cannot exceed 200 characters.",
       departmentRequired: "Department is required.",
-      adminRequired: "Select a team member first.",
+      userRequired: "Select a team member first.",
       invalidDateWindow: "Valid-to date must be later than valid-from date.",
     },
   },

@@ -17,9 +17,9 @@ export const ar = {
     pipeline: {
       title: "سرعة مسار الصفقات التجارية",
       subtitle: "5 مراحل نشطة مع بوابة ربط الحساب أو جهة الاتصال عند مرحلة العرض التجاري وما بعدها",
-      partyGate: "يتطلب ربط حساب أو جهة اتصال",
-      partyRequiredBadge: "يتطلب ربط حساب أو جهة اتصال",
-      partyRequiredNotice:
+      contactGate: "يتطلب ربط حساب أو جهة اتصال",
+      contactRequiredBadge: "يتطلب ربط حساب أو جهة اتصال",
+      contactRequiredNotice:
         "الانتقال إلى مرحلة العرض أو ما بعدها يتطلب ربط حساب أو جهة اتصال معتمدة.",
       totalValue: "قيمة المسار",
       dealsCount: "الصفقات",
@@ -28,7 +28,7 @@ export const ar = {
       title: "الصفقات النشطة والفرص التجارية",
       subtitle: "الفرص التجارية النشطة ضمن محفظة أعمالك وفرق العمل المعينة",
       dealName: "الصفقة / الموضوع",
-      party: "الحساب / المنظمة",
+      contact: "الحساب / المنظمة",
       stage: "المرحلة",
       value: "القيمة",
       owner: "المسؤول",
@@ -37,7 +37,7 @@ export const ar = {
       viewDeal: "عرض",
       verified: "مرتبط",
       unverified: "غير مرتبط",
-      unlinkedParty: "غير مرتبط",
+      unlinkedContact: "غير مرتبط",
       unassignedOwner: "غير معيّن",
       nativeCurrency: "أصلية",
       emptyTitle: "لم يتم العثور على صفقات",

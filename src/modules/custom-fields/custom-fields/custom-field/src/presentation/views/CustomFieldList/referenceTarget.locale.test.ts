@@ -5,7 +5,7 @@
 //  1. WHOLE-FILE STRUCTURAL PARITY between custom-field.en.ts and custom-field.ar.ts. The two
 //     existing locale tests in this folder (valueTypeCatalog, entityTypeCatalog) each check parity
 //     for their OWN block only, so a key added anywhere else could be English-only and nothing would
-//     notice — an Arabic-speaking admin would get a raw key like
+//     notice — an Arabic-speaking user would get a raw key like
 //     "customField.referenceTarget.noneAvailable" rendered into the form. `field-group`'s own locale
 //     test already takes the whole-dictionary approach; this brings the same guarantee to the
 //     definitions dictionary. It passes at the moment it is written (both files were already in exact
@@ -13,7 +13,7 @@
 //
 //  2. THE THREE-WAY DISTINCTION THIS FEATURE'S COPY EXISTS TO MAKE. An empty available-types list, a
 //     failed fetch, and a re-point of a live definition are three different situations with three
-//     different remedies — ask an administrator, retry, and re-pick the affected values
+//     different remedies — ask an operator, retry, and re-pick the affected values
 //     respectively. They are asserted as CONTENT in both languages, not merely as non-empty strings,
 //     because the failure mode is not a missing string: it is three situations wearing one sentence,
 //     which is the same "one grey dash for everything" defect the value-side reference copy was
@@ -91,7 +91,7 @@ describe("reference target picker copy", () => {
   });
 
   it("keeps the empty-list state and the failed-fetch state as different sentences", () => {
-    // Fixed by a permission change vs. fixed by retrying. One string for both sends an admin to the
+    // Fixed by a permission change vs. fixed by retrying. One string for both sends a user to the
     // wrong person.
     expect(en.customField.referenceTarget.noneAvailable).not.toBe(
       en.customField.referenceTarget.loadFailed,
@@ -106,7 +106,7 @@ describe("reference target picker copy", () => {
     // `EntityLookupRegistry.GetAvailableTypes` filters on `Resolve(t.Key) is not null` -- provider
     // composition -- BEFORE it filters on `HasPermission`. So in a split deployment the list is
     // empty for a reason no permission grant will ever fix, and copy that named only the permission
-    // cause sent the admin to request access that would change nothing. Both causes, neither
+    // cause sent the user to request access that would change nothing. Both causes, neither
     // asserted, same shape as `entityReference.missing`'s 403/404 merge.
     expect(copy).toMatch(/view access/i);
     expect(copy).toMatch(/deployment/i);
@@ -157,7 +157,7 @@ describe("reference target picker copy", () => {
   });
 
   it("keeps the definition's own entity type and the reference target distinguishable", () => {
-    // Two fields on one form. If the labels match, an admin cannot tell which direction each means.
+    // Two fields on one form. If the labels match, a user cannot tell which direction each means.
     expect(en.customField.fields.referenceTargetEntityTypeKey).not.toBe(
       en.customField.fields.entityTypeKey,
     );
@@ -182,7 +182,7 @@ describe("reference target picker copy", () => {
 // ── The VALUE-side type selector, shown on a record form for an unpinned field ──
 //
 // Its own describe rather than more rows in the block above, because these strings answer to a
-// different reader: the admin configuring a definition versus the person filling a record in. They
+// different reader: the user configuring a definition versus the person filling a record in. They
 // are pinned here rather than in EntityReferenceCustomFieldControl.test.tsx because that file mocks
 // `t` to echo its key, so it can prove which key rendered and nothing at all about what it says.
 describe("entity reference type-selector copy", () => {

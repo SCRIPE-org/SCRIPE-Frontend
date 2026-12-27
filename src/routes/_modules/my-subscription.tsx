@@ -3,7 +3,7 @@ import { routeHead } from "@/shell/route-head";
 import SettingsPending from "@/shell/modules/pending/SettingsPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
-import { CurrentTenantSubscriptionView } from "@modules/entitlements/user-subscriptions/src/presentation/views/CurrentTenantSubscriptionView";
+import { CurrentTenantSubscriptionView } from "@modules/entitlements/customer-account-subscriptions/src/presentation/views/CurrentTenantSubscriptionView";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 export const Route = createFileRoute("/_modules/my-subscription")({

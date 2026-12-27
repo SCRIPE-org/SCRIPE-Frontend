@@ -17,7 +17,7 @@ export const NAVIGATION_ENDPOINTS = {
     /** GET /menus/navigation/landing-targets — lazy flat catalog of unlocked workspaces & authorized leaf targets */
     LANDING_TARGETS: (scopeMode?: string | null) =>
       buildUrl(`${V1}/menus/navigation/landing-targets`, scopeMode ? { scopeMode } : undefined),
-    /** POST /menus/navigation/workspaces/{key}/pin — toggle pin state for current admin */
+    /** POST /menus/navigation/workspaces/{key}/pin — toggle pin state for current user */
     TOGGLE_WORKSPACE_PIN: (workspaceKey: string) =>
       `${V1}/menus/navigation/workspaces/${encodeURIComponent(workspaceKey)}/pin`,
     /**

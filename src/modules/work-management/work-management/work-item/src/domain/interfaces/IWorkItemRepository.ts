@@ -15,17 +15,17 @@ export interface WorkItemListParams {
 }
 
 /**
- * An admin eligible to be picked in the "Assigned To" search-select.
- * Shape mirrors AssignableAdmin in the Leads module (billing/entitlements) --
+ * An user eligible to be picked in the "Assigned To" search-select.
+ * Shape mirrors AssignableUser in the Leads module (billing/entitlements) --
  * kept as a local copy since modules don't cross-import domain types.
  */
-export interface AssignableAdmin {
+export interface AssignableUser {
   id: string;
   username: string;
   displayName: string;
   email?: string;
   tenantName?: string;
-  isPlatformAdmin: boolean;
+  isPlatformUser: boolean;
 }
 
 /**
@@ -45,6 +45,6 @@ export interface IWorkItemRepository {
   create(data: Record<string, unknown>): Promise<string>;
   update(id: string, data: Record<string, unknown>): Promise<void>;
   delete(id: string): Promise<void>;
-  /** Server search for the "Assigned To" picker -- searches tenant admins by name/username. */
-  searchAssignableAdmins(search: string): Promise<AssignableAdmin[]>;
+  /** Server search for the "Assigned To" picker -- searches tenant users by name/username. */
+  searchAssignableUsers(search: string): Promise<AssignableUser[]>;
 }

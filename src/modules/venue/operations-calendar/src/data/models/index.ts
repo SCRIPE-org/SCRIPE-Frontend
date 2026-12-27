@@ -19,7 +19,7 @@ export interface OperationsCalendarBlockDto {
   startUtc?: string | null;
   endUtc?: string | null;
   quantity?: number | null;
-  customerPartyId?: string | null;
+  customerContactId?: string | null;
   holdExpiresAtUtc?: string | null;
 }
 

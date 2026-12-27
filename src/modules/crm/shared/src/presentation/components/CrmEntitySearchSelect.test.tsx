@@ -31,8 +31,8 @@ describe("CrmEntitySearchSelect & ICrmEntityLookupProvider", () => {
     mockQuickCreateEntity.mockReset();
     mockSearchEntities.mockResolvedValue([
       {
-        id: "enc_party_alhilal",
-        partyId: "enc_party_alhilal",
+        id: "enc_contact_alhilal",
+        canonicalContactId: "enc_contact_alhilal",
         kind: "account",
         label: "Al-Hilal Club",
         description: "VIP · SAR · billing@alhilal.sa",
@@ -44,18 +44,18 @@ describe("CrmEntitySearchSelect & ICrmEntityLookupProvider", () => {
   it("displays initialLabel instead of raw encrypted ID and avoids showing raw IDs in trigger", async () => {
     render(
       <CrmEntitySearchSelect
-        entityKind="party"
-        value="enc_party_alhilal"
+        entityKind="canonicalContact"
+        value="enc_contact_alhilal"
         initialLabel="Al-Hilal Club"
         onChange={vi.fn()}
-        data-testid="party-combo"
+        data-testid="contact-combo"
       />,
     );
 
     expect(await screen.findByText("Al-Hilal Club")).toBeInTheDocument();
-    expect(screen.queryByText("enc_party_alhilal")).not.toBeInTheDocument();
+    expect(screen.queryByText("enc_contact_alhilal")).not.toBeInTheDocument();
     await waitFor(() => {
-      expect(mockSearchEntities).toHaveBeenCalledWith(expect.objectContaining({ kind: "party" }));
+      expect(mockSearchEntities).toHaveBeenCalledWith(expect.objectContaining({ kind: "canonicalContact" }));
     });
   });
 
@@ -63,7 +63,7 @@ describe("CrmEntitySearchSelect & ICrmEntityLookupProvider", () => {
     const onChange = vi.fn();
     mockQuickCreateEntity.mockResolvedValueOnce({
       id: "enc_contact_new",
-      partyId: "enc_party_new",
+      canonicalContactId: "enc_contact_new",
       contactId: "enc_contact_new",
       kind: "contact",
       label: "Sara Mansour",
@@ -73,15 +73,15 @@ describe("CrmEntitySearchSelect & ICrmEntityLookupProvider", () => {
 
     render(
       <CrmEntitySearchSelect
-        entityKind="party"
+        entityKind="canonicalContact"
         value=""
         onChange={onChange}
         enableQuickCreate
-        data-testid="party-combo"
+        data-testid="contact-combo"
       />,
     );
 
-    fireEvent.click(screen.getByTestId("party-combo-quick-create-btn"));
+    fireEvent.click(screen.getByTestId("contact-combo-quick-create-btn"));
     fireEvent.change(screen.getByTestId("crm-quick-create-name-en"), {
       target: { value: "Sara Mansour" },
     });
@@ -90,14 +90,14 @@ describe("CrmEntitySearchSelect & ICrmEntityLookupProvider", () => {
     await waitFor(() => {
       expect(mockQuickCreateEntity).toHaveBeenCalledWith(
         expect.objectContaining({
-          kind: "party",
+          kind: "canonicalContact",
           entitySubKind: "contact",
           nameEn: "Sara Mansour",
         }),
       );
       expect(onChange).toHaveBeenCalledWith(
-        "enc_party_new",
-        expect.objectContaining({ label: "Sara Mansour", partyId: "enc_party_new" }),
+        "enc_contact_new",
+        expect.objectContaining({ label: "Sara Mansour", canonicalContactId: "enc_contact_new" }),
       );
     });
   });
@@ -105,7 +105,7 @@ describe("CrmEntitySearchSelect & ICrmEntityLookupProvider", () => {
   it("prefills Quick Create modal with Lead quickCreateInitialValues (accountNameEn/contactNameEn/email/phone)", async () => {
     render(
       <CrmEntitySearchSelect
-        entityKind="party"
+        entityKind="canonicalContact"
         value=""
         onChange={vi.fn()}
         enableQuickCreate
@@ -116,11 +116,11 @@ describe("CrmEntitySearchSelect & ICrmEntityLookupProvider", () => {
           email: "sami@alnassr.example",
           phone: "+966500000001",
         }}
-        data-testid="party-prefill-combo"
+        data-testid="contact-prefill-combo"
       />,
     );
 
-    fireEvent.click(screen.getByTestId("party-prefill-combo-quick-create-btn"));
+    fireEvent.click(screen.getByTestId("contact-prefill-combo-quick-create-btn"));
     const nameInput = screen.getByTestId("crm-quick-create-name-en") as HTMLInputElement;
     expect(nameInput.value).toBe("Sami Al-Jaber");
     expect((screen.getByDisplayValue("sami@alnassr.example") as HTMLInputElement).value).toBe(

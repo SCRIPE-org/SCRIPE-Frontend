@@ -76,7 +76,7 @@ describe("useSudoStore cancellation contract & useGenericMutations rollback", ()
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
     });
-    const baseKey = ["identity", "admins"] as const;
+    const baseKey = ["identity", "users"] as const;
     const initialList = {
       items: [
         { id: "1", name: "Alice" },

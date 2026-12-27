@@ -17,16 +17,16 @@ import type { useAccountSetupViewModel } from "../../viewmodels/useAccountSetupV
 export interface SetupStep2ProfileProps {
   vm: ReturnType<typeof useAccountSetupViewModel>;
   hasCustomFields: boolean;
-  adminNameInitials: string;
+  userNameInitials: string;
 }
 
 /**
- * Step 2: Administrator Profile Details, Avatar & Contact.
+ * Step 2: Operator Profile Details, Avatar & Contact.
  */
 export function SetupStep2Profile({
   vm,
   hasCustomFields,
-  adminNameInitials,
+  userNameInitials,
 }: SetupStep2ProfileProps) {
   const { t } = useI18n();
 
@@ -35,7 +35,7 @@ export function SetupStep2Profile({
       {/* Avatar Uploader Dropzone */}
       <AvatarUploader
         profileImageUrl={vm.profileImageUrl}
-        name={adminNameInitials}
+        name={userNameInitials}
         onUpload={vm.handleAvatarUpload}
         onRemove={vm.removeAvatar}
         error={vm.avatarError}
@@ -44,11 +44,11 @@ export function SetupStep2Profile({
       {/* Name Fields: First Name & Last Name */}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="admin-first-name" className="text-xs font-medium">
+          <Label htmlFor="user-first-name" className="text-xs font-medium">
             {t("auth.accountSetup.firstName")} <span className="text-nx-danger">*</span>
           </Label>
           <Input
-            id="admin-first-name"
+            id="user-first-name"
             value={vm.firstName}
             onChange={(e) => vm.setFirstName(e.target.value)}
             placeholder={t("auth.accountSetup.firstNamePlaceholder")}
@@ -57,11 +57,11 @@ export function SetupStep2Profile({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="admin-last-name" className="text-xs font-medium">
+          <Label htmlFor="user-last-name" className="text-xs font-medium">
             {t("auth.accountSetup.lastName")}
           </Label>
           <Input
-            id="admin-last-name"
+            id="user-last-name"
             value={vm.lastName}
             onChange={(e) => vm.setLastName(e.target.value)}
             placeholder={t("auth.accountSetup.lastNamePlaceholder")}
@@ -71,7 +71,7 @@ export function SetupStep2Profile({
 
       {/* Contact Phone */}
       <div className="space-y-2">
-        <Label htmlFor="admin-phone" className="text-xs font-medium">
+        <Label htmlFor="user-phone" className="text-xs font-medium">
           {t("auth.accountSetup.phoneNumber")}
         </Label>
         <PhoneInput value={vm.phoneNumber} onChange={vm.setPhoneNumber} defaultCountry="SA" />
@@ -83,7 +83,7 @@ export function SetupStep2Profile({
           <span className="text-nx-ink-2">{t("auth.accountSetup.emailAddress")}</span>
           <div className="flex min-w-0 items-center gap-1.5 font-medium text-nx-ink">
             <Mail className="h-3.5 w-3.5 shrink-0 text-nx-ink-2" />
-            <span className="min-w-0 truncate">{vm.tokenData?.adminEmail}</span>
+            <span className="min-w-0 truncate">{vm.tokenData?.userEmail}</span>
             <Badge variant="success" className="shrink-0 px-1 py-0 text-[10px]">
               {t("auth.accountSetup.verified")}
             </Badge>

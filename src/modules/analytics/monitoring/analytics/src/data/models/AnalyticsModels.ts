@@ -7,10 +7,10 @@
  */
 
 export interface AnalyticsSummaryDto {
-  totalAdmins: number;
-  activeAdmins: number;
   totalUsers: number;
   activeUsers: number;
+  totalCustomerAccounts: number;
+  activeCustomerAccounts: number;
   totalTenants: number;
   activeTenants: number;
   totalRoles: number;

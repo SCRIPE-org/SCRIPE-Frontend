@@ -1,7 +1,7 @@
 /**
  * useUserFeature — Frontend hook for user-level feature gating (Tier 2).
  *
- * Fetches the current user's active subscription features from the /user-subscriptions/current endpoint
+ * Fetches the current user's active subscription features from the /customer-account-subscriptions/current endpoint
  * and provides utilities to check feature access and quota limits.
  *
  * Usage:
@@ -9,17 +9,17 @@
  *   const projectLimit = useUserFeatureValue("max_projects");
  *
  * When external billing is wired, this hook's data
- * will be populated from subscription metadata via the same /user-subscriptions/current endpoint.
+ * will be populated from subscription metadata via the same /customer-account-subscriptions/current endpoint.
  *
  * Architecture Note:
- * - Fetches from /user-subscriptions/current endpoint (UserSubscriptionsController)
+ * - Fetches from /customer-account-subscriptions/current endpoint (CustomerAccountSubscriptionsController)
  * - Uses TanStack Query with long stale time (features don't change frequently)
  * - Does NOT import IApiService — goes through the DI container
  */
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getUserSubscriptionFetcher } from "@core/hooks/user-feature-bridge";
+import { getCustomerAccountSubscriptionFetcher } from "@core/hooks/user-feature-bridge";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 
 interface UserFeatureMap {
@@ -54,10 +54,10 @@ interface UseUserFeatureResult {
  */
 export function useUserFeatures(): UseUserFeatureResult {
   const tenantId = useCurrentTenantId();
-  const fetcher = getUserSubscriptionFetcher();
+  const fetcher = getCustomerAccountSubscriptionFetcher();
 
   const { data: subscription, isLoading } = useQuery({
-    queryKey: ["user-subscription", "me", tenantId ?? "host"],
+    queryKey: ["customer-account-subscription", "me", tenantId ?? "host"],
     queryFn: () => (fetcher ? fetcher() : Promise.resolve(null)),
     enabled: Boolean(fetcher),
     staleTime: 5 * 60 * 1000, // 5 minutes — features rarely change mid-session

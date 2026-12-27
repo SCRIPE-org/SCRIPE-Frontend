@@ -98,7 +98,7 @@ export interface SchemaDefinitionJson {
    *
    * Null is also what a definition whose group has been SOFT-DELETED exports as — the `SetNull` FK
    * never fired, so the handler resolves the dangling id to null rather than failing the export.
-   * A consumer therefore cannot read null as "the admin chose ungrouped".
+   * A consumer therefore cannot read null as "the user chose ungrouped".
    */
   groupStableKey: string | null;
   /** True for a platform-owned definition. Same reasoning as `SchemaGroupJson.isGlobal`. */

@@ -8,8 +8,8 @@ import {
   hasPermission as checkPermission,
   hasAnyPermission as checkAnyPermission,
   hasAllPermissions as checkAllPermissions,
-  isPlatformSuperAdminUser,
-  isTenantSuperAdminUser,
+  hasPlatformSuperUserAccess,
+  hasTenantSuperUserAccess,
   PAGE_PERMISSIONS,
 } from "@core/common/types/permissions";
 import { matchesManifestPattern, normalizeRoutePath } from "@core/config/app-route-manifest";
@@ -46,19 +46,19 @@ interface PermissionContextType {
   roleNames: string[];
 
   /**
-   * Whether the user is a platform super admin (no tenant claim/context, highest system operator)
+   * Whether the user is a platform super user (no tenant claim/context, highest system operator)
    */
-  isPlatformSuperAdmin: boolean;
+  isPlatformSuperUser: boolean;
 
   /**
-   * Whether the user is a tenant super admin (belongs to a tenant and holds tenant super admin role)
+   * Whether the user is a tenant super user (belongs to a tenant and holds tenant super user role)
    */
-  isTenantSuperAdmin: boolean;
+  isTenantSuperUser: boolean;
 
   /**
-   * Whether the user is a super admin (alias for isPlatformSuperAdmin for platform-level operations)
+   * Whether the user is a super user (alias for isPlatformSuperUser for platform-level operations)
    */
-  isSuperAdmin: boolean;
+  isSuperUser: boolean;
 }
 
 const PermissionContext = createContext<PermissionContextType | undefined>(undefined);
@@ -138,49 +138,49 @@ export function PermissionProvider({ children }: PermissionProviderProps) {
     return roles.map((r) => r.roleName);
   }, [roles]);
 
-  const isPlatformSuperAdmin = useMemo(
-    () => isPlatformSuperAdminUser(user, permissions, roles),
+  const isPlatformSuperUser = useMemo(
+    () => hasPlatformSuperUserAccess(user, permissions, roles),
     [permissions, roles, user],
   );
 
-  const isTenantSuperAdmin = useMemo(() => isTenantSuperAdminUser(user, roles), [roles, user]);
+  const isTenantSuperUser = useMemo(() => hasTenantSuperUserAccess(user, roles), [roles, user]);
 
-  // Backward-compatibility: isSuperAdmin aliases isPlatformSuperAdmin
-  const isSuperAdmin = isPlatformSuperAdmin;
+  // Backward-compatibility: isSuperUser aliases isPlatformSuperUser
+  const isSuperUser = isPlatformSuperUser;
 
   const hasPermission = useCallback(
     (permission: PermissionCode): boolean => {
-      if (isPlatformSuperAdmin) {
+      if (isPlatformSuperUser) {
         return true;
       }
       return checkPermission(permissions, permission);
     },
-    [permissions, isPlatformSuperAdmin],
+    [permissions, isPlatformSuperUser],
   );
 
   const hasAnyPermission = useCallback(
     (requiredPermissions: PermissionCode[]): boolean => {
-      if (isPlatformSuperAdmin) {
+      if (isPlatformSuperUser) {
         return true;
       }
       return checkAnyPermission(permissions, requiredPermissions);
     },
-    [permissions, isPlatformSuperAdmin],
+    [permissions, isPlatformSuperUser],
   );
 
   const hasAllPermissions = useCallback(
     (requiredPermissions: PermissionCode[]): boolean => {
-      if (isPlatformSuperAdmin) {
+      if (isPlatformSuperUser) {
         return true;
       }
       return checkAllPermissions(permissions, requiredPermissions);
     },
-    [permissions, isPlatformSuperAdmin],
+    [permissions, isPlatformSuperUser],
   );
 
   const canAccessPage = useCallback(
     (path: string): boolean => {
-      if (isPlatformSuperAdmin) {
+      if (isPlatformSuperUser) {
         return true;
       }
 
@@ -198,7 +198,7 @@ export function PermissionProvider({ children }: PermissionProviderProps) {
 
       return checkAllPermissions(permissions, requiredPermissions);
     },
-    [permissions, isPlatformSuperAdmin],
+    [permissions, isPlatformSuperUser],
   );
 
   const value = useMemo(
@@ -209,9 +209,9 @@ export function PermissionProvider({ children }: PermissionProviderProps) {
       hasAllPermissions,
       canAccessPage,
       roleNames,
-      isPlatformSuperAdmin,
-      isTenantSuperAdmin,
-      isSuperAdmin,
+      isPlatformSuperUser,
+      isTenantSuperUser,
+      isSuperUser,
     }),
     [
       permissions,
@@ -220,9 +220,9 @@ export function PermissionProvider({ children }: PermissionProviderProps) {
       hasAllPermissions,
       canAccessPage,
       roleNames,
-      isPlatformSuperAdmin,
-      isTenantSuperAdmin,
-      isSuperAdmin,
+      isPlatformSuperUser,
+      isTenantSuperUser,
+      isSuperUser,
     ],
   );
 
@@ -235,7 +235,7 @@ export function PermissionProvider({ children }: PermissionProviderProps) {
  * Provides permission checking utilities for RBAC.
  *
  * @example
- * const { hasPermission, hasAnyPermission, canAccessPage, isSuperAdmin } = usePermissions();
+ * const { hasPermission, hasAnyPermission, canAccessPage, isSuperUser } = usePermissions();
  *
  * if (hasPermission('users.create')) {
  *   // Show create button
@@ -262,7 +262,7 @@ export function usePermissions(): PermissionContextType {
  *
  * @example
  * <PermissionGate permission="users.create">
- *   <Button>Create Admin</Button>
+ *   <Button>Create User</Button>
  * </PermissionGate>
  *
  * <PermissionGate permissions={['users.update', 'users.delete']} requireAll={false}>

@@ -67,12 +67,12 @@ vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({ t: (key: string) => key, language: "en" }),
 }));
 
-const permissionState = { granted: new Set<string>(), isSuperAdmin: false };
+const permissionState = { granted: new Set<string>(), isSuperUser: false };
 const tenantState = { isInTenantWorld: true };
 vi.mock("@core/providers/permission-provider", () => ({
   usePermissions: () => ({
     hasPermission: (permission: string) => permissionState.granted.has(permission),
-    isSuperAdmin: permissionState.isSuperAdmin,
+    isSuperUser: permissionState.isSuperUser,
   }),
 }));
 vi.mock("@core/providers/tenant-context-provider", () => ({
@@ -372,7 +372,7 @@ describe("one rule set for both Save paths", () => {
 
     // All five text fields normalised the same way. The defect this pins was `color` and `iconKey`
     // reaching the server as `" amber "` / `" flame "` when authored in a NEW draft and trimmed when
-    // authored in an existing one -- the same admin action, two different stored values.
+    // authored in an existing one -- the same user action, two different stored values.
     expect(fromTable).toEqual([
       {
         key: "u18",
@@ -403,7 +403,7 @@ describe("one rule set for both Save paths", () => {
 describe("useOptionSetVersionEditor", () => {
   beforeEach(() => {
     permissionState.granted = new Set(["custom-field-option-sets.update"]);
-    permissionState.isSuperAdmin = false;
+    permissionState.isSuperUser = false;
     tenantState.isInTenantWorld = true;
     vi.clearAllMocks();
   });
@@ -734,7 +734,7 @@ describe("useOptionSetVersionEditor", () => {
       });
       expect(tenantView.api.put).not.toHaveBeenCalled();
 
-      permissionState.isSuperAdmin = true;
+      permissionState.isSuperUser = true;
       tenantState.isInTenantWorld = false;
 
       const platformView = renderEditor({ set: platformSet });
@@ -801,7 +801,7 @@ describe("useOptionSetVersionEditor", () => {
       act(() => result.current.removeItem(result.current.rows[0].rowId));
       act(() => result.current.removeItem(result.current.rows[0].rowId));
 
-      // `isReady` is still true -- the version's items DID load, the admin removed them. Reporting
+      // `isReady` is still true -- the version's items DID load, the user removed them. Reporting
       // this as a load failure would send them looking for a network problem.
       expect(result.current.isReady).toBe(true);
       expect(result.current.saveRefusal).toEqual({
@@ -845,7 +845,7 @@ describe("useOptionSetVersionEditor", () => {
         title: "optionSet.toast.versionSaveFailed",
         description: "Version is not a draft",
       });
-      // The working copy is still the admin's, so they can retry or reset.
+      // The working copy is still the user's, so they can retry or reset.
       expect(result.current.isDirty).toBe(true);
     });
   });

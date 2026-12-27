@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_modules/crm/leads/$id")({
     routeHead({
       title: "Lead 360 Qualification Workspace | SCRIPE CRM",
       description:
-        "Commercial lead qualification, party verification linkage, and deal conversion.",
+        "Commercial lead qualification, contact verification linkage, and deal conversion.",
     }),
   pendingComponent: Loading,
   errorComponent: PageError,

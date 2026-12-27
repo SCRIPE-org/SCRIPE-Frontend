@@ -1,6 +1,6 @@
 # Route components and module views
 
-An administrator opening `/roles/42` reaches the pathless `_modules` layout and the `roles/$id.tsx` route. That file reads the identifier, sets route metadata and renders the identity module's view. The view delegates queries, mutations and UI state to its ViewModel.
+An operator opening `/roles/42` reaches the pathless `_modules` layout and the `roles/$id.tsx` route. That file reads the identifier, sets route metadata and renders the identity module's view. The view delegates queries, mutations and UI state to its ViewModel.
 
 ```mermaid
 flowchart LR

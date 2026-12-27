@@ -80,7 +80,7 @@ describe("ImpersonationRepository session & store cleanup", () => {
     usePatOneTimeSecretStore.getState().clearPendingReceipt();
   });
 
-  it("clears previous admin store, sudo/PAT stores, and tenant context before storing impersonated token", async () => {
+  it("clears previous user store, sudo/PAT stores, and tenant context before storing impersonated token", async () => {
     useSudoStore.getState().markVerified({
       sudoToken: "sudo-prev",
       expiresAtUtc: new Date(Date.now() + 300_000).toISOString(),
@@ -92,27 +92,27 @@ describe("ImpersonationRepository session & store cleanup", () => {
       plainTextSecret: "secret-prev",
       fingerprintOrPrefix: "secret",
       isRotated: false,
-      ownerUserId: "admin-prev",
+      ownerUserId: "user-prev",
     });
     useNavigationStore.setState({
       routesLoaded: true,
-      routesContextKey: "tenant-prev:admin",
+      routesContextKey: "tenant-prev:user",
       landingResolution: {
         targetKind: "workspace",
         route: "/crm",
         workspaceKey: "crm",
-        sourceReason: "AdminPreference",
+        sourceReason: "UserPreference",
         isEnforced: false,
         enforcingRoleName: null,
         wasFallbackApplied: false,
         fallbackReason: null,
       },
-      recentWorkspaceKeysByContext: { "tenant-prev:admin": ["crm"] },
+      recentWorkspaceKeysByContext: { "tenant-prev:user": ["crm"] },
     });
     useAppStore
       .getState()
       .setAuth(
-        { id: "admin-prev", username: "prev", permissions: ["all"] } as never,
+        { id: "user-prev", username: "prev", permissions: ["all"] } as never,
         ["all"],
         [],
         false,
@@ -127,11 +127,11 @@ describe("ImpersonationRepository session & store cleanup", () => {
 
     const serviceMock = {
       impersonate: vi.fn().mockResolvedValue(new LoginResponseModel("impersonated-jwt")),
-      stopImpersonation: vi.fn().mockResolvedValue(new LoginResponseModel("restored-admin-jwt")),
+      stopImpersonation: vi.fn().mockResolvedValue(new LoginResponseModel("restored-user-jwt")),
     } as unknown as IAuthService;
 
     const repo = new ImpersonationRepository(serviceMock);
-    await repo.impersonate("target-admin");
+    await repo.impersonate("target-user");
 
     expect(useSudoStore.getState().sudoToken).toBeNull();
     expect(useSudoStore.getState().isActive).toBe(false);
@@ -176,7 +176,7 @@ describe("ImpersonationRepository session & store cleanup", () => {
     expect(useAppStore.getState().isAuthTransitioning).toBe(true);
     expect(document.cookie).toContain(`${STORAGE_KEYS.scr_auth_state}=true`);
     expect(sessionStorage.getItem(STORAGE_KEYS.IMPERSONATING) ?? null).toBeNull();
-    expect(secureTokenService.getAccessToken()).toBe("restored-admin-jwt");
+    expect(secureTokenService.getAccessToken()).toBe("restored-user-jwt");
     expect(useNavigationStore.getState().routesLoaded).toBe(false);
     expect(useNavigationStore.getState().landingResolution).toBeNull();
   });

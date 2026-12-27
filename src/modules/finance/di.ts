@@ -58,13 +58,13 @@ export function getFinanceContainer(): FinanceContainer {
 
   const financeApi = getModuleApiService("FINANCE");
   const orgApi = getModuleApiService("ORGANIZATIONCORE");
-  const partyApi = getModuleApiService("CONTACTS");
+  const contactApi = getModuleApiService("CONTACTS");
   wireModuleApiLifecycle(financeApi);
   wireModuleApiLifecycle(orgApi);
-  wireModuleApiLifecycle(partyApi);
+  wireModuleApiLifecycle(contactApi);
 
   const financeService: IFinanceService = new FinanceService(financeApi);
-  const scopeService: IFinanceScopeLookupService = new FinanceScopeLookupService(orgApi, partyApi);
+  const scopeService: IFinanceScopeLookupService = new FinanceScopeLookupService(orgApi, contactApi);
 
   cachedContainer = {
     financeRepository: new FinanceRepository(financeService),

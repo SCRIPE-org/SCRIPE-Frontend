@@ -1,14 +1,14 @@
 import { renderHook } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import type { AdminRole } from "@core/common/types/permissions";
+import type { UserRole } from "@core/common/types/permissions";
 import usePermission, { usePermissions } from "../use-permission";
 
-function makeRole(roleCode: string, roleName = roleCode, isTenantSuperAdmin = false): AdminRole {
+function makeRole(roleCode: string, roleName = roleCode, isTenantSuperUser = false): UserRole {
   return {
     roleId: `role-${roleCode}`,
     roleCode,
     roleName,
-    isTenantSuperAdmin,
+    isTenantSuperUser,
     inheritedPermissions: [],
   };
 }
@@ -20,15 +20,15 @@ function makeRole(roleCode: string, roleName = roleCode, isTenantSuperAdmin = fa
 const { mockUseAppStore, mockAppState } = vi.hoisted(() => {
   const mockAppState = {
     permissions: [] as string[],
-    roles: [] as AdminRole[],
+    roles: [] as UserRole[],
     user: null as {
       id: string;
       username?: string;
       tenantId?: string | null;
       isProtected?: boolean;
-      isSuperAdmin?: boolean;
-      isTenantSuperAdmin?: boolean;
-      adminTypeName?: string;
+      isSuperUser?: boolean;
+      isTenantSuperUser?: boolean;
+      userTypeName?: string;
     } | null,
   };
 
@@ -116,7 +116,7 @@ describe("usePermissions().has — deny-by-default", () => {
     expect(result.current.has("billing.refund")).toBe(false);
   });
 
-  it("grants access when the user holds the superadmin wildcard", () => {
+  it("grants access when the user holds the superuser wildcard", () => {
     mockAppState.permissions = ["*"];
 
     const { result } = renderHook(() => usePermissions());
@@ -125,39 +125,39 @@ describe("usePermissions().has — deny-by-default", () => {
   });
 });
 
-describe("usePermission & usePermissions — tenant vs platform superadmin isolation", () => {
+describe("usePermission & usePermissions — tenant vs platform superuser isolation", () => {
   beforeEach(() => {
     mockAppState.permissions = [];
     mockAppState.roles = [];
     mockAppState.user = null;
   });
 
-  it("never grants platform superadmin bypass to a tenant-scoped admin even with isSuperAdmin or superadmin role", () => {
+  it("never grants platform superuser bypass to a tenant-scoped user even with isSuperUser or superuser role", () => {
     mockAppState.user = {
       id: "tenant-sa-1",
       tenantId: "tenant-1",
-      isSuperAdmin: true,
-      isTenantSuperAdmin: true,
+      isSuperUser: true,
+      isTenantSuperUser: true,
     };
-    mockAppState.roles = [makeRole("TENANT_SUPER_ADMIN", "superadmin", true)];
+    mockAppState.roles = [makeRole("TENANT_SUPER_USER", "superadmin", true)];
     mockAppState.permissions = ["users.view"];
 
     const { result: canCreateTenant } = renderHook(() => usePermission("tenants.create"));
-    const { result: canViewAdmins } = renderHook(() => usePermission("users.view"));
+    const { result: canViewUsers } = renderHook(() => usePermission("users.view"));
     const { result: helpers } = renderHook(() => usePermissions());
 
-    expect(helpers.current.isPlatformSuperAdmin).toBe(false);
-    expect(helpers.current.isTenantSuperAdmin).toBe(true);
+    expect(helpers.current.isPlatformSuperUser).toBe(false);
+    expect(helpers.current.isTenantSuperUser).toBe(true);
     expect(canCreateTenant.current).toBe(false);
-    expect(canViewAdmins.current).toBe(true);
+    expect(canViewUsers.current).toBe(true);
   });
 
-  it("does not elevate heuristic superadmin or Supervisor role names into superadmin status", () => {
+  it("does not elevate heuristic superuser or Supervisor role names into superuser status", () => {
     mockAppState.user = {
       id: "supervisor-1",
       tenantId: "tenant-1",
-      isSuperAdmin: false,
-      isTenantSuperAdmin: false,
+      isSuperUser: false,
+      isTenantSuperUser: false,
     };
     mockAppState.roles = [makeRole("Supervisor", "superadmin", false)];
     mockAppState.permissions = ["user_groups.view"];
@@ -166,48 +166,48 @@ describe("usePermission & usePermissions — tenant vs platform superadmin isola
     const { result: canViewGroups } = renderHook(() => usePermission("user_groups.view"));
     const { result: helpers } = renderHook(() => usePermissions());
 
-    expect(helpers.current.isPlatformSuperAdmin).toBe(false);
-    expect(helpers.current.isTenantSuperAdmin).toBe(false);
+    expect(helpers.current.isPlatformSuperUser).toBe(false);
+    expect(helpers.current.isTenantSuperUser).toBe(false);
     expect(canUpdateGroups.current).toBe(false);
     expect(canViewGroups.current).toBe(true);
   });
 
-  it("grants platform superadmin bypass exclusively to platform-level principals and excludes them from isTenantSuperAdmin", () => {
+  it("grants platform superuser bypass exclusively to platform-level principals and excludes them from isTenantSuperUser", () => {
     mockAppState.user = {
       id: "platform-sa-1",
       tenantId: null,
-      isSuperAdmin: true,
+      isSuperUser: true,
     };
-    mockAppState.roles = [makeRole("SYSTEM_SUPER_ADMIN", "System Super Admin", false)];
+    mockAppState.roles = [makeRole("SYSTEM_SUPER_USER", "System Super User", false)];
     mockAppState.permissions = [];
 
     const { result: canManageGroups } = renderHook(() => usePermission("user_groups.update"));
     const { result: helpers } = renderHook(() => usePermissions());
 
-    expect(helpers.current.isPlatformSuperAdmin).toBe(true);
-    expect(helpers.current.isTenantSuperAdmin).toBe(false);
+    expect(helpers.current.isPlatformSuperUser).toBe(true);
+    expect(helpers.current.isTenantSuperUser).toBe(false);
     expect(canManageGroups.current).toBe(true);
   });
 
   it("never trusts a 'superadmin' username heuristic on a tenant-scoped principal (no platform bypass, no tenant-SA elevation)", () => {
     mockAppState.user = {
-      id: "tenant-user-superadmin-name",
+      id: "tenant-user-superuser-name",
       username: "superadmin",
       tenantId: "tenant-1",
-      isSuperAdmin: false,
-      isTenantSuperAdmin: false,
+      isSuperUser: false,
+      isTenantSuperUser: false,
     };
     mockAppState.roles = [];
     mockAppState.permissions = ["users.view"];
 
     const { result: canCreateTenant } = renderHook(() => usePermission("tenants.create"));
-    const { result: canViewAdmins } = renderHook(() => usePermission("users.view"));
+    const { result: canViewUsers } = renderHook(() => usePermission("users.view"));
     const { result: helpers } = renderHook(() => usePermissions());
 
-    expect(helpers.current.isPlatformSuperAdmin).toBe(false);
-    expect(helpers.current.isTenantSuperAdmin).toBe(false);
+    expect(helpers.current.isPlatformSuperUser).toBe(false);
+    expect(helpers.current.isTenantSuperUser).toBe(false);
     expect(canCreateTenant.current).toBe(false);
-    expect(canViewAdmins.current).toBe(true);
+    expect(canViewUsers.current).toBe(true);
   });
 
   it("does not let isProtected: true bypass permission checks when the principal carries a tenantId", () => {
@@ -216,8 +216,8 @@ describe("usePermission & usePermissions — tenant vs platform superadmin isola
       username: "superadmin",
       tenantId: "tenant-1",
       isProtected: true,
-      isSuperAdmin: false,
-      isTenantSuperAdmin: false,
+      isSuperUser: false,
+      isTenantSuperUser: false,
     };
     mockAppState.roles = [];
     mockAppState.permissions = ["user_groups.view"];
@@ -226,47 +226,47 @@ describe("usePermission & usePermissions — tenant vs platform superadmin isola
     const { result: canViewGroups } = renderHook(() => usePermission("user_groups.view"));
     const { result: helpers } = renderHook(() => usePermissions());
 
-    expect(helpers.current.isPlatformSuperAdmin).toBe(false);
-    expect(helpers.current.isTenantSuperAdmin).toBe(false);
+    expect(helpers.current.isPlatformSuperUser).toBe(false);
+    expect(helpers.current.isTenantSuperUser).toBe(false);
     expect(helpers.current.has("user_groups.update")).toBe(false);
     expect(canUpdateGroups.current).toBe(false);
     expect(canViewGroups.current).toBe(true);
   });
 
-  it("keeps platform bypass for isProtected: true only when the principal has NO tenantId, and never reports it as tenant superadmin", () => {
+  it("honors the restricted principal even when its platform home account is protected", () => {
     mockAppState.user = {
       id: "platform-protected-1",
       username: "superadmin",
       tenantId: null,
       isProtected: true,
-      isSuperAdmin: false,
+      isSuperUser: false,
     };
-    mockAppState.roles = [];
+    mockAppState.roles = [makeRole("SYSTEM_SUPER_USER", "System Super User", false)];
     mockAppState.permissions = [];
 
     const { result: canManageGroups } = renderHook(() => usePermission("user_groups.update"));
     const { result: helpers } = renderHook(() => usePermissions());
 
-    expect(helpers.current.isPlatformSuperAdmin).toBe(true);
-    expect(helpers.current.isTenantSuperAdmin).toBe(false);
-    expect(canManageGroups.current).toBe(true);
+    expect(helpers.current.isPlatformSuperUser).toBe(false);
+    expect(helpers.current.isTenantSuperUser).toBe(false);
+    expect(canManageGroups.current).toBe(false);
   });
 
-  it("does not elevate a tenant-scoped principal that merely holds the SYSTEM_SUPER_ADMIN role code", () => {
+  it("does not elevate a tenant-scoped principal that merely holds the SYSTEM_SUPER_USER role code", () => {
     mockAppState.user = {
       id: "tenant-system-role-1",
       username: "superadmin",
       tenantId: "tenant-1",
       isProtected: true,
     };
-    mockAppState.roles = [makeRole("SYSTEM_SUPER_ADMIN", "System Super Admin", false)];
+    mockAppState.roles = [makeRole("SYSTEM_SUPER_USER", "System Super User", false)];
     mockAppState.permissions = [];
 
     const { result: canCreateTenant } = renderHook(() => usePermission("tenants.create"));
     const { result: helpers } = renderHook(() => usePermissions());
 
-    expect(helpers.current.isPlatformSuperAdmin).toBe(false);
-    expect(helpers.current.isTenantSuperAdmin).toBe(false);
+    expect(helpers.current.isPlatformSuperUser).toBe(false);
+    expect(helpers.current.isTenantSuperUser).toBe(false);
     expect(canCreateTenant.current).toBe(false);
   });
 });

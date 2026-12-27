@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { safeParseApiResponse } from "@core/common/zod-utils";
 import {
-  AdminSignupContent,
+  UserSignupContent,
   WelcomeContent,
   TrustMark,
   CustomerLogo,
@@ -9,7 +9,7 @@ import {
 import type { ContentMode } from "../../domain/entities/SignupContent";
 
 import {
-  AdminSignupContentDtoSchema,
+  UserSignupContentDtoSchema,
   WelcomeContentDtoSchema,
   TrustMarkDtoSchema,
   CustomerLogoDtoSchema,
@@ -19,10 +19,10 @@ import {
  * Bidirectional data mapper orchestrating conversion between database DTO formats and frontend domain entities, enforcing null-safe defaults.
  */
 export class SignupContentMapper {
-  static toEntity(model: unknown): AdminSignupContent {
-    const parsed = safeParseApiResponse(AdminSignupContentDtoSchema, model, "AdminSignupContent");
+  static toEntity(model: unknown): UserSignupContent {
+    const parsed = safeParseApiResponse(UserSignupContentDtoSchema, model, "UserSignupContent");
 
-    return new AdminSignupContent({
+    return new UserSignupContent({
       contentMode: parsed.contentMode as ContentMode,
       welcomeContent: parsed.welcomeContent ? this.toWelcomeContent(parsed.welcomeContent) : null,
       trustMarks: parsed.trustMarks.map(this.toTrustMark),

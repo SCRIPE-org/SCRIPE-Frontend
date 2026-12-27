@@ -123,15 +123,15 @@ export function SetupAccountView() {
 
   // ── Stage 4: Launch Celebration Screen ──
   if (vm.pageState === "success" || vm.currentStep === 4) {
-    const adminFullName = [vm.firstName, vm.lastName].filter(Boolean).join(" ");
+    const userFullName = [vm.firstName, vm.lastName].filter(Boolean).join(" ");
     return (
       <PageWrapper>
         <LaunchCelebrationCard
           tenantName={vm.tokenData?.tenantName}
           tenantCode={vm.tokenData?.tenantCode}
           username={vm.tokenData?.username}
-          adminName={adminFullName || vm.tokenData?.username || ""}
-          adminEmail={vm.tokenData?.adminEmail}
+          userName={userFullName || vm.tokenData?.username || ""}
+          userEmail={vm.tokenData?.userEmail}
           profileImageUrl={vm.profileImageUrl}
         />
       </PageWrapper>
@@ -139,7 +139,7 @@ export function SetupAccountView() {
   }
 
   const hasCustomFields = vm.customFields.length > 0;
-  const adminNameInitials = [vm.firstName, vm.lastName].filter(Boolean).join(" ");
+  const userNameInitials = [vm.firstName, vm.lastName].filter(Boolean).join(" ");
 
   return (
     <PageWrapper>
@@ -152,7 +152,7 @@ export function SetupAccountView() {
             tenantName={vm.tokenData?.tenantName}
             tenantCode={vm.tokenData?.tenantCode}
             username={vm.tokenData?.username}
-            adminEmail={vm.tokenData?.adminEmail}
+            userEmail={vm.tokenData?.userEmail}
             onStepClick={vm.goToStep}
           />
         </div>
@@ -198,7 +198,7 @@ export function SetupAccountView() {
                 <SetupStep2Profile
                   vm={vm}
                   hasCustomFields={hasCustomFields}
-                  adminNameInitials={adminNameInitials}
+                  userNameInitials={userNameInitials}
                 />
               )}
               {vm.currentStep === 3 && (

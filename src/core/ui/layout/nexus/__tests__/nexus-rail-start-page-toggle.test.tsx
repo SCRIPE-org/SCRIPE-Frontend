@@ -21,9 +21,9 @@ let mockLanguage: "en" | "ar" = "en";
 let mockActiveWorkspace: WorkspaceGroup | null = null;
 let mockActiveRootItem: MenuItem | null = null;
 let mockRootMenuItems: MenuItem[] = [];
-let mockIsSuperAdmin = false;
-let mockIsPlatformSuperAdmin = false;
-let mockIsTenantSuperAdmin = false;
+let mockIsSuperUser = false;
+let mockIsPlatformSuperUser = false;
+let mockIsTenantSuperUser = false;
 
 vi.mock("@core/routing/navigation", () => ({
   usePathname: () => mockPathname,
@@ -118,9 +118,9 @@ vi.mock("@core/providers/i18n-provider", () => ({
 vi.mock("@core/providers/permission-provider", () => ({
   usePermissions: () => ({
     canAccessPage: () => true,
-    isSuperAdmin: mockIsSuperAdmin,
-    isPlatformSuperAdmin: mockIsPlatformSuperAdmin,
-    isTenantSuperAdmin: mockIsTenantSuperAdmin,
+    isSuperUser: mockIsSuperUser,
+    isPlatformSuperUser: mockIsPlatformSuperUser,
+    isTenantSuperUser: mockIsTenantSuperUser,
   }),
 }));
 
@@ -178,9 +178,9 @@ describe("NexusSecondaryRail RailHeader start-page toggle", () => {
     sessionStorage.removeItem(STORAGE_KEYS.IMPERSONATING);
     mockLanguage = "en";
     mockPathname = "/crm/accounts";
-    mockIsSuperAdmin = false;
-    mockIsPlatformSuperAdmin = false;
-    mockIsTenantSuperAdmin = false;
+    mockIsSuperUser = false;
+    mockIsPlatformSuperUser = false;
+    mockIsTenantSuperUser = false;
 
     const leadsItem = new MenuItem({
       id: "crm-leads",
@@ -383,7 +383,7 @@ describe("NexusSecondaryRail RailHeader start-page toggle", () => {
     expect(mockRouterPush).toHaveBeenCalledWith("/account/preferences");
   });
 
-  it("shows locked policy info inside overflow menu for non-SuperAdmin while SuperAdmin stays unlocked", async () => {
+  it("shows locked policy info inside overflow menu for non-SuperUser while SuperUser stays unlocked", async () => {
     mockActiveWorkspace = makeCrmWorkspace({
       isEffectiveHomeEnforced: true,
       enforcingRoleName: "Sales Director",
@@ -407,7 +407,7 @@ describe("NexusSecondaryRail RailHeader start-page toggle", () => {
 
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
 
-    mockIsTenantSuperAdmin = true;
+    mockIsTenantSuperUser = true;
     rerender(<NexusSecondaryRail />);
     openWorkspaceOptionsMenu();
     expect(

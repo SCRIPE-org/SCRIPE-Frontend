@@ -20,7 +20,7 @@ import type {
   ConvertLeadInput,
   ConvertLeadResult,
   DealKind,
-  LinkPartyToLeadInput,
+  LinkContactToLeadInput,
 } from "../../domain/entities/LeadEntity";
 import {
   buildLeadConversionStageOptions,
@@ -33,7 +33,7 @@ interface ConvertLeadDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   lead: CrmLead | null;
-  onLinkPartyBeforeConvert?: (input: LinkPartyToLeadInput) => Promise<CrmLead | null>;
+  onLinkContactBeforeConvert?: (input: LinkContactToLeadInput) => Promise<CrmLead | null>;
   onSubmit: (input: ConvertLeadInput) => Promise<ConvertLeadResult | null>;
   isSubmitting?: boolean;
   submitError?: string | null;
@@ -44,7 +44,7 @@ export function ConvertLeadDialog({
   open,
   onOpenChange,
   lead,
-  onLinkPartyBeforeConvert,
+  onLinkContactBeforeConvert,
   onSubmit,
   isSubmitting = false,
   submitError,
@@ -57,7 +57,7 @@ export function ConvertLeadDialog({
   const conversionStageOptions = buildLeadConversionStageOptions(
     activeDealWorkflow,
     isRtl,
-    t("crmLeads.conversion.partyRequiredSuffix"),
+    t("crmLeads.conversion.contactRequiredSuffix"),
     t("crmLeads.conversion.initialStageSuffix"),
   );
 
@@ -69,9 +69,9 @@ export function ConvertLeadDialog({
   const [dealKind, setDealKind] = useState<DealKind>("NewBusiness");
   const [closeDate, setCloseDate] = useState("");
   const [rationale, setRationale] = useState("");
-  const [accountPartyId, setAccountPartyId] = useState("");
+  const [accountContactId, setAccountContactId] = useState("");
   const [accountId, setAccountId] = useState("");
-  const [contactPartyId, setContactPartyId] = useState("");
+  const [canonicalContactId, setCanonicalContactId] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
   const [prevSyncKey, setPrevSyncKey] = useState("");
 
@@ -86,9 +86,9 @@ export function ConvertLeadDialog({
     setDealKind("NewBusiness");
     setCloseDate("");
     setRationale("");
-    setAccountPartyId(lead.organizationPartyId ?? "");
+    setAccountContactId(lead.organizationContactId ?? "");
     setAccountId(lead.accountId ?? "");
-    setContactPartyId(lead.personPartyId ?? "");
+    setCanonicalContactId(lead.personContactId ?? "");
     setValidationError(null);
   } else if (!open && prevSyncKey !== "") {
     setPrevSyncKey("");
@@ -102,21 +102,21 @@ export function ConvertLeadDialog({
     { key: "Services", label: t("crmLeads.conversion.dealKinds.services") },
   ];
 
-  const hasVerifiedOrAutoParty = Boolean(
-    accountPartyId ||
+  const hasVerifiedOrAutoContact = Boolean(
+    accountContactId ||
     accountId ||
-    contactPartyId ||
-    lead?.verifiedPartyId ||
-    lead?.organizationPartyId ||
-    lead?.personPartyId ||
+    canonicalContactId ||
+    lead?.verifiedContactId ||
+    lead?.organizationContactId ||
+    lead?.personContactId ||
     lead?.companyName?.trim() ||
     lead?.fullName?.trim() ||
     lead?.firstName?.trim(),
   );
 
   const selectedStageMeta = conversionStageOptions.find((s) => s.key === targetStageKey);
-  const lacksPartyForTargetStage = Boolean(
-    selectedStageMeta?.requiresParty && !hasVerifiedOrAutoParty,
+  const lacksContactForTargetStage = Boolean(
+    selectedStageMeta?.requiresContact && !hasVerifiedOrAutoContact,
   );
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -128,27 +128,27 @@ export function ConvertLeadDialog({
     if (!Number.isFinite(amount) || amount <= 0) {
       return setValidationError(t("crmLeads.conversion.amountRequired"));
     }
-    if (lacksPartyForTargetStage) {
-      return setValidationError(t("crmLeads.conversion.partyRequiredForStage"));
+    if (lacksContactForTargetStage) {
+      return setValidationError(t("crmLeads.conversion.contactRequiredForStage"));
     }
     setValidationError(null);
 
     let activeRowVersion = lead.rowVersion ?? "";
     const pickedNewLink =
-      accountPartyId !== (lead.organizationPartyId ?? "") ||
-      contactPartyId !== (lead.personPartyId ?? "") ||
+      accountContactId !== (lead.organizationContactId ?? "") ||
+      canonicalContactId !== (lead.personContactId ?? "") ||
       accountId !== (lead.accountId ?? "");
     if (
       pickedNewLink &&
-      onLinkPartyBeforeConvert &&
-      (accountPartyId || contactPartyId || accountId)
+      onLinkContactBeforeConvert &&
+      (accountContactId || canonicalContactId || accountId)
     ) {
-      const updatedLead = await onLinkPartyBeforeConvert({
+      const updatedLead = await onLinkContactBeforeConvert({
         leadId: lead.id,
-        organizationPartyId: accountPartyId || undefined,
-        personPartyId: contactPartyId || undefined,
+        organizationContactId: accountContactId || undefined,
+        personContactId: canonicalContactId || undefined,
         accountId: accountId || undefined,
-        createMissingParties: true,
+        createMissingContacts: true,
         expectedRowVersion: activeRowVersion,
       });
       if (!updatedLead) return;
@@ -194,7 +194,7 @@ export function ConvertLeadDialog({
             lead={lead}
             isConvertible={isConvertible}
             isQualified={isQualified}
-            hasVerifiedOrAutoParty={hasVerifiedOrAutoParty}
+            hasVerifiedOrAutoContact={hasVerifiedOrAutoContact}
             t={t}
           />
 
@@ -225,20 +225,20 @@ export function ConvertLeadDialog({
             dealKind={dealKind}
             onDealKindChange={setDealKind}
             dealKinds={dealKinds}
-            accountPartyId={accountPartyId}
+            accountContactId={accountContactId}
             accountId={accountId}
             initialAccountLabel={
               lead?.organizationDisplayName || lead?.accountDisplayName || undefined
             }
             accountQuickCreateDefaults={buildLeadQuickCreateDefaults(lead, "account")}
             onAccountChange={(val: string, item?: CrmEntitySearchItem) => {
-              setAccountPartyId(val);
+              setAccountContactId(val);
               setAccountId(item?.accountId || "");
             }}
-            contactPartyId={contactPartyId}
+            canonicalContactId={canonicalContactId}
             initialContactLabel={lead?.personDisplayName || undefined}
             contactQuickCreateDefaults={buildLeadQuickCreateDefaults(lead, "contact")}
-            onContactChange={setContactPartyId}
+            onContactChange={setCanonicalContactId}
             rationale={rationale}
             onRationaleChange={setRationale}
           />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useAppStore } from "@core/store/useAppStore";
 import { sanitizeFilterGroupForFls } from "./dataGridFlsAndExport";
 import { reconcileDataGridPreferences } from "./useDataGridPreferences";
@@ -181,10 +181,10 @@ export function useDataGridSavedViews<TItem = unknown>({
   tenantId,
   userId,
 }: UseDataGridSavedViewsOptions<TItem>) {
-  const adminContext = useAdminContext();
+  const userContext = useUserContext();
   const storeUser = useAppStore((s) => s.user);
 
-  const resolvedTenantId = tenantId ?? adminContext?.activeTenantId ?? storeUser?.tenantId ?? null;
+  const resolvedTenantId = tenantId ?? userContext?.activeTenantId ?? storeUser?.tenantId ?? null;
   const resolvedUserId = userId ?? storeUser?.id ?? storeUser?.username ?? null;
 
   const storageKey = useMemo(

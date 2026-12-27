@@ -170,7 +170,7 @@ export function usePaymentsViewModel({
       const externalReference = reference.trim() || null;
       const paymentFingerprint = JSON.stringify([
         selectedInvoice.id,
-        selectedInvoice.payerPartyId,
+        selectedInvoice.payerContactId,
         selectedInvoice.reservationId,
         selectedInvoice.schedulableResourceId,
         selectedInvoice.currencyCode,
@@ -180,7 +180,7 @@ export function usePaymentsViewModel({
         reason.trim(),
       ]);
       const payment = await moneyRepository.recordPayment({
-        payerPartyId: selectedInvoice.payerPartyId,
+        payerContactId: selectedInvoice.payerContactId,
         reservationId: selectedInvoice.reservationId,
         schedulableResourceId: selectedInvoice.schedulableResourceId,
         facilityResourceProfileId: null,

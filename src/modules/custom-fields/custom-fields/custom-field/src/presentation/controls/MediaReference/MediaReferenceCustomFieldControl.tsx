@@ -41,7 +41,7 @@
  * NOT fence a media value to the caller's tenant; the owner-pair check does,
  * because a tenant-global file has a null owner pair and can never match any
  * record. (This is the same disqualifying property that keeps `identity.user`
- * off `UserReferenceValueTypeHandler`'s allowlist -- `Admin.TenantId` is
+ * off `UserReferenceValueTypeHandler`'s allowlist -- `User.TenantId` is
  * nullable too.)
  *
  * NOTHING ON THIS TIER CAN ASK FOR "MEDIA OWNED BY THIS RECORD", and it is worth

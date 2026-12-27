@@ -68,7 +68,7 @@ describe("core role locale", () => {
   it("keeps the {fields} placeholder in the required-conflict warning, in both languages", () => {
     // The warning names WHICH fields conflict, and the save fails wholesale — so the
     // list is the actionable half. A translation that dropped the placeholder would
-    // tell an admin that "these fields" are required without saying which.
+    // tell a user that "these fields" are required without saying which.
     expect(enRole.restrictedFieldsRequiredConflict).toContain("{fields}");
     expect(arRole.restrictedFieldsRequiredConflict).toContain("{fields}");
   });

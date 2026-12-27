@@ -30,31 +30,31 @@ import { ProfileRoles } from "./ProfileRoles";
 import { ProfileHistory } from "./ProfileHistory";
 import { ProfileDialogs } from "./ProfileDialogs";
 interface ContactProfileViewProps {
-  partyId: string;
+  contactId: string;
 }
 
 /**
- * Comprehensive 360-degree party profile workspace view.
+ * Comprehensive 360-degree contact profile workspace view.
  */
 export const ContactProfileView = React.memo(function ContactProfileView({
-  partyId,
+  contactId,
 }: ContactProfileViewProps) {
-  useModuleLocales(() => import("../../../locales"), "contacts.party");
+  useModuleLocales(() => import("../../../locales"), "contacts.contact");
 
-  const access = useContactProfileAccess(partyId);
-  return <ContactWorkspace key={access.key} partyId={partyId} access={access} />;
+  const access = useContactProfileAccess(contactId);
+  return <ContactWorkspace key={access.key} contactId={contactId} access={access} />;
 });
 function ContactWorkspace({
-  partyId,
+  contactId,
   access,
 }: ContactProfileViewProps & { access: ReturnType<typeof useContactProfileAccess> }) {
   const { t } = useI18n();
   const router = useRouter();
-  const vm = useContactProfileWorkspace(partyId, access);
+  const vm = useContactProfileWorkspace(contactId, access);
   const profile = vm.profile;
 
   // Unify customer-facing breadcrumbs to Contacts and use authorized display name for terminal segment
-  useBreadcrumbOverride(profile?.displayName || t("party.profile.title"));
+  useBreadcrumbOverride(profile?.displayName || t("contact.profile.title"));
 
   const representativesList = React.useMemo(() => {
     if (!profile?.isOrganization) return [];
@@ -81,8 +81,8 @@ function ContactWorkspace({
       <div className="py-8">
         <EmptyState
           icon={AlertTriangle}
-          title={t("party.profile.loadTitle")}
-          description={vm.error?.message || t("party.profile.loadFailed")}
+          title={t("contact.profile.loadTitle")}
+          description={vm.error?.message || t("contact.profile.loadFailed")}
           action={
             <Button
               variant="outline"
@@ -90,7 +90,7 @@ function ContactWorkspace({
               className="gap-2"
             >
               <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-              {t("party.profile.backToDirectory")}
+              {t("contact.profile.backToDirectory")}
             </Button>
           }
         />
@@ -109,7 +109,7 @@ function ContactWorkspace({
           className="gap-1.5 text-xs text-nx-ink-2 hover:text-nx-ink"
         >
           <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-          <span>{t("party.profile.backToDirectory")}</span>
+          <span>{t("contact.profile.backToDirectory")}</span>
         </Button>
       </div>
       <ProfileIdentity vm={vm} profile={profile} representativesList={representativesList} />{" "}
@@ -119,9 +119,9 @@ function ContactWorkspace({
           <div className="flex items-start gap-3">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-nx-warning-strong" />
             <div className="space-y-1">
-              <h4 className="text-sm font-semibold">{t("party.profile.duplicateAlert")}</h4>
+              <h4 className="text-sm font-semibold">{t("contact.profile.duplicateAlert")}</h4>
               <p className="text-xs text-nx-warning-strong">
-                {t("party.profile.duplicateAlertDesc")}{" "}
+                {t("contact.profile.duplicateAlertDesc")}{" "}
                 {profile.mergeCandidates.map((m) => m.reason).join(", ")}
               </p>
             </div>
@@ -137,11 +137,11 @@ function ContactWorkspace({
         <TabsList className="border-nx-line rounded-xl border bg-nx-surface p-1">
           <TabsTrigger value="overview" className="gap-2">
             <User className="h-4 w-4" />
-            <span>{t("party.profile.tabOverview")}</span>
+            <span>{t("contact.profile.tabOverview")}</span>
           </TabsTrigger>
           <TabsTrigger value="contacts" className="gap-2">
             <Phone className="h-4 w-4" />
-            <span>{t("party.profile.tabContacts")}</span>
+            <span>{t("contact.profile.tabContacts")}</span>
             <span className="bg-nx-raised rounded-full px-1.5 py-0.5 text-xs text-nx-ink-3">
               {profile.contactPoints.length}
             </span>
@@ -149,7 +149,7 @@ function ContactWorkspace({
           {profile.isOrganization && (
             <TabsTrigger value="representatives" className="gap-2">
               <Building className="h-4 w-4" />
-              <span>{t("party.profile.tabRepresentatives")}</span>
+              <span>{t("contact.profile.tabRepresentatives")}</span>
               <span className="bg-nx-raised rounded-full px-1.5 py-0.5 text-xs text-nx-ink-3">
                 {representativesList.length}
               </span>
@@ -157,21 +157,21 @@ function ContactWorkspace({
           )}
           <TabsTrigger value="relationships" className="gap-2">
             <Users className="h-4 w-4" />
-            <span>{t("party.profile.tabRelationships")}</span>
+            <span>{t("contact.profile.tabRelationships")}</span>
             <span className="bg-nx-raised rounded-full px-1.5 py-0.5 text-xs text-nx-ink-3">
               {profile.relationships.length}
             </span>
           </TabsTrigger>
           <TabsTrigger value="roles" className="gap-2">
             <Briefcase className="h-4 w-4" />
-            <span>{t("party.profile.tabRoles")}</span>
+            <span>{t("contact.profile.tabRoles")}</span>
             <span className="bg-nx-raised rounded-full px-1.5 py-0.5 text-xs text-nx-ink-3">
               {profile.roles.length}
             </span>
           </TabsTrigger>
           <TabsTrigger value="history" className="gap-2">
             <ShieldCheck className="h-4 w-4" />
-            <span>{t("party.profile.tabAudit")}</span>
+            <span>{t("contact.profile.tabAudit")}</span>
             {vm.permissions.canViewHistory && profile.mergeCandidates.length > 0 && (
               <span className="rounded-full bg-warning/20 px-1.5 py-0.5 text-xs font-bold text-nx-warning-strong">
                 {profile.mergeCandidates.length}

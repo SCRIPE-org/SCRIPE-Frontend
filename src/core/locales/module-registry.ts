@@ -33,7 +33,7 @@ import {
 } from "@modules/monitoring/platform-health/locales";
 
 // ─── Identity ──────────────────────────────────────────
-import { en as adminEn, ar as adminAr } from "@modules/identity/users/locales";
+import { en as userEn, ar as userAr } from "@modules/identity/users/locales";
 import { en as idpEn, ar as idpAr } from "@modules/identity/identity-providers/locales";
 import { en as oauthEn, ar as oauthAr } from "@modules/identity/oauth-apps/locales";
 import { en as permissionsEn, ar as permissionsAr } from "@modules/identity/permissions/locales";
@@ -77,9 +77,9 @@ import {
   ar as tenantPlansAr,
 } from "@modules/entitlements/tenant-plans/locales";
 import {
-  en as userSubscriptionsEn,
-  ar as userSubscriptionsAr,
-} from "@modules/entitlements/user-subscriptions/locales";
+  en as customerAccountSubscriptionsEn,
+  ar as customerAccountSubscriptionsAr,
+} from "@modules/entitlements/customer-account-subscriptions/locales";
 import {
   en as stripeConnectEn,
   ar as stripeConnectAr,
@@ -255,14 +255,14 @@ import { en as catalogPricingEn, ar as catalogPricingAr } from "@modules/catalog
 import { en as financeEn, ar as financeAr } from "@modules/finance/locales";
 
 // ─── Contacts (7 sub-modules) ───────────────────────────────────────────────
-import { en as partyEn, ar as partyAr } from "@modules/contacts/contact/locales";
-import { en as partyRoleEn, ar as partyRoleAr } from "@modules/contacts/contact-role/locales";
+import { en as contactEn, ar as contactAr } from "@modules/contacts/contact/locales";
+import { en as contactRoleEn, ar as contactRoleAr } from "@modules/contacts/contact-role/locales";
 import {
   en as personProfileEn,
   ar as personProfileAr,
 } from "@modules/contacts/person-profile/locales";
-import { en as partyOrgEn, ar as partyOrgAr } from "@modules/contacts/organization-profile/locales";
-import { en as partyRelEn, ar as partyRelAr } from "@modules/contacts/contact-relationship/locales";
+import { en as contactOrgEn, ar as contactOrgAr } from "@modules/contacts/organization-profile/locales";
+import { en as contactRelEn, ar as contactRelAr } from "@modules/contacts/contact-relationship/locales";
 import {
   en as contactPointEn,
   ar as contactPointAr,
@@ -406,7 +406,7 @@ export const allModulesEn: Record<string, unknown> = deepMerge(
   securityEn,
   platformHealthEn,
   // Identity
-  adminEn,
+  userEn,
   idpEn,
   oauthEn,
   permissionsEn,
@@ -426,7 +426,7 @@ export const allModulesEn: Record<string, unknown> = deepMerge(
   subscriptionsEn,
   billingEn,
   tenantPlansEn,
-  userSubscriptionsEn,
+  customerAccountSubscriptionsEn,
   stripeConnectEn,
   platformStripeEn,
   revenueAnalyticsEn,
@@ -490,11 +490,11 @@ export const allModulesEn: Record<string, unknown> = deepMerge(
   workManagementEn,
   analyticsEventsEn,
   // Contacts
-  partyEn,
-  partyRoleEn,
+  contactEn,
+  contactRoleEn,
   personProfileEn,
-  partyOrgEn,
-  partyRelEn,
+  contactOrgEn,
+  contactRelEn,
   contactPointEn,
   mergeCandidateEn,
   // Venue (12 sub-modules)
@@ -566,7 +566,7 @@ export const allModulesAr: Record<string, unknown> = deepMerge(
   securityAr,
   platformHealthAr,
   // Identity
-  adminAr,
+  userAr,
   idpAr,
   oauthAr,
   permissionsAr,
@@ -586,7 +586,7 @@ export const allModulesAr: Record<string, unknown> = deepMerge(
   subscriptionsAr,
   billingAr,
   tenantPlansAr,
-  userSubscriptionsAr,
+  customerAccountSubscriptionsAr,
   stripeConnectAr,
   platformStripeAr,
   revenueAnalyticsAr,
@@ -650,11 +650,11 @@ export const allModulesAr: Record<string, unknown> = deepMerge(
   workManagementAr,
   analyticsEventsAr,
   // Contacts
-  partyAr,
-  partyRoleAr,
+  contactAr,
+  contactRoleAr,
   personProfileAr,
-  partyOrgAr,
-  partyRelAr,
+  contactOrgAr,
+  contactRelAr,
   contactPointAr,
   mergeCandidateAr,
   // Venue (12 sub-modules)

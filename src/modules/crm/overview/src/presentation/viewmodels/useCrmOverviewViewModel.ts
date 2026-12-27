@@ -123,7 +123,7 @@ export function useCrmOverviewViewModel(
             count: stageDeals.length,
             value: stageValue,
             sortOrder: st.sortOrder,
-            requiresVerifiedParty: Boolean(st.requiresVerifiedParty),
+            requiresVerifiedContact: Boolean(st.requiresVerifiedContact),
           };
         });
 

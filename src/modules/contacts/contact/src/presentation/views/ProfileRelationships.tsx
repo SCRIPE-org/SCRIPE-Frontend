@@ -10,12 +10,12 @@ import type { ContactProfilePanel } from "./ContactProfilePanel";
 export function ProfileRelationships({ profile, vm }: ContactProfilePanel) {
   const { t } = useI18n();
   const router = useRouter();
-  const partyId = profile.id;
+  const contactId = profile.id;
   return (
     <TabsContent value="relationships" className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-base font-semibold text-nx-ink">
-          {t("party.profile.tabRelationships")}
+          {t("contact.profile.tabRelationships")}
         </h3>
         {vm.permissions.canManageRelationships && (
           <Button
@@ -24,7 +24,7 @@ export function ProfileRelationships({ profile, vm }: ContactProfilePanel) {
             className="gap-1.5 text-xs"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>{t("party.profile.addRelationship")}</span>
+            <span>{t("contact.profile.addRelationship")}</span>
           </Button>
         )}
       </div>
@@ -32,12 +32,12 @@ export function ProfileRelationships({ profile, vm }: ContactProfilePanel) {
       {profile.relationships.length === 0 ? (
         <EmptyState
           icon={Users}
-          title={t("party.profile.noRelationships")}
+          title={t("contact.profile.noRelationships")}
           description="Establish connections such as parent/guardian, club member, employee, or partner."
           action={
             vm.permissions.canManageRelationships ? (
               <Button variant="outline" onClick={() => vm.setIsAddRelationshipOpen(true)}>
-                {t("party.profile.addRelationship")}
+                {t("contact.profile.addRelationship")}
               </Button>
             ) : undefined
           }
@@ -45,10 +45,10 @@ export function ProfileRelationships({ profile, vm }: ContactProfilePanel) {
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {profile.relationships.map((rel) => {
-            const isOutbound = rel.sourceContactId === partyId;
-            const otherPartyId = isOutbound ? rel.targetContactId : rel.sourceContactId;
-            const relatedInfo = otherPartyId ? vm.relatedPartiesMap[otherPartyId] : undefined;
-            const canNavigate = Boolean(otherPartyId && otherPartyId !== partyId);
+            const isOutbound = rel.sourceContactId === contactId;
+            const otherContactId = isOutbound ? rel.targetContactId : rel.sourceContactId;
+            const relatedInfo = otherContactId ? vm.relatedContactsMap[otherContactId] : undefined;
+            const canNavigate = Boolean(otherContactId && otherContactId !== contactId);
 
             return (
               <Card
@@ -64,15 +64,15 @@ export function ProfileRelationships({ profile, vm }: ContactProfilePanel) {
                       data-testid="relationship-direction-badge"
                     >
                       {isOutbound
-                        ? t("party.profile.outboundRelation")
-                        : t("party.profile.inboundRelation")}
+                        ? t("contact.profile.outboundRelation")
+                        : t("contact.profile.inboundRelation")}
                     </Badge>
                   </div>
                   <div className="truncate text-sm font-medium text-nx-ink">
-                    {relatedInfo?.displayName || otherPartyId}
+                    {relatedInfo?.displayName || otherContactId}
                   </div>
                   <div className="truncate font-mono text-xs text-nx-ink-3">
-                    {t("party.profile.relatedContact")}: {otherPartyId}
+                    {t("contact.profile.relatedContact")}: {otherContactId}
                   </div>
                 </div>
 
@@ -83,9 +83,9 @@ export function ProfileRelationships({ profile, vm }: ContactProfilePanel) {
                       size="sm"
                       className="h-8 gap-1 text-xs"
                       data-testid="relationship-navigate-btn"
-                      onClick={() => router.push(`/contacts/directory/${otherPartyId}`)}
+                      onClick={() => router.push(`/contacts/directory/${otherContactId}`)}
                     >
-                      <span>{t("party.profile.openRelatedProfile")}</span>
+                      <span>{t("contact.profile.openRelatedProfile")}</span>
                       <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
                     </Button>
                   )}
@@ -95,7 +95,7 @@ export function ProfileRelationships({ profile, vm }: ContactProfilePanel) {
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 text-nx-ink-3 hover:text-destructive"
-                      aria-label={`${t("party.deleteTitle")}: ${rel.relationshipType}`}
+                      aria-label={`${t("contact.deleteTitle")}: ${rel.relationshipType}`}
                       onClick={() =>
                         vm.handleRemoveRelationship(rel.id).catch(() => {
                           /* Error already shown by the profile model. */

@@ -20,7 +20,7 @@ export const CUSTOM_FIELDS_PERMISSIONS = {
   // ── Field Groups (Wave 5 row 5.2) ───────────────────────
   // `reorder` is a FIFTH action, not part of the CRUD quartet: the backend
   // gates PUT /field-groups/reorder on its own `custom-field-groups.reorder`
-  // permission, so an admin can be allowed to rename groups without being
+  // permission, so a user can be allowed to rename groups without being
   // allowed to change their order.
   FIELD_GROUP_VIEW: "custom-field-groups.view",
   FIELD_GROUP_CREATE: "custom-field-groups.create",
@@ -36,7 +36,7 @@ export const CUSTOM_FIELDS_PERMISSIONS = {
   // yet, whereas `publish` takes a version live (deprecating the incumbent, so
   // every field bound to it starts offering a different list) and `bind` points
   // a field version at a set version (which can deactivate options a tenant was
-  // offering a moment ago). So an admin can be allowed to curate a set's items
+  // offering a moment ago). So a user can be allowed to curate a set's items
   // without being allowed to release them or to repoint a live field.
   //
   // `create` deliberately has no version-scoped twin: the backend gates BOTH

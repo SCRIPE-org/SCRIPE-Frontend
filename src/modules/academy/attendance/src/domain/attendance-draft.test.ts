@@ -69,7 +69,7 @@ describe("attendance capture draft", () => {
   });
 
   it("clears a draft reason when the status changes to present", () => {
-    const draft = { a: { status: "Medical", reason: "Administrative note" } } as const;
+    const draft = { a: { status: "Medical", reason: "Operational note" } } as const;
     expect(changeAttendanceMark(draft, "a", "Present")).toEqual({
       a: { status: "Present", reason: "" },
     });

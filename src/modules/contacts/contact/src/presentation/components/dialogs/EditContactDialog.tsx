@@ -24,7 +24,7 @@ interface EditContactDialogProps {
 }
 
 /**
- * Modal dialog for editing an existing contact method on a party.
+ * Modal dialog for editing an existing contact method on a contact.
  */
 export function EditContactDialog({
   contact,
@@ -99,7 +99,7 @@ export function EditContactDialog({
                 <Edit3 className="h-5 w-5" />
               </div>
               <DialogTitle>
-                {t("party.dialog.editContactTitle") || "Edit Contact Method"}
+                {t("contact.dialog.editContactPointTitle") || "Edit Contact Method"}
               </DialogTitle>
             </div>
           </DialogHeader>
@@ -116,7 +116,7 @@ export function EditContactDialog({
 
             <div className="grid gap-2">
               <Label htmlFor="edit-contact-type" className="font-medium text-nx-ink">
-                {t("party.dialog.contactType")}
+                {t("contact.dialog.contactType")}
               </Label>
               <Select value={type} onValueChange={setType} disabled={isSubmitting}>
                 <SelectTrigger id="edit-contact-type">
@@ -133,7 +133,7 @@ export function EditContactDialog({
 
             <div className="grid gap-2">
               <Label htmlFor="edit-contact-val" className="font-medium text-nx-ink">
-                {t("party.dialog.contactValue")} <span className="text-destructive">*</span>
+                {t("contact.dialog.contactValue")} <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="edit-contact-val"
@@ -159,23 +159,23 @@ export function EditContactDialog({
                 htmlFor="edit-contact-primary"
                 className="cursor-pointer text-sm font-normal text-nx-ink-2"
               >
-                {t("party.dialog.markAsPrimary")}
+                {t("contact.dialog.markAsPrimary")}
               </Label>
             </div>
           </div>
 
           <DialogFooter className="gap-2 sm:gap-0">
             <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
-              {t("party.dialog.cancel")}
+              {t("contact.dialog.cancel")}
             </Button>
             <Button type="submit" disabled={isSubmitting || !value.trim()}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                  {t("party.dialog.save")}...
+                  {t("contact.dialog.save")}...
                 </>
               ) : (
-                t("party.dialog.save")
+                t("contact.dialog.save")
               )}
             </Button>
           </DialogFooter>

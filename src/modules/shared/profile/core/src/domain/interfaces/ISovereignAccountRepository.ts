@@ -64,14 +64,14 @@ export interface ISovereignAccountRepository {
   ): Promise<{ sessionId: string; rttMilliseconds: number; status: string }>;
   getGovernance(): Promise<SovereignGovernanceSlice>;
   createDelegation(data: {
-    delegateAdminId: string;
+    delegateUserId: string;
     delegateDisplayName: string;
     delegationType: string;
     grantedScopes: string[];
     justification: string;
     startsAtUtc: string;
     expiresAtUtc: string;
-    successionCustodianAdminId?: string | null;
+    successionCustodianUserId?: string | null;
   }): Promise<UserDelegationItem>;
   requestBreakGlass(data: RequestBreakGlassPayload): Promise<UserDelegationItem>;
   revokeDelegation(id: string): Promise<void>;

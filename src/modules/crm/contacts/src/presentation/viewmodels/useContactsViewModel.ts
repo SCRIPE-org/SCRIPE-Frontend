@@ -184,7 +184,7 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
   const refresh = useCallback(() => contactsQuery.refetch().then(() => undefined), [contactsQuery]);
 
   const lookupCandidatePeople = useCallback(async (query?: string) => {
-    return getCrmContainer().accountRepository.lookupCandidateParties(query, "Person");
+    return getCrmContainer().accountRepository.lookupCandidateContacts(query, "Person");
   }, []);
 
   const lookupAccounts = useCallback(async () => {

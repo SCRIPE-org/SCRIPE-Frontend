@@ -6,10 +6,10 @@ import type { DashboardSummary, RecentChange } from "../../domain/entities/Dashb
 export class DashboardMapper {
   static toSummaryEntity(dto: Partial<DashboardSummary>): DashboardSummary {
     return {
-      totalAdmins: dto.totalAdmins ?? 0,
-      activeAdmins: dto.activeAdmins ?? 0,
       totalUsers: dto.totalUsers ?? 0,
       activeUsers: dto.activeUsers ?? 0,
+      totalCustomerAccounts: dto.totalCustomerAccounts ?? 0,
+      activeCustomerAccounts: dto.activeCustomerAccounts ?? 0,
       totalTenants: dto.totalTenants ?? 0,
       activeTenants: dto.activeTenants ?? 0,
       totalRoles: dto.totalRoles ?? 0,
@@ -30,7 +30,7 @@ export class DashboardMapper {
       entityType: dto.entityType ?? null,
       entityId: dto.entityId ?? null,
       username: dto.username ?? null,
-      isAdmin: dto.isAdmin ?? false,
+      isOperationalUser: dto.isOperationalUser ?? false,
       ipAddress: dto.ipAddress ?? null,
       isSuccess: dto.isSuccess ?? false,
       errorMessage: dto.errorMessage ?? null,

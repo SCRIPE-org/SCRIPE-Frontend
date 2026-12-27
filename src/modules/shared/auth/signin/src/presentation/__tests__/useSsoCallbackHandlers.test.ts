@@ -1,7 +1,7 @@
 import { renderHook, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
-  completeAdminLogin,
+  completeUserLogin,
   handleOidcCallback,
   handleSamlCallback,
   type SsoCallbackDeps,
@@ -168,7 +168,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
       requires2FA: true,
       twoFactorPendingToken: "pending-oidc-2fa-ticket",
       staySignedIn: true,
-      email: "admin@ahly.club",
+      email: "user@ahly.club",
     });
 
     await handleOidcCallback(
@@ -180,7 +180,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     expect(ctx.setTwoFactorPending).toHaveBeenCalledWith({
       token: "pending-oidc-2fa-ticket",
       staySignedIn: true,
-      email: "admin@ahly.club",
+      email: "user@ahly.club",
       principalType: "user",
     });
     expect(ctx.setState).toHaveBeenCalledWith("two_factor");
@@ -223,7 +223,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
       accessToken: "",
       linked: true,
       providerName: "Google",
-      email: "admin@scripe.org",
+      email: "user@scripe.org",
     });
 
     await handleOidcCallback(
@@ -261,9 +261,9 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
   it("useTokenLogin enforces Tier 0 gates and routes through / (preserving ?redirect=) instead of legacy /overview", async () => {
     mockGetCurrentPrincipal.mockResolvedValue({
       id: "u-1",
-      email: "admin@ahly.club",
+      email: "user@ahly.club",
       permissions: ["tenants.view"],
-      roles: ["TenantAdmin"],
+      roles: ["TenantUser"],
     } as unknown as User);
 
     const { result } = renderHook(() => useTokenLogin());
@@ -283,7 +283,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     expect(mockSetAuth).toHaveBeenCalledWith(
       expect.objectContaining({ id: "u-1" }),
       ["tenants.view"],
-      ["TenantAdmin"],
+      ["TenantUser"],
       true,
     );
     expect(mockSetSubscriptionInfo).toHaveBeenCalledWith("Active", null, "Enterprise");
@@ -359,16 +359,16 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     vi.useRealTimers();
   });
 
-  it("completeAdminLogin enforces Tier 0 gates and routes through '/' cleanly", async () => {
+  it("completeUserLogin enforces Tier 0 gates and routes through '/' cleanly", async () => {
     vi.useFakeTimers();
     const ctx = buildDeps();
     ctx.getCurrentPrincipal.mockResolvedValue({
       id: "adm-sso",
       permissions: ["dashboard.view"],
-      roles: ["TenantAdmin"],
+      roles: ["TenantUser"],
     } as unknown as User);
 
-    await completeAdminLogin(
+    await completeUserLogin(
       "sso-jwt-1",
       { status: "Active", mustChangePassword: false },
       ctx.deps,
@@ -378,7 +378,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     expect(ctx.redirectTo).toHaveBeenCalledWith("/");
 
     ctx.redirectTo.mockClear();
-    await completeAdminLogin(
+    await completeUserLogin(
       "sso-jwt-2",
       { status: "PendingPayment", mustChangePassword: false },
       ctx.deps,
@@ -388,7 +388,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     expect(ctx.redirectTo).toHaveBeenCalledWith("/activate-workspace");
 
     ctx.redirectTo.mockClear();
-    await completeAdminLogin(
+    await completeUserLogin(
       "sso-jwt-3",
       { status: "PendingPayment", mustChangePassword: true },
       ctx.deps,
@@ -453,13 +453,13 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     vi.useFakeTimers();
     const ctx = buildDeps();
     ctx.getCurrentPrincipal.mockResolvedValueOnce({
-      id: "admin-1",
+      id: "user-1",
       permissions: ["customer-accounts.view"],
-      roles: ["TenantAdmin"],
+      roles: ["TenantUser"],
     } as unknown as User);
     ctx.completeCallback.mockResolvedValueOnce({
       type: "user",
-      accessToken: "admin-sso-jwt",
+      accessToken: "user-sso-jwt",
       mustChangePassword: false,
       requireMfaEnrollment: true,
       subscriptionStatus: "PendingPayment",

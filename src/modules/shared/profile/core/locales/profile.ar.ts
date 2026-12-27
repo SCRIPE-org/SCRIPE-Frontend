@@ -80,6 +80,10 @@ export const ar = {
       twoFactorCode: "رمز التحقق الثنائي",
       twoFactorCodeHint: "أدخل رمز تطبيق المصادقة أو رمزاً احتياطياً",
       twoFactorCodePlaceholder: "أدخل رمز التحقق أو الرمز الاحتياطي",
+      customerEnrollment: "أعدّ تطبيق المصادقة للمتابعة إلى حسابك.",
+      customerSetupFailed: "تعذر بدء الإعداد. حاول مرة أخرى أو سجّل الخروج.",
+      customerRefreshFailed:
+        "اكتمل إعداد تطبيق المصادقة. أعد محاولة تحديث الجلسة أو سجّل الدخول من جديد.",
       mfaEnrollRequiredTitle: "المصادقة الثنائية مطلوبة",
       mfaEnrollRequiredDesc:
         "تتطلب سياسة أمان مساحة العمل تفعيل المصادقة الثنائية أو تسجيل مفتاح مرور قبل الوصول إلى الصفحات الأخرى.",
@@ -200,7 +204,7 @@ export const ar = {
         pairedMobileDesc: "لا توجد جلسات نشطة لتطبيق الهاتف. سجل الدخول في تطبيق الهاتف لربط جهازك.",
         modalTitle: "ربط تطبيق الهاتف",
         modalDesc: "اتبع هذه الخطوات البسيطة لربط تطبيق هاتفك وتفعيل المصادقة برمز QR.",
-        step1: "قم بتنزيل وتثبيت تطبيق **SCRIPE Mobile Administrator** على جهازك.",
+        step1: "قم بتنزيل وتثبيت تطبيق **SCRIPE Mobile Operator** على جهازك.",
         step2: "افتح التطبيق وسجل الدخول ببياناتك مرة واحدة لتهيئة عملية الاقتران.",
         step3:
           "سيقترن جهازك تلقائياً بجلسة الإدارة. يمكنك الآن مسح رمز QR على شاشة تسجيل الدخول لتخطي كلمات المرور يدوياً.",
@@ -908,7 +912,7 @@ export const ar = {
         athletesRead: "اللاعبون والاختبارات (قراءة)",
         tacticsRead: "المرافق والعمليات (قراءة)",
         pitchWrite: "إدارة علاقات العملاء والمبيعات (كتابة)",
-        adminAll: "صلاحيات المشرف الكاملة (*)",
+        userAll: "صلاحيات المشرف الكاملة (*)",
       },
     },
     common: {
@@ -1041,7 +1045,7 @@ export const ar = {
       enterPasswordLabel: "تأكيد كلمة مرور الحساب الحالية",
       newEmailLabel: "عنوان البريد الإلكتروني المؤسسي الجديد",
       newUsernameLabel: "معرف اسم المستخدم الفريد الجديد",
-      newEmailPlaceholder: "admin@organization.com",
+      newEmailPlaceholder: "user@organization.com",
       newUsernamePlaceholder: "username.handle",
       otpDispatchTitle: "رمز التحقق الفوري (ScripeEmailTheme / SMS)",
       otpDispatchBody:
@@ -1373,7 +1377,7 @@ export const ar = {
       startupTargetNoResults: "لم يتم العثور على وجهة مطابقة.",
       startupUnknownFallbackReason: "الوجهة غير متاحة في السياق الحالي",
       scopeBannerLabel: "ينطبق على:",
-      scopeBannerSuperAdminNote: "يتجاوز المشرفون الأعلون قيود فرض صفحات البدء للأدوار.",
+      scopeBannerSuperUserNote: "يتجاوز المشرفون الأعلون قيود فرض صفحات البدء للأدوار.",
       workspaceEntriesTitle: "صفحات بدء مساحات العمل",
       workspaceEntriesDesc:
         "اختر الصفحة المصرح بها التي تفتح أولاً عند دخول كل مساحة عمل في هذا السياق.",

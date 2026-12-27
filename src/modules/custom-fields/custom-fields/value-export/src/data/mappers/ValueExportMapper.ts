@@ -9,7 +9,7 @@
  * Same reasoning as `DefinitionExportMapper`: a property dropped on the file direction costs a
  * wrong size or name in one sentence. A property dropped on the ERROR direction costs the
  * `errorCode`, and without it the row-cap refusal, the unknown-entity-type refusal and the
- * forbidden-view-permission refusal all collapse into "something broke" — which sends an admin
+ * forbidden-view-permission refusal all collapse into "something broke" — which sends a user
  * hunting a fault that does not exist while their real (and actionable) situation goes unnamed.
  *
  * WHY EVERY MAPPING IS WRITTEN OUT INSTEAD OF SPREAD

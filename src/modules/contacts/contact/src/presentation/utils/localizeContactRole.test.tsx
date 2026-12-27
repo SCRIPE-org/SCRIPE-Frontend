@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { localizeContactRole } from "./localizeContactRole";
 import { ContactStatsCards } from "../components/ContactStatsCards";
-import { ar as partyAr } from "../../../locales/contact.ar";
+import { ar as contactAr } from "../../../locales/contact.ar";
 
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({
@@ -14,7 +14,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
 
 function arTranslate(key: string): string {
   const parts = key.split(".");
-  let cur: unknown = partyAr;
+  let cur: unknown = contactAr;
   for (const part of parts) {
     if (cur && typeof cur === "object" && part in (cur as Record<string, unknown>)) {
       cur = (cur as Record<string, unknown>)[part];

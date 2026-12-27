@@ -41,13 +41,13 @@ export interface WorkspaceChoice {
   tenantName: string;
   /** Logo URL for branding */
   logoUrl: string | null;
-  /** True if this is the platform/super-admin workspace (no tenant scope) */
-  isPlatformAdmin: boolean;
+  /** True if this is the platform/super-user workspace (no tenant scope) */
+  isPlatformUser: boolean;
   /** False means account first-time setup is pending — card shown disabled */
   isActivated: boolean;
   /**
    * True when the workspace cannot be entered for an operational reason:
-   * tenant is suspended/cancelled, or the admin account is deactivated.
+   * tenant is suspended/cancelled, or the user account is deactivated.
    * Distinct from isActivated (which is specifically for pending first-time setup).
    */
   isDisabled?: boolean;
@@ -76,7 +76,7 @@ export interface WorkspaceChoice {
 }
 
 /**
- * Thrown when the email belongs to multiple tenant admins.
+ * Thrown when the email belongs to multiple tenant users.
  * Credentials have been validated ✓ — no tokens issued yet.
  * The UI catches this to show the workspace picker and re-call login
  * with the selected tenantId.

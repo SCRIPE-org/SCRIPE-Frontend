@@ -65,7 +65,7 @@ test.describe("SCRIPE Academy Full Evidence Capture & Persona Verification", () 
     // Set Desktop viewport 1440x900
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    // Login as tenant admin
+    // Login as tenant user
     await loginUser(page, "uat.tenantadmin@hilal.local");
 
     // ── 1A. Hub Desktop English

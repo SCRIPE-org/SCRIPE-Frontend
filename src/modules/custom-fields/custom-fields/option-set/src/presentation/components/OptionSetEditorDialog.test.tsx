@@ -9,7 +9,7 @@
  *
  *   1. THE SCOPE REPORT IS A CLAIM ABOUT WHO INHERITS THE SET. `OptionSetResponse` carries no
  *      `isGlobal`; `isPlatformOwned` (server-derived from `TenantId == null`) is the only scope signal
- *      that exists. A tenant-scoped set reported as "Global" is not a cosmetic bug -- the admin
+ *      that exists. A tenant-scoped set reported as "Global" is not a cosmetic bug -- the user
  *      concludes every tenant already inherits the list and never creates the per-tenant set they
  *      opened the dialog for. Nothing on screen looks broken. So the assertions below pin the ABSENCE
  *      of `optionSet.badge.global` as hard as they pin the presence of `badge.platformOwned`.
@@ -32,7 +32,7 @@
  *   4. THE RESEED EFFECT IS KEYED ON IDENTITY ON PURPOSE. `[open, optionSet?.id]` rather than the
  *      entity object, so a background refetch producing an equal-but-new `OptionSet` cannot wipe out
  *      typing in progress. Widening those deps is a one-character change with no visible symptom
- *      until an admin loses a sentence they were mid-way through.
+ *      until a user loses a sentence they were mid-way through.
  *
  * `t` ECHOES ITS KEY AND CARRIES ITS PARAMS
  * ----------------------------------------
@@ -265,7 +265,7 @@ describe("stableKey input", () => {
   it("lowercases as it is typed, so the value and the pattern can never disagree", () => {
     renderDialog();
 
-    // Without this the pattern would reject `Training_Intensity` on submit for a reason the admin
+    // Without this the pattern would reject `Training_Intensity` on submit for a reason the user
     // cannot see, and an import matching on the key would miss a set that looks right on screen.
     const input = typeKey("Training_Intensity");
 
@@ -277,7 +277,7 @@ describe("stableKey input", () => {
     renderDialog();
 
     // Pinned as the numbers the server enforces, not as whatever the constants happen to say: a drift
-    // here is a 400 the admin sees only after typing a full description.
+    // here is a 400 the user sees only after typing a full description.
     expect(OPTION_SET_STABLE_KEY_MAX_LENGTH).toBe(100);
     expect(OPTION_SET_LABEL_MAX_LENGTH).toBe(200);
     expect(OPTION_SET_DESCRIPTION_MAX_LENGTH).toBe(1000);
@@ -357,7 +357,7 @@ describe("read-only arm", () => {
       readOnlyReason: "platformOwned",
     });
 
-    // An admin who opened this wants to know WHICH list is off limits, and the key is what a binding
+    // An user who opened this wants to know WHICH list is off limits, and the key is what a binding
     // and an export quote.
     expect(screen.getByText("bcp-47-languages")).toBeInTheDocument();
     expect(screen.getByText("Languages")).toBeInTheDocument();
@@ -375,7 +375,7 @@ describe("reseeding when the dialog is reused", () => {
     fireEvent.change(labelEnInput(), { target: { value: "Session intensity" } });
 
     // A background refetch: same id, brand-new object identity, same server values. Widening the
-    // effect deps to the entity (or to the individual fields) discards the admin's typing here.
+    // effect deps to the entity (or to the individual fields) discards the user's typing here.
     rerender(<OptionSetEditorDialog {...props} optionSet={optionSetFixture({ id: "set-1" })} />);
 
     expect(labelEnInput()).toHaveValue("Session intensity");
@@ -522,7 +522,7 @@ describe("server refusal", () => {
       errorMessage: "A set with the key iso-3166-1-countries already exists.",
     });
 
-    // role="alert" because the admin's focus is on Save by the time a 409 arrives, and a toast would
+    // role="alert" because the user's focus is on Save by the time a 409 arrives, and a toast would
     // outlive the dialog and land next to a form they can no longer see.
     //
     // `getAllBy` rather than `getBy`: `Alert` carries role="alert" on its own wrapper and the dialog

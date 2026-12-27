@@ -1,7 +1,7 @@
 /**
  * PayoutsView — Thin orchestrator (architecture-compliant)
  *
- * Pattern matches: AdminsView, TenantsView, EditionsView.
+ * Pattern matches: UsersView, TenantsView, EditionsView.
  * Each sub-component calls useI18n() internally — t is never passed as a prop.
  * useModuleLocales() is called once here at the top.
  */

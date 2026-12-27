@@ -155,7 +155,7 @@ describe("Governed Neutral Auth Shell & Realm Hardening (SCRIPE-1113)", () => {
       isDisabled: false,
       isLocked: false,
       isPasswordVerified: false,
-      isPlatformAdmin: false,
+      isPlatformUser: false,
     } as WorkspaceChoice;
 
     render(
@@ -182,7 +182,7 @@ describe("Governed Neutral Auth Shell & Realm Hardening (SCRIPE-1113)", () => {
       isDisabled: false,
       isLocked: false,
       isPasswordVerified: false,
-      isPlatformAdmin: false,
+      isPlatformUser: false,
     } as WorkspaceChoice;
 
     render(

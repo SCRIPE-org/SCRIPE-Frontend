@@ -71,11 +71,11 @@ export function useOptionSetVersionEditor({
   const { optionSetRepository } = getCustomFieldsContainer();
   const { t } = useI18n();
   const queryClient = useQueryClient();
-  const { hasPermission, isSuperAdmin } = usePermissions();
+  const { hasPermission, isSuperUser } = usePermissions();
   const { isInTenantWorld } = useTenantContext();
 
   const canUpdate = hasPermission(CUSTOM_FIELDS_PERMISSIONS.OPTION_SET_UPDATE);
-  const isPlatformContext = isSuperAdmin && !isInTenantWorld;
+  const isPlatformContext = isSuperUser && !isInTenantWorld;
 
   const [rows, setRows] = useState<OptionSetItemDraft[]>([]);
   const [baseline, setBaseline] = useState<OptionSetItemDraft[]>([]);

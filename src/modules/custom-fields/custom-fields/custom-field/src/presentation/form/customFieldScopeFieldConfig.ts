@@ -14,8 +14,8 @@ export const CUSTOM_FIELD_SCOPE_FIELD_NAME = "scope";
  * Builds the one scope control shared by the standalone definitions page and
  * inline host-form drawers.
  *
- * For Platform SuperAdmins (outside tenant context):
- * - Renders a clean Switch "Global (all tenants)" allowing SuperAdmin to choose
+ * For Platform SuperUsers (outside tenant context):
+ * - Renders a clean Switch "Global (all tenants)" allowing SuperUser to choose
  *   whether the definition is global across all tenants or platform-only.
  *
  * For Tenant context:

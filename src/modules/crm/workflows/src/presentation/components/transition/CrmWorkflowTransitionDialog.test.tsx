@@ -19,9 +19,9 @@ vi.mock("../../../../di", () => ({
     entityLookup: {
       searchEntities: vi.fn().mockResolvedValue([
         {
-          id: "enc_party_1",
-          partyId: "enc_party_1",
-          kind: "party",
+          id: "enc_contact_1",
+          canonicalContactId: "enc_contact_1",
+          kind: "canonicalContact",
           label: "Al-Ahli Club",
           isVerified: true,
         },
@@ -38,7 +38,7 @@ function makeEvalResult(
     allowed: true,
     status: "allowed_screen_required",
     requiresScreen: true,
-    requiresVerifiedParty: false,
+    requiresVerifiedContact: false,
     requiresFinancialForecast: true,
     requiresCloseNotes: false,
     requiresLossReason: false,
@@ -118,7 +118,7 @@ describe("CrmWorkflowTransitionDialog", () => {
     });
   });
 
-  it("renders CrmEntitySearchSelect for partyId/contactId/accountId/ownerUserId and validates discount + custom:* gates", async () => {
+  it("renders CrmEntitySearchSelect for canonicalContactId/contactId/accountId/ownerUserId and validates discount + custom:* gates", async () => {
     const onSubmit = vi.fn().mockResolvedValue(true);
     render(
       <CrmWorkflowTransitionDialog
@@ -129,9 +129,9 @@ describe("CrmWorkflowTransitionDialog", () => {
         fromStageKey="default.qualification"
         toStageKey="default.proposal"
         evalResult={makeEvalResult({
-          requiresVerifiedParty: true,
+          requiresVerifiedContact: true,
           requiredFields: [
-            "partyId",
+            "canonicalContactId",
             "contactId",
             "accountId",
             "ownerUserId",
@@ -147,7 +147,7 @@ describe("CrmWorkflowTransitionDialog", () => {
       />,
     );
 
-    expect(screen.getByTestId("crm-transition-party-select")).toBeInTheDocument();
+    expect(screen.getByTestId("crm-transition-canonical-contact-select")).toBeInTheDocument();
     expect(screen.getByTestId("crm-transition-contact-select")).toBeInTheDocument();
     expect(screen.getByTestId("crm-transition-account-select")).toBeInTheDocument();
     expect(screen.getByTestId("crm-transition-owner-select")).toBeInTheDocument();

@@ -117,7 +117,7 @@ export function useClickToBookSubmission({
 
       const draft = await bookingRepository.createDraft({
         resourceId: selectedResource.id,
-        customerPartyId: selectedCustomer.id,
+        customerContactId: selectedCustomer.id,
         requestedStartUtc: startUtc,
         requestedEndUtc: endUtc,
         quantity: 1,

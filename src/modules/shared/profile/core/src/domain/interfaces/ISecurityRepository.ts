@@ -157,6 +157,8 @@ export interface ISecurityRepository {
   emergencyLockdown(): Promise<void>;
 
   // 2FA Management
+  enableCustomerAccount2FA(): Promise<Enable2FAResult>;
+  confirmCustomerAccount2FA(code: string): Promise<void>;
   enable2FA(): Promise<Enable2FAResult>;
   confirm2FA(code: string): Promise<void>;
   disable2FA(password: string, twoFactorCode: string): Promise<void>;

@@ -9,7 +9,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({ t: (key: string) => key, language: "en", direction: "ltr" }),
 }));
 
-const customer = { id: "party-1", type: "Person", displayName: "Mona Hassan" };
+const customer = { id: "contact-1", type: "Person", displayName: "Mona Hassan" };
 
 function makeContainer() {
   return {
@@ -62,7 +62,7 @@ describe("useVenueCustomersViewModel customer-create intent", () => {
     container.customerRepository.create
       .mockRejectedValueOnce(new Error("response lost after commit"))
       .mockResolvedValueOnce(customer)
-      .mockResolvedValueOnce({ ...customer, id: "party-2" });
+      .mockResolvedValueOnce({ ...customer, id: "contact-2" });
     vi.mocked(getVenueContainer).mockReturnValue(container as never);
 
     const { result } = renderHook(() => useVenueCustomersViewModel());
@@ -156,7 +156,7 @@ describe("useVenueCustomersViewModel pagination & customer booking history", () 
     });
 
     expect(container.bookingRepository.getCustomerReservations).toHaveBeenCalledWith(
-      "party-1",
+      "contact-1",
       1,
       50,
     );

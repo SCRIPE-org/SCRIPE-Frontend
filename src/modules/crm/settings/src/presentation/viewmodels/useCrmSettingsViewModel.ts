@@ -67,7 +67,7 @@ export interface CrmSettingsCardModel extends CrmSettingsDraftState {
   setAutoConvertToBase: (enabled: boolean) => void;
   setShowOriginalCurrencyOnConverted: (enabled: boolean) => void;
   setStageGateStrictness: (mode: CrmStageGateStrictness) => void;
-  setRequirePartyOnProposal: (required: boolean) => void;
+  setRequireContactOnProposal: (required: boolean) => void;
   setRequireCloseNotesOnWin: (required: boolean) => void;
   setDefaultLeadSource: (source: string) => void;
   setSlaLeadResponseHours: (hours: number) => void;

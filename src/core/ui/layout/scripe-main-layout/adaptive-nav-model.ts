@@ -12,7 +12,7 @@
  *      5. `drill-down`      — deep contextual subtree navigated inside the single sidebar
  *  - Filters out obsolete legacy `/customization*` routes (`EX-01` governed navigation).
  *  - Provides deterministic F5 / deep-link active-node, ancestor-expansion, drill-down,
- *    and breadcrumb resolution across Admin, HRMS, Finance, and arbitrary module trees.
+ *    and breadcrumb resolution across User, HRMS, Finance, and arbitrary module trees.
  */
 
 import type { MenuItem, WorkspaceGroup } from "@core/navigation";
@@ -326,7 +326,7 @@ export function findFirstNavigableHref(node: AdaptiveNavNode): string | null {
  *
  * Resolution precedence:
  *  1. Exact normalized href match anywhere in the tree (deepest match wins on ties).
- *  2. Longest boundary-safe prefix match (`/admin/users/42` -> `/admin/users`).
+ *  2. Longest boundary-safe prefix match (`/user/users/42` -> `/user/users`).
  */
 export function resolveAdaptiveActiveRoute(
   nodes: readonly AdaptiveNavNode[],
@@ -399,7 +399,7 @@ export function resolveAdaptiveActiveRoute(
     .map((n) => n.id);
 
   // If the matched route sits inside a root contextual drill-down node (depth >= 2 subtree)
-  // and is below the root itself (e.g., `/admin/identity/roles` or `/hrms/payroll/runs`),
+  // and is below the root itself (e.g., `/user/identity/roles` or `/hrms/payroll/runs`),
   // auto-hydrate contextual drill-down on F5 / deep-link!
   const rootNode = ancestryNodes[0];
   const drillDownNodeId =
@@ -415,16 +415,16 @@ export function resolveAdaptiveActiveRoute(
   };
 }
 
-/** Finds the primary unlocked Admin workspace key (lowest `workspaceSortOrder`). */
-export function resolveAdaptivePrimaryAdminKey(
+/** Finds the primary unlocked User workspace key (lowest `workspaceSortOrder`). */
+export function resolveAdaptivePrimaryUserKey(
   workspaces: readonly Pick<
     WorkspaceGroup,
-    "workspaceKey" | "isAdminWorkspace" | "isLocked" | "workspaceSortOrder"
+    "workspaceKey" | "isOperationalUserWorkspace" | "isLocked" | "workspaceSortOrder"
   >[],
 ): string | null {
   return (
     workspaces
-      .filter((ws) => ws.isAdminWorkspace && !ws.isLocked)
+      .filter((ws) => ws.isOperationalUserWorkspace && !ws.isLocked)
       .sort((a, b) => (a.workspaceSortOrder ?? 0) - (b.workspaceSortOrder ?? 0))[0]?.workspaceKey ??
     null
   );

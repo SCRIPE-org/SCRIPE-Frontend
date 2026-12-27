@@ -4,7 +4,7 @@ import { useAppStore } from "@core/store/useAppStore";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useNavigation } from "@core/providers/navigation-provider";
 import { usePermissions } from "@core/hooks/use-permissions";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { extractEligibleDeepLink, getSafeRedirectPath } from "@core/common/redirect-safety";
 import {
   getRouteAvailability,
@@ -20,7 +20,7 @@ function HomePageResolver() {
   const searchParams = useSearchParams();
   const { refreshNavigation } = useNavigation();
   const { canAccessPage } = usePermissions();
-  const { activeTenantId } = useAdminContext();
+  const { activeTenantId } = useUserContext();
   const username = useAppStore((s) => s.user?.username ?? "");
   const contextKey = `${activeTenantId ?? "platform"}:${username}`;
 

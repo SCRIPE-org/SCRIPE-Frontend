@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { readPersistedAppPrincipalKey } from "@core/common/active-principal";
 import { useAppStore } from "@core/store/useAppStore";
 import {
   buildPostAuthEntryUrl,
@@ -64,10 +65,23 @@ describe("redirect-safety hardening", () => {
   });
 });
 
-describe("useAppStore defaultRedirectPath non-persistence", () => {
+describe("useAppStore session persistence", () => {
   beforeEach(() => {
-    localStorage.clear();
+    const storage = new Map<string, string>();
+    vi.mocked(localStorage.getItem).mockImplementation((key) => storage.get(key) ?? null);
+    vi.mocked(localStorage.setItem).mockImplementation((key, value) => {
+      storage.set(key, value);
+    });
+    vi.mocked(localStorage.removeItem).mockImplementation((key) => {
+      storage.delete(key);
+    });
     useAppStore.getState().logout();
+  });
+
+  afterEach(() => {
+    vi.mocked(localStorage.getItem).mockReset();
+    vi.mocked(localStorage.setItem).mockReset();
+    vi.mocked(localStorage.removeItem).mockReset();
   });
 
   it("does not persist defaultRedirectPath in app-storage partialize and ignores legacy persisted values", () => {
@@ -87,28 +101,95 @@ describe("useAppStore defaultRedirectPath non-persistence", () => {
     expect(merged.tenantCode).toBe("AHLY");
   });
 
-  it("drops v1/unversioned auth state when migrating app-storage to schema version 2", () => {
-    const migrate = useAppStore.persist.getOptions().migrate!;
-    const migrated = migrate(
-      {
+  const login = {
+    sidebarOpen: false,
+    density: "compact",
+    isAuthenticated: true,
+    principalType: "user",
+    user: { id: "account-1", tenantId: "t-1" },
+    permissions: ["users.view"],
+    roles: [{ id: "role-1" }],
+    restrictedFields: { Contact: ["salary"] },
+    tenantCode: "T1",
+    mustChangePassword: true,
+    requireMfaEnrollment: true,
+  };
+
+  it.each([undefined, null, "2", 0, 1, 3])(
+    "restores only preferences when app-storage version is %s",
+    async (version) => {
+      localStorage.setItem("app-storage", JSON.stringify({ version, state: login }));
+      expect(readPersistedAppPrincipalKey()).toBeNull();
+      await useAppStore.persist.rehydrate();
+      expect(useAppStore.getState()).toMatchObject({
         sidebarOpen: false,
         density: "compact",
-        isAuthenticated: true,
-        principalType: "user",
-        user: { id: "legacy-customer-id", tenantId: "t-1" },
-        permissions: ["users.view"],
-        mustChangePassword: true,
-      },
-      1,
-    ) as unknown as Record<string, unknown>;
-    expect(migrated.sidebarOpen).toBe(false);
-    expect(migrated.density).toBe("compact");
-    expect(migrated.isAuthenticated).toBe(false);
-    expect(migrated.principalType).toBeNull();
-    expect(migrated.user).toBeNull();
-    expect(migrated.permissions).toEqual([]);
-    expect(migrated.mustChangePassword).toBe(false);
+        isAuthenticated: false,
+        principalType: null,
+        user: null,
+        permissions: [],
+        roles: [],
+        restrictedFields: {},
+        tenantCode: null,
+        mustChangePassword: false,
+        requireMfaEnrollment: false,
+      });
+      expect(readPersistedAppPrincipalKey()).toBeNull();
+    },
+  );
+
+  it.each([
+    { principalType: undefined },
+    { principalType: "unknown" },
+    { user: { id: "account-1", tenantId: "t-1", isOperationalUser: false } },
+    {
+      principalType: "customer_account",
+      user: { id: "account-1", tenantId: "t-1", isSuperUser: true },
+    },
+    { isAuthenticated: "false" },
+    { isAuthenticated: false },
+    { user: { id: " " } },
+    { principalType: "customer_account", user: { id: "account-1", tenantId: null } },
+  ])("rejects ambiguous v2 login hints during rehydration (%o)", async (fields) => {
+    useAppStore.setState({
+      isAuthenticated: true,
+      principalType: "user",
+      mustChangePassword: true,
+    });
+    localStorage.setItem(
+      "app-storage",
+      JSON.stringify({ version: 2, state: { ...login, ...fields } }),
+    );
+    const persistedKey = readPersistedAppPrincipalKey();
+    await useAppStore.persist.rehydrate();
+    expect(useAppStore.getState()).toMatchObject({
+      isAuthenticated: false,
+      principalType: null,
+      user: null,
+      permissions: [],
+      roles: [],
+      restrictedFields: {},
+    });
+    expect(persistedKey).toBeNull();
+    expect(readPersistedAppPrincipalKey()).toBeNull();
   });
+
+  it.each(["customer_account", "user"])(
+    "restores v2 %s login hints and mandatory locks without changing family",
+    async (principalType) => {
+      const state = { ...login, principalType };
+      localStorage.setItem("app-storage", JSON.stringify({ version: 2, state }));
+      const expectedKey = "v2:" + principalType + ":t-1:account-1";
+      expect(readPersistedAppPrincipalKey()).toBe(expectedKey);
+      await useAppStore.persist.rehydrate();
+      expect(useAppStore.getState()).toMatchObject(
+        principalType === "user"
+          ? state
+          : { ...state, permissions: [], roles: [], restrictedFields: {} },
+      );
+      expect(readPersistedAppPrincipalKey()).toBe(expectedKey);
+    },
+  );
 });
 
 describe("useAppStore.setAuth empty array preservation", () => {
@@ -119,21 +200,21 @@ describe("useAppStore.setAuth empty array preservation", () => {
   it("replaces previous permissions and restrictedFields with explicit empty values instead of inheriting stale state", () => {
     const initialUser = {
       id: "u-1",
-      username: "admin",
-      roles: [{ id: "r-1", roleCode: "ADMIN", roleName: "Admin" }],
+      username: "user",
+      roles: [{ id: "r-1", roleCode: "USER", roleName: "User" }],
       permissions: ["tenants.delete", "roles.manage"],
-      restrictedFields: { Party: ["salary"] },
+      restrictedFields: { Contact: ["salary"] },
     } as any;
 
     useAppStore
       .getState()
       .setAuth(initialUser, ["tenants.delete", "roles.manage"] as any, [], true);
     expect(useAppStore.getState().permissions).toEqual(["tenants.delete", "roles.manage"]);
-    expect(useAppStore.getState().restrictedFields).toEqual({ Party: ["salary"] });
+    expect(useAppStore.getState().restrictedFields).toEqual({ Contact: ["salary"] });
 
     const updatedUser = {
       id: "u-1",
-      username: "admin",
+      username: "user",
       roles: [],
       permissions: [],
     } as any;

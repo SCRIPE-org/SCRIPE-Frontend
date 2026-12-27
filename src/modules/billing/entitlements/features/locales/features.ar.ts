@@ -29,7 +29,7 @@ export const ar = {
       displayNameAr: "الاسم المعروض (عربي)",
       category: "الفئة",
       name: "اسم الميزة",
-      namePlaceholder: "مثال: Identity.MaxAdminsPerTenant",
+      namePlaceholder: "مثال: Identity.MaxUsersPerTenant",
       featureKeyHelp: "استخدم المفتاح الكامل المطابق للمفتاح المرجعي في سياسات التطبيق.",
       valueType: "نوع القيمة",
       defaultValue: "القيمة الافتراضية",

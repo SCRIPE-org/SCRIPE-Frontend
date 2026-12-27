@@ -18,7 +18,7 @@ import { Check, ChevronRight, Clock, Home, RotateCcw, SlidersHorizontal } from "
 import { buildSearchIndex, type SearchableItem } from "@core/navigation/search";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useAppStore } from "@core/store/useAppStore";
 import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
 import type { WorkspaceGroup } from "@core/navigation";
@@ -53,7 +53,7 @@ export function AdaptiveSearchPalette({
   const { t, language, direction } = useI18n();
   const router = useRouter();
   const pathname = usePathname() ?? "";
-  const { activeTenantId } = useAdminContext();
+  const { activeTenantId } = useUserContext();
   const userId = useAppStore((s) => s.user?.id ?? s.user?.username ?? null);
   const cachedWorkspaces = useNavigationStore((s) => s.workspaces);
   const routeDescriptors = useNavigationStore((s) => s.routeDescriptors);

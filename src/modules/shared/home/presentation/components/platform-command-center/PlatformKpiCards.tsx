@@ -15,8 +15,8 @@ interface PlatformKpiCardsProps {
   kpis?: {
     totalTenants: number;
     activeTenants: number;
-    totalAdmins: number;
-    activeAdmins: number;
+    totalUsers: number;
+    activeUsers: number;
     failedLogins24h: number;
     degradedCount: number;
     overallHealthScore: string;
@@ -34,8 +34,8 @@ export function PlatformKpiCards({
 
   const totalTenants = propKpis?.totalTenants ?? summary?.totalTenants ?? 0;
   const activeTenants = propKpis?.activeTenants ?? summary?.activeTenants ?? 0;
-  const totalAdmins = propKpis?.totalAdmins ?? summary?.totalAdmins ?? 0;
-  const activeAdmins = propKpis?.activeAdmins ?? summary?.activeAdmins ?? 0;
+  const totalUsers = propKpis?.totalUsers ?? summary?.totalUsers ?? 0;
+  const activeUsers = propKpis?.activeUsers ?? summary?.activeUsers ?? 0;
   const securityIncidents = propKpis?.failedLogins24h ?? summary?.failedLogins24h ?? 0;
   const degradedCount =
     propKpis?.degradedCount ??
@@ -154,7 +154,7 @@ export function PlatformKpiCards({
         </div>
       </Card>
 
-      {/* 3. Active Admins */}
+      {/* 3. Active Users */}
       <Card className="relative flex h-[92px] items-center justify-between gap-3 overflow-hidden border-nx-line bg-nx-surface p-3.5 text-nx-ink transition-[border-color,background-color] duration-nx-micro hover:border-nx-line-hi">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-nx-md border border-nx-line-hi bg-nx-accent-wash text-nx-accent">
@@ -162,21 +162,21 @@ export function PlatformKpiCards({
           </div>
           <div className="min-w-0">
             <span className="block truncate text-[11.5px] text-nx-ink-3">
-              {t("platformCommandCenter.kpis.platformAdmins") || "Active Admins"}
+              {t("platformCommandCenter.kpis.platformUsers") || "Active Users"}
             </span>
             <div className="mt-0.5 flex items-baseline gap-2">
               <span className="font-mono text-2xl font-bold tracking-tight text-nx-ink">
                 {isLoading
                   ? "..."
-                  : activeAdmins > 0
-                    ? activeAdmins.toLocaleString()
-                    : totalAdmins.toLocaleString()}
+                  : activeUsers > 0
+                    ? activeUsers.toLocaleString()
+                    : totalUsers.toLocaleString()}
               </span>
               <span className="truncate text-[10.5px] font-bold text-success">
-                {t("platformCommandCenter.kpis.activeAdminsRatio", {
-                  active: activeAdmins,
-                  total: totalAdmins,
-                }) || `${activeAdmins} active · ${totalAdmins} total`}
+                {t("platformCommandCenter.kpis.activeUsersRatio", {
+                  active: activeUsers,
+                  total: totalUsers,
+                }) || `${activeUsers} active · ${totalUsers} total`}
               </span>
             </div>
           </div>

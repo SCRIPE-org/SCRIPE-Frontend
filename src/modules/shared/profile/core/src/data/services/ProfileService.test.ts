@@ -7,7 +7,7 @@
 // for all 13 of its methods. No `ProfileController` exists anywhere in
 // SCRIPE-Backend (verified: zero matches for "ProfileController" under
 // SCRIPE-Backend/src/Host/API/Controllers) — every one of those calls was a
-// guaranteed 404 for every admin who opened the Profile Settings page
+// guaranteed 404 for every user who opened the Profile Settings page
 // (SCRIPE-Frontend/src/modules/shared/profile/core/src/presentation/views/
 // ProfileSettingsView.tsx), confirmed reachable via
 // ProfileSettingsView -> useSecurityViewModel/useSessionsViewModel/
@@ -21,7 +21,7 @@
 // controller action:
 //   GET/PUT   /v1/account/dossier                      AccountController.GetDossier / UpdateDossier
 //   POST/DEL  /v1/account/dossier/avatar               AccountController.UploadAvatar / RemoveAvatar
-//   POST      /v1/users/{id}/change-password          AdminsController.ChangePassword
+//   POST      /v1/users/{id}/change-password          UsersController.ChangePassword
 //   GET       /v1/auth/user/sessions                  UserAuthController.GetSessions
 //   DELETE    /v1/auth/user/sessions/{tokenId}        UserAuthController.RevokeSession
 //   POST      /v1/auth/user/sessions/revoke-all       UserAuthController.RevokeAllSessions
@@ -35,12 +35,12 @@
 // correct HTTP verb) instead of the dead `/v1/profile/*` family, so the
 // LEGACY block cannot silently come back.
 //
-// `changePassword` needs the current admin's id to hit
+// `changePassword` needs the current user's id to hit
 // `/v1/users/{id}/change-password` — ProfileService resolves it via a
 // GET to PROFILE_ENDPOINTS.DOSSIER first (that response DTO already carries
 // `id` — see UserProfileDto in ../models/ProfileModels.ts).
 //
-// `revokeAllSessions` posts an empty body: AdminAuthController's
+// `revokeAllSessions` posts an empty body: UserAuthController's
 // RevokeAllSessions/Logout/RefreshToken actions all bind
 // `RefreshTokenRequest.RefreshToken` from the httpOnly cookie via
 // CookieAuthMiddleware, not from an explicit client-supplied value — this
@@ -116,11 +116,11 @@ describe("ProfileService — no call site targets the dead /v1/profile/* or lega
     );
 
     const apiWithLegacyId = mockApiService({
-      get: vi.fn().mockResolvedValue({ id: "admin-legacy" }),
+      get: vi.fn().mockResolvedValue({ id: "user-legacy" }),
     });
     await new ProfileService(apiWithLegacyId).changePassword(data);
     expect(apiWithLegacyId.post).toHaveBeenCalledWith(
-      PROFILE_ENDPOINTS.CHANGE_PASSWORD("admin-legacy"),
+      PROFILE_ENDPOINTS.CHANGE_PASSWORD("user-legacy"),
       data,
     );
 

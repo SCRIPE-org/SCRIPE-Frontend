@@ -18,7 +18,7 @@ export {
   normalizeAdaptivePath,
   resolveAdaptiveActiveRoute,
   resolveAdaptiveBreadcrumbs,
-  resolveAdaptivePrimaryAdminKey,
+  resolveAdaptivePrimaryUserKey,
   resolveAdaptiveWorkspaceHomeHref,
   type AdaptiveActiveRouteState,
   type AdaptiveBreadcrumbSegment,

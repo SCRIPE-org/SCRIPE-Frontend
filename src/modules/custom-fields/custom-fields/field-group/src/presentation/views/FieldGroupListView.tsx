@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /**
- * Field Groups Administration Screen
+ * Field Groups Operations Screen
  *
  * Route: `/custom-fields/field-groups`.
  * Lists one entity type's groups in their configured display order and enables
@@ -214,7 +214,7 @@ export function FieldGroupListView() {
               key={vm.editingId ?? "create"}
               group={editingGroup}
               labels={editorLabels}
-              canChooseScope={vm.isSuperAdmin}
+              canChooseScope={vm.isSuperUser}
               isPlatformContext={vm.isPlatformContext}
               isSaving={vm.isSaving}
               onSubmit={handleSubmit}

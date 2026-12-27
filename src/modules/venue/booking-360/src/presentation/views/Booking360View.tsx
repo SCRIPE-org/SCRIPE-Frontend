@@ -774,9 +774,9 @@ export const Booking360View = React.memo(function Booking360View({
                 <UserRound className="size-5 text-nx-accent" aria-hidden="true" />
                 {t("booking360.customer.title")}
               </CardTitle>
-              {canViewCustomer && reservation.customerPartyId && (
+              {canViewCustomer && reservation.customerContactId && (
                 <Link
-                  href={`/venue/customers?partyId=${encodeURIComponent(reservation.customerPartyId)}`}
+                  href={`/venue/customers?contactId=${encodeURIComponent(reservation.customerContactId)}`}
                   className="text-xs font-medium text-nx-accent hover:underline"
                 >
                   {t("booking360.customer.viewCustomer")}
@@ -845,14 +845,14 @@ export const Booking360View = React.memo(function Booking360View({
                   {/* Contacts authoritative identity */}
                   <div className="flex items-center justify-between rounded-nx-sm border border-nx-line bg-nx-raised px-2.5 py-1.5 text-xs">
                     <span className="font-medium text-nx-ink-3">
-                      {t("booking360.customer.partyKernelId", { defaultValue: "Contact ID" })}:
+                      {t("booking360.customer.contactsId", { defaultValue: "Contact ID" })}:
                     </span>
                     <span
-                      data-testid="customer-party-id"
+                      data-testid="customer-contact-id"
                       className="select-all font-mono text-[11px] font-semibold text-nx-ink"
                       dir="ltr"
                     >
-                      {reservation.customerPartyId}
+                      {reservation.customerContactId}
                     </span>
                   </div>
                 </div>

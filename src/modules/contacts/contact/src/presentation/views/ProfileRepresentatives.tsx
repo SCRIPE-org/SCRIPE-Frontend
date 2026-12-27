@@ -9,7 +9,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/
 import { ArrowRight, AlertCircle, Plus, Trash2, Building } from "lucide-react";
 import type { RepresentativeProps } from "./ContactProfilePanel";
 import { profileDate } from "./contactProfileDisplay";
-import { otherPartyId } from "./contactProfileDisplay";
+import { otherContactId } from "./contactProfileDisplay";
 export function ProfileRepresentatives({ profile, vm, representativesList }: RepresentativeProps) {
   const { t, language } = useI18n();
   const formatDate = (value?: string) => profileDate(value, language);
@@ -23,14 +23,14 @@ export function ProfileRepresentatives({ profile, vm, representativesList }: Rep
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <h4 className="text-sm font-semibold text-nx-ink">
-                {t("party.profile.representativesContractPending")}
+                {t("contact.profile.representativesContractPending")}
               </h4>
               <Badge variant="warning" className="text-[10px]">
-                {t("party.profile.planned")}
+                {t("contact.profile.planned")}
               </Badge>
             </div>
             <p className="text-xs font-medium leading-relaxed text-nx-ink-2">
-              {t("party.profile.representativesContractPendingBanner")}
+              {t("contact.profile.representativesContractPendingBanner")}
             </p>
           </div>
         </div>
@@ -39,9 +39,9 @@ export function ProfileRepresentatives({ profile, vm, representativesList }: Rep
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h3 className="text-base font-semibold text-nx-ink">
-            {t("party.profile.representativesTitle")}
+            {t("contact.profile.representativesTitle")}
           </h3>
-          <p className="text-xs text-nx-ink-3">{t("party.profile.representativesDesc")}</p>
+          <p className="text-xs text-nx-ink-3">{t("contact.profile.representativesDesc")}</p>
         </div>
         <TooltipProvider>
           <Tooltip>
@@ -54,11 +54,11 @@ export function ProfileRepresentatives({ profile, vm, representativesList }: Rep
                 className="cursor-not-allowed gap-1.5 self-start text-xs opacity-50 aria-disabled:pointer-events-auto aria-disabled:active:shadow-none sm:self-auto"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t("party.profile.addRepresentative")}</span>
+                <span>{t("contact.profile.addRepresentative")}</span>
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p className="text-xs">{t("party.profile.addRepresentativeDisabledTooltip")}</p>
+              <p className="text-xs">{t("contact.profile.addRepresentativeDisabledTooltip")}</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
@@ -67,13 +67,13 @@ export function ProfileRepresentatives({ profile, vm, representativesList }: Rep
       {representativesList.length === 0 ? (
         <EmptyState
           icon={Building}
-          title={t("party.profile.noRepresentatives")}
-          description={t("party.profile.noRepresentativesDesc")}
+          title={t("contact.profile.noRepresentatives")}
+          description={t("contact.profile.noRepresentativesDesc")}
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {representativesList.map((rep) => {
-            const relatedId = otherPartyId(profile.id, rep.sourceContactId, rep.targetContactId);
+            const relatedId = otherContactId(profile.id, rep.sourceContactId, rep.targetContactId);
             return (
               <Card
                 key={rep.id}
@@ -88,7 +88,7 @@ export function ProfileRepresentatives({ profile, vm, representativesList }: Rep
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7 text-nx-ink-3 hover:text-destructive"
-                        aria-label={`${t("party.deleteTitle")}: ${rep.relationshipType}`}
+                        aria-label={`${t("contact.deleteTitle")}: ${rep.relationshipType}`}
                         onClick={() =>
                           vm.handleRemoveRelationship(rep.id).catch(() => {
                             /* Error already shown by the profile model. */
@@ -101,14 +101,14 @@ export function ProfileRepresentatives({ profile, vm, representativesList }: Rep
                   </div>
                   <div>
                     <div className="text-xs text-nx-ink-3">
-                      {t("party.profile.canonicalPartyId")}
+                      {t("contact.profile.canonicalContactId")}
                     </div>
                     <div className="truncate font-mono text-xs text-nx-ink" title={relatedId}>
                       {relatedId}
                     </div>
                   </div>
                   <div className="text-[11px] text-nx-ink-3">
-                    {t("party.profile.createdOn")}: {formatDate(rep.createdAt)}
+                    {t("contact.profile.createdOn")}: {formatDate(rep.createdAt)}
                   </div>
                 </div>
 
@@ -120,7 +120,7 @@ export function ProfileRepresentatives({ profile, vm, representativesList }: Rep
                     onClick={() => router.push(`/contacts/directory/${relatedId}`)}
                     className="h-8 w-full justify-between text-xs text-nx-accent hover:text-nx-accent"
                   >
-                    <span>{t("party.profile.showPerson")}</span>
+                    <span>{t("contact.profile.showPerson")}</span>
                     <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
                   </Button>
                 </div>

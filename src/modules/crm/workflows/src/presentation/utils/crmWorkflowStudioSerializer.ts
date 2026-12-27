@@ -65,7 +65,7 @@ export function serializeStudioDraftToWorkflow(
           ...(customColorHex ? { customColorHex } : {}),
         },
         requiredExitFields: s.requiredExitFields,
-        requiresVerifiedParty: s.requiredExitFields.includes("partyId"),
+        requiresVerifiedContact: s.requiredExitFields.includes("canonicalContactId"),
         triggerDealConversion: Boolean(s.convertsToDeal),
         triggersDealConversion: Boolean(s.convertsToDeal),
         allowInboundFromAny,
@@ -114,8 +114,8 @@ export function serializeStudioDraftToWorkflow(
           blockIfLinkedDealProgressed: Boolean(tr.blockIfLinkedDealProgressed),
           promptForComment: Boolean(tr.requireReason),
           promptFields: nextPromptFields,
-          requireVerifiedParty: Boolean(
-            tr.requireVerifiedParty || tr.requiredFields.includes("partyId"),
+          requireVerifiedContact: Boolean(
+            tr.requireVerifiedContact || tr.requiredFields.includes("canonicalContactId"),
           ),
           requireEstimatedAmountPositive: Boolean(
             tr.requireEstimatedAmountPositive || tr.requiredFields.includes("estimatedAmount"),

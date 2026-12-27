@@ -47,7 +47,7 @@ export class ImpersonationRepository {
         sessionStorage.setItem(STORAGE_KEYS.IMPERSONATING, "true");
       } else {
         sessionStorage.removeItem(STORAGE_KEYS.IMPERSONATING);
-        sessionStorage.removeItem(STORAGE_KEYS.admin_backup_token);
+        sessionStorage.removeItem(STORAGE_KEYS.user_backup_token);
       }
       // Clear navigation cache so menu items reload with the swapped identity
       clearNavigationCaches();
@@ -65,8 +65,8 @@ export class ImpersonationRepository {
    * Start impersonation — calls auth endpoint, resets prior user state/caches, sets access token.
    * CookieAuthMiddleware handles the httpOnly refresh token cookie.
    */
-  async impersonate(adminId: string): Promise<void> {
-    const responseModel = await this.service.impersonate(adminId);
+  async impersonate(userId: string): Promise<void> {
+    const responseModel = await this.service.impersonate(userId);
 
     if (responseModel.accessToken) {
       this.resetSessionForIdentitySwap({
@@ -79,7 +79,7 @@ export class ImpersonationRepository {
   }
 
   /**
-   * Stop impersonation — resets impersonated state/caches and restores the original admin session.
+   * Stop impersonation — resets impersonated state/caches and restores the original user session.
    * CookieAuthMiddleware reads refresh token from cookie and replaces it.
    */
   async stopImpersonation(): Promise<void> {
