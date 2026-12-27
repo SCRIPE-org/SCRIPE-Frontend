@@ -16,15 +16,15 @@ import { Label } from "@core/ui/label";
 import { Switch } from "@core/ui/switch";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { AlertCircle, Building2, UserCheck } from "lucide-react";
-import type { CrmLead, LinkPartyToLeadInput } from "../../domain/entities/LeadEntity";
+import type { CrmLead, LinkContactToLeadInput } from "../../domain/entities/LeadEntity";
 import { buildLeadQuickCreateDefaults } from "../utils/leadTransitionHelpers";
 
 /** Candidate Contacts organization or person lookup projection for lead linking. */
-export interface LeadCandidatePartyOption {
-  partyId: string;
+export interface LeadCandidateContactOption {
+  canonicalContactId: string;
   legalNameEn: string;
   legalNameAr?: string | null;
-  partyKind: string;
+  canonicalContactKind: string;
   isVerified: boolean;
 }
 
@@ -32,11 +32,11 @@ interface LinkContactDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   lead: CrmLead | null;
-  onSubmit: (input: LinkPartyToLeadInput) => Promise<boolean>;
-  onLookupParties?: (
+  onSubmit: (input: LinkContactToLeadInput) => Promise<boolean>;
+  onLookupContacts?: (
     search?: string,
-    partyKind?: "Organization" | "Person",
-  ) => Promise<LeadCandidatePartyOption[]>;
+    canonicalContactKind?: "Organization" | "Person",
+  ) => Promise<LeadCandidateContactOption[]>;
   isSubmitting?: boolean;
   submitError?: string | null;
 }
@@ -53,19 +53,19 @@ export function LinkContactDialog({
   const { t, language } = useI18n();
   const isRtl = language === "ar";
 
-  const [organizationPartyId, setOrganizationPartyId] = useState("");
+  const [organizationContactId, setOrganizationContactId] = useState("");
   const [selectedAccountId, setSelectedAccountId] = useState("");
-  const [personPartyId, setPersonPartyId] = useState("");
-  const [createMissingParties, setCreateMissingParties] = useState(true);
+  const [personContactId, setPersonContactId] = useState("");
+  const [createMissingContacts, setCreateMissingContacts] = useState(true);
   const [prevSyncKey, setPrevSyncKey] = useState("");
 
   const syncKey = open && lead ? `${lead.id}:${lead.rowVersion ?? ""}` : "";
   if (syncKey && syncKey !== prevSyncKey && lead) {
     setPrevSyncKey(syncKey);
-    setOrganizationPartyId(lead.organizationPartyId ?? "");
+    setOrganizationContactId(lead.organizationContactId ?? "");
     setSelectedAccountId(lead.accountId ?? "");
-    setPersonPartyId(lead.personPartyId ?? "");
-    setCreateMissingParties(true);
+    setPersonContactId(lead.personContactId ?? "");
+    setCreateMissingContacts(true);
   } else if (!open && prevSyncKey !== "") {
     setPrevSyncKey("");
   }
@@ -76,10 +76,10 @@ export function LinkContactDialog({
 
     const success = await onSubmit({
       leadId: lead.id,
-      organizationPartyId: organizationPartyId.trim() || undefined,
-      personPartyId: personPartyId.trim() || undefined,
+      organizationContactId: organizationContactId.trim() || undefined,
+      personContactId: personContactId.trim() || undefined,
       accountId: selectedAccountId.trim() || undefined,
-      createMissingParties,
+      createMissingContacts,
       expectedRowVersion: lead.rowVersion ?? "",
     });
 
@@ -97,10 +97,10 @@ export function LinkContactDialog({
         <form onSubmit={handleSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-nx-ink font-heading">
-              {t("crmLeads.partyLink.dialogTitle")}
+              {t("crmLeads.contactLink.dialogTitle")}
             </DialogTitle>
             <DialogDescription className="text-xs text-nx-ink-2">
-              {t("crmLeads.partyLink.dialogDescription")}
+              {t("crmLeads.contactLink.dialogDescription")}
             </DialogDescription>
           </DialogHeader>
 
@@ -115,12 +115,12 @@ export function LinkContactDialog({
           <div className="p-3 rounded-nx-md bg-nx-raised border border-nx-line space-y-1.5 text-xs">
             <div className="flex items-center gap-2 text-nx-ink font-medium">
               <Building2 className="size-3.5 text-nx-ink-3 shrink-0" />
-              <span>{lead?.companyName || t("crmLeads.partyLink.noCompany")}</span>
+              <span>{lead?.companyName || t("crmLeads.contactLink.noCompany")}</span>
             </div>
             <div className="flex items-center gap-2 text-nx-ink-2">
               <UserCheck className="size-3.5 text-nx-ink-3 shrink-0" />
               <span>
-                {lead?.fullName || t("crmLeads.partyLink.noContact")}
+                {lead?.fullName || t("crmLeads.contactLink.noContact")}
                 {lead?.email ? ` (${lead.email})` : ""}
               </span>
             </div>
@@ -130,13 +130,13 @@ export function LinkContactDialog({
             {/* Organization Select */}
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-nx-ink">
-                {t("crmLeads.partyLink.organizationPartyIdLabel")}
+                {t("crmLeads.contactLink.organizationContactIdLabel")}
               </Label>
               <CrmEntitySearchSelect
-                data-testid="link-party-org-select"
+                data-testid="link-contact-org-select"
                 entityKind="account"
-                valueMode="partyId"
-                value={organizationPartyId}
+                valueMode="canonicalContactId"
+                value={organizationContactId}
                 initialLabel={
                   lead?.organizationDisplayName ||
                   lead?.accountDisplayName ||
@@ -144,13 +144,13 @@ export function LinkContactDialog({
                   undefined
                 }
                 onChange={(val: string, item?: CrmEntitySearchItem) => {
-                  setOrganizationPartyId(val);
+                  setOrganizationContactId(val);
                   setSelectedAccountId(item?.accountId || "");
                 }}
                 placeholder={
                   lead?.companyName
-                    ? t("crmLeads.partyLink.autoCreateMatchLabel", { name: lead.companyName })
-                    : t("crmLeads.partyLink.organizationPartyIdHint")
+                    ? t("crmLeads.contactLink.autoCreateMatchLabel", { name: lead.companyName })
+                    : t("crmLeads.contactLink.organizationContactIdHint")
                 }
                 enableQuickCreate
                 quickCreateDefaultKind="account"
@@ -162,20 +162,20 @@ export function LinkContactDialog({
             {/* Contact Person Select */}
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-nx-ink">
-                {t("crmLeads.partyLink.personPartyIdLabel")}
+                {t("crmLeads.contactLink.personContactIdLabel")}
               </Label>
               <CrmEntitySearchSelect
-                data-testid="link-party-person-select"
+                data-testid="link-contact-person-select"
                 entityKind="contact"
-                valueMode="partyId"
+                valueMode="canonicalContactId"
                 accountId={selectedAccountId || undefined}
-                value={personPartyId}
+                value={personContactId}
                 initialLabel={lead?.personDisplayName || lead?.fullName || undefined}
-                onChange={(val: string) => setPersonPartyId(val)}
+                onChange={(val: string) => setPersonContactId(val)}
                 placeholder={
                   lead?.fullName
-                    ? t("crmLeads.partyLink.autoCreateMatchLabel", { name: lead.fullName })
-                    : t("crmLeads.partyLink.personPartyIdHint")
+                    ? t("crmLeads.contactLink.autoCreateMatchLabel", { name: lead.fullName })
+                    : t("crmLeads.contactLink.personContactIdHint")
                 }
                 enableQuickCreate
                 quickCreateDefaultKind="contact"
@@ -189,12 +189,12 @@ export function LinkContactDialog({
                 htmlFor="auto-create-switch"
                 className="text-xs font-medium text-nx-ink cursor-pointer"
               >
-                {t("crmLeads.partyLink.autoCreateMissing")}
+                {t("crmLeads.contactLink.autoCreateMissing")}
               </Label>
               <Switch
                 id="auto-create-switch"
-                checked={createMissingParties}
-                onCheckedChange={setCreateMissingParties}
+                checked={createMissingContacts}
+                onCheckedChange={setCreateMissingContacts}
               />
             </div>
           </div>
@@ -217,7 +217,7 @@ export function LinkContactDialog({
               disabled={isSubmitting}
               className="h-8 text-xs font-bold"
             >
-              {isSubmitting ? t("crmLeads.partyLink.saving") : t("crmLeads.partyLink.save")}
+              {isSubmitting ? t("crmLeads.contactLink.saving") : t("crmLeads.contactLink.save")}
             </Button>
           </DialogFooter>
         </form>
