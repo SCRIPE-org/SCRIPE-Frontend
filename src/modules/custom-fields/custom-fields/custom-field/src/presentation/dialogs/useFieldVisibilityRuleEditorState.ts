@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { CustomField } from "../../domain/entities/CustomField";
-import type { FieldVisibilityRuleAdmin } from "../../domain/entities/FieldInsight";
+import type { FieldVisibilityRuleUser } from "../../domain/entities/FieldInsight";
 import { type FieldVisibilityOperator } from "../../../../custom-field-value/src/domain/fieldVisibility";
 import {
   buildFieldVisibilityExpressionJson,
@@ -14,7 +14,7 @@ import {
  * Documentation for module export
  */
 export interface UseFieldVisibilityRuleEditorStateProps {
-  editingRule: FieldVisibilityRuleAdmin | null;
+  editingRule: FieldVisibilityRuleUser | null;
   siblingFields: readonly CustomField[];
   onSave: (expressionJson: string, priority: number) => Promise<boolean>;
 }

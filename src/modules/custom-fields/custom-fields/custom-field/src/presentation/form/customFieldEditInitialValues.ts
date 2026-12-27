@@ -140,7 +140,7 @@ export function buildCustomFieldEditInitialValues(item: CustomField): CustomFiel
     // Wave 6 ruling R10. Both defaults MATCH THE SERVER'S, and that matters more here than for any
     // other field on this form: the update command replaces every property, so a form that seeded
     // the wrong default would write it back as truth on the next unrelated save. `isExportable`
-    // defaults TRUE -- seeding false would silently un-export every field an admin edited.
+    // defaults TRUE -- seeding false would silently un-export every field a user edited.
     sensitivity: item.sensitivity ?? "None",
     isExportable: item.isExportable ?? true,
     isRequired: item.isRequired,

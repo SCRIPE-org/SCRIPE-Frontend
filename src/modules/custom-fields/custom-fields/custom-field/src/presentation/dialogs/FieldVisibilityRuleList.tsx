@@ -7,14 +7,14 @@ import { Badge } from "@core/ui/badge";
 import { EmptyState } from "@core/ui/empty-state";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { CustomField } from "../../domain/entities/CustomField";
-import type { FieldVisibilityRuleAdmin } from "../../domain/entities/FieldInsight";
+import type { FieldVisibilityRuleUser } from "../../domain/entities/FieldInsight";
 import { parseFieldVisibilityExpressionJson } from "../viewmodels/useFieldVisibilityRulesViewModel";
 
 /**
  * Documentation for module export
  */
 export interface FieldVisibilityRuleListProps {
-  rules: readonly FieldVisibilityRuleAdmin[];
+  rules: readonly FieldVisibilityRuleUser[];
   siblingFields: readonly CustomField[];
   canCreate: boolean;
   canUpdate: boolean;
@@ -22,7 +22,7 @@ export interface FieldVisibilityRuleListProps {
   isBusy: boolean;
   isEditorOpen: boolean;
   onOpenCreate: () => void;
-  onOpenEdit: (rule: FieldVisibilityRuleAdmin) => void;
+  onOpenEdit: (rule: FieldVisibilityRuleUser) => void;
   onDelete: (id: string) => void;
 }
 
@@ -58,7 +58,7 @@ export function FieldVisibilityRuleList({
     return translated !== key ? translated : operator;
   };
 
-  const renderRuleSummary = (rule: FieldVisibilityRuleAdmin) => {
+  const renderRuleSummary = (rule: FieldVisibilityRuleUser) => {
     if (rule.isUnreadable) {
       return (
         <div className="flex items-center gap-2">

@@ -4,7 +4,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import "@testing-library/jest-dom";
 import { FieldVisibilityRulesDialog } from "./FieldVisibilityRulesDialog";
-import type { FieldVisibilityRuleAdmin } from "../../domain/entities/FieldInsight";
+import type { FieldVisibilityRuleUser } from "../../domain/entities/FieldInsight";
 import type { CustomField } from "../../domain/entities/CustomField";
 import { makeCustomField } from "../../testSupport/makeCustomField";
 
@@ -33,7 +33,7 @@ if (typeof (globalThis as any).ResizeObserver === "undefined") {
   };
 }
 
-const mockRules: FieldVisibilityRuleAdmin[] = [
+const mockRules: FieldVisibilityRuleUser[] = [
   {
     id: "rule-1",
     expressionJson:

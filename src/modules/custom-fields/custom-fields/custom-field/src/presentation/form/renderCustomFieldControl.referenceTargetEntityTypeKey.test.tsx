@@ -166,7 +166,7 @@ describe("renderCustomFieldControl -- referenceTargetEntityTypeKey (definition p
 
   it("a definition pinned to identity.customer-account holding a value pointing at hrms.staff-member offers identity.customer-account -- the PIN wins, because it governs what a NEW pick may be", () => {
     // The re-pointed-definition case, and the reason precedence is not arbitrary. If the stored
-    // value won here, an admin who re-pointed this field would keep handing staff members to every
+    // value won here, a user who re-pointed this field would keep handing staff members to every
     // editor of a record that still holds an old value -- picks the write-side gate then refuses.
     render(
       <>
@@ -226,7 +226,7 @@ describe("renderCustomFieldControl -- referenceTargetEntityTypeKey (definition p
 });
 
 describe("renderCustomFieldControl -- UserReference does not depend on the definition pin", () => {
-  it("offers identity.customer-account from the SERVER-SUPPLIED pin, with no admin configuration involved", () => {
+  it("offers identity.customer-account from the SERVER-SUPPLIED pin, with no user configuration involved", () => {
     // UserReference's allowlist has exactly one member, so the server answers the pin from code
     // (UserReferenceValueTypeHandler.ImplicitTargetEntityTypeKey). It arrives on the same property at
     // the same resolution as a real EntityReference pin, which is why this branch needs no

@@ -23,7 +23,7 @@
  * and store prose whose paragraphs, links and lists were destroyed in transit.
  * Refusing is the honest outcome, and the object envelope is what makes the
  * carve-out reachable. (The path form matters the other way too: a field key is
- * validated only `^[a-z][a-z0-9_]*$`, so `html` is a key any tenant admin can
+ * validated only `^[a-z][a-z0-9_]*$`, so `html` is a key any tenant user can
  * create, and a bare-NAME exemption would have handed a plain Text field called
  * `html` the same pass-through with no handler sanitizing it.)
  *

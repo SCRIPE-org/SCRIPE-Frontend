@@ -51,7 +51,7 @@ const MANIFEST_FILE = path.join(__dirname, "entityScreenManifest.ts");
 
 /**
  * `{module}.{kebab-entity}` — the shape every registered key uses. Also the
- * reason the locale directories can be skipped without risk: the admin form's
+ * reason the locale directories can be skipped without risk: the user form's
  * own placeholder copy is the string `"e.g. contacts.person"`, which sits under
  * an `entityTypeKey` key in `custom-field.en.ts` and is not a key at all.
  */
@@ -158,7 +158,7 @@ describe("entityScreenManifest scanner (guards against a vacuous pass)", () => {
     expect(namedConstant.length).toBeGreaterThanOrEqual(5);
   });
 
-  it("did not pick up the admin form's `e.g. contacts.person` placeholder copy", () => {
+  it("did not pick up the user form's `e.g. contacts.person` placeholder copy", () => {
     expect(scannedKeys).not.toContain("e.g. contacts.person");
     for (const key of scannedKeys) expect(key).toMatch(KEY_SHAPE);
   });
