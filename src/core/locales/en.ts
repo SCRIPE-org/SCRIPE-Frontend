@@ -11,16 +11,16 @@ export const en = {
   notAuthorized: {
     title: "Access Denied",
     description:
-      "You don't have permission to access this page. Please contact your administrator if you believe this is an error.",
+      "You don't have permission to access this page. Please contact your operator if you believe this is an error.",
     goBack: "Go Back",
     goHome: "Go to Dashboard",
-    contactAdmin: "Need help? Contact your system administrator.",
+    contactUser: "Need help? Contact your system operator.",
     accessDeniedAlert: "Access Denied:",
     accessDeniedMessage:
-      "You don't have the required permissions to view this page. Please contact your administrator if you believe this is an error.",
+      "You don't have the required permissions to view this page. Please contact your operator if you believe this is an error.",
     needAccessTitle: "Need Access?",
     needAccessDescription:
-      "If you need access to this resource, please contact your system administrator or submit a request through the proper channels. Include details about what you're trying to access and why you need it.",
+      "If you need access to this resource, please contact your system operator or submit a request through the proper channels. Include details about what you're trying to access and why you need it.",
   },
   nav: {
     primary: "Primary",
@@ -52,7 +52,7 @@ export const en = {
     ticketFare: "Ticket Fare",
     role: "Roles",
     system: "System Management",
-    admins: "Admins",
+    operationalUsers: "Users",
     roles: "Roles",
     user_groups: "User Groups",
     users: "Users",
@@ -78,7 +78,7 @@ export const en = {
       "activate-workspace": "Activate Workspace",
       activities: "Activities",
       activity: "Activity",
-      admins: "Admins",
+      operationalUsers: "Users",
       analytics: "Analytics",
       apikeys: "API Keys",
       athletes: "Athletes",
@@ -224,7 +224,7 @@ export const en = {
       themes: "Themes",
       trials: "Trials",
       "user-groups": "User Groups",
-      "user-subscriptions": "User Subscriptions",
+      "customer-account-subscriptions": "Customer Account Subscriptions",
       users: "Users",
       "value-types": "Value Types",
       venue: "Venue",
@@ -309,8 +309,8 @@ export const en = {
     bulkScopeSelectHint: "Select at least one permission to apply a bulk scope",
   },
   app: {
-    title: "Admin Dashboard",
-    subtitle: "Administrative",
+    title: "User Dashboard",
+    subtitle: "Operational",
     tagline: "SCRIPE",
     modern: "Modern",
     classic: "Classic",
@@ -1156,7 +1156,7 @@ export const en = {
       frameTitle: "{plugin} plugin",
       missingUrl: "This plugin has no interface",
       missingUrlHint:
-        "A workspace administrator has to set the plugin's frontend URL before it can open here.",
+        "A workspace operator has to set the plugin's frontend URL before it can open here.",
       frameFailed: "The plugin's interface failed to load.",
       loadFailed: "The “{plugin}” plugin could not be loaded.",
     },
@@ -1190,7 +1190,7 @@ export const en = {
     },
     analytics: {
       title: "Export Analytics Report",
-      description: "Tenant metrics, admin distribution, and login trends",
+      description: "Tenant metrics, user distribution, and login trends",
     },
     security: {
       title: "Export Security Report",
@@ -2229,8 +2229,8 @@ export const en = {
       securityDesc: "Security",
       analytics: "Analytics",
       analyticsDesc: "Analytics",
-      admins: "Users",
-      adminsDesc: "Users",
+      operationalUsers: "Users",
+      usersDesc: "Users",
       tenants: "Tenants",
       tenantsDesc: "Tenants",
       roles: "Roles",
@@ -2239,7 +2239,7 @@ export const en = {
       settingsDesc: "Settings",
     },
     stats: {
-      totalAdmins: "Total Admins",
+      totalUsers: "Total Users",
       activeTenants: "Active Tenants",
       activeUsers: "Total Roles",
       loginsToday: "Logins Today",
@@ -2260,8 +2260,8 @@ export const en = {
     paymentWall: {
       title: "Payment Required",
       description:
-        "Your subscription to {edition} is pending payment. Please contact your system administrator to complete the payment and activate your account.",
-      contactAdmin: "Contact your system administrator to generate a payment link.",
+        "Your subscription to {edition} is pending payment. Please contact your system operator to complete the payment and activate your account.",
+      contactUser: "Contact your system operator to generate a payment link.",
       yourPlan: "your plan",
     },
   },
@@ -2353,7 +2353,7 @@ export const en = {
       roles: "Role",
       users: "User",
       "customer-accounts": "Customer Account",
-      admins: "Admin",
+      operationalUsers: "User",
       tenants: "Tenant",
       editions: "Edition",
       "user-groups": "User Group",
@@ -2393,7 +2393,7 @@ export const en = {
       searchPlaceholder: "Search workspaces...",
       clearSearch: "Clear search",
       sections: {
-        administration: "Administration",
+        operations: "Operations",
         modules: "Modules",
       },
       empty: {
@@ -2456,7 +2456,7 @@ export const en = {
       switchTenant: "Switch tenant",
       currentTenant: "Current tenant",
     },
-    backToAdmin: "Back to Admin",
+    backToUser: "Back to User",
     hub: "Workspace Hub",
     allWorkspaces: "All Workspaces",
     goToHome: "Go to Home",
@@ -2943,7 +2943,7 @@ export const en = {
     },
   },
   tenantCommandCenter: {
-    administration: "Administration",
+    operations: "Operations",
     overview: "Overview",
     platformDrillDown: "Platform Drill-Down",
     switchToLiveTooltip: "Switch to live backend telemetry",
@@ -2978,7 +2978,7 @@ export const en = {
       draftResetDesc: "Default layout loaded. Click 'Save Layout' to apply.",
       localSettingsRequiredTitle: "Local Settings Required",
       localSettingsRequiredDesc:
-        "This sub-tenant inherits settings from its parent organization. An authorized administrator must initialize local tenant settings via a security policy update before saving a custom overview layout.",
+        "This sub-tenant inherits settings from its parent organization. An authorized operator must initialize local tenant settings via a security policy update before saving a custom overview layout.",
       concurrencyConflictTitle: "Layout Modified Elsewhere",
       concurrencyConflictDesc:
         "Another session updated this overview layout. The latest server version has been loaded—review your changes and save again.",
@@ -3060,7 +3060,7 @@ export const en = {
       growthUnavailableDesc:
         "Connect live organization growth telemetry to display 30-day trends here.",
       loginTitle: "Login Activity",
-      loginSubtitle: "Admin sign-ins over the last 14 days.",
+      loginSubtitle: "User sign-ins over the last 14 days.",
       loginsSeries: "Logins",
       dateLabel: "Date",
       loginEmptyTitle: "No login activity recorded",
@@ -3293,7 +3293,7 @@ export const en = {
       modeUpdate: "Update Existing Matches Only",
       modeUpsert: "Upsert (Insert New + Update Matched)",
       onboardingModeLabel: "Identity Account Onboarding",
-      onboardingStaged: "Staged Pending Invite (Recommended — Admin triggers invites manually)",
+      onboardingStaged: "Staged Pending Invite (Recommended — User triggers invites manually)",
       onboardingThrottled: "Throttled Activation Emails (Queue verification emails safely)",
       onboardingOneTime: "Generate Ephemeral One-Time Passwords (Shown once after commit)",
       autoCreateLookups: "Auto-create missing lookup references when supported",
