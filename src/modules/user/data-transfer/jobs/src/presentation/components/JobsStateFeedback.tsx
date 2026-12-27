@@ -21,7 +21,7 @@ export function JobsErrorBanner({ message, onRetry }: JobsErrorBannerProps): Rea
   return (
     <Alert variant="destructive" data-testid="jobs-error-banner">
       <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-      <AlertTitle>{t("adminDataTransferJobs.error.title")}</AlertTitle>
+      <AlertTitle>{t("userDataTransferJobs.error.title")}</AlertTitle>
       <AlertDescription className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span>{message}</span>
         <Button
@@ -64,8 +64,8 @@ export function JobsEmptyState({
       <EmptyState
         bare
         icon={Building2}
-        title={t("adminDataTransferJobs.tenantRequired.title")}
-        description={t("adminDataTransferJobs.tenantRequired.switchHint")}
+        title={t("userDataTransferJobs.tenantRequired.title")}
+        description={t("userDataTransferJobs.tenantRequired.switchHint")}
       />
     );
   }
@@ -77,7 +77,7 @@ export function JobsEmptyState({
           bare
           variant="error"
           icon={AlertTriangle}
-          title={t("adminDataTransferJobs.error.title")}
+          title={t("userDataTransferJobs.error.title")}
           description={errorMessage}
           action={
             <Button
@@ -103,8 +103,8 @@ export function JobsEmptyState({
           bare
           variant="filtered"
           icon={Activity}
-          title={t("adminDataTransferJobs.empty.title")}
-          description={t("adminDataTransferJobs.empty.description")}
+          title={t("userDataTransferJobs.empty.title")}
+          description={t("userDataTransferJobs.empty.description")}
           action={
             <Button
               type="button"
@@ -127,8 +127,8 @@ export function JobsEmptyState({
         bare
         variant="empty"
         icon={Activity}
-        title={t("adminDataTransferJobs.empty.unfilteredTitle")}
-        description={t("adminDataTransferJobs.empty.unfilteredDescription")}
+        title={t("userDataTransferJobs.empty.unfilteredTitle")}
+        description={t("userDataTransferJobs.empty.unfilteredDescription")}
       />
     </div>
   );

@@ -19,7 +19,7 @@ import { JobsSplitDetail, JobsSplitListItem } from "../components/JobsSplitDetai
 import { JobsEmptyState, JobsErrorBanner } from "../components/JobsStateFeedback";
 
 /**
- * Primary admin view for inspecting and controlling background data transfer executions.
+ * Primary user view for inspecting and controlling background data transfer executions.
  */
 export function JobsExecutionView(): React.ReactElement {
   const { t, language } = useI18n();
@@ -29,7 +29,7 @@ export function JobsExecutionView(): React.ReactElement {
   const columns = createJobsColumns({ t, isAr, resolveEntityName: vm.resolveEntityName });
   const errorMessage =
     !vm.isTenantRequired && vm.isError
-      ? (vm.error as Error)?.message || t("adminDataTransferJobs.error.description")
+      ? (vm.error as Error)?.message || t("userDataTransferJobs.error.description")
       : null;
 
   const handleRetry = () => {
@@ -38,11 +38,11 @@ export function JobsExecutionView(): React.ReactElement {
 
   const headerContent = vm.isTenantRequired ? (
     <DataExchangeTenantRequiredCard
-      title={t("adminDataTransferJobs.tenantRequired.title")}
-      description={t("adminDataTransferJobs.tenantRequired.description")}
-      switchHint={t("adminDataTransferJobs.tenantRequired.switchHint")}
-      goToTenantsLabel={t("adminDataTransferJobs.tenantRequired.goToTenants")}
-      retryLabel={t("adminDataTransferJobs.tenantRequired.retry")}
+      title={t("userDataTransferJobs.tenantRequired.title")}
+      description={t("userDataTransferJobs.tenantRequired.description")}
+      switchHint={t("userDataTransferJobs.tenantRequired.switchHint")}
+      goToTenantsLabel={t("userDataTransferJobs.tenantRequired.goToTenants")}
+      retryLabel={t("userDataTransferJobs.tenantRequired.retry")}
       onRetry={handleRetry}
     />
   ) : (
@@ -61,8 +61,8 @@ export function JobsExecutionView(): React.ReactElement {
   );
 
   const config: CrudConfig<DataTransferJob> = {
-    titleKey: "adminDataTransferJobs.title",
-    subtitleKey: "adminDataTransferJobs.subtitle",
+    titleKey: "userDataTransferJobs.title",
+    subtitleKey: "userDataTransferJobs.subtitle",
     columns,
     integratedToolbar: true,
     viewModes: ["Table", "CardGrid", "SplitPane"],
@@ -74,12 +74,12 @@ export function JobsExecutionView(): React.ReactElement {
       ? []
       : [
           {
-            label: t("adminDataTransferJobs.actions.launchStudio"),
+            label: t("userDataTransferJobs.actions.launchStudio"),
             icon: <Sparkles className="h-4 w-4" />,
             disabled: !vm.isCatalogLoading && vm.importableEntities.length === 0,
             tooltip:
               !vm.isCatalogLoading && vm.importableEntities.length === 0
-                ? t("adminDataTransferJobs.studioPicker.noImportableActionTooltip")
+                ? t("userDataTransferJobs.studioPicker.noImportableActionTooltip")
                 : undefined,
             onClick: async () => {
               vm.openStudioPicker();
@@ -151,7 +151,7 @@ export function JobsExecutionView(): React.ReactElement {
         search={{
           value: vm.search,
           onChange: vm.setSearch,
-          placeholder: t("adminDataTransferJobs.searchPlaceholder"),
+          placeholder: t("userDataTransferJobs.searchPlaceholder"),
         }}
       />
       <CancelJobDialog

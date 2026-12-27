@@ -37,15 +37,15 @@ export function CancelJobDialog({
       onCancel={onClose}
       variant="destructive"
       isLoading={isCancelling}
-      title={t("adminDataTransferJobs.cancelDialog.title")}
-      description={t("adminDataTransferJobs.cancelDialog.description", {
+      title={t("userDataTransferJobs.cancelDialog.title")}
+      description={t("userDataTransferJobs.cancelDialog.description", {
         jobId: job?.jobId.slice(0, 8) ?? "",
       })}
       cancelText={t("common.cancel", { defaultValue: "Cancel" })}
       confirmText={
         isCancelling
-          ? t("adminDataTransferJobs.cancelDialog.cancelling")
-          : t("adminDataTransferJobs.cancelDialog.confirm")
+          ? t("userDataTransferJobs.cancelDialog.cancelling")
+          : t("userDataTransferJobs.cancelDialog.confirm")
       }
       dir={direction}
       className="max-w-md border border-nx-line bg-nx-surface text-nx-ink"

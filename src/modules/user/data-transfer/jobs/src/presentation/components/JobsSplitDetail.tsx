@@ -36,11 +36,11 @@ export function JobsSplitListItem({
         </div>
         <JobStatusBadge
           status={job.status}
-          label={t(`adminDataTransferJobs.statuses.${job.status}`, { defaultValue: job.status })}
+          label={t(`userDataTransferJobs.statuses.${job.status}`, { defaultValue: job.status })}
         />
       </div>
       <div className="flex items-center justify-between gap-2 text-[11px] text-nx-ink-3">
-        <span>{t(`adminDataTransferJobs.kinds.${job.kind}`, { defaultValue: job.kind })}</span>
+        <span>{t(`userDataTransferJobs.kinds.${job.kind}`, { defaultValue: job.kind })}</span>
         <span dir="ltr" className="font-mono tabular-nums text-nx-ink-2">
           {Math.round(clampedPercent)}% · {job.processedRows.toLocaleString()}/
           {job.totalRows.toLocaleString()}
@@ -75,12 +75,12 @@ export function JobsSplitDetail({
           <div className="flex flex-wrap items-center gap-2">
             <JobStatusBadge
               status={job.status}
-              label={t(`adminDataTransferJobs.statuses.${job.status}`, {
+              label={t(`userDataTransferJobs.statuses.${job.status}`, {
                 defaultValue: job.status,
               })}
             />
             <Badge variant="outline" className="text-[10px] font-mono uppercase">
-              {t(`adminDataTransferJobs.kinds.${job.kind}`, { defaultValue: job.kind })}
+              {t(`userDataTransferJobs.kinds.${job.kind}`, { defaultValue: job.kind })}
             </Badge>
           </div>
           <h3 className="text-base font-semibold text-nx-ink">{entityDisplayName}</h3>
@@ -102,7 +102,7 @@ export function JobsSplitDetail({
       {job.errorSummary && (
         <Alert variant="destructive">
           <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-          <AlertTitle>{t("adminDataTransferJobs.detail.errorSummary")}</AlertTitle>
+          <AlertTitle>{t("userDataTransferJobs.detail.errorSummary")}</AlertTitle>
           <AlertDescription className="text-xs break-words">{job.errorSummary}</AlertDescription>
         </Alert>
       )}
@@ -110,7 +110,7 @@ export function JobsSplitDetail({
       <div className="space-y-2 rounded-nx-control border border-nx-line bg-nx-raised p-3">
         <div className="flex items-center justify-between text-xs">
           <span className="font-medium text-nx-ink-2">
-            {t("adminDataTransferJobs.columns.progress")}
+            {t("userDataTransferJobs.columns.progress")}
           </span>
           <span dir="ltr" className="font-mono font-semibold text-nx-ink tabular-nums">
             {Math.round(clampedPercent)}% ({job.processedRows.toLocaleString()} /{" "}
@@ -126,7 +126,7 @@ export function JobsSplitDetail({
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="rounded-nx-control border border-nx-line bg-nx-raised p-3 text-xs">
-          <p className="text-nx-ink-3">{t("adminDataTransferJobs.columns.metrics")}</p>
+          <p className="text-nx-ink-3">{t("userDataTransferJobs.columns.metrics")}</p>
           <p dir="ltr" className="mt-1 font-mono text-sm font-semibold tabular-nums w-fit">
             <span className="text-nx-success">{job.committedRows.toLocaleString()}</span>
             <span className="text-nx-ink-3"> / </span>
@@ -137,7 +137,7 @@ export function JobsSplitDetail({
         </div>
 
         <div className="rounded-nx-control border border-nx-line bg-nx-raised p-3 text-xs">
-          <p className="text-nx-ink-3">{t("adminDataTransferJobs.detail.createdUpdatedRows")}</p>
+          <p className="text-nx-ink-3">{t("userDataTransferJobs.detail.createdUpdatedRows")}</p>
           <p
             dir="ltr"
             className="mt-1 font-mono text-sm font-semibold text-nx-ink tabular-nums w-fit"
@@ -147,7 +147,7 @@ export function JobsSplitDetail({
         </div>
 
         <div className="rounded-nx-control border border-nx-line bg-nx-raised p-3 text-xs">
-          <p className="text-nx-ink-3">{t("adminDataTransferJobs.detail.validRows")}</p>
+          <p className="text-nx-ink-3">{t("userDataTransferJobs.detail.validRows")}</p>
           <p
             dir="ltr"
             className="mt-1 font-mono text-sm font-semibold text-nx-ink tabular-nums w-fit"
@@ -157,16 +157,16 @@ export function JobsSplitDetail({
         </div>
 
         <div className="rounded-nx-control border border-nx-line bg-nx-raised p-3 text-xs">
-          <p className="text-nx-ink-3">{t("adminDataTransferJobs.detail.fileName")}</p>
+          <p className="text-nx-ink-3">{t("userDataTransferJobs.detail.fileName")}</p>
           <p dir="ltr" className="mt-1 font-mono text-xs font-medium text-nx-ink truncate">
             {job.originalFileName || t("common.none")}
           </p>
         </div>
 
         <div className="rounded-nx-control border border-nx-line bg-nx-raised p-3 text-xs">
-          <p className="text-nx-ink-3">{t("adminDataTransferJobs.detail.importMode")}</p>
+          <p className="text-nx-ink-3">{t("userDataTransferJobs.detail.importMode")}</p>
           <p className="mt-1 text-xs font-medium text-nx-ink">
-            {t(`adminDataTransferJobs.modes.${job.importMode}`, {
+            {t(`userDataTransferJobs.modes.${job.importMode}`, {
               defaultValue: job.importMode,
             })}{" "}
             <span aria-hidden="true">·</span>{" "}
@@ -177,10 +177,10 @@ export function JobsSplitDetail({
         </div>
 
         <div className="rounded-nx-control border border-nx-line bg-nx-raised p-3 text-xs">
-          <p className="text-nx-ink-3">{t("adminDataTransferJobs.detail.onboardingMode")}</p>
+          <p className="text-nx-ink-3">{t("userDataTransferJobs.detail.onboardingMode")}</p>
           <p className="mt-1 text-xs font-medium text-nx-ink">
             {job.onboardingMode
-              ? t(`adminDataTransferJobs.onboardingModes.${job.onboardingMode}`, {
+              ? t(`userDataTransferJobs.onboardingModes.${job.onboardingMode}`, {
                   defaultValue: job.onboardingMode,
                 })
               : t("common.none")}
@@ -190,10 +190,10 @@ export function JobsSplitDetail({
 
       <div className="grid grid-cols-2 gap-3 border-t border-nx-line pt-3 text-xs sm:grid-cols-4">
         {[
-          { label: t("adminDataTransferJobs.columns.createdAt"), val: job.createdAt },
-          { label: t("adminDataTransferJobs.detail.startedAt"), val: job.startedAtUtc },
-          { label: t("adminDataTransferJobs.detail.completedAt"), val: job.completedAtUtc },
-          { label: t("adminDataTransferJobs.detail.expiresAt"), val: job.expiresAtUtc },
+          { label: t("userDataTransferJobs.columns.createdAt"), val: job.createdAt },
+          { label: t("userDataTransferJobs.detail.startedAt"), val: job.startedAtUtc },
+          { label: t("userDataTransferJobs.detail.completedAt"), val: job.completedAtUtc },
+          { label: t("userDataTransferJobs.detail.expiresAt"), val: job.expiresAtUtc },
         ].map((item) => (
           <div key={item.label} className="space-y-1">
             <span className="flex items-center gap-1 text-[11px] text-nx-ink-3">

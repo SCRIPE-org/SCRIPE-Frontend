@@ -55,9 +55,9 @@ export function StudioEntityPickerDialog({
         data-testid="jobs-studio-entity-picker-dialog"
       >
         <DialogHeader>
-          <DialogTitle>{t("adminDataTransferJobs.studioPicker.title")}</DialogTitle>
+          <DialogTitle>{t("userDataTransferJobs.studioPicker.title")}</DialogTitle>
           <DialogDescription>
-            {t("adminDataTransferJobs.studioPicker.description")}
+            {t("userDataTransferJobs.studioPicker.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -112,13 +112,13 @@ function StudioEntityPickerBody({
       {isLoading ? (
         <LoadingRegion
           loading={true}
-          label={t("adminDataTransferJobs.studioPicker.loadingCatalog")}
+          label={t("userDataTransferJobs.studioPicker.loadingCatalog")}
           className="py-4"
         >
           <div className="space-y-2">
             <Skeleton shape="control" className="w-full" />
             <p className="text-center text-xs text-nx-ink-3">
-              {t("adminDataTransferJobs.studioPicker.loadingCatalog")}
+              {t("userDataTransferJobs.studioPicker.loadingCatalog")}
             </p>
           </div>
         </LoadingRegion>
@@ -126,18 +126,18 @@ function StudioEntityPickerBody({
         <EmptyState
           bare
           icon={Layers}
-          title={t("adminDataTransferJobs.studioPicker.emptyTitle")}
-          description={t("adminDataTransferJobs.studioPicker.emptyDescription")}
+          title={t("userDataTransferJobs.studioPicker.emptyTitle")}
+          description={t("userDataTransferJobs.studioPicker.emptyDescription")}
         />
       ) : (
         <div className="space-y-2 py-2">
           <Label htmlFor="jobs-studio-entity-select">
-            {t("adminDataTransferJobs.studioPicker.entityLabel")}
+            {t("userDataTransferJobs.studioPicker.entityLabel")}
           </Label>
           <Select value={effectiveEntityKey} onValueChange={setSelectedKey}>
             <SelectTrigger id="jobs-studio-entity-select" data-testid="jobs-studio-entity-select">
               <SelectValue
-                placeholder={t("adminDataTransferJobs.studioPicker.entityPlaceholder")}
+                placeholder={t("userDataTransferJobs.studioPicker.entityPlaceholder")}
               />
             </SelectTrigger>
             <SelectContent>
@@ -180,7 +180,7 @@ function StudioEntityPickerBody({
           data-testid="jobs-studio-picker-confirm"
         >
           <Sparkles className="h-4 w-4 me-1.5" aria-hidden="true" />
-          {t("adminDataTransferJobs.studioPicker.confirm")}
+          {t("userDataTransferJobs.studioPicker.confirm")}
         </Button>
       </DialogFooter>
     </>

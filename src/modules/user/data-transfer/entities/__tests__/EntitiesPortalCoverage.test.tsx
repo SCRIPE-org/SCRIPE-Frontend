@@ -120,7 +120,7 @@ describe("useEntitiesViewModel Wave 2 Portal coverage", () => {
     setDataTransferContainer(null);
   });
 
-  it("gates Platform SuperAdmin with isTenantRequired=true when no active tenant is selected", () => {
+  it("gates Platform SuperUser with isTenantRequired=true when no active tenant is selected", () => {
     mockStoreState.tenantCode = null;
     mockStoreState.currentTenant = null;
     mockStoreState.user = { id: "sa-1", tenantId: null };

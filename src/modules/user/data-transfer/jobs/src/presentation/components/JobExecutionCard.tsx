@@ -78,12 +78,12 @@ export const JobExecutionCard = memo(function JobExecutionCard({
           <div className="flex items-center gap-2">
             <JobStatusBadge
               status={job.status}
-              label={t(`adminDataTransferJobs.statuses.${job.status}`, {
+              label={t(`userDataTransferJobs.statuses.${job.status}`, {
                 defaultValue: job.status,
               })}
             />
             <Badge variant="outline" className="text-[10px] font-mono py-0 px-1.5 uppercase">
-              {t(`adminDataTransferJobs.kinds.${job.kind}`, { defaultValue: job.kind })}
+              {t(`userDataTransferJobs.kinds.${job.kind}`, { defaultValue: job.kind })}
             </Badge>
           </div>
           <div>
@@ -121,7 +121,7 @@ export const JobExecutionCard = memo(function JobExecutionCard({
                 variant="ghost"
                 size="icon"
                 className="h-8 w-8 shrink-0 text-nx-ink-2 hover:text-nx-ink hover:bg-nx-raised"
-                aria-label={t("adminDataTransferJobs.columns.actions")}
+                aria-label={t("userDataTransferJobs.columns.actions")}
                 data-testid="job-card-actions-trigger"
               >
                 <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
@@ -135,7 +135,7 @@ export const JobExecutionCard = memo(function JobExecutionCard({
                   className="cursor-pointer gap-2"
                 >
                   <FileDown className="h-4 w-4 text-nx-success" aria-hidden="true" />
-                  <span>{t("adminDataTransferJobs.actions.downloadExport")}</span>
+                  <span>{t("userDataTransferJobs.actions.downloadExport")}</span>
                 </DropdownMenuItem>
               )}
 
@@ -146,7 +146,7 @@ export const JobExecutionCard = memo(function JobExecutionCard({
                   className="cursor-pointer gap-2"
                 >
                   <FileWarning className="h-4 w-4 text-nx-danger" aria-hidden="true" />
-                  <span>{t("adminDataTransferJobs.actions.downloadRejected")}</span>
+                  <span>{t("userDataTransferJobs.actions.downloadRejected")}</span>
                 </DropdownMenuItem>
               )}
 
@@ -159,7 +159,7 @@ export const JobExecutionCard = memo(function JobExecutionCard({
                     className="cursor-pointer gap-2 text-nx-danger focus:text-nx-danger"
                   >
                     <XCircle className="h-4 w-4 text-nx-danger" aria-hidden="true" />
-                    <span>{t("adminDataTransferJobs.actions.cancel")}</span>
+                    <span>{t("userDataTransferJobs.actions.cancel")}</span>
                   </DropdownMenuItem>
                 </>
               )}
@@ -173,7 +173,7 @@ export const JobExecutionCard = memo(function JobExecutionCard({
         {/* Progress Bar */}
         <div className="space-y-1">
           <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-nx-ink-2">
-            <span>{t("adminDataTransferJobs.columns.progress")}</span>
+            <span>{t("userDataTransferJobs.columns.progress")}</span>
             <span className="font-semibold text-nx-ink">{Math.round(job.progressPercent)}%</span>
           </div>
           <Progress
@@ -186,14 +186,14 @@ export const JobExecutionCard = memo(function JobExecutionCard({
         {/* Row Metrics Grid */}
         <div className="grid grid-cols-2 gap-2 pt-1 border-t border-nx-line text-[11px]">
           <div>
-            <span className="text-nx-ink-3">{t("adminDataTransferJobs.columns.rowsSummary")}:</span>
+            <span className="text-nx-ink-3">{t("userDataTransferJobs.columns.rowsSummary")}:</span>
             <p dir="ltr" className="font-mono font-medium text-nx-ink w-fit tabular-nums">
               {job.processedRows.toLocaleString()} /{" "}
               {job.totalRows ? job.totalRows.toLocaleString() : "—"}
             </p>
           </div>
           <div>
-            <span className="text-nx-ink-3">{t("adminDataTransferJobs.columns.metrics")}:</span>
+            <span className="text-nx-ink-3">{t("userDataTransferJobs.columns.metrics")}:</span>
             <p dir="ltr" className="font-mono font-medium text-nx-ink w-fit tabular-nums">
               <span className="text-nx-success">{job.committedRows.toLocaleString()}</span>
               {" / "}
@@ -228,7 +228,7 @@ export const JobExecutionCard = memo(function JobExecutionCard({
             className="h-7 px-2 text-xs text-nx-danger hover:bg-destructive/10"
           >
             <XCircle className="h-3 w-3 me-1" aria-hidden="true" />
-            {t("adminDataTransferJobs.actions.cancel")}
+            {t("userDataTransferJobs.actions.cancel")}
           </Button>
         ) : job.hasExportWorkbook ? (
           <Button
@@ -239,7 +239,7 @@ export const JobExecutionCard = memo(function JobExecutionCard({
             className="h-7 px-2 text-xs text-nx-success hover:bg-success/10"
           >
             <Download className="h-3 w-3 me-1" aria-hidden="true" />
-            {t("adminDataTransferJobs.actions.downloadExport")}
+            {t("userDataTransferJobs.actions.downloadExport")}
           </Button>
         ) : null}
       </div>

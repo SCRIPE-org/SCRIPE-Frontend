@@ -1,5 +1,5 @@
 /**
- * Data Transfer Administration Module
+ * Data Transfer Operations Module
  *
  * Provides sovereign enterprise data exchange capabilities:
  * - Entities Sub-Module: Multi-tenant entity catalog, dynamic descriptors, bilingual template generation

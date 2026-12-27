@@ -2,7 +2,7 @@
  * English translations for data transfer jobs sub-module.
  */
 export const en = {
-  adminDataTransferJobs: {
+  userDataTransferJobs: {
     title: "Transfer Jobs & Executions",
     subtitle:
       "Real-time monitoring, progress telemetry, and artifact management for all background import, export, and migration pipelines.",

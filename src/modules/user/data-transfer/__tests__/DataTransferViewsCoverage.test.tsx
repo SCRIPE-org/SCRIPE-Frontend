@@ -22,9 +22,9 @@ vi.mock("@core/providers/permission-provider", () => ({
     hasAllPermissions: () => true,
     canAccessPage: () => true,
     roleNames: [],
-    isPlatformSuperAdmin: false,
-    isTenantSuperAdmin: false,
-    isSuperAdmin: false,
+    isPlatformSuperUser: false,
+    isTenantSuperUser: false,
+    isSuperUser: false,
   }),
 }));
 
@@ -37,9 +37,9 @@ vi.mock("@core/hooks/use-permission", () => ({
     hasAny: () => true,
     hasAll: () => true,
     isAuthenticated: true,
-    isPlatformSuperAdmin: false,
-    isTenantSuperAdmin: false,
-    isSuperAdmin: false,
+    isPlatformSuperUser: false,
+    isTenantSuperUser: false,
+    isSuperUser: false,
   }),
 }));
 
@@ -67,7 +67,7 @@ vi.mock("@core/providers/settings-provider", () => ({
 
 vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
-  usePathname: () => "/admin/data-transfer",
+  usePathname: () => "/user/data-transfer",
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -331,9 +331,9 @@ describe("Data Transfer Portal Views (EntitiesCatalogView, JobsExecutionView, Pr
 
     expect(screen.getByTestId("jobs-error-banner")).toBeInTheDocument();
     expect(screen.getByTestId("jobs-filter-toolbar")).toBeInTheDocument();
-    expect(screen.getByText("adminDataTransferJobs.kpis.totalJobs")).toBeInTheDocument();
+    expect(screen.getByText("userDataTransferJobs.kpis.totalJobs")).toBeInTheDocument();
     expect(
-      screen.getByPlaceholderText("adminDataTransferJobs.searchPlaceholder"),
+      screen.getByPlaceholderText("userDataTransferJobs.searchPlaceholder"),
     ).toBeInTheDocument();
   });
 
@@ -354,9 +354,9 @@ describe("Data Transfer Portal Views (EntitiesCatalogView, JobsExecutionView, Pr
 
     expect(screen.getByTestId("presets-error-banner")).toBeInTheDocument();
     expect(screen.getByTestId("presets-entity-filter-bar")).toBeInTheDocument();
-    expect(screen.getByText("adminDataTransferPresets.kpis.totalPresets")).toBeInTheDocument();
+    expect(screen.getByText("userDataTransferPresets.kpis.totalPresets")).toBeInTheDocument();
     expect(
-      screen.getByPlaceholderText("adminDataTransferPresets.searchPlaceholder"),
+      screen.getByPlaceholderText("userDataTransferPresets.searchPlaceholder"),
     ).toBeInTheDocument();
   });
 });

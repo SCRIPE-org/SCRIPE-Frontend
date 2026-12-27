@@ -37,11 +37,11 @@ describe("JobsFilterToolbar", () => {
     expect(screen.getByTestId("jobs-filter-toolbar")).toBeInTheDocument();
     expect(screen.getByTestId("jobs-status-filter-trigger")).toHaveAttribute(
       "aria-label",
-      "adminDataTransferJobs.columns.status",
+      "userDataTransferJobs.columns.status",
     );
     expect(screen.getByTestId("jobs-kind-filter-trigger")).toHaveAttribute(
       "aria-label",
-      "adminDataTransferJobs.columns.kind",
+      "userDataTransferJobs.columns.kind",
     );
     expect(screen.queryByTestId("jobs-reset-filters-btn")).not.toBeInTheDocument();
   });
@@ -60,15 +60,15 @@ describe("JobsFilterToolbar", () => {
     );
 
     fireEvent.click(screen.getByTestId("jobs-status-filter-trigger"));
-    fireEvent.click(screen.getByText("adminDataTransferJobs.statuses.Queued"));
+    fireEvent.click(screen.getByText("userDataTransferJobs.statuses.Queued"));
     expect(onStatusFilterChange).toHaveBeenCalledWith("Queued");
 
     fireEvent.click(screen.getByTestId("jobs-status-filter-trigger"));
-    fireEvent.click(screen.getByText("adminDataTransferJobs.statuses.CompletedWithErrors"));
+    fireEvent.click(screen.getByText("userDataTransferJobs.statuses.CompletedWithErrors"));
     expect(onStatusFilterChange).toHaveBeenCalledWith("CompletedWithErrors");
 
     fireEvent.click(screen.getByTestId("jobs-kind-filter-trigger"));
-    fireEvent.click(screen.getByText("adminDataTransferJobs.kinds.MultiSheetMigration"));
+    fireEvent.click(screen.getByText("userDataTransferJobs.kinds.MultiSheetMigration"));
     expect(onKindFilterChange).toHaveBeenCalledWith("MultiSheetMigration");
   });
 

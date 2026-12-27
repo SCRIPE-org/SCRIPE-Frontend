@@ -30,7 +30,7 @@ export function createJobsColumns({
   return [
     {
       key: "jobId",
-      label: t("adminDataTransferJobs.columns.jobId"),
+      label: t("userDataTransferJobs.columns.jobId"),
       sortable: true,
       priority: "core",
       render: (_value: unknown, job: DataTransferJob) => (
@@ -54,7 +54,7 @@ export function createJobsColumns({
     },
     {
       key: "entityKey",
-      label: t("adminDataTransferJobs.columns.entityKey"),
+      label: t("userDataTransferJobs.columns.entityKey"),
       sortable: true,
       priority: "core",
       render: (_value: unknown, job: DataTransferJob) => {
@@ -64,7 +64,7 @@ export function createJobsColumns({
             <div className="flex items-center gap-1.5 whitespace-nowrap">
               <span className="font-semibold text-xs text-nx-ink">{displayName}</span>
               <Badge variant="outline" className="text-xs px-1.5 py-0 font-medium">
-                {t(`adminDataTransferJobs.kinds.${job.kind}`, { defaultValue: job.kind })}
+                {t(`userDataTransferJobs.kinds.${job.kind}`, { defaultValue: job.kind })}
               </Badge>
             </div>
             <span dir="ltr" className="font-mono text-[11px] text-nx-ink-3 w-fit">
@@ -76,18 +76,18 @@ export function createJobsColumns({
     },
     {
       key: "status",
-      label: t("adminDataTransferJobs.columns.status"),
+      label: t("userDataTransferJobs.columns.status"),
       priority: "core",
       render: (_value: unknown, job: DataTransferJob) => (
         <JobStatusBadge
           status={job.status}
-          label={t(`adminDataTransferJobs.statuses.${job.status}`, { defaultValue: job.status })}
+          label={t(`userDataTransferJobs.statuses.${job.status}`, { defaultValue: job.status })}
         />
       ),
     },
     {
       key: "progress",
-      label: t("adminDataTransferJobs.columns.progress"),
+      label: t("userDataTransferJobs.columns.progress"),
       priority: "secondary",
       render: (_value: unknown, job: DataTransferJob) => {
         const clampedPercent = Math.min(100, Math.max(0, job.progressPercent));
@@ -113,7 +113,7 @@ export function createJobsColumns({
     },
     {
       key: "metrics",
-      label: t("adminDataTransferJobs.columns.metrics"),
+      label: t("userDataTransferJobs.columns.metrics"),
       priority: "secondary",
       numeric: true,
       render: (_value: unknown, job: DataTransferJob) => (
@@ -131,7 +131,7 @@ export function createJobsColumns({
     },
     {
       key: "createdAt",
-      label: t("adminDataTransferJobs.columns.createdAt"),
+      label: t("userDataTransferJobs.columns.createdAt"),
       priority: "detail",
       render: (value: unknown) => {
         const formatted = formatJobTimestamp(value ? String(value) : null, isAr);
@@ -166,21 +166,21 @@ export function createJobsActions({
 }: JobsActionsOptions): CrudAction<DataTransferJob>[] {
   return [
     {
-      label: tFn("adminDataTransferJobs.actions.downloadExport"),
+      label: tFn("userDataTransferJobs.actions.downloadExport"),
       icon: <FileDown className="h-4 w-4 text-nx-success" />,
       show: (job: DataTransferJob) => Boolean(job.hasExportWorkbook),
       disabled: () => isDownloading,
       onClick: (job: DataTransferJob) => onDownloadArtifact(job, "export"),
     },
     {
-      label: tFn("adminDataTransferJobs.actions.downloadRejected"),
+      label: tFn("userDataTransferJobs.actions.downloadRejected"),
       icon: <FileWarning className="h-4 w-4 text-nx-danger" />,
       show: (job: DataTransferJob) => Boolean(job.hasRejectedWorkbook),
       disabled: () => isDownloading,
       onClick: (job: DataTransferJob) => onDownloadArtifact(job, "rejected"),
     },
     {
-      label: tFn("adminDataTransferJobs.actions.cancel"),
+      label: tFn("userDataTransferJobs.actions.cancel"),
       icon: <XCircle className="h-4 w-4 text-nx-danger" />,
       variant: "destructive" as const,
       show: (job: DataTransferJob) => job.status === "Queued" || job.status === "Running",

@@ -116,7 +116,7 @@ describe("useJobsViewModel Wave 2 Portal coverage", () => {
     setDataTransferContainer(null);
   });
 
-  it("sets isTenantRequired=true when Platform SuperAdmin has no active tenant context", () => {
+  it("sets isTenantRequired=true when Platform SuperUser has no active tenant context", () => {
     mockStoreState.tenantCode = null;
     mockStoreState.currentTenant = null;
     mockStoreState.user = { id: "sa-1", tenantId: null };

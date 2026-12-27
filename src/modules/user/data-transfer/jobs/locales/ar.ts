@@ -2,7 +2,7 @@
  * Arabic translations for data transfer jobs sub-module.
  */
 export const ar = {
-  adminDataTransferJobs: {
+  userDataTransferJobs: {
     title: "مهام وعمليات النقل",
     subtitle:
       "مراقبة حية وتتبع للتقدم وإدارة ملفات المخرجات لجميع مسارات الاستيراد والتصدير والترحيل الخلفية.",

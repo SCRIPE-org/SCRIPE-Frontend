@@ -14,7 +14,7 @@ import { PresetsRepository } from "./presets/src/data/repositories/PresetsReposi
 import { PresetsService } from "./presets/src/data/services/PresetsService";
 
 /**
- * Dependency injection container contract for Admin Data Transfer module.
+ * Dependency injection container contract for User Data Transfer module.
  */
 export interface IDataTransferContainer {
   readonly entitiesRepository: IEntitiesRepository;
@@ -25,7 +25,7 @@ export interface IDataTransferContainer {
 
 /**
  * Resolves a tenant-and-user scoped cache key for the Data Transfer module repository,
- * ensuring SuperAdmin tenant switches and user logouts isolate cached metadata.
+ * ensuring SuperUser tenant switches and user logouts isolate cached metadata.
  */
 export function resolveDataTransferContextKey(api: unknown): string {
   const apiTenant = (

@@ -33,7 +33,7 @@ export function JobIdCopyChip({
           toast.success({
             id: `dx-copy-job-${jobId}`,
             title: jobId.slice(0, 8),
-            description: t("adminDataTransferJobs.actions.jobIdCopied", {
+            description: t("userDataTransferJobs.actions.jobIdCopied", {
               defaultValue: "Job ID copied to clipboard.",
             }),
           });

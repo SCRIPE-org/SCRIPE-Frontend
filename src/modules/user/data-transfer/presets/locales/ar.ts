@@ -2,7 +2,7 @@
  * Arabic translations for data exchange presets sub-module.
  */
 export const ar = {
-  adminDataTransferPresets: {
+  userDataTransferPresets: {
     title: "نماذج المطابقة المحفوظة",
     subtitle:
       "قوالب مطابقة الأعمدة المؤسسية المحفوظة لمسارات استيراد المستأجر لضمان معالجة بيانات موحدة وقابلة للتكرار.",

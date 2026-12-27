@@ -242,7 +242,7 @@ describe("usePresetsViewModel & CreatePresetEntityDialog", () => {
       />,
     );
     expect(
-      screen.getByText("adminDataTransferPresets.studioPicker.emptyTitle"),
+      screen.getByText("userDataTransferPresets.studioPicker.emptyTitle"),
     ).toBeInTheDocument();
   });
 

@@ -184,8 +184,8 @@ export function useJobsViewModel(): UseJobsViewModelReturn {
       const localizedEntity = catalog.resolveEntityName(job.entityKey);
       toast.success({
         id: `dx-job-${job.jobId}`,
-        title: localizedEntity || t("adminDataTransferJobs.title"),
-        description: t("adminDataTransferJobs.cancelDialog.success", {
+        title: localizedEntity || t("userDataTransferJobs.title"),
+        description: t("userDataTransferJobs.cancelDialog.success", {
           defaultValue: "Cancellation requested successfully.",
         }),
       });
@@ -197,8 +197,8 @@ export function useJobsViewModel(): UseJobsViewModelReturn {
       const localizedEntity = catalog.resolveEntityName(job.entityKey);
       toast.error({
         id: `dx-job-${job.jobId}`,
-        title: localizedEntity || t("adminDataTransferJobs.title"),
-        description: t("adminDataTransferJobs.cancelDialog.error", {
+        title: localizedEntity || t("userDataTransferJobs.title"),
+        description: t("userDataTransferJobs.cancelDialog.error", {
           defaultValue: "Failed to cancel job.",
         }),
       });
@@ -232,7 +232,7 @@ export function useJobsViewModel(): UseJobsViewModelReturn {
         toast.info({
           id: `dx-job-${job.jobId}`,
           title: localizedEntity,
-          description: t("adminDataTransferJobs.download.starting", {
+          description: t("userDataTransferJobs.download.starting", {
             defaultValue: "Preparing download...",
           }),
         });
@@ -241,7 +241,7 @@ export function useJobsViewModel(): UseJobsViewModelReturn {
         toast.success({
           id: `dx-job-${job.jobId}`,
           title: localizedEntity,
-          description: t("adminDataTransferJobs.download.success", {
+          description: t("userDataTransferJobs.download.success", {
             defaultValue: "Artifact downloaded successfully.",
           }),
         });
@@ -249,7 +249,7 @@ export function useJobsViewModel(): UseJobsViewModelReturn {
         toast.error({
           id: `dx-job-${job.jobId}`,
           title: localizedEntity,
-          description: t("adminDataTransferJobs.download.failed", {
+          description: t("userDataTransferJobs.download.failed", {
             defaultValue: "Failed to download artifact workbook.",
           }),
         });

@@ -359,9 +359,9 @@ describe("Data Transfer UI tokens, RTL logical properties, Progress & Tooltips",
     expect(screen.getByTestId("jobs-split-detail")).toBeInTheDocument();
     expect(screen.getByText(FULL_JOB_ID)).toBeInTheDocument();
     expect(screen.getByText("Row 14 failed FK check")).toBeInTheDocument();
-    expect(screen.getByText("adminDataTransferJobs.modes.Upsert")).toBeInTheDocument();
+    expect(screen.getByText("userDataTransferJobs.modes.Upsert")).toBeInTheDocument();
     expect(
-      screen.getByText("adminDataTransferJobs.onboardingModes.InviteByEmail"),
+      screen.getByText("userDataTransferJobs.onboardingModes.InviteByEmail"),
     ).toBeInTheDocument();
     expect(screen.getByTestId("entities-split-detail")).toBeInTheDocument();
     expect(screen.getByTestId("presets-split-detail")).toBeInTheDocument();

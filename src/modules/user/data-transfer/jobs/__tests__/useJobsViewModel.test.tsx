@@ -251,7 +251,7 @@ describe("useJobsViewModel & StudioEntityPickerDialog", () => {
       />,
     );
 
-    expect(screen.getByText("adminDataTransferJobs.studioPicker.emptyTitle")).toBeInTheDocument();
+    expect(screen.getByText("userDataTransferJobs.studioPicker.emptyTitle")).toBeInTheDocument();
     const confirmBtn = screen.getByTestId("jobs-studio-picker-confirm");
     expect(confirmBtn).toBeDisabled();
     fireEvent.click(confirmBtn);

@@ -48,16 +48,16 @@ export function JobsFilterToolbar({
       <Select value={statusFilter} onValueChange={onStatusFilterChange}>
         <SelectTrigger
           className="h-9 w-[190px]"
-          aria-label={t("adminDataTransferJobs.columns.status")}
+          aria-label={t("userDataTransferJobs.columns.status")}
           data-testid="jobs-status-filter-trigger"
         >
-          <SelectValue placeholder={t("adminDataTransferJobs.filters.allStatuses")} />
+          <SelectValue placeholder={t("userDataTransferJobs.filters.allStatuses")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">{t("adminDataTransferJobs.filters.allStatuses")}</SelectItem>
+          <SelectItem value="all">{t("userDataTransferJobs.filters.allStatuses")}</SelectItem>
           {FILTER_STATUSES.map((status) => (
             <SelectItem key={status} value={status}>
-              {t(`adminDataTransferJobs.statuses.${status}`, { defaultValue: status })}
+              {t(`userDataTransferJobs.statuses.${status}`, { defaultValue: status })}
             </SelectItem>
           ))}
         </SelectContent>
@@ -66,16 +66,16 @@ export function JobsFilterToolbar({
       <Select value={kindFilter} onValueChange={onKindFilterChange}>
         <SelectTrigger
           className="h-9 w-[190px]"
-          aria-label={t("adminDataTransferJobs.columns.kind")}
+          aria-label={t("userDataTransferJobs.columns.kind")}
           data-testid="jobs-kind-filter-trigger"
         >
-          <SelectValue placeholder={t("adminDataTransferJobs.filters.allKinds")} />
+          <SelectValue placeholder={t("userDataTransferJobs.filters.allKinds")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">{t("adminDataTransferJobs.filters.allKinds")}</SelectItem>
+          <SelectItem value="all">{t("userDataTransferJobs.filters.allKinds")}</SelectItem>
           {FILTER_KINDS.map((kind) => (
             <SelectItem key={kind} value={kind}>
-              {t(`adminDataTransferJobs.kinds.${kind}`, { defaultValue: kind })}
+              {t(`userDataTransferJobs.kinds.${kind}`, { defaultValue: kind })}
             </SelectItem>
           ))}
         </SelectContent>

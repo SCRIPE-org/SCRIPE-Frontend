@@ -20,7 +20,7 @@ import { createEntitiesActions, createEntitiesColumns } from "../components/Enti
 import { EntitiesSplitDetail, EntitiesSplitListItem } from "../components/EntitiesSplitDetail";
 
 /**
- * First-class Admin view rendering the exchange-capable entities catalog.
+ * First-class User view rendering the exchange-capable entities catalog.
  * Powered by GenericCrudView with Table, CardGrid, and SplitPane modes.
  */
 export function EntitiesCatalogView(): React.ReactElement {
