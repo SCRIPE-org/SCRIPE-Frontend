@@ -34,7 +34,7 @@ export interface FieldGroupJson {
  * required; `labelAr` (<=200) is optional.
  *
  * `isGlobal: true` is re-checked server-side and rejected with 403 for anyone
- * who is not a super admin -- it is a request, not an assertion.
+ * who is not a super user -- it is a request, not an assertion.
  */
 export interface CreateFieldGroupRequestJson {
   entityTypeKey: string;

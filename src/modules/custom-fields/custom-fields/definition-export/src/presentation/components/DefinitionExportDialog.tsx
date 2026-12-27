@@ -8,7 +8,7 @@
  * CONTAINER CHOICE: a `Dialog`, matching `SchemaExportDialog`, `FieldImpactDialog` and
  * `FieldHistoryDialog` — everything the definitions screen opens over itself. It is NOT the inline-panel
  * shape `FieldGroupEditor` uses: that panel exists because it is a four-input form on a route page of
- * its own, whereas this is a one-choice action launched from a header on a screen the admin wants to
+ * its own, whereas this is a one-choice action launched from a header on a screen the user wants to
  * stay on. Nothing here nests a modal inside a modal, which is the constraint row 5.6 spent a commit
  * establishing for this module.
  *
@@ -16,14 +16,14 @@
  * -----------------------------------------------------------------
  * Past the server's row cap the export is REFUSED rather than truncated. That is a working system
  * declining a request, not a fault, so it renders as a `warning` with the cap and the remedy named —
- * and the generic error line is suppressed while it shows, because an admin reading both would
+ * and the generic error line is suppressed while it shows, because a user reading both would
  * reasonably conclude two things went wrong.
  *
  * WHY THE 'INCLUDED IN EXPORTS' NOTE IS IN THE DIALOG AT ALL
  * ---------------------------------------------------------
  * Because the flag's name invites exactly the wrong inference. It means "values of this field are
  * included in export" — a statement about VALUES — and the handler reports it as a column while
- * deliberately never filtering on it. An admin who assumed it filtered would read a complete workbook
+ * deliberately never filtering on it. An user who assumed it filtered would read a complete workbook
  * as a partial one, so the dialog says which of the two it is before the file is downloaded.
  */
 "use client";
@@ -67,7 +67,7 @@ export function DefinitionExportDialog({ open, onOpenChange }: DefinitionExportD
   /**
    * The scope options, led by the "all entity types" sentinel.
    *
-   * The sentinel is FIRST and is the default: an admin auditing their field configuration usually
+   * The sentinel is FIRST and is the default: a user auditing their field configuration usually
    * wants the whole list, and narrowing is the second thought — which is also the remedy the row-cap
    * refusal points at.
    */
@@ -85,7 +85,7 @@ export function DefinitionExportDialog({ open, onOpenChange }: DefinitionExportD
 
   const handleOpenChange = React.useCallback(
     (next: boolean) => {
-      // Reset on CLOSE, not on open: a dialog that clears itself while the admin is reading which
+      // Reset on CLOSE, not on open: a dialog that clears itself while the user is reading which
       // file just landed would erase the only report of it.
       if (!next) vm.reset();
       onOpenChange(next);

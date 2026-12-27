@@ -2,7 +2,7 @@
  * DefinitionExport Entity
  *
  * Domain entity for one custom-field DEFINITION export (Wave 6 row 6.4) — the `.xlsx` workbook
- * `GET /v1/custom-fields/export` produces, ready to be written to the admin's disk.
+ * `GET /v1/custom-fields/export` produces, ready to be written to the user's disk.
  *
  * DEFINITIONS, NOT VALUES. The workbook describes what fields exist, of what type, with what
  * configuration. It never contains anybody's stored data — the values export is blocked on the
@@ -83,7 +83,7 @@ export class DefinitionExport {
    * True when the response announced a content type this route never produces.
    *
    * An EMPTY type is NOT treated as wrong. Some proxies strip `Content-Type` on a binary body, and
-   * refusing a good workbook because a header went missing would be a false alarm that no admin
+   * refusing a good workbook because a header went missing would be a false alarm that no user
    * could act on. What this catches is the opposite and much more useful case: a body that announces
    * itself as something else — an HTML sign-in page or a JSON error served with a 200 by something
    * between this client and the API. Saved as `.xlsx`, that produces a file a spreadsheet refuses to

@@ -4,12 +4,12 @@
 //
 //  1. STRUCTURAL PARITY. The en and ar dictionaries must cover the same key
 //     set, recursively. A screen that renders a raw key like
-//     "fieldGroup.toast.reorderFailed" to an Arabic-speaking admin is a real
+//     "fieldGroup.toast.reorderFailed" to an Arabic-speaking user is a real
 //     defect, and nothing else in the suite would notice it.
 //
 //  2. THE DELETE-CONFIRMATION PROMISE. Deleting a group UNGROUPS its member
 //     fields -- the backend never blocks and never cascades. The confirmation
-//     copy is the only place an admin is told that, so it is asserted as
+//     copy is the only place a user is told that, so it is asserted as
 //     CONTENT in both languages, not merely as "a non-empty string".
 import { describe, it, expect } from "vitest";
 import { en } from "./field-group.en";
@@ -51,12 +51,12 @@ describe("fieldGroup delete confirmation copy", () => {
     expect(ar.fieldGroup.deleteConfirm).toContain("{name}");
   });
 
-  it("tells an English admin the fields survive and become ungrouped", () => {
+  it("tells an English user the fields survive and become ungrouped", () => {
     expect(en.fieldGroup.deleteConfirm).toMatch(/not deleted/i);
     expect(en.fieldGroup.deleteConfirm).toMatch(/ungrouped/i);
   });
 
-  it("tells an Arabic admin the same thing", () => {
+  it("tells an Arabic user the same thing", () => {
     // "لن تُحذف" = "will not be deleted"; "بلا مجموعة" = "without a group".
     expect(ar.fieldGroup.deleteConfirm).toContain("لن تُحذف");
     expect(ar.fieldGroup.deleteConfirm).toContain("بلا مجموعة");

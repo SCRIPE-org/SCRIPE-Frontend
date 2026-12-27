@@ -10,7 +10,7 @@
  *
  * THE EXPORT IS A MUTATION EVEN THOUGH THE ENDPOINT IS A GET
  * ---------------------------------------------------------
- * Modelled with `useMutation` rather than `useQuery` because it is a COMMAND the admin issues, with a
+ * Modelled with `useMutation` rather than `useQuery` because it is a COMMAND the user issues, with a
  * side effect they can see: a file lands on their disk. A query would re-run on window focus, on
  * remount and on cache invalidation, and each re-run would silently download another copy of a
  * multi-megabyte workbook. The backend handler is deliberately not `ICacheable` for the same reason —
@@ -21,7 +21,7 @@
  * The dialog has to be able to say four different things, and collapsing any of them into "failed"
  * is what makes an export feel broken when it is not:
  *
- *  1. **Downloaded.** The normal case, reported with the file's name and size so the admin can
+ *  1. **Downloaded.** The normal case, reported with the file's name and size so the user can
  *     recognise it in their downloads folder.
  *  2. **REFUSED for size.** A 422 that is not a fault: past `MaxExportRows` the server refuses rather
  *     than truncating, because a workbook that stops at row 10,000 reads as a complete answer. Gets
@@ -86,7 +86,7 @@ export function useDefinitionExportViewModel() {
    * The last export handed over, so the dialog can report what was downloaded.
    *
    * Held separately from `exportMutation.data` because it must survive a scope change: switching the
-   * picker after an export should not blank the line the admin is reading to check which file landed.
+   * picker after an export should not blank the line the user is reading to check which file landed.
    */
   const [lastExport, setLastExport] = useState<DefinitionExport | null>(null);
   /**
@@ -152,7 +152,7 @@ export function useDefinitionExportViewModel() {
       setWasIntercepted(false);
 
       // The refusal, in its own words. Never the generic failure title: nothing is broken, a retry
-      // will not help, and the remedy is a choice only the admin can make. Our own copy rather than
+      // will not help, and the remedy is a choice only the user can make. Our own copy rather than
       // the server's sentence -- both say the same thing, but ours is guaranteed to be present and
       // in the reader's language even if the error body could not be recovered from the blob.
       if (error instanceof DefinitionExportError && error.isRowCapRefusal) {

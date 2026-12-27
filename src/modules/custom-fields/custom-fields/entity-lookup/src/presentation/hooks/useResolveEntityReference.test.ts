@@ -67,7 +67,7 @@ describe("useResolveEntityReference", () => {
   });
 
   it("resolves a held reference after StrictMode replays the effect", async () => {
-    const record = resolvedItem({ displayName: "Super Admin", secondary: "superadmin" });
+    const record = resolvedItem({ displayName: "Super User", secondary: "superadmin" });
     const response = deferred<EntityLookupItem>();
     resolve.mockReturnValue(response.promise);
 
