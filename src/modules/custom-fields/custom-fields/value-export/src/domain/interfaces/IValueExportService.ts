@@ -19,7 +19,7 @@ export interface IValueExportService {
    * has no "every type at once" shape to ask for.
    *
    * Gated on `{PermissionResource}.view` for the requested entity type — NOT `custom-fields.export`,
-   * the definitions/schema exports' own admin permission. A caller who can view one entity type's
+   * the definitions/schema exports' own user permission. A caller who can view one entity type's
    * records and not another's will be refused for the second without anything being misconfigured.
    * Restricted (FLS-Tier-1) fields are filtered SERVER-side and are simply absent from every row.
    *

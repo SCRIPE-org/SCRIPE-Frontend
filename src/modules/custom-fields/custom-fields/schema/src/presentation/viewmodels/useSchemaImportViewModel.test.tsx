@@ -104,7 +104,7 @@ const GOOD_BUNDLE = {
       groupStableKey: "hr_basics",
       isGlobal: false,
       // Not on `SchemaBundleJson` at all -- THE property this suite exists to prove survives.
-      referenceTargetEntityTypeKey: "party.department",
+      referenceTargetEntityTypeKey: "contact.department",
     },
   ],
 };
@@ -198,7 +198,7 @@ describe("useSchemaImportViewModel — the wire payload", () => {
     // though `SchemaBundleJson` never declared it -- proving nothing rebuilt this object through
     // that (currently incomplete) type on the way out.
     const definitions = body.definitions as Array<Record<string, unknown>>;
-    expect(definitions[0].referenceTargetEntityTypeKey).toBe("party.department");
+    expect(definitions[0].referenceTargetEntityTypeKey).toBe("contact.department");
     expect(body).toEqual(GOOD_BUNDLE);
   });
 
