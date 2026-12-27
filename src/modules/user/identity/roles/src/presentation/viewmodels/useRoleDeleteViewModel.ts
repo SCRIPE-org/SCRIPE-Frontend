@@ -21,7 +21,7 @@ export function useRoleDeleteViewModel({ roleId, tenantId, open }: UseRoleDelete
   const { t, language } = useI18n();
   const userTenantId = useActiveTenantIdSafe() ?? undefined;
   const scopeKey = tenantId ?? userTenantId ?? "platform";
-  const { isPlatformSuperAdmin } = usePermissions();
+  const { isPlatformSuperUser } = usePermissions();
 
   // Fetch user count for this role
   const { data: userCount = 0, isLoading: isLoadingCount } = useRoleUserCountQuery({
@@ -32,7 +32,7 @@ export function useRoleDeleteViewModel({ roleId, tenantId, open }: UseRoleDelete
 
   // Fetch other roles in the same tenant for fallback selection (sorted ascending by priority: 0 = highest)
   const useCurrentTenantEndpoint =
-    !isPlatformSuperAdmin && (!tenantId || tenantId === userTenantId);
+    !isPlatformSuperUser && (!tenantId || tenantId === userTenantId);
   const { data: availableRoles = [], isLoading: isLoadingRoles } = useQuery({
     queryKey: ["roles-for-fallback", scopeKey, roleId, useCurrentTenantEndpoint],
     queryFn: async () => {

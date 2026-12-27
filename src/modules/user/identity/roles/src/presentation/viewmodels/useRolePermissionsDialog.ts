@@ -28,7 +28,7 @@ import { useAppStore } from "@core/store/useAppStore";
 import { isSudoCancelledError } from "@core/store/useSudoStore";
 import { useOptionalNavigation } from "@core/providers/navigation-provider";
 import { syncCurrentSessionAuthorization } from "@core/hooks/use-authorization-sync";
-import { SYSTEM_PERMISSIONS, isPlatformSuperAdminUser } from "@core/common/types/permissions";
+import { SYSTEM_PERMISSIONS, hasPlatformSuperUserAccess } from "@core/common/types/permissions";
 import { identityContainer } from "@modules/identity/di";
 import { useRoleUserCountQuery } from "./useRoleUserCountQuery";
 import type { Role } from "../../domain/entities/Role";
@@ -127,7 +127,7 @@ export function useRolePermissionsDialog({
   const nav = useOptionalNavigation();
   const user = useAppStore((s) => s.user);
   const userTenantId = useActiveTenantIdSafe();
-  const isPlatformSuperAdmin = isPlatformSuperAdminUser(user);
+  const isPlatformSuperUser = hasPlatformSuperUserAccess(user);
   const canViewTenants = usePermission(SYSTEM_PERMISSIONS.TENANTS_VIEW);
   const canManagePermissions = usePermission(SYSTEM_PERMISSIONS.ROLES_MANAGE_PERMISSIONS);
 
@@ -176,12 +176,12 @@ export function useRolePermissionsDialog({
   const allowAllTenants = !isTenantRole;
   const useCrossTenantEndpoint = Boolean(
     effectiveTenantId &&
-    (isPlatformSuperAdmin || (effectiveTenantId !== userTenantId && canViewTenants)),
+    (isPlatformSuperUser || (effectiveTenantId !== userTenantId && canViewTenants)),
   );
 
   // ── Fetch available permissions GROUPED from backend ──
-  // Cross-tenant/platform admins query `/Tenants/{id}/permissions/grouped`;
-  // own-tenant admins without `tenants.view` query `/roles/current-tenant/available-permissions/grouped`.
+  // Cross-tenant/platform users query `/Tenants/{id}/permissions/grouped`;
+  // own-tenant users without `tenants.view` query `/roles/current-tenant/available-permissions/grouped`.
   const { data: rawTenantPermissionGroups = [], isLoading: loadingTenant } = useQuery({
     queryKey: [
       "tenant-permissions-grouped",

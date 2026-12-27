@@ -81,7 +81,7 @@ export interface IRoleRepository {
 
   /**
    * Delete a role (soft delete)
-   * @param options - Optional fallback role for admin transfer
+   * @param options - Optional fallback role for user transfer
    */
   delete(id: string, options?: DeleteRoleRequest): Promise<void>;
 

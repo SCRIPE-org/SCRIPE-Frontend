@@ -120,7 +120,7 @@ function makeRole(overrides: Partial<ConstructorParameters<typeof Role>[0]> = {}
     nameAr: "مدير المبيعات",
     code: "T_SCRIPE_CRM_DIR",
     isSystem: false,
-    isTenantSuperAdmin: false,
+    isTenantSuperUser: false,
     isPermissionLocked: false,
     priority: 10,
     isActive: true,
@@ -168,7 +168,7 @@ describe("Role permission assignment ViewModels", () => {
       _hasHydrated: true,
       user: {
         id: "user-1",
-        username: "scripeadmin",
+        username: "scripeuser",
         tenantId: "tenant-1",
         isProtected: false,
       } as never,
@@ -185,7 +185,7 @@ describe("Role permission assignment ViewModels", () => {
     mockRoleRepository.getTenantAvailablePermissionsGrouped.mockResolvedValue(groupedCatalog);
     mockGetCurrentPrincipal.mockResolvedValue({
       id: "user-1",
-      username: "scripeadmin",
+      username: "scripeuser",
       tenantId: "tenant-1",
       roles: [],
       permissions: [SYSTEM_PERMISSIONS.ROLES_VIEW, SYSTEM_PERMISSIONS.ROLES_MANAGE_PERMISSIONS],
@@ -202,7 +202,7 @@ describe("Role permission assignment ViewModels", () => {
     });
   });
 
-  it("uses current-tenant endpoint for own-tenant admins without tenants.view and tenant endpoint for platform admins with search", async () => {
+  it("uses current-tenant endpoint for own-tenant users without tenants.view and tenant endpoint for platform users with search", async () => {
     mockRoleRepository.getById.mockResolvedValue(makeRole({ id: "role-a", tenantId: "tenant-1" }));
     mockRoleRepository.getRolePermissions.mockResolvedValue([]);
 
@@ -220,7 +220,7 @@ describe("Role permission assignment ViewModels", () => {
     expect(loadedCodes).toEqual(["crm.opportunities.read", "crm.opportunities.create"]);
     unmount();
 
-    // Now test Platform Super Admin with drill-down tenant role + search forwarding
+    // Now test Platform Super User with drill-down tenant role + search forwarding
     useAppStore.setState({
       isAuthenticated: true,
       user: { id: "sa", username: "platform", tenantId: null, isProtected: true } as never,
@@ -231,8 +231,8 @@ describe("Role permission assignment ViewModels", () => {
       roles: [
         {
           roleId: "sys",
-          roleName: "System Super Admin",
-          roleCode: "SYSTEM_SUPER_ADMIN",
+          roleName: "System Super User",
+          roleCode: "SYSTEM_SUPER_USER",
           inheritedPermissions: [],
         },
       ],
@@ -374,7 +374,7 @@ describe("Role permission assignment ViewModels", () => {
         id: "role-locked",
         code: "T_SCRIPE_SA",
         isSystem: true,
-        isTenantSuperAdmin: true,
+        isTenantSuperUser: true,
         isPermissionLocked: true,
       }),
     );

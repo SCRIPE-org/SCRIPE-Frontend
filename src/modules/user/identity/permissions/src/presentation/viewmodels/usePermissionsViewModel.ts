@@ -1,7 +1,7 @@
 /**
  * Permissions ViewModel
  *
- * Context-aware: system admin sees full catalog, tenant admin / drill-down see
+ * Context-aware: system user sees full catalog, tenant user / drill-down see
  * only the permissions assigned to that tenant (via TenantPermission table).
  *
  * SOLID: All state logic lives here, View is pure UI.
@@ -32,23 +32,23 @@ export function usePermissionsViewModel() {
 
   // ── Context detection (same pattern as features/editions) ──
   const userTenantId = useAppStore((s) => s.user?.tenantId);
-  const { isPlatformSuperAdmin, has: hasPerm } = usePermissions();
+  const { isPlatformSuperUser, has: hasPerm } = usePermissions();
   const { currentTenant, isInTenantWorld } = useTenantContext();
 
-  // System catalog mode: system admin (tenantId == null) with no drill-down
+  // System catalog mode: system user (tenantId == null) with no drill-down
   const isSystemCatalogMode = !userTenantId && !isInTenantWorld;
 
   // Effective tenant ID for scoped queries
-  // Drill-down uses currentTenant.id, tenant admin uses their own tenantId
+  // Drill-down uses currentTenant.id, tenant user uses their own tenantId
   const effectiveTenantId = isInTenantWorld ? currentTenant?.id : userTenantId;
   const catalogReady = isScopeReady && (isSystemCatalogMode || !!effectiveTenantId);
 
-  // /Tenants/{id}/permissions[/grouped] enforces `tenants.view`; own-tenant admins
+  // /Tenants/{id}/permissions[/grouped] enforces `tenants.view`; own-tenant users
   // without `tenants.view` use `/permissions[/grouped]`, which the backend scopes to their active tenant.
   const useCrossTenantEndpoint = Boolean(
     !isSystemCatalogMode &&
     effectiveTenantId &&
-    (isPlatformSuperAdmin ||
+    (isPlatformSuperUser ||
       (effectiveTenantId !== userTenantId && hasPerm(SYSTEM_PERMISSIONS.TENANTS_VIEW))),
   );
 
@@ -61,7 +61,7 @@ export function usePermissionsViewModel() {
   const category = categoryFilter;
   const search = debouncedSearch;
 
-  // ── CATALOG / OWN-TENANT MODE: `/permissions` (system admin: full catalog; tenant admin: tenant-filtered pool) ──
+  // ── CATALOG / OWN-TENANT MODE: `/permissions` (system user: full catalog; tenant user: tenant-filtered pool) ──
   const catalogQuery = useQuery({
     queryKey: [
       "permissions",

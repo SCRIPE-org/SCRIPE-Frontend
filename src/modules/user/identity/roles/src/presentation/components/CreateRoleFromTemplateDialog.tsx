@@ -34,7 +34,7 @@ export interface CreateRoleFromTemplateDialogProps {
 }
 
 /**
- * Dialog enabling tenant administrators to provision roles from Edition-gated
+ * Dialog enabling tenant operators to provision roles from Edition-gated
  * curated templates with transparent Read/Write RecordScope badges.
  */
 export function CreateRoleFromTemplateDialog({

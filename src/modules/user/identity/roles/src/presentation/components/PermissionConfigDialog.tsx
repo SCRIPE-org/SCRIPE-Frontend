@@ -164,7 +164,7 @@ export function PermissionConfigDialog({
   const permissionResource =
     permission.resource?.trim() || extractPermissionResource(permission.code);
 
-  // Both candidate endpoints require `custom-fields.view`. A role administrator
+  // Both candidate endpoints require `custom-fields.view`. A role operator
   // holding `roles.*` without it is an ordinary configuration, and must degrade to
   // plain free text rather than get a 403 on every dialog open.
   const canReadCustomFields = usePermission(CUSTOM_FIELDS_PERMISSIONS.CUSTOM_FIELD_VIEW);

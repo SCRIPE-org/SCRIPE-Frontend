@@ -54,10 +54,10 @@ export interface PermissionAssignment {
 
 /**
  * Delete role request
- * Supports admin transfer before deletion
+ * Supports user transfer before deletion
  */
 export interface DeleteRoleRequest {
-  /** Role ID to transfer admins to before deletion */
+  /** Role ID to transfer users to before deletion */
   fallbackRoleId?: string;
 }
 

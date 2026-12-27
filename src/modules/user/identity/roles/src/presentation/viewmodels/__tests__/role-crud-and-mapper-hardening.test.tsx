@@ -73,7 +73,7 @@ vi.mock("@core/providers/settings-provider", () => ({
 
 vi.mock("@core/hooks/use-permission", () => ({
   usePermissions: () => ({
-    isPlatformSuperAdmin: false,
+    isPlatformSuperUser: false,
     hasPermission: () => true,
   }),
 }));
@@ -118,7 +118,7 @@ describe("Role mapper, service 204 safety & CRUD Sudo/toast behavior", () => {
     useAppStore.setState({
       isAuthenticated: true,
       _hasHydrated: true,
-      user: { id: "u-1", username: "tenant-admin", tenantId: "t-1", isProtected: false } as never,
+      user: { id: "u-1", username: "tenant-user", tenantId: "t-1", isProtected: false } as never,
       permissions: ["roles.view", "roles.create", "roles.update", "roles.delete"] as never,
       roles: [],
     });
@@ -271,7 +271,7 @@ describe("Role mapper, service 204 safety & CRUD Sudo/toast behavior", () => {
       nameAr: "قائد المدربين",
       code: "COACH_LEAD",
       isSystem: false,
-      isTenantSuperAdmin: false,
+      isTenantSuperUser: false,
       isPermissionLocked: false,
       priority: 30,
       isActive: true,

@@ -28,7 +28,7 @@ export interface RoleWorkspaceRulePermissionWarning {
   isPersistedStaleOnly: boolean;
 }
 
-const ADMIN_WORKSPACE_MODULES = new Set([
+const USER_WORKSPACE_MODULES = new Set([
   "identity",
   "users",
   "roles",
@@ -73,10 +73,10 @@ function mapModuleNameToWorkspaceKey(moduleName: string): string {
     .replace(/[\s_]+/g, "-");
   if (!normalized) return "";
   if (
-    ADMIN_WORKSPACE_MODULES.has(normalized) ||
-    ADMIN_WORKSPACE_MODULES.has(normalized.replace(/-/g, ""))
+    USER_WORKSPACE_MODULES.has(normalized) ||
+    USER_WORKSPACE_MODULES.has(normalized.replace(/-/g, ""))
   ) {
-    return "admin";
+    return "user";
   }
   if (normalized === "contacts") return "contacts";
   if (normalized === "workmanagement") return "hrms";

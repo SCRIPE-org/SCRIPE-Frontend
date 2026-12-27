@@ -25,7 +25,7 @@ import { useAppStore } from "@core/store/useAppStore";
 import { isSudoCancelledError } from "@core/store/useSudoStore";
 import { useOptionalNavigation } from "@core/providers/navigation-provider";
 import { syncCurrentSessionAuthorization } from "@core/hooks/use-authorization-sync";
-import { SYSTEM_PERMISSIONS, isPlatformSuperAdminUser } from "@core/common/types/permissions";
+import { SYSTEM_PERMISSIONS, hasPlatformSuperUserAccess } from "@core/common/types/permissions";
 import { identityContainer } from "@modules/identity/di";
 import { useRoleUserCountQuery } from "./useRoleUserCountQuery";
 import type {
@@ -123,7 +123,7 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
   const user = useAppStore((s) => s.user);
   const userTenantId = useActiveTenantIdSafe();
   const scopeKey = userTenantId ?? "platform";
-  const isPlatformSuperAdmin = isPlatformSuperAdminUser(user);
+  const isPlatformSuperUser = hasPlatformSuperUserAccess(user);
   const canViewTenants = usePermission(SYSTEM_PERMISSIONS.TENANTS_VIEW);
   const canManagePermissions = usePermission(SYSTEM_PERMISSIONS.ROLES_MANAGE_PERMISSIONS);
 
@@ -188,7 +188,7 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
   const isPermissionLocked = Boolean(role?.isPermissionLocked);
   const permissionsReadOnly = isPermissionLocked || !canManagePermissions;
   const useCrossTenantEndpoint = Boolean(
-    targetTenantId && (isPlatformSuperAdmin || (targetTenantId !== userTenantId && canViewTenants)),
+    targetTenantId && (isPlatformSuperUser || (targetTenantId !== userTenantId && canViewTenants)),
   );
 
   const { data: rawModuleGroups = [], isLoading: permissionsLoading } = useQuery<

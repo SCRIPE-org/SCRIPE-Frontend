@@ -83,7 +83,7 @@ describe("Role permission assignment Sudo cancellation toast suppression (#508)"
     useAppStore.setState({
       isAuthenticated: true,
       _hasHydrated: true,
-      user: { id: "u-1", username: "admin", tenantId: "t-1", isProtected: false } as never,
+      user: { id: "u-1", username: "user", tenantId: "t-1", isProtected: false } as never,
       permissions: [
         SYSTEM_PERMISSIONS.ROLES_VIEW,
         SYSTEM_PERMISSIONS.ROLES_MANAGE_PERMISSIONS,
@@ -115,7 +115,7 @@ describe("Role permission assignment Sudo cancellation toast suppression (#508)"
         nameAr: "قائد المبيعات",
         code: "T_SALES",
         isSystem: false,
-        isTenantSuperAdmin: false,
+        isTenantSuperUser: false,
         isPermissionLocked: false,
         priority: 10,
         isActive: true,

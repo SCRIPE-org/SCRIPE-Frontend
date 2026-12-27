@@ -122,7 +122,7 @@ export function useRolesViewModel(params: UseRolesViewModelParams = {}) {
       },
       create: async (data) => {
         // Priority 1: explicit tenantId (from tenant detail page) — always wins
-        // Priority 2: useMyTenant (tenant admin's own tenant from JWT)
+        // Priority 2: useMyTenant (tenant user's own tenant from JWT)
         // Priority 3: neither — system-level role
         const roleId = tenantId
           ? await roleRepository.create({ ...data, tenantId })

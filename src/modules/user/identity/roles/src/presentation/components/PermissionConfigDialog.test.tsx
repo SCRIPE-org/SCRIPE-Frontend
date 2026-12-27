@@ -16,8 +16,8 @@
  *  2. restricting a REQUIRED field is refused server-side and discards the entire
  *     permissions save, not just that tag, so offering required keys unmarked would
  *     make failure likelier than blind typing did;
- *  3. suggestions must not fire at all for an admin without `custom-fields.view` —
- *     a role administrator holding `roles.*` without it is an ordinary configuration
+ *  3. suggestions must not fire at all for a user without `custom-fields.view` —
+ *     a role operator holding `roles.*` without it is an ordinary configuration
  *     and must degrade to plain free text, never to a 403 on every dialog open.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -200,7 +200,7 @@ describe("PermissionConfigDialog — restricted fields", () => {
   it("warns, naming the field, when a chosen field is required", async () => {
     // Restricting a required field is refused server-side and takes the WHOLE
     // permissions save down — every other edit in the dialog is discarded with it. So
-    // the admin is told before pressing save, not after.
+    // the user is told before pressing save, not after.
     setupContainer([definition("salary", true)]);
 
     renderDialog({ permissionId: "perm-1", restrictedFields: ["salary"] });
@@ -468,7 +468,7 @@ describe("PermissionConfigDialog — dotted resources and scope boundaries", () 
     setupContainer([]);
     useAppStore.setState({
       permissions: ["custom-fields.view"] as never,
-      user: { id: "u-tenant", username: "tenant.admin", tenantId: "t-scripe" } as never,
+      user: { id: "u-tenant", username: "tenant.user", tenantId: "t-scripe" } as never,
     });
 
     renderDialog();

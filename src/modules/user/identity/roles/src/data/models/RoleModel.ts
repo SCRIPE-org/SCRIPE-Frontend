@@ -43,7 +43,7 @@ export interface RoleJson {
   tenantId?: string;
   tenantName?: string;
   isSystem: boolean;
-  isTenantSuperAdmin?: boolean;
+  isTenantSuperUser?: boolean;
   isPermissionLocked?: boolean;
   priority: number;
   isActive: boolean;
@@ -134,7 +134,7 @@ export class RoleModel {
     public readonly defaultLandingTarget?: string | null,
     public readonly isLandingEnforced?: boolean,
     public readonly rowVersion?: string | null,
-    public readonly isTenantSuperAdmin?: boolean,
+    public readonly isTenantSuperUser?: boolean,
     public readonly isPermissionLocked?: boolean,
   ) {}
 
@@ -159,7 +159,7 @@ export class RoleModel {
       json.defaultLandingTarget ?? null,
       Boolean(json.isLandingEnforced),
       json.rowVersion ?? null,
-      Boolean(json.isTenantSuperAdmin),
+      Boolean(json.isTenantSuperUser),
       Boolean(json.isPermissionLocked),
     );
   }
@@ -174,7 +174,7 @@ export class RoleModel {
       tenantId: this.tenantId,
       tenantName: this.tenantName,
       isSystem: this.isSystem,
-      isTenantSuperAdmin: Boolean(this.isTenantSuperAdmin),
+      isTenantSuperUser: Boolean(this.isTenantSuperUser),
       isPermissionLocked: Boolean(this.isPermissionLocked),
       priority: this.priority,
       isActive: this.isActive,

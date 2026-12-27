@@ -1,7 +1,7 @@
 /**
  * Role Selector Hook
  *
- * Fetches available roles for selection in admin forms.
+ * Fetches available roles for selection in user forms.
  * Supports tenant-scoped roles with filtering and search.
  */
 import { useQuery } from "@tanstack/react-query";
@@ -27,7 +27,7 @@ interface UseRoleSelectorReturn {
 }
 
 /**
- * Hook to fetch roles for selection in forms (e.g., admin creation)
+ * Hook to fetch roles for selection in forms (e.g., user creation)
  */
 export function useRoleSelector(options: UseRoleSelectorOptions = {}): UseRoleSelectorReturn {
   const { tenantId, useMyTenant = true, enabled = true } = options;

@@ -24,7 +24,7 @@ export interface RoleProps {
   nameAr: string;
   code: string;
   isSystem: boolean;
-  isTenantSuperAdmin?: boolean;
+  isTenantSuperUser?: boolean;
   isPermissionLocked?: boolean;
   priority: number;
   isActive: boolean;
@@ -90,8 +90,8 @@ export class Role {
     return this.props.isSystem;
   }
 
-  get isTenantSuperAdmin(): boolean {
-    return Boolean(this.props.isTenantSuperAdmin);
+  get isTenantSuperUser(): boolean {
+    return Boolean(this.props.isTenantSuperUser);
   }
 
   get isPermissionLocked(): boolean {

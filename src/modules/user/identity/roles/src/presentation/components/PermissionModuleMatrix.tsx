@@ -9,7 +9,7 @@
  *
  *   ── Module sub-header (sticky, chevron + count, lit edge when it carries any) ──
  *      │  category      │ View │ Create │ Update │ Delete │
- *      │  Admin mgmt    │  ☑   │   ☑    │   ☐    │   —    │
+ *      │  User mgmt    │  ☑   │   ☑    │   ☐    │   —    │
  *      └─ Additional (special actions that don't fit the grid) ─ flat rows
  *
  * ZERO client-side re-grouping of the backend tree: the module → category shape

@@ -148,7 +148,7 @@ export const ar = {
   },
   role: {
     deleteConfirm: "هل أنت متأكد من حذف الدور «{{name}}»؟",
-    hasAdmins: "هذا الدور معيَّن حالياً لـ {{count}} مستخدم.",
+    hasUsers: "هذا الدور معيَّن حالياً لـ {{count}} مستخدم.",
     selectFallback: "اختر دوراً بديلاً لنقل هؤلاء المستخدمين إليه قبل الحذف.",
     selectFallbackPlaceholder: "اختر دوراً...",
     permissionsSaved: "تم حفظ الصلاحيات",

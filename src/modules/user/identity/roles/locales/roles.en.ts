@@ -40,7 +40,7 @@ export const en = {
     descriptionAr: "Description (Arabic)",
     descriptionArPlaceholder: "وصف اختياري لهذا الدور...",
     priorityHint:
-      "Lower numbers mean higher priority (1 and above; strictly higher number than your own role). Priority 0 is reserved for built-in Super Admin.",
+      "Lower numbers mean higher priority (1 and above; strictly higher number than your own role). Priority 0 is reserved for built-in Super User.",
     defaultLandingTarget: "Default Landing Page",
     defaultLandingTargetPlaceholder: "Select default landing target...",
     defaultLandingTargetHint:
@@ -62,7 +62,7 @@ export const en = {
     lockedBadge: "Locked",
     permissionLockedTitle: "Permissions are managed automatically",
     permissionLockedDescription:
-      "This built-in tenant super-admin role stays synchronized with your tenant's active edition and feature entitlements. Permissions cannot be edited manually.",
+      "This built-in tenant super-user role stays synchronized with your tenant's active edition and feature entitlements. Permissions cannot be edited manually.",
     readOnlyPermissionsTitle: "Permissions are read-only",
     readOnlyPermissionsHint: "You do not have permission to modify this role's permissions.",
     assignToGroup: "Assign to Group",
@@ -152,7 +152,7 @@ export const en = {
   },
   role: {
     deleteConfirm: "Are you sure you want to delete the role “{{name}}”?",
-    hasAdmins: "This role is currently assigned to {{count}} user(s).",
+    hasUsers: "This role is currently assigned to {{count}} user(s).",
     selectFallback: "Choose a fallback role to move those users to before deleting.",
     selectFallbackPlaceholder: "Select a role...",
     permissionsSaved: "Permissions saved",

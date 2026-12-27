@@ -36,7 +36,7 @@ function makeRole(id: string, nameEn: string, priority: number) {
     nameAr: nameEn,
     code: nameEn.toUpperCase(),
     isSystem: priority === 0,
-    isTenantSuperAdmin: priority === 0,
+    isTenantSuperUser: priority === 0,
     isPermissionLocked: priority === 0,
     priority,
     isActive: true,
@@ -64,7 +64,7 @@ describe("useRoleDeleteViewModel fallback picker scoping and priority sorting", 
     const unorderedRoles = [
       makeRole("r-emp", "Employee", 900),
       makeRole("r-target", "Deleted Role", 50),
-      makeRole("r-sa", "Tenant Super Admin", 0),
+      makeRole("r-sa", "Tenant Super User", 0),
       makeRole("r-mgr", "CRM Manager", 20),
     ];
     mockRoleRepository.getCurrentTenantRoles.mockResolvedValue({ items: unorderedRoles });
@@ -75,10 +75,10 @@ describe("useRoleDeleteViewModel fallback picker scoping and priority sorting", 
     useAppStore.setState({ user: null, permissions: [] as never, roles: [] });
   });
 
-  it("uses current-tenant endpoint for own-tenant admin and sorts fallback roles ascending by priority (0 = highest)", async () => {
+  it("uses current-tenant endpoint for own-tenant user and sorts fallback roles ascending by priority (0 = highest)", async () => {
     useAppStore.setState({
       isAuthenticated: true,
-      user: { id: "u1", username: "tenant.admin", tenantId: "tenant-1" } as never,
+      user: { id: "u1", username: "tenant.user", tenantId: "tenant-1" } as never,
       permissions: [SYSTEM_PERMISSIONS.ROLES_DELETE] as never,
       roles: [],
     });
@@ -101,7 +101,7 @@ describe("useRoleDeleteViewModel fallback picker scoping and priority sorting", 
     ]);
   });
 
-  it("uses cross-tenant getAll endpoint for platform super admin and preserves ascending priority sort", async () => {
+  it("uses cross-tenant getAll endpoint for platform super user and preserves ascending priority sort", async () => {
     useAppStore.setState({
       isAuthenticated: true,
       user: { id: "sa", username: "root", tenantId: null } as never,
@@ -109,8 +109,8 @@ describe("useRoleDeleteViewModel fallback picker scoping and priority sorting", 
       roles: [
         {
           roleId: "sys",
-          roleName: "System Super Admin",
-          roleCode: "SYSTEM_SUPER_ADMIN",
+          roleName: "System Super User",
+          roleCode: "SYSTEM_SUPER_USER",
           inheritedPermissions: [],
         },
       ],

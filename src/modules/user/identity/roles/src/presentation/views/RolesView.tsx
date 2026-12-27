@@ -44,13 +44,13 @@ export function RolesView() {
 
   const router = useRouter();
   const { t, language } = useI18n();
-  const { isPlatformSuperAdmin } = usePermissions();
+  const { isPlatformSuperUser } = usePermissions();
   const canCreateRoles = usePermission(SYSTEM_PERMISSIONS.ROLES_CREATE);
   const { activeTenantId, isTenant } = useUserContext();
   const { workspaceGroups } = useWorkspace();
   const cachedWorkspaces = useNavigationStore((s) => s.workspaces);
   const storeContextKey = useNavigationStore((s) => s.contextKey);
-  const isTenantContext = Boolean(activeTenantId || isTenant || !isPlatformSuperAdmin);
+  const isTenantContext = Boolean(activeTenantId || isTenant || !isPlatformSuperUser);
   const { templates, createFromTemplate, isCreatingFromTemplate } = useRoleTemplatesViewModel(
     canCreateRoles && isTenantContext,
   );
@@ -62,8 +62,8 @@ export function RolesView() {
     storeContextKey ||
     (activeTenantId ? `tenant:${activeTenantId}` : isTenantContext ? "tenant" : "platform");
 
-  // Logic: Platform Super Admins outside drill-down see System roles; Tenant Admins see My Tenant roles
-  const viewModel = useRolesViewModel({ useMyTenant: !isPlatformSuperAdmin });
+  // Logic: Platform Super Users outside drill-down see System roles; Tenant Users see My Tenant roles
+  const viewModel = useRolesViewModel({ useMyTenant: !isPlatformSuperUser });
   const { handleBulkDelete, deleteRole, isDeletingRole } = viewModel;
 
   const primaryCatalogQuery = useRoleLandingCatalogViewModel(
@@ -92,7 +92,7 @@ export function RolesView() {
 
   // Delete dialog state — replaces GenericCrudView's generic "are you sure"
   // confirm with RoleDeleteDialog, which blocks the delete until a fallback
-  // role is chosen when admins are still assigned to this role.
+  // role is chosen when users are still assigned to this role.
   const [roleToDelete, setRoleToDelete] = useState<Role | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
@@ -109,7 +109,7 @@ export function RolesView() {
   const columns = getRolesCrudColumns(t, language);
 
   const config: CrudConfig<Role> = {
-    tableId: "admin.roles",
+    tableId: "user.roles",
     titleKey: "roles.title",
     subtitleKey: "roles.description",
     resource: "roles", // Checks permissions (roles.view, roles.create, etc.)
@@ -257,7 +257,7 @@ export function RolesView() {
           mode="role"
           roleIds={selectedBulkRoleIds}
           tenantId={activeTenantId ?? undefined}
-          useMyTenant={!isPlatformSuperAdmin && !activeTenantId}
+          useMyTenant={!isPlatformSuperUser && !activeTenantId}
         />
       )}
 
@@ -272,7 +272,7 @@ export function RolesView() {
         roleId={selectedRoleForGroup?.id}
         roleName={selectedRoleForGroup?.getLocalizedName(language)}
         tenantId={selectedRoleForGroup?.tenantId ?? activeTenantId ?? undefined}
-        useMyTenant={!isPlatformSuperAdmin && !activeTenantId}
+        useMyTenant={!isPlatformSuperUser && !activeTenantId}
       />
 
       {/* Delete Dialog — user-count-aware, forces a fallback role pick before deleting */}

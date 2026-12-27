@@ -1,9 +1,9 @@
 /**
  * Role Delete Dialog
  *
- * Uses ConfirmationDialog with fallback role selection for roles with admins.
+ * Uses ConfirmationDialog with fallback role selection for roles with users.
  *
- * The "this role still has admins" block used to hand-roll the warning skin
+ * The "this role still has users" block used to hand-roll the warning skin
  * (`border-warning/30 bg-warning/10`) and paint its body copy warning-coloured
  * too. It is the Alert primitive now: severity speaks through the glyph, the
  * hairline and the wash, and the sentence the operator has to read stays on
@@ -102,7 +102,7 @@ export function RoleDeleteDialog({
         <div className="space-y-3">
           <Alert variant="warning">
             <Users className="h-4 w-4" aria-hidden="true" />
-            <AlertTitle>{t("role.hasAdmins", { count: userCount })}</AlertTitle>
+            <AlertTitle>{t("role.hasUsers", { count: userCount })}</AlertTitle>
             <AlertDescription>{t("role.selectFallback")}</AlertDescription>
           </Alert>
 
