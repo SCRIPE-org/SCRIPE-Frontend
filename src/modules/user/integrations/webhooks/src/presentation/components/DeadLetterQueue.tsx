@@ -7,6 +7,7 @@
  */
 "use client";
 
+import { webhookEventLabel } from "../webhookEventLabel";
 import { useCallback, useState, Fragment } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
@@ -179,10 +180,7 @@ export function DeadLetterQueue({
                           <div className="flex items-center gap-1.5">
                             <Zap className="h-3 w-3 shrink-0 text-warning" aria-hidden="true" />
                             <span className="text-sm font-medium text-nx-ink">
-                              {
-                                (t(`webhooks.eventNames.${log.eventType}`) ||
-                                  log.eventType) as string
-                              }
+                              {webhookEventLabel(t, log.eventType)}
                             </span>
                           </div>
                           <span className="font-mono text-xs text-nx-ink-3">{log.eventType}</span>

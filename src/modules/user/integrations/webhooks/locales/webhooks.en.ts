@@ -218,12 +218,12 @@ export const en = {
         permissions_updated: "Tenant Permissions Updated",
       },
       customer_account: {
-        created: "Customer account registered",
-        updated: "User Updated",
-        deleted: "User Deleted",
-        blocked: "User Blocked",
-        unblocked: "User Unblocked",
-        invited: "User Invited",
+        created: "Customer Account Registered",
+        updated: "Customer Account Updated",
+        deleted: "Customer Account Deleted",
+        blocked: "Customer Account Blocked",
+        unblocked: "Customer Account Unblocked",
+        invited: "Customer Account Invited",
       },
       security: {
         login_failed: "Login Failed",
@@ -296,7 +296,7 @@ export const en = {
         renewed: "Customer Account Subscription Renewed",
         cancelled: "Customer Account Subscription Cancelled",
         expired: "Customer Account Subscription Expired",
-        plan_changed: "User Plan Changed",
+        plan_changed: "Customer Account Subscription Plan Changed",
       },
       edition: {
         created: "Edition Created",
