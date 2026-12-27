@@ -1,5 +1,6 @@
 "use client";
 
+import { webhookEventLabel } from "../webhookEventLabel";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Input } from "@core/ui/input";
 import { Badge } from "@core/ui/badge";
@@ -132,11 +133,7 @@ export function WebhookFormEventsSection({ vm }: WebhookFormEventsSectionProps) 
                             />
                             <div className="min-w-0 flex-1">
                               <p className="text-sm font-medium leading-tight text-nx-ink">
-                                {
-                                  (t(`webhooks.eventNames.${event.key}`) ||
-                                    event.description ||
-                                    event.key) as string
-                                }
+                                {webhookEventLabel(t, event.key, event.description)}
                               </p>
                               <p className="mt-0.5 font-mono text-[10px] leading-relaxed text-nx-ink-3">
                                 {event.key}

@@ -7,6 +7,7 @@
  */
 "use client";
 
+import { webhookEventLabel } from "../webhookEventLabel";
 import { useWebhookDetailViewModel } from "../viewmodels/useWebhookDetailViewModel";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
@@ -263,7 +264,7 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
                   <div key={event} className="flex flex-col items-start gap-0.5">
                     <Badge variant="outline" className="gap-1.5 px-2.5 py-1 text-xs">
                       <Zap className="h-2.5 w-2.5 text-warning" aria-hidden="true" />
-                      {(t(`webhooks.eventNames.${event}`) || event) as string}
+                      {webhookEventLabel(t, event)}
                     </Badge>
                     <span className="px-1 font-mono text-[10px] text-nx-ink-3">{event}</span>
                   </div>
